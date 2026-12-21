@@ -961,7 +961,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/repair.ts"
+            "scripts/repair.ts",
+            "src/watch-near-alerts.ts"
           ]
         },
         {
@@ -5600,6 +5601,169 @@
       ]
     },
     {
+      "path": "src/crossing-eta.ts",
+      "sha256": "fe60390411130c3058dcad384e1903072aa2574ee9216143899dd1729d6daa8f",
+      "lines": 418,
+      "imports": [
+        {
+          "local": "formatLosAngelesTime",
+          "imported": "formatLosAngelesTime",
+          "from": "./health-exact.js"
+        },
+        {
+          "local": "formatScaled",
+          "imported": "formatScaled",
+          "from": "./health-exact.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/crossing-eta.ts",
+          "name": "parseHealth18",
+          "line": 138,
+          "params": [
+            {
+              "name": "value",
+              "type": "unknown",
+              "optional": false
+            },
+            {
+              "name": "label",
+              "type": "inferred",
+              "optional": true,
+              "default": "'health'"
+            }
+          ],
+          "returns": "bigint",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "padEnd",
+            "split",
+            "stringify",
+            "test",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "${label} has more than 18 decimals",
+            "${label} is not a decimal string",
+            "${label} is not an unsigned decimal: ${JSON.stringify(value)}"
+          ],
+          "callers": [
+            "src/price-shock.ts"
+          ]
+        },
+        {
+          "module": "src/crossing-eta.ts",
+          "name": "calculateCrossingEtas",
+          "line": 175,
+          "params": [
+            {
+              "name": "watchNear",
+              "type": "WatchNearInputRead",
+              "optional": false
+            },
+            {
+              "name": "current",
+              "type": "CurrentReadFile",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "{ startFile?: string; endFile?: string }",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "CrossingEtaResult",
+          "returnKeys": [
+            "address",
+            "assumption",
+            "bigAccounts",
+            "bonusUsd",
+            "counts",
+            "debtUsd",
+            "etaClockTimeLA",
+            "etaHours",
+            "fallPerHour",
+            "healthChange",
+            "healthNow",
+            "healthStart",
+            "lowConfidence",
+            "note",
+            "prefix",
+            "readOnly",
+            "rows",
+            "schema",
+            "sources",
+            "status",
+            "thresholds",
+            "top25",
+            "top5Bonus",
+            "windowHours",
+            "windowMinutes",
+            "windowMs"
+          ],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "Number",
+            "String",
+            "add",
+            "filter",
+            "find",
+            "formatLosAngelesTime",
+            "formatScaled",
+            "get",
+            "has",
+            "isArray",
+            "localeCompare",
+            "lower",
+            "map",
+            "parseHealth18",
+            "parseRaw",
+            "parseTime",
+            "push",
+            "replace",
+            "set",
+            "slice",
+            "sort",
+            "startsWith",
+            "test",
+            "toISOString",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "join lost account ${address}",
+            "join lost account or count mismatch: watch-near has ${watchNear.accounts.length}, last has ${currentByAddress.size}",
+            "read window must be positive, got ${windowMs} ms",
+            "watch-near accounts are missing",
+            "watch-near has a malformed account row",
+            "watch-near has duplicate account ${key}",
+            "watch-near last accounts are missing",
+            "watch-near last has a malformed account row",
+            "watch-near last has duplicate account ${key}",
+            "watch-near last read is FAILED for ${address}: ${String(currentAccount.error ?? 'unknown error')}",
+            "watch-near last read is FAILED for ${address}: healthRaw is missing or malformed"
+          ],
+          "callers": [
+            "scripts/crossing-eta.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/dashboard.ts",
       "sha256": "eb93683228f5b0bcd933838b7a468c227951fdca893ede2e0faf23f972b692b8",
       "lines": 375,
@@ -5944,6 +6108,7 @@
             "scripts/deploy-gate.ts",
             "scripts/headstart.ts",
             "scripts/live-analysis.ts",
+            "scripts/price-shock.ts",
             "scripts/rehearse-first-send.ts",
             "scripts/serve.ts",
             "scripts/status.ts",
@@ -9591,8 +9756,8 @@
     },
     {
       "path": "src/health-exact.ts",
-      "sha256": "6103173c84dbde4dbdd9f45b189469f9af28d6996e87baf549d5ac68e863a2a2",
-      "lines": 262,
+      "sha256": "fb2b9b3327ecdbdcf7c9e38d081ee84e50d7a3849a0d342460b2d8515efa412f",
+      "lines": 297,
       "imports": [
         {
           "local": "Address",
@@ -9604,7 +9769,7 @@
         {
           "module": "src/health-exact.ts",
           "name": "scaleThreshold",
-          "line": 37,
+          "line": 42,
           "params": [
             {
               "name": "threshold",
@@ -9630,13 +9795,14 @@
           },
           "refusals": [],
           "callers": [
-            "src/hot-list.ts"
+            "src/hot-list.ts",
+            "src/watch-near-alerts.ts"
           ]
         },
         {
           "module": "src/health-exact.ts",
           "name": "formatScaled",
-          "line": 42,
+          "line": 47,
           "params": [
             {
               "name": "value",
@@ -9664,15 +9830,71 @@
           },
           "refusals": [],
           "callers": [
+            "src/crossing-eta.ts",
             "src/hot-list.ts",
             "src/market.ts",
-            "src/triggers.ts"
+            "src/price-shock.ts",
+            "src/triggers.ts",
+            "src/watch-near-alerts.ts"
           ]
         },
         {
           "module": "src/health-exact.ts",
+          "name": "buildHealthLadder",
+          "line": 62,
+          "params": [
+            {
+              "name": "top",
+              "type": "string",
+              "optional": true,
+              "default": "HEALTH_LADDER_TOP"
+            },
+            {
+              "name": "bottom",
+              "type": "string",
+              "optional": true,
+              "default": "HEALTH_LADDER_BOTTOM"
+            },
+            {
+              "name": "step",
+              "type": "string",
+              "optional": true,
+              "default": "HEALTH_LADDER_STEP"
+            },
+            {
+              "name": "decimals",
+              "type": "number",
+              "optional": true,
+              "default": "HEALTH_LADDER_DECIMALS"
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "formatScaled",
+            "indexOf",
+            "padEnd",
+            "parseScaledDecimal",
+            "push",
+            "replace",
+            "slice"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "health ladder step must be positive: ${step}",
+            "health ladder top ${top} is below bottom ${bottom}"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/health-exact.ts",
           "name": "healthFactorRaw18",
-          "line": 56,
+          "line": 91,
           "params": [
             {
               "name": "input",
@@ -9700,7 +9922,7 @@
         {
           "module": "src/health-exact.ts",
           "name": "healthAtDecimals",
-          "line": 73,
+          "line": 108,
           "params": [
             {
               "name": "raw18",
@@ -9733,7 +9955,7 @@
         {
           "module": "src/health-exact.ts",
           "name": "crossedHealthThresholds",
-          "line": 80,
+          "line": 115,
           "params": [
             {
               "name": "healthScaled",
@@ -9764,7 +9986,7 @@
         {
           "module": "src/health-exact.ts",
           "name": "formatLosAngelesTime",
-          "line": 123,
+          "line": 158,
           "params": [
             {
               "name": "at",
@@ -9786,12 +10008,16 @@
             "chain": []
           },
           "refusals": [],
-          "callers": []
+          "callers": [
+            "scripts/price-shock.ts",
+            "src/crossing-eta.ts",
+            "src/watch-near-alerts.ts"
+          ]
         },
         {
           "module": "src/health-exact.ts",
           "name": "buildHealthPayload",
-          "line": 142,
+          "line": 177,
           "params": [
             {
               "name": "input",
@@ -9851,7 +10077,7 @@
         {
           "module": "src/health-exact.ts",
           "name": "buildWatchlistWebhookEntries",
-          "line": 249,
+          "line": 284,
           "params": [
             {
               "name": "watchlist",
@@ -11728,6 +11954,7 @@
             "scripts/universe.ts",
             "scripts/verify-chains.ts",
             "scripts/verify-contract.ts",
+            "scripts/watch-near-alerts.ts",
             "scripts/watch.ts",
             "src/accuracy.ts",
             "src/activation-state.ts",
@@ -20253,6 +20480,149 @@
           "refusals": [],
           "callers": [
             "src/keeper.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/price-shock.ts",
+      "sha256": "30ce3af70c22ffbb554182a74410c162d8c9ba3b81ce0971db32b40b5d615515",
+      "lines": 429,
+      "imports": [
+        {
+          "local": "formatScaled",
+          "imported": "formatScaled",
+          "from": "./health-exact.js"
+        },
+        {
+          "local": "parseHealth18",
+          "imported": "parseHealth18",
+          "from": "./crossing-eta.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/price-shock.ts",
+          "name": "selectShockAccounts",
+          "line": 198,
+          "params": [
+            {
+              "name": "targetsDoc",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "fullDiscovery",
+              "type": "{ borrowers: readonly { address: string; healthFactor: string; debtUsd: string; bonusUsd: string }[] }",
+              "optional": false
+            }
+          ],
+          "returns": "SelectedAccount[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "filter",
+            "find",
+            "keys",
+            "localeCompare",
+            "parseDecimalToRaw",
+            "parseHealth18",
+            "parseTargetRows",
+            "set",
+            "slice",
+            "some",
+            "sort",
+            "startsWith",
+            "toLowerCase",
+            "values"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "named account ${prefix} is in neither selected tables nor the committed full discovery JSON"
+          ],
+          "callers": [
+            "scripts/price-shock.ts"
+          ]
+        },
+        {
+          "module": "src/price-shock.ts",
+          "name": "computePriceShock",
+          "line": 237,
+          "params": [
+            {
+              "name": "snapshot",
+              "type": "PriceShockSnapshot",
+              "optional": false
+            }
+          ],
+          "returns": "PriceShockResult",
+          "returnKeys": [
+            "amount",
+            "amountRaw",
+            "asset",
+            "assetPrices",
+            "assumptions",
+            "block",
+            "counts",
+            "dataProvider",
+            "decimals",
+            "effectiveLiquidationThresholdBps",
+            "error",
+            "host",
+            "hosts",
+            "liquidationThresholdBps",
+            "multicall3",
+            "oracle",
+            "percentFallIfThisAssetFalls",
+            "pool",
+            "priceError",
+            "priceRaw",
+            "priceStatus",
+            "priceUsd",
+            "readAtAmericaLosAngeles",
+            "readAtUtc",
+            "readOnly",
+            "rows",
+            "schema",
+            "sources",
+            "status",
+            "symbol",
+            "valueUsd"
+          ],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "Number",
+            "add",
+            "filter",
+            "forEach",
+            "formatScaled",
+            "join",
+            "localeCompare",
+            "map",
+            "parseDecimalToRaw",
+            "parseHealth18",
+            "percentScaled6",
+            "push",
+            "replace",
+            "rowSortKey",
+            "sort",
+            "test",
+            "toLowerCase",
+            "toString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/price-shock.ts"
           ]
         }
       ]
@@ -28991,9 +29361,355 @@
       ]
     },
     {
+      "path": "src/watch-near-alerts.ts",
+      "sha256": "80b18cbac2ff3050d9cc8b25e0fd52047b41802370106f18028fbb31a91f16fb",
+      "lines": 446,
+      "imports": [
+        {
+          "local": "HEALTH_TIME_ZONE",
+          "imported": "HEALTH_TIME_ZONE",
+          "from": "./health-exact.js"
+        },
+        {
+          "local": "NEAR_HEALTH_LADDER",
+          "imported": "NEAR_HEALTH_LADDER",
+          "from": "./health-exact.js"
+        },
+        {
+          "local": "formatLosAngelesTime",
+          "imported": "formatLosAngelesTime",
+          "from": "./health-exact.js"
+        },
+        {
+          "local": "formatScaled",
+          "imported": "formatScaled",
+          "from": "./health-exact.js"
+        },
+        {
+          "local": "scaleThreshold",
+          "imported": "scaleThreshold",
+          "from": "./health-exact.js"
+        },
+        {
+          "local": "createKeeperWebhook",
+          "imported": "createKeeperWebhook",
+          "from": "./webhook.js"
+        },
+        {
+          "local": "KeeperEvent",
+          "imported": "KeeperEvent",
+          "from": "./webhook.js"
+        },
+        {
+          "local": "KeeperWebhook",
+          "imported": "KeeperWebhook",
+          "from": "./webhook.js"
+        },
+        {
+          "local": "WebhookConfig",
+          "imported": "WebhookConfig",
+          "from": "./webhook.js"
+        },
+        {
+          "local": "WebhookDeps",
+          "imported": "WebhookDeps",
+          "from": "./webhook.js"
+        },
+        {
+          "local": "WebhookResult",
+          "imported": "WebhookResult",
+          "from": "./webhook.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/watch-near-alerts.ts",
+          "name": "buildWatchNearAlertEntries",
+          "line": 130,
+          "params": [
+            {
+              "name": "watchNear",
+              "type": "WatchNearInput",
+              "optional": false
+            }
+          ],
+          "returns": "WatchNearAlertEntry[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "map",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/watch-near-alerts.ts",
+          "name": "processWatchNearRead",
+          "line": 197,
+          "params": [
+            {
+              "name": "input",
+              "type": "ProcessWatchNearInput",
+              "optional": false
+            }
+          ],
+          "returns": "ProcessWatchNearResult",
+          "returnKeys": [
+            "alerts",
+            "failed",
+            "state",
+            "stats"
+          ],
+          "complete": true,
+          "calls": [
+            "BigInt",
+            "String",
+            "emptyState",
+            "filter",
+            "formatScaled",
+            "get",
+            "has",
+            "isFinite",
+            "isHealthRawText",
+            "laTime",
+            "parse",
+            "parseInt",
+            "push",
+            "scaleThreshold",
+            "set",
+            "toISOString",
+            "toLowerCase",
+            "toString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "watch-near read has no valid ISO readAt time; refusing to guess"
+          ],
+          "callers": [
+            "scripts/watch-near-alerts.ts"
+          ]
+        },
+        {
+          "module": "src/watch-near-alerts.ts",
+          "name": "assertExecutorDestination",
+          "line": 356,
+          "params": [
+            {
+              "name": "rawUrl",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "endsWith",
+            "replace",
+            "toLowerCase",
+            "toString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "watch-near alert destination ${host} is a phone or chat destination, not the executor route",
+            "watch-near alert destination is not a valid URL",
+            "watch-near alert destination must use https",
+            "watch-near alert destination path must be the relay /keeper route, got ${parsed.pathname}"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/watch-near-alerts.ts",
+          "name": "executorWebhookConfigFromEnv",
+          "line": 388,
+          "params": [
+            {
+              "name": "env",
+              "type": "NodeJS.ProcessEnv",
+              "optional": true,
+              "default": "process.env"
+            }
+          ],
+          "returns": "WebhookConfig",
+          "returnKeys": [
+            "dedupeMs",
+            "maxPerHour",
+            "timeoutMs",
+            "url"
+          ],
+          "complete": false,
+          "calls": [
+            "assertExecutorDestination",
+            "isFinite",
+            "parseInt",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/watch-near-alerts.ts"
+          ]
+        },
+        {
+          "module": "src/watch-near-alerts.ts",
+          "name": "createExecutorWebhook",
+          "line": 404,
+          "params": [
+            {
+              "name": "config",
+              "type": "WebhookConfig",
+              "optional": true,
+              "default": "executorWebhookConfigFromEnv()"
+            },
+            {
+              "name": "deps",
+              "type": "WebhookDeps",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "KeeperWebhook",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "assertExecutorDestination",
+            "createKeeperWebhook",
+            "executorWebhookConfigFromEnv"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/watch-near-alerts.ts",
+          "name": "deliverWatchNearAlerts",
+          "line": 419,
+          "params": [
+            {
+              "name": "alerts",
+              "type": "readonly WatchNearAlertPayload[]",
+              "optional": false
+            },
+            {
+              "name": "config",
+              "type": "WebhookConfig",
+              "optional": true,
+              "default": "executorWebhookConfigFromEnv()"
+            },
+            {
+              "name": "deps",
+              "type": "WebhookDeps",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "Promise<WebhookResult[]>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "createExecutorWebhook",
+            "eventFor",
+            "executorWebhookConfigFromEnv",
+            "push",
+            "send"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/watch-near-alerts.ts"
+          ]
+        },
+        {
+          "module": "src/watch-near-alerts.ts",
+          "name": "serializeWatchNearAlertsState",
+          "line": 431,
+          "params": [
+            {
+              "name": "state",
+              "type": "WatchNearAlertsState",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "stringify"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/watch-near-alerts.ts"
+          ]
+        },
+        {
+          "module": "src/watch-near-alerts.ts",
+          "name": "parseWatchNearAlertsState",
+          "line": 436,
+          "params": [
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "WatchNearAlertsState",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "isArray",
+            "parse"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "watch-near alerts state has no accounts map",
+            "watch-near alerts state must have schema ${WATCH_NEAR_ALERTS_SCHEMA}"
+          ],
+          "callers": [
+            "scripts/watch-near-alerts.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/webhook.ts",
-      "sha256": "46c217a20108719dddb3fcb12b50e4443c1de534adcf7d385b13f6a3bc596630",
-      "lines": 385,
+      "sha256": "e1f018c440244129b4aa0161ed95dd7840ec84d820883cd0d5df8bb87dc45b00",
+      "lines": 387,
       "imports": [
         {
           "local": "redactSecrets",
@@ -29009,13 +29725,18 @@
           "local": "HealthWebhookPayload",
           "imported": "HealthWebhookPayload",
           "from": "./health-exact.js"
+        },
+        {
+          "local": "WatchNearAlertPayload",
+          "imported": "WatchNearAlertPayload",
+          "from": "./watch-near-alerts.js"
         }
       ],
       "functions": [
         {
           "module": "src/webhook.ts",
           "name": "missingWebhookWarning",
-          "line": 129,
+          "line": 130,
           "params": [
             {
               "name": "config",
@@ -29041,7 +29762,7 @@
         {
           "module": "src/webhook.ts",
           "name": "webhookConfigFromEnv",
-          "line": 134,
+          "line": 135,
           "params": [
             {
               "name": "env",
@@ -29079,7 +29800,7 @@
         {
           "module": "src/webhook.ts",
           "name": "buildKeeperMessage",
-          "line": 169,
+          "line": 170,
           "params": [
             {
               "name": "event",
@@ -29112,7 +29833,7 @@
         {
           "module": "src/webhook.ts",
           "name": "readKeeperEvent",
-          "line": 219,
+          "line": 221,
           "params": [
             {
               "name": "raw",
@@ -29149,7 +29870,7 @@
         {
           "module": "src/webhook.ts",
           "name": "createKeeperWebhook",
-          "line": 280,
+          "line": 282,
           "params": [
             {
               "name": "config",
@@ -29194,13 +29915,14 @@
           },
           "refusals": [],
           "callers": [
-            "src/keeper.ts"
+            "src/keeper.ts",
+            "src/watch-near-alerts.ts"
           ]
         },
         {
           "module": "src/webhook.ts",
           "name": "notifyKeeper",
-          "line": 380,
+          "line": 382,
           "params": [
             {
               "name": "webhook",
@@ -29724,6 +30446,64 @@
           "local": "loadPolicy",
           "imported": "loadPolicy",
           "from": "../src/policy.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/crossing-eta.ts",
+      "sha256": "4ea1e9fa9b60bc56bcc5086cc76a8982bdac7078fa040303434d375b56d0115b",
+      "lines": 143,
+      "imports": [
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "calculateCrossingEtas",
+          "imported": "calculateCrossingEtas",
+          "from": "../src/crossing-eta.js"
+        },
+        {
+          "local": "CrossingEtaResult",
+          "imported": "CrossingEtaResult",
+          "from": "../src/crossing-eta.js"
+        },
+        {
+          "local": "CrossingEtaRow",
+          "imported": "CrossingEtaRow",
+          "from": "../src/crossing-eta.js"
+        },
+        {
+          "local": "CurrentReadFile",
+          "imported": "CurrentReadFile",
+          "from": "../src/crossing-eta.js"
+        },
+        {
+          "local": "WatchNearInputRead",
+          "imported": "WatchNearInputRead",
+          "from": "../src/crossing-eta.js"
         }
       ],
       "functions": []
@@ -32978,6 +33758,124 @@
       "functions": []
     },
     {
+      "path": "scripts/price-shock.ts",
+      "sha256": "8ff4808d97918880c4e88738fd21542b40b4926bca75715a125e8e9846398901",
+      "lines": 408,
+      "imports": [
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "decodeFunctionResult",
+          "imported": "decodeFunctionResult",
+          "from": "viem"
+        },
+        {
+          "local": "encodeFunctionData",
+          "imported": "encodeFunctionData",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "mainnet",
+          "imported": "mainnet",
+          "from": "viem/chains"
+        },
+        {
+          "local": "formatLosAngelesTime",
+          "imported": "formatLosAngelesTime",
+          "from": "../src/health-exact.js"
+        },
+        {
+          "local": "computePriceShock",
+          "imported": "computePriceShock",
+          "from": "../src/price-shock.js"
+        },
+        {
+          "local": "selectShockAccounts",
+          "imported": "selectShockAccounts",
+          "from": "../src/price-shock.js"
+        },
+        {
+          "local": "PriceShockRow",
+          "imported": "PriceShockRow",
+          "from": "../src/price-shock.js"
+        },
+        {
+          "local": "PriceShockSnapshot",
+          "imported": "PriceShockSnapshot",
+          "from": "../src/price-shock.js"
+        },
+        {
+          "local": "RawAccountData",
+          "imported": "RawAccountData",
+          "from": "../src/price-shock.js"
+        },
+        {
+          "local": "RawEMode",
+          "imported": "RawEMode",
+          "from": "../src/price-shock.js"
+        },
+        {
+          "local": "RawPosition",
+          "imported": "RawPosition",
+          "from": "../src/price-shock.js"
+        },
+        {
+          "local": "RawPrice",
+          "imported": "RawPrice",
+          "from": "../src/price-shock.js"
+        },
+        {
+          "local": "RawReserveConfig",
+          "imported": "RawReserveConfig",
+          "from": "../src/price-shock.js"
+        },
+        {
+          "local": "SelectedAccount",
+          "imported": "SelectedAccount",
+          "from": "../src/price-shock.js"
+        }
+      ],
+      "functions": []
+    },
+    {
       "path": "scripts/reconcile.ts",
       "sha256": "84d4085968734e62ee9f7a345e3190dfdf4b0bec8f195478b3e2cd099b3a03f2",
       "lines": 131,
@@ -35589,6 +36487,89 @@
           "callers": []
         }
       ]
+    },
+    {
+      "path": "scripts/watch-near-alerts.ts",
+      "sha256": "a4fdfd782f9dbe8342d079014107ebd2f496a7c3ea1d5d07ef8c2b2350df28d5",
+      "lines": 85,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "renameSync",
+          "imported": "renameSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "deliverWatchNearAlerts",
+          "imported": "deliverWatchNearAlerts",
+          "from": "../src/watch-near-alerts.js"
+        },
+        {
+          "local": "executorWebhookConfigFromEnv",
+          "imported": "executorWebhookConfigFromEnv",
+          "from": "../src/watch-near-alerts.js"
+        },
+        {
+          "local": "parseWatchNearAlertsState",
+          "imported": "parseWatchNearAlertsState",
+          "from": "../src/watch-near-alerts.js"
+        },
+        {
+          "local": "processWatchNearRead",
+          "imported": "processWatchNearRead",
+          "from": "../src/watch-near-alerts.js"
+        },
+        {
+          "local": "serializeWatchNearAlertsState",
+          "imported": "serializeWatchNearAlertsState",
+          "from": "../src/watch-near-alerts.js"
+        },
+        {
+          "local": "WatchNearAlertsState",
+          "imported": "WatchNearAlertsState",
+          "from": "../src/watch-near-alerts.js"
+        },
+        {
+          "local": "WatchNearInput",
+          "imported": "WatchNearInput",
+          "from": "../src/watch-near-alerts.js"
+        },
+        {
+          "local": "WatchNearReadFile",
+          "imported": "WatchNearReadFile",
+          "from": "../src/watch-near-alerts.js"
+        }
+      ],
+      "functions": []
     },
     {
       "path": "scripts/watch.ts",

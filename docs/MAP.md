@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 184 |
-| Exported functions | 660 |
-| Calls mapped | 2951 |
-| Tested by a call | 660 |
+| Modules | 190 |
+| Exported functions | 673 |
+| Calls mapped | 3063 |
+| Tested by a call | 673 |
 | Untested | 0 |
 
 ## What the map records
@@ -373,6 +373,13 @@
 | `defaultScanBlocks` | 658 | `chainId: number` | number (partial) | none | none | yes |
 | `loadConfig` | 662 | none | Config (partial) | none | `BigInt`, `Number`, `address`, `applyTuning`, `bool`, `chainEntry`, `contractChainRefusal`, `defaultScanBlocks`, `existsSync`, `feeTiers`, `floor`, `includes`, `loadDotEnv`, `max`, `min`, `num`, `optionalAddress`, `optionalStr`, `parse`, `parseEther`, `privateKeyFromEnv`, `profitFloorBpsFromEnv`, `readFileSync`, `requestedChainId`, `resolveContractAddress`, `resolveRpcEndpoints`, `str`, `test`, `toLowerCase`, `triggerFlags`, `trim`, `warn` | yes |
 
+## `src/crossing-eta.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `parseHealth18` | 138 | `value: unknown`, `label: inferred` (optional) | bigint (partial) | none | `BigInt`, `padEnd`, `split`, `stringify`, `test`, `trim` | yes |
+| `calculateCrossingEtas` | 175 | `watchNear: WatchNearInputRead`, `current: CurrentReadFile`, `options: { startFile?: string; endFile?: string }` (optional) | CrossingEtaResult (partial) · keys: `address`, `assumption`, `bigAccounts`, `bonusUsd`, `counts`, `debtUsd`, `etaClockTimeLA`, `etaHours`, `fallPerHour`, `healthChange`, `healthNow`, `healthStart`, `lowConfidence`, `note`, `prefix`, `readOnly`, `rows`, `schema`, `sources`, `status`, `thresholds`, `top25`, `top5Bonus`, `windowHours`, `windowMinutes`, `windowMs` | none | `BigInt`, `Number`, `String`, `add`, `filter`, `find`, `formatLosAngelesTime`, `formatScaled`, `get`, `has`, `isArray`, `localeCompare`, `lower`, `map`, `parseHealth18`, `parseRaw`, `parseTime`, `push`, `replace`, `set`, `slice`, `sort`, `startsWith`, `test`, `toISOString`, `toLowerCase` | yes |
+
 ## `src/dashboard.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
@@ -594,18 +601,19 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `scaleThreshold` | 37 | `threshold: string`, `decimals: number` | bigint (partial) | none | `parseScaledDecimal` | yes |
-| `formatScaled` | 42 | `value: bigint`, `decimals: number` | string (partial) | none | `padStart`, `pow10`, `toString` | yes |
-| `healthFactorRaw18` | 56 | `input: {
+| `scaleThreshold` | 42 | `threshold: string`, `decimals: number` | bigint (partial) | none | `parseScaledDecimal` | yes |
+| `formatScaled` | 47 | `value: bigint`, `decimals: number` | string (partial) | none | `padStart`, `pow10`, `toString` | yes |
+| `buildHealthLadder` | 62 | `top: string` (optional), `bottom: string` (optional), `step: string` (optional), `decimals: number` (optional) | string[] (partial) | none | `formatScaled`, `indexOf`, `padEnd`, `parseScaledDecimal`, `push`, `replace`, `slice` | yes |
+| `healthFactorRaw18` | 91 | `input: {
   collateralBase: bigint;
   debtBase: bigint;
   liquidationThresholdBps: bigint | number;
 }` | bigint \| undefined (partial) | none | `BigInt`, `pow10` | yes |
-| `healthAtDecimals` | 73 | `raw18: bigint`, `decimals: number` | bigint (partial) | none | `String`, `pow10` | yes |
-| `crossedHealthThresholds` | 80 | `healthScaled: bigint`, `decimals: number` | HealthThreshold[] (partial) | none | `push`, `scaleThreshold` | yes |
-| `formatLosAngelesTime` | 123 | `at: Date | number` | string (partial) | none | `find`, `formatToParts`, `part` | yes |
-| `buildHealthPayload` | 142 | `input: ExactAccountHealth`, `threshold: HealthThreshold | string`, `at: Date | number` (optional) | HealthWebhookPayload · keys: `account`, `blockNumber`, `chainId`, `collateralDecimals`, `collateralToken`, `debtAsset`, `debtUsd`, `event`, `healthFactor`, `healthFactorRaw`, `threshold`, `thresholdRaw`, `time`, `timeZone` | none | `formatLosAngelesTime`, `formatScaled`, `healthAtDecimals`, `healthFactorRaw18`, `lower`, `now`, `scaleThreshold`, `toString` | yes |
-| `buildWatchlistWebhookEntries` | 249 | `watchlist: {
+| `healthAtDecimals` | 108 | `raw18: bigint`, `decimals: number` | bigint (partial) | none | `String`, `pow10` | yes |
+| `crossedHealthThresholds` | 115 | `healthScaled: bigint`, `decimals: number` | HealthThreshold[] (partial) | none | `push`, `scaleThreshold` | yes |
+| `formatLosAngelesTime` | 158 | `at: Date | number` | string (partial) | none | `find`, `formatToParts`, `part` | yes |
+| `buildHealthPayload` | 177 | `input: ExactAccountHealth`, `threshold: HealthThreshold | string`, `at: Date | number` (optional) | HealthWebhookPayload · keys: `account`, `blockNumber`, `chainId`, `collateralDecimals`, `collateralToken`, `debtAsset`, `debtUsd`, `event`, `healthFactor`, `healthFactorRaw`, `threshold`, `thresholdRaw`, `time`, `timeZone` | none | `formatLosAngelesTime`, `formatScaled`, `healthAtDecimals`, `healthFactorRaw18`, `lower`, `now`, `scaleThreshold`, `toString` | yes |
+| `buildWatchlistWebhookEntries` | 284 | `watchlist: {
   chainId: number;
   pool?: string;
   accounts: readonly string[];
@@ -1116,6 +1124,13 @@
 | `loadAlertGuard` | 323 | `file: string`, `now: number`, `log: { warn: (line: string) => void }` | AlertRepeatGuard (partial) | none | `String`, `entries`, `existsSync`, `firstLine`, `isArray`, `isFinite`, `parse`, `readFileSync`, `record`, `warn` | yes |
 | `saveAlertGuard` | 360 | `file: string`, `guard: AlertRepeatGuard`, `log: { warn: (line: string) => void }` | boolean (partial) | none | `dirname`, `entries`, `firstLine`, `fromEntries`, `map`, `mkdirSync`, `renameSync`, `stringify`, `warn`, `writeFileSync` | yes |
 | `hookSendRefusal` | 979 | `input: HookSendGuardInput` | HookSendRefusal \| undefined (partial) · keys: `reason`, `rule` | none | `toLowerCase` | yes |
+
+## `src/price-shock.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `selectShockAccounts` | 198 | `targetsDoc: string`, `fullDiscovery: { borrowers: readonly { address: string; healthFactor: string; debtUsd: string; bonusUsd: string }[] }` | SelectedAccount[] (partial) | none | `filter`, `find`, `keys`, `localeCompare`, `parseDecimalToRaw`, `parseHealth18`, `parseTargetRows`, `set`, `slice`, `some`, `sort`, `startsWith`, `toLowerCase`, `values` | yes |
+| `computePriceShock` | 237 | `snapshot: PriceShockSnapshot` | PriceShockResult (partial) · keys: `amount`, `amountRaw`, `asset`, `assetPrices`, `assumptions`, `block`, `counts`, `dataProvider`, `decimals`, `effectiveLiquidationThresholdBps`, `error`, `host`, `hosts`, `liquidationThresholdBps`, `multicall3`, `oracle`, `percentFallIfThisAssetFalls`, `pool`, `priceError`, `priceRaw`, `priceStatus`, `priceUsd`, `readAtAmericaLosAngeles`, `readAtUtc`, `readOnly`, `rows`, `schema`, `sources`, `status`, `symbol`, `valueUsd` | none | `BigInt`, `Number`, `add`, `filter`, `forEach`, `formatScaled`, `join`, `localeCompare`, `map`, `parseDecimalToRaw`, `parseHealth18`, `percentScaled6`, `push`, `replace`, `rowSortKey`, `sort`, `test`, `toLowerCase`, `toString` | yes |
 
 ## `src/price-usd.ts`
 
@@ -1631,16 +1646,29 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `checkWatch` | 124 | `readers: WatchCheckReaders`, `writer: WatchCheckWriter`, `clock: () => Date` (optional) | Promise<WatchCheckRecord> (partial) | none | `block`, `clock`, `debt`, `gas`, `health`, `net`, `prices`, `readiness`, `stamp`, `toISOString`, `write` | yes |
 
+## `src/watch-near-alerts.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `buildWatchNearAlertEntries` | 130 | `watchNear: WatchNearInput` | WatchNearAlertEntry[] (partial) | none | `String`, `map`, `toLowerCase` | yes |
+| `processWatchNearRead` | 197 | `input: ProcessWatchNearInput` | ProcessWatchNearResult · keys: `alerts`, `failed`, `state`, `stats` | none | `BigInt`, `String`, `emptyState`, `filter`, `formatScaled`, `get`, `has`, `isFinite`, `isHealthRawText`, `laTime`, `parse`, `parseInt`, `push`, `scaleThreshold`, `set`, `toISOString`, `toLowerCase`, `toString` | yes |
+| `assertExecutorDestination` | 356 | `rawUrl: string` | string (partial) | none | `endsWith`, `replace`, `toLowerCase`, `toString` | yes |
+| `executorWebhookConfigFromEnv` | 388 | `env: NodeJS.ProcessEnv` (optional) | WebhookConfig (partial) · keys: `dedupeMs`, `maxPerHour`, `timeoutMs`, `url` | none | `assertExecutorDestination`, `isFinite`, `parseInt`, `trim` | yes |
+| `createExecutorWebhook` | 404 | `config: WebhookConfig` (optional), `deps: WebhookDeps` (optional) | KeeperWebhook (partial) | none | `assertExecutorDestination`, `createKeeperWebhook`, `executorWebhookConfigFromEnv` | yes |
+| `deliverWatchNearAlerts` | 419 | `alerts: readonly WatchNearAlertPayload[]`, `config: WebhookConfig` (optional), `deps: WebhookDeps` (optional) | Promise<WebhookResult[]> (partial) | none | `createExecutorWebhook`, `eventFor`, `executorWebhookConfigFromEnv`, `push`, `send` | yes |
+| `serializeWatchNearAlertsState` | 431 | `state: WatchNearAlertsState` | string (partial) | none | `stringify` | yes |
+| `parseWatchNearAlertsState` | 436 | `text: string` | WatchNearAlertsState (partial) | none | `isArray`, `parse` | yes |
+
 ## `src/webhook.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `missingWebhookWarning` | 129 | `config: WebhookConfig` | string \| undefined (partial) | none | none | yes |
-| `webhookConfigFromEnv` | 134 | `env: NodeJS.ProcessEnv` (optional) | WebhookConfig · keys: `dedupeMs`, `maxPerHour`, `timeoutMs`, `token`, `url` | none | `numberFrom`, `trim` | yes |
-| `buildKeeperMessage` | 169 | `event: KeeperEvent` | string (partial) | none | `String`, `filter`, `join`, `redactSecrets`, `replace`, `slice`, `trim` | yes |
-| `readKeeperEvent` | 219 | `raw: unknown` | { ok: true; event: KeeperEvent; message: string } \| { ok: false; code: WebhookCode; detail: string } (partial) · keys: `event`, `message`, `ok` | none | `actionFieldsOf`, `buildKeeperMessage`, `isArray`, `isKeeperEventKind`, `join`, `stringify`, `unreadable` | yes |
-| `createKeeperWebhook` | 280 | `config: WebhookConfig`, `deps: WebhookDeps` (optional) | KeeperWebhook (partial) | none | `String`, `dedupeKey`, `doFetch`, `error`, `fallback`, `get`, `now`, `outcome`, `push`, `readKeeperEvent`, `redactSecrets`, `refuse`, `runFallback`, `set`, `shift`, `stringify`, `timeout`, `toISOString`, `warn` | yes |
-| `notifyKeeper` | 380 | `webhook: KeeperWebhook`, `raw: unknown` | void (partial) | none | `String`, `catch`, `error`, `redactSecrets`, `send` | yes |
+| `missingWebhookWarning` | 130 | `config: WebhookConfig` | string \| undefined (partial) | none | none | yes |
+| `webhookConfigFromEnv` | 135 | `env: NodeJS.ProcessEnv` (optional) | WebhookConfig · keys: `dedupeMs`, `maxPerHour`, `timeoutMs`, `token`, `url` | none | `numberFrom`, `trim` | yes |
+| `buildKeeperMessage` | 170 | `event: KeeperEvent` | string (partial) | none | `String`, `filter`, `join`, `redactSecrets`, `replace`, `slice`, `trim` | yes |
+| `readKeeperEvent` | 221 | `raw: unknown` | { ok: true; event: KeeperEvent; message: string } \| { ok: false; code: WebhookCode; detail: string } (partial) · keys: `event`, `message`, `ok` | none | `actionFieldsOf`, `buildKeeperMessage`, `isArray`, `isKeeperEventKind`, `join`, `stringify`, `unreadable` | yes |
+| `createKeeperWebhook` | 282 | `config: WebhookConfig`, `deps: WebhookDeps` (optional) | KeeperWebhook (partial) | none | `String`, `dedupeKey`, `doFetch`, `error`, `fallback`, `get`, `now`, `outcome`, `push`, `readKeeperEvent`, `redactSecrets`, `refuse`, `runFallback`, `set`, `shift`, `stringify`, `timeout`, `toISOString`, `warn` | yes |
+| `notifyKeeper` | 382 | `webhook: KeeperWebhook`, `raw: unknown` | void (partial) | none | `String`, `catch`, `error`, `redactSecrets`, `send` | yes |
 
 ## `scripts/feed.ts`
 

@@ -1,0 +1,2959 @@
+{
+  "schema": "price-shock/v1",
+  "readOnly": true,
+  "assumptions": [
+    "Single-asset fall: percent fall in that one asset price that brings health to exactly 1.00 while every other collateral price stays flat.",
+    "Equal-percent fall across all collateral: the same percent fall applied to every collateral asset held by the account at once.",
+    "Assumes the debt asset price and the interest rate stay flat.",
+    "Assumes health moves linearly with collateral value in the Aave formula: health = (collateral value * liquidation threshold) / debt.",
+    "Uses the eMode category liquidation threshold when the account is in eMode; otherwise the reserve liquidation threshold."
+  ],
+  "sources": {
+    "targetsDoc": "docs/audit/targets-below-1-2026-12-20.md",
+    "fullDiscoveryJson": "data/discovery/aave-full-mainnet-2026-12-20.json"
+  },
+  "block": "26674736",
+  "pool": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+  "dataProvider": "0x0a16f2FCC0D44FaE41cc54e079281D84A363bECD",
+  "oracle": "0x54586bE62E3c3580375aE3723C145253060Ca0C2",
+  "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+  "readAtUtc": "2026-12-21T01:28:34.550Z",
+  "readAtAmericaLosAngeles": "2026-12-20 17:28:34 PST",
+  "hosts": {
+    "reserves": "https://eth.drpc.org",
+    "configs": "https://mainnet.gateway.tenderly.co",
+    "accounts": "https://eth.drpc.org",
+    "eMode": "https://mainnet.gateway.tenderly.co",
+    "prices": "https://eth.drpc.org",
+    "rpcHosts": [
+      "https://eth.drpc.org",
+      "https://mainnet.gateway.tenderly.co",
+      "https://ethereum-rpc.publicnode.com"
+    ]
+  },
+  "counts": {
+    "selected": 31,
+    "within5PercentFall": 31,
+    "priceReadFailures": 0,
+    "oracleAssets": 9,
+    "reserves": 2139,
+    "reserveCallsOk": 2139,
+    "reserveCallsFailed": 0
+  },
+  "assetPrices": [
+    {
+      "asset": "0x356b8d89c1e1239cbbb9de4815c39a1474d5ba7d",
+      "symbol": "syrupUSDT",
+      "priceRaw": "115708550",
+      "priceUsd": "1.15708550",
+      "status": "OK",
+      "error": null,
+      "host": "https://mainnet.gateway.tenderly.co"
+    },
+    {
+      "asset": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+      "symbol": "USDe",
+      "priceRaw": "99913768",
+      "priceUsd": "0.99913768",
+      "status": "OK",
+      "error": null,
+      "host": "https://eth.drpc.org"
+    },
+    {
+      "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+      "symbol": "wstETH",
+      "priceRaw": "190499958907",
+      "priceUsd": "1904.99958907",
+      "status": "OK",
+      "error": null,
+      "host": "https://mainnet.gateway.tenderly.co"
+    },
+    {
+      "asset": "0x9d39a5de30e57443bff2a8307a4256c8797a3497",
+      "symbol": "sUSDe",
+      "priceRaw": "126350214",
+      "priceUsd": "1.26350214",
+      "status": "OK",
+      "error": null,
+      "host": "https://eth.drpc.org"
+    },
+    {
+      "asset": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+      "symbol": "rsETH",
+      "priceRaw": "165334646584",
+      "priceUsd": "1653.34646584",
+      "status": "OK",
+      "error": null,
+      "host": "https://eth.drpc.org"
+    },
+    {
+      "asset": "0xae78736cd615f374d3085123a210448e74fc6393",
+      "symbol": "rETH",
+      "priceRaw": "179179725340",
+      "priceUsd": "1791.79725340",
+      "status": "OK",
+      "error": null,
+      "host": "https://mainnet.gateway.tenderly.co"
+    },
+    {
+      "asset": "0xbe9895146f7af43049ca1c1ae358b0541ea49704",
+      "symbol": "cbETH",
+      "priceRaw": "174450639070",
+      "priceUsd": "1744.50639070",
+      "status": "OK",
+      "error": null,
+      "host": "https://eth.drpc.org"
+    },
+    {
+      "asset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+      "symbol": "weETH",
+      "priceRaw": "168980690952",
+      "priceUsd": "1689.80690952",
+      "status": "OK",
+      "error": null,
+      "host": "https://eth.drpc.org"
+    },
+    {
+      "asset": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+      "symbol": "osETH",
+      "priceRaw": "165077557150",
+      "priceUsd": "1650.77557150",
+      "status": "OK",
+      "error": null,
+      "host": "https://eth.drpc.org"
+    }
+  ],
+  "rows": [
+    {
+      "rank": 1,
+      "address": "0x5047e08c576778fffce5934ac658c80ada1fcc4c",
+      "healthFactor": "1.008540680909414511",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "5389932.08357766",
+      "bonusUsd": "269496.6041788830",
+      "source": "targets-table",
+      "eModeCategory": 1,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "5722069.23539675",
+      "liquidationThresholdBps": 9500,
+      "collateral": [
+        {
+          "asset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+          "symbol": "weETH",
+          "amount": "3386.226676645645740311",
+          "amountRaw": "3386226676645645740311",
+          "decimals": 18,
+          "liquidationThresholdBps": 8100,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "168980690952",
+          "priceUsd": "1689.80690952",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "5722069.23539675",
+          "percentFallIfThisAssetFalls": "0.846835"
+        }
+      ],
+      "biggestCollateralAsset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+      "biggestCollateralSymbol": "weETH",
+      "biggestCollateralAmount": "3386.226676645645740311",
+      "percentFallSingleAsset": "0.846835",
+      "percentFallAllCollateral": "0.846835",
+      "confidenceNote": null
+    },
+    {
+      "rank": 2,
+      "address": "0x1d46ce6b1d12b1ce9252034e9fb7a292db762e38",
+      "healthFactor": "1.012452206873964082",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "6198482.89236438",
+      "bonusUsd": "309924.1446182190",
+      "source": "targets-table",
+      "eModeCategory": 1,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "6605965.98278403",
+      "liquidationThresholdBps": 9500,
+      "collateral": [
+        {
+          "asset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+          "symbol": "weETH",
+          "amount": "3909.302267358170189184",
+          "amountRaw": "3909302267358170189184",
+          "decimals": 18,
+          "liquidationThresholdBps": 8100,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "168980690952",
+          "priceUsd": "1689.80690952",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "6605965.98278403",
+          "percentFallIfThisAssetFalls": "1.229905"
+        }
+      ],
+      "biggestCollateralAsset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+      "biggestCollateralSymbol": "weETH",
+      "biggestCollateralAmount": "3909.302267358170189184",
+      "percentFallSingleAsset": "1.229905",
+      "percentFallAllCollateral": "1.229905",
+      "confidenceNote": null
+    },
+    {
+      "rank": 3,
+      "address": "0x2de2ee9153e603a5ca98d6fbfde23e00a44a4a12",
+      "healthFactor": "1.014109496782527550",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "7038550.21221180",
+      "bonusUsd": "351927.5106105900",
+      "source": "targets-table",
+      "eModeCategory": 1,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "7513537.48819438",
+      "liquidationThresholdBps": 9500,
+      "collateral": [
+        {
+          "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+          "symbol": "wstETH",
+          "amount": "1129.578804253779730934",
+          "amountRaw": "1129578804253779730934",
+          "decimals": 18,
+          "liquidationThresholdBps": 8200,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "190499958907",
+          "priceUsd": "1904.99958907",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "2151847.15792563",
+          "percentFallIfThisAssetFalls": "4.858024"
+        },
+        {
+          "asset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+          "symbol": "weETH",
+          "amount": "3172.960354264246816748",
+          "amountRaw": "3172960354264246816748",
+          "decimals": 18,
+          "liquidationThresholdBps": 8100,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "168980690952",
+          "priceUsd": "1689.80690952",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "5361690.33026875",
+          "percentFallIfThisAssetFalls": "1.949707"
+        }
+      ],
+      "biggestCollateralAsset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+      "biggestCollateralSymbol": "weETH",
+      "biggestCollateralAmount": "3172.960354264246816748",
+      "percentFallSingleAsset": "1.949707",
+      "percentFallAllCollateral": "1.391318",
+      "confidenceNote": null
+    },
+    {
+      "rank": 4,
+      "address": "0xc81b6381bf13ac1dd80ad44775958c91bf962502",
+      "healthFactor": "1.016427229586374028",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "12067677.01365931",
+      "bonusUsd": "603383.8506829655",
+      "source": "targets-table",
+      "eModeCategory": 1,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "12911490.01530200",
+      "liquidationThresholdBps": 9500,
+      "collateral": [
+        {
+          "asset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+          "symbol": "weETH",
+          "amount": "7640.807918680835017079",
+          "amountRaw": "7640807918680835017079",
+          "decimals": 18,
+          "liquidationThresholdBps": 8100,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "168980690952",
+          "priceUsd": "1689.80690952",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "12911490.01530200",
+          "percentFallIfThisAssetFalls": "1.616173"
+        }
+      ],
+      "biggestCollateralAsset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+      "biggestCollateralSymbol": "weETH",
+      "biggestCollateralAmount": "7640.807918680835017079",
+      "percentFallSingleAsset": "1.616173",
+      "percentFallAllCollateral": "1.616173",
+      "confidenceNote": null
+    },
+    {
+      "rank": 5,
+      "address": "0xda43cce1263c1b8c8bfacf517fc7dd19d7dd41bd",
+      "healthFactor": "1.016838008026299609",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "16329701.93598715",
+      "bonusUsd": "816485.0967993575",
+      "source": "targets-table",
+      "eModeCategory": 10,
+      "eModeLiquidationThresholdBps": 9300,
+      "totalCollateralBaseUsd": "17854474.82607783",
+      "liquidationThresholdBps": 9300,
+      "collateral": [
+        {
+          "asset": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+          "symbol": "USDe",
+          "amount": "17869884.384780518195651935",
+          "amountRaw": "17869884384780518195651935",
+          "decimals": 18,
+          "liquidationThresholdBps": 7500,
+          "effectiveLiquidationThresholdBps": 9300,
+          "priceRaw": "99913768",
+          "priceUsd": "0.99913768",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "17854474.82607783",
+          "percentFallIfThisAssetFalls": "1.655918"
+        }
+      ],
+      "biggestCollateralAsset": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+      "biggestCollateralSymbol": "USDe",
+      "biggestCollateralAmount": "17869884.384780518195651935",
+      "percentFallSingleAsset": "1.655918",
+      "percentFallAllCollateral": "1.655918",
+      "confidenceNote": null
+    },
+    {
+      "rank": 6,
+      "address": "0xca686974913389d42f3c5f61010503daccdb487a",
+      "healthFactor": "1.018816656646534355",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "51650062.21839775",
+      "bonusUsd": "2582503.1109198875",
+      "source": "full-discovery-json",
+      "eModeCategory": 1,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "55391519.68940366",
+      "liquidationThresholdBps": 9500,
+      "collateral": [
+        {
+          "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+          "symbol": "wstETH",
+          "amount": "7445.060819900528763969",
+          "amountRaw": "7445060819900528763969",
+          "decimals": 18,
+          "liquidationThresholdBps": 8200,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "190499958907",
+          "priceUsd": "1904.99958907",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "14182837.80251166",
+          "percentFallIfThisAssetFalls": "7.213176"
+        },
+        {
+          "asset": "0xbe9895146f7af43049ca1c1ae358b0541ea49704",
+          "symbol": "cbETH",
+          "amount": "1535.079371700904178466",
+          "amountRaw": "1535079371700904178466",
+          "decimals": 18,
+          "liquidationThresholdBps": 7900,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "174450639070",
+          "priceUsd": "1744.50639070",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "2677955.77416396",
+          "percentFallIfThisAssetFalls": "38.202017"
+        },
+        {
+          "asset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+          "symbol": "weETH",
+          "amount": "22801.851439744041418537",
+          "amountRaw": "22801851439744041418537",
+          "decimals": 18,
+          "liquidationThresholdBps": 8100,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "168980690952",
+          "priceUsd": "1689.80690952",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "38530726.11272804",
+          "percentFallIfThisAssetFalls": "2.655109"
+        }
+      ],
+      "biggestCollateralAsset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+      "biggestCollateralSymbol": "weETH",
+      "biggestCollateralAmount": "22801.851439744041418537",
+      "percentFallSingleAsset": "2.655109",
+      "percentFallAllCollateral": "1.846912",
+      "confidenceNote": null
+    },
+    {
+      "rank": 7,
+      "address": "0x62bc66de718645a1f605638132a57213119aa5e1",
+      "healthFactor": "1.019679213594033466",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "7733645.94633576",
+      "bonusUsd": "386682.2973167880",
+      "source": "targets-table",
+      "eModeCategory": 1,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "8300882.12292035",
+      "liquidationThresholdBps": 9500,
+      "collateral": [
+        {
+          "asset": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+          "symbol": "osETH",
+          "amount": "5028.474049550928922811",
+          "amountRaw": "5028474049550928922811",
+          "decimals": 18,
+          "liquidationThresholdBps": 7500,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "165077557150",
+          "priceUsd": "1650.77557150",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "8300882.12292035",
+          "percentFallIfThisAssetFalls": "1.929941"
+        }
+      ],
+      "biggestCollateralAsset": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+      "biggestCollateralSymbol": "osETH",
+      "biggestCollateralAmount": "5028.474049550928922811",
+      "percentFallSingleAsset": "1.929941",
+      "percentFallAllCollateral": "1.929941",
+      "confidenceNote": null
+    },
+    {
+      "rank": 8,
+      "address": "0x277786ef4715e0b7b4ecd7932157898389f78ddd",
+      "healthFactor": "1.019703630576871961",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "11322212.84533093",
+      "bonusUsd": "566110.6422665465",
+      "source": "targets-table",
+      "eModeCategory": 1,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "12152948.99426110",
+      "liquidationThresholdBps": 9500,
+      "collateral": [
+        {
+          "asset": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+          "symbol": "osETH",
+          "amount": "7361.963191167266579913",
+          "amountRaw": "7361963191167266579913",
+          "decimals": 18,
+          "liquidationThresholdBps": 7500,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "165077557150",
+          "priceUsd": "1650.77557150",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "12152948.99426110",
+          "percentFallIfThisAssetFalls": "1.932289"
+        }
+      ],
+      "biggestCollateralAsset": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+      "biggestCollateralSymbol": "osETH",
+      "biggestCollateralAmount": "7361.963191167266579913",
+      "percentFallSingleAsset": "1.932289",
+      "percentFallAllCollateral": "1.932289",
+      "confidenceNote": null
+    },
+    {
+      "rank": 9,
+      "address": "0x1faa9bd9bc484cde1da5c4650483a8efe7b414c7",
+      "healthFactor": "1.019736450995871228",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "5660924.21890099",
+      "bonusUsd": "283046.2109450495",
+      "source": "targets-table",
+      "eModeCategory": 1,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "6076474.49719860",
+      "liquidationThresholdBps": 9500,
+      "collateral": [
+        {
+          "asset": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+          "symbol": "osETH",
+          "amount": "3680.981595624857409029",
+          "amountRaw": "3680981595624857409029",
+          "decimals": 18,
+          "liquidationThresholdBps": 7500,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "165077557150",
+          "priceUsd": "1650.77557150",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "6076474.49719860",
+          "percentFallIfThisAssetFalls": "1.935446"
+        }
+      ],
+      "biggestCollateralAsset": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+      "biggestCollateralSymbol": "osETH",
+      "biggestCollateralAmount": "3680.981595624857409029",
+      "percentFallSingleAsset": "1.935446",
+      "percentFallAllCollateral": "1.935446",
+      "confidenceNote": null
+    },
+    {
+      "rank": 10,
+      "address": "0x91c56a2763178fd8b7e574ad32f174869fadf1b2",
+      "healthFactor": "1.019943722659486224",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "5288617.79065675",
+      "bonusUsd": "264430.8895328375",
+      "source": "targets-table",
+      "eModeCategory": 1,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "5677992.12329014",
+      "liquidationThresholdBps": 9500,
+      "collateral": [
+        {
+          "asset": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+          "symbol": "osETH",
+          "amount": "3439.590590821958099564",
+          "amountRaw": "3439590590821958099564",
+          "decimals": 18,
+          "liquidationThresholdBps": 7500,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "165077557150",
+          "priceUsd": "1650.77557150",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "5677992.12329014",
+          "percentFallIfThisAssetFalls": "1.955374"
+        }
+      ],
+      "biggestCollateralAsset": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+      "biggestCollateralSymbol": "osETH",
+      "biggestCollateralAmount": "3439.590590821958099564",
+      "percentFallSingleAsset": "1.955374",
+      "percentFallAllCollateral": "1.955374",
+      "confidenceNote": null
+    },
+    {
+      "rank": 11,
+      "address": "0xf6e2c92410635986f16d3cff67f5a74f86683923",
+      "healthFactor": "1.019943753865113204",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "5149269.85528908",
+      "bonusUsd": "257463.4927644540",
+      "source": "targets-table",
+      "eModeCategory": 1,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "5528384.86933475",
+      "liquidationThresholdBps": 9500,
+      "collateral": [
+        {
+          "asset": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+          "symbol": "osETH",
+          "amount": "3348.962127123866080351",
+          "amountRaw": "3348962127123866080351",
+          "decimals": 18,
+          "liquidationThresholdBps": 7500,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "165077557150",
+          "priceUsd": "1650.77557150",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "5528384.86933475",
+          "percentFallIfThisAssetFalls": "1.955377"
+        }
+      ],
+      "biggestCollateralAsset": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+      "biggestCollateralSymbol": "osETH",
+      "biggestCollateralAmount": "3348.962127123866080351",
+      "percentFallSingleAsset": "1.955377",
+      "percentFallAllCollateral": "1.955377",
+      "confidenceNote": null
+    },
+    {
+      "rank": 12,
+      "address": "0xee2826453a4fd5afeb7ceffeef3ffa2320081268",
+      "healthFactor": "1.019955170279328333",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "15739090.23267094",
+      "bonusUsd": "786954.5116335470",
+      "source": "targets-table",
+      "eModeCategory": 26,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "16898069.95611116",
+      "liquidationThresholdBps": 9500,
+      "collateral": [
+        {
+          "asset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+          "symbol": "weETH",
+          "amount": "10000.000509473099016925",
+          "amountRaw": "10000000509473099016925",
+          "decimals": 18,
+          "liquidationThresholdBps": 8100,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "168980690952",
+          "priceUsd": "1689.80690952",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "16898069.95611116",
+          "percentFallIfThisAssetFalls": "1.956475"
+        }
+      ],
+      "biggestCollateralAsset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+      "biggestCollateralSymbol": "weETH",
+      "biggestCollateralAmount": "10000.000509473099016925",
+      "percentFallSingleAsset": "1.956475",
+      "percentFallAllCollateral": "1.956475",
+      "confidenceNote": null
+    },
+    {
+      "rank": 13,
+      "address": "0xba20c11a14c7f41589785cd6fc1809b03bd58ecb",
+      "healthFactor": "1.020940285298189562",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "41921448.17420657",
+      "bonusUsd": "2096072.4087103285",
+      "source": "targets-table",
+      "eModeCategory": 1,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "45051889.74640813",
+      "liquidationThresholdBps": 9500,
+      "collateral": [
+        {
+          "asset": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+          "symbol": "osETH",
+          "amount": "27291.347487939331123909",
+          "amountRaw": "27291347487939331123909",
+          "decimals": 18,
+          "liquidationThresholdBps": 7500,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "165077557150",
+          "priceUsd": "1650.77557150",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "45051889.74640813",
+          "percentFallIfThisAssetFalls": "2.051078"
+        }
+      ],
+      "biggestCollateralAsset": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+      "biggestCollateralSymbol": "osETH",
+      "biggestCollateralAmount": "27291.347487939331123909",
+      "percentFallSingleAsset": "2.051078",
+      "percentFallAllCollateral": "2.051078",
+      "confidenceNote": null
+    },
+    {
+      "rank": 14,
+      "address": "0x3207363359ca0c11d11073ad48301e8c958b7910",
+      "healthFactor": "1.022539522744285914",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "68513492.77681846",
+      "bonusUsd": "3425674.6388409230",
+      "source": "targets-table",
+      "eModeCategory": 33,
+      "eModeLiquidationThresholdBps": 9200,
+      "totalCollateralBaseUsd": "76149732.83212177",
+      "liquidationThresholdBps": 9200,
+      "collateral": [
+        {
+          "asset": "0x356b8d89c1e1239cbbb9de4815c39a1474d5ba7d",
+          "symbol": "syrupUSDT",
+          "amount": "65811673.236007",
+          "amountRaw": "65811673236007",
+          "decimals": 6,
+          "liquidationThresholdBps": 10,
+          "effectiveLiquidationThresholdBps": 9200,
+          "priceRaw": "115708550",
+          "priceUsd": "1.15708550",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "76149732.83212177",
+          "percentFallIfThisAssetFalls": "2.204269"
+        }
+      ],
+      "biggestCollateralAsset": "0x356b8d89c1e1239cbbb9de4815c39a1474d5ba7d",
+      "biggestCollateralSymbol": "syrupUSDT",
+      "biggestCollateralAmount": "65811673.236007",
+      "percentFallSingleAsset": "2.204269",
+      "percentFallAllCollateral": "2.204269",
+      "confidenceNote": null
+    },
+    {
+      "rank": 15,
+      "address": "0xc9c454937a7938003fa37dc967ab0f95546f7954",
+      "healthFactor": "1.023241138296220172",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "5349974.02871330",
+      "bonusUsd": "267498.7014356650",
+      "source": "targets-table",
+      "eModeCategory": 1,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "5762435.27894296",
+      "liquidationThresholdBps": 9500,
+      "collateral": [
+        {
+          "asset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+          "symbol": "weETH",
+          "amount": "3410.114638825700748052",
+          "amountRaw": "3410114638825700748052",
+          "decimals": 18,
+          "liquidationThresholdBps": 8100,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "168980690952",
+          "priceUsd": "1689.80690952",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "5762435.27894296",
+          "percentFallIfThisAssetFalls": "2.271325"
+        }
+      ],
+      "biggestCollateralAsset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+      "biggestCollateralSymbol": "weETH",
+      "biggestCollateralAmount": "3410.114638825700748052",
+      "percentFallSingleAsset": "2.271325",
+      "percentFallAllCollateral": "2.271325",
+      "confidenceNote": null
+    },
+    {
+      "rank": 16,
+      "address": "0x3b84d2ca0e7f68b6698f4920a0150a145794f42e",
+      "healthFactor": "1.023405132685193120",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "12875132.61294276",
+      "bonusUsd": "643756.6306471380",
+      "source": "targets-table",
+      "eModeCategory": 1,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "13869975.57904015",
+      "liquidationThresholdBps": 9500,
+      "collateral": [
+        {
+          "asset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+          "symbol": "weETH",
+          "amount": "8208.023946937228856247",
+          "amountRaw": "8208023946937228856247",
+          "decimals": 18,
+          "liquidationThresholdBps": 8100,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "168980690952",
+          "priceUsd": "1689.80690952",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "13869975.57904015",
+          "percentFallIfThisAssetFalls": "2.286986"
+        }
+      ],
+      "biggestCollateralAsset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+      "biggestCollateralSymbol": "weETH",
+      "biggestCollateralAmount": "8208.023946937228856247",
+      "percentFallSingleAsset": "2.286986",
+      "percentFallAllCollateral": "2.286986",
+      "confidenceNote": null
+    },
+    {
+      "rank": 17,
+      "address": "0x5e9c1df66b6a1a5d2d7afd277a33d902c80f6f27",
+      "healthFactor": "1.023829239888058609",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "11663297.81428087",
+      "bonusUsd": "583164.8907140435",
+      "source": "targets-table",
+      "eModeCategory": 1,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "12569710.87977183",
+      "liquidationThresholdBps": 9500,
+      "collateral": [
+        {
+          "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+          "symbol": "wstETH",
+          "amount": "6598.274851024105524881",
+          "amountRaw": "6598274851024105524881",
+          "decimals": 18,
+          "liquidationThresholdBps": 8200,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "190499958907",
+          "priceUsd": "1904.99958907",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "12569710.87977183",
+          "percentFallIfThisAssetFalls": "2.327462"
+        }
+      ],
+      "biggestCollateralAsset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+      "biggestCollateralSymbol": "wstETH",
+      "biggestCollateralAmount": "6598.274851024105524881",
+      "percentFallSingleAsset": "2.327462",
+      "percentFallAllCollateral": "2.327462",
+      "confidenceNote": null
+    },
+    {
+      "rank": 18,
+      "address": "0xa711a3a64f2b2d7e05dc3f564d3862d7499c6d69",
+      "healthFactor": "1.024448399970480975",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "384367492.92206020",
+      "bonusUsd": "19218374.6461030100",
+      "source": "targets-table",
+      "eModeCategory": 2,
+      "eModeLiquidationThresholdBps": 9200,
+      "totalCollateralBaseUsd": "428005068.61377146",
+      "liquidationThresholdBps": 9200,
+      "collateral": [
+        {
+          "asset": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+          "symbol": "USDe",
+          "amount": "360630237.640493621768272390",
+          "amountRaw": "360630237640493621768272390",
+          "decimals": 18,
+          "liquidationThresholdBps": 7500,
+          "effectiveLiquidationThresholdBps": 9200,
+          "priceRaw": "99913768",
+          "priceUsd": "0.99913768",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "360319258.97397147",
+          "percentFallIfThisAssetFalls": "2.834795"
+        },
+        {
+          "asset": "0x9d39a5de30e57443bff2a8307a4256c8797a3497",
+          "symbol": "sUSDe",
+          "amount": "53569999.999999999999999997",
+          "amountRaw": "53569999999999999999999997",
+          "decimals": 18,
+          "liquidationThresholdBps": 7500,
+          "effectiveLiquidationThresholdBps": 9200,
+          "priceRaw": "126350214",
+          "priceUsd": "1.26350214",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "67685809.63979999",
+          "percentFallIfThisAssetFalls": "15.090778"
+        }
+      ],
+      "biggestCollateralAsset": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+      "biggestCollateralSymbol": "USDe",
+      "biggestCollateralAmount": "360630237.640493621768272390",
+      "percentFallSingleAsset": "2.834795",
+      "percentFallAllCollateral": "2.386494",
+      "confidenceNote": null
+    },
+    {
+      "rank": 19,
+      "address": "0x777dac906678b50c6ef35116378bc805efcea833",
+      "healthFactor": "1.024783566292027781",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "6094544.19756470",
+      "bonusUsd": "304727.2098782350",
+      "source": "targets-table",
+      "eModeCategory": 1,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "6574303.93442604",
+      "liquidationThresholdBps": 9500,
+      "collateral": [
+        {
+          "asset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+          "symbol": "weETH",
+          "amount": "3890.565186701427506024",
+          "amountRaw": "3890565186701427506024",
+          "decimals": 18,
+          "liquidationThresholdBps": 8100,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "168980690952",
+          "priceUsd": "1689.80690952",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "6574303.93442604",
+          "percentFallIfThisAssetFalls": "2.418419"
+        }
+      ],
+      "biggestCollateralAsset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+      "biggestCollateralSymbol": "weETH",
+      "biggestCollateralAmount": "3890.565186701427506024",
+      "percentFallSingleAsset": "2.418419",
+      "percentFallAllCollateral": "2.418419",
+      "confidenceNote": null
+    },
+    {
+      "rank": 20,
+      "address": "0x4f87de7d21aef48090958f7342e1f69dff790545",
+      "healthFactor": "1.024802936885588976",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "106056476.03444336",
+      "bonusUsd": "5302823.8017221680",
+      "source": "targets-table",
+      "eModeCategory": 1,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "114407355.91140383",
+      "liquidationThresholdBps": 9500,
+      "collateral": [
+        {
+          "asset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+          "symbol": "weETH",
+          "amount": "67704.395849524572484039",
+          "amountRaw": "67704395849524572484039",
+          "decimals": 18,
+          "liquidationThresholdBps": 8100,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "168980690952",
+          "priceUsd": "1689.80690952",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "114407355.91140383",
+          "percentFallIfThisAssetFalls": "2.420264"
+        }
+      ],
+      "biggestCollateralAsset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+      "biggestCollateralSymbol": "weETH",
+      "biggestCollateralAmount": "67704.395849524572484039",
+      "percentFallSingleAsset": "2.420264",
+      "percentFallAllCollateral": "2.420264",
+      "confidenceNote": null
+    },
+    {
+      "rank": 21,
+      "address": "0xba5d9cc840745aeeeeedac5712e32f13ab8ea352",
+      "healthFactor": "1.028642734058288774",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "12950815.77072724",
+      "bonusUsd": "647540.7885363620",
+      "source": "targets-table",
+      "eModeCategory": 3,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "14022907.93966955",
+      "liquidationThresholdBps": 9500,
+      "collateral": [
+        {
+          "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+          "symbol": "wstETH",
+          "amount": "486.223606660993798926",
+          "amountRaw": "486223606660993798926",
+          "decimals": 18,
+          "liquidationThresholdBps": 8200,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "190499958907",
+          "priceUsd": "1904.99958907",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "926255.77088532",
+          "percentFallIfThisAssetFalls": "42.155773"
+        },
+        {
+          "asset": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+          "symbol": "rsETH",
+          "amount": "7921.299279597964643936",
+          "amountRaw": "7921299279597964643936",
+          "decimals": 18,
+          "liquidationThresholdBps": 7500,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "165334646584",
+          "priceUsd": "1653.34646584",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "13096652.16878423",
+          "percentFallIfThisAssetFalls": "2.981451"
+        }
+      ],
+      "biggestCollateralAsset": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+      "biggestCollateralSymbol": "rsETH",
+      "biggestCollateralAmount": "7921.299279597964643936",
+      "percentFallSingleAsset": "2.981451",
+      "percentFallAllCollateral": "2.784517",
+      "confidenceNote": null
+    },
+    {
+      "rank": 22,
+      "address": "0x1cde180fd33935c744623d655696eb3a77e5d891",
+      "healthFactor": "1.029049626353630067",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "5943467.95072842",
+      "bonusUsd": "297173.3975364210",
+      "source": "targets-table",
+      "eModeCategory": 1,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "6438024.70941248",
+      "liquidationThresholdBps": 9500,
+      "collateral": [
+        {
+          "asset": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+          "symbol": "osETH",
+          "amount": "3899.999988225224646471",
+          "amountRaw": "3899999988225224646471",
+          "decimals": 18,
+          "liquidationThresholdBps": 7500,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "165077557150",
+          "priceUsd": "1650.77557150",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "6438024.70941248",
+          "percentFallIfThisAssetFalls": "2.822956"
+        }
+      ],
+      "biggestCollateralAsset": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+      "biggestCollateralSymbol": "osETH",
+      "biggestCollateralAmount": "3899.999988225224646471",
+      "percentFallSingleAsset": "2.822956",
+      "percentFallAllCollateral": "2.822956",
+      "confidenceNote": null
+    },
+    {
+      "rank": 23,
+      "address": "0xf34d97c680803358a468e3c56337defaf85ca6da",
+      "healthFactor": "1.031095530286829385",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "207744112.44795649",
+      "bonusUsd": "10387205.6223978245",
+      "source": "targets-table",
+      "eModeCategory": 1,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "225477921.88262359",
+      "liquidationThresholdBps": 9500,
+      "collateral": [
+        {
+          "asset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+          "symbol": "weETH",
+          "amount": "133434.134167833401777189",
+          "amountRaw": "133434134167833401777189",
+          "decimals": 18,
+          "liquidationThresholdBps": 8100,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "168980690952",
+          "priceUsd": "1689.80690952",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "225477921.88262359",
+          "percentFallIfThisAssetFalls": "3.015775"
+        }
+      ],
+      "biggestCollateralAsset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+      "biggestCollateralSymbol": "weETH",
+      "biggestCollateralAmount": "133434.134167833401777189",
+      "percentFallSingleAsset": "3.015775",
+      "percentFallAllCollateral": "3.015775",
+      "confidenceNote": null
+    },
+    {
+      "rank": 24,
+      "address": "0xde53bcda6527d2aa15ec733352c8d393c2e0ec99",
+      "healthFactor": "1.032635106183951085",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "6301600.60864564",
+      "bonusUsd": "315080.0304322820",
+      "source": "targets-table",
+      "eModeCategory": 3,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "6912202.02164897",
+      "liquidationThresholdBps": 9414,
+      "collateral": [
+        {
+          "asset": "0xae78736cd615f374d3085123a210448e74fc6393",
+          "symbol": "rETH",
+          "amount": "200.705564022079308944",
+          "amountRaw": "200705564022079308944",
+          "decimals": 18,
+          "liquidationThresholdBps": 7850,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "179179725340",
+          "priceUsd": "1791.79725340",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "359623.67835685",
+          "percentFallIfThisAssetFalls": "60.164170"
+        },
+        {
+          "asset": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+          "symbol": "rsETH",
+          "amount": "3963.221550156471641072",
+          "amountRaw": "3963221550156471641072",
+          "decimals": 18,
+          "liquidationThresholdBps": 7500,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "165334646584",
+          "priceUsd": "1653.34646584",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "6552578.34329212",
+          "percentFallIfThisAssetFalls": "3.301976"
+        }
+      ],
+      "biggestCollateralAsset": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+      "biggestCollateralSymbol": "rsETH",
+      "biggestCollateralAmount": "3963.221550156471641072",
+      "percentFallSingleAsset": "3.301976",
+      "percentFallAllCollateral": "3.158778",
+      "confidenceNote": null
+    },
+    {
+      "rank": 25,
+      "address": "0xf7462251c14d2fb83c7ab96367a7985423c83010",
+      "healthFactor": "1.032998854884982885",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "47313720.04805173",
+      "bonusUsd": "2365686.0024025865",
+      "source": "targets-table",
+      "eModeCategory": 3,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "51447388.03156431",
+      "liquidationThresholdBps": 9500,
+      "collateral": [
+        {
+          "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+          "symbol": "wstETH",
+          "amount": "180.542805077039878544",
+          "amountRaw": "180542805077039878544",
+          "decimals": 18,
+          "liquidationThresholdBps": 8200,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "190499958907",
+          "priceUsd": "1904.99958907",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "343933.96948130",
+          "percentFallIfThisAssetFalls": "477.845266"
+        },
+        {
+          "asset": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+          "symbol": "rsETH",
+          "amount": "30909.101702479141529310",
+          "amountRaw": "30909101702479141529310",
+          "decimals": 18,
+          "liquidationThresholdBps": 7500,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "165334646584",
+          "priceUsd": "1653.34646584",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "51103454.06208301",
+          "percentFallIfThisAssetFalls": "3.215970"
+        }
+      ],
+      "biggestCollateralAsset": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+      "biggestCollateralSymbol": "rsETH",
+      "biggestCollateralAmount": "30909.101702479141529310",
+      "percentFallSingleAsset": "3.215970",
+      "percentFallAllCollateral": "3.194471",
+      "confidenceNote": null
+    },
+    {
+      "rank": 26,
+      "address": "0x755013a759c6c56d95b687ef4b2b9864f3654e60",
+      "healthFactor": "1.033616371531465112",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "26498986.17805052",
+      "bonusUsd": "1324949.3089025260",
+      "source": "targets-table",
+      "eModeCategory": 3,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "28831353.62380950",
+      "liquidationThresholdBps": 9500,
+      "collateral": [
+        {
+          "asset": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+          "symbol": "rsETH",
+          "amount": "17438.180211769123474777",
+          "amountRaw": "17438180211769123474777",
+          "decimals": 18,
+          "liquidationThresholdBps": 7500,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "165334646584",
+          "priceUsd": "1653.34646584",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "28831353.62380950",
+          "percentFallIfThisAssetFalls": "3.252306"
+        }
+      ],
+      "biggestCollateralAsset": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+      "biggestCollateralSymbol": "rsETH",
+      "biggestCollateralAmount": "17438.180211769123474777",
+      "percentFallSingleAsset": "3.252306",
+      "percentFallAllCollateral": "3.252306",
+      "confidenceNote": null
+    },
+    {
+      "rank": 27,
+      "address": "0x13d0503352f34b751cacfbe27e694b58561f2983",
+      "healthFactor": "1.035045986284324480",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "7447241.93886081",
+      "bonusUsd": "372362.0969430405",
+      "source": "targets-table",
+      "eModeCategory": 1,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "8113934.60811176",
+      "liquidationThresholdBps": 9500,
+      "collateral": [
+        {
+          "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+          "symbol": "wstETH",
+          "amount": "4259.284177626989142007",
+          "amountRaw": "4259284177626989142007",
+          "decimals": 18,
+          "liquidationThresholdBps": 8200,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "190499958907",
+          "priceUsd": "1904.99958907",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "8113934.60811176",
+          "percentFallIfThisAssetFalls": "3.385935"
+        }
+      ],
+      "biggestCollateralAsset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+      "biggestCollateralSymbol": "wstETH",
+      "biggestCollateralAmount": "4259.284177626989142007",
+      "percentFallSingleAsset": "3.385935",
+      "percentFallAllCollateral": "3.385935",
+      "confidenceNote": null
+    },
+    {
+      "rank": 28,
+      "address": "0x60d2d94acb969ca54e781007ee89f04c1a2e5943",
+      "healthFactor": "1.036324740556542699",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "6239386.28323808",
+      "bonusUsd": "311969.3141619040",
+      "source": "targets-table",
+      "eModeCategory": 1,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "6806347.75916711",
+      "liquidationThresholdBps": 9500,
+      "collateral": [
+        {
+          "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+          "symbol": "wstETH",
+          "amount": "3572.886733529375849790",
+          "amountRaw": "3572886733529375849790",
+          "decimals": 18,
+          "liquidationThresholdBps": 8200,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "190499958907",
+          "priceUsd": "1904.99958907",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "6806347.75916711",
+          "percentFallIfThisAssetFalls": "3.505150"
+        }
+      ],
+      "biggestCollateralAsset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+      "biggestCollateralSymbol": "wstETH",
+      "biggestCollateralAmount": "3572.886733529375849790",
+      "percentFallSingleAsset": "3.505150",
+      "percentFallAllCollateral": "3.505150",
+      "confidenceNote": null
+    },
+    {
+      "rank": 29,
+      "address": "0xcdfa7efe670869c6b6be4375654e0b206ef49c89",
+      "healthFactor": "1.040592078956332908",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "170125821.42274512",
+      "bonusUsd": "8506291.0711372560",
+      "source": "targets-table",
+      "eModeCategory": 3,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "186349033.89310335",
+      "liquidationThresholdBps": 9500,
+      "collateral": [
+        {
+          "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+          "symbol": "wstETH",
+          "amount": "21137.238614403644139250",
+          "amountRaw": "21137238614403644139250",
+          "decimals": 18,
+          "liquidationThresholdBps": 8200,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "190499958907",
+          "priceUsd": "1904.99958907",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "40266430.87451347",
+          "percentFallIfThisAssetFalls": "18.052809"
+        },
+        {
+          "asset": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+          "symbol": "rsETH",
+          "amount": "88355.711302392442744841",
+          "amountRaw": "88355711302392442744841",
+          "decimals": 18,
+          "liquidationThresholdBps": 7500,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "165334646584",
+          "priceUsd": "1653.34646584",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "146082603.01858988",
+          "percentFallIfThisAssetFalls": "4.976103"
+        }
+      ],
+      "biggestCollateralAsset": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+      "biggestCollateralSymbol": "rsETH",
+      "biggestCollateralAmount": "88355.711302392442744841",
+      "percentFallSingleAsset": "4.976103",
+      "percentFallAllCollateral": "3.900863",
+      "confidenceNote": null
+    },
+    {
+      "rank": 30,
+      "address": "0x2f881f41af772808b848c382370710dca0415bf9",
+      "healthFactor": "1.045484676885791752",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "9722732.85358782",
+      "bonusUsd": "486136.6426793910",
+      "source": "targets-table",
+      "eModeCategory": 1,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "10699966.54303172",
+      "liquidationThresholdBps": 9500,
+      "collateral": [
+        {
+          "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+          "symbol": "wstETH",
+          "amount": "5616.781549152633755653",
+          "amountRaw": "5616781549152633755653",
+          "decimals": 18,
+          "liquidationThresholdBps": 8200,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "190499958907",
+          "priceUsd": "1904.99958907",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "10699966.54303172",
+          "percentFallIfThisAssetFalls": "4.350582"
+        }
+      ],
+      "biggestCollateralAsset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+      "biggestCollateralSymbol": "wstETH",
+      "biggestCollateralAmount": "5616.781549152633755653",
+      "percentFallSingleAsset": "4.350582",
+      "percentFallAllCollateral": "4.350582",
+      "confidenceNote": null
+    },
+    {
+      "rank": 31,
+      "address": "0x8cb04249117d37fb42f3c805c1a60cfe801a0f6e",
+      "healthFactor": "1.045723728054522929",
+      "healthAtOrBelowOne": false,
+      "debtUsd": "20915479.51863088",
+      "bonusUsd": "1045773.9759315440",
+      "source": "targets-table",
+      "eModeCategory": 3,
+      "eModeLiquidationThresholdBps": 9500,
+      "totalCollateralBaseUsd": "23022961.28028495",
+      "liquidationThresholdBps": 9500,
+      "collateral": [
+        {
+          "asset": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+          "symbol": "rsETH",
+          "amount": "13925.067586235107234743",
+          "amountRaw": "13925067586235107234743",
+          "decimals": 18,
+          "liquidationThresholdBps": 7500,
+          "effectiveLiquidationThresholdBps": 9500,
+          "priceRaw": "165334646584",
+          "priceUsd": "1653.34646584",
+          "priceStatus": "OK",
+          "priceError": null,
+          "valueUsd": "23022961.28028495",
+          "percentFallIfThisAssetFalls": "4.372448"
+        }
+      ],
+      "biggestCollateralAsset": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+      "biggestCollateralSymbol": "rsETH",
+      "biggestCollateralAmount": "13925.067586235107234743",
+      "percentFallSingleAsset": "4.372448",
+      "percentFallAllCollateral": "4.372448",
+      "confidenceNote": null
+    }
+  ],
+  "snapshot": {
+    "block": "26674736",
+    "pool": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+    "dataProvider": "0x0a16f2FCC0D44FaE41cc54e079281D84A363bECD",
+    "oracle": "0x54586bE62E3c3580375aE3723C145253060Ca0C2",
+    "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+    "readAtUtc": "2026-12-21T01:28:34.550Z",
+    "readAtAmericaLosAngeles": "2026-12-20 17:28:34 PST",
+    "sources": {
+      "targetsDoc": "docs/audit/targets-below-1-2026-12-20.md",
+      "fullDiscoveryJson": "data/discovery/aave-full-mainnet-2026-12-20.json"
+    },
+    "hosts": {
+      "reserves": "https://eth.drpc.org",
+      "configs": "https://mainnet.gateway.tenderly.co",
+      "accounts": "https://eth.drpc.org",
+      "eMode": "https://mainnet.gateway.tenderly.co",
+      "prices": "https://eth.drpc.org",
+      "rpcHosts": [
+        "https://eth.drpc.org",
+        "https://mainnet.gateway.tenderly.co",
+        "https://ethereum-rpc.publicnode.com"
+      ]
+    },
+    "selected": [
+      {
+        "address": "0xa711A3a64f2B2d7E05dc3F564d3862d7499c6d69",
+        "healthFactor": "1.024448399970480975",
+        "debtUsd": "384367492.92206020",
+        "bonusUsd": "19218374.6461030100",
+        "source": "targets-table"
+      },
+      {
+        "address": "0xf34d97c680803358a468e3c56337deFAF85ca6DA",
+        "healthFactor": "1.031095530286829385",
+        "debtUsd": "207744112.44795649",
+        "bonusUsd": "10387205.6223978245",
+        "source": "targets-table"
+      },
+      {
+        "address": "0xCDfA7EfE670869c6b6be4375654E0b206eF49c89",
+        "healthFactor": "1.040592078956332908",
+        "debtUsd": "170125821.42274512",
+        "bonusUsd": "8506291.0711372560",
+        "source": "targets-table"
+      },
+      {
+        "address": "0x4F87De7d21aeF48090958f7342E1F69Dff790545",
+        "healthFactor": "1.024802936885588976",
+        "debtUsd": "106056476.03444336",
+        "bonusUsd": "5302823.8017221680",
+        "source": "targets-table"
+      },
+      {
+        "address": "0x3207363359Ca0c11D11073aD48301E8c958B7910",
+        "healthFactor": "1.022539522744285914",
+        "debtUsd": "68513492.77681846",
+        "bonusUsd": "3425674.6388409230",
+        "source": "targets-table"
+      },
+      {
+        "address": "0xf7462251C14d2fB83c7aB96367A7985423C83010",
+        "healthFactor": "1.032998854884982885",
+        "debtUsd": "47313720.04805173",
+        "bonusUsd": "2365686.0024025865",
+        "source": "targets-table"
+      },
+      {
+        "address": "0xBA20c11a14C7f41589785cD6fc1809b03Bd58ECb",
+        "healthFactor": "1.020940285298189562",
+        "debtUsd": "41921448.17420657",
+        "bonusUsd": "2096072.4087103285",
+        "source": "targets-table"
+      },
+      {
+        "address": "0x755013A759C6c56d95B687ef4B2b9864f3654e60",
+        "healthFactor": "1.033616371531465112",
+        "debtUsd": "26498986.17805052",
+        "bonusUsd": "1324949.3089025260",
+        "source": "targets-table"
+      },
+      {
+        "address": "0x8CB04249117D37fB42F3C805c1a60CfE801A0f6E",
+        "healthFactor": "1.045723728054522929",
+        "debtUsd": "20915479.51863088",
+        "bonusUsd": "1045773.9759315440",
+        "source": "targets-table"
+      },
+      {
+        "address": "0xdA43ccE1263C1B8c8bFacf517fc7dD19D7dD41Bd",
+        "healthFactor": "1.016838008026299609",
+        "debtUsd": "16329701.93598715",
+        "bonusUsd": "816485.0967993575",
+        "source": "targets-table"
+      },
+      {
+        "address": "0xee2826453A4Fd5AfeB7ceffeEF3fFA2320081268",
+        "healthFactor": "1.019955170279328333",
+        "debtUsd": "15739090.23267094",
+        "bonusUsd": "786954.5116335470",
+        "source": "targets-table"
+      },
+      {
+        "address": "0xBa5d9CC840745AeeeEEDaC5712e32F13AB8ea352",
+        "healthFactor": "1.028642734058288774",
+        "debtUsd": "12950815.77072724",
+        "bonusUsd": "647540.7885363620",
+        "source": "targets-table"
+      },
+      {
+        "address": "0x3b84D2ca0e7F68B6698f4920A0150a145794f42e",
+        "healthFactor": "1.023405132685193120",
+        "debtUsd": "12875132.61294276",
+        "bonusUsd": "643756.6306471380",
+        "source": "targets-table"
+      },
+      {
+        "address": "0xC81B6381bf13AC1dd80aD44775958c91bf962502",
+        "healthFactor": "1.016427229586374028",
+        "debtUsd": "12067677.01365931",
+        "bonusUsd": "603383.8506829655",
+        "source": "targets-table"
+      },
+      {
+        "address": "0x5E9c1df66B6a1A5d2D7AfD277A33d902C80f6F27",
+        "healthFactor": "1.023829239888058609",
+        "debtUsd": "11663297.81428087",
+        "bonusUsd": "583164.8907140435",
+        "source": "targets-table"
+      },
+      {
+        "address": "0x277786eF4715e0B7b4ecD7932157898389F78dDD",
+        "healthFactor": "1.019703630576871961",
+        "debtUsd": "11322212.84533093",
+        "bonusUsd": "566110.6422665465",
+        "source": "targets-table"
+      },
+      {
+        "address": "0x2f881f41AF772808b848C382370710dca0415Bf9",
+        "healthFactor": "1.045484676885791752",
+        "debtUsd": "9722732.85358782",
+        "bonusUsd": "486136.6426793910",
+        "source": "targets-table"
+      },
+      {
+        "address": "0x62bC66De718645A1F605638132a57213119Aa5e1",
+        "healthFactor": "1.019679213594033466",
+        "debtUsd": "7733645.94633576",
+        "bonusUsd": "386682.2973167880",
+        "source": "targets-table"
+      },
+      {
+        "address": "0x13d0503352f34B751CACfbe27e694B58561F2983",
+        "healthFactor": "1.035045986284324480",
+        "debtUsd": "7447241.93886081",
+        "bonusUsd": "372362.0969430405",
+        "source": "targets-table"
+      },
+      {
+        "address": "0x2DE2Ee9153E603a5ca98D6fBFdE23E00a44a4A12",
+        "healthFactor": "1.014109496782527550",
+        "debtUsd": "7038550.21221180",
+        "bonusUsd": "351927.5106105900",
+        "source": "targets-table"
+      },
+      {
+        "address": "0xdE53bCdA6527D2aa15Ec733352C8d393C2E0eC99",
+        "healthFactor": "1.032635106183951085",
+        "debtUsd": "6301600.60864564",
+        "bonusUsd": "315080.0304322820",
+        "source": "targets-table"
+      },
+      {
+        "address": "0x60d2D94aCB969CA54e781007eE89F04c1A2e5943",
+        "healthFactor": "1.036324740556542699",
+        "debtUsd": "6239386.28323808",
+        "bonusUsd": "311969.3141619040",
+        "source": "targets-table"
+      },
+      {
+        "address": "0x1d46Ce6B1d12B1Ce9252034e9fb7a292db762e38",
+        "healthFactor": "1.012452206873964082",
+        "debtUsd": "6198482.89236438",
+        "bonusUsd": "309924.1446182190",
+        "source": "targets-table"
+      },
+      {
+        "address": "0x777DaC906678B50C6ef35116378bc805eFceA833",
+        "healthFactor": "1.024783566292027781",
+        "debtUsd": "6094544.19756470",
+        "bonusUsd": "304727.2098782350",
+        "source": "targets-table"
+      },
+      {
+        "address": "0x1Cde180fd33935C744623D655696eb3A77e5d891",
+        "healthFactor": "1.029049626353630067",
+        "debtUsd": "5943467.95072842",
+        "bonusUsd": "297173.3975364210",
+        "source": "targets-table"
+      },
+      {
+        "address": "0x1FAA9bD9bc484Cde1DA5c4650483a8EfE7b414c7",
+        "healthFactor": "1.019736450995871228",
+        "debtUsd": "5660924.21890099",
+        "bonusUsd": "283046.2109450495",
+        "source": "targets-table"
+      },
+      {
+        "address": "0x5047e08c576778fffCe5934Ac658c80aDa1fcC4c",
+        "healthFactor": "1.008540680909414511",
+        "debtUsd": "5389932.08357766",
+        "bonusUsd": "269496.6041788830",
+        "source": "targets-table"
+      },
+      {
+        "address": "0xC9c454937A7938003Fa37dc967ab0F95546f7954",
+        "healthFactor": "1.023241138296220172",
+        "debtUsd": "5349974.02871330",
+        "bonusUsd": "267498.7014356650",
+        "source": "targets-table"
+      },
+      {
+        "address": "0x91c56A2763178FD8B7E574Ad32F174869FAdF1b2",
+        "healthFactor": "1.019943722659486224",
+        "debtUsd": "5288617.79065675",
+        "bonusUsd": "264430.8895328375",
+        "source": "targets-table"
+      },
+      {
+        "address": "0xf6E2C92410635986F16d3cFF67f5A74F86683923",
+        "healthFactor": "1.019943753865113204",
+        "debtUsd": "5149269.85528908",
+        "bonusUsd": "257463.4927644540",
+        "source": "targets-table"
+      },
+      {
+        "address": "0xCA686974913389D42F3C5F61010503DAccDb487a",
+        "healthFactor": "1.018816656646534355",
+        "debtUsd": "51650062.21839775",
+        "bonusUsd": "2582503.1109198875",
+        "source": "full-discovery-json"
+      }
+    ],
+    "accountData": {
+      "0xa711a3a64f2b2d7e05dc3f564d3862d7499c6d69": {
+        "coll": "42800506861377146",
+        "debt": "38436749292206020",
+        "avail": "83706883033411",
+        "liq": "9200",
+        "ltv": "9000",
+        "hf": "1024448399970480975"
+      },
+      "0xf34d97c680803358a468e3c56337defaf85ca6da": {
+        "coll": "22547792188262359",
+        "debt": "20774411244795649",
+        "avail": "195035490288344",
+        "liq": "9500",
+        "ltv": "9300",
+        "hf": "1031095530286829385"
+      },
+      "0xcdfa7efe670869c6b6be4375654e0b206ef49c89": {
+        "coll": "18634903389310335",
+        "debt": "17012582142274512",
+        "avail": "0",
+        "liq": "9500",
+        "ltv": "2009",
+        "hf": "1040592078956332908"
+      },
+      "0x4f87de7d21aef48090958f7342e1f69dff790545": {
+        "coll": "11440735591140383",
+        "debt": "10605647603444336",
+        "avail": "34236496316220",
+        "liq": "9500",
+        "ltv": "9300",
+        "hf": "1024802936885588976"
+      },
+      "0x3207363359ca0c11d11073ad48301e8c958b7910": {
+        "coll": "7614973283212177",
+        "debt": "6851349277681846",
+        "avail": "2126677209113",
+        "liq": "9200",
+        "ltv": "9000",
+        "hf": "1022539522744285914"
+      },
+      "0xf7462251c14d2fb83c7ab96367a7985423c83010": {
+        "coll": "5144738803156431",
+        "debt": "4731372004805173",
+        "avail": "0",
+        "liq": "9500",
+        "ltv": "62",
+        "hf": "1032998854884982885"
+      },
+      "0xba20c11a14c7f41589785cd6fc1809b03bd58ecb": {
+        "coll": "4505188974640813",
+        "debt": "4192144817420657",
+        "avail": "0",
+        "liq": "9500",
+        "ltv": "0",
+        "hf": "1020940285298189562"
+      },
+      "0x755013a759c6c56d95b687ef4b2b9864f3654e60": {
+        "coll": "2883135362380950",
+        "debt": "2649898617805052",
+        "avail": "0",
+        "liq": "9500",
+        "ltv": "0",
+        "hf": "1033616371531465112"
+      },
+      "0x8cb04249117d37fb42f3c805c1a60cfe801a0f6e": {
+        "coll": "2302296128028495",
+        "debt": "2091547951863088",
+        "avail": "0",
+        "liq": "9500",
+        "ltv": "0",
+        "hf": "1045723728054522929"
+      },
+      "0xda43cce1263c1b8c8bfacf517fc7dd19d7dd41bd": {
+        "coll": "1785447482607783",
+        "debt": "1632970193598715",
+        "avail": "0",
+        "liq": "9300",
+        "ltv": "9100",
+        "hf": "1016838008026299609"
+      },
+      "0xee2826453a4fd5afeb7ceffeef3ffa2320081268": {
+        "coll": "1689806995611116",
+        "debt": "1573909023267094",
+        "avail": "0",
+        "liq": "9500",
+        "ltv": "9300",
+        "hf": "1019955170279328333"
+      },
+      "0xba5d9cc840745aeeeeedac5712e32f13ab8ea352": {
+        "coll": "1402290793966955",
+        "debt": "1295081577072724",
+        "avail": "0",
+        "liq": "9500",
+        "ltv": "614",
+        "hf": "1028642734058288774"
+      },
+      "0x3b84d2ca0e7f68b6698f4920a0150a145794f42e": {
+        "coll": "1386997557904015",
+        "debt": "1287513261294276",
+        "avail": "2394467556457",
+        "liq": "9500",
+        "ltv": "9300",
+        "hf": "1023405132685193120"
+      },
+      "0xc81b6381bf13ac1dd80ad44775958c91bf962502": {
+        "coll": "1291149001530200",
+        "debt": "1206767701365931",
+        "avail": "0",
+        "liq": "9500",
+        "ltv": "9300",
+        "hf": "1016427229586374028"
+      },
+      "0x5e9c1df66b6a1a5d2d7afd277a33d902c80f6f27": {
+        "coll": "1256971087977183",
+        "debt": "1166329781428087",
+        "avail": "2653330390693",
+        "liq": "9500",
+        "ltv": "9300",
+        "hf": "1023829239888058609"
+      },
+      "0x277786ef4715e0b7b4ecd7932157898389f78ddd": {
+        "coll": "1215294899426110",
+        "debt": "1132221284533093",
+        "avail": "0",
+        "liq": "9500",
+        "ltv": "0",
+        "hf": "1019703630576871961"
+      },
+      "0x2f881f41af772808b848c382370710dca0415bf9": {
+        "coll": "1069996654303172",
+        "debt": "972273285358782",
+        "avail": "22823603143167",
+        "liq": "9500",
+        "ltv": "9300",
+        "hf": "1045484676885791752"
+      },
+      "0x62bc66de718645a1f605638132a57213119aa5e1": {
+        "coll": "830088212292035",
+        "debt": "773364594633576",
+        "avail": "0",
+        "liq": "9500",
+        "ltv": "0",
+        "hf": "1019679213594033466"
+      },
+      "0x13d0503352f34b751cacfbe27e694b58561f2983": {
+        "coll": "811393460811176",
+        "debt": "744724193886081",
+        "avail": "9871724668312",
+        "liq": "9500",
+        "ltv": "9300",
+        "hf": "1035045986284324480"
+      },
+      "0x2de2ee9153e603a5ca98d6fbfde23e00a44a4a12": {
+        "coll": "751353748819438",
+        "debt": "703855021221180",
+        "avail": "0",
+        "liq": "9500",
+        "ltv": "9300",
+        "hf": "1014109496782527550"
+      },
+      "0xde53bcda6527d2aa15ec733352c8d393c2e0ec99": {
+        "coll": "691220202164897",
+        "debt": "630160060864564",
+        "avail": "0",
+        "liq": "9414",
+        "ltv": "0",
+        "hf": "1032635106183951085"
+      },
+      "0x60d2d94acb969ca54e781007ee89f04c1a2e5943": {
+        "coll": "680634775916711",
+        "debt": "623938628323808",
+        "avail": "9051713278733",
+        "liq": "9500",
+        "ltv": "9300",
+        "hf": "1036324740556542699"
+      },
+      "0x1d46ce6b1d12b1ce9252034e9fb7a292db762e38": {
+        "coll": "660596598278403",
+        "debt": "619848289236438",
+        "avail": "0",
+        "liq": "9500",
+        "ltv": "9300",
+        "hf": "1012452206873964082"
+      },
+      "0x777dac906678b50c6ef35116378bc805efcea833": {
+        "coll": "657430393442604",
+        "debt": "609454419756470",
+        "avail": "1955846145151",
+        "liq": "9500",
+        "ltv": "9300",
+        "hf": "1024783566292027781"
+      },
+      "0x1cde180fd33935c744623d655696eb3a77e5d891": {
+        "coll": "643802470941248",
+        "debt": "594346795072842",
+        "avail": "0",
+        "liq": "9500",
+        "ltv": "0",
+        "hf": "1029049626353630067"
+      },
+      "0x1faa9bd9bc484cde1da5c4650483a8efe7b414c7": {
+        "coll": "607647449719860",
+        "debt": "566092421890099",
+        "avail": "0",
+        "liq": "9500",
+        "ltv": "0",
+        "hf": "1019736450995871228"
+      },
+      "0x5047e08c576778fffce5934ac658c80ada1fcc4c": {
+        "coll": "572206923539675",
+        "debt": "538993208357766",
+        "avail": "0",
+        "liq": "9500",
+        "ltv": "9300",
+        "hf": "1008540680909414511"
+      },
+      "0xc9c454937a7938003fa37dc967ab0f95546f7954": {
+        "coll": "576243527894296",
+        "debt": "534997402871330",
+        "avail": "909078070365",
+        "liq": "9500",
+        "ltv": "9300",
+        "hf": "1023241138296220172"
+      },
+      "0x91c56a2763178fd8b7e574ad32f174869fadf1b2": {
+        "coll": "567799212329014",
+        "debt": "528861779065675",
+        "avail": "0",
+        "liq": "9500",
+        "ltv": "0",
+        "hf": "1019943722659486224"
+      },
+      "0xf6e2c92410635986f16d3cff67f5a74f86683923": {
+        "coll": "552838486933475",
+        "debt": "514926985528908",
+        "avail": "0",
+        "liq": "9500",
+        "ltv": "0",
+        "hf": "1019943753865113204"
+      },
+      "0xca686974913389d42f3c5f61010503daccdb487a": {
+        "coll": "5539151968940366",
+        "debt": "5165006221839775",
+        "avail": "0",
+        "liq": "9500",
+        "ltv": "9300",
+        "hf": "1018816656646534355"
+      }
+    },
+    "positions": {
+      "0xa711a3a64f2b2d7e05dc3f564d3862d7499c6d69": [
+        {
+          "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "384421311905727",
+          "useColl": false
+        },
+        {
+          "asset": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+          "amount": "360630237640493621768272390",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        },
+        {
+          "asset": "0x9d39a5de30e57443bff2a8307a4256c8797a3497",
+          "amount": "53569999999999999999999997",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0xf34d97c680803358a468e3c56337defaf85ca6da": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "136597371501434386470022",
+          "useColl": false
+        },
+        {
+          "asset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+          "amount": "133434134167833401777189",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0xcdfa7efe670869c6b6be4375654e0b206ef49c89": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "111862327923690772724735",
+          "useColl": false
+        },
+        {
+          "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+          "amount": "21137238614403644139250",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        },
+        {
+          "asset": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+          "amount": "88355711302392442744841",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0x4f87de7d21aef48090958f7342e1f69dff790545": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "69735000844556235348475",
+          "useColl": false
+        },
+        {
+          "asset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+          "amount": "67704395849524572484039",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0x3207363359ca0c11d11073ad48301e8c958b7910": [
+        {
+          "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "68572624322224",
+          "useColl": false
+        },
+        {
+          "asset": "0x356b8d89c1e1239cbbb9de4815c39a1474d5ba7d",
+          "amount": "65811673236007",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0xf7462251c14d2fb83c7ab96367a7985423c83010": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "31110050332413928872639",
+          "useColl": false
+        },
+        {
+          "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+          "amount": "180542805077039878544",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        },
+        {
+          "asset": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+          "amount": "30909101702479141529310",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0xba20c11a14c7f41589785cd6fc1809b03bd58ecb": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "27564485764017860005942",
+          "useColl": false
+        },
+        {
+          "asset": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+          "amount": "27291347487939331123909",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0x755013a759c6c56d95b687ef4b2b9864f3654e60": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "17423799965841811008780",
+          "useColl": false
+        },
+        {
+          "asset": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+          "amount": "17438180211769123474777",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0x8cb04249117d37fb42f3c805c1a60cfe801a0f6e": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "13752493354789014140686",
+          "useColl": false
+        },
+        {
+          "asset": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+          "amount": "13925067586235107234743",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0xda43cce1263c1b8c8bfacf517fc7dd19d7dd41bd": [
+        {
+          "asset": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "16343795517738",
+          "useColl": false
+        },
+        {
+          "asset": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+          "amount": "17869884384780518195651935",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0xee2826453a4fd5afeb7ceffeef3ffa2320081268": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "10348877425565266789470",
+          "useColl": false
+        },
+        {
+          "asset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+          "amount": "10000000509473099016925",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0xba5d9cc840745aeeeeedac5712e32f13ab8ea352": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "8515511569666458007280",
+          "useColl": false
+        },
+        {
+          "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+          "amount": "486223606660993798926",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        },
+        {
+          "asset": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+          "amount": "7921299279597964643936",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0x3b84d2ca0e7f68b6698f4920a0150a145794f42e": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "8465747846890064621777",
+          "useColl": false
+        },
+        {
+          "asset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+          "amount": "8208023946937228856247",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0xc81b6381bf13ac1dd80ad44775958c91bf962502": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "7934823956116186453046",
+          "useColl": false
+        },
+        {
+          "asset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+          "amount": "7640807918680835017079",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0x5e9c1df66b6a1a5d2d7afd277a33d902c80f6f27": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "7668933697787989871635",
+          "useColl": false
+        },
+        {
+          "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+          "amount": "6598274851024105524881",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0x277786ef4715e0b7b4ecd7932157898389f78ddd": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "7444661107493130460123",
+          "useColl": false
+        },
+        {
+          "asset": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+          "amount": "7361963191167266579913",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0x2f881f41af772808b848c382370710dca0415bf9": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "6392959761704185885902",
+          "useColl": false
+        },
+        {
+          "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+          "amount": "5616781549152633755653",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0x62bc66de718645a1f605638132a57213119aa5e1": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "5085081333685609822360",
+          "useColl": false
+        },
+        {
+          "asset": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+          "amount": "5028474049550928922811",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0x13d0503352f34b751cacfbe27e694b58561f2983": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "4896762954177468243939",
+          "useColl": false
+        },
+        {
+          "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+          "amount": "4259284177626989142007",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0x2de2ee9153e603a5ca98d6fbfde23e00a44a4a12": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "4628037092554688066463",
+          "useColl": false
+        },
+        {
+          "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+          "amount": "1129578804253779730934",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        },
+        {
+          "asset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+          "amount": "3172960354264246816748",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0xde53bcda6527d2aa15ec733352c8d393c2e0ec99": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "4143472800503428309552",
+          "useColl": false
+        },
+        {
+          "asset": "0xae78736cd615f374d3085123a210448e74fc6393",
+          "amount": "200705564022079308944",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        },
+        {
+          "asset": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+          "amount": "3963221550156471641072",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0x60d2d94acb969ca54e781007ee89f04c1a2e5943": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "4102565199222855150515",
+          "useColl": false
+        },
+        {
+          "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+          "amount": "3572886733529375849790",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0x1d46ce6b1d12b1ce9252034e9fb7a292db762e38": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "4075670113663000447225",
+          "useColl": false
+        },
+        {
+          "asset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+          "amount": "3909302267358170189184",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0x777dac906678b50c6ef35116378bc805efcea833": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "4007327611246796784320",
+          "useColl": false
+        },
+        {
+          "asset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+          "amount": "3890565186701427506024",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0x1cde180fd33935c744623d655696eb3a77e5d891": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "3907990893729438512690",
+          "useColl": false
+        },
+        {
+          "asset": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+          "amount": "3899999988225224646471",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0x1faa9bd9bc484cde1da5c4650483a8efe7b414c7": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "3722210749844484942602",
+          "useColl": false
+        },
+        {
+          "asset": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+          "amount": "3680981595624857409029",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0x5047e08c576778fffce5934ac658c80ada1fcc4c": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "3544026093025386412117",
+          "useColl": false
+        },
+        {
+          "asset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+          "amount": "3386226676645645740311",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0xc9c454937a7938003fa37dc967ab0f95546f7954": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "3517752591454317041839",
+          "useColl": false
+        },
+        {
+          "asset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+          "amount": "3410114638825700748052",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0x91c56a2763178fd8b7e574ad32f174869fadf1b2": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "3477409205810398916397",
+          "useColl": false
+        },
+        {
+          "asset": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+          "amount": "3439590590821958099564",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0xf6e2c92410635986f16d3cff67f5a74f86683923": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "3385784170226565809585",
+          "useColl": false
+        },
+        {
+          "asset": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+          "amount": "3348962127123866080351",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ],
+      "0xca686974913389d42f3c5f61010503daccdb487a": [
+        {
+          "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "amount": "0",
+          "stableDebt": "0",
+          "varDebt": "33961312567575858298036",
+          "useColl": false
+        },
+        {
+          "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+          "amount": "7445060819900528763969",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        },
+        {
+          "asset": "0xbe9895146f7af43049ca1c1ae358b0541ea49704",
+          "amount": "1535079371700904178466",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        },
+        {
+          "asset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+          "amount": "22801851439744041418537",
+          "stableDebt": "0",
+          "varDebt": "0",
+          "useColl": true
+        }
+      ]
+    },
+    "configs": {
+      "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": {
+        "decimals": 18,
+        "ltv": 8100,
+        "liqThreshold": 8400
+      },
+      "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0": {
+        "decimals": 18,
+        "ltv": 7900,
+        "liqThreshold": 8200
+      },
+      "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599": {
+        "decimals": 8,
+        "ltv": 8100,
+        "liqThreshold": 8500
+      },
+      "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": {
+        "decimals": 6,
+        "ltv": 0,
+        "liqThreshold": 7800
+      },
+      "0x6b175474e89094c44da98b954eedeac495271d0f": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 7700
+      },
+      "0x514910771af9ca656af840dff83e8264ecf986ca": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 7100
+      },
+      "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9": {
+        "decimals": 18,
+        "ltv": 6900,
+        "liqThreshold": 7600
+      },
+      "0xbe9895146f7af43049ca1c1ae358b0541ea49704": {
+        "decimals": 18,
+        "ltv": 7500,
+        "liqThreshold": 7900
+      },
+      "0xdac17f958d2ee523a2206206994597c13d831ec7": {
+        "decimals": 6,
+        "ltv": 0,
+        "liqThreshold": 7800
+      },
+      "0xae78736cd615f374d3085123a210448e74fc6393": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 7850
+      },
+      "0x5f98805a4e8be255a32880fdec7f6728c6568ba0": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 7700
+      },
+      "0xd533a949740bb3306d119cc777fa900ba034cd52": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 4100
+      },
+      "0x9f8f72aa9304c8b593d555f12ef6589cc3a579a2": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 7000
+      },
+      "0xc011a73ee8576fb46f5e1c5751ca3b9fe0af2a6f": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 6500
+      },
+      "0xba100000625a3754423978a60c9317c58a424e3d": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 5900
+      },
+      "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 7400
+      },
+      "0x5a98fcbea516cf06857215779fd812ca3bef1b32": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 5000
+      },
+      "0xc18360217d8f7ab5e7c516566761ea12ce7f9d72": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 4900
+      },
+      "0x111111111117dc0aa78b770fa6a738034120c302": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 6700
+      },
+      "0x853d955acef822db058eb8505911ed77f175b99e": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 7200
+      },
+      "0x40d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 0
+      },
+      "0xd33526068d116ce69f19a9ee46f0bd304f21a51f": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 0
+      },
+      "0x83f20f44975d03b1b09e64809b757c47f942beea": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 7800
+      },
+      "0xaf5191b0de278c7286d6c7cc6ab6bb8a73ba2cd6": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 3700
+      },
+      "0xdefa4e8a7bcba345f687a2f1456f5edd9ce97202": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 3700
+      },
+      "0x3432b6a60d23ca0dfca7761b7ab56459d9c964d0": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 4200
+      },
+      "0xf939e0a03fb07f59a73314e73794be0e57ac1b4e": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 0
+      },
+      "0x6c3ea9036406852006290770bedfcaba0e23a0e8": {
+        "decimals": 6,
+        "ltv": 0,
+        "liqThreshold": 7800
+      },
+      "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee": {
+        "decimals": 18,
+        "ltv": 7800,
+        "liqThreshold": 8100
+      },
+      "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 7500
+      },
+      "0x4c9edd5852cd905f086c759e8383e09bff1e68b3": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 7500
+      },
+      "0xa35b1b31ce002fbf2058d22f30f95d405200a15b": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 7700
+      },
+      "0x9d39a5de30e57443bff2a8307a4256c8797a3497": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 7500
+      },
+      "0x18084fba666a33d37592fa2633fd49a74dd93a88": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 7800
+      },
+      "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf": {
+        "decimals": 8,
+        "ltv": 8100,
+        "liqThreshold": 8500
+      },
+      "0xdc035d45d973e3ec169d2276ddab16f1e407384f": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 7800
+      },
+      "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 7500
+      },
+      "0x8236a87084f8b84306f72007f36f2618a5634494": {
+        "decimals": 8,
+        "ltv": 0,
+        "liqThreshold": 7450
+      },
+      "0x657e8c867d8b37dcc18fa4caead9c45eb088c642": {
+        "decimals": 8,
+        "ltv": 0,
+        "liqThreshold": 7200
+      },
+      "0x8292bb45bf1ee4d140127049757c2e0ff06317ed": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 0
+      },
+      "0x50d2c7992b802eef16c04feadab310f31866a545": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 10
+      },
+      "0x3b3fb9c57858ef816833dc91565efcd85d96f634": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 10
+      },
+      "0xc139190f447e929f090edeb554d95abb8b18ac1c": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 0
+      },
+      "0x917459337caac939d41d7493b3999f571d20d667": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 10
+      },
+      "0x14bdc3a3ae09f5518b923b69489cbcafb238e617": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 10
+      },
+      "0x90d2af7d622ca3141efa4d8f1f24d86e5974cc8f": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 10
+      },
+      "0xc96de26018a54d51c097160568752c4e3bd6c364": {
+        "decimals": 8,
+        "ltv": 0,
+        "liqThreshold": 7800
+      },
+      "0x1abaea1f7c830bd89acc67ec4af516284b1bc33c": {
+        "decimals": 6,
+        "ltv": 0,
+        "liqThreshold": 7800
+      },
+      "0x9f56094c450763769ba0ea9fe2876070c0fd5f77": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 10
+      },
+      "0xbc6736d346a5ebc0debc997397912cd9b8fae10a": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 10
+      },
+      "0xd11c452fc99cf405034ee446803b6f6c1f6d5ed8": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 10
+      },
+      "0xbf5495efe5db9ce00f80364c8b423567e58d2110": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 10
+      },
+      "0x68749665ff8d2d112fa859aa293f07a622782f38": {
+        "decimals": 6,
+        "ltv": 0,
+        "liqThreshold": 7500
+      },
+      "0xe6a934089bbee34f832060ce98848359883749b3": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 10
+      },
+      "0x62c6e813b9589c3631ba0cdb013acdb8544038b7": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 10
+      },
+      "0x1f84a51296691320478c98b8d77f2bbd17d34350": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 10
+      },
+      "0xe8483517077afa11a9b07f849cee2552f040d7b2": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 10
+      },
+      "0xaca92e438df0b2401ff60da7e4337b687a2435da": {
+        "decimals": 6,
+        "ltv": 0,
+        "liqThreshold": 0
+      },
+      "0x356b8d89c1e1239cbbb9de4815c39a1474d5ba7d": {
+        "decimals": 6,
+        "ltv": 5,
+        "liqThreshold": 10
+      },
+      "0xe343167631d89b6ffc58b88d6b7fb0228795491d": {
+        "decimals": 6,
+        "ltv": 0,
+        "liqThreshold": 0
+      },
+      "0xaebf0bb9f57e89260d57f31af34eb58657d96ce0": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 0
+      },
+      "0x3de0ff76e8b528c092d47b9dac775931cef80f49": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 0
+      },
+      "0x9bf45ab47747f4b4dd09b3c2c73953484b4eb375": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 0
+      },
+      "0xb0f70c0bd6fd87dbeb7c10dc692a2a6106817072": {
+        "decimals": 8,
+        "ltv": 0,
+        "liqThreshold": 7800
+      },
+      "0x619d75e3b790ebc21c289f2805bb7177a7d732e2": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 0
+      },
+      "0x9db38d74a0d29380899ad354121dfb521adb0548": {
+        "decimals": 6,
+        "ltv": 0,
+        "liqThreshold": 0
+      },
+      "0x59bc9fae5d62b19d4f8d07d758047acb9ee19d34": {
+        "decimals": 18,
+        "ltv": 0,
+        "liqThreshold": 0
+      },
+      "0x72dfb2e44f59c5ad2bafe84314e5b99a7cd5075e": {
+        "decimals": 8,
+        "ltv": 7300,
+        "liqThreshold": 7800
+      },
+      "0x07041776f5007aca2a54844f50503a18a72a8b68": {
+        "decimals": 6,
+        "ltv": 0,
+        "liqThreshold": 0
+      }
+    },
+    "prices": {
+      "0x356b8d89c1e1239cbbb9de4815c39a1474d5ba7d": {
+        "raw": "115708550",
+        "host": "https://mainnet.gateway.tenderly.co"
+      },
+      "0x4c9edd5852cd905f086c759e8383e09bff1e68b3": {
+        "raw": "99913768",
+        "host": "https://eth.drpc.org"
+      },
+      "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0": {
+        "raw": "190499958907",
+        "host": "https://mainnet.gateway.tenderly.co"
+      },
+      "0x9d39a5de30e57443bff2a8307a4256c8797a3497": {
+        "raw": "126350214",
+        "host": "https://eth.drpc.org"
+      },
+      "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": {
+        "raw": "99986000",
+        "host": "https://mainnet.gateway.tenderly.co"
+      },
+      "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7": {
+        "raw": "165334646584",
+        "host": "https://eth.drpc.org"
+      },
+      "0xae78736cd615f374d3085123a210448e74fc6393": {
+        "raw": "179179725340",
+        "host": "https://mainnet.gateway.tenderly.co"
+      },
+      "0xbe9895146f7af43049ca1c1ae358b0541ea49704": {
+        "raw": "174450639070",
+        "host": "https://eth.drpc.org"
+      },
+      "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": {
+        "raw": "152085000000",
+        "host": "https://mainnet.gateway.tenderly.co"
+      },
+      "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee": {
+        "raw": "168980690952",
+        "host": "https://eth.drpc.org"
+      },
+      "0xdac17f958d2ee523a2206206994597c13d831ec7": {
+        "raw": "99913768",
+        "host": "https://mainnet.gateway.tenderly.co"
+      },
+      "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38": {
+        "raw": "165077557150",
+        "host": "https://eth.drpc.org"
+      }
+    },
+    "symbols": {
+      "0x356b8d89c1e1239cbbb9de4815c39a1474d5ba7d": "syrupUSDT",
+      "0x4c9edd5852cd905f086c759e8383e09bff1e68b3": "USDe",
+      "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0": "wstETH",
+      "0x9d39a5de30e57443bff2a8307a4256c8797a3497": "sUSDe",
+      "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": "USDC",
+      "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7": "rsETH",
+      "0xae78736cd615f374d3085123a210448e74fc6393": "rETH",
+      "0xbe9895146f7af43049ca1c1ae358b0541ea49704": "cbETH",
+      "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "WETH",
+      "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee": "weETH",
+      "0xdac17f958d2ee523a2206206994597c13d831ec7": "USDT",
+      "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38": "osETH"
+    },
+    "eMode": {
+      "0xa711a3a64f2b2d7e05dc3f564d3862d7499c6d69": {
+        "id": 2,
+        "liqThreshold": 9200
+      },
+      "0xf34d97c680803358a468e3c56337defaf85ca6da": {
+        "id": 1,
+        "liqThreshold": 9500
+      },
+      "0xcdfa7efe670869c6b6be4375654e0b206ef49c89": {
+        "id": 3,
+        "liqThreshold": 9500
+      },
+      "0x4f87de7d21aef48090958f7342e1f69dff790545": {
+        "id": 1,
+        "liqThreshold": 9500
+      },
+      "0x3207363359ca0c11d11073ad48301e8c958b7910": {
+        "id": 33,
+        "liqThreshold": 9200
+      },
+      "0xf7462251c14d2fb83c7ab96367a7985423c83010": {
+        "id": 3,
+        "liqThreshold": 9500
+      },
+      "0xba20c11a14c7f41589785cd6fc1809b03bd58ecb": {
+        "id": 1,
+        "liqThreshold": 9500
+      },
+      "0x755013a759c6c56d95b687ef4b2b9864f3654e60": {
+        "id": 3,
+        "liqThreshold": 9500
+      },
+      "0x8cb04249117d37fb42f3c805c1a60cfe801a0f6e": {
+        "id": 3,
+        "liqThreshold": 9500
+      },
+      "0xda43cce1263c1b8c8bfacf517fc7dd19d7dd41bd": {
+        "id": 10,
+        "liqThreshold": 9300
+      },
+      "0xee2826453a4fd5afeb7ceffeef3ffa2320081268": {
+        "id": 26,
+        "liqThreshold": 9500
+      },
+      "0xba5d9cc840745aeeeeedac5712e32f13ab8ea352": {
+        "id": 3,
+        "liqThreshold": 9500
+      },
+      "0x3b84d2ca0e7f68b6698f4920a0150a145794f42e": {
+        "id": 1,
+        "liqThreshold": 9500
+      },
+      "0xc81b6381bf13ac1dd80ad44775958c91bf962502": {
+        "id": 1,
+        "liqThreshold": 9500
+      },
+      "0x5e9c1df66b6a1a5d2d7afd277a33d902c80f6f27": {
+        "id": 1,
+        "liqThreshold": 9500
+      },
+      "0x277786ef4715e0b7b4ecd7932157898389f78ddd": {
+        "id": 1,
+        "liqThreshold": 9500
+      },
+      "0x2f881f41af772808b848c382370710dca0415bf9": {
+        "id": 1,
+        "liqThreshold": 9500
+      },
+      "0x62bc66de718645a1f605638132a57213119aa5e1": {
+        "id": 1,
+        "liqThreshold": 9500
+      },
+      "0x13d0503352f34b751cacfbe27e694b58561f2983": {
+        "id": 1,
+        "liqThreshold": 9500
+      },
+      "0x2de2ee9153e603a5ca98d6fbfde23e00a44a4a12": {
+        "id": 1,
+        "liqThreshold": 9500
+      },
+      "0xde53bcda6527d2aa15ec733352c8d393c2e0ec99": {
+        "id": 3,
+        "liqThreshold": 9500
+      },
+      "0x60d2d94acb969ca54e781007ee89f04c1a2e5943": {
+        "id": 1,
+        "liqThreshold": 9500
+      },
+      "0x1d46ce6b1d12b1ce9252034e9fb7a292db762e38": {
+        "id": 1,
+        "liqThreshold": 9500
+      },
+      "0x777dac906678b50c6ef35116378bc805efcea833": {
+        "id": 1,
+        "liqThreshold": 9500
+      },
+      "0x1cde180fd33935c744623d655696eb3a77e5d891": {
+        "id": 1,
+        "liqThreshold": 9500
+      },
+      "0x1faa9bd9bc484cde1da5c4650483a8efe7b414c7": {
+        "id": 1,
+        "liqThreshold": 9500
+      },
+      "0x5047e08c576778fffce5934ac658c80ada1fcc4c": {
+        "id": 1,
+        "liqThreshold": 9500
+      },
+      "0xc9c454937a7938003fa37dc967ab0f95546f7954": {
+        "id": 1,
+        "liqThreshold": 9500
+      },
+      "0x91c56a2763178fd8b7e574ad32f174869fadf1b2": {
+        "id": 1,
+        "liqThreshold": 9500
+      },
+      "0xf6e2c92410635986f16d3cff67f5a74f86683923": {
+        "id": 1,
+        "liqThreshold": 9500
+      },
+      "0xca686974913389d42f3c5f61010503daccdb487a": {
+        "id": 1,
+        "liqThreshold": 9500
+      }
+    },
+    "reservesRead": {
+      "count": 2139,
+      "ok": 2139,
+      "failed": 0
+    },
+    "oracleReads": {
+      "assets": 12,
+      "ok": 12,
+      "failed": 0
+    }
+  }
+}

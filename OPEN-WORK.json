@@ -1633,6 +1633,27 @@
       "proof": "read-only crossing ETA JSON and doc written; 2593 joined, 833 falling, 1760 not falling, 779 low confidence"
     },
     {
+      "id": "read-only-collateral-price-shock-to-1-00-for-big",
+      "title": "Read-only collateral price shock to 1.00 for big near accounts",
+      "state": "done",
+      "opened": "2026-12-21T01:15:58Z",
+      "next": "None; read-only analysis complete and committed",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T01:33:04Z",
+          "note": "freebuff: Completed read-only collateral price shock for 31 accounts (top 30 Table 2/3 by debt plus five named accounts) at block 26674736: eMode-aware bigint single-asset and equal-percent falls to 1.00, 9 collateral oracle prices read once each (0 failures), JSON and audit doc with INDEX row, price:shock script/RUNBOOK row, and 5 tests with four mutation proofs red then green"
+        },
+        {
+          "at": "2026-12-21T01:43:03Z",
+          "note": "freebuff: Follow-up cleanup on the same item: removed unused export and added strict markers in price-shock script, synced strictness baseline (testDoubles 31→33, reviewedDegradations 205→207) and integrity map for the new module; corrected prior npm test claim"
+        }
+      ],
+      "closed": "2026-12-21T01:43:03Z",
+      "proof": "31 accounts, 31 within 5% equal-percent fall, 0 price failures; top 0x5047e08c equal fall 0.846835% single 0.846835%; 0x32073633 eMode 33 single 2.204269% equals equal fall 2.204269%; mutations red: failed-price-zero, health-float, debt-ignored, no-collateral-number; restored green 5/5"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
