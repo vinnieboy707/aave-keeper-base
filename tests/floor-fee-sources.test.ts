@@ -415,7 +415,24 @@ test('U5 Arbitrum deploy floor is an explicit PLACEHOLDER with the fill steps', 
   assert.ok(arbBlock.includes('PLACEHOLDER until Arbitrum is deployed'));
   assert.ok(arbBlock.includes("copied from Ethereum mainnet's"));
   assert.ok(arbBlock.includes('no Arbitrum deploy has been measured'));
+  assert.ok(arbBlock.includes('To fill this placeholder'));
+  assert.ok(arbBlock.includes('deploy transaction gasUsed and its L1 data fee'));
+  assert.ok(arbBlock.includes('at a named block and host'));
+  assert.ok(arbBlock.includes('California read time'));
+  assert.ok(arbBlock.includes('owner approval for the Arbitrum floor'));
   assert.ok(arbBlock.includes('minDeployerEthWei: 5_000_000_000_000_000n'));
+  const arbConfig = readJson<{ notes: string[] }>('config/chains/arbitrum.json');
+  const floorNote = arbConfig.notes.find((note) => note.startsWith('Arbitrum deploy floor 0.005 ETH')) ?? '';
+  assert.ok(floorNote.includes('explicit PLACEHOLDER'));
+  assert.ok(floorNote.includes('To fill it'));
+  assert.ok(floorNote.includes('deploy transaction gasUsed and its L1 data fee'));
+  assert.ok(floorNote.includes('named block and host'));
+  assert.ok(floorNote.includes('California read time'));
+  assert.ok(floorNote.includes('owner approval'));
+  const agents = read('AGENTS.md');
+  assert.ok(agents.includes('explicit PLACEHOLDER (not measured)'));
+  const fixes = read('docs/audit/floor-and-fee-fixes-2026-12-21.md');
+  assert.ok(fixes.includes('Arbitrum deploy floor is an explicit PLACEHOLDER with the fill steps'));
 });
 
 test('U8 1inch client and research note state read-only and no fee belongs in code', () => {

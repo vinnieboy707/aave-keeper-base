@@ -51,7 +51,8 @@ Task m248 closes the four items that were still open at the end of m245b. Base c
 | Item | Closure | Fix commit | Test and red/green proof |
 | --- | --- | --- | --- |
 | F1/F2 | Closed as operator assumptions with no source URL. F1 (0.01 USD over gas) and F2 (1 bps owner target) are marked operator assumptions dated 2026-12-17 22:29 PT in the audit doc, `AGENTS.md`, `docs/POLICY.md`, `docs/GLOSSARY.md`, `src/profit-floor.ts` and `src/min-profit-bps.ts`. No link was invented; the docs say no source URL or stored message exists. | `66cd5a2` | `tests/floor-fee-sources.test.ts` F1/F2 test; red exit 1 (FAILED SOURCE assertion), green 1 pass |
-| U4 | Base deploy floor is labelled per-chain on the Base entry itself and never reported as shared. The gate check `deployFloorLabelProblems` in `scripts/chains-config-check.ts` runs in `check:chains` and fails if any chain block says shared or "same floor as Base". Value unchanged. | see the U4 commit on this branch | `tests/floor-fee-sources.test.ts` U4 test; red and green runs in the commit note |
+| U4 | Base deploy floor is labelled per-chain on the Base entry itself and never reported as shared. The gate check `deployFloorLabelProblems` in `scripts/chains-config-check.ts` runs in `check:chains` and fails if any chain block says shared or "same floor as Base". Value unchanged. | `4cc7660` | `tests/floor-fee-sources.test.ts` U4 test; red exit 1 (shared wording rejected), green 2 pass with U5 |
+| U5 | Arbitrum deploy floor is an explicit PLACEHOLDER with the fill steps: read an Arbitrum One deploy transaction `gasUsed` and its L1 data fee at a named block and host, record the value with the California read time, and get owner approval before replacing the value. Value unchanged; no fake measurement. | see the U5 commit on this branch | `tests/floor-fee-sources.test.ts` U5 test; red and green runs in the commit note |
 
 ## Still open after m245b (history)
 

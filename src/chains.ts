@@ -219,10 +219,14 @@ const ENTRIES: readonly ChainEntry[] = [
     // Official Arbitrum One public RPC, read 2026-12-17 16:24 UTC from
     // https://docs.arbitrum.io/for-devs/dev-tools-and-resources/chain-info
     rpcUrl: 'https://arb1.arbitrum.io/rpc',
-    // Per-chain Arbitrum deploy floor: PLACEHOLDER until Arbitrum is deployed,
-    // copied from Ethereum mainnet's 0.005 ETH floor (owner approved 2026-12-13,
-    // docs/MAINNET-DEPLOY.md). no Arbitrum deploy has been measured. Re-measure
-    // and replace after deploy.
+    // Per-chain Arbitrum deploy floor: PLACEHOLDER until Arbitrum is deployed.
+    // 0.005 ETH is copied from Ethereum mainnet's owner-approved floor
+    // (2026-12-13, docs/MAINNET-DEPLOY.md) and is not an Arbitrum read; no Arbitrum deploy has been measured yet.
+    // To fill this placeholder: read an Arbitrum One
+    // deploy transaction gasUsed and its L1 data fee at a named block and host,
+    // record the value with the California read time in AGENTS.md, and get
+    // owner approval for the Arbitrum floor before replacing the 0.005 ETH value.
+    // No value is guessed here.
     minDeployerEthWei: 5_000_000_000_000_000n,
   },
 ];

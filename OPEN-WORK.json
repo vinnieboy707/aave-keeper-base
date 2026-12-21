@@ -2571,7 +2571,7 @@
       "title": "Close m245b open items F1, F2, U4, U5 and U9",
       "state": "open",
       "opened": "2026-12-21T21:32:57Z",
-      "next": "Make the Arbitrum deploy floor an explicit PLACEHOLDER with the fill steps",
+      "next": "Re-read cbBTC/WETH 1% pool liquidity on a fresh block and a different host, update the stored scan and guard test",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -2586,14 +2586,18 @@
         {
           "at": "2026-12-21T21:38:44Z",
           "note": "freebuff: Labelled Base and Ethereum deploy floors per-chain, removed shared wording, added deployFloorLabelProblems check in check:chains and U4 test"
+        },
+        {
+          "at": "2026-12-21T21:40:55Z",
+          "note": "freebuff: Made the Arbitrum deploy floor an explicit PLACEHOLDER with the fill steps in src/chains.ts, config note, AGENTS register and fixes doc"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-21T21:38:44Z",
-        "expires": "2026-12-22T01:38:44Z"
+        "at": "2026-12-21T21:40:55Z",
+        "expires": "2026-12-22T01:40:55Z"
       }
     }
   ]
