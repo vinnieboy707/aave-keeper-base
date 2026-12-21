@@ -1277,6 +1277,7 @@
             "src/first-send-rehearsal.ts",
             "src/keeper.ts",
             "src/ledger.ts",
+            "src/oneinch.ts",
             "src/owner-rescue.ts",
             "src/path-cache-file.ts",
             "src/phone-command.ts",
@@ -3450,8 +3451,8 @@
     },
     {
       "path": "src/bundle.ts",
-      "sha256": "5dde00e956658aed91845fe421e7b2ffa15d2200d52b5860b825edec4ae7c083",
-      "lines": 447,
+      "sha256": "18f0cb3cfb8129b41d1d04d9b98a49c8d12a0266785f09d5e349ed01a531fe4c",
+      "lines": 464,
       "imports": [
         {
           "local": "getAddress",
@@ -3483,7 +3484,7 @@
         {
           "module": "src/bundle.ts",
           "name": "postBundleRelay",
-          "line": 47,
+          "line": 50,
           "params": [
             {
               "name": "relay",
@@ -3528,7 +3529,7 @@
         {
           "module": "src/bundle.ts",
           "name": "bundleGas",
-          "line": 96,
+          "line": 113,
           "params": [
             {
               "name": "input",
@@ -3560,7 +3561,7 @@
         {
           "module": "src/bundle.ts",
           "name": "bundleBid",
-          "line": 152,
+          "line": 169,
           "params": [
             {
               "name": "input",
@@ -3601,7 +3602,7 @@
         {
           "module": "src/bundle.ts",
           "name": "bundleWindow",
-          "line": 208,
+          "line": 225,
           "params": [
             {
               "name": "input",
@@ -3630,7 +3631,7 @@
         {
           "module": "src/bundle.ts",
           "name": "submitBundle",
-          "line": 322,
+          "line": 339,
           "params": [
             {
               "name": "input",
@@ -3669,7 +3670,7 @@
         {
           "module": "src/bundle.ts",
           "name": "bundleBody",
-          "line": 364,
+          "line": 381,
           "params": [
             {
               "name": "input",
@@ -3697,7 +3698,7 @@
         {
           "module": "src/bundle.ts",
           "name": "bundleCostWei",
-          "line": 387,
+          "line": 404,
           "params": [
             {
               "name": "input",
@@ -3722,7 +3723,7 @@
         {
           "module": "src/bundle.ts",
           "name": "resolveFeeRecipient",
-          "line": 404,
+          "line": 421,
           "params": [
             {
               "name": "input",
@@ -3755,7 +3756,7 @@
         {
           "module": "src/bundle.ts",
           "name": "paymentTx",
-          "line": 416,
+          "line": 433,
           "params": [
             {
               "name": "input",
@@ -4510,8 +4511,8 @@
     },
     {
       "path": "src/chains.ts",
-      "sha256": "f846c15174a5d25006c7a6913593f716a9a98a3687818aeb6abbe05d51f581b3",
-      "lines": 701,
+      "sha256": "03a5541efa4ec2629d3ecabc9d977fc47046682313de77fe2912d53b67c4883a",
+      "lines": 706,
       "imports": [
         {
           "local": "getAddress",
@@ -4583,7 +4584,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainEntries",
-          "line": 234,
+          "line": 239,
           "params": [],
           "returns": "readonly ChainEntry[]",
           "returnKeys": [],
@@ -4605,7 +4606,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainEntry",
-          "line": 239,
+          "line": 244,
           "params": [
             {
               "name": "chainId",
@@ -4661,7 +4662,7 @@
         {
           "module": "src/chains.ts",
           "name": "checksumRefusal",
-          "line": 256,
+          "line": 261,
           "params": [
             {
               "name": "entry",
@@ -4686,7 +4687,7 @@
         {
           "module": "src/chains.ts",
           "name": "assertChecksummedEntry",
-          "line": 272,
+          "line": 277,
           "params": [
             {
               "name": "entry",
@@ -4711,7 +4712,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroEntryFields",
-          "line": 277,
+          "line": 282,
           "params": [
             {
               "name": "entry",
@@ -4737,7 +4738,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployEntryRefusal",
-          "line": 286,
+          "line": 291,
           "params": [
             {
               "name": "entry",
@@ -4765,7 +4766,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainIdRefusal",
-          "line": 296,
+          "line": 301,
           "params": [
             {
               "name": "rpcChainId",
@@ -4795,7 +4796,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployerRefusal",
-          "line": 309,
+          "line": 314,
           "params": [
             {
               "name": "signer",
@@ -4827,7 +4828,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractSignerRefusal",
-          "line": 328,
+          "line": 333,
           "params": [
             {
               "name": "signer",
@@ -4857,7 +4858,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroAddressRefusal",
-          "line": 334,
+          "line": 339,
           "params": [
             {
               "name": "args",
@@ -4888,7 +4889,7 @@
         {
           "module": "src/chains.ts",
           "name": "constructorRefusal",
-          "line": 347,
+          "line": 352,
           "params": [
             {
               "name": "args",
@@ -4934,7 +4935,7 @@
         {
           "module": "src/chains.ts",
           "name": "gasFloorRefusal",
-          "line": 393,
+          "line": 398,
           "params": [
             {
               "name": "input",
@@ -4959,7 +4960,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractChainRefusal",
-          "line": 420,
+          "line": 425,
           "params": [
             {
               "name": "address",
@@ -4992,7 +4993,7 @@
         {
           "module": "src/chains.ts",
           "name": "operatorRefusal",
-          "line": 445,
+          "line": 450,
           "params": [
             {
               "name": "input",
@@ -5019,7 +5020,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployRefusals",
-          "line": 487,
+          "line": 492,
           "params": [
             {
               "name": "input",
@@ -5053,7 +5054,7 @@
         {
           "module": "src/chains.ts",
           "name": "verifyChainEntry",
-          "line": 532,
+          "line": 537,
           "params": [
             {
               "name": "client",
@@ -5334,8 +5335,8 @@
     },
     {
       "path": "src/config.ts",
-      "sha256": "e8fb1fe612ace685492f933d350cc77dde2c32d1d28faaf5cdd36f31f94b9ea8",
-      "lines": 855,
+      "sha256": "dc7b88198f5f976faef3fcb8871701b3dcfb6361809de561b551cfee4d68dc43",
+      "lines": 868,
       "imports": [
         {
           "local": "existsSync",
@@ -8809,8 +8810,8 @@
     },
     {
       "path": "src/flash.ts",
-      "sha256": "aa0eba84480725c8b5d4c36fd84d5a8e48d81a3bd33efb19842328e30d176ca2",
-      "lines": 477,
+      "sha256": "b6d81f5f564e5a6743f84db4eda43e07e344201bea7a6f989a19ae4e186b8ec2",
+      "lines": 489,
       "imports": [
         {
           "local": "concat",
@@ -8960,7 +8961,7 @@
         {
           "module": "src/flash.ts",
           "name": "selectWeethPoolPath",
-          "line": 197,
+          "line": 209,
           "params": [
             {
               "name": "input",
@@ -8989,7 +8990,7 @@
         {
           "module": "src/flash.ts",
           "name": "activeSwapPathLabels",
-          "line": 220,
+          "line": 232,
           "params": [
             {
               "name": "input",
@@ -9017,7 +9018,7 @@
         {
           "module": "src/flash.ts",
           "name": "encodePath",
-          "line": 381,
+          "line": 393,
           "params": [
             {
               "name": "tokens",
@@ -9056,7 +9057,7 @@
         {
           "module": "src/flash.ts",
           "name": "swapPathFor",
-          "line": 401,
+          "line": 413,
           "params": [
             {
               "name": "client",
@@ -9257,8 +9258,8 @@
     },
     {
       "path": "src/gas-bid.ts",
-      "sha256": "0f349d91cdc7de2265a91668d805d13b3f4f207099116fdc45bdbbd16e27ca3f",
-      "lines": 226,
+      "sha256": "74d44085aa3776bccd69757b46ff2b92189b0c85e9002fc983c766afef41147b",
+      "lines": 228,
       "imports": [
         {
           "local": "Policy",
@@ -9280,7 +9281,7 @@
         {
           "module": "src/gas-bid.ts",
           "name": "gweiToWei",
-          "line": 63,
+          "line": 65,
           "params": [
             {
               "name": "gwei",
@@ -9308,7 +9309,7 @@
         {
           "module": "src/gas-bid.ts",
           "name": "weiToGwei",
-          "line": 67,
+          "line": 69,
           "params": [
             {
               "name": "wei",
@@ -9335,7 +9336,7 @@
         {
           "module": "src/gas-bid.ts",
           "name": "gasUsd",
-          "line": 72,
+          "line": 74,
           "params": [
             {
               "name": "gasLimit",
@@ -9391,7 +9392,7 @@
         {
           "module": "src/gas-bid.ts",
           "name": "computeFeeBid",
-          "line": 87,
+          "line": 89,
           "params": [
             {
               "name": "input",
@@ -9432,7 +9433,7 @@
         {
           "module": "src/gas-bid.ts",
           "name": "tipFromShare",
-          "line": 197,
+          "line": 199,
           "params": [
             {
               "name": "input",
@@ -9462,7 +9463,7 @@
         {
           "module": "src/gas-bid.ts",
           "name": "escalatedShareBps",
-          "line": 215,
+          "line": 217,
           "params": [
             {
               "name": "baseBps",
@@ -9506,7 +9507,7 @@
         {
           "module": "src/gas-bid.ts",
           "name": "desiredTipWei",
-          "line": 221,
+          "line": 223,
           "params": [
             {
               "name": "policy",
@@ -16629,14 +16630,14 @@
     },
     {
       "path": "src/oneinch.ts",
-      "sha256": "09a009c7d022fc401bb811ca8dd9b0083f058905045fec0272bbc1f8e092d6db",
-      "lines": 302,
+      "sha256": "0184601e697c12f6b8c57768c5d0bcb8d6d2d779d39876f63d25cc87c0d79530",
+      "lines": 309,
       "imports": [],
       "functions": [
         {
           "module": "src/oneinch.ts",
           "name": "oneInchConfigFromEnv",
-          "line": 118,
+          "line": 125,
           "params": [
             {
               "name": "env",
@@ -16668,7 +16669,7 @@
         {
           "module": "src/oneinch.ts",
           "name": "createOneInchClient",
-          "line": 166,
+          "line": 173,
           "params": [
             {
               "name": "config",
@@ -21651,8 +21652,8 @@
     },
     {
       "path": "src/readiness.ts",
-      "sha256": "7a36711488d2f6071fe1fd32351cbe08dc9299081962e41272f1342ceb9c747d",
-      "lines": 914,
+      "sha256": "aa71e38d879b083fc1bc5281381854735ffccf1c9daaaaf8e33fe160b539952f",
+      "lines": 922,
       "imports": [
         {
           "local": "formatEther",
@@ -23019,7 +23020,7 @@
         {
           "module": "src/readiness.ts",
           "name": "gasLimitRow",
-          "line": 907,
+          "line": 915,
           "params": [
             {
               "name": "gasLimit",
@@ -28800,6 +28801,7 @@
             "src/config.ts",
             "src/dashboard.ts",
             "src/direction.ts",
+            "src/gas-bid.ts",
             "src/keeper.ts",
             "src/readiness.ts",
             "src/roll.ts",
@@ -31098,7 +31100,7 @@
     },
     {
       "path": "scripts/chains-config-check.ts",
-      "sha256": "4b62067504367e85ad9322b323b344fb3a9970de44517edbaf67ef5900dd556a",
+      "sha256": "92b4540ccfcf2f0b47d818fb3e48bbf89110df40877a558bf2083d9585a00ff9",
       "lines": 356,
       "imports": [
         {
@@ -31659,7 +31661,7 @@
     },
     {
       "path": "scripts/deploy-universal.ts",
-      "sha256": "1a74915e2912e0b25d38fa20bab388b427a97e34b7459fa79f4548d77c615227",
+      "sha256": "32c909d07e1ff2ad4ecd38c8a9df7f8bdb3304e044ec3a1cd755a3df93284842",
       "lines": 272,
       "imports": [
         {

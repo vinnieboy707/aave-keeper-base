@@ -112,7 +112,7 @@ Proof: `docs/PHONE-COMPLETE-STEPS.md:38` (the one-line finish command), `docs/PH
   exit.
   **Who unblocks it:** Chenzo sends the owner transaction with the owner key,
   then turns on WEETH_DEEPER_POOL after the path is allowed.
-  Proof: `docs/profit/weeth-pool-selector-2026-12-19.md:350` and `docs/profit/weeth-pool-selector-2026-12-19.md:358` (read at block 26,666,174, 2026-12-19 10:22:11 to 10:23:22 PST); `docs/profit/mainnet-gap-2026-12-19.md:125` (report read 2026-12-19 03:21:36 PST).
+  Proof: `docs/profit/weeth-pool-selector-2026-12-19.md:351` and `docs/profit/weeth-pool-selector-2026-12-19.md:359` (read at block 26,666,174, 2026-12-19 10:22:11 to 10:23:22 PST); `docs/profit/mainnet-gap-2026-12-19.md:125` (report read 2026-12-19 03:21:36 PST).
 
 ## 3. The next thing you must do yourself
 

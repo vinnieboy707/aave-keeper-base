@@ -1933,6 +1933,32 @@
       "proof": "Audit doc and INDEX row committed at 2026-12-21; check:docs, check:index and check:criticality all exit 0."
     },
     {
+      "id": "fix-m245-floor-and-fee-numbers-against-sources-m",
+      "title": "Fix m245 floor and fee numbers against sources (m245b)",
+      "state": "done",
+      "opened": "2026-12-21T19:25:38Z",
+      "next": "No further m245b work; final reply with commit hash, open items and exact values for Chenzo",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T19:25:43Z",
+          "note": "freebuff: Claimed m245b and stored read-only scans: bundle gas mainnet 20 events/14 txs, Base gas and tips window, Ethereum and Arbitrum venue fee() scans"
+        },
+        {
+          "at": "2026-12-21T19:35:37Z",
+          "note": "freebuff: Applied M1-M7 and U1-U10: bundle bound 9,229,457 and floor 650,000 from stored mainnet scan; Base gas/tips scan; gas ceiling 2,500,000 with cited medians; Base/Ethereum venue fee() scans; minProfitBps and Pancake citations; 1inch read-only statement; AGENTS register; source guard tests with 16 red proofs then 12 pass"
+        },
+        {
+          "at": "2026-12-21T19:59:07Z",
+          "note": "freebuff: Wrote docs/audit/floor-and-fee-fixes-2026-12-21.md with one row per M1-M7 and U1-U10 (file/line, value, source, test, red run, green run), added INDEX and CHANGELOG, refreshed integrity map, status page, names and README map, and recorded verify and full suite results"
+        }
+      ],
+      "estimateMin": 180,
+      "closed": "2026-12-21T19:59:07Z",
+      "proof": "Full verify and full suite exit 0; all M1-M7 and U1-U10 rows fixed with red/green proof; audit doc and INDEX committed"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -2513,33 +2539,6 @@
         "branch": "main",
         "at": "2026-12-20T18:52:32Z",
         "expires": "2026-12-20T22:52:32Z"
-      }
-    },
-    {
-      "id": "fix-m245-floor-and-fee-numbers-against-sources-m",
-      "title": "Fix m245 floor and fee numbers against sources (m245b)",
-      "state": "open",
-      "opened": "2026-12-21T19:25:38Z",
-      "next": "Write docs/audit/floor-and-fee-fixes-2026-12-21.md, add INDEX and CHANGELOG, run npm run verify and full suite, commit and push",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-21T19:25:43Z",
-          "note": "freebuff: Claimed m245b and stored read-only scans: bundle gas mainnet 20 events/14 txs, Base gas and tips window, Ethereum and Arbitrum venue fee() scans"
-        },
-        {
-          "at": "2026-12-21T19:35:37Z",
-          "note": "freebuff: Applied M1-M7 and U1-U10: bundle bound 9,229,457 and floor 650,000 from stored mainnet scan; Base gas/tips scan; gas ceiling 2,500,000 with cited medians; Base/Ethereum venue fee() scans; minProfitBps and Pancake citations; 1inch read-only statement; AGENTS register; source guard tests with 16 red proofs then 12 pass"
-        }
-      ],
-      "estimateMin": 180,
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-21T19:35:37Z",
-        "expires": "2026-12-21T23:35:37Z"
       }
     }
   ]

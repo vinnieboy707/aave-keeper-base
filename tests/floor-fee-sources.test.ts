@@ -105,7 +105,9 @@ interface VenueScan {
 function median(values: bigint[]): bigint {
   const sorted = [...values].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   const middle = sorted.length / 2;
-  return sorted.length % 2 === 1 ? sorted[(sorted.length - 1) / 2] : (sorted[middle - 1] + sorted[middle]) / 2n;
+  return sorted.length % 2 === 1
+    ? (sorted[(sorted.length - 1) / 2] ?? 0n)
+    : ((sorted[middle - 1] ?? 0n) + (sorted[middle] ?? 0n)) / 2n;
 }
 
 function gwei(wei: bigint): string {
