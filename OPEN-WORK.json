@@ -2472,6 +2472,28 @@
         "at": "2026-12-20T18:52:32Z",
         "expires": "2026-12-20T22:52:32Z"
       }
+    },
+    {
+      "id": "m244b-fix-18-refusal-guard-findings-from-m244-au",
+      "title": "m244b: fix 18 refusal guard findings from m244 audit",
+      "state": "open",
+      "opened": "2026-12-21T18:02:48Z",
+      "next": "Fix F1-F18 in order and write docs/audit/refusal-guards-fixes-2026-12-21.md",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T18:03:08Z",
+          "note": "freebuff: Claimed m244b to fix F1-F18 refusal guard findings with red/green tests"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-21T18:03:08Z",
+        "expires": "2026-12-21T22:03:08Z"
+      }
     }
   ]
 }
