@@ -526,11 +526,12 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/ws-watch.test.ts` | test | Pins the watch's backoff, the close-line window, the poll floor, the transport tag and the no-batch subscription. | — | — |
 | `tsconfig.json` | tooling | TypeScript build configuration. | — | — |
 
-### Tier 4 — Reference (44)
+### Tier 4 — Reference (45)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
 | `data/accounts.json` | data | The public owner and operator addresses the reports link to, and the gas floor they are measured against. | — | Addresses change only by a deliberate edit; the reports print whatever is here. |
+| `data/codebase-inventory-2026-12-21.json` | data | The 2026-12-21 read-only codebase inventory and ranked gap list: command results with real exit codes, file counts and recorded gaps at base commit 7b1ad12. | — | — |
 | `data/liquidation-scout/cache-mainnet.json` | data | The scout cache: the borrower set with the block it was built at, and the last account rows. A re-run extends the Borrow scan from that block, and reuses the rows only when the head has not moved. | — | A cache is evidence about a past read, never authority. A hand edit would make the next report claim a block it did not read. |
 | `data/liquidation-scout/mainnet.json` | data | The full scout table: every borrower with debt, its health factor, debt, collateral and liquidation threshold at one block, plus the bands, the hosts, the read time and the failures. | — | It is a photograph of one block. Interest moves every health factor every block, so a row is only true at the block it names. |
 | `data/liquidation-scout/watchlist.json` | data | The fixed set watch:mainnet checks: every borrower with debt of at least $100,000 and health under 1.10 at the block the scout read, with its block and read time. | — | It is a photograph of one block, written by the scout and never by the watch. Interest moves every health factor every block, so the watch re-reads each account and trusts only its own read. |

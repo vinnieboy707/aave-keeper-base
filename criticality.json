@@ -186,6 +186,12 @@
       "role": "The tier ledger itself: every file, its tier, responsibility, evidence pins and known gaps."
     },
     {
+      "path": "data/codebase-inventory-2026-12-21.json",
+      "tier": 4,
+      "kind": "data",
+      "role": "The 2026-12-21 read-only codebase inventory and ranked gap list: command results with real exit codes, file counts and recorded gaps at base commit 7b1ad12."
+    },
+    {
       "path": "data/accounts.json",
       "tier": 4,
       "kind": "data",
