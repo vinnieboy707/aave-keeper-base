@@ -218,6 +218,33 @@ test('link secrets from ETH_RPC_URL, WATCH_SOURCE_URL, NTFY_URL and SUPABASE_URL
   }
 });
 
+test('bare link secrets from ARB_ONE_RPC, ARB_ONE_WSS, SOL_RPC, SOL_WSS and CLOUDFLARE_S3_API_ENDPOINT are masked and links keep host only', () => {
+  const secretFor = (name: string): string => `${name.toLowerCase().replace(/_/g, '-')}-bare-sentinel-7d3e9a2c`;
+  const names = ['ARB_ONE_RPC', 'ARB_ONE_WSS', 'SOL_RPC', 'SOL_WSS', 'CLOUDFLARE_S3_API_ENDPOINT'] as const;
+  const env: Record<string, string> = {
+    ARB_ONE_RPC: `https://arb-rpc.example/v3/${secretFor('ARB_ONE_RPC')}`,
+    ARB_ONE_WSS: `wss://arb-ws.example/ws/${secretFor('ARB_ONE_WSS')}`,
+    SOL_RPC: `https://sol-rpc.example/v3/${secretFor('SOL_RPC')}`,
+    SOL_WSS: `wss://sol-ws.example/ws/${secretFor('SOL_WSS')}`,
+    CLOUDFLARE_S3_API_ENDPOINT: `https://s3.example/bucket/${secretFor('CLOUDFLARE_S3_API_ENDPOINT')}`,
+  };
+  const bare = names.map((name) => `${name} ${secretFor(name)}`).join(' ');
+  const masked = redactText(bare, env);
+  for (const name of names) {
+    assert.equal(masked.includes(secretFor(name)), false, `bare link secret leaked for ${name}`);
+  }
+  const fromUrls = redactText(names.map((name) => `${name} ${env[name]}`).join(' '), env);
+  for (const name of names) {
+    assert.equal(fromUrls.includes(secretFor(name)), false, `full link leaked the secret for ${name}`);
+    assert.equal(fromUrls.includes('://'), false, `full link leaked a scheme for ${name}`);
+    assert.equal(fromUrls.includes('/v3/'), false, `full link leaked a path for ${name}`);
+    assert.equal(fromUrls.includes('/ws/'), false, `full link leaked a path for ${name}`);
+  }
+  for (const host of ['arb-rpc.example', 'arb-ws.example', 'sol-rpc.example', 'sol-ws.example', 's3.example']) {
+    assert.equal(fromUrls.includes(host), true, `redacted text must keep host ${host}`);
+  }
+});
+
 test('watch read decodes Aave mainnet getUserAccountData and fails loudly on RPC error', async () => {
   const word = (n: bigint) => n.toString(16).padStart(64, '0');
   const debtBase = BigInt(1000) * 10n ** 8n;

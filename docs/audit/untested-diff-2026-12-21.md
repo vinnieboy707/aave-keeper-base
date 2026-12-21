@@ -27,8 +27,8 @@ Legend: TESTED means a named test or gate fails when that change is reverted. Ga
 | # | File | Change | Status | Test that fails if reverted |
 | --- | --- | --- | --- | --- |
 | B1 | AGENTS.md | Operator-assumption wording, source register rows for venue re-read and per-chain/placeholder deploy floors | TESTED | tests/floor-fee-sources.test.ts: "F1/F2 owner instructions are marked operator assumptions and no source URL is invented"; "U5 Arbitrum deploy floor is an explicit PLACEHOLDER with the fill steps"; "AGENTS.md source register carries every new value with source, block/window and California read time" |
-| B2 | CHANGELOG.md | Added m248 bullet | UNTESTED | none |
-| B3 | OPEN-WORK.json | Claim/close rows for m245b and m250 | UNTESTED | none |
+| B2 | CHANGELOG.md | Added m248 bullet | TESTED | tests/m253-audit-closure.test.ts: "B2 CHANGELOG.md keeps the m248 closure bullet naming F1/F2, per-chain floor, placeholder and re-read" |
+| B3 | OPEN-WORK.json | Claim/close rows for m245b and m250 | TESTED | tests/m253-audit-closure.test.ts: "B3 OPEN-WORK.json keeps the m245b claim/progress rows and the m250 closed row" |
 | B4 | config/chains/arbitrum.json | Arbitrum deploy floor placeholder note | TESTED | tests/floor-fee-sources.test.ts: "U5 Arbitrum deploy floor is an explicit PLACEHOLDER with the fill steps"; "U10 Arbitrum venue fee scan covers the allowed-path hops with block, host, date and pool address" |
 | B5 | config/chains/ethereum.json | cbBTC/WETH 1% pool second-read note | TESTED | tests/floor-fee-sources.test.ts: "U9 Ethereum venue fee scan covers the allowed-path hops with block, host, date and pool address" |
 | B6 | data/api-map.json | Regenerated map | TESTED (gate) | npm run integrity (tests/integrity.test.ts "this repository" drift check) |
@@ -37,26 +37,26 @@ Legend: TESTED means a named test or gate fails when that change is reverted. Ga
 | B9 | docs/INDEX.md | Row for docs/audit/clean-clone-verify-2026-12-21.md | TESTED (gate) | npm run check:index |
 | B10 | docs/MAP.md | Regenerated map page | TESTED (gate) | npm run integrity |
 | B11 | docs/POLICY.md | Operator-assumption wording for m122 floor | TESTED | tests/floor-fee-sources.test.ts: "F1/F2 owner instructions are marked operator assumptions and no source URL is invented" |
-| B12 | docs/audit/clean-clone-verify-2026-12-21.md | New m250 clean-clone record | UNTESTED | none |
+| B12 | docs/audit/clean-clone-verify-2026-12-21.md | New m250 clean-clone record | TESTED | tests/m253-audit-closure.test.ts: "B12 docs/audit/clean-clone-verify-2026-12-21.md keeps the recorded heads, test count and check:stats failure" |
 | B13 | docs/audit/floor-and-fee-fixes-2026-12-21.md | Added m248 fix rows and wording | TESTED | tests/floor-fee-sources.test.ts: U4, U5, U9 and F1/F2 tests read and assert its phrases |
 | B14 | docs/audit/floor-and-fee-numbers-vs-source-2026-12-21.md | F1/F2 closed as operator assumptions | TESTED | tests/floor-fee-sources.test.ts: "F1/F2 owner instructions are marked operator assumptions and no source URL is invented" |
-| B15 | handoff/log/20261221T213318868Z-freebuff-freebuff-cloud-baa995.md | New handoff entry | UNTESTED | none |
-| B16 | handoff/log/20261221T213648222Z-freebuff-freebuff-cloud-0a8b37.md | New handoff entry | UNTESTED | none |
-| B17 | handoff/log/20261221T213844886Z-freebuff-freebuff-cloud-33a56a.md | New handoff entry | UNTESTED | none |
-| B18 | handoff/log/20261221T214055347Z-freebuff-freebuff-cloud-a00193.md | New handoff entry | UNTESTED | none |
+| B15 | handoff/log/20261221T213318868Z-freebuff-freebuff-cloud-baa995.md | New handoff entry | TESTED | tests/m253-audit-closure.test.ts: "B15-B18 handoff log entries exist with agent, device, item, did and next fields" |
+| B16 | handoff/log/20261221T213648222Z-freebuff-freebuff-cloud-0a8b37.md | New handoff entry | TESTED | tests/m253-audit-closure.test.ts: "B15-B18 handoff log entries exist with agent, device, item, did and next fields" |
+| B17 | handoff/log/20261221T213844886Z-freebuff-freebuff-cloud-33a56a.md | New handoff entry | TESTED | tests/m253-audit-closure.test.ts: "B15-B18 handoff log entries exist with agent, device, item, did and next fields" |
+| B18 | handoff/log/20261221T214055347Z-freebuff-freebuff-cloud-a00193.md | New handoff entry | TESTED | tests/m253-audit-closure.test.ts: "B15-B18 handoff log entries exist with agent, device, item, did and next fields" |
 | B19 | handoff/log/20261221T214250621Z-freebuff-freebuff-cloud-a930f8.md | New handoff entry | UNTESTED | none |
 | B20 | handoff/log/20261221T215630343Z-freebuff-freebuff-cloud-bfad40.md | New handoff entry | UNTESTED | none |
 | B21 | handoff/log/20261221T222539224Z-freebuff-freebuff-cloud-19abf8.md | New handoff entry | UNTESTED | none |
 | B22 | handoff/log/20261221T222833698Z-freebuff-freebuff-cloud-606214.md | New handoff entry | UNTESTED | none |
 | B23 | scripts/chains-config-check.ts | New exported `deployFloorLabelProblems` function | TESTED | tests/floor-fee-sources.test.ts: "U4 Base deploy floor is per-chain and never reported as shared" (calls the function with good and bad input) |
-| B24 | scripts/chains-config-check.ts | `main()` now appends `deployFloorLabelProblems(...)` to `problems` | UNTESTED | none (no test runs the CLI `main()` against a shared-floor fixture) |
+| B24 | scripts/chains-config-check.ts | `main()` now appends `deployFloorLabelProblems(...)` to `problems` | TESTED | tests/chains-config.test.ts: "CLI main() exits 1 and names the shared-floor problem, and exits 0 on the clean tree" |
 | B25 | src/chains.ts | Per-chain Base/Ethereum labels and Arbitrum placeholder/fill comments | TESTED | tests/floor-fee-sources.test.ts: "U4 Base deploy floor is per-chain and never reported as shared"; "U5 Arbitrum deploy floor is an explicit PLACEHOLDER with the fill steps" |
 | B26 | src/flash.ts | Comment only: cbBTC/WETH 1% pool re-read | TESTED | tests/floor-fee-sources.test.ts: "U9 Ethereum venue fee scan covers the allowed-path hops with block, host, date and pool address" (asserts block, host and date in src/flash.ts) |
 | B27 | src/min-profit-bps.ts | Comment only: operator assumption, no source URL | TESTED | tests/floor-fee-sources.test.ts: "F1/F2 owner instructions are marked operator assumptions and no source URL is invented" |
 | B28 | src/profit-floor.ts | Comment only: operator assumption, no source URL | TESTED | tests/floor-fee-sources.test.ts: "F1/F2 owner instructions are marked operator assumptions and no source URL is invented" |
 | B29 | tests/floor-fee-sources.test.ts | New/updated U4, U5, U9, F1/F2 tests | TESTED | Same test file: reverting it restores the old U4/U5 assertions that expect the removed "Shared ... floor" wording, and those assertions fail on the new src/chains.ts |
 
-Branch totals: 28 files, 29 rows, 17 TESTED, 12 UNTESTED.
+Branch totals: 28 files, 29 rows, 25 TESTED, 4 UNTESTED.
 
 ## 2. Main new work `7b1ad12..92214c5`
 
@@ -75,7 +75,7 @@ Branch totals: 28 files, 29 rows, 17 TESTED, 12 UNTESTED.
 | M11 | cloud-brain/src/preflight.ts | Canonical env name list | TESTED | cloud-brain/test/10-preflight.test.ts: "preflight lists CLOUDFLARE_API_TOKEN by name only when it is missing" |
 | M12 | cloud-brain/src/providers.ts | New read-only paced provider routes | TESTED | cloud-brain/test/14-providers.test.ts: "provider env names keep ONEINCH_API first and the documented pacing stays under every limit"; "the pacer sleeps the remaining interval before the second call to one provider"; "a missing secret is a loud 503 that names the missing env variable only"; "GET /api/providers reports names and presence only, never values"; "the 1inch route sends bearer auth, returns the price payload and redacts an echoed key"; "the Uniswap route is a quote read only and uses the x-api-key header"; "the arbitrum route reads eth_chainId, expects 42161 and never echoes the keyed URL or key"; "the solana route reads getHealth and fails loudly on a non-ok health answer" |
 | M13 | cloud-brain/src/redact.ts | `SECRET_NAME` now matches the word `API` | TESTED | cloud-brain/test/14-providers.test.ts: "the 1inch route sends bearer auth, returns the price payload and redacts an echoed key" (reverting removes ONEINCH_API from secret values and the echoed key leaks) |
-| M14 | cloud-brain/src/redact.ts | `LINK_SECRET_ENV_NAMES` adds ARB_ONE_RPC, ARB_ONE_WSS, SOL_RPC, SOL_WSS, CLOUDFLARE_S3_API_ENDPOINT | UNTESTED | none (the route tests only echo keyed URLs, which URL_RE redacts anyway; no test echoes a bare link secret from these names) |
+| M14 | cloud-brain/src/redact.ts | `LINK_SECRET_ENV_NAMES` adds ARB_ONE_RPC, ARB_ONE_WSS, SOL_RPC, SOL_WSS, CLOUDFLARE_S3_API_ENDPOINT | TESTED | cloud-brain/test/07-watch-alerts-tick.test.ts: "bare link secrets from ARB_ONE_RPC, ARB_ONE_WSS, SOL_RPC, SOL_WSS and CLOUDFLARE_S3_API_ENDPOINT are masked and links keep host only" (runs in npm run verify via npm run brain:test) |
 | M15 | cloud-brain/src/types.ts | New Env fields | TESTED | tests/cloudflare-env-names.test.ts: "the Worker Env type names every canonical variable with no drift" |
 | M16 | cloud-brain/src/worker.ts | Provider routes wired into handleBrainRequest | TESTED | cloud-brain/test/14-providers.test.ts: "the provider routes are reachable through handleBrainRequest" |
 | M17 | cloud-brain/test/08-deploy-check.test.ts | Test updated to CLOUDFLARE_API_TOKEN | TESTED | Same tests: old CLOUDFLARE_TOKEN expectations fail against the new code |
@@ -106,7 +106,7 @@ Branch totals: 28 files, 29 rows, 17 TESTED, 12 UNTESTED.
 | M42 | handoff/log/20261221T112317765Z-freebuff-freebuff-cloud-4eff84.md | New handoff entry | UNTESTED | none |
 | M43 | handoff/log/20261221T112641434Z-freebuff-freebuff-cloud-b97709.md | New handoff entry | UNTESTED | none |
 | M44 | handoff/log/20261221T112801436Z-freebuff-freebuff-cloud-a2e938.md | New handoff entry | UNTESTED | none |
-| M45 | scripts/controls-check.mjs | Env corpus now also scans cloud-brain/src and cloud-brain/scripts | UNTESTED | none (no fixture test; reverting only narrows the scan and check:controls still passes on this tree) |
+| M45 | scripts/controls-check.mjs | Env corpus now also scans cloud-brain/src and cloud-brain/scripts | TESTED | tests/controls-check.test.ts: "controls-check env scan accepts an env name that only cloud-brain/src reads" (runs the gate on a temp tree; removing the cloud-brain scan makes it exit 1) |
 | M46 | scripts/loops-check.ts | Adds cloudflare-env-names.test.ts to SCRIPT_GATES | TESTED (gate) | npm run check:loops (without the exemption the test file breaks the dependency law) |
 | M47 | scripts/status.mjs | Renders CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACC_ID | TESTED (gate) | npm run check:status (rendered page would differ from docs/STATUS.md) |
 | M48 | tests/cloudflare-env-names.test.ts | New drift test file | UNTESTED | none (test-only addition; deleting it fails no check) |
@@ -114,17 +114,19 @@ Branch totals: 28 files, 29 rows, 17 TESTED, 12 UNTESTED.
 | M50 | tests/startup.test.ts | Fake clock advances by reconnect delay | TESTED | tests/startup.test.ts: describe "a socket that keeps dropping backs off", test "grows the delay 1 s, 2 s, 4 s instead of restarting at 1 s on every open" (without the clock advance the host-pool cooldown blocks the asserted 1/2/4 s delays) |
 | M51 | tests/watch-mainnet-output.test.ts | Newest-report scan skips docs/audit/ | TESTED | tests/watch-mainnet-output.test.ts: "the watch output block is not older than the newest report of it" (without the skip, the Base block quoted in docs/audit/CODEBASE-INVENTORY-2026-12-21.md becomes the newest report) |
 
-Main totals: 50 files, 51 rows, 35 TESTED, 16 UNTESTED.
+Main totals: 50 files, 51 rows, 37 TESTED, 14 UNTESTED.
 
-Note: cloud-brain tests run with `npm run brain:test` / `npm run brain:verify`, not inside `npm run verify` (the verify chain calls `npm test`, which runs only `tests/*.test.ts`).
+Note: `npm run verify` now calls `npm run brain:test` after `npm test` (m253), so the cloud-brain tests in `cloud-brain/test/*.test.ts` run in the main gate. `brain:verify` still adds `brain:typecheck` and `brain:mutation` on top.
 
 ## 3. Count
 
 | Set | Files | Rows | TESTED | UNTESTED |
 | --- | --- | --- | --- | --- |
-| Chat branch `09b428e..c6fd2bf` | 28 | 29 | 17 | 12 |
-| Main new work `7b1ad12..92214c5` | 50 | 51 | 35 | 16 |
-| Total audited | 78 | 80 | 52 | 28 |
+| Chat branch `09b428e..c6fd2bf` | 28 | 29 | 25 | 4 |
+| Main new work `7b1ad12..92214c5` | 50 | 51 | 37 | 14 |
+| Total audited | 78 | 80 | 62 | 18 |
+
+m253 closed 10 of the 28 UNTESTED rows (B2, B3, B12, B15, B16, B17, B18, B24, M14, M45). Each new test was proven red (exit 1) with the change reverted, then green (exit 0) with the change restored.
 
 Literal `09b428e..origin/main` has 320 changed files. The extra 270 files are listed in section 5; they are the reversal of 38 branch-line commits that main does not have, not new changes on main.
 

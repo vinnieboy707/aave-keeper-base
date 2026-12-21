@@ -2694,21 +2694,25 @@
       "title": "m253: close the untested gaps from the m251 audit with red then green tests",
       "state": "open",
       "opened": "2026-12-21T23:23:44Z",
-      "next": "Add red then green tests for B24, M14, M45 and the next 7 UNTESTED rows",
+      "next": "Run npm run verify on the committed tree, push, and report commit hashes and red/green exit codes",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-21T23:23:52Z",
           "note": "freebuff: Merged origin/main into the freebuff/e288 chat branch to combine the branch line and main line so all m251 audited rows exist in one tree; resolved conflicts, regenerated criticality, controls, integrity map and layout/names; kept the Supabase key aliases alongside the Cloudflare canonical names"
+        },
+        {
+          "at": "2026-12-21T23:28:47Z",
+          "note": "freebuff: Closed 10 m251 UNTESTED rows (B2, B3, B12, B15-B18, B24, M14, M45) with tests proven red exit 1 then green exit 0; merged origin/main into the chat branch; wired npm run brain:test into npm run verify; updated audit doc counts 62 TESTED / 18 UNTESTED"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-21T23:23:52Z",
-        "expires": "2026-12-22T03:23:52Z"
+        "at": "2026-12-21T23:28:47Z",
+        "expires": "2026-12-22T03:28:47Z"
       }
     }
   ]

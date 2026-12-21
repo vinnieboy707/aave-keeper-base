@@ -4297,6 +4297,24 @@
         "cloud-brain/src/providers.ts"
       ],
       "role": "Pins the Cloudflare API env names to Chenzo's document: ONEINCH_API first and every required spelling in the Worker Env, env template, Cloudflare docs and secret checklists; fails when a name drifts or an old Cloudflare or relay spelling returns, checks the provider module exports the canonical list in order, and checks the Cloudflare doc lists the routes, bindings, deploy command and per-secret commands."
+    },
+    {
+      "path": "tests/controls-check.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "scripts/controls-check.mjs"
+      ],
+      "role": "Pins the controls env corpus scan: a fixture env name read only by cloud-brain/src passes while the scan includes cloud-brain, so removing the cloud-brain scan fails the test."
+    },
+    {
+      "path": "tests/m253-audit-closure.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "docs/audit/clean-clone-verify-2026-12-21.md"
+      ],
+      "role": "m253 closure guard: pins m251 audit rows B2 (CHANGELOG m248 bullet), B3 (OPEN-WORK m245b and m250 rows), B12 (clean-clone record numbers) and B15-B18 (m245b handoff log entries)."
     }
   ]
 }

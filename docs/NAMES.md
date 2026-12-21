@@ -74,7 +74,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `brain:deploy` | npm script | node --import tsx cloud-brain/scripts/deploy-check.ts && node --import tsx cloud-brain/scripts/deploy.ts | `package.json` | manual |
 | `brain:mutation` | npm script | node cloud-brain/scripts/mutation-check.mjs | `package.json` | manual |
 | `brain:preflight` | npm script | node --import tsx cloud-brain/scripts/preflight.ts | `package.json` | manual |
-| `brain:test` | npm script | node --import tsx --test cloud-brain/test/*.test.ts | `package.json` | manual |
+| `brain:test` | npm script | node --import tsx --test cloud-brain/test/*.test.ts | `package.json` | verify |
 | `brain:typecheck` | npm script | tsc --noEmit -p cloud-brain/tsconfig.json | `package.json` | manual |
 | `brain:verify` | npm script | npm run brain:typecheck && npm run brain:test && npm run brain:mutation | `package.json` | manual |
 | `build` | npm script | tsc -p tsconfig.json | `package.json` | manual |
@@ -644,7 +644,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `universe` | npm script | tsx scripts/universe.ts | `package.json` | manual |
 | `v3-math.ts` | module | Exact Uniswap V3 exact-input quote from sqrtPriceX96 and in-range liquidity, with price limits and a path composer. | `src/v3-math.ts` | v3-math.test.ts |
 | `venues-base.ts` | module | Loads and validates data/base-venues.json for the keeper: refuses a measurement with no read time, no source, wrong chain, no block window, zero reserves/pools/quotes, a failed quote, zero measured liquidity, or any SWAP_PATHS label not covered. | `src/venues-base.ts` | venues-base.test.ts |
-| `verify` | npm script | npm run lint:eslint && npm run typecheck && npm run compile:contract && npm run check:contracts && npm run check:contract-address && npm test && npm run test:relay && npm run… | `package.json` | the one gate |
+| `verify` | npm script | npm run lint:eslint && npm run typecheck && npm run compile:contract && npm run check:contracts && npm run check:contract-address && npm test && npm run brain:test && npm run… | `package.json` | the one gate |
 | `VERIFY_API_URL` | env | https://api.etherscan.io/v2/api | `.env.example` | scripts/keys-check.ts, scripts/verify-contract.ts |
 | `verify:chains` | npm script | tsx scripts/verify-chains.ts | `package.json` | manual |
 | `verify:contract` | npm script | tsx scripts/verify-contract.ts | `package.json` | manual |

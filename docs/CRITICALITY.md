@@ -212,7 +212,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (346)
+### Tier 3 — Operator tooling and guards (348)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -267,7 +267,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/config-keys-check.mjs` | tooling | Fails when code reads a cfg field the Config interface does not declare. | — | — |
 | `scripts/contract-address-check.mjs` | guard | Fails when src/, scripts/ or contracts/ names the superseded v3 contract, or when the deployment record and the config pin disagree with the live v4 address. History in docs/CHANGELOG.md, docs/AUDIT-* and spec/keeper.spec.json is not scanned. | — | It reads text. A wrong address built from parts, or one read at run time from the environment, is not its business; the executor record check covers that. |
 | `scripts/contracts-check.mjs` | tooling | Contract organization gate: exactly one canonical .sol, test doubles confined to contracts/test, everything else quarantined with its own header, and both build/deploy pointers named. | — | — |
-| `scripts/controls-check.mjs` | tooling | Enforces controls.json: anchors still exist, evidence exists and imports its module for Tier 0/1, every policy and strictness key is covered, every documented env var is read, and the table is fresh. | — | — |
+| `scripts/controls-check.mjs` | tooling | Enforces controls.json: anchors still exist, evidence exists and imports its module for Tier 0/1, every policy and strictness key is covered, every documented env var is read, and the table is fresh. | `controls-check.test.ts` | — |
 | `scripts/criticality-check.mjs` | tooling | Enforces this ledger and regenerates the tier inventory and connection matrix in docs/CRITICALITY.md. | — | — |
 | `scripts/crossing-eta.ts` | script | Read-only CLI that reads the saved full-history discovery JSON and writes data/discovery/crossing-eta-2026-12-20.json with window counts, top 25, top 5 bonus and big accounts. Never signs or sends. | — | It reads a saved snapshot, not the live chain; the ETA is only as fresh as that snapshot. |
 | `scripts/db-migrate.ts` | script | Applies db/schema.sql in one transaction, dry-run unless --confirm, then verifies the four tables exist. | — | Needs DATABASE_URL, so the offline gate cannot execute it. |
@@ -414,6 +414,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/config-private-key.test.ts` | test | PRIVATE_KEY normalization and the DRY_RUN gate. | — | — |
 | `tests/contract-address.test.ts` | test | Pins the address src/config.ts exports to the contract in data/executor-deployment.json, as the same checksummed string. | — | — |
 | `tests/contract-artifact.test.ts` | test | Proves the pretest step on a fixture: a missing artifact is built, a present one is not recompiled, a failed build and an exit-0 build that writes nothing both exit 1 with one line naming the file and npm run compile:contract, and the guard covers exactly the files scripts/deploy.ts and tests/spec-check.test.ts read. It runs the step as a child process, so its only import is the artifact paths it compares against. | — | — |
+| `tests/controls-check.test.ts` | test | Pins the controls env corpus scan: a fixture env name read only by cloud-brain/src passes while the scan includes cloud-brain, so removing the cloud-brain scan fails the test. | — | — |
 | `tests/core-refusal-guards.test.ts` | test | Pins the m244 audit fixes F1-F7: zero margin, zero floor, MIN_SIGNER_ETH zero, and the bundle cap check. | — | — |
 | `tests/crossing-eta.test.ts` | test | Covers crossing ETA parsing, gap and debt-growth arithmetic, block-time interpolation, formatting and the saved crossing-eta snapshot shape. | — | — |
 | `tests/dashboard.test.ts` | test | Page absence: no external script, style, font or URL, no device-capture API, no token echo, semantic main/skip-link/aria-live markup and read-only endpoints only. | — | — |
@@ -479,6 +480,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/logger.test.ts` | test | Log line shape, routing, debug gate and never-throwing metadata. | — | — |
 | `tests/loop.test.ts` | test | Pins the shared-log request shape, the configuration order, the failure contract and the key redaction. | — | — |
 | `tests/loops-check.test.ts` | test | Runs scripts/loops-check.ts on a complete fixture: a nested script path named by package.json (cloud-brain/scripts/deploy-check.ts) passes without a false missing-script error, and a missing nested script path fails loudly with its full path. | — | — |
+| `tests/m253-audit-closure.test.ts` | test | m253 closure guard: pins m251 audit rows B2 (CHANGELOG m248 bullet), B3 (OPEN-WORK m245b and m250 rows), B12 (clean-clone record numbers) and B15-B18 (m245b handoff log entries). | — | — |
 | `tests/mainnet-status.test.ts` | test | Proves the shared funding helper matches the finish command on the recorded 16:20:50 UTC inputs, a failed RPC read prints FAILED and exits non-zero without a zero balance, the status script has no send, key or write call and only names read-only RPC methods, and docs/PHONE-COMPLETE-STEPS.md carries the one-line command and labelled sample output. | — | — |
 | `tests/market.test.ts` | test | Opportunity pricing on a scripted client: close factor, bonus, seize cap, best pair, per-account weETH/WETH pool choice, and health and profit-floor refusals with WEETH_DEEPER_POOL off and on. | — | — |
 | `tests/min-profit-bps.test.ts` | test | Proves setMinProfitBps(1) is the only target, refuses zero, chain 1 and the contract checksum, refuses non-cold senders, and checks the readback equals 1. | — | — |

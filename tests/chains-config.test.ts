@@ -12,9 +12,11 @@
  * `source` carries the block, the RPC and the time.
  */
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { after, describe, it } from 'node:test';
 import {
   CHAIN_FILES,
@@ -29,6 +31,9 @@ import {
 import { readSpec } from '../src/spec.js';
 
 const { spec } = readSpec('.');
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const TSX_LOADER = pathToFileURL(join(ROOT, 'node_modules', 'tsx', 'dist', 'loader.mjs')).href;
+const GATE = join(ROOT, 'scripts', 'chains-config-check.ts');
 const roots: string[] = [];
 after(() => {
   for (const root of roots) rmSync(root, { recursive: true, force: true });
@@ -270,6 +275,31 @@ describe('the chain config gate refuses a bad input', () => {
     const lines = problems('arbitrum.json', cfg).join('\n');
     assert.match(lines, /notes must be a non-empty list/);
     assert.match(lines, /schema is "chain-config\/0"/);
+  });
+
+  it('CLI main() exits 1 and names the shared-floor problem, and exits 0 on the clean tree', () => {
+    const root = mkdtempSync(join(tmpdir(), 'chains-config-cli-'));
+    roots.push(root);
+    mkdirSync(join(root, 'src'), { recursive: true });
+    cpSync(join(ROOT, CONFIG_DIR), join(root, CONFIG_DIR), { recursive: true });
+    cpSync(join(ROOT, 'spec'), join(root, 'spec'), { recursive: true });
+    const clean = readFileSync(join(ROOT, 'src', 'chains.ts'), 'utf8');
+    const run = (source: string) => {
+      writeFileSync(join(root, 'src', 'chains.ts'), source);
+      return spawnSync(process.execPath, ['--import', TSX_LOADER, GATE], { cwd: root, encoding: 'utf8' });
+    };
+    const ok = run(clean);
+    assert.equal(ok.status, 0, `clean fixture must pass; stderr: ${ok.stderr}`);
+    assert.match(ok.stdout, /chain configs OK: 3 chains/);
+    const bad = run(
+      clean.replace(
+        'Per-chain Base deploy gas floor',
+        'Shared 0.005 ETH deploy gas floor approved by the owner on 2026-12-13',
+      ),
+    );
+    assert.equal(bad.status, 1, 'a shared-floor fixture must make the CLI exit 1');
+    assert.match(bad.stderr, /src\/chains\.ts: base deploy floor is reported as shared; each chain has its own floor value/);
+    assert.match(bad.stderr, /2 chain config problem\(s\):/);
   });
 
   it('refuses a missing file and a stray file in the directory', () => {
