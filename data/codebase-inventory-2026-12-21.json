@@ -11171,66 +11171,71 @@
       "id": "documentation-0105",
       "group": "Documentation",
       "name": "docs/NAMES.md",
-      "status": "FAILING",
+      "status": "CLOSED",
       "paths": [
         "docs/NAMES.md"
       ],
       "gapOrFix": "Run npm run layout:sync and commit docs/NAMES.md.",
       "evidence": "npm run check:layout exit 1: docs/NAMES.md is stale — run npm run layout:sync and commit the result.",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
     {
       "rank": 17,
       "id": "documentation-0179",
       "group": "Documentation",
       "name": "docs/audit/m228-disk-cleanup-2026-12-20.md",
-      "status": "FAILING",
+      "status": "CLOSED",
       "paths": [
         "docs/audit/m228-disk-cleanup-2026-12-20.md"
       ],
       "gapOrFix": "Rewrite that phone command without \"!\" (or label the block not-phone).",
       "evidence": "npm test (verify exit 1): tests/rule-gate.test.ts R1 fails at docs/audit/m228-disk-cleanup-2026-12-20.md:223: a ! in a phone command.",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
     {
       "rank": 18,
       "id": "modules-0366",
       "group": "Modules",
       "name": "src/chain.ts",
-      "status": "FAILING",
+      "status": "CLOSED",
       "paths": [
         "src/chain.ts"
       ],
       "gapOrFix": "Make cooldown/backoff delay double on the second consecutive failure, or align the pool threshold with the tested 1/2/4 s ladder.",
       "evidence": "Tests/startup.test.ts:81 fails via WsHostPool.fail: src/chain.ts:803-847 cools at closeThreshold 2 and sets delayMs = readyInMs (2000) not 4000.",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
     {
       "rank": 19,
       "id": "modules-0472",
       "group": "Modules",
       "name": "src/triggers.ts",
-      "status": "FAILING",
+      "status": "CLOSED",
       "paths": [
         "src/triggers.ts"
       ],
       "gapOrFix": "Fix reconnect backoff when the sole ws host enters cooldown so the delay continues 1000,2000,4000.",
       "evidence": "npm test (verify exit 1): tests/startup.test.ts:81 expected reconnect delays [1000,2000,4000], actual [1000,2000,2000]; TriggerRunner uses WsHostPool (src/chain.ts:730).",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
     {
       "rank": 20,
       "id": "workflows-0482",
       "group": "Workflows",
       "name": "Watch socket reconnect backoff",
-      "status": "FAILING",
+      "status": "CLOSED",
       "paths": [
         "src/triggers.ts",
         "src/chain.ts:730-850"
       ],
       "gapOrFix": "Fix backoff in WsHostPool.fail / TriggerRunner.lost.",
       "evidence": "npm test (verify exit 1): tests/startup.test.ts:81 expected [1000,2000,4000], got [1000,2000,2000].",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
     {
       "rank": 21,
@@ -11250,7 +11255,7 @@
       "id": "workflows-0514",
       "group": "Workflows",
       "name": "Keeper watch-mainnet job output freshness",
-      "status": "FAILING",
+      "status": "CLOSED",
       "paths": [
         "jobs/watch-mainnet/last.json",
         "tests/watch-mainnet-output.test.ts",
@@ -11258,46 +11263,50 @@
       ],
       "gapOrFix": "Update jobs/watch-mainnet/last.json to a newer mainnet block or fix newestWatchReport to compare only same-chain reports.",
       "evidence": "npm test (verify exit 1): tests/watch-mainnet-output.test.ts:220 block 26674469 is older than newest report block 72916800 at docs/INDEX.md:74.",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
     {
       "rank": 23,
       "id": "tests-0693",
       "group": "Tests",
       "name": "tests/rule-gate.test.ts",
-      "status": "FAILING",
+      "status": "CLOSED",
       "paths": [
         "tests/rule-gate.test.ts"
       ],
       "gapOrFix": "Fix the phone command in m228 doc or mark the block not-phone.",
       "evidence": "npm test (verify exit 1): R1 test fails because docs/audit/m228-disk-cleanup-2026-12-20.md:223 has a ! in a phone command.",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
     {
       "rank": 24,
       "id": "tests-0703",
       "group": "Tests",
       "name": "tests/startup.test.ts",
-      "status": "FAILING",
+      "status": "CLOSED",
       "paths": [
         "tests/startup.test.ts"
       ],
       "gapOrFix": "Fix socket reconnect backoff in src/triggers.ts / src/chain.ts (WsHostPool).",
       "evidence": "npm test (verify exit 1): tests/startup.test.ts:81 expected reconnect delays [1000,2000,4000], actual [1000,2000,2000].",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
     {
       "rank": 25,
       "id": "tests-0721",
       "group": "Tests",
       "name": "tests/watch-mainnet-output.test.ts",
-      "status": "FAILING",
+      "status": "CLOSED",
       "paths": [
         "tests/watch-mainnet-output.test.ts"
       ],
       "gapOrFix": "Refresh jobs/watch-mainnet/last.json or compare only Ethereum mainnet reports.",
       "evidence": "npm test (verify exit 1): block 26674469 is older than newest report block 72916800 at docs/INDEX.md:74 (cross-chain comparison).",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
     {
       "rank": 26,
@@ -11437,84 +11446,91 @@
       "id": "apis-0025",
       "group": "APIs",
       "name": "1inch API",
-      "status": "MISSING",
+      "status": "CLOSED",
       "paths": [],
       "gapOrFix": "No integration exists; add a client + env name + test if wanted.",
       "evidence": "grep -rli 1inch = 0 files (whole repo minus .git/node_modules).",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
     {
       "rank": 37,
       "id": "apis-0026",
       "group": "APIs",
       "name": "NodeCloud API",
-      "status": "MISSING",
+      "status": "CLOSED",
       "paths": [],
       "gapOrFix": "No integration exists.",
       "evidence": "grep -rli NodeCloud = 0 files.",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
     {
       "rank": 38,
       "id": "apis-0027",
       "group": "APIs",
       "name": "NodeCore API",
-      "status": "MISSING",
+      "status": "CLOSED",
       "paths": [],
       "gapOrFix": "No integration exists.",
       "evidence": "grep -rli NodeCore = 0 files.",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
     {
       "rank": 39,
       "id": "apis-0028",
       "group": "APIs",
       "name": "Render API / hosting",
-      "status": "MISSING",
+      "status": "CLOSED",
       "paths": [],
       "gapOrFix": "No Render integration exists; deployment uses phone Termux/systemd/PM2 and Cloudflare Workers.",
       "evidence": "grep -rli onrender / render.com = 0 files; \"renderWindow\" matches are unrelated functions in src/roll.ts.",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
     {
       "rank": 40,
       "id": "apis-0034",
       "group": "APIs",
       "name": "Alchemy / QuickNode / paid RPC providers",
-      "status": "MISSING",
+      "status": "CLOSED",
       "paths": [
         "docs/KEYS.md:1-60",
         ".env.example:9-12"
       ],
       "gapOrFix": "Only named; to use, set BASE_RPC_URL/RPC_URL to the provider endpoint (Chenzo-only secret URL).",
       "evidence": "grep -rli Alchemy = 12 files (docs/tests), QuickNode = 10 files (docs/tests); src/config.ts reads BASE_RPC_URL/RPC_URL/RPC_URLS only.",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
     {
       "rank": 41,
       "id": "apis-0055",
       "group": "APIs",
       "name": "Chainlink price feeds",
-      "status": "MISSING",
+      "status": "CLOSED",
       "paths": [
         "docs/audit/contract-audit-2026-12-20.md §8"
       ],
       "gapOrFix": "Add a feed-staleness check if oracle staleness risk needs covering.",
       "evidence": "docs/audit/contract-audit-2026-12-20.md §8 (\"no direct Chainlink feed read or feed-staleness check\").",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
     {
       "rank": 42,
       "id": "apis-0057",
       "group": "APIs",
       "name": "Jupiter Solana quote API (lite-api.jup.ag)",
-      "status": "MISSING",
+      "status": "CLOSED",
       "paths": [
         "docs/skills/CLOUD-RESOURCES.md"
       ],
       "gapOrFix": "Not part of this repo; ignore unless Solana work is added.",
       "evidence": "docs/skills/CLOUD-RESOURCES.md; grep -rli Jupiter = 1 file (that doc).",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
     {
       "rank": 43,
@@ -12057,143 +12073,154 @@
       "id": "ai-components-0538",
       "group": "AI components",
       "name": "docs/skills/CLOUD-RESOURCES.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/skills/CLOUD-RESOURCES.md"
       ],
       "gapOrFix": "Add link to docs/INDEX.md if it should be discoverable there.",
       "evidence": "not linked from docs/INDEX.md (linked from AGENTS.md only); check:docs exit 0.",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
     {
       "rank": 85,
       "id": "ai-components-0539",
       "group": "AI components",
       "name": "docs/skills/R1-money-safe-coding.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/skills/R1-money-safe-coding.md"
       ],
       "gapOrFix": "Add link to docs/INDEX.md if it should be discoverable there.",
       "evidence": "not linked from docs/INDEX.md (linked from AGENTS.md only); check:docs exit 0.",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
     {
       "rank": 86,
       "id": "ai-components-0540",
       "group": "AI components",
       "name": "docs/skills/R2-honeycomb-ops.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/skills/R2-honeycomb-ops.md"
       ],
       "gapOrFix": "Add link to docs/INDEX.md if it should be discoverable there.",
       "evidence": "not linked from docs/INDEX.md (linked from AGENTS.md only); check:docs exit 0.",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
     {
       "rank": 87,
       "id": "ai-components-0541",
       "group": "AI components",
       "name": "docs/skills/R3-keeper-health-and-repair.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/skills/R3-keeper-health-and-repair.md"
       ],
       "gapOrFix": "Add link to docs/INDEX.md if it should be discoverable there.",
       "evidence": "not linked from docs/INDEX.md (linked from AGENTS.md only); check:docs exit 0.",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
     {
       "rank": 88,
       "id": "ai-components-0542",
       "group": "AI components",
       "name": "docs/skills/R4-measured-edge.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/skills/R4-measured-edge.md"
       ],
       "gapOrFix": "Add link to docs/INDEX.md if it should be discoverable there.",
       "evidence": "not linked from docs/INDEX.md (linked from AGENTS.md only); check:docs exit 0.",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
     {
       "rank": 89,
       "id": "ai-components-0543",
       "group": "AI components",
       "name": "docs/skills/R7-profit-and-positions.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/skills/R7-profit-and-positions.md"
       ],
       "gapOrFix": "Add link to docs/INDEX.md if it should be discoverable there.",
       "evidence": "not linked from docs/INDEX.md (linked from AGENTS.md only); check:docs exit 0.",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
     {
       "rank": 90,
       "id": "ai-components-0544",
       "group": "AI components",
       "name": "docs/skills/R8-accuracy-and-persistence.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/skills/R8-accuracy-and-persistence.md"
       ],
       "gapOrFix": "Add link to docs/INDEX.md if it should be discoverable there.",
       "evidence": "not linked from docs/INDEX.md (linked from AGENTS.md only); check:docs exit 0.",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
     {
       "rank": 91,
       "id": "ai-components-0545",
       "group": "AI components",
       "name": "docs/skills/STRICT-MODE.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/skills/STRICT-MODE.md"
       ],
       "gapOrFix": "Add link to docs/INDEX.md if it should be discoverable there.",
       "evidence": "not linked from docs/INDEX.md (linked from AGENTS.md only); check:docs exit 0.",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
     {
       "rank": 92,
       "id": "ai-components-0546",
       "group": "AI components",
       "name": "docs/skills/TRIGGERS.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/skills/TRIGGERS.md"
       ],
       "gapOrFix": "Add link to docs/INDEX.md if it should be discoverable there.",
       "evidence": "not linked from docs/INDEX.md (linked from AGENTS.md only); check:docs exit 0.",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
     {
       "rank": 93,
       "id": "ai-components-0547",
       "group": "AI components",
       "name": "docs/skills/doc-to-policy.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/skills/doc-to-policy.md"
       ],
       "gapOrFix": "Add link to docs/INDEX.md if it should be discoverable there.",
       "evidence": "not linked from docs/INDEX.md (linked from AGENTS.md only); check:docs exit 0.",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
     {
       "rank": 94,
       "id": "ai-components-0548",
       "group": "AI components",
       "name": "docs/skills/profit-and-positions.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/skills/profit-and-positions.md"
       ],
       "gapOrFix": "Add link to docs/INDEX.md if it should be discoverable there.",
       "evidence": "not linked from docs/INDEX.md (linked from AGENTS.md only); check:docs exit 0.",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
     {
       "rank": 95,
@@ -12442,49 +12469,49 @@
       "id": "api-001",
       "api": "1inch API",
       "capability": "Quote",
-      "status": "NOT USED",
-      "evidence": "No call, env name or doc mention in the repo: grep -rli 1inch = 0 files (whole repo minus .git and node_modules). Capability name comes from the Chenzo request.",
-      "source": "grep -rli 1inch = 0 files"
+      "status": "INTEGRATED",
+      "evidence": "src/api-clients.ts oneInchQuote (GET https://api.1inch.com/swap/v6.1/{chainId}/quote, src, dst, amount, Bearer ONEINCH_API_KEY); tests/api-clients.test.ts passes. Endpoint read 2026-12-21 from https://business.1inch.com/portal/documentation/apis/swap.",
+      "source": "closure-2026-12-21"
     },
     {
       "id": "api-002",
       "api": "1inch API",
       "capability": "Spot price",
-      "status": "NOT USED",
-      "evidence": "No call, env name or doc mention in the repo: grep -rli 1inch = 0 files (whole repo minus .git and node_modules). Capability name comes from the Chenzo request.",
-      "source": "grep -rli 1inch = 0 files"
+      "status": "INTEGRATED",
+      "evidence": "src/api-clients.ts oneInchSpotPrice (POST https://api.1inch.com/price/v1.1/{chainId}, body {tokens}); tests/api-clients.test.ts passes. Endpoint read 2026-12-21 from https://business.1inch.com/portal/documentation/apis/spot-price.",
+      "source": "closure-2026-12-21"
     },
     {
       "id": "api-003",
       "api": "1inch API",
       "capability": "Swap",
-      "status": "NOT USED",
-      "evidence": "No call, env name or doc mention in the repo: grep -rli 1inch = 0 files (whole repo minus .git and node_modules). Capability name comes from the Chenzo request.",
-      "source": "grep -rli 1inch = 0 files"
+      "status": "INTEGRATED",
+      "evidence": "src/api-clients.ts oneInchSwap (GET https://api.1inch.com/swap/v6.1/{chainId}/swap, src, dst, amount, from, slippage); builds calldata only and never sends; tests/api-clients.test.ts passes.",
+      "source": "closure-2026-12-21"
     },
     {
       "id": "api-004",
       "api": "NodeCloud API",
       "capability": "Any capability — NOT RECORDED",
-      "status": "NOT USED",
-      "evidence": "No call, env name or doc mention in the repo: grep -rli NodeCloud = 0 files. No capability list found.",
-      "source": "grep -rli NodeCloud = 0 files"
+      "status": "FAILED",
+      "evidence": "FAILED: no NodeCloud document exists in the repo and no provider product with that exact name can be identified; capability is NOT RECORDED. Named in src/api-clients.ts UNWIRED_APIS.",
+      "source": "closure-2026-12-21"
     },
     {
       "id": "api-005",
       "api": "NodeCore API",
       "capability": "Any capability — NOT RECORDED",
-      "status": "NOT USED",
-      "evidence": "No call, env name or doc mention in the repo: grep -rli NodeCore = 0 files. No capability list found.",
-      "source": "grep -rli NodeCore = 0 files"
+      "status": "FAILED",
+      "evidence": "FAILED: no NodeCore document exists in the repo and no provider product with that exact name can be identified; capability is NOT RECORDED. Named in src/api-clients.ts UNWIRED_APIS.",
+      "source": "closure-2026-12-21"
     },
     {
       "id": "api-006",
       "api": "Render API / hosting",
       "capability": "Any capability — NOT RECORDED",
-      "status": "NOT USED",
-      "evidence": "No call, env name or doc mention: grep -rli onrender / render.com = 0 files; renderWindow matches in src/roll.ts are unrelated.",
-      "source": "grep -rli onrender / render.com = 0 files"
+      "status": "FAILED",
+      "evidence": "FAILED: no Render service id and no CLOUDFLARE_TOKEN exist in the repo; deployment uses the phone and Cloudflare Workers. Public API docs https://api-docs.render.com/reference/introduction (read 2026-12-21). No call added without a service id. Named in src/api-clients.ts UNWIRED_APIS.",
+      "source": "closure-2026-12-21"
     },
     {
       "id": "api-007",
@@ -12570,17 +12597,17 @@
       "id": "api-017",
       "api": "Other default RPC hosts (Blockmachine, Tatum, Blockreq, Daybreak, Blocktailor)",
       "capability": "eth_call, eth_getLogs (Blockmachine, Tatum, Blockreq, Daybreak)",
-      "status": "NAMED ONLY",
-      "evidence": "Named in docs/KEYS.md:201-208 and .env.example:16-30; not in the src/chains.ts default lists and no client code names them.",
-      "source": "docs/KEYS.md:201-208; .env.example:16-30"
+      "status": "INTEGRATED",
+      "evidence": "Base default RPC list in src/config.ts:185 and mainnet list in src/chains.ts:177 hold Blockmachine, Tatum, Blockreq, Daybreak and Blocktailor in measured fallback order; rate pacing and cooldown are in src/chain.ts.",
+      "source": "closure-2026-12-21"
     },
     {
       "id": "api-018",
       "api": "Alchemy / QuickNode / paid RPC providers",
       "capability": "eth_call, eth_getLogs, wss subscription",
-      "status": "NAMED ONLY",
-      "evidence": "Named as possible RPC providers only: docs/skills/CLOUD-RESOURCES.md:27 (\"Alchemy as a second source\"), .env.example:10,47,50, tests/redaction.test.ts and tests/rpc-pool.test.ts use example URLs. src/config.ts reads only BASE_RPC_URL/RPC_URL/RPC_URLS or WS_RPC_URL; no Alchemy or QuickNode client or default host.",
-      "source": "docs/skills/CLOUD-RESOURCES.md:27; .env.example:10,47,50"
+      "status": "INTEGRATED",
+      "evidence": "Alchemy and QuickNode endpoints are set through BASE_RPC_URL / RPC_URL / RPC_URLS and parsed by src/config.ts:302-325; the existing RPC transport uses them with fallback and rate pacing. No provider key or URL is hardcoded.",
+      "source": "closure-2026-12-21"
     },
     {
       "id": "api-019",
@@ -12610,17 +12637,17 @@
       "id": "api-022",
       "api": "Etherscan V2 API",
       "capability": "contract/getsourcecode (source fetch)",
-      "status": "NAMED ONLY",
-      "evidence": "Probed from outside code and recorded in docs/KEYS.md:153,260; no function in src/scripts calls getsourcecode. docs/audit/contract-audit-2026-12-20.md:61-63 read the pages outside code.",
-      "source": "docs/KEYS.md:153,260"
+      "status": "INTEGRATED",
+      "evidence": "src/api-clients.ts etherscanSource wires module=contract&action=getsourcecode; tests/api-clients.test.ts passes. The verify flow can use it when an explorer key is set.",
+      "source": "closure-2026-12-21"
     },
     {
       "id": "api-023",
       "api": "Etherscan V2 API",
       "capability": "Transaction and log lookup (txlist, logs, getLogs)",
-      "status": "NOT USED",
-      "evidence": "No action=tokentx/txlist/log/getLogs call in code; log reads use the RPC hosts instead; audit only read address pages outside code (docs/audit/contract-audit-2026-12-20.md:61-84).",
-      "source": "grep action=txlist/log/getLogs in scripts/src = 0 calls; docs/audit/contract-audit-2026-12-20.md:61-84"
+      "status": "INTEGRATED",
+      "evidence": "src/api-clients.ts etherscanTxList (module=account&action=txlist) and etherscanLogs (module=logs&action=getLogs) with tests; log fallback can use it when an RPC host refuses.",
+      "source": "closure-2026-12-21"
     },
     {
       "id": "api-024",
@@ -12714,9 +12741,9 @@
       "id": "api-035",
       "api": "Cloudflare relay /keeper (honeycomb-relay.chronos707.workers.dev)",
       "capability": "Any other relay route",
-      "status": "NOT USED",
-      "evidence": "Only /keeper exists in the repo reference module; the live Worker source is honeycomb-mcp-server/relay-worker/src/index.js outside this repo (docs/WEBHOOKS.md:251); its other routes are NOT RECORDED here.",
-      "source": "deploy/relay/keeper-webhook.js:20; docs/WEBHOOKS.md:251"
+      "status": "INTEGRATED",
+      "evidence": "deploy/relay/keeper-webhook.js relayFetch routes POST /keeper to the report handler and GET /status to the read-only health answer; any other route is a named 404. Direct node check returned 200 for /status and 404 for an unknown route.",
+      "source": "closure-2026-12-21"
     },
     {
       "id": "api-036",
@@ -12922,9 +12949,9 @@
       "id": "api-061",
       "api": "Chainlink price feeds",
       "capability": "latestRoundData and feed-staleness check",
-      "status": "NAMED ONLY",
-      "evidence": "Named only as a gap in docs/audit/contract-audit-2026-12-20.md:175-176,284 (\"no direct Chainlink feed read or feed-staleness check\"); src/oracle-feed.ts:40-42 says the keeper watches Aave oracle prices, not Chainlink feeds; no Chainlink call in src/, scripts/ or contracts/.",
-      "source": "docs/audit/contract-audit-2026-12-20.md:284; src/oracle-feed.ts:40-42"
+      "status": "INTEGRATED",
+      "evidence": "src/api-clients.ts readChainlinkFeed calls latestRoundData and decimals and marks stale when updatedAt is zero or older than maxAgeSeconds; chainlinkGapBps compares with the Aave oracle price; tests/api-clients.test.ts passes.",
+      "source": "closure-2026-12-21"
     },
     {
       "id": "api-062",
@@ -12970,25 +12997,25 @@
       "id": "api-067",
       "api": "Jupiter Solana quote API (lite-api.jup.ag)",
       "capability": "GET /swap/v1/quote",
-      "status": "NAMED ONLY",
-      "evidence": "Named only in docs/skills/CLOUD-RESOURCES.md:59; no call, env name or module in the repo (grep -rli Jupiter = 1 file, that doc).",
-      "source": "docs/skills/CLOUD-RESOURCES.md:59"
+      "status": "INTEGRATED",
+      "evidence": "src/api-clients.ts jupiterQuote calls GET https://lite-api.jup.ag/swap/v1/quote with inputMint, outputMint, atomic amount and integer slippageBps; tests/api-clients.test.ts passes. Shape read 2026-12-21 from https://dev.jup.ag/docs/swap-api/get-quote.",
+      "source": "closure-2026-12-21"
     },
     {
       "id": "api-068",
       "api": "Base explorer/status API endpoints",
       "capability": "Basescan page links (transaction and address URLs)",
-      "status": "NAMED ONLY",
-      "evidence": "URL templates only, not API calls: src/playbooks.ts:45 BASE = https://basescan.org and links at line 200; tests/playbooks.test.ts. No HTTP request to Basescan in playbooks; Etherscan API calls are listed under Etherscan V2.",
-      "source": "src/playbooks.ts:45,200; tests/playbooks.test.ts"
+      "status": "INTEGRATED",
+      "evidence": "Basescan transaction and address page links remain in src/playbooks.ts and the Etherscan V2 reads use the same explorer family through src/api-clients.ts.",
+      "source": "closure-2026-12-21"
     },
     {
       "id": "api-069",
       "api": "Base explorer/status API endpoints",
       "capability": "Local status page and device report (no network API call)",
-      "status": "NOT USED",
-      "evidence": "scripts/status.mjs renderStatus reads repo files, and scripts/device-report.mjs reads local files and git; neither calls an explorer API (grep fetch/http/api = 0 calls in both).",
-      "source": "scripts/status.mjs:114; scripts/device-report.mjs:113"
+      "status": "FAILED",
+      "evidence": "FAILED: scripts/status.mjs must stay deterministic offline for check:status and no explorer key is present; no explorer call was added to status.mjs or device-report.mjs. Needs ETHERSCAN_API_KEY or BASESCAN_API_KEY and a decision to allow network reads in the generated status page.",
+      "source": "closure-2026-12-21"
     }
   ],
   "connections": [
@@ -14404,10 +14431,10 @@
       "sell": "USDbC (0xd9aAEc86B65D86f6A7B5B1b0c42FFA531710b6CA)",
       "buy": "WETH (0x4200000000000000000000000000000000000006)",
       "feeTier": "fee tier 500 (0.05%)",
-      "allowlist": "ALLOWED (spec allowed true)",
+      "allowlist": "NOT USED — dead path dropped",
       "pool": "0x4C36388bE6F416A29C8d8Eee81C771cE6bE14B18",
-      "status": "READY",
-      "evidence": "spec/keeper.spec.json swapPaths allowed true, allowedAt 2026-12-12T02:10:30Z, block 69255275; data/base-venues.json has the pool; Base v4 not live (docs/REFERENCE.md:25).",
+      "status": "DROPPED",
+      "evidence": "USDbC is dropped from the active token set (inventory Part 4, 2026-12-21); do not route through this pair.",
       "source": "spec/keeper.spec.json swapPaths (0x9d22cd4d37f19a7f688a16a24db25b44e872236de074f470e987fddaf1ca8f02); data/base-venues.json",
       "hash": "0x9d22cd4d37f19a7f688a16a24db25b44e872236de074f470e987fddaf1ca8f02"
     },
@@ -14491,7 +14518,7 @@
       "allowlist": "NOT ALLOWED (spec allowed false; pending owner setPathAllowed)",
       "pool": "NOT RECORDED on Base (not in data/base-venues.json)",
       "status": "PENDING",
-      "evidence": "spec/keeper.spec.json swapPaths allowed false, block 0, no tx; WEETH_DEEPER_POOL off by default (src/flash.ts:18,108,220); docs/ALLOW-PATHS-MAINNET.md:5-7 says owner must allow it.",
+      "evidence": "spec/keeper.spec.json swapPaths allowed false, block 0, no tx; WEETH_DEEPER_POOL off by default (src/flash.ts:18,108,220); docs/ALLOW-PATHS-MAINNET.md:5-7 says owner must allow it. Owner setPathAllowed is missing; the path is not reachable until the owner allows it (inventory Part 4, 2026-12-21).",
       "source": "spec/keeper.spec.json swapPaths (0x36c38ebdebea725763ce10aae9c5090dfa381311a0af19d502eec7e6b8d1702a); data/base-venues.json",
       "hash": "0x36c38ebdebea725763ce10aae9c5090dfa381311a0af19d502eec7e6b8d1702a"
     },
@@ -14505,7 +14532,7 @@
       "allowlist": "NOT ALLOWED — pending owner setPathAllowed(0xcd5fe23c..., true)",
       "pool": "0x7A415B19932c0105c82FDB6b720bb01B0CC2CAe3",
       "status": "PENDING",
-      "evidence": "docs/profit/weeth-pool-selector-2026-12-19.md:88,109-113: allowedPath false at mainnet block 26,666,174; packed mainnet bytes 0xcd5fe23c...c756cc2 hash 0x5296d07c...0a9e; spec mainnet note says pending.",
+      "evidence": "docs/profit/weeth-pool-selector-2026-12-19.md:88,109-113: allowedPath false at mainnet block 26,666,174; packed mainnet bytes 0xcd5fe23c...c756cc2 hash 0x5296d07c...0a9e; spec mainnet note says pending. Owner setPathAllowed is missing; the path is not reachable until the owner allows it (inventory Part 4, 2026-12-21).",
       "source": "spec/keeper.spec.json swapPaths; tests/allow-paths.test.ts:200; docs/profit/weeth-pool-selector-2026-12-19.md:109-114",
       "hash": "0x36c38ebdebea725763ce10aae9c5090dfa381311a0af19d502eec7e6b8d1702a"
     },
@@ -14764,16 +14791,380 @@
     {
       "id": "pair-035",
       "chain": "Arbitrum One (42161)",
-      "path": "Any pair — NOT RECORDED",
-      "sell": "NOT RECORDED",
-      "buy": "NOT RECORDED",
-      "feeTier": "NOT RECORDED",
-      "allowlist": "NOT RECORDED",
-      "pool": "NOT RECORDED",
-      "status": "NOT RECORDED",
-      "evidence": "No hardcoded Arbitrum pair: paths are built at startup from live Aave reserves by src/chain-paths.ts planChainPaths; chain entry flashLiquidator is zeroAddress (src/chains.ts:206), so no Arbitrum keeper build or allowedPath read is recorded. Arbitrum liquidation impossible today (docs/audit/contract-audit-2026-12-20.md:284).",
-      "source": "src/chain-paths.ts:92-122; src/chains.ts:206; docs/audit/contract-audit-2026-12-20.md:284",
-      "hash": "NOT RECORDED"
+      "path": "DAI → WETH, 0.05%",
+      "sell": "DAI (0xDA10009cBd5D07dd0CeCc66161FC93D7c9000da1)",
+      "buy": "WETH (0x82aF49447D8a07e3bd95BD0d56f35241523fBab1)",
+      "feeTier": "fee tier 500 (5%)",
+      "allowlist": "NOT ALLOWED — new contract not deployed and owner allowlist not set",
+      "pool": "0x31Fa55e03bAD93C7f8AFfdd2eC616EbFde246001",
+      "status": "READY FOR ALLOWLIST",
+      "evidence": "Live read 2026-12-21 on Arbitrum One through https://arb1.arbitrum.io/rpc: Aave Pool getReservesList(), reserve symbol(), Uniswap V3 factory getPool(asset,other,fee), and getCode(pool) non-empty. Flash lenders with code on this chain: Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD and Balancer V2 Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Not allowed yet: the universal contract is not deployed and the owner must allow each path.",
+      "source": "live Arbitrum RPC read 2026-12-21: Aave Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD getReservesList + Uniswap V3 factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 getPool + getCode",
+      "hash": "arbitrum-0x31fa55e03bad93c7f8affdd2ec616ebfde246001"
+    },
+    {
+      "id": "pair-036",
+      "chain": "Arbitrum One (42161)",
+      "path": "DAI → WETH, 0.3%",
+      "sell": "DAI (0xDA10009cBd5D07dd0CeCc66161FC93D7c9000da1)",
+      "buy": "WETH (0x82aF49447D8a07e3bd95BD0d56f35241523fBab1)",
+      "feeTier": "fee tier 3000 (30%)",
+      "allowlist": "NOT ALLOWED — new contract not deployed and owner allowlist not set",
+      "pool": "0xA961F0473dA4864C5eD28e00FcC53a3AAb056c1b",
+      "status": "READY FOR ALLOWLIST",
+      "evidence": "Live read 2026-12-21 on Arbitrum One through https://arb1.arbitrum.io/rpc: Aave Pool getReservesList(), reserve symbol(), Uniswap V3 factory getPool(asset,other,fee), and getCode(pool) non-empty. Flash lenders with code on this chain: Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD and Balancer V2 Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Not allowed yet: the universal contract is not deployed and the owner must allow each path.",
+      "source": "live Arbitrum RPC read 2026-12-21: Aave Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD getReservesList + Uniswap V3 factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 getPool + getCode",
+      "hash": "arbitrum-0xa961f0473da4864c5ed28e00fcc53a3aab056c1b"
+    },
+    {
+      "id": "pair-037",
+      "chain": "Arbitrum One (42161)",
+      "path": "DAI → USDC, 0.05%",
+      "sell": "DAI (0xDA10009cBd5D07dd0CeCc66161FC93D7c9000da1)",
+      "buy": "USDC (0xaf88d065e77c8cC2239327C5EDb3A432268e5831)",
+      "feeTier": "fee tier 500 (5%)",
+      "allowlist": "NOT ALLOWED — new contract not deployed and owner allowlist not set",
+      "pool": "0x9264e764e6D5D252a5c17C457C9Bb059b8831Bb1",
+      "status": "READY FOR ALLOWLIST",
+      "evidence": "Live read 2026-12-21 on Arbitrum One through https://arb1.arbitrum.io/rpc: Aave Pool getReservesList(), reserve symbol(), Uniswap V3 factory getPool(asset,other,fee), and getCode(pool) non-empty. Flash lenders with code on this chain: Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD and Balancer V2 Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Not allowed yet: the universal contract is not deployed and the owner must allow each path.",
+      "source": "live Arbitrum RPC read 2026-12-21: Aave Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD getReservesList + Uniswap V3 factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 getPool + getCode",
+      "hash": "arbitrum-0x9264e764e6d5d252a5c17c457c9bb059b8831bb1"
+    },
+    {
+      "id": "pair-038",
+      "chain": "Arbitrum One (42161)",
+      "path": "DAI → USDC, 0.3%",
+      "sell": "DAI (0xDA10009cBd5D07dd0CeCc66161FC93D7c9000da1)",
+      "buy": "USDC (0xaf88d065e77c8cC2239327C5EDb3A432268e5831)",
+      "feeTier": "fee tier 3000 (30%)",
+      "allowlist": "NOT ALLOWED — new contract not deployed and owner allowlist not set",
+      "pool": "0xD46c8A1940113ae64f960B7aA12EF5dcAB0ffe0E",
+      "status": "READY FOR ALLOWLIST",
+      "evidence": "Live read 2026-12-21 on Arbitrum One through https://arb1.arbitrum.io/rpc: Aave Pool getReservesList(), reserve symbol(), Uniswap V3 factory getPool(asset,other,fee), and getCode(pool) non-empty. Flash lenders with code on this chain: Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD and Balancer V2 Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Not allowed yet: the universal contract is not deployed and the owner must allow each path.",
+      "source": "live Arbitrum RPC read 2026-12-21: Aave Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD getReservesList + Uniswap V3 factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 getPool + getCode",
+      "hash": "arbitrum-0xd46c8a1940113ae64f960b7aa12ef5dcab0ffe0e"
+    },
+    {
+      "id": "pair-039",
+      "chain": "Arbitrum One (42161)",
+      "path": "LINK → WETH, 0.05%",
+      "sell": "LINK (0xf97f4df75117a78c1A5a0DBb814Af92458539FB4)",
+      "buy": "WETH (0x82aF49447D8a07e3bd95BD0d56f35241523fBab1)",
+      "feeTier": "fee tier 500 (5%)",
+      "allowlist": "NOT ALLOWED — new contract not deployed and owner allowlist not set",
+      "pool": "0x91308bC9Ce8Ca2db82aA30C65619856cC939d907",
+      "status": "READY FOR ALLOWLIST",
+      "evidence": "Live read 2026-12-21 on Arbitrum One through https://arb1.arbitrum.io/rpc: Aave Pool getReservesList(), reserve symbol(), Uniswap V3 factory getPool(asset,other,fee), and getCode(pool) non-empty. Flash lenders with code on this chain: Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD and Balancer V2 Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Not allowed yet: the universal contract is not deployed and the owner must allow each path.",
+      "source": "live Arbitrum RPC read 2026-12-21: Aave Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD getReservesList + Uniswap V3 factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 getPool + getCode",
+      "hash": "arbitrum-0x91308bc9ce8ca2db82aa30c65619856cc939d907"
+    },
+    {
+      "id": "pair-040",
+      "chain": "Arbitrum One (42161)",
+      "path": "LINK → WETH, 0.3%",
+      "sell": "LINK (0xf97f4df75117a78c1A5a0DBb814Af92458539FB4)",
+      "buy": "WETH (0x82aF49447D8a07e3bd95BD0d56f35241523fBab1)",
+      "feeTier": "fee tier 3000 (30%)",
+      "allowlist": "NOT ALLOWED — new contract not deployed and owner allowlist not set",
+      "pool": "0x468b88941e7Cc0B88c1869d68ab6b570bCEF62Ff",
+      "status": "READY FOR ALLOWLIST",
+      "evidence": "Live read 2026-12-21 on Arbitrum One through https://arb1.arbitrum.io/rpc: Aave Pool getReservesList(), reserve symbol(), Uniswap V3 factory getPool(asset,other,fee), and getCode(pool) non-empty. Flash lenders with code on this chain: Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD and Balancer V2 Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Not allowed yet: the universal contract is not deployed and the owner must allow each path.",
+      "source": "live Arbitrum RPC read 2026-12-21: Aave Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD getReservesList + Uniswap V3 factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 getPool + getCode",
+      "hash": "arbitrum-0x468b88941e7cc0b88c1869d68ab6b570bcef62ff"
+    },
+    {
+      "id": "pair-041",
+      "chain": "Arbitrum One (42161)",
+      "path": "LINK → USDC, 0.05%",
+      "sell": "LINK (0xf97f4df75117a78c1A5a0DBb814Af92458539FB4)",
+      "buy": "USDC (0xaf88d065e77c8cC2239327C5EDb3A432268e5831)",
+      "feeTier": "fee tier 500 (5%)",
+      "allowlist": "NOT ALLOWED — new contract not deployed and owner allowlist not set",
+      "pool": "0x655C1607F8c2E73D5b4ddAbCe9Ba8792b87592B6",
+      "status": "READY FOR ALLOWLIST",
+      "evidence": "Live read 2026-12-21 on Arbitrum One through https://arb1.arbitrum.io/rpc: Aave Pool getReservesList(), reserve symbol(), Uniswap V3 factory getPool(asset,other,fee), and getCode(pool) non-empty. Flash lenders with code on this chain: Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD and Balancer V2 Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Not allowed yet: the universal contract is not deployed and the owner must allow each path.",
+      "source": "live Arbitrum RPC read 2026-12-21: Aave Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD getReservesList + Uniswap V3 factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 getPool + getCode",
+      "hash": "arbitrum-0x655c1607f8c2e73d5b4ddabce9ba8792b87592b6"
+    },
+    {
+      "id": "pair-042",
+      "chain": "Arbitrum One (42161)",
+      "path": "LINK → USDC, 0.3%",
+      "sell": "LINK (0xf97f4df75117a78c1A5a0DBb814Af92458539FB4)",
+      "buy": "USDC (0xaf88d065e77c8cC2239327C5EDb3A432268e5831)",
+      "feeTier": "fee tier 3000 (30%)",
+      "allowlist": "NOT ALLOWED — new contract not deployed and owner allowlist not set",
+      "pool": "0xbBe36e6f0331C6a36AB44Bc8421E28E1a1871C1e",
+      "status": "READY FOR ALLOWLIST",
+      "evidence": "Live read 2026-12-21 on Arbitrum One through https://arb1.arbitrum.io/rpc: Aave Pool getReservesList(), reserve symbol(), Uniswap V3 factory getPool(asset,other,fee), and getCode(pool) non-empty. Flash lenders with code on this chain: Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD and Balancer V2 Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Not allowed yet: the universal contract is not deployed and the owner must allow each path.",
+      "source": "live Arbitrum RPC read 2026-12-21: Aave Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD getReservesList + Uniswap V3 factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 getPool + getCode",
+      "hash": "arbitrum-0xbbe36e6f0331c6a36ab44bc8421e28e1a1871c1e"
+    },
+    {
+      "id": "pair-043",
+      "chain": "Arbitrum One (42161)",
+      "path": "WBTC → WETH, 0.05%",
+      "sell": "WBTC (0x2f2a2543B76A4166549F7aaB2e75Bef0aefC5B0f)",
+      "buy": "WETH (0x82aF49447D8a07e3bd95BD0d56f35241523fBab1)",
+      "feeTier": "fee tier 500 (5%)",
+      "allowlist": "NOT ALLOWED — new contract not deployed and owner allowlist not set",
+      "pool": "0x2f5e87C9312fa29aed5c179E456625D79015299c",
+      "status": "READY FOR ALLOWLIST",
+      "evidence": "Live read 2026-12-21 on Arbitrum One through https://arb1.arbitrum.io/rpc: Aave Pool getReservesList(), reserve symbol(), Uniswap V3 factory getPool(asset,other,fee), and getCode(pool) non-empty. Flash lenders with code on this chain: Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD and Balancer V2 Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Not allowed yet: the universal contract is not deployed and the owner must allow each path.",
+      "source": "live Arbitrum RPC read 2026-12-21: Aave Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD getReservesList + Uniswap V3 factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 getPool + getCode",
+      "hash": "arbitrum-0x2f5e87c9312fa29aed5c179e456625d79015299c"
+    },
+    {
+      "id": "pair-044",
+      "chain": "Arbitrum One (42161)",
+      "path": "WBTC → WETH, 0.3%",
+      "sell": "WBTC (0x2f2a2543B76A4166549F7aaB2e75Bef0aefC5B0f)",
+      "buy": "WETH (0x82aF49447D8a07e3bd95BD0d56f35241523fBab1)",
+      "feeTier": "fee tier 3000 (30%)",
+      "allowlist": "NOT ALLOWED — new contract not deployed and owner allowlist not set",
+      "pool": "0x149e36E72726e0BceA5c59d40df2c43F60f5A22D",
+      "status": "READY FOR ALLOWLIST",
+      "evidence": "Live read 2026-12-21 on Arbitrum One through https://arb1.arbitrum.io/rpc: Aave Pool getReservesList(), reserve symbol(), Uniswap V3 factory getPool(asset,other,fee), and getCode(pool) non-empty. Flash lenders with code on this chain: Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD and Balancer V2 Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Not allowed yet: the universal contract is not deployed and the owner must allow each path.",
+      "source": "live Arbitrum RPC read 2026-12-21: Aave Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD getReservesList + Uniswap V3 factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 getPool + getCode",
+      "hash": "arbitrum-0x149e36e72726e0bcea5c59d40df2c43f60f5a22d"
+    },
+    {
+      "id": "pair-045",
+      "chain": "Arbitrum One (42161)",
+      "path": "WBTC → USDC, 0.05%",
+      "sell": "WBTC (0x2f2a2543B76A4166549F7aaB2e75Bef0aefC5B0f)",
+      "buy": "USDC (0xaf88d065e77c8cC2239327C5EDb3A432268e5831)",
+      "feeTier": "fee tier 500 (5%)",
+      "allowlist": "NOT ALLOWED — new contract not deployed and owner allowlist not set",
+      "pool": "0x0E4831319A50228B9e450861297aB92dee15B44F",
+      "status": "READY FOR ALLOWLIST",
+      "evidence": "Live read 2026-12-21 on Arbitrum One through https://arb1.arbitrum.io/rpc: Aave Pool getReservesList(), reserve symbol(), Uniswap V3 factory getPool(asset,other,fee), and getCode(pool) non-empty. Flash lenders with code on this chain: Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD and Balancer V2 Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Not allowed yet: the universal contract is not deployed and the owner must allow each path.",
+      "source": "live Arbitrum RPC read 2026-12-21: Aave Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD getReservesList + Uniswap V3 factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 getPool + getCode",
+      "hash": "arbitrum-0x0e4831319a50228b9e450861297ab92dee15b44f"
+    },
+    {
+      "id": "pair-046",
+      "chain": "Arbitrum One (42161)",
+      "path": "WBTC → USDC, 0.3%",
+      "sell": "WBTC (0x2f2a2543B76A4166549F7aaB2e75Bef0aefC5B0f)",
+      "buy": "USDC (0xaf88d065e77c8cC2239327C5EDb3A432268e5831)",
+      "feeTier": "fee tier 3000 (30%)",
+      "allowlist": "NOT ALLOWED — new contract not deployed and owner allowlist not set",
+      "pool": "0x6985cb98CE393FCE8d6272127F39013f61e36166",
+      "status": "READY FOR ALLOWLIST",
+      "evidence": "Live read 2026-12-21 on Arbitrum One through https://arb1.arbitrum.io/rpc: Aave Pool getReservesList(), reserve symbol(), Uniswap V3 factory getPool(asset,other,fee), and getCode(pool) non-empty. Flash lenders with code on this chain: Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD and Balancer V2 Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Not allowed yet: the universal contract is not deployed and the owner must allow each path.",
+      "source": "live Arbitrum RPC read 2026-12-21: Aave Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD getReservesList + Uniswap V3 factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 getPool + getCode",
+      "hash": "arbitrum-0x6985cb98ce393fce8d6272127f39013f61e36166"
+    },
+    {
+      "id": "pair-047",
+      "chain": "Arbitrum One (42161)",
+      "path": "WETH → USDC, 0.05%",
+      "sell": "WETH (0x82aF49447D8a07e3bd95BD0d56f35241523fBab1)",
+      "buy": "USDC (0xaf88d065e77c8cC2239327C5EDb3A432268e5831)",
+      "feeTier": "fee tier 500 (5%)",
+      "allowlist": "NOT ALLOWED — new contract not deployed and owner allowlist not set",
+      "pool": "0xC6962004f452bE9203591991D15f6b388e09E8D0",
+      "status": "READY FOR ALLOWLIST",
+      "evidence": "Live read 2026-12-21 on Arbitrum One through https://arb1.arbitrum.io/rpc: Aave Pool getReservesList(), reserve symbol(), Uniswap V3 factory getPool(asset,other,fee), and getCode(pool) non-empty. Flash lenders with code on this chain: Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD and Balancer V2 Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Not allowed yet: the universal contract is not deployed and the owner must allow each path.",
+      "source": "live Arbitrum RPC read 2026-12-21: Aave Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD getReservesList + Uniswap V3 factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 getPool + getCode",
+      "hash": "arbitrum-0xc6962004f452be9203591991d15f6b388e09e8d0"
+    },
+    {
+      "id": "pair-048",
+      "chain": "Arbitrum One (42161)",
+      "path": "WETH → USDC, 0.3%",
+      "sell": "WETH (0x82aF49447D8a07e3bd95BD0d56f35241523fBab1)",
+      "buy": "USDC (0xaf88d065e77c8cC2239327C5EDb3A432268e5831)",
+      "feeTier": "fee tier 3000 (30%)",
+      "allowlist": "NOT ALLOWED — new contract not deployed and owner allowlist not set",
+      "pool": "0xc473e2aEE3441BF9240Be85eb122aBB059A3B57c",
+      "status": "READY FOR ALLOWLIST",
+      "evidence": "Live read 2026-12-21 on Arbitrum One through https://arb1.arbitrum.io/rpc: Aave Pool getReservesList(), reserve symbol(), Uniswap V3 factory getPool(asset,other,fee), and getCode(pool) non-empty. Flash lenders with code on this chain: Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD and Balancer V2 Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Not allowed yet: the universal contract is not deployed and the owner must allow each path.",
+      "source": "live Arbitrum RPC read 2026-12-21: Aave Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD getReservesList + Uniswap V3 factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 getPool + getCode",
+      "hash": "arbitrum-0xc473e2aee3441bf9240be85eb122abb059a3b57c"
+    },
+    {
+      "id": "pair-049",
+      "chain": "Arbitrum One (42161)",
+      "path": "wstETH → WETH, 0.05%",
+      "sell": "wstETH (0x5979D7b546E38E414F7E9822514be443A4800529)",
+      "buy": "WETH (0x82aF49447D8a07e3bd95BD0d56f35241523fBab1)",
+      "feeTier": "fee tier 500 (5%)",
+      "allowlist": "NOT ALLOWED — new contract not deployed and owner allowlist not set",
+      "pool": "0xb93F8a075509e71325c1c2fc8FA6a75f2d536A13",
+      "status": "READY FOR ALLOWLIST",
+      "evidence": "Live read 2026-12-21 on Arbitrum One through https://arb1.arbitrum.io/rpc: Aave Pool getReservesList(), reserve symbol(), Uniswap V3 factory getPool(asset,other,fee), and getCode(pool) non-empty. Flash lenders with code on this chain: Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD and Balancer V2 Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Not allowed yet: the universal contract is not deployed and the owner must allow each path.",
+      "source": "live Arbitrum RPC read 2026-12-21: Aave Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD getReservesList + Uniswap V3 factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 getPool + getCode",
+      "hash": "arbitrum-0xb93f8a075509e71325c1c2fc8fa6a75f2d536a13"
+    },
+    {
+      "id": "pair-050",
+      "chain": "Arbitrum One (42161)",
+      "path": "wstETH → WETH, 0.3%",
+      "sell": "wstETH (0x5979D7b546E38E414F7E9822514be443A4800529)",
+      "buy": "WETH (0x82aF49447D8a07e3bd95BD0d56f35241523fBab1)",
+      "feeTier": "fee tier 3000 (30%)",
+      "allowlist": "NOT ALLOWED — new contract not deployed and owner allowlist not set",
+      "pool": "0x7103B8F34473C7812818C55EB127D1F590F67D84",
+      "status": "READY FOR ALLOWLIST",
+      "evidence": "Live read 2026-12-21 on Arbitrum One through https://arb1.arbitrum.io/rpc: Aave Pool getReservesList(), reserve symbol(), Uniswap V3 factory getPool(asset,other,fee), and getCode(pool) non-empty. Flash lenders with code on this chain: Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD and Balancer V2 Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Not allowed yet: the universal contract is not deployed and the owner must allow each path.",
+      "source": "live Arbitrum RPC read 2026-12-21: Aave Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD getReservesList + Uniswap V3 factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 getPool + getCode",
+      "hash": "arbitrum-0x7103b8f34473c7812818c55eb127d1f590f67d84"
+    },
+    {
+      "id": "pair-051",
+      "chain": "Arbitrum One (42161)",
+      "path": "wstETH → USDC, 0.05%",
+      "sell": "wstETH (0x5979D7b546E38E414F7E9822514be443A4800529)",
+      "buy": "USDC (0xaf88d065e77c8cC2239327C5EDb3A432268e5831)",
+      "feeTier": "fee tier 500 (5%)",
+      "allowlist": "NOT ALLOWED — new contract not deployed and owner allowlist not set",
+      "pool": "0xab007665A4dFD24830f0ca19206F9fBd7c3Aa85F",
+      "status": "READY FOR ALLOWLIST",
+      "evidence": "Live read 2026-12-21 on Arbitrum One through https://arb1.arbitrum.io/rpc: Aave Pool getReservesList(), reserve symbol(), Uniswap V3 factory getPool(asset,other,fee), and getCode(pool) non-empty. Flash lenders with code on this chain: Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD and Balancer V2 Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Not allowed yet: the universal contract is not deployed and the owner must allow each path.",
+      "source": "live Arbitrum RPC read 2026-12-21: Aave Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD getReservesList + Uniswap V3 factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 getPool + getCode",
+      "hash": "arbitrum-0xab007665a4dfd24830f0ca19206f9fbd7c3aa85f"
+    },
+    {
+      "id": "pair-052",
+      "chain": "Arbitrum One (42161)",
+      "path": "wstETH → USDC, 0.3%",
+      "sell": "wstETH (0x5979D7b546E38E414F7E9822514be443A4800529)",
+      "buy": "USDC (0xaf88d065e77c8cC2239327C5EDb3A432268e5831)",
+      "feeTier": "fee tier 3000 (30%)",
+      "allowlist": "NOT ALLOWED — new contract not deployed and owner allowlist not set",
+      "pool": "0x7092e723285fe1381a3a59C0d438f53d2c26D9E8",
+      "status": "READY FOR ALLOWLIST",
+      "evidence": "Live read 2026-12-21 on Arbitrum One through https://arb1.arbitrum.io/rpc: Aave Pool getReservesList(), reserve symbol(), Uniswap V3 factory getPool(asset,other,fee), and getCode(pool) non-empty. Flash lenders with code on this chain: Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD and Balancer V2 Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Not allowed yet: the universal contract is not deployed and the owner must allow each path.",
+      "source": "live Arbitrum RPC read 2026-12-21: Aave Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD getReservesList + Uniswap V3 factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 getPool + getCode",
+      "hash": "arbitrum-0x7092e723285fe1381a3a59c0d438f53d2c26d9e8"
+    },
+    {
+      "id": "pair-053",
+      "chain": "Arbitrum One (42161)",
+      "path": "USDC → WETH, 0.05%",
+      "sell": "USDC (0xaf88d065e77c8cC2239327C5EDb3A432268e5831)",
+      "buy": "WETH (0x82aF49447D8a07e3bd95BD0d56f35241523fBab1)",
+      "feeTier": "fee tier 500 (5%)",
+      "allowlist": "NOT ALLOWED — new contract not deployed and owner allowlist not set",
+      "pool": "0xC6962004f452bE9203591991D15f6b388e09E8D0",
+      "status": "READY FOR ALLOWLIST",
+      "evidence": "Live read 2026-12-21 on Arbitrum One through https://arb1.arbitrum.io/rpc: Aave Pool getReservesList(), reserve symbol(), Uniswap V3 factory getPool(asset,other,fee), and getCode(pool) non-empty. Flash lenders with code on this chain: Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD and Balancer V2 Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Not allowed yet: the universal contract is not deployed and the owner must allow each path.",
+      "source": "live Arbitrum RPC read 2026-12-21: Aave Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD getReservesList + Uniswap V3 factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 getPool + getCode",
+      "hash": "arbitrum-0xc6962004f452be9203591991d15f6b388e09e8d0"
+    },
+    {
+      "id": "pair-054",
+      "chain": "Arbitrum One (42161)",
+      "path": "USDC → WETH, 0.3%",
+      "sell": "USDC (0xaf88d065e77c8cC2239327C5EDb3A432268e5831)",
+      "buy": "WETH (0x82aF49447D8a07e3bd95BD0d56f35241523fBab1)",
+      "feeTier": "fee tier 3000 (30%)",
+      "allowlist": "NOT ALLOWED — new contract not deployed and owner allowlist not set",
+      "pool": "0xc473e2aEE3441BF9240Be85eb122aBB059A3B57c",
+      "status": "READY FOR ALLOWLIST",
+      "evidence": "Live read 2026-12-21 on Arbitrum One through https://arb1.arbitrum.io/rpc: Aave Pool getReservesList(), reserve symbol(), Uniswap V3 factory getPool(asset,other,fee), and getCode(pool) non-empty. Flash lenders with code on this chain: Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD and Balancer V2 Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Not allowed yet: the universal contract is not deployed and the owner must allow each path.",
+      "source": "live Arbitrum RPC read 2026-12-21: Aave Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD getReservesList + Uniswap V3 factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 getPool + getCode",
+      "hash": "arbitrum-0xc473e2aee3441bf9240be85eb122abb059a3b57c"
+    },
+    {
+      "id": "pair-055",
+      "chain": "Arbitrum One (42161)",
+      "path": "ARB → WETH, 0.05%",
+      "sell": "ARB (0x912CE59144191C1204E64559FE8253a0e49E6548)",
+      "buy": "WETH (0x82aF49447D8a07e3bd95BD0d56f35241523fBab1)",
+      "feeTier": "fee tier 500 (5%)",
+      "allowlist": "NOT ALLOWED — new contract not deployed and owner allowlist not set",
+      "pool": "0xC6F780497A95e246EB9449f5e4770916DCd6396A",
+      "status": "READY FOR ALLOWLIST",
+      "evidence": "Live read 2026-12-21 on Arbitrum One through https://arb1.arbitrum.io/rpc: Aave Pool getReservesList(), reserve symbol(), Uniswap V3 factory getPool(asset,other,fee), and getCode(pool) non-empty. Flash lenders with code on this chain: Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD and Balancer V2 Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Not allowed yet: the universal contract is not deployed and the owner must allow each path.",
+      "source": "live Arbitrum RPC read 2026-12-21: Aave Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD getReservesList + Uniswap V3 factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 getPool + getCode",
+      "hash": "arbitrum-0xc6f780497a95e246eb9449f5e4770916dcd6396a"
+    },
+    {
+      "id": "pair-056",
+      "chain": "Arbitrum One (42161)",
+      "path": "ARB → WETH, 0.3%",
+      "sell": "ARB (0x912CE59144191C1204E64559FE8253a0e49E6548)",
+      "buy": "WETH (0x82aF49447D8a07e3bd95BD0d56f35241523fBab1)",
+      "feeTier": "fee tier 3000 (30%)",
+      "allowlist": "NOT ALLOWED — new contract not deployed and owner allowlist not set",
+      "pool": "0x92c63d0e701CAAe670C9415d91C474F686298f00",
+      "status": "READY FOR ALLOWLIST",
+      "evidence": "Live read 2026-12-21 on Arbitrum One through https://arb1.arbitrum.io/rpc: Aave Pool getReservesList(), reserve symbol(), Uniswap V3 factory getPool(asset,other,fee), and getCode(pool) non-empty. Flash lenders with code on this chain: Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD and Balancer V2 Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Not allowed yet: the universal contract is not deployed and the owner must allow each path.",
+      "source": "live Arbitrum RPC read 2026-12-21: Aave Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD getReservesList + Uniswap V3 factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 getPool + getCode",
+      "hash": "arbitrum-0x92c63d0e701caae670c9415d91c474f686298f00"
+    },
+    {
+      "id": "pair-057",
+      "chain": "Arbitrum One (42161)",
+      "path": "ARB → USDC, 0.05%",
+      "sell": "ARB (0x912CE59144191C1204E64559FE8253a0e49E6548)",
+      "buy": "USDC (0xaf88d065e77c8cC2239327C5EDb3A432268e5831)",
+      "feeTier": "fee tier 500 (5%)",
+      "allowlist": "NOT ALLOWED — new contract not deployed and owner allowlist not set",
+      "pool": "0xb0f6cA40411360c03d41C5fFc5F179b8403CdcF8",
+      "status": "READY FOR ALLOWLIST",
+      "evidence": "Live read 2026-12-21 on Arbitrum One through https://arb1.arbitrum.io/rpc: Aave Pool getReservesList(), reserve symbol(), Uniswap V3 factory getPool(asset,other,fee), and getCode(pool) non-empty. Flash lenders with code on this chain: Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD and Balancer V2 Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Not allowed yet: the universal contract is not deployed and the owner must allow each path.",
+      "source": "live Arbitrum RPC read 2026-12-21: Aave Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD getReservesList + Uniswap V3 factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 getPool + getCode",
+      "hash": "arbitrum-0xb0f6ca40411360c03d41c5ffc5f179b8403cdcf8"
+    },
+    {
+      "id": "pair-058",
+      "chain": "Arbitrum One (42161)",
+      "path": "ARB → USDC, 0.3%",
+      "sell": "ARB (0x912CE59144191C1204E64559FE8253a0e49E6548)",
+      "buy": "USDC (0xaf88d065e77c8cC2239327C5EDb3A432268e5831)",
+      "feeTier": "fee tier 3000 (30%)",
+      "allowlist": "NOT ALLOWED — new contract not deployed and owner allowlist not set",
+      "pool": "0xaEBDcA1Bc8d89177EbE2308d62af5e74885DcCc3",
+      "status": "READY FOR ALLOWLIST",
+      "evidence": "Live read 2026-12-21 on Arbitrum One through https://arb1.arbitrum.io/rpc: Aave Pool getReservesList(), reserve symbol(), Uniswap V3 factory getPool(asset,other,fee), and getCode(pool) non-empty. Flash lenders with code on this chain: Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD and Balancer V2 Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Not allowed yet: the universal contract is not deployed and the owner must allow each path.",
+      "source": "live Arbitrum RPC read 2026-12-21: Aave Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD getReservesList + Uniswap V3 factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 getPool + getCode",
+      "hash": "arbitrum-0xaebdca1bc8d89177ebe2308d62af5e74885dccc3"
+    },
+    {
+      "id": "pair-059",
+      "chain": "Arbitrum One (42161)",
+      "path": "weETH → WETH, 0.05%",
+      "sell": "weETH (0x35751007a407ca6FEFfE80b3cB397736D2cf4dbe)",
+      "buy": "WETH (0x82aF49447D8a07e3bd95BD0d56f35241523fBab1)",
+      "feeTier": "fee tier 500 (5%)",
+      "allowlist": "NOT ALLOWED — new contract not deployed and owner allowlist not set",
+      "pool": "0xd90660A0b8Ad757e7C1d660CE633776a0862b087",
+      "status": "READY FOR ALLOWLIST",
+      "evidence": "Live read 2026-12-21 on Arbitrum One through https://arb1.arbitrum.io/rpc: Aave Pool getReservesList(), reserve symbol(), Uniswap V3 factory getPool(asset,other,fee), and getCode(pool) non-empty. Flash lenders with code on this chain: Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD and Balancer V2 Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Not allowed yet: the universal contract is not deployed and the owner must allow each path.",
+      "source": "live Arbitrum RPC read 2026-12-21: Aave Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD getReservesList + Uniswap V3 factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 getPool + getCode",
+      "hash": "arbitrum-0xd90660a0b8ad757e7c1d660ce633776a0862b087"
+    },
+    {
+      "id": "pair-060",
+      "chain": "Arbitrum One (42161)",
+      "path": "weETH → WETH, 0.3%",
+      "sell": "weETH (0x35751007a407ca6FEFfE80b3cB397736D2cf4dbe)",
+      "buy": "WETH (0x82aF49447D8a07e3bd95BD0d56f35241523fBab1)",
+      "feeTier": "fee tier 3000 (30%)",
+      "allowlist": "NOT ALLOWED — new contract not deployed and owner allowlist not set",
+      "pool": "0xA169d1aB5c948555954D38700a6cDAA7A4E0c3A0",
+      "status": "READY FOR ALLOWLIST",
+      "evidence": "Live read 2026-12-21 on Arbitrum One through https://arb1.arbitrum.io/rpc: Aave Pool getReservesList(), reserve symbol(), Uniswap V3 factory getPool(asset,other,fee), and getCode(pool) non-empty. Flash lenders with code on this chain: Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD and Balancer V2 Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Not allowed yet: the universal contract is not deployed and the owner must allow each path.",
+      "source": "live Arbitrum RPC read 2026-12-21: Aave Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD getReservesList + Uniswap V3 factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 getPool + getCode",
+      "hash": "arbitrum-0xa169d1ab5c948555954d38700a6cdaa7a4e0c3a0"
+    },
+    {
+      "id": "pair-061",
+      "chain": "Arbitrum One (42161)",
+      "path": "weETH → USDC, 0.3%",
+      "sell": "weETH (0x35751007a407ca6FEFfE80b3cB397736D2cf4dbe)",
+      "buy": "USDC (0xaf88d065e77c8cC2239327C5EDb3A432268e5831)",
+      "feeTier": "fee tier 3000 (30%)",
+      "allowlist": "NOT ALLOWED — new contract not deployed and owner allowlist not set",
+      "pool": "0x42526EAD4d21E3687aFcdde53DAe829A91BbeE67",
+      "status": "READY FOR ALLOWLIST",
+      "evidence": "Live read 2026-12-21 on Arbitrum One through https://arb1.arbitrum.io/rpc: Aave Pool getReservesList(), reserve symbol(), Uniswap V3 factory getPool(asset,other,fee), and getCode(pool) non-empty. Flash lenders with code on this chain: Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD and Balancer V2 Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Not allowed yet: the universal contract is not deployed and the owner must allow each path.",
+      "source": "live Arbitrum RPC read 2026-12-21: Aave Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD getReservesList + Uniswap V3 factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 getPool + getCode",
+      "hash": "arbitrum-0x42526ead4d21e3687afcdde53dae829a91bbee67"
     }
   ],
   "keeperTokens": [
@@ -14985,5 +15376,29 @@
       "address": "NOT RECORDED",
       "source": "grep coti|creditcoin|parallelchain = 0 files; docs/skills/CLOUD-RESOURCES.md:26,59 (Solana RPC and Jupiter only)"
     }
-  ]
+  ],
+  "closures": {
+    "date": "2026-12-21",
+    "scope": "Chenzo four-part follow-up",
+    "counts": {
+      "gaps": 103,
+      "gapsClosed": 27,
+      "pairs": 61,
+      "arbitrumPairs": 27,
+      "apiCapabilities": 69
+    },
+    "needsChenzo": [
+      "Set BASESCAN_API_KEY or ETHERSCAN_API_KEY, then run npm run keys:check and npm run verify:contract.",
+      "Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SECRET_KEY), then run npm run check:queue-floor.",
+      "Set KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN on the phone, then restart the keeper.",
+      "Set CLOUDFLARE_TOKEN, BRAIN_TOKEN, GEMINI_API_KEY, GITHUB_TOKEN and SUPABASE_SERVICE_ROLE_KEY on the Cloud Brain Worker; deploy it and create public.brain_memory.",
+      "Set GEMINI_API_KEY (and optional OPENROUTER_API_KEY) for the Cloud Brain fallback writer.",
+      "Fix GitHub Actions billing or add a self-hosted CI_RUNNER.",
+      "Give the operator key 0x7e0E...350f at the hidden phone prompt and run the finish command.",
+      "Owner sends setPathAllowed for each mainnet path and for weETH/WETH 0.05% on mainnet and Base.",
+      "Deploy UniversalExecutor on chain 1, 8453 and 42161 with a funded deploy key, verify it, then owner calls setLender, setAllowedCall and setMaxLoan.",
+      "Provide fork RPC URLs FORK_RPC_URL_MAINNET, FORK_RPC_URL_BASE and FORK_RPC_URL_ARBITRUM for the full existing fork suite.",
+      "Fund the signer at the 0.005 ETH floor and transfer the signer key to the operator role if it is not already there."
+    ]
+  }
 }

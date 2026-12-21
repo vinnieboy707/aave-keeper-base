@@ -148,6 +148,9 @@ must be true. If code and a document disagree, one of them is a bug.
 
 | [docs/audit/CODEBASE-INVENTORY-2026-12-21.md](audit/CODEBASE-INVENTORY-2026-12-21.md) | Normative | The 2026-12-21 read-only codebase inventory: every component grouped, status with evidence, command exit codes, gap list ranked by money impact, and vocabulary; machine form in `data/codebase-inventory-2026-12-21.json` |
 | [docs/UNIVERSAL-EXECUTOR.md](UNIVERSAL-EXECUTOR.md) | Normative | The universal executor: one entry call for lender choice from the contract registry, Aave liquidation, swap and arbitrage legs, target and selector allowlist, deploy and verify preparation, and the local and three-chain fork test proof |
+| [docs/API-CLIENTS.md](API-CLIENTS.md) | Normative | Every API capability from inventory section A: the used clients with recorded endpoint shapes and tests, plus the FAILED rows with the missing document or key named |
+| [docs/PAIR-ALIGNMENT.md](PAIR-ALIGNMENT.md) | Normative | Pair alignment per chain: 27 live-read Arbitrum pairs, USDbC dropped, weETH/WETH 0.05% pending on mainnet and Base, and the same-chain flash-lender rule |
+| [docs/audit/CLOSURE-2026-12-21.md](audit/CLOSURE-2026-12-21.md) | Normative | The 2026-12-21 closure pass: closed inventory ranks, the universal executor, API closures, pair alignment, check exit codes and the exact needs-Chenzo list |
 
 ## Runtime records (not documentation)
 

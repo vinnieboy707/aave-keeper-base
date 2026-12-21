@@ -1437,3 +1437,11 @@ Pair status rule: **READY** = built and allowlisted; **PENDING** = built and not
 | token-026 | Solana, COTI (2632500), Creditcoin (102030), ParallelChain | Tokens | No token addresses in repo | NOT RECORDED | grep coti\|creditcoin\|parallelchain = 0 files; docs/skills/CLOUD-RESOURCES.md:26,59 (Solana RPC and Jupiter only) |
 
 **Token rows:** 26. Rows marked NOT RECORDED have no address in the repo and must not be filled from memory.
+
+## Closure pass, 2026-12-21
+
+The follow-up pass closes 27 listed gaps by code or proof and adds the universal
+executor, the API clients and 27 live-read Arbitrum pairs. The full record,
+commit hashes, FAILED API rows and the needs-Chenzo list are in
+[CLOSURE-2026-12-21.md](CLOSURE-2026-12-21.md). Machine form is
+`data/codebase-inventory-2026-12-21.json` with the `closures` field.
