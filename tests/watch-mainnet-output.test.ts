@@ -132,7 +132,9 @@ function pastedWatchOutputOffenders(root: string): string[] {
 function newestWatchReport(root: string): { block: number; file: string; line: number } {
   let newest = { block: 0, file: '', line: 0 };
   for (const rel of walk(root)) {
-    if (!rel.startsWith('docs/') || !rel.endsWith('.md')) continue;
+    // Audit records quote past failure text, including Base blocks from older
+    // cross-chain failures; they are history, not a fresh mainnet watch report.
+    if (!rel.startsWith('docs/') || rel.startsWith('docs/audit/') || !rel.endsWith('.md')) continue;
     const lines = readFileSync(join(root, rel), 'utf8').split('\n');
     lines.forEach((line, index) => {
       if (!/watch/i.test(line)) return;
