@@ -2571,7 +2571,7 @@
       "title": "Close m245b open items F1, F2, U4, U5 and U9",
       "state": "open",
       "opened": "2026-12-21T21:32:57Z",
-      "next": "Re-read cbBTC/WETH 1% pool liquidity on a fresh block and a different host, update the stored scan and guard test",
+      "next": "Run npm run verify on the full tree and wrap up m248",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -2590,14 +2590,18 @@
         {
           "at": "2026-12-21T21:40:55Z",
           "note": "freebuff: Made the Arbitrum deploy floor an explicit PLACEHOLDER with the fill steps in src/chains.ts, config note, AGENTS register and fixes doc"
+        },
+        {
+          "at": "2026-12-21T21:42:50Z",
+          "note": "freebuff: Re-read cbBTC/WETH 1% pool liquidity at fresh block 26681474 on eth.drpc.org (still 0, dust balances), recorded status OK with meaning, updated config, flash comment, AGENTS register and fixes doc"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-21T21:40:55Z",
-        "expires": "2026-12-22T01:40:55Z"
+        "at": "2026-12-21T21:42:50Z",
+        "expires": "2026-12-22T01:42:50Z"
       }
     }
   ]

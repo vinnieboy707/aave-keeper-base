@@ -101,6 +101,25 @@ interface VenueScan {
     codeBytes: number;
   }[];
   dropped_hops: { hop: { from: string; to: string; fee: number }; reason: string }[];
+  liquidity_recheck?: {
+    pool: string;
+    pair: string;
+    status: string;
+    rpc_host: string;
+    block: number;
+    block_hash: string;
+    block_time_utc: string;
+    read_utc: string;
+    read_pt: string;
+    liquidity: string;
+    feeOnChain: number;
+    slot0_sqrtPriceX96: string;
+    slot0_tick: number;
+    cbBTC_balance_raw: string;
+    WETH_balance_raw: string;
+    codeBytes: number;
+    meaning: string;
+  };
 }
 
 function median(values: bigint[]): bigint {
@@ -495,10 +514,48 @@ test('U9 Ethereum venue fee scan covers the allowed-path hops with block, host, 
   assert.ok(ethConfig.includes('ethereum-rpc.publicnode.com'));
   assert.ok(ethConfig.includes('2026-12-21 11:21:53 PST'));
   assert.ok(ethConfig.includes('No allowed path was widened or narrowed'));
+  assert.ok(ethConfig.includes('block 26681474'));
+  assert.ok(ethConfig.includes('eth.drpc.org'));
+  assert.ok(ethConfig.includes('2026-12-21 13:33:20 PST'));
+  assert.ok(ethConfig.includes('liquidity_recheck'));
+  assert.ok(ethConfig.includes('unusable at both reads'));
   const flash = read('src/flash.ts');
   assert.ok(flash.includes('data/ethereum-venue-fees-2026-12-21.json'));
   assert.ok(flash.includes('block 26680818'));
   assert.ok(flash.includes('2026-12-21 11:21:53 PST'));
+  assert.ok(flash.includes('block 26681474'));
+  assert.ok(flash.includes('eth.drpc.org'));
+  assert.ok(flash.includes('2026-12-21 13:33:20 PST'));
+
+  const recheck = scan.liquidity_recheck;
+  assert.ok(recheck, 'the second cbBTC/WETH 1% liquidity read must be recorded');
+  assert.equal(recheck.pool, '0xce1790BB9f2327525d5e99B2C2b92EB5a486c6f8');
+  assert.equal(recheck.pair, 'cbBTC/WETH 1%');
+  assert.equal(recheck.rpc_host, 'eth.drpc.org');
+  assert.notEqual(recheck.rpc_host, scan.rpc_host, 'the second read must use a different host');
+  assert.equal(recheck.block, 26_681_474);
+  assert.ok(recheck.block > scan.block, 'the second read must use a fresh block');
+  assert.equal(recheck.block_hash, '0x5e2cd5e7d39a22e75dd319dad36efea28f0b90813683be0ab7297688d8a87985');
+  assert.equal(recheck.block_time_utc, '2026-12-21T21:33:11.000Z');
+  assert.equal(recheck.read_utc, '2026-12-21T21:33:20Z');
+  assert.equal(recheck.read_pt, '2026-12-21 13:33:20 PST');
+  assert.equal(recheck.feeOnChain, 10_000);
+  assert.equal(recheck.liquidity, '0');
+  assert.equal(recheck.status, 'OK');
+  assert.equal(recheck.cbBTC_balance_raw, '1');
+  assert.equal(recheck.WETH_balance_raw, '2');
+  assert.ok(recheck.meaning.includes('zero active liquidity'));
+  assert.ok(recheck.meaning.includes('unusable at both blocks'));
+  assert.ok(recheck.meaning.includes('flag it before routing'));
+  if (recheck.liquidity === '0') {
+    assert.equal(recheck.status, 'OK', 'a zero liquidity needs a successful read; a failed read is FAILED, never zero');
+  }
+  const agents = read('AGENTS.md');
+  assert.ok(agents.includes('26,681,474'));
+  assert.ok(agents.includes('2026-12-21 13:33:20 PST'));
+  assert.ok(agents.includes('eth.drpc.org'));
+  const fixes = read('docs/audit/floor-and-fee-fixes-2026-12-21.md');
+  assert.ok(fixes.includes('cbBTC/WETH 1% pool liquidity re-read'));
 });
 
 test('U10 Arbitrum venue fee scan covers the allowed-path hops with block, host, date and pool address', () => {

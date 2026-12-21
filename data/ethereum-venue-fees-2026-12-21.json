@@ -194,6 +194,26 @@
       "codeBytes": 22142
     }
   ],
+  "liquidity_recheck": {
+    "pool": "0xce1790BB9f2327525d5e99B2C2b92EB5a486c6f8",
+    "pair": "cbBTC/WETH 1%",
+    "status": "OK",
+    "rpc_host": "eth.drpc.org",
+    "block": 26681474,
+    "block_hash": "0x5e2cd5e7d39a22e75dd319dad36efea28f0b90813683be0ab7297688d8a87985",
+    "block_time_utc": "2026-12-21T21:33:11.000Z",
+    "read_utc": "2026-12-21T21:33:20Z",
+    "read_pt": "2026-12-21 13:33:20 PST",
+    "method": "read-only eth_call: liquidity()/fee()/slot0() on the pool and balanceOf(pool) on cbBTC and WETH at the pinned block",
+    "liquidity": "0",
+    "feeOnChain": 10000,
+    "slot0_sqrtPriceX96": "138013138542954309105306",
+    "slot0_tick": -265224,
+    "cbBTC_balance_raw": "1",
+    "WETH_balance_raw": "2",
+    "codeBytes": 22142,
+    "meaning": "The first read at block 26680818 and this second read at block 26681474 on a different host both return liquidity 0. The pool exists, its fee() is 10000, and slot0 is initialized, but it has zero active liquidity and only dust balances (1 raw cbBTC unit, 2 wei WETH). A swap through this allowed path reverts or returns no output, so cbBTC/WETH 1% is unusable at both blocks. The allowed path was not removed here; flag it before routing through it."
+  },
   "dropped_hops": [
     {
       "hop": {

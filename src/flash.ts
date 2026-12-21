@@ -99,7 +99,10 @@ export interface AllowedPath {
  * - Ethereum: `data/ethereum-venue-fees-2026-12-21.json`, block 26680818, host
  *   ethereum-rpc.publicnode.com, read 2026-12-21 11:21:53 PST: 14 hop rows,
  *   13 unique pools, every `fee()` matches the label; USDbC/WETH dropped because
- *   USDbC is not an Aave reserve on Ethereum.
+ *   USDbC is not an Aave reserve on Ethereum. Re-read of the cbBTC/WETH 1% pool
+ *   0xce1790BB9f2327525d5e99B2C2b92EB5a486c6f8: liquidity 0 at block 26681474,
+ *   host eth.drpc.org, read 2026-12-21 13:33:20 PST; zero active liquidity and
+ *   dust balances mean that allowed path is unusable at both reads.
  * - Arbitrum: `data/arbitrum-venue-fees-2026-12-21.json`, block 535448941, host
  *   arb1.arbitrum.io, read 2026-12-21 11:21:54 PST: 5 hop rows, 4 unique pools,
  *   every `fee()` matches the label; 10 hops dropped because cbETH, USDbC,
