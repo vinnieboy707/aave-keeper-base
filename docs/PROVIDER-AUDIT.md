@@ -1,10 +1,45 @@
-# Flash-loan providers — the eleven families, audited against Base
+# Flash-loan providers — the eighteen families, wired per docs and audited on a mainnet fork
 
-`RouteExecutor` in [the canonical contract](../contracts/FlashLiquidator.sol) now has one entry point and eleven provider ids. This page is the audit of that surface: for each family, who may enter its callback, who takes the repayment and when, where the fee comes from, and whether the family exists on Base at all.
+`RouteExecutor` in [the canonical contract](../contracts/FlashLiquidator.sol) has one entry point and **eighteen** provider ids (1 to 18). This page records the current audit (2026-12-21) first; the Base audit of 2026-12-10 follows as history and is superseded wherever the two differ. The full expansion report is [the lender expansion audit](audit/lender-expansion-audit-2026-12-21.md).
 
-Measured on Base (chain id 8453) at block **68,552,098**, 2026-12-10, with `eth_getCode` and `eth_call`. Every number below is from that read. Nothing here is from memory: a family with no address I could read is marked **unproven**, not "supported".
+## Current audit — 2026-12-21 (eighteen providers, mainnet fork)
 
-## The table
+The Ethereum mainnet fork suite `contracts/test/LenderConformanceMainnet.fork.t.sol` ran on 2026-12-21 against `https://ethereum-rpc.publicnode.com` (chain id 1): 19 tests, 19 passed. Fifteen families completed a real loan, a zero-profit repayment and a positive-profit repayment through the contract. Three cannot complete a mainnet loan today and each has a proof test instead of a silent skip. An unlisted provider address is refused by name for every id.
+
+| # | Family | Wired entry → callback | Fee source | Mainnet fork result |
+| --- | --- | --- | --- | --- |
+| 1 | Aave V3 | `flashLoanSimple` → `executeOperation` | `premium` in callback | zero + positive loan pass |
+| 2 | Balancer V2 Vault | `flashLoan` → `receiveFlashLoan` | `feeAmounts[0]` in callback | zero + positive loan pass |
+| 3 | Morpho Blue | `flashLoan` → `onMorphoFlashLoan` | none (0) | zero + positive loan pass |
+| 4 | Uniswap V3 pool | `flash` → `uniswapV3FlashCallback` | `fee0`/`fee1` in callback | zero + positive loan pass |
+| 5 | Compound V3 Comet | `flashLoan` → `onFlashLoan` | `fee` in callback when called | NOT A FLASH LENDER: deployed Comet has no `flashLoan`; proof test |
+| 6 | Euler V2 EVault | `flashLoan` → `onFlashLoan(bytes)` | none in callback (0) | zero + positive loan pass |
+| 7 | Spark pool | `flashLoan` → `executeOperation` | `premiums[0]` in callback | zero + positive loan pass |
+| 8 | Uniswap V2 pair | `swap` → `uniswapV2Call` | owner `v2FeeBps`, default 30 bps | zero + positive loan pass |
+| 9 | Equalizer | `flashLoan` → `onFlashLoan` | `fee` in callback when called | NOT ON MAINNET: no mainnet deployment; proof test |
+| 10 | dYdX Solo Margin | `operate` → `callFunction` | none (0) | NOT LENDABLE TODAY: all markets closing; proof test |
+| 11 | Maker DssFlash | `flashLoan` → `onFlashLoan` | `toll` passed as `fee` | zero + positive loan pass |
+| 12 | Aave V3 batch | `flashLoan` → `executeOperation` | `premiums[0]` in callback | zero + positive loan pass |
+| 13 | Balancer V3 Vault | `unlock` → `onBalancerV3FlashLoan` | none in callback (0, settled by transfer) | zero + positive loan pass |
+| 14 | Uniswap V4 PoolManager | `unlock` → `unlockCallback` | none (0, exact delta settled) | zero + positive loan pass |
+| 15 | PancakeSwap V2 pair | `swap` → `pancakeCall` | owner `v2FeeBps`, default 25 bps | zero + positive loan pass |
+| 16 | PancakeSwap V3 pool | `flash` → `pancakeV3FlashCallback` | `fee0`/`fee1` in callback | zero + positive loan pass |
+| 17 | DODO pool | `flashLoan` → `DVMFlashLoanCall` | none (0) | zero + positive loan pass |
+| 18 | Fluid (Instadapp) | `flashLoan` → `executeOperation` | `premiums[0]` in callback | zero + positive loan pass |
+
+**Fee rules and leniency.** Every fee that the lender passes in its callback is used as passed, never cached from a quote. Morpho, Euler, DODO, Solo and the Balancer V3/V4 balance-settlement paths charge no callback fee. The V2 pairs have no fee argument, so the owner may set `v2FeeBps[pair]`; an unset pair uses 30 bps on Uniswap V2 and 25 bps on PancakeSwap V2, and the pair's own `k` check refuses an underpayment. Unconfirmed fee fields do not refuse a listed lender: the existing 10 bps default profit floor applies. An Euler vault with a hook or unreadable hook is accepted; the vault enforces repayment itself. Spark reads size through `getReserveData`; DssFlash reads `maxFlashLoan`; Fluid skips the provider-size pre-check; Solo is wired.
+
+**Callback gates.** Each callback checks `msg.sender` against the immutable mainnet lender or `_activeProvider`, clears the active provider, consumes the one-shot route hash, and checks the route's provider id; pull lenders then approve `amount + fee` and revoke after the loan call, while transfer lenders receive the repayment inside the callback. Reentrancy uses a transient EIP-1153 lock per contract; the pending unlock binding also lives in transient storage. Profit is paid only to the owner. Pause blocks every entry point. Both rescue functions are owner-only, reentrancy-guarded and usable while paused.
+
+**Sizes and checks (2026-12-21).** `forge build --sizes`: `FlashLiquidator` 9,266 B runtime / 10,010 B initcode (margin 15,310 B); `RouteCallbacks` 15,761 B / 16,751 B (margin 8,815 B); `RouteExecutor` 21,026 B / 39,013 B (margin 3,550 B). All under EIP-170 and EIP-3860 limits. `forge build` passes with `deny = "warnings"`; `forge lint` reports 0 warnings; offline `forge test` passes 72 with 30 fork tests skipped; `FOUNDRY_TEST=tests-audit forge test` passes 18; mainnet fork suite passes 19.
+
+**Remaining limits.** Half 2 of the lender documentation list was absent from the repository and origin, so vendor documentation links recorded in `docs/LIQUIDATION.md` were used instead. Compound V3 Comet has no flash-loan function on mainnet, dYdX Solo Margin has all markets flagged closing, and Equalizer has no mainnet deployment; their ids stay wired for compatible deployments and are proved by the named tests, not by a loan.
+
+## Historical Base audit — 2026-12-10 (superseded)
+
+Measured on Base (chain id 8453) at block **68,552,098**, 2026-12-10, with `eth_getCode` and `eth_call`. Every number below is from that read. Nothing in that historical section is from memory: a family with no address I could read was marked **unproven**, not "supported".
+
+### Historical table (2026-12-10)
 
 | # | Family | On Base | Fee | Repayment timing | Callback auth | Status |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -22,11 +57,11 @@ Measured on Base (chain id 8453) at block **68,552,098**, 2026-12-10, with `eth_
 
 **Seven of eleven exist on Base** (1, 2, 3, 4, 5, 6, 8). `forge` now runs on this host, and the fork suite ran at Base block 68,559,587: 73 tests, 73 passed. Each of the seven was entered, paid out and quoted its own fee inside the callback; what none of them did is finish a repayment, because a WETH→USDC→WETH loop loses the pool fees at any block. **Four do not exist on Base** (7, 9, 10, 11 as addresses I can read).
 
-## Why Solo Margin is refused, not supported
+### Why Solo Margin was refused then (superseded: now wired)
 
 One `operate` call needs a market id, an account id and a `Wei` amount for each action. The `Route` tuple has no field for them, and it is shared byte-for-byte with `src/route-encode.ts` and `fixtures/route.json`: adding a field changes the calldata the keeper signs. Kept out on purpose, with a named refusal, rather than widening the signed struct for a family that has no deployment on Base.
 
-## Every callback, and the one thing that gates it
+### Callbacks then (superseded by the current audit)
 
 | Callback | Families | First check | Second check | Third check |
 | --- | --- | --- | --- | --- |
@@ -41,7 +76,7 @@ One `operate` call needs a market id, an account id and a `Wei` amount for each 
 
 `activeProvider` is set to the route's provider before the loan call and cleared after it. It is checked **before** the route hash is consumed, so a stranger who copies the callback data out of the mempool cannot burn the hash and grief the operator's transaction. That ordering is a change: `uniswapV3FlashCallback` used to consume the hash first.
 
-## Risks found, with severity and fix
+### Risks found then (see the current audit for disposition)
 
 | # | Severity | Risk | Fix |
 | --- | --- | --- | --- |
@@ -56,14 +91,14 @@ One `operate` call needs a market id, an account id and a `Wei` amount for each 
 | R10 | ~~Medium~~ Closed | **Euler's eWETH-38 proxy is resolved.** It is a beacon proxy: the EIP-1967 slots read zero and `implementation()` reverts, but beacon slot `0xa3f0ad74…1d50` answers beacon `0x7f32…d8d0`, whose `implementation()` is `0x30a9A9654804F1e5b3291a86E83EdeD7cF281618` — 23,147 B of code carrying selector `0x5296a431` (`flashLoan(uint256,bytes)`). `symbol()` on the proxy answers `eWETH-38` from that implementation. The eUSDC-77 proxy reads zero in the beacon slot and is not proved. | Closed for eWETH-38; resolve eUSDC-77 the same way before using it. |
 | R9 | Low | **Uniswap V2 has no canonical address**, so the route names the pair, not the factory. A pair that is not from a known factory can be named, as long as it holds the asset and its fee is set. | Add a factory allowlist if a hostile pair ever becomes a route target; today the operator is the only caller and the profit floor is measured from balances. |
 
-## What I could not prove on this host
+### What could not be proven on Base then
 
 - **A completed borrow, for any family.** `forge` 1.10.1 now runs here and the fork suite passes 73 of 73 at block 68,559,587, but no route finishes: a WETH→USDC→WETH loop cannot clear the pool fees at any block, so every run ends at `NotProfitable` with `required` equal to the loan. That proves entry, fee quoting and the repayment gate; it does not prove a repayment was taken.
 - **Comet's own asset.** `0x9c4ec7…58bf` lends `0xd9aAEc…b6CA` (bridged USDbC), not native USDC, so a USDC route to it is refused with `AssetNotOffered` — measured, not assumed.
 - **Euler V2, Equalizer and DssFlash addresses.** I did not invent one. A family with no address gets `ProviderHasNoCode` from the contract, which is the correct behaviour for a route to nothing.
 - **Nothing about the size any more.** R2 quotes the `forge build --sizes` reading on 2026-12-19: `RouteExecutor` runtime 23,442 B and initcode 24,476 B. Re-measure after any source change before a deploy.
 
-## What must happen before this goes live
+### What had to happen before Base go-live then
 
 1. ~~Run `forge build --sizes` and `npm run test:contract`~~ Done 2026-12-19 with `forge` 1.11.0: unit tests 66 passed, 29 fork tests skipped without `FORK_RPC_URL`; runtime with the repo optimizer settings is `RouteExecutor` 23,442 B (initcode 24,476 B) and `FlashLiquidator` 7,678 B, both under 24,576 B. Without the optimizer `RouteExecutor` is over the limit. The 7,385 B figure that used to sit in this line is the deployed **v1** size, not this source.
 2. A completed Base fork borrow for each of ids 1, 2, 3, 4, 5, 6 and 8 — the missing piece is a route that clears its own fees, which needs a pool the test seeds itself.
@@ -71,7 +106,7 @@ One `operate` call needs a market id, an account id and a `Wei` amount for each 
 4. Set `v2FeeBps` for each pair the keeper plans to use, from the pair's own parameters (R4).
 5. Deploy at a fresh address with owner and operator as constructor arguments, `pause` checked before and inside the callback, and the route hash cleared on every path — all of which the current code does, and none of which fixes the three unproven families.
 
-## Pair coverage on Base
+## Pair coverage on Base (2026-12-10, historical)
 
 Today the contract allows two paths, WETH → USDC and USDC → WETH. Both are debt-asset swaps. This section
 answers the next question: which of the fifteen Aave reserves can be liquidated, and for each of those, is

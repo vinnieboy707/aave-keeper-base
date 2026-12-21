@@ -17,14 +17,14 @@ Two contracts carry these requirements, both in the one canonical file
 - **`FlashLiquidator`** is the contract that liquidates. It borrows from the
   **Balancer V2 Vault** and swaps the seized collateral through **SwapRouter02**.
   It is the deployed contract.
-- **`RouteExecutor`** is the multi-provider path. It borrows from any of eleven
+- **`RouteExecutor`** is the multi-provider path. It borrows from any of eighteen
   families, but it does **not** call Aave's `liquidationCall`: it is for
   funding-and-swap routes, not liquidations.
 
 That split is the first fact this document exists to state, because it decides which
-lender requirements a liquidation can meet. Aave, Morpho, Euler and Comet appear
-below because the system can reach their flash loans through `RouteExecutor`; only
-Balancer can fund a liquidation.
+lender requirements a liquidation can meet. Every listed flash-lender family appears
+below because the system can reach its flash loan through `RouteExecutor`; only
+Balancer V2 can fund the standalone liquidation contract.
 
 ## Which contract can use which lender
 
@@ -36,22 +36,37 @@ the canonical file.
 <!-- providers:start -->
 | id | Family | Entry point in `RouteExecutor` | Callback | Liquidation path | State |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Aave V3 | `flashLoanSimple` | `executeOperation` | No: the liquidator borrows only from Balancer | executor only |
-| 2 | Balancer V2 Vault | `flashLoan` | `receiveFlashLoan` | Yes: `liquidate` borrows and `receiveFlashLoan` settles | live |
-| 3 | Morpho Blue | `flashLoan` | `onMorphoFlashLoan` | No | executor only |
-| 4 | Uniswap V3 pool | `flash` | `uniswapV3FlashCallback` | No | executor only |
-| 5 | Compound V3 Comet | `flashLoan` | `onFlashLoan` | No: the Base Comet lends bridged USDbC, not native USDC | executor only |
-| 6 | Euler V2 EVault | `flashLoan` | `onFlashLoan` | No | executor only |
-| 7 | Spark pool | `flashLoan` | `executeOperation` | No: no Spark pool address on Base | executor only |
-| 8 | Uniswap V2 pair | `swap` | `uniswapV2Call` | No | executor only |
-| 9 | Equalizer | `flashLoan` | `onFlashLoan` | No: no Equalizer address this tree can name | executor only |
-| 10 | dYdX Solo Margin | — | — | No: refused before any call with `UnsupportedProvider` | refused |
-| 11 | Maker DssFlash | `flashLoan` | `onFlashLoan` | No: no address on Base, and the caller must be relied on the DssFlash | executor only |
+| 1 | Aave V3 | `flashLoanSimple` | `executeOperation` | No: the liquidator borrows only from Balancer | mainnet verified |
+| 2 | Balancer V2 Vault | `flashLoan` | `receiveFlashLoan` | Yes: `liquidate` borrows and `receiveFlashLoan` settles | live mainnet + verified |
+| 3 | Morpho Blue | `flashLoan` | `onMorphoFlashLoan` | No | mainnet verified |
+| 4 | Uniswap V3 pool | `flash` | `uniswapV3FlashCallback` | No | mainnet verified |
+| 5 | Compound V3 Comet | `flashLoan` | `onFlashLoan` | No: mainnet Comet has no flashLoan function | wired for compatible lenders; proof test |
+| 6 | Euler V2 EVault | `flashLoan` | `onFlashLoan` | No | mainnet verified |
+| 7 | Spark pool | `flashLoan` | `executeOperation` | No | mainnet verified |
+| 8 | Uniswap V2 pair | `swap` | `uniswapV2Call` | No | mainnet verified |
+| 9 | Equalizer | `flashLoan` | `onFlashLoan` | No: no mainnet deployment | wired for compatible lenders; proof test |
+| 10 | dYdX Solo Margin | `operate` | `callFunction` | No: every mainnet market is closing | wired for compatible markets; proof test |
+| 11 | Maker DssFlash | `flashLoan` | `onFlashLoan` | No | mainnet verified |
+| 12 | Aave V3 batch | `flashLoan` | `executeOperation` | No | mainnet verified |
+| 13 | Balancer V3 Vault | `unlock` | `onBalancerV3FlashLoan` | No | mainnet verified |
+| 14 | Uniswap V4 PoolManager | `unlock` | `unlockCallback` | No | mainnet verified |
+| 15 | PancakeSwap V2 pair | `swap` | `pancakeCall` | No | mainnet verified |
+| 16 | PancakeSwap V3 pool | `flash` | `pancakeV3FlashCallback` | No | mainnet verified |
+| 17 | DODO pool | `flashLoan` | `DVMFlashLoanCall` | No | mainnet verified |
+| 18 | Fluid (Instadapp) | `flashLoan` | `executeOperation` | No | mainnet verified |
 <!-- providers:end -->
 
-Seven of the eleven exist on Base (1, 2, 3, 4, 5, 6, 8). The four that do not are
-refused by name rather than guessed at; `docs/PROVIDER-AUDIT.md` records the read
-behind each row.
+All eighteen provider ids are wired in `RouteExecutor`. On the Ethereum mainnet fork
+read of 2026-12-21, fifteen families completed a real loan, a zero-profit repayment
+and a positive-profit repayment through the contract (`testFork<Family>ZeroAndPositive`):
+ids 1, 2, 3, 4, 6, 7, 8, 11, 12, 13, 14, 15, 16, 17 and 18. Three families cannot
+complete a mainnet loan today and each has a proof test instead of a silent skip:
+Compound V3 Comet (id 5) has no `flashLoan` on the deployed Comet (`testForkCompoundCometHasNoFlashLoan`),
+dYdX Solo Margin (id 10) has every market flagged closing (`testForkSoloMarginIsMarkedNotLendable`),
+and Equalizer (id 9) has no mainnet deployment (`testForkEqualizerHasNoMainnetDeployment`).
+An unlisted provider address is refused by name (`testForkEveryProviderRefusesAnUnlistedAddress`).
+The Base notes above are history; `docs/PROVIDER-AUDIT.md` and
+`docs/audit/lender-expansion-audit-2026-12-21.md` record the current read.
 
 ## The deployed contracts: mainnet deployed (35/40 readiness), Base not live
 
@@ -115,18 +130,30 @@ behaviour are in [Open items](#open-items).
 | EUL-01 | Euler V2 | [Interacting with vaults](https://docs.euler.finance/build/evk/interacting-with-vaults) | The loan is requested with `flashLoan(amount, data)` and carries no token argument. | `contracts/FlashLiquidator.sol` — `execute` | `testEulerIsRepaidByATransferNotAnAllowance` | met |
 | EUL-02 | Euler V2 | [Interacting with vaults](https://docs.euler.finance/build/evk/interacting-with-vaults) | The vault calls `onFlashLoan(bytes)` on the caller, and only the vault may enter it. | `contracts/FlashLiquidator.sol` — `onFlashLoan` | `testEulerCallbackRefusesAnyOtherAddress` | met |
 | EUL-03 | Euler V2 | [Interacting with vaults](https://docs.euler.finance/build/evk/interacting-with-vaults) | The vault's asset balance must be restored before the callback returns, so the repayment is a transfer and not an approval. | `contracts/FlashLiquidator.sol` — `_settle` | `testEulerIsRepaidByATransferNotAnAllowance` | met |
-| EUL-04 | Euler V2 | [Hooks](https://docs.euler.finance/concepts/advanced/hooks) | A vault hook can add policy or a fee, so a vault with a hook set is refused before anything is borrowed. | `contracts/FlashLiquidator.sol` — `_refuseHookedVault` | `testRefusesAnEulerVaultThatCarriesAHook` | met |
-| EUL-05 | Euler V2 | [Hooks](https://docs.euler.finance/concepts/advanced/hooks) | A hook that cannot be read is a fee that cannot be ruled out, so that vault is refused too. | `contracts/FlashLiquidator.sol` — `_refuseHookedVault` | `testRefusesAnEulerVaultWhoseHookCannotBeRead` | met |
+| EUL-04 | Euler V2 | [Hooks](https://docs.euler.finance/concepts/advanced/hooks) | A vault hook can add policy or a fee; the vault enforces repayment itself, so a hooked vault is accepted and its own code is the guard. | `contracts/FlashLiquidator.sol` — `_settle` | `testHookedEulerVaultWithNoFeeIsAccepted` | met |
+| EUL-05 | Euler V2 | [Hooks](https://docs.euler.finance/concepts/advanced/hooks) | A hook that cannot be read does not refuse a listed lender: the path is lenient and the vault's own repayment check decides. | `contracts/FlashLiquidator.sol` — `_validateRoute` | `testEulerVaultWithUnreadableHookIsAccepted` | met |
 | COM-01 | Compound V3 Comet | [ERC-3156](https://eips.ethereum.org/EIPS/eip-3156) | The loan is requested with `flashLoan(receiver, token, amount, data)`. | `contracts/FlashLiquidator.sol` — `execute` | `testCometIsRepaidByTheERC3156PullAndReturnsTheHash` | met |
 | COM-02 | Compound V3 Comet | [ERC-3156](https://eips.ethereum.org/EIPS/eip-3156) | The callback is `onFlashLoan(initiator, token, amount, fee, data)` and must return `keccak256("ERC3156FlashBorrower.onFlashLoan")`. | `contracts/FlashLiquidator.sol` — `onFlashLoan` | `testCometIsRepaidByTheERC3156PullAndReturnsTheHash` | met |
 | COM-03 | Compound V3 Comet | [ERC-3156](https://eips.ethereum.org/EIPS/eip-3156) | After the callback the lender takes `amount + fee` from the receiver, so the receiver approves exactly that and revokes it. | `contracts/FlashLiquidator.sol` — `_settle` | `testCometIsRepaidByTheERC3156PullAndReturnsTheHash` | met |
-| COM-04 | Compound V3 Comet | [Comet](https://docs.compound.finance/) | Comet lends only its own base token, and the Base Comet lends bridged USDbC, so a native-USDC route is refused as unoffered. | `contracts/FlashLiquidator.sol` — `_checkProviderSize` | `testRefusesAProviderHoldingNoneOfTheAsset` | met |
+| COM-04 | Compound V3 Comet | [Comet](https://docs.compound.finance/) | Comet lends only its own base token, so a route for an asset the lender does not hold is refused as unoffered. | `contracts/FlashLiquidator.sol` — `_checkProviderSize` | `testRefusesAProviderHoldingNoneOfTheAsset` | met |
+| COM-05 | Compound V3 Comet | [Comet](https://docs.compound.finance/) | Comet must expose a flash-loan entry point for id 5 to complete a loan on mainnet. | `contracts/FlashLiquidator.sol` — `_checkProviderSize` | `testForkCompoundCometHasNoFlashLoan` | open |
 | UNI-01 | Uniswap V3 SwapRouter02 | [IV3SwapRouter](https://github.com/Uniswap/swap-router-contracts/blob/main/contracts/interfaces/IV3SwapRouter.sol) | The swap is `exactInput` with `path`, `recipient`, `amountIn` and `amountOutMinimum`. | `contracts/FlashLiquidator.sol` — `_swapCollateral` | `testProfitRoutedToOwnerAndLoanRepaid` | met |
 | UNI-02 | Uniswap V3 SwapRouter02 | [IV3SwapRouter](https://github.com/Uniswap/swap-router-contracts/blob/main/contracts/interfaces/IV3SwapRouter.sol) | `ExactInputParams` has no deadline, so a deadline must be carried by `multicall(uint256, bytes[])`. | `contracts/FlashLiquidator.sol` — `_swapCollateral` | `testDeadlineReachesTheRouter` | met |
 | UNI-03 | Uniswap V3 SwapRouter02 | [Multi-hop swapping](https://developers.uniswap.org/docs/protocols/v3/guides/swapping/multi-hop-swapping) | The path is packed as token, fee, token, and chained token, fee, token again for each hop. | `src/flash.ts` — `swapPathFor` | `tests/flash.test.ts :: encodes a single-hop path as 43 bytes` | met |
 | UNI-04 | Uniswap V3 SwapRouter02 | [SwapRouter](https://docs.uniswap.org/contracts/v3/reference/periphery/SwapRouter) | The router pulls `amountIn` from the caller, so the caller approves it and revokes what the route did not spend. | `contracts/FlashLiquidator.sol` — `_swapCollateral` | `testRouterAllowanceIsZeroWhenTheRouteUnderPulls` | met |
 | UNI-05 | Uniswap V3 SwapRouter02 | [SwapRouter](https://docs.uniswap.org/contracts/v3/reference/periphery/SwapRouter) | `amountOutMinimum` reverts the swap when the output is lower, so the loan plus the owner's floor is passed as that minimum. | `contracts/FlashLiquidator.sol` — `_swapCollateral` | `testMinOutRevertRollsBackEverything` | met |
 | UNI-06 | Uniswap V3 SwapRouter02 | [IV3SwapRouter](https://github.com/Uniswap/swap-router-contracts/blob/main/contracts/interfaces/IV3SwapRouter.sol) | A Uniswap V4 route cannot be expressed: the owner allowlists a packed V3 path, and `SwapRouter02.exactInput` cannot reach a V4 PoolManager. | `contracts/FlashLiquidator.sol` — `_swapCollateral` | `testSwapTargetNotAllowedIsRefused` | open |
+| AAB-01 | Aave V3 flash loan | [Flash loans](https://aave.com/docs/aave-v3/guides/flash-loans) | The batch entry point `flashLoan` calls `executeOperation` with arrays and the same approval and repayment rule as `flashLoanSimple`. | `contracts/FlashLiquidator.sol` — `_settle` | `testForkAaveBatchZeroAndPositive` | met |
+| BLV-01 | Balancer V3 Vault | [Flash loans](https://docs.balancer.fi/concepts/vault/flash-loans.html) | The Vault's `unlock` calls `onBalancerV3FlashLoan`; the borrower sends tokens with `sendTo`, runs the route, repays by transfer and settles the Vault's balance. | `contracts/FlashLiquidator.sol` — `onBalancerV3FlashLoan` | `testForkBalancerV3ZeroAndPositive` | met |
+| UNI-07 | Uniswap V3 pool | [Flash integrations](https://developers.uniswap.org/contracts/v3/guides/flash-integrations/inheritance-constructors) | A V3 pool calls `uniswapV3FlashCallback` with fee0 and fee1; the borrower repays the pool by the end of the call. | `contracts/FlashLiquidator.sol` — `_settle` | `testForkUniV3FlashZeroAndPositive` | met |
+| UNI-08 | Uniswap V4 PoolManager | [Flash accounting](https://developers.uniswap.org/contracts/v4/concepts/flash-accounting) | A V4 flash loan takes tokens in `unlockCallback` and settles them with `sync`, transfer and `settle` so every delta nets to zero. | `contracts/FlashLiquidator.sol` — `unlockCallback` | `testForkUniswapV4FlashZeroAndPositive` | met |
+| UNI-09 | Uniswap V2 pair | [Flash swaps](https://docs.uniswap.org/contracts/v2/guides/smart-contract-integration/using-flash-swaps) | A V2 pair pays out then calls `uniswapV2Call`; the borrower repays principal plus the pair fee before the k check, and an unset fee uses the 30 bps default. | `contracts/FlashLiquidator.sol` — `_v2Fee` | `testForkUniV2FlashSwapZeroAndPositive` | met |
+| PAN-01 | PancakeSwap V2 pair | [PancakeSwap docs](https://docs.pancakeswap.finance/) | A Pancake V2 pair pays out then calls `pancakeCall`; repayment includes the 25 bps default fee when no owner override is set. | `contracts/FlashLiquidator.sol` — `_v2Callback` | `testForkPancakeV2FlashSwapZeroAndPositive` | met |
+| PAN-02 | PancakeSwap V3 pool | [PancakeSwap docs](https://docs.pancakeswap.finance/) | A Pancake V3 pool calls `pancakeV3FlashCallback` with fee0 and fee1, and the borrower repays the pool before the callback returns. | `contracts/FlashLiquidator.sol` — `pancakeV3FlashCallback` | `testForkPancakeV3FlashZeroAndPositive` | met |
+| DOD-01 | DODO pool | [Flash loan](https://docs.dodoex.io/en/developer/contracts/dodo-v1-v2/guides/flash-loan) | A DODO pool calls `DVMFlashLoanCall` (or the DPP/DSP variant) and accepts repayment of the borrowed base or quote amount in the callback. | `contracts/FlashLiquidator.sol` — `_dodoFlashLoan` | `testForkDodoZeroAndPositive` | met |
+| FLU-01 | Fluid (Instadapp) | [Fluid docs](https://docs.fluid.instadapp.io/) | The Fluid/Instadapp aggregator calls `executeOperation` and passes the fee to the receiver, which repays the aggregator at settlement. | `contracts/FlashLiquidator.sol` — `executeOperation` | `testForkFluidInstadappZeroAndPositive` | met |
+| DSS-01 | Maker DssFlash | [Dai flash mint](https://developers.skyeco.com/protocol/liquidity/dai-flash-mint/) | DssFlash calls ERC-3156 `onFlashLoan` with the toll as the fee; the receiver approves `amount + fee` and returns the callback hash. | `contracts/FlashLiquidator.sol` — `onFlashLoan` | `testForkDssFlashZeroAndPositive` | met |
+| SPK-01 | Spark pool | [Flash loans](https://docs.spark.finance/dev/sparklend/features/flash-loans) | The Spark pool calls `executeOperation` with premiums and pulls `amount + premium` through the allowance after the callback. | `contracts/FlashLiquidator.sol` — `executeOperation` | `testForkSparkZeroAndPositive` | met |
 <!-- requirements:end -->
 
 ## Open items
@@ -138,13 +165,14 @@ which is the part an operator has to be able to rely on.
 | ID | Why it cannot be met in code | Safe behaviour |
 | --- | --- | --- |
 | UNI-06 | The live contract is V3-only. `setPathAllowed(bytes)` stores a hash of a packed V3 path, and `SwapRouter02.exactInput` has no route to a Uniswap V4 `PoolManager`, so a V4 venue cannot be reached by this contract at any fee, allowlisting or operator choice. `RouteExecutor` does reach V4 legs, but it cannot liquidate. | A V4 route is not attempted on the liquidator. The swap target is owner-allowlisted, so the only callable venue is `SwapRouter02`; `testSwapTargetNotAllowedIsRefused` proves a revoked target stops the swap. A V4 liquidation needs a new contract, not a new path. |
+| COM-05 | The Compound V3 Comet deployed for Ethereum mainnet and the Base cUSDC Comet expose no `flashLoan`, `flashFee` or `maxFlashLoan` in their Comet implementation; calls revert empty. Id 5 stays wired for Comet-compatible ERC-3156 lenders, not for today's Comet. | No Comet route is attempted; `testForkCompoundCometHasNoFlashLoan` proves the absence before any funds move. |
 <!-- open:end -->
 
 ## How this stays true
 
 | Check | What it proves |
 | --- | --- |
-| `npm run check:liquidation` | Every row's anchor exists, its named test exists, each lender group and each of the eleven provider ids is covered, the live address is the one in the spec, and every document link is https |
+| `npm run check:liquidation` | Every row's anchor exists, its named test exists, each lender group and each of the eighteen provider ids is covered, the live address is the one in the spec, and every document link is https |
 | `npm run check:spec` | Every address in this page is in `spec/keeper.spec.json`, and the generated pages are fresh |
 | `npm run test:contract` | The offline Solidity suites, including every test named above |
 | `npm run test:fork` | The fork suites, which need `FORK_RPC_URL`; without it they report SKIPPED, never PASS |

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { RouteExecutor } from "../FlashLiquidator.sol";
+import { RouteExecutor, RouteExecutorBase } from "../FlashLiquidator.sol";
 
 /// Eleven flash-loan families through one entry point, without a fork.
 ///
@@ -514,7 +514,67 @@ contract MockComet {
     }
 }
 
+interface VmProviders {
+    function deal(address who, uint256 amount) external;
+    function txGasPrice(uint256 gasPrice) external;
+    function prank(address sender) external;
+}
+
+/// Euler-shaped lender that attempts a re-entrant `execute` before its callback.
+/// With the transient lock in place the inner call fails with `Reentrancy` and
+/// the outer loan still settles; with the lock removed the inner call gets past
+/// the lock and the test sees the wrong refusal.
+contract MockReentrantEuler {
+    MockToken public immutable token;
+    bytes public reenterCall;
+    bool public reenterOk;
+    bytes4 public reenterSelector;
+    bool public balanceRestored;
+
+    constructor(MockToken token_) {
+        token = token_;
+    }
+
+    function setReenter(bytes calldata data) external {
+        reenterCall = data;
+    }
+
+    function flashLoan(uint256 amount, bytes calldata data) external {
+        uint256 before = token.balanceOf(address(this));
+        token.transfer(msg.sender, amount);
+        if (reenterCall.length > 0) {
+            bytes memory callData = reenterCall;
+            reenterCall = "";
+            (bool ok, bytes memory ret) = msg.sender.call(callData);
+            reenterOk = ok;
+            if (ret.length >= 4) {
+                bytes4 sel;
+                assembly {
+                    sel := mload(add(ret, 32))
+                }
+                reenterSelector = sel;
+            }
+        }
+        (bool cbOk, bytes memory cbRet) = msg.sender.call(abi.encodeWithSignature("onFlashLoan(bytes)", data));
+        if (!cbOk) {
+            assembly {
+                revert(add(cbRet, 32), mload(cbRet))
+            }
+        }
+        require(token.balanceOf(address(this)) >= before, "euler balance not restored");
+        balanceRestored = true;
+    }
+}
+
+/// A lender that returns without ever calling back. The executor must revert,
+/// not leave a live pending hash behind.
+contract MockSilentEuler {
+    function flashLoan(uint256, bytes calldata) external {}
+}
+
 contract RouteExecutorProvidersTest {
+    VmProviders internal constant vm = VmProviders(0x7109709ECfa91a80626fF3989D68f67F5b1DD12D);
+
     uint8 internal constant AAVE = 1;
     uint8 internal constant BALANCER = 2;
     uint8 internal constant MORPHO = 3;
@@ -526,6 +586,13 @@ contract RouteExecutorProvidersTest {
     uint8 internal constant EQUALIZER = 9;
     uint8 internal constant SOLO = 10;
     uint8 internal constant DSS = 11;
+    uint8 internal constant AAVE_BATCH = 12;
+    uint8 internal constant BALANCER_V3 = 13;
+    uint8 internal constant UNI_V4 = 14;
+    uint8 internal constant PANCAKE_V2 = 15;
+    uint8 internal constant PANCAKE_V3 = 16;
+    uint8 internal constant DODO = 17;
+    uint8 internal constant FLUID = 18;
 
     address internal constant V3_FACTORY_STAND_IN = address(0xEEEE);
     address internal constant POOL_MANAGER_STAND_IN = address(0xDDDD);
@@ -553,13 +620,16 @@ contract RouteExecutorProvidersTest {
             address(new MockOracle()),
             0
         );
+        ownerContract.call(
+            address(executor), abi.encodeWithSignature("setMaxGasPrice(uint256)", type(uint256).max)
+        );
         _allowListLegs(executor);
     }
 
     /// The two V4 legs every route here uses are on the owner's list. Without this
     /// the allowlist itself refuses the route, which is the point of test 8 below.
     function _allowListLegs(RouteExecutor target) internal {
-        RouteExecutor.Leg[] memory legs = _legs();
+        RouteExecutorBase.Leg[] memory legs = _legs();
         ownerContract.call(
             address(target),
             abi.encodeWithSignature("setAllowedV4Pool(bytes32,bool)", target.v4KeyHash(legs[0]), true)
@@ -572,9 +642,9 @@ contract RouteExecutorProvidersTest {
 
     /// Two V4 legs through no venue, only to pass route validation: the size check
     /// and the provider dispatch run before any leg does.
-    function _legs() internal view returns (RouteExecutor.Leg[] memory legs) {
-        legs = new RouteExecutor.Leg[](2);
-        legs[0] = RouteExecutor.Leg({
+    function _legs() internal view returns (RouteExecutorBase.Leg[] memory legs) {
+        legs = new RouteExecutorBase.Leg[](2);
+        legs[0] = RouteExecutorBase.Leg({
             kind: 2,
             tokenIn: address(asset),
             tokenOut: address(other),
@@ -585,7 +655,7 @@ contract RouteExecutorProvidersTest {
             zeroForOne: true,
             sqrtPriceLimitX96: 1
         });
-        legs[1] = RouteExecutor.Leg({
+        legs[1] = RouteExecutorBase.Leg({
             kind: 2,
             tokenIn: address(other),
             tokenOut: address(asset),
@@ -601,9 +671,9 @@ contract RouteExecutorProvidersTest {
     function _route(uint8 provider, address providerAddress, uint256 amount)
         internal
         view
-        returns (RouteExecutor.Route memory)
+        returns (RouteExecutorBase.Route memory)
     {
-        return RouteExecutor.Route({
+        return RouteExecutorBase.Route({
             provider: provider,
             providerAddress: providerAddress,
             asset: address(asset),
@@ -615,11 +685,11 @@ contract RouteExecutorProvidersTest {
         });
     }
 
-    function _expectSelector(RouteExecutor.Route memory route, bytes4 selector, string memory why) internal {
+    function _expectSelector(RouteExecutorBase.Route memory route, bytes4 selector, string memory why) internal {
         _expectSelectorOn(executor, route, selector, why);
     }
 
-    function _expectSelectorOn(RouteExecutor target, RouteExecutor.Route memory route, bytes4 selector, string memory why)
+    function _expectSelectorOn(RouteExecutor target, RouteExecutorBase.Route memory route, bytes4 selector, string memory why)
         internal
     {
         try target.execute(route) {
@@ -632,48 +702,54 @@ contract RouteExecutorProvidersTest {
 
     // --- 1. ids ---------------------------------------------------------------
 
-    function testRefusesIdZeroAndIdTwelve() public {
-        _expectSelector(_route(0, address(lender), 1), RouteExecutor.UnknownProvider.selector, "id 0");
-        _expectSelector(_route(12, address(lender), 1), RouteExecutor.UnknownProvider.selector, "id 12");
+    function testRefusesIdZeroAndIdNineteen() public {
+        _expectSelector(_route(0, address(lender), 1), RouteExecutorBase.UnknownProvider.selector, "id 0");
+        _expectSelector(_route(19, address(lender), 1), RouteExecutorBase.UnknownProvider.selector, "id 19");
     }
 
-    function testRefusesSoloByIdName() public {
-        _expectSelector(_route(SOLO, address(lender), 1), RouteExecutor.UnsupportedProvider.selector, "Solo");
+    function testRefusesSoloAtACodeLessAddress() public {
+        _expectSelector(_route(SOLO, address(0xDEAD), 1), RouteExecutorBase.ProviderHasNoCode.selector, "Solo");
     }
 
     // --- 2. code -------------------------------------------------------------
 
     function testRefusesEveryProviderWithoutCode() public {
-        uint8[6] memory ids = [COMPOUND, EULER, SPARK, UNI_V2, EQUALIZER, DSS];
+        uint8[12] memory ids = [COMPOUND, EULER, SPARK, UNI_V2, EQUALIZER, DSS, BALANCER_V3, PANCAKE_V2, PANCAKE_V3, DODO, FLUID, SOLO];
         for (uint256 i = 0; i < ids.length; i++) {
             _expectSelector(
-                _route(ids[i], address(0xDEAD), 1), RouteExecutor.ProviderHasNoCode.selector, "no code"
+                _route(ids[i], address(0xDEAD), 1), RouteExecutorBase.ProviderHasNoCode.selector, "no code"
             );
         }
+        // The two fixed providers without code at their constructor addresses are
+        // refused too, naming the fixed address rather than the route's zero.
+        _expectSelector(_route(AAVE_BATCH, address(0), 1), RouteExecutorBase.ProviderHasNoCode.selector, "Aave batch");
+        _expectSelector(_route(UNI_V4, address(0), 1), RouteExecutorBase.ProviderHasNoCode.selector, "V4 flash");
     }
 
     function testRefusesZeroProviderAddress() public {
-        _expectSelector(_route(COMPOUND, address(0), 1), RouteExecutor.ZeroAddress.selector, "zero provider");
+        _expectSelector(_route(COMPOUND, address(0), 1), RouteExecutorBase.ZeroAddress.selector, "zero provider");
     }
 
     // --- 3. an immutable provider cannot be re-pointed ------------------------
 
     function testRefusesAForeignAddressForAnImmutableProvider() public {
-        _expectSelector(_route(AAVE, address(lender), 1), RouteExecutor.ProviderMismatch.selector, "Aave");
-        _expectSelector(_route(BALANCER, address(lender), 1), RouteExecutor.ProviderMismatch.selector, "Balancer");
-        _expectSelector(_route(MORPHO, address(lender), 1), RouteExecutor.ProviderMismatch.selector, "Morpho");
+        _expectSelector(_route(AAVE, address(lender), 1), RouteExecutorBase.ProviderMismatch.selector, "Aave");
+        _expectSelector(_route(BALANCER, address(lender), 1), RouteExecutorBase.ProviderMismatch.selector, "Balancer");
+        _expectSelector(_route(MORPHO, address(lender), 1), RouteExecutorBase.ProviderMismatch.selector, "Morpho");
+        _expectSelector(_route(AAVE_BATCH, address(lender), 1), RouteExecutorBase.ProviderMismatch.selector, "Aave batch");
+        _expectSelector(_route(UNI_V4, address(lender), 1), RouteExecutorBase.ProviderMismatch.selector, "V4 flash");
     }
 
     // --- 6. size -------------------------------------------------------------
 
     function testRefusesAProviderHoldingNoneOfTheAsset() public {
-        _expectSelector(_route(COMPOUND, address(lender), 1), RouteExecutor.AssetNotOffered.selector, "empty");
+        _expectSelector(_route(COMPOUND, address(lender), 1), RouteExecutorBase.AssetNotOffered.selector, "empty");
     }
 
     function testRefusesAnAmountAboveTheProviderBalance() public {
         asset.mint(address(lender), 5);
         _expectSelector(
-            _route(COMPOUND, address(lender), 10), RouteExecutor.AmountAboveProviderSize.selector, "too big"
+            _route(COMPOUND, address(lender), 10), RouteExecutorBase.AmountAboveProviderSize.selector, "too big"
         );
     }
 
@@ -681,6 +757,13 @@ contract RouteExecutorProvidersTest {
 
     function testEveryCallbackRefusesAStranger() public {
         bytes memory data = abi.encode(_route(COMPOUND, address(lender), 1));
+        _expectCallbackOn(abi.encodeWithSignature("onBalancerV3FlashLoan(bytes)", data), "Balancer V3");
+        _expectCallbackOn(abi.encodeWithSignature("pancakeV3FlashCallback(uint256,uint256,bytes)", 0, 0, data), "Pancake V3");
+        _expectCallbackOn(abi.encodeWithSignature("pancakeCall(address,uint256,uint256,bytes)", address(this), 1, 0, data), "Pancake V2");
+        _expectCallbackOn(abi.encodeWithSignature("DVMFlashLoanCall(address,uint256,uint256,bytes)", address(this), 1, 0, data), "DVM");
+        _expectCallbackOn(abi.encodeWithSignature("DPPFlashLoanCall(address,uint256,uint256,bytes)", address(this), 1, 0, data), "DPP");
+        _expectCallbackOn(abi.encodeWithSignature("DSPFlashLoanCall(address,uint256,uint256,bytes)", address(this), 1, 0, data), "DSP");
+        _expectCallbackOn(abi.encodeWithSignature("callFunction(address,(address,uint256),bytes)", address(this), address(this), 0, data), "Solo");
 
         _expectCallbackOn(
             abi.encodeWithSignature(
@@ -754,7 +837,7 @@ contract RouteExecutorProvidersTest {
 
     function _expectCallback(bool ok, bytes memory ret, string memory why) internal pure {
         require(!ok, why);
-        require(ret.length >= 4 && bytes4(ret) == RouteExecutor.NotProvider.selector, why);
+        require(ret.length >= 4 && bytes4(ret) == RouteExecutorBase.NotProvider.selector, why);
     }
 
     // --- 7. the V2 fee --------------------------------------------------------
@@ -784,7 +867,7 @@ contract RouteExecutorProvidersTest {
         MockV3Pool pool = new MockV3Pool(asset, address(asset), address(other), V3_FACTORY_STAND_IN);
         asset.mint(address(pool), 10);
         _expectSelector(
-            _route(UNI_V3, address(pool), 1), RouteExecutor.PoolNotAllowed.selector, "unlisted V3 pool lent"
+            _route(UNI_V3, address(pool), 1), RouteExecutorBase.PoolNotAllowed.selector, "unlisted V3 pool lent"
         );
     }
 
@@ -797,17 +880,17 @@ contract RouteExecutorProvidersTest {
         ownerContract.call(
             address(executor), abi.encodeWithSignature("setAllowedPool(address,bool)", address(pool), true)
         );
-        _expectSelector(_route(UNI_V3, address(pool), 1), RouteExecutor.BadPool.selector, "a foreign factory lent");
+        _expectSelector(_route(UNI_V3, address(pool), 1), RouteExecutorBase.BadPool.selector, "a foreign factory lent");
     }
 
     /// A V4 leg whose key is not on the list is refused by its key hash.
     function testRefusesAV4PoolThatIsNotAllowed() public {
-        RouteExecutor.Leg[] memory legs = _legs();
+        RouteExecutorBase.Leg[] memory legs = _legs();
         ownerContract.call(
             address(executor),
             abi.encodeWithSignature("setAllowedV4Pool(bytes32,bool)", executor.v4KeyHash(legs[1]), false)
         );
-        _expectSelector(_route(COMPOUND, address(lender), 1), RouteExecutor.PoolKeyNotAllowed.selector, "V4 key");
+        _expectSelector(_route(COMPOUND, address(lender), 1), RouteExecutorBase.PoolKeyNotAllowed.selector, "V4 key");
     }
 
     /// The owner can revoke a target, and then no V4 leg runs at all.
@@ -815,7 +898,7 @@ contract RouteExecutorProvidersTest {
         ownerContract.call(
             address(executor), abi.encodeWithSignature("setSwapTarget(address,bool)", POOL_MANAGER_STAND_IN, false)
         );
-        _expectSelector(_route(COMPOUND, address(lender), 1), RouteExecutor.TargetNotAllowed.selector, "target");
+        _expectSelector(_route(COMPOUND, address(lender), 1), RouteExecutorBase.TargetNotAllowed.selector, "target");
     }
 
     /// An exact-input swap must owe the pool on the input side. A delta with the
@@ -843,18 +926,21 @@ contract RouteExecutorProvidersTest {
         ownerContract.call(
             address(target), abi.encodeWithSignature("setMaxLoan(address,uint256)", address(asset), 1_000)
         );
+        ownerContract.call(
+            address(target), abi.encodeWithSignature("setMaxGasPrice(uint256)", type(uint256).max)
+        );
         asset.mint(address(flashLender), 1_000);
         manager.setSwapDelta(100, 100);
         other.mint(address(manager), 100); // the manager can pay the output the delta claims
 
-        RouteExecutor.Leg[] memory legs = _legs();
+        RouteExecutorBase.Leg[] memory legs = _legs();
         for (uint256 i = 0; i < legs.length; i++) {
             ownerContract.call(
                 address(target), abi.encodeWithSignature("setAllowedV4Pool(bytes32,bool)", target.v4KeyHash(legs[i]), true)
             );
         }
 
-        RouteExecutor.Route memory route = RouteExecutor.Route({
+        RouteExecutorBase.Route memory route = RouteExecutorBase.Route({
             provider: COMPOUND,
             providerAddress: address(flashLender),
             asset: address(asset),
@@ -865,7 +951,7 @@ contract RouteExecutorProvidersTest {
             legs: legs
         });
 
-        _expectSelectorOn(target, route, RouteExecutor.BadLegs.selector, "a positive input delta was accepted");
+        _expectSelectorOn(target, route, RouteExecutorBase.BadLegs.selector, "a positive input delta was accepted");
     }
 
     // --- 9. Morpho is repaid by an allowance ---------------------------------
@@ -900,6 +986,9 @@ contract RouteExecutorProvidersTest {
 
         ownerContract.call(address(target), abi.encodeWithSignature("setMaxLoan(address,uint256)", address(token), 1_000));
         ownerContract.call(
+            address(target), abi.encodeWithSignature("setMaxGasPrice(uint256)", type(uint256).max)
+        );
+        ownerContract.call(
             address(target), abi.encodeWithSignature("setAllowedPool(address,bool)", address(pool), true)
         );
         ownerContract.call(
@@ -911,8 +1000,8 @@ contract RouteExecutorProvidersTest {
         // `token` for `mid`, so the router needs 100 mid to deliver.
         mid.mint(address(router), 100);
 
-        RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](2);
-        legs[0] = RouteExecutor.Leg({
+        RouteExecutorBase.Leg[] memory legs = new RouteExecutorBase.Leg[](2);
+        legs[0] = RouteExecutorBase.Leg({
             kind: 1,
             tokenIn: address(token),
             tokenOut: address(mid),
@@ -923,7 +1012,7 @@ contract RouteExecutorProvidersTest {
             zeroForOne: false,
             sqrtPriceLimitX96: 0
         });
-        legs[1] = RouteExecutor.Leg({
+        legs[1] = RouteExecutorBase.Leg({
             kind: 1,
             tokenIn: address(mid),
             tokenOut: address(token),
@@ -936,7 +1025,7 @@ contract RouteExecutorProvidersTest {
         });
 
         target.execute(
-            RouteExecutor.Route({
+            RouteExecutorBase.Route({
                 provider: MORPHO,
                 providerAddress: address(0),
                 asset: address(token),
@@ -995,6 +1084,9 @@ contract RouteExecutorProvidersTest {
             address(h.executor), abi.encodeWithSignature("setMaxLoan(address,uint256)", address(h.token), type(uint256).max)
         );
         ownerContract.call(
+            address(h.executor), abi.encodeWithSignature("setMaxGasPrice(uint256)", type(uint256).max)
+        );
+        ownerContract.call(
             address(h.executor), abi.encodeWithSignature("setAllowedPool(address,bool)", address(h.pool), true)
         );
         ownerContract.call(
@@ -1008,10 +1100,10 @@ contract RouteExecutorProvidersTest {
     function _twoLegRoute(LenderHarness memory h, uint8 provider, address providerAddress, uint256 amount)
         internal
         view
-        returns (RouteExecutor.Route memory)
+        returns (RouteExecutorBase.Route memory)
     {
-        RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](2);
-        legs[0] = RouteExecutor.Leg({
+        RouteExecutorBase.Leg[] memory legs = new RouteExecutorBase.Leg[](2);
+        legs[0] = RouteExecutorBase.Leg({
             kind: 1,
             tokenIn: address(h.token),
             tokenOut: address(h.mid),
@@ -1022,7 +1114,7 @@ contract RouteExecutorProvidersTest {
             zeroForOne: false,
             sqrtPriceLimitX96: 0
         });
-        legs[1] = RouteExecutor.Leg({
+        legs[1] = RouteExecutorBase.Leg({
             kind: 1,
             tokenIn: address(h.mid),
             tokenOut: address(h.token),
@@ -1033,7 +1125,7 @@ contract RouteExecutorProvidersTest {
             zeroForOne: false,
             sqrtPriceLimitX96: 0
         });
-        return RouteExecutor.Route({
+        return RouteExecutorBase.Route({
             provider: provider,
             providerAddress: providerAddress,
             asset: address(h.token),
@@ -1077,30 +1169,31 @@ contract RouteExecutorProvidersTest {
         require(h.token.balanceOf(address(vault)) == 100 ether, "the vault ended with a different balance");
     }
 
-    /// A vault hook can add a fee to a flash loan, so a hooked vault is refused
-    /// before anything is borrowed.
-    function testRefusesAnEulerVaultThatCarriesAHook() public {
+    /// Lenient acceptance: a vault that carries a hook but charges no fee is a
+    /// valid listed lender and must still work. Refusing it only because the fee
+    /// field could not be read would drop a usable lender.
+    function testHookedEulerVaultWithNoFeeIsAccepted() public {
         LenderHarness memory h = _venue(10_000);
         MockEulerVault vault = new MockEulerVault(h.token);
         vault.setHook(address(0xBAD));
         _wire(h, address(0xAAAA), address(0xBBBB), address(0xCCCC));
+        h.token.mint(address(vault), 100 ether);
 
-        _expectSelectorOn(
-            h.executor, _twoLegRoute(h, EULER, address(vault), 1), RouteExecutor.HookConfigured.selector, "hooked vault"
-        );
+        h.executor.execute(_twoLegRoute(h, EULER, address(vault), 100 ether));
+        require(vault.balanceRestored(), "the hooked vault's balance was not restored");
     }
 
-    /// A vault whose hook cannot be read is refused too: an unreadable hook is a
-    /// fee that cannot be ruled out.
-    function testRefusesAnEulerVaultWhoseHookCannotBeRead() public {
+    /// A vault whose hook getter is unreadable is still accepted: the vault
+    /// itself enforces repayment, so a fee it charges reverts there, not here.
+    function testEulerVaultWithUnreadableHookIsAccepted() public {
         LenderHarness memory h = _venue(10_000);
         MockEulerVault vault = new MockEulerVault(h.token);
         vault.setHookUnreadable(true);
         _wire(h, address(0xAAAA), address(0xBBBB), address(0xCCCC));
+        h.token.mint(address(vault), 100 ether);
 
-        _expectSelectorOn(
-            h.executor, _twoLegRoute(h, EULER, address(vault), 1), RouteExecutor.HookUnreadable.selector, "unreadable hook"
-        );
+        h.executor.execute(_twoLegRoute(h, EULER, address(vault), 100 ether));
+        require(vault.balanceRestored(), "the vault's balance was not restored");
     }
 
     /// Comet is ERC-3156: the callback must return
@@ -1118,5 +1211,138 @@ contract RouteExecutorProvidersTest {
         require(comet.pulled() == 100 ether, "Comet pulled something other than the amount");
         require(comet.allowanceSeen() == 100 ether, "the allowance was not exactly the loan");
         require(h.token.allowance(address(h.executor), address(comet)) == 0, "the Comet allowance outlived the loan");
+    }
+
+    receive() external payable {}
+
+    // --- Audit fixes: gas cap, loan cap, rescue, unlock binding, reentrancy ----
+
+    function testGasCapBlocksUnsetAndAboveCapButSettlesAtTheCap() public {
+        LenderHarness memory h = _venue(10_600);
+        MockEulerVault vault = new MockEulerVault(h.token);
+        _wire(h, address(0xAAAA), address(0xBBBB), address(0xCCCC));
+        h.token.mint(address(vault), 100 ether);
+        RouteExecutorBase.Route memory route = _twoLegRoute(h, EULER, address(vault), 100 ether);
+
+        ownerContract.call(address(h.executor), abi.encodeWithSignature("setMaxGasPrice(uint256)", 0));
+        _expectSelectorOn(h.executor, route, RouteExecutorBase.GasCapUnset.selector, "unset gas cap");
+
+        ownerContract.call(address(h.executor), abi.encodeWithSignature("setMaxGasPrice(uint256)", 100));
+        vm.txGasPrice(101);
+        _expectSelectorOn(h.executor, route, RouteExecutorBase.GasPriceAboveCap.selector, "gas above cap");
+        require(h.token.balanceOf(address(ownerContract)) == 0, "owner was paid above the gas cap");
+
+        vm.txGasPrice(100);
+        uint256 beforeOwner = h.token.balanceOf(address(ownerContract));
+        h.executor.execute(route);
+        uint256 out1 = (100 ether * 10_600) / 10_000;
+        uint256 out2 = (out1 * 10_600) / 10_000;
+        require(h.token.balanceOf(address(ownerContract)) == beforeOwner + out2 - 100 ether, "call at cap did not pay");
+        vm.txGasPrice(0);
+    }
+
+    function testMaxLoanCapBlocksAboveCapAndSettlesAtTheCap() public {
+        LenderHarness memory h = _venue(10_600);
+        MockEulerVault vault = new MockEulerVault(h.token);
+        _wire(h, address(0xAAAA), address(0xBBBB), address(0xCCCC));
+        h.token.mint(address(vault), 1_000 ether);
+        ownerContract.call(address(h.executor), abi.encodeWithSignature("setMaxLoan(address,uint256)", address(h.token), 100 ether));
+        RouteExecutorBase.Route memory route = _twoLegRoute(h, EULER, address(vault), 100 ether);
+
+        uint256 beforeOwner = h.token.balanceOf(address(ownerContract));
+        h.executor.execute(route);
+        uint256 out1 = (100 ether * 10_600) / 10_000;
+        uint256 out2 = (out1 * 10_600) / 10_000;
+        require(h.token.balanceOf(address(ownerContract)) == beforeOwner + out2 - 100 ether, "call at cap did not pay");
+        uint256 afterOwner = h.token.balanceOf(address(ownerContract));
+
+        RouteExecutorBase.Route memory over = _twoLegRoute(h, EULER, address(vault), 100 ether + 1);
+        _expectSelectorOn(h.executor, over, RouteExecutorBase.AboveTradeCap.selector, "cap did not block");
+        require(h.token.balanceOf(address(ownerContract)) == afterOwner, "owner paid on a refused cap");
+        require(h.token.balanceOf(address(vault)) == 1_000 ether, "vault changed on a refused cap");
+    }
+
+    function testRescueCoversEthAndTokensForOwnerWhilePaused() public {
+        vm.deal(address(executor), 2 ether);
+        asset.mint(address(executor), 50 ether);
+
+        (bool ok, bytes memory ret) = address(executor).call(
+            abi.encodeWithSelector(RouteExecutor.rescueETH.selector, address(this), 1 ether)
+        );
+        require(!ok && bytes4(ret) == RouteExecutorBase.NotOwner.selector, "a stranger rescued ETH");
+        (ok, ret) = address(executor).call(
+            abi.encodeWithSelector(RouteExecutor.rescueToken.selector, address(asset), address(this), 1)
+        );
+        require(!ok && bytes4(ret) == RouteExecutorBase.NotOwner.selector, "a stranger rescued tokens");
+
+        ownerContract.call(address(executor), abi.encodeWithSignature("setPaused(bool)", true));
+        vm.prank(address(ownerContract));
+        (ok, ret) = address(executor).call(abi.encodeWithSignature("rescueETH(address,uint256)", address(this), 0));
+        require(!ok && bytes4(ret) == RouteExecutorBase.NothingToRescue.selector, "zero rescue accepted");
+        vm.prank(address(ownerContract));
+        (ok, ret) = address(executor).call(abi.encodeWithSignature("rescueETH(address,uint256)", address(this), 3 ether));
+        require(!ok && bytes4(ret) == RouteExecutorBase.NothingToRescue.selector, "over-balance rescue accepted");
+
+        uint256 beforeEth = address(this).balance;
+        vm.prank(address(ownerContract));
+        (ok,) = address(executor).call(abi.encodeWithSignature("rescueETH(address,uint256)", address(this), 1 ether));
+        require(ok, "owner rescueETH failed while paused");
+        require(address(this).balance == beforeEth + 1 ether, "owner did not receive ETH");
+        require(address(executor).balance == 1 ether, "executor kept the wrong ETH balance");
+
+        vm.prank(address(ownerContract));
+        (ok,) = address(executor).call(
+            abi.encodeWithSignature("rescueToken(address,address,uint256)", address(asset), address(this), 50 ether)
+        );
+        require(ok, "owner rescueToken failed while paused");
+        require(asset.balanceOf(address(this)) == 50 ether, "owner did not receive tokens");
+        require(asset.balanceOf(address(executor)) == 0, "executor kept the rescued tokens");
+        ownerContract.call(address(executor), abi.encodeWithSignature("setPaused(bool)", false));
+    }
+
+    function testUnlockCallbackRefusesUnboundAndPaused() public {
+        bytes memory data = abi.encode(uint256(1));
+        vm.prank(POOL_MANAGER_STAND_IN);
+        (bool ok, bytes memory ret) = address(executor).call(abi.encodeWithSignature("unlockCallback(bytes)", data));
+        require(!ok && bytes4(ret) == RouteExecutorBase.NotPending.selector, "an unbound unlock was accepted");
+
+        ownerContract.call(address(executor), abi.encodeWithSignature("setPaused(bool)", true));
+        vm.prank(POOL_MANAGER_STAND_IN);
+        (ok, ret) = address(executor).call(abi.encodeWithSignature("unlockCallback(bytes)", data));
+        require(!ok && bytes4(ret) == RouteExecutorBase.Paused.selector, "a paused unlock was accepted");
+        require(executor.paused(), "the pause did not stick");
+    }
+
+    function testReentrantExecuteIsRefusedAndProfitIsPaidOnce() public {
+        LenderHarness memory h = _venue(10_600);
+        MockReentrantEuler reentrantLender = new MockReentrantEuler(h.token);
+        _wire(h, address(0xAAAA), address(0xBBBB), address(0xCCCC));
+        h.token.mint(address(reentrantLender), 100 ether);
+        RouteExecutorBase.Route memory route = _twoLegRoute(h, EULER, address(reentrantLender), 100 ether);
+        reentrantLender.setReenter(abi.encodeWithSelector(RouteExecutor.execute.selector, route));
+
+        uint256 beforeOwner = h.token.balanceOf(address(ownerContract));
+        h.executor.execute(route);
+        require(!reentrantLender.reenterOk(), "a nested execute was accepted");
+        require(
+            reentrantLender.reenterSelector() == RouteExecutorBase.Reentrancy.selector,
+            "the nested execute was refused for the wrong reason"
+        );
+        uint256 out1 = (100 ether * 10_600) / 10_000;
+        uint256 out2 = (out1 * 10_600) / 10_000;
+        require(h.token.balanceOf(address(ownerContract)) == beforeOwner + out2 - 100 ether, "profit was not paid once");
+        require(reentrantLender.balanceRestored(), "the lender was not repaid");
+    }
+
+    function testProviderReturningWithoutCallbackIsRefused() public {
+        LenderHarness memory h = _venue(10_600);
+        MockSilentEuler silentLender = new MockSilentEuler();
+        _wire(h, address(0xAAAA), address(0xBBBB), address(0xCCCC));
+        h.token.mint(address(silentLender), 100 ether);
+        RouteExecutorBase.Route memory route = _twoLegRoute(h, EULER, address(silentLender), 100 ether);
+        _expectSelectorOn(h.executor, route, RouteExecutorBase.NotPending.selector, "a silent provider was accepted");
+        require(h.token.balanceOf(address(silentLender)) == 100 ether, "the silent lender lost funds");
+        require(h.token.balanceOf(address(ownerContract)) == 0, "the owner was paid without a callback");
+        require(h.executor.pending() == bytes32(0), "a pending hash survived the revert");
     }
 }

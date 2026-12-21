@@ -1,5 +1,14 @@
 # Flash lenders and their fees (half 1 of 2)
 
+> **Follow-up 2026-12-21.** Half 2 of the lender documentation list was absent from
+> the repository and origin; official vendor documentation links recorded in
+> `docs/LIQUIDATION.md` were used for the expansion. The implementation now wires
+> all eighteen provider ids with lenient acceptance and callback-specific fee
+> handling; `docs/audit/lender-expansion-audit-2026-12-21.md` has the current
+> mainnet fork results, proof-only exclusions and contract audit fixes. The line
+> numbers and refusal statements in this half-1 research page are historical and
+> are superseded by that audit where they differ.
+
 Read-only research. No transaction was sent, no contract was changed, no key was
 read or printed, and nothing was written to Supabase. Half 2 adds one page per
 source with its full claims list.

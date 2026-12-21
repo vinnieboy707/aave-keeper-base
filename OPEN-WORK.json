@@ -1747,6 +1747,28 @@
       "proof": "npm run verify exit 0: 1990 tests pass 0 fail; relay 15 pass; contracts 80 pass, 29 fork skipped; strict 224+167 files, 0 violations; one-warning red proof exit 1 at lint"
     },
     {
+      "id": "lender-expansion-eighteen-flash-providers-wired-",
+      "title": "Lender expansion: eighteen flash providers wired per docs",
+      "state": "done",
+      "opened": "2026-12-21T09:01:44Z",
+      "next": "Run npm run verify, finish docs, commit the work and push the branch",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T09:01:51Z",
+          "note": "freebuff: Claimed the lender expansion item; contract, tests and docs work is in the worktree pending final verify."
+        },
+        {
+          "at": "2026-12-21T09:13:50Z",
+          "note": "freebuff: Wired all eighteen flash lenders with lenient acceptance, split the executor into base/callbacks/module, added mainnet fork conformance and audit money tests, fixed all lint/compiler warnings, and refreshed the spec ABI/docs."
+        }
+      ],
+      "estimateMin": 240,
+      "closed": "2026-12-21T09:13:50Z",
+      "proof": "npm run verify exit 0; mainnet fork 19/19; forge build 0 warnings; forge lint 0 warnings; per-guard red then green proofs recorded in docs/audit/lender-expansion-audit-2026-12-21.md"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -2327,29 +2349,6 @@
         "branch": "main",
         "at": "2026-12-20T18:52:32Z",
         "expires": "2026-12-20T22:52:32Z"
-      }
-    },
-    {
-      "id": "lender-expansion-eighteen-flash-providers-wired-",
-      "title": "Lender expansion: eighteen flash providers wired per docs",
-      "state": "open",
-      "opened": "2026-12-21T09:01:44Z",
-      "next": "Run npm run verify, finish docs, commit the work and push the branch",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-21T09:01:51Z",
-          "note": "freebuff: Claimed the lender expansion item; contract, tests and docs work is in the worktree pending final verify."
-        }
-      ],
-      "estimateMin": 240,
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-21T09:01:51Z",
-        "expires": "2026-12-21T13:01:51Z"
       }
     }
   ]

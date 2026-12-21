@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { FlashLiquidator, RouteExecutor } from "../FlashLiquidator.sol";
+import { FlashLiquidator, RouteExecutor, RouteExecutorBase } from "../FlashLiquidator.sol";
 
 /// One lender rule per test, against Base itself where the rule needs chain
 /// state. Every test in this file is a proof: break the rule in the contract and
@@ -160,6 +160,7 @@ contract LenderConformanceForkTest {
             ORACLE, 0 // floor off: these tests prove lender wiring, not profit
         );
         _ownerCall(abi.encodeWithSignature("setMaxLoan(address,uint256)", WETH, 100 ether));
+        _ownerCall(abi.encodeWithSignature("setMaxGasPrice(uint256)", type(uint256).max));
         _fundWETH(address(executor), BUFFER);
     }
 
@@ -217,25 +218,25 @@ contract LenderConformanceForkTest {
         address pool = _pool(WETH, USDC, 500);
         require(pool != address(0), "no WETH/USDC 0.05% pool on Base");
 
-        RouteExecutor.Leg[] memory legs = _legs();
-        RouteExecutor.Route memory route = _route(4, pool, WETH, 1 ether, legs);
+        RouteExecutorBase.Leg[] memory legs = _legs();
+        RouteExecutorBase.Route memory route = _route(4, pool, WETH, 1 ether, legs);
 
         try executor.execute(route) {
             revert("an unallowed pool lent");
         } catch (bytes memory reason) {
-            require(bytes4(reason) == RouteExecutor.PoolNotAllowed.selector, "wrong refusal: not the allowlist");
+            require(bytes4(reason) == RouteExecutorBase.PoolNotAllowed.selector, "wrong refusal: not the allowlist");
         }
     }
 
     /// The same rule for a swap leg: the pool a leg trades in must be allowed.
     function testForkUniswapV3LegPoolMustBeAllowed() public {
-        RouteExecutor.Leg[] memory legs = _legs();
-        RouteExecutor.Route memory route = _route(1, address(0), WETH, 1 ether, legs);
+        RouteExecutorBase.Leg[] memory legs = _legs();
+        RouteExecutorBase.Route memory route = _route(1, address(0), WETH, 1 ether, legs);
 
         try executor.execute(route) {
             revert("an unallowed leg pool was used");
         } catch (bytes memory reason) {
-            require(bytes4(reason) == RouteExecutor.PoolNotAllowed.selector, "wrong refusal: not the allowlist");
+            require(bytes4(reason) == RouteExecutorBase.PoolNotAllowed.selector, "wrong refusal: not the allowlist");
         }
     }
 
@@ -255,6 +256,8 @@ contract LenderConformanceForkTest {
 
         FlashLiquidator liquidator =
             new FlashLiquidator(address(this), address(0xB0B), address(vault), address(pool), address(router), ORACLE, 0);
+        liquidator.setMaxLoan(address(debt), type(uint256).max);
+        liquidator.setMaxGasPrice(type(uint256).max);
 
         debt.mint(address(vault), 1_000e18);
         collateral.mint(address(pool), 10e18);
@@ -298,7 +301,7 @@ contract LenderConformanceForkTest {
 
         (bool accepted, bytes memory reason) = address(executor).call(abi.encodeWithSignature("onFlashLoan(bytes)", data));
         require(!accepted, "the Euler callback accepted a stranger");
-        require(bytes4(reason) == RouteExecutor.NotProvider.selector, "the Euler callback refused for the wrong reason");
+        require(bytes4(reason) == RouteExecutorBase.NotProvider.selector, "the Euler callback refused for the wrong reason");
 
         // A liquidator of this test's own, so the absence is read from the
         // contract's dispatcher rather than assumed from this file's text.
@@ -313,20 +316,20 @@ contract LenderConformanceForkTest {
     // --- helpers -------------------------------------------------------------
 
     function _run(uint8 provider, address providerAddress) internal {
-        RouteExecutor.Leg[] memory legs = _legs();
+        RouteExecutorBase.Leg[] memory legs = _legs();
         _allow(legs);
         executor.execute(_route(provider, providerAddress, WETH, 1 ether, legs));
     }
 
-    function _allow(RouteExecutor.Leg[] memory legs) internal {
+    function _allow(RouteExecutorBase.Leg[] memory legs) internal {
         for (uint256 i = 0; i < legs.length; i++) {
             _ownerCall(abi.encodeWithSignature("setAllowedPool(address,bool)", legs[i].pool, true));
         }
     }
 
-    function _legs() internal view returns (RouteExecutor.Leg[] memory legs) {
-        legs = new RouteExecutor.Leg[](2);
-        legs[0] = RouteExecutor.Leg({
+    function _legs() internal view returns (RouteExecutorBase.Leg[] memory legs) {
+        legs = new RouteExecutorBase.Leg[](2);
+        legs[0] = RouteExecutorBase.Leg({
             kind: 1,
             tokenIn: WETH,
             tokenOut: USDC,
@@ -337,7 +340,7 @@ contract LenderConformanceForkTest {
             zeroForOne: true,
             sqrtPriceLimitX96: 0
         });
-        legs[1] = RouteExecutor.Leg({
+        legs[1] = RouteExecutorBase.Leg({
             kind: 1,
             tokenIn: USDC,
             tokenOut: WETH,
@@ -350,12 +353,12 @@ contract LenderConformanceForkTest {
         });
     }
 
-    function _route(uint8 provider, address providerAddress, address asset, uint256 amount, RouteExecutor.Leg[] memory legs)
+    function _route(uint8 provider, address providerAddress, address asset, uint256 amount, RouteExecutorBase.Leg[] memory legs)
         internal
         view
-        returns (RouteExecutor.Route memory)
+        returns (RouteExecutorBase.Route memory)
     {
-        return RouteExecutor.Route({
+        return RouteExecutorBase.Route({
             provider: provider,
             providerAddress: providerAddress,
             asset: asset,

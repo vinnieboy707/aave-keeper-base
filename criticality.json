@@ -126,6 +126,15 @@
       ]
     },
     {
+      "path": "contracts/test/LenderConformanceMainnet.fork.t.sol",
+      "tier": 3,
+      "kind": "test",
+      "role": "Ethereum mainnet fork suite for all eighteen provider ids: real zero-profit and positive-profit loans for the fifteen lendable families, proof tests for Comet without flashLoan, Solo markets closing and Equalizer not on mainnet, and unlisted-address refusal for every id. Needs FORK_RPC_URL.",
+      "pins": [
+        "contracts/FlashLiquidator.sol"
+      ]
+    },
+    {
       "path": "contracts/test/Properties.fork.t.sol",
       "tier": 3,
       "kind": "test",
@@ -165,7 +174,7 @@
       "path": "contracts/test/RouteExecutorProviders.t.sol",
       "tier": 3,
       "kind": "test",
-      "role": "Offline suite for the eleven flash-loan ids: unknown and unsupported ids, a provider address with no code, an immutable provider that cannot be re-pointed, every callback refusing a stranger, a replayed callback, the size check, and the V2 fee setter.",
+      "role": "Offline suite for the eighteen flash-loan ids: unknown and unsupported ids, a provider address with no code, an immutable provider that cannot be re-pointed, every callback refusing a stranger, a replayed callback, the size check, the V2 fee setter, and audit money tests for gas and loan caps, rescue, unlock binding, reentrancy and missing callbacks.",
       "pins": [
         "contracts/FlashLiquidator.sol"
       ]
@@ -389,10 +398,10 @@
       "path": "docs/PROVIDER-AUDIT.md",
       "tier": 2,
       "kind": "doc",
-      "role": "The eleven flash-loan families in RouteExecutor: exists on Base with the measured code size, fee model, repayment timing, callback auth check, and status per family, then every risk with severity and fix.",
+      "role": "The eighteen flash-loan families in RouteExecutor: current mainnet fork audit of 2026-12-21 with fee model and result per family, the historical Base audit, and every risk with severity and fix.",
       "harm": "A provider that a route can name but the contract cannot enter, or a repayment path nobody read, is how a signed route loses real money.",
-      "tested": "Read against Base at block 68,552,098; code sizes and baseToken were measured with eth_getCode and eth_call, and the two addresses that are absent were read as zero bytes.",
-      "gaps": "The four unproven repayment paths and the runtime bytecode size cannot be checked on this host: no forge, no funded fork borrow."
+      "tested": "Mainnet fork suite 19 tests passed on 2026-12-21: real zero and positive loans for fifteen families, proof tests for Compound V3 Comet, dYdX Solo Margin and Equalizer, and unlisted-address refusal for all eighteen ids; historical Base read at block 68,552,098 retained below.",
+      "gaps": "Half 2 of the lender documentation list was absent from the repository and origin, so official vendor documentation links were used; Comet has no flashLoan, Solo markets are closing and Equalizer has no mainnet deployment."
     },
     {
       "path": "docs/READINESS.md",

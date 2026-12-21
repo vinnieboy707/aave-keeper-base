@@ -4,8 +4,8 @@
   "modules": [
     {
       "path": "src/abi.ts",
-      "sha256": "6d22866d121843a387f11d4c69594b8e8fd8e5d221f9386e7384a650d1c0cc4a",
-      "lines": 73,
+      "sha256": "6a37b92e8de702ebee571b6c4b8f4fd71711cb8bea0c0ff659fec96c4ef0f3fb",
+      "lines": 83,
       "imports": [
         {
           "local": "parseAbi",
@@ -21113,8 +21113,8 @@
     },
     {
       "path": "src/readiness.ts",
-      "sha256": "b8ff4694b74248b80a11a5364975e82e75c056c122d8dffe35723c494cf2d35f",
-      "lines": 877,
+      "sha256": "1dc6435679be0ee17a22f3ae5c7bf4135aea6d2228f55d8823fa5eb152d21e10",
+      "lines": 885,
       "imports": [
         {
           "local": "formatEther",
@@ -21273,7 +21273,7 @@
         {
           "module": "src/readiness.ts",
           "name": "classifyLiquidateRevert",
-          "line": 180,
+          "line": 188,
           "params": [
             {
               "name": "data",
@@ -21301,7 +21301,7 @@
         {
           "module": "src/readiness.ts",
           "name": "chainMainnetRow",
-          "line": 205,
+          "line": 213,
           "params": [
             {
               "name": "entryName",
@@ -21340,7 +21340,7 @@
         {
           "module": "src/readiness.ts",
           "name": "operatorEstimateRow",
-          "line": 218,
+          "line": 226,
           "params": [
             {
               "name": "operator",
@@ -21378,7 +21378,7 @@
         {
           "module": "src/readiness.ts",
           "name": "strangerRefusalRow",
-          "line": 242,
+          "line": 250,
           "params": [
             {
               "name": "stranger",
@@ -21414,7 +21414,7 @@
         {
           "module": "src/readiness.ts",
           "name": "keeperFundedRow",
-          "line": 278,
+          "line": 286,
           "params": [
             {
               "name": "input",
@@ -21446,7 +21446,7 @@
         {
           "module": "src/readiness.ts",
           "name": "payoutEventRow",
-          "line": 307,
+          "line": 315,
           "params": [
             {
               "name": "hasEvent",
@@ -21475,7 +21475,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractReadFailureRows",
-          "line": 322,
+          "line": 330,
           "params": [
             {
               "name": "message",
@@ -21503,7 +21503,7 @@
         {
           "module": "src/readiness.ts",
           "name": "readinessSummary",
-          "line": 362,
+          "line": 370,
           "params": [
             {
               "name": "entries",
@@ -21536,7 +21536,7 @@
         {
           "module": "src/readiness.ts",
           "name": "enforceCriticalReadiness",
-          "line": 402,
+          "line": 410,
           "params": [
             {
               "name": "entries",
@@ -21570,7 +21570,7 @@
         {
           "module": "src/readiness.ts",
           "name": "abiDrift",
-          "line": 443,
+          "line": 451,
           "params": [
             {
               "name": "artifact",
@@ -21607,7 +21607,7 @@
         {
           "module": "src/readiness.ts",
           "name": "policyLoadsRow",
-          "line": 462,
+          "line": 470,
           "params": [
             {
               "name": "input",
@@ -21638,7 +21638,7 @@
         {
           "module": "src/readiness.ts",
           "name": "policyLimitRows",
-          "line": 483,
+          "line": 491,
           "params": [
             {
               "name": "policy",
@@ -21663,7 +21663,7 @@
         {
           "module": "src/readiness.ts",
           "name": "alertConfigurationRow",
-          "line": 514,
+          "line": 522,
           "params": [
             {
               "name": "input",
@@ -21692,7 +21692,7 @@
         {
           "module": "src/readiness.ts",
           "name": "sanctionsListRow",
-          "line": 526,
+          "line": 534,
           "params": [
             {
               "name": "input",
@@ -21721,7 +21721,7 @@
         {
           "module": "src/readiness.ts",
           "name": "policyStateRow",
-          "line": 540,
+          "line": 548,
           "params": [
             {
               "name": "halted",
@@ -21755,7 +21755,7 @@
         {
           "module": "src/readiness.ts",
           "name": "killSwitchRow",
-          "line": 549,
+          "line": 557,
           "params": [
             {
               "name": "engaged",
@@ -21784,7 +21784,7 @@
         {
           "module": "src/readiness.ts",
           "name": "secretFilePermissionsRow",
-          "line": 558,
+          "line": 566,
           "params": [
             {
               "name": "insecure",
@@ -21817,7 +21817,7 @@
         {
           "module": "src/readiness.ts",
           "name": "auditChainRow",
-          "line": 581,
+          "line": 589,
           "params": [
             {
               "name": "input",
@@ -21848,7 +21848,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractArtifactRow",
-          "line": 605,
+          "line": 613,
           "params": [
             {
               "name": "bytecode",
@@ -21877,7 +21877,7 @@
         {
           "module": "src/readiness.ts",
           "name": "keeperAbiRow",
-          "line": 614,
+          "line": 622,
           "params": [
             {
               "name": "drift",
@@ -21914,7 +21914,7 @@
         {
           "module": "src/readiness.ts",
           "name": "signerKeyRow",
-          "line": 626,
+          "line": 634,
           "params": [
             {
               "name": "input",
@@ -21943,7 +21943,7 @@
         {
           "module": "src/readiness.ts",
           "name": "flashLiquidatorRow",
-          "line": 649,
+          "line": 657,
           "params": [
             {
               "name": "address",
@@ -21980,7 +21980,7 @@
         {
           "module": "src/readiness.ts",
           "name": "rolesConfiguredRow",
-          "line": 675,
+          "line": 683,
           "params": [
             {
               "name": "input",
@@ -22011,7 +22011,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractNotPausedRow",
-          "line": 700,
+          "line": 708,
           "params": [
             {
               "name": "paused",
@@ -22040,7 +22040,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractOwnerRow",
-          "line": 709,
+          "line": 717,
           "params": [
             {
               "name": "owner",
@@ -22076,7 +22076,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractOperatorRow",
-          "line": 725,
+          "line": 733,
           "params": [
             {
               "name": "operator",
@@ -22112,7 +22112,7 @@
         {
           "module": "src/readiness.ts",
           "name": "signerIsOperatorRow",
-          "line": 739,
+          "line": 747,
           "params": [
             {
               "name": "signer",
@@ -22148,7 +22148,7 @@
         {
           "module": "src/readiness.ts",
           "name": "keeperAuthorisedRow",
-          "line": 753,
+          "line": 761,
           "params": [
             {
               "name": "signer",
@@ -22189,7 +22189,7 @@
         {
           "module": "src/readiness.ts",
           "name": "ownerSeparatedRow",
-          "line": 774,
+          "line": 782,
           "params": [
             {
               "name": "signer",
@@ -22225,7 +22225,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractCodePresentRow",
-          "line": 788,
+          "line": 796,
           "params": [
             {
               "name": "code",
@@ -22267,7 +22267,7 @@
         {
           "module": "src/readiness.ts",
           "name": "constructorValuesRow",
-          "line": 805,
+          "line": 813,
           "params": [
             {
               "name": "values",
@@ -22304,7 +22304,7 @@
         {
           "module": "src/readiness.ts",
           "name": "ownerCanPayRow",
-          "line": 815,
+          "line": 823,
           "params": [
             {
               "name": "owner",
@@ -22345,7 +22345,7 @@
         {
           "module": "src/readiness.ts",
           "name": "operatorCanPayRow",
-          "line": 827,
+          "line": 835,
           "params": [
             {
               "name": "operator",
@@ -22381,7 +22381,7 @@
         {
           "module": "src/readiness.ts",
           "name": "coldDeployKeyRow",
-          "line": 836,
+          "line": 844,
           "params": [
             {
               "name": "deployed",
@@ -22417,7 +22417,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractWiringRow",
-          "line": 842,
+          "line": 850,
           "params": [
             {
               "name": "input",
@@ -22448,7 +22448,7 @@
         {
           "module": "src/readiness.ts",
           "name": "dryRunRow",
-          "line": 861,
+          "line": 869,
           "params": [
             {
               "name": "dryRun",
@@ -22477,7 +22477,7 @@
         {
           "module": "src/readiness.ts",
           "name": "gasLimitRow",
-          "line": 870,
+          "line": 878,
           "params": [
             {
               "name": "gasLimit",

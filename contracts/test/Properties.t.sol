@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { RouteExecutor } from "../FlashLiquidator.sol";
+import { RouteExecutor, RouteExecutorBase } from "../FlashLiquidator.sol";
 
 /// The five properties, as tests. Read this file next to docs/AUDIT-FIVE-PROPERTIES.md.
 ///
@@ -76,6 +76,12 @@ contract LenderProperties {
     uint8 public cb;
     address public ownerContract;
     bool public pauseOnLoan;
+    bool public skipCallback;
+    uint256 public loanCalls;
+
+    function setSkipCallback(bool on) external {
+        skipCallback = on;
+    }
 
     function setCallback(uint8 cb_) external {
         cb = cb_;
@@ -121,6 +127,8 @@ contract LenderProperties {
     }
 
     function _bounce(address token, uint256 amount, bytes calldata data) private {
+        loanCalls += 1;
+        if (skipCallback) return;
         address self = address(this);
         if (pauseOnLoan) {
             pauseOnLoan = false;
@@ -172,12 +180,15 @@ contract PropertiesTest {
         // The contract denies every asset until the owner caps it: the per-trade cap
         // is the control the operator key cannot lift.
         ownerContract.call(address(executor), abi.encodeWithSignature("setMaxLoan(address,uint256)", address(asset), 100));
+        ownerContract.call(
+            address(executor), abi.encodeWithSignature("setMaxGasPrice(uint256)", type(uint256).max)
+        );
         // Every leg is allowlisted by its own key, exactly as the owner would on a
         // live contract. Without this the allowlist refuses the route first.
         _allowList(_route(COMPOUND, address(lender)));
     }
 
-    function _allowList(RouteExecutor.Route memory route) internal {
+    function _allowList(RouteExecutorBase.Route memory route) internal {
         for (uint256 i = 0; i < route.legs.length; i++) {
             ownerContract.call(
                 address(executor),
@@ -189,7 +200,7 @@ contract PropertiesTest {
     function _route(uint8 provider, address providerAddress)
         internal
         view
-        returns (RouteExecutor.Route memory)
+        returns (RouteExecutorBase.Route memory)
     {
         return _routeWith(provider, providerAddress, 1);
     }
@@ -197,10 +208,10 @@ contract PropertiesTest {
     function _routeWith(uint8 provider, address providerAddress, uint256 amount)
         internal
         view
-        returns (RouteExecutor.Route memory)
+        returns (RouteExecutorBase.Route memory)
     {
-        RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](2);
-        legs[0] = RouteExecutor.Leg({
+        RouteExecutorBase.Leg[] memory legs = new RouteExecutorBase.Leg[](2);
+        legs[0] = RouteExecutorBase.Leg({
             kind: 2,
             tokenIn: address(asset),
             tokenOut: address(other),
@@ -211,7 +222,7 @@ contract PropertiesTest {
             zeroForOne: true,
             sqrtPriceLimitX96: 1
         });
-        legs[1] = RouteExecutor.Leg({
+        legs[1] = RouteExecutorBase.Leg({
             kind: 2,
             tokenIn: address(other),
             tokenOut: address(asset),
@@ -222,7 +233,7 @@ contract PropertiesTest {
             zeroForOne: true,
             sqrtPriceLimitX96: 1
         });
-        return RouteExecutor.Route({
+        return RouteExecutorBase.Route({
             provider: provider,
             providerAddress: providerAddress,
             asset: address(asset),
@@ -240,13 +251,13 @@ contract PropertiesTest {
     /// so a stranger could burn it and the real callback then failed. The refusal
     /// must be NotProvider. Under the old order this test would see NotPending.
     function testTheV3CallbackRefusesAStrangerBeforeItTouchesTheHash() public {
-        RouteExecutor.Route memory route = _route(UNI_V3, address(lender));
+        RouteExecutorBase.Route memory route = _route(UNI_V3, address(lender));
         bytes memory data = abi.encode(route);
         (bool ok, bytes memory ret) = address(executor).call(
             abi.encodeWithSignature("uniswapV3FlashCallback(uint256,uint256,bytes)", 0, 0, data)
         );
         require(!ok, "a stranger entered the V3 callback");
-        require(bytes4(ret) == RouteExecutor.NotProvider.selector, "refusal must be NotProvider, not NotPending");
+        require(bytes4(ret) == RouteExecutorBase.NotProvider.selector, "refusal must be NotProvider, not NotPending");
     }
 
     /// The same for every family: outside a route, every callback is closed.
@@ -255,10 +266,10 @@ contract PropertiesTest {
         (bool ok, bytes memory ret) = address(executor).call(
             abi.encodeWithSignature("onFlashLoan(address,address,uint256,uint256,bytes)", address(this), address(asset), 1, 0, data)
         );
-        require(!ok && bytes4(ret) == RouteExecutor.NotProvider.selector, "compound callback was open");
+        require(!ok && bytes4(ret) == RouteExecutorBase.NotProvider.selector, "compound callback was open");
 
         (ok, ret) = address(executor).call(abi.encodeWithSignature("uniswapV2Call(address,uint256,uint256,bytes)", address(this), 1, 0, data));
-        require(!ok && bytes4(ret) == RouteExecutor.NotProvider.selector, "v2 callback was open");
+        require(!ok && bytes4(ret) == RouteExecutorBase.NotProvider.selector, "v2 callback was open");
     }
 
     /// Euler's callback takes the data only. Any other caller is refused by name,
@@ -268,7 +279,7 @@ contract PropertiesTest {
         (bool ok, bytes memory ret) =
             address(executor).call(abi.encodeWithSignature("onFlashLoan(bytes)", data));
         require(!ok, "a stranger entered Euler's callback");
-        require(bytes4(ret) == RouteExecutor.NotProvider.selector, "wrong refusal");
+        require(bytes4(ret) == RouteExecutorBase.NotProvider.selector, "wrong refusal");
     }
 
     // --- (d) the per-trade cap ------------------------------------------------
@@ -276,10 +287,10 @@ contract PropertiesTest {
     function testAnAssetWithNoCapCannotTrade() public {
         MockTokenProperties cash = new MockTokenProperties();
         cash.mint(address(lender), 10);
-        RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](2);
-        legs[0] = RouteExecutor.Leg({ kind: 2, tokenIn: address(cash), tokenOut: address(other), pool: address(0), fee: 500, tickSpacing: 10, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 1 });
-        legs[1] = RouteExecutor.Leg({ kind: 2, tokenIn: address(other), tokenOut: address(cash), pool: address(0), fee: 500, tickSpacing: 10, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 1 });
-        RouteExecutor.Route memory route = RouteExecutor.Route({
+        RouteExecutorBase.Leg[] memory legs = new RouteExecutorBase.Leg[](2);
+        legs[0] = RouteExecutorBase.Leg({ kind: 2, tokenIn: address(cash), tokenOut: address(other), pool: address(0), fee: 500, tickSpacing: 10, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 1 });
+        legs[1] = RouteExecutorBase.Leg({ kind: 2, tokenIn: address(other), tokenOut: address(cash), pool: address(0), fee: 500, tickSpacing: 10, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 1 });
+        RouteExecutorBase.Route memory route = RouteExecutorBase.Route({
             provider: COMPOUND,
             providerAddress: address(lender),
             asset: address(cash),
@@ -294,7 +305,7 @@ contract PropertiesTest {
         try executor.execute(route) {
             revert("an uncapped asset traded");
         } catch (bytes memory reason) {
-            require(bytes4(reason) == RouteExecutor.CapUnset.selector, "wrong refusal");
+            require(bytes4(reason) == RouteExecutorBase.CapUnset.selector, "wrong refusal");
         }
     }
 
@@ -303,7 +314,7 @@ contract PropertiesTest {
         try executor.execute(_routeWith(COMPOUND, address(lender), 101)) {
             revert("the cap did not stop the route");
         } catch (bytes memory reason) {
-            require(bytes4(reason) == RouteExecutor.AboveTradeCap.selector, "wrong refusal");
+            require(bytes4(reason) == RouteExecutorBase.AboveTradeCap.selector, "wrong refusal");
         }
     }
 
@@ -325,20 +336,23 @@ contract PropertiesTest {
         try executor.execute(_route(COMPOUND, address(lender))) {
             revert("a route completed after a pause landed mid-flight");
         } catch (bytes memory reason) {
-            require(bytes4(reason) == RouteExecutor.Paused.selector, "the callback did not stop on the pause");
+            require(bytes4(reason) == RouteExecutorBase.Paused.selector, "the callback did not stop on the pause");
         }
     }
 
     /// The same control one step earlier: a paused contract does not start.
     function testAPauseStopsTheRouteAtTheFrontDoor() public {
         asset.mint(address(lender), 10);
+        lender.setSkipCallback(true);
         ownerContract.call(address(executor), abi.encodeWithSignature("setPaused(bool)", true));
+        uint256 callsBefore = lender.loanCalls();
 
         try executor.execute(_route(COMPOUND, address(lender))) {
             revert("a paused contract started a route");
         } catch (bytes memory reason) {
-            require(bytes4(reason) == RouteExecutor.Paused.selector, "wrong refusal");
+            require(bytes4(reason) == RouteExecutorBase.Paused.selector, "wrong refusal");
         }
+        require(lender.loanCalls() == callsBefore, "a paused front door called the lender");
     }
 }
 
@@ -538,6 +552,9 @@ contract V4PartialFillTest {
             0
         );
         ownerContract.call(address(executor), abi.encodeWithSignature("setMaxLoan(address,uint256)", address(asset), 1_000));
+        ownerContract.call(
+            address(executor), abi.encodeWithSignature("setMaxGasPrice(uint256)", type(uint256).max)
+        );
         ownerContract.call(address(executor), abi.encodeWithSignature("setAllowedPool(address,bool)", address(factory), true));
     }
 
@@ -545,8 +562,8 @@ contract V4PartialFillTest {
     /// the unused 40 back. Without that take the positive delta stays open and the
     /// PoolManager refuses to lock, which is the old bug.
     function testV4PartialFillLeavesNoOpenDelta() public {
-        RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](2);
-        legs[0] = RouteExecutor.Leg({
+        RouteExecutorBase.Leg[] memory legs = new RouteExecutorBase.Leg[](2);
+        legs[0] = RouteExecutorBase.Leg({
             kind: 2,
             tokenIn: address(asset),
             tokenOut: address(mid),
@@ -557,7 +574,7 @@ contract V4PartialFillTest {
             zeroForOne: address(asset) < address(mid),
             sqrtPriceLimitX96: 1
         });
-        legs[1] = RouteExecutor.Leg({
+        legs[1] = RouteExecutorBase.Leg({
             kind: 1,
             tokenIn: address(mid),
             tokenOut: address(asset),
@@ -569,7 +586,7 @@ contract V4PartialFillTest {
             sqrtPriceLimitX96: 0
         });
 
-        RouteExecutor.Route memory route = RouteExecutor.Route({
+        RouteExecutorBase.Route memory route = RouteExecutorBase.Route({
             provider: 5,
             providerAddress: address(lender),
             asset: address(asset),

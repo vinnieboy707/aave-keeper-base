@@ -160,7 +160,7 @@ contract CloseFactorForkTest {
     /// unspent loan plus the swap cannot return principal plus fee, so the call
     /// reverts with the contract's own named error, not a token failure.
     function testForkCappedRepayThatCannotCoverPrincipalPlusFeeRevertsWithTheNamedReason() public onlyFork {
-        (FlashLiquidator liq, , FixedRouterCF router, CollateralCF coll) = _setup(0.01 ether);
+        (FlashLiquidator liq, , , CollateralCF coll) = _setup(0.01 ether);
 
         (bool ok, bytes memory data) = address(liq).call(
             abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params(coll))
@@ -198,6 +198,8 @@ contract CloseFactorForkTest {
         // A fresh deployment on the fork: the owner allows the packed path the
         // keeper would build. The live contract's allowlist is not touched.
         liq.setPathAllowed(SWAP_PATH, true);
+        liq.setMaxLoan(WETH, type(uint256).max);
+        liq.setMaxGasPrice(type(uint256).max);
     }
 
     function params(CollateralCF coll) internal view returns (FlashLiquidator.Params memory) {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { RouteExecutor } from "../FlashLiquidator.sol";
+import { RouteExecutor, RouteExecutorBase } from "../FlashLiquidator.sol";
 
 /// The six families that are readable on Base, checked against Base itself.
 ///
@@ -78,10 +78,13 @@ contract RouteExecutorProvidersForkTest {
         ownerContract.call(
             address(executor), abi.encodeWithSignature("setMaxLoan(address,uint256)", usdc, uint256(1_000_000e6))
         );
-        RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](2);
+        ownerContract.call(
+            address(executor), abi.encodeWithSignature("setMaxGasPrice(uint256)", type(uint256).max)
+        );
+        RouteExecutorBase.Leg[] memory legs = new RouteExecutorBase.Leg[](2);
         legs[0] = _v4Leg(usdc, address(0xBEEF));
         legs[1] = _v4Leg(address(0xBEEF), usdc);
-        RouteExecutor.Route memory route = RouteExecutor.Route({
+        RouteExecutorBase.Route memory route = RouteExecutorBase.Route({
             provider: 5,
             providerAddress: COMET_USDC,
             asset: usdc,
@@ -105,12 +108,12 @@ contract RouteExecutorProvidersForkTest {
         try executor.execute(route) {
             revert("accepted an amount above the Comet balance");
         } catch (bytes memory reason) {
-            require(bytes4(reason) == RouteExecutor.AmountAboveProviderSize.selector, "wrong refusal");
+            require(bytes4(reason) == RouteExecutorBase.AmountAboveProviderSize.selector, "wrong refusal");
         }
     }
 
-    function _v4Leg(address tokenIn, address tokenOut) internal pure returns (RouteExecutor.Leg memory) {
-        return RouteExecutor.Leg({
+    function _v4Leg(address tokenIn, address tokenOut) internal pure returns (RouteExecutorBase.Leg memory) {
+        return RouteExecutorBase.Leg({
             kind: 2,
             tokenIn: tokenIn,
             tokenOut: tokenOut,

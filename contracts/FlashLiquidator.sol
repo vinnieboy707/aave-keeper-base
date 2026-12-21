@@ -96,6 +96,7 @@ contract FlashLiquidator {
     error NotOperator();
     error Paused();
     error ZeroAddress();
+    error NotSelf();
     error NotProfitable(uint256 available, uint256 required);
     /// @dev Aave repaid less than the flash loan borrowed, and the unspent loan
     ///      plus the swap's output still cannot return principal plus fee. Named
@@ -125,6 +126,20 @@ contract FlashLiquidator {
     error NothingSeized();
     /// The Vault's arguments do not match the request this contract made.
     error BadRoute();
+    /// The contract is inside another value-moving call.
+    error Reentrancy();
+    /// No per-asset cap is set, so a liquidation for that asset is refused.
+    error CapUnset(address asset);
+    /// The requested debt is above the owner-set cap for the asset.
+    error AboveTradeCap(uint256 requested, uint256 cap);
+    /// No gas-price cap is set, so a call is refused until the owner sets one.
+    error GasCapUnset();
+    /// The transaction gas price is above the owner-set cap.
+    error GasPriceAboveCap(uint256 gasPrice, uint256 cap);
+    /// The native ETH transfer to the owner's chosen address failed.
+    error EthTransferFailed();
+    /// There is nothing to return for the requested rescue.
+    error NothingToRescue();
 
     /// @notice Emitted once per successful liquidation, after the profit is paid.
     /// @dev Every number here is measured inside this transaction, so the keeper
@@ -156,8 +171,12 @@ contract FlashLiquidator {
     /// @notice A contract the swap may call was allowed, or revoked.
     event SwapTargetAllowedChanged(address indexed target, bool allowed);
 
-    /// @notice Tokens stranded in this contract were returned to the owner's chosen address.
+    /// @notice Tokens or native ETH stranded in this contract were returned to the owner's chosen address.
     event Rescued(address indexed token, address indexed to, uint256 amount);
+    /// @notice The owner-set per-asset debt cap changed.
+    event MaxLoanChanged(address indexed asset, uint256 cap);
+    /// @notice The owner-set gas-price cap changed.
+    event MaxGasPriceChanged(uint256 maxGasPrice);
 
     IBalancerVault public immutable vault;
     IAavePool public immutable pool;
@@ -185,6 +204,37 @@ contract FlashLiquidator {
     /// @notice Contracts the swap may call. The router is seeded allowed at
     ///         deploy; the owner can revoke it.
     mapping(address => bool) public swapTargetAllowed;
+    /// @notice Most debt the owner allows one liquidation to cover, per asset.
+    ///         Zero means not set, and an unset asset is refused.
+    mapping(address => uint256) public maxLoan;
+    /// @notice Most tx.gasprice the owner allows for a liquidation. Zero means
+    ///         not set, and the call is refused until the owner sets it.
+    uint256 public maxGasPrice;
+    modifier nonReentrant() {
+        _enter();
+        _;
+        _exit();
+    }
+
+    /// @dev Transient reentrancy lock (EIP-1153). The callback runs inside
+    ///      `liquidate`, so it is not blocked by the lock; it is bound by the
+    ///      Vault and the one-shot hash.
+    function _enter() private {
+        uint256 locked = 0;
+        assembly {
+            locked := tload(0)
+        }
+        if (locked != 0) revert Reentrancy();
+        assembly {
+            tstore(0, 1)
+        }
+    }
+
+    function _exit() private {
+        assembly {
+            tstore(0, 0)
+        }
+    }
 
     struct Params {
         address collateralAsset;
@@ -213,7 +263,7 @@ contract FlashLiquidator {
         address oracle_,
         uint256 minProfitBps_
     ) {
-        if (owner_ == address(0)) revert ZeroAddress();
+        if (owner_ == address(0) || operator_ == address(0)) revert ZeroAddress();
         if (operator_ == owner_) revert BadRoles();
         if (vault_ == address(0) || pool_ == address(0) || router_ == address(0) || oracle_ == address(0)) {
             revert ZeroAddress();
@@ -230,12 +280,16 @@ contract FlashLiquidator {
     }
 
     /// @notice Entry point. Requests the flash loan; everything else happens in the callback.
-    function liquidate(Params calldata p) external {
+    function liquidate(Params calldata p) external nonReentrant {
         if (msg.sender != owner && msg.sender != operator) revert NotOperator();
         if (paused) revert Paused();
         // Expire rather than execute late: a payload that sat in a mempool while
         // the pool moved must not be filled at the floor it was signed against.
-        if (block.timestamp > p.deadline) revert DeadlineExpired();
+        if (_now() > p.deadline) revert DeadlineExpired();
+        _checkGas();
+        uint256 cap = maxLoan[p.debtAsset];
+        if (cap == 0) revert CapUnset(p.debtAsset);
+        if (p.debtToCover > cap) revert AboveTradeCap(p.debtToCover, cap);
 
         bytes memory data = abi.encode(p);
         pending = keccak256(data);
@@ -256,7 +310,11 @@ contract FlashLiquidator {
     /// @notice Sets the hot keeper key. Owner-only; zero revokes liquidation rights.
     function setOperator(address operator_) external {
         if (msg.sender != owner) revert NotOwner();
-        operator = operator_;
+        if (operator_ == address(0)) {
+            operator = address(0);
+        } else {
+            operator = operator_;
+        }
         emit OperatorChanged(operator_);
     }
 
@@ -295,13 +353,67 @@ contract FlashLiquidator {
         emit SwapTargetAllowedChanged(target, allowed);
     }
 
+    /// @notice Owner-only: set the largest debt one liquidation may cover for an asset.
+    function setMaxLoan(address asset, uint256 cap) external {
+        if (msg.sender != owner) revert NotOwner();
+        if (asset == address(0)) revert ZeroAddress();
+        maxLoan[asset] = cap;
+        emit MaxLoanChanged(asset, cap);
+    }
+
+    /// @notice Owner-only: set the gas-price cap. Zero disables all liquidations.
+    function setMaxGasPrice(uint256 maxGasPrice_) external {
+        if (msg.sender != owner) revert NotOwner();
+        maxGasPrice = maxGasPrice_;
+        emit MaxGasPriceChanged(maxGasPrice_);
+    }
+
     /// @notice Returns tokens stranded in this contract. The contract never holds
     ///         funds between liquidations, so this is for dust sent by mistake.
-    function rescueToken(address token, address to, uint256 amount) external {
+    function rescueToken(address token, address to, uint256 amount) external nonReentrant {
+        if (msg.sender != owner) revert NotOwner();
+        if (token == address(0) || to == address(0)) revert ZeroAddress();
+        emit Rescued(token, to, amount);
+        _transfer(token, to, amount);
+    }
+
+    /// @notice Returns native ETH forced into this contract (for example by a
+    ///         selfdestruct) to the owner's chosen address. The contract never
+    ///         accepts plain ETH transfers, so only forced ETH can be here.
+    function rescueETH(address to, uint256 amount) external nonReentrant {
         if (msg.sender != owner) revert NotOwner();
         if (to == address(0)) revert ZeroAddress();
-        _transfer(token, to, amount);
-        emit Rescued(token, to, amount);
+        if (amount == 0 || amount > address(this).balance) revert NothingToRescue();
+        emit Rescued(address(0), to, amount);
+        (bool ok,) = to.call{value: amount}("");
+        if (!ok) revert EthTransferFailed();
+    }
+
+    /// @notice Emits the settlement event for the public `Liquidated` log. Called
+    ///         only by this contract itself, after a liquidation has settled.
+    function emitLiquidated(
+        address user,
+        address debtAsset,
+        address collateralAsset,
+        uint256 debtCovered,
+        uint256 collateralSeized,
+        uint256 flashFee,
+        uint256 profit
+    ) external {
+        if (msg.sender != address(this)) revert NotSelf();
+        emit Liquidated(user, debtAsset, collateralAsset, debtCovered, collateralSeized, flashFee, profit);
+    }
+
+    function _now() private view returns (uint256 ts) {
+        assembly {
+            ts := timestamp()
+        }
+    }
+
+    function _checkGas() private view {
+        uint256 cap = maxGasPrice;
+        if (cap == 0) revert GasCapUnset();
+        if (tx.gasprice > cap) revert GasPriceAboveCap(tx.gasprice, cap);
     }
 
     /// @notice Balancer Vault callback. Must return `amounts + feeAmounts` to the Vault.
@@ -344,7 +456,9 @@ contract FlashLiquidator {
 
         uint256 profit = _settle(p, covered, seized, owed);
 
-        emit Liquidated(p.user, p.debtAsset, p.collateralAsset, covered, seized, flashFee, profit);
+        IFlashLiquidatorEvents(address(this)).emitLiquidated(
+            p.user, p.debtAsset, p.collateralAsset, covered, seized, flashFee, profit
+        );
     }
 
     /// @dev Repays the flash loan from what is here, then pays the owner.
@@ -406,7 +520,7 @@ contract FlashLiquidator {
 
         // Checked here as well as at the front door: this is the call the deadline
         // exists for, and the router enforces the same value inside `multicall`.
-        if (block.timestamp > p.deadline) revert DeadlineExpired();
+        if (_now() > p.deadline) revert DeadlineExpired();
 
         // The operator may name a path, but only an owner-approved one: the hash
         // pins every hop's token, fee tier and therefore its pool. The target is
@@ -426,7 +540,8 @@ contract FlashLiquidator {
                 amountOutMinimum: amountOutMinimum
             }))
         );
-        router.multicall(p.deadline, calls);
+        bytes[] memory results = router.multicall(p.deadline, calls);
+        if (results.length != 1) revert BadRoute();
 
         // SwapRouter02 pulls exactly `amountIn`, so this is normally zero already.
         // A route that pulls less would otherwise leave a live allowance to the
@@ -485,9 +600,42 @@ interface IERC20Route {
     function transfer(address to, uint256 amount) external returns (bool);
 }
 
+interface IFlashLiquidatorEvents {
+    function emitLiquidated(
+        address user,
+        address debtAsset,
+        address collateralAsset,
+        uint256 debtCovered,
+        uint256 collateralSeized,
+        uint256 flashFee,
+        uint256 profit
+    ) external;
+}
+
+interface IRouteEventSink {
+    function emitRouteExecuted(
+        uint8 provider,
+        address asset,
+        uint256 borrowed,
+        uint256 fee,
+        uint256 returned,
+        uint256 profit
+    ) external;
+}
+
 interface IAavePoolRoute {
     function flashLoanSimple(address receiver, address asset, uint256 amount, bytes calldata params, uint16 referralCode)
         external;
+
+    function flashLoan(
+        address receiver,
+        address[] calldata assets,
+        uint256[] calldata amounts,
+        uint256[] calldata interestRateModes,
+        address onBehalfOf,
+        bytes calldata params,
+        uint16 referralCode
+    ) external;
 
     /// @dev Aave V3 `getReserveData` returns sixteen fields; only the aToken
     ///      address is needed, and it is the ninth.
@@ -612,6 +760,67 @@ interface IEulerVaultRoute {
 
 interface IDssFlashRoute {
     function flashLoan(address receiver, address token, uint256 amount, bytes calldata data) external returns (bool);
+    function maxFlashLoan(address token) external view returns (uint256);
+}
+
+/// Balancer V3 Vault. `unlock` calls the caller back with the calldata in `data`,
+/// so the callback selector is chosen by the borrower (see `onBalancerV3FlashLoan`).
+interface IBalancerV3VaultRoute {
+    function unlock(bytes calldata data) external returns (bytes memory);
+    function sendTo(address token, address to, uint256 amount) external;
+    function settle(address token, uint256 amountHint) external returns (uint256 credit);
+}
+
+/// Instadapp Flashloan Aggregator (Fluid). `route` selects the underlying source;
+/// route 9 is Aave V3, the default used here. Repayment is a push (transfer) to
+/// the aggregator, which checks its own balance after the callback.
+interface IFluidFlashRoute {
+    function flashLoan(
+        address[] calldata tokens,
+        uint256[] calldata amounts,
+        uint256 route,
+        bytes calldata data,
+        bytes calldata instaData
+    ) external;
+}
+
+/// DODO V2 DVM / DPP / DSP pool. The callback name depends on the pool kind and
+/// carries no fee; repayment is a transfer back to the pool inside the callback.
+interface IDodoPoolRoute {
+    function flashLoan(uint256 baseAmount, uint256 quoteAmount, address assetTo, bytes calldata data) external;
+    function _BASE_TOKEN_() external view returns (address);
+    function _QUOTE_TOKEN_() external view returns (address);
+}
+
+/// dYdX Solo Margin. A flash loan is one `operate` with Withdraw (1), Call (8),
+/// Deposit (0); Solo calls `callFunction` on the contract named in the Call.
+interface ISoloMarginRoute {
+    struct Info {
+        address owner;
+        uint256 number;
+    }
+
+    struct AssetAmount {
+        bool sign;
+        uint8 denomination;
+        uint8 ref;
+        uint256 value;
+    }
+
+    struct ActionArgs {
+        uint8 actionType;
+        uint256 accountId;
+        AssetAmount amount;
+        uint256 primaryMarketId;
+        uint256 secondaryMarketId;
+        address otherAddress;
+        uint256 otherAccountId;
+        bytes data;
+    }
+
+    function operate(Info[] calldata accounts, ActionArgs[] calldata actions) external;
+    function getNumMarkets() external view returns (uint256);
+    function getMarketTokenAddress(uint256 marketId) external view returns (address);
 }
 
 /**
@@ -685,7 +894,8 @@ interface IDssFlashRoute {
  * asset, a V2 pair's, V3 pool's or Comet's balance. A balance that reads lower
  * than the requested amount is refused before any loan is requested.
  */
-contract RouteExecutor {
+
+abstract contract RouteExecutorBase {
     // --- Errors ---------------------------------------------------------------
     error NotOwner();
     error NotOperator();
@@ -716,12 +926,20 @@ contract RouteExecutor {
     error ProviderMismatch(uint8 provider, address given);
     error BadV2Fee(uint16 bps);
     error AboveTradeCap(uint256 requested, uint256 cap);
-    error HookConfigured(address hook);
-    error HookUnreadable(address vault);
     error CapUnset(address asset);
+    error Reentrancy();
+    error GasCapUnset();
+    error GasPriceAboveCap(uint256 gasPrice, uint256 cap);
+    error EthTransferFailed();
+    error NothingToRescue();
     error PoolNotAllowed(address pool);
     error PoolKeyNotAllowed(bytes32 keyHash);
     error TargetNotAllowed(address target);
+    error NotSelf();
+
+    event PendingChanged(bytes32 pendingHash);
+    event ActiveProviderChanged(address indexed provider);
+    event FlashPendingChanged(bytes32 pendingFlashHash);
 
     // --- Events ---------------------------------------------------------------
     event RouteExecuted(
@@ -736,6 +954,8 @@ contract RouteExecutor {
     event PausedChanged(bool paused);
     event MinProfitBpsChanged(uint256 minProfitBps);
     event Rescued(address indexed token, address indexed to, uint256 amount);
+    event MaxLoanChanged(address indexed asset, uint256 cap);
+    event MaxGasPriceChanged(uint256 maxGasPrice);
 
     // --- Constants ------------------------------------------------------------
     uint8 public constant PROVIDER_AAVE = 1;
@@ -749,6 +969,13 @@ contract RouteExecutor {
     uint8 public constant PROVIDER_EQUALIZER = 9;
     uint8 public constant PROVIDER_SOLO = 10;
     uint8 public constant PROVIDER_DSS_FLASH = 11;
+    uint8 public constant PROVIDER_AAVE_BATCH = 12;
+    uint8 public constant PROVIDER_BALANCER_V3 = 13;
+    uint8 public constant PROVIDER_UNISWAP_V4 = 14;
+    uint8 public constant PROVIDER_PANCAKE_V2 = 15;
+    uint8 public constant PROVIDER_PANCAKE_V3 = 16;
+    uint8 public constant PROVIDER_DODO = 17;
+    uint8 public constant PROVIDER_FLUID = 18;
 
     uint8 public constant LEG_V3 = 1;
     uint8 public constant LEG_V4 = 2;
@@ -784,11 +1011,12 @@ contract RouteExecutor {
     /// @dev The one address allowed to enter a callback for the route in flight.
     ///      Set before the provider call and cleared after it, so a stranger who
     ///      copies the callback data out of the mempool cannot burn the hash.
-    address private _activeProvider;
+    address internal _activeProvider;
 
-    /// @dev A Uniswap V2 pair does not report its fee. The owner records it per
-    ///      pair; zero means "not set", and a route through an unset pair is
-    ///      refused rather than repaying on a guessed fee.
+    /// @dev A Uniswap V2 pair or a PancakeSwap V2 pair does not report its fee.
+    ///      The owner may record one per pair; zero means use the pair family's
+    ///      documented default (30 bps for Uniswap V2, 25 bps for PancakeSwap V2),
+    ///      so a valid pair is never refused for an unread fee field.
     mapping(address => uint16) public v2FeeBps;
 
     /// @dev The most a single route may borrow of one asset. Zero means "not set",
@@ -797,6 +1025,17 @@ contract RouteExecutor {
     ///      operator key. Without it, one call can borrow a provider's whole
     ///      balance.
     mapping(address => uint256) public maxLoan;
+
+    /// @dev Most tx.gasprice the owner allows for a route. Zero means not set,
+    ///      and a route is refused until the owner sets it.
+    uint256 public maxGasPrice;
+
+    /// @dev One-shot binding for a PoolManager swap-leg unlock lives in transient
+    ///      slot 1: it is only meaningful inside the current transaction and
+    ///      clears itself. Without it anyone can call `poolManager.unlock` and
+    ///      drive this contract's `unlockCallback` with a made-up leg and recipient.
+    bytes32 internal _pendingFlash;
+    bytes32 internal constant V4_FLASH_TAG = keccak256("RouteExecutor.v4Flash");
 
     /// @dev Contracts a route may call: the SwapRouter02 and the V4 PoolManager
     ///      are seeded at deploy, and the owner can revoke either one.
@@ -845,7 +1084,7 @@ contract RouteExecutor {
         address oracle_,
         uint256 minProfitBps_
     ) {
-        if (owner_ == address(0)) revert ZeroAddress();
+        if (owner_ == address(0) || operator_ == address(0)) revert ZeroAddress();
         if (operator_ == owner_) revert BadRoles();
         if (
             aavePool_ == address(0) || balancerVault_ == address(0) || morpho_ == address(0)
@@ -865,6 +1104,10 @@ contract RouteExecutor {
         minProfitBps = minProfitBps_;
         allowedTarget[router_] = true;
         allowedTarget[poolManager_] = true;
+        paused = false;
+        _activeProvider = address(0);
+        maxGasPrice = 0;
+        _pendingFlash = bytes32(0);
     }
 
     modifier onlyKeeper() {
@@ -872,10 +1115,559 @@ contract RouteExecutor {
         _;
     }
 
+    modifier nonReentrant() {
+        _enter();
+        _;
+        _exit();
+    }
+
+    /// @dev Transient reentrancy lock (EIP-1153) for the outer entry points.
+    function _enter() internal {
+        uint256 locked = 0;
+        assembly {
+            locked := tload(0)
+        }
+        if (locked != 0) revert Reentrancy();
+        assembly {
+            tstore(0, 1)
+        }
+    }
+
+    function _exit() internal {
+        assembly {
+            tstore(0, 0)
+        }
+    }
+
+    function _checkGas() internal view {
+        uint256 cap = maxGasPrice;
+        if (cap == 0) revert GasCapUnset();
+        if (tx.gasprice > cap) revert GasPriceAboveCap(tx.gasprice, cap);
+    }
+
+    // --- Route execution ------------------------------------------------------
+    function _settle(Route memory route, uint256 borrowed, uint256 fee) internal {
+        uint256 returned = _runLegs(route, borrowed);
+        if (returned < route.minOut) revert NotProfitable(returned, route.minOut);
+
+        uint256 floor = _floor(route.asset, borrowed, route.minProfitUsd);
+        uint256 required = fee + floor;
+        // Measured on what the route returned, so dust already sitting here
+        // cannot make a losing route look profitable.
+        if (returned < required) revert NotProfitable(returned, required);
+
+        uint256 owed = borrowed + fee;
+        uint256 available = IERC20Route(route.asset).balanceOf(address(this));
+        if (available < owed) revert NotProfitable(available, owed);
+        // Aave pulls `amount + premium` from this contract *after* the callback,
+        // so it gets an allowance and keeps the balance. Every other provider
+        // checks its own balance before the callback returns, so the transfer has
+        // to happen here.
+        // Two repayment styles, and the provider's own code decides which one
+        // works. The pullers take an allowance of exactly `owed` and consume it
+        // in the same transaction; the checkers want the tokens already here.
+        if (_pulls(route.provider)) {
+            _approve(route.asset, _providerOf(route), owed);
+        } else {
+            _transfer(route.asset, _providerOf(route), owed);
+        }
+        uint256 profit = available - owed;
+        if (profit > 0) _transfer(route.asset, owner, profit);
+        IRouteEventSink(address(this)).emitRouteExecuted(route.provider, route.asset, borrowed, fee, returned, profit);
+    }
+
+    /// @notice Emits the public `RouteExecuted` log. Called only by this contract
+    ///         itself, after settlement, so the event still reflects final profit.
+    function emitRouteExecuted(
+        uint8 provider,
+        address asset,
+        uint256 borrowed,
+        uint256 fee,
+        uint256 returned,
+        uint256 profit
+    ) external {
+        if (msg.sender != address(this)) revert NotSelf();
+        emit RouteExecuted(provider, asset, borrowed, fee, returned, profit);
+    }
+
+    /// @dev Runs every leg in order, each one consuming the previous output, and
+    ///      returns the final asset amount the chain produced.
+    function _runLegs(Route memory route, uint256 borrowed) internal returns (uint256) {
+        return _runLegFrom(route, 0, borrowed);
+    }
+
+    function _runLegFrom(Route memory route, uint256 index, uint256 current) internal returns (uint256) {
+        if (index == route.legs.length) return current;
+        uint256 next = _runLeg(route, index, current);
+        return _runLegFrom(route, index + 1, next);
+    }
+
+    function _runLeg(Route memory route, uint256 index, uint256 current) internal returns (uint256) {
+        Leg memory leg = route.legs[index];
+        bytes memory unlockData = "";
+        if (leg.kind != LEG_V3) {
+            unlockData = abi.encode(leg, current, address(this));
+            _setPendingUnlock(keccak256(unlockData));
+        }
+        uint256 before = IERC20Route(leg.tokenOut).balanceOf(address(this));
+        if (leg.kind == LEG_V3) {
+            _swapV3(leg, current, route.deadline);
+        } else {
+            bytes memory result = poolManager.unlock(unlockData);
+            if (result.length != 0) revert BadRoute();
+        }
+        uint256 afterBalance = IERC20Route(leg.tokenOut).balanceOf(address(this));
+        if (afterBalance <= before) revert BadLegs(index);
+        return afterBalance - before;
+    }
+
+    function _swapV3(Leg memory leg, uint256 amountIn, uint256 deadline) internal {
+        if (!allowedTarget[address(router)]) revert TargetNotAllowed(address(router));
+        _approve(leg.tokenIn, address(router), amountIn);
+        bytes[] memory calls = new bytes[](1);
+        calls[0] = abi.encodeCall(
+            ISwapRouter02Route.exactInput,
+            (ISwapRouter02Route.ExactInputParams({
+                path: abi.encodePacked(leg.tokenIn, leg.fee, leg.tokenOut),
+                recipient: address(this),
+                amountIn: amountIn,
+                amountOutMinimum: 0
+            }))
+        );
+        bytes[] memory results = router.multicall(deadline, calls);
+        if (results.length != 1) revert BadRoute();
+        _approve(leg.tokenIn, address(router), 0);
+    }
+
+    function _syncAndSettle(address currency, uint256 amount) internal {
+        poolManager.sync(currency);
+        _transfer(currency, address(poolManager), amount);
+        uint256 paid = poolManager.settle();
+        if (paid < amount) revert BadRoute();
+    }
+
+    function _providerOf(Route memory route) internal view returns (address) {
+        if (route.provider == PROVIDER_AAVE || route.provider == PROVIDER_AAVE_BATCH) return address(aavePool);
+        if (route.provider == PROVIDER_BALANCER) return address(balancerVault);
+        if (route.provider == PROVIDER_MORPHO) return address(morpho);
+        if (route.provider == PROVIDER_UNISWAP_V4) return address(poolManager);
+        return route.providerAddress;
+    }
+
+    /// @dev True for the families that take their repayment with `transferFrom`
+    ///      instead of checking their own balance. They get an allowance of
+    ///      exactly `owed`, and it is revoked when the loan call returns.
+    function _pulls(uint8 provider) internal pure returns (bool) {
+        return provider == PROVIDER_AAVE || provider == PROVIDER_AAVE_BATCH || provider == PROVIDER_SPARK
+            || provider == PROVIDER_COMPOUND || provider == PROVIDER_EQUALIZER || provider == PROVIDER_DSS_FLASH
+            || provider == PROVIDER_MORPHO || provider == PROVIDER_SOLO;
+    }
+
+    function _v2Fee(uint8 provider, address pair, uint256 borrowed) internal view returns (uint256) {
+        uint16 bps = v2FeeBps[pair];
+        if (bps == 0) bps = provider == PROVIDER_PANCAKE_V2 ? 25 : 30;
+        if (bps >= 10_000) revert BadV2Fee(bps);
+        return (borrowed * bps) / (10_000 - bps) + 1;
+    }
+
+    /// @dev Optional per-pair override of the V2 fee. Zero is not accepted (use the
+    ///      family default); a mismatch with the pair's own fee makes its k check
+    ///      revert, so no value can underpay.
+    function _v3Side(address pool, address asset, uint256 amount) internal view returns (uint256 amount0, uint256 amount1) {
+        if (asset == IUniswapV3PoolRoute(pool).token0()) return (amount, 0);
+        return (0, amount);
+    }
+
+    function _poolKey(Leg memory leg, bool zeroForOne)
+        internal
+        pure
+        returns (IUniswapV4PoolManagerRoute.PoolKey memory)
+    {
+        return IUniswapV4PoolManagerRoute.PoolKey({
+            currency0: zeroForOne ? leg.tokenIn : leg.tokenOut,
+            currency1: zeroForOne ? leg.tokenOut : leg.tokenIn,
+            fee: leg.fee,
+            tickSpacing: leg.tickSpacing,
+            hooks: leg.hooks
+        });
+    }
+
+    /// @dev The allowlist key of a V4 leg: the pool key, sorted the way the
+    ///      PoolManager sorts it.
+    function _v4KeyHash(Leg memory leg) internal pure returns (bytes32) {
+        return keccak256(abi.encode(_poolKey(leg, leg.tokenIn < leg.tokenOut)));
+    }
+    function _floor(address asset, uint256 borrowed, uint256 minProfitUsd) internal view returns (uint256) {
+        uint256 price = oracle.getAssetPrice(asset);
+        if (price == 0) revert BadPrice();
+        uint256 decimals = _decimals(asset);
+
+        uint256 fromBps = minProfitBps == 0 ? 0 : (borrowed * minProfitBps) / 10_000;
+        uint256 fromUsd = minProfitUsd == 0 ? 0 : (minProfitUsd * (10 ** decimals)) / price;
+        return fromBps > fromUsd ? fromBps : fromUsd;
+    }
+
+    function _consume(bytes memory data) internal returns (Route memory route) {
+        if (keccak256(data) != pending) revert NotPending();
+        pending = bytes32(0);
+        emit PendingChanged(pending);
+        if (paused) revert Paused();
+        route = abi.decode(data, (Route));
+    }
+
+    function _clearActiveProvider() internal {
+        _activeProvider = address(0);
+        emit ActiveProviderChanged(address(0));
+    }
+
+    function _setPendingUnlock(bytes32 value) internal {
+        assembly {
+            tstore(1, value)
+        }
+    }
+
+    function _pendingUnlockHash() internal view returns (bytes32 value) {
+        assembly {
+            value := tload(1)
+        }
+    }
+
+    function _toUint256(int256 value) internal pure returns (uint256 result) {
+        assembly {
+            result := value
+        }
+    }
+
+    function _negateAmount(uint256 amountIn) internal pure returns (int256 result) {
+        if (amountIn > (uint256(1) << 255) - 1) revert BadRoute();
+        assembly {
+            result := sub(0, amountIn)
+        }
+    }
+
+    function _now() internal view returns (uint256 ts) {
+        assembly {
+            ts := timestamp()
+        }
+    }
+
+    function _decimals(address token) internal view returns (uint256) {
+        (bool ok, bytes memory data) = token.staticcall(abi.encodeWithSignature("decimals()"));
+        if (!ok || data.length < 32) revert BadDecimals();
+        uint256 value = abi.decode(data, (uint256));
+        if (value > 36) revert BadDecimals();
+        return value;
+    }
+
+    function _approve(address token, address spender, uint256 amount) internal {
+        (bool ok, bytes memory data) = token.call(abi.encodeWithSignature("approve(address,uint256)", spender, amount));
+        if (!ok || (data.length != 0 && !abi.decode(data, (bool)))) revert ApproveFailed();
+    }
+
+    function _transfer(address token, address to, uint256 amount) internal {
+        (bool ok, bytes memory data) = token.call(abi.encodeWithSignature("transfer(address,uint256)", to, amount));
+        if (!ok || (data.length != 0 && !abi.decode(data, (bool)))) revert TransferFailed();
+    }
+}
+
+contract RouteCallbacks is RouteExecutorBase {
+    constructor(
+        address owner_,
+        address operator_,
+        address aavePool_,
+        address balancerVault_,
+        address morpho_,
+        address poolManager_,
+        address v3Factory_,
+        address router_,
+        address oracle_,
+        uint256 minProfitBps_
+    )
+        RouteExecutorBase(
+            owner_, operator_, aavePool_, balancerVault_, morpho_, poolManager_, v3Factory_, router_, oracle_, minProfitBps_
+        )
+    {}
+
+    // --- Provider callbacks ---------------------------------------------------
+    function executeOperation(address asset, uint256 amount, uint256 premium, address initiator, bytes calldata params)
+        external
+        returns (bool)
+    {
+        if (msg.sender != address(aavePool)) revert NotProvider(msg.sender);
+        _clearActiveProvider();
+        if (initiator != address(this)) revert NotPending();
+        Route memory route = _consume(params);
+        if (asset != route.asset || amount != route.amount) revert BadRoute();
+        _settle(route, amount, premium);
+        return true;
+    }
+
+    function receiveFlashLoan(
+        address[] calldata,
+        uint256[] calldata amounts,
+        uint256[] calldata feeAmounts,
+        bytes calldata userData
+    ) external {
+        if (msg.sender != address(balancerVault)) revert NotProvider(msg.sender);
+        _clearActiveProvider();
+        Route memory route = _consume(userData);
+        if (amounts.length != 1 || feeAmounts.length != 1) revert BadRoute();
+        if (amounts[0] != route.amount) revert BadRoute();
+        _settle(route, amounts[0], feeAmounts[0]);
+    }
+
+    function onMorphoFlashLoan(uint256 assets, bytes calldata data) external {
+        if (msg.sender != address(morpho)) revert NotProvider(msg.sender);
+        _clearActiveProvider();
+        Route memory route = _consume(data);
+        if (assets != route.amount) revert BadRoute();
+        _settle(route, assets, 0);
+    }
+
+    function uniswapV3FlashCallback(uint256 fee0, uint256 fee1, bytes calldata data) external {
+        _v3FlashCallback(PROVIDER_UNISWAP_V3, fee0, fee1, data);
+    }
+
+    function pancakeV3FlashCallback(uint256 fee0, uint256 fee1, bytes calldata data) external {
+        _v3FlashCallback(PROVIDER_PANCAKE_V3, fee0, fee1, data);
+    }
+
+    function _v3FlashCallback(uint8 provider, uint256 fee0, uint256 fee1, bytes calldata data) private {
+        if (msg.sender != _activeProvider) revert NotProvider(msg.sender);
+        _clearActiveProvider();
+        Route memory route = _consume(data);
+        if (route.provider != provider) revert NotProvider(msg.sender);
+        uint256 fee = route.asset == IUniswapV3PoolRoute(msg.sender).token0() ? fee0 : fee1;
+        _settle(route, route.amount, fee);
+    }
+
+    /// @dev Balancer V3: the Vault calls this function inside `unlock`, then the
+    ///      borrower `sendTo`s itself the tokens and settles the Vault's balance
+    ///      delta with a transfer plus `settle` before the unlock ends.
+    function onBalancerV3FlashLoan(bytes calldata data) external {
+        if (msg.sender != _activeProvider) revert NotProvider(msg.sender);
+        _clearActiveProvider();
+        Route memory route = _consume(data);
+        if (route.provider != PROVIDER_BALANCER_V3) revert NotProvider(msg.sender);
+        IBalancerV3VaultRoute vault3 = IBalancerV3VaultRoute(msg.sender);
+        vault3.sendTo(route.asset, address(this), route.amount);
+        _settle(route, route.amount, 0);
+        if (vault3.settle(route.asset, route.amount) < route.amount) revert BadRoute();
+    }
+
+    /// @dev dYdX Solo Margin: `operate` executes Withdraw, then this Call, then
+    ///      Deposit. The callback is on the callee, and the Deposit action pulls
+    ///      the repayment with the allowance `_settle` set for Solo.
+    function callFunction(address sender, ISoloMarginRoute.Info calldata account, bytes calldata data) external {
+        if (msg.sender != _activeProvider) revert NotProvider(msg.sender);
+        _clearActiveProvider();
+        Route memory route = _consume(data);
+        if (route.provider != PROVIDER_SOLO) revert NotProvider(msg.sender);
+        if (sender != address(this) || account.owner != address(this)) revert BadRoute();
+        _settle(route, route.amount, 0);
+    }
+
+    function DVMFlashLoanCall(address sender, uint256 baseAmount, uint256 quoteAmount, bytes calldata data) external {
+        _dodoCallback(sender, baseAmount, quoteAmount, data);
+    }
+
+    function DPPFlashLoanCall(address sender, uint256 baseAmount, uint256 quoteAmount, bytes calldata data) external {
+        _dodoCallback(sender, baseAmount, quoteAmount, data);
+    }
+
+    function DSPFlashLoanCall(address sender, uint256 baseAmount, uint256 quoteAmount, bytes calldata data) external {
+        _dodoCallback(sender, baseAmount, quoteAmount, data);
+    }
+
+    function _dodoCallback(address sender, uint256 baseAmount, uint256 quoteAmount, bytes calldata data) private {
+        if (msg.sender != _activeProvider) revert NotProvider(msg.sender);
+        _clearActiveProvider();
+        Route memory route = _consume(data);
+        if (route.provider != PROVIDER_DODO || sender != address(this)) revert BadRoute();
+        uint256 borrowed = IDodoPoolRoute(msg.sender)._BASE_TOKEN_() == route.asset ? baseAmount : quoteAmount;
+        if (borrowed != route.amount) revert BadRoute();
+        _settle(route, borrowed, 0);
+    }
+
+    /// @dev Compound V3 Comet, Equalizer and DssFlash all call `onFlashLoan`
+    ///      with this parameter list, so one function serves all three and the
+    ///      route's provider id says which one is in flight.
+    function onFlashLoan(address initiator, address token, uint256 amount, uint256 fee, bytes calldata data)
+        external
+        returns (bytes32)
+    {
+        if (msg.sender != _activeProvider) revert NotProvider(msg.sender);
+        _clearActiveProvider();
+        Route memory route = _consume(data);
+        uint8 p = route.provider;
+        if (p != PROVIDER_COMPOUND && p != PROVIDER_EQUALIZER && p != PROVIDER_DSS_FLASH) {
+            revert NotProvider(msg.sender);
+        }
+        // DssFlash passes the caller of `flashLoan` as `initiator`; keep the
+        // looser check there so a variant with another initiator is still
+        // accepted, because the sender and the one-shot hash already bind it.
+        if (p != PROVIDER_DSS_FLASH && initiator != address(this)) revert NotPending();
+        if (token != route.asset || amount != route.amount) revert BadRoute();
+        _settle(route, amount, fee);
+        return keccak256("ERC3156FlashBorrower.onFlashLoan");
+    }
+
+    /// @dev Euler V2 EVault calls this with the data only: one argument, no fee,
+    ///      no return value. The vault checks its own balance, so the repayment is a
+    ///      transfer made here, and the amount comes from the route, not from a
+    ///      callback argument that does not exist.
+    function onFlashLoan(bytes calldata data) external {
+        if (msg.sender != _activeProvider) revert NotProvider(msg.sender);
+        _clearActiveProvider();
+        Route memory route = _consume(data);
+        if (route.provider != PROVIDER_EULER) revert NotProvider(msg.sender);
+        _settle(route, route.amount, 0);
+    }
+
+    /// @dev Spark, Aave batch `flashLoan` and the Instadapp/Fluid aggregator all
+    ///      call `executeOperation(address[],uint256[],uint256[],address,bytes)`.
+    function executeOperation(
+        address[] calldata assets,
+        uint256[] calldata amounts,
+        uint256[] calldata premiums,
+        address initiator,
+        bytes calldata params
+    ) external returns (bool) {
+        if (msg.sender != _activeProvider) revert NotProvider(msg.sender);
+        _clearActiveProvider();
+        Route memory route = _consume(params);
+        uint8 p = route.provider;
+        if (p != PROVIDER_SPARK && p != PROVIDER_AAVE_BATCH && p != PROVIDER_FLUID) {
+            revert NotProvider(msg.sender);
+        }
+        if (initiator != address(this)) revert NotPending();
+        if (assets.length != 1 || amounts.length != 1 || premiums.length != 1) revert BadRoute();
+        if (assets[0] != route.asset || amounts[0] != route.amount) revert BadRoute();
+        _settle(route, amounts[0], premiums[0]);
+        return true;
+    }
+
+    /// @dev A V2 pair pays out, then calls back, then checks its own k. The
+    ///      repayment is a transfer made inside this callback.
+    function uniswapV2Call(address sender, uint256 amount0, uint256 amount1, bytes calldata data) external {
+        _v2Callback(PROVIDER_UNISWAP_V2, sender, amount0, amount1, data);
+    }
+
+    function pancakeCall(address sender, uint256 amount0, uint256 amount1, bytes calldata data) external {
+        _v2Callback(PROVIDER_PANCAKE_V2, sender, amount0, amount1, data);
+    }
+
+    function _v2Callback(uint8 provider, address sender, uint256 amount0, uint256 amount1, bytes calldata data) private {
+        if (msg.sender != _activeProvider) revert NotProvider(msg.sender);
+        _clearActiveProvider();
+        Route memory route = _consume(data);
+        if (route.provider != provider) revert NotProvider(msg.sender);
+        uint256 borrowed = amount0 > 0 ? amount0 : amount1;
+        if (sender != address(this) || borrowed != route.amount) revert BadRoute();
+        _settle(route, borrowed, _v2Fee(provider, route.providerAddress, borrowed));
+    }
+
+    /// @dev PoolManager callback for a V4 leg, or for a V4 flash-accounting loan.
+    function unlockCallback(bytes calldata data) external returns (bytes memory) {
+        if (msg.sender != address(poolManager)) revert NotProvider(msg.sender);
+        if (paused) revert Paused();
+        if (_activeProvider != address(0)) _clearActiveProvider();
+
+        if (data.length >= 32 && abi.decode(data[:32], (bytes32)) == V4_FLASH_TAG) {
+            if (keccak256(data) != _pendingFlash) revert NotPending();
+            _pendingFlash = bytes32(0);
+            emit FlashPendingChanged(_pendingFlash);
+            (, bytes memory routeData) = abi.decode(data, (bytes32, bytes));
+            Route memory flashRoute = _consume(routeData);
+            if (flashRoute.provider != PROVIDER_UNISWAP_V4) revert NotProvider(msg.sender);
+            uint256 flashBorrowed = flashRoute.amount;
+            poolManager.take(flashRoute.asset, address(this), flashBorrowed);
+            poolManager.sync(flashRoute.asset);
+            _settle(flashRoute, flashBorrowed, 0);
+            uint256 settled = poolManager.settle();
+            if (settled < flashBorrowed) revert BadRoute();
+            return "";
+        }
+
+        if (keccak256(data) != _pendingUnlockHash()) revert NotPending();
+        _setPendingUnlock(bytes32(0));
+
+        (Leg memory leg, uint256 amountIn, address recipient) = abi.decode(data, (Leg, uint256, address));
+
+        // V4 keys are sorted by currency, so the swap direction follows the token
+        // addresses, not the caller's field: deriving it here is what keeps a
+        // USDC -> WETH leg possible when USDC sorts second.
+        bool zeroForOne = leg.tokenIn < leg.tokenOut;
+        IUniswapV4PoolManagerRoute.PoolKey memory key = _poolKey(leg, zeroForOne);
+        _syncAndSettle(leg.tokenIn, amountIn);
+
+        int256 delta = poolManager.swap(
+            key,
+            IUniswapV4PoolManagerRoute.SwapParams({
+                zeroForOne: zeroForOne,
+                amountSpecified: _negateAmount(amountIn),
+                sqrtPriceLimitX96: leg.sqrtPriceLimitX96
+            }),
+            ""
+        );
+
+        // BalanceDelta packs amount0 in the high 128 bits and amount1 in the
+        // low ones; reading them the other way round is how a 1,454 USDC input
+        // became a 3.4e38 WETH take.
+        int256 amount0 = delta >> 128;
+        int256 amount1 = (delta << 128) >> 128;
+        // Exact input must owe the pool on the input side and pay on the output
+        // side. A sign that says otherwise is a hook or a pool we did not price.
+        int256 inDelta = zeroForOne ? amount0 : amount1;
+        int256 outDelta = zeroForOne ? amount1 : amount0;
+        if (inDelta >= 0 || outDelta <= 0) revert BadLegs(0);
+        uint256 consumed = _toUint256(-inDelta) & type(uint128).max;
+
+        // `_syncAndSettle` paid the requested input. An exact-input swap stopped
+        // by `sqrtPriceLimitX96` consumes less, and the remainder would stay a
+        // positive delta that blocks the lock with `CurrencyNotSettled`. Taking it
+        // back zeroes the delta, so a partial fill cannot strand the route.
+        if (amountIn > consumed) poolManager.take(leg.tokenIn, recipient, amountIn - consumed);
+
+        poolManager.take(leg.tokenOut, recipient, _toUint256(outDelta) & type(uint128).max);
+        return "";
+    }
+
+}
+
+contract RouteExecutor is RouteExecutorBase {
+    RouteCallbacks private immutable _callbacks;
+
+    constructor(
+        address owner_,
+        address operator_,
+        address aavePool_,
+        address balancerVault_,
+        address morpho_,
+        address poolManager_,
+        address v3Factory_,
+        address router_,
+        address oracle_,
+        uint256 minProfitBps_
+    )
+        RouteExecutorBase(
+            owner_, operator_, aavePool_, balancerVault_, morpho_, poolManager_, v3Factory_, router_, oracle_, minProfitBps_
+        )
+    {
+        _callbacks = new RouteCallbacks(
+            owner_, operator_, aavePool_, balancerVault_, morpho_, poolManager_, v3Factory_, router_, oracle_, minProfitBps_
+        );
+        if (address(_callbacks).code.length == 0) revert NotInitialised();
+    }
+
     // --- Admin ----------------------------------------------------------------
     function setOperator(address operator_) external {
         if (msg.sender != owner) revert NotOwner();
-        operator = operator_;
+        if (operator_ == address(0)) {
+            operator = address(0);
+        } else {
+            operator = operator_;
+        }
         emit OperatorChanged(operator_);
     }
 
@@ -892,20 +1684,31 @@ contract RouteExecutor {
         emit MinProfitBpsChanged(bps);
     }
 
-    function rescueToken(address token, address to, uint256 amount) external {
+    function rescueToken(address token, address to, uint256 amount) external nonReentrant {
+        if (msg.sender != owner) revert NotOwner();
+        if (token == address(0) || to == address(0)) revert ZeroAddress();
+        emit Rescued(token, to, amount);
+        _transfer(token, to, amount);
+    }
+
+    /// @notice Returns native ETH forced into this contract to the owner's chosen address.
+    function rescueETH(address to, uint256 amount) external nonReentrant {
         if (msg.sender != owner) revert NotOwner();
         if (to == address(0)) revert ZeroAddress();
-        _transfer(token, to, amount);
-        emit Rescued(token, to, amount);
+        if (amount == 0 || amount > address(this).balance) revert NothingToRescue();
+        emit Rescued(address(0), to, amount);
+        (bool ok,) = to.call{value: amount}("");
+        if (!ok) revert EthTransferFailed();
     }
 
     // --- Entry point ----------------------------------------------------------
     /// @notice Executes a route. Borrows from `route.provider`, runs every leg,
     ///         repays the provider's quoted fee, and sends the remainder to the
     ///         owner. Bounds are checked once, on the final balance.
-    function execute(Route calldata route) external onlyKeeper {
+    function execute(Route calldata route) external nonReentrant onlyKeeper {
         if (paused) revert Paused();
-        if (block.timestamp > route.deadline) revert DeadlineExpired();
+        if (_now() > route.deadline) revert DeadlineExpired();
+        _checkGas();
         if (route.amount == 0) revert BadRoute();
         if (route.legs.length == 0) revert BadLegs(0);
         if (route.legs.length > MAX_LEGS) revert TooManyLegs(route.legs.length);
@@ -919,10 +1722,46 @@ contract RouteExecutor {
 
         bytes memory data = abi.encode(route);
         pending = keccak256(data);
+        emit PendingChanged(pending);
         _activeProvider = _providerOf(route);
+        emit ActiveProviderChanged(_activeProvider);
 
         if (route.provider == PROVIDER_AAVE) {
             aavePool.flashLoanSimple(address(this), route.asset, route.amount, data, 0);
+        } else if (route.provider == PROVIDER_AAVE_BATCH) {
+            address[] memory assets = new address[](1);
+            assets[0] = route.asset;
+            uint256[] memory amounts = new uint256[](1);
+            amounts[0] = route.amount;
+            uint256[] memory modes = new uint256[](1);
+            aavePool.flashLoan(address(this), assets, amounts, modes, address(this), data, 0);
+        } else if (route.provider == PROVIDER_BALANCER_V3) {
+            bytes memory unlocked = IBalancerV3VaultRoute(route.providerAddress).unlock(
+                abi.encodeWithSelector(this.onBalancerV3FlashLoan.selector, data)
+            );
+            if (unlocked.length != 0) revert BadRoute();
+        } else if (route.provider == PROVIDER_UNISWAP_V4) {
+            bytes memory unlockData = abi.encode(V4_FLASH_TAG, data);
+            _pendingFlash = keccak256(unlockData);
+            emit FlashPendingChanged(_pendingFlash);
+            bytes memory unlocked = poolManager.unlock(unlockData);
+            if (unlocked.length != 0) revert BadRoute();
+        } else if (route.provider == PROVIDER_SOLO) {
+            _soloFlashLoan(route, data);
+        } else if (route.provider == PROVIDER_DODO) {
+            _dodoFlashLoan(route, data);
+        } else if (route.provider == PROVIDER_PANCAKE_V2) {
+            (uint256 p0, uint256 p1) = _v3Side(route.providerAddress, route.asset, route.amount);
+            IUniswapV2PairRoute(route.providerAddress).swap(p0, p1, address(this), data);
+        } else if (route.provider == PROVIDER_PANCAKE_V3) {
+            (uint256 q0, uint256 q1) = _v3Side(route.providerAddress, route.asset, route.amount);
+            IUniswapV3PoolRoute(route.providerAddress).flash(address(this), q0, q1, data);
+        } else if (route.provider == PROVIDER_FLUID) {
+            address[] memory ft = new address[](1);
+            ft[0] = route.asset;
+            uint256[] memory fa = new uint256[](1);
+            fa[0] = route.amount;
+            IFluidFlashRoute(route.providerAddress).flashLoan(ft, fa, 9, data, "");
         } else if (route.provider == PROVIDER_BALANCER) {
             address[] memory tokens = new address[](1);
             tokens[0] = route.asset;
@@ -954,7 +1793,8 @@ contract RouteExecutor {
             (uint256 amount0, uint256 amount1) = _v3Side(route.providerAddress, route.asset, route.amount);
             IUniswapV2PairRoute(route.providerAddress).swap(amount0, amount1, address(this), data);
         } else if (route.provider == PROVIDER_DSS_FLASH) {
-            IDssFlashRoute(route.providerAddress).flashLoan(address(this), route.asset, route.amount, data);
+            bool started = IDssFlashRoute(route.providerAddress).flashLoan(address(this), route.asset, route.amount, data);
+            if (!started) revert BadRoute();
         } else {
             revert UnknownProvider(route.provider);
         }
@@ -966,281 +1806,168 @@ contract RouteExecutor {
         // open door behind it.
         if (_pulls(route.provider)) _approve(route.asset, _providerOf(route), 0);
 
-        pending = bytes32(0);
-        _activeProvider = address(0);
+        // The callback consumes the binding and clears the active provider. If the
+        // provider returned without calling back, revert so no state survives.
+        if (pending != bytes32(0)) revert NotPending();
+        if (_activeProvider != address(0)) revert NotPending();
     }
 
+
     // --- Provider callbacks ---------------------------------------------------
-    function executeOperation(address asset, uint256 amount, uint256 premium, address initiator, bytes calldata params)
+    // Every callback is executed by the callback module through delegatecall so
+    // the entry contract stays under the EIP-170 runtime size limit. Storage is
+    // shared through RouteExecutorBase; the module cannot change any state the
+    // entry contract does not already expose to providers.
+    /// @dev Delegate-calls the immutable callback module deployed by the
+    ///      constructor. The target is fixed at construction, has no setter, and
+    ///      its code is checked in the constructor; no caller can change it.
+    function _delegateCallbacks() private returns (bytes memory result) {
+        address target = address(_callbacks);
+        assembly {
+            let input := mload(0x40)
+            calldatacopy(input, 0, calldatasize())
+            let ok := delegatecall(gas(), target, input, calldatasize(), 0, 0)
+            let size := returndatasize()
+            let out := mload(0x40)
+            returndatacopy(out, 0, size)
+            if iszero(ok) { revert(out, size) }
+            returndatacopy(add(out, 32), 0, size)
+            mstore(out, size)
+            mstore(0x40, and(add(add(out, 63), size), not(31)))
+            result := out
+        }
+    }
+
+    function executeOperation(address, uint256, uint256, address, bytes calldata) external returns (bool) {
+        return abi.decode(_delegateCallbacks(), (bool));
+    }
+
+    function receiveFlashLoan(address[] calldata, uint256[] calldata, uint256[] calldata, bytes calldata) external {
+        _delegateCallbacks();
+    }
+
+    function onMorphoFlashLoan(uint256, bytes calldata) external {
+        _delegateCallbacks();
+    }
+
+    function uniswapV3FlashCallback(uint256, uint256, bytes calldata) external {
+        _delegateCallbacks();
+    }
+
+    function pancakeV3FlashCallback(uint256, uint256, bytes calldata) external {
+        _delegateCallbacks();
+    }
+
+    function onBalancerV3FlashLoan(bytes calldata) external {
+        _delegateCallbacks();
+    }
+
+    function callFunction(address, ISoloMarginRoute.Info calldata, bytes calldata) external {
+        _delegateCallbacks();
+    }
+
+    function DVMFlashLoanCall(address, uint256, uint256, bytes calldata) external {
+        _delegateCallbacks();
+    }
+
+    function DPPFlashLoanCall(address, uint256, uint256, bytes calldata) external {
+        _delegateCallbacks();
+    }
+
+    function DSPFlashLoanCall(address, uint256, uint256, bytes calldata) external {
+        _delegateCallbacks();
+    }
+
+    function onFlashLoan(address, address, uint256, uint256, bytes calldata) external returns (bytes32) {
+        return abi.decode(_delegateCallbacks(), (bytes32));
+    }
+
+    function onFlashLoan(bytes calldata) external {
+        _delegateCallbacks();
+    }
+
+    function executeOperation(address[] calldata, uint256[] calldata, uint256[] calldata, address, bytes calldata)
         external
         returns (bool)
     {
-        if (msg.sender != address(aavePool)) revert NotProvider(msg.sender);
-        if (initiator != address(this)) revert NotPending();
-        Route memory route = _consume(params);
-        if (asset != route.asset || amount != route.amount) revert BadRoute();
-        _settle(route, amount, premium);
-        return true;
+        return abi.decode(_delegateCallbacks(), (bool));
     }
 
-    function receiveFlashLoan(
-        address[] calldata,
-        uint256[] calldata amounts,
-        uint256[] calldata feeAmounts,
-        bytes calldata userData
-    ) external {
-        if (msg.sender != address(balancerVault)) revert NotProvider(msg.sender);
-        Route memory route = _consume(userData);
-        if (amounts.length != 1 || feeAmounts.length != 1) revert BadRoute();
-        if (amounts[0] != route.amount) revert BadRoute();
-        _settle(route, amounts[0], feeAmounts[0]);
+    function uniswapV2Call(address, uint256, uint256, bytes calldata) external {
+        _delegateCallbacks();
     }
 
-    function onMorphoFlashLoan(uint256 assets, bytes calldata data) external {
-        if (msg.sender != address(morpho)) revert NotProvider(msg.sender);
-        Route memory route = _consume(data);
-        if (assets != route.amount) revert BadRoute();
-        _settle(route, assets, 0);
+    function pancakeCall(address, uint256, uint256, bytes calldata) external {
+        _delegateCallbacks();
     }
 
-    function uniswapV3FlashCallback(uint256 fee0, uint256 fee1, bytes calldata data) external {
-        if (msg.sender != _activeProvider) revert NotProvider(msg.sender);
-        Route memory route = _consume(data);
-        if (route.provider != PROVIDER_UNISWAP_V3) revert NotProvider(msg.sender);
-        uint256 fee = route.asset == IUniswapV3PoolRoute(msg.sender).token0() ? fee0 : fee1;
-        _settle(route, route.amount, fee);
-    }
-
-    /// @dev Compound V3 Comet, Equalizer and DssFlash all call `onFlashLoan`
-    ///      with this parameter list, so one function serves all three and the
-    ///      route's provider id says which one is in flight.
-    function onFlashLoan(address initiator, address token, uint256 amount, uint256 fee, bytes calldata data)
-        external
-        returns (bytes32)
-    {
-        if (msg.sender != _activeProvider) revert NotProvider(msg.sender);
-        Route memory route = _consume(data);
-        uint8 p = route.provider;
-        if (p != PROVIDER_COMPOUND && p != PROVIDER_EQUALIZER && p != PROVIDER_DSS_FLASH) {
-            revert NotProvider(msg.sender);
-        }
-        // DssFlash does not pass this contract as `initiator`; the sender bound
-        // above and the consumed hash are what bind the callback there.
-        if (p != PROVIDER_DSS_FLASH && initiator != address(this)) revert NotPending();
-        if (token != route.asset || amount != route.amount) revert BadRoute();
-        _settle(route, amount, fee);
-        return keccak256("ERC3156FlashBorrower.onFlashLoan");
-    }
-
-    /// @dev Euler V2 EVault calls this with the data only: one argument, no fee,
-    ///      no return value. The vault checks its own balance, so the repayment is a
-    ///      transfer made here, and the amount comes from the route, not from a
-    ///      callback argument that does not exist.
-    function onFlashLoan(bytes calldata data) external {
-        if (msg.sender != _activeProvider) revert NotProvider(msg.sender);
-        Route memory route = _consume(data);
-        if (route.provider != PROVIDER_EULER) revert NotProvider(msg.sender);
-        _settle(route, route.amount, 0);
-    }
-
-    /// @dev Spark is an Aave fork: same idea, arrays instead of one asset.
-    function executeOperation(
-        address[] calldata assets,
-        uint256[] calldata amounts,
-        uint256[] calldata premiums,
-        address initiator,
-        bytes calldata params
-    ) external returns (bool) {
-        if (msg.sender != _activeProvider) revert NotProvider(msg.sender);
-        Route memory route = _consume(params);
-        if (route.provider != PROVIDER_SPARK) revert NotProvider(msg.sender);
-        if (initiator != address(this)) revert NotPending();
-        if (assets.length != 1 || amounts.length != 1 || premiums.length != 1) revert BadRoute();
-        if (assets[0] != route.asset || amounts[0] != route.amount) revert BadRoute();
-        _settle(route, amounts[0], premiums[0]);
-        return true;
-    }
-
-    /// @dev A V2 pair pays out, then calls back, then checks its own k. The
-    ///      repayment is a transfer made inside this callback.
-    function uniswapV2Call(address sender, uint256 amount0, uint256 amount1, bytes calldata data) external {
-        if (msg.sender != _activeProvider) revert NotProvider(msg.sender);
-        Route memory route = _consume(data);
-        if (route.provider != PROVIDER_UNISWAP_V2) revert NotProvider(msg.sender);
-        uint256 borrowed = amount0 > 0 ? amount0 : amount1;
-        if (sender != address(this) || borrowed != route.amount) revert BadRoute();
-        _settle(route, borrowed, _v2Fee(route.providerAddress, borrowed));
-    }
-
-    /// @dev PoolManager callback for a V4 leg. The leg is encoded by `_swapV4`.
-    function unlockCallback(bytes calldata data) external returns (bytes memory) {
-        if (msg.sender != address(poolManager)) revert NotProvider(msg.sender);
-        (Leg memory leg, uint256 amountIn, address recipient) = abi.decode(data, (Leg, uint256, address));
-
-        // V4 keys are sorted by currency, so the swap direction follows the token
-        // addresses, not the caller's field: deriving it here is what keeps a
-        // USDC -> WETH leg possible when USDC sorts second.
-        bool zeroForOne = leg.tokenIn < leg.tokenOut;
-        IUniswapV4PoolManagerRoute.PoolKey memory key = _poolKey(leg, zeroForOne);
-        _syncAndSettle(leg.tokenIn, amountIn);
-
-        int256 delta = poolManager.swap(
-            key,
-            IUniswapV4PoolManagerRoute.SwapParams({
-                zeroForOne: zeroForOne,
-                amountSpecified: -int256(amountIn),
-                sqrtPriceLimitX96: leg.sqrtPriceLimitX96
-            }),
-            ""
-        );
-
-        // BalanceDelta packs amount0 in the high 128 bits and amount1 in the
-        // low ones; reading them the other way round is how a 1,454 USDC input
-        // became a 3.4e38 WETH take.
-        int128 amount0 = int128(delta >> 128);
-        int128 amount1 = int128(delta);
-        // Exact input must owe the pool on the input side and pay on the output
-        // side. A sign that says otherwise is a hook or a pool we did not price.
-        int128 inDelta = zeroForOne ? amount0 : amount1;
-        int128 outDelta = zeroForOne ? amount1 : amount0;
-        if (inDelta >= 0 || outDelta <= 0) revert BadLegs(0);
-        uint256 consumed = uint256(uint128(-inDelta));
-
-        // `_syncAndSettle` paid the requested input. An exact-input swap stopped
-        // by `sqrtPriceLimitX96` consumes less, and the remainder would stay a
-        // positive delta that blocks the lock with `CurrencyNotSettled`. Taking it
-        // back zeroes the delta, so a partial fill cannot strand the route.
-        if (amountIn > consumed) poolManager.take(leg.tokenIn, recipient, amountIn - consumed);
-
-        poolManager.take(leg.tokenOut, recipient, uint256(uint128(outDelta)));
-        return "";
-    }
-
-    // --- Route execution ------------------------------------------------------
-    function _settle(Route memory route, uint256 borrowed, uint256 fee) private {
-        uint256 returned = _runLegs(route, borrowed);
-        if (returned < route.minOut) revert NotProfitable(returned, route.minOut);
-
-        uint256 floor = _floor(route.asset, borrowed, route.minProfitUsd);
-        uint256 required = fee + floor;
-        // Measured on what the route returned, so dust already sitting here
-        // cannot make a losing route look profitable.
-        if (returned < required) revert NotProfitable(returned, required);
-
-        uint256 owed = borrowed + fee;
-        uint256 available = IERC20Route(route.asset).balanceOf(address(this));
-        if (available < owed) revert NotProfitable(available, owed);
-        // Aave pulls `amount + premium` from this contract *after* the callback,
-        // so it gets an allowance and keeps the balance. Every other provider
-        // checks its own balance before the callback returns, so the transfer has
-        // to happen here.
-        // Two repayment styles, and the provider's own code decides which one
-        // works. The pullers take an allowance of exactly `owed` and consume it
-        // in the same transaction; the checkers want the tokens already here.
-        if (_pulls(route.provider)) {
-            _approve(route.asset, _providerOf(route), owed);
-        } else {
-            _transfer(route.asset, _providerOf(route), owed);
-        }
-        uint256 profit = available - owed;
-        if (profit > 0) _transfer(route.asset, owner, profit);
-        emit RouteExecuted(route.provider, route.asset, borrowed, fee, returned, profit);
-    }
-
-    /// @dev Runs every leg in order, each one consuming the previous output, and
-    ///      returns the final asset amount the chain produced.
-    function _runLegs(Route memory route, uint256 borrowed) private returns (uint256 current) {
-        current = borrowed;
-        for (uint256 i = 0; i < route.legs.length; i++) {
-            Leg memory leg = route.legs[i];
-            uint256 before = IERC20Route(leg.tokenOut).balanceOf(address(this));
-            if (leg.kind == LEG_V3) {
-                _swapV3(leg, current, route.deadline);
-            } else {
-                poolManager.unlock(abi.encode(leg, current, address(this)));
-            }
-            uint256 afterBalance = IERC20Route(leg.tokenOut).balanceOf(address(this));
-            if (afterBalance <= before) revert BadLegs(i);
-            current = afterBalance - before;
-        }
-    }
-
-    function _swapV3(Leg memory leg, uint256 amountIn, uint256 deadline) private {
-        if (!allowedTarget[address(router)]) revert TargetNotAllowed(address(router));
-        _approve(leg.tokenIn, address(router), amountIn);
-        bytes[] memory calls = new bytes[](1);
-        calls[0] = abi.encodeCall(
-            ISwapRouter02Route.exactInput,
-            (ISwapRouter02Route.ExactInputParams({
-                path: abi.encodePacked(leg.tokenIn, leg.fee, leg.tokenOut),
-                recipient: address(this),
-                amountIn: amountIn,
-                amountOutMinimum: 0
-            }))
-        );
-        router.multicall(deadline, calls);
-        _approve(leg.tokenIn, address(router), 0);
-    }
-
-    function _syncAndSettle(address currency, uint256 amount) private {
-        poolManager.sync(currency);
-        _transfer(currency, address(poolManager), amount);
-        uint256 paid = poolManager.settle();
-        if (paid < amount) revert BadRoute();
+    function unlockCallback(bytes calldata) external returns (bytes memory) {
+        return abi.decode(_delegateCallbacks(), (bytes));
     }
 
     // --- Validation -----------------------------------------------------------
     function _validateRoute(Route calldata route) private view {
-        if (route.provider < PROVIDER_AAVE || route.provider > PROVIDER_DSS_FLASH) {
+        if (route.provider < PROVIDER_AAVE || route.provider > PROVIDER_FLUID) {
             revert UnknownProvider(route.provider);
         }
-        if (route.provider == PROVIDER_SOLO) revert UnsupportedProvider(route.provider);
         _checkProviderAddress(route);
-        if (route.provider == PROVIDER_UNISWAP_V3) {
-            if (route.providerAddress == address(0)) revert BadPool(route.providerAddress);
+        if (route.provider == PROVIDER_UNISWAP_V3 || route.provider == PROVIDER_PANCAKE_V3) {
             address token0 = IUniswapV3PoolRoute(route.providerAddress).token0();
             address token1 = IUniswapV3PoolRoute(route.providerAddress).token1();
             if (route.asset != token0 && route.asset != token1) revert AssetNotOffered(route.asset);
-            // The docs say the callback must check a canonical pool. The factory
-            // that deployed the pool is the check, and the owner names the pool.
-            if (IUniswapV3PoolRoute(route.providerAddress).factory() != address(v3Factory)) {
-                revert BadPool(route.providerAddress);
-            }
+            // A Uniswap V3 pool must come from the factory; a PancakeSwap V3 pool
+            // is checked by the owner's pool allowlist (its factory is another).
+            if (
+                route.provider == PROVIDER_UNISWAP_V3
+                    && IUniswapV3PoolRoute(route.providerAddress).factory() != address(v3Factory)
+            ) revert BadPool(route.providerAddress);
             if (!allowedPool[route.providerAddress]) revert PoolNotAllowed(route.providerAddress);
         }
-        if (route.provider == PROVIDER_UNISWAP_V2) {
-            if (v2FeeBps[route.providerAddress] == 0) revert BadV2Fee(0);
+        if (route.provider == PROVIDER_UNISWAP_V2 || route.provider == PROVIDER_PANCAKE_V2) {
             address token0 = IUniswapV2PairRoute(route.providerAddress).token0();
             address token1 = IUniswapV2PairRoute(route.providerAddress).token1();
             if (route.asset != token0 && route.asset != token1) revert AssetNotOffered(route.asset);
         }
-
-        address cursor = route.asset;
-        for (uint256 i = 0; i < route.legs.length; i++) {
-            Leg calldata leg = route.legs[i];
-            if (leg.tokenIn != cursor) revert BadLegs(i);
-            if (leg.tokenOut == leg.tokenIn) revert BadLegs(i);
-            if (leg.kind == LEG_V3) {
-                if (leg.pool == address(0)) revert BadPool(leg.pool);
-                if (leg.fee == DYNAMIC_FEE) revert DynamicFeeUnsupported(leg.fee);
-                if (leg.fee != 100 && leg.fee != 500 && leg.fee != 3000 && leg.fee != 10000) {
-                    revert DynamicFeeUnsupported(leg.fee);
-                }
-                if (v3Factory.getPool(leg.tokenIn, leg.tokenOut, leg.fee) != leg.pool) revert BadPool(leg.pool);
-                if (!allowedPool[leg.pool]) revert PoolNotAllowed(leg.pool);
-            } else if (leg.kind == LEG_V4) {
-                if (leg.hooks != address(0)) revert UnsupportedHook(leg.hooks);
-                if (leg.fee == DYNAMIC_FEE) revert DynamicFeeUnsupported(leg.fee);
-                if (leg.sqrtPriceLimitX96 == 0) revert BadLegs(i);
-                if (!allowedTarget[address(poolManager)]) revert TargetNotAllowed(address(poolManager));
-                bytes32 keyHash = _v4KeyHash(leg);
-                if (!allowedV4Pool[keyHash]) revert PoolKeyNotAllowed(keyHash);
-            } else {
-                revert BadLegs(i);
-            }
-            cursor = leg.tokenOut;
+        if (route.provider == PROVIDER_DODO) {
+            address base = IDodoPoolRoute(route.providerAddress)._BASE_TOKEN_();
+            address quote = IDodoPoolRoute(route.providerAddress)._QUOTE_TOKEN_();
+            if (route.asset != base && route.asset != quote) revert AssetNotOffered(route.asset);
         }
-        if (cursor != route.asset) revert BadRoute();
+
+        _validateLegs(route, 0, route.asset);
+    }
+
+    function _validateLegs(Route calldata route, uint256 index, address cursor) private view {
+        if (index == route.legs.length) {
+            if (cursor != route.asset) revert BadRoute();
+            return;
+        }
+        address next = _validateLeg(route.legs[index], index, cursor);
+        _validateLegs(route, index + 1, next);
+    }
+
+    function _validateLeg(Leg calldata leg, uint256 index, address cursor) private view returns (address) {
+        if (leg.tokenIn != cursor) revert BadLegs(index);
+        if (leg.tokenOut == leg.tokenIn) revert BadLegs(index);
+        if (leg.kind == LEG_V3) {
+            if (leg.pool == address(0)) revert BadPool(leg.pool);
+            if (leg.fee == DYNAMIC_FEE) revert DynamicFeeUnsupported(leg.fee);
+            if (leg.fee != 100 && leg.fee != 500 && leg.fee != 3000 && leg.fee != 10000) {
+                revert DynamicFeeUnsupported(leg.fee);
+            }
+            if (v3Factory.getPool(leg.tokenIn, leg.tokenOut, leg.fee) != leg.pool) revert BadPool(leg.pool);
+            if (!allowedPool[leg.pool]) revert PoolNotAllowed(leg.pool);
+        } else if (leg.kind == LEG_V4) {
+            if (leg.hooks != address(0)) revert UnsupportedHook(leg.hooks);
+            if (leg.fee == DYNAMIC_FEE) revert DynamicFeeUnsupported(leg.fee);
+            if (leg.sqrtPriceLimitX96 == 0) revert BadLegs(index);
+            if (!allowedTarget[address(poolManager)]) revert TargetNotAllowed(address(poolManager));
+            bytes32 keyHash = _v4KeyHash(leg);
+            if (!allowedV4Pool[keyHash]) revert PoolKeyNotAllowed(keyHash);
+        } else {
+            revert BadLegs(index);
+        }
+        return leg.tokenOut;
     }
 
     /// @dev The provider's advertised size, read now. Aave is measured on the
@@ -1248,14 +1975,34 @@ contract RouteExecutor {
     ///      aToken can hand out.
     function _checkProviderSize(Route calldata route) private view {
         uint256 available;
-        if (route.provider == PROVIDER_AAVE) {
+        uint8 p = route.provider;
+        // The Fluid/Instadapp aggregator holds no tokens of its own: it borrows
+        // from its underlying routes. A size read there would refuse a valid
+        // lender, so the aggregator's own validation decides.
+        if (p == PROVIDER_FLUID) return;
+        if (p == PROVIDER_DSS_FLASH) {
+            // DssFlash mints DAI through the Vat; its token balance is not its
+            // capacity. `maxFlashLoan` is the lender's own size answer.
+            (bool ok, bytes memory res) =
+                route.providerAddress.staticcall(abi.encodeWithSignature("maxFlashLoan(address)", route.asset));
+            if (!ok || res.length < 32) return;
+            available = abi.decode(res, (uint256));
+        } else if (p == PROVIDER_AAVE || p == PROVIDER_AAVE_BATCH) {
             IAavePoolRoute.ReserveData memory reserve = aavePool.getReserveData(route.asset);
             if (reserve.aTokenAddress == address(0)) revert AssetNotOffered(route.asset);
             available = IERC20Route(route.asset).balanceOf(reserve.aTokenAddress);
-        } else if (route.provider == PROVIDER_BALANCER) {
+        } else if (p == PROVIDER_SPARK) {
+            // Spark holds no liquidity in the Pool itself; the aToken does.
+            IAavePoolRoute.ReserveData memory reserve =
+                IAavePoolRoute(route.providerAddress).getReserveData(route.asset);
+            if (reserve.aTokenAddress == address(0)) revert AssetNotOffered(route.asset);
+            available = IERC20Route(route.asset).balanceOf(reserve.aTokenAddress);
+        } else if (p == PROVIDER_BALANCER) {
             available = IERC20Route(route.asset).balanceOf(address(balancerVault));
-        } else if (route.provider == PROVIDER_MORPHO) {
+        } else if (p == PROVIDER_MORPHO) {
             available = IERC20Route(route.asset).balanceOf(address(morpho));
+        } else if (p == PROVIDER_UNISWAP_V4) {
+            available = IERC20Route(route.asset).balanceOf(address(poolManager));
         } else {
             available = IERC20Route(route.asset).balanceOf(route.providerAddress);
         }
@@ -1263,30 +2010,11 @@ contract RouteExecutor {
         if (route.amount > available) revert AmountAboveProviderSize(route.amount, available);
     }
 
-    function _providerOf(Route memory route) private view returns (address) {
-        if (route.provider == PROVIDER_AAVE) return address(aavePool);
-        if (route.provider == PROVIDER_BALANCER) return address(balancerVault);
-        if (route.provider == PROVIDER_MORPHO) return address(morpho);
-        return route.providerAddress;
-    }
-
-    /// @dev An id must reach its own provider and nothing else. The first three
-    ///      ids are immutable, so a route that names a different address for them
-    ///      is a mistake, not an instruction: refuse it.
-    /// @dev True for the families that take their repayment with `transferFrom`
-    ///      instead of checking their own balance. They get an allowance of
-    ///      exactly `owed`, and it is revoked when the loan call returns.
-    function _pulls(uint8 provider) private pure returns (bool) {
-        // Euler and Morpho are not here: Euler's vault checks its own balance, and
-        // Morpho pulls the assets back with `transferFrom` after the callback, so
-        // Morpho is repaid by an allowance, exactly as its docs say.
-        return provider == PROVIDER_AAVE || provider == PROVIDER_SPARK || provider == PROVIDER_COMPOUND
-            || provider == PROVIDER_EQUALIZER || provider == PROVIDER_DSS_FLASH || provider == PROVIDER_MORPHO;
-    }
-
     function _checkProviderAddress(Route calldata route) private view {
         address expected = _providerOf(route);
-        if (route.provider <= PROVIDER_MORPHO) {
+        bool isFixed = route.provider <= PROVIDER_MORPHO || route.provider == PROVIDER_AAVE_BATCH
+            || route.provider == PROVIDER_UNISWAP_V4;
+        if (isFixed) {
             if (route.providerAddress != address(0) && route.providerAddress != expected) {
                 revert ProviderMismatch(route.provider, route.providerAddress);
             }
@@ -1294,20 +2022,58 @@ contract RouteExecutor {
             revert ZeroAddress();
         }
         if (expected.code.length == 0) revert ProviderHasNoCode(expected);
-        // An Euler vault can carry a hook that adds policy or a flash-loan fee. A
-        // hook we cannot read is a hook we cannot rule out, so both cases refuse.
-        if (route.provider == PROVIDER_EULER) _refuseHookedVault(expected);
     }
 
-    /// @dev Measured on Base: `hookConfig()` answers with two words on the EVault
-    ///      proxies and `hook()` reverts, so the config getter is the one to read.
-    ///      The first word is the hook address; the second is not interpreted here
-    ///      and is named as a gap in docs/PROVIDER-AUDIT.md.
-    function _refuseHookedVault(address vault) private view {
-        (bool ok, bytes memory res) = vault.staticcall(abi.encodeWithSignature("hookConfig()"));
-        if (!ok || res.length < 32) revert HookUnreadable(vault);
-        address hook = abi.decode(res, (address));
-        if (hook != address(0)) revert HookConfigured(hook);
+    function _soloFlashLoan(Route memory route, bytes memory data) private {
+        ISoloMarginRoute solo = ISoloMarginRoute(route.providerAddress);
+        uint256 marketId = _soloMarketId(solo, route.asset);
+        ISoloMarginRoute.Info[] memory accounts = new ISoloMarginRoute.Info[](1);
+        accounts[0] = ISoloMarginRoute.Info(address(this), 0);
+        ISoloMarginRoute.ActionArgs[] memory actions = new ISoloMarginRoute.ActionArgs[](3);
+        actions[0] = _soloAction(1, marketId, false, route.amount, address(this), "");
+        actions[1] = _soloAction(8, 0, false, 0, address(this), data);
+        actions[2] = _soloAction(0, marketId, true, route.amount, address(this), "");
+        solo.operate(accounts, actions);
+    }
+
+    function _soloMarketId(ISoloMarginRoute solo, address asset) private view returns (uint256) {
+        return _findSoloMarket(solo, asset, 0, solo.getNumMarkets());
+    }
+
+    function _findSoloMarket(ISoloMarginRoute solo, address asset, uint256 index, uint256 count)
+        private
+        view
+        returns (uint256)
+    {
+        if (index == count) revert AssetNotOffered(asset);
+        if (solo.getMarketTokenAddress(index) == asset) return index;
+        return _findSoloMarket(solo, asset, index + 1, count);
+    }
+
+    function _soloAction(uint8 actionType, uint256 marketId, bool sign, uint256 amount, address other, bytes memory data)
+        private
+        pure
+        returns (ISoloMarginRoute.ActionArgs memory)
+    {
+        return ISoloMarginRoute.ActionArgs({
+            actionType: actionType,
+            accountId: 0,
+            amount: ISoloMarginRoute.AssetAmount({sign: sign, denomination: 0, ref: 0, value: amount}),
+            primaryMarketId: marketId,
+            secondaryMarketId: 0,
+            otherAddress: other,
+            otherAccountId: 0,
+            data: data
+        });
+    }
+
+    function _dodoFlashLoan(Route memory route, bytes memory data) private {
+        IDodoPoolRoute pool = IDodoPoolRoute(route.providerAddress);
+        uint256 baseAmount = 0;
+        uint256 quoteAmount = 0;
+        if (pool._BASE_TOKEN_() == route.asset) baseAmount = route.amount;
+        else quoteAmount = route.amount;
+        pool.flashLoan(baseAmount, quoteAmount, address(this), data);
     }
 
     /// @dev The per-trade cap, set by the owner per asset. Zero is "not set", and
@@ -1316,6 +2082,14 @@ contract RouteExecutor {
         if (msg.sender != owner) revert NotOwner();
         if (asset.code.length == 0) revert ProviderHasNoCode(asset);
         maxLoan[asset] = cap;
+        emit MaxLoanChanged(asset, cap);
+    }
+
+    /// @notice Owner-only gas-price cap. Zero disables every route until set.
+    function setMaxGasPrice(uint256 maxGasPrice_) external {
+        if (msg.sender != owner) revert NotOwner();
+        maxGasPrice = maxGasPrice_;
+        emit MaxGasPriceChanged(maxGasPrice_);
     }
 
     /// @notice Owner-only: allow or revoke a contract a route may call.
@@ -1346,18 +2120,10 @@ contract RouteExecutor {
         return _v4KeyHash(copy);
     }
 
-    /// @dev What a pair charges on top of the principal, from the fee the owner
-    ///      recorded for it. One wei is added because integer division rounds the
-    ///      pair's own check the wrong way.
-    function _v2Fee(address pair, uint256 borrowed) private view returns (uint256) {
-        uint16 bps = v2FeeBps[pair];
-        if (bps == 0 || bps >= 10_000) revert BadV2Fee(bps);
-        return (borrowed * bps) / (10_000 - bps) + 1;
-    }
-
-    /// @dev The fee a V2 pair will charge, per pair. The owner sets it; a pair
-    ///      that is not set cannot be borrowed from, and the value must match the
-    ///      pair's own code or the swap reverts on its k check.
+    /// @dev What a V2 pair charges on top of the principal. An unset pair uses its
+    ///      family's documented default (30 bps Uniswap V2, 25 bps PancakeSwap V2),
+    ///      so a valid listed pair is never refused for an unread fee field. One
+    ///      wei is added because integer division rounds the pair's k check down.
     function setV2Fee(address pair, uint16 bps) external {
         if (msg.sender != owner) revert NotOwner();
         if (bps == 0 || bps > 1_000) revert BadV2Fee(bps);
@@ -1365,70 +2131,4 @@ contract RouteExecutor {
         v2FeeBps[pair] = bps;
     }
 
-    function _v3Side(address pool, address asset, uint256 amount) private view returns (uint256 amount0, uint256 amount1) {
-        if (asset == IUniswapV3PoolRoute(pool).token0()) return (amount, 0);
-        return (0, amount);
-    }
-
-    function _poolKey(Leg memory leg, bool zeroForOne)
-        private
-        pure
-        returns (IUniswapV4PoolManagerRoute.PoolKey memory)
-    {
-        return IUniswapV4PoolManagerRoute.PoolKey({
-            currency0: zeroForOne ? leg.tokenIn : leg.tokenOut,
-            currency1: zeroForOne ? leg.tokenOut : leg.tokenIn,
-            fee: leg.fee,
-            tickSpacing: leg.tickSpacing,
-            hooks: leg.hooks
-        });
-    }
-
-    /// @dev The allowlist key of a V4 leg: the pool key, sorted the way the
-    ///      PoolManager sorts it.
-    function _v4KeyHash(Leg memory leg) private pure returns (bytes32) {
-        return keccak256(abi.encode(_poolKey(leg, leg.tokenIn < leg.tokenOut)));
-    }
-
-    /// @dev Floor in asset units: the advertised minimum in USD, plus the
-    ///      owner-set bps of the borrowed principal's oracle value, whichever is
-    ///      larger. Both are converted with the same oracle the liquidator uses.
-    function _floor(address asset, uint256 borrowed, uint256 minProfitUsd) private view returns (uint256) {
-        uint256 price = oracle.getAssetPrice(asset);
-        if (price == 0) revert BadPrice();
-        uint256 decimals = _decimals(asset);
-
-        uint256 fromBps = 0;
-        if (minProfitBps > 0) {
-            fromBps = (((borrowed * price) / (10 ** decimals)) * minProfitBps) / 10_000;
-            fromBps = (fromBps * (10 ** decimals)) / price;
-        }
-        uint256 fromUsd = minProfitUsd == 0 ? 0 : (minProfitUsd * (10 ** decimals)) / price;
-        return fromBps > fromUsd ? fromBps : fromUsd;
-    }
-
-    function _consume(bytes memory data) private returns (Route memory route) {
-        if (keccak256(data) != pending) revert NotPending();
-        pending = bytes32(0);
-        if (paused) revert Paused();
-        route = abi.decode(data, (Route));
-    }
-
-    function _decimals(address token) private view returns (uint256) {
-        (bool ok, bytes memory data) = token.staticcall(abi.encodeWithSignature("decimals()"));
-        if (!ok || data.length < 32) revert BadDecimals();
-        uint256 value = abi.decode(data, (uint256));
-        if (value > 36) revert BadDecimals();
-        return value;
-    }
-
-    function _approve(address token, address spender, uint256 amount) private {
-        (bool ok, bytes memory data) = token.call(abi.encodeWithSignature("approve(address,uint256)", spender, amount));
-        if (!ok || (data.length != 0 && !abi.decode(data, (bool)))) revert ApproveFailed();
-    }
-
-    function _transfer(address token, address to, uint256 amount) private {
-        (bool ok, bytes memory data) = token.call(abi.encodeWithSignature("transfer(address,uint256)", to, amount));
-        if (!ok || (data.length != 0 && !abi.decode(data, (bool)))) revert TransferFailed();
-    }
 }

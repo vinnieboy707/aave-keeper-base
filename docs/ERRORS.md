@@ -1,6 +1,6 @@
 # Errors — every revert reason, its cause and the fix
 
-> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 36, updated 2026-12-18). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
+> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 37, updated 2026-12-21). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
 
 Read this before a failed run. Each entry names the error exactly as the contract raises it, the condition that raises it, and the one action that resolves it. Reverts raised inside Aave, Uniswap or Balancer are not listed: they are the protocol's, and they keep the protocol's own message.
 
@@ -25,6 +25,14 @@ Read this before a failed run. Each entry names the error exactly as the contrac
 | `NothingSeized()` | Aave's liquidationCall returned no collateral, so there is nothing to sell and the loan cannot be repaid. | Check the close factor and the position. The transaction stops before any swap, so only gas is spent. |
 | `BadRoute()` | The Vault callback arrived with a different number of amounts or fees than one, or with amounts[0] different from the debtToCover this contract approved. | Treat it as a wiring bug: the contract refuses a loan it did not ask for. Check the flash-loan amount in the prepared payload. |
 | `RepayShortfall(uint256 available, uint256 required)` | Aave repaid less than the loan (the close factor), and the unspent part of the loan plus what the swap returned cannot cover the borrowed principal plus the flash fee. | The route under-delivered its own amountOutMinimum, or the flash loan was for more than the position would repay. Neither leaves a shortfall to the Vault: the call reverts and the loan unwinds. |
+| `NotSelf()` | The public event helper emitLiquidated was called by an address other than the contract itself. | Call liquidate instead; the contract emits the settlement event through its guarded self-call after profit is computed. |
+| `Reentrancy()` | A guarded entry point was re-entered while the transient reentrancy lock was held, including a reentrant rescue attempt. | Finish the outer call without re-entering the contract; the lock clears when the outer call exits. |
+| `CapUnset(address asset)` | No maxLoan cap is set for the debt asset, so the liquidation is refused before any loan is requested. | The owner sets the cap with setMaxLoan for that asset. |
+| `AboveTradeCap(uint256 requested, uint256 cap)` | The requested debt is above the on-chain maxLoan cap for the asset. | Lower the requested debt below the cap or have the owner raise the cap with setMaxLoan. |
+| `GasCapUnset()` | No maxGasPrice cap is set, so every liquidation is refused before any loan is requested. | The owner sets a non-zero cap with setMaxGasPrice. |
+| `GasPriceAboveCap(uint256 gasPrice, uint256 cap)` | tx.gasprice is above the configured maxGasPrice cap. | Wait for a lower gas price or have the owner raise the cap with setMaxGasPrice. |
+| `EthTransferFailed()` | The native ETH transfer in rescueETH returned false. | Use a recipient that accepts ETH, or check the recipient contract's receive function. |
+| `NothingToRescue()` | rescueETH was called with a zero amount or an amount above the contract's ETH balance. | Read the contract's ETH balance and request a non-zero amount no larger than it. |
 
 ## RouteExecutor — the provider refusals
 
@@ -48,8 +56,6 @@ here for the same reason: a refusal without a name and a fix is a support ticket
 | `CapUnset(address)` | No per-trade cap has been set for the asset, so every route for it is refused. | Have the owner call setMaxLoan(asset, cap) before planning a route. Zero is not a cap of zero; it is 'not set'. |
 | `DeadlineExpired()` | block.timestamp is past the route's deadline. | Build a fresh route. A route has the life the keeper gives it, usually 120 seconds. |
 | `DynamicFeeUnsupported(uint24)` | A Uniswap V4 leg named a dynamic-fee pool, or a V3 leg used a fee tier that is not one of 100, 500, 3000, 10000. | Use a fixed fee tier. A dynamic fee cannot be priced before execution, so it cannot be checked against the floor. |
-| `HookConfigured(address)` | The Euler vault has a hook set. A hook can add policy or a fee that the route did not price. | Use a vault with no hook, or price the hook's fee first and then allow that vault by name. |
-| `HookUnreadable(address)` | The Euler vault did not answer hookConfig(), so whether it has a hook is unknown. | Do not borrow from it. A hook that cannot be ruled out is not the same as no hook. |
 | `NotInitialised()` | The contract was used before its wiring was set. | Deploy with every constructor argument set; this is a deploy-time fault, not a runtime one. |
 | `NotOperator()` | execute() was called by an address that is neither the owner nor the operator. | Call from the owner or the operator key. The operator can trade; it cannot change the floor or the pause. |
 | `NotOwner()` | An owner-only function was called by another address. | Call from the address owner() returns. |
@@ -61,10 +67,16 @@ here for the same reason: a refusal without a name and a fix is a support ticket
 | `ProviderMismatch(uint8,address)` | A route named an address for provider id 1, 2 or 3, which are immutable and cannot be re-pointed. | Leave providerAddress empty for Aave, Balancer and Morpho, or name the address the contract already holds. |
 | `TooManyLegs(uint256)` | The route has more than 4 legs. | Split the route or use a venue that reaches further in one hop. |
 | `TransferFailed()` | The token's transfer call returned false or reverted. | Check the token's balance and behaviour: a fee-on-transfer token cannot repay exactly. |
-| `UnknownProvider(uint8)` | The provider id is outside 1 to 11. | Use an id from the provider table in REFERENCE.md. |
+| `UnknownProvider(uint8)` | The provider id is outside 1 to 18. | Use an id from 1 to 18 in the provider table in docs/LIQUIDATION.md. |
 | `UnsupportedHook(address)` | A Uniswap V4 leg named a pool with a hook. | Use a hookless pool: a hook can return a balance delta the route cannot price. |
-| `UnsupportedProvider(uint8)` | Provider id 10 (dYdX Solo Margin) was named. | Solo needs a market id and an account id that the Route tuple has no field for. Use one of the other ten. |
-| `ZeroAddress()` | A constructor argument or a provider address for an id above 3 was the zero address. | Pass the real address. |
+| `UnsupportedProvider(uint8)` | A provider id outside the eighteen wired families was named by the route validation. | Use one of the eighteen wired provider ids; each listed lender has an entry call and a callback in docs/LIQUIDATION.md. |
+| `EthTransferFailed()` | The native ETH transfer in rescueETH returned false. | Use a recipient that accepts ETH, or check the recipient contract's receive function. |
+| `GasCapUnset()` | No maxGasPrice cap is set, so the route or liquidation is refused before any loan is requested. | The owner sets a non-zero cap with setMaxGasPrice. |
+| `GasPriceAboveCap(uint256,uint256)` | tx.gasprice is above the configured maxGasPrice cap. | Wait for a lower gas price or have the owner raise the cap with setMaxGasPrice. |
+| `NotSelf()` | The public event helper emitLiquidated or emitRouteExecuted was called by an address other than the contract itself. | Call the normal entry point; the contract emits the settlement event through its guarded self-call after profit is computed. |
+| `NothingToRescue()` | rescueETH was called with a zero amount or an amount above the contract's ETH balance. | Read the contract's ETH balance and request a non-zero amount no larger than it. |
+| `Reentrancy()` | A guarded entry point was re-entered while the transient reentrancy lock was held, including a reentrant rescue attempt. | Finish the outer call without re-entering the contract; the lock clears when the outer call exits. |
+| `ZeroAddress()` | A constructor argument, target or required address was the zero address. | Pass the real address. |
 | `PoolNotAllowed(address)` | A route named a Uniswap V3 pool, for a leg or for a flash loan, that the owner has not allowed. | The owner sends setAllowedPool(pool, true), or the planner picks a pool that is already allowed. |
 | `PoolKeyNotAllowed(bytes32)` | A Uniswap V4 leg's PoolKey hash is not on the owner's list. | Read the hash with v4KeyHash(leg) and have the owner send setAllowedV4Pool(hash, true). |
 | `TargetNotAllowed(address)` | The router or the V4 PoolManager is not an allowed target, most often because the owner revoked it. | The owner sends setSwapTarget(target, true), or repairs the wiring. |

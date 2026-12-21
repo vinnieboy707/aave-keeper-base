@@ -310,6 +310,7 @@ interface Vm {
     function recordLogs() external;
     function getRecordedLogs() external returns (Log[] memory);
     function warp(uint256 timestamp) external;
+    function getBlockTimestamp() external view returns (uint256);
 }
 
 /// Deploys the liquidator from a separate contract, so a refused constructor is a
@@ -381,6 +382,8 @@ contract FlashLiquidatorTest {
         // v2 gates the swap on an owner allowlist. This suite's routes all use the
         // one-byte path; each refusal test names its own path instead.
         liquidator.setPathAllowed(PATH, true);
+        liquidator.setMaxLoan(address(debt), type(uint256).max);
+        liquidator.setMaxGasPrice(type(uint256).max);
     }
 
     /// The packed path every test in this suite swaps through.
@@ -1055,7 +1058,7 @@ contract FlashLiquidatorTest {
     /// A payload that sat in a mempool must expire, not execute against a pool
     /// that has moved. Checked at the front door, before the loan is requested.
     function testExpiredDeadlineIsRefused() public {
-        uint256 deadline = block.timestamp + 300;
+        uint256 deadline = vm.getBlockTimestamp() + 300;
         vm.warp(deadline + 1);
 
         (bool ok, bytes memory data) = address(liquidator).call(

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { RouteExecutor } from "../FlashLiquidator.sol";
+import { RouteExecutor, RouteExecutorBase } from "../FlashLiquidator.sol";
 
 /// The four families that exist on Base, entered through the real provider.
 ///
@@ -60,6 +60,9 @@ contract PropertiesForkTest {
         ownerContract.call(
             address(executor), abi.encodeWithSignature("setMaxLoan(address,uint256)", WETH, 100 ether)
         );
+        ownerContract.call(
+            address(executor), abi.encodeWithSignature("setMaxGasPrice(uint256)", type(uint256).max)
+        );
     }
 
     // --- a. rounding, on the live oracle -------------------------------------
@@ -107,8 +110,8 @@ contract PropertiesForkTest {
     function testForkRefusesMoreThanTheProviderHolds() public {
         uint256 held = IERC20PropertiesFork(WETH).balanceOf(BALANCER_VAULT);
         require(held > 0, "the Vault holds no WETH");
-        RouteExecutor.Leg[] memory legs = _legs(3000);
-        RouteExecutor.Route memory route = RouteExecutor.Route({
+        RouteExecutorBase.Leg[] memory legs = _legs(3000);
+        RouteExecutorBase.Route memory route = RouteExecutorBase.Route({
             provider: 2,
             providerAddress: address(0),
             asset: WETH,
@@ -121,7 +124,7 @@ contract PropertiesForkTest {
         try executor.execute(route) {
             revert("accepted an amount above the balance");
         } catch (bytes memory reason) {
-            require(bytes4(reason) == RouteExecutor.AmountAboveProviderSize.selector, "wrong refusal");
+            require(bytes4(reason) == RouteExecutorBase.AmountAboveProviderSize.selector, "wrong refusal");
         }
     }
 
@@ -155,8 +158,8 @@ contract PropertiesForkTest {
         uint24 firstTier,
         uint24 secondTier
     ) internal returns (uint256 available, uint256 required) {
-        RouteExecutor.Leg[] memory legs = _legsWith(firstTier, secondTier);
-        RouteExecutor.Route memory route = RouteExecutor.Route({
+        RouteExecutorBase.Leg[] memory legs = _legsWith(firstTier, secondTier);
+        RouteExecutorBase.Route memory route = RouteExecutorBase.Route({
             provider: provider,
             providerAddress: providerAddress,
             asset: asset,
@@ -169,7 +172,7 @@ contract PropertiesForkTest {
         try executor.execute(route) {
             revert("the route was expected to stop at its floor");
         } catch (bytes memory reason) {
-            require(bytes4(reason) == RouteExecutor.NotProfitable.selector, "wrong refusal: not the floor");
+            require(bytes4(reason) == RouteExecutorBase.NotProfitable.selector, "wrong refusal: not the floor");
             (available, required) = abi.decode(_tail(reason), (uint256, uint256));
         }
     }
@@ -179,22 +182,22 @@ contract PropertiesForkTest {
         for (uint256 i = 0; i < out.length; i++) out[i] = reason[i + 4];
     }
 
-    function _legs(uint24 feeBps) internal returns (RouteExecutor.Leg[] memory legs) {
+    function _legs(uint24 feeBps) internal returns (RouteExecutorBase.Leg[] memory legs) {
         return _legsWith(500, feeBps);
     }
 
     /// Each pool is allowlisted by the owner, and by `setUp` the suite is the owner.
     function _legsWith(uint24 firstTier, uint24 secondTier)
         internal
-        returns (RouteExecutor.Leg[] memory legs)
+        returns (RouteExecutorBase.Leg[] memory legs)
     {
         address first = _v3Pool(WETH, USDC, firstTier);
         address second = _v3Pool(USDC, WETH, secondTier);
         _allowPool(first);
         _allowPool(second);
-        legs = new RouteExecutor.Leg[](2);
-        legs[0] = RouteExecutor.Leg({ kind: 1, tokenIn: WETH, tokenOut: USDC, pool: first, fee: firstTier, tickSpacing: 0, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 0 });
-        legs[1] = RouteExecutor.Leg({ kind: 1, tokenIn: USDC, tokenOut: WETH, pool: second, fee: secondTier, tickSpacing: 0, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 0 });
+        legs = new RouteExecutorBase.Leg[](2);
+        legs[0] = RouteExecutorBase.Leg({ kind: 1, tokenIn: WETH, tokenOut: USDC, pool: first, fee: firstTier, tickSpacing: 0, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 0 });
+        legs[1] = RouteExecutorBase.Leg({ kind: 1, tokenIn: USDC, tokenOut: WETH, pool: second, fee: secondTier, tickSpacing: 0, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 0 });
     }
 
     /// The owner is a contract, so an admin call goes through the forwarder.

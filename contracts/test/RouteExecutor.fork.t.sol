@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { RouteExecutor } from "../FlashLiquidator.sol";
+import { RouteExecutor, RouteExecutorBase } from "../FlashLiquidator.sol";
 
 /// No forge-std: the cheatcodes are declared here, so the fork suite adds no
 /// dependency that could change under it.
@@ -110,7 +110,7 @@ contract V4Seeder {
 }
 
 contract Stranger {
-    function callExecute(RouteExecutor target, RouteExecutor.Route calldata route) external {
+    function callExecute(RouteExecutor target, RouteExecutorBase.Route calldata route) external {
         target.execute(route);
     }
 }
@@ -155,15 +155,16 @@ contract RouteExecutorForkTest {
         // The per-trade cap is on chain now, and it denies an uncapped asset.
         executor.setMaxLoan(WETH, 1_000 ether);
         executor.setMaxLoan(USDC, 1_000_000e6);
+        executor.setMaxGasPrice(type(uint256).max);
     }
 
     /// Every leg this suite builds is allowlisted by the owner (`address(this)`),
     /// which is the same call the owner makes on a live contract.
-    function _v3(address tokenIn, address tokenOut, uint24 fee) internal returns (RouteExecutor.Leg memory) {
+    function _v3(address tokenIn, address tokenOut, uint24 fee) internal returns (RouteExecutorBase.Leg memory) {
         address pool = IV3FactoryFork(V3_FACTORY).getPool(tokenIn, tokenOut, fee);
         require(pool != address(0), "no such V3 pool on the fork");
         executor.setAllowedPool(pool, true);
-        return RouteExecutor.Leg({
+        return RouteExecutorBase.Leg({
             kind: 1,
             tokenIn: tokenIn,
             tokenOut: tokenOut,
@@ -178,9 +179,9 @@ contract RouteExecutorForkTest {
 
     function _v4(address tokenIn, address tokenOut, uint24 fee, int24 tickSpacing, bool zeroForOne)
         internal
-        returns (RouteExecutor.Leg memory leg)
+        returns (RouteExecutorBase.Leg memory leg)
     {
-        leg = RouteExecutor.Leg({
+        leg = RouteExecutorBase.Leg({
             kind: 2,
             tokenIn: tokenIn,
             tokenOut: tokenOut,
@@ -194,12 +195,12 @@ contract RouteExecutorForkTest {
         executor.setAllowedV4Pool(executor.v4KeyHash(leg), true);
     }
 
-    function _route(uint8 provider, address asset, uint256 amount, RouteExecutor.Leg[] memory legs)
+    function _route(uint8 provider, address asset, uint256 amount, RouteExecutorBase.Leg[] memory legs)
         internal
         view
-        returns (RouteExecutor.Route memory)
+        returns (RouteExecutorBase.Route memory)
     {
-        return RouteExecutor.Route({
+        return RouteExecutorBase.Route({
             provider: provider,
             providerAddress: address(0),
             asset: asset,
@@ -229,7 +230,7 @@ contract RouteExecutorForkTest {
         _deploy();
         _fund(WETH, BALANCER_VAULT, address(executor), 0.01 ether); // funds the flash premium
 
-        RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](2);
+        RouteExecutorBase.Leg[] memory legs = new RouteExecutorBase.Leg[](2);
         legs[0] = _v3(WETH, USDC, 500);
         legs[1] = _v3(USDC, WETH, 100);
 
@@ -249,7 +250,7 @@ contract RouteExecutorForkTest {
         _deploy();
         _fund(WETH, BALANCER_VAULT, address(executor), 0.01 ether);
 
-        RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](3);
+        RouteExecutorBase.Leg[] memory legs = new RouteExecutorBase.Leg[](3);
         legs[0] = _v3(WETH, USDC, 500);
         legs[1] = _v3(USDC, CBBTC, 500);
         legs[2] = _v3(CBBTC, WETH, 3000);
@@ -272,7 +273,7 @@ contract RouteExecutorForkTest {
         // The pool already exists on Base at (WETH, USDC, 500, 10, no hooks):
         // the fork is trading through the real one, not a copy.
         _fund(WETH, BALANCER_VAULT, address(executor), 0.1 ether);
-        RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](2);
+        RouteExecutorBase.Leg[] memory legs = new RouteExecutorBase.Leg[](2);
         legs[0] = _v3(WETH, USDC, 500);
         legs[1] = _v4(USDC, WETH, 500, 10, false);
 
@@ -292,7 +293,7 @@ contract RouteExecutorForkTest {
         _deploy();
         _fund(WETH, BALANCER_VAULT, address(executor), 0.01 ether);
 
-        RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](2);
+        RouteExecutorBase.Leg[] memory legs = new RouteExecutorBase.Leg[](2);
         legs[0] = _v3(WETH, USDC, 500);
         legs[1] = _v3(USDC, WETH, 100);
 
@@ -309,96 +310,96 @@ contract RouteExecutorForkTest {
 
     function testForkRefusesUnknownProvider() public onlyFork {
         _deploy();
-        RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](1);
+        RouteExecutorBase.Leg[] memory legs = new RouteExecutorBase.Leg[](1);
         legs[0] = _v3(WETH, USDC, 500);
-        _expectRefusal(_route(12, WETH, 1 ether, legs), RouteExecutor.UnknownProvider.selector);
+        _expectRefusal(_route(12, WETH, 1 ether, legs), RouteExecutorBase.UnknownProvider.selector);
     }
 
     function testForkRefusesAssetTheProviderDoesNotOffer() public onlyFork {
         _deploy();
-        RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](1);
+        RouteExecutorBase.Leg[] memory legs = new RouteExecutorBase.Leg[](1);
         legs[0] = _v3(WETH, USDC, 500);
-        RouteExecutor.Route memory route = _route(4, CBBTC, 1, legs);
+        RouteExecutorBase.Route memory route = _route(4, CBBTC, 1, legs);
         route.providerAddress = IV3FactoryFork(V3_FACTORY).getPool(WETH, USDC, 500);
-        _expectRefusal(route, RouteExecutor.AssetNotOffered.selector);
+        _expectRefusal(route, RouteExecutorBase.AssetNotOffered.selector);
     }
 
     function testForkRefusesAmountAboveProviderSize() public onlyFork {
         _deploy();
-        RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](2);
+        RouteExecutorBase.Leg[] memory legs = new RouteExecutorBase.Leg[](2);
         legs[0] = _v3(WETH, USDC, 500);
         legs[1] = _v3(USDC, WETH, 100);
-        _expectRefusal(_route(2, WETH, 1e30, legs), RouteExecutor.AmountAboveProviderSize.selector);
+        _expectRefusal(_route(2, WETH, 1e30, legs), RouteExecutorBase.AmountAboveProviderSize.selector);
     }
 
     function testForkRefusesTooManyLegs() public onlyFork {
         _deploy();
-        RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](5);
+        RouteExecutorBase.Leg[] memory legs = new RouteExecutorBase.Leg[](5);
         for (uint256 i = 0; i < 5; i++) legs[i] = _v3(WETH, USDC, 500);
-        _expectRefusal(_route(1, WETH, 1 ether, legs), RouteExecutor.TooManyLegs.selector);
+        _expectRefusal(_route(1, WETH, 1 ether, legs), RouteExecutorBase.TooManyLegs.selector);
     }
 
     function testForkRefusesBadPool() public onlyFork {
         _deploy();
-        RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](1);
+        RouteExecutorBase.Leg[] memory legs = new RouteExecutorBase.Leg[](1);
         legs[0] = _v3(WETH, USDC, 500);
         legs[0].pool = IV3FactoryFork(V3_FACTORY).getPool(WETH, USDC, 100);
-        _expectRefusal(_route(1, WETH, 1 ether, legs), RouteExecutor.BadPool.selector);
+        _expectRefusal(_route(1, WETH, 1 ether, legs), RouteExecutorBase.BadPool.selector);
     }
 
     function testForkRefusesDynamicFee() public onlyFork {
         _deploy();
-        RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](1);
+        RouteExecutorBase.Leg[] memory legs = new RouteExecutorBase.Leg[](1);
         legs[0] = _v4(WETH, USDC, 0x800000, 10, true);
-        _expectRefusal(_route(1, WETH, 1 ether, legs), RouteExecutor.DynamicFeeUnsupported.selector);
+        _expectRefusal(_route(1, WETH, 1 ether, legs), RouteExecutorBase.DynamicFeeUnsupported.selector);
     }
 
     function testForkRefusesHookedPool() public onlyFork {
         _deploy();
-        RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](1);
+        RouteExecutorBase.Leg[] memory legs = new RouteExecutorBase.Leg[](1);
         legs[0] = _v4(WETH, USDC, 500, 10, true);
         legs[0].hooks = address(0x1234);
-        _expectRefusal(_route(1, WETH, 1 ether, legs), RouteExecutor.UnsupportedHook.selector);
+        _expectRefusal(_route(1, WETH, 1 ether, legs), RouteExecutorBase.UnsupportedHook.selector);
     }
 
     function testForkRefusesBrokenPath() public onlyFork {
         _deploy();
-        RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](2);
+        RouteExecutorBase.Leg[] memory legs = new RouteExecutorBase.Leg[](2);
         legs[0] = _v3(WETH, USDC, 500);
         legs[1] = _v3(WETH, USDC, 500); // tokenIn should be USDC
-        _expectRefusal(_route(1, WETH, 1 ether, legs), RouteExecutor.BadLegs.selector);
+        _expectRefusal(_route(1, WETH, 1 ether, legs), RouteExecutorBase.BadLegs.selector);
     }
 
     function testForkRefusesRouteThatDoesNotReturnTheBorrowedAsset() public onlyFork {
         _deploy();
-        RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](1);
+        RouteExecutorBase.Leg[] memory legs = new RouteExecutorBase.Leg[](1);
         legs[0] = _v3(WETH, USDC, 500);
-        _expectRefusal(_route(1, WETH, 1 ether, legs), RouteExecutor.BadRoute.selector);
+        _expectRefusal(_route(1, WETH, 1 ether, legs), RouteExecutorBase.BadRoute.selector);
     }
 
     function testForkRefusesExpiredDeadline() public onlyFork {
         _deploy();
-        RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](2);
+        RouteExecutorBase.Leg[] memory legs = new RouteExecutorBase.Leg[](2);
         legs[0] = _v3(WETH, USDC, 500);
         legs[1] = _v3(USDC, WETH, 100);
-        RouteExecutor.Route memory route = _route(1, WETH, 1 ether, legs);
+        RouteExecutorBase.Route memory route = _route(1, WETH, 1 ether, legs);
         route.deadline = block.timestamp - 1;
-        _expectRefusal(route, RouteExecutor.DeadlineExpired.selector);
+        _expectRefusal(route, RouteExecutorBase.DeadlineExpired.selector);
     }
 
     function testForkRefusesStranger() public onlyFork {
         _deploy();
-        RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](2);
+        RouteExecutorBase.Leg[] memory legs = new RouteExecutorBase.Leg[](2);
         legs[0] = _v3(WETH, USDC, 500);
         legs[1] = _v3(USDC, WETH, 100);
-        RouteExecutor.Route memory route = _route(1, WETH, 1 ether, legs);
+        RouteExecutorBase.Route memory route = _route(1, WETH, 1 ether, legs);
 
         Stranger stranger = new Stranger();
         (bool ok, bytes memory data) = address(stranger).call(
             abi.encodeWithSelector(Stranger.callExecute.selector, executor, route)
         );
         require(!ok, "a stranger executed a route");
-        require(_selector(data) == RouteExecutor.NotOperator.selector, "wrong refusal");
+        require(_selector(data) == RouteExecutorBase.NotOperator.selector, "wrong refusal");
     }
 
     /// The shared fixture: the same bytes the TypeScript planner must emit. If
@@ -410,10 +411,10 @@ contract RouteExecutorForkTest {
         bytes memory expectedRoute = vm.parseBytes(vm.parseJsonString(json, ".routeAbi"));
         bytes memory expectedCall = vm.parseBytes(vm.parseJsonString(json, ".data"));
 
-        RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](2);
+        RouteExecutorBase.Leg[] memory legs = new RouteExecutorBase.Leg[](2);
         legs[0] = _v3(WETH, USDC, 500);
         legs[1] = _v3(USDC, WETH, 100);
-        RouteExecutor.Route memory route = _route(1, WETH, 1 ether, legs);
+        RouteExecutorBase.Route memory route = _route(1, WETH, 1 ether, legs);
         route.deadline = 1_800_000_000;
         route.minOut = 0.99 ether;
         route.minProfitUsd = 5e6;
@@ -427,7 +428,7 @@ contract RouteExecutorForkTest {
 
     // --- Helpers -------------------------------------------------------------
 
-    function _expectRefusal(RouteExecutor.Route memory route, bytes4 expected) internal {
+    function _expectRefusal(RouteExecutorBase.Route memory route, bytes4 expected) internal {
         (bool ok, bytes memory data) = address(executor).call(
             abi.encodeWithSelector(RouteExecutor.execute.selector, route)
         );

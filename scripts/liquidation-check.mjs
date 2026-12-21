@@ -11,7 +11,7 @@
  *   1. links       a row's document is not an https link to a vendor docs host;
  *   2. anchors     the file or the function a row names no longer has it;
  *   3. tests       the named Solidity or TypeScript test no longer exists;
- *   4. coverage    a lender group or one of the eleven provider ids lost its row,
+ *   4. coverage    a lender group or one of the eighteen provider ids lost its row,
  *                  or a provider's entry point or callback is not a function in
  *                  the canonical contract any more;
  *   5. live state  the live address in the page is not the live deployment in
@@ -36,6 +36,7 @@ const DOC_HOSTS = [
   'aave.com',
   'docs.aave.com',
   'docs-v2.balancer.fi',
+  'docs.balancer.fi',
   'docs.morpho.org',
   'docs.euler.finance',
   'docs.compound.finance',
@@ -43,6 +44,11 @@ const DOC_HOSTS = [
   'docs.uniswap.org',
   'developers.uniswap.org',
   'github.com',
+  'docs.pancakeswap.finance',
+  'docs.dodoex.io',
+  'docs.fluid.instadapp.io',
+  'developers.skyeco.com',
+  'docs.spark.finance',
 ];
 
 /** Every lender the document must cover, as the Lender column spells it. */
@@ -50,10 +56,20 @@ const LENDERS = [
   'Aave V3',
   'Aave V3 flash loan',
   'Balancer V2 Vault',
+  'Balancer V3 Vault',
   'Morpho Blue',
   'Euler V2',
   'Compound V3 Comet',
   'Uniswap V3 SwapRouter02',
+  'Uniswap V3 pool',
+  'Uniswap V4 PoolManager',
+  'Uniswap V2 pair',
+  'PancakeSwap V2 pair',
+  'PancakeSwap V3 pool',
+  'DODO pool',
+  'Fluid (Instadapp)',
+  'Maker DssFlash',
+  'Spark pool',
 ];
 
 const failures = [];
@@ -195,7 +211,7 @@ const constants = new Map();
 for (const match of contract.matchAll(/uint8 public constant PROVIDER_(\w+) = (\d+);/g)) {
   constants.set(Number(match[2]), match[1]);
 }
-if (constants.size !== 11) fail(`${CONTRACT} defines ${constants.size} PROVIDER_* constants, expected 11`);
+if (constants.size !== 18) fail(`${CONTRACT} defines ${constants.size} PROVIDER_* constants, expected 18`);
 
 for (const cells of providerRows) {
   if (cells.length !== 6) {
@@ -211,7 +227,7 @@ for (const cells of providerRows) {
   const name = constants.get(id) ?? '';
   if (family.trim() === '') fail(`provider ${id} has no family`);
   const symbols = [...entry.matchAll(/`([A-Za-z_]\w*)`/g), ...callback.matchAll(/`([A-Za-z_]\w*)`/g)];
-  if (symbols.length === 0 && id !== 10) {
+  if (symbols.length === 0) {
     fail(`provider ${id} (${name}) names no entry point or callback`);
   }
   for (const symbol of symbols) {
@@ -221,9 +237,9 @@ for (const cells of providerRows) {
   }
 }
 const idsInDoc = providerRows.map((cells) => Number(cells[0])).sort((a, b) => a - b);
-const expectedIds = Array.from({ length: 11 }, (_all, index) => index + 1);
+const expectedIds = Array.from({ length: 18 }, (_all, index) => index + 1);
 if (idsInDoc.join(',') !== expectedIds.join(',')) {
-  fail(`${DOC} lists provider ids ${idsInDoc.join(',') || 'none'}, and the executor serves 1 to 11`);
+  fail(`${DOC} lists provider ids ${idsInDoc.join(',') || 'none'}, and the executor serves 1 to 18`);
 }
 
 // 8. Open items ---------------------------------------------------------------

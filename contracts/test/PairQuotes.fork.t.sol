@@ -114,7 +114,7 @@ contract PairQuotesForkTest {
 
     /// The pool this route names must be the pool the factory returns, or the
     /// route would point at a different market than the scan measured.
-    function testForkEveryPlannedPoolIsTheFactoryPool() public {
+    function testForkEveryPlannedPoolIsTheFactoryPool() public view {
         Case[] memory cases = _cases();
         for (uint256 i = 0; i < cases.length; i++) {
             address pool = IUniswapV3FactoryPairQuotes(V3_FACTORY).getPool(cases[i].asset, cases[i].exitAsset, cases[i].fee);

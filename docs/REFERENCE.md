@@ -1,6 +1,6 @@
 # API reference — `FlashLiquidator`, addresses and limits
 
-> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 36, updated 2026-12-18). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
+> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 37, updated 2026-12-21). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
 
 The live contract is on Ethereum mainnet (chain id 1); the Base history (chain id 8453) is recorded below and Base is not live. Every signature below is read from the compiled artifact named in the spec; the descriptions are spec data.
 
@@ -61,6 +61,31 @@ Answers whether the owner has allowed this packed swap path. The key is keccak25
 
 **Emits:** nothing
 
+### `emitLiquidated(address user, address debtAsset, address collateralAsset, uint256 debtCovered, uint256 collateralSeized, uint256 flashFee, uint256 profit)`
+
+Self-call helper that emits the public Liquidated settlement event for the public log after profit has been computed. Any caller other than the contract itself is refused.
+
+- Signature: `emitLiquidated(address,address,address,uint256,uint256,uint256,uint256)`
+- Mutability: nonpayable
+- Returns: nothing
+- Callable by: this contract only, through an internal self-call
+
+| Input | Type | Meaning |
+| --- | --- | --- |
+| `user` | `address` | Borrower whose position was liquidated. |
+| `debtAsset` | `address` | Debt asset repaid. |
+| `collateralAsset` | `address` | Collateral seized and swapped. |
+| `debtCovered` | `uint256` | Debt amount covered. |
+| `collateralSeized` | `uint256` | Collateral amount seized. |
+| `flashFee` | `uint256` | Flash-loan fee paid. |
+| `profit` | `uint256` | Profit sent to the owner. |
+
+**Reverts:** `NotSelf`
+
+See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each one.
+
+**Emits:** `Liquidated`
+
 ### `liquidate(Params p)`
 
 Entry point. Requests the flash loan; the liquidation, the swap and the repayment all happen in the Balancer callback, in the same transaction. The swap path must be one the owner allowed, and the profit floor is a share of the debt the Pool repaid.
@@ -79,6 +104,36 @@ Entry point. Requests the flash loan; the liquidation, the swap and the repaymen
 See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each one.
 
 **Emits:** `Liquidated`
+
+### `maxGasPrice()`
+
+The gas-price cap in wei, set by the owner with setMaxGasPrice. Zero refuses every liquidation.
+
+- Signature: `maxGasPrice()`
+- Mutability: view
+- Returns: uint256
+- Callable by: anyone (view)
+
+**Reverts:** none of its own
+
+**Emits:** nothing
+
+### `maxLoan(address )`
+
+The largest debt one liquidation may cover for an asset, set by the owner with setMaxLoan. Zero means no liquidation is allowed for that asset.
+
+- Signature: `maxLoan(address)`
+- Mutability: view
+- Returns: uint256
+- Callable by: anyone (view)
+
+| Input | Type | Meaning |
+| --- | --- | --- |
+| `arg0` | `address` | Debt asset to read the cap for. |
+
+**Reverts:** none of its own
+
+**Emits:** nothing
 
 ### `minProfitBps()`
 
@@ -193,9 +248,29 @@ See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each o
 
 **Emits:** `Liquidated`
 
+### `rescueETH(address to, uint256 amount)`
+
+Owner-only: returns native ETH forced into the contract (for example by selfdestruct). Reentrancy-guarded and callable while paused; refuses zero recipient, zero amount or an amount above the contract balance.
+
+- Signature: `rescueETH(address,uint256)`
+- Mutability: nonpayable
+- Returns: nothing
+- Callable by: the owner
+
+| Input | Type | Meaning |
+| --- | --- | --- |
+| `to` | `address` | Recipient of the forced ETH; zero is refused. |
+| `amount` | `uint256` | Amount in wei; zero or above the contract balance is refused with NothingToRescue. |
+
+**Reverts:** `NotOwner`, `ZeroAddress`, `NothingToRescue`, `Reentrancy`, `EthTransferFailed`
+
+See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each one.
+
+**Emits:** `Rescued`
+
 ### `rescueToken(address token, address to, uint256 amount)`
 
-Returns an ERC-20 stranded in the contract. Nothing should be stranded: profit leaves in the same transaction as the liquidation. The only repo command is `npm run rescue:tokens` (`scripts/rescue-tokens.ts`), which reads every Aave reserve balance and calls rescueToken(token, cold owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a, balance); it refuses any other recipient and any non-owner key. The current contract has no native ETH rescue surface.
+Returns an ERC-20 stranded in the contract. Nothing should be stranded: profit leaves in the same transaction as the liquidation. The only repo command is `npm run rescue:tokens` (`scripts/rescue-tokens.ts`), which reads every Aave reserve balance and calls rescueToken(token, cold owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a, balance); it refuses any other recipient and any non-owner key. Native ETH forced into the contract is returned by rescueETH, which is owner-only and works while paused.
 
 - Signature: `rescueToken(address,address,uint256)`
 - Mutability: nonpayable
@@ -208,7 +283,7 @@ Returns an ERC-20 stranded in the contract. Nothing should be stranded: profit l
 | `to` | `address` | Recipient in the contract ABI; the repo rescue script locks it to the cold owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a and refuses any other recipient. |
 | `amount` | `uint256` | Amount in the token's own units. |
 
-**Reverts:** `NotOwner`, `ZeroAddress`, `TransferFailed`
+**Reverts:** `NotOwner`, `ZeroAddress`, `Reentrancy`, `TransferFailed`
 
 See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each one.
 
@@ -226,6 +301,45 @@ The Uniswap SwapRouter02, set at construction and immutable.
 **Reverts:** none of its own
 
 **Emits:** nothing
+
+### `setMaxGasPrice(uint256 maxGasPrice_)`
+
+Owner-only: sets the gas-price cap. A tx.gasprice above the cap is refused before any loan, and zero disables all liquidations.
+
+- Signature: `setMaxGasPrice(uint256)`
+- Mutability: nonpayable
+- Returns: nothing
+- Callable by: the owner
+
+| Input | Type | Meaning |
+| --- | --- | --- |
+| `maxGasPrice_` | `uint256` | Maximum accepted tx.gasprice in wei; zero refuses every liquidation. |
+
+**Reverts:** `NotOwner`
+
+See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each one.
+
+**Emits:** `MaxGasPriceChanged`
+
+### `setMaxLoan(address asset, uint256 cap)`
+
+Owner-only: sets the largest debt one liquidation may cover for an asset. The entry checks the requested debt against this cap and refuses an oversized request before any loan.
+
+- Signature: `setMaxLoan(address,uint256)`
+- Mutability: nonpayable
+- Returns: nothing
+- Callable by: the owner
+
+| Input | Type | Meaning |
+| --- | --- | --- |
+| `asset` | `address` | Debt asset the cap applies to; zero is refused. |
+| `cap` | `uint256` | Maximum amount in the asset's own units; zero refuses every liquidation for that asset. |
+
+**Reverts:** `NotOwner`, `ZeroAddress`
+
+See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each one.
+
+**Emits:** `MaxLoanChanged`
 
 ### `setMinProfitBps(uint256 minProfitBps_)`
 
@@ -359,6 +473,8 @@ The Balancer V2 Vault, set at construction and immutable.
 | Event | Fires when | Fields |
 | --- | --- | --- |
 | `Liquidated(address,address,address,uint256,uint256,uint256,uint256)` | A liquidation settled: the loan was repaid and the rest was sent to the owner. The keeper counts a send as failed when this event is absent. | user (indexed), debtAsset (indexed), collateralAsset (indexed), debtCovered, collateralSeized, flashFee, profit |
+| `MaxGasPriceChanged(uint256)` | setMaxGasPrice runs. It records the new gas-price cap. | maxGasPrice |
+| `MaxLoanChanged(address,uint256)` | setMaxLoan runs. It records the asset and the new cap. | asset (indexed), cap |
 | `MinProfitBpsChanged(uint256)` | setMinProfitBps succeeded. | minProfitBps |
 | `OperatorChanged(address)` | setOperator succeeded. | operator (indexed) |
 | `PathAllowedChanged(bytes32,bool)` | setPathAllowed runs. It records the hash and the new state, so the allowed list can be rebuilt from logs. | pathHash (indexed), allowed |

@@ -31,6 +31,7 @@ export const erc20Abi = parseAbi([
 export const flashLiquidatorAbi = parseAbi([
   'struct Params { address collateralAsset; address debtAsset; address user; uint256 debtToCover; bytes swapPath; uint256 deadline; }',
   'function liquidate(Params p)',
+  'function emitLiquidated(address user, address debtAsset, address collateralAsset, uint256 debtCovered, uint256 collateralSeized, uint256 flashFee, uint256 profit)',
   'function receiveFlashLoan(address[] tokens, uint256[] amounts, uint256[] feeAmounts, bytes userData)',
   'function setOperator(address operator)',
   'function setPaused(bool paused)',
@@ -38,6 +39,9 @@ export const flashLiquidatorAbi = parseAbi([
   'function setPathAllowed(bytes path, bool allowed)',
   'function setSwapTarget(address target, bool allowed)',
   'function rescueToken(address token, address to, uint256 amount)',
+  'function rescueETH(address to, uint256 amount)',
+  'function setMaxLoan(address asset, uint256 amount)',
+  'function setMaxGasPrice(uint256 gasPrice)',
   'function owner() view returns (address)',
   'function operator() view returns (address)',
   'function paused() view returns (bool)',
@@ -49,11 +53,17 @@ export const flashLiquidatorAbi = parseAbi([
   'function oracle() view returns (address)',
   'function minProfitBps() view returns (uint256)',
   'function pending() view returns (bytes32)',
+  'function maxLoan(address asset) view returns (uint256)',
+  'function maxGasPrice() view returns (uint256)',
   'event Liquidated(address indexed user, address indexed debtAsset, address indexed collateralAsset, uint256 debtCovered, uint256 collateralSeized, uint256 flashFee, uint256 profit)',
   'event OperatorChanged(address indexed operator)',
   'event PausedChanged(bool paused)',
   'event MinProfitBpsChanged(uint256 minProfitBps)',
   'event Rescued(address indexed token, address indexed to, uint256 amount)',
+  'event MaxLoanChanged(address indexed asset, uint256 amount)',
+  'event MaxGasPriceChanged(uint256 gasPrice)',
+  'event PathAllowedChanged(bytes32 indexed pathHash, bool allowed)',
+  'event SwapTargetAllowedChanged(address indexed target, bool allowed)',
 ]);
 
 /** FlashLiquidator v2's swap-path allowlist: one bool per `keccak256(path)`. */

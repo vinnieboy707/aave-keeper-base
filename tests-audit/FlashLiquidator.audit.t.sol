@@ -15,6 +15,8 @@ import { FlashLiquidator } from "../contracts/FlashLiquidator.sol";
 
 interface Vm {
     function warp(uint256 timestamp) external;
+    function deal(address who, uint256 amount) external;
+    function txGasPrice(uint256 gasPrice) external;
 }
 
 interface IERC20 {
@@ -77,9 +79,18 @@ contract Oracle {
 
 /// Permissionless, like Balancer: anyone may ask it to lend, and it calls back.
 contract Vault {
+    uint256 public flashLoanCalls;
+    bool public skipCallback;
+
+    function setSkipCallback(bool on) external {
+        skipCallback = on;
+    }
+
     function flashLoan(address recipient, address[] calldata tokens, uint256[] calldata amounts, bytes calldata userData)
         external
     {
+        flashLoanCalls += 1;
+        if (skipCallback) return;
         uint256[] memory fees = new uint256[](tokens.length);
         uint256 beforeBalance = IERC20(tokens[0]).balanceOf(address(this));
         require(IERC20(tokens[0]).transfer(recipient, amounts[0]), "lend");
@@ -250,6 +261,47 @@ contract Actor {
     function callSetSwapTarget(address target, address who, bool allowed) external {
         FlashLiquidator(target).setSwapTarget(who, allowed);
     }
+
+    function callRescueETH(address target, address to, uint256 amount) external {
+        FlashLiquidator(target).rescueETH(to, amount);
+    }
+}
+
+/// An owner that tries to re-enter `rescueETH` while it is receiving the first
+/// transfer. With the transient lock removed the second transfer succeeds and
+/// drains the contract; with the lock it is refused with `Reentrancy`.
+contract ReentrantOwner {
+    address public target;
+    uint256 public reenterAmount;
+    bool public armed;
+    bool public innerOk;
+    bytes4 public innerSelector;
+
+    receive() external payable {
+        if (armed) {
+            armed = false;
+            (bool ok, bytes memory data) =
+                target.call(abi.encodeWithSelector(FlashLiquidator.rescueETH.selector, address(this), reenterAmount));
+            innerOk = ok;
+            if (data.length >= 4) {
+                bytes4 sel;
+                assembly {
+                    sel := mload(add(data, 32))
+                }
+                innerSelector = sel;
+            }
+        }
+    }
+
+    function arm(address target_, uint256 amount_) external {
+        target = target_;
+        reenterAmount = amount_;
+        armed = true;
+    }
+
+    function startRescue(uint256 amount_) external {
+        FlashLiquidator(target).rescueETH(address(this), amount_);
+    }
 }
 
 contract FlashLiquidatorCanonicalAudit {
@@ -293,6 +345,8 @@ contract FlashLiquidatorCanonicalAudit {
         debt.mint(address(router), 10_000_000e18);
         // v2 shape: the swap runs only on a path the owner allowed.
         liquidator.setPathAllowed(_path(), true);
+        liquidator.setMaxLoan(address(debt), type(uint256).max);
+        liquidator.setMaxGasPrice(type(uint256).max);
     }
 
     /// The packed path every test here swaps through.
@@ -476,17 +530,128 @@ contract FlashLiquidatorCanonicalAudit {
         require(debt.balanceOf(address(router)) == routerDebtBefore, "the route kept debt it should have paid");
     }
 
-    /// 6. There is no on-chain cap: a stolen operator key can size a liquidation
-    ///    the policy never saw. Aave's close factor is the only limit.
-    function testAudit_NoOnChainCapOnDebtToCover() public {
+    receive() external payable {}
+
+    /// 6 (fixed). A stolen operator key can no longer size a liquidation past the
+    ///    owner's per-asset cap. At the cap the money still moves; above it the
+    ///    call is refused by name and no balance changes.
+    function testAudit_OnChainCapBlocksOversizedRequest() public {
         liquidator.setOperator(address(this));
-        uint256 huge = 1_000_000e18;
-        // The Vault lends what it is asked for, so the ask is the only bound here.
-        debt.mint(address(vault), huge);
-        (bool ok,) = address(liquidator).call(
-            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params(huge, block.timestamp + 300))
+        liquidator.setMaxLoan(address(debt), DEBT);
+        uint256 ownerBefore = debt.balanceOf(address(this));
+        uint256 vaultBefore = debt.balanceOf(address(vault));
+
+        (bool ok, bytes memory data) = address(liquidator).call(
+            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params(DEBT + 1, block.timestamp + 300))
         );
-        require(ok, "the contract refused an oversized request, so a cap exists");
+        require(!ok, "an oversized request passed the cap");
+        require(_selector(data) == FlashLiquidator.AboveTradeCap.selector, "wrong cap refusal");
+        require(debt.balanceOf(address(this)) == ownerBefore, "owner balance moved on a refused call");
+        require(debt.balanceOf(address(vault)) == vaultBefore, "vault balance moved on a refused call");
+
+        liquidator.setMaxLoan(address(debt), 0);
+        (ok, data) = address(liquidator).call(
+            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params(DEBT, block.timestamp + 300))
+        );
+        require(!ok && _selector(data) == FlashLiquidator.CapUnset.selector, "unset cap was not refused");
+
+        liquidator.setMaxLoan(address(debt), DEBT);
+        liquidator.liquidate(params(DEBT, block.timestamp + 300));
+        require(debt.balanceOf(address(this)) == ownerBefore + 7.5e18, "the capped call did not pay the owner");
+    }
+
+    /// The front-door pause refuses before requesting the loan, so a paused
+    /// contract never calls the Vault at all.
+    function testAudit_PausedFrontDoorDoesNotRequestLoan() public {
+        liquidator.setOperator(address(this));
+        liquidator.setPaused(true);
+        vault.setSkipCallback(true);
+        uint256 callsBefore = vault.flashLoanCalls();
+        (bool ok, bytes memory data) = address(liquidator).call(
+            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params(DEBT, block.timestamp + 300))
+        );
+        require(!ok && _selector(data) == FlashLiquidator.Paused.selector, "paused front door did not say Paused");
+        require(vault.flashLoanCalls() == callsBefore, "paused front door still requested a loan");
+        require(pool.pulled() == 0, "paused front door reached the pool");
+    }
+
+    /// The gas-price cap is checked before the loan: zero refuses everything,
+    /// above the cap is refused by name, and at the cap the liquidation settles.
+    function testAudit_GasCapBlocksUnsetAndAboveCap() public {
+        liquidator.setOperator(address(this));
+        liquidator.setMaxGasPrice(0);
+        (bool ok, bytes memory data) = address(liquidator).call(
+            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params(DEBT, block.timestamp + 300))
+        );
+        require(!ok && _selector(data) == FlashLiquidator.GasCapUnset.selector, "unset gas cap was not refused");
+
+        liquidator.setMaxGasPrice(100);
+        vm.txGasPrice(101);
+        (ok, data) = address(liquidator).call(
+            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params(DEBT, block.timestamp + 300))
+        );
+        require(!ok && _selector(data) == FlashLiquidator.GasPriceAboveCap.selector, "gas above cap was not refused");
+        require(debt.balanceOf(address(this)) == 0, "owner was paid above the gas cap");
+
+        vm.txGasPrice(100);
+        uint256 ownerBefore = debt.balanceOf(address(this));
+        liquidator.liquidate(params(DEBT, block.timestamp + 300));
+        require(debt.balanceOf(address(this)) == ownerBefore + 7.5e18, "the call at the gas cap did not pay");
+        vm.txGasPrice(0);
+    }
+
+    /// Forced ETH is recoverable by the owner only, works while paused, and the
+    /// contract keeps no balance afterwards.
+    function testAudit_RescueEthIsOwnerOnlyAndWorksWhilePaused() public {
+        vm.deal(address(liquidator), 2 ether);
+        Actor actor = new Actor();
+
+        (bool ok, bytes memory data) =
+            address(actor).call(abi.encodeWithSelector(Actor.callRescueETH.selector, address(liquidator), address(actor), 1 ether));
+        require(!ok && _selector(data) == FlashLiquidator.NotOwner.selector, "a stranger rescued ETH");
+        require(address(liquidator).balance == 2 ether, "stranger moved ETH");
+
+        (ok, data) = address(liquidator).call(
+            abi.encodeWithSelector(FlashLiquidator.rescueETH.selector, address(this), 0)
+        );
+        require(!ok && _selector(data) == FlashLiquidator.NothingToRescue.selector, "zero rescue was accepted");
+        (ok, data) = address(liquidator).call(
+            abi.encodeWithSelector(FlashLiquidator.rescueETH.selector, address(this), 3 ether)
+        );
+        require(!ok && _selector(data) == FlashLiquidator.NothingToRescue.selector, "over-balance rescue was accepted");
+
+        liquidator.setPaused(true);
+        uint256 beforeBalance = address(this).balance;
+        liquidator.rescueETH(address(this), 1 ether);
+        require(address(this).balance == beforeBalance + 1 ether, "owner could not rescue ETH while paused");
+        require(address(liquidator).balance == 1 ether, "the contract kept the rescued ETH");
+        liquidator.setPaused(false);
+    }
+
+    /// The reentrancy lock refuses a second value-moving call from the ETH
+    /// recipient; without it the inner rescue drains the second ether.
+    function testAudit_RescueEthReentrancyIsRefused() public {
+        ReentrantOwner reentrantOwner = new ReentrantOwner();
+        FlashLiquidator fresh = new FlashLiquidator(
+            address(reentrantOwner),
+            address(0x0B0B),
+            address(vault),
+            address(pool),
+            address(router),
+            address(oracle),
+            MIN_PROFIT_BPS
+        );
+        vm.deal(address(fresh), 2 ether);
+        reentrantOwner.arm(address(fresh), 1 ether);
+        reentrantOwner.startRescue(1 ether);
+
+        require(!reentrantOwner.innerOk(), "the reentrant rescue succeeded");
+        require(
+            reentrantOwner.innerSelector() == FlashLiquidator.Reentrancy.selector,
+            "the reentrant rescue was refused for the wrong reason"
+        );
+        require(address(fresh).balance == 1 ether, "the second ether left the contract");
+        require(address(reentrantOwner).balance == 1 ether, "the owner received the wrong amount");
     }
 
     /// 5 (L-1, closed). A route that pulls less than it was approved for used to
