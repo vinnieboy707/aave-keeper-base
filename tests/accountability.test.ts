@@ -126,14 +126,13 @@ describe('accountability pass', () => {
     if (!result.ok) return;
     assert.equal(result.added, 1);
     assert.equal(result.report.open_issues.length, 2);
-    assert.equal(fake.db.vp_reports.length, 1);
+    assert.equal((fake.db.vp_reports ?? []).length, 1);
     assert.ok(fake.calls.some((call) => call.startsWith('POST') && call.includes('/known_issues')));
     assert.ok(fake.calls.some((call) => call.startsWith('POST') && call.includes('/vp_reports')));
   });
 
   it('reports FAILED when the source read fails and still stores a FAILED report', async () => {
     const calls: string[] = [];
-    const fake = fakeSupabase();
     const fetchImpl: AccountabilityFetch = async (input, init) => {
       calls.push(`${init.method ?? 'GET'} ${input}`);
       if (input.includes('/project_events')) return { status: 503, text: async () => 'down' };
