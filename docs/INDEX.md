@@ -188,3 +188,4 @@ cannot prove the file still exists.
 | [docs/runbook/CONNECTIONS.md](runbook/CONNECTIONS.md) | Normative | Runbook shared Supabase ledger connections |
 | [docs/runbook/CHAINS-VENUES-PAIRS.md](runbook/CHAINS-VENUES-PAIRS.md) | Normative | Runbook chains, venues and pairs |
 | [docs/runbook/API-CAPABILITIES.md](runbook/API-CAPABILITIES.md) | Normative | Runbook API capabilities and Etherscan key rule |
+| [docs/SHARED-LEDGER.md](SHARED-LEDGER.md) | Normative | Shared Supabase ledger map for eight projects, bus, shared memory, runbook, lessons, rules, indicators and write/read contract check |
