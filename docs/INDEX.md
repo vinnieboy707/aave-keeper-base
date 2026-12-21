@@ -192,3 +192,4 @@ cannot prove the file still exists.
 | [docs/SCHEDULING.md](SCHEDULING.md) | Normative | Scheduled accountability pass and every-100-sent-trades profit report with systemd units and FAILED behavior |
 | [docs/PHONE-LINES.md](PHONE-LINES.md) | Normative | One phone line to stop the old keeper and start LIVE, plus one line per chain for UniversalExecutor deploy, verify and owner setup |
 | [docs/EXTERNAL-DOCS.md](EXTERNAL-DOCS.md) | Normative | Etherscan V2 docs read 2026-12-21 PT and provider status: NodeCloud, NodeCore, Render and Base stay FAILED until docs arrive |
+| [docs/runbook/phone-lines-2026-12-21.md](runbook/phone-lines-2026-12-21.md) | Normative | Read-only check of the three phone lines: exact npm lines, every env name in lookup order with code lines, the 0.005 ETH operator floor refusal, no key printed, and the chain 1 operator balance read at block 26679309 on 2026-12-21 6:19:05 a.m. PST |
