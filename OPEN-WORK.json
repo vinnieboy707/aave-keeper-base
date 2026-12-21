@@ -1563,6 +1563,24 @@
       "proof": "Full-history discovery scan complete with 100.0000% block coverage and 0 failed RPC reads"
     },
     {
+      "id": "read-only-aave-targets-below-1-00-and-partly-liq",
+      "title": "Read-only Aave targets below 1.00 and partly liquidated survivors (2026-12-20)",
+      "state": "done",
+      "opened": "2026-12-21T00:31:51Z",
+      "next": "Review docs/audit/targets-below-1-2026-12-20.md; do not change the watchlist from this read-only cut.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T00:32:04Z",
+          "note": "freebuff: Added the read-only targets-below-1 cut: 1,256 accounts strictly below 1.00 split into 1,185 never liquidated and 71 liquidated before with largest collateral/debt assets from one pinned Multicall3 pass, 164 partly liquidated survivors <=1.05, and 2,429 never-liquidated <=1.05 not on the watchlist; added the INDEX row."
+        }
+      ],
+      "estimateMin": 12,
+      "closed": "2026-12-21T00:32:04Z",
+      "proof": "Block 26674736; 86,664/86,664 position calls succeeded; 2,640/2,640 liquidation queries succeeded; zero failures; three tables and INDEX row added."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
