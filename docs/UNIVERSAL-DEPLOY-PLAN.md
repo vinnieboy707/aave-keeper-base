@@ -6,6 +6,12 @@ plan only. Nothing was deployed, signed or sent for it; the live contracts named
 in [UNIVERSAL-CONTRACT.md](UNIVERSAL-CONTRACT.md) stay as they are until the owner
 runs these steps.**
 
+**Names (m247 check):** this plan uses only real names: the contract is
+`FlashLiquidator` (no `UniversalExecutor`); the provider switch is
+`setProviderEnabled(uint8 providerId, bool enabled)` (no `setLender`;
+`configureUniversal` enables the listed ids once at setup); the call allow-lists
+are `setSwapTarget` and `setAllowedPool` (no `setAllowedCall`).
+
 Run the offline plan first; it prints every value below from
 `config/chains/<chain>.json`, the compiler artifact and the spec, and refuses when
 a guard input is missing:
@@ -27,7 +33,7 @@ The plan tool signs nothing, sends nothing, calls no RPC, and reads no key.
 2. The artifact `contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator.{abi,bin}`
    exists, has the 7-input constructor `(owner_, operator_, vault_, pool_, router_,
    oracle_, minProfitBps_)`, the admin functions the plan names, and non-empty
-   bytecode (45,009 B creation code).
+   bytecode (45,042 B creation code).
 3. Candidate addresses (Arbitrum `morpho`, `poolManager`) are refused unless
    `--accept-candidates` is passed.
 4. `spec/keeper.spec.json` has the built swap paths.
@@ -39,6 +45,26 @@ which applies its own six guards including the signing wallet's gas floor. No
 deploy was run for this plan.
 
 ## Step 0 — deploy
+
+### Step 0a — rebuild for the m247 fixes before deploying
+
+The m247 fault audit (`docs/audit/contract-faults-2026-12-21.md`) fixed four
+faults in `contracts/FlashLiquidator.sol`. All four change the bytecode; none
+changes the constructor arguments or the ABI. No live contract has this
+bytecode. Before any deploy below, rebuild the artifact with
+`npm run compile:contract` and use the new sizes:
+
+- F1: `liquidateRoute` and `execute` revoke the puller allowance against the
+  provider itself, not the cleared `_activeProvider` slot.
+- F2: `liquidate` refuses a zero `debtToCover` with `BadRoute`.
+- F3: `_floor` reads the oracle and decimals only when `minProfitUsd` is above 0.
+- F4: the Solo loan deposits and approves `amount + 2` wei for par rounding.
+
+Creation code is now 45,042 B (was 45,009 B); initcode with the seven
+constructor arguments is 45,266 B (was 45,233 B); `UniversalCallbacks`, deployed
+by the constructor, is 24,314 B (was 24,297 B). The deployed mainnet
+`FlashLiquidator` and the old Arbitrum `RouteExecutor` stay untouched; the
+fixes ship only with this deploy. **A new deploy is required for them.**
 
 The same contract bytecode is valid on every EVM chain. The constructor takes
 seven arguments; `owner` is immutable and is the cold owner, so there is no
@@ -56,7 +82,7 @@ true`.
 | `oracle` (Aave oracle) | `0x54586bE62E3c3580375aE3723C145253060Ca0C2` | `0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156` | `0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7` |
 | `minProfitBps` | 10 (live read at block 26,678,256, 2026-12-21; owner target 1 bps) | 10 (Base v4 live read at block 73,298,514, 2026-12-21; owner target 1 bps) | 10 copied from chain 1/spec, **UNREAD** until the universal deploy (the live RouteExecutor has no getter; owner target 1 bps) |
 
-Encoded initcode: 45,233 bytes (45,009 B creation code plus the ABI-encoded
+Encoded initcode: 45,266 bytes (45,042 B creation code plus the ABI-encoded
 constructor arguments for Base). Before sending: re-run the chain reads for the
 config and confirm the block, addresses and caps are current; a setting read on
 2026-12-21 is not a promise about the deploy block.
@@ -73,6 +99,7 @@ and is owner-only. Until `configureUniversal` runs, `execute` and
 | Order | Call | Arguments |
 | --- | --- | --- |
 | 1 | `configureUniversal(ChainSettings)` — once; a second call reverts `AlreadyConfigured` | `morpho`, `poolManager`, `v3Factory`, `weth`, `swapFee` 500, `providers` per chain (table below). Also seeds `swapTargetAllowed[poolManager] = true`. |
+| 1a | `setProviderEnabled(uint8 providerId, bool enabled)` — optional; only to change one provider after setup | No call today: `configureUniversal` already enables the listed ids. Owner-only; to add or remove one provider later, pass that id from the chain list and `true` or `false`. |
 | 2 | `setMaxGasPrice(uint256)` | `50000000000` (50 gwei) on every chain. |
 | 3 | `setMaxLoan(address asset, uint256 cap)` — one call per asset | WETH and USDC values below; add any other asset the keeper may cover. |
 | 4 | `setSwapTarget(address target, bool allowed)` — confirm | `setSwapTarget(router, true)` (already true from the constructor) and `setSwapTarget(poolManager, true)` (already true from `configureUniversal`). Both must read back true. |

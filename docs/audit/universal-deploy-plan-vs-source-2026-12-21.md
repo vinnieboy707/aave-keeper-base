@@ -317,3 +317,30 @@ deploy or send was made for this audit.
 - The ABI comparison used the compiled artifact already in `contracts/build`;
   `npm run check:spec` exits 0, and the artifact is built from
   `contracts/FlashLiquidator.sol` by `npm run compile:contract`.
+
+## 11. m247 follow-up (2026-12-21): three wrong names from the m243 brief
+
+m247 asked for three wrong names to be corrected in `docs/UNIVERSAL-DEPLOY-PLAN.md`:
+`UniversalExecutor` → `FlashLiquidator`, `setLender` → `setProviderEnabled`,
+`setAllowedCall` → `setSwapTarget` and `setAllowedPool`.
+
+Check on the m247 tree (`fa47547` and later), read-only:
+
+| Wrong name | Occurrences in `docs/UNIVERSAL-DEPLOY-PLAN.md` | Git history of the plan (`git log -S <name> -- docs/UNIVERSAL-DEPLOY-PLAN.md`) | Real name now named in the plan |
+| --- | --- | --- | --- |
+| `UniversalExecutor` | 0 | 0 commits | `FlashLiquidator` (already at plan lines 3 and 142) |
+| `setLender` | 0 | 0 commits | `setProviderEnabled(uint8 providerId, bool enabled)` (source `contracts/FlashLiquidator.sol:1583`) |
+| `setAllowedCall` | 0 | 0 commits | `setSwapTarget(address,bool)` (`:1726`) and `setAllowedPool(address,bool)` (`:1750`) |
+
+So there was no wrong name in the plan text to replace, and no real call was
+removed. To make the three real names explicit in the plan, m247 added only:
+
+- a **Names (m247 check)** paragraph after the opening paragraph, naming
+  `FlashLiquidator`, `setProviderEnabled`, `setSwapTarget` and `setAllowedPool`;
+- a row **1a** in the Step 1 table for `setProviderEnabled(uint8 providerId, bool enabled)`
+  (optional; no call today because `configureUniversal` enables the listed ids).
+  This supersedes the M3 sentence above that `setProviderEnabled` is not in the
+  plan table.
+
+Every setup call the plan already listed is kept unchanged, and no contract
+code changed for this part.
