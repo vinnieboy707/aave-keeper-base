@@ -1984,6 +1984,23 @@
       "proof": "F1-F4 fixed with red/green tests; F1/F2/F3/F4 change bytecode, not deployed; audit doc and plan Step 0a written"
     },
     {
+      "id": "m246-verify-live-relay-auth-read-only",
+      "title": "m246 verify live relay auth read-only",
+      "state": "done",
+      "opened": "2026-12-21T20:51:46Z",
+      "next": "Chenzo saves KEEPER_WEBHOOK_TOKEN and CLOUDFLARE_API_TOKEN as project secrets; then rerun step 4 and npm run brain:deploy.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T20:51:54Z",
+          "note": "freebuff: Probed the live relay one call at a time: /health no token 200, /keeper no token 401, /keeper wrong token 401; KEEPER_WEBHOOK_TOKEN is MISSING so the real-token step was skipped; listed repo Worker routes that answer without a token with file and line."
+        }
+      ],
+      "closed": "2026-12-21T20:51:54Z",
+      "proof": "live relay auth probes recorded in docs/audit/relay-auth-2026-12-21.md"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
