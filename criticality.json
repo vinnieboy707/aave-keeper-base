@@ -546,6 +546,13 @@
       "harm": "A doc that states the wrong contract, chain or rule path, and no gate that notices."
     },
     {
+      "path": "scripts/check-runbook-sources.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Fails when any table row in docs/runbook/phone-lines-2026-12-21.md has no source or no California read time.",
+      "harm": "A runbook number with no source or read time, reported as evidence."
+    },
+    {
       "path": "scripts/check-rule-tests.mjs",
       "tier": 3,
       "kind": "tooling",

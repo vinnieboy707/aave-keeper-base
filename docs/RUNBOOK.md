@@ -699,4 +699,5 @@ owner setup and test proof.
 - `npm run phone:sql` applies the four SQL files to Supabase project cgahfflzotplqsanetbb and stops with FAILED when `SUPABASE_ACCESS_TOKEN` is missing.
 - `npm run phone:jobs` syncs the runbook and runs accountability and profit-report once; a missing URL or key stops with FAILED.
 - `npm run phone:live` checks secrets by name, prints the operator ETH balance, refuses loudly below 0.005 ETH, stops any old keeper, starts LIVE and proves `keeper:alive`.
-- See `docs/PHONE-LINES.md` for the three one-line phone commands. `deploy/termux/finish-mainnet.sh` stops pm2 and raw old keepers before LIVE via `scripts/stop-old-keeper.mjs`.
+- See `docs/PHONE-LINES.md` for the three one-line phone commands. `deploy/termux/finish-mainnet.sh` stops pm2 and raw old keepers before LIVE via `npm run stop:old-keeper`.
+- `npm run check:runbook-sources` fails when any table row in `docs/runbook/phone-lines-2026-12-21.md` has no source or no California read time.
