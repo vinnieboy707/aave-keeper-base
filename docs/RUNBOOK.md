@@ -653,4 +653,4 @@ The docs gate requires every `package.json` script name to appear in this runboo
 `reconcile`, `replay`, `repair`, `rescue:tokens`, `rpc:check`, `sanctions:refresh`, `scout:mainnet`, `deploy:gate`, `deploy:contract`,
 `secrets:import`, `set:min-profit-bps`, `set:operator`, `status:page`, `supabase:check`, `supabase:sync`, `terminal:pickup`, `test:audit`,
 `test:balance`, `test:contract`, `test:empty`, `test:mutation`, `test:red`, `test:relay`,
-`time:chain-paths`, `typecheck`, `universe`, `verify:chains`, `watch`, `watch:mainnet`.
+`time:chain-paths`, `typecheck`, `universe`, `verify:chains`, `watch`, `watch:mainnet`, `watch:near`.

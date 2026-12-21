@@ -1581,6 +1581,24 @@
       "proof": "Block 26674736; 86,664/86,664 position calls succeeded; 2,640/2,640 liquidation queries succeeded; zero failures; three tables and INDEX row added."
     },
     {
+      "id": "build-watch-near-crossing-watch-for-near-line-aa",
+      "title": "Build watch:near crossing watch for near-line Aave accounts (2026-12-20)",
+      "state": "done",
+      "opened": "2026-12-21T00:44:43Z",
+      "next": "Run npm run watch:near on a schedule or before a liquidation pass and review state/watch-near/last.json; keep the existing watchlist unchanged.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T00:44:53Z",
+          "note": "freebuff: Added the near-line set of 2,593 unique accounts from Tables 2 and 3, the read-only watch:near script with 400-call direct Multicall3 batches and at most 2 requests in flight, host switch and backoff on limits, FAILED read handling, state/watch-near/last.json output, the short WATCH-NEAR doc, RUNBOOK script name, INDEX row and 7 tests with four red mutation proofs."
+        }
+      ],
+      "estimateMin": 20,
+      "closed": "2026-12-21T00:44:53Z",
+      "proof": "data/liquidation-scout/watch-near.json has 164 Table 2 + 2,429 Table 3 = 2,593 unique accounts; live watch:near wrote state/watch-near/last.json at block 26675253 with 2,593 read, 0 failed, 0 alerts; tests pass and four red proofs fail when failed read is zero, threshold drifts, an account is lost, or a duplicate enters."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

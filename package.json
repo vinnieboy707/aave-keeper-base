@@ -77,6 +77,7 @@
     "replay": "tsx scripts/replay.ts",
     "scout:mainnet": "node scripts/liquidation-scout.mjs",
     "watch:mainnet": "node scripts/liquidation-watch.mjs",
+    "watch:near": "node scripts/watch-near.mjs",
     "competition:mainnet": "node scripts/competition.mjs",
     "deploy:gate": "tsx scripts/deploy-gate.ts",
     "debt-loop": "tsx scripts/debt-loop.ts",
