@@ -1599,6 +1599,23 @@
       "proof": "data/liquidation-scout/watch-near.json has 164 Table 2 + 2,429 Table 3 = 2,593 unique accounts; live watch:near wrote state/watch-near/last.json at block 26675253 with 2,593 read, 0 failed, 0 alerts; tests pass and four red proofs fail when failed read is zero, threshold drifts, an account is lost, or a duplicate enters."
     },
     {
+      "id": "near-line-executor-webhook-alerts-for-all-2-593-",
+      "title": "Near-line executor webhook alerts for all 2,593 near accounts",
+      "state": "done",
+      "opened": "2026-12-21T00:58:17Z",
+      "next": "Build the executor receiver that consumes the relay /keeper route and replace the current phone push path; then wire watch:near:alerts into the live read cadence with EXECUTOR_WEBHOOK_TOKEN set",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T00:58:25Z",
+          "note": "freebuff: Added the exact 51-step 0.002 bigint ladder from 1.10 to 1.00, speed per hour and per minute, dive-start and faster-dive alerts, persistent per-account state, executor-targeted relay /keeper payload delivery, docs, and red/green tests for all six failure modes"
+        }
+      ],
+      "closed": "2026-12-21T00:58:25Z",
+      "proof": "near-line executor webhooks for all 2593 accounts implemented, tested and documented; executor receiver remains the next piece"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

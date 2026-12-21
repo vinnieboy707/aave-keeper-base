@@ -24,6 +24,7 @@
  */
 import { redactSecrets, log as keeperLog } from './logger.js';
 import type { HealthWebhookPayload } from './health-exact.js';
+import type { WatchNearAlertPayload } from './watch-near-alerts.js';
 
 /** The events worth a phone message. Nothing else leaves this host. */
 export const KEEPER_EVENT_KINDS = [
@@ -72,7 +73,7 @@ export interface KeeperEvent {
   /** A short extra fact. Never a key and never a whole log line. */
   detail?: string;
   /** Exact per-account health payload; its fields are spread into the JSON body. */
-  health?: HealthWebhookPayload;
+  health?: HealthWebhookPayload | WatchNearAlertPayload;
 }
 
 export interface WebhookConfig {
@@ -192,7 +193,8 @@ export interface HealthWarning {
 /** The dedupe and flood key: the event and the fact it is about. */
 function dedupeKey(event: KeeperEvent): string {
   const subject = String(event.subject ?? '').trim().toLowerCase().slice(0, 80);
-  const threshold = event.health === undefined ? '' : `|${event.health.threshold}`;
+  const thresholdValue = event.health !== undefined && 'threshold' in event.health ? event.health.threshold : undefined;
+  const threshold = thresholdValue === undefined ? '' : `|${String(thresholdValue)}`;
   return `${event.kind}|${subject}${threshold}`;
 }
 
@@ -257,7 +259,7 @@ export function readKeeperEvent(
         `the health payload carries ${healthFields.join(', ')}; this webhook reports and never sends, signs or approves`,
       );
     }
-    event.health = health as HealthWebhookPayload;
+    event.health = health as HealthWebhookPayload | WatchNearAlertPayload;
   }
   return { ok: true, event, message: buildKeeperMessage(event) };
 }

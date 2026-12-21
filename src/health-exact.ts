@@ -13,6 +13,11 @@ import type { Address } from 'viem';
 export const HEALTH_THRESHOLDS = ['1.05', '1.02', '1.00'] as const;
 export type HealthThreshold = (typeof HEALTH_THRESHOLDS)[number];
 
+export const HEALTH_LADDER_TOP = '1.10';
+export const HEALTH_LADDER_BOTTOM = '1.00';
+export const HEALTH_LADDER_STEP = '0.002';
+export const HEALTH_LADDER_DECIMALS = 18;
+
 const BPS_DENOMINATOR = 10_000n;
 export const HEALTH_TIME_ZONE = 'America/Los_Angeles';
 
@@ -48,6 +53,36 @@ export function formatScaled(value: bigint, decimals: number): string {
   const body = decimals === 0 ? whole.toString() : `${whole.toString()}.${fraction}`;
   return negative ? `-${body}` : body;
 }
+
+/**
+ * Builds an exact descending health ladder in bigint arithmetic.
+ * Every point is a threshold string with at least two decimals; the top and
+ * bottom are inclusive. No floating point step accumulation.
+ */
+export function buildHealthLadder(
+  top: string = HEALTH_LADDER_TOP,
+  bottom: string = HEALTH_LADDER_BOTTOM,
+  step: string = HEALTH_LADDER_STEP,
+  decimals: number = HEALTH_LADDER_DECIMALS,
+): string[] {
+  const topRaw = parseScaledDecimal(top, decimals);
+  const bottomRaw = parseScaledDecimal(bottom, decimals);
+  const stepRaw = parseScaledDecimal(step, decimals);
+  if (stepRaw <= 0n) throw new Error(`health ladder step must be positive: ${step}`);
+  if (topRaw < bottomRaw) throw new Error(`health ladder top ${top} is below bottom ${bottom}`);
+  const points: string[] = [];
+  for (let raw = topRaw; raw >= bottomRaw; raw -= stepRaw) {
+    const full = formatScaled(raw, decimals);
+    const dot = full.indexOf('.');
+    const whole = dot < 0 ? full : full.slice(0, dot);
+    const fraction = dot < 0 ? '' : full.slice(dot + 1).replace(/0+$/, '');
+    points.push(`${whole}.${fraction.length < 2 ? fraction.padEnd(2, '0') : fraction}`);
+  }
+  return points;
+}
+
+/** Steps of 0.002 from 1.10 down to and including the exact 1.00 line. */
+export const NEAR_HEALTH_LADDER: readonly string[] = buildHealthLadder();
 
 /**
  * Aave health factor in the pool's 18-decimal raw units.
