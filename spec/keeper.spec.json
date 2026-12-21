@@ -3599,14 +3599,14 @@
       "source": "solc 0.8.26 optimizer 200 on the v4 source at commit 30aec62: FlashLiquidator runtime is 7,678 bytes with keccak256 0xe2d1c0c3b0a82ba416cd785765f376ee3278f117dd33786990c8899ffabbe37c. Base v4 at block 69,192,819 is also 7,678 bytes but hashes to 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62, an older hash-only build, so equal size is not a source match."
     },
     "universalCodeBytes": {
-      "value": 19747,
+      "value": 19763,
       "unit": "bytes (FlashLiquidator runtime)",
-      "source": "forge build --sizes on 2026-12-21, solc 0.8.26 optimizer 200: FlashLiquidator runtime 19,747 B (margin 4,829 B under EIP-170)"
+      "source": "forge build --sizes on 2026-12-21 after the m247 fixes, solc 0.8.26 optimizer 200: FlashLiquidator runtime 19,763 B (margin 4,813 B under EIP-170)"
     },
     "callbackModuleCodeBytes": {
-      "value": 23516,
+      "value": 23533,
       "unit": "bytes (UniversalCallbacks runtime, deployed in the constructor)",
-      "source": "forge build --sizes on 2026-12-21: UniversalCallbacks runtime 23,516 B (margin 1,060 B under EIP-170); its bytecode is part of the FlashLiquidator init code"
+      "source": "forge build --sizes on 2026-12-21 after the m247 fixes: UniversalCallbacks runtime 23,533 B (margin 1,043 B under EIP-170); its bytecode is part of the FlashLiquidator init code"
     }
   },
   "swapPaths": [
@@ -4191,7 +4191,7 @@
       "family": "Euler V2 EVault",
       "entry": "flashLoan(uint256 amount, bytes data) on the vault: no token argument, the vault moves its own asset",
       "callback": "onFlashLoan(bytes data): one argument, no fee argument, no return value",
-      "fee": "none in the callback. A vault hook can add policy or a fee, so a vault whose hookConfig() names a hook is refused with HookConfigured, and one whose hook cannot be read is refused with HookUnreadable.",
+      "fee": "none in the callback. A vault hook can add policy or a fee; the vault enforces its own repayment, so a fee it charges is refused there, not here. A hooked vault, or one whose hook cannot be read, is accepted.",
       "repayment": "checked: the vault requires its own asset balance restored before the callback returns. The contract transfers the amount back inside the callback; it does not approve.",
       "auth": "msg.sender == vault, and route.provider == 6, and the route hash",
       "base": {

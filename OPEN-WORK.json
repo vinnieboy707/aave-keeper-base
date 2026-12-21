@@ -1959,6 +1959,31 @@
       "proof": "Full verify and full suite exit 0; all M1-M7 and U1-U10 rows fixed with red/green proof; audit doc and INDEX committed"
     },
     {
+      "id": "m247-plan-name-fixes-and-flashliquidator-fault-a",
+      "title": "m247 plan name fixes and FlashLiquidator fault audit",
+      "state": "done",
+      "opened": "2026-12-21T20:00:16Z",
+      "next": "Commit, pull --rebase, push, run wrapup and report",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T20:00:23Z",
+          "note": "freebuff: Claimed m247: plan name check and full FlashLiquidator fault audit with safe fixes"
+        },
+        {
+          "at": "2026-12-21T20:17:11Z",
+          "note": "freebuff: Part 1 plan check: 0 occurrences and 0 history of UniversalExecutor, setLender and setAllowedCall in docs/UNIVERSAL-DEPLOY-PLAN.md; added the Names (m247 check) note, a setProviderEnabled row 1a, Step 0a for the m247 new bytecode and updated sizes (45,042 B creation, 45,266 B initcode); added section 11 to docs/audit/universal-deploy-plan-vs-source-2026-12-21.md"
+        },
+        {
+          "at": "2026-12-21T20:30:32Z",
+          "note": "freebuff: Contract fault audit of contracts/FlashLiquidator.sol: fixed F1 (revoke puller allowance against provider, not cleared _activeProvider, in liquidateRoute and execute), F2 (zero debtToCover guard in legacy liquidate), F3 (_floor returns bps floor without oracle when minProfitUsd is 0), F4 (Solo loan deposit and approval amount + 2 for par rounding); D1 Euler hook comment and spec prose; five new forge tests red on 3e4c32f (5 failed) then green (5 passed); wrote docs/audit/contract-faults-2026-12-21.md, INDEX row, CHANGELOG, Step 0a in the deploy plan, updated sizes, spec numbers and REFERENCE"
+        }
+      ],
+      "closed": "2026-12-21T20:30:32Z",
+      "proof": "F1-F4 fixed with red/green tests; F1/F2/F3/F4 change bytecode, not deployed; audit doc and plan Step 0a written"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -2539,32 +2564,6 @@
         "branch": "main",
         "at": "2026-12-20T18:52:32Z",
         "expires": "2026-12-20T22:52:32Z"
-      }
-    },
-    {
-      "id": "m247-plan-name-fixes-and-flashliquidator-fault-a",
-      "title": "m247 plan name fixes and FlashLiquidator fault audit",
-      "state": "open",
-      "opened": "2026-12-21T20:00:16Z",
-      "next": "Write the contract fault audit doc, fix source with red/green tests, run npm run verify, commit and push",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-21T20:00:23Z",
-          "note": "freebuff: Claimed m247: plan name check and full FlashLiquidator fault audit with safe fixes"
-        },
-        {
-          "at": "2026-12-21T20:17:11Z",
-          "note": "freebuff: Part 1 plan check: 0 occurrences and 0 history of UniversalExecutor, setLender and setAllowedCall in docs/UNIVERSAL-DEPLOY-PLAN.md; added the Names (m247 check) note, a setProviderEnabled row 1a, Step 0a for the m247 new bytecode and updated sizes (45,042 B creation, 45,266 B initcode); added section 11 to docs/audit/universal-deploy-plan-vs-source-2026-12-21.md"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-21T20:17:11Z",
-        "expires": "2026-12-22T00:17:11Z"
       }
     }
   ]

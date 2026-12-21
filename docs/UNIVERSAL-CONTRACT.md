@@ -19,9 +19,9 @@ contract of the keeper:
 
 | Contract in the file | Kind | Runtime size | What it is |
 | --- | --- | --- | --- |
-| `FlashLiquidator` | deployable, tier 0 | 19,747 B (limit 24,576 B, margin 4,829 B; initcode 45,009 B) | The front door: constructor, `configureUniversal`, three entry points (`liquidate`, `liquidateRoute`, `execute`), admin setters, pause, rescue, reentrancy lock, gas cap, caps. Inherits `UniversalLiquidatorBase`. |
+| `FlashLiquidator` | deployable, tier 0 | 19,763 B (limit 24,576 B, margin 4,813 B; initcode 45,042 B) | The front door: constructor, `configureUniversal`, three entry points (`liquidate`, `liquidateRoute`, `execute`), admin setters, pause, rescue, reentrancy lock, gas cap, caps. Inherits `UniversalLiquidatorBase`. |
 | `UniversalLiquidatorBase` | abstract | no own runtime | Shared storage, structs, errors, events, immutables (`owner`, `pool`, `vault`, `router`, `oracle`), loan settlement (`_liquidateAndMeasure`, `_settleLiquidationPlan`, `_settleRoutePlan`), leg validation, swap helpers (`_swapPackedPath`, `_runLegs`), provider gating, pull checks. |
-| `UniversalCallbacks` | deployed by the `FlashLiquidator` constructor | 23,516 B (margin 1,060 B; initcode 24,297 B) | Delegatecall module: the 18-way `borrow` dispatcher, the 17 provider callbacks, `_open`, `_close`, and the V4 `unlockCallback`. |
+| `UniversalCallbacks` | deployed by the `FlashLiquidator` constructor | 23,533 B (margin 1,043 B; initcode 24,314 B) | Delegatecall module: the 18-way `borrow` dispatcher, the 17 provider callbacks, `_open`, `_close`, and the V4 `unlockCallback`. |
 | Interfaces (`IAaveOracle`, `IAavePool`, `IBalancerV2Vault`, `IBalancerV3Vault`, `IComet`, `IDodo`, `IDssFlash`, `IEulerVault`, `IFluid`, `IMorpho`, `ISoloMargin`, `IERC20`) and `IFlashLiquidatorEvents` | interfaces only | no runtime | External call shapes for the lenders and the event sink. |
 
 The names `RouteExecutorBase`, `RouteCallbacks` and `RouteExecutor` are retired.
@@ -49,7 +49,7 @@ unchanged.
 Only `UniversalCallbacks`, and for one reason: **EIP-170**. The 24,576-byte
 runtime limit cannot hold the front door and the 18-family loan dispatcher in one
 contract. Measured with `forge build --sizes` (optimizer on, 200 runs, solc
-0.8.26): `UniversalCallbacks` is 23,516 B, leaving 1,060 B of margin; adding the
+0.8.26): `UniversalCallbacks` is 23,533 B, leaving 1,043 B of margin; adding the
 front door to it would exceed the limit by more than 19,000 B.
 
 It is not a second deployable contract:
@@ -76,7 +76,7 @@ source tree is this commit.
 
 | Path | Kind | Size | What it does | Live? |
 | --- | --- | --- | --- | --- |
-| `contracts/FlashLiquidator.sol` | canonical source, one file | 90,123 bytes; `FlashLiquidator` runtime 19,747 B, `UniversalCallbacks` runtime 23,516 B | Universal liquidator, route executor and callback module. The only deployable contract. | **No** — not deployed on any chain. This is the source the deploy plan deploys. |
+| `contracts/FlashLiquidator.sol` | canonical source, one file | 90,691 bytes; `FlashLiquidator` runtime 19,763 B, `UniversalCallbacks` runtime 23,533 B | Universal liquidator, route executor and callback module. The only deployable contract. | **No** — not deployed on any chain. This is the source the deploy plan deploys. |
 | `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` (Ethereum mainnet, source in `docs/verification/flash-liquidator.standard-input.json`) | deployed contract | 7,678 B runtime | The live mainnet `FlashLiquidator` from an older 7,678-byte source (Balancer V2 path only, no caps, no gas cap, no `liquidateRoute`). | **Yes — the only live keeper contract.** Owner `0xbdf5…407a`, operator `0x7e0E…350f`, `minProfitBps` 10, not paused. |
 | `0xb157626af1AFC4438222895540Fad665D97C807d` (Base, recorded in `data/executor-deployment.json`) | deployed contract | 7,678 B runtime | An older hash-only Base v4 build, not proved to match this tree's source. | **No** — history. Base is not live. |
 | `0x31837899Aa8e17a5EF802A17e86149216545D076` (Arbitrum One) | deployed contract | 13,436 B runtime | The older 4-argument Arbitrum `RouteExecutor`. No `operator()` or `minProfitBps()` getter (both reads revert). Not wired to the keeper's send path. | **Yes, deployed; replaced at the next deploy.** Owner `0xbdf5…407a`, not paused. |
@@ -84,7 +84,7 @@ source tree is this commit.
 | `contracts/test/FlashLiquidator.t.sol`, `FlashLiquidator.fork.t.sol`, `Properties.t.sol`, `Properties.fork.t.sol`, `CloseFactor.fork.t.sol`, `FeeReads.fork.t.sol`, `PairQuotes.fork.t.sol`, `LenderConformance.fork.t.sol`, `LenderConformanceMainnet.fork.t.sol`, `RouteExecutor.fork.t.sol`, `RouteExecutorProviders.t.sol`, `RouteExecutorProviders.fork.t.sol`, `UniversalLiquidation.t.sol`, `UniversalLiquidation.fork.t.sol` | 14 test files | test code only | Test doubles (mock vault, pool, router, V4 PoolManager) and suites for the canonical contract. `UniversalLiquidation.t.sol` is the 35-test universal suite; `UniversalLiquidation.fork.t.sol` is the mainnet fork proof. | Never deployed. |
 | `tests-audit/FlashLiquidator.audit.t.sol` | audit test suite | test code only | Adversarial suite for the quarantined parallel design below. Built only with `FOUNDRY_TEST=tests-audit`. | Never deployed. |
 | `incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol` and its `.audit.t.sol` | quarantined earlier design | not built, not imported | The first parallel liquidator design, superseded by the canonical file. | Never deployed; `check:contracts` keeps it quarantined. |
-| `contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator.abi` and `.bin` | compiler output (gitignored) | ABI 121 entries; creation code 45,009 B | The artifact `src/abi.ts`, `scripts/deploy.ts` and `scripts/deploy-universal.ts` read. Other interface `.abi` files in `contracts/build` are solcjs side outputs. | Not deployed. |
+| `contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator.abi` and `.bin` | compiler output (gitignored) | ABI 121 entries; creation code 45,042 B | The artifact `src/abi.ts`, `scripts/deploy.ts` and `scripts/deploy-universal.ts` read. Other interface `.abi` files in `contracts/build` are solcjs side outputs. | Not deployed. |
 | `scripts/deploy.ts` | deploy tool | script | Deploys the universal `FlashLiquidator` with the chain's seven constructor arguments (preflight by default, `--confirm` to send, gated). | Tooling. |
 | `scripts/deploy-universal.ts` | prepare-only plan tool | script | Prints the constructor call, the ordered owner setup calls, verification and readiness steps. Reads no key, sends nothing, calls no RPC. | Tooling. |
 | `scripts/chains-config-check.ts` + `config/chains/{ethereum,base,arbitrum}.json` | settings check and three config files | JSON configs | Per-chain settings at deploy or init, with source and read time for each value. | Settings for the next deploy. |

@@ -218,7 +218,8 @@ interface IUniswapV2PairRoute {
 
 /// Euler V2 EVault: `flashLoan(amount, data)` with no token argument, and a
 /// callback that takes the data only. A hook on the vault can add policy or a
-/// fee, so a vault with a hook set is refused before anything is borrowed.
+/// fee; the vault enforces its own repayment, so a fee it charges is refused
+/// there, not here. A hooked vault is accepted when it can be read.
 interface IEulerVaultRoute {
     function flashLoan(uint256 amount, bytes calldata data) external;
     function hook() external view returns (address);
@@ -708,12 +709,12 @@ abstract contract UniversalLiquidatorBase {
     /// @dev Route floor in the route asset's units: the larger of the bps rule
     ///      and the caller's USD floor converted with the Aave oracle.
     function _floor(address asset, uint256 borrowed, uint256 minProfitUsd) internal view returns (uint256) {
+        uint256 fromBps = minProfitBps == 0 ? 0 : (borrowed * minProfitBps) / 10_000;
+        if (minProfitUsd == 0) return fromBps;
         uint256 price = oracle.getAssetPrice(asset);
         if (price == 0) revert BadPrice();
         uint256 decimals = _decimals(asset);
-
-        uint256 fromBps = minProfitBps == 0 ? 0 : (borrowed * minProfitBps) / 10_000;
-        uint256 fromUsd = minProfitUsd == 0 ? 0 : (minProfitUsd * (10 ** decimals)) / price;
+        uint256 fromUsd = (minProfitUsd * (10 ** decimals)) / price;
         return fromBps > fromUsd ? fromBps : fromUsd;
     }
 
@@ -1086,7 +1087,9 @@ contract UniversalCallbacks is UniversalLiquidatorBase {
         Plan memory q = _open(data);
         if (q.provider != PROVIDER_SOLO) revert NotProvider(msg.sender);
         if (sender != address(this) || account.owner != address(this)) revert BadRoute();
-        _close(q, q.amount, 0);
+        // Solo's Withdraw and Deposit go through par and round against the
+        // account; the 2 wei headroom keeps it collateralized at the end.
+        _close(q, q.amount, 2);
     }
 
     function DVMFlashLoanCall(address sender, uint256 baseAmount, uint256 quoteAmount, bytes calldata data) external {
@@ -1435,7 +1438,7 @@ contract UniversalCallbacks is UniversalLiquidatorBase {
         ISoloMarginRoute.ActionArgs[] memory actions = new ISoloMarginRoute.ActionArgs[](3);
         actions[0] = _soloAction(1, marketId, false, amount, address(this), "");
         actions[1] = _soloAction(8, 0, false, 0, address(this), data);
-        actions[2] = _soloAction(0, marketId, true, amount, address(this), "");
+        actions[2] = _soloAction(0, marketId, true, amount + 2, address(this), "");
         solo.operate(accounts, actions);
     }
 
@@ -1594,6 +1597,7 @@ contract FlashLiquidator is UniversalLiquidatorBase {
         if (paused) revert Paused();
         if (_now() > p.deadline) revert DeadlineExpired();
         _checkGas();
+        if (p.debtToCover == 0) revert BadRoute();
         uint256 cap = maxLoan[p.debtAsset];
         if (cap == 0) revert CapUnset(p.debtAsset);
         if (p.debtToCover > cap) revert AboveTradeCap(p.debtToCover, cap);
@@ -1638,13 +1642,16 @@ contract FlashLiquidator is UniversalLiquidatorBase {
         bytes memory data = abi.encode(r);
         pending = keccak256(data);
         _setPendingKind(KIND_LIQUIDATION);
-        _activeProvider = _providerOf(r.provider, r.providerAddress);
+        address provider = _providerOf(r.provider, r.providerAddress);
+        _activeProvider = provider;
         emit PendingChanged(pending);
-        emit ActiveProviderChanged(_activeProvider);
+        emit ActiveProviderChanged(provider);
 
         _borrow(r.provider, r.providerAddress, r.debtAsset, r.debtToCover, data);
 
-        if (_pulls(r.provider)) _approve(r.debtAsset, _activeProvider, 0);
+        // The callback cleared `_activeProvider`, so revoke against the provider
+        // itself, not the cleared slot.
+        if (_pulls(r.provider)) _approve(r.debtAsset, provider, 0);
         if (pending != bytes32(0)) revert NotPending();
         if (_activeProvider != address(0)) revert NotPending();
     }
@@ -1670,15 +1677,16 @@ contract FlashLiquidator is UniversalLiquidatorBase {
         bytes memory data = abi.encode(route);
         pending = keccak256(data);
         _setPendingKind(KIND_ROUTE);
-        _activeProvider = _providerOf(route.provider, route.providerAddress);
+        address provider = _providerOf(route.provider, route.providerAddress);
+        _activeProvider = provider;
         emit PendingChanged(pending);
-        emit ActiveProviderChanged(_activeProvider);
+        emit ActiveProviderChanged(provider);
 
         _borrow(route.provider, route.providerAddress, route.asset, route.amount, data);
 
-        // Every puller has taken its allowance by now. Revoking here means no
-        // allowance outlives the route.
-        if (_pulls(route.provider)) _approve(route.asset, _activeProvider, 0);
+        // Every puller has taken its allowance by now. The callback cleared
+        // `_activeProvider`, so revoke against the provider itself.
+        if (_pulls(route.provider)) _approve(route.asset, provider, 0);
 
         // The callback consumes the binding and clears the active provider. If
         // the provider returned without calling back, revert.

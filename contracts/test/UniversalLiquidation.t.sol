@@ -270,6 +270,41 @@ interface IULUnlock {
     function unlockCallback(bytes calldata data) external returns (bytes memory);
 }
 
+/// ERC-3156 puller that takes only half of the allowance it was given. Used to
+/// prove that a provider which under-pulls is not left with an open allowance
+/// when the route returns.
+contract ULTComet {
+    ULTstTok public immutable token;
+    uint256 public pulled;
+    uint256 public allowanceSeen;
+    bytes32 internal constant CALLBACK_SUCCESS = keccak256("ERC3156FlashBorrower.onFlashLoan");
+
+    constructor(ULTstTok token_) {
+        token = token_;
+    }
+
+    function flashLoan(address receiver, address asset, uint256 amount, bytes calldata data) external returns (bool) {
+        require(asset == address(token), "wrong asset");
+        require(token.transfer(receiver, amount), "lend");
+        (bool ok, bytes memory ret) = receiver.call(
+            abi.encodeWithSignature(
+                "onFlashLoan(address,address,uint256,uint256,bytes)", receiver, asset, amount, 0, data
+            )
+        );
+        if (!ok) {
+            assembly {
+                revert(add(ret, 32), mload(ret))
+            }
+        }
+        require(abi.decode(ret, (bytes32)) == CALLBACK_SUCCESS, "callback hash");
+        allowanceSeen = token.allowance(receiver, address(this));
+        uint256 take = allowanceSeen / 2;
+        require(token.transferFrom(receiver, address(this), take), "pull failed");
+        pulled = take;
+        return true;
+    }
+}
+
 /// Uniswap V4 PoolManager stand-in: tracks per-currency deltas, enforces zero
 /// deltas when `unlock` returns (at least for the two currencies the swap
 /// touched), and pays `out = consumed * rateNum / rateDen` where `consumed` is
@@ -1078,6 +1113,80 @@ contract UniversalLiquidationTest {
             abi.encodeCall(FlashLiquidator.liquidateRoute, (_route(2, BORROW, _one(_v3(address(col), address(debt), 500))))),
             UniversalLiquidatorBase.BadRoute.selector
         );
+    }
+
+    // --- Audit fixes (m247): allowance revoke, zero debt, floor oracle --------
+
+    /// A puller that takes only half of the allowance it was given must not be
+    /// left with an open allowance after `liquidateRoute` returns.
+    function testLiquidateRouteUnderPullingProviderLeavesNoAllowance() public {
+        ULTComet comet = new ULTComet(debt);
+        flash.setProviderEnabled(5, true); // Compound V3 shape
+        debt.mint(address(comet), 100e18);
+        UniversalLiquidatorBase.LiquidationRoute memory r = _route(5, BORROW, _one(_v3(address(col), address(debt), 500)));
+        r.providerAddress = address(comet);
+
+        _keeperLiquidate(r);
+
+        assertEq(comet.allowanceSeen(), BORROW, "allowance was not set to the loan");
+        assertEq(comet.pulled(), BORROW / 2, "provider did not pull half");
+        assertEq(debt.allowance(address(flash), address(comet)), 0, "allowance outlived the route");
+        assertEq(debt.balanceOf(address(this)), 0.5e18, "owner still paid the profit");
+        assertEq(debt.balanceOf(address(comet)), 95e18, "provider pulled half");
+    }
+
+    /// Legacy `liquidate` must refuse a zero cover, as `liquidateRoute` and
+    /// `execute` already do. Without the guard the mock pool still hands over
+    /// collateral for a zero cover and the swap pays it out as profit.
+    function testLegacyLiquidateZeroDebtRefused() public {
+        bytes memory path = abi.encodePacked(address(col), uint24(500), address(debt));
+        flash.setPathAllowed(path, true);
+        UniversalLiquidatorBase.Params memory p = UniversalLiquidatorBase.Params({
+            collateralAsset: address(col),
+            debtAsset: address(debt),
+            user: address(0xA11CE),
+            debtToCover: 0,
+            swapPath: path,
+            deadline: block.timestamp + 300
+        });
+        _keepRevert(
+            abi.encodeWithSelector(ULTKeeper.liquidate.selector, address(flash), p),
+            UniversalLiquidatorBase.BadRoute.selector
+        );
+    }
+
+    /// A route floor made only from `minProfitBps` needs no oracle price, and
+    /// both floors off need no price or decimals either. With the oracle price
+    /// at zero the route must still settle on a profitable swap.
+    function testRouteFloorWithoutUsdDoesNotReadTheOracle() public {
+        col.mint(address(router), 100e18);
+        UniversalLiquidatorBase.Leg[] memory legs = new UniversalLiquidatorBase.Leg[](2);
+        legs[0] = _v3(address(debt), address(col), 500);
+        legs[1] = _v3(address(col), address(debt), 500);
+        UniversalLiquidatorBase.Route memory route = UniversalLiquidatorBase.Route({
+            provider: 2,
+            providerAddress: address(0),
+            asset: address(debt),
+            amount: BORROW,
+            minOut: 0,
+            minProfitUsd: 0,
+            deadline: block.timestamp + 300,
+            legs: legs
+        });
+        oracle.setPrice(address(debt), 0);
+
+        // bps floor on (10), USD floor off: the oracle is not needed.
+        router.setRate(1001, 1000);
+        keeper.execute(flash, route);
+        assertEq(debt.balanceOf(address(this)), 0.02001e18, "owner paid the surplus over the bps floor");
+        assertEq(debt.balanceOf(address(vault)), 100e18, "vault made whole");
+
+        // Both floors off: still no oracle read.
+        flash.setMinProfitBps(0);
+        router.setRate(1, 1);
+        keeper.execute(flash, route);
+        assertEq(debt.balanceOf(address(vault)), 100e18, "vault made whole with both floors off");
+        assertEq(debt.balanceOf(address(flash)), 0, "nothing left in the contract");
     }
 
     // --- Minimal assertions ---------------------------------------------------

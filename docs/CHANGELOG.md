@@ -9,6 +9,21 @@ The newest entry also records `spec-version` and `spec-sha256` for
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
 
+## 2026-12-21 - m247: contract fault audit, four safe fixes with red/green tests, plan names and new deploy step (spec version 38)
+
+spec-version: 38
+spec-sha256: 2e5ae880b0f2b6357763f28a7016a21f1604797f79df9a8d75cd423ef5686f8e
+
+- **Audit report.** `docs/audit/contract-faults-2026-12-21.md` covers the eight areas on `contracts/FlashLiquidator.sol`, the old live mainnet `0xeD36…C0Fa` (7,678 B, keccak `0xd2731761…cda47`) and Arbitrum `0x3183…D076` (13,436 B, keccak `0x85d0ff3d…cb52a`, unverified), read-only at chain 1 block 26,681,063 and Arbitrum block 535,460,175. Linked from `docs/INDEX.md`.
+- **F1 fixed (High).** `liquidateRoute` and `execute` revoked a puller's allowance against `_activeProvider`, which every callback had already cleared to zero, so the revoke approved `address(0)` and the allowance stayed open if a puller took less than owed. Both now revoke against `provider = _providerOf(...)`: lines 1645/1654 and 1680/1689 (was 1647 and 1681). Regression from the old `RouteExecutor` at `d50f872` line 967.
+- **F2 fixed (Low).** Legacy `liquidate` now refuses `debtToCover == 0` with `BadRoute` at line 1600, as `liquidateRoute` (1630) and `execute` (1666) already did.
+- **F3 fixed (Low).** `_floor` (lines 711-720) returns the bps floor at line 713 when `minProfitUsd == 0` without reading the oracle or decimals; it reads them only when the USD floor is set (was `BadPrice` on a zero price even with the USD floor off).
+- **F4 fixed (Medium-low, latent).** Solo deposits and approves `amount + 2` wei (`callFunction` line 1092, `_soloFlashLoan` line 1441) for Solo's par rounding; proven against `MockSolo`, not live Solo (mainnet Solo markets are marked not lendable).
+- **Tests, red then green.** Five new forge tests: `testLiquidateRouteUnderPullingProviderLeavesNoAllowance`, `testLegacyLiquidateZeroDebtRefused`, `testRouteFloorWithoutUsdDoesNotReadTheOracle` (`UniversalLiquidation.t.sol`); `testUnderPullingProviderLeavesNoAllowanceAfterExecute`, `testSoloRepaymentCarriesTheRoundingHeadroom` (`RouteExecutorProviders.t.sol`). Red on `3e4c32f`: 5 failed (allowance outlived the route x2, call was accepted, BadPrice(), Undercollateralized account). Green after the fixes: 5 passed.
+- **Prose and numbers.** Euler hook comment (lines 216-222) and spec row 6 `fee` now say a hooked or unreadable-hook vault is accepted (D1); `docs/REFERENCE.md` regenerated. Spec `universalCodeBytes` 19,763 and `callbackModuleCodeBytes` 23,533; creation code 45,042 B, initcode 45,266 B; `tests/deploy-universal.test.ts` expects the 45,042-byte creation code.
+- **Plan (part 1).** `docs/UNIVERSAL-DEPLOY-PLAN.md` had 0 occurrences and 0 history of `UniversalExecutor`, `setLender` and `setAllowedCall`; m247 added the Names (m247 check) note, a `setProviderEnabled` row 1a, and Step 0a (rebuild the new bytecode before any deploy). Noted in section 11 of `docs/audit/universal-deploy-plan-vs-source-2026-12-21.md`.
+- **No deploy, no transaction, no key.** The four fixes change the bytecode of `FlashLiquidator` and `UniversalCallbacks`; no constructor argument or ABI changed. The live mainnet `0xeD36…C0Fa` and Arbitrum `0x3183…D076` are unchanged and need no action from this session.
+
 ## 2026-12-21 - One universal contract for every EVM chain: 18 lender families, V3/V4 liquidation, per-chain settings, deploy plan (spec version 38)
 
 spec-version: 38

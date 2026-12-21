@@ -164,7 +164,7 @@ describe('deploy:universal plan (prepare only)', () => {
     assert.ok(data.startsWith(artifact.bytecode.slice(0, 200)), 'deploy data must start with the artifact bytecode');
     const plan = formatPlan(cfg, spec, artifact);
     assert.ok(plan.includes(`${data.length / 2 - 1} bytes`), 'the plan states the encoded initcode size');
-    assert.equal(artifact.bytecode.length, 2 + 45009 * 2, 'the artifact is the 45,009-byte universal creation code');
+    assert.equal(artifact.bytecode.length, 2 + 45042 * 2, 'the artifact is the 45,042-byte universal creation code');
   });
 });
 

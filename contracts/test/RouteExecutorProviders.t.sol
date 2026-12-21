@@ -514,6 +514,118 @@ contract MockComet {
     }
 }
 
+/// ERC-3156 puller that takes only half of what it is owed. A provider that
+/// under-pulls must not leave an open allowance behind when the route returns.
+contract MockUnderPuller {
+    MockToken public immutable token;
+    uint256 public pulled;
+    uint256 public allowanceSeen;
+    bytes32 internal constant CALLBACK_SUCCESS = keccak256("ERC3156FlashBorrower.onFlashLoan");
+
+    constructor(MockToken token_) {
+        token = token_;
+    }
+
+    function flashLoan(address receiver, address asset, uint256 amount, bytes calldata data) external returns (bool) {
+        require(asset == address(token), "wrong asset");
+        require(token.transfer(receiver, amount), "lend");
+        (bool ok, bytes memory ret) = receiver.call(
+            abi.encodeWithSignature(
+                "onFlashLoan(address,address,uint256,uint256,bytes)", receiver, asset, amount, 0, data
+            )
+        );
+        if (!ok) {
+            assembly {
+                revert(add(ret, 32), mload(ret))
+            }
+        }
+        require(abi.decode(ret, (bytes32)) == CALLBACK_SUCCESS, "the callback returned the wrong hash");
+        allowanceSeen = token.allowance(receiver, address(this));
+        uint256 take = allowanceSeen / 2;
+        require(token.transferFrom(receiver, address(this), take), "pull failed");
+        pulled = take;
+        return true;
+    }
+}
+
+/// dYdX Solo Margin stand-in that models Solo's par rounding: the index is
+/// slightly above 1e18, so a Withdraw of `amount` wei burns more par (rounds
+/// up) than a Deposit of the same wei mints (rounds down). The account ends
+/// undercollateralized unless the Deposit carries at least 2 wei of headroom,
+/// the over-collateralisation Solo flash-loan examples use.
+contract MockSolo {
+    struct Info {
+        address owner;
+        uint256 number;
+    }
+
+    struct AssetAmount {
+        bool sign;
+        uint8 denomination;
+        uint8 ref;
+        uint256 value;
+    }
+
+    struct ActionArgs {
+        uint8 actionType;
+        uint256 accountId;
+        AssetAmount amount;
+        uint256 primaryMarketId;
+        uint256 secondaryMarketId;
+        address otherAddress;
+        uint256 otherAccountId;
+        bytes data;
+    }
+
+    MockToken public immutable token;
+    uint256 internal constant INDEX = 1e18 + 1e9;
+    uint256 public depositPulled;
+    uint256 public allowanceSeen;
+
+    constructor(MockToken token_) {
+        token = token_;
+    }
+
+    function getNumMarkets() external pure returns (uint256) {
+        return 1;
+    }
+
+    function getMarketTokenAddress(uint256) external view returns (address) {
+        return address(token);
+    }
+
+    function operate(Info[] calldata accounts, ActionArgs[] calldata actions) external {
+        require(accounts.length == 1 && accounts[0].owner == msg.sender, "bad account");
+        require(actions.length == 3, "bad action count");
+        require(actions[0].actionType == 1 && actions[1].actionType == 8 && actions[2].actionType == 0, "bad actions");
+        require(!actions[0].amount.sign && actions[2].amount.sign, "bad signs");
+
+        uint256 withdrawValue = actions[0].amount.value;
+        uint256 withdrawPar = (withdrawValue * 1e18 + INDEX - 1) / INDEX; // rounds up
+        require(token.transfer(msg.sender, withdrawValue), "solo lend");
+        (bool ok, bytes memory ret) = msg.sender.call(
+            abi.encodeWithSelector(
+                bytes4(keccak256("callFunction(address,(address,uint256),bytes)")),
+                msg.sender,
+                accounts[0],
+                actions[1].data
+            )
+        );
+        if (!ok) {
+            assembly {
+                revert(add(ret, 32), mload(ret))
+            }
+        }
+
+        uint256 depositValue = actions[2].amount.value;
+        uint256 depositPar = (depositValue * 1e18) / INDEX; // rounds down
+        allowanceSeen = token.allowance(msg.sender, address(this));
+        require(token.transferFrom(msg.sender, address(this), depositValue), "solo pull failed");
+        depositPulled = depositValue;
+        require(depositPar >= withdrawPar, "Undercollateralized account");
+    }
+}
+
 interface VmProviders {
     function deal(address who, uint256 amount) external;
     function txGasPrice(uint256 gasPrice) external;
@@ -1349,6 +1461,40 @@ contract RouteExecutorProvidersTest {
         require(h.token.balanceOf(address(silentLender)) == 100 ether, "the silent lender lost funds");
         require(h.token.balanceOf(address(ownerContract)) == 0, "the owner was paid without a callback");
         require(h.executor.pending() == bytes32(0), "a pending hash survived the revert");
+    }
+
+    // --- Audit fixes (m247): allowance revoke and Solo rounding headroom -----
+
+    /// A puller that takes only half of the allowance it was given must not be
+    /// left with an open allowance after the route returns.
+    function testUnderPullingProviderLeavesNoAllowanceAfterExecute() public {
+        LenderHarness memory h = _venue(10_600);
+        MockUnderPuller puller = new MockUnderPuller(h.token);
+        _wire(h, address(0xAAAA), address(0xBBBB), address(0xCCCC));
+        h.token.mint(address(puller), 100 ether);
+
+        h.executor.execute(_twoLegRoute(h, COMPOUND, address(puller), 100 ether));
+
+        require(puller.allowanceSeen() == 100 ether, "the allowance was not exactly the loan");
+        require(puller.pulled() == 50 ether, "the provider did not pull half");
+        require(h.token.allowance(address(h.executor), address(puller)) == 0, "the allowance outlived the route");
+        require(h.token.balanceOf(address(h.executor)) == 50 ether, "the unpulled half is not in the contract");
+    }
+
+    /// Solo's Withdraw and Deposit go through par, so a Deposit of exactly the
+    /// withdrawn wei can leave the account undercollateralized. The loan must
+    /// deposit and approve `amount + 2`.
+    function testSoloRepaymentCarriesTheRoundingHeadroom() public {
+        LenderHarness memory h = _venue(10_600);
+        MockSolo solo = new MockSolo(h.token);
+        _wire(h, address(0xAAAA), address(0xBBBB), address(0xCCCC));
+        h.token.mint(address(solo), 100 ether);
+
+        h.executor.execute(_twoLegRoute(h, SOLO, address(solo), 100 ether));
+
+        require(solo.depositPulled() == 100 ether + 2, "the Solo deposit did not carry the 2 wei headroom");
+        require(h.token.allowance(address(h.executor), address(solo)) == 0, "the Solo allowance outlived the loan");
+        require(h.token.balanceOf(address(h.executor)) == 0, "Solo left funds behind");
     }
 }
 
