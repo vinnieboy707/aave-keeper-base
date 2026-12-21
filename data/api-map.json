@@ -31972,7 +31972,7 @@
     },
     {
       "path": "scripts/loops-check.ts",
-      "sha256": "46207b49a9e74c479b4c8ce789fc2ff2687060c659fb0e3f9316f75f0ce34f56",
+      "sha256": "ece8423a74e7a7d0a11af802a5102987ee9508b96522522a821336f5a53e4fb0",
       "lines": 130,
       "imports": [
         {

@@ -3917,6 +3917,15 @@
         "scripts/terminal-pickup.mjs"
       ],
       "role": "Pins the terminal pickup box with an injected fake Supabase fetch: deny list refuses each dangerous pattern and runs nothing, a safe command writes real output, truncation keeps head and tail with the marker and flag, timeout kills a long command and marks timeout, config is written mode 600 with no key printed, a failed heartbeat prints FAILED, dry run claims and records refused without running, and device defaults to laptop or phone-termux and claims only its own commands."
+    },
+    {
+      "path": "tests/cloudflare-env-names.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "cloud-brain/src/providers.ts"
+      ],
+      "role": "Pins the Cloudflare API env names to Chenzo's document: ONEINCH_API first and every required spelling in the Worker Env, env template, Cloudflare docs and secret checklists; fails when a name drifts or an old Cloudflare or relay spelling returns, checks the provider module exports the canonical list in order, and checks the Cloudflare doc lists the routes, bindings, deploy command and per-secret commands."
     }
   ]
 }

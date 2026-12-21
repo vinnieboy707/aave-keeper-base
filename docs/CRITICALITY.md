@@ -207,7 +207,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (313)
+### Tier 3 — Operator tooling and guards (314)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -383,6 +383,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/chain-paths.test.ts` | test | Chain-derived paths: chain 1 builds mainnet token addresses and never the Base WETH, a path with no pool is dropped with its reason, a Base-only symbol is dropped with its reason, a buildable but unallowed path stops the start with the path named, and the keeper and the allowlist tool produce identical hashes from one builder. | — | Offline: the reserves and pools are values, so it proves the builder and not a live chain read. |
 | `tests/chains.test.ts` | test | Proves the deploy guards, the EIP-55 checksum guard, the Arbitrum One chain entry resolution, the zero placeholder deploy refusal and wrong-chain refusal, and the chain-entry verification, with a scripted transport so no network is needed. | — | — |
 | `tests/clock.test.ts` | test | Pins the UTC and America/Los_Angeles dual time example in PST, the summer PDT clock and the invalid-date refusal. | — | — |
+| `tests/cloudflare-env-names.test.ts` | test | Pins the Cloudflare API env names to Chenzo's document: ONEINCH_API first and every required spelling in the Worker Env, env template, Cloudflare docs and secret checklists; fails when a name drifts or an old Cloudflare or relay spelling returns, checks the provider module exports the canonical list in order, and checks the Cloudflare doc lists the routes, bindings, deploy command and per-secret commands. | — | — |
 | `tests/competition.test.ts` | test | Pins the latency budget, the tip ladder and the per-position stop. | — | — |
 | `tests/compliance.test.ts` | test | Fails if a permanent switch is turned off or the staging document stops naming it. | — | — |
 | `tests/config-alias.test.ts` | test | Accepted spellings and precedence for RPC_URL, BASE_RPC_URL, RPC_URLS, the websocket names and the Basescan names, including the warning that names what was ignored and the placeholder rule. | — | — |

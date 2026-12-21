@@ -11,7 +11,7 @@ import { CLOUDFLARE_TOKEN_SHAPE_GUARD } from '../src/deploy-check.js';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const VALID_TOKEN = 'B'.repeat(40);
 const REQUIRED_FIVE = [
-  'CLOUDFLARE_TOKEN',
+  'CLOUDFLARE_API_TOKEN',
   'BRAIN_TOKEN',
   'GEMINI_API_KEY',
   'GITHUB_TOKEN',
@@ -25,7 +25,7 @@ function watchLink(): string {
 
 function baseEnv(): Record<string, string> {
   return {
-    CLOUDFLARE_TOKEN: VALID_TOKEN,
+    CLOUDFLARE_API_TOKEN: VALID_TOKEN,
     GEMINI_API_KEY: 'gemini-key-value-1234',
     BRAIN_TOKEN: 'brain-token-value-1234',
     GITHUB_TOKEN: 'github-token-value-1234',
@@ -96,7 +96,7 @@ test('deploy check accepts WATCH_ACCOUNTS as the watch source', () => {
 
 test('deploy check treats empty and whitespace values as unset', () => {
   const env = {
-    CLOUDFLARE_TOKEN: '   ',
+    CLOUDFLARE_API_TOKEN: '   ',
     GEMINI_API_KEY: '',
     BRAIN_TOKEN: '\t',
     GITHUB_TOKEN: ' ',
@@ -166,13 +166,13 @@ test('CLI exits 0 when all required names and a watch source are set', () => {
   assertNoValues(run.output, env);
 });
 
-test('CLI refuses a malformed CLOUDFLARE_TOKEN with guard cloudflare-api-token-shape and no value', () => {
+test('CLI refuses a malformed CLOUDFLARE_API_TOKEN with guard cloudflare-api-token-shape and no value', () => {
   const env = baseEnv();
   const bad = 'not-a-cloudflare-token';
-  env.CLOUDFLARE_TOKEN = bad;
+  env.CLOUDFLARE_API_TOKEN = bad;
   const run = runCli(env);
   assert.equal(run.status, 1);
-  assert.match(run.output, new RegExp(`REFUSED: CLOUDFLARE_TOKEN fails guard ${CLOUDFLARE_TOKEN_SHAPE_GUARD}`));
+  assert.match(run.output, new RegExp(`REFUSED: CLOUDFLARE_API_TOKEN fails guard ${CLOUDFLARE_TOKEN_SHAPE_GUARD}`));
   assertNoValues(run.output, env);
   assert.equal(run.output.includes(bad), false, 'CLI output must never print the malformed token');
 });
@@ -197,8 +197,8 @@ test('deploy script refuses a malformed token before any network call and names 
       PATH: `${bin}:${process.env.PATH ?? ''}`,
       HOME: process.env.HOME ?? '',
       NODE_NO_WARNINGS: '1',
-      CLOUDFLARE_TOKEN: bad,
-      CLOUDFLARE_ACCOUNT_ID: 'account-id-1234',
+      CLOUDFLARE_API_TOKEN: bad,
+      CLOUDFLARE_ACC_ID: 'account-id-1234',
       WATCH_SOURCE_URL: watchLink(),
     };
     const result = spawnSync(
@@ -208,7 +208,7 @@ test('deploy script refuses a malformed token before any network call and names 
     );
     const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
     assert.equal(result.status, 1);
-    assert.match(output, new RegExp(`REFUSED: CLOUDFLARE_TOKEN fails guard ${CLOUDFLARE_TOKEN_SHAPE_GUARD}`));
+    assert.match(output, new RegExp(`REFUSED: CLOUDFLARE_API_TOKEN fails guard ${CLOUDFLARE_TOKEN_SHAPE_GUARD}`));
     assert.equal(output.includes(bad), false, 'deploy script output must never print the malformed token');
     assert.equal(existsSync(fetchMarker), false, 'deploy script must refuse before any network call');
     assert.equal(existsSync(wranglerMarker), false, 'deploy script must refuse before any wrangler call');
@@ -254,8 +254,8 @@ test('deploy script redacts the watch link from a wrangler error line that echoe
       PATH: `${bin}:${process.env.PATH ?? ''}`,
       HOME: process.env.HOME ?? '',
       NODE_NO_WARNINGS: '1',
-      CLOUDFLARE_TOKEN: VALID_TOKEN,
-      CLOUDFLARE_ACCOUNT_ID: 'account-id-1234',
+      CLOUDFLARE_API_TOKEN: VALID_TOKEN,
+      CLOUDFLARE_ACC_ID: 'account-id-1234',
       WATCH_SOURCE_URL: link,
     };
     const result = spawnSync(

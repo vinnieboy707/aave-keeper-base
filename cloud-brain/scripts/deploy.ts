@@ -1,7 +1,7 @@
 /**
  * Checked deploy for the Honeycomb Cloud Brain.
  *
- * Refuses loudly when CLOUDFLARE_TOKEN or a required Worker secret is missing.
+ * Refuses loudly when CLOUDFLARE_API_TOKEN or a required Worker secret is missing.
  * Never prints a key: secret values go to wrangler on stdin and every output
  * line is scrubbed before it is shown.
  *
@@ -9,7 +9,7 @@
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { CLOUDFLARE_TOKEN_VAR, checkDeployInputs, pickAccountId, redactSecrets, REQUIRED_WORKER_SECRETS, WATCH_SOURCE_VARS } from '../src/deploy-check.js';
+import { CLOUDFLARE_ACC_ID_VAR, CLOUDFLARE_TOKEN_VAR, checkDeployInputs, OPTIONAL_WORKER_SECRETS, pickAccountId, redactSecrets, REQUIRED_WORKER_SECRETS, WATCH_SOURCE_VARS } from '../src/deploy-check.js';
 import { linkSecrets } from '../src/redact.js';
 
 const WORKER_NAME = 'honeycomb-cloud-brain';
@@ -20,8 +20,11 @@ const API = 'https://api.cloudflare.com/client/v4';
 function secretValues(): string[] {
   return [
     process.env[CLOUDFLARE_TOKEN_VAR],
-    process.env.CLOUDFLARE_API_TOKEN,
+    process.env.CLOUDFLARE_ACCESS_KEY_ID,
+    process.env.CLOUDFLARE_SECRET_ACCESS_KEY,
+    process.env.RELAY_KEEPER_TOKEN,
     ...REQUIRED_WORKER_SECRETS.map((name) => process.env[name]),
+    ...OPTIONAL_WORKER_SECRETS.map((name) => process.env[name]),
     process.env.OPENROUTER_API_KEY,
     ...linkSecrets(process.env),
   ].filter((v): v is string => typeof v === 'string' && v.trim() !== '');
@@ -62,7 +65,7 @@ function wranglerEnv(token: string, accountId: string): NodeJS.ProcessEnv {
   return {
     ...process.env,
     CLOUDFLARE_API_TOKEN: token,
-    CLOUDFLARE_ACCOUNT_ID: accountId,
+    CLOUDFLARE_ACC_ID: accountId,
     WRANGLER_SEND_METRICS: 'false',
   };
 }
@@ -77,14 +80,14 @@ async function main(): Promise<void> {
   }
 
   // Step 2: resolve account id.
-  let accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim() ?? '';
+  let accountId = process.env[CLOUDFLARE_ACC_ID_VAR]?.trim() ?? '';
   if (accountId === '') {
     const accounts = await cfFetch(token, '/accounts');
     const body = accounts.body as Parameters<typeof pickAccountId>[0] | null;
     const picked = body ? pickAccountId(body) : null;
     if (!picked) {
       const msg = body?.errors?.map((e) => e.message ?? '').join('; ') || `HTTP ${accounts.status}`;
-      fail([`REFUSED: cannot resolve one Cloudflare account from CLOUDFLARE_TOKEN (${msg}). Set CLOUDFLARE_ACCOUNT_ID if the token covers several accounts.`]);
+      fail([`REFUSED: cannot resolve one Cloudflare account from CLOUDFLARE_API_TOKEN (${msg}). Set CLOUDFLARE_ACC_ID if the token covers several accounts.`]);
     }
     accountId = picked;
   }

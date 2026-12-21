@@ -1545,6 +1545,23 @@
       "proof": "health-exact tests green; commit/push now"
     },
     {
+      "id": "cloudflare-apis-refresh",
+      "title": "Cloudflare APIs refresh",
+      "state": "done",
+      "opened": "2026-12-21T10:57:37Z",
+      "next": "Chenzo sets the new Worker secrets and runs npm run brain:deploy from a clean main clone; no deploy was run from this workspace because CLOUDFLARE_API_TOKEN is not set here.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T11:22:01Z",
+          "note": "freebuff: Updated every Cloudflare piece for the new API env names (ONEINCH_API first), added read-only paced provider routes for 1inch, Uniswap, Arbitrum dRPC and Solana dRPC, renamed Cloudflare and relay env names in code/tests/docs, added drift and provider tests, and documented all files, routes, bindings, secrets and deploy steps in docs/CLOUDFLARE.md."
+        }
+      ],
+      "closed": "2026-12-21T11:22:01Z",
+      "proof": "docs/CLOUDFLARE.md lists every Cloudflare file, route, binding, trigger, secret name and deploy/secret command; provider routes fail loudly with missing-name-only 503 and redact keys and keyed URLs; no secret value printed or committed"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

@@ -9,17 +9,24 @@
  */
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { redactSecrets, REQUIRED_WORKER_SECRETS } from '../src/deploy-check.js';
+import { CLOUDFLARE_ACC_ID_VAR, CLOUDFLARE_TOKEN_VAR, OPTIONAL_WORKER_SECRETS, redactSecrets, REQUIRED_WORKER_SECRETS } from '../src/deploy-check.js';
 import { runPreflight } from '../src/preflight.js';
 
 function secretValues(): string[] {
   return [
-    process.env.CLOUDFLARE_TOKEN,
+    process.env[CLOUDFLARE_TOKEN_VAR],
+    process.env[CLOUDFLARE_ACC_ID_VAR],
+    process.env.CLOUDFLARE_ACCESS_KEY_ID,
+    process.env.CLOUDFLARE_SECRET_ACCESS_KEY,
+    process.env.RELAY_KEEPER_TOKEN,
     process.env.SUPABASE_SERVICE_ROLE_KEY,
+    process.env.SUPABASE_SECRET_KEY,
+    process.env.SUPABASE_SERVICE_KEY,
     process.env.SUPABASE_KEY,
     process.env.WATCH_SOURCE_URL,
     process.env.WATCH_ACCOUNTS,
     ...REQUIRED_WORKER_SECRETS.map((name) => process.env[name]),
+    ...OPTIONAL_WORKER_SECRETS.map((name) => process.env[name]),
   ].filter((v): v is string => typeof v === 'string' && v.trim() !== '');
 }
 

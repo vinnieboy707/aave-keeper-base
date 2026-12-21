@@ -8,7 +8,7 @@ import { fakeFetch, jsonResponse } from './helpers.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const REQUIRED_FIVE = [
-  'CLOUDFLARE_TOKEN',
+  'CLOUDFLARE_API_TOKEN',
   'BRAIN_TOKEN',
   'GEMINI_API_KEY',
   'GITHUB_TOKEN',
@@ -18,7 +18,7 @@ const WATCH_URL = 'https://watch.example.test/snapshot';
 
 function baseEnv(): Record<string, string> {
   return {
-    CLOUDFLARE_TOKEN: 'cf-token-value-1234',
+    CLOUDFLARE_API_TOKEN: 'cf-token-value-1234',
     BRAIN_TOKEN: 'brain-token-value-1234',
     GEMINI_API_KEY: 'gemini-key-value-1234',
     GITHUB_TOKEN: 'github-token-value-1234',
@@ -201,7 +201,7 @@ async function withServer(
 
 test('preflight CLI exits 1 and lists every missing name without values', async () => {
   const env = {
-    CLOUDFLARE_TOKEN: 'cf-token-value-1234',
+    CLOUDFLARE_API_TOKEN: 'cf-token-value-1234',
     GITHUB_TOKEN: 'github-token-value-1234',
   };
   const run = await runCli(env);

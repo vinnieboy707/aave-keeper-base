@@ -229,7 +229,7 @@ export function renderStatus() {
 
   // ---- Cloud Brain blockers ----
   const cloudBlockersLine = lineOf(F.cloudReadme, '## Deploy blockers (all must be set before deploy)');
-  const cloudTokenLine = lineOf(F.cloudReadme, '1. `CLOUDFLARE_TOKEN` saved in the block recovery project secrets');
+  const cloudTokenLine = lineOf(F.cloudReadme, '1. `CLOUDFLARE_API_TOKEN` saved in the block recovery project secrets');
   const cloudWorkerLine = lineOf(F.cloudReadme, '2. Worker secrets: `GEMINI_API_KEY`, `BRAIN_TOKEN`, `GITHUB_TOKEN`,');
   const cloudSqlLine = lineOf(F.cloudReadme, '3. `cloud-brain/schema/brain_memory.sql` run once in Supabase project');
   const cloudWatchLine = lineOf(F.cloudReadme, '4. Watch source: set `WATCH_SOURCE_URL`');
@@ -355,7 +355,7 @@ export function renderStatus() {
   out.push(`  Proof: ${ref(F.watch, watchBlockLine, watchReadAtLine)}, ${ref(F.watch, nearestHealthLine)} and ${ref(F.watch, watchCountsRange)} (read at ${watchTime}); ${ref(F.gap, marketLine, marketEnd)} (report read ${readinessTime}).`);
   out.push('- **The Cloud Brain worker deploy is waiting on Chenzo.** It needs the memory');
   out.push('  table and its secrets before deploy: run `cloud-brain/schema/brain_memory.sql`');
-  out.push('  in the Supabase SQL editor, save `CLOUDFLARE_TOKEN`, `BRAIN_TOKEN`,');
+  out.push('  in the Supabase SQL editor, save `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACC_ID`, `BRAIN_TOKEN`,');
   out.push('  `GEMINI_API_KEY`, `GITHUB_TOKEN`, `SUPABASE_SERVICE_ROLE_KEY` and a watch');
   out.push('  source (`WATCH_SOURCE_URL` or `WATCH_ACCOUNTS`) in the block recovery project');
   out.push('  secrets, then run `npm run brain:preflight` and `npm run brain:deploy` from');
