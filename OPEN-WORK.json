@@ -2126,6 +2126,28 @@
         "at": "2026-12-20T18:52:32Z",
         "expires": "2026-12-20T22:52:32Z"
       }
+    },
+    {
+      "id": "codebase-inventory-2026-12-21",
+      "title": "codebase inventory 2026-12-21",
+      "state": "open",
+      "opened": "2026-12-21T11:05:50Z",
+      "next": "Review the ranked gap list and clear the phone readiness rows first",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T11:05:58Z",
+          "note": "freebuff: added the 2026-12-21 read-only codebase inventory (794 components, 103 gaps) and linked it from docs/INDEX.md"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/5a81bbb1ee2aebaff7c0a30b",
+        "at": "2026-12-21T11:05:58Z",
+        "expires": "2026-12-21T15:05:58Z"
+      }
     }
   ]
 }

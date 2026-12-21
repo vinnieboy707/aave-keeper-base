@@ -146,6 +146,8 @@ must be true. If code and a document disagree, one of them is a bug.
 | [docs/audit/discovery-aave-base-arbitrum-2026-12-20.md](audit/discovery-aave-base-arbitrum-2026-12-20.md) | Normative | Read-only Half 2 Aave V3 discovery scan for Base (8453) and Arbitrum One (42161) with exact BigInt math: Base Etherscan V2 refused on free tier so fell back to PublicNode RPC over 2,000 blocks (73,058,098 to 73,060,097, 14 unique users read, 0 failed, 0 qualifying); Arbitrum One Etherscan V2 succeeded over 10,000 blocks (535,164,587 to 535,174,586, 25 unique users read, 0 failed, 0 qualifying), with verbatim error, sources and America/Los_Angeles read times |
 | [docs/audit/contract-verify-plan-2026-12-20.md](audit/contract-verify-plan-2026-12-20.md) | Normative | Part 3 contract verification preparation: live runtime reads and hashes at Ethereum block 26,674,389 and Arbitrum block 535,178,009, pinned solc 0.8.26 optimizer 200 comparison with and without metadata, mainnet FlashLiquidator exact match after immutable fill and Arbitrum RouteExecutor no match (13,436 against 23,442 bytes, first diff offset 2, live solc 0.8.24 four-argument build), deploy transactions and decoded constructor args, exact forge verify-contract commands not run, and the verdict not to publish current source for the Arbitrum address |
 
+| [docs/audit/CODEBASE-INVENTORY-2026-12-21.md](audit/CODEBASE-INVENTORY-2026-12-21.md) | Normative | The 2026-12-21 read-only codebase inventory: every component grouped, status with evidence, command exit codes, gap list ranked by money impact, and vocabulary; machine form in `data/codebase-inventory-2026-12-21.json` |
+
 ## Runtime records (not documentation)
 
 | Path | What it is | Retention |
