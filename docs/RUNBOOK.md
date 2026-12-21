@@ -674,3 +674,5 @@ owner setup and test proof.
 
 - `npm run check:posture` runs every gate, records the peak score in `state/posture.json` and exits 1 on any drop.
 - `npm run check:swallowed-errors` fails on an empty catch or silent fallback with no action and no `strict:` reason.
+
+- `npm run check:proof-register` fails on a proof-register row with no source, a dead link, a stale quote or a DERIVED row with a quote.

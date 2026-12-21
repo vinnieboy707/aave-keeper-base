@@ -151,6 +151,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [docs/API-CLIENTS.md](API-CLIENTS.md) | Normative | Every API capability from inventory section A: the used clients with recorded endpoint shapes and tests, plus the FAILED rows with the missing document or key named |
 | [docs/PAIR-ALIGNMENT.md](PAIR-ALIGNMENT.md) | Normative | Pair alignment per chain: 27 live-read Arbitrum pairs, USDbC dropped, weETH/WETH 0.05% pending on mainnet and Base, and the same-chain flash-lender rule |
 | [docs/audit/CLOSURE-2026-12-21.md](audit/CLOSURE-2026-12-21.md) | Normative | The 2026-12-21 closure pass: closed inventory ranks, the universal executor, API closures, pair alignment, check exit codes and the exact needs-Chenzo list |
+| [docs/PROOF-REGISTER.md](PROOF-REGISTER.md) | Normative | One row per policy, procedure, parameter, threshold, vocabulary word and design decision with source line, quote, link and test; JSON copy and drift check |
 | [docs/policies/MONEY-POLICIES.md](policies/MONEY-POLICIES.md) | Normative | Money policies M1 to M10, lender ranking and speed rules, and webhook and host limits with source, date, headroom, calls per minute and live status |
 | [docs/policies/RED-PROOF-MONEY.md](policies/RED-PROOF-MONEY.md) | Normative | Red-then-green proof for money policies M1 and M10 in a scratch copy |
 | [docs/USER-JOURNEY.md](USER-JOURNEY.md) | Normative | Chenzo's shortest path to the first payout: each step, one command, what the app does, what he sees and done status |
