@@ -1912,6 +1912,27 @@
       "proof": "All 18 findings fixed with red/green proof in docs/audit/refusal-guards-fixes-2026-12-21.md; npm run verify exit 0; targeted suite 394 pass 0 fail"
     },
     {
+      "id": "m245-audit-profit-floors-and-fee-numbers-against",
+      "title": "m245 audit profit floors and fee numbers against cited sources",
+      "state": "done",
+      "opened": "2026-12-21T19:01:57Z",
+      "next": "Write docs/audit/floor-and-fee-numbers-vs-source-2026-12-21.md, add the INDEX row, verify docs and index checks, then commit and push.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T19:05:59Z",
+          "note": "freebuff: Claimed m245 read-only floor and fee source audit."
+        },
+        {
+          "at": "2026-12-21T19:06:08Z",
+          "note": "freebuff: Wrote docs/audit/floor-and-fee-numbers-vs-source-2026-12-21.md and added its docs/INDEX.md row. Listed every profit floor, 1inch fee, flash loan fee, swap venue fee, slippage value and gas estimate/floor with code line, cited source, live read date, and exact fix for 6 mismatches, 11 UNTRACED rows and 4 FAILED sources."
+        }
+      ],
+      "closed": "2026-12-21T19:06:08Z",
+      "proof": "Audit doc and INDEX row committed at 2026-12-21; check:docs, check:index and check:criticality all exit 0."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -2492,28 +2513,6 @@
         "branch": "main",
         "at": "2026-12-20T18:52:32Z",
         "expires": "2026-12-20T22:52:32Z"
-      }
-    },
-    {
-      "id": "m245-audit-profit-floors-and-fee-numbers-against",
-      "title": "m245 audit profit floors and fee numbers against cited sources",
-      "state": "open",
-      "opened": "2026-12-21T19:01:57Z",
-      "next": "Write docs/audit/floor-and-fee-numbers-vs-source-2026-12-21.md, add the INDEX row, verify docs and index checks, then commit and push.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-21T19:05:59Z",
-          "note": "freebuff: Claimed m245 read-only floor and fee source audit."
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-21T19:05:59Z",
-        "expires": "2026-12-21T23:05:59Z"
       }
     }
   ]
