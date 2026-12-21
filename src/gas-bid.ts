@@ -9,10 +9,12 @@
  * builder takes at build start waits a full block regardless of its bid. The
  * tip is how we win the ordering *within* the block we do reach.
  *
- * Evidence for the default bid: across the Base liquidations in blocks
- * 66,176,414–66,176,501 the winning tips ranged 0.002–1.0855 gwei, while
- * `eth_maxPriorityFeePerGas` on the public RPC answered 0.001 gwei. viem's
- * default tip is that RPC estimate, so it underbids every one of those winners.
+ * Evidence for the default bid: across the 9 Base liquidations in blocks
+ * 66,176,414–66,176,501 the tips ranged 0.002–1.085510207 gwei, median
+ * 0.217605928 gwei (data/base-gas-tips-2026-12-21.json, read 2026-12-21
+ * 11:24:46 PST), while `eth_maxPriorityFeePerGas` on the public RPC answered
+ * 0.001 gwei. viem's default tip is that RPC estimate, so it underbids every
+ * one of those winners.
  *
  * The hard rule this module enforces: at the worst case — the whole gas limit
  * priced at `maxFeePerGas` — net after gas still covers that gas cost again

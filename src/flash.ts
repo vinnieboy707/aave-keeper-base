@@ -93,6 +93,18 @@ export interface AllowedPath {
   fee: number;
 }
 
+/**
+ * Allowed-path venue fee reads (read-only `fee()` scans, no allowed path changed):
+ * - Base: `data/base-venues.json`.
+ * - Ethereum: `data/ethereum-venue-fees-2026-12-21.json`, block 26680818, host
+ *   ethereum-rpc.publicnode.com, read 2026-12-21 11:21:53 PST: 14 hop rows,
+ *   13 unique pools, every `fee()` matches the label; USDbC/WETH dropped because
+ *   USDbC is not an Aave reserve on Ethereum.
+ * - Arbitrum: `data/arbitrum-venue-fees-2026-12-21.json`, block 535448941, host
+ *   arb1.arbitrum.io, read 2026-12-21 11:21:54 PST: 5 hop rows, 4 unique pools,
+ *   every `fee()` matches the label; 10 hops dropped because cbETH, USDbC,
+ *   cbBTC, EURC and tBTC/cbBTC are not Aave reserves on Arbitrum.
+ */
 /** One-hop paths: the two WETH/USDC rows and the twelve the Base scan put forward. */
 const SINGLE_HOP: AllowedPath[] = [
   { label: 'WETH → USDC, 0.05%', fee: 500 },

@@ -176,9 +176,10 @@ in `tests/activation.test.ts`.
 `scripts/live-analysis.ts`, found by reviewing it against the modules it was
 supposed to mirror:
 
-1. A hardcoded 1,200,000 gas estimate while the keeper signs with 2,500,000 and
-   the measured median liquidation uses 2,093,919. Gas was understated by about
-   half; it now reads `cfg.gasLimit`.
+1. A hardcoded 1,200,000 gas estimate while the keeper signs with the 2,500,000
+   policy ceiling (measured medians 1,140,000 and 823,671 gas, cited in
+   `docs/PROFIT-AUDIT-REAL.md:117` and `data/base-gas-tips-2026-12-21.json`).
+   Gas was understated; it now reads `cfg.gasLimit`.
 2. "Median" bonus was computed by sorting descending and taking the middle
    element, over only the first 12 reserves. That is the upper-middle of a
    sample, not a median. It now sorts ascending over every reserve that pays a

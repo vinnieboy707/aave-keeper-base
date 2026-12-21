@@ -4245,6 +4245,43 @@
         "contracts/FlashLiquidator.sol"
       ],
       "role": "Mainnet fork proof for the universal contract: real Balancer V2 flash loan funds a mock Aave pool liquidation, the real Uniswap V3 USDC/WETH 0.05% pool swaps via SwapRouter02, and profit reaches the cold owner."
+    },
+    {
+      "path": "tests/floor-fee-sources.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "src/bundle.ts"
+      ],
+      "role": "m245b source guard: pins every changed floor, fee, gas and slippage value to its stored read-only scan (n, window, block, host, California read time), the code constant, the docs citation, the corrected minProfitBps sources and the 1inch read-only no-fee statement."
+    },
+    {
+      "path": "data/bundle-gas-mainnet-2026-12-21.json",
+      "tier": 3,
+      "kind": "data",
+      "role": "Read-only mainnet receipt scan of the 20 recorded winning events and 14 unique transactions in blocks 26,408,300-26,624,300 (read 2026-12-21 11:24:47 PST, mainnet.gateway.tenderly.co): gasUsed per transaction, per-event and per-tx medians 1,198,285 and 622,971, max 7,691,214, 20% headroom bound 9,229,457.",
+      "gaps": "Point-in-time receipt read; it proves gas used by these winners, not future blocks."
+    },
+    {
+      "path": "data/base-gas-tips-2026-12-21.json",
+      "tier": 3,
+      "kind": "data",
+      "role": "Read-only Base liquidation gas and priority-fee scan for blocks 66,176,414-66,176,501 (9 transactions, base-rpc.publicnode.com, read 2026-12-21 11:24:46 PST): gas median 823,671, priority-fee min 0.002, max 1.085510207, median 0.217605928 gwei.",
+      "gaps": "Point-in-time scan of 9 liquidations in one 88-block window."
+    },
+    {
+      "path": "data/ethereum-venue-fees-2026-12-21.json",
+      "tier": 3,
+      "kind": "data",
+      "role": "Read-only Ethereum per-pool fee() scan for allowed-path hops at block 26,680,818 (ethereum-rpc.publicnode.com, read 2026-12-21 11:21:53 PST): 14 hop rows, 13 unique pools, every fee matches its label; USDbC/WETH dropped because USDbC is not an Aave reserve.",
+      "gaps": "Fee tiers only; one allowed path (cbBTC/WETH 1%) reads a pool with zero liquidity at this block."
+    },
+    {
+      "path": "data/arbitrum-venue-fees-2026-12-21.json",
+      "tier": 3,
+      "kind": "data",
+      "role": "Read-only Arbitrum per-pool fee() scan for allowed-path hops at block 535,448,941 (arb1.arbitrum.io, read 2026-12-21 11:21:54 PST): 5 hop rows, 4 unique pools, every fee matches its label; 10 hops dropped because cbETH, USDbC, cbBTC, EURC and tBTC/cbBTC are not Aave reserves.",
+      "gaps": "Only the hops with Aave reserves on Arbitrum are read; no allowed path was widened or narrowed."
     }
   ]
 }

@@ -70,7 +70,7 @@ PASS  a stranger is refused by liquidate          NotOperator for the burn addre
 PASS  cold deploy key removed                     DEPLOY_KEY is absent — no cold key in the keeper environment
 PASS  contract wiring                             vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8, pool 0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2, router 0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45
 PASS  dry run by default                          DRY_RUN=true
-PASS  gas limit covers measured liquidations      2500000 gas vs 2,093,919 measured median
+PASS  gas limit covers measured liquidations      2500000 gas vs 2,500,000 policy ceiling; measured medians 1,140,000 (4,081 receipts, 2026-12-07) and 823,671 (n=9, 2026-12-21)
 
 not ready: fix the FAIL lines above. This script never signs or sends.
 the whole gate again, one command: `npm run ready`.
@@ -165,9 +165,10 @@ clock is the workspace clock in UTC, shown here in PST (UTC-8). All times are
 - The flash send path sends that limit and charges the whole limit at the bid
   ceiling: `src/execute.ts:261` — `gas: cfg.gasLimit,`; `src/execute.ts:307` —
   `gasCostWei: cfg.gasLimit * priced.maxFeePerGas,`.
-- The preflight row accepts that limit against the measured liquidation median:
-  `src/readiness.ts:870-876` — `ok: gasLimit >= 2_093_919n`, detail
-  `2500000 gas vs 2,093,919 measured median`.
+- The preflight row accepts that limit against the 2,500,000 policy ceiling and
+  cites the measured medians: `src/readiness.ts` — `ok: gasLimit >= 2_500_000n`,
+  detail `2500000 gas vs 2,500,000 policy ceiling; measured medians 1,140,000
+  (4,081 receipts, 2026-12-07) and 823,671 (n=9, 2026-12-21)`.
 - The quote path prices gas from `eth_gasPrice`: `src/market.ts:813` —
   `const priceWei = await this.client.getGasPrice();`; `src/market.ts:816` —
   `const gasUsd = (Number(this.cfg.gasLimit) * Number(priceWei) * ethUsd) / 1e18;`.

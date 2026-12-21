@@ -780,6 +780,9 @@ export function loadConfig(): Config {
     keystoreFile,
     minSignerEthWei,
     closeFactorBps: BigInt(Math.min(10_000, Math.max(1, Math.floor(num('CLOSE_FACTOR_BPS', 5_000))))),
+    // Operator assumption dated 2026-12-21: 30 bps is set aside for taker cost
+    // on the deep Base majors. It is not a measured figure; raise it for thin
+    // collateral or measure the route before treating it as a cost.
     slippageBps: Math.max(0, num('SLIPPAGE_BPS', 30)),
     profitFloorBps: profitFloorBpsFromEnv(),
     profitFloorFromEnv: process.env.PROFIT_FLOOR_BPS?.trim() !== undefined &&
@@ -793,19 +796,29 @@ export function loadConfig(): Config {
     // cbETH's 10,000 USD ticket was 51% of a 19,445 USD pool and still cleared the
     // bonus. A larger share is a price-impact gamble the quotes did not take.
     depthShareBps: Math.min(10_000, Math.max(1, Number(num('DEPTH_SHARE_BPS', 5_000)))),
-    // Measured: median Base liquidation used 1,663,253 gas, and the replay's
-    // median was 2,093,919. A 1.2M limit reverts out-of-gas on the real ones.
+    // 2,500,000 is a policy ceiling, not a measured median. Measurements:
+    // - median 1,140,000 gas over 4,081 Base receipts, blocks 54,050,000-
+    //   67,079,583, read 2026-12-07 (docs/PROFIT-AUDIT-REAL.md:117);
+    // - median 823,671 gas over 9 Base liquidations, blocks 66,176,414-
+    //   66,176,501, read 2026-12-21 11:24:46 PST
+    //   (data/base-gas-tips-2026-12-21.json).
     gasLimit: BigInt(Math.max(200_000, Math.floor(num('GAS_LIMIT', 2_500_000)))),
     bundleSend: bool('BUNDLE_SEND', false),
     bundleMaxBidWei: BigInt(Math.max(0, Math.floor(num('BUNDLE_MAX_BID_WEI', 1_000_000_000_000_000)))),
     bundleProfitShareBps: Math.min(2_000, Math.max(0, Math.floor(num('BUNDLE_PROFIT_SHARE_BPS', 1_500)))),
-    bundleGasBound: BigInt(Math.max(200_000, Math.floor(num('BUNDLE_GAS_BOUND', 2_500_000)))),
-    // Measured on Base: liquidations in blocks 66,176,414-66,176,501 cleared at
-    // tips of 0.002-1.0855 gwei (median 0.1535). viem's default
-    // (eth_maxPriorityFeePerGas, which answered 0.001 gwei) underbids all of them,
-    // so the tip is set explicitly. 0.3 gwei clears the median cluster and burns
-    // 0.00075 ETH on a full 2.5M-gas liquidation; the dollar version of that is
-    // read from the oracle at run time, not assumed as a fixed rate here.
+    // 9,229,457 = observed maximum 7,691,214 gas in
+    // data/bundle-gas-mainnet-2026-12-21.json (20 events, 14 unique txs, window
+    // blocks 26,408,300-26,624,300, read 2026-12-21 11:24:47 PST) plus 20%
+    // headroom: ceil(7,691,214 * 12,000 / 10,000).
+    bundleGasBound: BigInt(Math.max(200_000, Math.floor(num('BUNDLE_GAS_BOUND', 9_229_457)))),
+    // Measured on Base in data/base-gas-tips-2026-12-21.json (blocks
+    // 66,176,414-66,176,501, 9 transactions, read 2026-12-21 11:24:46 PST):
+    // priority fees ranged 0.002-1.085510207 gwei, median 0.217605928 gwei.
+    // viem's default (eth_maxPriorityFeePerGas, which answered 0.001 gwei)
+    // underbids all of them, so the tip is set explicitly. 0.3 gwei clears the
+    // measured median and burns 0.00075 ETH on a full 2.5M-gas liquidation; the
+    // dollar version of that is read from the oracle at run time, not assumed
+    // as a fixed rate here.
     priorityFeeGwei: Math.min(1000, Math.max(0, num('PRIORITY_FEE_GWEI', 0.3))),
     // 500 truncated a real index: 350 distinct borrowers appeared in a
     // 200,000-block window on 6 Dec 2026, so the one-day 432,000-block default

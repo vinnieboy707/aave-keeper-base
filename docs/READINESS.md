@@ -139,7 +139,7 @@ A skipped check counts apart from a PASS. The mainnet live gate requires
 | 37 | `cold deploy key removed` | `DEPLOY_KEY` is not left on the keeper host |
 | 38 | `contract wiring` | Pool and vault match chain 1 |
 | 39 | `dry run by default` | The config is in dry-run mode unless live is explicit |
-| 40 | `gas limit covers measured liquidations` | The gas limit covers the 2,093,919 measured median |
+| 40 | `gas limit covers measured liquidations` | The gas limit covers the 2,500,000 policy ceiling; measured medians are 1,140,000 (4,081 receipts, 2026-12-07) and 823,671 (n=9, 2026-12-21) |
 
 With chain 1 and `FLASH_LIQUIDATOR` unset, preflight still lists 40 check rows:
 `src/config.ts` falls back to the chain entry contract

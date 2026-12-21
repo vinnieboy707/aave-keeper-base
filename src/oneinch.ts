@@ -7,6 +7,13 @@
  * - Classic Swap quote: `GET /swap/v6.1/{chainId}/quote` and its `dstAmount`.
  * - Spot Price: `GET /price/v1.1/{chainId}/{tokens}` and each token price.
  *
+ * This client is read-only and is never used for net profit math: no quote or
+ * price from it enters a liquidation profit decision or calculation. No 1inch
+ * infrastructure fee belongs in this code, because the code never computes net
+ * profit from a 1inch quote; adding a fee constant here would invent a cost for
+ * a path that does not exist. If a later change uses a 1inch quote in net
+ * profit math, that change must add the plan fee as a cost and test it.
+ *
  * The module never signs, never sends and never holds an allowance. It reads
  * the key from `ONEINCH_API` (Chenzo's exact spelling from his secret doc) and
  * sends it as `Authorization: Bearer <key>`; the key never appears in a URL, a

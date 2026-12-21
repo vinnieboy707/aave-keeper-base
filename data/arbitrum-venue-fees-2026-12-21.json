@@ -1,0 +1,162 @@
+{
+  "title": "arbitrum Uniswap V3 allowed-path pool fee scan 2026-12-21",
+  "chain": "arbitrum",
+  "chain_id": 42161,
+  "read_utc": "2026-12-21T19:21:54Z",
+  "read_pt": "2026-12-21 11:21:54 PST",
+  "rpc_host": "arb1.arbitrum.io",
+  "block": 535448941,
+  "block_hash": "0x2c4eb5ca8f56439d8ee511b5c15d18fc2a6c120c651bb57d4be7ad56a45b3142",
+  "block_time_utc": "2026-12-21T19:21:52.000Z",
+  "method": "read-only eth_call: Aave getReservesList/symbol, factory getPool(tokenIn,tokenOut,fee), pool fee()/liquidity(), eth_getCode at the pinned block",
+  "allowed_paths": 16,
+  "pools": [
+    {
+      "from": "WETH",
+      "to": "USDC",
+      "tokenIn": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
+      "tokenOut": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+      "feeTierBps": 500,
+      "pool": "0xC6962004f452bE9203591991D15f6b388e09E8D0",
+      "exists": true,
+      "feeOnChain": 500,
+      "feeMatches": true,
+      "liquidity": "816571058740086368",
+      "codeBytes": 22142
+    },
+    {
+      "from": "USDC",
+      "to": "WETH",
+      "tokenIn": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+      "tokenOut": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
+      "feeTierBps": 500,
+      "pool": "0xC6962004f452bE9203591991D15f6b388e09E8D0",
+      "exists": true,
+      "feeOnChain": 500,
+      "feeMatches": true,
+      "liquidity": "816571058740086368",
+      "codeBytes": 22142
+    },
+    {
+      "from": "wstETH",
+      "to": "WETH",
+      "tokenIn": "0x5979D7b546E38E414F7E9822514be443A4800529",
+      "tokenOut": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
+      "feeTierBps": 100,
+      "pool": "0x35218a1cbaC5Bbc3E57fd9Bd38219D37571b3537",
+      "exists": true,
+      "feeOnChain": 100,
+      "feeMatches": true,
+      "liquidity": "357733807380369048801366",
+      "codeBytes": 22142
+    },
+    {
+      "from": "weETH",
+      "to": "WETH",
+      "tokenIn": "0x35751007a407ca6FEFfE80b3cB397736D2cf4dbe",
+      "tokenOut": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
+      "feeTierBps": 100,
+      "pool": "0x14353445c8329Df76e6f15e9EAD18fA2D45A8BB6",
+      "exists": true,
+      "feeOnChain": 100,
+      "feeMatches": true,
+      "liquidity": "2052250579569994755937",
+      "codeBytes": 22142
+    },
+    {
+      "from": "AAVE",
+      "to": "WETH",
+      "tokenIn": "0xba5DdD1f9d7F570dc94a51479a000E3BCE967196",
+      "tokenOut": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
+      "feeTierBps": 3000,
+      "pool": "0xDD672b3B768A16b9BcB4eE1060d3e8221435BeAa",
+      "exists": true,
+      "feeOnChain": 3000,
+      "feeMatches": true,
+      "liquidity": "1958478816513217298953",
+      "codeBytes": 22142
+    }
+  ],
+  "dropped_hops": [
+    {
+      "hop": {
+        "from": "cbETH",
+        "to": "WETH",
+        "fee": 100
+      },
+      "reason": "symbol cbETH or WETH not in Aave reserves on arbitrum"
+    },
+    {
+      "hop": {
+        "from": "cbETH",
+        "to": "WETH",
+        "fee": 500
+      },
+      "reason": "symbol cbETH or WETH not in Aave reserves on arbitrum"
+    },
+    {
+      "hop": {
+        "from": "USDbC",
+        "to": "WETH",
+        "fee": 500
+      },
+      "reason": "symbol USDbC or WETH not in Aave reserves on arbitrum"
+    },
+    {
+      "hop": {
+        "from": "cbBTC",
+        "to": "WETH",
+        "fee": 500
+      },
+      "reason": "symbol cbBTC or WETH not in Aave reserves on arbitrum"
+    },
+    {
+      "hop": {
+        "from": "cbBTC",
+        "to": "WETH",
+        "fee": 3000
+      },
+      "reason": "symbol cbBTC or WETH not in Aave reserves on arbitrum"
+    },
+    {
+      "hop": {
+        "from": "cbBTC",
+        "to": "WETH",
+        "fee": 10000
+      },
+      "reason": "symbol cbBTC or WETH not in Aave reserves on arbitrum"
+    },
+    {
+      "hop": {
+        "from": "cbBTC",
+        "to": "USDC",
+        "fee": 500
+      },
+      "reason": "symbol cbBTC or USDC not in Aave reserves on arbitrum"
+    },
+    {
+      "hop": {
+        "from": "cbBTC",
+        "to": "USDC",
+        "fee": 3000
+      },
+      "reason": "symbol cbBTC or USDC not in Aave reserves on arbitrum"
+    },
+    {
+      "hop": {
+        "from": "EURC",
+        "to": "USDC",
+        "fee": 500
+      },
+      "reason": "symbol EURC or USDC not in Aave reserves on arbitrum"
+    },
+    {
+      "hop": {
+        "from": "tBTC",
+        "to": "cbBTC",
+        "fee": 100
+      },
+      "reason": "symbol tBTC or cbBTC not in Aave reserves on arbitrum"
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "title": "Base liquidation gas used and priority fee, blocks 66176414-66176501",
+  "chain": "base",
+  "chain_id": 8453,
+  "pool": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+  "read_utc": "2026-12-21T19:24:46Z",
+  "read_pt": "2026-12-21 11:24:46 PST",
+  "rpc_host": "base-rpc.publicnode.com",
+  "method": "read-only eth_getLogs (LiquidationCall) over the stated blocks, then eth_getTransactionReceipt and eth_getBlockByNumber; priority fee = effectiveGasPrice - baseFeePerGas",
+  "window": {
+    "from_block": 66176414,
+    "to_block": 66176501,
+    "blocks": 88,
+    "from_utc": "2026-12-04T23:07:38.000Z",
+    "to_utc": "2026-12-04T23:07:55.000Z"
+  },
+  "n_events": 9,
+  "n_unique_txs": 9,
+  "stats": {
+    "gas_used_median": 823671,
+    "gas_used_min": 539528,
+    "gas_used_max": 1365342,
+    "priority_fee_gwei_min": "0.002",
+    "priority_fee_gwei_max": "1.085510207",
+    "priority_fee_gwei_median": "0.217605928"
+  },
+  "rows": [
+    {
+      "tx": "0x21175e62f96e05434612409e066f0381f164184880ab7dce74ee369db69ea3a9",
+      "block": 66176414,
+      "gasUsed": 793332,
+      "effectiveGasPriceWei": "1373689509",
+      "baseFeePerGasWei": "452518101",
+      "priorityFeeWei": "921171408",
+      "priorityFeeGwei": "0.921171408"
+    },
+    {
+      "tx": "0x22441f93d7184f2aa3e9de87c86509fb0acf07739ea5b77cd024675949eb3954",
+      "block": 66176414,
+      "gasUsed": 1365342,
+      "effectiveGasPriceWei": "761299683",
+      "baseFeePerGasWei": "452518101",
+      "priorityFeeWei": "308781582",
+      "priorityFeeGwei": "0.308781582"
+    },
+    {
+      "tx": "0x52e7f2292bfa3514a4c8379535fbea8a483471e322f26eaea71962e5699df60c",
+      "block": 66176416,
+      "gasUsed": 548616,
+      "effectiveGasPriceWei": "455223157",
+      "baseFeePerGasWei": "453223157",
+      "priorityFeeWei": "2000000",
+      "priorityFeeGwei": "0.002"
+    },
+    {
+      "tx": "0xa3a5e3e0e035cd5e3284e2416894dc7af0c530d34259811cd494f0b44d2d1e85",
+      "block": 66176418,
+      "gasUsed": 539528,
+      "effectiveGasPriceWei": "672410295",
+      "baseFeePerGasWei": "454804367",
+      "priorityFeeWei": "217605928",
+      "priorityFeeGwei": "0.217605928"
+    },
+    {
+      "tx": "0xaca3ed40fdcc8fce0a15b8aa2cdae09171af16ad8c255d63a308bf5486767736",
+      "block": 66176427,
+      "gasUsed": 539723,
+      "effectiveGasPriceWei": "464609994",
+      "baseFeePerGasWei": "462609994",
+      "priorityFeeWei": "2000000",
+      "priorityFeeGwei": "0.002"
+    },
+    {
+      "tx": "0xec421d705af42cf0f5f5217c1ea80a1e0cc487ef43de242fd5f7750a25b19938",
+      "block": 66176456,
+      "gasUsed": 823671,
+      "effectiveGasPriceWei": "740299101",
+      "baseFeePerGasWei": "475469729",
+      "priorityFeeWei": "264829372",
+      "priorityFeeGwei": "0.264829372"
+    },
+    {
+      "tx": "0x7e350da0717a61abd8ecb8d2aa1e2bfdc34c3cf7059083618167e2ae9c902f8e",
+      "block": 66176485,
+      "gasUsed": 1046469,
+      "effectiveGasPriceWei": "564907775",
+      "baseFeePerGasWei": "486320207",
+      "priorityFeeWei": "78587568",
+      "priorityFeeGwei": "0.078587568"
+    },
+    {
+      "tx": "0xcb24f50d174fc1d21ab2dd12e2cb819565e31704decf5ed7c4a37b0c82441202",
+      "block": 66176495,
+      "gasUsed": 1292596,
+      "effectiveGasPriceWei": "1578555083",
+      "baseFeePerGasWei": "493044876",
+      "priorityFeeWei": "1085510207",
+      "priorityFeeGwei": "1.085510207"
+    },
+    {
+      "tx": "0x7ceefbf4e47504f9938dcfd74c19dc35e86bb2de481ec77a2b907d39aee128e2",
+      "block": 66176501,
+      "gasUsed": 1232364,
+      "effectiveGasPriceWei": "585189765",
+      "baseFeePerGasWei": "495920860",
+      "priorityFeeWei": "89268905",
+      "priorityFeeGwei": "0.089268905"
+    }
+  ]
+}

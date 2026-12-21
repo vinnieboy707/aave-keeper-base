@@ -159,7 +159,8 @@ Contract and allowlist at block 26,666,174, source
   $1,768.79908669 (n=1 each at the same block; the second provider agrees on
   all four oracle prices). Live liquidation bonus weETH 7.00%, wstETH 6.00%,
   cbETH 7.50%; the 5% bonus asked for is applied to the debt repaid. Slippage
-  reserve 30 bps (`SLIPPAGE_BPS` default 30 in `src/config.ts`). Contract floor
+  reserve 30 bps is an operator assumption dated 2026-12-21 (`SLIPPAGE_BPS`
+  default 30 in `src/config.ts`), not a measured figure. Contract floor
   `minProfitBps` 10. Flash fee 0 bps.
 - **Net formula:** net = 5% bonus − swap fee − 30 bps slippage − network fee −
   flash fee (0). Bonus USD = repay × 500 / 10,000; slippage USD = repay × 30 /

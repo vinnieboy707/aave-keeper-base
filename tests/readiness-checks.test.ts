@@ -655,12 +655,15 @@ test('check 39 dry run by default: live mode fails and dry run passes', () => {
   assert.equal(live.detail, 'DRY_RUN=false (live sends)');
 });
 
-test('check 40 gas limit covers measured liquidations: one gas below fails and the median passes', () => {
-  const ok = gasLimitRow(2_093_919n);
+test('check 40 gas limit covers measured liquidations: one gas below the policy ceiling fails and the ceiling passes', () => {
+  const ok = gasLimitRow(2_500_000n);
   assert.equal(ok.name, 'gas limit covers measured liquidations');
   assert.equal(ok.ok, true);
-  assert.equal(ok.detail, '2093919 gas vs 2,093,919 measured median');
-  const short = gasLimitRow(2_093_918n);
+  assert.equal(
+    ok.detail,
+    '2500000 gas vs 2,500,000 policy ceiling; measured medians 1,140,000 (4,081 receipts, 2026-12-07) and 823,671 (n=9, 2026-12-21)',
+  );
+  const short = gasLimitRow(2_499_999n);
   assert.equal(short.ok, false);
 });
 

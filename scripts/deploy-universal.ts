@@ -175,7 +175,7 @@ export function formatPlan(cfg: ChainConfig, spec: Spec, artifact: Artifact): st
   push(`    pool   (Aave V3)          ${c.pool.address}`);
   push(`    router (SwapRouter02)     ${c.router.address}`);
   push(`    oracle (Aave oracle)      ${c.oracle.address}`);
-  push(`    minProfitBps              ${c.minProfitBps}   (10 bps default rule)`);
+  push(`    minProfitBps              ${c.minProfitBps}   (current config/live value; owner target 1 bps)`);
   push(`  encoded initcode: ${deployData.length / 2 - 1} bytes (artifact bytecode + ABI-encoded constructor arguments)`);
   push('  The constructor deploys UniversalCallbacks (same file, delegatecall module) and seeds swapTargetAllowed[router] = true.');
   push('  Ownership needs no later call: owner is immutable and is the cold owner above.');

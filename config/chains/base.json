@@ -38,7 +38,7 @@
       "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z"
     },
     "minProfitBps": 10,
-    "minProfitBpsSource": "spec deployments.v4.floorBps and the live v4 contract on chain 1; the owner target is 1 bps (docs/POLICY.md)"
+    "minProfitBpsSource": "live Base v4 FlashLiquidator 0xb157626af1AFC4438222895540Fad665D97C807d minProfitBps() read at block 73298514 (2026-12-21T10:47:58Z) returned 10; read again 2026-12-21; owner target is 1 bps (docs/POLICY.md)"
   },
   "configureUniversal": {
     "morpho": {
@@ -281,6 +281,7 @@
   "notes": [
     "Base: 10 of the 18 provider ids have code (1, 2, 3, 4, 5, 6, 8, 12, 13, 14). Spark (7), dYdX Solo (10) and Maker DssFlash (11) read 0 bytes at the probed mainnet addresses; ids 9 and 15 to 18 have no Base address this tree can name.",
     "configureUniversal needs non-zero morpho, poolManager, v3Factory and weth; on Base all four values are the verified Base deployments.",
-    "The old Base v4 FlashLiquidator 0xb157626af1AFC4438222895540Fad665D97C807d is history, not live. No Base send has happened."
+    "The old Base v4 FlashLiquidator 0xb157626af1AFC4438222895540Fad665D97C807d is history, not live. No Base send has happened.",
+    "Allowed-path venue fee scan: data/ethereum-venue-fees-2026-12-21.json covers Ethereum at block 26680818, host ethereum-rpc.publicnode.com, read 2026-12-21 11:21:53 PST (14 hop rows, 13 unique pools, all fee() values match the labels; USDbC/WETH dropped because USDbC is not an Aave reserve on Ethereum); data/arbitrum-venue-fees-2026-12-21.json covers Arbitrum at block 535448941, host arb1.arbitrum.io, read 2026-12-21 11:21:54 PST (5 hop rows, 4 unique pools, all fee() values match the labels; 10 hops dropped because cbETH, USDbC, cbBTC, EURC and tBTC/cbBTC are not Aave reserves on Arbitrum). Base allowed-path fees remain in data/base-venues.json. No allowed path was widened or narrowed."
   ]
 }

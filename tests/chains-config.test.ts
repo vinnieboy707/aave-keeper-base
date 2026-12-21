@@ -143,10 +143,10 @@ describe('the chain config gate refuses a bad input', () => {
     assert.match(lines, /constructor\.operator .* is not the spec operator/);
   });
 
-  it('refuses a profit floor other than the 10 bps default rule', () => {
+  it('refuses a profit floor other than the 10 bps current deploy value', () => {
     const cfg = load('ethereum.json');
     cfg.constructor.minProfitBps = 500;
-    assert.ok(problems('ethereum.json', cfg).some((line) => line.includes('expected the 10 bps default rule')));
+    assert.ok(problems('ethereum.json', cfg).some((line) => line.includes('expected the 10 bps current deploy value (owner target 1 bps)')));
   });
 
   it('refuses a swap fee the contract would reject as a dynamic fee, and a fee that is not the built tier', () => {

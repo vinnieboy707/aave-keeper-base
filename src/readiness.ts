@@ -903,11 +903,19 @@ export function dryRunRow(dryRun: boolean): PreflightRow {
   };
 }
 
-/** The `gas limit covers measured liquidations` row. */
+/**
+ * The `gas limit covers measured liquidations` row.
+ *
+ * The threshold is the 2,500,000 policy ceiling, not a measured median. The
+ * measured medians are 1,140,000 gas (4,081 Base receipts, blocks
+ * 54,050,000-67,079,583, read 2026-12-07, docs/PROFIT-AUDIT-REAL.md:117) and
+ * 823,671 gas (9 Base liquidations, blocks 66,176,414-66,176,501, read
+ * 2026-12-21 11:24:46 PST, data/base-gas-tips-2026-12-21.json).
+ */
 export function gasLimitRow(gasLimit: bigint): PreflightRow {
   return {
     name: 'gas limit covers measured liquidations',
-    ok: gasLimit >= 2_093_919n,
-    detail: `${gasLimit.toString()} gas vs 2,093,919 measured median`,
+    ok: gasLimit >= 2_500_000n,
+    detail: `${gasLimit.toString()} gas vs 2,500,000 policy ceiling; measured medians 1,140,000 (4,081 receipts, 2026-12-07) and 823,671 (n=9, 2026-12-21)`,
   };
 }

@@ -1,8 +1,10 @@
 /**
  * The pre-signed bundle send path.
  *
- * The measured facts this exists for, from `docs/COMPETITION-MAINNET.md` and
- * `docs/FRONTRUN.md`:
+ * The measured facts this exists for, from `docs/COMPETITION-MAINNET.md` and the
+ * stored read-only receipt scan `data/bundle-gas-mainnet-2026-12-21.json`
+ * (20 events and 14 unique winning transactions, window blocks
+ * 26,408,300-26,624,300, read 2026-12-21 11:24:47 PST):
  *
  * - The crossing and the win share one block in 10 of 20 events. A keeper that
  *   discovers the crossing inside the block has already lost those.
@@ -11,9 +13,10 @@
  *   liquidation is bought; a coinbase transfer is.
  * - Titan built 10 of 14 measured blocks, and the Flashbots relay is
  *   permissionless. So the same signed bytes go to both, in parallel.
- * - The winners' median gas used is 622,971 against our flat 2,500,000 bid floor.
- *   Pricing every attempt at 2.5M overstates the cost of the ones that fit and
- *   invites a bid the profit cannot pay for.
+ * - The 14 unique winning transactions have a median gas used of 622,971
+ *   (median per event 1,198,285) and a maximum of 7,691,214 against our flat
+ *   2,500,000 bid floor. Pricing every attempt at 2.5M overstates the cost of
+ *   the ones that fit and invites a bid the profit cannot pay for.
  *
  * What this file is: the decisions, and nothing that touches a key. The payload
  * is signed by the caller (`src/prepared.ts` holds the signer), the relay is an
@@ -72,11 +75,25 @@ export async function postBundleRelay(
 export const BUNDLE_PROFIT_SHARE_BPS = 1_500;
 /** Hard ceiling per attempt while the operator holds under 0.01 ETH. */
 export const BUNDLE_MAX_BID_WEI = 1_000_000_000_000_000n;
-/** The measured bound on gas a liquidation of this kind has used. */
-export const BUNDLE_MEASURED_GAS_BOUND = 2_500_000n;
-/** Gas the builder payment uses: a plain ETH transfer with no calldata. */
+/**
+ * The measured bound on gas a liquidation of this kind has used: the observed
+ * maximum 7,691,214 gas in `data/bundle-gas-mainnet-2026-12-21.json` (20 events,
+ * 14 unique transactions, window blocks 26,408,300-26,624,300, read 2026-12-21)
+ * plus 20% headroom: ceil(7,691,214 * 12,000 / 10,000) = 9,229,457.
+ */
+export const BUNDLE_MEASURED_GAS_BOUND = 9_229_457n;
+/**
+ * Gas the builder payment uses: a plain ETH transfer with no calldata. Source:
+ * Ethereum Yellow Paper intrinsic gas rule, 21,000 gas for a value transfer
+ * (G_transaction = 21,000; zero data bytes).
+ */
 export const BUNDLE_PAYMENT_GAS = 21_000n;
-/** The floor under the per-route estimate: a route may not be bid below this. */
+/**
+ * The floor under the per-route estimate: a route may not be bid below this.
+ * Derived from `data/bundle-gas-mainnet-2026-12-21.json` (20 events, 14 unique
+ * transactions, window blocks 26,408,300-26,624,300, read 2026-12-21): the
+ * unique-transaction median gas used is 622,971, rounded up to the next 50,000.
+ */
 export const BUNDLE_GAS_FLOOR = 650_000n;
 /** Padding applied to the per-route estimate before the bid uses it. */
 export const BUNDLE_GAS_PAD_BPS = 12_000;

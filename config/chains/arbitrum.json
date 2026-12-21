@@ -38,7 +38,7 @@
       "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z"
     },
     "minProfitBps": 10,
-    "minProfitBpsSource": "spec deployments.v4.floorBps and the live v4 contract on chain 1; the owner target is 1 bps (docs/POLICY.md)"
+    "minProfitBpsSource": "copied from chain 1/spec deployments.v4.floorBps as 10; UNREAD on Arbitrum: the live RouteExecutor 0x31837899Aa8e17a5EF802A17e86149216545D076 has no minProfitBps() getter and returned no data; owner target is 1 bps (docs/POLICY.md); read again after the universal deploy"
   },
   "configureUniversal": {
     "morpho": {
@@ -281,6 +281,7 @@
     "Arbitrum One: 5 provider ids have verified code (1, 2, 4, 12, 13).",
     "candidateFields: morpho (0x6c247b1F6182318877311737BaC0844bAa518F5e, 15,582 B) and poolManager (0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32, 24,009 B) come from the four constructor words of the live Arbitrum RouteExecutor deployment input (docs/audit/contract-verify-plan-2026-12-20.md:142-143). They answer the expected interfaces but are candidates, not official address-book entries: confirm them before a deploy.",
     "Provider 14 (Uniswap V4 PoolManager) stays disabled until poolManager is confirmed; V4 legs stay refused until setAllowedV4Pool is called by the owner.",
-    "The live Arbitrum RouteExecutor 0x31837899Aa8e17a5EF802A17e86149216545D076 is an older 4-argument contract (13,436 B) with no operator() or minProfitBps() getter; the universal contract replaces it at the next deploy."
+    "The live Arbitrum RouteExecutor 0x31837899Aa8e17a5EF802A17e86149216545D076 is an older 4-argument contract (13,436 B) with no operator() or minProfitBps() getter; the universal contract replaces it at the next deploy.",
+    "Allowed-path venue fee scan: data/arbitrum-venue-fees-2026-12-21.json covers Arbitrum at block 535448941, host arb1.arbitrum.io, read 2026-12-21 11:21:54 PST (5 hop rows, 4 unique pools, all fee() values match the labels; 10 hops dropped because cbETH, USDbC, cbBTC, EURC and tBTC/cbBTC are not Aave reserves on Arbitrum). data/ethereum-venue-fees-2026-12-21.json and data/base-venues.json cover the other chains. No allowed path was widened or narrowed."
   ]
 }

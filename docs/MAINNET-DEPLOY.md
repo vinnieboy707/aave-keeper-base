@@ -173,7 +173,7 @@ with the seven constructor arguments above and this tree's compiled bytecode:
 | Deployer balance | 0.00672103 ETH, which clears the floor |
 
 USD uses the Aave oracle WETH price, 1,474.38 USD, read the same day. The floor
-covers a fee spike of about 50x at this gas amount.
+covers a fee spike of about 55x (at least 50x) at this gas amount.
 
 ## The gas floor decision
 
@@ -192,7 +192,7 @@ that cut on 2026-12-13**. The measurement above is the whole argument:
 
 The floor answers one question: can this wallet pay for the deploy, with room for
 a fee spike. It is a gas budget, not a safety line. At 0.005 ETH the answer is
-yes, with about 50 times the measured cost in reserve. At 0.01 ETH it refused a
+yes, with about 55 times (at least 50x) the measured cost in reserve. At 0.01 ETH it refused a
 wallet that can pay today, and the top up that would fix it is another mainnet
 transaction with its own fee and its own key handling.
 

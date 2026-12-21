@@ -244,6 +244,27 @@ without a row here is not integrated.
 | Machine tags, device report and Termux-only guards | `docs/TERMINALS.md`, `scripts/device-report.mjs`, `scripts/command-line-check.mjs`, `deploy/termux/*.sh` | `tests/terminals.test.ts`, `npm run check:commands` and `npm run check:docs` inside verify | [docs/TERMINALS.md](docs/TERMINALS.md) |
 | Terminal pickup box: one queued command per device, deny list, output rows and heartbeats | `scripts/terminal-pickup.mjs`, `db/terminal_pickup_v1.sql` | `tests/terminal-pickup.test.ts`, `check:criticality` | [docs/TERMINAL-PICKUP.md](docs/TERMINAL-PICKUP.md) |
 
+## Floor and fee source register (m245b, 2026-12-21)
+
+Every value changed or newly cited by m245b, with its source, block or window, and read time in California time. No profit floor or profit target was changed.
+
+| Value | Source | Block / window | Read time (California) |
+| --- | --- | --- | --- |
+| Bundle measured gas bound `9,229,457` gas = `ceil(7,691,214 * 1.20)`; `BUNDLE_GAS_BOUND` default `9,229,457` | `data/bundle-gas-mainnet-2026-12-21.json`, host `mainnet.gateway.tenderly.co`: 20 events, 14 unique winning transactions, max 7,691,214, median per unique tx 622,971, median per event 1,198,285, min 284,202 | Window blocks 26,408,300-26,624,300; observed event blocks 26,596,580-26,623,823 | 2026-12-21 11:24:47 PST (19:24:47Z) |
+| `BUNDLE_GAS_FLOOR = 650,000` gas: unique-tx median 622,971 rounded up to the next 50,000 | `data/bundle-gas-mainnet-2026-12-21.json` | Window blocks 26,408,300-26,624,300 | 2026-12-21 11:24:47 PST (19:24:47Z) |
+| `BUNDLE_PAYMENT_GAS = 21,000` gas | Ethereum Yellow Paper intrinsic gas for a plain value transfer (no calldata); protocol rule | No block (protocol rule) | 2026-12-21 (rule read; no clock time recorded) |
+| Base gas window: median 823,671 gas, min 539,528, max 1,365,342; priority fee min 0.002, max 1.085510207, median 0.217605928 gwei; `PRIORITY_FEE_GWEI` default stays 0.3 gwei | `data/base-gas-tips-2026-12-21.json`, host `base-rpc.publicnode.com`: 9 events, 9 unique transactions, pool `0xA238Dd80C259a72e81d7e4664a9801593F98d1c5` | Window blocks 66,176,414-66,176,501 (88 blocks), 2026-12-04 23:07:38Z to 23:07:55Z | 2026-12-21 11:24:46 PST (19:24:46Z) |
+| Base receipts gas median `1,140,000` gas | `docs/PROFIT-AUDIT-REAL.md:117`: 4,081 receipts, window blocks 54,050,000-67,079,583 | Blocks 54,050,000-67,079,583 | 2026-12-07 (time not recorded in source) |
+| `GAS_LIMIT` default `2,500,000` gas is a policy ceiling; readiness threshold `2,500,000` | `src/config.ts`, `src/readiness.ts`; measured medians above (1,140,000 and 823,671) | No block (policy value); measured blocks as listed above | 2026-12-21 (policy value set in this change; no clock time) |
+| `SLIPPAGE_BPS` default 30 bps is an operator assumption | `src/config.ts`, `docs/GLOSSARY.md`, `docs/PROFIT-OPTIONS.md`, `docs/profit/weeth-pool-selector-2026-12-19.md`, `.env.example`; not a measurement | No block (assumption) | 2026-12-21 (assumption dated; no clock time) |
+| Ethereum allowed-path venue fees: 14 hop rows, 13 unique pools, every `fee()` matches the label (500/100/3000/10000); USDbC/WETH dropped because USDbC is not an Aave reserve | `data/ethereum-venue-fees-2026-12-21.json`, host `ethereum-rpc.publicnode.com`; cited in `config/chains/ethereum.json` and `src/flash.ts` | Block 26,680,818 (`0xc81bde776a8d60c3ea817290580dba90735ddb60a233aaeff9ca7be1a0cfd16d`) | 2026-12-21 11:21:53 PST (19:21:53Z) |
+| Arbitrum allowed-path venue fees: 5 hop rows, 4 unique pools, every `fee()` matches the label (500/100/3000); 10 hops dropped because cbETH, USDbC, cbBTC, EURC and tBTC/cbBTC are not Aave reserves | `data/arbitrum-venue-fees-2026-12-21.json`, host `arb1.arbitrum.io`; cited in `config/chains/arbitrum.json` and `src/flash.ts` | Block 535,448,941 (`0x2c4eb5ca8f56439d8ee511b5c15d18fc2a6c120c651bb57d4be7ad56a45b3142`) | 2026-12-21 11:21:54 PST (19:21:54Z) |
+| Base `minProfitBps = 10` | Live Base v4 FlashLiquidator `0xb157626af1AFC4438222895540Fad665D97C807d` `minProfitBps()`; config/chains/base.json; owner target 1 bps | Block 73,298,514 | 2026-12-21 02:47:58 PST (10:47:58Z) |
+| Arbitrum `minProfitBps = 10` copied and UNREAD until universal deploy | Live Arbitrum RouteExecutor `0x31837899Aa8e17a5EF802A17e86149216545D076` has no `minProfitBps()` getter; copied from chain 1/spec; owner target 1 bps | Block 535,337,098 (getter read returned no data) | 2026-12-21 02:48:02 PST (10:48:02Z) |
+| Base and Ethereum deploy floor `0.005` ETH; coverage about 55x (at least 50x) a measured deploy cost of 0.000091537146 ETH | Shared 0.005 ETH floor approved by the owner on 2026-12-13 for chain 1 and applied to Base; `docs/MAINNET-DEPLOY.md` and `docs/CONTROLS.md`; measured deploy gas 1,176,570 at 0.0778 gwei | Block 26,623,749 (chain 1); no separate Base deploy measurement | 2026-12-13 (time not recorded in source) |
+| Arbitrum deploy floor `0.005` ETH is a PLACEHOLDER | Copied from Ethereum mainnet's owner-approved floor; no Arbitrum deploy measured; re-measure after deploy | No block (placeholder; no Arbitrum deploy) | Not read (placeholder) |
+| PancakeSwap V2 default `25` bps citation corrected (value unchanged) | `https://docs.pancakeswap.finance/trade/pancakeswap-exchange/trade`: fixed 0.25% V2 trading fee; cited in `docs/LIQUIDATION.md` PAN-01 and `docs/PROVIDER-AUDIT.md` | No block (web page) | 2026-12-21 (web page read; no clock time recorded) |
+
 ## Root-file rules
 
 - New root files must be added to the allowlist in `scripts/layout-check.mjs`;

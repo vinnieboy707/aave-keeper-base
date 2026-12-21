@@ -98,6 +98,10 @@ What it needs:
 - Read-only use only. The client sends `Authorization: Bearer <key>` in a header (never in the URL), never prints the key, and uses GET only.
 - For a full swap leg, a later change would need contract/router work, allowance handling, slippage checks and a proven refusal path. That is out of scope for this read-only piece.
 
+## Read-only: no fee in code
+
+`src/oneinch.ts` is read-only and is **never used for net profit math**. No 1inch quote or price enters a liquidation profit decision or calculation. Therefore no 1inch infrastructure fee belongs in the code: there is no 1inch cost calculation to subtract it from, and a fee constant would invent a cost for a path that does not exist. If a later change uses a 1inch quote in net profit math, that change must add the plan fee as a cost (Dev 10 bps stable / 30 bps non-stable; FAQ URL above, read 2026-12-21) and test it.
+
 ## Cost and payback
 
 - **Free tier covers read-only checks.** At 100,000 calls per month and 1 request per second, a keeper that quotes candidates a few dozen to a few hundred times a day stays inside the quota. No paid plan is needed for the read-only client added here.

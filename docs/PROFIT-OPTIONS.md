@@ -49,7 +49,7 @@ send path's own budget is 805 ms, which on a 200 ms chain is four blocks. Every
 contested race is lost to anyone on a websocket subscription. The honest range is
 therefore **0 to a few wins per day**, and only on positions nobody faster wanted:
 
-| Wins/month | Gross at $6.60 median | After ~$0.02 gas and 30 bps slippage | Note |
+| Wins/month | Gross at $6.60 median | After ~$0.02 gas and 30 bps operator slippage assumption (2026-12-21) | Note |
 | --- | --- | --- | --- |
 | 0 | $0 | $0 | What four-block latency predicts |
 | 17 | $112 | ≈$100 | 0.12% of small events |

@@ -357,8 +357,8 @@ profits that never existed.
 | Setting | Value | Why this value |
 |---|---|---|
 | `CLOSE_FACTOR_BPS` | 5000 | Aave's protocol maximum for HF ≥ 0.95 |
-| `SLIPPAGE_BPS` | 30 | Conservative taker cost for the deep Base majors; raise for thin collateral |
-| `GAS_LIMIT` | 2500000 | Measured median 2,093,919 gas per liquidation, plus headroom |
+| `SLIPPAGE_BPS` | 30 | Operator assumption dated 2026-12-21 (not a measured figure): 30 bps is set aside for taker cost on the deep Base majors; raise for thin collateral |
+| `GAS_LIMIT` | 2500000 | Policy ceiling, not a measured median. Measured medians: 1,140,000 gas (4,081 Base receipts, blocks 54,050,000–67,079,583, read 2026-12-07, `docs/PROFIT-AUDIT-REAL.md:117`) and 823,671 gas (9 Base liquidations, blocks 66,176,414–66,176,501, read 2026-12-21 11:24:46 PST, `data/base-gas-tips-2026-12-21.json`) |
 | `PROFIT_FLOOR_BPS` | 1 | The owner's 1 bps target and repo default; leave it unset and the keeper and preflight adopt the contract's `minProfitBps`; set it to pin and a mismatch refuses to start |
 | `policy.minProfitOverGasUsd` | 0.01 | One cent over gas: net after gas must cover gas cost plus one cent (Chenzo, 2026-12-17 22:29 PT) |
 | `policy.maxDebtToCoverUsd` | 5000000 | Ceiling above the measured depth; the trade is sized by the measurement, not this |

@@ -192,7 +192,7 @@ export function validateChainConfig(
     if (((c[field]?.codeBytes as number | undefined) ?? 0) <= 0) fail(`constructor.${field}.codeBytes must be a positive read`);
     if (c[field]?.source === undefined || c[field]?.source === '') fail(`constructor.${field}.source is empty`);
   }
-  if (c.minProfitBps !== 10) fail(`constructor.minProfitBps is ${c.minProfitBps}, expected the 10 bps default rule`);
+  if (c.minProfitBps !== 10) fail(`constructor.minProfitBps is ${c.minProfitBps}, expected the 10 bps current deploy value (owner target 1 bps)`);
   if (c.minProfitBpsSource?.trim() === undefined || c.minProfitBpsSource.trim() === '') fail('constructor.minProfitBpsSource is empty');
 
   const u = cfg.configureUniversal;

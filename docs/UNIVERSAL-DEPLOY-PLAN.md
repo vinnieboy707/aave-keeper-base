@@ -54,7 +54,7 @@ true`.
 | `pool` (Aave V3) | `0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2` | `0xA238Dd80C259a72e81d7e4664a9801593F98d1c5` | `0x794a61358D6845594F94dc1DB02A252b5b4814aD` |
 | `router` (SwapRouter02) | `0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45` | `0x2626664c2603336E57B271c5C0b26F421741e481` | `0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45` |
 | `oracle` (Aave oracle) | `0x54586bE62E3c3580375aE3723C145253060Ca0C2` | `0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156` | `0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7` |
-| `minProfitBps` | 10 | 10 | 10 |
+| `minProfitBps` | 10 (live read at block 26,678,256, 2026-12-21; owner target 1 bps) | 10 (Base v4 live read at block 73,298,514, 2026-12-21; owner target 1 bps) | 10 copied from chain 1/spec, **UNREAD** until the universal deploy (the live RouteExecutor has no getter; owner target 1 bps) |
 
 Encoded initcode: 45,233 bytes (45,009 B creation code plus the ABI-encoded
 constructor arguments for Base). Before sending: re-run the chain reads for the
@@ -145,7 +145,8 @@ but targets the Base explorer form and ETHERSCAN_API_KEY; it is not changed here
    update `spec/keeper.spec.json` deployments and the docs that name the live
    address, then run `npm run docs:gen`.
 2. Read back from the chain: `owner()` is the cold owner, `operator()` is the hot
-   keeper, `minProfitBps()` is 10, `paused()` is false, every `maxLoan[asset]` and
+   keeper, `minProfitBps()` is the current config/live value 10 (not a default;
+   owner target 1 bps; Arbitrum 10 is copied and unread before deploy), `paused()` is false, every `maxLoan[asset]` and
    `maxGasPrice()` is the set value, `allowedPool`, `allowedV4Pool`,
    `allowedPath` and `swapTargetAllowed` read true for each value above, and
    `configureUniversal` cannot run again (`AlreadyConfigured`).

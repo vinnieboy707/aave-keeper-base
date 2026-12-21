@@ -7,14 +7,16 @@ This page says what the code does, what each relay sees, and how to turn it on.
 
 ## Why
 
-From `docs/FRONTRUN.md` and `docs/COMPETITION-MAINNET.md`, measured over 20
-events to 2026-12-13:
+From `docs/COMPETITION-MAINNET.md` and the stored read-only receipt scan
+`data/bundle-gas-mainnet-2026-12-21.json` (20 events and 14 unique winning
+transactions, window blocks 26,408,300–26,624,300, read 2026-12-21 11:24:47 PST):
 
 - The crossing and the win share one block in 10 of 20 events.
 - 7 of 20 winners paid no priority fee. 3 of those paid 0.075–0.131 ETH straight
   to the block's fee recipient.
 - Titan built 10 of 14 measured blocks.
-- The winners' median gas used is 622,971. Our bid floor was a flat 2,500,000.
+- The 14 unique winning transactions have median gas used 622,971 (median per
+  event 1,198,285) and maximum 7,691,214. Our bid floor was a flat 2,500,000.
 
 ## The five steps
 
@@ -22,10 +24,13 @@ events to 2026-12-13:
    liquidation call, estimates its gas for that route, and signs it. The
    signature is held with the block it was priced against. The nonce is read
    once, and the payment transaction uses the next one.
-2. **Guard.** The gas bid is `max(estimate × 1.2, 650,000)`. An estimate that is
-   absent, zero, or at or above the measured bound refuses the attempt. The
-   signed gas is the padded number, never the flat 2,500,000. Before any
-   signature, the parent block's fee recipient must be a valid address
+2. **Guard.** The gas bid is `max(estimate × 1.2, 650,000)`; the 650,000 floor
+   is the unique-transaction median 622,971 rounded up to the next 50,000. An
+   estimate that is absent, zero, or at or above the measured bound refuses the
+   attempt. The bound is 9,229,457 gas: the observed maximum 7,691,214 plus 20%
+   headroom (`ceil(7,691,214 × 12,000 / 10,000)`), all from
+   `data/bundle-gas-mainnet-2026-12-21.json`. The signed gas is the padded number,
+   never the flat 2,500,000. Before any signature, the parent block's fee recipient must be a valid address
    (`isAddress` and `getAddress`) and must not be zero; a malformed or zero
    recipient refuses the attempt.
 3. **Bid.** The payment is 15% of the expected net profit, hard-capped at
@@ -103,7 +108,8 @@ the receipt's `gasUsed` and the block's builder go in the record.
 keeper. With it off, every attempt uses the existing send path unchanged.
 
 The numbers, all overridable: `BUNDLE_PROFIT_SHARE_BPS` (1500),
-`BUNDLE_MAX_BID_WEI` (1000000000000000), `BUNDLE_GAS_BOUND` (2500000).
+`BUNDLE_MAX_BID_WEI` (1000000000000000), `BUNDLE_GAS_BOUND` (9229457,
+measured bound from `data/bundle-gas-mainnet-2026-12-21.json`).
 
 ## The fork rehearsal
 

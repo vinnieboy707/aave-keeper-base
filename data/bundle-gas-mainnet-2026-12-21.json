@@ -1,0 +1,130 @@
+{
+  "title": "Mainnet liquidation winning-transaction gas used, 20 recorded events over blocks 26408300-26624300",
+  "chain": "ethereum",
+  "chain_id": 1,
+  "pool": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+  "read_utc": "2026-12-21T19:24:47Z",
+  "read_pt": "2026-12-21 11:24:47 PST",
+  "rpc_host": "mainnet.gateway.tenderly.co",
+  "method": "read-only eth_getTransactionReceipt for each unique winning transaction in the last 20 LiquidationCall events in the stated window from docs/COMPETITION-MAINNET.md; gasUsed and status read from each receipt",
+  "window": {
+    "from_block": 26408300,
+    "to_block": 26624300,
+    "blocks": 216001,
+    "from_utc": "2026-11-13T20:01:23.000Z",
+    "to_utc": "2026-12-13T22:22:47.000Z",
+    "observed_event_from_block": 26596580,
+    "observed_event_to_block": 26623823
+  },
+  "n_events": 20,
+  "n_unique_txs": 14,
+  "stats": {
+    "gas_used_median_per_event": 1198285,
+    "gas_used_median_per_unique_tx": 622971,
+    "gas_used_min": 284202,
+    "gas_used_max": 7691214,
+    "headroom_bps": 2000,
+    "bound_gas": 9229457,
+    "bound_formula": "ceil(max_gas_used * (10000 + headroom_bps) / 10000)"
+  },
+  "rows": [
+    {
+      "tx": "0xd6c4376a85a7e02d7b1575253e100eba14f6c28b2fd877cef9e4497f496e118f",
+      "block": 26596580,
+      "gasUsed": 6844900,
+      "status": "0x1",
+      "events": 1
+    },
+    {
+      "tx": "0xb50a358aaa718bf8aecddb302357996678b1f39d61c2519c3347cd832c0ede8a",
+      "block": 26596642,
+      "gasUsed": 7691214,
+      "status": "0x1",
+      "events": 3
+    },
+    {
+      "tx": "0xb9f0a30512126457ba08b6c8a6b8aeaefa23b90059bfee2670de869afa0c880e",
+      "block": 26597049,
+      "gasUsed": 457298,
+      "status": "0x1",
+      "events": 1
+    },
+    {
+      "tx": "0xef8a70e89b5951223d6ea7d9300ec432b183af193866d69644f58af894b96761",
+      "block": 26597659,
+      "gasUsed": 5198560,
+      "status": "0x1",
+      "events": 2
+    },
+    {
+      "tx": "0xebd358ddcceca93b47a9f724869d8469187bce2ac7c2c300bb6e030ff9dcd4f9",
+      "block": 26598530,
+      "gasUsed": 1198285,
+      "status": "0x1",
+      "events": 2
+    },
+    {
+      "tx": "0xc5e85ade5eb44857f281f8eb1762806d6ab0bcc83e69432ab74682049947d705",
+      "block": 26604335,
+      "gasUsed": 662852,
+      "status": "0x1",
+      "events": 1
+    },
+    {
+      "tx": "0x0cdec74fb8f434d9af675ec82381f9797e7e642cd8467dcc4ddf8934728239c7",
+      "block": 26604337,
+      "gasUsed": 4328010,
+      "status": "0x1",
+      "events": 1
+    },
+    {
+      "tx": "0x7019f05a146a59a1bbf9d57d73f4681c104e30dffe7e5defd22a6ea0a4c8d15f",
+      "block": 26605579,
+      "gasUsed": 516981,
+      "status": "0x1",
+      "events": 1
+    },
+    {
+      "tx": "0x475f20cfcf8565e123bd3d6579feb488df5957e5a2c87039aaee3a82394969e0",
+      "block": 26607641,
+      "gasUsed": 1298232,
+      "status": "0x1",
+      "events": 2
+    },
+    {
+      "tx": "0x571f6f816860cf375d7fb087026eb859863cd78e08ed288cee8c75af2af99e86",
+      "block": 26607735,
+      "gasUsed": 583090,
+      "status": "0x1",
+      "events": 2
+    },
+    {
+      "tx": "0xefd0f78eeead5f6416083386837bb5618f2ea23cae06c933864d9074254f2582",
+      "block": 26609295,
+      "gasUsed": 496433,
+      "status": "0x1",
+      "events": 1
+    },
+    {
+      "tx": "0x71759ba4535c06b089e4600d76b4c4ff0b2c7fab40ad719774a111beedb1394f",
+      "block": 26609977,
+      "gasUsed": 496487,
+      "status": "0x1",
+      "events": 1
+    },
+    {
+      "tx": "0xaa002d7bb014a6351023ce12525ad30cf9afd361f75fe1c32b53758c2e102dc2",
+      "block": 26622428,
+      "gasUsed": 284202,
+      "status": "0x1",
+      "events": 1
+    },
+    {
+      "tx": "0x8f289d3ea0cd8d75a8dc6666e1902605fc6b6d06f69ab34cf23fee1d248b0841",
+      "block": 26623823,
+      "gasUsed": 388153,
+      "status": "0x1",
+      "events": 1
+    }
+  ]
+}

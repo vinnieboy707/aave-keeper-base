@@ -189,9 +189,10 @@ The first failing rule is reported verbatim in the log and the audit trail.
 
 Every live send carries explicit EIP-1559 fees. viem is never left to choose
 them: its default tip is the RPC's `eth_maxPriorityFeePerGas`, which answered
-`0.001` gwei while the liquidations actually winning blocks on Base paid
-`0.002–1.0855` gwei (median `0.1535`). A default tip loses those races on price
-alone, so `PRIORITY_FEE_GWEI` defaults to `0.3`.
+`0.001` gwei while the 9 liquidations actually winning Base blocks
+66,176,414–66,176,501 paid `0.002–1.085510207` gwei (median `0.217605928`),
+read 2026-12-21 11:24:46 PST in `data/base-gas-tips-2026-12-21.json`. A default
+tip loses those races on price alone, so `PRIORITY_FEE_GWEI` defaults to `0.3`.
 
 `computeFeeBid()` builds the bid from four inputs and three ceilings:
 
