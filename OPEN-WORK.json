@@ -2451,6 +2451,28 @@
         "at": "2026-12-20T18:52:32Z",
         "expires": "2026-12-20T22:52:32Z"
       }
+    },
+    {
+      "id": "m244-audit-refusal-guards-on-every-money-send-pa",
+      "title": "m244 audit refusal guards on every money send path",
+      "state": "open",
+      "opened": "2026-12-21T17:19:37Z",
+      "next": "write docs/audit/refusal-guards-2026-12-21.md and add INDEX row",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T17:33:56Z",
+          "note": "freebuff: claimed m244 refusal-guard audit; read-only read of send paths started"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-21T17:33:56Z",
+        "expires": "2026-12-21T21:33:56Z"
+      }
     }
   ]
 }
