@@ -1849,6 +1849,27 @@
       "proof": "Universal contract source, per-chain settings, deploy plan, tests and docs landed: 12 guard mutations red then green (35 passed restored), 23 chain-config tests, 17 deploy-plan tests, mainnet fork lender suite 19 passed and universal fork test 1 passed; no deploy or send"
     },
     {
+      "id": "m243-universal-deploy-plan-vs-source-audit",
+      "title": "m243 universal deploy plan vs source audit",
+      "state": "done",
+      "opened": "2026-12-21T17:07:36Z",
+      "next": "none: Chenzo reviews the audit and gives yes/no on the two Arbitrum candidates (morpho 0x6c247b1F6182318877311737BaC0844bAa518F5e, poolManager 0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32); no deploy or send",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T17:07:44Z",
+          "note": "freebuff: chore: claim the m243 read-only audit of docs/UNIVERSAL-DEPLOY-PLAN.md against contracts/FlashLiquidator.sol (read-only; no deploy, no send, no key read)"
+        },
+        {
+          "at": "2026-12-21T17:12:20Z",
+          "note": "freebuff: Read-only m243 audit: checked docs/UNIVERSAL-DEPLOY-PLAN.md against contracts/FlashLiquidator.sol line by line; wrote docs/audit/universal-deploy-plan-vs-source-2026-12-21.md and linked it from docs/INDEX.md. Constructor: 7 args match source (612-619, 1525-1532) and ABI. Owner: immutable owner (470, 627), no transferOwnership exists; plan lines 44-45 and 83 say so. setMaxLoan exists (1734-1741), owner-only (1735), plan values pass. setLender and setAllowedCall do not exist (0 matches); UniversalExecutor does not exist; nearest real calls are named with lines. All 54 plan values match config/chains and all code addresses have code on the right chain in live reads at eth block 26,680,136, base 73,411,523 and arbitrum 535,419,101; Base drpc batch HTTP 400 noted, retried on base-rpc.publicnode.com. ABI/interface comparison clean. The two Arbitrum candidates named for Chenzo."
+        }
+      ],
+      "closed": "2026-12-21T17:12:20Z",
+      "proof": "Audit written and linked; every check has a file:line result; mismatches M1-M5 listed; two Arbitrum candidates named; read-only, no deploy, no send, no key read"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -2429,28 +2450,6 @@
         "branch": "main",
         "at": "2026-12-20T18:52:32Z",
         "expires": "2026-12-20T22:52:32Z"
-      }
-    },
-    {
-      "id": "m243-universal-deploy-plan-vs-source-audit",
-      "title": "m243 universal deploy plan vs source audit",
-      "state": "open",
-      "opened": "2026-12-21T17:07:36Z",
-      "next": "write docs/audit/universal-deploy-plan-vs-source-2026-12-21.md, link it from docs/INDEX.md, commit and push",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-21T17:07:44Z",
-          "note": "freebuff: chore: claim the m243 read-only audit of docs/UNIVERSAL-DEPLOY-PLAN.md against contracts/FlashLiquidator.sol (read-only; no deploy, no send, no key read)"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-21T17:07:44Z",
-        "expires": "2026-12-21T21:07:44Z"
       }
     }
   ]
