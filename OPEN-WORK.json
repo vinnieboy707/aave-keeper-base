@@ -2328,6 +2328,29 @@
         "at": "2026-12-20T18:52:32Z",
         "expires": "2026-12-20T22:52:32Z"
       }
+    },
+    {
+      "id": "lender-expansion-eighteen-flash-providers-wired-",
+      "title": "Lender expansion: eighteen flash providers wired per docs",
+      "state": "open",
+      "opened": "2026-12-21T09:01:44Z",
+      "next": "Run npm run verify, finish docs, commit the work and push the branch",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T09:01:51Z",
+          "note": "freebuff: Claimed the lender expansion item; contract, tests and docs work is in the worktree pending final verify."
+        }
+      ],
+      "estimateMin": 240,
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-21T09:01:51Z",
+        "expires": "2026-12-21T13:01:51Z"
+      }
     }
   ]
 }
