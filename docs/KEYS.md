@@ -32,7 +32,7 @@ ignored — so a correct value under an unexpected name is never silently unused
 | --- | --- | --- |
 | HTTP RPC | `BASE_RPC_URL`, `RPC_URL`, `RPC_URLS` | A project secret for the Base endpoint is commonly named `BASE_RPC_URL` while a leftover `RPC_URL` still points at another chain. `RPC_URLS` is the common plural mistake. |
 | Websocket RPC | `BASE_WS_RPC_URL`, `WS_RPC_URL` | The same split as the HTTP endpoint. |
-| Basescan key | `BASESCAN_API_KEY`, `ETHERSCAN_API_KEY` | The key is an Etherscan V2 key on chain 8453, so both names are in use. |
+| Etherscan key | `ETHERSCAN_API_KEY` | One Etherscan V2 key covers Base (chainid=8453) and Arbitrum (chainid=42161). Never ask for a Basescan key. |
 
 A value that is blank, or a placeholder such as `<key>` or `your-key-here`, counts
 as not set: a copied `.env.example` cannot shadow a real value under another name.
@@ -55,7 +55,7 @@ warning is logged by every command that loads configuration.
 | `DEPLOYER_ADDRESS` | The funded wallet the deploy key must resolve to | Required to deploy | `deploy:contract` refuses any other signer, and the gas floor is judged on this address's balance, never the owner's |
 | `CHAIN_ID` | The chain for the keeper **and** the deploy: `8453` (Base, default) or `1` (Ethereum mainnet) | No | Every address default, the client and the contract routing come from the chain entry in `src/chains.ts`; the RPC must answer as this chain id or the start refuses. On chain 1 the signing key must equal the contract's `operator()`, read from the contract |
 | `OWNER_ADDRESS` | The cold owner address (the phone wallet) | Required at deploy time | The constructor's `owner_` argument; `deploy:contract` refuses to run without it and reads `owner()` back to confirm it. Its private key never needs to exist on any host. `preflight` and `keys:check` compare it with the on-chain owner |
-| `BASESCAN_API_KEY` / `ETHERSCAN_API_KEY` | https://etherscan.io/myapikey | Only to publish source | A live `contract/getabi` call on chain 8453 must return `status: 1` |
+| `ETHERSCAN_API_KEY` | https://etherscan.io/myapikey | Contract reads and verify on chain 1, 8453 and 42161 | A live `contract/getabi` call on chain 8453 must return `status: 1` |
 | `ALERT_WEBHOOK_URL` | Discord server → Integrations → Webhooks, or your own endpoint | No | Discord: read-only GET must succeed. Generic endpoints cannot be validated without sending |
 | `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` | @BotFather, then the chat id | No | `getMe` must return `ok: true`; both or neither must be set |
 
@@ -376,3 +376,13 @@ the Multicall3 call fails, then reads each price on its own. An asset that
 answers nothing is absent from the price map with its reason, never a zero: the
 reserve is excluded from the position and, if every reserve is that, the scan
 throws instead of reporting a healthy position.
+
+## One Etherscan key rule (read 2026-12-21 PT)
+
+Never ask Chenzo for a Basescan API key. One `ETHERSCAN_API_KEY` covers Base
+(`chainid=8453`) and Arbitrum (`chainid=42161`) through Etherscan V2 at
+`https://api.etherscan.io/v2/api`. Source: https://docs.etherscan.io/llms.txt
+(read 2026-12-21 PT) and https://docs.etherscan.io/rate-limits (read
+2026-12-21 PT). The free tier is 3 calls/second and up to 100,000 calls/day;
+requests are blocked at the daily limit until it resets. The old
+`BASESCAN_API_KEY` and `ARBISCAN_API_KEY` names are no longer read by this repo.

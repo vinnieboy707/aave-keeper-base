@@ -207,11 +207,11 @@ async function checkContract(): Promise<void> {
 }
 
 async function checkExplorer(): Promise<void> {
-  const explorer = resolveEnvChoice('Basescan key', ['BASESCAN_API_KEY', 'ETHERSCAN_API_KEY']);
+  const explorer = resolveEnvChoice('Etherscan key', ['ETHERSCAN_API_KEY']);
   if (explorer.warning !== undefined) log.warn(explorer.warning);
   const key = explorer.value;
   if (key === undefined || key === '') {
-    record('BASESCAN_API_KEY', 'skip', 'not set (contract verification unavailable)');
+    record('ETHERSCAN_API_KEY', 'skip', 'not set (contract verification unavailable)');
     return;
   }
   const api = process.env.VERIFY_API_URL ?? 'https://api.etherscan.io/v2/api';
@@ -239,14 +239,14 @@ async function checkExplorer(): Promise<void> {
     const detail = `${payload.message ?? `HTTP ${response.status}`}: ${String(payload.result ?? '').slice(0, 160)}`;
     const help = payload.agent_help?.message;
     record(
-      'BASESCAN_API_KEY',
+      'ETHERSCAN_API_KEY',
       ok ? 'ok' : 'fail',
       ok
         ? `accepted by ${new URL(api).host} for chain 8453`
         : `${detail}${help === undefined ? '' : ` — ${help.slice(0, 200)}`}`,
     );
   } catch (err) {
-    record('BASESCAN_API_KEY', 'fail', err instanceof Error ? err.message : String(err));
+    record('ETHERSCAN_API_KEY', 'fail', err instanceof Error ? err.message : String(err));
   }
 }
 

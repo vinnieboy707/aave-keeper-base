@@ -32,7 +32,7 @@ tests in `tests/api-clients.test.ts` never touch the network. That suite passes
 | NodeCloud API | NOT RECORDED | No NodeCloud document exists in the repo and no provider product with that exact name can be identified. No shape was guessed. |
 | NodeCore API | NOT RECORDED | No NodeCore document exists in the repo and no provider product with that exact name can be identified. No shape was guessed. |
 | Render API / hosting | Any capability | No Render service id and no `CLOUDFLARE_TOKEN` exist in the repo and deployment uses the phone and Cloudflare Workers. Public API docs: <https://api-docs.render.com/reference/introduction> (read 2026-12-21). No call was added without a service id. |
-| Base explorer/status API | Status page and device report | `scripts/status.mjs` must stay deterministic offline for `check:status`, and no explorer key is present. The status page still reads repo files only. Needs `ETHERSCAN_API_KEY` or `BASESCAN_API_KEY` and a decision to allow network reads. |
+| Base explorer/status API | Status page and device report | `scripts/status.mjs` must stay deterministic offline for `check:status`, and no explorer key is present. The status page still reads repo files only. Needs `ETHERSCAN_API_KEY` (one Etherscan V2 key for chain 8453 and 42161) and a decision to allow network reads. |
 
 The FAILED rows are also recorded in `src/api-clients.ts` as `UNWIRED_APIS` and in
 `data/codebase-inventory-2026-12-21.json`.

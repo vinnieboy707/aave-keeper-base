@@ -4,8 +4,8 @@
  *
  *   CHAIN_ID=1 npm run verify:universal -- --address 0x...
  *
- * The explorer key comes from BASESCAN_API_KEY, ARBISCAN_API_KEY or
- * ETHERSCAN_API_KEY (first one set wins). No key value is printed.
+ * The explorer key comes from ETHERSCAN_API_KEY only: one Etherscan V2 key
+ * covers chain 1, Base (8453) and Arbitrum One (42161). No key value is printed.
  */
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -37,9 +37,9 @@ function main(): void {
     throw new Error('OWNER_ADDRESS and OPERATOR_ADDRESS are required to rebuild the constructor arguments');
   }
   const entry = chainEntry(chainId);
-  const key = process.env.BASESCAN_API_KEY?.trim() || process.env.ARBISCAN_API_KEY?.trim() || process.env.ETHERSCAN_API_KEY?.trim();
+  const key = process.env.ETHERSCAN_API_KEY?.trim();
   if (key === undefined || key === '') {
-    throw new Error('no explorer key: set BASESCAN_API_KEY, ARBISCAN_API_KEY or ETHERSCAN_API_KEY');
+    throw new Error('no explorer key: set ETHERSCAN_API_KEY (one key covers chain 1, 8453 and 42161)');
   }
   const encoded = encodeAbiParameters(
     parseAbiParameters('address, address, address, address, address, uint256'),

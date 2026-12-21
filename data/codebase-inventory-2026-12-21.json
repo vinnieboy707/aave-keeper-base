@@ -241,7 +241,7 @@
       ],
       "what": "Publishes/reads contract source and ABI through Etherscan V2 API; default endpoint https://api.etherscan.io/v2/api, overridable with VERIFY_API_URL.",
       "status": "READY",
-      "evidence": "scripts/verify-contract.ts:2-26 (V2_API, BASESCAN_API_KEY or ETHERSCAN_API_KEY); scripts/keys-check.ts:209-235 probes contract/getabi; details keys-check.ts; typecheck exit 0.",
+      "evidence": "scripts/verify-contract.ts:2-26 (V2_API, ETHERSCAN_API_KEY); scripts/keys-check.ts:209-235 probes contract/getabi; details keys-check.ts; typecheck exit 0.",
       "gapOrFix": "Key value must be set by Chenzo/phone: see the key row below.",
       "chenzoOnly": true
     },
@@ -254,10 +254,10 @@
         "scripts/status.ts:118",
         "docs/KEYS.md:35"
       ],
-      "what": "Key name: BASESCAN_API_KEY or ETHERSCAN_API_KEY (first set wins), one Etherscan V2 key for chain 8453. Limits documented: getabi and getsourcecode work on free key; verifysourcecode on chain 8453 is plan-gated (\"Free API access is not supported for this chain\"); txlist/getLogs/stats/proxy NOTOK on free key; metadata/nametags Pro Plus or Enterprise only.",
+      "what": "Key name: ETHERSCAN_API_KEY (one Etherscan V2 key for chain 1, 8453 and 42161). Limits documented: getabi and getsourcecode work on free key; verifysourcecode on chain 8453 is plan-gated (\"Free API access is not supported for this chain\"); txlist/getLogs/stats/proxy NOTOK on free key; metadata/nametags Pro Plus or Enterprise only.",
       "status": "MISCONFIGURED",
       "evidence": "docs/KEYS.md:35 and :144-166 (limits); docs/audit/contract-audit-2026-12-20.md:66 read failed with \"Missing/Invalid API Key\" (no key set).",
-      "gapOrFix": "Set BASESCAN_API_KEY or ETHERSCAN_API_KEY in project/phone secrets; verify via npm run keys:check. Chenzo-only secret.",
+      "gapOrFix": "Set ETHERSCAN_API_KEY in project/phone secrets; verify via npm run keys:check. Chenzo-only secret.",
       "chenzoOnly": true
     },
     {
@@ -696,7 +696,7 @@
         "scripts/verify-contract.ts:26",
         "scripts/keys-check.ts:217"
       ],
-      "what": "Contract source/ABI verification API; VERIFY_API_URL override; key BASESCAN_API_KEY or ETHERSCAN_API_KEY.",
+      "what": "Contract source/ABI verification API; VERIFY_API_URL override; key ETHERSCAN_API_KEY.",
       "status": "READY",
       "evidence": "scripts/verify-contract.ts:26; scripts/keys-check.ts:209-235; docs/KEYS.md:144-166.",
       "gapOrFix": "Key unset on device: see Explorers key row.",
@@ -11024,7 +11024,7 @@
         "scripts/status.ts:118",
         "docs/KEYS.md:35"
       ],
-      "gapOrFix": "Set BASESCAN_API_KEY or ETHERSCAN_API_KEY in project/phone secrets; verify via npm run keys:check. Chenzo-only secret.",
+      "gapOrFix": "Set ETHERSCAN_API_KEY in project/phone secrets; verify via npm run keys:check. Chenzo-only secret.",
       "evidence": "docs/KEYS.md:35 and :144-166 (limits); docs/audit/contract-audit-2026-12-20.md:66 read failed with \"Missing/Invalid API Key\" (no key set).",
       "chenzoOnly": true
     },
@@ -13014,7 +13014,7 @@
       "api": "Base explorer/status API endpoints",
       "capability": "Local status page and device report (no network API call)",
       "status": "FAILED",
-      "evidence": "FAILED: scripts/status.mjs must stay deterministic offline for check:status and no explorer key is present; no explorer call was added to status.mjs or device-report.mjs. Needs ETHERSCAN_API_KEY or BASESCAN_API_KEY and a decision to allow network reads in the generated status page.",
+      "evidence": "FAILED: scripts/status.mjs must stay deterministic offline for check:status and no explorer key is present; no explorer call was added to status.mjs or device-report.mjs. Needs ETHERSCAN_API_KEY and a decision to allow network reads in the generated status page.",
       "source": "closure-2026-12-21"
     }
   ],
@@ -13410,7 +13410,7 @@
       "to": "Etherscan V2 API",
       "direction": "Outbound (keeper script -> Etherscan)",
       "protocol": "HTTPS GET/POST",
-      "authName": "BASESCAN_API_KEY or ETHERSCAN_API_KEY (accepted names, docs/KEYS.md:54)",
+      "authName": "ETHERSCAN_API_KEY (accepted names, docs/KEYS.md:54)",
       "status": "FAILED",
       "evidence": "Live read failed: docs/audit/contract-audit-2026-12-20.md:84 says API read FAILED Missing/Invalid API Key (no key set); keys-check checkExplorer skips when key unset (scripts/keys-check.ts:212); code builds verifysourcecode in scripts/verify-contract.ts.",
       "source": "docs/audit/contract-audit-2026-12-20.md:84; scripts/keys-check.ts:212; scripts/verify-contract.ts:91"
@@ -13459,7 +13459,7 @@
       "keeperLive": "NO — readiness FAIL 35/40, keeper not running (docs/STATUS.md:34,82)",
       "lenders": "Balancer V2 only in the live FlashLiquidator (src/loan-source.ts:75-88); RouteExecutor source supports 11 families but no mainnet RouteExecutor deployment is recorded in src/chains.ts or the audit table (docs/audit/contract-audit-2026-12-20.md:38-45)",
       "arbitrage": "Code only: src/path-finder.ts:5 describes atomic arbitrage; no live arbitrage run or send recorded",
-      "explorer": "Etherscan (api.etherscan.io/v2/api; BASESCAN_API_KEY or ETHERSCAN_API_KEY); source verification: NO, page shows Verify and Publish (docs/audit/contract-audit-2026-12-20.md:61-63); Arbiscan not applicable",
+      "explorer": "Etherscan (api.etherscan.io/v2/api; ETHERSCAN_API_KEY); source verification: NO, page shows Verify and Publish (docs/audit/contract-audit-2026-12-20.md:61-63); Arbiscan not applicable",
       "status": "NEEDS UPGRADE",
       "evidence": "Live contract and chain entry present; gaps: weETH/WETH 0.05% path pending allowedPath, source unverified, signer missing/readiness FAIL, explorer key unset (docs/STATUS.md:34,100; tests/allow-paths.test.ts:200; docs/profit/weeth-pool-selector-2026-12-19.md:109-114).",
       "source": "src/chains.ts:155-185; docs/audit/contract-audit-2026-12-20.md:38,61-63; docs/STATUS.md:34"
@@ -15388,7 +15388,7 @@
       "apiCapabilities": 69
     },
     "needsChenzo": [
-      "Set BASESCAN_API_KEY or ETHERSCAN_API_KEY, then run npm run keys:check and npm run verify:contract.",
+      "Set ETHERSCAN_API_KEY, then run npm run keys:check and npm run verify:contract.",
       "Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SECRET_KEY), then run npm run check:queue-floor.",
       "Set KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN on the phone, then restart the keeper.",
       "Set CLOUDFLARE_TOKEN, BRAIN_TOKEN, GEMINI_API_KEY, GITHUB_TOKEN and SUPABASE_SERVICE_ROLE_KEY on the Cloud Brain Worker; deploy it and create public.brain_memory.",
