@@ -62,7 +62,8 @@ describe('a socket that keeps dropping backs off', () => {
       timers: {
         now: () => now,
         clearTimeout: () => undefined,
-        // Fire the reconnect at once, so the loop is driven inside the test.
+        // Fire the reconnect at once and move the clock by its delay so the
+        // host-pool cooldown ends as it would in real time.
         setTimeout: (handler: () => void, ms: number) => {
           delays.push(ms);
           now += ms;

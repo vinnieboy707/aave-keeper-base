@@ -10,12 +10,11 @@
  */
 import {
   checkDeployInputs,
-  cloudflareTokenFromEnv,
   CLOUDFLARE_TOKEN_VAR,
   redactSecrets,
   SUPABASE_KEY_NAMES,
 } from './deploy-check.js';
-import { DEFAULT_SUPABASE_URL, MEMORY_TABLE, supabaseKey } from './memory.js';
+import { DEFAULT_SUPABASE_URL, MEMORY_TABLE } from './memory.js';
 import { redactText } from './redact.js';
 
 export type TableStatus = 'exists' | 'missing' | 'FAILED';
@@ -41,7 +40,7 @@ function nonEmpty(value: string | undefined): boolean {
 
 /** Every required secret name that is unset, in a fixed order. Names only. */
 export function missingSecretNames(env: Record<string, string | undefined>): string[] {
-  const check = checkDeployInputs({ token: cloudflareTokenFromEnv(env).token, env, remoteSecrets: [] });
+  const check = checkDeployInputs({ token: env[CLOUDFLARE_TOKEN_VAR] ?? '', env, remoteSecrets: [] });
   const names: string[] = [];
   if (check.missingToken) names.push(CLOUDFLARE_TOKEN_VAR);
   names.push(...check.missingSecrets);
@@ -50,7 +49,7 @@ export function missingSecretNames(env: Record<string, string | undefined>): str
 
 /** True when neither WATCH_SOURCE_URL nor WATCH_ACCOUNTS is set. */
 export function missingWatchSource(env: Record<string, string | undefined>): boolean {
-  return checkDeployInputs({ token: cloudflareTokenFromEnv(env).token, env, remoteSecrets: [] }).missingWatchSource;
+  return checkDeployInputs({ token: env[CLOUDFLARE_TOKEN_VAR] ?? '', env, remoteSecrets: [] }).missingWatchSource;
 }
 
 function errorCode(text: string): string {
@@ -78,11 +77,11 @@ export interface TableCheckOptions {
 /** Read-only check that public.brain_memory exists. One GET, no write. */
 export async function checkBrainMemoryTable(opts: TableCheckOptions): Promise<TableCheckResult> {
   const env = opts.env;
-  const key = supabaseKey(env) ?? '';
+  const key = (SUPABASE_KEY_NAMES.map((name) => env[name]?.trim() ?? '').find((value) => value !== '') ?? '');
   if (!nonEmpty(key)) {
     return {
       status: 'FAILED',
-      detail: `FAILED: cannot check Supabase brain_memory because SUPABASE_SERVICE_ROLE_KEY is not set. Accepted names: ${SUPABASE_KEY_NAMES.join(', ')}.`,
+      detail: 'FAILED: cannot check Supabase brain_memory because SUPABASE_SERVICE_ROLE_KEY is not set.',
     };
   }
   const base = (nonEmpty(env.SUPABASE_URL) ? String(env.SUPABASE_URL).trim() : DEFAULT_SUPABASE_URL).replace(/\/+$/, '');

@@ -1849,6 +1849,40 @@
       "proof": "Universal contract source, per-chain settings, deploy plan, tests and docs landed: 12 guard mutations red then green (35 passed restored), 23 chain-config tests, 17 deploy-plan tests, mainnet fork lender suite 19 passed and universal fork test 1 passed; no deploy or send"
     },
     {
+      "id": "cloudflare-apis-refresh",
+      "title": "Cloudflare APIs refresh",
+      "state": "done",
+      "opened": "2026-12-21T10:57:37Z",
+      "next": "Chenzo sets the new Worker secrets and runs npm run brain:deploy from a clean main clone; no deploy was run from this workspace because CLOUDFLARE_API_TOKEN is not set here.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T11:22:01Z",
+          "note": "freebuff: Updated every Cloudflare piece for the new API env names (ONEINCH_API first), added read-only paced provider routes for 1inch, Uniswap, Arbitrum dRPC and Solana dRPC, renamed Cloudflare and relay env names in code/tests/docs, added drift and provider tests, and documented all files, routes, bindings, secrets and deploy steps in docs/CLOUDFLARE.md."
+        }
+      ],
+      "closed": "2026-12-21T11:22:01Z",
+      "proof": "docs/CLOUDFLARE.md lists every Cloudflare file, route, binding, trigger, secret name and deploy/secret command; provider routes fail loudly with missing-name-only 503 and redact keys and keyed URLs; no secret value printed or committed"
+    },
+    {
+      "id": "watch-report-same-chain-check",
+      "title": "Watch report same-chain check",
+      "state": "done",
+      "opened": "2026-12-21T11:27:53Z",
+      "next": "No deploy was run; Chenzo sets the Worker secrets and runs npm run brain:deploy when ready.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T11:28:01Z",
+          "note": "freebuff: Fixed newestWatchReport to skip historical audit records, which quote old cross-chain failure text with Base block numbers, so the fresh mainnet watch output check compares against current reports only."
+        }
+      ],
+      "closed": "2026-12-21T11:28:01Z",
+      "proof": "newestWatchReport now ignores docs/audit/*; current reports still checked"
+    },
+    {
       "id": "m243-universal-deploy-plan-vs-source-audit",
       "title": "m243 universal deploy plan vs source audit",
       "state": "done",
@@ -2588,6 +2622,32 @@
       }
     },
     {
+      "id": "codebase-inventory-2026-12-21",
+      "title": "codebase inventory 2026-12-21",
+      "state": "open",
+      "opened": "2026-12-21T11:05:50Z",
+      "next": "Review the extended tables and clear the ranked gaps, starting with the live readiness rows",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T11:05:58Z",
+          "note": "freebuff: added the 2026-12-21 read-only codebase inventory (794 components, 103 gaps) and linked it from docs/INDEX.md"
+        },
+        {
+          "at": "2026-12-21T11:26:41Z",
+          "note": "freebuff: extended the 2026-12-21 codebase inventory with 69 API capabilities, 39 connections, 11 chains, 64 venues, 35 pairs and 26 keeper token rows; existing groups unchanged"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/5a81bbb1ee2aebaff7c0a30b",
+        "at": "2026-12-21T11:26:41Z",
+        "expires": "2026-12-21T15:26:41Z"
+      }
+    },
+    {
       "id": "close-m245b-open-items-f1-f2-u4-u5-and-u9",
       "title": "Close m245b open items F1, F2, U4, U5 and U9",
       "state": "open",
@@ -2627,6 +2687,28 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-21T21:56:30Z",
         "expires": "2026-12-22T01:56:30Z"
+      }
+    },
+    {
+      "id": "m253-close-the-untested-gaps-from-the-m251-audit",
+      "title": "m253: close the untested gaps from the m251 audit with red then green tests",
+      "state": "open",
+      "opened": "2026-12-21T23:23:44Z",
+      "next": "Add red then green tests for B24, M14, M45 and the next 7 UNTESTED rows",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T23:23:52Z",
+          "note": "freebuff: Merged origin/main into the freebuff/e288 chat branch to combine the branch line and main line so all m251 audited rows exist in one tree; resolved conflicts, regenerated criticality, controls, integrity map and layout/names; kept the Supabase key aliases alongside the Cloudflare canonical names"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-21T23:23:52Z",
+        "expires": "2026-12-22T03:23:52Z"
       }
     }
   ]

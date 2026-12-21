@@ -10,11 +10,21 @@
  */
 export type SecretSource = object | string[] | null | undefined;
 
-const SECRET_NAME = /(^|_)(TOKEN|KEY|SECRET|PASSWORD|PASSWD|CREDENTIALS?)(_|$)/i;
+const SECRET_NAME = /(^|_)(TOKEN|KEY|SECRET|PASSWORD|PASSWD|CREDENTIALS?|API)(_|$)/i;
 const URL_RE = /\b[a-z][a-z0-9+.-]*:\/\/[^\s"'<>`]+/gi;
 
 /** Env names whose URL values carry credentials that upstream errors may echo bare. */
-export const LINK_SECRET_ENV_NAMES = ['ETH_RPC_URL', 'WATCH_SOURCE_URL', 'NTFY_URL', 'SUPABASE_URL'] as const;
+export const LINK_SECRET_ENV_NAMES = [
+  'ETH_RPC_URL',
+  'WATCH_SOURCE_URL',
+  'NTFY_URL',
+  'SUPABASE_URL',
+  'ARB_ONE_RPC',
+  'ARB_ONE_WSS',
+  'SOL_RPC',
+  'SOL_WSS',
+  'CLOUDFLARE_S3_API_ENDPOINT',
+] as const;
 
 const TOKEN_PATTERNS = [
   'gh[pousr]_[A-Za-z0-9_]{20,}',

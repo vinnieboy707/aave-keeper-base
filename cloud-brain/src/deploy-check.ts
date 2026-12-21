@@ -5,39 +5,10 @@
  * only.
  */
 
-export const CLOUDFLARE_TOKEN_VAR = 'CLOUDFLARE_TOKEN';
-/** Chenzo's exact names are primary; the legacy names stay fallbacks. */
-export const CLOUDFLARE_TOKEN_PRIMARY = 'CLOUDFLARE_API_TOKEN';
-export const CLOUDFLARE_TOKEN_NAMES = [CLOUDFLARE_TOKEN_PRIMARY, CLOUDFLARE_TOKEN_VAR] as const;
-export const CLOUDFLARE_ACCOUNT_NAMES = ['CLOUDFLARE_ACC_ID', 'CLOUDFLARE_ACCOUNT_ID'] as const;
-export const SUPABASE_KEY_NAMES = [
-  'SUPABASE_SECRET_KEY',
-  'SERVICE_ROLE_KEY',
-  'SUPABASE_SERVICE_ROLE_KEY',
-  'SUPABASE_SERVICE_KEY',
-  'SUPABASE_KEY',
-] as const;
-const REQUIRED_ALIASES: Record<string, readonly string[]> = {
-  SUPABASE_SERVICE_ROLE_KEY: SUPABASE_KEY_NAMES,
-};
+export const CLOUDFLARE_TOKEN_VAR = 'CLOUDFLARE_API_TOKEN';
 
-/** First non-empty Cloudflare token in accepted-name order. Never returns a value in an error. */
-export function cloudflareTokenFromEnv(env: Record<string, string | undefined>): { token: string; name: string | undefined } {
-  for (const name of CLOUDFLARE_TOKEN_NAMES) {
-    const value = env[name];
-    if (typeof value === 'string' && value.trim() !== '') return { token: value.trim(), name };
-  }
-  return { token: '', name: undefined };
-}
-
-/** First non-empty Cloudflare account id in accepted-name order. */
-export function cloudflareAccountFromEnv(env: Record<string, string | undefined>): { value: string; name: string | undefined } {
-  for (const name of CLOUDFLARE_ACCOUNT_NAMES) {
-    const value = env[name];
-    if (typeof value === 'string' && value.trim() !== '') return { value: value.trim(), name };
-  }
-  return { value: '', name: undefined };
-}
+/** Cloudflare account id env name from Chenzo's secret document. */
+export const CLOUDFLARE_ACC_ID_VAR = 'CLOUDFLARE_ACC_ID';
 
 /** Offline shape guard for the Cloudflare API token. */
 export const CLOUDFLARE_TOKEN_SHAPE_GUARD = 'cloudflare-api-token-shape';
@@ -51,7 +22,7 @@ const CLOUDFLARE_TOKEN_SHAPE = /^(?:[A-Za-z0-9]{40}|cf(?:ut|at)_[A-Za-z0-9]{40}[
 
 /** Refusal line for a malformed token. It names the guard and never contains the token. */
 export function cloudflareTokenShapeRefusal(): string {
-  return `REFUSED: CLOUDFLARE_TOKEN fails guard ${CLOUDFLARE_TOKEN_SHAPE_GUARD} (${CLOUDFLARE_TOKEN_SHAPE_RULE}). Accepted names: CLOUDFLARE_API_TOKEN or CLOUDFLARE_TOKEN. No value was printed.`;
+  return `REFUSED: CLOUDFLARE_API_TOKEN fails guard ${CLOUDFLARE_TOKEN_SHAPE_GUARD} (${CLOUDFLARE_TOKEN_SHAPE_RULE}). No value was printed.`;
 }
 
 /** True when a token has the offline shape of a Cloudflare API token. */
@@ -67,6 +38,32 @@ export const REQUIRED_WORKER_SECRETS = [
   'SUPABASE_SERVICE_ROLE_KEY',
 ] as const;
 
+/** Optional Worker secrets uploaded when present in the project environment. */
+export const OPTIONAL_WORKER_SECRETS = [
+  'ONEINCH_API',
+  'UNISWAP_API_KEY',
+  'NODECLOUD_STAT_API',
+  'NODECLOUD_KEYS_API',
+  'NODECORE_API',
+  'ARB_ONE_RPC',
+  'ARB_ONE_WSS',
+  'SOL_RPC',
+  'SOL_WSS',
+  'ETHERSCAN_API_KEY',
+  'RENDER_API_KEY',
+] as const;
+
+export const SUPABASE_KEY_NAMES = [
+  'SUPABASE_SERVICE_ROLE_KEY',
+  'SUPABASE_SECRET_KEY',
+  'SERVICE_ROLE_KEY',
+  'SUPABASE_SERVICE_KEY',
+  'SUPABASE_KEY',
+] as const;
+const REQUIRED_ALIASES: Record<string, readonly string[]> = {
+  SUPABASE_SERVICE_ROLE_KEY: SUPABASE_KEY_NAMES,
+};
+
 export const WATCH_SOURCE_VARS = ['WATCH_SOURCE_URL', 'WATCH_ACCOUNTS'] as const;
 
 export interface DeployCheckInput {
@@ -79,7 +76,7 @@ export interface DeployCheckInput {
 export interface DeployCheckResult {
   ok: boolean;
   missingToken: boolean;
-  /** True when CLOUDFLARE_TOKEN is set but fails the offline shape guard. */
+  /** True when CLOUDFLARE_API_TOKEN is set but fails the offline shape guard. */
   malformedToken: boolean;
   /** Required secrets missing both in env and on the Worker. */
   missingSecrets: string[];
@@ -101,7 +98,7 @@ export function checkDeployInputs(input: DeployCheckInput): DeployCheckResult {
   const malformedToken = !missingToken && !isCloudflareTokenShape(input.token);
   if (missingToken) {
     refusals.push(
-      'REFUSED: CLOUDFLARE_TOKEN is not set in this project (accepted names: CLOUDFLARE_API_TOKEN or CLOUDFLARE_TOKEN). Save it in Settings -> Project settings -> Secrets, then run the deploy again.',
+      'REFUSED: CLOUDFLARE_API_TOKEN is not set in this project. Save it in Settings -> Project settings -> Secrets, then run the deploy again.',
     );
   } else if (malformedToken) {
     refusals.push(cloudflareTokenShapeRefusal());
@@ -117,12 +114,13 @@ export function checkDeployInputs(input: DeployCheckInput): DeployCheckResult {
     if (presentName === undefined && !accepted.some((candidate) => remote.has(candidate))) missingSecrets.push(name);
   }
   if (missingSecrets.length > 0) {
-    const listed = missingSecrets
-      .map((name) => (name === 'SUPABASE_SERVICE_ROLE_KEY' ? 'SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SECRET_KEY)' : name))
-      .join(', ');
     refusals.push(
-      `REFUSED: required Worker secrets are missing: ${listed}. Add them in Cloudflare (wrangler secret put) or save them as project secrets. Values are never printed.`,
+      `REFUSED: required Worker secrets are missing: ${missingSecrets.join(', ')}. Add them in Cloudflare (wrangler secret put) or save them as project secrets. Values are never printed.`,
     );
+  }
+
+  for (const name of OPTIONAL_WORKER_SECRETS) {
+    if (nonEmpty(input.env[name])) uploadNames.push(name);
   }
 
   const watchSourceNames = WATCH_SOURCE_VARS.filter((name) => nonEmpty(input.env[name]));

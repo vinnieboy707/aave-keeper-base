@@ -19,27 +19,27 @@ const ALL_ENV = {
   WATCH_SOURCE_URL: 'https://watch.example/snapshot',
 };
 
-test('missing CLOUDFLARE_TOKEN refuses loudly and names the variable only', () => {
+test('missing CLOUDFLARE_API_TOKEN refuses loudly and names the variable only', () => {
   const r = checkDeployInputs({ token: '', env: ALL_ENV, remoteSecrets: [] });
   assert.equal(r.ok, false);
   assert.equal(r.missingToken, true);
   assert.equal(r.malformedToken, false);
   assert.equal(r.missingWatchSource, false);
   assert.equal(r.refusals.length, 1);
-  assert.match(r.refusals[0], /^REFUSED: CLOUDFLARE_TOKEN is not set/);
+  assert.match(r.refusals[0], /^REFUSED: CLOUDFLARE_API_TOKEN is not set/);
   for (const value of Object.values(ALL_ENV)) {
     assert.equal(r.refusals[0].includes(value), false, 'refusal must never contain a secret value');
   }
 });
 
-test('malformed CLOUDFLARE_TOKEN fails guard cloudflare-api-token-shape without printing the value', () => {
+test('malformed CLOUDFLARE_API_TOKEN fails guard cloudflare-api-token-shape without printing the value', () => {
   const bad = 'cf-token-value-1234';
   const r = checkDeployInputs({ token: bad, env: ALL_ENV, remoteSecrets: [] });
   assert.equal(r.ok, false);
   assert.equal(r.missingToken, false);
   assert.equal(r.malformedToken, true);
   assert.equal(r.refusals.length, 1);
-  assert.match(r.refusals[0], new RegExp(`^REFUSED: CLOUDFLARE_TOKEN fails guard ${CLOUDFLARE_TOKEN_SHAPE_GUARD}`));
+  assert.match(r.refusals[0], new RegExp(`^REFUSED: CLOUDFLARE_API_TOKEN fails guard ${CLOUDFLARE_TOKEN_SHAPE_GUARD}`));
   assert.equal(r.refusals[0].includes(bad), false, 'refusal must never contain the token value');
   for (const value of Object.values(ALL_ENV)) {
     assert.equal(r.refusals[0].includes(value), false, 'refusal must never contain a secret value');
@@ -67,7 +67,7 @@ test('the token shape guard accepts legacy and scannable Cloudflare token forms 
     const r = checkDeployInputs({ token, env: ALL_ENV, remoteSecrets: [] });
     assert.equal(r.ok, false);
     assert.equal(r.malformedToken, true);
-    assert.match(r.refusals[0], new RegExp(`^REFUSED: CLOUDFLARE_TOKEN fails guard ${CLOUDFLARE_TOKEN_SHAPE_GUARD}`));
+    assert.match(r.refusals[0], new RegExp(`^REFUSED: CLOUDFLARE_API_TOKEN fails guard ${CLOUDFLARE_TOKEN_SHAPE_GUARD}`));
     assert.equal(r.refusals[0].includes(token), false, 'refusal must never contain the token value');
   }
 });

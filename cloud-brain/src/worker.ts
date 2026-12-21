@@ -7,6 +7,7 @@ import { BrainEngine } from './brain.js';
 import { QUARTER_HOURLY_CRON, runCronTasks } from './cron.js';
 import { readKeeperHeartbeat, writeKeeperHeartbeat } from './heartbeat.js';
 import { handleMcp } from './mcp.js';
+import { handleProviderRoute, type ProviderPacer } from './providers.js';
 import { redactText } from './redact.js';
 import {
   SEND_LOCK_MAX_TTL_MS,
@@ -48,10 +49,14 @@ export async function handleBrainRequest(
   env: Env,
   fetchImpl: typeof fetch = fetch,
   now: () => Date = () => new Date(),
+  pacer?: ProviderPacer,
 ): Promise<Response> {
   const url = new URL(request.url);
   const engine = new BrainEngine(storage, env, fetchImpl, now);
   const ctx = { engine, env, fetchImpl, now };
+
+  const providerResponse = await handleProviderRoute(request, env, fetchImpl, now, pacer);
+  if (providerResponse !== null) return providerResponse;
 
   if (url.pathname === '/mcp') {
     const auth = authorize(request, env.BRAIN_TOKEN);

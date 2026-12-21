@@ -61,6 +61,41 @@ warning is logged by every command that loads configuration.
 | `ALERT_WEBHOOK_URL` | Discord server → Integrations → Webhooks, or your own endpoint | No | Discord: read-only GET must succeed. Generic endpoints cannot be validated without sending |
 | `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` | @BotFather, then the chat id | No | `getMe` must return `ok: true`; both or neither must be set |
 
+## Cloudflare and provider API names
+
+These names are exact from Chenzo's secret document. `ONEINCH_API` is first.
+Values live in project secrets or Worker secrets, never in a file or a chat.
+
+| Name | Scope | Used by |
+| --- | --- | --- |
+| `ONEINCH_API` | Worker secret | Cloud Brain `/api/price/oneinch` (1inch Business, 1 RPS free plan) |
+| `UNISWAP_API_KEY` | Worker secret | Cloud Brain `/api/quote/uniswap` (6 RPS per key) |
+| `NODECLOUD_STAT_API` | Worker secret (reserved) | Env list only; endpoint contract not in the document |
+| `NODECLOUD_KEYS_API` | Worker secret (reserved) | Env list only; endpoint contract not in the document |
+| `NODECORE_API` | Worker secret (reserved) | Env list only; endpoint contract not in the document |
+| `ARB_ONE_RPC` | Worker secret (keyed dRPC URL) | Cloud Brain `/api/chain/arbitrum` |
+| `ARB_ONE_WSS` | Worker secret (keyed dRPC URL) | Env list only; Worker routes are HTTP reads |
+| `SOL_RPC` | Worker secret (keyed dRPC URL) | Cloud Brain `/api/chain/solana` |
+| `SOL_WSS` | Worker secret (keyed dRPC URL) | Env list only; Worker routes are HTTP reads |
+| `ETHERSCAN_API_KEY` | Worker secret (reserved) | Keeper verification; no Cloud Brain route |
+| `CLOUDFLARE_API_TOKEN` | Project secret | Checked Cloud Brain deploy; guard `cloudflare-api-token-shape` |
+| `CLOUDFLARE_ACC_ID` | Project secret | Checked Cloud Brain deploy account id |
+| `CLOUDFLARE_ACCESS_KEY_ID` | Project secret (reserved) | R2 S3; no R2 binding in the Worker |
+| `CLOUDFLARE_SECRET_ACCESS_KEY` | Project secret (reserved) | R2 S3; no R2 binding in the Worker |
+| `CLOUDFLARE_S3_API_ENDPOINT` | Project secret (reserved) | R2 S3; no R2 binding in the Worker |
+| `RELAY_KEEPER_TOKEN` | Relay Worker secret | Relay `/keeper` bearer token |
+| `RENDER_API_KEY` | Project secret (reserved) | No Render service in this Worker |
+| `SUPABASE_URL` | Var/secret | Shared memory and read-only money status |
+| `NEXT_PUBLIC_SUPABASE_URL` | Project secret | Root keeper alias |
+| `SUPABASE_SECRET_KEY` | Worker secret alias | Shared memory |
+| `SUPABASE_SERVICE_ROLE_KEY` | Worker secret | Shared `brain_memory` writes |
+| `SUPABASE_SERVICE_KEY` | Worker secret alias | Shared memory |
+| `SUPABASE_KEY` | Worker secret alias | Shared memory |
+| `SUPABASE_KEEPER_SCHEMA` | Project secret | Root keeper schema |
+
+The full Cloudflare map, routes and deploy commands are in
+[CLOUDFLARE.md](CLOUDFLARE.md).
+
 ## The keystore (preferred)
 
 The keeper and the deploy accept the standard **Web3 Secret Storage v3** JSON —

@@ -14,15 +14,55 @@ export interface Env {
   GEMINI_API_KEY?: string;
   /** Optional second fallback provider. Worker secret. */
   OPENROUTER_API_KEY?: string;
+  /** 1inch Business API key (1 RPS on the free plan). Worker secret. */
+  ONEINCH_API?: string;
+  /** Uniswap Trading API key (6 RPS per key). Worker secret. */
+  UNISWAP_API_KEY?: string;
+  /** NodeCloud stat API credential. Worker secret. */
+  NODECLOUD_STAT_API?: string;
+  /** NodeCloud keys API credential. Worker secret. */
+  NODECLOUD_KEYS_API?: string;
+  /** NodeCore API credential. Worker secret. */
+  NODECORE_API?: string;
+  /** Arbitrum One dRPC HTTP URL with the key inside. Worker secret. */
+  ARB_ONE_RPC?: string;
+  /** Arbitrum One dRPC websocket URL with the key inside. */
+  ARB_ONE_WSS?: string;
+  /** Solana dRPC HTTP URL with the key inside. Worker secret. */
+  SOL_RPC?: string;
+  /** Solana dRPC websocket URL with the key inside. */
+  SOL_WSS?: string;
+  /** Etherscan V2 API key. Worker secret. */
+  ETHERSCAN_API_KEY?: string;
+  /** Cloudflare API token used by the checked deploy (project secret). */
+  CLOUDFLARE_API_TOKEN?: string;
+  /** Cloudflare account id used by the checked deploy (project secret). */
+  CLOUDFLARE_ACC_ID?: string;
+  /** Cloudflare R2 S3 access key id (project secret). */
+  CLOUDFLARE_ACCESS_KEY_ID?: string;
+  /** Cloudflare R2 S3 secret access key (project secret). */
+  CLOUDFLARE_SECRET_ACCESS_KEY?: string;
+  /** Cloudflare R2 S3 API endpoint (project secret). */
+  CLOUDFLARE_S3_API_ENDPOINT?: string;
+  /** Relay keeper bearer token (relay Worker secret). */
+  RELAY_KEEPER_TOKEN?: string;
+  /** Render API key (project secret). */
+  RENDER_API_KEY?: string;
   /** GitHub token for repo reads and workflow dispatch. Worker secret. */
   GITHUB_TOKEN?: string;
   /** Supabase project URL. Defaults to cgahfflzotplqsanetbb. */
   SUPABASE_URL?: string;
-  /** Supabase key with access to brain_memory only. Worker secret. Chenzo's name is primary. */
+  /** Public Supabase URL alias used by the root keeper. */
+  NEXT_PUBLIC_SUPABASE_URL?: string;
+  /** Supabase secret key alias. Worker secret. */
   SUPABASE_SECRET_KEY?: string;
+  /** Supabase key with access to brain_memory only. Worker secret. */
   SUPABASE_SERVICE_ROLE_KEY?: string;
+  /** Supabase service key alias. Worker secret. */
   SUPABASE_SERVICE_KEY?: string;
   SUPABASE_KEY?: string;
+  /** Supabase schema name used by the root keeper. */
+  SUPABASE_KEEPER_SCHEMA?: string;
   /** Space-separated addresses for the mainnet watch, or a JSON snapshot URL. */
   WATCH_ACCOUNTS?: string;
   WATCH_SOURCE_URL?: string;

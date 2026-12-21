@@ -220,7 +220,7 @@ HEAD: ee02b9de48ad2aad9aba81a45c425cf4312ec062
 origin/main: f2975a0d14d05162b4f715cf6bd04010f605ac3c
 origin/main..HEAD count: 1
 
-$ git -C repo status --porcelain --ignored 2>/dev/null | awk '$1==sprintf("%c%c",33,33){print $2}' | while read p; do du -sh "repo/$p" 2>/dev/null; done
+$ git -C repo status --porcelain --ignored 2>/dev/null | awk 'substr($1,1,2)==sprintf("%c%c",33,33){print $2}' | while read p; do du -sh "repo/$p" 2>/dev/null; done
 176K	repo/contracts/build/
 24K	repo/contracts/cache/
 3.7M	repo/contracts/out/

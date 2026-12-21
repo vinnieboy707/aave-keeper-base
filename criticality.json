@@ -1010,7 +1010,7 @@
       "path": "scripts/strict-check.mjs",
       "tier": 3,
       "kind": "tooling",
-      "role": "Enforces strictness.json against the source inside npm run verify \u2014 catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
+      "role": "Enforces strictness.json against the source inside npm run verify — catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
     },
     {
       "path": "scripts/supabase-sync.ts",
@@ -1423,7 +1423,7 @@
       "tier": 2,
       "kind": "code",
       "role": "Reads every pool reserve balance for an address through getReservesList.",
-      "harm": "A funding report that hides tokens \u2014 the INC-001 class of error.",
+      "harm": "A funding report that hides tokens — the INC-001 class of error.",
       "gaps": "Needs an RPC; only its report side is covered, by the balance CLI test."
     },
     {
@@ -4282,6 +4282,21 @@
       "kind": "data",
       "role": "Read-only Arbitrum per-pool fee() scan for allowed-path hops at block 535,448,941 (arb1.arbitrum.io, read 2026-12-21 11:21:54 PST): 5 hop rows, 4 unique pools, every fee matches its label; 10 hops dropped because cbETH, USDbC, cbBTC, EURC and tBTC/cbBTC are not Aave reserves.",
       "gaps": "Only the hops with Aave reserves on Arbitrum are read; no allowed path was widened or narrowed."
+    },
+    {
+      "path": "data/codebase-inventory-2026-12-21.json",
+      "tier": 4,
+      "kind": "data",
+      "role": "The 2026-12-21 read-only codebase inventory and ranked gap list: command results with real exit codes, file counts and recorded gaps at base commit 7b1ad12."
+    },
+    {
+      "path": "tests/cloudflare-env-names.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "cloud-brain/src/providers.ts"
+      ],
+      "role": "Pins the Cloudflare API env names to Chenzo's document: ONEINCH_API first and every required spelling in the Worker Env, env template, Cloudflare docs and secret checklists; fails when a name drifts or an old Cloudflare or relay spelling returns, checks the provider module exports the canonical list in order, and checks the Cloudflare doc lists the routes, bindings, deploy command and per-secret commands."
     }
   ]
 }

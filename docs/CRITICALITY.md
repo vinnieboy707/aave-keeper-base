@@ -212,7 +212,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (345)
+### Tier 3 — Operator tooling and guards (346)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -407,6 +407,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/chains-config.test.ts` | test | Proves the chain config gate passes the three real files and refuses each bad input: wrong chain id, another chain's pool, router or WETH, wrong owner or operator, non-10 bps floor, bad fee, empty or duplicate provider ids, enabled provider without code, switched-on candidate, wrong cap value, unexisting pool, unchecksummed address, empty source, missing or stray file. | — | — |
 | `tests/chains.test.ts` | test | Proves the deploy guards, the EIP-55 checksum guard, the Arbitrum One chain entry resolution, the zero placeholder deploy refusal and wrong-chain refusal, and the chain-entry verification, with a scripted transport so no network is needed. | — | — |
 | `tests/clock.test.ts` | test | Pins the UTC and America/Los_Angeles dual time example in PST, the summer PDT clock and the invalid-date refusal. | — | — |
+| `tests/cloudflare-env-names.test.ts` | test | Pins the Cloudflare API env names to Chenzo's document: ONEINCH_API first and every required spelling in the Worker Env, env template, Cloudflare docs and secret checklists; fails when a name drifts or an old Cloudflare or relay spelling returns, checks the provider module exports the canonical list in order, and checks the Cloudflare doc lists the routes, bindings, deploy command and per-secret commands. | — | — |
 | `tests/competition.test.ts` | test | Pins the latency budget, the tip ladder and the per-position stop. | — | — |
 | `tests/compliance.test.ts` | test | Fails if a permanent switch is turned off or the staging document stops naming it. | — | — |
 | `tests/config-alias.test.ts` | test | Accepted spellings and precedence for RPC_URL, BASE_RPC_URL, RPC_URLS, the websocket names and the Basescan names, including the warning that names what was ignored and the placeholder rule. | — | — |
@@ -562,11 +563,12 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/ws-watch.test.ts` | test | Pins the watch's backoff, the close-line window, the poll floor, the transport tag and the no-batch subscription. | — | — |
 | `tsconfig.json` | tooling | TypeScript build configuration. | — | — |
 
-### Tier 4 — Reference (52)
+### Tier 4 — Reference (53)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
 | `data/accounts.json` | data | The public owner and operator addresses the reports link to, and the gas floor they are measured against. | — | Addresses change only by a deliberate edit; the reports print whatever is here. |
+| `data/codebase-inventory-2026-12-21.json` | data | The 2026-12-21 read-only codebase inventory and ranked gap list: command results with real exit codes, file counts and recorded gaps at base commit 7b1ad12. | — | — |
 | `data/discovery/aave-full-mainnet-2026-12-20.json` | data | Saved read-only full-history Aave mainnet discovery snapshot at block 26,674,736: 28,411 borrowers with debt, health, debt USD, bonus USD, watchlist flag, sources and host read times. | — | It is one block's photograph; every health factor moves with interest and prices after the read. |
 | `data/discovery/crossing-eta-2026-12-20.json` | data | Saved read-only crossing ETA calculation output at the pinned 2026-12-20 block: window, thresholds, counts, top 25, top 5 bonus and big accounts. | — | Linear projections from a saved snapshot, not live predictions or proof of future crossings. |
 | `data/discovery/history-indicators-2026-12-21.json` | data | Computed chain_indicators-shaped table from the saved history scans: samples per trait bucket, null outcome columns and NOT MEASURED verdicts with reasons, plus source counts and read times. | — | No keeper win/loss outcomes exist in the readable data, so no win_pct, revert_pct or net USD is measured. |

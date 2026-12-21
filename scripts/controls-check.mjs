@@ -178,7 +178,7 @@ for (const key of Object.keys(strictness)) {
 }
 
 // 6. Environment variables are real ---------------------------------------------
-const corpus = [...walk('src'), ...walk('scripts')]
+const corpus = [...walk('src'), ...walk('scripts'), ...walk('cloud-brain/src'), ...walk('cloud-brain/scripts')]
   .filter((file) => file.endsWith('.ts'))
   .map((file) => read(file))
   .join('\n');

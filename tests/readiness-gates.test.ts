@@ -815,8 +815,8 @@ test('the WEBHOOKS auth wording matches src/webhook.ts and names the right env v
     doc.includes('The keeper sends the token only as `Authorization: Bearer <token>`'),
     'docs/WEBHOOKS.md must say the keeper sends only the bearer header',
   );
-  assert.ok(doc.includes('`KEEPER_TOKEN` in the live Worker'), 'docs/WEBHOOKS.md must name the live Worker token secret');
-  assert.ok(doc.includes('`RELAY_TOKEN` in the reference module'), 'docs/WEBHOOKS.md must name the reference module token env');
+  assert.ok(doc.includes('`RELAY_KEEPER_TOKEN` in the live Worker'), 'docs/WEBHOOKS.md must name the live Worker token secret');
+  assert.ok(doc.includes('`RELAY_KEEPER_TOKEN` in the reference module'), 'docs/WEBHOOKS.md must name the reference module token env');
   assert.ok(doc.includes('deploy/relay/keeper-webhook.js:104'), 'docs/WEBHOOKS.md must cite the relay token env line');
   // Any keeper-side env name in the doc must be one src/webhook.ts reads.
   const sourceEnvNames = new Set([...source.matchAll(/env\.([A-Z][A-Z0-9_]*)/g)].map((match) => match[1] ?? ''));

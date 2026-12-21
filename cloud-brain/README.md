@@ -48,15 +48,40 @@ is not touched.
 - Sources and upstream error text are redacted before storage, return, ntfy or
   status output; source fields keep the host only.
 
-## Worker secrets (set in Cloudflare, never in files or chat)
+## Worker secrets and env names (set in Cloudflare, never in files or chat)
 
-| Secret | Purpose |
-| --- | --- |
-| `BRAIN_TOKEN` | Bearer token for `/mcp`, `/fix-report` and `/_cron`. Required; missing gives 503 `BRAIN_TOKEN_MISSING`. |
-| `GEMINI_API_KEY` | Fallback fix writer. Missing gives 503 `GEMINI_API_KEY_MISSING`. |
-| `GITHUB_TOKEN` | Repo reads, workflow dispatch. Missing gives 503 `GITHUB_TOKEN_MISSING`. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Shared `brain_memory` writes and read-only money status. Missing is reported as FAILED, local rows are kept. |
-| `OPENROUTER_API_KEY` | Optional second fallback provider. |
+Names are exact from Chenzo's secret document. `ONEINCH_API` is first.
+
+| Name | Scope | Purpose |
+| --- | --- | --- |
+| `ONEINCH_API` | Worker secret | 1inch Business Spot Price route `/api/price/oneinch`; missing gives 503 `ONEINCH_API_MISSING`. |
+| `UNISWAP_API_KEY` | Worker secret | Uniswap Trading API quote route `/api/quote/uniswap`; missing gives 503 `UNISWAP_API_KEY_MISSING`. |
+| `NODECLOUD_STAT_API` | Worker secret (reserved) | Listed and uploaded; no route until the NodeCloud endpoint contract is in the document. |
+| `NODECLOUD_KEYS_API` | Worker secret (reserved) | Listed and uploaded; no route until the NodeCloud endpoint contract is in the document. |
+| `NODECORE_API` | Worker secret (reserved) | Listed and uploaded; no route until the NodeCore endpoint contract is in the document. |
+| `ARB_ONE_RPC` | Worker secret (keyed dRPC URL) | Arbitrum One `eth_chainId` route `/api/chain/arbitrum`; missing gives 503 `ARB_ONE_RPC_MISSING`. |
+| `ARB_ONE_WSS` | Worker secret (keyed dRPC URL) | Listed; websocket reads are not Worker HTTP routes. |
+| `SOL_RPC` | Worker secret (keyed dRPC URL) | Solana `getHealth` route `/api/chain/solana`; missing gives 503 `SOL_RPC_MISSING`. |
+| `SOL_WSS` | Worker secret (keyed dRPC URL) | Listed; websocket reads are not Worker HTTP routes. |
+| `ETHERSCAN_API_KEY` | Worker secret (reserved) | Listed and uploaded; verification stays in the keeper scripts. |
+| `CLOUDFLARE_API_TOKEN` | Project secret | Checked deploy token; offline shape guard `cloudflare-api-token-shape`. |
+| `CLOUDFLARE_ACC_ID` | Project secret | Cloudflare account id for the checked deploy. |
+| `CLOUDFLARE_ACCESS_KEY_ID` | Project secret (reserved) | R2 S3 access key id; no R2 binding in the Worker. |
+| `CLOUDFLARE_SECRET_ACCESS_KEY` | Project secret (reserved) | R2 S3 secret access key; no R2 binding in the Worker. |
+| `CLOUDFLARE_S3_API_ENDPOINT` | Project secret (reserved) | R2 S3 endpoint; no R2 binding in the Worker. |
+| `RELAY_KEEPER_TOKEN` | Relay Worker secret | Bearer token for the relay `/keeper` route; Cloud Brain does not bind it. |
+| `RENDER_API_KEY` | Project secret (reserved) | No Render service in this Worker. |
+| `SUPABASE_URL` | Var/secret | Supabase project URL for shared memory and money status. |
+| `NEXT_PUBLIC_SUPABASE_URL` | Project secret | Root keeper alias; not read by the Worker. |
+| `SUPABASE_SECRET_KEY` | Worker secret alias | Accepted by shared memory. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Worker secret | Shared `brain_memory` writes and read-only money status. Required. |
+| `SUPABASE_SERVICE_KEY` | Worker secret alias | Accepted by shared memory. |
+| `SUPABASE_KEY` | Worker secret alias | Accepted by shared memory. |
+| `SUPABASE_KEEPER_SCHEMA` | Project secret | Root keeper schema; not read by the Worker. |
+| `BRAIN_TOKEN` | Worker secret | Bearer token for `/mcp`, `/fix-report`, `/_cron`, `/_heartbeat` and `/_lock`. Required; missing gives 503 `BRAIN_TOKEN_MISSING`. |
+| `GEMINI_API_KEY` | Worker secret | Fallback fix writer. Missing gives 503 `GEMINI_API_KEY_MISSING`. |
+| `GITHUB_TOKEN` | Worker secret | Repo reads, workflow dispatch. Missing gives 503 `GITHUB_TOKEN_MISSING`. |
+| `OPENROUTER_API_KEY` | Worker secret | Optional second fallback provider. |
 
 Vars in `wrangler.toml`: `GITHUB_REPO`, `SUPABASE_URL`, `NTFY_TOPIC`
 (`chenzo-keeper-7f3a91bd`), `NTFY_URL`, `RELAY_URL` (the hourly relay check
@@ -74,7 +99,7 @@ Writes to `chain_trade_intents`, `fee_ledger`, `council_proposals` and
 
 ## Deploy blockers (all must be set before deploy)
 
-1. `CLOUDFLARE_TOKEN` saved in the block recovery project secrets
+1. `CLOUDFLARE_API_TOKEN` saved in the block recovery project secrets
    (Settings -> Project settings -> Secrets). The checked deploy refuses
    loudly when it is missing or fails the offline `cloudflare-api-token-shape`
    guard.
@@ -107,6 +132,16 @@ audit records are [docs/audit/cloud-brain-guards-2026-12-19.md](../docs/audit/cl
 [docs/audit/cloud-brain-guards-recheck-2026-12-19.md](../docs/audit/cloud-brain-guards-recheck-2026-12-19.md)
 and [docs/audit/m161-phone-steps-and-cloud-brain-verify-2026-12-19.md](../docs/audit/m161-phone-steps-and-cloud-brain-verify-2026-12-19.md).
 
+## Read-only provider routes
+
+`GET /api/providers` lists every env name above with `set: true/false` and no
+value. `GET /api/price/oneinch`, `GET /api/quote/uniswap`,
+`GET /api/chain/arbitrum` and `GET /api/chain/solana` make one read-only paced
+call each (1 request per second, under the documented 1inch, Uniswap and dRPC
+limits). A missing secret is a loud 503 that names the missing env variable
+only. No route echoes a key, an Authorization header or a full keyed URL. See
+[docs/CLOUDFLARE.md](../docs/CLOUDFLARE.md) for the full map.
+
 ## Checks
 
 ```bash
@@ -125,17 +160,17 @@ npm run brain:deploy
 
 `npm run brain:deploy` first runs `cloud-brain/scripts/deploy-check.ts`. The
 check refuses loudly with exit 1 and one `REFUSED: <NAME> is not set.` line for
-each unset name among `CLOUDFLARE_TOKEN`, `GEMINI_API_KEY`, `BRAIN_TOKEN`,
+each unset name among `CLOUDFLARE_API_TOKEN`, `GEMINI_API_KEY`, `BRAIN_TOKEN`,
 `GITHUB_TOKEN`, `SUPABASE_SERVICE_ROLE_KEY` and the watch source
 (`WATCH_SOURCE_URL` or `WATCH_ACCOUNTS`). It also checks the offline shape of
-`CLOUDFLARE_TOKEN` with guard `cloudflare-api-token-shape`: 40 alphanumeric
+`CLOUDFLARE_API_TOKEN` with guard `cloudflare-api-token-shape`: 40 alphanumeric
 characters, or `cfut_` or `cfat_` followed by 40 alphanumeric characters and
 8 hex characters. Any other token is refused before any network call and the
 value is never printed. It makes no network call and prints names only, never
 values. Run `npm run brain:preflight` first to check the Supabase table and list
 every missing name.
 
-The checked deploy then refuses loudly when `CLOUDFLARE_TOKEN` is missing or
+The checked deploy then refuses loudly when `CLOUDFLARE_API_TOKEN` is missing or
 malformed or when a required Worker secret (`BRAIN_TOKEN`, `GEMINI_API_KEY`, `GITHUB_TOKEN`,
 `SUPABASE_SERVICE_ROLE_KEY`) or watch source is missing both in the project
 environment and on the Worker. It uploads secrets from the environment over
