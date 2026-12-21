@@ -139,7 +139,9 @@
     "terminal:pickup": "node scripts/terminal-pickup.mjs",
     "gate:100": "node scripts/gate-100.mjs",
     "measure:base-venues": "tsx scripts/measure-base-venues.ts",
-    "time:chain-paths": "tsx scripts/time-chain-paths.ts"
+    "time:chain-paths": "tsx scripts/time-chain-paths.ts",
+    "check:runbook-lock": "node scripts/runbook-lock-check.mjs",
+    "runbook:sync": "node scripts/runbook-sync.mjs"
   },
   "dependencies": {
     "pg": "^8.23.1",

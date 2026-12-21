@@ -1,0 +1,172 @@
+{
+  "version": "v1.0",
+  "lockedAt": "2026-12-21T12:45:00-08:00 PT",
+  "repo": "aave-keeper-base",
+  "inventoryCounts": {
+    "components": 794,
+    "vocabulary": 40,
+    "gaps": 103,
+    "apiCapabilities": 69,
+    "connections": 39,
+    "chains": 11,
+    "venues": 64,
+    "pairs": 61,
+    "keeperTokens": 26
+  },
+  "policyParameters": 23,
+  "vocabularyTerms": 40,
+  "policies": [
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "M7",
+    "M8",
+    "M9",
+    "M10"
+  ],
+  "sections": [
+    {
+      "id": "inventory",
+      "file": "INVENTORY.md",
+      "count": 794
+    },
+    {
+      "id": "money-journey",
+      "file": "MONEY-JOURNEY.md",
+      "count": 7
+    },
+    {
+      "id": "user-journey",
+      "file": "USER-JOURNEY.md",
+      "count": 12
+    },
+    {
+      "id": "policies",
+      "file": "POLICIES.md",
+      "count": 23
+    },
+    {
+      "id": "vocabulary",
+      "file": "VOCABULARY.md",
+      "count": 40
+    },
+    {
+      "id": "logs",
+      "file": "LOGS.md",
+      "count": 21
+    },
+    {
+      "id": "connections",
+      "file": "CONNECTIONS.md",
+      "count": 8
+    },
+    {
+      "id": "chains-venues-pairs",
+      "file": "CHAINS-VENUES-PAIRS.md",
+      "count": 136
+    },
+    {
+      "id": "api-capabilities",
+      "file": "API-CAPABILITIES.md",
+      "count": 69
+    }
+  ],
+  "requiredTokens": {
+    "INVENTORY.md": [
+      "components",
+      "connections",
+      "apiCapabilities"
+    ],
+    "MONEY-JOURNEY.md": [
+      "S1",
+      "S7",
+      "S6"
+    ],
+    "USER-JOURNEY.md": [
+      "ETHERSCAN_API_KEY",
+      "8453",
+      "42161"
+    ],
+    "POLICIES.md": [
+      "M1",
+      "M10",
+      "100 rows"
+    ],
+    "VOCABULARY.md": [
+      "keeper",
+      "owner rescue"
+    ],
+    "LOGS.md": [
+      "vp_reports",
+      "money_ledger",
+      "FAILED"
+    ],
+    "CONNECTIONS.md": [
+      "project_events",
+      "Honeycomb",
+      "shared_runbook"
+    ],
+    "CHAINS-VENUES-PAIRS.md": [
+      "61"
+    ],
+    "API-CAPABILITIES.md": [
+      "69"
+    ]
+  },
+  "lockedFacts": [
+    {
+      "id": "posture-peak-10-10",
+      "value": "10/10",
+      "proof": "npm run check:posture on 2026-12-21",
+      "date": "2026-12-21"
+    },
+    {
+      "id": "money-policies-tests",
+      "value": "11/11",
+      "proof": "tests/money-policies.test.ts",
+      "date": "2026-12-21"
+    },
+    {
+      "id": "proof-register-rows",
+      "value": "100",
+      "proof": "npm run check:proof-register",
+      "date": "2026-12-21"
+    },
+    {
+      "id": "stage-counts",
+      "value": "1 BUILT, 6 PARTIAL, 0 NOT BUILT",
+      "proof": "tests/money-journey.test.ts",
+      "date": "2026-12-21"
+    }
+  ],
+  "gateHistory": [
+    {
+      "gate": "typecheck",
+      "passedAt": "2026-12-21",
+      "proof": "npm run typecheck exit 0"
+    },
+    {
+      "gate": "docs",
+      "passedAt": "2026-12-21",
+      "proof": "npm run check:docs"
+    },
+    {
+      "gate": "index",
+      "passedAt": "2026-12-21",
+      "proof": "npm run check:index"
+    },
+    {
+      "gate": "money-policies",
+      "passedAt": "2026-12-21",
+      "proof": "11/11"
+    },
+    {
+      "gate": "proof-register",
+      "passedAt": "2026-12-21",
+      "proof": "100 rows OK"
+    }
+  ]
+}

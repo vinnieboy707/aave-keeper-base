@@ -178,3 +178,13 @@ must be true. If code and a document disagree, one of them is a bug.
 
 Ship copies of `logs/` off the host. The chain proves tampering inside a file; it
 cannot prove the file still exists.
+| [docs/runbook/README.md](runbook/README.md) | Normative | Locked runbook v1.0 front index: inventory, money journey, user journey, policies, vocabulary, logs, connections, chains/venues/pairs, API capabilities |
+| [docs/runbook/INVENTORY.md](runbook/INVENTORY.md) | Normative | Runbook inventory counts, gap status and component groups |
+| [docs/runbook/MONEY-JOURNEY.md](runbook/MONEY-JOURNEY.md) | Normative | Runbook money journey S1 to S7 |
+| [docs/runbook/USER-JOURNEY.md](runbook/USER-JOURNEY.md) | Normative | Runbook Chenzo user journey |
+| [docs/runbook/POLICIES.md](runbook/POLICIES.md) | Normative | Runbook policy register and M1 to M10 |
+| [docs/runbook/VOCABULARY.md](runbook/VOCABULARY.md) | Normative | Runbook 40 vocabulary terms with evidence |
+| [docs/runbook/LOGS.md](runbook/LOGS.md) | Normative | Runbook log tables and accountability rule |
+| [docs/runbook/CONNECTIONS.md](runbook/CONNECTIONS.md) | Normative | Runbook shared Supabase ledger connections |
+| [docs/runbook/CHAINS-VENUES-PAIRS.md](runbook/CHAINS-VENUES-PAIRS.md) | Normative | Runbook chains, venues and pairs |
+| [docs/runbook/API-CAPABILITIES.md](runbook/API-CAPABILITIES.md) | Normative | Runbook API capabilities and Etherscan key rule |

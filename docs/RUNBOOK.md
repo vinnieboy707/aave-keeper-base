@@ -1,4 +1,10 @@
-# Runbook
+# Locked runbook v1.0
+
+Front door for the locked runbook, version **v1.0**, locked 2026-12-21 PT.
+Sections live in `docs/runbook/` and start at [docs/runbook/README.md](runbook/README.md).
+
+- `npm run check:runbook-lock` fails when a section, count, token, table or passed gate stops matching code or config.
+- `npm run runbook:sync` mirrors the runbook to Supabase `public.shared_runbook`; a missing key is FAILED, never synced.
 
 [← docs map](INDEX.md)
 
