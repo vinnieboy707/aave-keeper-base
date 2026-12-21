@@ -160,7 +160,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/tuning.ts` | code | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `tuning.test.ts` | A bound that is too wide is a judgement call the test cannot make. |
 | `src/v3-math.ts` | code | Exact Uniswap V3 exact-input quote from sqrtPriceX96 and in-range liquidity, with price limits and a path composer. | `v3-math.test.ts` | Assumes the trade stays inside the current tick range; crossing is refused, not modelled. |
 
-### Tier 2 — Runtime control (45)
+### Tier 2 — Runtime control (47)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -172,6 +172,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/alerts.ts` | code | Alert delivery, channel validation and key redaction. | `alerts.test.ts`<br>`redaction.test.ts` | Live delivery is only checked by keys:check, not by a test. |
 | `src/balance-report.ts` | code | Report contract for balances and funding diagnosis: status line, token lines and the no-ETH/tokens-only distinction. | `balance-report.test.ts` | None known. |
 | `src/borrowers.ts` | code | Rebuilds the borrower set from Borrow logs in 100-block mainnet chunks (40,000 on Base) with configured-host and measured public-host fallback, skips rpc.flashbots.net for log ranges, cools a host that answers 403 or 429 for 5 minutes after one concise line with no request body, splits ranges refused for size, and fails closed when every host refuses or is cooling. | `borrowers.test.ts` | None known. |
+| `src/brain-heartbeat.ts` | code | Off-host keeper liveness writer for Cloud Brain: posts { at, state } to POST /_heartbeat with Authorization: Bearer BRAIN_TOKEN, throttled to BRAIN_HEARTBEAT_MS, non-blocking and non-throwing, with the token never in a URL or log. | `brain-heartbeat.test.ts` | No live POST to Cloud Brain runs in this workspace; the Worker route is proven by cloud-brain tests and the heartbeat client by a fake fetch. |
 | `src/competition.ts` | module | The contest policy: latency budget, tip ladder, chase stop. Decides how much of the headroom a race may cost. | `competition.test.ts`<br>`timeline.test.ts` | Budgets are policy targets, not measurements of this host's RPC latency. |
 | `src/crossing-eta.ts` | module | Read-only crossing ETA arithmetic: parses full-precision health, computes the health gap to 1.00, debt growth per window and block-time interpolation, and formats the figures in the documented units. Pure functions, no RPC writes and no sends. | `crossing-eta.test.ts` | ETAs are linear projections from the observed window, not guarantees; a repayment, supply change or price move resets them. |
 | `src/decisions.ts` | code | Per-position, per-rule log throttle so a hot tick cannot flood the audit trail. | `decisions.test.ts` | None known. |
@@ -191,6 +192,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/loop.ts` | code | Writes one row per heartbeat, fill, revert and stop to public.project_events, and reads the open rows of public.project_instructions for block_recovery; returns named failures, never throws, and never prints the key. | `loop.test.ts` | No test hits the live project, so the server's schema and row-level rules are pinned only by this client's shape. |
 | `src/multichain.ts` | code | Reads native balances across the chains an operator might have funded and turns a Base zero into a statement about where the money actually is. | `debt-money.test.ts`<br>`multichain.test.ts` | Only native balances are scanned off-Base; ERC-20 holdings are read on Base only. Endpoints are public and unauthenticated. |
 | `src/notices.ts` | code | Lifecycle notices for idle, stable, resolved and blocked states, with throttle windows. | `activation-state.test.ts`<br>`notices.test.ts` | Delivery is the caller's job; this module only composes and throttles. |
+| `src/oneinch.ts` | code | Read-only 1inch Business client: Classic Swap quote (/swap/v6.1/{chainId}/quote) and Spot Price (/price/v1.1/{chainId}/{tokens}) on chains 1, 8453 and 42161, paced at 1 request per second, Bearer header only, loud named failures with the key scrubbed. Never signs or sends. | `oneinch.test.ts` | No live keyed call runs in this workspace; the HTTP shapes are proven against a fake fetch and the documented endpoints, not a live 1inch response. |
 | `src/oracle-feed.ts` | code | Price baseline and bps moves for the fast path; missing data never looks like a crash. | `head-prices.test.ts`<br>`oracle-feed.test.ts` | The Multicall3 read path is not covered, only detectPriceMoves. |
 | `src/outcomes.ts` | code | isOurFault: a failed attempt counts against the keeper only when the position is still liquidatable afterwards. | `outcomes.test.ts` | None known. |
 | `src/path-cache-file.ts` | module | The swap path build on disk between processes: keyed by chain, contract and block, written through a temporary file, and refused when it is stale, from the future, for another chain, contract or block, of another version, unparseable, or empty. | `path-cache-file.test.ts` | It holds no RPC and no key; a refused entry means the keeper rebuilds. |
@@ -210,7 +212,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (330)
+### Tier 3 — Operator tooling and guards (333)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -303,6 +305,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/make-a-trade.ts` | tooling | Measures where a trade can happen: every Aave V3 Base LiquidationCall in 30 days, priced with the pool's own liquidation bonus and capped at $2,500, bucketed by profit floor; whether each position was still liquidatable 1, 2 and 15 blocks later; and the venues the deployed contract can call. Read-only, free endpoint, no key. | — | — |
 | `scripts/measure-base-venues.ts` | tooling | Read-only Base measurement: eth_getCode and eth_call on the Aave V3 pool, oracle and data provider for reserve configuration, on the Uniswap V3 factory for pools on each SWAP_PATHS hop, and on QuoterV2 for one quote per pool over a 3-sample block window; writes data/base-venues.json. Signs nothing. | — | Reads one RPC host and one block window; the file is evidence, not a continuous feed. |
 | `scripts/mutation-check.mjs` | tooling | Proves selected mutations are caught by the suite. | — | — |
+| `scripts/oneinch.ts` | script | Read-only 1inch check CLI (npm run oneinch:check): one Classic Swap quote or one Spot Price read on chains 1, 8453 or 42161 through src/oneinch.ts, with named handling for every OneInchError code. Never signs, never sends, never prints ONEINCH_API. | — | No live keyed call runs in this workspace; the CLI needs ONEINCH_API before it can run. |
 | `scripts/ops-apply.ts` | script | Applies one human-confirmed proposal to state/tuning.json, re-validates the bound, marks it applied and audits it. | — | Requires the operator to restart the keeper for the change to load. |
 | `scripts/ops-monitor.ts` | script | Reads the mirror, stores deterministic findings, and (with --ai) stores validated proposals. It can write no keeper input. | — | Needs DATABASE_URL; the AI call needs a key and is not exercised by the offline gate. |
 | `scripts/path-scan.ts` | tooling | Prices every cycle, filters impossible hops, confirms with QuoterV2 and can rescan until a profitable route appears. | — | — |
@@ -388,6 +391,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/balance-report.test.ts` | test | Balance report contract, including a spawned CLI that must fail. | — | — |
 | `tests/bidder.test.ts` | test | Pins the five refusals, the profit clamp, and the ceiling as a hard edge across six profit levels. | — | — |
 | `tests/borrowers.test.ts` | test | Proves mainnet Borrow scans use 100-block chunks, fall back across hosts on refusal or rate limit with one concise host cooldown line, redact a keyed URL, cool a 403 or 429 host for five minutes with no request body logged, skip rpc.flashbots.net for log ranges, split size-refused ranges without dropping blocks, fail closed when every host refuses or is cooling and retry from the first unread block, keep reading every chunk after the borrower cap, and include the measured mainnet fallback hosts. | — | — |
+| `tests/brain-heartbeat.test.ts` | test | Offline tests for the Cloud Brain heartbeat writer: env name, URL and interval validation, authenticated request shape, throttle, coalescing, counted failures, token scrubbing and no money path. | — | — |
 | `tests/bundle-preflight.test.ts` | test | One test per pre-post guard: a non-operator key, another contract, no code, the wrong chain, a stale nonce, an unpaid signer, a signer who can pay execution gas but not the builder payment plus its gas, and a simulated revert are each refused with the relay never called, plus the shared preSendPreflight and preSendGuard pass and refusal tests, the timing record, the budget flag and the composition with the keeper. | — | Offline: the clock is a counter and the reads are values, so the overhead is the code's own. |
 | `tests/bundle.test.ts` | test | One test per bundle guard: reused block refused, bid above the ceiling refused, profit after bid under the floor refused, the full bundle cost includes the payment and its gas, the payment address refuses zero and malformed values before signing, the same nonce not submitted twice, a relay HTTP error throws loudly, the relay call carries a timeout, a relay FAILED is recorded without blocking the other, and no signer inside the bundle module. | — | Offline: the relay is a function and the clock is an argument, so it does not test a live relay. |
 | `tests/caps.test.ts` | test | Pins every cap branch, including that no override lifts a daily cap. | — | — |
@@ -467,6 +471,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/min-profit-bps.test.ts` | test | Proves setMinProfitBps(1) is the only target, refuses zero, chain 1 and the contract checksum, refuses non-cold senders, and checks the readback equals 1. | — | — |
 | `tests/multichain.test.ts` | test | Prevents a Base-only read from being reported as no funds at all. | — | — |
 | `tests/notices.test.ts` | test | Pins notice wording, levels and throttling. | — | — |
+| `tests/oneinch.test.ts` | test | Offline tests for the read-only 1inch client: env-name spelling, chain allowlist, pacing, quote and spot-price requests, loud failures and no key leak. | — | — |
 | `tests/operator-rotation.test.ts` | test | One test per rotation guard: a non-owner key refused, the owner as the new operator refused, the zero address refused, a missing address refused, a contract operator with no code refused, the wrong chain refused, a read back that does not match a failure, the funding count, a fee rise refused before the send, the signed transaction carrying the pinned maxFeePerGas and tip, and no owner-only script reading an operator key. | — | Offline: no RPC and no send, so it proves the decisions and not a live rotation. |
 | `tests/ops.test.ts` | test | Pins the finding rules and the proposal parser, including the refusal of a money limit. | — | — |
 | `tests/oracle-batch.test.ts` | test | Proves the batched oracle read: one aggregate3 at one block returns the same six prices as the six separate calls, a dead multicall falls back to those calls and counts them, an inner revert is FAILED and never zero, an empty asset list reads nothing, and the inner calldata is the selector plus the address word. | — | — |
@@ -627,6 +632,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/borrowers.ts` | 2 | → | `src/chains.ts` | 1 | Tier 2 consumes money code |
 | `src/borrowers.ts` | 2 | → | `src/config.ts` | 1 | Tier 2 consumes money code |
 | `src/borrowers.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
+| `src/brain-heartbeat.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
 | `src/bundle-preflight.ts` | 1 | → | `src/abi.ts` | 0 | Tier 1 consumes money code |
 | `src/bundle-preflight.ts` | 1 | → | `src/chain.ts` | 0 | Tier 1 consumes money code |
 | `src/caps.ts` | 1 | → | `src/market.ts` | 1 | same tier |
@@ -711,6 +717,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/keeper.ts` | 2 | → | `src/alerts.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/attempts.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/borrowers.ts` | 2 | same tier |
+| `src/keeper.ts` | 2 | → | `src/brain-heartbeat.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/bundle-preflight.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/bundle.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/caps.ts` | 1 | Tier 2 consumes money code |
@@ -852,7 +859,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 
 | Module | Tier | Imported by | From Tier 0/1 |
 | --- | --- | --- | --- |
-| `src/logger.ts` | 1 | 17 | `src/chain.ts`<br>`src/config.ts`<br>`src/execute.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/policy.ts`<br>`src/price-usd.ts` |
+| `src/logger.ts` | 1 | 18 | `src/chain.ts`<br>`src/config.ts`<br>`src/execute.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/policy.ts`<br>`src/price-usd.ts` |
 | `src/chain.ts` | 0 | 15 | `src/bundle-preflight.ts`<br>`src/execute.ts`<br>`src/flash-fee.ts`<br>`src/flash.ts`<br>`src/l1-fee.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/prepared.ts`<br>`src/triggers.ts` |
 | `src/abi.ts` | 0 | 13 | `src/bundle-preflight.ts`<br>`src/chains.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/payout.ts`<br>`src/prepared.ts`<br>`src/triggers.ts` |
 | `src/config.ts` | 1 | 12 | `src/chain.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts`<br>`src/signer.ts` |
@@ -899,6 +906,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/allow-paths.ts` | 1 | 1 | `src/chain-paths.ts` |
 | `src/balance-report.ts` | 2 | 1 | — |
 | `src/borrowers.ts` | 2 | 1 | — |
+| `src/brain-heartbeat.ts` | 2 | 1 | — |
 | `src/bundle.ts` | 1 | 1 | — |
 | `src/crossing-eta.ts` | 2 | 1 | — |
 | `src/decisions.ts` | 2 | 1 | — |

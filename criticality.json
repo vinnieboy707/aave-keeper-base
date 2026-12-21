@@ -4138,6 +4138,51 @@
       "kind": "data",
       "role": "Tracked reconstruction of the gitignored second watch-near read at block 26675253 from the saved crossing-eta rows, used by the crossing-eta test.",
       "gaps": "Reconstructed from the saved calculation output; the original gitignored state file was not committed."
+    },
+    {
+      "path": "src/brain-heartbeat.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Off-host keeper liveness writer for Cloud Brain: posts { at, state } to POST /_heartbeat with Authorization: Bearer BRAIN_TOKEN, throttled to BRAIN_HEARTBEAT_MS, non-blocking and non-throwing, with the token never in a URL or log.",
+      "harm": "A dead keeper nobody is told about, a blocked pass, a KV write flood, or a leaked Worker token.",
+      "tested": "tests/brain-heartbeat.test.ts: exact BRAIN_TOKEN name, https/loopback URL guard, interval bounds, bearer header and URL shape, throttle and coalescing, non-2xx and transport failures counted and scrubbed, recovery log, disabled no-op, and a source scan for signing or sending calls.",
+      "gaps": "No live POST to Cloud Brain runs in this workspace; the Worker route is proven by cloud-brain tests and the heartbeat client by a fake fetch."
+    },
+    {
+      "path": "tests/brain-heartbeat.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Offline tests for the Cloud Brain heartbeat writer: env name, URL and interval validation, authenticated request shape, throttle, coalescing, counted failures, token scrubbing and no money path.",
+      "pins": [
+        "src/brain-heartbeat.ts"
+      ]
+    },
+    {
+      "path": "src/oneinch.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Read-only 1inch Business client: Classic Swap quote (/swap/v6.1/{chainId}/quote) and Spot Price (/price/v1.1/{chainId}/{tokens}) on chains 1, 8453 and 42161, paced at 1 request per second, Bearer header only, loud named failures with the key scrubbed. Never signs or sends.",
+      "harm": "A guessed price or quote treated as real, a silent failure on a read, a key printed in a URL or error line, or exceeding the documented free rate limit.",
+      "tested": "tests/oneinch.test.ts: exact ONEINCH_API spelling and drift refusal across import mapping and docs, missing-key refusal before any request, chain allowlist, 1 RPS pace, quote and spot-price URL and header shape, bad input and bad body refusal, 429 and network error names with the key scrubbed, and a source scan for sign/send calls.",
+      "gaps": "No live keyed call runs in this workspace; the HTTP shapes are proven against a fake fetch and the documented endpoints, not a live 1inch response."
+    },
+    {
+      "path": "tests/oneinch.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Offline tests for the read-only 1inch client: env-name spelling, chain allowlist, pacing, quote and spot-price requests, loud failures and no key leak.",
+      "pins": [
+        "src/oneinch.ts"
+      ]
+    },
+    {
+      "path": "scripts/oneinch.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only 1inch check CLI (npm run oneinch:check): one Classic Swap quote or one Spot Price read on chains 1, 8453 or 42161 through src/oneinch.ts, with named handling for every OneInchError code. Never signs, never sends, never prints ONEINCH_API.",
+      "harm": "A mistaken send or a printed key; the script issues GET only and prints the client result or a FAILED line with its named code.",
+      "tested": "Covered indirectly by tests/oneinch.test.ts through src/oneinch.ts; the CLI itself is not spawned by a test.",
+      "gaps": "No live keyed call runs in this workspace; the CLI needs ONEINCH_API before it can run."
     }
   ]
 }

@@ -95,6 +95,7 @@
     "serve": "tsx scripts/serve.ts",
     "start": "node dist/index.js",
     "keys:check": "tsx scripts/keys-check.ts",
+    "oneinch:check": "tsx scripts/oneinch.ts",
     "verify:contract": "tsx scripts/verify-contract.ts",
     "test:contract": "bash scripts/test-contract.sh",
     "test:balance": "node --import tsx --test tests/balance-report.test.ts",

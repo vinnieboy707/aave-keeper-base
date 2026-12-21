@@ -17,6 +17,8 @@ It stays the place for that detail; this file lists releases.
 
 ### Added
 
+- 24/7 hardening: the keeper posts an off-host heartbeat to Cloud Brain (`src/brain-heartbeat.ts`, `BRAIN_TOKEN`, throttled to `BRAIN_HEARTBEAT_MS`), Cloud Brain checks it every 5 minutes and alerts by ntfy within 10 minutes of the last beat, and `keeper.service` no longer stops restarting after repeated crashes (`StartLimitIntervalSec=0`). `BRAIN_TOKEN` is in `scripts/import-secrets.mjs`, `.env.example`, `docs/KEYS.md` and `docs/ENV-NAMES-2026-12-21.md`; no live Cloud Brain deploy or host install ran in this workspace.
+- 1inch Business docs ingest (30 pages, 0 FAILED, 60 claims) under `docs/research/`, the exact env name `ONEINCH_API` in the import mapping, `.env.example`, `docs/ENV-NAMES-2026-12-21.md`, `docs/KEYS.md` and the generated `docs/NAMES.md`, and a read-only 1inch client (`src/oneinch.ts`) for Classic Swap quotes and Spot Price reads on chains 1, 8453 and 42161, paced at 1 request per second, with loud named failures and a missing-key refusal.
 - Handoff kit 1.1.0: Claude's final pass (tools can break, tests can fail, files do what they say) gates every
 - Handoff kit 1.1.1: the Python canary lands after a module docstring (it was inside it, so those test files looked unable to fail), mutants are planted only in code (never in comments, strings or docstrings), the mutant sample stays the same while the code is unchanged, long runs print progress, and docs may name `FINAL.md` and release-time files.
 - Handoff kit 1.2.0: the final pass also checks every public function: it says what it does (comment, docstring or NatSpec), a test calls it, and every function the docs name exists (`final-pass <version> --only functions`).

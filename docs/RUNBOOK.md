@@ -62,6 +62,20 @@ Machine: PHONE (Termux)
 cd "$HOME/aave-keeper-base" && npm run secrets:import:all -- ~/keys.txt
 ```
 
+## 1inch read-only check
+
+`npm run oneinch:check` uses `ONEINCH_API` (exact name from the secret doc) for
+one read-only GET through `src/oneinch.ts`: a Classic Swap quote or a Spot Price
+read on Ethereum 1, Base 8453 or Arbitrum One 42161. It sends the key only in
+the Bearer header, paces at 1 request per second (the documented free limit),
+prints the JSON result, and prints `FAILED` with its named code and exits 1 on a
+missing key or a failed read. It never signs and never sends.
+
+Machine: BOTH (same command on either)
+```bash
+npm run oneinch:check -- spot --chain 8453 --tokens 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
+```
+
 ## Records export
 
 ```bash
@@ -180,6 +194,12 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now keeper.service keeper-headstart.service keeper-dashboard.service
 ```
 
+All three units belong to `multi-user.target` and start at boot once enabled.
+`keeper.service` sets `Restart=always` with `StartLimitIntervalSec=0`: systemd
+keeps restarting the keeper after a crash or a reboot without a start-rate
+cutoff. On the phone, `install-autostart.sh` does the same with PM2, wake lock
+and Termux:Boot; `docs/TERMUX.md` section 6 has the battery setting.
+
 Check it in this order, and keep the output with the run:
 
 ```bash
@@ -269,6 +289,21 @@ The phone command has these subcommands. [TERMUX.md](TERMUX.md) has the full ste
 The first self-repair action is in `src/keeper-repair.ts`. `restartKeeperWhenDown` does nothing when the keeper is alive (`keeper_alive`) and runs `keeper start` when it is down. A failed start returns `keeper start failed`; it is never reported as a restart.
 
 ## Cloud Brain checks
+
+### Off-host dead-man heartbeat
+
+The keeper posts `{at, state}` to `POST <BRAIN_URL>/_heartbeat` through
+`src/brain-heartbeat.ts` on every pass, at most once per `BRAIN_HEARTBEAT_MS`
+(default 120000 ms). `BRAIN_TOKEN` is the Worker's bearer secret; `BRAIN_URL`
+defaults to the deployed Worker and never carries a token. The heartbeat is off
+when `BRAIN_TOKEN` is unset, so a missing token cannot stop the keeper. Cloud
+Brain's `*/5 * * * *` cron checks the KV beat and alerts by ntfy when it is
+older than 300000 ms: after the last beat, the alert arrives within 10 minutes
+(5 minutes stale plus the next 5-minute tick). The `*/15 * * * *` and
+`7 * * * *` schedules still run the brain tick and relay check. Deploy the
+Worker with `npm run brain:deploy` before the new schedule is live. Proof:
+`GET https://honeycomb-cloud-brain.chronos707.workers.dev/api/heartbeat` shows
+the beat age; stop the keeper and an ntfy alert lands within the window.
 
 The Cloud Brain Worker lives in `cloud-brain/` and is not part of the keeper
 build. Run its checks from the repository root:

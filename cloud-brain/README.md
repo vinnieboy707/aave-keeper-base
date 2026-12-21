@@ -14,7 +14,7 @@ is not touched.
 | Foresight engine (predict health 1.00 crossing time, score it) | `src/foresight.ts` |
 | Shadow profit ledger (bonus minus gas minus flip, missed profit) | `src/shadow.ts` |
 | Shared memory `brain_memory`, de-duplicated; money tables read-only | `src/memory.ts`, `schema/brain_memory.sql` |
-| Cron Triggers: `*/15 * * * *` brain tick + heartbeat check, `7 * * * *` adds the hourly relay check; ntfy alerts on failure | `wrangler.toml`, `src/cron.ts`, `src/heartbeat.ts`, `src/worker.ts` |
+| Cron Triggers: `*/5 * * * *` heartbeat check only (dead-man alert within 10 minutes), `*/15 * * * *` brain tick + heartbeat check, `7 * * * *` adds the hourly relay check; ntfy alerts on failure | `wrangler.toml`, `src/cron.ts`, `src/heartbeat.ts`, `src/worker.ts` |
 | Keeper heartbeat in KV (`KEEPER_KV`, key `keeper:heartbeat`): one write path, one read path, 2-minute throttle, 720 writes/day cap | `src/heartbeat.ts`, `src/worker.ts` |
 | Send lock in the `BrainState` Durable Object: `setAlarm(expiresAt)`, `alarm()` releases a stale lock, lost lock is loud | `src/send-lock.ts`, `src/worker.ts` |
 | Live status page | `GET /` or `GET /status` (`src/status.ts`) |
@@ -43,7 +43,7 @@ is not touched.
   live lock at a time; a held lock is 409 `SEND_LOCK_HELD`, a lost or expired
   lock is 409 `SEND_LOCK_LOST`. Every acquire calls `setAlarm(expiresAt)`; the
   alarm releases a stale lock or reschedules if fired early.
-- Cron triggers `*/15 * * * *` and `7 * * * *` call the Durable Object `_cron`
+- Cron triggers `*/5 * * * *`, `*/15 * * * *` and `7 * * * *` call the Durable Object `_cron`
   handler with `BRAIN_TOKEN`.
 - Sources and upstream error text are redacted before storage, return, ntfy or
   status output; source fields keep the host only.

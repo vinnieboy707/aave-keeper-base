@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { handleBrainRequest, default as worker } from '../src/worker.js';
-import { HOURLY_RELAY_CRON, QUARTER_HOURLY_CRON, cronTasksFor, lastCronRun } from '../src/cron.js';
+import { FIVE_MIN_HEARTBEAT_CRON, HOURLY_RELAY_CRON, QUARTER_HOURLY_CRON, cronTasksFor, lastCronRun } from '../src/cron.js';
 import { HEARTBEAT_KEY, HEARTBEAT_STALE_MS } from '../src/heartbeat.js';
 import type { Env } from '../src/types.js';
 import { ADDR, FakeKv, MemoryStorage, fakeFetch, jsonResponse, snapshot } from './helpers.js';
@@ -48,7 +48,9 @@ function cronFetch(opts: RouterOptions) {
   });
 }
 
-test('cronTasksFor maps the two schedules and reports an unknown expression loudly', () => {
+test('cronTasksFor maps the three schedules and reports an unknown expression loudly', () => {
+  assert.deepEqual(cronTasksFor(FIVE_MIN_HEARTBEAT_CRON), { recognized: true, brainTick: false, heartbeat: true, relay: false });
+  assert.equal(FIVE_MIN_HEARTBEAT_CRON, '*/5 * * * *');
   assert.deepEqual(cronTasksFor(QUARTER_HOURLY_CRON), { recognized: true, brainTick: true, heartbeat: true, relay: false });
   assert.equal(QUARTER_HOURLY_CRON, '*/15 * * * *');
   assert.deepEqual(cronTasksFor(HOURLY_RELAY_CRON), { recognized: true, brainTick: true, heartbeat: true, relay: true });
@@ -157,6 +159,42 @@ test('quarter-hour cron tick runs on the fake clock, checks the heartbeat, and d
   assert.equal(body2.ok, true);
   assert.equal(body2.heartbeat.ageMs, 10_000);
   assert.equal(calls.filter((c) => c.url === 'https://watch.example/read').length, 2);
+});
+
+test('five-minute cron checks only the heartbeat and never calls watch, Supabase or relay', async () => {
+  const storage = new MemoryStorage();
+  const kv = new FakeKv();
+  const clock = new Date('2026-12-20T19:45:00.000Z');
+  const now = (): Date => clock;
+  kv.map.set(HEARTBEAT_KEY, heartbeatValue('2026-12-20T19:44:40.000Z', { lastBlock: 26673473 }));
+  const { fetchImpl, calls } = cronFetch({ clock: now });
+  const res = await handleBrainRequest(
+    new Request('https://brain/_cron', { method: 'POST', headers: { ...AUTH, 'X-Cron-Expression': FIVE_MIN_HEARTBEAT_CRON }, body: '{}' }),
+    storage,
+    cronEnv(kv),
+    fetchImpl,
+    now,
+  );
+  assert.equal(res.status, 200);
+  const body = (await res.json()) as {
+    ok: boolean;
+    cron: string;
+    tasks: { recognized: boolean; brainTick: boolean; heartbeat: boolean; relay: boolean };
+    brainTick: unknown;
+    heartbeat: { ok: boolean; status: string; ageMs: number };
+    relay: unknown;
+    failures: string[];
+  };
+  assert.equal(body.ok, true);
+  assert.equal(body.cron, FIVE_MIN_HEARTBEAT_CRON);
+  assert.deepEqual(body.tasks, { recognized: true, brainTick: false, heartbeat: true, relay: false });
+  assert.equal(body.brainTick, null);
+  assert.equal(body.heartbeat.ok, true);
+  assert.equal(body.heartbeat.status, 'OK');
+  assert.equal(body.heartbeat.ageMs, 20_000);
+  assert.equal(body.relay, null);
+  assert.deepEqual(body.failures, []);
+  assert.equal(calls.length, 0, 'a fresh heartbeat needs no network call');
 });
 
 test('stale heartbeat is FAILED loudly and alerts; the 300000 ms boundary is OK', async () => {

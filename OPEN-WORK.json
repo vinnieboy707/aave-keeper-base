@@ -2414,24 +2414,23 @@
     {
       "id": "1inch-business-docs-ingest-oneinch-api-name-and-",
       "title": "1inch Business docs ingest, ONEINCH_API name and read-only 1inch client",
-      "state": "open",
+      "state": "done",
       "opened": "2026-12-21T10:17:42Z",
-      "next": "Finish the 1inch docs, client tests, verify and push",
+      "next": "Deploy Cloud Brain with npm run brain:deploy, set BRAIN_TOKEN on the keeper host, enable keeper.service at boot, and add a second host for full-host-outage failover.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-21T10:17:57Z",
           "note": "freebuff: Claimed the 1inch Business docs ingest, ONEINCH_API env name and read-only client work"
+        },
+        {
+          "at": "2026-12-21T11:15:40Z",
+          "note": "freebuff: Ingested the 1inch Business docs (30 pages, 0 FAILED, 60 claims), added ONEINCH_API and the read-only 1inch quote/spot client with 11 tests; added the off-host Cloud Brain heartbeat (BRAIN_TOKEN, 120 s throttle), a 5-minute heartbeat-only Cloud Brain cron for a 10-minute dead-man alert, and removed the systemd keeper start-rate cutoff so it keeps restarting."
         }
       ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-21T10:17:57Z",
-        "expires": "2026-12-21T14:17:57Z"
-      }
+      "closed": "2026-12-21T11:15:40Z",
+      "proof": "npm run verify exit 0 at 2026-12-21; tests/brain-heartbeat.test.ts 11/11 green; cloud-brain/test/11-cron.test.ts 9/9 green"
     }
   ]
 }

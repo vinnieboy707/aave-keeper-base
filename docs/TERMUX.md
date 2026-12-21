@@ -306,6 +306,12 @@ guarantee 24/7 on a phone.** The free options are this one and Oracle Cloud's
 Always Free VM, which still asks for a card at signup. The cheapest real host is
 a small Linux VM at about **$4–5 a month**.
 
+For an alert when the phone itself dies, set `BRAIN_TOKEN` in the phone secret
+file and deploy Cloud Brain. The keeper then posts an off-host heartbeat and
+Cloud Brain alerts by ntfy within 10 minutes of the last beat; the host steps
+are in [RUNBOOK.md](RUNBOOK.md#off-host-dead-man-heartbeat). The alert says the
+keeper is down; it does not restart the phone.
+
 ## 7. Run the checks, from the project folder
 
 Machine: PHONE (Termux)

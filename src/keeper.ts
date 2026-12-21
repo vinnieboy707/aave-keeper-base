@@ -117,6 +117,7 @@ import {
   shelfBidWei,
 } from './tip-shelf.js';
 import { alertChannelCount, alertConfigFromEnv, sendAlert, type AlertLevel } from './alerts.js';
+import { brainHeartbeatFromEnv } from './brain-heartbeat.js';
 import {
   buildKeeperMessage,
   createKeeperWebhook,
@@ -398,6 +399,15 @@ export async function runKeeper(
         ARM_TTL_MS: cfg.armTtlMs,
       },
     }),
+  });
+  // Off-host liveness: Cloud Brain's cron alerts when this heartbeat stops. It
+  // rides the same pass as the local heartbeat, throttled to two minutes, and
+  // never blocks or throws into the loop. Off unless BRAIN_TOKEN is set.
+  const brain = brainHeartbeatFromEnv({
+    dryRun: cfg.dryRun,
+    chainId: cfg.chainId,
+    version: keeperVersion(),
+    log,
   });
   const webhook = withHub(
     createKeeperWebhook(webhookConfig, {
@@ -1001,6 +1011,7 @@ export async function runKeeper(
   let lastHeartbeat = Date.now();
   let lastAlertHeartbeat = Date.now();
   let lastBeatFile = 0;
+  const brainStartedAt = Date.now();
   /**
    * The file a self-repair pass reads. Its age and its pid are the only evidence
    * that this loop is alive: a quiet market writes nothing to the audit chain, so
@@ -1018,6 +1029,7 @@ export async function runKeeper(
     // The hub's heartbeat rides on this pass, so it says the loop is alive, not
     // just the process. It returns at once and never throws.
     hub.beat(beatPass);
+    brain.beat({ pass: beatPass, uptimeS: Math.round((Date.now() - brainStartedAt) / 1000) });
   };
   let sweeping = false;
   let lastPricePoll = 0;

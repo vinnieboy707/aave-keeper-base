@@ -27,6 +27,7 @@ tag = "v1"
 new_sqlite_classes = ["BrainState"]
 
 [triggers]
+# Every 5 minutes: keeper heartbeat check only (dead-man alert within 10 minutes).
 # Every 15 minutes: brain tick (watch read, foresight, shadow ledger) and keeper heartbeat check.
 # Hourly at minute 7: the same plus the relay liveness check.
-crons = ["*/15 * * * *", "7 * * * *"]
+crons = ["*/5 * * * *", "*/15 * * * *", "7 * * * *"]

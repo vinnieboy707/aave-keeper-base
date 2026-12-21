@@ -8,6 +8,25 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+
+## 2026-12-21 - 24/7 hardening: Cloud Brain heartbeat, 10-minute dead-man and no restart cutoff (spec version 37)
+
+spec-version: 37
+spec-sha256: dfc3d381a70965b7124cee927ad9263965a5b508697519ac6f0285300bed8c8f
+
+- **Off-host heartbeat.** `src/brain-heartbeat.ts` posts `{at, state}` to Cloud Brain `POST /_heartbeat` with `BRAIN_TOKEN` in the Authorization header, throttled to `BRAIN_HEARTBEAT_MS` (default 120000 ms), non-blocking and non-throwing, with the token scrubbed from every log and status field. The keeper calls it from the same pass that writes its local heartbeat. Tests: `tests/brain-heartbeat.test.ts` red exit 1 (module missing), green 11 pass 0 fail against a fake fetch and fake clock; `tests/import-secrets.test.ts` carries `BRAIN_TOKEN`. No live Cloud Brain POST ran in this workspace.
+- **Dead-man window.** Cloud Brain adds a `*/5 * * * *` heartbeat-only cron beside the 15-minute brain tick and the hourly relay check; with the 300000 ms stale limit, an alert lands within 10 minutes of the last beat once the Worker is deployed. `cloud-brain/test/11-cron.test.ts` covers the new schedule. No deploy ran here (no `CLOUDFLARE_TOKEN`).
+- **Restart limit.** `deploy/systemd/keeper.service` uses `StartLimitIntervalSec=0` with `Restart=always`, so systemd does not stop restarting after 12 crashes in an hour. `docs/RUNBOOK.md` and `docs/TERMUX.md` state the off-host window and that it alerts but does not restart a dead phone.
+
+## 2026-12-21 - 1inch Business docs ingest, ONEINCH_API and read-only 1inch client (spec version 37)
+
+spec-version: 37
+spec-sha256: dfc3d381a70965b7124cee927ad9263965a5b508697519ac6f0285300bed8c8f
+
+- **Docs ingest.** Read-only ingest of the 1inch Business docs under `docs/research/1inch-business-docs-2026-12-21.md` and `docs/research/1inch-claims-2026-12-21.md`: 30 pages ingested, 0 FAILED, 60 claims with value, source URL and America/Los_Angeles read date. Compared chains: Ethereum 1, Base 8453 and Arbitrum One 42161 are supported by Classic Swap, Intent Swap (Fusion), Spot Price, Gas Price and Orderbook. Rate limits and plans are recorded as written, including the difference between the subscriptions table (Free 60 per minute) and the support article and troubleshooting FAQ (1 RPS). No paid call, no send, no key printed.
+- **Env name.** `ONEINCH_API` (Chenzo's exact spelling from his secret doc) is in `scripts/import-secrets.mjs`, `.env.example`, `docs/ENV-NAMES-2026-12-21.md`, `docs/KEYS.md`, `docs/NAMES.md`, `criticality.json` and the `AGENTS.md` integration registry. `tests/oneinch.test.ts` fails if the spelling drifts in any of those files or if the client reads another spelling.
+- **Read-only client.** `src/oneinch.ts` exposes `oneInchConfigFromEnv`, `createOneInchClient`, `quote` (`GET /swap/v6.1/{chainId}/quote`) and `spotPrices` (`GET /price/v1.1/{chainId}/{tokens}`) on chains 1, 8453 and 42161. Bearer header only, no key in the URL, 1 request per second pacing by default, named `OneInchError` failures with the key scrubbed, and no sign or send path. Tests: `tests/oneinch.test.ts` red exit 1 (module missing) then green 11 pass 0 fail, against a fake fetch and fake clock; `tests/import-secrets.test.ts` carries `ONEINCH_API` and stayed green. No live keyed call ran in this workspace.
+
 ## 2026-12-21 - History-scan indicators and winning-contract gaps (spec version 37)
 
 spec-version: 37
@@ -951,6 +970,7 @@ Evidence: `tests/hot-list.test.ts` (13 tests) and `tests/triggers.test.ts`; the
 send-path rule reads both trigger sources and fails on a send.
 spec-version: 16
 spec-sha256: d04009bce996a3e595ec82b09ee3bf8de5612886705a298c47f287ce9989ce06
+
 ## 2026-12-13 — the keeper can run on Ethereum mainnet, and refuses the wrong chain or the wrong key (spec version 16)
 
 spec-version: 16

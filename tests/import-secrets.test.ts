@@ -68,6 +68,8 @@ test('imports all keys from default ~/keys.txt into both env files at mode 600 a
     'OWNER_WALLET=0x1111111111111111111111111111111111111111 owner wallet',
     'UNKNOWN_SECRET_KEY=fake-unknown-555',
     'a line without a pair',
+    'ONEINCH_API=fake-oneinch-666',
+    'BRAIN_TOKEN=fake-brain-777',
   ]);
 
   const result = runImport(home);
@@ -77,6 +79,8 @@ test('imports all keys from default ~/keys.txt into both env files at mode 600 a
   assert.match(result.stdout, /^ADDED RENDER_API_KEY -> /m);
   assert.match(result.stdout, /^ADDED UNISWAP_API_KEY -> /m);
   assert.match(result.stdout, /^ADDED OWNER_WALLET -> /m);
+  assert.match(result.stdout, /^ADDED ONEINCH_API -> /m);
+  assert.match(result.stdout, /^ADDED BRAIN_TOKEN -> /m);
   assert.match(result.stdout, /^IGNORED UNKNOWN_SECRET_KEY \(line 6\): unrecognised name$/m);
   assert.match(result.stdout, /^IGNORED line 7: no KEY=value pair$/m);
   assertNoValue(result.output);
@@ -86,6 +90,8 @@ test('imports all keys from default ~/keys.txt into both env files at mode 600 a
   assert.match(secretsText, /^RELAY_KEEPER_TOKEN=fake-relay-222$/m);
   assert.match(secretsText, /^UNISWAP_API_KEY=fake-uniswap-444$/m);
   assert.match(secretsText, /^OWNER_WALLET=0x1111111111111111111111111111111111111111$/m);
+  assert.match(secretsText, /^ONEINCH_API=fake-oneinch-666$/m);
+  assert.match(secretsText, /^BRAIN_TOKEN=fake-brain-777$/m);
   assert.equal(secretsText.includes('RENDER_API_KEY'), false);
   assert.equal(secretsText.includes('UNKNOWN_SECRET_KEY'), false);
   assert.equal(readFileSync(cloudflare, 'utf8'), 'RENDER_API_KEY=fake-render-333\n');

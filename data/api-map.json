@@ -2919,6 +2919,140 @@
       ]
     },
     {
+      "path": "src/brain-heartbeat.ts",
+      "sha256": "acb4448477ba1ba099e5b58ecd533cd1fa03ad4a0e8d67f137e744fc681f769a",
+      "lines": 271,
+      "imports": [
+        {
+          "local": "redactSecrets",
+          "imported": "redactSecrets",
+          "from": "./logger.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/brain-heartbeat.ts",
+          "name": "brainConfigFromEnv",
+          "line": 100,
+          "params": [
+            {
+              "name": "env",
+              "type": "NodeJS.ProcessEnv",
+              "optional": true,
+              "default": "process.env"
+            }
+          ],
+          "returns": "BrainConfigResult",
+          "returnKeys": [
+            "config",
+            "enabled",
+            "reason"
+          ],
+          "complete": true,
+          "calls": [
+            "bounded",
+            "brainUrlOk",
+            "replace",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/brain-heartbeat.ts",
+          "name": "createBrainHeartbeat",
+          "line": 130,
+          "params": [
+            {
+              "name": "options",
+              "type": "BrainHeartbeatOptions",
+              "optional": false
+            }
+          ],
+          "returns": "BrainHeartbeatPublisher",
+          "returnKeys": [
+            "beat",
+            "flush",
+            "status"
+          ],
+          "complete": false,
+          "calls": [
+            "String",
+            "abort",
+            "clearTimeout",
+            "fetchImpl",
+            "finally",
+            "firstLine",
+            "info",
+            "join",
+            "kick",
+            "noteFailure",
+            "now",
+            "race",
+            "redactSecrets",
+            "scrub",
+            "send",
+            "setTimeout",
+            "slice",
+            "split",
+            "stringify",
+            "toISOString",
+            "warn"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/brain-heartbeat.ts",
+          "name": "brainHeartbeatFromEnv",
+          "line": 250,
+          "params": [
+            {
+              "name": "options",
+              "type": "{ version: string; chainId: number; dryRun: boolean; log: BrainLog; fetchImpl?: typeof fetch; now?: () => number }",
+              "optional": false
+            },
+            {
+              "name": "env",
+              "type": "NodeJS.ProcessEnv",
+              "optional": true,
+              "default": "process.env"
+            }
+          ],
+          "returns": "BrainHeartbeatPublisher",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "brainConfigFromEnv",
+            "createBrainHeartbeat",
+            "disabledBrainHeartbeat",
+            "info",
+            "trim",
+            "warn"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/bundle-preflight.ts",
       "sha256": "398ca58cf3255fd661b76f4ba53231e3c057ad731d5eba3b0971dda0f358ca55",
       "lines": 362,
@@ -11990,6 +12124,7 @@
             "scripts/loop.ts",
             "scripts/loops-check.ts",
             "scripts/make-a-trade.ts",
+            "scripts/oneinch.ts",
             "scripts/ops-apply.ts",
             "scripts/ops-monitor.ts",
             "scripts/path-scan.ts",
@@ -12578,8 +12713,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "ff96b7f1934af820c25a714e2de367625ea4e3bdb668a503dea94a9f67fffa7f",
-      "lines": 3845,
+      "sha256": "5fccebb211a7ef287fd38beeed46e50d5f2947f07e99d4acc187cdeff2594aff",
+      "lines": 3857,
       "imports": [
         {
           "local": "readFileSync",
@@ -13217,6 +13352,11 @@
           "from": "./alerts.js"
         },
         {
+          "local": "brainHeartbeatFromEnv",
+          "imported": "brainHeartbeatFromEnv",
+          "from": "./brain-heartbeat.js"
+        },
+        {
           "local": "buildKeeperMessage",
           "imported": "buildKeeperMessage",
           "from": "./webhook.js"
@@ -13511,7 +13651,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 277,
+          "line": 278,
           "params": [
             {
               "name": "cfg",
@@ -13582,6 +13722,7 @@
             "beat",
             "bidFor",
             "blind",
+            "brainHeartbeatFromEnv",
             "broadcast",
             "buildAttemptContext",
             "buildDependencies",
@@ -15085,6 +15226,7 @@
             "src/chain.ts",
             "src/hot-list.ts",
             "src/keeper.ts",
+            "src/oneinch.ts",
             "src/replay-loop.ts"
           ]
         },
@@ -16265,6 +16407,121 @@
           },
           "refusals": [],
           "callers": []
+        }
+      ]
+    },
+    {
+      "path": "src/oneinch.ts",
+      "sha256": "09a009c7d022fc401bb811ca8dd9b0083f058905045fec0272bbc1f8e092d6db",
+      "lines": 302,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/oneinch.ts",
+          "name": "oneInchConfigFromEnv",
+          "line": 118,
+          "params": [
+            {
+              "name": "env",
+              "type": "NodeJS.ProcessEnv",
+              "optional": true,
+              "default": "process.env"
+            }
+          ],
+          "returns": "OneInchConfig",
+          "returnKeys": [
+            "apiKey"
+          ],
+          "complete": true,
+          "calls": [
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "missing_key"
+          ],
+          "callers": [
+            "scripts/oneinch.ts"
+          ]
+        },
+        {
+          "module": "src/oneinch.ts",
+          "name": "createOneInchClient",
+          "line": 166,
+          "params": [
+            {
+              "name": "config",
+              "type": "OneInchConfig",
+              "optional": false
+            },
+            {
+              "name": "deps",
+              "type": "OneInchDeps",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "OneInchClient",
+          "returnKeys": [
+            "amount",
+            "chainId",
+            "dst",
+            "dstAmount",
+            "prices",
+            "quote",
+            "spotPrices",
+            "src"
+          ],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "String",
+            "abort",
+            "clearTimeout",
+            "doFetch",
+            "entries",
+            "get",
+            "getJson",
+            "join",
+            "json",
+            "max",
+            "now",
+            "pace",
+            "parsePositive",
+            "recordOf",
+            "replace",
+            "requireChain",
+            "scrub",
+            "set",
+            "setTimeout",
+            "sleep",
+            "slice",
+            "split",
+            "test",
+            "text",
+            "toLowerCase",
+            "toString",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "bad_body",
+            "bad_input",
+            "http_status",
+            "missing_key",
+            "network"
+          ],
+          "callers": [
+            "scripts/oneinch.ts"
+          ]
         }
       ]
     },
@@ -18477,6 +18734,7 @@
             "scripts/verify-contract.ts",
             "src/alerts.ts",
             "src/borrowers.ts",
+            "src/brain-heartbeat.ts",
             "src/chain.ts",
             "src/fatal.ts",
             "src/hub-loop.ts",
@@ -24848,6 +25106,7 @@
             "scripts/debt-loop.ts",
             "scripts/finish-mainnet.ts",
             "scripts/keeper-command.ts",
+            "scripts/oneinch.ts",
             "scripts/status.ts",
             "scripts/verify-contract.ts",
             "src/config.ts"
@@ -33006,6 +33265,44 @@
           "local": "tokenSymbolBytes32Abi",
           "imported": "tokenSymbolBytes32Abi",
           "from": "../src/chain-paths.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/oneinch.ts",
+      "sha256": "60a6bf21d18291e92917ae766ce94aef2fdd7e256ee55909a3d992eaa0fe9a53",
+      "lines": 105,
+      "imports": [
+        {
+          "local": "loadEnvLayers",
+          "imported": "loadEnvLayers",
+          "from": "../src/secrets.js"
+        },
+        {
+          "local": "ONEINCH_CHAINS",
+          "imported": "ONEINCH_CHAINS",
+          "from": "../src/oneinch.js"
+        },
+        {
+          "local": "OneInchError",
+          "imported": "OneInchError",
+          "from": "../src/oneinch.js"
+        },
+        {
+          "local": "createOneInchClient",
+          "imported": "createOneInchClient",
+          "from": "../src/oneinch.js"
+        },
+        {
+          "local": "oneInchConfigFromEnv",
+          "imported": "oneInchConfigFromEnv",
+          "from": "../src/oneinch.js"
+        },
+        {
+          "local": "OneInchErrorCode",
+          "imported": "OneInchErrorCode",
+          "from": "../src/oneinch.js"
         }
       ],
       "functions": []

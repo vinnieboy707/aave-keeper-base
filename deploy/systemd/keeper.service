@@ -4,9 +4,10 @@ Description=Aave V3 liquidation keeper on Base (dry-run unless DRY_RUN=false)
 Documentation=file:///srv/keeper/docs/RUNBOOK.md
 After=network-online.target
 Wants=network-online.target
-# A keeper that dies twelve times in an hour is a page, not a background hum.
-StartLimitIntervalSec=3600
-StartLimitBurst=12
+# Never stop restarting because of a start-rate limit: a keeper that is down
+# while a liquidation window passes is the expensive failure. Repeated crashes
+# stay visible through the audit chain, the log and the alerts.
+StartLimitIntervalSec=0
 
 [Service]
 Type=simple

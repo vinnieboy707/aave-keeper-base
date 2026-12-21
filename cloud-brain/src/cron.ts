@@ -1,7 +1,9 @@
 /**
  * Cron schedule routing for the Cloud Brain Worker.
  *
- * Two schedules:
+ * Three schedules:
+ *  - every 5 minutes (FIVE_MIN_HEARTBEAT_CRON): keeper heartbeat check only, so
+ *    a dead keeper alerts within 10 minutes (5-minute stale limit + schedule).
  *  - every 15 minutes (QUARTER_HOURLY_CRON): brain tick + keeper heartbeat check.
  *  - hourly at minute 7 (HOURLY_RELAY_CRON): brain tick + keeper heartbeat check + relay check.
  * An unknown expression is refused loudly and runs only the safe heartbeat check.
@@ -11,6 +13,7 @@ import { checkKeeperHeartbeat, checkRelay, type KeeperHeartbeatCheck, type Relay
 import { redactText } from './redact.js';
 import type { Env, ReadResult, Storage, WatchSnapshot } from './types.js';
 
+export const FIVE_MIN_HEARTBEAT_CRON = '*/5 * * * *';
 export const QUARTER_HOURLY_CRON = '*/15 * * * *';
 export const HOURLY_RELAY_CRON = '7 * * * *';
 export const CRON_LAST_KEY = 'cron:last';
@@ -45,6 +48,7 @@ export function cronTasksFor(expression: string | undefined): CronTaskPlan {
   const expr = typeof expression === 'string' && expression.trim() !== '' ? expression.trim() : QUARTER_HOURLY_CRON;
   if (expr === HOURLY_RELAY_CRON) return { recognized: true, brainTick: true, heartbeat: true, relay: true };
   if (expr === QUARTER_HOURLY_CRON) return { recognized: true, brainTick: true, heartbeat: true, relay: false };
+  if (expr === FIVE_MIN_HEARTBEAT_CRON) return { recognized: true, brainTick: false, heartbeat: true, relay: false };
   return { recognized: false, brainTick: false, heartbeat: true, relay: false };
 }
 
