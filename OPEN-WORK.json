@@ -1870,6 +1870,27 @@
       "proof": "Audit written and linked; every check has a file:line result; mismatches M1-M5 listed; two Arbitrum candidates named; read-only, no deploy, no send, no key read"
     },
     {
+      "id": "m244-audit-refusal-guards-on-every-money-send-pa",
+      "title": "m244 audit refusal guards on every money send path",
+      "state": "done",
+      "opened": "2026-12-21T17:19:37Z",
+      "next": "Chenzo to decide zero-margin/zero-floor rule, default-send owner calls and owner-call cap; then fix F1-F18",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T17:33:56Z",
+          "note": "freebuff: claimed m244 refusal-guard audit; read-only read of send paths started"
+        },
+        {
+          "at": "2026-12-21T17:42:41Z",
+          "note": "freebuff: wrote read-only refusal-guards audit report and INDEX row; 18 findings with file:line and smallest fix; guard test map included"
+        }
+      ],
+      "closed": "2026-12-21T17:42:41Z",
+      "proof": "report docs/audit/refusal-guards-2026-12-21.md committed; read-only, no send, no key read, no policy change"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -2450,28 +2471,6 @@
         "branch": "main",
         "at": "2026-12-20T18:52:32Z",
         "expires": "2026-12-20T22:52:32Z"
-      }
-    },
-    {
-      "id": "m244-audit-refusal-guards-on-every-money-send-pa",
-      "title": "m244 audit refusal guards on every money send path",
-      "state": "open",
-      "opened": "2026-12-21T17:19:37Z",
-      "next": "write docs/audit/refusal-guards-2026-12-21.md and add INDEX row",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-21T17:33:56Z",
-          "note": "freebuff: claimed m244 refusal-guard audit; read-only read of send paths started"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-21T17:33:56Z",
-        "expires": "2026-12-21T21:33:56Z"
       }
     }
   ]
