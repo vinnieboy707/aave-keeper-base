@@ -151,6 +151,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [docs/API-CLIENTS.md](API-CLIENTS.md) | Normative | Every API capability from inventory section A: the used clients with recorded endpoint shapes and tests, plus the FAILED rows with the missing document or key named |
 | [docs/PAIR-ALIGNMENT.md](PAIR-ALIGNMENT.md) | Normative | Pair alignment per chain: 27 live-read Arbitrum pairs, USDbC dropped, weETH/WETH 0.05% pending on mainnet and Base, and the same-chain flash-lender rule |
 | [docs/audit/CLOSURE-2026-12-21.md](audit/CLOSURE-2026-12-21.md) | Normative | The 2026-12-21 closure pass: closed inventory ranks, the universal executor, API closures, pair alignment, check exit codes and the exact needs-Chenzo list |
+| [docs/LOG-ACCOUNTABILITY.md](LOG-ACCOUNTABILITY.md) | Normative | Error-log accountability: every Supabase log table with writer, checker, schedule, fix loop and LIVE/PARTIAL/NOT BUILT evidence, plus `known_issues`, `vp_reports` and the Solomon feedback link |
 
 ## Runtime records (not documentation)
 
