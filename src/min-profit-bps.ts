@@ -11,8 +11,12 @@
  *   a route that only repays the loan (profit 0) then passes. Zero disables the
  *   positive-profit guard, so 1 bps is the safe target, not 0.
  *
- * Source: Chenzo, 2026-12-17 22:29 PT. This module builds and checks the call;
- * it does not sign or send. `scripts/set-min-profit-bps.ts` is the owner step.
+ * Source status (m248, 2026-12-21): the 1 bps target is an operator assumption
+ * recorded in this repository only. No source URL or stored message exists, so
+ * no link is cited. Date: 2026-12-17 22:29 PT.
+ *
+ * This module builds and checks the call; it does not sign or send.
+ * `scripts/set-min-profit-bps.ts` is the owner step.
  */
 import { encodeFunctionData, getAddress, isAddress, parseAbi, type Address, type Hex } from 'viem';
 

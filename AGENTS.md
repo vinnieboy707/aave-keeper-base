@@ -61,7 +61,9 @@ This repo holds a money path and keeper code. The long form of each rule is in
   fill counts, and the tables are named, not guessed.
 - **R4 measured-edge** applies to a route, a probe size or a fee line.
 - **R7 profit-and-positions** applies to a profit, a PnL total or a break-even.
-- **The dollar profit floor (m122, Chenzo, 2026-12-17 22:29 PT).** "Sety floor as low
+- **The dollar profit floor (m122, Chenzo, 2026-12-17 22:29 PT).** Operator
+  assumption dated 2026-12-17 22:29 PT; no source URL or stored message exists,
+  so no link is cited (checked 2026-12-21). "Sety floor as low
   as possible just to cover gas and make 1 cent". The keeper floor is a true
   dollar floor: net after gas must be at least gas cost + `minProfitOverGasUsd`,
   which defaults to 0.01 USD in `policy.json` (env override

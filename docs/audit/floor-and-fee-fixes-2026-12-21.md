@@ -44,9 +44,17 @@ The red runs were made with a temporary script that changed one guarded string o
 
 Full gates on the final tree: `npm run verify` exited **0** — unit suite `npm test` 2103 tests, 2103 pass, 0 fail; `test:relay` 15 pass, 0 fail; `test:contract` 16 pass, 0 fail; all remaining verify gates pass. The separate full suite run `npm test` exited **0** — 2103 tests, 2103 pass, 0 fail (206,880 ms).
 
-## Still open
+## m248 closure (2026-12-21)
 
-- F1 and F2 from the m245 audit remain unlinked historical owner instructions (0.01 USD gas-over-profit margin, 1 bps target). No value or floor was changed here; the audit's failed-source status for the missing instruction URL is unchanged.
+Task m248 closes the four items that were still open at the end of m245b. Base commit at claim: `09b428e`. No transaction was sent, no key was read, no owner parameter changed and no deploy was touched.
+
+| Item | Closure | Fix commit | Test and red/green proof |
+| --- | --- | --- | --- |
+| F1/F2 | Closed as operator assumptions with no source URL. F1 (0.01 USD over gas) and F2 (1 bps owner target) are marked operator assumptions dated 2026-12-17 22:29 PT in the audit doc, `AGENTS.md`, `docs/POLICY.md`, `docs/GLOSSARY.md`, `src/profit-floor.ts` and `src/min-profit-bps.ts`. No link was invented; the docs say no source URL or stored message exists. | see the F1/F2 commit on this branch | `tests/floor-fee-sources.test.ts` F1/F2 test; red and green runs in the commit note |
+
+## Still open after m245b (history)
+
+- F1 and F2 from the m245 audit were unlinked historical owner instructions (0.01 USD gas-over-profit margin, 1 bps target). Closed in m248 as operator assumptions with no source URL.
 - U4 Base has no separate Base deployment measurement. It cites the shared owner-approved 0.005 ETH floor of 2026-12-13 and the chain-1 measurement at block 26,623,749; it is not a Base-specific gas read.
 - U5 Arbitrum deploy floor remains an explicit placeholder until the universal contract deploys on Arbitrum; re-measure and replace after deploy.
 - U9 records one allowed Ethereum pool (cbBTC/WETH 1%, `0xce1790BB9f2327525d5e99B2C2b92EB5a486c6f8`) with `liquidity: 0` at block 26,680,818. Its `fee()` is 10,000 and matches the label, but the pool had no liquidity at that block. No allowed path was removed here.

@@ -9,6 +9,10 @@
  * margin is `DEFAULT_MIN_PROFIT_OVER_GAS_USD` = 0.01 USD in policy.json as
  * `minProfitOverGasUsd`, overridable with `MIN_PROFIT_OVER_GAS_USD`.
  *
+ * Source status (m248, 2026-12-21): this is an operator assumption recorded in
+ * this repository only. No source URL or stored message exists, so no link is
+ * cited. Date: 2026-12-17 22:29 PT.
+ *
  * Every floor check (policy, sizing, fee bid, tip share, bundle, payout) calls
  * this module so they cannot drift apart.
  */

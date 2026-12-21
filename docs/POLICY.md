@@ -34,6 +34,10 @@ defaults silently — a policy file that cannot be fully parsed is fatal.
 
 ### The dollar profit floor (Chenzo, 2026-12-17 22:29 PT)
 
+Status (m248, 2026-12-21): **operator assumption**. No source URL or stored
+message exists for the instruction, so no link is cited; the rule is recorded in
+this repository only and dated 2026-12-17 22:29 PT.
+
 Chenzo's instruction, 2026-12-17 22:29 PT: "Sety floor as low as possible just to
 cover gas and make 1 cent".
 
@@ -53,7 +57,9 @@ On 2026-12-18 the live mainnet FlashLiquidator
 The contract source (`contracts/FlashLiquidator.sol`) accepts
 `setMinProfitBps(0)` but makes `_profitFloor` return 0, so a route that only
 repays the loan (profit 0) passes. **`setMinProfitBps(1)` is the safe target**: it
-is the lowest non-zero value and keeps the on-chain positive-profit check;
+is the lowest non-zero value and keeps the on-chain positive-profit check; the
+1 bps target is an operator assumption recorded in this repository only and dated
+2026-12-17 22:29 PT, with no source URL (checked 2026-12-21);
 `RepayShortfall` still forbids a loss. The owner-only script
 `scripts/set-min-profit-bps.ts` enforces this plan:
 

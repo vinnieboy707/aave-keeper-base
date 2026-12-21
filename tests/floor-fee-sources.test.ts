@@ -506,6 +506,33 @@ test('U10 Arbitrum venue fee scan covers the allowed-path hops with block, host,
   assert.ok(flash.includes('2026-12-21 11:21:54 PST'));
 });
 
+test('F1/F2 owner instructions are marked operator assumptions and no source URL is invented', () => {
+  const audit = read('docs/audit/floor-and-fee-numbers-vs-source-2026-12-21.md');
+  assert.ok(audit.includes('OPERATOR ASSUMPTION (F1, closed 2026-12-21)'));
+  assert.ok(audit.includes('OPERATOR ASSUMPTION (F2, closed 2026-12-21)'));
+  assert.ok(audit.includes('Closed 2026-12-21 as an operator assumption'));
+  assert.ok(audit.includes('no source URL exists'));
+  assert.equal(audit.includes('**FAILED SOURCE (F1).**'), false);
+  assert.equal(audit.includes('**FAILED SOURCE (F2)'), false);
+
+  const fixes = read('docs/audit/floor-and-fee-fixes-2026-12-21.md');
+  assert.ok(fixes.includes('Closed as operator assumptions with no source URL'));
+  assert.ok(fixes.includes('No link was invented; the docs say no source URL or stored message exists'));
+
+  for (const file of ['src/profit-floor.ts', 'src/min-profit-bps.ts']) {
+    const text = read(file);
+    assert.ok(text.includes('operator assumption'), `${file} must mark the rule an operator assumption`);
+    assert.ok(text.includes('No source URL or stored message exists'), `${file} must say no source exists`);
+    assert.equal(/https?:\/\//.test(text), false, `${file} must not invent a source URL`);
+  }
+  const agents = read('AGENTS.md');
+  assert.ok(agents.includes('Operator\n  assumption dated 2026-12-17 22:29 PT; no source URL or stored message exists'));
+  const policy = read('docs/POLICY.md');
+  assert.ok(policy.includes('**operator assumption**. No source URL or stored\nmessage exists'));
+  const glossary = read('docs/GLOSSARY.md');
+  assert.ok(glossary.includes('operator assumption dated 2026-12-17 22:29 PT with no source URL'));
+});
+
 test('AGENTS.md source register carries every new value with source, block/window and California read time', () => {
   const agents = read('AGENTS.md');
   for (const needle of [
