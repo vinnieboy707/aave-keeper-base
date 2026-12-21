@@ -147,6 +147,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [docs/audit/contract-verify-plan-2026-12-20.md](audit/contract-verify-plan-2026-12-20.md) | Normative | Part 3 contract verification preparation: live runtime reads and hashes at Ethereum block 26,674,389 and Arbitrum block 535,178,009, pinned solc 0.8.26 optimizer 200 comparison with and without metadata, mainnet FlashLiquidator exact match after immutable fill and Arbitrum RouteExecutor no match (13,436 against 23,442 bytes, first diff offset 2, live solc 0.8.24 four-argument build), deploy transactions and decoded constructor args, exact forge verify-contract commands not run, and the verdict not to publish current source for the Arbitrum address |
 
 | [docs/audit/CODEBASE-INVENTORY-2026-12-21.md](audit/CODEBASE-INVENTORY-2026-12-21.md) | Normative | The 2026-12-21 read-only codebase inventory: every component grouped, status with evidence, command exit codes, gap list ranked by money impact, and vocabulary; machine form in `data/codebase-inventory-2026-12-21.json` |
+| [docs/UNIVERSAL-EXECUTOR.md](UNIVERSAL-EXECUTOR.md) | Normative | The universal executor: one entry call for lender choice from the contract registry, Aave liquidation, swap and arbitrage legs, target and selector allowlist, deploy and verify preparation, and the local and three-chain fork test proof |
 
 ## Runtime records (not documentation)
 

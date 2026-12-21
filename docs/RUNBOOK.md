@@ -654,3 +654,18 @@ The docs gate requires every `package.json` script name to appear in this runboo
 `secrets:import`, `set:min-profit-bps`, `set:operator`, `status:page`, `supabase:check`, `supabase:sync`, `terminal:pickup`, `test:audit`,
 `test:balance`, `test:contract`, `test:empty`, `test:mutation`, `test:red`, `test:relay`,
 `time:chain-paths`, `typecheck`, `universe`, `verify:chains`, `watch`, `watch:mainnet`.
+
+## Universal executor deploy and verify
+
+`contracts/UniversalExecutor.sol` is prepared for all three chains. These
+commands are preflight or verify only until an owner approves a deploy. No key
+value is printed.
+
+```bash
+CHAIN_ID=1 npm run deploy:universal
+CHAIN_ID=1 npm run deploy:universal -- --confirm
+CHAIN_ID=1 npm run verify:universal -- --address <deployed address>
+```
+
+See [UNIVERSAL-EXECUTOR.md](UNIVERSAL-EXECUTOR.md) for the contract behaviour,
+owner setup and test proof.
