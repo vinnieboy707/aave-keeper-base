@@ -57,6 +57,8 @@
     "check:secrets": "tsx scripts/secrets-check.ts",
     "check:layout": "node scripts/layout-check.mjs",
     "check:docs": "node scripts/docs-check.mjs",
+    "check:swallowed-errors": "node scripts/check-swallowed-errors.mjs",
+    "check:posture": "node scripts/posture.mjs",
     "check:fleet": "node scripts/fleet-check.mjs",
     "check:index": "node scripts/index-check.mjs",
     "check:queue-floor": "node scripts/queue-floor-check.mjs",

@@ -669,3 +669,8 @@ CHAIN_ID=1 npm run verify:universal -- --address <deployed address>
 
 See [UNIVERSAL-EXECUTOR.md](UNIVERSAL-EXECUTOR.md) for the contract behaviour,
 owner setup and test proof.
+
+## Posture and swallowed errors
+
+- `npm run check:posture` runs every gate, records the peak score in `state/posture.json` and exits 1 on any drop.
+- `npm run check:swallowed-errors` fails on an empty catch or silent fallback with no action and no `strict:` reason.

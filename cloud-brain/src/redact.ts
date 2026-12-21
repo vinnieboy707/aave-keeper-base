@@ -77,7 +77,7 @@ export function urlSecrets(text: string): string[] {
         }
       }
     } catch {
-      /* malformed URL: no extra values */
+      // strict: malformed URL yields no extra secret values; the URL host is still redacted above
     }
   }
   return out;

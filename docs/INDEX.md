@@ -151,6 +151,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [docs/API-CLIENTS.md](API-CLIENTS.md) | Normative | Every API capability from inventory section A: the used clients with recorded endpoint shapes and tests, plus the FAILED rows with the missing document or key named |
 | [docs/PAIR-ALIGNMENT.md](PAIR-ALIGNMENT.md) | Normative | Pair alignment per chain: 27 live-read Arbitrum pairs, USDbC dropped, weETH/WETH 0.05% pending on mainnet and Base, and the same-chain flash-lender rule |
 | [docs/audit/CLOSURE-2026-12-21.md](audit/CLOSURE-2026-12-21.md) | Normative | The 2026-12-21 closure pass: closed inventory ranks, the universal executor, API closures, pair alignment, check exit codes and the exact needs-Chenzo list |
+| [docs/POSTURE.md](POSTURE.md) | Normative | Posture drift monitor: peak score, drop alert, self-repair ladder, merge/deploy refusal and swallowed-error check |
 | [docs/policies/REGISTER.md](policies/REGISTER.md) | Normative | Policy, AGENTS.md and 40-term vocabulary register with live values, source, date, guarding test and file |
 | [docs/policies/RED-PROOF.md](policies/RED-PROOF.md) | Normative | Red-then-green proof for the policy, vocabulary and header guards, run in a scratch copy |
 | [docs/policies/HEADER-AUDIT.md](policies/HEADER-AUDIT.md) | Normative | Header and name claim audit, headerless baseline, overstated claims and fixes |
