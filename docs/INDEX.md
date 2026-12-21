@@ -21,6 +21,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [cloud-brain/README.md](../cloud-brain/README.md) | Normative | The Cloud Brain Worker: required secrets, deploy blockers, the read-only preflight, the deploy check and the test counts |
 | [cloud-brain/VERIFY.md](../cloud-brain/VERIFY.md) | Normative | The Cloud Brain verification record: the m182 token shape guard, m179 link redaction and earlier m166 shield and m164 preflight records, with test counts, mutation rules and scratch red proofs |
 | [SCHEMAS.md](SCHEMAS.md) | Normative | Every Supabase table, column, key, index, view and retention rule for the keeper mirror and `public.fee_ledger`, with its source |
+| [docs/supabase-gap-2026-12-20.md](supabase-gap-2026-12-20.md) | Normative | Part 1 read-only Supabase gap survey stopped by the missing service key: read time in America/Los_Angeles, exact checks and query, every expected table per repo, writers and no-writer tables, edge function wiring, recorded deployment artifacts, and all live cells NOT QUERIED |
 | [LOOP.md](LOOP.md) | Normative | The shared event log and instruction feed: the rows this keeper writes, when, and what it reads back |
 | [SELF-REPAIR.md](SELF-REPAIR.md) | Normative | The keeper's own health as five rules: each trigger, action, off switch and test name, every refusal, and the four blocked items |
 | [CI.md](CI.md) | Normative | What GitHub actually did: zero successful runs ever, a job created that no runner takes, the self-hosted runner install, and the gate that needs no GitHub |

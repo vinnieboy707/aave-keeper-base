@@ -1671,6 +1671,23 @@
       "proof": "8/10 source pages ingested with text, 2 FAILED with reasons, 1 malformed URL FAILED 404, 81 labelled claim rows, README verdicts per source, dRPC Solana line added without any key"
     },
     {
+      "id": "supabase-gap-survey-and-log-agent-2026-12-20",
+      "title": "Supabase gap survey and log agent (2026-12-20)",
+      "state": "done",
+      "opened": "2026-12-21T01:57:48Z",
+      "next": "Chenzo saves SUPABASE_SERVICE_ROLE_KEY or SUPABASE_SECRET_KEY in Settings -> Project settings -> Secrets; then resume Part 2 schema and edge-function wiring, then Part 3 log agent.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T02:10:01Z",
+          "note": "freebuff: Wrote read-only Supabase gap survey docs/supabase-gap-2026-12-20.md and Part 1 guard tests/supabase-gap.test.ts; stopped before Parts 2 and 3 because no Supabase service key is in the workspace."
+        }
+      ],
+      "closed": "2026-12-21T02:10:01Z",
+      "proof": "Part 1 only: read time 2026-12-20 18:04:32 PST, unauthenticated probe HTTP 401, live existence and deployment NOT QUERIED, Parts 2 and 3 not started."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
