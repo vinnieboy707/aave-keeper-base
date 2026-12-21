@@ -295,7 +295,7 @@
         }
       ],
       "closed": "2026-12-19T15:24:15Z",
-      "proof": "Both m162 holes fixed; bare-key RPC and link-secret tests red in scratch copy /tmp/m166-redproof at 07:07:18 PST and R1 link test red at 07:07:58\u201307:07:59 PST with restored sha256; scratch green 16/16 at 07:09:08\u201307:09:10 PST; brain:verify 89 pass 26/26 rules; verify exit 0 on final tree; npm test 1844/1844 pass; no deploy, no key read, no transaction, no DB write"
+      "proof": "Both m162 holes fixed; bare-key RPC and link-secret tests red in scratch copy /tmp/m166-redproof at 07:07:18 PST and R1 link test red at 07:07:58–07:07:59 PST with restored sha256; scratch green 16/16 at 07:09:08–07:09:10 PST; brain:verify 89 pass 26/26 rules; verify exit 0 on final tree; npm test 1844/1844 pass; no deploy, no key read, no transaction, no DB write"
     },
     {
       "id": "m170-docs-index-cloud-brain-deploy-audit-links-a",
@@ -655,7 +655,7 @@
       "title": "m185: wire weETH/WETH 0.05% deeper-pool selector into keeper behind off-by-default flag with red/green proof",
       "state": "done",
       "opened": "2026-12-19T19:48:16Z",
-      "next": "Rebase on current origin/main and push; after the owner allows weETH \u2192 WETH, 0.05% on chain 1, Chenzo sets WEETH_DEEPER_POOL=true",
+      "next": "Rebase on current origin/main and push; after the owner allows weETH → WETH, 0.05% on chain 1, Chenzo sets WEETH_DEEPER_POOL=true",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -665,7 +665,7 @@
         },
         {
           "at": "2026-12-19T20:17:56Z",
-          "note": "freebuff: Added weETH \u2192 WETH, 0.05% to SWAP_PATHS behind WEETH_DEEPER_POOL default false; PathAllowlist per-account selector using the e6e67a3 rule with refusal when not allowed; MarketReader, keeper and execute use the chosen path; spec version 36; fake-chain flash/market/config/venues tests, red then green proof, docs and status page updated, canonical watch output refreshed read-only"
+          "note": "freebuff: Added weETH → WETH, 0.05% to SWAP_PATHS behind WEETH_DEEPER_POOL default false; PathAllowlist per-account selector using the e6e67a3 rule with refusal when not allowed; MarketReader, keeper and execute use the chosen path; spec version 36; fake-chain flash/market/config/venues tests, red then green proof, docs and status page updated, canonical watch output refreshed read-only"
         }
       ],
       "closed": "2026-12-19T20:17:56Z",
@@ -1647,7 +1647,7 @@
         },
         {
           "at": "2026-12-21T01:43:03Z",
-          "note": "freebuff: Follow-up cleanup on the same item: removed unused export and added strict markers in price-shock script, synced strictness baseline (testDoubles 31\u219233, reviewedDegradations 205\u2192207) and integrity map for the new module; corrected prior npm test claim"
+          "note": "freebuff: Follow-up cleanup on the same item: removed unused export and added strict markers in price-shock script, synced strictness baseline (testDoubles 31→33, reviewedDegradations 205→207) and integrity map for the new module; corrected prior npm test claim"
         }
       ],
       "closed": "2026-12-21T01:43:03Z",
@@ -1769,6 +1769,23 @@
       "proof": "npm run verify exit 0; mainnet fork 19/19; forge build 0 warnings; forge lint 0 warnings; per-guard red then green proofs recorded in docs/audit/lender-expansion-audit-2026-12-21.md"
     },
     {
+      "id": "history-scan-indicators-and-winning-contract-tra",
+      "title": "history-scan-indicators-and-winning-contract-traits",
+      "state": "done",
+      "opened": "2026-12-21T10:05:26Z",
+      "next": "Build the ranked gap list: batch liquidations in one bundle, coinbase bribe from profit with measured bid cap, on-chain retry, multi-provider liquidation funding, multi-router cascade; read the Supabase ledger once a key is available to fill real win/loss outcome columns.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T11:03:27Z",
+          "note": "freebuff: Added history-indicators script and test with proven red then green, winning-contracts-scan script with two mainnet scans, tracked crossing fixture, audit doc, INDEX, RUNBOOK, criticality, api-map and CHANGELOG updates; full npm run verify exit 0."
+        }
+      ],
+      "closed": "2026-12-21T11:03:27Z",
+      "proof": "npm run verify exit 0; indicator output data/discovery/history-indicators-2026-12-21.json; winner scans data/discovery/winning-contracts-2026-12-21.json and -busy.json"
+    },
+    {
       "id": "mainnet-readiness-fresh-40-check-proof-live-sour",
       "title": "Mainnet readiness: fresh 40-check proof, live-source gap and cap-error estimate guard",
       "state": "done",
@@ -1788,6 +1805,27 @@
       ],
       "closed": "2026-12-21T10:23:32Z",
       "proof": "Readiness proven fresh at 35/40 with five Chenzo-only key rows; estimate-row cap guard fixed red then green; docs and audit written; verify exit 0"
+    },
+    {
+      "id": "1inch-business-docs-ingest-oneinch-api-name-and-",
+      "title": "1inch Business docs ingest, ONEINCH_API name and read-only 1inch client",
+      "state": "done",
+      "opened": "2026-12-21T10:17:42Z",
+      "next": "Deploy Cloud Brain with npm run brain:deploy, set BRAIN_TOKEN on the keeper host, enable keeper.service at boot, and add a second host for full-host-outage failover.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T10:17:57Z",
+          "note": "freebuff: Claimed the 1inch Business docs ingest, ONEINCH_API env name and read-only client work"
+        },
+        {
+          "at": "2026-12-21T11:15:40Z",
+          "note": "freebuff: Ingested the 1inch Business docs (30 pages, 0 FAILED, 60 claims), added ONEINCH_API and the read-only 1inch quote/spot client with 11 tests; added the off-host Cloud Brain heartbeat (BRAIN_TOKEN, 120 s throttle), a 5-minute heartbeat-only Cloud Brain cron for a 10-minute dead-man alert, and removed the systemd keeper start-rate cutoff so it keeps restarting."
+        }
+      ],
+      "closed": "2026-12-21T11:15:40Z",
+      "proof": "npm run verify exit 0 at 2026-12-21; tests/brain-heartbeat.test.ts 11/11 green; cloud-brain/test/11-cron.test.ts 9/9 green"
     },
     {
       "id": "universal-contract-one-source-for-liquidation-18",
@@ -2394,42 +2432,26 @@
       }
     },
     {
-      "id": "history-scan-indicators-and-winning-contract-tra",
-      "title": "history-scan-indicators-and-winning-contract-traits",
-      "state": "done",
-      "opened": "2026-12-21T10:05:26Z",
-      "next": "Build the ranked gap list: batch liquidations in one bundle, coinbase bribe from profit with measured bid cap, on-chain retry, multi-provider liquidation funding, multi-router cascade; read the Supabase ledger once a key is available to fill real win/loss outcome columns.",
+      "id": "m243-universal-deploy-plan-vs-source-audit",
+      "title": "m243 universal deploy plan vs source audit",
+      "state": "open",
+      "opened": "2026-12-21T17:07:36Z",
+      "next": "write docs/audit/universal-deploy-plan-vs-source-2026-12-21.md, link it from docs/INDEX.md, commit and push",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
-          "at": "2026-12-21T11:03:27Z",
-          "note": "freebuff: Added history-indicators script and test with proven red then green, winning-contracts-scan script with two mainnet scans, tracked crossing fixture, audit doc, INDEX, RUNBOOK, criticality, api-map and CHANGELOG updates; full npm run verify exit 0."
+          "at": "2026-12-21T17:07:44Z",
+          "note": "freebuff: chore: claim the m243 read-only audit of docs/UNIVERSAL-DEPLOY-PLAN.md against contracts/FlashLiquidator.sol (read-only; no deploy, no send, no key read)"
         }
       ],
-      "closed": "2026-12-21T11:03:27Z",
-      "proof": "npm run verify exit 0; indicator output data/discovery/history-indicators-2026-12-21.json; winner scans data/discovery/winning-contracts-2026-12-21.json and -busy.json"
-    },
-    {
-      "id": "1inch-business-docs-ingest-oneinch-api-name-and-",
-      "title": "1inch Business docs ingest, ONEINCH_API name and read-only 1inch client",
-      "state": "done",
-      "opened": "2026-12-21T10:17:42Z",
-      "next": "Deploy Cloud Brain with npm run brain:deploy, set BRAIN_TOKEN on the keeper host, enable keeper.service at boot, and add a second host for full-host-outage failover.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-21T10:17:57Z",
-          "note": "freebuff: Claimed the 1inch Business docs ingest, ONEINCH_API env name and read-only client work"
-        },
-        {
-          "at": "2026-12-21T11:15:40Z",
-          "note": "freebuff: Ingested the 1inch Business docs (30 pages, 0 FAILED, 60 claims), added ONEINCH_API and the read-only 1inch quote/spot client with 11 tests; added the off-host Cloud Brain heartbeat (BRAIN_TOKEN, 120 s throttle), a 5-minute heartbeat-only Cloud Brain cron for a 10-minute dead-man alert, and removed the systemd keeper start-rate cutoff so it keeps restarting."
-        }
-      ],
-      "closed": "2026-12-21T11:15:40Z",
-      "proof": "npm run verify exit 0 at 2026-12-21; tests/brain-heartbeat.test.ts 11/11 green; cloud-brain/test/11-cron.test.ts 9/9 green"
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-21T17:07:44Z",
+        "expires": "2026-12-21T21:07:44Z"
+      }
     }
   ]
 }
