@@ -2709,14 +2709,18 @@
         {
           "at": "2026-12-21T23:32:12Z",
           "note": "freebuff: Fixed lint errors in scripts/status.mjs from the origin/main merge: no-regex-spaces and three unused Cloud Brain line variables"
+        },
+        {
+          "at": "2026-12-21T23:36:31Z",
+          "note": "freebuff: Omitted the superseded v3 address from the merged docs/audit/CODEBASE-INVENTORY-2026-12-21.md row so check:contract-address passes on the combined tree"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-21T23:32:12Z",
-        "expires": "2026-12-22T03:32:12Z"
+        "at": "2026-12-21T23:36:31Z",
+        "expires": "2026-12-22T03:36:31Z"
       }
     }
   ]
