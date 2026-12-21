@@ -12314,5 +12314,2676 @@
       "evidence": "npm run test:contract exit 0: 66 passed, 0 failed, 29 skipped (95 total); all 8 .fork.t.sol suites skipped without FORK_RPC_URL.",
       "chenzoOnly": false
     }
+  ],
+  "extended": {
+    "addedAt": "2026-12-21",
+    "request": "Chenzo: API capabilities, connections, all chains, venues, pairs",
+    "note": "Read-only additions. Existing components, counts, checks and gaps are unchanged. Any fact not found in code or docs is marked NOT RECORDED. No address or value was invented.",
+    "counts": {
+      "apiCapabilities": {
+        "total": 69,
+        "byStatus": {
+          "NOT USED": 9,
+          "INTEGRATED": 54,
+          "NAMED ONLY": 6
+        },
+        "byApi": {
+          "1inch API": 3,
+          "NodeCloud API": 1,
+          "NodeCore API": 1,
+          "Render API / hosting": 1,
+          "dRPC RPC hosts (base.drpc.org, eth.drpc.org)": 3,
+          "PublicNode RPC (ethereum/base/arbitrum publicnode)": 2,
+          "Tenderly gateway RPC": 2,
+          "Flashbots RPC + Flashbots/Titan bundle relays": 2,
+          "Other default RPC hosts (Blockmachine, Tatum, Blockreq, Daybreak, Blocktailor)": 2,
+          "Alchemy / QuickNode / paid RPC providers": 1,
+          "Etherscan V2 API": 5,
+          "Supabase REST (keeper mirror, loop, Cloud Brain memory)": 6,
+          "Supabase env on the laptop keeper": 1,
+          "Supabase project cgahfflzotplqsanetbb": 2,
+          "Cloudflare relay /keeper (honeycomb-relay.chronos707.workers.dev)": 3,
+          "Keeper webhook env pair on the phone": 1,
+          "Cloud Brain Worker (honeycomb-cloud-brain.chronos707.workers.dev)": 6,
+          "Cloudflare API (deploy token)": 1,
+          "Cloudflare KV KEEPER_KV + Durable Object BrainState": 2,
+          "ntfy alerts (ALERT_NTFY_URL, ALERT_NTFY_TOPIC, relay NTFY_TOPIC)": 2,
+          "Telegram alerts (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID)": 1,
+          "Generic alert webhook (ALERT_WEBHOOK_URL)": 1,
+          "Chronos hub ingest (HUB_INGEST_URL, HUB_DEVICE_KEY_FILE)": 2,
+          "CoinMarketCap API (COINMARKETCAP_API_KEY)": 1,
+          "CryptoCompare API (CRYPTOCOMPARE_API_KEY)": 1,
+          "OpenAI-compatible AI API (AI_API_KEY, AI_MODEL, AI_BASE_URL)": 1,
+          "Gemini API (GEMINI_API_KEY, GEMINI_MODEL)": 1,
+          "OpenRouter API (OPENROUTER_API_KEY)": 1,
+          "GitHub API (GITHUB_TOKEN)": 2,
+          "Uniswap on-chain contracts (SwapRouter02, V3 factory, QuoterV2, V4 PoolManager)": 2,
+          "Chainlink price feeds": 1,
+          "Multicall3 + Aave Pool/Oracle/DataProvider + Balancer Vault + Base GasPriceOracle": 5,
+          "Jupiter Solana quote API (lite-api.jup.ag)": 1,
+          "Base explorer/status API endpoints": 2
+        }
+      },
+      "connections": {
+        "total": 39,
+        "byStatus": {
+          "READY": 14,
+          "NOT CONNECTED": 22,
+          "FAILED": 3
+        }
+      },
+      "chains": {
+        "total": 11,
+        "byStatus": {
+          "NEEDS UPGRADE": 3,
+          "MISSING": 8
+        }
+      },
+      "venues": {
+        "total": 64,
+        "byChain": {
+          "Base (8453)": {
+            "READY": 7,
+            "NAMED ONLY": 10,
+            "MISSING": 4
+          },
+          "Ethereum mainnet (1)": {
+            "READY": 3,
+            "NAMED ONLY": 13,
+            "MISSING": 5
+          },
+          "Arbitrum One (42161)": {
+            "READY": 1,
+            "NAMED ONLY": 10,
+            "MISSING": 10
+          },
+          "Solana": {
+            "READY": 0,
+            "NAMED ONLY": 1,
+            "MISSING": 0
+          }
+        },
+        "byStatus": {
+          "READY": 11,
+          "NAMED ONLY": 34,
+          "MISSING": 19
+        }
+      },
+      "pairs": {
+        "total": 35,
+        "byChain": {
+          "Base (8453)": {
+            "READY": 16,
+            "PENDING": 1
+          },
+          "Ethereum mainnet (1)": {
+            "READY": 15,
+            "MISSING": 1,
+            "PENDING": 1
+          },
+          "Arbitrum One (42161)": {
+            "NOT RECORDED": 1
+          }
+        },
+        "byStatus": {
+          "READY": 31,
+          "MISSING": 1,
+          "PENDING": 2,
+          "NOT RECORDED": 1
+        }
+      },
+      "keeperTokens": {
+        "total": 26
+      }
+    }
+  },
+  "apiCapabilities": [
+    {
+      "id": "api-001",
+      "api": "1inch API",
+      "capability": "Quote",
+      "status": "NOT USED",
+      "evidence": "No call, env name or doc mention in the repo: grep -rli 1inch = 0 files (whole repo minus .git and node_modules). Capability name comes from the Chenzo request.",
+      "source": "grep -rli 1inch = 0 files"
+    },
+    {
+      "id": "api-002",
+      "api": "1inch API",
+      "capability": "Spot price",
+      "status": "NOT USED",
+      "evidence": "No call, env name or doc mention in the repo: grep -rli 1inch = 0 files (whole repo minus .git and node_modules). Capability name comes from the Chenzo request.",
+      "source": "grep -rli 1inch = 0 files"
+    },
+    {
+      "id": "api-003",
+      "api": "1inch API",
+      "capability": "Swap",
+      "status": "NOT USED",
+      "evidence": "No call, env name or doc mention in the repo: grep -rli 1inch = 0 files (whole repo minus .git and node_modules). Capability name comes from the Chenzo request.",
+      "source": "grep -rli 1inch = 0 files"
+    },
+    {
+      "id": "api-004",
+      "api": "NodeCloud API",
+      "capability": "Any capability — NOT RECORDED",
+      "status": "NOT USED",
+      "evidence": "No call, env name or doc mention in the repo: grep -rli NodeCloud = 0 files. No capability list found.",
+      "source": "grep -rli NodeCloud = 0 files"
+    },
+    {
+      "id": "api-005",
+      "api": "NodeCore API",
+      "capability": "Any capability — NOT RECORDED",
+      "status": "NOT USED",
+      "evidence": "No call, env name or doc mention in the repo: grep -rli NodeCore = 0 files. No capability list found.",
+      "source": "grep -rli NodeCore = 0 files"
+    },
+    {
+      "id": "api-006",
+      "api": "Render API / hosting",
+      "capability": "Any capability — NOT RECORDED",
+      "status": "NOT USED",
+      "evidence": "No call, env name or doc mention: grep -rli onrender / render.com = 0 files; renderWindow matches in src/roll.ts are unrelated.",
+      "source": "grep -rli onrender / render.com = 0 files"
+    },
+    {
+      "id": "api-007",
+      "api": "dRPC RPC hosts (base.drpc.org, eth.drpc.org)",
+      "capability": "eth_call",
+      "status": "INTEGRATED",
+      "evidence": "Called through the JSON-RPC client on the default Base and mainnet host lists; src/chains.ts:149,178; transport in src/chain.ts; oracle and market reads go through it (src/oracle-batch.ts readMulticall3, readOraclePrices); tests/oracle-batch.test.ts.",
+      "source": "src/chains.ts:149,178; src/rpc-pool.ts:72"
+    },
+    {
+      "id": "api-008",
+      "api": "dRPC RPC hosts (base.drpc.org, eth.drpc.org)",
+      "capability": "eth_getLogs",
+      "status": "INTEGRATED",
+      "evidence": "Log scans use the RPC pool and the default host list; src/rpc-pool.ts RpcPool; src/chains.ts READS_ONLY_RPC names hosts that refuse or cap eth_getLogs; tests/rpc-pool.test.ts, tests/rpc-endpoints.test.ts.",
+      "source": "src/rpc-pool.ts; src/chains.ts:112-133"
+    },
+    {
+      "id": "api-009",
+      "api": "dRPC RPC hosts (base.drpc.org, eth.drpc.org)",
+      "capability": "eth_chainId, eth_getCode, eth_getBalance",
+      "status": "INTEGRATED",
+      "evidence": "eth_chainId in scripts/keys-check.ts checkRpc; eth_getCode in src/chains.ts verifyChainEntry; eth_getBalance in src/multichain.ts readNativeBalances; tests/chains.test.ts, tests/multichain.test.ts.",
+      "source": "src/multichain.ts:39-70; scripts/keys-check.ts:63-68"
+    },
+    {
+      "id": "api-010",
+      "api": "PublicNode RPC (ethereum/base/arbitrum publicnode)",
+      "capability": "eth_call",
+      "status": "INTEGRATED",
+      "evidence": "Default RPC host; viem client calls read contracts through it; src/chains.ts:149,178,215; src/multichain.ts:32-38; tests/oracle-batch.test.ts, tests/rpc-pool.test.ts.",
+      "source": "src/chains.ts:149,178,215; src/multichain.ts:32-38"
+    },
+    {
+      "id": "api-011",
+      "api": "PublicNode RPC (ethereum/base/arbitrum publicnode)",
+      "capability": "eth_getLogs",
+      "status": "INTEGRATED",
+      "evidence": "Default RPC host for log scans; src/chains.ts:149,178,215; src/multichain.ts:32-38; tests/rpc-endpoints.test.ts.",
+      "source": "src/chains.ts:149,178,215; src/multichain.ts:32-38"
+    },
+    {
+      "id": "api-012",
+      "api": "Tenderly gateway RPC",
+      "capability": "eth_call",
+      "status": "INTEGRATED",
+      "evidence": "Default RPC host; viem client calls read contracts through it; src/chains.ts:178; tests/oracle-batch.test.ts, tests/rpc-pool.test.ts.",
+      "source": "src/chains.ts:178"
+    },
+    {
+      "id": "api-013",
+      "api": "Tenderly gateway RPC",
+      "capability": "eth_getLogs",
+      "status": "INTEGRATED",
+      "evidence": "Default RPC host for log scans; src/chains.ts:178; tests/rpc-endpoints.test.ts.",
+      "source": "src/chains.ts:178"
+    },
+    {
+      "id": "api-014",
+      "api": "Flashbots RPC + Flashbots/Titan bundle relays",
+      "capability": "eth_call, eth_getLogs (RPC)",
+      "status": "INTEGRATED",
+      "evidence": "https://rpc.flashbots.net is in the mainnet default RPC list; src/chains.ts:178; tests/rpc-endpoints.test.ts.",
+      "source": "src/chains.ts:178"
+    },
+    {
+      "id": "api-015",
+      "api": "Flashbots RPC + Flashbots/Titan bundle relays",
+      "capability": "eth_sendBundle / bundle submission (relays)",
+      "status": "INTEGRATED",
+      "evidence": "postBundleRelay and submitBundle post JSON to https://relay.flashbots.net and https://rpc.titanbuilder.xyz with content-type only and no auth header; BUNDLE_SEND defaults false; src/bundle.ts:29,47,315; tests/bundle.test.ts.",
+      "source": "src/bundle.ts:29,47,315; src/config.ts:773"
+    },
+    {
+      "id": "api-016",
+      "api": "Other default RPC hosts (Blockmachine, Tatum, Blockreq, Daybreak, Blocktailor)",
+      "capability": "eth_call, eth_getLogs (Blocktailor)",
+      "status": "INTEGRATED",
+      "evidence": "https://eth.blocktailor.com is in the mainnet default RPC list; src/chains.ts:178.",
+      "source": "src/chains.ts:178"
+    },
+    {
+      "id": "api-017",
+      "api": "Other default RPC hosts (Blockmachine, Tatum, Blockreq, Daybreak, Blocktailor)",
+      "capability": "eth_call, eth_getLogs (Blockmachine, Tatum, Blockreq, Daybreak)",
+      "status": "NAMED ONLY",
+      "evidence": "Named in docs/KEYS.md:201-208 and .env.example:16-30; not in the src/chains.ts default lists and no client code names them.",
+      "source": "docs/KEYS.md:201-208; .env.example:16-30"
+    },
+    {
+      "id": "api-018",
+      "api": "Alchemy / QuickNode / paid RPC providers",
+      "capability": "eth_call, eth_getLogs, wss subscription",
+      "status": "NAMED ONLY",
+      "evidence": "Named as possible RPC providers only: docs/skills/CLOUD-RESOURCES.md:27 (\"Alchemy as a second source\"), .env.example:10,47,50, tests/redaction.test.ts and tests/rpc-pool.test.ts use example URLs. src/config.ts reads only BASE_RPC_URL/RPC_URL/RPC_URLS or WS_RPC_URL; no Alchemy or QuickNode client or default host.",
+      "source": "docs/skills/CLOUD-RESOURCES.md:27; .env.example:10,47,50"
+    },
+    {
+      "id": "api-019",
+      "api": "Etherscan V2 API",
+      "capability": "contract/verifysourcecode (source verify submit)",
+      "status": "INTEGRATED",
+      "evidence": "scripts/verify-contract.ts buildSubmitRequest and submitSource POST Standard JSON to https://api.etherscan.io/v2/api; tests/verify-contract.test.ts. Keys are required; key unset, so last live call FAILED Missing/Invalid API Key (docs/audit/contract-audit-2026-12-20.md:84).",
+      "source": "scripts/verify-contract.ts:26,78-100,120; tests/verify-contract.test.ts"
+    },
+    {
+      "id": "api-020",
+      "api": "Etherscan V2 API",
+      "capability": "contract/checkverifystatus (poll guid)",
+      "status": "INTEGRATED",
+      "evidence": "scripts/verify-contract.ts polls checkverifystatus until accepted or timeout; tests/verify-contract.test.ts.",
+      "source": "scripts/verify-contract.ts:282; tests/verify-contract.test.ts"
+    },
+    {
+      "id": "api-021",
+      "api": "Etherscan V2 API",
+      "capability": "contract/getabi (key probe)",
+      "status": "INTEGRATED",
+      "evidence": "scripts/keys-check.ts checkExplorer calls getabi on chain 8453 Aave Pool; docs/KEYS.md:152 says this probe is used.",
+      "source": "scripts/keys-check.ts:209-245; docs/KEYS.md:152"
+    },
+    {
+      "id": "api-022",
+      "api": "Etherscan V2 API",
+      "capability": "contract/getsourcecode (source fetch)",
+      "status": "NAMED ONLY",
+      "evidence": "Probed from outside code and recorded in docs/KEYS.md:153,260; no function in src/scripts calls getsourcecode. docs/audit/contract-audit-2026-12-20.md:61-63 read the pages outside code.",
+      "source": "docs/KEYS.md:153,260"
+    },
+    {
+      "id": "api-023",
+      "api": "Etherscan V2 API",
+      "capability": "Transaction and log lookup (txlist, logs, getLogs)",
+      "status": "NOT USED",
+      "evidence": "No action=tokentx/txlist/log/getLogs call in code; log reads use the RPC hosts instead; audit only read address pages outside code (docs/audit/contract-audit-2026-12-20.md:61-84).",
+      "source": "grep action=txlist/log/getLogs in scripts/src = 0 calls; docs/audit/contract-audit-2026-12-20.md:61-84"
+    },
+    {
+      "id": "api-024",
+      "api": "Supabase REST (keeper mirror, loop, Cloud Brain memory)",
+      "capability": "Write project_events rows",
+      "status": "INTEGRATED",
+      "evidence": "src/loop.ts emit POSTs to /rest/v1/project_events; tests/loop.test.ts.",
+      "source": "src/loop.ts:119,153; tests/loop.test.ts"
+    },
+    {
+      "id": "api-025",
+      "api": "Supabase REST (keeper mirror, loop, Cloud Brain memory)",
+      "capability": "Read project_instructions rows",
+      "status": "INTEGRATED",
+      "evidence": "src/loop.ts readInstructions GETs /rest/v1/project_instructions; tests/loop.test.ts.",
+      "source": "src/loop.ts:198,209; tests/loop.test.ts"
+    },
+    {
+      "id": "api-026",
+      "api": "Supabase REST (keeper mirror, loop, Cloud Brain memory)",
+      "capability": "Insert rows into a keeper schema table (postRows)",
+      "status": "INTEGRATED",
+      "evidence": "src/supabase.ts postRows sends POST with accept-profile/content-profile and Prefer resolution; tests/supabase.test.ts.",
+      "source": "src/supabase.ts:140-200; tests/supabase.test.ts"
+    },
+    {
+      "id": "api-027",
+      "api": "Supabase REST (keeper mirror, loop, Cloud Brain memory)",
+      "capability": "Write public.fee_ledger rows",
+      "status": "INTEGRATED",
+      "evidence": "src/supabase.ts writePublicFeeLedger posts to public.fee_ledger; tests/supabase.test.ts.",
+      "source": "src/supabase.ts:202-229; tests/supabase.test.ts"
+    },
+    {
+      "id": "api-028",
+      "api": "Supabase REST (keeper mirror, loop, Cloud Brain memory)",
+      "capability": "Read rows (getRows)",
+      "status": "INTEGRATED",
+      "evidence": "src/supabase.ts getRows GETs /rest/v1/<path>; tests/supabase.test.ts.",
+      "source": "src/supabase.ts:232-249; tests/supabase.test.ts"
+    },
+    {
+      "id": "api-029",
+      "api": "Supabase REST (keeper mirror, loop, Cloud Brain memory)",
+      "capability": "Upload Object to Storage bucket (putObject)",
+      "status": "INTEGRATED",
+      "evidence": "src/supabase.ts putObject POSTs to /storage/v1/object/<bucket>/<name>; tests/supabase.test.ts.",
+      "source": "src/supabase.ts:252-285; tests/supabase.test.ts"
+    },
+    {
+      "id": "api-030",
+      "api": "Supabase env on the laptop keeper",
+      "capability": "project_events write and project_instructions read with live env",
+      "status": "INTEGRATED",
+      "evidence": "Code calls in src/loop.ts emit/readInstructions, but the live log rows fail with no-url: docs/audit/m238-live-keeper-diag-2026-12-20.md; env names SUPABASE_URL and SUPABASE_SECRET_KEY/SUPABASE_SERVICE_ROLE_KEY (src/loop.ts:53-54).",
+      "source": "src/loop.ts:53-54; docs/audit/m238-live-keeper-diag-2026-12-20.md"
+    },
+    {
+      "id": "api-031",
+      "api": "Supabase project cgahfflzotplqsanetbb",
+      "capability": "brain_memory write and read (deduplicated)",
+      "status": "INTEGRATED",
+      "evidence": "cloud-brain/src/memory.ts assertWritableTable and createSupabaseMemory; cloud-brain/test/05-memory.test.ts. Table SQL not run yet per cloud-brain/README.md:75-87.",
+      "source": "cloud-brain/src/memory.ts:12,36,122; cloud-brain/test/05-memory.test.ts"
+    },
+    {
+      "id": "api-032",
+      "api": "Supabase project cgahfflzotplqsanetbb",
+      "capability": "Money tables read-only (chain_trade_intents, fee_ledger, council_proposals, queue_rows)",
+      "status": "INTEGRATED",
+      "evidence": "cloud-brain/src/watch.ts readMoneyStatus reads the money tables; cloud-brain/src/memory.ts MONEY_TABLES refuses writes; cloud-brain/test/07-watch-alerts-tick.test.ts; docs/skills/CLOUD-RESOURCES.md:8-14.",
+      "source": "cloud-brain/src/watch.ts:230; cloud-brain/src/memory.ts:18; cloud-brain/test/07-watch-alerts-tick.test.ts"
+    },
+    {
+      "id": "api-033",
+      "api": "Cloudflare relay /keeper (honeycomb-relay.chronos707.workers.dev)",
+      "capability": "POST /keeper (receive keeper event, dedupe, rate limit, push to ntfy)",
+      "status": "INTEGRATED",
+      "evidence": "deploy/relay/keeper-webhook.js keeperWebhook and pushPhone; deploy/relay/keeper-webhook.test.mjs; docs/WEBHOOKS.md:14-20; live probe 2026-12-17 without token returned 401.",
+      "source": "deploy/relay/keeper-webhook.js:186; docs/WEBHOOKS.md:14-20"
+    },
+    {
+      "id": "api-034",
+      "api": "Cloudflare relay /keeper (honeycomb-relay.chronos707.workers.dev)",
+      "capability": "Token-gated rejection on /keeper (no token 401)",
+      "status": "INTEGRATED",
+      "evidence": "tokenOk in deploy/relay/keeper-webhook.js:103 rejects a missing or wrong bearer; docs/WEBHOOKS.md:17 live probe 401.",
+      "source": "deploy/relay/keeper-webhook.js:103,192; docs/WEBHOOKS.md:17"
+    },
+    {
+      "id": "api-035",
+      "api": "Cloudflare relay /keeper (honeycomb-relay.chronos707.workers.dev)",
+      "capability": "Any other relay route",
+      "status": "NOT USED",
+      "evidence": "Only /keeper exists in the repo reference module; the live Worker source is honeycomb-mcp-server/relay-worker/src/index.js outside this repo (docs/WEBHOOKS.md:251); its other routes are NOT RECORDED here.",
+      "source": "deploy/relay/keeper-webhook.js:20; docs/WEBHOOKS.md:251"
+    },
+    {
+      "id": "api-036",
+      "api": "Keeper webhook env pair on the phone",
+      "capability": "Send keeper events to relay /keeper",
+      "status": "INTEGRATED",
+      "evidence": "src/webhook.ts createKeeperWebhook and notifyKeeper send Authorization: Bearer KEEPER_WEBHOOK_TOKEN; tests/webhook.test.ts, tests/keeper-webhook-wiring.test.ts. Live pair is not set: docs/STATUS.md:88.",
+      "source": "src/webhook.ts:134,280,380; tests/webhook.test.ts; docs/STATUS.md:88"
+    },
+    {
+      "id": "api-037",
+      "api": "Cloud Brain Worker (honeycomb-cloud-brain.chronos707.workers.dev)",
+      "capability": "POST /mcp — JSON-RPC initialize, tools/list, tools/call",
+      "status": "INTEGRATED",
+      "evidence": "cloud-brain/src/mcp.ts handleMcp and processRpcMessage; cloud-brain/src/tools.ts listTools (13 tools); cloud-brain/src/worker.ts handleBrainRequest; cloud-brain/test/01-auth-and-mcp.test.ts. Live GET /mcp returns 404 (docs/FREEBUFF-CLI.md:119).",
+      "source": "cloud-brain/src/mcp.ts:28,59; cloud-brain/src/worker.ts:56; docs/FREEBUFF-CLI.md:119"
+    },
+    {
+      "id": "api-038",
+      "api": "Cloud Brain Worker (honeycomb-cloud-brain.chronos707.workers.dev)",
+      "capability": "GET / and /status (HTML status page)",
+      "status": "INTEGRATED",
+      "evidence": "cloud-brain/src/worker.ts handleBrainRequest; cloud-brain/src/status.ts renderStatusHtml; cloud-brain/test/01-auth-and-mcp.test.ts. Not serving: /api/status 404 (docs/FREEBUFF-CLI.md:343).",
+      "source": "cloud-brain/src/worker.ts:62; cloud-brain/src/status.ts:23"
+    },
+    {
+      "id": "api-039",
+      "api": "Cloud Brain Worker (honeycomb-cloud-brain.chronos707.workers.dev)",
+      "capability": "GET /api/status (JSON status)",
+      "status": "INTEGRATED",
+      "evidence": "cloud-brain/src/worker.ts handleBrainRequest; cloud-brain/test/01-auth-and-mcp.test.ts; live GET returned HTTP 404 (docs/FREEBUFF-CLI.md:119).",
+      "source": "cloud-brain/src/worker.ts:67; docs/FREEBUFF-CLI.md:119"
+    },
+    {
+      "id": "api-040",
+      "api": "Cloud Brain Worker (honeycomb-cloud-brain.chronos707.workers.dev)",
+      "capability": "POST /_heartbeat and GET /api/heartbeat (KV heartbeat read/write)",
+      "status": "INTEGRATED",
+      "evidence": "cloud-brain/src/heartbeat.ts writeKeeperHeartbeat and readKeeperHeartbeat; cloud-brain/src/worker.ts handleBrainRequest; cloud-brain/test/12-heartbeat-kv.test.ts.",
+      "source": "cloud-brain/src/heartbeat.ts:135,274; cloud-brain/src/worker.ts:71,89"
+    },
+    {
+      "id": "api-041",
+      "api": "Cloud Brain Worker (honeycomb-cloud-brain.chronos707.workers.dev)",
+      "capability": "POST /_cron and scheduled cron triggers (*/15 and 7 * * * *)",
+      "status": "INTEGRATED",
+      "evidence": "cloud-brain/src/cron.ts runCronTasks and cronTasksFor; cloud-brain/src/worker.ts; cloud-brain/test/11-cron.test.ts; cloud-brain/wrangler.toml triggers.",
+      "source": "cloud-brain/src/cron.ts:44,51; cloud-brain/src/worker.ts:94,235"
+    },
+    {
+      "id": "api-042",
+      "api": "Cloud Brain Worker (honeycomb-cloud-brain.chronos707.workers.dev)",
+      "capability": "POST /_lock (Durable Object send lock acquire/release/check) and POST /fix-report",
+      "status": "INTEGRATED",
+      "evidence": "cloud-brain/src/send-lock.ts acquireSendLock, checkSendLock, releaseSendLock, releaseStaleOnAlarm; cloud-brain/src/worker.ts; cloud-brain/test/13-send-lock.test.ts.",
+      "source": "cloud-brain/src/send-lock.ts:127,269,334,434; cloud-brain/src/worker.ts:111,182"
+    },
+    {
+      "id": "api-043",
+      "api": "Cloudflare API (deploy token)",
+      "capability": "Worker deploy, secret checks and secrets upload",
+      "status": "INTEGRATED",
+      "evidence": "cloud-brain/scripts/deploy-check.ts runDeployCheck checks CLOUDFLARE_TOKEN shape and secret names; cloud-brain/scripts/deploy.ts main and cfFetch call Cloudflare; cloud-brain/test/08-deploy-check.test.ts, cloud-brain/test/09-deploy-script.test.ts. Live deploy is blocked because CLOUDFLARE_TOKEN is missing (cloud-brain/README.md:75-87; docs/STATUS.md:100).",
+      "source": "cloud-brain/scripts/deploy.ts:39,70; cloud-brain/scripts/deploy-check.ts:25; cloud-brain/test/08-deploy-check.test.ts"
+    },
+    {
+      "id": "api-044",
+      "api": "Cloudflare KV KEEPER_KV + Durable Object BrainState",
+      "capability": "KV get/put for keeper:heartbeat with 2-minute throttle and 720/day cap",
+      "status": "INTEGRATED",
+      "evidence": "cloud-brain/src/heartbeat.ts writeKeeperHeartbeat, readKeeperHeartbeat; cloud-brain/wrangler.toml KEEPER_KV binding; cloud-brain/test/12-heartbeat-kv.test.ts.",
+      "source": "cloud-brain/src/heartbeat.ts:135,274; cloud-brain/wrangler.toml:20-23"
+    },
+    {
+      "id": "api-045",
+      "api": "Cloudflare KV KEEPER_KV + Durable Object BrainState",
+      "capability": "Durable Object alarm and send lock storage",
+      "status": "INTEGRATED",
+      "evidence": "cloud-brain/src/send-lock.ts acquireSendLock, releaseSendLock, releaseStaleOnAlarm; cloud-brain/wrangler.toml BRAIN binding; cloud-brain/test/13-send-lock.test.ts.",
+      "source": "cloud-brain/src/send-lock.ts:127,434; cloud-brain/wrangler.toml:25-31"
+    },
+    {
+      "id": "api-046",
+      "api": "ntfy alerts (ALERT_NTFY_URL, ALERT_NTFY_TOPIC, relay NTFY_TOPIC)",
+      "capability": "Publish alert message to topic",
+      "status": "INTEGRATED",
+      "evidence": "Keeper: src/alerts.ts sendAlert and validateAlerts; relay: deploy/relay/keeper-webhook.js pushPhone; Cloud Brain: cloud-brain/src/alerts.ts sendNtfy. Tests: tests/alerts.test.ts, deploy/relay/keeper-webhook.test.mjs, cloud-brain/test/07-watch-alerts-tick.test.ts.",
+      "source": "src/alerts.ts:329,393; deploy/relay/keeper-webhook.js:156; cloud-brain/src/alerts.ts:19"
+    },
+    {
+      "id": "api-047",
+      "api": "ntfy alerts (ALERT_NTFY_URL, ALERT_NTFY_TOPIC, relay NTFY_TOPIC)",
+      "capability": "Publish phone alert from relay",
+      "status": "INTEGRATED",
+      "evidence": "deploy/relay/keeper-webhook.js pushPhone POSTs NTFY_URL + topic; deploy/relay/keeper-webhook.test.mjs; live relay /keeper probed (docs/WEBHOOKS.md:17).",
+      "source": "deploy/relay/keeper-webhook.js:80,156,164"
+    },
+    {
+      "id": "api-048",
+      "api": "Telegram alerts (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID)",
+      "capability": "sendMessage and getMe",
+      "status": "INTEGRATED",
+      "evidence": "src/alerts.ts sendAlert and validateAlerts call api.telegram.org when the token and chat id are set; tests/alerts.test.ts. Not set in live preflight: one channel configured only (docs/READINESS-BLOCKERS.md:36).",
+      "source": "src/alerts.ts:329,393,437; tests/alerts.test.ts"
+    },
+    {
+      "id": "api-049",
+      "api": "Generic alert webhook (ALERT_WEBHOOK_URL)",
+      "capability": "POST alert JSON (Discord-shaped webhook detected)",
+      "status": "INTEGRATED",
+      "evidence": "src/alerts.ts sendAlert and validateAlerts; tests/alerts.test.ts. Generic webhook is still unprovable per docs/SELF-REPAIR.md:115 and is not set in live preflight.",
+      "source": "src/alerts.ts:137,329,393; docs/SELF-REPAIR.md:115"
+    },
+    {
+      "id": "api-050",
+      "api": "Chronos hub ingest (HUB_INGEST_URL, HUB_DEVICE_KEY_FILE)",
+      "capability": "POST signed keeper events and heartbeats (Ed25519)",
+      "status": "INTEGRATED",
+      "evidence": "src/hub-loop.ts postSigned and createHubPublisher with x-device-pub, x-chronos-ts, x-chronos-sig headers; tests/hub-loop.test.ts, tests/hub-ingest-fake.test.ts. Off unless HUB_INGEST_URL and HUB_DEVICE_KEY_FILE are both set (src/hub-loop.ts:251-255).",
+      "source": "src/hub-loop.ts:196-202,292,468"
+    },
+    {
+      "id": "api-051",
+      "api": "Chronos hub ingest (HUB_INGEST_URL, HUB_DEVICE_KEY_FILE)",
+      "capability": "Read hub instructions and accept halt/tune actions",
+      "status": "INTEGRATED",
+      "evidence": "src/hub-loop.ts createHubPublisher reads instructions; src/hub-instructions.ts HUB_ACTIONS allows halt and tune only; tests/hub-loop.test.ts, tests/hub-ingest-fake.test.ts.",
+      "source": "src/hub-loop.ts:804; src/hub-instructions.ts:24"
+    },
+    {
+      "id": "api-052",
+      "api": "CoinMarketCap API (COINMARKETCAP_API_KEY)",
+      "capability": "GET /v1/cryptocurrency/quotes/latest?symbol=ETH&convert=USD",
+      "status": "INTEGRATED",
+      "evidence": "src/price-usd.ts createEthUsdPrice fetches the URL with X-CMC_PRO_API_KEY; tests/price-usd.test.ts. Key not set in live preflight (docs/READINESS-BLOCKERS.md:14-15).",
+      "source": "src/price-usd.ts:106,132,222; tests/price-usd.test.ts"
+    },
+    {
+      "id": "api-053",
+      "api": "CryptoCompare API (CRYPTOCOMPARE_API_KEY)",
+      "capability": "GET /data/price?fsym=ETH&tsyms=USD",
+      "status": "INTEGRATED",
+      "evidence": "src/price-usd.ts createEthUsdPrice fetches the URL with the key; tests/price-usd.test.ts. Key not set in live preflight (docs/READINESS-BLOCKERS.md:14-15).",
+      "source": "src/price-usd.ts:107,132,247; tests/price-usd.test.ts"
+    },
+    {
+      "id": "api-054",
+      "api": "OpenAI-compatible AI API (AI_API_KEY, AI_MODEL, AI_BASE_URL)",
+      "capability": "POST /chat/completions",
+      "status": "INTEGRATED",
+      "evidence": "scripts/ops-monitor.ts main posts to AI_BASE_URL + /chat/completions (default https://api.openai.com/v1); docs/ops monitor tests in tests/ops.test.ts; typecheck exit 0. Not configured in live preflight.",
+      "source": "scripts/ops-monitor.ts:133,150; tests/ops.test.ts"
+    },
+    {
+      "id": "api-055",
+      "api": "Gemini API (GEMINI_API_KEY, GEMINI_MODEL)",
+      "capability": "generateContent fallback patch writer",
+      "status": "INTEGRATED",
+      "evidence": "cloud-brain/src/gemini.ts draftPatch calls Gemini first; cloud-brain/test/02-gemini.test.ts. Key missing blocks deploy: cloud-brain/README.md:75-87.",
+      "source": "cloud-brain/src/gemini.ts:60; cloud-brain/test/02-gemini.test.ts"
+    },
+    {
+      "id": "api-056",
+      "api": "OpenRouter API (OPENROUTER_API_KEY)",
+      "capability": "chat/completions fallback patch writer",
+      "status": "INTEGRATED",
+      "evidence": "cloud-brain/src/gemini.ts fallbackProviders and draftPatch use OpenRouter after Gemini; cloud-brain/test/02-gemini.test.ts; optional secret per cloud-brain/README.md:43.",
+      "source": "cloud-brain/src/gemini.ts:38,60,103-122; cloud-brain/test/02-gemini.test.ts"
+    },
+    {
+      "id": "api-057",
+      "api": "GitHub API (GITHUB_TOKEN)",
+      "capability": "GET repo contents (read one file)",
+      "status": "INTEGRATED",
+      "evidence": "cloud-brain/src/github.ts readRepoFile calls https://api.github.com/repos/<repo>/contents/<path>; cloud-brain/test/06-self-heal.test.ts; token missing blocks deploy (cloud-brain/README.md:75-87).",
+      "source": "cloud-brain/src/github.ts:26,39; cloud-brain/test/06-self-heal.test.ts"
+    },
+    {
+      "id": "api-058",
+      "api": "GitHub API (GITHUB_TOKEN)",
+      "capability": "POST workflow dispatch (verify and self-heal)",
+      "status": "INTEGRATED",
+      "evidence": "cloud-brain/src/github.ts dispatchWorkflow calls /actions/workflows/<workflow>/dispatches; cloud-brain/src/tools.ts self_heal and run_checks; cloud-brain/test/06-self-heal.test.ts. Workflow runs: docs/CI.md records zero successful Actions runs (billing lock / no runner).",
+      "source": "cloud-brain/src/github.ts:57,68; cloud-brain/src/tools.ts; docs/CI.md"
+    },
+    {
+      "id": "api-059",
+      "api": "Uniswap on-chain contracts (SwapRouter02, V3 factory, QuoterV2, V4 PoolManager)",
+      "capability": "V3 quote (QuoterV2 quoteExactInputSingle / quoteExactInput)",
+      "status": "INTEGRATED",
+      "evidence": "scripts/measure-base-venues.ts calls QuoterV2 quoteExactInputSingle; scripts/path-scan.ts calls quoteExactInput; local math src/v3-math.ts quotePath; tests/venues-base.test.ts, tests/v3-math.test.ts.",
+      "source": "scripts/measure-base-venues.ts:36,169; scripts/path-scan.ts:55,221; tests/venues-base.test.ts"
+    },
+    {
+      "id": "api-060",
+      "api": "Uniswap on-chain contracts (SwapRouter02, V3 factory, QuoterV2, V4 PoolManager)",
+      "capability": "Swap through SwapRouter02 exactInput and V4 unlockCallback legs",
+      "status": "INTEGRATED",
+      "evidence": "contracts/FlashLiquidator.sol FlashLiquidator.liquidate swaps seized collateral via the router (line 412 area; reference docs/REFERENCE.md:66) and RouteExecutor.execute supports up to four V3/V4 legs (contracts/FlashLiquidator.sol:906,1076); src/flash.ts swapPathFor builds the path bytes; test:contract exit 0 (80 pass audit suite).",
+      "source": "contracts/FlashLiquidator.sol:248,412,906,1076; src/flash.ts:401; docs/audit/contract-audit-2026-12-20.md:20"
+    },
+    {
+      "id": "api-061",
+      "api": "Chainlink price feeds",
+      "capability": "latestRoundData and feed-staleness check",
+      "status": "NAMED ONLY",
+      "evidence": "Named only as a gap in docs/audit/contract-audit-2026-12-20.md:175-176,284 (\"no direct Chainlink feed read or feed-staleness check\"); src/oracle-feed.ts:40-42 says the keeper watches Aave oracle prices, not Chainlink feeds; no Chainlink call in src/, scripts/ or contracts/.",
+      "source": "docs/audit/contract-audit-2026-12-20.md:284; src/oracle-feed.ts:40-42"
+    },
+    {
+      "id": "api-062",
+      "api": "Multicall3 + Aave Pool/Oracle/DataProvider + Balancer Vault + Base GasPriceOracle",
+      "capability": "Multicall3 aggregate3 (batched reads)",
+      "status": "INTEGRATED",
+      "evidence": "src/oracle-batch.ts readMulticall3; called by src/market.ts for account health, reserve metadata and reserve positions; tests/oracle-batch.test.ts.",
+      "source": "src/oracle-batch.ts:61; src/market.ts:756,1001; tests/oracle-batch.test.ts"
+    },
+    {
+      "id": "api-063",
+      "api": "Multicall3 + Aave Pool/Oracle/DataProvider + Balancer Vault + Base GasPriceOracle",
+      "capability": "Aave V3 Pool getUserAccountData, getReserveData, liquidationCall",
+      "status": "INTEGRATED",
+      "evidence": "src/market.ts reads account health and reserve data; liquidate flow in src/prepared.ts liquidateParams and the contract calls liquidationCall (docs/audit/contract-audit-2026-12-20.md:180); tests in npm test cover market/prepared; read-only audit (no send).",
+      "source": "src/market.ts:736-782; src/oracle-batch.ts; contracts/FlashLiquidator.sol:444"
+    },
+    {
+      "id": "api-064",
+      "api": "Multicall3 + Aave Pool/Oracle/DataProvider + Balancer Vault + Base GasPriceOracle",
+      "capability": "AaveOracle getAssetPrice",
+      "status": "INTEGRATED",
+      "evidence": "src/oracle-batch.ts readOraclePrices; src/oracle-feed.ts PriceWatch uses the oracle; src/market.ts:826; tests/oracle-batch.test.ts, tests/oracle-feed.test.ts.",
+      "source": "src/oracle-batch.ts:99; src/market.ts:826; tests/oracle-batch.test.ts"
+    },
+    {
+      "id": "api-065",
+      "api": "Multicall3 + Aave Pool/Oracle/DataProvider + Balancer Vault + Base GasPriceOracle",
+      "capability": "Balancer Vault getFlashLoanFeePercentage",
+      "status": "INTEGRATED",
+      "evidence": "src/flash-fee.ts readBalancerFlashFeeBps reads the fee collector percentage; tests/flash-fee.test.ts; docs/audit/contract-audit-2026-12-20.md:184.",
+      "source": "src/flash-fee.ts:87; tests/flash-fee.test.ts"
+    },
+    {
+      "id": "api-066",
+      "api": "Multicall3 + Aave Pool/Oracle/DataProvider + Balancer Vault + Base GasPriceOracle",
+      "capability": "Base GasPriceOracle getL1Fee",
+      "status": "INTEGRATED",
+      "evidence": "src/l1-fee.ts readL1FeeUsd calls getL1Fee at 0x420000000000000000000000000000000000000F; tests/l1-fee.test.ts.",
+      "source": "src/l1-fee.ts:25,98,113; tests/l1-fee.test.ts"
+    },
+    {
+      "id": "api-067",
+      "api": "Jupiter Solana quote API (lite-api.jup.ag)",
+      "capability": "GET /swap/v1/quote",
+      "status": "NAMED ONLY",
+      "evidence": "Named only in docs/skills/CLOUD-RESOURCES.md:59; no call, env name or module in the repo (grep -rli Jupiter = 1 file, that doc).",
+      "source": "docs/skills/CLOUD-RESOURCES.md:59"
+    },
+    {
+      "id": "api-068",
+      "api": "Base explorer/status API endpoints",
+      "capability": "Basescan page links (transaction and address URLs)",
+      "status": "NAMED ONLY",
+      "evidence": "URL templates only, not API calls: src/playbooks.ts:45 BASE = https://basescan.org and links at line 200; tests/playbooks.test.ts. No HTTP request to Basescan in playbooks; Etherscan API calls are listed under Etherscan V2.",
+      "source": "src/playbooks.ts:45,200; tests/playbooks.test.ts"
+    },
+    {
+      "id": "api-069",
+      "api": "Base explorer/status API endpoints",
+      "capability": "Local status page and device report (no network API call)",
+      "status": "NOT USED",
+      "evidence": "scripts/status.mjs renderStatus reads repo files, and scripts/device-report.mjs reads local files and git; neither calls an explorer API (grep fetch/http/api = 0 calls in both).",
+      "source": "scripts/status.mjs:114; scripts/device-report.mjs:113"
+    }
+  ],
+  "connections": [
+    {
+      "id": "conn-01",
+      "from": "Phone keeper",
+      "to": "Ethereum mainnet HTTP RPC",
+      "direction": "Outbound (keeper -> RPC)",
+      "protocol": "HTTPS JSON-RPC",
+      "authName": "None (public RPC); env RPC_URL / RPC_URLS (src/config.ts:306-310)",
+      "status": "READY",
+      "evidence": "resolveRpcEndpoints selects RPC_URL then RPC_URLS or entry default; chain 1 default list is Tenderly, dRPC, Flashbots, PublicNode, Blocktailor (src/chains.ts:178); keeper not running (docs/STATUS.md:34,82).",
+      "source": "src/config.ts:286-333; src/chains.ts:178; docs/STATUS.md:34"
+    },
+    {
+      "id": "conn-02",
+      "from": "Phone keeper",
+      "to": "Ethereum mainnet WebSocket RPC",
+      "direction": "Outbound (keeper -> RPC)",
+      "protocol": "WSS JSON-RPC",
+      "authName": "None (public RPC); env WS_RPC_URL or derived wss:// twin of first HTTP host (src/config.ts:318-325)",
+      "status": "READY",
+      "evidence": "resolveRpcEndpoints derives wss twins on chain 1; explicit WS_RPC_URL wins; tests/rpc-sockets.test.ts, tests/startup.test.ts (one failing reconnect-backoff test, see section 1 of this inventory).",
+      "source": "src/config.ts:318-325; tests/rpc-sockets.test.ts"
+    },
+    {
+      "id": "conn-03",
+      "from": "Phone keeper",
+      "to": "Base HTTP RPC",
+      "direction": "Outbound (keeper -> RPC)",
+      "protocol": "HTTPS JSON-RPC",
+      "authName": "None (public RPC); env BASE_RPC_URL / RPC_URL / RPC_URLS",
+      "status": "READY",
+      "evidence": "resolveRpcEndpoints on chain 8453; defaults https://base.drpc.org, https://base-rpc.publicnode.com (src/chains.ts:149); Base is not live (docs/REFERENCE.md:5,25).",
+      "source": "src/config.ts:293-295; src/chains.ts:149; docs/REFERENCE.md:5"
+    },
+    {
+      "id": "conn-04",
+      "from": "Phone keeper",
+      "to": "Base WebSocket RPC",
+      "direction": "Outbound (keeper -> RPC)",
+      "protocol": "WSS JSON-RPC",
+      "authName": "None (public RPC); env BASE_WS_RPC_URL / WS_RPC_URL",
+      "status": "READY",
+      "evidence": "resolveRpcEndpoints Base websocket names; tests/rpc-sockets.test.ts; Base not live (docs/REFERENCE.md:5,25).",
+      "source": "src/config.ts:299-301; tests/rpc-sockets.test.ts"
+    },
+    {
+      "id": "conn-05",
+      "from": "Phone keeper",
+      "to": "Arbitrum One RPC",
+      "direction": "Outbound (keeper -> RPC)",
+      "protocol": "HTTPS JSON-RPC",
+      "authName": "None (public RPC); env RPC_URL / RPC_URLS only",
+      "status": "NOT CONNECTED",
+      "evidence": "Chain entry exists with https://arb1.arbitrum.io/rpc (src/chains.ts:215), but flashLiquidator is zeroAddress (src/chains.ts:206), deployEntryRefusal refuses, and docs/audit/contract-audit-2026-12-20.md:284 says Arbitrum liquidation is impossible today.",
+      "source": "src/chains.ts:206,215,287-295; docs/audit/contract-audit-2026-12-20.md:284"
+    },
+    {
+      "id": "conn-06",
+      "from": "Phone keeper",
+      "to": "dRPC hosts (base.drpc.org, eth.drpc.org)",
+      "direction": "Outbound (keeper -> RPC)",
+      "protocol": "HTTPS JSON-RPC",
+      "authName": "None on public hosts; dRPC paid key rejected per docs/skills/CLOUD-RESOURCES.md:29",
+      "status": "READY",
+      "evidence": "Default host list for Base and mainnet (src/chains.ts:149,178); src/rpc-pool.ts:72 DRPC_URL; no live RPC probe was run in this audit (check:liquidation exit 0 is offline).",
+      "source": "src/chains.ts:149,178; src/rpc-pool.ts:72; docs/skills/CLOUD-RESOURCES.md:29"
+    },
+    {
+      "id": "conn-07",
+      "from": "Phone keeper",
+      "to": "PublicNode RPC (ethereum/base/arbitrum)",
+      "direction": "Outbound (keeper -> RPC)",
+      "protocol": "HTTPS JSON-RPC",
+      "authName": "None (public RPC)",
+      "status": "READY",
+      "evidence": "Default host for Base and mainnet (src/chains.ts:149,178) and multichain balance reads (src/multichain.ts:32-38); docs/skills/CLOUD-RESOURCES.md:23 names Base endpoint.",
+      "source": "src/chains.ts:149,178; src/multichain.ts:32-38"
+    },
+    {
+      "id": "conn-08",
+      "from": "Phone keeper",
+      "to": "Tenderly gateway RPC",
+      "direction": "Outbound (keeper -> RPC)",
+      "protocol": "HTTPS JSON-RPC",
+      "authName": "None (public gateway URL in repo)",
+      "status": "READY",
+      "evidence": "First host in mainnet default list (src/chains.ts:178,180-193); no key in the URL.",
+      "source": "src/chains.ts:178-193"
+    },
+    {
+      "id": "conn-09",
+      "from": "Phone keeper",
+      "to": "Flashbots RPC",
+      "direction": "Outbound (keeper -> RPC)",
+      "protocol": "HTTPS JSON-RPC",
+      "authName": "None (public RPC)",
+      "status": "READY",
+      "evidence": "https://rpc.flashbots.net in mainnet default list (src/chains.ts:178).",
+      "source": "src/chains.ts:178"
+    },
+    {
+      "id": "conn-10",
+      "from": "Phone keeper",
+      "to": "Flashbots and Titan bundle relays",
+      "direction": "Outbound (keeper -> relay)",
+      "protocol": "HTTPS POST JSON",
+      "authName": "None in src/bundle.ts (content-type only, no auth header)",
+      "status": "NOT CONNECTED",
+      "evidence": "Code: src/bundle.ts postBundleRelay and submitBundle to https://relay.flashbots.net and https://rpc.titanbuilder.xyz (lines 29, 47, 315); BUNDLE_SEND defaults false (src/config.ts:773), so the path is off by default. Tests: tests/bundle.test.ts.",
+      "source": "src/bundle.ts:29,47,315; src/config.ts:773"
+    },
+    {
+      "id": "conn-11",
+      "from": "Phone keeper",
+      "to": "Cloudflare relay /keeper (honeycomb-relay.chronos707.workers.dev)",
+      "direction": "Outbound (keeper -> relay)",
+      "protocol": "HTTPS POST JSON",
+      "authName": "Authorization: Bearer KEEPER_WEBHOOK_TOKEN; relay secret KEEPER_TOKEN (relay reference module name RELAY_TOKEN)",
+      "status": "NOT CONNECTED",
+      "evidence": "Code sends in src/webhook.ts createKeeperWebhook/notifyKeeper; live pair is not set: docs/STATUS.md:88 and docs/READINESS-BLOCKERS.md:25 WARN keeper webhook; tests/webhook.test.ts.",
+      "source": "src/webhook.ts:134,280; docs/STATUS.md:88; docs/READINESS-BLOCKERS.md:25"
+    },
+    {
+      "id": "conn-12",
+      "from": "Cloudflare relay Worker",
+      "to": "ntfy (phone push)",
+      "direction": "Outbound (relay -> ntfy)",
+      "protocol": "HTTPS POST",
+      "authName": "None; topic from cloud secret NTFY_TOPIC (no token value in repo)",
+      "status": "READY",
+      "evidence": "deploy/relay/keeper-webhook.js pushPhone POSTs https://ntfy.sh/<topic>; deploy/relay/keeper-webhook.test.mjs; live relay GET /keeper without token returned 401 on 2026-12-17 (docs/WEBHOOKS.md:17).",
+      "source": "deploy/relay/keeper-webhook.js:80,156,164; docs/WEBHOOKS.md:17"
+    },
+    {
+      "id": "conn-13",
+      "from": "Cloudflare relay Worker",
+      "to": "Supabase",
+      "direction": "Outbound (relay -> Supabase)",
+      "protocol": "None recorded",
+      "authName": "NOT RECORDED",
+      "status": "NOT CONNECTED",
+      "evidence": "No Supabase URL, key or call in deploy/relay/keeper-webhook.js (only NTFY_URL and env.RELAY KV at lines 80, 206); live Worker source is honeycomb-mcp-server/relay-worker/src/index.js outside this repo (docs/WEBHOOKS.md:251). A relay-to-Supabase link is NOT RECORDED.",
+      "source": "deploy/relay/keeper-webhook.js; docs/WEBHOOKS.md:251"
+    },
+    {
+      "id": "conn-14",
+      "from": "Cloudflare relay Worker",
+      "to": "RELAY KV binding",
+      "direction": "Internal (relay -> KV)",
+      "protocol": "Workers KV binding",
+      "authName": "RELAY KV binding (no token name)",
+      "status": "READY",
+      "evidence": "keeperWebhook requires env.RELAY get/put for rate limit and dedupe (deploy/relay/keeper-webhook.js:206-245); relay is live per docs/WEBHOOKS.md:17; test:relay exit 0.",
+      "source": "deploy/relay/keeper-webhook.js:206-245; docs/WEBHOOKS.md:17"
+    },
+    {
+      "id": "conn-15",
+      "from": "Phone keeper",
+      "to": "ntfy direct alert channel",
+      "direction": "Outbound (keeper -> ntfy)",
+      "protocol": "HTTPS POST",
+      "authName": "None; env ALERT_NTFY_URL and ALERT_NTFY_TOPIC (no token)",
+      "status": "READY",
+      "evidence": "src/alerts.ts sendAlert/validateAlerts; live preflight PASS alert configuration 1 channel(s) (docs/READINESS-BLOCKERS.md:36); tests/alerts.test.ts.",
+      "source": "src/alerts.ts:329,393; docs/READINESS-BLOCKERS.md:36"
+    },
+    {
+      "id": "conn-16",
+      "from": "Phone keeper",
+      "to": "Telegram Bot API",
+      "direction": "Outbound (keeper -> Telegram)",
+      "protocol": "HTTPS POST",
+      "authName": "TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID (names only)",
+      "status": "NOT CONNECTED",
+      "evidence": "Code in src/alerts.ts sendAlert/validateAlerts calls api.telegram.org when set; live preflight has only 1 channel configured (docs/READINESS-BLOCKERS.md:36) and READINESS ran with all secrets unset (lines 14-15).",
+      "source": "src/alerts.ts:349,437; docs/READINESS-BLOCKERS.md:14-15,36"
+    },
+    {
+      "id": "conn-17",
+      "from": "Phone keeper",
+      "to": "Generic alert webhook",
+      "direction": "Outbound (keeper -> webhook URL)",
+      "protocol": "HTTPS POST JSON",
+      "authName": "ALERT_WEBHOOK_URL (URL may carry a key; redacted by redactUrl)",
+      "status": "NOT CONNECTED",
+      "evidence": "Code in src/alerts.ts sendAlert/validateAlerts; docs/SELF-REPAIR.md:115 says a generic webhook is still unprovable; not one of the channels counted in live preflight (docs/READINESS-BLOCKERS.md:36).",
+      "source": "src/alerts.ts:329,393; docs/SELF-REPAIR.md:115"
+    },
+    {
+      "id": "conn-18",
+      "from": "Phone keeper",
+      "to": "Chronos hub ingest",
+      "direction": "Outbound (keeper -> hub)",
+      "protocol": "HTTPS POST JSON with Ed25519 signature",
+      "authName": "Headers x-device-pub, x-chronos-ts, x-chronos-sig from HUB_DEVICE_KEY_FILE; env HUB_INGEST_URL",
+      "status": "NOT CONNECTED",
+      "evidence": "Off unless HUB_INGEST_URL and HUB_DEVICE_KEY_FILE are both set (src/hub-loop.ts:251-255); no HUB_* value appears in live readiness (docs/READINESS-BLOCKERS.md:14-15); tests/hub-loop.test.ts.",
+      "source": "src/hub-loop.ts:196-202,251-255; tests/hub-loop.test.ts"
+    },
+    {
+      "id": "conn-19",
+      "from": "Phone keeper",
+      "to": "Supabase REST (project_events, project_instructions)",
+      "direction": "Outbound (keeper -> Supabase)",
+      "protocol": "HTTPS PostgREST JSON",
+      "authName": "apikey and Authorization Bearer from SUPABASE_URL plus SUPABASE_SECRET_KEY / SUPABASE_SERVICE_ROLE_KEY / SUPABASE_KEY",
+      "status": "FAILED",
+      "evidence": "Code in src/loop.ts emit/readInstructions; live log rows fail with no-url (docs/audit/m238-live-keeper-diag-2026-12-20.md); env names src/loop.ts:53-54; tests/loop.test.ts.",
+      "source": "src/loop.ts:53-54,153,209; docs/audit/m238-live-keeper-diag-2026-12-20.md"
+    },
+    {
+      "id": "conn-20",
+      "from": "Phone keeper",
+      "to": "Ethereum mainnet FlashLiquidator contract (RPC eth_call)",
+      "direction": "Outbound (keeper -> RPC eth_call)",
+      "protocol": "HTTPS JSON-RPC eth_call",
+      "authName": "None at RPC; contract role is operator() (address 0x7e0E...350f)",
+      "status": "READY",
+      "evidence": "Read-only checks pass in live preflight: flash liquidator configured 0xeD36...C0Fa, roles configured, contract not paused, owner matches (docs/READINESS-BLOCKERS.md Real readiness output). No send: signer key FAIL (line 40).",
+      "source": "docs/READINESS-BLOCKERS.md:40-47; src/chains.ts:170"
+    },
+    {
+      "id": "conn-21",
+      "from": "Phone keeper",
+      "to": "Ethereum mainnet Aave Pool, Oracle, DataProvider, Balancer Vault, SwapRouter02",
+      "direction": "Outbound (keeper -> RPC eth_call)",
+      "protocol": "HTTPS JSON-RPC eth_call",
+      "authName": "None at RPC (public contracts)",
+      "status": "READY",
+      "evidence": "Chain entry addresses src/chains.ts:160-170; reads pass live preflight where reported (flash liquidator configured PASS, contract not paused PASS); keeper not running (docs/STATUS.md:34).",
+      "source": "src/chains.ts:160-170; docs/READINESS-BLOCKERS.md Real readiness output"
+    },
+    {
+      "id": "conn-22",
+      "from": "Freebuff/cloud agents",
+      "to": "GitHub repository (aave-keeper-base)",
+      "direction": "Outbound (agent -> GitHub)",
+      "protocol": "HTTPS git and GitHub API",
+      "authName": "GITHUB_TOKEN in host environment (value never printed)",
+      "status": "READY",
+      "evidence": "This audit fetched, pulled --rebase and pushed commit 9cbc4bc to origin main and the chat branch; .agents/handoff.mjs records git operations; docs/CI.md uses GITHUB_TOKEN for API reads.",
+      "source": ".agents/handoff.mjs; docs/CI.md:96,127; this audit push"
+    },
+    {
+      "id": "conn-23",
+      "from": "Cloud Brain Worker",
+      "to": "GitHub API",
+      "direction": "Outbound (Worker -> GitHub)",
+      "protocol": "HTTPS REST",
+      "authName": "Authorization Bearer GITHUB_TOKEN (Worker secret)",
+      "status": "NOT CONNECTED",
+      "evidence": "Code in cloud-brain/src/github.ts readRepoFile/dispatchWorkflow; GITHUB_TOKEN is a required Worker secret and is missing per cloud-brain/README.md:75-87 and docs/STATUS.md:100.",
+      "source": "cloud-brain/src/github.ts:26,57; cloud-brain/README.md:75-87"
+    },
+    {
+      "id": "conn-24",
+      "from": "Freebuff/cloud agents",
+      "to": "GitLab",
+      "direction": "None recorded",
+      "protocol": "None recorded",
+      "authName": "NOT RECORDED",
+      "status": "NOT CONNECTED",
+      "evidence": "No GitLab URL, token name, client, remote or doc mention in the repo: grep -rni gitlab over tracked source/docs = 0 files.",
+      "source": "grep -rni gitlab = 0 files"
+    },
+    {
+      "id": "conn-25",
+      "from": "Cloud agent MCP client",
+      "to": "Cloud Brain Worker /mcp (honeycomb-cloud-brain.chronos707.workers.dev)",
+      "direction": "Outbound (agent -> Cloudflare Worker)",
+      "protocol": "HTTPS JSON-RPC (MCP)",
+      "authName": "Authorization: Bearer $BRAIN_TOKEN from shell (.agents/mcp.json header name BRAIN_TOKEN)",
+      "status": "FAILED",
+      "evidence": ".agents/mcp.json names the server; cloud-brain/src/mcp.ts handleMcp; live GET /api/status and GET /mcp returned HTTP 404 (docs/FREEBUFF-CLI.md:119,343); not deployed per docs/STATUS.md:100.",
+      "source": ".agents/mcp.json; docs/FREEBUFF-CLI.md:119,343; docs/STATUS.md:100"
+    },
+    {
+      "id": "conn-26",
+      "from": "Cloud agent MCP client",
+      "to": "Honeycomb mindstate MCP (vdizzle:8080)",
+      "direction": "Outbound (agent -> mindstate)",
+      "protocol": "HTTPS via public tunnel (HTTP MCP)",
+      "authName": "NOT RECORDED (not in .agents/mcp.json)",
+      "status": "NOT CONNECTED",
+      "evidence": "Not listed in .agents/mcp.json; docs/FREEBUFF-CLI.md:138 says its public tunnel URL is not recorded in this repo and must not be copied into a file; docs/skills/CLOUD-RESOURCES.md:42-45 says URL is in the assistant folder.",
+      "source": ".agents/mcp.json; docs/FREEBUFF-CLI.md:138; docs/skills/CLOUD-RESOURCES.md:42-45"
+    },
+    {
+      "id": "conn-27",
+      "from": "vdizzle mindstate server (port 8080)",
+      "to": "Cloudflare Tunnel (cloudflared)",
+      "direction": "Outbound (vdizzle -> Cloudflare)",
+      "protocol": "Cloudflare Tunnel (outbound-only)",
+      "authName": "NOT RECORDED",
+      "status": "NOT CONNECTED",
+      "evidence": "Only a plan/audit entry: docs/audit/cloudflare-10-products-plan-2026-12-20.md:30-35 says a public tunnel URL exists in Chenzo assistant folder, repo records no hostname and MCP config does not wire it; docs/skills/CLOUD-RESOURCES.md:44 keeps URL in assistant folder.",
+      "source": "docs/audit/cloudflare-10-products-plan-2026-12-20.md:30-35; docs/skills/CLOUD-RESOURCES.md:42-45"
+    },
+    {
+      "id": "conn-28",
+      "from": "Cloud Brain Worker",
+      "to": "Supabase brain_memory",
+      "direction": "Outbound (Worker -> Supabase)",
+      "protocol": "HTTPS PostgREST JSON",
+      "authName": "apikey and Authorization Bearer SUPABASE_SERVICE_ROLE_KEY; SUPABASE_URL var in wrangler.toml",
+      "status": "NOT CONNECTED",
+      "evidence": "Code in cloud-brain/src/memory.ts createSupabaseMemory; Worker not deployed and brain_memory.sql not run (cloud-brain/README.md:75-87; docs/STATUS.md:100); cloud-brain/wrangler.toml sets SUPABASE_URL.",
+      "source": "cloud-brain/src/memory.ts:122; cloud-brain/README.md:75-87; cloud-brain/wrangler.toml:10-15"
+    },
+    {
+      "id": "conn-29",
+      "from": "Cloud Brain Worker",
+      "to": "Gemini API",
+      "direction": "Outbound (Worker -> Gemini)",
+      "protocol": "HTTPS REST",
+      "authName": "GEMINI_API_KEY (Worker secret)",
+      "status": "NOT CONNECTED",
+      "evidence": "Code cloud-brain/src/gemini.ts draftPatch; required Worker secret missing (cloud-brain/README.md:75-87; docs/STATUS.md:100).",
+      "source": "cloud-brain/src/gemini.ts:60; cloud-brain/README.md:75-87"
+    },
+    {
+      "id": "conn-30",
+      "from": "Cloud Brain Worker",
+      "to": "OpenRouter API",
+      "direction": "Outbound (Worker -> OpenRouter)",
+      "protocol": "HTTPS REST",
+      "authName": "OPENROUTER_API_KEY (optional Worker secret)",
+      "status": "NOT CONNECTED",
+      "evidence": "Code cloud-brain/src/gemini.ts draftPatch/fallbackProviders; optional secret and Worker not deployed (cloud-brain/README.md:43,75-87).",
+      "source": "cloud-brain/src/gemini.ts:38,103-122; cloud-brain/README.md:43"
+    },
+    {
+      "id": "conn-31",
+      "from": "Cloud Brain Worker",
+      "to": "ntfy alerts",
+      "direction": "Outbound (Worker -> ntfy)",
+      "protocol": "HTTPS POST",
+      "authName": "None; NTFY_TOPIC and NTFY_URL vars in wrangler.toml",
+      "status": "NOT CONNECTED",
+      "evidence": "Code cloud-brain/src/alerts.ts sendNtfy; vars cloud-brain/wrangler.toml:13-14; Worker not deployed (docs/STATUS.md:100).",
+      "source": "cloud-brain/src/alerts.ts:19; cloud-brain/wrangler.toml:13-14"
+    },
+    {
+      "id": "conn-32",
+      "from": "Cloud Brain Worker",
+      "to": "Cloudflare relay health check",
+      "direction": "Outbound (Worker -> relay)",
+      "protocol": "HTTPS GET",
+      "authName": "None; RELAY_URL var; expects HTTP 401 from /keeper",
+      "status": "NOT CONNECTED",
+      "evidence": "Code cloud-brain/src/heartbeat.ts checkRelay; cloud-brain/README.md says hourly check uses ${RELAY_URL}/keeper with no token and expects 401; Worker not deployed (docs/STATUS.md:100).",
+      "source": "cloud-brain/src/heartbeat.ts:429; cloud-brain/README.md:44-47"
+    },
+    {
+      "id": "conn-33",
+      "from": "Cloud Brain Worker",
+      "to": "Cloudflare KV KEEPER_KV",
+      "direction": "Internal (Worker -> KV)",
+      "protocol": "Workers KV binding",
+      "authName": "KEEPER_KV binding (id in wrangler.toml)",
+      "status": "NOT CONNECTED",
+      "evidence": "Binding cloud-brain/wrangler.toml:20-23; code cloud-brain/src/heartbeat.ts; Worker not deployed (docs/STATUS.md:100).",
+      "source": "cloud-brain/wrangler.toml:20-23; cloud-brain/src/heartbeat.ts:135"
+    },
+    {
+      "id": "conn-34",
+      "from": "Cloud Brain Worker",
+      "to": "Durable Object BrainState",
+      "direction": "Internal (Worker -> DO)",
+      "protocol": "Durable Object binding",
+      "authName": "BRAIN binding",
+      "status": "NOT CONNECTED",
+      "evidence": "Binding cloud-brain/wrangler.toml:25-31; code cloud-brain/src/send-lock.ts and worker.ts; Worker not deployed (docs/STATUS.md:100).",
+      "source": "cloud-brain/wrangler.toml:25-31; cloud-brain/src/send-lock.ts:127"
+    },
+    {
+      "id": "conn-35",
+      "from": "Cloud Brain deploy script",
+      "to": "Cloudflare API",
+      "direction": "Outbound (deploy -> Cloudflare)",
+      "protocol": "HTTPS REST",
+      "authName": "CLOUDFLARE_TOKEN (project secret)",
+      "status": "NOT CONNECTED",
+      "evidence": "cloud-brain/scripts/deploy.ts cfFetch/main and deploy-check.ts runDeployCheck; deploy blocked because CLOUDFLARE_TOKEN missing (cloud-brain/README.md:75-87; docs/STATUS.md:100).",
+      "source": "cloud-brain/scripts/deploy.ts:39,70; cloud-brain/README.md:75-87"
+    },
+    {
+      "id": "conn-36",
+      "from": "Keeper / keys check",
+      "to": "Etherscan V2 API",
+      "direction": "Outbound (keeper script -> Etherscan)",
+      "protocol": "HTTPS GET/POST",
+      "authName": "BASESCAN_API_KEY or ETHERSCAN_API_KEY (accepted names, docs/KEYS.md:54)",
+      "status": "FAILED",
+      "evidence": "Live read failed: docs/audit/contract-audit-2026-12-20.md:84 says API read FAILED Missing/Invalid API Key (no key set); keys-check checkExplorer skips when key unset (scripts/keys-check.ts:212); code builds verifysourcecode in scripts/verify-contract.ts.",
+      "source": "docs/audit/contract-audit-2026-12-20.md:84; scripts/keys-check.ts:212; scripts/verify-contract.ts:91"
+    },
+    {
+      "id": "conn-37",
+      "from": "Phone keeper",
+      "to": "CoinMarketCap API",
+      "direction": "Outbound (keeper -> CoinMarketCap)",
+      "protocol": "HTTPS GET",
+      "authName": "X-CMC_PRO_API_KEY header with COINMARKETCAP_API_KEY",
+      "status": "NOT CONNECTED",
+      "evidence": "Code src/price-usd.ts createEthUsdPrice; optional key, live preflight ran with all secrets unset (docs/READINESS-BLOCKERS.md:14-15).",
+      "source": "src/price-usd.ts:106,222; docs/READINESS-BLOCKERS.md:14-15"
+    },
+    {
+      "id": "conn-38",
+      "from": "Phone keeper",
+      "to": "CryptoCompare API",
+      "direction": "Outbound (keeper -> CryptoCompare)",
+      "protocol": "HTTPS GET",
+      "authName": "CRYPTOCOMPARE_API_KEY (query/header per price-usd.ts)",
+      "status": "NOT CONNECTED",
+      "evidence": "Code src/price-usd.ts createEthUsdPrice; optional key, live preflight ran with all secrets unset (docs/READINESS-BLOCKERS.md:14-15).",
+      "source": "src/price-usd.ts:107,247; docs/READINESS-BLOCKERS.md:14-15"
+    },
+    {
+      "id": "conn-39",
+      "from": "Ops monitor script",
+      "to": "OpenAI-compatible AI API",
+      "direction": "Outbound (script -> AI API)",
+      "protocol": "HTTPS POST JSON",
+      "authName": "Authorization Bearer AI_API_KEY; env AI_BASE_URL, AI_MODEL",
+      "status": "NOT CONNECTED",
+      "evidence": "Code scripts/ops-monitor.ts main; optional key not set in live preflight (docs/READINESS-BLOCKERS.md:14-15); no run recorded here.",
+      "source": "scripts/ops-monitor.ts:133,150; docs/READINESS-BLOCKERS.md:14-15"
+    }
+  ],
+  "chains": [
+    {
+      "id": "chain-01",
+      "chain": "Ethereum mainnet",
+      "chainId": 1,
+      "rpcEnv": "RPC_URL, RPC_URLS (HTTP); WS_RPC_URL, or wss twin derived from the first HTTP host (src/config.ts:306-325)",
+      "contract": "FlashLiquidator 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa LIVE (source matches live bytecode per docs/verification/check-source.mjs); RouteExecutor not configured on chain 1 (src/chains.ts; docs/audit/contract-audit-2026-12-20.md:38-45)",
+      "keeperLive": "NO — readiness FAIL 35/40, keeper not running (docs/STATUS.md:34,82)",
+      "lenders": "Balancer V2 only in the live FlashLiquidator (src/loan-source.ts:75-88); RouteExecutor source supports 11 families but no mainnet RouteExecutor deployment is recorded in src/chains.ts or the audit table (docs/audit/contract-audit-2026-12-20.md:38-45)",
+      "arbitrage": "Code only: src/path-finder.ts:5 describes atomic arbitrage; no live arbitrage run or send recorded",
+      "explorer": "Etherscan (api.etherscan.io/v2/api; BASESCAN_API_KEY or ETHERSCAN_API_KEY); source verification: NO, page shows Verify and Publish (docs/audit/contract-audit-2026-12-20.md:61-63); Arbiscan not applicable",
+      "status": "NEEDS UPGRADE",
+      "evidence": "Live contract and chain entry present; gaps: weETH/WETH 0.05% path pending allowedPath, source unverified, signer missing/readiness FAIL, explorer key unset (docs/STATUS.md:34,100; tests/allow-paths.test.ts:200; docs/profit/weeth-pool-selector-2026-12-19.md:109-114).",
+      "source": "src/chains.ts:155-185; docs/audit/contract-audit-2026-12-20.md:38,61-63; docs/STATUS.md:34"
+    },
+    {
+      "id": "chain-02",
+      "chain": "Base",
+      "chainId": 8453,
+      "rpcEnv": "BASE_RPC_URL, RPC_URL, RPC_URLS (HTTP); BASE_WS_RPC_URL, WS_RPC_URL (src/config.ts:293-301)",
+      "contract": "FlashLiquidator v4 0xb157626af1AFC4438222895540Fad665D97C807d deployed but older hash-only build and NOT live (docs/REFERENCE.md:11,25); v3 0xe6d017c30898077a86fd299ed09e27a48070e2ee, v2 0x931aD295eB52c2FBA8d54119849B07A2BC01E083 superseded/unverified; RouteExecutor 0x3183 has no code on Base (docs/audit/contract-audit-2026-12-20.md:45)",
+      "keeperLive": "NO — Base is not live (docs/REFERENCE.md:5,25)",
+      "lenders": "7 of 11 families exist on Base: Aave V3, Balancer V2, Morpho Blue, Uniswap V3, Compound V3, Euler V2, Uniswap V2 (docs/PROVIDER-AUDIT.md:17-27); live v4 FlashLiquidator borrows only Balancer V2 (src/loan-source.ts:75-88)",
+      "arbitrage": "Code only: src/path-finder.ts:5; no live Base arbitrage recorded",
+      "explorer": "Basescan/Etherscan V2 (https://basescan.org; api.etherscan.io/v2/api chainid 8453); source verification: NO (v4 is an older hash-only build, docs/REFERENCE.md:25; data/executor-deployment.json note); API key unset (docs/audit/contract-audit-2026-12-20.md:84)",
+      "status": "NEEDS UPGRADE",
+      "evidence": "Chain entry and 16 allowed paths on v4 (tests/allow-paths.test.ts; spec swapPaths allowed true x16), but Base not live, v4 source unverified, RouteExecutor not deployed, webhook/Supabase/signer unset (docs/REFERENCE.md:25; docs/STATUS.md:34,88).",
+      "source": "src/chains.ts:143-151; docs/REFERENCE.md:5-25; docs/PROVIDER-AUDIT.md:17-27"
+    },
+    {
+      "id": "chain-03",
+      "chain": "Arbitrum One",
+      "chainId": 42161,
+      "rpcEnv": "RPC_URL, RPC_URLS (HTTP); WS_RPC_URL (src/config.ts:293-303); entry default https://arb1.arbitrum.io/rpc (src/chains.ts:215)",
+      "contract": "RouteExecutor 0x31837899Aa8e17a5EF802A17e86149216545D076 LIVE on Arbitrum, source NOT verified; live 13,436 B solc 0.8.24 older 4-arg build does not match repo source 23,442 B (docs/audit/contract-audit-2026-12-20.md:44; docs/audit/contract-verify-plan-2026-12-20.md:2.2); FlashLiquidator in chain entry is zeroAddress (src/chains.ts:206); 0xeD36 has no code (audit:43)",
+      "keeperLive": "NO — zeroAddress refusal and no liquidator; Arbitrum liquidation impossible today (docs/audit/contract-audit-2026-12-20.md:284)",
+      "lenders": "Repo source supports 11 providers; live older RouteExecutor provider set is NOT RECORDED; chain entry names Aave Pool 0x794a..., Balancer Vault 0xBA12..., Uniswap V3 router/factory (src/chains.ts:189-204)",
+      "arbitrage": "Code only: src/path-finder.ts:5; no live Arbitrum arbitrage recorded",
+      "explorer": "Arbiscan (page shows Verify and Publish, no source; docs/audit/contract-audit-2026-12-20.md:67); key not recorded for Arbiscan API",
+      "status": "NEEDS UPGRADE",
+      "evidence": "Live RouteExecutor is an older unverified build that source cannot reproduce; chain entry FlashLiquidator is zero, keeper not configured, no allowed path or keeper path recorded.",
+      "source": "src/chains.ts:186-220; docs/audit/contract-audit-2026-12-20.md:44,67,79; docs/audit/contract-verify-plan-2026-12-20.md:2.2"
+    },
+    {
+      "id": "chain-04",
+      "chain": "Optimism",
+      "chainId": 10,
+      "rpcEnv": "None in config; hardcoded read-only endpoint https://optimism-rpc.publicnode.com (src/multichain.ts:35)",
+      "contract": "NOT RECORDED (no chain entry, deployment address or contract mention)",
+      "keeperLive": "NO — balance read only (src/multichain.ts:24-39)",
+      "lenders": "NOT RECORDED",
+      "arbitrage": "NOT RECORDED",
+      "explorer": "NOT RECORDED",
+      "status": "MISSING",
+      "evidence": "Named only in src/multichain.ts:35 native balance list and docs/INCIDENTS.md:242,249; no chain entry, env name, contract, lender or path.",
+      "source": "src/multichain.ts:35; docs/INCIDENTS.md:242,249"
+    },
+    {
+      "id": "chain-05",
+      "chain": "Polygon",
+      "chainId": 137,
+      "rpcEnv": "None in config; hardcoded read-only endpoint https://polygon-bor-rpc.publicnode.com (src/multichain.ts:36)",
+      "contract": "NOT RECORDED",
+      "keeperLive": "NO — balance read only (src/multichain.ts:24-39)",
+      "lenders": "NOT RECORDED",
+      "arbitrage": "NOT RECORDED",
+      "explorer": "NOT RECORDED",
+      "status": "MISSING",
+      "evidence": "Named only in src/multichain.ts:36 and docs/INCIDENTS.md:242,249; no chain entry, env name, contract, lender or path.",
+      "source": "src/multichain.ts:36; docs/INCIDENTS.md:242,249"
+    },
+    {
+      "id": "chain-06",
+      "chain": "BNB Smart Chain",
+      "chainId": 56,
+      "rpcEnv": "None in config; hardcoded read-only endpoint https://bsc-rpc.publicnode.com (src/multichain.ts:38)",
+      "contract": "NOT RECORDED",
+      "keeperLive": "NO — balance read only (src/multichain.ts:24-39)",
+      "lenders": "NOT RECORDED",
+      "arbitrage": "NOT RECORDED",
+      "explorer": "NOT RECORDED",
+      "status": "MISSING",
+      "evidence": "Named in src/multichain.ts:38 (name bnb, chainId 56) and scripts/check-agent-rules.mjs:52 (bnb 56); no chain entry, contract or path.",
+      "source": "src/multichain.ts:38; scripts/check-agent-rules.mjs:52"
+    },
+    {
+      "id": "chain-07",
+      "chain": "Avalanche C-Chain",
+      "chainId": 43114,
+      "rpcEnv": "None; no endpoint in repo",
+      "contract": "NOT RECORDED",
+      "keeperLive": "NO",
+      "lenders": "NOT RECORDED",
+      "arbitrage": "NOT RECORDED",
+      "explorer": "NOT RECORDED",
+      "status": "MISSING",
+      "evidence": "Named only in scripts/check-agent-rules.mjs:52 chain-id list (avalanche 43114); no code, env, contract or doc beyond that list.",
+      "source": "scripts/check-agent-rules.mjs:52"
+    },
+    {
+      "id": "chain-08",
+      "chain": "Solana",
+      "chainId": "NOT RECORDED (non-EVM; no chain id in repo)",
+      "rpcEnv": "None in config; docs list https://api.mainnet-beta.solana.com (docs/skills/CLOUD-RESOURCES.md:26)",
+      "contract": "NOT RECORDED (none)",
+      "keeperLive": "NO",
+      "lenders": "NOT RECORDED",
+      "arbitrage": "NOT RECORDED (Jupiter quote API named only, docs/skills/CLOUD-RESOURCES.md:59)",
+      "explorer": "NOT RECORDED",
+      "status": "MISSING",
+      "evidence": "Named in docs/skills/CLOUD-RESOURCES.md:26 (RPC) and :59 (Jupiter quote); no code, chain entry or contract.",
+      "source": "docs/skills/CLOUD-RESOURCES.md:26,59"
+    },
+    {
+      "id": "chain-09",
+      "chain": "COTI",
+      "chainId": "2632500 (from Chenzo request; 0 matches in repo)",
+      "rpcEnv": "None in config; RPC https://mainnet.coti.io/rpc from Chenzo request (0 matches in repo)",
+      "contract": "NOT RECORDED",
+      "keeperLive": "NO",
+      "lenders": "NOT RECORDED",
+      "arbitrage": "NOT RECORDED",
+      "explorer": "NOT RECORDED",
+      "status": "MISSING",
+      "evidence": "grep -rniE coti|2632500 over repo = 0 files. Chain id and RPC come only from the Chenzo request; no code or doc mentions COTI. NOT RECORDED in code/docs.",
+      "source": "grep -rni coti = 0 files; Chenzo request"
+    },
+    {
+      "id": "chain-10",
+      "chain": "Creditcoin",
+      "chainId": "102030 (from Chenzo request; 0 matches in repo)",
+      "rpcEnv": "None in config; RPC https://mainnet3.creditcoin.network from Chenzo request (0 matches in repo)",
+      "contract": "NOT RECORDED",
+      "keeperLive": "NO",
+      "lenders": "NOT RECORDED",
+      "arbitrage": "NOT RECORDED",
+      "explorer": "NOT RECORDED",
+      "status": "MISSING",
+      "evidence": "grep -rniE creditcoin|102030 over repo = 0 files. Chain id and RPC come only from the Chenzo request; no code or doc mentions Creditcoin. NOT RECORDED in code/docs.",
+      "source": "grep -rni creditcoin = 0 files; Chenzo request"
+    },
+    {
+      "id": "chain-11",
+      "chain": "ParallelChain",
+      "chainId": "NOT RECORDED (non-EVM; 0 matches in repo)",
+      "rpcEnv": "NOT RECORDED (0 matches in repo)",
+      "contract": "NOT RECORDED",
+      "keeperLive": "NO",
+      "lenders": "NOT RECORDED",
+      "arbitrage": "NOT RECORDED",
+      "explorer": "NOT RECORDED",
+      "status": "MISSING",
+      "evidence": "grep -rniE \"parallelchain|parallel chain\" over repo = 0 files. Named only in the Chenzo request; every field is NOT RECORDED.",
+      "source": "grep -rni parallelchain = 0 files; Chenzo request"
+    }
+  ],
+  "venues": [
+    {
+      "id": "venue-001",
+      "venue": "Uniswap V3",
+      "chain": "Base (8453)",
+      "kind": "DEX / router / flash lender",
+      "address": "Factory 0x33128a8fC17869897dcE68Ed026d694621f6FDfD; SwapRouter02 0x2626664c2603336E57B271c5C0b26F421741e481; QuoterV2 0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a; pools in data/base-venues.json (e.g. WETH/USDC 0.05% 0xd0b53D9277642d899DF5C87A3966A349A798F224)",
+      "swapPathAllowed": "YES — 16 spec paths allowed on Base v4; weETH/WETH 0.05% pending",
+      "status": "READY",
+      "evidence": "Router, factory and pools in src/chains.ts:146-148; QuoterV2 and 15 pools in data/base-venues.json; flash provider id 4 in docs/PROVIDER-AUDIT.md:19; source contracts/FlashLiquidator.sol; test:contract exit 0 (Base v4 not live per docs/REFERENCE.md:25).",
+      "source": "src/chains.ts:146-148; data/base-venues.json; docs/PROVIDER-AUDIT.md:19"
+    },
+    {
+      "id": "venue-002",
+      "venue": "Uniswap V3",
+      "chain": "Ethereum mainnet (1)",
+      "kind": "DEX / router / flash lender",
+      "address": "Factory 0x1F98431c8aD98523631AE4a59f267346ea31F984; SwapRouter02 0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45; QuoterV2 0x61fFE014bA17989E743c5F6cB21bF9697530B21e; weETH/WETH 0.01% pool 0x202A6012894Ae5c288eA824cbc8A9bfb26A49b93",
+      "swapPathAllowed": "YES — 15 mainnet paths allowed; weETH/WETH 0.05% pending; USDbC dropped",
+      "status": "READY",
+      "evidence": "Factory/router src/chains.ts:164-165; QuoterV2 and pools docs/profit/weeth-pool-selector-2026-12-19.md:33,87-88; allowed paths tests/allow-paths.test.ts:164-165,200; live FlashLiquidator uses router (docs/REFERENCE.md:66); flash provider id 4 in RouteExecutor source (audit).",
+      "source": "src/chains.ts:164-165; tests/allow-paths.test.ts:200; docs/profit/weeth-pool-selector-2026-12-19.md:33"
+    },
+    {
+      "id": "venue-003",
+      "venue": "Uniswap V3",
+      "chain": "Arbitrum One (42161)",
+      "kind": "DEX / router",
+      "address": "SwapRouter02 0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45; Factory 0x1F98431c8aD98523631AE4a59f267346ea31F984; QuoterV2 NOT RECORDED",
+      "swapPathAllowed": "NOT RECORDED — no path or allowedPath recorded",
+      "status": "NAMED ONLY",
+      "evidence": "Router and factory in src/chains.ts:198-199; chain entry flashLiquidator zeroAddress (src/chains.ts:206); no Arbitrum path build or allowed path recorded.",
+      "source": "src/chains.ts:198-206"
+    },
+    {
+      "id": "venue-004",
+      "venue": "Uniswap V2",
+      "chain": "Base (8453)",
+      "kind": "DEX / flash lender",
+      "address": "Factory 0x8909Dc15e40173Ff4699343b6eB8132c65e18eC6; WETH/USDC pair 0x88A43bbDF9D098eEC7bCEda4e2494615dfD9bB9C",
+      "swapPathAllowed": "NO — not an allowed swap path; flash provider id 8 only",
+      "status": "READY",
+      "evidence": "Factory and pair in scripts/universe.ts:44,161 and spec/keeper.spec.json provider 8; callback uniswapV2Call contracts/FlashLiquidator.sol:1066; docs/PROVIDER-AUDIT.md:24 marks live pair unproven.",
+      "source": "scripts/universe.ts:44,161; docs/PROVIDER-AUDIT.md:24"
+    },
+    {
+      "id": "venue-005",
+      "venue": "Uniswap V2",
+      "chain": "Ethereum mainnet (1)",
+      "kind": "DEX / flash lender",
+      "address": "NOT RECORDED (no mainnet pair address in repo)",
+      "swapPathAllowed": "NO — no allowed path recorded",
+      "status": "NAMED ONLY",
+      "evidence": "Source supports provider id 8 (contracts/FlashLiquidator.sol:748,1066) but no mainnet RouteExecutor deployment is recorded in src/chains.ts or the audit table, and no pair/path is recorded.",
+      "source": "contracts/FlashLiquidator.sol:748,1066; docs/audit/contract-audit-2026-12-20.md:173"
+    },
+    {
+      "id": "venue-006",
+      "venue": "Uniswap V2",
+      "chain": "Arbitrum One (42161)",
+      "kind": "DEX / flash lender",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NOT RECORDED",
+      "status": "MISSING",
+      "evidence": "No Uniswap V2 address, pair or path for Arbitrum in src/, data/ or docs/; chain entry names only V3 router/factory (src/chains.ts:198-199).",
+      "source": "src/chains.ts:186-220; grep Uniswap V2 Arbitrum = 0"
+    },
+    {
+      "id": "venue-007",
+      "venue": "Uniswap V4",
+      "chain": "Base (8453)",
+      "kind": "DEX / pool manager / flash accounting",
+      "address": "PoolManager 0x498581fF718922c3f8e6A244956aF099B2652b2b; StateView 0xA3c0c9b65baD0b08107Aa264b0f3dB444b867A71",
+      "swapPathAllowed": "NO — no V4 flash provider id; V4 swap legs exist in RouteExecutor source only",
+      "status": "NAMED ONLY",
+      "evidence": "Manager in scripts/universe.ts:39; StateView docs/PROVIDER-AUDIT.md:139; provider kind uniswap-v4 src/flash-universe.ts:30 but no flash id (docs/audit/contract-audit-2026-12-20.md:157); RouteExecutor not deployed on Base (audit:45).",
+      "source": "scripts/universe.ts:39; docs/PROVIDER-AUDIT.md:139; docs/audit/contract-audit-2026-12-20.md:45,157"
+    },
+    {
+      "id": "venue-008",
+      "venue": "Uniswap V4",
+      "chain": "Ethereum mainnet (1)",
+      "kind": "DEX / pool manager / flash accounting",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NO — no V4 path allowed or recorded on mainnet",
+      "status": "NAMED ONLY",
+      "evidence": "Mentioned in contract source (V4 legs) and audit (docs/audit/contract-audit-2026-12-20.md:20,157) but no mainnet PoolManager address or V4 path in repo; no mainnet RouteExecutor deployment is recorded.",
+      "source": "docs/audit/contract-audit-2026-12-20.md:20,157"
+    },
+    {
+      "id": "venue-009",
+      "venue": "Uniswap V4",
+      "chain": "Arbitrum One (42161)",
+      "kind": "DEX / pool manager",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NOT RECORDED",
+      "status": "MISSING",
+      "evidence": "No Arbitrum V4 address, pool or path in src/, data/ or docs/.",
+      "source": "grep Uniswap V4 Arbitrum = 0"
+    },
+    {
+      "id": "venue-010",
+      "venue": "PancakeSwap V2/V3",
+      "chain": "Ethereum mainnet (1)",
+      "kind": "DEX / AMM",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NO — not in any allowlist",
+      "status": "MISSING",
+      "evidence": "No Pancake/PancakeSwap match in the repo: grep -rli pancake = 0 files. Named in the Chenzo request only.",
+      "source": "grep -rli pancake = 0 files; Chenzo request"
+    },
+    {
+      "id": "venue-011",
+      "venue": "PancakeSwap V2/V3",
+      "chain": "Base (8453)",
+      "kind": "DEX / AMM",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NO — not in any allowlist",
+      "status": "MISSING",
+      "evidence": "No Pancake/PancakeSwap match in the repo: grep -rli pancake = 0 files. Named in the Chenzo request only.",
+      "source": "grep -rli pancake = 0 files; Chenzo request"
+    },
+    {
+      "id": "venue-012",
+      "venue": "PancakeSwap V2/V3",
+      "chain": "Arbitrum One (42161)",
+      "kind": "DEX / AMM",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NO — not in any allowlist",
+      "status": "MISSING",
+      "evidence": "No Pancake/PancakeSwap match in the repo: grep -rli pancake = 0 files. Named in the Chenzo request only.",
+      "source": "grep -rli pancake = 0 files; Chenzo request"
+    },
+    {
+      "id": "venue-013",
+      "venue": "Curve",
+      "chain": "Ethereum mainnet (1)",
+      "kind": "DEX / AMM / stable swap",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NO — not in any allowlist",
+      "status": "NAMED ONLY",
+      "evidence": "Named only in docs/CODEBASE-VALUATION-2026-12-20.md:863 as a skill area; no code, env name, pool, router or chain-specific reference in src/scripts/contracts.",
+      "source": "docs/CODEBASE-VALUATION-2026-12-20.md:863"
+    },
+    {
+      "id": "venue-014",
+      "venue": "Curve",
+      "chain": "Base (8453)",
+      "kind": "DEX / AMM / stable swap",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NO — not in any allowlist",
+      "status": "NAMED ONLY",
+      "evidence": "Named only in docs/CODEBASE-VALUATION-2026-12-20.md:863 as a skill area; no code, env name, pool, router or chain-specific reference in src/scripts/contracts.",
+      "source": "docs/CODEBASE-VALUATION-2026-12-20.md:863"
+    },
+    {
+      "id": "venue-015",
+      "venue": "Curve",
+      "chain": "Arbitrum One (42161)",
+      "kind": "DEX / AMM / stable swap",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NO — not in any allowlist",
+      "status": "NAMED ONLY",
+      "evidence": "Named only in docs/CODEBASE-VALUATION-2026-12-20.md:863 as a skill area; no code, env name, pool, router or chain-specific reference in src/scripts/contracts.",
+      "source": "docs/CODEBASE-VALUATION-2026-12-20.md:863"
+    },
+    {
+      "id": "venue-016",
+      "venue": "Balancer V2",
+      "chain": "Ethereum mainnet (1)",
+      "kind": "DEX / Vault / flash lender",
+      "address": "Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8; fee collector 0xce88686553686DA562CE7Cea497CE749DA109f9F",
+      "swapPathAllowed": "NO — flash lender only (not a swap path)",
+      "status": "READY",
+      "evidence": "Vault immutable in live FlashLiquidator constructor (docs/audit/contract-verify-plan-2026-12-20.md:3.1); loan-source src/loan-source.ts:75-88; fee read src/flash-fee.ts:87; docs/PROVIDER-AUDIT.md:17; test:contract exit 0.",
+      "source": "src/chains.ts:162; docs/audit/contract-verify-plan-2026-12-20.md:3.1; src/loan-source.ts:75-88"
+    },
+    {
+      "id": "venue-017",
+      "venue": "Balancer V2",
+      "chain": "Base (8453)",
+      "kind": "DEX / Vault / flash lender",
+      "address": "Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8; fee collector 0xce88686553686DA562CE7Cea497CE749DA109f9F",
+      "swapPathAllowed": "NO — flash lender only",
+      "status": "READY",
+      "evidence": "Vault src/chains.ts:146; collector scripts/universe.ts:37; provider id 2 docs/PROVIDER-AUDIT.md:17; test:contract exit 0; Base v4 not live.",
+      "source": "src/chains.ts:146; scripts/universe.ts:37; docs/PROVIDER-AUDIT.md:17"
+    },
+    {
+      "id": "venue-018",
+      "venue": "Balancer V2",
+      "chain": "Arbitrum One (42161)",
+      "kind": "DEX / Vault / flash lender",
+      "address": "Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8",
+      "swapPathAllowed": "NOT RECORDED",
+      "status": "NAMED ONLY",
+      "evidence": "Vault in src/chains.ts:194; chain entry flashLiquidator zeroAddress (src/chains.ts:206); no keeper path or live provider record for Arbitrum.",
+      "source": "src/chains.ts:194,206"
+    },
+    {
+      "id": "venue-019",
+      "venue": "Balancer V3",
+      "chain": "Ethereum mainnet (1)",
+      "kind": "DEX / Vault / flash lender pattern",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NO — no V3 branch",
+      "status": "NAMED ONLY",
+      "evidence": "Docs only: docs/flash-lenders-2026-12-20.md:59,102 and docs/audit/contract-audit-2026-12-20.md:152-155 say no V3 callback or branch; no address in repo.",
+      "source": "docs/flash-lenders-2026-12-20.md:59,102; docs/audit/contract-audit-2026-12-20.md:152-155"
+    },
+    {
+      "id": "venue-020",
+      "venue": "Balancer V3",
+      "chain": "Base (8453)",
+      "kind": "DEX / Vault / flash lender pattern",
+      "address": "Probe address 0xbA1333333333a1BA1108E8412f11850A5C319bA9",
+      "swapPathAllowed": "NO — no V3 branch",
+      "status": "NAMED ONLY",
+      "evidence": "scripts/universe.ts:68 probes the Vault address; no V3 flash callback or branch (docs/audit/contract-audit-2026-12-20.md:152-155); not an allowed swap path.",
+      "source": "scripts/universe.ts:68; docs/audit/contract-audit-2026-12-20.md:152-155"
+    },
+    {
+      "id": "venue-021",
+      "venue": "Balancer V3",
+      "chain": "Arbitrum One (42161)",
+      "kind": "DEX / Vault",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NOT RECORDED",
+      "status": "MISSING",
+      "evidence": "No Balancer V3 address or mention for Arbitrum in src/, data/ or docs/ (grep V3 Arbitrum = 0).",
+      "source": "grep Balancer V3 Arbitrum = 0"
+    },
+    {
+      "id": "venue-022",
+      "venue": "Camelot",
+      "chain": "Arbitrum One (42161)",
+      "kind": "DEX / router",
+      "address": "V2 router 0xc873fEcbd354f5A56E00E710B90EF4201db2448d",
+      "swapPathAllowed": "NO — not in any allowlist",
+      "status": "NAMED ONLY",
+      "evidence": "spec/keeper.spec.json:1634 and docs/CHANGELOG.md:943 name the Arbitrum router only to say it is not a deployer; no code call or swap path.",
+      "source": "spec/keeper.spec.json:1634; docs/CHANGELOG.md:943"
+    },
+    {
+      "id": "venue-023",
+      "venue": "Camelot",
+      "chain": "Ethereum mainnet (1)",
+      "kind": "DEX / router",
+      "address": "NOT RECORDED (same address has no code on chain 1)",
+      "swapPathAllowed": "NO",
+      "status": "MISSING",
+      "evidence": "spec/keeper.spec.json:1634 says the Arbitrum router has no code, nonce 0 on chain 1; named there only to exclude it as a deployer; no Ethereum Camelot use.",
+      "source": "spec/keeper.spec.json:1634"
+    },
+    {
+      "id": "venue-024",
+      "venue": "Camelot",
+      "chain": "Base (8453)",
+      "kind": "DEX / router",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NO",
+      "status": "MISSING",
+      "evidence": "No Camelot mention for Base in src/, contracts/, data/ or docs/ (grep only spec:1634 Arbitrum and CHANGELOG).",
+      "source": "grep Camelot = 3 files, none Base"
+    },
+    {
+      "id": "venue-025",
+      "venue": "DODO",
+      "chain": "Ethereum mainnet (1)",
+      "kind": "DEX / flash lender research",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NO — not in any allowlist",
+      "status": "NAMED ONLY",
+      "evidence": "Named only in research docs/flash-lenders-2026-12-20.md:66,102 and inventory gap; official doc fetch FAILED (HTTP 404, line 131); no code, env or address in repo.",
+      "source": "docs/flash-lenders-2026-12-20.md:66,102,131"
+    },
+    {
+      "id": "venue-026",
+      "venue": "DODO",
+      "chain": "Base (8453)",
+      "kind": "DEX / flash lender research",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NO — not in any allowlist",
+      "status": "NAMED ONLY",
+      "evidence": "Named only in research docs/flash-lenders-2026-12-20.md:66,102 and inventory gap; official doc fetch FAILED (HTTP 404, line 131); no code, env or address in repo.",
+      "source": "docs/flash-lenders-2026-12-20.md:66,102,131"
+    },
+    {
+      "id": "venue-027",
+      "venue": "DODO",
+      "chain": "Arbitrum One (42161)",
+      "kind": "DEX / flash lender research",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NO — not in any allowlist",
+      "status": "NAMED ONLY",
+      "evidence": "Named only in research docs/flash-lenders-2026-12-20.md:66,102 and inventory gap; official doc fetch FAILED (HTTP 404, line 131); no code, env or address in repo.",
+      "source": "docs/flash-lenders-2026-12-20.md:66,102,131"
+    },
+    {
+      "id": "venue-028",
+      "venue": "Fluid (Instadapp)",
+      "chain": "Ethereum mainnet (1)",
+      "kind": "DEX / lending / flash lender research",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NO — not in any allowlist",
+      "status": "NAMED ONLY",
+      "evidence": "docs/flash-lenders-2026-12-20.md:65,102 names InstaFlashInterface/InstaFlashReceiverInterface with no official doc; no code, env or address.",
+      "source": "scripts/universe.ts:72; docs/flash-lenders-2026-12-20.md:65,102"
+    },
+    {
+      "id": "venue-029",
+      "venue": "Fluid (Instadapp)",
+      "chain": "Base (8453)",
+      "kind": "DEX / lending / flash lender research",
+      "address": "NOT RECORDED (probed by name only)",
+      "swapPathAllowed": "NO — not in any allowlist",
+      "status": "NAMED ONLY",
+      "evidence": "scripts/universe.ts:72 probes Fluid (Base) with no verified Base deployment; docs/flash-lenders-2026-12-20.md:65,102 names InstaFlash interfaces and no official flash-loan doc; no address or code.",
+      "source": "scripts/universe.ts:72; docs/flash-lenders-2026-12-20.md:65,102"
+    },
+    {
+      "id": "venue-030",
+      "venue": "Fluid (Instadapp)",
+      "chain": "Arbitrum One (42161)",
+      "kind": "DEX / lending / flash lender research",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NO — not in any allowlist",
+      "status": "NAMED ONLY",
+      "evidence": "docs/flash-lenders-2026-12-20.md:65,102 names InstaFlashInterface/InstaFlashReceiverInterface with no official doc; no code, env or address.",
+      "source": "scripts/universe.ts:72; docs/flash-lenders-2026-12-20.md:65,102"
+    },
+    {
+      "id": "venue-031",
+      "venue": "Equalizer",
+      "chain": "Ethereum mainnet (1)",
+      "kind": "DEX / flash lender (provider id 9)",
+      "address": "NOT RECORDED (no address this tree can prove)",
+      "swapPathAllowed": "NO — flash lender only; no address",
+      "status": "NAMED ONLY",
+      "evidence": "Provider id 9 in contracts/FlashLiquidator.sol:749; docs/flash-lenders-2026-12-20.md section 2 lists it with callback onFlashLoan; no chain-specific address or deployment recorded.",
+      "source": "contracts/FlashLiquidator.sol:749; docs/PROVIDER-AUDIT.md:25; scripts/universe.ts:70"
+    },
+    {
+      "id": "venue-032",
+      "venue": "Equalizer",
+      "chain": "Base (8453)",
+      "kind": "DEX / flash lender (provider id 9)",
+      "address": "NOT RECORDED (no address this tree can prove)",
+      "swapPathAllowed": "NO — flash lender only; no address",
+      "status": "NAMED ONLY",
+      "evidence": "Provider id 9 in contracts/FlashLiquidator.sol:749 (onFlashLoan); no Base address proven (scripts/universe.ts:70; docs/PROVIDER-AUDIT.md:25; docs/flash-lenders-2026-12-20.md section 2); live pull unproven.",
+      "source": "contracts/FlashLiquidator.sol:749; docs/PROVIDER-AUDIT.md:25; scripts/universe.ts:70"
+    },
+    {
+      "id": "venue-033",
+      "venue": "Equalizer",
+      "chain": "Arbitrum One (42161)",
+      "kind": "DEX / flash lender (provider id 9)",
+      "address": "NOT RECORDED (no address this tree can prove)",
+      "swapPathAllowed": "NO — flash lender only; no address",
+      "status": "NAMED ONLY",
+      "evidence": "Provider id 9 in contracts/FlashLiquidator.sol:749; docs/flash-lenders-2026-12-20.md section 2 lists it with callback onFlashLoan; no chain-specific address or deployment recorded.",
+      "source": "contracts/FlashLiquidator.sol:749; docs/PROVIDER-AUDIT.md:25; scripts/universe.ts:70"
+    },
+    {
+      "id": "venue-034",
+      "venue": "Aave V3",
+      "chain": "Ethereum mainnet (1)",
+      "kind": "Lending pool / liquidation venue / flash lender",
+      "address": "Pool 0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2; Oracle 0x54586bE62E3c3580375aE3723C145253060Ca0C2; DataProvider 0x0a16f2FCC0D44FaE41cc54e079281D84A363bECD; AddressesProvider 0x2f39d218133AFaB8F2B819B1066c7E434Ad94E9e",
+      "swapPathAllowed": "NO — liquidation venue and flash lender, not a swap path",
+      "status": "READY",
+      "evidence": "src/chains.ts:160-163; docs/audit/contract-audit-2026-12-20.md:175; FlashLiquidator calls liquidate/liquidationCall (docs/REFERENCE.md:66); provider id 1 in RouteExecutor source (docs/audit/contract-audit-2026-12-20.md:151).",
+      "source": "src/chains.ts:160-163; docs/audit/contract-audit-2026-12-20.md:151"
+    },
+    {
+      "id": "venue-035",
+      "venue": "Aave V3",
+      "chain": "Base (8453)",
+      "kind": "Lending pool / flash lender (provider id 1)",
+      "address": "Pool 0xA238Dd80C259a72e81d7e4664a9801593F98d1c5; Oracle 0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156; DataProvider 0x2d8A3C5677189723C4cB8873CfC9C8976FDF38Ac",
+      "swapPathAllowed": "NO — flash lender and collateral venue",
+      "status": "READY",
+      "evidence": "src/chains.ts:145-147; docs/PROVIDER-AUDIT.md:17; scripts/universe.ts:35; tests/chains.test.ts; test:contract exit 0; Base v4 not live.",
+      "source": "src/chains.ts:145-147; docs/PROVIDER-AUDIT.md:17"
+    },
+    {
+      "id": "venue-036",
+      "venue": "Aave V3",
+      "chain": "Arbitrum One (42161)",
+      "kind": "Lending pool / flash lender (provider id 1)",
+      "address": "Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD; Oracle 0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7; DataProvider 0x243Aa95cAC2a25651eda86e80bEe66114413c43b",
+      "swapPathAllowed": "NOT RECORDED",
+      "status": "READY",
+      "evidence": "src/chains.ts:189-204; docs/audit/discovery-aave-base-arbitrum-2026-12-20.md:70-72; chain entry flashLiquidator zeroAddress, so no keeper path (src/chains.ts:206).",
+      "source": "src/chains.ts:189-206; docs/audit/discovery-aave-base-arbitrum-2026-12-20.md:70-72"
+    },
+    {
+      "id": "venue-037",
+      "venue": "Morpho Blue",
+      "chain": "Base (8453)",
+      "kind": "Lending / flash lender (provider id 3)",
+      "address": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
+      "swapPathAllowed": "NO — flash lender only",
+      "status": "READY",
+      "evidence": "scripts/universe.ts:38; docs/PROVIDER-AUDIT.md:18; provider id 3 callback onMorphoFlashLoan contracts/FlashLiquidator.sol:999; test:contract exit 0; Base v4 not live.",
+      "source": "scripts/universe.ts:38; docs/PROVIDER-AUDIT.md:18"
+    },
+    {
+      "id": "venue-038",
+      "venue": "Morpho Blue",
+      "chain": "Ethereum mainnet (1)",
+      "kind": "Lending / flash lender (provider id 3)",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NO — flash lender only",
+      "status": "NAMED ONLY",
+      "evidence": "docs/flash-lenders-2026-12-20.md section 2 says chain presence Ethereum/Base/Arbitrum was read from an address-page summary only; provider id 3 in contracts/FlashLiquidator.sol:999; no address for this chain in repo.",
+      "source": "docs/flash-lenders-2026-12-20.md section 2; contracts/FlashLiquidator.sol:999"
+    },
+    {
+      "id": "venue-039",
+      "venue": "Morpho Blue",
+      "chain": "Arbitrum One (42161)",
+      "kind": "Lending / flash lender (provider id 3)",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NO — flash lender only",
+      "status": "NAMED ONLY",
+      "evidence": "docs/flash-lenders-2026-12-20.md section 2 says chain presence Ethereum/Base/Arbitrum was read from an address-page summary only; provider id 3 in contracts/FlashLiquidator.sol:999; no address for this chain in repo.",
+      "source": "docs/flash-lenders-2026-12-20.md section 2; contracts/FlashLiquidator.sol:999"
+    },
+    {
+      "id": "venue-040",
+      "venue": "Euler V2",
+      "chain": "Base (8453)",
+      "kind": "Lending vault / flash lender (provider id 6)",
+      "address": "eWETH-38 0xC64FD6138f980a5587412dAC75E04363046aE32E; eUSDC-77 0xffaabc0bfbcec0355129e7653c6f1923ec533b66",
+      "swapPathAllowed": "NO — flash lender only",
+      "status": "READY",
+      "evidence": "scripts/universe.ts:40-41; docs/PROVIDER-AUDIT.md:20; beacon implementation proved for eWETH-38 only (R10, docs/PROVIDER-AUDIT.md:97); test:contract exit 0; Base v4 not live.",
+      "source": "scripts/universe.ts:40-41; docs/PROVIDER-AUDIT.md:20,97"
+    },
+    {
+      "id": "venue-041",
+      "venue": "Euler V2",
+      "chain": "Ethereum mainnet (1)",
+      "kind": "Lending vault / flash lender (provider id 6)",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NO — flash lender only",
+      "status": "NAMED ONLY",
+      "evidence": "Provider id 6 in contracts/FlashLiquidator.sol:746,1039 and docs/flash-lenders-2026-12-20.md section 2; no address for this chain in repo.",
+      "source": "contracts/FlashLiquidator.sol:746,1039; docs/flash-lenders-2026-12-20.md:56"
+    },
+    {
+      "id": "venue-042",
+      "venue": "Euler V2",
+      "chain": "Arbitrum One (42161)",
+      "kind": "Lending vault / flash lender (provider id 6)",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NO — flash lender only",
+      "status": "NAMED ONLY",
+      "evidence": "Provider id 6 in contracts/FlashLiquidator.sol:746,1039 and docs/flash-lenders-2026-12-20.md section 2; no address for this chain in repo.",
+      "source": "contracts/FlashLiquidator.sol:746,1039; docs/flash-lenders-2026-12-20.md:56"
+    },
+    {
+      "id": "venue-043",
+      "venue": "Spark (SparkLend)",
+      "chain": "Ethereum mainnet (1)",
+      "kind": "Lending pool / flash lender (provider id 7)",
+      "address": "Pool 0xC13e21B648A5Ee794902342038FF3aDAB66BE987 (name only, not verified live)",
+      "swapPathAllowed": "NO — flash lender only",
+      "status": "NAMED ONLY",
+      "evidence": "docs/PROVIDER-AUDIT.md:21 says this Spark pool reads 0 bytes on Base; no Ethereum proof or deployment in repo; provider id 7 contracts/FlashLiquidator.sol:747,1047.",
+      "source": "docs/PROVIDER-AUDIT.md:21; scripts/universe.ts:69-73"
+    },
+    {
+      "id": "venue-044",
+      "venue": "Spark (SparkLend)",
+      "chain": "Base (8453)",
+      "kind": "Lending pool / flash lender (provider id 7)",
+      "address": "NOT RECORDED (0xC13e...987 reads 0 bytes on Base)",
+      "swapPathAllowed": "NO",
+      "status": "MISSING",
+      "evidence": "docs/PROVIDER-AUDIT.md:21 and scripts/universe.ts:69-73: SparkLend not deployed on Base; probe reads 0 bytes; provider id 7 source only.",
+      "source": "docs/PROVIDER-AUDIT.md:21; scripts/universe.ts:69-73"
+    },
+    {
+      "id": "venue-045",
+      "venue": "Spark (SparkLend)",
+      "chain": "Arbitrum One (42161)",
+      "kind": "Lending pool / flash lender (provider id 7)",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NOT RECORDED",
+      "status": "MISSING",
+      "evidence": "No Spark address or chain mention for Arbitrum in src/, data/ or docs/; only Base/Ethereum probes exist (scripts/universe.ts:69-73).",
+      "source": "scripts/universe.ts:69-73"
+    },
+    {
+      "id": "venue-046",
+      "venue": "Maker/Sky DssFlash",
+      "chain": "Ethereum mainnet (1)",
+      "kind": "Flash lender (provider id 11)",
+      "address": "NOT RECORDED (Ethereum-only per docs; no address in repo)",
+      "swapPathAllowed": "NO — flash lender only, DAI only",
+      "status": "NAMED ONLY",
+      "evidence": "Provider id 11 contracts/FlashLiquidator.sol:751,1017; docs/PROVIDER-AUDIT.md:26 says no Base address; docs/flash-lenders-2026-12-20.md section 2 lists DssFlash with zero fee; no Ethereum address in repo.",
+      "source": "contracts/FlashLiquidator.sol:751,1017; docs/PROVIDER-AUDIT.md:26"
+    },
+    {
+      "id": "venue-047",
+      "venue": "Maker/Sky DssFlash",
+      "chain": "Base (8453)",
+      "kind": "Flash lender (provider id 11)",
+      "address": "Probe address 0x60744434d6339a6B27d73d9Eda62b6F66a0a04FA (reads 0 bytes on Base)",
+      "swapPathAllowed": "NO",
+      "status": "NAMED ONLY",
+      "evidence": "scripts/universe.ts:74-78 and docs/PROVIDER-AUDIT.md:26: address holds no code on Base; note says Ethereum-only.",
+      "source": "scripts/universe.ts:74-78; docs/PROVIDER-AUDIT.md:26"
+    },
+    {
+      "id": "venue-048",
+      "venue": "Maker/Sky DssFlash",
+      "chain": "Arbitrum One (42161)",
+      "kind": "Flash lender (provider id 11)",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NOT RECORDED",
+      "status": "MISSING",
+      "evidence": "No DssFlash mention for Arbitrum in src/, data/ or docs/.",
+      "source": "grep DssFlash Arbitrum = 0"
+    },
+    {
+      "id": "venue-049",
+      "venue": "dYdX Solo Margin",
+      "chain": "Ethereum mainnet (1)",
+      "kind": "Flash lender (provider id 10, refused)",
+      "address": "NOT RECORDED (only Base probe address 0x1E04...e4e is in repo)",
+      "swapPathAllowed": "NO — refused by UnsupportedProvider(10)",
+      "status": "NAMED ONLY",
+      "evidence": "Provider id 10 contracts/FlashLiquidator.sol:750,1197; docs/PROVIDER-AUDIT.md:25,31-35 says Ethereum-only and refused; no Solana/Ethereum address in repo.",
+      "source": "contracts/FlashLiquidator.sol:750,1197; docs/PROVIDER-AUDIT.md:25"
+    },
+    {
+      "id": "venue-050",
+      "venue": "dYdX Solo Margin",
+      "chain": "Base (8453)",
+      "kind": "Flash lender (provider id 10, refused)",
+      "address": "Probe address 0x1E0447b19BB6EcFdAe1e4AE1694b0C3659614e4e (reads 0 bytes on Base)",
+      "swapPathAllowed": "NO",
+      "status": "NAMED ONLY",
+      "evidence": "scripts/universe.ts:73-78; docs/PROVIDER-AUDIT.md:25,31-35: no code on Base, refused by UnsupportedProvider(10).",
+      "source": "scripts/universe.ts:73-78; docs/PROVIDER-AUDIT.md:31-35"
+    },
+    {
+      "id": "venue-051",
+      "venue": "dYdX Solo Margin",
+      "chain": "Arbitrum One (42161)",
+      "kind": "Flash lender (provider id 10, refused)",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NOT RECORDED",
+      "status": "MISSING",
+      "evidence": "No dYdX mention for Arbitrum in src/, data/ or docs/.",
+      "source": "grep dYdX Arbitrum = 0"
+    },
+    {
+      "id": "venue-052",
+      "venue": "Compound V3 Comet",
+      "chain": "Base (8453)",
+      "kind": "Lending / flash lender (provider id 5)",
+      "address": "Comet 0x9c4ec768c28520B50860ea7a15bd7213a9fF58bf (baseToken USDbC 0xd9aAEc86B65D86f6A7B5B1b0c42FFA531710b6CA)",
+      "swapPathAllowed": "NO — flash lender only; lends USDbC not native USDC",
+      "status": "READY",
+      "evidence": "scripts/universe.ts:42; docs/PROVIDER-AUDIT.md:19,93; live pull path unproven R1 (docs/PROVIDER-AUDIT.md:45); test:contract exit 0; Base v4 not live.",
+      "source": "scripts/universe.ts:42; docs/PROVIDER-AUDIT.md:19,45"
+    },
+    {
+      "id": "venue-053",
+      "venue": "Compound V3 Comet",
+      "chain": "Ethereum mainnet (1)",
+      "kind": "Lending / flash lender (provider id 5)",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NO — flash lender only",
+      "status": "NAMED ONLY",
+      "evidence": "Provider id 5 in contracts/FlashLiquidator.sol:745,1017 and docs/flash-lenders-2026-12-20.md section 2; no address for this chain in repo.",
+      "source": "contracts/FlashLiquidator.sol:745,1017; docs/flash-lenders-2026-12-20.md:56"
+    },
+    {
+      "id": "venue-054",
+      "venue": "Compound V3 Comet",
+      "chain": "Arbitrum One (42161)",
+      "kind": "Lending / flash lender (provider id 5)",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NO — flash lender only",
+      "status": "NAMED ONLY",
+      "evidence": "Provider id 5 in contracts/FlashLiquidator.sol:745,1017 and docs/flash-lenders-2026-12-20.md section 2; no address for this chain in repo.",
+      "source": "contracts/FlashLiquidator.sol:745,1017; docs/flash-lenders-2026-12-20.md:56"
+    },
+    {
+      "id": "venue-055",
+      "venue": "Aerodrome classic",
+      "chain": "Base (8453)",
+      "kind": "DEX / AMM (read-only quote audit)",
+      "address": "Factory 0x420DD381b31aEf6683db6B902084cB0FFECe40Da; cbBTC/USDC volatile pool 0x9c38b55f9a9aba91bbcedeb12bf4428f47a6a0b8",
+      "swapPathAllowed": "NO — quoted in audit only, not in allowlist or code",
+      "status": "NAMED ONLY",
+      "evidence": "docs/audit/m234-base-cbbtc-usdc-roundtrip-2026-12-20.md:12,37-38 read pools through getAmountOut; no src/script call and no swap path.",
+      "source": "docs/audit/m234-base-cbbtc-usdc-roundtrip-2026-12-20.md:12,37-38"
+    },
+    {
+      "id": "venue-056",
+      "venue": "Aerodrome classic",
+      "chain": "Ethereum mainnet (1)",
+      "kind": "DEX / AMM",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NO",
+      "status": "MISSING",
+      "evidence": "No Aerodrome mention for this chain in src/, data/ or docs/; only Base audit m234 names it.",
+      "source": "docs/audit/m234-base-cbbtc-usdc-roundtrip-2026-12-20.md:12"
+    },
+    {
+      "id": "venue-057",
+      "venue": "Aerodrome classic",
+      "chain": "Arbitrum One (42161)",
+      "kind": "DEX / AMM",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NO",
+      "status": "MISSING",
+      "evidence": "No Aerodrome mention for this chain in src/, data/ or docs/; only Base audit m234 names it.",
+      "source": "docs/audit/m234-base-cbbtc-usdc-roundtrip-2026-12-20.md:12"
+    },
+    {
+      "id": "venue-058",
+      "venue": "Aerodrome Slipstream",
+      "chain": "Base (8453)",
+      "kind": "DEX / CLMM (read-only quote audit)",
+      "address": "Legacy factory 0x5e7BB104d84c7CB9B682AaC2F3d509f5F406809A; Quoter 0x254cF9E1E6e233aa1AC962CB9B05b2cfeAaE15b0; pools 0x4f5905e36ac07ee1f01ffb939aa7f212a58d5cdf, 0x4e962bb3889bf030368f56810a9c96b83cb3e778",
+      "swapPathAllowed": "NO — quoted in audit only, not in allowlist or code",
+      "status": "NAMED ONLY",
+      "evidence": "docs/audit/m234-base-cbbtc-usdc-roundtrip-2026-12-20.md:12,39-42 quotes pools via Slipstream Quoter; one candidate ts50 reverted (FAILED); no code call and no swap path.",
+      "source": "docs/audit/m234-base-cbbtc-usdc-roundtrip-2026-12-20.md:12,39-42"
+    },
+    {
+      "id": "venue-059",
+      "venue": "Aerodrome Slipstream",
+      "chain": "Ethereum mainnet (1)",
+      "kind": "DEX / CLMM",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NO",
+      "status": "MISSING",
+      "evidence": "No Slipstream/Aerodrome mention for this chain in src/, data/ or docs/; only Base audit m234 names it.",
+      "source": "docs/audit/m234-base-cbbtc-usdc-roundtrip-2026-12-20.md:12"
+    },
+    {
+      "id": "venue-060",
+      "venue": "Aerodrome Slipstream",
+      "chain": "Arbitrum One (42161)",
+      "kind": "DEX / CLMM",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NO",
+      "status": "MISSING",
+      "evidence": "No Slipstream/Aerodrome mention for this chain in src/, data/ or docs/; only Base audit m234 names it.",
+      "source": "docs/audit/m234-base-cbbtc-usdc-roundtrip-2026-12-20.md:12"
+    },
+    {
+      "id": "venue-061",
+      "venue": "1inch (aggregator)",
+      "chain": "Ethereum mainnet (1)",
+      "kind": "DEX aggregator",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NO — not in any allowlist",
+      "status": "MISSING",
+      "evidence": "0 matches in code or docs: grep -rli 1inch = 0 files. Named in the Chenzo request only; no quote, spot, swap, router or address in the repo.",
+      "source": "grep -rli 1inch = 0 files; Chenzo request"
+    },
+    {
+      "id": "venue-062",
+      "venue": "1inch (aggregator)",
+      "chain": "Base (8453)",
+      "kind": "DEX aggregator",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NO — not in any allowlist",
+      "status": "MISSING",
+      "evidence": "0 matches in code or docs: grep -rli 1inch = 0 files. Named in the Chenzo request only; no quote, spot, swap, router or address in the repo.",
+      "source": "grep -rli 1inch = 0 files; Chenzo request"
+    },
+    {
+      "id": "venue-063",
+      "venue": "1inch (aggregator)",
+      "chain": "Arbitrum One (42161)",
+      "kind": "DEX aggregator",
+      "address": "NOT RECORDED",
+      "swapPathAllowed": "NO — not in any allowlist",
+      "status": "MISSING",
+      "evidence": "0 matches in code or docs: grep -rli 1inch = 0 files. Named in the Chenzo request only; no quote, spot, swap, router or address in the repo.",
+      "source": "grep -rli 1inch = 0 files; Chenzo request"
+    },
+    {
+      "id": "venue-064",
+      "venue": "Jupiter (aggregator)",
+      "chain": "Solana",
+      "kind": "DEX aggregator / quote API",
+      "address": "NOT RECORDED (API host https://lite-api.jup.ag/swap/v1/quote named only)",
+      "swapPathAllowed": "NO",
+      "status": "NAMED ONLY",
+      "evidence": "docs/skills/CLOUD-RESOURCES.md:59 names the quote URL only; no code, key or address in repo.",
+      "source": "docs/skills/CLOUD-RESOURCES.md:59"
+    }
+  ],
+  "pairs": [
+    {
+      "id": "pair-001",
+      "chain": "Base (8453)",
+      "path": "WETH → USDC, 0.05%",
+      "sell": "WETH (0x4200000000000000000000000000000000000006)",
+      "buy": "USDC (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913)",
+      "feeTier": "fee tier 500 (0.05%)",
+      "allowlist": "ALLOWED (spec allowed true)",
+      "pool": "0xd0b53D9277642d899DF5C87A3966A349A798F224",
+      "status": "READY",
+      "evidence": "spec/keeper.spec.json swapPaths allowed true, allowedAt 2026-12-12T02:10:27Z, block 69255258; data/base-venues.json has the pool; Base v4 not live (docs/REFERENCE.md:25).",
+      "source": "spec/keeper.spec.json swapPaths (0x6a8ef389f23d2aced2c20a694ef03b44f647041e5a8f063816a72f35c4ac0c4c); data/base-venues.json",
+      "hash": "0x6a8ef389f23d2aced2c20a694ef03b44f647041e5a8f063816a72f35c4ac0c4c"
+    },
+    {
+      "id": "pair-002",
+      "chain": "Ethereum mainnet (1)",
+      "path": "WETH → USDC, 0.05%",
+      "sell": "WETH (0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2)",
+      "buy": "USDC (0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48)",
+      "feeTier": "fee tier 500 (0.05%)",
+      "allowlist": "ALLOWED (15 mainnet allowed paths)",
+      "pool": "NOT RECORDED",
+      "status": "READY",
+      "evidence": "tests/allow-paths.test.ts:164-165,200 says the real mainnet allowlist has fifteen allowed paths; docs/profit/weeth-pool-selector-2026-12-19.md:109-114 records allowedPath true for weETH 0.01%, wstETH 0.01%, cbETH 0.01%/0.05%; docs/ALLOW-PATHS-MAINNET.md:6-7 records an earlier read of 16 false (history).",
+      "source": "spec/keeper.spec.json swapPaths; tests/allow-paths.test.ts:200; docs/profit/weeth-pool-selector-2026-12-19.md:109-114",
+      "hash": "0x6a8ef389f23d2aced2c20a694ef03b44f647041e5a8f063816a72f35c4ac0c4c"
+    },
+    {
+      "id": "pair-003",
+      "chain": "Base (8453)",
+      "path": "USDC → WETH, 0.05%",
+      "sell": "USDC (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913)",
+      "buy": "WETH (0x4200000000000000000000000000000000000006)",
+      "feeTier": "fee tier 500 (0.05%)",
+      "allowlist": "ALLOWED (spec allowed true)",
+      "pool": "0xd0b53D9277642d899DF5C87A3966A349A798F224",
+      "status": "READY",
+      "evidence": "spec/keeper.spec.json swapPaths allowed true, allowedAt 2026-12-12T02:10:27Z, block 69255261; data/base-venues.json has the pool; Base v4 not live (docs/REFERENCE.md:25).",
+      "source": "spec/keeper.spec.json swapPaths (0x9038365004cf431a1e77cd9c36a62fb2d056fa3d0c19b94a047c082cc3b21d4d); data/base-venues.json",
+      "hash": "0x9038365004cf431a1e77cd9c36a62fb2d056fa3d0c19b94a047c082cc3b21d4d"
+    },
+    {
+      "id": "pair-004",
+      "chain": "Ethereum mainnet (1)",
+      "path": "USDC → WETH, 0.05%",
+      "sell": "USDC (0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48)",
+      "buy": "WETH (0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2)",
+      "feeTier": "fee tier 500 (0.05%)",
+      "allowlist": "ALLOWED (15 mainnet allowed paths)",
+      "pool": "NOT RECORDED",
+      "status": "READY",
+      "evidence": "tests/allow-paths.test.ts:164-165,200 says the real mainnet allowlist has fifteen allowed paths; docs/profit/weeth-pool-selector-2026-12-19.md:109-114 records allowedPath true for weETH 0.01%, wstETH 0.01%, cbETH 0.01%/0.05%; docs/ALLOW-PATHS-MAINNET.md:6-7 records an earlier read of 16 false (history).",
+      "source": "spec/keeper.spec.json swapPaths; tests/allow-paths.test.ts:200; docs/profit/weeth-pool-selector-2026-12-19.md:109-114",
+      "hash": "0x9038365004cf431a1e77cd9c36a62fb2d056fa3d0c19b94a047c082cc3b21d4d"
+    },
+    {
+      "id": "pair-005",
+      "chain": "Base (8453)",
+      "path": "cbETH → WETH, 0.01%",
+      "sell": "cbETH (0x2Ae3F1Ec7F1F5012CFEab0185bfc7aa3cf0DEc22)",
+      "buy": "WETH (0x4200000000000000000000000000000000000006)",
+      "feeTier": "fee tier 100 (0.01%)",
+      "allowlist": "ALLOWED (spec allowed true)",
+      "pool": "0xA9DaFa443a02FBc907Cb0093276B3E6F4ef02A46",
+      "status": "READY",
+      "evidence": "spec/keeper.spec.json swapPaths allowed true, allowedAt 2026-12-12T02:10:28Z, block 69255266; data/base-venues.json has the pool; Base v4 not live (docs/REFERENCE.md:25).",
+      "source": "spec/keeper.spec.json swapPaths (0xe421e1f564e67583b2ae6baa2bb9c3d95c02d81ceebaf88003f40c1c828420b5); data/base-venues.json",
+      "hash": "0xe421e1f564e67583b2ae6baa2bb9c3d95c02d81ceebaf88003f40c1c828420b5"
+    },
+    {
+      "id": "pair-006",
+      "chain": "Ethereum mainnet (1)",
+      "path": "cbETH → WETH, 0.01%",
+      "sell": "cbETH (address NOT RECORDED)",
+      "buy": "WETH (0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2)",
+      "feeTier": "fee tier 100 (0.01%)",
+      "allowlist": "ALLOWED (15 mainnet allowed paths)",
+      "pool": "0x177622E79aCECe98C39F6E12fa78aC7Fc8a8bf62",
+      "status": "READY",
+      "evidence": "tests/allow-paths.test.ts:164-165,200 says the real mainnet allowlist has fifteen allowed paths; docs/profit/weeth-pool-selector-2026-12-19.md:109-114 records allowedPath true for weETH 0.01%, wstETH 0.01%, cbETH 0.01%/0.05%; docs/ALLOW-PATHS-MAINNET.md:6-7 records an earlier read of 16 false (history).",
+      "source": "spec/keeper.spec.json swapPaths; tests/allow-paths.test.ts:200; docs/profit/weeth-pool-selector-2026-12-19.md:109-114",
+      "hash": "0xe421e1f564e67583b2ae6baa2bb9c3d95c02d81ceebaf88003f40c1c828420b5"
+    },
+    {
+      "id": "pair-007",
+      "chain": "Base (8453)",
+      "path": "cbETH → WETH, 0.05%",
+      "sell": "cbETH (0x2Ae3F1Ec7F1F5012CFEab0185bfc7aa3cf0DEc22)",
+      "buy": "WETH (0x4200000000000000000000000000000000000006)",
+      "feeTier": "fee tier 500 (0.05%)",
+      "allowlist": "ALLOWED (spec allowed true)",
+      "pool": "0x10648BA41B8565907Cfa1496765fA4D95390aa0d",
+      "status": "READY",
+      "evidence": "spec/keeper.spec.json swapPaths allowed true, allowedAt 2026-12-12T02:10:30Z, block 69255272; data/base-venues.json has the pool; Base v4 not live (docs/REFERENCE.md:25).",
+      "source": "spec/keeper.spec.json swapPaths (0x719ae1f582e344f37f3bc3d36ca7390e5d4ba43ee7e8c20741f87d4dac3a26c8); data/base-venues.json",
+      "hash": "0x719ae1f582e344f37f3bc3d36ca7390e5d4ba43ee7e8c20741f87d4dac3a26c8"
+    },
+    {
+      "id": "pair-008",
+      "chain": "Ethereum mainnet (1)",
+      "path": "cbETH → WETH, 0.05%",
+      "sell": "cbETH (address NOT RECORDED)",
+      "buy": "WETH (0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2)",
+      "feeTier": "fee tier 500 (0.05%)",
+      "allowlist": "ALLOWED (15 mainnet allowed paths)",
+      "pool": "NOT RECORDED",
+      "status": "READY",
+      "evidence": "tests/allow-paths.test.ts:164-165,200 says the real mainnet allowlist has fifteen allowed paths; docs/profit/weeth-pool-selector-2026-12-19.md:109-114 records allowedPath true for weETH 0.01%, wstETH 0.01%, cbETH 0.01%/0.05%; docs/ALLOW-PATHS-MAINNET.md:6-7 records an earlier read of 16 false (history).",
+      "source": "spec/keeper.spec.json swapPaths; tests/allow-paths.test.ts:200; docs/profit/weeth-pool-selector-2026-12-19.md:109-114",
+      "hash": "0x719ae1f582e344f37f3bc3d36ca7390e5d4ba43ee7e8c20741f87d4dac3a26c8"
+    },
+    {
+      "id": "pair-009",
+      "chain": "Base (8453)",
+      "path": "USDbC → WETH, 0.05%",
+      "sell": "USDbC (0xd9aAEc86B65D86f6A7B5B1b0c42FFA531710b6CA)",
+      "buy": "WETH (0x4200000000000000000000000000000000000006)",
+      "feeTier": "fee tier 500 (0.05%)",
+      "allowlist": "ALLOWED (spec allowed true)",
+      "pool": "0x4C36388bE6F416A29C8d8Eee81C771cE6bE14B18",
+      "status": "READY",
+      "evidence": "spec/keeper.spec.json swapPaths allowed true, allowedAt 2026-12-12T02:10:30Z, block 69255275; data/base-venues.json has the pool; Base v4 not live (docs/REFERENCE.md:25).",
+      "source": "spec/keeper.spec.json swapPaths (0x9d22cd4d37f19a7f688a16a24db25b44e872236de074f470e987fddaf1ca8f02); data/base-venues.json",
+      "hash": "0x9d22cd4d37f19a7f688a16a24db25b44e872236de074f470e987fddaf1ca8f02"
+    },
+    {
+      "id": "pair-010",
+      "chain": "Ethereum mainnet (1)",
+      "path": "USDbC → WETH, 0.05%",
+      "sell": "USDbC (address NOT RECORDED)",
+      "buy": "WETH (0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2)",
+      "feeTier": "fee tier 500 (0.05%)",
+      "allowlist": "NOT APPLICABLE — dropped on mainnet (USDbC is not a chain 1 reserve)",
+      "pool": "NOT RECORDED (no mainnet pool)",
+      "status": "MISSING",
+      "evidence": "spec/keeper.spec.json mainnet note says dropped: USDbC is not a reserve on chain 1; docs/ALLOW-PATHS-MAINNET.md:65-69 says Base-only and must not be added as a mainnet path.",
+      "source": "spec/keeper.spec.json swapPaths; tests/allow-paths.test.ts:200; docs/profit/weeth-pool-selector-2026-12-19.md:109-114",
+      "hash": "0x9d22cd4d37f19a7f688a16a24db25b44e872236de074f470e987fddaf1ca8f02"
+    },
+    {
+      "id": "pair-011",
+      "chain": "Base (8453)",
+      "path": "wstETH → WETH, 0.01%",
+      "sell": "wstETH (0xc1CBa3fCea344f92D9239c08C0568f6F2F0ee452)",
+      "buy": "WETH (0x4200000000000000000000000000000000000006)",
+      "feeTier": "fee tier 100 (0.01%)",
+      "allowlist": "ALLOWED (spec allowed true)",
+      "pool": "0x20E068D76f9E90b90604500B84c7e19dCB923e7e",
+      "status": "READY",
+      "evidence": "spec/keeper.spec.json swapPaths allowed true, allowedAt 2026-12-12T02:10:31Z, block 69255280; data/base-venues.json has the pool; Base v4 not live (docs/REFERENCE.md:25).",
+      "source": "spec/keeper.spec.json swapPaths (0xf184291e835b993c3ea75f30e4492584a0a56cd4ba93f34b8e55ce7aea7e9d40); data/base-venues.json",
+      "hash": "0xf184291e835b993c3ea75f30e4492584a0a56cd4ba93f34b8e55ce7aea7e9d40"
+    },
+    {
+      "id": "pair-012",
+      "chain": "Ethereum mainnet (1)",
+      "path": "wstETH → WETH, 0.01%",
+      "sell": "wstETH (address NOT RECORDED)",
+      "buy": "WETH (0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2)",
+      "feeTier": "fee tier 100 (0.01%)",
+      "allowlist": "ALLOWED (15 mainnet allowed paths)",
+      "pool": "0x109830a1AAaD605BbF02a9dFA7B0B92EC2FB7dAa",
+      "status": "READY",
+      "evidence": "tests/allow-paths.test.ts:164-165,200 says the real mainnet allowlist has fifteen allowed paths; docs/profit/weeth-pool-selector-2026-12-19.md:109-114 records allowedPath true for weETH 0.01%, wstETH 0.01%, cbETH 0.01%/0.05%; docs/ALLOW-PATHS-MAINNET.md:6-7 records an earlier read of 16 false (history).",
+      "source": "spec/keeper.spec.json swapPaths; tests/allow-paths.test.ts:200; docs/profit/weeth-pool-selector-2026-12-19.md:109-114",
+      "hash": "0xf184291e835b993c3ea75f30e4492584a0a56cd4ba93f34b8e55ce7aea7e9d40"
+    },
+    {
+      "id": "pair-013",
+      "chain": "Base (8453)",
+      "path": "weETH → WETH, 0.01%",
+      "sell": "weETH (0x04C0599Ae5A44757c0af6F9eC3b93da8976c150A)",
+      "buy": "WETH (0x4200000000000000000000000000000000000006)",
+      "feeTier": "fee tier 100 (0.01%)",
+      "allowlist": "ALLOWED (spec allowed true)",
+      "pool": "0xB1419a7f9e8c6e434B1D05377e0Dbc4154E3DE78",
+      "status": "READY",
+      "evidence": "spec/keeper.spec.json swapPaths allowed true, allowedAt 2026-12-12T02:10:32Z, block 69255285; data/base-venues.json has the pool; Base v4 not live (docs/REFERENCE.md:25).",
+      "source": "spec/keeper.spec.json swapPaths (0x4d572479588f352d933ade147839ec372925a789caf9f98244422a5c2aa543c8); data/base-venues.json",
+      "hash": "0x4d572479588f352d933ade147839ec372925a789caf9f98244422a5c2aa543c8"
+    },
+    {
+      "id": "pair-014",
+      "chain": "Ethereum mainnet (1)",
+      "path": "weETH → WETH, 0.01%",
+      "sell": "weETH (0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee)",
+      "buy": "WETH (0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2)",
+      "feeTier": "fee tier 100 (0.01%)",
+      "allowlist": "ALLOWED (15 mainnet allowed paths)",
+      "pool": "0x202A6012894Ae5c288eA824cbc8A9bfb26A49b93",
+      "status": "READY",
+      "evidence": "tests/allow-paths.test.ts:164-165,200 says the real mainnet allowlist has fifteen allowed paths; docs/profit/weeth-pool-selector-2026-12-19.md:109-114 records allowedPath true for weETH 0.01%, wstETH 0.01%, cbETH 0.01%/0.05%; docs/ALLOW-PATHS-MAINNET.md:6-7 records an earlier read of 16 false (history).",
+      "source": "spec/keeper.spec.json swapPaths; tests/allow-paths.test.ts:200; docs/profit/weeth-pool-selector-2026-12-19.md:109-114",
+      "hash": "0x4d572479588f352d933ade147839ec372925a789caf9f98244422a5c2aa543c8"
+    },
+    {
+      "id": "pair-015",
+      "chain": "Base (8453)",
+      "path": "weETH → WETH, 0.05%",
+      "sell": "weETH (0x04C0599Ae5A44757c0af6F9eC3b93da8976c150A)",
+      "buy": "WETH (0x4200000000000000000000000000000000000006)",
+      "feeTier": "fee tier 500 (0.05%)",
+      "allowlist": "NOT ALLOWED (spec allowed false; pending owner setPathAllowed)",
+      "pool": "NOT RECORDED on Base (not in data/base-venues.json)",
+      "status": "PENDING",
+      "evidence": "spec/keeper.spec.json swapPaths allowed false, block 0, no tx; WEETH_DEEPER_POOL off by default (src/flash.ts:18,108,220); docs/ALLOW-PATHS-MAINNET.md:5-7 says owner must allow it.",
+      "source": "spec/keeper.spec.json swapPaths (0x36c38ebdebea725763ce10aae9c5090dfa381311a0af19d502eec7e6b8d1702a); data/base-venues.json",
+      "hash": "0x36c38ebdebea725763ce10aae9c5090dfa381311a0af19d502eec7e6b8d1702a"
+    },
+    {
+      "id": "pair-016",
+      "chain": "Ethereum mainnet (1)",
+      "path": "weETH → WETH, 0.05%",
+      "sell": "weETH (0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee)",
+      "buy": "WETH (0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2)",
+      "feeTier": "fee tier 500 (0.05%)",
+      "allowlist": "NOT ALLOWED — pending owner setPathAllowed(0xcd5fe23c..., true)",
+      "pool": "0x7A415B19932c0105c82FDB6b720bb01B0CC2CAe3",
+      "status": "PENDING",
+      "evidence": "docs/profit/weeth-pool-selector-2026-12-19.md:88,109-113: allowedPath false at mainnet block 26,666,174; packed mainnet bytes 0xcd5fe23c...c756cc2 hash 0x5296d07c...0a9e; spec mainnet note says pending.",
+      "source": "spec/keeper.spec.json swapPaths; tests/allow-paths.test.ts:200; docs/profit/weeth-pool-selector-2026-12-19.md:109-114",
+      "hash": "0x36c38ebdebea725763ce10aae9c5090dfa381311a0af19d502eec7e6b8d1702a"
+    },
+    {
+      "id": "pair-017",
+      "chain": "Base (8453)",
+      "path": "cbBTC → WETH, 0.05%",
+      "sell": "cbBTC (0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf)",
+      "buy": "WETH (0x4200000000000000000000000000000000000006)",
+      "feeTier": "fee tier 500 (0.05%)",
+      "allowlist": "ALLOWED (spec allowed true)",
+      "pool": "0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1",
+      "status": "READY",
+      "evidence": "spec/keeper.spec.json swapPaths allowed true, allowedAt 2026-12-12T02:10:33Z, block 69255289; data/base-venues.json has the pool; Base v4 not live (docs/REFERENCE.md:25).",
+      "source": "spec/keeper.spec.json swapPaths (0xb08067bb0623bc8adc47590cf8c52ae3b73a522fdd64c1bccd53e012eff15dc9); data/base-venues.json",
+      "hash": "0xb08067bb0623bc8adc47590cf8c52ae3b73a522fdd64c1bccd53e012eff15dc9"
+    },
+    {
+      "id": "pair-018",
+      "chain": "Ethereum mainnet (1)",
+      "path": "cbBTC → WETH, 0.05%",
+      "sell": "cbBTC (address NOT RECORDED)",
+      "buy": "WETH (0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2)",
+      "feeTier": "fee tier 500 (0.05%)",
+      "allowlist": "ALLOWED (15 mainnet allowed paths)",
+      "pool": "NOT RECORDED",
+      "status": "READY",
+      "evidence": "tests/allow-paths.test.ts:164-165,200 says the real mainnet allowlist has fifteen allowed paths; docs/profit/weeth-pool-selector-2026-12-19.md:109-114 records allowedPath true for weETH 0.01%, wstETH 0.01%, cbETH 0.01%/0.05%; docs/ALLOW-PATHS-MAINNET.md:6-7 records an earlier read of 16 false (history).",
+      "source": "spec/keeper.spec.json swapPaths; tests/allow-paths.test.ts:200; docs/profit/weeth-pool-selector-2026-12-19.md:109-114",
+      "hash": "0xb08067bb0623bc8adc47590cf8c52ae3b73a522fdd64c1bccd53e012eff15dc9"
+    },
+    {
+      "id": "pair-019",
+      "chain": "Base (8453)",
+      "path": "cbBTC → WETH, 0.3%",
+      "sell": "cbBTC (0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf)",
+      "buy": "WETH (0x4200000000000000000000000000000000000006)",
+      "feeTier": "fee tier 3000 (0.3%)",
+      "allowlist": "ALLOWED (spec allowed true)",
+      "pool": "0x8c7080564B5A792A33Ef2FD473fbA6364d5495e5",
+      "status": "READY",
+      "evidence": "spec/keeper.spec.json swapPaths allowed true, allowedAt 2026-12-12T02:10:34Z, block 69255293; data/base-venues.json has the pool; Base v4 not live (docs/REFERENCE.md:25).",
+      "source": "spec/keeper.spec.json swapPaths (0xfd390cd15ceb89ea7328fa8959afd6168297df1762913fb908566ecdb5223270); data/base-venues.json",
+      "hash": "0xfd390cd15ceb89ea7328fa8959afd6168297df1762913fb908566ecdb5223270"
+    },
+    {
+      "id": "pair-020",
+      "chain": "Ethereum mainnet (1)",
+      "path": "cbBTC → WETH, 0.3%",
+      "sell": "cbBTC (address NOT RECORDED)",
+      "buy": "WETH (0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2)",
+      "feeTier": "fee tier 3000 (0.3%)",
+      "allowlist": "ALLOWED (15 mainnet allowed paths)",
+      "pool": "NOT RECORDED",
+      "status": "READY",
+      "evidence": "tests/allow-paths.test.ts:164-165,200 says the real mainnet allowlist has fifteen allowed paths; docs/profit/weeth-pool-selector-2026-12-19.md:109-114 records allowedPath true for weETH 0.01%, wstETH 0.01%, cbETH 0.01%/0.05%; docs/ALLOW-PATHS-MAINNET.md:6-7 records an earlier read of 16 false (history).",
+      "source": "spec/keeper.spec.json swapPaths; tests/allow-paths.test.ts:200; docs/profit/weeth-pool-selector-2026-12-19.md:109-114",
+      "hash": "0xfd390cd15ceb89ea7328fa8959afd6168297df1762913fb908566ecdb5223270"
+    },
+    {
+      "id": "pair-021",
+      "chain": "Base (8453)",
+      "path": "cbBTC → WETH, 1%",
+      "sell": "cbBTC (0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf)",
+      "buy": "WETH (0x4200000000000000000000000000000000000006)",
+      "feeTier": "fee tier 10000 (1%)",
+      "allowlist": "ALLOWED (spec allowed true)",
+      "pool": "0x233571eAE953D9d59eEFc0769F71Dc19287DDCCB",
+      "status": "READY",
+      "evidence": "spec/keeper.spec.json swapPaths allowed true, allowedAt 2026-12-12T02:10:34Z, block 69255296; data/base-venues.json has the pool; Base v4 not live (docs/REFERENCE.md:25).",
+      "source": "spec/keeper.spec.json swapPaths (0x3af653323fba4ea3417bccded7c04eddf2cc2594b73c19463db92b219b091e92); data/base-venues.json",
+      "hash": "0x3af653323fba4ea3417bccded7c04eddf2cc2594b73c19463db92b219b091e92"
+    },
+    {
+      "id": "pair-022",
+      "chain": "Ethereum mainnet (1)",
+      "path": "cbBTC → WETH, 1%",
+      "sell": "cbBTC (address NOT RECORDED)",
+      "buy": "WETH (0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2)",
+      "feeTier": "fee tier 10000 (1%)",
+      "allowlist": "ALLOWED (15 mainnet allowed paths)",
+      "pool": "NOT RECORDED",
+      "status": "READY",
+      "evidence": "tests/allow-paths.test.ts:164-165,200 says the real mainnet allowlist has fifteen allowed paths; docs/profit/weeth-pool-selector-2026-12-19.md:109-114 records allowedPath true for weETH 0.01%, wstETH 0.01%, cbETH 0.01%/0.05%; docs/ALLOW-PATHS-MAINNET.md:6-7 records an earlier read of 16 false (history).",
+      "source": "spec/keeper.spec.json swapPaths; tests/allow-paths.test.ts:200; docs/profit/weeth-pool-selector-2026-12-19.md:109-114",
+      "hash": "0x3af653323fba4ea3417bccded7c04eddf2cc2594b73c19463db92b219b091e92"
+    },
+    {
+      "id": "pair-023",
+      "chain": "Base (8453)",
+      "path": "cbBTC → USDC, 0.05%",
+      "sell": "cbBTC (0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf)",
+      "buy": "USDC (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913)",
+      "feeTier": "fee tier 500 (0.05%)",
+      "allowlist": "ALLOWED (spec allowed true)",
+      "pool": "0xfBB6Eed8e7aa03B138556eeDaF5D271A5E1e43ef",
+      "status": "READY",
+      "evidence": "spec/keeper.spec.json swapPaths allowed true, allowedAt 2026-12-12T02:10:35Z, block 69255299; data/base-venues.json has the pool; Base v4 not live (docs/REFERENCE.md:25).",
+      "source": "spec/keeper.spec.json swapPaths (0x6b3ef0a19baaa87bd17512d4db1863ee90a249a389a99a2de4e8d9a143d82b36); data/base-venues.json",
+      "hash": "0x6b3ef0a19baaa87bd17512d4db1863ee90a249a389a99a2de4e8d9a143d82b36"
+    },
+    {
+      "id": "pair-024",
+      "chain": "Ethereum mainnet (1)",
+      "path": "cbBTC → USDC, 0.05%",
+      "sell": "cbBTC (address NOT RECORDED)",
+      "buy": "USDC (0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48)",
+      "feeTier": "fee tier 500 (0.05%)",
+      "allowlist": "ALLOWED (15 mainnet allowed paths)",
+      "pool": "NOT RECORDED",
+      "status": "READY",
+      "evidence": "tests/allow-paths.test.ts:164-165,200 says the real mainnet allowlist has fifteen allowed paths; docs/profit/weeth-pool-selector-2026-12-19.md:109-114 records allowedPath true for weETH 0.01%, wstETH 0.01%, cbETH 0.01%/0.05%; docs/ALLOW-PATHS-MAINNET.md:6-7 records an earlier read of 16 false (history).",
+      "source": "spec/keeper.spec.json swapPaths; tests/allow-paths.test.ts:200; docs/profit/weeth-pool-selector-2026-12-19.md:109-114",
+      "hash": "0x6b3ef0a19baaa87bd17512d4db1863ee90a249a389a99a2de4e8d9a143d82b36"
+    },
+    {
+      "id": "pair-025",
+      "chain": "Base (8453)",
+      "path": "cbBTC → USDC, 0.3%",
+      "sell": "cbBTC (0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf)",
+      "buy": "USDC (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913)",
+      "feeTier": "fee tier 3000 (0.3%)",
+      "allowlist": "ALLOWED (spec allowed true)",
+      "pool": "0xeC558e484cC9f2210714E345298fdc53B253c27D",
+      "status": "READY",
+      "evidence": "spec/keeper.spec.json swapPaths allowed true, allowedAt 2026-12-12T02:10:36Z, block 69255304; data/base-venues.json has the pool; Base v4 not live (docs/REFERENCE.md:25).",
+      "source": "spec/keeper.spec.json swapPaths (0xe446a273ba45ccf679dcc3273b199006699ee2dfd4735018c30b98218aea9f44); data/base-venues.json",
+      "hash": "0xe446a273ba45ccf679dcc3273b199006699ee2dfd4735018c30b98218aea9f44"
+    },
+    {
+      "id": "pair-026",
+      "chain": "Ethereum mainnet (1)",
+      "path": "cbBTC → USDC, 0.3%",
+      "sell": "cbBTC (address NOT RECORDED)",
+      "buy": "USDC (0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48)",
+      "feeTier": "fee tier 3000 (0.3%)",
+      "allowlist": "ALLOWED (15 mainnet allowed paths)",
+      "pool": "NOT RECORDED",
+      "status": "READY",
+      "evidence": "tests/allow-paths.test.ts:164-165,200 says the real mainnet allowlist has fifteen allowed paths; docs/profit/weeth-pool-selector-2026-12-19.md:109-114 records allowedPath true for weETH 0.01%, wstETH 0.01%, cbETH 0.01%/0.05%; docs/ALLOW-PATHS-MAINNET.md:6-7 records an earlier read of 16 false (history).",
+      "source": "spec/keeper.spec.json swapPaths; tests/allow-paths.test.ts:200; docs/profit/weeth-pool-selector-2026-12-19.md:109-114",
+      "hash": "0xe446a273ba45ccf679dcc3273b199006699ee2dfd4735018c30b98218aea9f44"
+    },
+    {
+      "id": "pair-027",
+      "chain": "Base (8453)",
+      "path": "EURC → USDC, 0.05%",
+      "sell": "EURC (0x60a3E35Cc302bFA44Cb288Bc5a4F316Fdb1adb42)",
+      "buy": "USDC (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913)",
+      "feeTier": "fee tier 500 (0.05%)",
+      "allowlist": "ALLOWED (spec allowed true)",
+      "pool": "0x7279c08A36333e12c3Fc81747963264c100D66fB",
+      "status": "READY",
+      "evidence": "spec/keeper.spec.json swapPaths allowed true, allowedAt 2026-12-12T02:10:37Z, block 69255308; data/base-venues.json has the pool; Base v4 not live (docs/REFERENCE.md:25).",
+      "source": "spec/keeper.spec.json swapPaths (0x13fc78c7b5f5bdb5bdb0162b92847c27f29818f92b138ea976c034d43abe0c79); data/base-venues.json",
+      "hash": "0x13fc78c7b5f5bdb5bdb0162b92847c27f29818f92b138ea976c034d43abe0c79"
+    },
+    {
+      "id": "pair-028",
+      "chain": "Ethereum mainnet (1)",
+      "path": "EURC → USDC, 0.05%",
+      "sell": "EURC (address NOT RECORDED)",
+      "buy": "USDC (0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48)",
+      "feeTier": "fee tier 500 (0.05%)",
+      "allowlist": "ALLOWED (15 mainnet allowed paths)",
+      "pool": "NOT RECORDED",
+      "status": "READY",
+      "evidence": "tests/allow-paths.test.ts:164-165,200 says the real mainnet allowlist has fifteen allowed paths; docs/profit/weeth-pool-selector-2026-12-19.md:109-114 records allowedPath true for weETH 0.01%, wstETH 0.01%, cbETH 0.01%/0.05%; docs/ALLOW-PATHS-MAINNET.md:6-7 records an earlier read of 16 false (history).",
+      "source": "spec/keeper.spec.json swapPaths; tests/allow-paths.test.ts:200; docs/profit/weeth-pool-selector-2026-12-19.md:109-114",
+      "hash": "0x13fc78c7b5f5bdb5bdb0162b92847c27f29818f92b138ea976c034d43abe0c79"
+    },
+    {
+      "id": "pair-029",
+      "chain": "Base (8453)",
+      "path": "AAVE → WETH, 0.3%",
+      "sell": "AAVE (0x63706e401c06ac8513145b7687A14804d17f814b)",
+      "buy": "WETH (0x4200000000000000000000000000000000000006)",
+      "feeTier": "fee tier 3000 (0.3%)",
+      "allowlist": "ALLOWED (spec allowed true)",
+      "pool": "0x2e86514CFd61Fb19c5cf2b879d536D273d6E693d",
+      "status": "READY",
+      "evidence": "spec/keeper.spec.json swapPaths allowed true, allowedAt 2026-12-12T02:10:38Z, block 69255313; data/base-venues.json has the pool; Base v4 not live (docs/REFERENCE.md:25).",
+      "source": "spec/keeper.spec.json swapPaths (0x6cb76a9cf6fcbd9a2314ab994beb518798ed4e395640431c9fd126cd4d531f5b); data/base-venues.json",
+      "hash": "0x6cb76a9cf6fcbd9a2314ab994beb518798ed4e395640431c9fd126cd4d531f5b"
+    },
+    {
+      "id": "pair-030",
+      "chain": "Ethereum mainnet (1)",
+      "path": "AAVE → WETH, 0.3%",
+      "sell": "AAVE (address NOT RECORDED)",
+      "buy": "WETH (0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2)",
+      "feeTier": "fee tier 3000 (0.3%)",
+      "allowlist": "ALLOWED (15 mainnet allowed paths)",
+      "pool": "NOT RECORDED",
+      "status": "READY",
+      "evidence": "tests/allow-paths.test.ts:164-165,200 says the real mainnet allowlist has fifteen allowed paths; docs/profit/weeth-pool-selector-2026-12-19.md:109-114 records allowedPath true for weETH 0.01%, wstETH 0.01%, cbETH 0.01%/0.05%; docs/ALLOW-PATHS-MAINNET.md:6-7 records an earlier read of 16 false (history).",
+      "source": "spec/keeper.spec.json swapPaths; tests/allow-paths.test.ts:200; docs/profit/weeth-pool-selector-2026-12-19.md:109-114",
+      "hash": "0x6cb76a9cf6fcbd9a2314ab994beb518798ed4e395640431c9fd126cd4d531f5b"
+    },
+    {
+      "id": "pair-031",
+      "chain": "Base (8453)",
+      "path": "tBTC → cbBTC 0.01% → USDC 0.05%",
+      "sell": "tBTC (0x236aa50979D5f3De3Bd1Eeb40E81137F22ab794b)",
+      "buy": "USDC (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913)",
+      "feeTier": "fee tier 100 + 500 (0.01% -> 0.05%)",
+      "allowlist": "ALLOWED (spec allowed true)",
+      "pool": "0x720651DE0fE574916fE9846004f3ad7f7E7D4ac4",
+      "status": "READY",
+      "evidence": "spec/keeper.spec.json swapPaths allowed true, allowedAt 2026-12-12T02:10:39Z, block 69255318; data/base-venues.json has the pool; Base v4 not live (docs/REFERENCE.md:25).",
+      "source": "spec/keeper.spec.json swapPaths (0xe4129447d63feae881d6f4e95b909a33ce6582f9f3799bba4db6bd108df5101d); data/base-venues.json",
+      "hash": "0xe4129447d63feae881d6f4e95b909a33ce6582f9f3799bba4db6bd108df5101d"
+    },
+    {
+      "id": "pair-032",
+      "chain": "Ethereum mainnet (1)",
+      "path": "tBTC → cbBTC 0.01% → USDC 0.05%",
+      "sell": "tBTC (address NOT RECORDED)",
+      "buy": "USDC (0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48)",
+      "feeTier": "fee tier 100 + 500 (0.01% -> 0.05%)",
+      "allowlist": "ALLOWED (15 mainnet allowed paths)",
+      "pool": "NOT RECORDED",
+      "status": "READY",
+      "evidence": "tests/allow-paths.test.ts:164-165,200 says the real mainnet allowlist has fifteen allowed paths; docs/profit/weeth-pool-selector-2026-12-19.md:109-114 records allowedPath true for weETH 0.01%, wstETH 0.01%, cbETH 0.01%/0.05%; docs/ALLOW-PATHS-MAINNET.md:6-7 records an earlier read of 16 false (history).",
+      "source": "spec/keeper.spec.json swapPaths; tests/allow-paths.test.ts:200; docs/profit/weeth-pool-selector-2026-12-19.md:109-114",
+      "hash": "0xe4129447d63feae881d6f4e95b909a33ce6582f9f3799bba4db6bd108df5101d"
+    },
+    {
+      "id": "pair-033",
+      "chain": "Base (8453)",
+      "path": "tBTC → cbBTC 0.01% → WETH 0.05%",
+      "sell": "tBTC (0x236aa50979D5f3De3Bd1Eeb40E81137F22ab794b)",
+      "buy": "WETH (0x4200000000000000000000000000000000000006)",
+      "feeTier": "fee tier 100 + 500 (0.01% -> 0.05%)",
+      "allowlist": "ALLOWED (spec allowed true)",
+      "pool": "0x720651DE0fE574916fE9846004f3ad7f7E7D4ac4",
+      "status": "READY",
+      "evidence": "spec/keeper.spec.json swapPaths allowed true, allowedAt 2026-12-12T02:10:40Z, block 69255322; data/base-venues.json has the pool; Base v4 not live (docs/REFERENCE.md:25).",
+      "source": "spec/keeper.spec.json swapPaths (0xb115d7f87836897322d2f2c57b9859c2223f152a321e5d7a4bccd32e1a024613); data/base-venues.json",
+      "hash": "0xb115d7f87836897322d2f2c57b9859c2223f152a321e5d7a4bccd32e1a024613"
+    },
+    {
+      "id": "pair-034",
+      "chain": "Ethereum mainnet (1)",
+      "path": "tBTC → cbBTC 0.01% → WETH 0.05%",
+      "sell": "tBTC (address NOT RECORDED)",
+      "buy": "WETH (0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2)",
+      "feeTier": "fee tier 100 + 500 (0.01% -> 0.05%)",
+      "allowlist": "ALLOWED (15 mainnet allowed paths)",
+      "pool": "NOT RECORDED",
+      "status": "READY",
+      "evidence": "tests/allow-paths.test.ts:164-165,200 says the real mainnet allowlist has fifteen allowed paths; docs/profit/weeth-pool-selector-2026-12-19.md:109-114 records allowedPath true for weETH 0.01%, wstETH 0.01%, cbETH 0.01%/0.05%; docs/ALLOW-PATHS-MAINNET.md:6-7 records an earlier read of 16 false (history).",
+      "source": "spec/keeper.spec.json swapPaths; tests/allow-paths.test.ts:200; docs/profit/weeth-pool-selector-2026-12-19.md:109-114",
+      "hash": "0xb115d7f87836897322d2f2c57b9859c2223f152a321e5d7a4bccd32e1a024613"
+    },
+    {
+      "id": "pair-035",
+      "chain": "Arbitrum One (42161)",
+      "path": "Any pair — NOT RECORDED",
+      "sell": "NOT RECORDED",
+      "buy": "NOT RECORDED",
+      "feeTier": "NOT RECORDED",
+      "allowlist": "NOT RECORDED",
+      "pool": "NOT RECORDED",
+      "status": "NOT RECORDED",
+      "evidence": "No hardcoded Arbitrum pair: paths are built at startup from live Aave reserves by src/chain-paths.ts planChainPaths; chain entry flashLiquidator is zeroAddress (src/chains.ts:206), so no Arbitrum keeper build or allowedPath read is recorded. Arbitrum liquidation impossible today (docs/audit/contract-audit-2026-12-20.md:284).",
+      "source": "src/chain-paths.ts:92-122; src/chains.ts:206; docs/audit/contract-audit-2026-12-20.md:284",
+      "hash": "NOT RECORDED"
+    }
+  ],
+  "keeperTokens": [
+    {
+      "id": "token-001",
+      "chain": "Base (8453)",
+      "symbol": "WETH",
+      "role": "Exit asset and wrapped native",
+      "address": "0x4200000000000000000000000000000000000006",
+      "source": "data/base-venues.json venues.aave_v3_base.reserves; docs/PROVIDER-AUDIT.md:109-125 (15 reserves source Pool.getReservesList()); decimals 18"
+    },
+    {
+      "id": "token-002",
+      "chain": "Base (8453)",
+      "symbol": "cbETH",
+      "role": "Aave V3 Base reserve (collateral or debt asset)",
+      "address": "0x2Ae3F1Ec7F1F5012CFEab0185bfc7aa3cf0DEc22",
+      "source": "data/base-venues.json venues.aave_v3_base.reserves; docs/PROVIDER-AUDIT.md:109-125 (15 reserves source Pool.getReservesList()); decimals 18"
+    },
+    {
+      "id": "token-003",
+      "chain": "Base (8453)",
+      "symbol": "USDbC",
+      "role": "Debt asset / reserve",
+      "address": "0xd9aAEc86B65D86f6A7B5B1b0c42FFA531710b6CA",
+      "source": "data/base-venues.json venues.aave_v3_base.reserves; docs/PROVIDER-AUDIT.md:109-125 (15 reserves source Pool.getReservesList()); decimals 6"
+    },
+    {
+      "id": "token-004",
+      "chain": "Base (8453)",
+      "symbol": "wstETH",
+      "role": "Aave V3 Base reserve (collateral or debt asset)",
+      "address": "0xc1CBa3fCea344f92D9239c08C0568f6F2F0ee452",
+      "source": "data/base-venues.json venues.aave_v3_base.reserves; docs/PROVIDER-AUDIT.md:109-125 (15 reserves source Pool.getReservesList()); decimals 18"
+    },
+    {
+      "id": "token-005",
+      "chain": "Base (8453)",
+      "symbol": "USDC",
+      "role": "Debt asset / reserve",
+      "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "source": "data/base-venues.json venues.aave_v3_base.reserves; docs/PROVIDER-AUDIT.md:109-125 (15 reserves source Pool.getReservesList()); decimals 6"
+    },
+    {
+      "id": "token-006",
+      "chain": "Base (8453)",
+      "symbol": "weETH",
+      "role": "Aave V3 Base reserve (collateral or debt asset)",
+      "address": "0x04C0599Ae5A44757c0af6F9eC3b93da8976c150A",
+      "source": "data/base-venues.json venues.aave_v3_base.reserves; docs/PROVIDER-AUDIT.md:109-125 (15 reserves source Pool.getReservesList()); decimals 18"
+    },
+    {
+      "id": "token-007",
+      "chain": "Base (8453)",
+      "symbol": "cbBTC",
+      "role": "Aave V3 Base reserve (collateral or debt asset)",
+      "address": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+      "source": "data/base-venues.json venues.aave_v3_base.reserves; docs/PROVIDER-AUDIT.md:109-125 (15 reserves source Pool.getReservesList()); decimals 8"
+    },
+    {
+      "id": "token-008",
+      "chain": "Base (8453)",
+      "symbol": "ezETH",
+      "role": "Aave V3 Base reserve (collateral or debt asset)",
+      "address": "0x2416092f143378750bb29b79eD961ab195CcEea5",
+      "source": "data/base-venues.json venues.aave_v3_base.reserves; docs/PROVIDER-AUDIT.md:109-125 (15 reserves source Pool.getReservesList()); decimals 18"
+    },
+    {
+      "id": "token-009",
+      "chain": "Base (8453)",
+      "symbol": "GHO",
+      "role": "Aave V3 Base reserve (collateral or debt asset)",
+      "address": "0x6Bb7a212910682DCFdbd5BCBb3e28FB4E8da10Ee",
+      "source": "data/base-venues.json venues.aave_v3_base.reserves; docs/PROVIDER-AUDIT.md:109-125 (15 reserves source Pool.getReservesList()); decimals 18"
+    },
+    {
+      "id": "token-010",
+      "chain": "Base (8453)",
+      "symbol": "wrsETH",
+      "role": "Aave V3 Base reserve (collateral or debt asset)",
+      "address": "0xEDfa23602D0EC14714057867A78d01e94176BEA0",
+      "source": "data/base-venues.json venues.aave_v3_base.reserves; docs/PROVIDER-AUDIT.md:109-125 (15 reserves source Pool.getReservesList()); decimals 18"
+    },
+    {
+      "id": "token-011",
+      "chain": "Base (8453)",
+      "symbol": "LBTC",
+      "role": "Aave V3 Base reserve (collateral or debt asset)",
+      "address": "0xecAc9C5F704e954931349Da37F60E39f515c11c1",
+      "source": "data/base-venues.json venues.aave_v3_base.reserves; docs/PROVIDER-AUDIT.md:109-125 (15 reserves source Pool.getReservesList()); decimals 8"
+    },
+    {
+      "id": "token-012",
+      "chain": "Base (8453)",
+      "symbol": "EURC",
+      "role": "Aave V3 Base reserve (collateral or debt asset)",
+      "address": "0x60a3E35Cc302bFA44Cb288Bc5a4F316Fdb1adb42",
+      "source": "data/base-venues.json venues.aave_v3_base.reserves; docs/PROVIDER-AUDIT.md:109-125 (15 reserves source Pool.getReservesList()); decimals 6"
+    },
+    {
+      "id": "token-013",
+      "chain": "Base (8453)",
+      "symbol": "AAVE",
+      "role": "Aave V3 Base reserve (collateral or debt asset)",
+      "address": "0x63706e401c06ac8513145b7687A14804d17f814b",
+      "source": "data/base-venues.json venues.aave_v3_base.reserves; docs/PROVIDER-AUDIT.md:109-125 (15 reserves source Pool.getReservesList()); decimals 18"
+    },
+    {
+      "id": "token-014",
+      "chain": "Base (8453)",
+      "symbol": "tBTC",
+      "role": "Aave V3 Base reserve (collateral or debt asset)",
+      "address": "0x236aa50979D5f3De3Bd1Eeb40E81137F22ab794b",
+      "source": "data/base-venues.json venues.aave_v3_base.reserves; docs/PROVIDER-AUDIT.md:109-125 (15 reserves source Pool.getReservesList()); decimals 18"
+    },
+    {
+      "id": "token-015",
+      "chain": "Base (8453)",
+      "symbol": "syrupUSDC",
+      "role": "Aave V3 Base reserve (collateral or debt asset)",
+      "address": "0x660975730059246A68521a3e2FBD4740173100f5",
+      "source": "data/base-venues.json venues.aave_v3_base.reserves; docs/PROVIDER-AUDIT.md:109-125 (15 reserves source Pool.getReservesList()); decimals 6"
+    },
+    {
+      "id": "token-016",
+      "chain": "Ethereum mainnet (1)",
+      "symbol": "WETH",
+      "role": "Exit asset / wrapped native; also in packed weETH/WETH 0.05% path",
+      "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+      "source": "src/chains.ts:168; spec/keeper.spec.json docAddresses; docs/profit/weeth-pool-selector-2026-12-19.md:111"
+    },
+    {
+      "id": "token-017",
+      "chain": "Ethereum mainnet (1)",
+      "symbol": "USDC",
+      "role": "Debt asset / reserve",
+      "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+      "source": "src/chains.ts:169; spec/keeper.spec.json docAddresses"
+    },
+    {
+      "id": "token-018",
+      "chain": "Ethereum mainnet (1)",
+      "symbol": "weETH",
+      "role": "Collateral reserve; in packed weETH/WETH 0.05% path",
+      "address": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+      "source": "docs/profit/weeth-pool-selector-2026-12-19.md:111"
+    },
+    {
+      "id": "token-019",
+      "chain": "Ethereum mainnet (1)",
+      "symbol": "wstETH",
+      "role": "Collateral reserve (address NOT RECORDED in repo; symbol read from Aave reserves)",
+      "address": "NOT RECORDED",
+      "source": "docs/profit/nearest-accounts-net-2026-12-19.md:39,88; docs/ALLOW-PATHS-MAINNET.md:26 (symbols read from pool reserves; no address printed)"
+    },
+    {
+      "id": "token-020",
+      "chain": "Ethereum mainnet (1)",
+      "symbol": "cbETH",
+      "role": "Collateral reserve (address NOT RECORDED in repo; symbol read from Aave reserves)",
+      "address": "NOT RECORDED",
+      "source": "docs/profit/mainnet-gap-2026-12-19.md:266; docs/profit/weeth-pool-selector-2026-12-19.md:30"
+    },
+    {
+      "id": "token-021",
+      "chain": "Ethereum mainnet (1)",
+      "symbol": "Other collateral symbols (cbBTC, tBTC, AAVE, EURC and others)",
+      "role": "Collateral reserves; addresses NOT RECORDED in repo",
+      "address": "NOT RECORDED",
+      "source": "docs/ALLOW-PATHS-MAINNET.md:21-26 says symbol and decimals are read from the Aave pool reserve list at run time; no full reserve address table in repo"
+    },
+    {
+      "id": "token-022",
+      "chain": "Arbitrum One (42161)",
+      "symbol": "WETH",
+      "role": "Wrapped native / chain entry token",
+      "address": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
+      "source": "src/chains.ts:201; spec/keeper.spec.json docAddresses line 1422"
+    },
+    {
+      "id": "token-023",
+      "chain": "Arbitrum One (42161)",
+      "symbol": "USDC (native USDCn)",
+      "role": "Debt asset / chain entry token",
+      "address": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+      "source": "src/chains.ts:204; docs/audit/discovery-aave-base-arbitrum-2026-12-20.md"
+    },
+    {
+      "id": "token-024",
+      "chain": "Arbitrum One (42161)",
+      "symbol": "Aave V3 Arbitrum collateral and debt reserves (all symbols)",
+      "role": "Collateral / debt assets; addresses NOT RECORDED in repo (read at startup from getReservesList)",
+      "address": "NOT RECORDED",
+      "source": "src/chain-paths.ts:9-12,155-165 (reserves read on chain at startup); src/chains.ts:189-194"
+    },
+    {
+      "id": "token-025",
+      "chain": "Optimism (10), Polygon (137), BNB (56)",
+      "symbol": "Native balance tokens",
+      "role": "Only native balance reads (src/multichain.ts readNativeBalances); no token addresses in repo",
+      "address": "NOT RECORDED",
+      "source": "src/multichain.ts:32-39,49-70"
+    },
+    {
+      "id": "token-026",
+      "chain": "Solana, COTI (2632500), Creditcoin (102030), ParallelChain",
+      "symbol": "Tokens",
+      "role": "No token addresses in repo",
+      "address": "NOT RECORDED",
+      "source": "grep coti|creditcoin|parallelchain = 0 files; docs/skills/CLOUD-RESOURCES.md:26,59 (Solana RPC and Jupiter only)"
+    }
   ]
 }

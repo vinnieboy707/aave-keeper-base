@@ -2132,21 +2132,25 @@
       "title": "codebase inventory 2026-12-21",
       "state": "open",
       "opened": "2026-12-21T11:05:50Z",
-      "next": "Review the ranked gap list and clear the phone readiness rows first",
+      "next": "Review the extended tables and clear the ranked gaps, starting with the live readiness rows",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-21T11:05:58Z",
           "note": "freebuff: added the 2026-12-21 read-only codebase inventory (794 components, 103 gaps) and linked it from docs/INDEX.md"
+        },
+        {
+          "at": "2026-12-21T11:26:41Z",
+          "note": "freebuff: extended the 2026-12-21 codebase inventory with 69 API capabilities, 39 connections, 11 chains, 64 venues, 35 pairs and 26 keeper token rows; existing groups unchanged"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/5a81bbb1ee2aebaff7c0a30b",
-        "at": "2026-12-21T11:05:58Z",
-        "expires": "2026-12-21T15:05:58Z"
+        "at": "2026-12-21T11:26:41Z",
+        "expires": "2026-12-21T15:26:41Z"
       }
     }
   ]
