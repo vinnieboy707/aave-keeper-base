@@ -177,7 +177,7 @@ export function renderStatus() {
   const watch = JSON.parse(watchRaw);
   const watchBlock = Number(watch.block).toLocaleString('en-US');
   const watchTime = pstStamp(watch.readAt);
-  const watchBlockLine = lineWhere(F.watch, (line) => /^  "block":/.test(line), 'the top-level watch block');
+  const watchBlockLine = lineWhere(F.watch, (line) => /^ {2}"block":/.test(line), 'the top-level watch block');
   const watchReadAtLine = lineOf(F.watch, '"readAt":');
   const watchCheckedLine = lineOf(F.watch, '"checked":');
   const watchBelowOneLine = lineOf(F.watch, `"belowOne": ${watch.counts.belowOne}`);
@@ -229,9 +229,9 @@ export function renderStatus() {
 
   // ---- Cloud Brain blockers ----
   const cloudBlockersLine = lineOf(F.cloudReadme, '## Deploy blockers (all must be set before deploy)');
-  const cloudTokenLine = lineOf(F.cloudReadme, '1. `CLOUDFLARE_API_TOKEN` saved in the block recovery project secrets');
-  const cloudWorkerLine = lineOf(F.cloudReadme, '2. Worker secrets: `GEMINI_API_KEY`, `BRAIN_TOKEN`, `GITHUB_TOKEN`,');
-  const cloudSqlLine = lineOf(F.cloudReadme, '3. `cloud-brain/schema/brain_memory.sql` run once in Supabase project');
+  const _cloudTokenLine = lineOf(F.cloudReadme, '1. `CLOUDFLARE_API_TOKEN` saved in the block recovery project secrets');
+  const _cloudWorkerLine = lineOf(F.cloudReadme, '2. Worker secrets: `GEMINI_API_KEY`, `BRAIN_TOKEN`, `GITHUB_TOKEN`,');
+  const _cloudSqlLine = lineOf(F.cloudReadme, '3. `cloud-brain/schema/brain_memory.sql` run once in Supabase project');
   const cloudWatchLine = lineOf(F.cloudReadme, '4. Watch source: set `WATCH_SOURCE_URL`');
   const cloudButtonLine = lineOf(F.cloudDeploy, '## Button order');
   const cloudDeployStepLine = lineOf(F.cloudDeploy, '5. Run the one deploy command:');
