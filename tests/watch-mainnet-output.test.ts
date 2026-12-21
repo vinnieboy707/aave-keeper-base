@@ -136,13 +136,22 @@ function newestWatchReport(root: string): { block: number; file: string; line: n
     const lines = readFileSync(join(root, rel), 'utf8').split('\n');
     lines.forEach((line, index) => {
       if (!/watch/i.test(line)) return;
+      // A failure message that quotes a gap or an assertion is evidence about the
+      // test, not a watch report. Its other-chain block (for example a Base block
+      // in an inventory row) must not make the mainnet output look stale.
+      if (/npm (?:run )?(?:test|verify)|AssertionError|is older than the newest report/i.test(line)) return;
       const candidates: string[] = [];
-      for (const cell of line.split('|')) {
-        const trimmed = cell.trim();
-        if (/^\d{1,3}(?:,\d{3}){2}$/.test(trimmed) || /^\d{8,9}$/.test(trimmed)) candidates.push(trimmed);
+      const otherChain = /\b(?:Base|Arbitrum|Solana|Optimism|Polygon)\b/i.test(line);
+      if (!otherChain) {
+        for (const cell of line.split('|')) {
+          const trimmed = cell.trim();
+          if (/^\d{1,3}(?:,\d{3}){2}$/.test(trimmed) || /^\d{8,9}$/.test(trimmed)) candidates.push(trimmed);
+        }
       }
       const plain = line.replace(/[`*]/g, '');
       for (const match of plain.matchAll(/\bblock\s+(\d{1,3}(?:,\d{3}){2,}|\d{8,9})\b/gi)) {
+        const before = plain.slice(Math.max(0, (match.index ?? 0) - 24), match.index ?? 0);
+        if (/\b(?:Base|Arbitrum|Solana|Optimism|Polygon)\b[^.]{0,8}$/i.test(before)) continue;
         if (match[1] !== undefined) candidates.push(match[1]);
       }
       for (const token of candidates) {
