@@ -1,3 +1,6 @@
+/**
+ * fatal — keeper module. Its exported behavior is guarded by tests and by callers in src/.
+ */
 import { socketSendBeforeOpen } from './chain.js';
 import { redactSecrets } from './logger.js';
 

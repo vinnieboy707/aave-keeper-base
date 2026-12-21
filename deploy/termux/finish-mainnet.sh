@@ -37,4 +37,11 @@ if [ ! -d node_modules/tsx ]; then
   exit 1
 fi
 
+# Stop any old keeper (pm2, socket pid file, stale lock, raw pid) before LIVE.
+# A stale keeper is the exact 02:38 blocker: keeper live refuses while one runs.
+if [ "${LIVE:-}" = "1" ] && [ "${DRY_RUN:-}" != "1" ] && [ "${DRY_RUN:-}" != "true" ] && [ "${DRY_RUN:-}" != "TRUE" ]; then
+  node scripts/stop-old-keeper.mjs
+  if [ "${FINISH_STOP_ONLY:-}" = "1" ]; then exit 0; fi
+fi
+
 exec node --import tsx scripts/finish-mainnet.ts

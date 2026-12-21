@@ -111,8 +111,14 @@ function writeSecretUpdate(update: (current: string) => string): { file: string;
 function readSavedSecrets(): string {
   const file = userSecretsPath();
   const info = lstatSync(file, { throwIfNoEntry: false });
-  if (info === undefined || info.isSymbolicLink() || !info.isFile()) return '';
-  return readFileSync(file, 'utf8');
+  let text = info === undefined || info.isSymbolicLink() || !info.isFile() ? '' : readFileSync(file, 'utf8');
+  // One-line phone start can pass these by env name; values are never logged.
+  const envLines: string[] = [];
+  if (!/^PRIVATE_KEY=/m.test(text) && (process.env.OPERATOR_PRIVATE_KEY ?? '').trim() !== '') envLines.push(`PRIVATE_KEY=${process.env.OPERATOR_PRIVATE_KEY!.trim()}`);
+  if (!/^KEEPER_WEBHOOK_TOKEN=/m.test(text) && (process.env.KEEPER_WEBHOOK_TOKEN ?? '').trim() !== '') envLines.push(`KEEPER_WEBHOOK_TOKEN=${process.env.KEEPER_WEBHOOK_TOKEN!.trim()}`);
+  if (!/^KEEPER_WEBHOOK_URL=/m.test(text) && (process.env.KEEPER_WEBHOOK_URL ?? '').trim() !== '') envLines.push(`KEEPER_WEBHOOK_URL=${process.env.KEEPER_WEBHOOK_URL!.trim()}`);
+  if (envLines.length > 0) text = `${text}${text === '' || text.endsWith('\n') ? '' : '\n'}${envLines.join('\n')}\n`;
+  return text;
 }
 
 /**

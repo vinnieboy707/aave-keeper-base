@@ -1,0 +1,1230 @@
+{
+  "version": 1,
+  "readDate": "2026-12-21",
+  "rows": [
+    {
+      "id": "P-maxDebtToCoverUsd",
+      "kind": "parameter",
+      "plain": "maxDebtToCoverUsd is 5000000",
+      "source": {
+        "file": "policy.json",
+        "line": 3
+      },
+      "quote": "\"maxDebtToCoverUsd\": 5000000,",
+      "link": "policy.json#L3",
+      "test": "tests/policy.test.ts :: rejects repayment above maxDebtToCoverUsd"
+    },
+    {
+      "id": "P-maxDailyRepayUsd",
+      "kind": "parameter",
+      "plain": "maxDailyRepayUsd is 25000000",
+      "source": {
+        "file": "policy.json",
+        "line": 4
+      },
+      "quote": "\"maxDailyRepayUsd\": 25000000,",
+      "link": "policy.json#L4",
+      "test": "tests/policy.test.ts :: rejects once the daily budget is exhausted"
+    },
+    {
+      "id": "P-maxDailyGasUsd",
+      "kind": "parameter",
+      "plain": "maxDailyGasUsd is 1000",
+      "source": {
+        "file": "policy.json",
+        "line": 5
+      },
+      "quote": "\"maxDailyGasUsd\": 1000,",
+      "link": "policy.json#L5",
+      "test": "tests/policy.test.ts :: rejects once the daily gas budget is exhausted"
+    },
+    {
+      "id": "P-minProfitOverGasUsd",
+      "kind": "parameter",
+      "plain": "minProfitOverGasUsd is 0.01",
+      "source": {
+        "file": "policy.json",
+        "line": 6
+      },
+      "quote": "\"minProfitOverGasUsd\": 0.01,",
+      "link": "policy.json#L6",
+      "test": "tests/profit-floor.test.ts"
+    },
+    {
+      "id": "P-maxGasPriceGwei",
+      "kind": "parameter",
+      "plain": "maxGasPriceGwei is 50",
+      "source": {
+        "file": "policy.json",
+        "line": 7
+      },
+      "quote": "\"maxGasPriceGwei\": 50,",
+      "link": "policy.json#L7",
+      "test": "tests/policy.test.ts :: rejects a gas spike"
+    },
+    {
+      "id": "P-maxPriorityFeeGwei",
+      "kind": "parameter",
+      "plain": "maxPriorityFeeGwei is 15",
+      "source": {
+        "file": "policy.json",
+        "line": 8
+      },
+      "quote": "\"maxPriorityFeeGwei\": 15,",
+      "link": "policy.json#L8",
+      "test": "tests/policy.test.ts :: the shipped policy enforces every new money rule"
+    },
+    {
+      "id": "P-maxHealthFactor",
+      "kind": "parameter",
+      "plain": "maxHealthFactor is 1",
+      "source": {
+        "file": "policy.json",
+        "line": 9
+      },
+      "quote": "\"maxHealthFactor\": 1.00,",
+      "link": "policy.json#L9",
+      "test": "tests/policy.test.ts :: allows the price-hook band up to 1.00 and refuses above it"
+    },
+    {
+      "id": "P-minHealthFactor",
+      "kind": "parameter",
+      "plain": "minHealthFactor is 0.5",
+      "source": {
+        "file": "policy.json",
+        "line": 10
+      },
+      "quote": "\"minHealthFactor\": 0.5,",
+      "link": "policy.json#L10",
+      "test": "tests/policy.test.ts :: rejects a health factor below minHealthFactor as suspect data"
+    },
+    {
+      "id": "P-maxSlippageBps",
+      "kind": "parameter",
+      "plain": "maxSlippageBps is 100",
+      "source": {
+        "file": "policy.json",
+        "line": 11
+      },
+      "quote": "\"maxSlippageBps\": 100,",
+      "link": "policy.json#L11",
+      "test": "tests/policy.test.ts :: the shipped policy enforces every new money rule"
+    },
+    {
+      "id": "P-minBonusBps",
+      "kind": "parameter",
+      "plain": "minBonusBps is 300",
+      "source": {
+        "file": "policy.json",
+        "line": 12
+      },
+      "quote": "\"minBonusBps\": 300,",
+      "link": "policy.json#L12",
+      "test": "tests/policy.test.ts :: rejects a bonus thinner than minBonusBps"
+    },
+    {
+      "id": "P-maxGasUsd",
+      "kind": "parameter",
+      "plain": "maxGasUsd is 300",
+      "source": {
+        "file": "policy.json",
+        "line": 13
+      },
+      "quote": "\"maxGasUsd\": 300,",
+      "link": "policy.json#L13",
+      "test": "tests/policy.test.ts :: rejects gas above maxGasUsd even when the trade is profitable"
+    },
+    {
+      "id": "P-tipShareBps",
+      "kind": "parameter",
+      "plain": "tipShareBps is 2000",
+      "source": {
+        "file": "policy.json",
+        "line": 14
+      },
+      "quote": "\"tipShareBps\": 2000,",
+      "link": "policy.json#L14",
+      "test": "tests/policy.test.ts :: a policy whose tip share exceeds its own cap is rejected"
+    },
+    {
+      "id": "P-maxTipShareBps",
+      "kind": "parameter",
+      "plain": "maxTipShareBps is 8000",
+      "source": {
+        "file": "policy.json",
+        "line": 15
+      },
+      "quote": "\"maxTipShareBps\": 8000,",
+      "link": "policy.json#L15",
+      "test": "tests/policy.test.ts :: a policy whose tip share exceeds its own cap is rejected"
+    },
+    {
+      "id": "P-tipEscalationStepBps",
+      "kind": "parameter",
+      "plain": "tipEscalationStepBps is 2000",
+      "source": {
+        "file": "policy.json",
+        "line": 16
+      },
+      "quote": "\"tipEscalationStepBps\": 2000,",
+      "link": "policy.json#L16",
+      "test": "tests/policy.test.ts :: the shipped policy enforces every new money rule"
+    },
+    {
+      "id": "P-maxFlashFeeBps",
+      "kind": "parameter",
+      "plain": "maxFlashFeeBps is 10",
+      "source": {
+        "file": "policy.json",
+        "line": 17
+      },
+      "quote": "\"maxFlashFeeBps\": 10,",
+      "link": "policy.json#L17",
+      "test": "tests/policy.test.ts :: the shipped policy enforces every new money rule"
+    },
+    {
+      "id": "P-requirePayoutVerification",
+      "kind": "parameter",
+      "plain": "requirePayoutVerification is true",
+      "source": {
+        "file": "policy.json",
+        "line": 18
+      },
+      "quote": "\"requirePayoutVerification\": true,",
+      "link": "policy.json#L18",
+      "test": "tests/policy.test.ts :: the shipped policy enforces every new money rule"
+    },
+    {
+      "id": "P-blockSanctionedBorrowers",
+      "kind": "parameter",
+      "plain": "blockSanctionedBorrowers is true",
+      "source": {
+        "file": "policy.json",
+        "line": 19
+      },
+      "quote": "\"blockSanctionedBorrowers\": true,",
+      "link": "policy.json#L19",
+      "test": "tests/policy.test.ts :: refuses a sanctioned borrower before any other rule"
+    },
+    {
+      "id": "P-maxConsecutiveFailures",
+      "kind": "parameter",
+      "plain": "maxConsecutiveFailures is 3",
+      "source": {
+        "file": "policy.json",
+        "line": 20
+      },
+      "quote": "\"maxConsecutiveFailures\": 3,",
+      "link": "policy.json#L20",
+      "test": "tests/policy.test.ts :: halts after maxConsecutiveFailures and refuses everything"
+    },
+    {
+      "id": "P-cooldownMs",
+      "kind": "parameter",
+      "plain": "cooldownMs is 1000",
+      "source": {
+        "file": "policy.json",
+        "line": 21
+      },
+      "quote": "\"cooldownMs\": 1000,",
+      "link": "policy.json#L21",
+      "test": "tests/policy.test.ts :: rejects while the cooldown is active"
+    },
+    {
+      "id": "P-allowedDebtAssets",
+      "kind": "parameter",
+      "plain": "allowedDebtAssets is []",
+      "source": {
+        "file": "policy.json",
+        "line": 22
+      },
+      "quote": "\"allowedDebtAssets\": [],",
+      "link": "policy.json#L22",
+      "test": "tests/policy.test.ts :: rejects an asset outside the allowlist"
+    },
+    {
+      "id": "P-allowedCollateralAssets",
+      "kind": "parameter",
+      "plain": "allowedCollateralAssets is []",
+      "source": {
+        "file": "policy.json",
+        "line": 23
+      },
+      "quote": "\"allowedCollateralAssets\": [],",
+      "link": "policy.json#L23",
+      "test": "tests/policy.test.ts :: the shipped policy enforces every new money rule"
+    },
+    {
+      "id": "P-requireFlashFunding",
+      "kind": "parameter",
+      "plain": "requireFlashFunding is true",
+      "source": {
+        "file": "policy.json",
+        "line": 24
+      },
+      "quote": "\"requireFlashFunding\": true,",
+      "link": "policy.json#L24",
+      "test": "tests/policy.test.ts :: rejects direct funding when the policy requires flash"
+    },
+    {
+      "id": "P-requireOperatorSeparation",
+      "kind": "parameter",
+      "plain": "requireOperatorSeparation is true",
+      "source": {
+        "file": "policy.json",
+        "line": 25
+      },
+      "quote": "\"requireOperatorSeparation\": true",
+      "link": "policy.json#L25",
+      "test": "tests/policy.test.ts :: the shipped policy requires live operator separation"
+    },
+    {
+      "id": "AGENTS-R1",
+      "kind": "policy",
+      "plain": "Money-safe coding: no sign, no send, no key read without bank-level checks and a proven refusal.",
+      "source": {
+        "file": "AGENTS.md",
+        "line": 56
+      },
+      "quote": "- **R1 money-safe-coding** applies to every change here. No sign, no send and no",
+      "link": "AGENTS.md#chenzo-safety-rules",
+      "test": "tests/strict-check.test.ts"
+    },
+    {
+      "id": "AGENTS-R3",
+      "kind": "policy",
+      "plain": "A failed read is a failed read, never zero activity.",
+      "source": {
+        "file": "AGENTS.md",
+        "line": 58
+      },
+      "quote": "- **R3 keeper-health-and-repair** applies because this repo is the keeper. A",
+      "link": "AGENTS.md#chenzo-safety-rules",
+      "test": "tests/accountability.test.ts"
+    },
+    {
+      "id": "AGENTS-R2",
+      "kind": "policy",
+      "plain": "Only a fill counts and tables are named, not guessed.",
+      "source": {
+        "file": "AGENTS.md",
+        "line": 60
+      },
+      "quote": "- **R2 honeycomb-ops** applies because the keeper mirrors the ledger. Only a",
+      "link": "AGENTS.md#chenzo-safety-rules",
+      "test": "tests/strict-check.test.ts"
+    },
+    {
+      "id": "AGENTS-R4",
+      "kind": "policy",
+      "plain": "A route, probe size or fee line needs a measured edge.",
+      "source": {
+        "file": "AGENTS.md",
+        "line": 62
+      },
+      "quote": "- **R4 measured-edge** applies to a route, a probe size or a fee line.",
+      "link": "AGENTS.md#chenzo-safety-rules",
+      "test": "tests/strict-check.test.ts"
+    },
+    {
+      "id": "AGENTS-R7",
+      "kind": "policy",
+      "plain": "A profit, PnL or break-even carries source and read time.",
+      "source": {
+        "file": "AGENTS.md",
+        "line": 63
+      },
+      "quote": "- **R7 profit-and-positions** applies to a profit, a PnL total or a break-even.",
+      "link": "AGENTS.md#chenzo-safety-rules",
+      "test": "tests/outcome-logs.test.ts"
+    },
+    {
+      "id": "AGENTS-PROFIT-FLOOR",
+      "kind": "policy",
+      "plain": "Net after gas must be at least gas cost plus 0.01 USD; contract floor target is 1 bps.",
+      "source": {
+        "file": "AGENTS.md",
+        "line": 64
+      },
+      "quote": "- **The dollar profit floor (m122, Chenzo, 2026-12-17 22:29 PT).** \"Sety floor as low",
+      "link": "AGENTS.md#chenzo-safety-rules",
+      "test": "tests/profit-floor.test.ts"
+    },
+    {
+      "id": "AGENTS-CHAIN",
+      "kind": "policy",
+      "plain": "The active mainnet path is chain 1; Base 8453 is default; any other id refuses.",
+      "source": {
+        "file": "AGENTS.md",
+        "line": 88
+      },
+      "quote": "| Chain | The active mainnet path is Ethereum mainnet, chain id **1**. `CHAIN_ID` accepts 1 or 8453 (Base, the default); any other id refuses. |",
+      "link": "AGENTS.md#four-facts-never-to-get-wrong",
+      "test": "tests/policy.test.ts"
+    },
+    {
+      "id": "AGENTS-CONTRACT",
+      "kind": "policy",
+      "plain": "Before a send read eth_getCode and operator() and refuse on mismatch.",
+      "source": {
+        "file": "AGENTS.md",
+        "line": 100
+      },
+      "quote": "and `README.md` still record the Base v4 contract. Before a send, read `eth_getCode`",
+      "link": "AGENTS.md#four-facts-never-to-get-wrong",
+      "test": "scripts/contracts-check.mjs"
+    },
+    {
+      "id": "AGENTS-RPC",
+      "kind": "policy",
+      "plain": "Mainnet phone path uses publicnode first, then Flashbots; head socket wss://eth.drpc.org.",
+      "source": {
+        "file": "AGENTS.md",
+        "line": 90
+      },
+      "quote": "| RPC | Mainnet phone path: `https://ethereum-rpc.publicnode.com` first, then `https://rpc.flashbots.net`; the head socket is `wss://eth.drpc.org`. Chain 1 defaults in `src/chains.ts` list Tenderly first, then dRPC, Flashbots, publicnode and Blocktailor — all serve `eth_getLogs`; with no explicit `WS_RPC_URL`, the first entry derives the head socket. The Base default in `src/config.ts` lists Blockmachine, dRPC, Tatum, Blockreq, Tenderly, publicnode and Daybreak. |",
+      "link": "AGENTS.md#four-facts-never-to-get-wrong",
+      "test": "tests/startup.test.ts"
+    },
+    {
+      "id": "AGENTS-SECRETS",
+      "kind": "policy",
+      "plain": "Secrets live outside the tree or in .env; never committed and never printed.",
+      "source": {
+        "file": "AGENTS.md",
+        "line": 91
+      },
+      "quote": "| Secrets | The user `secrets.env` outside this tree, or the project `.env`. Never committed, never printed. |",
+      "link": "AGENTS.md#four-facts-never-to-get-wrong",
+      "test": "tests/strict-check.test.ts"
+    },
+    {
+      "id": "POL-M1",
+      "kind": "policy",
+      "plain": "Money policy M1",
+      "source": {
+        "file": "docs/policies/MONEY-POLICIES.md",
+        "line": 11
+      },
+      "quote": "| M1 | Profit floor: net must be known, non-negative, and at least gas plus `minProfitOverGasUsd` (0.01 USD). Never a negative or unknown net. | `minProfitOverGasUsd` = 0.01 | `M1 profit floor refuses negative, unknown, or below gas plus floor net` | `src/money-policies.ts` `checkProfitFloor` |",
+      "link": "docs/policies/MONEY-POLICIES.md",
+      "test": "tests/money-policies.test.ts :: M1 profit floor refuses negative, unknown, or below gas plus floor net"
+    },
+    {
+      "id": "POL-M2",
+      "kind": "policy",
+      "plain": "Money policy M2",
+      "source": {
+        "file": "docs/policies/MONEY-POLICIES.md",
+        "line": 12
+      },
+      "quote": "| M2 | Fresh quote: a quote older than the max age is stale; stale means skip and log. | max age in ms from the quote source | `M2 fresh quote skips and logs a stale quote` | `src/money-policies.ts` `checkFreshQuote` |",
+      "link": "docs/policies/MONEY-POLICIES.md",
+      "test": "tests/money-policies.test.ts :: M2 fresh quote skips and logs a stale quote"
+    },
+    {
+      "id": "POL-M3",
+      "kind": "policy",
+      "plain": "Money policy M3",
+      "source": {
+        "file": "docs/policies/MONEY-POLICIES.md",
+        "line": 13
+      },
+      "quote": "| M3 | No attempt without a proven payout path to the owner address, with source and read time. | owner address | `M3 no attempt without a proven payout path to the owner` | `src/money-policies.ts` `checkPayoutPath` |",
+      "link": "docs/policies/MONEY-POLICIES.md",
+      "test": "tests/money-policies.test.ts :: M3 no attempt without a proven payout path to the owner"
+    },
+    {
+      "id": "POL-M4",
+      "kind": "policy",
+      "plain": "Money policy M4",
+      "source": {
+        "file": "docs/policies/MONEY-POLICIES.md",
+        "line": 14
+      },
+      "quote": "| M4 | Rank by highest real net; pick the lender with the highest real net. Within one cent, speed is the tiebreak. | tie window 0.01 USD | `M4 ranks by highest real net and uses speed only inside one cent`, `M4 picks the lender with the highest real net and keeps the backup next` | `src/money-policies.ts` `rankQuotes`, `pickLender` |",
+      "link": "docs/policies/MONEY-POLICIES.md",
+      "test": "tests/money-policies.test.ts :: M4 ranks by highest real net and uses speed only inside one cent"
+    },
+    {
+      "id": "POL-M5",
+      "kind": "policy",
+      "plain": "Money policy M5",
+      "source": {
+        "file": "docs/policies/MONEY-POLICIES.md",
+        "line": 15
+      },
+      "quote": "| M5 | Replay winners with fresh quotes until net is under the floor, a cap is hit, or two reverts. | two reverts | `M5 replay stops on under-floor net, cap hit or two reverts` | `src/money-policies.ts` `replayDecision` |",
+      "link": "docs/policies/MONEY-POLICIES.md",
+      "test": "tests/money-policies.test.ts :: M5 replay stops on under-floor net, cap hit or two reverts"
+    },
+    {
+      "id": "POL-M6",
+      "kind": "policy",
+      "plain": "Money policy M6",
+      "source": {
+        "file": "docs/policies/MONEY-POLICIES.md",
+        "line": 16
+      },
+      "quote": "| M6 | Every failed or missed attempt gets a cause, a logged cost and a code change. | n/a | `M6 every failed or missed attempt needs cause, cost, log and code change` | `src/money-policies.ts` `checkFailedAttempt` |",
+      "link": "docs/policies/MONEY-POLICIES.md",
+      "test": "tests/money-policies.test.ts :: M6 every failed or missed attempt needs cause, cost, log and code change"
+    },
+    {
+      "id": "POL-M7",
+      "kind": "policy",
+      "plain": "Money policy M7",
+      "source": {
+        "file": "docs/policies/MONEY-POLICIES.md",
+        "line": 17
+      },
+      "quote": "| M7 | Every money number carries source and read time; a failed read never becomes a number. | n/a | `M7 money number needs source and read time and never turns a failed read into a number` | `src/money-policies.ts` `checkMoneyNumber` |",
+      "link": "docs/policies/MONEY-POLICIES.md",
+      "test": "tests/money-policies.test.ts :: M7 money number needs source and read time and never turns a failed read into a number"
+    },
+    {
+      "id": "POL-M8",
+      "kind": "policy",
+      "plain": "Money policy M8",
+      "source": {
+        "file": "docs/policies/MONEY-POLICIES.md",
+        "line": 18
+      },
+      "quote": "| M8 | Nothing is built or run unless it serves a money journey stage S1 to S7. The rest is out of scope. | S1 to S7 | `M8 only a money journey stage is in scope and the rest is listed out of scope` | `src/money-policies.ts` `classifyScope` |",
+      "link": "docs/policies/MONEY-POLICIES.md",
+      "test": "tests/money-policies.test.ts :: M8 only a money journey stage is in scope and the rest is listed out of scope"
+    },
+    {
+      "id": "POL-M9",
+      "kind": "policy",
+      "plain": "Money policy M9",
+      "source": {
+        "file": "docs/policies/MONEY-POLICIES.md",
+        "line": 19
+      },
+      "quote": "| M9 | Caps for max loan per asset, max gas and daily spend; stop on breach. | `maxDebtToCoverUsd`, `maxGasUsd`, `maxDailyRepayUsd`/`maxDailyGasUsd` | `M9 caps stop on loan, gas and daily spend breach` | `src/money-policies.ts` `checkCaps` |",
+      "link": "docs/policies/MONEY-POLICIES.md",
+      "test": "tests/money-policies.test.ts :: M9 caps stop on loan, gas and daily spend breach"
+    },
+    {
+      "id": "POL-M10",
+      "kind": "policy",
+      "plain": "Money policy M10",
+      "source": {
+        "file": "docs/policies/MONEY-POLICIES.md",
+        "line": 20
+      },
+      "quote": "| M10 | Profit counts only after S6 passes, including the owner balance before and after. | n/a | `M10 profit counts only after S6 passes with an owner balance delta` | `src/money-policies.ts` `countProfit` |",
+      "link": "docs/policies/MONEY-POLICIES.md",
+      "test": "tests/money-policies.test.ts :: M10 profit counts only after S6 passes with an owner balance delta"
+    },
+    {
+      "id": "V-01",
+      "kind": "vocabulary",
+      "plain": "keeper: The program that watches Aave and sends a liquidation when the rules allow it.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10758
+      },
+      "quote": "\"term\": \"keeper\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10758",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-02",
+      "kind": "vocabulary",
+      "plain": "liquidator / FlashLiquidator: The on-chain contract that performs one liquidation: borrows from Balancer V2, repays Aave, swaps collateral, pays profit to the owner.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10763
+      },
+      "quote": "\"term\": \"liquidator / FlashLiquidator\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10763",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-03",
+      "kind": "vocabulary",
+      "plain": "RouteExecutor: The multi-provider, multi-leg executor contract in the same Solidity file. It borrows from 11 lender families and swaps through up to four V3/V4 legs. Live on Arbitrum at 0x31837899..., not wired into the keeper config.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10768
+      },
+      "quote": "\"term\": \"RouteExecutor\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10768",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-04",
+      "kind": "vocabulary",
+      "plain": "flash lender: A protocol that lends money for one transaction and must be repaid in the same transaction. The code wires 11 provider ids.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10773
+      },
+      "quote": "\"term\": \"flash lender\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10773",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-05",
+      "kind": "vocabulary",
+      "plain": "flash loan: A loan that is borrowed and paid back in the same transaction; turns working capital into a fee.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10778
+      },
+      "quote": "\"term\": \"flash loan\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10778",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-06",
+      "kind": "vocabulary",
+      "plain": "provider id: Number 1 to 11 naming the flash lender inside RouteExecutor: 1 Aave, 2 Balancer, 3 Morpho, 4 Uniswap V3, 5 Compound, 6 Euler, 7 Spark, 8 Uniswap V2, 9 Equalizer, 10 Solo (refused), 11 DssFlash.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10783
+      },
+      "quote": "\"term\": \"provider id\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10783",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-07",
+      "kind": "vocabulary",
+      "plain": "liquidationCall: Aave V3 entry point that repays part of a borrower debt and seizes collateral.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10788
+      },
+      "quote": "\"term\": \"liquidationCall\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10788",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-08",
+      "kind": "vocabulary",
+      "plain": "liquidator: The party that repays debt and takes collateral plus bonus.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10793
+      },
+      "quote": "\"term\": \"liquidator\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10793",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-09",
+      "kind": "vocabulary",
+      "plain": "health factor (HF): Aave score for loan safety in 18 decimals; below 1e18 means the position can be liquidated.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10798
+      },
+      "quote": "\"term\": \"health factor (HF)\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10798",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-10",
+      "kind": "vocabulary",
+      "plain": "close factor: Maximum share of debt one liquidation may repay (5000 bps = 50%; more below HF 0.95).",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10803
+      },
+      "quote": "\"term\": \"close factor\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10803",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-11",
+      "kind": "vocabulary",
+      "plain": "liquidation bonus: Extra collateral percentage the liquidator receives over debt repaid; per reserve.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10808
+      },
+      "quote": "\"term\": \"liquidation bonus\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10808",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-12",
+      "kind": "vocabulary",
+      "plain": "minProfitBps: On-chain minimum profit floor in basis points of the debt the Pool repaid. Mainnet contract reads 10 bps; owner target is 1 bps via setMinProfitBps(1).",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10813
+      },
+      "quote": "\"term\": \"minProfitBps\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10813",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-13",
+      "kind": "vocabulary",
+      "plain": "minProfitOverGasUsd (profit floor): True dollar floor: net after gas must be at least gas cost plus 0.01 USD. Default 0.01, env MIN_PROFIT_OVER_GAS_USD.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10818
+      },
+      "quote": "\"term\": \"minProfitOverGasUsd (profit floor)\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10818",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-14",
+      "kind": "vocabulary",
+      "plain": "policy: Runtime money limits every trade must pass: caps, floors, gas ceilings, slippage, flash fee cap, sanctions and operator separation.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10823
+      },
+      "quote": "\"term\": \"policy\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10823",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-15",
+      "kind": "vocabulary",
+      "plain": "owner / cold owner: Safe wallet that receives profit and controls pause, operator, floor and rescue. Immutable in the contract.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10828
+      },
+      "quote": "\"term\": \"owner / cold owner\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10828",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-16",
+      "kind": "vocabulary",
+      "plain": "operator: Hot wallet allowed to start liquidations and pay gas; cannot redirect profit or change owner settings.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10833
+      },
+      "quote": "\"term\": \"operator\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10833",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-17",
+      "kind": "vocabulary",
+      "plain": "operator separation: Rule that owner and operator must be different keys/addresses.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10838
+      },
+      "quote": "\"term\": \"operator separation\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10838",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-18",
+      "kind": "vocabulary",
+      "plain": "dry run: Practice mode, default true: reads and logs but sends no transaction.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10843
+      },
+      "quote": "\"term\": \"dry run\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10843",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-19",
+      "kind": "vocabulary",
+      "plain": "live mode: Real mode with DRY_RUN=false, allowed only after readiness PASS 40/40 and operator funding.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10848
+      },
+      "quote": "\"term\": \"live mode\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10848",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-20",
+      "kind": "vocabulary",
+      "plain": "allowlist / allowedPath: Owner-set list of packed Uniswap V3 swap paths the contract may call. Key is keccak256 of path bytes.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10853
+      },
+      "quote": "\"term\": \"allowlist / allowedPath\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10853",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-21",
+      "kind": "vocabulary",
+      "plain": "swapTargetAllowed: Owner-set list of contracts the swap may call (the router is seeded allowed).",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10858
+      },
+      "quote": "\"term\": \"swapTargetAllowed\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10858",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-22",
+      "kind": "vocabulary",
+      "plain": "packed path: Encoded V3 path bytes token(20)+fee(3)+token(20) per hop; 43 bytes for one hop, 66 bytes for two hops.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10863
+      },
+      "quote": "\"term\": \"packed path\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10863",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-23",
+      "kind": "vocabulary",
+      "plain": "readiness row: One of 40 PASS/FAIL/SKIP checks printed by preflight; live start requires no FAIL row and the exact PASS 40/40 line.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10868
+      },
+      "quote": "\"term\": \"readiness row\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10868",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-24",
+      "kind": "vocabulary",
+      "plain": "readiness line: Exact text READINESS: PASS 40/40 (policy <12 hex>) with nothing after it; the start gate is strict.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10873
+      },
+      "quote": "\"term\": \"readiness line\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10873",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-25",
+      "kind": "vocabulary",
+      "plain": "file lock / state/keeper.lock: Local file lock holding the keeper pid so two keepers cannot run on one key.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10878
+      },
+      "quote": "\"term\": \"file lock / state/keeper.lock\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10878",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-26",
+      "kind": "vocabulary",
+      "plain": "tip shelf / priority fee bid: Priority fee bidding computed from a 20-block fee history shelf plus policy and balance caps.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10883
+      },
+      "quote": "\"term\": \"tip shelf / priority fee bid\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10883",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-27",
+      "kind": "vocabulary",
+      "plain": "policy state: Daily spend, failure breaker and cooldown state kept across restarts.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10888
+      },
+      "quote": "\"term\": \"policy state\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10888",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-28",
+      "kind": "vocabulary",
+      "plain": "audit chain: Hash-chained record of decisions and outcomes; verified by npm run audit:verify.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10893
+      },
+      "quote": "\"term\": \"audit chain\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10893",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-29",
+      "kind": "vocabulary",
+      "plain": "ledger: Double-entry books over the keeper own funds, verified by ledger:verify.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10898
+      },
+      "quote": "\"term\": \"ledger\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10898",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-30",
+      "kind": "vocabulary",
+      "plain": "attempt: One record per real or dry-run send attempt with route, size, block, fees, net and outcome.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10903
+      },
+      "quote": "\"term\": \"attempt\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10903",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-31",
+      "kind": "vocabulary",
+      "plain": "watchlist / hot account: Tracked borrower accounts; hot means near the liquidation line (HOT_HEALTH_FACTOR default 1.05).",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10908
+      },
+      "quote": "\"term\": \"watchlist / hot account\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10908",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-32",
+      "kind": "vocabulary",
+      "plain": "trigger: One of four head triggers: socket head, multicall read, oracle move, rival liquidation.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10913
+      },
+      "quote": "\"term\": \"trigger\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10913",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-33",
+      "kind": "vocabulary",
+      "plain": "push lane: One websocket with five Aave Pool events and a blind rule so a dead socket is never read as a quiet market.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10918
+      },
+      "quote": "\"term\": \"push lane\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10918",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-34",
+      "kind": "vocabulary",
+      "plain": "self-repair: Five rules that watch the keeper health and act only with named evidence and off switches.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10923
+      },
+      "quote": "\"term\": \"self-repair\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10923",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-35",
+      "kind": "vocabulary",
+      "plain": "swap pause: Brake file state/swap-pause.json; while present the keeper selects no route and takes no loan.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10928
+      },
+      "quote": "\"term\": \"swap pause\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10928",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-36",
+      "kind": "vocabulary",
+      "plain": "kill switch / STOP: STOP file checked by the keeper to halt before the next pass.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10933
+      },
+      "quote": "\"term\": \"kill switch / STOP\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10933",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-37",
+      "kind": "vocabulary",
+      "plain": "transition / Worker cron: Cloud Brain schedules */15 and 7 * * * *; relay /keeper has no timer and is request-driven.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10938
+      },
+      "quote": "\"term\": \"transition / Worker cron\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10938",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-38",
+      "kind": "vocabulary",
+      "plain": "relay token: Bearer shared secret between keeper webhook sender and Cloudflare relay route.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10943
+      },
+      "quote": "\"term\": \"relay token\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10943",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-39",
+      "kind": "vocabulary",
+      "plain": "operator reserve MIN_SIGNER_ETH: 0.005 ETH floor the bid will not spend below; finish target is also 0.005 ETH.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10948
+      },
+      "quote": "\"term\": \"operator reserve MIN_SIGNER_ETH\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10948",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "V-40",
+      "kind": "vocabulary",
+      "plain": "owner rescue: Owner-only ERC-20 rescueToken call with recipient locked to the cold owner; no native ETH rescue surface.",
+      "source": {
+        "file": "data/codebase-inventory-2026-12-21.json",
+        "line": 10953
+      },
+      "quote": "\"term\": \"owner rescue\",",
+      "link": "data/codebase-inventory-2026-12-21.json#L10953",
+      "test": "tests/vocabulary.test.ts"
+    },
+    {
+      "id": "STAGE-S1",
+      "kind": "procedure",
+      "plain": "Money journey stage S1",
+      "source": {
+        "file": "docs/MONEY-JOURNEY.md",
+        "line": 11
+      },
+      "quote": "| S1 discovery | Read health, find accounts under 1.00 | `src/ws-watch.ts`, `src/triggers.ts` | `public.project_events` | `src/alerts.ts` `sendAlert` | `tests/startup.test.ts`, `tests/watch-mainnet-output.test.ts` | BUILT |",
+      "link": "docs/MONEY-JOURNEY.md#s1-discovery",
+      "test": "tests/money-journey.test.ts :: lists all seven stages with code, table, alert, test and status"
+    },
+    {
+      "id": "STAGE-S2",
+      "kind": "procedure",
+      "plain": "Money journey stage S2",
+      "source": {
+        "file": "docs/MONEY-JOURNEY.md",
+        "line": 12
+      },
+      "quote": "| S2 solidifying | Real size, bonus, debt, gas, net, lender, floor, fresh quote | `src/sizing.ts` `sizeTrade`, `src/liquidation-math.ts` `sizeLiquidation`, `src/policy.ts` `evaluate`, `src/profit-floor.ts`, `src/v3-math.ts` `quotePath`, `contracts/UniversalExecutor.sol` `chooseLender` | `public.attempt_fee_ledger` (attempt) | `src/alerts.ts` `sendAlert` | `tests/policy.test.ts`, `tests/route-plan.test.ts` | PARTIAL |",
+      "link": "docs/MONEY-JOURNEY.md#s2-solidifying",
+      "test": "tests/money-journey.test.ts :: lists all seven stages with code, table, alert, test and status"
+    },
+    {
+      "id": "STAGE-S3",
+      "kind": "procedure",
+      "plain": "Money journey stage S3",
+      "source": {
+        "file": "docs/MONEY-JOURNEY.md",
+        "line": 13
+      },
+      "quote": "| S3 approval | Council vote, owner/operator auth, caps, simulate pass | `src/policy.ts` `evaluate`, `src/caps.ts`, `src/first-send-rehearsal.ts`; council vote NOT BUILT | `public.project_events` | `src/alerts.ts` `sendAlert` | `tests/policy.test.ts`, `tests/first-send-rehearsal.test.ts` | PARTIAL |",
+      "link": "docs/MONEY-JOURNEY.md#s3-approval",
+      "test": "tests/money-journey.test.ts :: lists all seven stages with code, table, alert, test and status"
+    },
+    {
+      "id": "STAGE-S4",
+      "kind": "procedure",
+      "plain": "Money journey stage S4",
+      "source": {
+        "file": "docs/MONEY-JOURNEY.md",
+        "line": 14
+      },
+      "quote": "| S4 execution | One tx: flash loan, liquidation, swap, repay | `src/execute.ts` `sendAndCharge`, `contracts/UniversalExecutor.sol` `executePlan` | `public.attempt_fee_ledger` | `src/alerts.ts` `sendAlert` | `contracts/test/UniversalExecutor.t.sol`, `tests/first-send-rehearsal.test.ts` | PARTIAL |",
+      "link": "docs/MONEY-JOURNEY.md#s4-execution",
+      "test": "tests/money-journey.test.ts :: lists all seven stages with code, table, alert, test and status"
+    },
+    {
+      "id": "STAGE-S5",
+      "kind": "procedure",
+      "plain": "Money journey stage S5",
+      "source": {
+        "file": "docs/MONEY-JOURNEY.md",
+        "line": 15
+      },
+      "quote": "| S5 confirmation | Tx mined, receipt ok | `src/execute.ts` `sendAndCharge` receipt wait, `src/outcome-logs.ts` `writeSuccess` | `public.success_log` | `src/alerts.ts` `sendAlert` | `tests/outcome-logs.test.ts`, `tests/execute.test.ts` | PARTIAL |",
+      "link": "docs/MONEY-JOURNEY.md#s5-confirmation",
+      "test": "tests/money-journey.test.ts :: lists all seven stages with code, table, alert, test and status"
+    },
+    {
+      "id": "STAGE-S6",
+      "kind": "procedure",
+      "plain": "Money journey stage S6",
+      "source": {
+        "file": "docs/MONEY-JOURNEY.md",
+        "line": 16
+      },
+      "quote": "| S6 proof the money is mine | Owner balance before and after, profit to owner, fee ledger row, gas subtracted, explorer link | `src/payout.ts` `verifyPayout`, `src/fee-ledger.ts` `writeSendFeeLedger`; owner balance before and after NOT BUILT | `public.fee_ledger` | `src/alerts.ts` `sendAlert` | `tests/payout.test.ts`, `tests/fee-ledger.test.ts` | PARTIAL |",
+      "link": "docs/MONEY-JOURNEY.md#s6-proof-the-money-is-mine",
+      "test": "tests/money-journey.test.ts :: lists all seven stages with code, table, alert, test and status"
+    },
+    {
+      "id": "STAGE-S7",
+      "kind": "procedure",
+      "plain": "Money journey stage S7",
+      "source": {
+        "file": "docs/MONEY-JOURNEY.md",
+        "line": 17
+      },
+      "quote": "| S7 log and learn | Success log, money log, indicator stats, replay winners | `src/outcome-logs.ts` `writeSuccess`/`writeMoney`, `src/replay.ts` `ReplayBook`, `scripts/replay.ts` | `public.success_log`, `public.money_ledger`, `public.attempt_fee_ledger` | `src/alerts.ts` `sendAlert` | `tests/outcome-logs.test.ts`, `tests/replay.test.ts`, `tests/replay-loop.test.ts` | PARTIAL |",
+      "link": "docs/MONEY-JOURNEY.md#s7-log-and-learn",
+      "test": "tests/money-journey.test.ts :: lists all seven stages with code, table, alert, test and status"
+    },
+    {
+      "id": "TH-ETHERSCAN-FREE",
+      "kind": "threshold",
+      "plain": "Etherscan free tier is 3 calls/second and up to 100,000 calls/day.",
+      "source": {
+        "file": "docs/KEYS.md",
+        "line": 386
+      },
+      "quote": "2026-12-21 PT). The free tier is 3 calls/second and up to 100,000 calls/day;",
+      "link": "docs/KEYS.md#one-etherscan-key-rule-read-2026-12-21-pt",
+      "test": "tests/proof-register.test.ts :: every row has a source and a quote that matches"
+    },
+    {
+      "id": "TH-ETHERSCAN-URL",
+      "kind": "threshold",
+      "plain": "Etherscan rate-limits source page with read date 2026-12-21 PT.",
+      "source": {
+        "file": "docs/KEYS.md",
+        "line": 385
+      },
+      "quote": "(read 2026-12-21 PT) and https://docs.etherscan.io/rate-limits (read",
+      "link": "docs/KEYS.md#one-etherscan-key-rule-read-2026-12-21-pt",
+      "test": "tests/proof-register.test.ts"
+    },
+    {
+      "id": "D-ONE-ETHERSCAN-KEY",
+      "kind": "design decision",
+      "plain": "One ETHERSCAN_API_KEY covers Base 8453 and Arbitrum 42161; never ask for a Basescan API key.",
+      "source": {
+        "file": "docs/KEYS.md",
+        "line": 380
+      },
+      "derived": {
+        "date": "2026-12-21",
+        "reason": "Chenzo rule in the 2026-12-21 batch; recorded in the linked doc or code"
+      },
+      "link": "docs/KEYS.md#one-etherscan-key-rule-read-2026-12-21-pt",
+      "test": "tests/config-alias.test.ts :: uses ETHERSCAN_API_KEY and ignores the legacy BASESCAN_API_KEY name"
+    },
+    {
+      "id": "D-ONE-TX",
+      "kind": "design decision",
+      "plain": "One transaction per attempt.",
+      "source": {
+        "file": "src/money-policies.ts",
+        "line": 178
+      },
+      "derived": {
+        "date": "2026-12-21",
+        "reason": "Chenzo rule in the 2026-12-21 batch; recorded in the linked doc or code"
+      },
+      "link": "src/money-policies.ts#L178",
+      "test": "tests/money-policies.test.ts"
+    },
+    {
+      "id": "D-NET-FIRST-TIEBREAK",
+      "kind": "design decision",
+      "plain": "Net first; speed is the tiebreak only inside one cent (0.01 USD).",
+      "source": {
+        "file": "docs/policies/MONEY-POLICIES.md",
+        "line": 38
+      },
+      "derived": {
+        "date": "2026-12-21",
+        "reason": "Chenzo rule in the 2026-12-21 batch; recorded in the linked doc or code"
+      },
+      "link": "docs/policies/MONEY-POLICIES.md",
+      "test": "tests/money-policies.test.ts :: M4 ranks by highest real net and uses speed only inside one cent"
+    },
+    {
+      "id": "D-BACKUP-LENDER",
+      "kind": "design decision",
+      "plain": "The next lender in the ranked order is the backup.",
+      "source": {
+        "file": "src/money-policies.ts",
+        "line": 101
+      },
+      "derived": {
+        "date": "2026-12-21",
+        "reason": "Chenzo rule in the 2026-12-21 batch; recorded in the linked doc or code"
+      },
+      "link": "src/money-policies.ts#L101",
+      "test": "tests/money-policies.test.ts :: M4 picks the lender with the highest real net and keeps the backup next"
+    },
+    {
+      "id": "D-OUT-OF-SCOPE",
+      "kind": "design decision",
+      "plain": "Anything that does not serve S1 to S7 is out of scope.",
+      "source": {
+        "file": "docs/policies/MONEY-POLICIES.md",
+        "line": 22
+      },
+      "derived": {
+        "date": "2026-12-21",
+        "reason": "Chenzo rule in the 2026-12-21 batch; recorded in the linked doc or code"
+      },
+      "link": "docs/policies/MONEY-POLICIES.md",
+      "test": "tests/money-policies.test.ts :: M8 only a money journey stage is in scope and the rest is listed out of scope"
+    },
+    {
+      "id": "D-ADD-ONLY-SQL",
+      "kind": "design decision",
+      "plain": "Log accountability and outcome SQL migrations are add-only and never mute or delete rows.",
+      "source": {
+        "file": "db/log_accountability_v1.sql",
+        "line": 3
+      },
+      "derived": {
+        "date": "2026-12-21",
+        "reason": "Chenzo rule in the 2026-12-21 batch; recorded in the linked doc or code"
+      },
+      "link": "db/log_accountability_v1.sql#L3",
+      "test": "tests/accountability.test.ts"
+    },
+    {
+      "id": "D-S6-ONLY-PROFIT",
+      "kind": "design decision",
+      "plain": "Profit counts only after S6 proof the money is mine passes.",
+      "source": {
+        "file": "docs/MONEY-JOURNEY.md",
+        "line": 58
+      },
+      "derived": {
+        "date": "2026-12-21",
+        "reason": "Chenzo rule in the 2026-12-21 batch; recorded in the linked doc or code"
+      },
+      "link": "docs/MONEY-JOURNEY.md#s6-proof-the-money-is-mine",
+      "test": "tests/money-policies.test.ts :: M10 profit counts only after S6 passes with an owner balance delta"
+    },
+    {
+      "id": "D-MISSED-ALERT",
+      "kind": "design decision",
+      "plain": "A missed opportunity alert carries missed profit, reason, cost, fix owner and next capture step.",
+      "source": {
+        "file": "src/money-journey.ts",
+        "line": 78
+      },
+      "derived": {
+        "date": "2026-12-21",
+        "reason": "Chenzo rule in the 2026-12-21 batch; recorded in the linked doc or code"
+      },
+      "link": "src/money-journey.ts#L78",
+      "test": "tests/money-journey.test.ts :: a missed-opportunity alert carries profit, reason, cost, owner and next step"
+    }
+  ]
+}

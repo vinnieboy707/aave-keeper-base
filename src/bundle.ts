@@ -2,7 +2,7 @@
  * The pre-signed bundle send path.
  *
  * The measured facts this exists for, from `docs/COMPETITION-MAINNET.md` and
- * `docs/FRONTRUN.md`:
+ * `docs/FRONT-RUNNING.md`:
  *
  * - The crossing and the win share one block in 10 of 20 events. A keeper that
  *   discovers the crossing inside the block has already lost those.

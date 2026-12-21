@@ -148,6 +148,22 @@ must be true. If code and a document disagree, one of them is a bug.
 | [docs/audit/contract-verify-plan-2026-12-20.md](audit/contract-verify-plan-2026-12-20.md) | Normative | Part 3 contract verification preparation: live runtime reads and hashes at Ethereum block 26,674,389 and Arbitrum block 535,178,009, pinned solc 0.8.26 optimizer 200 comparison with and without metadata, mainnet FlashLiquidator exact match after immutable fill and Arbitrum RouteExecutor no match (13,436 against 23,442 bytes, first diff offset 2, live solc 0.8.24 four-argument build), deploy transactions and decoded constructor args, exact forge verify-contract commands not run, and the verdict not to publish current source for the Arbitrum address |
 
 | [docs/audit/CODEBASE-INVENTORY-2026-12-21.md](audit/CODEBASE-INVENTORY-2026-12-21.md) | Normative | The 2026-12-21 read-only codebase inventory: every component grouped, status with evidence, command exit codes, gap list ranked by money impact, and vocabulary; machine form in `data/codebase-inventory-2026-12-21.json` |
+| [docs/UNIVERSAL-EXECUTOR.md](UNIVERSAL-EXECUTOR.md) | Normative | The universal executor: one entry call for lender choice from the contract registry, Aave liquidation, swap and arbitrage legs, target and selector allowlist, deploy and verify preparation, and the local and three-chain fork test proof |
+| [docs/API-CLIENTS.md](API-CLIENTS.md) | Normative | Every API capability from inventory section A: the used clients with recorded endpoint shapes and tests, plus the FAILED rows with the missing document or key named |
+| [docs/PAIR-ALIGNMENT.md](PAIR-ALIGNMENT.md) | Normative | Pair alignment per chain: 27 live-read Arbitrum pairs, USDbC dropped, weETH/WETH 0.05% pending on mainnet and Base, and the same-chain flash-lender rule |
+| [docs/audit/CLOSURE-2026-12-21.md](audit/CLOSURE-2026-12-21.md) | Normative | The 2026-12-21 closure pass: closed inventory ranks, the universal executor, API closures, pair alignment, check exit codes and the exact needs-Chenzo list |
+| [docs/PROOF-REGISTER.md](PROOF-REGISTER.md) | Normative | One row per policy, procedure, parameter, threshold, vocabulary word and design decision with source line, quote, link and test; JSON copy and drift check |
+| [docs/policies/MONEY-POLICIES.md](policies/MONEY-POLICIES.md) | Normative | Money policies M1 to M10, lender ranking and speed rules, and webhook and host limits with source, date, headroom, calls per minute and live status |
+| [docs/policies/RED-PROOF-MONEY.md](policies/RED-PROOF-MONEY.md) | Normative | Red-then-green proof for money policies M1 and M10 in a scratch copy |
+| [docs/USER-JOURNEY.md](USER-JOURNEY.md) | Normative | Chenzo's shortest path to the first payout: each step, one command, what the app does, what he sees and done status |
+| [docs/MONEY-JOURNEY.md](MONEY-JOURNEY.md) | Normative | The path a dollar takes, stages S1 to S7 with code, table, alert, test, status and the missed-opportunity alert |
+| [docs/POSTURE.md](POSTURE.md) | Normative | Posture drift monitor: peak score, drop alert, self-repair ladder, merge/deploy refusal and swallowed-error check |
+| [docs/policies/REGISTER.md](policies/REGISTER.md) | Normative | Policy, AGENTS.md and 40-term vocabulary register with live values, source, date, guarding test and file |
+| [docs/policies/RED-PROOF.md](policies/RED-PROOF.md) | Normative | Red-then-green proof for the policy, vocabulary and header guards, run in a scratch copy |
+| [docs/policies/HEADER-AUDIT.md](policies/HEADER-AUDIT.md) | Normative | Header and name claim audit, headerless baseline, overstated claims and fixes |
+| [docs/AI-REGISTER.md](AI-REGISTER.md) | Normative | Every AI component from the inventory: implementation file and function, data sources, tools, status and strict-mode rules |
+| [docs/OUTCOME-LOGS.md](OUTCOME-LOGS.md) | Normative | Success log and money ledger: one row per win, sent trade, passed check, deploy, config change and cent moved or expected, with the every-100-trades profit report and FAILED write rules |
+| [docs/LOG-ACCOUNTABILITY.md](LOG-ACCOUNTABILITY.md) | Normative | Error-log accountability: every Supabase log table with writer, checker, schedule, fix loop and LIVE/PARTIAL/NOT BUILT evidence, plus `known_issues`, `vp_reports` and the Solomon feedback link |
 
 ## Runtime records (not documentation)
 
@@ -163,3 +179,18 @@ must be true. If code and a document disagree, one of them is a bug.
 
 Ship copies of `logs/` off the host. The chain proves tampering inside a file; it
 cannot prove the file still exists.
+| [docs/runbook/README.md](runbook/README.md) | Normative | Locked runbook v1.0 front index: inventory, money journey, user journey, policies, vocabulary, logs, connections, chains/venues/pairs, API capabilities |
+| [docs/runbook/INVENTORY.md](runbook/INVENTORY.md) | Normative | Runbook inventory counts, gap status and component groups |
+| [docs/runbook/MONEY-JOURNEY.md](runbook/MONEY-JOURNEY.md) | Normative | Runbook money journey S1 to S7 |
+| [docs/runbook/USER-JOURNEY.md](runbook/USER-JOURNEY.md) | Normative | Runbook Chenzo user journey |
+| [docs/runbook/POLICIES.md](runbook/POLICIES.md) | Normative | Runbook policy register and M1 to M10 |
+| [docs/runbook/VOCABULARY.md](runbook/VOCABULARY.md) | Normative | Runbook 40 vocabulary terms with evidence |
+| [docs/runbook/LOGS.md](runbook/LOGS.md) | Normative | Runbook log tables and accountability rule |
+| [docs/runbook/CONNECTIONS.md](runbook/CONNECTIONS.md) | Normative | Runbook shared Supabase ledger connections |
+| [docs/runbook/CHAINS-VENUES-PAIRS.md](runbook/CHAINS-VENUES-PAIRS.md) | Normative | Runbook chains, venues and pairs |
+| [docs/runbook/API-CAPABILITIES.md](runbook/API-CAPABILITIES.md) | Normative | Runbook API capabilities and Etherscan key rule |
+| [docs/SHARED-LEDGER.md](SHARED-LEDGER.md) | Normative | Shared Supabase ledger map for eight projects, bus, shared memory, runbook, lessons, rules, indicators and write/read contract check |
+| [docs/SCHEDULING.md](SCHEDULING.md) | Normative | Scheduled accountability pass and every-100-sent-trades profit report with systemd units and FAILED behavior |
+| [docs/PHONE-LINES.md](PHONE-LINES.md) | Normative | One phone line to stop the old keeper and start LIVE, plus one line per chain for UniversalExecutor deploy, verify and owner setup |
+| [docs/EXTERNAL-DOCS.md](EXTERNAL-DOCS.md) | Normative | Etherscan V2 docs read 2026-12-21 PT and provider status: NodeCloud, NodeCore, Render and Base stay FAILED until docs arrive |
+| [docs/runbook/phone-lines-2026-12-21.md](runbook/phone-lines-2026-12-21.md) | Normative | Read-only check of the three phone lines: exact npm lines, every env name in lookup order with code lines, the 0.005 ETH operator floor refusal, no key printed, and the chain 1 operator balance read at block 26679309 on 2026-12-21 6:19:05 a.m. PST |

@@ -76,8 +76,8 @@ describe('buildSubmitRequest', () => {
 
 describe('the key the script sends', () => {
   it('is the value resolveEnvChoice reports, and it is not printed', () => {
-    const choice = resolveEnvChoice('Basescan key', ['BASESCAN_API_KEY', 'ETHERSCAN_API_KEY'], {
-      BASESCAN_API_KEY: 'test-key',
+    const choice = resolveEnvChoice('Etherscan key', ['ETHERSCAN_API_KEY'], {
+      ETHERSCAN_API_KEY: 'test-key',
     });
     const built = buildSubmitRequest({
       api: API,
@@ -89,7 +89,7 @@ describe('the key the script sends', () => {
       chainid: '8453',
     });
 
-    assert.equal(choice.name, 'BASESCAN_API_KEY');
+    assert.equal(choice.name, 'ETHERSCAN_API_KEY');
     assert.equal(built.body.get('apikey'), 'test-key');
   });
 });

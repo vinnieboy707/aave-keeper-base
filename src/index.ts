@@ -1,3 +1,6 @@
+/**
+ * index — keeper module. Its exported behavior is guarded by tests and by callers in src/.
+ */
 import { appendFileSync } from 'node:fs';
 import type { Address } from 'viem';
 import { flashLiquidatorAbi, poolAbi } from './abi.js';

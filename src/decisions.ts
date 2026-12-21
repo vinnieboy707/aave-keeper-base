@@ -1,3 +1,6 @@
+/**
+ * decisions — keeper module. Its exported behavior is guarded by tests and by callers in src/.
+ */
 export type DecisionKind = 'candidate' | 'skip';
 
 /**

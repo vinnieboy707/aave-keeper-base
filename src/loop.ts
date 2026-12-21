@@ -51,7 +51,7 @@ export interface LoopOptions {
 const SEVERITIES: readonly LoopSeverity[] = ['debug', 'info', 'warn', 'error', 'fatal'];
 /** First wins, in the order `docs/LOOP.md` documents. */
 const URL_NAMES = ['SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL'] as const;
-const KEY_NAMES = ['SUPABASE_SECRET_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_KEY'] as const;
+const KEY_NAMES = ['SUPABASE_SERVICE_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SECRET_KEY', 'SUPABASE_KEY'] as const;
 /** A project and a kind are plain identifiers: they become a column value. */
 const IDENTIFIER = /^[a-z][a-z0-9_]{0,62}$/;
 const DEFAULT_TIMEOUT_MS = 5_000;

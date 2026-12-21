@@ -1,4 +1,10 @@
-# Runbook
+# Locked runbook v1.0
+
+Front door for the locked runbook, version **v1.0**, locked 2026-12-21 PT.
+Sections live in `docs/runbook/` and start at [docs/runbook/README.md](runbook/README.md).
+
+- `npm run check:runbook-lock` fails when a section, count, token, table or passed gate stops matching code or config.
+- `npm run runbook:sync` mirrors the runbook to Supabase `public.shared_runbook`; a missing key is FAILED, never synced.
 
 [← docs map](INDEX.md)
 
@@ -654,3 +660,43 @@ The docs gate requires every `package.json` script name to appear in this runboo
 `secrets:import`, `set:min-profit-bps`, `set:operator`, `status:page`, `supabase:check`, `supabase:sync`, `terminal:pickup`, `test:audit`,
 `test:balance`, `test:contract`, `test:empty`, `test:mutation`, `test:red`, `test:relay`,
 `time:chain-paths`, `typecheck`, `universe`, `verify:chains`, `watch`, `watch:mainnet`.
+
+## Universal executor deploy and verify
+
+`contracts/UniversalExecutor.sol` is prepared for all three chains. These
+commands are preflight or verify only until an owner approves a deploy. No key
+value is printed.
+
+```bash
+CHAIN_ID=1 npm run deploy:universal
+CHAIN_ID=1 npm run deploy:universal -- --confirm
+CHAIN_ID=1 npm run verify:universal -- --address <deployed address>
+```
+
+See [UNIVERSAL-EXECUTOR.md](UNIVERSAL-EXECUTOR.md) for the contract behaviour,
+owner setup and test proof.
+
+## Posture and swallowed errors
+
+- `npm run check:posture` runs every gate, records the peak score in `state/posture.json` and exits 1 on any drop.
+- `npm run check:swallowed-errors` fails on an empty catch or silent fallback with no action and no `strict:` reason.
+
+- `npm run check:proof-register` fails on a proof-register row with no source, a dead link, a stale quote or a DERIVED row with a quote.
+
+## Scheduled jobs
+
+- `npm run job:accountability` runs the accountability pass.
+- `npm run job:profit-report` writes a profit report on every 100 sent trades.
+- Install `deploy/systemd/aave-keeper-jobs.timer`; see `docs/SCHEDULING.md`.
+
+## Live start and owner lines
+
+- `npm run live:start` stops the old keeper, starts LIVE on mainnet RPC and runs `npm run keeper:alive`; dry run with `-- --dry-run`.
+- `npm run owner:universal` plans or sends `setLender`, `setAllowedCall` and `setMaxLoan`; see `docs/PHONE-LINES.md`.
+
+## Mainnet live tonight phone lines
+
+- `npm run phone:sql` applies the four SQL files to Supabase project cgahfflzotplqsanetbb and stops with FAILED when `SUPABASE_ACCESS_TOKEN` is missing.
+- `npm run phone:jobs` syncs the runbook and runs accountability and profit-report once; a missing URL or key stops with FAILED.
+- `npm run phone:live` checks secrets by name, prints the operator ETH balance, refuses loudly below 0.005 ETH, stops any old keeper, starts LIVE and proves `keeper:alive`.
+- See `docs/PHONE-LINES.md` for the three one-line phone commands. `deploy/termux/finish-mainnet.sh` stops pm2 and raw old keepers before LIVE via `scripts/stop-old-keeper.mjs`.

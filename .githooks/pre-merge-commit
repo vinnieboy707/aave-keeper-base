@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuse a merge that lowers the posture peak.
+exec node "$(git rev-parse --show-toplevel)/scripts/posture.mjs" --refuse-lower --projected --action merge

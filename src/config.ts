@@ -1,3 +1,6 @@
+/**
+ * config — keeper module. Its exported behavior is guarded by tests and by callers in src/.
+ */
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { getAddress, isAddress, parseEther, type Address, type Hex } from 'viem';
 import { BASE_CHAIN_ID, chainEntry, contractChainRefusal, ETHEREUM_CHAIN_ID } from './chains.js';

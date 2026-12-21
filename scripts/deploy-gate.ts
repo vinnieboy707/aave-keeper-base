@@ -29,9 +29,16 @@ import {
 } from '../src/deploy-gate.js';
 import { chainEntry, deployEntryRefusal } from '../src/chains.js';
 import { parseRollbackRows } from '../src/rollback-lines.mjs';
+import { spawnSync as postureSpawn } from 'node:child_process';
 
 const DEFAULT_CHAIN_ID = 1;
 const DEFAULT_STAGE_FILE = 'state/deploy-gate-stage.json';
+
+const postureGuard = postureSpawn('node', ['scripts/posture.mjs', '--refuse-lower', '--projected', '--action', 'deploy'], { encoding: 'utf8' });
+if (postureGuard.status !== 0) {
+  console.error(postureGuard.stderr || postureGuard.stdout || 'REFUSED deploy: posture guard failed');
+  process.exit(1);
+}
 
 function agentFor(role: DeployGateAgentRole): { id: string; role: DeployGateAgentRole } {
   const found = DEPLOY_GATE_AGENTS.find((agent) => agent.role === role);

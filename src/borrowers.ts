@@ -1,3 +1,6 @@
+/**
+ * borrowers — keeper module. Its exported behavior is guarded by tests and by callers in src/.
+ */
 import { createPublicClient, http, type Address } from 'viem';
 import { borrowEvent } from './abi.js';
 import type { KeeperClient } from './chain.js';

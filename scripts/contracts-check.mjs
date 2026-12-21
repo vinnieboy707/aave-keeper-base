@@ -25,6 +25,7 @@ import { join } from 'node:path';
 
 const ROOT = process.cwd();
 const CANONICAL = 'contracts/FlashLiquidator.sol';
+const UNIVERSAL = 'contracts/UniversalExecutor.sol';
 const TEST_DOUBLES = 'contracts/test';
 const QUARANTINE = 'incomplete-contract-pieces';
 const AUDIT_SUITE = 'tests-audit';
@@ -64,7 +65,7 @@ const doubles = [];
 const quarantined = [];
 const auditSuites = [];
 for (const file of files) {
-  if (file === CANONICAL) continue;
+  if (file === CANONICAL || file === UNIVERSAL) continue;
   if (file.startsWith(`${TEST_DOUBLES}/`)) {
     doubles.push(file);
     continue;
@@ -100,6 +101,9 @@ const deploy = read('scripts/deploy.ts');
 if (!deploy.includes(ARTIFACT)) {
   fail(`scripts/deploy.ts does not read ${ARTIFACT}: the deploy would send a different artifact`);
 }
+if (!compile.includes(UNIVERSAL)) {
+  fail(`package.json compile:contract does not name ${UNIVERSAL}: the universal executor would not be built`);
+}
 
 if (failures.length > 0) {
   console.error(`\n${failures.length} contract organization violation(s):`);
@@ -108,7 +112,7 @@ if (failures.length > 0) {
   process.exitCode = 1;
 } else {
   console.log(
-    `contracts OK: canonical ${CANONICAL}, ${doubles.length} test double(s), ` +
+    `contracts OK: canonical ${CANONICAL} and ${UNIVERSAL}, ${doubles.length} test double(s), ` +
       `${quarantined.length} quarantined piece(s), ${auditSuites.length} audit suite file(s)`,
   );
 }
