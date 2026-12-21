@@ -1705,6 +1705,27 @@
       "proof": "yes"
     },
     {
+      "id": "import-many-secret-keys-from-one-document",
+      "title": "import many secret keys from one document",
+      "state": "done",
+      "opened": "2026-12-21T03:40:01Z",
+      "next": "None; feature complete and pushed.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T03:41:26Z",
+          "note": "freebuff: Claimed the bulk secret import item; no code changed yet."
+        },
+        {
+          "at": "2026-12-21T03:46:33Z",
+          "note": "freebuff: Built scripts/import-secrets.mjs with default ~/keys.txt, NAME=value/text-doc parsing, two pairs on one line, surrounding quote strip, mode 600 atomic writes into secrets.env and cloudflare.env, value masking in errors, and name-only ADDED/UPDATED/UNCHANGED/IGNORED report; added npm script secrets:import:all, RUNBOOK PHONE command, CHANGELOG, criticality/README/NAMES/CRITICALITY entries, and tests/import-secrets.test.ts."
+        }
+      ],
+      "closed": "2026-12-21T03:46:33Z",
+      "proof": "Red exit 1 with 7 tests / 0 pass / 7 fail; green exit 0 with 7 pass; check:docs, check:index, typecheck, check:strict all exit 0; fake-value CLI run wrote both files mode 600 and printed no value."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -2285,28 +2306,6 @@
         "branch": "main",
         "at": "2026-12-20T18:52:32Z",
         "expires": "2026-12-20T22:52:32Z"
-      }
-    },
-    {
-      "id": "import-many-secret-keys-from-one-document",
-      "title": "import many secret keys from one document",
-      "state": "open",
-      "opened": "2026-12-21T03:40:01Z",
-      "next": "Build scripts/import-secrets.mjs, tests, RUNBOOK section and run checks.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-21T03:41:26Z",
-          "note": "freebuff: Claimed the bulk secret import item; no code changed yet."
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-21T03:41:26Z",
-        "expires": "2026-12-21T07:41:26Z"
       }
     }
   ]

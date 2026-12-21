@@ -207,7 +207,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (313)
+### Tier 3 — Operator tooling and guards (315)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -277,6 +277,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/headstart-go.mjs` | tooling | Runs the head-start measurement as one command in four-hour chunks, resuming the same 72-hour clock each time and refusing to double-run by checking the runner's pid lock. Read-only: the runner it starts refuses to run unless DRY_RUN is on. | — | — |
 | `scripts/headstart.ts` | tooling | Measures the keeper's detection head start: records the first block at which a watchlisted position priced as liquidatable and compares it with each on-chain liquidation's block, writing an append-only journal, a checkpoint and a verdict summary for the 72-hour test in docs/PROFIT-OPTIONS.md. The checkpoint holds the cursor, watchlist, borrower index, observations and counters so `--resume` continues the saved clock after a restart. Read-only, refuses to start unless DRY_RUN is on. | — | — |
 | `scripts/hub.ts` | script | npm run hub:enroll makes the device key once (mode 600, never printed) and enrolls it, printing the device id, the pairing code and the owner's loop_device_assign line; npm run hub:check writes one signed mock status row and reads the instructions, to prove the device live. | — | It cannot approve the device: only the owner can, in the hub. |
+| `scripts/import-secrets.mjs` | tooling | `npm run secrets:import:all`: loads many recognised names from one plain text or .env document into ~/.config/aave-keeper/secrets.env and cloudflare.env, keeps existing order, updates in place or appends, writes mode 600, reports ADDED/UPDATED/UNCHANGED/IGNORED by name only, masks values in error output, and refuses a missing, empty, zero-recognised or invalid-value file before any write. | `import-secrets.test.ts` | No live phone secret document was imported; tests use temporary fake values. |
 | `scripts/index-check.mjs` | tooling | Fails when a docs/INDEX.md entry points at a file that does not exist, or when a Markdown document under docs/audit/ or docs/profit/ is missing from docs/INDEX.md; runs as npm run check:index inside npm run verify. | — | — |
 | `scripts/integrity.ts` | guard | The one command: builds the map, runs the four checks, prints the one table, regenerates the map and page with --write, and refuses to record a ledger while a contradiction is open. | — | It judges the tree it is run in; it cannot see a database it has no read-only connection to. |
 | `scripts/keeper-alive.ts` | script | Read-only keeper alive check: reads state/keeper.lock and state/keeper-heartbeat.json (KEEPER_LOCK_FILE and KEEPER_HEARTBEAT_FILE override), prints process UP or FAILED, last heartbeat California time, heartbeat age with the threshold from src/self-repair.ts and the source and read time of every value, and exits 1 with a loud FAILED line on an unreadable file, dead process, mismatched pid or stale heartbeat; never reports a missing read as zero or none, and signs nothing and writes nothing. | `keeper-alive.test.ts` | The live read uses signal 0 on the lock pid and does not inspect the process command line; a PID reused by another process would read as alive. The phone run with the real keeper is not exercised here; the tests use a live test process and temporary files. |
@@ -429,6 +430,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/hot-list.test.ts` | test | One test per behaviour of the hot list: a crossing enters in the head block and wakes the keeper, a rival's take is not retried, an entry past the arm TTL is not used, a failed multicall is FAILED and wakes nobody, and the trigger sources contain no send. | — | Offline: the RPC, the socket and the clock are fakes, so the milliseconds measure the handoff, not the network. |
 | `tests/hub-ingest-fake.test.ts` | test | Runs the real signing and HTTP code against a local stand-in for the hub's release, ingest and decisions functions that verifies each Ed25519 signature over the canonical string as chronos-console auth.ts:11-26 does. | — | — |
 | `tests/hub-loop.test.ts` | test | Pins the hub publisher's contract: shadow for a dry run, the kind map, the route limits, off-unless-configured, the key file mode, never blocking, the bounded queue, the pauses, the halt and tune handler and the keeper wiring. | — | — |
+| `tests/import-secrets.test.ts` | test | Pins the bulk secret import: both env files and mapping, default ~/keys.txt, mode 600 create and repair, order preservation, update in place and no second-run duplicate, two pairs on one line, quoted value stripping, refusal of whitespace or inner quotes with masked errors, IGNORED names and lines, and refusal of missing, empty or zero-recognised input without any write. | — | — |
 | `tests/integrity.test.ts` | test | Proves the checker fails on a caller reading a missing key, a column the schema lacks, a broken schema reader, a dead export, a stale map, a doc constant drift and an import that is not a call, then requires this repository to have no contradiction and no drift. | — | — |
 | `tests/keeper-alive.test.ts` | test | Proves npm run keeper:alive prints UP, the last heartbeat time, the heartbeat age, the self-repair threshold and the source of every value for an alive keeper, exits non-zero with a loud FAILED line for a dead process, a stale heartbeat, an unreadable lock or heartbeat (missing and damaged) and a heartbeat pid mismatch, and never prints zero or none for a missing read. | — | — |
 | `tests/keeper-command.test.ts` | test | The phone keeper command's rules: the baked mainnet env, command parser refusals, hidden-input paste-marker filter, v3 keystore round trip/modes/refusals and credential planner, readiness parsing and the live gate, operator status lines, lock and log helpers, the real installer shim under a temp HOME/PREFIX, and source guards for the owner scripts. | — | Offline: the phone TTY prompt and a live start are not exercised. |
@@ -619,6 +621,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/config.ts` | 1 | → | `src/secrets.ts` | 1 | same tier |
 | `src/config.ts` | 1 | → | `src/triggers.ts` | 1 | same tier |
 | `src/config.ts` | 1 | → | `src/tuning.ts` | 1 | same tier |
+| `src/crossing-eta.ts` | undefined | → | `src/health-exact.ts` | 1 | Tier undefined consumes money code |
 | `src/db.ts` | 3 | → | `src/records.ts` | 2 | Tier 3 consumes money code |
 | `src/debt-loop.ts` | 1 | → | `src/terminal-style.ts` | 1 | same tier |
 | `src/deploy-gate.ts` | 3 | → | `src/rollback-lines.mjs` | 3 | same tier |
@@ -779,6 +782,8 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/price-hook.ts` | 2 | → | `src/market.ts` | 1 | Tier 2 consumes money code |
 | `src/price-hook.ts` | 2 | → | `src/oracle-feed.ts` | 2 | same tier |
 | `src/price-hook.ts` | 2 | → | `src/triggers.ts` | 1 | Tier 2 consumes money code |
+| `src/price-shock.ts` | undefined | → | `src/crossing-eta.ts` | undefined | same tier |
+| `src/price-shock.ts` | undefined | → | `src/health-exact.ts` | 1 | Tier undefined consumes money code |
 | `src/price-usd.ts` | 1 | → | `src/logger.ts` | 1 | same tier |
 | `src/readiness.ts` | 3 | → | `src/config.ts` | 1 | Tier 3 consumes money code |
 | `src/readiness.ts` | 3 | → | `src/funding.ts` | 1 | Tier 3 consumes money code |
@@ -811,8 +816,11 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/triggers.ts` | 1 | → | `src/hot-list.ts` | 1 | same tier |
 | `src/triggers.ts` | 1 | → | `src/push-lane.ts` | 1 | same tier |
 | `src/venues-base.ts` | 3 | → | `src/flash.ts` | 1 | Tier 3 consumes money code |
+| `src/watch-near-alerts.ts` | undefined | → | `src/health-exact.ts` | 1 | Tier undefined consumes money code |
+| `src/watch-near-alerts.ts` | undefined | → | `src/webhook.ts` | 2 | Tier undefined consumes money code |
 | `src/webhook.ts` | 2 | → | `src/health-exact.ts` | 1 | Tier 2 consumes money code |
 | `src/webhook.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
+| `src/webhook.ts` | 2 | → | `src/watch-near-alerts.ts` | undefined | Tier 2 consumes money code |
 
 Fan-in: a module many others depend on carries their failures. Tier 0/1 importers are listed
 
@@ -824,11 +832,11 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/config.ts` | 1 | 12 | `src/chain.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts`<br>`src/signer.ts` |
 | `src/policy.ts` | 1 | 11 | `src/attempts.ts`<br>`src/caps.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts`<br>`src/replay.ts` |
 | `src/profit-floor.ts` | 0 | 10 | `src/attempts.ts`<br>`src/gas-bid.ts`<br>`src/market.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay.ts`<br>`src/sizing.ts` |
+| `src/health-exact.ts` | 1 | 8 | `src/hot-list.ts`<br>`src/market.ts`<br>`src/triggers.ts` |
 | `src/market.ts` | 1 | 8 | `src/caps.ts`<br>`src/execute.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts` |
 | `src/gas-bid.ts` | 1 | 6 | `src/bidder.ts`<br>`src/execute.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts` |
 | `src/chains.ts` | 1 | 5 | `src/chain.ts`<br>`src/config.ts` |
 | `src/flash.ts` | 1 | 5 | `src/chain-paths.ts`<br>`src/execute.ts`<br>`src/market.ts` |
-| `src/health-exact.ts` | 1 | 5 | `src/hot-list.ts`<br>`src/market.ts`<br>`src/triggers.ts` |
 | `src/caps.ts` | 1 | 4 | `src/execute.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |
 | `src/clock.ts` | 1 | 4 | `src/attempts.ts`<br>`src/logger.ts`<br>`src/replay-loop.ts` |
 | `src/finish-plan.mjs` | 1 | 4 | `src/config.ts`<br>`src/phone-command.ts`<br>`src/phone-finish.ts` |
@@ -840,6 +848,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/terminal-style.ts` | 1 | 3 | `src/debt-loop.ts`<br>`src/logger.ts` |
 | `src/triggers.ts` | 1 | 3 | `src/config.ts` |
 | `src/tuning.ts` | 1 | 3 | `src/config.ts` |
+| `src/webhook.ts` | 2 | 3 | — |
 | `src/account-predictions.ts` | 2 | 2 | — |
 | `src/activation.ts` | 3 | 2 | — |
 | `src/alerts.ts` | 2 | 2 | — |
@@ -861,11 +870,11 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/replay.ts` | 1 | 2 | `src/replay-loop.ts` |
 | `src/signer.ts` | 0 | 2 | `src/phone-command.ts` |
 | `src/swap-pause.ts` | 1 | 2 | — |
-| `src/webhook.ts` | 2 | 2 | — |
 | `src/allow-paths.ts` | 1 | 1 | `src/chain-paths.ts` |
 | `src/balance-report.ts` | 2 | 1 | — |
 | `src/borrowers.ts` | 2 | 1 | — |
 | `src/bundle.ts` | 1 | 1 | — |
+| `src/crossing-eta.ts` | undefined | 1 | — |
 | `src/decisions.ts` | 2 | 1 | — |
 | `src/dislocation.ts` | 1 | 1 | `src/event-feed.ts` |
 | `src/fatal.ts` | 2 | 1 | — |
@@ -901,6 +910,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/timing.ts` | 3 | 1 | — |
 | `src/tip-shelf.ts` | 1 | 1 | — |
 | `src/watch-check.ts` | 2 | 1 | — |
+| `src/watch-near-alerts.ts` | undefined | 1 | — |
 <!-- criticality:matrix:end -->
 
 ## How to change a tier

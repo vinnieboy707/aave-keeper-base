@@ -45,6 +45,23 @@ Termux. It claims one queued command for this machine from Supabase, runs it,
 writes the output back, and refuses dangerous commands and private keys. The
 steps, tables and safety refusals are in [docs/TERMINAL-PICKUP.md](TERMINAL-PICKUP.md).
 
+## Import many keys from one document
+
+`npm run secrets:import:all` reads a plain text or `.env` style document (default
+`~/keys.txt`), loads every recognised name at once into
+`~/.config/aave-keeper/secrets.env` and `~/.config/aave-keeper/cloudflare.env`,
+keeps the existing file order, updates a name in place or appends it, and writes
+both files at mode 600. Cloudflare and Render deployment names go to
+`cloudflare.env`; all other recognised names go to `secrets.env`. The report
+prints each key as ADDED, UPDATED, UNCHANGED or IGNORED with the reason, never a
+value. A missing, empty or unrecognised document, or a value with whitespace or
+an inner quote, is refused and changes nothing.
+
+Machine: PHONE (Termux)
+```bash
+cd "$HOME/aave-keeper-base" && npm run secrets:import:all -- ~/keys.txt
+```
+
 ## Records export
 
 ```bash

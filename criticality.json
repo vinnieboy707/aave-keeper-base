@@ -561,6 +561,13 @@
       "gaps": "It reports presence only, never whether a saved value is valid."
     },
     {
+      "path": "scripts/import-secrets.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "`npm run secrets:import:all`: loads many recognised names from one plain text or .env document into ~/.config/aave-keeper/secrets.env and cloudflare.env, keeps existing order, updates in place or appends, writes mode 600, reports ADDED/UPDATED/UNCHANGED/IGNORED by name only, masks values in error output, and refuses a missing, empty, zero-recognised or invalid-value file before any write.",
+      "gaps": "No live phone secret document was imported; tests use temporary fake values."
+    },
+    {
       "path": "scripts/terminal-pickup.mjs",
       "tier": 3,
       "kind": "tooling",
@@ -2370,6 +2377,15 @@
       "role": "The measurement's two decisions: health-factor watchlist ranking and the early/same-block/missed/not-watched verdicts.",
       "pins": [
         "src/headstart.ts"
+      ]
+    },
+    {
+      "path": "tests/import-secrets.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the bulk secret import: both env files and mapping, default ~/keys.txt, mode 600 create and repair, order preservation, update in place and no second-run duplicate, two pairs on one line, quoted value stripping, refusal of whitespace or inner quotes with masked errors, IGNORED names and lines, and refusal of missing, empty or zero-recognised input without any write.",
+      "pins": [
+        "scripts/import-secrets.mjs"
       ]
     },
     {
