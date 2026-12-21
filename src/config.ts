@@ -662,8 +662,8 @@ function profitFloorBpsFromEnv(): number {
   const raw = process.env.PROFIT_FLOOR_BPS?.trim();
   if (raw === undefined || raw === '') return DEFAULT_PROFIT_FLOOR_BPS;
   const value = Number(raw);
-  if (!Number.isInteger(value) || value < 0 || value > 10_000) {
-    throw new Error(`PROFIT_FLOOR_BPS must be a whole number from 0 to 10000, got "${raw}"`);
+  if (!Number.isInteger(value) || value < 1 || value > 10_000) {
+    throw new Error(`PROFIT_FLOOR_BPS must be a whole number from 1 to 10000, got "${raw}"`);
   }
   return value;
 }
@@ -690,6 +690,10 @@ export function loadConfig(): Config {
   const entry = chainEntry(chainId);
 
   const dryRun = !['0', 'false', 'no', 'off'].includes(str('DRY_RUN', 'true').toLowerCase());
+  const minSignerEthWei = parseEther(str('MIN_SIGNER_ETH', MIN_SIGNER_ETH_DEFAULT));
+  if (minSignerEthWei <= 0n) {
+    throw new Error('MIN_SIGNER_ETH must be greater than 0; a zero operator gas reserve is refused');
+  }
   const privateKey = privateKeyFromEnv(envFirst(process.env, KEEPER_KEY_NAMES), KEEPER_KEY_NAMES.join(' or '));
   const keystoreFile = optionalStr('KEYSTORE_FILE');
   if (!dryRun && privateKey === undefined && keystoreFile === undefined) {
@@ -774,7 +778,7 @@ export function loadConfig(): Config {
     triggers: triggerFlags(),
     privateKey,
     keystoreFile,
-    minSignerEthWei: parseEther(str('MIN_SIGNER_ETH', MIN_SIGNER_ETH_DEFAULT)),
+    minSignerEthWei,
     closeFactorBps: BigInt(Math.min(10_000, Math.max(1, Math.floor(num('CLOSE_FACTOR_BPS', 5_000))))),
     slippageBps: Math.max(0, num('SLIPPAGE_BPS', 30)),
     profitFloorBps: profitFloorBpsFromEnv(),

@@ -204,6 +204,14 @@ export function loadPolicy(file = process.env.POLICY_FILE ?? 'policy.json'): Pol
     policy.minProfitOverGasUsd,
     0,
   );
+  // A zero dollar margin turns the profit floor into "cover gas only". Chenzo:
+  // a zero floor is a hard refusal, so neither policy.json nor the env override
+  // may set it to zero.
+  if (!(policy.minProfitOverGasUsd > 0)) {
+    throw new Error(
+      'policy.minProfitOverGasUsd must be greater than 0 (MIN_PROFIT_OVER_GAS_USD above 0); a zero dollar margin is refused',
+    );
+  }
 
   if (policy.maxDebtToCoverUsd > policy.maxDailyRepayUsd) {
     throw new Error('policy.maxDebtToCoverUsd cannot exceed policy.maxDailyRepayUsd');

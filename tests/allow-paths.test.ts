@@ -5,19 +5,26 @@
  * tests are offline: reserves, pools and balances are values, not network calls.
  */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import type { Address } from 'viem';
 import {
   chainRefusal,
   gasRefusal,
   keyRefusals,
+  ownerCallDryRun,
+  ownerGasCeilingUsd,
+  ownerSpendRefusal,
   parsePathLabel,
   pathHops,
   planPaths,
   readBackRefusal,
+  recordScriptRefusal,
   reserveRefusal,
 } from '../src/allow-paths.js';
+import { verifyAuditChain } from '../src/policy.js';
 import { SWAP_PATHS } from '../src/flash.js';
 import { readSpec } from '../src/spec.js';
 
@@ -63,6 +70,103 @@ describe('the owner pays for every pending send', () => {
     assert.match(refusal, /holds 1000 wei/);
     assert.match(refusal, /2000 wei of estimated gas/);
     assert.equal(gasRefusal({ balanceWei: 2_000n, costWei: 2_000n, chainName: 'ethereum' }), undefined);
+  });
+});
+
+describe('owner calls have a named spend ceiling (F8)', () => {
+  it('defaults OWNER_GAS_CEILING_USD to 1.00 and refuses a bad value loudly', () => {
+    assert.equal(ownerGasCeilingUsd(undefined), 1);
+    assert.equal(ownerGasCeilingUsd(''), 1);
+    assert.equal(ownerGasCeilingUsd('   '), 1);
+    assert.equal(ownerGasCeilingUsd('2.5'), 2.5);
+    assert.throws(() => ownerGasCeilingUsd('0'), /OWNER_GAS_CEILING_USD must be a positive finite USD amount/);
+    assert.throws(() => ownerGasCeilingUsd('-1'), /OWNER_GAS_CEILING_USD/);
+    assert.throws(() => ownerGasCeilingUsd('abc'), /OWNER_GAS_CEILING_USD/);
+    assert.throws(() => ownerGasCeilingUsd('Infinity'), /OWNER_GAS_CEILING_USD/);
+  });
+
+  it('refuses an owner call above the ceiling and passes one at or below it', () => {
+    // 0.001 ETH at 1000 USD/ETH is exactly 1.00 USD: the ceiling is inclusive.
+    assert.equal(ownerSpendRefusal({ costEth: 0.001, ethUsd: 1000, ceilingUsd: 1 }), undefined);
+    assert.equal(ownerSpendRefusal({ costEth: 0.0009, ethUsd: 1000, ceilingUsd: 1 }), undefined);
+    const over = ownerSpendRefusal({ costEth: 0.0011, ethUsd: 1000, ceilingUsd: 1 }) ?? '';
+    assert.match(over, /above the OWNER_GAS_CEILING_USD ceiling of \$1\.00 USD/);
+    assert.match(over, /Nothing was signed/);
+    const noPrice = ownerSpendRefusal({ costEth: 0.001, ethUsd: undefined, ceilingUsd: 1 }) ?? '';
+    assert.match(noPrice, /ETH price could not be read/);
+    assert.match(noPrice, /spend ceiling cannot be checked/);
+    assert.match(ownerSpendRefusal({ costEth: Number.NaN, ethUsd: 1000, ceilingUsd: 1 }) ?? '', /not a usable amount/);
+  });
+
+  it('every owner call script enforces the ceiling from the chain oracle', () => {
+    for (const file of [
+      'scripts/set-min-profit-bps.ts',
+      'scripts/set-operator.ts',
+      'scripts/allow-paths.ts',
+      'scripts/rescue-tokens.ts',
+      'scripts/sweep.ts',
+    ]) {
+      const source = readFileSync(file, 'utf8');
+      assert.match(source, /ownerGasCeilingUsd\(/, `${file} must read OWNER_GAS_CEILING_USD`);
+      assert.match(source, /ownerSpendRefusal\(/, `${file} must refuse above the owner spend ceiling`);
+      assert.match(source, /getAssetPrice/, `${file} must price the call from the chain oracle`);
+    }
+  });
+});
+
+describe('owner scripts refuse until confirmed and write a refusal audit row (F9, F10, F12)', () => {
+  it('requires --confirm to send, honours DRY_RUN=true and keeps --dry-run', () => {
+    assert.equal(ownerCallDryRun({ argv: [], env: {} }), true, 'no --confirm is a dry run');
+    assert.equal(ownerCallDryRun({ argv: ['--confirm'], env: {} }), false, '--confirm with no dry env sends');
+    assert.equal(ownerCallDryRun({ argv: ['--confirm'], env: { DRY_RUN: 'true' } }), true, 'DRY_RUN=true wins over --confirm');
+    assert.equal(ownerCallDryRun({ argv: ['--confirm', '--dry-run'], env: {} }), true, '--dry-run wins over --confirm');
+    assert.equal(ownerCallDryRun({ argv: [], env: { DRY_RUN: 'false' } }), true, 'DRY_RUN=false alone must not send');
+    assert.equal(ownerCallDryRun({ argv: ['--confirm'], env: { DRY_RUN: 'false' } }), false);
+  });
+
+  it('set-operator and allow-paths both use the confirm rule', () => {
+    for (const file of ['scripts/set-operator.ts', 'scripts/allow-paths.ts']) {
+      assert.match(readFileSync(file, 'utf8'), /ownerCallDryRun\(/, `${file} must use ownerCallDryRun`);
+    }
+  });
+
+  it('writes a hashed refusal audit row for a script and keeps the message', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'script-refusal-audit-'));
+    const file = join(dir, 'audit.jsonl');
+    try {
+      const message = recordScriptRefusal('set-operator', new Error('refused x'), file);
+      assert.equal(message, 'refused x');
+      const rows = readFileSync(file, 'utf8')
+        .trim()
+        .split('\n')
+        .map((line) => JSON.parse(line) as { event?: string; script?: string; error?: string });
+      assert.equal(rows.length, 1);
+      assert.equal(rows[0]?.event, 'refusal');
+      assert.equal(rows[0]?.script, 'set-operator');
+      assert.match(rows[0]?.error ?? '', /refused x/);
+      assert.equal(verifyAuditChain(file).ok, true, 'the refusal row must continue the hash chain');
+      const plain = recordScriptRefusal('sweep', 'plain failure', file);
+      assert.equal(plain, 'plain failure');
+      assert.equal(readFileSync(file, 'utf8').trim().split('\n').length, 2);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('every script that can broadcast writes a refusal audit row in its catch', () => {
+    for (const [file, name] of [
+      ['scripts/set-min-profit-bps.ts', 'set-min-profit-bps'],
+      ['scripts/set-operator.ts', 'set-operator'],
+      ['scripts/allow-paths.ts', 'allow-paths'],
+      ['scripts/rescue-tokens.ts', 'rescue-tokens'],
+      ['scripts/sweep.ts', 'sweep'],
+      ['scripts/deploy.ts', 'deploy'],
+      ['scripts/finish-mainnet.ts', 'finish-mainnet'],
+    ] as const) {
+      const source = readFileSync(file, 'utf8');
+      assert.match(source, /recordScriptRefusal\(/, `${file} must write a refusal audit row`);
+      assert.ok(source.includes(`recordScriptRefusal('${name}'`), `${file} must name itself in the refusal audit row`);
+    }
   });
 });
 

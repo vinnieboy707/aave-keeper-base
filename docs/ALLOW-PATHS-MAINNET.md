@@ -42,7 +42,9 @@ lives on Chenzo's phone.
 10. **The read back.** Every path is read again from the contract. A refused
     path is a failure, not a note.
 
-`--dry-run` stops after step 8 and prints what it would send.
+`--dry-run` stops after step 8 and prints what it would send. Sending needs
+`--confirm`; without it the step is a dry run, and `DRY_RUN=true` wins over
+`--confirm`.
 
 ## The keeper builds the same list
 
@@ -98,12 +100,12 @@ Dry run: read, verify, estimate, sign nothing.
 keeper allow-paths --dry-run
 ```
 
-The real run: the owner key comes from the saved owner keystore (password
-prompt), `OWNER_KEY` in the phone environment, or the hidden prompt. It is in
-neither line.
+The real run. It needs `--confirm`: the owner key comes from the saved owner
+keystore (password prompt), `OWNER_KEY` in the phone environment, or the hidden
+prompt. It is in neither line.
 
 ```bash
-keeper allow-paths
+keeper allow-paths --confirm
 ```
 
 ## What each refusal means

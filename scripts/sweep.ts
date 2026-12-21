@@ -27,7 +27,9 @@ import {
   type Hex,
 } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import { base } from 'viem/chains';
+import { oracleAbi } from '../src/abi.js';
+import { ownerGasCeilingUsd, ownerSpendRefusal, recordScriptRefusal } from '../src/allow-paths.js';
+import { chainEntry } from '../src/chains.js';
 import { loadConfig } from '../src/config.js';
 import { attachKeeperSigner } from '../src/signer.js';
 import {
@@ -36,6 +38,7 @@ import {
   resolveSweepDestination,
   sweepEthSendWei,
   sweepGasRefusal,
+  sweepKeepRefusal,
   type TokenBalance,
 } from '../src/sweep.js';
 
@@ -57,10 +60,11 @@ function arg(name: string): string | undefined {
 async function main(): Promise<void> {
   const cfg = loadConfig();
   attachKeeperSigner(cfg);
-  const client = createPublicClient({ chain: base, transport: http(cfg.rpcUrls[0], { retryCount: 2, timeout: 30_000 }) });
+  const entry = chainEntry(cfg.chainId);
+  const client = createPublicClient({ chain: entry.viemChain, transport: http(cfg.rpcUrls[0], { retryCount: 2, timeout: 30_000 }) });
 
   const chainId = await client.getChainId();
-  if (chainId !== 8453) throw new Error(`refusing to sweep: RPC is chain ${chainId}, expected 8453`);
+  if (chainId !== cfg.chainId) throw new Error(`refusing to sweep: RPC is chain ${chainId}, expected ${cfg.chainId} (${entry.name})`);
 
   if (cfg.privateKey === undefined) throw new Error('PRIVATE_KEY is not set, so there is no keeper wallet to sweep from');
   const account = privateKeyToAccount(cfg.privateKey);
@@ -71,6 +75,8 @@ async function main(): Promise<void> {
   const destination = destinationResult.address;
 
   const keepWei = parseEther(arg('keep') ?? process.env.SWEEP_KEEP_ETH ?? '0.005');
+  const keepRefusal = sweepKeepRefusal({ keepWei });
+  if (keepRefusal !== undefined) throw new Error(keepRefusal);
 
   const reserves = (await client.readContract({
     address: cfg.poolAddress,
@@ -136,16 +142,25 @@ async function main(): Promise<void> {
   const gasCostWei = totalGas * maxFeePerGas;
   const refusal = sweepGasRefusal({ ethBalanceWei, keepWei, gasCostWei });
   if (refusal !== undefined) throw new Error(refusal);
+  const ceilingUsd = ownerGasCeilingUsd();
+  // strict: an unread ETH price is refused below, never priced at zero
+  const ethUsdRaw = await client
+    .readContract({ address: entry.oracle, abi: oracleAbi, functionName: 'getAssetPrice', args: [entry.weth] })
+    .catch(() => undefined); // strict: an unread ETH price is refused below, never priced at zero
+  const ethUsd = ethUsdRaw === undefined ? undefined : Number(ethUsdRaw) / 1e8;
+  const ceilingRefusal = ownerSpendRefusal({ costEth: Number(gasCostWei) / 1e18, ethUsd, ceilingUsd });
+  if (ceilingRefusal !== undefined) throw new Error(ceilingRefusal);
   const ethSendWei = sweepEthSendWei({ ethBalanceWei, keepWei, gasCostWei });
   console.log(`gas        ${totalGas} gas units, up to ${formatEther(gasCostWei)} ETH`);
   console.log(`ETH to send ${formatEther(ethSendWei)}`);
+  console.log(`spend cap  $${ceilingUsd.toFixed(2)} USD (OWNER_GAS_CEILING_USD)`);
 
   if (!CONFIRM) {
     console.log('\ndry run: nothing signed. Re-run with --confirm to send.');
     return;
   }
 
-  const wallet = createWalletClient({ account, chain: base, transport: http(cfg.rpcUrls[0], { retryCount: 2, timeout: 30_000 }) });
+  const wallet = createWalletClient({ account, chain: entry.viemChain, transport: http(cfg.rpcUrls[0], { retryCount: 2, timeout: 30_000 }) });
   const hashes: { label: string; hash: Hex }[] = [];
 
   for (const { token, gas } of tokenTransfers) {
@@ -184,6 +199,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((err: unknown) => {
-  console.error('sweep failed:', err instanceof Error ? err.message : String(err));
+  console.error('sweep failed:', recordScriptRefusal('sweep', err));
   process.exitCode = 1;
 });

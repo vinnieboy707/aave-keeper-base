@@ -58,6 +58,7 @@ import {
   deployerRefusal,
   deployRefusals,
 } from '../src/chains.js';
+import { recordScriptRefusal } from '../src/allow-paths.js';
 import { DEFAULT_PROFIT_FLOOR_BPS, loadConfig } from '../src/config.js';
 import { postDeployRoleFailures, preDeployRoleFailures } from '../src/deploy-roles.js';
 import { gasCostAtMaxFee, pinnedSendFields, readBalanceLoudly, readPinnedFees } from '../src/send-fees.js';
@@ -366,6 +367,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((err: unknown) => {
-  console.error('deploy failed:', redactSecrets(err instanceof Error ? err.message : String(err)));
+  console.error('deploy failed:', redactSecrets(recordScriptRefusal('deploy', err)));
   process.exitCode = 1;
 });

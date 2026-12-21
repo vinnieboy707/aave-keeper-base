@@ -152,6 +152,9 @@ export function singleLegRoute(input: SingleLegInput): ExecutableRoute {
   if (provider === undefined) {
     throw new Error(`provider ${input.providerKind} has no FlashLiquidator provider id`);
   }
+  if (input.amount <= 0n) throw new Error(`amount must be positive, got ${input.amount}`);
+  if (input.minOut <= 0n) throw new Error(`minOut must be positive, got ${input.minOut}`);
+  if (input.minProfitUsd <= 0n) throw new Error(`minProfitUsd must be positive, got ${input.minProfitUsd}`);
   const fee = Math.round(input.feeBps * 100);
   return {
     provider,

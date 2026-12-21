@@ -162,6 +162,8 @@ interface ScenarioOptions {
   failAccountReads?: () => boolean;
   /** Refuses every fee-ledger insert with HTTP 500, to prove the keeper keeps its decision. */
   feeWriteFails?: boolean;
+  /** Contract minProfitBps read; defaults to the live 500 bps fixture. */
+  minProfitBps?: bigint;
 }
 
 interface ScriptedState {
@@ -307,7 +309,7 @@ function scriptedClient(options: ScenarioOptions, state: ScriptedState): Scenari
       if (fn === 'getPool') return SWAP_POOL;
       if (fn === 'operator') return OPERATOR;
       if (fn === 'allowedPath') return true;
-      if (fn === 'minProfitBps') return 500n;
+      if (fn === 'minProfitBps') return options.minProfitBps ?? 500n;
       if (fn === 'getProtocolFeesCollector') return zeroAddress;
       if (fn === 'getL1Fee') return options.l1FeeWei ?? 0n;
       if (fn === 'owner') {
@@ -570,6 +572,22 @@ after(() => {
     else process.env[name] = value;
   }
   rmSync(workDir, { recursive: true, force: true });
+});
+
+test('F2: a live keeper refuses to start when the contract profit floor is zero', async () => {
+  const options: ScenarioOptions = { receipt: 'success', minProfitBps: 0n };
+  resetScenario(options);
+  const scenario = scriptedClient(options, { payoutProfit: 0n, ownerBalance: 0n, liquidated: false, txHash: TX_HASH });
+  await assert.rejects(
+    runKeeper(baseCfg, scenario.client, scenario.wallet, { once: true }),
+    /profit floor .*zero|zero.*profit floor|minProfitBps/i,
+  );
+});
+
+test('F2: the keeper startup and refresh refuse a zero chain floor instead of adopting it', () => {
+  const keeper = readFileSync(join(REPO, 'src/keeper.ts'), 'utf8');
+  const refusals = [...keeper.matchAll(/liveProfitFloorRefusal\(/g)];
+  assert.ok(refusals.length >= 2, 'startup and refresh both call the zero-floor refusal');
 });
 
 test('a confirmed send writes the fee ledger once with true chain, hash, amounts and send time', async () => {

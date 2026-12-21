@@ -42,6 +42,7 @@ import {
   ownerConfigDir,
   ownerCredentialPlan,
   ownerKeystorePath,
+  ownerStepDryRun,
   parseKeeperCommand,
   parseLockPid,
   parseReadiness,
@@ -191,7 +192,11 @@ describe('keeper command parsing', () => {
     assert.equal(parseKeeperCommand(['stop']).command, 'stop');
     assert.equal(parseKeeperCommand(['live']).command, 'live');
     assert.equal(parseKeeperCommand(['rotate-operator']).command, 'rotate-operator');
+    assert.equal(parseKeeperCommand(['rotate-operator']).dryRun, true, 'rotate-operator must default to dry');
     assert.equal(parseKeeperCommand(['rotate-operator', '--dry-run']).dryRun, true);
+    assert.equal(parseKeeperCommand(['rotate-operator', '--confirm']).dryRun, false, 'only --confirm allows a send');
+    assert.equal(parseKeeperCommand(['allow-paths']).dryRun, true, 'allow-paths must default to dry');
+    assert.equal(parseKeeperCommand(['allow-paths', '--confirm']).dryRun, false, 'only --confirm allows a send');
     assert.equal(parseKeeperCommand(['allow-paths', '--dry-run']).dryRun, true);
     assert.equal(parseKeeperCommand(['save-owner-keystore']).replace, false);
     assert.equal(parseKeeperCommand(['save-owner-keystore', '--replace']).replace, true);
@@ -200,10 +205,26 @@ describe('keeper command parsing', () => {
     assert.equal(parseKeeperCommand(['logs', 'live']).log, 'live');
   });
 
+  it('keeper owner steps send only with --confirm and honour DRY_RUN=true (F10, F12)', () => {
+    assert.equal(ownerStepDryRun({ confirm: false, env: {} }), true, 'no --confirm is dry');
+    assert.equal(ownerStepDryRun({ confirm: true, env: {} }), false, '--confirm sends when DRY_RUN is unset');
+    assert.equal(ownerStepDryRun({ confirm: true, env: { DRY_RUN: 'true' } }), true, 'DRY_RUN=true wins over --confirm');
+    assert.equal(ownerStepDryRun({ confirm: true, env: { DRY_RUN: 'false' } }), false);
+    assert.equal(ownerStepDryRun({ confirm: true, forcedDryRun: true, env: {} }), true);
+    const source = readFileSync('scripts/keeper-command.ts', 'utf8');
+    assert.match(source, /ownerStepDryRun\(/, 'keeper-command must use the shared owner-step dry rule');
+    assert.match(source, /\.\.\.\(dry \? \['--dry-run'\] : \['--confirm'\]\)/, 'the owner step must pass --confirm only when confirmed');
+  });
+
   it('refuses unknown arguments and commands instead of ignoring them', () => {
     assert.throws(() => parseKeeperCommand(['start', '--live']), /start takes no arguments/);
     assert.throws(() => parseKeeperCommand(['live', '--force']), /live takes no arguments/);
-    assert.throws(() => parseKeeperCommand(['rotate-operator', '--key']), /Only --dry-run/);
+    assert.throws(() => parseKeeperCommand(['rotate-operator', '--key']), /Only --dry-run or --confirm/);
+    assert.throws(
+      () => parseKeeperCommand(['rotate-operator', '--dry-run', '--confirm']),
+      /cannot be used together/,
+      '--dry-run and --confirm together are refused, not guessed',
+    );
     assert.throws(() => parseKeeperCommand(['save-owner-keystore', '--all']), /Only --replace/);
     assert.throws(() => parseKeeperCommand(['logs', 'both']), /use "dry", "live"/);
     assert.throws(() => parseKeeperCommand(['logs', 'dry', 'live']), /at most one/);

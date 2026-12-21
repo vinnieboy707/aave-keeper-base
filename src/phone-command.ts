@@ -60,6 +60,18 @@ export interface KeeperCommand {
  * Parses the subcommand. Unknown arguments are refused instead of ignored, so
  * `keeper start --live` cannot look like it did something it did not do.
  */
+/** Owner steps default to dry: no --confirm is dry, --dry-run forces dry, and DRY_RUN=true wins over --confirm. */
+export function ownerStepDryRun(input: {
+  confirm: boolean;
+  forcedDryRun?: boolean;
+  env?: NodeJS.ProcessEnv;
+}): boolean {
+  if (input.forcedDryRun === true) return true;
+  if (!input.confirm) return true;
+  const raw = (input.env ?? process.env).DRY_RUN?.trim().toLowerCase();
+  return raw === '1' || raw === 'true' || raw === 'yes' || raw === 'on';
+}
+
 export function parseKeeperCommand(argv: readonly string[]): KeeperCommand {
   const [first, ...rest] = argv;
   if (first === undefined || first === '--help' || first === '-h' || first === 'help') {
@@ -81,11 +93,14 @@ export function parseKeeperCommand(argv: readonly string[]): KeeperCommand {
     case 'rotate-operator':
     case 'allow-paths': {
       for (const arg of rest) {
-        if (arg !== '--dry-run') {
-          throw new Error(`keeper ${first}: unknown argument "${arg}". Only --dry-run is accepted.`);
+        if (arg !== '--dry-run' && arg !== '--confirm') {
+          throw new Error(`keeper ${first}: unknown argument "${arg}". Only --dry-run or --confirm is accepted.`);
         }
       }
-      return { command: first, dryRun: rest.includes('--dry-run'), replace: false, log: undefined };
+      if (rest.includes('--dry-run') && rest.includes('--confirm')) {
+        throw new Error(`keeper ${first}: --dry-run and --confirm cannot be used together.`);
+      }
+      return { command: first, dryRun: !rest.includes('--confirm'), replace: false, log: undefined };
     }
     case 'save-owner-keystore': {
       for (const arg of rest) {

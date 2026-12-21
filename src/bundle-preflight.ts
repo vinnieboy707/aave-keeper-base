@@ -316,6 +316,8 @@ export interface PreparedSendGuardInput {
   gasBid: bigint | undefined;
   gasLimit: bigint;
   maxFeePerGas: bigint;
+  /** Wei that must remain in the signer after the attempt (the operator reserve). */
+  reserveWei?: bigint;
   simulate: (contract: Address) => Promise<Hex>;
   reads: PreSendReads;
   now?: () => number;
@@ -336,6 +338,7 @@ export async function preSendPreparedGuard(input: PreparedSendGuardInput): Promi
     signer: input.signer,
     payloadNonce: input.nonce,
     gasCostWei: (input.gasBid ?? input.gasLimit) * input.maxFeePerGas,
+    reserveWei: input.reserveWei,
     simulate: () => input.simulate(contract),
     reads: input.reads,
     now: input.now,

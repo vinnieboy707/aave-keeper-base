@@ -107,6 +107,19 @@ export function floorDisagreement(keeperBps: number, contractBps: number): strin
   );
 }
 
+/**
+ * A zero contract floor disables the on-chain positive-profit check. In live
+ * mode that is a hard refusal; a dry run signs nothing, so it only warns.
+ */
+export function liveProfitFloorRefusal(bps: number, dryRun: boolean): string | undefined {
+  if (Number.isInteger(bps) && bps >= 1) return undefined;
+  if (dryRun) return undefined;
+  return (
+    `the contract's profit floor is ${String(bps)} bps; refusing live: a zero floor disables the on-chain ` +
+    'positive-profit check. The owner must call setMinProfitBps(1) first.'
+  );
+}
+
 export interface Asset {
   symbol: string;
   address: Address;
@@ -556,10 +569,10 @@ export class MarketReader {
    * would revert it — the difference between a skip and three failed sends.
    */
   setProfitFloor(bps: number): void {
-    if (!Number.isFinite(bps) || bps < 0 || bps > 10_000) {
-      throw new Error(`the contract's profit floor must be 0..10000 bps, got ${String(bps)}`);
+    if (!Number.isFinite(bps) || !Number.isInteger(bps) || bps < 1 || bps > 10_000) {
+      throw new Error(`the contract's profit floor must be at least 1 bps (1..10000), got ${String(bps)}`);
     }
-    this.minProfitBps = Math.floor(bps);
+    this.minProfitBps = bps;
   }
 
   get profitFloorBps(): number {

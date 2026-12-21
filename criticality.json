@@ -2276,6 +2276,17 @@
       ]
     },
     {
+      "path": "tests/core-refusal-guards.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the m244 audit fixes F1-F7: zero margin, zero floor, MIN_SIGNER_ETH zero, and the bundle cap check.",
+      "pins": [
+        "src/config.ts",
+        "src/policy.ts",
+        "src/readiness.ts"
+      ]
+    },
+    {
       "path": "tests/execute.test.ts",
       "tier": 3,
       "kind": "test",

@@ -1,8 +1,8 @@
 /**
  * Rotates the operator role on the deployed FlashLiquidator.
  *
- *   CHAIN_ID=1 npm run set:operator -- --address 0x… --dry-run   read, verify, price
- *   CHAIN_ID=1 npm run set:operator -- --address 0x…            rotate
+ *   CHAIN_ID=1 npm run set:operator -- --address 0x… --dry-run    read, verify, price
+ *   CHAIN_ID=1 npm run set:operator -- --address 0x… --confirm    rotate
  *
  * `setOperator(address)` is owner-only, so this step signs with the owner key and
  * with nothing else: `OWNER_KEY`, the owner keystore, then a hidden prompt.
@@ -21,7 +21,16 @@
 import { createPublicClient, createWalletClient, encodeFunctionData, formatEther, http, isAddress, parseAbi } from 'viem';
 import type { Address } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import { chainRefusal, gasRefusal, keyRefusals } from '../src/allow-paths.js';
+import { oracleAbi } from '../src/abi.js';
+import {
+  chainRefusal,
+  gasRefusal,
+  keyRefusals,
+  ownerCallDryRun,
+  ownerGasCeilingUsd,
+  ownerSpendRefusal,
+  recordScriptRefusal,
+} from '../src/allow-paths.js';
 import { chainEntry } from '../src/chains.js';
 import { loadConfig, privateKeyFromEnv } from '../src/config.js';
 import { readHiddenLine } from '../src/hidden-input.js';
@@ -52,7 +61,7 @@ async function main(): Promise<void> {
   }
   const contract = cfg.flashLiquidator;
   const entry = chainEntry(cfg.chainId);
-  const dryRun = process.argv.includes('--dry-run');
+  const dryRun = ownerCallDryRun({ argv: process.argv, env: process.env });
   const asContract = process.argv.includes('--as-contract');
   const typedAddress = addressFlag(process.argv);
   const newOperator = typedAddress !== undefined && isAddress(typedAddress) ? (typedAddress as Address) : undefined;
@@ -113,6 +122,7 @@ async function main(): Promise<void> {
     onChainOwner: owner,
     configuredOwner: cfg.ownerAddress,
     source,
+    action: 'setOperator',
   });
   if (keyProblems.length > 0) throw new Error(`${keyProblems.join(' ')} Nothing was signed.`);
 
@@ -137,13 +147,24 @@ async function main(): Promise<void> {
   console.log('cost         :', `${formatEther(cost)} ETH`);
   console.log('owner balance:', `${formatEther(balance)} ETH`);
 
+  // Price the call in USD from this chain's oracle and refuse above the named ceiling.
+  const ceilingUsd = ownerGasCeilingUsd();
+  // strict: an unread ETH price is refused below, never priced at zero
+  const ethUsdRaw = await client
+    .readContract({ address: entry.oracle, abi: oracleAbi, functionName: 'getAssetPrice', args: [entry.weth] })
+    .catch(() => undefined); // strict: an unread ETH price is refused below, never priced at zero
+  const ethUsd = ethUsdRaw === undefined ? undefined : Number(ethUsdRaw) / 1e8;
+  console.log('spend cap    :', `$${ceilingUsd.toFixed(2)} USD (OWNER_GAS_CEILING_USD)`);
+  const ceilingRefusal = ownerSpendRefusal({ costEth: Number(cost) / 1e18, ethUsd, ceilingUsd });
+  if (ceilingRefusal !== undefined) throw new Error(ceilingRefusal);
+
   const short = gasRefusal({ balanceWei: balance, costWei: cost, chainName: entry.name });
   if (short !== undefined) throw new Error(`${short} Nothing was signed.`);
 
   if (dryRun) {
     // Nothing was sent, so operator() still names the old operator. The read
     // back belongs to a send; checking it here would fail every dry run.
-    console.log('\ndry run: nothing signed. Drop --dry-run to rotate.');
+    console.log('\ndry run: nothing signed. Re-run with --confirm to rotate.');
   } else {
     const wallet = createWalletClient({ account, chain: entry.viemChain, transport });
     const hash = await wallet.writeContract({
@@ -182,6 +203,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((err: unknown) => {
-  console.error('set-operator failed:', err instanceof Error ? err.message : String(err));
+  console.error('set-operator failed:', recordScriptRefusal('set-operator', err));
   process.exitCode = 1;
 });

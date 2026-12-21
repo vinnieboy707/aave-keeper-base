@@ -919,8 +919,7 @@ describe('the contract profit floor', () => {
       ],
     });
     const reader = marketReader(client);
-    reader.setProfitFloor(0);
-    assert.ok((await reader.assess(USER)) !== undefined, 'priced without a floor');
+    assert.throws(() => reader.setProfitFloor(0), /at least 1 bps/);
 
     reader.setProfitFloor(300);
     assert.ok((await reader.assess(USER)) !== undefined, 'a 5% bonus clears the live 300 bps floor');

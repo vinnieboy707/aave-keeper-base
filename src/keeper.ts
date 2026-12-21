@@ -62,6 +62,7 @@ import { landingVerdict } from './landing.js';
 import {
   MarketReader,
   floorDisagreement,
+  liveProfitFloorRefusal,
   refuseOversized,
   type AccountData,
   type AccountReadResult,
@@ -637,11 +638,17 @@ export async function runKeeper(
       log.warn(`cannot read the profit floor (dry run continues unfiltered): ${message}`);
     }
     if (contractFloorBps !== undefined) {
+      // A zero contract floor disables the on-chain positive-profit check. In
+      // live mode that is a hard refusal at startup; a dry run only warns.
+      const zeroFloor = liveProfitFloorRefusal(contractFloorBps, cfg.dryRun);
+      if (zeroFloor !== undefined) throw new Error(`refusing to start: ${zeroFloor}`);
       // The chain is the record. A keeper that hardcodes 300 keeps signing after
       // the owner lowers the floor to 10 and leaves 290 bps on the table, so an
       // unset PROFIT_FLOOR_BPS adopts the contract's number; only an explicit
       // value is compared, and a disagreement is still fatal.
-      if (!cfg.profitFloorFromEnv) {
+      if (contractFloorBps < 1) {
+        log.warn(`contract profit floor is ${contractFloorBps} bps (dry run signs nothing, so it continues unfiltered)`);
+      } else if (!cfg.profitFloorFromEnv) {
         reader.setProfitFloor(contractFloorBps);
         log.info(
           `profit floor ${contractFloorBps} bps read from the contract ` +
@@ -1811,6 +1818,7 @@ export async function runKeeper(
   const sendBundle = async (
     prepared: PreparedLiquidation,
     opp: Opportunity,
+    l1Usd = 0,
   ): Promise<{ hash: Hex; spendGasUsd: number; extraGasWei: bigint; attempt: AttemptContext }> => {
     const target = cfg.flashLiquidator;
     if (target === undefined) throw new Error('bundle send without FLASH_LIQUIDATOR');
@@ -1849,6 +1857,16 @@ export async function runKeeper(
     });
     if (!bid.ok) throw new Error(`bundle refused: ${bid.reason}`);
     if (wallet === undefined) throw new Error('bundle send without a wallet');
+    const paymentGasUsd = gasUsd(BUNDLE_PAYMENT_GAS, prepared.bid.maxFeePerGas, ethUsd);
+    // The whole bundle spend: execution gas, the builder payment and the gas to
+    // send it, plus the L1 data fee. Checking execution gas alone lets a bundle
+    // pass maxGasUsd or maxDailyGasUsd while spending more than either.
+    const spend = checkCaps(
+      policy,
+      { debtUsd: opp.debtToCoverUsd, gasUsd: prepared.bid.worstCaseGasUsd + bid.bidUsd + paymentGasUsd + l1Usd },
+      state,
+    );
+    if (!spend.ok) throw new Error(`bundle refused (${spend.rule}): ${spend.reason}`);
     bundleNonces.expire(Number(parent.number));
     if (!bundleNonces.claim(prepared.nonce, Date.now(), targetBlock)) {
       throw new Error(
@@ -1973,7 +1991,6 @@ export async function runKeeper(
       feeRecipient: payTo,
       relays: answers.map((answer) => `${answer.relay.split('//')[1] ?? answer.relay}: ${answer.status}`),
     });
-    const paymentGasUsd = gasUsd(BUNDLE_PAYMENT_GAS, prepared.bid.maxFeePerGas, ethUsd);
     const extraGasWei = bid.bidWei + BUNDLE_PAYMENT_GAS * prepared.bid.maxFeePerGas;
     const attempt = buildAttemptContext({
       path: 'bundle',
@@ -2315,7 +2332,7 @@ export async function runKeeper(
             async (l1Usd, l1Wei) => {
               // BUNDLE_SEND picks the relay path; off, the old broadcast stands.
               if (cfg.bundleSend) {
-                const bundle = await sendBundle(prepared, best);
+                const bundle = await sendBundle(prepared, best, l1Usd);
                 return {
                   ...bundle,
                   spendGasUsd: bundle.spendGasUsd + l1Usd,
@@ -2331,6 +2348,7 @@ export async function runKeeper(
                 gasBid: prepared.gasBid,
                 gasLimit: cfg.gasLimit,
                 maxFeePerGas: prepared.bid.maxFeePerGas,
+                reserveWei: cfg.minSignerEthWei,
                 simulate: async (contract) => {
                   const answer = await client.call({
                     account: wallet.account,
@@ -2369,12 +2387,13 @@ export async function runKeeper(
             prepared.serialized,
           ).catch((err: unknown) => {
             // A rejected raw transaction (nonce taken, protocol error) must not
-            // block the normal path.
-            log.warn(
-              `pre-signed send rejected, falling back to simulation: ${
-                err instanceof Error ? err.message.split('\n')[0] : String(err)
-              }`,
-            );
+            // block the normal path, but it must be loud: an audit line and a
+            // refused attempt row so the rejection is never seen as a dry run.
+            const message = err instanceof Error ? err.message.split('\n')[0] : String(err);
+            const reason = `pre-signed send rejected, falling back to simulation: ${message}`;
+            log.warn(reason);
+            appendAudit({ event: 'refused', rule: 'armed_send', user: best.user, reason });
+            fileRefusedAttempt(best, 'armed_send', reason);
             return undefined;
           });
         } else {
@@ -3102,7 +3121,11 @@ export async function runKeeper(
         if (mode === 'flash' && !cfg.dryRun) {
           try {
             const chainFloor = await readProfitFloor();
-            if (!cfg.profitFloorFromEnv) {
+            const zeroFloor = liveProfitFloorRefusal(chainFloor, cfg.dryRun);
+            if (zeroFloor !== undefined) throw new Error(zeroFloor);
+            if (chainFloor < 1) {
+              log.warn(`contract profit floor is ${chainFloor} bps; not adopting a zero floor`);
+            } else if (!cfg.profitFloorFromEnv) {
               if (chainFloor !== reader.profitFloorBps) {
                 log.info(`profit floor moved on chain to ${chainFloor} bps, adopting it`);
               }
@@ -3115,10 +3138,11 @@ export async function runKeeper(
               }
             }
           } catch (err) {
+            const message = err instanceof Error ? (err.message.split('\n')[0] ?? String(err)) : String(err);
+            // A zero floor is a hard refusal, not a warning: do not keep running live.
+            if (!cfg.dryRun && message.includes('refusing live: a zero floor')) throw err;
             log.warn(
-              `profit floor refresh failed, keeping ${reader.profitFloorBps} bps: ${
-                err instanceof Error ? err.message.split('\n')[0] : String(err)
-              }`,
+              `profit floor refresh failed, keeping ${reader.profitFloorBps} bps: ${message}`,
             );
           }
         }
@@ -3132,7 +3156,9 @@ export async function runKeeper(
           );
         }
       } catch (err) {
-        const message = err instanceof Error ? err.message.split('\n')[0] : String(err);
+        const message = err instanceof Error ? (err.message.split('\n')[0] ?? String(err)) : String(err);
+        // A zero contract floor in live mode is a hard refusal; never swallow it.
+        if (!cfg.dryRun && message.includes('refusing live: a zero floor')) throw err;
         // An empty index looks exactly like "no liquidations exist", which is the
         // most dangerous lie this bot can tell. Stop instead of reporting calm.
         if (firstScan || index.borrowers.size === 0) {

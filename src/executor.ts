@@ -256,6 +256,13 @@ export async function planExecution(
   // 4. The amount, in the token's own decimals, then the USD cap.
   const parsed = parseAmount(request.amount, request.token.decimals);
   if (!parsed.ok) return parsed;
+  if (typeof request.maxTradeUsd !== 'bigint' || request.maxTradeUsd <= 0n) {
+    return refuse(
+      'over_cap',
+      `the per-trade cap is missing or not positive (${String(request.maxTradeUsd)} USD); refusing to plan without a cap`,
+      { capUsd: String(request.maxTradeUsd) },
+    );
+  }
   const amountUsd8 = (parsed.units * request.usdPerToken8) / 10n ** BigInt(request.token.decimals);
   if (amountUsd8 > request.maxTradeUsd) {
     return refuse(
@@ -291,6 +298,13 @@ export async function planExecution(
   }
   const balance = await rpc.balance(recipient.address);
   const gasPrice = await rpc.gasPrice();
+  if (typeof gasPrice !== 'bigint' || gasPrice <= 0n) {
+    return refuse(
+      'insufficient_gas',
+      `eth_gasPrice returned ${String(gasPrice)} wei; a zero gas price makes the balance check pass, so the cost is unproven`,
+      { gasPriceWei: String(gasPrice) },
+    );
+  }
   const worstWei = request.gasLimit * gasPrice * request.gasHeadroom;
   if (balance < worstWei) {
     const shortfallWei = worstWei - balance;

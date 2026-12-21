@@ -111,6 +111,17 @@ describe('the bid is 15% of the net, capped, and leaves the floor', () => {
     assert.equal(refusal.ok, false);
     if (!refusal.ok) assert.equal(refusal.rule, 'no-profit');
   });
+
+  it('F7: refuses a non-finite or negative floor instead of passing the floor check', () => {
+    for (const floorUsd of [Number.NaN, -1, Number.POSITIVE_INFINITY]) {
+      const refusal = bundleBid({ netProfitUsd: 20, ethUsd: 3_000, floorUsd });
+      assert.equal(refusal.ok, false, `floorUsd ${String(floorUsd)} must be refused`);
+      if (!refusal.ok) {
+        assert.equal(refusal.rule, 'below-floor');
+        assert.match(refusal.reason, /finite, non-negative/);
+      }
+    }
+  });
 });
 
 describe('one nonce, one submission', () => {

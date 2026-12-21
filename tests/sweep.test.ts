@@ -9,6 +9,7 @@ import {
   resolveSweepDestination,
   sweepEthSendWei,
   sweepGasRefusal,
+  sweepKeepRefusal,
   type TokenBalance,
 } from '../src/sweep.js';
 
@@ -142,6 +143,32 @@ test('bank-level profit sweep refuses low ETH before signing', () => {
   assert.match(source, /estimateGas\(\{ account, to: destination, value: plan\.ethWei \}\)/);
   assert.match(source, /gas,\n\s+maxFeePerGas,\n\s+maxPriorityFeePerGas,/);
   assert.match(source, /gas: ethGas,\n\s+maxFeePerGas,\n\s+maxPriorityFeePerGas,/);
+});
+
+test('refuses a zero or negative gas reserve before sweeping (F13)', () => {
+  assert.match(
+    sweepKeepRefusal({ keepWei: 0n }) ?? '',
+    /gas reserve must be greater than 0 wei/,
+    '--keep 0 must be refused, not accepted as no reserve',
+  );
+  assert.match(sweepKeepRefusal({ keepWei: -1n }) ?? '', /gas reserve must be greater than 0 wei/);
+  assert.equal(sweepKeepRefusal({ keepWei: 1n }), undefined);
+
+  const source = readFileSync('scripts/sweep.ts', 'utf8');
+  assert.match(source, /const keepRefusal = sweepKeepRefusal\(\{ keepWei \}\);/, 'the sweep must validate the reserve after parsing');
+  assert.match(source, /if \(keepRefusal !== undefined\) throw new Error\(keepRefusal\);/, 'a zero reserve must stop the sweep loudly');
+});
+
+test('the sweep follows CHAIN_ID and refuses an RPC on another chain (F14)', () => {
+  const source = readFileSync('scripts/sweep.ts', 'utf8');
+  assert.equal(source.includes("from 'viem/chains'"), false, 'scripts/sweep.ts must not import a hardcoded Base chain');
+  assert.match(source, /const entry = chainEntry\(cfg\.chainId\);/, 'the sweep must use the configured chain entry');
+  assert.match(
+    source,
+    /if \(chainId !== cfg\.chainId\) throw new Error\(`refusing to sweep: RPC is chain \$\{chainId\}, expected \$\{cfg\.chainId\}/,
+    'the sweep must refuse an RPC whose chain id is not cfg.chainId',
+  );
+  assert.match(source, /chain: entry\.viemChain/, 'the sweep clients must use the configured chain');
 });
 
 test('a failed sweep receipt throws a plain error and stops the sweep', () => {

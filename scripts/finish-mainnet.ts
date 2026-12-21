@@ -21,6 +21,7 @@ import {
 import { basename, dirname, join } from 'node:path';
 import { createPublicClient, createWalletClient, getAddress, http, parseAbi } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
+import { recordScriptRefusal } from '../src/allow-paths.js';
 import { chainEntry } from '../src/chains.js';
 import { privateKeyFromEnv } from '../src/config.js';
 import { readHiddenLine } from '../src/hidden-input.js';
@@ -371,6 +372,7 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
-  console.error(`finish: ${error instanceof Error ? error.message.split(/\r?\n/)[0] ?? error.message : String(error)}`);
+  const message = recordScriptRefusal('finish-mainnet', error);
+  console.error(`finish: ${message.split(/\r?\n/)[0] ?? message}`);
   process.exitCode = 1;
 });

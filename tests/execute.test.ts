@@ -59,12 +59,11 @@ test('the floor uses gas plus the one cent margin, not a fixed dollar amount', (
   assert.ok(withTwoDollarGas > minProfitUnits(policy, opportunity()));
 });
 
-test('returns zero when gas and the margin are both zero', () => {
-  const units = minProfitUnits(
-    { ...policy, minProfitOverGasUsd: 0 },
-    opportunity({ gasUsd: 0, l1FeeUsd: 0 }),
+test('refuses a zero margin instead of returning zero profit units', () => {
+  assert.throws(
+    () => minProfitUnits({ ...policy, minProfitOverGasUsd: 0 }, opportunity({ gasUsd: 0, l1FeeUsd: 0 })),
+    /minProfitOverGasUsd must be greater than 0/,
   );
-  assert.equal(units, 0n);
 });
 
 test('a simulation-time failure does not consume the daily budget', async () => {
@@ -221,7 +220,11 @@ function rawReads(overrides: { chainId?: number; operator?: Address; nonce?: num
   };
 }
 
-async function rawPreparedSend(reads: PreSendReads, simulate: () => Promise<Hex> = async () => '0x' as Hex): Promise<void> {
+async function rawPreparedSend(
+  reads: PreSendReads,
+  simulate: () => Promise<Hex> = async () => '0x' as Hex,
+  reserveWei?: bigint,
+): Promise<void> {
   await preSendPreparedGuard({
     expectedChainId: 1,
     contract: FLASH,
@@ -230,6 +233,7 @@ async function rawPreparedSend(reads: PreSendReads, simulate: () => Promise<Hex>
     gasBid: 650_000n,
     gasLimit: 1_000_000n,
     maxFeePerGas: 1_000_000n,
+    reserveWei,
     simulate: () => simulate(),
     reads,
   });
@@ -393,6 +397,65 @@ test('the raw pre-signed send refuses a simulation revert', async () => {
   );
 });
 
+test('the raw pre-signed send enforces the operator gas reserve', async () => {
+  const gasCost = 650_000n * 1_000_000n;
+  await assert.rejects(
+    rawPreparedSend(rawReads({ balanceWei: gasCost + 999n }), undefined, 1_000n),
+    /plus the 1000 wei reserve/,
+  );
+});
+
+test('a live flash send with no wallet refuses instead of looking like a dry run', async () => {
+  const cfg = fakeConfig({ flashLiquidator: FLASH });
+  await assert.rejects(
+    act(cfg, fakeClient(), undefined, { policy, state: freshState(0) }, opportunity({ affordable: true }), true, pricedBid()),
+    /send refused \(wallet\): no signer key/,
+  );
+});
+
+test('a live direct send with no wallet refuses instead of looking like a dry run', async () => {
+  const cfg = fakeConfig({ poolAddress: POOL });
+  await assert.rejects(
+    act(cfg, fakeClient(), undefined, { policy, state: freshState(0) }, opportunity({ affordable: true, debtToCover: 7n }), true, pricedBid()),
+    /send refused \(wallet\): no signer key/,
+  );
+});
+
+test('a dry run with no wallet still returns undefined and does not throw', async () => {
+  const cfg = fakeConfig({ flashLiquidator: FLASH });
+  const result = await act(cfg, fakeClient(), undefined, { policy, state: freshState(0) }, opportunity(), false);
+  assert.equal(result, undefined);
+});
+
+test('the flash pre-send guard keeps the operator reserve in the signer balance', async () => {
+  const cfg = fakeConfig({ flashLiquidator: FLASH, minSignerEthWei: 10n ** 16n });
+  const client = fakeClient({ balanceWei: 10n ** 15n });
+  await assert.rejects(
+    act(cfg, client, fakeWallet(), { policy, state: freshState(0) }, opportunity({ affordable: true }), true, pricedBid()),
+    /plus the .* wei reserve/,
+  );
+});
+
+test('every execute pre-send guard passes the operator reserve, and the keeper raw guard does too', () => {
+  const execute = readFileSync('src/execute.ts', 'utf8');
+  const reserves = [...execute.matchAll(/reserveWei: cfg\.minSignerEthWei/g)];
+  assert.equal(reserves.length, 3, 'approve, flash liquidate and direct liquidationCall all pass the reserve');
+  const keeper = readFileSync('src/keeper.ts', 'utf8');
+  const callAt = keeper.indexOf('preSendPreparedGuard(');
+  assert.ok(callAt >= 0, 'the keeper calls preSendPreparedGuard');
+  const block = keeper.slice(callAt, callAt + 900);
+  assert.match(block, /reserveWei:\s*cfg\.minSignerEthWei/, 'the raw pre-signed guard passes the operator reserve');
+});
+
+test('F4: an armed send rejection writes a refused audit line and a refused attempt row', () => {
+  const keeper = readFileSync('src/keeper.ts', 'utf8');
+  const catchAt = keeper.indexOf("pre-signed send rejected, falling back to simulation");
+  assert.ok(catchAt >= 0, 'the armed rejection catch is in the keeper');
+  const block = keeper.slice(catchAt - 400, catchAt + 800);
+  assert.match(block, /appendAudit\(\{[^}]*event:\s*'refused'[^}]*rule:\s*'armed_send'/, 'the armed rejection is audited as refused');
+  assert.match(block, /fileRefusedAttempt\(best,\s*'armed_send'/, 'the armed rejection files a refused attempt');
+});
+
 test('a dry-run flash attempt with net after L1 fee below zero is written FAILED with an audit', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'execute-dry-flash-'));
   const cwd = process.cwd();
@@ -451,6 +514,11 @@ test('a dry-run direct attempt with net after L1 fee below zero is written FAILE
     process.chdir(cwd);
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('F3/F4/F5: every live wallet-less send refuses and every guard keeps the reserve and logs', () => {
+  const execute = readFileSync('src/execute.ts', 'utf8');
+  assert.match(execute, /if \(send\) throw new Error\('send refused \(wallet\)/, 'actFlash and actDirect refuse a live send with no wallet');
 });
 
 test('every execute writeContract and the keeper raw send run the fresh guard first', () => {

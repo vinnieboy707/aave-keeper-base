@@ -8,7 +8,7 @@
  */
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -175,6 +175,7 @@ describe('only the owner key may call the rescue script', () => {
 interface RescueMockOptions {
   ownerKey?: Hex;
   contractBalances?: Record<string, bigint>;
+  env?: Record<string, string>;
 }
 
 interface ObservedRescue {
@@ -190,6 +191,7 @@ async function runRescue(args: readonly string[], options: RescueMockOptions = {
   rawTransactions: Hex[];
   observed: ObservedRescue[];
   state: { contractBalances: Map<string, bigint>; ownerBalances: Map<string, bigint> };
+  audit: string;
 }> {
   const gas = 100_000n;
   const gasPrice = 1_000_000_000n;
@@ -202,6 +204,8 @@ async function runRescue(args: readonly string[], options: RescueMockOptions = {
   const symbolSelector = toFunctionSelector('symbol()');
   const decimalsSelector = toFunctionSelector('decimals()');
   const balanceOfSelector = toFunctionSelector('balanceOf(address)');
+  const oracleSelector = toFunctionSelector('getAssetPrice(address)');
+  const oracle = chainEntry(1).oracle;
   const word = (address: string): string => address.toLowerCase().replace(/^0x/, '').padStart(64, '0');
   const txHash = `0x${'ab'.repeat(32)}`;
   const blockHash = `0x${'cd'.repeat(32)}`;
@@ -245,7 +249,9 @@ async function runRescue(args: readonly string[], options: RescueMockOptions = {
           const request = params[0] as { to?: string; data?: string } | undefined;
           const to = String(request?.to ?? '').toLowerCase();
           const data = String(request?.data ?? '');
-          if (data.startsWith(ownerSelector)) {
+          if (to === oracle.toLowerCase() && data.startsWith(oracleSelector)) {
+            result = encodeAbiParameters([{ type: 'uint256' }], [3000n * 100_000_000n]);
+          } else if (data.startsWith(ownerSelector)) {
             result = `0x${word(OWNER)}`;
           } else if (data.startsWith(reservesSelector)) {
             result = encodeAbiParameters([{ type: 'address[]' }], [[...TOKENS]]);
@@ -366,8 +372,11 @@ async function runRescue(args: readonly string[], options: RescueMockOptions = {
         RPC_URL: `http://127.0.0.1:${port}`,
         OWNER_KEY: options.ownerKey ?? OWNER_KEY,
         OWNER_ADDRESS: OWNER,
+        AUDIT_LOG: join(root, 'audit.jsonl'),
+        OWNER_GAS_CEILING_USD: '1000',
         HOME: root,
         XDG_CONFIG_HOME: root,
+        ...options.env,
       },
     });
     let stdout = '';
@@ -379,7 +388,9 @@ async function runRescue(args: readonly string[], options: RescueMockOptions = {
       stderr += chunk.toString();
     });
     const status = await new Promise<number | null>((resolveClose) => child.on('close', resolveClose));
-    return { status, stdout, stderr, rawTransactions, observed, state };
+    const auditPath = join(root, 'audit.jsonl');
+    const audit = existsSync(auditPath) ? readFileSync(auditPath, 'utf8') : '';
+    return { status, stdout, stderr, rawTransactions, observed, state, audit };
   } finally {
     server.close();
     rmSync(root, { recursive: true, force: true });
@@ -434,5 +445,19 @@ describe('a confirmed rescue sends full balances to the cold owner', () => {
     assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
     assert.equal(run.rawTransactions.length, 0);
     assert.match(run.stdout, /dry run: nothing signed/);
+  });
+
+  it('refuses a rescue above the owner spend ceiling and writes a refusal audit row (F8, F9)', async () => {
+    const run = await runRescue(['--confirm'], { env: { OWNER_GAS_CEILING_USD: '0.000001' } });
+    assert.equal(run.status, 1, run.stdout);
+    assert.match(run.stderr, /above the OWNER_GAS_CEILING_USD ceiling/);
+    assert.equal(run.rawTransactions.length, 0, 'a call above the spend ceiling must not send');
+    const rows = run.audit
+      .trim()
+      .split('\n')
+      .filter((line) => line !== '')
+      .map((line) => JSON.parse(line) as { event?: string; script?: string });
+    assert.equal(rows[0]?.event, 'refusal');
+    assert.equal(rows[0]?.script, 'rescue-tokens');
   });
 });

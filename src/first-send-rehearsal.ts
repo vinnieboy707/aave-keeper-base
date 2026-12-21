@@ -448,8 +448,8 @@ export async function runFirstSendRehearsal(deps: RehearsalDeps): Promise<number
       // strict: turned into REFUSED FLOOR_POLICY_REFUSED; no margin is assumed
       return refuse(refusal('FLOOR_POLICY_REFUSED', plainError(error)));
     }
-    if (marginUsd8 < 0n) {
-      return refuse(refusal('FLOOR_POLICY_REFUSED', `the policy profit margin cannot be negative (${marginUsd8} USD8)`));
+    if (marginUsd8 <= 0n) {
+      return refuse(refusal('FLOOR_POLICY_REFUSED', `the policy profit margin must be positive (${marginUsd8} USD8)`));
     }
 
     const verdict = profitFloorVerdict({

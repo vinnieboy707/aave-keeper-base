@@ -74,8 +74,8 @@ test('a planned provider becomes the contract provider id, not a name', () => {
     tokenOut: base.asset,
     pool: base.legs[0]!.pool,
     feeBps: 5,
-    minOut: 0n,
-    minProfitUsd: 0n,
+    minOut: 1n,
+    minProfitUsd: 1n,
     deadline: 1_800_000_000n,
   });
   assert.equal(planned.provider, 1);
@@ -129,8 +129,8 @@ test('a Uniswap V4 loan is planned as provider id 14, funded through the PoolMan
     tokenOut: base.asset,
     pool: base.legs[0]!.pool,
     feeBps: 5,
-    minOut: 0n,
-    minProfitUsd: 0n,
+    minOut: 1n,
+    minProfitUsd: 1n,
     deadline: 1n,
   });
   assert.equal(planned.provider, 14);
@@ -148,10 +148,29 @@ test('a kind the universe does not know is refused by name instead of encoded', 
         tokenOut: routeFromFixture().asset,
         pool: routeFromFixture().legs[0]!.pool,
         feeBps: 5,
-        minOut: 0n,
-        minProfitUsd: 0n,
+        minOut: 1n,
+        minProfitUsd: 1n,
         deadline: 1n,
       }),
     /no FlashLiquidator provider id/,
   );
+});
+
+test('a route with zero amount, minOut or minProfitUsd is refused, never encoded', () => {
+  const base = routeFromFixture();
+  const input = {
+    providerKind: 'aave-v3' as const,
+    asset: base.asset,
+    amount: 10n ** 18n,
+    tokenIn: base.legs[0]!.tokenIn,
+    tokenOut: base.asset,
+    pool: base.legs[0]!.pool,
+    feeBps: 5,
+    minOut: 1n,
+    minProfitUsd: 1n,
+    deadline: 1_800_000_000n,
+  };
+  assert.throws(() => singleLegRoute({ ...input, amount: 0n }), /amount must be positive/);
+  assert.throws(() => singleLegRoute({ ...input, minOut: 0n }), /minOut must be positive/);
+  assert.throws(() => singleLegRoute({ ...input, minProfitUsd: 0n }), /minProfitUsd must be positive/);
 });

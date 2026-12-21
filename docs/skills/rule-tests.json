@@ -255,6 +255,31 @@
           "fails": "the owner target changes from 1 bps or 0 disables the on-chain positive-profit guard"
         }
       ]
+    },
+    {
+      "id": "owner-call-spend-ceiling",
+      "policyFile": "AGENTS.md",
+      "covers": "Owner-call spend ceiling (m244b, Chenzo, 2026-12-21).",
+      "tests": [
+        {
+          "file": "tests/allow-paths.test.ts",
+          "name": "defaults OWNER_GAS_CEILING_USD to 1.00 and refuses a bad value loudly",
+          "command": "node --import tsx --test tests/allow-paths.test.ts",
+          "fails": "OWNER_GAS_CEILING_USD defaults to another value or accepts a bad ceiling"
+        },
+        {
+          "file": "tests/allow-paths.test.ts",
+          "name": "refuses an owner call above the ceiling and passes one at or below it",
+          "command": "node --import tsx --test tests/allow-paths.test.ts",
+          "fails": "an owner call cost above OWNER_GAS_CEILING_USD passes the ceiling check"
+        },
+        {
+          "file": "tests/allow-paths.test.ts",
+          "name": "every owner call script enforces the ceiling from the chain oracle",
+          "command": "node --import tsx --test tests/allow-paths.test.ts",
+          "fails": "an owner call script stops checking OWNER_GAS_CEILING_USD"
+        }
+      ]
     }
   ],
   "untested": [

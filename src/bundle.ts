@@ -165,6 +165,13 @@ export function bundleBid(input: {
       reason: `expected net profit ${input.netProfitUsd} USD at ${input.ethUsd} USD per ETH is not a profit`,
     };
   }
+  if (!Number.isFinite(input.floorUsd) || input.floorUsd < 0) {
+    return {
+      ok: false,
+      rule: 'below-floor',
+      reason: `floorUsd ${String(input.floorUsd)} must be a finite, non-negative USD amount`,
+    };
+  }
   const shareUsd = (input.netProfitUsd * shareBps) / 10_000;
   const shareWei = BigInt(Math.floor((shareUsd / input.ethUsd) * 1e18));
   if (shareWei > capWei) {

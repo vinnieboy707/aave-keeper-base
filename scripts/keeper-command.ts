@@ -5,8 +5,8 @@
  *   keeper start                  mainnet dry run (DRY_RUN=true)
  *   keeper stop                   wait for a clean stop and lock release
  *   keeper live                   refuse unless readiness PASS 40/40 and operator funded
- *   keeper rotate-operator        owner step for 0x7e0E…350f, --dry-run optional
- *   keeper allow-paths            owner step for the mainnet paths, --dry-run optional
+ *   keeper rotate-operator        owner step for 0x7e0E…350f; --confirm to send
+ *   keeper allow-paths            owner step for the mainnet paths; --confirm to send
  *   keeper save-owner-keystore    hidden key once → encrypted v3 keystore at mode 600
  *   keeper logs                   last 30 lines of the dry or live log, styled for the phone
  *   keeper help                   commands, daily checks, hints and safety rules
@@ -55,6 +55,7 @@ import {
   liveRefusal,
   ownerCredentialPlan,
   ownerKeystorePath,
+  ownerStepDryRun,
   parseKeeperCommand,
   parseLockPid,
   parseReadiness,
@@ -514,8 +515,8 @@ async function liveCommand(): Promise<void> {
   await launchKeeper('live');
 }
 
-async function ownerChildEnv(): Promise<NodeJS.ProcessEnv> {
-  const env: NodeJS.ProcessEnv = { ...process.env, ...MAINNET_KEEPER_ENV, DRY_RUN: 'true' };
+async function ownerChildEnv(dry: boolean): Promise<NodeJS.ProcessEnv> {
+  const env: NodeJS.ProcessEnv = { ...process.env, ...MAINNET_KEEPER_ENV, DRY_RUN: dry ? 'true' : 'false' };
   const plan = ownerCredentialPlan({
     env: process.env,
     defaultKeystore: ownerKeystorePath(),
@@ -544,9 +545,11 @@ async function ownerChildEnv(): Promise<NodeJS.ProcessEnv> {
   return env;
 }
 
-async function ownerStep(command: 'rotate-operator' | 'allow-paths', dryRun: boolean): Promise<number> {
-  const env = await ownerChildEnv();
-  const suffix = dryRun ? ' — dry run, signs nothing' : '';
+async function ownerStep(command: 'rotate-operator' | 'allow-paths', requestedDryRun: boolean): Promise<number> {
+  // No --confirm is a dry run, and DRY_RUN=true wins over --confirm.
+  const dry = ownerStepDryRun({ confirm: !requestedDryRun, forcedDryRun: requestedDryRun, env: process.env });
+  const env = await ownerChildEnv(dry);
+  const suffix = dry ? ' — dry run, signs nothing' : '';
   if (command === 'rotate-operator') {
     console.log(styleText(`owner step: rotate the contract operator to ${ROTATION_OPERATOR}${suffix}`, 'info', COLOR));
     const result = spawnSync(
@@ -557,7 +560,7 @@ async function ownerStep(command: 'rotate-operator' | 'allow-paths', dryRun: boo
         'scripts/set-operator.ts',
         '--address',
         ROTATION_OPERATOR,
-        ...(dryRun ? ['--dry-run'] : []),
+        ...(dry ? ['--dry-run'] : ['--confirm']),
       ],
       { cwd: ROOT, env, stdio: 'inherit' },
     );
@@ -566,7 +569,7 @@ async function ownerStep(command: 'rotate-operator' | 'allow-paths', dryRun: boo
   console.log(styleText(`owner step: allow every mainnet swap path${suffix}`, 'info', COLOR));
   const result = spawnSync(
     NODE,
-    ['--import', 'tsx', 'scripts/allow-paths.ts', ...(dryRun ? ['--dry-run'] : [])],
+    ['--import', 'tsx', 'scripts/allow-paths.ts', ...(dry ? ['--dry-run'] : ['--confirm'])],
     { cwd: ROOT, env, stdio: 'inherit' },
   );
   return result.status ?? 1;

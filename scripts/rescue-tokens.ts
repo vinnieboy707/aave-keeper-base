@@ -29,8 +29,15 @@ import {
   http,
 } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import { erc20Abi, poolAbi } from '../src/abi.js';
-import { chainRefusal, gasRefusal, keyRefusals } from '../src/allow-paths.js';
+import { erc20Abi, oracleAbi, poolAbi } from '../src/abi.js';
+import {
+  chainRefusal,
+  gasRefusal,
+  keyRefusals,
+  ownerGasCeilingUsd,
+  ownerSpendRefusal,
+  recordScriptRefusal,
+} from '../src/allow-paths.js';
 import { chainEntry } from '../src/chains.js';
 import { readTokenSymbol, tokenSymbolBytes32Abi } from '../src/chain-paths.js';
 import { loadConfig, privateKeyFromEnv } from '../src/config.js';
@@ -169,6 +176,16 @@ async function main(): Promise<void> {
   console.log('cost         :', `${formatEther(cost)} ETH`);
   console.log('owner balance:', `${formatEther(balance)} ETH`);
 
+  const ceilingUsd = ownerGasCeilingUsd();
+  // strict: an unread ETH price is refused below, never priced at zero
+  const ethUsdRaw = await client
+    .readContract({ address: entry.oracle, abi: oracleAbi, functionName: 'getAssetPrice', args: [entry.weth] })
+    .catch(() => undefined); // strict: an unread ETH price is refused below, never priced at zero
+  const ethUsd = ethUsdRaw === undefined ? undefined : Number(ethUsdRaw) / 1e8;
+  console.log('spend cap    :', `$${ceilingUsd.toFixed(2)} USD (OWNER_GAS_CEILING_USD)`);
+  const ceilingRefusal = ownerSpendRefusal({ costEth: Number(cost) / 1e18, ethUsd, ceilingUsd });
+  if (ceilingRefusal !== undefined) throw new Error(ceilingRefusal);
+
   const short = gasRefusal({ balanceWei: balance, costWei: cost, chainName: entry.name });
   if (short !== undefined) throw new Error(`${short} Nothing was signed.`);
 
@@ -223,6 +240,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((err: unknown) => {
-  console.error('rescue-tokens failed:', err instanceof Error ? err.message : String(err));
+  console.error('rescue-tokens failed:', recordScriptRefusal('rescue-tokens', err));
   process.exitCode = 1;
 });

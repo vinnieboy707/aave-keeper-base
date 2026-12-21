@@ -224,6 +224,7 @@ async function actFlash(
   const quoteTime = new Date().toISOString();
 
   if (wallet === undefined) {
+    if (send) throw new Error('send refused (wallet): no signer key, nothing was signed');
     log.info('[dry run] no PRIVATE_KEY set, so the flash call has no sender to simulate from');
     return undefined;
   }
@@ -305,6 +306,7 @@ async function actFlash(
     signer: wallet.account.address,
     payloadNonce: nonce,
     gasCostWei: cfg.gasLimit * priced.maxFeePerGas,
+    reserveWei: cfg.minSignerEthWei,
     simulate: async () => {
       const answer = await client.call({ account: wallet.account, to: target, data: liquidateData(params) });
       return answer.data ?? '0x';
@@ -344,6 +346,7 @@ async function actDirect(
 ): Promise<ActResult | undefined> {
   const quoteTime = new Date().toISOString();
   if (wallet === undefined) {
+    if (send) throw new Error('send refused (wallet): no signer key, nothing was signed');
     log.info('[dry run] no PRIVATE_KEY set, so the call has no sender to simulate from');
     return undefined;
   }
@@ -420,6 +423,7 @@ async function actDirect(
         // approve and the swap after it, both at cfg.gasLimit and the bid's max
         // fee. A wallet that can pay only one is refused before the approve.
         gasCostWei: cfg.gasLimit * priced.maxFeePerGas * 2n,
+        reserveWei: cfg.minSignerEthWei,
         simulate: async () => {
           const answer = await client.call({
             account: wallet.account,
@@ -478,6 +482,7 @@ async function actDirect(
     signer: wallet.account.address,
     payloadNonce: nonce,
     gasCostWei: cfg.gasLimit * requirePricedBid(bid).maxFeePerGas,
+    reserveWei: cfg.minSignerEthWei,
     simulate: async () => {
       const answer = await client.call({
         account: wallet.account,

@@ -12,6 +12,7 @@ It stays the place for that detail; this file lists releases.
 ## [Unreleased]
 
 ### Fixed
+- Refusal guards from the m244 audit (F1-F18): zero profit floor or zero dollar margin is a hard refusal in policy load, env override, keeper startup and refresh, and setProfitFloor; live sends with no signer key throw; armed rejections write an audit and refused attempt row; every pre-send guard keeps the operator gas reserve and MIN_SIGNER_ETH 0 is refused; bundle caps and floor inputs are checked on the full bundle spend; owner scripts require --confirm, honour DRY_RUN=true, write a refusal audit row, follow CHAIN_ID and refuse a zero sweep reserve; executor, route planner, encoder, fork and rehearsal refuse missing caps, zero gas price and zero values. New DERIVED `OWNER_GAS_CEILING_USD` (default 1.00 USD) caps each owner call; see `docs/audit/refusal-guards-fixes-2026-12-21.md`.
 - Kit 1.0.4: the pre-push hook checks only the commits a push brings, so merging main into a branch no longer blocks the push.
 - Fixed the nine baseline keeper test failures and closed the 17 untiered criticality entries and the `docs/WATCH-NEAR.md` link gap.
 

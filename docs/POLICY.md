@@ -302,6 +302,19 @@ applies to `scripts/set-operator.ts`, `scripts/allow-paths.ts` and
 `scripts/deploy.ts`, through `src/send-fees.ts`. No address, role, allowance or
 amount is changed by this rule.
 
+## Owner-call spend ceiling
+
+`OWNER_GAS_CEILING_USD` (default `1.00` USD) is the one named spend ceiling for
+owner calls in `scripts/set-min-profit-bps.ts`, `scripts/set-operator.ts`,
+`scripts/allow-paths.ts`, `scripts/rescue-tokens.ts` and `scripts/sweep.ts`. It is
+marked **DERIVED**: the default is a review choice, not a measured chain value,
+and Chenzo can change it in the env. Each script prices the estimated call cost
+at the pinned max fee in USD from the chain's oracle and refuses when the cost
+is above the ceiling or when the ETH price cannot be read. A non-finite or
+non-positive `OWNER_GAS_CEILING_USD` is refused loudly. Owner scripts also
+require `--confirm` to send; without it they are a dry run, and `DRY_RUN=true`
+wins over `--confirm`.
+
 ## Minimum signer balance
 
 `MIN_SIGNER_ETH` (default `0.005`) is the gas budget the keeper must hold. It is

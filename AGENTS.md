@@ -72,6 +72,10 @@ This repo holds a money path and keeper code. The long form of each rule is in
   `CHAIN_ID=1 npm run set:min-profit-bps -- --confirm`; it refuses any sender
   that is not the cold owner, requires chain 1, checks the contract checksum and
   prints the plan first. No owner send has been made.
+- **Owner-call spend ceiling (m244b, Chenzo, 2026-12-21).** `OWNER_GAS_CEILING_USD`,
+  default `1.00` USD (DERIVED), is the one named spend ceiling for each owner
+  call; a call whose estimated gas cost in USD is above it is refused, and a
+  missing ETH price is refused too. **Chenzo can change this value** in the env.
 
 | If you are about to | Read this first |
 | --- | --- |

@@ -8,7 +8,7 @@
  */
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -36,6 +36,7 @@ interface SetOperatorMock {
   baseFee?: bigint;
   tip?: bigint;
   balance?: bigint;
+  env?: Record<string, string>;
 }
 
 async function runSetOperator(args: readonly string[], mock: SetOperatorMock = {}): Promise<{
@@ -44,6 +45,7 @@ async function runSetOperator(args: readonly string[], mock: SetOperatorMock = {
   stderr: string;
   calls: { method: string }[];
   rawTransactions: Hex[];
+  audit: string;
 }> {
   const gas = 1_000_000n;
   const gasPrice = mock.gasPrice ?? 1_000_000_000n;
@@ -51,9 +53,11 @@ async function runSetOperator(args: readonly string[], mock: SetOperatorMock = {
   const tip = mock.tip ?? 1n;
   const balance = mock.balance ?? 1_000_000_000_000_000_000n;
   const hex = (value: bigint): string => `0x${value.toString(16)}`;
-  const contract = chainEntry(1).flashLiquidator;
+  const entry = chainEntry(1);
+  const contract = entry.flashLiquidator;
   const ownerSelector = toFunctionSelector('owner()');
   const operatorSelector = toFunctionSelector('operator()');
+  const oracleSelector = toFunctionSelector('getAssetPrice(address)');
   const word = (address: string): string => address.toLowerCase().replace(/^0x/, '').padStart(64, '0');
   const txHash = `0x${'ab'.repeat(32)}`;
   const blockHash = `0x${'cd'.repeat(32)}`;
@@ -79,7 +83,8 @@ async function runSetOperator(args: readonly string[], mock: SetOperatorMock = {
           break;
         case 'eth_call': {
           const data = String((params[0] as { data?: string } | undefined)?.data ?? '');
-          if (data.startsWith(ownerSelector)) result = `0x${word(OWNER)}`;
+          if (data.startsWith(oracleSelector)) result = `0x${(3000n * 100_000_000n).toString(16).padStart(64, '0')}`;
+          else if (data.startsWith(ownerSelector)) result = `0x${word(OWNER)}`;
           else if (data.startsWith(operatorSelector)) result = `0x${word(OPERATOR)}`;
           break;
         }
@@ -173,9 +178,12 @@ async function runSetOperator(args: readonly string[], mock: SetOperatorMock = {
         RPC_URL: `http://127.0.0.1:${port}`,
         OWNER_KEY,
         OWNER_ADDRESS: OWNER,
-        DRY_RUN: 'true',
+        DRY_RUN: 'false',
+        AUDIT_LOG: join(root, 'audit.jsonl'),
+        OWNER_GAS_CEILING_USD: '1000',
         HOME: root,
         XDG_CONFIG_HOME: root,
+        ...mock.env,
       },
     });
     let stdout = '';
@@ -187,7 +195,9 @@ async function runSetOperator(args: readonly string[], mock: SetOperatorMock = {
       stderr += chunk.toString();
     });
     const status = await new Promise<number | null>((resolveClose) => child.on('close', resolveClose));
-    return { status, stdout, stderr, calls, rawTransactions };
+    const auditPath = join(root, 'audit.jsonl');
+    const audit = existsSync(auditPath) ? readFileSync(auditPath, 'utf8') : '';
+    return { status, stdout, stderr, calls, rawTransactions, audit };
   } finally {
     server.close();
     rmSync(root, { recursive: true, force: true });
@@ -196,10 +206,17 @@ async function runSetOperator(args: readonly string[], mock: SetOperatorMock = {
 
 describe('only the owner may rotate the operator', () => {
   it('refuses an operator key, and says which address it controls', () => {
-    const refusals = keyRefusals({ signer: OPERATOR, onChainOwner: OWNER, configuredOwner: OWNER, source: 'OWNER_KEY' });
+    const refusals = keyRefusals({
+      signer: OPERATOR,
+      onChainOwner: OWNER,
+      configuredOwner: OWNER,
+      source: 'OWNER_KEY',
+      action: 'setOperator',
+    });
     assert.equal(refusals.length, 2);
     assert.match(refusals[0] ?? '', /refusing to sign: the key \(OWNER_KEY\) controls/);
-    assert.match(refusals[0] ?? '', /setPathAllowed is owner-only/);
+    assert.match(refusals[0] ?? '', /setOperator is owner-only/);
+    assert.match(readFileSync('scripts/set-operator.ts', 'utf8'), /action: 'setOperator'/, 'the rotation script must name setOperator in its key refusal');
   });
 
   it('accepts the owner key', () => {
@@ -272,7 +289,7 @@ describe('the dry run stops before the read back and the real run still checks i
   it('a dry run that passed all reads exits 0 without claiming the rotation failed', async () => {
     const run = await runSetOperator(['--address', NEW_OPERATOR, '--dry-run']);
     assert.equal(run.status, 0, run.stderr);
-    assert.match(run.stdout, /dry run: nothing signed\. Drop --dry-run to rotate\./);
+    assert.match(run.stdout, /dry run: nothing signed\. Re-run with --confirm to rotate\./);
     assert.doesNotMatch(run.stdout, /readback\s*:/);
     assert.doesNotMatch(run.stderr, /the rotation did not take/);
     assert.equal(
@@ -283,7 +300,7 @@ describe('the dry run stops before the read back and the real run still checks i
   });
 
   it('a real run whose operator() does not change exits 1 and says so', async () => {
-    const run = await runSetOperator(['--address', NEW_OPERATOR]);
+    const run = await runSetOperator(['--address', NEW_OPERATOR, '--confirm']);
     assert.equal(run.status, 1, run.stdout);
     assert.match(run.stdout, /readback\s*:\s*operator\(\) =/);
     assert.match(run.stderr, /the rotation did not take/);
@@ -300,7 +317,7 @@ describe('the rotation prices and sends at one pinned fee', () => {
     // The balance covers 2x the old gas price cost but not the pinned max fee.
     const gasPrice = 1_000_000_000n;
     const balance = 1_000_000n * gasPrice * 2n;
-    const run = await runSetOperator(['--address', NEW_OPERATOR], {
+    const run = await runSetOperator(['--address', NEW_OPERATOR, '--confirm'], {
       gasPrice,
       baseFee: 100_000_000_000n,
       tip: 1n,
@@ -315,7 +332,7 @@ describe('the rotation prices and sends at one pinned fee', () => {
   });
 
   it('the real send carries the estimated maxFeePerGas and maxPriorityFeePerGas', async () => {
-    const run = await runSetOperator(['--address', NEW_OPERATOR], {
+    const run = await runSetOperator(['--address', NEW_OPERATOR, '--confirm'], {
       gasPrice: 1_000_000_000n,
       baseFee: 1_000_000_000n,
       tip: 7n,
@@ -331,6 +348,32 @@ describe('the rotation prices and sends at one pinned fee', () => {
 });
 
 describe('the rotation script reads no operator key', () => {
+  it('defaults to dry, sends only with --confirm, honours DRY_RUN=true and refuses above the ceiling (F8, F9, F10)', async () => {
+    const noConfirm = await runSetOperator(['--address', NEW_OPERATOR], { env: { DRY_RUN: 'false' } });
+    assert.equal(noConfirm.status, 0, noConfirm.stderr);
+    assert.equal(noConfirm.rawTransactions.length, 0, 'no --confirm must send nothing');
+    assert.match(noConfirm.stdout, /dry run: nothing signed/);
+
+    const dryEnv = await runSetOperator(['--address', NEW_OPERATOR, '--confirm'], { env: { DRY_RUN: 'true' } });
+    assert.equal(dryEnv.status, 0, dryEnv.stderr);
+    assert.equal(dryEnv.rawTransactions.length, 0, 'DRY_RUN=true must win over --confirm');
+    assert.match(dryEnv.stdout, /dry run: nothing signed/);
+
+    const overCeiling = await runSetOperator(['--address', NEW_OPERATOR, '--confirm'], {
+      env: { DRY_RUN: 'false', OWNER_GAS_CEILING_USD: '0.001' },
+    });
+    assert.equal(overCeiling.status, 1, overCeiling.stdout);
+    assert.match(overCeiling.stderr, /above the OWNER_GAS_CEILING_USD ceiling/);
+    assert.equal(overCeiling.rawTransactions.length, 0, 'a call above the spend ceiling must not send');
+    const rows = overCeiling.audit
+      .trim()
+      .split('\n')
+      .filter((line) => line !== '')
+      .map((line) => JSON.parse(line) as { event?: string; script?: string });
+    assert.equal(rows[0]?.event, 'refusal', 'a script refusal must write an audit row');
+    assert.equal(rows[0]?.script, 'set-operator');
+  });
+
   it('name only owner sources, and never PRIVATE_KEY or DEPLOY_KEY', () => {
     const script = readFileSync('scripts/set-operator.ts', 'utf8');
     for (const forbidden of ['process.env.PRIVATE_KEY', 'process.env.DEPLOY_KEY', 'resolveSigner(']) {

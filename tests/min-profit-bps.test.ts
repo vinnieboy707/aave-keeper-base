@@ -9,7 +9,7 @@
  */
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -24,6 +24,7 @@ import {
 } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { keyRefusals } from '../src/allow-paths.js';
+import { chainEntry } from '../src/chains.js';
 import {
   COLD_OWNER,
   floorChangeRefusals,
@@ -119,6 +120,7 @@ async function runFloorChange(
   stderr: string;
   rawTransactions: Hex[];
   sentBps: bigint[];
+  audit: string;
 }> {
   const gas = 50_000n;
   const gasPrice = 1_000_000_000n;
@@ -128,6 +130,8 @@ async function runFloorChange(
   const hex = (value: bigint): string => `0x${value.toString(16)}`;
   const ownerSelector = toFunctionSelector('owner()');
   const floorSelector = toFunctionSelector('minProfitBps()');
+  const oracleSelector = toFunctionSelector('getAssetPrice(address)');
+  const oracle = chainEntry(1).oracle;
   const word = (address: string): string => address.toLowerCase().replace(/^0x/, '').padStart(64, '0');
   const uint = (value: bigint): string => `0x${value.toString(16).padStart(64, '0')}`;
   const txHash = `0x${'ab'.repeat(32)}`;
@@ -153,8 +157,11 @@ async function runFloorChange(
           result = String(params[0]).toLowerCase() === MIN_PROFIT_BPS_CONTRACT.toLowerCase() ? '0x6000' : '0x';
           break;
         case 'eth_call': {
-          const data = String((params[0] as { data?: string } | undefined)?.data ?? '');
-          if (data.startsWith(ownerSelector)) result = `0x${word(options.onChainOwner ?? COLD_OWNER)}`;
+          const request = params[0] as { to?: string; data?: string } | undefined;
+          const data = String(request?.data ?? '');
+          if (String(request?.to ?? '').toLowerCase() === oracle.toLowerCase() && data.startsWith(oracleSelector)) {
+            result = uint(3000n * 100_000_000n);
+          } else if (data.startsWith(ownerSelector)) result = `0x${word(options.onChainOwner ?? COLD_OWNER)}`;
           else if (data.startsWith(floorSelector)) result = uint(floorBps);
           break;
         }
@@ -259,6 +266,8 @@ async function runFloorChange(
         OWNER_KEY: options.ownerKey ?? OWNER_KEY,
         OWNER_ADDRESS: '',
         DRY_RUN: 'true',
+        AUDIT_LOG: join(root, 'audit.jsonl'),
+        OWNER_GAS_CEILING_USD: '1000',
         HOME: root,
         XDG_CONFIG_HOME: root,
         ...options.env,
@@ -273,7 +282,9 @@ async function runFloorChange(
       stderr += chunk.toString();
     });
     const status = await new Promise<number | null>((resolveClose) => child.on('close', resolveClose));
-    return { status, stdout, stderr, rawTransactions, sentBps };
+    const auditPath = join(root, 'audit.jsonl');
+    const audit = existsSync(auditPath) ? readFileSync(auditPath, 'utf8') : '';
+    return { status, stdout, stderr, rawTransactions, sentBps, audit };
   } finally {
     server.close();
     rmSync(root, { recursive: true, force: true });
@@ -324,6 +335,31 @@ describe('the owner script refuses everything that is not the cold owner on chai
     assert.match(run.stderr, /refusing to sign: the key \(OWNER_KEY\) controls/);
     assert.match(run.stderr, /setMinProfitBps is owner-only/);
     assert.equal(run.rawTransactions.length, 0);
+  });
+
+  it('writes a refusal audit row for chain and key refusals (F9)', async () => {
+    const wrongKey = await runFloorChange(['--confirm'], { ownerKey: OPERATOR_KEY });
+    assert.equal(wrongKey.status, 1, wrongKey.stdout);
+    assert.equal(wrongKey.rawTransactions.length, 0);
+    const keyRows = wrongKey.audit
+      .trim()
+      .split('\n')
+      .filter((line) => line !== '')
+      .map((line) => JSON.parse(line) as { event?: string; script?: string; error?: string });
+    assert.equal(keyRows[0]?.event, 'refusal');
+    assert.equal(keyRows[0]?.script, 'set-min-profit-bps');
+    assert.match(keyRows[0]?.error ?? '', /owner-only/);
+
+    const wrongChain = await runFloorChange(['--confirm'], { env: { CHAIN_ID: '8453' } });
+    assert.equal(wrongChain.status, 1);
+    const chainRows = wrongChain.audit
+      .trim()
+      .split('\n')
+      .filter((line) => line !== '')
+      .map((line) => JSON.parse(line) as { event?: string; script?: string; error?: string });
+    assert.equal(chainRows[0]?.event, 'refusal');
+    assert.equal(chainRows[0]?.script, 'set-min-profit-bps');
+    assert.match(chainRows[0]?.error ?? '', /requires CHAIN_ID=1/);
   });
 
   it('names only owner sources and never reads an operator key', () => {

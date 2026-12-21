@@ -457,6 +457,14 @@ const REFUSALS: RefusalCase[] = [
     forbidsText: ['gas cost:', 'bonus:', 'floor:', 'net:'],
   },
   {
+    name: 'FLOOR_POLICY_REFUSED when the margin is zero',
+    breakInput: (input) => {
+      input.minProfitOverGasUsd8 = '0';
+    },
+    expectedCode: 'FLOOR_POLICY_REFUSED',
+    forbidsText: ['gas cost:', 'bonus:', 'floor:', 'net:'],
+  },
+  {
     name: 'NET_BELOW_FLOOR',
     breakInput: (input) => {
       input.outcome.gasCostUsd8 = '100000000';

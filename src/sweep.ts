@@ -85,6 +85,15 @@ export function planSweep(input: {
   return { tokens, ethWei, notes };
 }
 
+/** Refuses a sweep gas reserve that is zero or negative: the keeper must keep ETH for gas. */
+export function sweepKeepRefusal(input: { keepWei: bigint }): string | undefined {
+  if (input.keepWei > 0n) return undefined;
+  return (
+    `refusing to sweep: the gas reserve must be greater than 0 wei, got ${input.keepWei} wei ` +
+    '(--keep / SWEEP_KEEP_ETH 0 would leave the keeper with no ETH). Nothing was signed.'
+  );
+}
+
 /**
  * Gas money check for a sweep.
  *

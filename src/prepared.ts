@@ -98,11 +98,17 @@ export type ArmVerdict = { ok: true } | { ok: false; rule: string; reason: strin
  * the independent floor the payout reconciliation compares the receipt against.
  */
 export function minProfitUnits(policy: Policy, opp: Opportunity): bigint {
+  if (!(policy.minProfitOverGasUsd > 0)) {
+    throw new Error('minProfitUnits refused: policy.minProfitOverGasUsd must be greater than 0');
+  }
   const floorUsd = requiredNetProfitUsd(
     opp.gasUsd + (opp.l1FeeUsd ?? 0),
     policy.minProfitOverGasUsd,
   );
-  if (floorUsd <= 0 || opp.debtToCoverUsd <= 0) return 0n;
+  if (floorUsd <= 0) {
+    throw new Error('minProfitUnits refused: the profit floor is zero');
+  }
+  if (opp.debtToCoverUsd <= 0) return 0n;
   const bps = BigInt(Math.ceil((floorUsd / opp.debtToCoverUsd) * 10_000));
   return (opp.debtToCover * bps) / 10_000n;
 }

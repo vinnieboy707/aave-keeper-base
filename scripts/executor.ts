@@ -22,6 +22,7 @@ import {
   type ExecutorRpc,
   type ExecutionRequest,
 } from '../src/executor.js';
+import { appendAudit } from '../src/policy.js';
 import { RpcPool, RpcRevertError } from '../src/rpc-pool.js';
 
 const RECORD_PATH = 'data/executor-deployment.json';
@@ -132,6 +133,7 @@ async function main(): Promise<void> {
       console.log(`  ${key}: ${typeof value === 'string' ? value : JSON.stringify(value)}`);
     }
     console.log(`host that answered: ${pool.lastHost ?? 'no host'}`);
+    appendAudit({ event: 'refusal', script: 'scripts/executor.ts', error: `${result.code}: ${result.message}` });
     process.exitCode = 1;
     return;
   }
@@ -162,5 +164,6 @@ async function main(): Promise<void> {
 main().catch((err: unknown) => {
   const message = err instanceof Error ? err.message.split('\n')[0] : String(err);
   console.error(`executor: stopped at ${pool.lastHost ?? 'no host'}: ${message}`);
+  appendAudit({ event: 'refusal', script: 'scripts/executor.ts', error: message });
   process.exitCode = 1;
 });

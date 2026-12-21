@@ -25,7 +25,14 @@ import {
 } from 'viem';
 import type { Address } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import { gasRefusal, keyRefusals } from '../src/allow-paths.js';
+import { oracleAbi } from '../src/abi.js';
+import {
+  gasRefusal,
+  keyRefusals,
+  ownerGasCeilingUsd,
+  ownerSpendRefusal,
+  recordScriptRefusal,
+} from '../src/allow-paths.js';
 import { chainEntry } from '../src/chains.js';
 import { loadConfig, privateKeyFromEnv } from '../src/config.js';
 import { readHiddenLine } from '../src/hidden-input.js';
@@ -170,6 +177,16 @@ async function main(): Promise<void> {
   console.log('owner balance:', `${formatEther(balance)} ETH`);
   console.log(`\nplan         : send one transaction to ${checkedContract} calling setMinProfitBps(${TARGET_MIN_PROFIT_BPS}) from ${account.address}`);
 
+  const ceilingUsd = ownerGasCeilingUsd();
+  // strict: an unread ETH price is refused below, never priced at zero
+  const ethUsdRaw = await client
+    .readContract({ address: entry.oracle, abi: oracleAbi, functionName: 'getAssetPrice', args: [entry.weth] })
+    .catch(() => undefined); // strict: an unread ETH price is refused below, never priced at zero
+  const ethUsd = ethUsdRaw === undefined ? undefined : Number(ethUsdRaw) / 1e8;
+  console.log('spend cap    :', `$${ceilingUsd.toFixed(2)} USD (OWNER_GAS_CEILING_USD)`);
+  const ceilingRefusal = ownerSpendRefusal({ costEth: Number(cost) / 1e18, ethUsd, ceilingUsd });
+  if (ceilingRefusal !== undefined) throw new Error(ceilingRefusal);
+
   const short = gasRefusal({ balanceWei: balance, costWei: cost, chainName: entry.name });
   if (short !== undefined) throw new Error(`${short} Nothing was signed.`);
 
@@ -203,6 +220,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((err: unknown) => {
-  console.error('set-min-profit-bps failed:', err instanceof Error ? err.message : String(err));
+  console.error('set-min-profit-bps failed:', recordScriptRefusal('set-min-profit-bps', err));
   process.exitCode = 1;
 });

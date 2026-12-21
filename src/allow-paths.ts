@@ -15,6 +15,78 @@
  *    pending send before the first one is signed.
  */
 import type { Address } from 'viem';
+import { redactSecrets } from './logger.js';
+import { AUDIT_PATH, appendAudit } from './policy.js';
+
+/** Named ceiling for one owner call's estimated gas cost, in USD. DERIVED. */
+export const DEFAULT_OWNER_GAS_CEILING_USD = 1.0;
+
+/**
+ * The named owner-call spend ceiling, read from OWNER_GAS_CEILING_USD (default
+ * 1.00 USD). A blank value takes the default; a non-finite or non-positive value
+ * is refused loudly so the ceiling is never silently zero or absent.
+ */
+export function ownerGasCeilingUsd(raw: string | undefined = process.env.OWNER_GAS_CEILING_USD): number {
+  const text = raw?.trim();
+  if (text === undefined || text === '') return DEFAULT_OWNER_GAS_CEILING_USD;
+  const value = Number(text);
+  if (!Number.isFinite(value) || value <= 0) {
+    throw new Error(`OWNER_GAS_CEILING_USD must be a positive finite USD amount, got "${text}"`);
+  }
+  return value;
+}
+
+/** Refuses an owner call whose estimated gas cost in USD is above the ceiling. */
+export function ownerSpendRefusal(input: {
+  costEth: number;
+  ethUsd: number | undefined;
+  ceilingUsd: number;
+}): string | undefined {
+  if (!Number.isFinite(input.costEth) || input.costEth < 0) {
+    return `refusing to sign: the estimated owner call cost ${String(input.costEth)} ETH is not a usable amount. Nothing was signed.`;
+  }
+  if (!Number.isFinite(input.ceilingUsd) || input.ceilingUsd <= 0) {
+    return 'refusing to sign: OWNER_GAS_CEILING_USD must be a positive finite USD amount. Nothing was signed.';
+  }
+  if (input.ethUsd === undefined || !Number.isFinite(input.ethUsd) || input.ethUsd <= 0) {
+    return (
+      'refusing to sign: the ETH price could not be read, so the owner call cost in USD is unproven; ' +
+      'the spend ceiling cannot be checked. Nothing was signed.'
+    );
+  }
+  const costUsd = input.costEth * input.ethUsd;
+  if (costUsd > input.ceilingUsd) {
+    return (
+      `refusing to sign: the estimated owner call cost is $${costUsd.toFixed(4)} USD, above the ` +
+      `OWNER_GAS_CEILING_USD ceiling of $${input.ceilingUsd.toFixed(2)} USD. Nothing was signed.`
+    );
+  }
+  return undefined;
+}
+
+/**
+ * Whether an owner call is a dry run. A send needs --confirm, --dry-run always
+ * forces dry, and DRY_RUN=true wins over --confirm. DRY_RUN=false alone never
+ * sends without --confirm.
+ */
+export function ownerCallDryRun(input: { argv: readonly string[]; env: NodeJS.ProcessEnv }): boolean {
+  const confirmed = input.argv.includes('--confirm');
+  const forcedDry = input.argv.includes('--dry-run');
+  const env = input.env.DRY_RUN?.trim().toLowerCase();
+  const dryEnv = env === '1' || env === 'true' || env === 'yes' || env === 'on';
+  return !confirmed || forcedDry || dryEnv;
+}
+
+/**
+ * Records one script refusal in the hash-chained audit log and returns the
+ * redacted message. An audit write failure throws rather than being swallowed.
+ */
+export function recordScriptRefusal(script: string, err: unknown, file: string = AUDIT_PATH): string {
+  const raw = err instanceof Error ? err.message : String(err);
+  const message = redactSecrets(raw);
+  appendAudit({ event: 'refusal', script, error: message }, file);
+  return message;
+}
 
 /** The fee a label names, in hundredths of a bip. */
 const FEES: Record<string, number> = { '0.01%': 100, '0.05%': 500, '0.3%': 3000, '1%': 10000 };

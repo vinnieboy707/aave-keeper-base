@@ -162,6 +162,37 @@ test('destination_not_allowed: a checksummed address off the allowlist is refuse
   assert.match(message, new RegExp(OPERATOR));
 });
 
+test('invalid cap: a zero or negative per-trade cap is refused instead of passing every amount', async () => {
+  for (const maxTradeUsd of [0n, -1n]) {
+    const result = await planExecution(request({ maxTradeUsd }), stub().rpc);
+    assert.equal(result.ok, false);
+    assert.equal(result.ok === false ? result.code : '', 'over_cap');
+    assert.match(result.ok === false ? result.message : '', /per-trade cap is missing or not positive/);
+  }
+});
+
+test('zero gas price: eth_gasPrice 0 is refused instead of passing the balance check', async () => {
+  const { rpc } = stub({ gasPrice: async () => 0n });
+  const result = await planExecution(request(), rpc);
+  assert.equal(result.ok, false);
+  assert.equal(result.ok === false ? result.code : '', 'insufficient_gas');
+  assert.match(result.ok === false ? result.message : '', /eth_gasPrice returned 0/);
+  assert.equal(result.ok === false ? result.detail.gasPriceWei : undefined, '0');
+});
+
+test('the executor script writes a refusal audit row for printed refusals and for a thrown stop', () => {
+  const source = readFileSync(new URL('../scripts/executor.ts', import.meta.url), 'utf8');
+  assert.ok(source.includes("import { appendAudit } from '../src/policy.js';"), 'scripts/executor.ts must import appendAudit');
+  assert.ok(
+    source.includes("appendAudit({ event: 'refusal', script: 'scripts/executor.ts', error: `${result.code}: ${result.message}` });"),
+    'the printed refusal branch must write an audit row',
+  );
+  assert.ok(
+    source.includes("appendAudit({ event: 'refusal', script: 'scripts/executor.ts', error: message });"),
+    'the caught stop must write an audit row',
+  );
+});
+
 test('insufficient_gas: a zero balance is refused with wei and USD on both sides', async () => {
   const result = await planExecution(request(), stub({ balance: async () => 0n }).rpc);
 

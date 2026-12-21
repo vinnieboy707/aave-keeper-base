@@ -54,7 +54,11 @@ describe('the mainnet fork rehearsal', () => {
       "if (ownerAfter - ownerBefore !== event.profit)",
       "if (contractAfter !== 0n)",
       "if (event.profit === 0n)",
-      "if (netProfitUsd <= 0n) fail(",
+      "import { loadPolicy } from '../src/policy.js';",
+      "const policy = loadPolicy();",
+      "const marginUsd8 = BigInt(Math.round(policy.minProfitOverGasUsd * 100_000_000));",
+      "if (netProfitUsd < gasUsd + marginUsd8) {",
+      "fail(`the liquidation net after gas is below the floor: net $${usd(netProfitUsd)} < gas $${usd(gasUsd)} + margin $${usd(marginUsd8)}`);",
       "if (receipt.status !== 'success')",
       "if (pathAllowed !== true)",
     ]) {

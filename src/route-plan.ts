@@ -93,6 +93,13 @@ export function costGate(input: CostInput): CostVerdict {
   const floorMarginBps = input.bonusBps - input.swapFeeBps - input.slippageBps - input.floorBps;
   const rejections: RouteRejection[] = [];
 
+  if (!Number.isFinite(input.floorBps) || input.floorBps < 0) {
+    rejections.push({
+      stage: 'gate',
+      rule: 'floor-bps-invalid',
+      detail: `the contract floor ${String(input.floorBps)} bps is not a finite non-negative number; refusing to price the route`,
+    });
+  }
   if (floorMarginBps < 0) {
     rejections.push({
       stage: 'gate',
@@ -169,6 +176,14 @@ export function planRoutes(input: PlanInput): RoutePlan {
   const { universe, request, amountWei, pools } = input;
   const rejected: RoutePlan['rejected'] = [];
 
+  if (!Number.isFinite(input.maxGasUsd) || input.maxGasUsd <= 0) {
+    rejected.push({
+      stage: 'gate',
+      rule: 'gas-cap-invalid',
+      detail: `the per-trade gas cap ${String(input.maxGasUsd)} USD is not a positive finite number`,
+    });
+    return { routes: [], rejected, providerRejections: [] };
+  }
   if (input.request.gasUsd > input.maxGasUsd) {
     rejected.push({
       stage: 'gate',

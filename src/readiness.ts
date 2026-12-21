@@ -113,8 +113,8 @@ export function profitFloorWiring(input: {
   configuredBps: number;
   fromEnv: boolean;
 }): ProfitFloorWiring {
-  if (!Number.isInteger(input.chainBps) || input.chainBps < 0) {
-    throw new Error(`on-chain minProfitBps must be a non-negative integer, got ${input.chainBps}`);
+  if (!Number.isInteger(input.chainBps) || input.chainBps < 1) {
+    throw new Error(`on-chain minProfitBps must be at least 1; a zero floor is refused, got ${input.chainBps}`);
   }
   if (input.fromEnv) {
     return {

@@ -4,7 +4,7 @@
  *
  *   CHAIN_ID=1 npm run allow:paths -- --check     read-only: exit 1 when any path is missing
  *   CHAIN_ID=1 npm run allow:paths -- --dry-run   read, verify and price
- *   CHAIN_ID=1 npm run allow:paths                allow every pending path
+ *   CHAIN_ID=1 npm run allow:paths -- --confirm   allow every pending path
  *
  * The contract enforces a per-path allowlist: `setPathAllowed(bytes path, bool)`
  * is owner-only and keyed by `keccak256(path)`, so a swap reverts with
@@ -39,7 +39,16 @@ import {
 import type { Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { poolAbi, erc20Abi, oracleAbi, uniswapFactoryAbi } from '../src/abi.js';
-import { chainRefusal, gasRefusal, keyRefusals, readBackRefusal } from '../src/allow-paths.js';
+import {
+  chainRefusal,
+  gasRefusal,
+  keyRefusals,
+  ownerCallDryRun,
+  ownerGasCeilingUsd,
+  ownerSpendRefusal,
+  readBackRefusal,
+  recordScriptRefusal,
+} from '../src/allow-paths.js';
 import { chainEntry } from '../src/chains.js';
 import { loadConfig, privateKeyFromEnv } from '../src/config.js';
 import { readHiddenLine } from '../src/hidden-input.js';
@@ -59,11 +68,11 @@ const ALLOWLIST_ABI = parseAbi([
   'function owner() view returns (address)',
 ]);
 
-const DRY_RUN = process.argv.includes('--dry-run');
 const CHECK_ONLY = process.argv.includes('--check');
 
 async function main(): Promise<void> {
   const cfg = loadConfig();
+  const DRY_RUN = ownerCallDryRun({ argv: process.argv, env: process.env });
   if (cfg.flashLiquidator === undefined) {
     throw new Error(
       'FLASH_LIQUIDATOR is not set and the chain entry names no contract. Nothing was signed.',
@@ -224,11 +233,16 @@ async function main(): Promise<void> {
     console.log('max fee     :', `${Number(maxFeePerGas) / 1e9} gwei (tip ${Number(maxPriorityFeePerGas) / 1e9} gwei)`);
     console.log('cost        :', `${formatEther(cost)} ETH at the max fee${usd === undefined ? ' (ETH price FAILED)' : ` ≈ ${usd.toFixed(2)} USD`}`);
 
+    const ceilingUsd = ownerGasCeilingUsd();
+    console.log('spend cap   :', `$${ceilingUsd.toFixed(2)} USD (OWNER_GAS_CEILING_USD)`);
+    const ceilingRefusal = ownerSpendRefusal({ costEth: Number(cost) / 1e18, ethUsd: usd, ceilingUsd });
+    if (ceilingRefusal !== undefined) throw new Error(ceilingRefusal);
+
     const short = gasRefusal({ balanceWei: balance, costWei: cost, chainName: entry.name });
     if (short !== undefined) throw new Error(`${short} Nothing was signed.`);
 
     if (DRY_RUN) {
-      console.log('\ndry run: nothing signed. Drop --dry-run to send.');
+      console.log('\ndry run: nothing signed. Re-run with --confirm to send.');
     } else {
       const wallet = createWalletClient({ account, chain: entry.viemChain, transport });
       for (const [index, path] of pending.entries()) {
@@ -266,6 +280,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((err: unknown) => {
-  console.error('allow-paths failed:', err instanceof Error ? err.message : String(err));
+  console.error('allow-paths failed:', recordScriptRefusal('allow-paths', err));
   process.exitCode = 1;
 });

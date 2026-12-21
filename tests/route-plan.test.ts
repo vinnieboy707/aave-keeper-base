@@ -86,6 +86,23 @@ test('the gate refuses when costs meet or exceed the bonus', () => {
   assert.ok(verdict.rejections.some((rejection) => rejection.rule === 'cost-above-bonus'));
 });
 
+test('the gate refuses a missing or non-finite floorBps, never treating it as zero', () => {
+  for (const floorBps of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+    const verdict = costGate({ bonusBps: 566, flashFeeBps: 0, swapFeeBps: 5, slippageBps: 10, gasBps: 279, floorBps });
+    assert.equal(verdict.ok, false);
+    assert.ok(verdict.rejections.some((rejection) => rejection.rule === 'floor-bps-invalid'));
+  }
+});
+
+test('a missing, non-finite or zero gas cap stops planning before any pool is considered', () => {
+  for (const maxGasUsd of [0, Number.NaN, Number.POSITIVE_INFINITY]) {
+    const plan = planRoutes({ universe, request, amountWei: 1_000n, pools: [pool()], maxGasUsd });
+    assert.equal(plan.routes.length, 0);
+    assert.equal(plan.rejected[0]?.rule, 'gas-cap-invalid');
+    assert.equal(plan.providerRejections.length, 0);
+  }
+});
+
 test('both failures are reported together, not one at a time', () => {
   const verdict = costGate({ bonusBps: 100, flashFeeBps: 5, swapFeeBps: 30, slippageBps: 20, gasBps: 200, floorBps: 100 });
   assert.equal(verdict.rejections.length, 2);

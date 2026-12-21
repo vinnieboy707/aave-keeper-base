@@ -28,10 +28,11 @@ key, prices the gas, signs nothing:
 keeper rotate-operator --dry-run
 ```
 
-The real rotation:
+The real rotation. It needs `--confirm`: without it the step is a dry run, and
+`DRY_RUN=true` wins over `--confirm`.
 
 ```bash
-keeper rotate-operator
+keeper rotate-operator --confirm
 ```
 
 Both prefer the saved owner keystore at

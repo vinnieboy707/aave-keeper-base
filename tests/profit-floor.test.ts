@@ -67,6 +67,8 @@ describe('the dollar profit floor', () => {
         () => loadPolicy('policy.json'),
         /MIN_PROFIT_OVER_GAS_USD must be a number of at least 0/,
       );
+      process.env.MIN_PROFIT_OVER_GAS_USD = '0';
+      assert.throws(() => loadPolicy('policy.json'), /minProfitOverGasUsd.*greater than 0|MIN_PROFIT_OVER_GAS_USD.*greater than 0/);
       delete process.env.MIN_PROFIT_OVER_GAS_USD;
       assert.equal(loadPolicy('policy.json').minProfitOverGasUsd, DEFAULT_MIN_PROFIT_OVER_GAS_USD);
     } finally {
