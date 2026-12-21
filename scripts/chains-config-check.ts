@@ -304,6 +304,34 @@ export function validateChainConfig(
   return problems;
 }
 
+/**
+ * Per-chain deploy floor labels: a deploy floor belongs to its own chain entry
+ * and is never reported as shared with another chain. Same numeric value on two
+ * chains is allowed; calling it one shared floor is not.
+ */
+export function deployFloorLabelProblems(chainsSource: string): string[] {
+  const problems: string[] = [];
+  const names = ['base', 'ethereum', 'arbitrum'] as const;
+  for (let index = 0; index < names.length; index += 1) {
+    const name = names[index];
+    const start = chainsSource.indexOf(`name: '${name}'`);
+    if (start < 0) {
+      problems.push(`src/chains.ts: chain entry ${name} not found`);
+      continue;
+    }
+    const next = names[index + 1];
+    const nextStart = next === undefined ? -1 : chainsSource.indexOf(`name: '${next}'`);
+    const block = chainsSource.slice(start, nextStart < 0 ? chainsSource.length : nextStart);
+    if (!block.includes('Per-chain')) {
+      problems.push(`src/chains.ts: ${name} deploy floor must be labelled per-chain`);
+    }
+    if (/Shared\s+0\.005|shared\s+deploy\s+gas\s+floor|same floor as Base/i.test(block)) {
+      problems.push(`src/chains.ts: ${name} deploy floor is reported as shared; each chain has its own floor value`);
+    }
+  }
+  return problems;
+}
+
 /** Read every config file in `dir` and return all problems. */
 export function checkChainConfigs(root = '.', spec = readSpec(root).spec): string[] {
   const dir = join(root, CONFIG_DIR);
@@ -334,7 +362,10 @@ export function checkChainConfigs(root = '.', spec = readSpec(root).spec): strin
 
 function main(): void {
   const { spec } = readSpec('.');
-  const problems = checkChainConfigs('.', spec);
+  const problems = [
+    ...checkChainConfigs('.', spec),
+    ...deployFloorLabelProblems(readFileSync(join('.', 'src/chains.ts'), 'utf8')),
+  ];
   if (problems.length > 0) {
     console.error(`\n${problems.length} chain config problem(s):`);
     for (const problem of problems) console.error(`- ${problem}`);

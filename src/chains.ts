@@ -147,9 +147,10 @@ const ENTRIES: readonly ChainEntry[] = [
     // The deploy and verify path reads only, but one rule is simpler than two:
     // every entry list holds only log-capable hosts (measured 14 Dec 2026).
     rpcUrl: 'https://base.drpc.org,https://base-rpc.publicnode.com',
-    // Shared 0.005 ETH deploy gas floor approved by the owner on 2026-12-13 for
-    // chain 1 and applied to Base (docs/MAINNET-DEPLOY.md:178-200; measured on
-    // chain 1: 1,176,570 gas at block 26,623,749).
+    // Per-chain Base deploy gas floor: 0.005 ETH on the Base entry itself.
+    // The value follows the owner-approved chain-1 decision of 2026-12-13
+    // (docs/MAINNET-DEPLOY.md:178-200; measured on chain 1: 1,176,570 gas at
+    // block 26,623,749). Each chain carries its own minDeployerEthWei value.
     // No separate Base deploy measurement exists.
     minDeployerEthWei: 5_000_000_000_000_000n,
   },
@@ -180,8 +181,9 @@ const ENTRIES: readonly ChainEntry[] = [
     // the wss twin the head trigger derives; an explicit WS_RPC_URL wins.
     rpcUrl:
       'https://mainnet.gateway.tenderly.co,https://eth.drpc.org,https://rpc.flashbots.net,https://ethereum-rpc.publicnode.com,https://eth.blocktailor.com',
-    // 0.005 ETH, the same floor as Base, approved by the owner on 2026-12-13
-    // (see "The gas floor decision" in docs/MAINNET-DEPLOY.md). At 0.0778 gwei a
+    // Per-chain Ethereum mainnet deploy gas floor: 0.005 ETH, approved by the
+    // owner on 2026-12-13 (see "The gas floor decision" in
+    // docs/MAINNET-DEPLOY.md). At 0.0778 gwei a
     // deploy costs 0.000091537146 ETH, so the floor covers a fee spike of about
     // 55x (at least 50x). The phone operator holds 0.00672103 ETH, which clears it.
     minDeployerEthWei: 5_000_000_000_000_000n,
@@ -217,9 +219,10 @@ const ENTRIES: readonly ChainEntry[] = [
     // Official Arbitrum One public RPC, read 2026-12-17 16:24 UTC from
     // https://docs.arbitrum.io/for-devs/dev-tools-and-resources/chain-info
     rpcUrl: 'https://arb1.arbitrum.io/rpc',
-    // PLACEHOLDER until Arbitrum is deployed: copied from Ethereum mainnet's
-    // 0.005 ETH floor (owner approved 2026-12-13, docs/MAINNET-DEPLOY.md).
-    // no Arbitrum deploy has been measured. Re-measure and replace after deploy.
+    // Per-chain Arbitrum deploy floor: PLACEHOLDER until Arbitrum is deployed,
+    // copied from Ethereum mainnet's 0.005 ETH floor (owner approved 2026-12-13,
+    // docs/MAINNET-DEPLOY.md). no Arbitrum deploy has been measured. Re-measure
+    // and replace after deploy.
     minDeployerEthWei: 5_000_000_000_000_000n,
   },
 ];

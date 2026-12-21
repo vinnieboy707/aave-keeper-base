@@ -13,6 +13,7 @@ import {
   BUNDLE_MEASURED_GAS_BOUND,
   BUNDLE_PAYMENT_GAS,
 } from '../src/bundle.js';
+import { deployFloorLabelProblems } from '../scripts/chains-config-check.js';
 
 const read = (path: string): string => readFileSync(path, 'utf8');
 const readJson = <T>(path: string): T => JSON.parse(read(path)) as T;
@@ -377,14 +378,38 @@ test('U2/U3 Base gas and priority fee scan values are exact and config, policy a
   assert.equal(bid.includes('0.1535'), false);
 });
 
-test('U4/U5 Base and Arbitrum deploy floors carry the shared approval and the Arbitrum placeholder', () => {
+test('U4 Base deploy floor is per-chain and never reported as shared', () => {
   const chains = read('src/chains.ts');
   const baseBlock = chains.slice(chains.indexOf("name: 'base'"), chains.indexOf("name: 'ethereum'"));
-  assert.ok(baseBlock.includes('Shared 0.005 ETH deploy gas floor approved by the owner on 2026-12-13'));
+  assert.ok(baseBlock.includes('Per-chain Base deploy gas floor'));
+  assert.ok(baseBlock.includes('Each chain carries its own minDeployerEthWei value'));
   assert.ok(baseBlock.includes('docs/MAINNET-DEPLOY.md:178-200'));
   assert.ok(baseBlock.includes('block 26,623,749'));
   assert.ok(baseBlock.includes('No separate Base deploy measurement exists'));
   assert.ok(baseBlock.includes('minDeployerEthWei: 5_000_000_000_000_000n'));
+  assert.equal(
+    /Shared\s+0\.005|shared\s+deploy\s+gas\s+floor|same floor as Base/i.test(baseBlock),
+    false,
+    'the Base floor must never be reported as shared',
+  );
+  const ethBlock = chains.slice(chains.indexOf("name: 'ethereum'"), chains.indexOf("name: 'arbitrum'"));
+  assert.ok(ethBlock.includes('Per-chain Ethereum mainnet deploy gas floor'));
+  assert.equal(ethBlock.includes('same floor as Base'), false);
+  assert.deepEqual(deployFloorLabelProblems(chains), []);
+  const bad = chains.replace(
+    'Per-chain Base deploy gas floor',
+    'Shared 0.005 ETH deploy gas floor approved by the owner on 2026-12-13',
+  );
+  assert.ok(
+    deployFloorLabelProblems(bad).some((problem) => problem.includes('base deploy floor is reported as shared')),
+    'a per-chain floor reported as shared must fail the gate check',
+  );
+  const fixes = read('docs/audit/floor-and-fee-fixes-2026-12-21.md');
+  assert.ok(fixes.includes('Base deploy floor is labelled per-chain'));
+});
+
+test('U5 Arbitrum deploy floor is an explicit PLACEHOLDER with the fill steps', () => {
+  const chains = read('src/chains.ts');
 
   const arbBlock = chains.slice(chains.indexOf("name: 'arbitrum'"));
   assert.ok(arbBlock.includes('PLACEHOLDER until Arbitrum is deployed'));

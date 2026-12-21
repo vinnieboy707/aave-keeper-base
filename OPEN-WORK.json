@@ -2571,7 +2571,7 @@
       "title": "Close m245b open items F1, F2, U4, U5 and U9",
       "state": "open",
       "opened": "2026-12-21T21:32:57Z",
-      "next": "Fix U4 per-chain Base deploy floor wording, gate check and test",
+      "next": "Make the Arbitrum deploy floor an explicit PLACEHOLDER with the fill steps",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -2582,14 +2582,18 @@
         {
           "at": "2026-12-21T21:36:48Z",
           "note": "freebuff: Marked F1 and F2 owner instructions as operator assumptions dated 2026-12-17 22:29 PT with no source URL invented"
+        },
+        {
+          "at": "2026-12-21T21:38:44Z",
+          "note": "freebuff: Labelled Base and Ethereum deploy floors per-chain, removed shared wording, added deployFloorLabelProblems check in check:chains and U4 test"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-21T21:36:48Z",
-        "expires": "2026-12-22T01:36:48Z"
+        "at": "2026-12-21T21:38:44Z",
+        "expires": "2026-12-22T01:38:44Z"
       }
     }
   ]
