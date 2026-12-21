@@ -13,6 +13,7 @@ It stays the place for that detail; this file lists releases.
 
 ### Fixed
 - Kit 1.0.4: the pre-push hook checks only the commits a push brings, so merging main into a branch no longer blocks the push.
+- Fixed the nine baseline keeper test failures and closed the 17 untiered criticality entries and the `docs/WATCH-NEAR.md` link gap.
 
 ### Added
 
@@ -35,6 +36,7 @@ It stays the place for that detail; this file lists releases.
 
 ### Changed
 
+- Strict codebase pass: ESLint strict preset with zero warnings and no empty catch, swallowed promise or floating promise; explicit `strict`, `noImplicitAny`, `strictNullChecks`, `noUncheckedIndexedAccess`, `noUnusedLocals` and `noUnusedParameters`; and `npm run verify` runs strict lint first. The verify gate test proves one lint warning stops verify at lint.
 - `scripts/layout-check.mjs`: the root allowlist names the new root entries
   (`CHANGELOG.md`, `CONTRIBUTING.md`, `RELEASING.md`, `SECURITY.md`,
   `OPEN-WORK.json`, `handoff`), as the root-file rule in `AGENTS.md` requires.
