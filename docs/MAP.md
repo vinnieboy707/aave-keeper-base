@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 195 |
-| Exported functions | 694 |
-| Calls mapped | 3230 |
-| Tested by a call | 694 |
+| Exported functions | 695 |
+| Calls mapped | 3235 |
+| Tested by a call | 695 |
 | Untested | 0 |
 
 ## What the map records
@@ -327,18 +327,18 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `chainEntries` | 239 | none | readonly ChainEntry[] (partial) | none | `assertChecksummedEntry` | yes |
-| `chainEntry` | 244 | `chainId: number` | ChainEntry (partial) | none | `assertChecksummedEntry`, `find`, `join`, `map` | yes |
-| `checksumRefusal` | 261 | `entry: ChainEntry` | string \| undefined (partial) | none | `getAddress` | yes |
-| `assertChecksummedEntry` | 277 | `entry: ChainEntry` | void (partial) | none | `checksumRefusal` | yes |
-| `zeroEntryFields` | 282 | `entry: ChainEntry` | string[] (partial) | none | `filter`, `toLowerCase` | yes |
-| `deployEntryRefusal` | 291 | `entry: ChainEntry` | string \| undefined (partial) | none | `toLowerCase` | yes |
-| `chainIdRefusal` | 301 | `rpcChainId: number`, `requestedChainId: number` | string \| undefined (partial) | none | none | yes |
-| `deployerRefusal` | 314 | `signer: Address`, `deployerAddress: Address | undefined` | string \| undefined (partial) | none | `toLowerCase` | yes |
-| `contractSignerRefusal` | 333 | `signer: Address`, `code: Hex | undefined` | string \| undefined (partial) | none | none | yes |
-| `zeroAddressRefusal` | 339 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry` | string \| undefined (partial) | none | `filter`, `toLowerCase` | yes |
-| `constructorRefusal` | 352 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry`, `ownerAddress: Address | undefined`, `operatorAddress: Address | undefined`, `expectedBps: bigint` | string \| undefined (partial) | none | `String`, `toLowerCase` | yes |
-| `gasFloorRefusal` | 398 | `input: {
+| `chainEntries` | 246 | none | readonly ChainEntry[] (partial) | none | `assertChecksummedEntry` | yes |
+| `chainEntry` | 251 | `chainId: number` | ChainEntry (partial) | none | `assertChecksummedEntry`, `find`, `join`, `map` | yes |
+| `checksumRefusal` | 268 | `entry: ChainEntry` | string \| undefined (partial) | none | `getAddress` | yes |
+| `assertChecksummedEntry` | 284 | `entry: ChainEntry` | void (partial) | none | `checksumRefusal` | yes |
+| `zeroEntryFields` | 289 | `entry: ChainEntry` | string[] (partial) | none | `filter`, `toLowerCase` | yes |
+| `deployEntryRefusal` | 298 | `entry: ChainEntry` | string \| undefined (partial) | none | `toLowerCase` | yes |
+| `chainIdRefusal` | 308 | `rpcChainId: number`, `requestedChainId: number` | string \| undefined (partial) | none | none | yes |
+| `deployerRefusal` | 321 | `signer: Address`, `deployerAddress: Address | undefined` | string \| undefined (partial) | none | `toLowerCase` | yes |
+| `contractSignerRefusal` | 340 | `signer: Address`, `code: Hex | undefined` | string \| undefined (partial) | none | none | yes |
+| `zeroAddressRefusal` | 346 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry` | string \| undefined (partial) | none | `filter`, `toLowerCase` | yes |
+| `constructorRefusal` | 359 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry`, `ownerAddress: Address | undefined`, `operatorAddress: Address | undefined`, `expectedBps: bigint` | string \| undefined (partial) | none | `String`, `toLowerCase` | yes |
+| `gasFloorRefusal` | 405 | `input: {
   signer: Address;
   signerBalanceWei: bigint;
   owner: Address;
@@ -347,16 +347,16 @@
   floorWei: bigint;
   chainName: string;
 }` | string \| undefined (partial) | none | `formatEth` | yes |
-| `contractChainRefusal` | 425 | `address: Address`, `chainId: number` | string \| undefined (partial) | none | `find`, `toLowerCase` | yes |
-| `operatorRefusal` | 450 | `input: {
+| `contractChainRefusal` | 432 | `address: Address`, `chainId: number` | string \| undefined (partial) | none | `find`, `toLowerCase` | yes |
+| `operatorRefusal` | 457 | `input: {
   signer: Address;
   /** `operator()` read from the contract, never the configured value. */
   contractOperator: Address;
   contract: Address;
   chainName: string;
 }` | string \| undefined (partial) | none | `toLowerCase` | yes |
-| `deployRefusals` | 492 | `input: DeployGuardInput` | string[] (partial) | none | `chainIdRefusal`, `constructorRefusal`, `contractSignerRefusal`, `deployEntryRefusal`, `deployerRefusal`, `gasFloorRefusal`, `push`, `zeroAddressRefusal` | yes |
-| `verifyChainEntry` | 537 | `client: PublicClient`, `entry: ChainEntry` | Promise<ChainCheck[]> (partial) | none | `Number`, `all`, `forEach`, `getChainId`, `getCode`, `map`, `readContract`, `same`, `some`, `toLowerCase` | yes |
+| `deployRefusals` | 499 | `input: DeployGuardInput` | string[] (partial) | none | `chainIdRefusal`, `constructorRefusal`, `contractSignerRefusal`, `deployEntryRefusal`, `deployerRefusal`, `gasFloorRefusal`, `push`, `zeroAddressRefusal` | yes |
+| `verifyChainEntry` | 544 | `client: PublicClient`, `entry: ChainEntry` | Promise<ChainCheck[]> (partial) | none | `Number`, `all`, `forEach`, `getChainId`, `getCode`, `map`, `readContract`, `same`, `some`, `toLowerCase` | yes |
 
 ## `src/clock.ts`
 
@@ -541,10 +541,10 @@
 | `pathHash` | 35 | `bytes: Hex` | Hex (partial) | none | `keccak256` | yes |
 | `decodePathEnds` | 46 | `bytes: Hex` | { tokenIn: Address; tokenOut: Address; fee: number } \| undefined (partial) · keys: `fee`, `tokenIn`, `tokenOut` | none | `parseInt`, `slice` | yes |
 | `decodePathHops` | 65 | `bytes: Hex` | { tokenIn: Address; tokenOut: Address; fee: number }[] \| undefined (partial) | none | `parseInt`, `push`, `slice` | yes |
-| `selectWeethPoolPath` | 209 | `input: WeethSelectorInput` | WeethSelectorDecision · keys: `choice`, `reason` | none | `isFinite`, `toFixed` | yes |
-| `activeSwapPathLabels` | 232 | `input: { deeperPoolEnabled: boolean }` | { label: string }[] (partial) | none | `filter`, `map` | yes |
-| `encodePath` | 393 | `tokens: Address[]`, `fees: number[]` | Hex (partial) | none | `concat`, `forEach`, `numberToHex`, `push` | yes |
-| `swapPathFor` | 413 | `client: KeeperClient`, `cfg: Config`, `tokenIn: Address`, `tokenOut: Address`, `allowlist: PathAllowlist` (optional) | Promise<Hex> (partial) | none | `bestPool`, `encodePath`, `get`, `join`, `now`, `resolve`, `set`, `toLowerCase` | yes |
+| `selectWeethPoolPath` | 212 | `input: WeethSelectorInput` | WeethSelectorDecision · keys: `choice`, `reason` | none | `isFinite`, `toFixed` | yes |
+| `activeSwapPathLabels` | 235 | `input: { deeperPoolEnabled: boolean }` | { label: string }[] (partial) | none | `filter`, `map` | yes |
+| `encodePath` | 396 | `tokens: Address[]`, `fees: number[]` | Hex (partial) | none | `concat`, `forEach`, `numberToHex`, `push` | yes |
+| `swapPathFor` | 416 | `client: KeeperClient`, `cfg: Config`, `tokenIn: Address`, `tokenOut: Address`, `allowlist: PathAllowlist` (optional) | Promise<Hex> (partial) | none | `bestPool`, `encodePath`, `get`, `join`, `now`, `resolve`, `set`, `toLowerCase` | yes |
 
 ## `src/funding.ts`
 
@@ -867,15 +867,15 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `setMinProfitBpsCall` | 41 | `input: { bps?: number }` (optional) | { bps: number; data: Hex } · keys: `bps`, `data` | none | `BigInt`, `encodeFunctionData`, `isInteger` | yes |
-| `floorChangeRefusals` | 65 | `input: {
+| `setMinProfitBpsCall` | 44 | `input: { bps?: number }` (optional) | { bps: number; data: Hex } · keys: `bps`, `data` | none | `BigInt`, `encodeFunctionData`, `isInteger` | yes |
+| `floorChangeRefusals` | 68 | `input: {
   chainId: number;
   rpcChainId: number;
   contract: string;
   onChainOwner?: string;
   currentBps?: bigint;
 }` | string[] (partial) | none | `BigInt`, `getAddress`, `isAddress`, `push`, `toLowerCase`, `trim` | yes |
-| `floorReadbackRefusal` | 118 | `input: { readBps: bigint; expectedBps?: bigint }` | string \| undefined (partial) | none | `BigInt` | yes |
+| `floorReadbackRefusal` | 121 | `input: { readBps: bigint; expectedBps?: bigint }` | string \| undefined (partial) | none | `BigInt` | yes |
 
 ## `src/multichain.ts`
 
@@ -1175,9 +1175,9 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `requiredNetProfitUsd` | 35 | `gasCostUsd: number`, `minProfitOverGasUsd: number` (optional) | number (partial) | none | `assertNonNegative` | yes |
-| `gasBudgetUsd` | 48 | `netUsd: number`, `minProfitOverGasUsd: number` (optional) | number (partial) | none | `assertNonNegative`, `isFinite` | yes |
-| `profitFloorVerdict` | 65 | `input: {
+| `requiredNetProfitUsd` | 39 | `gasCostUsd: number`, `minProfitOverGasUsd: number` (optional) | number (partial) | none | `assertNonNegative` | yes |
+| `gasBudgetUsd` | 52 | `netUsd: number`, `minProfitOverGasUsd: number` (optional) | number (partial) | none | `assertNonNegative`, `isFinite` | yes |
+| `profitFloorVerdict` | 69 | `input: {
   netUsd: number;
   gasCostUsd: number;
   minProfitOverGasUsd?: number;
@@ -1708,7 +1708,8 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `maxLoanValue` | 103 | `usdCap: string`, `decimals: number`, `price8: string` | bigint (partial) | none | `BigInt` | yes |
 | `validateChainConfig` | 143 | `file: string`, `cfg: ChainConfig`, `spec: { deployments: Record<string, { owner?: string; operator?: string }> }` | string[] (partial) | none | `BigInt`, `add`, `chainEntry`, `entries`, `fail`, `getAddress`, `has`, `includes`, `isAddress`, `isArray`, `isInteger`, `join`, `maxLoanValue`, `push`, `replace`, `sameAddress`, `some`, `sort`, `stringify`, `test`, `trim`, `walk` | yes |
-| `checkChainConfigs` | 308 | `root: inferred` (optional), `spec: inferred` (optional) | string[] (partial) | none | `endsWith`, `existsSync`, `filter`, `includes`, `join`, `keys`, `parse`, `push`, `readFileSync`, `readSpec`, `readdirSync`, `sort`, `validateChainConfig` | yes |
+| `deployFloorLabelProblems` | 312 | `chainsSource: string` | string[] (partial) | none | `includes`, `indexOf`, `push`, `slice`, `test` | yes |
+| `checkChainConfigs` | 336 | `root: inferred` (optional), `spec: inferred` (optional) | string[] (partial) | none | `endsWith`, `existsSync`, `filter`, `includes`, `join`, `keys`, `parse`, `push`, `readFileSync`, `readSpec`, `readdirSync`, `sort`, `validateChainConfig` | yes |
 
 ## `scripts/deploy-universal.ts`
 

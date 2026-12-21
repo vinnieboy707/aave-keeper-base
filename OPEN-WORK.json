@@ -2571,7 +2571,7 @@
       "title": "Close m245b open items F1, F2, U4, U5 and U9",
       "state": "open",
       "opened": "2026-12-21T21:32:57Z",
-      "next": "Run npm run verify on the full tree and wrap up m248",
+      "next": "Rerun npm run verify on the full tree and wrap up m248",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -2594,14 +2594,18 @@
         {
           "at": "2026-12-21T21:42:50Z",
           "note": "freebuff: Re-read cbBTC/WETH 1% pool liquidity at fresh block 26681474 on eth.drpc.org (still 0, dust balances), recorded status OK with meaning, updated config, flash comment, AGENTS register and fixes doc"
+        },
+        {
+          "at": "2026-12-21T21:56:30Z",
+          "note": "freebuff: Synced the integrity map after adding deployFloorLabelProblems and kept the m122 decision time in src/min-profit-bps.ts"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-21T21:42:50Z",
-        "expires": "2026-12-22T01:42:50Z"
+        "at": "2026-12-21T21:56:30Z",
+        "expires": "2026-12-22T01:56:30Z"
       }
     }
   ]

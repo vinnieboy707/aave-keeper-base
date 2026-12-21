@@ -4511,8 +4511,8 @@
     },
     {
       "path": "src/chains.ts",
-      "sha256": "03a5541efa4ec2629d3ecabc9d977fc47046682313de77fe2912d53b67c4883a",
-      "lines": 706,
+      "sha256": "aba2e889d5082e811f67e22e6192c63407f6e07c8f2eea12934c2a47fbafdb00",
+      "lines": 713,
       "imports": [
         {
           "local": "getAddress",
@@ -4584,7 +4584,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainEntries",
-          "line": 239,
+          "line": 246,
           "params": [],
           "returns": "readonly ChainEntry[]",
           "returnKeys": [],
@@ -4606,7 +4606,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainEntry",
-          "line": 244,
+          "line": 251,
           "params": [
             {
               "name": "chainId",
@@ -4662,7 +4662,7 @@
         {
           "module": "src/chains.ts",
           "name": "checksumRefusal",
-          "line": 261,
+          "line": 268,
           "params": [
             {
               "name": "entry",
@@ -4687,7 +4687,7 @@
         {
           "module": "src/chains.ts",
           "name": "assertChecksummedEntry",
-          "line": 277,
+          "line": 284,
           "params": [
             {
               "name": "entry",
@@ -4712,7 +4712,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroEntryFields",
-          "line": 282,
+          "line": 289,
           "params": [
             {
               "name": "entry",
@@ -4738,7 +4738,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployEntryRefusal",
-          "line": 291,
+          "line": 298,
           "params": [
             {
               "name": "entry",
@@ -4766,7 +4766,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainIdRefusal",
-          "line": 301,
+          "line": 308,
           "params": [
             {
               "name": "rpcChainId",
@@ -4796,7 +4796,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployerRefusal",
-          "line": 314,
+          "line": 321,
           "params": [
             {
               "name": "signer",
@@ -4828,7 +4828,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractSignerRefusal",
-          "line": 333,
+          "line": 340,
           "params": [
             {
               "name": "signer",
@@ -4858,7 +4858,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroAddressRefusal",
-          "line": 339,
+          "line": 346,
           "params": [
             {
               "name": "args",
@@ -4889,7 +4889,7 @@
         {
           "module": "src/chains.ts",
           "name": "constructorRefusal",
-          "line": 352,
+          "line": 359,
           "params": [
             {
               "name": "args",
@@ -4935,7 +4935,7 @@
         {
           "module": "src/chains.ts",
           "name": "gasFloorRefusal",
-          "line": 398,
+          "line": 405,
           "params": [
             {
               "name": "input",
@@ -4960,7 +4960,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractChainRefusal",
-          "line": 425,
+          "line": 432,
           "params": [
             {
               "name": "address",
@@ -4993,7 +4993,7 @@
         {
           "module": "src/chains.ts",
           "name": "operatorRefusal",
-          "line": 450,
+          "line": 457,
           "params": [
             {
               "name": "input",
@@ -5020,7 +5020,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployRefusals",
-          "line": 492,
+          "line": 499,
           "params": [
             {
               "name": "input",
@@ -5054,7 +5054,7 @@
         {
           "module": "src/chains.ts",
           "name": "verifyChainEntry",
-          "line": 537,
+          "line": 544,
           "params": [
             {
               "name": "client",
@@ -8810,8 +8810,8 @@
     },
     {
       "path": "src/flash.ts",
-      "sha256": "b6d81f5f564e5a6743f84db4eda43e07e344201bea7a6f989a19ae4e186b8ec2",
-      "lines": 489,
+      "sha256": "6c06f6c14e151c2e2f43d30aaea54a75e3d0b862db744da38d100dc9b9f243ec",
+      "lines": 492,
       "imports": [
         {
           "local": "concat",
@@ -8961,7 +8961,7 @@
         {
           "module": "src/flash.ts",
           "name": "selectWeethPoolPath",
-          "line": 209,
+          "line": 212,
           "params": [
             {
               "name": "input",
@@ -8990,7 +8990,7 @@
         {
           "module": "src/flash.ts",
           "name": "activeSwapPathLabels",
-          "line": 232,
+          "line": 235,
           "params": [
             {
               "name": "input",
@@ -9018,7 +9018,7 @@
         {
           "module": "src/flash.ts",
           "name": "encodePath",
-          "line": 393,
+          "line": 396,
           "params": [
             {
               "name": "tokens",
@@ -9057,7 +9057,7 @@
         {
           "module": "src/flash.ts",
           "name": "swapPathFor",
-          "line": 413,
+          "line": 416,
           "params": [
             {
               "name": "client",
@@ -16105,8 +16105,8 @@
     },
     {
       "path": "src/min-profit-bps.ts",
-      "sha256": "ff32e016282681eaf36c5e363d454be8345250180d28e4cb77d9f505f1e4581c",
-      "lines": 123,
+      "sha256": "5d405a145d9d404cb31702c906b1bc9be093f79d5e1eed1b90a8f8211629ca81",
+      "lines": 126,
       "imports": [
         {
           "local": "encodeFunctionData",
@@ -16143,7 +16143,7 @@
         {
           "module": "src/min-profit-bps.ts",
           "name": "setMinProfitBpsCall",
-          "line": 41,
+          "line": 44,
           "params": [
             {
               "name": "input",
@@ -16179,7 +16179,7 @@
         {
           "module": "src/min-profit-bps.ts",
           "name": "floorChangeRefusals",
-          "line": 65,
+          "line": 68,
           "params": [
             {
               "name": "input",
@@ -16211,7 +16211,7 @@
         {
           "module": "src/min-profit-bps.ts",
           "name": "floorReadbackRefusal",
-          "line": 118,
+          "line": 121,
           "params": [
             {
               "name": "input",
@@ -21356,14 +21356,14 @@
     },
     {
       "path": "src/profit-floor.ts",
-      "sha256": "a7fc9d75b5911a160ede0c31139727b50452fb3215346e40805eaf2a662bd049",
-      "lines": 83,
+      "sha256": "30fc7d4b682acbdddb851dcb15be194e2129672a839af86e61faecafd20369c0",
+      "lines": 87,
       "imports": [],
       "functions": [
         {
           "module": "src/profit-floor.ts",
           "name": "requiredNetProfitUsd",
-          "line": 35,
+          "line": 39,
           "params": [
             {
               "name": "gasCostUsd",
@@ -21400,7 +21400,7 @@
         {
           "module": "src/profit-floor.ts",
           "name": "gasBudgetUsd",
-          "line": 48,
+          "line": 52,
           "params": [
             {
               "name": "netUsd",
@@ -21434,7 +21434,7 @@
         {
           "module": "src/profit-floor.ts",
           "name": "profitFloorVerdict",
-          "line": 65,
+          "line": 69,
           "params": [
             {
               "name": "input",
@@ -31100,8 +31100,8 @@
     },
     {
       "path": "scripts/chains-config-check.ts",
-      "sha256": "92b4540ccfcf2f0b47d818fb3e48bbf89110df40877a558bf2083d9585a00ff9",
-      "lines": 356,
+      "sha256": "a556dd7ad9cc1ce0af46a18ba507297eae9fc518824a23da95ee8517f623e690",
+      "lines": 387,
       "imports": [
         {
           "local": "existsSync",
@@ -31255,8 +31255,37 @@
         },
         {
           "module": "scripts/chains-config-check.ts",
+          "name": "deployFloorLabelProblems",
+          "line": 312,
+          "params": [
+            {
+              "name": "chainsSource",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "includes",
+            "indexOf",
+            "push",
+            "slice",
+            "test"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "scripts/chains-config-check.ts",
           "name": "checkChainConfigs",
-          "line": 308,
+          "line": 336,
           "params": [
             {
               "name": "root",
