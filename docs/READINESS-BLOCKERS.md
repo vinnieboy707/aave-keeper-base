@@ -6,6 +6,17 @@ Read-only map of the 5 failing rows in the readiness gate. The gate sits at
 35 of 40, and these 5 rows block the first real liquidation. No key, secret,
 phone command or transaction was used for this read.
 
+A fresh read on 2026-12-21 at 09:57 UTC (policy `a9214d25a13e`, commit
+`2b4ff5d`) again returned `READINESS: FAIL 35/40` (exit 1), this time with the
+wrong-key variant: the cloud workspace held the old operator `0xB2B3…13A0` as
+its signing key, so the five fails were `signer key`, `keeper funded`, `roles
+configured`, `signer is the contract operator` and `keeper authorised`. The
+cause and the fix are the same single phone step below: load the operator key
+for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`. All other rows passed; the
+operator holds `0.00688166998509984` ETH. Full output, chain state, the
+live-source gap and the estimate-row cap fix are in
+[audit/mainnet-readiness-2026-12-21.md](audit/mainnet-readiness-2026-12-21.md).
+
 Source of the live values: `scripts/preflight.ts` from the workspace at commit
 `2d47523`, run with `CHAIN_ID=1`, `RPC_URL=https://ethereum-rpc.publicnode.com`,
 `DRY_RUN=true`, the baked mainnet owner, operator and alert settings from

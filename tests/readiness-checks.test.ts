@@ -587,6 +587,26 @@ test('check 35 liquidate estimateGas from the operator: success and a protocol r
   });
   assert.equal(protocol.ok, true);
   assert.match(protocol.detail, /revert from the protocol step/);
+  // FlashLiquidator's own caps and gates are not a protocol revert: a dry call
+  // stopped by one of them fails the row and names the contract error.
+  for (const signature of [
+    'GasCapUnset()',
+    'GasPriceAboveCap(uint256,uint256)',
+    'CapUnset(address)',
+    'AboveTradeCap(uint256,uint256)',
+  ]) {
+    const blocked = operatorEstimateRow(OPERATOR, {
+      ok: false,
+      data: errorSelector(signature),
+      message: 'execution reverted',
+    });
+    assert.equal(blocked.ok, false, `${signature} must fail the estimate row`);
+    assert.match(
+      blocked.detail,
+      new RegExp(`the contract refused the call with ${signature.slice(0, signature.indexOf('('))} `),
+      `the FAIL detail must name ${signature}`,
+    );
+  }
 });
 
 test('check 36 a stranger is refused by liquidate: only a NotOperator revert passes', () => {

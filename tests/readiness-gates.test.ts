@@ -516,6 +516,13 @@ test('the operator estimateGas preflight row accepts a protocol revert and refus
   assert.equal(operatorEstimateRow(operator, { ok: false, data: gone }).ok, false);
   assert.equal(operatorEstimateRow(operator, { ok: false, data: '0x' }).ok, false, 'no revert data cannot prove the operator');
   assert.equal(operatorEstimateRow(operator, { ok: false, data: protocol, message: 'execution reverted' }).ok, true);
+  const cap = operatorEstimateRow(operator, {
+    ok: false,
+    data: errorSelector('GasCapUnset()'),
+    message: 'execution reverted',
+  });
+  assert.equal(cap.ok, false, 'a contract cap refusal must fail the estimate row');
+  assert.match(cap.detail, /the contract refused the call with GasCapUnset/);
   const preflight = readFileSync('scripts/preflight.ts', 'utf8');
   assert.match(preflight, /operatorEstimateRow\(operator, estimate\)/, 'preflight must use the operator estimate row');
 });

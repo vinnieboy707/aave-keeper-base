@@ -220,8 +220,9 @@ export function chainMainnetRow(entryName: string, rpcChainId: number, configure
 
 /**
  * The operator dry-call row. A protocol revert is the expected answer for a
- * healthy operator; any authorisation or encoding refusal is a real fault, and
- * a node that returns no revert data proves nothing and fails.
+ * healthy operator; a refusal raised by the contract itself (authorisation,
+ * pause, deadline, a cap or another gate), a node that returns no revert data,
+ * and a failed estimate are real faults and fail.
  */
 export function operatorEstimateRow(operator: string, estimate: RevertOutcome): PreflightRow {
   const name = 'liquidate estimateGas from the operator';
@@ -242,6 +243,16 @@ export function operatorEstimateRow(operator: string, estimate: RevertOutcome): 
   }
   if (kind === 'unknown') {
     return { name, ok: false, detail: `the RPC returned no revert data (${why}), so the operator cannot be proven — use another endpoint` };
+  }
+  if (kind === 'contract') {
+    const selector = (estimate.data ?? '').slice(0, 10).toLowerCase();
+    const errorName =
+      Object.entries(LIQUIDATOR_ERRORS).find(([, value]) => value === selector)?.[0] ?? 'a contract error';
+    return {
+      name,
+      ok: false,
+      detail: `the contract refused the call with ${errorName} (${why}) — liquidations stay blocked until this contract gate is cleared`,
+    };
   }
   return { name, ok: true, detail: `revert from the protocol step (${why}), not an authorisation refusal — the operator reaches liquidate` };
 }

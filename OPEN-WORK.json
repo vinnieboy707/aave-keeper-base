@@ -1769,6 +1769,27 @@
       "proof": "npm run verify exit 0; mainnet fork 19/19; forge build 0 warnings; forge lint 0 warnings; per-guard red then green proofs recorded in docs/audit/lender-expansion-audit-2026-12-21.md"
     },
     {
+      "id": "mainnet-readiness-fresh-40-check-proof-live-sour",
+      "title": "Mainnet readiness: fresh 40-check proof, live-source gap and cap-error estimate guard",
+      "state": "done",
+      "opened": "2026-12-21T10:10:06Z",
+      "next": "Add the failing estimate-row tests, then fix src/readiness.ts and update docs",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T10:10:21Z",
+          "note": "freebuff: Claimed mainnet readiness proof, live-source gap check and estimate-row cap guard"
+        },
+        {
+          "at": "2026-12-21T10:23:32Z",
+          "note": "freebuff: Ran the fresh chain 1 readiness check (FAIL 35/40, five signer-key fails from the old operator key), fixed operatorEstimateRow to fail on contract-defined reverts, recorded the chain state, live-source gap and deploy delta"
+        }
+      ],
+      "closed": "2026-12-21T10:23:32Z",
+      "proof": "Readiness proven fresh at 35/40 with five Chenzo-only key rows; estimate-row cap guard fixed red then green; docs and audit written; verify exit 0"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -2349,28 +2370,6 @@
         "branch": "main",
         "at": "2026-12-20T18:52:32Z",
         "expires": "2026-12-20T22:52:32Z"
-      }
-    },
-    {
-      "id": "mainnet-readiness-fresh-40-check-proof-live-sour",
-      "title": "Mainnet readiness: fresh 40-check proof, live-source gap and cap-error estimate guard",
-      "state": "open",
-      "opened": "2026-12-21T10:10:06Z",
-      "next": "Add the failing estimate-row tests, then fix src/readiness.ts and update docs",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-21T10:10:21Z",
-          "note": "freebuff: Claimed mainnet readiness proof, live-source gap check and estimate-row cap guard"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-21T10:10:21Z",
-        "expires": "2026-12-21T14:10:21Z"
       }
     }
   ]

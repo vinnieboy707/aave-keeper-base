@@ -91,7 +91,8 @@ This repo holds a money path and keeper code. The long form of each rule is in
 | Secrets | The user `secrets.env` outside this tree, or the project `.env`. Never committed, never printed. |
 
 The live mainnet contract is `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`, deployed
-2026-12-13 at block 26,624,213 from the source in this tree, owned by the cold
+2026-12-13 at block 26,624,213 from the source in this tree at commit `d50f872`
+(the 2026-12-21 source is not deployed), owned by the cold
 owner (`0xbdf5…407a`), with operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`,
 7,678 bytes, unpaused and `minProfitBps` 10. The owner floor target from m122 is
 1 bps via `CHAIN_ID=1 npm run set:min-profit-bps -- --confirm`; it waits on the

@@ -77,6 +77,20 @@ to sign and nothing was sent.
 | Contract (superseded v1) | `0x1d8030e69E9f356e1c747D00C70371989D835f12`, 7,385 bytes, `minProfitBps` 500 — still unpaused; do not point the keeper at it |
 | Funding decision | **NO-GO** — see [MAINNET-GO-NO-GO.md](MAINNET-GO-NO-GO.md) |
 
+Fresh read, 2026-12-21: `READINESS: FAIL 35/40 (policy a9214d25a13e)` at
+09:57 UTC. The five fails are the wrong-key variant of the signer rows: the run
+resolved the signing key to the old operator `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0`,
+not to `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`: `signer key`, `keeper funded`,
+`roles configured`, `signer is the contract operator`, `keeper authorised`. Chain
+reads at 09:58 UTC (block 26,678,011) show `owner()` and `operator()` unchanged,
+`paused()` false, `minProfitBps()` 10, code 7,678 bytes with hash
+`0xd27317611a102d5648e88f5ec59dbea449801357da64578054a886452adcda47`, operator
+`0.00688166998509984` ETH and owner `0.000182879385719561` ETH. The 15 active
+swap paths are allowed; the off-by-default deeper `weETH → WETH, 0.05%` path is
+pending. Row 35 now fails on a contract-defined revert such as `GasCapUnset()`.
+The full output, the live-source gap and the deploy delta are in
+[audit/mainnet-readiness-2026-12-21.md](audit/mainnet-readiness-2026-12-21.md).
+
 ## The 40 named checks (chain 1 mainnet)
 
 These are the exact check names that `keeper status` runs through
@@ -120,7 +134,7 @@ A skipped check counts apart from a PASS. The mainnet live gate requires
 | 32 | `constructor values match the deploy record` | Owner, operator, vault, pool, router, oracle and floor match |
 | 33 | `owner can pay for a pause` | The cold owner holds ETH for an emergency pause |
 | 34 | `operator can pay for gas` | The operator holds ETH for gas |
-| 35 | `liquidate estimateGas from the operator` | A dry call from the operator passes the authorisation guards |
+| 35 | `liquidate estimateGas from the operator` | A dry call from the operator passes the authorisation guards and contract gates; a contract-defined refusal (a cap included) fails the row and names the error |
 | 36 | `a stranger is refused by liquidate` | A random address reverts `NotOperator` |
 | 37 | `cold deploy key removed` | `DEPLOY_KEY` is not left on the keeper host |
 | 38 | `contract wiring` | Pool and vault match chain 1 |
