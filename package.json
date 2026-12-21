@@ -145,7 +145,10 @@
     "job:accountability": "tsx scripts/jobs.ts accountability",
     "job:profit-report": "tsx scripts/jobs.ts profit-report",
     "live:start": "node scripts/live-start.mjs",
-    "owner:universal": "node scripts/universal-owner-setup.mjs"
+    "owner:universal": "node scripts/universal-owner-setup.mjs",
+    "phone:sql": "node scripts/phone-sql.mjs",
+    "phone:jobs": "node scripts/phone-jobs.mjs",
+    "phone:live": "node --import tsx scripts/phone-live.ts"
   },
   "dependencies": {
     "pg": "^8.23.1",

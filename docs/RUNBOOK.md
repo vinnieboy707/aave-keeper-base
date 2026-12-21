@@ -693,3 +693,10 @@ owner setup and test proof.
 
 - `npm run live:start` stops the old keeper, starts LIVE on mainnet RPC and runs `npm run keeper:alive`; dry run with `-- --dry-run`.
 - `npm run owner:universal` plans or sends `setLender`, `setAllowedCall` and `setMaxLoan`; see `docs/PHONE-LINES.md`.
+
+## Mainnet live tonight phone lines
+
+- `npm run phone:sql` applies the four SQL files to Supabase project cgahfflzotplqsanetbb and stops with FAILED when `SUPABASE_ACCESS_TOKEN` is missing.
+- `npm run phone:jobs` syncs the runbook and runs accountability and profit-report once; a missing URL or key stops with FAILED.
+- `npm run phone:live` checks secrets by name, prints the operator ETH balance, refuses loudly below 0.005 ETH, stops any old keeper, starts LIVE and proves `keeper:alive`.
+- See `docs/PHONE-LINES.md` for the three one-line phone commands. `deploy/termux/finish-mainnet.sh` stops pm2 and raw old keepers before LIVE via `scripts/stop-old-keeper.mjs`.

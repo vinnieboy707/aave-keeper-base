@@ -1,38 +1,45 @@
-# Phone lines for live start and UniversalExecutor
+# Phone lines for mainnet live tonight
 
-Read date: 2026-12-21 PT. No key is printed. Commands are refused when a secret name is missing.
+Read date: 2026-12-21 PT. Each line is ONE copy-paste line. Each line stops with
+a clear `FAILED` reason when a required env name is missing. No key is printed.
+Run them in order from the phone in Termux.
 
-## One line: stop old keeper and start LIVE
+## PHONE line 1: apply the four SQL files to Supabase project cgahfflzotplqsanetbb
 
-```bash
-cd "$HOME/aave-keeper-base" && LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com npm run live:start
-```
-
-`npm run live:start` stops the old keeper from `state/keeper.pid`, runs
-`deploy/termux/finish-mainnet.sh` in LIVE mode on Ethereum mainnet RPC and then
-runs `npm run keeper:alive`. Dry run: `npm run live:start -- --dry-run`.
-
-## One line per chain: deploy, verify and owner setup
+Needs `SUPABASE_ACCESS_TOKEN`. Applies `db/log_accountability_v1.sql`,
+`db/outcome_logs_v1.sql`, `db/shared_runbook_v1.sql` and `db/shared_ledger_v1.sql`.
+A missing name prints `FAILED phone sql: missing SUPABASE_ACCESS_TOKEN` and exits 1.
 
 ```bash
-cd "$HOME/aave-keeper-base" && CHAIN_ID=1 npm run deploy:universal -- --confirm && CHAIN_ID=1 npm run verify:universal -- --address "$UNIVERSAL_EXECUTOR_ADDRESS" && CHAIN_ID=1 npm run owner:universal
+cd "$HOME/aave-keeper-base" && npm run -s phone:sql
 ```
 
-Use the same line with `CHAIN_ID=8453` for Base and `CHAIN_ID=42161` for Arbitrum One.
-`npm run owner:universal` runs `scripts/universal-owner-setup.mjs` and needs the
-owner variables named below. Add `-- --confirm` to send the owner calls.
+## PHONE line 2: sync the runbook and run the accountability and profit-report jobs once
 
-- `setLender(provider, lender, feeBps)`
-- `setAllowedCall(target, selector, true)`
-- `setMaxLoan(asset, cap)`
-- `setPathAllowed`: NOT on UniversalExecutor. `setAllowedCall` gates the target
-  and selector; the old path allowlist belongs to FlashLiquidator (`npm run allow:paths`).
-- Ownership to cold wallet: UniversalExecutor has an immutable `owner` set in
-  the constructor. Deploy with the cold wallet as owner; `transferOwnership` is
-  NOT built. Do not send an ownership call that does not exist.
+Needs `SUPABASE_URL` and one key from `SUPABASE_SERVICE_KEY`,
+`SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_SECRET_KEY` or `SUPABASE_KEY`.
+It stops on the first job that fails.
 
-## Dry-run refusal proof
+```bash
+cd "$HOME/aave-keeper-base" && npm run -s phone:jobs
+```
 
-With no key or missing owner variables, these commands print `REFUSED` and exit
-1. The tests in `tests/phone-lines.test.ts` prove the refusal and the old-keeper
-stop.
+## PHONE line 3: check secrets by name, then start LIVE on mainnet and prove alive
+
+Needs `RPC_URL`, `OWNER_ADDRESS`, `OPERATOR_ADDRESS`, `OPERATOR_PRIVATE_KEY`,
+`KEEPER_WEBHOOK_TOKEN`, `SUPABASE_URL` and `SUPABASE_SERVICE_KEY`.
+It prints the operator ETH balance at startup. Below 0.005 ETH it prints a loud
+`FAILED REFUSED` line and stops. Nothing is sent. It then stops any old keeper
+(pm2, pid file and raw pid), starts LIVE on mainnet and runs `keeper:alive`.
+Offline rehearsal: `npm run phone:live -- --offline-rehearsal` with `DRY_RUN=1`.
+
+```bash
+cd "$HOME/aave-keeper-base" && RPC_URL=https://ethereum-rpc.publicnode.com npm run -s phone:live
+```
+
+## Previous helpers
+
+Dry run: `npm run live:start -- --dry-run`.
+Owner setup: `npm run owner:universal` (add `-- --confirm` to send). Note:
+`setPathAllowed` and `transferOwnership` do not exist on UniversalExecutor.
+`setAllowedCall` gates calls, and the cold owner is set at deploy.
