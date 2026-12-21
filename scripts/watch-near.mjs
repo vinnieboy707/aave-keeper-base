@@ -214,7 +214,7 @@ const readings = [];
 let nextBatch = 0;
 
 async function worker() {
-  while (true) {
+  for (;;) {
     const batchIndex = nextBatch;
     nextBatch += 1;
     if (batchIndex >= batches.length) return;

@@ -347,10 +347,7 @@ function readPid(path: string): number | undefined {
   return Number.isInteger(pid) && pid > 0 ? pid : undefined;
 }
 
-async function alertObservation(
-  state: RepairState,
-  now: number,
-): Promise<RepairObservation['alerts']> {
+async function alertObservation(state: RepairState): Promise<RepairObservation['alerts']> {
   const cfg = alertConfigFromEnv();
   let checks: AlertCheck[];
   try {
@@ -531,7 +528,7 @@ async function main(): Promise<void> {
   const pid = heartbeat?.pid ?? readPid(LOCK_PATH);
   const alive = pid === undefined ? false : isProcessAlive(pid);
   const facts = auditFacts(AUDIT_PATH, now, config.swapWindowMs);
-  const alerts = await alertObservation(state, now);
+  const alerts = await alertObservation(state);
 
   const observation: RepairObservation = {
     now,

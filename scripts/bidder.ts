@@ -118,7 +118,7 @@ const window = roundAt(args.chain, nowMs);
 const gate = sendWindow(args.chain, nowMs);
 
 if (args.json) {
-  console.log(JSON.stringify({ outcome, window, gate }, (key, value) => (typeof value === 'bigint' ? value.toString() : value), 2));
+  console.log(JSON.stringify({ outcome, window, gate }, (_key, value) => (typeof value === 'bigint' ? value.toString() : value), 2));
 }
 
 if (!outcome.ok) {

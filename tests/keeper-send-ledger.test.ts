@@ -129,6 +129,10 @@ const fakeFetch = async (
     }
     return respond(201);
   }
+  if (url === `${SUPABASE_URL}/rest/v1/project_events`) {
+    // The keeper logs fill/revert events through the same Supabase pair.
+    return respond(201);
+  }
   if (url === ALERT_URL) {
     alerts.push(JSON.parse(body) as AlertBody);
     return respond(200);

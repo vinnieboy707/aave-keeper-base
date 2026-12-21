@@ -666,7 +666,7 @@ The docs gate requires every `package.json` script name to appear in this runboo
 `check:spec`, `check:strict`, `check:workflows`, `competition:mainnet`, `compile:contract`,
 `controls:sync`, `criticality:sync`, `crossing:eta`, `device:report`, `docs:gen`, `env:init`, `executor`, `feed`, `price:shock`,
 `fork:mainnet`, `guide`, `headstart:go`, `integrity:sync`, `keeper:alive`, `keeper:command`, `layout:sync`,
-`ledger:open`, `ledger:verify`, `lint`, `make:trade`, `measure:base-venues`, `policy:check`, `pools`, `pretest`,
+`ledger:open`, `ledger:verify`, `lint:eslint`, `lint`, `make:trade`, `measure:base-venues`, `policy:check`, `pools`, `pretest`,
 `reconcile`, `replay`, `repair`, `rescue:tokens`, `rpc:check`, `sanctions:refresh`, `scout:mainnet`, `deploy:gate`, `deploy:contract`,
 `secrets:import`, `set:min-profit-bps`, `set:operator`, `status:page`, `supabase:check`, `supabase:sync`, `terminal:pickup`, `test:audit`,
 `test:balance`, `test:contract`, `test:empty`, `test:mutation`, `test:red`, `test:relay`,

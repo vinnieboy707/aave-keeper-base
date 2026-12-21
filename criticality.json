@@ -2389,6 +2389,151 @@
       ]
     },
     {
+      "path": "src/crossing-eta.ts",
+      "tier": 2,
+      "kind": "module",
+      "role": "Read-only crossing ETA arithmetic: parses full-precision health, computes the health gap to 1.00, debt growth per window and block-time interpolation, and formats the figures in the documented units. Pure functions, no RPC writes and no sends.",
+      "gaps": "ETAs are linear projections from the observed window, not guarantees; a repayment, supply change or price move resets them."
+    },
+    {
+      "path": "src/price-shock.ts",
+      "tier": 2,
+      "kind": "module",
+      "role": "Read-only collateral price-shock arithmetic: computes the collateral price move to reach health 1.00 from exact debt, collateral and oracle values, and selects the big near accounts for the report. Pure functions, no sends.",
+      "gaps": "The shock uses the nominal debt * 0.05 bonus and oracle prices; it is a distance to liquidation, not a profit estimate."
+    },
+    {
+      "path": "src/watch-near-alerts.ts",
+      "tier": 2,
+      "kind": "module",
+      "role": "Formats watch-near crossing-speed and dive alert payloads from exact health states, with thresholds, dedupe keys and the executor relay envelope. Pure formatting, no delivery and no sends.",
+      "gaps": "Delivery and execution are outside this module; it trusts the caller's fresh watch state."
+    },
+    {
+      "path": "scripts/crossing-eta.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only CLI that reads the saved full-history discovery JSON and writes data/discovery/crossing-eta-2026-12-20.json with window counts, top 25, top 5 bonus and big accounts. Never signs or sends.",
+      "gaps": "It reads a saved snapshot, not the live chain; the ETA is only as fresh as that snapshot."
+    },
+    {
+      "path": "scripts/price-shock.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only CLI that reads the saved discovery JSON and pinned-block reserve data to write data/discovery/price-shock-2026-12-20.json with price-shock sizes for big near accounts. Never signs or sends.",
+      "gaps": "The calculation is at one pinned block and uses nominal bonus; it does not execute or quote a liquidation."
+    },
+    {
+      "path": "scripts/watch-near-alerts.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only CLI that reads the watch-near state and emits crossing-speed and dive alert records for the executor relay, dry-run by default and writing only local state. Never signs or sends a transaction.",
+      "gaps": "Relay delivery and executor action happen outside this script; a stopped watcher leaves the state stale."
+    },
+    {
+      "path": "scripts/watch-near.mjs",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only near-line watch CLI: reads the fixed account set in data/liquidation-scout/watch-near.json, resolves exact bigint health at the head block with bounded RPC reads, writes state/watch-near/last.json and prints the crossing speed and dive list. Never sends and never changes contracts.",
+      "gaps": "The account set is a snapshot from one block; runtime state under state/ is not committed, and a failed read leaves the prior state in place."
+    },
+    {
+      "path": "tests/crossing-eta.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Covers crossing ETA parsing, gap and debt-growth arithmetic, block-time interpolation, formatting and the saved crossing-eta snapshot shape.",
+      "pins": [
+        "src/crossing-eta.ts"
+      ]
+    },
+    {
+      "path": "tests/env-names.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Locks the accepted aliases and primary-before-fallback precedence for Supabase, webhook, keeper and owner keys and addresses, including envFirst blank handling.",
+      "pins": [
+        "src/supabase.ts",
+        "src/webhook.ts",
+        "src/signer.ts",
+        "src/config.ts"
+      ]
+    },
+    {
+      "path": "tests/price-shock.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Covers collateral price-shock arithmetic, health parsing, big-account selection and the saved price-shock snapshot shape.",
+      "pins": [
+        "src/price-shock.ts"
+      ]
+    },
+    {
+      "path": "tests/supabase-gap.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Guards the read-only Supabase gap survey: the missing key is stated plainly, every expected table says NOT QUERIED and never zero, and every repo table and edge function is listed.",
+      "pins": [
+        "docs/supabase-gap-2026-12-20.md"
+      ]
+    },
+    {
+      "path": "tests/watch-near-alerts.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Covers watch-near crossing-speed and dive alert payload rules: thresholds, dedupe keys, relay envelope and the saved alert fixture.",
+      "pins": [
+        "src/watch-near-alerts.ts",
+        "src/health-exact.ts"
+      ]
+    },
+    {
+      "path": "tests/watch-near.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Covers the near-line watch core: account-set parsing, exact bigint health ladder, speed and dive alert selection, state schema and the relay feed.",
+      "pins": [
+        "src/watch-near-core.mjs"
+      ]
+    },
+    {
+      "path": "data/discovery/aave-full-mainnet-2026-12-20.json",
+      "tier": 4,
+      "kind": "data",
+      "role": "Saved read-only full-history Aave mainnet discovery snapshot at block 26,674,736: 28,411 borrowers with debt, health, debt USD, bonus USD, watchlist flag, sources and host read times.",
+      "gaps": "It is one block's photograph; every health factor moves with interest and prices after the read."
+    },
+    {
+      "path": "data/discovery/crossing-eta-2026-12-20.json",
+      "tier": 4,
+      "kind": "data",
+      "role": "Saved read-only crossing ETA calculation output at the pinned 2026-12-20 block: window, thresholds, counts, top 25, top 5 bonus and big accounts.",
+      "gaps": "Linear projections from a saved snapshot, not live predictions or proof of future crossings."
+    },
+    {
+      "path": "data/discovery/price-shock-2026-12-20.json",
+      "tier": 4,
+      "kind": "data",
+      "role": "Saved read-only price-shock calculation output at the pinned 2026-12-20 block: assumptions, sources, block, pool, data provider, oracle, Multicall3, hosts and per-account shock sizes.",
+      "gaps": "A single-block calculation using oracle prices and nominal bonus; it is not a liquidation quote or profit estimate."
+    },
+    {
+      "path": "data/liquidation-scout/watch-near.json",
+      "tier": 4,
+      "kind": "data",
+      "role": "Saved near-line watch account set at block 26,674,736: schema watch-near-set/v1, chain, pool, block hash, read time, counts and 2,593 accounts with health, debt and collateral metadata for the read-only watch-near CLI.",
+      "gaps": "A snapshot of one block; accounts that fall near the line later or that were not in the scout cut are not in it until it is rebuilt."
+    },
+    {
+      "path": "tests/verify-gate.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Proves npm run verify fails at the lint gate when ESLint reports one warning, and stops before typecheck.",
+      "pins": [
+        ".verify/verify.mjs",
+        "package.json"
+      ]
+    },
+    {
       "path": "tests/integrity.test.ts",
       "tier": 3,
       "kind": "test",

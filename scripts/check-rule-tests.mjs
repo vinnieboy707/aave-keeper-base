@@ -33,7 +33,7 @@
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join, posix } from 'node:path';
+import { join } from 'node:path';
 
 const ROOT = process.cwd();
 const SKILLS = 'docs/skills';

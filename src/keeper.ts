@@ -743,7 +743,7 @@ export async function runKeeper(
   const warnHealth = (
     user: Address,
     healthFactor: number,
-    debtUsd?: number,
+    _debtUsd?: number,
     exact?: ExactWarnReading,
     at?: bigint,
   ): void => {

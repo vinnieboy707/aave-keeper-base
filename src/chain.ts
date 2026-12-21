@@ -502,7 +502,7 @@ export class RpcHostRouter {
           pick = { host, state };
           break;
         }
-        const wait = this.waitForToken(state, now);
+        const wait = this.waitForToken(state);
         if (wait < waitMs) waitMs = wait;
       }
       if (pick !== undefined) {
@@ -558,7 +558,7 @@ export class RpcHostRouter {
     state.lastRefill = now;
   }
 
-  private waitForToken(state: HostState, now: number): number {
+  private waitForToken(state: HostState): number {
     const need = 1 + state.budget.margin - state.tokens;
     if (need <= 0) return 0;
     return Math.ceil((need / state.budget.steadyPerSec) * 1000);

@@ -107,7 +107,7 @@ describe('the path plan follows this chain', () => {
     const rows = planPaths({
       basePaths: [{ label: 'WBTC → WETH, 0.3%' }],
       reserves,
-      poolAt: (from, to, fee) => (fee === 3000 ? undefined : USDC),
+      poolAt: (_from, _to, fee) => (fee === 3000 ? undefined : USDC),
     });
     assert.equal(rows[0]?.status, 'dropped');
     if (rows[0]?.status === 'dropped') assert.match(rows[0].reason, /no live Uniswap V3 pool: WBTC\/WETH has no pool at 3000/);

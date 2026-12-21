@@ -37,7 +37,6 @@ const ROLES_ABI = parseAbi([
 ]);
 const OWNER_CALLDATA = encodeFunctionData({ abi: ROLES_ABI, functionName: 'owner' });
 const OPERATOR_CALLDATA = encodeFunctionData({ abi: ROLES_ABI, functionName: 'operator' });
-const READ_METHODS = ['eth_chainId', 'eth_blockNumber', 'eth_call', 'eth_getBalance', 'eth_getTransactionCount', 'eth_gasPrice'];
 const LABEL_WIDTH = 21;
 
 /** A UTC time in the format every status line shows. */

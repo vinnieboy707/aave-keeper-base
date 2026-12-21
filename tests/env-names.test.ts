@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import { supabaseConfig } from '../src/supabase.js';
 import { webhookConfigFromEnv } from '../src/webhook.js';
 import { ownerSignerPlan, resolveOwnerSigner, resolveSigner, signerPlan } from '../src/signer.js';
-import { ownerWalletFromEnv } from '../src/config.js';
+import { envFirst, ownerWalletFromEnv } from '../src/config.js';
 
 const KEY = `0x${'11'.repeat(32)}` as const;
 const OTHER_KEY = `0x${'22'.repeat(32)}` as const;
@@ -110,4 +110,12 @@ test('owner address reads OWNER_WALLET as the primary name', () => {
   assert.equal(ownerWalletFromEnv({ OWNER_WALLET: OWNER } as NodeJS.ProcessEnv), OWNER);
   assert.equal(ownerWalletFromEnv({ OWNER_WALLET: OWNER, OWNER_ADDRESS: '0x0000000000000000000000000000000000000001' } as NodeJS.ProcessEnv), OWNER);
   assert.equal(ownerWalletFromEnv({ OWNER_WALLET: '   ' } as NodeJS.ProcessEnv), undefined);
+});
+
+test('envFirst returns the first non-blank value and lets the primary name win', () => {
+  const env = { OPERATER_OF_KEEPER_PRIVATE_KEY: '  primary  ', PRIVATE_KEY: 'fallback' } as NodeJS.ProcessEnv;
+  assert.equal(envFirst(env, ['OPERATER_OF_KEEPER_PRIVATE_KEY', 'PRIVATE_KEY']), 'primary');
+  assert.equal(envFirst({ PRIVATE_KEY: 'fallback' }, ['OPERATER_OF_KEEPER_PRIVATE_KEY', 'PRIVATE_KEY']), 'fallback');
+  assert.equal(envFirst({ OPERATER_OF_KEEPER_PRIVATE_KEY: '   ', PRIVATE_KEY: 'fallback' }, ['OPERATER_OF_KEEPER_PRIVATE_KEY', 'PRIVATE_KEY']), 'fallback');
+  assert.equal(envFirst({ OPERATER_OF_KEEPER_PRIVATE_KEY: '   ' }, ['OPERATER_OF_KEEPER_PRIVATE_KEY']), undefined);
 });

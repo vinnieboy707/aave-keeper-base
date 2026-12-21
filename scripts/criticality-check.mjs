@@ -22,7 +22,7 @@
  *   6. coverage      every tier has at least one member
  */
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join } from 'node:path';
 
 const ROOT = process.cwd();
 const WRITE = process.argv.includes('--write');
@@ -109,14 +109,13 @@ function inventory() {
   ];
 }
 
-function srcEdges(ledger) {
+function srcEdges() {
   const edges = [];
   for (const file of walk('src').filter((f) => f.endsWith('.ts'))) {
     const text = readFileSync(join(ROOT, file), 'utf8');
     for (const match of text.matchAll(/from\s+'(\.[^']+)'/g)) {
       const spec = match[1];
       if (spec.startsWith('../')) {
-        const target = spec.split('/')[1];
         fail(`${file} imports outside src/ (${spec}) — tooling may never be load-bearing for the keeper`);
         continue;
       }
@@ -314,7 +313,7 @@ function checkDoc(ledger, pinned, edges) {
 function main() {
   const ledger = load();
   const pinned = checkTestPins(ledger);
-  const edges = srcEdges(ledger);
+  const edges = srcEdges();
 
   checkInventory(ledger);
   checkDirection(ledger, edges);

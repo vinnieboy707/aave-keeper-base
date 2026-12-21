@@ -7,7 +7,7 @@
  * block older than the newest report of it makes this suite fail.
  */
 import assert from 'node:assert/strict';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,7 +23,18 @@ import {
 } from '../src/watch-output.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const SKIP_DIRS = new Set(['.git', 'node_modules', 'dist', '.tools', 'contracts/build', 'contracts/out', 'contracts/cache']);
+const SKIP_DIRS = new Set([
+  '.git',
+  'node_modules',
+  'dist',
+  '.tools',
+  'contracts/build',
+  'contracts/out',
+  'contracts/cache',
+  'state',
+  'logs',
+  'out',
+]);
 
 function walk(root: string, dir = ''): string[] {
   const fullDir = dir === '' ? root : join(root, dir);
@@ -136,6 +147,10 @@ function newestWatchReport(root: string): { block: number; file: string; line: n
     const lines = readFileSync(join(root, rel), 'utf8').split('\n');
     lines.forEach((line, index) => {
       if (!/watch/i.test(line)) return;
+      if (/watch-near|watch:near|near-line/i.test(line)) return;
+      if (!/(?:jobs\/watch-mainnet\/last\.json|watch output|watch is healthy|(?:the )?watch checked|\b95-account watch(?:list)?\b|watch file)/i.test(line)) {
+        return;
+      }
       const candidates: string[] = [];
       for (const cell of line.split('|')) {
         const trimmed = cell.trim();
@@ -143,7 +158,10 @@ function newestWatchReport(root: string): { block: number; file: string; line: n
       }
       const plain = line.replace(/[`*]/g, '');
       for (const match of plain.matchAll(/\bblock\s+(\d{1,3}(?:,\d{3}){2,}|\d{8,9})\b/gi)) {
-        if (match[1] !== undefined) candidates.push(match[1]);
+        if (match[1] === undefined) continue;
+        const before = plain.slice(Math.max(0, (match.index ?? 0) - 24), match.index ?? 0);
+        if (/\bbase\b[^.\n]{0,16}$/i.test(before)) continue;
+        candidates.push(match[1]);
       }
       for (const token of candidates) {
         const value = Number(token.replace(/,/g, ''));
@@ -221,4 +239,43 @@ test('the watch output block is not older than the newest report of it', () => {
     block >= newest.block,
     `${WATCH_OUTPUT_PATH} block ${block} is older than the newest report block ${newest.block} at ${newest.file}:${newest.line}`,
   );
+});
+
+test('runtime watch state under state/ is not mistaken for a second clone watch output', () => {
+  const scratch = mkdtempSync(join(tmpdir(), 'watch-output-runtime-'));
+  try {
+    mkdirSync(join(scratch, 'state', 'watch-near'), { recursive: true });
+    writeFileSync(join(scratch, 'state', 'watch-near', 'last.json'), '{"schema":"watch-near/v1"}\n');
+    assert.deepEqual(duplicateWatchOutputOffenders(scratch), []);
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+});
+
+test('a Base block in a watch report line is not compared with the mainnet watch output', () => {
+  const scratch = mkdtempSync(join(tmpdir(), 'watch-output-base-block-'));
+  try {
+    mkdirSync(join(scratch, 'docs'), { recursive: true });
+    writeFileSync(
+      join(scratch, 'docs', 'report.md'),
+      '95-account watch at mainnet block 26,671,924 and Base block 72,916,800\n',
+    );
+    assert.deepEqual(newestWatchReport(scratch), { block: 26671924, file: 'docs/report.md', line: 1 });
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+});
+
+test('a near-line watch block is not compared with the mainnet watch output', () => {
+  const scratch = mkdtempSync(join(tmpdir(), 'watch-output-near-line-'));
+  try {
+    mkdirSync(join(scratch, 'docs'), { recursive: true });
+    writeFileSync(
+      join(scratch, 'docs', 'report.md'),
+      '| End | 26675253 | state/watch-near/last.json |\n',
+    );
+    assert.deepEqual(newestWatchReport(scratch), { block: 0, file: '', line: 0 });
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
 });

@@ -476,7 +476,9 @@ export function assessRoles(input: { owner?: Address; operator?: Address; signer
   reason?: string;
 } {
   const { owner, operator, signer } = input;
-  if (owner === undefined) return { ok: false, reason: 'OWNER_WALLET (or OWNER_ADDRESS) is not configured' };
+  if (owner === undefined) {
+    return { ok: false, reason: 'OWNER_ADDRESS is not configured (accepted names: OWNER_WALLET or OWNER_ADDRESS)' };
+  }
   if (operator === undefined) return { ok: false, reason: 'OPERATOR_ADDRESS is not configured' };
   if (owner.toLowerCase() === operator.toLowerCase()) {
     return {

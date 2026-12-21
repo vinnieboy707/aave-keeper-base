@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 190 |
-| Exported functions | 673 |
-| Calls mapped | 3063 |
-| Tested by a call | 673 |
+| Exported functions | 675 |
+| Calls mapped | 3074 |
+| Tested by a call | 675 |
 | Untested | 0 |
 
 ## What the map records
@@ -362,16 +362,18 @@
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | `resolveEnvChoice` | 230 | `label: string`, `names: readonly string[]`, `env: NodeJS.ProcessEnv` (optional) | EnvChoice · keys: `ignored`, `name`, `value`, `warning` | none | `filter`, `isPlaceholderValue`, `join`, `map`, `slice`, `trim` | yes |
-| `resolveRpcEndpoints` | 294 | `chainId: number`, `entryRpcUrl: string`, `env: NodeJS.ProcessEnv` (optional) | RpcEndpoints · keys: `rpcSource`, `rpcUrls`, `warnings`, `wsRpcUrl`, `wsRpcUrls`, `wsSource` | none | `chooseRpcName`, `filter`, `includes`, `map`, `push`, `split`, `trim`, `wsTwinOf` | yes |
-| `loadDotEnv` | 361 | none | void (partial) | none | `loadEnvLayers` | yes |
-| `privateKeyFromEnv` | 414 | `raw: string | undefined`, `label: inferred` (optional) | Hex \| undefined (partial) | none | `replace`, `test`, `toLowerCase`, `trim` | yes |
-| `deployKeyFromEnv` | 437 | `env: NodeJS.ProcessEnv` (optional) | { privateKey: Hex; source: 'DEPLOY_KEY' \| 'PRIVATE_KEY' } \| undefined (partial) · keys: `privateKey`, `source` | none | `privateKeyFromEnv` | yes |
-| `assessRoles` | 454 | `input: { owner?: Address; operator?: Address; signer?: Address }` | {   ok: boolean;   reason?: string; } · keys: `ok`, `reason` | none | `toLowerCase` | yes |
-| `assessDeployKeyResidue` | 485 | `input: { deployed: boolean; deployKeySet: boolean }` | {   ok: boolean;   detail: string; } · keys: `detail`, `ok` | none | none | yes |
-| `insecureSecretFiles` | 511 | `files: readonly string[]` (optional) | { file: string; mode: number }[] (partial) | none | `existsSync`, `push`, `statSync`, `userSecretsPath` | yes |
-| `resolveContractAddress` | 583 | `env: NodeJS.ProcessEnv` (optional), `options: { cwd?: string }` (optional) | ContractChoice · keys: `address`, `source` | none | `fileSecretValues`, `get`, `includes`, `isPlaceholderValue`, `join`, `map`, `normalizeAddress`, `push`, `secretLayer`, `set`, `toLowerCase`, `trim`, `values` | yes |
-| `defaultScanBlocks` | 658 | `chainId: number` | number (partial) | none | none | yes |
-| `loadConfig` | 662 | none | Config (partial) | none | `BigInt`, `Number`, `address`, `applyTuning`, `bool`, `chainEntry`, `contractChainRefusal`, `defaultScanBlocks`, `existsSync`, `feeTiers`, `floor`, `includes`, `loadDotEnv`, `max`, `min`, `num`, `optionalAddress`, `optionalStr`, `parse`, `parseEther`, `privateKeyFromEnv`, `profitFloorBpsFromEnv`, `readFileSync`, `requestedChainId`, `resolveContractAddress`, `resolveRpcEndpoints`, `str`, `test`, `toLowerCase`, `triggerFlags`, `trim`, `warn` | yes |
+| `envFirst` | 260 | `env: NodeJS.ProcessEnv`, `names: readonly string[]` | string \| undefined (partial) | none | `trim` | yes |
+| `resolveRpcEndpoints` | 308 | `chainId: number`, `entryRpcUrl: string`, `env: NodeJS.ProcessEnv` (optional) | RpcEndpoints · keys: `rpcSource`, `rpcUrls`, `warnings`, `wsRpcUrl`, `wsRpcUrls`, `wsSource` | none | `chooseRpcName`, `filter`, `includes`, `map`, `push`, `split`, `trim`, `wsTwinOf` | yes |
+| `loadDotEnv` | 375 | none | void (partial) | none | `loadEnvLayers` | yes |
+| `ownerWalletFromEnv` | 419 | `env: NodeJS.ProcessEnv` (optional) | Address \| undefined (partial) | none | `envFirst`, `join`, `normalizeAddress` | yes |
+| `privateKeyFromEnv` | 434 | `raw: string | undefined`, `label: inferred` (optional) | Hex \| undefined (partial) | none | `replace`, `test`, `toLowerCase`, `trim` | yes |
+| `deployKeyFromEnv` | 457 | `env: NodeJS.ProcessEnv` (optional) | { privateKey: Hex; source: 'DEPLOY_KEY' \| 'PRIVATE_KEY' } \| undefined (partial) · keys: `privateKey`, `source` | none | `envFirst`, `join`, `privateKeyFromEnv` | yes |
+| `assessRoles` | 474 | `input: { owner?: Address; operator?: Address; signer?: Address }` | {   ok: boolean;   reason?: string; } · keys: `ok`, `reason` | none | `toLowerCase` | yes |
+| `assessDeployKeyResidue` | 507 | `input: { deployed: boolean; deployKeySet: boolean }` | {   ok: boolean;   detail: string; } · keys: `detail`, `ok` | none | none | yes |
+| `insecureSecretFiles` | 533 | `files: readonly string[]` (optional) | { file: string; mode: number }[] (partial) | none | `existsSync`, `push`, `statSync`, `userSecretsPath` | yes |
+| `resolveContractAddress` | 605 | `env: NodeJS.ProcessEnv` (optional), `options: { cwd?: string }` (optional) | ContractChoice · keys: `address`, `source` | none | `fileSecretValues`, `get`, `includes`, `isPlaceholderValue`, `join`, `map`, `normalizeAddress`, `push`, `secretLayer`, `set`, `toLowerCase`, `trim`, `values` | yes |
+| `defaultScanBlocks` | 680 | `chainId: number` | number (partial) | none | none | yes |
+| `loadConfig` | 684 | none | Config (partial) | none | `BigInt`, `Number`, `address`, `applyTuning`, `bool`, `chainEntry`, `contractChainRefusal`, `defaultScanBlocks`, `envFirst`, `existsSync`, `feeTiers`, `floor`, `includes`, `join`, `loadDotEnv`, `max`, `min`, `num`, `optionalAddress`, `optionalStr`, `ownerWalletFromEnv`, `parse`, `parseEther`, `privateKeyFromEnv`, `profitFloorBpsFromEnv`, `readFileSync`, `requestedChainId`, `resolveContractAddress`, `resolveRpcEndpoints`, `str`, `test`, `toLowerCase`, `triggerFlags`, `trim`, `warn` | yes |
 
 ## `src/crossing-eta.ts`
 
@@ -1397,15 +1399,15 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `signerPlan` | 75 | `role: SignerRole`, `env: NodeJS.ProcessEnv` (optional) | SignerPlan \| undefined (partial) · keys: `keystoreFile`, `password`, `passwordFile`, `rawKey`, `role`, `source` | none | `nonEmpty`, `privateKeyFromEnv`, `signerPlan` | yes |
-| `deployKeyConfigured` | 139 | `env: NodeJS.ProcessEnv` (optional) | boolean (partial) | none | `some`, `trim` | yes |
-| `encryptKeystore` | 288 | `privateKey: Hex`, `password: string`, `options: EncryptKeystoreOptions` (optional) | string (partial) | none | `concat`, `createCipheriv`, `final`, `from`, `keccak256`, `privateKeyToAccount`, `randomBytes`, `replace`, `scryptSync`, `slice`, `stringify`, `subarray`, `toLowerCase`, `toString`, `update` | yes |
-| `decryptKeystore` | 333 | `body: string`, `password: string` | { privateKey: Hex; address: Address } · keys: `address`, `privateKey` | none | `concat`, `createDecipheriv`, `deriveKey`, `final`, `from`, `keccak256`, `parse`, `parseKeystore`, `privateKeyToAccount`, `replace`, `slice`, `subarray`, `timingSafeEqual`, `toLowerCase`, `toString`, `trim`, `update` | yes |
-| `resolveSigner` | 377 | `role: SignerRole`, `env: NodeJS.ProcessEnv` (optional) | ResolvedSigner \| undefined (partial) · keys: `address`, `privateKey`, `role`, `source` | none | `privateKeyToAccount`, `resolveKeystore`, `signerPlan` | yes |
-| `ownerSignerPlan` | 421 | `env: NodeJS.ProcessEnv` (optional) | OwnerSignerPlan \| undefined (partial) · keys: `keystoreFile`, `password`, `passwordFile`, `rawKey`, `source` | none | `nonEmpty`, `privateKeyFromEnv` | yes |
-| `resolveOwnerSigner` | 448 | `env: NodeJS.ProcessEnv` (optional) | ResolvedOwnerSigner \| undefined (partial) · keys: `address`, `keystoreFile`, `privateKey`, `source` | none | `ownerSignerPlan`, `privateKeyToAccount`, `resolveKeystore` | yes |
-| `attachKeeperSigner` | 481 | `cfg: Config`, `env: NodeJS.ProcessEnv` (optional) | ResolvedSigner \| undefined (partial) | none | `resolveSigner`, `toLowerCase` | yes |
-| `assessLiveSigner` | 503 | `input: {
+| `signerPlan` | 75 | `role: SignerRole`, `env: NodeJS.ProcessEnv` (optional) | SignerPlan \| undefined (partial) · keys: `keystoreFile`, `password`, `passwordFile`, `rawKey`, `role`, `source` | none | `envFirst`, `nonEmpty`, `privateKeyFromEnv`, `signerPlan` | yes |
+| `deployKeyConfigured` | 142 | `env: NodeJS.ProcessEnv` (optional) | boolean (partial) | none | `some`, `trim` | yes |
+| `encryptKeystore` | 291 | `privateKey: Hex`, `password: string`, `options: EncryptKeystoreOptions` (optional) | string (partial) | none | `concat`, `createCipheriv`, `final`, `from`, `keccak256`, `privateKeyToAccount`, `randomBytes`, `replace`, `scryptSync`, `slice`, `stringify`, `subarray`, `toLowerCase`, `toString`, `update` | yes |
+| `decryptKeystore` | 336 | `body: string`, `password: string` | { privateKey: Hex; address: Address } · keys: `address`, `privateKey` | none | `concat`, `createDecipheriv`, `deriveKey`, `final`, `from`, `keccak256`, `parse`, `parseKeystore`, `privateKeyToAccount`, `replace`, `slice`, `subarray`, `timingSafeEqual`, `toLowerCase`, `toString`, `trim`, `update` | yes |
+| `resolveSigner` | 380 | `role: SignerRole`, `env: NodeJS.ProcessEnv` (optional) | ResolvedSigner \| undefined (partial) · keys: `address`, `privateKey`, `role`, `source` | none | `privateKeyToAccount`, `resolveKeystore`, `signerPlan` | yes |
+| `ownerSignerPlan` | 424 | `env: NodeJS.ProcessEnv` (optional) | OwnerSignerPlan \| undefined (partial) · keys: `keystoreFile`, `password`, `passwordFile`, `rawKey`, `source` | none | `envFirst`, `nonEmpty`, `privateKeyFromEnv` | yes |
+| `resolveOwnerSigner` | 451 | `env: NodeJS.ProcessEnv` (optional) | ResolvedOwnerSigner \| undefined (partial) · keys: `address`, `keystoreFile`, `privateKey`, `source` | none | `ownerSignerPlan`, `privateKeyToAccount`, `resolveKeystore` | yes |
+| `attachKeeperSigner` | 483 | `cfg: Config`, `env: NodeJS.ProcessEnv` (optional) | ResolvedSigner \| undefined (partial) | none | `resolveSigner`, `toLowerCase` | yes |
+| `assessLiveSigner` | 505 | `input: {
   signer?: Address;
   owner?: Address;
   operator?: Address;
@@ -1654,10 +1656,10 @@
 | `processWatchNearRead` | 197 | `input: ProcessWatchNearInput` | ProcessWatchNearResult · keys: `alerts`, `failed`, `state`, `stats` | none | `BigInt`, `String`, `emptyState`, `filter`, `formatScaled`, `get`, `has`, `isFinite`, `isHealthRawText`, `laTime`, `parse`, `parseInt`, `push`, `scaleThreshold`, `set`, `toISOString`, `toLowerCase`, `toString` | yes |
 | `assertExecutorDestination` | 356 | `rawUrl: string` | string (partial) | none | `endsWith`, `replace`, `toLowerCase`, `toString` | yes |
 | `executorWebhookConfigFromEnv` | 388 | `env: NodeJS.ProcessEnv` (optional) | WebhookConfig (partial) · keys: `dedupeMs`, `maxPerHour`, `timeoutMs`, `url` | none | `assertExecutorDestination`, `isFinite`, `parseInt`, `trim` | yes |
-| `createExecutorWebhook` | 404 | `config: WebhookConfig` (optional), `deps: WebhookDeps` (optional) | KeeperWebhook (partial) | none | `assertExecutorDestination`, `createKeeperWebhook`, `executorWebhookConfigFromEnv` | yes |
-| `deliverWatchNearAlerts` | 419 | `alerts: readonly WatchNearAlertPayload[]`, `config: WebhookConfig` (optional), `deps: WebhookDeps` (optional) | Promise<WebhookResult[]> (partial) | none | `createExecutorWebhook`, `eventFor`, `executorWebhookConfigFromEnv`, `push`, `send` | yes |
-| `serializeWatchNearAlertsState` | 431 | `state: WatchNearAlertsState` | string (partial) | none | `stringify` | yes |
-| `parseWatchNearAlertsState` | 436 | `text: string` | WatchNearAlertsState (partial) | none | `isArray`, `parse` | yes |
+| `createExecutorWebhook` | 408 | `config: WebhookConfig` (optional), `deps: WebhookDeps` (optional) | KeeperWebhook (partial) | none | `assertExecutorDestination`, `createKeeperWebhook`, `executorWebhookConfigFromEnv` | yes |
+| `deliverWatchNearAlerts` | 423 | `alerts: readonly WatchNearAlertPayload[]`, `config: WebhookConfig` (optional), `deps: WebhookDeps` (optional) | Promise<WebhookResult[]> (partial) | none | `createExecutorWebhook`, `eventFor`, `executorWebhookConfigFromEnv`, `push`, `send` | yes |
+| `serializeWatchNearAlertsState` | 435 | `state: WatchNearAlertsState` | string (partial) | none | `stringify` | yes |
+| `parseWatchNearAlertsState` | 440 | `text: string` | WatchNearAlertsState (partial) | none | `isArray`, `parse` | yes |
 
 ## `src/webhook.ts`
 
@@ -1686,7 +1688,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `perform` | 416 | `decision: RepairDecision`, `config: RepairConfig`, `deps: PerformDeps` (optional) | Promise<Performed> · keys: `done`, `note`, `ok` | none | `Number`, `String`, `existsSync`, `now`, `pruneFile`, `readConfig`, `readFileSync`, `resendDeadAlertChannel`, `run`, `send`, `spawnSync`, `split`, `stringify`, `trim`, `writeState` | yes |
+| `perform` | 413 | `decision: RepairDecision`, `config: RepairConfig`, `deps: PerformDeps` (optional) | Promise<Performed> · keys: `done`, `note`, `ok` | none | `Number`, `String`, `existsSync`, `now`, `pruneFile`, `readConfig`, `readFileSync`, `resendDeadAlertChannel`, `run`, `send`, `spawnSync`, `split`, `stringify`, `trim`, `writeState` | yes |
 
 ## `scripts/verify-contract.ts`
 

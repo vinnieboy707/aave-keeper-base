@@ -38,6 +38,7 @@ describe('a socket that keeps dropping backs off', () => {
     const delays: number[] = [];
     const sockets: (TriggerSocket & { open(): void; closeEvent(): void })[] = [];
     let handle = 0;
+    let now = Date.now();
     const runner = new TriggerRunner({
       url: 'wss://example.invalid',
       connect: () => {
@@ -54,15 +55,17 @@ describe('a socket that keeps dropping backs off', () => {
       gasPriceOf: async () => null,
       writeMissed: () => undefined,
       log: () => undefined,
-      // This clock fires every timer at once, so the heartbeat is off here: the
-      // subject of this test is the reconnect wait, which is asserted below.
+      // This clock fires every timer at once and advances by its wait, so the
+      // host cooldown expires as it does in real time. The heartbeat is off here:
+      // the subject is the reconnect wait, which is asserted below.
       heartbeatMs: 0,
       timers: {
-        now: () => Date.now(),
+        now: () => now,
         clearTimeout: () => undefined,
         // Fire the reconnect at once, so the loop is driven inside the test.
         setTimeout: (handler: () => void, ms: number) => {
           delays.push(ms);
+          now += ms;
           handle += 1;
           queueMicrotask(handler);
           return handle;

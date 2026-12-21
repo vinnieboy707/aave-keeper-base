@@ -89,20 +89,23 @@ for (const file of files) {
   const seen = new Set();
   let inFence = false;
   let fenceStart = 0;
+  let fenceMarker = '';
   let previousLevel = 0;
 
   lines.forEach((line, index) => {
     const number = index + 1;
     const fence = /^ {0,3}(```|~~~)(.*)$/.exec(line);
     if (fence !== null) {
-      const marker = fence[1];
+      const marker = fence[1] ?? '';
       const info = (fence[2] ?? '').trim();
       if (!inFence) {
         inFence = true;
         fenceStart = number;
+        fenceMarker = marker;
         if (info === '') fail(file, number, 'opening fence has no language');
       } else {
         // The closing fence must be the same marker with nothing after it.
+        if (marker !== fenceMarker) fail(file, number, `closing fence ${marker} does not match opening ${fenceMarker}`);
         if (info !== '') fail(file, number, `closing fence has text after it ("${info}")`);
         inFence = false;
       }

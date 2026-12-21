@@ -368,7 +368,7 @@ export function decryptKeystore(body: string, password: string): { privateKey: H
 }
 
 /** Reads, permission-checks and decrypts one keystore file. */
-function resolveKeystore(plan: SignerPlan, env: NodeJS.ProcessEnv): ResolvedSigner {
+function resolveKeystore(plan: SignerPlan): ResolvedSigner {
   const file = plan.keystoreFile;
   if (file === undefined) throw new Error(`${plan.source} plan has no file`);
   assertOwnerOnly(file, plan.source);
@@ -384,7 +384,7 @@ export function resolveSigner(role: SignerRole, env: NodeJS.ProcessEnv = process
     const account = privateKeyToAccount(plan.rawKey);
     return { role: plan.role, source: plan.source, address: account.address, privateKey: plan.rawKey };
   }
-  return resolveKeystore(plan, env);
+  return resolveKeystore(plan);
 }
 
 /**
@@ -463,7 +463,6 @@ export function resolveOwnerSigner(env: NodeJS.ProcessEnv = process.env): Resolv
       password: plan.password,
       passwordFile: plan.passwordFile,
     },
-    env,
   );
   return {
     source: plan.source,

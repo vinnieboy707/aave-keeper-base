@@ -19,6 +19,7 @@ import { test } from 'node:test';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DOC = 'docs/supabase-gap-2026-12-20.md';
 const read = (path: string): string => readFileSync(join(ROOT, path), 'utf8');
+const readDoc = (): string => readFileSync(new URL('../docs/supabase-gap-2026-12-20.md', import.meta.url), 'utf8');
 
 const AAVE_SQL_SOURCES = [
   'db/schema.sql',
@@ -106,7 +107,7 @@ function tableRow(doc: string, table: string): string {
 }
 
 test('the survey stops after Part 1 and names the missing Supabase key and exact checks', () => {
-  const doc = read(DOC);
+  const doc = readDoc();
   assert.match(doc, /^# Supabase gap survey/m);
   assert.match(doc, /No Supabase service key is in this workspace/);
   assert.match(doc, /America\/Los_Angeles/);
@@ -119,7 +120,7 @@ test('the survey stops after Part 1 and names the missing Supabase key and exact
 });
 
 test('every expected keeper and chronos table is surveyed and every live cell is NOT QUERIED, never zero', () => {
-  const doc = read(DOC);
+  const doc = readDoc();
   for (const table of [...expectedAaveTables(), ...READ_ONLY_AAVE_TABLES]) {
     const row = tableRow(doc, table);
     assert.match(row, /NOT QUERIED/, `${table} must not claim a live existence result without a key`);
@@ -136,7 +137,7 @@ test('every expected keeper and chronos table is surveyed and every live cell is
 });
 
 test('the survey lists every edge function and the repo tables with no writer in code', () => {
-  const doc = read(DOC);
+  const doc = readDoc();
   for (const fn of CHRONOS_FUNCTIONS) {
     assert.ok(doc.includes(`\`${fn}\``), `${DOC} is missing edge function ${fn}`);
   }

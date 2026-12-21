@@ -214,7 +214,8 @@ export function operatorBalanceStatus(balanceWei) {
  * reported as such, never as a pass.
  */
 export function verifyFailureReason(output) {
-  const text = typeof output === 'string' ? output.replace(/\u001b\[[0-9;?]*[ -/]*[@-~]/g, '') : '';
+  const ansi = new RegExp(`${String.fromCharCode(27)}\\[[0-9;?]*[ -/]*[@-~]`, 'g');
+  const text = typeof output === 'string' ? output.replace(ansi, '') : '';
   const lines = text
     .split(/\r?\n/)
     .map((line) => line.trim())

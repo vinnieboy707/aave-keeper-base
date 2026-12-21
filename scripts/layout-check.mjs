@@ -224,11 +224,6 @@ const FILES = [
     .map((f) => `scripts/${f}`),
 ].map((file) => ({ file, text: read(file) }));
 
-function usedBy(name) {
-  const pattern = new RegExp(`\\b${name}\\b`);
-  return FILES.filter((entry) => pattern.test(entry.text)).map((entry) => entry.file);
-}
-
 function renderReference() {
   const rows = [];
   const add = (name, kind, value, where, used) => rows.push({ name, kind, value, where, used });

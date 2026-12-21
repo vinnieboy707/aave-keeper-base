@@ -3861,7 +3861,7 @@
     },
     {
       "path": "src/chain.ts",
-      "sha256": "7cb8ec6824b6ad14c11cbf8a872c1051d89f100e3e211e69f7f7eb1ef7ebf9fa",
+      "sha256": "6a1ab4a7552e2bd65ff8408ae31e594a5e0fef46ce6df6cbcb87520d1cd9fa19",
       "lines": 925,
       "imports": [
         {
@@ -5034,8 +5034,8 @@
     },
     {
       "path": "src/config.ts",
-      "sha256": "e7b1e7a583a360f4ba0059a303393b649fdc9f1b4ffbd4d1a5a57da7d7722299",
-      "lines": 829,
+      "sha256": "e2d66c8e99bbe24d51e441d3d72524fd374b41f3c7a65c90b9df137c443a1192",
+      "lines": 851,
       "imports": [
         {
           "local": "existsSync",
@@ -5206,8 +5206,40 @@
         },
         {
           "module": "src/config.ts",
+          "name": "envFirst",
+          "line": 260,
+          "params": [
+            {
+              "name": "env",
+              "type": "NodeJS.ProcessEnv",
+              "optional": false
+            },
+            {
+              "name": "names",
+              "type": "readonly string[]",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/signer.ts"
+          ]
+        },
+        {
+          "module": "src/config.ts",
           "name": "resolveRpcEndpoints",
-          "line": 294,
+          "line": 308,
           "params": [
             {
               "name": "chainId",
@@ -5259,7 +5291,7 @@
         {
           "module": "src/config.ts",
           "name": "loadDotEnv",
-          "line": 361,
+          "line": 375,
           "params": [],
           "returns": "void",
           "returnKeys": [],
@@ -5286,8 +5318,36 @@
         },
         {
           "module": "src/config.ts",
+          "name": "ownerWalletFromEnv",
+          "line": 419,
+          "params": [
+            {
+              "name": "env",
+              "type": "NodeJS.ProcessEnv",
+              "optional": true,
+              "default": "process.env"
+            }
+          ],
+          "returns": "Address | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "envFirst",
+            "join",
+            "normalizeAddress"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/config.ts",
           "name": "privateKeyFromEnv",
-          "line": 414,
+          "line": 434,
           "params": [
             {
               "name": "raw",
@@ -5298,7 +5358,7 @@
               "name": "label",
               "type": "inferred",
               "optional": true,
-              "default": "'PRIVATE_KEY'"
+              "default": "'OPERATER_OF_KEEPER_PRIVATE_KEY or PRIVATE_KEY'"
             }
           ],
           "returns": "Hex | undefined",
@@ -5331,7 +5391,7 @@
         {
           "module": "src/config.ts",
           "name": "deployKeyFromEnv",
-          "line": 437,
+          "line": 457,
           "params": [
             {
               "name": "env",
@@ -5347,6 +5407,8 @@
           ],
           "complete": false,
           "calls": [
+            "envFirst",
+            "join",
             "privateKeyFromEnv"
           ],
           "writes": {
@@ -5360,7 +5422,7 @@
         {
           "module": "src/config.ts",
           "name": "assessRoles",
-          "line": 454,
+          "line": 474,
           "params": [
             {
               "name": "input",
@@ -5391,7 +5453,7 @@
         {
           "module": "src/config.ts",
           "name": "assessDeployKeyResidue",
-          "line": 485,
+          "line": 507,
           "params": [
             {
               "name": "input",
@@ -5419,7 +5481,7 @@
         {
           "module": "src/config.ts",
           "name": "insecureSecretFiles",
-          "line": 511,
+          "line": 533,
           "params": [
             {
               "name": "files",
@@ -5450,7 +5512,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveContractAddress",
-          "line": 583,
+          "line": 605,
           "params": [
             {
               "name": "env",
@@ -5499,7 +5561,7 @@
         {
           "module": "src/config.ts",
           "name": "defaultScanBlocks",
-          "line": 658,
+          "line": 680,
           "params": [
             {
               "name": "chainId",
@@ -5522,7 +5584,7 @@
         {
           "module": "src/config.ts",
           "name": "loadConfig",
-          "line": 662,
+          "line": 684,
           "params": [],
           "returns": "Config",
           "returnKeys": [],
@@ -5536,16 +5598,19 @@
             "chainEntry",
             "contractChainRefusal",
             "defaultScanBlocks",
+            "envFirst",
             "existsSync",
             "feeTiers",
             "floor",
             "includes",
+            "join",
             "loadDotEnv",
             "max",
             "min",
             "num",
             "optionalAddress",
             "optionalStr",
+            "ownerWalletFromEnv",
             "parse",
             "parseEther",
             "privateKeyFromEnv",
@@ -5569,7 +5634,7 @@
           "refusals": [
             "BASE_RPC_URL (or RPC_URL) must contain at least one endpoint",
             "BASE_WS_RPC_URL (or WS_RPC_URL) must be a websocket URL (wss://…); put http endpoints in BASE_RPC_URL or RPC_URL",
-            "DRY_RUN=false requires PRIVATE_KEY or KEYSTORE_FILE. Run dry first, then add a funded keeper key "
+            "DRY_RUN=false requires PRIVATE_KEY (or OPERATER_OF_KEEPER_PRIVATE_KEY) or KEYSTORE_FILE. Run dry first, then add a funde"
           ],
           "callers": [
             "scripts/allow-paths.ts",
@@ -11330,7 +11395,7 @@
     },
     {
       "path": "src/index.ts",
-      "sha256": "3cf963774839532cef3e89ae1332f45a92085325d579a4db4fde3a3b963930fa",
+      "sha256": "7bad6889e4d78b90895a1e6bf660afc6698c663ce05e0035210956ac9fdabc51",
       "lines": 505,
       "imports": [
         {
@@ -11543,7 +11608,7 @@
     },
     {
       "path": "src/integrity.ts",
-      "sha256": "1b4e766a134577f10ea16a46e34c49c7ddfe1ac74ac4527c9ef5608229150003",
+      "sha256": "ba2b3b07b6aeca9fd0ff9323b96201c19d5c4ebb2e86f67fbcadaceb9572f932",
       "lines": 924,
       "imports": [
         {
@@ -12513,7 +12578,7 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "b0b8f917a8e7e2de3adea8e8445c5670806a661ecda07a84e34f24ae94c07f14",
+      "sha256": "ff96b7f1934af820c25a714e2de367625ea4e3bdb668a503dea94a9f67fffa7f",
       "lines": 3845,
       "imports": [
         {
@@ -15071,7 +15136,7 @@
     },
     {
       "path": "src/loop.ts",
-      "sha256": "4c4256844db915b551ea8b78d77433bac3a5a49207ca235f1dbd8eacd0c5613b",
+      "sha256": "01a06a05733c23c408562e6b6c85f9664d5acf19e83c5860bed4c014d0a30917",
       "lines": 260,
       "imports": [
         {
@@ -17434,7 +17499,7 @@
     },
     {
       "path": "src/phone-command.ts",
-      "sha256": "b97aee4c8361fcba6ed7996980d09df18557331fdbf70c994bdbdf76b78d485f",
+      "sha256": "e9050704a15348481e557e84cdae8d177c4e5d112ada23d44ef67ee638aef465",
       "lines": 461,
       "imports": [
         {
@@ -17830,7 +17895,7 @@
             "chain": []
           },
           "refusals": [
-            "OWNER_KEY and OWNER_KEYSTORE_FILE are both set: two owner key sources is ambiguous. Keep the keystore, or remove it.",
+            "OWNER_KEY and OWNER_KEYSTORE_FILE are both set: two owner key sources is ambiguous (accepted owner key names: OWNER_PRIV",
             "OWNER_KEYSTORE_FILE is set to ${named}, which does not exist. Save one with keeper save-owner-keystore, or unset OWNER_K",
             "OWNER_KEYSTORE_PASSWORD and OWNER_KEYSTORE_PASSWORD_FILE are both set; keep one"
           ],
@@ -18045,8 +18110,8 @@
     },
     {
       "path": "src/phone-finish.ts",
-      "sha256": "3eb0ad7df1720ba8144cac27b17022aee01bd95297236444bb21ccfb1fd8b97a",
-      "lines": 773,
+      "sha256": "246c869dd4e853826a4e4df16bda8908d116f7c24ab7023f34553a5365ada005",
+      "lines": 780,
       "imports": [
         {
           "local": "formatEther",
@@ -25370,8 +25435,8 @@
     },
     {
       "path": "src/signer.ts",
-      "sha256": "5aa54dac4f3b599333eaa0bf5f51839df86ba45a9182ababac9442b35881eebc",
-      "lines": 533,
+      "sha256": "c3102ec9fb55aa3c3efeebf29b2b5ab93062ff1e8d2c9fbd51110065b18b9612",
+      "lines": 535,
       "imports": [
         {
           "local": "createCipheriv",
@@ -25434,6 +25499,21 @@
           "from": "viem/accounts"
         },
         {
+          "local": "envFirst",
+          "imported": "envFirst",
+          "from": "./config.js"
+        },
+        {
+          "local": "KEEPER_KEY_NAMES",
+          "imported": "KEEPER_KEY_NAMES",
+          "from": "./config.js"
+        },
+        {
+          "local": "OWNER_KEY_NAMES",
+          "imported": "OWNER_KEY_NAMES",
+          "from": "./config.js"
+        },
+        {
           "local": "privateKeyFromEnv",
           "imported": "privateKeyFromEnv",
           "from": "./config.js"
@@ -25473,6 +25553,7 @@
           ],
           "complete": false,
           "calls": [
+            "envFirst",
             "nonEmpty",
             "privateKeyFromEnv",
             "signerPlan"
@@ -25492,7 +25573,7 @@
         {
           "module": "src/signer.ts",
           "name": "deployKeyConfigured",
-          "line": 139,
+          "line": 142,
           "params": [
             {
               "name": "env",
@@ -25521,7 +25602,7 @@
         {
           "module": "src/signer.ts",
           "name": "encryptKeystore",
-          "line": 288,
+          "line": 291,
           "params": [
             {
               "name": "privateKey",
@@ -25577,7 +25658,7 @@
         {
           "module": "src/signer.ts",
           "name": "decryptKeystore",
-          "line": 333,
+          "line": 336,
           "params": [
             {
               "name": "body",
@@ -25634,7 +25715,7 @@
         {
           "module": "src/signer.ts",
           "name": "resolveSigner",
-          "line": 377,
+          "line": 380,
           "params": [
             {
               "name": "role",
@@ -25676,7 +25757,7 @@
         {
           "module": "src/signer.ts",
           "name": "ownerSignerPlan",
-          "line": 421,
+          "line": 424,
           "params": [
             {
               "name": "env",
@@ -25695,6 +25776,7 @@
           ],
           "complete": false,
           "calls": [
+            "envFirst",
             "nonEmpty",
             "privateKeyFromEnv"
           ],
@@ -25704,7 +25786,7 @@
             "chain": []
           },
           "refusals": [
-            "OWNER_KEY and OWNER_KEYSTORE_FILE are both set: two owner key sources is ambiguous. Keep the keystore, or remove it.",
+            "OWNER_KEY and OWNER_KEYSTORE_FILE are both set: two owner key sources is ambiguous (accepted owner key names: OWNER_PRIV",
             "OWNER_KEYSTORE_FILE is set but no password is: set OWNER_KEYSTORE_PASSWORD or OWNER_KEYSTORE_PASSWORD_FILE. ",
             "OWNER_KEYSTORE_PASSWORD and OWNER_KEYSTORE_PASSWORD_FILE are both set; keep one"
           ],
@@ -25713,7 +25795,7 @@
         {
           "module": "src/signer.ts",
           "name": "resolveOwnerSigner",
-          "line": 448,
+          "line": 451,
           "params": [
             {
               "name": "env",
@@ -25751,7 +25833,7 @@
         {
           "module": "src/signer.ts",
           "name": "attachKeeperSigner",
-          "line": 481,
+          "line": 483,
           "params": [
             {
               "name": "cfg",
@@ -25794,7 +25876,7 @@
         {
           "module": "src/signer.ts",
           "name": "assessLiveSigner",
-          "line": 503,
+          "line": 505,
           "params": [
             {
               "name": "input",
@@ -26556,7 +26638,7 @@
     },
     {
       "path": "src/supabase.ts",
-      "sha256": "043e6e5493a51de5a6209fbbc4521787aa7edcabfad8c530c6a549f40a668115",
+      "sha256": "26fafca952b9d565569aed951e5c68705e8e025a4b391b7cc61fafec35cf57f9",
       "lines": 287,
       "imports": [
         {
@@ -29362,8 +29444,8 @@
     },
     {
       "path": "src/watch-near-alerts.ts",
-      "sha256": "80b18cbac2ff3050d9cc8b25e0fd52047b41802370106f18028fbb31a91f16fb",
-      "lines": 446,
+      "sha256": "5ce283ae694d8c53e725259e75f75990d7a7c3b6b8af4b8f1266d17837e41728",
+      "lines": 450,
       "imports": [
         {
           "local": "HEALTH_TIME_ZONE",
@@ -29572,7 +29654,7 @@
         {
           "module": "src/watch-near-alerts.ts",
           "name": "createExecutorWebhook",
-          "line": 404,
+          "line": 408,
           "params": [
             {
               "name": "config",
@@ -29606,7 +29688,7 @@
         {
           "module": "src/watch-near-alerts.ts",
           "name": "deliverWatchNearAlerts",
-          "line": 419,
+          "line": 423,
           "params": [
             {
               "name": "alerts",
@@ -29649,7 +29731,7 @@
         {
           "module": "src/watch-near-alerts.ts",
           "name": "serializeWatchNearAlertsState",
-          "line": 431,
+          "line": 435,
           "params": [
             {
               "name": "state",
@@ -29676,7 +29758,7 @@
         {
           "module": "src/watch-near-alerts.ts",
           "name": "parseWatchNearAlertsState",
-          "line": 436,
+          "line": 440,
           "params": [
             {
               "name": "text",
@@ -29708,7 +29790,7 @@
     },
     {
       "path": "src/webhook.ts",
-      "sha256": "e1f018c440244129b4aa0161ed95dd7840ec84d820883cd0d5df8bb87dc45b00",
+      "sha256": "955f4cf8d020dd4b582f614a9d48b6ffc9d86ac4357f98f8597fce2fdd6d4d70",
       "lines": 387,
       "imports": [
         {
@@ -29790,7 +29872,7 @@
             "chain": []
           },
           "refusals": [
-            "KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN must be set together; refusing to run with a half-configured webhook"
+            "KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN (or RELAY_KEEPER_TOKEN) must be set together; refusing to run with a half-co"
           ],
           "callers": [
             "scripts/preflight.ts",
@@ -30298,7 +30380,7 @@
     },
     {
       "path": "scripts/balance.ts",
-      "sha256": "7637914bda9516f564f734d57413db1bd80f7ea79befb2894b9625a17a23d2c8",
+      "sha256": "dbbe2a6bbe9b71cc15d14b94aa566558d14936d9c5b1b244dec2be9c9cf7fa31",
       "lines": 109,
       "imports": [
         {
@@ -30376,7 +30458,7 @@
     },
     {
       "path": "scripts/bidder.ts",
-      "sha256": "37a6138ebacf0e7144dc8395ff9eff84e33222fa6e36124a987c6203993b4cae",
+      "sha256": "79de5aa2963c31469a60a915cdcc32fda671b69a719453f3bf2d5347ddec6d6a",
       "lines": 137,
       "imports": [
         {
@@ -31192,8 +31274,8 @@
     },
     {
       "path": "scripts/finish-mainnet.ts",
-      "sha256": "c7f6121bfa415341c614d81c698ed45907b3cee99a09bb737bad5fc4fed3e2bf",
-      "lines": 376,
+      "sha256": "fb7b9d9be3eb4e1d6f86e1f49afcdd8e6883504bf7752560c698c31af0e66b17",
+      "lines": 377,
       "imports": [
         {
           "local": "spawnSync",
@@ -32339,7 +32421,7 @@
     },
     {
       "path": "scripts/keys-check.ts",
-      "sha256": "66e85aa7d8e376746f996c8e10e6aed1c3625cd8e215ad7d784b046aba63c4be",
+      "sha256": "110e41060cca28f9bba8fd994d706541a89e35257a88fbd0dcbd6f3319b019ab",
       "lines": 313,
       "imports": [
         {
@@ -32752,8 +32834,8 @@
     },
     {
       "path": "scripts/loops-check.ts",
-      "sha256": "46207b49a9e74c479b4c8ce789fc2ff2687060c659fb0e3f9316f75f0ce34f56",
-      "lines": 130,
+      "sha256": "1b3d6870616d6a3c3c47a9fde835791798773aea89a9610b4803512c868aef60",
+      "lines": 142,
       "imports": [
         {
           "local": "existsSync",
@@ -33877,7 +33959,7 @@
     },
     {
       "path": "scripts/reconcile.ts",
-      "sha256": "84d4085968734e62ee9f7a345e3190dfdf4b0bec8f195478b3e2cd099b3a03f2",
+      "sha256": "f19de5d1bf00421140a4cfda1a1f452d47cd7a7eb528ccdc0a00ae495fa3386f",
       "lines": 131,
       "imports": [
         {
@@ -34281,8 +34363,8 @@
     },
     {
       "path": "scripts/repair.ts",
-      "sha256": "aa115accdef172cd428f190106b2e2f721ea98c5f6ccb60fb40a422f145432e9",
-      "lines": 648,
+      "sha256": "683c278dc9f6e69bb0c375c72bf2dc2e4170d9bbf1dc493e8b5a8161a2902950",
+      "lines": 645,
       "imports": [
         {
           "local": "spawnSync",
@@ -34474,7 +34556,7 @@
         {
           "module": "scripts/repair.ts",
           "name": "perform",
-          "line": 416,
+          "line": 413,
           "params": [
             {
               "name": "decision",
@@ -35577,7 +35659,7 @@
     },
     {
       "path": "scripts/status.ts",
-      "sha256": "27b5c1d288f2f715d753bd4b4b5c5165f93aa66dc6c89df9d4063adf7c4b949f",
+      "sha256": "ac1ffff021c2734c2f09e819cd64e80e6046305d7c324fdfcf2d03be4485388f",
       "lines": 331,
       "imports": [
         {
@@ -36261,7 +36343,7 @@
     },
     {
       "path": "scripts/verify-contract.ts",
-      "sha256": "0905c0fa22e4eb45206b15491475c3afebe75a31b19984f232ae21de4fd7779a",
+      "sha256": "f21a412739da8f7c6936054f83818c9a277d9ddf6acaf6dc4f8e4751e44183f7",
       "lines": 311,
       "imports": [
         {
@@ -36490,7 +36572,7 @@
     },
     {
       "path": "scripts/watch-near-alerts.ts",
-      "sha256": "a4fdfd782f9dbe8342d079014107ebd2f496a7c3ea1d5d07ef8c2b2350df28d5",
+      "sha256": "c2e6a7a2531a4cf81dc18fb671135bb8bba5b202c2257ed68ed6a35580d6e8b0",
       "lines": 85,
       "imports": [
         {

@@ -131,8 +131,8 @@ export function workspaceLine(prof) {
 }
 
 function globToRe(g) {
-  const s = g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*\//g, '\u0000').replace(/\*\*/g, '\u0001').replace(/\*/g, '[^/]*')
-    .replace(/\u0000/g, '(?:.*/)?').replace(/\u0001/g, '.*');
+  const s = g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*\//g, '\uE000').replace(/\*\*/g, '\uE001').replace(/\*/g, '[^/]*')
+    .replace(/\uE000/g, '(?:.*/)?').replace(/\uE001/g, '.*');
   return new RegExp(`^${s}$`);
 }
 const matchAny = (file, globs) => globs.some((g) => globToRe(g).test(file));
@@ -920,7 +920,7 @@ function scopeFiles(tracked) {
 }
 
 // 2. tests can fail.
-function proveTests(s, tracked, key) {
+function proveTests(s, tracked, _key) {
   const suites = FP.tests.length ? FP.tests : CFG.test ? [{ name: 'test', run: CFG.test }] : [];
   if (!suites.length) return [{ name: 'tests', ok: false, why: 'no test command: set "test" or finalPass.tests in .agents/config.json' }];
   return suites.map((t) => {
@@ -936,7 +936,7 @@ function proveTests(s, tracked, key) {
       progress(`${t.name}: canary ${fi + 1}/${arr.length} ${f}`);
       const text = fs.readFileSync(path.join(s.dir, f), 'utf8');
       const c = canary(f, text);
-      if (c == null) { out.canaries.push({ file: f, ok: null, why: 'no canary for this kind of file' }); return; }
+      if (c === null || c === undefined) { out.canaries.push({ file: f, ok: null, why: 'no canary for this kind of file' }); return; }
       fs.writeFileSync(path.join(s.dir, f), c);
       const r = runIn(s.dir, t.perFile ? t.perFile.replace('{file}', f) : t.run);
       out.canaries.push({ file: f, ok: red(r), why: red(r) ? 'went red' : 'stayed green: this file is never run or its failures are swallowed' });
@@ -948,7 +948,7 @@ function proveTests(s, tracked, key) {
       progress(`${t.name}: planted bug in ${pl.file}`);
       const abs = path.join(s.dir, pl.file);
       const text = fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : null;
-      if (text == null || !text.includes(pl.find)) { out.planted.push({ ...pl, ok: false, why: 'the text to replace is not in the file any more' }); continue; }
+      if (text === null || text === undefined || !text.includes(pl.find)) { out.planted.push({ ...pl, ok: false, why: 'the text to replace is not in the file any more' }); continue; }
       fs.writeFileSync(abs, text.replace(pl.find, pl.replace));
       const r = runIn(s.dir, t.run);
       out.planted.push({ file: pl.file, find: pl.find, ok: red(r), why: red(r) ? 'caught' : 'not caught: the suite passes with this bug in it' });

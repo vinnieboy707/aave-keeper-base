@@ -384,7 +384,7 @@ if (unknownCasts !== strictness.unknownCastsInSource) {
 let testDoubles = 0;
 for (const file of sources('tests')) {
   const text = read(file);
-  for (const match of text.matchAll(THROUGH_UNKNOWN)) {
+  for (const _match of text.matchAll(THROUGH_UNKNOWN)) {
     testDoubles += 1;
     if (!/^tests\/[a-z0-9-]+\.test\.ts$/.test(file)) fail(`${file} casts through unknown outside a test file`);
   }
