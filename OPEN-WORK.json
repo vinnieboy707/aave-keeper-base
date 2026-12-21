@@ -2307,6 +2307,28 @@
         "at": "2026-12-20T18:52:32Z",
         "expires": "2026-12-20T22:52:32Z"
       }
+    },
+    {
+      "id": "make-both-repos-pass-strict-lint-typescript-java",
+      "title": "make both repos pass strict lint typescript javascript and verify",
+      "state": "open",
+      "opened": "2026-12-21T03:50:52Z",
+      "next": "Inspect baseline failures, configure strict lint/types, wire verify, fix tests and sync gaps.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T03:51:11Z",
+          "note": "freebuff: Claimed strict lint, TypeScript, JavaScript and verify work for both repos; baseline tests started."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-21T03:51:11Z",
+        "expires": "2026-12-21T07:51:11Z"
+      }
     }
   ]
 }
