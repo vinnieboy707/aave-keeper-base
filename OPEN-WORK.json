@@ -2410,6 +2410,28 @@
       ],
       "closed": "2026-12-21T11:03:27Z",
       "proof": "npm run verify exit 0; indicator output data/discovery/history-indicators-2026-12-21.json; winner scans data/discovery/winning-contracts-2026-12-21.json and -busy.json"
+    },
+    {
+      "id": "1inch-business-docs-ingest-oneinch-api-name-and-",
+      "title": "1inch Business docs ingest, ONEINCH_API name and read-only 1inch client",
+      "state": "open",
+      "opened": "2026-12-21T10:17:42Z",
+      "next": "Finish the 1inch docs, client tests, verify and push",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T10:17:57Z",
+          "note": "freebuff: Claimed the 1inch Business docs ingest, ONEINCH_API env name and read-only client work"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-21T10:17:57Z",
+        "expires": "2026-12-21T14:17:57Z"
+      }
     }
   ]
 }
