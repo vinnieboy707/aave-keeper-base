@@ -2371,6 +2371,28 @@
         "at": "2026-12-20T18:52:32Z",
         "expires": "2026-12-20T22:52:32Z"
       }
+    },
+    {
+      "id": "universal-contract-one-source-for-liquidation-18",
+      "title": "Universal contract: one source for liquidation, 18 lenders and chain configs",
+      "state": "open",
+      "opened": "2026-12-21T10:41:49Z",
+      "next": "Read the contract tests, write the universal contract, update tests and docs",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T10:42:21Z",
+          "note": "freebuff: Claimed the universal contract consolidation, per-chain config, deploy plan and checks work"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-21T10:42:21Z",
+        "expires": "2026-12-21T14:42:22Z"
+      }
     }
   ]
 }
