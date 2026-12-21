@@ -36,6 +36,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [CRITICALITY.md](CRITICALITY.md) | Normative | The five tiers, the dependency law, the generated inventory and connection matrix |
 | [MAP.md](MAP.md) | Generated | Every module and exported function: declared inputs, returned keys, calls, writes, refusals, callers and whether a test calls it; the map the integrity check reads |
 | [KEYS.md](KEYS.md) | Normative | What each key is for, key separation, rotation, and what a free Etherscan key can do |
+| [docs/drpc-2026-12-20.md](drpc-2026-12-20.md) | Normative | The dRPC general docs ingest read 2026-12-20 16:25 PT: 57 of 57 pages, endpoint form and auth, rate limits and plans with source URL and read date, the three NOT STATED items, and what the limits mean for our readers |
 | [docs/OPERATOR-ROTATION.md](OPERATOR-ROTATION.md) | Normative | What an operator rotation is, why it needs the owner key, the command, every refusal, and the balance a new operator needs |
 | [docs/RESCUE.md](RESCUE.md) | Normative | The owner-only ERC-20 rescue script, the current ETH-rescue gap, the future contract plan, the Base v4/v2 source status, and the Base v1-v3 pause/zero-transfer runbook recorded for Chenzo |
 | [docs/BUNDLE-SEND.md](BUNDLE-SEND.md) | Normative | The pre-signed bundle path: arm, gas rule, bid, submission to Flashbots and Titan, every relay answer, and the one key that arms it |
