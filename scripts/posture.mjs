@@ -32,6 +32,10 @@ const GATES = [
   ['accountability', 'node', ['--import', 'tsx', '--test', 'tests/accountability.test.ts']],
   ['outcome-logs', 'node', ['--import', 'tsx', '--test', 'tests/outcome-logs.test.ts']],
   ['ai-register', 'node', ['--import', 'tsx', '--test', 'tests/ai-register.test.ts']],
+  ['proof-register', 'node', ['scripts/proof-register-check.mjs']],
+  ['money-policies', 'node', ['--import', 'tsx', '--test', 'tests/money-policies.test.ts']],
+  ['owner-proof', 'node', ['--import', 'tsx', '--test', 'tests/end-to-end.test.ts']],
+  ['shared-ledger', 'node', ['--import', 'tsx', '--test', 'tests/shared-ledger.test.ts']],
   ['swallowed-errors', 'node', ['scripts/check-swallowed-errors.mjs']],
 ];
 
@@ -62,9 +66,12 @@ const args = process.argv.slice(2);
 if (args.includes('--refuse-lower')) {
   const state = loadState();
   const index = args.indexOf('--refuse-lower');
-  const candidate = Number(args[index + 1]);
+  let candidate = Number(args[index + 1]);
   const actionIndex = args.indexOf('--action');
   const action = actionIndex >= 0 ? args[actionIndex + 1] : 'deploy';
+  if (args.includes('--projected')) {
+    candidate = GATES.map(runGate).filter((gate) => gate.passed).length;
+  }
   if (!Number.isFinite(candidate)) {
     console.error('REFUSED: --refuse-lower needs a numeric projected score');
     process.exit(1);

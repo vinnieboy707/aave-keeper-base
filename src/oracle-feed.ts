@@ -1,3 +1,6 @@
+/**
+ * oracle-feed — keeper module. Its exported behavior is guarded by tests and by callers in src/.
+ */
 import type { Address } from 'viem';
 import { oracleAbi, poolAbi } from './abi.js';
 import type { KeeperClient } from './chain.js';

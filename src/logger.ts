@@ -1,3 +1,6 @@
+/**
+ * logger — keeper module. Its exported behavior is guarded by tests and by callers in src/.
+ */
 import { dualTime } from './clock.js';
 import { colorEnabled, formatLogEntry, ptTimeStamp, sectionHeader } from './terminal-style.js';
 

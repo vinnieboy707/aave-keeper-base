@@ -1,3 +1,6 @@
+/**
+ * hot-list — keeper module. Its exported behavior is guarded by tests and by callers in src/.
+ */
 import { formatScaled, scaleThreshold } from './health-exact.js';
 /**
  * One hot list, owned in one place.

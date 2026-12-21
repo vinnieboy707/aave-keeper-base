@@ -141,7 +141,9 @@
     "measure:base-venues": "tsx scripts/measure-base-venues.ts",
     "time:chain-paths": "tsx scripts/time-chain-paths.ts",
     "check:runbook-lock": "node scripts/runbook-lock-check.mjs",
-    "runbook:sync": "node scripts/runbook-sync.mjs"
+    "runbook:sync": "node scripts/runbook-sync.mjs",
+    "job:accountability": "tsx scripts/jobs.ts accountability",
+    "job:profit-report": "tsx scripts/jobs.ts profit-report"
   },
   "dependencies": {
     "pg": "^8.23.1",

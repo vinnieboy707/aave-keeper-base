@@ -1,3 +1,6 @@
+/**
+ * execute — keeper module. Its exported behavior is guarded by tests and by callers in src/.
+ */
 import { encodeFunctionData, type Address, type Hex } from 'viem';
 import { erc20Abi, flashLiquidatorAbi, poolAbi } from './abi.js';
 import { buildAttemptContext, writeAttempt, type AttemptContext } from './attempts.js';

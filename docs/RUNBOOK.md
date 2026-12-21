@@ -682,3 +682,9 @@ owner setup and test proof.
 - `npm run check:swallowed-errors` fails on an empty catch or silent fallback with no action and no `strict:` reason.
 
 - `npm run check:proof-register` fails on a proof-register row with no source, a dead link, a stale quote or a DERIVED row with a quote.
+
+## Scheduled jobs
+
+- `npm run job:accountability` runs the accountability pass.
+- `npm run job:profit-report` writes a profit report on every 100 sent trades.
+- Install `deploy/systemd/aave-keeper-jobs.timer`; see `docs/SCHEDULING.md`.

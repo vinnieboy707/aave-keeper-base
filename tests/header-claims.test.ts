@@ -3,11 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 /** Source files that had no header at the audit date. Tracked, not hidden: the guard fails on any new one. */
-const HEADERLESS_BASELINE = new Set([
-  'src/abi.ts', 'src/borrowers.ts', 'src/chain.ts', 'src/config.ts', 'src/decisions.ts', 'src/execute.ts',
-  'src/fatal.ts', 'src/flash.ts', 'src/hot-list.ts', 'src/index.ts', 'src/keeper.ts', 'src/logger.ts',
-  'src/market.ts', 'src/oracle-feed.ts', 'src/outcomes.ts', 'src/policy.ts',
-]);
+const HEADERLESS_BASELINE = new Set<string>([]);
 
 function sourceFiles(): string[] {
   return [

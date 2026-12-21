@@ -15,12 +15,9 @@ Read date: 2026-12-21 PT. Scope: every `.ts` file in `src/` and
 - `src/` and `cloud-brain/src/` file names with a single job (`accountability`,
   `outcome-logs`, `api-clients`) are backed by tests in `tests/`.
 
-## Files with no header (fix: add the header, then remove from the baseline)
+## Files with no header
 
-`src/abi.ts`, `src/borrowers.ts`, `src/chain.ts`, `src/config.ts`,
-`src/decisions.ts`, `src/execute.ts`, `src/fatal.ts`, `src/flash.ts`,
-`src/hot-list.ts`, `src/index.ts`, `src/keeper.ts`, `src/logger.ts`,
-`src/market.ts`, `src/oracle-feed.ts`, `src/outcomes.ts`, `src/policy.ts`.
+None. All 16 files from the baseline now have a header; the baseline is empty and the guard fails on any new headerless file.
 
 ## Claims that overstate or need narrowing (with the fix)
 

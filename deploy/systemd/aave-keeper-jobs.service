@@ -1,0 +1,6 @@
+[Unit]
+Description=aave-keeper-base accountability and profit report jobs
+[Service]
+Type=oneshot
+WorkingDirectory=%h/aave-keeper-base
+ExecStart=/bin/sh -c 'npm run job:accountability && npm run job:profit-report'

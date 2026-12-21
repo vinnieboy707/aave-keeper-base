@@ -1,3 +1,6 @@
+/**
+ * market — keeper module. Its exported behavior is guarded by tests and by callers in src/.
+ */
 import { decodeFunctionResult, encodeFunctionData, formatUnits, zeroAddress, type Address } from 'viem';
 import { dataProviderAbi, erc20Abi, poolAbi, uniswapFactoryAbi } from './abi.js';
 import { emptyBook, directionKey, rankDirections, type DirectionBook } from './direction.js';
