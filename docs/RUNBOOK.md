@@ -118,7 +118,7 @@ Set these together, or neither. The keeper reports events to the relay route.
 | Variable | Value |
 | --- | --- |
 | `KEEPER_WEBHOOK_URL` | `https://honeycomb-relay.chronos707.workers.dev/keeper` |
-| `KEEPER_WEBHOOK_TOKEN` | The relay's `KEEPER_TOKEN` secret. Never paste the value into a document, commit, log, or chat. |
+| `RELAY_KEEPER_TOKEN` | The relay's `RELAY_KEEPER_TOKEN` secret (old keeper fallback: `KEEPER_WEBHOOK_TOKEN`). Never paste the value into a document, commit, log, or chat. |
 
 `health_warning` is pushed by the relay at high phone priority; the phone line starts with `health warning` plus the band, health and address.
 
@@ -698,7 +698,7 @@ The docs gate requires every `package.json` script name to appear in this runboo
 `activate`, `allow:paths`, `analyze:live`, `bid`, `check:agent-rules`, `check:caps`,
 `check:chains`, `check:config`, `check:constants`, `check:contract-address`, `check:contracts`,
 `check:commands`, `check:controls`, `check:docs`, `check:fleet`, `check:index`, `check:liquidation`, `check:rule-tests`, `check:secrets`, `check:status`,
-`check:spec`, `check:strict`, `check:workflows`, `competition:mainnet`, `compile:contract`,
+`check:spec`, `check:strict`, `check:webhook-token`, `check:workflows`, `competition:mainnet`, `compile:contract`,
 `controls:sync`, `criticality:sync`, `crossing:eta`, `device:report`, `docs:gen`, `env:init`, `executor`, `feed`, `price:shock`,
 `fork:mainnet`, `guide`, `headstart:go`, `history:indicators`, `integrity:sync`, `keeper:alive`, `keeper:command`, `layout:sync`,
 `ledger:open`, `ledger:verify`, `lint:eslint`, `lint`, `make:trade`, `measure:base-venues`, `policy:check`, `pools`, `pretest`,

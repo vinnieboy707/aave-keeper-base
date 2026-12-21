@@ -221,7 +221,7 @@ Save with `Ctrl+O`, Enter, then `Ctrl+X`.
 
 For the relay webhook, set both names in the same secret file, or neither:
 `KEEPER_WEBHOOK_URL=https://honeycomb-relay.chronos707.workers.dev/keeper` and
-`KEEPER_WEBHOOK_TOKEN`. The token value is the relay's `KEEPER_TOKEN` secret.
+`RELAY_KEEPER_TOKEN` (old keeper fallback: `KEEPER_WEBHOOK_TOKEN`). The token value is the relay's `RELAY_KEEPER_TOKEN` secret.
 Never paste the token value into a document, commit, log, or chat.
 
 To turn phone alerts on in one paste, this line asks for the relay keeper token

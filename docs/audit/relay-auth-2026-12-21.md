@@ -67,10 +67,10 @@ before the method. The repo reference module returns `405` for non-POST first.
 
 | Item | Why it is needed |
 | --- | --- |
-| `KEEPER_WEBHOOK_TOKEN` as a project secret | Step 4 (positive token check) was skipped because the secret is MISSING. The same value belongs on the phone as `KEEPER_WEBHOOK_TOKEN`, matching the relay secret. |
+| `RELAY_KEEPER_TOKEN` as a project secret | Step 4 (positive token check) was skipped because the secret is MISSING. m252 settled the single correct name as `RELAY_KEEPER_TOKEN` for the relay Worker secret and the phone keeper (old keeper fallback: `KEEPER_WEBHOOK_TOKEN`). |
 | `CLOUDFLARE_API_TOKEN` as a project secret | `npm run brain:deploy` stays blocked. The deploy is still pending. Never paste the value in chat. |
 | `CLOUDFLARE_ACC_ID` as a project secret | Needed by the checked deploy when the token covers more than one Cloudflare account. |
-| Confirm the relay Worker secret name | `docs/WEBHOOKS.md` names the live relay secret `KEEPER_TOKEN`; the repo reference uses `RELAY_KEEPER_TOKEN`. Chenzo should confirm the live relay secret name. No value was read or changed. |
+| Confirm the live relay Worker secret | m252 settled the single name as `RELAY_KEEPER_TOKEN` and aligned the repo reference module, keeper primary name and docs. The live Worker source is outside this repository (`honeycomb-mcp-server`); Chenzo must confirm or set the Cloudflare Worker secret `RELAY_KEEPER_TOKEN`. No value was read or changed. |
 
 ## Limits
 

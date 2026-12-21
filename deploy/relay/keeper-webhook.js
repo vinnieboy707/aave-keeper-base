@@ -101,7 +101,7 @@ export function same(a, b) {
 
 /** True when the request carries the relay token as a bearer header. */
 export function tokenOk(req, env) {
-  const want = env && typeof env.RELAY_TOKEN === "string" ? env.RELAY_TOKEN : "";
+  const want = env && typeof env.RELAY_KEEPER_TOKEN === "string" ? env.RELAY_KEEPER_TOKEN : "";
   if (want.length === 0) return false;
   const head = req.headers.get("authorization") || "";
   const bearer = head.toLowerCase().startsWith("bearer ") ? head.slice(7).trim() : "";
@@ -189,8 +189,8 @@ export async function keeperWebhook(req, env, deps) {
 
   if (req.method !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
 
-  const want = env && typeof env.RELAY_TOKEN === "string" ? env.RELAY_TOKEN : "";
-  if (want.length === 0) return json({ ok: false, error: "RELAY_TOKEN is not set on the relay" }, 503);
+  const want = env && typeof env.RELAY_KEEPER_TOKEN === "string" ? env.RELAY_KEEPER_TOKEN : "";
+  if (want.length === 0) return json({ ok: false, error: "RELAY_KEEPER_TOKEN is not set on the relay" }, 503);
   if (tokenOk(req, env) !== true) return json({ ok: false, error: "bad or missing token" }, 401);
 
   let raw;

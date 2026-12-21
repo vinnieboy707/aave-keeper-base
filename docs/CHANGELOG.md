@@ -9,6 +9,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
 
+## 2026-12-21 - m252: one relay keeper token name (spec version 38)
+
+spec-version: 38
+spec-sha256: 2e5ae880b0f2b6357763f28a7016a21f1604797f79df9a8d75cd423ef5686f8e
+
+- **Single truth.** The relay keeper token name is `RELAY_KEEPER_TOKEN` in the code and docs: the keeper's primary env name in `src/webhook.ts`, the relay reference module `deploy/relay/keeper-webhook.js:104` and `192`, and `docs/WEBHOOKS.md`. The old keeper name `KEEPER_WEBHOOK_TOKEN` stays as a fallback and `tests/env-names.test.ts` proves it. The old relay module name `RELAY_TOKEN` is no longer read and a relay test proves it answers `503`. No secret value was read, printed or changed.
+- **Drift check.** New `scripts/webhook-token-name-check.mjs` (`npm run check:webhook-token`, run in `npm run verify`) fails when `docs/WEBHOOKS.md` and the webhook code disagree on the token name. Red proof: the doc named `KEEPER_TOKEN`, exit 1. Green proof: restored doc, exit 0.
+
 ## 2026-12-21 - m247: contract fault audit, four safe fixes with red/green tests, plan names and new deploy step (spec version 38)
 
 spec-version: 38

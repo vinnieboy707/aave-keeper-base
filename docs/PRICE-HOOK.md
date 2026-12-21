@@ -56,7 +56,7 @@ failed price read is logged as FAILED and never becomes a zero price.
 
 The alert channel is the existing one: ntfy topic `chenzo-keeper-7f3a91bd` via
 `ALERT_NTFY_URL` and `ALERT_NTFY_TOPIC`, and the relay webhook via
-`KEEPER_WEBHOOK_URL` and `KEEPER_WEBHOOK_TOKEN`. No new channel and no secret in
+`KEEPER_WEBHOOK_URL` and `RELAY_KEEPER_TOKEN` (old keeper fallback: `KEEPER_WEBHOOK_TOKEN`). No new channel and no secret in
 the tree.
 
 An account is alerted at most once per 12 hours. The guard is kept in memory and

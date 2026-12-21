@@ -56,6 +56,12 @@ test('webhookConfigFromEnv reads RELAY_KEEPER_TOKEN as the primary token and ref
   } as NodeJS.ProcessEnv);
   assert.equal(primaryWins.token, 'his-token');
 
+  const fromOldFallback = webhookConfigFromEnv({
+    KEEPER_WEBHOOK_URL: 'https://relay.example/keeper',
+    KEEPER_WEBHOOK_TOKEN: 'old-fallback-token',
+  } as NodeJS.ProcessEnv);
+  assert.equal(fromOldFallback.token, 'old-fallback-token', 'the old keeper name still works as a fallback');
+
   assert.throws(
     () =>
       webhookConfigFromEnv({

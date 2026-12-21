@@ -23,7 +23,7 @@ function fakeKv() {
 }
 
 function relay(overrides = {}) {
-  return { RELAY_TOKEN: TOKEN, NTFY_TOPIC: TOPIC, RELAY: fakeKv(), ...overrides };
+  return { RELAY_KEEPER_TOKEN: TOKEN, NTFY_TOPIC: TOPIC, RELAY: fakeKv(), ...overrides };
 }
 
 function post(body, headers = {}) {
@@ -53,12 +53,24 @@ test('refuses anything but POST', async () => {
 
 test('a relay with no token answers 503 and pushes nothing', async () => {
   const phone = phoneStub();
-  const res = await keeperWebhook(post(event, { authorization: `Bearer ${TOKEN}` }), relay({ RELAY_TOKEN: '' }), {
+  const res = await keeperWebhook(post(event, { authorization: `Bearer ${TOKEN}` }), relay({ RELAY_KEEPER_TOKEN: '' }), {
     fetch: phone.fetch,
     now: fixedNow,
   });
   assert.equal(res.status, 503);
-  assert.match((await res.json()).error, /RELAY_TOKEN/);
+  assert.match((await res.json()).error, /RELAY_KEEPER_TOKEN/);
+  assert.equal(phone.calls.length, 0);
+});
+
+test('the old RELAY_TOKEN name is refused; only RELAY_KEEPER_TOKEN is read', async () => {
+  const phone = phoneStub();
+  const res = await keeperWebhook(
+    post(event, { authorization: `Bearer ${TOKEN}` }),
+    relay({ RELAY_KEEPER_TOKEN: '', RELAY_TOKEN: TOKEN }),
+    { fetch: phone.fetch, now: fixedNow },
+  );
+  assert.equal(res.status, 503);
+  assert.match((await res.json()).error, /RELAY_KEEPER_TOKEN/);
   assert.equal(phone.calls.length, 0);
 });
 

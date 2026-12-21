@@ -563,6 +563,13 @@
       "harm": "A command for Chenzo that garbles on the phone, names the wrong machine or runs Termux-only code on the laptop, and no gate that notices."
     },
     {
+      "path": "scripts/webhook-token-name-check.mjs",
+      "tier": 3,
+      "kind": "guard",
+      "role": "Fails when docs/WEBHOOKS.md and the webhook code disagree on the relay token name: reads the keeper primary name and old fallback from src/webhook.ts and the relay module name from deploy/relay/keeper-webhook.js, requires tests/env-names.test.ts to name any old keeper fallback, and fails when the doc omits the primary name or names a token name the code does not read; npm run check:webhook-token runs it in verify.",
+      "harm": "Docs and code drift to a different token name, so Chenzo saves a secret the relay or keeper does not read."
+    },
+    {
       "path": "scripts/device-report.mjs",
       "tier": 3,
       "kind": "tooling",
