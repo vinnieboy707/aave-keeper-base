@@ -143,7 +143,9 @@
     "check:runbook-lock": "node scripts/runbook-lock-check.mjs",
     "runbook:sync": "node scripts/runbook-sync.mjs",
     "job:accountability": "tsx scripts/jobs.ts accountability",
-    "job:profit-report": "tsx scripts/jobs.ts profit-report"
+    "job:profit-report": "tsx scripts/jobs.ts profit-report",
+    "live:start": "node scripts/live-start.mjs",
+    "owner:universal": "node scripts/universal-owner-setup.mjs"
   },
   "dependencies": {
     "pg": "^8.23.1",

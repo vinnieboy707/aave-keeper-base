@@ -688,3 +688,8 @@ owner setup and test proof.
 - `npm run job:accountability` runs the accountability pass.
 - `npm run job:profit-report` writes a profit report on every 100 sent trades.
 - Install `deploy/systemd/aave-keeper-jobs.timer`; see `docs/SCHEDULING.md`.
+
+## Live start and owner lines
+
+- `npm run live:start` stops the old keeper, starts LIVE on mainnet RPC and runs `npm run keeper:alive`; dry run with `-- --dry-run`.
+- `npm run owner:universal` plans or sends `setLender`, `setAllowedCall` and `setMaxLoan`; see `docs/PHONE-LINES.md`.

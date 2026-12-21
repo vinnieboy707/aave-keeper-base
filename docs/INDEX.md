@@ -190,3 +190,4 @@ cannot prove the file still exists.
 | [docs/runbook/API-CAPABILITIES.md](runbook/API-CAPABILITIES.md) | Normative | Runbook API capabilities and Etherscan key rule |
 | [docs/SHARED-LEDGER.md](SHARED-LEDGER.md) | Normative | Shared Supabase ledger map for eight projects, bus, shared memory, runbook, lessons, rules, indicators and write/read contract check |
 | [docs/SCHEDULING.md](SCHEDULING.md) | Normative | Scheduled accountability pass and every-100-sent-trades profit report with systemd units and FAILED behavior |
+| [docs/PHONE-LINES.md](PHONE-LINES.md) | Normative | One phone line to stop the old keeper and start LIVE, plus one line per chain for UniversalExecutor deploy, verify and owner setup |
