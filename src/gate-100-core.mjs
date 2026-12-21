@@ -111,24 +111,29 @@ export function parseProofCounts(proofText) {
 /** The webhook pair check: both set, both unset (NOT LOADED), or an incomplete pair failure. */
 export function webhookStatus(env) {
   const url = typeof env?.KEEPER_WEBHOOK_URL === 'string' ? env.KEEPER_WEBHOOK_URL.trim() : '';
-  const token = typeof env?.KEEPER_WEBHOOK_TOKEN === 'string' ? env.KEEPER_WEBHOOK_TOKEN.trim() : '';
+  const token =
+    typeof env?.RELAY_KEEPER_TOKEN === 'string' && env.RELAY_KEEPER_TOKEN.trim() !== ''
+      ? env.RELAY_KEEPER_TOKEN.trim()
+      : typeof env?.KEEPER_WEBHOOK_TOKEN === 'string'
+        ? env.KEEPER_WEBHOOK_TOKEN.trim()
+        : '';
   if (url !== '' && token !== '') {
     return {
       ok: true,
-      value: 'present (KEEPER_WEBHOOK_URL set: yes, KEEPER_WEBHOOK_TOKEN set: yes; values not printed)',
+      value: 'present (KEEPER_WEBHOOK_URL set: yes, KEEPER_WEBHOOK_TOKEN set: yes; accepted token names: RELAY_KEEPER_TOKEN or KEEPER_WEBHOOK_TOKEN; values not printed)',
     };
   }
   if (url === '' && token === '') {
     return {
       ok: true,
-      value: 'NOT LOADED (KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN are unset)',
+      value: 'NOT LOADED (KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN are unset; accepted token names: RELAY_KEEPER_TOKEN or KEEPER_WEBHOOK_TOKEN)',
     };
   }
   return {
     ok: false,
     value:
       `FAILED — webhook env pair incomplete (KEEPER_WEBHOOK_URL set: ${url === '' ? 'no' : 'yes'}, ` +
-      `KEEPER_WEBHOOK_TOKEN set: ${token === '' ? 'no' : 'yes'}; values not printed)`,
+      `KEEPER_WEBHOOK_TOKEN set: ${token === '' ? 'no' : 'yes'}; accepted token names: RELAY_KEEPER_TOKEN or KEEPER_WEBHOOK_TOKEN; values not printed)`,
   };
 }
 

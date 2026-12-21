@@ -155,7 +155,7 @@ function writeConfigFile(home, config) {
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   chmodSync(dir, 0o700);
   const file = configPath(home);
-  const text = `SUPABASE_URL=${config.url}\nSUPABASE_SERVICE_ROLE_KEY=${config.key}\n`;
+  const text = `SUPABASE_URL=${config.url}\nSUPABASE_SECRET_KEY=${config.key}\n`;
   writeFileSync(file, text, { mode: 0o600 });
   chmodSync(file, 0o600);
   return file;
@@ -166,7 +166,7 @@ function loadStoredConfig(home) {
   if (!existsSync(file)) return null;
   const values = parseEnvText(readFileSync(file, 'utf8'));
   const url = (values.SUPABASE_URL ?? '').trim();
-  const key = (values.SUPABASE_SERVICE_ROLE_KEY ?? '').trim();
+  const key = (values.SUPABASE_SECRET_KEY ?? values.SERVICE_ROLE_KEY ?? values.SUPABASE_SERVICE_ROLE_KEY ?? '').trim();
   if (url === '' || key === '') return null;
   return { url: validateSupabaseUrl(url), key };
 }

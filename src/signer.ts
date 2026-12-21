@@ -23,7 +23,7 @@ import { createCipheriv, createDecipheriv, pbkdf2Sync, randomBytes, scryptSync, 
 import { lstatSync, readFileSync } from 'node:fs';
 import { keccak256, type Address, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import { privateKeyFromEnv, type Config } from './config.js';
+import { envFirst, KEEPER_KEY_NAMES, OWNER_KEY_NAMES, privateKeyFromEnv, type Config } from './config.js';
 
 export type SignerRole = 'keeper' | 'deploy';
 export type SignerSource = 'PRIVATE_KEY' | 'KEYSTORE' | 'DEPLOY_KEY' | 'DEPLOY_KEYSTORE';
@@ -83,7 +83,10 @@ export function signerPlan(role: SignerRole, env: NodeJS.ProcessEnv = process.en
           passwordFile: 'DEPLOY_KEYSTORE_PASSWORD_FILE',
         } as const);
 
-  const rawKey = privateKeyFromEnv(nonEmpty(env, rawName), rawName);
+  const rawKey = privateKeyFromEnv(
+    role === 'keeper' ? envFirst(env, KEEPER_KEY_NAMES) : nonEmpty(env, rawName),
+    rawName,
+  );
   const keystoreFile = nonEmpty(env, fileNames.file);
 
   // Two sources is not a preference, it is an ambiguity: which key actually
@@ -419,11 +422,11 @@ export interface ResolvedOwnerSigner {
  * neither is a fallback: each throws with the variable to fix.
  */
 export function ownerSignerPlan(env: NodeJS.ProcessEnv = process.env): OwnerSignerPlan | undefined {
-  const rawKey = privateKeyFromEnv(nonEmpty(env, 'OWNER_KEY'), 'OWNER_KEY');
+  const rawKey = privateKeyFromEnv(envFirst(env, OWNER_KEY_NAMES), 'OWNER_KEY');
   const keystoreFile = nonEmpty(env, 'OWNER_KEYSTORE_FILE');
   if (rawKey !== undefined && keystoreFile !== undefined) {
     throw new Error(
-      'OWNER_KEY and OWNER_KEYSTORE_FILE are both set: two owner key sources is ambiguous. Keep the keystore, or remove it.',
+      'OWNER_KEY and OWNER_KEYSTORE_FILE are both set: two owner key sources is ambiguous (accepted owner key names: OWNER_PRIVATE_KEY, OWNER_KEY). Keep the keystore, or remove it.',
     );
   }
   if (keystoreFile !== undefined) {

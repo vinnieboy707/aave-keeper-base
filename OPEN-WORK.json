@@ -1688,6 +1688,23 @@
       "proof": "Part 1 only: read time 2026-12-20 18:04:32 PST, unauthenticated probe HTTP 401, live existence and deployment NOT QUERIED, Parts 2 and 3 not started."
     },
     {
+      "id": "read-chenzo-s-exact-env-names-as-primary-in-aave",
+      "title": "Read Chenzo's exact env names as primary in aave-keeper-base and chronos-console",
+      "state": "done",
+      "opened": "2026-12-21T03:08:15Z",
+      "next": "Chenzo saves a Supabase key in Settings -> Project settings -> Secrets for blocked Parts 2/3; full npm test still has four pre-existing failures.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T03:08:36Z",
+          "note": "freebuff: Changed aave-keeper-base and chronos-console to read Chenzo's exact env names first with safe old-name fallbacks; added docs table and red/green tests."
+        }
+      ],
+      "closed": "2026-12-21T03:08:36Z",
+      "proof": "yes"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

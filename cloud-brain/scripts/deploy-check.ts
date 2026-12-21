@@ -10,7 +10,7 @@
  */
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { checkDeployInputs, cloudflareTokenShapeRefusal } from '../src/deploy-check.js';
+import { checkDeployInputs, cloudflareTokenFromEnv, cloudflareTokenShapeRefusal } from '../src/deploy-check.js';
 
 export interface DeployCheckOutput {
   ok: boolean;
@@ -23,13 +23,13 @@ export interface DeployCheckOutput {
 
 /** Check the deploy environment. Output lines contain names only, never values. */
 export function runDeployCheck(env: Record<string, string | undefined>): DeployCheckOutput {
-  const result = checkDeployInputs({ token: env.CLOUDFLARE_TOKEN ?? '', env, remoteSecrets: [] });
+  const result = checkDeployInputs({ token: cloudflareTokenFromEnv(env).token, env, remoteSecrets: [] });
   const missingNames: string[] = [];
   const lines: string[] = [];
 
   if (result.missingToken) {
     missingNames.push('CLOUDFLARE_TOKEN');
-    lines.push('REFUSED: CLOUDFLARE_TOKEN is not set.');
+    lines.push('REFUSED: CLOUDFLARE_TOKEN is not set (accepted names: CLOUDFLARE_API_TOKEN or CLOUDFLARE_TOKEN).');
   } else if (result.malformedToken) {
     lines.push(cloudflareTokenShapeRefusal());
   }

@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-21 - Secret names read Chenzo's exact spellings (spec version 36)
+
+spec-version: 36
+spec-sha256: 3491e7a6b2e9dd05d675b083791b3dda126db6e789882ba50b1c9d3ac36def74
+
+- **Primary names.** `aave-keeper-base` now reads `OPERATER_OF_KEEPER_PRIVATE_KEY`, `RELAY_KEEPER_TOKEN`, `SUPABASE_SECRET_KEY`, `OWNER_WALLET`, `OWNER_PRIVATE_KEY`, `ETHERSCAN_API_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACC_ID` and `SERVICE_ROLE_KEY` as primary names, keeping old names only as fallbacks where safe. `chronos-console` adds a central alias resolver in `ingest/chronos-console/lib/config.cjs` for `ARB_ONE_RPC`, `ARB_ONE_WSS`, `SOL_RPC`, `SUPABASE_SECRET_KEY` and `SUPABASE_PUBLISHABLE_KEY`, updates edge-function key reads and tooling. Column, table and ABI names are unchanged. No sends, no money, no contract changes, no live Supabase writes, no key printed.
+- **Tests.** New `tests/env-names.test.ts` and `cloud-brain/test/14-env-names.test.ts`: red run exit 1 with 5 tests / 1 pass / 4 fail; green run exit 0 with 9 tests / 0 fail. Targeted existing tests passed 158/158. Four pre-existing npm test failures still stand (`tests/rule-gate.test.ts`, `tests/startup.test.ts`, two in `tests/watch-mainnet-output.test.ts`).
+- **Docs.** Old-to-new table is `docs/ENV-NAMES-2026-12-21.md`; `docs/INDEX.md` links it. Supabase Parts 2 and 3 remain blocked by the missing workspace Supabase secret.
+
 ## 2026-12-20 - Cloudflare build: Cron Triggers, Workers KV and Durable Objects (m241, spec version 36)
 
 spec-version: 36

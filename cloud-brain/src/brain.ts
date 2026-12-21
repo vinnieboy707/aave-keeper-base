@@ -79,7 +79,7 @@ export class BrainEngine {
     } else {
       sync = {
         ok: false,
-        message: 'FAILED: SUPABASE_SERVICE_ROLE_KEY is not configured; row kept locally, not shared.',
+        message: 'FAILED: SUPABASE_SERVICE_ROLE_KEY is not configured. Accepted names: SUPABASE_SECRET_KEY, SERVICE_ROLE_KEY, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_SERVICE_KEY, SUPABASE_KEY; row kept locally, not shared.',
         at: this.now().toISOString(),
       };
     }

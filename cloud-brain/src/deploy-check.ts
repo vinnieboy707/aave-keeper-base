@@ -6,6 +6,38 @@
  */
 
 export const CLOUDFLARE_TOKEN_VAR = 'CLOUDFLARE_TOKEN';
+/** Chenzo's exact names are primary; the legacy names stay fallbacks. */
+export const CLOUDFLARE_TOKEN_PRIMARY = 'CLOUDFLARE_API_TOKEN';
+export const CLOUDFLARE_TOKEN_NAMES = [CLOUDFLARE_TOKEN_PRIMARY, CLOUDFLARE_TOKEN_VAR] as const;
+export const CLOUDFLARE_ACCOUNT_NAMES = ['CLOUDFLARE_ACC_ID', 'CLOUDFLARE_ACCOUNT_ID'] as const;
+export const SUPABASE_KEY_NAMES = [
+  'SUPABASE_SECRET_KEY',
+  'SERVICE_ROLE_KEY',
+  'SUPABASE_SERVICE_ROLE_KEY',
+  'SUPABASE_SERVICE_KEY',
+  'SUPABASE_KEY',
+] as const;
+const REQUIRED_ALIASES: Record<string, readonly string[]> = {
+  SUPABASE_SERVICE_ROLE_KEY: SUPABASE_KEY_NAMES,
+};
+
+/** First non-empty Cloudflare token in accepted-name order. Never returns a value in an error. */
+export function cloudflareTokenFromEnv(env: Record<string, string | undefined>): { token: string; name: string | undefined } {
+  for (const name of CLOUDFLARE_TOKEN_NAMES) {
+    const value = env[name];
+    if (typeof value === 'string' && value.trim() !== '') return { token: value.trim(), name };
+  }
+  return { token: '', name: undefined };
+}
+
+/** First non-empty Cloudflare account id in accepted-name order. */
+export function cloudflareAccountFromEnv(env: Record<string, string | undefined>): { value: string; name: string | undefined } {
+  for (const name of CLOUDFLARE_ACCOUNT_NAMES) {
+    const value = env[name];
+    if (typeof value === 'string' && value.trim() !== '') return { value: value.trim(), name };
+  }
+  return { value: '', name: undefined };
+}
 
 /** Offline shape guard for the Cloudflare API token. */
 export const CLOUDFLARE_TOKEN_SHAPE_GUARD = 'cloudflare-api-token-shape';
@@ -19,7 +51,7 @@ const CLOUDFLARE_TOKEN_SHAPE = /^(?:[A-Za-z0-9]{40}|cf(?:ut|at)_[A-Za-z0-9]{40}[
 
 /** Refusal line for a malformed token. It names the guard and never contains the token. */
 export function cloudflareTokenShapeRefusal(): string {
-  return `REFUSED: CLOUDFLARE_TOKEN fails guard ${CLOUDFLARE_TOKEN_SHAPE_GUARD} (${CLOUDFLARE_TOKEN_SHAPE_RULE}). No value was printed.`;
+  return `REFUSED: CLOUDFLARE_TOKEN fails guard ${CLOUDFLARE_TOKEN_SHAPE_GUARD} (${CLOUDFLARE_TOKEN_SHAPE_RULE}). Accepted names: CLOUDFLARE_API_TOKEN or CLOUDFLARE_TOKEN. No value was printed.`;
 }
 
 /** True when a token has the offline shape of a Cloudflare API token. */
@@ -69,7 +101,7 @@ export function checkDeployInputs(input: DeployCheckInput): DeployCheckResult {
   const malformedToken = !missingToken && !isCloudflareTokenShape(input.token);
   if (missingToken) {
     refusals.push(
-      'REFUSED: CLOUDFLARE_TOKEN is not set in this project. Save it in Settings -> Project settings -> Secrets, then run the deploy again.',
+      'REFUSED: CLOUDFLARE_TOKEN is not set in this project (accepted names: CLOUDFLARE_API_TOKEN or CLOUDFLARE_TOKEN). Save it in Settings -> Project settings -> Secrets, then run the deploy again.',
     );
   } else if (malformedToken) {
     refusals.push(cloudflareTokenShapeRefusal());
@@ -79,13 +111,17 @@ export function checkDeployInputs(input: DeployCheckInput): DeployCheckResult {
   const missingSecrets: string[] = [];
   const uploadNames: string[] = [];
   for (const name of REQUIRED_WORKER_SECRETS) {
-    const inEnv = nonEmpty(input.env[name]);
-    if (inEnv) uploadNames.push(name);
-    if (!inEnv && !remote.has(name)) missingSecrets.push(name);
+    const accepted = REQUIRED_ALIASES[name] ?? [name];
+    const presentName = accepted.find((candidate) => nonEmpty(input.env[candidate]));
+    if (presentName !== undefined) uploadNames.push(presentName);
+    if (presentName === undefined && !accepted.some((candidate) => remote.has(candidate))) missingSecrets.push(name);
   }
   if (missingSecrets.length > 0) {
+    const listed = missingSecrets
+      .map((name) => (name === 'SUPABASE_SERVICE_ROLE_KEY' ? 'SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SECRET_KEY)' : name))
+      .join(', ');
     refusals.push(
-      `REFUSED: required Worker secrets are missing: ${missingSecrets.join(', ')}. Add them in Cloudflare (wrangler secret put) or save them as project secrets. Values are never printed.`,
+      `REFUSED: required Worker secrets are missing: ${listed}. Add them in Cloudflare (wrangler secret put) or save them as project secrets. Values are never printed.`,
     );
   }
 

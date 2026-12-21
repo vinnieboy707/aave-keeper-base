@@ -43,7 +43,7 @@ Funding:
 
 Flags:
   --once       run a single pass and exit
-  --live       override DRY_RUN=false (requires PRIVATE_KEY)
+  --live       override DRY_RUN=false (requires OPERATER_OF_KEEPER_PRIVATE_KEY or PRIVATE_KEY)
   --verbose    log every scanned borrower
   --help       show this text
 
@@ -92,7 +92,7 @@ async function main(): Promise<void> {
 
   if (!cfg.dryRun) {
     if (cfg.privateKey === undefined) {
-      throw new Error('live mode needs PRIVATE_KEY or KEYSTORE_FILE — set one, or run without --live');
+      throw new Error('live mode needs PRIVATE_KEY or KEYSTORE_FILE — set one, or run without --live (accepted operator key names: OPERATER_OF_KEEPER_PRIVATE_KEY or PRIVATE_KEY)');
     }
     // Role separation is a runtime law, not a deploy-time suggestion: with the
     // policy on, the live signer must be the operator and never the owner.
@@ -140,7 +140,7 @@ async function main(): Promise<void> {
     const signingAddress = signer?.address ?? wallet?.account.address;
     if (signingAddress === undefined) {
       throw new Error(
-        'refusing to start on ethereum mainnet: no keeper key. Set KEYSTORE_FILE (+ KEYSTORE_PASSWORD_FILE) or PRIVATE_KEY to the operator key; ' +
+        'refusing to start on ethereum mainnet: no keeper key. Set KEYSTORE_FILE (+ KEYSTORE_PASSWORD_FILE) or PRIVATE_KEY (or OPERATER_OF_KEEPER_PRIVATE_KEY) to the operator key; ' +
           'every other key is refused before a transaction is built.',
       );
     }

@@ -3,7 +3,7 @@
  *
  *   npm run verify:contract -- --address 0x...
  *
- * Requires BASESCAN_API_KEY (or ETHERSCAN_API_KEY) from basescan.org. The key is
+ * Requires ETHERSCAN_API_KEY (or BASESCAN_API_KEY) from basescan.org. The key is
  * sent only to the explorer API and is never printed.
  *
  * The API path needs a paid Etherscan plan: on a free key, chain 8453 answers
@@ -197,12 +197,12 @@ async function main(): Promise<void> {
   }
   const address = getAddress(addressArg.toLowerCase());
 
-  const explorer = resolveEnvChoice('Basescan key', ['BASESCAN_API_KEY', 'ETHERSCAN_API_KEY']);
+  const explorer = resolveEnvChoice('Etherscan key', ['ETHERSCAN_API_KEY', 'BASESCAN_API_KEY']);
   if (explorer.warning !== undefined) log.warn(explorer.warning);
   const apiKey = explorer.value;
   if (apiKey === undefined || apiKey === '') {
     throw new Error(
-      'BASESCAN_API_KEY (or ETHERSCAN_API_KEY) is not set. Create one at https://basescan.org/myapikey and add it as a project secret; it is never printed.',
+      'ETHERSCAN_API_KEY (or BASESCAN_API_KEY) is not set. Create one at https://basescan.org/myapikey and add it as a project secret; it is never printed.',
     );
   }
 

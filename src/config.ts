@@ -251,6 +251,20 @@ export function resolveEnvChoice(
 /** The RPC list used when none of the accepted names is set. */
 export const DEFAULT_RPC_URL = DEFAULTS.rpcUrl;
 
+/** Chenzo's secret names are primary; legacy names stay fallbacks. */
+export const KEEPER_KEY_NAMES = ['OPERATER_OF_KEEPER_PRIVATE_KEY', 'PRIVATE_KEY'] as const;
+export const OWNER_KEY_NAMES = ['OWNER_PRIVATE_KEY', 'OWNER_KEY'] as const;
+export const OWNER_WALLET_NAMES = ['OWNER_WALLET', 'OWNER_ADDRESS'] as const;
+
+/** First non-empty, non-whitespace value from the accepted names. */
+export function envFirst(env: NodeJS.ProcessEnv, names: readonly string[]): string | undefined {
+  for (const name of names) {
+    const value = env[name]?.trim();
+    if (value !== undefined && value !== '') return value;
+  }
+  return undefined;
+}
+
 /**
  * Choose one spelling, letting a real environment value beat a file value.
  *
@@ -401,6 +415,12 @@ function optionalAddress(name: string): Address | undefined {
   return raw === undefined || raw === '' ? undefined : normalizeAddress(raw, name);
 }
 
+/** The cold owner address, reading OWNER_WALLET first and OWNER_ADDRESS as fallback. */
+export function ownerWalletFromEnv(env: NodeJS.ProcessEnv = process.env): Address | undefined {
+  const raw = envFirst(env, OWNER_WALLET_NAMES);
+  return raw === undefined ? undefined : normalizeAddress(raw, OWNER_WALLET_NAMES.join(' or '));
+}
+
 /**
  * Normalizes PRIVATE_KEY to the one shape the rest of the code signs with.
  *
@@ -411,7 +431,7 @@ function optionalAddress(name: string): Address | undefined {
  * `0x` + 64 lowercase hex. Everything downstream reads `cfg.privateKey` and
  * never the raw variable, so this is the only place the format is decided.
  */
-export function privateKeyFromEnv(raw: string | undefined, label = 'PRIVATE_KEY'): Hex | undefined {
+export function privateKeyFromEnv(raw: string | undefined, label = 'OPERATER_OF_KEEPER_PRIVATE_KEY or PRIVATE_KEY'): Hex | undefined {
   const trimmed = raw?.trim();
   if (trimmed === undefined || trimmed === '') return undefined;
   const body = trimmed.replace(/^0x/i, '');
@@ -439,7 +459,7 @@ export function deployKeyFromEnv(
 ): { privateKey: Hex; source: 'DEPLOY_KEY' | 'PRIVATE_KEY' } | undefined {
   const dedicated = privateKeyFromEnv(env.DEPLOY_KEY, 'DEPLOY_KEY');
   if (dedicated !== undefined) return { privateKey: dedicated, source: 'DEPLOY_KEY' };
-  const keeper = privateKeyFromEnv(env.PRIVATE_KEY);
+  const keeper = privateKeyFromEnv(envFirst(env, KEEPER_KEY_NAMES), KEEPER_KEY_NAMES.join(' or '));
   return keeper === undefined ? undefined : { privateKey: keeper, source: 'PRIVATE_KEY' };
 }
 
@@ -456,7 +476,7 @@ export function assessRoles(input: { owner?: Address; operator?: Address; signer
   reason?: string;
 } {
   const { owner, operator, signer } = input;
-  if (owner === undefined) return { ok: false, reason: 'OWNER_ADDRESS is not configured' };
+  if (owner === undefined) return { ok: false, reason: 'OWNER_WALLET (or OWNER_ADDRESS) is not configured' };
   if (operator === undefined) return { ok: false, reason: 'OPERATOR_ADDRESS is not configured' };
   if (owner.toLowerCase() === operator.toLowerCase()) {
     return {
@@ -668,11 +688,11 @@ export function loadConfig(): Config {
   const entry = chainEntry(chainId);
 
   const dryRun = !['0', 'false', 'no', 'off'].includes(str('DRY_RUN', 'true').toLowerCase());
-  const privateKey = privateKeyFromEnv(process.env.PRIVATE_KEY);
+  const privateKey = privateKeyFromEnv(envFirst(process.env, KEEPER_KEY_NAMES), KEEPER_KEY_NAMES.join(' or '));
   const keystoreFile = optionalStr('KEYSTORE_FILE');
   if (!dryRun && privateKey === undefined && keystoreFile === undefined) {
     throw new Error(
-      'DRY_RUN=false requires PRIVATE_KEY or KEYSTORE_FILE. Run dry first, then add a funded keeper key ' +
+      'DRY_RUN=false requires PRIVATE_KEY (or OPERATER_OF_KEEPER_PRIVATE_KEY) or KEYSTORE_FILE. Run dry first, then add a funded keeper key ' +
         '(a keystore is preferred: it is encrypted at rest and stays owner-only).',
     );
   }
@@ -714,7 +734,7 @@ export function loadConfig(): Config {
     flashLiquidatorSource:
       contract.source ?? (chainId === ETHEREUM_CHAIN_ID ? 'the chain entry in src/chains.ts' : undefined),
     operatorAddress: optionalAddress('OPERATOR_ADDRESS'),
-    ownerAddress: optionalAddress('OWNER_ADDRESS'),
+    ownerAddress: ownerWalletFromEnv(),
     deployerAddress: optionalAddress('DEPLOYER_ADDRESS'),
     swapRouter: address('SWAP_ROUTER', entry.swapRouter),
     swapFactory: address('SWAP_FACTORY', entry.swapFactory),

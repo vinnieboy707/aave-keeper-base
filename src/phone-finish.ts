@@ -123,8 +123,8 @@ export function readSavedFinishSecrets(text: string): SavedFinishSecrets {
   const values = new Map<string, string>();
   for (const entry of parseEnvText(text)) values.set(entry.key, entry.raw);
   return {
-    operatorKeyRaw: values.get('PRIVATE_KEY'),
-    token: values.get('KEEPER_WEBHOOK_TOKEN'),
+    operatorKeyRaw: values.get('OPERATER_OF_KEEPER_PRIVATE_KEY') ?? values.get('PRIVATE_KEY'),
+    token: values.get('RELAY_KEEPER_TOKEN') ?? values.get('KEEPER_WEBHOOK_TOKEN'),
     url: values.get('KEEPER_WEBHOOK_URL'),
   };
 }
@@ -692,8 +692,14 @@ export async function runFinishMainnet(deps: FinishDeps): Promise<number> {
     const operatorWrite = deps.writeSecretUpdate((current) =>
       updateSecretText(
         current,
-        ['PRIVATE_KEY', 'KEYSTORE_FILE', 'KEYSTORE_PASSWORD', 'KEYSTORE_PASSWORD_FILE'],
-        { PRIVATE_KEY: operatorKey },
+        [
+          'OPERATER_OF_KEEPER_PRIVATE_KEY',
+          'PRIVATE_KEY',
+          'KEYSTORE_FILE',
+          'KEYSTORE_PASSWORD',
+          'KEYSTORE_PASSWORD_FILE',
+        ],
+        { OPERATER_OF_KEEPER_PRIVATE_KEY: operatorKey },
       ),
     );
     logLine(
@@ -701,9 +707,10 @@ export async function runFinishMainnet(deps: FinishDeps): Promise<number> {
     );
 
     const webhookWrite = deps.writeSecretUpdate((current) =>
-      updateSecretText(current, ['KEEPER_WEBHOOK_URL', 'KEEPER_WEBHOOK_TOKEN'], {
+      updateSecretText(current, ['KEEPER_WEBHOOK_URL', 'KEEPER_WEBHOOK_TOKEN', 'RELAY_KEEPER_TOKEN'], {
         KEEPER_WEBHOOK_URL: webhookUrl,
         KEEPER_WEBHOOK_TOKEN: token,
+        RELAY_KEEPER_TOKEN: token,
       }),
     );
     logLine(

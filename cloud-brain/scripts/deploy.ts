@@ -9,7 +9,7 @@
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { CLOUDFLARE_TOKEN_VAR, checkDeployInputs, pickAccountId, redactSecrets, REQUIRED_WORKER_SECRETS, WATCH_SOURCE_VARS } from '../src/deploy-check.js';
+import { CLOUDFLARE_TOKEN_VAR, checkDeployInputs, cloudflareAccountFromEnv, cloudflareTokenFromEnv, pickAccountId, redactSecrets, REQUIRED_WORKER_SECRETS, SUPABASE_KEY_NAMES, WATCH_SOURCE_VARS } from '../src/deploy-check.js';
 import { linkSecrets } from '../src/redact.js';
 
 const WORKER_NAME = 'honeycomb-cloud-brain';
@@ -21,6 +21,7 @@ function secretValues(): string[] {
   return [
     process.env[CLOUDFLARE_TOKEN_VAR],
     process.env.CLOUDFLARE_API_TOKEN,
+    ...SUPABASE_KEY_NAMES.map((name) => process.env[name]),
     ...REQUIRED_WORKER_SECRETS.map((name) => process.env[name]),
     process.env.OPENROUTER_API_KEY,
     ...linkSecrets(process.env),
@@ -68,7 +69,7 @@ function wranglerEnv(token: string, accountId: string): NodeJS.ProcessEnv {
 }
 
 async function main(): Promise<void> {
-  const token = process.env[CLOUDFLARE_TOKEN_VAR]?.trim() ?? '';
+  const token = cloudflareTokenFromEnv(process.env).token;
 
   // Step 1: refuse before any network call when the deploy token is missing or malformed.
   const first = checkDeployInputs({ token, env: process.env, remoteSecrets: [] });
@@ -76,15 +77,15 @@ async function main(): Promise<void> {
     fail(first.refusals.filter((line) => line.includes(CLOUDFLARE_TOKEN_VAR)));
   }
 
-  // Step 2: resolve account id.
-  let accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim() ?? '';
+  // Step 2: resolve account id (CLOUDFLARE_ACC_ID primary, CLOUDFLARE_ACCOUNT_ID fallback).
+  let accountId = cloudflareAccountFromEnv(process.env).value;
   if (accountId === '') {
     const accounts = await cfFetch(token, '/accounts');
     const body = accounts.body as Parameters<typeof pickAccountId>[0] | null;
     const picked = body ? pickAccountId(body) : null;
     if (!picked) {
       const msg = body?.errors?.map((e) => e.message ?? '').join('; ') || `HTTP ${accounts.status}`;
-      fail([`REFUSED: cannot resolve one Cloudflare account from CLOUDFLARE_TOKEN (${msg}). Set CLOUDFLARE_ACCOUNT_ID if the token covers several accounts.`]);
+      fail([`REFUSED: cannot resolve one Cloudflare account from CLOUDFLARE_TOKEN (${msg}). Set CLOUDFLARE_ACC_ID (or CLOUDFLARE_ACCOUNT_ID) if the token covers several accounts.`]);
     }
     accountId = picked;
   }

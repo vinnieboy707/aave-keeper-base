@@ -66,7 +66,7 @@ if (result.failed.length > 0) {
   for (const account of result.failed) console.error(`FAILED ${account}`);
 }
 if (config.token === undefined) {
-  console.error(`watch:near:alerts: ${result.stats.alerts} alert(s) generated; EXECUTOR_WEBHOOK_TOKEN (or KEEPER_WEBHOOK_TOKEN) is unset, nothing sent`);
+  console.error(`watch:near:alerts: ${result.stats.alerts} alert(s) generated; RELAY_KEEPER_TOKEN (or EXECUTOR_WEBHOOK_TOKEN or KEEPER_WEBHOOK_TOKEN) is unset, nothing sent`);
   process.exit(result.failed.length > 0 ? 1 : 0);
 }
 if (result.alerts.length === 0) {

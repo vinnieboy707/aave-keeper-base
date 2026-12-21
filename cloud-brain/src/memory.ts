@@ -42,8 +42,23 @@ export function assertWritableTable(table: string): void {
   }
 }
 
-export function supabaseKey(env: { SUPABASE_SERVICE_ROLE_KEY?: string; SUPABASE_KEY?: string }): string | undefined {
-  return env.SUPABASE_SERVICE_ROLE_KEY?.trim() || env.SUPABASE_KEY?.trim() || undefined;
+export interface SupabaseKeyEnv {
+  SUPABASE_SECRET_KEY?: string;
+  SERVICE_ROLE_KEY?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
+  SUPABASE_SERVICE_KEY?: string;
+  SUPABASE_KEY?: string;
+}
+
+export function supabaseKey(env: SupabaseKeyEnv): string | undefined {
+  return (
+    env.SUPABASE_SECRET_KEY?.trim() ||
+    env.SERVICE_ROLE_KEY?.trim() ||
+    env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
+    env.SUPABASE_SERVICE_KEY?.trim() ||
+    env.SUPABASE_KEY?.trim() ||
+    undefined
+  );
 }
 
 /** Canonical JSON so two equivalent payloads produce the same dedupe key. */
@@ -119,7 +134,7 @@ export interface MemoryClient {
   readTable(table: string, limit?: number): Promise<{ ok: true; rows: unknown[] } | { ok: false; status: 'FAILED'; error: string }>;
 }
 
-export function createSupabaseMemory(env: { SUPABASE_URL?: string; SUPABASE_SERVICE_ROLE_KEY?: string; SUPABASE_KEY?: string }, opts: SupabaseMemoryOptions = {}): MemoryClient {
+export function createSupabaseMemory(env: SupabaseKeyEnv & { SUPABASE_URL?: string }, opts: SupabaseMemoryOptions = {}): MemoryClient {
   const url = (opts.url ?? env.SUPABASE_URL ?? DEFAULT_SUPABASE_URL).replace(/\/+$/, '');
   const key = opts.key ?? supabaseKey(env);
   const fetchImpl = opts.fetchImpl ?? fetch;
@@ -129,7 +144,17 @@ export function createSupabaseMemory(env: { SUPABASE_URL?: string; SUPABASE_SERV
     Authorization: `Bearer ${key ?? ''}`,
     'Content-Type': 'application/json',
   });
-  const redactEnv = { ...env, ...(key ? { SUPABASE_SERVICE_ROLE_KEY: key } : {}) };
+  const redactEnv = {
+    ...env,
+    ...(key
+      ? {
+          SUPABASE_SECRET_KEY: key,
+          SUPABASE_SERVICE_ROLE_KEY: key,
+          SUPABASE_SERVICE_KEY: key,
+          SUPABASE_KEY: key,
+        }
+      : {}),
+  };
 
   return {
     url,
@@ -142,7 +167,7 @@ export function createSupabaseMemory(env: { SUPABASE_URL?: string; SUPABASE_SERV
           ok: false,
           status: 'FAILED',
           dedupeKey: k,
-          error: 'REFUSED: SUPABASE_SERVICE_ROLE_KEY is not configured. Shared memory write did not happen.',
+          error: 'REFUSED: SUPABASE_SERVICE_ROLE_KEY is not configured. Accepted names: SUPABASE_SECRET_KEY, SERVICE_ROLE_KEY, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_SERVICE_KEY, SUPABASE_KEY. Shared memory write did not happen.',
         };
       }
       try {
@@ -164,7 +189,7 @@ export function createSupabaseMemory(env: { SUPABASE_URL?: string; SUPABASE_SERV
     },
     async readTable(table, limit = 50) {
       if (!key) {
-        return { ok: false, status: 'FAILED', error: 'REFUSED: SUPABASE_SERVICE_ROLE_KEY is not configured. Read did not happen.' };
+        return { ok: false, status: 'FAILED', error: 'REFUSED: SUPABASE_SERVICE_ROLE_KEY is not configured. Accepted names: SUPABASE_SECRET_KEY, SERVICE_ROLE_KEY, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_SERVICE_KEY, SUPABASE_KEY. Read did not happen.' };
       }
       if (!WRITABLE_TABLES.has(table) && !MONEY_TABLES.has(table)) {
         return { ok: false, status: 'FAILED', error: `REFUSED: ${table} is not a known read table.` };

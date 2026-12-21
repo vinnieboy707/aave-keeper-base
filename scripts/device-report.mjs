@@ -18,6 +18,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const KEY_NAMES = ['PRIVATE_KEY', 'KEEPER_WEBHOOK_URL', 'KEEPER_WEBHOOK_TOKEN'];
+const KEY_ALIASES = {
+  PRIVATE_KEY: ['OPERATER_OF_KEEPER_PRIVATE_KEY', 'PRIVATE_KEY'],
+  KEEPER_WEBHOOK_URL: ['KEEPER_WEBHOOK_URL'],
+  KEEPER_WEBHOOK_TOKEN: ['RELAY_KEEPER_TOKEN', 'KEEPER_WEBHOOK_TOKEN'],
+};
 const failures = [];
 
 function fail(message) {
@@ -157,7 +162,7 @@ function main() {
   console.log(`repo path: ${ROOT}`);
   console.log(`git: ${branch === '' || commit === '' ? 'none' : `${branch} ${commit}`}`);
   console.log(
-    `keys: ${KEY_NAMES.map((name) => `${name} ${present.has(name) ? 'present' : 'missing'}`).join(', ')}`,
+    `keys: ${KEY_NAMES.map((name) => `${name} ${KEY_ALIASES[name].some((alias) => present.has(alias)) ? 'present' : 'missing'}`).join(', ')}`,
   );
   console.log(`SUPABASE_URL ${present.has('SUPABASE_URL') ? 'present' : 'missing'}`);
 

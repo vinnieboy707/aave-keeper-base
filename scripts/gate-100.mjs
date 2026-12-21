@@ -153,7 +153,7 @@ async function main() {
   }
 
   if (ownerRole.ok) {
-    const check = addressMatch(ownerRole.value, FINISH_OWNER, process.env.OWNER_ADDRESS);
+    const check = addressMatch(ownerRole.value, FINISH_OWNER, process.env.OWNER_WALLET || process.env.OWNER_ADDRESS);
     add(check.ok, 'owner address', check.value, `${source} owner()`, ownerRole.readAt);
   } else {
     add(false, 'owner address', `FAILED — ${ownerRole.error}`, `${source} owner()`, ownerRole.readAt);

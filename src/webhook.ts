@@ -129,17 +129,17 @@ const LABELS: Record<KeeperEventKind, string> = {
 /** A loud warning when the phone webhook is unconfigured; it never blocks a send. */
 export function missingWebhookWarning(config: WebhookConfig): string | undefined {
   if (config.url !== undefined && config.token !== undefined) return undefined;
-  return 'KEEPER_WEBHOOK_URL or KEEPER_WEBHOOK_TOKEN is missing — alerts will not reach the phone';
+  return 'KEEPER_WEBHOOK_URL or KEEPER_WEBHOOK_TOKEN is missing (accepted token names: RELAY_KEEPER_TOKEN or KEEPER_WEBHOOK_TOKEN) — alerts will not reach the phone';
 }
 
 export function webhookConfigFromEnv(env: NodeJS.ProcessEnv = process.env): WebhookConfig {
   const url = env.KEEPER_WEBHOOK_URL?.trim();
-  const token = env.KEEPER_WEBHOOK_TOKEN?.trim();
+  const token = env.RELAY_KEEPER_TOKEN?.trim() || env.KEEPER_WEBHOOK_TOKEN?.trim();
   const hasUrl = url !== undefined && url !== '';
   const hasToken = token !== undefined && token !== '';
   if (hasUrl !== hasToken) {
     throw new Error(
-      'KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN must be set together; refusing to run with a half-configured webhook',
+      'KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN (or RELAY_KEEPER_TOKEN) must be set together; refusing to run with a half-configured webhook',
     );
   }
   return {
@@ -309,7 +309,7 @@ export function createKeeperWebhook(config: WebhookConfig, deps: WebhookDeps = {
         return refuse(read.code, read.detail);
       }
       if (config.url === undefined || config.token === undefined) {
-        log.warn(`webhook not configured: ${read.message} was not sent (set KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN)`);
+        log.warn(`webhook not configured: ${read.message} was not sent (set KEEPER_WEBHOOK_URL and RELAY_KEEPER_TOKEN or KEEPER_WEBHOOK_TOKEN)`);
         return refuse('unconfigured', 'no webhook URL and token are set on this host');
       }
 

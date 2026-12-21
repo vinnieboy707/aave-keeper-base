@@ -14,8 +14,12 @@ import { runPreflight } from '../src/preflight.js';
 
 function secretValues(): string[] {
   return [
+    process.env.CLOUDFLARE_API_TOKEN,
     process.env.CLOUDFLARE_TOKEN,
+    process.env.SUPABASE_SECRET_KEY,
+    process.env.SERVICE_ROLE_KEY,
     process.env.SUPABASE_SERVICE_ROLE_KEY,
+    process.env.SUPABASE_SERVICE_KEY,
     process.env.SUPABASE_KEY,
     process.env.WATCH_SOURCE_URL,
     process.env.WATCH_ACCOUNTS,

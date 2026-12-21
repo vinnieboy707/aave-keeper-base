@@ -18,8 +18,10 @@ export interface Env {
   GITHUB_TOKEN?: string;
   /** Supabase project URL. Defaults to cgahfflzotplqsanetbb. */
   SUPABASE_URL?: string;
-  /** Supabase key with access to brain_memory only. Worker secret. */
+  /** Supabase key with access to brain_memory only. Worker secret. Chenzo's name is primary. */
+  SUPABASE_SECRET_KEY?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
+  SUPABASE_SERVICE_KEY?: string;
   SUPABASE_KEY?: string;
   /** Space-separated addresses for the mainnet watch, or a JSON snapshot URL. */
   WATCH_ACCOUNTS?: string;

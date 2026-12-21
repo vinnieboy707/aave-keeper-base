@@ -388,7 +388,11 @@ export function assertExecutorDestination(rawUrl: string): string {
 export function executorWebhookConfigFromEnv(env: NodeJS.ProcessEnv = process.env): WebhookConfig {
   const rawUrl = env.EXECUTOR_WEBHOOK_URL?.trim();
   const url = assertExecutorDestination(rawUrl === undefined || rawUrl === '' ? RELAY_KEEPER_URL : rawUrl);
-  const token = env.EXECUTOR_WEBHOOK_TOKEN?.trim() || env.KEEPER_WEBHOOK_TOKEN?.trim() || undefined;
+  const token =
+    env.RELAY_KEEPER_TOKEN?.trim() ||
+    env.EXECUTOR_WEBHOOK_TOKEN?.trim() ||
+    env.KEEPER_WEBHOOK_TOKEN?.trim() ||
+    undefined;
   const maxPerHour = Number.parseInt(env.WATCH_NEAR_WEBHOOK_MAX_PER_HOUR ?? '', 10);
   const dedupeMs = Number.parseInt(env.WATCH_NEAR_WEBHOOK_DEDUPE_MS ?? '', 10);
   const timeoutMs = Number.parseInt(env.WATCH_NEAR_WEBHOOK_TIMEOUT_MS ?? '', 10);

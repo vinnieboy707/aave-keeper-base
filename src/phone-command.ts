@@ -235,11 +235,11 @@ export function ownerCredentialPlan(input: {
   defaultKeystore: string;
   fileExists: (file: string) => boolean;
 }): OwnerCredentialPlan {
-  const raw = input.env.OWNER_KEY?.trim() ?? '';
+  const raw = input.env.OWNER_PRIVATE_KEY?.trim() || input.env.OWNER_KEY?.trim() || '';
   const named = input.env.OWNER_KEYSTORE_FILE?.trim() ?? '';
   if (raw !== '' && named !== '') {
     throw new Error(
-      'OWNER_KEY and OWNER_KEYSTORE_FILE are both set: two owner key sources is ambiguous. Keep the keystore, or remove it.',
+      'OWNER_KEY and OWNER_KEYSTORE_FILE are both set: two owner key sources is ambiguous (accepted owner key names: OWNER_PRIVATE_KEY, OWNER_KEY). Keep the keystore, or remove it.',
     );
   }
   const password = input.env.OWNER_KEYSTORE_PASSWORD?.trim() ?? '';

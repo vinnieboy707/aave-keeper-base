@@ -35,7 +35,7 @@ async function main(): Promise<void> {
   const cfg = loadConfig();
   attachKeeperSigner(cfg);
   if (cfg.privateKey === undefined) {
-    throw new Error('no keeper key: set PRIVATE_KEY or KEYSTORE_FILE so the gas wallet is known');
+    throw new Error('no keeper key: set PRIVATE_KEY (or OPERATER_OF_KEEPER_PRIVATE_KEY) or KEYSTORE_FILE so the gas wallet is known');
   }
   const signer = privateKeyToAccount(cfg.privateKey).address;
 

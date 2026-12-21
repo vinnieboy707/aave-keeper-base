@@ -47,6 +47,7 @@ const ROLES_ABI = parseAbi([
   'function operator() view returns (address)',
 ]);
 const KEEPER_SIGNER_ENV = [
+  'OPERATER_OF_KEEPER_PRIVATE_KEY',
   'PRIVATE_KEY',
   'KEYSTORE_FILE',
   'KEYSTORE_PASSWORD',
@@ -199,7 +200,7 @@ function readOwnerKeystoreFile(): { file: string; body?: string; unsafe?: string
  * the project .env, then load the layers in their normal order.
  */
 function loadWrittenSecrets(): void {
-  for (const name of [...KEEPER_SIGNER_ENV, 'KEEPER_WEBHOOK_URL', 'KEEPER_WEBHOOK_TOKEN']) {
+  for (const name of [...KEEPER_SIGNER_ENV, 'KEEPER_WEBHOOK_URL', 'KEEPER_WEBHOOK_TOKEN', 'RELAY_KEEPER_TOKEN']) {
     delete process.env[name];
   }
   delete process.env.DEPLOY_KEY;

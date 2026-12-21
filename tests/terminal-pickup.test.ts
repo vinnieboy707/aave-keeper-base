@@ -404,7 +404,7 @@ test('config file is written mode 600 and the key never appears in stdout', asyn
     assert.equal(statSync(file).mode & 0o777, 0o600, 'the config file must be mode 600');
     const text = readFileSync(file, 'utf8');
     assert.ok(text.includes('SUPABASE_URL=https://cgahfflzotplqsanetbb.supabase.co'));
-    assert.ok(text.includes(`SUPABASE_SERVICE_ROLE_KEY=${fakeKey}`));
+    assert.ok(text.includes(`SUPABASE_SECRET_KEY=${fakeKey}`));
     const output = stderr.writes.join('');
     assert.equal(output.includes(fakeKey), false, 'the service key must never appear in output');
     for (const line of output.split('\n').filter((entry) => entry.trim() !== '')) {

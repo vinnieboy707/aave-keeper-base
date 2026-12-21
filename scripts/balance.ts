@@ -48,7 +48,7 @@ async function main(): Promise<void> {
       ? fromArgs
       : [cfg.privateKey === undefined ? '' : privateKeyToAccount(cfg.privateKey).address].filter(Boolean);
   if (targets.length === 0) {
-    throw new Error('no address: pass one or more addresses, or set PRIVATE_KEY so the keeper address can be derived');
+    throw new Error('no address: pass one or more addresses, or set PRIVATE_KEY (or OPERATER_OF_KEEPER_PRIVATE_KEY) so the keeper address can be derived');
   }
 
   // Validate before any network call: a malformed address must fail fast and

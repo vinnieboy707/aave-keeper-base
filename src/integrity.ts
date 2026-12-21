@@ -777,7 +777,7 @@ const defaultCatalogFetch: CatalogFetch = async (url, init) => globalThis.fetch(
 /** The project and the key, read from the environment. The key value is never printed. */
 function liveSource(env: NodeJS.ProcessEnv): { url: string; key: string } | undefined {
   const url = (env.SUPABASE_URL ?? '').trim().replace(/\/+$/, '');
-  const key = (env.SUPABASE_SECRET_KEY ?? env.SUPABASE_SERVICE_KEY ?? '').trim();
+  const key = (env.SUPABASE_SECRET_KEY ?? env.SERVICE_ROLE_KEY ?? env.SUPABASE_SERVICE_ROLE_KEY ?? env.SUPABASE_SERVICE_KEY ?? '').trim();
   return url === '' || key === '' ? undefined : { url, key };
 }
 

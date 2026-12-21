@@ -240,7 +240,7 @@ export async function readMoneyStatus(
       return {
         ok: false,
         status: 'FAILED',
-        error: 'REFUSED: SUPABASE_SERVICE_ROLE_KEY is not configured; money tables were not read.',
+        error: 'REFUSED: SUPABASE_SERVICE_ROLE_KEY is not configured. Accepted names: SUPABASE_SECRET_KEY, SERVICE_ROLE_KEY, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_SERVICE_KEY, SUPABASE_KEY; money tables were not read.',
         source: `supabase:${table}`,
         readAt,
       };
