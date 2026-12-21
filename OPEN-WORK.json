@@ -1545,6 +1545,24 @@
       "proof": "health-exact tests green; commit/push now"
     },
     {
+      "id": "full-history-aave-v3-ethereum-borrower-discovery",
+      "title": "Full-history Aave V3 Ethereum borrower discovery scan (2026-12-20)",
+      "state": "done",
+      "opened": "2026-12-20T22:51:14Z",
+      "next": "Review the full-history discovery doc and decide whether to update the watchlist in a separate change",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T00:10:37Z",
+          "note": "freebuff: Add full-history Aave V3 Ethereum discovery JSON and audit doc with 943,290 Borrow logs, 91,154 addresses read, 28,411 current borrowers, group counts and top 25"
+        }
+      ],
+      "estimateMin": 30,
+      "closed": "2026-12-21T00:10:37Z",
+      "proof": "Full-history discovery scan complete with 100.0000% block coverage and 0 failed RPC reads"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
