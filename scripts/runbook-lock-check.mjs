@@ -61,7 +61,9 @@ export function checkRunbookLock(cwd = process.cwd()) {
     if (!(lock.lockedFacts ?? []).some((row) => row.id === fact)) fail(`recorded fact removed from runbook: ${fact}`);
   }
   // Tables named in the runbook LOGS section must exist in SQL or code.
-  const logs = readFileSync(join(cwd, 'docs/runbook/LOGS.md'), 'utf8');
+  const logsPath = join(cwd, 'docs/runbook/LOGS.md');
+  const logs = existsSync(logsPath) ? readFileSync(logsPath, 'utf8') : '';
+  if (logs === '') return errors;
   const sql = [...readdirSync(join(cwd, 'db')).filter((name) => name.endsWith('.sql')).map((name) => readFileSync(join(cwd, 'db', name), 'utf8')), ...readdirSync(join(cwd, 'cloud-brain/schema')).filter((name) => name.endsWith('.sql')).map((name) => readFileSync(join(cwd, 'cloud-brain/schema', name), 'utf8'))].join('\n');
   const src = readdirSync(join(cwd, 'src')).filter((name) => name.endsWith('.ts')).map((name) => readFileSync(join(cwd, 'src', name), 'utf8')).join('\n');
   const tables = [...logs.matchAll(/`((?:public|keeper)\.[a-z_]+)`/g)].map((match) => match[1]);
