@@ -1,6 +1,6 @@
 # Flash-loan providers — the eighteen families, wired per docs and audited on a mainnet fork
 
-`RouteExecutor` in [the canonical contract](../contracts/FlashLiquidator.sol) has one entry point and **eighteen** provider ids (1 to 18). This page records the current audit (2026-12-21) first; the Base audit of 2026-12-10 follows as history and is superseded wherever the two differ. The full expansion report is [the lender expansion audit](audit/lender-expansion-audit-2026-12-21.md).
+`FlashLiquidator` in [the canonical contract](../contracts/FlashLiquidator.sol) has three entry points (`liquidate`, `liquidateRoute`, `execute`) and **eighteen** provider ids (1 to 18); `liquidateRoute` liquidates and `execute` routes. The `RouteExecutor` names in the audit rows below are the retired names for the same code, now merged into the one universal contract (see [UNIVERSAL-CONTRACT.md](UNIVERSAL-CONTRACT.md)). This page records the current audit (2026-12-21) first; the Base audit of 2026-12-10 follows as history and is superseded wherever the two differ. The full expansion report is [the lender expansion audit](audit/lender-expansion-audit-2026-12-21.md).
 
 ## Current audit — 2026-12-21 (eighteen providers, mainnet fork)
 
@@ -31,7 +31,7 @@ The Ethereum mainnet fork suite `contracts/test/LenderConformanceMainnet.fork.t.
 
 **Callback gates.** Each callback checks `msg.sender` against the immutable mainnet lender or `_activeProvider`, clears the active provider, consumes the one-shot route hash, and checks the route's provider id; pull lenders then approve `amount + fee` and revoke after the loan call, while transfer lenders receive the repayment inside the callback. Reentrancy uses a transient EIP-1153 lock per contract; the pending unlock binding also lives in transient storage. Profit is paid only to the owner. Pause blocks every entry point. Both rescue functions are owner-only, reentrancy-guarded and usable while paused.
 
-**Sizes and checks (2026-12-21).** `forge build --sizes`: `FlashLiquidator` 9,266 B runtime / 10,010 B initcode (margin 15,310 B); `RouteCallbacks` 15,761 B / 16,751 B (margin 8,815 B); `RouteExecutor` 21,026 B / 39,013 B (margin 3,550 B). All under EIP-170 and EIP-3860 limits. `forge build` passes with `deny = "warnings"`; `forge lint` reports 0 warnings; offline `forge test` passes 72 with 30 fork tests skipped; `FOUNDRY_TEST=tests-audit forge test` passes 18; mainnet fork suite passes 19.
+**Sizes and checks (2026-12-21, universal source).** `forge build --sizes`: `FlashLiquidator` 19,747 B runtime / 45,009 B initcode (margin 4,829 B); `UniversalCallbacks` (constructor-deployed delegatecall module) 23,516 B / 24,297 B (margin 1,060 B); `UniversalLiquidatorBase` is abstract. The earlier two-contract sizes (`RouteCallbacks` 15,761 B, `RouteExecutor` 21,026 B) are history: those names are retired.
 
 **Remaining limits.** Half 2 of the lender documentation list was absent from the repository and origin, so vendor documentation links recorded in `docs/LIQUIDATION.md` were used instead. Compound V3 Comet has no flash-loan function on mainnet, dYdX Solo Margin has all markets flagged closing, and Equalizer has no mainnet deployment; their ids stay wired for compatible deployments and are proved by the named tests, not by a loan.
 

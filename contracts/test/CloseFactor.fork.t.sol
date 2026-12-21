@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { FlashLiquidator } from "../FlashLiquidator.sol";
+import { FlashLiquidator, UniversalLiquidatorBase } from "../FlashLiquidator.sol";
 
 /// The close-factor branch of `_settle`, on a Base fork, with a real flash loan.
 ///
@@ -166,7 +166,7 @@ contract CloseFactorForkTest {
             abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params(coll))
         );
         require(!ok, "a short capped repay settled");
-        require(bytes4(data) == FlashLiquidator.RepayShortfall.selector, "not the named shortfall");
+        require(bytes4(data) == UniversalLiquidatorBase.RepayShortfall.selector, "not the named shortfall");
         (uint256 available, uint256 required) = abi.decode(_tail(data), (uint256, uint256));
         // 5 unspent + 4.995 swapped = 9.995 against the 10 owed.
         require(available == 9.995 ether, "wrong available amount");
@@ -202,9 +202,9 @@ contract CloseFactorForkTest {
         liq.setMaxGasPrice(type(uint256).max);
     }
 
-    function params(CollateralCF coll) internal view returns (FlashLiquidator.Params memory) {
+    function params(CollateralCF coll) internal view returns (UniversalLiquidatorBase.Params memory) {
         return
-            FlashLiquidator.Params({
+            UniversalLiquidatorBase.Params({
                 collateralAsset: address(coll),
                 debtAsset: WETH,
                 user: address(0xBEEF),

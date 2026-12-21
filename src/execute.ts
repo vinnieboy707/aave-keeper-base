@@ -10,7 +10,7 @@ import type { FeeBid } from './gas-bid.js';
 import { L1_FEE_FALLBACK_USD, readL1FeeUsd, representativePayload } from './l1-fee.js';
 import { refuseOversized } from './market.js';
 import type { Opportunity } from './market.js';
-import { liquidateData, liquidateParams, swapDeadline } from './prepared.js';
+import { liquidateArgs, liquidateData, liquidateParams, swapDeadline } from './prepared.js';
 import { log, usd } from './logger.js';
 
 // The profit-floor maths moved next to the pre-signed path so both send paths
@@ -256,7 +256,7 @@ async function actFlash(
     address: target,
     abi: flashLiquidatorAbi,
     functionName: 'liquidate',
-    args: [params],
+    args: [liquidateArgs(params)],
     account: wallet.account,
     gas: cfg.gasLimit,
     ...fees,

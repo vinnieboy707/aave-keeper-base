@@ -1,0 +1,286 @@
+{
+  "schema": "universal-liquidator-chain-config/1",
+  "chainId": 8453,
+  "name": "base",
+  "readAtUtc": "2026-12-21T10:47:58Z",
+  "block": 73298514,
+  "rpc": {
+    "host": "base.drpc.org",
+    "url": "https://base.drpc.org"
+  },
+  "constructor": {
+    "owner": "0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a",
+    "ownerSource": "spec deployments.v4.owner; live FlashLiquidator mainnet address probed on Base owner() read at block 73298514 (2026-12-21T10:47:58Z); same cold key on every chain",
+    "operator": "0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f",
+    "operatorSource": "live Base v4 FlashLiquidator operator() read at block 73298514 (2026-12-21T10:47:58Z); spec deployments.v4.operator",
+    "vault": {
+      "address": "0xBA12222222228d8Ba445958a75a0704d566BF2C8",
+      "codeBytes": 24512,
+      "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z"
+    },
+    "pool": {
+      "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+      "codeBytes": 1933,
+      "reserves": 15,
+      "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z"
+    },
+    "router": {
+      "address": "0x2626664c2603336E57B271c5C0b26F421741e481",
+      "codeBytes": 24497,
+      "weth9Matches": true,
+      "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z"
+    },
+    "oracle": {
+      "address": "0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156",
+      "codeBytes": 2766,
+      "wethPrice8": "149316406348",
+      "usdcPrice8": "99984123",
+      "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z"
+    },
+    "minProfitBps": 10,
+    "minProfitBpsSource": "spec deployments.v4.floorBps and the live v4 contract on chain 1; the owner target is 1 bps (docs/POLICY.md)"
+  },
+  "configureUniversal": {
+    "morpho": {
+      "address": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
+      "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z"
+    },
+    "poolManager": {
+      "address": "0x498581fF718922c3f8e6A244956aF099B2652b2b",
+      "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z"
+    },
+    "v3Factory": {
+      "address": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+      "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z"
+    },
+    "weth": {
+      "address": "0x4200000000000000000000000000000000000006",
+      "symbol": "WETH",
+      "decimals": 18,
+      "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z"
+    },
+    "usdc": {
+      "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "symbol": "USDC",
+      "decimals": 6,
+      "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z"
+    },
+    "swapFee": 500,
+    "swapFeeSource": "owner setting: Uniswap V3 0.05% tier used by the built mainnet paths; not a chain read (v4KeyHash resolves a leg fee of 0 to this value)",
+    "candidateFields": [],
+    "providers": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      12,
+      13,
+      14
+    ],
+    "providerEvidence": [
+      {
+        "id": 1,
+        "family": "Aave V3 (flashLoanSimple)",
+        "enabled": true,
+        "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+        "codeBytes": 1933,
+        "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z",
+        "note": "src/chains.ts:138 (pool)"
+      },
+      {
+        "id": 2,
+        "family": "Balancer V2 Vault",
+        "enabled": true,
+        "address": "0xBA12222222228d8Ba445958a75a0704d566BF2C8",
+        "codeBytes": 24512,
+        "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z",
+        "note": "src/chains.ts:140"
+      },
+      {
+        "id": 3,
+        "family": "Morpho Blue",
+        "enabled": true,
+        "address": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
+        "codeBytes": 15623,
+        "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z",
+        "note": "scripts/deploy.ts ROUTE_WIRING[8453].morpho; spec provider 3"
+      },
+      {
+        "id": 4,
+        "family": "Uniswap V3 pool",
+        "enabled": true,
+        "address": "0xd0b53D9277642d899DF5C87A3966A349A798F224",
+        "codeBytes": 22142,
+        "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z",
+        "note": "contracts/test/RouteExecutorProviders.fork.t.sol:44 (WETH/USDC 0.05% pool)"
+      },
+      {
+        "id": 5,
+        "family": "Compound V3 Comet",
+        "enabled": true,
+        "address": "0x9c4ec768c28520B50860ea7a15bd7213a9fF58bf",
+        "codeBytes": 1878,
+        "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z",
+        "note": "spec provider 5; contracts/test/RouteExecutorProviders.fork.t.sol:43"
+      },
+      {
+        "id": 6,
+        "family": "Euler V2 EVault",
+        "enabled": true,
+        "address": "0xC64FD6138f980a5587412dAC75E04363046aE32E",
+        "codeBytes": 366,
+        "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z",
+        "note": "spec provider 6 note (eWETH-38 beacon proxy, 366 B)"
+      },
+      {
+        "id": 7,
+        "family": "Spark pool",
+        "enabled": false,
+        "address": null,
+        "codeBytes": null,
+        "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z",
+        "note": "probed 0xC13e21B648A5Ee794902342038FF3aDAB66BE987: code 0 bytes (spec provider 7: not on Base; code 0 at block 68,552,098)"
+      },
+      {
+        "id": 8,
+        "family": "Uniswap V2 pair",
+        "enabled": true,
+        "address": "0x88A43bbDF9D098eEC7bCEda4e2494615dfD9bB9C",
+        "codeBytes": 11293,
+        "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z",
+        "note": "contracts/test/RouteExecutorProviders.fork.t.sol:45 (WETH/USDC pair; Base factory 0x8909Dc15e40173Ff4699343b6eB8132c65e18eC6 per spec provider 8 note)"
+      },
+      {
+        "id": 9,
+        "family": "Equalizer",
+        "enabled": false,
+        "address": null,
+        "codeBytes": null,
+        "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z",
+        "note": "no candidate address in the repo for this chain; nothing probed (no Base address recorded: spec provider 9 \"No Equalizer address on Base this tree can name\")"
+      },
+      {
+        "id": 10,
+        "family": "dYdX Solo Margin",
+        "enabled": false,
+        "address": null,
+        "codeBytes": null,
+        "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z",
+        "note": "probed 0x1E0447b19BB6EcFdAe1e4AE1694b0C3659614e4e: code 0 bytes (spec provider 10: not on Base; code 0 at block 68,552,098)"
+      },
+      {
+        "id": 11,
+        "family": "Maker DssFlash",
+        "enabled": false,
+        "address": null,
+        "codeBytes": null,
+        "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z",
+        "note": "probed 0x60744434d6339a6B27d73d9Eda62b6F66a0a04FA: code 0 bytes (not in Base docs; probed mainnet address on Base)"
+      },
+      {
+        "id": 12,
+        "family": "Aave V3 batch (flashLoan)",
+        "enabled": true,
+        "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+        "codeBytes": 1933,
+        "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z",
+        "note": "Aave V3 Pool 0xA238Dd80C259a72e81d7e4664a9801593F98d1c5 serves both flashLoanSimple (id 1) and the batch flashLoan (id 12); one contract, one code read"
+      },
+      {
+        "id": 13,
+        "family": "Balancer V3 Vault",
+        "enabled": true,
+        "address": "0xbA1333333333a1BA1108E8412f11850A5C319bA9",
+        "codeBytes": 24538,
+        "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z",
+        "note": "not in Base docs; probed mainnet address on Base"
+      },
+      {
+        "id": 14,
+        "family": "Uniswap V4 PoolManager",
+        "enabled": true,
+        "address": "0x498581fF718922c3f8e6A244956aF099B2652b2b",
+        "codeBytes": 24009,
+        "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z",
+        "note": "scripts/deploy.ts ROUTE_WIRING[8453].poolManager"
+      },
+      {
+        "id": 15,
+        "family": "PancakeSwap V2 pair",
+        "enabled": false,
+        "address": null,
+        "codeBytes": null,
+        "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z",
+        "note": "no candidate address in the repo for this chain; nothing probed (no Base pair recorded in repo; well-known factory 0x02a84c1b3BBD7401a5f7fa98a384EBC70bB5749E probed in extraProbes)"
+      },
+      {
+        "id": 16,
+        "family": "PancakeSwap V3 pool",
+        "enabled": false,
+        "address": null,
+        "codeBytes": null,
+        "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z",
+        "note": "no candidate address in the repo for this chain; nothing probed (no Base pool recorded in repo)"
+      },
+      {
+        "id": 17,
+        "family": "DODO pool",
+        "enabled": false,
+        "address": null,
+        "codeBytes": null,
+        "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z",
+        "note": "no candidate address in the repo for this chain; nothing probed (no Base pool recorded in repo)"
+      },
+      {
+        "id": 18,
+        "family": "Fluid (Instadapp)",
+        "enabled": false,
+        "address": null,
+        "codeBytes": null,
+        "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z",
+        "note": "no candidate address in the repo for this chain; nothing probed (no Base address recorded in repo)"
+      }
+    ]
+  },
+  "limits": {
+    "maxGasPriceWei": "50000000000",
+    "maxGasPriceSource": "owner setting from policy.json maxGasPriceGwei = 50; the live v4 FlashLiquidator predates the gas cap and has no getter for it",
+    "maxLoan": {
+      "WETH": {
+        "address": "0x4200000000000000000000000000000000000006",
+        "decimals": 18,
+        "oraclePrice8": "149316406348",
+        "usdCap": "5000000",
+        "value": "3348593849993210660336",
+        "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z; policy.json maxDebtToCoverUsd = 5000000; token units = floor(5,000,000 * 10^decimals * 10^8 / oracle price)"
+      },
+      "USDC": {
+        "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "decimals": 6,
+        "oraclePrice8": "99984123",
+        "usdCap": "5000000",
+        "value": "5000793976059",
+        "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z; policy.json maxDebtToCoverUsd = 5000000; token units = floor(5,000,000 * 10^decimals * 10^8 / oracle price)"
+      }
+    }
+  },
+  "swapPools": [
+    {
+      "label": "WETH/USDC 0.05%",
+      "address": "0xd0b53D9277642d899DF5C87A3966A349A798F224",
+      "token0": "WETH",
+      "token1": "USDC",
+      "fee": 500,
+      "exists": true,
+      "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z"
+    }
+  ],
+  "notes": [
+    "Base: 10 of the 18 provider ids have code (1, 2, 3, 4, 5, 6, 8, 12, 13, 14). Spark (7), dYdX Solo (10) and Maker DssFlash (11) read 0 bytes at the probed mainnet addresses; ids 9 and 15 to 18 have no Base address this tree can name.",
+    "configureUniversal needs non-zero morpho, poolManager, v3Factory and weth; on Base all four values are the verified Base deployments.",
+    "The old Base v4 FlashLiquidator 0xb157626af1AFC4438222895540Fad665D97C807d is history, not live. No Base send has happened."
+  ]
+}

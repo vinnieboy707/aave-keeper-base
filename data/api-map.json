@@ -4,8 +4,8 @@
   "modules": [
     {
       "path": "src/abi.ts",
-      "sha256": "6a37b92e8de702ebee571b6c4b8f4fd71711cb8bea0c0ff659fec96c4ef0f3fb",
-      "lines": 83,
+      "sha256": "2f029f1dfa4f11c4220d216570abd13196bd5d05c876fb796e0458285f76f2bc",
+      "lines": 123,
       "imports": [
         {
           "local": "parseAbi",
@@ -1250,7 +1250,9 @@
             "scripts/activate.ts",
             "scripts/allow-paths.ts",
             "scripts/balance.ts",
+            "scripts/chains-config-check.ts",
             "scripts/db-sync.ts",
+            "scripts/deploy-universal.ts",
             "scripts/executor.ts",
             "scripts/guide.ts",
             "scripts/headstart.ts",
@@ -4468,6 +4470,7 @@
           ],
           "callers": [
             "scripts/allow-paths.ts",
+            "scripts/chains-config-check.ts",
             "scripts/deploy-gate.ts",
             "scripts/deploy.ts",
             "scripts/finish-mainnet.ts",
@@ -7208,7 +7211,7 @@
     },
     {
       "path": "src/execute.ts",
-      "sha256": "83124f4144ee5ed432a8b0b603de21bfd29930b1d0f2d0cc5e43cdb5bec35f00",
+      "sha256": "578165b44b1e8d5a754dd0ba82d5d1a0e815678a33641142340beae65b8448b0",
       "lines": 512,
       "imports": [
         {
@@ -7330,6 +7333,11 @@
           "local": "Opportunity",
           "imported": "Opportunity",
           "from": "./market.js"
+        },
+        {
+          "local": "liquidateArgs",
+          "imported": "liquidateArgs",
+          "from": "./prepared.js"
         },
         {
           "local": "liquidateData",
@@ -12101,10 +12109,12 @@
             "scripts/balance.ts",
             "scripts/bidder.ts",
             "scripts/caps-check.ts",
+            "scripts/chains-config-check.ts",
             "scripts/db-migrate.ts",
             "scripts/db-sync.ts",
             "scripts/debt-loop.ts",
             "scripts/deploy-gate.ts",
+            "scripts/deploy-universal.ts",
             "scripts/deploy.ts",
             "scripts/docs-gen.ts",
             "scripts/executor.ts",
@@ -19968,8 +19978,8 @@
     },
     {
       "path": "src/prepared.ts",
-      "sha256": "dfc3daec669b98a0d70ae6a7185751f4baf2017e638e3d96b5886d9a98b83069",
-      "lines": 281,
+      "sha256": "a0f59a83743e008dc81fb1aacfc1d48b14694f1a62f268e5b27a5a6f9c565452",
+      "lines": 293,
       "imports": [
         {
           "local": "encodeFunctionData",
@@ -20147,8 +20157,33 @@
         },
         {
           "module": "src/prepared.ts",
-          "name": "liquidateData",
+          "name": "liquidateArgs",
           "line": 122,
+          "params": [
+            {
+              "name": "params",
+              "type": "LiquidateParams",
+              "optional": false
+            }
+          ],
+          "returns": "inferred",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/execute.ts"
+          ]
+        },
+        {
+          "module": "src/prepared.ts",
+          "name": "liquidateData",
+          "line": 134,
           "params": [
             {
               "name": "params",
@@ -20160,7 +20195,8 @@
           "returnKeys": [],
           "complete": false,
           "calls": [
-            "encodeFunctionData"
+            "encodeFunctionData",
+            "liquidateArgs"
           ],
           "writes": {
             "files": [],
@@ -20176,7 +20212,7 @@
         {
           "module": "src/prepared.ts",
           "name": "armedStillValid",
-          "line": 131,
+          "line": 143,
           "params": [
             {
               "name": "armed",
@@ -20222,7 +20258,7 @@
         {
           "module": "src/prepared.ts",
           "name": "armedPathAllowed",
-          "line": 182,
+          "line": 194,
           "params": [
             {
               "name": "client",
@@ -20264,7 +20300,7 @@
         {
           "module": "src/prepared.ts",
           "name": "signLiquidation",
-          "line": 217,
+          "line": 229,
           "params": [
             {
               "name": "wallet",
@@ -21371,8 +21407,8 @@
     },
     {
       "path": "src/readiness.ts",
-      "sha256": "5c2de44be3fb72d5ddcdc526891a5a1f46e3335bd078f58fa7cb64fa191ebf61",
-      "lines": 896,
+      "sha256": "e4b027bcc546e835b6c4e60ef50c35cccfed648e8cfdc64d868d34065d31f101",
+      "lines": 914,
       "imports": [
         {
           "local": "formatEther",
@@ -21531,7 +21567,7 @@
         {
           "module": "src/readiness.ts",
           "name": "classifyLiquidateRevert",
-          "line": 188,
+          "line": 206,
           "params": [
             {
               "name": "data",
@@ -21559,7 +21595,7 @@
         {
           "module": "src/readiness.ts",
           "name": "chainMainnetRow",
-          "line": 213,
+          "line": 231,
           "params": [
             {
               "name": "entryName",
@@ -21598,7 +21634,7 @@
         {
           "module": "src/readiness.ts",
           "name": "operatorEstimateRow",
-          "line": 227,
+          "line": 245,
           "params": [
             {
               "name": "operator",
@@ -21640,7 +21676,7 @@
         {
           "module": "src/readiness.ts",
           "name": "strangerRefusalRow",
-          "line": 261,
+          "line": 279,
           "params": [
             {
               "name": "stranger",
@@ -21676,7 +21712,7 @@
         {
           "module": "src/readiness.ts",
           "name": "keeperFundedRow",
-          "line": 297,
+          "line": 315,
           "params": [
             {
               "name": "input",
@@ -21708,7 +21744,7 @@
         {
           "module": "src/readiness.ts",
           "name": "payoutEventRow",
-          "line": 326,
+          "line": 344,
           "params": [
             {
               "name": "hasEvent",
@@ -21737,7 +21773,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractReadFailureRows",
-          "line": 341,
+          "line": 359,
           "params": [
             {
               "name": "message",
@@ -21765,7 +21801,7 @@
         {
           "module": "src/readiness.ts",
           "name": "readinessSummary",
-          "line": 381,
+          "line": 399,
           "params": [
             {
               "name": "entries",
@@ -21798,7 +21834,7 @@
         {
           "module": "src/readiness.ts",
           "name": "enforceCriticalReadiness",
-          "line": 421,
+          "line": 439,
           "params": [
             {
               "name": "entries",
@@ -21832,7 +21868,7 @@
         {
           "module": "src/readiness.ts",
           "name": "abiDrift",
-          "line": 462,
+          "line": 480,
           "params": [
             {
               "name": "artifact",
@@ -21869,7 +21905,7 @@
         {
           "module": "src/readiness.ts",
           "name": "policyLoadsRow",
-          "line": 481,
+          "line": 499,
           "params": [
             {
               "name": "input",
@@ -21900,7 +21936,7 @@
         {
           "module": "src/readiness.ts",
           "name": "policyLimitRows",
-          "line": 502,
+          "line": 520,
           "params": [
             {
               "name": "policy",
@@ -21925,7 +21961,7 @@
         {
           "module": "src/readiness.ts",
           "name": "alertConfigurationRow",
-          "line": 533,
+          "line": 551,
           "params": [
             {
               "name": "input",
@@ -21954,7 +21990,7 @@
         {
           "module": "src/readiness.ts",
           "name": "sanctionsListRow",
-          "line": 545,
+          "line": 563,
           "params": [
             {
               "name": "input",
@@ -21983,7 +22019,7 @@
         {
           "module": "src/readiness.ts",
           "name": "policyStateRow",
-          "line": 559,
+          "line": 577,
           "params": [
             {
               "name": "halted",
@@ -22017,7 +22053,7 @@
         {
           "module": "src/readiness.ts",
           "name": "killSwitchRow",
-          "line": 568,
+          "line": 586,
           "params": [
             {
               "name": "engaged",
@@ -22046,7 +22082,7 @@
         {
           "module": "src/readiness.ts",
           "name": "secretFilePermissionsRow",
-          "line": 577,
+          "line": 595,
           "params": [
             {
               "name": "insecure",
@@ -22079,7 +22115,7 @@
         {
           "module": "src/readiness.ts",
           "name": "auditChainRow",
-          "line": 600,
+          "line": 618,
           "params": [
             {
               "name": "input",
@@ -22110,7 +22146,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractArtifactRow",
-          "line": 624,
+          "line": 642,
           "params": [
             {
               "name": "bytecode",
@@ -22139,7 +22175,7 @@
         {
           "module": "src/readiness.ts",
           "name": "keeperAbiRow",
-          "line": 633,
+          "line": 651,
           "params": [
             {
               "name": "drift",
@@ -22176,7 +22212,7 @@
         {
           "module": "src/readiness.ts",
           "name": "signerKeyRow",
-          "line": 645,
+          "line": 663,
           "params": [
             {
               "name": "input",
@@ -22205,7 +22241,7 @@
         {
           "module": "src/readiness.ts",
           "name": "flashLiquidatorRow",
-          "line": 668,
+          "line": 686,
           "params": [
             {
               "name": "address",
@@ -22242,7 +22278,7 @@
         {
           "module": "src/readiness.ts",
           "name": "rolesConfiguredRow",
-          "line": 694,
+          "line": 712,
           "params": [
             {
               "name": "input",
@@ -22273,7 +22309,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractNotPausedRow",
-          "line": 719,
+          "line": 737,
           "params": [
             {
               "name": "paused",
@@ -22302,7 +22338,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractOwnerRow",
-          "line": 728,
+          "line": 746,
           "params": [
             {
               "name": "owner",
@@ -22338,7 +22374,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractOperatorRow",
-          "line": 744,
+          "line": 762,
           "params": [
             {
               "name": "operator",
@@ -22374,7 +22410,7 @@
         {
           "module": "src/readiness.ts",
           "name": "signerIsOperatorRow",
-          "line": 758,
+          "line": 776,
           "params": [
             {
               "name": "signer",
@@ -22410,7 +22446,7 @@
         {
           "module": "src/readiness.ts",
           "name": "keeperAuthorisedRow",
-          "line": 772,
+          "line": 790,
           "params": [
             {
               "name": "signer",
@@ -22451,7 +22487,7 @@
         {
           "module": "src/readiness.ts",
           "name": "ownerSeparatedRow",
-          "line": 793,
+          "line": 811,
           "params": [
             {
               "name": "signer",
@@ -22487,7 +22523,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractCodePresentRow",
-          "line": 807,
+          "line": 825,
           "params": [
             {
               "name": "code",
@@ -22529,7 +22565,7 @@
         {
           "module": "src/readiness.ts",
           "name": "constructorValuesRow",
-          "line": 824,
+          "line": 842,
           "params": [
             {
               "name": "values",
@@ -22566,7 +22602,7 @@
         {
           "module": "src/readiness.ts",
           "name": "ownerCanPayRow",
-          "line": 834,
+          "line": 852,
           "params": [
             {
               "name": "owner",
@@ -22607,7 +22643,7 @@
         {
           "module": "src/readiness.ts",
           "name": "operatorCanPayRow",
-          "line": 846,
+          "line": 864,
           "params": [
             {
               "name": "operator",
@@ -22643,7 +22679,7 @@
         {
           "module": "src/readiness.ts",
           "name": "coldDeployKeyRow",
-          "line": 855,
+          "line": 873,
           "params": [
             {
               "name": "deployed",
@@ -22679,7 +22715,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractWiringRow",
-          "line": 861,
+          "line": 879,
           "params": [
             {
               "name": "input",
@@ -22710,7 +22746,7 @@
         {
           "module": "src/readiness.ts",
           "name": "dryRunRow",
-          "line": 880,
+          "line": 898,
           "params": [
             {
               "name": "dryRun",
@@ -22739,7 +22775,7 @@
         {
           "module": "src/readiness.ts",
           "name": "gasLimitRow",
-          "line": 889,
+          "line": 907,
           "params": [
             {
               "name": "gasLimit",
@@ -24348,8 +24384,8 @@
     },
     {
       "path": "src/route-encode.ts",
-      "sha256": "c7532115c4ed28525abd2f971bf5664cc72090b1913da981b1fff84581a44233",
-      "lines": 172,
+      "sha256": "ea12d04856d66895aa4156d930d90ac838246aad8276360679c78849a6fe22db",
+      "lines": 179,
       "imports": [
         {
           "local": "encodeAbiParameters",
@@ -24381,7 +24417,7 @@
         {
           "module": "src/route-encode.ts",
           "name": "encodeRoute",
-          "line": 88,
+          "line": 95,
           "params": [
             {
               "name": "route",
@@ -24406,7 +24442,7 @@
         {
           "module": "src/route-encode.ts",
           "name": "encodeExecuteRoute",
-          "line": 93,
+          "line": 100,
           "params": [
             {
               "name": "route",
@@ -24433,7 +24469,7 @@
         {
           "module": "src/route-encode.ts",
           "name": "providerIdForKind",
-          "line": 103,
+          "line": 109,
           "params": [
             {
               "name": "kind",
@@ -24458,7 +24494,7 @@
         {
           "module": "src/route-encode.ts",
           "name": "singleLegRoute",
-          "line": 143,
+          "line": 150,
           "params": [
             {
               "name": "input",
@@ -24488,7 +24524,7 @@
             "chain": []
           },
           "refusals": [
-            "provider ${input.providerKind} has no RouteExecutor provider id"
+            "provider ${input.providerKind} has no FlashLiquidator provider id"
           ],
           "callers": [
             "src/route-plan.ts"
@@ -24498,7 +24534,7 @@
     },
     {
       "path": "src/route-plan.ts",
-      "sha256": "8aa2d3ea43c4ff77c21179c3aca1ebd8978860de093093c1a5cc8df8ebbfcd9b",
+      "sha256": "2efd55e5457b45a71f84533f6e10cec8d3d43dccc7bd314f62eeba2e1120c4c6",
       "lines": 281,
       "imports": [
         {
@@ -26324,8 +26360,8 @@
     },
     {
       "path": "src/spec.ts",
-      "sha256": "b224ff74cb8dfdc43754b305fa582f7300797fc0c7a025387680ec64fe393bfa",
-      "lines": 730,
+      "sha256": "cfb4b421ac3f98257614f5dae0b6adfce092bd169e55ce826d4075e42105cc43",
+      "lines": 703,
       "imports": [
         {
           "local": "createHash",
@@ -26357,7 +26393,7 @@
         {
           "module": "src/spec.ts",
           "name": "readSpec",
-          "line": 156,
+          "line": 152,
           "params": [
             {
               "name": "root",
@@ -26384,6 +26420,8 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/chains-config-check.ts",
+            "scripts/deploy-universal.ts",
             "scripts/docs-gen.ts",
             "scripts/spec-check.ts"
           ]
@@ -26391,7 +26429,7 @@
         {
           "module": "src/spec.ts",
           "name": "artifactAbi",
-          "line": 162,
+          "line": 158,
           "params": [
             {
               "name": "root",
@@ -26425,7 +26463,7 @@
         {
           "module": "src/spec.ts",
           "name": "renderReference",
-          "line": 224,
+          "line": 220,
           "params": [
             {
               "name": "spec",
@@ -26443,6 +26481,7 @@
             "filter",
             "find",
             "forEach",
+            "get",
             "header",
             "humanSignature",
             "includes",
@@ -26451,7 +26490,11 @@
             "keys",
             "map",
             "push",
+            "replace",
+            "set",
             "signatureOf",
+            "slugOf",
+            "toLowerCase",
             "trim",
             "values"
           ],
@@ -26474,7 +26517,7 @@
         {
           "module": "src/spec.ts",
           "name": "renderErrors",
-          "line": 420,
+          "line": 435,
           "params": [
             {
               "name": "spec",
@@ -26509,7 +26552,7 @@
         {
           "module": "src/spec.ts",
           "name": "renderAll",
-          "line": 491,
+          "line": 490,
           "params": [
             {
               "name": "spec",
@@ -26538,7 +26581,7 @@
         {
           "module": "src/spec.ts",
           "name": "documents",
-          "line": 499,
+          "line": 498,
           "params": [
             {
               "name": "root",
@@ -26576,7 +26619,7 @@
         {
           "module": "src/spec.ts",
           "name": "specDigest",
-          "line": 512,
+          "line": 511,
           "params": [
             {
               "name": "raw",
@@ -26603,7 +26646,7 @@
         {
           "module": "src/spec.ts",
           "name": "checkAbi",
-          "line": 517,
+          "line": 516,
           "params": [
             {
               "name": "spec",
@@ -26639,7 +26682,7 @@
         {
           "module": "src/spec.ts",
           "name": "checkFresh",
-          "line": 533,
+          "line": 532,
           "params": [
             {
               "name": "spec",
@@ -26672,7 +26715,7 @@
         {
           "module": "src/spec.ts",
           "name": "checkAddresses",
-          "line": 552,
+          "line": 551,
           "params": [
             {
               "name": "spec",
@@ -26712,7 +26755,7 @@
         {
           "module": "src/spec.ts",
           "name": "checkClaims",
-          "line": 578,
+          "line": 577,
           "params": [
             {
               "name": "spec",
@@ -26754,7 +26797,7 @@
         {
           "module": "src/spec.ts",
           "name": "checkProviders",
-          "line": 615,
+          "line": 614,
           "params": [
             {
               "name": "spec",
@@ -26786,46 +26829,8 @@
         },
         {
           "module": "src/spec.ts",
-          "name": "checkRouterErrors",
-          "line": 662,
-          "params": [
-            {
-              "name": "spec",
-              "type": "Spec",
-              "optional": false
-            },
-            {
-              "name": "artifact",
-              "type": "AbiEntry[]",
-              "optional": false
-            }
-          ],
-          "returns": "string[]",
-          "returnKeys": [],
-          "complete": false,
-          "calls": [
-            "filter",
-            "includes",
-            "join",
-            "map",
-            "push",
-            "signatureOf",
-            "trim"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [],
-          "callers": [
-            "scripts/spec-check.ts"
-          ]
-        },
-        {
-          "module": "src/spec.ts",
           "name": "checkRecordedClaims",
-          "line": 682,
+          "line": 655,
           "params": [
             {
               "name": "spec",
@@ -26855,7 +26860,7 @@
         {
           "module": "src/spec.ts",
           "name": "checkChangelog",
-          "line": 697,
+          "line": 670,
           "params": [
             {
               "name": "spec",
@@ -30796,6 +30801,207 @@
       "functions": []
     },
     {
+      "path": "scripts/chains-config-check.ts",
+      "sha256": "4b62067504367e85ad9322b323b344fb3a9970de44517edbaf67ef5900dd556a",
+      "lines": 356,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readdirSync",
+          "imported": "readdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "getAddress",
+          "imported": "getAddress",
+          "from": "viem"
+        },
+        {
+          "local": "isAddress",
+          "imported": "isAddress",
+          "from": "viem"
+        },
+        {
+          "local": "ARBITRUM_CHAIN_ID",
+          "imported": "ARBITRUM_CHAIN_ID",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "BASE_CHAIN_ID",
+          "imported": "BASE_CHAIN_ID",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "ETHEREUM_CHAIN_ID",
+          "imported": "ETHEREUM_CHAIN_ID",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "readSpec",
+          "imported": "readSpec",
+          "from": "../src/spec.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "scripts/chains-config-check.ts",
+          "name": "maxLoanValue",
+          "line": 103,
+          "params": [
+            {
+              "name": "usdCap",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "decimals",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "price8",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "bigint",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "BigInt"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "scripts/chains-config-check.ts",
+          "name": "validateChainConfig",
+          "line": 143,
+          "params": [
+            {
+              "name": "file",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "cfg",
+              "type": "ChainConfig",
+              "optional": false
+            },
+            {
+              "name": "spec",
+              "type": "{ deployments: Record<string, { owner?: string; operator?: string }> }",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "add",
+            "chainEntry",
+            "entries",
+            "fail",
+            "getAddress",
+            "has",
+            "includes",
+            "isAddress",
+            "isArray",
+            "isInteger",
+            "join",
+            "maxLoanValue",
+            "push",
+            "replace",
+            "sameAddress",
+            "some",
+            "sort",
+            "stringify",
+            "test",
+            "trim",
+            "walk"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/deploy-universal.ts"
+          ]
+        },
+        {
+          "module": "scripts/chains-config-check.ts",
+          "name": "checkChainConfigs",
+          "line": 308,
+          "params": [
+            {
+              "name": "root",
+              "type": "inferred",
+              "optional": true,
+              "default": "'.'"
+            },
+            {
+              "name": "spec",
+              "type": "inferred",
+              "optional": true,
+              "default": "readSpec(root).spec"
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "endsWith",
+            "existsSync",
+            "filter",
+            "includes",
+            "join",
+            "keys",
+            "parse",
+            "push",
+            "readFileSync",
+            "readSpec",
+            "readdirSync",
+            "sort",
+            "validateChainConfig"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        }
+      ]
+    },
+    {
       "path": "scripts/crossing-eta.ts",
       "sha256": "4ea1e9fa9b60bc56bcc5086cc76a8982bdac7078fa040303434d375b56d0115b",
       "lines": 143,
@@ -31156,9 +31362,250 @@
       "functions": []
     },
     {
+      "path": "scripts/deploy-universal.ts",
+      "sha256": "1a74915e2912e0b25d38fa20bab388b427a97e34b7459fa79f4548d77c615227",
+      "lines": 272,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "encodeDeployData",
+          "imported": "encodeDeployData",
+          "from": "viem"
+        },
+        {
+          "local": "Abi",
+          "imported": "Abi",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        },
+        {
+          "local": "CHAIN_FILES",
+          "imported": "CHAIN_FILES",
+          "from": "./chains-config-check.js"
+        },
+        {
+          "local": "CONFIG_DIR",
+          "imported": "CONFIG_DIR",
+          "from": "./chains-config-check.js"
+        },
+        {
+          "local": "validateChainConfig",
+          "imported": "validateChainConfig",
+          "from": "./chains-config-check.js"
+        },
+        {
+          "local": "ChainConfig",
+          "imported": "ChainConfig",
+          "from": "./chains-config-check.js"
+        },
+        {
+          "local": "readSpec",
+          "imported": "readSpec",
+          "from": "../src/spec.js"
+        },
+        {
+          "local": "Spec",
+          "imported": "Spec",
+          "from": "../src/spec.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "scripts/deploy-universal.ts",
+          "name": "readArtifact",
+          "line": 49,
+          "params": [
+            {
+              "name": "root",
+              "type": "inferred",
+              "optional": true,
+              "default": "'.'"
+            }
+          ],
+          "returns": "Artifact | undefined",
+          "returnKeys": [
+            "abi",
+            "bytecode"
+          ],
+          "complete": false,
+          "calls": [
+            "existsSync",
+            "isArray",
+            "join",
+            "parse",
+            "readFileSync",
+            "replace",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "scripts/deploy-universal.ts",
+          "name": "constructorArgs",
+          "line": 65,
+          "params": [
+            {
+              "name": "cfg",
+              "type": "ChainConfig",
+              "optional": false
+            }
+          ],
+          "returns": "readonly [Address, Address, Address, Address, Address, Address, bigint]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "BigInt"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/deploy.ts",
+            "scripts/verify-contract.ts",
+            "src/chains.ts"
+          ]
+        },
+        {
+          "module": "scripts/deploy-universal.ts",
+          "name": "planRefusals",
+          "line": 94,
+          "params": [
+            {
+              "name": "file",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "cfg",
+              "type": "ChainConfig | null",
+              "optional": false
+            },
+            {
+              "name": "artifact",
+              "type": "Artifact | null",
+              "optional": false
+            },
+            {
+              "name": "spec",
+              "type": "Spec",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "{ acceptCandidates?: boolean }",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "constructorArgs",
+            "encodeDeployData",
+            "filter",
+            "find",
+            "has",
+            "isArray",
+            "join",
+            "map",
+            "push",
+            "stringify",
+            "test",
+            "validateChainConfig"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "scripts/deploy-universal.ts",
+          "name": "formatPlan",
+          "line": 153,
+          "params": [
+            {
+              "name": "cfg",
+              "type": "ChainConfig",
+              "optional": false
+            },
+            {
+              "name": "spec",
+              "type": "Spec",
+              "optional": false
+            },
+            {
+              "name": "artifact",
+              "type": "Artifact",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "constructorArgs",
+            "encodeDeployData",
+            "entries",
+            "filter",
+            "find",
+            "includes",
+            "join",
+            "keys",
+            "push",
+            "sort",
+            "toLocaleString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        }
+      ]
+    },
+    {
       "path": "scripts/deploy.ts",
-      "sha256": "7ad793aa7719890d1103b68fe38bca7927d08674add66d4234f0c7bd8d1ee2fe",
-      "lines": 526,
+      "sha256": "f7eec6c94568e055ca2bc17e0534d794e44df67b183971f09021649830dccb9a",
+      "lines": 372,
       "imports": [
         {
           "local": "spawnSync",
@@ -31198,11 +31645,6 @@
         {
           "local": "http",
           "imported": "http",
-          "from": "viem"
-        },
-        {
-          "local": "parseAbi",
-          "imported": "parseAbi",
           "from": "viem"
         },
         {
@@ -31720,7 +32162,7 @@
     },
     {
       "path": "scripts/fork-mainnet.ts",
-      "sha256": "73c0a5b4272b1b487149725a35a232d85d74e708ff221fa163ae7509c4aca4c1",
+      "sha256": "d258f4e419381af4bbe82fd2a517021c4299c62d94b02e2c458bdabb1aaee97b",
       "lines": 545,
       "imports": [
         {
@@ -33759,7 +34201,7 @@
     },
     {
       "path": "scripts/preflight.ts",
-      "sha256": "1f67b6cd0f1fa1b2508972dd7ca754df67db769506707ac8fea14d7e4b367338",
+      "sha256": "2e565d6cb41612ff28e80628a04187879885303d76b0480bbf277d809c78440d",
       "lines": 644,
       "imports": [
         {
@@ -34456,7 +34898,7 @@
     },
     {
       "path": "scripts/rehearse-first-send.ts",
-      "sha256": "6851bafdfc4f024d21ee1def4dc18d6652bef0d03f90236e4ac82241348671f9",
+      "sha256": "3742095a0c84fc6275498c76ae8c1b3c03a93517098bdfa168899cd353995341",
       "lines": 611,
       "imports": [
         {
@@ -35862,8 +36304,8 @@
     },
     {
       "path": "scripts/spec-check.ts",
-      "sha256": "a63b852f2215b6e23f1c089c8ea91327c7e9cd5160125b64dc448d9df8a92ac9",
-      "lines": 110,
+      "sha256": "ac255cd8a16eeca9c6003cfc32d934bc5411fe4bc442442a13dcf24aa3349fe1",
+      "lines": 97,
       "imports": [
         {
           "local": "existsSync",
@@ -35888,11 +36330,6 @@
         {
           "local": "REFERENCE_PATH",
           "imported": "REFERENCE_PATH",
-          "from": "../src/spec.js"
-        },
-        {
-          "local": "ROUTER_ARTIFACT_PATH",
-          "imported": "ROUTER_ARTIFACT_PATH",
           "from": "../src/spec.js"
         },
         {
@@ -35933,11 +36370,6 @@
         {
           "local": "checkRecordedClaims",
           "imported": "checkRecordedClaims",
-          "from": "../src/spec.js"
-        },
-        {
-          "local": "checkRouterErrors",
-          "imported": "checkRouterErrors",
           "from": "../src/spec.js"
         },
         {

@@ -4,10 +4,12 @@ import {
   createWalletClient,
   custom,
   decodeFunctionData,
+  encodeFunctionData,
   keccak256,
   parseTransaction,
   recoverTransactionAddress,
   type Address,
+  type Hex,
 } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { base, mainnet } from 'viem/chains';
@@ -21,6 +23,7 @@ import type { Opportunity } from '../src/market.js';
 import {
   armedPathAllowed,
   armedStillValid,
+  liquidateArgs,
   liquidateData,
   liquidateParams,
   signLiquidation,
@@ -176,7 +179,17 @@ test('the signed calldata is the liquidation that was priced', async () => {
   const signed = await prepared();
   const parsed = parseTransaction(signed.serialized);
   const decoded = decodeFunctionData({ abi: flashLiquidatorAbi, data: parsed.data ?? '0x' });
-  const [params] = decoded.args as unknown as [LiquidateParams];
+  // `liquidate` takes one tuple argument; the tuple components are unnamed in the
+  // parsed ABI, so viem decodes it as a positional array in ABI order.
+  const [raw] = decoded.args as unknown as readonly [readonly [Address, Address, Address, bigint, Hex, bigint]];
+  const params: LiquidateParams = {
+    collateralAsset: raw[0],
+    debtAsset: raw[1],
+    user: raw[2],
+    debtToCover: raw[3],
+    swapPath: raw[4],
+    deadline: raw[5],
+  };
 
   assert.equal(params.collateralAsset.toLowerCase(), opp.collateralAsset.address.toLowerCase());
   assert.equal(params.debtAsset.toLowerCase(), opp.debtAsset.address.toLowerCase());
@@ -195,6 +208,25 @@ test('the encoded calldata is stable for the same inputs', () => {
   assert.notEqual(liquidateData(params), liquidateData({ ...params, debtToCover: params.debtToCover + 1n }));
   // A different deadline is a different transaction: the staleness bound is signed.
   assert.notEqual(liquidateData(params), liquidateData({ ...params, deadline: params.deadline + 1n }));
+});
+
+test('liquidateArgs is liquidateData without the encoding, in the ABI tuple order', () => {
+  // The viem `parseAbi` tuple makes `liquidate` take one positional tuple; the
+  // helper keeps callers from spelling the order by hand. Decoding the calldata
+  // back must give the same six values in the same order.
+  const params = liquidateParams(opportunity(), swapPath, swapDeadline(signedAt));
+  assert.deepEqual(liquidateArgs(params), [
+    params.collateralAsset,
+    params.debtAsset,
+    params.user,
+    params.debtToCover,
+    params.swapPath,
+    params.deadline,
+  ]);
+  assert.equal(
+    liquidateData(params),
+    encodeFunctionData({ abi: flashLiquidatorAbi, functionName: 'liquidate', args: [liquidateArgs(params)] }),
+  );
 });
 
 test('signing refuses without a flash liquidator', async () => {

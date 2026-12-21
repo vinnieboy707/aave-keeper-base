@@ -1109,10 +1109,11 @@
 | `swapDeadline` | 51 | `nowMs: number` | bigint (partial) | none | `BigInt`, `floor` | yes |
 | `minProfitUnits` | 100 | `policy: Policy`, `opp: Opportunity` | bigint (partial) | none | `BigInt`, `ceil`, `requiredNetProfitUsd` | yes |
 | `liquidateParams` | 110 | `opp: Opportunity`, `swapPath: Hex`, `deadline: bigint` | LiquidateParams · keys: `collateralAsset`, `deadline`, `debtAsset`, `debtToCover`, `swapPath`, `user` | none | none | yes |
-| `liquidateData` | 122 | `params: LiquidateParams` | Hex (partial) | none | `encodeFunctionData` | yes |
-| `armedStillValid` | 131 | `armed: PreparedLiquidation`, `check: ArmCheck`, `now: number`, `ttlMs: number` | ArmVerdict · keys: `ok`, `reason`, `rule` | none | `toFixed` | yes |
-| `armedPathAllowed` | 182 | `client: KeeperClient`, `cfg: Config`, `armed: PreparedLiquidation` | Promise<{ ok: true } \| { ok: false; reason: string }> (partial) · keys: `ok`, `reason` | none | `String`, `readContract`, `split` | yes |
-| `signLiquidation` | 217 | `wallet: KeeperWallet`, `cfg: Config`, `authorized: AuthorizedLiquidation`, `bid: FeeBid`, `swapPath: Hex`, `nonce: number`, `signedAt: number`, `options: { gas?: bigint; signedBlock?: number }` (optional) | Promise<PreparedLiquidation> · keys: `bid`, `data`, `debtToCover`, `debtToCoverUsd`, `digest`, `gasBid`, `nonce`, `serialized`, `signedAt`, `signedBlock`, `swapPathHash`, `user` | none | `keccak256`, `liquidateData`, `liquidateParams`, `signTransaction`, `swapDeadline` | yes |
+| `liquidateArgs` | 122 | `params: LiquidateParams` | inferred (partial) | none | none | yes |
+| `liquidateData` | 134 | `params: LiquidateParams` | Hex (partial) | none | `encodeFunctionData`, `liquidateArgs` | yes |
+| `armedStillValid` | 143 | `armed: PreparedLiquidation`, `check: ArmCheck`, `now: number`, `ttlMs: number` | ArmVerdict · keys: `ok`, `reason`, `rule` | none | `toFixed` | yes |
+| `armedPathAllowed` | 194 | `client: KeeperClient`, `cfg: Config`, `armed: PreparedLiquidation` | Promise<{ ok: true } \| { ok: false; reason: string }> (partial) · keys: `ok`, `reason` | none | `String`, `readContract`, `split` | yes |
+| `signLiquidation` | 229 | `wallet: KeeperWallet`, `cfg: Config`, `authorized: AuthorizedLiquidation`, `bid: FeeBid`, `swapPath: Hex`, `nonce: number`, `signedAt: number`, `options: { gas?: bigint; signedBlock?: number }` (optional) | Promise<PreparedLiquidation> · keys: `bid`, `data`, `debtToCover`, `debtToCoverUsd`, `digest`, `gasBid`, `nonce`, `serialized`, `signedAt`, `signedBlock`, `swapPathHash`, `user` | none | `keccak256`, `liquidateData`, `liquidateParams`, `signTransaction`, `swapDeadline` | yes |
 
 ## `src/price-hook.ts`
 
@@ -1198,61 +1199,61 @@
 }` | ProfitFloorWiring · keys: `expected`, `summary` | none | `String`, `isInteger` | yes |
 | `wiringMismatches` | 131 | `values: readonly WiringValue[]` | string[] (partial) | none | `push`, `toLowerCase` | yes |
 | `errorSelector` | 143 | `signature: string` | string (partial) | none | `keccak256`, `slice`, `toHex`, `toLowerCase` | yes |
-| `classifyLiquidateRevert` | 188 | `data: string | undefined` | RevertKind (partial) | none | `includes`, `slice`, `toLowerCase`, `values` | yes |
-| `chainMainnetRow` | 213 | `entryName: string`, `rpcChainId: number`, `configuredChainId: number` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
-| `operatorEstimateRow` | 227 | `operator: string`, `estimate: RevertOutcome` | PreflightRow · keys: `detail`, `name`, `ok` | none | `BigInt`, `classifyLiquidateRevert`, `entries`, `find`, `slice`, `toLowerCase`, `toString` | yes |
-| `strangerRefusalRow` | 261 | `stranger: string`, `call: RevertOutcome` | PreflightRow · keys: `detail`, `name`, `ok` | none | `classifyLiquidateRevert` | yes |
-| `keeperFundedRow` | 297 | `input: KeeperFundedInput` | PreflightRow · keys: `detail`, `name`, `ok` | none | `assessFunding`, `formatEther` | yes |
-| `payoutEventRow` | 326 | `hasEvent: boolean` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
-| `contractReadFailureRows` | 341 | `message: string` | PreflightRow[] (partial) | none | `map`, `trim` | yes |
-| `readinessSummary` | 381 | `entries: readonly ReadinessEntry[]` | ReadinessSummary · keys: `failed`, `passed`, `skipped`, `state`, `total` | none | `filter` | yes |
-| `enforceCriticalReadiness` | 421 | `entries: readonly ReadinessEntry[]`, `facts: CriticalReadinessFacts` | ReadinessEntry[] (partial) | none | `findIndex`, `map`, `push` | yes |
-| `abiDrift` | 462 | `artifact: readonly AbiFunctionLike[]`, `keeper: readonly AbiFunctionLike[]` | string[] (partial) | none | `filter`, `has`, `map`, `names`, `push`, `sort` | yes |
-| `policyLoadsRow` | 481 | `input: { policy?: object; digest?: string; error?: string }` | PreflightRow · keys: `detail`, `name`, `ok` | none | `keys` | yes |
-| `policyLimitRows` | 502 | `policy: PolicyLimitInput` | PreflightRow[] (partial) | none | none | yes |
-| `alertConfigurationRow` | 533 | `input: { channels?: number; error?: string }` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
-| `sanctionsListRow` | 545 | `input: {
+| `classifyLiquidateRevert` | 206 | `data: string | undefined` | RevertKind (partial) | none | `includes`, `slice`, `toLowerCase`, `values` | yes |
+| `chainMainnetRow` | 231 | `entryName: string`, `rpcChainId: number`, `configuredChainId: number` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
+| `operatorEstimateRow` | 245 | `operator: string`, `estimate: RevertOutcome` | PreflightRow · keys: `detail`, `name`, `ok` | none | `BigInt`, `classifyLiquidateRevert`, `entries`, `find`, `slice`, `toLowerCase`, `toString` | yes |
+| `strangerRefusalRow` | 279 | `stranger: string`, `call: RevertOutcome` | PreflightRow · keys: `detail`, `name`, `ok` | none | `classifyLiquidateRevert` | yes |
+| `keeperFundedRow` | 315 | `input: KeeperFundedInput` | PreflightRow · keys: `detail`, `name`, `ok` | none | `assessFunding`, `formatEther` | yes |
+| `payoutEventRow` | 344 | `hasEvent: boolean` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
+| `contractReadFailureRows` | 359 | `message: string` | PreflightRow[] (partial) | none | `map`, `trim` | yes |
+| `readinessSummary` | 399 | `entries: readonly ReadinessEntry[]` | ReadinessSummary · keys: `failed`, `passed`, `skipped`, `state`, `total` | none | `filter` | yes |
+| `enforceCriticalReadiness` | 439 | `entries: readonly ReadinessEntry[]`, `facts: CriticalReadinessFacts` | ReadinessEntry[] (partial) | none | `findIndex`, `map`, `push` | yes |
+| `abiDrift` | 480 | `artifact: readonly AbiFunctionLike[]`, `keeper: readonly AbiFunctionLike[]` | string[] (partial) | none | `filter`, `has`, `map`, `names`, `push`, `sort` | yes |
+| `policyLoadsRow` | 499 | `input: { policy?: object; digest?: string; error?: string }` | PreflightRow · keys: `detail`, `name`, `ok` | none | `keys` | yes |
+| `policyLimitRows` | 520 | `policy: PolicyLimitInput` | PreflightRow[] (partial) | none | none | yes |
+| `alertConfigurationRow` | 551 | `input: { channels?: number; error?: string }` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
+| `sanctionsListRow` | 563 | `input: {
   screening: boolean;
   size?: number;
   digest?: string;
   error?: string;
 }` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
-| `policyStateRow` | 559 | `halted: boolean`, `haltReason: string` (optional) | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
-| `killSwitchRow` | 568 | `engaged: boolean` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
-| `secretFilePermissionsRow` | 577 | `insecure: readonly { file: string; mode: number }[]` | PreflightRow · keys: `detail`, `name`, `ok` | none | `join`, `map`, `toString` | yes |
-| `auditChainRow` | 600 | `input: {
+| `policyStateRow` | 577 | `halted: boolean`, `haltReason: string` (optional) | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
+| `killSwitchRow` | 586 | `engaged: boolean` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
+| `secretFilePermissionsRow` | 595 | `insecure: readonly { file: string; mode: number }[]` | PreflightRow · keys: `detail`, `name`, `ok` | none | `join`, `map`, `toString` | yes |
+| `auditChainRow` | 618 | `input: {
   audit: AuditChainFacts;
   stateExists: boolean;
   auditPath: string;
   statePath: string;
 }` | PreflightRow · keys: `detail`, `name`, `ok` | none | `test` | yes |
-| `contractArtifactRow` | 624 | `bytecode: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
-| `keeperAbiRow` | 633 | `drift: readonly string[]`, `artifactFunctionCount: number` | PreflightRow · keys: `detail`, `name`, `ok` | none | `join`, `slice` | yes |
-| `signerKeyRow` | 645 | `input: {
+| `contractArtifactRow` | 642 | `bytecode: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
+| `keeperAbiRow` | 651 | `drift: readonly string[]`, `artifactFunctionCount: number` | PreflightRow · keys: `detail`, `name`, `ok` | none | `join`, `slice` | yes |
+| `signerKeyRow` | 663 | `input: {
   error?: string;
   hasPrivateKey: boolean;
   address?: string;
   source?: string;
 }` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
-| `flashLiquidatorRow` | 668 | `address: string | undefined`, `source: string | undefined` | PreflightRow · keys: `detail`, `name`, `ok` | none | `toLowerCase`, `trim` | yes |
-| `rolesConfiguredRow` | 694 | `input: {
+| `flashLiquidatorRow` | 686 | `address: string | undefined`, `source: string | undefined` | PreflightRow · keys: `detail`, `name`, `ok` | none | `toLowerCase`, `trim` | yes |
+| `rolesConfiguredRow` | 712 | `input: {
   roles: RolesAssessment;
   owner?: string;
   operator?: string;
   signer?: string;
 }` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
-| `contractNotPausedRow` | 719 | `paused: boolean` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
-| `contractOwnerRow` | 728 | `owner: string`, `configured: string | undefined` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
-| `contractOperatorRow` | 744 | `operator: string`, `configured: string | undefined` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
-| `signerIsOperatorRow` | 758 | `signer: string | undefined`, `operator: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
-| `keeperAuthorisedRow` | 772 | `signer: string | undefined`, `owner: string`, `operator: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
-| `ownerSeparatedRow` | 793 | `signer: string | undefined`, `owner: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
-| `contractCodePresentRow` | 807 | `code: string | undefined`, `contract: string`, `chainName: string` (optional) | PreflightRow · keys: `detail`, `name`, `ok` | none | `max`, `toLowerCase` | yes |
-| `constructorValuesRow` | 824 | `values: readonly WiringValue[]`, `summary: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `join`, `wiringMismatches` | yes |
-| `ownerCanPayRow` | 834 | `owner: string`, `balanceWei: bigint`, `chainName: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `formatEther` | yes |
-| `operatorCanPayRow` | 846 | `operator: string`, `balanceWei: bigint` | PreflightRow · keys: `detail`, `name`, `ok` | none | `formatEther` | yes |
-| `coldDeployKeyRow` | 855 | `deployed: boolean`, `deployKeySet: boolean` | PreflightRow · keys: `detail`, `name`, `ok` | none | `assessDeployKeyResidue` | yes |
-| `contractWiringRow` | 861 | `input: {
+| `contractNotPausedRow` | 737 | `paused: boolean` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
+| `contractOwnerRow` | 746 | `owner: string`, `configured: string | undefined` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
+| `contractOperatorRow` | 762 | `operator: string`, `configured: string | undefined` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
+| `signerIsOperatorRow` | 776 | `signer: string | undefined`, `operator: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
+| `keeperAuthorisedRow` | 790 | `signer: string | undefined`, `owner: string`, `operator: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
+| `ownerSeparatedRow` | 811 | `signer: string | undefined`, `owner: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
+| `contractCodePresentRow` | 825 | `code: string | undefined`, `contract: string`, `chainName: string` (optional) | PreflightRow · keys: `detail`, `name`, `ok` | none | `max`, `toLowerCase` | yes |
+| `constructorValuesRow` | 842 | `values: readonly WiringValue[]`, `summary: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `join`, `wiringMismatches` | yes |
+| `ownerCanPayRow` | 852 | `owner: string`, `balanceWei: bigint`, `chainName: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `formatEther` | yes |
+| `operatorCanPayRow` | 864 | `operator: string`, `balanceWei: bigint` | PreflightRow · keys: `detail`, `name`, `ok` | none | `formatEther` | yes |
+| `coldDeployKeyRow` | 873 | `deployed: boolean`, `deployKeySet: boolean` | PreflightRow · keys: `detail`, `name`, `ok` | none | `assessDeployKeyResidue` | yes |
+| `contractWiringRow` | 879 | `input: {
   poolAddress: string;
   expectedPool: string;
   chainName: string;
@@ -1260,8 +1261,8 @@
   swapRouter: string;
   bytecode: string;
 }` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
-| `dryRunRow` | 880 | `dryRun: boolean` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
-| `gasLimitRow` | 889 | `gasLimit: bigint` | PreflightRow · keys: `detail`, `name`, `ok` | none | `toString` | yes |
+| `dryRunRow` | 898 | `dryRun: boolean` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
+| `gasLimitRow` | 907 | `gasLimit: bigint` | PreflightRow · keys: `detail`, `name`, `ok` | none | `toString` | yes |
 
 ## `src/reconcile.ts`
 
@@ -1340,10 +1341,10 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `encodeRoute` | 88 | `route: ExecutableRoute` | Hex (partial) | none | `encodeAbiParameters` | yes |
-| `encodeExecuteRoute` | 93 | `route: ExecutableRoute` | Hex (partial) | none | `encodeFunctionData` | yes |
-| `providerIdForKind` | 103 | `kind: FlashProviderKind` | number \| undefined (partial) | none | none | yes |
-| `singleLegRoute` | 143 | `input: SingleLegInput` | ExecutableRoute · keys: `amount`, `asset`, `deadline`, `legs`, `minOut`, `minProfitUsd`, `provider`, `providerAddress` | none | `providerIdForKind`, `round` | yes |
+| `encodeRoute` | 95 | `route: ExecutableRoute` | Hex (partial) | none | `encodeAbiParameters` | yes |
+| `encodeExecuteRoute` | 100 | `route: ExecutableRoute` | Hex (partial) | none | `encodeFunctionData` | yes |
+| `providerIdForKind` | 109 | `kind: FlashProviderKind` | number \| undefined (partial) | none | none | yes |
+| `singleLegRoute` | 150 | `input: SingleLegInput` | ExecutableRoute · keys: `amount`, `asset`, `deadline`, `legs`, `minOut`, `minProfitUsd`, `provider`, `providerAddress` | none | `providerIdForKind`, `round` | yes |
 
 ## `src/route-plan.ts`
 
@@ -1442,21 +1443,20 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `readSpec` | 156 | `root: inferred` (optional) | { raw: string; spec: Spec } · keys: `raw`, `spec` | none | `join`, `parse`, `readFileSync` | yes |
-| `artifactAbi` | 162 | `root: inferred` (optional) | AbiEntry[] (partial) | none | `existsSync`, `join`, `parse`, `readFileSync` | yes |
-| `renderReference` | 224 | `spec: Spec` | string (partial) | none | `cell`, `code`, `entries`, `filter`, `find`, `forEach`, `header`, `humanSignature`, `includes`, `isArray`, `join`, `keys`, `map`, `push`, `signatureOf`, `trim`, `values` | yes |
-| `renderErrors` | 420 | `spec: Spec` | string (partial) | none | `cell`, `code`, `filter`, `header`, `includes`, `join`, `map`, `push` | yes |
-| `renderAll` | 491 | `spec: Spec` | Map<string, string> (partial) | none | `renderErrors`, `renderReference` | yes |
-| `documents` | 499 | `root: inferred` (optional) | DocText[] (partial) | none | `endsWith`, `existsSync`, `filter`, `join`, `map`, `readFileSync`, `readdirSync` | yes |
-| `specDigest` | 512 | `raw: string` | string (partial) | none | `createHash`, `digest`, `update` | yes |
-| `checkAbi` | 517 | `spec: Spec`, `artifact: AbiEntry[]` | string[] (partial) | none | `filter`, `has`, `map`, `normalizeAbi`, `stringify` | yes |
-| `checkFresh` | 533 | `spec: Spec`, `onDisk: Record<string, string | undefined>` | string[] (partial) | none | `push`, `renderAll` | yes |
-| `checkAddresses` | 552 | `spec: Spec`, `docs: DocText[]` | string[] (partial) | none | `add`, `forEach`, `has`, `knownAddresses`, `matchAll`, `push`, `split`, `test`, `toLowerCase` | yes |
-| `checkClaims` | 578 | `spec: Spec`, `docs: DocText[]` | string[] (partial) | none | `String`, `get`, `includes`, `map`, `push`, `reduce`, `replace`, `split`, `trim` | yes |
-| `checkProviders` | 615 | `spec: Spec` | string[] (partial) | none | `from`, `join`, `map`, `push`, `sort`, `test`, `trim` | yes |
-| `checkRouterErrors` | 662 | `spec: Spec`, `artifact: AbiEntry[]` | string[] (partial) | none | `filter`, `includes`, `join`, `map`, `push`, `signatureOf`, `trim` | yes |
-| `checkRecordedClaims` | 682 | `spec: Spec` | string[] (partial) | none | `push`, `slice`, `test`, `trim` | yes |
-| `checkChangelog` | 697 | `spec: Spec`, `raw: string`, `changelog: string` | string[] (partial) | none | `Number`, `exec`, `findIndex`, `join`, `push`, `slice`, `specDigest`, `split`, `test` | yes |
+| `readSpec` | 152 | `root: inferred` (optional) | { raw: string; spec: Spec } · keys: `raw`, `spec` | none | `join`, `parse`, `readFileSync` | yes |
+| `artifactAbi` | 158 | `root: inferred` (optional) | AbiEntry[] (partial) | none | `existsSync`, `join`, `parse`, `readFileSync` | yes |
+| `renderReference` | 220 | `spec: Spec` | string (partial) | none | `cell`, `code`, `entries`, `filter`, `find`, `forEach`, `get`, `header`, `humanSignature`, `includes`, `isArray`, `join`, `keys`, `map`, `push`, `replace`, `set`, `signatureOf`, `slugOf`, `toLowerCase`, `trim`, `values` | yes |
+| `renderErrors` | 435 | `spec: Spec` | string (partial) | none | `cell`, `code`, `filter`, `header`, `includes`, `join`, `map`, `push` | yes |
+| `renderAll` | 490 | `spec: Spec` | Map<string, string> (partial) | none | `renderErrors`, `renderReference` | yes |
+| `documents` | 498 | `root: inferred` (optional) | DocText[] (partial) | none | `endsWith`, `existsSync`, `filter`, `join`, `map`, `readFileSync`, `readdirSync` | yes |
+| `specDigest` | 511 | `raw: string` | string (partial) | none | `createHash`, `digest`, `update` | yes |
+| `checkAbi` | 516 | `spec: Spec`, `artifact: AbiEntry[]` | string[] (partial) | none | `filter`, `has`, `map`, `normalizeAbi`, `stringify` | yes |
+| `checkFresh` | 532 | `spec: Spec`, `onDisk: Record<string, string | undefined>` | string[] (partial) | none | `push`, `renderAll` | yes |
+| `checkAddresses` | 551 | `spec: Spec`, `docs: DocText[]` | string[] (partial) | none | `add`, `forEach`, `has`, `knownAddresses`, `matchAll`, `push`, `split`, `test`, `toLowerCase` | yes |
+| `checkClaims` | 577 | `spec: Spec`, `docs: DocText[]` | string[] (partial) | none | `String`, `get`, `includes`, `map`, `push`, `reduce`, `replace`, `split`, `trim` | yes |
+| `checkProviders` | 614 | `spec: Spec` | string[] (partial) | none | `from`, `join`, `map`, `push`, `sort`, `test`, `trim` | yes |
+| `checkRecordedClaims` | 655 | `spec: Spec` | string[] (partial) | none | `push`, `slice`, `test`, `trim` | yes |
+| `checkChangelog` | 670 | `spec: Spec`, `raw: string`, `changelog: string` | string[] (partial) | none | `Number`, `exec`, `findIndex`, `join`, `push`, `slice`, `specDigest`, `split`, `test` | yes |
 
 ## `src/supabase.ts`
 
@@ -1686,6 +1686,23 @@
 | `readKeeperEvent` | 221 | `raw: unknown` | { ok: true; event: KeeperEvent; message: string } \| { ok: false; code: WebhookCode; detail: string } (partial) · keys: `event`, `message`, `ok` | none | `actionFieldsOf`, `buildKeeperMessage`, `isArray`, `isKeeperEventKind`, `join`, `stringify`, `unreadable` | yes |
 | `createKeeperWebhook` | 282 | `config: WebhookConfig`, `deps: WebhookDeps` (optional) | KeeperWebhook (partial) | none | `String`, `dedupeKey`, `doFetch`, `error`, `fallback`, `get`, `now`, `outcome`, `push`, `readKeeperEvent`, `redactSecrets`, `refuse`, `runFallback`, `set`, `shift`, `stringify`, `timeout`, `toISOString`, `warn` | yes |
 | `notifyKeeper` | 382 | `webhook: KeeperWebhook`, `raw: unknown` | void (partial) | none | `String`, `catch`, `error`, `redactSecrets`, `send` | yes |
+
+## `scripts/chains-config-check.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `maxLoanValue` | 103 | `usdCap: string`, `decimals: number`, `price8: string` | bigint (partial) | none | `BigInt` | yes |
+| `validateChainConfig` | 143 | `file: string`, `cfg: ChainConfig`, `spec: { deployments: Record<string, { owner?: string; operator?: string }> }` | string[] (partial) | none | `BigInt`, `add`, `chainEntry`, `entries`, `fail`, `getAddress`, `has`, `includes`, `isAddress`, `isArray`, `isInteger`, `join`, `maxLoanValue`, `push`, `replace`, `sameAddress`, `some`, `sort`, `stringify`, `test`, `trim`, `walk` | yes |
+| `checkChainConfigs` | 308 | `root: inferred` (optional), `spec: inferred` (optional) | string[] (partial) | none | `endsWith`, `existsSync`, `filter`, `includes`, `join`, `keys`, `parse`, `push`, `readFileSync`, `readSpec`, `readdirSync`, `sort`, `validateChainConfig` | yes |
+
+## `scripts/deploy-universal.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `readArtifact` | 49 | `root: inferred` (optional) | Artifact \| undefined (partial) · keys: `abi`, `bytecode` | none | `existsSync`, `isArray`, `join`, `parse`, `readFileSync`, `replace`, `trim` | yes |
+| `constructorArgs` | 65 | `cfg: ChainConfig` | readonly [Address, Address, Address, Address, Address, Address, bigint] (partial) | none | `BigInt` | yes |
+| `planRefusals` | 94 | `file: string`, `cfg: ChainConfig | null`, `artifact: Artifact | null`, `spec: Spec`, `options: { acceptCandidates?: boolean }` (optional) | string[] (partial) | none | `constructorArgs`, `encodeDeployData`, `filter`, `find`, `has`, `isArray`, `join`, `map`, `push`, `stringify`, `test`, `validateChainConfig` | yes |
+| `formatPlan` | 153 | `cfg: ChainConfig`, `spec: Spec`, `artifact: Artifact` | string (partial) | none | `BigInt`, `constructorArgs`, `encodeDeployData`, `entries`, `filter`, `find`, `includes`, `join`, `keys`, `push`, `sort`, `toLocaleString` | yes |
 
 ## `scripts/feed.ts`
 

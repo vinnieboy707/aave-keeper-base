@@ -108,7 +108,12 @@ describe('no owner-only script reads an operator key', () => {
 
   it('every script that calls an owner-only function imports the owner resolver', () => {
     const files = readdirSync('scripts').filter((name) => name.endsWith('.ts'));
+    // `deploy.ts` passes the owner to the constructor and prints the follow-up owner
+    // calls in its post-deploy message; it signs with the deployer key, never the
+    // owner key. `deploy-universal.ts` prints the plan only and signs nothing.
+    const planOnly = new Set(['deploy.ts', 'deploy-universal.ts']);
     const ownerOnly = files.filter((name) => {
+      if (planOnly.has(name)) return false;
       const source = readFileSync(`scripts/${name}`, 'utf8');
       return /setPathAllowed|transferOwnership|setOperator\(|setMinProfitBps|rescueToken/.test(source);
     });

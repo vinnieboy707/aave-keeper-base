@@ -14,7 +14,6 @@ import {
   CHANGELOG_PATH,
   ERRORS_PATH,
   REFERENCE_PATH,
-  ROUTER_ARTIFACT_PATH,
   artifactAbi,
   checkAbi,
   checkAddresses,
@@ -23,19 +22,16 @@ import {
   checkFresh,
   checkProviders,
   checkRecordedClaims,
-  checkRouterErrors,
   documents,
   readSpec,
   renderReference,
   renderErrors,
   specDigest,
-  type AbiEntry,
   type Spec,
 } from '../src/spec.js';
 
 const { raw, spec } = readSpec('.');
 const artifact = artifactAbi('.');
-const routerAbi = JSON.parse(readFileSync(ROUTER_ARTIFACT_PATH, 'utf8')) as AbiEntry[];
 const docs = documents('.');
 const copy = (): Spec => JSON.parse(JSON.stringify(spec)) as Spec;
 const changelog = readFileSync(CHANGELOG_PATH, 'utf8');
@@ -48,7 +44,6 @@ describe('the real spec', () => {
   it('passes every rule', () => {
     assert.deepEqual(checkAbi(spec, artifact), []);
     assert.deepEqual(checkProviders(spec), []);
-    assert.deepEqual(checkRouterErrors(spec, routerAbi), []);
     assert.deepEqual(checkRecordedClaims(spec), []);
     assert.deepEqual(checkFresh(spec, onDisk()), []);
     assert.deepEqual(checkAddresses(spec, docs), []);
@@ -56,16 +51,17 @@ describe('the real spec', () => {
     assert.deepEqual(checkChangelog(spec, raw, changelog), []);
   });
 
-  it('has eleven provider rows, each with a Base address or a not-on-Base line', () => {
+  it('has eighteen provider rows, each with a Base address or a not-on-Base line', () => {
     const rows = spec.providers ?? [];
-    assert.equal(rows.length, 11);
+    assert.equal(rows.length, 18);
     const onBase = rows.filter((row) => row.base.address !== undefined).length;
-    assert.equal(onBase, 7);
-    assert.equal(rows.length - onBase, 4);
+    assert.equal(onBase, 10);
+    assert.equal(rows.length - onBase, 8);
   });
 
   it('covers every function and error the artifact defines', () => {
-    const functions = artifact.filter((entry) => entry.type === 'function').length;
+    // Two names (executeOperation, onFlashLoan) are each carried by two overloads; one doc covers both.
+    const functions = new Set(artifact.filter((entry) => entry.type === 'function').map((entry) => entry.name)).size;
     assert.equal(Object.keys(spec.contract.functions).length, functions);
     assert.equal(spec.errors.length, artifact.filter((entry) => entry.type === 'error').length);
   });
@@ -205,7 +201,7 @@ describe('the provider rule', () => {
 
     const short = copy();
     short.providers = (short.providers ?? []).filter((entry) => entry.id !== 10);
-    assert.ok(checkProviders(short).some((problem) => problem.includes('eleven, numbered 1 to 11')));
+    assert.ok(checkProviders(short).some((problem) => problem.includes('eighteen, numbered 1 to 18')));
   });
 
   it('renders the address or the absence, and refuses to render a blank row', () => {
@@ -217,30 +213,6 @@ describe('the provider rule', () => {
     assert.ok(row !== undefined);
     row.base = {};
     assert.ok(renderReference(doctored).includes('**not on Base** —'));
-  });
-});
-
-describe('the executor error rule', () => {
-  it('notices an artifact error with no cause or fix', () => {
-    const doctored = copy();
-    doctored.providerErrors = (doctored.providerErrors ?? []).filter((entry) => entry.name !== 'UnsupportedProvider');
-    assert.ok(
-      checkRouterErrors(doctored, routerAbi).some((problem) => problem.includes('UnsupportedProvider(uint8)')),
-    );
-  });
-
-  it('notices an error the artifact does not define', () => {
-    const doctored = copy();
-    doctored.providerErrors = [...(doctored.providerErrors ?? []), { name: 'Imaginary', signature: 'Imaginary()', cause: 'x', fix: 'y' }];
-    assert.ok(checkRouterErrors(doctored, routerAbi).some((problem) => problem.includes('Imaginary()')));
-  });
-
-  it('notices an entry with no fix', () => {
-    const doctored = copy();
-    const entry = doctored.providerErrors?.[0];
-    assert.ok(entry !== undefined);
-    entry.fix = '  ';
-    assert.ok(checkRouterErrors(doctored, routerAbi).some((problem) => problem.includes('no cause or no fix')));
   });
 });
 

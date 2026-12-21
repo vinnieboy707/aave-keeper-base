@@ -131,7 +131,7 @@ owner wallets from the incident write-up, not protocol references.
   `empty-universe`.
 - **Route** (`src/route-plan.ts`): `gas-above-per-trade-cap`, `pool-contested`,
   `pool-illiquid`, `pool-too-shallow`, `floor-unreachable`, `cost-above-bonus`.
-- **Contract** (`RouteExecutor`): `UnknownProvider`, `AssetNotOffered`,
+- **Contract** (`FlashLiquidator`, `liquidateRoute`/`execute`; the retired `RouteExecutor` name): `UnknownProvider`, `AssetNotOffered`,
   `AmountAboveProviderSize`, `TooManyLegs`, `BadLegs`, `BadPool`,
   `DynamicFeeUnsupported`, `UnsupportedHook`, `BadRoute`, `NotProfitable`,
   `DeadlineExpired`, `Paused`, `NotOperator`, `NotProvider`, `NotPending`.
@@ -172,7 +172,7 @@ BASE_RPC_URL=… npm run test:fork   # the multi-provider contract on live Base
 ## What is not wired yet
 
 - The keeper's send path still calls the original single-source `liquidate`. The
-  multi-provider `RouteExecutor` has calldata, a shared fixture, 18 fork tests and
+  multi-provider `FlashLiquidator.execute` has calldata, a shared fixture, 18 fork tests and
   measured gas, but no deployed address; switching the call site is a deployment,
   not a redesign.
 - `npm run feed` is a script, not part of the keeper loop.

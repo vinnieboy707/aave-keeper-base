@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { RouteExecutor, RouteExecutorBase } from "../FlashLiquidator.sol";
+import { FlashLiquidator, UniversalLiquidatorBase } from "../FlashLiquidator.sol";
 
 /// The five properties, as tests. Read this file next to docs/AUDIT-FIVE-PROPERTIES.md.
 ///
@@ -158,24 +158,24 @@ contract PropertiesTest {
     LenderProperties internal lender;
     MockTokenProperties internal asset;
     MockTokenProperties internal other;
-    RouteExecutor internal executor;
+    FlashLiquidator internal executor;
 
     function setUp() public {
         ownerContract = new ContractOwner();
         lender = new LenderProperties();
         asset = new MockTokenProperties();
         other = new MockTokenProperties();
-        executor = new RouteExecutor(
+        executor = new FlashLiquidator(
             address(ownerContract),
             address(this), // the suite is the operator, so execute() is callable without a cheatcode
-            address(0xAAAA),
-            address(0xBBBB),
-            address(0xCCCC),
-            address(0xDDDD),
-            address(0xEEEE),
-            address(0xF0F0),
+            address(0xBBBB), // Balancer vault stand-in
+            address(0xAAAA), // Aave pool stand-in
+            address(0xF0F0), // SwapRouter02 stand-in
             address(new MockOracleProperties()),
             0
+        );
+        configureUniversalFrom(
+            address(ownerContract), address(executor), address(0xCCCC), address(0xDDDD), address(0xEEEE), address(0x7777)
         );
         // The contract denies every asset until the owner caps it: the per-trade cap
         // is the control the operator key cannot lift.
@@ -188,7 +188,7 @@ contract PropertiesTest {
         _allowList(_route(COMPOUND, address(lender)));
     }
 
-    function _allowList(RouteExecutorBase.Route memory route) internal {
+    function _allowList(UniversalLiquidatorBase.Route memory route) internal {
         for (uint256 i = 0; i < route.legs.length; i++) {
             ownerContract.call(
                 address(executor),
@@ -200,7 +200,7 @@ contract PropertiesTest {
     function _route(uint8 provider, address providerAddress)
         internal
         view
-        returns (RouteExecutorBase.Route memory)
+        returns (UniversalLiquidatorBase.Route memory)
     {
         return _routeWith(provider, providerAddress, 1);
     }
@@ -208,10 +208,10 @@ contract PropertiesTest {
     function _routeWith(uint8 provider, address providerAddress, uint256 amount)
         internal
         view
-        returns (RouteExecutorBase.Route memory)
+        returns (UniversalLiquidatorBase.Route memory)
     {
-        RouteExecutorBase.Leg[] memory legs = new RouteExecutorBase.Leg[](2);
-        legs[0] = RouteExecutorBase.Leg({
+        UniversalLiquidatorBase.Leg[] memory legs = new UniversalLiquidatorBase.Leg[](2);
+        legs[0] = UniversalLiquidatorBase.Leg({
             kind: 2,
             tokenIn: address(asset),
             tokenOut: address(other),
@@ -222,7 +222,7 @@ contract PropertiesTest {
             zeroForOne: true,
             sqrtPriceLimitX96: 1
         });
-        legs[1] = RouteExecutorBase.Leg({
+        legs[1] = UniversalLiquidatorBase.Leg({
             kind: 2,
             tokenIn: address(other),
             tokenOut: address(asset),
@@ -233,7 +233,7 @@ contract PropertiesTest {
             zeroForOne: true,
             sqrtPriceLimitX96: 1
         });
-        return RouteExecutorBase.Route({
+        return UniversalLiquidatorBase.Route({
             provider: provider,
             providerAddress: providerAddress,
             asset: address(asset),
@@ -251,13 +251,13 @@ contract PropertiesTest {
     /// so a stranger could burn it and the real callback then failed. The refusal
     /// must be NotProvider. Under the old order this test would see NotPending.
     function testTheV3CallbackRefusesAStrangerBeforeItTouchesTheHash() public {
-        RouteExecutorBase.Route memory route = _route(UNI_V3, address(lender));
+        UniversalLiquidatorBase.Route memory route = _route(UNI_V3, address(lender));
         bytes memory data = abi.encode(route);
         (bool ok, bytes memory ret) = address(executor).call(
             abi.encodeWithSignature("uniswapV3FlashCallback(uint256,uint256,bytes)", 0, 0, data)
         );
         require(!ok, "a stranger entered the V3 callback");
-        require(bytes4(ret) == RouteExecutorBase.NotProvider.selector, "refusal must be NotProvider, not NotPending");
+        require(bytes4(ret) == UniversalLiquidatorBase.NotProvider.selector, "refusal must be NotProvider, not NotPending");
     }
 
     /// The same for every family: outside a route, every callback is closed.
@@ -266,10 +266,10 @@ contract PropertiesTest {
         (bool ok, bytes memory ret) = address(executor).call(
             abi.encodeWithSignature("onFlashLoan(address,address,uint256,uint256,bytes)", address(this), address(asset), 1, 0, data)
         );
-        require(!ok && bytes4(ret) == RouteExecutorBase.NotProvider.selector, "compound callback was open");
+        require(!ok && bytes4(ret) == UniversalLiquidatorBase.NotProvider.selector, "compound callback was open");
 
         (ok, ret) = address(executor).call(abi.encodeWithSignature("uniswapV2Call(address,uint256,uint256,bytes)", address(this), 1, 0, data));
-        require(!ok && bytes4(ret) == RouteExecutorBase.NotProvider.selector, "v2 callback was open");
+        require(!ok && bytes4(ret) == UniversalLiquidatorBase.NotProvider.selector, "v2 callback was open");
     }
 
     /// Euler's callback takes the data only. Any other caller is refused by name,
@@ -279,7 +279,7 @@ contract PropertiesTest {
         (bool ok, bytes memory ret) =
             address(executor).call(abi.encodeWithSignature("onFlashLoan(bytes)", data));
         require(!ok, "a stranger entered Euler's callback");
-        require(bytes4(ret) == RouteExecutorBase.NotProvider.selector, "wrong refusal");
+        require(bytes4(ret) == UniversalLiquidatorBase.NotProvider.selector, "wrong refusal");
     }
 
     // --- (d) the per-trade cap ------------------------------------------------
@@ -287,10 +287,10 @@ contract PropertiesTest {
     function testAnAssetWithNoCapCannotTrade() public {
         MockTokenProperties cash = new MockTokenProperties();
         cash.mint(address(lender), 10);
-        RouteExecutorBase.Leg[] memory legs = new RouteExecutorBase.Leg[](2);
-        legs[0] = RouteExecutorBase.Leg({ kind: 2, tokenIn: address(cash), tokenOut: address(other), pool: address(0), fee: 500, tickSpacing: 10, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 1 });
-        legs[1] = RouteExecutorBase.Leg({ kind: 2, tokenIn: address(other), tokenOut: address(cash), pool: address(0), fee: 500, tickSpacing: 10, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 1 });
-        RouteExecutorBase.Route memory route = RouteExecutorBase.Route({
+        UniversalLiquidatorBase.Leg[] memory legs = new UniversalLiquidatorBase.Leg[](2);
+        legs[0] = UniversalLiquidatorBase.Leg({ kind: 2, tokenIn: address(cash), tokenOut: address(other), pool: address(0), fee: 500, tickSpacing: 10, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 1 });
+        legs[1] = UniversalLiquidatorBase.Leg({ kind: 2, tokenIn: address(other), tokenOut: address(cash), pool: address(0), fee: 500, tickSpacing: 10, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 1 });
+        UniversalLiquidatorBase.Route memory route = UniversalLiquidatorBase.Route({
             provider: COMPOUND,
             providerAddress: address(lender),
             asset: address(cash),
@@ -305,7 +305,7 @@ contract PropertiesTest {
         try executor.execute(route) {
             revert("an uncapped asset traded");
         } catch (bytes memory reason) {
-            require(bytes4(reason) == RouteExecutorBase.CapUnset.selector, "wrong refusal");
+            require(bytes4(reason) == UniversalLiquidatorBase.CapUnset.selector, "wrong refusal");
         }
     }
 
@@ -314,7 +314,7 @@ contract PropertiesTest {
         try executor.execute(_routeWith(COMPOUND, address(lender), 101)) {
             revert("the cap did not stop the route");
         } catch (bytes memory reason) {
-            require(bytes4(reason) == RouteExecutorBase.AboveTradeCap.selector, "wrong refusal");
+            require(bytes4(reason) == UniversalLiquidatorBase.AboveTradeCap.selector, "wrong refusal");
         }
     }
 
@@ -336,7 +336,7 @@ contract PropertiesTest {
         try executor.execute(_route(COMPOUND, address(lender))) {
             revert("a route completed after a pause landed mid-flight");
         } catch (bytes memory reason) {
-            require(bytes4(reason) == RouteExecutorBase.Paused.selector, "the callback did not stop on the pause");
+            require(bytes4(reason) == UniversalLiquidatorBase.Paused.selector, "the callback did not stop on the pause");
         }
     }
 
@@ -350,7 +350,7 @@ contract PropertiesTest {
         try executor.execute(_route(COMPOUND, address(lender))) {
             revert("a paused contract started a route");
         } catch (bytes memory reason) {
-            require(bytes4(reason) == RouteExecutorBase.Paused.selector, "wrong refusal");
+            require(bytes4(reason) == UniversalLiquidatorBase.Paused.selector, "wrong refusal");
         }
         require(lender.loanCalls() == callsBefore, "a paused front door called the lender");
     }
@@ -529,7 +529,7 @@ contract V4PartialFillTest {
     MockRouterFill internal router;
     MockV3FactoryFill internal factory;
     LenderFill internal lender;
-    RouteExecutor internal executor;
+    FlashLiquidator internal executor;
 
     function setUp() public {
         ownerContract = new ContractOwner();
@@ -539,17 +539,17 @@ contract V4PartialFillTest {
         router = new MockRouterFill();
         factory = new MockV3FactoryFill();
         lender = new LenderFill();
-        executor = new RouteExecutor(
+        executor = new FlashLiquidator(
             address(ownerContract),
             address(this),
-            address(0xAAAA),
-            address(0xBBBB),
-            address(0xCCCC),
-            address(manager),
-            address(factory),
+            address(0xBBBB), // Balancer vault stand-in
+            address(0xAAAA), // Aave pool stand-in
             address(router),
             address(new MockOracleProperties()),
             0
+        );
+        configureUniversalFrom(
+            address(ownerContract), address(executor), address(0xCCCC), address(manager), address(factory), address(0x7777)
         );
         ownerContract.call(address(executor), abi.encodeWithSignature("setMaxLoan(address,uint256)", address(asset), 1_000));
         ownerContract.call(
@@ -562,8 +562,8 @@ contract V4PartialFillTest {
     /// the unused 40 back. Without that take the positive delta stays open and the
     /// PoolManager refuses to lock, which is the old bug.
     function testV4PartialFillLeavesNoOpenDelta() public {
-        RouteExecutorBase.Leg[] memory legs = new RouteExecutorBase.Leg[](2);
-        legs[0] = RouteExecutorBase.Leg({
+        UniversalLiquidatorBase.Leg[] memory legs = new UniversalLiquidatorBase.Leg[](2);
+        legs[0] = UniversalLiquidatorBase.Leg({
             kind: 2,
             tokenIn: address(asset),
             tokenOut: address(mid),
@@ -574,7 +574,7 @@ contract V4PartialFillTest {
             zeroForOne: address(asset) < address(mid),
             sqrtPriceLimitX96: 1
         });
-        legs[1] = RouteExecutorBase.Leg({
+        legs[1] = UniversalLiquidatorBase.Leg({
             kind: 1,
             tokenIn: address(mid),
             tokenOut: address(asset),
@@ -586,7 +586,7 @@ contract V4PartialFillTest {
             sqrtPriceLimitX96: 0
         });
 
-        RouteExecutorBase.Route memory route = RouteExecutorBase.Route({
+        UniversalLiquidatorBase.Route memory route = UniversalLiquidatorBase.Route({
             provider: 5,
             providerAddress: address(lender),
             asset: address(asset),
@@ -617,4 +617,26 @@ contract V4PartialFillTest {
         require(manager.taken(address(asset)) == 40, "the unused input was not taken back");
         require(asset.balanceOf(address(executor)) == 0, "the route left the loan behind");
     }
+}
+
+/// Records the universal contract's per-chain settings through the test's owner
+/// helper: all 18 providers enabled, default fee tier 500.
+function configureUniversalFrom(
+    address ownerContract, address target, address morpho_, address pm_, address factory_, address weth_
+) {
+    uint8[] memory ids = new uint8[](18);
+    for (uint8 i = 0; i < 18; i++) ids[i] = i + 1;
+    UniversalLiquidatorBase.ChainSettings memory settings = UniversalLiquidatorBase.ChainSettings({
+        morpho: morpho_,
+        poolManager: pm_,
+        v3Factory: factory_,
+        weth: weth_,
+        swapFee: 500,
+        providers: ids
+    });
+    bytes memory data = abi.encodeWithSignature(
+        "configureUniversal((address,address,address,address,uint24,uint8[]))", settings
+    );
+    (bool ok,) = ownerContract.call(abi.encodeWithSignature("call(address,bytes)", target, data));
+    require(ok, "configureUniversal failed");
 }

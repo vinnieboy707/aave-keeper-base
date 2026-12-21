@@ -1,5 +1,5 @@
 /**
- * The calldata the keeper signs for `RouteExecutor.execute`.
+ * The calldata the keeper signs for `FlashLiquidator.execute`.
  *
  * This module is the TypeScript half of a shared fixture: `fixtures/route.json`
  * holds the canonical `abi.encode(route)` and full calldata, `tests/route-encode`
@@ -22,6 +22,13 @@ export const PROVIDER = {
   equalizer: 9,
   solo: 10,
   dssFlash: 11,
+  aaveBatch: 12,
+  balancerV3: 13,
+  uniswapV4: 14,
+  pancakeV2: 15,
+  pancakeV3: 16,
+  dodo: 17,
+  fluid: 18,
 } as const;
 export const LEG = { v3: 1, v4: 2 } as const;
 
@@ -95,16 +102,16 @@ export function encodeExecuteRoute(route: ExecutableRoute): Hex {
 }
 
 /**
- * The contract's provider ids, keyed by the universe's kinds. Uniswap V4 is a
- * flash venue in the universe but not a provider id here: its flash accounting
- * has no entry point this contract can borrow from, so planning a V4 *loan* is a
- * named refusal rather than id 5.
+ * The universal contract's provider ids, keyed by the universe's kinds. Every
+ * kind the universe discovers has an id in the contract's 18-family table;
+ * Uniswap V4 borrows through its PoolManager unlock (id 14).
  */
 export function providerIdForKind(kind: FlashProviderKind): number | undefined {
   if (kind === 'aave-v3') return PROVIDER.aave;
   if (kind === 'balancer-v2') return PROVIDER.balancer;
   if (kind === 'morpho-blue') return PROVIDER.morpho;
   if (kind === 'uniswap-v3') return PROVIDER.uniswapV3;
+  if (kind === 'uniswap-v4') return PROVIDER.uniswapV4;
   if (kind === 'compound-v3') return PROVIDER.compound;
   if (kind === 'euler-v2') return PROVIDER.euler;
   if (kind === 'spark') return PROVIDER.spark;
@@ -112,7 +119,7 @@ export function providerIdForKind(kind: FlashProviderKind): number | undefined {
   if (kind === 'equalizer') return PROVIDER.equalizer;
   if (kind === 'solo-margin') return PROVIDER.solo;
   if (kind === 'dss-flash') return PROVIDER.dssFlash;
-  // Uniswap V4 has flash accounting, not a standalone flash-loan entry point.
+  // Only a kind the universe does not know has no id.
   return undefined;
 }
 
@@ -143,7 +150,7 @@ export interface SingleLegInput {
 export function singleLegRoute(input: SingleLegInput): ExecutableRoute {
   const provider = providerIdForKind(input.providerKind);
   if (provider === undefined) {
-    throw new Error(`provider ${input.providerKind} has no RouteExecutor provider id`);
+    throw new Error(`provider ${input.providerKind} has no FlashLiquidator provider id`);
   }
   const fee = Math.round(input.feeBps * 100);
   return {

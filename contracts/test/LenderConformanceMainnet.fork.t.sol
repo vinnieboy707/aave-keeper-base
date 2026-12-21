@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { RouteExecutor, RouteExecutorBase } from "../FlashLiquidator.sol";
+import { FlashLiquidator, UniversalLiquidatorBase } from "../FlashLiquidator.sol";
 
 /// Mainnet conformance for every listed flash lender.
 ///
@@ -9,7 +9,7 @@ import { RouteExecutor, RouteExecutorBase } from "../FlashLiquidator.sol";
 ///     forge test --match-contract LenderConformanceMainnetForkTest -vv
 ///
 /// For each lender that has an Ethereum mainnet deployment, this suite takes a
-/// real loan through `RouteExecutor` and repays it in the same transaction, once
+/// real loan through `FlashLiquidator` and repays it in the same transaction, once
 /// for zero net profit and once for positive net profit. The swap is a test-only
 /// `MainnetRouter` that the owner allows as the swap target; it pays a set amount
 /// of the output token, so the final balance is exact. The loan itself, the
@@ -188,7 +188,7 @@ contract LenderConformanceMainnetForkTest {
     MainnetOwner internal ownerContract;
     MainnetOracle internal oracle;
     MainnetRouter internal router;
-    RouteExecutor internal executor;
+    FlashLiquidator internal executor;
 
     function setUp() public {
         string memory url = vm.envOr("FORK_RPC_URL", string(""));
@@ -198,10 +198,10 @@ contract LenderConformanceMainnetForkTest {
         ownerContract = new MainnetOwner();
         oracle = new MainnetOracle();
         router = new MainnetRouter();
-        executor = new RouteExecutor(
-            address(ownerContract), address(this), AAVE_POOL, BALANCER_V2, MORPHO, V4_MANAGER, UNI_V3_FACTORY,
-            address(router), address(oracle), 0
+        executor = new FlashLiquidator(
+            address(ownerContract), address(this), BALANCER_V2, AAVE_POOL, address(router), address(oracle), 0
         );
+        configureUniversalFrom(address(ownerContract), address(executor), MORPHO, V4_MANAGER, UNI_V3_FACTORY, WETH);
 
         _ownerCall(abi.encodeWithSignature("setMaxLoan(address,uint256)", WETH, 100 ether));
         _ownerCall(abi.encodeWithSignature("setMaxLoan(address,uint256)", DAI, 1_000_000e18));
@@ -334,12 +334,12 @@ contract LenderConformanceMainnetForkTest {
     /// name before any call is made.
     function testForkEqualizerHasNoMainnetDeployment() public {
         require(block.chainid == 1, "this proof is for Ethereum mainnet");
-        RouteExecutorBase.Route memory route = _route(P_EQUALIZER, address(0xE9E9), WETH, WETH_BORROW);
+        UniversalLiquidatorBase.Route memory route = _route(P_EQUALIZER, address(0xE9E9), WETH, WETH_BORROW);
         try executor.execute(route) {
             revert("id 9 lent from an address with no code");
         } catch (bytes memory reason) {
             require(
-                bytes4(reason) == RouteExecutorBase.ProviderHasNoCode.selector,
+                bytes4(reason) == UniversalLiquidatorBase.ProviderHasNoCode.selector,
                 "Equalizer id must refuse an unlisted address with ProviderHasNoCode"
             );
         }
@@ -355,10 +355,10 @@ contract LenderConformanceMainnetForkTest {
     function testForkEveryProviderRefusesAnUnlistedAddress() public {
         address unlisted = address(0xDEAD);
         for (uint8 id = 1; id <= 18; id++) {
-            RouteExecutorBase.Route memory route = _route(id, unlisted, WETH, WETH_BORROW);
+            UniversalLiquidatorBase.Route memory route = _route(id, unlisted, WETH, WETH_BORROW);
             bytes4 expected = (id <= 3 || id == P_AAVE_BATCH || id == P_UNI_V4)
-                ? RouteExecutorBase.ProviderMismatch.selector
-                : RouteExecutorBase.ProviderHasNoCode.selector;
+                ? UniversalLiquidatorBase.ProviderMismatch.selector
+                : UniversalLiquidatorBase.ProviderHasNoCode.selector;
             try executor.execute(route) {
                 revert("an unlisted address was accepted");
             } catch (bytes memory reason) {
@@ -435,11 +435,11 @@ contract LenderConformanceMainnetForkTest {
     function _route(uint8 provider, address providerAddress, address asset, uint256 amount)
         internal
         view
-        returns (RouteExecutorBase.Route memory)
+        returns (UniversalLiquidatorBase.Route memory)
     {
-        RouteExecutorBase.Leg[] memory legs = new RouteExecutorBase.Leg[](2);
+        UniversalLiquidatorBase.Leg[] memory legs = new UniversalLiquidatorBase.Leg[](2);
         if (asset == WETH) {
-            legs[0] = RouteExecutorBase.Leg({
+            legs[0] = UniversalLiquidatorBase.Leg({
                 kind: 1,
                 tokenIn: WETH,
                 tokenOut: USDC,
@@ -450,7 +450,7 @@ contract LenderConformanceMainnetForkTest {
                 zeroForOne: true,
                 sqrtPriceLimitX96: 0
             });
-            legs[1] = RouteExecutorBase.Leg({
+            legs[1] = UniversalLiquidatorBase.Leg({
                 kind: 1,
                 tokenIn: USDC,
                 tokenOut: WETH,
@@ -463,7 +463,7 @@ contract LenderConformanceMainnetForkTest {
             });
         } else {
             require(asset == DAI, "unsupported test asset");
-            legs[0] = RouteExecutorBase.Leg({
+            legs[0] = UniversalLiquidatorBase.Leg({
                 kind: 1,
                 tokenIn: DAI,
                 tokenOut: USDC,
@@ -474,7 +474,7 @@ contract LenderConformanceMainnetForkTest {
                 zeroForOne: true,
                 sqrtPriceLimitX96: 0
             });
-            legs[1] = RouteExecutorBase.Leg({
+            legs[1] = UniversalLiquidatorBase.Leg({
                 kind: 1,
                 tokenIn: USDC,
                 tokenOut: DAI,
@@ -486,7 +486,7 @@ contract LenderConformanceMainnetForkTest {
                 sqrtPriceLimitX96: 0
             });
         }
-        return RouteExecutorBase.Route({
+        return UniversalLiquidatorBase.Route({
             provider: provider,
             providerAddress: providerAddress,
             asset: asset,
@@ -546,4 +546,26 @@ contract LenderConformanceMainnetForkTest {
         }
         return string(out);
     }
+}
+
+/// Records the universal contract's per-chain settings through the test's owner
+/// helper: all 18 providers enabled, default fee tier 500.
+function configureUniversalFrom(
+    address ownerContract, address target, address morpho_, address pm_, address factory_, address weth_
+) {
+    uint8[] memory ids = new uint8[](18);
+    for (uint8 i = 0; i < 18; i++) ids[i] = i + 1;
+    UniversalLiquidatorBase.ChainSettings memory settings = UniversalLiquidatorBase.ChainSettings({
+        morpho: morpho_,
+        poolManager: pm_,
+        v3Factory: factory_,
+        weth: weth_,
+        swapFee: 500,
+        providers: ids
+    });
+    bytes memory data = abi.encodeWithSignature(
+        "configureUniversal((address,address,address,address,uint24,uint8[]))", settings
+    );
+    (bool ok,) = ownerContract.call(abi.encodeWithSignature("call(address,bytes)", target, data));
+    require(ok, "configureUniversal failed");
 }

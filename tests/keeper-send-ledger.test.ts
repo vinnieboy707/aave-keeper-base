@@ -332,8 +332,14 @@ function scriptedClient(options: ScenarioOptions, state: ScriptedState): Scenari
       }
       throw new Error(`unscripted read ${fn}`);
     },
-    simulateContract: async (input: { address: Address; args: readonly [LiquidateParams] }) => {
-      state.params = input.args[0];
+    simulateContract: async (input: {
+      address: Address;
+      args: readonly [readonly [Address, Address, Address, bigint, Hex, bigint]];
+    }) => {
+      // `liquidate` takes one tuple argument; the parsed ABI leaves its components
+      // unnamed, so viem passes it as the six values in ABI order.
+      const [collateralAsset, debtAsset, user, debtToCover, swapPath, deadline] = input.args[0];
+      state.params = { collateralAsset, debtAsset, user, debtToCover, swapPath, deadline };
       return { request: { to: input.address, data: '0x' as Hex } };
     },
     waitForTransactionReceipt: async (input?: { hash?: Hex }) => {

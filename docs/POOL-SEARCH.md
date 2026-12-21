@@ -242,7 +242,7 @@ the z-score are **not** wired: they are measured, tested offline, and reported b
 above did not show either earning it.
 
 What is **not** wired is the keeper's send path: it still calls the original
-single-source `liquidate`, because `RouteExecutor` has no deployment address yet
+single-source `liquidate`, because the universal `FlashLiquidator` has no deployment address yet
 and nothing here is signed. The planner now emits the `execute` calldata and the
 fork suite proves that calldata executes, so switching the keeper over is a
 deployment address and one call site, not a design change. The feed is a script,

@@ -17,8 +17,9 @@
  *   5. live state  the live address in the page is not the live deployment in
  *                  `spec/keeper.spec.json`.
  *
- * It also holds the open items to the same count: every `open` row has one entry in
- * the open table, and every entry there names an `open` row.
+ * It also holds the open items to the same count: every `open` and every
+ * `not-needed` row has one entry in the open table, every entry there names such
+ * a row, and a `not-needed` entry carries the proof that no contract can meet it.
  *
  * No network, no write.
  */
@@ -120,6 +121,7 @@ const ids = new Set();
 const lendersSeen = new Set();
 const statuses = new Map();
 const openIds = new Set();
+const notNeededIds = new Set();
 
 for (const cells of rows) {
   if (cells.length !== 7) {
@@ -135,9 +137,10 @@ for (const cells of rows) {
   if (lender === '') fail(`${id} has no lender`);
   lendersSeen.add(lender);
   if (requirement.trim() === '') fail(`${id} has no requirement sentence`);
-  if (!['met', 'open'].includes(status)) fail(`${id} has status "${status}", expected met or open`);
+  if (!['met', 'open', 'not-needed'].includes(status)) fail(`${id} has status "${status}", expected met, open or not-needed`);
   statuses.set(id, status);
   if (status === 'open') openIds.add(id);
+  if (status === 'not-needed') notNeededIds.add(id);
 
   // 3. The document it comes from --------------------------------------------
   const link = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/.exec(document);
@@ -208,7 +211,7 @@ for (const lender of lendersSeen) {
 // 7. Provider coverage --------------------------------------------------------
 const providerRows = tableBetween(doc, 'providers');
 const constants = new Map();
-for (const match of contract.matchAll(/uint8 public constant PROVIDER_(\w+) = (\d+);/g)) {
+for (const match of contract.matchAll(/uint8 (?:public|internal) constant PROVIDER_(\w+) = (\d+);/g)) {
   constants.set(Number(match[2]), match[1]);
 }
 if (constants.size !== 18) fail(`${CONTRACT} defines ${constants.size} PROVIDER_* constants, expected 18`);
@@ -245,18 +248,21 @@ if (idsInDoc.join(',') !== expectedIds.join(',')) {
 // 8. Open items ---------------------------------------------------------------
 const openRows = tableBetween(doc, 'open');
 const documentedOpen = new Set(openRows.map((cells) => cells[0]));
-for (const id of openIds) {
-  if (!documentedOpen.has(id)) fail(`${id} is open in the requirement table but has no open-items entry`);
+for (const id of [...openIds, ...notNeededIds]) {
+  if (!documentedOpen.has(id)) fail(`${id} is ${statuses.get(id)} in the requirement table but has no open-items entry`);
 }
 for (const cells of openRows) {
   const id = cells[0] ?? '';
-  if (!openIds.has(id)) {
-    fail(`${DOC}: the open-items entry ${id} does not match an open requirement row`);
+  if (!openIds.has(id) && !notNeededIds.has(id)) {
+    fail(`${DOC}: the open-items entry ${id} does not match an open or not-needed requirement row`);
   }
   if (cells.length !== 3) fail(`${DOC}: open-items entry ${id} has ${cells.length} cells, expected 3`);
   const [, why, safe] = cells;
   if ((why ?? '').trim() === '') fail(`open item ${id} does not say why it cannot be met in code`);
   if ((safe ?? '').trim() === '') fail(`open item ${id} does not say what the system does instead`);
+  if (notNeededIds.has(id) && !/NOT NEEDED/.test(why ?? '')) {
+    fail(`not-needed item ${id} does not carry its NOT NEEDED proof in the Why column`);
+  }
 }
 
 // 9. The live address in the page is the live deployment in the spec ----------
@@ -275,8 +281,9 @@ if (failures.length > 0) {
 } else {
   const met = [...statuses.values()].filter((status) => status === 'met').length;
   const open = [...statuses.values()].filter((status) => status === 'open').length;
+  const notNeeded = [...statuses.values()].filter((status) => status === 'not-needed').length;
   console.log(
-    `liquidation OK: ${rows.length} requirements (${met} met, ${open} open), ${LENDERS.length} lender groups, ` +
-      `${providerRows.length} provider ids, ${openRows.length} open items, every anchor, test and link present`,
+    `liquidation OK: ${rows.length} requirements (${met} met, ${open} open, ${notNeeded} not-needed), ${LENDERS.length} lender groups, ` +
+      `${providerRows.length} provider ids, ${openRows.length} open-items entries, every anchor, test and link present`,
   );
 }

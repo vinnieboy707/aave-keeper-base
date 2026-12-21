@@ -1,12 +1,12 @@
 {
   "$comment": "THE SOURCE OF TRUTH. docs/REFERENCE.md and docs/ERRORS.md are generated from this file by scripts/docs-gen.mjs; do not edit them. An address, a number, a function, an error or an event that is not here does not belong in the docs. The ABI below is copied from the compiled artifact (npm run docs:gen -- --refresh), never retyped, and npm run check:spec fails when the two differ. Any edit here needs a dated entry in docs/CHANGELOG.md recording the new specVersion and the file's sha256.",
-  "specVersion": 37,
+  "specVersion": 38,
   "updated": "2026-12-21",
   "chain": {
     "name": "Base",
     "id": 8453,
     "rpcEnv": "BASE_RPC_URL",
-    "addressesNote": "The active contract is the deployed Ethereum mainnet FlashLiquidator 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa, deployed 2026-12-13 at block 26,624,213; readiness is FAIL 35/40 on 2026-12-17, so no live send has happened. Base is not live; its v4 deployment 0xb157626af1AFC4438222895540Fad665D97C807d is kept as an older hash-only build. Read on Base at block 71,913,681 (2026-12-18T05:51:51Z): v4 is 7,678 bytes with keccak256(code) 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62, which matches data/executor-deployment.json; the current source at commit 30aec62 (contracts/FlashLiquidator.sol last changed in d50f872, 2026-12-11T09:05:33Z) compiles with solc 0.8.26 optimizer 200 to 7,678 bytes with keccak256 0xe2d1c0c3b0a82ba416cd785765f376ee3278f117dd33786990c8899ffabbe37c, so v4 is an older hash-only build and its source is not proved against this tree. Earlier Base deployments were read at the same block: v3 7,638 bytes, v2 7,880 bytes with keccak256 0x56b94b1c611c3eb14f8f99ac4878eac3275cbe3a90c3004f9c46560de3b0e336 and no committed source matches it among the 11 commits at 30aec62 (d50f872 back to b45ba7b), so Base v2 source is unverified; v1 7,385 bytes. `npm run verify:contract -- --address 0x…` re-reads the code and compares it with the source; that needs an RPC and is not part of the offline check.",
+    "addressesNote": "The active contract is the deployed Ethereum mainnet FlashLiquidator 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa, deployed 2026-12-13 at block 26,624,213; readiness is FAIL 35/40 on 2026-12-17, so no live send has happened. Base is not live; its v4 deployment 0xb157626af1AFC4438222895540Fad665D97C807d is kept as an older hash-only build. Read on Base at block 71,913,681 (2026-12-18T05:51:51Z): v4 is 7,678 bytes with keccak256(code) 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62, which matches data/executor-deployment.json; the current source at commit 30aec62 (contracts/FlashLiquidator.sol last changed in d50f872, 2026-12-11T09:05:33Z) compiles with solc 0.8.26 optimizer 200 to 7,678 bytes with keccak256 0xe2d1c0c3b0a82ba416cd785765f376ee3278f117dd33786990c8899ffabbe37c, so v4 is an older hash-only build and its source is not proved against this tree. Earlier Base deployments were read at the same block: v3 7,638 bytes, v2 7,880 bytes with keccak256 0x56b94b1c611c3eb14f8f99ac4878eac3275cbe3a90c3004f9c46560de3b0e336 and no committed source matches it among the 11 commits at 30aec62 (d50f872 back to b45ba7b), so Base v2 source is unverified; v1 7,385 bytes. `npm run verify:contract -- --address 0x\u2026` re-reads the code and compares it with the source; that needs an RPC and is not part of the offline check.",
     "contracts": {
       "Aave V3 Pool": {
         "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
@@ -44,7 +44,7 @@
   },
   "deployments": {
     "v4": {
-      "label": "v4 — Base (not live)",
+      "label": "v4 \u2014 Base (not live)",
       "address": "0xb157626af1AFC4438222895540Fad665D97C807d",
       "state": "Base is not live; mainnet contract `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` deployed; readiness FAIL 35/40",
       "block": 69192819,
@@ -57,7 +57,7 @@
       "note": "An older hash-only build, not proved to match this tree's source. Deployed by the cold owner at block 69,192,819 (2026-12-11T22:42:19Z, tx 0xdeeb20be86804988d16790f11cd956bd6ba38d1b94cce98db5beba581ec6efd4). Read on 2026-12-18 at Base block 71,913,681 (05:51:51Z): 7,678 bytes, keccak256(code) 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62 (matching data/executor-deployment.json), owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a, operator 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f, paused false. Source at commit 30aec62 (contracts/FlashLiquidator.sol last changed in d50f872, 2026-12-11T09:05:33Z) compiles with solc 0.8.26 optimizer 200 to 7,678 bytes with keccak256 0xe2d1c0c3b0a82ba416cd785765f376ee3278f117dd33786990c8899ffabbe37c, not 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62, so this is an older hash-only build. Earlier reads on 2026-12-13 recorded floor 10, swapTargetAllowed(SwapRouter02) true and 16 allowed paths from PathAllowedChanged. This Base contract is not live; the active contract is the Ethereum mainnet FlashLiquidator at 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa. On Base, v3, v2 and v1 are superseded."
     },
     "mainnet": {
-      "label": "mainnet — live",
+      "label": "mainnet \u2014 live",
       "address": "0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa",
       "state": "live on chain 1; readiness FAIL 35/40 (2026-12-17)",
       "chainId": 1,
@@ -71,7 +71,7 @@
       "note": "The FlashLiquidator on Ethereum mainnet, deployed 2026-12-13 at block 26,624,213 from this tree, 7,678 bytes, unpaused, minProfitBps 10, owner the cold owner and operator 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f. Readiness is FAIL 35/40 on 2026-12-17 (signer key, keeper funded, roles configured, signer is the contract operator, keeper authorised). No live send has happened."
     },
     "v3": {
-      "label": "v3 — superseded",
+      "label": "v3 \u2014 superseded",
       "address": "0xe6d017c30898077a86fd299ed09e27a48070e2ee",
       "state": "superseded by v4, still unpaused",
       "block": 68916874,
@@ -84,7 +84,7 @@
       "note": "The source in this tree, deployed from it. Basescan answers Verified for FlashLiquidator at solc 0.8.26, MIT, optimizer on, 200 runs. Reads on 2026-12-11 at block 68,926,730: owner and operator as recorded, minProfitBps 10, paused false, swapTargetAllowed(SwapRouter02) true, and vault, pool, router and oracle wired as the constructor sets them. Fourteen packed paths are allowed: PathAllowedChanged from the deployment block replays to 14 events on 14 distinct keys, all true, and allowedPath answers false for the two WETH/USDC 0.05% paths that v2 allowed. docs/LIQUIDATION.md holds one row per lender requirement against this deployment."
     },
     "v2": {
-      "label": "v2 — superseded",
+      "label": "v2 \u2014 superseded",
       "address": "0x931aD295eB52c2FBA8d54119849B07A2BC01E083",
       "state": "superseded by v3, still unpaused",
       "block": 68445086,
@@ -97,7 +97,7 @@
       "note": "Base v2 source is unverified. Read on 2026-12-18 at Base block 71,913,681 (05:51:51Z): 7,880 bytes, keccak256(code) 0x56b94b1c611c3eb14f8f99ac4878eac3275cbe3a90c3004f9c46560de3b0e336, owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a, operator 0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0, paused false. No committed FlashLiquidator.sol matches: the 11 commits reachable from 30aec62 (d50f872, 1567840, d2fd66a, b6d20ea, 66d4776, 490ef54, c5dce35, bcb908e, cca0ed2, 5712962, b45ba7b) were compiled with solc 0.8.26 optimizer 200 and none hashes to that value; sources earlier than b45ba7b are not in this tree. Basescan returned Contract source code not verified on 2026-12-10. Earlier reads: minProfitBps is a share of the debt the pool repaid (profit after swap at least 10 bps), both 0.05% WETH/USDC paths allowed, and the live code has allowedPath but no swapTargetAllowed. The source in this tree is newer than the deployment; v3 is that source, deployed."
     },
     "v1": {
-      "label": "v1 — superseded",
+      "label": "v1 \u2014 superseded",
       "address": "0x1d8030e69E9f356e1c747D00C70371989D835f12",
       "state": "superseded, still unpaused",
       "block": 68077215,
@@ -114,26 +114,268 @@
     "name": "FlashLiquidator",
     "source": "contracts/FlashLiquidator.sol",
     "artifact": "contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator.abi",
-    "settings": "solc 0.8.26, optimizer 200 runs, evmVersion cancun",
+    "settings": "Per-chain settings are constructor arguments (owner, operator, Balancer V2 Vault, Aave V3 Pool, SwapRouter02, Aave oracle, minProfitBps) plus one-time owner init through configureUniversal (Morpho, Uniswap V4 PoolManager, Uniswap V3 factory, wrapped native token, default swap fee, enabled provider ids). The same bytecode runs on every EVM chain; chain differences are data, recorded per chain in config/chains/.",
     "constructor": {
-      "summary": "Both roles are arguments, so the key that signs the deploy becomes neither the owner nor the operator.",
+      "summary": "Deploys the universal liquidator and its callback module. The live constructor arguments are unchanged: seven values, the same order as the deployed mainnet contract. The constructor also deploys `UniversalCallbacks` (same owner/pool/vault/router/oracle wiring) and records it as the delegatecall module; it checks the module has code. `owner` is immutable: there is no transferOwnership, and every profit is sent to it.",
       "inputs": {
-        "owner_": "Cold owner: may pause, set the operator, set the floor and rescue dust. It cannot redirect a liquidation's profit.",
-        "operator_": "Hot keeper key: may call liquidate. Must differ from owner_.",
-        "vault_": "Balancer V2 Vault the flash loan comes from.",
-        "pool_": "Aave V3 Pool that holds the position.",
-        "router_": "Uniswap SwapRouter02 that sells the seized collateral.",
-        "oracle_": "AaveOracle. Kept so the constructor and the keeper view keep their shape; the floor no longer reads a price.",
-        "minProfitBps_": "0..10000. Refused above 10000."
+        "owner_": "Cold owner key: the only admin, the only address that receives profit, and immutable for the life of the contract.",
+        "operator_": "Hot keeper key. May call liquidate, liquidateRoute and execute; can never move funds to itself. Must differ from owner_.",
+        "vault_": "Balancer V2 Vault on this chain (provider id 2, and the lender of the legacy liquidate entry point).",
+        "pool_": "Aave V3 Pool on this chain (the liquidation target, and provider ids 1 and 12).",
+        "router_": "Uniswap V3 SwapRouter02 on this chain. Also seeded on the swap-target allowlist.",
+        "oracle_": "Aave oracle on this chain, used to convert the USD profit floor on routes.",
+        "minProfitBps_": "Profit floor in basis points of the debt repaid (10 on the live deployment). Must be at most 10000."
       },
       "reverts": [
         "ZeroAddress",
         "BadRoles",
-        "BadBps"
+        "BadBps",
+        "NotInitialised"
       ],
-      "note": "The owner is immutable: a wrong owner_ cannot be repaired after the deploy. The router is seeded as the one allowed swap target."
+      "note": "Owner, operator, vault, pool, router and oracle are immutable constructor wiring. Everything that differs between chains and can change \u2014 Morpho, the V4 PoolManager, the V3 factory, WETH, the default fee tier and which provider ids exist \u2014 is set once by the owner with configureUniversal, so one source is valid on Ethereum, Base, Arbitrum and any other EVM chain."
     },
     "functions": {
+      "DPPFlashLoanCall": {
+        "summary": "DODO DPP pool flash-loan callback (id 17). Only the bound pool may call it.",
+        "caller": "the bound DODO pool only",
+        "inputs": {
+          "arg0": "sender; must be this contract.",
+          "arg1": "borrowed base amount.",
+          "arg2": "borrowed quote amount.",
+          "arg3": "data: the bound request."
+        },
+        "reverts": [
+          "NotProvider",
+          "NotPending",
+          "BadRoute",
+          "Paused"
+        ],
+        "emits": [
+          "PendingChanged",
+          "Liquidated",
+          "RouteExecuted"
+        ]
+      },
+      "DSPFlashLoanCall": {
+        "summary": "DODO DSP pool flash-loan callback (id 17). Only the bound pool may call it.",
+        "caller": "the bound DODO pool only",
+        "inputs": {
+          "arg0": "sender; must be this contract.",
+          "arg1": "borrowed base amount.",
+          "arg2": "borrowed quote amount.",
+          "arg3": "data: the bound request."
+        },
+        "reverts": [
+          "NotProvider",
+          "NotPending",
+          "BadRoute",
+          "Paused"
+        ],
+        "emits": [
+          "PendingChanged",
+          "Liquidated",
+          "RouteExecuted"
+        ]
+      },
+      "DVMFlashLoanCall": {
+        "summary": "DODO DVM pool flash-loan callback (id 17). Only the bound pool may call it.",
+        "caller": "the bound DODO pool only",
+        "inputs": {
+          "arg0": "sender; must be this contract.",
+          "arg1": "borrowed base amount.",
+          "arg2": "borrowed quote amount.",
+          "arg3": "data: the bound request."
+        },
+        "reverts": [
+          "NotProvider",
+          "NotPending",
+          "BadRoute",
+          "Paused"
+        ],
+        "emits": [
+          "PendingChanged",
+          "Liquidated",
+          "RouteExecuted"
+        ]
+      },
+      "LEG_V3": {
+        "summary": "Leg kind constant for a Uniswap V3 swap leg: 1.",
+        "caller": "anyone (view)",
+        "inputs": {},
+        "reverts": [],
+        "emits": []
+      },
+      "LEG_V4": {
+        "summary": "Leg kind constant for a Uniswap V4 swap leg: 2.",
+        "caller": "anyone (view)",
+        "inputs": {},
+        "reverts": [],
+        "emits": []
+      },
+      "allowedPath": {
+        "summary": "Answers whether the owner has allowed this packed swap path. The key is keccak256 of the SwapRouter02 path bytes, so it pins every hop's tokens, fee tiers and therefore its pools.",
+        "caller": "anyone (view)",
+        "inputs": {
+          "arg0": "keccak256 of the packed path, the same bytes the keeper builds with encodePath()."
+        },
+        "reverts": [],
+        "emits": []
+      },
+      "allowedPool": {
+        "summary": "True when the owner allowed this Uniswap V3 pool for a leg or a V3 flash loan.",
+        "caller": "anyone (view)",
+        "inputs": {
+          "arg0": "Uniswap V3 pool address."
+        },
+        "reverts": [],
+        "emits": []
+      },
+      "allowedV4Pool": {
+        "summary": "True when the owner allowed this Uniswap V4 pool key hash for a leg or a V4 flash loan.",
+        "caller": "anyone (view)",
+        "inputs": {
+          "arg0": "keccak256(abi.encode(PoolKey)) of the V4 pool."
+        },
+        "reverts": [],
+        "emits": []
+      },
+      "callFunction": {
+        "summary": "dYdX Solo Margin callback (id 10). Only the bound Solo contract may call it.",
+        "caller": "the bound Solo Margin only",
+        "inputs": {
+          "arg0": "sender account owner.",
+          "arg1": "the account info Solo passes.",
+          "arg2": "data: the bound request."
+        },
+        "reverts": [
+          "NotProvider",
+          "NotPending",
+          "BadRoute",
+          "Paused"
+        ],
+        "emits": [
+          "PendingChanged",
+          "Liquidated",
+          "RouteExecuted"
+        ]
+      },
+      "configureUniversal": {
+        "summary": "Owner-only, one-time per-chain init: records Morpho, the V4 PoolManager, the V3 factory, WETH and the default swap fee, allowlists the PoolManager as a swap target, and enables the listed provider ids. Refuses a second call; until it runs, execute and liquidateRoute refuse every provider with ProviderNotEnabled.",
+        "caller": "the owner, once per deployment",
+        "inputs": {
+          "settings": "ChainSettings: morpho, poolManager, v3Factory, weth, swapFee (100, 500, 3000 or 10000) and a non-empty list of provider ids 1 to 18 that exist on this chain."
+        },
+        "reverts": [
+          "NotOwner",
+          "AlreadyConfigured",
+          "ZeroAddress",
+          "DynamicFeeUnsupported",
+          "BadRoute",
+          "UnknownProvider"
+        ],
+        "emits": [
+          "Configured",
+          "ProviderEnabledChanged"
+        ]
+      },
+      "emitLiquidated": {
+        "summary": "Self-call helper that emits the public Liquidated settlement event for the public log after profit has been computed. Any caller other than the contract itself is refused.",
+        "caller": "this contract only, through an internal self-call",
+        "inputs": {
+          "user": "Borrower whose position was liquidated.",
+          "debtAsset": "Debt asset repaid.",
+          "collateralAsset": "Collateral seized and swapped.",
+          "debtCovered": "Debt amount covered.",
+          "collateralSeized": "Collateral amount seized.",
+          "flashFee": "Flash-loan fee paid.",
+          "profit": "Profit sent to the owner."
+        },
+        "reverts": [
+          "NotSelf"
+        ],
+        "emits": [
+          "Liquidated"
+        ]
+      },
+      "emitRouteExecuted": {
+        "summary": "Emits RouteExecuted from the liquidator address; called by the callback module through delegatecall.",
+        "caller": "the contract itself",
+        "inputs": {
+          "provider": "Provider id that funded the route.",
+          "asset": "Borrowed asset.",
+          "borrowed": "Principal lent by the provider.",
+          "fee": "Fee repaid to the provider.",
+          "returned": "Amount the legs returned.",
+          "profit": "Amount sent to the owner."
+        },
+        "reverts": [],
+        "emits": [
+          "RouteExecuted"
+        ]
+      },
+      "execute": {
+        "summary": "Executes a funding-and-swap route: borrows the route asset from any enabled provider, runs up to four V3/V4 legs, repays the lender and sends the profit to the immutable owner.",
+        "caller": "the owner or the operator",
+        "inputs": {
+          "route": "Route: provider, providerAddress, asset, amount, minOut, minProfitUsd, deadline and legs."
+        },
+        "reverts": [
+          "NotOperator",
+          "Paused",
+          "DeadlineExpired",
+          "GasCapUnset",
+          "GasPriceAboveCap",
+          "BadRoute",
+          "BadLegs",
+          "TooManyLegs",
+          "UnknownProvider",
+          "ProviderNotEnabled",
+          "ZeroAddress",
+          "ProviderMismatch",
+          "ProviderHasNoCode",
+          "AssetNotOffered",
+          "AmountAboveProviderSize",
+          "BadPool",
+          "PoolNotAllowed",
+          "UnsupportedHook",
+          "DynamicFeeUnsupported",
+          "TargetNotAllowed",
+          "PoolKeyNotAllowed",
+          "CapUnset",
+          "AboveTradeCap",
+          "NotPending",
+          "NotProfitable",
+          "Reentrancy",
+          "NotProvider"
+        ],
+        "emits": [
+          "PendingChanged",
+          "ActiveProviderChanged",
+          "RouteExecuted"
+        ]
+      },
+      "executeOperation": {
+        "summary": "Aave V3 callback for flashLoanSimple (id 1) and the batch flashLoan (id 12). Only the Pool may call it: it opens the bound request, checks the provider and the loan, settles and returns true.",
+        "caller": "the Aave V3 Pool only",
+        "inputs": {
+          "arg0": "asset (simple loan) or assets array (batch loan).",
+          "arg1": "amount (simple loan) or amounts array (batch loan).",
+          "arg2": "premium (simple loan) or premiums array (batch loan).",
+          "arg3": "initiator; must be this contract.",
+          "arg4": "params: the bound Route or LiquidationRoute."
+        },
+        "reverts": [
+          "NotProvider",
+          "NotPending",
+          "BadRoute",
+          "Paused"
+        ],
+        "emits": [
+          "PendingChanged",
+          "Liquidated",
+          "RouteExecuted"
+        ]
+      },
       "liquidate": {
         "summary": "Entry point. Requests the flash loan; the liquidation, the swap and the repayment all happen in the Balancer callback, in the same transaction. The swap path must be one the owner allowed, and the profit floor is a share of the debt the Pool repaid.",
         "caller": "the owner or the operator, while the contract is unpaused, with an unexpired deadline",
@@ -154,14 +396,245 @@
           "Liquidated"
         ]
       },
+      "liquidateRoute": {
+        "summary": "Universal liquidation: borrows the debt asset through any enabled provider, calls Aave liquidationCall for the borrower, swaps the seized collateral back to the debt asset through V3 or V4 legs, repays the lender and sends the profit to the immutable owner.",
+        "caller": "the owner or the operator",
+        "inputs": {
+          "r": "LiquidationRoute: provider, providerAddress, collateralAsset, debtAsset, user, debtToCover, minProfit, deadline and legs."
+        },
+        "reverts": [
+          "NotOperator",
+          "Paused",
+          "DeadlineExpired",
+          "GasCapUnset",
+          "GasPriceAboveCap",
+          "BadRoute",
+          "BadLegs",
+          "TooManyLegs",
+          "UnknownProvider",
+          "ProviderNotEnabled",
+          "ZeroAddress",
+          "ProviderMismatch",
+          "ProviderHasNoCode",
+          "AssetNotOffered",
+          "AmountAboveProviderSize",
+          "PoolNotAllowed",
+          "BadPool",
+          "UnsupportedHook",
+          "DynamicFeeUnsupported",
+          "TargetNotAllowed",
+          "PoolKeyNotAllowed",
+          "CapUnset",
+          "AboveTradeCap",
+          "NotPending",
+          "NotProfitable",
+          "RepayShortfall",
+          "NothingSeized",
+          "Reentrancy",
+          "NotProvider"
+        ],
+        "emits": [
+          "PendingChanged",
+          "ActiveProviderChanged",
+          "Liquidated"
+        ]
+      },
+      "maxGasPrice": {
+        "summary": "The gas-price cap in wei, set by the owner with setMaxGasPrice. Zero refuses every liquidation.",
+        "caller": "anyone (view)",
+        "inputs": {},
+        "reverts": [],
+        "emits": []
+      },
+      "maxLoan": {
+        "summary": "The largest debt one liquidation may cover for an asset, set by the owner with setMaxLoan. Zero means no liquidation is allowed for that asset.",
+        "caller": "anyone (view)",
+        "inputs": {
+          "arg0": "Debt asset to read the cap for."
+        },
+        "reverts": [],
+        "emits": []
+      },
+      "minProfitBps": {
+        "summary": "The on-chain profit floor in basis points. At startup the keeper and preflight adopt this value when PROFIT_FLOOR_BPS is unset; when it is set, a mismatch refuses to run.",
+        "caller": "anyone",
+        "inputs": {},
+        "reverts": [],
+        "emits": []
+      },
+      "morpho": {
+        "summary": "Morpho Blue address recorded by configureUniversal on this chain.",
+        "caller": "anyone (view)",
+        "inputs": {},
+        "reverts": [],
+        "emits": []
+      },
+      "onBalancerV3FlashLoan": {
+        "summary": "Balancer V3 Vault unlock callback (id 13). Only the bound Vault may call it; it settles and sends the repayment back to the Vault.",
+        "caller": "the bound Balancer V3 Vault only",
+        "inputs": {
+          "arg0": "data: the bound Route or LiquidateRoute."
+        },
+        "reverts": [
+          "NotProvider",
+          "NotPending",
+          "BadRoute",
+          "Paused"
+        ],
+        "emits": [
+          "PendingChanged",
+          "Liquidated",
+          "RouteExecuted"
+        ]
+      },
+      "onFlashLoan": {
+        "summary": "ERC-3156 callback for Compound V3 Comet (id 5), Maker DssFlash (id 11) and Fluid (id 18), and Euler V2 onFlashLoan(bytes) (id 6). Only the bound provider may call it; the ERC-3156 form returns the callback hash.",
+        "caller": "the bound provider only",
+        "inputs": {
+          "arg0": "initiator (ERC-3156) or the callback data (Euler).",
+          "arg1": "token (ERC-3156 only).",
+          "arg2": "amount (ERC-3156 only).",
+          "arg3": "fee (ERC-3156 only).",
+          "arg4": "data: the bound Route or LiquidationRoute."
+        },
+        "reverts": [
+          "NotProvider",
+          "NotPending",
+          "BadRoute",
+          "Paused"
+        ],
+        "emits": [
+          "PendingChanged",
+          "Liquidated",
+          "RouteExecuted"
+        ]
+      },
+      "onMorphoFlashLoan": {
+        "summary": "Morpho Blue callback (id 3). Only Morpho may call it; it opens the bound request and settles.",
+        "caller": "Morpho Blue only",
+        "inputs": {
+          "arg0": "assets lent.",
+          "arg1": "data: the bound Route or LiquidationRoute."
+        },
+        "reverts": [
+          "NotProvider",
+          "NotPending",
+          "BadRoute",
+          "Paused"
+        ],
+        "emits": [
+          "PendingChanged",
+          "Liquidated",
+          "RouteExecuted"
+        ]
+      },
+      "operator": {
+        "summary": "The hot key that may liquidate. Revocable by the owner.",
+        "caller": "anyone",
+        "inputs": {},
+        "reverts": [],
+        "emits": []
+      },
+      "oracle": {
+        "summary": "The AaveOracle used to price the floor, set at construction and immutable.",
+        "caller": "anyone",
+        "inputs": {},
+        "reverts": [],
+        "emits": []
+      },
+      "owner": {
+        "summary": "The cold owner set at construction. Immutable.",
+        "caller": "anyone",
+        "inputs": {},
+        "reverts": [],
+        "emits": []
+      },
+      "pancakeCall": {
+        "summary": "PancakeSwap V2 pair flash-swap callback (id 15). Only the bound pair may call it.",
+        "caller": "the bound PancakeSwap V2 pair only",
+        "inputs": {
+          "arg0": "sender; must be this contract.",
+          "arg1": "amount0Out sent by the pair.",
+          "arg2": "amount1Out sent by the pair.",
+          "arg3": "data: the bound request."
+        },
+        "reverts": [
+          "NotProvider",
+          "NotPending",
+          "BadRoute",
+          "Paused"
+        ],
+        "emits": [
+          "PendingChanged",
+          "Liquidated",
+          "RouteExecuted"
+        ]
+      },
+      "pancakeV3FlashCallback": {
+        "summary": "PancakeSwap V3 pool flash callback (id 16). Only the bound pool may call it.",
+        "caller": "the bound PancakeSwap V3 pool only",
+        "inputs": {
+          "arg0": "fee0 owed to the pool.",
+          "arg1": "fee1 owed to the pool.",
+          "arg2": "data: the bound request."
+        },
+        "reverts": [
+          "NotProvider",
+          "NotPending",
+          "BadRoute",
+          "Paused"
+        ],
+        "emits": [
+          "PendingChanged",
+          "Liquidated",
+          "RouteExecuted"
+        ]
+      },
+      "paused": {
+        "summary": "Whether liquidations are stopped.",
+        "caller": "anyone",
+        "inputs": {},
+        "reverts": [],
+        "emits": []
+      },
+      "pending": {
+        "summary": "The hash of the flash-loan payload this contract is currently waiting for. Zero except inside a liquidation.",
+        "caller": "anyone",
+        "inputs": {},
+        "reverts": [],
+        "emits": []
+      },
+      "pool": {
+        "summary": "The Aave V3 Pool, set at construction and immutable.",
+        "caller": "anyone",
+        "inputs": {},
+        "reverts": [],
+        "emits": []
+      },
+      "poolManager": {
+        "summary": "Uniswap V4 PoolManager recorded by configureUniversal; also allowlisted as a swap target for V4 legs.",
+        "caller": "anyone (view)",
+        "inputs": {},
+        "reverts": [],
+        "emits": []
+      },
+      "providerEnabled": {
+        "summary": "True when the provider id is enabled on this chain (configureUniversal or setProviderEnabled).",
+        "caller": "anyone (view)",
+        "inputs": {
+          "arg0": "Provider id 1 to 18."
+        },
+        "reverts": [],
+        "emits": []
+      },
       "receiveFlashLoan": {
-        "summary": "Balancer Vault callback. Re-checks three things — the Vault called, the payload hash is the one this contract set, the contract is not paused — then checks the arguments describe the loan this contract asked for, liquidates, swaps on an allowed path, repays the Vault and sends the rest to the owner.",
+        "summary": "Balancer Vault callback. Re-checks three things \u2014 the Vault called, the payload hash is the one this contract set, the contract is not paused \u2014 then checks the arguments describe the loan this contract asked for, liquidates, swaps on an allowed path, repays the Vault and sends the rest to the owner.",
         "caller": "the Balancer V2 Vault only, in a flash loan started by liquidate",
         "inputs": {
           "arg0": "The token list the Vault lent, ignored: the request is in userData.",
-          "amounts": "The amounts lent. Element 0 is the debt asset, repaid from the seized collateral.",
-          "feeAmounts": "The Vault's fee, added to what must be returned.",
-          "userData": "The ABI-encoded Params from liquidate. keccak256(userData) must equal pending."
+          "arg1": "The amounts lent. Element 0 is the debt asset, repaid from the seized collateral.",
+          "arg2": "The Vault's fee, added to what must be returned.",
+          "arg3": "The ABI-encoded Params from liquidate. keccak256(userData) must equal pending."
         },
         "reverts": [
           "NotVault",
@@ -175,64 +648,6 @@
         ],
         "emits": [
           "Liquidated"
-        ]
-      },
-      "setOperator": {
-        "summary": "Changes which hot key may liquidate. The owner is unchanged and keeps every admin power.",
-        "caller": "the owner",
-        "inputs": {
-          "operator_": "New operator. Zero revokes liquidation rights without a redeploy."
-        },
-        "reverts": [
-          "NotOwner"
-        ],
-        "emits": [
-          "OperatorChanged"
-        ]
-      },
-      "setPaused": {
-        "summary": "Circuit breaker. A paused contract refuses every liquidation, including one started by the owner.",
-        "caller": "the owner",
-        "inputs": {
-          "paused_": "true stops liquidations; false lets them run again."
-        },
-        "reverts": [
-          "NotOwner"
-        ],
-        "emits": [
-          "PausedChanged"
-        ]
-      },
-      "setMinProfitBps": {
-        "summary": "Sets the on-chain profit floor, in basis points of the debt the Pool actually repaid. The liquidation bonus is also a share of that debt, so the two are directly comparable.",
-        "caller": "the owner",
-        "inputs": {
-          "minProfitBps_": "0..10000. Zero disables the floor; above 10000 reverts BadBps."
-        },
-        "reverts": [
-          "NotOwner",
-          "BadBps"
-        ],
-        "emits": [
-          "MinProfitBpsChanged"
-        ]
-      },
-      "rescueToken": {
-        "summary": "Returns an ERC-20 stranded in the contract. Nothing should be stranded: profit leaves in the same transaction as the liquidation. The only repo command is `npm run rescue:tokens` (`scripts/rescue-tokens.ts`), which reads every Aave reserve balance and calls rescueToken(token, cold owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a, balance); it refuses any other recipient and any non-owner key. Native ETH forced into the contract is returned by rescueETH, which is owner-only and works while paused.",
-        "caller": "the owner; use `npm run rescue:tokens` so the recipient is locked to the cold owner",
-        "inputs": {
-          "token": "ERC-20 to move.",
-          "to": "Recipient in the contract ABI; the repo rescue script locks it to the cold owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a and refuses any other recipient.",
-          "amount": "Amount in the token's own units."
-        },
-        "reverts": [
-          "NotOwner",
-          "ZeroAddress",
-          "Reentrancy",
-          "TransferFailed"
-        ],
-        "emits": [
-          "Rescued"
         ]
       },
       "rescueETH": {
@@ -253,54 +668,23 @@
           "Rescued"
         ]
       },
-      "owner": {
-        "summary": "The cold owner set at construction. Immutable.",
-        "caller": "anyone",
-        "inputs": {},
-        "reverts": [],
-        "emits": []
-      },
-      "operator": {
-        "summary": "The hot key that may liquidate. Revocable by the owner.",
-        "caller": "anyone",
-        "inputs": {},
-        "reverts": [],
-        "emits": []
-      },
-      "paused": {
-        "summary": "Whether liquidations are stopped.",
-        "caller": "anyone",
-        "inputs": {},
-        "reverts": [],
-        "emits": []
-      },
-      "minProfitBps": {
-        "summary": "The on-chain profit floor in basis points. At startup the keeper and preflight adopt this value when PROFIT_FLOOR_BPS is unset; when it is set, a mismatch refuses to run.",
-        "caller": "anyone",
-        "inputs": {},
-        "reverts": [],
-        "emits": []
-      },
-      "pending": {
-        "summary": "The hash of the flash-loan payload this contract is currently waiting for. Zero except inside a liquidation.",
-        "caller": "anyone",
-        "inputs": {},
-        "reverts": [],
-        "emits": []
-      },
-      "vault": {
-        "summary": "The Balancer V2 Vault, set at construction and immutable.",
-        "caller": "anyone",
-        "inputs": {},
-        "reverts": [],
-        "emits": []
-      },
-      "pool": {
-        "summary": "The Aave V3 Pool, set at construction and immutable.",
-        "caller": "anyone",
-        "inputs": {},
-        "reverts": [],
-        "emits": []
+      "rescueToken": {
+        "summary": "Returns an ERC-20 stranded in the contract. Nothing should be stranded: profit leaves in the same transaction as the liquidation. The only repo command is `npm run rescue:tokens` (`scripts/rescue-tokens.ts`), which reads every Aave reserve balance and calls rescueToken(token, cold owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a, balance); it refuses any other recipient and any non-owner key. Native ETH forced into the contract is returned by rescueETH, which is owner-only and works while paused.",
+        "caller": "the owner; use `npm run rescue:tokens` so the recipient is locked to the cold owner",
+        "inputs": {
+          "token": "ERC-20 to move.",
+          "to": "Recipient in the contract ABI; the repo rescue script locks it to the cold owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a and refuses any other recipient.",
+          "amount": "Amount in the token's own units."
+        },
+        "reverts": [
+          "NotOwner",
+          "ZeroAddress",
+          "Reentrancy",
+          "TransferFailed"
+        ],
+        "emits": [
+          "Rescued"
+        ]
       },
       "router": {
         "summary": "The Uniswap SwapRouter02, set at construction and immutable.",
@@ -309,58 +693,42 @@
         "reverts": [],
         "emits": []
       },
-      "oracle": {
-        "summary": "The AaveOracle used to price the floor, set at construction and immutable.",
-        "caller": "anyone",
-        "inputs": {},
-        "reverts": [],
-        "emits": []
-      },
-      "allowedPath": {
-        "summary": "Answers whether the owner has allowed this packed swap path. The key is keccak256 of the SwapRouter02 path bytes, so it pins every hop's tokens, fee tiers and therefore its pools.",
-        "caller": "anyone (view)",
-        "inputs": {
-          "arg0": "keccak256 of the packed path, the same bytes the keeper builds with encodePath()."
-        },
-        "reverts": [],
-        "emits": []
-      },
-      "swapTargetAllowed": {
-        "summary": "Answers whether a contract may be called by the swap. The router is seeded allowed at deploy, and the owner can revoke it.",
-        "caller": "anyone (view)",
-        "inputs": {
-          "arg0": "Contract the swap would call. The router is seeded allowed at deploy."
-        },
-        "reverts": [],
-        "emits": []
-      },
-      "setPathAllowed": {
-        "summary": "Owner-only: allow or revoke one packed swap path. liquidate refuses any path whose hash is not allowed, so this list decides where seized collateral may be sold.",
+      "setAllowedPool": {
+        "summary": "Owner-only: allows or revokes a Uniswap V3 pool for a swap leg or a V3 flash loan.",
         "caller": "the owner",
         "inputs": {
-          "path": "The packed path, token(20) + fee(3) + token(20) per hop, exactly as it will be sent to SwapRouter02.",
-          "allowed": "true adds the hash, false revokes it."
-        },
-        "reverts": [
-          "NotOwner"
-        ],
-        "emits": [
-          "PathAllowedChanged"
-        ]
-      },
-      "setSwapTarget": {
-        "summary": "Owner-only: allow or revoke a contract the swap may call. Revoking the router stops every liquidation at the swap, before it starts.",
-        "caller": "the owner",
-        "inputs": {
-          "target": "Contract the swap would call. The zero address is refused.",
-          "allowed": "true adds it, false revokes it."
+          "pool_": "Pool address; zero is refused.",
+          "allowed": "true to allow, false to revoke."
         },
         "reverts": [
           "NotOwner",
           "ZeroAddress"
         ],
+        "emits": []
+      },
+      "setAllowedV4Pool": {
+        "summary": "Owner-only: allows or revokes a Uniswap V4 pool key hash for a swap leg or a V4 flash loan.",
+        "caller": "the owner",
+        "inputs": {
+          "keyHash": "Hash from v4KeyHash(leg).",
+          "allowed": "true to allow, false to revoke."
+        },
+        "reverts": [
+          "NotOwner"
+        ],
+        "emits": []
+      },
+      "setMaxGasPrice": {
+        "summary": "Owner-only: sets the gas-price cap. A tx.gasprice above the cap is refused before any loan, and zero disables all liquidations.",
+        "caller": "the owner",
+        "inputs": {
+          "maxGasPrice_": "Maximum accepted tx.gasprice in wei; zero refuses every liquidation."
+        },
+        "reverts": [
+          "NotOwner"
+        ],
         "emits": [
-          "SwapTargetAllowedChanged"
+          "MaxGasPriceChanged"
         ]
       },
       "setMaxLoan": {
@@ -378,53 +746,217 @@
           "MaxLoanChanged"
         ]
       },
-      "setMaxGasPrice": {
-        "summary": "Owner-only: sets the gas-price cap. A tx.gasprice above the cap is refused before any loan, and zero disables all liquidations.",
+      "setMinProfitBps": {
+        "summary": "Sets the on-chain profit floor, in basis points of the debt the Pool actually repaid. The liquidation bonus is also a share of that debt, so the two are directly comparable.",
         "caller": "the owner",
         "inputs": {
-          "maxGasPrice_": "Maximum accepted tx.gasprice in wei; zero refuses every liquidation."
+          "minProfitBps_": "0..10000. Zero disables the floor; above 10000 reverts BadBps."
+        },
+        "reverts": [
+          "NotOwner",
+          "BadBps"
+        ],
+        "emits": [
+          "MinProfitBpsChanged"
+        ]
+      },
+      "setOperator": {
+        "summary": "Changes which hot key may liquidate. The owner is unchanged and keeps every admin power.",
+        "caller": "the owner",
+        "inputs": {
+          "operator_": "New operator. Zero revokes liquidation rights without a redeploy."
         },
         "reverts": [
           "NotOwner"
         ],
         "emits": [
-          "MaxGasPriceChanged"
+          "OperatorChanged"
         ]
       },
-      "maxLoan": {
-        "summary": "The largest debt one liquidation may cover for an asset, set by the owner with setMaxLoan. Zero means no liquidation is allowed for that asset.",
-        "caller": "anyone (view)",
+      "setPathAllowed": {
+        "summary": "Owner-only: allow or revoke one packed swap path. liquidate refuses any path whose hash is not allowed, so this list decides where seized collateral may be sold.",
+        "caller": "the owner",
         "inputs": {
-          "arg0": "Debt asset to read the cap for."
+          "path": "The packed path, token(20) + fee(3) + token(20) per hop, exactly as it will be sent to SwapRouter02.",
+          "allowed": "true adds the hash, false revokes it."
         },
-        "reverts": [],
+        "reverts": [
+          "NotOwner"
+        ],
+        "emits": [
+          "PathAllowedChanged"
+        ]
+      },
+      "setPaused": {
+        "summary": "Circuit breaker. A paused contract refuses every liquidation, including one started by the owner.",
+        "caller": "the owner",
+        "inputs": {
+          "paused_": "true stops liquidations; false lets them run again."
+        },
+        "reverts": [
+          "NotOwner"
+        ],
+        "emits": [
+          "PausedChanged"
+        ]
+      },
+      "setProviderEnabled": {
+        "summary": "Owner-only: enables or disables one provider id on this chain after init.",
+        "caller": "the owner",
+        "inputs": {
+          "provider": "Provider id 1 to 18.",
+          "enabled": "true to allow, false to refuse with ProviderNotEnabled."
+        },
+        "reverts": [
+          "NotOwner",
+          "UnknownProvider"
+        ],
+        "emits": [
+          "ProviderEnabledChanged"
+        ]
+      },
+      "setSwapTarget": {
+        "summary": "Owner-only: allow or revoke a contract the swap may call. Revoking the router stops every liquidation at the swap, before it starts.",
+        "caller": "the owner",
+        "inputs": {
+          "target": "Contract the swap would call. The zero address is refused.",
+          "allowed": "true adds it, false revokes it."
+        },
+        "reverts": [
+          "NotOwner",
+          "ZeroAddress"
+        ],
+        "emits": [
+          "SwapTargetAllowedChanged"
+        ]
+      },
+      "setV2Fee": {
+        "summary": "Owner-only: records a V2 or Pancake V2 pair fee in basis points (1 to 1000).",
+        "caller": "the owner",
+        "inputs": {
+          "pair": "Pair address; must have code.",
+          "bps": "Fee in basis points."
+        },
+        "reverts": [
+          "NotOwner",
+          "BadV2Fee",
+          "ProviderHasNoCode"
+        ],
         "emits": []
       },
-      "maxGasPrice": {
-        "summary": "The gas-price cap in wei, set by the owner with setMaxGasPrice. Zero refuses every liquidation.",
+      "swapFee": {
+        "summary": "Default V3/V4 fee tier recorded by configureUniversal; a leg with fee 0 resolves to it.",
         "caller": "anyone (view)",
         "inputs": {},
         "reverts": [],
         "emits": []
       },
-      "emitLiquidated": {
-        "summary": "Self-call helper that emits the public Liquidated settlement event for the public log after profit has been computed. Any caller other than the contract itself is refused.",
-        "caller": "this contract only, through an internal self-call",
+      "swapTargetAllowed": {
+        "summary": "Answers whether a contract may be called by the swap. The router is seeded allowed at deploy, and the owner can revoke it.",
+        "caller": "anyone (view)",
         "inputs": {
-          "user": "Borrower whose position was liquidated.",
-          "debtAsset": "Debt asset repaid.",
-          "collateralAsset": "Collateral seized and swapped.",
-          "debtCovered": "Debt amount covered.",
-          "collateralSeized": "Collateral amount seized.",
-          "flashFee": "Flash-loan fee paid.",
-          "profit": "Profit sent to the owner."
+          "arg0": "Contract the swap would call. The router is seeded allowed at deploy."
+        },
+        "reverts": [],
+        "emits": []
+      },
+      "uniswapV2Call": {
+        "summary": "Uniswap V2 pair flash-swap callback (id 8). Only the bound pair may call it.",
+        "caller": "the bound Uniswap V2 pair only",
+        "inputs": {
+          "arg0": "sender; must be this contract.",
+          "arg1": "amount0Out sent by the pair.",
+          "arg2": "amount1Out sent by the pair.",
+          "arg3": "data: the bound request."
         },
         "reverts": [
-          "NotSelf"
+          "NotProvider",
+          "NotPending",
+          "BadRoute",
+          "Paused"
         ],
         "emits": [
-          "Liquidated"
+          "PendingChanged",
+          "Liquidated",
+          "RouteExecuted"
         ]
+      },
+      "uniswapV3FlashCallback": {
+        "summary": "Uniswap V3 pool flash callback (id 4). Only the bound pool may call it.",
+        "caller": "the bound Uniswap V3 pool only",
+        "inputs": {
+          "arg0": "fee0 owed to the pool.",
+          "arg1": "fee1 owed to the pool.",
+          "arg2": "data: the bound request."
+        },
+        "reverts": [
+          "NotProvider",
+          "NotPending",
+          "BadRoute",
+          "Paused"
+        ],
+        "emits": [
+          "PendingChanged",
+          "Liquidated",
+          "RouteExecuted"
+        ]
+      },
+      "unlockCallback": {
+        "summary": "Uniswap V4 PoolManager callback (id 14 and every V4 leg). Only the PoolManager may call it. Handles a V4 flash loan (tagged data) or a V4 leg swap and its zero-delta settlement.",
+        "caller": "the Uniswap V4 PoolManager only",
+        "inputs": {
+          "arg0": "unlock data: the tagged flash data or an encoded leg."
+        },
+        "reverts": [
+          "NotProvider",
+          "Paused",
+          "NotPending",
+          "BadRoute",
+          "BadLegs"
+        ],
+        "emits": [
+          "FlashPendingChanged",
+          "PendingChanged"
+        ]
+      },
+      "v2FeeBps": {
+        "summary": "Owner-recorded fee of a V2 or Pancake V2 pair in basis points; zero means the family default.",
+        "caller": "anyone (view)",
+        "inputs": {
+          "arg0": "Pair address."
+        },
+        "reverts": [],
+        "emits": []
+      },
+      "v3Factory": {
+        "summary": "Uniswap V3 factory recorded by configureUniversal; every V3 leg pool must come from it.",
+        "caller": "anyone (view)",
+        "inputs": {},
+        "reverts": [],
+        "emits": []
+      },
+      "v4KeyHash": {
+        "summary": "Returns the hash a V4 leg is allowlisted by; fee 0 resolves to swapFee first.",
+        "caller": "anyone (view)",
+        "inputs": {
+          "leg": "The V4 leg whose PoolKey is hashed."
+        },
+        "reverts": [],
+        "emits": []
+      },
+      "vault": {
+        "summary": "The Balancer V2 Vault, set at construction and immutable.",
+        "caller": "anyone",
+        "inputs": {},
+        "reverts": [],
+        "emits": []
+      },
+      "weth": {
+        "summary": "Wrapped native token of this chain recorded by configureUniversal.",
+        "caller": "anyone (view)",
+        "inputs": {},
+        "reverts": [],
+        "emits": []
       }
     },
     "events": {
@@ -454,6 +986,24 @@
       },
       "MaxGasPriceChanged": {
         "when": "setMaxGasPrice runs. It records the new gas-price cap."
+      },
+      "ActiveProviderChanged": {
+        "when": "An entry point bound the lender in flight before calling it; cleared when its callback opens the request."
+      },
+      "Configured": {
+        "when": "configureUniversal recorded the per-chain settings."
+      },
+      "FlashPendingChanged": {
+        "when": "A Uniswap V4 flash-accounting unlock was bound by hash; cleared when the unlock callback opens it."
+      },
+      "PendingChanged": {
+        "when": "The one-shot request binding changed: set when an entry point starts, cleared when the callback opens the request."
+      },
+      "ProviderEnabledChanged": {
+        "when": "configureUniversal or setProviderEnabled changed whether a provider id is enabled on this chain."
+      },
+      "RouteExecuted": {
+        "when": "A funding-and-swap route settled: the loan was repaid and the rest was sent to the owner."
       }
     },
     "abi": [
@@ -516,7 +1066,39 @@
       },
       {
         "inputs": [],
+        "name": "AlreadyConfigured",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "requested",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "available",
+            "type": "uint256"
+          }
+        ],
+        "name": "AmountAboveProviderSize",
+        "type": "error"
+      },
+      {
+        "inputs": [],
         "name": "ApproveFailed",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "asset",
+            "type": "address"
+          }
+        ],
+        "name": "AssetNotOffered",
         "type": "error"
       },
       {
@@ -527,6 +1109,28 @@
       {
         "inputs": [],
         "name": "BadDecimals",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "index",
+            "type": "uint256"
+          }
+        ],
+        "name": "BadLegs",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "pool",
+            "type": "address"
+          }
+        ],
+        "name": "BadPool",
         "type": "error"
       },
       {
@@ -547,6 +1151,17 @@
       {
         "inputs": [
           {
+            "internalType": "uint16",
+            "name": "bps",
+            "type": "uint16"
+          }
+        ],
+        "name": "BadV2Fee",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
             "internalType": "address",
             "name": "asset",
             "type": "address"
@@ -558,6 +1173,17 @@
       {
         "inputs": [],
         "name": "DeadlineExpired",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint24",
+            "name": "fee",
+            "type": "uint24"
+          }
+        ],
+        "name": "DynamicFeeUnsupported",
         "type": "error"
       },
       {
@@ -584,6 +1210,11 @@
           }
         ],
         "name": "GasPriceAboveCap",
+        "type": "error"
+      },
+      {
+        "inputs": [],
+        "name": "NotInitialised",
         "type": "error"
       },
       {
@@ -618,13 +1249,19 @@
         "type": "error"
       },
       {
-        "inputs": [],
-        "name": "NotSelf",
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "caller",
+            "type": "address"
+          }
+        ],
+        "name": "NotProvider",
         "type": "error"
       },
       {
         "inputs": [],
-        "name": "NotVault",
+        "name": "NotSelf",
         "type": "error"
       },
       {
@@ -651,6 +1288,66 @@
       {
         "inputs": [],
         "name": "Paused",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "bytes32",
+            "name": "keyHash",
+            "type": "bytes32"
+          }
+        ],
+        "name": "PoolKeyNotAllowed",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "pool",
+            "type": "address"
+          }
+        ],
+        "name": "PoolNotAllowed",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "provider",
+            "type": "address"
+          }
+        ],
+        "name": "ProviderHasNoCode",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint8",
+            "name": "provider",
+            "type": "uint8"
+          },
+          {
+            "internalType": "address",
+            "name": "given",
+            "type": "address"
+          }
+        ],
+        "name": "ProviderMismatch",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint8",
+            "name": "provider",
+            "type": "uint8"
+          }
+        ],
+        "name": "ProviderNotEnabled",
         "type": "error"
       },
       {
@@ -686,14 +1383,132 @@
         "type": "error"
       },
       {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "target",
+            "type": "address"
+          }
+        ],
+        "name": "TargetNotAllowed",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "legs",
+            "type": "uint256"
+          }
+        ],
+        "name": "TooManyLegs",
+        "type": "error"
+      },
+      {
         "inputs": [],
         "name": "TransferFailed",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint8",
+            "name": "provider",
+            "type": "uint8"
+          }
+        ],
+        "name": "UnknownProvider",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "hooks",
+            "type": "address"
+          }
+        ],
+        "name": "UnsupportedHook",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint8",
+            "name": "provider",
+            "type": "uint8"
+          }
+        ],
+        "name": "UnsupportedProvider",
         "type": "error"
       },
       {
         "inputs": [],
         "name": "ZeroAddress",
         "type": "error"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "provider",
+            "type": "address"
+          }
+        ],
+        "name": "ActiveProviderChanged",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": false,
+            "internalType": "address",
+            "name": "morpho",
+            "type": "address"
+          },
+          {
+            "indexed": false,
+            "internalType": "address",
+            "name": "poolManager",
+            "type": "address"
+          },
+          {
+            "indexed": false,
+            "internalType": "address",
+            "name": "v3Factory",
+            "type": "address"
+          },
+          {
+            "indexed": false,
+            "internalType": "address",
+            "name": "weth",
+            "type": "address"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint24",
+            "name": "swapFee",
+            "type": "uint24"
+          }
+        ],
+        "name": "Configured",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": false,
+            "internalType": "bytes32",
+            "name": "pendingFlashHash",
+            "type": "bytes32"
+          }
+        ],
+        "name": "FlashPendingChanged",
+        "type": "event"
       },
       {
         "anonymous": false,
@@ -838,6 +1653,38 @@
         "anonymous": false,
         "inputs": [
           {
+            "indexed": false,
+            "internalType": "bytes32",
+            "name": "pendingHash",
+            "type": "bytes32"
+          }
+        ],
+        "name": "PendingChanged",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "uint8",
+            "name": "provider",
+            "type": "uint8"
+          },
+          {
+            "indexed": false,
+            "internalType": "bool",
+            "name": "enabled",
+            "type": "bool"
+          }
+        ],
+        "name": "ProviderEnabledChanged",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
             "indexed": true,
             "internalType": "address",
             "name": "token",
@@ -864,6 +1711,49 @@
         "inputs": [
           {
             "indexed": true,
+            "internalType": "uint8",
+            "name": "provider",
+            "type": "uint8"
+          },
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "asset",
+            "type": "address"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "borrowed",
+            "type": "uint256"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "flashFee",
+            "type": "uint256"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "returned",
+            "type": "uint256"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "profit",
+            "type": "uint256"
+          }
+        ],
+        "name": "RouteExecuted",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
             "internalType": "address",
             "name": "target",
             "type": "address"
@@ -877,6 +1767,116 @@
         ],
         "name": "SwapTargetAllowedChanged",
         "type": "event"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          },
+          {
+            "internalType": "bytes",
+            "name": "",
+            "type": "bytes"
+          }
+        ],
+        "name": "DPPFlashLoanCall",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          },
+          {
+            "internalType": "bytes",
+            "name": "",
+            "type": "bytes"
+          }
+        ],
+        "name": "DSPFlashLoanCall",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          },
+          {
+            "internalType": "bytes",
+            "name": "",
+            "type": "bytes"
+          }
+        ],
+        "name": "DVMFlashLoanCall",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "LEG_V3",
+        "outputs": [
+          {
+            "internalType": "uint8",
+            "name": "",
+            "type": "uint8"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "LEG_V4",
+        "outputs": [
+          {
+            "internalType": "uint8",
+            "name": "",
+            "type": "uint8"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
       },
       {
         "inputs": [
@@ -895,6 +1895,124 @@
           }
         ],
         "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "name": "allowedPool",
+        "outputs": [
+          {
+            "internalType": "bool",
+            "name": "",
+            "type": "bool"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "bytes32",
+            "name": "",
+            "type": "bytes32"
+          }
+        ],
+        "name": "allowedV4Pool",
+        "outputs": [
+          {
+            "internalType": "bool",
+            "name": "",
+            "type": "bool"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          },
+          {
+            "components": [
+              {
+                "internalType": "address",
+                "name": "owner",
+                "type": "address"
+              },
+              {
+                "internalType": "uint256",
+                "name": "number",
+                "type": "uint256"
+              }
+            ],
+            "internalType": "struct ISoloMarginRoute.Info",
+            "name": "",
+            "type": "tuple"
+          },
+          {
+            "internalType": "bytes",
+            "name": "",
+            "type": "bytes"
+          }
+        ],
+        "name": "callFunction",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "components": [
+              {
+                "internalType": "address",
+                "name": "morpho",
+                "type": "address"
+              },
+              {
+                "internalType": "address",
+                "name": "poolManager",
+                "type": "address"
+              },
+              {
+                "internalType": "address",
+                "name": "v3Factory",
+                "type": "address"
+              },
+              {
+                "internalType": "address",
+                "name": "weth",
+                "type": "address"
+              },
+              {
+                "internalType": "uint24",
+                "name": "swapFee",
+                "type": "uint24"
+              },
+              {
+                "internalType": "uint8[]",
+                "name": "providers",
+                "type": "uint8[]"
+              }
+            ],
+            "internalType": "struct UniversalLiquidatorBase.ChainSettings",
+            "name": "settings",
+            "type": "tuple"
+          }
+        ],
+        "name": "configureUniversal",
+        "outputs": [],
+        "stateMutability": "nonpayable",
         "type": "function"
       },
       {
@@ -943,6 +2061,224 @@
       {
         "inputs": [
           {
+            "internalType": "uint8",
+            "name": "provider",
+            "type": "uint8"
+          },
+          {
+            "internalType": "address",
+            "name": "asset",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "borrowed",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "fee",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "returned",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "profit",
+            "type": "uint256"
+          }
+        ],
+        "name": "emitRouteExecuted",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "components": [
+              {
+                "internalType": "uint8",
+                "name": "provider",
+                "type": "uint8"
+              },
+              {
+                "internalType": "address",
+                "name": "providerAddress",
+                "type": "address"
+              },
+              {
+                "internalType": "address",
+                "name": "asset",
+                "type": "address"
+              },
+              {
+                "internalType": "uint256",
+                "name": "amount",
+                "type": "uint256"
+              },
+              {
+                "internalType": "uint256",
+                "name": "minOut",
+                "type": "uint256"
+              },
+              {
+                "internalType": "uint256",
+                "name": "minProfitUsd",
+                "type": "uint256"
+              },
+              {
+                "internalType": "uint256",
+                "name": "deadline",
+                "type": "uint256"
+              },
+              {
+                "components": [
+                  {
+                    "internalType": "uint8",
+                    "name": "kind",
+                    "type": "uint8"
+                  },
+                  {
+                    "internalType": "address",
+                    "name": "tokenIn",
+                    "type": "address"
+                  },
+                  {
+                    "internalType": "address",
+                    "name": "tokenOut",
+                    "type": "address"
+                  },
+                  {
+                    "internalType": "address",
+                    "name": "pool",
+                    "type": "address"
+                  },
+                  {
+                    "internalType": "uint24",
+                    "name": "fee",
+                    "type": "uint24"
+                  },
+                  {
+                    "internalType": "int24",
+                    "name": "tickSpacing",
+                    "type": "int24"
+                  },
+                  {
+                    "internalType": "address",
+                    "name": "hooks",
+                    "type": "address"
+                  },
+                  {
+                    "internalType": "bool",
+                    "name": "zeroForOne",
+                    "type": "bool"
+                  },
+                  {
+                    "internalType": "uint160",
+                    "name": "sqrtPriceLimitX96",
+                    "type": "uint160"
+                  }
+                ],
+                "internalType": "struct UniversalLiquidatorBase.Leg[]",
+                "name": "legs",
+                "type": "tuple[]"
+              }
+            ],
+            "internalType": "struct UniversalLiquidatorBase.Route",
+            "name": "route",
+            "type": "tuple"
+          }
+        ],
+        "name": "execute",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          },
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          },
+          {
+            "internalType": "bytes",
+            "name": "",
+            "type": "bytes"
+          }
+        ],
+        "name": "executeOperation",
+        "outputs": [
+          {
+            "internalType": "bool",
+            "name": "",
+            "type": "bool"
+          }
+        ],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address[]",
+            "name": "",
+            "type": "address[]"
+          },
+          {
+            "internalType": "uint256[]",
+            "name": "",
+            "type": "uint256[]"
+          },
+          {
+            "internalType": "uint256[]",
+            "name": "",
+            "type": "uint256[]"
+          },
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          },
+          {
+            "internalType": "bytes",
+            "name": "",
+            "type": "bytes"
+          }
+        ],
+        "name": "executeOperation",
+        "outputs": [
+          {
+            "internalType": "bool",
+            "name": "",
+            "type": "bool"
+          }
+        ],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
             "components": [
               {
                 "internalType": "address",
@@ -975,12 +2311,119 @@
                 "type": "uint256"
               }
             ],
-            "internalType": "struct FlashLiquidator.Params",
+            "internalType": "struct UniversalLiquidatorBase.Params",
             "name": "p",
             "type": "tuple"
           }
         ],
         "name": "liquidate",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "components": [
+              {
+                "internalType": "uint8",
+                "name": "provider",
+                "type": "uint8"
+              },
+              {
+                "internalType": "address",
+                "name": "providerAddress",
+                "type": "address"
+              },
+              {
+                "internalType": "address",
+                "name": "collateralAsset",
+                "type": "address"
+              },
+              {
+                "internalType": "address",
+                "name": "debtAsset",
+                "type": "address"
+              },
+              {
+                "internalType": "address",
+                "name": "user",
+                "type": "address"
+              },
+              {
+                "internalType": "uint256",
+                "name": "debtToCover",
+                "type": "uint256"
+              },
+              {
+                "internalType": "uint256",
+                "name": "minProfit",
+                "type": "uint256"
+              },
+              {
+                "internalType": "uint256",
+                "name": "deadline",
+                "type": "uint256"
+              },
+              {
+                "components": [
+                  {
+                    "internalType": "uint8",
+                    "name": "kind",
+                    "type": "uint8"
+                  },
+                  {
+                    "internalType": "address",
+                    "name": "tokenIn",
+                    "type": "address"
+                  },
+                  {
+                    "internalType": "address",
+                    "name": "tokenOut",
+                    "type": "address"
+                  },
+                  {
+                    "internalType": "address",
+                    "name": "pool",
+                    "type": "address"
+                  },
+                  {
+                    "internalType": "uint24",
+                    "name": "fee",
+                    "type": "uint24"
+                  },
+                  {
+                    "internalType": "int24",
+                    "name": "tickSpacing",
+                    "type": "int24"
+                  },
+                  {
+                    "internalType": "address",
+                    "name": "hooks",
+                    "type": "address"
+                  },
+                  {
+                    "internalType": "bool",
+                    "name": "zeroForOne",
+                    "type": "bool"
+                  },
+                  {
+                    "internalType": "uint160",
+                    "name": "sqrtPriceLimitX96",
+                    "type": "uint160"
+                  }
+                ],
+                "internalType": "struct UniversalLiquidatorBase.Leg[]",
+                "name": "legs",
+                "type": "tuple[]"
+              }
+            ],
+            "internalType": "struct UniversalLiquidatorBase.LiquidationRoute",
+            "name": "r",
+            "type": "tuple"
+          }
+        ],
+        "name": "liquidateRoute",
         "outputs": [],
         "stateMutability": "nonpayable",
         "type": "function"
@@ -1032,6 +2475,102 @@
       },
       {
         "inputs": [],
+        "name": "morpho",
+        "outputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "bytes",
+            "name": "",
+            "type": "bytes"
+          }
+        ],
+        "name": "onBalancerV3FlashLoan",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          },
+          {
+            "internalType": "bytes",
+            "name": "",
+            "type": "bytes"
+          }
+        ],
+        "name": "onFlashLoan",
+        "outputs": [
+          {
+            "internalType": "bytes32",
+            "name": "",
+            "type": "bytes32"
+          }
+        ],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "bytes",
+            "name": "",
+            "type": "bytes"
+          }
+        ],
+        "name": "onFlashLoan",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          },
+          {
+            "internalType": "bytes",
+            "name": "",
+            "type": "bytes"
+          }
+        ],
+        "name": "onMorphoFlashLoan",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [],
         "name": "operator",
         "outputs": [
           {
@@ -1048,7 +2587,7 @@
         "name": "oracle",
         "outputs": [
           {
-            "internalType": "contract IAaveOracle",
+            "internalType": "contract IAaveOracleRoute",
             "name": "",
             "type": "address"
           }
@@ -1067,6 +2606,57 @@
           }
         ],
         "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          },
+          {
+            "internalType": "bytes",
+            "name": "",
+            "type": "bytes"
+          }
+        ],
+        "name": "pancakeCall",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          },
+          {
+            "internalType": "bytes",
+            "name": "",
+            "type": "bytes"
+          }
+        ],
+        "name": "pancakeV3FlashCallback",
+        "outputs": [],
+        "stateMutability": "nonpayable",
         "type": "function"
       },
       {
@@ -1100,9 +2690,41 @@
         "name": "pool",
         "outputs": [
           {
-            "internalType": "contract IAavePool",
+            "internalType": "contract IAavePoolRoute",
             "name": "",
             "type": "address"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "poolManager",
+        "outputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint8",
+            "name": "",
+            "type": "uint8"
+          }
+        ],
+        "name": "providerEnabled",
+        "outputs": [
+          {
+            "internalType": "bool",
+            "name": "",
+            "type": "bool"
           }
         ],
         "stateMutability": "view",
@@ -1117,17 +2739,17 @@
           },
           {
             "internalType": "uint256[]",
-            "name": "amounts",
+            "name": "",
             "type": "uint256[]"
           },
           {
             "internalType": "uint256[]",
-            "name": "feeAmounts",
+            "name": "",
             "type": "uint256[]"
           },
           {
             "internalType": "bytes",
-            "name": "userData",
+            "name": "",
             "type": "bytes"
           }
         ],
@@ -1182,12 +2804,48 @@
         "name": "router",
         "outputs": [
           {
-            "internalType": "contract ISwapRouter02",
+            "internalType": "contract ISwapRouter02Route",
             "name": "",
             "type": "address"
           }
         ],
         "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "pool_",
+            "type": "address"
+          },
+          {
+            "internalType": "bool",
+            "name": "allowed",
+            "type": "bool"
+          }
+        ],
+        "name": "setAllowedPool",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "bytes32",
+            "name": "keyHash",
+            "type": "bytes32"
+          },
+          {
+            "internalType": "bool",
+            "name": "allowed",
+            "type": "bool"
+          }
+        ],
+        "name": "setAllowedV4Pool",
+        "outputs": [],
+        "stateMutability": "nonpayable",
         "type": "function"
       },
       {
@@ -1281,6 +2939,24 @@
       {
         "inputs": [
           {
+            "internalType": "uint8",
+            "name": "provider",
+            "type": "uint8"
+          },
+          {
+            "internalType": "bool",
+            "name": "enabled",
+            "type": "bool"
+          }
+        ],
+        "name": "setProviderEnabled",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
             "internalType": "address",
             "name": "target",
             "type": "address"
@@ -1294,6 +2970,37 @@
         "name": "setSwapTarget",
         "outputs": [],
         "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "pair",
+            "type": "address"
+          },
+          {
+            "internalType": "uint16",
+            "name": "bps",
+            "type": "uint16"
+          }
+        ],
+        "name": "setV2Fee",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "swapFee",
+        "outputs": [
+          {
+            "internalType": "uint24",
+            "name": "",
+            "type": "uint24"
+          }
+        ],
+        "stateMutability": "view",
         "type": "function"
       },
       {
@@ -1316,11 +3023,192 @@
         "type": "function"
       },
       {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          },
+          {
+            "internalType": "bytes",
+            "name": "",
+            "type": "bytes"
+          }
+        ],
+        "name": "uniswapV2Call",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          },
+          {
+            "internalType": "bytes",
+            "name": "",
+            "type": "bytes"
+          }
+        ],
+        "name": "uniswapV3FlashCallback",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "bytes",
+            "name": "",
+            "type": "bytes"
+          }
+        ],
+        "name": "unlockCallback",
+        "outputs": [
+          {
+            "internalType": "bytes",
+            "name": "",
+            "type": "bytes"
+          }
+        ],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "name": "v2FeeBps",
+        "outputs": [
+          {
+            "internalType": "uint16",
+            "name": "",
+            "type": "uint16"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "v3Factory",
+        "outputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "components": [
+              {
+                "internalType": "uint8",
+                "name": "kind",
+                "type": "uint8"
+              },
+              {
+                "internalType": "address",
+                "name": "tokenIn",
+                "type": "address"
+              },
+              {
+                "internalType": "address",
+                "name": "tokenOut",
+                "type": "address"
+              },
+              {
+                "internalType": "address",
+                "name": "pool",
+                "type": "address"
+              },
+              {
+                "internalType": "uint24",
+                "name": "fee",
+                "type": "uint24"
+              },
+              {
+                "internalType": "int24",
+                "name": "tickSpacing",
+                "type": "int24"
+              },
+              {
+                "internalType": "address",
+                "name": "hooks",
+                "type": "address"
+              },
+              {
+                "internalType": "bool",
+                "name": "zeroForOne",
+                "type": "bool"
+              },
+              {
+                "internalType": "uint160",
+                "name": "sqrtPriceLimitX96",
+                "type": "uint160"
+              }
+            ],
+            "internalType": "struct UniversalLiquidatorBase.Leg",
+            "name": "leg",
+            "type": "tuple"
+          }
+        ],
+        "name": "v4KeyHash",
+        "outputs": [
+          {
+            "internalType": "bytes32",
+            "name": "",
+            "type": "bytes32"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
         "inputs": [],
         "name": "vault",
         "outputs": [
           {
-            "internalType": "contract IBalancerVault",
+            "internalType": "contract IBalancerVaultRoute",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "weth",
+        "outputs": [
+          {
+            "internalType": "address",
             "name": "",
             "type": "address"
           }
@@ -1332,76 +3220,22 @@
   },
   "errors": [
     {
-      "name": "NotOwner",
-      "signature": "NotOwner()",
-      "cause": "An owner-only function (setOperator, setPaused, setMinProfitBps, rescueToken) was called by another address.",
-      "fix": "Send it from the address that owner() returns. The owner is immutable, so there is no other way in."
+      "name": "AboveTradeCap",
+      "signature": "AboveTradeCap(uint256,uint256)",
+      "cause": "The requested debt is above the on-chain maxLoan cap for the asset.",
+      "fix": "Lower the requested debt below the cap or have the owner raise the cap with setMaxLoan."
     },
     {
-      "name": "NotOperator",
-      "signature": "NotOperator()",
-      "cause": "liquidate was called by an address that is neither owner() nor operator().",
-      "fix": "Call from the owner, or have the owner call setOperator for the key that sends."
+      "name": "AlreadyConfigured",
+      "signature": "AlreadyConfigured()",
+      "cause": "configureUniversal was called a second time on this deployment.",
+      "fix": "Settings are one-time. Read the recorded values (morpho, poolManager, v3Factory, weth, swapFee); use setProviderEnabled for later provider changes."
     },
     {
-      "name": "Paused",
-      "signature": "Paused()",
-      "cause": "The contract is paused. It is checked at the front door and again inside the callback.",
-      "fix": "Find out why it was paused, then have the owner call setPaused(false)."
-    },
-    {
-      "name": "NotVault",
-      "signature": "NotVault()",
-      "cause": "receiveFlashLoan was called by something other than the Balancer Vault in vault().",
-      "fix": "Call liquidate; the callback is not an entry point."
-    },
-    {
-      "name": "NotPending",
-      "signature": "NotPending()",
-      "cause": "The callback's userData does not hash to pending: a Vault flash loan that this contract did not start.",
-      "fix": "Call liquidate. A stranger's flash loan cannot drive this contract."
-    },
-    {
-      "name": "ZeroAddress",
-      "signature": "ZeroAddress()",
-      "cause": "The constructor received a zero owner, vault, pool, router or oracle, or rescueToken received to = 0.",
-      "fix": "Pass the real address. At deploy time this is fatal and cannot be repaired."
-    },
-    {
-      "name": "BadRoles",
-      "signature": "BadRoles()",
-      "cause": "The constructor received the same address for owner_ and operator_.",
-      "fix": "Use two keys. One key in both roles means a stolen keeper key also owns the contract."
-    },
-    {
-      "name": "BadBps",
-      "signature": "BadBps()",
-      "cause": "minProfitBps above 10000, in the constructor or in setMinProfitBps.",
-      "fix": "Pass a value from 0 to 10000."
-    },
-    {
-      "name": "DeadlineExpired",
-      "signature": "DeadlineExpired()",
-      "cause": "block.timestamp is past p.deadline. Checked at the front door and again immediately before the swap.",
-      "fix": "Build a fresh payload. The keeper signs one with SWAP_DEADLINE_SECONDS (120 s) of life; a stale payload must expire, not fill."
-    },
-    {
-      "name": "NotProfitable",
-      "signature": "NotProfitable(uint256,uint256)",
-      "cause": "After the swap the debt-asset balance is below what is owed plus the floor. The two numbers are (available, required).",
-      "fix": "Raise the slippage allowance, use a deeper route, or have the owner lower minProfitBps. On v1 at 500 bps a 5% bonus fails arithmetically; on v2 at 300 bps it clears."
-    },
-    {
-      "name": "BadPrice",
-      "signature": "BadPrice()",
-      "cause": "The Aave oracle returned 0 for the collateral or the debt asset while the floor was priced.",
-      "fix": "Skip that asset. A zero price is a broken feed, not a cheap token."
-    },
-    {
-      "name": "BadDecimals",
-      "signature": "BadDecimals()",
-      "cause": "decimals() on a token did not return 32 bytes, reverted, or returned a value above 36.",
-      "fix": "That token cannot be liquidated through this contract. Choose a pair whose tokens report usable decimals."
+      "name": "AmountAboveProviderSize",
+      "signature": "AmountAboveProviderSize(uint256,uint256)",
+      "cause": "The requested amount is larger than the provider's own balance of the asset at execution time.",
+      "fix": "Lower the amount, or pick a provider that holds more. The check runs before the loan is requested."
     },
     {
       "name": "ApproveFailed",
@@ -1410,28 +3244,46 @@
       "fix": "Use another collateral or debt asset. Some tokens refuse approval from contracts that do not hold a balance yet."
     },
     {
-      "name": "TransferFailed",
-      "signature": "TransferFailed()",
-      "cause": "An ERC-20 transfer returned false: a blocklisted owner, a frozen token, or a token that is not a plain ERC-20.",
-      "fix": "Stop using that asset with this owner. A blocklist is lifted by the token's issuer, not by the keeper."
+      "name": "AssetNotOffered",
+      "signature": "AssetNotOffered(address)",
+      "cause": "The provider holds none of the asset, or a Uniswap pool does not contain it.",
+      "fix": "Borrow a different asset, or name a pool that holds this one."
     },
     {
-      "name": "PathNotAllowed",
-      "signature": "PathNotAllowed(bytes32 pathHash)",
-      "cause": "The swap was about to run with a packed path whose keccak256 is not on allowedPath.",
-      "fix": "The owner sends setPathAllowed(path, true) for the exact bytes the keeper sends. The keeper must hash the same bytes it will put in the call."
+      "name": "BadBps",
+      "signature": "BadBps()",
+      "cause": "minProfitBps above 10000, in the constructor or in setMinProfitBps.",
+      "fix": "Pass a value from 0 to 10000."
     },
     {
-      "name": "SwapTargetNotAllowed",
-      "signature": "SwapTargetNotAllowed(address target)",
-      "cause": "The swap target is not on swapTargetAllowed, most often because the owner revoked the router.",
-      "fix": "The owner sends setSwapTarget(router, true), or repairs the wiring. No liquidation can swap while it is revoked."
+      "name": "BadDecimals",
+      "signature": "BadDecimals()",
+      "cause": "decimals() on a token did not return 32 bytes, reverted, or returned a value above 36.",
+      "fix": "That token cannot be liquidated through this contract. Choose a pair whose tokens report usable decimals."
     },
     {
-      "name": "NothingSeized",
-      "signature": "NothingSeized()",
-      "cause": "Aave's liquidationCall returned no collateral, so there is nothing to sell and the loan cannot be repaid.",
-      "fix": "Check the close factor and the position. The transaction stops before any swap, so only gas is spent."
+      "name": "BadLegs",
+      "signature": "BadLegs(uint256)",
+      "cause": "A leg in the route is broken: wrong tokenIn, the same token twice on one leg, a leg kind the contract does not know, or a leg that produced nothing.",
+      "fix": "Rebuild the route: each leg must take the previous leg's output and the last leg must return the borrowed asset."
+    },
+    {
+      "name": "BadPool",
+      "signature": "BadPool(address)",
+      "cause": "A V3 leg named a pool that the factory does not return for that pair and fee.",
+      "fix": "Use the pool address the factory returns, not a pool address from memory."
+    },
+    {
+      "name": "BadPrice",
+      "signature": "BadPrice()",
+      "cause": "The Aave oracle returned 0 for the collateral or the debt asset while the floor was priced.",
+      "fix": "Skip that asset. A zero price is a broken feed, not a cheap token."
+    },
+    {
+      "name": "BadRoles",
+      "signature": "BadRoles()",
+      "cause": "The constructor received the same address for owner_ and operator_.",
+      "fix": "Use two keys. One key in both roles means a stolen keeper key also owns the contract."
     },
     {
       "name": "BadRoute",
@@ -1440,34 +3292,34 @@
       "fix": "Treat it as a wiring bug: the contract refuses a loan it did not ask for. Check the flash-loan amount in the prepared payload."
     },
     {
-      "name": "RepayShortfall",
-      "signature": "RepayShortfall(uint256 available, uint256 required)",
-      "cause": "Aave repaid less than the loan (the close factor), and the unspent part of the loan plus what the swap returned cannot cover the borrowed principal plus the flash fee.",
-      "fix": "The route under-delivered its own amountOutMinimum, or the flash loan was for more than the position would repay. Neither leaves a shortfall to the Vault: the call reverts and the loan unwinds."
-    },
-    {
-      "name": "NotSelf",
-      "signature": "NotSelf()",
-      "cause": "The public event helper emitLiquidated was called by an address other than the contract itself.",
-      "fix": "Call liquidate instead; the contract emits the settlement event through its guarded self-call after profit is computed."
-    },
-    {
-      "name": "Reentrancy",
-      "signature": "Reentrancy()",
-      "cause": "A guarded entry point was re-entered while the transient reentrancy lock was held, including a reentrant rescue attempt.",
-      "fix": "Finish the outer call without re-entering the contract; the lock clears when the outer call exits."
+      "name": "BadV2Fee",
+      "signature": "BadV2Fee(uint16)",
+      "cause": "A Uniswap V2 pair has no recorded fee, or the fee passed to the setter is 0 or above 1000 bps.",
+      "fix": "Have the owner call setV2Fee with the pair's real fee before planning a route through it."
     },
     {
       "name": "CapUnset",
-      "signature": "CapUnset(address asset)",
+      "signature": "CapUnset(address)",
       "cause": "No maxLoan cap is set for the debt asset, so the liquidation is refused before any loan is requested.",
       "fix": "The owner sets the cap with setMaxLoan for that asset."
     },
     {
-      "name": "AboveTradeCap",
-      "signature": "AboveTradeCap(uint256 requested, uint256 cap)",
-      "cause": "The requested debt is above the on-chain maxLoan cap for the asset.",
-      "fix": "Lower the requested debt below the cap or have the owner raise the cap with setMaxLoan."
+      "name": "DeadlineExpired",
+      "signature": "DeadlineExpired()",
+      "cause": "block.timestamp is past p.deadline. Checked at the front door and again immediately before the swap.",
+      "fix": "Build a fresh payload. The keeper signs one with SWAP_DEADLINE_SECONDS (120 s) of life; a stale payload must expire, not fill."
+    },
+    {
+      "name": "DynamicFeeUnsupported",
+      "signature": "DynamicFeeUnsupported(uint24)",
+      "cause": "A Uniswap V4 leg named a dynamic-fee pool, or a V3 leg used a fee tier that is not one of 100, 500, 3000, 10000.",
+      "fix": "Use a fixed fee tier. A dynamic fee cannot be priced before execution, so it cannot be checked against the floor."
+    },
+    {
+      "name": "EthTransferFailed",
+      "signature": "EthTransferFailed()",
+      "cause": "The native ETH transfer in rescueETH returned false.",
+      "fix": "Use a recipient that accepts ETH, or check the recipient contract's receive function."
     },
     {
       "name": "GasCapUnset",
@@ -1477,21 +3329,165 @@
     },
     {
       "name": "GasPriceAboveCap",
-      "signature": "GasPriceAboveCap(uint256 gasPrice, uint256 cap)",
+      "signature": "GasPriceAboveCap(uint256,uint256)",
       "cause": "tx.gasprice is above the configured maxGasPrice cap.",
       "fix": "Wait for a lower gas price or have the owner raise the cap with setMaxGasPrice."
     },
     {
-      "name": "EthTransferFailed",
-      "signature": "EthTransferFailed()",
-      "cause": "The native ETH transfer in rescueETH returned false.",
-      "fix": "Use a recipient that accepts ETH, or check the recipient contract's receive function."
+      "name": "NotInitialised",
+      "signature": "NotInitialised()",
+      "cause": "The contract was used before its wiring was set.",
+      "fix": "Deploy with every constructor argument set; this is a deploy-time fault, not a runtime one."
+    },
+    {
+      "name": "NotOperator",
+      "signature": "NotOperator()",
+      "cause": "liquidate was called by an address that is neither owner() nor operator().",
+      "fix": "Call from the owner, or have the owner call setOperator for the key that sends."
+    },
+    {
+      "name": "NotOwner",
+      "signature": "NotOwner()",
+      "cause": "An owner-only function (setOperator, setPaused, setMinProfitBps, rescueToken) was called by another address.",
+      "fix": "Send it from the address that owner() returns. The owner is immutable, so there is no other way in."
+    },
+    {
+      "name": "NotPending",
+      "signature": "NotPending()",
+      "cause": "The callback's userData does not hash to pending: a Vault flash loan that this contract did not start.",
+      "fix": "Call liquidate. A stranger's flash loan cannot drive this contract."
+    },
+    {
+      "name": "NotProfitable",
+      "signature": "NotProfitable(uint256,uint256)",
+      "cause": "After the swap the debt-asset balance is below what is owed plus the floor. The two numbers are (available, required).",
+      "fix": "Raise the slippage allowance, use a deeper route, or have the owner lower minProfitBps. On v1 at 500 bps a 5% bonus fails arithmetically; on v2 at 300 bps it clears."
+    },
+    {
+      "name": "NotProvider",
+      "signature": "NotProvider(address)",
+      "cause": "A callback was entered by an address that is not the provider of the route in flight.",
+      "fix": "Call execute(). The callback is not an entry point, and the address allowed in is cleared when the route ends."
+    },
+    {
+      "name": "NotSelf",
+      "signature": "NotSelf()",
+      "cause": "The public event helper emitLiquidated was called by an address other than the contract itself.",
+      "fix": "Call liquidate instead; the contract emits the settlement event through its guarded self-call after profit is computed."
+    },
+    {
+      "name": "NothingSeized",
+      "signature": "NothingSeized()",
+      "cause": "Aave's liquidationCall returned no collateral, so there is nothing to sell and the loan cannot be repaid.",
+      "fix": "Check the close factor and the position. The transaction stops before any swap, so only gas is spent."
     },
     {
       "name": "NothingToRescue",
       "signature": "NothingToRescue()",
       "cause": "rescueETH was called with a zero amount or an amount above the contract's ETH balance.",
       "fix": "Read the contract's ETH balance and request a non-zero amount no larger than it."
+    },
+    {
+      "name": "PathNotAllowed",
+      "signature": "PathNotAllowed(bytes32)",
+      "cause": "The swap was about to run with a packed path whose keccak256 is not on allowedPath.",
+      "fix": "The owner sends setPathAllowed(path, true) for the exact bytes the keeper sends. The keeper must hash the same bytes it will put in the call."
+    },
+    {
+      "name": "Paused",
+      "signature": "Paused()",
+      "cause": "The contract is paused. It is checked at the front door and again inside the callback.",
+      "fix": "Find out why it was paused, then have the owner call setPaused(false)."
+    },
+    {
+      "name": "PoolKeyNotAllowed",
+      "signature": "PoolKeyNotAllowed(bytes32)",
+      "cause": "A Uniswap V4 leg's PoolKey hash is not on the owner's list.",
+      "fix": "Read the hash with v4KeyHash(leg) and have the owner send setAllowedV4Pool(hash, true)."
+    },
+    {
+      "name": "PoolNotAllowed",
+      "signature": "PoolNotAllowed(address)",
+      "cause": "A route named a Uniswap V3 pool, for a leg or for a flash loan, that the owner has not allowed.",
+      "fix": "The owner sends setAllowedPool(pool, true), or the planner picks a pool that is already allowed."
+    },
+    {
+      "name": "ProviderHasNoCode",
+      "signature": "ProviderHasNoCode(address)",
+      "cause": "A provider id named an address that holds no code on this chain.",
+      "fix": "Use a real provider address for this chain. A route to an address with no code would revert inside the provider call, not here."
+    },
+    {
+      "name": "ProviderMismatch",
+      "signature": "ProviderMismatch(uint8,address)",
+      "cause": "A route named an address for provider id 1, 2 or 3, which are immutable and cannot be re-pointed.",
+      "fix": "Leave providerAddress empty for Aave, Balancer and Morpho, or name the address the contract already holds."
+    },
+    {
+      "name": "ProviderNotEnabled",
+      "signature": "ProviderNotEnabled(uint8)",
+      "cause": "The request names a provider id that this chain did not enable in configureUniversal, or that the owner disabled.",
+      "fix": "Enable the family on this chain with setProviderEnabled(id, true), or configure the chain with configureUniversal if it never ran; otherwise pick a provider that exists on the chain."
+    },
+    {
+      "name": "Reentrancy",
+      "signature": "Reentrancy()",
+      "cause": "A guarded entry point was re-entered while the transient reentrancy lock was held, including a reentrant rescue attempt.",
+      "fix": "Finish the outer call without re-entering the contract; the lock clears when the outer call exits."
+    },
+    {
+      "name": "RepayShortfall",
+      "signature": "RepayShortfall(uint256,uint256)",
+      "cause": "Aave repaid less than the loan (the close factor), and the unspent part of the loan plus what the swap returned cannot cover the borrowed principal plus the flash fee.",
+      "fix": "The route under-delivered its own amountOutMinimum, or the flash loan was for more than the position would repay. Neither leaves a shortfall to the Vault: the call reverts and the loan unwinds."
+    },
+    {
+      "name": "SwapTargetNotAllowed",
+      "signature": "SwapTargetNotAllowed(address)",
+      "cause": "The swap target is not on swapTargetAllowed, most often because the owner revoked the router.",
+      "fix": "The owner sends setSwapTarget(router, true), or repairs the wiring. No liquidation can swap while it is revoked."
+    },
+    {
+      "name": "TargetNotAllowed",
+      "signature": "TargetNotAllowed(address)",
+      "cause": "The router or the V4 PoolManager is not an allowed target, most often because the owner revoked it.",
+      "fix": "The owner sends setSwapTarget(target, true), or repairs the wiring."
+    },
+    {
+      "name": "TooManyLegs",
+      "signature": "TooManyLegs(uint256)",
+      "cause": "The route has more than 4 legs.",
+      "fix": "Split the route or use a venue that reaches further in one hop."
+    },
+    {
+      "name": "TransferFailed",
+      "signature": "TransferFailed()",
+      "cause": "An ERC-20 transfer returned false: a blocklisted owner, a frozen token, or a token that is not a plain ERC-20.",
+      "fix": "Stop using that asset with this owner. A blocklist is lifted by the token's issuer, not by the keeper."
+    },
+    {
+      "name": "UnknownProvider",
+      "signature": "UnknownProvider(uint8)",
+      "cause": "The provider id is outside 1 to 18.",
+      "fix": "Use an id from 1 to 18 in the provider table in docs/LIQUIDATION.md."
+    },
+    {
+      "name": "UnsupportedHook",
+      "signature": "UnsupportedHook(address)",
+      "cause": "A Uniswap V4 leg named a pool with a hook.",
+      "fix": "Use a hookless pool: a hook can return a balance delta the route cannot price."
+    },
+    {
+      "name": "UnsupportedProvider",
+      "signature": "UnsupportedProvider(uint8)",
+      "cause": "A provider id outside the eighteen wired families was named by the route validation.",
+      "fix": "Use one of the eighteen wired provider ids; each listed lender has an entry call and a callback in docs/LIQUIDATION.md."
+    },
+    {
+      "name": "ZeroAddress",
+      "signature": "ZeroAddress()",
+      "cause": "The constructor received a zero owner, vault, pool, router or oracle, or rescueToken received to = 0.",
+      "fix": "Pass the real address. At deploy time this is fatal and cannot be repaired."
     }
   ],
   "numbers": {
@@ -1600,12 +3596,22 @@
     "buildCodeBytes": {
       "value": 7678,
       "unit": "bytes (runtime, current source at commit 30aec62)",
-      "source": "solc 0.8.26 optimizer 200 on current source at commit 30aec62: FlashLiquidator runtime is 7,678 bytes with keccak256 0xe2d1c0c3b0a82ba416cd785765f376ee3278f117dd33786990c8899ffabbe37c. Base v4 at block 69,192,819 is also 7,678 bytes but hashes to 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62, an older hash-only build, so equal size is not a source match."
+      "source": "solc 0.8.26 optimizer 200 on the v4 source at commit 30aec62: FlashLiquidator runtime is 7,678 bytes with keccak256 0xe2d1c0c3b0a82ba416cd785765f376ee3278f117dd33786990c8899ffabbe37c. Base v4 at block 69,192,819 is also 7,678 bytes but hashes to 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62, an older hash-only build, so equal size is not a source match."
+    },
+    "universalCodeBytes": {
+      "value": 19747,
+      "unit": "bytes (FlashLiquidator runtime)",
+      "source": "forge build --sizes on 2026-12-21, solc 0.8.26 optimizer 200: FlashLiquidator runtime 19,747 B (margin 4,829 B under EIP-170)"
+    },
+    "callbackModuleCodeBytes": {
+      "value": 23516,
+      "unit": "bytes (UniversalCallbacks runtime, deployed in the constructor)",
+      "source": "forge build --sizes on 2026-12-21: UniversalCallbacks runtime 23,516 B (margin 1,060 B under EIP-170); its bytecode is part of the FlashLiquidator init code"
     }
   },
   "swapPaths": [
     {
-      "label": "WETH → USDC, 0.05%",
+      "label": "WETH \u2192 USDC, 0.05%",
       "bytes": "0x42000000000000000000000000000000000000060001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913",
       "hash": "0x6a8ef389f23d2aced2c20a694ef03b44f647041e5a8f063816a72f35c4ac0c4c",
       "allowed": true,
@@ -1614,7 +3620,7 @@
       "block": 69255258
     },
     {
-      "label": "USDC → WETH, 0.05%",
+      "label": "USDC \u2192 WETH, 0.05%",
       "bytes": "0x833589fcd6edb6e08f4c7c32d4f71b54bda029130001f44200000000000000000000000000000000000006",
       "hash": "0x9038365004cf431a1e77cd9c36a62fb2d056fa3d0c19b94a047c082cc3b21d4d",
       "allowed": true,
@@ -1623,7 +3629,7 @@
       "block": 69255261
     },
     {
-      "label": "cbETH → WETH, 0.01%",
+      "label": "cbETH \u2192 WETH, 0.01%",
       "bytes": "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec220000644200000000000000000000000000000000000006",
       "hash": "0xe421e1f564e67583b2ae6baa2bb9c3d95c02d81ceebaf88003f40c1c828420b5",
       "allowed": true,
@@ -1632,7 +3638,7 @@
       "block": 69255266
     },
     {
-      "label": "cbETH → WETH, 0.05%",
+      "label": "cbETH \u2192 WETH, 0.05%",
       "bytes": "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec220001f44200000000000000000000000000000000000006",
       "hash": "0x719ae1f582e344f37f3bc3d36ca7390e5d4ba43ee7e8c20741f87d4dac3a26c8",
       "allowed": true,
@@ -1641,7 +3647,7 @@
       "block": 69255272
     },
     {
-      "label": "USDbC → WETH, 0.05%",
+      "label": "USDbC \u2192 WETH, 0.05%",
       "mainnet": "dropped: USDbC is not a reserve on chain 1, so this path is Base only and must not be added as a mainnet path",
       "bytes": "0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca0001f44200000000000000000000000000000000000006",
       "hash": "0x9d22cd4d37f19a7f688a16a24db25b44e872236de074f470e987fddaf1ca8f02",
@@ -1651,7 +3657,7 @@
       "block": 69255275
     },
     {
-      "label": "wstETH → WETH, 0.01%",
+      "label": "wstETH \u2192 WETH, 0.01%",
       "bytes": "0xc1cba3fcea344f92d9239c08c0568f6f2f0ee4520000644200000000000000000000000000000000000006",
       "hash": "0xf184291e835b993c3ea75f30e4492584a0a56cd4ba93f34b8e55ce7aea7e9d40",
       "allowed": true,
@@ -1660,7 +3666,7 @@
       "block": 69255280
     },
     {
-      "label": "weETH → WETH, 0.01%",
+      "label": "weETH \u2192 WETH, 0.01%",
       "bytes": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a0000644200000000000000000000000000000000000006",
       "hash": "0x4d572479588f352d933ade147839ec372925a789caf9f98244422a5c2aa543c8",
       "allowed": true,
@@ -1669,7 +3675,7 @@
       "block": 69255285
     },
     {
-      "label": "weETH → WETH, 0.05%",
+      "label": "weETH \u2192 WETH, 0.05%",
       "bytes": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a0001f44200000000000000000000000000000000000006",
       "hash": "0x36c38ebdebea725763ce10aae9c5090dfa381311a0af19d502eec7e6b8d1702a",
       "allowed": false,
@@ -1679,7 +3685,7 @@
       "mainnet": "not allowed at mainnet block 26,666,174 (docs/profit/weeth-pool-selector-2026-12-19.md); owner setPathAllowed(0xcd5fe23c..., true) is pending. Built and selected only when WEETH_DEEPER_POOL is on and the per-account net rule picks it."
     },
     {
-      "label": "cbBTC → WETH, 0.05%",
+      "label": "cbBTC \u2192 WETH, 0.05%",
       "bytes": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf0001f44200000000000000000000000000000000000006",
       "hash": "0xb08067bb0623bc8adc47590cf8c52ae3b73a522fdd64c1bccd53e012eff15dc9",
       "allowed": true,
@@ -1688,7 +3694,7 @@
       "block": 69255289
     },
     {
-      "label": "cbBTC → WETH, 0.3%",
+      "label": "cbBTC \u2192 WETH, 0.3%",
       "bytes": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf000bb84200000000000000000000000000000000000006",
       "hash": "0xfd390cd15ceb89ea7328fa8959afd6168297df1762913fb908566ecdb5223270",
       "allowed": true,
@@ -1697,7 +3703,7 @@
       "block": 69255293
     },
     {
-      "label": "cbBTC → WETH, 1%",
+      "label": "cbBTC \u2192 WETH, 1%",
       "bytes": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf0027104200000000000000000000000000000000000006",
       "hash": "0x3af653323fba4ea3417bccded7c04eddf2cc2594b73c19463db92b219b091e92",
       "allowed": true,
@@ -1706,7 +3712,7 @@
       "block": 69255296
     },
     {
-      "label": "cbBTC → USDC, 0.05%",
+      "label": "cbBTC \u2192 USDC, 0.05%",
       "bytes": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf0001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913",
       "hash": "0x6b3ef0a19baaa87bd17512d4db1863ee90a249a389a99a2de4e8d9a143d82b36",
       "allowed": true,
@@ -1715,7 +3721,7 @@
       "block": 69255299
     },
     {
-      "label": "cbBTC → USDC, 0.3%",
+      "label": "cbBTC \u2192 USDC, 0.3%",
       "bytes": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf000bb8833589fcd6edb6e08f4c7c32d4f71b54bda02913",
       "hash": "0xe446a273ba45ccf679dcc3273b199006699ee2dfd4735018c30b98218aea9f44",
       "allowed": true,
@@ -1724,7 +3730,7 @@
       "block": 69255304
     },
     {
-      "label": "EURC → USDC, 0.05%",
+      "label": "EURC \u2192 USDC, 0.05%",
       "bytes": "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb420001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913",
       "hash": "0x13fc78c7b5f5bdb5bdb0162b92847c27f29818f92b138ea976c034d43abe0c79",
       "allowed": true,
@@ -1733,7 +3739,7 @@
       "block": 69255308
     },
     {
-      "label": "AAVE → WETH, 0.3%",
+      "label": "AAVE \u2192 WETH, 0.3%",
       "bytes": "0x63706e401c06ac8513145b7687a14804d17f814b000bb84200000000000000000000000000000000000006",
       "hash": "0x6cb76a9cf6fcbd9a2314ab994beb518798ed4e395640431c9fd126cd4d531f5b",
       "allowed": true,
@@ -1742,7 +3748,7 @@
       "block": 69255313
     },
     {
-      "label": "tBTC → cbBTC 0.01% → USDC 0.05%",
+      "label": "tBTC \u2192 cbBTC 0.01% \u2192 USDC 0.05%",
       "bytes": "0x236aa50979d5f3de3bd1eeb40e81137f22ab794b000064cbb7c0000ab88b473b1f5afd9ef808440eed33bf0001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913",
       "hash": "0xe4129447d63feae881d6f4e95b909a33ce6582f9f3799bba4db6bd108df5101d",
       "allowed": true,
@@ -1751,7 +3757,7 @@
       "block": 69255318
     },
     {
-      "label": "tBTC → cbBTC 0.01% → WETH 0.05%",
+      "label": "tBTC \u2192 cbBTC 0.01% \u2192 WETH 0.05%",
       "bytes": "0x236aa50979d5f3de3bd1eeb40e81137f22ab794b000064cbb7c0000ab88b473b1f5afd9ef808440eed33bf0001f44200000000000000000000000000000000000006",
       "hash": "0xb115d7f87836897322d2f2c57b9859c2223f152a321e5d7a4bccd32e1a024613",
       "allowed": true,
@@ -1791,7 +3797,7 @@
     },
     {
       "address": "0x498581fF718922c3f8e6A244956aF099B2652b2b",
-      "why": "Uniswap V4 PoolManager on Base, named in the same survey. Not reachable from contract 0x1d8030e6… or its RouteExecutor."
+      "why": "Uniswap V4 PoolManager on Base, named in the same survey. Not reachable from contract 0x1d8030e6\u2026 or its RouteExecutor."
     },
     {
       "address": "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a",
@@ -1971,7 +3977,7 @@
     },
     {
       "address": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
-      "why": "Aave V3 Pool on Ethereum mainnet (chain 1), named in docs/MAINNET-DEPLOY.md. Identified on 2026-12-13 by getReservesList() including USDC 0xA0b86991…b48; the deploy entry in src/chains.ts names it, and npm run verify:chains re-reads it."
+      "why": "Aave V3 Pool on Ethereum mainnet (chain 1), named in docs/MAINNET-DEPLOY.md. Identified on 2026-12-13 by getReservesList() including USDC 0xA0b86991\u2026b48; the deploy entry in src/chains.ts names it, and npm run verify:chains re-reads it."
     },
     {
       "address": "0x54586bE62E3c3580375aE3723C145253060Ca0C2",
@@ -2016,6 +4022,30 @@
     {
       "address": "0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa",
       "why": "The FlashLiquidator on Ethereum mainnet: deployed 2026-12-13 at block 26,624,213 from this tree, 7,678 bytes. owner() = 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a; operator() = 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f after the 2026-12-16 owner rotation (tx 0xd7aa7d01ef7e26aa02c3c3743e1a1138f58191420f513fda3865ddfc1b1dc2c5; the deploy row recorded the same address, and the pre-rotation operator was 0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0); and pool(), router(), vault() and oracle() are the four mainnet addresses above. It is the FLASH_LIQUIDATOR the keeper loads on chain 1."
+    },
+    {
+      "address": "0x31837899Aa8e17a5EF802A17e86149216545D076",
+      "why": "Live Arbitrum One RouteExecutor (the older 4-argument contract, replaced at the next universal deploy): docs/audit/contract-audit-2026-12-20.md:44; code read 13,436 B at Arbitrum block 535,337,098, 2026-12-21T10:48:02Z."
+    },
+    {
+      "address": "0x6c247b1F6182318877311737BaC0844bAa518F5e",
+      "why": "Arbitrum One Morpho Blue candidate from the live Arbitrum RouteExecutor constructor input (docs/audit/contract-verify-plan-2026-12-20.md:142-143); code read 15,582 B at block 535,337,098, 2026-12-21T10:48:02Z; a candidate, confirm before deploy."
+    },
+    {
+      "address": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+      "why": "Ethereum mainnet Uniswap V4 PoolManager in config/chains/ethereum.json; code read 24,009 B at block 26,678,256, 2026-12-21T10:47:52Z."
+    },
+    {
+      "address": "0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32",
+      "why": "Arbitrum One Uniswap V4 PoolManager candidate from the live Arbitrum RouteExecutor constructor input (docs/audit/contract-verify-plan-2026-12-20.md:142-143); code read 24,009 B at block 535,337,098, 2026-12-21T10:48:02Z; candidate, confirm before deploy."
+    },
+    {
+      "address": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640",
+      "why": "Ethereum mainnet Uniswap V3 WETH/USDC 0.05% pool in config/chains/ethereum.json; existence read via the V3 factory at block 26,678,256, 2026-12-21T10:47:52Z."
+    },
+    {
+      "address": "0xC6962004f452bE9203591991D15f6b388e09E8D0",
+      "why": "Arbitrum One Uniswap V3 WETH/USDC 0.05% pool in config/chains/arbitrum.json (also provider id 4 there); code read 22,142 B at block 535,337,098, 2026-12-21T10:48:02Z."
     }
   ],
   "docClaims": [
@@ -2211,8 +4241,8 @@
     {
       "id": 10,
       "family": "dYdX Solo Margin",
-      "entry": "operate(Info[] accounts, ActionArgs[] actions) — refused before any call",
-      "callback": "callFunction(address sender, Info accountInfo, bytes data) — not implemented, because the family is refused",
+      "entry": "operate(Info[] accounts, ActionArgs[] actions) \u2014 refused before any call",
+      "callback": "callFunction(address sender, Info accountInfo, bytes data) \u2014 not implemented, because the family is refused",
       "fee": "not applicable: the family is refused with UnsupportedProvider",
       "repayment": "not applicable",
       "auth": "refused at execute(): UnsupportedProvider(10)",
@@ -2231,239 +4261,100 @@
       "base": {
         "notOnBase": "Maker DssFlash is Ethereum-only and has no Base deployment. No address was invented for it."
       }
-    }
-  ],
-  "providerErrors": [
-    {
-      "name": "AboveTradeCap",
-      "signature": "AboveTradeCap(uint256,uint256)",
-      "cause": "The route borrows more than maxLoan[asset], the owner-set per-trade cap.",
-      "fix": "Lower the amount, or have the owner raise maxLoan for that asset. The cap exists so the operator key cannot borrow a provider's whole balance."
     },
     {
-      "name": "AmountAboveProviderSize",
-      "signature": "AmountAboveProviderSize(uint256,uint256)",
-      "cause": "The requested amount is larger than the provider's own balance of the asset at execution time.",
-      "fix": "Lower the amount, or pick a provider that holds more. The check runs before the loan is requested."
+      "id": 12,
+      "family": "Aave V3 batch",
+      "entry": "flashLoan(receiverAddress, assets, amounts, interestRateModes, onBehalfOf, params, referralCode)",
+      "callback": "executeOperation(address[] assets, uint256[] amounts, uint256[] premiums, address initiator, bytes params)",
+      "fee": "premium, quoted by the pool in the callback. 0.05% on the mainnet Pool at block 26,678,256; it is a pool setting, not a constant.",
+      "repayment": "pulled: the pool takes amount + premium with transferFrom after the callback returns. The contract approves exactly that and revokes it when the loan call returns.",
+      "auth": "msg.sender == pool AND initiator == address(this) AND amounts[0] == route.amount AND the route hash",
+      "base": {
+        "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+        "codeBytes": 1933
+      },
+      "note": "The same Pool as id 1: the batch entry point is a second way to borrow the same liquidity. Read on Base at block 73,298,514 on 2026-12-21."
     },
     {
-      "name": "ApproveFailed",
-      "signature": "ApproveFailed()",
-      "cause": "The token's approve call returned false or reverted.",
-      "fix": "Check the token: a token with a non-standard approve cannot be repaid through the allowance path. Use a balance-checking provider, or set the allowance yourself."
+      "id": 13,
+      "family": "Balancer V3 Vault",
+      "entry": "unlock(bytes data)",
+      "callback": "onBalancerV3FlashLoan(bytes data)",
+      "fee": "none on the flash loan itself; the Vault settles its own accounting.",
+      "repayment": "pushed: the contract transfers the borrowed amount back to the Vault before returning from unlock.",
+      "auth": "msg.sender == vault AND the route hash AND the flash tag in the unlock data",
+      "base": {
+        "address": "0xbA1333333333a1BA1108E8412f11850A5C319bA9",
+        "codeBytes": 24538
+      },
+      "note": "Read on Base at block 73,298,514 on 2026-12-21."
     },
     {
-      "name": "AssetNotOffered",
-      "signature": "AssetNotOffered(address)",
-      "cause": "The provider holds none of the asset, or a Uniswap pool does not contain it.",
-      "fix": "Borrow a different asset, or name a pool that holds this one."
+      "id": 14,
+      "family": "Uniswap V4 PoolManager",
+      "entry": "unlock(bytes data)",
+      "callback": "unlockCallback(bytes data)",
+      "fee": "none: V4 flash accounting charges nothing for the unlock.",
+      "repayment": "settled: take the asset, sync, and settle the principal so every delta nets to zero before the unlock returns.",
+      "auth": "msg.sender == poolManager AND the route hash AND the flash tag in the unlock data",
+      "base": {
+        "address": "0x498581fF718922c3f8e6A244956aF099B2652b2b",
+        "codeBytes": 24009
+      },
+      "note": "The same PoolManager that carries V4 swap legs. Read on Base at block 73,298,514 on 2026-12-21."
     },
     {
-      "name": "BadBps",
-      "signature": "BadBps()",
-      "cause": "A floor above 10000 bps was passed.",
-      "fix": "Pass a value from 0 to 10000."
+      "id": 15,
+      "family": "PancakeSwap V2 pair",
+      "entry": "swap(amount0Out, amount1Out, to, data)",
+      "callback": "pancakeCall(address sender, uint256 amount0, uint256 amount1, bytes data)",
+      "fee": "0.25% default (25 bps) unless the owner records v2FeeBps for the pair.",
+      "repayment": "checked: the pair checks its k after the callback; the contract transfers principal plus fee inside the callback.",
+      "auth": "msg.sender == activeProvider AND provider == 15 AND sender == address(this) AND the route hash",
+      "base": {
+        "notOnBase": "No PancakeSwap V2 pair on Base this tree can name; the Base read at block 73,298,514 on 2026-12-21 found none. None was invented."
+      },
+      "note": "Wired on Ethereum mainnet; enable it on a chain only after recording the pair in config/chains."
     },
     {
-      "name": "BadDecimals",
-      "signature": "BadDecimals()",
-      "cause": "The token did not answer decimals(), or answered above 36.",
-      "fix": "Only tokens with a sane decimals() can be priced. Name a different asset."
+      "id": 16,
+      "family": "PancakeSwap V3 pool",
+      "entry": "flash(recipient, amount0, amount1, data)",
+      "callback": "pancakeV3FlashCallback(uint256 fee0, uint256 fee1, bytes data)",
+      "fee": "the pool fee tier set by the pool (not a constant).",
+      "repayment": "pushed: the contract transfers principal plus fee0 and fee1 to the pool before the callback returns.",
+      "auth": "msg.sender == activeProvider AND provider == 16 AND the route hash",
+      "base": {
+        "notOnBase": "No PancakeSwap V3 pool on Base this tree can name; the Base read at block 73,298,514 on 2026-12-21 found none. None was invented."
+      },
+      "note": "Wired on Ethereum mainnet; enable it per chain once the pool is in config/chains."
     },
     {
-      "name": "BadLegs",
-      "signature": "BadLegs(uint256)",
-      "cause": "A leg in the route is broken: wrong tokenIn, the same token twice on one leg, a leg kind the contract does not know, or a leg that produced nothing.",
-      "fix": "Rebuild the route: each leg must take the previous leg's output and the last leg must return the borrowed asset."
+      "id": 17,
+      "family": "DODO pool",
+      "entry": "flashLoan(uint256 baseAmount, uint256 quoteAmount, address assetTo, bytes data)",
+      "callback": "DVMFlashLoanCall(address sender, uint256 baseAmount, uint256 quoteAmount, bytes data)",
+      "fee": "the pool state fee (pool-specific, not a constant).",
+      "repayment": "pushed: the contract transfers the borrowed base or quote amount back before the callback returns.",
+      "auth": "msg.sender == activeProvider AND provider == 17 AND sender == address(this) AND the route hash",
+      "base": {
+        "notOnBase": "No DODO pool on Base this tree can name; the Base read at block 73,298,514 on 2026-12-21 found none. None was invented."
+      },
+      "note": "Wired on Ethereum mainnet; enable it per chain once the pool is in config/chains."
     },
     {
-      "name": "BadPool",
-      "signature": "BadPool(address)",
-      "cause": "A V3 leg named a pool that the factory does not return for that pair and fee.",
-      "fix": "Use the pool address the factory returns, not a pool address from memory."
-    },
-    {
-      "name": "BadPrice",
-      "signature": "BadPrice()",
-      "cause": "The oracle returned 0 for the asset.",
-      "fix": "Borrow an asset the oracle prices. A zero price would make the profit floor meaningless."
-    },
-    {
-      "name": "BadRoles",
-      "signature": "BadRoles()",
-      "cause": "The constructor got the same address for owner and operator.",
-      "fix": "Use two keys. One key in both roles means a stolen keeper key also owns the contract."
-    },
-    {
-      "name": "BadRoute",
-      "signature": "BadRoute()",
-      "cause": "The route does not end in the borrowed asset, the provider returned a different amount than the route named, or a callback's data does not match the route.",
-      "fix": "Rebuild the route so it starts and ends in the borrowed asset, and pass the same amount the provider returns."
-    },
-    {
-      "name": "BadV2Fee",
-      "signature": "BadV2Fee(uint16)",
-      "cause": "A Uniswap V2 pair has no recorded fee, or the fee passed to the setter is 0 or above 1000 bps.",
-      "fix": "Have the owner call setV2Fee with the pair's real fee before planning a route through it."
-    },
-    {
-      "name": "CapUnset",
-      "signature": "CapUnset(address)",
-      "cause": "No per-trade cap has been set for the asset, so every route for it is refused.",
-      "fix": "Have the owner call setMaxLoan(asset, cap) before planning a route. Zero is not a cap of zero; it is 'not set'."
-    },
-    {
-      "name": "DeadlineExpired",
-      "signature": "DeadlineExpired()",
-      "cause": "block.timestamp is past the route's deadline.",
-      "fix": "Build a fresh route. A route has the life the keeper gives it, usually 120 seconds."
-    },
-    {
-      "name": "DynamicFeeUnsupported",
-      "signature": "DynamicFeeUnsupported(uint24)",
-      "cause": "A Uniswap V4 leg named a dynamic-fee pool, or a V3 leg used a fee tier that is not one of 100, 500, 3000, 10000.",
-      "fix": "Use a fixed fee tier. A dynamic fee cannot be priced before execution, so it cannot be checked against the floor."
-    },
-    {
-      "name": "NotInitialised",
-      "signature": "NotInitialised()",
-      "cause": "The contract was used before its wiring was set.",
-      "fix": "Deploy with every constructor argument set; this is a deploy-time fault, not a runtime one."
-    },
-    {
-      "name": "NotOperator",
-      "signature": "NotOperator()",
-      "cause": "execute() was called by an address that is neither the owner nor the operator.",
-      "fix": "Call from the owner or the operator key. The operator can trade; it cannot change the floor or the pause."
-    },
-    {
-      "name": "NotOwner",
-      "signature": "NotOwner()",
-      "cause": "An owner-only function was called by another address.",
-      "fix": "Call from the address owner() returns."
-    },
-    {
-      "name": "NotPending",
-      "signature": "NotPending()",
-      "cause": "A callback arrived without the route hash this contract set, or an initiator that is not this contract.",
-      "fix": "Call execute(). A flash loan somebody else started to this contract cannot drive a callback."
-    },
-    {
-      "name": "NotProfitable",
-      "signature": "NotProfitable(uint256,uint256)",
-      "cause": "After the legs the balance is below the borrowed amount plus the fee plus the floor. The numbers are (available, required).",
-      "fix": "Raise the slippage allowance, use a deeper route, or have the owner lower the floor. A fee that rose between quote and execution lands here too."
-    },
-    {
-      "name": "NotProvider",
-      "signature": "NotProvider(address)",
-      "cause": "A callback was entered by an address that is not the provider of the route in flight.",
-      "fix": "Call execute(). The callback is not an entry point, and the address allowed in is cleared when the route ends."
-    },
-    {
-      "name": "Paused",
-      "signature": "Paused()",
-      "cause": "The contract is paused. It is checked at the front door and again inside the callback.",
-      "fix": "Find out why it was paused, then have the owner unpause."
-    },
-    {
-      "name": "ProviderHasNoCode",
-      "signature": "ProviderHasNoCode(address)",
-      "cause": "A provider id named an address that holds no code on this chain.",
-      "fix": "Use a real provider address for this chain. A route to an address with no code would revert inside the provider call, not here."
-    },
-    {
-      "name": "ProviderMismatch",
-      "signature": "ProviderMismatch(uint8,address)",
-      "cause": "A route named an address for provider id 1, 2 or 3, which are immutable and cannot be re-pointed.",
-      "fix": "Leave providerAddress empty for Aave, Balancer and Morpho, or name the address the contract already holds."
-    },
-    {
-      "name": "TooManyLegs",
-      "signature": "TooManyLegs(uint256)",
-      "cause": "The route has more than 4 legs.",
-      "fix": "Split the route or use a venue that reaches further in one hop."
-    },
-    {
-      "name": "TransferFailed",
-      "signature": "TransferFailed()",
-      "cause": "The token's transfer call returned false or reverted.",
-      "fix": "Check the token's balance and behaviour: a fee-on-transfer token cannot repay exactly."
-    },
-    {
-      "name": "UnknownProvider",
-      "signature": "UnknownProvider(uint8)",
-      "cause": "The provider id is outside 1 to 18.",
-      "fix": "Use an id from 1 to 18 in the provider table in docs/LIQUIDATION.md."
-    },
-    {
-      "name": "UnsupportedHook",
-      "signature": "UnsupportedHook(address)",
-      "cause": "A Uniswap V4 leg named a pool with a hook.",
-      "fix": "Use a hookless pool: a hook can return a balance delta the route cannot price."
-    },
-    {
-      "name": "UnsupportedProvider",
-      "signature": "UnsupportedProvider(uint8)",
-      "cause": "A provider id outside the eighteen wired families was named by the route validation.",
-      "fix": "Use one of the eighteen wired provider ids; each listed lender has an entry call and a callback in docs/LIQUIDATION.md."
-    },
-    {
-      "name": "EthTransferFailed",
-      "signature": "EthTransferFailed()",
-      "cause": "The native ETH transfer in rescueETH returned false.",
-      "fix": "Use a recipient that accepts ETH, or check the recipient contract's receive function."
-    },
-    {
-      "name": "GasCapUnset",
-      "signature": "GasCapUnset()",
-      "cause": "No maxGasPrice cap is set, so the route or liquidation is refused before any loan is requested.",
-      "fix": "The owner sets a non-zero cap with setMaxGasPrice."
-    },
-    {
-      "name": "GasPriceAboveCap",
-      "signature": "GasPriceAboveCap(uint256,uint256)",
-      "cause": "tx.gasprice is above the configured maxGasPrice cap.",
-      "fix": "Wait for a lower gas price or have the owner raise the cap with setMaxGasPrice."
-    },
-    {
-      "name": "NotSelf",
-      "signature": "NotSelf()",
-      "cause": "The public event helper emitLiquidated or emitRouteExecuted was called by an address other than the contract itself.",
-      "fix": "Call the normal entry point; the contract emits the settlement event through its guarded self-call after profit is computed."
-    },
-    {
-      "name": "NothingToRescue",
-      "signature": "NothingToRescue()",
-      "cause": "rescueETH was called with a zero amount or an amount above the contract's ETH balance.",
-      "fix": "Read the contract's ETH balance and request a non-zero amount no larger than it."
-    },
-    {
-      "name": "Reentrancy",
-      "signature": "Reentrancy()",
-      "cause": "A guarded entry point was re-entered while the transient reentrancy lock was held, including a reentrant rescue attempt.",
-      "fix": "Finish the outer call without re-entering the contract; the lock clears when the outer call exits."
-    },
-    {
-      "name": "ZeroAddress",
-      "signature": "ZeroAddress()",
-      "cause": "A constructor argument, target or required address was the zero address.",
-      "fix": "Pass the real address."
-    },
-    {
-      "signature": "PoolNotAllowed(address)",
-      "cause": "A route named a Uniswap V3 pool, for a leg or for a flash loan, that the owner has not allowed.",
-      "fix": "The owner sends setAllowedPool(pool, true), or the planner picks a pool that is already allowed."
-    },
-    {
-      "signature": "PoolKeyNotAllowed(bytes32)",
-      "cause": "A Uniswap V4 leg's PoolKey hash is not on the owner's list.",
-      "fix": "Read the hash with v4KeyHash(leg) and have the owner send setAllowedV4Pool(hash, true)."
-    },
-    {
-      "signature": "TargetNotAllowed(address)",
-      "cause": "The router or the V4 PoolManager is not an allowed target, most often because the owner revoked it.",
-      "fix": "The owner sends setSwapTarget(target, true), or repairs the wiring."
+      "id": 18,
+      "family": "Fluid (Instadapp)",
+      "entry": "flashLoan(address token, uint256 amount, bytes data)",
+      "callback": "executeOperation(address token, uint256 amount, uint256 premium, address initiator, bytes params)",
+      "fee": "the aggregator quotes the fee in the callback (0 today).",
+      "repayment": "settled: the contract transfers amount + premium to the aggregator at settlement.",
+      "auth": "msg.sender == activeProvider AND provider == 18 AND the route hash",
+      "base": {
+        "notOnBase": "No Fluid / Instadapp aggregator address on Base this tree can name; the Base read at block 73,298,514 on 2026-12-21 found none. None was invented."
+      },
+      "note": "Size check is skipped for this family: the aggregator holds no tokens of its own and borrows from its routes."
     }
   ],
   "recordedClaims": [

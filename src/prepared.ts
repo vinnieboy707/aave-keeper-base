@@ -118,9 +118,21 @@ export function liquidateParams(opp: Opportunity, swapPath: Hex, deadline: bigin
   };
 }
 
+/** Positional arguments for `FlashLiquidator.liquidate`, in ABI order. */
+export function liquidateArgs(params: LiquidateParams) {
+  return [
+    params.collateralAsset,
+    params.debtAsset,
+    params.user,
+    params.debtToCover,
+    params.swapPath,
+    params.deadline,
+  ] as const;
+}
+
 /** Calldata for FlashLiquidator.liquidate. Pure: the tests decode it back. */
 export function liquidateData(params: LiquidateParams): Hex {
-  return encodeFunctionData({ abi: flashLiquidatorAbi, functionName: 'liquidate', args: [params] });
+  return encodeFunctionData({ abi: flashLiquidatorAbi, functionName: 'liquidate', args: [liquidateArgs(params)] });
 }
 
 /**

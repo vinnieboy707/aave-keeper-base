@@ -343,9 +343,26 @@ describe('the rotation script reads no operator key', () => {
     }
   });
 
+  it('the plan-only scripts name owner calls but hold no signer at all', () => {
+    // They are excluded from the owner-only list above for this reason: neither can
+    // sign an owner call. deploy.ts signs only the deploy with the deployer key;
+    // deploy-universal.ts signs nothing and reads no key.
+    const deployUniversal = readFileSync('scripts/deploy-universal.ts', 'utf8');
+    for (const banned of ['resolveOwnerSigner(', 'resolveSigner(', 'privateKeyToAccount', 'OWNER_KEY', 'PRIVATE_KEY', 'DEPLOY_KEY']) {
+      assert.equal(deployUniversal.includes(banned), false, `scripts/deploy-universal.ts contains ${banned}`);
+    }
+    const deploy = readFileSync('scripts/deploy.ts', 'utf8');
+    assert.equal(deploy.includes('resolveOwnerSigner('), false, 'deploy.ts signs with the deployer key, not the owner resolver');
+  });
+
   it('lists every owner-only script, and every one of them uses the owner resolver', () => {
     const files = readdirSync('scripts').filter((name) => name.endsWith('.ts'));
+    // `deploy.ts` passes the owner to the constructor and prints the follow-up owner
+    // calls in its post-deploy message; it signs with the deployer key, never the
+    // owner key. `deploy-universal.ts` prints the plan only and signs nothing.
+    const planOnly = new Set(['deploy.ts', 'deploy-universal.ts']);
     const ownerOnly = files.filter((name) => {
+      if (planOnly.has(name)) return false;
       const source = readFileSync(`scripts/${name}`, 'utf8');
       return /setPathAllowed|transferOwnership|setOperator\(|setMinProfitBps|rescueToken/.test(source);
     });

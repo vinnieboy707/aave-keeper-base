@@ -66,7 +66,7 @@
       "path": "contracts/FlashLiquidator.sol",
       "tier": 0,
       "kind": "contract",
-      "role": "Balancer V2 flash-funded Aave V3 liquidation with separated duties: the owner and operator are constructor arguments (a zero owner or one key in both roles is refused), the flash-loan callback is bound to the call that requested it, the owner receives profit under an oracle-priced floor the caller cannot lower, both approvals are revoked after use, a revocable hot operator can liquidate but not redirect, and the owner controls the pause and dust rescue. Also carries RouteExecutor: eleven flash-loan families (Aave, Balancer, Morpho, a Uniswap V3 pool, Compound Comet, Euler, Spark, a Uniswap V2 pair, Equalizer, Solo, DssFlash) through one entry point and one callback per family, each with its own sender check, a one-shot route hash, a provider-code check, a size check and up to four V3/V4 legs.",
+      "role": "The one universal contract source: Aave V3 liquidation plus the 18-family flash-loan router plus the swap route, one bytecode on every supported EVM chain. FlashLiquidator holds the front door (constructor with the cold owner and hot operator, one-time configureUniversal, legacy liquidate, universal liquidateRoute with V3/V4 legs, execute, caps, gas cap, pause on every entry, rescue while paused, reentrancy lock, profit only to the immutable owner) and inherits UniversalLiquidatorBase; its constructor deploys UniversalCallbacks, a delegatecall module for EIP-170 that holds the 18-way borrow dispatcher, the 17 provider callbacks and the V4 unlockCallback. RouteExecutorBase, RouteCallbacks and RouteExecutor are retired.",
       "harm": "A faulty callback spends borrowed funds, skips repayment, or pays profit to the wrong address; a permissionless Balancer flash loan lets a third party drive the callback unless it is bound to liquidate; a stolen operator key can waste gas but must not be able to route the bonus away from the owner.",
       "tested": "contracts/test/FlashLiquidator.t.sol (unit) and .fork.t.sol; RouteExecutor.fork.t.sol and RouteExecutorProviders{,fork}.t.sol (the latter pair not yet run: no forge on this host): 16 fork tests against live Base Aave, Balancer, Morpho and V4 PoolManager.",
       "gaps": "No fork test of a full liquidation against a live unhealthy position: the close-factor branch is fork-proven with a real Vault loan and a Pool stub, because the live Pool has no liquidatable position to hand a test. The fork suite needs FORK_RPC_URL and an archive-capable endpoint."
@@ -1010,7 +1010,7 @@
       "path": "scripts/strict-check.mjs",
       "tier": 3,
       "kind": "tooling",
-      "role": "Enforces strictness.json against the source inside npm run verify — catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
+      "role": "Enforces strictness.json against the source inside npm run verify \u2014 catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
     },
     {
       "path": "scripts/supabase-sync.ts",
@@ -1423,7 +1423,7 @@
       "tier": 2,
       "kind": "code",
       "role": "Reads every pool reserve balance for an address through getReservesList.",
-      "harm": "A funding report that hides tokens — the INC-001 class of error.",
+      "harm": "A funding report that hides tokens \u2014 the INC-001 class of error.",
       "gaps": "Needs an RPC; only its report side is covered, by the balance CLI test."
     },
     {
@@ -4183,6 +4183,57 @@
       "harm": "A mistaken send or a printed key; the script issues GET only and prints the client result or a FAILED line with its named code.",
       "tested": "Covered indirectly by tests/oneinch.test.ts through src/oneinch.ts; the CLI itself is not spawned by a test.",
       "gaps": "No live keyed call runs in this workspace; the CLI needs ONEINCH_API before it can run."
+    },
+    {
+      "path": "scripts/chains-config-check.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Gate for config/chains/{ethereum,base,arbitrum}.json: every value sourced, every address EIP-55 checksummed, owner and operator equal the spec, addresses equal src/chains.ts, provider ids 1 to 18 match their code evidence, caps equal the oracle-priced USD formula, swap fee 500. Offline; writes nothing."
+    },
+    {
+      "path": "scripts/deploy-universal.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Prepare-only deploy plan for the universal FlashLiquidator: reads the chain config, artifact and spec, refuses on any missing guard input, prints the constructor call, the ordered owner setup calls, explorer verification and the readiness re-run. Reads no key, signs nothing, sends nothing, calls no RPC."
+    },
+    {
+      "path": "tests/chains-config.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "scripts/chains-config-check.ts",
+        "src/spec.ts"
+      ],
+      "role": "Proves the chain config gate passes the three real files and refuses each bad input: wrong chain id, another chain's pool, router or WETH, wrong owner or operator, non-10 bps floor, bad fee, empty or duplicate provider ids, enabled provider without code, switched-on candidate, wrong cap value, unexisting pool, unchecksummed address, empty source, missing or stray file."
+    },
+    {
+      "path": "tests/deploy-universal.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "scripts/deploy-universal.ts",
+        "scripts/chains-config-check.ts",
+        "src/spec.ts"
+      ],
+      "role": "Proves the prepare-only deploy plan prints the ordered owner calls and the 16 built paths, accepts candidates only with --accept-candidates, and refuses when a guard input is missing: config file, artifact, a named function, the 7-argument constructor, bytecode, spec paths, caps, providers, constructor addresses."
+    },
+    {
+      "path": "contracts/test/UniversalLiquidation.t.sol",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "contracts/FlashLiquidator.sol"
+      ],
+      "role": "35-test offline suite for the universal contract: legacy liquidate and liquidateRoute and execute, Balancer V2 and Aave loans, V3 and V4 legs, 10 bps and minProfit floors, RepayShortfall, caps, gas cap, deadline, pause on every entry, rescue while paused, reentrancy lock, provider gating, configure-once and settings rules, callback authentication, size margin."
+    },
+    {
+      "path": "contracts/test/UniversalLiquidation.fork.t.sol",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "contracts/FlashLiquidator.sol"
+      ],
+      "role": "Mainnet fork proof for the universal contract: real Balancer V2 flash loan funds a mock Aave pool liquidation, the real Uniswap V3 USDC/WETH 0.05% pool swaps via SwapRouter02, and profit reaches the cold owner."
     }
   ]
 }

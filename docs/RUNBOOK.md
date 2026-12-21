@@ -696,13 +696,13 @@ one — the loop only guarantees it is written down where the next session looks
 The docs gate requires every `package.json` script name to appear in this runbook:
 
 `activate`, `allow:paths`, `analyze:live`, `bid`, `check:agent-rules`, `check:caps`,
-`check:config`, `check:constants`, `check:contract-address`, `check:contracts`,
+`check:chains`, `check:config`, `check:constants`, `check:contract-address`, `check:contracts`,
 `check:commands`, `check:controls`, `check:docs`, `check:fleet`, `check:index`, `check:liquidation`, `check:rule-tests`, `check:secrets`, `check:status`,
 `check:spec`, `check:strict`, `check:workflows`, `competition:mainnet`, `compile:contract`,
 `controls:sync`, `criticality:sync`, `crossing:eta`, `device:report`, `docs:gen`, `env:init`, `executor`, `feed`, `price:shock`,
 `fork:mainnet`, `guide`, `headstart:go`, `history:indicators`, `integrity:sync`, `keeper:alive`, `keeper:command`, `layout:sync`,
 `ledger:open`, `ledger:verify`, `lint:eslint`, `lint`, `make:trade`, `measure:base-venues`, `policy:check`, `pools`, `pretest`,
-`reconcile`, `replay`, `repair`, `rescue:tokens`, `rpc:check`, `sanctions:refresh`, `scout:mainnet`, `deploy:gate`, `deploy:contract`,
+`reconcile`, `replay`, `repair`, `rescue:tokens`, `rpc:check`, `sanctions:refresh`, `scout:mainnet`, `deploy:gate`, `deploy:contract`, `deploy:universal`,
 `secrets:import`, `set:min-profit-bps`, `set:operator`, `status:page`, `supabase:check`, `supabase:sync`, `terminal:pickup`, `test:audit`,
 `test:balance`, `test:contract`, `test:empty`, `test:mutation`, `test:red`, `test:relay`,
 `time:chain-paths`, `typecheck`, `universe`, `verify:chains`, `watch`, `watch:mainnet`, `watch:near`, `watch:near:alerts`, `winning:scan`.

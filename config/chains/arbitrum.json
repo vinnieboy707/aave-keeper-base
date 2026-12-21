@@ -1,0 +1,286 @@
+{
+  "schema": "universal-liquidator-chain-config/1",
+  "chainId": 42161,
+  "name": "arbitrum",
+  "readAtUtc": "2026-12-21T10:48:02Z",
+  "block": 535337098,
+  "rpc": {
+    "host": "arb1.arbitrum.io",
+    "url": "https://arb1.arbitrum.io/rpc"
+  },
+  "constructor": {
+    "owner": "0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a",
+    "ownerSource": "spec deployments.v4.owner; live RouteExecutor (live Arbitrum) owner() read at block 535337098 (2026-12-21T10:48:02Z); same cold key on every chain",
+    "operator": "0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f",
+    "operatorSource": "spec deployments.v4.operator and the keeper key; the live 4-argument Arbitrum RouteExecutor has no operator() getter (read reverted at block 535337098)",
+    "vault": {
+      "address": "0xBA12222222228d8Ba445958a75a0704d566BF2C8",
+      "codeBytes": 24512,
+      "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z"
+    },
+    "pool": {
+      "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+      "codeBytes": 2400,
+      "reserves": 21,
+      "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z"
+    },
+    "router": {
+      "address": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
+      "codeBytes": 24497,
+      "weth9Matches": true,
+      "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z"
+    },
+    "oracle": {
+      "address": "0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7",
+      "codeBytes": 3405,
+      "wethPrice8": "149320010701",
+      "usdcPrice8": "99988886",
+      "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z"
+    },
+    "minProfitBps": 10,
+    "minProfitBpsSource": "spec deployments.v4.floorBps and the live v4 contract on chain 1; the owner target is 1 bps (docs/POLICY.md)"
+  },
+  "configureUniversal": {
+    "morpho": {
+      "address": "0x6c247b1F6182318877311737BaC0844bAa518F5e",
+      "source": "candidate from the live Arbitrum RouteExecutor constructor input; read code 15,582 B at block 535337098 (2026-12-21T10:48:02Z); confirm before deploy"
+    },
+    "poolManager": {
+      "address": "0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32",
+      "source": "candidate from the live Arbitrum RouteExecutor constructor input; read code 24,009 B at block 535337098 (2026-12-21T10:48:02Z); confirm before deploy"
+    },
+    "v3Factory": {
+      "address": "0x1F98431c8aD98523631AE4a59f267346ea31F984",
+      "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z"
+    },
+    "weth": {
+      "address": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
+      "symbol": "WETH",
+      "decimals": 18,
+      "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z"
+    },
+    "usdc": {
+      "address": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+      "symbol": "USDC",
+      "decimals": 6,
+      "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z"
+    },
+    "swapFee": 500,
+    "swapFeeSource": "owner setting: Uniswap V3 0.05% tier used by the built mainnet paths; not a chain read (v4KeyHash resolves a leg fee of 0 to this value)",
+    "candidateFields": [
+      "morpho",
+      "poolManager"
+    ],
+    "providers": [
+      1,
+      2,
+      4,
+      12,
+      13
+    ],
+    "providerEvidence": [
+      {
+        "id": 1,
+        "family": "Aave V3 (flashLoanSimple)",
+        "enabled": true,
+        "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+        "codeBytes": 2400,
+        "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z",
+        "note": "src/chains.ts:192 (pool)"
+      },
+      {
+        "id": 2,
+        "family": "Balancer V2 Vault",
+        "enabled": true,
+        "address": "0xBA12222222228d8Ba445958a75a0704d566BF2C8",
+        "codeBytes": 24512,
+        "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z",
+        "note": "src/chains.ts:195 (Balancer V2 Vault comment)"
+      },
+      {
+        "id": 3,
+        "family": "Morpho Blue",
+        "enabled": false,
+        "address": null,
+        "codeBytes": null,
+        "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z",
+        "note": "no candidate address in the repo for this chain; nothing probed (not in repo for Arbitrum; candidates probed in extraProbes: 0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb, 0x6c247b1F6182318877311737BaC0844bAa518F5e (constructor word, docs/audit/contract-verify-plan-2026-12-20.md:142))"
+      },
+      {
+        "id": 4,
+        "family": "Uniswap V3 pool",
+        "enabled": true,
+        "address": "0xC6962004f452bE9203591991D15f6b388e09E8D0",
+        "codeBytes": 22142,
+        "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z",
+        "note": "factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 per src/chains.ts:199; getPool(WETH,USDC,500) read below"
+      },
+      {
+        "id": 5,
+        "family": "Compound V3 Comet",
+        "enabled": false,
+        "address": null,
+        "codeBytes": null,
+        "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z",
+        "note": "no candidate address in the repo for this chain; nothing probed (not in repo for Arbitrum; candidate 0xb125E6687d4313864e53df431d5425969c15Eb2F probed in extraProbes (not in repo))"
+      },
+      {
+        "id": 6,
+        "family": "Euler V2 EVault",
+        "enabled": false,
+        "address": null,
+        "codeBytes": null,
+        "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z",
+        "note": "no candidate address in the repo for this chain; nothing probed (not in repo for Arbitrum)"
+      },
+      {
+        "id": 7,
+        "family": "Spark pool",
+        "enabled": false,
+        "address": null,
+        "codeBytes": null,
+        "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z",
+        "note": "no candidate address in the repo for this chain; nothing probed (not in repo for Arbitrum)"
+      },
+      {
+        "id": 8,
+        "family": "Uniswap V2 pair",
+        "enabled": false,
+        "address": null,
+        "codeBytes": null,
+        "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z",
+        "note": "no candidate address in the repo for this chain; nothing probed (not in repo for Arbitrum)"
+      },
+      {
+        "id": 9,
+        "family": "Equalizer",
+        "enabled": false,
+        "address": null,
+        "codeBytes": null,
+        "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z",
+        "note": "no candidate address in the repo for this chain; nothing probed (not in repo for Arbitrum; no mainnet deployment per docs/PROVIDER-AUDIT.md:19)"
+      },
+      {
+        "id": 10,
+        "family": "dYdX Solo Margin",
+        "enabled": false,
+        "address": null,
+        "codeBytes": null,
+        "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z",
+        "note": "no candidate address in the repo for this chain; nothing probed (not in repo for Arbitrum)"
+      },
+      {
+        "id": 11,
+        "family": "Maker DssFlash",
+        "enabled": false,
+        "address": null,
+        "codeBytes": null,
+        "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z",
+        "note": "no candidate address in the repo for this chain; nothing probed (not in repo for Arbitrum)"
+      },
+      {
+        "id": 12,
+        "family": "Aave V3 batch (flashLoan)",
+        "enabled": true,
+        "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+        "codeBytes": 2400,
+        "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z",
+        "note": "src/chains.ts:192 (pool)"
+      },
+      {
+        "id": 13,
+        "family": "Balancer V3 Vault",
+        "enabled": true,
+        "address": "0xbA1333333333a1BA1108E8412f11850A5C319bA9",
+        "codeBytes": 24538,
+        "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z",
+        "note": "not in repo for Arbitrum; probed mainnet address on Arbitrum"
+      },
+      {
+        "id": 14,
+        "family": "Uniswap V4 PoolManager",
+        "enabled": false,
+        "address": null,
+        "codeBytes": null,
+        "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z",
+        "note": "no candidate address in the repo for this chain; nothing probed (candidates probed in extraProbes: 0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32 (constructor word, docs/audit/contract-verify-plan-2026-12-20.md:143), 0x000000000004444c5dc75cB358380D2e3dE08A90, 0x498581fF718922c3f8e6A244956aF099B2652b2b)",
+        "candidate": true
+      },
+      {
+        "id": 15,
+        "family": "PancakeSwap V2 pair",
+        "enabled": false,
+        "address": null,
+        "codeBytes": null,
+        "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z",
+        "note": "no candidate address in the repo for this chain; nothing probed (not in repo for Arbitrum)"
+      },
+      {
+        "id": 16,
+        "family": "PancakeSwap V3 pool",
+        "enabled": false,
+        "address": null,
+        "codeBytes": null,
+        "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z",
+        "note": "no candidate address in the repo for this chain; nothing probed (not in repo for Arbitrum)"
+      },
+      {
+        "id": 17,
+        "family": "DODO pool",
+        "enabled": false,
+        "address": null,
+        "codeBytes": null,
+        "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z",
+        "note": "no candidate address in the repo for this chain; nothing probed (not in repo for Arbitrum)"
+      },
+      {
+        "id": 18,
+        "family": "Fluid (Instadapp)",
+        "enabled": false,
+        "address": null,
+        "codeBytes": null,
+        "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z",
+        "note": "no candidate address in the repo for this chain; nothing probed (not in repo for Arbitrum)"
+      }
+    ]
+  },
+  "limits": {
+    "maxGasPriceWei": "50000000000",
+    "maxGasPriceSource": "owner setting from policy.json maxGasPriceGwei = 50; the live v4 FlashLiquidator predates the gas cap and has no getter for it",
+    "maxLoan": {
+      "WETH": {
+        "address": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
+        "decimals": 18,
+        "oraclePrice8": "149320010701",
+        "usdCap": "5000000",
+        "value": "3348513020141723623516",
+        "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z; policy.json maxDebtToCoverUsd = 5000000; token units = floor(5,000,000 * 10^decimals * 10^8 / oracle price)"
+      },
+      "USDC": {
+        "address": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+        "decimals": 6,
+        "oraclePrice8": "99988886",
+        "usdCap": "5000000",
+        "value": "5000555761767",
+        "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z; policy.json maxDebtToCoverUsd = 5000000; token units = floor(5,000,000 * 10^decimals * 10^8 / oracle price)"
+      }
+    }
+  },
+  "swapPools": [
+    {
+      "label": "WETH/USDC 0.05%",
+      "address": "0xC6962004f452bE9203591991D15f6b388e09E8D0",
+      "token0": "WETH",
+      "token1": "USDC",
+      "fee": 500,
+      "exists": true,
+      "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z"
+    }
+  ],
+  "notes": [
+    "Arbitrum One: 5 provider ids have verified code (1, 2, 4, 12, 13).",
+    "candidateFields: morpho (0x6c247b1F6182318877311737BaC0844bAa518F5e, 15,582 B) and poolManager (0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32, 24,009 B) come from the four constructor words of the live Arbitrum RouteExecutor deployment input (docs/audit/contract-verify-plan-2026-12-20.md:142-143). They answer the expected interfaces but are candidates, not official address-book entries: confirm them before a deploy.",
+    "Provider 14 (Uniswap V4 PoolManager) stays disabled until poolManager is confirmed; V4 legs stay refused until setAllowedV4Pool is called by the owner.",
+    "The live Arbitrum RouteExecutor 0x31837899Aa8e17a5EF802A17e86149216545D076 is an older 4-argument contract (13,436 B) with no operator() or minProfitBps() getter; the universal contract replaces it at the next deploy."
+  ]
+}

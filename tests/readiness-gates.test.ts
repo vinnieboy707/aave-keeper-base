@@ -112,14 +112,11 @@ test('the proof header and docs/INDEX.md state the real proof row count', () => 
 
 const SOURCE = readFileSync('contracts/FlashLiquidator.sol', 'utf8');
 
-/** The declarations above `contract RouteExecutor`, which has its own errors. */
+/** Every error the canonical file declares; all three contracts in it share one error table. */
 function liquidatorErrorSignatures(): string[] {
-  const end = SOURCE.indexOf('contract RouteExecutor');
-  assert.ok(end > 0, 'the source has a RouteExecutor contract');
-  const region = SOURCE.slice(0, end);
   const signatures: string[] = [];
   const pattern = /^\s*error\s+(\w+)\(([^)]*)\)\s*;/gm;
-  for (const match of region.matchAll(pattern)) {
+  for (const match of SOURCE.matchAll(pattern)) {
     const name = match[1];
     const args = (match[2] ?? '')
       .split(',')

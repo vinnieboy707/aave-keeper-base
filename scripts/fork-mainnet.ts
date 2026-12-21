@@ -380,14 +380,14 @@ const callData = encodeFunctionData({
   abi: flashLiquidatorAbi,
   functionName: 'liquidate',
   args: [
-    {
-      collateralAsset: collateralReserve.asset,
-      debtAsset: debtReserve.asset,
-      user: pick.address,
+    [
+      collateralReserve.asset,
+      debtReserve.asset,
+      pick.address,
       debtToCover,
-      swapPath: path.bytes,
-      deadline: timestamp + 600n,
-    },
+      path.bytes,
+      timestamp + 600n,
+    ],
   ],
 });
 console.log(`\nsending liquidate as operator ${operator}: debtToCover ${debtToCover} ${debtReserve.symbol}`);

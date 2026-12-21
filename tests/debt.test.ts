@@ -20,6 +20,7 @@ import { checkAddress } from '../src/executor.js';
 import { mapLimit } from '../src/limit.js';
 import { keeperVersion } from '../src/loop.js';
 import { group } from '../src/roll.js';
+import type { FlashProviderKind } from '../src/flash-universe.js';
 import { providerIdForKind } from '../src/route-encode.js';
 import { monotonicNowMs } from '../src/timing.js';
 
@@ -28,9 +29,11 @@ describe('the money path', () => {
     const aave = providerIdForKind('aave-v3');
     const balancer = providerIdForKind('balancer-v2');
     const morpho = providerIdForKind('morpho-blue');
-    for (const id of [aave, balancer, morpho]) assert.equal(typeof id, 'number');
-    assert.equal(new Set([aave, balancer, morpho]).size, 3, 'no two providers share an id');
-    assert.equal(providerIdForKind('uniswap-v4'), undefined, 'the encoder has no V4 provider id');
+    const v4 = providerIdForKind('uniswap-v4');
+    for (const id of [aave, balancer, morpho, v4]) assert.equal(typeof id, 'number');
+    assert.equal(new Set([aave, balancer, morpho, v4]).size, 4, 'no two providers share an id');
+    assert.equal(v4, 14, 'Uniswap V4 is provider id 14');
+    assert.equal(providerIdForKind('curve' as FlashProviderKind), undefined, 'a kind the universe does not know has no id');
   });
 
   it('keeps result order and never runs more than the limit at once', async () => {

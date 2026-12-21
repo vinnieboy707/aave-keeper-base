@@ -115,7 +115,7 @@ export function costGate(input: CostInput): CostVerdict {
 
 export interface PlannedRoute {
   provider: string;
-  /** The RouteExecutor provider id, when the venue has one. */
+  /** The universal FlashLiquidator provider id, when the venue has one. */
   providerId?: number;
   providerAddress: string;
   providerFeeBps: number;
@@ -129,7 +129,7 @@ export interface PlannedRoute {
   /**
    * The transaction to sign, when the caller supplied an execution context. It
    * is encoded by the same module the contract's fixture test checks, so the
-   * planner and `RouteExecutor` cannot drift apart without a failing test.
+   * planner and the universal `FlashLiquidator` cannot drift apart without a failing test.
    */
   executable?: { to: `0x${string}`; data: `0x${string}` };
 }
@@ -151,7 +151,7 @@ export interface PlanInput {
   depthHaircut?: number;
   /** Everything the calldata needs that the planner does not otherwise know. */
   execution?: {
-    /** Deployed RouteExecutor. */
+    /** Deployed universal FlashLiquidator. */
     contract: `0x${string}`;
     amountWei: bigint;
     minOut: bigint;

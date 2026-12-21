@@ -37,6 +37,8 @@ const TOP_LEVEL = new Set([
   '.github',
   '.gitignore',
   'cloud-brain',
+  // Per-chain settings for the universal contract, checked by `npm run check:chains`.
+  'config',
   'contracts',
   'controls.json',
   'criticality.json',

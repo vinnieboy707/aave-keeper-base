@@ -145,10 +145,10 @@ Current state, 13 Dec 2026. `npm audit` reports `found 0 vulnerabilities`.
 
 The fix is one entry in `package.json`: `"overrides": { "tmp": "0.2.7" }`. It is
 safe because the compiler does not change. `solc` stays pinned at 0.8.26, so the
-deploy bytecode is byte-identical: `contracts_FlashLiquidator_sol_FlashLiquidator.bin`
-keeps sha256 `c6db6423f2d2292699314ca32e8f8a41e02cead294bb223951028be49b07b2b7` and
-`contracts_FlashLiquidator_sol_RouteExecutor.bin` keeps
-`71b24be9c3748494c6f4091eb3b933ad4d25f738ea74afdc39d19c50ed4cd7e2`. Neither the
+deploy bytecode is byte-identical for a given source: `contracts_FlashLiquidator_sol_FlashLiquidator.bin`
+is the one universal artifact read by the deploy script (the retired `RouteExecutor`
+artifact is gone, and the live mainnet 7,678-byte source is pinned by
+`docs/verification/flash-liquidator.standard-input.json`). Neither the
 keeper nor the contract reaches `tmp`: the keeper's runtime dependencies are `viem`
 and `pg`, and inside `solc` only `smtsolver.js` requires `tmp`, a path `solcjs` does
 not take when it compiles `contracts/FlashLiquidator.sol`.

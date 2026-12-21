@@ -15,7 +15,7 @@
  *   - artifact present, build would fail → exit 0, the build never ran
  *   - build exits non-zero               → exit 1, one line naming the file and the command
  *   - build exits 0 and writes nothing   → exit 1, same line: a lying build cannot pass
- *   - one artifact missing of three      → exit 1, and only that file is named
+ *   - one artifact missing of two        → exit 1, and only that file is named
  *
  * The last case runs the real step on this tree and requires exit 0.
  */
@@ -25,15 +25,13 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { after, describe, it } from 'node:test';
-import { ARTIFACT_PATH, ROUTER_ARTIFACT_PATH } from '../src/spec.js';
+import { ARTIFACT_PATH } from '../src/spec.js';
 
 const GUARD = 'scripts/ensure-contract-artifact.mjs';
 const BUILD = 'npm run compile:contract';
 const FLASH_ABI = ARTIFACT_PATH;
 const FLASH_BIN = ARTIFACT_PATH.replace(/\.abi$/, '.bin');
-const ROUTER_ABI = ROUTER_ARTIFACT_PATH;
-const ROUTER_BIN = ROUTER_ARTIFACT_PATH.replace(/\.abi$/, '.bin');
-const ARTIFACTS = [FLASH_ABI, FLASH_BIN, ROUTER_ABI, ROUTER_BIN];
+const ARTIFACTS = [FLASH_ABI, FLASH_BIN];
 const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { scripts?: Record<string, string> };
 
 const roots: string[] = [];
@@ -85,14 +83,14 @@ describe('the pretest step', () => {
   });
 
   it('guards exactly the artifacts the suite reads', () => {
-    // `src/spec.ts` names the two ABIs; `scripts/deploy.ts` reads the same ABI and
-    // the `.bin`. A reader that adds a fourth file must add it here too, or this
-    // test fails.
+    // `src/spec.ts` names the one universal ABI; `scripts/deploy.ts` reads the same
+    // ABI and the `.bin`. A reader that adds another file must add it here too, or
+    // this test fails.
     const text = readFileSync(GUARD, 'utf8');
     for (const file of ARTIFACTS) assert.ok(text.includes(file), `${GUARD} does not guard ${file}`);
     const deploy = readFileSync('scripts/deploy.ts', 'utf8');
     assert.ok(deploy.includes('${ARTIFACT}.bin'), 'deploy.ts reads the FlashLiquidator bytecode');
-    assert.ok(deploy.includes('${ROUTE_ARTIFACT}.bin'), 'deploy.ts reads the RouteExecutor bytecode');
+    assert.equal(deploy.includes('ROUTE_ARTIFACT'), false, 'the retired RouteExecutor artifact is gone from deploy.ts');
   });
 
   it('builds the artifact when it is missing', () => {
@@ -139,10 +137,9 @@ describe('the pretest step', () => {
   it('names only the artifact that is missing', () => {
     const root = fixture();
     writeArtifact(root, FLASH_ABI);
-    writeArtifact(root, FLASH_BIN);
     const { status, output } = runGuard(root, stub(root, 'process.exit(0);'));
     assert.equal(status, 1, output);
-    assert.ok(output.includes(ROUTER_ABI), 'the line does not name the missing artifact');
+    assert.ok(output.includes(FLASH_BIN), 'the line does not name the missing artifact');
     assert.equal(output.includes(FLASH_ABI), false, 'the line names an artifact that is there');
   });
 

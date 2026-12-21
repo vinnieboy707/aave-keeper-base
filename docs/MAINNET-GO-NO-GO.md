@@ -66,7 +66,7 @@ events and 0 liquidations**.
 | Venue | Per month | Reachable by this contract | Ceiling at $2,500 cap |
 | --- | --- | --- | --- |
 | Aave V3 Base | ~4.3 | **yes** | ~$189/month at $44 a win, if every one is won |
-| Morpho Blue Base | ~17 | **no** — `RouteExecutor` is not deployed | $0 |
+| Morpho Blue Base | ~17 | **no** — the universal `FlashLiquidator` (formerly `RouteExecutor`) is not deployed | $0 |
 | Compound III Base | 40 events, 0 liquidations | **no** — no path in the code | $0 |
 
 The 7-day count of 1 on Aave is not the same number as the audit's 149 events a

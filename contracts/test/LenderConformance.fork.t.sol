@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { FlashLiquidator, RouteExecutor, RouteExecutorBase } from "../FlashLiquidator.sol";
+import { FlashLiquidator, UniversalLiquidatorBase } from "../FlashLiquidator.sol";
 
 /// One lender rule per test, against Base itself where the rule needs chain
 /// state. Every test in this file is a proof: break the rule in the contract and
@@ -147,7 +147,7 @@ contract LenderConformanceForkTest {
     uint256 internal constant BUFFER = 0.01 ether;
 
     LenderOwner internal ownerContract;
-    RouteExecutor internal executor;
+    FlashLiquidator internal executor;
 
     function setUp() public {
         string memory url = vm.envOr("FORK_RPC_URL", string(""));
@@ -155,10 +155,10 @@ contract LenderConformanceForkTest {
         vm.createSelectFork(url);
 
         ownerContract = new LenderOwner();
-        executor = new RouteExecutor(
-            address(ownerContract), address(this), AAVE_POOL, BALANCER_VAULT, MORPHO, V4_MANAGER, V3_FACTORY, ROUTER,
-            ORACLE, 0 // floor off: these tests prove lender wiring, not profit
+        executor = new FlashLiquidator(
+            address(ownerContract), address(this), BALANCER_VAULT, AAVE_POOL, ROUTER, ORACLE, 0
         );
+        configureUniversalFrom(address(ownerContract), address(executor), MORPHO, V4_MANAGER, V3_FACTORY, WETH);
         _ownerCall(abi.encodeWithSignature("setMaxLoan(address,uint256)", WETH, 100 ether));
         _ownerCall(abi.encodeWithSignature("setMaxGasPrice(uint256)", type(uint256).max));
         _fundWETH(address(executor), BUFFER);
@@ -218,25 +218,25 @@ contract LenderConformanceForkTest {
         address pool = _pool(WETH, USDC, 500);
         require(pool != address(0), "no WETH/USDC 0.05% pool on Base");
 
-        RouteExecutorBase.Leg[] memory legs = _legs();
-        RouteExecutorBase.Route memory route = _route(4, pool, WETH, 1 ether, legs);
+        UniversalLiquidatorBase.Leg[] memory legs = _legs();
+        UniversalLiquidatorBase.Route memory route = _route(4, pool, WETH, 1 ether, legs);
 
         try executor.execute(route) {
             revert("an unallowed pool lent");
         } catch (bytes memory reason) {
-            require(bytes4(reason) == RouteExecutorBase.PoolNotAllowed.selector, "wrong refusal: not the allowlist");
+            require(bytes4(reason) == UniversalLiquidatorBase.PoolNotAllowed.selector, "wrong refusal: not the allowlist");
         }
     }
 
     /// The same rule for a swap leg: the pool a leg trades in must be allowed.
     function testForkUniswapV3LegPoolMustBeAllowed() public {
-        RouteExecutorBase.Leg[] memory legs = _legs();
-        RouteExecutorBase.Route memory route = _route(1, address(0), WETH, 1 ether, legs);
+        UniversalLiquidatorBase.Leg[] memory legs = _legs();
+        UniversalLiquidatorBase.Route memory route = _route(1, address(0), WETH, 1 ether, legs);
 
         try executor.execute(route) {
             revert("an unallowed leg pool was used");
         } catch (bytes memory reason) {
-            require(bytes4(reason) == RouteExecutorBase.PoolNotAllowed.selector, "wrong refusal: not the allowlist");
+            require(bytes4(reason) == UniversalLiquidatorBase.PoolNotAllowed.selector, "wrong refusal: not the allowlist");
         }
     }
 
@@ -265,7 +265,7 @@ contract LenderConformanceForkTest {
 
         // The packed path the keeper builds: collateral + fee + debt, 43 bytes.
         bytes memory path = abi.encodePacked(address(collateral), uint24(500), address(debt));
-        FlashLiquidator.Params memory p = FlashLiquidator.Params({
+        UniversalLiquidatorBase.Params memory p = UniversalLiquidatorBase.Params({
             collateralAsset: address(collateral),
             debtAsset: address(debt),
             user: address(0xBEEF),
@@ -277,7 +277,7 @@ contract LenderConformanceForkTest {
         try liquidator.liquidate(p) {
             revert("an unallowed path was swapped");
         } catch (bytes memory reason) {
-            require(bytes4(reason) == FlashLiquidator.PathNotAllowed.selector, "wrong refusal: not the path allowlist");
+            require(bytes4(reason) == UniversalLiquidatorBase.PathNotAllowed.selector, "wrong refusal: not the path allowlist");
         }
 
         liquidator.setPathAllowed(path, true);
@@ -292,44 +292,43 @@ contract LenderConformanceForkTest {
 
     // --- 7. Euler V2 ---------------------------------------------------------
 
-    /// Euler is a lender of the executor, not of the liquidator. Its callback is
-    /// `onFlashLoan(bytes)`: the executor implements it and refuses a stranger with
-    /// `NotProvider`, and the FlashLiquidator has no such function at all. That
-    /// absence is why the live liquidator can only borrow from Balancer.
-    function testForkEulerIsALenderOfTheExecutorNotTheLiquidator() public {
+    /// Euler is a lender of the universal contract. Its callback is
+    /// `onFlashLoan(bytes)`: the one deployment the keeper sends to serves both
+    /// `execute` and `liquidateRoute`, and it refuses a stranger with `NotProvider`.
+    function testForkEulerIsALenderOfTheUniversalContract() public {
         bytes memory data = abi.encode(_route(6, address(0xE0E0), WETH, 1 ether, _legs()));
 
         (bool accepted, bytes memory reason) = address(executor).call(abi.encodeWithSignature("onFlashLoan(bytes)", data));
         require(!accepted, "the Euler callback accepted a stranger");
-        require(bytes4(reason) == RouteExecutorBase.NotProvider.selector, "the Euler callback refused for the wrong reason");
+        require(bytes4(reason) == UniversalLiquidatorBase.NotProvider.selector, "the Euler callback refused for the wrong reason");
 
-        // A liquidator of this test's own, so the absence is read from the
-        // contract's dispatcher rather than assumed from this file's text.
+        // A second deployment of the same universal contract, so the presence of
+        // the callback is read from the dispatcher rather than assumed.
         FlashLiquidator liquidator = new FlashLiquidator(
             address(this), address(0xB0B), address(0xBA1), address(0xBEEF), address(0xF0F0), ORACLE, 0
         );
-        (bool present, bytes memory absent) = address(liquidator).call(abi.encodeWithSignature("onFlashLoan(bytes)", bytes("")));
-        require(!present, "the liquidator has an Euler callback");
-        require(absent.length == 0, "the liquidator refused for a reason other than a missing function");
+        (bool present, bytes memory refused) = address(liquidator).call(abi.encodeWithSignature("onFlashLoan(bytes)", bytes("")));
+        require(!present, "the universal liquidator accepted a stranger's Euler callback");
+        require(bytes4(refused) == UniversalLiquidatorBase.NotProvider.selector, "the universal liquidator has no Euler callback");
     }
 
     // --- helpers -------------------------------------------------------------
 
     function _run(uint8 provider, address providerAddress) internal {
-        RouteExecutorBase.Leg[] memory legs = _legs();
+        UniversalLiquidatorBase.Leg[] memory legs = _legs();
         _allow(legs);
         executor.execute(_route(provider, providerAddress, WETH, 1 ether, legs));
     }
 
-    function _allow(RouteExecutorBase.Leg[] memory legs) internal {
+    function _allow(UniversalLiquidatorBase.Leg[] memory legs) internal {
         for (uint256 i = 0; i < legs.length; i++) {
             _ownerCall(abi.encodeWithSignature("setAllowedPool(address,bool)", legs[i].pool, true));
         }
     }
 
-    function _legs() internal view returns (RouteExecutorBase.Leg[] memory legs) {
-        legs = new RouteExecutorBase.Leg[](2);
-        legs[0] = RouteExecutorBase.Leg({
+    function _legs() internal view returns (UniversalLiquidatorBase.Leg[] memory legs) {
+        legs = new UniversalLiquidatorBase.Leg[](2);
+        legs[0] = UniversalLiquidatorBase.Leg({
             kind: 1,
             tokenIn: WETH,
             tokenOut: USDC,
@@ -340,7 +339,7 @@ contract LenderConformanceForkTest {
             zeroForOne: true,
             sqrtPriceLimitX96: 0
         });
-        legs[1] = RouteExecutorBase.Leg({
+        legs[1] = UniversalLiquidatorBase.Leg({
             kind: 1,
             tokenIn: USDC,
             tokenOut: WETH,
@@ -353,12 +352,12 @@ contract LenderConformanceForkTest {
         });
     }
 
-    function _route(uint8 provider, address providerAddress, address asset, uint256 amount, RouteExecutorBase.Leg[] memory legs)
+    function _route(uint8 provider, address providerAddress, address asset, uint256 amount, UniversalLiquidatorBase.Leg[] memory legs)
         internal
         view
-        returns (RouteExecutorBase.Route memory)
+        returns (UniversalLiquidatorBase.Route memory)
     {
-        return RouteExecutorBase.Route({
+        return UniversalLiquidatorBase.Route({
             provider: provider,
             providerAddress: providerAddress,
             asset: asset,
@@ -415,4 +414,26 @@ contract LenderConformanceForkTest {
         }
         revert("no RouteExecuted event");
     }
+}
+
+/// Records the universal contract's per-chain settings through the test's owner
+/// helper: all 18 providers enabled, default fee tier 500.
+function configureUniversalFrom(
+    address ownerContract, address target, address morpho_, address pm_, address factory_, address weth_
+) {
+    uint8[] memory ids = new uint8[](18);
+    for (uint8 i = 0; i < 18; i++) ids[i] = i + 1;
+    UniversalLiquidatorBase.ChainSettings memory settings = UniversalLiquidatorBase.ChainSettings({
+        morpho: morpho_,
+        poolManager: pm_,
+        v3Factory: factory_,
+        weth: weth_,
+        swapFee: 500,
+        providers: ids
+    });
+    bytes memory data = abi.encodeWithSignature(
+        "configureUniversal((address,address,address,address,uint24,uint8[]))", settings
+    );
+    (bool ok,) = ownerContract.call(abi.encodeWithSignature("call(address,bytes)", target, data));
+    require(ok, "configureUniversal failed");
 }

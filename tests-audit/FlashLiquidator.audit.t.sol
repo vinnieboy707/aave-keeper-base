@@ -11,7 +11,7 @@ pragma solidity ^0.8.24;
 // instead of reverting, a router that keeps the difference, and a router that
 // pulls less than it was approved for.
 
-import { FlashLiquidator } from "../contracts/FlashLiquidator.sol";
+import { FlashLiquidator, UniversalLiquidatorBase } from "../contracts/FlashLiquidator.sol";
 
 interface Vm {
     function warp(uint256 timestamp) external;
@@ -246,7 +246,7 @@ contract Router {
 
 /// A stranger: holds no role, calls the public surface.
 contract Actor {
-    function callLiquidate(address target, FlashLiquidator.Params calldata p) external {
+    function callLiquidate(address target, UniversalLiquidatorBase.Params calldata p) external {
         FlashLiquidator(target).liquidate(p);
     }
 
@@ -354,16 +354,16 @@ contract FlashLiquidatorCanonicalAudit {
         return abi.encodePacked(address(collateral), uint24(3000), address(debt));
     }
 
-    function params(uint256 debtToCover, uint256 deadline) internal view returns (FlashLiquidator.Params memory) {
+    function params(uint256 debtToCover, uint256 deadline) internal view returns (UniversalLiquidatorBase.Params memory) {
         return paramsWithPath(_path(), debtToCover, deadline);
     }
 
     function paramsWithPath(bytes memory path, uint256 debtToCover, uint256 deadline)
         internal
         view
-        returns (FlashLiquidator.Params memory)
+        returns (UniversalLiquidatorBase.Params memory)
     {
-        return FlashLiquidator.Params({
+        return UniversalLiquidatorBase.Params({
             collateralAsset: address(collateral),
             debtAsset: address(debt),
             user: BORROWER,
@@ -390,14 +390,14 @@ contract FlashLiquidatorCanonicalAudit {
             )
         );
         require(!ok, "a callback with no initiation was accepted");
-        require(_selector(data) == FlashLiquidator.NotPending.selector, "wrong refusal for an uninitiated callback");
+        require(_selector(data) == UniversalLiquidatorBase.NotPending.selector, "wrong refusal for an uninitiated callback");
     }
 
     /// 1b. A payload that was already consumed cannot be replayed, and a second
     ///     callback inside the same transaction is refused.
     function testAudit_PayloadIsOneShot() public {
         liquidator.setOperator(address(this));
-        FlashLiquidator.Params memory p = params(DEBT, block.timestamp + 300);
+        UniversalLiquidatorBase.Params memory p = params(DEBT, block.timestamp + 300);
         liquidator.liquidate(p);
 
         address[] memory tokens = new address[](1);
@@ -411,7 +411,7 @@ contract FlashLiquidatorCanonicalAudit {
             )
         );
         require(!ok, "a consumed payload was replayed");
-        require(_selector(data) == FlashLiquidator.NotPending.selector, "wrong refusal for a replayed payload");
+        require(_selector(data) == UniversalLiquidatorBase.NotPending.selector, "wrong refusal for a replayed payload");
 
         // And the Vault cannot drive a second callback inside one initiation.
         vault.setCallBackTwice(true);
@@ -450,7 +450,7 @@ contract FlashLiquidatorCanonicalAudit {
         );
         require(!ok, "a paused contract accepted a callback");
         // Paused is checked after the hash, so an uninitiated callback is NotPending.
-        require(_selector(data) == FlashLiquidator.NotPending.selector, "pause was not reached");
+        require(_selector(data) == UniversalLiquidatorBase.NotPending.selector, "pause was not reached");
     }
 
     /// 2. Revoking the operator stops value movement, not just one entry point.
@@ -496,7 +496,7 @@ contract FlashLiquidatorCanonicalAudit {
             )
         );
         require(!ok, "an unallowed path was executed");
-        require(_selector(data) == FlashLiquidator.PathNotAllowed.selector, "unallowed path refused for the wrong reason");
+        require(_selector(data) == UniversalLiquidatorBase.PathNotAllowed.selector, "unallowed path refused for the wrong reason");
 
         // The operator cannot add the path either: the setter is the owner's.
         Actor hot = new Actor();
@@ -545,7 +545,7 @@ contract FlashLiquidatorCanonicalAudit {
             abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params(DEBT + 1, block.timestamp + 300))
         );
         require(!ok, "an oversized request passed the cap");
-        require(_selector(data) == FlashLiquidator.AboveTradeCap.selector, "wrong cap refusal");
+        require(_selector(data) == UniversalLiquidatorBase.AboveTradeCap.selector, "wrong cap refusal");
         require(debt.balanceOf(address(this)) == ownerBefore, "owner balance moved on a refused call");
         require(debt.balanceOf(address(vault)) == vaultBefore, "vault balance moved on a refused call");
 
@@ -553,7 +553,7 @@ contract FlashLiquidatorCanonicalAudit {
         (ok, data) = address(liquidator).call(
             abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params(DEBT, block.timestamp + 300))
         );
-        require(!ok && _selector(data) == FlashLiquidator.CapUnset.selector, "unset cap was not refused");
+        require(!ok && _selector(data) == UniversalLiquidatorBase.CapUnset.selector, "unset cap was not refused");
 
         liquidator.setMaxLoan(address(debt), DEBT);
         liquidator.liquidate(params(DEBT, block.timestamp + 300));
@@ -570,7 +570,7 @@ contract FlashLiquidatorCanonicalAudit {
         (bool ok, bytes memory data) = address(liquidator).call(
             abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params(DEBT, block.timestamp + 300))
         );
-        require(!ok && _selector(data) == FlashLiquidator.Paused.selector, "paused front door did not say Paused");
+        require(!ok && _selector(data) == UniversalLiquidatorBase.Paused.selector, "paused front door did not say Paused");
         require(vault.flashLoanCalls() == callsBefore, "paused front door still requested a loan");
         require(pool.pulled() == 0, "paused front door reached the pool");
     }
@@ -583,14 +583,14 @@ contract FlashLiquidatorCanonicalAudit {
         (bool ok, bytes memory data) = address(liquidator).call(
             abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params(DEBT, block.timestamp + 300))
         );
-        require(!ok && _selector(data) == FlashLiquidator.GasCapUnset.selector, "unset gas cap was not refused");
+        require(!ok && _selector(data) == UniversalLiquidatorBase.GasCapUnset.selector, "unset gas cap was not refused");
 
         liquidator.setMaxGasPrice(100);
         vm.txGasPrice(101);
         (ok, data) = address(liquidator).call(
             abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params(DEBT, block.timestamp + 300))
         );
-        require(!ok && _selector(data) == FlashLiquidator.GasPriceAboveCap.selector, "gas above cap was not refused");
+        require(!ok && _selector(data) == UniversalLiquidatorBase.GasPriceAboveCap.selector, "gas above cap was not refused");
         require(debt.balanceOf(address(this)) == 0, "owner was paid above the gas cap");
 
         vm.txGasPrice(100);
@@ -608,17 +608,17 @@ contract FlashLiquidatorCanonicalAudit {
 
         (bool ok, bytes memory data) =
             address(actor).call(abi.encodeWithSelector(Actor.callRescueETH.selector, address(liquidator), address(actor), 1 ether));
-        require(!ok && _selector(data) == FlashLiquidator.NotOwner.selector, "a stranger rescued ETH");
+        require(!ok && _selector(data) == UniversalLiquidatorBase.NotOwner.selector, "a stranger rescued ETH");
         require(address(liquidator).balance == 2 ether, "stranger moved ETH");
 
         (ok, data) = address(liquidator).call(
             abi.encodeWithSelector(FlashLiquidator.rescueETH.selector, address(this), 0)
         );
-        require(!ok && _selector(data) == FlashLiquidator.NothingToRescue.selector, "zero rescue was accepted");
+        require(!ok && _selector(data) == UniversalLiquidatorBase.NothingToRescue.selector, "zero rescue was accepted");
         (ok, data) = address(liquidator).call(
             abi.encodeWithSelector(FlashLiquidator.rescueETH.selector, address(this), 3 ether)
         );
-        require(!ok && _selector(data) == FlashLiquidator.NothingToRescue.selector, "over-balance rescue was accepted");
+        require(!ok && _selector(data) == UniversalLiquidatorBase.NothingToRescue.selector, "over-balance rescue was accepted");
 
         liquidator.setPaused(true);
         uint256 beforeBalance = address(this).balance;
@@ -647,7 +647,7 @@ contract FlashLiquidatorCanonicalAudit {
 
         require(!reentrantOwner.innerOk(), "the reentrant rescue succeeded");
         require(
-            reentrantOwner.innerSelector() == FlashLiquidator.Reentrancy.selector,
+            reentrantOwner.innerSelector() == UniversalLiquidatorBase.Reentrancy.selector,
             "the reentrant rescue was refused for the wrong reason"
         );
         require(address(fresh).balance == 1 ether, "the second ether left the contract");
@@ -692,7 +692,7 @@ contract FlashLiquidatorCanonicalAudit {
             abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params(DEBT, block.timestamp + 300))
         );
         require(!ok, "a route that ignored the minimum cleared the floor");
-        require(_selector(data) == FlashLiquidator.NotProfitable.selector, "refused for the wrong reason");
+        require(_selector(data) == UniversalLiquidatorBase.NotProfitable.selector, "refused for the wrong reason");
     }
 
     /// 4. The deadline is enforced twice and handed to the router, and an expired
@@ -708,7 +708,7 @@ contract FlashLiquidatorCanonicalAudit {
             abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params(DEBT, deadline))
         );
         require(!ok, "an expired payload was executed");
-        require(_selector(data) == FlashLiquidator.DeadlineExpired.selector, "wrong refusal for an expired payload");
+        require(_selector(data) == UniversalLiquidatorBase.DeadlineExpired.selector, "wrong refusal for an expired payload");
     }
 
     /// 3. Profit that nobody received cannot be reported: the event's profit is the

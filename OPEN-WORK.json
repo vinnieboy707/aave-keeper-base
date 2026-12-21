@@ -295,7 +295,7 @@
         }
       ],
       "closed": "2026-12-19T15:24:15Z",
-      "proof": "Both m162 holes fixed; bare-key RPC and link-secret tests red in scratch copy /tmp/m166-redproof at 07:07:18 PST and R1 link test red at 07:07:58–07:07:59 PST with restored sha256; scratch green 16/16 at 07:09:08–07:09:10 PST; brain:verify 89 pass 26/26 rules; verify exit 0 on final tree; npm test 1844/1844 pass; no deploy, no key read, no transaction, no DB write"
+      "proof": "Both m162 holes fixed; bare-key RPC and link-secret tests red in scratch copy /tmp/m166-redproof at 07:07:18 PST and R1 link test red at 07:07:58\u201307:07:59 PST with restored sha256; scratch green 16/16 at 07:09:08\u201307:09:10 PST; brain:verify 89 pass 26/26 rules; verify exit 0 on final tree; npm test 1844/1844 pass; no deploy, no key read, no transaction, no DB write"
     },
     {
       "id": "m170-docs-index-cloud-brain-deploy-audit-links-a",
@@ -655,7 +655,7 @@
       "title": "m185: wire weETH/WETH 0.05% deeper-pool selector into keeper behind off-by-default flag with red/green proof",
       "state": "done",
       "opened": "2026-12-19T19:48:16Z",
-      "next": "Rebase on current origin/main and push; after the owner allows weETH → WETH, 0.05% on chain 1, Chenzo sets WEETH_DEEPER_POOL=true",
+      "next": "Rebase on current origin/main and push; after the owner allows weETH \u2192 WETH, 0.05% on chain 1, Chenzo sets WEETH_DEEPER_POOL=true",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -665,7 +665,7 @@
         },
         {
           "at": "2026-12-19T20:17:56Z",
-          "note": "freebuff: Added weETH → WETH, 0.05% to SWAP_PATHS behind WEETH_DEEPER_POOL default false; PathAllowlist per-account selector using the e6e67a3 rule with refusal when not allowed; MarketReader, keeper and execute use the chosen path; spec version 36; fake-chain flash/market/config/venues tests, red then green proof, docs and status page updated, canonical watch output refreshed read-only"
+          "note": "freebuff: Added weETH \u2192 WETH, 0.05% to SWAP_PATHS behind WEETH_DEEPER_POOL default false; PathAllowlist per-account selector using the e6e67a3 rule with refusal when not allowed; MarketReader, keeper and execute use the chosen path; spec version 36; fake-chain flash/market/config/venues tests, red then green proof, docs and status page updated, canonical watch output refreshed read-only"
         }
       ],
       "closed": "2026-12-19T20:17:56Z",
@@ -1647,7 +1647,7 @@
         },
         {
           "at": "2026-12-21T01:43:03Z",
-          "note": "freebuff: Follow-up cleanup on the same item: removed unused export and added strict markers in price-shock script, synced strictness baseline (testDoubles 31→33, reviewedDegradations 205→207) and integrity map for the new module; corrected prior npm test claim"
+          "note": "freebuff: Follow-up cleanup on the same item: removed unused export and added strict markers in price-shock script, synced strictness baseline (testDoubles 31\u219233, reviewedDegradations 205\u2192207) and integrity map for the new module; corrected prior npm test claim"
         }
       ],
       "closed": "2026-12-21T01:43:03Z",
@@ -1788,6 +1788,27 @@
       ],
       "closed": "2026-12-21T10:23:32Z",
       "proof": "Readiness proven fresh at 35/40 with five Chenzo-only key rows; estimate-row cap guard fixed red then green; docs and audit written; verify exit 0"
+    },
+    {
+      "id": "universal-contract-one-source-for-liquidation-18",
+      "title": "Universal contract: one source for liquidation, 18 lenders and chain configs",
+      "state": "done",
+      "opened": "2026-12-21T10:41:49Z",
+      "next": "none: owner review of docs/UNIVERSAL-DEPLOY-PLAN.md, then deploy and owner setup when the owner decides; confirm the two Arbitrum candidates before --accept-candidates",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T10:42:21Z",
+          "note": "freebuff: Claimed the universal contract consolidation, per-chain config, deploy plan and checks work"
+        },
+        {
+          "at": "2026-12-21T12:34:57Z",
+          "note": "freebuff: Merged RouteExecutorBase, RouteCallbacks and RouteExecutor into one universal contracts/FlashLiquidator.sol: FlashLiquidator (19,747 B) inherits UniversalLiquidatorBase, deploys UniversalCallbacks (23,516 B, delegatecall module for EIP-170); legacy liquidate, new liquidateRoute (18 providers, V3/V4 legs, closes UNI-06) and execute; one-time configureUniversal; per-chain config/chains/{ethereum,base,arbitrum}.json with npm run check:chains; prepare-only npm run deploy:universal and docs/UNIVERSAL-DEPLOY-PLAN.md; COM-05 marked not-needed with Comet proof; spec v38; docs UNIVERSAL-CONTRACT.md and UNIVERSAL-DEPLOY-PLAN.md; no deploy, no send."
+        }
+      ],
+      "closed": "2026-12-21T12:34:57Z",
+      "proof": "Universal contract source, per-chain settings, deploy plan, tests and docs landed: 12 guard mutations red then green (35 passed restored), 23 chain-config tests, 17 deploy-plan tests, mainnet fork lender suite 19 passed and universal fork test 1 passed; no deploy or send"
     },
     {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
@@ -2375,24 +2396,23 @@
     {
       "id": "universal-contract-one-source-for-liquidation-18",
       "title": "Universal contract: one source for liquidation, 18 lenders and chain configs",
-      "state": "open",
+      "state": "done",
       "opened": "2026-12-21T10:41:49Z",
-      "next": "Read the contract tests, write the universal contract, update tests and docs",
+      "next": "none: owner review of docs/UNIVERSAL-DEPLOY-PLAN.md, then deploy and owner setup when the owner decides; confirm the two Arbitrum candidates before --accept-candidates",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-21T10:42:21Z",
           "note": "freebuff: Claimed the universal contract consolidation, per-chain config, deploy plan and checks work"
+        },
+        {
+          "at": "2026-12-21T12:34:57Z",
+          "note": "freebuff: Merged RouteExecutorBase, RouteCallbacks and RouteExecutor into one universal contracts/FlashLiquidator.sol: FlashLiquidator (19,747 B) inherits UniversalLiquidatorBase, deploys UniversalCallbacks (23,516 B, delegatecall module for EIP-170); legacy liquidate, new liquidateRoute (18 providers, V3/V4 legs, closes UNI-06) and execute; one-time configureUniversal; per-chain config/chains/{ethereum,base,arbitrum}.json with npm run check:chains; prepare-only npm run deploy:universal and docs/UNIVERSAL-DEPLOY-PLAN.md; COM-05 marked not-needed with Comet proof; spec v38; docs UNIVERSAL-CONTRACT.md and UNIVERSAL-DEPLOY-PLAN.md; no deploy, no send."
         }
       ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-21T10:42:21Z",
-        "expires": "2026-12-21T14:42:22Z"
-      }
+      "closed": "2026-12-21T12:34:57Z",
+      "proof": "Universal contract source, per-chain settings, deploy plan, tests and docs landed: 12 guard mutations red then green (35 passed restored), 23 chain-config tests, 17 deploy-plan tests, mainnet fork lender suite 19 passed and universal fork test 1 passed; no deploy or send"
     },
     {
       "id": "history-scan-indicators-and-winning-contract-tra",

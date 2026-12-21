@@ -450,14 +450,14 @@ async function prepareFork(localForkUrl: string): Promise<PreparationFacts> {
     abi: flashLiquidatorAbi,
     functionName: 'liquidate',
     args: [
-      {
-        collateralAsset: collateralReserve.asset,
-        debtAsset: debtReserve.asset,
-        user: pick.address,
+      [
+        collateralReserve.asset,
+        debtReserve.asset,
+        pick.address,
         debtToCover,
-        swapPath: path.bytes,
+        path.bytes,
         deadline,
-      },
+      ],
     ],
   });
   prepared = {

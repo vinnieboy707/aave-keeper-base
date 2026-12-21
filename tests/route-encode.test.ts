@@ -83,7 +83,7 @@ test('a planned provider becomes the contract provider id, not a name', () => {
   assert.equal(planned.legs.length, 1);
 });
 
-test('every RouteExecutor provider id is mapped, including the zero-fee families', () => {
+test('every FlashLiquidator provider id is mapped, all eighteen families', () => {
   assert.deepEqual(PROVIDER, {
     aave: 1,
     balancer: 2,
@@ -96,6 +96,13 @@ test('every RouteExecutor provider id is mapped, including the zero-fee families
     equalizer: 9,
     solo: 10,
     dssFlash: 11,
+    aaveBatch: 12,
+    balancerV3: 13,
+    uniswapV4: 14,
+    pancakeV2: 15,
+    pancakeV3: 16,
+    dodo: 17,
+    fluid: 18,
   });
   assert.equal(providerIdForKind('aave-v3'), 1);
   assert.equal(providerIdForKind('balancer-v2'), 2);
@@ -108,14 +115,33 @@ test('every RouteExecutor provider id is mapped, including the zero-fee families
   assert.equal(providerIdForKind('equalizer'), 9);
   assert.equal(providerIdForKind('solo-margin'), 10);
   assert.equal(providerIdForKind('dss-flash'), 11);
-  assert.equal(providerIdForKind('uniswap-v4'), undefined);
+  assert.equal(providerIdForKind('uniswap-v4'), 14);
 });
 
-test('a flash venue with no provider id is refused by name instead of encoded', () => {
+test('a Uniswap V4 loan is planned as provider id 14, funded through the PoolManager unlock', () => {
+  const base = routeFromFixture();
+  const planned = singleLegRoute({
+    providerKind: 'uniswap-v4',
+    providerAddress: base.legs[0]!.pool,
+    asset: base.asset,
+    amount: 1n,
+    tokenIn: base.legs[0]!.tokenIn,
+    tokenOut: base.asset,
+    pool: base.legs[0]!.pool,
+    feeBps: 5,
+    minOut: 0n,
+    minProfitUsd: 0n,
+    deadline: 1n,
+  });
+  assert.equal(planned.provider, 14);
+  assert.equal(planned.providerAddress, base.legs[0]!.pool);
+});
+
+test('a kind the universe does not know is refused by name instead of encoded', () => {
   assert.throws(
     () =>
       singleLegRoute({
-        providerKind: 'uniswap-v4',
+        providerKind: 'not-a-venue' as never,
         asset: routeFromFixture().asset,
         amount: 1n,
         tokenIn: routeFromFixture().asset,
@@ -126,6 +152,6 @@ test('a flash venue with no provider id is refused by name instead of encoded', 
         minProfitUsd: 0n,
         deadline: 1n,
       }),
-    /no RouteExecutor provider id/,
+    /no FlashLiquidator provider id/,
   );
 });

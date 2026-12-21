@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { RouteExecutor, RouteExecutorBase } from "../FlashLiquidator.sol";
+import { FlashLiquidator, UniversalLiquidatorBase } from "../FlashLiquidator.sol";
 
 /// The six families that are readable on Base, checked against Base itself.
 ///
@@ -72,8 +72,11 @@ contract RouteExecutorProvidersForkTest {
         require(held > 0, "Comet holds no base token");
 
         ForkOwner ownerContract = new ForkOwner();
-        RouteExecutor executor = new RouteExecutor(
-            address(ownerContract), address(this), AAVE_POOL, BALANCER_VAULT, MORPHO, address(0xDDDD), address(0xEEEE), address(0xF0F0), address(0x0AC1E), 0
+        FlashLiquidator executor = new FlashLiquidator(
+            address(ownerContract), address(this), BALANCER_VAULT, AAVE_POOL, address(0xF0F0), address(0x0AC1E), 0
+        );
+        configureUniversalFrom(
+            address(ownerContract), address(executor), MORPHO, address(0xDDDD), address(0xEEEE), address(0x7777)
         );
         ownerContract.call(
             address(executor), abi.encodeWithSignature("setMaxLoan(address,uint256)", usdc, uint256(1_000_000e6))
@@ -81,10 +84,10 @@ contract RouteExecutorProvidersForkTest {
         ownerContract.call(
             address(executor), abi.encodeWithSignature("setMaxGasPrice(uint256)", type(uint256).max)
         );
-        RouteExecutorBase.Leg[] memory legs = new RouteExecutorBase.Leg[](2);
+        UniversalLiquidatorBase.Leg[] memory legs = new UniversalLiquidatorBase.Leg[](2);
         legs[0] = _v4Leg(usdc, address(0xBEEF));
         legs[1] = _v4Leg(address(0xBEEF), usdc);
-        RouteExecutorBase.Route memory route = RouteExecutorBase.Route({
+        UniversalLiquidatorBase.Route memory route = UniversalLiquidatorBase.Route({
             provider: 5,
             providerAddress: COMET_USDC,
             asset: usdc,
@@ -108,12 +111,12 @@ contract RouteExecutorProvidersForkTest {
         try executor.execute(route) {
             revert("accepted an amount above the Comet balance");
         } catch (bytes memory reason) {
-            require(bytes4(reason) == RouteExecutorBase.AmountAboveProviderSize.selector, "wrong refusal");
+            require(bytes4(reason) == UniversalLiquidatorBase.AmountAboveProviderSize.selector, "wrong refusal");
         }
     }
 
-    function _v4Leg(address tokenIn, address tokenOut) internal pure returns (RouteExecutorBase.Leg memory) {
-        return RouteExecutorBase.Leg({
+    function _v4Leg(address tokenIn, address tokenOut) internal pure returns (UniversalLiquidatorBase.Leg memory) {
+        return UniversalLiquidatorBase.Leg({
             kind: 2,
             tokenIn: tokenIn,
             tokenOut: tokenOut,
@@ -131,4 +134,26 @@ contract RouteExecutorProvidersForkTest {
         vm.skip(bytes(url).length == 0);
         vm.createSelectFork(url);
     }
+}
+
+/// Records the universal contract's per-chain settings through the test's owner
+/// helper: all 18 providers enabled, default fee tier 500.
+function configureUniversalFrom(
+    address ownerContract, address target, address morpho_, address pm_, address factory_, address weth_
+) {
+    uint8[] memory ids = new uint8[](18);
+    for (uint8 i = 0; i < 18; i++) ids[i] = i + 1;
+    UniversalLiquidatorBase.ChainSettings memory settings = UniversalLiquidatorBase.ChainSettings({
+        morpho: morpho_,
+        poolManager: pm_,
+        v3Factory: factory_,
+        weth: weth_,
+        swapFee: 500,
+        providers: ids
+    });
+    bytes memory data = abi.encodeWithSignature(
+        "configureUniversal((address,address,address,address,uint24,uint8[]))", settings
+    );
+    (bool ok,) = ownerContract.call(abi.encodeWithSignature("call(address,bytes)", target, data));
+    require(ok, "configureUniversal failed");
 }

@@ -24,8 +24,6 @@ import { join } from 'node:path';
 
 export const SPEC_PATH = 'spec/keeper.spec.json';
 export const ARTIFACT_PATH = 'contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator.abi';
-/** The second contract in the canonical file: the multi-provider executor. */
-export const ROUTER_ARTIFACT_PATH = 'contracts/build/contracts_FlashLiquidator_sol_RouteExecutor.abi';
 export const REFERENCE_PATH = 'docs/REFERENCE.md';
 export const ERRORS_PATH = 'docs/ERRORS.md';
 export const CHANGELOG_PATH = 'docs/CHANGELOG.md';
@@ -138,10 +136,8 @@ export interface Spec {
   }[];
   docAddresses?: { address: string; why: string }[];
   docClaims: { file: string; contains: string }[];
-  /** The eleven flash-loan families the executor serves, in id order. */
+  /** The eighteen flash-loan families the universal contract serves, in id order. */
   providers?: ProviderRow[];
-  /** Every error the executor raises, so the provider refusals are documented too. */
-  providerErrors?: { name: string; signature: string; cause: string; fix: string }[];
   /** External facts the code depends on, each with its source and read date. */
   recordedClaims?: RecordedClaim[];
   unmeasured: { what: string; why: string }[];
@@ -284,11 +280,29 @@ export function renderReference(spec: Spec): string {
 
   // Functions -----------------------------------------------------------------
   lines.push('## Functions', '');
+  // Some callbacks have two overloads with the same name (Aave's simple and batch
+  // executeOperation). The docs gate slugs a heading by dropping punctuation, so the
+  // two would collide; a repeated slug gets an `(overload N)` suffix to keep anchors
+  // unique. The first overload keeps the plain heading.
+  const headingSlugs = new Map<string, number>();
+  const slugOf = (text: string): string =>
+    text
+      .replace(/`([^`]*)`/g, '$1')
+      .replace(/[*_~]/g, '')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N} -]/gu, '')
+      .trim()
+      .replace(/\s+/g, '-');
   for (const entry of functions) {
     const name = entry.name ?? '';
     const detail = described[name];
     if (detail === undefined) throw new Error(`${SPEC_PATH} has no entry for function ${name}`);
-    lines.push(`### ${code(humanSignature(entry))}`, '');
+    let heading = `### ${code(humanSignature(entry))}`;
+    const slug = slugOf(heading);
+    const count = (headingSlugs.get(slug) ?? 0) + 1;
+    headingSlugs.set(slug, count);
+    if (count > 1) heading += ` (overload ${count})`;
+    lines.push(heading, '');
     lines.push(detail.summary, '');
     lines.push(`- Signature: ${code(signatureOf(entry))}`);
     lines.push(`- Mutability: ${entry.stateMutability ?? 'unknown'}`);
@@ -356,9 +370,10 @@ export function renderReference(spec: Spec): string {
     lines.push(
       '## Flash-loan providers',
       '',
-      `\`RouteExecutor\`, the second contract in this file, borrows from eleven families through one`,
-      'entry point and one id. Each row below is spec data: the callback it calls back on, the fee it',
-      'quotes, who takes the repayment and when, and the check that guards the callback.',
+      '`FlashLiquidator`, the universal contract, borrows from eighteen families through one entry point',
+      'and one id: `execute` and `liquidateRoute` can be funded by any enabled provider, and the legacy',
+      '`liquidate` entry point is Balancer V2 (id 2). Each row below is spec data: the callback it calls back',
+      'on, the fee it quotes, who takes the repayment and when, and the check that guards the callback.',
       '',
       '| id | family | entry point | callback | fee | repayment | auth check | Base |',
       '| --- | --- | --- | --- | --- | --- | --- | --- |',
@@ -378,7 +393,7 @@ export function renderReference(spec: Spec): string {
       for (const row of notes) lines.push(`- **${cell(row.family)}** — ${row.note}`);
       lines.push('');
     }
-    lines.push('Code sizes and the assets behind them were read on Base at block 68,552,098 on 2026-12-10.');
+    lines.push('Code sizes and the assets behind them were read on Base at block 73,298,514 on 2026-12-21; the older 2026-12-10 reads of ids 1 to 11 agreed.');
     lines.push('A row marked not on Base is a family with no address this tree can name, not a guess at one.');
     lines.push('`npm run check:spec` fails when a row loses its address or its not-on-Base line.');
     lines.push('');
@@ -445,25 +460,6 @@ export function renderErrors(spec: Spec): string {
     lines.push(`| ${code(entry.signature)} | ${cell(entry.cause)} | ${cell(entry.fix)} |`);
   }
   lines.push('');
-
-  const providerErrors = spec.providerErrors ?? [];
-  if (providerErrors.length > 0) {
-    lines.push(
-      '## RouteExecutor — the provider refusals',
-      '',
-      '`RouteExecutor` is the multi-provider executor in the same canonical file. Its errors are listed',
-      'here for the same reason: a refusal without a name and a fix is a support ticket.',
-      '',
-      '| Error | Raised when | Fix |',
-      '| --- | --- | --- |',
-    );
-    for (const entry of providerErrors) {
-      lines.push(`| ${code(entry.signature)} | ${cell(entry.cause)} | ${cell(entry.fix)} |`);
-    }
-    lines.push('');
-  }
-
-  lines.push('');
   lines.push('## Reading a revert', '');
   lines.push('A 4-byte selector in the transaction error data is the first four bytes of `keccak256` of the');
   lines.push('signature column above. `npm run preflight` and `src/readiness.ts` decode the selectors this');
@@ -484,6 +480,9 @@ function knownAddresses(spec: Spec): Set<string> {
   }
   for (const entry of Object.values(spec.chain.contracts ?? {})) set.add(entry.address.toLowerCase());
   for (const entry of spec.swapPaths) set.add(entry.bytes.toLowerCase());
+  for (const row of spec.providers ?? []) {
+    if (row.base.address !== undefined) set.add(row.base.address.toLowerCase());
+  }
   for (const entry of spec.docAddresses ?? []) set.add(entry.address.toLowerCase());
   return set;
 }
@@ -607,7 +606,7 @@ export function checkClaims(spec: Spec, docs: DocText[]): string[] {
 /**
  * Rule 5: every provider row says where it lives, and says it completely.
  *
- * Eleven ids, each with a callback, a fee, a repayment rule and an auth check,
+ * Eighteen ids, each with a callback, a fee, a repayment rule and an auth check,
  * and a Base address with its code size or an explicit not-on-Base line. A row
  * that loses either one is a route that cannot be planned and cannot be refused
  * by name, which is the drift this rule exists to catch.
@@ -616,11 +615,11 @@ export function checkProviders(spec: Spec): string[] {
   const rows = spec.providers ?? [];
   const problems: string[] = [];
   const ids = rows.map((row) => row.id).sort((a, b) => a - b);
-  const expected = Array.from({ length: 11 }, (_all, index) => index + 1);
-  if (rows.length !== 11 || ids.join(',') !== expected.join(',')) {
+  const expected = Array.from({ length: 18 }, (_all, index) => index + 1);
+  if (rows.length !== 18 || ids.join(',') !== expected.join(',')) {
     problems.push(
       `the spec has ${rows.length} provider rows with ids ${ids.join(',') || 'none'} — ` +
-        'the executor serves eleven, numbered 1 to 11',
+        'the executor serves eighteen, numbered 1 to 18',
     );
   }
   for (const row of rows) {
@@ -648,32 +647,6 @@ export function checkProviders(spec: Spec): string[] {
         problems.push(`${label} has a Base address but no measured code size — eth_getCode gives one`);
       }
     }
-  }
-  return problems;
-}
-
-/**
- * Rule 6: the executor's errors are documented exactly as its artifact defines them.
- *
- * The provider refusals are the ones an operator meets first, so they live in
- * ERRORS.md with a cause and a fix, held to the artifact the same way the
- * liquidator's are.
- */
-export function checkRouterErrors(spec: Spec, artifact: AbiEntry[]): string[] {
-  const inAbi = artifact.filter((entry) => entry.type === 'error').map((entry) => signatureOf(entry));
-  const described = (spec.providerErrors ?? []).map((entry) => entry.signature);
-  const problems: string[] = [];
-  const missing = inAbi.filter((name) => !described.includes(name));
-  const extra = described.filter((name) => !inAbi.includes(name));
-  if (missing.length > 0) {
-    problems.push(`the executor's artifact defines ${missing.join(', ')} with no cause or fix in the spec`);
-  }
-  if (extra.length > 0) {
-    problems.push(`the spec documents executor error ${extra.join(', ')} which the artifact does not define`);
-  }
-  const blank = (spec.providerErrors ?? []).filter((entry) => entry.cause.trim() === '' || entry.fix.trim() === '');
-  if (blank.length > 0) {
-    problems.push(`executor error ${blank.map((entry) => entry.name).join(', ')} has no cause or no fix`);
   }
   return problems;
 }

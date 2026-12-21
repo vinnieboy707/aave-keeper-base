@@ -53,7 +53,7 @@ survive are not a speed problem: another bot did not want them either.
 | Venue | Path in the deployed contract | Verdict |
 | --- | --- | --- |
 | Aave V3 | `liquidate` → `pool.liquidationCall` | **the only one** |
-| Morpho Blue | `RouteExecutor` has provider 3 in source, not deployed, not wired to the keeper's send path | 1–2 days of work, no money |
+| Morpho Blue | provider id 3 in the universal `FlashLiquidator` source; not deployed on any chain yet, so not wired to the keeper's send path | owner deploy + `configureUniversal` enable on the chain, no money |
 | Compound III | no code at all | 1–2 weeks of work, no money |
 
 Venues other than Aave this contract can take today: **0**. Their numbers are not
@@ -67,7 +67,7 @@ Ranked by dollars per month at the $2,500 cap, with the arithmetic shown.
 | Rank | Change | Work | Winnable events/month | Dollars/month at full capture |
 | --- | --- | --- | --- | --- |
 | 1 | Floor 500 → 100 bps | One owner transaction, about 5 minutes | 5 → 99 (+94) | **+$9,118** |
-| 2 | Morpho through `RouteExecutor` | 1–2 days | not measured for free | unknown |
+| 2 | Morpho through `FlashLiquidator.execute` (provider 3) | after the universal deploy | not measured for free | unknown |
 | 3 | Loop inside one block | 1–2 weeks, and a paid stream | +27 at most | about +$2,600, uncertain |
 
 **Arithmetic.** Only the 208 events that survive a block can be won by a keeper

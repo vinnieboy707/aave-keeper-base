@@ -561,14 +561,14 @@ async function main(): Promise<void> {
           abi: flashLiquidatorAbi,
           functionName: 'liquidate',
           args: [
-            {
-              collateralAsset: cfg.weth,
-              debtAsset: USDC,
-              user: operator,
-              debtToCover: 1_000_000n,
+            [
+              cfg.weth,
+              USDC,
+              operator,
+              1_000_000n,
               swapPath,
-              deadline: BigInt(Math.floor(Date.now() / 1000) + 900),
-            },
+              BigInt(Math.floor(Date.now() / 1000) + 900),
+            ],
           ],
         });
       } catch (err) {

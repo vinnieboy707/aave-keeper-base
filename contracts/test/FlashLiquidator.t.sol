@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import { FlashLiquidator } from "../FlashLiquidator.sol";
+import { FlashLiquidator, UniversalLiquidatorBase } from "../FlashLiquidator.sol";
 
 // No forge-std: these tests use plain require() and low-level calls, so the
 // suite has no dependency that could silently change between runs.
@@ -259,7 +259,7 @@ contract MockRouter {
 /// Stands in for a stranger, a compromised operator, or a revoked keeper: any
 /// caller that is not the owner and not the current operator.
 contract Actor {
-    function callLiquidate(FlashLiquidator target, FlashLiquidator.Params calldata p) external {
+    function callLiquidate(FlashLiquidator target, UniversalLiquidatorBase.Params calldata p) external {
         target.liquidate(p);
     }
 
@@ -311,22 +311,7 @@ interface Vm {
     function getRecordedLogs() external returns (Log[] memory);
     function warp(uint256 timestamp) external;
     function getBlockTimestamp() external view returns (uint256);
-}
-
-/// Deploys the liquidator from a separate contract, so a refused constructor is a
-/// caught revert with data rather than a failed test.
-contract Deployer {
-    function deploy(
-        address owner_,
-        address operator_,
-        address wiringVault,
-        address wiringPool,
-        address wiringRouter,
-        address wiringOracle,
-        uint256 bps
-    ) external returns (FlashLiquidator) {
-        return new FlashLiquidator(owner_, operator_, wiringVault, wiringPool, wiringRouter, wiringOracle, bps);
-    }
+    function expectRevert(bytes calldata revertData) external;
 }
 
 contract FlashLiquidatorTest {
@@ -403,20 +388,6 @@ contract FlashLiquidatorTest {
         );
     }
 
-    /// A deployment from a helper contract, so a refused constructor comes back as
-    /// revert data this suite can assert on. A create through `address(this).call`
-    /// does not return the constructor's revert data.
-    function _deployRaw(address owner_, address operator_) internal returns (bytes memory reason, bool ok) {
-        Deployer deployer = new Deployer();
-        try deployer.deploy(
-            owner_, operator_, address(vault), address(pool), address(router), address(oracle), MIN_PROFIT_BPS
-        ) returns (FlashLiquidator) {
-            return (bytes(""), true);
-        } catch (bytes memory caught) {
-            return (caught, false);
-        }
-    }
-
     /// The owner is the constructor's argument, not whoever deployed. This is what
     /// lets the keeper host's hot key sign the deployment while the cold wallet
     /// stays the only admin and the only payee.
@@ -435,20 +406,18 @@ contract FlashLiquidatorTest {
     /// A zero owner would give the contract to nobody: every profit transfer and
     /// every admin call would fail closed with no way to name an owner later.
     function testZeroOwnerIsRefused() public {
-        (bytes memory reason, bool ok) = _deployRaw(address(0), HOT_OPERATOR);
-
-        require(!ok, "a zero owner was accepted");
-        require(_selector(reason) == FlashLiquidator.ZeroAddress.selector, "wrong refusal for a zero owner");
+        vm.expectRevert(abi.encodeWithSelector(UniversalLiquidatorBase.ZeroAddress.selector));
+        new FlashLiquidator(
+            address(0), HOT_OPERATOR, address(vault), address(pool), address(router), address(oracle), MIN_PROFIT_BPS
+        );
     }
 
     /// One key in both roles is the arrangement the split exists to prevent, so the
     /// constructor refuses it even when the deployer asks for it by name.
     function testOwnerCannotBeTheOperator() public {
-        (bytes memory reason, bool ok) = _deployRaw(COLD_OWNER, COLD_OWNER);
-
-        require(!ok, "owner and operator were allowed to be the same key");
-        require(
-            _selector(reason) == FlashLiquidator.BadRoles.selector, "wrong refusal for one key holding both roles"
+        vm.expectRevert(abi.encodeWithSelector(UniversalLiquidatorBase.BadRoles.selector));
+        new FlashLiquidator(
+            COLD_OWNER, COLD_OWNER, address(vault), address(pool), address(router), address(oracle), MIN_PROFIT_BPS
         );
     }
 
@@ -494,16 +463,16 @@ contract FlashLiquidatorTest {
         for (uint256 i = 0; i < payload.length; i++) payload[i] = data[i + 4];
     }
 
-    function params() internal view returns (FlashLiquidator.Params memory) {
+    function params() internal view returns (UniversalLiquidatorBase.Params memory) {
         return paramsAt(block.timestamp + 300);
     }
 
-    function paramsAt(uint256 deadline) internal view returns (FlashLiquidator.Params memory) {
+    function paramsAt(uint256 deadline) internal view returns (UniversalLiquidatorBase.Params memory) {
         return paramsWith(PATH, deadline);
     }
 
-    function paramsWith(bytes memory path, uint256 deadline) internal view returns (FlashLiquidator.Params memory) {
-        return FlashLiquidator.Params({
+    function paramsWith(bytes memory path, uint256 deadline) internal view returns (UniversalLiquidatorBase.Params memory) {
+        return UniversalLiquidatorBase.Params({
             collateralAsset: address(collateral),
             debtAsset: address(debt),
             user: BORROWER,
@@ -552,7 +521,7 @@ contract FlashLiquidatorTest {
         // Assert the reason, not merely that something failed: without the guard
         // the call reverts later on a token balance, which would look identical.
         require(
-            _selector(data) == FlashLiquidator.NotVault.selector,
+            _selector(data) == UniversalLiquidatorBase.NotProvider.selector,
             "callback rejected the caller for the wrong reason"
         );
     }
@@ -572,7 +541,7 @@ contract FlashLiquidatorTest {
             )
         );
         require(!ok, "a third party drove the flash-loan callback");
-        require(_selector(data) == FlashLiquidator.NotPending.selector, "third party was refused for the wrong reason");
+        require(_selector(data) == UniversalLiquidatorBase.NotPending.selector, "third party was refused for the wrong reason");
         require(!pool.called(), "a third party reached the Aave pool");
     }
 
@@ -592,7 +561,7 @@ contract FlashLiquidatorTest {
             )
         );
         require(!ok, "a third party drove the callback while paused");
-        require(_selector(data) == FlashLiquidator.NotPending.selector, "pause masked a missing binding");
+        require(_selector(data) == UniversalLiquidatorBase.NotPending.selector, "pause masked a missing binding");
         require(!pool.called(), "a third party reached the Aave pool while paused");
     }
 
@@ -607,7 +576,7 @@ contract FlashLiquidatorTest {
         liquidator.setPaused(false);
 
         require(!ok, "callback settled a liquidation paused mid-flight");
-        require(_selector(data) == FlashLiquidator.Paused.selector, "callback ignored the pause");
+        require(_selector(data) == UniversalLiquidatorBase.Paused.selector, "callback ignored the pause");
         require(!pool.called(), "paused callback reached the Aave pool");
     }
 
@@ -619,7 +588,7 @@ contract FlashLiquidatorTest {
         );
         require(!ok, "liquidate accepted a caller that is not the owner or operator");
         require(
-            _selector(data) == FlashLiquidator.NotOperator.selector,
+            _selector(data) == UniversalLiquidatorBase.NotOperator.selector,
             "stranger was refused for the wrong reason"
         );
     }
@@ -650,7 +619,7 @@ contract FlashLiquidatorTest {
             abi.encodeWithSelector(Actor.callLiquidate.selector, liquidator, params())
         );
         require(!ok, "a revoked operator could still liquidate");
-        require(_selector(data) == FlashLiquidator.NotOperator.selector, "revocation used the wrong guard");
+        require(_selector(data) == UniversalLiquidatorBase.NotOperator.selector, "revocation used the wrong guard");
     }
 
     /// Only the owner can change the operator, the pause or the profit floor.
@@ -696,13 +665,13 @@ contract FlashLiquidatorTest {
             abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params())
         );
         require(!ownerBlocked, "paused contract accepted the owner");
-        require(_selector(ownerData) == FlashLiquidator.Paused.selector, "owner was refused for the wrong reason");
+        require(_selector(ownerData) == UniversalLiquidatorBase.Paused.selector, "owner was refused for the wrong reason");
 
         (bool keeperBlocked, bytes memory keeperData) = address(keeper).call(
             abi.encodeWithSelector(Actor.callLiquidate.selector, liquidator, params())
         );
         require(!keeperBlocked, "paused contract accepted the operator");
-        require(_selector(keeperData) == FlashLiquidator.Paused.selector, "operator was refused for the wrong reason");
+        require(_selector(keeperData) == UniversalLiquidatorBase.Paused.selector, "operator was refused for the wrong reason");
 
         liquidator.setPaused(false);
         liquidator.liquidate(params());
@@ -802,7 +771,7 @@ contract FlashLiquidatorTest {
         );
         require(!ok, "an unallowed swap path was executed");
         require(
-            _selector(data) == FlashLiquidator.PathNotAllowed.selector,
+            _selector(data) == UniversalLiquidatorBase.PathNotAllowed.selector,
             "unallowed path was refused for the wrong reason"
         );
         require(!pool.called(), "an unallowed path reached the Aave pool");
@@ -816,7 +785,7 @@ contract FlashLiquidatorTest {
             abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params())
         );
         require(!ok, "a revoked swap path was still executed");
-        require(_selector(data) == FlashLiquidator.PathNotAllowed.selector, "revocation used the wrong guard");
+        require(_selector(data) == UniversalLiquidatorBase.PathNotAllowed.selector, "revocation used the wrong guard");
     }
 
     /// The router is on the swap-target allowlist because the constructor seeds it.
@@ -829,7 +798,7 @@ contract FlashLiquidatorTest {
         );
         require(!ok, "a revoked swap target was still called");
         require(
-            _selector(data) == FlashLiquidator.SwapTargetNotAllowed.selector,
+            _selector(data) == UniversalLiquidatorBase.SwapTargetNotAllowed.selector,
             "revoked target was refused for the wrong reason"
         );
 
@@ -847,7 +816,7 @@ contract FlashLiquidatorTest {
             abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params())
         );
         require(!ok, "a liquidation that seized nothing was accepted");
-        require(_selector(data) == FlashLiquidator.NothingSeized.selector, "wrong refusal for an empty seizure");
+        require(_selector(data) == UniversalLiquidatorBase.NothingSeized.selector, "wrong refusal for an empty seizure");
         require(debt.balanceOf(address(router)) > 0, "the swap should not have run");
     }
 
@@ -860,7 +829,7 @@ contract FlashLiquidatorTest {
             abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params())
         );
         require(!ok, "a mismatched Vault amount was accepted");
-        require(_selector(data) == FlashLiquidator.BadRoute.selector, "wrong refusal for a mismatched amount");
+        require(_selector(data) == UniversalLiquidatorBase.BadRoute.selector, "wrong refusal for a mismatched amount");
     }
 
     /// The fee array is checked with the amount: without the length guard the
@@ -873,7 +842,7 @@ contract FlashLiquidatorTest {
             abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params())
         );
         require(!ok, "a Vault with no fee array was accepted");
-        require(_selector(data) == FlashLiquidator.BadRoute.selector, "wrong refusal for an empty fee array");
+        require(_selector(data) == UniversalLiquidatorBase.BadRoute.selector, "wrong refusal for an empty fee array");
     }
 
     /// The contract approves the router for exactly the seized amount and then
@@ -1021,7 +990,7 @@ contract FlashLiquidatorTest {
         );
         require(!ok, "a short capped repay settled anyway");
         require(
-            _selector(data) == FlashLiquidator.RepayShortfall.selector,
+            _selector(data) == UniversalLiquidatorBase.RepayShortfall.selector,
             "the shortfall did not carry its own name"
         );
         (uint256 available, uint256 required) = abi.decode(_args(data), (uint256, uint256));
@@ -1066,7 +1035,7 @@ contract FlashLiquidatorTest {
         );
         require(!ok, "an expired payload was executed");
         require(
-            _selector(data) == FlashLiquidator.DeadlineExpired.selector,
+            _selector(data) == UniversalLiquidatorBase.DeadlineExpired.selector,
             "expired payload refused for the wrong reason"
         );
     }

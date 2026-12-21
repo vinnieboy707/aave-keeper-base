@@ -100,35 +100,17 @@ The deploy itself — the same line with `-- --confirm`:
 CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com DEPLOY_KEYSTORE_FILE=/absolute/path/to/deployer-keystore.json DEPLOY_KEYSTORE_PASSWORD_FILE=/absolute/path/to/deployer-password.txt DEPLOYER_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f npm run deploy:contract -- --confirm
 ```
 
-## RouteExecutor deploy
+## Universal contract deploy
 
-The multi-venue flash-route executor is a separate contract with ten constructor
-arguments (`owner, operator, aavePool, balancerVault, morpho, poolManager,
-v3Factory, router, oracle, minProfitBps`). It is deployed from the same script
-with `--route-executor`; the mainnet and Base wiring is recorded in
-`ROUTE_WIRING` in `scripts/deploy.ts` and checked for code before any send.
-Preflight reads only; add `-- --confirm` to send:
-
-```bash
-CHAIN_ID=1 RPC_URL=https://mainnet.gateway.tenderly.co DEPLOYER_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f npm run deploy:contract -- --route-executor
-```
-
-After mining, the script reads back all seven wiring addresses, owner, operator,
-paused and the 1 bps floor, and prints `ROUTE_EXECUTOR=<address>`. The owner must
-then call the owner-only setters before a route can run; those calls need the
-cold owner key and are not sent by the deploy script:
-
-| Setter | Signature | Effect |
-| --- | --- | --- |
-| `setMaxLoan` | `setMaxLoan(address asset, uint256 cap)` | maximum loan per asset |
-| `setAllowedPool` | `setAllowedPool(address pool, bool allowed)` | allow or revoke a V2/V3 pool |
-| `setAllowedV4Pool` | `setAllowedV4Pool(bytes32 keyHash, bool allowed)` | allow or revoke a Uniswap V4 pool key hash |
-| `setV2Fee` | `setV2Fee(address pair, uint16 bps)` | fee used for a V2 pair, in basis points |
-
-The GitHub deploy workflow exposes these same two paths through its `target`
-input (`flash-liquidator` by default, or `route-executor`). Hosted GitHub runners
-are currently locked for billing on this account, so run from the local host or
-set `CI_RUNNER=self-hosted` after registering a runner; see [CI.md](CI.md).
+The multi-venue `RouteExecutor` is retired: the 18 flash-loan families and the
+liquidation path now live in the same `FlashLiquidator` source, deployed with the
+same seven constructor arguments by `npm run deploy:contract`. Per-chain settings
+are owner setup calls after deploy. The ordered plan (constructor arguments,
+`configureUniversal`, caps, swap targets, pools, the 16 built paths, operator,
+explorer verification and the readiness re-run) is in
+[UNIVERSAL-DEPLOY-PLAN.md](UNIVERSAL-DEPLOY-PLAN.md), and
+`npm run deploy:universal -- --chain <ethereum|base|arbitrum>` prints it offline;
+that plan tool reads no key and sends nothing.
 
 ## Explorers and verification
 
