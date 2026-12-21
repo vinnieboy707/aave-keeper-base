@@ -2286,6 +2286,28 @@
         "at": "2026-12-20T18:52:32Z",
         "expires": "2026-12-20T22:52:32Z"
       }
+    },
+    {
+      "id": "import-many-secret-keys-from-one-document",
+      "title": "import many secret keys from one document",
+      "state": "open",
+      "opened": "2026-12-21T03:40:01Z",
+      "next": "Build scripts/import-secrets.mjs, tests, RUNBOOK section and run checks.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T03:41:26Z",
+          "note": "freebuff: Claimed the bulk secret import item; no code changed yet."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-21T03:41:26Z",
+        "expires": "2026-12-21T07:41:26Z"
+      }
     }
   ]
 }
