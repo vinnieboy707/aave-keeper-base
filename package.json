@@ -79,6 +79,7 @@
     "watch:mainnet": "node scripts/liquidation-watch.mjs",
     "watch:near": "node scripts/watch-near.mjs",
     "watch:near:alerts": "tsx scripts/watch-near-alerts.ts",
+    "crossing:eta": "tsx scripts/crossing-eta.ts",
     "competition:mainnet": "node scripts/competition.mjs",
     "deploy:gate": "tsx scripts/deploy-gate.ts",
     "debt-loop": "tsx scripts/debt-loop.ts",

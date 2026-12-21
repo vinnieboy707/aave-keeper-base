@@ -1616,6 +1616,23 @@
       "proof": "near-line executor webhooks for all 2593 accounts implemented, tested and documented; executor receiver remains the next piece"
     },
     {
+      "id": "read-only-crossing-eta-calculation-for-near-line",
+      "title": "Read-only crossing ETA calculation for near-line accounts",
+      "state": "done",
+      "opened": "2026-12-21T01:04:48Z",
+      "next": "Review docs/audit/crossing-eta-2026-12-20.md and decide the next read window; do not treat linear ETA as a send signal",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T01:12:42Z",
+          "note": "freebuff: Added the read-only crossing ETA calculation joining all 2593 near accounts at exact 18-decimal bigint health across blocks 26674736 and 26675253, wrote data/discovery/crossing-eta-2026-12-20.json and docs/audit/crossing-eta-2026-12-20.md with INDEX row, and added four red mutation proofs plus green tests"
+        }
+      ],
+      "closed": "2026-12-21T01:12:42Z",
+      "proof": "read-only crossing ETA JSON and doc written; 2593 joined, 833 falling, 1760 not falling, 779 low confidence"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
