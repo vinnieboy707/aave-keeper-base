@@ -39,7 +39,7 @@ export interface MoneyInput {
 }
 
 const URL_NAMES = ['SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL'] as const;
-const KEY_NAMES = ['SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SECRET_KEY', 'SUPABASE_KEY'] as const;
+const KEY_NAMES = ['SUPABASE_SERVICE_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SECRET_KEY', 'SUPABASE_KEY'] as const;
 const KINDS: readonly SuccessKind[] = ['win', 'sent_trade', 'passed_check', 'deploy', 'config_change'];
 const STATES: readonly MoneyState[] = ['expected', 'pending', 'confirmed', 'failed'];
 const SECRET_KEYS = /private[_-]?key|seed|mnemonic|signed[_-]?tx|raw[_-]?transaction/i;

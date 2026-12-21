@@ -52,6 +52,7 @@ export interface AccountabilityEnv {
   [name: string]: string | undefined;
   SUPABASE_URL?: string;
   NEXT_PUBLIC_SUPABASE_URL?: string;
+  SUPABASE_SERVICE_KEY?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
   SUPABASE_SECRET_KEY?: string;
   SUPABASE_KEY?: string;
@@ -66,7 +67,7 @@ export interface AccountabilityOptions {
 export type Result<T = undefined> = ({ ok: true } & (T extends undefined ? unknown : { value: T })) | { ok: false; reason: string };
 
 const URL_NAMES = ['SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL'] as const;
-const KEY_NAMES = ['SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SECRET_KEY', 'SUPABASE_KEY'] as const;
+const KEY_NAMES = ['SUPABASE_SERVICE_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SECRET_KEY', 'SUPABASE_KEY'] as const;
 const DEFAULT_TIMEOUT_MS = 5_000;
 
 function firstSet(env: AccountabilityEnv, names: readonly string[]): string | undefined {
