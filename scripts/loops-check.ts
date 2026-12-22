@@ -89,6 +89,7 @@ const SCRIPT_GATES = new Set([
   'cloudflare-env-names.test.ts',
   'controls-check.test.ts',
   'check-stats.test.ts',
+  'script-failure-gate.test.ts',
   'm253-audit-closure.test.ts',
   'm257-audit-closure.test.ts',
   'm261-audit-closure.test.ts',

@@ -35414,8 +35414,8 @@
     },
     {
       "path": "scripts/arbitrage-scan.ts",
-      "sha256": "216dd2f061120cfb2588e461dd36177618b56b7d11dccddb57e50bb63d3d5ebc",
-      "lines": 279,
+      "sha256": "f5e40beacca83b179f8e1d75e1d59f6c2f84952026361aa884e1dc457557fcf4",
+      "lines": 284,
       "imports": [
         {
           "local": "createPublicClient",
@@ -38955,8 +38955,8 @@
     },
     {
       "path": "scripts/loops-check.ts",
-      "sha256": "d175e695e26efc0c8058536f8fefaedb0b7a0535575fb267d199df014adc3450",
-      "lines": 166,
+      "sha256": "d0b0d2b5d7bf27c60728e2847561cb9ff8e3d623414cfffe09e22a6b765f2068",
+      "lines": 167,
       "imports": [
         {
           "local": "existsSync",

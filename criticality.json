@@ -5055,6 +5055,17 @@
       "kind": "data",
       "role": "Recorded m293 30-day health history for the 25 m286 focus accounts: 25 x 721 hourly samples [block, timestampMs, healthFactor|null] on Ethereum mainnet (Aave V3 Pool getUserAccountData via Multicall3 aggregate3 on drpc, tenderly and blastapi), with head block, window and hosts; a null sample means failed read or no usable health (no debt), never zero.",
       "gaps": "One sample per hourly block; a fall and recovery inside one hour between samples is not seen; recorded by one method (not re-verified by a second); two accounts had hours with no usable health (no debt) stored as null."
+    },
+    {
+      "path": "tests/script-failure-gate.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "No silent failures in scripts/: proves the runner helper fails a fixture script that prints FAILED and exits 0, runs every safe read-only or dry-run script and asserts exit 0 with no failure line, lists every skipped script with its reason and checks the list covers scripts/, and pins the non-zero exit for failure lines in the three read-only scanners fixed by m301.",
+      "pins": [
+        "scripts/arbitrage-scan.ts",
+        "scripts/liquidation-scout.mjs",
+        "scripts/competition.mjs"
+      ]
     }
   ]
 }

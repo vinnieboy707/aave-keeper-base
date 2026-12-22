@@ -3525,21 +3525,25 @@
       "title": "m301 no silent failures in scripts",
       "state": "open",
       "opened": "2026-12-22T16:56:04Z",
-      "next": "Add the helper and prove it fails on a FAILED fixture script.",
+      "next": "Add the safe-script exit-0 tests and the skipped list.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-22T16:56:18Z",
           "note": "freebuff: Claimed m301 to add a no-silent-failure helper and run safe scripts in tests."
+        },
+        {
+          "at": "2026-12-22T16:56:41Z",
+          "note": "freebuff: Added tests/helpers/script-run.ts and a fixture test that fails a script printing FAILED while exiting 0 (red exit 1: m301 fixture exited 0 but printed 1 failure line(s): FAILED: fixture read failed)."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T16:56:18Z",
-        "expires": "2026-12-22T20:56:18Z"
+        "at": "2026-12-22T16:56:41Z",
+        "expires": "2026-12-22T20:56:41Z"
       }
     }
   ]
