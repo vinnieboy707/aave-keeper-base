@@ -3483,6 +3483,28 @@
         "at": "2026-12-22T16:16:40Z",
         "expires": "2026-12-22T20:16:40Z"
       }
+    },
+    {
+      "id": "m300-crossing-watch-guard-tests",
+      "title": "m300 crossing watch guard tests",
+      "state": "open",
+      "opened": "2026-12-22T16:24:52Z",
+      "next": "Add the NEAR LINE below/above 1.02 test and prove it red",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T16:24:59Z",
+          "note": "freebuff: Claimed m300: offline guard tests for NEAR LINE flag threshold and hourly sample file write"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-22T16:24:59Z",
+        "expires": "2026-12-22T20:24:59Z"
+      }
     }
   ]
 }
