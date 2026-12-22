@@ -7326,6 +7326,287 @@
       ]
     },
     {
+      "path": "src/crossing-watch.ts",
+      "sha256": "461eae1af09f3505dde4cbc6450ee587d0a524ebbc95c8087fef68636ed64bba",
+      "lines": 502,
+      "imports": [
+        {
+          "local": "expectedBonusUsd",
+          "imported": "expectedBonusUsd",
+          "from": "./reliquidation-focus.js"
+        },
+        {
+          "local": "HF_DISAGREE_LIMIT",
+          "imported": "HF_DISAGREE_LIMIT",
+          "from": "./reliquidation-focus.js"
+        },
+        {
+          "local": "nominalBonusUsd",
+          "imported": "nominalBonusUsd",
+          "from": "./reliquidation-focus.js"
+        },
+        {
+          "local": "verifyHealthReads",
+          "imported": "verifyHealthReads",
+          "from": "./reliquidation-focus.js"
+        },
+        {
+          "local": "HealthRead",
+          "imported": "HealthRead",
+          "from": "./reliquidation-focus.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/crossing-watch.ts",
+          "name": "isUsableHealth",
+          "line": 85,
+          "params": [
+            {
+              "name": "value",
+              "type": "number | null | undefined",
+              "optional": false
+            }
+          ],
+          "returns": "value is number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "isFinite"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/crossing-watch.ts"
+          ]
+        },
+        {
+          "module": "src/crossing-watch.ts",
+          "name": "countHourlyWindows",
+          "line": 94,
+          "params": [
+            {
+              "name": "samples",
+              "type": "readonly HistorySample[]",
+              "optional": false
+            },
+            {
+              "name": "toleranceMs",
+              "type": "number",
+              "optional": true,
+              "default": "WINDOW_TOLERANCE_MS"
+            }
+          ],
+          "returns": "CrossingWindow[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "abs",
+            "isUsableHealth",
+            "push",
+            "sort"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/crossing-watch.ts",
+          "name": "crossingRate",
+          "line": 126,
+          "params": [
+            {
+              "name": "samples",
+              "type": "readonly HistorySample[]",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "RateOptions",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "CrossingRate",
+          "returnKeys": [
+            "biggestFall",
+            "endMs",
+            "expectedWindows",
+            "fallWindows",
+            "ratePct",
+            "reason",
+            "samples",
+            "startMs",
+            "status",
+            "validSamples",
+            "windowsCounted"
+          ],
+          "complete": true,
+          "calls": [
+            "countHourlyWindows",
+            "filter",
+            "isUsableHealth",
+            "max",
+            "reduce",
+            "sort"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/crossing-watch.ts",
+          "name": "nearLineAlert",
+          "line": 201,
+          "params": [
+            {
+              "name": "address",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "readA",
+              "type": "HealthRead | null",
+              "optional": false
+            },
+            {
+              "name": "readB",
+              "type": "HealthRead | null",
+              "optional": false
+            }
+          ],
+          "returns": "string | null",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "expectedBonusUsd",
+            "fmtUsd",
+            "toFixed",
+            "toLowerCase",
+            "verifyHealthReads"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/crossing-watch.ts",
+          "name": "buildCrossingWatch",
+          "line": 274,
+          "params": [
+            {
+              "name": "accounts",
+              "type": "readonly WatchAccountInput[]",
+              "optional": false
+            }
+          ],
+          "returns": "CrossingWatchResult",
+          "returnKeys": [
+            "address",
+            "alert",
+            "biggestFall",
+            "counts",
+            "debtUsd",
+            "disagreement",
+            "expectedBonusUsd",
+            "fallWindows",
+            "healthNow",
+            "historyEndMs",
+            "historySamples",
+            "historyStartMs",
+            "nearLine",
+            "nominalBonusUsd",
+            "rank",
+            "ratePct",
+            "rateReason",
+            "rateStatus",
+            "readA",
+            "readB",
+            "rows",
+            "shortList",
+            "status",
+            "totalFallWindows",
+            "totalWindowsCounted",
+            "validHistorySamples",
+            "windowsCounted"
+          ],
+          "complete": true,
+          "calls": [
+            "crossingRate",
+            "expectedBonusUsd",
+            "filter",
+            "map",
+            "nearLineAlert",
+            "nominalBonusUsd",
+            "reduce",
+            "sort",
+            "verifyHealthReads"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/crossing-watch.ts"
+          ]
+        },
+        {
+          "module": "src/crossing-watch.ts",
+          "name": "renderCrossingRateMarkdown",
+          "line": 378,
+          "params": [
+            {
+              "name": "report",
+              "type": "CrossingWatchReport",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "filter",
+            "fmtFall",
+            "fmtHealth",
+            "fmtRate",
+            "fmtUsd",
+            "join",
+            "map",
+            "push",
+            "readText",
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/crossing-watch.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/dashboard.ts",
       "sha256": "eb93683228f5b0bcd933838b7a468c227951fdca893ede2e0faf23f972b692b8",
       "lines": 375,
@@ -12315,6 +12596,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/crossing-watch.ts",
             "scripts/price-shock.ts",
             "scripts/reliquidation-focus.ts",
             "src/crossing-eta.ts",
@@ -14211,6 +14493,7 @@
             "scripts/bidder.ts",
             "scripts/caps-check.ts",
             "scripts/chains-config-check.ts",
+            "scripts/crossing-watch.ts",
             "scripts/db-migrate.ts",
             "scripts/db-sync.ts",
             "scripts/debt-loop.ts",
@@ -14289,6 +14572,7 @@
             "src/chains.ts",
             "src/competition.ts",
             "src/config.ts",
+            "src/crossing-watch.ts",
             "src/dashboard.ts",
             "src/db.ts",
             "src/debt-loop.ts",
@@ -17357,6 +17641,7 @@
           "refusals": [],
           "callers": [
             "scripts/activate.ts",
+            "scripts/crossing-watch.ts",
             "scripts/gap-watch.ts",
             "scripts/headstart.ts",
             "scripts/reliquidation-focus.ts",
@@ -26443,7 +26728,9 @@
             "chain": []
           },
           "refusals": [],
-          "callers": []
+          "callers": [
+            "src/crossing-watch.ts"
+          ]
         },
         {
           "module": "src/reliquidation-focus.ts",
@@ -26467,7 +26754,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/reliquidation-focus.ts"
+            "scripts/reliquidation-focus.ts",
+            "src/crossing-watch.ts"
           ]
         },
         {
@@ -26492,7 +26780,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/reliquidation-focus.ts"
+            "scripts/reliquidation-focus.ts",
+            "src/crossing-watch.ts"
           ]
         },
         {
@@ -35576,6 +35865,149 @@
           "local": "WatchNearInputRead",
           "imported": "WatchNearInputRead",
           "from": "../src/crossing-eta.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/crossing-watch.ts",
+      "sha256": "db79ace0fa3ad2f4900bc2c545e2a1df3f4d232cbfcedd80b79a3381833b5143",
+      "lines": 827,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "fileURLToPath",
+          "imported": "fileURLToPath",
+          "from": "node:url"
+        },
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "decodeFunctionResult",
+          "imported": "decodeFunctionResult",
+          "from": "viem"
+        },
+        {
+          "local": "encodeFunctionData",
+          "imported": "encodeFunctionData",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        },
+        {
+          "local": "mainnet",
+          "imported": "mainnet",
+          "from": "viem/chains"
+        },
+        {
+          "local": "formatLosAngelesTime",
+          "imported": "formatLosAngelesTime",
+          "from": "../src/health-exact.js"
+        },
+        {
+          "local": "buildCrossingWatch",
+          "imported": "buildCrossingWatch",
+          "from": "../src/crossing-watch.js"
+        },
+        {
+          "local": "HISTORY_DAYS",
+          "imported": "HISTORY_DAYS",
+          "from": "../src/crossing-watch.js"
+        },
+        {
+          "local": "HISTORY_WINDOWS",
+          "imported": "HISTORY_WINDOWS",
+          "from": "../src/crossing-watch.js"
+        },
+        {
+          "local": "isUsableHealth",
+          "imported": "isUsableHealth",
+          "from": "../src/crossing-watch.js"
+        },
+        {
+          "local": "NEAR_LINE_HEALTH",
+          "imported": "NEAR_LINE_HEALTH",
+          "from": "../src/crossing-watch.js"
+        },
+        {
+          "local": "renderCrossingRateMarkdown",
+          "imported": "renderCrossingRateMarkdown",
+          "from": "../src/crossing-watch.js"
+        },
+        {
+          "local": "WINDOW_MS",
+          "imported": "WINDOW_MS",
+          "from": "../src/crossing-watch.js"
+        },
+        {
+          "local": "CrossingWatchReport",
+          "imported": "CrossingWatchReport",
+          "from": "../src/crossing-watch.js"
+        },
+        {
+          "local": "HistorySample",
+          "imported": "HistorySample",
+          "from": "../src/crossing-watch.js"
+        },
+        {
+          "local": "WatchAccountInput",
+          "imported": "WatchAccountInput",
+          "from": "../src/crossing-watch.js"
+        },
+        {
+          "local": "HealthRead",
+          "imported": "HealthRead",
+          "from": "../src/reliquidation-focus.js"
         }
       ],
       "functions": []
