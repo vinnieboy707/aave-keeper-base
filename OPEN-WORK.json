@@ -3070,7 +3070,7 @@
       "title": "m277 eyes and executors prove value",
       "state": "open",
       "opened": "2026-12-22T12:02:31Z",
-      "next": "commit the send proof writer and validator",
+      "next": "commit synced criticality, integrity, layout and stats files",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -3081,14 +3081,18 @@
         {
           "at": "2026-12-22T12:46:46Z",
           "note": "freebuff: shared EVM quote callback in src/arbitrage.ts reused by arbitrage-scan and the new eyes:scan; added src/eyes.ts, scripts/eyes-scan.ts, 7 tests in tests/eyes.test.ts, docs/EYES.md and npm run eyes:scan"
+        },
+        {
+          "at": "2026-12-22T12:46:51Z",
+          "note": "freebuff: added src/send-proof.ts read-only send proof record schema, validator, append-only writer, ledger reader/verifier and send path writer check, 8 tests in tests/send-proof.test.ts, docs/SEND-PROOF.md; not wired into signing code"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T12:46:46Z",
-        "expires": "2026-12-22T16:46:46Z"
+        "at": "2026-12-22T12:46:51Z",
+        "expires": "2026-12-22T16:46:51Z"
       }
     }
   ]
