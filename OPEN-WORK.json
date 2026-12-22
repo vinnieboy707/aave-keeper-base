@@ -3365,6 +3365,28 @@
         "at": "2026-12-22T14:25:40Z",
         "expires": "2026-12-22T18:25:40Z"
       }
+    },
+    {
+      "id": "m296-gap-monitor-backoff-and-host-spacing-guard-",
+      "title": "m296 gap monitor backoff and host spacing guard tests",
+      "state": "open",
+      "opened": "2026-12-22T15:36:26Z",
+      "next": "Refactor host selection into an injectable scheduler, add backoff and spacing guard tests, prove red then green, then run npm test and npm run verify.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T15:36:37Z",
+          "note": "freebuff: Claimed m296 to add offline red/green guard tests for the gap monitor 429 backoff and 60-second per-host spacing by injecting the clock and sleep into the host scheduler."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-22T15:36:37Z",
+        "expires": "2026-12-22T19:36:37Z"
+      }
     }
   ]
 }
