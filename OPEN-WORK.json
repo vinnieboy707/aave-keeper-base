@@ -2466,6 +2466,10 @@
         {
           "at": "2026-12-22T14:26:57Z",
           "note": "freebuff: Second pass on m281: fixed and guarded UniversalExecutor deploy command docs, UNIVERSAL-CONTRACT stale counts, deploy plan Step 1 wrong names and check-runbook-sources refusal paths with 4 tests in tests/doc-constants.test.ts; removed duplicate m281 OPEN-WORK entry; refreshed UNGUARDED-FAULTS doc"
+        },
+        {
+          "at": "2026-12-22T14:27:20Z",
+          "note": "freebuff: Recorded second-pass m281 fault list (UniversalExecutor deploy command, UNIVERSAL-CONTRACT counts, deploy plan Step 1 names, check-runbook-sources refusal test) with red exit 1 then green exit 0 proofs and refreshed read time 2026-12-22 06:02:53 PST"
         }
       ],
       "estimateMin": 60,

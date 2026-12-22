@@ -2,7 +2,7 @@
 
 [← docs map](../INDEX.md)
 
-Read time: 2026-12-22 05:26:51 PST (America/Los_Angeles). Branch:
+Read time: 2026-12-22 05:26:51 PST, refreshed 2026-12-22 06:02:53 PST (America/Los_Angeles). Branch:
 `freebuff/e28858df085837b27b42784e` at `5e3fcb9` plus this task's changes. No
 money path, no key, no deploy and no contract was touched.
 
@@ -27,6 +27,10 @@ Faults fixed and now guarded:
 | 8 | S6 grouped with the 1,000 to 1,130 DAI example; S6's own example is 100 DAI to 113 DAI (m167 finding 6) | same | same test |
 | 9 | "7 of the 100 chunks failed" re-read through mevblocker could not be reproduced; the re-scan read 42 chunks through flashbots and 58 through mevblocker (m167 finding 8) | same | same test |
 | 10 | `Debt (DAI)` printed `Art` alone for 12 of 32 rows; true debt is `Art × rate` (m167 finding 1) | same, tables 2.1 and 2.2 | `maker-sky research doc keeps the true debt values from the m167 audit table`: all 12 rows must show the audit's true debt and not the old `Art` value |
+| 11 | The UniversalExecutor docs, onboarding card and deploy script header told the owner to run `npm run deploy:universal` (the FlashLiquidator prepare-only plan) instead of `npm run universal:deploy` | `docs/UNIVERSAL-EXECUTOR.md:46,53,65`, `docs/RUNBOOK.md:735-736`, `docs/onboarding.html:581`, `scripts/universal-deploy.ts:5-6` | `UniversalExecutor deploy docs and script header name npm run universal:deploy, not the FlashLiquidator plan command`: package.json script map plus four files must give `universal:deploy`; the runbook may name `deploy:universal` only as the separate FlashLiquidator plan |
+| 12 | `UNIVERSAL-CONTRACT.md` said `FlashLiquidator.sol` is 2,065 lines and 90,123 bytes (now 2,075 and 90,691), `UniversalLiquidation.t.sol` has 35 unit tests (now 38) and `chains-config.test.ts` has 23 tests (now 24) | `docs/UNIVERSAL-CONTRACT.md:17,197,211` | `UNIVERSAL-CONTRACT.md source size and test counts match the files`: count lines and bytes of the Solidity source, `function test` cases and `it(` cases, and assert each stated number |
+| 13 | The m243 audit found wrong names (`setLender`, `setAllowedCall`, `transferOwnership`) in the deploy plan Step 1 call table; m247 corrected the text but no test kept them out | `docs/UNIVERSAL-DEPLOY-PLAN.md` Step 1 table | `UNIVERSAL-DEPLOY-PLAN.md step 1 lists only real FlashLiquidator calls and never the old wrong names`: every call in the table must be a `function` in `contracts/FlashLiquidator.sol` and the three old names must be absent |
+| 14 | `scripts/check-runbook-sources.mjs` ran in `verify` with no test of its refusal paths; a blank source, a non-California time or a missing Source column could stop failing and every test would pass | `scripts/check-runbook-sources.mjs` | `check-runbook-sources fails on a blank source, a wrong time and a missing Source column; a valid table passes`: runs the gate on temp fixture tables and asserts exit 0 for a valid table and exit 1 for each bad table and a missing file |
 
 All tests above live in `tests/doc-constants.test.ts`. `npm test` is
 `node --import tsx --test tests/*.test.ts`, so the file, and its new tests, run
@@ -52,7 +56,17 @@ Focused command for every row:
 | 9 | `7 of the 100 chunks failed` sentence restored | 1 | `the re-scan must record 58 chunks through mevblocker` | 0 | yes |
 | 10 | ETH-A debt changed back to `106,533,866` | 1 | `ETH-A must show true debt 150,105,227 DAI, not Art alone` | 0 | yes |
 
-Fault 2 shares the link test with fault 1 and the test file check with fault 3.
+Second pass (faults 11 to 14), focused command
+`node --import tsx --test --test-name-pattern='<pattern>' tests/doc-constants.test.ts`:
+
+| # | Fault put back | Red exit | Red first assertion | Green exit | sha256 equal |
+| --- | --- | ---: | --- | ---: | --- |
+| 11 | onboarding card command changed back to `npm run deploy:universal -- --confirm` | 1 | `the deploy-universal card must use npm run universal:deploy -- --confirm` | 0 | yes |
+| 12 | `38 unit tests` changed back to `35 unit tests` | 1 | `UNIVERSAL-CONTRACT.md must state the current UniversalLiquidation.t.sol test count: 38` | 0 | yes |
+| 13 | plan Step 1 row 8 changed to `setLender(address)` | 1 | `UNIVERSAL-DEPLOY-PLAN.md names setLender, which is not a function in contracts/FlashLiquidator.sol` | 0 | yes |
+| 14 | `check-runbook-sources.mjs` blank-source refusal changed to `source === 'NEVER'` | 1 | `The input did not match the regular expression /row has no source/` | 0 | yes |
+
+First pass: fault 2 shares the link test with fault 1 and the test file check with fault 3.
 Red logs: `/tmp/m281-red-<name>.log`; green logs: `/tmp/m281-green-<name>.log`
 (not tracked). On the restored tree the full file ran exit 0 with 31 tests.
 
@@ -65,3 +79,5 @@ Red logs: `/tmp/m281-red-<name>.log`; green logs: `/tmp/m281-green-<name>.log`
 | The m254 record still says `check:stats` has 3 rules and 1 address record; it now has 4 rules and a 31,742-address provenance rule | `docs/audit/m254-check-stats-gate-2026-12-22.md` | It is a dated audit snapshot later superseded by m258 and m265; editing a historic record or guarding every old snapshot is not sound |
 | The S11 source register row keeps the original read times (06:29:42 and 06:43:20 PST) that m167 finding 8 could not confirm | `docs/research/maker-sky-liquidations-2026-12-19.md` source register | No second clock evidence exists; the corrected body states the finding |
 | The constructor labels in the plan drop the trailing underscore (`owner` against `owner_`); no functional effect | `docs/UNIVERSAL-DEPLOY-PLAN.md` lines 51-57 (m243 M5) | Naming only; the deploy tool encodes from the artifact ABI, and no test fails when the label changes |
+| `keeper status` prints `operator expected ... (rotation target; NOT the operator yet)` when the `operator()` read fails; m238 finding 3 was never fixed | `src/phone-command.ts:455` | This is code behavior in `src/phone-command.ts`, not a doc, script, plan or page; m238 finding 3 needs a behavior fix and a test in `tests/keeper-command.test.ts`, outside this task's file scope |
+| `scripts/security-check.mjs`, `scripts/check-agent-rules.mjs` and `scripts/check-rule-tests.mjs` run in `verify` but have no test that runs their refusal paths on broken fixtures | `scripts/security-check.mjs`, `scripts/check-agent-rules.mjs`, `scripts/check-rule-tests.mjs` | Each gate checks the live tree and its own canaries; this task added a refusal fixture test for `check-runbook-sources.mjs` only and leaves these three for a separate task so the change stays small |
