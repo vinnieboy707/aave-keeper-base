@@ -363,6 +363,16 @@ const AUDIT_INDEX_LINKS = [
   ['documentation-0210', 'skills/R8-accuracy-and-persistence.md'],
   ['documentation-0211', 'skills/STRICT-MODE.md'],
   ['documentation-0212', 'skills/TRIGGERS.md'],
+  ['documentation-0213', 'skills/doc-to-policy.md'],
+  ['documentation-0214', 'skills/profit-and-positions.md'],
+  ['documentation-0215', 'standards/DEFINITIONS.md'],
+  ['documentation-0216', 'standards/POLICIES.md'],
+  ['documentation-0217', 'superpowers/specs/2026-12-18-keeper-terminal-log-help-design.md'],
+  ['documentation-0218', 'verification/ETHERSCAN.md'],
+  ['documentation-0219', 'verification/first-send-rehearsal.md'],
+  ['documentation-0220', 'verification/gate-result-latest.md'],
+  ['documentation-0221', 'verification/post-merge-gate-2026-12-19.md'],
+  ['documentation-0222', 'verification/readiness-gate-proof-2026-12-19.md'],
 ] as const;
 
 for (const [gapId, rel] of AUDIT_INDEX_LINKS) {

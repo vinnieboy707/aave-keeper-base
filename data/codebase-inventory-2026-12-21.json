@@ -11823,130 +11823,140 @@
       "id": "documentation-0213",
       "group": "Documentation",
       "name": "docs/skills/doc-to-policy.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/skills/doc-to-policy.md"
       ],
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-22 (m270): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0213; see docs/audit/m270-gap-closure-2026-12-22.md."
     },
     {
       "rank": 65,
       "id": "documentation-0214",
       "group": "Documentation",
       "name": "docs/skills/profit-and-positions.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/skills/profit-and-positions.md"
       ],
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-22 (m270): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0214; see docs/audit/m270-gap-closure-2026-12-22.md."
     },
     {
       "rank": 66,
       "id": "documentation-0215",
       "group": "Documentation",
       "name": "docs/standards/DEFINITIONS.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/standards/DEFINITIONS.md"
       ],
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-22 (m270): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0215; see docs/audit/m270-gap-closure-2026-12-22.md."
     },
     {
       "rank": 67,
       "id": "documentation-0216",
       "group": "Documentation",
       "name": "docs/standards/POLICIES.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/standards/POLICIES.md"
       ],
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-22 (m270): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0216; see docs/audit/m270-gap-closure-2026-12-22.md."
     },
     {
       "rank": 68,
       "id": "documentation-0217",
       "group": "Documentation",
       "name": "docs/superpowers/specs/2026-12-18-keeper-terminal-log-help-design.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/superpowers/specs/2026-12-18-keeper-terminal-log-help-design.md"
       ],
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-22 (m270): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0217; see docs/audit/m270-gap-closure-2026-12-22.md."
     },
     {
       "rank": 69,
       "id": "documentation-0218",
       "group": "Documentation",
       "name": "docs/verification/ETHERSCAN.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/verification/ETHERSCAN.md"
       ],
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-22 (m270): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0218; see docs/audit/m270-gap-closure-2026-12-22.md."
     },
     {
       "rank": 70,
       "id": "documentation-0219",
       "group": "Documentation",
       "name": "docs/verification/first-send-rehearsal.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/verification/first-send-rehearsal.md"
       ],
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-22 (m270): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0219; see docs/audit/m270-gap-closure-2026-12-22.md."
     },
     {
       "rank": 71,
       "id": "documentation-0220",
       "group": "Documentation",
       "name": "docs/verification/gate-result-latest.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/verification/gate-result-latest.md"
       ],
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-22 (m270): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0220; see docs/audit/m270-gap-closure-2026-12-22.md."
     },
     {
       "rank": 72,
       "id": "documentation-0221",
       "group": "Documentation",
       "name": "docs/verification/post-merge-gate-2026-12-19.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/verification/post-merge-gate-2026-12-19.md"
       ],
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-22 (m270): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0221; see docs/audit/m270-gap-closure-2026-12-22.md."
     },
     {
       "rank": 73,
       "id": "documentation-0222",
       "group": "Documentation",
       "name": "docs/verification/readiness-gate-proof-2026-12-19.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/verification/readiness-gate-proof-2026-12-19.md"
       ],
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-22 (m270): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0222; see docs/audit/m270-gap-closure-2026-12-22.md."
     },
     {
       "rank": 74,
@@ -15392,7 +15402,7 @@
     "scope": "Chenzo four-part follow-up",
     "counts": {
       "gaps": 103,
-      "gapsClosed": 37,
+      "gapsClosed": 47,
       "pairs": 61,
       "arbitrumPairs": 27,
       "apiCapabilities": 69
@@ -15409,6 +15419,11 @@
       "Deploy UniversalExecutor on chain 1, 8453 and 42161 with a funded deploy key, verify it, then owner calls setLender, setAllowedCall and setMaxLoan.",
       "Provide fork RPC URLs FORK_RPC_URL_MAINNET, FORK_RPC_URL_BASE and FORK_RPC_URL_ARBITRUM for the full existing fork suite.",
       "Fund the signer at the 0.005 ETH floor and transfer the signer key to the operator role if it is not already there."
-    ]
+    ],
+    "lastClosure": {
+      "date": "2026-12-22",
+      "task": "m270",
+      "doc": "docs/audit/m270-gap-closure-2026-12-22.md"
+    }
   }
 }

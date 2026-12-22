@@ -1726,6 +1726,24 @@
       "proof": "no aave sender to /errors; webhook sender loud failure text pinned by tests/errors-route.test.ts; no deploy run"
     },
     {
+      "id": "close-next-13-no-chenzo-audit-gaps-m270",
+      "title": "Close next 13 no-Chenzo audit gaps (m270)",
+      "state": "done",
+      "opened": "2026-12-22T09:34:19Z",
+      "next": "Fix sr/loan-source unmeasured fee fallback and uniswap-v4 universe kind, then run verify and push",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T09:35:39Z",
+          "note": "freebuff: Added docs/INDEX.md rows for docs/skills/doc-to-policy.md, docs/skills/profit-and-positions.md, docs/standards/DEFINITIONS.md, docs/standards/POLICIES.md, docs/superpowers/specs/2026-12-18-keeper-terminal-log-help-design.md, docs/verification/ETHERSCAN.md, docs/verification/first-send-rehearsal.md, docs/verification/gate-result-latest.md, docs/verification/post-merge-gate-2026-12-19.md and docs/verification/readiness-gate-proof-2026-12-19.md; ten guard tests; gap rows 64-73 CLOSED, open count 56 of 103."
+        }
+      ],
+      "estimateMin": 45,
+      "closed": "2026-12-22T09:35:39Z",
+      "proof": "ten INDEX rows added and guarded; open gaps 66 to 56"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

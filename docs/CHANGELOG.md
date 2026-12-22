@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-22 - Ten more docs linked from the index (m270, gaps 64-73, spec version 36)
+
+spec-version: 36
+spec-sha256: 3491e7a6b2e9dd05d675b083791b3dda126db6e789882ba50b1c9d3ac36def74
+
+- **Index links.** Added `docs/INDEX.md` rows for `docs/skills/doc-to-policy.md`, `docs/skills/profit-and-positions.md`, `docs/standards/DEFINITIONS.md`, `docs/standards/POLICIES.md`, `docs/superpowers/specs/2026-12-18-keeper-terminal-log-help-design.md`, `docs/verification/ETHERSCAN.md`, `docs/verification/first-send-rehearsal.md`, `docs/verification/gate-result-latest.md`, `docs/verification/post-merge-gate-2026-12-19.md` and `docs/verification/readiness-gate-proof-2026-12-19.md`.
+- **Tests.** Ten tests in `tests/doc-constants.test.ts` (`audit gap documentation-0213` to `documentation-0222`) fail when any row is removed. Red proof: before the rows, exit 1 with 10 fail; after the rows, exit 0 with 10 pass. `node scripts/index-check.mjs` exit 0: 193 entries resolve, 61 audit/profit docs listed.
+- **Gap file.** Marks rows 64-73 CLOSED with their test and commit; open gaps 66 to 56 of 103. No deploy, no secret, no money moved.
+
 ## 2026-12-22 - Relay /errors readiness check and deploy steps (m268, spec version 36)
 
 spec-version: 36

@@ -207,3 +207,13 @@ cannot prove the file still exists.
 | [docs/skills/STRICT-MODE.md](skills/STRICT-MODE.md) | Normative | Strict mode: the ten rules that apply to every repo and every task |
 | [docs/skills/TRIGGERS.md](skills/TRIGGERS.md) | Normative | Triggers: what you are about to do and the rule file to read first |
 | [docs/audit/m266-gap-closure-2026-12-22.md](audit/m266-gap-closure-2026-12-22.md) | Normative | The m266 closure of ten cheapest inventory gaps: each fix, its source and California read time, running open count and red/green test exit codes |
+| [docs/skills/doc-to-policy.md](skills/doc-to-policy.md) | Normative | Rule doc-to-policy: scan what exists, ingest documents into canon, then derive policy with a source for every claim |
+| [docs/skills/profit-and-positions.md](skills/profit-and-positions.md) | Normative | Rule profit-and-positions: positions, fees paid, break-even after token-swap cost, and the report every 100 sent trades |
+| [docs/standards/DEFINITIONS.md](standards/DEFINITIONS.md) | Normative | The agreed meanings in one place, with the source named for each block |
+| [docs/standards/POLICIES.md](standards/POLICIES.md) | Normative | The numbered policies for how the agent works for Chenzo, checked before every reply |
+| [docs/superpowers/specs/2026-12-18-keeper-terminal-log-help-design.md](superpowers/specs/2026-12-18-keeper-terminal-log-help-design.md) | Normative | Accepted design for the keeper terminal logs and help change |
+| [docs/verification/ETHERSCAN.md](verification/ETHERSCAN.md) | Normative | Etherscan source verification material for the mainnet FlashLiquidator; nothing was submitted and no key was used |
+| [docs/verification/first-send-rehearsal.md](verification/first-send-rehearsal.md) | Normative | First-send rehearsal result for commit 45b25db and the plan for a real local mainnet fork run |
+| [docs/verification/gate-result-latest.md](verification/gate-result-latest.md) | Normative | Clean-clone gate result on 2026-12-19 with real exit codes, test counts and the one signer-only failure |
+| [docs/verification/post-merge-gate-2026-12-19.md](verification/post-merge-gate-2026-12-19.md) | Normative | Post-merge Cloud Brain gate proof at head bd5d2fd |
+| [docs/verification/readiness-gate-proof-2026-12-19.md](verification/readiness-gate-proof-2026-12-19.md) | Normative | Readiness gate proof at base commit c6c2486, read-only with no key used |
