@@ -2158,6 +2158,35 @@
       "proof": "live probe GET /errors -> 404 before deploy; red/green proofs captured; honeycomb-mcp-server main 010c535 pushed"
     },
     {
+      "id": "m264-integrate-the-arbitrage-money-path-into-aav",
+      "title": "m264: integrate the arbitrage money path into aave-keeper-base",
+      "state": "done",
+      "opened": "2026-12-22T03:24:50Z",
+      "next": "No send path is wired (read-only by design); a live on-chain arbitrage executor would need a separate reviewed change and Chenzo's go-ahead.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T03:40:14Z",
+          "note": "freebuff: Added the read-only arbitrage opportunity source (src/arbitrage.ts, npm run arb:scan) beside liquidations: live two-venue quotes with source and California read time, net = gap minus both swap fees, flash fee, gas, L1 fee and slippage, gas + 0.01 USD floor, shared caps, stop after two reverts, fresh-quote replay, DRY_RUN by default and --confirm required; tests/arbitrage.test.ts has 10 tests with red exit 1 / green exit 0 proofs for each rule; docs/ARBITRAGE.md records copied Chronos file:line, venue sources, live Base and Arbitrum quote numbers, F1-F8 faults with source and read time and guard tests."
+        },
+        {
+          "at": "2026-12-22T03:50:56Z",
+          "note": "freebuff: First full verify exposed 6 gate failures and all are fixed: header path claim, spec address marking of external venues, strictness reviewed count 227 and no unknown cast (readL1FeeUsd now takes Pick<KeeperClient, readContract>), docs/INDEX WATCH-NEAR row, RUNBOOK watch:near:alerts line, brain:test restored in verify; focused reruns green."
+        },
+        {
+          "at": "2026-12-22T03:55:54Z",
+          "note": "freebuff: Second full verify had one failure only: data/api-map.json and docs/MAP.md were stale after the l1-fee signature and arbitrage header edits. Ran integrity:sync, criticality:sync, layout:sync and controls:sync; all OK, generated map committed."
+        },
+        {
+          "at": "2026-12-22T04:05:13Z",
+          "note": "freebuff: Full npm run verify on commit 70cb695 exited 0 (stats gate: unit 1160>=1133 declared, 204>=178 files; brain 125>=125; relay 15>=15). Live arb:scan measured Base net -2.35022737 USD at block 73600709 and Arbitrum net -2.85247020 USD at block 535551733 (read 2026-12-21 07:35 PM PST); no route cleared the gas + 0.01 USD floor. tests/arbitrage.test.ts 10/10; red exit 1 / green exit 0 for all 8 rule proofs."
+        }
+      ],
+      "closed": "2026-12-22T04:05:13Z",
+      "proof": "m264 closed; verify exit 0; pushed freebuff/e28858df085837b27b42784e"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -2840,36 +2869,6 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-21T23:36:31Z",
         "expires": "2026-12-22T03:36:31Z"
-      }
-    },
-    {
-      "id": "m264-integrate-the-arbitrage-money-path-into-aav",
-      "title": "m264: integrate the arbitrage money path into aave-keeper-base",
-      "state": "open",
-      "opened": "2026-12-22T03:24:50Z",
-      "next": "Rerun full npm run verify and push freebuff/e28858df085837b27b42784e if exit 0.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-22T03:40:14Z",
-          "note": "freebuff: Added the read-only arbitrage opportunity source (src/arbitrage.ts, npm run arb:scan) beside liquidations: live two-venue quotes with source and California read time, net = gap minus both swap fees, flash fee, gas, L1 fee and slippage, gas + 0.01 USD floor, shared caps, stop after two reverts, fresh-quote replay, DRY_RUN by default and --confirm required; tests/arbitrage.test.ts has 10 tests with red exit 1 / green exit 0 proofs for each rule; docs/ARBITRAGE.md records copied Chronos file:line, venue sources, live Base and Arbitrum quote numbers, F1-F8 faults with source and read time and guard tests."
-        },
-        {
-          "at": "2026-12-22T03:50:56Z",
-          "note": "freebuff: First full verify exposed 6 gate failures and all are fixed: header path claim, spec address marking of external venues, strictness reviewed count 227 and no unknown cast (readL1FeeUsd now takes Pick<KeeperClient, readContract>), docs/INDEX WATCH-NEAR row, RUNBOOK watch:near:alerts line, brain:test restored in verify; focused reruns green."
-        },
-        {
-          "at": "2026-12-22T03:55:54Z",
-          "note": "freebuff: Second full verify had one failure only: data/api-map.json and docs/MAP.md were stale after the l1-fee signature and arbitrage header edits. Ran integrity:sync, criticality:sync, layout:sync and controls:sync; all OK, generated map committed."
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T03:55:54Z",
-        "expires": "2026-12-22T07:55:54Z"
       }
     }
   ]
