@@ -3064,6 +3064,28 @@
         "at": "2026-12-22T11:10:00Z",
         "expires": "2026-12-22T15:10:00Z"
       }
+    },
+    {
+      "id": "m277-eyes-and-executors-prove-value",
+      "title": "m277 eyes and executors prove value",
+      "state": "open",
+      "opened": "2026-12-22T12:02:31Z",
+      "next": "commit the eyes scanner, tests and docs",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T12:46:40Z",
+          "note": "freebuff: claimed m277 and built the read-only eyes scanner and send proof record"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-22T12:46:40Z",
+        "expires": "2026-12-22T16:46:40Z"
+      }
     }
   ]
 }
