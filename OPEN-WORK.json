@@ -3558,7 +3558,7 @@
       "title": "m303: schedule crossing:watch hourly and guard the history append",
       "state": "open",
       "opened": "2026-12-22T17:21:35Z",
-      "next": "Update CHANGELOG, run npm run lint, npm test and npm run verify, close the handoff item with proof, commit and push.",
+      "next": "Run npm run verify, close the handoff item with proof, commit and push.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -3573,14 +3573,18 @@
         {
           "at": "2026-12-22T17:29:18Z",
           "note": "freebuff: Added appendHourlySample to src/crossing-watch.ts: appends exactly one sample per account per run, keeps prior samples in order, treats the same block and timestamp with identical health as a no-op, and throws loudly on a changed value at the same block, an already recorded block, an older timestamp, a missing account or an unusable health value. scripts/crossing-watch.ts now accepts --append-history (reads the recorded file, appends the current block's sample through appendHourlySample, writes the history file once, then runs the existing fresh dual-method reads and report). Added the offline temp-file test proving two runs grow the file by one sample per account with no duplicate or clobbered sample."
+        },
+        {
+          "at": "2026-12-22T17:35:56Z",
+          "note": "freebuff: Recorded m303 in CHANGELOG.md and docs/CHANGELOG.md: hourly systemd timer and exact command, appendHourlySample rules, schedule and history growth red/green proofs, npm run lint exit 0 and npm test exit 0 (2436 pass, 0 fail, 0 skipped)."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T17:29:18Z",
-        "expires": "2026-12-22T21:29:18Z"
+        "at": "2026-12-22T17:35:56Z",
+        "expires": "2026-12-22T21:35:56Z"
       }
     }
   ]
