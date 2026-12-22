@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 220 |
-| Exported functions | 810 |
-| Calls mapped | 3720 |
-| Tested by a call | 809 |
+| Exported functions | 811 |
+| Calls mapped | 3730 |
+| Tested by a call | 810 |
 | Untested | 1 |
 
 ## What the map records
@@ -733,8 +733,9 @@
 | `gapWatchAlertLines` | 184 | `rows: readonly GapWatchRow[]` | string[] (partial) | none | `gapWatchAlertLine`, `push` | yes |
 | `gapWatchExitCode` | 194 | `rows: readonly GapWatchRow[]` | number (partial) | none | `gapWatchIsClear`, `some` | yes |
 | `gapWatchRateLimitError` | 201 | `reason: string` | boolean (partial) | none | `test` | yes |
-| `gapWatchBestByChain` | 206 | `rows: readonly GapWatchRow[]`, `chains: readonly string[]` | Record<string, GapWatchBest \| null> (partial) | none | `isFinite` | yes |
-| `gapWatchLastState` | 232 | `input: {
+| `createGapWatchHostScheduler` | 238 | `input: GapWatchHostSchedulerInput<Chain>` | GapWatchHostScheduler<Chain> (partial) | none | `ceil`, `gapWatchRateLimitError`, `get`, `log`, `max`, `now`, `set`, `setTimeout`, `sleep`, `stateFor` | yes |
+| `gapWatchBestByChain` | 289 | `rows: readonly GapWatchRow[]`, `chains: readonly string[]` | Record<string, GapWatchBest \| null> (partial) | none | `isFinite` | yes |
+| `gapWatchLastState` | 315 | `input: {
   rows: readonly GapWatchRow[];
   chains: readonly string[];
   samplesTaken: Record<string, number>;

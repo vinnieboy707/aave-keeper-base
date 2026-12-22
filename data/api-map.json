@@ -11205,8 +11205,8 @@
     },
     {
       "path": "src/gap-watch.ts",
-      "sha256": "6d40789894059b68c23ba8c8d29d46bbefa0347c3fd6f6ee8218829713b0de70",
-      "lines": 254,
+      "sha256": "bccae6853acb3045b08581f5606f151a18e27bb87bae83a00e1536e001acdaad",
+      "lines": 337,
       "imports": [
         {
           "local": "dualTime",
@@ -11388,8 +11388,46 @@
         },
         {
           "module": "src/gap-watch.ts",
+          "name": "createGapWatchHostScheduler",
+          "line": 238,
+          "params": [
+            {
+              "name": "input",
+              "type": "GapWatchHostSchedulerInput<Chain>",
+              "optional": false
+            }
+          ],
+          "returns": "GapWatchHostScheduler<Chain>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "ceil",
+            "gapWatchRateLimitError",
+            "get",
+            "log",
+            "max",
+            "now",
+            "set",
+            "setTimeout",
+            "sleep",
+            "stateFor"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "no hosts configured for chain ${chain}"
+          ],
+          "callers": [
+            "scripts/gap-watch.ts"
+          ]
+        },
+        {
+          "module": "src/gap-watch.ts",
           "name": "gapWatchBestByChain",
-          "line": 206,
+          "line": 289,
           "params": [
             {
               "name": "rows",
@@ -11419,7 +11457,7 @@
         {
           "module": "src/gap-watch.ts",
           "name": "gapWatchLastState",
-          "line": 232,
+          "line": 315,
           "params": [
             {
               "name": "input",
@@ -14585,6 +14623,7 @@
             "src/first-send-rehearsal.ts",
             "src/flash-universe.ts",
             "src/flash.ts",
+            "src/gap-watch.ts",
             "src/headstart.ts",
             "src/hidden-input.ts",
             "src/holdings.ts",
@@ -17648,6 +17687,7 @@
             "src/accuracy.ts",
             "src/arbitrage.ts",
             "src/chain.ts",
+            "src/gap-watch.ts",
             "src/hot-list.ts",
             "src/keeper.ts",
             "src/oneinch.ts",
@@ -37416,8 +37456,8 @@
     },
     {
       "path": "scripts/gap-watch.ts",
-      "sha256": "0034b5bb9811f0da2b1cee731edf0c3cc1bf8dd72a5d22c6554f0425efadf884",
-      "lines": 336,
+      "sha256": "5b4aa7b548d8df25c527b5f068a517d75094bb98bd59fb02cb2f6e93d0651c71",
+      "lines": 295,
       "imports": [
         {
           "local": "appendFileSync",
@@ -37513,6 +37553,16 @@
           "local": "EyesRow",
           "imported": "EyesRow",
           "from": "../src/eyes.js"
+        },
+        {
+          "local": "createGapWatchHostScheduler",
+          "imported": "createGapWatchHostScheduler",
+          "from": "../src/gap-watch.js"
+        },
+        {
+          "local": "GAP_WATCH_RATE_LIMIT_BACKOFF_MS",
+          "imported": "GAP_WATCH_RATE_LIMIT_BACKOFF_MS",
+          "from": "../src/gap-watch.js"
         },
         {
           "local": "gapWatchAlertLines",

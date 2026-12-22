@@ -2602,6 +2602,35 @@
       "proof": "Red fixture exits: security-check 1, check-agent-rules 1, check-rule-tests 1. Green repo exits: 0, 0, 0. Gate-refusal mutation tests: each new test exit 1 red then 0 green with script sha256 restored. npm run verify exit 0 at 2026-12-22T15:34:18Z."
     },
     {
+      "id": "m296-gap-monitor-backoff-and-host-spacing-guard-",
+      "title": "m296 gap monitor backoff and host spacing guard tests",
+      "state": "done",
+      "opened": "2026-12-22T15:36:26Z",
+      "next": "None; m296 is complete and pushed.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T15:36:37Z",
+          "note": "freebuff: Claimed m296 to add offline red/green guard tests for the gap monitor 429 backoff and 60-second per-host spacing by injecting the clock and sleep into the host scheduler."
+        },
+        {
+          "at": "2026-12-22T15:40:04Z",
+          "note": "freebuff: Moved gap-watch host rotation, 60 s per-host spacing and 5-minute 429 backoff into createGapWatchHostScheduler in src/gap-watch.ts with injectable clock, sleep and log; scripts/gap-watch.ts now calls the scheduler with the unchanged 60 s spacing and 300 s backoff defaults. Added the offline backoff guard test; red proof (dropping backedOffUntil from readyAt) exit 1, restored green exit 0. Stats declared 2338."
+        },
+        {
+          "at": "2026-12-22T15:41:04Z",
+          "note": "freebuff: Added the offline per-host 60 s spacing guard test using the injected fake clock and sleep; red proof (dropping HOST_SPACING_MS from readyAt) exit 1, restored green exit 0. Stats declared 2346."
+        },
+        {
+          "at": "2026-12-22T15:58:26Z",
+          "note": "freebuff: Updated docs/GAP-WATCH.md with the injectable host scheduler, four tests and red/green proof table; updated criticality.json coverage and synced data/api-map.json and docs/MAP.md; recorded m296 npm test exit 0 and npm run verify exit 0 in CHANGELOG.md."
+        }
+      ],
+      "closed": "2026-12-22T15:58:26Z",
+      "proof": "Gap monitor pacing guards are now proven offline without network calls. src/gap-watch.ts adds createGapWatchHostScheduler with injectable now, sleep and log; scripts/gap-watch.ts uses it with unchanged live defaults 60,000 ms per-host spacing and 300,000 ms 429 backoff. Backoff test red exit 1 when backedOffUntil is dropped from readyAt (AssertionError: the same host must not be requested again before 300 seconds have passed since the 429; actual 2060000, expected 2300000), restored green exit 0. Spacing test red exit 1 when spacing is dropped (AssertionError: a second request to the same host inside 60 seconds must be delayed until 60 seconds after the first; actual 5030000, expected 5060000), restored green exit 0. npm test exit 0 with 2388 pass, 0 fail, 0 skipped; npm run verify exit 0; npm run lint exit 0; commits f6d5bb8 and c0b80ad plus this docs/close commit on branch freebuff/e28858df085837b27b42784e."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -3402,36 +3431,6 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-22T15:17:03Z",
         "expires": "2026-12-22T19:17:03Z"
-      }
-    },
-    {
-      "id": "m296-gap-monitor-backoff-and-host-spacing-guard-",
-      "title": "m296 gap monitor backoff and host spacing guard tests",
-      "state": "open",
-      "opened": "2026-12-22T15:36:26Z",
-      "next": "Sync maps and docs/CHANGELOG with both guard proofs, run npm test and npm run verify, then push and close m296.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-22T15:36:37Z",
-          "note": "freebuff: Claimed m296 to add offline red/green guard tests for the gap monitor 429 backoff and 60-second per-host spacing by injecting the clock and sleep into the host scheduler."
-        },
-        {
-          "at": "2026-12-22T15:40:04Z",
-          "note": "freebuff: Moved gap-watch host rotation, 60 s per-host spacing and 5-minute 429 backoff into createGapWatchHostScheduler in src/gap-watch.ts with injectable clock, sleep and log; scripts/gap-watch.ts now calls the scheduler with the unchanged 60 s spacing and 300 s backoff defaults. Added the offline backoff guard test; red proof (dropping backedOffUntil from readyAt) exit 1, restored green exit 0. Stats declared 2338."
-        },
-        {
-          "at": "2026-12-22T15:41:04Z",
-          "note": "freebuff: Added the offline per-host 60 s spacing guard test using the injected fake clock and sleep; red proof (dropping HOST_SPACING_MS from readyAt) exit 1, restored green exit 0. Stats declared 2346."
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T15:41:04Z",
-        "expires": "2026-12-22T19:41:04Z"
       }
     }
   ]

@@ -10,7 +10,7 @@ Ethereum mainnet and Base. It writes every sample row to
 
 - Rules: `src/gap-watch.ts`
 - Monitor: `scripts/gap-watch.ts` (`npm run gap:watch`)
-- Rule tests: `tests/gap-watch.test.ts` (2 tests)
+- Rule tests: `tests/gap-watch.test.ts` (4 tests)
 - Shared quote path: `createEvmQuoteFn` and `runEyesScan` (no second quote
   engine)
 
@@ -105,10 +105,16 @@ It writes the sample and `last.json` first, then exits with code 0. Rules:
 - Quote calls keep the shared 250 ms pace from `createEvmQuoteFn`.
 - Failed reads are recorded as `FAILED` with the host and reason; a failed
   sample is not retried on a second host inside the same sample.
+- Host selection, 60-second spacing and 300-second backoff live in
+  `createGapWatchHostScheduler` in `src/gap-watch.ts`. The monitor passes only
+  the host pools and keeps the live defaults `GAP_WATCH_HOST_SPACING_MS`
+  (`60_000`) and `GAP_WATCH_RATE_LIMIT_BACKOFF_MS` (`300_000`) unchanged. The
+  scheduler accepts injected `now`, `sleep` and `log` functions, so tests run
+  offline with a fake clock and make no real request to any host.
 
 ## 5. Tests and red then green proof
 
-`tests/gap-watch.test.ts` has two tests:
+`tests/gap-watch.test.ts` has four tests:
 
 1. `a FAILED read is never counted as a clear`
    A FAILED eyes row (even with numbers and a `CLEARS` verdict) converts to
@@ -123,16 +129,37 @@ It writes the sample and `last.json` first, then exits with code 0. Rules:
    `runEyesScan`, carries no send or sign words, and that `npm run gap:watch`
    exists.
 
-Proofs at `2026-12-22 06:40 AM PST`, focused test command
-`node --import tsx --test --test-name-pattern "<test name>" tests/gap-watch.test.ts`:
+3. `a 429 or rate-limit error backs off that host for 300 seconds`
+   Uses `createGapWatchHostScheduler` with a fake clock and fake sleep. A plain
+   revert does not start a backoff. An HTTP 429 on the host starts the backoff:
+   after 60 seconds of normal spacing the next pick still waits the remaining
+   240 seconds and returns at 300 seconds after the 429, logs the wait line, and
+   the live defaults stay 60 seconds spacing and 300 seconds backoff. It also
+   pins that `scripts/gap-watch.ts` uses this scheduler.
+4. `a second request to the same host inside 60 seconds is delayed`
+   Uses the same offline scheduler with one host. The first pick is immediate.
+   A second pick 30 seconds later waits the remaining 30 seconds and returns at
+   60 seconds after the first, logs the wait line, and a pick after the window
+   returns with no extra wait.
+
+Proofs at `2026-12-22 06:40 AM PST` for tests 1 and 2, `07:36 AM PST` for the
+backoff test and `07:41 AM PST` for the spacing test. Focused test command:
+`node --import tsx --test --test-name-pattern "<test name>" tests/gap-watch.test.ts`.
 
 | Rule | Mutation for red copy | Red exit | Restore | Green exit |
 | --- | --- | ---: | --- | ---: |
 | FAILED is never a clear | FAILED conversion forced to `OK`, `CLEARS`, `netUsd: 1` | 1 | copied source back, `cmp` 0 | 0 |
 | Clear alert and exit 0 | clear exit changed from `0` to `1` | 1 | copied source back, `cmp` 0 | 0 |
+| 429 backoff | `readyAt` changed to ignore `backedOffUntil` (backoff wait dropped, constant still 300,000) | 1 | copied source back, `cmp` 0 | 0 |
+| 60 s per-host spacing | `readyAt` changed to `backedOffUntil` (spacing dropped) | 1 | copied source back, `cmp` 0 | 0 |
 
-The focused test names were the exact names above; the red runs failed at the
-`FAILED` status assertion and at the clear exit-code assertion.
+The focused test names were the exact names above. The first two red runs failed
+at the `FAILED` status assertion and at the clear exit-code assertion. The
+backoff red run failed with `AssertionError [ERR_ASSERTION]: the same host must
+not be requested again before 300 seconds have passed since the 429` (actual
+`2060000`, expected `2300000`). The spacing red run failed with `AssertionError
+[ERR_ASSERTION]: a second request to the same host inside 60 seconds must be
+delayed until 60 seconds after the first` (actual `5030000`, expected `5060000`).
 
 ## 6. Live run: 10 samples per chain on mainnet and Base
 
