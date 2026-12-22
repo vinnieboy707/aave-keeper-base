@@ -2946,6 +2946,28 @@
         "at": "2026-12-21T23:36:31Z",
         "expires": "2026-12-22T03:36:31Z"
       }
+    },
+    {
+      "id": "m267-cascade-tier-3-vp-close-to-tier-1-and-tier-",
+      "title": "m267: cascade Tier 3 VP close to Tier 1 and Tier 2 done rows",
+      "state": "open",
+      "opened": "2026-12-22T08:02:02Z",
+      "next": "Add a failing test that open --tier 1 still shows a closed task, then add the cascade in src/agent-boards.mjs",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T08:02:07Z",
+          "note": "freebuff: Claimed m267 to make a Tier 3 VP close cascade done rows to Tier 1 and Tier 2"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-22T08:02:07Z",
+        "expires": "2026-12-22T12:02:07Z"
+      }
     }
   ]
 }
