@@ -130,7 +130,21 @@ function solanaScan(input: { ok: boolean; netUsd?: number; clears?: boolean; rea
     status: 'OK',
     verdict: input.clears === true ? 'CLEARS' : 'DOES NOT CLEAR',
     floorCleared: input.clears === true,
-    rpc: null,
+    rpc: {
+      health: 'ok',
+      genesisHash: '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d',
+      slot: '350000000',
+      prioritizationFees: {
+        samples: 1,
+        minMicroLamports: '0',
+        medianMicroLamports: '0',
+        maxMicroLamports: '0',
+        firstSlot: '1',
+        lastSlot: '2',
+      },
+      source: 'test solana rpc read-only',
+      ...STAMP,
+    },
     quotes: [],
     solUsd: 57.48,
     sizeLamports: '1000000000',
@@ -289,7 +303,10 @@ test('runEyesScan turns a thrown chain read into FAILED rows, keeps every other 
   const [basePair, arbPair] = ARB_PAIRS as [ArbPair, ArbPair];
   const goodPair = async (pair: ArbPair, sizeUsd: number): Promise<EyesRow[]> => {
     if (pair.chainId === arbPair.chainId) throw new Error('RPC 503');
-    return eyesRowsFromArbitrage(pair.chainName as 'base', pair.chainId, pair, pairScan([okRoute('a->b', 0.4, true)]), sizeUsd);
+    return eyesRowsFromArbitrage(pair.chainName as 'base', pair.chainId, pair, pairScan([okRoute('a->b', 0.4, true)]), sizeUsd).map((row) => ({
+      ...row,
+      block: '123456',
+    }));
   };
   const report = await runEyesScan({
     sizeUsd: 500,
@@ -322,6 +339,27 @@ test('runEyesScan turns a thrown chain read into FAILED rows, keeps every other 
   assert.equal(clean.exitCode, 0);
   assert.equal(clean.rows.length, 1);
   assert.equal(clean.status, 'OK');
+});
+
+test('a chain reported OK with no block number is reported FAILED, never OK', async () => {
+  const row = eyesRowsFromArbitrage('base', PAIR.chainId, PAIR, pairScan([okRoute('a->b', 0.4, true)]), 500)[0] as EyesRow;
+  assert.equal(row.status, 'OK');
+  assert.equal(row.block, undefined);
+  const report = await runEyesScan({ pairs: [PAIR], scanPair: async () => [row] });
+  assert.equal(report.exitCode, 1);
+  assert.equal(report.status, 'FAILED');
+  assert.equal(report.rows.length, 1);
+  const failed = report.rows[0] as EyesRow;
+  assert.equal(failed.status, 'FAILED');
+  assert.equal(failed.verdict, 'FAILED');
+  assert.equal(failed.netUsd, undefined);
+  assert.match(failed.reason ?? '', /no block or slot number/);
+  assert.match(formatEyesTable(report.rows).split('\n')[1] ?? '', /FAILED/);
+
+  const okReport = await runEyesScan({ pairs: [PAIR], scanPair: async () => [{ ...row, block: '26686188' }] });
+  assert.equal(okReport.exitCode, 0);
+  assert.equal(okReport.rows[0]?.status, 'OK');
+  assert.equal(okReport.rows[0]?.block, '26686188');
 });
 
 test('the shared EVM quote callback reads fee and quote, paces calls, and fails with a reason on a bad quoter result', async () => {

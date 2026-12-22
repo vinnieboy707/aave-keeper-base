@@ -9184,8 +9184,8 @@
     },
     {
       "path": "src/eyes.ts",
-      "sha256": "df9e73c7f12850fc5201f84fb15fbf957823be6601f046b6c070d1d43bc0f952",
-      "lines": 587,
+      "sha256": "971799b2e18e5e3ab199b54c9c67e7ff196b1989f10255f30deec6794e70ae22",
+      "lines": 602,
       "imports": [
         {
           "local": "ArbPair",
@@ -9463,7 +9463,7 @@
             "rows",
             "status"
           ],
-          "complete": true,
+          "complete": false,
           "calls": [
             "Number",
             "chainNameOf",
@@ -9471,11 +9471,13 @@
             "eyesExitCode",
             "eyesFailedRow",
             "firstLine",
+            "map",
             "now",
             "push",
             "rankEyesRows",
             "scanPair",
-            "scanSolana"
+            "scanSolana",
+            "trim"
           ],
           "writes": {
             "files": [],

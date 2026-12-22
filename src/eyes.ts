@@ -571,13 +571,28 @@ export async function runEyesScan(input: EyesScanInput): Promise<EyesReport> {
       }),
     );
   }
-  const ranked = rankEyesRows(rows);
-  const exitCode = eyesExitCode(rows);
+  // A chain read at no block or slot cannot be reported OK: it becomes FAILED with its reason.
+  const completeRows = rows.map((row) => {
+    if (row.status !== 'OK') return row;
+    if (typeof row.block === 'string' && row.block.trim() !== '') return row;
+    return eyesFailedRow({
+      chain: row.chain,
+      chainId: row.chainId,
+      route: row.route,
+      sizeProbed: row.sizeProbed,
+      reason: 'OK row has no block or slot number; a chain is never reported OK without the block or slot it was read at',
+      readAtUtc: row.readAtUtc,
+      readAtLosAngeles: row.readAtLosAngeles,
+      source: row.source,
+    });
+  });
+  const ranked = rankEyesRows(completeRows);
+  const exitCode = eyesExitCode(completeRows);
   const stamp = dualTime(Date.now());
   return {
     readOnly: true,
     status: exitCode === 0 ? 'OK' : 'FAILED',
-    rows,
+    rows: completeRows,
     ranked,
     exitCode,
     readAtUtc: stamp.utc,

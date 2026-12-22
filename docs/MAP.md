@@ -7,7 +7,7 @@
 | --- | --- |
 | Modules | 214 |
 | Exported functions | 784 |
-| Calls mapped | 3609 |
+| Calls mapped | 3611 |
 | Tested by a call | 783 |
 | Untested | 1 |
 
@@ -631,7 +631,7 @@
 | `rankEyesRows` | 414 | `rows: readonly EyesRow[]` | EyesRow[] (partial) | none | `localeCompare`, `rank`, `sort` | yes |
 | `formatEyesTable` | 436 | `rows: readonly EyesRow[]` | string (partial) | none | `String`, `filter`, `fmtUsd`, `forEach`, `join`, `push`, `rankEyesRows` | yes |
 | `eyesExitCode` | 481 | `rows: readonly EyesRow[]` | number (partial) | none | `some` | yes |
-| `runEyesScan` | 515 | `input: EyesScanInput` | Promise<EyesReport> · keys: `exitCode`, `ranked`, `readAtLosAngeles`, `readAtUtc`, `readOnly`, `rows`, `status` | none | `Number`, `chainNameOf`, `dualTime`, `eyesExitCode`, `eyesFailedRow`, `firstLine`, `now`, `push`, `rankEyesRows`, `scanPair`, `scanSolana` | yes |
+| `runEyesScan` | 515 | `input: EyesScanInput` | Promise<EyesReport> (partial) · keys: `exitCode`, `ranked`, `readAtLosAngeles`, `readAtUtc`, `readOnly`, `rows`, `status` | none | `Number`, `chainNameOf`, `dualTime`, `eyesExitCode`, `eyesFailedRow`, `firstLine`, `map`, `now`, `push`, `rankEyesRows`, `scanPair`, `scanSolana`, `trim` | yes |
 
 ## `src/fatal.ts`
 

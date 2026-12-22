@@ -16,7 +16,7 @@ reason for that row, never a zero or a guess.
 - Shared EVM quote engine: `createEvmQuoteFn` in `src/arbitrage.ts` (also used
   by `npm run arb:scan`; there is no second EVM quote engine)
 - Solana quote: `scanSolanaQuote` in `src/solana.ts` (no second Solana quote)
-- Rule tests: `tests/eyes.test.ts` (7 tests)
+- Rule tests: `tests/eyes.test.ts` (8 tests)
 
 ## 1. Run it
 
@@ -81,7 +81,7 @@ pace from `src/solana.ts`.
 were run one rule at a time: break the rule, run the focused test to see exit
 1, restore the source, run it again to see exit 0.
 
-All 7 tests were green at 2026-12-22 04:22 PST after the restores, and each
+All 8 tests were green at 2026-12-22 05:20 PST after the restores, and each
 broken copy was compared with `cmp` before the green run.
 
 | Rule | Test | Proof (red -> green) |
@@ -91,6 +91,7 @@ broken copy was compared with `cmp` before the green run.
 | Solana row fees, notes and shared verdict (swap fee note removed) | `Solana net row shows Jupiter fee as included` | exit 1 -> exit 0 |
 | Every recorded venue on all four chains is covered; shared quote code reused; no sign or send (Base and Arbitrum pairs removed) | `the eyes pair set covers every venue` | exit 1 -> exit 0 |
 | A thrown chain read becomes a FAILED row, other rows stay, exit 1 (catch rethrows) | `runEyesScan turns a thrown chain read into FAILED rows` | exit 1 -> exit 0 |
+| A chain reported OK with no block number is reported FAILED, never OK (block guard disabled) | `a chain reported OK with no block number is reported FAILED, never OK` | exit 1 -> exit 0 |
 | The shared EVM quote callback reads fee and quote, paces calls, fails with a reason on a bad quoter result (not broken; proof of call coverage) | `the shared EVM quote callback reads fee and quote` | covered, green exit 0 |
 | Docs, runbook and changelog name the scanner and its rules (index link broken) | `eyes docs, runbook and changelog name the scanner` | exit 1 -> exit 0 |
 
@@ -103,10 +104,46 @@ against the recorded public Base host and read block data at one pinned block:
 floors. That live run showed viem returns a pool `uint24` fee as a JS number;
 the shared quote callback accepts a number or a bigint and a test covers it.
 
-## 6. Not covered
+## 6. Live proof on Ethereum, Arbitrum and Solana (m282)
 
-- No live run is stored in tests. A live `npm run eyes:scan` needs working RPC
-  URLs and `SOL_RPC`; the Solana row fails loudly without `SOL_RPC`.
+All three runs were read-only: no sign, no send, no key. Read times are
+America/Los_Angeles. No chain showed a net above its profit floor.
+
+### Ethereum mainnet
+
+- Command: `ETHEREUM_RPC_URL=https://ethereum-rpc.publicnode.com npm run eyes:scan -- --chain ethereum --json`
+- Exit code: `1` (6 rows measured OK, 8 rows FAILED)
+- Block: `26686188` (one block for every Ethereum row)
+- Host: `ethereum-rpc.publicnode.com`; read at `2026-12-22 05:18 AM PST` (`2026-12-22T13:18:24.297Z`)
+- Source: live `npm run eyes:scan` JSON output; recorded Ethereum venues in `data/ethereum-venue-fees-2026-12-21.json` and `config/chains/ethereum.json`
+- Best net after all fees: `-4.28159239 USD`, route `ethereum:cbETH/WETH 0.01%-0.05% eth-uniswap-v3-cbeth-weth-100->eth-uniswap-v3-cbeth-weth-500`, size `$500`, floor `0.12065144 USD`, verdict `DOES NOT CLEAR`
+- The 8 FAILED rows: 6 single-venue rows (no second recorded venue) and 2 rows for `cbBTC/WETH 0.05%-1%` at block `26686188` (the 1% pool quote reverted). They print FAILED with the reason, never zero.
+- Note: the first try without `ETHEREUM_RPC_URL` used `RPC_URL`, which is an Arbitrum Alchemy host, and failed with `RPC Request failed.` The passing command sets `ETHEREUM_RPC_URL` to the recorded public Ethereum host.
+
+### Arbitrum
+
+- Command: `ARBITRUM_RPC_URL=https://arbitrum-one-rpc.publicnode.com npm run eyes:scan -- --chain arbitrum --json`
+- Exit code: `0` (2 rows measured OK, 0 FAILED)
+- Block: `535676171` (one block for every Arbitrum row)
+- Host: `arbitrum-one-rpc.publicnode.com`; read at `2026-12-22 05:18 AM PST` (`2026-12-22T13:18:27.653Z`)
+- Source: live `npm run eyes:scan` JSON output; recorded Arbitrum venues in `src/arbitrage.ts` from `docs/PAIR-ALIGNMENT.md` and `docs/runbook/CHAINS-VENUES-PAIRS.md`
+- Best net after all fees: `-2.65024950 USD`, route `arbitrum:WETH/USDC arb-pancake-v3-weth-usdc-500->arb-uniswap-v3-weth-usdc-500`, size `$500`, floor `0.01779936 USD`, verdict `DOES NOT CLEAR`
+- Note: the first try used the recorded `arb1.arbitrum.io/rpc` host and failed with `HTTP request failed.` The passing command sets `ARBITRUM_RPC_URL` to the recorded public Arbitrum host.
+
+### Solana
+
+- Command: `npm run eyes:scan -- --chain solana --json`
+- Exit code: `1` (1 row FAILED, 0 measured)
+- Block or slot: none read; status `FAILED` and no net, never zero
+- Host: none read; the scan stopped before any Solana RPC call
+- Source: live `npm run eyes:scan` JSON output; read at `2026-12-22 05:17 AM PST` (`2026-12-22T13:17:40.147Z`)
+- Exact failure: `FAILED: solana missing_rpc: SOL_RPC is not set; set SOL_RPC to a Solana mainnet HTTP RPC URL in the project secrets or ~/.config/aave-keeper/secrets.env`
+- The one thing Chenzo must set: `SOL_RPC` to a Solana mainnet HTTP RPC URL (project secrets or `~/.config/aave-keeper/secrets.env`).
+
+## 7. Not covered
+
+- No live run is stored in tests. A live Solana `npm run eyes:scan` needs
+  `SOL_RPC`; the Solana row fails loudly without `SOL_RPC`.
 - Ethereum has no recorded second venue for the four single-venue tokens, so
   those rows stay `FAILED` until a second recorded venue exists.
 - The scanner does not sign, send, approve or move money.
