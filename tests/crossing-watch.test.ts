@@ -1,0 +1,395 @@
+/**
+ * m293 crossing watch: offline tests for src/crossing-watch.ts.
+ *
+ * Rules proven here:
+ *   1. a NEAR LINE row and its stdout alert need two agreeing reads; a
+ *      disagreeing or failed pair is UNVERIFIED or FAILED and never alerts;
+ *   2. a 30-day rate with no recorded windows is NO DATA (rate null), never
+ *      zero percent; zero percent is only reported when windows were counted;
+ *   3. hourly windows count only valid consecutive samples 55-65 minutes
+ *      apart, the fall threshold is 0.005, and a missing sample breaks windows;
+ *   4. the short list keeps accounts with a measured fall and fills debt,
+ *      health and one-send bonus from verified current reads;
+ *   5. the report states block, hosts and California read time, shows NO DATA
+ *      rows and lists alerts and the short list; no send or key path exists.
+ */
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+import {
+  buildCrossingWatch,
+  countHourlyWindows,
+  crossingRate,
+  FALL_THRESHOLD,
+  HISTORY_WINDOWS,
+  isUsableHealth,
+  NEAR_LINE_HEALTH,
+  nearLineAlert,
+  renderCrossingRateMarkdown,
+  WINDOW_MS,
+  type CrossingWatchReport,
+  type CrossingWatchResult,
+  type HistorySample,
+  type WatchAccountInput,
+} from '../src/crossing-watch.js';
+import type { HealthRead } from '../src/reliquidation-focus.js';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const read = (file: string): string => readFileSync(join(ROOT, file), 'utf8');
+
+const HOST_A = 'https://eth.drpc.org';
+const HOST_B = 'https://ethereum-rpc.publicnode.com';
+const HOST_C = 'https://mainnet.gateway.tenderly.co';
+const A = '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+const B = '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+const C = '0xcccccccccccccccccccccccccccccccccccccccc';
+const D = '0xdddddddddddddddddddddddddddddddddddddddd';
+const E = '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee';
+const T0 = Date.parse('2026-11-22T14:00:00.000Z');
+const HOUR = 3_600_000;
+
+function sample(hours: number, healthFactor: number | null, block: number | null = 1): HistorySample {
+  return { block, timestampMs: T0 + Math.round(hours * HOUR), healthFactor };
+}
+
+function readA(healthFactor: number | null, debtUsd: number | null = 10_000_000, error?: string): HealthRead {
+  return {
+    host: HOST_A,
+    method: 'multicall3-aggregate3',
+    healthFactor,
+    debtUsd: healthFactor === null ? null : debtUsd,
+    ...(error === undefined ? {} : { error }),
+  };
+}
+
+function readB(healthFactor: number | null, debtUsd: number | null = 10_000_000, error?: string): HealthRead {
+  return {
+    host: HOST_B,
+    method: 'direct-eth-call',
+    healthFactor,
+    debtUsd: healthFactor === null ? null : debtUsd,
+    ...(error === undefined ? {} : { error }),
+  };
+}
+
+function account(rank: number, address: string, healthFactor: number, debtUsd: number, history: HistorySample[] = []): WatchAccountInput {
+  return { rank, address, history, readA: readA(healthFactor, debtUsd), readB: readB(healthFactor, debtUsd) };
+}
+
+function reportFor(result: CrossingWatchResult): CrossingWatchReport {
+  return {
+    title: 'Test crossing rate report',
+    focusDoc: 'docs/aave/RELIQUIDATION-FOCUS-2026-12-22.md',
+    focusBlock: 26_686_469,
+    focusReadTimeLa: '2026-12-22 06:14:39 PST',
+    focusRows: 25,
+    headBlock: 26_690_000,
+    headBlockHash: '0xdeadbeef',
+    headBlockTimeLa: '2026-12-22 08:00:00 PST',
+    headBlockTimeUtc: '2026-12-22T16:00:00.000Z',
+    headBlockHost: HOST_A,
+    readTimeLa: '2026-12-22 08:00:05 PST',
+    readTimeUtc: '2026-12-22T16:00:05.000Z',
+    historyStartUtc: '2026-11-22T16:00:00.000Z',
+    historyEndUtc: '2026-12-22T16:00:00.000Z',
+    historyStartLa: '2026-11-22 08:00:00 PST',
+    historyEndLa: '2026-12-22 08:00:00 PST',
+    historyHours: 720,
+    historyHosts: [HOST_A, HOST_C],
+    historyMethod: 'Multicall3 aggregate3 of 25 getUserAccountData calls per hourly block, viem decode',
+    historyDataFile: 'data/discovery/crossing-history-2026-12-22.json',
+    historySamplesExpected: 18_025,
+    historySamplesRecorded: 18_000,
+    historySamplesValid: 17_990,
+    historyUnusableSamples: 10,
+    historyFailures: [],
+    methodA: { host: HOST_A, method: 'Multicall3 aggregate3, viem decode', call: 'one eth_call' },
+    methodB: { host: HOST_B, method: 'direct eth_call, raw word decode', call: 'one eth_call per account' },
+    failures: [],
+    result,
+  };
+}
+
+test('a NEAR LINE row needs two agreeing reads', () => {
+  assert.equal(NEAR_LINE_HEALTH, 1.02);
+  const accounts: WatchAccountInput[] = [
+    account(1, A, 1.019, 10_000_000),
+    { rank: 2, address: B, history: [], readA: readA(1.019), readB: readB(1.021) },
+    { rank: 3, address: C, history: [], readA: readA(1.019), readB: null },
+    account(4, D, 1.02, 10_000_000),
+    { rank: 5, address: E, history: [], readA: readA(1.019), readB: readB(1.0195) },
+  ];
+  const result = buildCrossingWatch(accounts);
+  assert.equal(result.rows.length, 5);
+
+  const near = result.rows[0];
+  assert.ok(near);
+  assert.equal(near.status, 'VERIFIED');
+  assert.equal(near.nearLine, true);
+  assert.ok(near.alert !== null);
+  assert.equal(near.alert.startsWith('NEAR LINE '), true);
+  assert.ok(near.alert.includes(A));
+  assert.ok(near.alert.includes('health 1.019000'));
+  assert.ok(near.alert.includes('$10,000,000.00'));
+  assert.ok(near.alert.includes('$250,000.00 (one send)'));
+
+  // Disagreeing reads (gap 0.002 > 0.001): UNVERIFIED, no health, no bonus, no alert.
+  const unverified = result.rows[1];
+  assert.ok(unverified);
+  assert.equal(unverified.status, 'UNVERIFIED');
+  assert.equal(unverified.healthNow, null);
+  assert.equal(unverified.debtUsd, null);
+  assert.equal(unverified.expectedBonusUsd, null);
+  assert.equal(unverified.nearLine, false);
+  assert.equal(unverified.alert, null);
+
+  // Failed second read: FAILED, no alert even though read A is below 1.02.
+  const failed = result.rows[2];
+  assert.ok(failed);
+  assert.equal(failed.status, 'FAILED');
+  assert.equal(failed.nearLine, false);
+  assert.equal(failed.alert, null);
+
+  // Health exactly 1.02 is not below 1.02.
+  const edge = result.rows[3];
+  assert.ok(edge);
+  assert.equal(edge.nearLine, false);
+  assert.equal(edge.alert, null);
+
+  // Reads 0.0005 apart agree; the alert carries read A's 1.019, never the 1.01925 average.
+  const close = result.rows[4];
+  assert.ok(close);
+  assert.equal(close.status, 'VERIFIED');
+  assert.equal(close.healthNow, 1.019);
+  assert.equal(close.nearLine, true);
+  assert.ok(close.alert !== null && close.alert.includes('health 1.019000'));
+  assert.equal(close.alert?.includes('1.019250'), false);
+
+  assert.deepEqual(result.nearLine.map((row) => row.address), [A, E]);
+  assert.equal(result.counts.nearLine, 2);
+  assert.equal(result.rows.filter((row) => row.alert !== null).length, 2);
+  assert.equal(result.counts.notVerified, 2);
+});
+
+test('a 30-day rate with no recorded windows is reported as NO DATA and never as zero percent', () => {
+  const empty = crossingRate([]);
+  assert.equal(empty.status, 'NO DATA');
+  assert.equal(empty.windowsCounted, 0);
+  assert.equal(empty.fallWindows, 0);
+  assert.equal(empty.ratePct, null);
+  assert.equal(empty.biggestFall, null);
+  assert.equal(empty.expectedWindows, HISTORY_WINDOWS);
+  assert.ok(empty.reason !== null && empty.reason.includes('no recorded history samples'));
+
+  const one = crossingRate([sample(0, 1.05)]);
+  assert.equal(one.status, 'NO DATA');
+  assert.equal(one.ratePct, null);
+  assert.equal(one.validSamples, 1);
+
+  const failedSamples = crossingRate([sample(0, null), sample(1, null), sample(2, null)]);
+  assert.equal(failedSamples.status, 'NO DATA');
+  assert.equal(failedSamples.ratePct, null);
+  assert.equal(failedSamples.validSamples, 0);
+  assert.equal(failedSamples.samples, 3);
+
+  // Two valid samples only 5 minutes apart are not a 1-hour window.
+  const tooClose: HistorySample[] = [
+    { block: 1, timestampMs: T0, healthFactor: 1.05 },
+    { block: 2, timestampMs: T0 + 5 * 60_000, healthFactor: 1.0 },
+  ];
+  const close = crossingRate(tooClose);
+  assert.equal(close.status, 'NO DATA');
+  assert.equal(close.windowsCounted, 0);
+  assert.equal(close.ratePct, null);
+
+  // A missing sample is not zero: a huge Aave "no debt" health factor is unusable too.
+  assert.equal(isUsableHealth(null), false);
+  assert.equal(isUsableHealth(1e50), false);
+  const noDebt = crossingRate([sample(0, 1.05), sample(1, 1e50)]);
+  assert.equal(noDebt.status, 'NO DATA');
+  assert.equal(noDebt.ratePct, null);
+
+  const result = buildCrossingWatch([account(1, A, 1.05, 1_000_000, []), account(2, B, 1.06, 1_000_000, [sample(0, 1.05), sample(1, 1.06)])]);
+  const noDataRow = result.rows[0];
+  assert.ok(noDataRow);
+  assert.equal(noDataRow.rateStatus, 'NO DATA');
+  assert.equal(noDataRow.ratePct, null);
+  assert.equal(noDataRow.windowsCounted, 0);
+  assert.equal(noDataRow.shortList, false);
+  assert.equal(result.counts.noData, 1);
+  assert.equal(result.counts.withData, 1);
+  const doc = renderCrossingRateMarkdown(reportFor(result));
+  const rateSection = doc.split('## 30-day crossing rate')[1]?.split('\n## ')[0] ?? '';
+  const noDataLine = rateSection.split('\n').find((line) => line.includes(`\`${A}\``)) ?? '';
+  assert.ok(noDataLine.includes('NO DATA'));
+  assert.equal(noDataLine.includes('0.00%'), false);
+  assert.equal(noDataLine.includes('0%'), false);
+  const okLine = rateSection.split('\n').find((line) => line.includes(`\`${B}\``)) ?? '';
+  assert.ok(okLine.includes('0.00%'));
+
+  // Zero percent is reported only when windows were counted and none of them fell by 0.005.
+  const flat = crossingRate([sample(0, 1.05), sample(1, 1.06)]);
+  assert.equal(flat.status, 'OK');
+  assert.equal(flat.windowsCounted, 1);
+  assert.equal(flat.fallWindows, 0);
+  assert.equal(flat.ratePct, 0);
+  assert.ok(flat.biggestFall !== null && Math.abs(flat.biggestFall + 0.01) < 1e-12);
+});
+
+test('hourly windows count only valid consecutive samples 55-65 minutes apart and the threshold is 0.005', () => {
+  assert.equal(FALL_THRESHOLD, 0.005);
+  assert.equal(WINDOW_MS, 3_600_000);
+  const at = (minutes: number, healthFactor: number | null): HistorySample => ({ block: 1, timestampMs: T0 + minutes * 60_000, healthFactor });
+  assert.equal(countHourlyWindows([at(0, 1.05), at(55, 1.04)]).length, 1);
+  assert.equal(countHourlyWindows([at(0, 1.05), at(65, 1.04)]).length, 1);
+  assert.equal(countHourlyWindows([at(0, 1.05), at(54, 1.04)]).length, 0);
+  assert.equal(countHourlyWindows([at(0, 1.05), at(66, 1.04)]).length, 0);
+
+  const fellBoundary = countHourlyWindows([sample(0, 1.03), sample(1, 1.025)]);
+  assert.equal(fellBoundary.length, 1);
+  assert.equal(fellBoundary[0]?.fell, true);
+  const fellBelow = countHourlyWindows([sample(0, 1.03), sample(1, 1.0251)]);
+  assert.equal(fellBelow[0]?.fell, false);
+  const bigFall = countHourlyWindows([sample(0, 1.03), sample(1, 1.02)]);
+  assert.equal(bigFall[0]?.fell, true);
+  assert.ok(bigFall[0] !== undefined && Math.abs(bigFall[0].fall - 0.01) < 1e-12);
+
+  const series: HistorySample[] = [sample(0, 1.03), sample(1, 1.025), sample(2, 1.0201), sample(3, null), sample(4, 1.01), sample(5, 1.0)];
+  const rate = crossingRate(series);
+  assert.equal(rate.status, 'OK');
+  assert.equal(rate.samples, 6);
+  assert.equal(rate.validSamples, 5);
+  assert.equal(rate.windowsCounted, 3);
+  assert.equal(rate.fallWindows, 2);
+  assert.ok(rate.ratePct !== null && Math.abs(rate.ratePct - (2 / 3) * 100) < 1e-9);
+  assert.ok(rate.biggestFall !== null && Math.abs(rate.biggestFall - 0.01) < 1e-9);
+  // Input order does not change the answer.
+  const reversed = crossingRate([...series].reverse());
+  assert.equal(reversed.windowsCounted, 3);
+  assert.equal(reversed.fallWindows, 2);
+});
+
+test('the short list keeps accounts with a measured fall and fills debt, health and one-send bonus from verified current reads', () => {
+  const accounts: WatchAccountInput[] = [
+    { ...account(1, A, 1.019, 1_000_000), history: [sample(0, 1.05), sample(1, 1.03), sample(2, 1.0)] },
+    { ...account(2, B, 1.05, 2_000_000), history: [sample(0, 1.02), sample(1, 1.03), sample(2, 1.02)] },
+    { ...account(3, C, 1.06, 3_000_000), history: [sample(0, 1.03), sample(1, 1.035), sample(2, 1.04)] },
+    { rank: 4, address: D, history: [sample(0, 1.05), sample(1, 1.04), sample(2, 1.045)], readA: readA(1.019, 500_000), readB: readB(1.03, 500_000) },
+    { ...account(5, E, 1.05, 4_000_000), history: [] },
+  ];
+  const result = buildCrossingWatch(accounts);
+  assert.deepEqual(result.shortList.map((row) => row.address), [A, B, D]);
+  assert.equal(result.counts.shortList, 3);
+  assert.equal(result.counts.accounts, 5);
+  assert.equal(result.counts.nearLine, 1);
+  assert.equal(result.counts.verified, 4);
+  assert.equal(result.counts.notVerified, 1);
+
+  const first = result.shortList[0];
+  assert.ok(first);
+  assert.equal(first.address, A);
+  assert.equal(first.fallWindows, 2);
+  assert.equal(first.windowsCounted, 2);
+  assert.ok(first.biggestFall !== null && Math.abs(first.biggestFall - 0.03) < 1e-9);
+  assert.equal(first.debtUsd, 1_000_000);
+  assert.equal(first.healthNow, 1.019);
+  assert.equal(first.expectedBonusUsd, 25_000);
+  assert.equal(first.nominalBonusUsd, 50_000);
+  assert.equal(first.nearLine, true);
+  assert.ok(first.alert !== null && first.alert.includes('$25,000.00'));
+
+  const second = result.shortList[1];
+  assert.ok(second);
+  assert.equal(second.address, B);
+  assert.equal(second.fallWindows, 1);
+  assert.ok(second.biggestFall !== null && Math.abs(second.biggestFall - 0.01) < 1e-9);
+  assert.equal(second.expectedBonusUsd, 50_000);
+  assert.equal(second.nearLine, false);
+  assert.equal(second.alert, null);
+
+  // D is short-listed by history but its current reads disagree, so no debt, health, bonus or alert.
+  const unverified = result.shortList[2];
+  assert.ok(unverified);
+  assert.equal(unverified.address, D);
+  assert.equal(unverified.status, 'UNVERIFIED');
+  assert.equal(unverified.fallWindows, 1);
+  assert.equal(unverified.debtUsd, null);
+  assert.equal(unverified.healthNow, null);
+  assert.equal(unverified.expectedBonusUsd, null);
+  assert.equal(unverified.nominalBonusUsd, null);
+  assert.equal(unverified.nearLine, false);
+  assert.equal(unverified.alert, null);
+
+  // C and E are not short-listed; E has NO DATA.
+  assert.equal(result.rows[2]?.shortList, false);
+  assert.equal(result.rows[4]?.rateStatus, 'NO DATA');
+  assert.equal(result.totalWindowsCounted, 8);
+  assert.equal(result.totalFallWindows, 4);
+});
+
+test('near line needs verified health below 1.02 and the alert line names address, health, debt and bonus', () => {
+  const thirtyMillion = 20_000_000;
+  assert.equal(nearLineAlert(A, readA(1.02, thirtyMillion), readB(1.02, thirtyMillion)), null);
+  assert.equal(nearLineAlert(A, readA(1.019, thirtyMillion), readB(1.0205, thirtyMillion)), null);
+  assert.equal(nearLineAlert(A, readA(1.019, thirtyMillion), readB(1.0202, thirtyMillion)), null);
+  assert.equal(nearLineAlert(A, { host: HOST_A, method: 'm', healthFactor: 1.019, debtUsd: thirtyMillion }, null), null);
+  assert.equal(
+    nearLineAlert(A, { host: HOST_A, method: 'm', healthFactor: 1.019, debtUsd: thirtyMillion }, { host: HOST_B, method: 'n', healthFactor: null, debtUsd: null, error: 'HTTP 429' }),
+    null,
+  );
+  const line = nearLineAlert(A, readA(1.019, thirtyMillion), readB(1.0195, thirtyMillion));
+  assert.equal(line, `NEAR LINE ${A} health 1.019000 debt $20,000,000.00 bonus $500,000.00 (one send)`);
+  assert.equal(line?.includes('1.019250'), false);
+  const edge = nearLineAlert(B, readA(1.019999, 1_000_000), readB(1.019999, 1_000_000));
+  assert.equal(edge, `NEAR LINE ${B} health 1.019999 debt $1,000,000.00 bonus $25,000.00 (one send)`);
+});
+
+test('the report states block, hosts and California read time, shows NO DATA rows and lists alerts and the short list', () => {
+  const accounts: WatchAccountInput[] = [
+    { ...account(1, A, 1.019, 10_000_000), history: [sample(0, 1.05), sample(1, 1.04), sample(2, 1.0)] },
+    { ...account(2, B, 1.06, 2_000_000), history: [] },
+    { rank: 3, address: C, history: [sample(0, 1.05), sample(1, 1.04)], readA: readA(1.019, 500_000), readB: readB(1.03, 500_000) },
+  ];
+  const result = buildCrossingWatch(accounts);
+  const doc = renderCrossingRateMarkdown(reportFor(result));
+  assert.ok(doc.startsWith('# Test crossing rate report\n'));
+  assert.ok(doc.endsWith('\n'));
+  assert.equal(doc.includes(' \n'), false);
+  assert.ok(doc.includes('26690000'));
+  assert.ok(doc.includes('0xdeadbeef'));
+  assert.ok(doc.includes(HOST_A));
+  assert.ok(doc.includes(HOST_B));
+  assert.ok(doc.includes(HOST_C));
+  assert.ok(doc.includes('2026-12-22 08:00:05 PST'));
+  assert.ok(doc.includes('NEAR LINE ' + A + ' health 1.019000 debt $10,000,000.00 bonus $250,000.00 (one send)'));
+
+  const shortSection = doc.split('## Short list')[1]?.split('\n## ')[0] ?? '';
+  assert.ok(shortSection.includes(`\`${A}\``));
+  assert.ok(shortSection.includes('$250,000.00'));
+  assert.ok(shortSection.includes(`\`${C}\``));
+  assert.equal(shortSection.includes(`\`${B}\``), false);
+  assert.ok(shortSection.includes('**Most frequent faller:**'));
+
+  const alertSection = doc.split('## NEAR LINE alerts')[1]?.split('\n## ')[0] ?? '';
+  assert.ok(alertSection.includes('NEAR LINE ' + A));
+  assert.ok(alertSection.includes('Not alerted because the two reads do not agree'));
+  assert.ok(alertSection.includes(C));
+  assert.equal(alertSection.includes('NEAR LINE ' + C), false);
+
+  const rateSection = doc.split('## 30-day crossing rate')[1]?.split('\n## ')[0] ?? '';
+  const noDataLine = rateSection.split('\n').find((line) => line.includes(`\`${B}\``)) ?? '';
+  assert.ok(noDataLine.includes('NO DATA'));
+  assert.equal(noDataLine.includes('0.00%'), false);
+});
+
+test('the crossing watch and its runner have no send, sign or key path', () => {
+  const moduleText = read('src/crossing-watch.ts');
+  const runnerText = read('scripts/crossing-watch.ts');
+  assert.ok(runnerText.includes('CROSSING-RATE'));
+  assert.ok(runnerText.includes('NEAR LINE'));
+  const forbidden = /sendTransaction|writeContract|eth_sendRawTransaction|eth_sign|PRIVATE_KEY|privateKey|mnemonic|SUPABASE/;
+  assert.equal(forbidden.test(moduleText), false);
+  assert.equal(forbidden.test(runnerText), false);
+});
