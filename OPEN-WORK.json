@@ -2973,21 +2973,25 @@
       "title": "m273 Solana read-only chain entry, quote and scan module",
       "state": "open",
       "opened": "2026-12-22T10:34:50Z",
-      "next": "Write the failing Solana tests, then add src/solana.ts, config and scripts/solana-scan.ts",
+      "next": "Run npm test and npm run verify, push, close m273",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-22T10:34:56Z",
           "note": "freebuff: Claimed m273: bring Solana to the read-only stage with official-doc claims, chain entry, SOL_RPC config, quote and scan module, and red-green tests"
+        },
+        {
+          "at": "2026-12-22T10:49:19Z",
+          "note": "freebuff: Added Solana read-only chain entry/config, keyless Jupiter v2 quote, RPC context, network fee, net, floor, sol:scan CLI and 11 tests; EVM entries unchanged"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T10:34:56Z",
-        "expires": "2026-12-22T14:34:56Z"
+        "at": "2026-12-22T10:49:19Z",
+        "expires": "2026-12-22T14:49:19Z"
       }
     }
   ]

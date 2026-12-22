@@ -1,0 +1,104 @@
+{
+  "schema": "non-evm-chain-config/1",
+  "family": "solana",
+  "name": "solana",
+  "cluster": "mainnet-beta",
+  "chainId": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+  "chainIdKind": "genesis-hash",
+  "nativeToken": {
+    "symbol": "SOL",
+    "baseUnit": "lamports",
+    "decimals": 9,
+    "lamportsPerSol": "1000000000",
+    "source": "https://solana.com/docs/core/accounts (read 2026-12-22 02:34 PST): 1 SOL = 1,000,000,000 lamports; https://solana.com/docs/core/constants-reference (read 2026-12-22 02:34 PST)"
+  },
+  "rpc": {
+    "env": "SOL_RPC",
+    "host": "api.mainnet.solana.com",
+    "url": "https://api.mainnet.solana.com",
+    "source": "https://solana.com/docs/references/clusters.md (read 2026-12-22 02:30 PST): mainnet endpoint https://api.mainnet.solana.com; live getHealth ok and getGenesisHash read at 2026-12-22 02:31:21 PST"
+  },
+  "jupiter": {
+    "quoteHost": "api.jup.ag",
+    "quoteUrl": "https://api.jup.ag/swap/v2/order",
+    "keylessRateLimitRps": 0.5,
+    "source": "https://developers.jup.ag/docs/swap (read 2026-12-22 02:30 PST): Swap API V2 at https://api.jup.ag/swap/v2; GET /order without taker returns a quote; keyless 0.5 requests per second at https://developers.jup.ag/docs/portal/rate-limits.md (read 2026-12-22 02:30 PST)"
+  },
+  "readAtUtc": "2026-12-22T10:31:21Z",
+  "readAtLosAngeles": "2026-12-22 02:31:21 PST",
+  "sources": [
+    {
+      "url": "https://solana.com/docs/references/clusters.md",
+      "readAtLosAngeles": "2026-12-22 02:30 PST",
+      "claim": "Mainnet public RPC endpoint is https://api.mainnet.solana.com; public endpoint limits per IP: 100 requests per 10 seconds, 40 per 10 seconds for a single RPC, 40 concurrent connections, 100 MB per 30 seconds."
+    },
+    {
+      "url": "https://solana.com/docs/rpc/http/gethealth.md",
+      "readAtLosAngeles": "2026-12-22 02:31 PST",
+      "claim": "getHealth returns result \"ok\" when healthy; an unhealthy node returns a JSON-RPC error (example code -32005, Node is behind by 42 slots); the error payload is marked UNSTABLE."
+    },
+    {
+      "url": "https://solana.com/docs/rpc/http/getslot.md",
+      "readAtLosAngeles": "2026-12-22 02:31 PST",
+      "claim": "getSlot returns the highest u64 slot at the requested commitment; default commitment is finalized."
+    },
+    {
+      "url": "https://solana.com/docs/core/accounts.md",
+      "readAtLosAngeles": "2026-12-22 02:34 PST",
+      "claim": "1 SOL = 1,000,000,000 lamports (9 decimals); lamports is the native SOL balance unit."
+    },
+    {
+      "url": "https://solana.com/developers/docs/core/fees/fee-structure.md",
+      "readAtLosAngeles": "2026-12-22 02:32 PST",
+      "claim": "Base fee is 5,000 lamports per signature; priority fee is ceil(compute_unit_price * compute_unit_limit / 1,000,000) lamports; a transaction pays base fee plus priority fee whether it succeeds or fails."
+    },
+    {
+      "url": "https://solana.com/docs/core/constants-reference.md",
+      "readAtLosAngeles": "2026-12-22 02:34 PST",
+      "claim": "lamports_per_signature is 5,000 lamports; MAX_COMPUTE_UNIT_LIMIT is 1,400,000 CUs per transaction; DEFAULT_INSTRUCTION_COMPUTE_UNIT_LIMIT is 200,000 CUs."
+    },
+    {
+      "url": "https://developers.jup.ag/docs/swap",
+      "readAtLosAngeles": "2026-12-22 02:30 PST",
+      "claim": "Swap API V2 is served at https://api.jup.ag/swap/v2; GET /order without taker returns a quote; keyless requests are limited to 0.5 requests per second; keyless quote works without an API key."
+    },
+    {
+      "url": "https://developers.jup.ag/docs/swap/order-and-execute.md",
+      "readAtLosAngeles": "2026-12-22 02:30 PST",
+      "claim": "GET /order with inputMint, outputMint and amount returns inAmount, outAmount, router, feeBps and transaction null when taker is not set; SOL-stable fee is 2 bps on the platform fee table."
+    },
+    {
+      "url": "https://developers.jup.ag/docs/portal/rate-limits.md",
+      "readAtLosAngeles": "2026-12-22 02:30 PST",
+      "claim": "Rate limits use a 60-second sliding window: keyless 0.5 RPS / 30 RPM with no API key; Free 1 RPS / 60 RPM with a key; Developer 10, Launch 50, Pro 150."
+    },
+    {
+      "url": "https://developers.jup.ag/docs/swap/v1/get-quote",
+      "readAtLosAngeles": "2026-12-22 02:30 PST",
+      "claim": "Metis Swap API V1 /swap/v1/quote is no longer actively maintained and is superseded by Swap V2."
+    },
+    {
+      "url": "https://www.aave.com/help/aave-101/accessing-aave",
+      "readAtLosAngeles": "2026-12-22 02:30 PST",
+      "claim": "Official Aave deployment list names Ethereum, Polygon, Avalanche C-Chain, Arbitrum, Optimism, Base, BNB Chain, Scroll, Metis, Gnosis, ZKsync Era, Linea, Sonic, Celo, Soneium, Plasma, Fantom and Harmony; Solana is not listed."
+    },
+    {
+      "url": "https://aave.com/blog/aave-app-solana",
+      "readAtLosAngeles": "2026-12-22 02:33 PST",
+      "claim": "Aave App launched support for USDC and USDT deposits from Solana on 3 December 2026; the post describes deposits into Aave App balances, not an Aave lending market deployed on Solana."
+    }
+  ],
+  "notRead": [
+    {
+      "url": "https://aave.com/docs/resources/deployed-contracts",
+      "status": "NOT READ",
+      "error": "HTTP 404 at 2026-12-22 02:30 PST",
+      "substitute": "https://www.aave.com/help/aave-101/accessing-aave and https://aave.com/blog/aave-app-solana"
+    }
+  ],
+  "notes": [
+    "Solana is non-EVM: it has no numeric chain id. The genesis hash is its chain-id style identifier and is read live from getGenesisHash.",
+    "The Solana read-only stage has a chain entry, config, quote and scan module. No Solana program, lending market or execution path exists; Aave Protocol is not deployed on Solana.",
+    "The shared docs/skills/CLOUD-RESOURCES.md names https://api.mainnet-beta.solana.com and https://lite-api.jup.ag/swap/v1/quote. The official Solana docs read on 2026-12-22 name https://api.mainnet.solana.com, and the official Jupiter docs name Swap V2 at https://api.jup.ag/swap/v2/order. This config records the official current names; the older names remain only in the shared skill doc."
+  ]
+}

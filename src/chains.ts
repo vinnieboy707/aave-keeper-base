@@ -231,6 +231,58 @@ const ENTRIES: readonly ChainEntry[] = [
   },
 ];
 
+/**
+ * Non-EVM chain entries live beside the EVM list, never inside it. Solana has
+ * no numeric chain id, no EIP-55 address and no Aave Pool, so putting it in
+ * `ENTRIES` would hand a Solana record to the EVM guards. The EVM chain-id
+ * type stays `number`; Solana uses its genesis hash as the chain-id style
+ * identifier.
+ */
+export const SOLANA_CHAIN_ID = '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d';
+export const SOLANA_RPC_ENV = 'SOL_RPC';
+export const SOLANA_JUPITER_QUOTE_HOST = 'api.jup.ag';
+export const SOLANA_JUPITER_QUOTE_URL = 'https://api.jup.ag/swap/v2/order';
+
+export interface NonEvmChainEntry {
+  family: 'solana';
+  name: 'solana';
+  cluster: 'mainnet-beta';
+  /** Chain-id style identifier: the Solana mainnet-beta genesis hash. */
+  chainId: string;
+  chainIdKind: 'genesis-hash';
+  nativeToken: { symbol: 'SOL'; decimals: 9; baseUnit: 'lamports'; lamportsPerSol: string };
+  /** Exact env name for the Solana RPC URL. */
+  rpcEnv: 'SOL_RPC';
+  rpcUrl: string;
+  jupiterQuoteHost: string;
+  jupiterQuoteUrl: string;
+  source: string;
+  readAtLosAngeles: string;
+}
+
+export const SOLANA_CHAIN: NonEvmChainEntry = {
+  family: 'solana',
+  name: 'solana',
+  cluster: 'mainnet-beta',
+  chainId: SOLANA_CHAIN_ID,
+  chainIdKind: 'genesis-hash',
+  nativeToken: { symbol: 'SOL', decimals: 9, baseUnit: 'lamports', lamportsPerSol: '1000000000' },
+  rpcEnv: SOLANA_RPC_ENV,
+  rpcUrl: 'https://api.mainnet.solana.com',
+  jupiterQuoteHost: SOLANA_JUPITER_QUOTE_HOST,
+  jupiterQuoteUrl: SOLANA_JUPITER_QUOTE_URL,
+  source:
+    'docs/solana/README.md and config/solana/chain.json: Solana docs RPC Endpoints, getHealth, getSlot, Accounts, Fee Structure and Constants Reference, Jupiter Swap V2 and Rate Limits, Aave Accessing Aave and Aave App Solana post; read 2026-12-22 02:30-02:35 PST',
+  readAtLosAngeles: '2026-12-22 02:31:21 PST',
+};
+
+export const NON_EVM_CHAINS: readonly NonEvmChainEntry[] = [SOLANA_CHAIN];
+
+/** The one non-EVM entry this build knows. */
+export function solanaChainEntry(): NonEvmChainEntry {
+  return SOLANA_CHAIN;
+}
+
 const ADDRESS_FIELDS = [
   'pool',
   'dataProvider',
