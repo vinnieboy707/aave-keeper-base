@@ -20,6 +20,8 @@ Each board has a tier, an id, a name, an overseer and tier links. Each row has
 
 The store also holds Tier 2 `decisions` (`task`, `tier`, `by`, `outcome`,
 `reason`, `at`) and Tier 3 `closures` (`task`, `tier`, `by`, `message`, `at`).
+A lower-tier `done` row written by a Tier 3 close also carries `closedByTier3`
+(`task`, `tier`, `by`, `at`), the pointer to the Tier 3 close.
 
 ## Roles in root AGENTS.md
 
@@ -34,8 +36,8 @@ The store also holds Tier 2 `decisions` (`task`, `tier`, `by`, `outcome`,
 - `npm run agent:board -- needs-help --tier 1 --agent <id> --task <task> --question "<exact question>" --message "<text>"` posts `needs_help` with the exact question.
 - `npm run agent:board -- escalate --tier 1 --agent <id> --task <task> --question "<exact question>"` posts `needs_approval` on Tier 1 and the linked Tier 2 escalation row.
 - `npm run agent:board -- decide --agent tier-2-reviewer --task <task> --outcome approved|refused --reason "<written reason>"` records the Tier 2 decision. A reason is required.
-- `npm run agent:board -- act --agent main-vp --task <task> --status <status> --message "<text>"` posts a Tier 3 action only after an approved Tier 2 decision with a written reason.
-- `npm run agent:board -- close-refusal --agent main-vp --task <task> --message "<text>"` closes a Tier 2 refusal. Only the main VP can run it.
+- `npm run agent:board -- act --agent main-vp --task <task> --status <status> --message "<text>"` posts a Tier 3 action only after an approved Tier 2 decision with a written reason. A `done` action cascades done rows to Tier 1 and Tier 2.
+- `npm run agent:board -- close-refusal --agent main-vp --task <task> --message "<text>"` closes a Tier 2 refusal. Only the main VP can run it. The close also cascades done rows to Tier 1 and Tier 2.
 
 A write is validated against the gate rules before it lands. A refused write
 prints `FAILED` and exits 1 without changing the store. The store path can be
@@ -47,6 +49,7 @@ overridden with `AGENT_BOARDS_FILE` for tests; the default is
 - a tier link is missing: Tier 1 next, Tier 2 previous and next, Tier 3 previous, or Tier 3 `sees` missing a board;
 - a tier has no overseer in the store or no overseer role in root `AGENTS.md`;
 - a lower tier can skip a Tier 2 approval: a Tier 3 row without an approved Tier 2 decision with a written reason, or a Tier 1 `done`/`refused` row after `needs_approval` without one;
+- a Tier 3 `done` row has no cascaded done row on Tier 1 or Tier 2, or a lower row's `closedByTier3` pointer does not resolve to a Tier 3 `done` row for the same task;
 - a Tier 2 decision has no written reason or is made by anyone other than the Tier 2 reviewer;
 - a Tier 2 refusal is closed by anyone other than the main VP, or with no Tier 2 refusal first;
 - a row lacks `agent`, `task`, `status`, `message` or `at`, or a `needs_help` row has no exact question.
@@ -91,3 +94,34 @@ read 2026-12-22 05:10Z. `npm run verify` exited 1 on that test (`2 !== 1`) at
 counts only rows Solomon posts. Red then green: the failed verify run exited 1;
 after the fix `node --import tsx --test tests/error-ladders.test.ts` exited 0
 with 10 pass and 0 fail.
+
+## Tier 3 close cascade (m267, 2026-12-22)
+
+Chenzo's standing rule is that closed work must not look open. A Tier 3 main VP
+close now writes a `done` row on Tier 1 and a `done` row on Tier 2 for the same
+task id. This applies to `act --status done` and to `close-refusal`.
+
+- The task id links the three rows. The Tier 3 `done` row is the one source of
+the close message and reason.
+- Each lower `done` row does not copy the close reason. It carries
+  `closedByTier3` with `task`, `tier: 3`, `by` and `at` that point at the Tier 3
+  close row, and its message says to see the Tier 3 done row.
+- `open --tier 1` hides a task once its latest Tier 1 row is `done` or `refused`.
+  `open --tier 2` and `open --tier 3` use the same latest-row rule per task.
+- The cascade touches only rows with the same task id. An unrelated task stays
+  open.
+- The gate fails when a Tier 3 `done` row has no cascaded done row on Tier 1 or
+  Tier 2, or when a lower `closedByTier3` pointer does not resolve to a Tier 3
+  `done` row.
+- The live m263 task `m263-live-round-read-only-check` got the same cascaded
+  Tier 1 and Tier 2 done rows, so `open --tier 1` now prints `open items: none`.
+
+Test: `tests/agent-boards.test.ts` case "cascades a Tier 3 VP close to Tier 1
+and Tier 2 done rows and leaves unrelated rows open" closes `cli-closed-task`
+and keeps `cli-open-task` open. Red: `node --import tsx --test
+tests/agent-boards.test.ts` exited 1 at 2026-12-22T08:02Z (2026-12-22 00:02
+PST) with `open --tier 1 still shows closed task`. Green: after the cascade and
+latest-row open filter, the same command exited 0 with 9 pass and 0 fail at
+2026-12-22T08:03Z (2026-12-22 00:03 PST), `npm run check:agent-boards` exited 0
+(9 rows, 1 Tier 2 decision), and `npm run agent:board -- open --tier 1` printed
+`open items: none`.

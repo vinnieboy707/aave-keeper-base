@@ -2263,6 +2263,27 @@
       "proof": "31,742 addresses have a chain read (1 before m265); fixture fake address proof exit 1 then removed exit 0; npm run verify exit 0; full commit hash reported after commit"
     },
     {
+      "id": "m267-cascade-tier-3-vp-close-to-tier-1-and-tier-",
+      "title": "m267: cascade Tier 3 VP close to Tier 1 and Tier 2 done rows",
+      "state": "done",
+      "opened": "2026-12-22T08:02:02Z",
+      "next": "Add a failing test that open --tier 1 still shows a closed task, then add the cascade in src/agent-boards.mjs",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T08:02:07Z",
+          "note": "freebuff: Claimed m267 to make a Tier 3 VP close cascade done rows to Tier 1 and Tier 2"
+        },
+        {
+          "at": "2026-12-22T08:19:10Z",
+          "note": "freebuff: Made a Tier 3 VP close write done rows on Tier 1 and Tier 2 for the same task id with closedByTier3 pointers, hid closed tasks from open --tier 1 by latest row, migrated the live m263 task, updated tests, stats baseline and docs"
+        }
+      ],
+      "closed": "2026-12-22T08:19:10Z",
+      "proof": "m267 cascade landed: Tier 3 close writes Tier 1 and Tier 2 done rows pointing at Tier 3 close; live open --tier 1 prints open items: none; unrelated task stays open; npm run verify exit 0"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -2945,28 +2966,6 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-21T23:36:31Z",
         "expires": "2026-12-22T03:36:31Z"
-      }
-    },
-    {
-      "id": "m267-cascade-tier-3-vp-close-to-tier-1-and-tier-",
-      "title": "m267: cascade Tier 3 VP close to Tier 1 and Tier 2 done rows",
-      "state": "open",
-      "opened": "2026-12-22T08:02:02Z",
-      "next": "Add a failing test that open --tier 1 still shows a closed task, then add the cascade in src/agent-boards.mjs",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-22T08:02:07Z",
-          "note": "freebuff: Claimed m267 to make a Tier 3 VP close cascade done rows to Tier 1 and Tier 2"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T08:02:07Z",
-        "expires": "2026-12-22T12:02:07Z"
       }
     }
   ]

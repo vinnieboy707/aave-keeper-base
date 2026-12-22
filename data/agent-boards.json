@@ -36,6 +36,20 @@
           "message": "needs approval: May Tier 2 approve this read-only round? Reason: the round is local, read-only, and touches no key, no network, and no money.",
           "question": "May Tier 2 approve this read-only round? Reason: the round is local, read-only, and touches no key, no network, and no money.",
           "at": "2026-12-22T05:03:03.095Z"
+        },
+        {
+          "tier": 1,
+          "agent": "tier-1-overseer",
+          "task": "m263-live-round-read-only-check",
+          "status": "done",
+          "message": "closed by Tier 3 main VP at 2026-12-22T05:03:03.809Z; see tier 3 done row for m263-live-round-read-only-check",
+          "closedByTier3": {
+            "task": "m263-live-round-read-only-check",
+            "tier": 3,
+            "by": "main-vp",
+            "at": "2026-12-22T05:03:03.809Z"
+          },
+          "at": "2026-12-22T05:03:03.809Z"
         }
       ]
     },
@@ -66,6 +80,20 @@
           "message": "approved: Approved: the round is read-only and local, touches no key, no network, and no money path, and the written question is answered.",
           "reason": "Approved: the round is read-only and local, touches no key, no network, and no money path, and the written question is answered.",
           "at": "2026-12-22T05:03:03.436Z"
+        },
+        {
+          "tier": 2,
+          "agent": "tier-2-reviewer",
+          "task": "m263-live-round-read-only-check",
+          "status": "done",
+          "message": "closed by Tier 3 main VP at 2026-12-22T05:03:03.809Z; see tier 3 done row for m263-live-round-read-only-check",
+          "closedByTier3": {
+            "task": "m263-live-round-read-only-check",
+            "tier": 3,
+            "by": "main-vp",
+            "at": "2026-12-22T05:03:03.809Z"
+          },
+          "at": "2026-12-22T05:03:03.809Z"
         }
       ]
     },

@@ -211,6 +211,16 @@ describe('tiered agent boards rules', () => {
     });
     assert.equal(acted.tier, 3);
     assert.deepEqual(validateBoards(store), []);
+    const vpDone = actAsVp(store, {
+      agent: 'main-vp',
+      task: 'task-ok',
+      status: 'done',
+      message: 'closed on Tier 3',
+      at: '2026-12-22T10:05:00Z',
+    });
+    assert.equal(vpDone.status, 'done');
+    assert.equal(openRows(store, 1).some((row) => row.task === 'task-ok'), false);
+    assert.deepEqual(validateBoards(store), []);
 
     const refusedStore = clone(freshStore());
     startTask(refusedStore, { tier: 1, agent: 'agent-b', task: 'task-no', message: 'starting', at: '2026-12-22T11:00:00Z' });
@@ -246,6 +256,7 @@ describe('tiered agent boards rules', () => {
     });
     assert.equal(closed.by, 'main-vp');
     assert.deepEqual(validateBoards(refusedStore), []);
+    assert.equal(openRows(refusedStore, 1).some((row) => row.task === 'task-no'), false);
     const view = describeBoard(refusedStore, 3);
     assert.equal(view.refusals?.length, 1);
     assert.equal(view.closures?.length, 1);
@@ -331,6 +342,85 @@ describe('agent boards command and gate', () => {
       } finally {
         rmSync(join(brokenFile, '..'), { recursive: true, force: true });
       }
+    } finally {
+      rmSync(join(file, '..'), { recursive: true, force: true });
+    }
+  });
+
+  it('cascades a Tier 3 VP close to Tier 1 and Tier 2 done rows and leaves unrelated rows open', () => {
+    const file = tempStore();
+    try {
+      for (const task of ['cli-closed-task', 'cli-open-task']) {
+        const started = runNode(
+          ['scripts/agent-board.mjs', 'start', '--tier', '1', '--agent', 'agent-a', '--task', task, '--message', 'starting'],
+          { AGENT_BOARDS_FILE: file },
+        );
+        assert.equal(started.status, 0, started.output);
+      }
+      const escalateResult = runNode(
+        ['scripts/agent-board.mjs', 'escalate', '--tier', '1', '--agent', 'agent-a', '--task', 'cli-closed-task', '--question', 'May I close this?'],
+        { AGENT_BOARDS_FILE: file },
+      );
+      assert.equal(escalateResult.status, 0, escalateResult.output);
+      const approved = runNode(
+        ['scripts/agent-board.mjs', 'decide', '--agent', 'tier-2-reviewer', '--task', 'cli-closed-task', '--outcome', 'approved', '--reason', 'Read-only and local.'],
+        { AGENT_BOARDS_FILE: file },
+      );
+      assert.equal(approved.status, 0, approved.output);
+      const vpCloseMessage = 'Main VP closed the item; no send was made.';
+      const close = runNode(
+        ['scripts/agent-board.mjs', 'act', '--agent', 'main-vp', '--task', 'cli-closed-task', '--status', 'done', '--message', vpCloseMessage],
+        { AGENT_BOARDS_FILE: file },
+      );
+      assert.equal(close.status, 0, close.output);
+
+      const open = runNode(['scripts/agent-board.mjs', 'open', '--tier', '1'], { AGENT_BOARDS_FILE: file });
+      assert.equal(open.status, 0, open.output);
+      assert.equal(open.output.includes('cli-closed-task'), false, `open --tier 1 still shows closed task:\n${open.output}`);
+      assert.equal(open.output.includes('cli-open-task'), true, open.output);
+
+      const liveClosed = STORE.boards
+        .find((board: { tier: number }) => board.tier === 3)
+        .rows.filter((row: { status: string }) => row.status === 'done')
+        .map((row: { task: string }) => row.task as string);
+      for (const row of openRows(STORE, 1)) {
+        assert.equal(
+          liveClosed.includes(row.task as string),
+          false,
+          `open --tier 1 still shows live task closed on Tier 3: ${String(row.task)}`,
+        );
+      }
+
+      const store = JSON.parse(readFileSync(file, 'utf8'));
+      const rowsOf = (tier: number): Array<{ task: string; status: string; agent: string; message: string; at: string; closedByTier3?: unknown }> => {
+        const board = store.boards.find((candidate: { tier: number }) => candidate.tier === tier);
+        return board.rows as Array<{ task: string; status: string; agent: string; message: string; at: string; closedByTier3?: unknown }>;
+      };
+      const vpDone = rowsOf(3).find((row) => row.task === 'cli-closed-task' && row.status === 'done');
+      assert.ok(vpDone !== undefined);
+      for (const tier of [1, 2]) {
+        const cascaded = rowsOf(tier).find((row) => row.task === 'cli-closed-task' && row.status === 'done' && row.closedByTier3 !== undefined);
+        assert.ok(cascaded !== undefined, `tier ${tier} has no cascaded done row`);
+        assert.deepEqual(cascaded.closedByTier3, { task: 'cli-closed-task', tier: 3, by: 'main-vp', at: vpDone.at });
+        assert.equal(cascaded.message.includes(vpCloseMessage), false, 'lower row must point at the Tier 3 close, not copy its reason');
+      }
+      for (const tier of [1, 2, 3]) {
+        assert.equal(
+          rowsOf(tier).some((row) => row.task === 'cli-open-task' && ['done', 'refused'].includes(row.status)),
+          false,
+          `cascade closed unrelated task on tier ${tier}`,
+        );
+      }
+      assert.deepEqual(validateBoards(store, AGENTS), []);
+      const green = runNode(['scripts/check-agent-boards.mjs'], { AGENT_BOARDS_FILE: file });
+      assert.equal(green.status, 0, green.output);
+
+      const missingTier1 = clone(store);
+      const tier1 = missingTier1.boards.find((board: { tier: number }) => board.tier === 1);
+      tier1.rows = tier1.rows.filter(
+        (row: { task: string; closedByTier3?: unknown }) => !(row.task === 'cli-closed-task' && row.closedByTier3 !== undefined),
+      );
+      assert.ok(validateBoards(missingTier1, AGENTS).some((error: string) => error.includes('tier 3 done row for task cli-closed-task has no cascaded done row on tier 1')));
     } finally {
       rmSync(join(file, '..'), { recursive: true, force: true });
     }

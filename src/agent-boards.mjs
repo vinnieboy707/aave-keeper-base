@@ -12,7 +12,10 @@
  *     sees every board;
  *   - an escalated item needs a Tier 2 approval with a written reason before a
  *     lower tier acts on it;
- *   - only the main VP (Tier 3 overseer) closes a Tier 2 refusal.
+ *   - only the main VP (Tier 3 overseer) closes a Tier 2 refusal;
+ *   - a Tier 3 VP close writes a done row on Tier 1 and Tier 2 for the same
+ *     task id, and both lower rows point at the Tier 3 close instead of
+ *     copying its reason.
  *
  * Kept in plain ESM so `scripts/agent-board.mjs`,
  * `scripts/check-agent-boards.mjs` and `tests/agent-boards.test.ts` share the
@@ -306,6 +309,43 @@ export function validateBoards(store, agentsText = '') {
     if (!isObject(board) || !BOARD_TIERS.includes(board.tier) || !Array.isArray(board.rows)) continue;
     for (const row of board.rows) {
       if (!isObject(row) || !nonEmpty(row.task)) continue;
+      if (board.tier !== 3 && row.closedByTier3 !== undefined) {
+        if (row.status !== 'done' || !isObject(row.closedByTier3)) {
+          errors.push(`tier ${board.tier} cascade row for task ${row.task} must be done with a Tier 3 close pointer`);
+        } else {
+          const link = row.closedByTier3;
+          const points = rowsOf(store, 3).some(
+            (other) =>
+              isObject(other) &&
+              other.tier === 3 &&
+              other.task === row.task &&
+              other.status === 'done' &&
+              other.agent === link.by &&
+              other.at === link.at,
+          );
+          if (link.tier !== 3 || link.task !== row.task || !nonEmpty(link.by) || !validTime(link.at) || !points) {
+            errors.push(`tier ${board.tier} cascade row for task ${row.task} does not point at a Tier 3 done row`);
+          }
+        }
+      }
+      if (board.tier === 3 && row.status === 'done') {
+        for (const lower of [1, 2]) {
+          const cascaded = rowsOf(store, lower).some(
+            (other) =>
+              isObject(other) &&
+              other.task === row.task &&
+              other.status === 'done' &&
+              isObject(other.closedByTier3) &&
+              other.closedByTier3.tier === 3 &&
+              other.closedByTier3.task === row.task &&
+              other.closedByTier3.by === row.agent &&
+              other.closedByTier3.at === row.at,
+          );
+          if (!cascaded) {
+            errors.push(`tier 3 done row for task ${row.task} has no cascaded done row on tier ${lower}`);
+          }
+        }
+      }
       if (board.tier === 3) {
         if (row.closesRefusal === true) {
           if (!refusedDecision(store, row.task)) {
@@ -323,7 +363,7 @@ export function validateBoards(store, agentsText = '') {
           );
         }
       }
-      if (board.tier === 1 && (row.status === 'done' || row.status === 'refused')) {
+      if (board.tier === 1 && (row.status === 'done' || row.status === 'refused') && row.closedByTier3 === undefined) {
         const rowAt = timeOf(row.at) ?? 0;
         const escalatedBefore = rowsOf(store, 1).some(
           (other) =>
@@ -363,13 +403,28 @@ function requireTier(store, tier) {
   return board;
 }
 
+function isClosedRow(row) {
+  return isObject(row) && ['done', 'refused'].includes(row.status);
+}
+
+function openFromRows(rows) {
+  const present = rows.filter((row) => isObject(row));
+  const latest = new Map();
+  for (const row of present) {
+    if (nonEmpty(row.task)) latest.set(row.task, row);
+  }
+  return present.filter((row) => {
+    if (isClosedRow(row)) return false;
+    const last = nonEmpty(row.task) ? latest.get(row.task) : undefined;
+    return last !== undefined && !isClosedRow(last);
+  });
+}
+
 export function openRows(store, tier) {
   if (tier === 3) {
-    return BOARD_TIERS.flatMap((t) => rowsOf(store, t)).filter(
-      (row) => isObject(row) && !['done', 'refused'].includes(row.status),
-    );
+    return openFromRows(BOARD_TIERS.flatMap((t) => rowsOf(store, t)));
   }
-  return rowsOf(store, tier).filter((row) => isObject(row) && !['done', 'refused'].includes(row.status));
+  return openFromRows(rowsOf(store, tier));
 }
 
 export function describeBoard(store, tier) {
@@ -513,6 +568,38 @@ export function decide(store, input) {
   return decision;
 }
 
+function cascadeClose(store, task, by, at) {
+  const pointer = { task, tier: 3, by, at };
+  const rows = [];
+  for (const tier of [1, 2]) {
+    const board = requireTier(store, tier);
+    const already = board.rows.some(
+      (row) =>
+        isObject(row) &&
+        row.task === task &&
+        row.status === 'done' &&
+        isObject(row.closedByTier3) &&
+        row.closedByTier3.tier === 3 &&
+        row.closedByTier3.task === task &&
+        row.closedByTier3.by === by &&
+        row.closedByTier3.at === at,
+    );
+    if (already) continue;
+    const row = {
+      tier,
+      agent: board.overseer,
+      task,
+      status: 'done',
+      message: `closed by Tier 3 main VP at ${at}; see tier 3 done row for ${task}`,
+      closedByTier3: { ...pointer },
+      at,
+    };
+    board.rows.push(row);
+    rows.push(row);
+  }
+  return rows;
+}
+
 export function actAsVp(store, input) {
   const board3 = requireTier(store, 3);
   if (input.agent !== board3.overseer) {
@@ -540,6 +627,7 @@ export function actAsVp(store, input) {
   };
   if (nonEmpty(input.question)) row.question = input.question.trim();
   board3.rows.push(row);
+  if (row.status === 'done') cascadeClose(store, row.task, row.agent, row.at);
   return row;
 }
 
@@ -569,5 +657,6 @@ export function closeRefusal(store, input) {
     closesRefusal: true,
     at,
   });
+  cascadeClose(store, closure.task, closure.by, closure.at);
   return closure;
 }

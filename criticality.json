@@ -430,7 +430,7 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds twelve stored figures with value, n, window, source pointer and bound (eight gas/fee figures plus the four m264 arbitrage live quote nets); baseline test file and declared test counts for unit, brain, relay, contracts and audit suites (unit 2,274); one contract address record with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds twelve stored figures with value, n, window, source pointer and bound (eight gas/fee figures plus the four m264 arbitrage live quote nets); baseline test file and declared test counts for unit, brain, relay, contracts and audit suites (unit 2,275); one contract address record with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "gaps": "Counts are declared test cases and files in the tree, not a rerun of the suites; the gate fails on any fall, any untracked new test and any lowered stored count."
     },
     {
