@@ -284,6 +284,18 @@ export function gasRefusal(input: { balanceWei: bigint; costWei: bigint; chainNa
   );
 }
 
+/**
+ * A token read that failed while building the paths is fatal: nothing is signed
+ * or sent while any path check has failed, and every failure is named.
+ */
+export function pathFailuresRefusal(
+  failures: readonly { symbol: string; reason: string }[],
+): string | undefined {
+  if (failures.length === 0) return undefined;
+  const rows = failures.map((failure) => `${failure.symbol}: ${failure.reason}`).join('; ');
+  return `${failures.length} path check(s) FAILED, so nothing is signed or sent: ${rows}`;
+}
+
 /** After the sends, the chain decides. A refused path is a failure, not a note. */
 export function readBackRefusal(input: { allowed: number; total: number }): string | undefined {
   if (input.allowed === input.total) return undefined;

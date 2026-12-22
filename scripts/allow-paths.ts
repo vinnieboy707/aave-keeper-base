@@ -46,6 +46,7 @@ import {
   ownerCallDryRun,
   ownerGasCeilingUsd,
   ownerSpendRefusal,
+  pathFailuresRefusal,
   readBackRefusal,
   recordScriptRefusal,
 } from '../src/allow-paths.js';
@@ -145,7 +146,12 @@ async function main(): Promise<void> {
     if (row.status === 'ok') console.log(`  path     ${row.path.label}`);
     else console.log(`  dropped  ${row.label} — ${row.reason}`);
   }
-  for (const failure of built.failures) console.log(`  FAILED   ${failure.reason}`);
+  for (const failure of built.failures) console.log(`  FAILED   ${failure.symbol} — ${failure.reason}`);
+
+  // A failed path check is fatal, before any key read or send. Every failure is
+  // printed above with its path token and reason, and the exit code is 1.
+  const failureRefusal = pathFailuresRefusal(built.failures);
+  if (failureRefusal !== undefined) throw new Error(failureRefusal);
 
   // 3. What is already allowed? Nothing is sent for a path that is on.
   const pending: { label: string; bytes: Hex; hash: Hex }[] = [];
