@@ -3393,21 +3393,25 @@
       "title": "m293 crossing watch",
       "state": "open",
       "opened": "2026-12-22T14:46:26Z",
-      "next": "Commit live history JSON and docs/aave/CROSSING-RATE-2026-12-22.md, run lint and full test suite, then push and read head back",
+      "next": "Run npm run lint and npm test on this head, push the branch and read remote head back",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-22T14:58:56Z",
           "note": "freebuff: Added crossing watch module, runner and 7 tests; wiring, criticality, AGENTS, RUNBOOK, stats (209 files / 2331 declared), README map, names and api map synced; unit tests 7/7 pass, typecheck pass, all repo gates pass"
+        },
+        {
+          "at": "2026-12-22T14:59:04Z",
+          "note": "freebuff: Recorded 30-day hourly history (data/discovery/crossing-history-2026-12-22.json: 25 x 721 samples, head 26686657, 17469 usable, 556 no-usable-health, 0 failures) and live report docs/aave/CROSSING-RATE-2026-12-22.md at block 26686680 read 2026-12-22 06:56:46 PST; CHANGELOG updated"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T14:58:56Z",
-        "expires": "2026-12-22T18:58:56Z"
+        "at": "2026-12-22T14:59:04Z",
+        "expires": "2026-12-22T18:59:04Z"
       }
     }
   ]
