@@ -295,7 +295,7 @@
         }
       ],
       "closed": "2026-12-19T15:24:15Z",
-      "proof": "Both m162 holes fixed; bare-key RPC and link-secret tests red in scratch copy /tmp/m166-redproof at 07:07:18 PST and R1 link test red at 07:07:58–07:07:59 PST with restored sha256; scratch green 16/16 at 07:09:08–07:09:10 PST; brain:verify 89 pass 26/26 rules; verify exit 0 on final tree; npm test 1844/1844 pass; no deploy, no key read, no transaction, no DB write"
+      "proof": "Both m162 holes fixed; bare-key RPC and link-secret tests red in scratch copy /tmp/m166-redproof at 07:07:18 PST and R1 link test red at 07:07:58\u201307:07:59 PST with restored sha256; scratch green 16/16 at 07:09:08\u201307:09:10 PST; brain:verify 89 pass 26/26 rules; verify exit 0 on final tree; npm test 1844/1844 pass; no deploy, no key read, no transaction, no DB write"
     },
     {
       "id": "m170-docs-index-cloud-brain-deploy-audit-links-a",
@@ -655,7 +655,7 @@
       "title": "m185: wire weETH/WETH 0.05% deeper-pool selector into keeper behind off-by-default flag with red/green proof",
       "state": "done",
       "opened": "2026-12-19T19:48:16Z",
-      "next": "Rebase on current origin/main and push; after the owner allows weETH → WETH, 0.05% on chain 1, Chenzo sets WEETH_DEEPER_POOL=true",
+      "next": "Rebase on current origin/main and push; after the owner allows weETH \u2192 WETH, 0.05% on chain 1, Chenzo sets WEETH_DEEPER_POOL=true",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -665,7 +665,7 @@
         },
         {
           "at": "2026-12-19T20:17:56Z",
-          "note": "freebuff: Added weETH → WETH, 0.05% to SWAP_PATHS behind WEETH_DEEPER_POOL default false; PathAllowlist per-account selector using the e6e67a3 rule with refusal when not allowed; MarketReader, keeper and execute use the chosen path; spec version 36; fake-chain flash/market/config/venues tests, red then green proof, docs and status page updated, canonical watch output refreshed read-only"
+          "note": "freebuff: Added weETH \u2192 WETH, 0.05% to SWAP_PATHS behind WEETH_DEEPER_POOL default false; PathAllowlist per-account selector using the e6e67a3 rule with refusal when not allowed; MarketReader, keeper and execute use the chosen path; spec version 36; fake-chain flash/market/config/venues tests, red then green proof, docs and status page updated, canonical watch output refreshed read-only"
         }
       ],
       "closed": "2026-12-19T20:17:56Z",
@@ -1647,7 +1647,7 @@
         },
         {
           "at": "2026-12-21T01:43:03Z",
-          "note": "freebuff: Follow-up cleanup on the same item: removed unused export and added strict markers in price-shock script, synced strictness baseline (testDoubles 31→33, reviewedDegradations 205→207) and integrity map for the new module; corrected prior npm test claim"
+          "note": "freebuff: Follow-up cleanup on the same item: removed unused export and added strict markers in price-shock script, synced strictness baseline (testDoubles 31\u219233, reviewedDegradations 205\u2192207) and integrity map for the new module; corrected prior npm test claim"
         }
       ],
       "closed": "2026-12-21T01:43:03Z",
@@ -3193,8 +3193,7 @@
       ],
       "closed": "2026-12-22T13:40:52Z",
       "proof": "docs/aave/RELIQUIDATION-TARGETS-2026-12-22.md: List 1 below 1.00 now 71 accounts (32.47 USD); List 2 at or above 1.00 4,345 accounts (624,215,466.78 USD); block 26686222; read 2026-12-22 05:26:29 PST"
-    }
-,
+    },
     {
       "id": "m281-guard-unguarded-doc-page-and-test-reference",
       "title": "m281 guard unguarded doc, page and test-reference faults",
@@ -3225,8 +3224,7 @@
         "at": "2026-12-22T13:40:40Z",
         "expires": "2026-12-22T17:40:40Z"
       }
-    }
-,
+    },
     {
       "id": "m281-guard-unguarded-doc-page-and-test-reference",
       "title": "m281 guard unguarded doc, page and test-reference faults",
@@ -3256,6 +3254,28 @@
       "estimateMin": 60,
       "closed": "2026-12-22T13:49:13Z",
       "proof": "lint 0, npm test 0, verify 0 on rebased tree; 4 new guards in tests/doc-constants.test.ts; red exit 1 green exit 0 for all 9 breaks"
+    },
+    {
+      "id": "m288-eyes-size-sweep-best-pairs-per-chain",
+      "title": "m288 eyes size sweep best pairs per chain",
+      "state": "open",
+      "opened": "2026-12-22T14:01:11Z",
+      "next": "inspect recorded venues and run the size sweep",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T14:01:20Z",
+          "note": "freebuff: claimed m288 to measure best pairs at five sizes in both directions on mainnet and Arbitrum"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-22T14:01:20Z",
+        "expires": "2026-12-22T18:01:20Z"
+      }
     }
   ]
 }
