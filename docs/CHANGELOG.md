@@ -8,6 +8,17 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-22 - One error path, Solomon live and four severity ladders (m260, spec version 36)
+
+spec-version: 36
+spec-sha256: 3491e7a6b2e9dd05d675b083791b3dda126db6e789882ba50b1c9d3ac36def74
+
+- **One error path.** `db/error_log_v1.sql` adds `public.error_log` with one schema; `src/error-log.mjs` is the only writer (`writeError`) and reader (`readErrorsSince`), with `public.cell_log` as the fallback only when `error_log` is missing. No project writes errors only to its own file.
+- **Solomon.** `src/solomon.mjs` and `npm run solomon` read new error rows, write a fix lesson to `public.shared_lessons`, upsert `public.known_issues` with `solomon_feedback_ref`, and post to the Tier 1 board (`needs_help`, or `needs_approval` escalated to Tier 2 for critical or money/decision errors).
+- **Relay route.** `deploy/relay/errors-route.js` adds read-only `GET /errors?since=<ISO>` with the `RELAY_KEEPER_TOKEN` bearer check and the `cell_log` fallback.
+- **Ladders.** `src/ladders.mjs` holds one vocabulary: `error`, `success`, `money` and `decisions`, each from `info` to `solomon_review`, ending in `shared_lessons` and `known_issues`, with source and California read time on every lesson.
+- **Gate.** `npm run check:error-ladders` fails on a dropped error row, a closed error with no lesson, a skipped rung, or a local-only error file; it is inside `npm run verify`. Tests: `tests/error-ladders.test.ts` and `deploy/relay/errors-route.test.mjs`. No secret committed, no deploy and no money moved.
+
 ## 2026-12-20 - Cloudflare build: Cron Triggers, Workers KV and Durable Objects (m241, spec version 36)
 
 spec-version: 36

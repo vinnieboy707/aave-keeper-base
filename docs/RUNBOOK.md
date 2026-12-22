@@ -649,19 +649,23 @@ one — the loop only guarantees it is written down where the next session looks
 
 `npm run agent:board` is the one writer for `data/agent-boards.json`, the linked Tier 1, Tier 2 and Tier 3 boards. It reads open items (`open --tier 1`), posts `accepted` on start, posts `needs_help` with the exact question, escalates to Tier 2, records the Tier 2 reviewer's written decision, and lets the main VP act after approval or close a Tier 2 refusal. `npm run check:agent-boards` fails when a tier link is missing, a tier has no overseer, or a lower tier can skip an approval. See [AGENT-BOARDS.md](AGENT-BOARDS.md).
 
+## Error log, Solomon and ladders
+
+`public.error_log` (fallback `public.cell_log`) is the one error table for every project; `src/error-log.mjs` is its only writer and reader. `npm run solomon -- --since <ISO timestamp>` reads new error rows, writes a fix lesson to `public.shared_lessons`, fills `public.known_issues.solomon_feedback_ref` and posts to the agent boards (`needs_help`, or `needs_approval` for a critical or money/decision error). `npm run check:error-ladders` fails when an error row is dropped, a closed error has no lesson, a ladder rung is skipped, or a source writes errors only to its own error file. The relay route `GET /errors?since=<ISO timestamp>` reads new errors from outside. The four ladders are defined once in `src/ladders.mjs`. See [ERROR-LADDERS.md](ERROR-LADDERS.md).
+
 ## npm script names
 
 The docs gate requires every `package.json` script name to appear in this runbook:
 
 `activate`, `allow:paths`, `analyze:live`, `bid`, `check:agent-rules`, `check:caps`,
 `check:config`, `check:constants`, `check:contract-address`, `check:contracts`,
-`check:commands`, `check:controls`, `check:docs`, `check:fleet`, `check:index`, `check:liquidation`, `check:rule-tests`, `check:secrets`, `check:status`,
+`check:commands`, `check:controls`, `check:docs`, `check:error-ladders`, `check:fleet`, `check:index`, `check:liquidation`, `check:rule-tests`, `check:secrets`, `check:status`,
 `check:spec`, `check:strict`, `check:workflows`, `competition:mainnet`, `compile:contract`,
 `controls:sync`, `criticality:sync`, `device:report`, `docs:gen`, `env:init`, `executor`, `feed`,
 `fork:mainnet`, `guide`, `headstart:go`, `integrity:sync`, `keeper:alive`, `keeper:command`, `layout:sync`,
 `ledger:open`, `ledger:verify`, `lint`, `make:trade`, `measure:base-venues`, `policy:check`, `pools`, `pretest`,
 `reconcile`, `replay`, `repair`, `rescue:tokens`, `rpc:check`, `sanctions:refresh`, `scout:mainnet`, `deploy:gate`, `deploy:contract`,
-`secrets:import`, `set:min-profit-bps`, `set:operator`, `status:page`, `supabase:check`, `supabase:sync`, `terminal:pickup`, `test:audit`,
+`secrets:import`, `set:min-profit-bps`, `set:operator`, `solomon`, `status:page`, `supabase:check`, `supabase:sync`, `terminal:pickup`, `test:audit`,
 `test:balance`, `test:contract`, `test:empty`, `test:mutation`, `test:red`, `test:relay`,
 `time:chain-paths`, `typecheck`, `universe`, `verify:chains`, `watch`, `watch:mainnet`.
 

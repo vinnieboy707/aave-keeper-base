@@ -1579,6 +1579,23 @@
       "proof": "newestWatchReport now ignores docs/audit/*; current reports still checked"
     },
     {
+      "id": "m260-one-error-path-solomon-live-and-four-severi",
+      "title": "m260: one error path, Solomon live and four severity ladders",
+      "state": "done",
+      "opened": "2026-12-22T02:22:25Z",
+      "next": "Chenzo runs db/error_log_v1.sql and sets SUPABASE_URL and a service key, then runs npm run solomon",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T02:22:36Z",
+          "note": "freebuff: Added one error path (public.error_log with public.cell_log fallback), Solomon pass writing shared_lessons, known_issues.solomon_feedback_ref and agent board posts, relay GET /errors route, four severity ladders in one vocabulary, and check:error-ladders wired into verify; tests red then green"
+        }
+      ],
+      "closed": "2026-12-22T02:22:36Z",
+      "proof": "24 new tests pass; check:error-ladders GATE_dropped=1 GATE_no-lesson=1 GATE_skipped=1 GATE_good=0; npm run verify exit 0"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
