@@ -691,6 +691,10 @@ one — the loop only guarantees it is written down where the next session looks
 
 `npm run measure:base-venues` runs the read-only Base venue measurement: Aave V3 reserves with liquidation bonus and price, Uniswap V3 pools on every `SWAP_PATHS` hop over a three-sample block window, and one QuoterV2 quote per pool; it writes `data/base-venues.json` and signs nothing. `npm run time:chain-paths -- 3` runs the chain-path build three times against the configured RPC and prints per-run milliseconds, the median, block, path, dropped and failure counts; it also signs nothing.
 
+## Stats gate
+
+`npm run check:stats` reads `data/stats.json` and fails when a stored figure loses its `n`, `window`, `source` or `bound`, when a figure value differs from the file its source pointer names, when the unit, brain or relay test file or declared test count falls below the baseline, or when the stored contract address loses its chain read or stops matching `data/executor-deployment.json` and the live address pin in `src/config.ts`. It is read-only, offline and runs inside `npm run verify`. A drop is a failure, not a new baseline.
+
 ## npm script names
 
 The docs gate requires every `package.json` script name to appear in this runbook:
@@ -698,7 +702,7 @@ The docs gate requires every `package.json` script name to appear in this runboo
 `activate`, `allow:paths`, `analyze:live`, `bid`, `check:agent-rules`, `check:caps`,
 `check:chains`, `check:config`, `check:constants`, `check:contract-address`, `check:contracts`,
 `check:commands`, `check:controls`, `check:docs`, `check:fleet`, `check:index`, `check:liquidation`, `check:rule-tests`, `check:secrets`, `check:status`,
-`check:spec`, `check:strict`, `check:workflows`, `competition:mainnet`, `compile:contract`,
+`check:spec`, `check:stats`, `check:strict`, `check:workflows`, `competition:mainnet`, `compile:contract`,
 `controls:sync`, `criticality:sync`, `crossing:eta`, `device:report`, `docs:gen`, `env:init`, `executor`, `feed`, `price:shock`,
 `fork:mainnet`, `guide`, `headstart:go`, `history:indicators`, `integrity:sync`, `keeper:alive`, `keeper:command`, `layout:sync`,
 `ledger:open`, `ledger:verify`, `lint:eslint`, `lint`, `make:trade`, `measure:base-venues`, `policy:check`, `pools`, `pretest`,

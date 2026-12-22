@@ -82,6 +82,7 @@ const SCRIPT_GATES = new Set([
   'history-indicators.test.ts',
   'cloudflare-env-names.test.ts',
   'controls-check.test.ts',
+  'check-stats.test.ts',
   'm253-audit-closure.test.ts',
 ]);
 const testFiles = list('tests', /\.test\.ts$/);

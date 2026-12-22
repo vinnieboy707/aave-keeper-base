@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "what": "Committed truth for npm run check:stats. Every figure keeps its n, window, source and bound and must equal the value at its source pointer. Every test suite keeps at least its baseline declared test count and file count. Every address record keeps its chain read and matches the live address pin in src/config.ts. A drop is a failure, not a new baseline.",
+  "taken_at": "2026-12-22T00:10:00Z",
+  "head": "5134e7551674e967f84bd39611a5e6494c856dbb",
+  "figures": [
+    {
+      "id": "bundle-gas-bound",
+      "value": 9229457,
+      "unit": "gas",
+      "n": "20 winning events, 14 unique transactions",
+      "window": "blocks 26,408,300 to 26,624,300 (2026-11-13T20:01:23Z to 2026-12-13T22:22:47Z)",
+      "source": "data/bundle-gas-mainnet-2026-12-21.json#stats.bound_gas",
+      "read": "mainnet.gateway.tenderly.co, read 2026-12-21 11:24:47 PST",
+      "bound": "ceil(max gasUsed 7,691,214 x 1.20) = 9,229,457; upper bound on gas for one liquidation transaction"
+    },
+    {
+      "id": "bundle-gas-max",
+      "value": 7691214,
+      "unit": "gas",
+      "n": "20 winning events, 14 unique transactions",
+      "window": "blocks 26,408,300 to 26,624,300 (2026-11-13T20:01:23Z to 2026-12-13T22:22:47Z)",
+      "source": "data/bundle-gas-mainnet-2026-12-21.json#stats.gas_used_max",
+      "read": "mainnet.gateway.tenderly.co, read 2026-12-21 11:24:47 PST",
+      "bound": "observed maximum in the window at block 26,596,642; not a cap"
+    },
+    {
+      "id": "bundle-gas-median-unique-tx",
+      "value": 622971,
+      "unit": "gas",
+      "n": "14 unique transactions (20 events)",
+      "window": "blocks 26,408,300 to 26,624,300 (2026-11-13T20:01:23Z to 2026-12-13T22:22:47Z)",
+      "source": "data/bundle-gas-mainnet-2026-12-21.json#stats.gas_used_median_per_unique_tx",
+      "read": "mainnet.gateway.tenderly.co, read 2026-12-21 11:24:47 PST",
+      "bound": "median of the 14 observed winning transactions; point estimate, not a bound"
+    },
+    {
+      "id": "base-gas-median",
+      "value": 823671,
+      "unit": "gas",
+      "n": "9 liquidation events in 88 blocks",
+      "window": "blocks 66,176,414 to 66,176,501 (2026-12-04T23:07:38Z to 2026-12-04T23:07:55Z)",
+      "source": "data/base-gas-tips-2026-12-21.json#stats.gas_used_median",
+      "read": "base-rpc.publicnode.com, read 2026-12-21 11:24:46 PST",
+      "bound": "median of 9 observed Base liquidations; point estimate, not a bound"
+    },
+    {
+      "id": "base-tip-median-gwei",
+      "value": "0.217605928",
+      "unit": "gwei",
+      "n": "9 liquidation events",
+      "window": "blocks 66,176,414 to 66,176,501 (2026-12-04T23:07:38Z to 2026-12-04T23:07:55Z)",
+      "source": "data/base-gas-tips-2026-12-21.json#stats.priority_fee_gwei_median",
+      "read": "base-rpc.publicnode.com, read 2026-12-21 11:24:46 PST",
+      "bound": "observed maximum 1.085510207 gwei in the same window"
+    },
+    {
+      "id": "base-venues-quotes-ok",
+      "value": 15,
+      "unit": "pools quoted",
+      "n": "15 reserves, 16 paths checked, 15 pools checked, 15 live, 15 quoted, 0 failures",
+      "window": "blocks 71,990,082 to 71,990,090 (quote at block 71,990,090, three liquidity samples per pool)",
+      "source": "data/base-venues.json#n.quotes_ok",
+      "read": "base-rpc.publicnode.com, read 2026-12-18 02:06:36 PST",
+      "bound": "point-in-time sample the day of reading (2026-12-18 02:06:36 PST); not a live quote"
+    },
+    {
+      "id": "ethereum-venue-fee-rows",
+      "value": 14,
+      "unit": "hop rows",
+      "n": "14 hop rows, 13 unique pools, 16 allowed paths checked, 1 hop row dropped",
+      "window": "block 26,680,818 (2026-12-21T19:21:47Z)",
+      "source": "data/ethereum-venue-fees-2026-12-21.json#pools.length",
+      "read": "ethereum-rpc.publicnode.com, read 2026-12-21 11:21:53 PST",
+      "bound": "point-in-time fee() read at block 26,680,818; not a live fee"
+    },
+    {
+      "id": "arbitrum-venue-fee-rows",
+      "value": 5,
+      "unit": "hop rows",
+      "n": "5 hop rows, 4 unique pools, 16 allowed paths checked, 10 hop rows dropped",
+      "window": "block 535,448,941",
+      "source": "data/arbitrum-venue-fees-2026-12-21.json#pools.length",
+      "read": "arb1.arbitrum.io, read 2026-12-21 11:21:54 PST",
+      "bound": "point-in-time fee() read at block 535,448,941; not a live fee"
+    }
+  ],
+  "tests": {
+    "unit": {
+      "dir": "tests",
+      "files": 178,
+      "declared": 1133,
+      "source": "node --import tsx --test tests/*.test.ts"
+    },
+    "brain": {
+      "dir": "cloud-brain/test",
+      "files": 15,
+      "declared": 125,
+      "source": "npm run brain:test"
+    },
+    "relay": {
+      "dir": "deploy/relay",
+      "files": 1,
+      "declared": 15,
+      "source": "npm run test:relay"
+    }
+  },
+  "addresses": [
+    {
+      "label": "Base v4 FlashLiquidator (executor) live contract",
+      "chain_id": 8453,
+      "address": "0xb157626af1AFC4438222895540Fad665D97C807d",
+      "source": "data/executor-deployment.json#contract",
+      "read_block": 71913681,
+      "read_at": "2026-12-18T05:51:51Z",
+      "code_hash": "0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62"
+    }
+  ]
+}

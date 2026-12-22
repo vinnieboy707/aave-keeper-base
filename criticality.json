@@ -4315,6 +4315,28 @@
         "docs/audit/clean-clone-verify-2026-12-21.md"
       ],
       "role": "m253 closure guard: pins m251 audit rows B2 (CHANGELOG m248 bullet), B3 (OPEN-WORK m245b and m250 rows), B12 (clean-clone record numbers) and B15-B18 (m245b handoff log entries)."
+    },
+    {
+      "path": "data/stats.json",
+      "tier": 3,
+      "kind": "data",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds eight stored figures with value, n, window, source pointer and bound; baseline test file and declared test counts for unit, brain and relay suites; one contract address record with chain id, block, read time and code hash.",
+      "gaps": "Counts are declared test cases and files in the tree, not a rerun of the suites; the gate fails on any fall below this baseline."
+    },
+    {
+      "path": "scripts/check-stats.mjs",
+      "tier": 3,
+      "kind": "guard",
+      "role": "The stats gate: checks every stored figure keeps n, window, source and bound and matches its source file value; checks unit, brain and relay test counts and files did not fall below data/stats.json; checks the stored contract address keeps its chain read and matches data/executor-deployment.json and src/config.ts. Read-only, offline."
+    },
+    {
+      "path": "tests/check-stats.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "scripts/check-stats.mjs"
+      ],
+      "role": "Pins the stats gate and its wiring: fails when check:stats is missing from package.json, verify does not run it or the runbook omits it; proves the gate passes on this repository and fails on a figure missing n, window, source or bound, a value that differs from its source, a dropped test count, an address record without its chain read, and a missing or empty baseline."
     }
   ]
 }

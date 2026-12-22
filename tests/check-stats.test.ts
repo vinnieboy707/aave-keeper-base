@@ -1,0 +1,238 @@
+/**
+ * The stats gate guard.
+ *
+ * The first test fails when `check:stats` is missing from package.json, when
+ * verify stops running it, or when the runbook stops naming it. The other tests
+ * run scripts/check-stats.mjs on this repository and on small fixtures that
+ * must fail loudly: a figure missing n, window, source or bound, a figure whose
+ * value differs from its source file, a test count below the baseline, an
+ * address record without a chain read or with a mismatched read, and a missing
+ * or empty baseline.
+ */
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { after, test } from 'node:test';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const GATE = fileURLToPath(new URL('../scripts/check-stats.mjs', import.meta.url));
+const ADDRESS = '0xb157626af1AFC4438222895540Fad665D97C807d';
+const CODE_HASH = `0x${'58'.repeat(32)}`;
+
+interface Baseline {
+  version: number;
+  taken_at: string;
+  head: string;
+  figures: Array<Record<string, unknown>>;
+  tests: Record<string, { dir: string; files: number; declared: number; source: string }>;
+  addresses: Array<Record<string, unknown>>;
+}
+
+const roots: string[] = [];
+after(() => {
+  for (const root of roots) rmSync(root, { recursive: true, force: true });
+});
+
+function statsFixture(): Baseline {
+  return {
+    version: 1,
+    taken_at: '2026-12-22T00:10:00Z',
+    head: '5134e7551674e967f84bd39611a5e6494c856dbb',
+    figures: [
+      {
+        id: 'sample-value',
+        value: 42,
+        unit: 'units',
+        n: '1 sample',
+        window: 'block 1',
+        source: 'data/source.json#stats.value',
+        bound: 'upper bound 42',
+      },
+    ],
+    tests: {
+      unit: { dir: 'tests', files: 1, declared: 2, source: 'node --import tsx --test tests/*.test.ts' },
+      brain: { dir: 'cloud-brain/test', files: 1, declared: 1, source: 'npm run brain:test' },
+      relay: { dir: 'deploy/relay', files: 1, declared: 1, source: 'npm run test:relay' },
+    },
+    addresses: [
+      {
+        label: 'Base test contract',
+        chain_id: 8453,
+        address: ADDRESS,
+        source: 'data/executor-deployment.json#contract',
+        read_block: 100,
+        read_at: '2026-12-18T05:51:51Z',
+        code_hash: CODE_HASH,
+      },
+    ],
+  };
+}
+
+function makeFixture(edit?: (stats: Baseline) => void): string {
+  const root = mkdtempSync(join(tmpdir(), 'check-stats-'));
+  roots.push(root);
+  mkdirSync(join(root, 'data'), { recursive: true });
+  mkdirSync(join(root, 'src'), { recursive: true });
+  mkdirSync(join(root, 'tests'), { recursive: true });
+  mkdirSync(join(root, 'cloud-brain', 'test'), { recursive: true });
+  mkdirSync(join(root, 'deploy', 'relay'), { recursive: true });
+  writeFileSync(join(root, 'data', 'source.json'), `${JSON.stringify({ stats: { value: 42 } }, null, 2)}\n`);
+  writeFileSync(
+    join(root, 'data', 'executor-deployment.json'),
+    `${JSON.stringify(
+      {
+        chainId: 8453,
+        contract: ADDRESS,
+        readBlock: 100,
+        readAt: '2026-12-18T05:51:51Z',
+        codeHash: CODE_HASH,
+      },
+      null,
+      2,
+    )}\n`,
+  );
+  writeFileSync(
+    join(root, 'src', 'config.ts'),
+    `export const LIVE_FLASH_LIQUIDATOR: Address = getAddress('${ADDRESS.toLowerCase()}');\n`,
+  );
+  writeFileSync(join(root, 'tests', 'gate.test.ts'), "test('one', () => {});\ntest('two', () => {});\n");
+  writeFileSync(join(root, 'cloud-brain', 'test', 'brain.test.ts'), "test('brain', () => {});\n");
+  writeFileSync(join(root, 'deploy', 'relay', 'relay.test.mjs'), "test('relay', () => {});\n");
+  const stats = statsFixture();
+  if (edit !== undefined) edit(stats);
+  writeFileSync(join(root, 'data', 'stats.json'), `${JSON.stringify(stats, null, 2)}\n`);
+  return root;
+}
+
+function runGate(cwd: string): { status: number | null; output: string } {
+  const result = spawnSync(process.execPath, [GATE], { cwd, encoding: 'utf8' });
+  return { status: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` };
+}
+
+test('package.json defines check:stats and verify runs it', () => {
+  const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as {
+    scripts?: Record<string, string>;
+  };
+  assert.equal(
+    pkg.scripts?.['check:stats'],
+    'node scripts/check-stats.mjs',
+    'package.json must define script "check:stats" as node scripts/check-stats.mjs',
+  );
+  assert.match(pkg.scripts?.verify ?? '', /npm run check:stats/, 'package.json verify must run npm run check:stats');
+  const runbook = readFileSync(join(ROOT, 'docs', 'RUNBOOK.md'), 'utf8');
+  assert.ok(runbook.includes('npm run check:stats'), 'docs/RUNBOOK.md must name npm run check:stats');
+});
+
+test('the stats gate passes on this repository', () => {
+  const { status, output } = runGate(ROOT);
+  assert.equal(status, 0, output);
+  assert.match(output, /stats OK: 3 rules, 0 failed/);
+  assert.match(output, /PASS figures: 8 figure\(s\)/);
+  assert.match(output, /PASS tests: unit \d+>=\d+ declared, \d+>=\d+ files/);
+  assert.match(output, /PASS addresses: 1 address record\(s\)/);
+});
+
+test('a stored figure missing n, window, source or bound fails the stats gate', () => {
+  for (const field of ['n', 'window', 'source', 'bound']) {
+    const root = makeFixture((stats) => {
+      const figure = stats.figures[0];
+      if (figure !== undefined) delete figure[field];
+    });
+    const { status, output } = runGate(root);
+    assert.equal(status, 1, `${field} missing must fail: ${output}`);
+    assert.match(output, new RegExp(`"sample-value" has no ${field}`));
+    assert.match(output, /stats FAILED:/);
+  }
+});
+
+test('a stored figure that differs from its source file fails the stats gate', () => {
+  const drifted = makeFixture((stats) => {
+    const figure = stats.figures[0];
+    if (figure !== undefined) figure.value = 41;
+  });
+  const { status, output } = runGate(drifted);
+  assert.equal(status, 1, output);
+  assert.match(output, /"sample-value" value 41 differs from data\/source\.json#stats\.value \(42\)/);
+
+  const unresolved = makeFixture((stats) => {
+    const figure = stats.figures[0];
+    if (figure !== undefined) figure.source = 'data/source.json#stats.missing';
+  });
+  const broken = runGate(unresolved);
+  assert.equal(broken.status, 1, broken.output);
+  assert.match(broken.output, /does not resolve at "missing"/);
+});
+
+test('a test count that falls below the baseline fails the stats gate', () => {
+  const fewer = makeFixture((stats) => {
+    const unit = stats.tests.unit;
+    if (unit !== undefined) {
+      unit.declared = 3;
+      unit.files = 2;
+    }
+  });
+  const dropped = runGate(fewer);
+  assert.equal(dropped.status, 1, dropped.output);
+  assert.match(dropped.output, /tests: unit declared 2 is below baseline 3/);
+  assert.match(dropped.output, /tests: unit files 1 is below baseline 2/);
+
+  const raised = makeFixture((stats) => {
+    const unit = stats.tests.unit;
+    if (unit !== undefined) {
+      unit.declared = 1;
+      unit.files = 1;
+    }
+  });
+  const ok = runGate(raised);
+  assert.equal(ok.status, 0, ok.output);
+});
+
+test('an address record without a valid chain read fails the stats gate', () => {
+  const noBlock = makeFixture((stats) => {
+    const address = stats.addresses[0];
+    if (address !== undefined) address.read_block = 0;
+  });
+  const block = runGate(noBlock);
+  assert.equal(block.status, 1, block.output);
+  assert.match(block.output, /needs a positive integer read_block/);
+
+  const wrongTime = makeFixture((stats) => {
+    const address = stats.addresses[0];
+    if (address !== undefined) address.read_at = '2026-12-17T00:00:00Z';
+  });
+  const mismatch = runGate(wrongTime);
+  assert.equal(mismatch.status, 1, mismatch.output);
+  assert.match(
+    mismatch.output,
+    /read_at 2026-12-17T00:00:00Z differs from data\/executor-deployment\.json \(2026-12-18T05:51:51Z\)/,
+  );
+
+  const wrongConfig = makeFixture();
+  writeFileSync(
+    join(wrongConfig, 'src', 'config.ts'),
+    "export const LIVE_FLASH_LIQUIDATOR: Address = getAddress('0x0000000000000000000000000000000000000001');\n",
+  );
+  const pin = runGate(wrongConfig);
+  assert.equal(pin.status, 1, pin.output);
+  assert.match(pin.output, /does not match src\/config\.ts/);
+});
+
+test('a missing or empty data/stats.json fails the stats gate', () => {
+  const root = makeFixture();
+  rmSync(join(root, 'data', 'stats.json'));
+  const missing = runGate(root);
+  assert.equal(missing.status, 1, missing.output);
+  assert.match(missing.output, /data\/stats\.json is missing/);
+
+  const emptyRoot = makeFixture((stats) => {
+    stats.figures = [];
+    stats.addresses = [];
+  });
+  const empty = runGate(emptyRoot);
+  assert.equal(empty.status, 1, empty.output);
+  assert.match(empty.output, /holds no stored figures/);
+  assert.match(empty.output, /holds no address records/);
+});
