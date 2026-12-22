@@ -771,7 +771,7 @@ async function main(): Promise<void> {
     methodA: { host: methodA.host, method: methodA.method, call: methodA.call },
     methodB: { host: clientB.host, method: METHOD_B, call: `${addresses.length} eth_calls, one per account` },
     failures,
-    result,
+    result: watch,
   };
 
   mkdirSync(dirname(outPath), { recursive: true });

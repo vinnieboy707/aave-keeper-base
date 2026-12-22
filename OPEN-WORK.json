@@ -3393,7 +3393,7 @@
       "title": "m293 crossing watch",
       "state": "open",
       "opened": "2026-12-22T14:46:26Z",
-      "next": "Run npm run lint and npm test on this head, push the branch and read remote head back",
+      "next": "Commit the fix, pull --rebase onto remote 3e56ffb (m281 and m291 commits), resolve conflicts, run lint and full npm test",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -3404,14 +3404,18 @@
         {
           "at": "2026-12-22T14:59:04Z",
           "note": "freebuff: Recorded 30-day hourly history (data/discovery/crossing-history-2026-12-22.json: 25 x 721 samples, head 26686657, 17469 usable, 556 no-usable-health, 0 failures) and live report docs/aave/CROSSING-RATE-2026-12-22.md at block 26686680 read 2026-12-22 06:56:46 PST; CHANGELOG updated"
+        },
+        {
+          "at": "2026-12-22T14:59:57Z",
+          "note": "freebuff: Fixed the report object shorthand result: watch in scripts/crossing-watch.ts that broke typecheck and lint"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T14:59:04Z",
-        "expires": "2026-12-22T18:59:04Z"
+        "at": "2026-12-22T14:59:57Z",
+        "expires": "2026-12-22T18:59:57Z"
       }
     }
   ]
