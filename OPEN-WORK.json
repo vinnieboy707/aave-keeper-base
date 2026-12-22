@@ -3172,6 +3172,27 @@
         "at": "2026-12-22T11:10:00Z",
         "expires": "2026-12-22T15:10:00Z"
       }
+    },
+    {
+      "id": "m283-reliquidation-targets-scan",
+      "title": "m283 reliquidation targets scan",
+      "state": "done",
+      "opened": "2026-12-22T13:40:21Z",
+      "next": "m283 complete; no queue or money write; best near-line target 0xc70ad21c69cbf3631637f2796a42e94c42013810 at HF 1.068822 with 62,926,349.62 USD debt, nominal 5% 3,146,317.48 USD; re-run the read-only scan when Chenzo asks",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T13:41:00Z",
+          "note": "freebuff: Full-history LiquidationCall scan on the Aave V3 Ethereum Pool via Etherscan V2 logs/getLogs, blocks 16291127..26686222 (read 2026-12-22 05:25:07 PST): 35,289 events, 14,518 unique accounts, 0 failed ranges. Fresh getUserAccountData via Multicall3 at block 26686222 (05:26:29 PST): 14,518 read, 0 failed, 4,416 with debt > 0. List 1 below 1.00: 71 accounts, 32.47 USD debt. List 2 at/above 1.00: 4,345 accounts, 624,215,466.78 USD debt, with health at last liquidation block and change per day (0 failed). Wrote docs/aave/RELIQUIDATION-TARGETS-2026-12-22.md; read-only, no queue or money write"
+        },
+        {
+          "at": "2026-12-22T13:40:52Z",
+          "note": "freebuff: Scanned full Aave V3 Ethereum LiquidationCall history with Etherscan V2 logs/getLogs, blocks 16291127..26686222: 35,289 events, 14,518 unique accounts, 0 failed ranges. Read getUserAccountData through Multicall3 at block 26686222 (2026-12-22 05:25:07 to 05:26:29 PST): 14,518 read, 0 failed, 4,416 with debt > 0. Below 1.00 now: 71 accounts, 32.47 USD (all dust, best 14.12 USD, 5% nominal 0.7061 USD). At or above 1.00: 4,345 accounts, 624,215,466.78 USD; read health at each last liquidation block and block time on archive hosts, 0 failed, 171 had no debt then. Wrote docs/aave/RELIQUIDATION-TARGETS-2026-12-22.md with source, block, hosts and read times"
+        }
+      ],
+      "closed": "2026-12-22T13:40:52Z",
+      "proof": "docs/aave/RELIQUIDATION-TARGETS-2026-12-22.md: List 1 below 1.00 now 71 accounts (32.47 USD); List 2 at or above 1.00 4,345 accounts (624,215,466.78 USD); block 26686222; read 2026-12-22 05:26:29 PST"
     }
   ]
 }
