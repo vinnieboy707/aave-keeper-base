@@ -12028,13 +12028,14 @@
       "id": "modules-0416",
       "group": "Modules",
       "name": "src/loan-source.ts",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "src/loan-source.ts"
       ],
       "gapOrFix": "Return DEFAULT_MAX_FLASH_FEE_BPS (10) for unmeasured fees; add Aave lender support when RouteExecutor is live.",
       "evidence": "docs/flash-lenders-2026-12-20.md D3: :75 Balancer fallback 0 bps; :88 aave-v3 contractSupport false; only balancer-v2 has contractSupport true.",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-22 (m270): liveLoanSources falls back to DEFAULT_MAX_FLASH_FEE_BPS (10) for an unmeasured Balancer fee and stays measured when a reading arrives; guarded by tests/loan-source.test.ts audit gap modules-0416; see docs/audit/m270-gap-closure-2026-12-22.md."
     },
     {
       "rank": 80,
@@ -15402,7 +15403,7 @@
     "scope": "Chenzo four-part follow-up",
     "counts": {
       "gaps": 103,
-      "gapsClosed": 47,
+      "gapsClosed": 48,
       "pairs": 61,
       "arbitrumPairs": 27,
       "apiCapabilities": 69

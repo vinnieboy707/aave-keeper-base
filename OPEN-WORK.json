@@ -1730,13 +1730,17 @@
       "title": "Close next 13 no-Chenzo audit gaps (m270)",
       "state": "done",
       "opened": "2026-12-22T09:34:19Z",
-      "next": "Fix sr/loan-source unmeasured fee fallback and uniswap-v4 universe kind, then run verify and push",
+      "next": "Remove uniswap-v4 from the executable flash universe and close gaps 77 and 51",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-22T09:35:39Z",
           "note": "freebuff: Added docs/INDEX.md rows for docs/skills/doc-to-policy.md, docs/skills/profit-and-positions.md, docs/standards/DEFINITIONS.md, docs/standards/POLICIES.md, docs/superpowers/specs/2026-12-18-keeper-terminal-log-help-design.md, docs/verification/ETHERSCAN.md, docs/verification/first-send-rehearsal.md, docs/verification/gate-result-latest.md, docs/verification/post-merge-gate-2026-12-19.md and docs/verification/readiness-gate-proof-2026-12-19.md; ten guard tests; gap rows 64-73 CLOSED, open count 56 of 103."
+        },
+        {
+          "at": "2026-12-22T09:37:04Z",
+          "note": "freebuff: Changed src/loan-source.ts liveLoanSources so an unmeasured Balancer fee falls back to DEFAULT_MAX_FLASH_FEE_BPS (10) instead of 0; added the modules-0416 guard test and updated three market tests to pass a measured 0 bps explicitly; gap row 79 CLOSED, open 55 of 103."
         }
       ],
       "estimateMin": 45,

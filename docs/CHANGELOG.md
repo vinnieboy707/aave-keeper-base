@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-22 - Unmeasured Balancer fee priced at the 10 bps stop (m270, gap 79, spec version 36)
+
+spec-version: 36
+spec-sha256: 3491e7a6b2e9dd05d675b083791b3dda126db6e789882ba50b1c9d3ac36def74
+
+- **Fix.** `src/loan-source.ts` `liveLoanSources` now falls back to `DEFAULT_MAX_FLASH_FEE_BPS` (10) when the Balancer flash fee was not read, instead of 0 bps. A measured 0 or 5 bps is still used as measured. This follows the repo rule in `src/flash-fee.ts` that an unmeasured fee is never the cheap assumption.
+- **Tests.** New test `an unmeasured Balancer fee falls back to the 10 bps stop, never to free (audit gap modules-0416)` in `tests/loan-source.test.ts`. Red proof: with the old fallback restored, exit 1 (1 fail); fixed, exit 0 (8 pass). `tests/market.test.ts` exit 0 (44 pass); three tests that compare at a measured 0 bps now pass that measured reading explicitly.
+- **Gap file.** Marks row 79 CLOSED with its test and commit; open gaps 56 to 55 of 103. No deploy, no secret, no money moved.
+
 ## 2026-12-22 - Ten more docs linked from the index (m270, gaps 64-73, spec version 36)
 
 spec-version: 36

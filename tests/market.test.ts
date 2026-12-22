@@ -522,7 +522,9 @@ describe('sizing from measured depth', () => {
       // The Vault holds ten times the largest trade here, so it never binds.
       vaultHeld: 60_000_000_000_000n,
     });
-    const reader = marketReader(client, 5_000_000);
+    const reader = new MarketReader(client, cfg, undefined, 5_000_000, TEST_TICKETS, {
+      loanSources: liveLoanSources({ balancerFlashFeeBps: 0 }),
+    });
     reader.setPathAllowlist(allowlistFor(WETH_USDC_PATH));
     const opp = await reader.assess(USER);
     assert.ok(opp !== undefined);
@@ -683,12 +685,14 @@ describe('sizing from measured depth', () => {
       vaultHeld: 60_000_000_000_000n,
     });
 
-    const freeReader = new MarketReader(free.client, cfg, undefined, 5_000_000, TEST_TICKETS);
+    const freeReader = new MarketReader(free.client, cfg, undefined, 5_000_000, TEST_TICKETS, {
+      loanSources: liveLoanSources({ balancerFlashFeeBps: 0 }),
+    });
     freeReader.setPathAllowlist(allowlistFor(WETH_USDC_PATH));
     const freeOpp = await freeReader.assess(USER);
 
     // The same trade priced against a contract that can only borrow from Aave.
-    const paidSources = liveLoanSources().map((source) =>
+    const paidSources = liveLoanSources({ balancerFlashFeeBps: 0 }).map((source) =>
       source.id === 'balancer-v2' ? { ...source, contractSupport: false } : { ...source, contractSupport: true },
     );
     const paidReader = new MarketReader(paid.client, cfg, undefined, 5_000_000, TEST_TICKETS, {
@@ -765,7 +769,10 @@ describe('MarketReader.assess', () => {
         { asset: WETH, symbol: 'WETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 10_000_000_000_000_000_000n, debt: 0n },
       ],
     });
-    const opp = await marketReader(client).assess(USER);
+    const reader = new MarketReader(client, cfg, undefined, undefined, TEST_TICKETS, {
+      loanSources: liveLoanSources({ balancerFlashFeeBps: 0 }),
+    });
+    const opp = await reader.assess(USER);
     assert.ok(opp !== undefined);
     // 10,000 USDC debt, both sides over the 2,000 USD small-position line, so
     // the 50% close factor covers 5,000 USDC.

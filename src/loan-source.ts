@@ -30,6 +30,7 @@
  * lender was chosen, at what fee, and why the others were not.
  */
 import type { Address } from 'viem';
+import { DEFAULT_MAX_FLASH_FEE_BPS } from './flash-fee.js';
 
 export type LoanSourceId = 'balancer-v2' | 'aave-v3';
 
@@ -70,9 +71,12 @@ export function liveLoanSources(input?: {
       name: 'balancer-v2',
       address: BALANCER_V2_VAULT,
       // A measured 0 is a real answer, and so is a measured 5. Only an absent
-      // reading falls back to the documented free borrow, which is what the
-      // keeper did before it could read the collector.
-      feeBps: balancer !== undefined && Number.isFinite(balancer) && balancer >= 0 ? Math.floor(balancer) : 0,
+      // or unusable reading falls back to the policy stop, never to free: an
+      // unmeasured fee must not be the cheap assumption.
+      feeBps:
+        balancer !== undefined && Number.isFinite(balancer) && balancer >= 0
+          ? Math.floor(balancer)
+          : DEFAULT_MAX_FLASH_FEE_BPS,
       contractSupport: true,
     },
     {

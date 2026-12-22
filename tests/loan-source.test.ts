@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Address } from 'viem';
+import { DEFAULT_MAX_FLASH_FEE_BPS } from '../src/flash-fee.js';
 import {
   AAVE_V3_PREMIUM_TOTAL,
   chooseLoanSource,
@@ -90,6 +91,19 @@ test('an unsupported lender is dropped by name, so the keeper never prices a bra
   const aaveRejection = refused.rejected.find((entry) => entry.name === 'aave-v3');
   assert.equal(aaveRejection?.reason, 'no-contract-branch');
   assert.match(aaveRejection?.detail ?? '', /cannot borrow from aave-v3/);
+});
+
+test('an unmeasured Balancer fee falls back to the 10 bps stop, never to free (audit gap modules-0416)', () => {
+  const unmeasured = liveLoanSources().find((source) => source.id === 'balancer-v2');
+  assert.equal(unmeasured?.feeBps, DEFAULT_MAX_FLASH_FEE_BPS, 'no reading must not price the borrow at 0 bps');
+  assert.equal(DEFAULT_MAX_FLASH_FEE_BPS, 10);
+
+  const measuredZero = liveLoanSources({ balancerFlashFeeBps: 0 }).find((source) => source.id === 'balancer-v2');
+  assert.equal(measuredZero?.feeBps, 0, 'a measured 0 is a real reading and stays 0');
+  const measuredFive = liveLoanSources({ balancerFlashFeeBps: 5 }).find((source) => source.id === 'balancer-v2');
+  assert.equal(measuredFive?.feeBps, 5);
+  const nonsense = liveLoanSources({ balancerFlashFeeBps: Number.NaN }).find((source) => source.id === 'balancer-v2');
+  assert.equal(nonsense?.feeBps, DEFAULT_MAX_FLASH_FEE_BPS);
 });
 
 test('the measured Aave premium moves the ranking instead of a constant overruling it', () => {
