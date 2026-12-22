@@ -43,14 +43,14 @@ no money.
 Preflight only; this command sends nothing:
 
 ```bash
-CHAIN_ID=1 npm run deploy:universal
+CHAIN_ID=1 npm run universal:deploy
 ```
 
 Deploy after the owner approves and the signer is funded with the deploy key set
 outside the repository:
 
 ```bash
-CHAIN_ID=1 npm run deploy:universal -- --confirm
+CHAIN_ID=1 npm run universal:deploy -- --confirm
 ```
 
 Verify after deploy:
@@ -62,7 +62,7 @@ CHAIN_ID=1 npm run verify:universal -- --address <deployed address>
 One-line phone command for the same preflight (no key needed):
 
 ```bash
-cd "$HOME/aave-keeper-base" && git pull --ff-only && npm run compile:contract && CHAIN_ID=1 npm run deploy:universal
+cd "$HOME/aave-keeper-base" && git pull --ff-only && npm run compile:contract && CHAIN_ID=1 npm run universal:deploy
 ```
 
 After a deploy the owner still calls `setLender`, `setAllowedCall`, and

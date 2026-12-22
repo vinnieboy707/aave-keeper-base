@@ -14,7 +14,7 @@ runs [UNIVERSAL-DEPLOY-PLAN.md](UNIVERSAL-DEPLOY-PLAN.md).
 
 ## What merged into one source
 
-The file `contracts/FlashLiquidator.sol` (2,065 lines, 90,123 bytes) holds every
+The file `contracts/FlashLiquidator.sol` (2,075 lines, 90,691 bytes) holds every
 contract of the keeper:
 
 | Contract in the file | Kind | Runtime size | What it is |
@@ -194,7 +194,7 @@ None of that is built here. No Solana program, config file or test is claimed.
 
 ## Tests and gates for the universal contract
 
-- `contracts/test/UniversalLiquidation.t.sol`: 35 unit tests covering the three
+- `contracts/test/UniversalLiquidation.t.sol`: 38 unit tests covering the three
   entry points, Balancer V2 and Aave loans, V3 and V4 legs, the 10 bps floor, the
   route `minProfit` floor, caps, gas cap, deadline, pause on all three entries,
   rescue while paused, the reentrancy lock, provider gating, configure-once and
@@ -208,7 +208,7 @@ None of that is built here. No Solana program, config file or test is claimed.
 - Guard red proofs: 12 mutations of the universal guards each turned their test
   red and were restored green; the rows are in
   [TEST-RED-PROOFS.md](TEST-RED-PROOFS.md).
-- `scripts/chains-config-check.ts` (`npm run check:chains`): 23 tests in
+- `scripts/chains-config-check.ts` (`npm run check:chains`): 24 tests in
   `tests/chains-config.test.ts` prove the gate passes the real files and refuses
   each bad input.
 - `scripts/deploy-universal.ts` (`npm run deploy:universal`): 17 tests in

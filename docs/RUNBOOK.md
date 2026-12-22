@@ -732,10 +732,13 @@ commands are preflight or verify only until an owner approves a deploy. No key
 value is printed.
 
 ```bash
-CHAIN_ID=1 npm run deploy:universal
-CHAIN_ID=1 npm run deploy:universal -- --confirm
+CHAIN_ID=1 npm run universal:deploy
+CHAIN_ID=1 npm run universal:deploy -- --confirm
 CHAIN_ID=1 npm run verify:universal -- --address <deployed address>
 ```
+
+The universal `FlashLiquidator` deploy plan is a separate prepare-only command,
+`npm run deploy:universal`; see [UNIVERSAL-DEPLOY-PLAN.md](UNIVERSAL-DEPLOY-PLAN.md).
 
 See [UNIVERSAL-EXECUTOR.md](UNIVERSAL-EXECUTOR.md) for the contract behaviour,
 owner setup and test proof.

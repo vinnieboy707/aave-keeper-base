@@ -2,8 +2,8 @@
  * Deploys contracts/UniversalExecutor.sol to Ethereum mainnet (1), Base (8453)
  * or Arbitrum One (42161). Preflight by default; --confirm sends one deploy.
  *
- *   CHAIN_ID=1 npm run deploy:universal
- *   CHAIN_ID=1 npm run deploy:universal -- --confirm
+ *   CHAIN_ID=1 npm run universal:deploy
+ *   CHAIN_ID=1 npm run universal:deploy -- --confirm
  *
  * The script never prints a key. It reads the artifact built by
  * `npm run compile:contract`, checks the chain id, the signer, the gas floor and

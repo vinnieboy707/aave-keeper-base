@@ -880,3 +880,117 @@ test('docs/TEST-RED-PROOFS.md header count matches the proof rows; update the he
     `docs/TEST-RED-PROOFS.md header says ${stated} guard proofs but the table has ${rows.length} rows; update the header number to ${expected}`,
   );
 });
+
+test('UniversalExecutor deploy docs and script header name npm run universal:deploy, not the FlashLiquidator plan command', () => {
+  const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as { scripts: Record<string, string> };
+  assert.equal(pkg.scripts['universal:deploy'], 'tsx scripts/universal-deploy.ts');
+  assert.equal(pkg.scripts['deploy:universal'], 'tsx scripts/deploy-universal.ts');
+
+  const executor = readFileSync(join(ROOT, 'docs', 'UNIVERSAL-EXECUTOR.md'), 'utf8');
+  assert.ok(executor.includes('CHAIN_ID=1 npm run universal:deploy\n'), 'UNIVERSAL-EXECUTOR.md must give the preflight command npm run universal:deploy');
+  assert.ok(executor.includes('CHAIN_ID=1 npm run universal:deploy -- --confirm'), 'UNIVERSAL-EXECUTOR.md must give the confirm deploy command npm run universal:deploy -- --confirm');
+  assert.equal(executor.includes('npm run deploy:universal'), false, 'UNIVERSAL-EXECUTOR.md must not tell the owner to run deploy:universal, which is the FlashLiquidator prepare-only plan');
+
+  const runbook = readFileSync(join(ROOT, 'docs', 'RUNBOOK.md'), 'utf8');
+  const start = runbook.indexOf('## Universal executor deploy and verify');
+  const end = runbook.indexOf('## Posture and swallowed errors', start);
+  assert.ok(start >= 0 && end > start, 'RUNBOOK.md must have the Universal executor deploy and verify section');
+  const section = runbook.slice(start, end);
+  assert.ok(section.includes('CHAIN_ID=1 npm run universal:deploy\n'), 'the runbook must name npm run universal:deploy');
+  assert.ok(section.includes('CHAIN_ID=1 npm run universal:deploy -- --confirm'), 'the runbook must name npm run universal:deploy -- --confirm');
+  assert.equal(section.includes('npm run deploy:universal -- --confirm'), false, 'the runbook UniversalExecutor section must not give the deploy:universal confirm command');
+  assert.ok(section.includes('`npm run deploy:universal`; see [UNIVERSAL-DEPLOY-PLAN.md]'), 'the runbook UniversalExecutor section must name deploy:universal only as the separate FlashLiquidator plan');
+
+  const page = readFileSync(join(ROOT, 'docs', 'onboarding.html'), 'utf8');
+  const cardStart = page.indexOf('data-card="deploy-universal"');
+  assert.ok(cardStart >= 0, 'docs/onboarding.html must have the deploy-universal card');
+  const card = page.slice(cardStart, page.indexOf('</article>', cardStart));
+  assert.ok(card.includes('npm run universal:deploy -- --confirm'), 'the deploy-universal card must use npm run universal:deploy -- --confirm');
+  assert.equal(card.includes('npm run deploy:universal'), false, 'the deploy-universal card must not use deploy:universal');
+
+  const header = readFileSync(join(ROOT, 'scripts', 'universal-deploy.ts'), 'utf8');
+  assert.ok(header.includes('CHAIN_ID=1 npm run universal:deploy\n'), 'scripts/universal-deploy.ts header must name npm run universal:deploy');
+  assert.equal(header.includes('npm run deploy:universal'), false, 'scripts/universal-deploy.ts header must not name deploy:universal');
+});
+
+test('UNIVERSAL-CONTRACT.md source size and test counts match the files', () => {
+  const doc = readFileSync(join(ROOT, 'docs', 'UNIVERSAL-CONTRACT.md'), 'utf8');
+  const source = readFileSync(join(ROOT, 'contracts', 'FlashLiquidator.sol'), 'utf8');
+  const lines = source.endsWith('\n') ? source.split('\n').length - 1 : source.split('\n').length;
+  const bytes = Buffer.byteLength(source);
+  assert.ok(
+    doc.includes(`(${lines.toLocaleString('en-US')} lines, ${bytes.toLocaleString('en-US')} bytes)`),
+    `UNIVERSAL-CONTRACT.md must state the current size of contracts/FlashLiquidator.sol: ${lines} lines, ${bytes} bytes`,
+  );
+
+  const solidity = readFileSync(join(ROOT, 'contracts', 'test', 'UniversalLiquidation.t.sol'), 'utf8');
+  const solidityTests = (solidity.match(/function\s+(?:test|invariant)[A-Za-z0-9_]*\s*\(/g) ?? []).length;
+  assert.ok(
+    doc.includes(`\`contracts/test/UniversalLiquidation.t.sol\`: ${solidityTests} unit tests`),
+    `UNIVERSAL-CONTRACT.md must state the current UniversalLiquidation.t.sol test count: ${solidityTests}`,
+  );
+
+  const chains = readFileSync(join(ROOT, 'tests', 'chains-config.test.ts'), 'utf8');
+  const chainsTests = (chains.match(/^\s*(?:it|test)\(/gm) ?? []).length;
+  assert.ok(
+    doc.includes(`\`scripts/chains-config-check.ts\` (\`npm run check:chains\`): ${chainsTests} tests in`),
+    `UNIVERSAL-CONTRACT.md must state the current chains-config test count: ${chainsTests}`,
+  );
+});
+
+test('UNIVERSAL-DEPLOY-PLAN.md step 1 lists only real FlashLiquidator calls and never the old wrong names', () => {
+  const plan = readFileSync(join(ROOT, 'docs', 'UNIVERSAL-DEPLOY-PLAN.md'), 'utf8');
+  const contract = readFileSync(join(ROOT, 'contracts', 'FlashLiquidator.sol'), 'utf8');
+  const start = plan.indexOf('## Step 1');
+  const end = plan.indexOf('### Values per chain', start);
+  assert.ok(start >= 0 && end > start, 'UNIVERSAL-DEPLOY-PLAN.md must have the Step 1 call table');
+  const section = plan.slice(start, end);
+  const calls = [...section.matchAll(/^\| (?:\d+[a-z]?|—) \| `([A-Za-z0-9_]+)\(/gm)].map((match) => match[1] ?? '');
+  assert.ok(calls.length >= 8, `the plan Step 1 table must list the setup calls; found ${calls.join(', ')}`);
+  for (const name of calls) {
+    assert.ok(new RegExp(`function\\s+${name}\\s*\\(`).test(contract), `UNIVERSAL-DEPLOY-PLAN.md names ${name}, which is not a function in contracts/FlashLiquidator.sol`);
+  }
+  for (const wrong of ['setLender', 'setAllowedCall', 'transferOwnership']) {
+    assert.equal(calls.includes(wrong), false, `UNIVERSAL-DEPLOY-PLAN.md must not list the wrong call ${wrong}`);
+  }
+  assert.ok(plan.includes('**Names (m247 check):**'), 'UNIVERSAL-DEPLOY-PLAN.md must keep the m247 name check note');
+});
+
+test('check-runbook-sources fails on a blank source, a wrong time and a missing Source column; a valid table passes', () => {
+  const gate = join(ROOT, 'scripts', 'check-runbook-sources.mjs');
+  const run = (file: string): { status: number | null; output: string } => {
+    const result = spawnSync(process.execPath, [gate, file], { cwd: ROOT, encoding: 'utf8' });
+    return { status: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` };
+  };
+  const dir = mkdtempSync(join(tmpdir(), 'runbook-sources-'));
+  const write = (name: string, text: string): string => {
+    const file = join(dir, name);
+    writeFileSync(file, text);
+    return file;
+  };
+  const header = '| Value | Source | Read time (America/Los_Angeles) |\n| --- | --- | --- |\n';
+  const good = write('good.md', `# Runbook\n\n${header}| Floor | \`src/finish-plan.mjs:20\` | 2026-12-22 05:00:00 PST |\n`);
+  const blankSource = write('blank-source.md', `# Runbook\n\n${header}| Floor |  | 2026-12-22 05:00:00 PST |\n`);
+  const badTime = write('bad-time.md', `# Runbook\n\n${header}| Floor | \`src/finish-plan.mjs:20\` | 2026-12-22 05:00:00 UTC |\n`);
+  const noSourceColumn = write('no-source.md', '# Runbook\n\n| Value | Read time (America/Los_Angeles) |\n| --- | --- |\n| Floor | 2026-12-22 05:00:00 PST |\n');
+
+  const ok = run(good);
+  assert.equal(ok.status, 0, ok.output);
+  assert.match(ok.output, /runbook source check OK/);
+
+  const blank = run(blankSource);
+  assert.equal(blank.status, 1, 'a row with no source must fail, not warn');
+  assert.match(blank.output, /row has no source/);
+
+  const time = run(badTime);
+  assert.equal(time.status, 1, 'a read time without PST or PDT must fail, not warn');
+  assert.match(time.output, /is not California time/);
+
+  const column = run(noSourceColumn);
+  assert.equal(column.status, 1, 'a table with no Source column must fail, not warn');
+  assert.match(column.output, /table header has no Source column/);
+
+  const missing = run(join(dir, 'does-not-exist.md'));
+  assert.equal(missing.status, 1, 'a missing target file must fail, not warn');
+  assert.match(missing.output, /is missing/);
+});
