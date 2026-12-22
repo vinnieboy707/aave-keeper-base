@@ -524,10 +524,10 @@
       "plain": "keeper: The program that watches Aave and sends a liquidation when the rules allow it.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10758
+        "line": 10761
       },
       "quote": "\"term\": \"keeper\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10758",
+      "link": "data/codebase-inventory-2026-12-21.json#L10761",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -536,10 +536,10 @@
       "plain": "liquidator / FlashLiquidator: The on-chain contract that performs one liquidation: borrows from Balancer V2, repays Aave, swaps collateral, pays profit to the owner.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10763
+        "line": 10766
       },
       "quote": "\"term\": \"liquidator / FlashLiquidator\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10763",
+      "link": "data/codebase-inventory-2026-12-21.json#L10766",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -548,10 +548,10 @@
       "plain": "RouteExecutor: The multi-provider, multi-leg executor contract in the same Solidity file. It borrows from 11 lender families and swaps through up to four V3/V4 legs. Live on Arbitrum at 0x31837899..., not wired into the keeper config.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10768
+        "line": 10771
       },
       "quote": "\"term\": \"RouteExecutor\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10768",
+      "link": "data/codebase-inventory-2026-12-21.json#L10771",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -560,10 +560,10 @@
       "plain": "flash lender: A protocol that lends money for one transaction and must be repaid in the same transaction. The code wires 11 provider ids.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10773
+        "line": 10776
       },
       "quote": "\"term\": \"flash lender\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10773",
+      "link": "data/codebase-inventory-2026-12-21.json#L10776",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -572,10 +572,10 @@
       "plain": "flash loan: A loan that is borrowed and paid back in the same transaction; turns working capital into a fee.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10778
+        "line": 10781
       },
       "quote": "\"term\": \"flash loan\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10778",
+      "link": "data/codebase-inventory-2026-12-21.json#L10781",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -584,10 +584,10 @@
       "plain": "provider id: Number 1 to 11 naming the flash lender inside RouteExecutor: 1 Aave, 2 Balancer, 3 Morpho, 4 Uniswap V3, 5 Compound, 6 Euler, 7 Spark, 8 Uniswap V2, 9 Equalizer, 10 Solo (refused), 11 DssFlash.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10783
+        "line": 10786
       },
       "quote": "\"term\": \"provider id\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10783",
+      "link": "data/codebase-inventory-2026-12-21.json#L10786",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -596,10 +596,10 @@
       "plain": "liquidationCall: Aave V3 entry point that repays part of a borrower debt and seizes collateral.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10788
+        "line": 10791
       },
       "quote": "\"term\": \"liquidationCall\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10788",
+      "link": "data/codebase-inventory-2026-12-21.json#L10791",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -608,10 +608,10 @@
       "plain": "liquidator: The party that repays debt and takes collateral plus bonus.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10793
+        "line": 10796
       },
       "quote": "\"term\": \"liquidator\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10793",
+      "link": "data/codebase-inventory-2026-12-21.json#L10796",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -620,10 +620,10 @@
       "plain": "health factor (HF): Aave score for loan safety in 18 decimals; below 1e18 means the position can be liquidated.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10798
+        "line": 10801
       },
       "quote": "\"term\": \"health factor (HF)\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10798",
+      "link": "data/codebase-inventory-2026-12-21.json#L10801",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -632,10 +632,10 @@
       "plain": "close factor: Maximum share of debt one liquidation may repay (5000 bps = 50%; more below HF 0.95).",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10803
+        "line": 10806
       },
       "quote": "\"term\": \"close factor\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10803",
+      "link": "data/codebase-inventory-2026-12-21.json#L10806",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -644,10 +644,10 @@
       "plain": "liquidation bonus: Extra collateral percentage the liquidator receives over debt repaid; per reserve.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10808
+        "line": 10811
       },
       "quote": "\"term\": \"liquidation bonus\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10808",
+      "link": "data/codebase-inventory-2026-12-21.json#L10811",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -656,10 +656,10 @@
       "plain": "minProfitBps: On-chain minimum profit floor in basis points of the debt the Pool repaid. Mainnet contract reads 10 bps; owner target is 1 bps via setMinProfitBps(1).",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10813
+        "line": 10816
       },
       "quote": "\"term\": \"minProfitBps\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10813",
+      "link": "data/codebase-inventory-2026-12-21.json#L10816",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -668,10 +668,10 @@
       "plain": "minProfitOverGasUsd (profit floor): True dollar floor: net after gas must be at least gas cost plus 0.01 USD. Default 0.01, env MIN_PROFIT_OVER_GAS_USD.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10818
+        "line": 10821
       },
       "quote": "\"term\": \"minProfitOverGasUsd (profit floor)\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10818",
+      "link": "data/codebase-inventory-2026-12-21.json#L10821",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -680,10 +680,10 @@
       "plain": "policy: Runtime money limits every trade must pass: caps, floors, gas ceilings, slippage, flash fee cap, sanctions and operator separation.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10823
+        "line": 10826
       },
       "quote": "\"term\": \"policy\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10823",
+      "link": "data/codebase-inventory-2026-12-21.json#L10826",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -692,10 +692,10 @@
       "plain": "owner / cold owner: Safe wallet that receives profit and controls pause, operator, floor and rescue. Immutable in the contract.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10828
+        "line": 10831
       },
       "quote": "\"term\": \"owner / cold owner\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10828",
+      "link": "data/codebase-inventory-2026-12-21.json#L10831",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -704,10 +704,10 @@
       "plain": "operator: Hot wallet allowed to start liquidations and pay gas; cannot redirect profit or change owner settings.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10833
+        "line": 10836
       },
       "quote": "\"term\": \"operator\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10833",
+      "link": "data/codebase-inventory-2026-12-21.json#L10836",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -716,10 +716,10 @@
       "plain": "operator separation: Rule that owner and operator must be different keys/addresses.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10838
+        "line": 10841
       },
       "quote": "\"term\": \"operator separation\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10838",
+      "link": "data/codebase-inventory-2026-12-21.json#L10841",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -728,10 +728,10 @@
       "plain": "dry run: Practice mode, default true: reads and logs but sends no transaction.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10843
+        "line": 10846
       },
       "quote": "\"term\": \"dry run\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10843",
+      "link": "data/codebase-inventory-2026-12-21.json#L10846",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -740,10 +740,10 @@
       "plain": "live mode: Real mode with DRY_RUN=false, allowed only after readiness PASS 40/40 and operator funding.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10848
+        "line": 10851
       },
       "quote": "\"term\": \"live mode\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10848",
+      "link": "data/codebase-inventory-2026-12-21.json#L10851",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -752,10 +752,10 @@
       "plain": "allowlist / allowedPath: Owner-set list of packed Uniswap V3 swap paths the contract may call. Key is keccak256 of path bytes.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10853
+        "line": 10856
       },
       "quote": "\"term\": \"allowlist / allowedPath\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10853",
+      "link": "data/codebase-inventory-2026-12-21.json#L10856",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -764,10 +764,10 @@
       "plain": "swapTargetAllowed: Owner-set list of contracts the swap may call (the router is seeded allowed).",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10858
+        "line": 10861
       },
       "quote": "\"term\": \"swapTargetAllowed\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10858",
+      "link": "data/codebase-inventory-2026-12-21.json#L10861",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -776,10 +776,10 @@
       "plain": "packed path: Encoded V3 path bytes token(20)+fee(3)+token(20) per hop; 43 bytes for one hop, 66 bytes for two hops.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10863
+        "line": 10866
       },
       "quote": "\"term\": \"packed path\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10863",
+      "link": "data/codebase-inventory-2026-12-21.json#L10866",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -788,10 +788,10 @@
       "plain": "readiness row: One of 40 PASS/FAIL/SKIP checks printed by preflight; live start requires no FAIL row and the exact PASS 40/40 line.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10868
+        "line": 10871
       },
       "quote": "\"term\": \"readiness row\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10868",
+      "link": "data/codebase-inventory-2026-12-21.json#L10871",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -800,10 +800,10 @@
       "plain": "readiness line: Exact text READINESS: PASS 40/40 (policy <12 hex>) with nothing after it; the start gate is strict.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10873
+        "line": 10876
       },
       "quote": "\"term\": \"readiness line\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10873",
+      "link": "data/codebase-inventory-2026-12-21.json#L10876",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -812,10 +812,10 @@
       "plain": "file lock / state/keeper.lock: Local file lock holding the keeper pid so two keepers cannot run on one key.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10878
+        "line": 10881
       },
       "quote": "\"term\": \"file lock / state/keeper.lock\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10878",
+      "link": "data/codebase-inventory-2026-12-21.json#L10881",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -824,10 +824,10 @@
       "plain": "tip shelf / priority fee bid: Priority fee bidding computed from a 20-block fee history shelf plus policy and balance caps.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10883
+        "line": 10886
       },
       "quote": "\"term\": \"tip shelf / priority fee bid\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10883",
+      "link": "data/codebase-inventory-2026-12-21.json#L10886",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -836,10 +836,10 @@
       "plain": "policy state: Daily spend, failure breaker and cooldown state kept across restarts.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10888
+        "line": 10891
       },
       "quote": "\"term\": \"policy state\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10888",
+      "link": "data/codebase-inventory-2026-12-21.json#L10891",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -848,10 +848,10 @@
       "plain": "audit chain: Hash-chained record of decisions and outcomes; verified by npm run audit:verify.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10893
+        "line": 10896
       },
       "quote": "\"term\": \"audit chain\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10893",
+      "link": "data/codebase-inventory-2026-12-21.json#L10896",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -860,10 +860,10 @@
       "plain": "ledger: Double-entry books over the keeper own funds, verified by ledger:verify.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10898
+        "line": 10901
       },
       "quote": "\"term\": \"ledger\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10898",
+      "link": "data/codebase-inventory-2026-12-21.json#L10901",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -872,10 +872,10 @@
       "plain": "attempt: One record per real or dry-run send attempt with route, size, block, fees, net and outcome.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10903
+        "line": 10906
       },
       "quote": "\"term\": \"attempt\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10903",
+      "link": "data/codebase-inventory-2026-12-21.json#L10906",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -884,10 +884,10 @@
       "plain": "watchlist / hot account: Tracked borrower accounts; hot means near the liquidation line (HOT_HEALTH_FACTOR default 1.05).",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10908
+        "line": 10911
       },
       "quote": "\"term\": \"watchlist / hot account\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10908",
+      "link": "data/codebase-inventory-2026-12-21.json#L10911",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -896,10 +896,10 @@
       "plain": "trigger: One of four head triggers: socket head, multicall read, oracle move, rival liquidation.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10913
+        "line": 10916
       },
       "quote": "\"term\": \"trigger\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10913",
+      "link": "data/codebase-inventory-2026-12-21.json#L10916",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -908,10 +908,10 @@
       "plain": "push lane: One websocket with five Aave Pool events and a blind rule so a dead socket is never read as a quiet market.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10918
+        "line": 10921
       },
       "quote": "\"term\": \"push lane\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10918",
+      "link": "data/codebase-inventory-2026-12-21.json#L10921",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -920,10 +920,10 @@
       "plain": "self-repair: Five rules that watch the keeper health and act only with named evidence and off switches.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10923
+        "line": 10926
       },
       "quote": "\"term\": \"self-repair\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10923",
+      "link": "data/codebase-inventory-2026-12-21.json#L10926",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -932,10 +932,10 @@
       "plain": "swap pause: Brake file state/swap-pause.json; while present the keeper selects no route and takes no loan.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10928
+        "line": 10931
       },
       "quote": "\"term\": \"swap pause\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10928",
+      "link": "data/codebase-inventory-2026-12-21.json#L10931",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -944,10 +944,10 @@
       "plain": "kill switch / STOP: STOP file checked by the keeper to halt before the next pass.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10933
+        "line": 10936
       },
       "quote": "\"term\": \"kill switch / STOP\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10933",
+      "link": "data/codebase-inventory-2026-12-21.json#L10936",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -956,10 +956,10 @@
       "plain": "transition / Worker cron: Cloud Brain schedules */15 and 7 * * * *; relay /keeper has no timer and is request-driven.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10938
+        "line": 10941
       },
       "quote": "\"term\": \"transition / Worker cron\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10938",
+      "link": "data/codebase-inventory-2026-12-21.json#L10941",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -968,10 +968,10 @@
       "plain": "relay token: Bearer shared secret between keeper webhook sender and Cloudflare relay route.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10943
+        "line": 10946
       },
       "quote": "\"term\": \"relay token\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10943",
+      "link": "data/codebase-inventory-2026-12-21.json#L10946",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -980,10 +980,10 @@
       "plain": "operator reserve MIN_SIGNER_ETH: 0.005 ETH floor the bid will not spend below; finish target is also 0.005 ETH.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10948
+        "line": 10951
       },
       "quote": "\"term\": \"operator reserve MIN_SIGNER_ETH\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10948",
+      "link": "data/codebase-inventory-2026-12-21.json#L10951",
       "test": "tests/vocabulary.test.ts"
     },
     {
@@ -992,10 +992,10 @@
       "plain": "owner rescue: Owner-only ERC-20 rescueToken call with recipient locked to the cold owner; no native ETH rescue surface.",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
-        "line": 10953
+        "line": 10956
       },
       "quote": "\"term\": \"owner rescue\",",
-      "link": "data/codebase-inventory-2026-12-21.json#L10953",
+      "link": "data/codebase-inventory-2026-12-21.json#L10956",
       "test": "tests/vocabulary.test.ts"
     },
     {

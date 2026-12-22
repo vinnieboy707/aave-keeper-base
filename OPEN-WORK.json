@@ -3000,14 +3000,18 @@
         {
           "at": "2026-12-22T10:55:02Z",
           "note": "freebuff: Refreshed integrity map and MAP page after the src/solana.ts header edit"
+        },
+        {
+          "at": "2026-12-22T10:59:30Z",
+          "note": "freebuff: Shifted proof-register V-01..V-40 line references by +3 after the inventory JSON Solana row grew; proof register 3 pass and check:proof-register 100 rows OK"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T10:55:02Z",
-        "expires": "2026-12-22T14:55:02Z"
+        "at": "2026-12-22T10:59:30Z",
+        "expires": "2026-12-22T14:59:30Z"
       }
     }
   ]
