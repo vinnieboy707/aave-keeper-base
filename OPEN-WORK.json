@@ -2410,6 +2410,35 @@
       "proof": "Ethereum block 26686188 exit 1 best net -4.28159239 DOES NOT CLEAR; Arbitrum block 535676171 exit 0 best net -2.65024950 DOES NOT CLEAR; Solana exit 1 FAILED solana missing_rpc SOL_RPC not set; no chain above floor; new test red exit 1 then green exit 0"
     },
     {
+      "id": "m284-fix-single-venue-skipped-and-retry-revertin",
+      "title": "m284 fix single-venue SKIPPED and retry reverting quote on second host",
+      "state": "done",
+      "opened": "2026-12-22T13:29:06Z",
+      "next": "run full npm test, push and wrap up",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T13:36:56Z",
+          "note": "freebuff: claimed m284 to fix single-venue rows and retry reverting quotes on a second host"
+        },
+        {
+          "at": "2026-12-22T13:36:56Z",
+          "note": "freebuff: single-venue rows are SKIPPED with reason needs two venues, never FAILED or zero, exit 0 when no FAILED; failed EVM quotes retry once on a second recorded host at the same block; twice-failed rows are FAILED with revert detail and both hosts; added 2 tests; live mainnet rerun ok 6 skipped 6 failed 2 best net -4.32805359 at block 26686272"
+        },
+        {
+          "at": "2026-12-22T13:36:56Z",
+          "note": "freebuff: synced data/api-map.json, docs/MAP.md, docs/NAMES.md, data/stats.json unit declared 2312 and strictness reviewed degradations 235"
+        },
+        {
+          "at": "2026-12-22T13:41:26Z",
+          "note": "freebuff: m284 complete: single-venue rows SKIPPED with needs two venues; reverting quote retried once on second recorded host and twice-failed rows FAILED with revert reason and both hosts; 2 tests red exit 1 then green exit 0; fresh mainnet run ok 6 skipped 6 failed 2 best net -4.32805359; npm test 2354 pass exit 0"
+        }
+      ],
+      "closed": "2026-12-22T13:41:26Z",
+      "proof": "single-venue SKIPPED not FAILED or zero; twice-reverting quote FAILED with reason and both hosts; fresh mainnet run at block 26686272 ok 6 skipped 6 failed 2 best net -4.32805359 USD none above floor"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -3142,36 +3171,6 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-22T11:10:00Z",
         "expires": "2026-12-22T15:10:00Z"
-      }
-    },
-    {
-      "id": "m284-fix-single-venue-skipped-and-retry-revertin",
-      "title": "m284 fix single-venue SKIPPED and retry reverting quote on second host",
-      "state": "open",
-      "opened": "2026-12-22T13:29:06Z",
-      "next": "run full npm test, push and wrap up",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-22T13:36:56Z",
-          "note": "freebuff: claimed m284 to fix single-venue rows and retry reverting quotes on a second host"
-        },
-        {
-          "at": "2026-12-22T13:36:56Z",
-          "note": "freebuff: single-venue rows are SKIPPED with reason needs two venues, never FAILED or zero, exit 0 when no FAILED; failed EVM quotes retry once on a second recorded host at the same block; twice-failed rows are FAILED with revert detail and both hosts; added 2 tests; live mainnet rerun ok 6 skipped 6 failed 2 best net -4.32805359 at block 26686272"
-        },
-        {
-          "at": "2026-12-22T13:36:56Z",
-          "note": "freebuff: synced data/api-map.json, docs/MAP.md, docs/NAMES.md, data/stats.json unit declared 2312 and strictness reviewed degradations 235"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T13:36:56Z",
-        "expires": "2026-12-22T17:36:56Z"
       }
     }
   ]
