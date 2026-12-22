@@ -111,14 +111,21 @@ describe('relay errors route', () => {
     if (!echoed.ok) assert.equal(echoed.error.includes('service-key'), false);
   });
 
-  it('uses RELAY_TOKEN, not the older relay keeper token name, and answers 401 with the wrong name', async () => {
-    const oldNameEnv = {
-      RELAY_KEEPER_TOKEN: TOKEN,
+  it('uses RELAY_TOKEN, refuses a different env name, and keeps /keeper on KEEPER_TOKEN', async () => {
+    const wrongEnv = {
+      WRONG_RELAY_SECRET: TOKEN,
       SUPABASE_URL: 'https://example.supabase.co',
       SUPABASE_SECRET_KEY: 'service-key',
     };
-    const oldName = await errorsRoute(getRequest(), oldNameEnv, { fetch: noFetch });
-    assert.equal(oldName.status, 401);
+    const wrong = await errorsRoute(getRequest(), wrongEnv, { fetch: noFetch });
+    assert.equal(wrong.status, 401);
+    const keeperEnv = {
+      KEEPER_TOKEN: TOKEN,
+      SUPABASE_URL: 'https://example.supabase.co',
+      SUPABASE_SECRET_KEY: 'service-key',
+    };
+    const keeperOnly = await errorsRoute(getRequest(), keeperEnv, { fetch: noFetch });
+    assert.equal(keeperOnly.status, 401);
     const right = await errorsRoute(getRequest(), {
       RELAY_TOKEN: TOKEN,
       SUPABASE_URL: 'https://example.supabase.co',
@@ -134,5 +141,17 @@ describe('relay errors route', () => {
     assert.match(doc, /RELAY_TOKEN/);
     assert.match(doc, /CLOUDFLARE_API_TOKEN/);
     assert.match(doc, /2026-12-21 19:03:49 PST/);
+  });
+
+  it('documents the m256 token split with source and California read time', () => {
+    const doc = readFileSync('docs/CLOUDFLARE.md', 'utf8');
+    assert.match(doc, /Token split \(m256\)/);
+    assert.match(doc, /KEEPER_TOKEN/);
+    assert.match(doc, /RELAY_TOKEN/);
+    assert.match(doc, /dd2004f1/);
+    assert.match(doc, /2026-12-21 15:17 PT/);
+    const ladders = readFileSync('docs/ERROR-LADDERS.md', 'utf8');
+    assert.match(ladders, /dd2004f1/);
+    assert.match(ladders, /2026-12-21 15:17 PT/);
   });
 });

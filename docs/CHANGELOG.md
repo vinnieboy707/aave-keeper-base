@@ -8,14 +8,24 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-22 - Relay token split proven and missing keeper token name removed (m256, spec version 36)
+
+spec-version: 36
+spec-sha256: 3491e7a6b2e9dd05d675b083791b3dda126db6e789882ba50b1c9d3ac36def74
+
+- **Token split.** Live Worker version `dd2004f1` has `KEEPER_TOKEN`, `RELAY_TOKEN` and `KEEPER_HMAC_SECRET` only (read time 2026-12-21 15:17 PT). `/keeper*` routes and `deploy/relay/keeper-webhook.js` read `KEEPER_TOKEN`; `/note`, `/reply`, `/alert`, `/heartbeat`, `/notes`, `/latest`, `/stats`, `/candles`, `/ai`, `/ai/models`, `/embed`, `/report`, `GET /errors` and `deploy/relay/errors-route.js` read `RELAY_TOKEN`. The split line with source and read time is in [CLOUDFLARE.md](CLOUDFLARE.md) and [ERROR-LADDERS.md](ERROR-LADDERS.md#m262-live-relay-faults-and-fixes).
+- **Missing name removed.** The reference keeper webhook, Cloud Brain env name lists, `.env.example`, `criticality.json`, tests and docs no longer name the token that the live Worker does not have. The canonical env name in `cloud-brain/src/providers.ts` is now `KEEPER_TOKEN`.
+- **Proof.** `vinnieboy707/honeycomb-mcp-server` commit `ed9f1cd` adds `relay-worker/test/token-split.test.mjs` (16 checks, exit 0) and its gate now runs 17 checks, exit 0. Red proofs: `/keeper*` read `RELAY_TOKEN` -> exit 1, core token check read `KEEPER_TOKEN` -> exit 1, doc named the missing token -> exit 1; restored green exit 0. A repo scan finds no missing token name.
+- **No deploy, no secret, no money moved.** Tests only; no token value printed, no deploy run, no money moved.
+
 ## 2026-12-22 - Relay GET /errors added to the live Worker source, deploy blocked on missing env names (m262, spec version 36)
 
 spec-version: 36
 spec-sha256: 3491e7a6b2e9dd05d675b083791b3dda126db6e789882ba50b1c9d3ac36def74
 
 - **Live relay source.** `vinnieboy707/honeycomb-mcp-server` `relay-worker/src/index.js` now carries read-only `GET /errors?since=<ISO>` (commit `010c535`). It returns `public.error_log` rows newer than `since`, newest first, with a `public.cell_log` fallback only on a missing table. Every existing route stays in place; the relay gate ran all 16 checks and exited 0.
-- **Faults fixed.** m260 read `order=ts.asc` (oldest first); both the reference module and the live route now use `order=ts.desc`. m260 named the bearer secret `RELAY_KEEPER_TOKEN`; the live relay uses `RELAY_TOKEN`, and both the reference module and live route now check `RELAY_TOKEN`. The relay Worker policy now documents its one read-only Supabase key use for `GET /errors`, which sends GET only, writes nothing and redacts the key. Sources and California read time are in [ERROR-LADDERS.md](ERROR-LADDERS.md#m262-live-relay-faults-and-fixes) and [CLOUDFLARE.md](CLOUDFLARE.md).
-- **Red and green.** `relay-worker/test/errors-route.test.mjs`: order `ts.asc` red exit 1, auth with `RELAY_KEEPER_TOKEN` red exit 1, restored green exit 0 (18 pass). `tests/errors-route.test.ts`: order `ts.asc` red exit 1, auth with `RELAY_KEEPER_TOKEN` red exit 1, restored green exit 0 (8 pass).
+- **Faults fixed.** m260 read `order=ts.asc` (oldest first); both the reference module and the live route now use `order=ts.desc`. m260 named the bearer secret wrongly; the live relay uses `RELAY_TOKEN`, and both the reference module and live route now check `RELAY_TOKEN`. The relay Worker policy now documents its one read-only Supabase key use for `GET /errors`, which sends GET only, writes nothing and redacts the key. Sources and California read time are in [ERROR-LADDERS.md](ERROR-LADDERS.md#m262-live-relay-faults-and-fixes) and [CLOUDFLARE.md](CLOUDFLARE.md).
+- **Red and green.** `relay-worker/test/errors-route.test.mjs`: order `ts.asc` red exit 1, auth with the wrong env name red exit 1, restored green exit 0 (18 pass). `tests/errors-route.test.ts`: order `ts.asc` red exit 1, auth with the wrong env name red exit 1, restored green exit 0 (8 pass).
 - **Deploy not run.** This workspace has no `CLOUDFLARE_API_TOKEN` and no `RELAY_TOKEN`, so the Worker env could not be read and the deploy did not run. The live Worker answered `404` on `/errors` at 2026-12-21 19:03:49 PST. Chenzo must add `CLOUDFLARE_API_TOKEN` (and `CLOUDFLARE_ACC_ID` if needed) and `RELAY_TOKEN` in project Secrets, and confirm Worker env `SUPABASE_URL` plus a Supabase service key. No secret printed, no deploy, no money moved.
 
 ## 2026-12-22 - npm script audit, orphan gates wired and doc script check (m255, spec version 36)
@@ -34,7 +44,7 @@ spec-sha256: 3491e7a6b2e9dd05d675b083791b3dda126db6e789882ba50b1c9d3ac36def74
 
 - **One error path.** `db/error_log_v1.sql` adds `public.error_log` with one schema; `src/error-log.mjs` is the only writer (`writeError`) and reader (`readErrorsSince`), with `public.cell_log` as the fallback only when `error_log` is missing. No project writes errors only to its own file.
 - **Solomon.** `src/solomon.mjs` and `npm run solomon` read new error rows, write a fix lesson to `public.shared_lessons`, upsert `public.known_issues` with `solomon_feedback_ref`, and post to the Tier 1 board (`needs_help`, or `needs_approval` escalated to Tier 2 for critical or money/decision errors).
-- **Relay route.** `deploy/relay/errors-route.js` adds read-only `GET /errors?since=<ISO>` with the `RELAY_KEEPER_TOKEN` bearer check and the `cell_log` fallback.
+- **Relay route.** `deploy/relay/errors-route.js` adds read-only `GET /errors?since=<ISO>` with the `RELAY_TOKEN` bearer check and the `cell_log` fallback.
 - **Ladders.** `src/ladders.mjs` holds one vocabulary: `error`, `success`, `money` and `decisions`, each from `info` to `solomon_review`, ending in `shared_lessons` and `known_issues`, with source and California read time on every lesson.
 - **Gate.** `npm run check:error-ladders` fails on a dropped error row, a closed error with no lesson, a skipped rung, or a local-only error file; it is inside `npm run verify`. Tests: `tests/error-ladders.test.ts` and `deploy/relay/errors-route.test.mjs`. No secret committed, no deploy and no money moved.
 

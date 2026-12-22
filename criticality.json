@@ -366,7 +366,7 @@
       "path": "deploy/relay/errors-route.js",
       "tier": 3,
       "kind": "code",
-      "role": "Read-only Cloudflare relay route GET /errors?since= returning new error rows from public.error_log with public.cell_log fallback and RELAY_KEEPER_TOKEN bearer check."
+      "role": "Read-only Cloudflare relay route GET /errors?since= returning new error rows from public.error_log with public.cell_log fallback and KEEPER_TOKEN bearer check."
     },
     {
       "path": "deploy/termux/finish-mainnet.sh",

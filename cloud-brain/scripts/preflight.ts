@@ -18,7 +18,7 @@ function secretValues(): string[] {
     process.env[CLOUDFLARE_ACC_ID_VAR],
     process.env.CLOUDFLARE_ACCESS_KEY_ID,
     process.env.CLOUDFLARE_SECRET_ACCESS_KEY,
-    process.env.RELAY_KEEPER_TOKEN,
+    process.env.KEEPER_TOKEN,
     process.env.SUPABASE_SERVICE_ROLE_KEY,
     process.env.SUPABASE_SECRET_KEY,
     process.env.SUPABASE_SERVICE_KEY,

@@ -29,6 +29,8 @@ chat message.
 | `docs/audit/cloudflare-10-products-plan-2026-12-20.md`, `docs/audit/cloudflare-build-first-3-2026-12-20.md` | Plan and build record for the Cloudflare products. |
 | `docs/KEYS.md`, `docs/skills/CLOUD-RESOURCES.md`, `docs/standards/DEFINITIONS.md` | Secret names, free-tier resources and the live relay definition. |
 
+Token split (m256): `/keeper*` routes and `deploy/relay/keeper-webhook.js` read `KEEPER_TOKEN`; `/note`, `/reply`, `/alert`, `/heartbeat`, `/notes`, `/latest`, `/stats`, `/candles`, `/ai`, `/ai/models`, `/embed`, `/report`, `GET /errors` and `deploy/relay/errors-route.js` read `RELAY_TOKEN`. Source: deployed Worker version `dd2004f1` environment names (`KEEPER_TOKEN`, `RELAY_TOKEN`, `KEEPER_HMAC_SECRET` only); read time: 2026-12-21 15:17 PT.
+
 The live relay Worker source is not in this repository. `docs/WEBHOOKS.md`
 names it as `honeycomb-mcp-server/relay-worker/src/index.js` in a sibling tree.
 The routes `/`, `/health`, `/keeper` and, from m262, `GET /errors` on
@@ -83,7 +85,7 @@ an `Authorization` header or a full keyed URL; errors pass through
 
 | Route | Auth | What it does |
 | --- | --- | --- |
-| `POST /keeper` | `Authorization: Bearer <RELAY_KEEPER_TOKEN>` | Validates one report-only event, applies KV dedupe and a 60/hour flood cap, then pushes one ntfy message. |
+| `POST /keeper` | `Authorization: Bearer <KEEPER_TOKEN>` | Validates one report-only event, applies KV dedupe and a 60/hour flood cap, then pushes one ntfy message. |
 
 ## Bindings and triggers
 
@@ -112,7 +114,7 @@ Names are exact, from Chenzo's secret document. `ONEINCH_API` is first.
 | `SOL_RPC` | Worker secret (URL with key) | `/api/chain/solana` |
 | `SOL_WSS` | Worker secret (URL with key) | Reserved; a Worker HTTP route cannot hold a websocket read. |
 | `ETHERSCAN_API_KEY` | Worker secret (reserved) | No Cloud Brain route; contract verification is a keeper script, not a Worker route. |
-| `RELAY_KEEPER_TOKEN` | Relay Worker secret | Relay `/keeper` bearer token; Cloud Brain does not bind it. |
+| `KEEPER_TOKEN` | Relay Worker secret | Relay `/keeper*` bearer token; Cloud Brain does not bind it. |
 | `RELAY_TOKEN` | Relay Worker secret | Relay core routes and `GET /errors` bearer token. |
 | `RENDER_API_KEY` | Project secret | Reserved; no Render service is in this Worker. |
 | `CLOUDFLARE_API_TOKEN` | Project secret | Checked deploy only; uploaded to Wrangler, not stored as a Worker secret. |
@@ -210,7 +212,7 @@ npx --yes wrangler@4 secret put ETHERSCAN_API_KEY --config cloud-brain/wrangler.
 ```
 
 ```bash
-npx --yes wrangler@4 secret put RELAY_KEEPER_TOKEN --config cloud-brain/wrangler.toml
+npx --yes wrangler@4 secret put KEEPER_TOKEN --config cloud-brain/wrangler.toml
 ```
 
 ```bash

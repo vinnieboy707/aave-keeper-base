@@ -28,7 +28,7 @@ a command or chat. The checks print names only.
    - `GITHUB_TOKEN`
    - `SUPABASE_SERVICE_ROLE_KEY`
    - Watch source: `WATCH_SOURCE_URL` or `WATCH_ACCOUNTS` (one is required)
-   - Provider and Cloudflare names, exact from Chenzo's document (first is `ONEINCH_API`): `ONEINCH_API`, `UNISWAP_API_KEY`, `NODECLOUD_STAT_API`, `NODECLOUD_KEYS_API`, `NODECORE_API`, `ARB_ONE_RPC`, `ARB_ONE_WSS`, `SOL_RPC`, `SOL_WSS`, `ETHERSCAN_API_KEY`, `CLOUDFLARE_ACCESS_KEY_ID`, `CLOUDFLARE_SECRET_ACCESS_KEY`, `CLOUDFLARE_S3_API_ENDPOINT`, `RELAY_KEEPER_TOKEN`, `RENDER_API_KEY`, `SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_SERVICE_KEY`, `SUPABASE_KEY`, `SUPABASE_KEEPER_SCHEMA`
+   - Provider and Cloudflare names, exact from Chenzo's document (first is `ONEINCH_API`): `ONEINCH_API`, `UNISWAP_API_KEY`, `NODECLOUD_STAT_API`, `NODECLOUD_KEYS_API`, `NODECORE_API`, `ARB_ONE_RPC`, `ARB_ONE_WSS`, `SOL_RPC`, `SOL_WSS`, `ETHERSCAN_API_KEY`, `CLOUDFLARE_ACCESS_KEY_ID`, `CLOUDFLARE_SECRET_ACCESS_KEY`, `CLOUDFLARE_S3_API_ENDPOINT`, `KEEPER_TOKEN`, `RENDER_API_KEY`, `SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_SERVICE_KEY`, `SUPABASE_KEY`, `SUPABASE_KEEPER_SCHEMA`
    - Optional: `OPENROUTER_API_KEY`, `ETH_RPC_URL`
    The deploy check reads all five required names and the watch source from this project environment. The deploy uploads them and any present optional Worker secrets to the Worker over stdin.
 4. From a clean `main` clone, run the read-only preflight first:

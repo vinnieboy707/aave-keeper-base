@@ -6,7 +6,7 @@
  *   import { keeperWebhook } from "./keeper-webhook.js";
  *   if (path === "/keeper" && req.method === "POST") return keeperWebhook(req, env);
  *
- * What it does: checks the relay token, reads one JSON event, applies a dedupe
+ * What it does: checks KEEPER_TOKEN, reads one JSON event, applies a dedupe
  * key and a flood limit in KV, then pushes one short message to the phone topic.
  * What it must never do: sign, send, broadcast or build a transaction. The sender
  * is the keeper; this route only reports. An event that asks for an action is
@@ -99,9 +99,9 @@ export function same(a, b) {
   return d === 0;
 }
 
-/** True when the request carries the relay token as a bearer header. */
+/** True when the request carries the KEEPER_TOKEN value as a bearer header. */
 export function tokenOk(req, env) {
-  const want = env && typeof env.RELAY_KEEPER_TOKEN === "string" ? env.RELAY_KEEPER_TOKEN : "";
+  const want = env && typeof env.KEEPER_TOKEN === "string" ? env.KEEPER_TOKEN : "";
   if (want.length === 0) return false;
   const head = req.headers.get("authorization") || "";
   const bearer = head.toLowerCase().startsWith("bearer ") ? head.slice(7).trim() : "";
@@ -189,8 +189,8 @@ export async function keeperWebhook(req, env, deps) {
 
   if (req.method !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
 
-  const want = env && typeof env.RELAY_KEEPER_TOKEN === "string" ? env.RELAY_KEEPER_TOKEN : "";
-  if (want.length === 0) return json({ ok: false, error: "RELAY_KEEPER_TOKEN is not set on the relay" }, 503);
+  const want = env && typeof env.KEEPER_TOKEN === "string" ? env.KEEPER_TOKEN : "";
+  if (want.length === 0) return json({ ok: false, error: "KEEPER_TOKEN is not set on the relay" }, 503);
   if (tokenOk(req, env) !== true) return json({ ok: false, error: "bad or missing token" }, 401);
 
   let raw;

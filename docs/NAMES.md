@@ -367,6 +367,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `job:profit-report` | npm script | tsx scripts/jobs.ts profit-report | `package.json` | manual |
 | `keeper` | npm script | tsx src/index.ts | `package.json` | manual |
 | `KEEPER_HEARTBEAT_FILE` | env | state/keeper-heartbeat.json | `.env.example` | src/heartbeat.ts |
+| `KEEPER_TOKEN` | env | (empty; set at runtime) | `.env.example` | no code reads it |
 | `KEEPER_UNIT` | env | aave-keeper.service | `.env.example` | src/self-repair.ts, scripts/repair.ts |
 | `KEEPER_WEBHOOK_DEDUPE_MS` | env | 600000 | `.env.example` | src/webhook.ts |
 | `KEEPER_WEBHOOK_MAX_PER_HOUR` | env | 20 | `.env.example` | src/webhook.ts |
@@ -521,7 +522,6 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `REFERENCE` | doc | API reference — `FlashLiquidator`, addresses and limits | `docs/REFERENCE.md` | README |
 | `REFRESH_MS` | env | 600000 | `.env.example` | src/config.ts |
 | `rehearse:first-send` | npm script | node --import tsx scripts/rehearse-first-send.ts | `package.json` | manual |
-| `RELAY_KEEPER_TOKEN` | env | (empty; set at runtime) | `.env.example` | no code reads it |
 | `RENDER_API_KEY` | env | (empty; set at runtime) | `.env.example` | no code reads it |
 | `repair` | npm script | tsx scripts/repair.ts | `package.json` | manual |
 | `REPAIR_ALERT_COOLDOWN_MS` | env | 900000 | `.env.example` | src/self-repair.ts |

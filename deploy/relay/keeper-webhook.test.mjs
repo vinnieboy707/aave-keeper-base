@@ -23,7 +23,7 @@ function fakeKv() {
 }
 
 function relay(overrides = {}) {
-  return { RELAY_KEEPER_TOKEN: TOKEN, NTFY_TOPIC: TOPIC, RELAY: fakeKv(), ...overrides };
+  return { KEEPER_TOKEN: TOKEN, NTFY_TOPIC: TOPIC, RELAY: fakeKv(), ...overrides };
 }
 
 function post(body, headers = {}) {
@@ -53,12 +53,12 @@ test('refuses anything but POST', async () => {
 
 test('a relay with no token answers 503 and pushes nothing', async () => {
   const phone = phoneStub();
-  const res = await keeperWebhook(post(event, { authorization: `Bearer ${TOKEN}` }), relay({ RELAY_KEEPER_TOKEN: '' }), {
+  const res = await keeperWebhook(post(event, { authorization: `Bearer ${TOKEN}` }), relay({ KEEPER_TOKEN: '' }), {
     fetch: phone.fetch,
     now: fixedNow,
   });
   assert.equal(res.status, 503);
-  assert.match((await res.json()).error, /RELAY_KEEPER_TOKEN/);
+  assert.match((await res.json()).error, /KEEPER_TOKEN/);
   assert.equal(phone.calls.length, 0);
 });
 
@@ -67,6 +67,17 @@ test('a POST without the token is refused and never reaches the phone', async ()
   const res = await keeperWebhook(post(event), relay(), { fetch: phone.fetch, now: fixedNow });
   assert.equal(res.status, 401);
   assert.deepEqual(await res.json(), { ok: false, error: 'bad or missing token' });
+  assert.equal(phone.calls.length, 0);
+});
+
+test('a request carrying only RELAY_TOKEN is refused 401', async () => {
+  const phone = phoneStub();
+  const res = await keeperWebhook(
+    post(event, { authorization: `Bearer ${TOKEN}` }),
+    relay({ KEEPER_TOKEN: 'a-different-keeper-token', RELAY_TOKEN: TOKEN }),
+    { fetch: phone.fetch, now: fixedNow },
+  );
+  assert.equal(res.status, 401);
   assert.equal(phone.calls.length, 0);
 });
 

@@ -1630,6 +1630,27 @@
       "proof": "live probe GET /errors -> 404 before deploy; red/green proofs captured; honeycomb-mcp-server main 010c535 pushed"
     },
     {
+      "id": "prove-relay-token-split-and-remove-missing-keepe",
+      "title": "prove relay token split and remove missing keeper token name (m256)",
+      "state": "done",
+      "opened": "2026-12-22T06:04:56Z",
+      "next": "Chenzo reviews; no deploy and no secret change needed.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T06:05:00Z",
+          "note": "freebuff: Claim m256 relay token split proof."
+        },
+        {
+          "at": "2026-12-22T06:05:08Z",
+          "note": "freebuff: Align relay token checks with live Worker version dd2004f1: keeper webhook reads KEEPER_TOKEN, core and /errors read RELAY_TOKEN; remove missing keeper token name from code, cloud-brain lists, docs and tests; add split and scan tests plus doc line with source and read time."
+        }
+      ],
+      "closed": "2026-12-22T06:05:08Z",
+      "proof": "verify exit 0; split tests green; grep for missing name returns nothing"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -2236,28 +2257,6 @@
         "branch": "freebuff/5a81bbb1ee2aebaff7c0a30b",
         "at": "2026-12-21T11:26:41Z",
         "expires": "2026-12-21T15:26:41Z"
-      }
-    },
-    {
-      "id": "prove-relay-token-split-and-remove-missing-keepe",
-      "title": "prove relay token split and remove missing keeper token name (m256)",
-      "state": "open",
-      "opened": "2026-12-22T06:04:56Z",
-      "next": "Commit the split fix, tests and docs, run verify, push.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-22T06:05:00Z",
-          "note": "freebuff: Claim m256 relay token split proof."
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/5a81bbb1ee2aebaff7c0a30b",
-        "at": "2026-12-22T06:05:00Z",
-        "expires": "2026-12-22T10:05:00Z"
       }
     }
   ]

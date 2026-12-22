@@ -45,7 +45,7 @@ export interface Env {
   /** Cloudflare R2 S3 API endpoint (project secret). */
   CLOUDFLARE_S3_API_ENDPOINT?: string;
   /** Relay keeper bearer token (relay Worker secret). */
-  RELAY_KEEPER_TOKEN?: string;
+  KEEPER_TOKEN?: string;
   /** Render API key (project secret). */
   RENDER_API_KEY?: string;
   /** GitHub token for repo reads and workflow dispatch. Worker secret. */

@@ -22,7 +22,7 @@ function secretValues(): string[] {
     process.env[CLOUDFLARE_TOKEN_VAR],
     process.env.CLOUDFLARE_ACCESS_KEY_ID,
     process.env.CLOUDFLARE_SECRET_ACCESS_KEY,
-    process.env.RELAY_KEEPER_TOKEN,
+    process.env.KEEPER_TOKEN,
     ...REQUIRED_WORKER_SECRETS.map((name) => process.env[name]),
     ...OPTIONAL_WORKER_SECRETS.map((name) => process.env[name]),
     process.env.OPENROUTER_API_KEY,

@@ -15,13 +15,13 @@ proves it (`tests/webhook.test.ts`, `deploy/relay/keeper-webhook.test.mjs`).
 | Method | `POST` |
 | Status | Live in the relay (Worker version `79c87355`) |
 | Auth | The keeper sends the token only as `Authorization: Bearer <token>`. The relay rejects a missing or wrong token with `401` |
-| Relay token env | `KEEPER_WEBHOOK_TOKEN` on the keeper; `RELAY_KEEPER_TOKEN` in the live Worker and `RELAY_KEEPER_TOKEN` in the reference module (`deploy/relay/keeper-webhook.js:104`) |
+| Relay token env | `KEEPER_WEBHOOK_TOKEN` on the keeper; `KEEPER_TOKEN` in the live Worker and `KEEPER_TOKEN` in the reference module (`deploy/relay/keeper-webhook.js:104`) |
 | Live probe | 2026-12-17 05:56:39 UTC: GET and POST without a token answered `401 {"ok":false,"error":"bad or missing token"}` |
 | Phone topic | ntfy topic `chenzo-keeper-7f3a91bd` (set on the relay as `NTFY_TOPIC`) |
 
 The keeper reads `KEEPER_WEBHOOK_URL` and `KEEPER_WEBHOOK_TOKEN` in
 `src/webhook.ts` and sends the token only as `Authorization: Bearer <token>`. The
-same value is the Cloudflare Worker secret `RELAY_KEEPER_TOKEN` in the relay and
+same value is the Cloudflare Worker secret `KEEPER_TOKEN` in the relay and
 in the reference module `deploy/relay/keeper-webhook.js`. The token value lives
 in the secret store, never in this file, a commit or a log.
 
@@ -36,7 +36,7 @@ The phone keeper reads these settings:
 | Variable | Value |
 | --- | --- |
 | `KEEPER_WEBHOOK_URL` | `https://honeycomb-relay.chronos707.workers.dev/keeper` |
-| `KEEPER_WEBHOOK_TOKEN` | The relay's `RELAY_KEEPER_TOKEN` secret value. The keeper sends it as `Authorization: Bearer <token>` |
+| `KEEPER_WEBHOOK_TOKEN` | The relay's `KEEPER_TOKEN` secret value. The keeper sends it as `Authorization: Bearer <token>` |
 | `KEEPER_WEBHOOK_DEDUPE_MS` | Optional. Default `600000` (ten minutes) |
 | `KEEPER_WEBHOOK_MAX_PER_HOUR` | Optional. Default `20` events from this host |
 
@@ -232,7 +232,7 @@ curl -sS -X POST https://honeycomb-relay.chronos707.workers.dev/keeper -H "autho
 ```
 
 Run it on the phone with `KEEPER_WEBHOOK_TOKEN` set to the relay's
-`RELAY_KEEPER_TOKEN` secret value. The route is live in Worker version `79c87355`. A
+`KEEPER_TOKEN` secret value. The route is live in Worker version `79c87355`. A
 valid event with the token answers `{"ok":true,"pushed":"sent",...}` when
 `NTFY_TOPIC` is set, and the phone shows `[KEEPER] test: webhook path`. The same
 command without the header answers
@@ -250,7 +250,7 @@ command without the header answers
 
 The live Worker source is `honeycomb-mcp-server/relay-worker/src/index.js`
 outside this repository. It guards `POST /keeper` with the relay secret. The
-phone keeper sends `KEEPER_WEBHOOK_TOKEN`, set to the same `RELAY_KEEPER_TOKEN`
+phone keeper sends `KEEPER_WEBHOOK_TOKEN`, set to the same `KEEPER_TOKEN`
 value, only as `Authorization: Bearer`.
 
 The reference module in `deploy/relay/keeper-webhook.js` and its test remain the

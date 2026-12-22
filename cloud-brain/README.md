@@ -69,7 +69,7 @@ Names are exact from Chenzo's secret document. `ONEINCH_API` is first.
 | `CLOUDFLARE_ACCESS_KEY_ID` | Project secret (reserved) | R2 S3 access key id; no R2 binding in the Worker. |
 | `CLOUDFLARE_SECRET_ACCESS_KEY` | Project secret (reserved) | R2 S3 secret access key; no R2 binding in the Worker. |
 | `CLOUDFLARE_S3_API_ENDPOINT` | Project secret (reserved) | R2 S3 endpoint; no R2 binding in the Worker. |
-| `RELAY_KEEPER_TOKEN` | Relay Worker secret | Bearer token for the relay `/keeper` route; Cloud Brain does not bind it. |
+| `KEEPER_TOKEN` | Relay Worker secret | Bearer token for the relay `/keeper` route; Cloud Brain does not bind it. |
 | `RENDER_API_KEY` | Project secret (reserved) | No Render service in this Worker. |
 | `SUPABASE_URL` | Var/secret | Supabase project URL for shared memory and money status. |
 | `NEXT_PUBLIC_SUPABASE_URL` | Project secret | Root keeper alias; not read by the Worker. |

@@ -81,7 +81,7 @@ Values live in project secrets or Worker secrets, never in a file or a chat.
 | `CLOUDFLARE_ACCESS_KEY_ID` | Project secret (reserved) | R2 S3; no R2 binding in the Worker |
 | `CLOUDFLARE_SECRET_ACCESS_KEY` | Project secret (reserved) | R2 S3; no R2 binding in the Worker |
 | `CLOUDFLARE_S3_API_ENDPOINT` | Project secret (reserved) | R2 S3; no R2 binding in the Worker |
-| `RELAY_KEEPER_TOKEN` | Relay Worker secret | Relay `/keeper` bearer token |
+| `KEEPER_TOKEN` | Relay Worker secret | Relay `/keeper` bearer token |
 | `RELAY_TOKEN` | Relay Worker secret | Relay core routes and `GET /errors` bearer token |
 | `RENDER_API_KEY` | Project secret (reserved) | No Render service in this Worker |
 | `SUPABASE_URL` | Var/secret | Shared memory and read-only money status |
