@@ -173,6 +173,31 @@ test('a NEAR LINE row needs two agreeing reads', () => {
   assert.equal(result.counts.notVerified, 2);
 });
 
+test('only a verified sample below 1.02 gets the NEAR LINE flag; a sample above 1.02 does not', () => {
+  const below = account(1, A, 1.019, 10_000_000);
+  const above = account(2, B, 1.05, 10_000_000);
+  const result = buildCrossingWatch([below, above]);
+
+  const belowRow = result.rows[0];
+  assert.ok(belowRow);
+  assert.equal(belowRow.status, 'VERIFIED');
+  assert.equal(belowRow.healthNow, 1.019);
+  assert.equal(belowRow.nearLine, true);
+  assert.ok(belowRow.alert !== null);
+  assert.ok(belowRow.alert.startsWith(`NEAR LINE ${A} `));
+
+  const aboveRow = result.rows[1];
+  assert.ok(aboveRow);
+  assert.equal(aboveRow.status, 'VERIFIED');
+  assert.equal(aboveRow.healthNow, 1.05);
+  assert.equal(aboveRow.nearLine, false);
+  assert.equal(aboveRow.alert, null);
+
+  assert.deepEqual(result.nearLine.map((row) => row.address), [A]);
+  assert.equal(result.counts.nearLine, 1);
+  assert.equal(result.rows.filter((row) => row.alert !== null).length, 1);
+});
+
 test('a 30-day rate with no recorded windows is reported as NO DATA and never as zero percent', () => {
   const empty = crossingRate([]);
   assert.equal(empty.status, 'NO DATA');
