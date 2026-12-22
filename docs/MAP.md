@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 214 |
-| Exported functions | 784 |
-| Calls mapped | 3611 |
-| Tested by a call | 783 |
+| Exported functions | 785 |
+| Calls mapped | 3620 |
+| Tested by a call | 784 |
 | Untested | 1 |
 
 ## What the map records
@@ -250,21 +250,21 @@
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | `arbPairForChain` | 194 | `chainId: number` | ArbPair \| undefined (partial) | none | `find` | yes |
-| `createEvmQuoteFn` | 263 | `env: EvmQuoteEnv` | ArbQuoteFn (partial) | none | `Number`, `String`, `dualTime`, `isArray`, `isFinite`, `max`, `now`, `readContract`, `setTimeout`, `sleep`, `split`, `toString` | yes |
-| `arbTokenToUsd` | 345 | `amount: bigint`, `decimals: number`, `priceUsd: number` | number (partial) | none | `Number`, `String`, `isFinite`, `round8`, `toString` | yes |
-| `computeArbNet` | 383 | `input: ArbNetInput` | ArbNetResult · keys: `flashFeeUsd`, `gapUsd`, `gasUsd`, `l1FeeUsd`, `netUsd`, `slippageUsd`, `swapFeeUsd` | none | `String`, `isFinite`, `round8` | yes |
-| `arbFloorVerdict` | 412 | `input: {
+| `createEvmQuoteFn` | 272 | `env: EvmQuoteEnv` | ArbQuoteFn (partial) | none | `Number`, `String`, `dualTime`, `isArray`, `isFinite`, `max`, `now`, `quoteErrorReason`, `readContract`, `setTimeout`, `sleep`, `toString` | yes |
+| `arbTokenToUsd` | 354 | `amount: bigint`, `decimals: number`, `priceUsd: number` | number (partial) | none | `Number`, `String`, `isFinite`, `round8`, `toString` | yes |
+| `computeArbNet` | 392 | `input: ArbNetInput` | ArbNetResult · keys: `flashFeeUsd`, `gapUsd`, `gasUsd`, `l1FeeUsd`, `netUsd`, `slippageUsd`, `swapFeeUsd` | none | `String`, `isFinite`, `round8` | yes |
+| `arbFloorVerdict` | 421 | `input: {
   netUsd: number;
   gasUsd: number;
   minProfitOverGasUsd?: number;
 }` | ProfitFloorVerdict (partial) | none | `profitFloorVerdict` | yes |
-| `arbCapVerdict` | 425 | `policy: Policy`, `spend: SpendProposal`, `state: PolicyState`, `override: inferred` (optional) | CapVerdict (partial) | none | `checkCaps` | yes |
-| `recordArbRevert` | 438 | `consecutiveReverts: number`, `outcome: 'success' | 'revert'` | ArbRevertResult · keys: `consecutiveReverts`, `reason`, `stop` | none | `String`, `isInteger` | yes |
-| `arbSendGate` | 459 | `input: { argv: readonly string[]; env: NodeJS.ProcessEnv }` | ArbSendGate · keys: `allowed`, `dryRun`, `reason` | none | `includes`, `ownerCallDryRun`, `toLowerCase`, `trim` | yes |
-| `evaluateArbDirection` | 521 | `input: ArbDirectionInput` | Promise<ArbDirectionResult> · keys: `chainId`, `direction`, `floor`, `floorUsd`, `gasUnits`, `leg`, `leg1`, `leg2`, `net`, `pair`, `quotes`, `readAtLosAngeles`, `readAtUtc`, `reason`, `status` | none | `BigInt`, `Number`, `arbFloorVerdict`, `arbTokenToUsd`, `computeArbNet`, `isFinite`, `quote`, `round8`, `safePositive`, `toString` | yes |
-| `arbOpportunitySource` | 667 | `input: ArbPairScanInput` | Promise<ArbPairScanResult> (partial) · keys: `chainId`, `pair`, `readAtLosAngeles`, `readAtUtc`, `readOnly`, `routes`, `source`, `status` | none | `dualTime`, `evaluateArbDirection`, `filter`, `now` | yes |
-| `arbReadOnlyGuard` | 710 | none | string (partial) | none | none | yes |
-| `runArbReplay` | 746 | `deps: ArbReplayDeps` | Promise<ArbReplayResult> (partial) · keys: `atLosAngeles`, `atUtc`, `attempts`, `detail`, `passes`, `reverts`, `stop` | none | `arbCapVerdict`, `arbFloorVerdict`, `dualTime`, `finish`, `freshQuote`, `recordArbRevert`, `send`, `state` | yes |
+| `arbCapVerdict` | 434 | `policy: Policy`, `spend: SpendProposal`, `state: PolicyState`, `override: inferred` (optional) | CapVerdict (partial) | none | `checkCaps` | yes |
+| `recordArbRevert` | 447 | `consecutiveReverts: number`, `outcome: 'success' | 'revert'` | ArbRevertResult · keys: `consecutiveReverts`, `reason`, `stop` | none | `String`, `isInteger` | yes |
+| `arbSendGate` | 468 | `input: { argv: readonly string[]; env: NodeJS.ProcessEnv }` | ArbSendGate · keys: `allowed`, `dryRun`, `reason` | none | `includes`, `ownerCallDryRun`, `toLowerCase`, `trim` | yes |
+| `evaluateArbDirection` | 530 | `input: ArbDirectionInput` | Promise<ArbDirectionResult> · keys: `chainId`, `direction`, `floor`, `floorUsd`, `gasUnits`, `leg`, `leg1`, `leg2`, `net`, `pair`, `quotes`, `readAtLosAngeles`, `readAtUtc`, `reason`, `status` | none | `BigInt`, `Number`, `arbFloorVerdict`, `arbTokenToUsd`, `computeArbNet`, `isFinite`, `quote`, `round8`, `safePositive`, `toString` | yes |
+| `arbOpportunitySource` | 676 | `input: ArbPairScanInput` | Promise<ArbPairScanResult> (partial) · keys: `chainId`, `pair`, `readAtLosAngeles`, `readAtUtc`, `readOnly`, `routes`, `source`, `status` | none | `dualTime`, `evaluateArbDirection`, `filter`, `now` | yes |
+| `arbReadOnlyGuard` | 719 | none | string (partial) | none | none | yes |
+| `runArbReplay` | 755 | `deps: ArbReplayDeps` | Promise<ArbReplayResult> (partial) · keys: `atLosAngeles`, `atUtc`, `attempts`, `detail`, `passes`, `reverts`, `stop` | none | `arbCapVerdict`, `arbFloorVerdict`, `dualTime`, `finish`, `freshQuote`, `recordArbRevert`, `send`, `state` | yes |
 
 ## `src/attempts.ts`
 
@@ -615,7 +615,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `eyesFailedRow` | 259 | `input: {
+| `eyesFailedRow` | 261 | `input: {
   chain: EyesChain;
   chainId: number | string;
   route: string;
@@ -626,12 +626,18 @@
   readAtLosAngeles: string;
   source: string;
 }` | EyesRow (partial) · keys: `chain`, `chainId`, `readAtLosAngeles`, `readAtUtc`, `reason`, `route`, `sizeProbed`, `source`, `status`, `verdict` | none | `startsWith` | yes |
-| `eyesRowsFromArbitrage` | 290 | `chain: EyesChain`, `chainId: number | string`, `pair: ArbPair`, `scan: ArbPairScanResult`, `sizeUsd: number` | EyesRow[] (partial) | none | `eyesFailedRow`, `isFinite`, `push` | yes |
-| `eyesRowFromSolana` | 369 | `scan: SolanaScanResult` | EyesRow (partial) · keys: `block`, `chain`, `chainId`, `flashFeeNote`, `flashFeeUsd`, `floorUsd`, `gapUsd`, `gasUsd`, `l1FeeNote`, `l1FeeUsd`, `netUsd`, `readAtLosAngeles`, `readAtUtc`, `route`, `sizeProbed`, `slippageUsd`, `source`, `status`, `swapFeeNote`, `swapFeeUsd`, `verdict` | none | `Number`, `eyesFailedRow`, `toFixed` | yes |
-| `rankEyesRows` | 414 | `rows: readonly EyesRow[]` | EyesRow[] (partial) | none | `localeCompare`, `rank`, `sort` | yes |
-| `formatEyesTable` | 436 | `rows: readonly EyesRow[]` | string (partial) | none | `String`, `filter`, `fmtUsd`, `forEach`, `join`, `push`, `rankEyesRows` | yes |
-| `eyesExitCode` | 481 | `rows: readonly EyesRow[]` | number (partial) | none | `some` | yes |
-| `runEyesScan` | 515 | `input: EyesScanInput` | Promise<EyesReport> (partial) · keys: `exitCode`, `ranked`, `readAtLosAngeles`, `readAtUtc`, `readOnly`, `rows`, `status` | none | `Number`, `chainNameOf`, `dualTime`, `eyesExitCode`, `eyesFailedRow`, `firstLine`, `map`, `now`, `push`, `rankEyesRows`, `scanPair`, `scanSolana`, `trim` | yes |
+| `eyesRowsFromArbitrage` | 317 | `chain: EyesChain`, `chainId: number | string`, `pair: ArbPair`, `scan: ArbPairScanResult`, `sizeUsd: number` | EyesRow[] (partial) | none | `eyesFailedRow`, `isFinite`, `push` | yes |
+| `eyesRowFromSolana` | 396 | `scan: SolanaScanResult` | EyesRow (partial) · keys: `block`, `chain`, `chainId`, `flashFeeNote`, `flashFeeUsd`, `floorUsd`, `gapUsd`, `gasUsd`, `l1FeeNote`, `l1FeeUsd`, `netUsd`, `readAtLosAngeles`, `readAtUtc`, `route`, `sizeProbed`, `slippageUsd`, `source`, `status`, `swapFeeNote`, `swapFeeUsd`, `verdict` | none | `Number`, `eyesFailedRow`, `toFixed` | yes |
+| `rankEyesRows` | 441 | `rows: readonly EyesRow[]` | EyesRow[] (partial) | none | `group`, `localeCompare`, `rank`, `sort` | yes |
+| `formatEyesTable` | 469 | `rows: readonly EyesRow[]` | string (partial) | none | `String`, `filter`, `fmtUsd`, `forEach`, `join`, `push`, `rankEyesRows` | yes |
+| `eyesExitCode` | 514 | `rows: readonly EyesRow[]` | number (partial) | none | `some` | yes |
+| `eyesRowsAfterSecondHostRetry` | 549 | `input: {
+  primaryHost: string;
+  secondHost: string;
+  firstRows: readonly EyesRow[];
+  runSecond: () => Promise<EyesRow[]>;
+}` | Promise<EyesRow[]> (partial) | none | `eyesFailedRow`, `find`, `firstLine`, `map`, `replace`, `runSecond`, `some` | yes |
+| `runEyesScan` | 592 | `input: EyesScanInput` | Promise<EyesReport> (partial) · keys: `exitCode`, `ranked`, `readAtLosAngeles`, `readAtUtc`, `readOnly`, `rows`, `status` | none | `Number`, `chainNameOf`, `dualTime`, `eyesExitCode`, `eyesFailedRow`, `eyesSkippedRow`, `firstLine`, `map`, `now`, `push`, `rankEyesRows`, `scanPair`, `scanSolana`, `trim` | yes |
 
 ## `src/fatal.ts`
 

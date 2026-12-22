@@ -3149,7 +3149,7 @@
       "title": "m284 fix single-venue SKIPPED and retry reverting quote on second host",
       "state": "open",
       "opened": "2026-12-22T13:29:06Z",
-      "next": "commit synced maps, stats and strictness then run full test",
+      "next": "run full npm test, push and wrap up",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -3160,6 +3160,10 @@
         {
           "at": "2026-12-22T13:36:56Z",
           "note": "freebuff: single-venue rows are SKIPPED with reason needs two venues, never FAILED or zero, exit 0 when no FAILED; failed EVM quotes retry once on a second recorded host at the same block; twice-failed rows are FAILED with revert detail and both hosts; added 2 tests; live mainnet rerun ok 6 skipped 6 failed 2 best net -4.32805359 at block 26686272"
+        },
+        {
+          "at": "2026-12-22T13:36:56Z",
+          "note": "freebuff: synced data/api-map.json, docs/MAP.md, docs/NAMES.md, data/stats.json unit declared 2312 and strictness reviewed degradations 235"
         }
       ],
       "claim": {

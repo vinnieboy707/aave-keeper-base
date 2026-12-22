@@ -321,9 +321,9 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `https://api.telegram.org/bot…/getMe` | endpoint | https://api.telegram.org/bot…/getMe | `src/alerts.ts` | src/alerts.ts |
 | `https://api.telegram.org/bot…/sendMessage` | endpoint | https://api.telegram.org/bot…/sendMessage | `src/alerts.ts` | src/alerts.ts |
 | `https://arb1.arbitrum.io/rpc` | endpoint | https://arb1.arbitrum.io/rpc | `src/chains.ts` | src/chains.ts, scripts/arbitrage-scan.ts, scripts/latency.ts |
-| `https://arbitrum-one-rpc.publicnode.com` | endpoint | https://arbitrum-one-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts |
+| `https://arbitrum-one-rpc.publicnode.com` | endpoint | https://arbitrum-one-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts, scripts/eyes-scan.ts |
 | `https://base-rpc.publicnode.com` | endpoint | https://base-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts, src/rpc-pool.ts, scripts/arbitrage-scan.ts, scripts/latency.ts, scripts/make-a-trade.ts, scripts/measure-base-venues.ts, scripts/path-scan.ts, scripts/pool-scan.ts, scripts/universe.ts |
-| `https://base.drpc.org` | endpoint | https://base.drpc.org | `src/rpc-pool.ts` | src/rpc-pool.ts, scripts/latency.ts |
+| `https://base.drpc.org` | endpoint | https://base.drpc.org | `src/rpc-pool.ts` | src/rpc-pool.ts, scripts/eyes-scan.ts, scripts/latency.ts |
 | `https://base.drpc.org,https://base-rpc.publicnode.com` | endpoint | https://base.drpc.org,https://base-rpc.publicnode.com | `src/chains.ts` | src/chains.ts |
 | `https://base.meowrpc.com` | endpoint | https://base.meowrpc.com | `src/chains.ts` | src/chains.ts |
 | `https://basescan.org` | endpoint | https://basescan.org | `src/playbooks.ts` | src/playbooks.ts |
@@ -342,7 +342,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `https://docs.tenderly.co/node-rpc/overview` | endpoint | https://docs.tenderly.co/node-rpc/overview | `src/chain.ts` | src/chain.ts |
 | `https://drpc.org/docs/pricing/plans` | endpoint | https://drpc.org/docs/pricing/plans | `src/chain.ts` | src/chain.ts |
 | `https://eth-mainnet.public.blastapi.io` | endpoint | https://eth-mainnet.public.blastapi.io | `scripts/competition.mjs` | scripts/competition.mjs |
-| `https://eth.drpc.org` | endpoint | https://eth.drpc.org | `scripts/competition.mjs` | scripts/competition.mjs, scripts/price-shock.ts, scripts/watch-near.mjs, scripts/winning-contracts-scan.mjs |
+| `https://eth.drpc.org` | endpoint | https://eth.drpc.org | `scripts/competition.mjs` | scripts/competition.mjs, scripts/eyes-scan.ts, scripts/price-shock.ts, scripts/watch-near.mjs, scripts/winning-contracts-scan.mjs |
 | `https://ethereum-rpc.publicnode.com` | endpoint | https://ethereum-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts, scripts/liquidation-scout.mjs, scripts/liquidation-watch.mjs, scripts/live-start.mjs, scripts/mainnet-status.mjs, scripts/price-shock.ts, scripts/watch-near.mjs, scripts/winning-contracts-scan.mjs |
 | `https://ethereum-rpc.publicnode.com,https://rpc.flashbots.net` | endpoint | https://ethereum-rpc.publicnode.com,https://rpc.flashbots.net | `src/phone-command.ts` | src/phone-command.ts |
 | `https://ethereum-rpc.publicnode.com\` | endpoint | https://ethereum-rpc.publicnode.com\ | `scripts/status.mjs` | scripts/status.mjs |

@@ -3048,8 +3048,8 @@
     },
     {
       "path": "src/arbitrage.ts",
-      "sha256": "d375cef9e913710c576bb080b1e9d707a3281f5241d180777da36b6b9adc2c89",
-      "lines": 784,
+      "sha256": "01fd1c69c9a72a5b05236a53d322e149ce826843617e306326b91bd77030f353",
+      "lines": 793,
       "imports": [
         {
           "local": "parseAbi",
@@ -3148,7 +3148,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "createEvmQuoteFn",
-          "line": 263,
+          "line": 272,
           "params": [
             {
               "name": "env",
@@ -3167,10 +3167,10 @@
             "isFinite",
             "max",
             "now",
+            "quoteErrorReason",
             "readContract",
             "setTimeout",
             "sleep",
-            "split",
             "toString"
           ],
           "writes": {
@@ -3192,7 +3192,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbTokenToUsd",
-          "line": 345,
+          "line": 354,
           "params": [
             {
               "name": "amount",
@@ -3234,7 +3234,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "computeArbNet",
-          "line": 383,
+          "line": 392,
           "params": [
             {
               "name": "input",
@@ -3271,7 +3271,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbFloorVerdict",
-          "line": 412,
+          "line": 421,
           "params": [
             {
               "name": "input",
@@ -3296,7 +3296,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbCapVerdict",
-          "line": 425,
+          "line": 434,
           "params": [
             {
               "name": "policy",
@@ -3337,7 +3337,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "recordArbRevert",
-          "line": 438,
+          "line": 447,
           "params": [
             {
               "name": "consecutiveReverts",
@@ -3374,7 +3374,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbSendGate",
-          "line": 459,
+          "line": 468,
           "params": [
             {
               "name": "input",
@@ -3408,7 +3408,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "evaluateArbDirection",
-          "line": 521,
+          "line": 530,
           "params": [
             {
               "name": "input",
@@ -3460,7 +3460,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbOpportunitySource",
-          "line": 667,
+          "line": 676,
           "params": [
             {
               "name": "input",
@@ -3500,7 +3500,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbReadOnlyGuard",
-          "line": 710,
+          "line": 719,
           "params": [],
           "returns": "string",
           "returnKeys": [],
@@ -3519,7 +3519,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "runArbReplay",
-          "line": 746,
+          "line": 755,
           "params": [
             {
               "name": "deps",
@@ -9184,8 +9184,8 @@
     },
     {
       "path": "src/eyes.ts",
-      "sha256": "971799b2e18e5e3ab199b54c9c67e7ff196b1989f10255f30deec6794e70ae22",
-      "lines": 602,
+      "sha256": "a1e55a130fb217b04af38554d6c3d112b8d70588a0ba30aef881d79e07b93642",
+      "lines": 679,
       "imports": [
         {
           "local": "ArbPair",
@@ -9222,7 +9222,7 @@
         {
           "module": "src/eyes.ts",
           "name": "eyesFailedRow",
-          "line": 259,
+          "line": 261,
           "params": [
             {
               "name": "input",
@@ -9258,7 +9258,7 @@
         {
           "module": "src/eyes.ts",
           "name": "eyesRowsFromArbitrage",
-          "line": 290,
+          "line": 317,
           "params": [
             {
               "name": "chain",
@@ -9307,7 +9307,7 @@
         {
           "module": "src/eyes.ts",
           "name": "eyesRowFromSolana",
-          "line": 369,
+          "line": 396,
           "params": [
             {
               "name": "scan",
@@ -9358,7 +9358,7 @@
         {
           "module": "src/eyes.ts",
           "name": "rankEyesRows",
-          "line": 414,
+          "line": 441,
           "params": [
             {
               "name": "rows",
@@ -9370,6 +9370,7 @@
           "returnKeys": [],
           "complete": false,
           "calls": [
+            "group",
             "localeCompare",
             "rank",
             "sort"
@@ -9385,7 +9386,7 @@
         {
           "module": "src/eyes.ts",
           "name": "formatEyesTable",
-          "line": 436,
+          "line": 469,
           "params": [
             {
               "name": "rows",
@@ -9418,7 +9419,7 @@
         {
           "module": "src/eyes.ts",
           "name": "eyesExitCode",
-          "line": 481,
+          "line": 514,
           "params": [
             {
               "name": "rows",
@@ -9444,8 +9445,41 @@
         },
         {
           "module": "src/eyes.ts",
+          "name": "eyesRowsAfterSecondHostRetry",
+          "line": 549,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  primaryHost: string;\n  secondHost: string;\n  firstRows: readonly EyesRow[];\n  runSecond: () => Promise<EyesRow[]>;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<EyesRow[]>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "eyesFailedRow",
+            "find",
+            "firstLine",
+            "map",
+            "replace",
+            "runSecond",
+            "some"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/eyes-scan.ts"
+          ]
+        },
+        {
+          "module": "src/eyes.ts",
           "name": "runEyesScan",
-          "line": 515,
+          "line": 592,
           "params": [
             {
               "name": "input",
@@ -9470,6 +9504,7 @@
             "dualTime",
             "eyesExitCode",
             "eyesFailedRow",
+            "eyesSkippedRow",
             "firstLine",
             "map",
             "now",
@@ -26841,6 +26876,7 @@
             "scripts/ops-monitor.ts",
             "scripts/report.ts",
             "src/dashboard.ts",
+            "src/eyes.ts",
             "src/keeper.ts",
             "src/readiness.ts",
             "src/telemetry.ts"
@@ -35684,8 +35720,8 @@
     },
     {
       "path": "scripts/eyes-scan.ts",
-      "sha256": "03032f1e1e79f222e4d6c267bbd9228ec0bf640ecd92748517e2267fa9a7c610",
-      "lines": 216,
+      "sha256": "8f81b13f499902e37640a53717887b4bdd7ea62b495455b51b5913a931ebd984",
+      "lines": 256,
       "imports": [
         {
           "local": "createPublicClient",
@@ -35750,6 +35786,11 @@
         {
           "local": "eyesRowFromSolana",
           "imported": "eyesRowFromSolana",
+          "from": "../src/eyes.js"
+        },
+        {
+          "local": "eyesRowsAfterSecondHostRetry",
+          "imported": "eyesRowsAfterSecondHostRetry",
           "from": "../src/eyes.js"
         },
         {
