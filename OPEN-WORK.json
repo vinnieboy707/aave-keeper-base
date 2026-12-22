@@ -3229,7 +3229,7 @@
       "title": "m288 eyes size sweep best pairs per chain",
       "state": "open",
       "opened": "2026-12-22T14:01:11Z",
-      "next": "Commit docs/EYES-SIZE-SWEEP-2026-12-22.md with the 60 live rows, best size and cost shares; then await npm test result and close handoff.",
+      "next": "Push the two m288 commits, then close the work item with proof.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -3240,14 +3240,18 @@
         {
           "at": "2026-12-22T14:16:27Z",
           "note": "freebuff: Added one rule test in tests/eyes.test.ts: a sweep row with any failed quote is FAILED, has no numeric figures and is not scored as zero; ranks last, prints FAILED in numeric columns, exit 1; non-finite net term also FAILED. Red proof: eyesFailedRow made an OK zero-net row, focused test exit 1 at 2026-12-22 06:13 AM PST; restored with cmp 0; green exit 0. Bumped data/stats.json unit declared 2316 to 2317."
+        },
+        {
+          "at": "2026-12-22T14:20:18Z",
+          "note": "freebuff: Wrote docs/EYES-SIZE-SWEEP-2026-12-22.md with blocks 26686435 (Ethereum mainnet, ethereum-rpc.publicnode.com, gas 0.432620787 gwei) and 535687040 (Arbitrum, arbitrum-one-rpc.publicnode.com, gas 0.020196 gwei), read 2026-12-22 06:08 AM PST; 60 live rows at $100/$500/$2,000/$10,000/$50,000 both directions for cbETH/WETH, cbBTC/WETH, WETH/USDC and WETH/USDC, WETH/USDT, ARB/WETH; all 60 OK and all 60 DOES NOT CLEAR; best size $100 on both chains and distance below floor; fee/slippage/gas dollar shares; linked from docs/INDEX.md; added CHANGELOG.md m288 entry."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T14:16:27Z",
-        "expires": "2026-12-22T18:16:27Z"
+        "at": "2026-12-22T14:20:18Z",
+        "expires": "2026-12-22T18:20:18Z"
       }
     }
   ]
