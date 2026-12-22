@@ -1769,6 +1769,23 @@
       "proof": "m271 table records none of the relay names set in the workspace env at 2026-12-22 01:38 PST"
     },
     {
+      "id": "sync-revieweddegradations-after-the-m270-univers",
+      "title": "Sync reviewedDegradations after the m270 universe commit",
+      "state": "done",
+      "opened": "2026-12-22T09:42:28Z",
+      "next": "none; strictness.json matches the code at 215 reviewed strict markers",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T09:42:34Z",
+          "note": "freebuff: Set reviewedDegradations from 216 to 215 in strictness.json to match the code after m270 removed one strict marker in scripts/universe.ts."
+        }
+      ],
+      "closed": "2026-12-22T09:42:34Z",
+      "proof": "strict-check passes at 215 reviewed degradations"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
