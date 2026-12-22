@@ -70,6 +70,7 @@ const CONTRACT_MIRRORS = new Set(['provider-math.test.ts']);
 const SCRIPT_GATES = new Set([
   'workflows-check.test.ts',
   'doc-constants.test.ts',
+  'doc-scripts.test.ts',
   'standards-hash.test.ts',
   'strict-check.test.ts',
   'freebuff-cli.test.ts',

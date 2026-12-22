@@ -1596,6 +1596,23 @@
       "proof": "24 new tests pass; check:error-ladders GATE_dropped=1 GATE_no-lesson=1 GATE_skipped=1 GATE_good=0; npm run verify exit 0"
     },
     {
+      "id": "m255-audit-npm-scripts-wire-gates-doc-script-che",
+      "title": "m255: audit npm scripts, wire gates, doc script check",
+      "state": "done",
+      "opened": "2026-12-22T02:27:56Z",
+      "next": "list scripts, orphans, and doc-named missing scripts; add check",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T02:45:17Z",
+          "note": "freebuff: Audited all npm scripts into verify-wired, orphaned and doc-named groups; wired check:swallowed-errors, check:proof-register and check:runbook-lock into verify; added check:doc-scripts gate on all docs with src/doc-scripts.mjs and tests/doc-scripts.test.ts; synced criticality, layout and integrity; full verify exit 0."
+        }
+      ],
+      "closed": "2026-12-22T02:45:17Z",
+      "proof": "red exit 1, green exit 0, verify exit 0, 2106 tests 2106 pass"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

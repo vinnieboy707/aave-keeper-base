@@ -829,6 +829,12 @@
       "gaps": "It reports presence only, never whether a saved value is valid."
     },
     {
+      "path": "scripts/doc-scripts-check.mjs",
+      "tier": 3,
+      "kind": "guard",
+      "role": "Fails when README.md, AGENTS.md or any Markdown file under docs/ names a script through `npm run` and package.json does not define it, including fenced code blocks and docs/ subdirectories; allows npm flags before the script name."
+    },
+    {
       "path": "scripts/doc-constants-check.mjs",
       "tier": 3,
       "kind": "tooling",
@@ -1725,6 +1731,12 @@
       "tier": 3,
       "kind": "code",
       "role": "One error path: build, write and read error rows against public.error_log with the public.cell_log fallback and one schema."
+    },
+    {
+      "path": "src/doc-scripts.mjs",
+      "tier": 3,
+      "kind": "module",
+      "role": "Pure rule for the doc script reference gate: finds every `npm run` or `npm run-script` reference whose script package.json does not define, allows npm flags before the script name and ignores prose where a closing backtick follows `npm run`."
     },
     {
       "path": "src/event-feed.ts",
@@ -3059,6 +3071,15 @@
       "role": "Pins the z-score states, the cost-gated verdict and the book signal's refusals.",
       "pins": [
         "src/dislocation.ts"
+      ]
+    },
+    {
+      "path": "tests/doc-scripts.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the doc script reference gate: a missing npm script in a line or fence fails, npm flags and defined scripts pass, the gate goes red on a fixture and green on the live docs, and the orphan gates and new gate are wired into package.json, verify, RUNBOOK and the test register.",
+      "pins": [
+        "src/doc-scripts.mjs"
       ]
     },
     {

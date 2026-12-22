@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-22 - npm script audit, orphan gates wired and doc script check (m255, spec version 36)
+
+spec-version: 36
+spec-sha256: 3491e7a6b2e9dd05d675b083791b3dda126db6e789882ba50b1c9d3ac36def74
+
+- **Orphan gates wired into verify.** `check:swallowed-errors`, `check:proof-register` and `check:runbook-lock` were defined but never run by `npm run verify`; they now run there. `check:posture` stays outside verify because it runs the gate set itself and writes `state/posture.json`; `check:queue-floor` and `solomon` need a Supabase key; `test:mutation` is a slow mutation run, not a verify gate.
+- **New doc gate.** `npm run check:doc-scripts` (`scripts/doc-scripts-check.mjs`) fails when a doc names a script through `npm run` and `package.json` does not define it, including fenced blocks and `docs/` subdirectories. `tests/doc-scripts.test.ts` proves it red on a missing name and green on the live docs.
+- **Scope.** Read-only audit and safe wiring only. No secret committed, no deploy and no money moved.
+
 ## 2026-12-22 - One error path, Solomon live and four severity ladders (m260, spec version 36)
 
 spec-version: 36

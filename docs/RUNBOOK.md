@@ -687,9 +687,10 @@ owner setup and test proof.
 ## Posture and swallowed errors
 
 - `npm run check:posture` runs every gate, records the peak score in `state/posture.json` and exits 1 on any drop.
-- `npm run check:swallowed-errors` fails on an empty catch or silent fallback with no action and no `strict:` reason.
-
-- `npm run check:proof-register` fails on a proof-register row with no source, a dead link, a stale quote or a DERIVED row with a quote.
+- `npm run check:swallowed-errors` fails on an empty catch or silent fallback with no action and no `strict:` reason; it runs inside `npm run verify`.
+- `npm run check:proof-register` fails on a proof-register row with no source, a dead link, a stale quote or a DERIVED row with a quote; it runs inside `npm run verify`.
+- `npm run check:runbook-lock` fails when a locked runbook section, count, token or passed gate drifts; it runs inside `npm run verify`.
+- `npm run check:doc-scripts` fails when a doc names a script that `package.json` does not define; it runs inside `npm run verify`.
 
 ## Scheduled jobs
 
