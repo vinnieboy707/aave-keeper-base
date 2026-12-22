@@ -11,6 +11,8 @@
  *
  * A failed leg read is a FAILED row with its reason. It has no gap, fee or net
  * value and prints FAILED in every numeric column: never a zero, never a guess.
+ * A pair with only one recorded venue is a SKIPPED row with the reason
+ * "needs two venues": it is not a loss, never a zero and never fails exit.
  */
 import type { ArbPair, ArbPairScanResult, ArbVenue } from './arbitrage.js';
 import { ARB_PAIRS } from './arbitrage.js';
@@ -137,8 +139,8 @@ export const ETHEREUM_EYES_PAIRS: readonly ArbPair[] = [
 
 /**
  * Ethereum venues the repo knows with no second recorded venue for that pair.
- * One venue cannot make a gap, so each is one FAILED row with the reason; no
- * gap is invented.
+ * One venue cannot make a gap, so each is one SKIPPED row with the reason
+ * "needs two venues"; no gap is invented.
  */
 export interface SingleVenueEntry {
   chain: string;
@@ -159,7 +161,7 @@ export const ETHEREUM_SINGLE_VENUES: readonly SingleVenueEntry[] = [
     venue: 'Uniswap V3 WETH/USDC 0.05%',
     pool: '0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640',
     feeBps: 5,
-    reason: 'only one WETH/USDC venue is recorded in the repo; no second recorded venue to quote a gap against',
+    reason: 'needs two venues',
     source: ETH_SOURCE,
   },
   {
@@ -169,7 +171,7 @@ export const ETHEREUM_SINGLE_VENUES: readonly SingleVenueEntry[] = [
     venue: 'Uniswap V3 EURC/USDC 0.05%',
     pool: '0x95DBB3C7546F22BCE375900AbFdd64a4E5bD73d6',
     feeBps: 5,
-    reason: 'only one EURC/USDC venue is recorded in the repo; no second recorded venue to quote a gap against',
+    reason: 'needs two venues',
     source: ETH_SOURCE,
   },
   {
@@ -179,7 +181,7 @@ export const ETHEREUM_SINGLE_VENUES: readonly SingleVenueEntry[] = [
     venue: 'Uniswap V3 AAVE/WETH 0.3%',
     pool: '0x5aB53EE1d50eeF2C1DD3d5402789cd27bB52c1bB',
     feeBps: 30,
-    reason: 'only one AAVE/WETH venue is recorded in the repo; no second recorded venue to quote a gap against',
+    reason: 'needs two venues',
     source: ETH_SOURCE,
   },
   {
@@ -189,7 +191,7 @@ export const ETHEREUM_SINGLE_VENUES: readonly SingleVenueEntry[] = [
     venue: 'Uniswap V3 tBTC/cbBTC 0.01%',
     pool: '0x17156Ad656A9Bf1cE4c917B702aE366D48c37428',
     feeBps: 1,
-    reason: 'only one tBTC/cbBTC venue is recorded in the repo; no second recorded venue to quote a gap against',
+    reason: 'needs two venues',
     source: ETH_SOURCE,
   },
   {
@@ -199,7 +201,7 @@ export const ETHEREUM_SINGLE_VENUES: readonly SingleVenueEntry[] = [
     venue: 'Uniswap V3 wstETH/WETH 0.01%',
     pool: '0x109830a1AAaD605BbF02a9dFA7B0B92EC2FB7dAa',
     feeBps: 1,
-    reason: 'only one wstETH/WETH venue is recorded in the repo; no second recorded venue to quote a gap against',
+    reason: 'needs two venues',
     source: ETH_SOURCE,
   },
   {
@@ -209,7 +211,7 @@ export const ETHEREUM_SINGLE_VENUES: readonly SingleVenueEntry[] = [
     venue: 'Uniswap V3 weETH/WETH 0.01%',
     pool: '0x202A6012894Ae5c288eA824cbc8A9bfb26A49b93',
     feeBps: 1,
-    reason: 'only one weETH/WETH venue is recorded in the repo; no second recorded venue to quote a gap against',
+    reason: 'needs two venues',
     source: ETH_SOURCE,
   },
 ];
@@ -218,8 +220,8 @@ export const ETHEREUM_SINGLE_VENUES: readonly SingleVenueEntry[] = [
 export const EYES_EVM_PAIRS: readonly ArbPair[] = [...ETHEREUM_EYES_PAIRS, ...ARB_PAIRS];
 
 export type EyesChain = 'ethereum' | 'base' | 'arbitrum' | 'solana';
-export type EyesStatus = 'OK' | 'FAILED';
-export type EyesVerdict = 'CLEARS' | 'DOES NOT CLEAR' | 'FAILED';
+export type EyesStatus = 'OK' | 'FAILED' | 'SKIPPED';
+export type EyesVerdict = 'CLEARS' | 'DOES NOT CLEAR' | 'FAILED' | 'SKIPPED';
 
 /** One row of the ranked table. An absent number on a FAILED row is intentional. */
 export interface EyesRow {
@@ -255,7 +257,7 @@ function chainNameOf(pair: ArbPair): EyesChain {
   return pair.chainName;
 }
 
-/** One FAILED row with no figures: used for a thrown read, a single venue or a missing SOL_RPC. */
+/** One FAILED row with no figures: used for a thrown read, a reverted quote or a missing SOL_RPC. */
 export function eyesFailedRow(input: {
   chain: EyesChain;
   chainId: number | string;
@@ -276,6 +278,31 @@ export function eyesFailedRow(input: {
     verdict: 'FAILED',
     reason: input.reason.startsWith('FAILED') ? input.reason : `FAILED: ${input.reason}`,
     ...(input.block === undefined ? {} : { block: input.block }),
+    readAtUtc: input.readAtUtc,
+    readAtLosAngeles: input.readAtLosAngeles,
+    source: input.source,
+  };
+}
+
+/** One SKIPPED row for a single-venue pair: no figures, not a loss, never zero. */
+function eyesSkippedRow(input: {
+  chain: EyesChain;
+  chainId: number | string;
+  route: string;
+  sizeProbed: string;
+  reason: string;
+  readAtUtc: string;
+  readAtLosAngeles: string;
+  source: string;
+}): EyesRow {
+  return {
+    chain: input.chain,
+    chainId: input.chainId,
+    route: input.route,
+    sizeProbed: input.sizeProbed,
+    status: 'SKIPPED',
+    verdict: 'SKIPPED',
+    reason: input.reason,
     readAtUtc: input.readAtUtc,
     readAtLosAngeles: input.readAtLosAngeles,
     source: input.source,
@@ -413,11 +440,12 @@ export function eyesRowFromSolana(scan: SolanaScanResult): EyesRow {
  */
 export function rankEyesRows(rows: readonly EyesRow[]): EyesRow[] {
   const rank = (row: EyesRow): number => (row.status === 'OK' && row.netUsd !== undefined ? row.netUsd : Number.NEGATIVE_INFINITY);
+  const group = (row: EyesRow): number => (row.status === 'OK' ? 0 : row.status === 'SKIPPED' ? 1 : 2);
   return [...rows].sort((a, b) => {
-    const aFailed = a.status === 'FAILED' ? 1 : 0;
-    const bFailed = b.status === 'FAILED' ? 1 : 0;
-    if (aFailed !== bFailed) return aFailed - bFailed;
-    if (aFailed === 0) {
+    const aGroup = group(a);
+    const bGroup = group(b);
+    if (aGroup !== bGroup) return aGroup - bGroup;
+    if (aGroup === 0) {
       const diff = rank(b) - rank(a);
       if (diff !== 0) return diff;
     }
@@ -425,14 +453,19 @@ export function rankEyesRows(rows: readonly EyesRow[]): EyesRow[] {
   });
 }
 
-function fmtUsd(value: number | null | undefined, note: string | undefined, failed: boolean): string {
-  if (failed) return 'FAILED';
+function fmtUsd(
+  value: number | null | undefined,
+  note: string | undefined,
+  status: EyesStatus,
+): string {
+  if (status === 'FAILED') return 'FAILED';
+  if (status === 'SKIPPED') return 'SKIPPED';
   if (value === null) return note ?? 'not applicable';
   if (value === undefined) return '—';
   return value.toFixed(8);
 }
 
-/** Render the one ranked table in plain text. FAILED rows show FAILED in every numeric column. */
+/** Render the one ranked table in plain text. FAILED and SKIPPED rows show that word in every numeric column, never zero. */
 export function formatEyesTable(rows: readonly EyesRow[]): string {
   const ranked = rankEyesRows(rows);
   const header = [
@@ -453,7 +486,7 @@ export function formatEyesTable(rows: readonly EyesRow[]): string {
   ];
   const lines = [header.join(' | ')];
   ranked.forEach((row, index) => {
-    const failed = row.status === 'FAILED';
+    const status = row.status;
     const note = row.reason ?? [row.swapFeeNote, row.flashFeeNote, row.l1FeeNote].filter((v): v is string => v !== undefined).join('; ');
     lines.push(
       [
@@ -461,14 +494,14 @@ export function formatEyesTable(rows: readonly EyesRow[]): string {
         row.chain,
         row.route,
         row.sizeProbed,
-        fmtUsd(row.gapUsd, undefined, failed),
-        fmtUsd(row.swapFeeUsd, row.swapFeeNote, failed),
-        fmtUsd(row.flashFeeUsd, row.flashFeeNote, failed),
-        fmtUsd(row.gasUsd, undefined, failed),
-        fmtUsd(row.l1FeeUsd, row.l1FeeNote, failed),
-        fmtUsd(row.slippageUsd, undefined, failed),
-        fmtUsd(row.netUsd, undefined, failed),
-        fmtUsd(row.floorUsd, undefined, failed),
+        fmtUsd(row.gapUsd, undefined, status),
+        fmtUsd(row.swapFeeUsd, row.swapFeeNote, status),
+        fmtUsd(row.flashFeeUsd, row.flashFeeNote, status),
+        fmtUsd(row.gasUsd, undefined, status),
+        fmtUsd(row.l1FeeUsd, row.l1FeeNote, status),
+        fmtUsd(row.slippageUsd, undefined, status),
+        fmtUsd(row.netUsd, undefined, status),
+        fmtUsd(row.floorUsd, undefined, status),
         row.verdict,
         note,
       ].join(' | '),
@@ -477,7 +510,7 @@ export function formatEyesTable(rows: readonly EyesRow[]): string {
   return lines.join('\n');
 }
 
-/** Exit 1 when any row FAILED or there are no rows; 0 only when every row was measured. */
+/** Exit 1 when any row FAILED or there are no rows; 0 when every row is OK or SKIPPED (a SKIPPED row is not a loss). */
 export function eyesExitCode(rows: readonly EyesRow[]): number {
   if (rows.length === 0) return 1;
   return rows.some((row) => row.status === 'FAILED') ? 1 : 0;
@@ -505,6 +538,50 @@ export interface EyesReport {
   exitCode: number;
   readAtUtc: string;
   readAtLosAngeles: string;
+}
+
+/**
+ * Retry failed quote rows once on a second host. A clean first pass is returned
+ * unchanged and no retry runs. A row that fails on both hosts is FAILED with
+ * the real revert reason and both host names; a row the second host measures
+ * OK replaces the failed first row.
+ */
+export async function eyesRowsAfterSecondHostRetry(input: {
+  primaryHost: string;
+  secondHost: string;
+  firstRows: readonly EyesRow[];
+  runSecond: () => Promise<EyesRow[]>;
+}): Promise<EyesRow[]> {
+  if (!input.firstRows.some((row) => row.status === 'FAILED')) return [...input.firstRows];
+  let secondRows: EyesRow[] = [];
+  let secondError: string | undefined;
+  try {
+    secondRows = await input.runSecond();
+  } catch (error) {
+    // strict: a thrown second-host retry is recorded as the second failure reason on each FAILED row
+    secondError = firstLine(error);
+  }
+  if (secondError === undefined && secondRows.length > 0 && !secondRows.some((row) => row.status === 'FAILED')) {
+    return secondRows;
+  }
+  return input.firstRows.map((row) => {
+    if (row.status !== 'FAILED') return row;
+    const retried = secondRows.find((candidate) => candidate.route === row.route);
+    if (retried !== undefined && retried.status !== 'FAILED') return retried;
+    const firstReason = (row.reason ?? 'quote failed').replace(/^FAILED:\s*/, '');
+    const secondReason = (retried?.reason ?? secondError ?? 'second host returned no row for this route').replace(/^FAILED:\s*/, '');
+    return eyesFailedRow({
+      chain: row.chain,
+      chainId: row.chainId,
+      route: row.route,
+      sizeProbed: row.sizeProbed,
+      reason: `quote failed on both hosts ${input.primaryHost} and ${input.secondHost}: ${firstReason}; retry on second host: ${secondReason}`,
+      ...(row.block === undefined ? {} : { block: row.block }),
+      readAtUtc: row.readAtUtc,
+      readAtLosAngeles: row.readAtLosAngeles,
+      source: `${row.source}; retry hosts ${input.primaryHost}, ${input.secondHost}`,
+    });
+  });
 }
 
 /**
@@ -541,7 +618,7 @@ export async function runEyesScan(input: EyesScanInput): Promise<EyesReport> {
   for (const single of input.singleVenues ?? []) {
     const stamp = dualTime(Date.now());
     rows.push(
-      eyesFailedRow({
+      eyesSkippedRow({
         chain: single.chain as EyesChain,
         chainId: single.chainId,
         route: single.route,

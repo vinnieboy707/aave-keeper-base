@@ -24,6 +24,7 @@ import {
   EYES_EVM_PAIRS,
   eyesExitCode,
   eyesRowFromSolana,
+  eyesRowsAfterSecondHostRetry,
   eyesRowsFromArbitrage,
   formatEyesTable,
   runEyesScan,
@@ -73,14 +74,26 @@ function rpcUrlFor(pair: ArbPair): string {
 
 const chainFor = (chainId: number) => (chainId === 8453 ? base : chainId === 42161 ? arbitrum : mainnet);
 
-async function scanEvmPair(pair: ArbPair, sizeUsd: number, slippageBps: number): Promise<EyesRow[]> {
-  const rpcUrl = rpcUrlFor(pair);
+/** Recorded public second hosts, used once only when a quote on the primary host fails. */
+const SECOND_HOSTS: Record<number, string> = {
+  1: 'https://eth.drpc.org',
+  8453: 'https://base.drpc.org',
+  42161: 'https://arbitrum-one-rpc.publicnode.com',
+};
+
+async function scanEvmPair(
+  pair: ArbPair,
+  sizeUsd: number,
+  slippageBps: number,
+  opts: { rpcUrl?: string; blockNumber?: bigint } = {},
+): Promise<EyesRow[]> {
+  const rpcUrl = opts.rpcUrl ?? rpcUrlFor(pair);
   const client = createPublicClient({
     chain: chainFor(pair.chainId),
     transport: http(rpcUrl, { timeout: 30_000, retryCount: 1 }),
   });
   const rpcHost = new URL(rpcUrl).host;
-  const blockNumber = await client.getBlockNumber();
+  const blockNumber = opts.blockNumber ?? (await client.getBlockNumber());
   const gasPriceWei = await client.getGasPrice();
   const [baseRaw, quoteRaw] = await Promise.all([
     client.readContract({ address: pair.oracle, abi: oracleAbi, functionName: 'getAssetPrice', args: [pair.base], blockNumber }),
@@ -137,12 +150,15 @@ async function scanEvmPair(pair: ArbPair, sizeUsd: number, slippageBps: number):
 }
 
 function formatReport(rows: readonly EyesRow[], report: { readAtLosAngeles: string; readAtUtc: string }): string {
+  const ok = rows.filter((row) => row.status === 'OK').length;
+  const skipped = rows.filter((row) => row.status === 'SKIPPED').length;
   const failed = rows.filter((row) => row.status === 'FAILED').length;
   const clears = rows.filter((row) => row.verdict === 'CLEARS').length;
+  const doesNotClear = rows.filter((row) => row.verdict === 'DOES NOT CLEAR').length;
   return [
     `=== eyes: every known venue on Ethereum, Base, Arbitrum and Solana · read ${report.readAtLosAngeles} (${report.readAtUtc}) · read-only ===`,
     formatEyesTable(rows),
-    `rows ${rows.length} · measured ${rows.length - failed} · FAILED ${failed} · CLEARS ${clears} · DOES NOT CLEAR ${rows.length - failed - clears}`,
+    `rows ${rows.length} · ok ${ok} · skipped ${skipped} · failed ${failed} · CLEARS ${clears} · DOES NOT CLEAR ${doesNotClear}`,
     'eyes scan read-only: nothing signed, nothing sent. No key value was printed.',
   ].join('\n');
 }
@@ -173,7 +189,27 @@ async function main(): Promise<void> {
     slippageBps,
     pairs,
     singleVenues,
-    scanPair: (pair, usd) => scanEvmPair(pair, usd, slippageBps),
+    scanPair: async (pair, usd) => {
+      const primaryUrl = rpcUrlFor(pair);
+      const first = await scanEvmPair(pair, usd, slippageBps, { rpcUrl: primaryUrl });
+      if (!first.some((row) => row.status === 'FAILED')) return first;
+      const secondUrl = SECOND_HOSTS[pair.chainId];
+      if (secondUrl === undefined) return first;
+      const primaryHost = new URL(primaryUrl).host;
+      const secondHost = new URL(secondUrl).host;
+      if (secondHost === primaryHost) return first;
+      const pinnedBlock = first.find((row) => row.block !== undefined)?.block;
+      return eyesRowsAfterSecondHostRetry({
+        primaryHost,
+        secondHost,
+        firstRows: first,
+        runSecond: () =>
+          scanEvmPair(pair, usd, slippageBps, {
+            rpcUrl: secondUrl,
+            ...(pinnedBlock === undefined ? {} : { blockNumber: BigInt(pinnedBlock) }),
+          }),
+      });
+    },
     ...(want('solana')
       ? {
           scanSolana: async (): Promise<EyesRow> => {
@@ -185,6 +221,8 @@ async function main(): Promise<void> {
   };
   const report = await runEyesScan(input);
   if (json) {
+    const ok = report.rows.filter((row) => row.status === 'OK').length;
+    const skipped = report.rows.filter((row) => row.status === 'SKIPPED').length;
     const failed = report.rows.filter((row) => row.status === 'FAILED').length;
     console.log(
       JSON.stringify(
@@ -194,8 +232,10 @@ async function main(): Promise<void> {
           rows: report.rows,
           ranked: report.ranked,
           exitCode: report.exitCode,
-          measured: report.rows.length - failed,
+          ok,
+          skipped,
           failed,
+          measured: ok,
           readAtUtc: report.readAtUtc,
           readAtLosAngeles: report.readAtLosAngeles,
         },

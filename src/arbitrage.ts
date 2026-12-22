@@ -260,6 +260,15 @@ export interface EvmQuoteEnv {
  * fee() and the venue's QuoterV2 at the pinned block; any failure or zero
  * amountOut is a FAILED quote with its reason, never a zero output.
  */
+/** First line of a quote error plus its revert detail, so a reverted quote keeps its reason. */
+function quoteErrorReason(err: unknown): string {
+  if (!(err instanceof Error)) return String(err);
+  const lines = err.message.split('\n').map((line) => line.trim()).filter((line) => line !== '');
+  const head = lines[0] ?? err.name;
+  const detail = lines.find((line) => line.startsWith('Details:')) ?? lines[1];
+  return detail === undefined || detail === head ? head : `${head} ${detail}`;
+}
+
 export function createEvmQuoteFn(env: EvmQuoteEnv): ArbQuoteFn {
   const paceMs = Math.max(0, env.paceMs ?? 250);
   const sleep = env.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
@@ -326,7 +335,7 @@ export function createEvmQuoteFn(env: EvmQuoteEnv): ArbQuoteFn {
         tokenIn,
         tokenOut,
         amountIn: legAmount.toString(),
-        reason: err instanceof Error ? (err.message.split('\n')[0] ?? err.name) : String(err),
+        reason: quoteErrorReason(err),
         source,
         readAtUtc: stamp.utc,
         readAtLosAngeles: stamp.losAngeles,

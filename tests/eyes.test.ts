@@ -25,6 +25,7 @@ import {
   eyesExitCode,
   eyesFailedRow,
   eyesRowFromSolana,
+  eyesRowsAfterSecondHostRetry,
   eyesRowsFromArbitrage,
   formatEyesTable,
   rankEyesRows,
@@ -275,7 +276,7 @@ test('the eyes pair set covers every venue the repo already knows on Ethereum, B
     assert.ok(quotedPools.has(pool) || singlePools.has(pool), `Ethereum venue ${pool} must be in the eyes set`);
   }
   for (const single of ETHEREUM_SINGLE_VENUES) {
-    assert.match(single.reason, /no second recorded venue/i);
+    assert.equal(single.reason, 'needs two venues');
   }
   for (const pair of ARB_PAIRS) {
     assert.ok(EYES_EVM_PAIRS.some((entry) => entry.id === pair.id), `${pair.id} must be in the eyes set`);
@@ -321,7 +322,7 @@ test('runEyesScan turns a thrown chain read into FAILED rows, keeps every other 
   assert.equal(report.exitCode, 1);
   assert.equal(report.status, 'FAILED');
   const failed = report.rows.filter((row) => row.status === 'FAILED');
-  assert.equal(failed.length, 4, 'two thrown arbitrum routes, one single-venue row and one Solana failure');
+  assert.equal(failed.length, 3, 'two thrown arbitrum routes and one Solana failure');
   for (const row of failed) {
     assert.equal(row.netUsd, undefined);
     assert.match(row.reason ?? '', /^FAILED: /);
@@ -329,7 +330,11 @@ test('runEyesScan turns a thrown chain read into FAILED rows, keeps every other 
   assert.ok(failed.some((row) => /SOL_RPC/.test(row.reason ?? '')));
   assert.ok(failed.some((row) => /RPC 503/.test(row.reason ?? '')));
   assert.ok(report.rows.some((row) => row.status === 'OK' && row.chain === 'base'));
+  const skipped = report.rows.filter((row) => row.status === 'SKIPPED');
+  assert.equal(skipped.length, 1, 'the single-venue row is SKIPPED, not FAILED');
+  assert.equal(skipped[0]?.reason, 'needs two venues');
   assert.equal(report.ranked[report.ranked.length - 1]?.status, 'FAILED');
+  assert.ok(report.ranked.findIndex((row) => row.status === 'SKIPPED') < report.ranked.findIndex((row) => row.status === 'FAILED'));
 
   const clean = await runEyesScan({
     pairs: [],
@@ -360,6 +365,70 @@ test('a chain reported OK with no block number is reported FAILED, never OK', as
   assert.equal(okReport.exitCode, 0);
   assert.equal(okReport.rows[0]?.status, 'OK');
   assert.equal(okReport.rows[0]?.block, '26686188');
+});
+
+test('a single-venue pair is SKIPPED with needs two venues and never FAILED or zero', async () => {
+  const single = ETHEREUM_SINGLE_VENUES[0]!;
+  const report = await runEyesScan({ pairs: [], singleVenues: [single], scanPair: async () => [] });
+  assert.equal(report.rows.length, 1);
+  const row = report.rows[0] as EyesRow;
+  assert.equal(row.status, 'SKIPPED');
+  assert.equal(row.verdict, 'SKIPPED');
+  assert.equal(row.reason, 'needs two venues');
+  assert.equal(row.netUsd, undefined);
+  assert.equal(row.gapUsd, undefined);
+  assert.equal(row.floorUsd, undefined);
+  assert.equal(report.exitCode, 0, 'a SKIPPED row is not a loss and must not fail exit');
+  assert.equal(report.status, 'OK');
+  assert.equal(eyesExitCode([row]), 0);
+  const line = formatEyesTable(report.rows).split('\n')[1] ?? '';
+  const cells = line.split(' | ');
+  for (const index of [4, 5, 6, 7, 8, 9, 10, 11]) {
+    assert.equal(cells[index], 'SKIPPED', `column ${index} must print SKIPPED for a single-venue row`);
+  }
+  assert.equal(line.includes('FAILED'), false, 'a single-venue row must not print FAILED');
+  assert.equal(line.includes('0.00000000'), false, 'a SKIPPED row must never print a zero');
+  assert.match(line, /needs two venues/);
+});
+
+test('a quote that reverts on both hosts is FAILED with the revert reason and both hosts named', async () => {
+  const first = eyesRowsFromArbitrage(
+    'ethereum',
+    1,
+    PAIR,
+    pairScan([failedRoute('a->b', 'leg 1 FAILED: The contract function "quoteExactInputSingle" reverted with the following reason: revert')]),
+    500,
+  );
+  let retries = 0;
+  const rows = await eyesRowsAfterSecondHostRetry({
+    primaryHost: 'ethereum-rpc.publicnode.com',
+    secondHost: 'eth.drpc.org',
+    firstRows: first,
+    runSecond: async () => {
+      retries += 1;
+      return eyesRowsFromArbitrage(
+        'ethereum',
+        1,
+        PAIR,
+        pairScan([failedRoute('a->b', 'leg 1 FAILED: The contract function "quoteExactInputSingle" reverted with the following reason: STF')]),
+        500,
+      );
+    },
+  });
+  assert.equal(retries, 1, 'the failed quote is retried once on the second host');
+  assert.equal(rows.length, 1);
+  const row = rows[0] as EyesRow;
+  assert.equal(row.status, 'FAILED');
+  assert.equal(row.verdict, 'FAILED');
+  assert.equal(row.netUsd, undefined);
+  assert.equal(row.gapUsd, undefined);
+  assert.match(row.reason ?? '', /reverted with the following reason/);
+  assert.match(row.reason ?? '', /STF/);
+  assert.match(row.reason ?? '', /ethereum-rpc\.publicnode\.com/);
+  assert.match(row.reason ?? '', /eth\.drpc\.org/);
+  assert.match(row.reason ?? '', /both hosts/);
+  assert.equal(eyesExitCode(rows), 1);
+  assert.match(formatEyesTable(rows).split('\n')[1] ?? '', /FAILED/);
 });
 
 test('the shared EVM quote callback reads fee and quote, paces calls, and fails with a reason on a bad quoter result', async () => {

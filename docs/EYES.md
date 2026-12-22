@@ -16,7 +16,7 @@ reason for that row, never a zero or a guess.
 - Shared EVM quote engine: `createEvmQuoteFn` in `src/arbitrage.ts` (also used
   by `npm run arb:scan`; there is no second EVM quote engine)
 - Solana quote: `scanSolanaQuote` in `src/solana.ts` (no second Solana quote)
-- Rule tests: `tests/eyes.test.ts` (8 tests)
+- Rule tests: `tests/eyes.test.ts` (10 tests)
 
 ## 1. Run it
 
@@ -74,6 +74,12 @@ pace from `src/solana.ts`.
   network fee upper bound is the gas column.
 - A `FAILED` row prints `FAILED` in every numeric column and the reason in the
   source column. It has no net, no floor and no verdict other than `FAILED`.
+- A single-venue pair is a `SKIPPED` row with the reason `needs two venues`. It
+  prints `SKIPPED` in every numeric column, is not a loss, never prints zero and
+  never makes the exit code 1.
+- A quote that fails on the primary host is retried once on the second recorded
+  host at the same block. If it fails on both, the row is `FAILED` with the
+  revert reason and both host names. Exit is 1 only for a `FAILED` row or no rows.
 
 ## 4. Rule tests and red then green proof
 
@@ -81,7 +87,7 @@ pace from `src/solana.ts`.
 were run one rule at a time: break the rule, run the focused test to see exit
 1, restore the source, run it again to see exit 0.
 
-All 8 tests were green at 2026-12-22 05:20 PST after the restores, and each
+All 10 tests were green at 2026-12-22 05:33 PST after the restores, and each
 broken copy was compared with `cmp` before the green run.
 
 | Rule | Test | Proof (red -> green) |
@@ -92,6 +98,8 @@ broken copy was compared with `cmp` before the green run.
 | Every recorded venue on all four chains is covered; shared quote code reused; no sign or send (Base and Arbitrum pairs removed) | `the eyes pair set covers every venue` | exit 1 -> exit 0 |
 | A thrown chain read becomes a FAILED row, other rows stay, exit 1 (catch rethrows) | `runEyesScan turns a thrown chain read into FAILED rows` | exit 1 -> exit 0 |
 | A chain reported OK with no block number is reported FAILED, never OK (block guard disabled) | `a chain reported OK with no block number is reported FAILED, never OK` | exit 1 -> exit 0 |
+| A single-venue pair is SKIPPED with `needs two venues`, never FAILED or zero (single row forced back to FAILED) | `a single-venue pair is SKIPPED with needs two venues and never FAILED or zero` | exit 1 -> exit 0 |
+| A quote that reverts on both hosts is FAILED with the revert reason and both hosts named (combined reason removed) | `a quote that reverts on both hosts is FAILED with the revert reason and both hosts named` | exit 1 -> exit 0 |
 | The shared EVM quote callback reads fee and quote, paces calls, fails with a reason on a bad quoter result (not broken; proof of call coverage) | `the shared EVM quote callback reads fee and quote` | covered, green exit 0 |
 | Docs, runbook and changelog name the scanner and its rules (index link broken) | `eyes docs, runbook and changelog name the scanner` | exit 1 -> exit 0 |
 
@@ -140,7 +148,32 @@ America/Los_Angeles. No chain showed a net above its profit floor.
 - Exact failure: `FAILED: solana missing_rpc: SOL_RPC is not set; set SOL_RPC to a Solana mainnet HTTP RPC URL in the project secrets or ~/.config/aave-keeper/secrets.env`
 - The one thing Chenzo must set: `SOL_RPC` to a Solana mainnet HTTP RPC URL (project secrets or `~/.config/aave-keeper/secrets.env`).
 
-## 7. Not covered
+## 7. m284 fix: single-venue SKIPPED and second-host retry
+
+### The 8 FAILED rows from the m282 mainnet run at block 26686188
+
+Six were single-venue rows that should never have been scored:
+`WETH/USDC 0.05%`, `EURC/USDC 0.05%`, `AAVE/WETH 0.3%`, `tBTC/cbBTC 0.01%`,
+`wstETH/WETH 0.01%` and `weETH/WETH 0.01%`. Each has one recorded venue, so no
+gap exists. They are now `SKIPPED` with the reason `needs two venues`.
+
+Two were real quote failures at block 26686188: the two directions of
+`ethereum:cbBTC/WETH 0.05%-1%` (1% pool), where `quoteExactInputSingle` reverted
+on the 1% pool venue. They are retried once on a second host and stay `FAILED`
+with the revert reason and both hosts named when the second try also reverts.
+
+### Fresh mainnet run after the fix
+
+- Command: `ETHEREUM_RPC_URL=https://ethereum-rpc.publicnode.com npm run eyes:scan -- --chain ethereum --json`
+- Exit code: `1`
+- Row counts: `ok 6`, `skipped 6`, `failed 2`
+- Blocks: `26686271` and `26686272` (fresh block; four pairs read at one pinned block each)
+- Hosts: primary `ethereum-rpc.publicnode.com`, retry host `eth.drpc.org`; read at `2026-12-22 05:35 AM PST` (`2026-12-22T13:35:10.200Z`)
+- Best net after all fees: `-4.32805359 USD`, route `ethereum:cbETH/WETH 0.01%-0.05% eth-uniswap-v3-cbeth-weth-100->eth-uniswap-v3-cbeth-weth-500`, size `$500`, floor `0.16711264 USD`, verdict `DOES NOT CLEAR`
+- No row showed net above its floor.
+- The 2 FAILED rows are the two directions of `ethereum:cbBTC/WETH 0.05%-1%` at block `26686272`. Each reason names both hosts and the revert reason: `Details: execution reverted: Unexpected error`.
+
+## 8. Not covered
 
 - No live run is stored in tests. A live Solana `npm run eyes:scan` needs
   `SOL_RPC`; the Solana row fails loudly without `SOL_RPC`.
