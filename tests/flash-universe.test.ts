@@ -191,3 +191,18 @@ test('a file written with an unknown field still loads, because the shape is exp
     rmSync(join(file, '..'), { recursive: true, force: true });
   }
 });
+
+test('the executable flash universe lists no uniswap-v4 provider and the discovery script emits none (audit gap modules-0389)', () => {
+  const kindSource = readFileSync(join(process.cwd(), 'src', 'flash-universe.ts'), 'utf8');
+  const kindBlock = kindSource.match(/export type FlashProviderKind =([\s\S]*?);/);
+  assert.ok(kindBlock, 'the FlashProviderKind type block must exist');
+  assert.ok(
+    !kindBlock[1]!.includes("'uniswap-v4'"),
+    'uniswap-v4 has no contract provider id, so it must not be an executable flash provider kind',
+  );
+  const scriptSource = readFileSync(join(process.cwd(), 'scripts', 'universe.ts'), 'utf8');
+  assert.ok(
+    !/kind:\s*'uniswap-v4'/.test(scriptSource),
+    'the universe discovery script must not emit a uniswap-v4 provider for the executable universe',
+  );
+});

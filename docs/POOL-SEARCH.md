@@ -18,15 +18,15 @@ each.
 | Balancer V2 Vault | `0xBA12222222228d8Ba445958a75a0704d566BF2C8` | 0 bps (`getFlashLoanFeePercentage` on the collector) | `balanceOf(token, vault)`: the Vault lends from its own balance |
 | Morpho Blue | `0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb` | 0 | `balanceOf(token, singleton)` |
 | Uniswap V3 pools | found by `getPool(tokenA, tokenB, fee)` | the pool fee (1/5/30/100 bps) | `balanceOf(token, pool)` |
-| Uniswap V4 PoolManager | `0x498581fF718922c3f8e6A244956aF099B2652b2b` | 0 (flash accounting) | `getSlot0(poolId)` to prove the pool exists, then `balanceOf(token, manager)` |
+| Uniswap V4 PoolManager (excluded, quote-only) | `0x498581fF718922c3f8e6A244956aF099B2652b2b` | 0 (flash accounting) | not in the executable universe: recorded as excluded because the contract has no V4 flash provider id |
 
 Two calls are worth naming because they answer questions the docs do not:
 Aave charges **5 bps**, not zero, and the Aave `flashLoan` multi-asset entry
 point shares the same premium as `flashLoanSimple`, so it is one provider with
-one fee. Uniswap V4 is only usable where an initialised pool exists for the pair;
-at the discovery block none did for the assets this keeper can be paid in, and
-`getSlot0` reverting is the proof, so V4 is recorded as excluded rather than
-assumed.
+one fee. Uniswap V4 is not an executable flash provider: the contract has no V4
+flash provider id (`contracts/FlashLiquidator.sol:741-751`), so the discovery
+script records the PoolManager as excluded and never emits a `uniswap-v4`
+provider entry. It stays quote-only until the contract gains such an id.
 
 Selection is deliberately plain: only providers that can lend the **whole amount**
 are candidates, ordered by fee and then by size. `chooseProvider` returns

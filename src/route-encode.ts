@@ -95,10 +95,9 @@ export function encodeExecuteRoute(route: ExecutableRoute): Hex {
 }
 
 /**
- * The contract's provider ids, keyed by the universe's kinds. Uniswap V4 is a
- * flash venue in the universe but not a provider id here: its flash accounting
- * has no entry point this contract can borrow from, so planning a V4 *loan* is a
- * named refusal rather than id 5.
+ * The contract's provider ids, keyed by the universe's kinds. Every executable
+ * kind maps to the contract's own id; an unknown kind has no id, and planning a
+ * loan for it is a named refusal.
  */
 export function providerIdForKind(kind: FlashProviderKind): number | undefined {
   if (kind === 'aave-v3') return PROVIDER.aave;
@@ -112,7 +111,7 @@ export function providerIdForKind(kind: FlashProviderKind): number | undefined {
   if (kind === 'equalizer') return PROVIDER.equalizer;
   if (kind === 'solo-margin') return PROVIDER.solo;
   if (kind === 'dss-flash') return PROVIDER.dssFlash;
-  // Uniswap V4 has flash accounting, not a standalone flash-loan entry point.
+  // An unknown kind has no contract provider id.
   return undefined;
 }
 

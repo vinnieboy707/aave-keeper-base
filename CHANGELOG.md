@@ -12,6 +12,7 @@ It stays the place for that detail; this file lists releases.
 ## [Unreleased]
 
 ### Fixed
+- m270 removed `uniswap-v4` from the executable flash universe (`src/flash-universe.ts`, `scripts/universe.ts`): the V4 PoolManager is recorded as excluded/quote-only because the contract has no V4 flash provider id. Guarded by `tests/flash-universe.test.ts` (audit gaps `modules-0389` and `flash-lenders-0024`); with the 10 bps fee fallback, provider kinds match contract provider ids 1-11.
 - m270 priced an unmeasured Balancer flash fee at `DEFAULT_MAX_FLASH_FEE_BPS` (10 bps) in `src/loan-source.ts` instead of 0 bps, guarded by `tests/loan-source.test.ts` (audit gap `modules-0416`).
 - m270 linked ten more docs from `docs/INDEX.md` (`skills/`, `standards/`, `superpowers/specs/`, `verification/`), closing inventory gaps 64-73 (`documentation-0213` to `documentation-0222`), each guarded by a test in `tests/doc-constants.test.ts`; open gaps fall from 66 to 56 of 103. Detail in `docs/CHANGELOG.md`.
 - m266 closed ten cheapest codebase-inventory gaps (`documentation-0203` to `documentation-0212`): ten docs under `docs/research/` and `docs/skills/` are now linked from `docs/INDEX.md`, each guarded by a test in `tests/doc-constants.test.ts`; open gaps fall from 76 to 66 of 103. Detail in `docs/CHANGELOG.md`.

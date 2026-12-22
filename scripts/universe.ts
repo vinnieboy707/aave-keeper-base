@@ -17,17 +17,18 @@
  *   intersected with what the Vault actually holds; the size is its balance. Fee
  *   from the collector's `getFlashLoanFeePercentage()`.
  * - **Morpho Blue** — a singleton that lends what it holds; same balance rule.
- * - **Uniswap V3 / V4** — a pool, or the V4 singleton, can flash what it holds.
- *   The candidate set is every pair among the discovered assets at the factory's
- *   fee tiers: `getPool` on the factory, `getSlot0` on the manager. No address
- *   is hand-written.
+ * - **Uniswap V3** — a pool can flash what it holds. The candidate set is every
+ *   pair among the discovered assets at the factory's fee tiers: `getPool` on
+ *   the factory. No address is hand-written. V4 is not in the executable
+ *   universe: the contract has no V4 flash provider id, so the manager is
+ *   recorded as excluded rather than listed.
  *
  * A provider that was looked for and is not usable is written to `excluded` with
  * the reason, so "not listed" is never ambiguous.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { createPublicClient, encodeAbiParameters, http, keccak256, parseAbi, zeroAddress, type Address } from 'viem';
+import { createPublicClient, http, parseAbi, zeroAddress, type Address } from 'viem';
 import { base } from 'viem/chains';
 import {
   UNIVERSE_PATH,
@@ -44,7 +45,6 @@ const BALANCER_VAULT: Address = '0xBA12222222228d8Ba445958a75a0704d566BF2C8';
 const BALANCER_COLLECTOR: Address = '0xce88686553686DA562CE7Cea497CE749DA109f9F';
 const MORPHO_BLUE: Address = '0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb';
 const UNISWAP_V3_FACTORY: Address = '0x33128a8fC17869897dcE68Ed026d694621f6FDfD';
-const UNISWAP_V4_MANAGER: Address = '0x498581fF718922c3f8e6A244956aF099B2652b2b';
 const COMPOUND_COMET: Address = '0x9c4ec768c28520B50860ea7a15bd7213a9fF58bf';
 const EULER_EWETH: Address = '0xC64FD6138f980a5587412dAC75E04363046aE32E';
 const EULER_EUSDC: Address = '0xffaabc0bfbcec0355129e7653c6f1923ec533b66';
@@ -70,6 +70,11 @@ const PROBES: { name: string; address?: Address; note?: string }[] = [
     note: 'Ethereum-only; the address holds no code on Base',
   },
   { name: 'Fluid (Base)', note: 'no verified Base deployment of the lending contract at a flash-loan facade' },
+  {
+    name: 'Uniswap V4 PoolManager',
+    address: '0x498581fF718922c3f8e6A244956aF099B2652b2b',
+    note: 'no V4 flash provider id in the contract; quote-only until one exists',
+  },
 ];
 
 const erc20 = parseAbi([
@@ -85,13 +90,11 @@ const aaveAbi = parseAbi([
 ]);
 const collectorAbi = parseAbi(['function getFlashLoanFeePercentage() view returns (uint256)']);
 const v3Factory = parseAbi(['function getPool(address,address,uint24) view returns (address)']);
-const v4Manager = parseAbi(['function getSlot0(bytes32) view returns (uint160,int24,uint24,uint24)']);
 const cometAbi = parseAbi(['function baseToken() view returns (address)']);
 const eulerAbi = parseAbi(['function asset() view returns (address)', 'function hookConfig() view returns (address,uint256)']);
 const v2FactoryAbi = parseAbi(['function getPair(address,address) view returns (address)']);
 
 const FEES = [100, 500, 3000, 10000] as const;
-const TICK_SPACING: Record<number, number> = { 100: 1, 500: 10, 3000: 60, 10000: 200 };
 
 interface TokenMeta {
   address: Address;
@@ -310,73 +313,6 @@ async function uniswapV3Providers(metas: Map<string, TokenMeta>): Promise<FlashP
   return providers;
 }
 
-function v4PoolId(token0: Address, token1: Address, fee: number, tickSpacing: number): `0x${string}` {
-  // keccak256(abi.encode(PoolKey)), computed so the manager is asked whether the
-  // pool exists rather than being told a list of ids.
-  return keccak256(
-    encodeAbiParameters(
-      [{ type: 'address' }, { type: 'address' }, { type: 'uint24' }, { type: 'int24' }, { type: 'address' }],
-      [token0, token1, fee, tickSpacing, zeroAddress],
-    ),
-  );
-}
-
-async function uniswapV4Provider(metas: Map<string, TokenMeta>): Promise<{ provider?: FlashProvider; excluded?: ExcludedProvider }> {
-  const list = [...metas.values()];
-  const held = new Map<string, TokenMeta>();
-  let initialised = 0;
-  for (let i = 0; i < list.length; i += 1) {
-    for (let j = i + 1; j < list.length; j += 1) {
-      const a = list[i];
-      const b = list[j];
-      if (a === undefined || b === undefined) continue;
-      const [token0, token1] = a.address < b.address ? [a, b] : [b, a];
-      for (const fee of FEES) {
-        const id = v4PoolId(token0.address, token1.address, fee, TICK_SPACING[fee] ?? 60);
-        const slot0 = await client
-          .readContract({ address: UNISWAP_V4_MANAGER, abi: v4Manager, functionName: 'getSlot0', args: [id] })
-          .catch(() => undefined); // strict: a missing pool id means no initialised V4 pool for these assets
-        if (slot0 === undefined) continue;
-        initialised += 1;
-        held.set(a.address.toLowerCase(), a);
-        held.set(b.address.toLowerCase(), b);
-      }
-    }
-  }
-  if (initialised === 0) {
-    return {
-      excluded: { name: 'Uniswap V4 PoolManager', address: UNISWAP_V4_MANAGER, reason: 'no initialised pool found for the discovered asset pairs' },
-    };
-  }
-
-  const assets: FlashAssetOffer[] = [];
-  for (const token of held.values()) {
-    const balance = await balanceOf(token.address, UNISWAP_V4_MANAGER);
-    if (balance > 0n) {
-      assets.push({ address: token.address, symbol: token.symbol, decimals: token.decimals, availableWei: balance });
-    }
-  }
-  if (assets.length === 0) {
-    return {
-      excluded: { name: 'Uniswap V4 PoolManager', address: UNISWAP_V4_MANAGER, reason: 'initialised pools exist but the manager holds none of the assets' },
-    };
-  }
-  return {
-    provider: {
-      kind: 'uniswap-v4',
-      name: 'Uniswap V4 PoolManager (unlock)',
-      address: UNISWAP_V4_MANAGER,
-      feeBps: 0,
-      proof: {
-        call: `getSlot0(poolId) per pair × fee tier; balanceOf on ${UNISWAP_V4_MANAGER}`,
-        result: `${initialised} initialised pool sides, ${assets.length} assets held; flash accounting charges no fee of its own`,
-      },
-      assets,
-      sizeNote: 'ERC20 balance of the PoolManager; liquidity is unlocked and repaid in the same transaction',
-    },
-  };
-}
-
 async function compoundProvider(metas: Map<string, TokenMeta>): Promise<{ provider?: FlashProvider; excluded?: ExcludedProvider }> {
   const code = await client.getCode({ address: COMPOUND_COMET }).catch((error: unknown) => {
     console.warn(`universe: Compound V3 Comet code read failed: ${error instanceof Error ? error.message : String(error)}`);
@@ -535,7 +471,6 @@ async function main(): Promise<void> {
   const balancer = await balancerProvider(metas);
   const morpho = await morphoProvider(metas);
   const v3 = await uniswapV3Providers(metas);
-  const v4 = await uniswapV4Provider(metas);
   const v2 = await uniswapV2Providers(metas);
   const compound = await compoundProvider(metas);
   const euler = await eulerProviders(metas);
@@ -557,7 +492,6 @@ async function main(): Promise<void> {
   }
   if (balancer.excluded !== undefined) excluded.push(balancer.excluded);
   if (morpho.excluded !== undefined) excluded.push(morpho.excluded);
-  if (v4.excluded !== undefined) excluded.push(v4.excluded);
   if (compound.excluded !== undefined) excluded.push(compound.excluded);
   excluded.push(...euler.excluded);
 
@@ -565,7 +499,6 @@ async function main(): Promise<void> {
   if (balancer.provider !== undefined) providers.push(balancer.provider);
   if (morpho.provider !== undefined) providers.push(morpho.provider);
   providers.push(...v3);
-  if (v4.provider !== undefined) providers.push(v4.provider);
   providers.push(...v2);
   if (compound.provider !== undefined) providers.push(compound.provider);
   providers.push(...euler.providers);

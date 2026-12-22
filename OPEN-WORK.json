@@ -1730,7 +1730,7 @@
       "title": "Close next 13 no-Chenzo audit gaps (m270)",
       "state": "done",
       "opened": "2026-12-22T09:34:19Z",
-      "next": "Remove uniswap-v4 from the executable flash universe and close gaps 77 and 51",
+      "next": "Run npm test and npm run verify on the final tree, then record check exit codes and commit refs",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -1741,6 +1741,10 @@
         {
           "at": "2026-12-22T09:37:04Z",
           "note": "freebuff: Changed src/loan-source.ts liveLoanSources so an unmeasured Balancer fee falls back to DEFAULT_MAX_FLASH_FEE_BPS (10) instead of 0; added the modules-0416 guard test and updated three market tests to pass a measured 0 bps explicitly; gap row 79 CLOSED, open 55 of 103."
+        },
+        {
+          "at": "2026-12-22T09:40:19Z",
+          "note": "freebuff: Removed uniswap-v4 from FlashProviderKind and the discovery script, recorded the V4 PoolManager as excluded/quote-only, updated route-encode comments and tests, POOL-SEARCH doc, and added the modules-0389 guard test; marked gaps 77 and 51 CLOSED, open 53 of 103; added the m270 closure doc."
         }
       ],
       "estimateMin": 45,

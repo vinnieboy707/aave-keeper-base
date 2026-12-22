@@ -108,14 +108,14 @@ test('every RouteExecutor provider id is mapped, including the zero-fee families
   assert.equal(providerIdForKind('equalizer'), 9);
   assert.equal(providerIdForKind('solo-margin'), 10);
   assert.equal(providerIdForKind('dss-flash'), 11);
-  assert.equal(providerIdForKind('uniswap-v4'), undefined);
+  assert.equal(providerIdForKind('not-a-provider' as never), undefined);
 });
 
 test('a flash venue with no provider id is refused by name instead of encoded', () => {
   assert.throws(
     () =>
       singleLegRoute({
-        providerKind: 'uniswap-v4',
+        providerKind: 'not-a-provider' as never,
         asset: routeFromFixture().asset,
         amount: 1n,
         tokenIn: routeFromFixture().asset,

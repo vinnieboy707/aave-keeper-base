@@ -30,7 +30,7 @@ describe('the money path', () => {
     const morpho = providerIdForKind('morpho-blue');
     for (const id of [aave, balancer, morpho]) assert.equal(typeof id, 'number');
     assert.equal(new Set([aave, balancer, morpho]).size, 3, 'no two providers share an id');
-    assert.equal(providerIdForKind('uniswap-v4'), undefined, 'the encoder has no V4 provider id');
+    assert.equal(providerIdForKind('not-a-provider' as never), undefined, 'an unknown kind maps to no provider id');
   });
 
   it('keeps result order and never runs more than the limit at once', async () => {

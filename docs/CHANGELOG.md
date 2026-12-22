@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-22 - Uniswap V4 dropped from the executable flash universe (m270, gaps 77 and 51, spec version 36)
+
+spec-version: 36
+spec-sha256: 3491e7a6b2e9dd05d675b083791b3dda126db6e789882ba50b1c9d3ac36def74
+
+- **Fix.** Removed `uniswap-v4` from `FlashProviderKind` in `src/flash-universe.ts` and removed the V4 discovery code from `scripts/universe.ts`; the V4 PoolManager is now recorded as an excluded, quote-only probe because the contract has no V4 flash provider id. Updated `src/route-encode.ts`, `tests/route-encode.test.ts`, `tests/debt.test.ts` and `docs/POOL-SEARCH.md`. With gap 79, the executable provider kinds now match the contract provider ids 1-11 (gap 51).
+- **Tests.** New test `the executable flash universe lists no uniswap-v4 provider and the discovery script emits none (audit gap modules-0389)` in `tests/flash-universe.test.ts`. Red proof: before the edit, exit 1 (1 fail); after, exit 0 (1 pass). Focused tests (flash-universe, route-encode, debt, loan-source) exit 0 (49 pass); `npm run typecheck` exit 0.
+- **Gap file.** Marks rows 77 and 51 CLOSED with their tests and commit; open gaps 55 to 53 of 103. No deploy, no secret, no money moved.
+
 ## 2026-12-22 - Unmeasured Balancer fee priced at the 10 bps stop (m270, gap 79, spec version 36)
 
 spec-version: 36

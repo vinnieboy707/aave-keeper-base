@@ -27,7 +27,6 @@ export type FlashProviderKind =
   | 'balancer-v2'
   | 'morpho-blue'
   | 'uniswap-v3'
-  | 'uniswap-v4'
   | 'compound-v3'
   | 'euler-v2'
   | 'spark'
