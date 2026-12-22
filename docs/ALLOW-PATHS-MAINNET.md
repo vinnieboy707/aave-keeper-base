@@ -25,7 +25,9 @@ lives on Chenzo's phone.
    plus the m185 mainnet-only `weETH → WETH, 0.05%` entry) names its symbols;
    the chain read supplies the addresses. A symbol with no mainnet reserve is
    dropped with its reason, and a fee tier with no live Uniswap V3 pool is
-   dropped with its reason.
+   dropped with its reason. A token read that fails prints `FAILED <token> —
+   <reason>` for every failure, then the step exits 1 before any key read or
+   send. No partial path list is sent.
 6. **The pending set.** `allowedPath(keccak256(path))` is read for every path.
    A path already allowed is not sent again.
 7. **The key.** From `OWNER_KEY`, then the owner keystore
@@ -118,7 +120,8 @@ keeper allow-paths --confirm
 | `but OWNER_ADDRESS is …` | The key and the configured owner disagree | Set `OWNER_ADDRESS` or use the right key |
 | `holds N wei, but M wei of estimated gas` | The owner cannot pay at the pinned `maxFeePerGas` | Fund the owner |
 | `fee estimate failed` or `balance read failed` | The fee or balance read did not answer | Fix the RPC and re-run; nothing was signed |
-| `has no code on this chain` | A reserve address answered no code | A failed read; nothing is sent |
+| `has no code on this chain` | A reserve address answered no code | A failed read; the step exits 1 and nothing is signed or sent |
+| `N path check(s) FAILED` | One or more token reads failed while building the paths | Fix the RPC or the token and re-run; the step exits 1 before any key read or send |
 | `no live Uniswap V3 pool` | The fee tier does not exist | The path is dropped, not sent |
 | `N of M path(s) are still refused` | The chain did not take the send | Read the line above and re-run |
 

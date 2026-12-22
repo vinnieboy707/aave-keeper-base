@@ -792,7 +792,7 @@
       "path": "scripts/allow-paths.ts",
       "tier": 3,
       "kind": "tooling",
-      "role": "Owner-only step for Base or chain 1: picks the chain from CHAIN_ID, builds the chain's path list from the pool's own reserves and live Uniswap pools, refuses a token with no code, a key that is not owner(), a failed or missing fee estimate, a failed balance read, a balance below the gas priced at maxFeePerGas, then sends setPathAllowed for each pending path with the pinned maxFeePerGas and maxPriorityFeePerGas and reads every path back. Prints the gas, the cost in ETH and USD, and each dropped path with its reason.",
+      "role": "Owner-only step for Base or chain 1: picks the chain from CHAIN_ID, builds the chain's path list from the pool's own reserves and live Uniswap pools, refuses a token with no code, exits 1 before any key read or send when any path check failed, refuses a key that is not owner(), a failed or missing fee estimate, a failed balance read, a balance below the gas priced at maxFeePerGas, then sends setPathAllowed for each pending path with the pinned maxFeePerGas and maxPriorityFeePerGas and reads every path back. Prints the gas, the cost in ETH and USD, and each dropped path with its reason.",
       "gaps": "The sends need the owner key where it runs, and the key is never in the command. Re-run after any path is added to SWAP_PATHS."
     },
     {
@@ -2986,7 +2986,7 @@
       "path": "tests/allow-paths.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "One test per refusal in the allowlist step: wrong chain, key not the owner, key disagreeing with OWNER_ADDRESS, balance below the gas estimate, a reserve with no code or decimals, a Base-only symbol dropped, a fee tier with no pool, a two-hop path with one dead hop, the read back one short, and that the script uses no hardcoded chain.",
+      "role": "One test per refusal in the allowlist step: wrong chain, key not the owner, key disagreeing with OWNER_ADDRESS, balance below the gas estimate, a reserve with no code or decimals, a Base-only symbol dropped, a fee tier with no pool, a two-hop path with one dead hop, the read back one short, that the script uses no hardcoded chain, and a fake-RPC proof that a failed path check exits 1 with no key read and no send while an empty failure list exits 0.",
       "pins": [
         "src/allow-paths.ts"
       ],

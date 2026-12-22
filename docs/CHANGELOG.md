@@ -9,6 +9,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
 
+## 2026-12-22 - allow-paths fails closed on any path check failure (m306, spec version 38)
+
+spec-version: 38
+spec-sha256: 2e5ae880b0f2b6357763f28a7016a21f1604797f79df9a8d75cd423ef5686f8e
+
+- **What changed.** `scripts/allow-paths.ts` now exits 1 when `built.failures` is not empty. The new `pathFailuresRefusal` in `src/allow-paths.ts` returns one refusal naming every failed path token and reason; the script prints every failure as `FAILED <token> — <reason>` and throws before any key read, estimate or send. The clean-case text is unchanged. `tests/allow-paths.test.ts` runs the script against a local fake JSON-RPC: a failed path check exits 1 with no key and no transaction, an empty failure list exits 0 with `on-chain readback: 2/2 paths allowed`, and a missing `--confirm` sends nothing even with the owner key and pending paths (the `--confirm` and `DRY_RUN=true` guard stays). `src/gap-watch.ts` keeps `gapWatchNetClearsFloor` internal so the m305 dead-export gate is green; `data/stats.json` unit files 214, declared 2361; `docs/ALLOW-PATHS-MAINNET.md`, criticality, api map, MAP and integrity maps updated. No money path, key, deploy, contract or signing code changed.
+- **Proof.** Red run before the fix: `node --import tsx --test tests/allow-paths.test.ts` exit 1, `AssertionError [ERR_ASSERTION]: expected exit 1, got 0` with `FAILED BAD — ... no code on this chain` in the output; the no-key test also failed with `allow-paths failed: no terminal for a hidden prompt`. Red run for the empty-failure test with a temporary clean-path mutation (`if (built.failures.length === 0) throw ...`): `node --import tsx --test --test-name-pattern "exits 0 when built.failures is empty" tests/allow-paths.test.ts` exit 1, `AssertionError [ERR_ASSERTION]: expected exit 0, got 1`. Restored code: focused file exit 0 (28 tests, 28 pass, 0 fail). The failing-path test runs with `--confirm`, no `OWNER_KEY` and the fake RPC, and asserts no `eth_sendRawTransaction`, `eth_estimateGas` or `eth_getBalance` call and no signer line. Missing `--confirm` with the owner key and pending paths sends nothing and the read back refuses with exit 1.
+- **Gate.** `npm run lint` exit 0; `npm test` exit 0 (2441 pass, 0 fail, 0 skipped); `npm run verify` result is recorded in the m306 handoff entry and OPEN-WORK.json.
+
 ## 2026-12-22 - Hourly crossing watch schedule and history append guards (m303, spec version 38)
 
 spec-version: 38

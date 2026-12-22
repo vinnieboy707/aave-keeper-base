@@ -2269,8 +2269,8 @@
     },
     {
       "path": "src/allow-paths.ts",
-      "sha256": "8095a1b6edfd9688ac2b51254463a47c60804cc25fcb3de7d8d07ce9ea6b0eb5",
-      "lines": 295,
+      "sha256": "90576bc8c60c3815faada9e85c3d78775327f81413fe9365150d97b34b97e1ea",
+      "lines": 307,
       "imports": [
         {
           "local": "Address",
@@ -2658,8 +2658,36 @@
         },
         {
           "module": "src/allow-paths.ts",
+          "name": "pathFailuresRefusal",
+          "line": 291,
+          "params": [
+            {
+              "name": "failures",
+              "type": "readonly { symbol: string; reason: string }[]",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "join",
+            "map"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/allow-paths.ts"
+          ]
+        },
+        {
+          "module": "src/allow-paths.ts",
           "name": "readBackRefusal",
-          "line": 288,
+          "line": 300,
           "params": [
             {
               "name": "input",
@@ -11333,8 +11361,8 @@
     },
     {
       "path": "src/gap-watch.ts",
-      "sha256": "bccae6853acb3045b08581f5606f151a18e27bb87bae83a00e1536e001acdaad",
-      "lines": 337,
+      "sha256": "603bae21898a62c820cb826029202b60f7f48dc1c94189fe047ca5c1d9fc304a",
+      "lines": 342,
       "imports": [
         {
           "local": "dualTime",
@@ -11382,7 +11410,7 @@
         {
           "module": "src/gap-watch.ts",
           "name": "gapWatchIsClear",
-          "line": 164,
+          "line": 169,
           "params": [
             {
               "name": "row",
@@ -11394,6 +11422,7 @@
           "returnKeys": [],
           "complete": false,
           "calls": [
+            "gapWatchNetClearsFloor",
             "isFinite",
             "trim"
           ],
@@ -11408,7 +11437,7 @@
         {
           "module": "src/gap-watch.ts",
           "name": "gapWatchAlertLine",
-          "line": 179,
+          "line": 184,
           "params": [
             {
               "name": "row",
@@ -11434,7 +11463,7 @@
         {
           "module": "src/gap-watch.ts",
           "name": "gapWatchAlertLines",
-          "line": 184,
+          "line": 189,
           "params": [
             {
               "name": "rows",
@@ -11462,7 +11491,7 @@
         {
           "module": "src/gap-watch.ts",
           "name": "gapWatchExitCode",
-          "line": 194,
+          "line": 199,
           "params": [
             {
               "name": "rows",
@@ -11490,7 +11519,7 @@
         {
           "module": "src/gap-watch.ts",
           "name": "gapWatchRateLimitError",
-          "line": 201,
+          "line": 206,
           "params": [
             {
               "name": "reason",
@@ -11517,7 +11546,7 @@
         {
           "module": "src/gap-watch.ts",
           "name": "createGapWatchHostScheduler",
-          "line": 238,
+          "line": 243,
           "params": [
             {
               "name": "input",
@@ -11555,7 +11584,7 @@
         {
           "module": "src/gap-watch.ts",
           "name": "gapWatchBestByChain",
-          "line": 289,
+          "line": 294,
           "params": [
             {
               "name": "rows",
@@ -11585,7 +11614,7 @@
         {
           "module": "src/gap-watch.ts",
           "name": "gapWatchLastState",
-          "line": 315,
+          "line": 320,
           "params": [
             {
               "name": "input",
@@ -35311,8 +35340,8 @@
     },
     {
       "path": "scripts/allow-paths.ts",
-      "sha256": "6f209b1140aa8b58e4827929bfbe3b16b73062a53de12e24db4a31124068d728",
-      "lines": 286,
+      "sha256": "b200d35d946579b8672de1e15145a8b67281d141c0c3242a64d5c7d7261bbd72",
+      "lines": 292,
       "imports": [
         {
           "local": "createPublicClient",
@@ -35402,6 +35431,11 @@
         {
           "local": "ownerSpendRefusal",
           "imported": "ownerSpendRefusal",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "pathFailuresRefusal",
+          "imported": "pathFailuresRefusal",
           "from": "../src/allow-paths.js"
         },
         {
