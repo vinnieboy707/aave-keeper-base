@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 209 |
-| Exported functions | 762 |
-| Calls mapped | 3460 |
-| Tested by a call | 761 |
+| Modules | 211 |
+| Exported functions | 770 |
+| Calls mapped | 3527 |
+| Tested by a call | 769 |
 | Untested | 1 |
 
 ## What the map records
@@ -440,18 +440,19 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `chainEntries` | 246 | none | readonly ChainEntry[] (partial) | none | `assertChecksummedEntry` | yes |
-| `chainEntry` | 251 | `chainId: number` | ChainEntry (partial) | none | `assertChecksummedEntry`, `find`, `join`, `map` | yes |
-| `checksumRefusal` | 268 | `entry: ChainEntry` | string \| undefined (partial) | none | `getAddress` | yes |
-| `assertChecksummedEntry` | 284 | `entry: ChainEntry` | void (partial) | none | `checksumRefusal` | yes |
-| `zeroEntryFields` | 289 | `entry: ChainEntry` | string[] (partial) | none | `filter`, `toLowerCase` | yes |
-| `deployEntryRefusal` | 298 | `entry: ChainEntry` | string \| undefined (partial) | none | `toLowerCase` | yes |
-| `chainIdRefusal` | 308 | `rpcChainId: number`, `requestedChainId: number` | string \| undefined (partial) | none | none | yes |
-| `deployerRefusal` | 321 | `signer: Address`, `deployerAddress: Address | undefined` | string \| undefined (partial) | none | `toLowerCase` | yes |
-| `contractSignerRefusal` | 340 | `signer: Address`, `code: Hex | undefined` | string \| undefined (partial) | none | none | yes |
-| `zeroAddressRefusal` | 346 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry` | string \| undefined (partial) | none | `filter`, `toLowerCase` | yes |
-| `constructorRefusal` | 359 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry`, `ownerAddress: Address | undefined`, `operatorAddress: Address | undefined`, `expectedBps: bigint` | string \| undefined (partial) | none | `String`, `toLowerCase` | yes |
-| `gasFloorRefusal` | 405 | `input: {
+| `solanaChainEntry` | 282 | none | NonEvmChainEntry (partial) | none | none | yes |
+| `chainEntries` | 298 | none | readonly ChainEntry[] (partial) | none | `assertChecksummedEntry` | yes |
+| `chainEntry` | 303 | `chainId: number` | ChainEntry (partial) | none | `assertChecksummedEntry`, `find`, `join`, `map` | yes |
+| `checksumRefusal` | 320 | `entry: ChainEntry` | string \| undefined (partial) | none | `getAddress` | yes |
+| `assertChecksummedEntry` | 336 | `entry: ChainEntry` | void (partial) | none | `checksumRefusal` | yes |
+| `zeroEntryFields` | 341 | `entry: ChainEntry` | string[] (partial) | none | `filter`, `toLowerCase` | yes |
+| `deployEntryRefusal` | 350 | `entry: ChainEntry` | string \| undefined (partial) | none | `toLowerCase` | yes |
+| `chainIdRefusal` | 360 | `rpcChainId: number`, `requestedChainId: number` | string \| undefined (partial) | none | none | yes |
+| `deployerRefusal` | 373 | `signer: Address`, `deployerAddress: Address | undefined` | string \| undefined (partial) | none | `toLowerCase` | yes |
+| `contractSignerRefusal` | 392 | `signer: Address`, `code: Hex | undefined` | string \| undefined (partial) | none | none | yes |
+| `zeroAddressRefusal` | 398 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry` | string \| undefined (partial) | none | `filter`, `toLowerCase` | yes |
+| `constructorRefusal` | 411 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry`, `ownerAddress: Address | undefined`, `operatorAddress: Address | undefined`, `expectedBps: bigint` | string \| undefined (partial) | none | `String`, `toLowerCase` | yes |
+| `gasFloorRefusal` | 457 | `input: {
   signer: Address;
   signerBalanceWei: bigint;
   owner: Address;
@@ -460,16 +461,16 @@
   floorWei: bigint;
   chainName: string;
 }` | string \| undefined (partial) | none | `formatEth` | yes |
-| `contractChainRefusal` | 432 | `address: Address`, `chainId: number` | string \| undefined (partial) | none | `find`, `toLowerCase` | yes |
-| `operatorRefusal` | 457 | `input: {
+| `contractChainRefusal` | 484 | `address: Address`, `chainId: number` | string \| undefined (partial) | none | `find`, `toLowerCase` | yes |
+| `operatorRefusal` | 509 | `input: {
   signer: Address;
   /** `operator()` read from the contract, never the configured value. */
   contractOperator: Address;
   contract: Address;
   chainName: string;
 }` | string \| undefined (partial) | none | `toLowerCase` | yes |
-| `deployRefusals` | 499 | `input: DeployGuardInput` | string[] (partial) | none | `chainIdRefusal`, `constructorRefusal`, `contractSignerRefusal`, `deployEntryRefusal`, `deployerRefusal`, `gasFloorRefusal`, `push`, `zeroAddressRefusal` | yes |
-| `verifyChainEntry` | 544 | `client: PublicClient`, `entry: ChainEntry` | Promise<ChainCheck[]> (partial) | none | `Number`, `all`, `forEach`, `getChainId`, `getCode`, `map`, `readContract`, `same`, `some`, `toLowerCase` | yes |
+| `deployRefusals` | 551 | `input: DeployGuardInput` | string[] (partial) | none | `chainIdRefusal`, `constructorRefusal`, `contractSignerRefusal`, `deployEntryRefusal`, `deployerRefusal`, `gasFloorRefusal`, `push`, `zeroAddressRefusal` | yes |
+| `verifyChainEntry` | 596 | `client: PublicClient`, `entry: ChainEntry` | Promise<ChainCheck[]> (partial) | none | `Number`, `all`, `forEach`, `getChainId`, `getCode`, `map`, `readContract`, `same`, `some`, `toLowerCase` | yes |
 
 ## `src/clock.ts`
 
@@ -1628,6 +1629,18 @@
 | `peakUsd` | 102 | `gasUsd: number`, `marginBps: number` | number (partial) | none | `isFinite` | yes |
 | `sizeTrade` | 113 | `input: { limits: SizeLimits; costs: SizeCosts }` | SizeVerdict · keys: `binding`, `debtUsd`, `marginBps`, `netUsd`, `ok`, `reason` | none | `String`, `depthLimitUsd`, `isFinite`, `profitFloorVerdict`, `slice`, `usd` | yes |
 | `sizeRefusalLine` | 211 | `symbol: string`, `verdict: SizeVerdict` | string \| undefined (partial) | none | none | yes |
+
+## `src/solana.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `solanaRpcConfig` | 80 | `env: NodeJS.ProcessEnv` (optional) | { rpcUrl: string } · keys: `rpcUrl` | none | `trim` | yes |
+| `jupiterOrderQuote` | 188 | `input: JupiterQuoteInput` | Promise<SolanaQuoteResult> (partial) · keys: `feeBps`, `inAmount`, `inputMint`, `legs`, `ok`, `outAmount`, `outputMint`, `priceImpactPct`, `readAtLosAngeles`, `readAtUtc`, `router`, `source`, `status` | none | `BigInt`, `String`, `doFetch`, `dualTime`, `fail`, `firstLine`, `isArray`, `isFinite`, `json`, `max`, `now`, `parseQuoteLegs`, `setTimeout`, `sleep`, `stringify`, `test`, `toString`, `trim` | yes |
+| `solanaRpcCall` | 281 | `input: SolanaRpcCallInput` | Promise<unknown> (partial) | none | `String`, `abort`, `clearTimeout`, `doFetch`, `firstLine`, `isArray`, `json`, `max`, `setTimeout`, `stringify` | yes |
+| `readSolanaContext` | 339 | `rpcUrl: string`, `deps: { fetchImpl?: typeof fetch }` (optional) | Promise<SolanaRpcContext> · keys: `genesisHash`, `health`, `prioritizationFees`, `readAtLosAngeles`, `readAtUtc`, `slot`, `source` | none | `String`, `dualTime`, `floor`, `hostOf`, `isArray`, `isFinite`, `isInteger`, `max`, `min`, `now`, `push`, `solanaRpcCall`, `sort`, `stringify` | yes |
+| `solanaNetworkFee` | 435 | `context: SolanaRpcContext` | SolanaNetworkFee · keys: `baseFeeLamports`, `bound`, `maxMicroLamportsPerCu`, `priorityFeeLamports`, `samples`, `slots`, `source`, `totalLamports` | none | `BigInt`, `toString` | yes |
+| `computeSolanaNet` | 493 | `input: SolanaNetInput` | SolanaNetResult · keys: `amountInUsd`, `gapUsd`, `leg1OutUsd`, `leg2OutUsd`, `netUsd`, `networkFeeUsd`, `slippageUsd` | none | `Number`, `String`, `isFinite`, `nonNegativeAtomic`, `positiveAtomic`, `round8` | yes |
+| `scanSolanaQuote` | 561 | `input: SolanaScanInput` | Promise<SolanaScanResult> (partial) · keys: `floor`, `floorCleared`, `floorUsd`, `net`, `networkFee`, `networkFeeUsd`, `quotes`, `readAtLosAngeles`, `readAtUtc`, `reason`, `rpc`, `solUsd`, `status`, `verdict` | none | `Number`, `String`, `computeSolanaNet`, `dualTime`, `failed`, `firstLine`, `isFinite`, `jupiterOrderQuote`, `now`, `profitFloorVerdict`, `readSolanaContext`, `round8`, `solanaNetworkFee`, `solanaRpcConfig`, `stamp`, `toString` | yes |
 
 ## `src/spec.ts`
 

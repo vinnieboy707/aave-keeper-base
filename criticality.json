@@ -4867,6 +4867,35 @@
       "kind": "data",
       "role": "Committed m265 address provenance for npm run check:stats. Every one of the 31,742 Ethereum addresses found in docs/, data/, README.md and AGENTS.md maps to [chain_id, kind, code_bytes, what] from a real eth_getCode read at a pinned block on chain 1 (26,684,262), Base (73,661,290) or Arbitrum One (535,594,742), read 2026-12-21 22:52-22:57 PST with the RPC host and method; reads holds chain id, block hash, block time, UTC and California read time, host and method; known_non_wallet holds 15 synthetic/example/non-wallet marks with a reason.",
       "gaps": "One pinned block per chain; eth_getCode proves code presence and length, not verified source; bulk scan addresses are wallet or contract from code presence and tagged from the scan file that names them."
+    },
+    {
+      "path": "scripts/solana-scan.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only Solana SOL/USDC scan CLI (npm run sol:scan): requires SOL_RPC, reads a keyless Jupiter Swap V2 quote and Solana RPC health, genesis hash, slot and priority fees, prints route legs, quoted fees, the network fee upper bound, net and CLEARS or DOES NOT CLEAR; never signs, sends or prints the SOL_RPC value.",
+      "harm": "A printed RPC secret or a false CLEARS verdict; the script is read-only, makes GET/POST read calls only, and prints the RPC host only.",
+      "tested": "tests/solana.test.ts spawns the CLI without SOL_RPC and proves exit 1 with SOL_RPC named, FAILED and no net JSON; the scan is covered through src/solana.ts.",
+      "gaps": "Not spawned against a live Solana RPC in tests; a live run needs SOL_RPC."
+    },
+    {
+      "path": "src/solana.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Read-only Solana stage: SOL_RPC requirement, keyless Jupiter Swap V2 quote, Solana RPC context read, network fee upper bound, net formula and the shared gas + $0.01 floor verdict. Never signs or sends.",
+      "harm": "A guessed fee, a silent failed quote, a zero on a failed read, a route called profitable without clearing the floor, or a printed SOL_RPC value.",
+      "tested": "tests/solana.test.ts: chain entry/config and EVM unchanged, SOL_RPC loud refusal and CLI exit 1, Jupiter v2 quote legs and pacing, FAILED on quote error, RPC context and genesis refusal, network fee upper bound, net formula, DOES NOT CLEAR and CLEARS verdicts, no sign/send.",
+      "gaps": "Read-only: no Solana lending market, program, position reader or execution path. HTTP shapes are proven with a fake fetch plus one recorded live no-key read at 2026-12-22 02:31:21 PST."
+    },
+    {
+      "path": "tests/solana.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Offline tests for the Solana read-only stage: chain entry/config and EVM unchanged, SOL_RPC loud refusal, Jupiter v2 quote and FAILED, RPC context and network fee, net and floor verdicts, no sign/send.",
+      "pins": [
+        "src/solana.ts",
+        "src/chains.ts",
+        "src/arbitrage.ts"
+      ]
     }
   ]
 }

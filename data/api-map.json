@@ -1577,6 +1577,7 @@
             "src/phone-finish.ts",
             "src/rpc-pool.ts",
             "src/signer.ts",
+            "src/solana.ts",
             "src/sweep.ts",
             "src/timeline.ts"
           ]
@@ -5617,8 +5618,8 @@
     },
     {
       "path": "src/chains.ts",
-      "sha256": "aba2e889d5082e811f67e22e6192c63407f6e07c8f2eea12934c2a47fbafdb00",
-      "lines": 713,
+      "sha256": "e3449f6a4a60beab0eb06b4df2c5faea32c8c2f5658f858a3a4b2919cb48ed71",
+      "lines": 765,
       "imports": [
         {
           "local": "getAddress",
@@ -5689,8 +5690,25 @@
       "functions": [
         {
           "module": "src/chains.ts",
+          "name": "solanaChainEntry",
+          "line": 282,
+          "params": [],
+          "returns": "NonEvmChainEntry",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/chains.ts",
           "name": "chainEntries",
-          "line": 246,
+          "line": 298,
           "params": [],
           "returns": "readonly ChainEntry[]",
           "returnKeys": [],
@@ -5712,7 +5730,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainEntry",
-          "line": 251,
+          "line": 303,
           "params": [
             {
               "name": "chainId",
@@ -5770,7 +5788,7 @@
         {
           "module": "src/chains.ts",
           "name": "checksumRefusal",
-          "line": 268,
+          "line": 320,
           "params": [
             {
               "name": "entry",
@@ -5795,7 +5813,7 @@
         {
           "module": "src/chains.ts",
           "name": "assertChecksummedEntry",
-          "line": 284,
+          "line": 336,
           "params": [
             {
               "name": "entry",
@@ -5820,7 +5838,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroEntryFields",
-          "line": 289,
+          "line": 341,
           "params": [
             {
               "name": "entry",
@@ -5846,7 +5864,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployEntryRefusal",
-          "line": 298,
+          "line": 350,
           "params": [
             {
               "name": "entry",
@@ -5874,7 +5892,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainIdRefusal",
-          "line": 308,
+          "line": 360,
           "params": [
             {
               "name": "rpcChainId",
@@ -5904,7 +5922,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployerRefusal",
-          "line": 321,
+          "line": 373,
           "params": [
             {
               "name": "signer",
@@ -5936,7 +5954,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractSignerRefusal",
-          "line": 340,
+          "line": 392,
           "params": [
             {
               "name": "signer",
@@ -5966,7 +5984,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroAddressRefusal",
-          "line": 346,
+          "line": 398,
           "params": [
             {
               "name": "args",
@@ -5997,7 +6015,7 @@
         {
           "module": "src/chains.ts",
           "name": "constructorRefusal",
-          "line": 359,
+          "line": 411,
           "params": [
             {
               "name": "args",
@@ -6043,7 +6061,7 @@
         {
           "module": "src/chains.ts",
           "name": "gasFloorRefusal",
-          "line": 405,
+          "line": 457,
           "params": [
             {
               "name": "input",
@@ -6068,7 +6086,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractChainRefusal",
-          "line": 432,
+          "line": 484,
           "params": [
             {
               "name": "address",
@@ -6101,7 +6119,7 @@
         {
           "module": "src/chains.ts",
           "name": "operatorRefusal",
-          "line": 457,
+          "line": 509,
           "params": [
             {
               "name": "input",
@@ -6128,7 +6146,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployRefusals",
-          "line": 499,
+          "line": 551,
           "params": [
             {
               "name": "input",
@@ -6162,7 +6180,7 @@
         {
           "module": "src/chains.ts",
           "name": "verifyChainEntry",
-          "line": 544,
+          "line": 596,
           "params": [
             {
               "name": "client",
@@ -6290,7 +6308,8 @@
             "src/arbitrage.ts",
             "src/keeper.ts",
             "src/logger.ts",
-            "src/replay-loop.ts"
+            "src/replay-loop.ts",
+            "src/solana.ts"
           ]
         }
       ]
@@ -13565,6 +13584,7 @@
             "scripts/serve.ts",
             "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts",
+            "scripts/solana-scan.ts",
             "scripts/spec-check.ts",
             "scripts/status.ts",
             "scripts/supabase-sync.ts",
@@ -16663,7 +16683,8 @@
             "src/hot-list.ts",
             "src/keeper.ts",
             "src/oneinch.ts",
-            "src/replay-loop.ts"
+            "src/replay-loop.ts",
+            "src/solana.ts"
           ]
         },
         {
@@ -23677,7 +23698,8 @@
             "src/market.ts",
             "src/policy.ts",
             "src/replay.ts",
-            "src/sizing.ts"
+            "src/sizing.ts",
+            "src/solana.ts"
           ]
         }
       ]
@@ -27603,6 +27625,7 @@
             "scripts/finish-mainnet.ts",
             "scripts/keeper-command.ts",
             "scripts/oneinch.ts",
+            "scripts/solana-scan.ts",
             "scripts/status.ts",
             "scripts/verify-contract.ts",
             "src/config.ts"
@@ -28979,6 +29002,356 @@
           "refusals": [],
           "callers": [
             "src/market.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/solana.ts",
+      "sha256": "625569171101d4f8acb3d388d7beed2e064fdc9893ab1b11c3095802131a51dc",
+      "lines": 665,
+      "imports": [
+        {
+          "local": "dualTime",
+          "imported": "dualTime",
+          "from": "./clock.js"
+        },
+        {
+          "local": "SOLANA_CHAIN",
+          "imported": "SOLANA_CHAIN",
+          "from": "./chains.js"
+        },
+        {
+          "local": "DEFAULT_MIN_PROFIT_OVER_GAS_USD",
+          "imported": "DEFAULT_MIN_PROFIT_OVER_GAS_USD",
+          "from": "./profit-floor.js"
+        },
+        {
+          "local": "profitFloorVerdict",
+          "imported": "profitFloorVerdict",
+          "from": "./profit-floor.js"
+        },
+        {
+          "local": "ProfitFloorVerdict",
+          "imported": "ProfitFloorVerdict",
+          "from": "./profit-floor.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/solana.ts",
+          "name": "solanaRpcConfig",
+          "line": 80,
+          "params": [
+            {
+              "name": "env",
+              "type": "NodeJS.ProcessEnv",
+              "optional": true,
+              "default": "process.env"
+            }
+          ],
+          "returns": "{ rpcUrl: string }",
+          "returnKeys": [
+            "rpcUrl"
+          ],
+          "complete": true,
+          "calls": [
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "bad_input",
+            "missing_rpc"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/solana.ts",
+          "name": "jupiterOrderQuote",
+          "line": 188,
+          "params": [
+            {
+              "name": "input",
+              "type": "JupiterQuoteInput",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<SolanaQuoteResult>",
+          "returnKeys": [
+            "feeBps",
+            "inAmount",
+            "inputMint",
+            "legs",
+            "ok",
+            "outAmount",
+            "outputMint",
+            "priceImpactPct",
+            "readAtLosAngeles",
+            "readAtUtc",
+            "router",
+            "source",
+            "status"
+          ],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "String",
+            "doFetch",
+            "dualTime",
+            "fail",
+            "firstLine",
+            "isArray",
+            "isFinite",
+            "json",
+            "max",
+            "now",
+            "parseQuoteLegs",
+            "setTimeout",
+            "sleep",
+            "stringify",
+            "test",
+            "toString",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "bad_input"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/solana.ts",
+          "name": "solanaRpcCall",
+          "line": 281,
+          "params": [
+            {
+              "name": "input",
+              "type": "SolanaRpcCallInput",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<unknown>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "abort",
+            "clearTimeout",
+            "doFetch",
+            "firstLine",
+            "isArray",
+            "json",
+            "max",
+            "setTimeout",
+            "stringify"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "bad_body",
+            "network",
+            "rpc_error"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/solana.ts",
+          "name": "readSolanaContext",
+          "line": 339,
+          "params": [
+            {
+              "name": "rpcUrl",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "deps",
+              "type": "{ fetchImpl?: typeof fetch }",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "Promise<SolanaRpcContext>",
+          "returnKeys": [
+            "genesisHash",
+            "health",
+            "prioritizationFees",
+            "readAtLosAngeles",
+            "readAtUtc",
+            "slot",
+            "source"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "dualTime",
+            "floor",
+            "hostOf",
+            "isArray",
+            "isFinite",
+            "isInteger",
+            "max",
+            "min",
+            "now",
+            "push",
+            "solanaRpcCall",
+            "sort",
+            "stringify"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "bad_body",
+            "rpc_error"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/solana.ts",
+          "name": "solanaNetworkFee",
+          "line": 435,
+          "params": [
+            {
+              "name": "context",
+              "type": "SolanaRpcContext",
+              "optional": false
+            }
+          ],
+          "returns": "SolanaNetworkFee",
+          "returnKeys": [
+            "baseFeeLamports",
+            "bound",
+            "maxMicroLamportsPerCu",
+            "priorityFeeLamports",
+            "samples",
+            "slots",
+            "source",
+            "totalLamports"
+          ],
+          "complete": true,
+          "calls": [
+            "BigInt",
+            "toString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/solana.ts",
+          "name": "computeSolanaNet",
+          "line": 493,
+          "params": [
+            {
+              "name": "input",
+              "type": "SolanaNetInput",
+              "optional": false
+            }
+          ],
+          "returns": "SolanaNetResult",
+          "returnKeys": [
+            "amountInUsd",
+            "gapUsd",
+            "leg1OutUsd",
+            "leg2OutUsd",
+            "netUsd",
+            "networkFeeUsd",
+            "slippageUsd"
+          ],
+          "complete": true,
+          "calls": [
+            "Number",
+            "String",
+            "isFinite",
+            "nonNegativeAtomic",
+            "positiveAtomic",
+            "round8"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "bad_input"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/solana.ts",
+          "name": "scanSolanaQuote",
+          "line": 561,
+          "params": [
+            {
+              "name": "input",
+              "type": "SolanaScanInput",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<SolanaScanResult>",
+          "returnKeys": [
+            "floor",
+            "floorCleared",
+            "floorUsd",
+            "net",
+            "networkFee",
+            "networkFeeUsd",
+            "quotes",
+            "readAtLosAngeles",
+            "readAtUtc",
+            "reason",
+            "rpc",
+            "solUsd",
+            "status",
+            "verdict"
+          ],
+          "complete": false,
+          "calls": [
+            "Number",
+            "String",
+            "computeSolanaNet",
+            "dualTime",
+            "failed",
+            "firstLine",
+            "isFinite",
+            "jupiterOrderQuote",
+            "now",
+            "profitFloorVerdict",
+            "readSolanaContext",
+            "round8",
+            "solanaNetworkFee",
+            "solanaRpcConfig",
+            "stamp",
+            "toString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "bad_input"
+          ],
+          "callers": [
+            "scripts/solana-scan.ts"
           ]
         }
       ]
@@ -31179,6 +31552,7 @@
             "src/keeper.ts",
             "src/readiness.ts",
             "src/roll.ts",
+            "src/solana.ts",
             "src/telemetry.ts",
             "src/tip-shelf.ts"
           ]
@@ -31239,7 +31613,9 @@
           "refusals": [],
           "callers": [
             "scripts/headstart.ts",
-            "scripts/watch.ts"
+            "scripts/solana-scan.ts",
+            "scripts/watch.ts",
+            "src/solana.ts"
           ]
         }
       ]
@@ -39410,6 +39786,44 @@
           "local": "resolveOwnerSigner",
           "imported": "resolveOwnerSigner",
           "from": "../src/signer.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/solana-scan.ts",
+      "sha256": "5cb139e7b0aa8a7774a84f804bfba04d976941bcb172e8fce8af240a9bf4f545",
+      "lines": 138,
+      "imports": [
+        {
+          "local": "loadEnvLayers",
+          "imported": "loadEnvLayers",
+          "from": "../src/secrets.js"
+        },
+        {
+          "local": "SOLANA_CHAIN",
+          "imported": "SOLANA_CHAIN",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "JUPITER_MIN_INTERVAL_MS",
+          "imported": "JUPITER_MIN_INTERVAL_MS",
+          "from": "../src/solana.js"
+        },
+        {
+          "local": "SolanaError",
+          "imported": "SolanaError",
+          "from": "../src/solana.js"
+        },
+        {
+          "local": "scanSolanaQuote",
+          "imported": "scanSolanaQuote",
+          "from": "../src/solana.js"
+        },
+        {
+          "local": "SolanaScanResult",
+          "imported": "SolanaScanResult",
+          "from": "../src/solana.js"
         }
       ],
       "functions": []
