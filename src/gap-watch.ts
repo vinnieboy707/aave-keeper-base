@@ -161,7 +161,7 @@ export function gapWatchRowsFromEyes(input: {
 }
 
 /** The one clear rule: net must be strictly above the floor. At equal, after any slippage the trade earns nothing. */
-export function gapWatchNetClearsFloor(netUsd: number, floorUsd: number): boolean {
+function gapWatchNetClearsFloor(netUsd: number, floorUsd: number): boolean {
   return netUsd > floorUsd;
 }
 
