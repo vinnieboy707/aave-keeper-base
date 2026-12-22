@@ -52,6 +52,8 @@ confirms the Worker env names `SUPABASE_URL` and a Supabase service key, plus
 `RELAY_TOKEN` for the live proof call. The fault record is in
 [docs/ERROR-LADDERS.md](ERROR-LADDERS.md#m262-live-relay-faults-and-fixes).
 
+m268 deploy readiness (read time: 2026-12-22 01:05 PST; source: `vinnieboy707/honeycomb-mcp-server` `relay-worker/src/index.js`, `relay-worker/README.md`): the route is wired and tested; this check did not deploy. The short deploy steps and exact secret names are in that repo's `relay-worker/README.md` under "Deploy steps for GET /errors (m268)": Worker env needs `SUPABASE_URL`, a Supabase service key and `RELAY_TOKEN`; project Secrets need `CLOUDFLARE_API_TOKEN` and the account id name this repo calls `CLOUDFLARE_ACC_ID`. No aave sender posts to `/errors`; `src/webhook.ts` posts keeper events to `/keeper` and fails loudly when its env pair is unset or half set.
+
 ## Routes in this tree
 
 ### Cloud Brain (`cloud-brain/src/worker.ts`)

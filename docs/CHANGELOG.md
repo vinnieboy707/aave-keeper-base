@@ -8,6 +8,16 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-22 - Relay /errors readiness check and deploy steps (m268, spec version 36)
+
+spec-version: 36
+spec-sha256: 3491e7a6b2e9dd05d675b083791b3dda126db6e789882ba50b1c9d3ac36def74
+
+- **Sender check.** No sender in this repo posts to the relay `GET /errors` route; it is read-only (GET only). Errors reach `public.error_log` (fallback `public.cell_log`) through `src/error-log.mjs` `writeError`. The keeper relay sender `src/webhook.ts` posts keeper events to `/keeper` with `Authorization: Bearer <KEEPER_WEBHOOK_TOKEN>`; a half set env pair throws at startup and an unset pair logs a warning and returns `unconfigured`, never a silent skip.
+- **Deploy steps.** The short deploy steps and exact secret names live in `vinnieboy707/honeycomb-mcp-server` `relay-worker/README.md` under "Deploy steps for GET /errors (m268)". The route is wired in `relay-worker/src/index.js` with `RELAY_TOKEN` only and the `public.error_log` read. No deploy was run.
+- **Tests.** `tests/errors-route.test.ts` checks the no-sender rule, the loud failure text and the m268 doc row. Read time: 2026-12-22 01:05 PST. Source: `src/webhook.ts`, `src/error-log.mjs`, `tests/webhook.test.ts`.
+- **No deploy, no secret, no money moved.** Documentation and test edits only.
+
 ## 2026-12-22 - Owner onboarding page: every task that needs Chenzo on one offline page (m269, spec version 36)
 
 spec-version: 36

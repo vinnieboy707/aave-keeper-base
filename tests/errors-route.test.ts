@@ -143,6 +143,33 @@ describe('relay errors route', () => {
     assert.match(doc, /2026-12-21 19:03:49 PST/);
   });
 
+  it('confirms no aave sender posts to /errors and the keeper relay sender fails loudly', () => {
+    const sources = ['src/webhook.ts', 'src/error-log.mjs', 'src/keeper.ts', 'src/index.ts'];
+    for (const file of sources) {
+      const text = readFileSync(file, 'utf8');
+      assert.equal(/['"`][^'"`]*\/errors\b/.test(text), false, `${file} must not call the read-only relay /errors route`);
+    }
+    const webhook = readFileSync('src/webhook.ts', 'utf8');
+    assert.match(webhook, /env\.KEEPER_WEBHOOK_URL/);
+    assert.match(webhook, /env\.KEEPER_WEBHOOK_TOKEN/);
+    assert.match(webhook, /authorization: `Bearer \$\{config\.token\}`/);
+    assert.match(webhook, /must be set together; refusing to run with a half-configured webhook/);
+    assert.match(webhook, /webhook not configured: .*set KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN/);
+    assert.match(webhook, /refuse\('unconfigured'/);
+    const errorLog = readFileSync('src/error-log.mjs', 'utf8');
+    assert.match(errorLog, /export async function writeError/);
+    assert.match(errorLog, /rest\/v1\/\$\{table\}/);
+  });
+
+  it('documents the m268 sender check with source and California read time', () => {
+    const doc = readFileSync('docs/ERROR-LADDERS.md', 'utf8');
+    assert.match(doc, /m268: no sender in aave-keeper-base posts to `GET \/errors`/);
+    assert.match(doc, /KEEPER_WEBHOOK_URL/);
+    assert.match(doc, /KEEPER_WEBHOOK_TOKEN/);
+    assert.match(doc, /2026-12-22 01:05 PST/);
+    assert.match(doc, /src\/webhook\.ts/);
+  });
+
   it('documents the m256 token split with source and California read time', () => {
     const doc = readFileSync('docs/CLOUDFLARE.md', 'utf8');
     assert.match(doc, /Token split \(m256\)/);
