@@ -2660,6 +2660,31 @@
       "proof": "Red: old text AssertionError; green: /tmp/m298-green.log 1 pass 0 fail"
     },
     {
+      "id": "m299-gap-monitor-alert-net-floor-guard-test",
+      "title": "m299: gap monitor alert net-floor guard test",
+      "state": "done",
+      "opened": "2026-12-22T16:16:23Z",
+      "next": "None; m299 is complete and pushed.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T16:16:40Z",
+          "note": "freebuff: Claimed m299: verify the GAP CLEARS alert net-floor check and add an offline red/green guard test."
+        },
+        {
+          "at": "2026-12-22T16:46:11Z",
+          "note": "freebuff: Added offline test 'the GAP CLEARS alert fires only when net clears the floor' to tests/gap-watch.test.ts: alerts at and above the floor, stays silent below the floor even when the raw verdict says CLEARS."
+        },
+        {
+          "at": "2026-12-22T17:00:41Z",
+          "note": "freebuff: Recorded the m299 net-floor alert red/green proof in docs/GAP-WATCH.md and CHANGELOG.md, updated criticality.json coverage and data/stats.json declared unit tests to 2350 after rebasing onto m300, and closed m299."
+        }
+      ],
+      "closed": "2026-12-22T17:00:41Z",
+      "proof": "The GAP CLEARS alert net-floor check exists at src/gap-watch.ts:164-176 (gapWatchIsClear, row.netUsd >= row.floorUsd at line 174) and gapWatchAlertLine at line 179 calls it. tests/gap-watch.test.ts has a fifth offline test, the GAP CLEARS alert fires only when net clears the floor: alerts at and above the floor, stays silent below the floor even when the verdict says CLEARS. Red proof with row.netUsd >= row.floorUsd replaced by true: focused test exit 1, AssertionError [ERR_ASSERTION]: net below the floor must not be a clear (true !== false); source restored with cmp 0, focused test exit 0. No network request in the test; live 60 s sampling and 429 backoff defaults unchanged; no money path, key, deploy or contract changed. npm test exit 0 with 2392 pass, 0 fail, 0 skipped; npm run verify exit 0; commits 5dbe0d7 claim, 355d3e8 test (rebased), plus this docs/close commit on branch freebuff/e28858df085837b27b42784e."
+    },
+    {
       "id": "m300-crossing-watch-guard-tests",
       "title": "m300 crossing watch guard tests",
       "state": "done",
@@ -3493,32 +3518,6 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-22T15:17:03Z",
         "expires": "2026-12-22T19:17:03Z"
-      }
-    },
-    {
-      "id": "m299-gap-monitor-alert-net-floor-guard-test",
-      "title": "m299: gap monitor alert net-floor guard test",
-      "state": "open",
-      "opened": "2026-12-22T16:16:23Z",
-      "next": "Record the red proof, update docs/GAP-WATCH.md and CHANGELOG.md, and close m299.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-22T16:16:40Z",
-          "note": "freebuff: Claimed m299: verify the GAP CLEARS alert net-floor check and add an offline red/green guard test."
-        },
-        {
-          "at": "2026-12-22T16:46:11Z",
-          "note": "freebuff: Added offline test 'the GAP CLEARS alert fires only when net clears the floor' to tests/gap-watch.test.ts: alerts at and above the floor, stays silent below the floor even when the raw verdict says CLEARS."
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T16:46:11Z",
-        "expires": "2026-12-22T20:46:11Z"
       }
     }
   ]

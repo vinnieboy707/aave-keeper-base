@@ -1,0 +1,8 @@
+## 2026-12-22T17:00:41Z · agent: freebuff · device: freebuff-cloud · item: m299-gap-monitor-alert-net-floor-guard-test · branch: freebuff/e28858df085837b27b42784e
+
+- did: Recorded the m299 net-floor alert red/green proof in docs/GAP-WATCH.md and CHANGELOG.md, updated criticality.json coverage and data/stats.json declared unit tests to 2350 after rebasing onto m300, and closed m299.
+- next: None; m299 is complete and pushed.
+- docs: docs/GAP-WATCH.md, CHANGELOG.md, criticality.json, data/stats.json
+- verify: focused net-floor alert test red exit 1 then green exit 0 at 2026-12-22 08:18 AM PST; npm test exit 0 (2392 pass, 0 fail, 0 skipped); npm run verify exit 0 at 2026-12-22 08:57 AM PST
+- done: The GAP CLEARS alert net-floor check exists at src/gap-watch.ts:164-176 (gapWatchIsClear, row.netUsd >= row.floorUsd at line 174) and gapWatchAlertLine at line 179 calls it. tests/gap-watch.test.ts has a fifth offline test, the GAP CLEARS alert fires only when net clears the floor: alerts at and above the floor, stays silent below the floor even when the verdict says CLEARS. Red proof with row.netUsd >= row.floorUsd replaced by true: focused test exit 1, AssertionError [ERR_ASSERTION]: net below the floor must not be a clear (true !== false); source restored with cmp 0, focused test exit 0. No network request in the test; live 60 s sampling and 429 backoff defaults unchanged; no money path, key, deploy or contract changed. npm test exit 0 with 2392 pass, 0 fail, 0 skipped; npm run verify exit 0; commits 5dbe0d7 claim, 355d3e8 test (rebased), plus this docs/close commit on branch freebuff/e28858df085837b27b42784e.
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none

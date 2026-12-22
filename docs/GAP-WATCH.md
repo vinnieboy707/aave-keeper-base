@@ -10,7 +10,7 @@ Ethereum mainnet and Base. It writes every sample row to
 
 - Rules: `src/gap-watch.ts`
 - Monitor: `scripts/gap-watch.ts` (`npm run gap:watch`)
-- Rule tests: `tests/gap-watch.test.ts` (4 tests)
+- Rule tests: `tests/gap-watch.test.ts` (5 tests)
 - Shared quote path: `createEvmQuoteFn` and `runEyesScan` (no second quote
   engine)
 
@@ -114,7 +114,7 @@ It writes the sample and `last.json` first, then exits with code 0. Rules:
 
 ## 5. Tests and red then green proof
 
-`tests/gap-watch.test.ts` has four tests:
+`tests/gap-watch.test.ts` has five tests:
 
 1. `a FAILED read is never counted as a clear`
    A FAILED eyes row (even with numbers and a `CLEARS` verdict) converts to
@@ -141,9 +141,17 @@ It writes the sample and `last.json` first, then exits with code 0. Rules:
    A second pick 30 seconds later waits the remaining 30 seconds and returns at
    60 seconds after the first, logs the wait line, and a pick after the window
    returns with no extra wait.
+5. `the GAP CLEARS alert fires only when net clears the floor`
+   An OK row whose verdict says `CLEARS` alerts at the floor (`netUsd` equal to
+   `floorUsd`, following the `netUsd >= floorUsd` rule) and above the floor.
+   The same row with `netUsd` below `floorUsd` is not a clear, gives a null
+   alert line, prints no `GAP CLEARS` line and leaves `last.json` state with
+   `anyRowClears: false`, `clearCount: 0` and empty `clearLines`. It is offline
+   and makes no network request.
 
 Proofs at `2026-12-22 06:40 AM PST` for tests 1 and 2, `07:36 AM PST` for the
-backoff test and `07:41 AM PST` for the spacing test. Focused test command:
+backoff test, `07:41 AM PST` for the spacing test and `08:18 AM PST` for the
+net-floor alert test. Focused test command:
 `node --import tsx --test --test-name-pattern "<test name>" tests/gap-watch.test.ts`.
 
 | Rule | Mutation for red copy | Red exit | Restore | Green exit |
@@ -152,6 +160,7 @@ backoff test and `07:41 AM PST` for the spacing test. Focused test command:
 | Clear alert and exit 0 | clear exit changed from `0` to `1` | 1 | copied source back, `cmp` 0 | 0 |
 | 429 backoff | `readyAt` changed to ignore `backedOffUntil` (backoff wait dropped, constant still 300,000) | 1 | copied source back, `cmp` 0 | 0 |
 | 60 s per-host spacing | `readyAt` changed to `backedOffUntil` (spacing dropped) | 1 | copied source back, `cmp` 0 | 0 |
+| GAP CLEARS alert net floor | `row.netUsd >= row.floorUsd` in `gapWatchIsClear` replaced with `true` (floor check bypassed) | 1 | copied source back, `cmp` 0 | 0 |
 
 The focused test names were the exact names above. The first two red runs failed
 at the `FAILED` status assertion and at the clear exit-code assertion. The
@@ -160,6 +169,8 @@ not be requested again before 300 seconds have passed since the 429` (actual
 `2060000`, expected `2300000`). The spacing red run failed with `AssertionError
 [ERR_ASSERTION]: a second request to the same host inside 60 seconds must be
 delayed until 60 seconds after the first` (actual `5030000`, expected `5060000`).
+The net-floor alert red run failed with `AssertionError [ERR_ASSERTION]: net
+below the floor must not be a clear` (`true !== false`).
 
 ## 6. Live run: 10 samples per chain on mainnet and Base
 

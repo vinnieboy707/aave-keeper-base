@@ -5002,7 +5002,7 @@
       "kind": "code",
       "role": "Pure rules for the read-only gap monitor: converts eyes rows to one sample line per row with chain, pair, direction, size, net USD, gas USD, block, host and read time; FAILED and SKIPPED rows keep null numbers and a reason, never zero; a clear needs an OK row at a block with finite net at or above the floor; builds the GAP CLEARS alert line, the exit code, the rate-limit test, best net per chain and last.json state.",
       "harm": "A failed read shown as zero or counted as a clear, a clear without a loud GAP CLEARS line, a failed row chosen as best net, or a wrong exit code.",
-      "tested": "tests/gap-watch.test.ts: a FAILED read is never counted as a clear (null numbers, no alert, exit 1, best net only from OK), a clear row prints the GAP CLEARS line naming chain, pair, direction, size, net and block and exits 0, and the injected-clock host scheduler delays a second same-host request inside 60 s and backs off 300 s after a 429 or rate-limit error; red then green proofs in docs/GAP-WATCH.md.",
+      "tested": "tests/gap-watch.test.ts: a FAILED read is never counted as a clear (null numbers, no alert, exit 1, best net only from OK), a clear row prints the GAP CLEARS line naming chain, pair, direction, size, net and block and exits 0, the GAP CLEARS alert fires only when net clears the floor (alerts at and above the floor, stays silent below it), and the injected-clock host scheduler delays a second same-host request inside 60 s and backs off 300 s after a 429 or rate-limit error; red then green proofs in docs/GAP-WATCH.md.",
       "gaps": "Pure rules are tested offline; live behavior is proven by the 10-sample-per-chain run in docs/GAP-WATCH.md."
     },
     {
