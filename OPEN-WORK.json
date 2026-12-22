@@ -3519,6 +3519,28 @@
         "at": "2026-12-22T15:17:03Z",
         "expires": "2026-12-22T19:17:03Z"
       }
+    },
+    {
+      "id": "m301-no-silent-failures-in-scripts",
+      "title": "m301 no silent failures in scripts",
+      "state": "open",
+      "opened": "2026-12-22T16:56:04Z",
+      "next": "Add the helper and prove it fails on a FAILED fixture script.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T16:56:18Z",
+          "note": "freebuff: Claimed m301 to add a no-silent-failure helper and run safe scripts in tests."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-22T16:56:18Z",
+        "expires": "2026-12-22T20:56:18Z"
+      }
     }
   ]
 }
