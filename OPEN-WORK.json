@@ -2065,7 +2065,7 @@
       "title": "m257: close the next 10 untested m251 audit rows",
       "state": "done",
       "opened": "2026-12-22T00:44:50Z",
-      "next": "Run npm run verify on the committed tree and push",
+      "next": "Rerun npm run verify on the committed tree and push",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -2076,6 +2076,10 @@
         {
           "at": "2026-12-22T00:45:01Z",
           "note": "freebuff: Added tests/m257-audit-closure.test.ts to close m251 audit rows M2, M3, M20, M24, M30, M34, M37, M38, M40 and M41; registered it in loops-check and criticality.json; updated the audit doc to 72 TESTED and 8 UNTESTED and added the m257 CHANGELOG bullet"
+        },
+        {
+          "at": "2026-12-22T00:53:19Z",
+          "note": "freebuff: Regenerated data/api-map.json and docs/MAP.md with npm run integrity:sync so the map matches the new m257 test file; first npm run verify exited 1 at tests/integrity.test.ts stale map"
         }
       ],
       "closed": "2026-12-22T00:45:01Z",
