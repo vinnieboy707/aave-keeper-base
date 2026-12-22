@@ -82,7 +82,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `brain:deploy` | npm script | node --import tsx cloud-brain/scripts/deploy-check.ts && node --import tsx cloud-brain/scripts/deploy.ts | `package.json` | manual |
 | `brain:mutation` | npm script | node cloud-brain/scripts/mutation-check.mjs | `package.json` | manual |
 | `brain:preflight` | npm script | node --import tsx cloud-brain/scripts/preflight.ts | `package.json` | manual |
-| `brain:test` | npm script | node --import tsx --test cloud-brain/test/*.test.ts | `package.json` | manual |
+| `brain:test` | npm script | node --import tsx --test cloud-brain/test/*.test.ts | `package.json` | verify |
 | `brain:typecheck` | npm script | tsc --noEmit -p cloud-brain/tsconfig.json | `package.json` | manual |
 | `brain:verify` | npm script | npm run brain:typecheck && npm run brain:test && npm run brain:mutation | `package.json` | manual |
 | `build` | npm script | tsc -p tsconfig.json | `package.json` | manual |

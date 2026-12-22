@@ -96,7 +96,7 @@ export type L1Reading = {
  * not read" has to stay visible.
  */
 export async function readL1FeeUsd(
-  client: KeeperClient,
+  client: Pick<KeeperClient, 'readContract'>,
   payload: Hex,
   ethUsd: number,
   chainId = BASE_CHAIN_ID,

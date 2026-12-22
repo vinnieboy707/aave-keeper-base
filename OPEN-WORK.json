@@ -2847,21 +2847,25 @@
       "title": "m264: integrate the arbitrage money path into aave-keeper-base",
       "state": "open",
       "opened": "2026-12-22T03:24:50Z",
-      "next": "Run npm run verify on the final tree, then push freebuff/e28858df085837b27b42784e; no on-chain arbitrage executor is wired (read-only by design).",
+      "next": "Rerun full npm run verify, then push freebuff/e28858df085837b27b42784e.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-22T03:40:14Z",
           "note": "freebuff: Added the read-only arbitrage opportunity source (src/arbitrage.ts, npm run arb:scan) beside liquidations: live two-venue quotes with source and California read time, net = gap minus both swap fees, flash fee, gas, L1 fee and slippage, gas + 0.01 USD floor, shared caps, stop after two reverts, fresh-quote replay, DRY_RUN by default and --confirm required; tests/arbitrage.test.ts has 10 tests with red exit 1 / green exit 0 proofs for each rule; docs/ARBITRAGE.md records copied Chronos file:line, venue sources, live Base and Arbitrum quote numbers, F1-F8 faults with source and read time and guard tests."
+        },
+        {
+          "at": "2026-12-22T03:50:56Z",
+          "note": "freebuff: First full verify exposed 6 gate failures and all are fixed: header path claim, spec address marking of external venues, strictness reviewed count 227 and no unknown cast (readL1FeeUsd now takes Pick<KeeperClient, readContract>), docs/INDEX WATCH-NEAR row, RUNBOOK watch:near:alerts line, brain:test restored in verify; focused reruns green."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T03:40:14Z",
-        "expires": "2026-12-22T07:40:14Z"
+        "at": "2026-12-22T03:50:56Z",
+        "expires": "2026-12-22T07:50:56Z"
       }
     }
   ]

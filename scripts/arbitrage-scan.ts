@@ -17,7 +17,6 @@ import { createPublicClient, http, parseAbi, type Address } from 'viem';
 import { arbitrum, base } from 'viem/chains';
 import { arbReadOnlyGuard, ARB_PAIRS, arbOpportunitySource, arbPairForChain, arbSendGate, type ArbPair, type ArbQuote, type ArbQuoteFn, type ArbVenue } from '../src/arbitrage.js';
 import { dualTime } from '../src/clock.js';
-import type { KeeperClient } from '../src/chain.js';
 import { readL1FeeUsd, representativePayload } from '../src/l1-fee.js';
 
 const quoterAbi = parseAbi([
@@ -127,7 +126,7 @@ async function main(): Promise<void> {
         maxPriorityFeePerGas: 0n,
         chainId: 8453,
       });
-      const l1 = await readL1FeeUsd(client as unknown as KeeperClient, payload, baseUsd, 8453);
+      const l1 = await readL1FeeUsd(client, payload, baseUsd, 8453);
       l1FeeUsd = l1.usd;
       l1Source = l1.source === 'measured' ? `GasPriceOracle getL1Fee ${l1.wei.toString()} wei at ${rpcHost} block ${blockNumber}` : `GasPriceOracle read FAILED, positive fallback USD ${l1.usd}: ${l1.reason ?? 'unknown'}`;
     }

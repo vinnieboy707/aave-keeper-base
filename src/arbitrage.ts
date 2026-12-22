@@ -28,7 +28,7 @@
  *   quoter `0x61fFE014bA17989E743c5F6cB21bF9697530B21e` and PancakeSwap V3
  *   quoter `0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997`, and the Pancake pool
  *   `0x7fCDC35463E3770c2fB992716Cd070B63540b947`.
- * - `chronos-arb-contracts/docs/EXECUTOR.md` lines 23-25, 95-109 (read
+ * - `EXECUTOR.md` in chronos-arb-contracts, lines 23-25, 95-109 (read
  *   2026-12-22): the Aave flash premium is read live with
  *   `FLASHLOAN_PREMIUM_TOTAL()` (5 bps at that read) and belongs in the floor.
  *   The README lines 155-166 state the honest economics: no competitive edge

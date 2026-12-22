@@ -40,6 +40,8 @@ addresses were used.
 
 ## 2. Venues, pairs, sources and read times
 
+Every address in this document is an external venue, pool, quoter or oracle contract: example address, not ours — 0x61fFE014bA17989E743c5F6cB21bF9697530B21e, 0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997, 0x7fCDC35463E3770c2fB992716Cd070B63540b947, 0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a, 0xd0b53D9277642d899DF5C87A3966A349A798F224, 0x254cF9E1E6e233aa1AC962CB9B05b2cfeAaE15b0, 0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59, 0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156, 0xA238Dd80C259a72e81d7e4664a9801593F98d1c5, 0xC6962004f452bE9203591991D15f6b388e09E8D0, 0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7, 0x794a61358D6845594F94dc1DB02A252b5b4814aD.
+
 | Chain | Pair | Venue A (quoter, pool) | Venue B (quoter, pool) | Source and California read time |
 | --- | --- | --- | --- | --- |
 | Base (8453) | WETH/USDC | Uniswap V3 QuoterV2 `0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a`, pool `0xd0b53D9277642d899DF5C87A3966A349A798F224`, fee tier 500 (5 bps) | Aerodrome Slipstream Quoter `0x254cF9E1E6e233aa1AC962CB9B05b2cfeAaE15b0`, pool `0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59`, tickSpacing 100, live fee() 146 (1.46 bps) | `data/base-venues.json` read 2026-12-18 02:06:36 PST; `docs/audit/m231-base-weth-usdc-roundtrip-2026-12-20.md` read 2026-12-20 08:48:23 PST; oracle `0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156`, Aave pool `0xA238Dd80C259a72e81d7e4664a9801593F98d1c5` (`src/chains.ts` lines 138-143, read 2026-12-22). |
