@@ -196,3 +196,27 @@ test('every script under scripts/ is either run by a test or listed as skipped w
     assert.ok(reason.trim().length > 0, `${name} needs a skip reason`);
   }
 });
+
+test('read-only scanners set a non-zero exit when they print a failure line', () => {
+  const checks: ReadonlyArray<readonly [string, string, RegExp]> = [
+    [
+      'arbitrage-scan.ts',
+      fileURLToPath(new URL('../scripts/arbitrage-scan.ts', import.meta.url)),
+      /if \(anyFailed\) process\.exitCode = 1;/,
+    ],
+    [
+      'liquidation-scout.mjs',
+      fileURLToPath(new URL('../scripts/liquidation-scout.mjs', import.meta.url)),
+      /if \(failures\.length > 0\) process\.exitCode = 1;/,
+    ],
+    [
+      'competition.mjs',
+      fileURLToPath(new URL('../scripts/competition.mjs', import.meta.url)),
+      /if \(failures\.length > 0\) process\.exitCode = 1;/,
+    ],
+  ];
+  for (const [script, path, pattern] of checks) {
+    const text = readFileSync(path, 'utf8');
+    assert.match(text, pattern, `scripts/${script} must exit non-zero after printing a failure line`);
+  }
+});

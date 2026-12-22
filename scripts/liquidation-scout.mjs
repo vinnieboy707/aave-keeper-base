@@ -420,6 +420,7 @@ async function main() {
   for (const row of top.slice(0, 10)) console.log(`${row.address} hf ${row.healthFactor.toFixed(4)} debt $${row.totalDebtUsd.toFixed(2)}`);
   console.log(`debt >= $1,000: ${real.length}, under 1.00: ${liquidatable.length}, nearest ${nearest.address} hf ${nearest.healthFactor.toFixed(4)} debt $${nearest.totalDebtUsd.toFixed(2)}`);
   console.log(`watchlist: ${watchRows.length} account(s) with debt >= $${WATCH_MIN_DEBT_USD.toLocaleString('en-US')} and health under ${WATCH_MAX_HEALTH}`);
+  if (failures.length > 0) process.exitCode = 1;
 }
 
 await main();

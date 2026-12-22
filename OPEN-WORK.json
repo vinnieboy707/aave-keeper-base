@@ -3525,7 +3525,7 @@
       "title": "m301 no silent failures in scripts",
       "state": "open",
       "opened": "2026-12-22T16:56:04Z",
-      "next": "Fix the read-only scanners that print FAILED and exit 0, and add their guard.",
+      "next": "Update CHANGELOG and docs, run npm test and npm run verify, then push.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -3540,14 +3540,18 @@
         {
           "at": "2026-12-22T16:56:49Z",
           "note": "freebuff: Ran 39 safe read-only/dry-run scripts in tests, each asserting exit 0 with no FAILED/error/failure(s) line, and listed 97 skipped scripts with reasons; the list covers every file in scripts/."
+        },
+        {
+          "at": "2026-12-22T16:56:57Z",
+          "note": "freebuff: Fixed three read-only scanners that printed FAILED and exited 0: arbitrage-scan.ts now sets exit 1 on a failed route, L1 fee fallback or failed replay pass; liquidation-scout.mjs and competition.mjs set exit 1 when any failure was recorded; added a source guard test."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T16:56:49Z",
-        "expires": "2026-12-22T20:56:49Z"
+        "at": "2026-12-22T16:56:57Z",
+        "expires": "2026-12-22T20:56:57Z"
       }
     }
   ]

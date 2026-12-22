@@ -780,6 +780,7 @@ async function main() {
     );
   }
   console.log(`wrote ${DOC}`);
+  if (failures.length > 0) process.exitCode = 1;
 }
 
 await main();

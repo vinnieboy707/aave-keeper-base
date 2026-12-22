@@ -62,6 +62,7 @@ async function main(): Promise<void> {
 
   const chains = chainArg === 'all' ? ['base', 'arbitrum'] : [chainArg];
   const reports: unknown[] = [];
+  let anyFailed = false;
 
   for (const chainName of chains) {
     const chainId = chainName === 'base' ? 8453 : chainName === 'arbitrum' ? 42161 : 0;
@@ -118,6 +119,7 @@ async function main(): Promise<void> {
       });
       const l1 = await readL1FeeUsd(client, payload, baseUsd, 8453);
       l1FeeUsd = l1.usd;
+      if (l1.source !== 'measured') anyFailed = true;
       l1Source = l1.source === 'measured' ? `GasPriceOracle getL1Fee ${l1.wei.toString()} wei at ${rpcHost} block ${blockNumber}` : `GasPriceOracle read FAILED, positive fallback USD ${l1.usd}: ${l1.reason ?? 'unknown'}`;
     }
 
@@ -140,6 +142,7 @@ async function main(): Promise<void> {
       l1FeeUsd,
       slippageBps,
     });
+    if (scan.status === 'FAILED' || scan.routes.some((route) => route.status === 'FAILED')) anyFailed = true;
 
     const read = dualTime(Date.now());
     const chainReport: Record<string, unknown> = {
@@ -224,6 +227,7 @@ async function main(): Promise<void> {
             reason: fresh.status === 'FAILED' ? 'fresh quote failed' : undefined,
           };
           passes.push(row);
+          if (fresh.status === 'FAILED') anyFailed = true;
           if (fresh.status === 'FAILED' || fresh.best?.floor.ok !== true) break;
         }
       }
@@ -237,6 +241,7 @@ async function main(): Promise<void> {
     reports.push(chainReport);
   }
 
+  if (anyFailed) process.exitCode = 1;
   if (json) {
     console.log(JSON.stringify(reports, null, 2));
     return;
