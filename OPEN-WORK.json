@@ -3327,6 +3327,29 @@
         "at": "2026-12-22T14:25:40Z",
         "expires": "2026-12-22T18:25:40Z"
       }
+    },
+    {
+      "id": "m295-guard-refusal-paths-of-security-check-check",
+      "title": "m295 guard refusal paths of security-check, check-agent-rules and check-rule-tests",
+      "state": "open",
+      "opened": "2026-12-22T15:18:45Z",
+      "next": "Add the check-agent-rules refusal fixture test.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T15:20:55Z",
+          "note": "freebuff: Added tests/security-check.test.ts: a temp repository with a pasted key-shaped value proves security-check.mjs exits 1 and names the file, and a clean fixture plus this repository exit 0."
+        }
+      ],
+      "estimateMin": 90,
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-22T15:20:55Z",
+        "expires": "2026-12-22T19:20:55Z"
+      }
     }
   ]
 }
