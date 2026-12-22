@@ -2291,6 +2291,28 @@
         "at": "2026-12-21T11:26:41Z",
         "expires": "2026-12-21T15:26:41Z"
       }
+    },
+    {
+      "id": "m269-owner-onboarding-page-for-the-tasks-only-ch",
+      "title": "m269 owner onboarding page for the tasks only Chenzo can do",
+      "state": "open",
+      "opened": "2026-12-22T08:47:30Z",
+      "next": "Build docs/onboarding.html, add guard tests, update changelogs, run verify and push",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T08:47:36Z",
+          "note": "freebuff: Claimed m269 owner onboarding page"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/5a81bbb1ee2aebaff7c0a30b",
+        "at": "2026-12-22T08:47:36Z",
+        "expires": "2026-12-22T12:47:36Z"
+      }
     }
   ]
 }
