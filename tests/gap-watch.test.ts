@@ -149,6 +149,47 @@ test('a clear row prints the alert line and exits 0', () => {
   assert.equal(pkg.scripts?.['gap:watch'], 'tsx scripts/gap-watch.ts');
 });
 
+test('the GAP CLEARS alert fires only when net clears the floor', () => {
+  const makeRow = (netUsd: number, floorUsd: number, block: string) => {
+    const rows = gapWatchRowsFromEyes({
+      chain: 'base',
+      host: 'base.drpc.org',
+      sample: 1,
+      sizeUsd: 500,
+      rows: [okEyesRow({ netUsd, floorUsd, verdict: 'CLEARS', block })],
+    });
+    const row = rows[0];
+    assert.ok(row !== undefined);
+    return row;
+  };
+
+  const atFloor = makeRow(0.016, 0.016, '73900200');
+  const atFloorLines = gapWatchAlertLines([atFloor]);
+  assert.equal(atFloorLines.length, 1, 'net at the floor must alert');
+  assert.ok((atFloorLines[0] ?? '').startsWith('GAP CLEARS'), `net at the floor must print the alert: ${atFloorLines[0] ?? ''}`);
+  assert.equal(gapWatchIsClear(atFloor), true);
+  assert.equal(gapWatchExitCode([atFloor]), 0);
+
+  const aboveFloor = makeRow(0.01600001, 0.016, '73900201');
+  const aboveFloorLines = gapWatchAlertLines([aboveFloor]);
+  assert.equal(aboveFloorLines.length, 1, 'net above the floor must alert');
+  assert.ok((aboveFloorLines[0] ?? '').startsWith('GAP CLEARS'), `net above the floor must print the alert: ${aboveFloorLines[0] ?? ''}`);
+
+  const belowFloor = makeRow(0.01599999, 0.016, '73900202');
+  assert.equal(belowFloor.verdict, 'CLEARS', 'the raw verdict says CLEARS; the alert must still check the net floor');
+  assert.equal(gapWatchIsClear(belowFloor), false, 'net below the floor must not be a clear');
+  assert.equal(
+    gapWatchAlertLine(belowFloor),
+    null,
+    'a below-floor row with verdict CLEARS must stay silent: the alert must check net against the floor',
+  );
+  assert.deepEqual(gapWatchAlertLines([belowFloor]), [], 'no GAP CLEARS line may print when net is below the floor');
+  const last = gapWatchLastState({ rows: [belowFloor], chains: ['base'], samplesTaken: { base: 1 } });
+  assert.equal(last.anyRowClears, false);
+  assert.equal(last.clearCount, 0);
+  assert.deepEqual(last.clearLines, []);
+});
+
 test('a 429 or rate-limit error backs off that host for 300 seconds', async () => {
   assert.equal(GAP_WATCH_RATE_LIMIT_BACKOFF_MS, 300_000, 'live backoff default must stay 5 minutes');
   assert.equal(GAP_WATCH_HOST_SPACING_MS, 60_000, 'live per-host spacing default must stay 60 seconds');

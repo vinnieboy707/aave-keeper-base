@@ -3500,21 +3500,25 @@
       "title": "m299: gap monitor alert net-floor guard test",
       "state": "open",
       "opened": "2026-12-22T16:16:23Z",
-      "next": "Add offline test for alert at/above floor and silent below floor; prove red with floor check removed.",
+      "next": "Record the red proof, update docs/GAP-WATCH.md and CHANGELOG.md, and close m299.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-22T16:16:40Z",
           "note": "freebuff: Claimed m299: verify the GAP CLEARS alert net-floor check and add an offline red/green guard test."
+        },
+        {
+          "at": "2026-12-22T16:46:11Z",
+          "note": "freebuff: Added offline test 'the GAP CLEARS alert fires only when net clears the floor' to tests/gap-watch.test.ts: alerts at and above the floor, stays silent below the floor even when the raw verdict says CLEARS."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T16:16:40Z",
-        "expires": "2026-12-22T20:16:40Z"
+        "at": "2026-12-22T16:46:11Z",
+        "expires": "2026-12-22T20:46:11Z"
       }
     }
   ]
