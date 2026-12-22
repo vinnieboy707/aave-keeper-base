@@ -3616,7 +3616,7 @@
       "title": "m306: make allow-paths exit 1 on any path failure and prove red/green",
       "state": "open",
       "opened": "2026-12-22T18:36:19Z",
-      "next": "Update docs and CHANGELOG, then run npm test, npm run lint and npm run verify",
+      "next": "Keep gapWatchNetClearsFloor internal so the m305 dead-export gate passes",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -3631,14 +3631,18 @@
         {
           "at": "2026-12-22T18:36:46Z",
           "note": "freebuff: Added pathFailuresRefusal and made scripts/allow-paths.ts exit 1 before any key read or send when built.failures is not empty, printing every failure with its path token and reason."
+        },
+        {
+          "at": "2026-12-22T19:02:22Z",
+          "note": "freebuff: Added a direct pathFailuresRefusal unit test and removed the strict-check untyped-escape wording in the fake RPC comment."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T18:36:46Z",
-        "expires": "2026-12-22T22:36:46Z"
+        "at": "2026-12-22T19:02:22Z",
+        "expires": "2026-12-22T23:02:22Z"
       }
     }
   ]

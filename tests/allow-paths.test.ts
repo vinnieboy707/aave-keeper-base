@@ -23,6 +23,7 @@ import {
   ownerGasCeilingUsd,
   ownerSpendRefusal,
   parsePathLabel,
+  pathFailuresRefusal,
   pathHops,
   planPaths,
   readBackRefusal,
@@ -270,7 +271,7 @@ interface AllowPathsMockResult {
 
 /**
  * Runs scripts/allow-paths.ts against a local JSON-RPC fake. No real network,
- * no real key and no real send: any eth_sendRawTransaction call is recorded.
+ * no real key and no real send; any eth_sendRawTransaction call is recorded.
  */
 async function runAllowPaths(
   args: readonly string[],
@@ -528,6 +529,13 @@ describe('the allowlist step fails closed when a path check fails', () => {
 });
 
 describe('the read back decides', () => {
+  it('refuses a non-empty path failure list and names every path and reason', () => {
+    assert.equal(pathFailuresRefusal([]), undefined);
+    const refusal = pathFailuresRefusal([{ symbol: 'BAD', reason: 'no code on this chain' }]) ?? '';
+    assert.match(refusal, /1 path check\(s\) FAILED/);
+    assert.match(refusal, /BAD: no code on this chain/);
+  });
+
   it('accepts every path allowed and refuses one short', () => {
     assert.equal(readBackRefusal({ allowed: 16, total: 16 }), undefined);
     const refusal = readBackRefusal({ allowed: 15, total: 16 }) ?? '';
