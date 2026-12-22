@@ -21068,8 +21068,8 @@
     },
     {
       "path": "src/phone-command.ts",
-      "sha256": "9adaf06dbe9857215e8d5cc5d00ac76ba6fb6b312664df28408ec5005ba7670a",
-      "lines": 476,
+      "sha256": "17a59e7ed27522e42a9c73749e2566899a52afe8cab1be80d496ec78763402d0",
+      "lines": 480,
       "imports": [
         {
           "local": "chmodSync",
@@ -21671,7 +21671,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "lastLines",
-          "line": 470,
+          "line": 474,
           "params": [
             {
               "name": "text",

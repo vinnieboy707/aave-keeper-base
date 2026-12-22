@@ -1275,7 +1275,7 @@
 | `runStartWithReadiness` | 409 | `input: StartReadinessInput` | Promise<StartReadinessOutcome> · keys: `launched`, `readiness`, `refusal` | none | `launch`, `parseReadiness`, `readinessRefusal`, `runPreflight` | yes |
 | `liveRefusal` | 421 | `input: LiveGateInput` | string \| undefined (partial) | none | `formatEther`, `readinessRefusal` | yes |
 | `formatOperatorStatus` | 445 | `input: OperatorStatusInput` | string[] (partial) | none | `push`, `same`, `toLowerCase` | yes |
-| `lastLines` | 470 | `text: string`, `count: inferred` (optional) | string[] (partial) | none | `pop`, `replace`, `slice`, `split` | yes |
+| `lastLines` | 474 | `text: string`, `count: inferred` (optional) | string[] (partial) | none | `pop`, `replace`, `slice`, `split` | yes |
 
 ## `src/phone-finish.ts`
 

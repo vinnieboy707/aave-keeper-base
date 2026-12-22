@@ -2635,13 +2635,25 @@
       "title": "Fix keeper status operator line on failed operator() read and close audit item 6/7",
       "state": "done",
       "opened": "2026-12-22T16:04:49Z",
-      "next": "Resync api map, commit audit doc closure, run npm run verify and push",
+      "next": "Run npm run verify and push; then close item",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-22T16:16:18Z",
           "note": "freebuff: Fixed formatOperatorStatus in src/phone-command.ts: a failed operator() read now prints 'rotation state unknown — operator() read FAILED' instead of 'NOT the operator yet'; added regression test in tests/keeper-command.test.ts; bumped data/stats.json unit declared 2346 -> 2347"
+        },
+        {
+          "at": "2026-12-22T16:16:24Z",
+          "note": "freebuff: Resynced data/api-map.json and docs/MAP.md after the formatOperatorStatus change"
+        },
+        {
+          "at": "2026-12-22T16:16:31Z",
+          "note": "freebuff: Resynced data/api-map.json and docs/MAP.md after the formatOperatorStatus change"
+        },
+        {
+          "at": "2026-12-22T16:16:37Z",
+          "note": "freebuff: Marked audit items 6 and 7 closed with fix and proof; added m298 entries to CHANGELOG.md and docs/CHANGELOG.md"
         }
       ],
       "closed": "2026-12-22T16:16:18Z",
