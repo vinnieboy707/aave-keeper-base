@@ -1659,6 +1659,23 @@
       "proof": "handoff audit ALL CHECKS PASS; posture fixture behavior unchanged"
     },
     {
+      "id": "m266-close-ten-cheapest-audit-gaps",
+      "title": "m266: close ten cheapest audit gaps",
+      "state": "done",
+      "opened": "2026-12-22T07:33:20Z",
+      "next": "Pick the ten gaps, add INDEX links, tests, closure record and update the gap count",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T07:33:25Z",
+          "note": "freebuff: Claim m266 to close the ten cheapest open audit gaps from the codebase inventory, each with a documented reason and a red/green test"
+        }
+      ],
+      "closed": "2026-12-22T07:33:25Z",
+      "proof": "claim only"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
