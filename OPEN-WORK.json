@@ -3525,7 +3525,7 @@
       "title": "m301 no silent failures in scripts",
       "state": "open",
       "opened": "2026-12-22T16:56:04Z",
-      "next": "Add the safe-script exit-0 tests and the skipped list.",
+      "next": "Fix the read-only scanners that print FAILED and exit 0, and add their guard.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -3536,14 +3536,18 @@
         {
           "at": "2026-12-22T16:56:41Z",
           "note": "freebuff: Added tests/helpers/script-run.ts and a fixture test that fails a script printing FAILED while exiting 0 (red exit 1: m301 fixture exited 0 but printed 1 failure line(s): FAILED: fixture read failed)."
+        },
+        {
+          "at": "2026-12-22T16:56:49Z",
+          "note": "freebuff: Ran 39 safe read-only/dry-run scripts in tests, each asserting exit 0 with no FAILED/error/failure(s) line, and listed 97 skipped scripts with reasons; the list covers every file in scripts/."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T16:56:41Z",
-        "expires": "2026-12-22T20:56:41Z"
+        "at": "2026-12-22T16:56:49Z",
+        "expires": "2026-12-22T20:56:49Z"
       }
     }
   ]

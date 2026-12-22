@@ -2,14 +2,162 @@
  * No silent failures in scripts/.
  *
  * A script that prints a FAILED or an error line and exits 0 is a bug: every
- * later check sees a green exit. The helper proves that rule on a fixture.
+ * later check sees a green exit. The helper proves that rule on a fixture, then
+ * runs every read-only or dry-run script that is safe in a test and asserts
+ * exit 0 with no failure line. Scripts that need a network, a key, a deploy,
+ * real money, a state write or long-running work are listed below with the
+ * reason, and the list is checked to cover every file in scripts/.
  */
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { assertCleanExit, runScript } from './helpers/script-run.js';
+import { assertCleanExit, runScript, SCRIPTS_ROOT } from './helpers/script-run.js';
+
+const SAFE_SCRIPTS: ReadonlyArray<readonly [string, readonly string[]]> = [
+  ['check-agent-rules.mjs', []],
+  ['command-line-check.mjs', []],
+  ['check-rule-tests.mjs', []],
+  ['config-keys-check.mjs', []],
+  ['contracts-check.mjs', []],
+  ['contract-address-check.mjs', []],
+  ['criticality-check.mjs', []],
+  ['security-check.mjs', []],
+  ['layout-check.mjs', []],
+  ['docs-check.mjs', []],
+  ['check-runbook-sources.mjs', []],
+  ['doc-scripts-check.mjs', []],
+  ['check-agent-boards.mjs', []],
+  ['check-error-ladders.mjs', []],
+  ['check-swallowed-errors.mjs', []],
+  ['proof-register-check.mjs', []],
+  ['fleet-check.mjs', []],
+  ['index-check.mjs', []],
+  ['status.mjs', ['--check']],
+  ['doc-constants-check.mjs', []],
+  ['check-stats.mjs', []],
+  ['liquidation-check.mjs', []],
+  ['workflows-check.mjs', []],
+  ['runbook-lock-check.mjs', []],
+  ['strict-check.mjs', []],
+  ['controls-check.mjs', []],
+  ['device-report.mjs', []],
+  ['secrets-check.ts', []],
+  ['loops-check.ts', []],
+  ['policy-check.ts', []],
+  ['caps-check.ts', []],
+  ['chains-config-check.ts', []],
+  ['spec-check.ts', []],
+  ['ledger-verify.ts', []],
+  ['audit-verify.ts', []],
+  ['integrity.ts', []],
+  ['timeline.ts', ['--check']],
+  ['guide.ts', ['--status']],
+  ['docs-gen.ts', ['--check']],
+];
+
+/** Every other script in scripts/, with the reason it is not run in a test. */
+const SKIPPED: Readonly<Record<string, string>> = {
+  'activate.ts': 'runs live activation steps, prompts a person and writes activation state',
+  'agent-board.mjs': 'writes the agent board store',
+  'allow-paths.ts': 'owner send path: network reads and a key path (also finding m301)',
+  'arbitrage-scan.ts': 'needs network RPC reads (finding m301 fixed separately)',
+  'audit-seal.ts': 'appends to the audit chain and writes state',
+  'balance.ts': 'needs network RPC reads and a key',
+  'bidder.ts': 'needs network RPC reads',
+  'competition.mjs': 'needs network RPC reads (finding m301 fixed separately)',
+  'crossing-eta.ts': 'writes data and docs output files',
+  'crossing-watch.ts': 'needs network RPC reads',
+  'db-migrate.ts': 'database/Supabase migration',
+  'db-sync.ts': 'database/Supabase write',
+  'debt-loop.ts': 'needs network reads and sends alerts',
+  'deploy-gate.ts': 'deploy gate: network reads',
+  'deploy-universal.ts': 'deploy and owner send (money path)',
+  'deploy.ts': 'deploy and owner send (money path)',
+  'empty-check.mjs': 'runs the unit test suite (nested test runner)',
+  'ensure-contract-artifact.mjs': 'compiles the contract and writes contracts/build',
+  'executor.ts': 'needs network RPC reads and the signing boundary',
+  'eyes-scan.ts': 'needs network RPC reads',
+  'feed.ts': 'live websocket watch (long-running)',
+  'finish-mainnet.ts': 'money path: writes secrets and funds the operator',
+  'fork-mainnet.ts': 'needs a network fork and runs a money rehearsal',
+  'gap-watch.ts': 'network RPC loop that writes job state',
+  'gate-100.mjs': 'needs network RPC reads',
+  'headstart-go.mjs': 'needs network RPC reads and writes headstart state',
+  'headstart.ts': 'needs network RPC reads and writes headstart state',
+  'history-indicators.mjs': 'writes data/discovery output file',
+  'hub.ts': 'needs the Chronos hub network and signed events',
+  'import-secrets.mjs': 'reads and writes secret files',
+  'jobs.ts': 'Supabase/network jobs',
+  'keeper-alive.ts': 'needs live keeper lock and heartbeat state files; exits 1 loudly when they are missing',
+  'keeper-command.ts': 'operator command: reads chain and key state and has owner send paths',
+  'keys-check.ts': 'reads keys and network state',
+  'latency.ts': 'needs network RPC reads',
+  'ledger-open.ts': 'ledger write / Supabase',
+  'liquidation-scout.mjs': 'needs network RPC reads and writes data/docs (finding m301 fixed separately)',
+  'liquidation-watch.mjs': 'needs network RPC reads',
+  'live-analysis.ts': 'needs network RPC reads',
+  'live-start.mjs': 'starts and stops keeper processes',
+  'loop.ts': 'runs the keeper loop and writes loop state',
+  'mainnet-status.mjs': 'needs network RPC reads',
+  'make-a-trade.ts': 'money path: signs and sends a trade',
+  'measure-base-venues.ts': 'needs network RPC reads',
+  'mutation-check.mjs': 'runs mutation tests (nested long test runner)',
+  'oneinch.ts': 'needs the 1inch API network and a key',
+  'ops-apply.ts': 'applies operations and writes state',
+  'ops-monitor.ts': 'needs network monitoring reads',
+  'path-scan.ts': 'needs network RPC reads',
+  'phone-jobs.mjs': 'runs nested jobs over network/Supabase',
+  'phone-live.ts': 'money path: live phone start',
+  'phone-sql.mjs': 'needs Supabase network and an access token',
+  'pool-scan.ts': 'needs network RPC reads',
+  'posture.mjs': 'runs the gates again and writes state/posture.json',
+  'preflight.ts': 'reads keys and network state',
+  'price-shock.ts': 'needs network RPC reads and writes data/docs',
+  'queue-floor-check.mjs': 'needs Supabase key and network',
+  'reconcile.ts': 'needs network/ledger reads and writes',
+  'records-export.ts': 'writes the export file',
+  'red-check.mjs': 'runs a deliberately broken test (nested test runner)',
+  'rehearse-first-send.ts': 'money path rehearsal: needs network and signing setup',
+  'reliquidation-focus.ts': 'needs network RPC reads',
+  'repair.ts': 'performs repair actions (restarts services)',
+  'replay.ts': 'reads network/state replay data',
+  'report.ts': 'needs network/Supabase report data',
+  'rescue-tokens.ts': 'money path: signs and sends a token rescue',
+  'review-idle.sh': 'long-running idle reviewer',
+  'rpc-check.ts': 'needs network RPC reads',
+  'runbook-sync.mjs': 'Supabase write',
+  'sanctions-refresh.ts': 'needs network fetch and writes data',
+  'secrets.ts': 'reads and writes secret files',
+  'serve.ts': 'starts the web server',
+  'set-min-profit-bps.ts': 'owner send (money path)',
+  'set-operator.ts': 'owner send (money path)',
+  'solana-scan.ts': 'needs Solana network RPC reads',
+  'solomon.mjs': 'needs Supabase/network error-log reads and writes',
+  'status.ts': 'needs network RPC reads and a key',
+  'stop-old-keeper.mjs': 'stops processes (mutating)',
+  'supabase-sync.ts': 'Supabase write',
+  'sweep.ts': 'money path: signs and sends a token sweep',
+  'telemetry.ts': 'reads telemetry and activation state; operator board command',
+  'terminal-pickup.mjs': 'needs Supabase/network queue rows and writes pickup state',
+  'test-audit-verify.sh': 'shell test runner (nested test, runs audit tests)',
+  'test-contract.sh': 'runs forge contract tests',
+  'test-fork.mjs': 'needs network fork and runs a money rehearsal',
+  'test-review-idle.sh': 'shell test runner (nested test, runs review tests)',
+  'time-chain-paths.ts': 'needs network RPC reads',
+  'universal-deploy.ts': 'deploy (money path)',
+  'universal-owner-setup.mjs': 'owner setup (money path)',
+  'universal-verify.ts': 'needs network RPC verification',
+  'universe.ts': 'needs network RPC reads',
+  'verify-chains.ts': 'needs network RPC reads',
+  'verify-contract.ts': 'needs network contract verification',
+  'watch-near-alerts.ts': 'needs network RPC reads and sends alerts',
+  'watch-near.mjs': 'needs network RPC reads and writes output',
+  'watch.ts': 'live websocket watch (long-running)',
+  'winning-contracts-scan.mjs': 'needs network RPC reads',
+};
 
 test('the helper fails a fixture script that prints FAILED and exits 0', () => {
   const dir = mkdtempSync(join(tmpdir(), 'script-failure-fixture-'));
@@ -25,5 +173,26 @@ test('the helper fails a fixture script that prints FAILED and exits 0', () => {
     );
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+for (const [script, args] of SAFE_SCRIPTS) {
+  test(`scripts/${script}${args.length > 0 ? ` ${args.join(' ')}` : ''} exits 0 without a failure line`, () => {
+    const result = runScript(join(SCRIPTS_ROOT, script), { args });
+    assertCleanExit(result, `scripts/${script}`);
+  });
+}
+
+test('every script under scripts/ is either run by a test or listed as skipped with a reason', () => {
+  const files = readdirSync(SCRIPTS_ROOT)
+    .filter((name) => /\.(ts|mjs|sh)$/.test(name))
+    .sort();
+  const covered = new Set([...SAFE_SCRIPTS.map(([script]) => script), ...Object.keys(SKIPPED)]);
+  const missing = files.filter((name) => !covered.has(name));
+  const extra = [...covered].filter((name) => !files.includes(name));
+  assert.deepEqual(missing, [], `scripts not covered by the safe list or the skip list: ${missing.join(', ')}`);
+  assert.deepEqual(extra, [], `safe/skip list names files that do not exist: ${extra.join(', ')}`);
+  for (const [name, reason] of Object.entries(SKIPPED)) {
+    assert.ok(reason.trim().length > 0, `${name} needs a skip reason`);
   }
 });
