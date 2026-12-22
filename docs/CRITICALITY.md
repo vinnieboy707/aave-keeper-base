@@ -98,7 +98,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/profit-floor.ts` | code | One dollar profit-floor formula: net after gas must be at least gas cost plus minProfitOverGasUsd (default 0.01 USD over gas, Chenzo 2026-12-17 22:29 PT); gasBudgetUsd gives the fee bid half the money left above the margin; profitFloorVerdict names the refusal. | `agents-md-numbers.test.ts`<br>`profit-floor.test.ts` | The contract still enforces minProfitBps 10 until the cold owner sends setMinProfitBps(1). |
 | `src/signer.ts` | code | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, the live operator-separation law, and the one-way v3 encryption used to save the owner keystore without the plain key. | `env-names.test.ts`<br>`keeper-command.test.ts`<br>`owner-key.test.ts`<br>`signer.test.ts` | Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital. |
 
-### Tier 1 — Money rules (58)
+### Tier 1 — Money rules (59)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -107,6 +107,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `policy.json` | data | The deployed risk parameters: limits, budget, gas ceilings, allowlists and the flash requirement. | `register-policy.test.ts` | The digest is printed but not pinned to a release tag. |
 | `spec/keeper.spec.json` | data | The one machine-readable spec: the contract ABI from the compiled artifact, the live and superseded addresses, the numbers that matter, and the cause and fix of every error. docs/REFERENCE.md and docs/ERRORS.md are generated from it. | `PairQuotes.fork.t.sol` | — |
 | `src/allow-paths.ts` | module | The owner allowlist step's decisions: parse a keeper path label into symbols and fees, plan the chain's list from its own reserves and live Uniswap pools, refuse a token with no code or decimals, refuse a wrong chain, a key that is not owner() or that disagrees with OWNER_ADDRESS, a balance below the estimated gas, and a read back that is one path short. | `allow-paths.test.ts`<br>`min-profit-bps.test.ts`<br>`operator-rotation.test.ts`<br>`owner-key.test.ts`<br>`owner-rescue.test.ts` | It decides; the script does the reads and the sends. On Base the keeper's bytes are the plan, so the symbol mapping matters only where a chain has its own reserves. |
+| `src/arbitrage.ts` | module | Second opportunity source beside liquidations (m264): quotes two venues for one pair, computes the gap and net after both swap fees, flash fee, gas, L1 fee and slippage, applies the gas + $0.01 floor through src/profit-floor.ts, the policy caps through src/caps.ts, the two-revert stop, the read-only DRY_RUN/--confirm send gate and the fresh-quote replay loop; every failed quote is FAILED, never zero. | `arbitrage.test.ts` | Read-only: no on-chain arbitrage executor is wired, so a send that passes the gate refuses. Live scan covers Base and Arbitrum WETH/USDC at $500 only. |
 | `src/attempts.ts` | module | The attempt record and failed-attempt rule used by every real and dry-run send path: one line per attempt with route, chain, size, block, quote time, amounts, fees, net USD, id and outcome. Outcome is set from net USD: positive is SUCCESS, zero or below is FAILED even when the transaction worked. A FAILED attempt is refused at write time without an audit cause and a code or policy change; a supported failed attempt writes the attempt and attempt-audit lines. Also holds the m111, m116 and m125 mainnet attempt gates; the m125 gate uses the live dollar floor net >= gas + L1 + minProfitOverGasUsd and one guard per batch-5 attempt. | `attempt.test.ts` | Live attempt writing is covered by source guards and the writer tests; no live mainnet send has exercised it. |
 | `src/bidder.ts` | code | The tip for one trade: the highest priority fee the profit can pay and still leave the floor, capped by policy.maxPriorityFeeGwei, with five named refusals. | `bidder.test.ts` | The ask comes from the operator's ladder; the bidder proves it is affordable and legal, not that it is enough to win. |
 | `src/bundle-preflight.ts` | module | The shared fresh pre-send check used before every writeContract in execute.ts, before sendRawTransaction for the raw pre-signed send, and as the bundle preflight: chain id, contract from the chain entry, contract code, operator role, pending nonce, full cost (bundle payment plus gas on the bundle path) and an eth_call of the signed call at the target block, each timed, with one refusal record, a loud send refused (code): reason throw and a guarded submit that cannot post on a refusal. | `bundle-preflight.test.ts` | The reads and the simulation are injected; it measures the checks, not the network time of a live relay. |
@@ -217,7 +218,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (414)
+### Tier 3 — Operator tooling and guards (416)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -267,6 +268,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/agent-board.mjs` | tooling | The one writer for data/agent-boards.json: open, start (accepted), needs-help (exact question), escalate, decide (Tier 2 reviewer), act (main VP after approval) and close-refusal (main VP only). Validates before writing; no key, no network, no money path. | — | — |
 | `scripts/AGENTS.md` | docs | The agent contract for scripts/: R1 and R3, with the files that sign, send, read a key or report keeper health. | — | — |
 | `scripts/allow-paths.ts` | tooling | Owner-only step for Base or chain 1: picks the chain from CHAIN_ID, builds the chain's path list from the pool's own reserves and live Uniswap pools, refuses a token with no code, a key that is not owner(), a failed or missing fee estimate, a failed balance read, a balance below the gas priced at maxFeePerGas, then sends setPathAllowed for each pending path with the pinned maxFeePerGas and maxPriorityFeePerGas and reads every path back. Prints the gas, the cost in ETH and USD, and each dropped path with its reason. | — | The sends need the owner key where it runs, and the key is never in the command. Re-run after any path is added to SWAP_PATHS. |
+| `scripts/arbitrage-scan.ts` | script | Read-only arbitrage scanner (npm run arb:scan): pins one block per chain, reads Aave oracle prices, FLASHLOAN_PREMIUM_TOTAL, gas price, pool fee() and Base GasPriceOracle getL1Fee, quotes both venues and both directions, and prints source and California read time for every number; --replay re-quotes fresh with no send; --send is refused. | — | Needs a reachable HTTP RPC; a wss: env URL falls back to the public HTTP endpoint. Live run on 2026-12-21 07:35 PM PST found no route above the floor. |
 | `scripts/audit-seal.ts` | tooling | Seals a pre-chain audit log by digest, preserving the old file, and starts a linked chain. | — | — |
 | `scripts/audit-verify.ts` | tooling | Verifies the hash chain of the audit log and names the first broken line. | — | — |
 | `scripts/balance.ts` | tooling | Reports ETH and every pool reserve for one or more addresses. | — | — |
@@ -443,6 +445,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/alerts.test.ts` | test | Alert redaction, channel detection and text shape. | — | — |
 | `tests/allow-paths.test.ts` | test | One test per refusal in the allowlist step: wrong chain, key not the owner, key disagreeing with OWNER_ADDRESS, balance below the gas estimate, a reserve with no code or decimals, a Base-only symbol dropped, a fee tier with no pool, a two-hop path with one dead hop, the read back one short, and that the script uses no hardcoded chain. | — | Offline: reserves, pools and balances are values, so it proves the decisions and not the live reads. |
 | `tests/api-clients.test.ts` | test | Pins the API client registry and provider capability records. | — | — |
+| `tests/arbitrage.test.ts` | test | Rule tests for the arbitrage source: net math, gas + one cent floor, shared caps, two reverts, loud FAILED quote, no send without --confirm or while DRY_RUN, fresh-quote replay, source FAILED, and a docs/source guard for docs/ARBITRAGE.md F1-F8. | — | The live quote run is recorded in docs/ARBITRAGE.md; the test uses deterministic fake quotes and does not hit the network. |
 | `tests/attempt.test.ts` | test | Proves the failed-attempt rule: no audit, no change and empty cause are refused before any write, zero or below net is FAILED, a profitable attempt is SUCCESS, a supported failed attempt writes the attempt and attempt-audit records, the quote context carries every attempt field, and direct, simulated and bundle paths use the writer. | — | Offline: the attempt file and audit sink are injected, so it proves the writer and the source wiring, not a live send. |
 | `tests/audit-chain.test.ts` | test | Audit chain detects edits, deletions, reordering; legacy logs are sealed without losing bytes. | — | — |
 | `tests/balance-report.test.ts` | test | Balance report contract, including a spawned CLI that must fail. | — | — |
@@ -712,6 +715,11 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/alerts.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
 | `src/allow-paths.ts` | 1 | → | `src/logger.ts` | 1 | same tier |
 | `src/allow-paths.ts` | 1 | → | `src/policy.ts` | 1 | same tier |
+| `src/arbitrage.ts` | 1 | → | `src/allow-paths.ts` | 1 | same tier |
+| `src/arbitrage.ts` | 1 | → | `src/caps.ts` | 1 | same tier |
+| `src/arbitrage.ts` | 1 | → | `src/clock.ts` | 1 | same tier |
+| `src/arbitrage.ts` | 1 | → | `src/policy.ts` | 1 | same tier |
+| `src/arbitrage.ts` | 1 | → | `src/profit-floor.ts` | 0 | Tier 1 consumes money code |
 | `src/attempts.ts` | 1 | → | `src/clock.ts` | 1 | same tier |
 | `src/attempts.ts` | 1 | → | `src/policy.ts` | 1 | same tier |
 | `src/attempts.ts` | 1 | → | `src/profit-floor.ts` | 0 | Tier 1 consumes money code |
@@ -951,16 +959,16 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/logger.ts` | 1 | 19 | `src/allow-paths.ts`<br>`src/chain.ts`<br>`src/config.ts`<br>`src/execute.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/policy.ts`<br>`src/price-usd.ts` |
 | `src/chain.ts` | 0 | 15 | `src/bundle-preflight.ts`<br>`src/execute.ts`<br>`src/flash-fee.ts`<br>`src/flash.ts`<br>`src/l1-fee.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/prepared.ts`<br>`src/triggers.ts` |
 | `src/abi.ts` | 0 | 13 | `src/bundle-preflight.ts`<br>`src/chains.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/payout.ts`<br>`src/prepared.ts`<br>`src/triggers.ts` |
+| `src/policy.ts` | 1 | 13 | `src/allow-paths.ts`<br>`src/arbitrage.ts`<br>`src/attempts.ts`<br>`src/caps.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts`<br>`src/replay.ts` |
 | `src/config.ts` | 1 | 12 | `src/chain.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts`<br>`src/signer.ts` |
-| `src/policy.ts` | 1 | 12 | `src/allow-paths.ts`<br>`src/attempts.ts`<br>`src/caps.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts`<br>`src/replay.ts` |
-| `src/profit-floor.ts` | 0 | 10 | `src/attempts.ts`<br>`src/gas-bid.ts`<br>`src/market.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay.ts`<br>`src/sizing.ts` |
+| `src/profit-floor.ts` | 0 | 11 | `src/arbitrage.ts`<br>`src/attempts.ts`<br>`src/gas-bid.ts`<br>`src/market.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay.ts`<br>`src/sizing.ts` |
 | `src/health-exact.ts` | 1 | 8 | `src/hot-list.ts`<br>`src/market.ts`<br>`src/triggers.ts` |
 | `src/market.ts` | 1 | 8 | `src/caps.ts`<br>`src/execute.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts` |
 | `src/gas-bid.ts` | 1 | 6 | `src/bidder.ts`<br>`src/execute.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts` |
+| `src/caps.ts` | 1 | 5 | `src/arbitrage.ts`<br>`src/execute.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |
 | `src/chains.ts` | 1 | 5 | `src/chain.ts`<br>`src/config.ts` |
+| `src/clock.ts` | 1 | 5 | `src/arbitrage.ts`<br>`src/attempts.ts`<br>`src/logger.ts`<br>`src/replay-loop.ts` |
 | `src/flash.ts` | 1 | 5 | `src/chain-paths.ts`<br>`src/execute.ts`<br>`src/market.ts` |
-| `src/caps.ts` | 1 | 4 | `src/execute.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |
-| `src/clock.ts` | 1 | 4 | `src/attempts.ts`<br>`src/logger.ts`<br>`src/replay-loop.ts` |
 | `src/finish-plan.mjs` | 1 | 4 | `src/config.ts`<br>`src/phone-command.ts`<br>`src/phone-finish.ts` |
 | `src/competition.ts` | 2 | 3 | — |
 | `src/hot-list.ts` | 1 | 3 | `src/triggers.ts` |
@@ -974,6 +982,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/account-predictions.ts` | 2 | 2 | — |
 | `src/activation.ts` | 3 | 2 | — |
 | `src/alerts.ts` | 2 | 2 | — |
+| `src/allow-paths.ts` | 1 | 2 | `src/arbitrage.ts`<br>`src/chain-paths.ts` |
 | `src/attempts.ts` | 1 | 2 | `src/execute.ts` |
 | `src/bundle-preflight.ts` | 1 | 2 | `src/execute.ts` |
 | `src/chain-paths.ts` | 1 | 2 | — |
@@ -992,7 +1001,6 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/replay.ts` | 1 | 2 | `src/replay-loop.ts` |
 | `src/signer.ts` | 0 | 2 | `src/phone-command.ts` |
 | `src/swap-pause.ts` | 1 | 2 | — |
-| `src/allow-paths.ts` | 1 | 1 | `src/chain-paths.ts` |
 | `src/balance-report.ts` | 2 | 1 | — |
 | `src/borrowers.ts` | 2 | 1 | — |
 | `src/brain-heartbeat.ts` | 2 | 1 | — |

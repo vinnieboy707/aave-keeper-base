@@ -2389,7 +2389,8 @@
           "refusals": [],
           "callers": [
             "scripts/allow-paths.ts",
-            "scripts/set-operator.ts"
+            "scripts/set-operator.ts",
+            "src/arbitrage.ts"
           ]
         },
         {
@@ -3040,6 +3041,458 @@
           "refusals": [
             "chainlink feed"
           ],
+          "callers": []
+        }
+      ]
+    },
+    {
+      "path": "src/arbitrage.ts",
+      "sha256": "a9671ca172b5630b9b15bd00ef8b379daa90f223731b1540e01d39a2cf0ae2a2",
+      "lines": 684,
+      "imports": [
+        {
+          "local": "dualTime",
+          "imported": "dualTime",
+          "from": "./clock.js"
+        },
+        {
+          "local": "ownerCallDryRun",
+          "imported": "ownerCallDryRun",
+          "from": "./allow-paths.js"
+        },
+        {
+          "local": "checkCaps",
+          "imported": "checkCaps",
+          "from": "./caps.js"
+        },
+        {
+          "local": "CapVerdict",
+          "imported": "CapVerdict",
+          "from": "./caps.js"
+        },
+        {
+          "local": "SpendProposal",
+          "imported": "SpendProposal",
+          "from": "./caps.js"
+        },
+        {
+          "local": "Policy",
+          "imported": "Policy",
+          "from": "./policy.js"
+        },
+        {
+          "local": "PolicyState",
+          "imported": "PolicyState",
+          "from": "./policy.js"
+        },
+        {
+          "local": "DEFAULT_MIN_PROFIT_OVER_GAS_USD",
+          "imported": "DEFAULT_MIN_PROFIT_OVER_GAS_USD",
+          "from": "./profit-floor.js"
+        },
+        {
+          "local": "profitFloorVerdict",
+          "imported": "profitFloorVerdict",
+          "from": "./profit-floor.js"
+        },
+        {
+          "local": "ProfitFloorVerdict",
+          "imported": "ProfitFloorVerdict",
+          "from": "./profit-floor.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/arbitrage.ts",
+          "name": "arbPairForChain",
+          "line": 193,
+          "params": [
+            {
+              "name": "chainId",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "ArbPair | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/arbitrage-scan.ts"
+          ]
+        },
+        {
+          "module": "src/arbitrage.ts",
+          "name": "arbTokenToUsd",
+          "line": 245,
+          "params": [
+            {
+              "name": "amount",
+              "type": "bigint",
+              "optional": false
+            },
+            {
+              "name": "decimals",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "priceUsd",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "Number",
+            "String",
+            "isFinite",
+            "round8",
+            "toString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "arbitrage: amount ${amount.toString()} did not convert to a finite USD value",
+            "arbitrage: price must be a positive USD number, got ${String(priceUsd)}"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/arbitrage.ts",
+          "name": "computeArbNet",
+          "line": 283,
+          "params": [
+            {
+              "name": "input",
+              "type": "ArbNetInput",
+              "optional": false
+            }
+          ],
+          "returns": "ArbNetResult",
+          "returnKeys": [
+            "flashFeeUsd",
+            "gapUsd",
+            "gasUsd",
+            "l1FeeUsd",
+            "netUsd",
+            "slippageUsd",
+            "swapFeeUsd"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "isFinite",
+            "round8"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "arbitrage net: ${name} must be a finite, non-negative number, got ${String(value)}"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/arbitrage.ts",
+          "name": "arbFloorVerdict",
+          "line": 312,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  netUsd: number;\n  gasUsd: number;\n  minProfitOverGasUsd?: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "ProfitFloorVerdict",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "profitFloorVerdict"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/arbitrage.ts",
+          "name": "arbCapVerdict",
+          "line": 325,
+          "params": [
+            {
+              "name": "policy",
+              "type": "Policy",
+              "optional": false
+            },
+            {
+              "name": "spend",
+              "type": "SpendProposal",
+              "optional": false
+            },
+            {
+              "name": "state",
+              "type": "PolicyState",
+              "optional": false
+            },
+            {
+              "name": "override",
+              "type": "inferred",
+              "optional": true,
+              "default": "false"
+            }
+          ],
+          "returns": "CapVerdict",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "checkCaps"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/arbitrage.ts",
+          "name": "recordArbRevert",
+          "line": 338,
+          "params": [
+            {
+              "name": "consecutiveReverts",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "outcome",
+              "type": "'success' | 'revert'",
+              "optional": false
+            }
+          ],
+          "returns": "ArbRevertResult",
+          "returnKeys": [
+            "consecutiveReverts",
+            "reason",
+            "stop"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "isInteger"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "arbitrage: consecutiveReverts must be a non-negative integer, got ${String(consecutiveReverts)}"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/arbitrage.ts",
+          "name": "arbSendGate",
+          "line": 359,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ argv: readonly string[]; env: NodeJS.ProcessEnv }",
+              "optional": false
+            }
+          ],
+          "returns": "ArbSendGate",
+          "returnKeys": [
+            "allowed",
+            "dryRun",
+            "reason"
+          ],
+          "complete": true,
+          "calls": [
+            "includes",
+            "ownerCallDryRun",
+            "toLowerCase",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/arbitrage-scan.ts"
+          ]
+        },
+        {
+          "module": "src/arbitrage.ts",
+          "name": "evaluateArbDirection",
+          "line": 421,
+          "params": [
+            {
+              "name": "input",
+              "type": "ArbDirectionInput",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<ArbDirectionResult>",
+          "returnKeys": [
+            "chainId",
+            "direction",
+            "floor",
+            "floorUsd",
+            "gasUnits",
+            "leg",
+            "leg1",
+            "leg2",
+            "net",
+            "pair",
+            "quotes",
+            "readAtLosAngeles",
+            "readAtUtc",
+            "reason",
+            "status"
+          ],
+          "complete": true,
+          "calls": [
+            "BigInt",
+            "Number",
+            "arbFloorVerdict",
+            "arbTokenToUsd",
+            "computeArbNet",
+            "isFinite",
+            "quote",
+            "round8",
+            "safePositive",
+            "toString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "arbitrage: gas price and ETH USD must be live positive readings"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/arbitrage.ts",
+          "name": "arbOpportunitySource",
+          "line": 567,
+          "params": [
+            {
+              "name": "input",
+              "type": "ArbPairScanInput",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<ArbPairScanResult>",
+          "returnKeys": [
+            "chainId",
+            "pair",
+            "readAtLosAngeles",
+            "readAtUtc",
+            "readOnly",
+            "routes",
+            "source",
+            "status"
+          ],
+          "complete": false,
+          "calls": [
+            "dualTime",
+            "evaluateArbDirection",
+            "filter",
+            "now"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/arbitrage-scan.ts"
+          ]
+        },
+        {
+          "module": "src/arbitrage.ts",
+          "name": "arbReadOnlyGuard",
+          "line": 610,
+          "params": [],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/arbitrage-scan.ts"
+          ]
+        },
+        {
+          "module": "src/arbitrage.ts",
+          "name": "runArbReplay",
+          "line": 646,
+          "params": [
+            {
+              "name": "deps",
+              "type": "ArbReplayDeps",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<ArbReplayResult>",
+          "returnKeys": [
+            "atLosAngeles",
+            "atUtc",
+            "attempts",
+            "detail",
+            "passes",
+            "reverts",
+            "stop"
+          ],
+          "complete": false,
+          "calls": [
+            "arbCapVerdict",
+            "arbFloorVerdict",
+            "dualTime",
+            "finish",
+            "freshQuote",
+            "recordArbRevert",
+            "send",
+            "state"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
           "callers": []
         }
       ]
@@ -5833,6 +6286,8 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/arbitrage-scan.ts",
+            "src/arbitrage.ts",
             "src/keeper.ts",
             "src/logger.ts",
             "src/replay-loop.ts"
@@ -10149,6 +10604,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/arbitrage-scan.ts",
             "scripts/caps-check.ts",
             "scripts/fork-mainnet.ts",
             "scripts/live-analysis.ts",
@@ -10157,6 +10613,7 @@
             "scripts/pool-scan.ts",
             "scripts/records-export.ts",
             "scripts/replay.ts",
+            "src/arbitrage.ts",
             "src/attempts.ts",
             "src/bidder.ts",
             "src/caps.ts",
@@ -13055,6 +13512,7 @@
           "callers": [
             "scripts/activate.ts",
             "scripts/allow-paths.ts",
+            "scripts/arbitrage-scan.ts",
             "scripts/audit-seal.ts",
             "scripts/audit-verify.ts",
             "scripts/balance.ts",
@@ -13125,6 +13583,7 @@
             "src/activation.ts",
             "src/alerts.ts",
             "src/allow-paths.ts",
+            "src/arbitrage.ts",
             "src/attempts.ts",
             "src/balance-report.ts",
             "src/borrowers.ts",
@@ -15038,6 +15497,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/arbitrage-scan.ts",
             "src/execute.ts",
             "src/market.ts"
           ]
@@ -15103,6 +15563,7 @@
             "getL1Fee returned ${String(wei)}, which is not a wei amount"
           ],
           "callers": [
+            "scripts/arbitrage-scan.ts",
             "src/execute.ts",
             "src/keeper.ts",
             "src/market.ts"
@@ -16231,12 +16692,14 @@
           "refusals": [],
           "callers": [
             "scripts/allow-paths.ts",
+            "scripts/arbitrage-scan.ts",
             "scripts/bidder.ts",
             "scripts/executor.ts",
             "scripts/fork-mainnet.ts",
             "scripts/headstart.ts",
             "scripts/path-scan.ts",
             "scripts/replay.ts",
+            "src/arbitrage.ts",
             "src/caps.ts",
             "src/end-to-end.ts",
             "src/execute.ts",
@@ -17443,6 +17906,7 @@
           ],
           "callers": [
             "scripts/caps-check.ts",
+            "src/arbitrage.ts",
             "src/caps.ts",
             "src/keeper.ts",
             "src/replay.ts"
@@ -23205,6 +23669,7 @@
           },
           "refusals": [],
           "callers": [
+            "src/arbitrage.ts",
             "src/attempts.ts",
             "src/competition.ts",
             "src/first-send-rehearsal.ts",
@@ -27522,6 +27987,7 @@
             "scripts/repair.ts",
             "src/account-predictions.ts",
             "src/alerts.ts",
+            "src/arbitrage.ts",
             "src/balance-report.ts",
             "src/competition.ts",
             "src/direction.ts",
@@ -32823,6 +33289,109 @@
           "local": "resolveOwnerSigner",
           "imported": "resolveOwnerSigner",
           "from": "../src/signer.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/arbitrage-scan.ts",
+      "sha256": "1498840daaa8af9445175b9fd673df05a38d1c0e4a8b0dc58f135e4da112c0fc",
+      "lines": 349,
+      "imports": [
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "arbitrum",
+          "imported": "arbitrum",
+          "from": "viem/chains"
+        },
+        {
+          "local": "base",
+          "imported": "base",
+          "from": "viem/chains"
+        },
+        {
+          "local": "arbReadOnlyGuard",
+          "imported": "arbReadOnlyGuard",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "ARB_PAIRS",
+          "imported": "ARB_PAIRS",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "arbOpportunitySource",
+          "imported": "arbOpportunitySource",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "arbPairForChain",
+          "imported": "arbPairForChain",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "arbSendGate",
+          "imported": "arbSendGate",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "ArbPair",
+          "imported": "ArbPair",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "ArbQuote",
+          "imported": "ArbQuote",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "ArbQuoteFn",
+          "imported": "ArbQuoteFn",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "ArbVenue",
+          "imported": "ArbVenue",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "dualTime",
+          "imported": "dualTime",
+          "from": "../src/clock.js"
+        },
+        {
+          "local": "KeeperClient",
+          "imported": "KeeperClient",
+          "from": "../src/chain.js"
+        },
+        {
+          "local": "readL1FeeUsd",
+          "imported": "readL1FeeUsd",
+          "from": "../src/l1-fee.js"
+        },
+        {
+          "local": "representativePayload",
+          "imported": "representativePayload",
+          "from": "../src/l1-fee.js"
         }
       ],
       "functions": []

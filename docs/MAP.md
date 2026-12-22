@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 207 |
-| Exported functions | 751 |
-| Calls mapped | 3421 |
-| Tested by a call | 750 |
+| Modules | 209 |
+| Exported functions | 762 |
+| Calls mapped | 3460 |
+| Tested by a call | 761 |
 | Untested | 1 |
 
 ## What the map records
@@ -244,6 +244,26 @@
   nowSeconds?: number;
 }` | Promise<ChainlinkRead> · keys: `answer`, `decimals`, `feed`, `maxAgeSeconds`, `now`, `roundId`, `stale`, `updatedAt` | none | `Number`, `all`, `floor`, `isFinite`, `now`, `readContract` | yes |
 | `chainlinkGapBps` | 373 | `link: ChainlinkRead`, `aavePrice8: bigint` | { gapBps: number; linkUsd8: bigint } · keys: `gapBps`, `linkUsd8` | none | `BigInt`, `Number` | yes |
+
+## `src/arbitrage.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `arbPairForChain` | 193 | `chainId: number` | ArbPair \| undefined (partial) | none | `find` | yes |
+| `arbTokenToUsd` | 245 | `amount: bigint`, `decimals: number`, `priceUsd: number` | number (partial) | none | `Number`, `String`, `isFinite`, `round8`, `toString` | yes |
+| `computeArbNet` | 283 | `input: ArbNetInput` | ArbNetResult · keys: `flashFeeUsd`, `gapUsd`, `gasUsd`, `l1FeeUsd`, `netUsd`, `slippageUsd`, `swapFeeUsd` | none | `String`, `isFinite`, `round8` | yes |
+| `arbFloorVerdict` | 312 | `input: {
+  netUsd: number;
+  gasUsd: number;
+  minProfitOverGasUsd?: number;
+}` | ProfitFloorVerdict (partial) | none | `profitFloorVerdict` | yes |
+| `arbCapVerdict` | 325 | `policy: Policy`, `spend: SpendProposal`, `state: PolicyState`, `override: inferred` (optional) | CapVerdict (partial) | none | `checkCaps` | yes |
+| `recordArbRevert` | 338 | `consecutiveReverts: number`, `outcome: 'success' | 'revert'` | ArbRevertResult · keys: `consecutiveReverts`, `reason`, `stop` | none | `String`, `isInteger` | yes |
+| `arbSendGate` | 359 | `input: { argv: readonly string[]; env: NodeJS.ProcessEnv }` | ArbSendGate · keys: `allowed`, `dryRun`, `reason` | none | `includes`, `ownerCallDryRun`, `toLowerCase`, `trim` | yes |
+| `evaluateArbDirection` | 421 | `input: ArbDirectionInput` | Promise<ArbDirectionResult> · keys: `chainId`, `direction`, `floor`, `floorUsd`, `gasUnits`, `leg`, `leg1`, `leg2`, `net`, `pair`, `quotes`, `readAtLosAngeles`, `readAtUtc`, `reason`, `status` | none | `BigInt`, `Number`, `arbFloorVerdict`, `arbTokenToUsd`, `computeArbNet`, `isFinite`, `quote`, `round8`, `safePositive`, `toString` | yes |
+| `arbOpportunitySource` | 567 | `input: ArbPairScanInput` | Promise<ArbPairScanResult> (partial) · keys: `chainId`, `pair`, `readAtLosAngeles`, `readAtUtc`, `readOnly`, `routes`, `source`, `status` | none | `dualTime`, `evaluateArbDirection`, `filter`, `now` | yes |
+| `arbReadOnlyGuard` | 610 | none | string (partial) | none | none | yes |
+| `runArbReplay` | 646 | `deps: ArbReplayDeps` | Promise<ArbReplayResult> (partial) · keys: `atLosAngeles`, `atUtc`, `attempts`, `detail`, `passes`, `reverts`, `stop` | none | `arbCapVerdict`, `arbFloorVerdict`, `dualTime`, `finish`, `freshQuote`, `recordArbRevert`, `send`, `state` | yes |
 
 ## `src/attempts.ts`
 

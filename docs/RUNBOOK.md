@@ -762,3 +762,4 @@ owner setup and test proof.
 - `npm run phone:live` checks secrets by name, prints the operator ETH balance, refuses loudly below 0.005 ETH, stops any old keeper, starts LIVE and proves `keeper:alive`.
 - See `docs/PHONE-LINES.md` for the three one-line phone commands. `deploy/termux/finish-mainnet.sh` stops pm2 and raw old keepers before LIVE via `npm run stop:old-keeper`.
 - `npm run check:runbook-sources` fails when any table row in `docs/runbook/phone-lines-2026-12-21.md` has no source or no California read time.
+- `npm run arb:scan` quotes two venues for the same pair and prints the gap, swap fees on both legs, flash fee, gas, L1 fee, slippage, net, the gas + $0.01 floor and the source and California read time of every number; read-only, no key, no send (add `-- --send` only to see the refusal). See [ARBITRAGE.md](ARBITRAGE.md).

@@ -30,7 +30,6 @@ function stripComments(body) {
   return body.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '').trim();
 }
 
-const ACTION = /\b(throw|FAILED|console\.|log\s*\(|log\.|alert|error\s*\(|report|record|sendNtfy|refuse|refusal|exit\s*\(|process\.exit)\b/i;
 const TRIVIAL = /^(return\s*(undefined|null|false|true|''|""|0)?;?|continue;|break;)$/;
 
 /** Returns one line per swallowed error in a source string. */

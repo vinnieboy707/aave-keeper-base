@@ -9,6 +9,18 @@ The newest entry also records `spec-version` and `spec-sha256` for
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
 
+## 2026-12-21 - m264: arbitrage as a second opportunity source, read-only, with live Base and Arbitrum quotes (spec version 38)
+
+spec-version: 38
+spec-sha256: 2e5ae880b0f2b6357763f28a7016a21f1604797f79df9a8d75cd423ef5686f8e
+
+- **Integrated.** New `src/arbitrage.ts` (`arbOpportunitySource`, `evaluateArbDirection`, `computeArbNet`, `arbSendGate`, `runArbReplay`) and read-only `scripts/arbitrage-scan.ts` (`npm run arb:scan`). Copied from `chronos-console` `lib/engine.cjs` lines 11-12, 31-46, 127-140, 152-170 and `lib/costbreak.cjs` lines 25-28 plus its `venues.json` addresses, and from `chronos-arb-contracts` `docs/EXECUTOR.md` lines 23-25, 64-65, 95-109 and `README.md` lines 155-166 (all read 2026-12-22). The Chronos contract, lender selection, cycle search and send code were not copied.
+- **Rules.** Net = gap - swap fee on both legs - flash fee - gas - Base L1 fee - slippage (30 bps default). Floor is gas + $0.01 through `src/profit-floor.ts`; caps through `src/caps.ts`; stop after 2 consecutive reverts; fresh-quote replay until the floor fails; `DRY_RUN` true by default and `--confirm` required; no executor wired, so a gate-passing send still refuses with the read-only boundary.
+- **Live quotes, measured 2026-12-21 07:35 PM PST (`2026-12-22T03:35Z`).** Base block 73,600,709 (`base-rpc.publicnode.com`), $500 in: Uniswap V3 -> Slipstream net -2.35022737 USD (gap -0.27475490, swap fees 0.32293621, flash 0.25, gas 0.00253509, L1 0.00000117, slippage 1.5), floor 0.01253509; Slipstream -> Uniswap V3 net -2.66893771 USD. Arbitrum block 535,551,733 (`arb1.arbitrum.io`), $500 in: Uniswap V3 -> Pancake V3 net -2.85247020 USD (gap -0.79551913, swap fees 0.29997167, flash 0.25, gas 0.00697940, slippage 1.5), floor 0.01697940; Pancake V3 -> Uniswap V3 net -2.56770990 USD. Every quote succeeded; no route cleared the floor. See `docs/ARBITRAGE.md` section 3.
+- **Faults and missing pieces F1-F8.** Each row in `docs/ARBITRAGE.md` section 4 has its source, read time, fix and guard test in `tests/arbitrage.test.ts`; F8 records the `wss:` `BASE_RPC_URL` failure at 07:34 PM PST and the HTTP-only fallback. The guard test fails if any row, source, read time or test name is removed.
+- **No key, no deploy, no send.** `npm run arb:scan` signed and sent nothing; no secret was read or written.
+
+
 ## 2026-12-21 - m247: contract fault audit, four safe fixes with red/green tests, plan names and new deploy step (spec version 38)
 
 spec-version: 38

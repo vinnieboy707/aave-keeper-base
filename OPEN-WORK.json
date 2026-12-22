@@ -2847,16 +2847,21 @@
       "title": "m264: integrate the arbitrage money path into aave-keeper-base",
       "state": "open",
       "opened": "2026-12-22T03:24:50Z",
-      "next": "Read chronos arbitrage scanner and route math; wire a second opportunity source with live quotes, net math, rules, tests and docs",
+      "next": "Run npm run verify on the final tree, then push freebuff/e28858df085837b27b42784e; no on-chain arbitrage executor is wired (read-only by design).",
       "route": "not started",
       "owner": "freebuff",
-      "progress": [],
+      "progress": [
+        {
+          "at": "2026-12-22T03:40:14Z",
+          "note": "freebuff: Added the read-only arbitrage opportunity source (src/arbitrage.ts, npm run arb:scan) beside liquidations: live two-venue quotes with source and California read time, net = gap minus both swap fees, flash fee, gas, L1 fee and slippage, gas + 0.01 USD floor, shared caps, stop after two reverts, fresh-quote replay, DRY_RUN by default and --confirm required; tests/arbitrage.test.ts has 10 tests with red exit 1 / green exit 0 proofs for each rule; docs/ARBITRAGE.md records copied Chronos file:line, venue sources, live Base and Arbitrum quote numbers, F1-F8 faults with source and read time and guard tests."
+        }
+      ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T03:24:50Z",
-        "expires": "2026-12-22T07:24:50Z"
+        "at": "2026-12-22T03:40:14Z",
+        "expires": "2026-12-22T07:40:14Z"
       }
     }
   ]

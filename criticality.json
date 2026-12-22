@@ -4829,6 +4829,30 @@
       "tier": 3,
       "kind": "tooling",
       "role": "TypeScript build configuration."
+    },
+    {
+      "path": "src/arbitrage.ts",
+      "tier": 1,
+      "kind": "module",
+      "role": "Second opportunity source beside liquidations (m264): quotes two venues for one pair, computes the gap and net after both swap fees, flash fee, gas, L1 fee and slippage, applies the gas + $0.01 floor through src/profit-floor.ts, the policy caps through src/caps.ts, the two-revert stop, the read-only DRY_RUN/--confirm send gate and the fresh-quote replay loop; every failed quote is FAILED, never zero.",
+      "gaps": "Read-only: no on-chain arbitrage executor is wired, so a send that passes the gate refuses. Live scan covers Base and Arbitrum WETH/USDC at $500 only."
+    },
+    {
+      "path": "scripts/arbitrage-scan.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only arbitrage scanner (npm run arb:scan): pins one block per chain, reads Aave oracle prices, FLASHLOAN_PREMIUM_TOTAL, gas price, pool fee() and Base GasPriceOracle getL1Fee, quotes both venues and both directions, and prints source and California read time for every number; --replay re-quotes fresh with no send; --send is refused.",
+      "gaps": "Needs a reachable HTTP RPC; a wss: env URL falls back to the public HTTP endpoint. Live run on 2026-12-21 07:35 PM PST found no route above the floor."
+    },
+    {
+      "path": "tests/arbitrage.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Rule tests for the arbitrage source: net math, gas + one cent floor, shared caps, two reverts, loud FAILED quote, no send without --confirm or while DRY_RUN, fresh-quote replay, source FAILED, and a docs/source guard for docs/ARBITRAGE.md F1-F8.",
+      "gaps": "The live quote run is recorded in docs/ARBITRAGE.md; the test uses deterministic fake quotes and does not hit the network.",
+      "pins": [
+        "src/arbitrage.ts"
+      ]
     }
   ]
 }

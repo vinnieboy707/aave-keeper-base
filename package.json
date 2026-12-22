@@ -167,7 +167,8 @@
     "phone:jobs": "node scripts/phone-jobs.mjs",
     "phone:live": "node --import tsx scripts/phone-live.ts",
     "stop:old-keeper": "node scripts/stop-old-keeper.mjs",
-    "universal:deploy": "tsx scripts/universal-deploy.ts"
+    "universal:deploy": "tsx scripts/universal-deploy.ts",
+    "arb:scan": "tsx scripts/arbitrage-scan.ts"
   },
   "dependencies": {
     "pg": "^8.23.1",

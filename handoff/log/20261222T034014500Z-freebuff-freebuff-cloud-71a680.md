@@ -1,0 +1,7 @@
+## 2026-12-22T03:40:14Z · agent: freebuff · device: freebuff-cloud · item: m264-integrate-the-arbitrage-money-path-into-aav · branch: freebuff/e28858df085837b27b42784e
+
+- did: Added the read-only arbitrage opportunity source (src/arbitrage.ts, npm run arb:scan) beside liquidations: live two-venue quotes with source and California read time, net = gap minus both swap fees, flash fee, gas, L1 fee and slippage, gas + 0.01 USD floor, shared caps, stop after two reverts, fresh-quote replay, DRY_RUN by default and --confirm required; tests/arbitrage.test.ts has 10 tests with red exit 1 / green exit 0 proofs for each rule; docs/ARBITRAGE.md records copied Chronos file:line, venue sources, live Base and Arbitrum quote numbers, F1-F8 faults with source and read time and guard tests.
+- next: Run npm run verify on the final tree, then push freebuff/e28858df085837b27b42784e; no on-chain arbitrage executor is wired (read-only by design).
+- docs: docs/ARBITRAGE.md; docs/INDEX.md; docs/CHANGELOG.md; CHANGELOG.md; docs/RUNBOOK.md; docs/CRITICALITY.md; docs/MAP.md; docs/NAMES.md
+- verify: focused: typecheck 0, tests/arbitrage.test.ts 10/10 exit 0, check:docs/layout/loops/criticality/stats/runbook-lock/runbook-sources/index/status/doc-scripts/swallowed-errors/error-ladders/lint:eslint exit 0; full npm run verify pending
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none

@@ -11,6 +11,9 @@ It stays the place for that detail; this file lists releases.
 
 ## [Unreleased]
 
+### Added
+- m264: arbitrage as a second opportunity source beside liquidations, read-only (`src/arbitrage.ts`, `npm run arb:scan`): live two-venue quotes with source and California read time, net = gap minus both swap fees, flash fee, gas, L1 fee and slippage, gas + $0.01 floor, shared caps, stop after 2 reverts, fresh-quote replay, DRY_RUN by default and `--confirm` required; live Base net -2.35022737 USD at block 73,600,709 and Arbitrum net -2.85247020 USD at block 535,551,733 (read 2026-12-21 07:35 PM PST); F1-F8 with guard tests; see `docs/ARBITRAGE.md`.
+
 ### Fixed
 - m261: closed the last 8 UNTESTED rows from the m251 audit (B19-B22, M42-M44, M48) with `tests/m261-audit-closure.test.ts`, each proven red (exit 1) with the change reverted and green (exit 0) restored; the audit is now 80 TESTED and 0 UNTESTED; see docs/audit/untested-diff-2026-12-21.md.
 - m257: closed 10 more UNTESTED rows from the m251 audit (M2, M3, M20, M24, M30, M34, M37, M38, M40, M41) with `tests/m257-audit-closure.test.ts`, each proven red (exit 1) with the change reverted and green (exit 0) restored; audit is now 72 TESTED and 8 UNTESTED; see docs/audit/untested-diff-2026-12-21.md.
