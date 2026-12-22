@@ -11406,14 +11406,15 @@
       "id": "flash-lenders-0021",
       "group": "Flash lenders",
       "name": "Uniswap V4 flash accounting (take/settle)",
-      "status": "MISSING",
+      "status": "CLOSED",
       "paths": [
         "src/flash-universe.ts:30",
         "contracts/FlashLiquidator.sol:1076"
       ],
       "gapOrFix": "Drop uniswap-v4 from executable universe or mark quote-only until a V4 flash provider id exists.",
       "evidence": "docs/flash-lenders-2026-12-20.md D6; docs/audit/contract-audit-2026-12-20.md §7.",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-22 (m270, commit 43ccdd5): uniswap-v4 dropped from the executable universe and recorded as excluded/quote-only; guarded by tests/flash-universe.test.ts audit gap modules-0389; see docs/audit/m270-gap-closure-2026-12-22.md."
     },
     {
       "rank": 34,
@@ -11651,7 +11652,7 @@
       "gapOrFix": "Fix 0 bps unmeasured fallback; align universe with contract provider ids.",
       "evidence": "docs/flash-lenders-2026-12-20.md D3,D6,D7; docs/audit/m230 line correction; src/flash-fee.ts:30-33; src/loan-source.ts:60-91.",
       "chenzoOnly": false,
-      "closure": "Closed 2026-12-22 (m270): unmeasured Balancer fee falls back to DEFAULT_MAX_FLASH_FEE_BPS (10) (tests/loan-source.test.ts modules-0416) and uniswap-v4 is out of the executable universe so the kinds match contract provider ids 1-11 (tests/flash-universe.test.ts modules-0389); see docs/audit/m270-gap-closure-2026-12-22.md."
+      "closure": "Closed 2026-12-22 (m270, commits 2240f22 and 43ccdd5): unmeasured Balancer fee falls back to DEFAULT_MAX_FLASH_FEE_BPS (10) (tests/loan-source.test.ts modules-0416) and uniswap-v4 is out of the executable universe so the kinds match contract provider ids 1-11 (tests/flash-universe.test.ts modules-0389); see docs/audit/m270-gap-closure-2026-12-22.md."
     },
     {
       "rank": 52,
@@ -11831,7 +11832,7 @@
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
       "chenzoOnly": false,
-      "closure": "Closed 2026-12-22 (m270): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0213; see docs/audit/m270-gap-closure-2026-12-22.md."
+      "closure": "Closed 2026-12-22 (m270, commit ca1d370): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0213; see docs/audit/m270-gap-closure-2026-12-22.md."
     },
     {
       "rank": 65,
@@ -11845,7 +11846,7 @@
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
       "chenzoOnly": false,
-      "closure": "Closed 2026-12-22 (m270): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0214; see docs/audit/m270-gap-closure-2026-12-22.md."
+      "closure": "Closed 2026-12-22 (m270, commit ca1d370): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0214; see docs/audit/m270-gap-closure-2026-12-22.md."
     },
     {
       "rank": 66,
@@ -11859,7 +11860,7 @@
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
       "chenzoOnly": false,
-      "closure": "Closed 2026-12-22 (m270): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0215; see docs/audit/m270-gap-closure-2026-12-22.md."
+      "closure": "Closed 2026-12-22 (m270, commit ca1d370): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0215; see docs/audit/m270-gap-closure-2026-12-22.md."
     },
     {
       "rank": 67,
@@ -11873,7 +11874,7 @@
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
       "chenzoOnly": false,
-      "closure": "Closed 2026-12-22 (m270): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0216; see docs/audit/m270-gap-closure-2026-12-22.md."
+      "closure": "Closed 2026-12-22 (m270, commit ca1d370): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0216; see docs/audit/m270-gap-closure-2026-12-22.md."
     },
     {
       "rank": 68,
@@ -11887,7 +11888,7 @@
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
       "chenzoOnly": false,
-      "closure": "Closed 2026-12-22 (m270): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0217; see docs/audit/m270-gap-closure-2026-12-22.md."
+      "closure": "Closed 2026-12-22 (m270, commit ca1d370): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0217; see docs/audit/m270-gap-closure-2026-12-22.md."
     },
     {
       "rank": 69,
@@ -11901,7 +11902,7 @@
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
       "chenzoOnly": false,
-      "closure": "Closed 2026-12-22 (m270): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0218; see docs/audit/m270-gap-closure-2026-12-22.md."
+      "closure": "Closed 2026-12-22 (m270, commit ca1d370): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0218; see docs/audit/m270-gap-closure-2026-12-22.md."
     },
     {
       "rank": 70,
@@ -11915,7 +11916,7 @@
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
       "chenzoOnly": false,
-      "closure": "Closed 2026-12-22 (m270): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0219; see docs/audit/m270-gap-closure-2026-12-22.md."
+      "closure": "Closed 2026-12-22 (m270, commit ca1d370): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0219; see docs/audit/m270-gap-closure-2026-12-22.md."
     },
     {
       "rank": 71,
@@ -11929,7 +11930,7 @@
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
       "chenzoOnly": false,
-      "closure": "Closed 2026-12-22 (m270): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0220; see docs/audit/m270-gap-closure-2026-12-22.md."
+      "closure": "Closed 2026-12-22 (m270, commit ca1d370): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0220; see docs/audit/m270-gap-closure-2026-12-22.md."
     },
     {
       "rank": 72,
@@ -11943,7 +11944,7 @@
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
       "chenzoOnly": false,
-      "closure": "Closed 2026-12-22 (m270): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0221; see docs/audit/m270-gap-closure-2026-12-22.md."
+      "closure": "Closed 2026-12-22 (m270, commit ca1d370): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0221; see docs/audit/m270-gap-closure-2026-12-22.md."
     },
     {
       "rank": 73,
@@ -11957,7 +11958,7 @@
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
       "chenzoOnly": false,
-      "closure": "Closed 2026-12-22 (m270): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0222; see docs/audit/m270-gap-closure-2026-12-22.md."
+      "closure": "Closed 2026-12-22 (m270, commit ca1d370): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0222; see docs/audit/m270-gap-closure-2026-12-22.md."
     },
     {
       "rank": 74,
@@ -12010,7 +12011,7 @@
       "gapOrFix": "Remove uniswap-v4 from executable universe or mark quote-only.",
       "evidence": "docs/flash-lenders-2026-12-20.md D6: src/flash-universe.ts:30 lists uniswap-v4 provider kind; contracts/FlashLiquidator.sol:741-751 has no V4 flash provider id.",
       "chenzoOnly": false,
-      "closure": "Closed 2026-12-22 (m270): removed uniswap-v4 from FlashProviderKind and the discovery script, recorded V4 as excluded/quote-only; guarded by tests/flash-universe.test.ts audit gap modules-0389; see docs/audit/m270-gap-closure-2026-12-22.md."
+      "closure": "Closed 2026-12-22 (m270, commit 43ccdd5): removed uniswap-v4 from FlashProviderKind and the discovery script, recorded V4 as excluded/quote-only; guarded by tests/flash-universe.test.ts audit gap modules-0389; see docs/audit/m270-gap-closure-2026-12-22.md."
     },
     {
       "rank": 78,
@@ -12037,7 +12038,7 @@
       "gapOrFix": "Return DEFAULT_MAX_FLASH_FEE_BPS (10) for unmeasured fees; add Aave lender support when RouteExecutor is live.",
       "evidence": "docs/flash-lenders-2026-12-20.md D3: :75 Balancer fallback 0 bps; :88 aave-v3 contractSupport false; only balancer-v2 has contractSupport true.",
       "chenzoOnly": false,
-      "closure": "Closed 2026-12-22 (m270): liveLoanSources falls back to DEFAULT_MAX_FLASH_FEE_BPS (10) for an unmeasured Balancer fee and stays measured when a reading arrives; guarded by tests/loan-source.test.ts audit gap modules-0416; see docs/audit/m270-gap-closure-2026-12-22.md."
+      "closure": "Closed 2026-12-22 (m270, commit 2240f22): liveLoanSources falls back to DEFAULT_MAX_FLASH_FEE_BPS (10) for an unmeasured Balancer fee and stays measured when a reading arrives; guarded by tests/loan-source.test.ts audit gap modules-0416; see docs/audit/m270-gap-closure-2026-12-22.md."
     },
     {
       "rank": 80,
@@ -15405,7 +15406,7 @@
     "scope": "Chenzo four-part follow-up",
     "counts": {
       "gaps": 103,
-      "gapsClosed": 50,
+      "gapsClosed": 51,
       "pairs": 61,
       "arbitrumPairs": 27,
       "apiCapabilities": 69

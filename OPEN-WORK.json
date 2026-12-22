@@ -1730,7 +1730,7 @@
       "title": "Close next 13 no-Chenzo audit gaps (m270)",
       "state": "done",
       "opened": "2026-12-22T09:34:19Z",
-      "next": "Run npm test and npm run verify on the final tree, then record check exit codes and commit refs",
+      "next": "Run npm test and npm run verify on the final tree and record the exit codes and pass counts",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -1745,6 +1745,10 @@
         {
           "at": "2026-12-22T09:40:19Z",
           "note": "freebuff: Removed uniswap-v4 from FlashProviderKind and the discovery script, recorded the V4 PoolManager as excluded/quote-only, updated route-encode comments and tests, POOL-SEARCH doc, and added the modules-0389 guard test; marked gaps 77 and 51 CLOSED, open 53 of 103; added the m270 closure doc."
+        },
+        {
+          "at": "2026-12-22T09:46:34Z",
+          "note": "freebuff: Recorded m270 closure proof doc with 14 closed gaps and commit refs, refreshed data/api-map.json and docs/MAP.md with integrity:sync, lowered strictness reviewedDegradations to 215 after the V4 catch removal, and closed rank 33 flash-lenders-0021 with the same V4 fix; open gaps 52 of 103."
         }
       ],
       "estimateMin": 45,

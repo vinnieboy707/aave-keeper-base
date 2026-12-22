@@ -217,4 +217,4 @@ cannot prove the file still exists.
 | [docs/verification/gate-result-latest.md](verification/gate-result-latest.md) | Normative | Clean-clone gate result on 2026-12-19 with real exit codes, test counts and the one signer-only failure |
 | [docs/verification/post-merge-gate-2026-12-19.md](verification/post-merge-gate-2026-12-19.md) | Normative | Post-merge Cloud Brain gate proof at head bd5d2fd |
 | [docs/verification/readiness-gate-proof-2026-12-19.md](verification/readiness-gate-proof-2026-12-19.md) | Normative | Readiness gate proof at base commit c6c2486, read-only with no key used |
-| [docs/audit/m270-gap-closure-2026-12-22.md](audit/m270-gap-closure-2026-12-22.md) | Normative | The m270 closure of thirteen more inventory gaps with no Chenzo need: each fix, its test, red/green exit codes, commit refs and the refreshed open count |
+| [docs/audit/m270-gap-closure-2026-12-22.md](audit/m270-gap-closure-2026-12-22.md) | Normative | The m270 closure of fourteen more inventory gaps with no Chenzo need: each fix, its test, red/green exit codes, commit refs and the refreshed open count |

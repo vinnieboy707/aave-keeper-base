@@ -8642,8 +8642,8 @@
     },
     {
       "path": "src/flash-universe.ts",
-      "sha256": "7dc66d3b01cc4294e7f8d7655ffce39ee390755b0ba232612c757155e18288c7",
-      "lines": 269,
+      "sha256": "89269464e137b18ccc6ba2c891762a306e1cb083a10aafdfda5bd0edd6978869",
+      "lines": 268,
       "imports": [
         {
           "local": "createHash",
@@ -8690,7 +8690,7 @@
         {
           "module": "src/flash-universe.ts",
           "name": "serializeUniverse",
-          "line": 90,
+          "line": 89,
           "params": [
             {
               "name": "universe",
@@ -8718,7 +8718,7 @@
         {
           "module": "src/flash-universe.ts",
           "name": "deserializeUniverse",
-          "line": 100,
+          "line": 99,
           "params": [
             {
               "name": "stored",
@@ -8759,7 +8759,7 @@
         {
           "module": "src/flash-universe.ts",
           "name": "loadUniverse",
-          "line": 127,
+          "line": 126,
           "params": [
             {
               "name": "file",
@@ -8794,7 +8794,7 @@
         {
           "module": "src/flash-universe.ts",
           "name": "saveUniverse",
-          "line": 134,
+          "line": 133,
           "params": [
             {
               "name": "universe",
@@ -8832,7 +8832,7 @@
         {
           "module": "src/flash-universe.ts",
           "name": "universeDigest",
-          "line": 146,
+          "line": 145,
           "params": [
             {
               "name": "universe",
@@ -8862,7 +8862,7 @@
         {
           "module": "src/flash-universe.ts",
           "name": "offersForAsset",
-          "line": 150,
+          "line": 149,
           "params": [
             {
               "name": "universe",
@@ -8893,7 +8893,7 @@
         {
           "module": "src/flash-universe.ts",
           "name": "distinctAssets",
-          "line": 161,
+          "line": 160,
           "params": [
             {
               "name": "universe",
@@ -8920,7 +8920,7 @@
         {
           "module": "src/flash-universe.ts",
           "name": "totalOffers",
-          "line": 165,
+          "line": 164,
           "params": [
             {
               "name": "universe",
@@ -8945,7 +8945,7 @@
         {
           "module": "src/flash-universe.ts",
           "name": "rankProviders",
-          "line": 192,
+          "line": 191,
           "params": [
             {
               "name": "universe",
@@ -8986,7 +8986,7 @@
         {
           "module": "src/flash-universe.ts",
           "name": "chooseProvider",
-          "line": 242,
+          "line": 241,
           "params": [
             {
               "name": "universe",
@@ -9023,7 +9023,7 @@
         {
           "module": "src/flash-universe.ts",
           "name": "summariseUniverse",
-          "line": 258,
+          "line": 257,
           "params": [
             {
               "name": "universe",
@@ -15154,20 +15154,25 @@
     },
     {
       "path": "src/loan-source.ts",
-      "sha256": "99ce9f8d471de750a06d270c0b16e0434ea7f6e70bed2bd49f0ed137a1536d4b",
-      "lines": 204,
+      "sha256": "e37ecc249088d4ad45c34832c4d8119f07e046f5ce39c501ea7644f89977c541",
+      "lines": 208,
       "imports": [
         {
           "local": "Address",
           "imported": "Address",
           "from": "viem"
+        },
+        {
+          "local": "DEFAULT_MAX_FLASH_FEE_BPS",
+          "imported": "DEFAULT_MAX_FLASH_FEE_BPS",
+          "from": "./flash-fee.js"
         }
       ],
       "functions": [
         {
           "module": "src/loan-source.ts",
           "name": "liveLoanSources",
-          "line": 60,
+          "line": 61,
           "params": [
             {
               "name": "input",
@@ -15195,7 +15200,7 @@
         {
           "module": "src/loan-source.ts",
           "name": "loanFeeUsd",
-          "line": 105,
+          "line": 109,
           "params": [
             {
               "name": "source",
@@ -15225,7 +15230,7 @@
         {
           "module": "src/loan-source.ts",
           "name": "rankLoanSources",
-          "line": 120,
+          "line": 124,
           "params": [
             {
               "name": "input",
@@ -15259,7 +15264,7 @@
         {
           "module": "src/loan-source.ts",
           "name": "chooseLoanSource",
-          "line": 172,
+          "line": 176,
           "params": [
             {
               "name": "input",
@@ -15293,7 +15298,7 @@
         {
           "module": "src/loan-source.ts",
           "name": "describeLoanChoice",
-          "line": 194,
+          "line": 198,
           "params": [
             {
               "name": "choice",
@@ -25394,8 +25399,8 @@
     },
     {
       "path": "src/route-encode.ts",
-      "sha256": "c7532115c4ed28525abd2f971bf5664cc72090b1913da981b1fff84581a44233",
-      "lines": 172,
+      "sha256": "40324518e9b79526c6a3abd824c12666fb750af5f7fd1531adccbf26638244fd",
+      "lines": 171,
       "imports": [
         {
           "local": "encodeAbiParameters",
@@ -25479,7 +25484,7 @@
         {
           "module": "src/route-encode.ts",
           "name": "providerIdForKind",
-          "line": 103,
+          "line": 102,
           "params": [
             {
               "name": "kind",
@@ -25504,7 +25509,7 @@
         {
           "module": "src/route-encode.ts",
           "name": "singleLegRoute",
-          "line": 143,
+          "line": 142,
           "params": [
             {
               "name": "input",
@@ -37484,8 +37489,8 @@
     },
     {
       "path": "scripts/universe.ts",
-      "sha256": "3af1c9f7d21f40a5f952d7ed90c3a5850c075aa9003c7ef00d7c50fa335e1f02",
-      "lines": 597,
+      "sha256": "37bdaa8c1de5349772caeb308a419440d08603f7696735034e8b1999b4f16fbe",
+      "lines": 530,
       "imports": [
         {
           "local": "mkdirSync",
@@ -37508,18 +37513,8 @@
           "from": "viem"
         },
         {
-          "local": "encodeAbiParameters",
-          "imported": "encodeAbiParameters",
-          "from": "viem"
-        },
-        {
           "local": "http",
           "imported": "http",
-          "from": "viem"
-        },
-        {
-          "local": "keccak256",
-          "imported": "keccak256",
           "from": "viem"
         },
         {
