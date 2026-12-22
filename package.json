@@ -93,6 +93,7 @@
     "watch:near:alerts": "tsx scripts/watch-near-alerts.ts",
     "crossing:eta": "tsx scripts/crossing-eta.ts",
     "price:shock": "tsx scripts/price-shock.ts",
+    "focus:reliquidation": "tsx scripts/reliquidation-focus.ts",
     "competition:mainnet": "node scripts/competition.mjs",
     "history:indicators": "node scripts/history-indicators.mjs",
     "winning:scan": "node scripts/winning-contracts-scan.mjs",

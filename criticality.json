@@ -4943,6 +4943,31 @@
       "pins": [
         "src/send-proof.ts"
       ]
+    },
+    {
+      "path": "src/reliquidation-focus.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Read-only reliquidation focus tracker: ranks partly-liquidated Aave V3 accounts above 1.00 by debt USD x distance to health 1.00 already covered, verifies each health with a second read (gap over 0.001 is UNVERIFIED with both values and hosts, never averaged, not scored), hours to 1.00, expected one-send 5% bonus with the 50% close factor, gas cost at 30 gwei with live ETH/USD, target selection that drops rows worth less than gas, and the markdown report.",
+      "harm": "A disagreeing read shown as one health or averaged, an unverified or below-gas account listed as a target, a wrong bonus or hours-to-line figure, or a report without block, hosts or read time.",
+      "tested": "tests/reliquidation-focus.test.ts: disagreeing reads UNVERIFIED with both values and hosts and not scored, failed read FAILED, 0.001 boundary and read A never averaged, account worth less than gas not a target (and equal-to-gas not a target), ranking and unscorable post-liquidation health, hours to 1.00 and 5% bonus formulas, report content and no send/key path.",
+      "gaps": "Offline tests use injected reads; live dual-host agreement is proven only by a live focus:reliquidation run at one pinned block."
+    },
+    {
+      "path": "scripts/reliquidation-focus.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only m286 focus runner: reads state/reliquidation/since.json, ranks the top 25 partly-liquidated accounts, reads health and debt twice at one pinned Ethereum block (method A Multicall3 aggregate3 on https://eth.drpc.org decoded by viem; method B direct eth_call per account to the Aave V3 Pool on https://ethereum-rpc.publicnode.com decoded from the raw six words), reads ETH/USD from the Aave oracle requiring two agreeing hosts, reads live spot gas for context, and writes docs/aave/RELIQUIDATION-FOCUS-2026-12-22.md and state/reliquidation/focus.json. Never signs, sends, or prints a key.",
+      "gaps": "Both health reads are pinned to one block, so the check proves host and decode agreement, not chain truth; hours to 1.00 is a straight-line extrapolation; 30 gwei is a fixed test price and the 1,169,527 gas units come from the m100 simulated repay."
+    },
+    {
+      "path": "tests/reliquidation-focus.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Offline tests for the reliquidation focus tracker: disagreeing reads UNVERIFIED and not scored, below-gas account not a target, ranking metric, hours to 1.00 and bonus formulas, report content, no send or key path.",
+      "pins": [
+        "src/reliquidation-focus.ts"
+      ]
     }
   ]
 }
