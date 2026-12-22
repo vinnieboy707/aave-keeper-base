@@ -3040,7 +3040,7 @@
       "title": "Restore 24-card onboarding page and card-count test on active branch plus Solana card (m278)",
       "state": "open",
       "opened": "2026-12-22T12:18:25Z",
-      "next": "Commit the changelog entry, push the branch and check merge conflicts with the other branch",
+      "next": "Push branch, close m278 item and verify merge status with the other branch",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -3051,6 +3051,10 @@
         {
           "at": "2026-12-22T12:30:31Z",
           "note": "freebuff: Restored the 24-card onboarding page and guard tests from 7a770dd on the active branch and kept the Solana SOL_RPC card, so the page holds 25 cards; rebuilt the audit snapshot from the active inventory (77 of 103 open); added an exact card-count test (red exit 1 then green exit 0); updated data/stats.json unit declared to 2294"
+        },
+        {
+          "at": "2026-12-22T12:30:37Z",
+          "note": "freebuff: Added the m278 CHANGELOG entries naming the 24 vs 25 card count conflict, the m273 Solana claim precedence and the red/green proof"
         }
       ],
       "estimateMin": 60,
@@ -3058,8 +3062,8 @@
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T12:30:31Z",
-        "expires": "2026-12-22T16:30:31Z"
+        "at": "2026-12-22T12:30:37Z",
+        "expires": "2026-12-22T16:30:37Z"
       }
     }
   ]

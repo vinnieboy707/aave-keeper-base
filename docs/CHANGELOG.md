@@ -9,6 +9,17 @@ The newest entry also records `spec-version` and `spec-sha256` for
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
 
+## 2026-12-22 - Owner onboarding page restored on the active branch with the Solana card (m278, spec version 38)
+
+spec-version: 38
+spec-sha256: 2e5ae880b0f2b6357763f28a7016a21f1604797f79df9a8d75cd423ef5686f8e
+
+- **Fault fixed.** The active branch `freebuff/e28858df085837b27b42784e` held a one-card `docs/onboarding.html` and no test read it, while the 24-card page and its card-count guard lived only on `freebuff/5a81bbb1ee2aebaff7c0a30b` at commit `7a770dd`. The 24 cards and the guard tests are now on the active branch as well.
+- **Solana card kept.** The m273 card "Set SOL_RPC for the read-only Solana scan" is card 25 with `data-card="sol-rpc"` and `data-gaps="apis-0057"`. It keeps the exact env name `SOL_RPC` (no other spelling is read), the loud refusal when missing, keyless Jupiter Swap V2 at 0.5 rps, no Jupiter key, read times 2026-12-22 PST, no Solana program or send path, and no invented Aave Pool. The task text said the count test should expect 24, but all 24 m272 cards plus the Solana card give 25; the test expects 25. No Solana claim conflicted; the newer Solana card and page text win where the old page had a one-card summary, and `docs/SOLANA.md` and `tests/solana.test.ts` are unchanged.
+- **Audit snapshot.** The embedded snapshot is rebuilt from the active branch `data/codebase-inventory-2026-12-21.json`: 77 of 103 gaps open, 36 blocked on Chenzo, 25 owner tasks, and every open gap in rank order. All 18 Chenzo-only open rows, the 10 RouteExecutor rows and the 8 fork-test rows still have a card.
+- **Card-count test.** Added "the onboarding page holds exactly 25 owner cards: the 24 m272 cards plus the Solana SOL_RPC card". Red proof: removed the Solana card from the page and ran `node --import tsx --test tests/phone-steps-fixes.test.ts`, exit 1, 13 tests, 11 pass, 2 fail ("must hold exactly 25 owner cards; found 24"). Restored the card: same command exit 0, 13 tests, 13 pass, 0 fail.
+- **Stats.** `data/stats.json` unit declared 2286 -> 2294 for the 8 added tests.
+
 ## 2026-12-22 - m265: every-address provenance for check:stats, 31,742 chain reads (spec version 38)
 
 spec-version: 38
