@@ -16,7 +16,7 @@ spec-sha256: 2e5ae880b0f2b6357763f28a7016a21f1604797f79df9a8d75cd423ef5686f8e
 
 - **What changed.** `src/phone-command.ts` `formatOperatorStatus` no longer prints `NOT the operator yet` on the `operator expected` line when the `operator()` read failed (`onChain` undefined). It now prints `rotation state unknown — operator() read FAILED`. The `operator now` line still shows `FAILED — <error>`, and no address or rotation state is invented. `tests/keeper-command.test.ts` adds the regression test `marks the rotation state unknown when the operator() read FAILED, not NOT the operator yet`. `data/stats.json` unit files 213, declared 2347; `data/api-map.json` and `docs/MAP.md` resynced.
 - **Proof.** Red run with the old line restored: `node --import tsx --test --test-name-pattern='rotation state unknown when the operator' tests/keeper-command.test.ts` exit 1, `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /operator expected : 0x7e0E.*rotation state unknown — operator\(\) read FAILED/` with actual `operator expected : 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f (rotation target; NOT the operator yet)`. Restored run (sha256 equal): same command exit 0, 1 pass, 0 fail. `docs/audit/UNGUARDED-FAULTS-2026-12-22.md` item 6 marked closed with this fix and proof; item 7 (three check script refusal-path guards) marked closed with the m295 result at head `9baeb27`, verify exit 0.
-- **Gate.** `npm test` exit 0 (2389 pass, 0 fail, 0 skipped) and `npm run verify` exit 0 at 2026-12-22 08:10 AM PST.
+- **Gate.** `npm test` exit 0 (2389 pass, 0 fail, 0 skipped) and `npm run verify` exit 0 at 2026-12-22 08:23 AM PST.
 
 ## 2026-12-22 - Refusal paths of three verify gates guarded (m295, spec version 38)
 
