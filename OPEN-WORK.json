@@ -3333,7 +3333,7 @@
       "title": "m295 guard refusal paths of security-check, check-agent-rules and check-rule-tests",
       "state": "open",
       "opened": "2026-12-22T15:18:45Z",
-      "next": "Run npm test and npm run verify on the final tree, then close m295.",
+      "next": "Rerun npm run verify on the final tree.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -3352,6 +3352,10 @@
         {
           "at": "2026-12-22T15:21:45Z",
           "note": "freebuff: Wired the three gate refusal tests into scripts/loops-check.ts SCRIPT_GATES, added tier 3 criticality entries with pins, synced docs/CRITICALITY.md and README.md, bumped data/stats.json to 212 unit files and 2337 declared tests, and recorded m295 in CHANGELOG.md and docs/CHANGELOG.md."
+        },
+        {
+          "at": "2026-12-22T15:27:52Z",
+          "note": "freebuff: Ran npm run integrity:sync to refresh data/api-map.json after the three new test files; the unit suite failed on tests/integrity.test.ts stale map before this sync."
         }
       ],
       "estimateMin": 90,
@@ -3359,8 +3363,8 @@
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T15:21:45Z",
-        "expires": "2026-12-22T19:21:45Z"
+        "at": "2026-12-22T15:27:52Z",
+        "expires": "2026-12-22T19:27:52Z"
       }
     }
   ]
