@@ -12,6 +12,7 @@ It stays the place for that detail; this file lists releases.
 ## [Unreleased]
 
 ### Added
+- m263: ran the first live round on the tiered agent boards (`data/agent-boards.json`): agent-a posted and accepted Tier 1 row `m263-live-round-read-only-check`, marked `needs_help` with an exact question, escalated with a written reason, `tier-2-reviewer` approved with a written reason, and `main-vp` handed it to Tier 3 and closed it `done`; `npm run check:agent-boards` exit 0 after the close, CLI skip-approval attempt exit 1, injected unapproved Tier 3 row exit 1, missing tier links exit 1, restored live store exit 0; no flow hole found; see `docs/AGENT-BOARDS.md`.
 - m264: arbitrage as a second opportunity source beside liquidations, read-only (`src/arbitrage.ts`, `npm run arb:scan`): live two-venue quotes with source and California read time, net = gap minus both swap fees, flash fee, gas, L1 fee and slippage, gas + $0.01 floor, shared caps, stop after 2 reverts, fresh-quote replay, DRY_RUN by default and `--confirm` required; live Base net -2.35022737 USD at block 73,600,709 and Arbitrum net -2.85247020 USD at block 535,551,733 (read 2026-12-21 07:35 PM PST); F1-F8 with guard tests; see `docs/ARBITRAGE.md`.
 
 ### Fixed

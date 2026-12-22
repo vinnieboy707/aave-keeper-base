@@ -53,3 +53,32 @@ overridden with `AGENT_BOARDS_FILE` for tests; the default is
 
 The gate reads only: no key, no network, no money path and no write. The board
 store is local and committed; no live Supabase row is written by this feature.
+
+## Live round (m263, 2026-12-22)
+
+The first live round is recorded in `data/agent-boards.json`. Task
+`m263-live-round-read-only-check`:
+
+1. `agent-a` posted the Tier 1 row with `start` at `2026-12-22T05:03:02.705Z`:
+   status `accepted`.
+2. `agent-a` posted `needs_help` at `2026-12-22T05:03:02.877Z` with the exact
+   question "Does the Tier 2 reviewer approve this read-only board round with
+   no send?".
+3. `agent-a` escalated at `2026-12-22T05:03:03.095Z` with the written reason
+   "May Tier 2 approve this read-only round? Reason: the round is local,
+   read-only, and touches no key, no network, and no money." Tier 1 and Tier 2
+   each got a `needs_approval` row.
+4. `tier-2-reviewer` approved at `2026-12-22T05:03:03.436Z` with the written
+   reason "Approved: the round is read-only and local, touches no key, no
+   network, and no money path, and the written question is answered."
+5. `main-vp` posted `working` at `2026-12-22T05:03:03.617Z` and `done` at
+   `2026-12-22T05:03:03.809Z`, closing the item with no send.
+
+`npm run check:agent-boards` exited 0 after the close (7 rows, 1 Tier 2
+approval, 0 closures). Guard proofs on the same live store, read
+2026-12-22 05:03Z (2026-12-21 21:03 PST): `act --agent main-vp` for a task with
+no Tier 2 approval exited 1 and wrote nothing; a temporary copy with an
+injected unapproved Tier 3 row exited 1 ("lower tier cannot skip Tier 2
+approval"); temporary copies with the Tier 1 next link or the Tier 2 next link
+deleted exited 1 ("tier link missing"); the restored live store exited 0. No
+flow hole was found, so no code changed for m263.

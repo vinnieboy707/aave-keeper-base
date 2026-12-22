@@ -10,7 +10,34 @@
       "links": {
         "next": "tier-2"
       },
-      "rows": []
+      "rows": [
+        {
+          "tier": 1,
+          "agent": "agent-a",
+          "task": "m263-live-round-read-only-check",
+          "status": "accepted",
+          "message": "Run one live round on the agent boards and prove the tier flow end to end; read-only, no key, no network, no money.",
+          "at": "2026-12-22T05:03:02.705Z"
+        },
+        {
+          "tier": 1,
+          "agent": "agent-a",
+          "task": "m263-live-round-read-only-check",
+          "status": "needs_help",
+          "message": "blocked: Does the Tier 2 reviewer approve this read-only board round with no send?",
+          "at": "2026-12-22T05:03:02.877Z",
+          "question": "Does the Tier 2 reviewer approve this read-only board round with no send?"
+        },
+        {
+          "tier": 1,
+          "agent": "agent-a",
+          "task": "m263-live-round-read-only-check",
+          "status": "needs_approval",
+          "message": "needs approval: May Tier 2 approve this read-only round? Reason: the round is local, read-only, and touches no key, no network, and no money.",
+          "question": "May Tier 2 approve this read-only round? Reason: the round is local, read-only, and touches no key, no network, and no money.",
+          "at": "2026-12-22T05:03:03.095Z"
+        }
+      ]
     },
     {
       "tier": 2,
@@ -22,7 +49,25 @@
         "next": "tier-3"
       },
       "approvalRequired": true,
-      "rows": []
+      "rows": [
+        {
+          "tier": 2,
+          "agent": "tier-2-reviewer",
+          "task": "m263-live-round-read-only-check",
+          "status": "needs_approval",
+          "message": "escalated from tier-1: May Tier 2 approve this read-only round? Reason: the round is local, read-only, and touches no key, no network, and no money.",
+          "at": "2026-12-22T05:03:03.095Z"
+        },
+        {
+          "tier": 2,
+          "agent": "tier-2-reviewer",
+          "task": "m263-live-round-read-only-check",
+          "status": "done",
+          "message": "approved: Approved: the round is read-only and local, touches no key, no network, and no money path, and the written question is answered.",
+          "reason": "Approved: the round is read-only and local, touches no key, no network, and no money path, and the written question is answered.",
+          "at": "2026-12-22T05:03:03.436Z"
+        }
+      ]
     },
     {
       "tier": 3,
@@ -38,9 +83,35 @@
         ]
       },
       "closesRefusals": true,
-      "rows": []
+      "rows": [
+        {
+          "tier": 3,
+          "agent": "main-vp",
+          "task": "m263-live-round-read-only-check",
+          "status": "working",
+          "message": "Main VP received the item after Tier 2 approval; working on Tier 3.",
+          "at": "2026-12-22T05:03:03.617Z"
+        },
+        {
+          "tier": 3,
+          "agent": "main-vp",
+          "task": "m263-live-round-read-only-check",
+          "status": "done",
+          "message": "Main VP closed the item after Tier 2 approval; the round is complete and no send was made.",
+          "at": "2026-12-22T05:03:03.809Z"
+        }
+      ]
     }
   ],
-  "decisions": [],
+  "decisions": [
+    {
+      "task": "m263-live-round-read-only-check",
+      "tier": 2,
+      "by": "tier-2-reviewer",
+      "outcome": "approved",
+      "reason": "Approved: the round is read-only and local, touches no key, no network, and no money path, and the written question is answered.",
+      "at": "2026-12-22T05:03:03.436Z"
+    }
+  ],
   "closures": []
 }
