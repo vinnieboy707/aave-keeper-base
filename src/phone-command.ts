@@ -446,14 +446,18 @@ export function formatOperatorStatus(input: OperatorStatusInput): string[] {
   const same = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
   const lines: string[] = [];
   const rotationDone = input.onChain !== undefined && same(input.onChain, input.rotationTarget);
+  const rotationNote =
+    input.onChain === undefined
+      ? 'rotation state unknown — operator() read FAILED'
+      : rotationDone
+        ? 'rotation is done'
+        : 'NOT the operator yet';
   if (input.onChain === undefined) {
     lines.push(`operator now      : FAILED — ${input.onChainError ?? 'could not read operator()'}`);
   } else {
     lines.push(`operator now      : ${input.onChain} (on chain)`);
   }
-  lines.push(
-    `operator expected : ${input.rotationTarget} (rotation target; ${rotationDone ? 'rotation is done' : 'NOT the operator yet'})`,
-  );
+  lines.push(`operator expected : ${input.rotationTarget} (rotation target; ${rotationNote})`);
   if (input.onChain === undefined) {
     lines.push(`start env operator: ${input.configured} (OPERATOR_ADDRESS baked into keeper start)`);
   } else {

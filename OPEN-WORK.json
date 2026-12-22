@@ -2631,6 +2631,23 @@
       "proof": "Gap monitor pacing guards are now proven offline without network calls. src/gap-watch.ts adds createGapWatchHostScheduler with injectable now, sleep and log; scripts/gap-watch.ts uses it with unchanged live defaults 60,000 ms per-host spacing and 300,000 ms 429 backoff. Backoff test red exit 1 when backedOffUntil is dropped from readyAt (AssertionError: the same host must not be requested again before 300 seconds have passed since the 429; actual 2060000, expected 2300000), restored green exit 0. Spacing test red exit 1 when spacing is dropped (AssertionError: a second request to the same host inside 60 seconds must be delayed until 60 seconds after the first; actual 5030000, expected 5060000), restored green exit 0. npm test exit 0 with 2388 pass, 0 fail, 0 skipped; npm run verify exit 0; npm run lint exit 0; commits f6d5bb8 and c0b80ad plus this docs/close commit on branch freebuff/e28858df085837b27b42784e."
     },
     {
+      "id": "fix-keeper-status-operator-line-on-failed-operat",
+      "title": "Fix keeper status operator line on failed operator() read and close audit item 6/7",
+      "state": "done",
+      "opened": "2026-12-22T16:04:49Z",
+      "next": "Resync api map, commit audit doc closure, run npm run verify and push",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T16:16:18Z",
+          "note": "freebuff: Fixed formatOperatorStatus in src/phone-command.ts: a failed operator() read now prints 'rotation state unknown — operator() read FAILED' instead of 'NOT the operator yet'; added regression test in tests/keeper-command.test.ts; bumped data/stats.json unit declared 2346 -> 2347"
+        }
+      ],
+      "closed": "2026-12-22T16:16:18Z",
+      "proof": "Red: old text AssertionError; green: /tmp/m298-green.log 1 pass 0 fail"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

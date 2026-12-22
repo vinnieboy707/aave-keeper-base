@@ -746,6 +746,20 @@ describe('readiness and the live gate', () => {
     });
     assert.match(failedChain.join('\n'), /operator now\s+: FAILED — rpc down/);
   });
+
+  it('marks the rotation state unknown when the operator() read FAILED, not NOT the operator yet', () => {
+    const failedChain = formatOperatorStatus({
+      onChain: undefined,
+      onChainError: 'rpc down',
+      configured: MAINNET_KEEPER_ENV.OPERATOR_ADDRESS,
+      rotationTarget: ROTATION_OPERATOR,
+    });
+    const text = failedChain.join('\n');
+    assert.match(text, /operator now\s+: FAILED — rpc down/);
+    assert.match(text, /operator expected : 0x7e0E.*rotation state unknown — operator\(\) read FAILED/);
+    assert.doesNotMatch(text, /NOT the operator yet/);
+    assert.doesNotMatch(text, /rotation is done/);
+  });
 });
 
 describe('lock, logs and keeper command lines', () => {
