@@ -1,23 +1,31 @@
 #!/usr/bin/env node
 /**
  * Stats gate: stored figures keep their four fields, tests do not drift from
- * their stored counts, and the stored contract address keeps its chain read.
+ * their stored counts, the stored contract address keeps its chain read, and
+ * every address in docs/, data/, README.md and AGENTS.md has a chain read.
  *
  *   npm run check:stats
  *
  * The baseline is `data/stats.json`:
  *
- *   1. figures   every stored figure has a value plus non-empty n, window,
- *                source and bound, and its source (`file#json.path`) resolves
- *                to the same value;
- *   2. tests     every suite's file count and declared test count equal the
- *                stored baseline: a deleted test, an untracked new test or a
- *                lowered stored count fails. Suites: unit (test( and it( at any
- *                indentation), brain, relay, contracts and audit (Solidity
- *                `function test...`);
- *   3. addresses every address record has a chain id, block, read time and
- *                code hash, matches the chain read record it names, and
- *                matches the live address pin in src/config.ts.
+ *   1. figures    every stored figure has a value plus non-empty n, window,
+ *                 source and bound, and its source (`file#json.path`) resolves
+ *                 to the same value;
+ *   2. tests      every suite's file count and declared test count equal the
+ *                 stored baseline: a deleted test, an untracked new test or a
+ *                 lowered stored count fails. Suites: unit (test( and it( at any
+ *                 indentation), brain, relay, contracts and audit (Solidity
+ *                 `function test...`);
+ *   3. addresses  every address record has a chain id, block, read time and
+ *                 code hash, matches the chain read record it names, and
+ *                 matches the live address pin in src/config.ts;
+ *   4. provenance `data/address-provenance.json` validates every chain read
+ *                 (chain id, named block, block hash, UTC and California read
+ *                 times, RPC host, method) and every address entry
+ *                 `[chain_id, kind, code_bytes, what]`, then scans every file
+ *                 under docs/ and data/ plus README.md and AGENTS.md. An
+ *                 address that has neither a chain read entry nor a
+ *                 known_non_wallet mark with a reason fails.
  *
  * Read only: it reads repository files only. It needs no dependencies, no
  * network, no environment variable and prints no key or token.
@@ -31,6 +39,16 @@ import { join } from 'node:path';
 const ROOT = process.cwd();
 const BASELINE = 'data/stats.json';
 const CONFIG = 'src/config.ts';
+const PROVENANCE = 'data/address-provenance.json';
+const PROVENANCE_SCOPE = ['docs', 'data'];
+const ADDRESS_RE = /0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/g;
+const PROVENANCE_KINDS = new Set([
+  'wallet', 'contract', 'router', 'token', 'pool', 'lending-pool', 'vault', 'factory', 'oracle',
+  'quoter', 'pool-manager', 'beacon', 'implementation', 'executor', 'a-token', 'debt-token',
+  'comet', 'proxy', 'bridge', 'zero-address', 'burn-address', 'example', 'delegated-wallet',
+  'no-code',
+]);
+const PROVENANCE_NO_CODE_KINDS = new Set(['wallet', 'zero-address', 'burn-address', 'example', 'no-code']);
 const CODE_TEST = /^[ \t]*(?:test|it)\s*\(/gm;
 const CONTRACT_TEST = /^[ \t]*function[ \t]+(?:test\w*|invariant\w*)[ \t]*\(/gm;
 const SUITES = {
@@ -165,6 +183,132 @@ function checkTests(baseline) {
   return parts.join('; ');
 }
 
+function checkProvenance() {
+  const doc = readJson(PROVENANCE, 'provenance');
+  if (doc === null || typeof doc !== 'object') return null;
+  const before = failures.length;
+  if (doc.version !== 1) fail(`provenance: ${PROVENANCE} version ${doc.version}, expected 1`);
+  const reads = doc.reads && typeof doc.reads === 'object' && !Array.isArray(doc.reads) ? doc.reads : null;
+  if (reads === null) {
+    fail(`provenance: ${PROVENANCE} needs a reads object`);
+  } else {
+    const chainKeys = Object.keys(reads);
+    if (chainKeys.length === 0) fail(`provenance: ${PROVENANCE} holds no chain reads`);
+    for (const [key, rd] of Object.entries(reads)) {
+      const id = `reads["${key}"]`;
+      if (!rd || typeof rd !== 'object') {
+        fail(`provenance: ${id} is not an object`);
+        continue;
+      }
+      if (!Number.isInteger(rd.chain_id) || String(rd.chain_id) !== key) {
+        fail(`provenance: ${id} chain_id ${rd.chain_id} does not match its key`);
+      }
+      if (!Number.isInteger(rd.block) || rd.block <= 0) {
+        fail(`provenance: ${id} needs a positive integer block`);
+      }
+      if (!isHex(rd.block_hash, 64)) fail(`provenance: ${id} needs block_hash as 0x + 64 hex characters`);
+      if (!isText(rd.block_time_utc) || Number.isNaN(Date.parse(rd.block_time_utc))) {
+        fail(`provenance: ${id} needs a valid block_time_utc time`);
+      }
+      if (!isText(rd.read_at_utc) || Number.isNaN(Date.parse(rd.read_at_utc))) {
+        fail(`provenance: ${id} needs a valid read_at_utc time`);
+      }
+      if (!isText(rd.read_at_pt)) fail(`provenance: ${id} needs a California read_at_pt time`);
+      if (!isText(rd.rpc_host) && !(Array.isArray(rd.rpc_hosts) && rd.rpc_hosts.length > 0 && rd.rpc_hosts.every(isText))) {
+        fail(`provenance: ${id} needs an rpc_host or rpc_hosts host`);
+      }
+      if (!isText(rd.method)) fail(`provenance: ${id} needs a method`);
+    }
+  }
+  if (doc.known_non_wallet !== undefined && (doc.known_non_wallet === null || typeof doc.known_non_wallet !== 'object' || Array.isArray(doc.known_non_wallet))) {
+    fail(`provenance: ${PROVENANCE} known_non_wallet must be an object`);
+  }
+  const known = doc.known_non_wallet && typeof doc.known_non_wallet === 'object' && !Array.isArray(doc.known_non_wallet) ? doc.known_non_wallet : {};
+  for (const [addr, reason] of Object.entries(known)) {
+    if (!/^0x[0-9a-f]{40}$/.test(addr)) {
+      fail(`provenance: known_non_wallet key ${addr} must be 0x + 40 lowercase hex characters`);
+    }
+    if (!isText(reason)) fail(`provenance: known_non_wallet ${addr} needs a non-empty reason`);
+  }
+  let table = null;
+  if (doc.addresses && typeof doc.addresses === 'object' && !Array.isArray(doc.addresses)) {
+    table = doc.addresses;
+  } else {
+    fail(`provenance: ${PROVENANCE} needs an addresses object`);
+  }
+  let total = 0;
+  if (table !== null) {
+    total = Object.keys(table).length;
+    if (total === 0) fail(`provenance: ${PROVENANCE} holds no addresses, so the rule proves nothing`);
+    for (const [addr, rec] of Object.entries(table)) {
+      if (!/^0x[0-9a-f]{40}$/.test(addr)) {
+        fail(`provenance: addresses key ${addr} must be 0x + 40 lowercase hex characters`);
+        continue;
+      }
+      if (!Array.isArray(rec) || rec.length !== 4) {
+        fail(`provenance: address ${addr} must be [chain_id, kind, code_bytes, what]`);
+        continue;
+      }
+      const [chainId, kind, codeBytes, what] = rec;
+      if (!Number.isInteger(chainId) || reads === null || !Object.hasOwn(reads, String(chainId))) {
+        fail(`provenance: address ${addr} names chain ${chainId}, which has no chain read`);
+      }
+      if (!isText(kind) || !PROVENANCE_KINDS.has(kind)) {
+        fail(`provenance: address ${addr} has kind ${JSON.stringify(kind)}; allowed kinds are ${[...PROVENANCE_KINDS].join(', ')}`);
+      }
+      if (!Number.isInteger(codeBytes) || codeBytes < 0) {
+        fail(`provenance: address ${addr} needs code_bytes as a non-negative integer`);
+      } else if (typeof kind === 'string' && PROVENANCE_KINDS.has(kind)) {
+        if (PROVENANCE_NO_CODE_KINDS.has(kind) && codeBytes !== 0) {
+          fail(`provenance: address ${addr} kind ${kind} must have code_bytes 0, got ${codeBytes}`);
+        }
+        if (!PROVENANCE_NO_CODE_KINDS.has(kind) && codeBytes <= 0) {
+          fail(`provenance: address ${addr} kind ${kind} must have code_bytes above 0, got ${codeBytes}`);
+        }
+      }
+      if (!isText(what)) fail(`provenance: address ${addr} needs a non-empty description`);
+    }
+  }
+  const scanned = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
+      const rel = `${dir}/${entry.name}`;
+      if (entry.isDirectory()) walk(rel);
+      else if (entry.isFile()) scanned.push(rel);
+    }
+  };
+  for (const base of PROVENANCE_SCOPE) {
+    if (existsSync(join(ROOT, base))) walk(base);
+  }
+  for (const file of ['README.md', 'AGENTS.md']) {
+    if (existsSync(join(ROOT, file))) scanned.push(file);
+  }
+  const missing = new Map();
+  let filesWithAddress = 0;
+  for (const file of scanned) {
+    if (file === PROVENANCE) continue;
+    const text = readFileSync(join(ROOT, file), 'utf8');
+    const found = text.match(ADDRESS_RE);
+    if (found === null) continue;
+    filesWithAddress += 1;
+    for (const raw of found) {
+      const addr = raw.toLowerCase();
+      if (table !== null && Object.hasOwn(table, addr)) continue;
+      if (Object.hasOwn(known, addr)) continue;
+      if (!missing.has(addr)) missing.set(addr, []);
+      const list = missing.get(addr);
+      if (!list.includes(file)) list.push(file);
+    }
+  }
+  for (const [addr, list] of missing) {
+    fail(
+      `provenance: address ${addr} in ${list.join(', ')} has no chain read in ${PROVENANCE} (add a chain read or mark it known_non_wallet with a reason)`,
+    );
+  }
+  if (failures.length !== before) return null;
+  return `${total} addresses in ${filesWithAddress} files keep a chain read at a named block (${Object.keys(known).length} known non-wallet marks); new addresses without a read fail`;
+}
+
 function checkAddresses(baseline) {
   const addresses = Array.isArray(baseline.addresses) ? baseline.addresses : [];
   if (addresses.length === 0) {
@@ -256,6 +400,7 @@ if (baseline !== null && typeof baseline === 'object') {
     ['figures', checkFigures],
     ['tests', checkTests],
     ['addresses', checkAddresses],
+    ['provenance', checkProvenance],
   ]) {
     const before = failures.length;
     const detail = check(baseline);
@@ -272,8 +417,8 @@ if (baseline !== null && typeof baseline === 'object' && passed.length > 0) {
 
 if (failures.length > 0 || baseline === null) {
   for (const message of failures) console.error(`FAIL ${message}`);
-  console.error(`stats FAILED: ${failures.length} failure(s), 0 of 3 rules passed`);
+  console.error(`stats FAILED: ${failures.length} failure(s), 0 of 4 rules passed`);
   process.exit(1);
 }
 
-console.log('stats OK: 3 rules, 0 failed');
+console.log('stats OK: 4 rules, 0 failed');

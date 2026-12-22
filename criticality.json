@@ -430,7 +430,7 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds twelve stored figures with value, n, window, source pointer and bound (eight gas/fee figures plus the four m264 arbitrage live quote nets); baseline test file and declared test counts for unit, brain, relay, contracts and audit suites; one contract address record with chain id, block, read time and code hash.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds twelve stored figures with value, n, window, source pointer and bound (eight gas/fee figures plus the four m264 arbitrage live quote nets); baseline test file and declared test counts for unit, brain, relay, contracts and audit suites (unit 2,274); one contract address record with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "gaps": "Counts are declared test cases and files in the tree, not a rerun of the suites; the gate fails on any fall, any untracked new test and any lowered stored count."
     },
     {
@@ -869,7 +869,7 @@
       "path": "scripts/check-stats.mjs",
       "tier": 3,
       "kind": "guard",
-      "role": "The stats gate: checks every stored figure keeps n, window, source and bound and matches its source file value; checks unit, brain, relay, contracts and audit test counts and files equal data/stats.json, counting indented test( and it( declarations and Solidity test functions, so a deleted test, an untracked new test or a lowered stored count fails; checks the stored contract address keeps its chain read and matches data/executor-deployment.json and src/config.ts. Read-only, offline."
+      "role": "The stats gate: checks every stored figure keeps n, window, source and bound and matches its source file value; checks unit, brain, relay, contracts and audit test counts and files equal data/stats.json, counting indented test( and it( declarations and Solidity test functions, so a deleted test, an untracked new test or a lowered stored count fails; checks the stored contract address keeps its chain read and matches data/executor-deployment.json and src/config.ts; checks the provenance rule: validates every chain read in data/address-provenance.json and fails when any address in docs/, data/, README.md or AGENTS.md has no chain read and no known_non_wallet mark with a reason. Read-only, offline."
     },
     {
       "path": "scripts/check-swallowed-errors.mjs",
@@ -1492,7 +1492,7 @@
       "path": "scripts/strict-check.mjs",
       "tier": 3,
       "kind": "tooling",
-      "role": "Enforces strictness.json against the source inside npm run verify \u2014 catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
+      "role": "Enforces strictness.json against the source inside npm run verify — catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
     },
     {
       "path": "scripts/supabase-sync.ts",
@@ -2117,7 +2117,7 @@
       "tier": 2,
       "kind": "code",
       "role": "Reads every pool reserve balance for an address through getReservesList.",
-      "harm": "A funding report that hides tokens \u2014 the INC-001 class of error.",
+      "harm": "A funding report that hides tokens — the INC-001 class of error.",
       "gaps": "Needs an RPC; only its report side is covered, by the balance CLI test."
     },
     {
@@ -3121,7 +3121,7 @@
       "pins": [
         "scripts/check-stats.mjs"
       ],
-      "role": "Pins the stats gate and its wiring: fails when check:stats is missing from package.json, verify does not run it or the runbook omits it or drops the Stats gate section; proves the gate passes on this repository and fails on a figure missing n, window, source or bound, a value that differs from its source, a dropped test count, a lowered or stale stored count, deleted indented test( or it( declarations, a dropped contract or audit Solidity test, missing m264 arbitrage figures, an address record without its chain read, and a missing or empty baseline."
+      "role": "Pins the stats gate and its wiring: fails when check:stats is missing from package.json, verify does not run it or the runbook omits it or drops the Stats gate section; proves the gate passes on this repository and fails on a figure missing n, window, source or bound, a value that differs from its source, a dropped test count, a lowered or stale stored count, deleted indented test( or it( declarations, a dropped contract or audit Solidity test, missing m264 arbitrage figures, an address record without its chain read, a new address in a fixture doc or data file with no chain read (exit 1) and its removal (exit 0), a known_non_wallet mark, malformed provenance records, and a missing or empty baseline."
     },
     {
       "path": "tests/clock.test.ts",
@@ -4860,6 +4860,13 @@
       "pins": [
         "src/arbitrage.ts"
       ]
+    },
+    {
+      "path": "data/address-provenance.json",
+      "tier": 3,
+      "kind": "data",
+      "role": "Committed m265 address provenance for npm run check:stats. Every one of the 31,742 Ethereum addresses found in docs/, data/, README.md and AGENTS.md maps to [chain_id, kind, code_bytes, what] from a real eth_getCode read at a pinned block on chain 1 (26,684,262), Base (73,661,290) or Arbitrum One (535,594,742), read 2026-12-21 22:52-22:57 PST with the RPC host and method; reads holds chain id, block hash, block time, UTC and California read time, host and method; known_non_wallet holds 15 synthetic/example/non-wallet marks with a reason.",
+      "gaps": "One pinned block per chain; eth_getCode proves code presence and length, not verified source; bulk scan addresses are wallet or contract from code presence and tagged from the scan file that names them."
     }
   ]
 }

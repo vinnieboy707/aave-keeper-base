@@ -2245,6 +2245,24 @@
       "proof": "Live Tier 1 -> Tier 2 -> Tier 3 round in data/agent-boards.json; npm run check:agent-boards exit 0; skip CLI exit 1; injected skip row exit 1; missing tier links exit 1"
     },
     {
+      "id": "m265-every-address-provenance-with-chain-reads-f",
+      "title": "m265: every-address provenance with chain reads for check:stats",
+      "state": "done",
+      "opened": "2026-12-22T07:12:39Z",
+      "next": "Commit and push m265, then wrapup with ALL CHECKS PASS",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T07:12:39Z",
+          "note": "freebuff: Added data/address-provenance.json with real eth_getCode chain reads at named blocks for all 31,742 addresses in 133 files (31,618 chain 1, 77 Base, 47 Arbitrum One; 15 known_non_wallet marks), the full per-file address list docs/audit/m265-address-list-2026-12-22.md, a fourth provenance rule in scripts/check-stats.mjs, red/green fixture tests in tests/check-stats.test.ts (unit declared 2272 -> 2274), and updated RUNBOOK, INDEX, CHANGELOG, criticality, contract-address allowlist."
+        }
+      ],
+      "estimateMin": 90,
+      "closed": "2026-12-22T07:12:39Z",
+      "proof": "31,742 addresses have a chain read (1 before m265); fixture fake address proof exit 1 then removed exit 0; npm run verify exit 0; full commit hash reported after commit"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

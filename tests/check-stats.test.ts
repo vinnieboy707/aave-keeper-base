@@ -9,7 +9,9 @@
  * a test count that falls below the baseline or drifts above it, a lowered
  * stored count, indented test( and it( declarations, contract and audit test
  * functions, the m264 arbitrage live quote figures, an address record without
- * a chain read or with a mismatched read, and a missing or empty baseline.
+ * a chain read or with a mismatched read, a new address in a fixture doc or
+ * data file with no chain read (red) and its removal (green), a known_non_wallet
+ * mark, malformed provenance records, and a missing or empty baseline.
  */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -23,6 +25,8 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const GATE = fileURLToPath(new URL('../scripts/check-stats.mjs', import.meta.url));
 const ADDRESS = '0xb157626af1AFC4438222895540Fad665D97C807d';
 const CODE_HASH = `0x${'58'.repeat(32)}`;
+const FAKE = '0xfa4e000000000000000000000000000000000001';
+const CAMELOT = '0xc873fecbd354f5a56e00e710b90ef4201db2448d';
 
 interface Baseline {
   version: number;
@@ -94,6 +98,7 @@ function makeFixture(edit?: (stats: Baseline) => void): string {
   const root = mkdtempSync(join(tmpdir(), 'check-stats-'));
   roots.push(root);
   mkdirSync(join(root, 'data'), { recursive: true });
+  mkdirSync(join(root, 'docs'), { recursive: true });
   mkdirSync(join(root, 'src'), { recursive: true });
   mkdirSync(join(root, 'tests'), { recursive: true });
   mkdirSync(join(root, 'cloud-brain', 'test'), { recursive: true });
@@ -118,6 +123,37 @@ function makeFixture(edit?: (stats: Baseline) => void): string {
   writeFileSync(
     join(root, 'src', 'config.ts'),
     `export const LIVE_FLASH_LIQUIDATOR: Address = getAddress('${ADDRESS.toLowerCase()}');\n`,
+  );
+  writeFileSync(
+    join(root, 'data', 'address-provenance.json'),
+    `${JSON.stringify(
+      {
+        version: 1,
+        what: 'fixture provenance',
+        taken_at: '2026-12-22T04:15:00Z',
+        reads: {
+          '8453': {
+            chain_id: 8453,
+            block: 100,
+            block_hash: `0x${'aa'.repeat(32)}`,
+            block_time_utc: '2026-12-18T05:51:40Z',
+            read_at_utc: '2026-12-18T05:51:51Z',
+            read_at_pt: '2026-12-17 21:51:51 PST',
+            rpc_host: 'fixture.invalid',
+            method: 'eth_getCode at the pinned block',
+            rpc_hosts: ['fixture.invalid'],
+          },
+        },
+        known_non_wallet: {
+          [CAMELOT]: 'Camelot V2 router; wrong-chain ETH unspendable. Not a project wallet.',
+        },
+        addresses: {
+          [ADDRESS.toLowerCase()]: [8453, 'executor', 7678, 'Base test contract'],
+        },
+      },
+      null,
+      2,
+    )}\n`,
   );
   writeFileSync(
     join(root, 'tests', 'gate.test.ts'),
@@ -180,7 +216,7 @@ test('package.json defines check:stats and verify runs it', () => {
 test('the stats gate passes on this repository', () => {
   const { status, output } = runGate(ROOT);
   assert.equal(status, 0, output);
-  assert.match(output, /stats OK: 3 rules, 0 failed/);
+  assert.match(output, /stats OK: 4 rules, 0 failed/);
   assert.match(output, /PASS figures: 12 figure\(s\)/);
   assert.match(output, /PASS tests: unit \d+==\d+ declared, \d+==\d+ files/);
   assert.match(output, /brain \d+==\d+ declared, \d+==\d+ files/);
@@ -188,6 +224,7 @@ test('the stats gate passes on this repository', () => {
   assert.match(output, /contracts \d+==\d+ declared, \d+==\d+ files/);
   assert.match(output, /audit \d+==\d+ declared, \d+==\d+ files/);
   assert.match(output, /PASS addresses: 1 address record\(s\)/);
+  assert.match(output, /PASS provenance: \d+ addresses in \d+ files keep a chain read/);
 });
 
 test('a stored figure missing n, window, source or bound fails the stats gate', () => {
@@ -349,6 +386,81 @@ test('an address record without a valid chain read fails the stats gate', () => 
   const pin = runGate(wrongConfig);
   assert.equal(pin.status, 1, pin.output);
   assert.match(pin.output, /does not match src\/config\.ts/);
+});
+
+test('a new address with no chain read fails the stats gate, and removing it passes', () => {
+  const root = makeFixture();
+  const docProbe = join(root, 'docs', 'probe.md');
+  writeFileSync(docProbe, `# Probe\n\nFake address ${FAKE} has no chain read.\n`);
+  const red = runGate(root);
+  assert.equal(red.status, 1, red.output);
+  assert.match(
+    red.output,
+    new RegExp(`FAIL provenance: address ${FAKE} in docs/probe\\.md has no chain read in data/address-provenance\\.json \\(add a chain read or mark it known_non_wallet with a reason\\)`),
+  );
+  assert.match(red.output, /0 of 4 rules passed/);
+
+  const dataProbe = join(root, 'data', 'probe.json');
+  writeFileSync(dataProbe, `${JSON.stringify({ address: FAKE }, null, 2)}\n`);
+  const dataRed = runGate(root);
+  assert.equal(dataRed.status, 1, dataRed.output);
+  assert.match(dataRed.output, /address 0xfa4e000000000000000000000000000000000001 in docs\/probe\.md, data\/probe\.json has no chain read/);
+  rmSync(dataProbe);
+
+  rmSync(docProbe);
+  const green = runGate(root);
+  assert.equal(green.status, 0, green.output);
+  assert.match(green.output, /stats OK: 4 rules, 0 failed/);
+});
+
+test('known_non_wallet marks and malformed provenance entries are checked by the stats gate', () => {
+  const marked = makeFixture();
+  const provFile = join(marked, 'data', 'address-provenance.json');
+  const prov = JSON.parse(readFileSync(provFile, 'utf8')) as {
+    reads: Record<string, Record<string, unknown>>;
+    known_non_wallet: Record<string, string>;
+    addresses: Record<string, unknown[]>;
+  };
+  prov.known_non_wallet[FAKE] = 'Synthetic probe address in a test fixture; no code at the read block.';
+  writeFileSync(provFile, `${JSON.stringify(prov, null, 2)}\n`);
+  const probe = join(marked, 'docs', 'probe.md');
+  writeFileSync(probe, `# Probe\n\nFake address ${FAKE} is a marked known non-wallet.\n`);
+  const known = runGate(marked);
+  assert.equal(known.status, 0, known.output);
+  assert.match(known.output, /2 known non-wallet marks/);
+
+  prov.known_non_wallet[FAKE] = '';
+  writeFileSync(provFile, `${JSON.stringify(prov, null, 2)}\n`);
+  const emptyReason = runGate(marked);
+  assert.equal(emptyReason.status, 1, emptyReason.output);
+  assert.match(emptyReason.output, new RegExp(`known_non_wallet ${FAKE} needs a non-empty reason`));
+
+  const badCode = makeFixture();
+  const badCodeFile = join(badCode, 'data', 'address-provenance.json');
+  const badCodeProv = JSON.parse(readFileSync(badCodeFile, 'utf8')) as { addresses: Record<string, unknown[]> };
+  badCodeProv.addresses[ADDRESS.toLowerCase()] = [8453, 'wallet', 7678, 'A wallet cannot hold code at the read block'];
+  writeFileSync(badCodeFile, `${JSON.stringify(badCodeProv, null, 2)}\n`);
+  const badCodeRun = runGate(badCode);
+  assert.equal(badCodeRun.status, 1, badCodeRun.output);
+  assert.match(badCodeRun.output, /kind wallet must have code_bytes 0, got 7678/);
+
+  const badChain = makeFixture();
+  const badChainFile = join(badChain, 'data', 'address-provenance.json');
+  const badChainProv = JSON.parse(readFileSync(badChainFile, 'utf8')) as { addresses: Record<string, unknown[]> };
+  badChainProv.addresses[ADDRESS.toLowerCase()] = [9999, 'executor', 7678, 'Chain 9999 has no chain read'];
+  writeFileSync(badChainFile, `${JSON.stringify(badChainProv, null, 2)}\n`);
+  const badChainRun = runGate(badChain);
+  assert.equal(badChainRun.status, 1, badChainRun.output);
+  assert.match(badChainRun.output, /names chain 9999, which has no chain read/);
+
+  const noPt = makeFixture();
+  const noPtFile = join(noPt, 'data', 'address-provenance.json');
+  const noPtProv = JSON.parse(readFileSync(noPtFile, 'utf8')) as { reads: Record<string, Record<string, unknown>> };
+  delete noPtProv.reads['8453']?.read_at_pt;
+  writeFileSync(noPtFile, `${JSON.stringify(noPtProv, null, 2)}\n`);
+  const noPtRun = runGate(noPt);
+  assert.equal(noPtRun.status, 1, noPtRun.output);
+  assert.match(noPtRun.output, /reads\["8453"\] needs a California read_at_pt time/);
 });
 
 test('a missing or empty data/stats.json fails the stats gate', () => {

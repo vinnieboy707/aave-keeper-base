@@ -9,6 +9,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
 
+## 2026-12-22 - m265: every-address provenance for check:stats, 31,742 chain reads (spec version 38)
+
+spec-version: 38
+spec-sha256: 2e5ae880b0f2b6357763f28a7016a21f1604797f79df9a8d75cd423ef5686f8e
+
+- **Provenance.** `data/address-provenance.json` holds a real `eth_getCode` chain read for every Ethereum address in `docs/`, `data/`, `README.md` and `AGENTS.md`. 31,742 unique addresses in 133 files: 31,618 on chain 1, 77 on Base, 47 on Arbitrum One. Blocks pinned 26,684,262 (chain 1), 73,661,290 (Base) and 535,594,742 (Arbitrum One), read 2026-12-21 22:52-22:57 PST. Before m265 only the Base v4 record had a chain read; after m265 all 31,742 do. 15 addresses are marked `known_non_wallet` with a reason (synthetic fixture and example addresses, zero and burn addresses, Camelot V2 router `0xc873...448d`).
+- **Gate.** `npm run check:stats` now has four rules; the provenance rule validates every read (chain id, named block, block hash, UTC and California read time, RPC host, method) and scans the scope for any address with no chain read and no `known_non_wallet` mark. New tests in `tests/check-stats.test.ts` prove a fake address in a fixture doc or data file fails with exit 1, its removal passes with exit 0, a marked known non-wallet passes, and malformed records fail. Unit declared count 2,272 -> 2,274.
+- **Evidence.** `docs/audit/m265-address-list-2026-12-22.md` lists every address by file with counts and pastes the red (exit 1) and green (exit 0) outputs. No key, no deploy, no send, no money moved.
+
 ## 2026-12-21 - m264: arbitrage as a second opportunity source, read-only, with live Base and Arbitrum quotes (spec version 38)
 
 spec-version: 38

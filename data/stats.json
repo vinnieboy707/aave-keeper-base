@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "what": "Committed truth for npm run check:stats. Every figure keeps its n, window, source and bound and must equal the value at its source pointer. Every test suite's file count and declared test count must equal the stored baseline (unit, brain, relay, contracts, audit): a deleted test, an untracked new test or a lowered stored count fails. Every address record keeps its chain read and matches the live address pin in src/config.ts. A drop or a stale stored count is a failure, not a new baseline.",
+  "what": "Committed truth for npm run check:stats. Every figure keeps its n, window, source and bound and must equal the value at its source pointer. Every test suite's file count and declared test count must equal the stored baseline (unit, brain, relay, contracts, audit): a deleted test, an untracked new test or a lowered stored count fails. Every address record keeps its chain read and matches the live address pin in src/config.ts. Every address in docs/, data/, README.md and AGENTS.md has a chain read in data/address-provenance.json, or a known_non_wallet mark with a reason; a new address with no chain read fails. A drop or a stale stored count is a failure, not a new baseline.",
   "taken_at": "2026-12-22T04:15:59Z",
   "head": "f399681b3e4da6bb6a8e510fd576b495150ddc2d",
   "figures": [
@@ -129,7 +129,7 @@
     "unit": {
       "dir": "tests",
       "files": 204,
-      "declared": 2272,
+      "declared": 2274,
       "source": "node --import tsx --test tests/*.test.ts"
     },
     "brain": {

@@ -56,6 +56,7 @@ const ALLOWED = [
   ['docs/standards/DEFINITIONS.md', /^docs\/standards\/DEFINITIONS\.md$/, 'verbatim copy of the root standard; records the v3/v4 disagreement'],
   ['docs/RESCUE.md', /^docs\/RESCUE\.md$/, 'the recorded Base v1-v3 pause/zero-transfer runbook for Chenzo; never the live contract'],
   ['spec/keeper.spec.json', /^spec\/keeper\.spec\.json$/, 'the deployment record: v3 was deployed'],
+  ['docs/audit/m265-address-list-2026-12-22.md', /^docs\/audit\/m265-address-list-2026-12-22\.md$/, 'the m265 every-address audit list; records the superseded Base v3 address as history'],
 ];
 /** Compiled or vendored trees: a copy, not an instruction. */
 const SKIP = new Set(['node_modules', '.git', 'out', 'build', 'cache', 'dist']);
