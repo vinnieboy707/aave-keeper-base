@@ -3047,7 +3047,7 @@
     },
     {
       "path": "src/arbitrage.ts",
-      "sha256": "a9671ca172b5630b9b15bd00ef8b379daa90f223731b1540e01d39a2cf0ae2a2",
+      "sha256": "746d11eda6014178476d5e8caf0dc77ba96412fe3f9e6f80cba6b71d064cfecb",
       "lines": 684,
       "imports": [
         {
@@ -15448,7 +15448,7 @@
     },
     {
       "path": "src/l1-fee.ts",
-      "sha256": "56516836c25b828ac65d850ea08e45d36455bf1b660cffe711ad606a08444ad3",
+      "sha256": "5a138d52ad6918f9fc10aa4a739c0d55e02900c951161fc5aa85cd9ad7c9c597",
       "lines": 136,
       "imports": [
         {
@@ -15509,7 +15509,7 @@
           "params": [
             {
               "name": "client",
-              "type": "KeeperClient",
+              "type": "Pick<KeeperClient, 'readContract'>",
               "optional": false
             },
             {
@@ -33295,8 +33295,8 @@
     },
     {
       "path": "scripts/arbitrage-scan.ts",
-      "sha256": "1498840daaa8af9445175b9fd673df05a38d1c0e4a8b0dc58f135e4da112c0fc",
-      "lines": 349,
+      "sha256": "a9f2822e9de4f2767425d6fffbaeb4ce28b5cbb206ecb4ea57e83356ce42a649",
+      "lines": 348,
       "imports": [
         {
           "local": "createPublicClient",
@@ -33377,11 +33377,6 @@
           "local": "dualTime",
           "imported": "dualTime",
           "from": "../src/clock.js"
-        },
-        {
-          "local": "KeeperClient",
-          "imported": "KeeperClient",
-          "from": "../src/chain.js"
         },
         {
           "local": "readL1FeeUsd",
