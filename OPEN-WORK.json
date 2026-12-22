@@ -295,7 +295,7 @@
         }
       ],
       "closed": "2026-12-19T15:24:15Z",
-      "proof": "Both m162 holes fixed; bare-key RPC and link-secret tests red in scratch copy /tmp/m166-redproof at 07:07:18 PST and R1 link test red at 07:07:58\u201307:07:59 PST with restored sha256; scratch green 16/16 at 07:09:08\u201307:09:10 PST; brain:verify 89 pass 26/26 rules; verify exit 0 on final tree; npm test 1844/1844 pass; no deploy, no key read, no transaction, no DB write"
+      "proof": "Both m162 holes fixed; bare-key RPC and link-secret tests red in scratch copy /tmp/m166-redproof at 07:07:18 PST and R1 link test red at 07:07:58–07:07:59 PST with restored sha256; scratch green 16/16 at 07:09:08–07:09:10 PST; brain:verify 89 pass 26/26 rules; verify exit 0 on final tree; npm test 1844/1844 pass; no deploy, no key read, no transaction, no DB write"
     },
     {
       "id": "m170-docs-index-cloud-brain-deploy-audit-links-a",
@@ -655,7 +655,7 @@
       "title": "m185: wire weETH/WETH 0.05% deeper-pool selector into keeper behind off-by-default flag with red/green proof",
       "state": "done",
       "opened": "2026-12-19T19:48:16Z",
-      "next": "Rebase on current origin/main and push; after the owner allows weETH \u2192 WETH, 0.05% on chain 1, Chenzo sets WEETH_DEEPER_POOL=true",
+      "next": "Rebase on current origin/main and push; after the owner allows weETH → WETH, 0.05% on chain 1, Chenzo sets WEETH_DEEPER_POOL=true",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -665,7 +665,7 @@
         },
         {
           "at": "2026-12-19T20:17:56Z",
-          "note": "freebuff: Added weETH \u2192 WETH, 0.05% to SWAP_PATHS behind WEETH_DEEPER_POOL default false; PathAllowlist per-account selector using the e6e67a3 rule with refusal when not allowed; MarketReader, keeper and execute use the chosen path; spec version 36; fake-chain flash/market/config/venues tests, red then green proof, docs and status page updated, canonical watch output refreshed read-only"
+          "note": "freebuff: Added weETH → WETH, 0.05% to SWAP_PATHS behind WEETH_DEEPER_POOL default false; PathAllowlist per-account selector using the e6e67a3 rule with refusal when not allowed; MarketReader, keeper and execute use the chosen path; spec version 36; fake-chain flash/market/config/venues tests, red then green proof, docs and status page updated, canonical watch output refreshed read-only"
         }
       ],
       "closed": "2026-12-19T20:17:56Z",
@@ -1647,7 +1647,7 @@
         },
         {
           "at": "2026-12-21T01:43:03Z",
-          "note": "freebuff: Follow-up cleanup on the same item: removed unused export and added strict markers in price-shock script, synced strictness baseline (testDoubles 31\u219233, reviewedDegradations 205\u2192207) and integrity map for the new module; corrected prior npm test claim"
+          "note": "freebuff: Follow-up cleanup on the same item: removed unused export and added strict markers in price-shock script, synced strictness baseline (testDoubles 31→33, reviewedDegradations 205→207) and integrity map for the new module; corrected prior npm test claim"
         }
       ],
       "closed": "2026-12-21T01:43:03Z",
@@ -2439,6 +2439,57 @@
       "proof": "single-venue SKIPPED not FAILED or zero; twice-reverting quote FAILED with reason and both hosts; fresh mainnet run at block 26686272 ok 6 skipped 6 failed 2 best net -4.32805359 USD none above floor"
     },
     {
+      "id": "m281-guard-unguarded-doc-page-and-test-reference",
+      "title": "m281 guard unguarded doc, page and test-reference faults",
+      "state": "done",
+      "opened": "2026-12-22T13:40:20Z",
+      "next": "m281 complete; remaining unguarded faults are named with reasons in docs/audit/UNGUARDED-FAULTS-2026-12-22.md",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T13:40:27Z",
+          "note": "freebuff: Claimed m281: list and guard unguarded faults in docs, page and test references from m276 and docs/audit reports"
+        },
+        {
+          "at": "2026-12-22T13:40:34Z",
+          "note": "freebuff: Fixed dead onboarding links, a missing audit-doc reference in a test comment, and seven m167 faults in the maker-sky research doc (wording and 12 true debt values); added four guards in tests/doc-constants.test.ts and updated stats unit declared 2309 to 2313"
+        },
+        {
+          "at": "2026-12-22T13:40:40Z",
+          "note": "freebuff: Wrote docs/audit/UNGUARDED-FAULTS-2026-12-22.md with the fault list, red then green exit codes, the 2026-12-22 05:26:51 PST read time and the faults still unguarded with reasons; added its docs/INDEX.md row and the m281 CHANGELOG entries"
+        },
+        {
+          "at": "2026-12-22T13:49:13Z",
+          "note": "freebuff: Completed m281: guarded onboarding dead links, missing audit-doc refs and seven m167 maker-sky research faults with four tests in tests/doc-constants.test.ts; recorded docs/audit/UNGUARDED-FAULTS-2026-12-22.md and changelogs; rebased onto m282"
+        }
+      ],
+      "estimateMin": 60,
+      "closed": "2026-12-22T13:49:13Z",
+      "proof": "lint 0, npm test 0, verify 0 on rebased tree; 4 new guards in tests/doc-constants.test.ts; red exit 1 green exit 0 for all 9 breaks"
+    },
+    {
+      "id": "m283-reliquidation-targets-scan",
+      "title": "m283 reliquidation targets scan",
+      "state": "done",
+      "opened": "2026-12-22T13:40:21Z",
+      "next": "m283 complete; no queue or money write; best near-line target 0xc70ad21c69cbf3631637f2796a42e94c42013810 at HF 1.068822 with 62,926,349.62 USD debt, nominal 5% 3,146,317.48 USD; re-run the read-only scan when Chenzo asks",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T13:41:00Z",
+          "note": "freebuff: Full-history LiquidationCall scan on the Aave V3 Ethereum Pool via Etherscan V2 logs/getLogs, blocks 16291127..26686222 (read 2026-12-22 05:25:07 PST): 35,289 events, 14,518 unique accounts, 0 failed ranges. Fresh getUserAccountData via Multicall3 at block 26686222 (05:26:29 PST): 14,518 read, 0 failed, 4,416 with debt > 0. List 1 below 1.00: 71 accounts, 32.47 USD debt. List 2 at/above 1.00: 4,345 accounts, 624,215,466.78 USD debt, with health at last liquidation block and change per day (0 failed). Wrote docs/aave/RELIQUIDATION-TARGETS-2026-12-22.md; read-only, no queue or money write"
+        },
+        {
+          "at": "2026-12-22T13:40:52Z",
+          "note": "freebuff: Scanned full Aave V3 Ethereum LiquidationCall history with Etherscan V2 logs/getLogs, blocks 16291127..26686222: 35,289 events, 14,518 unique accounts, 0 failed ranges. Read getUserAccountData through Multicall3 at block 26686222 (2026-12-22 05:25:07 to 05:26:29 PST): 14,518 read, 0 failed, 4,416 with debt > 0. Below 1.00 now: 71 accounts, 32.47 USD (all dust, best 14.12 USD, 5% nominal 0.7061 USD). At or above 1.00: 4,345 accounts, 624,215,466.78 USD; read health at each last liquidation block and block time on archive hosts, 0 failed, 171 had no debt then. Wrote docs/aave/RELIQUIDATION-TARGETS-2026-12-22.md with source, block, hosts and read times"
+        }
+      ],
+      "closed": "2026-12-22T13:40:52Z",
+      "proof": "docs/aave/RELIQUIDATION-TARGETS-2026-12-22.md: List 1 below 1.00 now 71 accounts (32.47 USD); List 2 at or above 1.00 4,345 accounts (624,215,466.78 USD); block 26686222; read 2026-12-22 05:26:29 PST"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -3174,107 +3225,29 @@
       }
     },
     {
-      "id": "m283-reliquidation-targets-scan",
-      "title": "m283 reliquidation targets scan",
-      "state": "done",
-      "opened": "2026-12-22T13:40:21Z",
-      "next": "m283 complete; no queue or money write; best near-line target 0xc70ad21c69cbf3631637f2796a42e94c42013810 at HF 1.068822 with 62,926,349.62 USD debt, nominal 5% 3,146,317.48 USD; re-run the read-only scan when Chenzo asks",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-22T13:41:00Z",
-          "note": "freebuff: Full-history LiquidationCall scan on the Aave V3 Ethereum Pool via Etherscan V2 logs/getLogs, blocks 16291127..26686222 (read 2026-12-22 05:25:07 PST): 35,289 events, 14,518 unique accounts, 0 failed ranges. Fresh getUserAccountData via Multicall3 at block 26686222 (05:26:29 PST): 14,518 read, 0 failed, 4,416 with debt > 0. List 1 below 1.00: 71 accounts, 32.47 USD debt. List 2 at/above 1.00: 4,345 accounts, 624,215,466.78 USD debt, with health at last liquidation block and change per day (0 failed). Wrote docs/aave/RELIQUIDATION-TARGETS-2026-12-22.md; read-only, no queue or money write"
-        },
-        {
-          "at": "2026-12-22T13:40:52Z",
-          "note": "freebuff: Scanned full Aave V3 Ethereum LiquidationCall history with Etherscan V2 logs/getLogs, blocks 16291127..26686222: 35,289 events, 14,518 unique accounts, 0 failed ranges. Read getUserAccountData through Multicall3 at block 26686222 (2026-12-22 05:25:07 to 05:26:29 PST): 14,518 read, 0 failed, 4,416 with debt > 0. Below 1.00 now: 71 accounts, 32.47 USD (all dust, best 14.12 USD, 5% nominal 0.7061 USD). At or above 1.00: 4,345 accounts, 624,215,466.78 USD; read health at each last liquidation block and block time on archive hosts, 0 failed, 171 had no debt then. Wrote docs/aave/RELIQUIDATION-TARGETS-2026-12-22.md with source, block, hosts and read times"
-        }
-      ],
-      "closed": "2026-12-22T13:40:52Z",
-      "proof": "docs/aave/RELIQUIDATION-TARGETS-2026-12-22.md: List 1 below 1.00 now 71 accounts (32.47 USD); List 2 at or above 1.00 4,345 accounts (624,215,466.78 USD); block 26686222; read 2026-12-22 05:26:29 PST"
-    },
-    {
-      "id": "m281-guard-unguarded-doc-page-and-test-reference",
-      "title": "m281 guard unguarded doc, page and test-reference faults",
-      "state": "open",
-      "opened": "2026-12-22T13:40:20Z",
-      "next": "Push the three m281 commits and close the item with proof",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-22T13:40:27Z",
-          "note": "freebuff: Claimed m281: list and guard unguarded faults in docs, page and test references from m276 and docs/audit reports"
-        },
-        {
-          "at": "2026-12-22T13:40:34Z",
-          "note": "freebuff: Fixed dead onboarding links, a missing audit-doc reference in a test comment, and seven m167 faults in the maker-sky research doc (wording and 12 true debt values); added four guards in tests/doc-constants.test.ts and updated stats unit declared 2309 to 2313"
-        },
-        {
-          "at": "2026-12-22T13:40:40Z",
-          "note": "freebuff: Wrote docs/audit/UNGUARDED-FAULTS-2026-12-22.md with the fault list, red then green exit codes, the 2026-12-22 05:26:51 PST read time and the faults still unguarded with reasons; added its docs/INDEX.md row and the m281 CHANGELOG entries"
-        }
-      ],
-      "estimateMin": 60,
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T13:40:40Z",
-        "expires": "2026-12-22T17:40:40Z"
-      }
-    },
-    {
-      "id": "m281-guard-unguarded-doc-page-and-test-reference",
-      "title": "m281 guard unguarded doc, page and test-reference faults",
-      "state": "done",
-      "opened": "2026-12-22T13:40:20Z",
-      "next": "m281 complete; remaining unguarded faults are named with reasons in docs/audit/UNGUARDED-FAULTS-2026-12-22.md",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-22T13:40:27Z",
-          "note": "freebuff: Claimed m281: list and guard unguarded faults in docs, page and test references from m276 and docs/audit reports"
-        },
-        {
-          "at": "2026-12-22T13:40:34Z",
-          "note": "freebuff: Fixed dead onboarding links, a missing audit-doc reference in a test comment, and seven m167 faults in the maker-sky research doc (wording and 12 true debt values); added four guards in tests/doc-constants.test.ts and updated stats unit declared 2309 to 2313"
-        },
-        {
-          "at": "2026-12-22T13:40:40Z",
-          "note": "freebuff: Wrote docs/audit/UNGUARDED-FAULTS-2026-12-22.md with the fault list, red then green exit codes, the 2026-12-22 05:26:51 PST read time and the faults still unguarded with reasons; added its docs/INDEX.md row and the m281 CHANGELOG entries"
-        },
-        {
-          "at": "2026-12-22T13:49:13Z",
-          "note": "freebuff: Completed m281: guarded onboarding dead links, missing audit-doc refs and seven m167 maker-sky research faults with four tests in tests/doc-constants.test.ts; recorded docs/audit/UNGUARDED-FAULTS-2026-12-22.md and changelogs; rebased onto m282"
-        }
-      ],
-      "estimateMin": 60,
-      "closed": "2026-12-22T13:49:13Z",
-      "proof": "lint 0, npm test 0, verify 0 on rebased tree; 4 new guards in tests/doc-constants.test.ts; red exit 1 green exit 0 for all 9 breaks"
-    },
-    {
       "id": "m288-eyes-size-sweep-best-pairs-per-chain",
       "title": "m288 eyes size sweep best pairs per chain",
       "state": "open",
       "opened": "2026-12-22T14:01:11Z",
-      "next": "inspect recorded venues and run the size sweep",
+      "next": "Commit docs/EYES-SIZE-SWEEP-2026-12-22.md with the 60 live rows, best size and cost shares; then await npm test result and close handoff.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-22T14:01:20Z",
           "note": "freebuff: claimed m288 to measure best pairs at five sizes in both directions on mainnet and Arbitrum"
+        },
+        {
+          "at": "2026-12-22T14:16:27Z",
+          "note": "freebuff: Added one rule test in tests/eyes.test.ts: a sweep row with any failed quote is FAILED, has no numeric figures and is not scored as zero; ranks last, prints FAILED in numeric columns, exit 1; non-finite net term also FAILED. Red proof: eyesFailedRow made an OK zero-net row, focused test exit 1 at 2026-12-22 06:13 AM PST; restored with cmp 0; green exit 0. Bumped data/stats.json unit declared 2316 to 2317."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T14:01:20Z",
-        "expires": "2026-12-22T18:01:20Z"
+        "at": "2026-12-22T14:16:27Z",
+        "expires": "2026-12-22T18:16:27Z"
       }
     }
   ]

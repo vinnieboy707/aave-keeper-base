@@ -232,6 +232,47 @@ test('a failed leg read prints FAILED for that row and never a zero or a guess',
   assert.equal(built.netUsd, undefined);
 });
 
+test('a sweep row with any failed quote is FAILED and is not scored as zero', () => {
+  // One direction quotes OK, the other direction has a failed quote at the same pair and size.
+  const scan = pairScan([
+    okRoute('a->b', 0.5, true),
+    failedRoute('b->a', 'leg 2 FAILED: execution reverted: Unexpected error'),
+  ]);
+  const rows = eyesRowsFromArbitrage('base', PAIR.chainId, PAIR, scan, 500);
+  assert.equal(rows.length, 2);
+  const failed = rows.find((row) => row.route.includes('b->a')) as EyesRow;
+  assert.equal(failed.status, 'FAILED');
+  assert.equal(failed.verdict, 'FAILED');
+  assert.match(failed.reason ?? '', /FAILED: leg 2 FAILED/);
+  assert.equal(failed.netUsd, undefined);
+  assert.equal(failed.gapUsd, undefined);
+  assert.equal(failed.swapFeeUsd, undefined);
+  assert.equal(failed.gasUsd, undefined);
+  assert.equal(failed.slippageUsd, undefined);
+  assert.equal(failed.floorUsd, undefined);
+  assert.equal(rows.some((row) => row.status === 'FAILED' && (row.netUsd !== undefined || row.gapUsd !== undefined)), false);
+
+  // The failed row ranks last, never as a zero score, and the table prints FAILED in every numeric column.
+  const ranked = rankEyesRows(rows);
+  assert.equal(ranked[ranked.length - 1]?.route, failed.route);
+  const table = formatEyesTable(rows);
+  const line = table.split('\n').find((text) => text.includes(failed.route)) ?? '';
+  const cells = line.split(' | ');
+  for (const index of [4, 5, 6, 7, 8, 9, 10, 11]) {
+    assert.equal(cells[index], 'FAILED', `column ${index} must print FAILED for a failed quote`);
+  }
+  assert.equal(line.includes('0.00000000'), false, 'a failed quote must never be scored as zero');
+  assert.equal(eyesExitCode(rows), 1);
+
+  // A route that claims OK but has a non-finite net term is also FAILED with no figure, never zero.
+  const broken = okRoute('a->b', 0.5, true);
+  broken.net = { ...broken.net, gasUsd: Number.NaN };
+  const brokenRows = eyesRowsFromArbitrage('base', PAIR.chainId, PAIR, pairScan([broken]), 100);
+  assert.equal(brokenRows[0]?.status, 'FAILED');
+  assert.equal(brokenRows[0]?.netUsd, undefined);
+  assert.match(brokenRows[0]?.reason ?? '', /finite number/);
+});
+
 test('Solana net row shows Jupiter fee as included, no flash path, network fee as gas and the shared verdict', () => {
   const row = eyesRowFromSolana(solanaScan({ ok: true, netUsd: -0.2, clears: false }));
   assert.equal(row.chain, 'solana');
