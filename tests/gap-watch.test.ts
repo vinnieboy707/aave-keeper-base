@@ -193,3 +193,38 @@ test('a 429 or rate-limit error backs off that host for 300 seconds', async () =
   const script = read('scripts/gap-watch.ts');
   assert.ok(script.includes('createGapWatchHostScheduler'), 'the monitor script must use the tested host scheduler');
 });
+
+test('a second request to the same host inside 60 seconds is delayed', async () => {
+  let clock = 5_000_000;
+  const waits: number[] = [];
+  const logs: string[] = [];
+  const scheduler = createGapWatchHostScheduler({
+    pools: { ethereum: ['https://ethereum-rpc.publicnode.com'] },
+    now: () => clock,
+    sleep: async (ms) => {
+      waits.push(ms);
+      clock += ms;
+    },
+    log: (line) => logs.push(line),
+  });
+  const first = await scheduler.pickHost('ethereum');
+  assert.equal(first.url, 'https://ethereum-rpc.publicnode.com');
+  assert.equal(first.host, 'ethereum-rpc.publicnode.com');
+  clock += 30_000;
+  const second = await scheduler.pickHost('ethereum');
+  assert.equal(second.url, first.url);
+  assert.equal(
+    clock,
+    5_000_000 + GAP_WATCH_HOST_SPACING_MS,
+    'a second request to the same host inside 60 seconds must be delayed until 60 seconds after the first',
+  );
+  assert.deepEqual(waits, [30_000], 'the scheduler must wait the remaining 30 s of the 60 s host window');
+  assert.ok(
+    logs.some((line) => line.includes('GAP WATCH wait chain=ethereum seconds=30 reason=per-host-60s-spacing-or-backoff')),
+    `a spacing wait must be logged loudly: ${logs.join(' | ')}`,
+  );
+  clock += 60_000;
+  const third = await scheduler.pickHost('ethereum');
+  assert.equal(third.url, first.url);
+  assert.deepEqual(waits, [30_000], 'no extra wait once the 60 s spacing window has passed');
+});
