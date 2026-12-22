@@ -4,7 +4,7 @@
  * One row is one eyes scan row at one sample. Every sample is appended to a
  * JSONL file and the latest state is written to last.json. A row is a clear only
  * when it was measured OK at a block, carries finite net and floor values, and
- * its net is at or above its floor. A FAILED or SKIPPED row has no number and
+ * its net is strictly above its floor. A FAILED or SKIPPED row has no number and
  * can never be a clear, never a zero and never a best net.
  *
  * This module never signs, sends or reads a key.
@@ -160,7 +160,12 @@ export function gapWatchRowsFromEyes(input: {
   return out;
 }
 
-/** A clear is an OK row read at a block with finite net and floor, and net at or above the floor. FAILED is never clear. */
+/** The one clear rule: net must be strictly above the floor. At equal, after any slippage the trade earns nothing. */
+export function gapWatchNetClearsFloor(netUsd: number, floorUsd: number): boolean {
+  return netUsd > floorUsd;
+}
+
+/** A clear is an OK row read at a block with finite net and floor, and net strictly above the floor. FAILED is never clear. */
 export function gapWatchIsClear(row: GapWatchRow): boolean {
   return (
     row.status === 'OK' &&
@@ -171,7 +176,7 @@ export function gapWatchIsClear(row: GapWatchRow): boolean {
     Number.isFinite(row.netUsd) &&
     typeof row.floorUsd === 'number' &&
     Number.isFinite(row.floorUsd) &&
-    row.netUsd >= row.floorUsd
+    gapWatchNetClearsFloor(row.netUsd, row.floorUsd)
   );
 }
 

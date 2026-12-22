@@ -2788,7 +2788,7 @@
       "title": "m305: make the gap clear rule strictly net > floor with a proven red/green guard test",
       "state": "done",
       "opened": "2026-12-22T18:16:12Z",
-      "next": "Change gapWatchIsClear to the named strict > floor comparison, then rerun the focused test green",
+      "next": "Update docs/GAP-WATCH.md rule text, criticality role and CHANGELOG, then run npm test, lint and verify",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -2799,10 +2799,14 @@
         {
           "at": "2026-12-22T18:19:11Z",
           "note": "freebuff: Rewrote the gap-watch fifth test to pin below-floor silent, exactly-at-floor silent and strictly-above-floor alert"
+        },
+        {
+          "at": "2026-12-22T18:19:13Z",
+          "note": "freebuff: Added named gapWatchNetClearsFloor with strict netUsd > floorUsd and made gapWatchIsClear call it; updated comments"
         }
       ],
-      "closed": "2026-12-22T18:19:11Z",
-      "proof": "Red against the old >= code: node --import tsx --test --test-name-pattern \"GAP CLEARS alert fires only\" tests/gap-watch.test.ts exit 1, AssertionError: net equal to the floor must stay silent: at equal, after any slippage the trade earns nothing (true !== false), at 2026-12-22 10:17 AM PST"
+      "closed": "2026-12-22T18:19:13Z",
+      "proof": "Focused test green exit 0 at 2026-12-22 10:18 AM PST after the strict comparison change"
     },
     {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
