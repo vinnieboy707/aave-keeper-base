@@ -17,6 +17,14 @@ spec-sha256: 3491e7a6b2e9dd05d675b083791b3dda126db6e789882ba50b1c9d3ac36def74
 - **Tests.** New test `the executable flash universe lists no uniswap-v4 provider and the discovery script emits none (audit gap modules-0389)` in `tests/flash-universe.test.ts`. Red proof: before the edit, exit 1 (1 fail); after, exit 0 (1 pass). Focused tests (flash-universe, route-encode, debt, loan-source) exit 0 (49 pass); `npm run typecheck` exit 0.
 - **Gap file.** Marks rows 77 and 51 CLOSED with their tests and commit; open gaps 55 to 53 of 103. No deploy, no secret, no money moved.
 
+## 2026-12-22 - Relay secret presence check (m271, spec version 36)
+
+spec-version: 36
+spec-sha256: 3491e7a6b2e9dd05d675b083791b3dda126db6e789882ba50b1c9d3ac36def74
+
+- **Presence check.** Read the environment variable names in this workspace (`env | cut -d= -f1`), names only, at 2026-12-22 01:38 PST. None of `RELAY_TOKEN`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (or its accepted aliases), `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACC_ID` (or `CLOUDFLARE_ACCOUNT_ID` / `CF_ACCOUNT_ID`), `KEEPER_TOKEN`, `KEEPER_WEBHOOK_URL` or `KEEPER_WEBHOOK_TOKEN` was present. Only `GITHUB_TOKEN` and chain RPC names were present among the checked groups. No value was read or printed.
+- **Docs.** Added the m271 table to `docs/CLOUDFLARE.md` and the deploy-side table to `vinnieboy707/honeycomb-mcp-server` `relay-worker/README.md`. No alias code change was made because no alternate spelling was found. No deploy, no secret, no money moved.
+
 ## 2026-12-22 - Unmeasured Balancer fee priced at the 10 bps stop (m270, gap 79, spec version 36)
 
 spec-version: 36

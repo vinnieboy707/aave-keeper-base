@@ -54,6 +54,21 @@ confirms the Worker env names `SUPABASE_URL` and a Supabase service key, plus
 
 m268 deploy readiness (read time: 2026-12-22 01:05 PST; source: `vinnieboy707/honeycomb-mcp-server` `relay-worker/src/index.js`, `relay-worker/README.md`): the route is wired and tested; this check did not deploy. The short deploy steps and exact secret names are in that repo's `relay-worker/README.md` under "Deploy steps for GET /errors (m268)": Worker env needs `SUPABASE_URL`, a Supabase service key and `RELAY_TOKEN`; project Secrets need `CLOUDFLARE_API_TOKEN` and the account id name this repo calls `CLOUDFLARE_ACC_ID`. No aave sender posts to `/errors`; `src/webhook.ts` posts keeper events to `/keeper` and fails loudly when its env pair is unset or half set.
 
+m271 secret presence check (read time: 2026-12-22 01:38 PST; source: environment variable names in the m271 workspace, names only): no value was read or printed. This check did not deploy.
+
+| Relay name | Where it goes | Set in the m271 workspace env | Exact spelling found |
+| --- | --- | --- | --- |
+| `RELAY_TOKEN` | Relay Worker secret | no | none |
+| `SUPABASE_URL` | Relay Worker secret | no | none |
+| `SUPABASE_SERVICE_ROLE_KEY` (aliases `SUPABASE_SECRET_KEY`, `SERVICE_ROLE_KEY`, `SUPABASE_SERVICE_KEY`, `SUPABASE_KEY`) | Relay Worker secret | no | none |
+| `CLOUDFLARE_API_TOKEN` | Project secret | no | none |
+| `CLOUDFLARE_ACC_ID` | Project secret | no | none |
+| `KEEPER_TOKEN` | Relay Worker secret | no | none |
+| `KEEPER_WEBHOOK_URL` | Keeper env used by `src/webhook.ts` | no | none |
+| `KEEPER_WEBHOOK_TOKEN` | Keeper env used by `src/webhook.ts` | no | none |
+
+None of these names was present in the workspace env. No alternate spelling was found, so no alias code change was made. The Worker secret list was not read: no Cloudflare token was present.
+
 ## Routes in this tree
 
 ### Cloud Brain (`cloud-brain/src/worker.ts`)

@@ -1752,6 +1752,23 @@
       "proof": "ten INDEX rows added and guarded; open gaps 66 to 56"
     },
     {
+      "id": "check-relay-secret-names-in-workspace-env-and-re",
+      "title": "Check relay secret names in workspace env and record m271 table",
+      "state": "done",
+      "opened": "2026-12-22T09:39:24Z",
+      "next": "Chenzo sets the missing names in project Secrets, the relay Worker env and the keeper env, then the m262 deploy can proceed",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T09:40:50Z",
+          "note": "freebuff: Checked workspace env names for relay secrets, added m271 presence table to docs/CLOUDFLARE.md and the changelogs; no relay, Supabase, Cloudflare or keeper name was present, so no alias change and no deploy."
+        }
+      ],
+      "closed": "2026-12-22T09:40:50Z",
+      "proof": "m271 table records none of the relay names set in the workspace env at 2026-12-22 01:38 PST"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

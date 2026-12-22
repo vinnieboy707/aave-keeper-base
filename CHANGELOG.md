@@ -20,6 +20,7 @@ It stays the place for that detail; this file lists releases.
 
 ### Added
 
+- m271 relay secret presence check: `docs/CLOUDFLARE.md` has a table of every relay, Supabase, Cloudflare and keeper name, whether it was set in the m271 workspace env, and the exact spelling found. None was present, so no alias change was made and no deploy ran. Read time: 2026-12-22 01:38 PST.
 - m268 relay `/errors` readiness: confirmed the route is read-only and no aave sender posts to it; `src/webhook.ts` posts keeper events to `/keeper` with `Authorization: Bearer <KEEPER_WEBHOOK_TOKEN>` and fails loudly when `KEEPER_WEBHOOK_URL` or `KEEPER_WEBHOOK_TOKEN` is unset or half set. Deploy steps with exact secret names are in `vinnieboy707/honeycomb-mcp-server` `relay-worker/README.md`. No deploy was run.
 - m269 owner onboarding: added `docs/onboarding.html`, an offline page with 22 cards for the tasks only Chenzo can do (secrets, contract and owner steps, deploys, decisions), with progress saved in `localStorage` and a copy button on every command. Six tests in `tests/phone-steps-fixes.test.ts` guard the page. Detail in `docs/CHANGELOG.md`.
 - m256 relay token split: `/keeper*` routes read `KEEPER_TOKEN`; `/note` and the other core routes, plus `GET /errors`, read `RELAY_TOKEN`. The test and doc line with source and read time are in `docs/CHANGELOG.md`.
