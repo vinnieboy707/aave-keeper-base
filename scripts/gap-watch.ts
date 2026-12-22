@@ -33,6 +33,8 @@ import {
   type EyesRow,
 } from '../src/eyes.js';
 import {
+  createGapWatchHostScheduler,
+  GAP_WATCH_RATE_LIMIT_BACKOFF_MS,
   gapWatchAlertLines,
   gapWatchExitCode,
   gapWatchLastState,
@@ -55,9 +57,9 @@ const HOST_POOLS: Record<WatchChain, readonly string[]> = {
   base: ['https://base-rpc.publicnode.com', 'https://base.drpc.org'],
 };
 
-const HOST_SPACING_MS = 60_000;
-const RATE_LIMIT_BACKOFF_MS = 300_000;
 const QUOTE_PACE_MS = 250;
+
+const hostScheduler = createGapWatchHostScheduler({ pools: HOST_POOLS });
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -196,49 +198,6 @@ async function scanChainSample(chain: WatchChain, rpcUrl: string, sizeUsd: numbe
   return report.rows;
 }
 
-interface HostState {
-  nextIndex: number;
-  lastUsedMs: Map<string, number>;
-  backoffUntilMs: Map<string, number>;
-}
-
-const hostStates = new Map<WatchChain, HostState>();
-
-function hostStateFor(chain: WatchChain): HostState {
-  let state = hostStates.get(chain);
-  if (state === undefined) {
-    state = { nextIndex: 0, lastUsedMs: new Map(), backoffUntilMs: new Map() };
-    hostStates.set(chain, state);
-  }
-  return state;
-}
-
-/** Rotate hosts, wait at least 60 s since the same host was last used, and respect 5-minute backoff. */
-async function pickHost(chain: WatchChain): Promise<{ url: string; host: string }> {
-  const pool = HOST_POOLS[chain];
-  const state = hostStateFor(chain);
-  for (;;) {
-    const now = Date.now();
-    let earliestReady = Number.POSITIVE_INFINITY;
-    for (let offset = 0; offset < pool.length; offset += 1) {
-      const index = (state.nextIndex + offset) % pool.length;
-      const url = pool[index] as string;
-      const lastUsed = state.lastUsedMs.get(url) ?? 0;
-      const backedOffUntil = state.backoffUntilMs.get(url) ?? 0;
-      const readyAt = Math.max(lastUsed + HOST_SPACING_MS, backedOffUntil);
-      if (readyAt <= now) {
-        state.nextIndex = (index + 1) % pool.length;
-        state.lastUsedMs.set(url, now);
-        return { url, host: new URL(url).host };
-      }
-      if (readyAt < earliestReady) earliestReady = readyAt;
-    }
-    const waitMs = Math.max(1, earliestReady - Date.now());
-    console.log(`GAP WATCH wait chain=${chain} seconds=${Math.ceil(waitMs / 1000)} reason=per-host-60s-spacing-or-backoff`);
-    await sleep(waitMs);
-  }
-}
-
 function writeLast(path: string, state: GapWatchLastState): void {
   const tmp = `${path}.tmp`;
   writeFileSync(tmp, `${JSON.stringify(state, null, 2)}\n`);
@@ -277,7 +236,7 @@ async function main(): Promise<void> {
     const cycleStart = Date.now();
     for (const chain of chains) {
       if (maxSamples > 0 && (samplesTaken[chain] ?? 0) >= maxSamples) continue;
-      const host = await pickHost(chain);
+      const host = await hostScheduler.pickHost(chain);
       const sample = (samplesTaken[chain] ?? 0) + 1;
       const eyesRows = await scanChainSample(chain, host.url, sizeUsd, slippageBps);
       const rows = gapWatchRowsFromEyes({ chain, host: host.host, sample, sizeUsd, rows: eyesRows });
@@ -291,10 +250,10 @@ async function main(): Promise<void> {
       const skipped = rows.filter((row) => row.status === 'SKIPPED');
       const rateLimited = failed.filter((row) => gapWatchRateLimitError(row.reason ?? ''));
       if (rateLimited.length > 0) {
-        const hostState = hostStateFor(chain);
-        hostState.backoffUntilMs.set(host.url, Date.now() + RATE_LIMIT_BACKOFF_MS);
+        const reason = rateLimited[0]?.reason ?? 'rate limit';
+        hostScheduler.markRateLimited(chain, host.url, reason);
         console.log(
-          `GAP WATCH backoff host=${host.host} chain=${chain} seconds=300 reason=${rateLimited[0]?.reason ?? 'rate limit'}`,
+          `GAP WATCH backoff host=${host.host} chain=${chain} seconds=${GAP_WATCH_RATE_LIMIT_BACKOFF_MS / 1000} reason=${reason}`,
         );
       }
       const bestForSample = gapWatchLastState({ rows, chains: [chain], samplesTaken: { [chain]: sample } }).bestNetPerChain[chain] ?? null;

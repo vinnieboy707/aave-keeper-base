@@ -4,6 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import test from 'node:test';
 import {
+  createGapWatchHostScheduler,
+  GAP_WATCH_HOST_SPACING_MS,
+  GAP_WATCH_RATE_LIMIT_BACKOFF_MS,
   gapWatchAlertLine,
   gapWatchAlertLines,
   gapWatchBestByChain,
@@ -144,4 +147,49 @@ test('a clear row prints the alert line and exits 0', () => {
   }
   const pkg = JSON.parse(read('package.json')) as { scripts?: Record<string, string> };
   assert.equal(pkg.scripts?.['gap:watch'], 'tsx scripts/gap-watch.ts');
+});
+
+test('a 429 or rate-limit error backs off that host for 300 seconds', async () => {
+  assert.equal(GAP_WATCH_RATE_LIMIT_BACKOFF_MS, 300_000, 'live backoff default must stay 5 minutes');
+  assert.equal(GAP_WATCH_HOST_SPACING_MS, 60_000, 'live per-host spacing default must stay 60 seconds');
+  let clock = 2_000_000;
+  const waits: number[] = [];
+  const logs: string[] = [];
+  const scheduler = createGapWatchHostScheduler({
+    pools: { base: ['https://base.drpc.org'] },
+    now: () => clock,
+    sleep: async (ms) => {
+      waits.push(ms);
+      clock += ms;
+    },
+    log: (line) => logs.push(line),
+  });
+  const first = await scheduler.pickHost('base');
+  assert.equal(first.url, 'https://base.drpc.org');
+  assert.equal(first.host, 'base.drpc.org');
+  assert.equal(
+    scheduler.markRateLimited('base', first.url, 'execution reverted: Unexpected error'),
+    false,
+    'a plain revert is not a rate-limit error and must not start a backoff',
+  );
+  assert.equal(
+    scheduler.markRateLimited('base', first.url, 'HTTP 429 Too Many Requests from base.drpc.org'),
+    true,
+    'the first 429 must start the host backoff',
+  );
+  clock += GAP_WATCH_HOST_SPACING_MS;
+  const second = await scheduler.pickHost('base');
+  assert.equal(second.url, first.url);
+  assert.equal(
+    clock,
+    2_000_000 + GAP_WATCH_RATE_LIMIT_BACKOFF_MS,
+    'the same host must not be requested again before 300 seconds have passed since the 429',
+  );
+  assert.deepEqual(waits, [240_000], 'normal 60 s spacing is over at +60 s, so backoff must add the remaining 240 s');
+  assert.ok(
+    logs.some((line) => line.includes('GAP WATCH wait chain=base seconds=240 reason=per-host-60s-spacing-or-backoff')),
+    `a backoff wait must be logged loudly: ${logs.join(' | ')}`,
+  );
+  const script = read('scripts/gap-watch.ts');
+  assert.ok(script.includes('createGapWatchHostScheduler'), 'the monitor script must use the tested host scheduler');
 });

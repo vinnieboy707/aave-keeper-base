@@ -202,6 +202,89 @@ export function gapWatchRateLimitError(reason: string): boolean {
   return /(?:\b429\b|too many requests|rate[- ]?limit|request limit|exceeded[^.]*limit|limit exceeded|compute units)/i.test(reason);
 }
 
+/** Minimum gap between sample starts on the same host. Live default: 60 seconds. */
+export const GAP_WATCH_HOST_SPACING_MS = 60_000;
+/** Backoff after the first 429 or rate-limit error on a host. Live default: 5 minutes. */
+export const GAP_WATCH_RATE_LIMIT_BACKOFF_MS = 300_000;
+
+export interface GapWatchHostPick {
+  url: string;
+  host: string;
+}
+
+export interface GapWatchHostScheduler<Chain extends string = string> {
+  pickHost(chain: Chain): Promise<GapWatchHostPick>;
+  markRateLimited(chain: Chain, url: string, reason: string): boolean;
+}
+
+export interface GapWatchHostSchedulerInput<Chain extends string = string> {
+  pools: Record<Chain, readonly string[]>;
+  now?: () => number;
+  sleep?: (ms: number) => Promise<void>;
+  log?: (line: string) => void;
+}
+
+interface GapWatchHostState {
+  nextIndex: number;
+  lastUsedMs: Map<string, number>;
+  backoffUntilMs: Map<string, number>;
+}
+
+/**
+ * Host rotation, 60-second per-host spacing and 5-minute rate-limit backoff.
+ * The clock, sleep and log are injectable so tests run offline with a fake
+ * clock. No network call is made here; the caller does the RPC read.
+ */
+export function createGapWatchHostScheduler<Chain extends string = string>(
+  input: GapWatchHostSchedulerInput<Chain>,
+): GapWatchHostScheduler<Chain> {
+  const now = input.now ?? (() => Date.now());
+  const sleep = input.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  const log = input.log ?? ((line: string) => console.log(line));
+  const states = new Map<Chain, GapWatchHostState>();
+  const stateFor = (chain: Chain): GapWatchHostState => {
+    let state = states.get(chain);
+    if (state === undefined) {
+      state = { nextIndex: 0, lastUsedMs: new Map(), backoffUntilMs: new Map() };
+      states.set(chain, state);
+    }
+    return state;
+  };
+  return {
+    markRateLimited(chain: Chain, url: string, reason: string): boolean {
+      if (!gapWatchRateLimitError(reason)) return false;
+      const state = stateFor(chain);
+      state.backoffUntilMs.set(url, now() + GAP_WATCH_RATE_LIMIT_BACKOFF_MS);
+      return true;
+    },
+    async pickHost(chain: Chain): Promise<GapWatchHostPick> {
+      const pool = input.pools[chain];
+      if (pool === undefined || pool.length === 0) throw new Error(`no hosts configured for chain ${chain}`);
+      const state = stateFor(chain);
+      for (;;) {
+        const current = now();
+        let earliestReady = Number.POSITIVE_INFINITY;
+        for (let offset = 0; offset < pool.length; offset += 1) {
+          const index = (state.nextIndex + offset) % pool.length;
+          const url = pool[index] as string;
+          const lastUsed = state.lastUsedMs.get(url) ?? 0;
+          const backedOffUntil = state.backoffUntilMs.get(url) ?? 0;
+          const readyAt = Math.max(lastUsed + GAP_WATCH_HOST_SPACING_MS, backedOffUntil);
+          if (readyAt <= current) {
+            state.nextIndex = (index + 1) % pool.length;
+            state.lastUsedMs.set(url, current);
+            return { url, host: new URL(url).host };
+          }
+          if (readyAt < earliestReady) earliestReady = readyAt;
+        }
+        const waitMs = Math.max(1, earliestReady - now());
+        log(`GAP WATCH wait chain=${chain} seconds=${Math.ceil(waitMs / 1000)} reason=per-host-60s-spacing-or-backoff`);
+        await sleep(waitMs);
+      }
+    },
+  };
+}
+
 /** Best net per chain from measured OK rows only; FAILED and SKIPPED rows are never candidates. */
 export function gapWatchBestByChain(rows: readonly GapWatchRow[], chains: readonly string[]): Record<string, GapWatchBest | null> {
   const best: Record<string, GapWatchBest | null> = {};
