@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Stats gate: stored figures keep their four fields, tests do not shrink, and
- * the stored contract address keeps its chain read.
+ * Stats gate: stored figures keep their four fields, tests do not drift from
+ * their stored counts, and the stored contract address keeps its chain read.
  *
  *   npm run check:stats
  *
@@ -10,8 +10,11 @@
  *   1. figures   every stored figure has a value plus non-empty n, window,
  *                source and bound, and its source (`file#json.path`) resolves
  *                to the same value;
- *   2. tests     every suite keeps at least its baseline number of test files
- *                and declared test cases, so a deleted test fails the gate;
+ *   2. tests     every suite's file count and declared test count equal the
+ *                stored baseline: a deleted test, an untracked new test or a
+ *                lowered stored count fails. Suites: unit (test( and it( at any
+ *                indentation), brain, relay, contracts and audit (Solidity
+ *                `function test...`);
  *   3. addresses every address record has a chain id, block, read time and
  *                code hash, matches the chain read record it names, and
  *                matches the live address pin in src/config.ts.
@@ -28,10 +31,14 @@ import { join } from 'node:path';
 const ROOT = process.cwd();
 const BASELINE = 'data/stats.json';
 const CONFIG = 'src/config.ts';
+const CODE_TEST = /^[ \t]*(?:test|it)\s*\(/gm;
+const CONTRACT_TEST = /^[ \t]*function[ \t]+(?:test\w*|invariant\w*)[ \t]*\(/gm;
 const SUITES = {
-  unit: { dir: 'tests', pattern: /\.test\.ts$/ },
-  brain: { dir: 'cloud-brain/test', pattern: /\.test\.ts$/ },
-  relay: { dir: 'deploy/relay', pattern: /\.test\.mjs$/ },
+  unit: { dir: 'tests', pattern: /\.test\.ts$/, declaration: CODE_TEST },
+  brain: { dir: 'cloud-brain/test', pattern: /\.test\.ts$/, declaration: CODE_TEST },
+  relay: { dir: 'deploy/relay', pattern: /\.test\.mjs$/, declaration: CODE_TEST },
+  contracts: { dir: 'contracts/test', pattern: /\.t\.sol$/, declaration: CONTRACT_TEST },
+  audit: { dir: 'tests-audit', pattern: /\.t\.sol$/, declaration: CONTRACT_TEST },
 };
 
 const failures = [];
@@ -111,14 +118,14 @@ function checkFigures(baseline) {
   return `${figures.length} figure(s) keep n, window, source and bound and match their source file`;
 }
 
-function countDeclared(dir, pattern) {
+function countDeclared(dir, spec) {
   const full = join(ROOT, dir);
   if (!existsSync(full)) return { files: 0, declared: 0 };
-  const files = readdirSync(full).filter((name) => pattern.test(name)).sort();
+  const files = readdirSync(full).filter((name) => spec.pattern.test(name)).sort();
   let declared = 0;
   for (const name of files) {
     const body = readFileSync(join(full, name), 'utf8');
-    declared += (body.match(/^test\s*\(/gm) ?? []).length;
+    declared += (body.match(spec.declaration) ?? []).length;
   }
   return { files: files.length, declared };
 }
@@ -138,14 +145,22 @@ function checkTests(baseline) {
       fail(`tests: baseline for "${suite}" needs integer declared, integer files and a source`);
       continue;
     }
-    const current = countDeclared(spec.dir, spec.pattern);
+    const current = countDeclared(spec.dir, spec);
     if (current.declared < floor.declared) {
       fail(`tests: ${suite} declared ${current.declared} is below baseline ${floor.declared} (${spec.dir})`);
+    } else if (current.declared > floor.declared) {
+      fail(
+        `tests: ${suite} declared ${current.declared} is above the stored baseline ${floor.declared}; update data/stats.json so the count is tracked (a stored test count cannot be lowered or left stale)`,
+      );
     }
     if (current.files < floor.files) {
       fail(`tests: ${suite} files ${current.files} is below baseline ${floor.files} (${spec.dir})`);
+    } else if (current.files > floor.files) {
+      fail(
+        `tests: ${suite} files ${current.files} is above the stored baseline ${floor.files}; update data/stats.json so the count is tracked (a stored test count cannot be lowered or left stale)`,
+      );
     }
-    parts.push(`${suite} ${current.declared}>=${floor.declared} declared, ${current.files}>=${floor.files} files`);
+    parts.push(`${suite} ${current.declared}==${floor.declared} declared, ${current.files}==${floor.files} files`);
   }
   return parts.join('; ');
 }

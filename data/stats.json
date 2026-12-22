@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "what": "Committed truth for npm run check:stats. Every figure keeps its n, window, source and bound and must equal the value at its source pointer. Every test suite keeps at least its baseline declared test count and file count. Every address record keeps its chain read and matches the live address pin in src/config.ts. A drop is a failure, not a new baseline.",
-  "taken_at": "2026-12-22T00:10:00Z",
-  "head": "5134e7551674e967f84bd39611a5e6494c856dbb",
+  "what": "Committed truth for npm run check:stats. Every figure keeps its n, window, source and bound and must equal the value at its source pointer. Every test suite's file count and declared test count must equal the stored baseline (unit, brain, relay, contracts, audit): a deleted test, an untracked new test or a lowered stored count fails. Every address record keeps its chain read and matches the live address pin in src/config.ts. A drop or a stale stored count is a failure, not a new baseline.",
+  "taken_at": "2026-12-22T04:15:59Z",
+  "head": "f399681b3e4da6bb6a8e510fd576b495150ddc2d",
   "figures": [
     {
       "id": "bundle-gas-bound",
@@ -83,19 +83,59 @@
       "source": "data/arbitrum-venue-fees-2026-12-21.json#pools.length",
       "read": "arb1.arbitrum.io, read 2026-12-21 11:21:54 PST",
       "bound": "point-in-time fee() read at block 535,448,941; not a live fee"
+    },
+    {
+      "id": "arb-base-net-usd-uniswap-to-slipstream",
+      "value": -2.35022737,
+      "unit": "USD",
+      "n": "$500 in, 2 leg quotes, 0 failed quotes, 1 direction",
+      "window": "Base block 73,600,709 (2026-12-21 19:35 PST)",
+      "source": "data/arbitrage-quotes-2026-12-21.json#base.uniswapV3ToSlipstream.netUsd",
+      "read": "base-rpc.publicnode.com, read 2026-12-21 19:35 PST",
+      "bound": "point-in-time live quote net after swap fees, flash fee, gas, L1 fee and slippage; does not clear the gas + $0.01 USD floor; not a bound"
+    },
+    {
+      "id": "arb-base-net-usd-slipstream-to-uniswap",
+      "value": -2.66893771,
+      "unit": "USD",
+      "n": "$500 in, 2 leg quotes, 0 failed quotes, 1 direction",
+      "window": "Base block 73,600,709 (2026-12-21 19:35 PST)",
+      "source": "data/arbitrage-quotes-2026-12-21.json#base.slipstreamToUniswapV3.netUsd",
+      "read": "base-rpc.publicnode.com, read 2026-12-21 19:35 PST",
+      "bound": "point-in-time live quote net after swap fees, flash fee, gas, L1 fee and slippage; does not clear the gas + $0.01 USD floor; not a bound"
+    },
+    {
+      "id": "arb-arbitrum-net-usd-uniswap-to-pancake",
+      "value": -2.8524702,
+      "unit": "USD",
+      "n": "$500 in, 2 leg quotes, 0 failed quotes, 1 direction",
+      "window": "Arbitrum block 535,551,733 (2026-12-21 19:35 PST)",
+      "source": "data/arbitrage-quotes-2026-12-21.json#arbitrum.uniswapV3ToPancakeV3.netUsd",
+      "read": "arb1.arbitrum.io, read 2026-12-21 19:35 PST",
+      "bound": "point-in-time live quote net after swap fees, flash fee, gas, slippage and zero L1 fee; does not clear the gas + $0.01 USD floor; not a bound"
+    },
+    {
+      "id": "arb-arbitrum-net-usd-pancake-to-uniswap",
+      "value": -2.5677099,
+      "unit": "USD",
+      "n": "$500 in, 2 leg quotes, 0 failed quotes, 1 direction",
+      "window": "Arbitrum block 535,551,733 (2026-12-21 19:35 PST)",
+      "source": "data/arbitrage-quotes-2026-12-21.json#arbitrum.pancakeV3ToUniswapV3.netUsd",
+      "read": "arb1.arbitrum.io, read 2026-12-21 19:35 PST",
+      "bound": "point-in-time live quote net after swap fees, flash fee, gas, slippage and zero L1 fee; does not clear the gas + $0.01 USD floor; not a bound"
     }
   ],
   "tests": {
     "unit": {
       "dir": "tests",
-      "files": 178,
-      "declared": 1133,
+      "files": 204,
+      "declared": 2272,
       "source": "node --import tsx --test tests/*.test.ts"
     },
     "brain": {
       "dir": "cloud-brain/test",
       "files": 15,
-      "declared": 125,
+      "declared": 127,
       "source": "npm run brain:test"
     },
     "relay": {
@@ -103,6 +143,18 @@
       "files": 1,
       "declared": 15,
       "source": "npm run test:relay"
+    },
+    "contracts": {
+      "dir": "contracts/test",
+      "files": 16,
+      "declared": 181,
+      "source": "bash scripts/test-contract.sh (contracts/test: forge test)"
+    },
+    "audit": {
+      "dir": "tests-audit",
+      "files": 1,
+      "declared": 18,
+      "source": "bash scripts/test-contract.sh (tests-audit: FOUNDRY_TEST=tests-audit forge test)"
     }
   },
   "addresses": [

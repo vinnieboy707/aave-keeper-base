@@ -2,12 +2,14 @@
  * The stats gate guard.
  *
  * The first test fails when `check:stats` is missing from package.json, when
- * verify stops running it, or when the runbook stops naming it. The other tests
- * run scripts/check-stats.mjs on this repository and on small fixtures that
- * must fail loudly: a figure missing n, window, source or bound, a figure whose
- * value differs from its source file, a test count below the baseline, an
- * address record without a chain read or with a mismatched read, and a missing
- * or empty baseline.
+ * verify stops running it, or when the runbook stops naming it or drops the
+ * Stats gate section. The other tests run scripts/check-stats.mjs on this
+ * repository and on small fixtures that must fail loudly: a figure missing n,
+ * window, source or bound, a figure whose value differs from its source file,
+ * a test count that falls below the baseline or drifts above it, a lowered
+ * stored count, indented test( and it( declarations, contract and audit test
+ * functions, the m264 arbitrage live quote figures, an address record without
+ * a chain read or with a mismatched read, and a missing or empty baseline.
  */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -39,8 +41,8 @@ after(() => {
 function statsFixture(): Baseline {
   return {
     version: 1,
-    taken_at: '2026-12-22T00:10:00Z',
-    head: '5134e7551674e967f84bd39611a5e6494c856dbb',
+    taken_at: '2026-12-22T04:15:00Z',
+    head: 'f399681b3e4da6bb6a8e510fd576b495150ddc2d',
     figures: [
       {
         id: 'sample-value',
@@ -53,9 +55,26 @@ function statsFixture(): Baseline {
       },
     ],
     tests: {
-      unit: { dir: 'tests', files: 1, declared: 2, source: 'node --import tsx --test tests/*.test.ts' },
+      unit: {
+        dir: 'tests',
+        files: 1,
+        declared: 4,
+        source: 'node --import tsx --test tests/*.test.ts',
+      },
       brain: { dir: 'cloud-brain/test', files: 1, declared: 1, source: 'npm run brain:test' },
       relay: { dir: 'deploy/relay', files: 1, declared: 1, source: 'npm run test:relay' },
+      contracts: {
+        dir: 'contracts/test',
+        files: 1,
+        declared: 2,
+        source: 'bash scripts/test-contract.sh (contracts/test)',
+      },
+      audit: {
+        dir: 'tests-audit',
+        files: 1,
+        declared: 1,
+        source: 'bash scripts/test-contract.sh (tests-audit)',
+      },
     },
     addresses: [
       {
@@ -79,6 +98,8 @@ function makeFixture(edit?: (stats: Baseline) => void): string {
   mkdirSync(join(root, 'tests'), { recursive: true });
   mkdirSync(join(root, 'cloud-brain', 'test'), { recursive: true });
   mkdirSync(join(root, 'deploy', 'relay'), { recursive: true });
+  mkdirSync(join(root, 'contracts', 'test'), { recursive: true });
+  mkdirSync(join(root, 'tests-audit'), { recursive: true });
   writeFileSync(join(root, 'data', 'source.json'), `${JSON.stringify({ stats: { value: 42 } }, null, 2)}\n`);
   writeFileSync(
     join(root, 'data', 'executor-deployment.json'),
@@ -98,9 +119,34 @@ function makeFixture(edit?: (stats: Baseline) => void): string {
     join(root, 'src', 'config.ts'),
     `export const LIVE_FLASH_LIQUIDATOR: Address = getAddress('${ADDRESS.toLowerCase()}');\n`,
   );
-  writeFileSync(join(root, 'tests', 'gate.test.ts'), "test('one', () => {});\ntest('two', () => {});\n");
+  writeFileSync(
+    join(root, 'tests', 'gate.test.ts'),
+    [
+      "test('one', () => {});",
+      "test('two', () => {});",
+      "describe('group', () => {",
+      "  test('indented', () => {});",
+      "  it('three', () => {});",
+      '});',
+      '',
+    ].join('\n'),
+  );
   writeFileSync(join(root, 'cloud-brain', 'test', 'brain.test.ts'), "test('brain', () => {});\n");
   writeFileSync(join(root, 'deploy', 'relay', 'relay.test.mjs'), "test('relay', () => {});\n");
+  writeFileSync(
+    join(root, 'contracts', 'test', 'Sample.t.sol'),
+    [
+      'contract SampleTest {',
+      '  function testOne() public {}',
+      '  function testTwo() public {}',
+      '}',
+      '',
+    ].join('\n'),
+  );
+  writeFileSync(
+    join(root, 'tests-audit', 'Audit.t.sol'),
+    ['contract AuditTest {', '  function testAudit() public {}', '}', ''].join('\n'),
+  );
   const stats = statsFixture();
   if (edit !== undefined) edit(stats);
   writeFileSync(join(root, 'data', 'stats.json'), `${JSON.stringify(stats, null, 2)}\n`);
@@ -124,14 +170,23 @@ test('package.json defines check:stats and verify runs it', () => {
   assert.match(pkg.scripts?.verify ?? '', /npm run check:stats/, 'package.json verify must run npm run check:stats');
   const runbook = readFileSync(join(ROOT, 'docs', 'RUNBOOK.md'), 'utf8');
   assert.ok(runbook.includes('npm run check:stats'), 'docs/RUNBOOK.md must name npm run check:stats');
+  assert.match(runbook, /^## Stats gate$/m, 'docs/RUNBOOK.md must keep the Stats gate section');
+  assert.ok(
+    runbook.includes('data/stats.json'),
+    'docs/RUNBOOK.md Stats gate section must name data/stats.json',
+  );
 });
 
 test('the stats gate passes on this repository', () => {
   const { status, output } = runGate(ROOT);
   assert.equal(status, 0, output);
   assert.match(output, /stats OK: 3 rules, 0 failed/);
-  assert.match(output, /PASS figures: 8 figure\(s\)/);
-  assert.match(output, /PASS tests: unit \d+>=\d+ declared, \d+>=\d+ files/);
+  assert.match(output, /PASS figures: 12 figure\(s\)/);
+  assert.match(output, /PASS tests: unit \d+==\d+ declared, \d+==\d+ files/);
+  assert.match(output, /brain \d+==\d+ declared, \d+==\d+ files/);
+  assert.match(output, /relay \d+==\d+ declared, \d+==\d+ files/);
+  assert.match(output, /contracts \d+==\d+ declared, \d+==\d+ files/);
+  assert.match(output, /audit \d+==\d+ declared, \d+==\d+ files/);
   assert.match(output, /PASS addresses: 1 address record\(s\)/);
 });
 
@@ -167,27 +222,103 @@ test('a stored figure that differs from its source file fails the stats gate', (
 });
 
 test('a test count that falls below the baseline fails the stats gate', () => {
-  const fewer = makeFixture((stats) => {
-    const unit = stats.tests.unit;
-    if (unit !== undefined) {
-      unit.declared = 3;
-      unit.files = 2;
-    }
-  });
-  const dropped = runGate(fewer);
+  const root = makeFixture();
+  writeFileSync(join(root, 'tests', 'gate.test.ts'), "test('one', () => {});\n");
+  const dropped = runGate(root);
   assert.equal(dropped.status, 1, dropped.output);
-  assert.match(dropped.output, /tests: unit declared 2 is below baseline 3/);
-  assert.match(dropped.output, /tests: unit files 1 is below baseline 2/);
+  assert.match(dropped.output, /tests: unit declared 1 is below baseline 4 \(tests\)/);
+});
 
-  const raised = makeFixture((stats) => {
+test('a lowered or stale stored test count fails the stats gate', () => {
+  const lowered = makeFixture((stats) => {
     const unit = stats.tests.unit;
-    if (unit !== undefined) {
-      unit.declared = 1;
-      unit.files = 1;
-    }
+    if (unit !== undefined) unit.declared = 3;
   });
-  const ok = runGate(raised);
-  assert.equal(ok.status, 0, ok.output);
+  const low = runGate(lowered);
+  assert.equal(low.status, 1, low.output);
+  assert.match(low.output, /tests: unit declared 4 is above the stored baseline 3/);
+  assert.match(low.output, /cannot be lowered or left stale/);
+
+  const fewerFiles = makeFixture((stats) => {
+    const unit = stats.tests.unit;
+    if (unit !== undefined) unit.files = 0;
+  });
+  const files = runGate(fewerFiles);
+  assert.equal(files.status, 1, files.output);
+  assert.match(files.output, /tests: unit files 1 is above the stored baseline 0/);
+
+  const grown = makeFixture();
+  writeFileSync(join(grown, 'tests', 'second.test.ts'), "test('five', () => {});\n");
+  const more = runGate(grown);
+  assert.equal(more.status, 1, more.output);
+  assert.match(more.output, /tests: unit declared 5 is above the stored baseline 4/);
+  assert.match(more.output, /tests: unit files 2 is above the stored baseline 1/);
+});
+
+test('indented test( and it( declarations count toward the unit floor', () => {
+  const ok = makeFixture();
+  const pass = runGate(ok);
+  assert.equal(pass.status, 0, pass.output);
+  assert.match(pass.output, /tests: unit 4==4 declared, 1==1 files/);
+
+  const missingIt = makeFixture();
+  writeFileSync(
+    join(missingIt, 'tests', 'gate.test.ts'),
+    [
+      "test('one', () => {});",
+      "test('two', () => {});",
+      "describe('group', () => {",
+      "  test('indented', () => {});",
+      '});',
+      '',
+    ].join('\n'),
+  );
+  const dropped = runGate(missingIt);
+  assert.equal(dropped.status, 1, dropped.output);
+  assert.match(dropped.output, /tests: unit declared 3 is below baseline 4/);
+});
+
+test('contract and audit test functions are counted and cannot fall', () => {
+  const ok = makeFixture();
+  const pass = runGate(ok);
+  assert.equal(pass.status, 0, pass.output);
+  assert.match(pass.output, /contracts 2==2 declared, 1==1 files/);
+  assert.match(pass.output, /audit 1==1 declared, 1==1 files/);
+
+  const fewerContracts = makeFixture();
+  writeFileSync(
+    join(fewerContracts, 'contracts', 'test', 'Sample.t.sol'),
+    'contract SampleTest {\n  function testOnly() public {}\n}\n',
+  );
+  const contract = runGate(fewerContracts);
+  assert.equal(contract.status, 1, contract.output);
+  assert.match(contract.output, /tests: contracts declared 1 is below baseline 2/);
+
+  const fewerAudit = makeFixture();
+  writeFileSync(join(fewerAudit, 'tests-audit', 'Audit.t.sol'), 'contract AuditTest {}\n');
+  const audit = runGate(fewerAudit);
+  assert.equal(audit.status, 1, audit.output);
+  assert.match(audit.output, /tests: audit declared 0 is below baseline 1/);
+});
+
+test('m264 arbitrage live quote figures are stored and match docs/ARBITRAGE.md', () => {
+  const stats = JSON.parse(readFileSync(join(ROOT, 'data', 'stats.json'), 'utf8')) as Baseline;
+  const doc = readFileSync(join(ROOT, 'docs', 'ARBITRAGE.md'), 'utf8');
+  const expected: Array<[string, string, string]> = [
+    ['arb-base-net-usd-uniswap-to-slipstream', '-2.35022737', '73,600,709'],
+    ['arb-base-net-usd-slipstream-to-uniswap', '-2.66893771', '73,600,709'],
+    ['arb-arbitrum-net-usd-uniswap-to-pancake', '-2.85247020', '535,551,733'],
+    ['arb-arbitrum-net-usd-pancake-to-uniswap', '-2.56770990', '535,551,733'],
+  ];
+  for (const [id, value, block] of expected) {
+    const figure = stats.figures.find((entry) => entry.id === id);
+    assert.ok(figure !== undefined, `data/stats.json must store ${id}`);
+    assert.equal(Number(figure.value).toFixed(8), value, `${id} value must match docs/ARBITRAGE.md`);
+    assert.ok(String(figure.source).startsWith('data/arbitrage-quotes-2026-12-21.json#'), `${id} source must be the stored quote file`);
+    assert.ok(String(figure.window).includes(block), `${id} window must name block ${block}`);
+    assert.ok(String(figure.read).includes('2026-12-21 19:35 PST'), `${id} read must name the California read time`);
+    assert.ok(doc.includes(`**${value}**`), `docs/ARBITRAGE.md must name ${value}`);
+  }
 });
 
 test('an address record without a valid chain read fails the stats gate', () => {

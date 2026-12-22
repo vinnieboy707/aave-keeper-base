@@ -1,0 +1,7 @@
+## 2026-12-22T04:29:23Z · agent: freebuff · device: freebuff-cloud · item: m258-audit-check-stats-gate-against-real-state · branch: freebuff/e28858df085837b27b42784e
+
+- did: Audited check:stats on a clean clone at f399681 (exit 0; removing a figure source fails exit 1; lowering a stored/actual test count and removing an it( test passed exit 0) and fixed F1-F5: exact stored-vs-tree test counts with untracked growth and lowered counts failing, counting indented test( and it( declarations, tracking contracts/test 16/181 and tests-audit 1/18 Solidity tests, adding data/arbitrage-quotes-2026-12-21.json and 4 m264 live arbitrage net figures (8->12), restoring the RUNBOOK Stats gate section and script list
+- next: Push commit, prove steps 1-3 in a clean clone at the new head, record the closing proof, rerun npm run verify on the final tree and wrap up
+- docs: docs/audit/m258-check-stats-audit-2026-12-22.md, docs/RUNBOOK.md, docs/INDEX.md, CRITICALITY.md, README.md, CHANGELOG.md, data/stats.json
+- verify: npm run check:stats exit 0 (12 figures; unit 2272==2272, brain 127==127, relay 15==15, contracts 181==181, audit 18==18); focused tests 11/11 exit 0; 5 guard red proofs exit 1 then green exit 0; npm run verify exit 0 at 2026-12-21 20:27:51 PST (unit 2314 pass, brain 135 pass, relay 15 pass, stats OK 3 rules 0 failed)
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none

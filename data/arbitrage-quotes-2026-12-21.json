@@ -1,0 +1,76 @@
+{
+  "title": "Arbitrage live two-venue WETH/USDC quotes, read-only",
+  "source": "docs/ARBITRAGE.md section 3, measured with npm run arb:scan -- --chain all --size-usd 500",
+  "read_utc": "2026-12-22T03:35:19Z",
+  "read_pt": "2026-12-21 07:35 PM PST",
+  "size_usd": 500,
+  "slippage_bps": 30,
+  "base": {
+    "chain_id": 8453,
+    "block": 73600709,
+    "rpc_host": "base-rpc.publicnode.com",
+    "quote_read_utc": "2026-12-22T03:35:19Z",
+    "quote_read_pt": "2026-12-21 07:35 PM PST",
+    "failed_quotes": 0,
+    "uniswapV3ToSlipstream": {
+      "leg1_venue": "Uniswap V3",
+      "leg2_venue": "Aerodrome Slipstream",
+      "gapUsd": -0.2747549,
+      "swapFeesUsd": 0.32293621,
+      "flashFeeUsd": 0.25,
+      "gasUsd": 0.00253509,
+      "l1Usd": 0.00000117,
+      "slippageUsd": 1.5,
+      "netUsd": -2.35022737,
+      "floorUsd": 0.01253509,
+      "verdict": "DOES NOT CLEAR"
+    },
+    "slipstreamToUniswapV3": {
+      "leg1_venue": "Aerodrome Slipstream",
+      "leg2_venue": "Uniswap V3",
+      "gapUsd": -0.59357177,
+      "swapFeesUsd": 0.32275345,
+      "flashFeeUsd": 0.25,
+      "gasUsd": 0.00261132,
+      "l1Usd": 0.00000117,
+      "slippageUsd": 1.5,
+      "netUsd": -2.66893771,
+      "floorUsd": 0.01261132,
+      "verdict": "DOES NOT CLEAR"
+    }
+  },
+  "arbitrum": {
+    "chain_id": 42161,
+    "block": 535551733,
+    "rpc_host": "arb1.arbitrum.io",
+    "quote_read_utc": "2026-12-22T03:35:21Z",
+    "quote_read_pt": "2026-12-21 07:35 PM PST",
+    "failed_quotes": 0,
+    "uniswapV3ToPancakeV3": {
+      "leg1_venue": "Uniswap V3",
+      "leg2_venue": "PancakeSwap V3",
+      "gapUsd": -0.79551913,
+      "swapFeesUsd": 0.29997167,
+      "flashFeeUsd": 0.25,
+      "gasUsd": 0.0069794,
+      "l1Usd": 0,
+      "slippageUsd": 1.5,
+      "netUsd": -2.8524702,
+      "floorUsd": 0.0169794,
+      "verdict": "DOES NOT CLEAR"
+    },
+    "pancakeV3ToUniswapV3": {
+      "leg1_venue": "PancakeSwap V3",
+      "leg2_venue": "Uniswap V3",
+      "gapUsd": -0.51012074,
+      "swapFeesUsd": 0.29986016,
+      "flashFeeUsd": 0.25,
+      "gasUsd": 0.007729,
+      "l1Usd": 0,
+      "slippageUsd": 1.5,
+      "netUsd": -2.5677099,
+      "floorUsd": 0.017729,
+      "verdict": "DOES NOT CLEAR"
+    }
+  }
+}

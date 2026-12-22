@@ -430,8 +430,15 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds eight stored figures with value, n, window, source pointer and bound; baseline test file and declared test counts for unit, brain and relay suites; one contract address record with chain id, block, read time and code hash.",
-      "gaps": "Counts are declared test cases and files in the tree, not a rerun of the suites; the gate fails on any fall below this baseline."
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds twelve stored figures with value, n, window, source pointer and bound (eight gas/fee figures plus the four m264 arbitrage live quote nets); baseline test file and declared test counts for unit, brain, relay, contracts and audit suites; one contract address record with chain id, block, read time and code hash.",
+      "gaps": "Counts are declared test cases and files in the tree, not a rerun of the suites; the gate fails on any fall, any untracked new test and any lowered stored count."
+    },
+    {
+      "path": "data/arbitrage-quotes-2026-12-21.json",
+      "tier": 3,
+      "kind": "data",
+      "role": "Stored m264 arbitrage live quote record for WETH/USDC at Base block 73,600,709 and Arbitrum block 535,551,733, read 2026-12-21 19:35 PST (2026-12-22T03:35Z): gap, swap fees, flash fee, gas, L1 fee, slippage, net USD, floor USD and verdict for all four directions. The four net figures in data/stats.json point here.",
+      "gaps": "It is a point-in-time read from docs/ARBITRAGE.md section 3, not a live quote; the scan was not rerun for this baseline."
     },
     {
       "path": "data/winners.txt",
@@ -862,7 +869,7 @@
       "path": "scripts/check-stats.mjs",
       "tier": 3,
       "kind": "guard",
-      "role": "The stats gate: checks every stored figure keeps n, window, source and bound and matches its source file value; checks unit, brain and relay test counts and files did not fall below data/stats.json; checks the stored contract address keeps its chain read and matches data/executor-deployment.json and src/config.ts. Read-only, offline."
+      "role": "The stats gate: checks every stored figure keeps n, window, source and bound and matches its source file value; checks unit, brain, relay, contracts and audit test counts and files equal data/stats.json, counting indented test( and it( declarations and Solidity test functions, so a deleted test, an untracked new test or a lowered stored count fails; checks the stored contract address keeps its chain read and matches data/executor-deployment.json and src/config.ts. Read-only, offline."
     },
     {
       "path": "scripts/check-swallowed-errors.mjs",
@@ -3114,7 +3121,7 @@
       "pins": [
         "scripts/check-stats.mjs"
       ],
-      "role": "Pins the stats gate and its wiring: fails when check:stats is missing from package.json, verify does not run it or the runbook omits it; proves the gate passes on this repository and fails on a figure missing n, window, source or bound, a value that differs from its source, a dropped test count, an address record without its chain read, and a missing or empty baseline."
+      "role": "Pins the stats gate and its wiring: fails when check:stats is missing from package.json, verify does not run it or the runbook omits it or drops the Stats gate section; proves the gate passes on this repository and fails on a figure missing n, window, source or bound, a value that differs from its source, a dropped test count, a lowered or stale stored count, deleted indented test( or it( declarations, a dropped contract or audit Solidity test, missing m264 arbitrage figures, an address record without its chain read, and a missing or empty baseline."
     },
     {
       "path": "tests/clock.test.ts",

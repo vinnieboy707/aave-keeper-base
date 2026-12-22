@@ -705,6 +705,10 @@ one — the loop only guarantees it is written down where the next session looks
 
 `public.error_log` (fallback `public.cell_log`) is the one error table for every project; `src/error-log.mjs` is its only writer and reader. `npm run solomon -- --since <ISO timestamp>` reads new error rows, writes a fix lesson to `public.shared_lessons`, fills `public.known_issues.solomon_feedback_ref` and posts to the agent boards (`needs_help`, or `needs_approval` for a critical or money/decision error). `npm run check:error-ladders` fails when an error row is dropped, a closed error has no lesson, a ladder rung is skipped, or a source writes errors only to its own error file. The relay route `GET /errors?since=<ISO timestamp>` reads new errors from outside. The four ladders are defined once in `src/ladders.mjs`. See [ERROR-LADDERS.md](ERROR-LADDERS.md).
 
+## Stats gate
+
+`npm run check:stats` reads `data/stats.json` and fails when a stored figure loses its `n`, `window`, `source` or `bound`, when a figure value differs from the file its source pointer names, when any stored test count or test file count differs from the tree count (unit, brain, relay, contracts and audit suites: a deleted test, an indented `test(` or `it(` declaration, an untracked new test or a lowered stored count fails), or when the stored contract address loses its chain read or stops matching `data/executor-deployment.json` and the live address pin in `src/config.ts`. Every new figure or test count is added to `data/stats.json`; a stored count is never lowered. The figures include the m264 arbitrage live quote nets from `data/arbitrage-quotes-2026-12-21.json`. It is read-only, offline and runs inside `npm run verify`. A drop or a stale count is a failure, not a new baseline.
+
 ## npm script names
 
 The docs gate requires every `package.json` script name to appear in this runbook:
@@ -712,7 +716,7 @@ The docs gate requires every `package.json` script name to appear in this runboo
 `activate`, `allow:paths`, `analyze:live`, `bid`, `check:agent-rules`, `check:caps`,
 `check:config`, `check:constants`, `check:contract-address`, `check:contracts`,
 `check:commands`, `check:controls`, `check:docs`, `check:error-ladders`, `check:fleet`, `check:index`, `check:liquidation`, `check:rule-tests`, `check:secrets`, `check:status`,
-`check:spec`, `check:strict`, `check:workflows`, `competition:mainnet`, `compile:contract`,
+`check:spec`, `check:stats`, `check:strict`, `check:workflows`, `competition:mainnet`, `compile:contract`,
 `controls:sync`, `criticality:sync`, `device:report`, `docs:gen`, `env:init`, `executor`, `feed`,
 `fork:mainnet`, `guide`, `headstart:go`, `integrity:sync`, `keeper:alive`, `keeper:command`, `layout:sync`,
 `ledger:open`, `ledger:verify`, `lint`, `make:trade`, `measure:base-venues`, `policy:check`, `pools`, `pretest`,
