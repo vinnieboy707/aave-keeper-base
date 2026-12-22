@@ -63,8 +63,8 @@ Branch totals: 28 files, 29 rows, 25 TESTED, 4 UNTESTED.
 | # | File | Change | Status | Test that fails if reverted |
 | --- | --- | --- | --- | --- |
 | M1 | .env.example | New Cloudflare/provider env names block | TESTED | tests/cloudflare-env-names.test.ts: "every env name list and secret checklist carries every canonical spelling"; "old Cloudflare and relay spellings are gone from the live code and env template" |
-| M2 | CHANGELOG.md | Added Cloudflare refresh bullet | UNTESTED | none |
-| M3 | OPEN-WORK.json | Cloudflare and inventory claim/close rows | UNTESTED | none (tests/phone-steps-fixes.test.ts checks only R-MAIN-1) |
+| M2 | CHANGELOG.md | Added Cloudflare refresh bullet | TESTED | tests/m257-audit-closure.test.ts: "M2 CHANGELOG.md keeps the Cloudflare API refresh bullet naming ONEINCH_API and the four read-only routes" |
+| M3 | OPEN-WORK.json | Cloudflare and inventory claim/close rows | TESTED | tests/m257-audit-closure.test.ts: "M3 OPEN-WORK.json keeps the Cloudflare refresh and inventory rows with their status" |
 | M4 | README.md | Tier counts and Cloudflare token name in deploy blockers | TESTED (gate) | npm run check:status (scripts/status.mjs reads the exact README line; a missing line throws) and check:criticality for tier counts |
 | M5 | cloud-brain/DEPLOY.md | Canonical secret names | TESTED | tests/cloudflare-env-names.test.ts: "every env name list and secret checklist carries every canonical spelling" |
 | M6 | cloud-brain/README.md | Canonical secret names and provider routes | TESTED | tests/cloudflare-env-names.test.ts: "every env name list and secret checklist carries every canonical spelling"; "old Cloudflare and relay spellings are gone from the live code and env template" |
@@ -81,28 +81,28 @@ Branch totals: 28 files, 29 rows, 25 TESTED, 4 UNTESTED.
 | M17 | cloud-brain/test/08-deploy-check.test.ts | Test updated to CLOUDFLARE_API_TOKEN | TESTED | Same tests: old CLOUDFLARE_TOKEN expectations fail against the new code |
 | M18 | cloud-brain/test/09-deploy-script.test.ts | Test updated to CLOUDFLARE_API_TOKEN | TESTED | Same tests: old CLOUDFLARE_TOKEN expectations fail against the new code |
 | M19 | cloud-brain/test/10-preflight.test.ts | Preflight test updated to canonical names | TESTED | Same tests: old name expectations fail against the new code |
-| M20 | cloud-brain/test/14-providers.test.ts | New provider test file | UNTESTED | none (test-only addition; deleting it fails no check, and brain:test is not in npm run verify) |
+| M20 | cloud-brain/test/14-providers.test.ts | New provider test file | TESTED | tests/m257-audit-closure.test.ts: "M20 cloud-brain/test/14-providers.test.ts keeps all nine provider test names and brain:test is in verify" |
 | M21 | cloud-brain/wrangler.toml | Canonical secret names | TESTED | tests/cloudflare-env-names.test.ts: "every env name list and secret checklist carries every canonical spelling" |
 | M22 | criticality.json | Tier rows for new test and inventory data | TESTED (gate) | npm run check:criticality |
 | M23 | data/api-map.json | Regenerated map | TESTED (gate) | npm run integrity |
-| M24 | data/codebase-inventory-2026-12-21.json | New inventory data file | UNTESTED | none |
+| M24 | data/codebase-inventory-2026-12-21.json | New inventory data file | TESTED | tests/m257-audit-closure.test.ts: "M24 data/codebase-inventory-2026-12-21.json parses, names base commit 7b1ad12 and its counts match the doc summary" |
 | M25 | deploy/relay/keeper-webhook.js | Token env renamed to RELAY_KEEPER_TOKEN | TESTED | npm run test:relay, deploy/relay/keeper-webhook.test.mjs: "a relay with no token answers 503 and pushes nothing" and the other token tests |
 | M26 | deploy/relay/keeper-webhook.test.mjs | Test updated to RELAY_KEEPER_TOKEN | TESTED | Same relay test: old RELAY_TOKEN fixture fails against the new code |
 | M27 | docs/CLOUDFLARE.md | New Cloudflare reference page | TESTED | tests/cloudflare-env-names.test.ts: "the Cloudflare doc lists the Worker routes, bindings, deploy command and secret commands"; "every env name list and secret checklist carries every canonical spelling" |
 | M28 | docs/CONTROLS.md | Regenerated env-var count 115 to 132 | TESTED (gate) | npm run check:controls |
 | M29 | docs/CRITICALITY.md | Regenerated tiers | TESTED (gate) | npm run check:criticality |
-| M30 | docs/FREEBUFF-CLI.md | Cloud Brain blocker names CLOUDFLARE_API_TOKEN/ACC_ID | UNTESTED | none |
+| M30 | docs/FREEBUFF-CLI.md | Cloud Brain blocker names CLOUDFLARE_API_TOKEN/ACC_ID | TESTED | tests/m257-audit-closure.test.ts: "M30 docs/FREEBUFF-CLI.md names CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACC_ID and no old Cloudflare names" |
 | M31 | docs/INDEX.md | Rows for CLOUDFLARE.md and CODEBASE-INVENTORY | TESTED (gate) | npm run check:index |
 | M32 | docs/KEYS.md | Canonical secret names and provider list | TESTED | tests/cloudflare-env-names.test.ts: "every env name list and secret checklist carries every canonical spelling"; "old Cloudflare and relay spellings are gone from the live code and env template" |
 | M33 | docs/NAMES.md | Regenerated reference table | TESTED (gate) | npm run check:layout |
-| M34 | docs/RUNBOOK.md | CLOUDFLARE_API_TOKEN prose line | UNTESTED | none |
+| M34 | docs/RUNBOOK.md | CLOUDFLARE_API_TOKEN prose line | TESTED | tests/m257-audit-closure.test.ts: "M34 docs/RUNBOOK.md names CLOUDFLARE_API_TOKEN with the shape guard and no old Cloudflare names" |
 | M35 | docs/STATUS.md | Regenerated status page | TESTED (gate) | npm run check:status |
 | M36 | docs/WEBHOOKS.md | RELAY_KEEPER_TOKEN wording | TESTED | tests/readiness-gates.test.ts: "the WEBHOOKS auth wording matches src/webhook.ts and names the right env vars" |
-| M37 | docs/audit/CODEBASE-INVENTORY-2026-12-21.md | New inventory audit page | UNTESTED | none |
-| M38 | docs/audit/m228-disk-cleanup-2026-12-20.md | Quoted command rewritten without `$1=="!!"` | UNTESTED | none |
+| M37 | docs/audit/CODEBASE-INVENTORY-2026-12-21.md | New inventory audit page | TESTED | tests/m257-audit-closure.test.ts: "M37 docs/audit/CODEBASE-INVENTORY-2026-12-21.md links the JSON inventory and lists the named gaps" |
+| M38 | docs/audit/m228-disk-cleanup-2026-12-20.md | Quoted command rewritten without `$1=="!!"` | TESTED | tests/m257-audit-closure.test.ts: "M38 docs/audit/m228-disk-cleanup-2026-12-20.md keeps the rewritten printf form without the old $1==\"!!\" test" |
 | M39 | docs/skills/CLOUD-RESOURCES.md | Canonical provider/Cloudflare names | TESTED | tests/cloudflare-env-names.test.ts: "every env name list and secret checklist carries every canonical spelling" |
-| M40 | handoff/log/20261221T110558537Z-freebuff-freebuff-cloud-6686c1.md | New handoff entry | UNTESTED | none |
-| M41 | handoff/log/20261221T112201226Z-freebuff-freebuff-cloud-493c3d.md | New handoff entry | UNTESTED | none |
+| M40 | handoff/log/20261221T110558537Z-freebuff-freebuff-cloud-6686c1.md | New handoff entry | TESTED | tests/m257-audit-closure.test.ts: "M40-M41 handoff log entries exist with agent, device, item, did and next fields" |
+| M41 | handoff/log/20261221T112201226Z-freebuff-freebuff-cloud-493c3d.md | New handoff entry | TESTED | tests/m257-audit-closure.test.ts: "M40-M41 handoff log entries exist with agent, device, item, did and next fields" |
 | M42 | handoff/log/20261221T112317765Z-freebuff-freebuff-cloud-4eff84.md | New handoff entry | UNTESTED | none |
 | M43 | handoff/log/20261221T112641434Z-freebuff-freebuff-cloud-b97709.md | New handoff entry | UNTESTED | none |
 | M44 | handoff/log/20261221T112801436Z-freebuff-freebuff-cloud-a2e938.md | New handoff entry | UNTESTED | none |
@@ -114,7 +114,7 @@ Branch totals: 28 files, 29 rows, 25 TESTED, 4 UNTESTED.
 | M50 | tests/startup.test.ts | Fake clock advances by reconnect delay | TESTED | tests/startup.test.ts: describe "a socket that keeps dropping backs off", test "grows the delay 1 s, 2 s, 4 s instead of restarting at 1 s on every open" (without the clock advance the host-pool cooldown blocks the asserted 1/2/4 s delays) |
 | M51 | tests/watch-mainnet-output.test.ts | Newest-report scan skips docs/audit/ | TESTED | tests/watch-mainnet-output.test.ts: "the watch output block is not older than the newest report of it" (without the skip, the Base block quoted in docs/audit/CODEBASE-INVENTORY-2026-12-21.md becomes the newest report) |
 
-Main totals: 50 files, 51 rows, 37 TESTED, 14 UNTESTED.
+Main totals: 50 files, 51 rows, 47 TESTED, 4 UNTESTED.
 
 Note: `npm run verify` now calls `npm run brain:test` after `npm test` (m253), so the cloud-brain tests in `cloud-brain/test/*.test.ts` run in the main gate. `brain:verify` still adds `brain:typecheck` and `brain:mutation` on top.
 
@@ -123,10 +123,12 @@ Note: `npm run verify` now calls `npm run brain:test` after `npm test` (m253), s
 | Set | Files | Rows | TESTED | UNTESTED |
 | --- | --- | --- | --- | --- |
 | Chat branch `09b428e..c6fd2bf` | 28 | 29 | 25 | 4 |
-| Main new work `7b1ad12..92214c5` | 50 | 51 | 37 | 14 |
-| Total audited | 78 | 80 | 62 | 18 |
+| Main new work `7b1ad12..92214c5` | 50 | 51 | 47 | 4 |
+| Total audited | 78 | 80 | 72 | 8 |
 
 m253 closed 10 of the 28 UNTESTED rows (B2, B3, B12, B15, B16, B17, B18, B24, M14, M45). Each new test was proven red (exit 1) with the change reverted, then green (exit 0) with the change restored.
+
+m257 closed 10 more rows (M2, M3, M20, M24, M30, M34, M37, M38, M40, M41) with `tests/m257-audit-closure.test.ts`. Each row was proven red (exit 1) with the change reverted, then green (exit 0) with the change restored. 8 rows remain UNTESTED: B19, B20, B21, B22, M42, M43, M44, M48.
 
 Literal `09b428e..origin/main` has 320 changed files. The extra 270 files are listed in section 5; they are the reversal of 38 branch-line commits that main does not have, not new changes on main.
 

@@ -4308,6 +4308,15 @@
       "role": "Pins the controls env corpus scan: a fixture env name read only by cloud-brain/src passes while the scan includes cloud-brain, so removing the cloud-brain scan fails the test."
     },
     {
+      "path": "tests/m257-audit-closure.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "docs/audit/CODEBASE-INVENTORY-2026-12-21.md"
+      ],
+      "role": "m257 closure guard: pins m251 audit rows M2 (Cloudflare CHANGELOG bullet), M3 (OPEN-WORK Cloudflare and inventory rows), M20 (provider test file names and brain:test wiring), M24 (inventory JSON counts), M30 (FREEBUFF-CLI Cloudflare names), M34 (RUNBOOK Cloudflare name), M37 (inventory audit page), M38 (m228 rewritten command), M40-M41 (inventory and Cloudflare handoff logs)."
+    },
+    {
       "path": "tests/m253-audit-closure.test.ts",
       "tier": 3,
       "kind": "test",

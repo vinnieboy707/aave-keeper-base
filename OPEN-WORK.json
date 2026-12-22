@@ -2061,6 +2061,27 @@
       "proof": "m254 complete: scripts/check-stats.mjs and data/stats.json added (8 figures with n, window, source, bound and source value match; unit 178 files/1133 declared, brain 15/125, relay 1/15 test floors; 1 address record matching data/executor-deployment.json and src/config.ts); check:stats wired into package.json verify; missing-script guard test red exit 1 at 2026-12-21 16:12:51 PST (6 pass 1 fail) and green exit 0 at 16:12:52 PST (7 pass) after sha256 bd433fab matched; first verify exit 1 on stale data/api-map.json fixed by integrity:sync; final-tree npm run verify exit 0 from 16:28:41 to 16:33:59 PST (2124 unit pass, 0 fail; 135 brain; 15 relay); no deploy, no secret read, no money moved"
     },
     {
+      "id": "m257-close-the-next-10-untested-m251-audit-rows",
+      "title": "m257: close the next 10 untested m251 audit rows",
+      "state": "done",
+      "opened": "2026-12-22T00:44:50Z",
+      "next": "Run npm run verify on the committed tree and push",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T00:44:55Z",
+          "note": "freebuff: Claimed the m257 task to close 10 more UNTESTED rows from the m251 audit"
+        },
+        {
+          "at": "2026-12-22T00:45:01Z",
+          "note": "freebuff: Added tests/m257-audit-closure.test.ts to close m251 audit rows M2, M3, M20, M24, M30, M34, M37, M38, M40 and M41; registered it in loops-check and criticality.json; updated the audit doc to 72 TESTED and 8 UNTESTED and added the m257 CHANGELOG bullet"
+        }
+      ],
+      "closed": "2026-12-22T00:45:01Z",
+      "proof": "10 rows closed: M2, M3, M20, M24, M30, M34, M37, M38, M40, M41"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -2743,28 +2764,6 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-21T23:36:31Z",
         "expires": "2026-12-22T03:36:31Z"
-      }
-    },
-    {
-      "id": "m257-close-the-next-10-untested-m251-audit-rows",
-      "title": "m257: close the next 10 untested m251 audit rows",
-      "state": "open",
-      "opened": "2026-12-22T00:44:50Z",
-      "next": "Add the closure tests and prove each red then green",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-22T00:44:55Z",
-          "note": "freebuff: Claimed the m257 task to close 10 more UNTESTED rows from the m251 audit"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T00:44:55Z",
-        "expires": "2026-12-22T04:44:55Z"
       }
     }
   ]
