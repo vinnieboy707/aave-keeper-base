@@ -2905,7 +2905,7 @@
       "title": "m263: run one real round on the live agent boards and prove the tier flow",
       "state": "open",
       "opened": "2026-12-22T05:01:19Z",
-      "next": "Run full npm run verify on this tree, then close m263 and push.",
+      "next": "Rerun full npm run verify on this tree, then close m263 and push.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -2916,14 +2916,18 @@
         {
           "at": "2026-12-22T05:04:25Z",
           "note": "freebuff: Recorded the first live agent-board round in data/agent-boards.json (agent-a accepted -> needs_help -> escalate with written reason -> tier-2-reviewer approved -> main-vp working and done), documented it in docs/AGENT-BOARDS.md and CHANGELOG.md, and proved both guards exit 1 and the restored live store exits 0."
+        },
+        {
+          "at": "2026-12-22T05:11:09Z",
+          "note": "freebuff: Fixed tests/error-ladders.test.ts line 274 to count only solomon: Tier 2 needs_approval rows (the live round added one live Tier 2 row and the old count saw 2 instead of 1); documented the test fix with source and read time."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T05:04:25Z",
-        "expires": "2026-12-22T09:04:25Z"
+        "at": "2026-12-22T05:11:09Z",
+        "expires": "2026-12-22T09:11:09Z"
       }
     }
   ]

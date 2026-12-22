@@ -267,11 +267,11 @@ describe('Solomon pass', () => {
       }
       const boards = JSON.parse(readFileSync(tempBoards.file, 'utf8'));
       const tier1 = (boards.boards as Array<{ tier: number; rows: Array<{ agent: string; status: string; question?: string }> }>).find((b) => b.tier === 1);
-      const tier2 = (boards.boards as Array<{ tier: number; rows: Array<{ agent: string; status: string }> }>).find((b) => b.tier === 2);
+      const tier2 = (boards.boards as Array<{ tier: number; rows: Array<{ task: string; agent: string; status: string }> }>).find((b) => b.tier === 2);
       assert.ok(tier1 !== undefined && tier2 !== undefined);
       assert.equal(tier1.rows.filter((row) => row.agent === 'solomon' && row.status === 'needs_help').length, 1);
       assert.equal(tier1.rows.filter((row) => row.agent === 'solomon' && row.status === 'needs_approval').length, 1);
-      assert.equal(tier2?.rows.filter((row) => row.status === 'needs_approval').length, 1);
+      assert.equal(tier2?.rows.filter((row) => row.task.startsWith('solomon:') && row.status === 'needs_approval').length, 1);
       for (const row of tier1.rows.filter((entry) => entry.agent === 'solomon')) {
         assert.match(JSON.stringify(row), /shared_lessons:7/);
       }

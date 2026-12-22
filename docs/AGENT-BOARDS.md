@@ -82,3 +82,12 @@ injected unapproved Tier 3 row exited 1 ("lower tier cannot skip Tier 2
 approval"); temporary copies with the Tier 1 next link or the Tier 2 next link
 deleted exited 1 ("tier link missing"); the restored live store exited 0. No
 flow hole was found, so no code changed for m263.
+
+One test fix followed the live round. `tests/error-ladders.test.ts` copied the
+live board and counted every Tier 2 `needs_approval` row, so it expected 1 and
+saw 2 once the live round added its Tier 2 row. Source: `tests/error-ladders.test.ts:274`,
+read 2026-12-22 05:10Z. `npm run verify` exited 1 on that test (`2 !== 1`) at
+05:09Z. The count now filters rows whose task starts with `solomon:`, so it
+counts only rows Solomon posts. Red then green: the failed verify run exited 1;
+after the fix `node --import tsx --test tests/error-ladders.test.ts` exited 0
+with 10 pass and 0 fail.
