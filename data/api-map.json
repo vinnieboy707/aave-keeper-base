@@ -11050,6 +11050,7 @@
             "src/outcome-logs.ts",
             "src/policy.ts",
             "src/prepared.ts",
+            "src/reliquidation-focus.ts",
             "src/replay.ts",
             "src/roll.ts",
             "src/route-plan.ts",
@@ -12050,6 +12051,7 @@
           "refusals": [],
           "callers": [
             "scripts/price-shock.ts",
+            "scripts/reliquidation-focus.ts",
             "src/crossing-eta.ts",
             "src/watch-near-alerts.ts"
           ]
@@ -13980,6 +13982,7 @@
             "scripts/reconcile.ts",
             "scripts/records-export.ts",
             "scripts/rehearse-first-send.ts",
+            "scripts/reliquidation-focus.ts",
             "scripts/repair.ts",
             "scripts/replay.ts",
             "scripts/report.ts",
@@ -17087,6 +17090,7 @@
           "callers": [
             "scripts/activate.ts",
             "scripts/headstart.ts",
+            "scripts/reliquidation-focus.ts",
             "src/accuracy.ts",
             "src/arbitrage.ts",
             "src/chain.ts",
@@ -26034,6 +26038,425 @@
       ]
     },
     {
+      "path": "src/reliquidation-focus.ts",
+      "sha256": "6b2ab5eeacd5699b45d3734a05757aec13203f5427ad53a623b0d221048ea141",
+      "lines": 607,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/reliquidation-focus.ts",
+          "name": "distanceCovered",
+          "line": 184,
+          "params": [
+            {
+              "name": "hfThen",
+              "type": "number | null",
+              "optional": false
+            },
+            {
+              "name": "hfNow",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "number | null",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "isFinite"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/reliquidation-focus.ts",
+          "name": "candidateScore",
+          "line": 193,
+          "params": [
+            {
+              "name": "candidate",
+              "type": "Pick<FocusCandidate, 'totalDebtUsd' | 'healthFactor' | 'hfAtLastLiquidation'>",
+              "optional": false
+            }
+          ],
+          "returns": "number | null",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "distanceCovered",
+            "isFinite"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/posture.ts"
+          ]
+        },
+        {
+          "module": "src/reliquidation-focus.ts",
+          "name": "rankCandidates",
+          "line": 206,
+          "params": [
+            {
+              "name": "candidates",
+              "type": "readonly FocusCandidate[]",
+              "optional": false
+            },
+            {
+              "name": "limit",
+              "type": "number",
+              "optional": true,
+              "default": "FOCUS_LIMIT"
+            }
+          ],
+          "returns": "RankedCandidate[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "candidateScore",
+            "distanceCovered",
+            "max",
+            "push",
+            "slice",
+            "sort"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/reliquidation-focus.ts"
+          ]
+        },
+        {
+          "module": "src/reliquidation-focus.ts",
+          "name": "verifyHealthReads",
+          "line": 236,
+          "params": [
+            {
+              "name": "readA",
+              "type": "HealthRead | null",
+              "optional": false
+            },
+            {
+              "name": "readB",
+              "type": "HealthRead | null",
+              "optional": false
+            }
+          ],
+          "returns": "HealthVerification",
+          "returnKeys": [
+            "debtUsd",
+            "disagreement",
+            "healthFactor",
+            "status"
+          ],
+          "complete": true,
+          "calls": [
+            "abs",
+            "readFigures"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/reliquidation-focus.ts",
+          "name": "expectedBonusUsd",
+          "line": 254,
+          "params": [
+            {
+              "name": "debtUsd",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/reliquidation-focus.ts"
+          ]
+        },
+        {
+          "module": "src/reliquidation-focus.ts",
+          "name": "nominalBonusUsd",
+          "line": 259,
+          "params": [
+            {
+              "name": "debtUsd",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/reliquidation-focus.ts"
+          ]
+        },
+        {
+          "module": "src/reliquidation-focus.ts",
+          "name": "gasCostUsd",
+          "line": 264,
+          "params": [
+            {
+              "name": "gasUnits",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "gasPriceGwei",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "ethUsd",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/reliquidation-focus.ts",
+            "scripts/timeline.ts",
+            "src/arbitrage.ts",
+            "src/attempts.ts",
+            "src/competition.ts",
+            "src/gas-bid.ts",
+            "src/keeper.ts",
+            "src/market.ts",
+            "src/policy.ts",
+            "src/profit-floor.ts",
+            "src/replay.ts",
+            "src/sizing.ts",
+            "src/solana.ts"
+          ]
+        },
+        {
+          "module": "src/reliquidation-focus.ts",
+          "name": "healthChangePerHour",
+          "line": 269,
+          "params": [
+            {
+              "name": "hfThen",
+              "type": "number | null",
+              "optional": false
+            },
+            {
+              "name": "hfNow",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "hours",
+              "type": "number | null",
+              "optional": false
+            }
+          ],
+          "returns": "number | null",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "isFinite"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/crossing-eta.ts",
+            "src/watch-near-alerts.ts"
+          ]
+        },
+        {
+          "module": "src/reliquidation-focus.ts",
+          "name": "hoursToLine",
+          "line": 276,
+          "params": [
+            {
+              "name": "hfNow",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "changePerHour",
+              "type": "number | null",
+              "optional": false
+            }
+          ],
+          "returns": "number | null",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "abs",
+            "isFinite"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/reliquidation-focus.ts",
+          "name": "buildFocusTracker",
+          "line": 289,
+          "params": [
+            {
+              "name": "input",
+              "type": "FocusInput",
+              "optional": false
+            }
+          ],
+          "returns": "FocusResult",
+          "returnKeys": [
+            "address",
+            "counts",
+            "coverage",
+            "debtUsd",
+            "disagreement",
+            "expectedBonusUsd",
+            "gasCostUsd",
+            "healthChangePerHour",
+            "healthNow",
+            "hfAtLastLiquidation",
+            "hoursSinceLastLiquidation",
+            "hoursToOne",
+            "isTarget",
+            "nominalBonusUsd",
+            "notWorthGas",
+            "rank",
+            "readA",
+            "readB",
+            "rows",
+            "score",
+            "selectionScore",
+            "status",
+            "targets",
+            "unverified",
+            "worthGas"
+          ],
+          "complete": true,
+          "calls": [
+            "distanceCovered",
+            "expectedBonusUsd",
+            "filter",
+            "gasCostUsd",
+            "get",
+            "healthChangePerHour",
+            "hoursToLine",
+            "isFinite",
+            "map",
+            "nominalBonusUsd",
+            "parse",
+            "rankCandidates",
+            "set",
+            "toLowerCase",
+            "verifyHealthReads"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "ethUsd must be a positive number, got ${input.ethUsd}",
+            "gas cost is not a positive finite USD figure",
+            "gasPriceGwei must be a positive number, got ${input.gasPriceGwei}",
+            "gasUnits must be a positive number, got ${input.gasUnits}",
+            "snapshotTimeUtc and headTimeUtc must be ISO 8601 times"
+          ],
+          "callers": [
+            "scripts/reliquidation-focus.ts"
+          ]
+        },
+        {
+          "module": "src/reliquidation-focus.ts",
+          "name": "renderFocusMarkdown",
+          "line": 433,
+          "params": [
+            {
+              "name": "report",
+              "type": "FocusReport",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "fmtGwei",
+            "fmtHealth",
+            "fmtHours",
+            "fmtPct",
+            "fmtRate",
+            "fmtUsd",
+            "join",
+            "map",
+            "max",
+            "push",
+            "readValue",
+            "reduce",
+            "toFixed",
+            "toLocaleString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/reliquidation-focus.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/replay-loop.ts",
       "sha256": "9529665393f45ab662ef98e630f658739a4eda1b18eec4ef9522a92ef1046c25",
       "lines": 353,
@@ -26874,6 +27297,7 @@
           "refusals": [],
           "callers": [
             "scripts/ops-monitor.ts",
+            "scripts/reliquidation-focus.ts",
             "scripts/report.ts",
             "src/dashboard.ts",
             "src/eyes.ts",
@@ -39302,6 +39726,149 @@
           "local": "StartedFork",
           "imported": "StartedFork",
           "from": "../src/first-send-rehearsal.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/reliquidation-focus.ts",
+      "sha256": "96cc6c122b802002488e482e9ca091df8c48859bc7eb6011f7749b8d0def5b5b",
+      "lines": 512,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "fileURLToPath",
+          "imported": "fileURLToPath",
+          "from": "node:url"
+        },
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "decodeFunctionResult",
+          "imported": "decodeFunctionResult",
+          "from": "viem"
+        },
+        {
+          "local": "encodeFunctionData",
+          "imported": "encodeFunctionData",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        },
+        {
+          "local": "mainnet",
+          "imported": "mainnet",
+          "from": "viem/chains"
+        },
+        {
+          "local": "formatLosAngelesTime",
+          "imported": "formatLosAngelesTime",
+          "from": "../src/health-exact.js"
+        },
+        {
+          "local": "buildFocusTracker",
+          "imported": "buildFocusTracker",
+          "from": "../src/reliquidation-focus.js"
+        },
+        {
+          "local": "FOCUS_LIMIT",
+          "imported": "FOCUS_LIMIT",
+          "from": "../src/reliquidation-focus.js"
+        },
+        {
+          "local": "GAS_PRICE_GWEI",
+          "imported": "GAS_PRICE_GWEI",
+          "from": "../src/reliquidation-focus.js"
+        },
+        {
+          "local": "GAS_UNITS_PER_LIQUIDATION",
+          "imported": "GAS_UNITS_PER_LIQUIDATION",
+          "from": "../src/reliquidation-focus.js"
+        },
+        {
+          "local": "rankCandidates",
+          "imported": "rankCandidates",
+          "from": "../src/reliquidation-focus.js"
+        },
+        {
+          "local": "renderFocusMarkdown",
+          "imported": "renderFocusMarkdown",
+          "from": "../src/reliquidation-focus.js"
+        },
+        {
+          "local": "FocusCandidate",
+          "imported": "FocusCandidate",
+          "from": "../src/reliquidation-focus.js"
+        },
+        {
+          "local": "FocusMethodInfo",
+          "imported": "FocusMethodInfo",
+          "from": "../src/reliquidation-focus.js"
+        },
+        {
+          "local": "FocusReadPair",
+          "imported": "FocusReadPair",
+          "from": "../src/reliquidation-focus.js"
+        },
+        {
+          "local": "FocusReport",
+          "imported": "FocusReport",
+          "from": "../src/reliquidation-focus.js"
+        },
+        {
+          "local": "HealthRead",
+          "imported": "HealthRead",
+          "from": "../src/reliquidation-focus.js"
         }
       ],
       "functions": []

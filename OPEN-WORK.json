@@ -3206,14 +3206,18 @@
         {
           "at": "2026-12-22T14:23:54Z",
           "note": "freebuff: Built src/reliquidation-focus.ts, npm run focus:reliquidation runner and tests/reliquidation-focus.test.ts; live run at block 26686469 verified all 25 rows with two hosts and all 25 are worth more than gas."
+        },
+        {
+          "at": "2026-12-22T14:24:28Z",
+          "note": "freebuff: Wrote docs/aave/RELIQUIDATION-FOCUS-2026-12-22.md from the live read at block 26686469 and synced changelog, README map, names, api map, criticality doc and unit test counts (208 files, 2319 declared)."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T14:23:54Z",
-        "expires": "2026-12-22T18:23:54Z"
+        "at": "2026-12-22T14:24:28Z",
+        "expires": "2026-12-22T18:24:28Z"
       }
     },
     {

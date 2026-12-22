@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 214 |
-| Exported functions | 785 |
-| Calls mapped | 3620 |
-| Tested by a call | 784 |
+| Modules | 216 |
+| Exported functions | 796 |
+| Calls mapped | 3663 |
+| Tested by a call | 795 |
 | Untested | 1 |
 
 ## What the map records
@@ -1493,6 +1493,22 @@
 | `csvRow` | 120 | `fields: readonly (string | number | bigint | boolean | null | undefined)[]` | string (partial) | none | `join`, `map` | yes |
 | `renderCsv` | 125 | `header: readonly string[]`, `rows: readonly (readonly (string | number | bigint | boolean | null | undefined)[])[]` | string (partial) | none | `csvRow`, `join`, `map` | yes |
 | `sumUsd` | 137 | `rows: readonly { collateralUsd8?: bigint; debtUsd8?: bigint; gasUsd8?: bigint }[]` | CsvTotals · keys: `collateralUsd8`, `debtUsd8`, `gasUsd8`, `rows` | none | none | yes |
+
+## `src/reliquidation-focus.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `distanceCovered` | 184 | `hfThen: number | null`, `hfNow: number` | number \| null (partial) | none | `isFinite` | yes |
+| `candidateScore` | 193 | `candidate: Pick<FocusCandidate, 'totalDebtUsd' | 'healthFactor' | 'hfAtLastLiquidation'>` | number \| null (partial) | none | `distanceCovered`, `isFinite` | yes |
+| `rankCandidates` | 206 | `candidates: readonly FocusCandidate[]`, `limit: number` (optional) | RankedCandidate[] (partial) | none | `candidateScore`, `distanceCovered`, `max`, `push`, `slice`, `sort` | yes |
+| `verifyHealthReads` | 236 | `readA: HealthRead | null`, `readB: HealthRead | null` | HealthVerification · keys: `debtUsd`, `disagreement`, `healthFactor`, `status` | none | `abs`, `readFigures` | yes |
+| `expectedBonusUsd` | 254 | `debtUsd: number` | number (partial) | none | none | yes |
+| `nominalBonusUsd` | 259 | `debtUsd: number` | number (partial) | none | none | yes |
+| `gasCostUsd` | 264 | `gasUnits: number`, `gasPriceGwei: number`, `ethUsd: number` | number (partial) | none | none | yes |
+| `healthChangePerHour` | 269 | `hfThen: number | null`, `hfNow: number`, `hours: number | null` | number \| null (partial) | none | `isFinite` | yes |
+| `hoursToLine` | 276 | `hfNow: number`, `changePerHour: number | null` | number \| null (partial) | none | `abs`, `isFinite` | yes |
+| `buildFocusTracker` | 289 | `input: FocusInput` | FocusResult · keys: `address`, `counts`, `coverage`, `debtUsd`, `disagreement`, `expectedBonusUsd`, `gasCostUsd`, `healthChangePerHour`, `healthNow`, `hfAtLastLiquidation`, `hoursSinceLastLiquidation`, `hoursToOne`, `isTarget`, `nominalBonusUsd`, `notWorthGas`, `rank`, `readA`, `readB`, `rows`, `score`, `selectionScore`, `status`, `targets`, `unverified`, `worthGas` | none | `distanceCovered`, `expectedBonusUsd`, `filter`, `gasCostUsd`, `get`, `healthChangePerHour`, `hoursToLine`, `isFinite`, `map`, `nominalBonusUsd`, `parse`, `rankCandidates`, `set`, `toLowerCase`, `verifyHealthReads` | yes |
+| `renderFocusMarkdown` | 433 | `report: FocusReport` | string (partial) | none | `fmtGwei`, `fmtHealth`, `fmtHours`, `fmtPct`, `fmtRate`, `fmtUsd`, `join`, `map`, `max`, `push`, `readValue`, `reduce`, `toFixed`, `toLocaleString` | yes |
 
 ## `src/replay-loop.ts`
 
