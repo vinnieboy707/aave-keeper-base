@@ -2474,6 +2474,10 @@
         {
           "at": "2026-12-22T14:36:57Z",
           "note": "freebuff: Fix data/stats.json conflict markers left by the m288 rebase; keep unit declared 2321 (2317 from m288 plus 4 m281 tests)"
+        },
+        {
+          "at": "2026-12-22T14:43:46Z",
+          "note": "freebuff: Run layout:sync to refresh docs/NAMES.md for the m288 EYES-SIZE-SWEEP doc so check:layout passes in verify"
         }
       ],
       "estimateMin": 60,
