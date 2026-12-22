@@ -352,6 +352,24 @@ function runStatus(args: string[]): { status: number | null; output: string } {
   return { status: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` };
 }
 
+const AUDIT_INDEX_LINKS = [
+  ['documentation-0203', 'research/maker-sky-liquidations-2026-12-19.md'],
+  ['documentation-0204', 'skills/CLOUD-RESOURCES.md'],
+  ['documentation-0205', 'skills/R1-money-safe-coding.md'],
+  ['documentation-0206', 'skills/R2-honeycomb-ops.md'],
+  ['documentation-0207', 'skills/R3-keeper-health-and-repair.md'],
+] as const;
+
+for (const [gapId, rel] of AUDIT_INDEX_LINKS) {
+  test(`docs/INDEX.md links ${rel} (audit gap ${gapId})`, () => {
+    const index = readFileSync(join(ROOT, 'docs', 'INDEX.md'), 'utf8');
+    assert.ok(
+      index.includes(`](${rel})`),
+      `docs/INDEX.md must link ${rel} so audit gap ${gapId} does not return`,
+    );
+  });
+}
+
 test('the status page matches its script, and a changed copy fails the status check', () => {
   const dir = mkdtempSync(join(tmpdir(), 'status-page-'));
   const copy = join(dir, 'STATUS.md');

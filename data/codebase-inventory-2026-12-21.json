@@ -11683,65 +11683,70 @@
       "id": "documentation-0203",
       "group": "Documentation",
       "name": "docs/research/maker-sky-liquidations-2026-12-19.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/research/maker-sky-liquidations-2026-12-19.md"
       ],
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-22 (m266): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0203; see docs/audit/m266-gap-closure-2026-12-22.md."
     },
     {
       "rank": 55,
       "id": "documentation-0204",
       "group": "Documentation",
       "name": "docs/skills/CLOUD-RESOURCES.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/skills/CLOUD-RESOURCES.md"
       ],
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-22 (m266): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0204; see docs/audit/m266-gap-closure-2026-12-22.md."
     },
     {
       "rank": 56,
       "id": "documentation-0205",
       "group": "Documentation",
       "name": "docs/skills/R1-money-safe-coding.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/skills/R1-money-safe-coding.md"
       ],
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-22 (m266): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0205; see docs/audit/m266-gap-closure-2026-12-22.md."
     },
     {
       "rank": 57,
       "id": "documentation-0206",
       "group": "Documentation",
       "name": "docs/skills/R2-honeycomb-ops.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/skills/R2-honeycomb-ops.md"
       ],
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-22 (m266): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0206; see docs/audit/m266-gap-closure-2026-12-22.md."
     },
     {
       "rank": 58,
       "id": "documentation-0207",
       "group": "Documentation",
       "name": "docs/skills/R3-keeper-health-and-repair.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/skills/R3-keeper-health-and-repair.md"
       ],
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-22 (m266): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0207; see docs/audit/m266-gap-closure-2026-12-22.md."
     },
     {
       "rank": 59,
@@ -15382,7 +15387,7 @@
     "scope": "Chenzo four-part follow-up",
     "counts": {
       "gaps": 103,
-      "gapsClosed": 27,
+      "gapsClosed": 32,
       "pairs": 61,
       "arbitrumPairs": 27,
       "apiCapabilities": 69
