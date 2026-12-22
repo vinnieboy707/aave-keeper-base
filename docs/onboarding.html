@@ -3,37 +3,778 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Owner onboarding: Solana read-only stage</title>
+<title>Owner onboarding: the tasks only you can do</title>
 <style>
-  body { margin: 0; background: #f3efe6; color: #1f2420; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.5; }
-  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 56px; }
-  h1 { font-size: 1.6rem; margin: 0 0 8px; }
-  h2 { font-size: 1.2rem; margin: 24px 0 8px; }
-  code { background: #eef1ec; padding: 1px 5px; border-radius: 4px; }
-  .card { background: #fffdf9; border: 1px solid #dad2c3; border-radius: 8px; padding: 16px; margin: 12px 0; }
-  .tag { color: #8a3a12; font-weight: 600; }
+  :root {
+    color-scheme: light;
+    --bg: #f3efe6;
+    --card: #fffdf9;
+    --ink: #1f2420;
+    --muted: #5b625b;
+    --line: #dad2c3;
+    --accent: #8a3a12;
+    --accent-soft: #f7e7d8;
+    --ok: #1f6b4a;
+    --ok-soft: #e4f3e9;
+    --code-bg: #eef1ec;
+    --phone: #145c43;
+    --laptop: #2b4e7e;
+    --web: #6d3a7d;
+    --shadow: 0 1px 2px rgba(31, 36, 32, 0.06);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 20px 14px 56px; }
+  h1 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 1.25rem; line-height: 1.3; margin: 0 0 4px; }
+  h3 { font-size: 1.05rem; line-height: 1.3; margin: 0; }
+  p { margin: 0 0 8px; }
+  a { color: var(--accent); overflow-wrap: anywhere; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.92em;
+  }
+  .lead { color: var(--muted); margin-bottom: 14px; }
+
+  .progress-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    margin: 0 -14px 16px;
+    padding: 10px 14px;
+    background: rgba(243, 239, 230, 0.96);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(4px);
+  }
+  .progress-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    font-weight: 700;
+  }
+  .progress-line span:last-child { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
+  .progress-track {
+    height: 8px;
+    margin-top: 6px;
+    border-radius: 999px;
+    background: #e2dacb;
+    overflow: hidden;
+  }
+  .progress-fill {
+    width: 0;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--ok);
+    transition: width 160ms ease;
+  }
+  .toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 18px;
+  }
+  .toc a {
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .section { margin: 0 0 26px; }
+  .section-head { margin: 0 0 10px; }
+  .section-head .kicker {
+    display: inline-block;
+    padding: 2px 8px;
+    margin-bottom: 6px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .section-head p { color: var(--muted); font-size: 0.93rem; margin: 0; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--accent);
+    border-radius: 12px;
+    padding: 14px 14px 12px;
+    margin: 0 0 12px;
+    box-shadow: var(--shadow);
+  }
+  .card.is-done {
+    border-left-color: var(--ok);
+    background: #fbfefc;
+  }
+  .card.is-done h3 { color: var(--muted); }
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .badge {
+    flex: 0 0 auto;
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+  }
+  .badge[data-device="PHONE"] { background: var(--phone); }
+  .badge[data-device="LAPTOP"] { background: var(--laptop); }
+  .badge[data-device="WEB"] { background: var(--web); }
+  .why { margin-bottom: 6px; }
+  .why strong { font-weight: 700; }
+  .unlocks { color: var(--muted); font-size: 0.93rem; margin-bottom: 8px; }
+  .rule {
+    display: block;
+    margin: 8px 0;
+    padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--code-bg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+  .command-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+    margin: 8px 0;
+  }
+  .command {
+    flex: 1;
+    min-width: 0;
+    display: block;
+    padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--code-bg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+  button.copy {
+    flex: 0 0 auto;
+    align-self: flex-start;
+    min-width: 78px;
+    padding: 9px 12px;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    background: var(--accent);
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button.copy:focus-visible, a:focus-visible, input:focus-visible {
+    outline: 3px solid #1b6fa8;
+    outline-offset: 2px;
+  }
+  .links {
+    margin: 6px 0 8px;
+    font-size: 0.9rem;
+  }
+  .links a { font-weight: 600; }
+  .gap-ref {
+    margin: 4px 0 6px;
+    color: var(--muted);
+    font-size: 0.84rem;
+  }
+  .gap-ref code { color: var(--ink); }
+  .audit-line {
+    margin: 0 0 12px;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    font-size: 0.95rem;
+  }
+  .done-when {
+    margin: 8px 0 6px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: var(--ok-soft);
+    color: #164a34;
+    font-size: 0.9rem;
+  }
+  .done-when strong { font-weight: 800; }
+  .tick {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+  }
+  .tick input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--ok);
+    cursor: pointer;
+  }
+  .note {
+    margin: 18px 0 0;
+    padding: 12px 14px;
+    border: 1px solid #b8d6c3;
+    border-radius: 10px;
+    background: var(--ok-soft);
+    font-size: 0.92rem;
+  }
+  .small { color: var(--muted); font-size: 0.86rem; }
+  footer { margin-top: 22px; color: var(--muted); font-size: 0.85rem; }
+
+  @media (max-width: 560px) {
+    body { font-size: 16px; }
+    h1 { font-size: 1.45rem; }
+    .command-row { flex-direction: column; }
+    button.copy { align-self: stretch; }
+    .card { padding: 12px 12px 10px; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <h1>Owner onboarding: Solana read-only stage (m273)</h1>
-  <p>This page lists the one task Chenzo must do for the Solana read-only stage. The work itself is in <a href="SOLANA.md">docs/SOLANA.md</a> and the source claims are in <a href="solana/README.md">docs/solana/README.md</a>. Read times are California time (PST) on 2026-12-22.</p>
+  <header>
+    <h1>Owner onboarding: the tasks only you can do</h1>
+    <p class="lead">This page lists the open work that needs Chenzo: his keys, his money, his accounts and his decisions. Each card says why it matters, which device it is for, the exact line to copy where a line helps, and how to know it is done. Tick a card when it is done. The ticks stay in this browser only. This page is a local file: it makes no network calls, reads no secrets, and stores no secret values.</p>
+    <p class="audit-line" id="audit-summary">Audit snapshot from <a href="../data/codebase-inventory-2026-12-21.json">data/codebase-inventory-2026-12-21.json</a>: <strong id="audit-counts">77 of 103</strong> gaps open (<strong id="audit-blocked">36</strong> blocked on Chenzo) &middot; <strong id="owner-task-count">25</strong> owner tasks on this page. The snapshot is embedded because this local page cannot fetch files; the guard test fails if the snapshot or the counts drift from the inventory file.</p>
+  </header>
 
-  <h2>Secrets</h2>
-  <div class="card">
-    <h3>Set <code>SOL_RPC</code> for the read-only Solana scan</h3>
-    <p class="tag">Chenzo-only: secret value.</p>
-    <p><strong>Why:</strong> <code>npm run sol:scan</code> refuses loudly when <code>SOL_RPC</code> is missing and never reports a zero. The exact env name is <code>SOL_RPC</code>; no other spelling is read. Use a Solana mainnet HTTP RPC URL (a keyed provider URL may sit inside the value; never paste it in chat or commit it).</p>
-    <p><strong>Where:</strong> the project secrets or <code>~/.config/aave-keeper/secrets.env</code> on the device that runs the scan.</p>
-    <p><strong>How to check:</strong> run <code>npm run sol:scan</code> after saving <code>SOL_RPC</code>. A good run prints the route legs, fees, network fee, net and <code>CLEARS</code> or <code>DOES NOT CLEAR</code>; it never prints the <code>SOL_RPC</code> value.</p>
-    <p><strong>No key asked for quotes:</strong> Jupiter Swap V2 quotes work keyless at 0.5 requests per second. No Jupiter key is needed for this stage.</p>
+  <div class="progress-wrap">
+    <div class="progress-line">
+      <span id="progress-count" aria-live="polite">0 of 25 done</span>
+      <span id="progress-note">Ticks save in this browser</span>
+    </div>
+    <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
   </div>
 
-  <h2>Not a Chenzo task</h2>
-  <ul>
-    <li>Aave Protocol is not deployed on Solana per the official deployment list read 2026-12-22 02:30 PST; no Solana Pool address was invented.</li>
-    <li>There is no Solana program, position reader or send path in this stage. The next piece is a separate read-only lending venue and position module after a venue choice.</li>
-  </ul>
+  <nav class="toc" aria-label="Sections">
+    <a href="#secrets">1. Secrets</a>
+    <a href="#contract-owner">2. Contract and owner steps</a>
+    <a href="#deploy">3. Deploy steps</a>
+    <a href="#decisions">4. Decisions and confirms</a>
+  </nav>
+
+  <section class="section" id="secrets" data-section="secrets">
+    <div class="section-head">
+      <span class="kicker">Section 1</span>
+      <h2>Secrets</h2>
+      <p>Names only. Never paste a secret value into this page, a chat, a command line or a tracked file. Save values in Settings &rarr; Project secrets, the Cloudflare or Supabase dashboard, or the phone secret file at a hidden prompt. Secret names come from <a href="KEYS.md">docs/KEYS.md</a>, <a href="../.env.example">.env.example</a> and <a href="CLOUDFLARE.md">docs/CLOUDFLARE.md</a>.</p>
+    </div>
+
+    <article class="card" data-card="load-signer" data-gaps="workflows-0484">
+      <div class="card-top">
+        <h3>Load the keeper signer key and start the keeper live</h3>
+        <span class="badge device-badge" data-device="PHONE">PHONE</span>
+      </div>
+      <p class="why"><strong>Why:</strong> the keeper has no signer yet, so it cannot trade. This one phone line asks for the operator private key for <code>0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f</code> at a hidden prompt, checks the funding target, asks for the relay keeper token (<code>KEEPER_TOKEN</code>, saved as <code>KEEPER_WEBHOOK_TOKEN</code> beside <code>KEEPER_WEBHOOK_URL</code>), passes the 40 readiness checks and starts the keeper in live mode.</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> the live keeper can see a liquidation and send the first transaction. The operator wallet already holds 0.00688 ETH, above the 0.005 ETH floor, so the owner needs to send 0 ETH today.</p>
+      <p class="links">Owner secret-document label: <code>OPERATER_OF_KEEPER_PRIVATE_KEY</code> (not a repo env name; the repo reads <code>PRIVATE_KEY</code> in <code>~/.config/aave-keeper/secrets.env</code>, or a keystore through <code>KEYSTORE_FILE</code> and <code>KEYSTORE_PASSWORD_FILE</code>). Full steps: <a href="PHONE-COMPLETE-STEPS.md">PHONE-COMPLETE-STEPS.md</a>. Offline copy: <a href="phone-finish.html">phone-finish.html</a>.</p>
+      <div class="command-row">
+        <code class="command" id="cmd-load-signer">cd "$HOME/aave-keeper-base" &amp;&amp; git pull --ff-only &amp;&amp; LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh &amp;&amp; npm run keeper:alive</code>
+        <button type="button" class="copy" data-copy="cmd-load-signer" aria-label="Copy the phone finish command">Copy</button>
+      </div>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>workflows-0484</code></p>
+      <p class="done-when"><strong>Done when:</strong> the last lines show <code>READINESS: PASS 40/40</code> and <code>result : ALIVE</code>, and <code>keeper status</code> shows the keeper is UP.</p>
+      <label class="tick"><input type="checkbox" data-tick="load-signer"> I did this</label>
+    </article>
+
+    <article class="card" data-card="etherscan-key" data-gaps="explorers-0002">
+      <div class="card-top">
+        <h3>Add ETHERSCAN_API_KEY and verify the mainnet contract source</h3>
+        <span class="badge device-badge" data-device="LAPTOP">LAPTOP</span>
+      </div>
+      <p class="why"><strong>Why:</strong> without an explorer key the source code on Etherscan cannot be checked against the live contract. Save <code>ETHERSCAN_API_KEY</code> in Settings &rarr; Project secrets (get it from <a href="https://etherscan.io/myapikey" rel="noopener noreferrer">etherscan.io/myapikey</a>). One Etherscan V2 key also covers Base and Arbitrum.</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> the read-only contract audit and the public source check become possible, and other tools that read the explorer stop failing with a missing key.</p>
+      <p class="links">Guide: <a href="KEYS.md">docs/KEYS.md</a> and <a href="audit/contract-audit-2026-12-20.md">docs/audit/contract-audit-2026-12-20.md</a>.</p>
+      <div class="command-row">
+        <code class="command" id="cmd-etherscan-key">cd "$HOME/aave-keeper-base" &amp;&amp; npm run keys:check &amp;&amp; npm run verify:contract</code>
+        <button type="button" class="copy" data-copy="cmd-etherscan-key" aria-label="Copy the Etherscan check and verify command">Copy</button>
+      </div>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>explorers-0002</code></p>
+      <p class="done-when"><strong>Done when:</strong> <code>keys:check</code> passes and the contract page on Etherscan shows the source as verified.</p>
+      <label class="tick"><input type="checkbox" data-tick="etherscan-key"> I did this</label>
+    </article>
+
+    <article class="card" data-card="arbiscan-verify" data-gaps="explorers-0004">
+      <div class="card-top">
+        <h3>Run the Arbitrum verify command once the RouteExecutor source matches (Arbiscan)</h3>
+        <span class="badge device-badge" data-device="LAPTOP">LAPTOP</span>
+      </div>
+      <p class="why"><strong>Why:</strong> the Arbitrum One RouteExecutor at <code>0x31837899Aa8e17a5EF802A17e86149216545D076</code> has no verified source, and the live bytecode (13,436 bytes) does not match the repo source (23,442 bytes). The recorded forge verify command needs <code>ETHERSCAN_API_KEY</code> (one Etherscan V2 key covers chain 42161). <strong>Do not run it yet:</strong> the verifier would reject a mismatched source. First decide and complete the RouteExecutor source recovery or retirement on the RouteExecutor card, then run this exact command.</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> the Arbitrum explorer shows the contract source and the explorers-0004 gap closes.</p>
+      <p class="links">Guide: <a href="audit/contract-verify-plan-2026-12-20.md">docs/audit/contract-verify-plan-2026-12-20.md</a> (section 4.2), <a href="audit/contract-audit-2026-12-20.md">docs/audit/contract-audit-2026-12-20.md</a> and <a href="KEYS.md">docs/KEYS.md</a>.</p>
+      <div class="command-row">
+        <code class="command" id="cmd-arbiscan-verify">cd "$HOME/aave-keeper-base" &amp;&amp; forge verify-contract --chain 42161 --verifier etherscan --etherscan-api-key "$ETHERSCAN_API_KEY" --compiler-version 0.8.26 --optimizer-runs 200 --evm-version cancun --constructor-args 0x000000000000000000000000794a61358d6845594f94dc1db02a252b5b4814ad000000000000000000000000ba12222222228d8ba445958a75a0704d566bf2c80000000000000000000000006c247b1f6182318877311737bac0844baa518f5e000000000000000000000000360e68faccca8ca495c1b759fd9eee466db9fb32 0x31837899Aa8e17a5EF802A17e86149216545D076 contracts/FlashLiquidator.sol:RouteExecutor</code>
+        <button type="button" class="copy" data-copy="cmd-arbiscan-verify" aria-label="Copy the Arbitrum verify command">Copy</button>
+      </div>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>explorers-0004</code></p>
+      <p class="done-when"><strong>Done when:</strong> the Arbiscan page for <code>0x31837899Aa8e17a5EF802A17e86149216545D076</code> shows verified source (or the RouteExecutor decision retires it and the row closes).</p>
+      <label class="tick"><input type="checkbox" data-tick="arbiscan-verify"> I did this</label>
+    </article>
+
+    <article class="card" data-card="supabase-secrets" data-gaps="apis-0037 workflows-0510">
+      <div class="card-top">
+        <h3>Add the Supabase URL, service key and access token</h3>
+        <span class="badge device-badge" data-device="LAPTOP">LAPTOP</span>
+      </div>
+      <p class="why"><strong>Why:</strong> the shared log, the fee ledger and the queue check need the database. Save the URL as <code>SUPABASE_URL</code> (alias <code>NEXT_PUBLIC_SUPABASE_URL</code> is also read) and a key as <code>SUPABASE_SERVICE_ROLE_KEY</code> (aliases <code>SUPABASE_SECRET_KEY</code>, <code>SUPABASE_SERVICE_KEY</code> and <code>SUPABASE_KEY</code> are also read) in Settings &rarr; Project secrets. Save <code>SUPABASE_ACCESS_TOKEN</code> for the phone SQL command that applies the database files.</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> the queue floor check passes, keeper events reach the shared log, and fee rows can be written after a trade. Project: <a href="https://supabase.com/dashboard/project/cgahfflzotplqsanetbb" rel="noopener noreferrer">cgahfflzotplqsanetbb</a>.</p>
+      <p class="links">Guide: <a href="../.env.example">.env.example</a>, <a href="PHONE-LINES.md">docs/PHONE-LINES.md</a> and <a href="CLOSURE-2026-12-21.md">docs/audit/CLOSURE-2026-12-21.md</a>.</p>
+      <div class="command-row">
+        <code class="command" id="cmd-supabase-secrets">cd "$HOME/aave-keeper-base" &amp;&amp; npm run check:queue-floor</code>
+        <button type="button" class="copy" data-copy="cmd-supabase-secrets" aria-label="Copy the queue floor check command">Copy</button>
+      </div>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>apis-0037</code>, <code>workflows-0510</code></p>
+      <p class="done-when"><strong>Done when:</strong> <code>npm run check:queue-floor</code> exits 0 with no missing Supabase name.</p>
+      <label class="tick"><input type="checkbox" data-tick="supabase-secrets"> I did this</label>
+    </article>
+
+    <article class="card" data-card="keeper-webhook" data-gaps="apis-0040">
+      <div class="card-top">
+        <h3>Set the keeper webhook URL and token on the phone</h3>
+        <span class="badge device-badge" data-device="PHONE">PHONE</span>
+      </div>
+      <p class="why"><strong>Why:</strong> the keeper posts halt and failed-send alerts to the relay at <code>https://honeycomb-relay.chronos707.workers.dev/keeper</code>. The repo reads <code>KEEPER_WEBHOOK_URL</code> and <code>KEEPER_WEBHOOK_TOKEN</code> together; a half-set pair is refused at startup. The token value is the same as the relay Worker secret <code>KEEPER_TOKEN</code>. The phone finish command writes both names to <code>~/.config/aave-keeper/secrets.env</code> at mode 600 from hidden prompts; values are never printed.</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> halt and failed-send alerts reach the phone through the relay, and the webhook readiness line stops warning.</p>
+      <p class="links">Guide: <a href="WEBHOOKS.md">docs/WEBHOOKS.md</a>, <a href="READINESS-BLOCKERS.md">docs/READINESS-BLOCKERS.md</a> and <a href="KEYS.md">docs/KEYS.md</a>.</p>
+      <div class="command-row">
+        <code class="command" id="cmd-keeper-webhook">cd "$HOME/aave-keeper-base" &amp;&amp; npm run preflight</code>
+        <button type="button" class="copy" data-copy="cmd-keeper-webhook" aria-label="Copy the keeper preflight command">Copy</button>
+      </div>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>apis-0040</code></p>
+      <p class="done-when"><strong>Done when:</strong> <code>npm run preflight</code> prints no <code>WARN keeper webhook</code> line, and <code>npm run gate:100</code> shows the webhook env pair as present (values not printed).</p>
+      <label class="tick"><input type="checkbox" data-tick="keeper-webhook"> I did this</label>
+    </article>
+
+    <article class="card" data-card="cloudflare-secrets" data-gaps="apis-0042">
+      <div class="card-top">
+        <h3>Save the Cloudflare and relay project secrets</h3>
+        <span class="badge device-badge" data-device="WEB">WEB</span>
+      </div>
+      <p class="why"><strong>Why:</strong> the relay and the Cloud Brain deploy read these names. Save in Settings &rarr; Project secrets: <code>CLOUDFLARE_API_TOKEN</code> (the name the repo deploy code reads for the Cloudflare API token), <code>CLOUDFLARE_ACC_ID</code>, <code>RELAY_TOKEN</code> and <code>KEEPER_TOKEN</code>. The relay Worker env also needs <code>SUPABASE_URL</code> (or <code>NEXT_PUBLIC_SUPABASE_URL</code>) and a Supabase service key (<code>SUPABASE_SERVICE_ROLE_KEY</code> or <code>SUPABASE_SECRET_KEY</code>).</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> the checked Cloud Brain deploy can run, and the relay <code>/errors</code> route can be deployed and called with <code>RELAY_TOKEN</code>.</p>
+      <p class="links">Guide: <a href="CLOUDFLARE.md">docs/CLOUDFLARE.md</a> and <a href="ERROR-LADDERS.md">docs/ERROR-LADDERS.md</a>. Dashboard: <a href="https://dash.cloudflare.com/" rel="noopener noreferrer">dash.cloudflare.com</a>.</p>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>apis-0042</code></p>
+      <p class="done-when"><strong>Done when:</strong> all four names are saved in Settings &rarr; Project secrets and the relay Worker env shows them present (values are never shown here).</p>
+      <label class="tick"><input type="checkbox" data-tick="cloudflare-secrets"> I did this</label>
+    </article>
+
+    <article class="card" data-card="brain-secrets" data-gaps="apis-0041 apis-0051 ai-components-0555">
+      <div class="card-top">
+        <h3>Save the Cloud Brain Worker secrets</h3>
+        <span class="badge device-badge" data-device="WEB">WEB</span>
+      </div>
+      <p class="why"><strong>Why:</strong> Cloud Brain is built and tested but cannot start without its keys. Add these Worker secrets: <code>BRAIN_TOKEN</code>, <code>GEMINI_API_KEY</code> (the only model key the repo reads for Gemini; <code>GEMINI_MODEL</code> is optional), <code>GITHUB_TOKEN</code>, <code>SUPABASE_URL</code> (or <code>NEXT_PUBLIC_SUPABASE_URL</code>), <code>SUPABASE_SERVICE_ROLE_KEY</code> (or <code>SUPABASE_SECRET_KEY</code>, <code>SUPABASE_SERVICE_KEY</code>, <code>SUPABASE_KEY</code>), <code>ONEINCH_API</code>, <code>UNISWAP_API_KEY</code>, <code>ARB_ONE_RPC</code>, <code>SOL_RPC</code>, <code>NODECLOUD_STAT_API</code>, <code>NODECLOUD_KEYS_API</code>, <code>NODECORE_API</code>. Optional: <code>OPENROUTER_API_KEY</code>, and a watch source in <code>WATCH_SOURCE_URL</code> or <code>WATCH_ACCOUNTS</code>.</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> the Cloud Brain status page, MCP tools, memory writes and read-only provider checks can serve, and the self-heal writer has its keys.</p>
+      <p class="links">Guide: <a href="CLOUDFLARE.md">docs/CLOUDFLARE.md</a> and <a href="../cloud-brain/DEPLOY.md">cloud-brain/DEPLOY.md</a>.</p>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>apis-0041</code>, <code>apis-0051</code>, <code>ai-components-0555</code></p>
+      <p class="done-when"><strong>Done when:</strong> <code>npm run brain:preflight</code> lists no missing Worker secret name.</p>
+      <label class="tick"><input type="checkbox" data-tick="brain-secrets"> I did this</label>
+    </article>
+
+    <article class="card" data-card="fork-rpc" data-gaps="tests-0725 tests-0726 tests-0727 tests-0728 tests-0729 tests-0730 tests-0731 tests-0732">
+      <div class="card-top">
+        <h3>Add FORK_RPC_URL (Base archive) and the per-chain fork RPC URLs</h3>
+        <span class="badge device-badge" data-device="LAPTOP">LAPTOP</span>
+      </div>
+      <p class="why"><strong>Why:</strong> the eight fork test rows read <code>FORK_RPC_URL</code>, and the Base fork suite needs it to be a Base archive RPC URL. The UniversalExecutor fork proof also reads <code>FORK_RPC_URL_MAINNET</code>, <code>FORK_RPC_URL_BASE</code> and <code>FORK_RPC_URL_ARBITRUM</code>. The mainnet rehearsal command in <code>npm run test:fork</code> reads <code>MAINNET_FORK_RPC_URL</code>. Save the URLs you have in Settings &rarr; Project secrets; <code>FORK_RPC_URL</code> alone unlocks the Base fork rows.</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> the full fork tests run on mainnet, Base and Arbitrum One instead of skipping, and the UniversalExecutor fork proof can be rerun.</p>
+      <p class="links">Guide: <a href="UNIVERSAL-EXECUTOR.md">docs/UNIVERSAL-EXECUTOR.md</a> and <a href="CLOSURE-2026-12-21.md">docs/audit/CLOSURE-2026-12-21.md</a>.</p>
+      <div class="command-row">
+        <code class="command" id="cmd-fork-rpc">cd "$HOME/aave-keeper-base" &amp;&amp; npm run test:fork</code>
+        <button type="button" class="copy" data-copy="cmd-fork-rpc" aria-label="Copy the fork test command">Copy</button>
+      </div>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>tests-0725</code>, <code>tests-0726</code>, <code>tests-0727</code>, <code>tests-0728</code>, <code>tests-0729</code>, <code>tests-0730</code>, <code>tests-0731</code>, <code>tests-0732</code></p>
+      <p class="done-when"><strong>Done when:</strong> with <code>FORK_RPC_URL</code> set to a Base archive RPC, <code>npm run test:fork</code> runs the Base fork rows and exits 0; with the per-chain URLs set, the UniversalExecutor fork suite runs instead of skipping.</p>
+      <label class="tick"><input type="checkbox" data-tick="fork-rpc"> I did this</label>
+    </article>
+
+    <article class="card" data-card="github-actions" data-gaps="apis-0053 workflows-0511 workflows-0512 workflows-0513 ai-components-0559">
+      <div class="card-top">
+        <h3>Unblock GitHub Actions for CI</h3>
+        <span class="badge device-badge" data-device="WEB">WEB</span>
+      </div>
+      <p class="why"><strong>Why:</strong> every workflow run fails before its first step because the account is locked for billing. Either clear the billing lock in GitHub, or add a self-hosted runner and name it in the project secret <code>CI_RUNNER</code>. <code>GITHUB_TOKEN</code> also belongs in the Cloud Brain secrets. This one fix unblocks the CI, verify, deploy and self-heal workflows (rows apis-0053, workflows-0511, workflows-0512, workflows-0513 and ai-components-0559).</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> push and pull-request checks run, the verify, deploy and self-heal workflows start, and failed runs can be retried.</p>
+      <p class="links">Billing: <a href="https://github.com/settings/billing" rel="noopener noreferrer">github.com/settings/billing</a>. Guide: <a href="CI.md">docs/CI.md</a> and <a href="READINESS.md">READINESS.md</a>.</p>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>apis-0053</code>, <code>workflows-0511</code>, <code>workflows-0512</code>, <code>workflows-0513</code>, <code>ai-components-0559</code></p>
+      <p class="done-when"><strong>Done when:</strong> the next verify or deploy workflow run on the repo reaches its steps and finishes, or <code>CI_RUNNER</code> is set and a run uses it.</p>
+      <label class="tick"><input type="checkbox" data-tick="github-actions"> I did this</label>
+    </article>
+
+    <article class="card" data-card="sol-rpc" data-gaps="apis-0057">
+      <div class="card-top">
+        <h3>Set SOL_RPC for the read-only Solana scan</h3>
+        <span class="badge device-badge" data-device="LAPTOP">LAPTOP</span>
+      </div>
+      <p class="why"><strong>Why:</strong> <code>npm run sol:scan</code> refuses loudly when <code>SOL_RPC</code> is missing and never reports a zero. The exact env name is <code>SOL_RPC</code>; no other spelling is read. Use a Solana mainnet HTTP RPC URL (a keyed provider URL may sit inside the value; never paste it in chat or commit it). This is the one thing Chenzo must set for the Solana read-only stage (m273); read times are California time (PST) on 2026-12-22.</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> the read-only Solana SOL/USDC scan runs live and prints the route legs, fees, network fee, net and <code>CLEARS</code> or <code>DOES NOT CLEAR</code>; it never prints the <code>SOL_RPC</code> value. Quotes use keyless Jupiter Swap V2 at 0.5 requests per second, so no Jupiter key is needed for this stage. There is no Solana program, position reader or send path in this stage; Aave Protocol is not deployed on Solana per the official deployment list read 2026-12-22 02:30 PST, so no Solana Pool address was invented.</p>
+      <p class="links">Where: project secrets or <code>~/.config/aave-keeper/secrets.env</code> on the device that runs the scan. Guide: <a href="SOLANA.md">docs/SOLANA.md</a> and <a href="solana/README.md">docs/solana/README.md</a>.</p>
+      <div class="command-row">
+        <code class="command" id="cmd-sol-scan">cd "$HOME/aave-keeper-base" &amp;&amp; npm run sol:scan</code>
+        <button type="button" class="copy" data-copy="cmd-sol-scan" aria-label="Copy the Solana scan command">Copy</button>
+      </div>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>apis-0057</code></p>
+      <p class="done-when"><strong>Done when:</strong> with <code>SOL_RPC</code> saved, <code>npm run sol:scan</code> exits 0 and prints the route legs, fees, network fee, net and <code>CLEARS</code> or <code>DOES NOT CLEAR</code>.</p>
+      <label class="tick"><input type="checkbox" data-tick="sol-rpc"> I did this</label>
+    </article>
+  </section>
+
+  <section class="section" id="contract-owner" data-section="contract-owner">
+    <div class="section-head">
+      <span class="kicker">Section 2</span>
+      <h2>Contract and owner steps</h2>
+      <p>Only the cold owner key can do these. The owner key lives on Chenzo's phone and never goes into a command line or a tracked file. Sources: <a href="READINESS-BLOCKERS.md">docs/READINESS-BLOCKERS.md</a>, <a href="ALLOW-PATHS-MAINNET.md">docs/ALLOW-PATHS-MAINNET.md</a> and <a href="UNIVERSAL-EXECUTOR.md">docs/UNIVERSAL-EXECUTOR.md</a>.</p>
+    </div>
+
+    <article class="card" data-card="save-owner-keystore">
+      <div class="card-top">
+        <h3>Save the owner key once as an encrypted keystore</h3>
+        <span class="badge device-badge" data-device="PHONE">PHONE</span>
+      </div>
+      <p class="why"><strong>Why:</strong> the other owner steps then ask for the keystore password instead of the raw key. The command encrypts the owner key into <code>~/.config/aave-keeper/owner-keystore.json</code> at mode 600 and never prints the key.</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> the owner path step and the deploy owner calls are easier and safer to run from the phone.</p>
+      <p class="links">Guide: <a href="RUNBOOK.md">docs/RUNBOOK.md</a> and <a href="ALLOW-PATHS-MAINNET.md">docs/ALLOW-PATHS-MAINNET.md</a>.</p>
+      <div class="command-row">
+        <code class="command" id="cmd-save-owner-keystore">cd "$HOME/aave-keeper-base" &amp;&amp; keeper save-owner-keystore</code>
+        <button type="button" class="copy" data-copy="cmd-save-owner-keystore" aria-label="Copy the save owner keystore command">Copy</button>
+      </div>
+      <p class="done-when"><strong>Done when:</strong> the command reports the keystore saved and the file exists at mode 600.</p>
+      <label class="tick"><input type="checkbox" data-tick="save-owner-keystore"> I did this</label>
+    </article>
+
+    <article class="card" data-card="set-path-allowed" data-gaps="workflows-0487">
+      <div class="card-top">
+        <h3>Allow every swap path as the owner (setPathAllowed)</h3>
+        <span class="badge device-badge" data-device="PHONE">PHONE</span>
+      </div>
+      <p class="why"><strong>Why:</strong> the contract refuses a swap on a path the owner has not allowed. On Ethereum mainnet all sixteen paths read <code>false</code>, so a real liquidation would fail at the swap. This owner-only step sends <code>setPathAllowed(path, true)</code> for each pending path and reads every path back. Run <code>keeper allow-paths --dry-run</code> first to see the plan with no signature. The weETH/WETH 0.05% path also waits on the owner for mainnet and Base.</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> a liquidation on mainnet can swap the seized collateral into the debt asset and repay the loan instead of reverting.</p>
+      <p class="links">Guide: <a href="ALLOW-PATHS-MAINNET.md">docs/ALLOW-PATHS-MAINNET.md</a> and <a href="audit/contract-audit-2026-12-20.md">docs/audit/contract-audit-2026-12-20.md</a>.</p>
+      <div class="command-row">
+        <code class="command" id="cmd-set-path-allowed">cd "$HOME/aave-keeper-base" &amp;&amp; keeper allow-paths</code>
+        <button type="button" class="copy" data-copy="cmd-set-path-allowed" aria-label="Copy the owner allow paths command">Copy</button>
+      </div>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>workflows-0487</code></p>
+      <p class="done-when"><strong>Done when:</strong> the read-back at the end of the run shows every mainnet path allowed (and the Base 0.05% path if Base is used).</p>
+      <label class="tick"><input type="checkbox" data-tick="set-path-allowed"> I did this</label>
+    </article>
+
+    <article class="card" data-card="set-min-profit-bps">
+      <div class="card-top">
+        <h3>Set the on-chain profit floor to 1 bps as the owner</h3>
+        <span class="badge device-badge" data-device="PHONE">PHONE</span>
+      </div>
+      <p class="why"><strong>Why:</strong> the owner target is 1 bps, the lowest non-zero floor. The live contract still reads 10 bps. This owner-only script checks chain 1, the contract checksum and the owner sender, then sends <code>setMinProfitBps(1)</code>. The owner key is asked for at a hidden prompt or from the saved owner keystore.</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> the contract accepts a smaller profit that still covers gas plus one cent, so more liquidations pass the on-chain floor.</p>
+      <p class="links">Guide: <a href="RUNBOOK.md">docs/RUNBOOK.md</a> and <a href="../AGENTS.md">AGENTS.md</a>.</p>
+      <div class="command-row">
+        <code class="command" id="cmd-set-min-profit-bps">cd "$HOME/aave-keeper-base" &amp;&amp; CHAIN_ID=1 npm run set:min-profit-bps -- --confirm</code>
+        <button type="button" class="copy" data-copy="cmd-set-min-profit-bps" aria-label="Copy the set min profit bps command">Copy</button>
+      </div>
+      <p class="done-when"><strong>Done when:</strong> <code>npm run status:mainnet</code> reads <code>minProfitBps</code> as 1.</p>
+      <label class="tick"><input type="checkbox" data-tick="set-min-profit-bps"> I did this</label>
+    </article>
+
+    <article class="card" data-card="new-contract-deploy-yes" data-gaps="workflows-0486 modules-0367 vocabulary-0794 documentation-0059 documentation-0060 modules-0270 modules-0381 modules-0382 modules-0409 modules-0454">
+      <div class="card-top">
+        <h3>Decide the RouteExecutor source and the UniversalExecutor deploy, and keep the owner key ready</h3>
+        <span class="badge device-badge" data-device="WEB">WEB</span>
+      </div>
+      <p class="why"><strong>Why:</strong> <code>UniversalExecutor</code> is written and fork-tested on three chains but not deployed. A deploy needs your yes, a funded deploy key outside this repo, and your owner key for the setup calls <code>setLender</code>, <code>setAllowedCall</code> and <code>setMaxLoan</code>. The owner is set in the constructor as the cold owner, so the deploy key never becomes the owner. Separately, the Arbitrum One RouteExecutor at <code>0x31837899Aa8e17a5EF802A17e86149216545D076</code> has unverified source that does not match the repo build (live 13,436 bytes, repo 23,442 bytes): decide to verify it (only if a matching source is recovered) or recover the live source, or retire it. These decisions cover the RouteExecutor cluster rows workflows-0486, modules-0367, vocabulary-0794, documentation-0059, documentation-0060, modules-0270, modules-0381, modules-0382, modules-0409 and modules-0454.</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> a yes unlocks the deploy card in Section 3 and one entry point for lender choice, Aave liquidation, swap and arbitrage legs. A no leaves the live mainnet FlashLiquidator as the only send target. The RouteExecutor decision closes or narrows the Arbitrum, config, docs and live-send rows in that cluster.</p>
+      <p class="links">Guide: <a href="UNIVERSAL-EXECUTOR.md">docs/UNIVERSAL-EXECUTOR.md</a> and <a href="CLOSURE-2026-12-21.md">docs/audit/CLOSURE-2026-12-21.md</a>.</p>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>workflows-0486</code>, <code>modules-0367</code>, <code>vocabulary-0794</code>, <code>documentation-0059</code>, <code>documentation-0060</code>, <code>modules-0270</code>, <code>modules-0381</code>, <code>modules-0382</code>, <code>modules-0409</code>, <code>modules-0454</code></p>
+      <p class="done-when"><strong>Done when:</strong> your yes or no to the deploy and your verify, recover or retire choice for the Arbitrum RouteExecutor are written in the work record, and if the deploy is yes the owner keystore is on the phone for the setup calls.</p>
+      <label class="tick"><input type="checkbox" data-tick="new-contract-deploy-yes"> I did this</label>
+    </article>
+  </section>
+
+  <section class="section" id="deploy" data-section="deploy">
+    <div class="section-head">
+      <span class="kicker">Section 3</span>
+      <h2>Deploy steps</h2>
+      <p>One deploy at a time, only after the secrets above are in. No deploy moves money by itself, except the FlashLiquidator deploy gate which refuses a short balance. Sources: <a href="CLOUDFLARE.md">docs/CLOUDFLARE.md</a>, <a href="ERROR-LADDERS.md">docs/ERROR-LADDERS.md</a> and <a href="UNIVERSAL-EXECUTOR.md">docs/UNIVERSAL-EXECUTOR.md</a>.</p>
+    </div>
+
+    <article class="card" data-card="brain-memory-table" data-gaps="error-logs-and-logs-0532 apis-0041">
+      <div class="card-top">
+        <h3>Create the public.brain_memory table in Supabase</h3>
+        <span class="badge device-badge" data-device="WEB">WEB</span>
+      </div>
+      <p class="why"><strong>Why:</strong> Cloud Brain stores its shared memory in <code>public.brain_memory</code>. The table does not exist yet. Run the SQL file in the Supabase SQL editor for project <code>cgahfflzotplqsanetbb</code>.</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> Cloud Brain memory reads and writes work, and the Cloud Brain deploy preflight passes.</p>
+      <p class="links">SQL file: <a href="../cloud-brain/schema/brain_memory.sql">cloud-brain/schema/brain_memory.sql</a>. Guide: <a href="../cloud-brain/DEPLOY.md">cloud-brain/DEPLOY.md</a>. Supabase: <a href="https://supabase.com/dashboard/project/cgahfflzotplqsanetbb/sql" rel="noopener noreferrer">SQL editor</a>.</p>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>error-logs-and-logs-0532</code>, <code>apis-0041</code></p>
+      <p class="done-when"><strong>Done when:</strong> <code>npm run brain:preflight</code> reports the memory table present and not missing.</p>
+      <label class="tick"><input type="checkbox" data-tick="brain-memory-table"> I did this</label>
+    </article>
+
+    <article class="card" data-card="deploy-cloud-brain" data-gaps="apis-0041 apis-0042 ai-components-0551">
+      <div class="card-top">
+        <h3>Deploy the Cloud Brain Worker</h3>
+        <span class="badge device-badge" data-device="LAPTOP">LAPTOP</span>
+      </div>
+      <p class="why"><strong>Why:</strong> the Worker at <code>honeycomb-cloud-brain.chronos707.workers.dev</code> is not serving until the deploy runs. The checked deploy refuses loudly when <code>CLOUDFLARE_API_TOKEN</code> is missing or malformed, when a required secret is missing, or when the watch source is missing. It uploads secrets over stdin and never prints a value.</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> the Cloud Brain status page, MCP tools, heartbeat, read-only provider routes and the self-heal fixer can answer.</p>
+      <p class="links">Guide: <a href="CLOUDFLARE.md">docs/CLOUDFLARE.md</a> and <a href="../cloud-brain/DEPLOY.md">cloud-brain/DEPLOY.md</a>.</p>
+      <div class="command-row">
+        <code class="command" id="cmd-deploy-cloud-brain">cd "$HOME/aave-keeper-base" &amp;&amp; npm run brain:preflight &amp;&amp; npm run brain:deploy</code>
+        <button type="button" class="copy" data-copy="cmd-deploy-cloud-brain" aria-label="Copy the Cloud Brain preflight and deploy command">Copy</button>
+      </div>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>apis-0041</code>, <code>apis-0042</code>, <code>ai-components-0551</code></p>
+      <p class="done-when"><strong>Done when:</strong> the deploy reports the Worker live and <code>/api/status</code> answers 200 with the provider names showing <code>set: true</code> for the keys you saved.</p>
+      <label class="tick"><input type="checkbox" data-tick="deploy-cloud-brain"> I did this</label>
+    </article>
+
+    <article class="card" data-card="deploy-relay-errors">
+      <div class="card-top">
+        <h3>Deploy the relay /errors worker after its secrets are in</h3>
+        <span class="badge device-badge" data-device="WEB">WEB</span>
+      </div>
+      <p class="why"><strong>Why:</strong> the read-only <code>GET /errors?since=&lt;ISO time&gt;</code> route is built and tested in the sibling repo <code>vinnieboy707/honeycomb-mcp-server</code> at <code>relay-worker/src/index.js</code>, but the live relay still answers 404. Deploy that Worker only after <code>CLOUDFLARE_API_TOKEN</code>, <code>CLOUDFLARE_ACC_ID</code> and <code>RELAY_TOKEN</code> are saved and the Worker env names <code>SUPABASE_URL</code> and a Supabase service key.</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> every error row can be read back in newest-first order through the relay with <code>RELAY_TOKEN</code>, so the error ladder and Solomon lessons are visible from outside the phone.</p>
+      <p class="links">Guide: <a href="ERROR-LADDERS.md">docs/ERROR-LADDERS.md</a> and <a href="CLOUDFLARE.md">docs/CLOUDFLARE.md</a>. Source repo: <a href="https://github.com/vinnieboy707/honeycomb-mcp-server" rel="noopener noreferrer">vinnieboy707/honeycomb-mcp-server</a>. Dashboard: <a href="https://dash.cloudflare.com/" rel="noopener noreferrer">dash.cloudflare.com</a>.</p>
+      <p class="done-when"><strong>Done when:</strong> <code>https://honeycomb-relay.chronos707.workers.dev/errors?since=2026-12-21T00:00:00Z</code> answers 200 with a token or 401 without one, not 404.</p>
+      <label class="tick"><input type="checkbox" data-tick="deploy-relay-errors"> I did this</label>
+    </article>
+
+    <article class="card" data-card="deploy-universal" data-gaps="workflows-0486 modules-0367 vocabulary-0794 documentation-0059 documentation-0060 modules-0270 modules-0381 modules-0382 modules-0409 modules-0454">
+      <div class="card-top">
+        <h3>Deploy UniversalExecutor, verify it, and make the owner setup calls</h3>
+        <span class="badge device-badge" data-device="LAPTOP">LAPTOP</span>
+      </div>
+      <p class="why"><strong>Why:</strong> only run this after a yes to the new contract deploy. The same source is prepared for chain 1, Base and Arbitrum One. The deploy key must be funded and set outside the repo. After each deploy, verify the source and run the owner setup calls <code>setLender</code>, <code>setAllowedCall</code> and <code>setMaxLoan</code> with the owner key.</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> one send target for lender choice from the contract registry, Aave liquidation, swap and arbitrage legs on the three chains. The live mainnet FlashLiquidator stays the default until this is wired.</p>
+      <p class="links">Guide: <a href="UNIVERSAL-EXECUTOR.md">docs/UNIVERSAL-EXECUTOR.md</a> and <a href="CLOSURE-2026-12-21.md">docs/audit/CLOSURE-2026-12-21.md</a>.</p>
+      <div class="command-row">
+        <code class="command" id="cmd-deploy-universal">cd "$HOME/aave-keeper-base" &amp;&amp; CHAIN_ID=1 npm run deploy:universal -- --confirm</code>
+        <button type="button" class="copy" data-copy="cmd-deploy-universal" aria-label="Copy the UniversalExecutor deploy command">Copy</button>
+      </div>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>workflows-0486</code>, <code>modules-0367</code>, <code>vocabulary-0794</code>, <code>documentation-0059</code>, <code>documentation-0060</code>, <code>modules-0270</code>, <code>modules-0381</code>, <code>modules-0382</code>, <code>modules-0409</code>, <code>modules-0454</code></p>
+      <p class="done-when"><strong>Done when:</strong> the contract is verified on chain 1, 8453 and 42161, and the owner setup calls are confirmed. The deploy refuses without <code>--confirm</code> and sends nothing in preflight.</p>
+      <label class="tick"><input type="checkbox" data-tick="deploy-universal"> I did this</label>
+    </article>
+  </section>
+
+  <section class="section" id="decisions" data-section="decisions">
+    <div class="section-head">
+      <span class="kicker">Section 4</span>
+      <h2>Decisions and confirms</h2>
+      <p>These need a clear yes, no or number from Chenzo. Write the answer in the named document so the next reader sees it. Sources: <a href="READINESS.md">READINESS.md</a>, <a href="PROFIT-OPTIONS.md">docs/PROFIT-OPTIONS.md</a>, <a href="AGENT-BOARDS.md">docs/AGENT-BOARDS.md</a> and <a href="../policy.json">policy.json</a>.</p>
+    </div>
+
+    <article class="card" data-card="owner-gas-ceiling">
+      <div class="card-top">
+        <h3>Confirm the owner gas ceiling number</h3>
+        <span class="badge device-badge" data-device="WEB">WEB</span>
+      </div>
+      <p class="why"><strong>Why:</strong> the policy caps the gas price at <code>maxGasPriceGwei</code> 50 and the tip at <code>maxPriorityFeeGwei</code> 15. A cap raise or a floor cut waits for Chenzo. Confirm that 50 stays, or name a new number. Money limits change in <code>policy.json</code> plus a test, never in prose.</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> the keeper's gas and tip limits are signed off, so the policy cannot be called unset or temporary.</p>
+      <p class="links">Source: <a href="../policy.json">policy.json</a>, <a href="POLICY.md">docs/POLICY.md</a> and <a href="READINESS-BLOCKERS.md">docs/READINESS-BLOCKERS.md</a>.</p>
+      <p class="done-when"><strong>Done when:</strong> your number is recorded, and if it changes, <code>policy.json</code> and its test are updated and the policy check exits 0.</p>
+      <label class="tick"><input type="checkbox" data-tick="owner-gas-ceiling"> I did this</label>
+    </article>
+
+    <article class="card" data-card="merge-work-branches">
+      <div class="card-top">
+        <h3>Confirm merging the work branches to main</h3>
+        <span class="badge device-badge" data-device="WEB">WEB</span>
+      </div>
+      <p class="why"><strong>Why:</strong> the work sits on branches, including this one and the <code>freebuff/</code> branches, and PR #4 still waits. The newest fixes are not on main until you merge them. Give the yes and merge the branches, or name the ones to keep open.</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> the phone and laptop pull from main and get the newest code, the tests and docs lines agree with the remote, and nothing is lost on a branch.</p>
+      <p class="links">Pull requests: <a href="https://github.com/vinnieboy707/aave-keeper-base/pulls" rel="noopener noreferrer">github.com/vinnieboy707/aave-keeper-base/pulls</a>. Source: <a href="READINESS.md">READINESS.md</a> (R-REL-5) and <a href="FREEBUFF-CLI.md">docs/FREEBUFF-CLI.md</a>.</p>
+      <p class="done-when"><strong>Done when:</strong> you confirm the merge, the chosen branches are merged to main, and <code>git log origin/main</code> contains the branch heads.</p>
+      <label class="tick"><input type="checkbox" data-tick="merge-work-branches"> I did this</label>
+    </article>
+
+    <article class="card" data-card="onchain-arbitrage">
+      <div class="card-top">
+        <h3>Decide whether to build an on-chain arbitrage executor</h3>
+        <span class="badge device-badge" data-device="WEB">WEB</span>
+      </div>
+      <p class="why"><strong>Why:</strong> the repo has no live arbitrage run. The path-finder code and the UniversalExecutor arb legs exist, but the measured Base study found the arbitrage track loses money after costs. Decide build or do not build. A build creates a new contract and a new way to risk money; a no keeps the keeper on liquidations only.</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> the agents know whether to wire and fund an arbitrage path or to stop treating it as open work.</p>
+      <p class="links">Source: <a href="PROFIT-OPTIONS.md">docs/PROFIT-OPTIONS.md</a> (Track B), <a href="UNIVERSAL-EXECUTOR.md">docs/UNIVERSAL-EXECUTOR.md</a> and <a href="audit/CODEBASE-INVENTORY-2026-12-21.md">docs/audit/CODEBASE-INVENTORY-2026-12-21.md</a>.</p>
+      <p class="done-when"><strong>Done when:</strong> your yes or no is written in the work record and the matching work item is closed or opened.</p>
+      <label class="tick"><input type="checkbox" data-tick="onchain-arbitrage"> I did this</label>
+    </article>
+
+    <article class="card" data-card="route-executor-arbitrum">
+      <div class="card-top">
+        <h3>Decide whether to retire or keep the RouteExecutor on Arbitrum</h3>
+        <span class="badge device-badge" data-device="WEB">WEB</span>
+      </div>
+      <p class="why"><strong>Why:</strong> <code>0x31837899Aa8e17a5EF802A17e86149216545D076</code> is live on Arbitrum One, created by the cold owner, but its source is not verified and the live bytecode (13,436 bytes) does not match the repo source (23,442 bytes). It is not wired into the keeper. Retire it, or keep it and pay for source recovery and verification.</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> the inventory gap for the Arbitrum RouteExecutor can close one way or the other, and the Arbitrum chain entry is no longer half-configured.</p>
+      <p class="links">Source: <a href="audit/contract-audit-2026-12-20.md">docs/audit/contract-audit-2026-12-20.md</a> and <a href="audit/contract-verify-plan-2026-12-20.md">docs/audit/contract-verify-plan-2026-12-20.md</a>.</p>
+      <p class="done-when"><strong>Done when:</strong> your retire or keep answer is written in the contract audit record.</p>
+      <label class="tick"><input type="checkbox" data-tick="route-executor-arbitrum"> I did this</label>
+    </article>
+
+    <article class="card" data-card="lower-board-overseer">
+      <div class="card-top">
+        <h3>Confirm that lower cascade rows use the lower board overseer</h3>
+        <span class="badge device-badge" data-device="WEB">WEB</span>
+      </div>
+      <p class="why"><strong>Why:</strong> the tiered boards link Tier 1 to Tier 2 to Tier 3 with one overseer per tier. A cascade closes a Tier 3 row to the lower tiers. Confirm that every lower row then names the lower board overseer (<code>tier-1-overseer</code> for Tier 1, <code>tier-2-reviewer</code> for Tier 2, <code>main-vp</code> for Tier 3), or give a different rule.</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> the board gate and the m267 cascade work can settle, and every row names the right owner.</p>
+      <p class="links">Source: <a href="AGENT-BOARDS.md">docs/AGENT-BOARDS.md</a> and <a href="../AGENTS.md">AGENTS.md</a> (Tiered agent boards).</p>
+      <p class="done-when"><strong>Done when:</strong> you confirm the rule or give the correction, and it is written in <code>docs/AGENT-BOARDS.md</code> or the work record.</p>
+      <label class="tick"><input type="checkbox" data-tick="lower-board-overseer"> I did this</label>
+    </article>
+
+    <article class="card" data-card="owner-protections">
+      <div class="card-top">
+        <h3>Turn on private vulnerability reporting and pick a licence</h3>
+        <span class="badge device-badge" data-device="WEB">WEB</span>
+      </div>
+      <p class="why"><strong>Why:</strong> the repository is public, <code>SECURITY.md</code> points reporters at a channel that is off, and there is no <code>LICENSE</code> or terms of use. Turn on private vulnerability reporting in the repository settings and choose a licence. Add terms and a risk disclaimer if the keeper will be sold, licensed or shown to investors.</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> a security report has a private path, the release check stops failing on the missing licence, and the public repo has clear use rules.</p>
+      <p class="links">Security settings: <a href="https://github.com/vinnieboy707/aave-keeper-base/settings/security_analysis" rel="noopener noreferrer">repository security settings</a>. Source: <a href="READINESS.md">READINESS.md</a> (R-SEC-10, R-DOC-1, R-DOC-2).</p>
+      <p class="done-when"><strong>Done when:</strong> the repository reports private vulnerability reporting enabled, and a <code>LICENSE</code> file exists (plus terms if you want them).</p>
+      <label class="tick"><input type="checkbox" data-tick="owner-protections"> I did this</label>
+    </article>
+
+    <article class="card" data-card="independent-audit">
+      <div class="card-top">
+        <h3>Pick an independent auditor for the money contracts</h3>
+        <span class="badge device-badge" data-device="WEB">WEB</span>
+      </div>
+      <p class="why"><strong>Why:</strong> no third party has read <code>contracts/FlashLiquidator.sol</code> (both FlashLiquidator and RouteExecutor), and that file holds the money path. Pick an auditor and send them the file at a tagged commit. A report goes under <code>docs/</code> and every finding is closed or accepted in writing.</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> the independent security audit row can close, and the owner has a written second opinion before real profit sits in the contract.</p>
+      <p class="links">Source: <a href="READINESS.md">READINESS.md</a> (R-SEC-2) and <a href="audit/contract-audit-2026-12-20.md">docs/audit/contract-audit-2026-12-20.md</a>.</p>
+      <p class="done-when"><strong>Done when:</strong> you name the auditor and the report or engagement record is tracked under <code>docs/</code>.</p>
+      <label class="tick"><input type="checkbox" data-tick="independent-audit"> I did this</label>
+    </article>
+  </section>
+
+  <p class="note">No secret value belongs on this page or in a message to an agent. Names only. If a step asks for a key, it asks at a hidden prompt on the phone or reads a saved secret file at mode 600. Ticks are stored only in this browser under <code>aave-keeper-owner-onboarding-v1</code>.</p>
+  <p class="small">Read the full sources: <a href="READINESS-BLOCKERS.md">docs/READINESS-BLOCKERS.md</a>, <a href="CLOSURE-2026-12-21.md">docs/audit/CLOSURE-2026-12-21.md</a>, <a href="m266-gap-closure-2026-12-22.md">docs/audit/m266-gap-closure-2026-12-22.md</a>, <a href="PHONE-COMPLETE-STEPS.md">docs/PHONE-COMPLETE-STEPS.md</a> and <a href="KEYS.md">docs/KEYS.md</a>.</p>
+  <footer>Offline page. No network calls, no analytics, no secret values. Built for Chenzo from the tracked repo sources on 2026-12-22.</footer>
 </main>
+<script type="application/json" id="audit-snapshot">{"source":"data/codebase-inventory-2026-12-21.json","auditFile":"docs/audit/CODEBASE-INVENTORY-2026-12-21.md","generatedFor":"m278","open":77,"total":103,"blocked":36,"ownerTasks":25,"rows":[{"rank":1,"id":"workflows-0484","status":"MISCONFIGURED","chenzoOnly":true,"cards":["load-signer"]},{"rank":2,"id":"workflows-0487","status":"MISCONFIGURED","chenzoOnly":true,"cards":["set-path-allowed"]},{"rank":3,"id":"workflows-0486","status":"MISSING","chenzoOnly":false,"cards":["new-contract-deploy-yes","deploy-universal"]},{"rank":4,"id":"modules-0367","status":"MISCONFIGURED","chenzoOnly":false,"cards":["new-contract-deploy-yes","deploy-universal"]},{"rank":5,"id":"explorers-0002","status":"MISCONFIGURED","chenzoOnly":true,"cards":["etherscan-key"]},{"rank":6,"id":"apis-0040","status":"MISCONFIGURED","chenzoOnly":true,"cards":["keeper-webhook"]},{"rank":7,"id":"apis-0037","status":"MISCONFIGURED","chenzoOnly":true,"cards":["supabase-secrets"]},{"rank":8,"id":"apis-0041","status":"MISCONFIGURED","chenzoOnly":true,"cards":["brain-secrets","brain-memory-table","deploy-cloud-brain"]},{"rank":9,"id":"apis-0042","status":"MISCONFIGURED","chenzoOnly":true,"cards":["cloudflare-secrets","deploy-cloud-brain"]},{"rank":10,"id":"apis-0051","status":"MISCONFIGURED","chenzoOnly":true,"cards":["brain-secrets"]},{"rank":11,"id":"apis-0053","status":"MISCONFIGURED","chenzoOnly":true,"cards":["github-actions"]},{"rank":12,"id":"modules-0370","status":"MISCONFIGURED","chenzoOnly":false,"cards":[]},{"rank":13,"id":"ai-components-0551","status":"MISCONFIGURED","chenzoOnly":true,"cards":["deploy-cloud-brain"]},{"rank":14,"id":"ai-components-0555","status":"MISCONFIGURED","chenzoOnly":true,"cards":["brain-secrets"]},{"rank":15,"id":"vocabulary-0794","status":"MISCONFIGURED","chenzoOnly":false,"cards":["new-contract-deploy-yes","deploy-universal"]},{"rank":21,"id":"workflows-0510","status":"FAILING","chenzoOnly":true,"cards":["supabase-secrets"]},{"rank":26,"id":"explorers-0004","status":"MISSING","chenzoOnly":true,"cards":["arbiscan-verify"]},{"rank":27,"id":"explorers-0005","status":"MISSING","chenzoOnly":false,"cards":[]},{"rank":28,"id":"explorers-0006","status":"MISSING","chenzoOnly":false,"cards":[]},{"rank":29,"id":"explorers-0007","status":"MISSING","chenzoOnly":false,"cards":[]},{"rank":30,"id":"flash-lenders-0015","status":"MISSING","chenzoOnly":false,"cards":[]},{"rank":31,"id":"flash-lenders-0018","status":"MISSING","chenzoOnly":false,"cards":[]},{"rank":32,"id":"flash-lenders-0020","status":"MISSING","chenzoOnly":false,"cards":[]},{"rank":33,"id":"flash-lenders-0021","status":"MISSING","chenzoOnly":false,"cards":[]},{"rank":34,"id":"flash-lenders-0022","status":"MISSING","chenzoOnly":false,"cards":[]},{"rank":35,"id":"flash-lenders-0023","status":"MISSING","chenzoOnly":false,"cards":[]},{"rank":42,"id":"apis-0057","status":"READY","chenzoOnly":false,"cards":["sol-rpc"]},{"rank":43,"id":"workflows-0490","status":"MISSING","chenzoOnly":false,"cards":[]},{"rank":44,"id":"error-logs-and-logs-0532","status":"MISSING","chenzoOnly":true,"cards":["brain-memory-table"]},{"rank":45,"id":"ai-components-0563","status":"MISSING","chenzoOnly":false,"cards":[]},{"rank":46,"id":"ai-components-0564","status":"MISSING","chenzoOnly":false,"cards":[]},{"rank":47,"id":"vocabulary-0777","status":"MISSING","chenzoOnly":false,"cards":[]},{"rank":48,"id":"flash-lenders-0013","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":49,"id":"flash-lenders-0017","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":50,"id":"flash-lenders-0019","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":51,"id":"flash-lenders-0024","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":52,"id":"documentation-0059","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["new-contract-deploy-yes","deploy-universal"]},{"rank":53,"id":"documentation-0060","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["new-contract-deploy-yes","deploy-universal"]},{"rank":54,"id":"documentation-0203","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":55,"id":"documentation-0204","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":56,"id":"documentation-0205","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":57,"id":"documentation-0206","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":58,"id":"documentation-0207","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":59,"id":"documentation-0208","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":60,"id":"documentation-0209","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":61,"id":"documentation-0210","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":62,"id":"documentation-0211","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":63,"id":"documentation-0212","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":64,"id":"documentation-0213","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":65,"id":"documentation-0214","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":66,"id":"documentation-0215","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":67,"id":"documentation-0216","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":68,"id":"documentation-0217","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":69,"id":"documentation-0218","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":70,"id":"documentation-0219","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":71,"id":"documentation-0220","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":72,"id":"documentation-0221","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":73,"id":"documentation-0222","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":74,"id":"modules-0270","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["new-contract-deploy-yes","deploy-universal"]},{"rank":75,"id":"modules-0381","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["new-contract-deploy-yes","deploy-universal"]},{"rank":76,"id":"modules-0382","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["new-contract-deploy-yes","deploy-universal"]},{"rank":77,"id":"modules-0389","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":78,"id":"modules-0409","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["new-contract-deploy-yes","deploy-universal"]},{"rank":79,"id":"modules-0416","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":80,"id":"modules-0454","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["new-contract-deploy-yes","deploy-universal"]},{"rank":81,"id":"workflows-0511","status":"NEEDS UPGRADE","chenzoOnly":true,"cards":["github-actions"]},{"rank":82,"id":"workflows-0512","status":"NEEDS UPGRADE","chenzoOnly":true,"cards":["github-actions"]},{"rank":83,"id":"workflows-0513","status":"NEEDS UPGRADE","chenzoOnly":true,"cards":["github-actions"]},{"rank":95,"id":"ai-components-0559","status":"NEEDS UPGRADE","chenzoOnly":true,"cards":["github-actions"]},{"rank":96,"id":"tests-0725","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["fork-rpc"]},{"rank":97,"id":"tests-0726","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["fork-rpc"]},{"rank":98,"id":"tests-0727","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["fork-rpc"]},{"rank":99,"id":"tests-0728","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["fork-rpc"]},{"rank":100,"id":"tests-0729","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["fork-rpc"]},{"rank":101,"id":"tests-0730","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["fork-rpc"]},{"rank":102,"id":"tests-0731","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["fork-rpc"]},{"rank":103,"id":"tests-0732","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["fork-rpc"]}]}</script>
+<script>
+  (function () {
+    var KEY = 'aave-keeper-owner-onboarding-v1';
+    var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+    var count = document.getElementById('progress-count');
+    var fill = document.getElementById('progress-fill');
+    var boxes = Array.prototype.slice.call(document.querySelectorAll('input[data-tick]'));
+
+    // The local page cannot fetch the inventory file over file://, so the audit
+    // snapshot is embedded above. The guard test in tests/phone-steps-fixes.test.ts
+    // fails when this snapshot or these counts drift from data/codebase-inventory-2026-12-21.json.
+    var snapshotNode = document.getElementById('audit-snapshot');
+    try {
+      var audit = JSON.parse((snapshotNode && snapshotNode.textContent) || '{}');
+      var setText = function (id, value) {
+        var el = document.getElementById(id);
+        if (el && value !== undefined && value !== null) el.textContent = String(value);
+      };
+      setText('audit-counts', audit.open + ' of ' + audit.total);
+      setText('audit-blocked', audit.blocked);
+      setText('owner-task-count', cards.length);
+    } catch (error) { /* keep the static values if the snapshot is unreadable */ }
+
+    function readSaved() {
+      try {
+        var raw = window.localStorage.getItem(KEY);
+        var parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function save() {
+      var ids = boxes.filter(function (box) { return box.checked; }).map(function (box) { return box.dataset.tick; });
+      try { window.localStorage.setItem(KEY, JSON.stringify(ids)); } catch (error) { /* storage can be off; ticks still work for this visit */ }
+      update();
+    }
+
+    function update() {
+      var done = 0;
+      cards.forEach(function (card) {
+        var box = card.querySelector('input[data-tick]');
+        var checked = Boolean(box && box.checked);
+        card.classList.toggle('is-done', checked);
+        if (checked) done += 1;
+      });
+      var total = cards.length;
+      count.textContent = done + ' of ' + total + ' done';
+      fill.style.width = total === 0 ? '0%' : String(Math.round((done / total) * 100)) + '%';
+    }
+
+    var saved = readSaved();
+    boxes.forEach(function (box) {
+      if (saved.indexOf(box.dataset.tick) !== -1) box.checked = true;
+      box.addEventListener('change', save);
+    });
+    update();
+
+    Array.prototype.slice.call(document.querySelectorAll('button.copy')).forEach(function (button) {
+      button.addEventListener('click', async function () {
+        var target = document.getElementById(button.dataset.copy || '');
+        if (!target) {
+          button.textContent = 'No command';
+          return;
+        }
+        var text = (target.textContent || '').trim();
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            var area = document.createElement('textarea');
+            area.value = text;
+            area.setAttribute('readonly', '');
+            area.style.position = 'fixed';
+            area.style.top = '-1000px';
+            document.body.appendChild(area);
+            area.select();
+            var ok = document.execCommand('copy');
+            area.remove();
+            if (!ok) throw new Error('copy failed');
+          }
+          button.textContent = 'Copied';
+          window.setTimeout(function () { button.textContent = 'Copy'; }, 1600);
+        } catch (error) {
+          button.textContent = 'Select and copy';
+          window.setTimeout(function () { button.textContent = 'Copy'; }, 2400);
+        }
+      });
+    });
+  })();
+</script>
 </body>
 </html>
