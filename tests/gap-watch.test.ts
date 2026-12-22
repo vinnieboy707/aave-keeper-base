@@ -149,7 +149,7 @@ test('a clear row prints the alert line and exits 0', () => {
   assert.equal(pkg.scripts?.['gap:watch'], 'tsx scripts/gap-watch.ts');
 });
 
-test('the GAP CLEARS alert fires only when net clears the floor', () => {
+test('the GAP CLEARS alert fires only when net is strictly above the floor', () => {
   const makeRow = (netUsd: number, floorUsd: number, block: string) => {
     const rows = gapWatchRowsFromEyes({
       chain: 'base',
@@ -163,19 +163,8 @@ test('the GAP CLEARS alert fires only when net clears the floor', () => {
     return row;
   };
 
-  const atFloor = makeRow(0.016, 0.016, '73900200');
-  const atFloorLines = gapWatchAlertLines([atFloor]);
-  assert.equal(atFloorLines.length, 1, 'net at the floor must alert');
-  assert.ok((atFloorLines[0] ?? '').startsWith('GAP CLEARS'), `net at the floor must print the alert: ${atFloorLines[0] ?? ''}`);
-  assert.equal(gapWatchIsClear(atFloor), true);
-  assert.equal(gapWatchExitCode([atFloor]), 0);
-
-  const aboveFloor = makeRow(0.01600001, 0.016, '73900201');
-  const aboveFloorLines = gapWatchAlertLines([aboveFloor]);
-  assert.equal(aboveFloorLines.length, 1, 'net above the floor must alert');
-  assert.ok((aboveFloorLines[0] ?? '').startsWith('GAP CLEARS'), `net above the floor must print the alert: ${aboveFloorLines[0] ?? ''}`);
-
-  const belowFloor = makeRow(0.01599999, 0.016, '73900202');
+  // Case 1: net below the floor is silent.
+  const belowFloor = makeRow(0.01599999, 0.016, '73900200');
   assert.equal(belowFloor.verdict, 'CLEARS', 'the raw verdict says CLEARS; the alert must still check the net floor');
   assert.equal(gapWatchIsClear(belowFloor), false, 'net below the floor must not be a clear');
   assert.equal(
@@ -184,10 +173,45 @@ test('the GAP CLEARS alert fires only when net clears the floor', () => {
     'a below-floor row with verdict CLEARS must stay silent: the alert must check net against the floor',
   );
   assert.deepEqual(gapWatchAlertLines([belowFloor]), [], 'no GAP CLEARS line may print when net is below the floor');
-  const last = gapWatchLastState({ rows: [belowFloor], chains: ['base'], samplesTaken: { base: 1 } });
-  assert.equal(last.anyRowClears, false);
-  assert.equal(last.clearCount, 0);
-  assert.deepEqual(last.clearLines, []);
+  const belowLast = gapWatchLastState({ rows: [belowFloor], chains: ['base'], samplesTaken: { base: 1 } });
+  assert.equal(belowLast.anyRowClears, false);
+  assert.equal(belowLast.clearCount, 0);
+  assert.deepEqual(belowLast.clearLines, []);
+  assert.equal(gapWatchExitCode([belowFloor]), 0, 'a completed scan with no clear and no FAILED row exits 0');
+
+  // Case 2: net exactly equal to the floor is silent.
+  const atFloor = makeRow(0.016, 0.016, '73900201');
+  assert.equal(atFloor.netUsd, atFloor.floorUsd, 'this row is exactly at the floor');
+  assert.equal(atFloor.verdict, 'CLEARS', 'the raw verdict says CLEARS; the alert must still require net strictly above the floor');
+  assert.equal(
+    gapWatchIsClear(atFloor),
+    false,
+    'net equal to the floor must stay silent: at equal, after any slippage the trade earns nothing',
+  );
+  assert.equal(
+    gapWatchAlertLine(atFloor),
+    null,
+    'an at-floor row with verdict CLEARS must stay silent: the alert must require net strictly above the floor',
+  );
+  assert.deepEqual(gapWatchAlertLines([atFloor]), [], 'no GAP CLEARS line may print when net equals the floor');
+  const atLast = gapWatchLastState({ rows: [atFloor], chains: ['base'], samplesTaken: { base: 1 } });
+  assert.equal(atLast.anyRowClears, false);
+  assert.equal(atLast.clearCount, 0);
+  assert.deepEqual(atLast.clearLines, []);
+  assert.equal(gapWatchExitCode([atFloor]), 0, 'a completed scan with no clear and no FAILED row exits 0');
+
+  // Case 3: net strictly above the floor alerts.
+  const aboveFloor = makeRow(0.01600001, 0.016, '73900202');
+  assert.equal(gapWatchIsClear(aboveFloor), true, 'net above the floor must be a clear');
+  const aboveFloorLines = gapWatchAlertLines([aboveFloor]);
+  assert.equal(aboveFloorLines.length, 1, 'net above the floor must alert');
+  assert.ok((aboveFloorLines[0] ?? '').startsWith('GAP CLEARS'), `net above the floor must print the alert: ${aboveFloorLines[0] ?? ''}`);
+  assert.equal(gapWatchExitCode([aboveFloor]), 0);
+  const aboveLast = gapWatchLastState({ rows: [aboveFloor], chains: ['base'], samplesTaken: { base: 1 } });
+  assert.equal(aboveLast.anyRowClears, true);
+  assert.equal(aboveLast.clearCount, 1);
+  assert.deepEqual(aboveLast.clearLines, aboveFloorLines);
+  assert.equal(aboveLast.bestNetPerChain.base?.netUsd, 0.01600001);
 });
 
 test('a 429 or rate-limit error backs off that host for 300 seconds', async () => {
