@@ -34,7 +34,9 @@ import { spawnSync as postureSpawn } from 'node:child_process';
 const DEFAULT_CHAIN_ID = 1;
 const DEFAULT_STAGE_FILE = 'state/deploy-gate-stage.json';
 
-const postureGuard = postureSpawn('node', ['scripts/posture.mjs', '--refuse-lower', '--projected', '--action', 'deploy'], { encoding: 'utf8' });
+const postureEnv = { ...process.env };
+delete postureEnv.CHAIN_ID;
+const postureGuard = postureSpawn('node', ['scripts/posture.mjs', '--refuse-lower', '--projected', '--action', 'deploy'], { encoding: 'utf8', env: postureEnv });
 if (postureGuard.status !== 0) {
   console.error(postureGuard.stderr || postureGuard.stdout || 'REFUSED deploy: posture guard failed');
   process.exit(1);

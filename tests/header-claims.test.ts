@@ -18,6 +18,7 @@ function headerOf(source: string): string | undefined {
 
 describe('source header claims', () => {
   it('every source file has a header, or is on the tracked headerless baseline', () => {
+    assert.ok(existsSync(new URL('../src/index.ts', import.meta.url)), 'the keeper entry point exists');
     const missing = sourceFiles().filter((file) => headerOf(readFileSync(file, 'utf8')) === undefined && !HEADERLESS_BASELINE.has(file));
     assert.deepEqual(missing, [], 'new source files must start with a header that names what the file does');
   });

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-const doc = readFileSync('docs/USER-JOURNEY.md', 'utf8');
+const doc = readFileSync(new URL('../docs/USER-JOURNEY.md', import.meta.url), 'utf8');
 
 describe('user journey', () => {
   it('has a numbered table with what Chenzo does, sees, the command and done status', () => {

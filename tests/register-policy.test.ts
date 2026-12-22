@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-const policy = JSON.parse(readFileSync('policy.json', 'utf8')) as Record<string, unknown>;
+const policy = JSON.parse(readFileSync(new URL('../policy.json', import.meta.url), 'utf8')) as Record<string, unknown>;
 const register = readFileSync('docs/policies/REGISTER.md', 'utf8');
 const policyTests = readFileSync('tests/policy.test.ts', 'utf8');
 const profitFloorTests = readFileSync('tests/profit-floor.test.ts', 'utf8');

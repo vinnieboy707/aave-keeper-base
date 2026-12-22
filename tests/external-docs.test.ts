@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-const doc = readFileSync('docs/EXTERNAL-DOCS.md', 'utf8');
+const doc = readFileSync(new URL('../docs/EXTERNAL-DOCS.md', import.meta.url), 'utf8');
 
 describe('external docs and provider status', () => {
   it('records the four Etherscan URLs and the key facts read on 2026-12-21', () => {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { evaluatePosture, initialState, refuseIfLower, SELF_REPAIR_LADDER } from '../src/posture.js';
+import { evaluatePosture, initialState, refuseIfLower, scoreGates, SELF_REPAIR_LADDER } from '../src/posture.js';
 // @ts-expect-error -- plain .mjs guard script has no type declarations
 import { findSwallowedErrors } from '../scripts/check-swallowed-errors.mjs';
 
@@ -44,6 +44,18 @@ describe('posture drift monitor', () => {
     assert.equal(deploy.refused, true);
     assert.match(deploy.reason ?? '', /REFUSED deploy: projected score 3 is below posture peak 4/);
     assert.match(refuseIfLower(state, 2, 'merge').reason ?? '', /REFUSED merge/);
+  });
+});
+
+describe('posture score', () => {
+  it('counts passing gates and lists the failed ones with their detail', () => {
+    const result = scoreGates([
+      { id: 'a', passed: true },
+      { id: 'b', passed: false, detail: 'policy failed' },
+    ]);
+    assert.equal(result.score, 1);
+    assert.deepEqual(result.failed.map((gate) => gate.id), ['b']);
+    assert.equal(result.failed[0]?.detail, 'policy failed');
   });
 });
 

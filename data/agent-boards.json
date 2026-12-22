@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "store": "data/agent-boards.json",
+  "boards": [
+    {
+      "tier": 1,
+      "id": "tier-1",
+      "name": "Tier 1 work board",
+      "overseer": "tier-1-overseer",
+      "links": {
+        "next": "tier-2"
+      },
+      "rows": []
+    },
+    {
+      "tier": 2,
+      "id": "tier-2",
+      "name": "Tier 2 approval board",
+      "overseer": "tier-2-reviewer",
+      "links": {
+        "previous": "tier-1",
+        "next": "tier-3"
+      },
+      "approvalRequired": true,
+      "rows": []
+    },
+    {
+      "tier": 3,
+      "id": "tier-3",
+      "name": "Tier 3 main VP board",
+      "overseer": "main-vp",
+      "links": {
+        "previous": "tier-2",
+        "sees": [
+          "tier-1",
+          "tier-2",
+          "tier-3"
+        ]
+      },
+      "closesRefusals": true,
+      "rows": []
+    }
+  ],
+  "decisions": [],
+  "closures": []
+}

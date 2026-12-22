@@ -104,6 +104,14 @@ The short version: **`npm run verify` exits 0, or the change does not land.** No
 "mostly passes", not "the failure is unrelated", not "green after skipping one
 check". One command, one exit code, no exceptions.
 
+## Tiered agent boards
+
+Agents hand work to each other on one board store, `data/agent-boards.json`, written only through `npm run agent:board` (`scripts/agent-board.mjs`). `npm run check:agent-boards` fails when a tier link is missing, when a tier has no overseer, or when a lower tier can skip an approval.
+
+- **Tier 1 board (`tier-1`) — Tier 1 overseer (`tier-1-overseer`).** Watches acceptances and blocked items. Every agent reads open items at the start of a task (`open --tier 1`), posts `accepted` on start (`start`), and posts `needs_help` with the exact question when blocked (`needs-help`). An item that needs approval escalates to Tier 2 (`escalate`).
+- **Tier 2 board (`tier-2`) — Tier 2 reviewer (`tier-2-reviewer`).** Holds every escalated item. The reviewer approves or refuses each item with a written reason before the next tier acts (`decide --outcome approved|refused --reason "<reason>"`). A lower tier must not skip Tier 2 approval.
+- **Tier 3 board (`tier-3`) — main VP (`main-vp`).** Sees every board, every escalation and every refusal (`open --tier 3`). Only the main VP closes a Tier 2 refusal (`close-refusal`).
+
 ## Root standards
 
 The root working policies and agreed definitions are copied here byte-for-byte:
@@ -237,6 +245,7 @@ without a row here is not integrated.
 | Phone one-paste finish command: checks, 0.005 ETH (MIN_SIGNER_ETH floor) funding target, owner pays only the actual send plus gas, key and webhook write, readiness rows, live start | `deploy/termux/finish-mainnet.sh`, `scripts/finish-mainnet.ts`, `src/phone-finish.ts` | `tests/finish-mainnet.test.ts`, `check:criticality` | [docs/PHONE-COMPLETE-STEPS.md](docs/PHONE-COMPLETE-STEPS.md) |
 | Machine tags, device report and Termux-only guards | `docs/TERMINALS.md`, `scripts/device-report.mjs`, `scripts/command-line-check.mjs`, `deploy/termux/*.sh` | `tests/terminals.test.ts`, `npm run check:commands` and `npm run check:docs` inside verify | [docs/TERMINALS.md](docs/TERMINALS.md) |
 | Terminal pickup box: one queued command per device, deny list, output rows and heartbeats | `scripts/terminal-pickup.mjs`, `db/terminal_pickup_v1.sql` | `tests/terminal-pickup.test.ts`, `check:criticality` | [docs/TERMINAL-PICKUP.md](docs/TERMINAL-PICKUP.md) |
+| Tiered agent boards: one linked store, three overseer roles, Tier 2 approval with a written reason, main VP closes refusals | `data/agent-boards.json`, `src/agent-boards.mjs`, `scripts/agent-board.mjs`, `scripts/check-agent-boards.mjs` | `tests/agent-boards.test.ts`, `npm run check:agent-boards` | [docs/AGENT-BOARDS.md](docs/AGENT-BOARDS.md) |
 
 ## Root-file rules
 

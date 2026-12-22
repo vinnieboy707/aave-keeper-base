@@ -137,6 +137,9 @@ const fakeFetch = async (
     relayEvents.push(JSON.parse(body) as Record<string, unknown>);
     return respond(200);
   }
+  if (url === `${SUPABASE_URL}/rest/v1/project_events`) {
+    return respond(201);
+  }
   unexpectedFetch.push(url);
   return respond(500, 'unexpected fetch in a fake-only test');
 };

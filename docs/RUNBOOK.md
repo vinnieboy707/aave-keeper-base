@@ -645,6 +645,10 @@ one — the loop only guarantees it is written down where the next session looks
 
 `npm run measure:base-venues` runs the read-only Base venue measurement: Aave V3 reserves with liquidation bonus and price, Uniswap V3 pools on every `SWAP_PATHS` hop over a three-sample block window, and one QuoterV2 quote per pool; it writes `data/base-venues.json` and signs nothing. `npm run time:chain-paths -- 3` runs the chain-path build three times against the configured RPC and prints per-run milliseconds, the median, block, path, dropped and failure counts; it also signs nothing.
 
+## Tiered agent boards
+
+`npm run agent:board` is the one writer for `data/agent-boards.json`, the linked Tier 1, Tier 2 and Tier 3 boards. It reads open items (`open --tier 1`), posts `accepted` on start, posts `needs_help` with the exact question, escalates to Tier 2, records the Tier 2 reviewer's written decision, and lets the main VP act after approval or close a Tier 2 refusal. `npm run check:agent-boards` fails when a tier link is missing, a tier has no overseer, or a lower tier can skip an approval. See [AGENT-BOARDS.md](AGENT-BOARDS.md).
+
 ## npm script names
 
 The docs gate requires every `package.json` script name to appear in this runbook:

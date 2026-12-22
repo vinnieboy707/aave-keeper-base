@@ -29,7 +29,12 @@ export function balanceRefusal(address: string, wei: bigint): string | undefined
 }
 
 export function parseKeyAddress(raw: string): string | undefined {
-  try { return privateKeyToAccount(raw as `0x${string}`).address; } catch { /* strict: invalid key text is refused by the caller */ return undefined; }
+  try {
+    return privateKeyToAccount(raw as `0x${string}`).address;
+  } catch {
+    // strict: invalid key text is refused by the caller
+    return undefined;
+  }
 }
 
 export async function readOperatorBalance(rpcUrl: string, address: string): Promise<bigint> {

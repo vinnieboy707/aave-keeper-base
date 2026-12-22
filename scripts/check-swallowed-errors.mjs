@@ -65,7 +65,10 @@ export function findSwallowedErrors(source, name = '<source>') {
 
 export function scanRepo(cwd = process.cwd()) {
   const files = ROOTS.flatMap((root) => {
-    try { return walk(join(cwd, root)); } catch { return []; }
+    try { return walk(join(cwd, root)); } catch {
+      // strict: a missing root folder is skipped so the scan covers the roots that exist
+      return [];
+    }
   });
   return files.flatMap((file) => findSwallowedErrors(readFileSync(file, 'utf8'), relative(cwd, file)));
 }

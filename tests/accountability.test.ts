@@ -3,8 +3,11 @@ import { describe, it } from 'node:test';
 import {
   applyFixProof,
   buildVpReport,
+  issueSignature,
   issuesFromRows,
+  loadAccountability,
   mergeKnownIssues,
+  openIssues,
   runAccountabilityPass,
   type AccountabilityFetch,
   type KnownIssue,
@@ -152,5 +155,28 @@ describe('accountability pass', () => {
     const result = await runAccountabilityPass({ source: 'project_events', readAt: AT, reportKey: 'x', options: { env: {} } });
     assert.equal(result.ok, false);
     assert.match(result.ok ? '' : result.reason, /no-url/);
+  });
+});
+
+describe('accountability helpers', () => {
+  it('builds a stable issue signature and lists only open or fixing issues', () => {
+    assert.equal(issueSignature({ source: 'project_events', kind: 'rpc', subject: ' Node Down ' }), 'project_events:rpc:node down');
+    const rows: KnownIssue[] = [
+      { signature: 'a', source: 'project_events', severity: 'error', status: 'open', title: 'a', detail: {}, first_seen: AT, last_seen: AT },
+      { signature: 'b', source: 'project_events', severity: 'warn', status: 'fixed', title: 'b', detail: {}, first_seen: AT, last_seen: AT },
+      { signature: 'c', source: 'project_events', severity: 'warn', status: 'fixing', title: 'c', detail: {}, first_seen: AT, last_seen: AT },
+    ];
+    assert.deepEqual(openIssues(rows).map((row) => row.signature), ['a', 'c']);
+  });
+
+  it('loads known issues and source rows through an injected fetch', async () => {
+    const loaded = await loadAccountability('project_events', {
+      env: { SUPABASE_URL: 'https://example.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'test-key' },
+      fetchImpl: async () => ({ status: 200, text: async () => '[]' }),
+    });
+    assert.equal(loaded.ok, true);
+    if (!loaded.ok) return;
+    assert.deepEqual(loaded.known, []);
+    assert.deepEqual(loaded.sourceRows, []);
   });
 });

@@ -9,6 +9,7 @@ import {
   chainlinkGapBps,
   etherscanLogs,
   etherscanSource,
+  etherscanV2,
   etherscanTxList,
   jupiterQuote,
   oneInchQuote,
@@ -213,6 +214,27 @@ describe('Chainlink feed reader', () => {
       nowSeconds: 1000,
     });
     assert.equal(stale.stale, true);
+  });
+});
+
+describe('Etherscan V2 core read', () => {
+  it('calls the v2 endpoint with the chain id and accepts a valid result', async () => {
+    let seen = '';
+    const rows = await etherscanV2<{ hash: string }[]>({
+      chainId: 1,
+      module: 'account',
+      action: 'txlist',
+      params: { address: '0xabc' },
+      apiKey: KEY,
+      fetchImpl: async (input) => {
+        seen = input;
+        return reply({ status: '1', message: 'OK', result: [{ hash: '0x1' }] });
+      },
+    });
+    assert.match(seen, /^https:\/\/api\.etherscan\.io\/v2\/api\?/);
+    assert.match(seen, /chainid=1/);
+    assert.match(seen, /address=0xabc/);
+    assert.deepEqual(rows, [{ hash: '0x1' }]);
   });
 });
 

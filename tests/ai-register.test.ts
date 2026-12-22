@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 const inventory = JSON.parse(readFileSync('data/codebase-inventory-2026-12-21.json', 'utf8')) as {
   components: Array<{ id: string; group: string; status: string }>;
 };
-const register = readFileSync('docs/AI-REGISTER.md', 'utf8');
+const register = readFileSync(new URL('../docs/AI-REGISTER.md', import.meta.url), 'utf8');
 const aiIds = inventory.components.filter((row) => row.group === 'AI components').map((row) => row.id);
 
 function registerRows(): string[][] {

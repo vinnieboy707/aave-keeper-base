@@ -3,10 +3,18 @@ import { spawn, spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 import { privateKeyToAccount } from 'viem/accounts';
+import {
+  balanceRefusal,
+  firstMissingLive,
+  operatorBalanceLine,
+  parseKeyAddress,
+} from '../scripts/phone-live.js';
 
 const ROOT = process.cwd();
+const STOP_SCRIPT = fileURLToPath(new URL('../scripts/stop-old-keeper.mjs', import.meta.url));
 const FAKE_KEY = `0x${'11'.repeat(32)}` as const;
 const FAKE_ADDRESS = privateKeyToAccount(FAKE_KEY).address;
 const LIVE_ENV: NodeJS.ProcessEnv = {
@@ -71,7 +79,7 @@ describe('mainnet live tonight guards', () => {
       const pm2 = join(bin, 'pm2');
       writeFileSync(pm2, `#!/usr/bin/env bash\necho "$@" >> "${logFile}"\nif [ "$1" = "jlist" ]; then echo '[{"name":"aave-keeper-supervisor"},{"name":"other-app"}]'; fi\nexit 0\n`);
       chmodSync(pm2, 0o755);
-      const result = spawnSync(process.execPath, ['scripts/stop-old-keeper.mjs'], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, KEEPER_LOCK_FILE: join(dir, 'none.lock'), KEEPER_PID_FILE: join(dir, 'none.pid') } });
+      const result = spawnSync(process.execPath, [STOP_SCRIPT], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, KEEPER_LOCK_FILE: join(dir, 'none.lock'), KEEPER_PID_FILE: join(dir, 'none.pid') } });
       assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
       const log = readFileSync(logFile, 'utf8');
       assert.match(log, /^jlist$/m);
@@ -126,5 +134,15 @@ describe('mainnet live tonight guards', () => {
     assert.ok(blocks.includes('cd "$HOME/aave-keeper-base" && npm run -s phone:jobs'));
     assert.ok(blocks.includes('cd "$HOME/aave-keeper-base" && RPC_URL=https://ethereum-rpc.publicnode.com npm run -s phone:live'));
     assert.ok(existsSync('db/shared_ledger_v1.sql'));
+  });
+
+  it('pure phone-live guards name the missing env, floor refusal and key address', () => {
+    assert.equal(firstMissingLive({}), 'RPC_URL');
+    assert.equal(firstMissingLive(LIVE_ENV), undefined);
+    assert.match(operatorBalanceLine(FAKE_ADDRESS, 6_000_000_000_000_000n), /operator ETH balance: 0\.006 ETH/);
+    assert.equal(balanceRefusal(FAKE_ADDRESS, 6_000_000_000_000_000n), undefined);
+    assert.match(balanceRefusal(FAKE_ADDRESS, 4_000_000_000_000_000n) ?? '', /^FAILED REFUSED/);
+    assert.equal(parseKeyAddress(FAKE_KEY), FAKE_ADDRESS);
+    assert.equal(parseKeyAddress('0xnotakey'), undefined);
   });
 });

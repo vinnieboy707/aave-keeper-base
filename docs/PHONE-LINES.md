@@ -37,6 +37,16 @@ Offline rehearsal: `npm run phone:live -- --offline-rehearsal` with `DRY_RUN=1`.
 cd "$HOME/aave-keeper-base" && RPC_URL=https://ethereum-rpc.publicnode.com npm run -s phone:live
 ```
 
+## One live line for each chain
+
+Each line starts LIVE on that chain. Replace the RPC URL if a private endpoint is used.
+
+```bash
+cd "$HOME/aave-keeper-base" && CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com npm run -s live:start
+cd "$HOME/aave-keeper-base" && CHAIN_ID=8453 RPC_URL=https://base-rpc.publicnode.com npm run -s live:start
+cd "$HOME/aave-keeper-base" && CHAIN_ID=42161 RPC_URL=https://arbitrum-one-rpc.publicnode.com npm run -s live:start
+```
+
 ## Previous helpers
 
 Dry run: `npm run live:start -- --dry-run`.

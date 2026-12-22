@@ -44,6 +44,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [docs/TRIGGERS-KEEPER.md](TRIGGERS-KEEPER.md) | Normative | The four head triggers: what each does, one head's RPC cost, what happens when each fails, and its switch |
 | [docs/ACCOUNT-PREDICTIONS.md](ACCOUNT-PREDICTIONS.md) | Normative | The cross-sectional risk score and tiers, the seven ordered indicators, the ignored inputs, and the multi-trigger acceptance rule |
 | [docs/DEBT-LOOP.md](DEBT-LOOP.md) | Normative | The six-link debt loop check: what each link proves, the evidence file, the command and the alert on any break |
+| [docs/AGENT-BOARDS.md](AGENT-BOARDS.md) | Normative | Tiered agent boards: one linked store, the three overseer roles, Tier 2 approval with a written reason, main VP refusal closure, command list and gate failures |
 | [RUNBOOK.md](RUNBOOK.md) | Normative | The procedures: deploy, start, pause, rotate, top up, respond to an incident |
 | [RUNBOOK-OPS.md](RUNBOOK-OPS.md) | Normative | Operating the 72-hour measurement on the `keeper-headstart` user unit: healthy state, symptom table, safe pause and resume, the decision point |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Normative | The five-phase diagnostic method for a green gate and a wrong behaviour, and the instruments it uses |

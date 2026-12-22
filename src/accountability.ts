@@ -69,6 +69,7 @@ export type Result<T = undefined> = ({ ok: true } & (T extends undefined ? unkno
 const URL_NAMES = ['SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL'] as const;
 const KEY_NAMES = ['SUPABASE_SERVICE_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SECRET_KEY', 'SUPABASE_KEY'] as const;
 const DEFAULT_TIMEOUT_MS = 5_000;
+const defaultFetch: AccountabilityFetch = (input, init) => fetch(input, init);
 
 function firstSet(env: AccountabilityEnv, names: readonly string[]): string | undefined {
   for (const name of names) {
@@ -254,7 +255,7 @@ export async function loadAccountability(
 ): Promise<{ ok: true; known: KnownIssue[]; sourceRows: LogRow[] } | { ok: false; reason: string }> {
   const cfg = target(options.env ?? process.env);
   if (!cfg.ok) return { ok: false, reason: cfg.reason };
-  const fetchImpl = options.fetchImpl ?? (fetch as unknown as AccountabilityFetch);
+  const fetchImpl = options.fetchImpl ?? defaultFetch;
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const knownRes = await requestJson<KnownIssue[]>(
     'known_issues read',
@@ -280,7 +281,7 @@ export async function loadAccountability(
 }
 
 async function upsertRows<T>(table: string, rows: readonly T[], conflict: string, cfg: { url: string; key: string }, options: AccountabilityOptions): Promise<Result> {
-  const fetchImpl = options.fetchImpl ?? (fetch as unknown as AccountabilityFetch);
+  const fetchImpl = options.fetchImpl ?? defaultFetch;
   const res = await requestJson<unknown>(
     `${table} write`,
     `${cfg.url}/rest/v1/${table}?on_conflict=${encodeURIComponent(conflict)}`,

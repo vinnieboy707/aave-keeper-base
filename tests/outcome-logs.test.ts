@@ -7,6 +7,7 @@ import {
   pacificTime,
   profitReportDue,
   profitReportEvery100,
+  usdMicros,
   writeMoney,
   writeSuccess,
   type OutcomeFetch,
@@ -24,6 +25,12 @@ describe('success log', () => {
     assert.equal(row.source, 'npm run verify');
     assert.match(String(row.read_at_pt), /^2026-12-21 04:00:00 PST$/);
     assert.equal(pacificTime('2026-12-21T20:00:00Z'), '2026-12-21 12:00:00 PST');
+  });
+
+  it('parses USD amounts into integer micro-dollars and refuses more than six places', () => {
+    assert.equal(usdMicros('1.25'), 1_250_000n);
+    assert.equal(usdMicros('-0.000001'), -1n);
+    assert.throws(() => usdMicros('1.1234567', 'netUsd'), /netUsd must be a decimal/);
   });
 
   it('refuses empty proof, empty source and secret-like detail keys', () => {

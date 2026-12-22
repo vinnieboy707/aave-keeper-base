@@ -347,7 +347,7 @@ export async function readChainlinkFeed(input: {
   nowSeconds?: number;
 }): Promise<ChainlinkRead> {
   if (!Number.isFinite(input.maxAgeSeconds) || input.maxAgeSeconds <= 0) {
-    throw new ApiError('chainlink', 'maxAgeSeconds must be positive');
+    throw new ApiError('chainlink feed', 'maxAgeSeconds must be positive');
   }
   const [round, decimals] = await Promise.all([
     input.client.readContract({ address: input.feed, abi: CHAINLINK_ABI, functionName: 'latestRoundData' }),
@@ -371,7 +371,7 @@ export async function readChainlinkFeed(input: {
 
 /** Compares a Chainlink answer (8 decimals or its own decimals) with an Aave oracle price (8 decimals). */
 export function chainlinkGapBps(link: ChainlinkRead, aavePrice8: bigint): { gapBps: number; linkUsd8: bigint } {
-  if (aavePrice8 <= 0n || link.answer <= 0n) throw new ApiError('chainlink', 'price must be positive');
+  if (aavePrice8 <= 0n || link.answer <= 0n) throw new ApiError('chainlink feed', 'price must be positive');
   const linkUsd8 = link.decimals === 8 ? link.answer : link.answer * 10n ** BigInt(8 - link.decimals);
   if (link.decimals > 8) {
     const scaled = link.answer / 10n ** BigInt(link.decimals - 8);

@@ -20,10 +20,16 @@ export function isKeeperProcess(cmdline) {
 }
 
 function procCmdline(pid) {
-  try { return readFileSync(`/proc/${pid}/cmdline`, 'utf8').replace(/\0/g, ' ').trim(); } catch { /* strict: unreadable proc cmdline is treated as not a keeper */ return ''; }
+  try { return readFileSync(`/proc/${pid}/cmdline`, 'utf8').replace(/\0/g, ' ').trim(); } catch {
+    // strict: unreadable proc cmdline is treated as not a keeper
+    return '';
+  }
 }
 function procCwd(pid) {
-  try { return readlinkSync(`/proc/${pid}/cwd`); } catch { /* strict: unreadable proc cwd lets cmdline matching decide */ return undefined; }
+  try { return readlinkSync(`/proc/${pid}/cwd`); } catch {
+    // strict: unreadable proc cwd lets cmdline matching decide
+    return undefined;
+  }
 }
 function alive(pid) {
   try {
@@ -31,7 +37,10 @@ function alive(pid) {
     const stat = readFileSync(`/proc/${pid}/stat`, 'utf8');
     const state = stat.slice(stat.lastIndexOf(')') + 2, stat.lastIndexOf(')') + 3);
     return state !== 'Z';
-  } catch { /* strict: a gone or unreadable pid is not alive */ return false; }
+  } catch {
+    // strict: a gone or unreadable pid is not alive
+    return false;
+  }
 }
 function sleep(ms) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); }
 
@@ -61,7 +70,10 @@ function stopPm2() {
   const probe = spawnSync('pm2', ['jlist'], { encoding: 'utf8', timeout: 15000 });
   if (probe.error !== undefined || probe.status !== 0) return { names: [], failures: [] };
   let apps;
-  try { apps = JSON.parse(probe.stdout || '[]'); } catch { /* strict: malformed pm2 output is reported as FAILED */ return { names: [], failures: ['FAILED pm2 jlist output is not JSON'] }; }
+  try { apps = JSON.parse(probe.stdout || '[]'); } catch {
+    // strict: malformed pm2 output is reported as FAILED
+    return { names: [], failures: ['FAILED pm2 jlist output is not JSON'] };
+  }
   const names = apps.map((app) => app?.name).filter((name) => typeof name === 'string' && /keeper/i.test(name));
   const failures = [];
   for (const name of names) {
@@ -86,14 +98,20 @@ if (pids.length === 0 && pm2.names.length === 0) {
 } else {
   for (const { pid, source } of pids) {
     try { process.kill(pid, 'SIGTERM'); console.log(`old keeper: SIGTERM pid ${pid} (${source})`); }
-    catch (error) { /* strict: a failed signal is recorded as FAILED */ failures.push(`FAILED stop pid ${pid}: ${error instanceof Error ? error.message : String(error)}`); }
+    catch (error) {
+      // strict: a failed signal is recorded as FAILED
+      failures.push(`FAILED stop pid ${pid}: ${error instanceof Error ? error.message : String(error)}`);
+    }
   }
   const deadline = Date.now() + 4000;
   while (Date.now() < deadline && pids.some(({ pid }) => alive(pid))) sleep(100);
   for (const { pid, source } of pids) {
     if (alive(pid)) {
       try { process.kill(pid, 'SIGKILL'); console.log(`old keeper: SIGKILL pid ${pid} (${source})`); }
-      catch (error) { /* strict: a failed kill is recorded as FAILED */ failures.push(`FAILED kill pid ${pid}: ${error instanceof Error ? error.message : String(error)}`); }
+      catch (error) {
+        // strict: a failed kill is recorded as FAILED
+        failures.push(`FAILED kill pid ${pid}: ${error instanceof Error ? error.message : String(error)}`);
+      }
     }
   }
   sleep(200);
@@ -101,14 +119,19 @@ if (pids.length === 0 && pm2.names.length === 0) {
   for (const file of [process.env.KEEPER_LOCK_FILE || 'state/keeper.lock', process.env.KEEPER_PID_FILE || 'state/keeper.pid']) {
     if (!existsSync(file)) continue;
     const pid = Number(readFileSync(file, 'utf8').trim().split(/\s+/)[0]);
-    if (!alive(pid)) { try { unlinkSync(file); } catch { /* strict: stale file cleanup failure is reported below if it remains */ } }
+    if (!alive(pid)) { try { unlinkSync(file); } catch {
+      // strict: stale file cleanup failure is reported below if it remains
+    } }
   }
 }
 // Re-scan after pm2 delete: its child keeper can still hold a raw pid.
 const late = keeperPids().filter(({ pid }) => alive(pid));
 for (const { pid, source } of late) {
   try { process.kill(pid, 'SIGKILL'); console.log(`old keeper: SIGKILL late pid ${pid} (${source})`); }
-  catch (error) { /* strict: a failed late kill is recorded as FAILED */ failures.push(`FAILED kill late pid ${pid}: ${error instanceof Error ? error.message : String(error)}`); }
+  catch (error) {
+    // strict: a failed late kill is recorded as FAILED
+    failures.push(`FAILED kill late pid ${pid}: ${error instanceof Error ? error.message : String(error)}`);
+  }
 }
 sleep(200);
 for (const { pid, source } of late) if (alive(pid)) failures.push(`FAILED old keeper pid ${pid} (${source}) is still running`);

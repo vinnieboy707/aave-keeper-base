@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-const files = ['src/loop.ts', 'src/accountability.ts', 'src/outcome-logs.ts', 'src/supabase.ts'];
+const files = [new URL('../src/loop.ts', import.meta.url), 'src/accountability.ts', 'src/outcome-logs.ts', 'src/supabase.ts'];
 const all = files.map((file) => readFileSync(file, 'utf8')).join('\n');
 const scripts = ['scripts/keys-check.ts', 'scripts/status.ts', 'scripts/verify-contract.ts', 'scripts/universal-verify.ts']
   .map((file) => readFileSync(file, 'utf8')).join('\n');

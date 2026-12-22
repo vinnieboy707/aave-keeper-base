@@ -1007,7 +1007,7 @@
       "path": "scripts/strict-check.mjs",
       "tier": 3,
       "kind": "tooling",
-      "role": "Enforces strictness.json against the source inside npm run verify \u2014 catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
+      "role": "Enforces strictness.json against the source inside npm run verify — catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
     },
     {
       "path": "scripts/supabase-sync.ts",
@@ -1420,7 +1420,7 @@
       "tier": 2,
       "kind": "code",
       "role": "Reads every pool reserve balance for an address through getReservesList.",
-      "harm": "A funding report that hides tokens \u2014 the INC-001 class of error.",
+      "harm": "A funding report that hides tokens — the INC-001 class of error.",
       "gaps": "Needs an RPC; only its report side is covered, by the balance CLI test."
     },
     {
@@ -3939,6 +3939,366 @@
         "cloud-brain/src/providers.ts"
       ],
       "role": "Pins the Cloudflare API env names to Chenzo's document: ONEINCH_API first and every required spelling in the Worker Env, env template, Cloudflare docs and secret checklists; fails when a name drifts or an old Cloudflare or relay spelling returns, checks the provider module exports the canonical list in order, and checks the Cloudflare doc lists the routes, bindings, deploy command and per-secret commands."
+    },
+    {
+      "path": "src/agent-boards.mjs",
+      "tier": 3,
+      "kind": "code",
+      "role": "Pure rules for the tiered agent boards: row schema, statuses, tier links, overseer roles, Tier 2 approval with a written reason, no skipped approval, and main VP-only refusal closure."
+    },
+    {
+      "path": "scripts/agent-board.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "The one writer for data/agent-boards.json: open, start (accepted), needs-help (exact question), escalate, decide (Tier 2 reviewer), act (main VP after approval) and close-refusal (main VP only). Validates before writing; no key, no network, no money path."
+    },
+    {
+      "path": "scripts/check-agent-boards.mjs",
+      "tier": 3,
+      "kind": "guard",
+      "role": "Fails when a tier link is missing, a tier has no overseer in the store or root AGENTS.md, a lower tier can skip a Tier 2 approval, a decision has no written reason or wrong reviewer, a refusal is closed by anyone other than the main VP, or a row lacks agent, task, status, message and at."
+    },
+    {
+      "path": "data/agent-boards.json",
+      "tier": 3,
+      "kind": "data",
+      "role": "The one committed tiered agent board store: three linked boards with their overseers, rows, Tier 2 decisions and refusal closures."
+    },
+    {
+      "path": "tests/agent-boards.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "src/agent-boards.mjs"
+      ],
+      "role": "Pins the tiered agent board rules: three linked boards and overseers, missing link and overseer red cases, skipped approval red cases, the Tier 1 -> Tier 2 -> Tier 3 workflow, main VP-only refusal closure, CLI writes, and the gate red then green."
+    },
+    {
+      "path": "src/accountability.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Log accountability: known-issue merge with no mute or dedupe suppression, fix proof requirements, VP report listing every open issue, and failed reads reported as FAILED."
+    },
+    {
+      "path": "src/api-clients.ts",
+      "tier": 3,
+      "kind": "code",
+      "role": "API client registry and provider capability records used by the read-only status and mapping tools."
+    },
+    {
+      "path": "src/end-to-end.ts",
+      "tier": 3,
+      "kind": "code",
+      "role": "End-to-end owner-profit and council-vote checks used by the owner proof."
+    },
+    {
+      "path": "src/money-journey.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Money journey stages and stage-change or missed-opportunity alerts."
+    },
+    {
+      "path": "src/money-policies.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "The machine-readable money policy register rows and their guarded checks."
+    },
+    {
+      "path": "src/outcome-logs.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Success log and money ledger row builders with strict proof fields, USD micro arithmetic and Pacific read times; failed writes are FAILED, never zero."
+    },
+    {
+      "path": "src/posture.ts",
+      "tier": 3,
+      "kind": "code",
+      "role": "Posture evaluation: initial state, score and refuse-if-lower rules plus the self-repair ladder."
+    },
+    {
+      "path": "src/shared-ledger.ts",
+      "tier": 3,
+      "kind": "code",
+      "role": "Shared ledger map and learning bus for project cgahfflzotplqsanetbb: project writes and reads, lesson validation, rule aggregation and citation before acting."
+    },
+    {
+      "path": "contracts/UniversalExecutor.sol",
+      "tier": 0,
+      "kind": "contract",
+      "role": "Universal route executor contract prepared for all chains; preflight and verify only until an owner approves a deploy."
+    },
+    {
+      "path": "contracts/test/UniversalExecutor.t.sol",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "contracts/UniversalExecutor.sol"
+      ],
+      "role": "Offline foundry suite for UniversalExecutor."
+    },
+    {
+      "path": "contracts/test/UniversalExecutor.fork.t.sol",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "contracts/UniversalExecutor.sol"
+      ],
+      "role": "Fork suite for UniversalExecutor."
+    },
+    {
+      "path": "scripts/check-swallowed-errors.mjs",
+      "tier": 3,
+      "kind": "guard",
+      "role": "Fails on an empty catch or silent fallback with no action and no strict reason."
+    },
+    {
+      "path": "scripts/jobs.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Scheduled accountability and profit-report jobs."
+    },
+    {
+      "path": "scripts/live-start.mjs",
+      "tier": 3,
+      "kind": "script",
+      "role": "Live start plan and old-keeper stop: refuses missing secrets by name, starts mainnet LIVE and proves keeper:alive; no key value printed."
+    },
+    {
+      "path": "scripts/phone-jobs.mjs",
+      "tier": 3,
+      "kind": "script",
+      "role": "Phone line 2: mirrors the runbook and runs accountability and profit-report once; missing URL or key stops with FAILED."
+    },
+    {
+      "path": "scripts/phone-live.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Phone line 3: checks secrets by name, reads the operator ETH balance, refuses below 0.005 ETH, stops the old keeper, starts LIVE and proves keeper:alive."
+    },
+    {
+      "path": "scripts/phone-sql.mjs",
+      "tier": 3,
+      "kind": "script",
+      "role": "Phone line 1: applies the four SQL files to Supabase project cgahfflzotplqsanetbb through the Management API; missing token stops with FAILED."
+    },
+    {
+      "path": "scripts/posture.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Posture drift monitor: runs every gate, records the peak score in state/posture.json and refuses on any drop."
+    },
+    {
+      "path": "scripts/proof-register-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Checks the proof register rows for a source, a live link, a matching quote and no quote on a DERIVED row."
+    },
+    {
+      "path": "scripts/runbook-lock-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Runbook v1.0 lock check: missing section, count or token drift, removed gate or claim without proof fails."
+    },
+    {
+      "path": "scripts/runbook-sync.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Mirrors docs/runbook sections into public.shared_runbook; missing secret or failed write is FAILED loudly."
+    },
+    {
+      "path": "scripts/stop-old-keeper.mjs",
+      "tier": 3,
+      "kind": "script",
+      "role": "Stops old keeper pm2 apps, pid files and raw keeper processes before a live start; survivors are FAILED; no secret read or printed."
+    },
+    {
+      "path": "scripts/universal-deploy.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Universal executor deploy command with preflight and owner-approval gates."
+    },
+    {
+      "path": "scripts/universal-owner-setup.mjs",
+      "tier": 3,
+      "kind": "script",
+      "role": "Universal executor owner setup planner: setLender, setAllowedCall and setMaxLoan; no send in plan mode."
+    },
+    {
+      "path": "scripts/universal-verify.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Verifies a deployed UniversalExecutor address and its wiring."
+    },
+    {
+      "path": "tests/accountability.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "src/accountability.ts"
+      ],
+      "role": "Pins known-issue merge, fix proof rules, VP report completeness and FAILED reads."
+    },
+    {
+      "path": "tests/ai-register.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "docs/AI-REGISTER.md"
+      ],
+      "role": "Pins one AI-register row per AI component in the inventory with implementation, source, tool and status."
+    },
+    {
+      "path": "tests/api-clients.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "src/api-clients.ts"
+      ],
+      "role": "Pins the API client registry and provider capability records."
+    },
+    {
+      "path": "tests/end-to-end.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "src/end-to-end.ts"
+      ],
+      "role": "Pins the owner-proof, council-vote and balance read checks."
+    },
+    {
+      "path": "tests/external-docs.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "docs/EXTERNAL-DOCS.md"
+      ],
+      "role": "Pins the external-doc records, Etherscan URLs and KEY facts, and keeps absent provider rows FAILED."
+    },
+    {
+      "path": "tests/header-claims.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "src/index.ts"
+      ],
+      "role": "Pins a header on every source file and fails when a header cites a missing repo path."
+    },
+    {
+      "path": "tests/money-journey.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "src/money-journey.ts"
+      ],
+      "role": "Pins money journey stages and alerts."
+    },
+    {
+      "path": "tests/money-policies.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "src/money-policies.ts"
+      ],
+      "role": "Pins the money policy register rows and guarded checks."
+    },
+    {
+      "path": "tests/outcome-logs.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "src/outcome-logs.ts"
+      ],
+      "role": "Pins success and money row validation, USD micro arithmetic, profit report cadence and FAILED writes."
+    },
+    {
+      "path": "tests/phone-lines.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "scripts/live-start.mjs"
+      ],
+      "role": "Pins the live start plan, old keeper stop, and owner plan refusal rules."
+    },
+    {
+      "path": "tests/phone-live-tonight.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "scripts/stop-old-keeper.mjs"
+      ],
+      "role": "Pins the phone live guards: stale keeper stop, pm2 cleanup, secret refusal and balance floor."
+    },
+    {
+      "path": "tests/posture.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "src/posture.ts"
+      ],
+      "role": "Pins posture score evaluation and the refuse-if-lower rule, and checks swallowed errors."
+    },
+    {
+      "path": "tests/proof-register.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "scripts/proof-register-check.mjs"
+      ],
+      "role": "Pins proof register validation: source, link, quote, derived marking and row counts."
+    },
+    {
+      "path": "tests/register-policy.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "policy.json"
+      ],
+      "role": "Pins every policy.json parameter once in the register with a real guarding test."
+    },
+    {
+      "path": "tests/runbook-lock.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "scripts/runbook-lock-check.mjs"
+      ],
+      "role": "Pins the runbook v1.0 lock: sections, counts, tokens, gates and failed Supabase sync reporting."
+    },
+    {
+      "path": "tests/secret-names.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "src/loop.ts"
+      ],
+      "role": "Pins accepted Supabase key names and the single ETHERSCAN_API_KEY rule."
+    },
+    {
+      "path": "tests/shared-ledger.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "src/shared-ledger.ts"
+      ],
+      "role": "Pins the shared ledger map, write/read contract, lesson validation, rule aggregation and citation rule."
+    },
+    {
+      "path": "tests/user-journey.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "docs/USER-JOURNEY.md"
+      ],
+      "role": "Pins the user journey table shape and Etherscan key rule."
+    },
+    {
+      "path": "tests/vocabulary.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "docs/policies/REGISTER.md"
+      ],
+      "role": "Pins the 40 inventory vocabulary rows with evidence that exists."
     }
   ]
 }

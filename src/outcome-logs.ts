@@ -184,7 +184,7 @@ export async function writeSuccess(input: SuccessInput, options: { env?: NodeJS.
   } catch (error) {
     return { ok: false, reason: `FAILED ${error instanceof Error ? error.message : String(error)}` };
   }
-  return post('success_log', row, options.env ?? process.env, options.fetchImpl ?? (fetch as unknown as OutcomeFetch));
+  return post('success_log', row, options.env ?? process.env, options.fetchImpl ?? defaultOutcomeFetch);
 }
 
 export async function writeMoney(input: MoneyInput, options: { env?: NodeJS.ProcessEnv; fetchImpl?: OutcomeFetch } = {}): Promise<{ ok: true; status: number } | { ok: false; reason: string }> {
@@ -194,8 +194,10 @@ export async function writeMoney(input: MoneyInput, options: { env?: NodeJS.Proc
   } catch (error) {
     return { ok: false, reason: `FAILED ${error instanceof Error ? error.message : String(error)}` };
   }
-  return post('money_ledger', row, options.env ?? process.env, options.fetchImpl ?? (fetch as unknown as OutcomeFetch));
+  return post('money_ledger', row, options.env ?? process.env, options.fetchImpl ?? defaultOutcomeFetch);
 }
+
+const defaultOutcomeFetch: OutcomeFetch = (input, init) => fetch(input, init);
 
 export interface ProfitTrade {
   netUsd: string;

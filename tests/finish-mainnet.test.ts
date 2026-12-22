@@ -260,6 +260,7 @@ function createFinishFixture(prefix: string, operator: string = FINISH_OPERATOR)
   cpSync('scripts/finish-mainnet.ts', join(root, 'scripts', 'finish-mainnet.ts'));
   cpSync('scripts/keeper-command.ts', join(root, 'scripts', 'keeper-command.ts'));
   cpSync('scripts/keeper-alive.ts', join(root, 'scripts', 'keeper-alive.ts'));
+  cpSync('scripts/stop-old-keeper.mjs', join(root, 'scripts', 'stop-old-keeper.mjs'));
   if (operator !== FINISH_OPERATOR) {
     const planPath = join(root, 'src', 'finish-plan.mjs');
     const planSource = readFileSync(planPath, 'utf8');

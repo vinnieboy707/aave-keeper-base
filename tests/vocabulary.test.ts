@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 const inventory = JSON.parse(readFileSync('data/codebase-inventory-2026-12-21.json', 'utf8')) as {
   vocabulary: Array<{ term: string; evidence: string; plainMeaning: string }>;
 };
-const register = readFileSync('docs/policies/REGISTER.md', 'utf8');
+const register = readFileSync(new URL('../docs/policies/REGISTER.md', import.meta.url), 'utf8');
 
 function rowFor(index: number): { term: string; meaning: string; evidence: string } | undefined {
   const prefix = `| \`vocab-${String(index + 1).padStart(2, '0')}\` |`;
