@@ -1,0 +1,38 @@
+{
+  "readOnly": true,
+  "updatedAt": "2026-12-22 06:50 AM PST",
+  "updatedAtUtc": "2026-12-22T14:50:46.048Z",
+  "samplesTaken": {
+    "ethereum": 10,
+    "base": 10
+  },
+  "bestNetPerChain": {
+    "ethereum": {
+      "netUsd": -4.31224108,
+      "pair": "ethereum:cbETH/WETH 0.01%-0.05%",
+      "direction": "eth-uniswap-v3-cbeth-weth-100->eth-uniswap-v3-cbeth-weth-500",
+      "sizeUsd": 500,
+      "floorUsd": 0.15225095,
+      "block": "26686650",
+      "host": "eth.drpc.org",
+      "readAt": "2026-12-22 06:50 AM PST",
+      "verdict": "DOES NOT CLEAR"
+    },
+    "base": {
+      "netUsd": -2.24386786,
+      "pair": "base:WETH/USDC",
+      "direction": "base-aerodrome-slipstream-weth-usdc-ts100->base-uniswap-v3-weth-usdc-500",
+      "sizeUsd": 500,
+      "floorUsd": 0.01263295,
+      "block": "73802750",
+      "host": "base.drpc.org",
+      "readAt": "2026-12-22 06:48 AM PST",
+      "verdict": "DOES NOT CLEAR"
+    }
+  },
+  "anyRowClears": false,
+  "clearCount": 0,
+  "failedCount": 22,
+  "skippedCount": 60,
+  "clearLines": []
+}

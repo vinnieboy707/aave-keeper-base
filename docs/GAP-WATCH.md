@@ -1,0 +1,189 @@
+# Gap watch — read-only monitor for a clearing eyes gap
+
+[← docs map](INDEX.md)
+
+`npm run gap:watch` measures the eyes scan rows on a fixed interval for
+Ethereum mainnet and Base. It writes every sample row to
+`jobs/gap-watch/samples.jsonl` and the latest state to
+`jobs/gap-watch/last.json`. The moment any row clears its floor it prints a
+`GAP CLEARS` line and exits 0. It never signs, sends or reads a key.
+
+- Rules: `src/gap-watch.ts`
+- Monitor: `scripts/gap-watch.ts` (`npm run gap:watch`)
+- Rule tests: `tests/gap-watch.test.ts` (2 tests)
+- Shared quote path: `createEvmQuoteFn` and `runEyesScan` (no second quote
+  engine)
+
+## 1. Run it
+
+```bash
+npm run gap:watch
+npm run gap:watch -- --chains ethereum,base --max-samples 10
+npm run gap:watch -- --interval-seconds 60 --size-usd 500 --slippage-bps 30
+```
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `--chains` | `ethereum,base` | Comma list of `ethereum` and `base` (`--chain` is an alias) |
+| `--interval-seconds` | `60` | Fixed interval between cycles; the default is 60 seconds |
+| `--max-samples` | `0` (run forever) | Stop after this many samples per chain |
+| `--size-usd` | `500` | Eyes probe size in USD |
+| `--slippage-bps` | `30` | Eyes slippage allowance in basis points |
+| `--out-dir` | `jobs/gap-watch` | Directory for `samples.jsonl` and `last.json` |
+| `--send`, `--live` | refused | Exit 1 with a read-only refusal; nothing is signed or sent |
+
+A sample is one read of every eyes pair on one chain at one pinned block on one
+host. With `--max-samples 10` on two chains it takes 10 samples per chain, so
+last.json reports `samplesTaken: { "ethereum": 10, "base": 10 }`.
+
+## 2. What is written
+
+### `jobs/gap-watch/samples.jsonl`
+
+One JSON line per eyes row per sample. Fields:
+
+- `sample` (1-based per chain), `chain`, `pair`, `direction`, `size` (for
+  example `$500`), `sizeUsd`
+- `status`: `OK`, `FAILED` or `SKIPPED`
+- `verdict`: `CLEARS`, `DOES NOT CLEAR`, `FAILED` or `SKIPPED`
+- `netUsd`, `gasUsd`, `floorUsd`
+- `block`, `host`, `readAt` (California time), `readAtUtc`
+- `reason` on a `FAILED` or `SKIPPED` row
+
+A `FAILED` row has `netUsd: null`, `gasUsd: null` and `floorUsd: null`, plus
+the host and the real reason. It is never written as zero. A `SKIPPED` row is a
+single-venue eyes row (`needs two venues`): it has null numbers, is not a loss,
+is not a failure and is never a clear.
+
+### `jobs/gap-watch/last.json`
+
+Rewritten after every sample (written to a temporary file and renamed):
+
+- `readOnly: true`, `updatedAt`, `updatedAtUtc`
+- `samplesTaken` per chain
+- `bestNetPerChain`: the best measured `OK` row per chain (net USD, pair,
+  direction, size, floor, block, host, read time, verdict) or `null`; FAILED
+  and SKIPPED rows are never candidates
+- `anyRowClears`: true when any collected row clears its floor
+- `clearCount`, `failedCount`, `skippedCount`, `clearLines`
+
+## 3. Clear alert and exit code
+
+A row is a clear only when it is `OK`, has `verdict: CLEARS`, was read at a
+non-empty block, has finite `netUsd` and `floorUsd`, and `netUsd >= floorUsd`.
+A `FAILED` or `SKIPPED` row can never be a clear, even if a broken input gives
+it numbers.
+
+On any clear row the monitor prints one line on stdout that starts with
+`GAP CLEARS`:
+
+```text
+GAP CLEARS chain=<chain> pair=<pair> direction=<direction> size=$<size> netUsd=<net> block=<block> floorUsd=<floor> host=<host> readAt=<California time>
+```
+
+It writes the sample and `last.json` first, then exits with code 0. Rules:
+
+- clear row present: exit 0
+- no clear and any `FAILED` row: exit 1
+- no clear, no `FAILED` row: exit 0
+- no rows: exit 1
+
+## 4. Pacing and host rotation
+
+- Each chain has two recorded public hosts. Ethereum mainnet:
+  `ethereum-rpc.publicnode.com` and `eth.drpc.org`. Base:
+  `base-rpc.publicnode.com` and `base.drpc.org`. No generic `RPC_URL` fallback
+  and no key are used.
+- Hosts rotate between samples per chain. The scheduler will not start a sample
+  on a host until at least 60 seconds have passed since the last sample start on
+  that host. With the default 60-second interval and two rotating hosts, each
+  host is used about every 120 seconds.
+- The first error that looks like HTTP 429, "too many requests", rate limit,
+  request limit or compute units puts that host in a 300-second (5-minute)
+  backoff. The next samples use the other host; if both hosts are unavailable
+  the scheduler waits instead of hitting either host early.
+- Quote calls keep the shared 250 ms pace from `createEvmQuoteFn`.
+- Failed reads are recorded as `FAILED` with the host and reason; a failed
+  sample is not retried on a second host inside the same sample.
+
+## 5. Tests and red then green proof
+
+`tests/gap-watch.test.ts` has two tests:
+
+1. `a FAILED read is never counted as a clear`
+   A FAILED eyes row (even with numbers and a `CLEARS` verdict) converts to
+   `status: FAILED`, `netUsd: null`, `gasUsd: null`, `floorUsd: null`, keeps
+   host and reason, gives no alert line, is not the best net, and the exit code
+   is 1. The rate-limit matcher recognises 429 and does not match a plain revert.
+2. `a clear row prints the alert line and exits 0`
+   An OK eyes row above its floor produces one `GAP CLEARS` line naming chain,
+   pair, direction, size, net USD and block; `last.json` state has
+   `anyRowClears: true`, `clearCount: 1` and that row as best net; the exit code
+   is 0. It also pins that `scripts/gap-watch.ts` reuses `createEvmQuoteFn` and
+   `runEyesScan`, carries no send or sign words, and that `npm run gap:watch`
+   exists.
+
+Proofs at `2026-12-22 06:40 AM PST`, focused test command
+`node --import tsx --test --test-name-pattern "<test name>" tests/gap-watch.test.ts`:
+
+| Rule | Mutation for red copy | Red exit | Restore | Green exit |
+| --- | --- | ---: | --- | ---: |
+| FAILED is never a clear | FAILED conversion forced to `OK`, `CLEARS`, `netUsd: 1` | 1 | copied source back, `cmp` 0 | 0 |
+| Clear alert and exit 0 | clear exit changed from `0` to `1` | 1 | copied source back, `cmp` 0 | 0 |
+
+The focused test names were the exact names above; the red runs failed at the
+`FAILED` status assertion and at the clear exit-code assertion.
+
+## 6. Live run: 10 samples per chain on mainnet and Base
+
+Command: `npm run gap:watch -- --chains ethereum,base --max-samples 10`.
+Started `2026-12-22 06:41:36 AM PST`; the last sample was read at
+`2026-12-22 06:50 AM PST` and `last.json` was written at
+`2026-12-22 06:50:46 AM PST` (`2026-12-22T14:50:46.048Z`). Run exit code: `1`
+(no clear; 22 FAILED rows, see below).
+
+Summary from `jobs/gap-watch/last.json` and the stdout summary line:
+
+- **Samples taken:** `ethereum=10`, `base=10` (20 samples, 160 lines in
+  `jobs/gap-watch/samples.jsonl`: 140 ethereum rows and 20 base rows).
+- **Cleared rows:** `0`. No `GAP CLEARS` line printed.
+- **Best net per chain:**
+  - Ethereum mainnet: `-4.31224108 USD`, pair `ethereum:cbETH/WETH 0.01%-0.05%`,
+    direction `eth-uniswap-v3-cbeth-weth-100->eth-uniswap-v3-cbeth-weth-500`,
+    size `$500`, floor `0.15225095 USD`, verdict `DOES NOT CLEAR`, block
+    `26686650`, host `eth.drpc.org`, read `2026-12-22 06:50 AM PST`.
+  - Base: `-2.24386786 USD`, pair `base:WETH/USDC`, direction
+    `base-aerodrome-slipstream-weth-usdc-ts100->base-uniswap-v3-weth-usdc-500`,
+    size `$500`, floor `0.01263295 USD`, verdict `DOES NOT CLEAR`, block
+    `73802750`, host `base.drpc.org`, read `2026-12-22 06:48 AM PST`.
+- **FAILED rows:** `22` total, all written as `status: FAILED` with the host and
+  reason and `netUsd`, `gasUsd` and `floorUsd` null, never zero:
+  - `20` on Ethereum mainnet: both directions of `ethereum:cbBTC/WETH
+    0.05%-1%` on each of the 10 samples (the recorded 1% pool quote reverts:
+    `leg 1/leg 2 eth-uniswap-v3-cbbtc-weth-10000 FAILED: ... Details: execution
+    reverted: Unexpected error`).
+  - `2` on Base sample 10: both directions of `base:WETH/USDC` on host
+    `base.drpc.org`, with reason `RPC Request failed.` and no block. Base best
+    net stays at the sample 8 read above.
+- **SKIPPED rows:** `60` (the six single-venue Ethereum eyes rows on each of the
+  10 samples), with null numbers, never failed and never a clear.
+- **Hosts and pacing:** each chain used both recorded hosts 5 times each;
+  `ethereum-rpc.publicnode.com` for samples 1, 3, 5, 7, 9 and `eth.drpc.org`
+  for 2, 4, 6, 8, 10; `base-rpc.publicnode.com` for 1, 3, 5, 7, 9 and
+  `base.drpc.org` for 2, 4, 6, 8, 10. The smallest observed gap between two
+  samples on the same host was `118.9` seconds (Base publicnode), above the
+  60-second minimum; the other hosts were about 120 seconds apart. No 429 or
+  rate-limit error was reported on the run.
+- **Blocks:** Ethereum mainnet OK rows read blocks `26686605` to `26686650`;
+  Base OK rows read blocks `73800654` to `73803054`; read window
+  `2026-12-22 06:41 AM PST` to `2026-12-22 06:50 AM PST`.
+
+## 7. Not covered
+
+- `jobs/gap-watch/` is runtime output. A stopped monitor leaves `last.json`
+  stale; the read time in `last.json` and every sample row names the last read.
+- The monitor reads only recorded eyes venues. It does not discover new pools.
+- A quote that reverts on both directions is recorded as `FAILED` on every
+  sample, so mainnet has the known two failed rows of the 1% cbBTC/WETH pool per
+  sample; those rows are not clears.
+- The monitor never signs, sends, approves or moves money.
