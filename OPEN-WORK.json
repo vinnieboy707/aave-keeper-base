@@ -3200,7 +3200,7 @@
       "title": "m281 guard unguarded doc, page and test-reference faults",
       "state": "open",
       "opened": "2026-12-22T13:40:20Z",
-      "next": "Record the fault list and red/green proof in docs/audit/UNGUARDED-FAULTS-2026-12-22.md and changelogs",
+      "next": "Push the three m281 commits and close the item with proof",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -3211,6 +3211,10 @@
         {
           "at": "2026-12-22T13:40:34Z",
           "note": "freebuff: Fixed dead onboarding links, a missing audit-doc reference in a test comment, and seven m167 faults in the maker-sky research doc (wording and 12 true debt values); added four guards in tests/doc-constants.test.ts and updated stats unit declared 2309 to 2313"
+        },
+        {
+          "at": "2026-12-22T13:40:40Z",
+          "note": "freebuff: Wrote docs/audit/UNGUARDED-FAULTS-2026-12-22.md with the fault list, red then green exit codes, the 2026-12-22 05:26:51 PST read time and the faults still unguarded with reasons; added its docs/INDEX.md row and the m281 CHANGELOG entries"
         }
       ],
       "estimateMin": 60,
@@ -3218,8 +3222,8 @@
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T13:40:34Z",
-        "expires": "2026-12-22T17:40:34Z"
+        "at": "2026-12-22T13:40:40Z",
+        "expires": "2026-12-22T17:40:40Z"
       }
     }
   ]

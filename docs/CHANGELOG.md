@@ -9,6 +9,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
 
+## 2026-12-22 - Unguarded doc, page and test-reference faults guarded (m281, spec version 38)
+
+spec-version: 38
+spec-sha256: 2e5ae880b0f2b6357763f28a7016a21f1604797f79df9a8d75cd423ef5686f8e
+
+- **Faults fixed.** From my m276 report and the reports in `docs/audit/`, ten faults in a page, a doc and a test reference had no guarding test: five dead `CLOSURE-2026-12-21.md` links in `docs/onboarding.html` (the file is `docs/audit/CLOSURE-2026-12-21.md`), one link to the old-branch `m266-gap-closure-2026-12-22.md`, a test comment naming the missing `docs/audit/m270-gap-closure-2026-12-22.md`, and seven m167 faults in `docs/research/maker-sky-liquidations-2026-12-19.md` (dusty-vault `bark` wording, `take` chost wording, S8 `bark` attribution, S4 `clip` wording, S6 example, S11 7-of-100 chunk claim, and 12 `Debt (DAI)` rows that printed `Art` alone instead of true debt `Art × rate`). The 12 debt values now match the m167 audit table at block 26,664,899.
+- **Guards.** Four tests in `tests/doc-constants.test.ts`: relative links in the onboarding page resolve; `docs/audit/*.md` paths named in test files exist; the research doc keeps the six corrected wordings; the 12 debt rows keep the true debt values. `npm test` runs them through the existing `tests/*.test.ts` glob. Each fault was put back and proven red exit 1, restored (sha256 equal) and green exit 0: nine focused runs. `data/stats.json` unit declared 2309 -> 2313.
+- **Still unguarded.** Named with reasons in `docs/audit/UNGUARDED-FAULTS-2026-12-22.md`: two references to a companion-repo audit doc, the mainnet code-hash record in `check:stats`, stale rule counts in the dated m254 record, the unconfirmed S11 source register times, and the constructor label underscores in the deploy plan. Read time 2026-12-22 05:26:51 PST. No money path, key, deploy or contract changed.
+
 ## 2026-12-22 - Owner onboarding page restored on the active branch with the Solana card (m278, spec version 38)
 
 spec-version: 38
