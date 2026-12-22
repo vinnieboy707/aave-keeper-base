@@ -130,7 +130,6 @@
       "dir": "tests",
       "files": 208,
       "declared": 2328,
->>>>>>> 79b676e (fix(m281): fix UniversalExecutor deploy command docs and stale counts, add four more guards)
       "source": "node --import tsx --test tests/*.test.ts"
     },
     "brain": {

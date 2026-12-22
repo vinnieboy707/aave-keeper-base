@@ -2470,6 +2470,10 @@
         {
           "at": "2026-12-22T14:27:20Z",
           "note": "freebuff: Recorded second-pass m281 fault list (UniversalExecutor deploy command, UNIVERSAL-CONTRACT counts, deploy plan Step 1 names, check-runbook-sources refusal test) with red exit 1 then green exit 0 proofs and refreshed read time 2026-12-22 06:02:53 PST"
+        },
+        {
+          "at": "2026-12-22T14:36:57Z",
+          "note": "freebuff: Fix data/stats.json conflict markers left by the m288 rebase; keep unit declared 2321 (2317 from m288 plus 4 m281 tests)"
         }
       ],
       "estimateMin": 60,
