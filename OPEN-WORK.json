@@ -1815,6 +1815,24 @@
       "proof": "generated map and page regenerated with the repo sync command"
     },
     {
+      "id": "complete-onboarding-page-with-every-chenzo-block",
+      "title": "Complete onboarding page with every Chenzo-blocked audit row (m272)",
+      "state": "done",
+      "opened": "2026-12-22T10:15:26Z",
+      "next": "No further action in m272; m273 can take the next non-Chenzo gap batch",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T10:26:17Z",
+          "note": "freebuff: Updated docs/onboarding.html to 24 cards: added arbiscan-verify (explorers-0004) and keeper-webhook (apis-0040), mapped all 18 Chenzo-only open rows, 10 RouteExecutor cluster rows and 8 fork-test rows with data-gaps and visible audit-row lines, embedded the audit snapshot with 52 of 103 open and 24 owner tasks, and used the exact repo-read secret names and aliases. Extended tests/phone-steps-fixes.test.ts with an audit-sync guard and a repo-read secret-name guard; proved red then green."
+        }
+      ],
+      "estimateMin": 90,
+      "closed": "2026-12-22T10:26:17Z",
+      "proof": "onboarding page holds 24 cards covering 36 blocked audit rows; snapshot matches data/codebase-inventory-2026-12-21.json (52 of 103 open); tests 2141 pass and verify exit 0"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

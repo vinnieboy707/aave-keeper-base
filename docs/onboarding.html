@@ -203,6 +203,20 @@
     font-size: 0.9rem;
   }
   .links a { font-weight: 600; }
+  .gap-ref {
+    margin: 4px 0 6px;
+    color: var(--muted);
+    font-size: 0.84rem;
+  }
+  .gap-ref code { color: var(--ink); }
+  .audit-line {
+    margin: 0 0 12px;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    font-size: 0.95rem;
+  }
   .done-when {
     margin: 8px 0 6px;
     padding: 7px 10px;
@@ -252,11 +266,12 @@
   <header>
     <h1>Owner onboarding: the tasks only you can do</h1>
     <p class="lead">This page lists the open work that needs Chenzo: his keys, his money, his accounts and his decisions. Each card says why it matters, which device it is for, the exact line to copy where a line helps, and how to know it is done. Tick a card when it is done. The ticks stay in this browser only. This page is a local file: it makes no network calls, reads no secrets, and stores no secret values.</p>
+    <p class="audit-line" id="audit-summary">Audit snapshot from <a href="../data/codebase-inventory-2026-12-21.json">data/codebase-inventory-2026-12-21.json</a>: <strong id="audit-counts">52 of 103</strong> gaps open (<strong id="audit-blocked">36</strong> blocked on Chenzo) &middot; <strong id="owner-task-count">24</strong> owner tasks on this page. The snapshot is embedded because this local page cannot fetch files; the guard test fails if the snapshot or the counts drift from the inventory file.</p>
   </header>
 
   <div class="progress-wrap">
     <div class="progress-line">
-      <span id="progress-count" aria-live="polite">0 of 22 done</span>
+      <span id="progress-count" aria-live="polite">0 of 24 done</span>
       <span id="progress-note">Ticks save in this browser</span>
     </div>
     <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
@@ -276,23 +291,24 @@
       <p>Names only. Never paste a secret value into this page, a chat, a command line or a tracked file. Save values in Settings &rarr; Project secrets, the Cloudflare or Supabase dashboard, or the phone secret file at a hidden prompt. Secret names come from <a href="KEYS.md">docs/KEYS.md</a>, <a href="../.env.example">.env.example</a> and <a href="CLOUDFLARE.md">docs/CLOUDFLARE.md</a>.</p>
     </div>
 
-    <article class="card" data-card="load-signer">
+    <article class="card" data-card="load-signer" data-gaps="workflows-0484">
       <div class="card-top">
         <h3>Load the keeper signer key and start the keeper live</h3>
         <span class="badge device-badge" data-device="PHONE">PHONE</span>
       </div>
       <p class="why"><strong>Why:</strong> the keeper has no signer yet, so it cannot trade. This one phone line asks for the operator private key for <code>0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f</code> at a hidden prompt, checks the funding target, asks for the relay keeper token (<code>KEEPER_TOKEN</code>, saved as <code>KEEPER_WEBHOOK_TOKEN</code> beside <code>KEEPER_WEBHOOK_URL</code>), passes the 40 readiness checks and starts the keeper in live mode.</p>
       <p class="unlocks"><strong>What it unlocks:</strong> the live keeper can see a liquidation and send the first transaction. The operator wallet already holds 0.00688 ETH, above the 0.005 ETH floor, so the owner needs to send 0 ETH today.</p>
-      <p class="links">Key name on the owner list: <code>OPERATER_OF_KEEPER_PRIVATE_KEY</code> (the keeper reads it as <code>PRIVATE_KEY</code> in <code>~/.config/aave-keeper/secrets.env</code>). Full steps: <a href="PHONE-COMPLETE-STEPS.md">PHONE-COMPLETE-STEPS.md</a>. Offline copy: <a href="phone-finish.html">phone-finish.html</a>.</p>
+      <p class="links">Owner secret-document label: <code>OPERATER_OF_KEEPER_PRIVATE_KEY</code> (not a repo env name; the repo reads <code>PRIVATE_KEY</code> in <code>~/.config/aave-keeper/secrets.env</code>, or a keystore through <code>KEYSTORE_FILE</code> and <code>KEYSTORE_PASSWORD_FILE</code>). Full steps: <a href="PHONE-COMPLETE-STEPS.md">PHONE-COMPLETE-STEPS.md</a>. Offline copy: <a href="phone-finish.html">phone-finish.html</a>.</p>
       <div class="command-row">
         <code class="command" id="cmd-load-signer">cd "$HOME/aave-keeper-base" &amp;&amp; git pull --ff-only &amp;&amp; LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh &amp;&amp; npm run keeper:alive</code>
         <button type="button" class="copy" data-copy="cmd-load-signer" aria-label="Copy the phone finish command">Copy</button>
       </div>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>workflows-0484</code></p>
       <p class="done-when"><strong>Done when:</strong> the last lines show <code>READINESS: PASS 40/40</code> and <code>result : ALIVE</code>, and <code>keeper status</code> shows the keeper is UP.</p>
       <label class="tick"><input type="checkbox" data-tick="load-signer"> I did this</label>
     </article>
 
-    <article class="card" data-card="etherscan-key">
+    <article class="card" data-card="etherscan-key" data-gaps="explorers-0002">
       <div class="card-top">
         <h3>Add ETHERSCAN_API_KEY and verify the mainnet contract source</h3>
         <span class="badge device-badge" data-device="LAPTOP">LAPTOP</span>
@@ -304,75 +320,115 @@
         <code class="command" id="cmd-etherscan-key">cd "$HOME/aave-keeper-base" &amp;&amp; npm run keys:check &amp;&amp; npm run verify:contract</code>
         <button type="button" class="copy" data-copy="cmd-etherscan-key" aria-label="Copy the Etherscan check and verify command">Copy</button>
       </div>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>explorers-0002</code></p>
       <p class="done-when"><strong>Done when:</strong> <code>keys:check</code> passes and the contract page on Etherscan shows the source as verified.</p>
       <label class="tick"><input type="checkbox" data-tick="etherscan-key"> I did this</label>
     </article>
 
-    <article class="card" data-card="supabase-secrets">
+    <article class="card" data-card="arbiscan-verify" data-gaps="explorers-0004">
+      <div class="card-top">
+        <h3>Run the Arbitrum verify command once the RouteExecutor source matches (Arbiscan)</h3>
+        <span class="badge device-badge" data-device="LAPTOP">LAPTOP</span>
+      </div>
+      <p class="why"><strong>Why:</strong> the Arbitrum One RouteExecutor at <code>0x31837899Aa8e17a5EF802A17e86149216545D076</code> has no verified source, and the live bytecode (13,436 bytes) does not match the repo source (23,442 bytes). The recorded forge verify command needs <code>ETHERSCAN_API_KEY</code> (one Etherscan V2 key covers chain 42161). <strong>Do not run it yet:</strong> the verifier would reject a mismatched source. First decide and complete the RouteExecutor source recovery or retirement on the RouteExecutor card, then run this exact command.</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> the Arbitrum explorer shows the contract source and the explorers-0004 gap closes.</p>
+      <p class="links">Guide: <a href="audit/contract-verify-plan-2026-12-20.md">docs/audit/contract-verify-plan-2026-12-20.md</a> (section 4.2), <a href="audit/contract-audit-2026-12-20.md">docs/audit/contract-audit-2026-12-20.md</a> and <a href="KEYS.md">docs/KEYS.md</a>.</p>
+      <div class="command-row">
+        <code class="command" id="cmd-arbiscan-verify">cd "$HOME/aave-keeper-base" &amp;&amp; forge verify-contract --chain 42161 --verifier etherscan --etherscan-api-key "$ETHERSCAN_API_KEY" --compiler-version 0.8.26 --optimizer-runs 200 --evm-version cancun --constructor-args 0x000000000000000000000000794a61358d6845594f94dc1db02a252b5b4814ad000000000000000000000000ba12222222228d8ba445958a75a0704d566bf2c80000000000000000000000006c247b1f6182318877311737bac0844baa518f5e000000000000000000000000360e68faccca8ca495c1b759fd9eee466db9fb32 0x31837899Aa8e17a5EF802A17e86149216545D076 contracts/FlashLiquidator.sol:RouteExecutor</code>
+        <button type="button" class="copy" data-copy="cmd-arbiscan-verify" aria-label="Copy the Arbitrum verify command">Copy</button>
+      </div>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>explorers-0004</code></p>
+      <p class="done-when"><strong>Done when:</strong> the Arbiscan page for <code>0x31837899Aa8e17a5EF802A17e86149216545D076</code> shows verified source (or the RouteExecutor decision retires it and the row closes).</p>
+      <label class="tick"><input type="checkbox" data-tick="arbiscan-verify"> I did this</label>
+    </article>
+
+    <article class="card" data-card="supabase-secrets" data-gaps="apis-0037 workflows-0510">
       <div class="card-top">
         <h3>Add the Supabase URL, service key and access token</h3>
         <span class="badge device-badge" data-device="LAPTOP">LAPTOP</span>
       </div>
-      <p class="why"><strong>Why:</strong> the shared log, the fee ledger and the queue check need the database. Save <code>SUPABASE_URL</code> and <code>SUPABASE_SERVICE_ROLE_KEY</code> (or <code>SUPABASE_SECRET_KEY</code>) in Settings &rarr; Project secrets. Save <code>SUPABASE_ACCESS_TOKEN</code> for the phone SQL command that applies the database files.</p>
+      <p class="why"><strong>Why:</strong> the shared log, the fee ledger and the queue check need the database. Save the URL as <code>SUPABASE_URL</code> (alias <code>NEXT_PUBLIC_SUPABASE_URL</code> is also read) and a key as <code>SUPABASE_SERVICE_ROLE_KEY</code> (aliases <code>SUPABASE_SECRET_KEY</code>, <code>SUPABASE_SERVICE_KEY</code> and <code>SUPABASE_KEY</code> are also read) in Settings &rarr; Project secrets. Save <code>SUPABASE_ACCESS_TOKEN</code> for the phone SQL command that applies the database files.</p>
       <p class="unlocks"><strong>What it unlocks:</strong> the queue floor check passes, keeper events reach the shared log, and fee rows can be written after a trade. Project: <a href="https://supabase.com/dashboard/project/cgahfflzotplqsanetbb" rel="noopener noreferrer">cgahfflzotplqsanetbb</a>.</p>
       <p class="links">Guide: <a href="../.env.example">.env.example</a>, <a href="PHONE-LINES.md">docs/PHONE-LINES.md</a> and <a href="CLOSURE-2026-12-21.md">docs/audit/CLOSURE-2026-12-21.md</a>.</p>
       <div class="command-row">
         <code class="command" id="cmd-supabase-secrets">cd "$HOME/aave-keeper-base" &amp;&amp; npm run check:queue-floor</code>
         <button type="button" class="copy" data-copy="cmd-supabase-secrets" aria-label="Copy the queue floor check command">Copy</button>
       </div>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>apis-0037</code>, <code>workflows-0510</code></p>
       <p class="done-when"><strong>Done when:</strong> <code>npm run check:queue-floor</code> exits 0 with no missing Supabase name.</p>
       <label class="tick"><input type="checkbox" data-tick="supabase-secrets"> I did this</label>
     </article>
 
-    <article class="card" data-card="cloudflare-secrets">
+    <article class="card" data-card="keeper-webhook" data-gaps="apis-0040">
+      <div class="card-top">
+        <h3>Set the keeper webhook URL and token on the phone</h3>
+        <span class="badge device-badge" data-device="PHONE">PHONE</span>
+      </div>
+      <p class="why"><strong>Why:</strong> the keeper posts halt and failed-send alerts to the relay at <code>https://honeycomb-relay.chronos707.workers.dev/keeper</code>. The repo reads <code>KEEPER_WEBHOOK_URL</code> and <code>KEEPER_WEBHOOK_TOKEN</code> together; a half-set pair is refused at startup. The token value is the same as the relay Worker secret <code>KEEPER_TOKEN</code>. The phone finish command writes both names to <code>~/.config/aave-keeper/secrets.env</code> at mode 600 from hidden prompts; values are never printed.</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> halt and failed-send alerts reach the phone through the relay, and the webhook readiness line stops warning.</p>
+      <p class="links">Guide: <a href="WEBHOOKS.md">docs/WEBHOOKS.md</a>, <a href="READINESS-BLOCKERS.md">docs/READINESS-BLOCKERS.md</a> and <a href="KEYS.md">docs/KEYS.md</a>.</p>
+      <div class="command-row">
+        <code class="command" id="cmd-keeper-webhook">cd "$HOME/aave-keeper-base" &amp;&amp; npm run preflight</code>
+        <button type="button" class="copy" data-copy="cmd-keeper-webhook" aria-label="Copy the keeper preflight command">Copy</button>
+      </div>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>apis-0040</code></p>
+      <p class="done-when"><strong>Done when:</strong> <code>npm run preflight</code> prints no <code>WARN keeper webhook</code> line, and <code>npm run gate:100</code> shows the webhook env pair as present (values not printed).</p>
+      <label class="tick"><input type="checkbox" data-tick="keeper-webhook"> I did this</label>
+    </article>
+
+    <article class="card" data-card="cloudflare-secrets" data-gaps="apis-0042">
       <div class="card-top">
         <h3>Save the Cloudflare and relay project secrets</h3>
         <span class="badge device-badge" data-device="WEB">WEB</span>
       </div>
-      <p class="why"><strong>Why:</strong> the relay and the Cloud Brain deploy read these names. Save in Settings &rarr; Project secrets: <code>CLOUDFLARE_API_TOKEN</code>, <code>CLOUDFLARE_ACC_ID</code>, <code>RELAY_TOKEN</code> and <code>KEEPER_TOKEN</code>. The relay Worker env also needs <code>SUPABASE_URL</code> and a Supabase service key.</p>
+      <p class="why"><strong>Why:</strong> the relay and the Cloud Brain deploy read these names. Save in Settings &rarr; Project secrets: <code>CLOUDFLARE_API_TOKEN</code> (the name the repo deploy code reads for the Cloudflare API token), <code>CLOUDFLARE_ACC_ID</code>, <code>RELAY_TOKEN</code> and <code>KEEPER_TOKEN</code>. The relay Worker env also needs <code>SUPABASE_URL</code> (or <code>NEXT_PUBLIC_SUPABASE_URL</code>) and a Supabase service key (<code>SUPABASE_SERVICE_ROLE_KEY</code> or <code>SUPABASE_SECRET_KEY</code>).</p>
       <p class="unlocks"><strong>What it unlocks:</strong> the checked Cloud Brain deploy can run, and the relay <code>/errors</code> route can be deployed and called with <code>RELAY_TOKEN</code>.</p>
       <p class="links">Guide: <a href="CLOUDFLARE.md">docs/CLOUDFLARE.md</a> and <a href="ERROR-LADDERS.md">docs/ERROR-LADDERS.md</a>. Dashboard: <a href="https://dash.cloudflare.com/" rel="noopener noreferrer">dash.cloudflare.com</a>.</p>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>apis-0042</code></p>
       <p class="done-when"><strong>Done when:</strong> all four names are saved in Settings &rarr; Project secrets and the relay Worker env shows them present (values are never shown here).</p>
       <label class="tick"><input type="checkbox" data-tick="cloudflare-secrets"> I did this</label>
     </article>
 
-    <article class="card" data-card="brain-secrets">
+    <article class="card" data-card="brain-secrets" data-gaps="apis-0041 apis-0051 ai-components-0555">
       <div class="card-top">
         <h3>Save the Cloud Brain Worker secrets</h3>
         <span class="badge device-badge" data-device="WEB">WEB</span>
       </div>
-      <p class="why"><strong>Why:</strong> Cloud Brain is built and tested but cannot start without its keys. Add these Worker secrets: <code>BRAIN_TOKEN</code>, <code>GEMINI_API_KEY</code>, <code>GITHUB_TOKEN</code>, <code>SUPABASE_SERVICE_ROLE_KEY</code>, <code>ONEINCH_API</code>, <code>UNISWAP_API_KEY</code>, <code>ARB_ONE_RPC</code>, <code>SOL_RPC</code>, <code>NODECLOUD_STAT_API</code>, <code>NODECLOUD_KEYS_API</code>, <code>NODECORE_API</code>. Optional: <code>OPENROUTER_API_KEY</code>, and a watch source in <code>WATCH_SOURCE_URL</code> or <code>WATCH_ACCOUNTS</code>.</p>
+      <p class="why"><strong>Why:</strong> Cloud Brain is built and tested but cannot start without its keys. Add these Worker secrets: <code>BRAIN_TOKEN</code>, <code>GEMINI_API_KEY</code> (the only model key the repo reads for Gemini; <code>GEMINI_MODEL</code> is optional), <code>GITHUB_TOKEN</code>, <code>SUPABASE_URL</code> (or <code>NEXT_PUBLIC_SUPABASE_URL</code>), <code>SUPABASE_SERVICE_ROLE_KEY</code> (or <code>SUPABASE_SECRET_KEY</code>, <code>SUPABASE_SERVICE_KEY</code>, <code>SUPABASE_KEY</code>), <code>ONEINCH_API</code>, <code>UNISWAP_API_KEY</code>, <code>ARB_ONE_RPC</code>, <code>SOL_RPC</code>, <code>NODECLOUD_STAT_API</code>, <code>NODECLOUD_KEYS_API</code>, <code>NODECORE_API</code>. Optional: <code>OPENROUTER_API_KEY</code>, and a watch source in <code>WATCH_SOURCE_URL</code> or <code>WATCH_ACCOUNTS</code>.</p>
       <p class="unlocks"><strong>What it unlocks:</strong> the Cloud Brain status page, MCP tools, memory writes and read-only provider checks can serve, and the self-heal writer has its keys.</p>
       <p class="links">Guide: <a href="CLOUDFLARE.md">docs/CLOUDFLARE.md</a> and <a href="../cloud-brain/DEPLOY.md">cloud-brain/DEPLOY.md</a>.</p>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>apis-0041</code>, <code>apis-0051</code>, <code>ai-components-0555</code></p>
       <p class="done-when"><strong>Done when:</strong> <code>npm run brain:preflight</code> lists no missing Worker secret name.</p>
       <label class="tick"><input type="checkbox" data-tick="brain-secrets"> I did this</label>
     </article>
 
-    <article class="card" data-card="fork-rpc">
+    <article class="card" data-card="fork-rpc" data-gaps="tests-0725 tests-0726 tests-0727 tests-0728 tests-0729 tests-0730 tests-0731 tests-0732">
       <div class="card-top">
-        <h3>Add the three fork RPC URLs for the fork tests</h3>
+        <h3>Add FORK_RPC_URL (Base archive) and the per-chain fork RPC URLs</h3>
         <span class="badge device-badge" data-device="LAPTOP">LAPTOP</span>
       </div>
-      <p class="why"><strong>Why:</strong> the full fork suite needs an archive RPC for each chain. Save <code>FORK_RPC_URL_MAINNET</code>, <code>FORK_RPC_URL_BASE</code> and <code>FORK_RPC_URL_ARBITRUM</code> in Settings &rarr; Project secrets.</p>
+      <p class="why"><strong>Why:</strong> the eight fork test rows read <code>FORK_RPC_URL</code>, and the Base fork suite needs it to be a Base archive RPC URL. The UniversalExecutor fork proof also reads <code>FORK_RPC_URL_MAINNET</code>, <code>FORK_RPC_URL_BASE</code> and <code>FORK_RPC_URL_ARBITRUM</code>. The mainnet rehearsal command in <code>npm run test:fork</code> reads <code>MAINNET_FORK_RPC_URL</code>. Save the URLs you have in Settings &rarr; Project secrets; <code>FORK_RPC_URL</code> alone unlocks the Base fork rows.</p>
       <p class="unlocks"><strong>What it unlocks:</strong> the full fork tests run on mainnet, Base and Arbitrum One instead of skipping, and the UniversalExecutor fork proof can be rerun.</p>
       <p class="links">Guide: <a href="UNIVERSAL-EXECUTOR.md">docs/UNIVERSAL-EXECUTOR.md</a> and <a href="CLOSURE-2026-12-21.md">docs/audit/CLOSURE-2026-12-21.md</a>.</p>
       <div class="command-row">
         <code class="command" id="cmd-fork-rpc">cd "$HOME/aave-keeper-base" &amp;&amp; npm run test:fork</code>
         <button type="button" class="copy" data-copy="cmd-fork-rpc" aria-label="Copy the fork test command">Copy</button>
       </div>
-      <p class="done-when"><strong>Done when:</strong> the fork command runs the mainnet, Base and Arbitrum cases and exits 0.</p>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>tests-0725</code>, <code>tests-0726</code>, <code>tests-0727</code>, <code>tests-0728</code>, <code>tests-0729</code>, <code>tests-0730</code>, <code>tests-0731</code>, <code>tests-0732</code></p>
+      <p class="done-when"><strong>Done when:</strong> with <code>FORK_RPC_URL</code> set to a Base archive RPC, <code>npm run test:fork</code> runs the Base fork rows and exits 0; with the per-chain URLs set, the UniversalExecutor fork suite runs instead of skipping.</p>
       <label class="tick"><input type="checkbox" data-tick="fork-rpc"> I did this</label>
     </article>
 
-    <article class="card" data-card="github-actions">
+    <article class="card" data-card="github-actions" data-gaps="apis-0053 workflows-0511 workflows-0512 workflows-0513 ai-components-0559">
       <div class="card-top">
         <h3>Unblock GitHub Actions for CI</h3>
         <span class="badge device-badge" data-device="WEB">WEB</span>
       </div>
-      <p class="why"><strong>Why:</strong> every workflow run fails before its first step because the account is locked for billing. Either clear the billing lock in GitHub, or add a self-hosted runner and name it in the project secret <code>CI_RUNNER</code>. <code>GITHUB_TOKEN</code> also belongs in the Cloud Brain secrets.</p>
-      <p class="unlocks"><strong>What it unlocks:</strong> push and pull-request checks run, and the self-heal and deploy workflows can start.</p>
+      <p class="why"><strong>Why:</strong> every workflow run fails before its first step because the account is locked for billing. Either clear the billing lock in GitHub, or add a self-hosted runner and name it in the project secret <code>CI_RUNNER</code>. <code>GITHUB_TOKEN</code> also belongs in the Cloud Brain secrets. This one fix unblocks the CI, verify, deploy and self-heal workflows (rows apis-0053, workflows-0511, workflows-0512, workflows-0513 and ai-components-0559).</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> push and pull-request checks run, the verify, deploy and self-heal workflows start, and failed runs can be retried.</p>
       <p class="links">Billing: <a href="https://github.com/settings/billing" rel="noopener noreferrer">github.com/settings/billing</a>. Guide: <a href="CI.md">docs/CI.md</a> and <a href="READINESS.md">READINESS.md</a>.</p>
-      <p class="done-when"><strong>Done when:</strong> the next <code>verify</code> workflow run on the repo reaches its steps and finishes, or <code>CI_RUNNER</code> is set and a run uses it.</p>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>apis-0053</code>, <code>workflows-0511</code>, <code>workflows-0512</code>, <code>workflows-0513</code>, <code>ai-components-0559</code></p>
+      <p class="done-when"><strong>Done when:</strong> the next verify or deploy workflow run on the repo reaches its steps and finishes, or <code>CI_RUNNER</code> is set and a run uses it.</p>
       <label class="tick"><input type="checkbox" data-tick="github-actions"> I did this</label>
     </article>
   </section>
@@ -400,7 +456,7 @@
       <label class="tick"><input type="checkbox" data-tick="save-owner-keystore"> I did this</label>
     </article>
 
-    <article class="card" data-card="set-path-allowed">
+    <article class="card" data-card="set-path-allowed" data-gaps="workflows-0487">
       <div class="card-top">
         <h3>Allow every swap path as the owner (setPathAllowed)</h3>
         <span class="badge device-badge" data-device="PHONE">PHONE</span>
@@ -412,6 +468,7 @@
         <code class="command" id="cmd-set-path-allowed">cd "$HOME/aave-keeper-base" &amp;&amp; keeper allow-paths</code>
         <button type="button" class="copy" data-copy="cmd-set-path-allowed" aria-label="Copy the owner allow paths command">Copy</button>
       </div>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>workflows-0487</code></p>
       <p class="done-when"><strong>Done when:</strong> the read-back at the end of the run shows every mainnet path allowed (and the Base 0.05% path if Base is used).</p>
       <label class="tick"><input type="checkbox" data-tick="set-path-allowed"> I did this</label>
     </article>
@@ -432,15 +489,16 @@
       <label class="tick"><input type="checkbox" data-tick="set-min-profit-bps"> I did this</label>
     </article>
 
-    <article class="card" data-card="new-contract-deploy-yes">
+    <article class="card" data-card="new-contract-deploy-yes" data-gaps="workflows-0486 modules-0367 vocabulary-0794 documentation-0059 documentation-0060 modules-0270 modules-0381 modules-0382 modules-0409 modules-0454">
       <div class="card-top">
-        <h3>Say yes or no to the new contract deploy and keep the owner key ready</h3>
+        <h3>Decide the RouteExecutor source and the UniversalExecutor deploy, and keep the owner key ready</h3>
         <span class="badge device-badge" data-device="WEB">WEB</span>
       </div>
-      <p class="why"><strong>Why:</strong> <code>UniversalExecutor</code> is written and fork-tested on three chains but not deployed. A deploy needs your yes, a funded deploy key outside this repo, and your owner key for the setup calls <code>setLender</code>, <code>setAllowedCall</code> and <code>setMaxLoan</code>. The owner is set in the constructor as the cold owner, so the deploy key never becomes the owner.</p>
-      <p class="unlocks"><strong>What it unlocks:</strong> a yes unlocks the deploy card in Section 3 and one entry point for lender choice, Aave liquidation, swap and arbitrage legs. A no leaves the live mainnet FlashLiquidator as the only send target.</p>
+      <p class="why"><strong>Why:</strong> <code>UniversalExecutor</code> is written and fork-tested on three chains but not deployed. A deploy needs your yes, a funded deploy key outside this repo, and your owner key for the setup calls <code>setLender</code>, <code>setAllowedCall</code> and <code>setMaxLoan</code>. The owner is set in the constructor as the cold owner, so the deploy key never becomes the owner. Separately, the Arbitrum One RouteExecutor at <code>0x31837899Aa8e17a5EF802A17e86149216545D076</code> has unverified source that does not match the repo build (live 13,436 bytes, repo 23,442 bytes): decide to verify it (only if a matching source is recovered) or recover the live source, or retire it. These decisions cover the RouteExecutor cluster rows workflows-0486, modules-0367, vocabulary-0794, documentation-0059, documentation-0060, modules-0270, modules-0381, modules-0382, modules-0409 and modules-0454.</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> a yes unlocks the deploy card in Section 3 and one entry point for lender choice, Aave liquidation, swap and arbitrage legs. A no leaves the live mainnet FlashLiquidator as the only send target. The RouteExecutor decision closes or narrows the Arbitrum, config, docs and live-send rows in that cluster.</p>
       <p class="links">Guide: <a href="UNIVERSAL-EXECUTOR.md">docs/UNIVERSAL-EXECUTOR.md</a> and <a href="CLOSURE-2026-12-21.md">docs/audit/CLOSURE-2026-12-21.md</a>.</p>
-      <p class="done-when"><strong>Done when:</strong> your yes or no is written in the work record, and if yes the owner keystore is on the phone for the setup calls.</p>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>workflows-0486</code>, <code>modules-0367</code>, <code>vocabulary-0794</code>, <code>documentation-0059</code>, <code>documentation-0060</code>, <code>modules-0270</code>, <code>modules-0381</code>, <code>modules-0382</code>, <code>modules-0409</code>, <code>modules-0454</code></p>
+      <p class="done-when"><strong>Done when:</strong> your yes or no to the deploy and your verify, recover or retire choice for the Arbitrum RouteExecutor are written in the work record, and if the deploy is yes the owner keystore is on the phone for the setup calls.</p>
       <label class="tick"><input type="checkbox" data-tick="new-contract-deploy-yes"> I did this</label>
     </article>
   </section>
@@ -452,7 +510,7 @@
       <p>One deploy at a time, only after the secrets above are in. No deploy moves money by itself, except the FlashLiquidator deploy gate which refuses a short balance. Sources: <a href="CLOUDFLARE.md">docs/CLOUDFLARE.md</a>, <a href="ERROR-LADDERS.md">docs/ERROR-LADDERS.md</a> and <a href="UNIVERSAL-EXECUTOR.md">docs/UNIVERSAL-EXECUTOR.md</a>.</p>
     </div>
 
-    <article class="card" data-card="brain-memory-table">
+    <article class="card" data-card="brain-memory-table" data-gaps="error-logs-and-logs-0532 apis-0041">
       <div class="card-top">
         <h3>Create the public.brain_memory table in Supabase</h3>
         <span class="badge device-badge" data-device="WEB">WEB</span>
@@ -460,11 +518,12 @@
       <p class="why"><strong>Why:</strong> Cloud Brain stores its shared memory in <code>public.brain_memory</code>. The table does not exist yet. Run the SQL file in the Supabase SQL editor for project <code>cgahfflzotplqsanetbb</code>.</p>
       <p class="unlocks"><strong>What it unlocks:</strong> Cloud Brain memory reads and writes work, and the Cloud Brain deploy preflight passes.</p>
       <p class="links">SQL file: <a href="../cloud-brain/schema/brain_memory.sql">cloud-brain/schema/brain_memory.sql</a>. Guide: <a href="../cloud-brain/DEPLOY.md">cloud-brain/DEPLOY.md</a>. Supabase: <a href="https://supabase.com/dashboard/project/cgahfflzotplqsanetbb/sql" rel="noopener noreferrer">SQL editor</a>.</p>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>error-logs-and-logs-0532</code>, <code>apis-0041</code></p>
       <p class="done-when"><strong>Done when:</strong> <code>npm run brain:preflight</code> reports the memory table present and not missing.</p>
       <label class="tick"><input type="checkbox" data-tick="brain-memory-table"> I did this</label>
     </article>
 
-    <article class="card" data-card="deploy-cloud-brain">
+    <article class="card" data-card="deploy-cloud-brain" data-gaps="apis-0041 apis-0042 ai-components-0551">
       <div class="card-top">
         <h3>Deploy the Cloud Brain Worker</h3>
         <span class="badge device-badge" data-device="LAPTOP">LAPTOP</span>
@@ -476,6 +535,7 @@
         <code class="command" id="cmd-deploy-cloud-brain">cd "$HOME/aave-keeper-base" &amp;&amp; npm run brain:preflight &amp;&amp; npm run brain:deploy</code>
         <button type="button" class="copy" data-copy="cmd-deploy-cloud-brain" aria-label="Copy the Cloud Brain preflight and deploy command">Copy</button>
       </div>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>apis-0041</code>, <code>apis-0042</code>, <code>ai-components-0551</code></p>
       <p class="done-when"><strong>Done when:</strong> the deploy reports the Worker live and <code>/api/status</code> answers 200 with the provider names showing <code>set: true</code> for the keys you saved.</p>
       <label class="tick"><input type="checkbox" data-tick="deploy-cloud-brain"> I did this</label>
     </article>
@@ -492,7 +552,7 @@
       <label class="tick"><input type="checkbox" data-tick="deploy-relay-errors"> I did this</label>
     </article>
 
-    <article class="card" data-card="deploy-universal">
+    <article class="card" data-card="deploy-universal" data-gaps="workflows-0486 modules-0367 vocabulary-0794 documentation-0059 documentation-0060 modules-0270 modules-0381 modules-0382 modules-0409 modules-0454">
       <div class="card-top">
         <h3>Deploy UniversalExecutor, verify it, and make the owner setup calls</h3>
         <span class="badge device-badge" data-device="LAPTOP">LAPTOP</span>
@@ -504,6 +564,7 @@
         <code class="command" id="cmd-deploy-universal">cd "$HOME/aave-keeper-base" &amp;&amp; CHAIN_ID=1 npm run deploy:universal -- --confirm</code>
         <button type="button" class="copy" data-copy="cmd-deploy-universal" aria-label="Copy the UniversalExecutor deploy command">Copy</button>
       </div>
+      <p class="gap-ref"><strong>Audit rows:</strong> <code>workflows-0486</code>, <code>modules-0367</code>, <code>vocabulary-0794</code>, <code>documentation-0059</code>, <code>documentation-0060</code>, <code>modules-0270</code>, <code>modules-0381</code>, <code>modules-0382</code>, <code>modules-0409</code>, <code>modules-0454</code></p>
       <p class="done-when"><strong>Done when:</strong> the contract is verified on chain 1, 8453 and 42161, and the owner setup calls are confirmed. The deploy refuses without <code>--confirm</code> and sends nothing in preflight.</p>
       <label class="tick"><input type="checkbox" data-tick="deploy-universal"> I did this</label>
     </article>
@@ -605,6 +666,7 @@
   <p class="small">Read the full sources: <a href="READINESS-BLOCKERS.md">docs/READINESS-BLOCKERS.md</a>, <a href="CLOSURE-2026-12-21.md">docs/audit/CLOSURE-2026-12-21.md</a>, <a href="m266-gap-closure-2026-12-22.md">docs/audit/m266-gap-closure-2026-12-22.md</a>, <a href="PHONE-COMPLETE-STEPS.md">docs/PHONE-COMPLETE-STEPS.md</a> and <a href="KEYS.md">docs/KEYS.md</a>.</p>
   <footer>Offline page. No network calls, no analytics, no secret values. Built for Chenzo from the tracked repo sources on 2026-12-22.</footer>
 </main>
+<script type="application/json" id="audit-snapshot">{"source":"data/codebase-inventory-2026-12-21.json","auditFile":"docs/audit/CODEBASE-INVENTORY-2026-12-21.md","generatedFor":"m272","open":52,"total":103,"blocked":36,"ownerTasks":24,"rows":[{"rank":1,"id":"workflows-0484","status":"MISCONFIGURED","chenzoOnly":true,"cards":["load-signer"]},{"rank":2,"id":"workflows-0487","status":"MISCONFIGURED","chenzoOnly":true,"cards":["set-path-allowed"]},{"rank":3,"id":"workflows-0486","status":"MISSING","chenzoOnly":false,"cards":["new-contract-deploy-yes","deploy-universal"]},{"rank":4,"id":"modules-0367","status":"MISCONFIGURED","chenzoOnly":false,"cards":["new-contract-deploy-yes","deploy-universal"]},{"rank":5,"id":"explorers-0002","status":"MISCONFIGURED","chenzoOnly":true,"cards":["etherscan-key"]},{"rank":6,"id":"apis-0040","status":"MISCONFIGURED","chenzoOnly":true,"cards":["keeper-webhook"]},{"rank":7,"id":"apis-0037","status":"MISCONFIGURED","chenzoOnly":true,"cards":["supabase-secrets"]},{"rank":8,"id":"apis-0041","status":"MISCONFIGURED","chenzoOnly":true,"cards":["brain-secrets","brain-memory-table","deploy-cloud-brain"]},{"rank":9,"id":"apis-0042","status":"MISCONFIGURED","chenzoOnly":true,"cards":["cloudflare-secrets","deploy-cloud-brain"]},{"rank":10,"id":"apis-0051","status":"MISCONFIGURED","chenzoOnly":true,"cards":["brain-secrets"]},{"rank":11,"id":"apis-0053","status":"MISCONFIGURED","chenzoOnly":true,"cards":["github-actions"]},{"rank":12,"id":"modules-0370","status":"MISCONFIGURED","chenzoOnly":false,"cards":[]},{"rank":13,"id":"ai-components-0551","status":"MISCONFIGURED","chenzoOnly":true,"cards":["deploy-cloud-brain"]},{"rank":14,"id":"ai-components-0555","status":"MISCONFIGURED","chenzoOnly":true,"cards":["brain-secrets"]},{"rank":15,"id":"vocabulary-0794","status":"MISCONFIGURED","chenzoOnly":false,"cards":["new-contract-deploy-yes","deploy-universal"]},{"rank":21,"id":"workflows-0510","status":"FAILING","chenzoOnly":true,"cards":["supabase-secrets"]},{"rank":26,"id":"explorers-0004","status":"MISSING","chenzoOnly":true,"cards":["arbiscan-verify"]},{"rank":27,"id":"explorers-0005","status":"MISSING","chenzoOnly":false,"cards":[]},{"rank":28,"id":"explorers-0006","status":"MISSING","chenzoOnly":false,"cards":[]},{"rank":29,"id":"explorers-0007","status":"MISSING","chenzoOnly":false,"cards":[]},{"rank":30,"id":"flash-lenders-0015","status":"MISSING","chenzoOnly":false,"cards":[]},{"rank":31,"id":"flash-lenders-0018","status":"MISSING","chenzoOnly":false,"cards":[]},{"rank":32,"id":"flash-lenders-0020","status":"MISSING","chenzoOnly":false,"cards":[]},{"rank":34,"id":"flash-lenders-0022","status":"MISSING","chenzoOnly":false,"cards":[]},{"rank":35,"id":"flash-lenders-0023","status":"MISSING","chenzoOnly":false,"cards":[]},{"rank":43,"id":"workflows-0490","status":"MISSING","chenzoOnly":false,"cards":[]},{"rank":44,"id":"error-logs-and-logs-0532","status":"MISSING","chenzoOnly":true,"cards":["brain-memory-table"]},{"rank":45,"id":"ai-components-0563","status":"MISSING","chenzoOnly":false,"cards":[]},{"rank":46,"id":"ai-components-0564","status":"MISSING","chenzoOnly":false,"cards":[]},{"rank":47,"id":"vocabulary-0777","status":"MISSING","chenzoOnly":false,"cards":[]},{"rank":48,"id":"flash-lenders-0013","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":49,"id":"flash-lenders-0017","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":50,"id":"flash-lenders-0019","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":[]},{"rank":52,"id":"documentation-0059","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["new-contract-deploy-yes","deploy-universal"]},{"rank":53,"id":"documentation-0060","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["new-contract-deploy-yes","deploy-universal"]},{"rank":74,"id":"modules-0270","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["new-contract-deploy-yes","deploy-universal"]},{"rank":75,"id":"modules-0381","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["new-contract-deploy-yes","deploy-universal"]},{"rank":76,"id":"modules-0382","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["new-contract-deploy-yes","deploy-universal"]},{"rank":78,"id":"modules-0409","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["new-contract-deploy-yes","deploy-universal"]},{"rank":80,"id":"modules-0454","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["new-contract-deploy-yes","deploy-universal"]},{"rank":81,"id":"workflows-0511","status":"NEEDS UPGRADE","chenzoOnly":true,"cards":["github-actions"]},{"rank":82,"id":"workflows-0512","status":"NEEDS UPGRADE","chenzoOnly":true,"cards":["github-actions"]},{"rank":83,"id":"workflows-0513","status":"NEEDS UPGRADE","chenzoOnly":true,"cards":["github-actions"]},{"rank":95,"id":"ai-components-0559","status":"NEEDS UPGRADE","chenzoOnly":true,"cards":["github-actions"]},{"rank":96,"id":"tests-0725","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["fork-rpc"]},{"rank":97,"id":"tests-0726","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["fork-rpc"]},{"rank":98,"id":"tests-0727","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["fork-rpc"]},{"rank":99,"id":"tests-0728","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["fork-rpc"]},{"rank":100,"id":"tests-0729","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["fork-rpc"]},{"rank":101,"id":"tests-0730","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["fork-rpc"]},{"rank":102,"id":"tests-0731","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["fork-rpc"]},{"rank":103,"id":"tests-0732","status":"NEEDS UPGRADE","chenzoOnly":false,"cards":["fork-rpc"]}]}</script>
 <script>
   (function () {
     var KEY = 'aave-keeper-owner-onboarding-v1';
@@ -612,6 +674,21 @@
     var count = document.getElementById('progress-count');
     var fill = document.getElementById('progress-fill');
     var boxes = Array.prototype.slice.call(document.querySelectorAll('input[data-tick]'));
+
+    // The local page cannot fetch the inventory file over file://, so the audit
+    // snapshot is embedded above. The guard test in tests/phone-steps-fixes.test.ts
+    // fails when this snapshot or these counts drift from data/codebase-inventory-2026-12-21.json.
+    var snapshotNode = document.getElementById('audit-snapshot');
+    try {
+      var audit = JSON.parse((snapshotNode && snapshotNode.textContent) || '{}');
+      var setText = function (id, value) {
+        var el = document.getElementById(id);
+        if (el && value !== undefined && value !== null) el.textContent = String(value);
+      };
+      setText('audit-counts', audit.open + ' of ' + audit.total);
+      setText('audit-blocked', audit.blocked);
+      setText('owner-task-count', cards.length);
+    } catch (error) { /* keep the static values if the snapshot is unreadable */ }
 
     function readSaved() {
       try {
