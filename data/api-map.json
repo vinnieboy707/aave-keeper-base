@@ -3048,9 +3048,24 @@
     },
     {
       "path": "src/arbitrage.ts",
-      "sha256": "746d11eda6014178476d5e8caf0dc77ba96412fe3f9e6f80cba6b71d064cfecb",
-      "lines": 684,
+      "sha256": "d375cef9e913710c576bb080b1e9d707a3281f5241d180777da36b6b9adc2c89",
+      "lines": 784,
       "imports": [
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "PublicClient",
+          "imported": "PublicClient",
+          "from": "viem"
+        },
         {
           "local": "dualTime",
           "imported": "dualTime",
@@ -3106,7 +3121,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbPairForChain",
-          "line": 193,
+          "line": 194,
           "params": [
             {
               "name": "chainId",
@@ -3132,8 +3147,52 @@
         },
         {
           "module": "src/arbitrage.ts",
+          "name": "createEvmQuoteFn",
+          "line": 263,
+          "params": [
+            {
+              "name": "env",
+              "type": "EvmQuoteEnv",
+              "optional": false
+            }
+          ],
+          "returns": "ArbQuoteFn",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "Number",
+            "String",
+            "dualTime",
+            "isArray",
+            "isFinite",
+            "max",
+            "now",
+            "readContract",
+            "setTimeout",
+            "sleep",
+            "split",
+            "toString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "pool fee() returned ${String(feeRaw)}, which is not a positive fee",
+            "quoter returned amountOut ${typeof amountOut === 'bigint' ? amountOut.toString() : String(amountOut)}",
+            "quoter returned an unexpected result shape",
+            "quoter returned gasEstimate ${typeof gasEstimate === 'bigint' ? gasEstimate.toString() : String(gasEstimate)}"
+          ],
+          "callers": [
+            "scripts/arbitrage-scan.ts",
+            "scripts/eyes-scan.ts"
+          ]
+        },
+        {
+          "module": "src/arbitrage.ts",
           "name": "arbTokenToUsd",
-          "line": 245,
+          "line": 345,
           "params": [
             {
               "name": "amount",
@@ -3175,7 +3234,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "computeArbNet",
-          "line": 283,
+          "line": 383,
           "params": [
             {
               "name": "input",
@@ -3212,7 +3271,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbFloorVerdict",
-          "line": 312,
+          "line": 412,
           "params": [
             {
               "name": "input",
@@ -3237,7 +3296,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbCapVerdict",
-          "line": 325,
+          "line": 425,
           "params": [
             {
               "name": "policy",
@@ -3278,7 +3337,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "recordArbRevert",
-          "line": 338,
+          "line": 438,
           "params": [
             {
               "name": "consecutiveReverts",
@@ -3315,7 +3374,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbSendGate",
-          "line": 359,
+          "line": 459,
           "params": [
             {
               "name": "input",
@@ -3349,7 +3408,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "evaluateArbDirection",
-          "line": 421,
+          "line": 521,
           "params": [
             {
               "name": "input",
@@ -3401,7 +3460,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbOpportunitySource",
-          "line": 567,
+          "line": 667,
           "params": [
             {
               "name": "input",
@@ -3434,13 +3493,14 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/arbitrage-scan.ts"
+            "scripts/arbitrage-scan.ts",
+            "scripts/eyes-scan.ts"
           ]
         },
         {
           "module": "src/arbitrage.ts",
           "name": "arbReadOnlyGuard",
-          "line": 610,
+          "line": 710,
           "params": [],
           "returns": "string",
           "returnKeys": [],
@@ -3459,7 +3519,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "runArbReplay",
-          "line": 646,
+          "line": 746,
           "params": [
             {
               "name": "deps",
@@ -6306,6 +6366,7 @@
           "callers": [
             "scripts/arbitrage-scan.ts",
             "src/arbitrage.ts",
+            "src/eyes.ts",
             "src/keeper.ts",
             "src/logger.ts",
             "src/replay-loop.ts",
@@ -9122,6 +9183,313 @@
       ]
     },
     {
+      "path": "src/eyes.ts",
+      "sha256": "df9e73c7f12850fc5201f84fb15fbf957823be6601f046b6c070d1d43bc0f952",
+      "lines": 587,
+      "imports": [
+        {
+          "local": "ArbPair",
+          "imported": "ArbPair",
+          "from": "./arbitrage.js"
+        },
+        {
+          "local": "ArbPairScanResult",
+          "imported": "ArbPairScanResult",
+          "from": "./arbitrage.js"
+        },
+        {
+          "local": "ArbVenue",
+          "imported": "ArbVenue",
+          "from": "./arbitrage.js"
+        },
+        {
+          "local": "ARB_PAIRS",
+          "imported": "ARB_PAIRS",
+          "from": "./arbitrage.js"
+        },
+        {
+          "local": "dualTime",
+          "imported": "dualTime",
+          "from": "./clock.js"
+        },
+        {
+          "local": "SolanaScanResult",
+          "imported": "SolanaScanResult",
+          "from": "./solana.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/eyes.ts",
+          "name": "eyesFailedRow",
+          "line": 259,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  chain: EyesChain;\n  chainId: number | string;\n  route: string;\n  sizeProbed: string;\n  reason: string;\n  block?: string;\n  readAtUtc: string;\n  readAtLosAngeles: string;\n  source: string;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "EyesRow",
+          "returnKeys": [
+            "chain",
+            "chainId",
+            "readAtLosAngeles",
+            "readAtUtc",
+            "reason",
+            "route",
+            "sizeProbed",
+            "source",
+            "status",
+            "verdict"
+          ],
+          "complete": false,
+          "calls": [
+            "startsWith"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/eyes.ts",
+          "name": "eyesRowsFromArbitrage",
+          "line": 290,
+          "params": [
+            {
+              "name": "chain",
+              "type": "EyesChain",
+              "optional": false
+            },
+            {
+              "name": "chainId",
+              "type": "number | string",
+              "optional": false
+            },
+            {
+              "name": "pair",
+              "type": "ArbPair",
+              "optional": false
+            },
+            {
+              "name": "scan",
+              "type": "ArbPairScanResult",
+              "optional": false
+            },
+            {
+              "name": "sizeUsd",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "EyesRow[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "eyesFailedRow",
+            "isFinite",
+            "push"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/eyes-scan.ts"
+          ]
+        },
+        {
+          "module": "src/eyes.ts",
+          "name": "eyesRowFromSolana",
+          "line": 369,
+          "params": [
+            {
+              "name": "scan",
+              "type": "SolanaScanResult",
+              "optional": false
+            }
+          ],
+          "returns": "EyesRow",
+          "returnKeys": [
+            "block",
+            "chain",
+            "chainId",
+            "flashFeeNote",
+            "flashFeeUsd",
+            "floorUsd",
+            "gapUsd",
+            "gasUsd",
+            "l1FeeNote",
+            "l1FeeUsd",
+            "netUsd",
+            "readAtLosAngeles",
+            "readAtUtc",
+            "route",
+            "sizeProbed",
+            "slippageUsd",
+            "source",
+            "status",
+            "swapFeeNote",
+            "swapFeeUsd",
+            "verdict"
+          ],
+          "complete": false,
+          "calls": [
+            "Number",
+            "eyesFailedRow",
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/eyes-scan.ts"
+          ]
+        },
+        {
+          "module": "src/eyes.ts",
+          "name": "rankEyesRows",
+          "line": 414,
+          "params": [
+            {
+              "name": "rows",
+              "type": "readonly EyesRow[]",
+              "optional": false
+            }
+          ],
+          "returns": "EyesRow[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "localeCompare",
+            "rank",
+            "sort"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/eyes.ts",
+          "name": "formatEyesTable",
+          "line": 436,
+          "params": [
+            {
+              "name": "rows",
+              "type": "readonly EyesRow[]",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "filter",
+            "fmtUsd",
+            "forEach",
+            "join",
+            "push",
+            "rankEyesRows"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/eyes-scan.ts"
+          ]
+        },
+        {
+          "module": "src/eyes.ts",
+          "name": "eyesExitCode",
+          "line": 481,
+          "params": [
+            {
+              "name": "rows",
+              "type": "readonly EyesRow[]",
+              "optional": false
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "some"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/eyes-scan.ts"
+          ]
+        },
+        {
+          "module": "src/eyes.ts",
+          "name": "runEyesScan",
+          "line": 515,
+          "params": [
+            {
+              "name": "input",
+              "type": "EyesScanInput",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<EyesReport>",
+          "returnKeys": [
+            "exitCode",
+            "ranked",
+            "readAtLosAngeles",
+            "readAtUtc",
+            "readOnly",
+            "rows",
+            "status"
+          ],
+          "complete": true,
+          "calls": [
+            "Number",
+            "chainNameOf",
+            "dualTime",
+            "eyesExitCode",
+            "eyesFailedRow",
+            "firstLine",
+            "now",
+            "push",
+            "rankEyesRows",
+            "scanPair",
+            "scanSolana"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/eyes-scan.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/fatal.ts",
       "sha256": "ed0e8e2d982aeb8a9fa4f25d20e95e35544107d5b0bc13296133f4eb5ac7934c",
       "lines": 144,
@@ -10638,6 +11006,7 @@
             "src/caps.ts",
             "src/end-to-end.ts",
             "src/execute.ts",
+            "src/eyes.ts",
             "src/keeper.ts",
             "src/market.ts",
             "src/money-policies.ts",
@@ -13546,6 +13915,7 @@
             "scripts/deploy.ts",
             "scripts/docs-gen.ts",
             "scripts/executor.ts",
+            "scripts/eyes-scan.ts",
             "scripts/feed.ts",
             "scripts/finish-mainnet.ts",
             "scripts/fork-mainnet.ts",
@@ -15518,6 +15888,7 @@
           "refusals": [],
           "callers": [
             "scripts/arbitrage-scan.ts",
+            "scripts/eyes-scan.ts",
             "src/execute.ts",
             "src/market.ts"
           ]
@@ -15584,6 +15955,7 @@
           ],
           "callers": [
             "scripts/arbitrage-scan.ts",
+            "scripts/eyes-scan.ts",
             "src/execute.ts",
             "src/keeper.ts",
             "src/market.ts"
@@ -16679,6 +17051,7 @@
             "scripts/activate.ts",
             "scripts/headstart.ts",
             "src/accuracy.ts",
+            "src/arbitrage.ts",
             "src/chain.ts",
             "src/hot-list.ts",
             "src/keeper.ts",
@@ -16716,6 +17089,7 @@
             "scripts/arbitrage-scan.ts",
             "scripts/bidder.ts",
             "scripts/executor.ts",
+            "scripts/eyes-scan.ts",
             "scripts/fork-mainnet.ts",
             "scripts/headstart.ts",
             "scripts/path-scan.ts",
@@ -16731,6 +17105,7 @@
             "src/market.ts",
             "src/price-hook.ts",
             "src/price-usd.ts",
+            "src/send-proof.ts",
             "src/sizing.ts"
           ]
         }
@@ -27622,6 +27997,7 @@
           "refusals": [],
           "callers": [
             "scripts/debt-loop.ts",
+            "scripts/eyes-scan.ts",
             "scripts/finish-mainnet.ts",
             "scripts/keeper-command.ts",
             "scripts/oneinch.ts",
@@ -28213,6 +28589,252 @@
             "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts"
           ]
+        }
+      ]
+    },
+    {
+      "path": "src/send-proof.ts",
+      "sha256": "5d115d12ff9e177a2affde2a10281a2e412977ea75c4742ed55137fbd449e497",
+      "lines": 384,
+      "imports": [
+        {
+          "local": "appendFileSync",
+          "imported": "appendFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/send-proof.ts",
+          "name": "validateSendProof",
+          "line": 151,
+          "params": [
+            {
+              "name": "raw",
+              "type": "unknown",
+              "optional": false
+            }
+          ],
+          "returns": "SendProofCheck",
+          "returnKeys": [
+            "errors",
+            "ok",
+            "record"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "buildRecord",
+            "checkBalanceRead",
+            "checkMoney",
+            "forEach",
+            "isArray",
+            "isFinite",
+            "isRecord",
+            "nonEmpty",
+            "push",
+            "stringify",
+            "test"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/send-proof.ts",
+          "name": "writeSendProof",
+          "line": 273,
+          "params": [
+            {
+              "name": "record",
+              "type": "SendProofRecord",
+              "optional": false
+            },
+            {
+              "name": "file",
+              "type": "string",
+              "optional": true,
+              "default": "SEND_PROOF_LEDGER_PATH"
+            }
+          ],
+          "returns": "SendProofRecord",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "appendFileSync",
+            "dirname",
+            "join",
+            "mkdirSync",
+            "stringify",
+            "validateSendProof"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "refusing to write an invalid send proof record: ${check.errors.join('; ')}"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/send-proof.ts",
+          "name": "readSendProofs",
+          "line": 284,
+          "params": [
+            {
+              "name": "file",
+              "type": "string",
+              "optional": true,
+              "default": "SEND_PROOF_LEDGER_PATH"
+            }
+          ],
+          "returns": "SendProofRecord[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "entries",
+            "existsSync",
+            "join",
+            "parse",
+            "push",
+            "readFileSync",
+            "split",
+            "trim",
+            "validateSendProof"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "send proof ledger ${file} line ${index + 1} is invalid: ${check.errors.join('; ')}",
+            "send proof ledger ${file} line ${index + 1} is not JSON: ${error instanceof Error ? error.message : String(error)}"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/send-proof.ts",
+          "name": "verifySendProofLedger",
+          "line": 306,
+          "params": [
+            {
+              "name": "file",
+              "type": "string",
+              "optional": true,
+              "default": "SEND_PROOF_LEDGER_PATH"
+            }
+          ],
+          "returns": "{ ok: boolean; records: number; errors: string[] }",
+          "returnKeys": [
+            "errors",
+            "ok",
+            "records"
+          ],
+          "complete": true,
+          "calls": [
+            "entries",
+            "existsSync",
+            "join",
+            "parse",
+            "push",
+            "readFileSync",
+            "split",
+            "trim",
+            "validateSendProof"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/send-proof.ts",
+          "name": "defineSendPath",
+          "line": 339,
+          "params": [
+            {
+              "name": "input",
+              "type": "SendPathSpec",
+              "optional": false
+            }
+          ],
+          "returns": "SendPathSpec",
+          "returnKeys": [
+            "id"
+          ],
+          "complete": false,
+          "calls": [
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "a send path needs an id",
+            "send path ${id} cannot write the proof record: no writeProof function",
+            "send path ${id} needs a description"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/send-proof.ts",
+          "name": "checkSendPathsWriteProof",
+          "line": 356,
+          "params": [
+            {
+              "name": "paths",
+              "type": "readonly Partial<SendPathSpec>[]",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "entries",
+            "push",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
         }
       ]
     },
@@ -29351,6 +29973,7 @@
             "bad_input"
           ],
           "callers": [
+            "scripts/eyes-scan.ts",
             "scripts/solana-scan.ts"
           ]
         }
@@ -33671,8 +34294,8 @@
     },
     {
       "path": "scripts/arbitrage-scan.ts",
-      "sha256": "a9f2822e9de4f2767425d6fffbaeb4ce28b5cbb206ecb4ea57e83356ce42a649",
-      "lines": 348,
+      "sha256": "216dd2f061120cfb2588e461dd36177618b56b7d11dccddb57e50bb63d3d5ebc",
+      "lines": 279,
       "imports": [
         {
           "local": "createPublicClient",
@@ -33687,11 +34310,6 @@
         {
           "local": "parseAbi",
           "imported": "parseAbi",
-          "from": "viem"
-        },
-        {
-          "local": "Address",
-          "imported": "Address",
           "from": "viem"
         },
         {
@@ -33730,18 +34348,13 @@
           "from": "../src/arbitrage.js"
         },
         {
+          "local": "createEvmQuoteFn",
+          "imported": "createEvmQuoteFn",
+          "from": "../src/arbitrage.js"
+        },
+        {
           "local": "ArbPair",
           "imported": "ArbPair",
-          "from": "../src/arbitrage.js"
-        },
-        {
-          "local": "ArbQuote",
-          "imported": "ArbQuote",
-          "from": "../src/arbitrage.js"
-        },
-        {
-          "local": "ArbQuoteFn",
-          "imported": "ArbQuoteFn",
           "from": "../src/arbitrage.js"
         },
         {
@@ -35063,6 +35676,129 @@
           "local": "RpcRevertError",
           "imported": "RpcRevertError",
           "from": "../src/rpc-pool.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/eyes-scan.ts",
+      "sha256": "03032f1e1e79f222e4d6c267bbd9228ec0bf640ecd92748517e2267fa9a7c610",
+      "lines": 216,
+      "imports": [
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "arbitrum",
+          "imported": "arbitrum",
+          "from": "viem/chains"
+        },
+        {
+          "local": "base",
+          "imported": "base",
+          "from": "viem/chains"
+        },
+        {
+          "local": "mainnet",
+          "imported": "mainnet",
+          "from": "viem/chains"
+        },
+        {
+          "local": "arbOpportunitySource",
+          "imported": "arbOpportunitySource",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "createEvmQuoteFn",
+          "imported": "createEvmQuoteFn",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "ArbPair",
+          "imported": "ArbPair",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "ETHEREUM_SINGLE_VENUES",
+          "imported": "ETHEREUM_SINGLE_VENUES",
+          "from": "../src/eyes.js"
+        },
+        {
+          "local": "EYES_EVM_PAIRS",
+          "imported": "EYES_EVM_PAIRS",
+          "from": "../src/eyes.js"
+        },
+        {
+          "local": "eyesExitCode",
+          "imported": "eyesExitCode",
+          "from": "../src/eyes.js"
+        },
+        {
+          "local": "eyesRowFromSolana",
+          "imported": "eyesRowFromSolana",
+          "from": "../src/eyes.js"
+        },
+        {
+          "local": "eyesRowsFromArbitrage",
+          "imported": "eyesRowsFromArbitrage",
+          "from": "../src/eyes.js"
+        },
+        {
+          "local": "formatEyesTable",
+          "imported": "formatEyesTable",
+          "from": "../src/eyes.js"
+        },
+        {
+          "local": "runEyesScan",
+          "imported": "runEyesScan",
+          "from": "../src/eyes.js"
+        },
+        {
+          "local": "EyesChain",
+          "imported": "EyesChain",
+          "from": "../src/eyes.js"
+        },
+        {
+          "local": "EyesRow",
+          "imported": "EyesRow",
+          "from": "../src/eyes.js"
+        },
+        {
+          "local": "EyesScanInput",
+          "imported": "EyesScanInput",
+          "from": "../src/eyes.js"
+        },
+        {
+          "local": "readL1FeeUsd",
+          "imported": "readL1FeeUsd",
+          "from": "../src/l1-fee.js"
+        },
+        {
+          "local": "representativePayload",
+          "imported": "representativePayload",
+          "from": "../src/l1-fee.js"
+        },
+        {
+          "local": "loadEnvLayers",
+          "imported": "loadEnvLayers",
+          "from": "../src/secrets.js"
+        },
+        {
+          "local": "scanSolanaQuote",
+          "imported": "scanSolanaQuote",
+          "from": "../src/solana.js"
         }
       ],
       "functions": []

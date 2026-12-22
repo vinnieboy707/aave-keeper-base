@@ -3070,7 +3070,7 @@
       "title": "m277 eyes and executors prove value",
       "state": "open",
       "opened": "2026-12-22T12:02:31Z",
-      "next": "commit synced criticality, integrity, layout and stats files",
+      "next": "push m277 commits and run wrapup",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -3085,14 +3085,18 @@
         {
           "at": "2026-12-22T12:46:51Z",
           "note": "freebuff: added src/send-proof.ts read-only send proof record schema, validator, append-only writer, ledger reader/verifier and send path writer check, 8 tests in tests/send-proof.test.ts, docs/SEND-PROOF.md; not wired into signing code"
+        },
+        {
+          "at": "2026-12-22T12:46:57Z",
+          "note": "freebuff: synced criticality, strictness count 234, stats unit tests 207 files and 2301 declared, integrity api-map and MAP.md, layout README and NAMES"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T12:46:51Z",
-        "expires": "2026-12-22T16:46:51Z"
+        "at": "2026-12-22T12:46:57Z",
+        "expires": "2026-12-22T16:46:57Z"
       }
     }
   ]

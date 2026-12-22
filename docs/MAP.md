@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 211 |
-| Exported functions | 770 |
-| Calls mapped | 3527 |
-| Tested by a call | 769 |
+| Modules | 214 |
+| Exported functions | 784 |
+| Calls mapped | 3609 |
+| Tested by a call | 783 |
 | Untested | 1 |
 
 ## What the map records
@@ -249,21 +249,22 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `arbPairForChain` | 193 | `chainId: number` | ArbPair \| undefined (partial) | none | `find` | yes |
-| `arbTokenToUsd` | 245 | `amount: bigint`, `decimals: number`, `priceUsd: number` | number (partial) | none | `Number`, `String`, `isFinite`, `round8`, `toString` | yes |
-| `computeArbNet` | 283 | `input: ArbNetInput` | ArbNetResult · keys: `flashFeeUsd`, `gapUsd`, `gasUsd`, `l1FeeUsd`, `netUsd`, `slippageUsd`, `swapFeeUsd` | none | `String`, `isFinite`, `round8` | yes |
-| `arbFloorVerdict` | 312 | `input: {
+| `arbPairForChain` | 194 | `chainId: number` | ArbPair \| undefined (partial) | none | `find` | yes |
+| `createEvmQuoteFn` | 263 | `env: EvmQuoteEnv` | ArbQuoteFn (partial) | none | `Number`, `String`, `dualTime`, `isArray`, `isFinite`, `max`, `now`, `readContract`, `setTimeout`, `sleep`, `split`, `toString` | yes |
+| `arbTokenToUsd` | 345 | `amount: bigint`, `decimals: number`, `priceUsd: number` | number (partial) | none | `Number`, `String`, `isFinite`, `round8`, `toString` | yes |
+| `computeArbNet` | 383 | `input: ArbNetInput` | ArbNetResult · keys: `flashFeeUsd`, `gapUsd`, `gasUsd`, `l1FeeUsd`, `netUsd`, `slippageUsd`, `swapFeeUsd` | none | `String`, `isFinite`, `round8` | yes |
+| `arbFloorVerdict` | 412 | `input: {
   netUsd: number;
   gasUsd: number;
   minProfitOverGasUsd?: number;
 }` | ProfitFloorVerdict (partial) | none | `profitFloorVerdict` | yes |
-| `arbCapVerdict` | 325 | `policy: Policy`, `spend: SpendProposal`, `state: PolicyState`, `override: inferred` (optional) | CapVerdict (partial) | none | `checkCaps` | yes |
-| `recordArbRevert` | 338 | `consecutiveReverts: number`, `outcome: 'success' | 'revert'` | ArbRevertResult · keys: `consecutiveReverts`, `reason`, `stop` | none | `String`, `isInteger` | yes |
-| `arbSendGate` | 359 | `input: { argv: readonly string[]; env: NodeJS.ProcessEnv }` | ArbSendGate · keys: `allowed`, `dryRun`, `reason` | none | `includes`, `ownerCallDryRun`, `toLowerCase`, `trim` | yes |
-| `evaluateArbDirection` | 421 | `input: ArbDirectionInput` | Promise<ArbDirectionResult> · keys: `chainId`, `direction`, `floor`, `floorUsd`, `gasUnits`, `leg`, `leg1`, `leg2`, `net`, `pair`, `quotes`, `readAtLosAngeles`, `readAtUtc`, `reason`, `status` | none | `BigInt`, `Number`, `arbFloorVerdict`, `arbTokenToUsd`, `computeArbNet`, `isFinite`, `quote`, `round8`, `safePositive`, `toString` | yes |
-| `arbOpportunitySource` | 567 | `input: ArbPairScanInput` | Promise<ArbPairScanResult> (partial) · keys: `chainId`, `pair`, `readAtLosAngeles`, `readAtUtc`, `readOnly`, `routes`, `source`, `status` | none | `dualTime`, `evaluateArbDirection`, `filter`, `now` | yes |
-| `arbReadOnlyGuard` | 610 | none | string (partial) | none | none | yes |
-| `runArbReplay` | 646 | `deps: ArbReplayDeps` | Promise<ArbReplayResult> (partial) · keys: `atLosAngeles`, `atUtc`, `attempts`, `detail`, `passes`, `reverts`, `stop` | none | `arbCapVerdict`, `arbFloorVerdict`, `dualTime`, `finish`, `freshQuote`, `recordArbRevert`, `send`, `state` | yes |
+| `arbCapVerdict` | 425 | `policy: Policy`, `spend: SpendProposal`, `state: PolicyState`, `override: inferred` (optional) | CapVerdict (partial) | none | `checkCaps` | yes |
+| `recordArbRevert` | 438 | `consecutiveReverts: number`, `outcome: 'success' | 'revert'` | ArbRevertResult · keys: `consecutiveReverts`, `reason`, `stop` | none | `String`, `isInteger` | yes |
+| `arbSendGate` | 459 | `input: { argv: readonly string[]; env: NodeJS.ProcessEnv }` | ArbSendGate · keys: `allowed`, `dryRun`, `reason` | none | `includes`, `ownerCallDryRun`, `toLowerCase`, `trim` | yes |
+| `evaluateArbDirection` | 521 | `input: ArbDirectionInput` | Promise<ArbDirectionResult> · keys: `chainId`, `direction`, `floor`, `floorUsd`, `gasUnits`, `leg`, `leg1`, `leg2`, `net`, `pair`, `quotes`, `readAtLosAngeles`, `readAtUtc`, `reason`, `status` | none | `BigInt`, `Number`, `arbFloorVerdict`, `arbTokenToUsd`, `computeArbNet`, `isFinite`, `quote`, `round8`, `safePositive`, `toString` | yes |
+| `arbOpportunitySource` | 667 | `input: ArbPairScanInput` | Promise<ArbPairScanResult> (partial) · keys: `chainId`, `pair`, `readAtLosAngeles`, `readAtUtc`, `readOnly`, `routes`, `source`, `status` | none | `dualTime`, `evaluateArbDirection`, `filter`, `now` | yes |
+| `arbReadOnlyGuard` | 710 | none | string (partial) | none | none | yes |
+| `runArbReplay` | 746 | `deps: ArbReplayDeps` | Promise<ArbReplayResult> (partial) · keys: `atLosAngeles`, `atUtc`, `attempts`, `detail`, `passes`, `reverts`, `stop` | none | `arbCapVerdict`, `arbFloorVerdict`, `dualTime`, `finish`, `freshQuote`, `recordArbRevert`, `send`, `state` | yes |
 
 ## `src/attempts.ts`
 
@@ -609,6 +610,28 @@
 | `checkAddress` | 155 | `input: string`, `role: string` | { ok: true; address: `0x${string}` } \| Refusal (partial) · keys: `address`, `ok` | none | `refuse`, `test`, `toChecksumAddress` | yes |
 | `formatUsd8` | 204 | `value: bigint` | string (partial) | none | `padStart`, `replace`, `toString` | yes |
 | `planExecution` | 220 | `request: ExecutionRequest`, `rpc: ExecutorRpc` | Promise<PlanResult> (partial) · keys: `ok`, `plan` | none | `BigInt`, `Number`, `String`, `answeredBy`, `balance`, `call`, `chainId`, `checkAddress`, `code`, `createHash`, `digest`, `encodeFunctionData`, `formatUsd8`, `gasPrice`, `hosts`, `includes`, `join`, `keccak256`, `map`, `max`, `parseAmount`, `refuse`, `stringify`, `toChecksumAddress`, `toISOString`, `toString`, `trim`, `update`, `weiToUsd8` | yes |
+
+## `src/eyes.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `eyesFailedRow` | 259 | `input: {
+  chain: EyesChain;
+  chainId: number | string;
+  route: string;
+  sizeProbed: string;
+  reason: string;
+  block?: string;
+  readAtUtc: string;
+  readAtLosAngeles: string;
+  source: string;
+}` | EyesRow (partial) · keys: `chain`, `chainId`, `readAtLosAngeles`, `readAtUtc`, `reason`, `route`, `sizeProbed`, `source`, `status`, `verdict` | none | `startsWith` | yes |
+| `eyesRowsFromArbitrage` | 290 | `chain: EyesChain`, `chainId: number | string`, `pair: ArbPair`, `scan: ArbPairScanResult`, `sizeUsd: number` | EyesRow[] (partial) | none | `eyesFailedRow`, `isFinite`, `push` | yes |
+| `eyesRowFromSolana` | 369 | `scan: SolanaScanResult` | EyesRow (partial) · keys: `block`, `chain`, `chainId`, `flashFeeNote`, `flashFeeUsd`, `floorUsd`, `gapUsd`, `gasUsd`, `l1FeeNote`, `l1FeeUsd`, `netUsd`, `readAtLosAngeles`, `readAtUtc`, `route`, `sizeProbed`, `slippageUsd`, `source`, `status`, `swapFeeNote`, `swapFeeUsd`, `verdict` | none | `Number`, `eyesFailedRow`, `toFixed` | yes |
+| `rankEyesRows` | 414 | `rows: readonly EyesRow[]` | EyesRow[] (partial) | none | `localeCompare`, `rank`, `sort` | yes |
+| `formatEyesTable` | 436 | `rows: readonly EyesRow[]` | string (partial) | none | `String`, `filter`, `fmtUsd`, `forEach`, `join`, `push`, `rankEyesRows` | yes |
+| `eyesExitCode` | 481 | `rows: readonly EyesRow[]` | number (partial) | none | `some` | yes |
+| `runEyesScan` | 515 | `input: EyesScanInput` | Promise<EyesReport> · keys: `exitCode`, `ranked`, `readAtLosAngeles`, `readAtUtc`, `readOnly`, `rows`, `status` | none | `Number`, `chainNameOf`, `dualTime`, `eyesExitCode`, `eyesFailedRow`, `firstLine`, `now`, `push`, `rankEyesRows`, `scanPair`, `scanSolana` | yes |
 
 ## `src/fatal.ts`
 
@@ -1592,6 +1615,17 @@
   read: () => Promise<bigint | null | undefined>;
 }` | Promise<bigint> (partial) | none | `String`, `read` | yes |
 | `gasCostAtMaxFee` | 90 | `input: { gas: bigint; fees: PinnedFees }` | bigint (partial) | none | none | yes |
+
+## `src/send-proof.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `validateSendProof` | 151 | `raw: unknown` | SendProofCheck · keys: `errors`, `ok`, `record` | none | `String`, `buildRecord`, `checkBalanceRead`, `checkMoney`, `forEach`, `isArray`, `isFinite`, `isRecord`, `nonEmpty`, `push`, `stringify`, `test` | yes |
+| `writeSendProof` | 273 | `record: SendProofRecord`, `file: string` (optional) | SendProofRecord (partial) | none | `appendFileSync`, `dirname`, `join`, `mkdirSync`, `stringify`, `validateSendProof` | yes |
+| `readSendProofs` | 284 | `file: string` (optional) | SendProofRecord[] (partial) | none | `String`, `entries`, `existsSync`, `join`, `parse`, `push`, `readFileSync`, `split`, `trim`, `validateSendProof` | yes |
+| `verifySendProofLedger` | 306 | `file: string` (optional) | { ok: boolean; records: number; errors: string[] } · keys: `errors`, `ok`, `records` | none | `entries`, `existsSync`, `join`, `parse`, `push`, `readFileSync`, `split`, `trim`, `validateSendProof` | yes |
+| `defineSendPath` | 339 | `input: SendPathSpec` | SendPathSpec (partial) · keys: `id` | none | `trim` | yes |
+| `checkSendPathsWriteProof` | 356 | `paths: readonly Partial<SendPathSpec>[]` | string[] (partial) | none | `entries`, `push`, `trim` | yes |
 
 ## `src/shared-ledger.ts`
 

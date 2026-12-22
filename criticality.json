@@ -4896,6 +4896,53 @@
         "src/chains.ts",
         "src/arbitrage.ts"
       ]
+    },
+    {
+      "path": "scripts/eyes-scan.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only cross-chain eyes scanner CLI (npm run eyes:scan): one block per EVM chain and one Solana slot, every recorded venue on Ethereum mainnet, Base, Arbitrum and Solana, shared EVM quote engine and Solana quote reused, one ranked table with all costs and the shared gas + $0.01 floor verdict, FAILED rows with reasons, exit 1 on any failed row; never signs, sends or prints keys.",
+      "harm": "A false CLEARS verdict, a zero or guess printed for a failed leg read, a forked quote engine, or a send path in a read-only scanner.",
+      "tested": "tests/eyes.test.ts pins the reused quote functions, the absence of a second EVM quote engine and of send/sign words, and the npm script; rule proofs in docs/EYES.md.",
+      "gaps": "Not spawned live against all four chains in tests; a live run needs RPC URLs and SOL_RPC."
+    },
+    {
+      "path": "src/eyes.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "The eyes: pure row conversion for EVM arbitrage scans and Solana quotes, FAILED rows with reasons and no figures, net-descending ranking, table layout and shared floor verdicts, Ethereum venue set from recorded addresses, exit code and orchestration of injected scans.",
+      "harm": "A failed leg read shown as zero or a guess, a wrong floor verdict, a missing recorded venue, or a read-only scan exiting 0 with failed rows.",
+      "tested": "tests/eyes.test.ts: ranked table and floor verdicts, FAILED rows never zero, Solana row notes, venue coverage of every recorded Ethereum and Base/Arbitrum venue, thrown reads become FAILED rows and exit 1, docs and no sign/send guard.",
+      "gaps": "Offline tests use injected scans; live reads are proven only by a live eyes:scan run."
+    },
+    {
+      "path": "tests/eyes.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Offline tests for the eyes scanner: ranked table, shared floor verdicts, FAILED rows never zero, venue coverage on four chains, thrown reads to FAILED rows, reuse of the shared quote engine, no send path.",
+      "pins": [
+        "src/eyes.ts",
+        "src/arbitrage.ts",
+        "src/solana.ts"
+      ]
+    },
+    {
+      "path": "src/send-proof.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Read-only send proof record schema, validator and append-only writer for state/send-proofs.jsonl, ledger reader and verifier, and send-path registry that fails any send path that cannot write the proof. Not wired into signing code.",
+      "harm": "A send recorded without before/after chain balance reads, a zero written where a read failed, a refused or reverted send without its real reason or with net not below zero, or a send path that cannot write the proof.",
+      "tested": "tests/send-proof.test.ts: valid sent and refused and reverted records, missing before/after reads, zero on failed read, writer refuses invalid record and writes nothing, corrupt or invalid ledger lines reported loudly, send-path capability check fails a path without a writer.",
+      "gaps": "Not wired into any signing code or ledger path; wiring needs Chenzo's yes. The on-chain before/after balance reader for a send is not built here."
+    },
+    {
+      "path": "tests/send-proof.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Offline tests for the send proof record: before/after balance reads required, zero where a read failed refused, refused and reverted sends carry the real reason and net below zero, writer validates before append, send paths must carry a writer.",
+      "pins": [
+        "src/send-proof.ts"
+      ]
     }
   ]
 }
