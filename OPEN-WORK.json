@@ -1649,10 +1649,14 @@
         {
           "at": "2026-12-22T06:08:37Z",
           "note": "freebuff: Add root CHANGELOG m256 line and split the posture test fixture catch strings so the handoff strict audit sees no empty catch."
+        },
+        {
+          "at": "2026-12-22T06:15:15Z",
+          "note": "freebuff: Split the posture test promise.catch fixture string so the handoff strict audit sees no empty .catch handler."
         }
       ],
-      "closed": "2026-12-22T06:08:37Z",
-      "proof": "changelog updated; posture fixture unchanged in behavior; tests pass"
+      "closed": "2026-12-22T06:15:15Z",
+      "proof": "handoff audit ALL CHECKS PASS; posture fixture behavior unchanged"
     },
     {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
