@@ -79,7 +79,7 @@ export interface HistoryFile {
 }
 
 /** The JSON body of the recorded hourly sample file. */
-export function historySamplesJson(file: HistoryFile, archiveHosts: readonly string[]): Record<string, unknown> {
+function historySamplesJson(file: HistoryFile, archiveHosts: readonly string[]): Record<string, unknown> {
   return {
     schema: 'crossing-history/v1',
     readOnly: true,

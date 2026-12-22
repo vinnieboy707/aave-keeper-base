@@ -3489,7 +3489,7 @@
       "title": "m300 crossing watch guard tests",
       "state": "open",
       "opened": "2026-12-22T16:24:52Z",
-      "next": "Sync criticality, layout and integrity maps, update CHANGELOG and docs, run npm run verify",
+      "next": "Run npm run verify, close m300 with proof, push and read remote head",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -3504,14 +3504,18 @@
         {
           "at": "2026-12-22T16:31:16Z",
           "note": "freebuff: Moved the hourly history JSON writer into src/crossing-watch.ts as historySamplesJson and writeHourlySamplesFile (loud throw naming the file on failure), runner calls it for the history file with same output, added offline temp-file test: file written with injected samples and null preserved; failed write (directory path) throws hourly sample file write FAILED; runner calls the tested writer. Red 2A write removed exit 1 (existsSync actual false expected true); red 2B error swallowed exit 1 (Missing expected exception); restored green exit 0. data/stats.json unit declared 2349."
+        },
+        {
+          "at": "2026-12-22T16:38:22Z",
+          "note": "freebuff: Resynced criticality, layout and integrity maps (api-map, MAP, NAMES, CRITICALITY); updated CHANGELOG.md and docs/CHANGELOG.md for m300 with red/green proofs; npm run lint exit 0; npm test exit 0 (2391 pass, 0 fail, 0 skipped)"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T16:31:16Z",
-        "expires": "2026-12-22T20:31:16Z"
+        "at": "2026-12-22T16:38:22Z",
+        "expires": "2026-12-22T20:38:22Z"
       }
     }
   ]

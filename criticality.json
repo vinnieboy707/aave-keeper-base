@@ -5027,9 +5027,9 @@
       "path": "src/crossing-watch.ts",
       "tier": 2,
       "kind": "code",
-      "role": "Read-only crossing watch for the m286 focus 25: 30-day hourly-window fall rate (fall of 0.005 or more per 1-hour window, NO DATA with a null rate when no window was counted, never zero percent), short list of measured fallers, NEAR LINE flag (verified health below 1.02 only with two agreeing reads within 0.001), the NEAR LINE stdout alert line, and the markdown report.",
-      "harm": "A missing read or empty history shown as zero percent, a disagreeing or failed read emitted as NEAR LINE, an averaged health value, a wrong fall count or bonus, or a report without block, hosts or read time.",
-      "tested": "tests/crossing-watch.test.ts: NEAR LINE needs two agreeing reads and never alerts on UNVERIFIED or FAILED, NO DATA with null rate and never zero percent when no windows were counted, 55-65 minute window and 0.005 fall threshold boundaries, missing samples break windows, short list ordering and fields, alert line format, report content and no send/key path.",
+      "role": "Read-only crossing watch for the m286 focus 25: 30-day hourly-window fall rate (fall of 0.005 or more per 1-hour window, NO DATA with a null rate when no window was counted, never zero percent), short list of measured fallers, NEAR LINE flag (verified health below 1.02 only with two agreeing reads within 0.001), the NEAR LINE stdout alert line, the markdown report, and writeHourlySamplesFile for the recorded hourly history file (a failed write throws loudly naming the file).",
+      "harm": "A missing read or empty history shown as zero percent, a disagreeing or failed read emitted as NEAR LINE, an averaged health value, a wrong fall count or bonus, a report without block, hosts or read time, or a lost hourly sample file write.",
+      "tested": "tests/crossing-watch.test.ts: NEAR LINE needs two agreeing reads and never alerts on UNVERIFIED or FAILED, only a verified sample below 1.02 gets the flag and a sample above 1.02 does not, NO DATA with null rate and never zero percent when no windows were counted, 55-65 minute window and 0.005 fall threshold boundaries, missing samples break windows, short list ordering and fields, alert line format, report content, hourly sample file written to a temp path with injected samples and a failed write throws loudly, and no send/key path.",
       "gaps": "Offline tests use injected history and reads; the live 30-day history and dual-host current reads are proven only by a live crossing:watch run."
     },
     {
@@ -5043,7 +5043,7 @@
       "path": "tests/crossing-watch.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Offline tests for the crossing watch: NEAR LINE needs two agreeing reads, no recorded windows is NO DATA never zero percent, hourly window and fall threshold rules, short list fields, report content, no send or key path.",
+      "role": "Offline tests for the crossing watch: NEAR LINE needs two agreeing reads and only a verified sample below 1.02 gets the flag, no recorded windows is NO DATA never zero percent, hourly window and fall threshold rules, short list fields, report content, hourly sample file write to a temp file and loud failed write, no send or key path.",
       "pins": [
         "src/crossing-watch.ts",
         "src/reliquidation-focus.ts"

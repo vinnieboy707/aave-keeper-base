@@ -7327,9 +7327,24 @@
     },
     {
       "path": "src/crossing-watch.ts",
-      "sha256": "461eae1af09f3505dde4cbc6450ee587d0a524ebbc95c8087fef68636ed64bba",
-      "lines": 502,
+      "sha256": "cf76bf4aed9996bdaf23cfdbe0254f2436d942a4ce1fd0fed3ad354afffe9762",
+      "lines": 584,
       "imports": [
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        },
         {
           "local": "expectedBonusUsd",
           "imported": "expectedBonusUsd",
@@ -7359,8 +7374,52 @@
       "functions": [
         {
           "module": "src/crossing-watch.ts",
+          "name": "writeHourlySamplesFile",
+          "line": 123,
+          "params": [
+            {
+              "name": "filePath",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "file",
+              "type": "HistoryFile",
+              "optional": false
+            },
+            {
+              "name": "archiveHosts",
+              "type": "readonly string[]",
+              "optional": false
+            }
+          ],
+          "returns": "void",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "dirname",
+            "historySamplesJson",
+            "mkdirSync",
+            "stringify",
+            "writeFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "hourly sample file write FAILED for ${filePath}: ${reason}"
+          ],
+          "callers": [
+            "scripts/crossing-watch.ts"
+          ]
+        },
+        {
+          "module": "src/crossing-watch.ts",
           "name": "isUsableHealth",
-          "line": 85,
+          "line": 167,
           "params": [
             {
               "name": "value",
@@ -7387,7 +7446,7 @@
         {
           "module": "src/crossing-watch.ts",
           "name": "countHourlyWindows",
-          "line": 94,
+          "line": 176,
           "params": [
             {
               "name": "samples",
@@ -7421,7 +7480,7 @@
         {
           "module": "src/crossing-watch.ts",
           "name": "crossingRate",
-          "line": 126,
+          "line": 208,
           "params": [
             {
               "name": "samples",
@@ -7469,7 +7528,7 @@
         {
           "module": "src/crossing-watch.ts",
           "name": "nearLineAlert",
-          "line": 201,
+          "line": 283,
           "params": [
             {
               "name": "address",
@@ -7508,7 +7567,7 @@
         {
           "module": "src/crossing-watch.ts",
           "name": "buildCrossingWatch",
-          "line": 274,
+          "line": 356,
           "params": [
             {
               "name": "accounts",
@@ -7571,7 +7630,7 @@
         {
           "module": "src/crossing-watch.ts",
           "name": "renderCrossingRateMarkdown",
-          "line": 378,
+          "line": 460,
           "params": [
             {
               "name": "report",
@@ -35911,8 +35970,8 @@
     },
     {
       "path": "scripts/crossing-watch.ts",
-      "sha256": "db79ace0fa3ad2f4900bc2c545e2a1df3f4d232cbfcedd80b79a3381833b5143",
-      "lines": 827,
+      "sha256": "e525228dce5bd1704d986981cdabc54b48a09f6dd2c86ce162650f6b92ba8a57",
+      "lines": 769,
       "imports": [
         {
           "local": "existsSync",
@@ -36010,6 +36069,11 @@
           "from": "../src/crossing-watch.js"
         },
         {
+          "local": "HOURLY_HISTORY_METHOD",
+          "imported": "HOURLY_HISTORY_METHOD",
+          "from": "../src/crossing-watch.js"
+        },
+        {
           "local": "isUsableHealth",
           "imported": "isUsableHealth",
           "from": "../src/crossing-watch.js"
@@ -36030,8 +36094,23 @@
           "from": "../src/crossing-watch.js"
         },
         {
+          "local": "writeHourlySamplesFile",
+          "imported": "writeHourlySamplesFile",
+          "from": "../src/crossing-watch.js"
+        },
+        {
           "local": "CrossingWatchReport",
           "imported": "CrossingWatchReport",
+          "from": "../src/crossing-watch.js"
+        },
+        {
+          "local": "HistoryAccountFile",
+          "imported": "HistoryAccountFile",
+          "from": "../src/crossing-watch.js"
+        },
+        {
+          "local": "HistoryFile",
+          "imported": "HistoryFile",
           "from": "../src/crossing-watch.js"
         },
         {

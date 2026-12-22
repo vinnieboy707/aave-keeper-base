@@ -9,6 +9,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
 
+## 2026-12-22 - Crossing watch NEAR LINE flag and hourly sample write guarded (m300, spec version 38)
+
+spec-version: 38
+spec-sha256: 2e5ae880b0f2b6357763f28a7016a21f1604797f79df9a8d75cd423ef5686f8e
+
+- **What changed.** `tests/crossing-watch.test.ts` adds two offline guard tests. The first feeds the watch a verified sample below 1.02 and one above 1.02 and proves only the below one gets the NEAR LINE flag and stdout alert. The second proves the watch still writes its hourly sample file: `src/crossing-watch.ts` now exports `writeHourlySamplesFile` (and `HistoryFile`/`HistoryAccountFile` types) with the same JSON body and path the runner used, so `scripts/crossing-watch.ts` calls the tested writer; the test writes injected samples, including a null failed read, to a temp file, reads them back, and proves a failed write to a directory path throws `hourly sample file write FAILED for <path>: ...`. No money path, key, deploy, contract or live read-only behaviour changed.
+- **Proof.** Test 1 red: `node --import tsx --test --test-name-pattern "only a verified sample below 1.02" tests/crossing-watch.test.ts` exit 1 with the flag threshold check removed (`AssertionError`: actual `true`, expected `false`) and exit 1 with `NEAR_LINE_HEALTH` changed to 1.01 (`AssertionError`: actual `false`, expected `true`). Test 2 red: same runner with `--test-name-pattern "writes its hourly sample file"` exit 1 with the `writeFileSync` line removed (`AssertionError`: actual `false`, expected `true`) and exit 1 with the catch swallowing the error (`AssertionError`: `Missing expected exception.`). Restored source sha256 equal, focused file exit 0 (9 tests, 9 pass, 0 fail). Two commits: `e544cda` (NEAR LINE flag test, stats declared 2348) and `f0df5bb` (sample writer and test, stats declared 2349).
+- **Gate.** `npm run lint` exit 0; `npm test` exit 0 (2391 pass, 0 fail, 0 skipped); `npm run verify` exit 0. Criticality, layout and integrity maps resynced; `data/stats.json` unit files 213, declared 2349.
+
 ## 2026-12-22 - keeper status reports failed operator() read (m298, spec version 38)
 
 spec-version: 38
