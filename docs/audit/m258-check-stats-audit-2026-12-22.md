@@ -128,12 +128,32 @@ figures 12, tests 2272 / 127 / 15 / 181 / 18, address 1. Logs:
 
 ## 6. Final clean-clone proof and npm run verify
 
-After the fix commit is pushed, a second clean clone at the new newest head
-reruns steps 1 to 3: `npm run check:stats` exit 0, remove a figure `source`
-field exit 1, lower the stored `tests.unit.declared` count exit 1, and restore
-exit 0. The final-tree `npm run verify` exit code, commit hash and clean-clone
-results are recorded in the closing handoff entry for the m258 commit and in
-the task report.
+Fix commit: `2e40851a6ab925aa4d95f0967c781e1997bb80fa`.
+
+- `npm run verify` on the fix tree ran from 2026-12-21 20:21:31 PST
+  (2026-12-22T04:21:31Z) to 20:27:51 PST (04:27:51Z), exit code 0. Unit
+  tests 2314 pass, 0 fail; brain 135 pass; relay 15 pass; `check:stats`
+  `stats OK: 3 rules, 0 failed`; docs OK (102 documents); docs index OK (199
+  entries, 77 audit/profit docs). Log `/tmp/m258-verify.log` (4085 lines, sha256
+  starts `d3ec11cdbba61e2b`).
+- Second clean clone `/tmp/m258-clean2` cloned at 2026-12-21 20:29:41 PST
+  (2026-12-22T04:29:41Z), exit 0, checked out at
+  `2e40851a6ab925aa4d95f0967c781e1997bb80fa`, exit 0, `npm ci` exit 0.
+  `git status --short` was empty and only `.env.example` was present before
+  install.
+
+| Final clean-clone step at 2026-12-21 20:29 PST | Command | Exit | Output |
+| --- | --- | ---: | --- |
+| 1. Clean clone at new head | `npm run check:stats` | 0 | Baseline head `f399681`, figures 12 PASS, tests `unit 2272==2272 declared, 204==204 files; brain 127==127, 15==15; relay 15==15, 1==1; contracts 181==181, 16==16; audit 18==18, 1==1` PASS, addresses 1 PASS, `stats OK: 3 rules, 0 failed` |
+| 2a. Remove `source` from figure `bundle-gas-bound` | `npm run check:stats` | 1 | `FAIL figures: "bundle-gas-bound" has no source` then `stats FAILED: 1 failure(s), 0 of 3 rules passed`; restored `data/stats.json: OK` |
+| 2b. Lower stored `tests.unit.declared` 2272 -> 2271 | `npm run check:stats` | 1 | `FAIL tests: unit declared 2272 is above the stored baseline 2271; update data/stats.json so the count is tracked (a stored test count cannot be lowered or left stale)`; restored `data/stats.json: OK` |
+| 2c. Remove one `it(` test from `tests/access.test.ts` | `npm run check:stats` | 1 | `FAIL tests: unit declared 2271 is below baseline 2272 (tests)`; restored `tests/access.test.ts: OK` |
+| 3. Restored tree | `npm run check:stats` | 0 | Same PASS lines as step 1, `stats OK: 3 rules, 0 failed`; `git status --short` empty |
+
+Logs: `/tmp/m258-clean2-stats.log`, `/tmp/m258-clean2-break-source.log`,
+`/tmp/m258-clean2-break-count.log`, `/tmp/m258-clean2-break-it.log`,
+`/tmp/m258-clean2-restored.log`. The closing handoff entry and task report
+carry the final-tree `npm run verify` exit code after this record is added.
 
 ## 7. Limits
 
