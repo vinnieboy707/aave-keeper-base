@@ -2718,6 +2718,39 @@
       "proof": "Red exit 1: NEAR LINE flag check removed (actual true expected false), threshold 1.02 to 1.01 (actual false expected true), sample write removed (actual false expected true), write error swallowed (Missing expected exception). Green: node --import tsx --test tests/crossing-watch.test.ts exit 0 (9 pass); npm test exit 0 (2391 pass, 0 fail, 0 skipped); npm run verify exit 0; remote head read back equal."
     },
     {
+      "id": "m301-no-silent-failures-in-scripts",
+      "title": "m301 no silent failures in scripts",
+      "state": "done",
+      "opened": "2026-12-22T16:56:04Z",
+      "next": "Push branch and read remote head.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T16:56:18Z",
+          "note": "freebuff: Claimed m301 to add a no-silent-failure helper and run safe scripts in tests."
+        },
+        {
+          "at": "2026-12-22T16:56:41Z",
+          "note": "freebuff: Added tests/helpers/script-run.ts and a fixture test that fails a script printing FAILED while exiting 0 (red exit 1: m301 fixture exited 0 but printed 1 failure line(s): FAILED: fixture read failed)."
+        },
+        {
+          "at": "2026-12-22T16:56:49Z",
+          "note": "freebuff: Ran 39 safe read-only/dry-run scripts in tests, each asserting exit 0 with no FAILED/error/failure(s) line, and listed 97 skipped scripts with reasons; the list covers every file in scripts/."
+        },
+        {
+          "at": "2026-12-22T16:56:57Z",
+          "note": "freebuff: Fixed three read-only scanners that printed FAILED and exited 0: arbitrage-scan.ts now sets exit 1 on a failed route, L1 fee fallback or failed replay pass; liquidation-scout.mjs and competition.mjs set exit 1 when any failure was recorded; added a source guard test."
+        },
+        {
+          "at": "2026-12-22T17:08:09Z",
+          "note": "freebuff: Recorded m301 in CHANGELOG and docs/CHANGELOG: helper red proof, 39 safe scripts tested, 97 skipped with reasons, three read-only scanner exit fixes, allow-paths reported, 2433 unit tests and verify exit 0."
+        }
+      ],
+      "closed": "2026-12-22T17:08:09Z",
+      "proof": "npm test exit 0 (2433 pass, 0 fail, 0 skipped); npm run verify exit 0 (unit 2433, relay 15, contracts 16, brain 135); red helper exit 1 on FAILED fixture; pushed commits e61471c, cc5c304, 0aceb22, 87eaba2 plus docs commit"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -3521,37 +3554,26 @@
       }
     },
     {
-      "id": "m301-no-silent-failures-in-scripts",
-      "title": "m301 no silent failures in scripts",
-      "state": "done",
-      "opened": "2026-12-22T16:56:04Z",
-      "next": "Push branch and read remote head.",
+      "id": "m303-schedule-crossing-watch-hourly-and-guard-th",
+      "title": "m303: schedule crossing:watch hourly and guard the history append",
+      "state": "open",
+      "opened": "2026-12-22T17:21:35Z",
+      "next": "Wire crossing:watch --append-history into a systemd timer, document the exact command, add offline guard tests, prove red then green, run verify, commit and push.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
-          "at": "2026-12-22T16:56:18Z",
-          "note": "freebuff: Claimed m301 to add a no-silent-failure helper and run safe scripts in tests."
-        },
-        {
-          "at": "2026-12-22T16:56:41Z",
-          "note": "freebuff: Added tests/helpers/script-run.ts and a fixture test that fails a script printing FAILED while exiting 0 (red exit 1: m301 fixture exited 0 but printed 1 failure line(s): FAILED: fixture read failed)."
-        },
-        {
-          "at": "2026-12-22T16:56:49Z",
-          "note": "freebuff: Ran 39 safe read-only/dry-run scripts in tests, each asserting exit 0 with no FAILED/error/failure(s) line, and listed 97 skipped scripts with reasons; the list covers every file in scripts/."
-        },
-        {
-          "at": "2026-12-22T16:56:57Z",
-          "note": "freebuff: Fixed three read-only scanners that printed FAILED and exited 0: arbitrage-scan.ts now sets exit 1 on a failed route, L1 fee fallback or failed replay pass; liquidation-scout.mjs and competition.mjs set exit 1 when any failure was recorded; added a source guard test."
-        },
-        {
-          "at": "2026-12-22T17:08:09Z",
-          "note": "freebuff: Recorded m301 in CHANGELOG and docs/CHANGELOG: helper red proof, 39 safe scripts tested, 97 skipped with reasons, three read-only scanner exit fixes, allow-paths reported, 2433 unit tests and verify exit 0."
+          "at": "2026-12-22T17:21:42Z",
+          "note": "freebuff: Claimed m303: schedule crossing:watch hourly through a systemd timer and guard the history append."
         }
       ],
-      "closed": "2026-12-22T17:08:09Z",
-      "proof": "npm test exit 0 (2433 pass, 0 fail, 0 skipped); npm run verify exit 0 (unit 2433, relay 15, contracts 16, brain 135); red helper exit 1 on FAILED fixture; pushed commits e61471c, cc5c304, 0aceb22, 87eaba2 plus docs commit"
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-22T17:21:42Z",
+        "expires": "2026-12-22T21:21:42Z"
+      }
     }
   ]
 }
