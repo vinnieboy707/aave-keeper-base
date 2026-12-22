@@ -5043,7 +5043,7 @@
       "path": "tests/crossing-watch.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Offline tests for the crossing watch: NEAR LINE needs two agreeing reads and only a verified sample below 1.02 gets the flag, no recorded windows is NO DATA never zero percent, hourly window and fall threshold rules, short list fields, report content, hourly sample file write to a temp file and loud failed write, no send or key path.",
+      "role": "Offline tests for the crossing watch: NEAR LINE needs two agreeing reads and only a verified sample below 1.02 gets the flag, no recorded windows is NO DATA never zero percent, hourly window and fall threshold rules, short list fields, report content, hourly sample file write to a temp file and loud failed write, the hourly systemd timer and documented one-line command, and no send or key path.",
       "pins": [
         "src/crossing-watch.ts",
         "src/reliquidation-focus.ts"

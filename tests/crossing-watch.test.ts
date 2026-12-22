@@ -504,6 +504,41 @@ test('the report states block, hosts and California read time, shows NO DATA row
   assert.equal(noDataLine.includes('0.00%'), false);
 });
 
+test('the hourly crossing watch schedule entry and the documented command are pinned', () => {
+  const service = read('deploy/systemd/aave-keeper-crossing-watch.service');
+  const timer = read('deploy/systemd/aave-keeper-crossing-watch.timer');
+  const scheduling = read('docs/SCHEDULING.md');
+  const crossingDoc = read('docs/aave/CROSSING-RATE-2026-12-22.md');
+  const pkg = JSON.parse(read('package.json')) as { scripts?: Record<string, string> };
+  const exactCommand = 'npm run crossing:watch -- --append-history';
+  const fencedCommand = '```bash\n' + exactCommand + '\n```';
+
+  // The package script and the systemd units that run it every hour.
+  assert.equal(pkg.scripts?.['crossing:watch'], 'tsx scripts/crossing-watch.ts');
+  assert.equal(service.includes('Type=oneshot'), true, 'the crossing watch service must be a oneshot unit');
+  assert.equal(service.includes('WorkingDirectory=%h/aave-keeper-base'), true, 'the service must run in the checkout');
+  assert.equal(
+    service.includes(`ExecStart=/bin/sh -c '${exactCommand}'`),
+    true,
+    `the service ExecStart must run: ${exactCommand}`,
+  );
+  assert.equal(timer.includes('Unit=aave-keeper-crossing-watch.service'), true, 'the timer must start the crossing watch service');
+  assert.equal(timer.includes('OnCalendar=hourly'), true, 'the crossing watch timer must run hourly');
+  assert.equal(timer.includes('Persistent=true'), true, 'the crossing watch timer must catch up after downtime');
+  assert.equal(timer.includes('WantedBy=timers.target'), true, 'the crossing watch timer must be enableable');
+
+  // The documented command and enable line must stay in both docs.
+  assert.ok(scheduling.includes(fencedCommand), 'docs/SCHEDULING.md must document the exact one-line crossing watch command');
+  assert.ok(
+    scheduling.includes('systemctl --user enable --now aave-keeper-crossing-watch.timer'),
+    'docs/SCHEDULING.md must document the enable command',
+  );
+  assert.ok(scheduling.includes('deploy/systemd/aave-keeper-crossing-watch.timer'), 'docs/SCHEDULING.md must name the timer unit');
+  assert.ok(crossingDoc.includes(fencedCommand), 'the crossing report doc must document the exact one-line crossing watch command');
+  assert.ok(crossingDoc.includes('deploy/systemd/aave-keeper-crossing-watch.timer'), 'the crossing report doc must name the timer unit');
+  assert.ok(crossingDoc.includes('aave-keeper-crossing-watch.timer'), 'the crossing report doc must name the enable target');
+});
+
 test('the crossing watch and its runner have no send, sign or key path', () => {
   const moduleText = read('src/crossing-watch.ts');
   const runnerText = read('scripts/crossing-watch.ts');

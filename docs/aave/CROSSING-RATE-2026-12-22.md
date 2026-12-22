@@ -93,6 +93,27 @@ NEAR LINE 0xee2826453a4fd5afeb7ceffeef3ffa2320081268 health 1.019965 debt $15,23
 NEAR LINE 0x3313495b01228b95ae6b0103ce9e4161a32202bf health 1.019600 debt $680,436.37 bonus $17,010.91 (one send)
 ```
 
+## Schedule: hourly history append
+
+The history file keeps growing with one appended sample per account per hour. The shipped systemd units are `deploy/systemd/aave-keeper-crossing-watch.service` and `deploy/systemd/aave-keeper-crossing-watch.timer`; the timer runs `OnCalendar=hourly` with `Persistent=true`. The interval is hourly because the history is an hourly sample per account and the 1-hour window rule connects consecutive samples 55 to 65 minutes apart.
+
+Exact one-line command from the repository root:
+
+```bash
+npm run crossing:watch -- --append-history
+```
+
+Enable it on the phone or laptop that holds the checkout (this workspace did not install the timer):
+
+```bash
+mkdir -p ~/.config/systemd/user
+cp deploy/systemd/aave-keeper-crossing-watch.service deploy/systemd/aave-keeper-crossing-watch.timer ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now aave-keeper-crossing-watch.timer
+```
+
+This schedule is not live yet. It needs one action from Chenzo: enable `aave-keeper-crossing-watch.timer` on the host with the checkout. Each run reads the current head and the 25 focus accounts (read-only, no key), appends one sample per account, keeps every prior sample, and refuses a duplicate or older sample with a loud error.
+
 ## Counts
 
 | Item | Value |

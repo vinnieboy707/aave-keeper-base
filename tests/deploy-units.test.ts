@@ -18,7 +18,7 @@ const HOUR = 3_600_000;
 /** The units that must stay up, as opposed to the oneshot review unit. */
 const SERVICES = ['keeper-dashboard.service', 'keeper-headstart.service', 'keeper.service'];
 /** Every service the deploy directory ships, including the oneshot review pass. */
-const ALL_SERVICES = [...SERVICES, 'keeper-review.service', 'aave-keeper-jobs.service'].sort();
+const ALL_SERVICES = [...SERVICES, 'keeper-review.service', 'aave-keeper-jobs.service', 'aave-keeper-crossing-watch.service'].sort();
 
 const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { scripts?: Record<string, string> };
 const unit = (name: string): string => readFileSync(`${DIR}/${name}`, 'utf8');

@@ -606,7 +606,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `sanctions:refresh` | npm script | tsx scripts/sanctions-refresh.ts | `package.json` | manual |
 | `sanctions.ts` | module | Parses the OFAC ETH list, fails closed when it is missing or empty, and computes a digest of the screening set. | `src/sanctions.ts` | sanctions.test.ts |
 | `SCAN_BLOCKS` | env | 432000 | `.env.example` | src/config.ts |
-| `SCHEDULING` | doc | Scheduling: accountability pass and profit report | `docs/SCHEDULING.md` | INDEX |
+| `SCHEDULING` | doc | Scheduling: accountability pass, profit report and hourly crossing watch | `docs/SCHEDULING.md` | INDEX |
 | `schema.sql` | schema | The committed Postgres schema for the records mirror: chain lines, executions, cursor and byte-exact archives, with RLS on and anon revoked. | `db/schema.sql` | no pin |
 | `SCHEMAS` | doc | Supabase schemas | `docs/SCHEMAS.md` | README |
 | `scout:mainnet` | npm script | node scripts/liquidation-scout.mjs | `package.json` | manual |

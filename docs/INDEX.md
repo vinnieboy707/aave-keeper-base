@@ -224,7 +224,7 @@ cannot prove the file still exists.
 | [docs/runbook/CHAINS-VENUES-PAIRS.md](runbook/CHAINS-VENUES-PAIRS.md) | Normative | Runbook chains, venues and pairs |
 | [docs/runbook/API-CAPABILITIES.md](runbook/API-CAPABILITIES.md) | Normative | Runbook API capabilities and Etherscan key rule |
 | [docs/SHARED-LEDGER.md](SHARED-LEDGER.md) | Normative | Shared Supabase ledger map for eight projects, bus, shared memory, runbook, lessons, rules, indicators and write/read contract check |
-| [docs/SCHEDULING.md](SCHEDULING.md) | Normative | Scheduled accountability pass and every-100-sent-trades profit report with systemd units and FAILED behavior |
+| [docs/SCHEDULING.md](SCHEDULING.md) | Normative | Scheduled accountability pass, every-100-sent-trades profit report and the hourly crossing watch history append with systemd units, the exact command and FAILED behavior |
 | [docs/PHONE-LINES.md](PHONE-LINES.md) | Normative | One phone line to stop the old keeper and start LIVE, plus one line per chain for UniversalExecutor deploy, verify and owner setup |
 | [docs/EXTERNAL-DOCS.md](EXTERNAL-DOCS.md) | Normative | Etherscan V2 docs read 2026-12-21 PT and provider status: NodeCloud, NodeCore, Render and Base stay FAILED until docs arrive |
 | [docs/runbook/phone-lines-2026-12-21.md](runbook/phone-lines-2026-12-21.md) | Normative | Read-only check of the three phone lines with a source and a California read time on every row: exact npm lines, every env name in lookup order with code lines, the 0.005 ETH operator floor refusal, no key printed, the chain 1 operator balance read at block 26681625 at 14:03:33 PST, and the FAILED archive re-read of old block 26679309 |
