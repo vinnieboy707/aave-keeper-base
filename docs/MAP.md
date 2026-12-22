@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 216 |
-| Exported functions | 796 |
-| Calls mapped | 3663 |
-| Tested by a call | 795 |
+| Modules | 218 |
+| Exported functions | 804 |
+| Calls mapped | 3685 |
+| Tested by a call | 803 |
 | Untested | 1 |
 
 ## What the map records
@@ -705,6 +705,30 @@
 | `requiredBalance` | 19 | `costWei: bigint`, `minimumWei: bigint`, `multiplier: inferred` (optional) | bigint (partial) | none | `bufferedCost` | yes |
 | `deployRequirement` | 34 | `costWei: bigint`, `minimumWei: bigint`, `separated: boolean` | bigint (partial) | none | `bufferedCost`, `requiredBalance` | yes |
 | `assessFunding` | 44 | `input: { balanceWei: bigint; requiredWei: bigint }` | FundingAssessment · keys: `ok`, `requiredWei`, `shortfallWei` | none | none | yes |
+
+## `src/gap-watch.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `gapWatchRowsFromEyes` | 83 | `input: {
+  chain: string;
+  host: string;
+  sample: number;
+  sizeUsd: number;
+  rows: readonly EyesRow[];
+}` | GapWatchRow[] (partial) | none | `cleanFailedReason`, `isFinite`, `push`, `splitRoute`, `trim` | yes |
+| `gapWatchIsClear` | 164 | `row: GapWatchRow` | boolean (partial) | none | `isFinite`, `trim` | yes |
+| `gapWatchAlertLine` | 179 | `row: GapWatchRow` | string \| null (partial) | none | `gapWatchIsClear`, `toFixed` | yes |
+| `gapWatchAlertLines` | 184 | `rows: readonly GapWatchRow[]` | string[] (partial) | none | `gapWatchAlertLine`, `push` | yes |
+| `gapWatchExitCode` | 194 | `rows: readonly GapWatchRow[]` | number (partial) | none | `gapWatchIsClear`, `some` | yes |
+| `gapWatchRateLimitError` | 201 | `reason: string` | boolean (partial) | none | `test` | yes |
+| `gapWatchBestByChain` | 206 | `rows: readonly GapWatchRow[]`, `chains: readonly string[]` | Record<string, GapWatchBest \| null> (partial) | none | `isFinite` | yes |
+| `gapWatchLastState` | 232 | `input: {
+  rows: readonly GapWatchRow[];
+  chains: readonly string[];
+  samplesTaken: Record<string, number>;
+  nowMs?: number;
+}` | GapWatchLastState · keys: `anyRowClears`, `bestNetPerChain`, `clearCount`, `clearLines`, `failedCount`, `readOnly`, `samplesTaken`, `skippedCount`, `updatedAt`, `updatedAtUtc` | none | `dualTime`, `filter`, `gapWatchAlertLine`, `gapWatchBestByChain`, `gapWatchIsClear`, `map`, `now` | yes |
 
 ## `src/gas-bid.ts`
 

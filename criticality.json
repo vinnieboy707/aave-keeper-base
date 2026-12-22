@@ -4968,6 +4968,34 @@
       "pins": [
         "src/reliquidation-focus.ts"
       ]
+    },
+    {
+      "path": "src/gap-watch.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Pure rules for the read-only gap monitor: converts eyes rows to one sample line per row with chain, pair, direction, size, net USD, gas USD, block, host and read time; FAILED and SKIPPED rows keep null numbers and a reason, never zero; a clear needs an OK row at a block with finite net at or above the floor; builds the GAP CLEARS alert line, the exit code, the rate-limit test, best net per chain and last.json state.",
+      "harm": "A failed read shown as zero or counted as a clear, a clear without a loud GAP CLEARS line, a failed row chosen as best net, or a wrong exit code.",
+      "tested": "tests/gap-watch.test.ts: a FAILED read is never counted as a clear (null numbers, no alert, exit 1, best net only from OK), and a clear row prints the GAP CLEARS line naming chain, pair, direction, size, net and block and exits 0; red then green proofs in docs/GAP-WATCH.md.",
+      "gaps": "Pure rules are tested offline; live behavior is proven by the 10-sample-per-chain run in docs/GAP-WATCH.md."
+    },
+    {
+      "path": "scripts/gap-watch.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only gap monitor CLI (npm run gap:watch): samples the eyes rows on ethereum and base at a fixed interval (default 60 s), rotates recorded public hosts, keeps at least 60 s between samples on one host, backs off 5 minutes on the first 429 or rate-limit error, appends every sample row to jobs/gap-watch/samples.jsonl, writes jobs/gap-watch/last.json with best net per chain and any clear, prints the GAP CLEARS line and exits 0 on a clear; never signs, sends or reads a key.",
+      "harm": "A missed clear, a host limit hit by fast polling, a failed read hidden as zero, a sent transaction, or a stale last.json.",
+      "tested": "tests/gap-watch.test.ts pins the reused quote engine, the alert line rules, no send/sign words and the npm script; live 10-sample-per-chain run recorded in docs/GAP-WATCH.md.",
+      "gaps": "The monitor writes jobs/gap-watch/ at runtime; a stopped monitor leaves last.json stale, and host rotation depends on two recorded public hosts per chain."
+    },
+    {
+      "path": "tests/gap-watch.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Offline tests for the gap monitor rules: a FAILED read is never counted as a clear and has null numbers, and a clear row prints the GAP CLEARS alert naming chain, pair, direction, size, net and block and exits 0; no send/sign words and the npm script exists.",
+      "pins": [
+        "src/gap-watch.ts"
+      ]
     }
+
   ]
 }

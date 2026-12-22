@@ -3186,7 +3186,8 @@
           ],
           "callers": [
             "scripts/arbitrage-scan.ts",
-            "scripts/eyes-scan.ts"
+            "scripts/eyes-scan.ts",
+            "scripts/gap-watch.ts"
           ]
         },
         {
@@ -3494,7 +3495,8 @@
           "refusals": [],
           "callers": [
             "scripts/arbitrage-scan.ts",
-            "scripts/eyes-scan.ts"
+            "scripts/eyes-scan.ts",
+            "scripts/gap-watch.ts"
           ]
         },
         {
@@ -6367,6 +6369,7 @@
             "scripts/arbitrage-scan.ts",
             "src/arbitrage.ts",
             "src/eyes.ts",
+            "src/gap-watch.ts",
             "src/keeper.ts",
             "src/logger.ts",
             "src/replay-loop.ts",
@@ -9301,7 +9304,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/eyes-scan.ts"
+            "scripts/eyes-scan.ts",
+            "scripts/gap-watch.ts"
           ]
         },
         {
@@ -9521,7 +9525,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/eyes-scan.ts"
+            "scripts/eyes-scan.ts",
+            "scripts/gap-watch.ts"
           ]
         }
       ]
@@ -10918,6 +10923,265 @@
       ]
     },
     {
+      "path": "src/gap-watch.ts",
+      "sha256": "6d40789894059b68c23ba8c8d29d46bbefa0347c3fd6f6ee8218829713b0de70",
+      "lines": 254,
+      "imports": [
+        {
+          "local": "dualTime",
+          "imported": "dualTime",
+          "from": "./clock.js"
+        },
+        {
+          "local": "EyesRow",
+          "imported": "EyesRow",
+          "from": "./eyes.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/gap-watch.ts",
+          "name": "gapWatchRowsFromEyes",
+          "line": 83,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  chain: string;\n  host: string;\n  sample: number;\n  sizeUsd: number;\n  rows: readonly EyesRow[];\n}",
+              "optional": false
+            }
+          ],
+          "returns": "GapWatchRow[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "cleanFailedReason",
+            "isFinite",
+            "push",
+            "splitRoute",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/gap-watch.ts"
+          ]
+        },
+        {
+          "module": "src/gap-watch.ts",
+          "name": "gapWatchIsClear",
+          "line": 164,
+          "params": [
+            {
+              "name": "row",
+              "type": "GapWatchRow",
+              "optional": false
+            }
+          ],
+          "returns": "boolean",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "isFinite",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/gap-watch.ts",
+          "name": "gapWatchAlertLine",
+          "line": 179,
+          "params": [
+            {
+              "name": "row",
+              "type": "GapWatchRow",
+              "optional": false
+            }
+          ],
+          "returns": "string | null",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "gapWatchIsClear",
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/gap-watch.ts",
+          "name": "gapWatchAlertLines",
+          "line": 184,
+          "params": [
+            {
+              "name": "rows",
+              "type": "readonly GapWatchRow[]",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "gapWatchAlertLine",
+            "push"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/gap-watch.ts"
+          ]
+        },
+        {
+          "module": "src/gap-watch.ts",
+          "name": "gapWatchExitCode",
+          "line": 194,
+          "params": [
+            {
+              "name": "rows",
+              "type": "readonly GapWatchRow[]",
+              "optional": false
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "gapWatchIsClear",
+            "some"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/gap-watch.ts"
+          ]
+        },
+        {
+          "module": "src/gap-watch.ts",
+          "name": "gapWatchRateLimitError",
+          "line": 201,
+          "params": [
+            {
+              "name": "reason",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "boolean",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "test"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/gap-watch.ts"
+          ]
+        },
+        {
+          "module": "src/gap-watch.ts",
+          "name": "gapWatchBestByChain",
+          "line": 206,
+          "params": [
+            {
+              "name": "rows",
+              "type": "readonly GapWatchRow[]",
+              "optional": false
+            },
+            {
+              "name": "chains",
+              "type": "readonly string[]",
+              "optional": false
+            }
+          ],
+          "returns": "Record<string, GapWatchBest | null>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "isFinite"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/gap-watch.ts",
+          "name": "gapWatchLastState",
+          "line": 232,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  rows: readonly GapWatchRow[];\n  chains: readonly string[];\n  samplesTaken: Record<string, number>;\n  nowMs?: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "GapWatchLastState",
+          "returnKeys": [
+            "anyRowClears",
+            "bestNetPerChain",
+            "clearCount",
+            "clearLines",
+            "failedCount",
+            "readOnly",
+            "samplesTaken",
+            "skippedCount",
+            "updatedAt",
+            "updatedAtUtc"
+          ],
+          "complete": true,
+          "calls": [
+            "dualTime",
+            "filter",
+            "gapWatchAlertLine",
+            "gapWatchBestByChain",
+            "gapWatchIsClear",
+            "map",
+            "now"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/gap-watch.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/gas-bid.ts",
       "sha256": "74d44085aa3776bccd69757b46ff2b92189b0c85e9002fc983c766afef41147b",
       "lines": 228,
@@ -11044,6 +11308,7 @@
             "src/end-to-end.ts",
             "src/execute.ts",
             "src/eyes.ts",
+            "src/gap-watch.ts",
             "src/keeper.ts",
             "src/market.ts",
             "src/money-policies.ts",
@@ -13958,6 +14223,7 @@
             "scripts/feed.ts",
             "scripts/finish-mainnet.ts",
             "scripts/fork-mainnet.ts",
+            "scripts/gap-watch.ts",
             "scripts/guide.ts",
             "scripts/headstart.ts",
             "scripts/hub.ts",
@@ -15929,6 +16195,7 @@
           "callers": [
             "scripts/arbitrage-scan.ts",
             "scripts/eyes-scan.ts",
+            "scripts/gap-watch.ts",
             "src/execute.ts",
             "src/market.ts"
           ]
@@ -15996,6 +16263,7 @@
           "callers": [
             "scripts/arbitrage-scan.ts",
             "scripts/eyes-scan.ts",
+            "scripts/gap-watch.ts",
             "src/execute.ts",
             "src/keeper.ts",
             "src/market.ts"
@@ -17089,6 +17357,7 @@
           "refusals": [],
           "callers": [
             "scripts/activate.ts",
+            "scripts/gap-watch.ts",
             "scripts/headstart.ts",
             "scripts/reliquidation-focus.ts",
             "src/accuracy.ts",
@@ -17132,6 +17401,7 @@
             "scripts/executor.ts",
             "scripts/eyes-scan.ts",
             "scripts/fork-mainnet.ts",
+            "scripts/gap-watch.ts",
             "scripts/headstart.ts",
             "scripts/path-scan.ts",
             "scripts/replay.ts",
@@ -36708,6 +36978,154 @@
           "local": "loadPolicy",
           "imported": "loadPolicy",
           "from": "../src/policy.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/gap-watch.ts",
+      "sha256": "0034b5bb9811f0da2b1cee731edf0c3cc1bf8dd72a5d22c6554f0425efadf884",
+      "lines": 336,
+      "imports": [
+        {
+          "local": "appendFileSync",
+          "imported": "appendFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "renameSync",
+          "imported": "renameSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "PublicClient",
+          "imported": "PublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "base",
+          "imported": "base",
+          "from": "viem/chains"
+        },
+        {
+          "local": "mainnet",
+          "imported": "mainnet",
+          "from": "viem/chains"
+        },
+        {
+          "local": "arbOpportunitySource",
+          "imported": "arbOpportunitySource",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "createEvmQuoteFn",
+          "imported": "createEvmQuoteFn",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "ArbPair",
+          "imported": "ArbPair",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "ETHEREUM_SINGLE_VENUES",
+          "imported": "ETHEREUM_SINGLE_VENUES",
+          "from": "../src/eyes.js"
+        },
+        {
+          "local": "EYES_EVM_PAIRS",
+          "imported": "EYES_EVM_PAIRS",
+          "from": "../src/eyes.js"
+        },
+        {
+          "local": "eyesRowsFromArbitrage",
+          "imported": "eyesRowsFromArbitrage",
+          "from": "../src/eyes.js"
+        },
+        {
+          "local": "runEyesScan",
+          "imported": "runEyesScan",
+          "from": "../src/eyes.js"
+        },
+        {
+          "local": "EyesRow",
+          "imported": "EyesRow",
+          "from": "../src/eyes.js"
+        },
+        {
+          "local": "gapWatchAlertLines",
+          "imported": "gapWatchAlertLines",
+          "from": "../src/gap-watch.js"
+        },
+        {
+          "local": "gapWatchExitCode",
+          "imported": "gapWatchExitCode",
+          "from": "../src/gap-watch.js"
+        },
+        {
+          "local": "gapWatchLastState",
+          "imported": "gapWatchLastState",
+          "from": "../src/gap-watch.js"
+        },
+        {
+          "local": "gapWatchRateLimitError",
+          "imported": "gapWatchRateLimitError",
+          "from": "../src/gap-watch.js"
+        },
+        {
+          "local": "gapWatchRowsFromEyes",
+          "imported": "gapWatchRowsFromEyes",
+          "from": "../src/gap-watch.js"
+        },
+        {
+          "local": "GapWatchLastState",
+          "imported": "GapWatchLastState",
+          "from": "../src/gap-watch.js"
+        },
+        {
+          "local": "GapWatchRow",
+          "imported": "GapWatchRow",
+          "from": "../src/gap-watch.js"
+        },
+        {
+          "local": "readL1FeeUsd",
+          "imported": "readL1FeeUsd",
+          "from": "../src/l1-fee.js"
+        },
+        {
+          "local": "representativePayload",
+          "imported": "representativePayload",
+          "from": "../src/l1-fee.js"
         }
       ],
       "functions": []

@@ -162,7 +162,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/tuning.ts` | code | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `tuning.test.ts` | A bound that is too wide is a judgement call the test cannot make. |
 | `src/v3-math.ts` | code | Exact Uniswap V3 exact-input quote from sqrtPriceX96 and in-range liquidity, with price limits and a path composer. | `v3-math.test.ts` | Assumes the trade stays inside the current tick range; crossing is refused, not modelled. |
 
-### Tier 2 — Runtime control (55)
+### Tier 2 — Runtime control (56)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -182,6 +182,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/eyes.ts` | code | The eyes: pure row conversion for EVM arbitrage scans and Solana quotes, FAILED rows with reasons and no figures, net-descending ranking, table layout and shared floor verdicts, Ethereum venue set from recorded addresses, exit code and orchestration of injected scans. | `eyes.test.ts` | Offline tests use injected scans; live reads are proven only by a live eyes:scan run. |
 | `src/fatal.ts` | code | Process-level failure path: log, audit, halt, alert and exit non-zero on an uncaught error, with a bounded alert wait. | `debt.test.ts`<br>`fatal.test.ts`<br>`redaction.test.ts` | — |
 | `src/fee-ledger.ts` | code | Automatic public.fee_ledger write for one confirmed keeper trade: builds the gas and flash-loan-fee rows under the configured chain name, posts them through writePublicFeeLedger, and returns a loud failure result instead of throwing into the send path. | `fee-ledger.test.ts` | A live PostgREST outage and a real chain send are not exercised; the send path runs with scripted fakes only. |
+| `src/gap-watch.ts` | code | Pure rules for the read-only gap monitor: converts eyes rows to one sample line per row with chain, pair, direction, size, net USD, gas USD, block, host and read time; FAILED and SKIPPED rows keep null numbers and a reason, never zero; a clear needs an OK row at a block with finite net at or above the floor; builds the GAP CLEARS alert line, the exit code, the rate-limit test, best net per chain and last.json state. | `gap-watch.test.ts` | Pure rules are tested offline; live behavior is proven by the 10-sample-per-chain run in docs/GAP-WATCH.md. |
 | `src/heartbeat.ts` | code | The keeper's own liveness record: an atomic JSON heartbeat (pid, time, pass) written each pass and read by self-repair, so a quiet market is not mistaken for a dead process. | `rule-gate.test.ts`<br>`self-repair.test.ts` | A clock that jumps forward on the host reads as a stale heartbeat; the pid check is what stops a wrong restart. |
 | `src/holdings.ts` | code | Reads every pool reserve balance for an address through getReservesList. | `debt-money.test.ts` | Needs an RPC; only its report side is covered, by the balance CLI test. |
 | `src/hub-instructions.ts` | code | Acts on the two hub instructions the keeper takes: halt writes the STOP kill switch (control R-03) and tune goes through the TUNABLES allowlist into the tuning file, loaded at the next restart. Every other action is closed refused with the reason. | `hub-ingest-fake.test.ts`<br>`hub-loop.test.ts` | A tune takes effect only after the operator restarts the keeper, as with npm run ops:apply. |
@@ -222,7 +223,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (425)
+### Tier 3 — Operator tooling and guards (427)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -315,6 +316,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/finish-mainnet.ts` | script | The one-line finish command real wiring: explicit RPC_URL validation, chain, code, owner and operator reads, owner balance and gas price, hidden operator key, owner keystore password or owner key, and webhook token prompts, the owner-to-operator funding transaction with receipt and balance check, mode-600 user secret write, readiness preflight printing every row, keeper live, status and live log verification. | — | The real hidden TTY prompts, mainnet send and keeper start need the phone and keys; the pure rules, the shell refusal paths and the live readiness refusal with fake preflight output are tested offline. |
 | `scripts/fleet-check.mjs` | script | Read-only fleet-limits check: reads FLEET_STATE_FILE (default state/fleet-state.json), treats a missing file as a fresh state, prints one PASS/FAIL line per limit with exact counts, source and UTC read time, and exits non-zero on any violation or unreadable state file. No sends, no keys, no writes. | — | The real fleet state file lives on the host; the check reads it and never writes it. |
 | `scripts/fork-mainnet.ts` | tooling | The mainnet money-path rehearsal: forks mainnet with anvil, reads the deployed contract's state, picks an account from the watchlist, moves it under 1.00 with interest only, sends liquidate as the contract's own operator, reads the Liquidated event and the owner's balance back, and proves the send gate refuses a wrong chain, a destination not on the record and an amount above the balance. No key is read, held or printed. | — | It proves one position on a fork: a funded response or a different collateral pair is a new run, not a covered case. Interest, not a price, is what moves the position under the line. |
+| `scripts/gap-watch.ts` | script | Read-only gap monitor CLI (npm run gap:watch): samples the eyes rows on ethereum and base at a fixed interval (default 60 s), rotates recorded public hosts, keeps at least 60 s between samples on one host, backs off 5 minutes on the first 429 or rate-limit error, appends every sample row to jobs/gap-watch/samples.jsonl, writes jobs/gap-watch/last.json with best net per chain and any clear, prints the GAP CLEARS line and exits 0 on a clear; never signs, sends or reads a key. | — | The monitor writes jobs/gap-watch/ at runtime; a stopped monitor leaves last.json stale, and host rotation depends on two recorded public hosts per chain. |
 | `scripts/gate-100.mjs` | script | The 100/100 gate: twelve local lines for chain id, contract code, owner address, operator address, signer env check, operator balance against 0.005 ETH with exact wei shortfall, readiness 40-check count from existing scripts/preflight.ts with each failing row named, full verify exit code with the first error line when verify fails, strict problems count, proof header and index count against proof rows, webhook env pair and the docs rollback section. Every line shows exact value, source and UTC read time; the gate sends nothing on chain, but full verify writes build and test artifacts and preflight may read a loaded signer in memory; any failed line exits non-zero. | — | The real run needs an RPC URL that answers and runs npm run verify as a subprocess, so one gate run includes the full verify time. The readiness line runs scripts/preflight.ts, which may read a loaded signer in memory and resolves the configured signer address without printing it. The banner states the writes and signer read instead of calling the gate read-only. |
 | `scripts/guide.ts` | script | The interactive walkthrough: links, typed confirmations, recorded completion. | — | — |
 | `scripts/headstart-go.mjs` | tooling | Runs the head-start measurement as one command in four-hour chunks, resuming the same 72-hour clock each time and refusing to double-run by checking the runner's pid lock. Read-only: the runner it starts refuses to run unless DRY_RUN is on. | — | — |
@@ -517,6 +519,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/fork-mainnet.test.ts` | test | Proves the mainnet rehearsal's front door: with no MAINNET_FORK_RPC_URL it exits 1 and names the variable and the command, never a pass; npm run test:fork names both forks; the contract and the pool it targets are the chain entry's; and its receipt checks (profit, owner delta, empty contract, success status, allowed path) cannot be removed unnoticed. | — | — |
 | `tests/freebuff-cli.test.ts` | test | Pins the Freebuff CLI readiness: .agents/mcp.json parses with env-referenced headers and every URL in it is documented in a tracked repo doc (an invented URL fails the same checker), .agents/config.json gates and finalPass commands match the real package.json scripts and tsconfigs, AGENTS.md is the one instruction file under the 64,000 character cap with no CLAUDE.md fallback, and docs/INDEX.md links docs/FREEBUFF-CLI.md. | — | — |
 | `tests/funding.test.ts` | test | Buffered cost, required balance and shortfall arithmetic. | — | — |
+| `tests/gap-watch.test.ts` | test | Offline tests for the gap monitor rules: a FAILED read is never counted as a clear and has null numbers, and a clear row prints the GAP CLEARS alert naming chain, pair, direction, size, net and block and exits 0; no send/sign words and the npm script exists. | — | — |
 | `tests/gas-bid.test.ts` | test | Fee bid ceilings, tip share, escalation and the profit floor. | — | — |
 | `tests/gate-100.test.ts` | test | Proves the gate pure rules including first error line extraction from failed verify output, the FAILED and non-zero failed-read path against a fake RPC and fake npm with no zero balance, the first verify error line and honest banner on a failed verify, the no-send/key/write source guard, the reuse of scripts/preflight.ts with the baked mainnet preflight env, and the npm and phone docs wiring. | — | — |
 | `tests/head-prices.test.ts` | test | One block, one call: the accounts and the 15 reserve prices ride one Multicall3, an empty watchlist still reads prices, a failed or zero price row is dropped rather than stored as zero, the price watch takes a reading without touching the RPC, and the keeper uses the head prices with a read only as the fallback. | — | — |
@@ -795,6 +798,8 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/flash.ts` | 1 | → | `src/abi.ts` | 0 | Tier 1 consumes money code |
 | `src/flash.ts` | 1 | → | `src/chain.ts` | 0 | Tier 1 consumes money code |
 | `src/flash.ts` | 1 | → | `src/config.ts` | 1 | same tier |
+| `src/gap-watch.ts` | 2 | → | `src/clock.ts` | 1 | Tier 2 consumes money code |
+| `src/gap-watch.ts` | 2 | → | `src/eyes.ts` | 2 | same tier |
 | `src/gas-bid.ts` | 1 | → | `src/policy.ts` | 1 | same tier |
 | `src/gas-bid.ts` | 1 | → | `src/profit-floor.ts` | 0 | Tier 1 consumes money code |
 | `src/headstart.ts` | 3 | → | `src/timing.ts` | 3 | same tier |
@@ -981,9 +986,9 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/policy.ts` | 1 | 13 | `src/allow-paths.ts`<br>`src/arbitrage.ts`<br>`src/attempts.ts`<br>`src/caps.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts`<br>`src/replay.ts` |
 | `src/config.ts` | 1 | 12 | `src/chain.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts`<br>`src/signer.ts` |
 | `src/profit-floor.ts` | 0 | 12 | `src/arbitrage.ts`<br>`src/attempts.ts`<br>`src/gas-bid.ts`<br>`src/market.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay.ts`<br>`src/sizing.ts` |
+| `src/clock.ts` | 1 | 8 | `src/arbitrage.ts`<br>`src/attempts.ts`<br>`src/logger.ts`<br>`src/replay-loop.ts` |
 | `src/health-exact.ts` | 1 | 8 | `src/hot-list.ts`<br>`src/market.ts`<br>`src/triggers.ts` |
 | `src/market.ts` | 1 | 8 | `src/caps.ts`<br>`src/execute.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts` |
-| `src/clock.ts` | 1 | 7 | `src/arbitrage.ts`<br>`src/attempts.ts`<br>`src/logger.ts`<br>`src/replay-loop.ts` |
 | `src/chains.ts` | 1 | 6 | `src/chain.ts`<br>`src/config.ts` |
 | `src/gas-bid.ts` | 1 | 6 | `src/bidder.ts`<br>`src/execute.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts` |
 | `src/caps.ts` | 1 | 5 | `src/arbitrage.ts`<br>`src/execute.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |
@@ -1028,6 +1033,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/crossing-eta.ts` | 2 | 1 | — |
 | `src/decisions.ts` | 2 | 1 | — |
 | `src/dislocation.ts` | 1 | 1 | `src/event-feed.ts` |
+| `src/eyes.ts` | 2 | 1 | — |
 | `src/fatal.ts` | 2 | 1 | — |
 | `src/fee-ledger.ts` | 2 | 1 | — |
 | `src/flash-fee.ts` | 1 | 1 | `src/market.ts` |

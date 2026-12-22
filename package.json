@@ -171,7 +171,8 @@
     "universal:deploy": "tsx scripts/universal-deploy.ts",
     "arb:scan": "tsx scripts/arbitrage-scan.ts",
     "sol:scan": "tsx scripts/solana-scan.ts",
-    "eyes:scan": "tsx scripts/eyes-scan.ts"
+    "eyes:scan": "tsx scripts/eyes-scan.ts",
+    "gap:watch": "tsx scripts/gap-watch.ts"
   },
   "dependencies": {
     "pg": "^8.23.1",

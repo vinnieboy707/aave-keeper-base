@@ -3304,21 +3304,25 @@
       "title": "m291: gap monitor for eyes rows on mainnet and Base",
       "state": "open",
       "opened": "2026-12-22T14:34:22Z",
-      "next": "Build src/gap-watch.ts and scripts/gap-watch.ts, add tests, docs and package script.",
+      "next": "Commit docs/GAP-WATCH.md, INDEX/RUNBOOK/CHANGELOG, live jobs/gap-watch output and close m291 with proof.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-22T14:34:30Z",
           "note": "freebuff: Claimed m291: build scripts/gap-watch.ts read-only gap monitor for eyes rows on mainnet and Base with samples.jsonl, last.json, GAP CLEARS alerts, host rotation, 60s per-host spacing and 5-minute 429 backoff; add rule tests and run 10 samples per chain."
+        },
+        {
+          "at": "2026-12-22T14:59:12Z",
+          "note": "freebuff: Added read-only gap monitor: src/gap-watch.ts pure rules (sample row conversion with FAILED/SKIPPED null numbers, clear detection, GAP CLEARS alert line, exit code, rate-limit matcher, best net per chain, last.json state), scripts/gap-watch.ts CLI (fixed interval default 60s, host rotation, 60s per-host spacing, 5-minute rate-limit backoff, samples.jsonl append, last.json atomic write, clear alert exit 0), package script gap:watch, two rule tests, watch-mainnet-output guard allows jobs/gap-watch/last.json, synced criticality/strictness/stats/maps."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T14:34:30Z",
-        "expires": "2026-12-22T18:34:30Z"
+        "at": "2026-12-22T14:59:12Z",
+        "expires": "2026-12-22T18:59:12Z"
       }
     }
   ]
