@@ -14,7 +14,8 @@
  *      rows and lists alerts and the short list; no send or key path exists.
  */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
@@ -29,8 +30,10 @@ import {
   nearLineAlert,
   renderCrossingRateMarkdown,
   WINDOW_MS,
+  writeHourlySamplesFile,
   type CrossingWatchReport,
   type CrossingWatchResult,
+  type HistoryFile,
   type HistorySample,
   type WatchAccountInput,
 } from '../src/crossing-watch.js';
@@ -369,6 +372,98 @@ test('near line needs verified health below 1.02 and the alert line names addres
   assert.equal(line?.includes('1.019250'), false);
   const edge = nearLineAlert(B, readA(1.019999, 1_000_000), readB(1.019999, 1_000_000));
   assert.equal(edge, `NEAR LINE ${B} health 1.019999 debt $1,000,000.00 bonus $25,000.00 (one send)`);
+});
+
+test('the watch writes its hourly sample file and a failed write is reported loudly, never lost', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'm300-crossing-watch-'));
+  try {
+    const historyPath = join(dir, 'nested', 'crossing-history-test.json');
+    const file: HistoryFile = {
+      headBlock: 26_686_657,
+      headBlockHash: '0xabc123',
+      headBlockTimeUtc: '2026-12-22T14:51:59.000Z',
+      readTimeUtc: '2026-12-22T14:55:00.000Z',
+      readTimeLa: '2026-12-22 06:55:00 PST',
+      windowStartUtc: '2026-11-22T14:51:59.000Z',
+      windowEndUtc: '2026-12-22T14:51:59.000Z',
+      windowStartLa: '2026-11-22 06:51:59 PST',
+      windowEndLa: '2026-12-22 06:51:59 PST',
+      focusBlock: 26_686_469,
+      focusReadTimeLa: '2026-12-22 06:14:39 PST',
+      focusRows: 2,
+      unusableSamples: 1,
+      failures: [],
+      accounts: [
+        {
+          rank: 1,
+          address: A,
+          samples: [
+            { block: 100, timestampMs: T0, healthFactor: 1.05 },
+            { block: 101, timestampMs: T0 + HOUR, healthFactor: 1.019 },
+          ],
+        },
+        {
+          rank: 2,
+          address: B,
+          samples: [
+            { block: 100, timestampMs: T0, healthFactor: null },
+            { block: 101, timestampMs: T0 + HOUR, healthFactor: 1.06 },
+          ],
+        },
+      ],
+    };
+
+    writeHourlySamplesFile(historyPath, file, [HOST_A, HOST_C]);
+    assert.equal(existsSync(historyPath), true);
+    const raw = readFileSync(historyPath, 'utf8');
+    const written: unknown = JSON.parse(raw);
+    assert.ok(typeof written === 'object' && written !== null);
+    const doc = written as Record<string, unknown>;
+    assert.equal(doc.schema, 'crossing-history/v1');
+    assert.equal(doc.readOnly, true);
+    assert.deepEqual(doc.archiveHosts, [HOST_A, HOST_C]);
+    assert.equal(doc.headBlock, 26_686_657);
+    assert.equal(doc.window && (doc.window as Record<string, unknown>).hours, HISTORY_WINDOWS);
+    assert.deepEqual(doc.accounts, [
+      {
+        rank: 1,
+        address: A,
+        samples: [
+          [100, T0, 1.05],
+          [101, T0 + HOUR, 1.019],
+        ],
+      },
+      {
+        rank: 2,
+        address: B,
+        samples: [
+          [100, T0, null],
+          [101, T0 + HOUR, 1.06],
+        ],
+      },
+    ]);
+    // A failed history read stays null in the file, never zero.
+    assert.ok(raw.includes(`[100,${T0},null]`));
+
+    // A failed write must throw a loud error naming the file, never return quietly.
+    const directoryPath = join(dir, 'target-is-a-directory');
+    mkdirSync(directoryPath);
+    assert.throws(
+      () => writeHourlySamplesFile(directoryPath, file, [HOST_A]),
+      (err: unknown) => {
+        assert.ok(err instanceof Error);
+        assert.ok(err.message.includes('hourly sample file write FAILED'));
+        assert.ok(err.message.includes(directoryPath));
+        return true;
+      },
+    );
+
+    // The runner still calls the tested writer for its hourly sample file.
+    const runnerText = read('scripts/crossing-watch.ts');
+    assert.ok(runnerText.includes('writeHourlySamplesFile(historyPath, historyFile, ARCHIVE_HOSTS)'));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('the report states block, hosts and California read time, shows NO DATA rows and lists alerts and the short list', () => {

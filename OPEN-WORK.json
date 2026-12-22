@@ -3489,7 +3489,7 @@
       "title": "m300 crossing watch guard tests",
       "state": "open",
       "opened": "2026-12-22T16:24:52Z",
-      "next": "Add offline test for hourly sample file write and loud failed-write report",
+      "next": "Sync criticality, layout and integrity maps, update CHANGELOG and docs, run npm run verify",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -3500,14 +3500,18 @@
         {
           "at": "2026-12-22T16:30:25Z",
           "note": "freebuff: Added offline test: only a verified sample below 1.02 gets the NEAR LINE flag; a sample above 1.02 does not. Red 1A flag threshold check removed exit 1 (actual true expected false); red 1B threshold 1.02 to 1.01 exit 1 (actual false expected true); restored green exit 0 (8 tests in file). data/stats.json unit declared 2348."
+        },
+        {
+          "at": "2026-12-22T16:31:16Z",
+          "note": "freebuff: Moved the hourly history JSON writer into src/crossing-watch.ts as historySamplesJson and writeHourlySamplesFile (loud throw naming the file on failure), runner calls it for the history file with same output, added offline temp-file test: file written with injected samples and null preserved; failed write (directory path) throws hourly sample file write FAILED; runner calls the tested writer. Red 2A write removed exit 1 (existsSync actual false expected true); red 2B error swallowed exit 1 (Missing expected exception); restored green exit 0. data/stats.json unit declared 2349."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T16:30:25Z",
-        "expires": "2026-12-22T20:30:25Z"
+        "at": "2026-12-22T16:31:16Z",
+        "expires": "2026-12-22T20:31:16Z"
       }
     }
   ]

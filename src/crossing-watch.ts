@@ -2,10 +2,11 @@
  * Crossing watch for the 25 partly-liquidated Aave V3 Ethereum accounts in the
  * m286 reliquidation focus list.
  *
- * Pure: 30-day hourly-window fall rate, the short list of accounts with a
- * measured fall of 0.005 or more in one hour, the NEAR LINE flag (health below
- * 1.02, only with two agreeing reads), the stdout alert line and the markdown
- * report. No network, no signing, no send, no key.
+ * Pure rules plus the hourly sample file writer: 30-day hourly-window fall
+ * rate, the short list of accounts with a measured fall of 0.005 or more in
+ * one hour, the NEAR LINE flag (health below 1.02, only with two agreeing
+ * reads), the stdout alert line, the markdown report and the recorded hourly
+ * history file. No network, no signing, no send, no key.
  *
  * Rules:
  *   - A 1-hour window is two consecutive recorded hourly health samples whose
@@ -22,6 +23,8 @@
  *   - One-send bonus = 5% x 50% close factor x debt = 2.5% of debt
  *     (src/reliquidation-focus.ts); nominal 5% of full debt is shown beside it.
  */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import {
   expectedBonusUsd,
   HF_DISAGREE_LIMIT,
@@ -37,6 +40,7 @@ export const WINDOW_MS = 3_600_000;
 export const WINDOW_TOLERANCE_MS = 5 * 60_000;
 export const HISTORY_DAYS = 30;
 export const HISTORY_WINDOWS = 720;
+export const HOURLY_HISTORY_METHOD = 'Multicall3 aggregate3 of 25 getUserAccountData calls per hourly block, viem decode';
 /** Health factors above this mean near-zero debt (Aave returns 2^256-1); not a usable sample. */
 export const MAX_PLAUSIBLE_HEALTH = 100;
 
@@ -46,6 +50,84 @@ export interface HistorySample {
   timestampMs: number;
   healthFactor: number | null;
   note?: string;
+}
+
+/** One account's recorded hourly health history. */
+export interface HistoryAccountFile {
+  rank: number;
+  address: string;
+  samples: HistorySample[];
+}
+
+/** The recorded 30-day hourly history written by the crossing watch runner. */
+export interface HistoryFile {
+  headBlock: number;
+  headBlockHash: string;
+  headBlockTimeUtc: string;
+  readTimeUtc: string;
+  readTimeLa: string;
+  windowStartUtc: string;
+  windowEndUtc: string;
+  windowStartLa: string;
+  windowEndLa: string;
+  focusBlock: number;
+  focusReadTimeLa: string;
+  focusRows: number;
+  unusableSamples: number;
+  failures: string[];
+  accounts: HistoryAccountFile[];
+}
+
+/** The JSON body of the recorded hourly sample file. */
+export function historySamplesJson(file: HistoryFile, archiveHosts: readonly string[]): Record<string, unknown> {
+  return {
+    schema: 'crossing-history/v1',
+    readOnly: true,
+    source: 'm293 crossing:watch hourly health history on Ethereum mainnet (Aave V3 Pool getUserAccountData)',
+    pool: '0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2',
+    method: HOURLY_HISTORY_METHOD,
+    archiveHosts: [...archiveHosts],
+    headBlock: file.headBlock,
+    headBlockHash: file.headBlockHash,
+    headBlockTimeUtc: file.headBlockTimeUtc,
+    readTimeUtc: file.readTimeUtc,
+    readTimeLa: file.readTimeLa,
+    window: {
+      days: HISTORY_DAYS,
+      hours: HISTORY_WINDOWS,
+      stepSeconds: 3600,
+      startUtc: file.windowStartUtc,
+      endUtc: file.windowEndUtc,
+      startLa: file.windowStartLa,
+      endLa: file.windowEndLa,
+      sampleShape: '[block|null, blockTimestampMs, healthFactor|null]',
+    },
+    focusBlock: file.focusBlock,
+    focusReadTimeLa: file.focusReadTimeLa,
+    focusRows: file.focusRows,
+    unusableSamples: file.unusableSamples,
+    failures: file.failures,
+    accounts: file.accounts.map((account) => ({
+      rank: account.rank,
+      address: account.address,
+      samples: account.samples.map((sample) => [sample.block, sample.timestampMs, sample.healthFactor]),
+    })),
+  };
+}
+
+/**
+ * Write the recorded hourly samples to a JSON file. The write is never silent:
+ * a failure throws an Error naming the file and the cause, so the runner stops
+ * with exit 1 and prints "crossing watch FAILED: ...".
+ */
+export function writeHourlySamplesFile(filePath: string, file: HistoryFile, archiveHosts: readonly string[]): void {
+  try {
+    mkdirSync(dirname(filePath), { recursive: true });
+    writeFileSync(filePath, `${JSON.stringify(historySamplesJson(file, archiveHosts))}\n`);
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : String(err);
+    throw new Error(`hourly sample file write FAILED for ${filePath}: ${reason}`);
+  }
 }
 
 export interface CrossingWindow {

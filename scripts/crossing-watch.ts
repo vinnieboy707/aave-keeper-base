@@ -38,11 +38,15 @@ import {
   buildCrossingWatch,
   HISTORY_DAYS,
   HISTORY_WINDOWS,
+  HOURLY_HISTORY_METHOD,
   isUsableHealth,
   NEAR_LINE_HEALTH,
   renderCrossingRateMarkdown,
   WINDOW_MS,
+  writeHourlySamplesFile,
   type CrossingWatchReport,
+  type HistoryAccountFile,
+  type HistoryFile,
   type HistorySample,
   type WatchAccountInput,
 } from '../src/crossing-watch.js';
@@ -60,7 +64,6 @@ const FOCUS_DOC = 'docs/aave/RELIQUIDATION-FOCUS-2026-12-22.md';
 const HISTORY_JSON = 'data/discovery/crossing-history-2026-12-22.json';
 const STATE_JSON = 'state/reliquidation/crossing-watch.json';
 const OUT_DOC = 'docs/aave/CROSSING-RATE-2026-12-22.md';
-const HISTORY_METHOD = 'Multicall3 aggregate3 of 25 getUserAccountData calls per hourly block, viem decode';
 const METHOD_A = 'Multicall3 aggregate3 of 25 getUserAccountData calls, viem decode';
 const METHOD_A_FALLBACK = '25 direct eth_call getUserAccountData requests, viem decode (multicall3 fallback)';
 const METHOD_B = 'direct eth_call getUserAccountData, raw 6-word decode';
@@ -107,30 +110,6 @@ interface FocusState {
   rows: FocusRowRef[];
 }
 
-interface HistoryAccountFile {
-  rank: number;
-  address: Address;
-  samples: HistorySample[];
-}
-
-interface HistoryFile {
-  headBlock: number;
-  headBlockHash: string;
-  headBlockTimeUtc: string;
-  readTimeUtc: string;
-  readTimeLa: string;
-  windowStartUtc: string;
-  windowEndUtc: string;
-  windowStartLa: string;
-  windowEndLa: string;
-  focusBlock: number;
-  focusReadTimeLa: string;
-  focusRows: number;
-  unusableSamples: number;
-  failures: string[];
-  accounts: HistoryAccountFile[];
-}
-
 interface HourResult {
   block: number | null;
   timestampMs: number | null;
@@ -166,7 +145,7 @@ function isAddress(value: string): value is Address {
 }
 
 /** Lowercase a validated 20-byte hex address and keep it typed as an address. */
-function lowerAddress(value: Address): Address {
+function lowerAddress(value: string): Address {
   const lower = value.toLowerCase();
   if (!isAddress(lower)) throw new Error(`address is not 20-byte hex: ${value}`);
   return lower;
@@ -337,42 +316,6 @@ function decodeRawAccountData(data: Hex | undefined): { totalDebtBase: bigint; h
   return { totalDebtBase: word(1), healthFactorRaw: word(5) };
 }
 
-function historyJsonOf(file: HistoryFile, archiveHosts: readonly string[]): Record<string, unknown> {
-  return {
-    schema: 'crossing-history/v1',
-    readOnly: true,
-    source: 'm293 crossing:watch hourly health history on Ethereum mainnet (Aave V3 Pool getUserAccountData)',
-    pool: POOL,
-    method: HISTORY_METHOD,
-    archiveHosts: [...archiveHosts],
-    headBlock: file.headBlock,
-    headBlockHash: file.headBlockHash,
-    headBlockTimeUtc: file.headBlockTimeUtc,
-    readTimeUtc: file.readTimeUtc,
-    readTimeLa: file.readTimeLa,
-    window: {
-      days: HISTORY_DAYS,
-      hours: HISTORY_WINDOWS,
-      stepSeconds: 3600,
-      startUtc: file.windowStartUtc,
-      endUtc: file.windowEndUtc,
-      startLa: file.windowStartLa,
-      endLa: file.windowEndLa,
-      sampleShape: '[block|null, blockTimestampMs, healthFactor|null]',
-    },
-    focusBlock: file.focusBlock,
-    focusReadTimeLa: file.focusReadTimeLa,
-    focusRows: file.focusRows,
-    unusableSamples: file.unusableSamples,
-    failures: file.failures,
-    accounts: file.accounts.map((account) => ({
-      rank: account.rank,
-      address: account.address,
-      samples: account.samples.map((sample) => [sample.block, sample.timestampMs, sample.healthFactor]),
-    })),
-  };
-}
-
 async function main(): Promise<void> {
   const argv = process.argv.slice(2);
   const reuseHistory = argv.includes('--reuse-history');
@@ -400,7 +343,7 @@ async function main(): Promise<void> {
     focus = {
       headBlock: historyFile.focusBlock,
       readTimeLa: historyFile.focusReadTimeLa,
-      rows: historyFile.accounts.map((account) => ({ rank: account.rank, address: account.address })),
+      rows: historyFile.accounts.map((account) => ({ rank: account.rank, address: lowerAddress(account.address) })),
     };
   } else {
     if (!existsSync(focusPath)) throw new Error(`${FOCUS_STATE} is missing; run npm run focus:reliquidation first to write the focus list`);
@@ -606,8 +549,7 @@ async function main(): Promise<void> {
       failures: [...failures],
       accounts,
     };
-    mkdirSync(dirname(historyPath), { recursive: true });
-    writeFileSync(historyPath, `${JSON.stringify(historyJsonOf(historyFile, ARCHIVE_HOSTS))}\n`);
+    writeHourlySamplesFile(historyPath, historyFile, ARCHIVE_HOSTS);
     console.log(`history: wrote ${HISTORY_JSON} (${historyFile.accounts.length} accounts x ${hours.length} hourly samples; null/unusable ${unusableSamples}; failures ${failures.length})`);
   }
   const history = historyFile;
@@ -761,7 +703,7 @@ async function main(): Promise<void> {
     historyEndLa: history.windowEndLa,
     historyHours: HISTORY_WINDOWS,
     historyHosts: [...ARCHIVE_HOSTS],
-    historyMethod: HISTORY_METHOD,
+    historyMethod: HOURLY_HISTORY_METHOD,
     historyDataFile: HISTORY_JSON,
     historySamplesExpected: focus.rows.length * (HISTORY_WINDOWS + 1),
     historySamplesRecorded: samplesRecorded,
