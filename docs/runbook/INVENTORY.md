@@ -27,6 +27,6 @@ Read date: 2026-12-21 PT. Source: `data/codebase-inventory-2026-12-21.json`.
 | Flash lenders | 16 |
 | Explorers | 8 |
 
-Open gaps: 71 of 103 (closed 32).
-Gaps: {"MISCONFIGURED":14,"MISSING":16,"CLOSED":32,"FAILING":1,"NEEDS UPGRADE":40}. API capabilities: {"INTEGRATED":65,"FAILED":4}.
+Open gaps: 66 of 103 (closed 37).
+Gaps: {"MISCONFIGURED":14,"MISSING":16,"CLOSED":37,"FAILING":1,"NEEDS UPGRADE":35}. API capabilities: {"INTEGRATED":65,"FAILED":4}.
 Full detail: `docs/audit/CODEBASE-INVENTORY-2026-12-21.md`.

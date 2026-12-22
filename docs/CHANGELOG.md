@@ -8,6 +8,16 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-22 - Ten cheapest audit gaps closed: ten docs linked from the index (m266, spec version 36)
+
+spec-version: 36
+spec-sha256: 3491e7a6b2e9dd05d675b083791b3dda126db6e789882ba50b1c9d3ac36def74
+
+- **Gaps closed.** Closed ten `NEEDS UPGRADE` documentation gaps from `docs/audit/CODEBASE-INVENTORY-2026-12-21.md` ranks 54 to 63 (`documentation-0203` to `documentation-0212`): each document under `docs/research/` or `docs/skills/` was not linked from `docs/INDEX.md`. Added the ten index rows with a one-line description each.
+- **Count.** Open gaps fell from 76 of 103 to 66 of 103; `closures.counts.gapsClosed` moved from 27 to 37 in `data/codebase-inventory-2026-12-21.json`. The inventory markdown rows and `docs/runbook/INVENTORY.md` match. `docs/PROOF-REGISTER.json` stays valid because the inventory vocabulary lines did not move.
+- **Tests and proof.** Ten tests in `tests/doc-constants.test.ts`, one per gap, fail when the matching `docs/INDEX.md` link is removed. Each was proven red (exit 1) with the row removed and green (exit 0, 1 pass) with it restored. Source and California read times are in `docs/audit/m266-gap-closure-2026-12-22.md`.
+- **No deploy, no secret, no money moved.** Documentation, data and test edits only.
+
 ## 2026-12-22 - Relay token split proven and missing keeper token name removed (m256, spec version 36)
 
 spec-version: 36

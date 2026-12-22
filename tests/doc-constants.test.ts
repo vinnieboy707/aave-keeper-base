@@ -358,6 +358,11 @@ const AUDIT_INDEX_LINKS = [
   ['documentation-0205', 'skills/R1-money-safe-coding.md'],
   ['documentation-0206', 'skills/R2-honeycomb-ops.md'],
   ['documentation-0207', 'skills/R3-keeper-health-and-repair.md'],
+  ['documentation-0208', 'skills/R4-measured-edge.md'],
+  ['documentation-0209', 'skills/R7-profit-and-positions.md'],
+  ['documentation-0210', 'skills/R8-accuracy-and-persistence.md'],
+  ['documentation-0211', 'skills/STRICT-MODE.md'],
+  ['documentation-0212', 'skills/TRIGGERS.md'],
 ] as const;
 
 for (const [gapId, rel] of AUDIT_INDEX_LINKS) {

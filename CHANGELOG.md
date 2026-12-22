@@ -12,6 +12,7 @@ It stays the place for that detail; this file lists releases.
 ## [Unreleased]
 
 ### Fixed
+- m266 closed ten cheapest codebase-inventory gaps (`documentation-0203` to `documentation-0212`): ten docs under `docs/research/` and `docs/skills/` are now linked from `docs/INDEX.md`, each guarded by a test in `tests/doc-constants.test.ts`; open gaps fall from 76 to 66 of 103. Detail in `docs/CHANGELOG.md`.
 - Kit 1.0.4: the pre-push hook checks only the commits a push brings, so merging main into a branch no longer blocks the push.
 
 ### Added

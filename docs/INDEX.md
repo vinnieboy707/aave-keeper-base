@@ -201,3 +201,9 @@ cannot prove the file still exists.
 | [docs/skills/R1-money-safe-coding.md](skills/R1-money-safe-coding.md) | Normative | Rule R1 money-safe-coding: read before code that signs a transaction, sends one or reads a key |
 | [docs/skills/R2-honeycomb-ops.md](skills/R2-honeycomb-ops.md) | Normative | Rule R2 honeycomb-ops: read before reading or writing Honeycomb state, counting a vote or calling a dispatch |
 | [docs/skills/R3-keeper-health-and-repair.md](skills/R3-keeper-health-and-repair.md) | Normative | Rule R3 keeper-health-and-repair: read before reading keeper health, gas, nonce or alerts, or repairing the keeper |
+| [docs/skills/R4-measured-edge.md](skills/R4-measured-edge.md) | Normative | Rule R4 measured-edge: read before changing a route, a venue, a probe size or a fee line |
+| [docs/skills/R7-profit-and-positions.md](skills/R7-profit-and-positions.md) | Normative | Rule R7 profit-and-positions: read before booking a profit, writing a PnL total or stating a break-even |
+| [docs/skills/R8-accuracy-and-persistence.md](skills/R8-accuracy-and-persistence.md) | Normative | Rule R8 accuracy and persistence: read before printing a number, reporting a read, retrying a failure or naming a price |
+| [docs/skills/STRICT-MODE.md](skills/STRICT-MODE.md) | Normative | Strict mode: the ten rules that apply to every repo and every task |
+| [docs/skills/TRIGGERS.md](skills/TRIGGERS.md) | Normative | Triggers: what you are about to do and the rule file to read first |
+| [docs/audit/m266-gap-closure-2026-12-22.md](audit/m266-gap-closure-2026-12-22.md) | Normative | The m266 closure of ten cheapest inventory gaps: each fix, its source and California read time, running open count and red/green test exit codes |

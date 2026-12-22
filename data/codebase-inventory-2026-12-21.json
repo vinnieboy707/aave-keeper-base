@@ -11753,65 +11753,70 @@
       "id": "documentation-0208",
       "group": "Documentation",
       "name": "docs/skills/R4-measured-edge.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/skills/R4-measured-edge.md"
       ],
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-22 (m266): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0208; see docs/audit/m266-gap-closure-2026-12-22.md."
     },
     {
       "rank": 60,
       "id": "documentation-0209",
       "group": "Documentation",
       "name": "docs/skills/R7-profit-and-positions.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/skills/R7-profit-and-positions.md"
       ],
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-22 (m266): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0209; see docs/audit/m266-gap-closure-2026-12-22.md."
     },
     {
       "rank": 61,
       "id": "documentation-0210",
       "group": "Documentation",
       "name": "docs/skills/R8-accuracy-and-persistence.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/skills/R8-accuracy-and-persistence.md"
       ],
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-22 (m266): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0210; see docs/audit/m266-gap-closure-2026-12-22.md."
     },
     {
       "rank": 62,
       "id": "documentation-0211",
       "group": "Documentation",
       "name": "docs/skills/STRICT-MODE.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/skills/STRICT-MODE.md"
       ],
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-22 (m266): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0211; see docs/audit/m266-gap-closure-2026-12-22.md."
     },
     {
       "rank": 63,
       "id": "documentation-0212",
       "group": "Documentation",
       "name": "docs/skills/TRIGGERS.md",
-      "status": "NEEDS UPGRADE",
+      "status": "CLOSED",
       "paths": [
         "docs/skills/TRIGGERS.md"
       ],
       "gapOrFix": "Add a link to docs/INDEX.md.",
       "evidence": "not linked from docs/INDEX.md; check:index exit 0 (nested docs allowed unlinked)",
-      "chenzoOnly": false
+      "chenzoOnly": false,
+      "closure": "Closed 2026-12-22 (m266): linked from docs/INDEX.md and guarded by tests/doc-constants.test.ts audit gap documentation-0212; see docs/audit/m266-gap-closure-2026-12-22.md."
     },
     {
       "rank": 64,
@@ -15387,7 +15392,7 @@
     "scope": "Chenzo four-part follow-up",
     "counts": {
       "gaps": 103,
-      "gapsClosed": 32,
+      "gapsClosed": 37,
       "pairs": 61,
       "arbitrumPairs": 27,
       "apiCapabilities": 69
