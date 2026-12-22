@@ -212,7 +212,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (352)
+### Tier 3 — Operator tooling and guards (353)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -485,6 +485,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/loops-check.test.ts` | test | Runs scripts/loops-check.ts on a complete fixture: a nested script path named by package.json (cloud-brain/scripts/deploy-check.ts) passes without a false missing-script error, and a missing nested script path fails loudly with its full path. | — | — |
 | `tests/m253-audit-closure.test.ts` | test | m253 closure guard: pins m251 audit rows B2 (CHANGELOG m248 bullet), B3 (OPEN-WORK m245b and m250 rows), B12 (clean-clone record numbers) and B15-B18 (m245b handoff log entries). | — | — |
 | `tests/m257-audit-closure.test.ts` | test | m257 closure guard: pins m251 audit rows M2 (Cloudflare CHANGELOG bullet), M3 (OPEN-WORK Cloudflare and inventory rows), M20 (provider test file names and brain:test wiring), M24 (inventory JSON counts), M30 (FREEBUFF-CLI Cloudflare names), M34 (RUNBOOK Cloudflare name), M37 (inventory audit page), M38 (m228 rewritten command), M40-M41 (inventory and Cloudflare handoff logs). | — | — |
+| `tests/m261-audit-closure.test.ts` | test | m261 closure guard: pins m251 audit rows B19-B22 and M42-M44 (handoff log entries with agent, device, item, did and where present done and verify fields) and M48 (Cloudflare env drift test file with all six test names and npm test wiring). | — | — |
 | `tests/mainnet-status.test.ts` | test | Proves the shared funding helper matches the finish command on the recorded 16:20:50 UTC inputs, a failed RPC read prints FAILED and exits non-zero without a zero balance, the status script has no send, key or write call and only names read-only RPC methods, and docs/PHONE-COMPLETE-STEPS.md carries the one-line command and labelled sample output. | — | — |
 | `tests/market.test.ts` | test | Opportunity pricing on a scripted client: close factor, bonus, seize cap, best pair, per-account weETH/WETH pool choice, and health and profit-floor refusals with WEETH_DEEPER_POOL off and on. | — | — |
 | `tests/min-profit-bps.test.ts` | test | Proves setMinProfitBps(1) is the only target, refuses zero, chain 1 and the contract checksum, refuses non-cold senders, and checks the readback equals 1. | — | — |

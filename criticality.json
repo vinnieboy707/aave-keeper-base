@@ -4308,6 +4308,15 @@
       "role": "Pins the controls env corpus scan: a fixture env name read only by cloud-brain/src passes while the scan includes cloud-brain, so removing the cloud-brain scan fails the test."
     },
     {
+      "path": "tests/m261-audit-closure.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "docs/audit/untested-diff-2026-12-21.md"
+      ],
+      "role": "m261 closure guard: pins m251 audit rows B19-B22 and M42-M44 (handoff log entries with agent, device, item, did and where present done and verify fields) and M48 (Cloudflare env drift test file with all six test names and npm test wiring)."
+    },
+    {
       "path": "tests/m257-audit-closure.test.ts",
       "tier": 3,
       "kind": "test",

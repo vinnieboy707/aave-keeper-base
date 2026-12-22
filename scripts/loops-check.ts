@@ -85,6 +85,7 @@ const SCRIPT_GATES = new Set([
   'check-stats.test.ts',
   'm253-audit-closure.test.ts',
   'm257-audit-closure.test.ts',
+  'm261-audit-closure.test.ts',
 ]);
 const testFiles = list('tests', /\.test\.ts$/);
 for (const file of testFiles) {

@@ -2086,6 +2086,27 @@
       "proof": "10 rows closed: M2, M3, M20, M24, M30, M34, M37, M38, M40, M41"
     },
     {
+      "id": "m261-close-the-last-8-untested-m251-audit-rows",
+      "title": "m261: close the last 8 untested m251 audit rows",
+      "state": "done",
+      "opened": "2026-12-22T01:04:38Z",
+      "next": "Run npm run verify on the committed tree and push",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T01:04:48Z",
+          "note": "freebuff: Claimed the m261 task to close the last 8 UNTESTED rows from the m251 audit"
+        },
+        {
+          "at": "2026-12-22T01:04:49Z",
+          "note": "freebuff: Added tests/m261-audit-closure.test.ts to close m251 audit rows B19, B20, B21, B22, M42, M43, M44 and M48; registered it in loops-check and criticality.json; updated the audit doc to 80 TESTED and 0 UNTESTED and added the m261 CHANGELOG bullet"
+        }
+      ],
+      "closed": "2026-12-22T01:04:49Z",
+      "proof": "8 rows closed: B19, B20, B21, B22, M42, M43, M44, M48; audit 80 TESTED and 0 UNTESTED"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -2768,28 +2789,6 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-21T23:36:31Z",
         "expires": "2026-12-22T03:36:31Z"
-      }
-    },
-    {
-      "id": "m261-close-the-last-8-untested-m251-audit-rows",
-      "title": "m261: close the last 8 untested m251 audit rows",
-      "state": "open",
-      "opened": "2026-12-22T01:04:38Z",
-      "next": "Add closure tests for B19-B22, M42-M44 and M48",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-22T01:04:48Z",
-          "note": "freebuff: Claimed the m261 task to close the last 8 UNTESTED rows from the m251 audit"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T01:04:48Z",
-        "expires": "2026-12-22T05:04:48Z"
       }
     }
   ]

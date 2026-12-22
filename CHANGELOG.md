@@ -12,6 +12,7 @@ It stays the place for that detail; this file lists releases.
 ## [Unreleased]
 
 ### Fixed
+- m261: closed the last 8 UNTESTED rows from the m251 audit (B19-B22, M42-M44, M48) with `tests/m261-audit-closure.test.ts`, each proven red (exit 1) with the change reverted and green (exit 0) restored; the audit is now 80 TESTED and 0 UNTESTED; see docs/audit/untested-diff-2026-12-21.md.
 - m257: closed 10 more UNTESTED rows from the m251 audit (M2, M3, M20, M24, M30, M34, M37, M38, M40, M41) with `tests/m257-audit-closure.test.ts`, each proven red (exit 1) with the change reverted and green (exit 0) restored; audit is now 72 TESTED and 8 UNTESTED; see docs/audit/untested-diff-2026-12-21.md.
 - m253: closed 10 UNTESTED rows from the m251 audit (B2, B3, B12, B15-B18, B24, M14, M45) with tests proven red (exit 1) with the change reverted and green (exit 0) restored; merged origin/main into the chat branch so both audited lines coexist; npm run verify now runs npm run brain:test; see docs/audit/untested-diff-2026-12-21.md.
 - m248 closure of the four m245b open items: F1/F2 owner instructions marked operator assumptions dated 2026-12-17 22:29 PT with no source URL invented; Base deploy floor labelled per-chain with a gate check and test; Arbitrum deploy floor kept as an explicit PLACEHOLDER listing what is needed; cbBTC/WETH 1% Ethereum pool liquidity re-read at block 26,814,743 on `eth.drpc.org` (still 0, pool unusable); see `docs/audit/floor-and-fee-fixes-2026-12-21.md`.

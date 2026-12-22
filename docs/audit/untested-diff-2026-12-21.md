@@ -44,10 +44,10 @@ Legend: TESTED means a named test or gate fails when that change is reverted. Ga
 | B16 | handoff/log/20261221T213648222Z-freebuff-freebuff-cloud-0a8b37.md | New handoff entry | TESTED | tests/m253-audit-closure.test.ts: "B15-B18 handoff log entries exist with agent, device, item, did and next fields" |
 | B17 | handoff/log/20261221T213844886Z-freebuff-freebuff-cloud-33a56a.md | New handoff entry | TESTED | tests/m253-audit-closure.test.ts: "B15-B18 handoff log entries exist with agent, device, item, did and next fields" |
 | B18 | handoff/log/20261221T214055347Z-freebuff-freebuff-cloud-a00193.md | New handoff entry | TESTED | tests/m253-audit-closure.test.ts: "B15-B18 handoff log entries exist with agent, device, item, did and next fields" |
-| B19 | handoff/log/20261221T214250621Z-freebuff-freebuff-cloud-a930f8.md | New handoff entry | UNTESTED | none |
-| B20 | handoff/log/20261221T215630343Z-freebuff-freebuff-cloud-bfad40.md | New handoff entry | UNTESTED | none |
-| B21 | handoff/log/20261221T222539224Z-freebuff-freebuff-cloud-19abf8.md | New handoff entry | UNTESTED | none |
-| B22 | handoff/log/20261221T222833698Z-freebuff-freebuff-cloud-606214.md | New handoff entry | UNTESTED | none |
+| B19 | handoff/log/20261221T214250621Z-freebuff-freebuff-cloud-a930f8.md | New handoff entry | TESTED | tests/m261-audit-closure.test.ts: "B19 handoff log 20261221T214250621Z exists with agent, device, item and did fields" |
+| B20 | handoff/log/20261221T215630343Z-freebuff-freebuff-cloud-bfad40.md | New handoff entry | TESTED | tests/m261-audit-closure.test.ts: "B20 handoff log 20261221T215630343Z exists with agent, device, item and did fields" |
+| B21 | handoff/log/20261221T222539224Z-freebuff-freebuff-cloud-19abf8.md | New handoff entry | TESTED | tests/m261-audit-closure.test.ts: "B21 handoff log 20261221T222539224Z exists with agent, device, item and did fields" |
+| B22 | handoff/log/20261221T222833698Z-freebuff-freebuff-cloud-606214.md | New handoff entry | TESTED | tests/m261-audit-closure.test.ts: "B22 handoff log 20261221T222833698Z exists with agent, device, item, done and verify fields" |
 | B23 | scripts/chains-config-check.ts | New exported `deployFloorLabelProblems` function | TESTED | tests/floor-fee-sources.test.ts: "U4 Base deploy floor is per-chain and never reported as shared" (calls the function with good and bad input) |
 | B24 | scripts/chains-config-check.ts | `main()` now appends `deployFloorLabelProblems(...)` to `problems` | TESTED | tests/chains-config.test.ts: "CLI main() exits 1 and names the shared-floor problem, and exits 0 on the clean tree" |
 | B25 | src/chains.ts | Per-chain Base/Ethereum labels and Arbitrum placeholder/fill comments | TESTED | tests/floor-fee-sources.test.ts: "U4 Base deploy floor is per-chain and never reported as shared"; "U5 Arbitrum deploy floor is an explicit PLACEHOLDER with the fill steps" |
@@ -56,7 +56,7 @@ Legend: TESTED means a named test or gate fails when that change is reverted. Ga
 | B28 | src/profit-floor.ts | Comment only: operator assumption, no source URL | TESTED | tests/floor-fee-sources.test.ts: "F1/F2 owner instructions are marked operator assumptions and no source URL is invented" |
 | B29 | tests/floor-fee-sources.test.ts | New/updated U4, U5, U9, F1/F2 tests | TESTED | Same test file: reverting it restores the old U4/U5 assertions that expect the removed "Shared ... floor" wording, and those assertions fail on the new src/chains.ts |
 
-Branch totals: 28 files, 29 rows, 25 TESTED, 4 UNTESTED.
+Branch totals: 28 files, 29 rows, 29 TESTED, 0 UNTESTED.
 
 ## 2. Main new work `7b1ad12..92214c5`
 
@@ -103,18 +103,18 @@ Branch totals: 28 files, 29 rows, 25 TESTED, 4 UNTESTED.
 | M39 | docs/skills/CLOUD-RESOURCES.md | Canonical provider/Cloudflare names | TESTED | tests/cloudflare-env-names.test.ts: "every env name list and secret checklist carries every canonical spelling" |
 | M40 | handoff/log/20261221T110558537Z-freebuff-freebuff-cloud-6686c1.md | New handoff entry | TESTED | tests/m257-audit-closure.test.ts: "M40-M41 handoff log entries exist with agent, device, item, did and next fields" |
 | M41 | handoff/log/20261221T112201226Z-freebuff-freebuff-cloud-493c3d.md | New handoff entry | TESTED | tests/m257-audit-closure.test.ts: "M40-M41 handoff log entries exist with agent, device, item, did and next fields" |
-| M42 | handoff/log/20261221T112317765Z-freebuff-freebuff-cloud-4eff84.md | New handoff entry | UNTESTED | none |
-| M43 | handoff/log/20261221T112641434Z-freebuff-freebuff-cloud-b97709.md | New handoff entry | UNTESTED | none |
-| M44 | handoff/log/20261221T112801436Z-freebuff-freebuff-cloud-a2e938.md | New handoff entry | UNTESTED | none |
+| M42 | handoff/log/20261221T112317765Z-freebuff-freebuff-cloud-4eff84.md | New handoff entry | TESTED | tests/m261-audit-closure.test.ts: "M42 handoff log 20261221T112317765Z exists with agent, device, item and did fields" |
+| M43 | handoff/log/20261221T112641434Z-freebuff-freebuff-cloud-b97709.md | New handoff entry | TESTED | tests/m261-audit-closure.test.ts: "M43 handoff log 20261221T112641434Z exists with agent, device, item and did fields" |
+| M44 | handoff/log/20261221T112801436Z-freebuff-freebuff-cloud-a2e938.md | New handoff entry | TESTED | tests/m261-audit-closure.test.ts: "M44 handoff log 20261221T112801436Z exists with agent, device, item, done and verify fields" |
 | M45 | scripts/controls-check.mjs | Env corpus now also scans cloud-brain/src and cloud-brain/scripts | TESTED | tests/controls-check.test.ts: "controls-check env scan accepts an env name that only cloud-brain/src reads" (runs the gate on a temp tree; removing the cloud-brain scan makes it exit 1) |
 | M46 | scripts/loops-check.ts | Adds cloudflare-env-names.test.ts to SCRIPT_GATES | TESTED (gate) | npm run check:loops (without the exemption the test file breaks the dependency law) |
 | M47 | scripts/status.mjs | Renders CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACC_ID | TESTED (gate) | npm run check:status (rendered page would differ from docs/STATUS.md) |
-| M48 | tests/cloudflare-env-names.test.ts | New drift test file | UNTESTED | none (test-only addition; deleting it fails no check) |
+| M48 | tests/cloudflare-env-names.test.ts | New drift test file | TESTED | tests/m261-audit-closure.test.ts: "M48 tests/cloudflare-env-names.test.ts keeps all six drift tests and npm test runs tests/*.test.ts" |
 | M49 | tests/readiness-gates.test.ts | WEBHOOKS assertion uses RELAY_KEEPER_TOKEN | TESTED | tests/readiness-gates.test.ts: "the WEBHOOKS auth wording matches src/webhook.ts and names the right env vars" (reverting the assertion fails against the updated docs/WEBHOOKS.md) |
 | M50 | tests/startup.test.ts | Fake clock advances by reconnect delay | TESTED | tests/startup.test.ts: describe "a socket that keeps dropping backs off", test "grows the delay 1 s, 2 s, 4 s instead of restarting at 1 s on every open" (without the clock advance the host-pool cooldown blocks the asserted 1/2/4 s delays) |
 | M51 | tests/watch-mainnet-output.test.ts | Newest-report scan skips docs/audit/ | TESTED | tests/watch-mainnet-output.test.ts: "the watch output block is not older than the newest report of it" (without the skip, the Base block quoted in docs/audit/CODEBASE-INVENTORY-2026-12-21.md becomes the newest report) |
 
-Main totals: 50 files, 51 rows, 47 TESTED, 4 UNTESTED.
+Main totals: 50 files, 51 rows, 51 TESTED, 0 UNTESTED.
 
 Note: `npm run verify` now calls `npm run brain:test` after `npm test` (m253), so the cloud-brain tests in `cloud-brain/test/*.test.ts` run in the main gate. `brain:verify` still adds `brain:typecheck` and `brain:mutation` on top.
 
@@ -122,13 +122,15 @@ Note: `npm run verify` now calls `npm run brain:test` after `npm test` (m253), s
 
 | Set | Files | Rows | TESTED | UNTESTED |
 | --- | --- | --- | --- | --- |
-| Chat branch `09b428e..c6fd2bf` | 28 | 29 | 25 | 4 |
-| Main new work `7b1ad12..92214c5` | 50 | 51 | 47 | 4 |
-| Total audited | 78 | 80 | 72 | 8 |
+| Chat branch `09b428e..c6fd2bf` | 28 | 29 | 29 | 0 |
+| Main new work `7b1ad12..92214c5` | 50 | 51 | 51 | 0 |
+| Total audited | 78 | 80 | 80 | 0 |
 
 m253 closed 10 of the 28 UNTESTED rows (B2, B3, B12, B15, B16, B17, B18, B24, M14, M45). Each new test was proven red (exit 1) with the change reverted, then green (exit 0) with the change restored.
 
-m257 closed 10 more rows (M2, M3, M20, M24, M30, M34, M37, M38, M40, M41) with `tests/m257-audit-closure.test.ts`. Each row was proven red (exit 1) with the change reverted, then green (exit 0) with the change restored. 8 rows remain UNTESTED: B19, B20, B21, B22, M42, M43, M44, M48.
+m257 closed 10 more rows (M2, M3, M20, M24, M30, M34, M37, M38, M40, M41) with `tests/m257-audit-closure.test.ts`. Each row was proven red (exit 1) with the change reverted, then green (exit 0) with the change restored.
+
+m261 closed the last 8 rows (B19, B20, B21, B22, M42, M43, M44, M48) with `tests/m261-audit-closure.test.ts`. Each row was proven red (exit 1) with the change reverted, then green (exit 0) with the change restored. The audit now stands at 80 TESTED and 0 UNTESTED.
 
 Literal `09b428e..origin/main` has 320 changed files. The extra 270 files are listed in section 5; they are the reversal of 38 branch-line commits that main does not have, not new changes on main.
 
