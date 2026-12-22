@@ -16,6 +16,7 @@ It stays the place for that detail; this file lists releases.
 
 ### Added
 
+- m256 relay token split: `/keeper*` routes read `KEEPER_TOKEN`; `/note` and the other core routes, plus `GET /errors`, read `RELAY_TOKEN`. The test and doc line with source and read time are in `docs/CHANGELOG.md`.
 - Cloudflare API refresh: Cloud Brain now reads the new secret names (`ONEINCH_API` first), adds read-only paced provider routes for 1inch, Uniswap, Arbitrum dRPC and Solana dRPC, renames the Cloudflare and relay env names in code and docs, and adds a drift test plus `docs/CLOUDFLARE.md`.
 - Handoff kit 1.1.0: Claude's final pass (tools can break, tests can fail, files do what they say) gates every
 - Handoff kit 1.1.1: the Python canary lands after a module docstring (it was inside it, so those test files looked unable to fail), mutants are planted only in code (never in comments, strings or docstrings), the mutant sample stays the same while the code is unchanged, long runs print progress, and docs may name `FINAL.md` and release-time files.

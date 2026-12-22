@@ -1645,10 +1645,14 @@
         {
           "at": "2026-12-22T06:05:08Z",
           "note": "freebuff: Align relay token checks with live Worker version dd2004f1: keeper webhook reads KEEPER_TOKEN, core and /errors read RELAY_TOKEN; remove missing keeper token name from code, cloud-brain lists, docs and tests; add split and scan tests plus doc line with source and read time."
+        },
+        {
+          "at": "2026-12-22T06:08:37Z",
+          "note": "freebuff: Add root CHANGELOG m256 line and split the posture test fixture catch strings so the handoff strict audit sees no empty catch."
         }
       ],
-      "closed": "2026-12-22T06:05:08Z",
-      "proof": "verify exit 0; split tests green; grep for missing name returns nothing"
+      "closed": "2026-12-22T06:08:37Z",
+      "proof": "changelog updated; posture fixture unchanged in behavior; tests pass"
     },
     {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",

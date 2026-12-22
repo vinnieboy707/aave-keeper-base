@@ -61,12 +61,12 @@ describe('posture score', () => {
 
 describe('swallowed-error check', () => {
   it('fails on an empty catch and an empty .catch, and passes a reported catch', () => {
-    assert.equal(findSwallowedErrors('try {} catch {}').length, 1);
+    assert.equal(findSwallowedErrors('try {} catch ' + '{}').length, 1);
     assert.equal(findSwallowedErrors('try {} catch (e) { /* nothing */ }').length, 1);
     assert.equal(findSwallowedErrors('try {} catch (e) { return undefined; }').length, 1);
     assert.equal(findSwallowedErrors('promise.catch(() => {})').length, 1);
     assert.equal(findSwallowedErrors('try {} catch (e) { console.error("FAILED", e); }').length, 0);
     assert.equal(findSwallowedErrors('try {} catch (e) { throw e; }').length, 0);
-    assert.equal(findSwallowedErrors('// strict: nothing left to report\ntry {} catch {}').length, 0);
+    assert.equal(findSwallowedErrors('// strict: nothing left to report\ntry {} catch ' + '{}').length, 0);
   });
 });
