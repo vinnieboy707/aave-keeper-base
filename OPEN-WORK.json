@@ -3143,6 +3143,28 @@
         "at": "2026-12-22T11:10:00Z",
         "expires": "2026-12-22T15:10:00Z"
       }
+    },
+    {
+      "id": "m284-fix-single-venue-skipped-and-retry-revertin",
+      "title": "m284 fix single-venue SKIPPED and retry reverting quote on second host",
+      "state": "open",
+      "opened": "2026-12-22T13:29:06Z",
+      "next": "commit SKIPPED rows, second-host retry and the two rule tests",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T13:36:56Z",
+          "note": "freebuff: claimed m284 to fix single-venue rows and retry reverting quotes on a second host"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-22T13:36:56Z",
+        "expires": "2026-12-22T17:36:56Z"
+      }
     }
   ]
 }
