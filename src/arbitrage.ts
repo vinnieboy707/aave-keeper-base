@@ -37,6 +37,7 @@
  *   inert and is NOT copied; this module never sends without `--confirm` and
  *   never sends while `DRY_RUN` is true (the default).
  */
+import { parseAbi, type Address, type PublicClient } from 'viem';
 import { dualTime } from './clock.js';
 import { ownerCallDryRun } from './allow-paths.js';
 import { checkCaps, type CapVerdict, type SpendProposal } from './caps.js';
@@ -57,7 +58,7 @@ export interface ArbReadStamp {
 export interface ArbVenue {
   id: string;
   name: string;
-  chainId: 8453 | 42161;
+  chainId: 1 | 8453 | 42161;
   kind: 'uniswap-v3' | 'aerodrome-slipstream' | 'pancake-v3';
   /** Quoter contract called by the live scanner. */
   quoter: `0x${string}`;
@@ -75,8 +76,8 @@ export interface ArbVenue {
 /** One pair on one chain with its two quote venues. */
 export interface ArbPair {
   id: string;
-  chainId: 8453 | 42161;
-  chainName: 'base' | 'arbitrum';
+  chainId: 1 | 8453 | 42161;
+  chainName: 'base' | 'arbitrum' | 'ethereum';
   baseSymbol: string;
   quoteSymbol: string;
   base: `0x${string}`;
@@ -234,6 +235,105 @@ export type ArbQuoteFn = (request: {
   tokenOut: `0x${string}`;
   amountIn: bigint;
 }) => Promise<ArbQuote>;
+
+const QUOTER_V2_ABI = parseAbi([
+  'function quoteExactInputSingle((address tokenIn,address tokenOut,uint256 amountIn,uint24 fee,uint160 sqrtPriceLimitX96) params) returns (uint256 amountOut,uint160 sqrtPriceX96After,uint32 initializedTicksCrossed,uint256 gasEstimate)',
+]);
+const SLIPSTREAM_QUOTER_ABI = parseAbi([
+  'function quoteExactInputSingle((address tokenIn,address tokenOut,uint256 amountIn,int24 tickSpacing,uint160 sqrtPriceLimitX96) params) returns (uint256 amountOut,uint160 sqrtPriceX96After,uint32 initializedTicksCrossed,uint256 gasEstimate)',
+]);
+const POOL_FEE_ABI = parseAbi(['function fee() view returns (uint24)']);
+
+/** What the shared EVM quote callback needs: a public client, the pinned block and the RPC host. */
+export interface EvmQuoteEnv {
+  client: Pick<PublicClient, 'readContract'>;
+  rpcHost: string;
+  blockNumber: bigint;
+  /** Delay before each quote call, in ms. Defaults to 250 to spread host load. */
+  paceMs?: number;
+  sleep?: (ms: number) => Promise<void>;
+}
+
+/**
+ * The one live EVM venue quote engine, shared by both read-only scanners so a
+ * second quote implementation cannot drift from the first. It reads the pool's
+ * fee() and the venue's QuoterV2 at the pinned block; any failure or zero
+ * amountOut is a FAILED quote with its reason, never a zero output.
+ */
+export function createEvmQuoteFn(env: EvmQuoteEnv): ArbQuoteFn {
+  const paceMs = Math.max(0, env.paceMs ?? 250);
+  const sleep = env.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  return async (request): Promise<ArbQuote> => {
+    const { venue, tokenIn, tokenOut, amountIn: legAmount } = request;
+    const stamp = dualTime(Date.now());
+    const source = `${env.rpcHost} ${venue.quoter} (${venue.kind}) block ${env.blockNumber}`;
+    try {
+      if (paceMs > 0) await sleep(paceMs);
+      const feeRaw = await env.client.readContract({
+        address: venue.pool,
+        abi: POOL_FEE_ABI,
+        functionName: 'fee',
+        blockNumber: env.blockNumber,
+      });
+      // viem returns a uint24 as a JS number; Number() also accepts a bigint from a fake client.
+      const feeBps = typeof feeRaw === 'number' || typeof feeRaw === 'bigint' ? Number(feeRaw) / 100 : Number.NaN;
+      if (!Number.isFinite(feeBps) || feeBps <= 0) throw new Error(`pool fee() returned ${String(feeRaw)}, which is not a positive fee`);
+      const quoted: unknown =
+        venue.kind === 'aerodrome-slipstream'
+          ? await env.client.readContract({
+              address: venue.quoter,
+              abi: SLIPSTREAM_QUOTER_ABI,
+              functionName: 'quoteExactInputSingle',
+              args: [{ tokenIn: tokenIn as Address, tokenOut: tokenOut as Address, amountIn: legAmount, tickSpacing: venue.tickSpacing ?? 0, sqrtPriceLimitX96: 0n }],
+              blockNumber: env.blockNumber,
+            })
+          : await env.client.readContract({
+              address: venue.quoter,
+              abi: QUOTER_V2_ABI,
+              functionName: 'quoteExactInputSingle',
+              args: [{ tokenIn: tokenIn as Address, tokenOut: tokenOut as Address, amountIn: legAmount, fee: venue.feeTier ?? 0, sqrtPriceLimitX96: 0n }],
+              blockNumber: env.blockNumber,
+            });
+      if (!Array.isArray(quoted) || quoted.length < 4) throw new Error('quoter returned an unexpected result shape');
+      const amountOut = quoted[0];
+      const gasEstimate = quoted[3];
+      if (typeof amountOut !== 'bigint' || amountOut <= 0n) {
+        throw new Error(`quoter returned amountOut ${typeof amountOut === 'bigint' ? amountOut.toString() : String(amountOut)}`);
+      }
+      if (typeof gasEstimate !== 'bigint' || gasEstimate <= 0n) {
+        throw new Error(`quoter returned gasEstimate ${typeof gasEstimate === 'bigint' ? gasEstimate.toString() : String(gasEstimate)}`);
+      }
+      return {
+        ok: true,
+        venueId: venue.id,
+        chainId: venue.chainId,
+        tokenIn,
+        tokenOut,
+        amountIn: legAmount.toString(),
+        amountOut: amountOut.toString(),
+        feeBps,
+        gasUnits: gasEstimate.toString(),
+        source,
+        readAtUtc: stamp.utc,
+        readAtLosAngeles: stamp.losAngeles,
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        status: 'FAILED',
+        venueId: venue.id,
+        chainId: venue.chainId,
+        tokenIn,
+        tokenOut,
+        amountIn: legAmount.toString(),
+        reason: err instanceof Error ? (err.message.split('\n')[0] ?? err.name) : String(err),
+        source,
+        readAtUtc: stamp.utc,
+        readAtLosAngeles: stamp.losAngeles,
+      };
+    }
+  };
+}
 
 /** Live prices at the same block, in USD. */
 export interface ArbPrices {

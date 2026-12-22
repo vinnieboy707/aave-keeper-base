@@ -169,7 +169,8 @@
     "stop:old-keeper": "node scripts/stop-old-keeper.mjs",
     "universal:deploy": "tsx scripts/universal-deploy.ts",
     "arb:scan": "tsx scripts/arbitrage-scan.ts",
-    "sol:scan": "tsx scripts/solana-scan.ts"
+    "sol:scan": "tsx scripts/solana-scan.ts",
+    "eyes:scan": "tsx scripts/eyes-scan.ts"
   },
   "dependencies": {
     "pg": "^8.23.1",

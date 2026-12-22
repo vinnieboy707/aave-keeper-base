@@ -13,23 +13,14 @@
  * this build has no on-chain arbitrage executor wired, so even then it refuses
  * and says so. A failed quote prints FAILED with its reason; it is never zero.
  */
-import { createPublicClient, http, parseAbi, type Address } from 'viem';
+import { createPublicClient, http, parseAbi } from 'viem';
 import { arbitrum, base } from 'viem/chains';
-import { arbReadOnlyGuard, ARB_PAIRS, arbOpportunitySource, arbPairForChain, arbSendGate, type ArbPair, type ArbQuote, type ArbQuoteFn, type ArbVenue } from '../src/arbitrage.js';
+import { arbReadOnlyGuard, ARB_PAIRS, arbOpportunitySource, arbPairForChain, arbSendGate, createEvmQuoteFn, type ArbPair, type ArbVenue } from '../src/arbitrage.js';
 import { dualTime } from '../src/clock.js';
 import { readL1FeeUsd, representativePayload } from '../src/l1-fee.js';
 
-const quoterAbi = parseAbi([
-  'function quoteExactInputSingle((address tokenIn,address tokenOut,uint256 amountIn,uint24 fee,uint160 sqrtPriceLimitX96) params) returns (uint256 amountOut,uint160 sqrtPriceX96After,uint32 initializedTicksCrossed,uint256 gasEstimate)',
-]);
-const slipstreamQuoterAbi = parseAbi([
-  'function quoteExactInputSingle((address tokenIn,address tokenOut,uint256 amountIn,int24 tickSpacing,uint160 sqrtPriceLimitX96) params) returns (uint256 amountOut,uint160 sqrtPriceX96After,uint32 initializedTicksCrossed,uint256 gasEstimate)',
-]);
 const oracleAbi = parseAbi(['function getAssetPrice(address asset) view returns (uint256)']);
-const poolAbi = parseAbi([
-  'function FLASHLOAN_PREMIUM_TOTAL() view returns (uint128)',
-  'function fee() view returns (uint24)',
-]);
+const poolAbi = parseAbi(['function FLASHLOAN_PREMIUM_TOTAL() view returns (uint128)']);
 
 function firstLine(err: unknown): string {
   return err instanceof Error ? (err.message.split('\n')[0] ?? err.name) : String(err);
@@ -96,7 +87,6 @@ async function main(): Promise<void> {
     });
 
     const blockNumber = await client.getBlockNumber();
-    const readStamp = () => dualTime(Date.now());
     const rpcHost = new URL(rpcUrl).host;
 
     const gasPriceWei = await client.getGasPrice();
@@ -135,67 +125,8 @@ async function main(): Promise<void> {
     if (amountIn <= 0n) throw new Error('arbitrage: size is too small to buy one base unit');
     const amountInUsd = (Number(amountIn) / 10 ** pair.baseDecimals) * baseUsd;
 
-    const quote: ArbQuoteFn = async (request): Promise<ArbQuote> => {
-      const { venue, tokenIn, tokenOut, amountIn: legAmount } = request;
-      const stamp = readStamp();
-      const source = `${rpcHost} ${venue.quoter} (${venue.kind}) block ${blockNumber}`;
-      try {
-        // Pace each call so public RPC stays well inside its limits.
-        await new Promise((resolve) => setTimeout(resolve, 250));
-        const feeRaw = await client.readContract({ address: venue.pool, abi: poolAbi, functionName: 'fee', blockNumber });
-        const feeBps = Number(feeRaw) / 100;
-        if (!Number.isFinite(feeBps) || feeBps <= 0) throw new Error(`pool fee() returned ${String(feeRaw)}, which is not a positive fee`);
-        let quoted: readonly [bigint, bigint, number, bigint];
-        if (venue.kind === 'aerodrome-slipstream') {
-          quoted = await client.readContract({
-            address: venue.quoter,
-            abi: slipstreamQuoterAbi,
-            functionName: 'quoteExactInputSingle',
-            args: [{ tokenIn: tokenIn as Address, tokenOut: tokenOut as Address, amountIn: legAmount, tickSpacing: venue.tickSpacing ?? 0, sqrtPriceLimitX96: 0n }],
-            blockNumber,
-          });
-        } else {
-          quoted = await client.readContract({
-            address: venue.quoter,
-            abi: quoterAbi,
-            functionName: 'quoteExactInputSingle',
-            args: [{ tokenIn: tokenIn as Address, tokenOut: tokenOut as Address, amountIn: legAmount, fee: venue.feeTier ?? 0, sqrtPriceLimitX96: 0n }],
-            blockNumber,
-          });
-        }
-        const amountOut = quoted[0];
-        const gasEstimate = quoted[3];
-        if (amountOut <= 0n) throw new Error(`quoter returned amountOut ${amountOut.toString()}`);
-        return {
-          ok: true,
-          venueId: venue.id,
-          chainId: venue.chainId,
-          tokenIn,
-          tokenOut,
-          amountIn: legAmount.toString(),
-          amountOut: amountOut.toString(),
-          feeBps,
-          gasUnits: gasEstimate.toString(),
-          source,
-          readAtUtc: stamp.utc,
-          readAtLosAngeles: stamp.losAngeles,
-        };
-      } catch (err) {
-        return {
-          ok: false,
-          status: 'FAILED',
-          venueId: venue.id,
-          chainId: venue.chainId,
-          tokenIn,
-          tokenOut,
-          amountIn: legAmount.toString(),
-          reason: firstLine(err),
-          source,
-          readAtUtc: stamp.utc,
-          readAtLosAngeles: stamp.losAngeles,
-        };
-      }
-    };
+    // Shared live quote engine in src/arbitrage.ts; the same callback serves the eyes scanner.
+    const quote = createEvmQuoteFn({ client, rpcHost, blockNumber, paceMs: 250 });
 
     const scan = await arbOpportunitySource({
       pair,

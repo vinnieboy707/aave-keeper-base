@@ -1,0 +1,112 @@
+# The eyes — one read-only cross-chain gap scanner
+
+[← docs map](INDEX.md)
+
+`npm run eyes:scan` reads every venue the repo already knows on Ethereum
+mainnet, Base, Arbitrum and Solana at one block per EVM chain and one slot on
+Solana. It prints one table of every real gap, ranked by net after all costs,
+with `CLEARS` or `DOES NOT CLEAR` against the shared gas + $0.01 floor.
+
+The scanner is read-only: it has no sign path, no send path, no wallet and no
+key. It never prints a key value. A failed leg read prints `FAILED` and its
+reason for that row, never a zero or a guess.
+
+- Module: `src/eyes.ts`
+- Scanner: `scripts/eyes-scan.ts` (`npm run eyes:scan`)
+- Shared EVM quote engine: `createEvmQuoteFn` in `src/arbitrage.ts` (also used
+  by `npm run arb:scan`; there is no second EVM quote engine)
+- Solana quote: `scanSolanaQuote` in `src/solana.ts` (no second Solana quote)
+- Rule tests: `tests/eyes.test.ts` (7 tests)
+
+## 1. Run it
+
+```bash
+npm run eyes:scan
+npm run eyes:scan -- --chain base
+npm run eyes:scan -- --size-usd 500 --size-sol 1 --slippage-bps 30
+npm run eyes:scan -- --json
+```
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `--chain` | `all` | `all`, `ethereum`, `base`, `arbitrum` or `solana` |
+| `--size-usd` | `500` | Notional USD size probed on each EVM pair |
+| `--size-sol` | `1` | SOL size probed on Solana |
+| `--slippage-bps` | `30` | Slippage allowance in basis points |
+| `--json` | off | Print the rows and report as JSON |
+| `--send`, `--live` | refused | Exit 1 with a read-only refusal; nothing is signed or sent |
+
+Exit code is `0` only when there is at least one row and every row was read.
+Exit code is `1` when there are no rows or any row is `FAILED`.
+
+Environment: `ETHEREUM_RPC_URL` (or `RPC_URL`), `BASE_RPC_URL`,
+`ARBITRUM_RPC_URL` and `SOL_RPC`. A chain with no env URL uses the recorded
+public host in the pair list. A missing or failing `SOL_RPC` makes the Solana
+row `FAILED` with the reason naming `SOL_RPC`, and the exit code is 1.
+
+## 2. What is read
+
+| Chain | Venues | Source of addresses |
+| --- | --- | --- |
+| Ethereum mainnet | Four two-venue pairs (cbBTC/WETH 0.05%-0.3%, cbBTC/WETH 0.05%-1%, cbBTC/USDC 0.05%-0.3%, cbETH/WETH 0.01%-0.05%) and six single-venue rows (WETH/USDC 0.05%, EURC/USDC 0.05%, AAVE/WETH 0.3%, tBTC/cbBTC 0.01%, wstETH/WETH 0.01%, weETH/WETH 0.01%) | Recorded pools in `data/ethereum-venue-fees-2026-12-21.json`, tokens and Aave pool in `config/chains/ethereum.json`, Uniswap V3 QuoterV2 recorded with the venue fees. No venue is invented. A single recorded venue cannot form a gap, so its row is `FAILED` with the reason. |
+| Base | Every pair in `ARB_PAIRS` on Base | `data/base-venues.json` via `src/arbitrage.ts` |
+| Arbitrum | Every pair in `ARB_PAIRS` on Arbitrum | `data/arbitrum-venue-fees-2026-12-21.json` via `src/arbitrage.ts` |
+| Solana | SOL -> USDC -> SOL | Keyless Jupiter Swap V2 quote via `src/solana.ts` |
+
+Each EVM pair is read at one pinned block: Aave oracle prices, Aave
+`FLASHLOAN_PREMIUM_TOTAL`, gas price, the Base L1 fee from the GasPriceOracle,
+and both venue quotes through `createEvmQuoteFn`. Quote calls are paced (250 ms
+between calls) and hosts are spread by chain. Solana uses the Jupiter keyless
+pace from `src/solana.ts`.
+
+## 3. Table columns
+
+`Route`, `Size probed`, `Raw gap`, `Swap fees`, `Flash fee`, `Gas`, `L1 fee`,
+`Slippage allowance`, `Net`, `Floor`, `Verdict`, `Source`, `Read (California)`.
+
+- Net = raw gap minus swap fees on both legs, flash fee, gas, L1 fee and
+  slippage allowance.
+- The verdict uses the shared floor `profitFloorVerdict` from
+  `src/profit-floor.ts`: net must be above gas + $0.01.
+- On Solana, swap fees are included in each Jupiter `outAmount` and printed as
+  `included in Jupiter outAmount`; there is no Solana flash-loan path, so the
+  flash fee is `not applicable`; L1 fee is `not applicable on Solana`; the
+  network fee upper bound is the gas column.
+- A `FAILED` row prints `FAILED` in every numeric column and the reason in the
+  source column. It has no net, no floor and no verdict other than `FAILED`.
+
+## 4. Rule tests and red then green proof
+
+`tests/eyes.test.ts` covers each rule offline with injected scans. Rule proofs
+were run one rule at a time: break the rule, run the focused test to see exit
+1, restore the source, run it again to see exit 0.
+
+All 7 tests were green at 2026-12-22 04:22 PST after the restores, and each
+broken copy was compared with `cmp` before the green run.
+
+| Rule | Test | Proof (red -> green) |
+| --- | --- | --- |
+| Ranked table, highest net first, CLEARS or DOES NOT CLEAR from the shared floor (floor verdict forced to CLEARS) | `one ranked table of real gaps` | exit 1 -> exit 0 |
+| A failed leg read prints FAILED and never zero or a guess (FAILED cell changed to `0.00000000`) | `a failed leg read prints FAILED` | exit 1 -> exit 0 |
+| Solana row fees, notes and shared verdict (swap fee note removed) | `Solana net row shows Jupiter fee as included` | exit 1 -> exit 0 |
+| Every recorded venue on all four chains is covered; shared quote code reused; no sign or send (Base and Arbitrum pairs removed) | `the eyes pair set covers every venue` | exit 1 -> exit 0 |
+| A thrown chain read becomes a FAILED row, other rows stay, exit 1 (catch rethrows) | `runEyesScan turns a thrown chain read into FAILED rows` | exit 1 -> exit 0 |
+| The shared EVM quote callback reads fee and quote, paces calls, fails with a reason on a bad quoter result (not broken; proof of call coverage) | `the shared EVM quote callback reads fee and quote` | covered, green exit 0 |
+| Docs, runbook and changelog name the scanner and its rules (index link broken) | `eyes docs, runbook and changelog name the scanner` | exit 1 -> exit 0 |
+
+## 5. Live smoke run
+
+A read-only `npm run eyes:scan -- --chain base` ran at 2026-12-22 04:24 PST
+against the recorded public Base host and read block data at one pinned block:
+2 rows measured, 2 `DOES NOT CLEAR`, 0 `FAILED`, exit 0. Nets were
+-2.43528153 USD and -2.58268074 USD against the 0.01254806 and 0.01247358 USD
+floors. That live run showed viem returns a pool `uint24` fee as a JS number;
+the shared quote callback accepts a number or a bigint and a test covers it.
+
+## 6. Not covered
+
+- No live run is stored in tests. A live `npm run eyes:scan` needs working RPC
+  URLs and `SOL_RPC`; the Solana row fails loudly without `SOL_RPC`.
+- Ethereum has no recorded second venue for the four single-venue tokens, so
+  those rows stay `FAILED` until a second recorded venue exists.
+- The scanner does not sign, send, approve or move money.
