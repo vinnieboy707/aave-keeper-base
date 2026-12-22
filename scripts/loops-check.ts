@@ -69,6 +69,9 @@ const CONTRACT_MIRRORS = new Set(['provider-math.test.ts']);
 // dependency law forbids src/ importing it. Named here, so the exemption is a
 // decision on the record rather than a hole.
 const SCRIPT_GATES = new Set([
+  'check-agent-rules.test.ts',
+  'check-rule-tests.test.ts',
+  'security-check.test.ts',
   'workflows-check.test.ts',
   'doc-constants.test.ts',
 // A test whose subject is a gate script in scripts/ has no src/ module to import:

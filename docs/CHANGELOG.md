@@ -9,6 +9,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
 
+## 2026-12-22 - Refusal paths of three verify gates guarded (m295, spec version 38)
+
+spec-version: 38
+spec-sha256: 2e5ae880b0f2b6357763f28a7016a21f1604797f79df9a8d75cd423ef5686f8e
+
+- **What changed.** Three gates that run in `verify` had no test of their refusal paths: `scripts/security-check.mjs`, `scripts/check-agent-rules.mjs` and `scripts/check-rule-tests.mjs`. Added `tests/security-check.test.ts`, `tests/check-agent-rules.test.ts` and `tests/check-rule-tests.test.ts`. Each builds a temp fixture that breaks the exact rule its gate guards, runs the gate as a real process and asserts exit 1 with the refusal message, then runs the same gate on this repository and asserts exit 0. `scripts/loops-check.ts` lists the three test files as script-gate tests, `criticality.json` adds them at tier 3 with pins to their scripts, and `data/stats.json` records unit files 212 and declared 2337.
+- **Proof.** Red fixture runs: security-check exit 1 `1 security hygiene failure(s): - src/key.ts contains something shaped like a private key`; check-agent-rules exit 1 `AGENTS.md:3: points at docs/skills/NOPE.md, which does not exist`; check-rule-tests exit 1 `docs/skills/rule-tests.json: R1: no test`. Green repo runs: all three exit 0 (`security hygiene OK`, `check-agent-rules: ok`, `rule-tests: ok`). Removing each gate's refusal made its new test fail (exit 1); restoring the script (sha256 equal) made it pass (exit 0).
+- **Scope.** Test, fixture, wiring, criticality, stats and changelog files only. No money path, key, deploy, contract or `src/` behaviour changed.
+
 ## 2026-12-22 - Unguarded doc, page and test-reference faults guarded (m281, spec version 38)
 
 spec-version: 38

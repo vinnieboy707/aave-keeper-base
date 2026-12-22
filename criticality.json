@@ -4814,6 +4814,33 @@
       ]
     },
     {
+      "path": "tests/check-agent-rules.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the check-agent-rules gate refusal path with a fixture whose AGENTS.md points at a missing skill file, then runs the gate on this repository.",
+      "pins": [
+        "scripts/check-agent-rules.mjs"
+      ]
+    },
+    {
+      "path": "tests/check-rule-tests.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the check-rule-tests gate refusal paths with fixtures for an empty test list and an unmapped rule, then runs the gate on this repository.",
+      "pins": [
+        "scripts/check-rule-tests.mjs"
+      ]
+    },
+    {
+      "path": "tests/security-check.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the security-check gate refusal path with a fixture that holds a pasted key-shaped string, then runs the gate on this repository.",
+      "pins": [
+        "scripts/security-check.mjs"
+      ]
+    },
+    {
       "path": "tests/workflows-check.test.ts",
       "tier": 3,
       "kind": "test",
