@@ -7327,8 +7327,8 @@
     },
     {
       "path": "src/crossing-watch.ts",
-      "sha256": "cf76bf4aed9996bdaf23cfdbe0254f2436d942a4ce1fd0fed3ad354afffe9762",
-      "lines": 584,
+      "sha256": "6034fcfa31c7b2d7c7073f0b159fa78eb308d820890c20675a0ef8055a9d22f0",
+      "lines": 718,
       "imports": [
         {
           "local": "mkdirSync",
@@ -7344,6 +7344,11 @@
           "local": "dirname",
           "imported": "dirname",
           "from": "node:path"
+        },
+        {
+          "local": "formatLosAngelesTime",
+          "imported": "formatLosAngelesTime",
+          "from": "./health-exact.js"
         },
         {
           "local": "expectedBonusUsd",
@@ -7375,7 +7380,7 @@
         {
           "module": "src/crossing-watch.ts",
           "name": "writeHourlySamplesFile",
-          "line": 123,
+          "line": 124,
           "params": [
             {
               "name": "filePath",
@@ -7418,8 +7423,72 @@
         },
         {
           "module": "src/crossing-watch.ts",
+          "name": "appendHourlySample",
+          "line": 161,
+          "params": [
+            {
+              "name": "file",
+              "type": "HistoryFile",
+              "optional": false
+            },
+            {
+              "name": "sample",
+              "type": "HourlySampleInput",
+              "optional": false
+            }
+          ],
+          "returns": "AppendHourlyResult",
+          "returnKeys": [
+            "address",
+            "appended",
+            "file",
+            "message",
+            "rank",
+            "samples"
+          ],
+          "complete": false,
+          "calls": [
+            "String",
+            "every",
+            "formatLosAngelesTime",
+            "get",
+            "has",
+            "isFinite",
+            "isInteger",
+            "isUsableHealth",
+            "map",
+            "reduce",
+            "set",
+            "some",
+            "test",
+            "toISOString",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "hourly append FAILED: block ${String(sample.block)} is not a valid block number",
+            "hourly append FAILED: block ${sample.block} has no block hash",
+            "hourly append FAILED: block ${sample.block} has no valid read time",
+            "hourly append FAILED: block ${sample.block} has no valid timestamp",
+            "hourly append FAILED: block ${sample.block} is already recorded for ${account.address}; refusing duplicate",
+            "hourly append FAILED: block ${sample.block} is already recorded with different health for ${account.address}; refusing t",
+            "hourly append FAILED: health ${String(healthFactor)} for ${address} at block ${sample.block} is not usable",
+            "hourly append FAILED: history file has no accounts",
+            "hourly append FAILED: no read for history account ${account.address} at block ${sample.block}",
+            "hourly append FAILED: sample block ${sample.block} at ${new Date(sample.timestampMs).toISOString()} is not after the las"
+          ],
+          "callers": [
+            "scripts/crossing-watch.ts"
+          ]
+        },
+        {
+          "module": "src/crossing-watch.ts",
           "name": "isUsableHealth",
-          "line": 167,
+          "line": 301,
           "params": [
             {
               "name": "value",
@@ -7446,7 +7515,7 @@
         {
           "module": "src/crossing-watch.ts",
           "name": "countHourlyWindows",
-          "line": 176,
+          "line": 310,
           "params": [
             {
               "name": "samples",
@@ -7480,7 +7549,7 @@
         {
           "module": "src/crossing-watch.ts",
           "name": "crossingRate",
-          "line": 208,
+          "line": 342,
           "params": [
             {
               "name": "samples",
@@ -7528,7 +7597,7 @@
         {
           "module": "src/crossing-watch.ts",
           "name": "nearLineAlert",
-          "line": 283,
+          "line": 417,
           "params": [
             {
               "name": "address",
@@ -7567,7 +7636,7 @@
         {
           "module": "src/crossing-watch.ts",
           "name": "buildCrossingWatch",
-          "line": 356,
+          "line": 490,
           "params": [
             {
               "name": "accounts",
@@ -7630,7 +7699,7 @@
         {
           "module": "src/crossing-watch.ts",
           "name": "renderCrossingRateMarkdown",
-          "line": 460,
+          "line": 594,
           "params": [
             {
               "name": "report",
@@ -12697,6 +12766,7 @@
             "scripts/price-shock.ts",
             "scripts/reliquidation-focus.ts",
             "src/crossing-eta.ts",
+            "src/crossing-watch.ts",
             "src/watch-near-alerts.ts"
           ]
         },
@@ -35970,8 +36040,8 @@
     },
     {
       "path": "scripts/crossing-watch.ts",
-      "sha256": "e525228dce5bd1704d986981cdabc54b48a09f6dd2c86ce162650f6b92ba8a57",
-      "lines": 769,
+      "sha256": "3935ea29707753eea5697b21a41875012f0b5f316a8b6a2409a8b9dc5aa95ff6",
+      "lines": 796,
       "imports": [
         {
           "local": "existsSync",
@@ -36052,6 +36122,11 @@
           "local": "formatLosAngelesTime",
           "imported": "formatLosAngelesTime",
           "from": "../src/health-exact.js"
+        },
+        {
+          "local": "appendHourlySample",
+          "imported": "appendHourlySample",
+          "from": "../src/crossing-watch.js"
         },
         {
           "local": "buildCrossingWatch",

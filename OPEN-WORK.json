@@ -3558,7 +3558,7 @@
       "title": "m303: schedule crossing:watch hourly and guard the history append",
       "state": "open",
       "opened": "2026-12-22T17:21:35Z",
-      "next": "Add the append-hourly history function to src/crossing-watch.ts, wire --append-history in scripts/crossing-watch.ts, and add the history growth guard test.",
+      "next": "Update CHANGELOG, run npm run lint, npm test and npm run verify, close the handoff item with proof, commit and push.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -3569,14 +3569,18 @@
         {
           "at": "2026-12-22T17:25:23Z",
           "note": "freebuff: Wired crossing:watch into the repo systemd schedule runner: added deploy/systemd/aave-keeper-crossing-watch.service and .timer (OnCalendar=hourly, Persistent=true, ExecStart npm run crossing:watch -- --append-history), documented the exact one-line command and enable step in docs/SCHEDULING.md and docs/aave/CROSSING-RATE-2026-12-22.md, added rollback rows and deploy-unit lists, and added the offline schedule/doc guard test."
+        },
+        {
+          "at": "2026-12-22T17:29:18Z",
+          "note": "freebuff: Added appendHourlySample to src/crossing-watch.ts: appends exactly one sample per account per run, keeps prior samples in order, treats the same block and timestamp with identical health as a no-op, and throws loudly on a changed value at the same block, an already recorded block, an older timestamp, a missing account or an unusable health value. scripts/crossing-watch.ts now accepts --append-history (reads the recorded file, appends the current block's sample through appendHourlySample, writes the history file once, then runs the existing fresh dual-method reads and report). Added the offline temp-file test proving two runs grow the file by one sample per account with no duplicate or clobbered sample."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T17:25:23Z",
-        "expires": "2026-12-22T21:25:23Z"
+        "at": "2026-12-22T17:29:18Z",
+        "expires": "2026-12-22T21:29:18Z"
       }
     }
   ]

@@ -25,6 +25,7 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { formatLosAngelesTime } from './health-exact.js';
 import {
   expectedBonusUsd,
   HF_DISAGREE_LIMIT,
@@ -128,6 +129,139 @@ export function writeHourlySamplesFile(filePath: string, file: HistoryFile, arch
     const reason = err instanceof Error ? err.message : String(err);
     throw new Error(`hourly sample file write FAILED for ${filePath}: ${reason}`);
   }
+}
+
+/** One fresh hourly read for every focus account at one pinned block. */
+export interface HourlySampleInput {
+  block: number;
+  blockHash: string;
+  timestampMs: number;
+  readTimeMs: number;
+  /** Health factor keyed by account address (any case); null is a failed or unusable read, never zero. */
+  healthByAddress: ReadonlyMap<string, number | null>;
+}
+
+/** Result of one hourly append: the updated file and whether a new sample was added. */
+export interface AppendHourlyResult {
+  file: HistoryFile;
+  /** True when one new sample per account was added; false when the same block and timestamp were already recorded. */
+  appended: boolean;
+  message: string;
+}
+
+/**
+ * Append one hourly sample per account to a recorded history file. The file
+ * only grows: every prior sample stays in order and exactly one sample is
+ * added per account per run. A repeat of the last block and timestamp with
+ * identical health values is a no-op (appended false, no duplicate). Any other
+ * duplicate, an older timestamp, a missing account, an unusable health value
+ * or changed health at the same block throws, so no sample is duplicated or
+ * clobbered and a failed read stays null, never zero.
+ */
+export function appendHourlySample(file: HistoryFile, sample: HourlySampleInput): AppendHourlyResult {
+  if (!Number.isInteger(sample.block) || sample.block < 0) {
+    throw new Error(`hourly append FAILED: block ${String(sample.block)} is not a valid block number`);
+  }
+  if (typeof sample.blockHash !== 'string' || !/^0x[0-9a-fA-F]+$/.test(sample.blockHash)) {
+    throw new Error(`hourly append FAILED: block ${sample.block} has no block hash`);
+  }
+  if (!Number.isFinite(sample.timestampMs)) {
+    throw new Error(`hourly append FAILED: block ${sample.block} has no valid timestamp`);
+  }
+  if (!Number.isFinite(sample.readTimeMs)) {
+    throw new Error(`hourly append FAILED: block ${sample.block} has no valid read time`);
+  }
+  if (file.accounts.length === 0) {
+    throw new Error('hourly append FAILED: history file has no accounts');
+  }
+  const fresh = new Map<string, number | null>();
+  for (const [address, healthFactor] of sample.healthByAddress) {
+    if (healthFactor !== null && !isUsableHealth(healthFactor)) {
+      throw new Error(`hourly append FAILED: health ${String(healthFactor)} for ${address} at block ${sample.block} is not usable`);
+    }
+    fresh.set(address.toLowerCase(), healthFactor);
+  }
+  for (const account of file.accounts) {
+    if (!fresh.has(account.address.toLowerCase())) {
+      throw new Error(`hourly append FAILED: no read for history account ${account.address} at block ${sample.block}`);
+    }
+  }
+
+  const lastSamples = file.accounts.map((account) => account.samples[account.samples.length - 1]);
+  const isRepeat = lastSamples.every(
+    (last) => last !== undefined && last.block === sample.block && last.timestampMs === sample.timestampMs,
+  );
+  if (isRepeat) {
+    for (const account of file.accounts) {
+      const last = account.samples[account.samples.length - 1];
+      const freshHealth = fresh.get(account.address.toLowerCase()) ?? null;
+      if (last === undefined || last.healthFactor !== freshHealth) {
+        throw new Error(
+          `hourly append FAILED: block ${sample.block} is already recorded with different health for ${account.address}; refusing to clobber`,
+        );
+      }
+    }
+    return {
+      file,
+      appended: false,
+      message: `block ${sample.block} at ${new Date(sample.timestampMs).toISOString()} is already recorded; no duplicate sample added`,
+    };
+  }
+
+  let latestMs = Number.NEGATIVE_INFINITY;
+  for (const account of file.accounts) {
+    const last = account.samples[account.samples.length - 1];
+    if (last !== undefined && last.timestampMs > latestMs) latestMs = last.timestampMs;
+    if (account.samples.some((existing) => existing.block === sample.block)) {
+      throw new Error(`hourly append FAILED: block ${sample.block} is already recorded for ${account.address}; refusing duplicate`);
+    }
+  }
+  if (sample.timestampMs <= latestMs) {
+    throw new Error(
+      `hourly append FAILED: sample block ${sample.block} at ${new Date(sample.timestampMs).toISOString()} is not after the last recorded sample at ${new Date(latestMs).toISOString()}; refusing to duplicate or clobber`,
+    );
+  }
+
+  const accounts: HistoryAccountFile[] = file.accounts.map((account) => {
+    const healthFactor = fresh.get(account.address.toLowerCase());
+    if (healthFactor === undefined) {
+      throw new Error(`hourly append FAILED: no read for history account ${account.address} at block ${sample.block}`);
+    }
+    return {
+      rank: account.rank,
+      address: account.address,
+      samples: [...account.samples, { block: sample.block, timestampMs: sample.timestampMs, healthFactor }],
+    };
+  });
+  const addedUnusable = accounts.reduce((sum, account) => {
+    const added = account.samples[account.samples.length - 1];
+    return sum + (added !== undefined && added.healthFactor === null ? 1 : 0);
+  }, 0);
+  const sampleTimeUtc = new Date(sample.timestampMs).toISOString();
+  const readTimeUtc = new Date(sample.readTimeMs).toISOString();
+  const updated: HistoryFile = {
+    headBlock: sample.block,
+    headBlockHash: sample.blockHash,
+    headBlockTimeUtc: sampleTimeUtc,
+    readTimeUtc,
+    readTimeLa: formatLosAngelesTime(sample.readTimeMs),
+    windowStartUtc: file.windowStartUtc,
+    windowEndUtc: sampleTimeUtc,
+    windowStartLa: file.windowStartLa,
+    windowEndLa: formatLosAngelesTime(sample.timestampMs),
+    focusBlock: file.focusBlock,
+    focusReadTimeLa: file.focusReadTimeLa,
+    focusRows: file.focusRows,
+    unusableSamples: file.unusableSamples + addedUnusable,
+    failures: [...file.failures],
+    accounts,
+  };
+  const perAccount = accounts[0]?.samples.length ?? 0;
+  return {
+    file: updated,
+    appended: true,
+    message: `appended block ${sample.block} (${sample.blockHash}) at ${sampleTimeUtc}; one sample per account, ${perAccount} samples per account now, ${updated.unusableSamples} without usable health`,
+  };
 }
 
 export interface CrossingWindow {

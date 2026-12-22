@@ -3,6 +3,7 @@
  *
  *   npm run crossing:watch
  *   npm run crossing:watch -- --reuse-history
+ *   npm run crossing:watch -- --append-history
  *
  * For every account in the m286 25-row focus list, records the last 30 days of
  * its health from chain history at hourly targets (Multicall3 aggregate3 of 25
@@ -18,6 +19,9 @@
  *
  * --reuse-history computes from the recorded history file already in the repo
  * (no archive history reads) and still takes fresh current reads.
+ * --append-history reads the recorded history file, appends one fresh sample
+ * per account at the current head block (refusing a duplicate or older
+ * sample), writes the history file once, then takes fresh current reads.
  * A failed or missing read stays null, never zero. No signing, no send, no key.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -35,6 +39,7 @@ import {
 import { mainnet } from 'viem/chains';
 import { formatLosAngelesTime } from '../src/health-exact.js';
 import {
+  appendHourlySample,
   buildCrossingWatch,
   HISTORY_DAYS,
   HISTORY_WINDOWS,
@@ -318,7 +323,8 @@ function decodeRawAccountData(data: Hex | undefined): { totalDebtBase: bigint; h
 
 async function main(): Promise<void> {
   const argv = process.argv.slice(2);
-  const reuseHistory = argv.includes('--reuse-history');
+  const appendHistory = argv.includes('--append-history');
+  const reuseHistory = argv.includes('--reuse-history') || appendHistory;
   const focusPath = join(ROOT, FOCUS_STATE);
   const historyPath = join(ROOT, HISTORY_JSON);
   const statePath = join(ROOT, STATE_JSON);
@@ -552,7 +558,7 @@ async function main(): Promise<void> {
     writeHourlySamplesFile(historyPath, historyFile, ARCHIVE_HOSTS);
     console.log(`history: wrote ${HISTORY_JSON} (${historyFile.accounts.length} accounts x ${hours.length} hourly samples; null/unusable ${unusableSamples}; failures ${failures.length})`);
   }
-  const history = historyFile;
+  let history = historyFile;
   console.log(`history: using ${HISTORY_JSON}, head block ${history.headBlock} (${history.headBlockHash}), window ${history.windowStartUtc} to ${history.windowEndUtc}, failures ${history.failures.length}`);
   const hostStats = archiveHosts.map((host) => `${host.host} ok=${host.ok} fail=${host.failures}`).join('; ');
 
@@ -664,6 +670,27 @@ async function main(): Promise<void> {
 
   const methodA = await readMethodA();
   const readsB = await readMethodB();
+
+  // ---- hourly append mode: one new sample per account, never a duplicate or clobbered sample ----
+  if (appendHistory) {
+    const healthByAddress = new Map<string, number | null>();
+    for (const row of focus.rows) {
+      const read = methodA.reads.get(row.address.toLowerCase());
+      healthByAddress.set(row.address.toLowerCase(), read?.healthFactor ?? null);
+    }
+    const append = appendHourlySample(history, {
+      block: head.number,
+      blockHash: head.hash,
+      timestampMs: head.timestampMs,
+      readTimeMs: Date.now(),
+      healthByAddress,
+    });
+    if (append.appended) writeHourlySamplesFile(historyPath, append.file, ARCHIVE_HOSTS);
+    history = append.file;
+    console.log(`history append: ${append.message}`);
+    console.log(`history append wrote ${HISTORY_JSON}: ${append.appended ? 'one sample added per account' : 'file unchanged (same block already recorded)'}`);
+  }
+
   const readTimeMs = Date.now();
   const readTimeUtc = new Date(readTimeMs).toISOString();
   const readTimeLa = formatLosAngelesTime(readTimeMs);

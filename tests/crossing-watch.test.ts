@@ -11,7 +11,10 @@
  *   4. the short list keeps accounts with a measured fall and fills debt,
  *      health and one-send bonus from verified current reads;
  *   5. the report states block, hosts and California read time, shows NO DATA
- *      rows and lists alerts and the short list; no send or key path exists.
+ *      rows and lists alerts and the short list; no send or key path exists;
+ *   6. the hourly crossing watch systemd timer and documented command stay
+ *      pinned, and the history file grows by one sample per run with no
+ *      duplicate or clobbered sample.
  */
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -20,6 +23,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import {
+  appendHourlySample,
   buildCrossingWatch,
   countHourlyWindows,
   crossingRate,
@@ -461,6 +465,187 @@ test('the watch writes its hourly sample file and a failed write is reported lou
     // The runner still calls the tested writer for its hourly sample file.
     const runnerText = read('scripts/crossing-watch.ts');
     assert.ok(runnerText.includes('writeHourlySamplesFile(historyPath, historyFile, ARCHIVE_HOSTS)'));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the history file grows by one sample per run with no duplicate or clobbered sample', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'm303-crossing-append-'));
+  try {
+    const historyPath = join(dir, 'history.json');
+    const base: HistoryFile = {
+      headBlock: 101,
+      headBlockHash: '0x101',
+      headBlockTimeUtc: new Date(T0 + HOUR).toISOString(),
+      readTimeUtc: '2026-11-22T15:05:00.000Z',
+      readTimeLa: '2026-11-22 07:05:00 PST',
+      windowStartUtc: new Date(T0).toISOString(),
+      windowEndUtc: new Date(T0 + HOUR).toISOString(),
+      windowStartLa: '2026-11-22 06:00:00 PST',
+      windowEndLa: '2026-11-22 07:00:00 PST',
+      focusBlock: 26_686_469,
+      focusReadTimeLa: '2026-12-22 06:14:39 PST',
+      focusRows: 2,
+      unusableSamples: 1,
+      failures: [],
+      accounts: [
+        {
+          rank: 1,
+          address: A,
+          samples: [
+            { block: 100, timestampMs: T0, healthFactor: 1.05 },
+            { block: 101, timestampMs: T0 + HOUR, healthFactor: 1.02 },
+          ],
+        },
+        {
+          rank: 2,
+          address: B,
+          samples: [
+            { block: 100, timestampMs: T0, healthFactor: null },
+            { block: 101, timestampMs: T0 + HOUR, healthFactor: 1.06 },
+          ],
+        },
+      ],
+    };
+    writeHourlySamplesFile(historyPath, base, [HOST_A, HOST_C]);
+    const readDoc = (): { headBlock: number; unusableSamples: number; accounts: Array<{ address: string; samples: Array<[number | null, number, number | null]> }> } =>
+      JSON.parse(readFileSync(historyPath, 'utf8')) as {
+        headBlock: number;
+        unusableSamples: number;
+        accounts: Array<{ address: string; samples: Array<[number | null, number, number | null]> }>;
+      };
+
+    // Run 1: one new hourly sample per account; every prior sample stays in order.
+    const first = appendHourlySample(base, {
+      block: 102,
+      blockHash: '0x102',
+      timestampMs: T0 + 2 * HOUR,
+      readTimeMs: T0 + 2 * HOUR + 5_000,
+      healthByAddress: new Map([
+        [A.toLowerCase(), 1.03],
+        [B.toLowerCase(), null],
+      ]),
+    });
+    assert.equal(first.appended, true);
+    writeHourlySamplesFile(historyPath, first.file, [HOST_A, HOST_C]);
+    const doc1 = readDoc();
+    assert.equal(doc1.headBlock, 102);
+    assert.equal(doc1.unusableSamples, 2);
+    assert.deepEqual(doc1.accounts[0]?.samples, [
+      [100, T0, 1.05],
+      [101, T0 + HOUR, 1.02],
+      [102, T0 + 2 * HOUR, 1.03],
+    ]);
+    assert.deepEqual(doc1.accounts[1]?.samples, [
+      [100, T0, null],
+      [101, T0 + HOUR, 1.06],
+      [102, T0 + 2 * HOUR, null],
+    ]);
+
+    // Run 2: one more sample per account; the file grows, no earlier sample changes.
+    const second = appendHourlySample(first.file, {
+      block: 103,
+      blockHash: '0x103',
+      timestampMs: T0 + 3 * HOUR,
+      readTimeMs: T0 + 3 * HOUR + 5_000,
+      healthByAddress: new Map([
+        [A.toLowerCase(), 1.01],
+        [B.toLowerCase(), 1.05],
+      ]),
+    });
+    assert.equal(second.appended, true);
+    writeHourlySamplesFile(historyPath, second.file, [HOST_A, HOST_C]);
+    const doc2 = readDoc();
+    assert.equal(doc2.headBlock, 103);
+    assert.equal(doc2.unusableSamples, 2);
+    assert.equal(doc2.accounts[0]?.samples.length, 4);
+    assert.equal(doc2.accounts[1]?.samples.length, 4);
+    assert.deepEqual(doc2.accounts[0]?.samples.slice(0, 3), doc1.accounts[0]?.samples);
+    assert.deepEqual(doc2.accounts[1]?.samples.slice(0, 3), doc1.accounts[1]?.samples);
+    assert.deepEqual(doc2.accounts[0]?.samples[3], [103, T0 + 3 * HOUR, 1.01]);
+    assert.deepEqual(doc2.accounts[1]?.samples[3], [103, T0 + 3 * HOUR, 1.05]);
+
+    // A second run for the same block and timestamp is a no-op, no duplicate and no write.
+    const beforeRepeat = readFileSync(historyPath, 'utf8');
+    const repeat = appendHourlySample(second.file, {
+      block: 103,
+      blockHash: '0x103',
+      timestampMs: T0 + 3 * HOUR,
+      readTimeMs: T0 + 3 * HOUR + 9_000,
+      healthByAddress: new Map([
+        [A.toLowerCase(), 1.01],
+        [B.toLowerCase(), 1.05],
+      ]),
+    });
+    assert.equal(repeat.appended, false);
+    assert.equal(repeat.file.accounts[0]?.samples.length, 4);
+    if (repeat.appended) writeHourlySamplesFile(historyPath, repeat.file, [HOST_A, HOST_C]);
+    assert.equal(readFileSync(historyPath, 'utf8'), beforeRepeat);
+
+    // Same block with a different health value throws loudly: never clobber.
+    assert.throws(
+      () =>
+        appendHourlySample(second.file, {
+          block: 103,
+          blockHash: '0x103',
+          timestampMs: T0 + 3 * HOUR,
+          readTimeMs: T0 + 3 * HOUR + 9_000,
+          healthByAddress: new Map([
+            [A.toLowerCase(), 1.5],
+            [B.toLowerCase(), 1.05],
+          ]),
+        }),
+      /refusing to clobber/,
+    );
+    // A block already recorded throws loudly: never duplicate a sample.
+    assert.throws(
+      () =>
+        appendHourlySample(second.file, {
+          block: 102,
+          blockHash: '0x102',
+          timestampMs: T0 + 2 * HOUR,
+          readTimeMs: T0 + 2 * HOUR + 9_000,
+          healthByAddress: new Map([
+            [A.toLowerCase(), 1.03],
+            [B.toLowerCase(), null],
+          ]),
+        }),
+      /refusing duplicate/,
+    );
+    // An older timestamp throws loudly: never reorder or clobber a sample.
+    assert.throws(
+      () =>
+        appendHourlySample(second.file, {
+          block: 99,
+          blockHash: '0x99',
+          timestampMs: T0 + 30 * 60_000,
+          readTimeMs: T0 + 30 * 60_000 + 9_000,
+          healthByAddress: new Map([
+            [A.toLowerCase(), 1.02],
+            [B.toLowerCase(), 1.06],
+          ]),
+        }),
+      /not after the last recorded sample/,
+    );
+    // A missing account read throws loudly: never drop or zero an account.
+    assert.throws(
+      () =>
+        appendHourlySample(second.file, {
+          block: 104,
+          blockHash: '0x104',
+          timestampMs: T0 + 4 * HOUR,
+          readTimeMs: T0 + 4 * HOUR + 9_000,
+          healthByAddress: new Map([[A.toLowerCase(), 1.02]]),
+        }),
+      /no read for history account/,
+    );
+
+    // The runner wires the flag to the tested append and writes only after it appends.
+    const runnerText = read('scripts/crossing-watch.ts');
+    assert.ok(runnerText.includes("argv.includes('--append-history')"));
+    assert.ok(runnerText.includes('appendHourlySample(history, {'));
+    assert.ok(runnerText.includes('if (append.appended) writeHourlySamplesFile(historyPath, append.file, ARCHIVE_HOSTS)'));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

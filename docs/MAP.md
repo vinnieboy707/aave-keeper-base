@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 220 |
-| Exported functions | 812 |
-| Calls mapped | 3736 |
-| Tested by a call | 811 |
+| Exported functions | 813 |
+| Calls mapped | 3751 |
+| Tested by a call | 812 |
 | Untested | 1 |
 
 ## What the map records
@@ -517,13 +517,14 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `writeHourlySamplesFile` | 123 | `filePath: string`, `file: HistoryFile`, `archiveHosts: readonly string[]` | void (partial) | none | `String`, `dirname`, `historySamplesJson`, `mkdirSync`, `stringify`, `writeFileSync` | yes |
-| `isUsableHealth` | 167 | `value: number | null | undefined` | value is number (partial) | none | `isFinite` | yes |
-| `countHourlyWindows` | 176 | `samples: readonly HistorySample[]`, `toleranceMs: number` (optional) | CrossingWindow[] (partial) | none | `abs`, `isUsableHealth`, `push`, `sort` | yes |
-| `crossingRate` | 208 | `samples: readonly HistorySample[]`, `options: RateOptions` (optional) | CrossingRate · keys: `biggestFall`, `endMs`, `expectedWindows`, `fallWindows`, `ratePct`, `reason`, `samples`, `startMs`, `status`, `validSamples`, `windowsCounted` | none | `countHourlyWindows`, `filter`, `isUsableHealth`, `max`, `reduce`, `sort` | yes |
-| `nearLineAlert` | 283 | `address: string`, `readA: HealthRead | null`, `readB: HealthRead | null` | string \| null (partial) | none | `expectedBonusUsd`, `fmtUsd`, `toFixed`, `toLowerCase`, `verifyHealthReads` | yes |
-| `buildCrossingWatch` | 356 | `accounts: readonly WatchAccountInput[]` | CrossingWatchResult · keys: `address`, `alert`, `biggestFall`, `counts`, `debtUsd`, `disagreement`, `expectedBonusUsd`, `fallWindows`, `healthNow`, `historyEndMs`, `historySamples`, `historyStartMs`, `nearLine`, `nominalBonusUsd`, `rank`, `ratePct`, `rateReason`, `rateStatus`, `readA`, `readB`, `rows`, `shortList`, `status`, `totalFallWindows`, `totalWindowsCounted`, `validHistorySamples`, `windowsCounted` | none | `crossingRate`, `expectedBonusUsd`, `filter`, `map`, `nearLineAlert`, `nominalBonusUsd`, `reduce`, `sort`, `verifyHealthReads` | yes |
-| `renderCrossingRateMarkdown` | 460 | `report: CrossingWatchReport` | string (partial) | none | `filter`, `fmtFall`, `fmtHealth`, `fmtRate`, `fmtUsd`, `join`, `map`, `push`, `readText`, `toFixed` | yes |
+| `writeHourlySamplesFile` | 124 | `filePath: string`, `file: HistoryFile`, `archiveHosts: readonly string[]` | void (partial) | none | `String`, `dirname`, `historySamplesJson`, `mkdirSync`, `stringify`, `writeFileSync` | yes |
+| `appendHourlySample` | 161 | `file: HistoryFile`, `sample: HourlySampleInput` | AppendHourlyResult (partial) · keys: `address`, `appended`, `file`, `message`, `rank`, `samples` | none | `String`, `every`, `formatLosAngelesTime`, `get`, `has`, `isFinite`, `isInteger`, `isUsableHealth`, `map`, `reduce`, `set`, `some`, `test`, `toISOString`, `toLowerCase` | yes |
+| `isUsableHealth` | 301 | `value: number | null | undefined` | value is number (partial) | none | `isFinite` | yes |
+| `countHourlyWindows` | 310 | `samples: readonly HistorySample[]`, `toleranceMs: number` (optional) | CrossingWindow[] (partial) | none | `abs`, `isUsableHealth`, `push`, `sort` | yes |
+| `crossingRate` | 342 | `samples: readonly HistorySample[]`, `options: RateOptions` (optional) | CrossingRate · keys: `biggestFall`, `endMs`, `expectedWindows`, `fallWindows`, `ratePct`, `reason`, `samples`, `startMs`, `status`, `validSamples`, `windowsCounted` | none | `countHourlyWindows`, `filter`, `isUsableHealth`, `max`, `reduce`, `sort` | yes |
+| `nearLineAlert` | 417 | `address: string`, `readA: HealthRead | null`, `readB: HealthRead | null` | string \| null (partial) | none | `expectedBonusUsd`, `fmtUsd`, `toFixed`, `toLowerCase`, `verifyHealthReads` | yes |
+| `buildCrossingWatch` | 490 | `accounts: readonly WatchAccountInput[]` | CrossingWatchResult · keys: `address`, `alert`, `biggestFall`, `counts`, `debtUsd`, `disagreement`, `expectedBonusUsd`, `fallWindows`, `healthNow`, `historyEndMs`, `historySamples`, `historyStartMs`, `nearLine`, `nominalBonusUsd`, `rank`, `ratePct`, `rateReason`, `rateStatus`, `readA`, `readB`, `rows`, `shortList`, `status`, `totalFallWindows`, `totalWindowsCounted`, `validHistorySamples`, `windowsCounted` | none | `crossingRate`, `expectedBonusUsd`, `filter`, `map`, `nearLineAlert`, `nominalBonusUsd`, `reduce`, `sort`, `verifyHealthReads` | yes |
+| `renderCrossingRateMarkdown` | 594 | `report: CrossingWatchReport` | string (partial) | none | `filter`, `fmtFall`, `fmtHealth`, `fmtRate`, `fmtUsd`, `join`, `map`, `push`, `readText`, `toFixed` | yes |
 
 ## `src/dashboard.ts`
 
