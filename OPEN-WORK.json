@@ -2331,6 +2331,27 @@
       "proof": "onboarding page holds 25 cards; focused test red exit 1 then green exit 0 (13 pass); lint exit 0; npm test exit 0 (2336 pass, 0 fail, 306 suites); verify exit 0"
     },
     {
+      "id": "m279-queue-triage-and-real-proof-check",
+      "title": "m279 queue triage and real proof check",
+      "state": "done",
+      "opened": "2026-12-22T13:02:56Z",
+      "next": "m279 complete; next group q07-engine-heartbeat and t07 once Chenzo keeps chronos phone running",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T13:03:00Z",
+          "note": "freebuff: Read all 37 open rows in live Supabase public.queue_rows read-only (done 1349, next 1, queued 36, total 1386 at 2026-12-22 04:59:25 PST), triaged each row (a 0, b 7, c 30), checked live state for the largest single-method groups, and wrote jobs/queue-triage.json; no row can be proven done today so 0 rows were closed and 0 queue rows were written"
+        },
+        {
+          "at": "2026-12-22T13:03:35Z",
+          "note": "freebuff: Read all 37 open rows in live Supabase public.queue_rows read-only (done 1349, next 1, queued 36, total 1386 at 2026-12-22 04:59:25 PST), triaged every row with verdicts a 0, b 7, c 30, checked live state for the largest single-method groups, and added jobs/queue-triage.json; no row can be proven done today so 0 rows were closed and 0 queue rows were written"
+        }
+      ],
+      "closed": "2026-12-22T13:03:35Z",
+      "proof": "jobs/queue-triage.json: 37 rows triaged, source public.queue_rows, read 2026-12-22 04:59:25 PST, verdicts a 0 b 7 c 30, rows closed with proof 0"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

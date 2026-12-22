@@ -1,0 +1,501 @@
+{
+  "task": "m279",
+  "what": "Triage of every open row (state next or queued) in live Supabase public.queue_rows, project cgahfflzotplqsanetbb, toward 1350 done rows (100/100).",
+  "read_only": true,
+  "queue_rows_written": 0,
+  "rows_closed_with_proof": 0,
+  "source": {
+    "project_ref": "cgahfflzotplqsanetbb",
+    "source_table": "public.queue_rows",
+    "access": "connected Supabase app read-only SQL (supabase_read_only_user); no INSERT, UPDATE, DELETE, COMMENT or other write was sent",
+    "read_at_utc": "2026-12-22T12:59:25Z",
+    "read_at_los_angeles": "2026-12-22 04:59:25 PST",
+    "time_zone": "America/Los_Angeles",
+    "queries": [
+      {
+        "name": "counts_by_state",
+        "sql": "SELECT state, count(*) AS n FROM public.queue_rows GROUP BY state ORDER BY state;",
+        "result": {"done": 1349, "next": 1, "queued": 36}
+      },
+      {
+        "name": "totals",
+        "sql": "SELECT count(*) AS total, count(*) FILTER (WHERE state = 'done') AS done, count(*) FILTER (WHERE state = 'next') AS next, count(*) FILTER (WHERE state = 'queued') AS queued, count(*) FILTER (WHERE state IN ('next','queued')) AS open FROM public.queue_rows;",
+        "result": {"total": 1386, "done": 1349, "next": 1, "queued": 36, "open": 37}
+      },
+      {
+        "name": "open_rows",
+        "sql": "SELECT id, title, owner_cell, state, next_action, evidence, area, revision, updated_at, updated_by, started_at, seconds FROM public.queue_rows WHERE state IN ('next','queued') ORDER BY CASE state WHEN 'next' THEN 0 ELSE 1 END, updated_at ASC, id ASC;",
+        "result": {"rows_returned": 37}
+      }
+    ]
+  },
+  "row_count": 37,
+  "counts": {
+    "done": 1349,
+    "next": 1,
+    "queued": 36,
+    "total": 1386,
+    "open": 37
+  },
+  "target": {
+    "done_for_100_of_100": 1350,
+    "rows_needed": 1
+  },
+  "compared_with": {
+    "file": "jobs/queue-progress.json",
+    "read_at_los_angeles": "2026-12-22 03:48:22 PST",
+    "counts": {"done": 1349, "queued": 36, "next": 1, "total": 1386, "open": 37},
+    "changed": false,
+    "note": "Counts did not move since the m274 read; no row was updated in public.queue_rows after 2026-12-18 14:00:54 UTC."
+  },
+  "verdict_legend": {
+    "a": "can be closed now with real proof I can produce in this task",
+    "b": "needs another change first, named (no code or doc change is named for any row today; the 7 b rows are blocked by named queue rows)",
+    "c": "needs Chenzo himself, with the exact reason"
+  },
+  "verdict_counts": {"a": 0, "b": 7, "c": 30},
+  "why_no_row_is_a": "Each of the 37 open rows was checked against its own stored Pass text on live state at 2026-12-22 04:59:25 PST. Every row fails at least one Pass clause, so no row can be proven done and no queue row was written. The largest group was checked with one live catalog read and it fails: the three table comments are NULL. The heartbeat pair fails: the newest engine heartbeat is 71.31 minutes old (> 15 minutes). The keeper and first-send rows fail: operator nonce is 2 (no send) and readiness and live UP are on the phone. No money moved and no key was read.",
+  "rows": [
+    {
+      "id": "q01-keeper-repoint",
+      "label": "Keeper readiness 40/40 and live UP",
+      "state": "next",
+      "revision": 5,
+      "verdict": "c",
+      "reason": "Needs Chenzo on the phone: load the operator key into the phone env, remove old signer lines, prove readiness 40/40 and keeper UP. Operator is already funded (6881669985099840 wei = 0.00688166998509984 ETH, at or above the 0.005 ETH floor) but nonce is 2 and there is no keeper heartbeat; phone signer, readiness and live UP cannot be read from this VM."
+    },
+    {
+      "id": "g-skill-azure-diagnostics-used-a",
+      "label": "Skill azure-diagnostics used in a real task",
+      "state": "queued",
+      "revision": 6,
+      "verdict": "c",
+      "reason": "Needs Chenzo to supply read-only Azure access (az login or Azure MCP plus a resource ID) or a real Azure log bundle; there is no az CLI, no Azure credential, no resource ID and no log bundle here, so 0 live diagnoses can run and the skill has no real-task-use evidence."
+    },
+    {
+      "id": "g-skill-azure-kubernetes-used-a",
+      "label": "Skill azure-kubernetes used in a real task",
+      "state": "queued",
+      "revision": 6,
+      "verdict": "c",
+      "reason": "Needs Chenzo to provide an existing AKS cluster with kubeconfig and az login; az and kubectl are missing and no cluster or kubeconfig exists, so 0 deploys can run."
+    },
+    {
+      "id": "q30",
+      "label": "dRPC $49 per month keep or cancel",
+      "state": "queued",
+      "revision": 3,
+      "verdict": "c",
+      "reason": "Needs Chenzo's decision: reply keep drpc or cancel drpc. Cost $49/month ($588/year), payback $0 today, free fallback hosts are named; no owner choice is recorded."
+    },
+    {
+      "id": "post-1",
+      "label": "Final rescan of codebase and every list",
+      "state": "queued",
+      "revision": 5,
+      "verdict": "b",
+      "needs_first": "All other 33 open rows closed so the active queue is empty; no code or doc change is named for this row.",
+      "reason": "Blocked by queue order: the row's own Pass text requires the active queue to be empty first, and 37 rows are open. The rescan runs after the queue closes."
+    },
+    {
+      "id": "post-2",
+      "label": "Final file and queue reorder",
+      "state": "queued",
+      "revision": 5,
+      "verdict": "b",
+      "needs_first": "All other 33 open rows closed so the active queue is empty; no code or doc change is named for this row.",
+      "reason": "Blocked by queue order: the row's own Pass text requires the active queue to be empty first, and 37 rows are open."
+    },
+    {
+      "id": "post-3",
+      "label": "Final plain-word rewrite and read-back",
+      "state": "queued",
+      "revision": 5,
+      "verdict": "b",
+      "needs_first": "All other 33 open rows closed so the active queue is empty; no code or doc change is named for this row.",
+      "reason": "Blocked by queue order: the row's own Pass text requires the active queue to be empty first, and 37 rows are open."
+    },
+    {
+      "id": "post-4",
+      "label": "Final repeat pass until zero fixes",
+      "state": "queued",
+      "revision": 5,
+      "verdict": "b",
+      "needs_first": "All other 33 open rows closed so the active queue is empty; no code or doc change is named for this row.",
+      "reason": "Blocked by queue order: the row's own Pass text requires the active queue to be empty first, and 37 rows are open."
+    },
+    {
+      "id": "q29",
+      "label": "Phone backup 587 MB keep or delete",
+      "state": "queued",
+      "revision": 5,
+      "verdict": "c",
+      "reason": "Needs Chenzo's answer: reply keep backup or delete backup for restore_stage/nov17_tar (587 MB); deletion waits for his explicit yes and the backup is untouched."
+    },
+    {
+      "id": "q26",
+      "label": "Fund AAVE-07 Base keeper wallet",
+      "state": "queued",
+      "revision": 3,
+      "verdict": "c",
+      "reason": "Needs Chenzo to name the AAVE-07 Base keeper wallet and fund it (his money); data/accounts.json lists only the owner and operator wallets and no AAVE-07 wallet or amount exists in reachable records."
+    },
+    {
+      "id": "q28",
+      "label": "RentCast paid property API keep or cancel",
+      "state": "queued",
+      "revision": 5,
+      "verdict": "c",
+      "reason": "Needs Chenzo's answer: reply keep rentcast or cancel rentcast, with a monthly cost cap if he keeps it; 0 spend changed."
+    },
+    {
+      "id": "q27",
+      "label": "Property repo GitHub remote",
+      "state": "queued",
+      "revision": 5,
+      "verdict": "c",
+      "reason": "Needs Chenzo to give the local property repo path or the private GitHub org/repo name; GitHub API shows 14 public repos for vinnieboy707 and 0 property matches, and no property repo exists in this workspace."
+    },
+    {
+      "id": "q31",
+      "label": "Phone env stale old operator key lines",
+      "state": "queued",
+      "revision": 3,
+      "verdict": "c",
+      "reason": "Needs Chenzo or the block recovery chat on the phone: blank or update the old 0xB2B3 key lines in ~/aave-keeper-base/.env, ~/akb-main/.env and ~/akk/.env; those files exist only on the phone and must not be handled here."
+    },
+    {
+      "id": "q24",
+      "label": "Phone env missing three keys",
+      "state": "queued",
+      "revision": 3,
+      "verdict": "c",
+      "reason": "Needs Chenzo to add BASE_WS_RPC_URL, COINMARKETCAP_API_KEY and CRYPTOCOMPARE_API_KEY to the phone secret file and to name and fund the AAVE-07 wallet (q26); the phone secrets file is not reachable from this VM."
+    },
+    {
+      "id": "m103-replay-first-live",
+      "label": "m103 first replay of a successful attempt",
+      "state": "queued",
+      "revision": 2,
+      "verdict": "c",
+      "reason": "Needs a real successful attempt first: Chenzo completes funding and the phone finish-mainnet step in q01, keeps the keeper live and waits for a first send. Operator nonce is 2 and fee_ledger, executions and chain_fills have 0 rows, so there is no attempt and no replay loops to record."
+    },
+    {
+      "id": "q17-keeper-watchdog",
+      "label": "Keeper watchdog and auto-restart on phone",
+      "state": "queued",
+      "revision": 4,
+      "verdict": "c",
+      "reason": "Needs Chenzo on the phone: run finish-mainnet, install autostart and prove pm2 describe aave-keeper-supervisor. The supervisor and autostart scripts exist in deploy/termux (exit 0), but keeper status UP, the live log and an active first-event watch are phone-only and no keeper heartbeat exists."
+    },
+    {
+      "id": "q01e-1",
+      "label": "Keeper restart on phone with new env",
+      "state": "queued",
+      "revision": 4,
+      "verdict": "c",
+      "reason": "Needs Chenzo on the phone: pull main, install the keeper shim and restart the keeper; readiness 40/40 and live UP cannot be read from this VM."
+    },
+    {
+      "id": "q01e-2",
+      "label": "Keeper readiness PASS 40/40 (duplicate of q01)",
+      "state": "queued",
+      "revision": 6,
+      "verdict": "b",
+      "needs_first": "Canonical q01-keeper-repoint is state done with proof (itself verdict c, needs the phone step).",
+      "reason": "Duplicate tied to canonical q01-keeper-repoint, which is still state next; the row's Pass text says to close only after the canonical row is done with proof."
+    },
+    {
+      "id": "q02-keeper-live",
+      "label": "Start live mode and prove first real send path",
+      "state": "queued",
+      "revision": 5,
+      "verdict": "c",
+      "reason": "Needs Chenzo on the phone to start the keeper live and prove status UP, live log start, a 15-minute watchdog and first-event watch; public.heartbeats has no keeper row and the last recorded live start crashed on 2026-12-18 10:38:12 UTC."
+    },
+    {
+      "id": "q02a-1",
+      "label": "Live: run keeper live (duplicate of q02)",
+      "state": "queued",
+      "revision": 6,
+      "verdict": "b",
+      "needs_first": "Canonical q02-keeper-live is state done with proof (itself verdict c, needs the phone step).",
+      "reason": "Duplicate tied to canonical q02-keeper-live, which is still queued; close only after the canonical row is done."
+    },
+    {
+      "id": "q02a-2",
+      "label": "Live: prove keeper status UP and live log",
+      "state": "queued",
+      "revision": 6,
+      "verdict": "c",
+      "reason": "Needs Chenzo on the phone: keeper status UP and keeper logs live must show the live start; both are on the phone only."
+    },
+    {
+      "id": "q02b-1",
+      "label": "Live: watch first liquidation event",
+      "state": "queued",
+      "revision": 5,
+      "verdict": "c",
+      "reason": "Needs the keeper live first (Chenzo on the phone) and then a real liquidation event; the first-event watch is not active because the keeper is not live."
+    },
+    {
+      "id": "q02b-2",
+      "label": "Live: confirm tx gas and profit (duplicate of q18)",
+      "state": "queued",
+      "revision": 6,
+      "verdict": "b",
+      "needs_first": "Canonical q18-first-live-send is state done with proof (itself verdict c, needs the first real send).",
+      "reason": "Duplicate tied to canonical q18-first-live-send, which is still queued; close only after the canonical row is done."
+    },
+    {
+      "id": "q18-first-live-send",
+      "label": "First live send proof and profit from receipts",
+      "state": "queued",
+      "revision": 5,
+      "verdict": "c",
+      "reason": "Needs a first real live send and its receipt; none exists (operator nonce 2, 0 executions, 0 chain_fills, 0 fee_ledger rows). Chenzo must fund and finish on the phone first, and the receipt then gives tx gas, net profit above the floor and owner credit."
+    },
+    {
+      "id": "t07",
+      "label": "Test: Chronos fresh heartbeat and stale check",
+      "state": "queued",
+      "revision": 4,
+      "verdict": "c",
+      "reason": "Needs Chenzo on the phone to keep chronos phone running. Newest heartbeat is chronos-engine@localhost-H8S8 BOOT at 2026-12-22 11:48:07 UTC, 71.31 minutes old at read time (> 15 minutes), and watchdog_state marks H8S8 down since 2026-12-22 12:05:00 UTC."
+    },
+    {
+      "id": "q07-engine-heartbeat",
+      "label": "Chronos engine writes its heartbeat again",
+      "state": "queued",
+      "revision": 6,
+      "verdict": "c",
+      "reason": "Same gate as t07: public.heartbeats now has 4 rows and the newest real engine row is 71.31 minutes old at read time (the H8S8 engine booted at 11:48:07 UTC today and went silent before a pass); the phone engine must stay up for a row under 15 minutes old."
+    },
+    {
+      "id": "idle-1",
+      "label": "Live idle-agent reassignment by fleet watcher",
+      "state": "queued",
+      "revision": 6,
+      "verdict": "c",
+      "reason": "Needs Chenzo to run the fleet sender on a host with chat access (FLEET_SEND_URL and FLEET_SEND_CMD are unset here); jobs/agent-fleet-state.json is absent from this repo (test -e exit 1) and no live reassign can run in this workspace."
+    },
+    {
+      "id": "idle-2",
+      "label": "Timed fleet reassign within 60 seconds with retry",
+      "state": "queued",
+      "revision": 6,
+      "verdict": "c",
+      "reason": "Needs the same chat-capable host and fleet sender as idle-1; no live timed reassign can run in this workspace and jobs/agent-fleet-state.json is absent (test -e exit 1)."
+    },
+    {
+      "id": "scan-1",
+      "label": "Chat watcher live scan with a Freebuff session",
+      "state": "queued",
+      "revision": 6,
+      "verdict": "c",
+      "reason": "Needs Chenzo to sign in on a host and set FREEBUFF_COOKIE or FREEBUFF_SESSION_TOKEN; the live Freebuff chat route returns 401 without the session credential and no such credential exists here."
+    },
+    {
+      "id": "q22-debt-loop",
+      "label": "Whole Aave debt loop checked end to end",
+      "state": "queued",
+      "revision": 5,
+      "verdict": "c",
+      "reason": "Needs the first real liquidation receipt for state/debt-loop.json. The six-link code and npm run debt-loop exist (src/debt-loop.ts, scripts/debt-loop.ts, exit 0) but state/debt-loop.json is absent (test -e exit 1) and there is no send (operator nonce 2, 0 executions)."
+    },
+    {
+      "id": "t22",
+      "label": "Test: debt-loop check fails when any link breaks",
+      "state": "queued",
+      "revision": 5,
+      "verdict": "c",
+      "reason": "Needs the same first real receipt: the six per-link red tests exist at commit f6245d4, but there is no live receipt to run npm run debt-loop on (state/debt-loop.json absent, operator nonce 2)."
+    },
+    {
+      "id": "g-tbl-chain_trade_intents-writer-a",
+      "label": "Table chain_trade_intents: writer named in comment (run)",
+      "state": "queued",
+      "revision": 6,
+      "verdict": "c",
+      "reason": "Needs Chenzo to name the owner or writer module for public.chain_trade_intents and approve a COMMENT ON TABLE schema change. Live catalog read at 2026-12-22 04:59:25 PST: comment NULL (0 pg_description rows), only notify triggers tg_notify_trade_intent, and the repo has no writer (git grep exit 0: only cloud-brain readers and the MONEY_TABLES refusal)."
+    },
+    {
+      "id": "g-tbl-chain_trade_intents-writer-b",
+      "label": "Table chain_trade_intents: writer named in comment (prove)",
+      "state": "queued",
+      "revision": 6,
+      "verdict": "c",
+      "reason": "Same as the -a row: needs Chenzo to name the owner or writer module and approve COMMENT ON TABLE; live comment is NULL (0 pg_description rows) and no code writer exists."
+    },
+    {
+      "id": "g-tbl-council_superseded-writer-a",
+      "label": "Table council_superseded: writer named in comment (run)",
+      "state": "queued",
+      "revision": 6,
+      "verdict": "c",
+      "reason": "Needs Chenzo to name the owner or writer module for public.council_superseded and approve a COMMENT ON TABLE schema change. Live catalog read at 2026-12-22 04:59:25 PST: comment NULL (0 pg_description rows), no triggers, and the repo has no writer (only ad hoc SQL recorded)."
+    },
+    {
+      "id": "g-tbl-council_superseded-writer-b",
+      "label": "Table council_superseded: writer named in comment (prove)",
+      "state": "queued",
+      "revision": 6,
+      "verdict": "c",
+      "reason": "Same as the -a row: needs Chenzo to name the owner or writer module and approve COMMENT ON TABLE; live comment is NULL (0 pg_description rows), no triggers and no code writer."
+    },
+    {
+      "id": "g-tbl-milestone_rotate_2026_12_12-writer-a",
+      "label": "Table milestone_rotate_2026_12_12: writer named in comment (run)",
+      "state": "queued",
+      "revision": 6,
+      "verdict": "c",
+      "reason": "Needs Chenzo to name the owner or writer module for public.milestone_rotate_2026_12_12 and approve a COMMENT ON TABLE schema change. Live catalog read at 2026-12-22 04:59:25 PST: comment NULL (0 pg_description rows), no triggers, and the table is a one-time dated snapshot with no code writer."
+    },
+    {
+      "id": "g-tbl-milestone_rotate_2026_12_12-writer-b",
+      "label": "Table milestone_rotate_2026_12_12: writer named in comment (prove)",
+      "state": "queued",
+      "revision": 6,
+      "verdict": "c",
+      "reason": "Same as the -a row: needs Chenzo to name the owner or writer module and approve COMMENT ON TABLE; live comment is NULL (0 pg_description rows) and no code writer exists."
+    }
+  ],
+  "largest_group_checked": {
+    "what": "No row is verdict a, so there is no closure proof to produce. The largest open group that shares one read-only method is the six g-tbl writer rows (three tables, run and prove each). One live catalog query covers all six; it shows every Pass fails, so all six stay queued and none is marked done.",
+    "rows": [
+      "g-tbl-chain_trade_intents-writer-a",
+      "g-tbl-chain_trade_intents-writer-b",
+      "g-tbl-council_superseded-writer-a",
+      "g-tbl-council_superseded-writer-b",
+      "g-tbl-milestone_rotate_2026_12_12-writer-a",
+      "g-tbl-milestone_rotate_2026_12_12-writer-b"
+    ],
+    "method": "Read obj_description(pg_class) and pg_description for the three tables, plus repo git grep for a writer",
+    "command": "SELECT c.relname, obj_description(c.oid, 'pg_class') AS comment, (SELECT count(*) FROM pg_description d WHERE d.objoid = c.oid AND d.classoid = 'pg_class'::regclass) AS desc_rows FROM pg_class c WHERE c.relname IN ('chain_trade_intents','council_superseded','milestone_rotate_2026_12_12') ORDER BY c.relname;",
+    "tool_result": {
+      "rows_returned": 3,
+      "rows": [
+        {"relname": "chain_trade_intents", "comment": null, "desc_rows": 0},
+        {"relname": "council_superseded", "comment": null, "desc_rows": 0},
+        {"relname": "milestone_rotate_2026_12_12", "comment": null, "desc_rows": 0}
+      ]
+    },
+    "trigger_check": [
+      {"relname": "chain_trade_intents", "triggers": ["notify_trade_intent_ins AFTER INSERT", "notify_trade_intent_upd AFTER UPDATE OF state"]},
+      {"relname": "council_superseded", "triggers": []},
+      {"relname": "milestone_rotate_2026_12_12", "triggers": []}
+    ],
+    "table_labels": [
+      {"table_name": "chain_trade_intents", "chain": "UNLABELLED", "label": ""},
+      {"table_name": "council_superseded", "chain": "UNLABELLED", "label": ""},
+      {"table_name": "milestone_rotate_2026_12_12", "chain": "UNLABELLED", "label": ""}
+    ],
+    "state_after_check": "unchanged: all six rows still state queued, revision 6; no queue row and no table comment was written"
+  },
+  "proof_runs": [
+    {
+      "name": "queue_counts_and_open_rows",
+      "kind": "Supabase read-only SQL through the connected app",
+      "sql": "SELECT state, count(*) AS n FROM public.queue_rows GROUP BY state ORDER BY state;",
+      "ok": true,
+      "rows_returned": 3,
+      "value": {"done": 1349, "next": 1, "queued": 36, "total": 1386, "open": 37},
+      "read_at_los_angeles": "2026-12-22 04:59:25 PST"
+    },
+    {
+      "name": "heartbeats_freshness",
+      "kind": "Supabase read-only SQL through the connected app",
+      "sql": "SELECT now() AS db_now, service, mode, ts, version, (detail->>'pass') AS pass, round(extract(epoch FROM (now() - ts))/60.0, 2) AS age_minutes FROM public.heartbeats ORDER BY ts DESC LIMIT 5;",
+      "ok": true,
+      "rows_returned": 4,
+      "value": [
+        {"service": "chronos-engine@localhost-H8S8", "mode": "BOOT", "ts": "2026-12-22 11:48:07.285+00", "version": "2.15.0", "pass": 0, "age_minutes": 71.31},
+        {"service": "chronos-engine@vdizzle", "mode": "SHADOW", "ts": "2026-12-21 18:32:21.875+00", "version": "2.17.0", "pass": 1933, "age_minutes": 1107.07},
+        {"service": "chronos-engine@lnpj38kz6s", "mode": "SHADOW", "ts": "2026-11-30 07:44:06.431+00", "version": "2.9.26", "pass": null, "age_minutes": 31995.32},
+        {"service": "chronos-cloud", "mode": "shadow", "ts": "2026-11-28 04:28:06.232623+00", "version": "2.9.21", "pass": null, "age_minutes": 35071.33}
+      ],
+      "watchdog_state": [
+        {"service": "chronos-engine@localhost-H8S8", "down": true, "since": "2026-12-22 12:05:00.157568+00"},
+        {"service": "chronos-engine@vdizzle", "down": true, "since": "2026-12-21 18:50:00.106906+00"}
+      ],
+      "result": "FAIL for q07 and t07: newest real engine heartbeat row is 71.31 minutes old, above the 15-minute pass limit"
+    },
+    {
+      "name": "money_table_counts",
+      "kind": "Supabase read-only SQL through the connected app",
+      "sql": "SELECT 'fee_ledger' AS t, count(*) AS n FROM public.fee_ledger UNION ALL SELECT 'executions', count(*) FROM public.executions UNION ALL SELECT 'chain_fills', count(*) FROM public.chain_fills UNION ALL SELECT 'chain_trades', count(*) FROM public.chain_trades UNION ALL SELECT 'payouts', count(*) FROM public.payouts;",
+      "ok": true,
+      "rows_returned": 5,
+      "value": {"fee_ledger": 0, "executions": 0, "chain_fills": 0, "chain_trades": 0, "payouts": 0},
+      "result": "No first live send exists, so q18, q22, t22 and m103 stay blocked"
+    },
+    {
+      "name": "chain_read_mainnet",
+      "kind": "shell command (node fetch to https://ethereum-rpc.publicnode.com)",
+      "command": "node one-liner calling eth_blockNumber, eth_getBalance, eth_getTransactionCount for operator 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f, and eth_getCode for 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa",
+      "exit_code": 0,
+      "value": {"block": 26686094, "operator_wei": "6881669985099840", "operator_eth": 0.00688166998509984, "operator_nonce": 2, "contract_code_bytes": 7678},
+      "read_at_los_angeles": "2026-12-22 04:59:27 PST",
+      "result": "Operator funding clause is met (0.00688 ETH >= 0.005 ETH floor), but nonce 2 means no send and the phone clauses (signer, readiness 40/40, live UP) cannot be read from this VM"
+    },
+    {
+      "name": "repo_writer_scan",
+      "kind": "shell command",
+      "command": "git grep -n \"chain_trade_intents\\|council_superseded\\|milestone_rotate_2026_12_12\" -- ':!docs' ':!data' ':!tests' ':!OPEN-WORK.json'",
+      "exit_code": 0,
+      "value": "5 hits: cloud-brain/README.md:97 (says writes throw MONEY_TABLE_WRITE_REFUSED), cloud-brain/src/memory.ts:19 (MONEY_TABLES refusal), cloud-brain/src/status.ts:107 (readLine), cloud-brain/src/watch.ts:254 (read), cloud-brain/test/05-memory.test.ts:16 (refusal test). No writer module.",
+      "result": "No code writer exists in this repo for the three g-tbl tables"
+    },
+    {
+      "name": "absent_state_files",
+      "kind": "shell commands",
+      "command": "test -e jobs/agent-fleet-state.json; test -e state/debt-loop.json",
+      "exit_code": 1,
+      "value": "both files are absent (each test exited 1)",
+      "result": "No live fleet state and no debt-loop receipt file exists here"
+    },
+    {
+      "name": "repo_debt_loop_code",
+      "kind": "shell command",
+      "command": "test -f src/debt-loop.ts && test -f scripts/debt-loop.ts && node -e 'const p=require(\"./package.json\"); process.exit(p.scripts[\"debt-loop\"]?0:1)'",
+      "exit_code": 0,
+      "result": "Debt-loop code and npm script exist; only the live receipt is missing"
+    },
+    {
+      "name": "repo_phone_scripts_and_docs",
+      "kind": "shell command",
+      "command": "test -f deploy/termux/keeper-supervisor.sh && test -f deploy/termux/install-autostart.sh && test -f deploy/termux/finish-mainnet.sh; test -f docs/RUN-PHONE-LIVE.md && test -f docs/PHONE-COMPLETE-STEPS.md",
+      "exit_code": 0,
+      "result": "Phone scripts and docs exist in the repo; the phone actions themselves were not run"
+    },
+    {
+      "name": "github_public_repos",
+      "kind": "shell command (node fetch to https://api.github.com/users/vinnieboy707/repos?per_page=100)",
+      "exit_code": 0,
+      "value": {"public_repos": 14, "property_matches": 0},
+      "result": "No property repo exists in the public account; q27 needs Chenzo's path or private repo name"
+    }
+  ],
+  "groups": [
+    {"key": "keeper_phone", "rows": 10, "ids": ["q01-keeper-repoint", "q01e-1", "q01e-2", "q02-keeper-live", "q02a-1", "q02a-2", "q02b-1", "q02b-2", "q17-keeper-watchdog", "q31"], "verdicts": {"c": 7, "b": 3}, "shared_method": "Phone keeper finish command with hidden operator key prompt, then keeper status/logs/alive and autostart proof; 3 duplicate rows close after their canonical row", "blocker": "Chenzo on the phone; no keeper heartbeat and readiness signer rows fail without the key"},
+    {"key": "first_live_send", "rows": 4, "ids": ["q18-first-live-send", "q22-debt-loop", "t22", "m103-replay-first-live"], "verdicts": {"c": 4}, "shared_method": "Read the first real liquidation receipt from chain 1 and run npm run debt-loop on it", "blocker": "No send exists: operator nonce 2, 0 executions, 0 chain_fills, 0 fee_ledger rows"},
+    {"key": "g_tbl_writer", "rows": 6, "ids": ["g-tbl-chain_trade_intents-writer-a", "g-tbl-chain_trade_intents-writer-b", "g-tbl-council_superseded-writer-a", "g-tbl-council_superseded-writer-b", "g-tbl-milestone_rotate_2026_12_12-writer-a", "g-tbl-milestone_rotate_2026_12_12-writer-b"], "verdicts": {"c": 6}, "shared_method": "Live catalog read of obj_description(pg_class) for the three tables plus COMMENT ON TABLE and completed_stages insert", "blocker": "All three comments are NULL and no code writer exists; Chenzo must name the writer and approve the schema change"},
+    {"key": "decisions", "rows": 6, "ids": ["q24", "q26", "q27", "q28", "q29", "q30"], "verdicts": {"c": 6}, "shared_method": "Record one owner answer or phone secret", "blocker": "Chenzo must answer or provide the wallet, keys, repo path or cap"},
+    {"key": "post_queue_empty", "rows": 4, "ids": ["post-1", "post-2", "post-3", "post-4"], "verdicts": {"b": 4}, "shared_method": "Final rescan/reorder/rewrite/repeat pass after the active queue is empty", "blocker": "33 other open rows must close first"},
+    {"key": "heartbeat_pair", "rows": 2, "ids": ["q07-engine-heartbeat", "t07"], "verdicts": {"c": 2}, "shared_method": "Read public.heartbeats for an engine row under 15 minutes old, then chronos beat --stale-min 15 on the phone", "blocker": "Newest row is 71.31 minutes old; phone engine is down since 2026-12-22 12:05 UTC"},
+    {"key": "fleet_and_chat", "rows": 3, "ids": ["idle-1", "idle-2", "scan-1"], "verdicts": {"c": 3}, "shared_method": "Run a chat-capable sender or signed-in session on a host", "blocker": "No chat-capable host, no Freebuff session credential, no fresh jobs/agent-fleet-state.json"},
+    {"key": "azure_skills", "rows": 2, "ids": ["g-skill-azure-diagnostics-used-a", "g-skill-azure-kubernetes-used-a"], "verdicts": {"c": 2}, "shared_method": "Use the skill on a real Azure resource or supplied Azure log bundle", "blocker": "No Azure credentials, no az CLI, no AKS cluster or kubectl, no log bundle"}
+  ],
+  "next_group": {
+    "rows": ["q07-engine-heartbeat", "t07"],
+    "size": 2,
+    "shared_method": "One read of public.heartbeats plus the Chronos stale check",
+    "chenzo_action": "Machine: PHONE (Termux): cd \"$HOME/chronos-console/ingest/chronos-console\" && node bin/chronos.cjs phone  (keep the engine running), then in a second session: node bin/chronos.cjs beat --stale-min 15",
+    "why_next": "This is the smallest single-method group whose live gate has already moved: public.heartbeats now has 4 rows, including a real vdizzle SHADOW row with pass 1933 at 2026-12-21 18:32:21 UTC and an H8S8 BOOT row today at 2026-12-22 11:48:07 UTC. The newest row is 71.31 minutes old at read time, so the engine must stay up. When a row is under 15 minutes old and the stale check passes, both rows close with one live query and one phone exit code. If Chenzo prefers a bigger one-action group, the 6 g-tbl writer rows close in one pass after he names the three writers and approves COMMENT ON TABLE."
+  },
+  "limits": [
+    "Read-only Supabase SQL only; no queue row, table comment, completed_stages row or other database row was written.",
+    "No money path, no key read, no phone command run, no transaction signed or sent.",
+    "Only jobs/queue-triage.json was added to the repo; counts in jobs/queue-progress.json stayed unchanged at 1349 done, 36 queued, 1 next."
+  ]
+}
