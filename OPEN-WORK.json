@@ -1730,7 +1730,7 @@
       "title": "Close next 13 no-Chenzo audit gaps (m270)",
       "state": "done",
       "opened": "2026-12-22T09:34:19Z",
-      "next": "Run npm test and npm run verify on the final tree and record the exit codes and pass counts",
+      "next": "Rerun npm run verify on the committed tree and record the exit code and pass counts in the closure doc",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -1749,6 +1749,10 @@
         {
           "at": "2026-12-22T09:46:34Z",
           "note": "freebuff: Recorded m270 closure proof doc with 14 closed gaps and commit refs, refreshed data/api-map.json and docs/MAP.md with integrity:sync, lowered strictness reviewedDegradations to 215 after the V4 catch removal, and closed rank 33 flash-lenders-0021 with the same V4 fix; open gaps 52 of 103."
+        },
+        {
+          "at": "2026-12-22T09:59:02Z",
+          "note": "freebuff: Ran npm run verify: it stopped at check:criticality because docs/CRITICALITY.md was stale after the removed universe functions; ran criticality:sync and recorded the refreshed generated page. npm test before this sync exited 0 with 2139 pass, 0 fail."
         }
       ],
       "estimateMin": 45,

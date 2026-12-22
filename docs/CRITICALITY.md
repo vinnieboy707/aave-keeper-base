@@ -797,6 +797,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/keeper.ts` | 2 | → | `src/webhook.ts` | 2 | same tier |
 | `src/l1-fee.ts` | 1 | → | `src/chain.ts` | 0 | Tier 1 consumes money code |
 | `src/latency.ts` | 2 | → | `src/rounds.ts` | 2 | same tier |
+| `src/loan-source.ts` | 1 | → | `src/flash-fee.ts` | 1 | same tier |
 | `src/logger.ts` | 1 | → | `src/clock.ts` | 1 | same tier |
 | `src/logger.ts` | 1 | → | `src/terminal-style.ts` | 1 | same tier |
 | `src/market.ts` | 1 | → | `src/abi.ts` | 0 | Tier 1 consumes money code |
@@ -916,6 +917,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/chain-paths.ts` | 1 | 2 | — |
 | `src/direction.ts` | 1 | 2 | `src/market.ts` |
 | `src/execute.ts` | 0 | 2 | — |
+| `src/flash-fee.ts` | 1 | 2 | `src/loan-source.ts`<br>`src/market.ts` |
 | `src/flash-universe.ts` | 1 | 2 | `src/route-encode.ts`<br>`src/route-plan.ts` |
 | `src/hub-loop.ts` | 2 | 2 | — |
 | `src/limit.ts` | 2 | 2 | — |
@@ -938,7 +940,6 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/dislocation.ts` | 1 | 1 | `src/event-feed.ts` |
 | `src/fatal.ts` | 2 | 1 | — |
 | `src/fee-ledger.ts` | 2 | 1 | — |
-| `src/flash-fee.ts` | 1 | 1 | `src/market.ts` |
 | `src/funding.ts` | 1 | 1 | — |
 | `src/heartbeat.ts` | 2 | 1 | — |
 | `src/hub-instructions.ts` | 2 | 1 | — |
