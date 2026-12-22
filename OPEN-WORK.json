@@ -2899,6 +2899,28 @@
         "at": "2026-12-21T23:36:31Z",
         "expires": "2026-12-22T03:36:31Z"
       }
+    },
+    {
+      "id": "m263-run-one-real-round-on-the-live-agent-boards",
+      "title": "m263: run one real round on the live agent boards and prove the tier flow",
+      "state": "open",
+      "opened": "2026-12-22T05:01:19Z",
+      "next": "Run the live board round step by step, then prove both guard refusals and run verify.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T05:02:46Z",
+          "note": "freebuff: Claimed m263 and fetched newest remote head b69fef3."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-22T05:02:46Z",
+        "expires": "2026-12-22T09:02:46Z"
+      }
     }
   ]
 }
