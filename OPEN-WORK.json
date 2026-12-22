@@ -2284,6 +2284,23 @@
       "proof": "m267 cascade landed: Tier 3 close writes Tier 1 and Tier 2 done rows pointing at Tier 3 close; live open --tier 1 prints open items: none; unrelated task stays open; npm run verify exit 0"
     },
     {
+      "id": "m274-queue-progress-read-and-update",
+      "title": "m274 queue progress read and update",
+      "state": "done",
+      "opened": "2026-12-22T11:49:26Z",
+      "next": "m274 complete; Chenzo closes 1 more row to reach 1350 done",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T11:49:31Z",
+          "note": "freebuff: Read live Supabase public.queue_rows read-only (done 1349, next 1, queued 36, total 1386 at 2026-12-22 03:48:22 PST) and added jobs/queue-progress.json; count unchanged since m229 record; no previous queue-progress file existed"
+        }
+      ],
+      "closed": "2026-12-22T11:49:31Z",
+      "proof": "jobs/queue-progress.json written with fresh counts and California read time"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
