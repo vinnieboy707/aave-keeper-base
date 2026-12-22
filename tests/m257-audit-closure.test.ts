@@ -108,9 +108,9 @@ test('M24 data/codebase-inventory-2026-12-21.json parses, names base commit 7b1a
     Vocabulary: 42,
   });
   assert.deepEqual(inventory.counts.byStatus, {
-    READY: 691,
+    READY: 692,
     'NEEDS UPGRADE': 56,
-    MISSING: 23,
+    MISSING: 22,
     FAILING: 10,
     MISCONFIGURED: 14,
   });

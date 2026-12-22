@@ -8,16 +8,10 @@
  * reason; it never becomes a zero amount or a zero fee. A missing SOL_RPC
  * refuses loudly with the exact env name SOL_RPC.
  *
- * Sources (read 2026-12-22 02:30-02:35 PST, full table in docs/solana/README.md):
- * - Solana RPC endpoints and limits: https://solana.com/docs/references/clusters.md
- * - getHealth and getSlot: https://solana.com/docs/rpc/http/gethealth.md and getslot.md
- * - 1 SOL = 1,000,000,000 lamports: https://solana.com/docs/core/accounts.md
- * - base fee 5,000 lamports and priority fee formula:
- *   https://solana.com/developers/docs/core/fees/fee-structure.md
- * - 1,400,000 CU max per transaction: https://solana.com/docs/core/constants-reference.md
- * - Jupiter Swap V2 /order and keyless rate limit 0.5 RPS:
- *   https://developers.jup.ag/docs/swap and https://developers.jup.ag/docs/portal/rate-limits.md
- * - Aave deployment list (no Solana market): https://www.aave.com/help/aave-101/accessing-aave
+ * Sources read 2026-12-22 02:30-02:35 PST: Solana JSON-RPC docs (clusters,
+ * getHealth, getSlot, accounts, fees, constants), Jupiter Swap V2 docs (order,
+ * rate limits) and the Aave deployment list (no Solana market). Full URLs, hard
+ * numbers and California read times are in docs/solana/README.md.
  */
 import { dualTime } from './clock.js';
 import { SOLANA_CHAIN } from './chains.js';

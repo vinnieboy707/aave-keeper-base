@@ -222,9 +222,9 @@
       "Vocabulary": 42
     },
     "byStatus": {
-      "READY": 691,
+      "READY": 692,
       "NEEDS UPGRADE": 56,
-      "MISSING": 23,
+      "MISSING": 22,
       "FAILING": 10,
       "MISCONFIGURED": 14
     }
@@ -1009,15 +1009,18 @@
     },
     {
       "id": "apis-0057",
-      "name": "Jupiter Solana quote API (lite-api.jup.ag)",
+      "name": "Jupiter Solana quote API (api.jup.ag Swap V2)",
       "group": "APIs",
       "paths": [
-        "docs/skills/CLOUD-RESOURCES.md"
+        "src/solana.ts",
+        "scripts/solana-scan.ts",
+        "config/solana/chain.json",
+        "docs/solana/README.md"
       ],
-      "what": "Named only in the shared cloud-resources doc (Solana quotes); no code in this repo.",
-      "status": "MISSING",
-      "evidence": "docs/skills/CLOUD-RESOURCES.md; grep -rli Jupiter = 1 file (that doc).",
-      "gapOrFix": "Not part of this repo; ignore unless Solana work is added.",
+      "what": "Read-only Solana stage: keyless Jupiter Swap V2 /order quote, Solana RPC context, SOL_RPC requirement, network fee upper bound, net and shared gas + $0.01 floor; no Solana execution program.",
+      "status": "READY",
+      "evidence": "src/solana.ts; scripts/solana-scan.ts; config/solana/chain.json; tests/solana.test.ts 11 pass; docs/SOLANA.md; docs/solana/README.md read 2026-12-22 02:30 PST.",
+      "gapOrFix": "Read-only stage complete; next piece is a Solana lending venue and position reader.",
       "chenzoOnly": false
     },
     {
@@ -11522,13 +11525,17 @@
       "rank": 42,
       "id": "apis-0057",
       "group": "APIs",
-      "name": "Jupiter Solana quote API (lite-api.jup.ag)",
-      "status": "CLOSED",
+      "name": "Jupiter Solana quote API (api.jup.ag Swap V2)",
+      "status": "READY",
       "paths": [
-        "docs/skills/CLOUD-RESOURCES.md"
+        "src/solana.ts",
+        "scripts/solana-scan.ts",
+        "config/solana/chain.json",
+        "tests/solana.test.ts",
+        "docs/SOLANA.md"
       ],
-      "gapOrFix": "Not part of this repo; ignore unless Solana work is added.",
-      "evidence": "docs/skills/CLOUD-RESOURCES.md; grep -rli Jupiter = 1 file (that doc).",
+      "gapOrFix": "Read-only stage complete; next piece is a Solana lending venue and position reader.",
+      "evidence": "src/solana.ts jupiterOrderQuote; tests/solana.test.ts 11 pass; docs/solana/README.md read 2026-12-22 02:30 PST.",
       "chenzoOnly": false,
       "closure": "Closed 2026-12-21: see docs/audit/CLOSURE-2026-12-21.md and the focused tests/checks."
     },
@@ -12995,10 +13002,10 @@
     },
     {
       "id": "api-067",
-      "api": "Jupiter Solana quote API (lite-api.jup.ag)",
-      "capability": "GET /swap/v1/quote",
+      "api": "Jupiter Solana quote API (api.jup.ag Swap V2; legacy lite-api v1 helper unchanged)",
+      "capability": "GET /swap/v2/order quote-only; legacy GET /swap/v1/quote in src/api-clients.ts",
       "status": "INTEGRATED",
-      "evidence": "src/api-clients.ts jupiterQuote calls GET https://lite-api.jup.ag/swap/v1/quote with inputMint, outputMint, atomic amount and integer slippageBps; tests/api-clients.test.ts passes. Shape read 2026-12-21 from https://dev.jup.ag/docs/swap-api/get-quote.",
+      "evidence": "src/solana.ts jupiterOrderQuote keyless 0.5 RPS; tests/solana.test.ts; docs/solana/README.md read 2026-12-22 02:30 PST; read-only, no send.",
       "source": "closure-2026-12-21"
     },
     {
@@ -13551,16 +13558,16 @@
     {
       "id": "chain-08",
       "chain": "Solana",
-      "chainId": "NOT RECORDED (non-EVM; no chain id in repo)",
-      "rpcEnv": "None in config; docs list https://api.mainnet-beta.solana.com (docs/skills/CLOUD-RESOURCES.md:26)",
-      "contract": "NOT RECORDED (none)",
-      "keeperLive": "NO",
-      "lenders": "NOT RECORDED",
-      "arbitrage": "NOT RECORDED (Jupiter quote API named only, docs/skills/CLOUD-RESOURCES.md:59)",
+      "chainId": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d (genesis hash, non-EVM)",
+      "rpcEnv": "SOL_RPC (exact name) -> https://api.mainnet.solana.com (src/solana.ts; config/solana/chain.json)",
+      "contract": "NOT RECORDED — Aave Protocol is not deployed on Solana per official Aave deployment list read 2026-12-22 02:30 PST",
+      "keeperLive": "NO — read-only stage; no send path",
+      "lenders": "NOT RECORDED — no Aave market on Solana",
+      "arbitrage": "READY (read-only) — keyless Jupiter Swap V2 quote in src/solana.ts, network fee upper bound and shared floor; no execution program",
       "explorer": "NOT RECORDED",
-      "status": "MISSING",
-      "evidence": "Named in docs/skills/CLOUD-RESOURCES.md:26 (RPC) and :59 (Jupiter quote); no code, chain entry or contract.",
-      "source": "docs/skills/CLOUD-RESOURCES.md:26,59"
+      "status": "READY",
+      "evidence": "src/chains.ts SOLANA_CHAIN; config/solana/chain.json; src/solana.ts; tests/solana.test.ts; docs/SOLANA.md; docs/solana/README.md",
+      "source": "src/chains.ts; config/solana/chain.json; src/solana.ts; tests/solana.test.ts"
     },
     {
       "id": "chain-09",
@@ -14304,11 +14311,11 @@
       "venue": "Jupiter (aggregator)",
       "chain": "Solana",
       "kind": "DEX aggregator / quote API",
-      "address": "NOT RECORDED (API host https://lite-api.jup.ag/swap/v1/quote named only)",
+      "address": "READY (keyless quote API host api.jup.ag, Swap V2 /swap/v2/order; read-only)",
       "swapPathAllowed": "NO",
-      "status": "NAMED ONLY",
-      "evidence": "docs/skills/CLOUD-RESOURCES.md:59 names the quote URL only; no code, key or address in repo.",
-      "source": "docs/skills/CLOUD-RESOURCES.md:59"
+      "status": "READY",
+      "evidence": "src/solana.ts jupiterOrderQuote; scripts/solana-scan.ts npm run sol:scan; tests/solana.test.ts; docs/solana/README.md read 2026-12-22 02:30 PST; legacy jupiterQuote stays on lite-api.jup.ag/swap/v1/quote.",
+      "source": "src/solana.ts; config/solana/chain.json; docs/solana/README.md"
     }
   ],
   "pairs": [
@@ -15372,9 +15379,9 @@
       "id": "token-026",
       "chain": "Solana, COTI (2632500), Creditcoin (102030), ParallelChain",
       "symbol": "Tokens",
-      "role": "No token addresses in repo",
-      "address": "NOT RECORDED",
-      "source": "grep coti|creditcoin|parallelchain = 0 files; docs/skills/CLOUD-RESOURCES.md:26,59 (Solana RPC and Jupiter only)"
+      "role": "Solana SOL mint So11111111111111111111111111111111111111112 and USDC mint EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v are in src/solana.ts; COTI, Creditcoin and ParallelChain addresses NOT RECORDED",
+      "address": "Solana SOL and USDC mints recorded; others NOT RECORDED",
+      "source": "src/solana.ts; docs/solana/README.md"
     }
   ],
   "closures": {
