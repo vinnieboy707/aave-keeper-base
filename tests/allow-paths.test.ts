@@ -5,11 +5,16 @@
  * tests are offline: reserves, pools and balances are values, not network calls.
  */
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
-import type { Address } from 'viem';
+import { toFunctionSelector, type Address, type Hex } from 'viem';
+import { privateKeyToAccount } from 'viem/accounts';
+import { chainEntry } from '../src/chains.js';
 import {
   chainRefusal,
   gasRefusal,
@@ -241,6 +246,284 @@ describe('the path plan follows this chain', () => {
     assert.equal(parsePathLabel('not a path'), undefined);
     // The keeper's own table is the source of truth, and every row parses.
     for (const path of SWAP_PATHS) assert.ok(parsePathLabel(path.label) !== undefined, path.label);
+  });
+});
+
+const OWNER_KEY = `0x${'11'.repeat(32)}` as const;
+const BAD_TOKEN = '0x000000000000000000000000000000000000dEaD' as Address;
+
+interface AllowPathsMockOptions {
+  reserves?: readonly Address[];
+  badTokens?: readonly Address[];
+  allowed?: boolean;
+  ownerKey?: Hex;
+}
+
+interface AllowPathsMockResult {
+  status: number | null;
+  stdout: string;
+  stderr: string;
+  output: string;
+  rawTransactions: Hex[];
+  methods: string[];
+}
+
+/**
+ * Runs scripts/allow-paths.ts against a local JSON-RPC fake. No real network,
+ * no real key and no real send: any eth_sendRawTransaction call is recorded.
+ */
+async function runAllowPaths(
+  args: readonly string[],
+  options: AllowPathsMockOptions = {},
+): Promise<AllowPathsMockResult> {
+  const entry = chainEntry(1);
+  const reserves = options.reserves ?? [WETH, USDC];
+  const badTokens = new Set((options.badTokens ?? []).map((token) => token.toLowerCase()));
+  const allowed = options.allowed ?? true;
+  const owner = options.ownerKey === undefined ? OWNER : privateKeyToAccount(options.ownerKey).address;
+  const gas = 50_000n;
+  const gasPrice = 1_000_000_000n;
+  const baseFee = gasPrice;
+  const tip = 1n;
+  const balance = 1_000_000_000_000_000_000n;
+  const hex = (value: bigint): string => `0x${value.toString(16)}`;
+  const uint = (value: bigint): string => `0x${value.toString(16).padStart(64, '0')}`;
+  const word = (address: string): string => address.toLowerCase().replace(/^0x/, '').padStart(64, '0');
+  const marker = (byte: string): string => `0x${byte.repeat(32)}`;
+  const encodeString = (text: string): string => {
+    const body = Buffer.from(text, 'utf8').toString('hex').padEnd(64, '0');
+    return `0x${(32).toString(16).padStart(64, '0')}${text.length.toString(16).padStart(64, '0')}${body}`;
+  };
+  const ownerSelector = toFunctionSelector('owner()');
+  const allowedSelector = toFunctionSelector('allowedPath(bytes32)');
+  const reservesSelector = toFunctionSelector('getReservesList()');
+  const symbolSelector = toFunctionSelector('symbol()');
+  const decimalsSelector = toFunctionSelector('decimals()');
+  const poolSelector = toFunctionSelector('getPool(address,address,uint24)');
+  const oracleSelector = toFunctionSelector('getAssetPrice(address)');
+  const txHash = `0x${'ab'.repeat(32)}`;
+  const blockHash = `0x${'cd'.repeat(32)}`;
+  const rawTransactions: Hex[] = [];
+  const methods: string[] = [];
+  const symbols = new Map<string, string>([
+    [WETH.toLowerCase(), 'WETH'],
+    [USDC.toLowerCase(), 'USDC'],
+    [WBTC.toLowerCase(), 'WBTC'],
+    [BAD_TOKEN.toLowerCase(), 'BAD'],
+  ]);
+  const server = createServer((request, response) => {
+    let body = '';
+    request.on('data', (chunk: Buffer) => {
+      body += chunk.toString();
+    });
+    request.on('end', () => {
+      const call = JSON.parse(body) as { id: number; method: string; params?: unknown[] };
+      const params = call.params ?? [];
+      methods.push(call.method);
+      let result: unknown;
+      switch (call.method) {
+        case 'eth_chainId':
+          result = hex(1n);
+          break;
+        case 'eth_getCode': {
+          const address = String(params[0] ?? '').toLowerCase();
+          const isContract = address === entry.flashLiquidator.toLowerCase();
+          const isToken = reserves.some((token) => token.toLowerCase() === address) && !badTokens.has(address);
+          result = isContract || isToken ? '0x6000' : '0x';
+          break;
+        }
+        case 'eth_call': {
+          const request = params[0] as { to?: string; data?: string } | undefined;
+          const to = String(request?.to ?? '').toLowerCase();
+          const data = String(request?.data ?? '');
+          if (to === entry.pool.toLowerCase() && data.startsWith(reservesSelector)) {
+            const list = reserves.map((token) => word(token)).join('');
+            result = `0x${(32).toString(16).padStart(64, '0')}${reserves.length.toString(16).padStart(64, '0')}${list}`;
+          } else if (to === entry.flashLiquidator.toLowerCase() && data.startsWith(ownerSelector)) {
+            result = `0x${word(owner)}`;
+          } else if (to === entry.flashLiquidator.toLowerCase() && data.startsWith(allowedSelector)) {
+            result = uint(allowed ? 1n : 0n);
+          } else if (to === entry.oracle.toLowerCase() && data.startsWith(oracleSelector)) {
+            result = uint(3000n * 100_000_000n);
+          } else if (to === entry.swapFactory.toLowerCase() && data.startsWith(poolSelector)) {
+            result = `0x${word(USDC)}`;
+          } else if (data.startsWith(symbolSelector)) {
+            result = encodeString(symbols.get(to) ?? 'BAD');
+          } else if (data.startsWith(decimalsSelector)) {
+            result = uint(18n);
+          }
+          break;
+        }
+        case 'eth_estimateGas':
+          result = hex(gas);
+          break;
+        case 'eth_gasPrice':
+          result = hex(gasPrice);
+          break;
+        case 'eth_maxPriorityFeePerGas':
+          result = hex(tip);
+          break;
+        case 'eth_getBlockByNumber':
+          result = {
+            number: '0x2',
+            hash: blockHash,
+            parentHash: marker('11'),
+            nonce: '0x0000000000000000',
+            sha3Uncles: marker('33'),
+            logsBloom: `0x${'00'.repeat(256)}`,
+            transactionsRoot: marker('44'),
+            stateRoot: marker('55'),
+            receiptsRoot: marker('66'),
+            miner: `0x${'00'.repeat(20)}`,
+            difficulty: '0x0',
+            totalDifficulty: '0x0',
+            extraData: '0x',
+            size: '0x0',
+            gasLimit: '0x1c9c380',
+            gasUsed: '0x0',
+            timestamp: '0x1',
+            transactions: [],
+            uncles: [],
+            baseFeePerGas: hex(baseFee),
+            mixHash: marker('77'),
+          };
+          break;
+        case 'eth_getBalance':
+          result = hex(balance);
+          break;
+        case 'eth_getTransactionCount':
+          result = '0x0';
+          break;
+        case 'eth_sendRawTransaction':
+          rawTransactions.push(String(params[0]) as Hex);
+          result = txHash;
+          break;
+        case 'eth_getTransactionReceipt':
+          result = {
+            transactionHash: txHash,
+            transactionIndex: '0x0',
+            blockHash,
+            blockNumber: '0x2',
+            from: owner,
+            to: entry.flashLiquidator,
+            cumulativeGasUsed: hex(gas),
+            gasUsed: hex(gas),
+            effectiveGasPrice: hex(gasPrice),
+            contractAddress: null,
+            logs: [],
+            logsBloom: `0x${'00'.repeat(256)}`,
+            status: '0x1',
+            type: '0x2',
+          };
+          break;
+        case 'eth_blockNumber':
+          result = '0x2';
+          break;
+        default:
+          break;
+      }
+      response.setHeader('content-type', 'application/json');
+      response.end(
+        JSON.stringify(
+          result === undefined
+            ? { jsonrpc: '2.0', id: call.id, error: { code: -32601, message: `mock has no ${call.method}` } }
+            : { jsonrpc: '2.0', id: call.id, result },
+        ),
+      );
+    });
+  });
+  await new Promise<void>((resolveListen) => server.listen(0, '127.0.0.1', resolveListen));
+  const port = (server.address() as AddressInfo).port;
+  const root = mkdtempSync(join(tmpdir(), 'allow-paths-'));
+  try {
+    const env: NodeJS.ProcessEnv = {
+      ...process.env,
+      CHAIN_ID: '1',
+      RPC_URL: `http://127.0.0.1:${port}`,
+      OWNER_ADDRESS: '',
+      DRY_RUN: options.ownerKey === undefined ? 'true' : 'false',
+      AUDIT_LOG: join(root, 'audit.jsonl'),
+      OWNER_GAS_CEILING_USD: '1000',
+      HOME: root,
+      XDG_CONFIG_HOME: root,
+    };
+    delete env.OWNER_KEY;
+    delete env.OWNER_KEYSTORE_FILE;
+    delete env.OWNER_KEYSTORE_PASSWORD;
+    delete env.PRIVATE_KEY;
+    delete env.DEPLOY_KEY;
+    if (options.ownerKey !== undefined) {
+      env.OWNER_KEY = options.ownerKey;
+      // loadConfig requires a keeper key when DRY_RUN=false; the owner resolver never reads it.
+      env.PRIVATE_KEY = `0x${'22'.repeat(32)}`;
+    }
+    const child = spawn(process.execPath, ['--import', 'tsx', resolve('scripts/allow-paths.ts'), ...args], {
+      cwd: process.cwd(),
+      env,
+    });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', (chunk: Buffer) => {
+      stdout += chunk.toString();
+    });
+    child.stderr.on('data', (chunk: Buffer) => {
+      stderr += chunk.toString();
+    });
+    const status = await new Promise<number | null>((resolveClose) => child.on('close', resolveClose));
+    return { status, stdout, stderr, output: `${stdout}${stderr}`, rawTransactions, methods };
+  } finally {
+    server.close();
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+describe('the allowlist step fails closed when a path check fails', () => {
+  it('exits 1 and prints every path failure when built.failures is not empty', async () => {
+    const run = await runAllowPaths(['--check'], {
+      reserves: [WETH, USDC, BAD_TOKEN],
+      badTokens: [BAD_TOKEN],
+      allowed: true,
+    });
+    assert.equal(run.status, 1, `expected exit 1, got ${run.status}: ${run.output}`);
+    assert.match(run.stdout, /FAILED\s+BAD\b/i, 'the failure line names the path token');
+    assert.match(run.stdout, /has no code on this chain/, 'the failure line gives the reason');
+    assert.match(run.stderr, /1 path check\(s\) FAILED/);
+    assert.equal(run.rawTransactions.length, 0);
+  });
+
+  it('exits 0 when built.failures is empty', async () => {
+    const run = await runAllowPaths(['--check'], { reserves: [WETH, USDC], allowed: true });
+    assert.equal(run.status, 0, `expected exit 0, got ${run.status}: ${run.output}`);
+    assert.doesNotMatch(run.output, /\bFAILED\b/);
+    assert.match(run.stdout, /on-chain readback: 2\/2 paths allowed/);
+    assert.equal(run.rawTransactions.length, 0);
+  });
+
+  it('needs no key and sends no transaction when a path check fails, even with --confirm', async () => {
+    const run = await runAllowPaths(['--confirm'], {
+      reserves: [WETH, USDC, BAD_TOKEN],
+      badTokens: [BAD_TOKEN],
+      allowed: true,
+    });
+    assert.equal(run.status, 1, `expected exit 1, got ${run.status}: ${run.output}`);
+    assert.match(run.stderr, /path check\(s\) FAILED/);
+    assert.doesNotMatch(run.output, /Owner private key|hidden prompt/, 'the failing path stops before any key read');
+    assert.doesNotMatch(run.stdout, /^signer\s*:/m, 'no signer is resolved on the failing path');
+    assert.equal(run.rawTransactions.length, 0, 'no transaction may be sent');
+    for (const method of ['eth_sendRawTransaction', 'eth_estimateGas', 'eth_getBalance']) {
+      assert.equal(run.methods.includes(method), false, `the failing path must not call ${method}`);
+    }
+  });
+
+  it('does not send without --confirm, even with the owner key and pending paths', async () => {
+    const run = await runAllowPaths([], {
+      reserves: [WETH, USDC],
+      allowed: false,
+      ownerKey: OWNER_KEY,
+    });
+    assert.equal(run.rawTransactions.length, 0, 'missing --confirm must never send');
+    assert.match(run.stdout, /dry run: nothing signed\. Re-run with --confirm to send\./, run.output);
+    assert.equal(run.status, 1, 'the read back refuses pending paths when nothing was sent');
   });
 });
 

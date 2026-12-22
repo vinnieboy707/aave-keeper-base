@@ -62,7 +62,7 @@ const SAFE_SCRIPTS: ReadonlyArray<readonly [string, readonly string[]]> = [
 const SKIPPED: Readonly<Record<string, string>> = {
   'activate.ts': 'runs live activation steps, prompts a person and writes activation state',
   'agent-board.mjs': 'writes the agent board store',
-  'allow-paths.ts': 'owner send path: network reads and a key path (also finding m301)',
+  'allow-paths.ts': 'owner send path: network reads and a key path; exits 1 loudly on a path failure (m306)',
   'arbitrage-scan.ts': 'needs network RPC reads (finding m301 fixed separately)',
   'audit-seal.ts': 'appends to the audit chain and writes state',
   'balance.ts': 'needs network RPC reads and a key',
