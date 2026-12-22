@@ -5055,6 +5055,15 @@
       "kind": "data",
       "role": "Recorded m293 30-day health history for the 25 m286 focus accounts: 25 x 721 hourly samples [block, timestampMs, healthFactor|null] on Ethereum mainnet (Aave V3 Pool getUserAccountData via Multicall3 aggregate3 on drpc, tenderly and blastapi), with head block, window and hosts; a null sample means failed read or no usable health (no debt), never zero.",
       "gaps": "One sample per hourly block; a fall and recovery inside one hour between samples is not seen; recorded by one method (not re-verified by a second); two accounts had hours with no usable health (no debt) stored as null."
+    },
+    {
+      "path": "tests/security-check.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Refusal-path proof for scripts/security-check.mjs: a key-shaped string under a PRIVATE_KEY assignment in a temporary repository makes the gate exit non-zero naming the file, and the gate exits 0 on this repository.",
+      "pins": [
+        "scripts/security-check.mjs"
+      ]
     }
   ]
 }

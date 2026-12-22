@@ -128,8 +128,13 @@
   "tests": {
     "unit": {
       "dir": "tests",
+<<<<<<< HEAD
       "files": 213,
       "declared": 2344,
+=======
+      "files": 211,
+      "declared": 2339,
+>>>>>>> f1a9e2c (chore(m293): tier the m295 security-check test and update unit counts)
       "source": "node --import tsx --test tests/*.test.ts"
     },
     "brain": {
