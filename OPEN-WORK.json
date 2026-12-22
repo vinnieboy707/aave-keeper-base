@@ -1684,6 +1684,27 @@
       "proof": "ten gaps closed, open gaps 76 to 66 of 103; verify exit 0; no deploy, no secret, no money moved"
     },
     {
+      "id": "m269-owner-onboarding-page-for-the-tasks-only-ch",
+      "title": "m269 owner onboarding page for the tasks only Chenzo can do",
+      "state": "done",
+      "opened": "2026-12-22T08:47:30Z",
+      "next": "None; Chenzo opens docs/onboarding.html and works the cards",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T08:47:36Z",
+          "note": "freebuff: Claimed m269 owner onboarding page"
+        },
+        {
+          "at": "2026-12-22T08:52:00Z",
+          "note": "freebuff: Added docs/onboarding.html with 22 owner-only task cards in four sections (secrets, contract and owner steps, deploys, decisions), progress saved in localStorage, copy buttons and single-line commands; added six guard tests in tests/phone-steps-fixes.test.ts; updated root and docs changelogs"
+        }
+      ],
+      "closed": "2026-12-22T08:52:00Z",
+      "proof": "m269 done: onboarding page parses, all cards guarded, secret names exact, verify exit 0"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -2290,28 +2311,6 @@
         "branch": "freebuff/5a81bbb1ee2aebaff7c0a30b",
         "at": "2026-12-21T11:26:41Z",
         "expires": "2026-12-21T15:26:41Z"
-      }
-    },
-    {
-      "id": "m269-owner-onboarding-page-for-the-tasks-only-ch",
-      "title": "m269 owner onboarding page for the tasks only Chenzo can do",
-      "state": "open",
-      "opened": "2026-12-22T08:47:30Z",
-      "next": "Build docs/onboarding.html, add guard tests, update changelogs, run verify and push",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-22T08:47:36Z",
-          "note": "freebuff: Claimed m269 owner onboarding page"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/5a81bbb1ee2aebaff7c0a30b",
-        "at": "2026-12-22T08:47:36Z",
-        "expires": "2026-12-22T12:47:36Z"
       }
     }
   ]

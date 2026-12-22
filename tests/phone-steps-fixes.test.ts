@@ -114,6 +114,152 @@ test('RUNBOOK fixes from the phone steps audit', () => {
   assert.ok(rehearsal.includes('Foundry') && rehearsal.includes('anvil'), 'the rehearsal section must name Foundry anvil');
 });
 
+const ONBOARDING = 'docs/onboarding.html';
+const ONBOARDING_SECRET_NAMES = [
+  'ETHERSCAN_API_KEY',
+  'SUPABASE_SERVICE_ROLE_KEY',
+  'SUPABASE_ACCESS_TOKEN',
+  'KEEPER_WEBHOOK_URL',
+  'KEEPER_WEBHOOK_TOKEN',
+  'KEEPER_TOKEN',
+  'CLOUDFLARE_API_TOKEN',
+  'CLOUDFLARE_ACC_ID',
+  'GEMINI_API_KEY',
+  'BRAIN_TOKEN',
+  'ONEINCH_API',
+  'UNISWAP_API_KEY',
+  'ARB_ONE_RPC',
+  'SOL_RPC',
+  'NODECLOUD_STAT_API',
+  'NODECLOUD_KEYS_API',
+  'NODECORE_API',
+  'OPERATER_OF_KEEPER_PRIVATE_KEY',
+  'RELAY_TOKEN',
+];
+
+function decodeEntities(text: string): string {
+  return text
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+
+interface OnboardingCard {
+  id: string;
+  body: string;
+}
+
+function onboardingCards(html: string): OnboardingCard[] {
+  return [...html.matchAll(/<article class="card" data-card="([^"]+)">([\s\S]*?)<\/article>/g)].map((match) => ({
+    id: match[1] ?? '',
+    body: match[2] ?? '',
+  }));
+}
+
+function onboardingCommands(html: string): Array<{ id: string; text: string }> {
+  return [...html.matchAll(/<code class="command" id="([^"]+)">([\s\S]*?)<\/code>/g)].map((match) => ({
+    id: match[1] ?? '',
+    text: decodeEntities(match[2] ?? ''),
+  }));
+}
+
+/** Proves the HTML tag stream is balanced, ignoring script/style bodies and comments. */
+function assertBalancedHtml(html: string): void {
+  const withoutComments = html.replace(/<!--[\s\S]*?-->/g, '');
+  const flattened = withoutComments
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '<script></script>')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '<style></style>');
+  const voidTags = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
+  const stack: string[] = [];
+  for (const match of flattened.matchAll(/<\/?([a-zA-Z][a-zA-Z0-9-]*)(?:\s[^<>]*?)?\/?>/g)) {
+    const whole = match[0];
+    const name = (match[1] ?? '').toLowerCase();
+    if (name === '!doctype' || whole.endsWith('/>') || voidTags.has(name)) continue;
+    if (whole.startsWith('</')) {
+      const open = stack.pop();
+      assert.equal(open, name, `onboarding HTML closes </${name}> but the open tag was <${open ?? 'none'}>`);
+    } else {
+      stack.push(name);
+    }
+  }
+  assert.deepEqual(stack, [], `onboarding HTML has unclosed tags: ${stack.join(', ')}`);
+}
+
+test('docs/onboarding.html parses and names the owner page title', () => {
+  const html = read(ONBOARDING);
+  assert.match(html, /^<!doctype html>/i, 'the page must start with a doctype');
+  assert.match(html, /<html lang="en">[\s\S]*<\/html>\s*$/, 'the page must close its html element');
+  assert.match(html, /<title>Owner onboarding: the tasks only you can do<\/title>/, 'the page title must be the owner onboarding title');
+  assert.match(html, /<h1>Owner onboarding: the tasks only you can do<\/h1>/, 'the page must show the owner onboarding heading');
+  assertBalancedHtml(html);
+});
+
+test('every onboarding card has a device badge, why it matters, a done-when line and a tick box', () => {
+  const html = read(ONBOARDING);
+  const cards = onboardingCards(html);
+  assert.ok(cards.length >= 20, `the onboarding page must hold the owner cards; found ${cards.length}`);
+  const ids = new Set<string>();
+  for (const card of cards) {
+    assert.ok(card.id.length > 0, 'every card must have a data-card id');
+    assert.equal(ids.has(card.id), false, `duplicate onboarding card id ${card.id}`);
+    ids.add(card.id);
+    const badge = /<span class="badge device-badge" data-device="(PHONE|LAPTOP|WEB)">\1<\/span>/.exec(card.body);
+    assert.ok(badge !== null, `${card.id} must have one device badge labelled PHONE, LAPTOP or WEB`);
+    assert.match(card.body, /<h3>[^<]+<\/h3>/, `${card.id} must have a short title`);
+    assert.match(card.body, /<p class="why">[\s\S]*<strong>Why:<\/strong>[\s\S]*<\/p>/, `${card.id} must say why it matters`);
+    assert.match(card.body, /<p class="unlocks">[\s\S]*<strong>What it unlocks:<\/strong>[\s\S]*<\/p>/, `${card.id} must say what it unlocks`);
+    assert.match(card.body, /<p class="done-when"><strong>Done when:<\/strong>[\s\S]*<\/p>/, `${card.id} must have a done-when line`);
+    assert.match(card.body, new RegExp(`<input type="checkbox" data-tick="${card.id}">`), `${card.id} must have its own tick box`);
+  }
+  const ticks = [...html.matchAll(/data-tick="([^"]+)"/g)].map((match) => match[1] ?? '');
+  assert.equal(ticks.length, cards.length, 'every tick box must belong to exactly one card');
+  for (const id of ticks) assert.ok(ids.has(id), `tick box ${id} has no matching card`);
+});
+
+test('every onboarding command is one line, has no heredoc, no device label inside it and a copy button', () => {
+  const html = read(ONBOARDING);
+  const cards = onboardingCards(html);
+  const commands = onboardingCommands(html);
+  assert.ok(commands.length >= 8, `the onboarding page must include the copy-paste commands; found ${commands.length}`);
+  const commandIds = new Set<string>();
+  for (const command of commands) {
+    assert.equal(commandIds.has(command.id), false, `duplicate onboarding command id ${command.id}`);
+    commandIds.add(command.id);
+    assert.ok(command.text.length > 0, `${command.id} must not be empty`);
+    assert.equal(command.text.includes('\n'), false, `${command.id} must be a single line`);
+    assert.equal(command.text.includes('\r'), false, `${command.id} must be a single line`);
+    assert.equal(command.text.includes('<<'), false, `${command.id} must not use a heredoc`);
+    assert.equal(/\\\s*$/.test(command.text), false, `${command.id} must not end with a line continuation`);
+    assert.equal(/\b(PHONE|LAPTOP|WEB)\b/.test(command.text), false, `${command.id} must not carry a device label inside the command`);
+    assert.match(command.text, /^cd "\$HOME\/aave-keeper-base" && /, `${command.id} must start from the project folder on one line`);
+    assert.match(html, new RegExp(`<button type="button" class="copy" data-copy="${command.id}"`), `${command.id} must have a copy button`);
+    const card = cards.find((entry) => entry.body.includes(`id="${command.id}"`));
+    assert.ok(card !== undefined, `${command.id} must sit inside a card`);
+  }
+  const copyTargets = [...html.matchAll(/data-copy="([^"]+)"/g)].map((match) => match[1] ?? '');
+  for (const target of copyTargets) assert.ok(commandIds.has(target), `copy button points at missing command ${target}`);
+});
+
+test('the onboarding page names every owner secret exactly and holds no secret value', () => {
+  const html = read(ONBOARDING);
+  for (const name of ONBOARDING_SECRET_NAMES) {
+    assert.ok(new RegExp(`\\b${name}\\b`).test(html), `docs/onboarding.html must name the secret ${name} exactly`);
+  }
+  assert.equal(/0x[0-9a-fA-F]{64}/.test(html), false, 'docs/onboarding.html must not hold a 64-hex private key or secret value');
+  assert.equal(/(PRIVATE_KEY|KEEPER_WEBHOOK_TOKEN|SUPABASE_SERVICE_ROLE_KEY|RELAY_TOKEN|BRAIN_TOKEN|GEMINI_API_KEY)=\S/.test(html), false, 'docs/onboarding.html must not put a value after a secret name');
+});
+
+test('the onboarding page saves ticks in localStorage and shows a progress count', () => {
+  const html = read(ONBOARDING);
+  assert.match(html, /id="progress-count"[^>]*>0 of \d+ done<\/span>/, 'the page must show a progress count at the top');
+  assert.ok(html.includes('localStorage'), 'the page must save tick state in localStorage');
+  assert.ok(html.includes('aave-keeper-owner-onboarding-v1'), 'the page must use one named localStorage key');
+  assert.ok(html.includes('data-tick'), 'the page script must read the card tick boxes');
+  assert.ok(html.includes('button.copy'), 'the page script must wire the copy buttons');
+});
+
 test('OPEN-WORK R-MAIN-1 names the 0.005 ETH target, not the stale 0.118 or 0.125 ETH', () => {
   const work = JSON.parse(read('OPEN-WORK.json')) as {
     items: Array<{ id: string; title?: string; next?: string }>;

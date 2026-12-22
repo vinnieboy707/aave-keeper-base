@@ -8,6 +8,16 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-22 - Owner onboarding page: every task that needs Chenzo on one offline page (m269, spec version 36)
+
+spec-version: 36
+spec-sha256: 3491e7a6b2e9dd05d675b083791b3dda126db6e789882ba50b1c9d3ac36def74
+
+- **Page.** Added `docs/onboarding.html`, a self-contained offline page titled "Owner onboarding: the tasks only you can do". It has 22 cards in four sections: Secrets, Contract and owner steps, Deploy steps, Decisions and confirms. Each card has a plain-English title, why it matters and what it unlocks, a PHONE, LAPTOP or WEB badge, one single-line copy-paste command where one applies, a copy button, links to the source, a done-when line and a tick box. Ticks save in `localStorage` and the top shows "N of 22 done".
+- **Sources.** Cards come from `docs/audit/CODEBASE-INVENTORY-2026-12-21.md` (Chenzo-only gaps), `docs/audit/m266-gap-closure-2026-12-22.md`, `docs/audit/CLOSURE-2026-12-21.md` (`closures.needsChenzo`), `docs/READINESS-BLOCKERS.md`, `READINESS.md`, `.env.example`, `docs/KEYS.md`, `docs/CLOUDFLARE.md`, `docs/ERROR-LADDERS.md`, `docs/ALLOW-PATHS-MAINNET.md`, `docs/UNIVERSAL-EXECUTOR.md` and `docs/PROFIT-OPTIONS.md`. No secret value is on the page, only names, links and steps.
+- **Tests.** Six tests in `tests/phone-steps-fixes.test.ts` check that the page exists and parses (balanced tags), every card has a device badge, why/unlocks text, a done-when line and a tick box, every command is one line with no heredoc and a copy button, every listed secret name appears exactly, no secret value appears, and progress uses `localStorage`. Red proof: removing the `PHONE` badge and one secret name failed the suite (exit 1); restored, the suite passed (exit 0).
+- **No deploy, no secret, no money moved.** Documentation and test edits only.
+
 ## 2026-12-22 - Ten cheapest audit gaps closed: ten docs linked from the index (m266, spec version 36)
 
 spec-version: 36
