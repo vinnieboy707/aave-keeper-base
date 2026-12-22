@@ -12,7 +12,7 @@ Sources: inventory `chains` (11), `venues` (64), `pairs` (61),
 | Polygon | MISSING |
 | BNB Smart Chain | MISSING |
 | Avalanche C-Chain | MISSING |
-| Solana | MISSING |
+| Solana | NEEDS UPGRADE (read-only chain entry, config, quote and scan are live; no Solana execution program and no Aave market on Solana) |
 | COTI | MISSING |
 | Creditcoin | MISSING |
 | ParallelChain | MISSING |

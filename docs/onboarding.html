@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner onboarding: Solana read-only stage</title>
+<style>
+  body { margin: 0; background: #f3efe6; color: #1f2420; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.5; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 56px; }
+  h1 { font-size: 1.6rem; margin: 0 0 8px; }
+  h2 { font-size: 1.2rem; margin: 24px 0 8px; }
+  code { background: #eef1ec; padding: 1px 5px; border-radius: 4px; }
+  .card { background: #fffdf9; border: 1px solid #dad2c3; border-radius: 8px; padding: 16px; margin: 12px 0; }
+  .tag { color: #8a3a12; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Owner onboarding: Solana read-only stage (m273)</h1>
+  <p>This page lists the one task Chenzo must do for the Solana read-only stage. The work itself is in <a href="SOLANA.md">docs/SOLANA.md</a> and the source claims are in <a href="solana/README.md">docs/solana/README.md</a>. Read times are California time (PST) on 2026-12-22.</p>
+
+  <h2>Secrets</h2>
+  <div class="card">
+    <h3>Set <code>SOL_RPC</code> for the read-only Solana scan</h3>
+    <p class="tag">Chenzo-only: secret value.</p>
+    <p><strong>Why:</strong> <code>npm run sol:scan</code> refuses loudly when <code>SOL_RPC</code> is missing and never reports a zero. The exact env name is <code>SOL_RPC</code>; no other spelling is read. Use a Solana mainnet HTTP RPC URL (a keyed provider URL may sit inside the value; never paste it in chat or commit it).</p>
+    <p><strong>Where:</strong> the project secrets or <code>~/.config/aave-keeper/secrets.env</code> on the device that runs the scan.</p>
+    <p><strong>How to check:</strong> run <code>npm run sol:scan</code> after saving <code>SOL_RPC</code>. A good run prints the route legs, fees, network fee, net and <code>CLEARS</code> or <code>DOES NOT CLEAR</code>; it never prints the <code>SOL_RPC</code> value.</p>
+    <p><strong>No key asked for quotes:</strong> Jupiter Swap V2 quotes work keyless at 0.5 requests per second. No Jupiter key is needed for this stage.</p>
+  </div>
+
+  <h2>Not a Chenzo task</h2>
+  <ul>
+    <li>Aave Protocol is not deployed on Solana per the official deployment list read 2026-12-22 02:30 PST; no Solana Pool address was invented.</li>
+    <li>There is no Solana program, position reader or send path in this stage. The next piece is a separate read-only lending venue and position module after a venue choice.</li>
+  </ul>
+</main>
+</body>
+</html>
