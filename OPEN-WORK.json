@@ -1790,6 +1790,23 @@
       "proof": "strict-check passes at 215 reviewed degradations"
     },
     {
+      "id": "sync-api-map-after-the-m270-universe-commit",
+      "title": "Sync api map after the m270 universe commit",
+      "state": "done",
+      "opened": "2026-12-22T09:49:16Z",
+      "next": "none; the generated api map and MAP page match the code",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T09:49:16Z",
+          "note": "freebuff: Ran npm run integrity:sync to regenerate data/api-map.json and docs/MAP.md after the m270 universe code change, so the integrity test passes again."
+        }
+      ],
+      "closed": "2026-12-22T09:49:16Z",
+      "proof": "generated map and page regenerated with the repo sync command"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
