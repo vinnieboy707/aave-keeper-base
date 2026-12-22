@@ -2751,6 +2751,39 @@
       "proof": "npm test exit 0 (2433 pass, 0 fail, 0 skipped); npm run verify exit 0 (unit 2433, relay 15, contracts 16, brain 135); red helper exit 1 on FAILED fixture; pushed commits e61471c, cc5c304, 0aceb22, 87eaba2 plus docs commit"
     },
     {
+      "id": "m303-schedule-crossing-watch-hourly-and-guard-th",
+      "title": "m303: schedule crossing:watch hourly and guard the history append",
+      "state": "done",
+      "opened": "2026-12-22T17:21:35Z",
+      "next": "None; m303 is complete and pushed. The timer is not live until Chenzo or the host runs systemctl --user enable --now aave-keeper-crossing-watch.timer.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T17:21:42Z",
+          "note": "freebuff: Claimed m303: schedule crossing:watch hourly through a systemd timer and guard the history append."
+        },
+        {
+          "at": "2026-12-22T17:25:23Z",
+          "note": "freebuff: Wired crossing:watch into the repo systemd schedule runner: added deploy/systemd/aave-keeper-crossing-watch.service and .timer (OnCalendar=hourly, Persistent=true, ExecStart npm run crossing:watch -- --append-history), documented the exact one-line command and enable step in docs/SCHEDULING.md and docs/aave/CROSSING-RATE-2026-12-22.md, added rollback rows and deploy-unit lists, and added the offline schedule/doc guard test."
+        },
+        {
+          "at": "2026-12-22T17:29:18Z",
+          "note": "freebuff: Added appendHourlySample to src/crossing-watch.ts: appends exactly one sample per account per run, keeps prior samples in order, treats the same block and timestamp with identical health as a no-op, and throws loudly on a changed value at the same block, an already recorded block, an older timestamp, a missing account or an unusable health value. scripts/crossing-watch.ts now accepts --append-history (reads the recorded file, appends the current block's sample through appendHourlySample, writes the history file once, then runs the existing fresh dual-method reads and report). Added the offline temp-file test proving two runs grow the file by one sample per account with no duplicate or clobbered sample."
+        },
+        {
+          "at": "2026-12-22T17:35:56Z",
+          "note": "freebuff: Recorded m303 in CHANGELOG.md and docs/CHANGELOG.md: hourly systemd timer and exact command, appendHourlySample rules, schedule and history growth red/green proofs, npm run lint exit 0 and npm test exit 0 (2436 pass, 0 fail, 0 skipped)."
+        },
+        {
+          "at": "2026-12-22T17:42:18Z",
+          "note": "freebuff: Closed m303: hourly crossing watch systemd timer wired and documented, appendHourlySample added and wired through --append-history, schedule and history-growth guard tests proven red then green, changelogs updated, npm run lint, npm test and npm run verify all exit 0."
+        }
+      ],
+      "closed": "2026-12-22T17:42:18Z",
+      "proof": "Schedule: deploy/systemd/aave-keeper-crossing-watch.service + .timer (OnCalendar=hourly, Persistent=true), exact command npm run crossing:watch -- --append-history in docs/SCHEDULING.md and docs/aave/CROSSING-RATE-2026-12-22.md. Red exit 1: OnCalendar removed (the crossing watch timer must run hourly); documented command changed (docs/SCHEDULING.md must document the exact one-line crossing watch command); history clobbered (deep-equal actual [102...] vs prior samples); history duplicated (actual [102...] twice). Restored sha256 equal; green focused crossing-watch + deploy-units + rollback-lines exit 0 (26 pass, 0 fail). npm run lint exit 0; npm test exit 0 (2436 pass, 0 fail, 0 skipped); npm run verify exit 0 at 2026-12-22 05:41:52 PM UTC (unit 2436 pass, relay 15 pass, contracts 16 pass, brain 135 pass); stats unit files 214, declared 2356."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -3551,40 +3584,6 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-22T15:17:03Z",
         "expires": "2026-12-22T19:17:03Z"
-      }
-    },
-    {
-      "id": "m303-schedule-crossing-watch-hourly-and-guard-th",
-      "title": "m303: schedule crossing:watch hourly and guard the history append",
-      "state": "open",
-      "opened": "2026-12-22T17:21:35Z",
-      "next": "Run npm run verify, close the handoff item with proof, commit and push.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-22T17:21:42Z",
-          "note": "freebuff: Claimed m303: schedule crossing:watch hourly through a systemd timer and guard the history append."
-        },
-        {
-          "at": "2026-12-22T17:25:23Z",
-          "note": "freebuff: Wired crossing:watch into the repo systemd schedule runner: added deploy/systemd/aave-keeper-crossing-watch.service and .timer (OnCalendar=hourly, Persistent=true, ExecStart npm run crossing:watch -- --append-history), documented the exact one-line command and enable step in docs/SCHEDULING.md and docs/aave/CROSSING-RATE-2026-12-22.md, added rollback rows and deploy-unit lists, and added the offline schedule/doc guard test."
-        },
-        {
-          "at": "2026-12-22T17:29:18Z",
-          "note": "freebuff: Added appendHourlySample to src/crossing-watch.ts: appends exactly one sample per account per run, keeps prior samples in order, treats the same block and timestamp with identical health as a no-op, and throws loudly on a changed value at the same block, an already recorded block, an older timestamp, a missing account or an unusable health value. scripts/crossing-watch.ts now accepts --append-history (reads the recorded file, appends the current block's sample through appendHourlySample, writes the history file once, then runs the existing fresh dual-method reads and report). Added the offline temp-file test proving two runs grow the file by one sample per account with no duplicate or clobbered sample."
-        },
-        {
-          "at": "2026-12-22T17:35:56Z",
-          "note": "freebuff: Recorded m303 in CHANGELOG.md and docs/CHANGELOG.md: hourly systemd timer and exact command, appendHourlySample rules, schedule and history growth red/green proofs, npm run lint exit 0 and npm test exit 0 (2436 pass, 0 fail, 0 skipped)."
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T17:35:56Z",
-        "expires": "2026-12-22T21:35:56Z"
       }
     }
   ]
