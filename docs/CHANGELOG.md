@@ -8,6 +8,16 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-22 - Relay GET /errors added to the live Worker source, deploy blocked on missing env names (m262, spec version 36)
+
+spec-version: 36
+spec-sha256: 3491e7a6b2e9dd05d675b083791b3dda126db6e789882ba50b1c9d3ac36def74
+
+- **Live relay source.** `vinnieboy707/honeycomb-mcp-server` `relay-worker/src/index.js` now carries read-only `GET /errors?since=<ISO>` (commit `010c535`). It returns `public.error_log` rows newer than `since`, newest first, with a `public.cell_log` fallback only on a missing table. Every existing route stays in place; the relay gate ran all 16 checks and exited 0.
+- **Faults fixed.** m260 read `order=ts.asc` (oldest first); both the reference module and the live route now use `order=ts.desc`. m260 named the bearer secret `RELAY_KEEPER_TOKEN`; the live relay uses `RELAY_TOKEN`, and both the reference module and live route now check `RELAY_TOKEN`. The relay Worker policy now documents its one read-only Supabase key use for `GET /errors`, which sends GET only, writes nothing and redacts the key. Sources and California read time are in [ERROR-LADDERS.md](ERROR-LADDERS.md#m262-live-relay-faults-and-fixes) and [CLOUDFLARE.md](CLOUDFLARE.md).
+- **Red and green.** `relay-worker/test/errors-route.test.mjs`: order `ts.asc` red exit 1, auth with `RELAY_KEEPER_TOKEN` red exit 1, restored green exit 0 (18 pass). `tests/errors-route.test.ts`: order `ts.asc` red exit 1, auth with `RELAY_KEEPER_TOKEN` red exit 1, restored green exit 0 (8 pass).
+- **Deploy not run.** This workspace has no `CLOUDFLARE_API_TOKEN` and no `RELAY_TOKEN`, so the Worker env could not be read and the deploy did not run. The live Worker answered `404` on `/errors` at 2026-12-21 19:03:49 PST. Chenzo must add `CLOUDFLARE_API_TOKEN` (and `CLOUDFLARE_ACC_ID` if needed) and `RELAY_TOKEN` in project Secrets, and confirm Worker env `SUPABASE_URL` plus a Supabase service key. No secret printed, no deploy, no money moved.
+
 ## 2026-12-22 - npm script audit, orphan gates wired and doc script check (m255, spec version 36)
 
 spec-version: 36

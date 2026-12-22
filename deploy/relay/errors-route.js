@@ -2,11 +2,12 @@
  * Relay route for new errors since a timestamp.
  *
  *   GET /errors?since=<ISO timestamp>
- *   Authorization: Bearer <RELAY_KEEPER_TOKEN>
+ *   Authorization: Bearer <RELAY_TOKEN>
  *
- * The route is read-only. It returns the rows newer than `since` from
- * `public.error_log`, and falls back to the shared `public.cell_log` table when
- * error_log does not exist. It never signs, sends or writes a row.
+ * The route is read-only. It returns the rows newer than `since`, newest first,
+ * from `public.error_log`, and falls back to the shared `public.cell_log` table
+ * when error_log does not exist. It never signs, sends or writes a row. The live
+ * relay Worker uses RELAY_TOKEN, the same token as its core routes.
  *
  * It is self-contained plain JavaScript, like keeper-webhook.js, so the relay
  * Worker can import it with one line:
@@ -36,7 +37,7 @@ function same(a, b) {
 }
 
 function authorized(req, env) {
-  const want = env && typeof env.RELAY_KEEPER_TOKEN === "string" ? env.RELAY_KEEPER_TOKEN : "";
+  const want = env && typeof env.RELAY_TOKEN === "string" ? env.RELAY_TOKEN : "";
   if (want.length === 0) return false;
   const head = req.headers.get("authorization") || "";
   const bearer = head.toLowerCase().startsWith("bearer ") ? head.slice(7).trim() : "";
@@ -56,7 +57,7 @@ function safe(text, key) {
 }
 
 async function readTable(url, table, since, key, fetchImpl) {
-  const query = `?select=*&order=ts.asc&ts=gt.${encodeURIComponent(since)}&limit=${MAX_ROWS}`;
+  const query = `?select=*&order=ts.desc&ts=gt.${encodeURIComponent(since)}&limit=${MAX_ROWS}`;
   let res;
   try {
     res = await fetchImpl(`${url}/rest/v1/${table}${query}`, {

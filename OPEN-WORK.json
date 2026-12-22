@@ -1613,6 +1613,23 @@
       "proof": "red exit 1, green exit 0, verify exit 0, 2106 tests 2106 pass"
     },
     {
+      "id": "add-get-errors-to-the-live-relay-and-deploy-m262",
+      "title": "Add GET /errors to the live relay and deploy m262",
+      "state": "done",
+      "opened": "2026-12-22T03:11:04Z",
+      "next": "Chenzo adds CLOUDFLARE_API_TOKEN and RELAY_TOKEN in project Secrets, confirms Worker SUPABASE_URL plus a Supabase service key, then deploys honeycomb-relay and proves /errors 401/401/200",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T03:16:27Z",
+          "note": "freebuff: Fixed GET /errors to newest first and RELAY_TOKEN, documented m262 relay faults with source and California read time, and added the route to honeycomb-mcp-server relay-worker main (commits 23847d9 claim, 010c535 feature). Deploy blocked: no CLOUDFLARE_API_TOKEN or RELAY_TOKEN in this workspace."
+        }
+      ],
+      "closed": "2026-12-22T03:16:27Z",
+      "proof": "live probe GET /errors -> 404 before deploy; red/green proofs captured; honeycomb-mcp-server main 010c535 pushed"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

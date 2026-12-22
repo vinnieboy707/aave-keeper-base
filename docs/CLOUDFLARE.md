@@ -31,11 +31,24 @@ chat message.
 
 The live relay Worker source is not in this repository. `docs/WEBHOOKS.md`
 names it as `honeycomb-mcp-server/relay-worker/src/index.js` in a sibling tree.
-The routes `/`, `/health` and `/keeper` on
+The routes `/`, `/health`, `/keeper` and, from m262, `GET /errors` on
 `https://honeycomb-relay.chronos707.workers.dev` are served by that live Worker;
-only the `/keeper` reference module and its tests are in this tree. The Worker
-in this tree is Cloud Brain at
+only the `/keeper` and `/errors` reference modules and their tests are in this
+tree. The Worker in this tree is Cloud Brain at
 `https://honeycomb-cloud-brain.chronos707.workers.dev`.
+
+The live relay source `vinnieboy707/honeycomb-mcp-server`
+`relay-worker/src/index.js` has `GET /errors?since=<ISO timestamp>` (m262). It
+checks `RELAY_TOKEN` in the Bearer header and reads `public.error_log` rows newer
+than `since`, newest first, with a `public.cell_log` fallback only when
+`error_log` is missing. The Worker env needs `SUPABASE_URL` and a Supabase
+service key. Read time: 2026-12-21 19:03:49 PST. The live Worker answer at that
+time was `404 {"ok":false,"error":"not found"}`; the route is built and
+tested in that repo, not deployed yet. Deploy is blocked until Chenzo adds the
+project secret `CLOUDFLARE_API_TOKEN` (and `CLOUDFLARE_ACC_ID` when needed) and
+confirms the Worker env names `SUPABASE_URL` and a Supabase service key, plus
+`RELAY_TOKEN` for the live proof call. The fault record is in
+[docs/ERROR-LADDERS.md](ERROR-LADDERS.md#m262-live-relay-faults-and-fixes).
 
 ## Routes in this tree
 
@@ -100,6 +113,7 @@ Names are exact, from Chenzo's secret document. `ONEINCH_API` is first.
 | `SOL_WSS` | Worker secret (URL with key) | Reserved; a Worker HTTP route cannot hold a websocket read. |
 | `ETHERSCAN_API_KEY` | Worker secret (reserved) | No Cloud Brain route; contract verification is a keeper script, not a Worker route. |
 | `RELAY_KEEPER_TOKEN` | Relay Worker secret | Relay `/keeper` bearer token; Cloud Brain does not bind it. |
+| `RELAY_TOKEN` | Relay Worker secret | Relay core routes and `GET /errors` bearer token. |
 | `RENDER_API_KEY` | Project secret | Reserved; no Render service is in this Worker. |
 | `CLOUDFLARE_API_TOKEN` | Project secret | Checked deploy only; uploaded to Wrangler, not stored as a Worker secret. |
 | `CLOUDFLARE_ACC_ID` | Project secret | Checked deploy account id. |
@@ -109,7 +123,7 @@ Names are exact, from Chenzo's secret document. `ONEINCH_API` is first.
 | `SUPABASE_URL` | Var/secret | Shared memory and read-only money status. |
 | `NEXT_PUBLIC_SUPABASE_URL` | Project secret | Root keeper alias; not read by the Worker. |
 | `SUPABASE_SECRET_KEY` | Worker secret alias | Accepted by shared memory. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Worker secret | Shared `brain_memory` writes; required. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Worker secret | Shared `brain_memory` writes; required. Also accepted by relay `GET /errors` for the read-only `public.error_log` read. |
 | `SUPABASE_SERVICE_KEY` | Worker secret alias | Root keeper alias; accepted by shared memory. |
 | `SUPABASE_KEY` | Worker secret alias | Accepted by shared memory. |
 | `SUPABASE_KEEPER_SCHEMA` | Project secret | Root keeper schema; not read by the Worker. |

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { ERRORS_PATH, errorsRoute, errorsSince } from '../deploy/relay/errors-route.js';
 import { ERROR_LOG_TABLE, FALLBACK_ERROR_TABLE } from '../src/error-log.mjs';
@@ -6,7 +7,7 @@ import { ERROR_LOG_TABLE, FALLBACK_ERROR_TABLE } from '../src/error-log.mjs';
 const TOKEN = 'relay-test-token';
 const SINCE = '2026-12-22T01:00:00Z';
 const BASE_ENV = {
-  RELAY_KEEPER_TOKEN: TOKEN,
+  RELAY_TOKEN: TOKEN,
   SUPABASE_URL: 'https://example.supabase.co',
   SUPABASE_SECRET_KEY: 'service-key',
   SUPABASE_SERVICE_ROLE_KEY: 'fallback-key',
@@ -43,7 +44,7 @@ describe('relay errors route', () => {
     assert.match((await bodyOf<{ error: string }>(bad)).error, /ISO timestamp/);
   });
 
-  it('returns new errors from public.error_log since the timestamp', async () => {
+  it('returns new errors from public.error_log newest first since the timestamp', async () => {
     const calls: string[] = [];
     const fetchImpl = async (url: string, init: RequestInit) => {
       calls.push(url);
@@ -59,6 +60,7 @@ describe('relay errors route', () => {
     assert.equal(body.count, 1);
     assert.equal(body.errors[0]?.subject, 'down');
     assert.match(calls[0] ?? '', /\/rest\/v1\/error_log\?/);
+    assert.match(calls[0] ?? '', /order=ts\.desc/);
     assert.match(calls[0] ?? '', /ts=gt\.2026-12-22T01%3A00%3A00\.000Z/);
   });
 
@@ -85,12 +87,12 @@ describe('relay errors route', () => {
     const noUrl = await errorsRoute(getRequest(), { ...BASE_ENV, SUPABASE_URL: '' });
     assert.equal(noUrl.status, 500);
     const noKey = await errorsRoute(getRequest(), {
-      RELAY_KEEPER_TOKEN: TOKEN,
+      RELAY_TOKEN: TOKEN,
       SUPABASE_URL: 'https://example.supabase.co',
     });
     assert.equal(noKey.status, 500);
     assert.match(((await noKey.json()) as { error: string }).error, /no Supabase key/);
-    const noTokenEnv = await errorsRoute(getRequest(), { ...BASE_ENV, RELAY_KEEPER_TOKEN: '' });
+    const noTokenEnv = await errorsRoute(getRequest(), { ...BASE_ENV, RELAY_TOKEN: '' });
     assert.equal(noTokenEnv.status, 401);
   });
 
@@ -107,5 +109,30 @@ describe('relay errors route', () => {
     );
     assert.equal(echoed.ok, false);
     if (!echoed.ok) assert.equal(echoed.error.includes('service-key'), false);
+  });
+
+  it('uses RELAY_TOKEN, not the older relay keeper token name, and answers 401 with the wrong name', async () => {
+    const oldNameEnv = {
+      RELAY_KEEPER_TOKEN: TOKEN,
+      SUPABASE_URL: 'https://example.supabase.co',
+      SUPABASE_SECRET_KEY: 'service-key',
+    };
+    const oldName = await errorsRoute(getRequest(), oldNameEnv, { fetch: noFetch });
+    assert.equal(oldName.status, 401);
+    const right = await errorsRoute(getRequest(), {
+      RELAY_TOKEN: TOKEN,
+      SUPABASE_URL: 'https://example.supabase.co',
+      SUPABASE_SECRET_KEY: 'service-key',
+    }, { fetch: async () => ({ status: 200, text: async () => '[]' }) });
+    assert.equal(right.status, 200);
+  });
+
+  it('documents the m262 live relay faults with source and California read time', () => {
+    const doc = readFileSync('docs/ERROR-LADDERS.md', 'utf8');
+    assert.match(doc, /m262 live relay faults and fixes/);
+    assert.match(doc, /order=ts\.desc/);
+    assert.match(doc, /RELAY_TOKEN/);
+    assert.match(doc, /CLOUDFLARE_API_TOKEN/);
+    assert.match(doc, /2026-12-21 19:03:49 PST/);
   });
 });

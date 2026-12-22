@@ -81,15 +81,38 @@ printed. It signs nothing and moves no money.
 
 ```text
 GET /errors?since=<ISO timestamp>
-Authorization: Bearer <RELAY_KEEPER_TOKEN>
+Authorization: Bearer <RELAY_TOKEN>
 ```
 
-It returns `{ ok, since, table, count, errors }` for rows newer than `since`.
-It reads `public.error_log`, and falls back to `public.cell_log` only on a
-missing table. It is read-only: no sign, no send, no write. A missing or wrong
-bearer token answers 401; a bad timestamp answers 400; a failed upstream read
-answers 502. The route uses the relay token `RELAY_KEEPER_TOKEN` and the
-Supabase service key from the Worker env; no key is echoed.
+It returns `{ ok, since, table, count, errors }` for rows newer than `since`,
+newest first. It reads `public.error_log`, and falls back to `public.cell_log`
+only on a missing table. It is read-only: no sign, no send, no write. A missing
+or wrong bearer token answers 401; a bad timestamp answers 400; a failed
+upstream read answers 502. The route uses the live relay core token
+`RELAY_TOKEN` and the Supabase service key from the Worker env; no key is
+echoed.
+
+The live relay source is `vinnieboy707/honeycomb-mcp-server`
+`relay-worker/src/index.js`; it carries the same `GET /errors` route and its
+test is `relay-worker/test/errors-route.test.mjs`.
+
+## m262 live relay faults and fixes
+
+Read time: 2026-12-21 19:03:49 PST (2026-12-22T03:03:49Z).
+
+| Fault or missing piece | Fix | Source | Read time |
+| --- | --- | --- | --- |
+| m260 read `order=ts.asc`, so the route returned oldest first | `order=ts.desc` in the reference module and the live relay source; the tests pin newest first and fail on `ts.asc` | `deploy/relay/errors-route.js:60`, `tests/errors-route.test.ts`, `vinnieboy707/honeycomb-mcp-server` `relay-worker/src/index.js` | 2026-12-21 19:03:49 PST |
+| m260 named the bearer secret `RELAY_KEEPER_TOKEN`; the live relay core uses `RELAY_TOKEN` | the reference module and the live route check `RELAY_TOKEN`; a test fails if the old name alone is accepted | `deploy/relay/errors-route.js:40`, `tests/errors-route.test.ts`, `vinnieboy707/honeycomb-mcp-server` `relay-worker/src/index.js` | 2026-12-21 19:03:49 PST |
+| `relay-worker/AGENTS.md` and `relay-worker/POLICY.md` said the Worker holds no Supabase key; `GET /errors` needs `SUPABASE_URL` and a Supabase service key | the Worker policy allows one read-only Supabase key for `GET /errors`; the route sends GET only, writes nothing and redacts the key; `errors-route.test.mjs` pins GET only and redaction | `vinnieboy707/honeycomb-mcp-server` `relay-worker/AGENTS.md`, `relay-worker/POLICY.md`, `relay-worker/test/errors-route.test.mjs` | 2026-12-21 19:03:49 PST |
+| No `CLOUDFLARE_API_TOKEN` or `RELAY_TOKEN` in this workspace, so the Worker env could not be read and the deploy was not run | stop before deploy; Chenzo adds the project and Worker secret names below; the live worker still answers 404 on `/errors` | terminal run `curl https://honeycomb-relay.chronos707.workers.dev/errors?since=2026-12-21T00:00:00Z` -> 404; environment name list -> no `CLOUDFLARE_API_TOKEN` | 2026-12-21 19:03:49 PST |
+
+Chenzo must add or confirm in project Secrets: `CLOUDFLARE_API_TOKEN` (and
+`CLOUDFLARE_ACC_ID` if the token covers more than one account) to read the
+Worker settings and deploy, and `RELAY_TOKEN` for the live proof call. The
+relay Worker env needs `SUPABASE_URL` and a Supabase service key (the route
+accepts `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_SECRET_KEY`, `SERVICE_ROLE_KEY`,
+`SUPABASE_SERVICE_KEY` or `SUPABASE_KEY`).
 
 ## The gate
 

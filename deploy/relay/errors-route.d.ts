@@ -1,6 +1,6 @@
 export declare const ERRORS_PATH: string;
 export interface ErrorsRouteEnv {
-  RELAY_KEEPER_TOKEN?: string;
+  RELAY_TOKEN?: string;
   SUPABASE_URL?: string;
   SUPABASE_SECRET_KEY?: string;
   SERVICE_ROLE_KEY?: string;
