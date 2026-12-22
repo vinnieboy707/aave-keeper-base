@@ -1,3 +1,6 @@
+/**
+ * policy — keeper module. Its exported behavior is guarded by tests and by callers in src/.
+ */
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';

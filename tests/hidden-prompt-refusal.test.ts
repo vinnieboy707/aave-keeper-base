@@ -137,6 +137,7 @@ function createFinishFixture(prefix: string): string {
   symlinkSync(resolve('node_modules'), join(root, 'node_modules'), 'dir');
   mkdirSync(join(root, 'scripts'));
   cpSync('scripts/finish-mainnet.ts', join(root, 'scripts', 'finish-mainnet.ts'));
+  cpSync('scripts/stop-old-keeper.mjs', join(root, 'scripts', 'stop-old-keeper.mjs'));
   writeFileSync(join(root, 'scripts', 'preflight.ts'), "console.log('READINESS: FAIL 0/40');\n");
   return root;
 }

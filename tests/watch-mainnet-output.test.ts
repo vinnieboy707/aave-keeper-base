@@ -153,18 +153,22 @@ function newestWatchReport(root: string): { block: number; file: string; line: n
       if (!/(?:jobs\/watch-mainnet\/last\.json|watch output|watch is healthy|(?:the )?watch checked|\b95-account watch(?:list)?\b|watch file)/i.test(line)) {
         return;
       }
-      const candidates: string[] = [];
-      for (const cell of line.split('|')) {
-        const trimmed = cell.trim();
-        if (/^\d{1,3}(?:,\d{3}){2}$/.test(trimmed) || /^\d{8,9}$/.test(trimmed)) candidates.push(trimmed);
+      // A failure message that quotes a gap or an assertion is evidence about the
+      // test, not a watch report. Its other-chain block (for example a Base block
+      // in an inventory row) must not make the mainnet output look stale.
+      if (/npm (?:run )?(?:test|verify)|AssertionError|is older than the newest report/i.test(line)) return;      const candidates: string[] = [];
+      const otherChain = /\b(?:Base|Arbitrum|Solana|Optimism|Polygon)\b/i.test(line);
+      if (!otherChain) {
+        for (const cell of line.split('|')) {
+          const trimmed = cell.trim();
+          if (/^\d{1,3}(?:,\d{3}){2}$/.test(trimmed) || /^\d{8,9}$/.test(trimmed)) candidates.push(trimmed);
+        }
       }
       const plain = line.replace(/[`*]/g, '');
       for (const match of plain.matchAll(/\bblock\s+(\d{1,3}(?:,\d{3}){2,}|\d{8,9})\b/gi)) {
-        if (match[1] === undefined) continue;
         const before = plain.slice(Math.max(0, (match.index ?? 0) - 24), match.index ?? 0);
-        if (/\bbase\b[^.\n]{0,16}$/i.test(before)) continue;
-        candidates.push(match[1]);
-      }
+        if (/\b(?:Base|Arbitrum|Solana|Optimism|Polygon)\b[^.]{0,8}$/i.test(before)) continue;
+        if (match[1] !== undefined) candidates.push(match[1]);      }
       for (const token of candidates) {
         const value = Number(token.replace(/,/g, ''));
         if (Number.isSafeInteger(value) && value > newest.block) {

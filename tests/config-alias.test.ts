@@ -28,7 +28,7 @@ const V2 = '0x931aD295eB52c2FBA8d54119849B07A2BC01E083';
 
 const HTTP = ['BASE_RPC_URL', 'RPC_URL', 'RPC_URLS'] as const;
 const WS = ['BASE_WS_RPC_URL', 'WS_RPC_URL'] as const;
-const EXPLORER = ['BASESCAN_API_KEY', 'ETHERSCAN_API_KEY'] as const;
+const EXPLORER = ['ETHERSCAN_API_KEY'] as const;
 
 describe('resolveEnvChoice', () => {
   it('lets BASE_RPC_URL win over RPC_URL and names what it ignored', () => {
@@ -83,13 +83,13 @@ describe('resolveEnvChoice', () => {
     assert.deepEqual(choice.ignored, ['WS_RPC_URL']);
   });
 
-  it('resolves BASESCAN_API_KEY ahead of ETHERSCAN_API_KEY', () => {
-    const choice = resolveEnvChoice('Basescan key', EXPLORER, {
-      BASESCAN_API_KEY: 'basescan',
+  it('uses ETHERSCAN_API_KEY and ignores the legacy BASESCAN_API_KEY name', () => {
+    const choice = resolveEnvChoice('Etherscan key', EXPLORER, {
+      BASESCAN_API_KEY: 'legacy',
       ETHERSCAN_API_KEY: 'etherscan',
     });
-    assert.equal(choice.name, 'BASESCAN_API_KEY');
-    assert.match(choice.warning ?? '', /ignoring ETHERSCAN_API_KEY/);
+    assert.equal(choice.name, 'ETHERSCAN_API_KEY');
+    assert.equal(choice.value, 'etherscan');
   });
 
   it('reports nothing set without inventing a source', () => {

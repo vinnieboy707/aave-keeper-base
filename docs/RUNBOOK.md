@@ -1,4 +1,10 @@
-# Runbook
+# Locked runbook v1.0
+
+Front door for the locked runbook, version **v1.0**, locked 2026-12-21 PT.
+Sections live in `docs/runbook/` and start at [docs/runbook/README.md](runbook/README.md).
+
+- `npm run check:runbook-lock` fails when a section, count, token, table or passed gate stops matching code or config.
+- `npm run runbook:sync` mirrors the runbook to Supabase `public.shared_runbook`; a missing key is FAILED, never synced.
 
 [← docs map](INDEX.md)
 
@@ -62,6 +68,7 @@ Machine: PHONE (Termux)
 cd "$HOME/aave-keeper-base" && npm run secrets:import:all -- ~/keys.txt
 ```
 
+
 ## 1inch read-only check
 
 `npm run oneinch:check` uses `ONEINCH_API` (exact name from the secret doc) for
@@ -75,6 +82,7 @@ Machine: BOTH (same command on either)
 ```bash
 npm run oneinch:check -- spot --chain 8453 --tokens 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
 ```
+
 
 ## Records export
 
@@ -193,12 +201,6 @@ sudo install -m 644 deploy/systemd/keeper.service deploy/systemd/keeper-headstar
 sudo systemctl daemon-reload
 sudo systemctl enable --now keeper.service keeper-headstart.service keeper-dashboard.service
 ```
-
-All three units belong to `multi-user.target` and start at boot once enabled.
-`keeper.service` sets `Restart=always` with `StartLimitIntervalSec=0`: systemd
-keeps restarting the keeper after a crash or a reboot without a start-rate
-cutoff. On the phone, `install-autostart.sh` does the same with PM2, wake lock
-and Termux:Boot; `docs/TERMUX.md` section 6 has the battery setting.
 
 Check it in this order, and keep the output with the run:
 
@@ -329,6 +331,9 @@ has the m166 shield and m164 preflight proofs. The Cloud Brain audit records are
 (m162 re-check and m166 fix record) and
 [docs/audit/m161-phone-steps-and-cloud-brain-verify-2026-12-19.md](audit/m161-phone-steps-and-cloud-brain-verify-2026-12-19.md).
 
+
+Scripts added after this runbook was locked, all listed in `package.json`: `npm run check:chains`, `npm run crossing:eta`, `npm run history:indicators`, `npm run lint:eslint`, `npm run oneinch:check`, `npm run price:shock`, `npm run secrets:import:all`, `npm run universal:deploy`, `npm run watch:near`, `npm run watch:near:alerts` and `npm run winning:scan`.
+
 ## First-send rehearsal (local mainnet fork)
 
 The first-send rehearsal (`npm run rehearse:first-send`, `scripts/rehearse-first-send.ts`)
@@ -362,6 +367,7 @@ this host to protect, because there is no owner key here at all.
 ```bash
 # 1. Build and prove
 npm run verify                     # includes the contract suite
+npm run check:stats                # stored figures and test counts stay at or above their source
 FORK_RPC_URL=https://base-rpc.publicnode.com npm run test:fork
 
 # 2. Name the three addresses. OWNER_ADDRESS is the phone wallet's address — a
@@ -691,22 +697,68 @@ one — the loop only guarantees it is written down where the next session looks
 
 `npm run measure:base-venues` runs the read-only Base venue measurement: Aave V3 reserves with liquidation bonus and price, Uniswap V3 pools on every `SWAP_PATHS` hop over a three-sample block window, and one QuoterV2 quote per pool; it writes `data/base-venues.json` and signs nothing. `npm run time:chain-paths -- 3` runs the chain-path build three times against the configured RPC and prints per-run milliseconds, the median, block, path, dropped and failure counts; it also signs nothing.
 
-## Stats gate
+## Tiered agent boards
 
-`npm run check:stats` reads `data/stats.json` and fails when a stored figure loses its `n`, `window`, `source` or `bound`, when a figure value differs from the file its source pointer names, when the unit, brain or relay test file or declared test count falls below the baseline, or when the stored contract address loses its chain read or stops matching `data/executor-deployment.json` and the live address pin in `src/config.ts`. It is read-only, offline and runs inside `npm run verify`. A drop is a failure, not a new baseline.
+`npm run agent:board` is the one writer for `data/agent-boards.json`, the linked Tier 1, Tier 2 and Tier 3 boards. It reads open items (`open --tier 1`), posts `accepted` on start, posts `needs_help` with the exact question, escalates to Tier 2, records the Tier 2 reviewer's written decision, and lets the main VP act after approval or close a Tier 2 refusal. `npm run check:agent-boards` fails when a tier link is missing, a tier has no overseer, or a lower tier can skip an approval. See [AGENT-BOARDS.md](AGENT-BOARDS.md).
+
+## Error log, Solomon and ladders
+
+`public.error_log` (fallback `public.cell_log`) is the one error table for every project; `src/error-log.mjs` is its only writer and reader. `npm run solomon -- --since <ISO timestamp>` reads new error rows, writes a fix lesson to `public.shared_lessons`, fills `public.known_issues.solomon_feedback_ref` and posts to the agent boards (`needs_help`, or `needs_approval` for a critical or money/decision error). `npm run check:error-ladders` fails when an error row is dropped, a closed error has no lesson, a ladder rung is skipped, or a source writes errors only to its own error file. The relay route `GET /errors?since=<ISO timestamp>` reads new errors from outside. The four ladders are defined once in `src/ladders.mjs`. See [ERROR-LADDERS.md](ERROR-LADDERS.md).
 
 ## npm script names
 
 The docs gate requires every `package.json` script name to appear in this runbook:
 
 `activate`, `allow:paths`, `analyze:live`, `bid`, `check:agent-rules`, `check:caps`,
-`check:chains`, `check:config`, `check:constants`, `check:contract-address`, `check:contracts`,
-`check:commands`, `check:controls`, `check:docs`, `check:fleet`, `check:index`, `check:liquidation`, `check:rule-tests`, `check:secrets`, `check:status`,
-`check:spec`, `check:stats`, `check:strict`, `check:workflows`, `competition:mainnet`, `compile:contract`,
-`controls:sync`, `criticality:sync`, `crossing:eta`, `device:report`, `docs:gen`, `env:init`, `executor`, `feed`, `price:shock`,
-`fork:mainnet`, `guide`, `headstart:go`, `history:indicators`, `integrity:sync`, `keeper:alive`, `keeper:command`, `layout:sync`,
-`ledger:open`, `ledger:verify`, `lint:eslint`, `lint`, `make:trade`, `measure:base-venues`, `policy:check`, `pools`, `pretest`,
-`reconcile`, `replay`, `repair`, `rescue:tokens`, `rpc:check`, `sanctions:refresh`, `scout:mainnet`, `deploy:gate`, `deploy:contract`, `deploy:universal`,
-`secrets:import`, `set:min-profit-bps`, `set:operator`, `status:page`, `supabase:check`, `supabase:sync`, `terminal:pickup`, `test:audit`,
+`check:config`, `check:constants`, `check:contract-address`, `check:contracts`,
+`check:commands`, `check:controls`, `check:docs`, `check:error-ladders`, `check:fleet`, `check:index`, `check:liquidation`, `check:rule-tests`, `check:secrets`, `check:status`,
+`check:spec`, `check:strict`, `check:workflows`, `competition:mainnet`, `compile:contract`,
+`controls:sync`, `criticality:sync`, `device:report`, `docs:gen`, `env:init`, `executor`, `feed`,
+`fork:mainnet`, `guide`, `headstart:go`, `integrity:sync`, `keeper:alive`, `keeper:command`, `layout:sync`,
+`ledger:open`, `ledger:verify`, `lint`, `make:trade`, `measure:base-venues`, `policy:check`, `pools`, `pretest`,
+`reconcile`, `replay`, `repair`, `rescue:tokens`, `rpc:check`, `sanctions:refresh`, `scout:mainnet`, `deploy:gate`, `deploy:contract`,
+`secrets:import`, `set:min-profit-bps`, `set:operator`, `solomon`, `status:page`, `supabase:check`, `supabase:sync`, `terminal:pickup`, `test:audit`,
 `test:balance`, `test:contract`, `test:empty`, `test:mutation`, `test:red`, `test:relay`,
-`time:chain-paths`, `typecheck`, `universe`, `verify:chains`, `watch`, `watch:mainnet`, `watch:near`, `watch:near:alerts`, `winning:scan`.
+`time:chain-paths`, `typecheck`, `universe`, `verify:chains`, `watch`, `watch:mainnet`.
+
+## Universal executor deploy and verify
+
+`contracts/UniversalExecutor.sol` is prepared for all three chains. These
+commands are preflight or verify only until an owner approves a deploy. No key
+value is printed.
+
+```bash
+CHAIN_ID=1 npm run deploy:universal
+CHAIN_ID=1 npm run deploy:universal -- --confirm
+CHAIN_ID=1 npm run verify:universal -- --address <deployed address>
+```
+
+See [UNIVERSAL-EXECUTOR.md](UNIVERSAL-EXECUTOR.md) for the contract behaviour,
+owner setup and test proof.
+
+## Posture and swallowed errors
+
+- `npm run check:posture` runs every gate, records the peak score in `state/posture.json` and exits 1 on any drop.
+- `npm run check:swallowed-errors` fails on an empty catch or silent fallback with no action and no `strict:` reason; it runs inside `npm run verify`.
+- `npm run check:proof-register` fails on a proof-register row with no source, a dead link, a stale quote or a DERIVED row with a quote; it runs inside `npm run verify`.
+- `npm run check:runbook-lock` fails when a locked runbook section, count, token or passed gate drifts; it runs inside `npm run verify`.
+- `npm run check:doc-scripts` fails when a doc names a script that `package.json` does not define; it runs inside `npm run verify`.
+
+## Scheduled jobs
+
+- `npm run job:accountability` runs the accountability pass.
+- `npm run job:profit-report` writes a profit report on every 100 sent trades.
+- Install `deploy/systemd/aave-keeper-jobs.timer`; see `docs/SCHEDULING.md`.
+
+## Live start and owner lines
+
+- `npm run live:start` stops the old keeper, starts LIVE on mainnet RPC and runs `npm run keeper:alive`; dry run with `-- --dry-run`.
+- `npm run owner:universal` plans or sends `setLender`, `setAllowedCall` and `setMaxLoan`; see `docs/PHONE-LINES.md`.
+
+## Mainnet live tonight phone lines
+
+- `npm run phone:sql` applies the four SQL files to Supabase project cgahfflzotplqsanetbb and stops with FAILED when `SUPABASE_ACCESS_TOKEN` is missing.
+- `npm run phone:jobs` syncs the runbook and runs accountability and profit-report once; a missing URL or key stops with FAILED.
+- `npm run phone:live` checks secrets by name, prints the operator ETH balance, refuses loudly below 0.005 ETH, stops any old keeper, starts LIVE and proves `keeper:alive`.
+- See `docs/PHONE-LINES.md` for the three one-line phone commands. `deploy/termux/finish-mainnet.sh` stops pm2 and raw old keepers before LIVE via `npm run stop:old-keeper`.
+- `npm run check:runbook-sources` fails when any table row in `docs/runbook/phone-lines-2026-12-21.md` has no source or no California read time.

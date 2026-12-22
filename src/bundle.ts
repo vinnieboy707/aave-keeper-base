@@ -4,8 +4,7 @@
  * The measured facts this exists for, from `docs/COMPETITION-MAINNET.md` and the
  * stored read-only receipt scan `data/bundle-gas-mainnet-2026-12-21.json`
  * (20 events and 14 unique winning transactions, window blocks
- * 26,408,300-26,624,300, read 2026-12-21 11:24:47 PST):
- *
+ * 26,408,300-26,624,300, read 2026-12-21 11:24:47 PST): *
  * - The crossing and the win share one block in 10 of 20 events. A keeper that
  *   discovers the crossing inside the block has already lost those.
  * - 7 of 20 winners paid no priority fee at all, and 3 of those paid 0.075–0.131

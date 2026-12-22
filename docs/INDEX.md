@@ -2,10 +2,8 @@
 
 Every document here is normative: it describes what this system does and
 must be true. If code and a document disagree, one of them is a bug.
-
 **The only deployable contract is `contracts/FlashLiquidator.sol`; everything else
 (`contracts/test/`, `incomplete-contract-pieces/`) is reference only.**
-
 | Document | Kind | What it answers |
 | --- | --- | --- |
 | [SECURITY.md](SECURITY.md) | Normative | Threat-to-control matrix, evidence per control, and the honest "not covered" list |
@@ -140,7 +138,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [PROFIT-AUDIT-REAL.md](PROFIT-AUDIT-REAL.md) | Normative | Every revenue claim re-derived from 30 days of liquidations, with measured costs and the verdict |
 | [MAKE-A-TRADE.md](MAKE-A-TRADE.md) | Normative | The floor, the speed and the venue measured over 30 days, the winnable count per floor, and the one change ranked first |
 | [LIQUIDATION-SCOUT.md](LIQUIDATION-SCOUT.md) | Generated | The read-only Aave V3 mainnet scout: the borrowers with debt and their health-factor bands at one block, the hosts and read time, and the positions nearest the line |
-| [WATCH-NEAR.md](WATCH-NEAR.md) | Normative | Read-only near-line crossing watch and executor webhooks: the 2,593-account input from Tables 2 and 3, batched Multicall3 reads at one pinned block with 400 calls per batch and at most 2 requests in flight, host switch on limit answers, FAILED read handling, exact below-1.00 and $10,000 alert rule, the exact 0.002 health ladder from 1.10 to 1.00, speed/dive start/faster-dive alerts, persistent per-account state, executor-targeted payload, output state and tests |
+| [docs/WATCH-NEAR.md](WATCH-NEAR.md) | Normative | Read-only near-line crossing watch and executor webhooks: the 2,593-account input from Tables 2 and 3, batched Multicall3 reads at one pinned block with 400 calls per batch and at most 2 requests in flight, host switch on limit answers, FAILED read handling, exact below-1.00 and $10,000 alert rule, the exact 0.002 health ladder from 1.10 to 1.00, speed/dive start/faster-dive alerts, persistent per-account state, executor-targeted payload, output state and tests |
 | [MAINNET-DEPLOY.md](MAINNET-DEPLOY.md) | Normative | The Ethereum mainnet deploy: the addresses and the read that identified each, the exact one-line command, the five guards, the measured gas, what the deploy leaves behind, and the rollback |
 | [docs/ROLLBACK.md](ROLLBACK.md) | Normative | Every deploy path in the repo with one exact rollback command: the CI and local contract deploy, the phone finish and install scripts, the systemd units, the database migration and mirror sync, and the Supabase sync |
 | [MAINNET-GO-NO-GO.md](MAINNET-GO-NO-GO.md) | Normative | The readiness verdict for 10 December 2026: measured costs, opportunities, the break-even win rate and the free tiers |
@@ -170,14 +168,10 @@ must be true. If code and a document disagree, one of them is a bug.
 | [docs/audit/contract-faults-2026-12-21.md](audit/contract-faults-2026-12-21.md) | Normative | The m247 read-only fault audit of contracts/FlashLiquidator.sol across access, reentrancy, arbitrary calls, repayment, token handling, math, stuck funds and the old live mainnet and Arbitrum contracts; four safe fixes (F1 allowance revoke, F2 zero cover, F3 floor oracle read, F4 Solo rounding) with red-then-green forge tests, the Step 0a new deploy step and what Chenzo must do |
 | [docs/audit/clean-clone-verify-2026-12-21.md](audit/clean-clone-verify-2026-12-21.md) | Normative | The m250 clean-clone test run at the newest remote head, chat branch 0a9926f (main 92214c5 read but not tested): hashes and California read time, fresh clone and npm ci exit 0, npm test exit 0 with 2105 pass and 0 fail, the requested npm script `check:stats` exit 1 (Missing script in package.json), Node v24.22.1 and npm 11.19.1, logs and limits |
 | [docs/audit/m254-check-stats-gate-2026-12-22.md](audit/m254-check-stats-gate-2026-12-22.md) | Normative | The m254 check:stats gate record: base head 5134e75, the new scripts/check-stats.mjs and data/stats.json baseline (8 figures with n, window, source and bound, test count floors for unit, brain and relay, 1 address record), wiring into npm run verify, red then green proof for the missing-script guard test (exit 1 then exit 0), the first verify failure on stale data/api-map.json, the fixed verify run exit 0 with 2124 unit tests, and limits |
-
 | [docs/audit/CODEBASE-INVENTORY-2026-12-21.md](audit/CODEBASE-INVENTORY-2026-12-21.md) | Normative | The 2026-12-21 read-only codebase inventory: every component grouped, status with evidence, command exit codes, gap list ranked by money impact, and vocabulary; machine form in `data/codebase-inventory-2026-12-21.json` |
 | [docs/audit/untested-diff-2026-12-21.md](audit/untested-diff-2026-12-21.md) | Normative | The m251 read-only untested diff audit from 09b428e to main and the chat branch: 80 rows, 52 TESTED, 28 UNTESTED, the smallest test named per row, and the 320-file literal diff appendix |
-
 ## Runtime records (not documentation)
-
 | Path | What it is | Retention |
-| --- | --- | --- |
 | `logs/audit.jsonl` | Hash-chained decision and outcome trail | Keep; verify with `npm run audit:verify` |
 | `logs/audit.jsonl.legacy-*` | Pre-chain logs sealed by digest | Keep byte-for-byte; never edit |
 | `state/policy-state.json` | Daily budget, breaker and cooldown state | Needed across restarts |
@@ -185,6 +179,41 @@ must be true. If code and a document disagree, one of them is a bug.
 | `state/attempts.jsonl` | One line per real or dry-run send attempt, including every dry-run attempt: route, size, block, quote time and its California time, amounts, fees, L1 fee, net after L1, id, outcome, and the record time in UTC and California local time; a FAILED attempt carries its audit cause and change | Keep; every failed attempt is reviewed for a code or policy change |
 | `state/watch-check.json` | The newest watch check: block, prices, gas, health, debt, net and readiness, each with its UTC read time | Rewritten whole on every keeper cycle (sweep, hot pass, push-served, empty hot list, all reads failed); a stale read is refused |
 | `STOP` (file) | Kill switch checked by the keeper | Delete only after the incident is understood |
-
 Ship copies of `logs/` off the host. The chain proves tampering inside a file; it
 cannot prove the file still exists.
+| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | 213 guard proofs: the break, the red test line, the restore and the green rerun |
+| [PROVIDER-AUDIT.md](PROVIDER-AUDIT.md) | Normative | The eleven flash-loan families in `RouteExecutor`: on Base or not, fee, repayment timing, callback auth, and every risk with severity |
+| [docs/AGENT-BOARDS.md](AGENT-BOARDS.md) | Normative | Tiered agent boards: one linked store, the three overseer roles, Tier 2 approval with a written reason, main VP refusal closure, command list and gate failures |
+| [docs/ERROR-LADDERS.md](ERROR-LADDERS.md) | Normative | One error path to `public.error_log` (fallback `public.cell_log`), Solomon fix lessons and board posts, the relay `GET /errors` route, the four severity ladders from info to Solomon review ending in `shared_lessons` and `known_issues`, and the error-ladder gate |
+| [docs/audit/m223-route-scan-2026-12-20.md](audit/m223-route-scan-2026-12-20.md) | Normative | The m223 fresh read-only route scan at mainnet block 26,671,924 and Base block 72,916,800: 11 routes and 33 quoted rows at live Aave oracle prices, the floor net >= gas + L1 + $0.01 with the quoted profit-floor lines, exact USD floor at the gas price read, 11 rows that clear the floor and 22 that do not, the single biggest cost and fix for every non-clearing row, and the 0/95 mainnet health gate |
+| [docs/UNIVERSAL-EXECUTOR.md](UNIVERSAL-EXECUTOR.md) | Normative | The universal executor: one entry call for lender choice from the contract registry, Aave liquidation, swap and arbitrage legs, target and selector allowlist, deploy and verify preparation, and the local and three-chain fork test proof |
+| [docs/API-CLIENTS.md](API-CLIENTS.md) | Normative | Every API capability from inventory section A: the used clients with recorded endpoint shapes and tests, plus the FAILED rows with the missing document or key named |
+| [docs/PAIR-ALIGNMENT.md](PAIR-ALIGNMENT.md) | Normative | Pair alignment per chain: 27 live-read Arbitrum pairs, USDbC dropped, weETH/WETH 0.05% pending on mainnet and Base, and the same-chain flash-lender rule |
+| [docs/audit/CLOSURE-2026-12-21.md](audit/CLOSURE-2026-12-21.md) | Normative | The 2026-12-21 closure pass: closed inventory ranks, the universal executor, API closures, pair alignment, check exit codes and the exact needs-Chenzo list |
+| [docs/PROOF-REGISTER.md](PROOF-REGISTER.md) | Normative | One row per policy, procedure, parameter, threshold, vocabulary word and design decision with source line, quote, link and test; JSON copy and drift check |
+| [docs/policies/MONEY-POLICIES.md](policies/MONEY-POLICIES.md) | Normative | Money policies M1 to M10, lender ranking and speed rules, and webhook and host limits with source, date, headroom, calls per minute and live status |
+| [docs/policies/RED-PROOF-MONEY.md](policies/RED-PROOF-MONEY.md) | Normative | Red-then-green proof for money policies M1 and M10 in a scratch copy |
+| [docs/USER-JOURNEY.md](USER-JOURNEY.md) | Normative | Chenzo's shortest path to the first payout: each step, one command, what the app does, what he sees and done status |
+| [docs/MONEY-JOURNEY.md](MONEY-JOURNEY.md) | Normative | The path a dollar takes, stages S1 to S7 with code, table, alert, test, status and the missed-opportunity alert |
+| [docs/POSTURE.md](POSTURE.md) | Normative | Posture drift monitor: peak score, drop alert, self-repair ladder, merge/deploy refusal and swallowed-error check |
+| [docs/policies/REGISTER.md](policies/REGISTER.md) | Normative | Policy, AGENTS.md and 40-term vocabulary register with live values, source, date, guarding test and file |
+| [docs/policies/RED-PROOF.md](policies/RED-PROOF.md) | Normative | Red-then-green proof for the policy, vocabulary and header guards, run in a scratch copy |
+| [docs/policies/HEADER-AUDIT.md](policies/HEADER-AUDIT.md) | Normative | Header and name claim audit, headerless baseline, overstated claims and fixes |
+| [docs/AI-REGISTER.md](AI-REGISTER.md) | Normative | Every AI component from the inventory: implementation file and function, data sources, tools, status and strict-mode rules |
+| [docs/OUTCOME-LOGS.md](OUTCOME-LOGS.md) | Normative | Success log and money ledger: one row per win, sent trade, passed check, deploy, config change and cent moved or expected, with the every-100-trades profit report and FAILED write rules |
+| [docs/LOG-ACCOUNTABILITY.md](LOG-ACCOUNTABILITY.md) | Normative | Error-log accountability: every Supabase log table with writer, checker, schedule, fix loop and LIVE/PARTIAL/NOT BUILT evidence, plus `known_issues`, `vp_reports` and the Solomon feedback link |
+| [docs/runbook/README.md](runbook/README.md) | Normative | Locked runbook v1.0 front index: inventory, money journey, user journey, policies, vocabulary, logs, connections, chains/venues/pairs, API capabilities |
+| [docs/runbook/INVENTORY.md](runbook/INVENTORY.md) | Normative | Runbook inventory counts, gap status and component groups |
+| [docs/runbook/MONEY-JOURNEY.md](runbook/MONEY-JOURNEY.md) | Normative | Runbook money journey S1 to S7 |
+| [docs/runbook/USER-JOURNEY.md](runbook/USER-JOURNEY.md) | Normative | Runbook Chenzo user journey |
+| [docs/runbook/POLICIES.md](runbook/POLICIES.md) | Normative | Runbook policy register and M1 to M10 |
+| [docs/runbook/VOCABULARY.md](runbook/VOCABULARY.md) | Normative | Runbook 40 vocabulary terms with evidence |
+| [docs/runbook/LOGS.md](runbook/LOGS.md) | Normative | Runbook log tables and accountability rule |
+| [docs/runbook/CONNECTIONS.md](runbook/CONNECTIONS.md) | Normative | Runbook shared Supabase ledger connections |
+| [docs/runbook/CHAINS-VENUES-PAIRS.md](runbook/CHAINS-VENUES-PAIRS.md) | Normative | Runbook chains, venues and pairs |
+| [docs/runbook/API-CAPABILITIES.md](runbook/API-CAPABILITIES.md) | Normative | Runbook API capabilities and Etherscan key rule |
+| [docs/SHARED-LEDGER.md](SHARED-LEDGER.md) | Normative | Shared Supabase ledger map for eight projects, bus, shared memory, runbook, lessons, rules, indicators and write/read contract check |
+| [docs/SCHEDULING.md](SCHEDULING.md) | Normative | Scheduled accountability pass and every-100-sent-trades profit report with systemd units and FAILED behavior |
+| [docs/PHONE-LINES.md](PHONE-LINES.md) | Normative | One phone line to stop the old keeper and start LIVE, plus one line per chain for UniversalExecutor deploy, verify and owner setup |
+| [docs/EXTERNAL-DOCS.md](EXTERNAL-DOCS.md) | Normative | Etherscan V2 docs read 2026-12-21 PT and provider status: NodeCloud, NodeCore, Render and Base stay FAILED until docs arrive |
+| [docs/runbook/phone-lines-2026-12-21.md](runbook/phone-lines-2026-12-21.md) | Normative | Read-only check of the three phone lines with a source and a California read time on every row: exact npm lines, every env name in lookup order with code lines, the 0.005 ETH operator floor refusal, no key printed, the chain 1 operator balance read at block 26681625 at 14:03:33 PST, and the FAILED archive re-read of old block 26679309 |

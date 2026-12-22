@@ -88,6 +88,7 @@ spec-sha256: dfc3d381a70965b7124cee927ad9263965a5b508697519ac6f0285300bed8c8f
 - **Checks and sizes.** `forge build --force` exit 0 with 0 warnings under `deny = "warnings"`; `forge lint` exit 0 with 0 warnings; `forge test` 72 passed, 0 failed, 30 skipped; `FOUNDRY_TEST=tests-audit forge test` 90 passed, 0 failed, 30 skipped. `forge build --sizes`: `FlashLiquidator` 9,266 B runtime / 10,010 B initcode, `RouteCallbacks` 15,761 B / 16,751 B, `RouteExecutor` 21,026 B / 39,013 B. `docs/PROVIDER-AUDIT.md`, `docs/audit/lender-expansion-audit-2026-12-21.md`, `docs/INDEX.md`, `contracts/AGENTS.md`, `criticality.json` and generated maps were updated. No deploy, send or money move.
 
 ## 2026-12-21 - Secret names read Chenzo's exact spellings (spec version 36)
+## 2026-12-22 - Relay GET /errors added to the live Worker source, deploy blocked on missing env names (m262, spec version 36)
 
 spec-version: 36
 spec-sha256: 3491e7a6b2e9dd05d675b083791b3dda126db6e789882ba50b1c9d3ac36def74
@@ -96,6 +97,30 @@ spec-sha256: 3491e7a6b2e9dd05d675b083791b3dda126db6e789882ba50b1c9d3ac36def74
 - **Tests.** New `tests/env-names.test.ts` and `cloud-brain/test/14-env-names.test.ts`: red run exit 1 with 5 tests / 1 pass / 4 fail; green run exit 0 with 9 tests / 0 fail. Targeted existing tests passed 158/158. Four pre-existing npm test failures still stand (`tests/rule-gate.test.ts`, `tests/startup.test.ts`, two in `tests/watch-mainnet-output.test.ts`).
 - **Docs.** Old-to-new table is `docs/ENV-NAMES-2026-12-21.md`; `docs/INDEX.md` links it. Supabase Parts 2 and 3 remain blocked by the missing workspace Supabase secret.
 - **Bulk secret import.** `scripts/import-secrets.mjs` (`npm run secrets:import:all`) loads many keys from one text document into `~/.config/aave-keeper/secrets.env` and `cloudflare.env`, updates existing names in place, appends new ones, keeps file order, writes mode 600, reports names and ADDED/UPDATED/UNCHANGED/IGNORED only, and refuses missing, empty, zero-recognised or invalid values before any write. `tests/import-secrets.test.ts` proved red 0 pass / 7 fail, then green 7 pass. `docs/RUNBOOK.md` gives the PHONE (Termux) one-line command. The four pre-existing `npm test` failures still stand. No sends, no money, no contract changes, no live Supabase writes, no key printed.
+- **Live relay source.** `vinnieboy707/honeycomb-mcp-server` `relay-worker/src/index.js` now carries read-only `GET /errors?since=<ISO>` (commit `010c535`). It returns `public.error_log` rows newer than `since`, newest first, with a `public.cell_log` fallback only on a missing table. Every existing route stays in place; the relay gate ran all 16 checks and exited 0.
+- **Faults fixed.** m260 read `order=ts.asc` (oldest first); both the reference module and the live route now use `order=ts.desc`. m260 named the bearer secret `RELAY_KEEPER_TOKEN`; the live relay uses `RELAY_TOKEN`, and both the reference module and live route now check `RELAY_TOKEN`. The relay Worker policy now documents its one read-only Supabase key use for `GET /errors`, which sends GET only, writes nothing and redacts the key. Sources and California read time are in [ERROR-LADDERS.md](ERROR-LADDERS.md#m262-live-relay-faults-and-fixes) and [CLOUDFLARE.md](CLOUDFLARE.md).
+- **Red and green.** `relay-worker/test/errors-route.test.mjs`: order `ts.asc` red exit 1, auth with `RELAY_KEEPER_TOKEN` red exit 1, restored green exit 0 (18 pass). `tests/errors-route.test.ts`: order `ts.asc` red exit 1, auth with `RELAY_KEEPER_TOKEN` red exit 1, restored green exit 0 (8 pass).
+- **Deploy not run.** This workspace has no `CLOUDFLARE_API_TOKEN` and no `RELAY_TOKEN`, so the Worker env could not be read and the deploy did not run. The live Worker answered `404` on `/errors` at 2026-12-21 19:03:49 PST. Chenzo must add `CLOUDFLARE_API_TOKEN` (and `CLOUDFLARE_ACC_ID` if needed) and `RELAY_TOKEN` in project Secrets, and confirm Worker env `SUPABASE_URL` plus a Supabase service key. No secret printed, no deploy, no money moved.
+
+## 2026-12-22 - npm script audit, orphan gates wired and doc script check (m255, spec version 36)
+
+spec-version: 36
+spec-sha256: 3491e7a6b2e9dd05d675b083791b3dda126db6e789882ba50b1c9d3ac36def74
+
+- **Orphan gates wired into verify.** `check:swallowed-errors`, `check:proof-register` and `check:runbook-lock` were defined but never run by `npm run verify`; they now run there. `check:posture` stays outside verify because it runs the gate set itself and writes `state/posture.json`; `check:queue-floor` and `solomon` need a Supabase key; `test:mutation` is a slow mutation run, not a verify gate.
+- **New doc gate.** `npm run check:doc-scripts` (`scripts/doc-scripts-check.mjs`) fails when a doc names a script through `npm run` and `package.json` does not define it, including fenced blocks and `docs/` subdirectories. `tests/doc-scripts.test.ts` proves it red on a missing name and green on the live docs.
+- **Scope.** Read-only audit and safe wiring only. No secret committed, no deploy and no money moved.
+
+## 2026-12-22 - One error path, Solomon live and four severity ladders (m260, spec version 36)
+
+spec-version: 36
+spec-sha256: 3491e7a6b2e9dd05d675b083791b3dda126db6e789882ba50b1c9d3ac36def74
+
+- **One error path.** `db/error_log_v1.sql` adds `public.error_log` with one schema; `src/error-log.mjs` is the only writer (`writeError`) and reader (`readErrorsSince`), with `public.cell_log` as the fallback only when `error_log` is missing. No project writes errors only to its own file.
+- **Solomon.** `src/solomon.mjs` and `npm run solomon` read new error rows, write a fix lesson to `public.shared_lessons`, upsert `public.known_issues` with `solomon_feedback_ref`, and post to the Tier 1 board (`needs_help`, or `needs_approval` escalated to Tier 2 for critical or money/decision errors).
+- **Relay route.** `deploy/relay/errors-route.js` adds read-only `GET /errors?since=<ISO>` with the `RELAY_KEEPER_TOKEN` bearer check and the `cell_log` fallback.
+- **Ladders.** `src/ladders.mjs` holds one vocabulary: `error`, `success`, `money` and `decisions`, each from `info` to `solomon_review`, ending in `shared_lessons` and `known_issues`, with source and California read time on every lesson.
+- **Gate.** `npm run check:error-ladders` fails on a dropped error row, a closed error with no lesson, a skipped rung, or a local-only error file; it is inside `npm run verify`. Tests: `tests/error-ladders.test.ts` and `deploy/relay/errors-route.test.mjs`. No secret committed, no deploy and no money moved.
 
 ## 2026-12-20 - Cloudflare build: Cron Triggers, Workers KV and Durable Objects (m241, spec version 36)
 

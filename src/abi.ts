@@ -1,3 +1,6 @@
+/**
+ * abi — keeper module. Its exported behavior is guarded by tests and by callers in src/.
+ */
 import { parseAbi, parseAbiItem } from 'viem';
 
 // ABI surface is a custody boundary: every function here can be encoded into a

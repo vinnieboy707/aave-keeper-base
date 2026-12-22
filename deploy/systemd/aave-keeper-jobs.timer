@@ -1,0 +1,9 @@
+[Unit]
+Description=Run aave-keeper-base accountability pass and profit report every 15 minutes
+[Timer]
+Unit=aave-keeper-jobs.service
+OnBootSec=5min
+OnUnitActiveSec=15min
+Persistent=true
+[Install]
+WantedBy=timers.target

@@ -161,7 +161,8 @@ function checkTestPins(ledger) {
         continue;
       }
       const spec = `'../${pin.replace(/\.ts$/, '.js')}'`;
-      if (!text.includes(spec)) {
+      const rawSpec = `'../${pin}'`;
+      if (!text.includes(spec) && !text.includes(rawSpec)) {
         fail(`${entry.path} claims to pin ${pin} but does not import it (expected ${spec})`);
       }
     }

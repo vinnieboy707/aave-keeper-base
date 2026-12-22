@@ -1,3 +1,6 @@
+/**
+ * flash — keeper module. Its exported behavior is guarded by tests and by callers in src/.
+ */
 import { concat, keccak256, numberToHex, zeroAddress, type Address, type Hex } from 'viem';
 import { pathAllowlistAbi, uniswapFactoryAbi, uniswapPoolAbi } from './abi.js';
 import type { KeeperClient } from './chain.js';

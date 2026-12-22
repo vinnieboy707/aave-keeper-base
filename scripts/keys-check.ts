@@ -207,12 +207,11 @@ async function checkContract(): Promise<void> {
 }
 
 async function checkExplorer(): Promise<void> {
-  const explorer = resolveEnvChoice('Etherscan key', ['ETHERSCAN_API_KEY', 'BASESCAN_API_KEY']);
+  const explorer = resolveEnvChoice('Etherscan key', ['ETHERSCAN_API_KEY']);
   if (explorer.warning !== undefined) log.warn(explorer.warning);
   const key = explorer.value;
   if (key === undefined || key === '') {
-    record('ETHERSCAN_API_KEY', 'skip', 'not set (contract verification unavailable; accepted names: ETHERSCAN_API_KEY or BASESCAN_API_KEY)');
-    return;
+    record('ETHERSCAN_API_KEY', 'skip', 'not set (contract verification unavailable)');    return;
   }
   const api = process.env.VERIFY_API_URL ?? 'https://api.etherscan.io/v2/api';
   try {

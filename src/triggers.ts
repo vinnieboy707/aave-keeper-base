@@ -860,7 +860,13 @@ export class TriggerRunner {
     if (pool === undefined) return;
     const url = pool.current();
     if (url === undefined) {
-      const wait = Math.max(1, pool.readyInMs());
+      // Every host is cooling. The wait must still grow when the sole host keeps
+      // failing: a fixed cooldown wait would repeat 1000, 2000, 2000 forever.
+      // The pool's cooldown is the floor; the attempt ladder is the other floor.
+      const base = this.options.backoffMs ?? 1_000;
+      const ceiling = this.options.maxBackoffMs ?? 60_000;
+      const ladder = Math.min(ceiling, base * 2 ** Math.max(0, this.attempts));
+      const wait = Math.max(1, pool.readyInMs(), ladder);
       const cooling = pool.describeCooling();
       (this.options.loud ?? this.options.log)(
         `triggers: websocket FAILED: every websocket host is in cooldown (${cooling === '' ? 'none' : cooling}); ` +

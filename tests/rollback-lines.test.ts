@@ -33,6 +33,8 @@ const REQUIRED_PATHS = [
   'deploy/systemd/keeper-dashboard.service',
   'deploy/systemd/keeper-review.service',
   'deploy/systemd/keeper-review.timer',
+  'deploy/systemd/aave-keeper-jobs.service',
+  'deploy/systemd/aave-keeper-jobs.timer',
   'scripts/db-migrate.ts',
   'scripts/db-sync.ts',
   'scripts/supabase-sync.ts',

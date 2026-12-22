@@ -115,8 +115,7 @@ async function main(): Promise<void> {
     'websocket endpoint',
     chainIdHint === 8453 ? ['BASE_WS_RPC_URL', 'WS_RPC_URL'] : ['WS_RPC_URL'],
   );
-  const explorer = resolveEnvChoice('Etherscan key', ['ETHERSCAN_API_KEY', 'BASESCAN_API_KEY']);
-  const fallbackRpc = chainIdHint === 8453 ? DEFAULT_RPC_URL : entry.rpcUrl;
+  const explorer = resolveEnvChoice('Etherscan key', ['ETHERSCAN_API_KEY']);  const fallbackRpc = chainIdHint === 8453 ? DEFAULT_RPC_URL : entry.rpcUrl;
   const urls = cfg?.rpcUrls ?? (rpc.value ?? fallbackRpc).split(',').map((url) => url.trim()).filter((url) => url !== '');
   const first = urls[0];
 

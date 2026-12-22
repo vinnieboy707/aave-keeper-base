@@ -251,3 +251,23 @@ export async function keeperWebhook(req, env, deps) {
     limit: MAX_PER_HOUR,
   });
 }
+
+/** Read-only health route for the keeper and executor. No token, no write. */
+export const STATUS_PATH = "/status";
+
+export function relayStatus(req) {
+  if (req.method !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
+  return json({ ok: true, service: "keeper-relay", route: STATUS_PATH, readOnly: true, routes: [KEEPER_PATH, STATUS_PATH] });
+}
+
+/**
+ * Worker entry: routes GET /status to the health answer and POST /keeper to the
+ * report handler. Any other route or method is a named 404/405, never a silent
+ * empty answer.
+ */
+export async function relayFetch(req, env, deps) {
+  const path = new URL(req.url).pathname;
+  if (path === KEEPER_PATH) return keeperWebhook(req, env, deps);
+  if (path === STATUS_PATH) return relayStatus(req);
+  return json({ ok: false, error: "not found" }, 404);
+}
