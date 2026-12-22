@@ -214,11 +214,11 @@ async function acquireHost(hosts: readonly PacedHost[], cursorRef: { value: numb
   }
 }
 
-function hostFailed(host: PacedHost, retryNotes: string[], label: string, err: unknown): void {
+function hostFailed(host: PacedHost, label: string, err: unknown): string {
   host.failures += 1;
   const cooldownMs = Math.min(30_000, 4_000 * 2 ** Math.min(4, host.failures - 1));
   host.cooldownUntil = Date.now() + cooldownMs;
-  warn(retryNotes, `${label} on ${host.host}: ${firstLine(err)} (cooldown ${cooldownMs} ms)`);
+  return `${label} on ${host.host}: ${firstLine(err)} (cooldown ${cooldownMs} ms)`;
 }
 
 function hostOk(host: PacedHost): void {
@@ -426,7 +426,7 @@ async function main(): Promise<void> {
         hostOk(picked);
         historyHeadBlock = { host: picked.host, number: Number(block.number), hash: block.hash, timestampMs: Number(block.timestamp) * 1000 };
       } catch (err) {
-        hostFailed(picked, retryNotes, 'history head', err);
+        warn(retryNotes, hostFailed(picked, 'history head', err));
       }
     }
     if (historyHeadBlock === null) throw new Error('no archive host returned the head block for the history window');
@@ -454,7 +454,7 @@ async function main(): Promise<void> {
           return timestampMs;
         } catch (err) {
           lastError = `${picked.host}: ${firstLine(err)}`;
-          hostFailed(picked, retryNotes, `block ${blockNumber} timestamp`, err);
+          warn(retryNotes, hostFailed(picked, `block ${blockNumber} timestamp`, err));
         }
       }
       throw new Error(`no archive host returned block ${blockNumber}: ${lastError}`);
@@ -544,13 +544,13 @@ async function main(): Promise<void> {
             hostOk(picked);
             return { values, unusable };
           }
-          hostFailed(picked, retryNotes, `history block ${blockNumber} multicall (${entryFailures.length} entry failures)`, entryFailures[0] ?? 'entry failure');
+          warn(retryNotes, hostFailed(picked, `history block ${blockNumber} multicall (${entryFailures.length} entry failures)`, entryFailures[0] ?? 'entry failure'));
           lastValues = values;
           lastUnusable = unusable;
           lastEntryFailures = entryFailures;
         } catch (err) {
           lastError = `${picked.host}: ${firstLine(err)}`;
-          hostFailed(picked, retryNotes, `history block ${blockNumber} multicall`, err);
+          warn(retryNotes, hostFailed(picked, `history block ${blockNumber} multicall`, err));
         }
       }
       if (lastValues !== null) {
