@@ -17,7 +17,7 @@
  */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -793,6 +793,72 @@ test('phone finish docs and page match the readiness and finish code constants',
     dryOperatorHolds,
   ]) {
     assert.ok(page.includes(`${value}`), `docs/phone-finish.html must state the exact sample number ${value}`);
+  }
+});
+
+test('every relative link in docs/onboarding.html resolves to a real file', () => {
+  const html = readFileSync(join(ROOT, 'docs', 'onboarding.html'), 'utf8');
+  const missing: string[] = [];
+  for (const match of html.matchAll(/href="([^"]+)"/g)) {
+    const href = match[1] ?? '';
+    if (href === '' || href.startsWith('#') || href.startsWith('http://') || href.startsWith('https://') || href.startsWith('mailto:')) continue;
+    const target = href.split('#')[0] ?? '';
+    if (target === '') continue;
+    if (!existsSync(join(ROOT, 'docs', target))) missing.push(href);
+  }
+  assert.deepEqual(missing, [], `docs/onboarding.html has relative links to missing files: ${missing.join(', ')}`);
+});
+
+test('every docs/audit path named in a test file exists', () => {
+  const missing: string[] = [];
+  for (const name of readdirSync(join(ROOT, 'tests')).sort()) {
+    if (!name.endsWith('.test.ts')) continue;
+    const text = readFileSync(join(ROOT, 'tests', name), 'utf8');
+    for (const match of text.matchAll(/docs\/audit\/[A-Za-z0-9_.-]+\.md/g)) {
+      const path = match[0];
+      if (!existsSync(join(ROOT, path))) missing.push(`${name}: ${path}`);
+    }
+  }
+  assert.deepEqual(missing, [], `tests name audit docs that do not exist: ${missing.join(', ')}`);
+});
+
+test('maker-sky research doc keeps the corrected dusty-vault, take, auth, S4, S6 and S11 wording', () => {
+  const flat = readFileSync(join(ROOT, 'docs', 'research', 'maker-sky-liquidations-2026-12-19.md'), 'utf8').replace(/\s+/g, ' ');
+  assert.ok(flat.includes('`dart = art` and liquidates the whole vault instead of reverting'), 'bark must say a dusty leftover vault is liquidated whole, not that it reverts');
+  assert.equal(flat.includes('leave a dusty vault or start a dusty auction'), false, 'bark must not say a dusty leftover vault reverts');
+  assert.ok(flat.includes('blocked only when the remaining `tab` is at or below `chost`'), 'take must say a partial buy is blocked only at or below chost');
+  assert.equal(flat.includes('`take` reverts if the remaining `tab` is below `chost`'), false, 'take must not say it always reverts below chost');
+  assert.ok(flat.includes('S7 confirms that `bark` has no `auth` modifier'), 'bark auth must be attributed to S7 dog.sol');
+  assert.equal(flat.includes('S8 confirms that `bark`, `take` and `redo`'), false, 'bark auth must not be attributed to S8 clip.sol');
+  assert.ok(flat.includes('never names `clip`'), 'the S4 guide must say it never names clip');
+  assert.equal(flat.includes('per ilk for `clip` or `flip`'), false, 'S4 must not be said to name clip');
+  assert.ok(flat.includes("S6's own worked example is 100 DAI to 113 DAI"), 'the S6 example must be 100 DAI to 113 DAI');
+  assert.equal(flat.includes('1,000 DAI debt targets 1,130 DAI (S1 and S2, read 2026-12-19; S6'), false, 'the 1,000 DAI example must not be attributed to S6');
+  assert.ok(flat.includes('58 chunks through <https://rpc.mevblocker.io>'), 'the re-scan must record 58 chunks through mevblocker');
+  assert.equal(flat.includes('7 of the 100 chunks failed and were re-read'), false, 'the unreproduced 7-of-100 chunk claim must stay removed');
+});
+
+test('maker-sky research doc keeps the true debt values from the m167 audit table', () => {
+  const text = readFileSync(join(ROOT, 'docs', 'research', 'maker-sky-liquidations-2026-12-19.md'), 'utf8');
+  const rows: Array<[string, string, string]> = [
+    ['ETH-A', '150,105,227', '106,533,866'],
+    ['ETH-B', '1,212,444', '813,185'],
+    ['ETH-C', '177,700,706', '136,030,599'],
+    ['WBTC-A', '579,026', '370,155'],
+    ['WBTC-C', '950,566', '653,232'],
+    ['WSTETH-A', '3,872,541', '2,811,851'],
+    ['WSTETH-B', '2,063,488', '1,558,473'],
+    ['LSEV2-SKY-A', '81,104,134', '66,536,873'],
+    ['ALLOCATOR-SPARK-A', '2,183,090,745', '2,088,461,570'],
+    ['RWA002-A', '25,374,838', '18,686,893'],
+    ['RWA004-A', '1,468,187', '1,311,693'],
+    ['RWA005-A', '2,792,008', '2,455,787'],
+  ];
+  for (const [ilk, trueDebt, artOnly] of rows) {
+    const line = text.split('\n').find((entry) => entry.startsWith(`| ${ilk} |`));
+    assert.ok(line !== undefined, `the debt table must keep the ${ilk} row`);
+    assert.ok(line.includes(`| ${trueDebt} |`), `${ilk} must show true debt ${trueDebt} DAI, not Art alone`);
+    assert.equal(line.includes(`| ${artOnly} |`), false, `${ilk} must not show Art ${artOnly} as debt`);
   }
 });
 

@@ -44,9 +44,11 @@ Chainlog S9 maps the names used here: `MCD_DOG` `0x135954d155898D42C90D2a57824C6
   condition `ink * spot < art * rate` before it liquidates (S7, read 2026-12-19).
 - **Liquidation penalty (`chop`, per vault type).** `chop` is the fee the vault
   owner pays on liquidation; it is expressed as a multiplier and added to the
-  debt the auction must raise, so `chop = 1.13` means 13% and a 1,000 DAI debt
-  targets 1,130 DAI (S1 and S2, read 2026-12-19; S6, read 2026-12-19). S6's 13%
-  worked example is illustrative; the live values are in section 2. S6 says the
+  debt the auction must raise, so `chop = 1.13` means 13% (S1, S2 and S6, read
+  2026-12-19). S1 and S2 give the worked example of a 1,000 DAI debt targeting
+  1,130 DAI; S6's own worked example is 100 DAI to 113 DAI, the same 13% ratio
+  (S6, read 2026-12-19). The examples are illustrative; the live values are in
+  section 2. S6 says the
   penalty should stay above the sum of the keeper rewards `tip` and `chip`
   (S6, read 2026-12-19).
 
@@ -62,8 +64,10 @@ main rules from S1, S2, S7 and S8 (all read 2026-12-19) are:
   adds the debt plus penalty to `Dirt` and `ilk.dirt`, calls `Clipper.kick`, and
   emits `Bark`. `kpr` is the address paid the keeper incentive (S1, S2, S7).
   The call reverts when the vault is not unsafe, when `Dirt >= Hole` or
-  `ilk.dirt >= ilk.hole`, or when a partial liquidation would leave a dusty
-  vault or start a dusty auction (S7, read 2026-12-19).
+  `ilk.dirt >= ilk.hole`, or when a partial liquidation would start a dusty
+  auction. When a partial liquidation would leave the vault dusty, `bark` sets
+  `dart = art` and liquidates the whole vault instead of reverting (S7, read
+  2026-12-19).
 - **Start price and the oracle delay.** `Clipper.kick` sets the starting price
   `top` from the Oracle Security Module (OSM) price multiplied by `buf`
   (S1, S2, S8). S1 and S2 state that the OSM price is between one and two hours
@@ -83,8 +87,10 @@ main rules from S1, S2, S7 and S8 (all read 2026-12-19) are:
   buy), `max` (the highest DAI price per collateral accepted), `who` (collateral
   receiver) and `data` (S1, S2). The auction never sells more collateral than
   needed to raise `tab`; excess collateral returns to the vault owner. A partial
-  buy that would leave less than `chost` is adjusted, and `take` reverts if the
-  remaining `tab` is below `chost` (S2, S8, read 2026-12-19). If `data` is
+  buy that would leave the vault with less than `chost` is adjusted; a partial
+  buy is blocked only when the remaining `tab` is at or below `chost`, and a
+  purchase that clears the remaining lot or tab can still succeed (S2, S8, read
+  2026-12-19). If `data` is
   non-empty and `who` is neither the Dog nor the Vat, the Clipper calls
   `clipperCall(msg.sender, owe, slice, data)` on `who`; this is the
   `clipperCallee` pattern that lets a contract source DAI in the same
@@ -106,8 +112,9 @@ main rules from S1, S2, S7 and S8 (all read 2026-12-19) are:
 
 S3 adds that anyone can monitor Vaults and trigger liquidation once the ratio
 is breached, and that keepers are the external actors who do this (S3, read
-2026-12-19). S8 confirms that `bark`, `take` and `redo` have no `auth` modifier
-while `kick` and `yank` do (S8, read 2026-12-19).
+2026-12-19). S7 confirms that `bark` has no `auth` modifier, and S8 confirms
+that `take` and `redo` have no `auth` modifier while `kick` and `yank` do (S7
+and S8, read 2026-12-19).
 
 ### Gas and keeper requirements
 
@@ -123,9 +130,10 @@ while `kick` and `yank` do (S8, read 2026-12-19).
   read 2026-12-19).
 - **Maker's auction-keeper guide.** The setup guide needs an RPC endpoint, a
   keystore and password, a bidding model, and a DAI target in the Vat
-  (`--vat-dai-target`); a separate keeper is configured per ilk for `clip` or
-  `flip`, and `--from-block` tells it where to start building the list of urns
-  from Vat logs (S4, read 2026-12-19; the guide is a legacy Kovan walkthrough).
+  (`--vat-dai-target`); the guide configures a separate keeper per collateral
+  for `flip` and one each for `flap` and `flop` and never names `clip`, and
+  `--from-block` tells it where to start building the list of urns from Vat
+  logs (S4, read 2026-12-19; the guide is a legacy Kovan walkthrough).
   The guide warns that some keeper actions spend gas without a bid: approvals,
   biting a vault, and starting an auction (S4, read 2026-12-19).
 - **Front-running.** S2 states that in Liquidation 2.0 a keeper with no capital
@@ -153,21 +161,24 @@ DAI; `Dog.Dirt` = 0 DAI (no active auctions); `Dog.live` = 1; `Vat.live` = 1
 
 | Vault type | `mat` (liquidation ratio) | `chop` (penalty) | `dust` (DAI) | Debt (DAI) | Debt ceiling (DAI) | Clipper | Breaker `stopped` |
 | --- | ---: | ---: | ---: | ---: | ---: | --- | ---: |
-| ETH-A | 145% | 1.13 (13%) | 7,500 | 106,533,866 | 0 | `0xc679…F270` | 0 |
-| ETH-B | 130% | 1.13 (13%) | 25,000 | 813,185 | 0 | `0x71eb…e06F` | 0 |
-| ETH-C | 170% | 1.13 (13%) | 3,500 | 136,030,599 | 0 | `0xc2b1…bc47` | 0 |
-| WBTC-A | 150% | 1.00 (0%) | 7,500 | 370,155 | 0 | `0x0227…6e2C` | 0 |
+| ETH-A | 145% | 1.13 (13%) | 7,500 | 150,105,227 | 0 | `0xc679…F270` | 0 |
+| ETH-B | 130% | 1.13 (13%) | 25,000 | 1,212,444 | 0 | `0x71eb…e06F` | 0 |
+| ETH-C | 170% | 1.13 (13%) | 3,500 | 177,700,706 | 0 | `0xc2b1…bc47` | 0 |
+| WBTC-A | 150% | 1.00 (0%) | 7,500 | 579,026 | 0 | `0x0227…6e2C` | 0 |
 | WBTC-B | 150% | 1.00 (0%) | 25,000 | 0 | 0 | `0xe306…4a22` | 0 |
-| WBTC-C | 175% | 1.00 (0%) | 3,500 | 653,232 | 0 | `0x39F2…61D1` | 0 |
-| WSTETH-A | 150% | 1.13 (13%) | 7,500 | 2,811,851 | 0 | `0x49A3…457A` | 0 |
-| WSTETH-B | 175% | 1.13 (13%) | 3,500 | 1,558,473 | 0 | `0x3ea6…494A` | 0 |
-| LSEV2-SKY-A | 120% | 1.13 (13%) | 30,000 | 66,536,873 | 0 | `0x836F…A399` | 3 |
+| WBTC-C | 175% | 1.00 (0%) | 3,500 | 950,566 | 0 | `0x39F2…61D1` | 0 |
+| WSTETH-A | 150% | 1.13 (13%) | 7,500 | 3,872,541 | 0 | `0x49A3…457A` | 0 |
+| WSTETH-B | 175% | 1.13 (13%) | 3,500 | 2,063,488 | 0 | `0x3ea6…494A` | 0 |
+| LSEV2-SKY-A | 120% | 1.13 (13%) | 30,000 | 81,104,134 | 0 | `0x836F…A399` | 3 |
 | DIRECT-AAVEV2-DAI | 100% | 1.13 (13%) | 0 | 0 | 0 | `0xa93b…212E` | 3 |
 | GUNIV3DAIUSDC1-A | 1000% | 1.00 (0%) | 15,000 | 0 | 0 | `0x5048…6C9e` | 0 |
 | GUNIV3DAIUSDC2-A | 1000% | 1.00 (0%) | 15,000 | 0 | 0 | `0xB55d…cc06` | 0 |
 | UNIV2DAIUSDC-A | 1000% | 1.00 (0%) | 15,000 | 0 | 0 | `0x9B33…b309` | 0 |
 
-Every Clipper-backed vault type has a zero debt ceiling at this block (S10,
+`Debt (DAI)` is true debt `Art × rate` rounded to whole DAI at block
+26,664,899; the m167 audit table lists `Art`, `rate` and the exact true debt for
+the 12 rows where `rate > 1`. An earlier draft printed `Art` alone in those 12
+rows. Every Clipper-backed vault type has a zero debt ceiling at this block (S10,
 block 26,664,899, 2026-12-19 06:06:42 PST); existing debt remains liquidatable.
 `chop` for WBTC-A/B/C is 1.00 (0%) and their Clipper tip and chip are 0 at this
 read (see table 2.3), while the 4–5 December WBTC kick events still paid DAI
@@ -183,7 +194,7 @@ Dutch-auction collateral vaults.
 
 | Vault type | `mat` (liquidation ratio) | Debt (DAI) | Debt ceiling (DAI) |
 | --- | ---: | ---: | ---: |
-| ALLOCATOR-SPARK-A | 100% | 2,088,461,570 | 3,815,855,757 |
+| ALLOCATOR-SPARK-A | 100% | 2,183,090,745 | 3,815,855,757 |
 | ALLOCATOR-GROVE-A | 100% | 130,004,281 | 279,879,281 |
 | ALLOCATOR-PRYSM-A | 100% | 45,015,851 | 185,015,851 |
 | ALLOCATOR-BLOOM-A | 100% | 1,436,355,460 | 1,930,287,271 |
@@ -192,9 +203,9 @@ Dutch-auction collateral vaults.
 | ALLOCATOR-INTERVAL-A | 100% | 0 | 10,000,000 |
 | ALLOCATOR-PATTERN-A | 100% | 0 | 50,000,000 |
 | RWA001-A | 100% | 0 | 0 |
-| RWA002-A | 100% | 18,686,893 | 50,000,000 |
-| RWA004-A | 110% | 1,311,693 | 0 |
-| RWA005-A | 105% | 2,455,787 | 0 |
+| RWA002-A | 100% | 25,374,838 | 50,000,000 |
+| RWA004-A | 110% | 1,468,187 | 0 |
+| RWA005-A | 105% | 2,792,008 | 0 |
 | RWA009-A | 100% | 49,615,061 | 100,000,000 |
 | DIRECT-SPK-AAVE-LIDO-USDS | 100% | 0 | 0 |
 | DIRECT-SPARK-DAI | 100% | 0 | 0 |
@@ -270,11 +281,13 @@ per-kick incentive is `tip + chip × tab` (S8, read 2026-12-19).
 **Window and source.** Blocks 26,465,015–26,665,014: block 26,465,015 is
 2026-11-21 09:37:11 PST (17:37:11 UTC) and block 26,665,014 is 2026-12-19
 06:29:35 PST (14:29:35 UTC), a span of 27.9 days. The `Bark` event scan read
-2026-12-19 06:29:42 PST (14:29:42 UTC) through <https://rpc.flashbots.net> in
-2,000-block chunks; 7 of the 100 chunks failed and were re-read through
-<https://rpc.mevblocker.io> at 2026-12-19 06:43:20 PST (14:43:20 UTC), so every
-block in the range was covered by a successful read. Receipts, kick events and
-block times were read through <https://rpc.mevblocker.io> at 2026-12-19
+through <https://rpc.flashbots.net> in 2,000-block chunks, and the m167 audit
+re-scan at 2026-12-19 07:24:30–07:29:10 PST read 42 chunks through flashbots
+and 58 chunks through <https://rpc.mevblocker.io> after flashbots returned
+pruned history and HTTP 429; all 100 chunks were covered and the event result
+matched. The original claim that 7 of the 100 chunks failed could not be
+reproduced (m167 audit, section 5 finding 8). Receipts, kick events and block
+times were read through <https://rpc.mevblocker.io> at 2026-12-19
 06:30–06:43 PST (14:30–14:43 UTC) (S11, S12).
 
 **Result.** 23 `Bark` events in 10 transactions, from 8 different sender

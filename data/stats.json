@@ -129,7 +129,7 @@
     "unit": {
       "dir": "tests",
       "files": 207,
-      "declared": 2312,
+      "declared": 2316,
       "source": "node --import tsx --test tests/*.test.ts"
     },
     "brain": {

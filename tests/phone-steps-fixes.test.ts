@@ -276,7 +276,7 @@ interface InventoryGap {
 }
 
 const INVENTORY = 'data/codebase-inventory-2026-12-21.json';
-/** Extra rows named blocked on Chenzo in docs/audit/m270-gap-closure-2026-12-22.md: the RouteExecutor cluster and the eight fork tests. */
+/** Extra rows the m278 record names blocked on Chenzo: the RouteExecutor cluster and the eight fork tests. */
 const EXTRA_CHENZO_BLOCKED_IDS = [
   'workflows-0486',
   'modules-0367',
