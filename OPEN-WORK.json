@@ -2216,6 +2216,35 @@
       "proof": "m258 complete: clean clone at f399681 check:stats exit 0; five faults fixed in 2e40851a with red exit 1 / green exit 0 guard proofs; final clean clone at 2e40851a check:stats exit 0, break source exit 1, lower stored count exit 1, remove it( test exit 1, restore exit 0; verify exit 0; audit doc committed"
     },
     {
+      "id": "m263-run-one-real-round-on-the-live-agent-boards",
+      "title": "m263: run one real round on the live agent boards and prove the tier flow",
+      "state": "done",
+      "opened": "2026-12-22T05:01:19Z",
+      "next": "No open m263 work; a live round is now in data/agent-boards.json for the next reader.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T05:02:46Z",
+          "note": "freebuff: Claimed m263 and fetched newest remote head b69fef3."
+        },
+        {
+          "at": "2026-12-22T05:04:25Z",
+          "note": "freebuff: Recorded the first live agent-board round in data/agent-boards.json (agent-a accepted -> needs_help -> escalate with written reason -> tier-2-reviewer approved -> main-vp working and done), documented it in docs/AGENT-BOARDS.md and CHANGELOG.md, and proved both guards exit 1 and the restored live store exits 0."
+        },
+        {
+          "at": "2026-12-22T05:11:09Z",
+          "note": "freebuff: Fixed tests/error-ladders.test.ts line 274 to count only solomon: Tier 2 needs_approval rows (the live round added one live Tier 2 row and the old count saw 2 instead of 1); documented the test fix with source and read time."
+        },
+        {
+          "at": "2026-12-22T05:16:39Z",
+          "note": "freebuff: Closed m263: live round recorded, guards proven exit 1, restored live gate exit 0, tests/error-ladders.test.ts count fixed and documented."
+        }
+      ],
+      "closed": "2026-12-22T05:16:39Z",
+      "proof": "Live Tier 1 -> Tier 2 -> Tier 3 round in data/agent-boards.json; npm run check:agent-boards exit 0; skip CLI exit 1; injected skip row exit 1; missing tier links exit 1"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -2898,36 +2927,6 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-21T23:36:31Z",
         "expires": "2026-12-22T03:36:31Z"
-      }
-    },
-    {
-      "id": "m263-run-one-real-round-on-the-live-agent-boards",
-      "title": "m263: run one real round on the live agent boards and prove the tier flow",
-      "state": "open",
-      "opened": "2026-12-22T05:01:19Z",
-      "next": "Rerun full npm run verify on this tree, then close m263 and push.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-22T05:02:46Z",
-          "note": "freebuff: Claimed m263 and fetched newest remote head b69fef3."
-        },
-        {
-          "at": "2026-12-22T05:04:25Z",
-          "note": "freebuff: Recorded the first live agent-board round in data/agent-boards.json (agent-a accepted -> needs_help -> escalate with written reason -> tier-2-reviewer approved -> main-vp working and done), documented it in docs/AGENT-BOARDS.md and CHANGELOG.md, and proved both guards exit 1 and the restored live store exits 0."
-        },
-        {
-          "at": "2026-12-22T05:11:09Z",
-          "note": "freebuff: Fixed tests/error-ladders.test.ts line 274 to count only solomon: Tier 2 needs_approval rows (the live round added one live Tier 2 row and the old count saw 2 instead of 1); documented the test fix with source and read time."
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T05:11:09Z",
-        "expires": "2026-12-22T09:11:09Z"
       }
     }
   ]
