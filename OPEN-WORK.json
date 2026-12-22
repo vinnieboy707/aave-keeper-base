@@ -2564,6 +2564,44 @@
       "proof": "Gap monitor built and verified: scripts/gap-watch.ts and src/gap-watch.ts; two tests proven red exit 1 then green exit 0 at 2026-12-22 06:40 AM PST (FAILED never counted clear; clear prints GAP CLEARS and exits 0); live 10 samples per chain on Ethereum mainnet and Base at 2026-12-22 06:41:36-06:50:46 AM PST (samplesTaken ethereum=10 base=10, best net ethereum -4.31224108 USD block 26686650, base -2.24386786 USD block 73802750, cleared 0, FAILED 22 written with host/reason/null numbers, SKIPPED 60, exit 1, hosts rotated, minimum same-host sample gap 118.9 s); npm run lint exit 0; npm test exit 0 (2372 pass, 0 fail, 0 skipped) at 2026-12-22 07:04 AM PST; commits 5062de8 and 0b2c46a on branch freebuff/e28858df085837b27b42784e."
     },
     {
+      "id": "m295-guard-refusal-paths-of-security-check-check",
+      "title": "m295 guard refusal paths of security-check, check-agent-rules and check-rule-tests",
+      "state": "done",
+      "opened": "2026-12-22T15:18:45Z",
+      "next": "None; m295 complete and pushed.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T15:20:55Z",
+          "note": "freebuff: Added tests/security-check.test.ts: a temp repository with a pasted key-shaped value proves security-check.mjs exits 1 and names the file, and a clean fixture plus this repository exit 0."
+        },
+        {
+          "at": "2026-12-22T15:21:33Z",
+          "note": "freebuff: Added tests/check-agent-rules.test.ts: a temp repository whose root AGENTS.md points at a missing docs/skills/NOPE.md proves check-agent-rules.mjs exits 1 and names the pointer; a clean fixture plus this repository exit 0."
+        },
+        {
+          "at": "2026-12-22T15:21:35Z",
+          "note": "freebuff: Added tests/check-rule-tests.test.ts: a temp repository carrying rule R1 proves check-rule-tests.mjs exits 1 when R1 has an empty test list and when R1 has no map entry; a clean fixture plus this repository exit 0."
+        },
+        {
+          "at": "2026-12-22T15:21:45Z",
+          "note": "freebuff: Wired the three gate refusal tests into scripts/loops-check.ts SCRIPT_GATES, added tier 3 criticality entries with pins, synced docs/CRITICALITY.md and README.md, bumped data/stats.json to 212 unit files and 2337 declared tests, and recorded m295 in CHANGELOG.md and docs/CHANGELOG.md."
+        },
+        {
+          "at": "2026-12-22T15:27:52Z",
+          "note": "freebuff: Ran npm run integrity:sync to refresh data/api-map.json after the three new test files; the unit suite failed on tests/integrity.test.ts stale map before this sync."
+        },
+        {
+          "at": "2026-12-22T15:34:18Z",
+          "note": "freebuff: Closed m295: three new refusal-fixture tests prove security-check, check-agent-rules and check-rule-tests fail on broken fixtures and pass on this repository; wired into npm test and verify."
+        }
+      ],
+      "estimateMin": 90,
+      "closed": "2026-12-22T15:34:18Z",
+      "proof": "Red fixture exits: security-check 1, check-agent-rules 1, check-rule-tests 1. Green repo exits: 0, 0, 0. Gate-refusal mutation tests: each new test exit 1 red then 0 green with script sha256 restored. npm run verify exit 0 at 2026-12-22T15:34:18Z."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -3326,45 +3364,6 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-22T14:25:40Z",
         "expires": "2026-12-22T18:25:40Z"
-      }
-    },
-    {
-      "id": "m295-guard-refusal-paths-of-security-check-check",
-      "title": "m295 guard refusal paths of security-check, check-agent-rules and check-rule-tests",
-      "state": "open",
-      "opened": "2026-12-22T15:18:45Z",
-      "next": "Rerun npm run verify on the final tree.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-22T15:20:55Z",
-          "note": "freebuff: Added tests/security-check.test.ts: a temp repository with a pasted key-shaped value proves security-check.mjs exits 1 and names the file, and a clean fixture plus this repository exit 0."
-        },
-        {
-          "at": "2026-12-22T15:21:33Z",
-          "note": "freebuff: Added tests/check-agent-rules.test.ts: a temp repository whose root AGENTS.md points at a missing docs/skills/NOPE.md proves check-agent-rules.mjs exits 1 and names the pointer; a clean fixture plus this repository exit 0."
-        },
-        {
-          "at": "2026-12-22T15:21:35Z",
-          "note": "freebuff: Added tests/check-rule-tests.test.ts: a temp repository carrying rule R1 proves check-rule-tests.mjs exits 1 when R1 has an empty test list and when R1 has no map entry; a clean fixture plus this repository exit 0."
-        },
-        {
-          "at": "2026-12-22T15:21:45Z",
-          "note": "freebuff: Wired the three gate refusal tests into scripts/loops-check.ts SCRIPT_GATES, added tier 3 criticality entries with pins, synced docs/CRITICALITY.md and README.md, bumped data/stats.json to 212 unit files and 2337 declared tests, and recorded m295 in CHANGELOG.md and docs/CHANGELOG.md."
-        },
-        {
-          "at": "2026-12-22T15:27:52Z",
-          "note": "freebuff: Ran npm run integrity:sync to refresh data/api-map.json after the three new test files; the unit suite failed on tests/integrity.test.ts stale map before this sync."
-        }
-      ],
-      "estimateMin": 90,
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T15:27:52Z",
-        "expires": "2026-12-22T19:27:52Z"
       }
     }
   ]
