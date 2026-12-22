@@ -2535,6 +2535,35 @@
       "proof": "m288 proof: blocks 26686435 (Ethereum mainnet, ethereum-rpc.publicnode.com, gas 0.432620787 gwei) and 535687040 (Arbitrum, arbitrum-one-rpc.publicnode.com, gas 0.020196 gwei) read 2026-12-22 06:08 AM PST; 60 rows OK, 0 FAILED, 0 CLEARS; best size $100 both chains (mainnet cbETH/WETH net -0.86421467 USD floor 0.15358183 distance -1.01779650; Arbitrum WETH/USDC net -0.51513318 USD floor 0.01666679 distance -0.53179997); slippage allowance dominates cost lines (mainnet $0.30 54.2%, Arbitrum $0.30 72.0%), gas $0.1436 mainnet, venue fees $0.0597/$0.0600; failed-quote test red exit 1 green exit 0; npm run lint exit 0; npm test exit 0 (2359 pass); docs/EYES-SIZE-SWEEP-2026-12-22.md."
     },
     {
+      "id": "m291-gap-monitor-for-eyes-rows-on-mainnet-and-ba",
+      "title": "m291: gap monitor for eyes rows on mainnet and Base",
+      "state": "done",
+      "opened": "2026-12-22T14:34:22Z",
+      "next": "None; m291 is complete and pushed.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-22T14:34:30Z",
+          "note": "freebuff: Claimed m291: build scripts/gap-watch.ts read-only gap monitor for eyes rows on mainnet and Base with samples.jsonl, last.json, GAP CLEARS alerts, host rotation, 60s per-host spacing and 5-minute 429 backoff; add rule tests and run 10 samples per chain."
+        },
+        {
+          "at": "2026-12-22T14:59:12Z",
+          "note": "freebuff: Added read-only gap monitor: src/gap-watch.ts pure rules (sample row conversion with FAILED/SKIPPED null numbers, clear detection, GAP CLEARS alert line, exit code, rate-limit matcher, best net per chain, last.json state), scripts/gap-watch.ts CLI (fixed interval default 60s, host rotation, 60s per-host spacing, 5-minute rate-limit backoff, samples.jsonl append, last.json atomic write, clear alert exit 0), package script gap:watch, two rule tests, watch-mainnet-output guard allows jobs/gap-watch/last.json, synced criticality/strictness/stats/maps."
+        },
+        {
+          "at": "2026-12-22T14:59:25Z",
+          "note": "freebuff: Documented gap monitor in docs/GAP-WATCH.md and docs/RUNBOOK.md, linked docs/INDEX.md, added CHANGELOG.md m291 entry, and committed live 10-sample-per-chain run output at jobs/gap-watch/samples.jsonl (160 rows) and last.json: ethereum=10 base=10 samples, 0 cleared, best net ethereum -4.31224108 USD (block 26686650, host eth.drpc.org) and base -2.24386786 USD (block 73802750, host base.drpc.org), 22 FAILED rows (20 Ethereum cbBTC/WETH 0.05%-1% revert + 2 Base sample-10 RPC Request failed rows with null numbers), 60 SKIPPED rows, run exit 1; hosts rotated with minimum same-host sample gap 118.9 s."
+        },
+        {
+          "at": "2026-12-22T15:05:55Z",
+          "note": "freebuff: Finalized m291 evidence after rebasing onto origin 3e56ffb: updated CHANGELOG.md stats unit count to declared 2330 files 209 and post-rebase test result; npm run lint exit 0 at 2026-12-22 07:04 AM PST."
+        }
+      ],
+      "closed": "2026-12-22T15:05:55Z",
+      "proof": "Gap monitor built and verified: scripts/gap-watch.ts and src/gap-watch.ts; two tests proven red exit 1 then green exit 0 at 2026-12-22 06:40 AM PST (FAILED never counted clear; clear prints GAP CLEARS and exits 0); live 10 samples per chain on Ethereum mainnet and Base at 2026-12-22 06:41:36-06:50:46 AM PST (samplesTaken ethereum=10 base=10, best net ethereum -4.31224108 USD block 26686650, base -2.24386786 USD block 73802750, cleared 0, FAILED 22 written with host/reason/null numbers, SKIPPED 60, exit 1, hosts rotated, minimum same-host sample gap 118.9 s); npm run lint exit 0; npm test exit 0 (2372 pass, 0 fail, 0 skipped) at 2026-12-22 07:04 AM PST; commits 5062de8 and 0b2c46a on branch freebuff/e28858df085837b27b42784e."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -3297,36 +3326,6 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-22T14:25:40Z",
         "expires": "2026-12-22T18:25:40Z"
-      }
-    },
-    {
-      "id": "m291-gap-monitor-for-eyes-rows-on-mainnet-and-ba",
-      "title": "m291: gap monitor for eyes rows on mainnet and Base",
-      "state": "open",
-      "opened": "2026-12-22T14:34:22Z",
-      "next": "Push the two m291 commits and close the work item with proof.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-22T14:34:30Z",
-          "note": "freebuff: Claimed m291: build scripts/gap-watch.ts read-only gap monitor for eyes rows on mainnet and Base with samples.jsonl, last.json, GAP CLEARS alerts, host rotation, 60s per-host spacing and 5-minute 429 backoff; add rule tests and run 10 samples per chain."
-        },
-        {
-          "at": "2026-12-22T14:59:12Z",
-          "note": "freebuff: Added read-only gap monitor: src/gap-watch.ts pure rules (sample row conversion with FAILED/SKIPPED null numbers, clear detection, GAP CLEARS alert line, exit code, rate-limit matcher, best net per chain, last.json state), scripts/gap-watch.ts CLI (fixed interval default 60s, host rotation, 60s per-host spacing, 5-minute rate-limit backoff, samples.jsonl append, last.json atomic write, clear alert exit 0), package script gap:watch, two rule tests, watch-mainnet-output guard allows jobs/gap-watch/last.json, synced criticality/strictness/stats/maps."
-        },
-        {
-          "at": "2026-12-22T14:59:25Z",
-          "note": "freebuff: Documented gap monitor in docs/GAP-WATCH.md and docs/RUNBOOK.md, linked docs/INDEX.md, added CHANGELOG.md m291 entry, and committed live 10-sample-per-chain run output at jobs/gap-watch/samples.jsonl (160 rows) and last.json: ethereum=10 base=10 samples, 0 cleared, best net ethereum -4.31224108 USD (block 26686650, host eth.drpc.org) and base -2.24386786 USD (block 73802750, host base.drpc.org), 22 FAILED rows (20 Ethereum cbBTC/WETH 0.05%-1% revert + 2 Base sample-10 RPC Request failed rows with null numbers), 60 SKIPPED rows, run exit 1; hosts rotated with minimum same-host sample gap 118.9 s."
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-22T14:59:25Z",
-        "expires": "2026-12-22T18:59:25Z"
       }
     }
   ]
