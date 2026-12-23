@@ -52,6 +52,7 @@ import {
 } from '../src/phone-finish.js';
 import { MIN_SIGNER_ETH_DEFAULT } from '../src/finish-plan.mjs';
 import { signerFloorWei } from '../src/phone-command.js';
+import { verifyAuditChain } from '../src/policy.js';
 
 const ROLES_ABI = parseAbi([
   'function owner() view returns (address)',
@@ -190,6 +191,7 @@ function cleanEnv(home: string, rpcUrl: string | undefined, extra: Record<string
     ...process.env,
     HOME: home,
     XDG_CONFIG_HOME: join(home, 'config'),
+    AUDIT_LOG: join(home, 'audit.jsonl'),
     TERMUX_VERSION: '1',
   };
   for (const name of [
@@ -961,6 +963,58 @@ describe('deploy/termux/finish-mainnet.sh', () => {
       assert.match(refused.output, /unknown argument/, 'an unknown argument must be refused');
       const refusedTwo = await runFinishShell(cleanEnv(home, undefined, { DRY_RUN: '1' }), resolve('.'), ['--reset-keys', '--bogus']);
       assert.equal(refusedTwo.status, 2, refusedTwo.output);
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  it('writes one refusal audit row for an env refusal, an unknown argument and a returned fail (m307)', async () => {
+    const home = tempHome('finish-audit-');
+    const auditPath = join(home, 'audit.jsonl');
+    const readRows = (): Array<Record<string, unknown>> =>
+      existsSync(auditPath)
+        ? readFileSync(auditPath, 'utf8')
+            .trim()
+            .split('\n')
+            .filter((line) => line !== '')
+            .map((line) => JSON.parse(line) as Record<string, unknown>)
+        : [];
+    try {
+      const envRefused = await runFinishShell(cleanEnv(home, undefined, { DRY_RUN: '1' }));
+      assert.equal(envRefused.status, 1, envRefused.output);
+      let rows = readRows();
+      assert.equal(rows.length, 1, 'an env refusal must write one refusal audit row');
+      assert.equal(rows[0]?.event, 'refusal');
+      assert.equal(rows[0]?.script, 'finish-mainnet');
+      assert.match(String(rows[0]?.error ?? ''), /RPC_URL is not set/);
+      assert.equal(verifyAuditChain(auditPath).ok, true, 'the env refusal row must join the hash chain');
+
+      const argRefused = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/finish-mainnet.ts', '--bogus'], {
+        cwd: resolve('.'),
+        env: cleanEnv(home, undefined, { DRY_RUN: '1' }),
+        encoding: 'utf8',
+      });
+      assert.equal(argRefused.status, 2, `${argRefused.stdout}\n${argRefused.stderr}`);
+      rows = readRows();
+      assert.equal(rows.length, 2, 'the unknown argument must write one refusal audit row');
+      assert.equal(rows[1]?.event, 'refusal');
+      assert.equal(rows[1]?.script, 'finish-mainnet');
+      assert.match(String(rows[1]?.error ?? ''), /unknown argument/);
+      assert.equal(verifyAuditChain(auditPath).ok, true, 'the argument refusal row must join the hash chain');
+
+      const rpc = await startFakeRpc({ chainId: 8453 });
+      try {
+        const chainRefused = await runFinishShell(cleanEnv(home, rpc.url, { DRY_RUN: '1' }));
+        assert.equal(chainRefused.status, 1, chainRefused.output);
+        rows = readRows();
+        assert.equal(rows.length, 3, 'a returned fail must write one refusal audit row');
+        assert.equal(rows[2]?.event, 'refusal');
+        assert.equal(rows[2]?.script, 'finish-mainnet');
+        assert.match(String(rows[2]?.error ?? ''), /RPC chain id is 8453, expected 1/);
+        assert.equal(verifyAuditChain(auditPath).ok, true, 'the returned refusal row must join the hash chain');
+      } finally {
+        await rpc.close();
+      }
     } finally {
       rmSync(home, { recursive: true, force: true });
     }

@@ -3653,21 +3653,25 @@
       "title": "m307: finish-mainnet writes a refusal audit row for every non-zero result",
       "state": "open",
       "opened": "2026-12-23T02:34:12Z",
-      "next": "Add red tests for early and returned finish refusals, fix scripts/finish-mainnet.ts, prove red then green, run verify, commit and push",
+      "next": "Fix scripts/finish-mainnet.ts so every non-zero result records one refusal audit row, then rerun the focused test green",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-23T02:34:19Z",
           "note": "freebuff: Claimed m307 to make finish-mainnet write one refusal audit row for every non-zero result (early argument and env refusals plus every returned fail)"
+        },
+        {
+          "at": "2026-12-23T02:35:38Z",
+          "note": "freebuff: Added the m307 red test: env refusal, unknown argument and returned fail each must write one hash-chained finish-mainnet refusal audit row; routed test audit logs to temp files"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-23T02:34:19Z",
-        "expires": "2026-12-23T06:34:19Z"
+        "at": "2026-12-23T02:35:38Z",
+        "expires": "2026-12-23T06:35:38Z"
       }
     }
   ]

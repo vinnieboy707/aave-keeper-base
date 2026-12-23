@@ -147,6 +147,7 @@ function cleanEnv(home: string, rpcUrl: string): NodeJS.ProcessEnv {
     PATH: process.env.PATH ?? '',
     HOME: home,
     XDG_CONFIG_HOME: join(home, 'config'),
+    AUDIT_LOG: join(home, 'audit.jsonl'),
     TERMUX_VERSION: '1',
     LIVE: '1',
     RPC_URL: rpcUrl,
