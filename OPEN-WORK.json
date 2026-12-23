@@ -3033,6 +3033,24 @@
       "proof": "Live comment read-back at 2026-12-23T10:04:57Z / 2026-12-23 02:04:57 PST: obj_description(pg_class) and pg_description agree for public.chain_trade_intents, public.council_superseded and public.milestone_rotate_2026_12_12; each names chain base and writer ad-hoc SQL only; desc_rows=1 per table. completed_stages rows 1535-1540 inserted and read back; queue rows g-tbl-chain_trade_intents-writer-a/b, g-tbl-council_superseded-writer-a/b and g-tbl-milestone_rotate_2026_12_12-writer-a/b are done at revision 7 with value, source, read_utc and read_pt; queue counts done 1358, next 1, queued 27, total 1386."
     },
     {
+      "id": "m309-audit-status-row-for-contract-connections-r",
+      "title": "m309 audit status row for contract connections report",
+      "state": "done",
+      "opened": "2026-12-23T10:31:10Z",
+      "next": "None; row complete",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T10:31:10Z",
+          "note": "freebuff: Added the missing m309 status row to docs/audit/CONTRACT-CONNECTIONS-2026-12-23.md so the audit-docs test passes on the rebased remote head"
+        }
+      ],
+      "estimateMin": 5,
+      "closed": "2026-12-23T10:31:10Z",
+      "proof": "tests/audit-open-faults.test.ts passes 23/23"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
