@@ -13,6 +13,7 @@ import type { Address, Hex } from 'viem';
 import type { AccountData, Opportunity } from '../src/market.js';
 import { freshState, loadPolicy } from '../src/policy.js';
 import { act } from '../src/execute.js';
+import { encodePath } from '../src/flash.js';
 import {
   AlertRepeatGuard,
   PRICE_ALERT_REPEAT_MS,
@@ -306,6 +307,7 @@ describe('a crossing below 1.00 fires once', () => {
       chainId: 1,
       flashLiquidator: flash,
       poolAddress: CONTRACT,
+      swapFactory: '0x8888888888888888888888888888888888888888' as Address,
       gasLimit: 2_500_000n,
       dryRun: false,
     } as never;
@@ -319,6 +321,7 @@ describe('a crossing below 1.00 fires once', () => {
     const simulations: { address?: Address; functionName?: string }[] = [];
     const client = {
       getChainId: async () => 1,
+      getBlockNumber: async () => 100n,
       getCode: async () => '0x6000' as Hex,
       getTransactionCount: async () => 7,
       getBalance: async () => 10n ** 18n,
@@ -326,6 +329,8 @@ describe('a crossing below 1.00 fires once', () => {
       readContract: async (args: { functionName: string }) => {
         if (args.functionName === 'getL1Fee') return 0n;
         if (args.functionName === 'operator') return USER;
+        if (args.functionName === 'getPool') return '0x7777777777777777777777777777777777777777' as Address;
+        if (args.functionName === 'liquidity') return 10n ** 18n;
         throw new Error(`unscripted read ${args.functionName}`);
       },
       simulateContract: async (args: { address?: Address; functionName?: string }) => {
@@ -344,7 +349,7 @@ describe('a crossing below 1.00 fires once', () => {
     const allowlist = {
       resolve: () => ({
         label: 'USDC → WETH, 0.05%',
-        bytes: '0x00' as Hex,
+        bytes: encodePath([ASSET_C, ASSET_D], [500]),
         hash: '0x00' as Hex,
         tokenIn: ASSET_C,
         tokenOut: ASSET_D,
@@ -769,11 +774,18 @@ describe('the hook send guards', () => {
       chainId: 1,
       flashLiquidator: CONTRACT,
       poolAddress: CONTRACT,
+      swapFactory: '0x8888888888888888888888888888888888888888' as Address,
       gasLimit: 2_500_000n,
     } as never;
     let simulations = 0;
     let writes = 0;
     const client = {
+      getBlockNumber: async () => 100n,
+      readContract: async (args: { functionName: string }) => {
+        if (args.functionName === 'getPool') return '0x7777777777777777777777777777777777777777' as Address;
+        if (args.functionName === 'liquidity') return 10n ** 18n;
+        throw new Error(`unscripted read ${args.functionName}`);
+      },
       simulateContract: async () => {
         simulations += 1;
         throw new Error('execution reverted: HealthFactorNotBelowThreshold()');
@@ -789,7 +801,7 @@ describe('the hook send guards', () => {
     const allowlist = {
       resolve: () => ({
         label: 'USDC → WETH, 0.05%',
-        bytes: '0x00' as Hex,
+        bytes: encodePath([ASSET_C, ASSET_D], [500]),
         hash: '0x00' as Hex,
         tokenIn: ASSET_C,
         tokenOut: ASSET_D,

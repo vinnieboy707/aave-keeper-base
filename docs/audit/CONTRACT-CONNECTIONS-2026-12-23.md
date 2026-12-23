@@ -325,6 +325,7 @@ new audit doc is added without a row in this table.
 | `docs/audit/m265-address-list-2026-12-22.md` | Provenance extended to 31,765 addresses (23 new chain-read entries) |
 | `docs/audit/m308-decision-rows-q28-q29-q30-2026-12-23.md` | Dated record of the three closed queue decision rows; scanned for open rows (none); no code change needed |
 | `docs/audit/m309-table-writer-comments-2026-12-23.md` | Dated record of the live Supabase table-writer comments and six closed queue rows; scanned for open rows (none); no code change needed |
+| `docs/audit/m311-cbbtc-weth-1pct-zero-liquidity-2026-12-23.md` | Failed-attempt audit for the cbBTC/WETH 1% zero-liquidity pool: pool entry kept and marked blocked with reason and PT read time; live guard added in src/pool-liquidity.ts, src/arbitrage.ts, src/chain-paths.ts and src/flash.ts; red/green proofs in docs/TEST-RED-PROOFS.md |
 | `docs/audit/mainnet-readiness-2026-12-21.md` | Live mainnet connections re-read at block 26,691,911 and matched; no deploy |
 | `docs/audit/open-queue-2026-12-23.md` | Dated record of the live open-queue re-classification, the two closed heartbeat rows and completed_stages 1541-1542; scanned for open rows (none); no code change needed |
 | `docs/audit/phone-steps-audit-2026-12-19.md` | Dated record; scanned for open rows (none); no code change needed |

@@ -23,6 +23,7 @@ import { contestTip } from './competition.js';
 import type { KeeperClient, KeeperWallet } from './chain.js';
 import type { Config } from './config.js';
 import { activeSwapPathLabels, PathAllowlist, swapPathFor } from './flash.js';
+import { readPoolLiquidity } from './pool-liquidity.js';
 import {
   computeFeeBid,
   desiredTipWei,
@@ -539,6 +540,17 @@ export async function runKeeper(
                 args: [from, to, fee],
               });
               return /^0x0+$/.test(pool) ? undefined : pool;
+            },
+            // Pre-plan zero-liquidity guard: a hop pool with liquidity() 0 or a
+            // failed liquidity read drops the path with the pool and block named.
+            liquidityOf: async (pool) => {
+              const block = await client.getBlockNumber();
+              const read = await readPoolLiquidity({
+                client,
+                pool,
+                blockNumber: block,
+              });
+              return read.ok ? { liquidity: read.liquidity, block } : { failed: read.reason, block };
             },
           },
           }),

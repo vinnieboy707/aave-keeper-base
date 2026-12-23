@@ -3076,8 +3076,8 @@
     },
     {
       "path": "src/arbitrage.ts",
-      "sha256": "01fd1c69c9a72a5b05236a53d322e149ce826843617e306326b91bd77030f353",
-      "lines": 793,
+      "sha256": "decfeca78bc6c06099ca2b2efc0d5836a1b8b9fd7c2642a437453878a29b864b",
+      "lines": 810,
       "imports": [
         {
           "local": "parseAbi",
@@ -3103,6 +3103,16 @@
           "local": "ownerCallDryRun",
           "imported": "ownerCallDryRun",
           "from": "./allow-paths.js"
+        },
+        {
+          "local": "readPoolLiquidity",
+          "imported": "readPoolLiquidity",
+          "from": "./pool-liquidity.js"
+        },
+        {
+          "local": "zeroLiquidityRefusal",
+          "imported": "zeroLiquidityRefusal",
+          "from": "./pool-liquidity.js"
         },
         {
           "local": "checkCaps",
@@ -3149,7 +3159,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbPairForChain",
-          "line": 194,
+          "line": 195,
           "params": [
             {
               "name": "chainId",
@@ -3176,7 +3186,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "createEvmQuoteFn",
-          "line": 272,
+          "line": 273,
           "params": [
             {
               "name": "env",
@@ -3197,9 +3207,11 @@
             "now",
             "quoteErrorReason",
             "readContract",
+            "readPoolLiquidity",
             "setTimeout",
             "sleep",
-            "toString"
+            "toString",
+            "zeroLiquidityRefusal"
           ],
           "writes": {
             "files": [],
@@ -3221,7 +3233,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbTokenToUsd",
-          "line": 354,
+          "line": 371,
           "params": [
             {
               "name": "amount",
@@ -3263,7 +3275,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "computeArbNet",
-          "line": 392,
+          "line": 409,
           "params": [
             {
               "name": "input",
@@ -3300,7 +3312,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbFloorVerdict",
-          "line": 421,
+          "line": 438,
           "params": [
             {
               "name": "input",
@@ -3325,7 +3337,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbCapVerdict",
-          "line": 434,
+          "line": 451,
           "params": [
             {
               "name": "policy",
@@ -3366,7 +3378,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "recordArbRevert",
-          "line": 447,
+          "line": 464,
           "params": [
             {
               "name": "consecutiveReverts",
@@ -3403,7 +3415,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbSendGate",
-          "line": 468,
+          "line": 485,
           "params": [
             {
               "name": "input",
@@ -3437,7 +3449,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "evaluateArbDirection",
-          "line": 530,
+          "line": 547,
           "params": [
             {
               "name": "input",
@@ -3489,7 +3501,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbOpportunitySource",
-          "line": 676,
+          "line": 693,
           "params": [
             {
               "name": "input",
@@ -3530,7 +3542,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbReadOnlyGuard",
-          "line": 719,
+          "line": 736,
           "params": [],
           "returns": "string",
           "returnKeys": [],
@@ -3549,7 +3561,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "runArbReplay",
-          "line": 755,
+          "line": 772,
           "params": [
             {
               "name": "deps",
@@ -5145,8 +5157,8 @@
     },
     {
       "path": "src/chain-paths.ts",
-      "sha256": "4a45bae182fbb232c06888795dee70909e3c413ad516fdefe76df69540a6836b",
-      "lines": 328,
+      "sha256": "555a465511e7eae38398c3bab8a93296136498c40822f3ca14d426ece95a571e",
+      "lines": 385,
       "imports": [
         {
           "local": "parseAbi",
@@ -5197,6 +5209,16 @@
           "local": "AllowedPath",
           "imported": "AllowedPath",
           "from": "./flash.js"
+        },
+        {
+          "local": "liquidityReadFailureRefusal",
+          "imported": "liquidityReadFailureRefusal",
+          "from": "./pool-liquidity.js"
+        },
+        {
+          "local": "zeroLiquidityRefusal",
+          "imported": "zeroLiquidityRefusal",
+          "from": "./pool-liquidity.js"
         }
       ],
       "functions": [
@@ -5236,7 +5258,7 @@
         {
           "module": "src/chain-paths.ts",
           "name": "planChainPaths",
-          "line": 104,
+          "line": 113,
           "params": [
             {
               "name": "input",
@@ -5253,6 +5275,7 @@
           "complete": true,
           "calls": [
             "encodePath",
+            "liquidityRefusalForRow",
             "map",
             "pathHash",
             "planPaths",
@@ -5272,7 +5295,7 @@
         {
           "module": "src/chain-paths.ts",
           "name": "unallowedRefusal",
-          "line": 158,
+          "line": 206,
           "params": [
             {
               "name": "input",
@@ -5303,7 +5326,7 @@
         {
           "module": "src/chain-paths.ts",
           "name": "readChainPaths",
-          "line": 179,
+          "line": 227,
           "params": [
             {
               "name": "input",
@@ -5318,7 +5341,10 @@
             "decimal",
             "failed",
             "failures",
+            "hop",
+            "liquidity",
             "plan",
+            "pool",
             "symbol"
           ],
           "complete": true,
@@ -5331,6 +5357,7 @@
             "get",
             "getCode",
             "getPool",
+            "liquidityOf",
             "map",
             "planChainPaths",
             "push",
@@ -5338,6 +5365,7 @@
             "set",
             "slice",
             "symbolOf",
+            "toLowerCase",
             "tokenMap",
             "wantedHops"
           ],
@@ -9798,8 +9826,8 @@
     },
     {
       "path": "src/eyes.ts",
-      "sha256": "a1e55a130fb217b04af38554d6c3d112b8d70588a0ba30aef881d79e07b93642",
-      "lines": 679,
+      "sha256": "53b34e42d71afef149152136b647bc9525ae875c4e283acf79a7f9d079f2c455",
+      "lines": 682,
       "imports": [
         {
           "local": "ArbPair",
@@ -9836,7 +9864,7 @@
         {
           "module": "src/eyes.ts",
           "name": "eyesFailedRow",
-          "line": 261,
+          "line": 264,
           "params": [
             {
               "name": "input",
@@ -9872,7 +9900,7 @@
         {
           "module": "src/eyes.ts",
           "name": "eyesRowsFromArbitrage",
-          "line": 317,
+          "line": 320,
           "params": [
             {
               "name": "chain",
@@ -9922,7 +9950,7 @@
         {
           "module": "src/eyes.ts",
           "name": "eyesRowFromSolana",
-          "line": 396,
+          "line": 399,
           "params": [
             {
               "name": "scan",
@@ -9973,7 +10001,7 @@
         {
           "module": "src/eyes.ts",
           "name": "rankEyesRows",
-          "line": 441,
+          "line": 444,
           "params": [
             {
               "name": "rows",
@@ -10001,7 +10029,7 @@
         {
           "module": "src/eyes.ts",
           "name": "formatEyesTable",
-          "line": 469,
+          "line": 472,
           "params": [
             {
               "name": "rows",
@@ -10034,7 +10062,7 @@
         {
           "module": "src/eyes.ts",
           "name": "eyesExitCode",
-          "line": 514,
+          "line": 517,
           "params": [
             {
               "name": "rows",
@@ -10061,7 +10089,7 @@
         {
           "module": "src/eyes.ts",
           "name": "eyesRowsAfterSecondHostRetry",
-          "line": 549,
+          "line": 552,
           "params": [
             {
               "name": "input",
@@ -10094,7 +10122,7 @@
         {
           "module": "src/eyes.ts",
           "name": "runEyesScan",
-          "line": 592,
+          "line": 595,
           "params": [
             {
               "name": "input",
@@ -11087,8 +11115,8 @@
     },
     {
       "path": "src/flash.ts",
-      "sha256": "e61c507a51a7f96d0edf580901f8ecd32270da56ced52fc534a22d773d9a6342",
-      "lines": 495,
+      "sha256": "fa337ef4b3f113828b7de9b251823c5b3f5fbe5e03eff4a151bb767e0993b560",
+      "lines": 552,
       "imports": [
         {
           "local": "concat",
@@ -11144,13 +11172,23 @@
           "local": "Config",
           "imported": "Config",
           "from": "./config.js"
+        },
+        {
+          "local": "readPoolLiquidity",
+          "imported": "readPoolLiquidity",
+          "from": "./pool-liquidity.js"
+        },
+        {
+          "local": "zeroLiquidityRefusal",
+          "imported": "zeroLiquidityRefusal",
+          "from": "./pool-liquidity.js"
         }
       ],
       "functions": [
         {
           "module": "src/flash.ts",
           "name": "pathHash",
-          "line": 38,
+          "line": 39,
           "params": [
             {
               "name": "bytes",
@@ -11179,7 +11217,7 @@
         {
           "module": "src/flash.ts",
           "name": "decodePathEnds",
-          "line": 49,
+          "line": 50,
           "params": [
             {
               "name": "bytes",
@@ -11209,7 +11247,7 @@
         {
           "module": "src/flash.ts",
           "name": "decodePathHops",
-          "line": 68,
+          "line": 69,
           "params": [
             {
               "name": "bytes",
@@ -11238,7 +11276,7 @@
         {
           "module": "src/flash.ts",
           "name": "selectWeethPoolPath",
-          "line": 215,
+          "line": 216,
           "params": [
             {
               "name": "input",
@@ -11267,7 +11305,7 @@
         {
           "module": "src/flash.ts",
           "name": "activeSwapPathLabels",
-          "line": 238,
+          "line": 239,
           "params": [
             {
               "name": "input",
@@ -11295,7 +11333,7 @@
         {
           "module": "src/flash.ts",
           "name": "encodePath",
-          "line": 399,
+          "line": 407,
           "params": [
             {
               "name": "tokens",
@@ -11334,16 +11372,16 @@
         {
           "module": "src/flash.ts",
           "name": "swapPathFor",
-          "line": 419,
+          "line": 427,
           "params": [
             {
               "name": "client",
-              "type": "KeeperClient",
+              "type": "SwapPathClient",
               "optional": false
             },
             {
               "name": "cfg",
-              "type": "Config",
+              "type": "SwapPathConfig",
               "optional": false
             },
             {
@@ -11371,6 +11409,7 @@
             "get",
             "join",
             "now",
+            "refuseZeroLiquidityPath",
             "resolve",
             "set",
             "toLowerCase"
@@ -15492,8 +15531,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "1cb55010a8f5fbed32160f982a8b7a67e0f08e1e07aeac08d688666f899ae0a3",
-      "lines": 3911,
+      "sha256": "728a5afd3440e25987366b61f46ae41c83191ccc76b272d0ec1ea479d7cc1dd6",
+      "lines": 3923,
       "imports": [
         {
           "local": "readFileSync",
@@ -15644,6 +15683,11 @@
           "local": "swapPathFor",
           "imported": "swapPathFor",
           "from": "./flash.js"
+        },
+        {
+          "local": "readPoolLiquidity",
+          "imported": "readPoolLiquidity",
+          "from": "./pool-liquidity.js"
         },
         {
           "local": "computeFeeBid",
@@ -16445,7 +16489,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 286,
+          "line": 287,
           "params": [
             {
               "name": "cfg",
@@ -16668,6 +16712,7 @@
             "readContract",
             "readFileSync",
             "readL1FeeUsd",
+            "readPoolLiquidity",
             "readProfitFloor",
             "readRollData",
             "readSwapPause",
@@ -23575,6 +23620,156 @@
       "lines": 254,
       "imports": [],
       "functions": []
+    },
+    {
+      "path": "src/pool-liquidity.ts",
+      "sha256": "53aa72dc871e9b4ed6eca10f157adad6805143df928e448c90572f757d87fb0b",
+      "lines": 143,
+      "imports": [
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "PublicClient",
+          "imported": "PublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "uniswapPoolAbi",
+          "imported": "uniswapPoolAbi",
+          "from": "./abi.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/pool-liquidity.ts",
+          "name": "zeroLiquidityRefusal",
+          "line": 28,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  pool: string;\n  liquidity: bigint;\n  block: bigint | string;\n  label?: string;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/arbitrage.ts",
+            "src/chain-paths.ts",
+            "src/flash.ts"
+          ]
+        },
+        {
+          "module": "src/pool-liquidity.ts",
+          "name": "liquidityReadFailureRefusal",
+          "line": 43,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  pool: string;\n  block: bigint | string;\n  label?: string;\n  reason: string;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/chain-paths.ts"
+          ]
+        },
+        {
+          "module": "src/pool-liquidity.ts",
+          "name": "readPoolLiquidity",
+          "line": 57,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  client: PoolLiquidityClient;\n  pool: Address;\n  blockNumber: bigint;\n  label?: string;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<PoolLiquidityRead>",
+          "returnKeys": [
+            "block",
+            "liquidity",
+            "ok",
+            "pool",
+            "reason"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "liquidityReadFailureRefusal",
+            "readContract",
+            "split"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/allow-paths.ts",
+            "src/arbitrage.ts",
+            "src/flash.ts",
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/pool-liquidity.ts",
+          "name": "blockedPoolFor",
+          "line": 139,
+          "params": [
+            {
+              "name": "pool",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "chainId",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "BlockedPoolRecord | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        }
+      ]
     },
     {
       "path": "src/posture.ts",
@@ -35530,8 +35725,8 @@
     },
     {
       "path": "scripts/allow-paths.ts",
-      "sha256": "b200d35d946579b8672de1e15145a8b67281d141c0c3242a64d5c7d7261bbd72",
-      "lines": 292,
+      "sha256": "060b55648f6b748a7fb8fb79a3579b7b5a9b17e9522ef7a4d27d24235dd705b8",
+      "lines": 304,
       "imports": [
         {
           "local": "createPublicClient",
@@ -35662,6 +35857,11 @@
           "local": "SWAP_PATHS",
           "imported": "SWAP_PATHS",
           "from": "../src/flash.js"
+        },
+        {
+          "local": "readPoolLiquidity",
+          "imported": "readPoolLiquidity",
+          "from": "../src/pool-liquidity.js"
         },
         {
           "local": "readChainPaths",

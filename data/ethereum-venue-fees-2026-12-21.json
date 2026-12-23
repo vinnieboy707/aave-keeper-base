@@ -126,7 +126,10 @@
       "feeOnChain": 10000,
       "feeMatches": true,
       "liquidity": "0",
-      "codeBytes": 22142
+      "codeBytes": 22142,
+      "status": "blocked",
+      "blocked_reason": "zero active liquidity: liquidity() returned 0 at blocks 26692909 and 26692913; $100 quote reverted Unexpected error",
+      "blocked_read_pt": "2026-12-23 03:52:28 PST"
     },
     {
       "from": "cbBTC",
@@ -293,6 +296,12 @@
       "flash_fee_usd": 0.04999999189896672,
       "net_before_gas_usd_zero_impact": -2.039999669477846,
       "gas_usd": null
+    },
+    "blocked": {
+      "status": "blocked",
+      "reason": "zero active liquidity",
+      "read_pt": "2026-12-23 03:52:28 PST",
+      "note": "pool entry kept; live guard refuses the route before ranking or send and lets it return when a fresh liquidity() read is above 0"
     }
   },
   "dropped_hops": [
@@ -303,6 +312,29 @@
         "fee": 500
       },
       "reason": "symbol USDbC or WETH not in Aave reserves on ethereum"
+    }
+  ],
+  "blocked_pools": [
+    {
+      "chain": "ethereum",
+      "chain_id": 1,
+      "pair": "cbBTC/WETH 1%",
+      "label": "cbBTC \u2192 WETH, 1%",
+      "pool": "0xce1790BB9f2327525d5e99B2C2b92EB5a486c6f8",
+      "feeTierBps": 10000,
+      "status": "blocked",
+      "reason": "zero active liquidity: liquidity() returned 0 and the $100 quote reverted Unexpected error",
+      "first_read_pt": "2026-12-23 03:51:46 PST",
+      "read_pt": "2026-12-23 03:52:28 PST",
+      "blocks": [
+        26692909,
+        26692913
+      ],
+      "hosts": [
+        "mainnet.gateway.tenderly.co",
+        "eth-mainnet.public.blastapi.io"
+      ],
+      "returns_when": "a fresh liquidity() read at the pinned block is greater than 0; the live guard in src/pool-liquidity.ts is not a static block"
     }
   ]
 }

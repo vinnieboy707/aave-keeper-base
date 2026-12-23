@@ -477,6 +477,7 @@ test('the shared EVM quote callback reads fee and quote, paces calls, and fails 
   let slept = 0;
   const fakeRead = (async (request: { functionName: string }): Promise<unknown> => {
     calls += 1;
+    if (request.functionName === 'liquidity') return 10n ** 18n;
     return request.functionName === 'fee' ? 500 : [1005n, 0n, 0n, 120000n];
   }) as EvmQuoteEnv['client']['readContract'];
   const quote = createEvmQuoteFn({
@@ -496,11 +497,13 @@ test('the shared EVM quote callback reads fee and quote, paces calls, and fails 
     assert.equal(ok.gasUnits, '120000');
     assert.match(ok.source, /test-host.*block 123/);
   }
-  assert.equal(calls, 2);
+  assert.equal(calls, 3, 'three reads: liquidity, fee and quote');
   assert.equal(slept, 250);
 
-  const badRead = (async (request: { functionName: string }): Promise<unknown> =>
-    request.functionName === 'fee' ? 500 : [0n, 0n, 0n, 120000n]) as EvmQuoteEnv['client']['readContract'];
+  const badRead = (async (request: { functionName: string }): Promise<unknown> => {
+    if (request.functionName === 'liquidity') return 10n ** 18n;
+    return request.functionName === 'fee' ? 500 : [0n, 0n, 0n, 120000n];
+  }) as EvmQuoteEnv['client']['readContract'];
   const bad = createEvmQuoteFn({
     client: { readContract: badRead },
     rpcHost: 'test-host',

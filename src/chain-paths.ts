@@ -69,9 +69,14 @@ export interface ChainReads {
   decimalsOf: (address: Address) => Promise<number | undefined>;
   /** The pool for a hop, or undefined when the factory has none at that tier. */
   getPool: (from: Address, to: Address, fee: number) => Promise<Address | undefined>;
+  /** Optional live liquidity read; a zero or failed read drops the path that needs the pool. */
+  liquidityOf?: (
+    pool: Address,
+  ) => Promise<{ liquidity: bigint; block: bigint } | { failed: string; block: bigint }>;
 }
 import { pathHops, planPaths, reserveRefusal, type PlanRow } from './allow-paths.js';
 import { encodePath, pathHash, type AllowedPath } from './flash.js';
+import { liquidityReadFailureRefusal, zeroLiquidityRefusal } from './pool-liquidity.js';
 
 export interface ChainPathsInput {
   /** The keeper's labels, e.g. `WETH → USDC, 0.05%`. */
@@ -80,6 +85,10 @@ export interface ChainPathsInput {
   reserves: ReadonlyMap<string, Address>;
   /** The Uniswap V3 pool for a hop at a fee, or undefined when there is none. */
   poolAt: (from: Address, to: Address, fee: number) => Address | undefined;
+  /** Optional live liquidity read for a pool; undefined skips the check for pure callers. */
+  liquidityAt?: (
+    pool: Address,
+  ) => { liquidity: bigint; block: bigint } | { failed: string; block: bigint } | undefined;
 }
 
 export interface BuiltPath extends AllowedPath {
@@ -114,6 +123,11 @@ export function planChainPaths(input: ChainPathsInput): ChainPathsResult {
       dropped.push({ label: row.label, reason: row.reason });
       continue;
     }
+    const liquidityRefusal = liquidityRefusalForRow(row.path, input.poolAt, input.liquidityAt);
+    if (liquidityRefusal !== undefined) {
+      dropped.push({ label: row.path.label, reason: liquidityRefusal });
+      continue;
+    }
     const bytes = encodePath(row.path.addresses, row.path.fees);
     const tokenIn = row.path.addresses[0];
     const tokenOut = row.path.addresses[row.path.addresses.length - 1];
@@ -122,6 +136,40 @@ export function planChainPaths(input: ChainPathsInput): ChainPathsResult {
     paths.push({ label: row.path.label, bytes, hash: pathHash(bytes), tokenIn, tokenOut, fee });
   }
   return { paths, dropped, rows };
+}
+
+/** Zero or unreadable liquidity on any hop pool refuses the whole path, with the pool and block named. */
+function liquidityRefusalForRow(
+  path: { label: string; addresses: Address[]; fees: number[] },
+  poolAt: (from: Address, to: Address, fee: number) => Address | undefined,
+  liquidityAt:
+    | ((pool: Address) => { liquidity: bigint; block: bigint } | { failed: string; block: bigint } | undefined)
+    | undefined,
+): string | undefined {
+  if (liquidityAt === undefined) return undefined;
+  for (let index = 0; index < path.fees.length; index += 1) {
+    const from = path.addresses[index];
+    const to = path.addresses[index + 1];
+    const fee = path.fees[index];
+    if (from === undefined || to === undefined || fee === undefined) continue;
+    const pool = poolAt(from, to, fee);
+    if (pool === undefined) continue;
+    const read = liquidityAt(pool);
+    if (read === undefined) {
+      return liquidityReadFailureRefusal({
+        pool,
+        block: 'unknown',
+        label: path.label,
+        reason: 'no liquidity read was made for this hop pool',
+      });
+    }
+    if ('failed' in read) {
+      return liquidityReadFailureRefusal({ pool, block: read.block, label: path.label, reason: read.failed });
+    }
+    const refusal = zeroLiquidityRefusal({ pool, liquidity: read.liquidity, block: read.block, label: path.label });
+    if (refusal !== undefined) return refusal;
+  }
+  return undefined;
 }
 
 /** Every hop any label needs, before the pools are read. */
@@ -223,20 +271,29 @@ export async function readChainPaths(input: {
     decimalsOf: (address) => decimals.get(address),
   });
   const poolByHop = new Map<string, Address>();
+  const liquidityByPool = new Map<string, { liquidity: bigint; block: bigint } | { failed: string; block: bigint }>();
   const hopReads = await Promise.all(
-    wantedHops({ labels: input.labels, reserves: tokens.map }).map(async (hop) => ({
-      hop,
-      pool: await input.reads.getPool(hop.from, hop.to, hop.fee),
-    })),
+    wantedHops({ labels: input.labels, reserves: tokens.map }).map(async (hop) => {
+      const pool = await input.reads.getPool(hop.from, hop.to, hop.fee);
+      const liquidity =
+        pool !== undefined && input.reads.liquidityOf !== undefined ? await input.reads.liquidityOf(pool) : undefined;
+      return { hop, pool, liquidity };
+    }),
   );
-  for (const { hop, pool } of hopReads) {
-    if (pool !== undefined) poolByHop.set(`${hop.from}:${hop.to}:${hop.fee}`, pool);
+  for (const { hop, pool, liquidity } of hopReads) {
+    if (pool !== undefined) {
+      poolByHop.set(`${hop.from}:${hop.to}:${hop.fee}`, pool);
+      if (liquidity !== undefined) liquidityByPool.set(pool.toLowerCase(), liquidity);
+    }
   }
 
   const plan = planChainPaths({
     labels: input.labels,
     reserves: tokens.map,
     poolAt: (from, to, fee) => poolByHop.get(`${from}:${to}:${fee}`),
+    ...(input.reads.liquidityOf === undefined
+      ? {}
+      : { liquidityAt: (pool: Address) => liquidityByPool.get(pool.toLowerCase()) }),
   });
   return { plan, failures: [...readFailures, ...tokens.failures] };
 }

@@ -40,6 +40,7 @@
 import { parseAbi, type Address, type PublicClient } from 'viem';
 import { dualTime } from './clock.js';
 import { ownerCallDryRun } from './allow-paths.js';
+import { readPoolLiquidity, zeroLiquidityRefusal } from './pool-liquidity.js';
 import { checkCaps, type CapVerdict, type SpendProposal } from './caps.js';
 import type { Policy, PolicyState } from './policy.js';
 import {
@@ -278,6 +279,22 @@ export function createEvmQuoteFn(env: EvmQuoteEnv): ArbQuoteFn {
     const source = `${env.rpcHost} ${venue.quoter} (${venue.kind}) block ${env.blockNumber}`;
     try {
       if (paceMs > 0) await sleep(paceMs);
+      // The zero-liquidity guard runs before the fee and the quote, so a pool
+      // with liquidity() 0 is never quoted and its route is never ranked.
+      const liquidity = await readPoolLiquidity({
+        client: env.client,
+        pool: venue.pool,
+        blockNumber: env.blockNumber,
+        label: venue.name,
+      });
+      if (!liquidity.ok) throw new Error(liquidity.reason);
+      const liquidityRefusal = zeroLiquidityRefusal({
+        pool: venue.pool,
+        liquidity: liquidity.liquidity,
+        block: env.blockNumber,
+        label: venue.name,
+      });
+      if (liquidityRefusal !== undefined) throw new Error(liquidityRefusal);
       const feeRaw = await env.client.readContract({
         address: venue.pool,
         abi: POOL_FEE_ABI,

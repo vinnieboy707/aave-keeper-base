@@ -301,6 +301,7 @@ async function runAllowPaths(
   const symbolSelector = toFunctionSelector('symbol()');
   const decimalsSelector = toFunctionSelector('decimals()');
   const poolSelector = toFunctionSelector('getPool(address,address,uint24)');
+  const liquiditySelector = toFunctionSelector('liquidity()');
   const oracleSelector = toFunctionSelector('getAssetPrice(address)');
   const txHash = `0x${'ab'.repeat(32)}`;
   const blockHash = `0x${'cd'.repeat(32)}`;
@@ -348,6 +349,8 @@ async function runAllowPaths(
             result = uint(3000n * 100_000_000n);
           } else if (to === entry.swapFactory.toLowerCase() && data.startsWith(poolSelector)) {
             result = `0x${word(USDC)}`;
+          } else if (data.startsWith(liquiditySelector)) {
+            result = uint(10n ** 18n);
           } else if (data.startsWith(symbolSelector)) {
             result = encodeString(symbols.get(to) ?? 'BAD');
           } else if (data.startsWith(decimalsSelector)) {

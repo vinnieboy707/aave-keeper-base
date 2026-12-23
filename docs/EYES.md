@@ -183,6 +183,18 @@ Read-only, no sign, no send, no key. Source: `data/ethereum-venue-fees-2026-12-2
 - Size `$100` = `211,947` raw cbBTC = `0.00211947` cbBTC = `$99.99998379793344`. Quote `quoteExactInputSingle` cbBTC → WETH on the 1% pool: **FAILED**, revert `Unexpected error`, on both hosts. No leg 2 and no gas estimate exist.
 - **Net: FAILED (no executable quote); not above zero.** The route cannot pay today because the pool has zero active liquidity. Fee-only upper bound with zero price impact and zero gas: two 1% pool fees = `$0.9999998379793344` + `$0.9899998395995411`, flash fee 5 bps = `$0.04999999189896672`, net before gas = `-$2.039999669477846`; the gap to zero is at least `$2.04` plus gas.
 
+### Blocked zero-liquidity pool (2026-12-23)
+
+The recorded cbBTC/WETH 1% pool in `data/ethereum-venue-fees-2026-12-21.json` is
+marked blocked: `liquidity()` returned 0 at block 26692909 on
+`mainnet.gateway.tenderly.co` (read 2026-12-23 03:51:46 PST) and block 26692913
+on `eth-mainnet.public.blastapi.io` (read 2026-12-23 03:52:28 PST), and the $100
+quote reverted `Unexpected error`. The pair entry stays in `ETHEREUM_EYES_PAIRS`
+(not deleted). The shared quote engine now reads `liquidity()` at the pinned
+block before quoting (see `src/pool-liquidity.ts`), so the route is a FAILED
+quote and is never ranked while the pool is empty; a fresh read above 0 lets it
+return by itself. Full audit: `docs/audit/m311-cbbtc-weth-1pct-zero-liquidity-2026-12-23.md`.
+
 ## 8. Not covered
 
 - No live run is stored in tests. A live Solana `npm run eyes:scan` needs

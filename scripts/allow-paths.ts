@@ -54,6 +54,7 @@ import { chainEntry } from '../src/chains.js';
 import { loadConfig, privateKeyFromEnv } from '../src/config.js';
 import { readHiddenLine } from '../src/hidden-input.js';
 import { SWAP_PATHS } from '../src/flash.js';
+import { readPoolLiquidity } from '../src/pool-liquidity.js';
 import { readChainPaths, readTokenSymbol, tokenSymbolBytes32Abi } from '../src/chain-paths.js';
 import { gasCostAtMaxFee, pinnedSendFields, readBalanceLoudly, readPinnedFees } from '../src/send-fees.js';
 import { resolveOwnerSigner } from '../src/signer.js';
@@ -133,6 +134,17 @@ async function main(): Promise<void> {
           args: [from, to, fee],
         });
         return /^0x0+$/.test(pool) ? undefined : pool;
+      },
+      // Pre-plan zero-liquidity guard: a zero-liquidity pool is dropped with the
+      // pool and block named, so the owner step never allows an empty pool.
+      liquidityOf: async (pool) => {
+        const block = await client.getBlockNumber();
+        const read = await readPoolLiquidity({
+          client,
+          pool,
+          blockNumber: block,
+        });
+        return read.ok ? { liquidity: read.liquidity, block } : { failed: read.reason, block };
       },
     },
   });

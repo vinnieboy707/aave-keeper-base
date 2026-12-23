@@ -310,6 +310,7 @@ function scriptedClient(options: ScenarioOptions, state: ScriptedState): Scenari
         return args.address.toLowerCase() === WETH.toLowerCase() ? 'WETH' : 'cbETH';
       }
       if (fn === 'getPool') return SWAP_POOL;
+      if (fn === 'liquidity') return 10n ** 18n;
       if (fn === 'operator') return OPERATOR;
       if (fn === 'allowedPath') return true;
       if (fn === 'minProfitBps') return options.minProfitBps ?? 500n;

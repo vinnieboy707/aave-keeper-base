@@ -5,6 +5,7 @@ import { concat, keccak256, numberToHex, zeroAddress, type Address, type Hex } f
 import { pathAllowlistAbi, uniswapFactoryAbi, uniswapPoolAbi } from './abi.js';
 import type { KeeperClient } from './chain.js';
 import type { Config } from './config.js';
+import { readPoolLiquidity, zeroLiquidityRefusal } from './pool-liquidity.js';
 
 interface Route {
   fee: number;
@@ -250,8 +251,15 @@ export function activeSwapPathLabels(input: { deeperPoolEnabled: boolean }): { l
  * builds comes from it. A failed read is a hard error, not an empty list: an
  * empty allowlist that looks loaded is how the keeper runs blind.
  */
+/** The one read the allowlist needs from a client; a full keeper client satisfies it. */
+export type AllowlistClient = Pick<KeeperClient, 'readContract'>;
+
+/** The reads and config the pre-send liquidity guard needs; a full keeper client satisfies both. */
+export type SwapPathClient = Pick<KeeperClient, 'readContract' | 'getBlockNumber'>;
+export type SwapPathConfig = Pick<Config, 'swapFactory' | 'weth' | 'swapFeeTiers'>;
+
 export class PathAllowlist {
-  private readonly client: KeeperClient;
+  private readonly client: AllowlistClient;
   private readonly paths: AllowedPath[];
   private readonly address: Address;
   private readonly deeperPoolEnabled: boolean;
@@ -264,7 +272,7 @@ export class PathAllowlist {
    * spec and this list are held equal by `tests/flash.test.ts`, not by an import.
    */
   constructor(
-    client: KeeperClient,
+    client: AllowlistClient,
     address: Address,
     paths: AllowedPath[],
     options: { deeperPoolEnabled?: boolean } = {},
@@ -276,7 +284,7 @@ export class PathAllowlist {
   }
 
   static fromList(
-    client: KeeperClient,
+    client: AllowlistClient,
     address: Address,
     paths = SWAP_PATHS,
     options: { deeperPoolEnabled?: boolean } = {},
@@ -417,8 +425,8 @@ export function encodePath(tokens: Address[], fees: number[]): Hex {
  * swap that cannot repay the flash loan.
  */
 export async function swapPathFor(
-  client: KeeperClient,
-  cfg: Config,
+  client: SwapPathClient,
+  cfg: SwapPathConfig,
   tokenIn: Address,
   tokenOut: Address,
   allowlist?: PathAllowlist,
@@ -437,6 +445,11 @@ export async function swapPathFor(
         `no allowed swap path ${tokenIn} -> ${tokenOut}: the contract would revert PathNotAllowed`,
       );
     }
+    // Pre-send zero-liquidity guard: every hop's pool is read at the current
+    // block before the path is returned. A zero read or a failed read refuses
+    // the route with the pool and block named; a path that is allowed on chain
+    // is still never sent into an empty pool.
+    await refuseZeroLiquidityPath(client, cfg, hit);
     return hit.bytes;
   }
 
@@ -464,9 +477,53 @@ export async function swapPathFor(
   return path;
 }
 
+/**
+ * Refuses an allowlisted path whose pool has zero active liquidity (or whose
+ * liquidity cannot be read) before it is built into calldata and sent.
+ */
+async function refuseZeroLiquidityPath(
+  client: SwapPathClient,
+  cfg: SwapPathConfig,
+  path: AllowedPath,
+): Promise<void> {
+  const hops = decodePathHops(path.bytes);
+  if (hops === undefined) {
+    throw new Error(`swap path ${path.label} has no decodable hops; route refused before send`);
+  }
+  const block = await client.getBlockNumber();
+  for (const hop of hops) {
+    const pool = await client.readContract({
+      address: cfg.swapFactory,
+      abi: uniswapFactoryAbi,
+      functionName: 'getPool',
+      args: [hop.tokenIn, hop.tokenOut, hop.fee],
+    });
+    if (pool === zeroAddress) {
+      throw new Error(
+        `no pool for hop ${hop.tokenIn}/${hop.tokenOut} at fee ${hop.fee} while checking ${path.label}; ` +
+          'route refused before send',
+      );
+    }
+    const read = await readPoolLiquidity({
+      client,
+      pool: pool as `0x${string}`,
+      blockNumber: block,
+      label: path.label,
+    });
+    if (!read.ok) throw new Error(read.reason);
+    const refusal = zeroLiquidityRefusal({
+      pool: pool as string,
+      liquidity: read.liquidity,
+      block,
+      label: path.label,
+    });
+    if (refusal !== undefined) throw new Error(refusal);
+  }
+}
+
 async function bestPool(
-  client: KeeperClient,
-  cfg: Config,
+  client: SwapPathClient,
+  cfg: SwapPathConfig,
   tokenA: Address,
   tokenB: Address,
 ): Promise<Route | undefined> {

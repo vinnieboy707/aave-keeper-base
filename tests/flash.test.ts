@@ -40,6 +40,7 @@ const cfg = {
  */
 function fakeClient(): KeeperClient {
   return {
+    getBlockNumber: async () => 100n,
     readContract: async (args: { functionName: string; args?: readonly unknown[] }) => {
       if (args.functionName === 'getPool') {
         const fee = Number(args.args?.[2]);

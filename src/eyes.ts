@@ -86,9 +86,12 @@ function ethPair(input: {
 
 /**
  * Ethereum mainnet pairs the repo already knows: more than one recorded
- * Uniswap V3 pool for the same asset pair. The 1% cbBTC/WETH pool is included
- * on purpose: its recorded liquidity is 0, so its leg is expected to read
- * FAILED, which is an honest row rather than a hidden venue.
+ * Uniswap V3 pool for the same asset pair. The cbBTC/WETH 1% pool is kept and
+ * marked blocked (zero active liquidity at blocks 26692909 and 26692913, read
+ * 2026-12-23 03:51:46 PST and 03:52:28 PST; see src/pool-liquidity.ts
+ * BLOCKED_POOLS and data/ethereum-venue-fees-2026-12-21.json). The shared quote
+ * engine reads liquidity() before quoting, so the pair is never ranked while
+ * the pool is empty and returns by itself when a fresh read is above zero.
  */
 export const ETHEREUM_EYES_PAIRS: readonly ArbPair[] = [
   ethPair({

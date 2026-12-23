@@ -430,10 +430,11 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds twelve stored figures with value, n, window, source pointer and bound (eight gas/fee figures plus the four m264 arbitrage live quote nets); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,503 tests in 218 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds twelve stored figures with value, n, window, source pointer and bound (eight gas/fee figures plus the four m264 arbitrage live quote nets); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,509 tests in 219 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2503,
-        "unit_files": 218      },
+        "unit_tests": 2509,
+        "unit_files": 219
+      },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
     {
@@ -1495,7 +1496,7 @@
       "path": "scripts/strict-check.mjs",
       "tier": 3,
       "kind": "tooling",
-      "role": "Enforces strictness.json against the source inside npm run verify — catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
+      "role": "Enforces strictness.json against the source inside npm run verify \u2014 catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
     },
     {
       "path": "scripts/supabase-sync.ts",
@@ -2120,7 +2121,7 @@
       "tier": 2,
       "kind": "code",
       "role": "Reads every pool reserve balance for an address through getReservesList.",
-      "harm": "A funding report that hides tokens — the INC-001 class of error.",
+      "harm": "A funding report that hides tokens \u2014 the INC-001 class of error.",
       "gaps": "Needs an RPC; only its report side is covered, by the balance CLI test."
     },
     {
@@ -2483,6 +2484,15 @@
       "harm": "A book that treats a silent feed as a quiet pool routes into a venue that is not there; an unbounded ring is a memory leak.",
       "tested": "tests/pool-book.test.ts: 11 cases - window membership, boundary, stream gap, disappearing venue, statistics, ordering/duplicates, per-pool and per-book bounds, prune, persistence, invalid events.",
       "gaps": "Timestamps come from block numbers, not headers; the book is only as fresh as the stream feeding it."
+    },
+    {
+      "path": "src/pool-liquidity.ts",
+      "tier": 1,
+      "kind": "module",
+      "role": "Zero-liquidity guard: reads Uniswap V3 pool liquidity() at the pinned block, refuses a zero or failed read with the pool and block named before ranking, planning or send, and records blocked pools with reason and PT read time while letting a pool return when liquidity is above 0.",
+      "harm": "A quote, planned path or send into a pool with zero active liquidity reverts or wastes gas; a failed read treated as zero or permission hides a live route.",
+      "tested": "tests/zero-liquidity-guard.test.ts: zero refusal names pool and block, failed read fails closed, quote engine does not call the quoter on zero liquidity, arbOpportunitySource never ranks it, chain path builder drops it, swapPathFor refuses before send, blocked record keeps the pool entry with PT read time.",
+      "gaps": "Live chain reads are injected fakes in tests; the live guard is exercised by the eyes and keeper read paths, not against a live RPC in the unit suite."
     },
     {
       "path": "src/posture.ts",
@@ -5140,6 +5150,19 @@
         "cloud-brain/src/watch.ts",
         "cloud-brain/src/memory.ts"
       ]
+    },
+    {
+      "path": "tests/zero-liquidity-guard.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Zero-liquidity guard tests: a pool with liquidity() 0 is never quoted, ranked, planned or sent into; the refusal names the pool and block; failed liquidity reads fail closed; the cbBTC/WETH 1% entry stays recorded and blocked with the reason and PT read time.",
+      "pins": [
+        "src/pool-liquidity.ts",
+        "src/arbitrage.ts",
+        "src/chain-paths.ts",
+        "src/flash.ts"
+      ],
+      "gaps": "Uses injected fake chain reads and the recorded evidence file; no live RPC call."
     }
   ]
 }

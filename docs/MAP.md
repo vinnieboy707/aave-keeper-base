@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 221 |
-| Exported functions | 817 |
-| Calls mapped | 3764 |
-| Tested by a call | 816 |
+| Modules | 222 |
+| Exported functions | 821 |
+| Calls mapped | 3779 |
+| Tested by a call | 820 |
 | Untested | 1 |
 
 ## What the map records
@@ -250,22 +250,22 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `arbPairForChain` | 194 | `chainId: number` | ArbPair \| undefined (partial) | none | `find` | yes |
-| `createEvmQuoteFn` | 272 | `env: EvmQuoteEnv` | ArbQuoteFn (partial) | none | `Number`, `String`, `dualTime`, `isArray`, `isFinite`, `max`, `now`, `quoteErrorReason`, `readContract`, `setTimeout`, `sleep`, `toString` | yes |
-| `arbTokenToUsd` | 354 | `amount: bigint`, `decimals: number`, `priceUsd: number` | number (partial) | none | `Number`, `String`, `isFinite`, `round8`, `toString` | yes |
-| `computeArbNet` | 392 | `input: ArbNetInput` | ArbNetResult · keys: `flashFeeUsd`, `gapUsd`, `gasUsd`, `l1FeeUsd`, `netUsd`, `slippageUsd`, `swapFeeUsd` | none | `String`, `isFinite`, `round8` | yes |
-| `arbFloorVerdict` | 421 | `input: {
+| `arbPairForChain` | 195 | `chainId: number` | ArbPair \| undefined (partial) | none | `find` | yes |
+| `createEvmQuoteFn` | 273 | `env: EvmQuoteEnv` | ArbQuoteFn (partial) | none | `Number`, `String`, `dualTime`, `isArray`, `isFinite`, `max`, `now`, `quoteErrorReason`, `readContract`, `readPoolLiquidity`, `setTimeout`, `sleep`, `toString`, `zeroLiquidityRefusal` | yes |
+| `arbTokenToUsd` | 371 | `amount: bigint`, `decimals: number`, `priceUsd: number` | number (partial) | none | `Number`, `String`, `isFinite`, `round8`, `toString` | yes |
+| `computeArbNet` | 409 | `input: ArbNetInput` | ArbNetResult · keys: `flashFeeUsd`, `gapUsd`, `gasUsd`, `l1FeeUsd`, `netUsd`, `slippageUsd`, `swapFeeUsd` | none | `String`, `isFinite`, `round8` | yes |
+| `arbFloorVerdict` | 438 | `input: {
   netUsd: number;
   gasUsd: number;
   minProfitOverGasUsd?: number;
 }` | ProfitFloorVerdict (partial) | none | `profitFloorVerdict` | yes |
-| `arbCapVerdict` | 434 | `policy: Policy`, `spend: SpendProposal`, `state: PolicyState`, `override: inferred` (optional) | CapVerdict (partial) | none | `checkCaps` | yes |
-| `recordArbRevert` | 447 | `consecutiveReverts: number`, `outcome: 'success' | 'revert'` | ArbRevertResult · keys: `consecutiveReverts`, `reason`, `stop` | none | `String`, `isInteger` | yes |
-| `arbSendGate` | 468 | `input: { argv: readonly string[]; env: NodeJS.ProcessEnv }` | ArbSendGate · keys: `allowed`, `dryRun`, `reason` | none | `includes`, `ownerCallDryRun`, `toLowerCase`, `trim` | yes |
-| `evaluateArbDirection` | 530 | `input: ArbDirectionInput` | Promise<ArbDirectionResult> · keys: `chainId`, `direction`, `floor`, `floorUsd`, `gasUnits`, `leg`, `leg1`, `leg2`, `net`, `pair`, `quotes`, `readAtLosAngeles`, `readAtUtc`, `reason`, `status` | none | `BigInt`, `Number`, `arbFloorVerdict`, `arbTokenToUsd`, `computeArbNet`, `isFinite`, `quote`, `round8`, `safePositive`, `toString` | yes |
-| `arbOpportunitySource` | 676 | `input: ArbPairScanInput` | Promise<ArbPairScanResult> (partial) · keys: `chainId`, `pair`, `readAtLosAngeles`, `readAtUtc`, `readOnly`, `routes`, `source`, `status` | none | `dualTime`, `evaluateArbDirection`, `filter`, `now` | yes |
-| `arbReadOnlyGuard` | 719 | none | string (partial) | none | none | yes |
-| `runArbReplay` | 755 | `deps: ArbReplayDeps` | Promise<ArbReplayResult> (partial) · keys: `atLosAngeles`, `atUtc`, `attempts`, `detail`, `passes`, `reverts`, `stop` | none | `arbCapVerdict`, `arbFloorVerdict`, `dualTime`, `finish`, `freshQuote`, `recordArbRevert`, `send`, `state` | yes |
+| `arbCapVerdict` | 451 | `policy: Policy`, `spend: SpendProposal`, `state: PolicyState`, `override: inferred` (optional) | CapVerdict (partial) | none | `checkCaps` | yes |
+| `recordArbRevert` | 464 | `consecutiveReverts: number`, `outcome: 'success' | 'revert'` | ArbRevertResult · keys: `consecutiveReverts`, `reason`, `stop` | none | `String`, `isInteger` | yes |
+| `arbSendGate` | 485 | `input: { argv: readonly string[]; env: NodeJS.ProcessEnv }` | ArbSendGate · keys: `allowed`, `dryRun`, `reason` | none | `includes`, `ownerCallDryRun`, `toLowerCase`, `trim` | yes |
+| `evaluateArbDirection` | 547 | `input: ArbDirectionInput` | Promise<ArbDirectionResult> · keys: `chainId`, `direction`, `floor`, `floorUsd`, `gasUnits`, `leg`, `leg1`, `leg2`, `net`, `pair`, `quotes`, `readAtLosAngeles`, `readAtUtc`, `reason`, `status` | none | `BigInt`, `Number`, `arbFloorVerdict`, `arbTokenToUsd`, `computeArbNet`, `isFinite`, `quote`, `round8`, `safePositive`, `toString` | yes |
+| `arbOpportunitySource` | 693 | `input: ArbPairScanInput` | Promise<ArbPairScanResult> (partial) · keys: `chainId`, `pair`, `readAtLosAngeles`, `readAtUtc`, `readOnly`, `routes`, `source`, `status` | none | `dualTime`, `evaluateArbDirection`, `filter`, `now` | yes |
+| `arbReadOnlyGuard` | 736 | none | string (partial) | none | none | yes |
+| `runArbReplay` | 772 | `deps: ArbReplayDeps` | Promise<ArbReplayResult> (partial) · keys: `atLosAngeles`, `atUtc`, `attempts`, `detail`, `passes`, `reverts`, `stop` | none | `arbCapVerdict`, `arbFloorVerdict`, `dualTime`, `finish`, `freshQuote`, `recordArbRevert`, `send`, `state` | yes |
 
 ## `src/attempts.ts`
 
@@ -415,15 +415,15 @@
   string: () => Promise<string>;
   bytes32: () => Promise<Hex>;
 }` | Promise<string> (partial) | none | `bytes32`, `decodeBytes32Symbol`, `string` | yes |
-| `planChainPaths` | 104 | `input: ChainPathsInput` | ChainPathsResult · keys: `dropped`, `paths`, `rows` | none | `encodePath`, `map`, `pathHash`, `planPaths`, `push` | yes |
-| `unallowedRefusal` | 158 | `input: {
+| `planChainPaths` | 113 | `input: ChainPathsInput` | ChainPathsResult · keys: `dropped`, `paths`, `rows` | none | `encodePath`, `liquidityRefusalForRow`, `map`, `pathHash`, `planPaths`, `push` | yes |
+| `unallowedRefusal` | 206 | `input: {
   allowedHashes: readonly string[];
   paths: readonly BuiltPath[];
 }` | string \| undefined (partial) | none | `filter`, `has`, `join`, `map`, `toLowerCase` | yes |
-| `readChainPaths` | 179 | `input: {
+| `readChainPaths` | 227 | `input: {
   labels: readonly { label: string }[];
   reads: ChainReads;
-}` | Promise<{ plan: ChainPathsResult; failures: TokenFailure[] }> · keys: `address`, `code`, `decimal`, `failed`, `failures`, `plan`, `symbol` | none | `String`, `all`, `allSettled`, `decimalsOf`, `find`, `get`, `getCode`, `getPool`, `map`, `planChainPaths`, `push`, `reservesList`, `set`, `slice`, `symbolOf`, `tokenMap`, `wantedHops` | yes |
+}` | Promise<{ plan: ChainPathsResult; failures: TokenFailure[] }> · keys: `address`, `code`, `decimal`, `failed`, `failures`, `hop`, `liquidity`, `plan`, `pool`, `symbol` | none | `String`, `all`, `allSettled`, `decimalsOf`, `find`, `get`, `getCode`, `getPool`, `liquidityOf`, `map`, `planChainPaths`, `push`, `reservesList`, `set`, `slice`, `symbolOf`, `toLowerCase`, `tokenMap`, `wantedHops` | yes |
 
 ## `src/chain.ts`
 
@@ -637,7 +637,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `eyesFailedRow` | 261 | `input: {
+| `eyesFailedRow` | 264 | `input: {
   chain: EyesChain;
   chainId: number | string;
   route: string;
@@ -648,18 +648,18 @@
   readAtLosAngeles: string;
   source: string;
 }` | EyesRow (partial) · keys: `chain`, `chainId`, `readAtLosAngeles`, `readAtUtc`, `reason`, `route`, `sizeProbed`, `source`, `status`, `verdict` | none | `startsWith` | yes |
-| `eyesRowsFromArbitrage` | 317 | `chain: EyesChain`, `chainId: number | string`, `pair: ArbPair`, `scan: ArbPairScanResult`, `sizeUsd: number` | EyesRow[] (partial) | none | `eyesFailedRow`, `isFinite`, `push` | yes |
-| `eyesRowFromSolana` | 396 | `scan: SolanaScanResult` | EyesRow (partial) · keys: `block`, `chain`, `chainId`, `flashFeeNote`, `flashFeeUsd`, `floorUsd`, `gapUsd`, `gasUsd`, `l1FeeNote`, `l1FeeUsd`, `netUsd`, `readAtLosAngeles`, `readAtUtc`, `route`, `sizeProbed`, `slippageUsd`, `source`, `status`, `swapFeeNote`, `swapFeeUsd`, `verdict` | none | `Number`, `eyesFailedRow`, `toFixed` | yes |
-| `rankEyesRows` | 441 | `rows: readonly EyesRow[]` | EyesRow[] (partial) | none | `group`, `localeCompare`, `rank`, `sort` | yes |
-| `formatEyesTable` | 469 | `rows: readonly EyesRow[]` | string (partial) | none | `String`, `filter`, `fmtUsd`, `forEach`, `join`, `push`, `rankEyesRows` | yes |
-| `eyesExitCode` | 514 | `rows: readonly EyesRow[]` | number (partial) | none | `some` | yes |
-| `eyesRowsAfterSecondHostRetry` | 549 | `input: {
+| `eyesRowsFromArbitrage` | 320 | `chain: EyesChain`, `chainId: number | string`, `pair: ArbPair`, `scan: ArbPairScanResult`, `sizeUsd: number` | EyesRow[] (partial) | none | `eyesFailedRow`, `isFinite`, `push` | yes |
+| `eyesRowFromSolana` | 399 | `scan: SolanaScanResult` | EyesRow (partial) · keys: `block`, `chain`, `chainId`, `flashFeeNote`, `flashFeeUsd`, `floorUsd`, `gapUsd`, `gasUsd`, `l1FeeNote`, `l1FeeUsd`, `netUsd`, `readAtLosAngeles`, `readAtUtc`, `route`, `sizeProbed`, `slippageUsd`, `source`, `status`, `swapFeeNote`, `swapFeeUsd`, `verdict` | none | `Number`, `eyesFailedRow`, `toFixed` | yes |
+| `rankEyesRows` | 444 | `rows: readonly EyesRow[]` | EyesRow[] (partial) | none | `group`, `localeCompare`, `rank`, `sort` | yes |
+| `formatEyesTable` | 472 | `rows: readonly EyesRow[]` | string (partial) | none | `String`, `filter`, `fmtUsd`, `forEach`, `join`, `push`, `rankEyesRows` | yes |
+| `eyesExitCode` | 517 | `rows: readonly EyesRow[]` | number (partial) | none | `some` | yes |
+| `eyesRowsAfterSecondHostRetry` | 552 | `input: {
   primaryHost: string;
   secondHost: string;
   firstRows: readonly EyesRow[];
   runSecond: () => Promise<EyesRow[]>;
 }` | Promise<EyesRow[]> (partial) | none | `eyesFailedRow`, `find`, `firstLine`, `map`, `replace`, `runSecond`, `some` | yes |
-| `runEyesScan` | 592 | `input: EyesScanInput` | Promise<EyesReport> (partial) · keys: `exitCode`, `ranked`, `readAtLosAngeles`, `readAtUtc`, `readOnly`, `rows`, `status` | none | `Number`, `chainNameOf`, `dualTime`, `eyesExitCode`, `eyesFailedRow`, `eyesSkippedRow`, `firstLine`, `map`, `now`, `push`, `rankEyesRows`, `scanPair`, `scanSolana`, `trim` | yes |
+| `runEyesScan` | 595 | `input: EyesScanInput` | Promise<EyesReport> (partial) · keys: `exitCode`, `ranked`, `readAtLosAngeles`, `readAtUtc`, `readOnly`, `rows`, `status` | none | `Number`, `chainNameOf`, `dualTime`, `eyesExitCode`, `eyesFailedRow`, `eyesSkippedRow`, `firstLine`, `map`, `now`, `push`, `rankEyesRows`, `scanPair`, `scanSolana`, `trim` | yes |
 
 ## `src/fatal.ts`
 
@@ -711,13 +711,13 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `pathHash` | 38 | `bytes: Hex` | Hex (partial) | none | `keccak256` | yes |
-| `decodePathEnds` | 49 | `bytes: Hex` | { tokenIn: Address; tokenOut: Address; fee: number } \| undefined (partial) · keys: `fee`, `tokenIn`, `tokenOut` | none | `parseInt`, `slice` | yes |
-| `decodePathHops` | 68 | `bytes: Hex` | { tokenIn: Address; tokenOut: Address; fee: number }[] \| undefined (partial) | none | `parseInt`, `push`, `slice` | yes |
-| `selectWeethPoolPath` | 215 | `input: WeethSelectorInput` | WeethSelectorDecision · keys: `choice`, `reason` | none | `isFinite`, `toFixed` | yes |
-| `activeSwapPathLabels` | 238 | `input: { deeperPoolEnabled: boolean }` | { label: string }[] (partial) | none | `filter`, `map` | yes |
-| `encodePath` | 399 | `tokens: Address[]`, `fees: number[]` | Hex (partial) | none | `concat`, `forEach`, `numberToHex`, `push` | yes |
-| `swapPathFor` | 419 | `client: KeeperClient`, `cfg: Config`, `tokenIn: Address`, `tokenOut: Address`, `allowlist: PathAllowlist` (optional) | Promise<Hex> (partial) | none | `bestPool`, `encodePath`, `get`, `join`, `now`, `resolve`, `set`, `toLowerCase` | yes |
+| `pathHash` | 39 | `bytes: Hex` | Hex (partial) | none | `keccak256` | yes |
+| `decodePathEnds` | 50 | `bytes: Hex` | { tokenIn: Address; tokenOut: Address; fee: number } \| undefined (partial) · keys: `fee`, `tokenIn`, `tokenOut` | none | `parseInt`, `slice` | yes |
+| `decodePathHops` | 69 | `bytes: Hex` | { tokenIn: Address; tokenOut: Address; fee: number }[] \| undefined (partial) | none | `parseInt`, `push`, `slice` | yes |
+| `selectWeethPoolPath` | 216 | `input: WeethSelectorInput` | WeethSelectorDecision · keys: `choice`, `reason` | none | `isFinite`, `toFixed` | yes |
+| `activeSwapPathLabels` | 239 | `input: { deeperPoolEnabled: boolean }` | { label: string }[] (partial) | none | `filter`, `map` | yes |
+| `encodePath` | 407 | `tokens: Address[]`, `fees: number[]` | Hex (partial) | none | `concat`, `forEach`, `numberToHex`, `push` | yes |
+| `swapPathFor` | 427 | `client: SwapPathClient`, `cfg: SwapPathConfig`, `tokenIn: Address`, `tokenOut: Address`, `allowlist: PathAllowlist` (optional) | Promise<Hex> (partial) | none | `bestPool`, `encodePath`, `get`, `join`, `now`, `refuseZeroLiquidityPath`, `resolve`, `set`, `toLowerCase` | yes |
 
 ## `src/funding.ts`
 
@@ -932,7 +932,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `runKeeper` | 286 | `cfg: Config`, `client: KeeperClient`, `wallet: KeeperWallet | undefined`, `opts: RunOptions` | Promise<void> (partial) · keys: `aToken`, `accountsReadAt`, `attempt`, `extraGasWei`, `failed`, `found`, `hash`, `id`, `netReadAt`, `observed`, `spendGasUsd`, `stableDebt`, `usageAsCollateral`, `variableDebt` | `sendRawTransaction` | `BigInt`, `Number`, `String`, `abs`, `accountData`, `accountDataBatch`, `accountHealthContext`, `act`, `actOn`, `active`, `activeSwapPathLabels`, `add`, `alertChannelCount`, `alertConfigFromEnv`, `all`, `appendAudit`, `appendLedger`, `appendTrade`, `armNext`, `armedPathAllowed`, `armedStillValid`, `assess`, `attempt`, `attemptOutcome`, `authorizedLiquidation`, `baseFeeWei`, `beat`, `bidFor`, `blind`, `brainHeartbeatFromEnv`, `broadcast`, `buildAttemptContext`, `buildDependencies`, `buildKeeperMessage`, `buildWatchlistWebhookEntries`, `bundleBid`, `bundleBody`, `bundleCostWei`, `bundleGas`, `bundleWindow`, `call`, `catch`, `chainEntry`, `charge`, `checkCaps`, `chooseReplayChain`, `claim`, `collect`, `collectShelfFromHistory`, `computeFeeBid`, `confirm`, `contestTip`, `createInstructionHandler`, `createKeeperWebhook`, `custodyAccount`, `debug`, `delete`, `deliverCloseApproachAlerts`, `describe`, `desiredTipWei`, `directionKey`, `discard`, `doubleEntry`, `dualTime`, `emit`, `entries`, `error`, `escalatedShareBps`, `estimateGas`, `ethUsd`, `ethUsd8`, `evaluate`, `expire`, `expireStaleBids`, `fileAttemptLedger`, `fileFeeLedger`, `fileRefusedAttempt`, `filter`, `finally`, `findPayout`, `floorDisagreement`, `forget`, `freshPrices`, `freshness`, `fromList`, `fundingMode`, `gasPrice`, `gasUsd`, `get`, `getBalance`, `getBlock`, `getBlockNumber`, `getChainId`, `getCode`, `getFeeHistory`, `getTransactionCount`, `guardedSubmit`, `gweiToWei`, `has`, `head`, `heartbeatPath`, `holder`, `hook`, `hookSendRefusal`, `hotBlock`, `hotPass`, `hotRoute`, `hubFromEnv`, `includes`, `info`, `instructionPathsFromEnv`, `isFinite`, `isOurFault`, `isSanctioned`, `job`, `join`, `keeperPreSendReads`, `keeperVersion`, `kickArm`, `kickSweep`, `killSwitchEngaged`, `landingVerdict`, `liquidateData`, `liquidateParams`, `live`, `liveProfitFloorRefusal`, `load`, `loadAlertGuard`, `loadDirections`, `loadPathCache`, `loadPolicy`, `loadSanctions`, `loadState`, `loadWatchlistFile`, `map`, `mapLimit`, `markQuote`, `max`, `min`, `minProfitUnits`, `missingWebhookWarning`, `multicall`, `note`, `notify`, `notifyKeeper`, `now`, `observe`, `observePrices`, `observedWei`, `onHealthReady`, `onHookRefusal`, `onPrices`, `onRefusal`, `parse`, `payeeAddress`, `paymentTx`, `payoutOutcome`, `persistAttempt`, `persistSuccessAttempt`, `policyDigest`, `poll`, `pollPrices`, `post`, `postBundleRelay`, `preSendPreflight`, `preSendPreparedGuard`, `predictFromWatch`, `predictionScoresByAddress`, `priceSocketFor`, `prices`, `propose`, `prune`, `pruneDirections`, `punishOrForgive`, `push`, `pushLive`, `readAuditText`, `readChainPaths`, `readContract`, `readFileSync`, `readL1FeeUsd`, `readProfitFloor`, `readRollData`, `readSwapPause`, `readTokenSymbol`, `recordDirection`, `recordFailure`, `recordRaceLoss`, `recordReplayStop`, `recordSend`, `recordSuccess`, `reduce`, `refresh`, `refreshShelf`, `refuseOversized`, `release`, `remember`, `remove`, `replayFloor`, `replayPass`, `replayStopReasonFromGate`, `replayStopReasonFromRefusal`, `replayStopReasonFromVerdict`, `replayVerdict`, `reportWatchFailure`, `requiredNetProfitUsd`, `reserveInventory`, `reserves`, `reset`, `resolve`, `resolveFeeRecipient`, `reverted`, `round`, `routeKey`, `sanctionsDigest`, `saveAlertGuard`, `saveDirections`, `savePathCache`, `saveState`, `screen`, `section`, `seed`, `send`, `sendAlert`, `sendAndCharge`, `sendBundle`, `sendFromHook`, `sendRawTransaction`, `serializedWatch`, `set`, `setDirectionSource`, `setPathAllowlist`, `setProfitFloor`, `settle`, `shelfBidWei`, `shouldLog`, `signLiquidation`, `signTransaction`, `sleep`, `slice`, `some`, `sort`, `split`, `start`, `stop`, `stopped`, `submitBundle`, `success`, `swapDeadline`, `swapPathCacheFile`, `swapPathFor`, `swapsPaused`, `sweep`, `targetWei`, `test`, `then`, `tierForHealth`, `toFixed`, `toISOString`, `toLowerCase`, `toString`, `toUsd8Int`, `trim`, `unallowedRefusal`, `usd`, `values`, `verifyPayout`, `wait`, `waitForTransactionReceipt`, `wake`, `warn`, `warnHealth`, `watchNow`, `watchStatus`, `watchlistChainRefusal`, `webhookConfigFromEnv`, `weiToGwei`, `withHub`, `write`, `writeAttempt`, `writeAttemptFeeLedger`, `writeHeartbeat`, `writeSendFeeLedger`, `writeWatchReport` | yes |
+| `runKeeper` | 287 | `cfg: Config`, `client: KeeperClient`, `wallet: KeeperWallet | undefined`, `opts: RunOptions` | Promise<void> (partial) · keys: `aToken`, `accountsReadAt`, `attempt`, `extraGasWei`, `failed`, `found`, `hash`, `id`, `netReadAt`, `observed`, `spendGasUsd`, `stableDebt`, `usageAsCollateral`, `variableDebt` | `sendRawTransaction` | `BigInt`, `Number`, `String`, `abs`, `accountData`, `accountDataBatch`, `accountHealthContext`, `act`, `actOn`, `active`, `activeSwapPathLabels`, `add`, `alertChannelCount`, `alertConfigFromEnv`, `all`, `appendAudit`, `appendLedger`, `appendTrade`, `armNext`, `armedPathAllowed`, `armedStillValid`, `assess`, `attempt`, `attemptOutcome`, `authorizedLiquidation`, `baseFeeWei`, `beat`, `bidFor`, `blind`, `brainHeartbeatFromEnv`, `broadcast`, `buildAttemptContext`, `buildDependencies`, `buildKeeperMessage`, `buildWatchlistWebhookEntries`, `bundleBid`, `bundleBody`, `bundleCostWei`, `bundleGas`, `bundleWindow`, `call`, `catch`, `chainEntry`, `charge`, `checkCaps`, `chooseReplayChain`, `claim`, `collect`, `collectShelfFromHistory`, `computeFeeBid`, `confirm`, `contestTip`, `createInstructionHandler`, `createKeeperWebhook`, `custodyAccount`, `debug`, `delete`, `deliverCloseApproachAlerts`, `describe`, `desiredTipWei`, `directionKey`, `discard`, `doubleEntry`, `dualTime`, `emit`, `entries`, `error`, `escalatedShareBps`, `estimateGas`, `ethUsd`, `ethUsd8`, `evaluate`, `expire`, `expireStaleBids`, `fileAttemptLedger`, `fileFeeLedger`, `fileRefusedAttempt`, `filter`, `finally`, `findPayout`, `floorDisagreement`, `forget`, `freshPrices`, `freshness`, `fromList`, `fundingMode`, `gasPrice`, `gasUsd`, `get`, `getBalance`, `getBlock`, `getBlockNumber`, `getChainId`, `getCode`, `getFeeHistory`, `getTransactionCount`, `guardedSubmit`, `gweiToWei`, `has`, `head`, `heartbeatPath`, `holder`, `hook`, `hookSendRefusal`, `hotBlock`, `hotPass`, `hotRoute`, `hubFromEnv`, `includes`, `info`, `instructionPathsFromEnv`, `isFinite`, `isOurFault`, `isSanctioned`, `job`, `join`, `keeperPreSendReads`, `keeperVersion`, `kickArm`, `kickSweep`, `killSwitchEngaged`, `landingVerdict`, `liquidateData`, `liquidateParams`, `live`, `liveProfitFloorRefusal`, `load`, `loadAlertGuard`, `loadDirections`, `loadPathCache`, `loadPolicy`, `loadSanctions`, `loadState`, `loadWatchlistFile`, `map`, `mapLimit`, `markQuote`, `max`, `min`, `minProfitUnits`, `missingWebhookWarning`, `multicall`, `note`, `notify`, `notifyKeeper`, `now`, `observe`, `observePrices`, `observedWei`, `onHealthReady`, `onHookRefusal`, `onPrices`, `onRefusal`, `parse`, `payeeAddress`, `paymentTx`, `payoutOutcome`, `persistAttempt`, `persistSuccessAttempt`, `policyDigest`, `poll`, `pollPrices`, `post`, `postBundleRelay`, `preSendPreflight`, `preSendPreparedGuard`, `predictFromWatch`, `predictionScoresByAddress`, `priceSocketFor`, `prices`, `propose`, `prune`, `pruneDirections`, `punishOrForgive`, `push`, `pushLive`, `readAuditText`, `readChainPaths`, `readContract`, `readFileSync`, `readL1FeeUsd`, `readPoolLiquidity`, `readProfitFloor`, `readRollData`, `readSwapPause`, `readTokenSymbol`, `recordDirection`, `recordFailure`, `recordRaceLoss`, `recordReplayStop`, `recordSend`, `recordSuccess`, `reduce`, `refresh`, `refreshShelf`, `refuseOversized`, `release`, `remember`, `remove`, `replayFloor`, `replayPass`, `replayStopReasonFromGate`, `replayStopReasonFromRefusal`, `replayStopReasonFromVerdict`, `replayVerdict`, `reportWatchFailure`, `requiredNetProfitUsd`, `reserveInventory`, `reserves`, `reset`, `resolve`, `resolveFeeRecipient`, `reverted`, `round`, `routeKey`, `sanctionsDigest`, `saveAlertGuard`, `saveDirections`, `savePathCache`, `saveState`, `screen`, `section`, `seed`, `send`, `sendAlert`, `sendAndCharge`, `sendBundle`, `sendFromHook`, `sendRawTransaction`, `serializedWatch`, `set`, `setDirectionSource`, `setPathAllowlist`, `setProfitFloor`, `settle`, `shelfBidWei`, `shouldLog`, `signLiquidation`, `signTransaction`, `sleep`, `slice`, `some`, `sort`, `split`, `start`, `stop`, `stopped`, `submitBundle`, `success`, `swapDeadline`, `swapPathCacheFile`, `swapPathFor`, `swapsPaused`, `sweep`, `targetWei`, `test`, `then`, `tierForHealth`, `toFixed`, `toISOString`, `toLowerCase`, `toString`, `toUsd8Int`, `trim`, `unallowedRefusal`, `usd`, `values`, `verifyPayout`, `wait`, `waitForTransactionReceipt`, `wake`, `warn`, `warnHealth`, `watchNow`, `watchStatus`, `watchlistChainRefusal`, `webhookConfigFromEnv`, `weiToGwei`, `withHub`, `write`, `writeAttempt`, `writeAttemptFeeLedger`, `writeHeartbeat`, `writeSendFeeLedger`, `writeWatchReport` | yes |
 
 ## `src/l1-fee.ts`
 
@@ -1343,6 +1343,30 @@
 | `divergenceBps` | 196 | `a: number`, `b: number` | number (partial) | none | `abs`, `log`, `round` | yes |
 | `referencePool` | 205 | `pools: readonly PoolStats[]` | PoolStats \| undefined (partial) | none | none | yes |
 | `poolDivergence` | 214 | `pool: PoolStats`, `samePair: readonly PoolStats[]` | number \| undefined (partial) | none | `divergenceBps`, `referencePool` | yes |
+
+## `src/pool-liquidity.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `zeroLiquidityRefusal` | 28 | `input: {
+  pool: string;
+  liquidity: bigint;
+  block: bigint | string;
+  label?: string;
+}` | string \| undefined (partial) | none | `String` | yes |
+| `liquidityReadFailureRefusal` | 43 | `input: {
+  pool: string;
+  block: bigint | string;
+  label?: string;
+  reason: string;
+}` | string (partial) | none | `String` | yes |
+| `readPoolLiquidity` | 57 | `input: {
+  client: PoolLiquidityClient;
+  pool: Address;
+  blockNumber: bigint;
+  label?: string;
+}` | Promise<PoolLiquidityRead> · keys: `block`, `liquidity`, `ok`, `pool`, `reason` | none | `String`, `liquidityReadFailureRefusal`, `readContract`, `split` | yes |
+| `blockedPoolFor` | 139 | `pool: string`, `chainId: number` | BlockedPoolRecord \| undefined (partial) | none | `find`, `toLowerCase` | yes |
 
 ## `src/posture.ts`
 
