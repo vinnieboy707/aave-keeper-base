@@ -3033,6 +3033,27 @@
       "proof": "Live comment read-back at 2026-12-23T10:04:57Z / 2026-12-23 02:04:57 PST: obj_description(pg_class) and pg_description agree for public.chain_trade_intents, public.council_superseded and public.milestone_rotate_2026_12_12; each names chain base and writer ad-hoc SQL only; desc_rows=1 per table. completed_stages rows 1535-1540 inserted and read back; queue rows g-tbl-chain_trade_intents-writer-a/b, g-tbl-council_superseded-writer-a/b and g-tbl-milestone_rotate_2026_12_12-writer-a/b are done at revision 7 with value, source, read_utc and read_pt; queue counts done 1358, next 1, queued 27, total 1386."
     },
     {
+      "id": "m310-audit-m307-close-approach-and-m309-table-co",
+      "title": "m310: audit m307 close-approach and m309 table comments and pin both with one guard",
+      "state": "done",
+      "opened": "2026-12-23T10:17:33Z",
+      "next": "None; m310 is complete.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T10:17:41Z",
+          "note": "freebuff: Claimed m310: audit the two newest commits (m307 close-approach ladder, m309 table-writer comments) against docs and live state, then add one guard pinning both."
+        },
+        {
+          "at": "2026-12-23T11:39:17Z",
+          "note": "freebuff: Closed m310 with proof: commit c4139d0 added tests/audit-m307-m309.test.ts and the m309 audit status row; red then green proofs are recorded in docs/TEST-RED-PROOFS.md."
+        }
+      ],
+      "closed": "2026-12-23T11:39:17Z",
+      "proof": "commit c4139d0; tests/audit-m307-m309.test.ts pins the 16 close-approach thresholds and raw words, the 0.0001 reset margin, the 97-account chain-1 watchlist, the three exact live m309 table comments, the m308 status row, the repo reader and write-refusal facts, and no code writer; red then green proofs recorded in docs/TEST-RED-PROOFS.md"
+    },
+    {
       "id": "m309-audit-status-row-for-contract-connections-r",
       "title": "m309 audit status row for contract connections report",
       "state": "done",
@@ -3897,25 +3918,26 @@
       }
     },
     {
-      "id": "m310-audit-m307-close-approach-and-m309-table-co",
-      "title": "m310: audit m307 close-approach and m309 table comments and pin both with one guard",
+      "id": "m312-audit-c4139d0-aa441c1-and-475d445-deploy-ga",
+      "title": "m312 audit c4139d0 aa441c1 and 475d445 deploy gate",
       "state": "open",
-      "opened": "2026-12-23T10:17:33Z",
-      "next": "Add the guard test, prove it red then green, record the proof and run test, lint and verify.",
+      "opened": "2026-12-23T11:47:24Z",
+      "next": "Finish the audit fixes, prove each fault red then green, record the proofs, run test, lint and verify, then commit and push.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
-          "at": "2026-12-23T10:17:41Z",
-          "note": "freebuff: Claimed m310: audit the two newest commits (m307 close-approach ladder, m309 table-writer comments) against docs and live state, then add one guard pinning both."
+          "at": "2026-12-23T11:47:34Z",
+          "note": "freebuff: Claimed m312: audit c4139d0 (m307/m309 pin guard), aa441c1 (its OPEN-WORK claim) and 475d445 (deploy gate fail-closed work), fix real faults with red then green proofs, then run test, lint and verify."
         }
       ],
+      "estimateMin": 45,
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-23T10:17:41Z",
-        "expires": "2026-12-23T14:17:41Z"
+        "at": "2026-12-23T11:47:34Z",
+        "expires": "2026-12-23T15:47:35Z"
       }
     }
   ]
