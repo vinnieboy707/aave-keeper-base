@@ -20,6 +20,46 @@
       "proof": "audit --all lists 0 findings in .agents/test/handoff.test.mjs; node --test .agents/test/handoff.test.mjs 16/16"
     },
     {
+      "id": "ready-r-sec-5-read-the-ntfy-server-topic-and-tok",
+      "title": "Ready: R-SEC-5 Read the ntfy server, topic and token from env, fail closed",
+      "state": "done",
+      "opened": "2026-12-19T04:35:01Z",
+      "next": "write the failing tests for R-SEC-5, R-COR-1 and R-COR-9",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [
+        {
+          "at": "2026-12-19T04:44:35Z",
+          "note": "claude: chore: claim R-SEC-5, R-COR-1 and R-COR-9"
+        },
+        {
+          "at": "2026-12-19T04:58:03Z",
+          "note": "claude: fix: ntfy alert channel read from ALERT_NTFY_URL/TOPIC/TOKEN on each host, no default topic, half-set refused by name, topic masked in checks"
+        }
+      ],
+      "estimateMin": 90,
+      "closed": "2026-12-19T04:58:03Z",
+      "proof": "2026-12-19T04:58Z: no topic in src or scripts; docs keep it only in two byte-checked outside copies, moved to R-SEC-6 with the Supabase function"
+    },
+    {
+      "id": "ready-r-cor-1-remove-the-equivalent-relay-mutant",
+      "title": "Ready: R-COR-1 Remove the equivalent relay mutant at keeper-webhook.js:206",
+      "state": "done",
+      "opened": "2026-12-19T04:35:02Z",
+      "next": "verify: final-pass x --agent claude --dry --only tests shows the relay row passing. First step: replace env && env.RELAY ? env.RELAY : null with env.RELAY ?? null (env is proven present at line 192); this closes final-pass-relay-suite-catches-2-of-3-mutants, whose suggested test cannot kill it (READINESS.md R-COR-1)",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [
+        {
+          "at": "2026-12-19T04:50:28Z",
+          "note": "claude: fix: relay KV binding decided in one check (env.RELAY after the env 503), six tests pin env, KV, token, deps and pushPhone"
+        }
+      ],
+      "estimateMin": 20,
+      "closed": "2026-12-19T04:50:28Z",
+      "proof": "2026-12-19T04:51Z: line-206 mutant site removed; all 65 automatic relay mutants 51 killed (14 remaining listed in READINESS as follow-up)"
+    },
+    {
       "id": "m148-etherscan-source-verification-input-for-mai",
       "title": "m148: Etherscan source verification input for mainnet FlashLiquidator",
       "state": "done",
@@ -1700,29 +1740,6 @@
       "estimateMin": 30
     },
     {
-      "id": "ready-r-sec-5-read-the-ntfy-server-topic-and-tok",
-      "title": "Ready: R-SEC-5 Read the ntfy server, topic and token from env, fail closed",
-      "state": "open",
-      "opened": "2026-12-19T04:35:01Z",
-      "next": "write the failing tests for R-SEC-5, R-COR-1 and R-COR-9",
-      "route": "not started",
-      "owner": "claude",
-      "progress": [
-        {
-          "at": "2026-12-19T04:44:35Z",
-          "note": "claude: chore: claim R-SEC-5, R-COR-1 and R-COR-9"
-        }
-      ],
-      "estimateMin": 90,
-      "claim": {
-        "agent": "claude",
-        "device": "claude-cloud",
-        "branch": "claude/ready-fixes-1",
-        "at": "2026-12-19T04:44:35Z",
-        "expires": "2026-12-19T08:44:35Z"
-      }
-    },
-    {
       "id": "ready-chenzo-r-sec-6-create-a-protected-ntfy-top",
       "title": "Ready (Chenzo): R-SEC-6 Create a protected ntfy topic with an access token on each host",
       "state": "open",
@@ -1776,24 +1793,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 5
-    },
-    {
-      "id": "ready-r-cor-1-remove-the-equivalent-relay-mutant",
-      "title": "Ready: R-COR-1 Remove the equivalent relay mutant at keeper-webhook.js:206",
-      "state": "open",
-      "opened": "2026-12-19T04:35:02Z",
-      "next": "verify: final-pass x --agent claude --dry --only tests shows the relay row passing. First step: replace env && env.RELAY ? env.RELAY : null with env.RELAY ?? null (env is proven present at line 192); this closes final-pass-relay-suite-catches-2-of-3-mutants, whose suggested test cannot kill it (READINESS.md R-COR-1)",
-      "route": "not started",
-      "owner": "claude",
-      "progress": [],
-      "estimateMin": 20,
-      "claim": {
-        "agent": "claude",
-        "device": "claude-cloud",
-        "branch": "claude/ready-fixes-1",
-        "at": "2026-12-19T04:44:30Z",
-        "expires": "2026-12-19T08:44:30Z"
-      }
     },
     {
       "id": "ready-r-cor-2-run-the-foundry-suites-and-record-",
@@ -1886,14 +1885,7 @@
           "note": "claude: fix: minProfitBps comments say basis points of the debt covered, as _profitFloor computes; test pins comment and formula"
         }
       ],
-      "estimateMin": 30,
-      "claim": {
-        "agent": "claude",
-        "device": "claude-cloud",
-        "branch": "claude/ready-fixes-1",
-        "at": "2026-12-19T04:50:57Z",
-        "expires": "2026-12-19T08:50:57Z"
-      }
+      "estimateMin": 30
     },
     {
       "id": "ready-r-cor-10-run-the-full-unit-final-pass-once",
@@ -2216,6 +2208,28 @@
         "branch": "freebuff/5a81bbb1ee2aebaff7c0a30b",
         "at": "2026-12-21T11:26:41Z",
         "expires": "2026-12-21T15:26:41Z"
+      }
+    },
+    {
+      "id": "rebase-pr-6-onto-main-and-resolve-the-7-conflict",
+      "title": "Rebase PR #6 onto main and resolve the 7 conflicts",
+      "state": "open",
+      "opened": "2026-12-23T08:40:35Z",
+      "next": "Run full npm run verify on the rebased branch and push claude/ready-fixes-1.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T08:47:49Z",
+          "note": "freebuff: Rebased PR #6 onto main 92214c5, resolved the 7 conflicts, reapplied the PR work-item updates to OPEN-WORK, ran the sync generators, aligned the R-COR-1 test and comment with RELAY_KEEPER_TOKEN, removed the old public ntfy topic from six main docs for R-SEC-5, and fixed the inventory doc line that failed check:contract-address."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "claude/ready-fixes-1",
+        "at": "2026-12-23T08:47:49Z",
+        "expires": "2026-12-23T12:47:49Z"
       }
     }
   ]

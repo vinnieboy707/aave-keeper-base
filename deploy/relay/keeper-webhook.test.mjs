@@ -237,7 +237,7 @@ test('a relay with no environment at all answers 503 and never throws', async ()
     now: fixedNow,
   });
   assert.equal(res.status, 503);
-  assert.match((await res.json()).error, /RELAY_TOKEN is not set/);
+  assert.match((await res.json()).error, /RELAY_KEEPER_TOKEN is not set/);
   assert.equal(phone.calls.length, 0);
 });
 

@@ -137,7 +137,7 @@ Never paste a token into `.agents/mcp.json`, a chat or a commit.
 | --- | --- | --- | --- |
 | Honeycomb mindstate MCP | No | Its server runs on vdizzle, port 8080, but its public tunnel URL is not recorded in this repository. `docs/skills/CLOUD-RESOURCES.md:42-45` says the tunnel URL is kept in the assistant folder and must not be copied into a file. | Chenzo adds it to his private home file `~/.agents/mcp.json` (trusted, outside this repository) as a server with `"type": "http"` and the tunnel URL from the assistant folder. Until then the CLI does not see it. |
 | Honeycomb relay | No | `https://honeycomb-relay.chronos707.workers.dev/keeper` is a keeper webhook route (`docs/WEBHOOKS.md:14`), not an MCP JSON-RPC server. It is already wired in the keeper through `KEEPER_WEBHOOK_URL` and `KEEPER_WEBHOOK_TOKEN` (`docs/WEBHOOKS.md:31-46`). | Set the webhook token pair in the keeper secret file (`docs/TERMUX.md`). No CLI entry is needed. |
-| ntfy | No | `https://ntfy.sh` with topic `chenzo-keeper-7f3a91bd` (`cloud-brain/wrangler.toml:13-14`, `docs/WEBHOOKS.md:20`) is a push notification service, not an MCP server. The keeper, relay and Cloud Brain already send alerts there. | Nothing. It needs no key. |
+| ntfy | No | `https://ntfy.sh` with the host topic (`ALERT_NTFY_TOPIC`; `cloud-brain/wrangler.toml:13-14`, `docs/WEBHOOKS.md:20`) is a push notification service, not an MCP server. The keeper, relay and Cloud Brain already send alerts there. | Nothing. It needs no key. |
 
 If you want mindstate reachable from the CLI, the private home file can look
 like this. Put the real tunnel URL in place of the description; do not commit
@@ -343,7 +343,7 @@ cd "$HOME/aave-keeper-base" && freebuff login
 | Cloud Brain MCP (`honeycomb-cloud-brain`) | No. GET `/api/status` and GET `/mcp` returned HTTP 404 at 17:28:07 PST. | Run `cloud-brain/schema/brain_memory.sql` once in Supabase project `cgahfflzotplqsanetbb`; save `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACC_ID`, `BRAIN_TOKEN`, `GEMINI_API_KEY`, `GITHUB_TOKEN`, `SUPABASE_SERVICE_ROLE_KEY` and a watch source (`WATCH_SOURCE_URL` or `WATCH_ACCOUNTS`) in the block recovery project secrets; run `npm run brain:preflight`, then `npm run brain:deploy`, then export `BRAIN_TOKEN` in the shell before `freebuff --trust-agents`. Exact steps: `cloud-brain/DEPLOY.md`. |
 | Honeycomb mindstate MCP | Server on vdizzle port 8080, per `docs/skills/CLOUD-RESOURCES.md:42-45`. Its public tunnel URL is not recorded in this repository. | Put the public tunnel URL from the assistant folder into the private home file `~/.agents/mcp.json` as shown above. That one step supplies the missing URL. The value is not committed. |
 | Honeycomb relay webhook | Yes. GET `/keeper` without a token returned HTTP 401 at 17:28:07 PST, which is the documented refusal. | For keeper alerts, set `KEEPER_WEBHOOK_URL` and `KEEPER_WEBHOOK_TOKEN`; the token value is the relay `KEEPER_TOKEN` secret, held in Cloudflare, never in a file or chat. Not an MCP server. |
-| ntfy alerts | Service reachable at `https://ntfy.sh`; no key is used. The topic is `chenzo-keeper-7f3a91bd`. | Nothing for the CLI. Phone alerts arrive when the keeper or Cloud Brain sends them to that topic. |
+| ntfy alerts | Service reachable at `https://ntfy.sh`; no key is used. The topic is set in the host env as `ALERT_NTFY_TOPIC`. | Nothing for the CLI. Phone alerts arrive when the keeper or Cloud Brain sends them to that topic. |
 
 ## The guard test
 

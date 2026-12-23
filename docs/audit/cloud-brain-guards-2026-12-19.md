@@ -40,7 +40,7 @@ target exists in `src/`.
 | Supabase REST read | GET `${SUPABASE_URL}/rest/v1/{table}?select=*&limit={limit}` | `src/memory.ts:169` via `src/watch.ts:251` | `read_money_status` tool and every `tick` | `apikey` and `Authorization: Bearer` headers | 2026-12-19 03:52 PST |
 | Watch snapshot URL | GET `WATCH_SOURCE_URL` | `src/watch.ts:142` | `tick` / `foresight_tick` | none | 2026-12-19 03:52 PST |
 | Ethereum JSON-RPC | POST `ETH_RPC_URL` (default `https://ethereum-rpc.publicnode.com`), `eth_call` to Aave V3 Pool mainnet | `src/watch.ts:192` | `tick` / `foresight_tick` when `WATCH_ACCOUNTS` is set | none | 2026-12-19 03:52 PST |
-| ntfy | POST `${NTFY_URL}/{topic}` (default `https://ntfy.sh/chenzo-keeper-7f3a91bd`) | `src/alerts.ts:29-31` | `tick` failed read / missed profit, `send_alert` tool | none; topic is a public default in `wrangler.toml`, not a key | 2026-12-19 03:52 PST |
+| ntfy | POST `${NTFY_URL}/{topic}` (default `https://ntfy.sh/<topic>`; old public value removed under R-SEC-5) | `src/alerts.ts:29-31` | `tick` failed read / missed profit, `send_alert` tool | none; topic is a public default in `wrangler.toml`, not a key | 2026-12-19 03:52 PST |
 
 Entry points in `src/worker.ts`: `/mcp` (POST, bearer auth), `/fix-report`
 (POST, bearer auth), `/status` and `/api/status` (GET, public by design),

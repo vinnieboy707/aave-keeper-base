@@ -55,7 +55,7 @@ maximum send are `0.005` ETH (`5000000000000000` wei) at
 | Poll times | `POLL_MS=12000`, `ORACLE_POLL_MS=12000`, `SWEEP_MS=60000` | `src/phone-command.ts:24-26` |
 | Owner address | `OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` | `src/phone-command.ts:27`; `src/finish-plan.mjs:10` |
 | Operator address | `OPERATOR_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` | `src/phone-command.ts:28`; `src/finish-plan.mjs:11` |
-| Alert channel | `ALERT_NTFY_URL=https://ntfy.sh`, `ALERT_NTFY_TOPIC=chenzo-keeper-7f3a91bd` | `src/phone-command.ts:29-30`; `src/finish-plan.mjs:13-14` |
+| Alert channel | `ALERT_NTFY_URL=https://ntfy.sh`, `ALERT_NTFY_TOPIC=<host-topic>` | `src/phone-command.ts:29-30`; `src/finish-plan.mjs:13-14` |
 | Live mode switch | `DRY_RUN=false` for the live keeper | `src/phone-command.ts:127-132`; `src/phone-finish.ts:106` |
 | Relay webhook URL | `https://honeycomb-relay.chronos707.workers.dev/keeper` | `src/phone-finish.ts:48` |
 | Signer floor and target | `MIN_SIGNER_ETH=0.005`, target `5000000000000000` wei, max send `5000000000000000` wei | `src/config.ts:733`; `src/finish-plan.mjs:20-24` |

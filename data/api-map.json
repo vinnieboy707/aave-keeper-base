@@ -1627,8 +1627,8 @@
     },
     {
       "path": "src/alerts.ts",
-      "sha256": "991f57bb5e2279c273c9e7f37319aba1b625bda5dd2f7334ef099a8bf4db1ec4",
-      "lines": 455,
+      "sha256": "b3deb405f6953ce9385e818f7c0e31990e16b0d740979e4d4c9ca41dae2947c6",
+      "lines": 480,
       "imports": [
         {
           "local": "redactSecrets",
@@ -1640,7 +1640,7 @@
         {
           "module": "src/alerts.ts",
           "name": "alertChannelCount",
-          "line": 90,
+          "line": 92,
           "params": [
             {
               "name": "cfg",
@@ -1667,7 +1667,7 @@
         {
           "module": "src/alerts.ts",
           "name": "alertConfigFromEnv",
-          "line": 98,
+          "line": 105,
           "params": [
             {
               "name": "env",
@@ -1678,6 +1678,7 @@
           ],
           "returns": "AlertConfig",
           "returnKeys": [
+            "ntfyToken",
             "ntfyTopic",
             "ntfyUrl",
             "telegramChatId",
@@ -1694,6 +1695,7 @@
             "chain": []
           },
           "refusals": [
+            "ALERT_NTFY_TOKEN is set without ALERT_NTFY_URL and ALERT_NTFY_TOPIC; refusing to run with a half-configured alert channe",
             "ALERT_NTFY_URL and ALERT_NTFY_TOPIC must be set together; refusing to run with a half-configured alert channel",
             "TELEGRAM_BOT_TOKEN is set without TELEGRAM_CHAT_ID; refusing to run with a half-configured alert channel"
           ],
@@ -1710,7 +1712,7 @@
         {
           "module": "src/alerts.ts",
           "name": "redactUrl",
-          "line": 126,
+          "line": 144,
           "params": [
             {
               "name": "raw",
@@ -1735,7 +1737,7 @@
         {
           "module": "src/alerts.ts",
           "name": "isDiscordWebhook",
-          "line": 137,
+          "line": 155,
           "params": [
             {
               "name": "raw",
@@ -1762,7 +1764,7 @@
         {
           "module": "src/alerts.ts",
           "name": "sanitizeMeta",
-          "line": 156,
+          "line": 174,
           "params": [
             {
               "name": "meta",
@@ -1794,7 +1796,7 @@
         {
           "module": "src/alerts.ts",
           "name": "buildAlertText",
-          "line": 178,
+          "line": 196,
           "params": [
             {
               "name": "event",
@@ -1823,7 +1825,7 @@
         {
           "module": "src/alerts.ts",
           "name": "rankOpenAlerts",
-          "line": 205,
+          "line": 223,
           "params": [
             {
               "name": "alerts",
@@ -1850,7 +1852,7 @@
         {
           "module": "src/alerts.ts",
           "name": "sendDueAlerts",
-          "line": 319,
+          "line": 337,
           "params": [
             {
               "name": "cfg",
@@ -1887,7 +1889,7 @@
         {
           "module": "src/alerts.ts",
           "name": "sendAlert",
-          "line": 329,
+          "line": 351,
           "params": [
             {
               "name": "cfg",
@@ -1933,7 +1935,7 @@
         {
           "module": "src/alerts.ts",
           "name": "validateAlerts",
-          "line": 393,
+          "line": 418,
           "params": [
             {
               "name": "cfg",
@@ -1949,6 +1951,7 @@
             "fetch",
             "isDiscordWebhook",
             "json",
+            "maskTopic",
             "publishNtfy",
             "push",
             "redactSecrets",
@@ -17207,8 +17210,8 @@
     },
     {
       "path": "src/phone-command.ts",
-      "sha256": "b97aee4c8361fcba6ed7996980d09df18557331fdbf70c994bdbdf76b78d485f",
-      "lines": 461,
+      "sha256": "d48e6994f1c4a20db7d9f53e95fcd3055f0146fe14685a29d0a06e01334e8ed3",
+      "lines": 465,
       "imports": [
         {
           "local": "chmodSync",
@@ -17276,18 +17279,13 @@
           "from": "viem/accounts"
         },
         {
-          "local": "FINISH_ALERT_NTFY_TOPIC",
-          "imported": "FINISH_ALERT_NTFY_TOPIC",
-          "from": "./finish-plan.mjs"
-        },
-        {
-          "local": "FINISH_ALERT_NTFY_URL",
-          "imported": "FINISH_ALERT_NTFY_URL",
-          "from": "./finish-plan.mjs"
-        },
-        {
           "local": "MIN_SIGNER_ETH_DEFAULT",
           "imported": "MIN_SIGNER_ETH_DEFAULT",
+          "from": "./finish-plan.mjs"
+        },
+        {
+          "local": "mainnetAlertEnv",
+          "imported": "mainnetAlertEnv",
           "from": "./finish-plan.mjs"
         },
         {
@@ -17305,7 +17303,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "parseKeeperCommand",
-          "line": 63,
+          "line": 61,
           "params": [
             {
               "name": "argv",
@@ -17346,7 +17344,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "ownerConfigDir",
-          "line": 114,
+          "line": 112,
           "params": [
             {
               "name": "options",
@@ -17374,7 +17372,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "ownerKeystorePath",
-          "line": 122,
+          "line": 120,
           "params": [
             {
               "name": "options",
@@ -17404,7 +17402,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "keeperStartEnv",
-          "line": 127,
+          "line": 130,
           "params": [
             {
               "name": "base",
@@ -17422,7 +17420,9 @@
             "DRY_RUN"
           ],
           "complete": false,
-          "calls": [],
+          "calls": [
+            "mainnetAlertEnv"
+          ],
           "writes": {
             "files": [],
             "tables": [],
@@ -17437,7 +17437,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "signerFloorWei",
-          "line": 136,
+          "line": 140,
           "params": [
             {
               "name": "raw",
@@ -17468,7 +17468,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "parseLockPid",
-          "line": 145,
+          "line": 149,
           "params": [
             {
               "name": "text",
@@ -17498,7 +17498,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "isKeeperCommandLine",
-          "line": 151,
+          "line": 155,
           "params": [
             {
               "name": "cmdline",
@@ -17525,7 +17525,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "saveOwnerKeystore",
-          "line": 175,
+          "line": 179,
           "params": [
             {
               "name": "input",
@@ -17578,7 +17578,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "ownerCredentialPlan",
-          "line": 233,
+          "line": 237,
           "params": [
             {
               "name": "input",
@@ -17614,7 +17614,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "parseReadiness",
-          "line": 291,
+          "line": 295,
           "params": [
             {
               "name": "output",
@@ -17660,7 +17660,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "readinessRefusal",
-          "line": 354,
+          "line": 358,
           "params": [
             {
               "name": "readiness",
@@ -17690,7 +17690,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "runStartWithReadiness",
-          "line": 394,
+          "line": 398,
           "params": [
             {
               "name": "input",
@@ -17724,7 +17724,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "liveRefusal",
-          "line": 406,
+          "line": 410,
           "params": [
             {
               "name": "input",
@@ -17752,7 +17752,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "formatOperatorStatus",
-          "line": 430,
+          "line": 434,
           "params": [
             {
               "name": "input",
@@ -17781,7 +17781,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "lastLines",
-          "line": 455,
+          "line": 459,
           "params": [
             {
               "name": "text",
