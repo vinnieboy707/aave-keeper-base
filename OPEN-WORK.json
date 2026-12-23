@@ -2788,7 +2788,7 @@
       "title": "m305: make the gap clear rule strictly net > floor with a proven red/green guard test",
       "state": "done",
       "opened": "2026-12-22T18:16:12Z",
-      "next": "Update docs/GAP-WATCH.md rule text, criticality role and CHANGELOG, then run npm test, lint and verify",
+      "next": "Rebase onto newest remote head, add the CHANGELOG entry, rerun tests, lint and verify, then close with proof",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -2803,6 +2803,10 @@
         {
           "at": "2026-12-22T18:19:13Z",
           "note": "freebuff: Added named gapWatchNetClearsFloor with strict netUsd > floorUsd and made gapWatchIsClear call it; updated comments"
+        },
+        {
+          "at": "2026-12-23T09:04:02Z",
+          "note": "freebuff: Made the gap-watch test call gapWatchNetClearsFloor directly so the named rule has no dead export, and synced criticality, names, api map, MAP and the GAP-WATCH rule text to the strict > rule"
         }
       ],
       "closed": "2026-12-22T18:19:13Z",

@@ -70,9 +70,14 @@ Rewritten after every sample (written to a temporary file and renamed):
 ## 3. Clear alert and exit code
 
 A row is a clear only when it is `OK`, has `verdict: CLEARS`, was read at a
-non-empty block, has finite `netUsd` and `floorUsd`, and `netUsd >= floorUsd`.
-A `FAILED` or `SKIPPED` row can never be a clear, even if a broken input gives
-it numbers.
+non-empty block, has finite `netUsd` and `floorUsd`, and `netUsd` is strictly
+above `floorUsd`. The one comparison is the named function
+`gapWatchNetClearsFloor` (`src/gap-watch.ts:164-166`, `return netUsd > floorUsd;`
+at line 165), and `gapWatchIsClear` (`src/gap-watch.ts:168-180`, call at line
+179) uses it. The rule is strict because at equal net, after any slippage, the
+trade earns nothing. A `FAILED` or `SKIPPED` row can never be a clear, even if a
+broken input gives it numbers. Rule text checked against the source at
+`2026-12-22 10:18 AM PST`.
 
 On any clear row the monitor prints one line on stdout that starts with
 `GAP CLEARS`:
@@ -141,17 +146,21 @@ It writes the sample and `last.json` first, then exits with code 0. Rules:
    A second pick 30 seconds later waits the remaining 30 seconds and returns at
    60 seconds after the first, logs the wait line, and a pick after the window
    returns with no extra wait.
-5. `the GAP CLEARS alert fires only when net clears the floor`
-   An OK row whose verdict says `CLEARS` alerts at the floor (`netUsd` equal to
-   `floorUsd`, following the `netUsd >= floorUsd` rule) and above the floor.
-   The same row with `netUsd` below `floorUsd` is not a clear, gives a null
-   alert line, prints no `GAP CLEARS` line and leaves `last.json` state with
-   `anyRowClears: false`, `clearCount: 0` and empty `clearLines`. It is offline
-   and makes no network request.
+5. `the GAP CLEARS alert fires only when net is strictly above the floor`
+   Pins all three cases on an OK row whose verdict says `CLEARS`. Net below
+   `floorUsd` is silent. Net exactly equal to `floorUsd` is silent: the raw
+   verdict still says `CLEARS`, but `gapWatchIsClear` is false, the alert line
+   is null, no `GAP CLEARS` line prints, `last.json` state has
+   `anyRowClears: false`, `clearCount: 0` and empty `clearLines`, and the scan
+   exit code is 0. Net strictly above `floorUsd` alerts: `gapWatchIsClear` is
+   true, one `GAP CLEARS` line prints, the exit code is 0 and `last.json` state
+   has `anyRowClears: true`, `clearCount: 1` and that row as best net. It is
+   offline and makes no network request.
 
 Proofs at `2026-12-22 06:40 AM PST` for tests 1 and 2, `07:36 AM PST` for the
-backoff test, `07:41 AM PST` for the spacing test and `08:18 AM PST` for the
-net-floor alert test. Focused test command:
+backoff test, `07:41 AM PST` for the spacing test, `08:18 AM PST` for the m299
+net-floor alert test and `10:17 AM PST` for the strict net-floor test (red
+against the old `>=` code, green at `10:18 AM PST`). Focused test command:
 `node --import tsx --test --test-name-pattern "<test name>" tests/gap-watch.test.ts`.
 
 | Rule | Mutation for red copy | Red exit | Restore | Green exit |
@@ -161,6 +170,7 @@ net-floor alert test. Focused test command:
 | 429 backoff | `readyAt` changed to ignore `backedOffUntil` (backoff wait dropped, constant still 300,000) | 1 | copied source back, `cmp` 0 | 0 |
 | 60 s per-host spacing | `readyAt` changed to `backedOffUntil` (spacing dropped) | 1 | copied source back, `cmp` 0 | 0 |
 | GAP CLEARS alert net floor | `row.netUsd >= row.floorUsd` in `gapWatchIsClear` replaced with `true` (floor check bypassed) | 1 | copied source back, `cmp` 0 | 0 |
+| GAP CLEARS strict net floor | the fifth test run against the old `>=` code before the fix (`return netUsd > floorUsd;` in `gapWatchNetClearsFloor` changed to `return netUsd >= floorUsd;`) | 1 | source changed to strict `>` (no restore needed) | 0 |
 
 The focused test names were the exact names above. The first two red runs failed
 at the `FAILED` status assertion and at the clear exit-code assertion. The
@@ -170,7 +180,12 @@ not be requested again before 300 seconds have passed since the 429` (actual
 [ERR_ASSERTION]: a second request to the same host inside 60 seconds must be
 delayed until 60 seconds after the first` (actual `5030000`, expected `5060000`).
 The net-floor alert red run failed with `AssertionError [ERR_ASSERTION]: net
-below the floor must not be a clear` (`true !== false`).
+below the floor must not be a clear` (`true !== false`). The strict net-floor
+red run against the old `>=` code failed at `2026-12-22 10:17 AM PST` with
+`AssertionError [ERR_ASSERTION]: net equal to the floor must stay silent: at
+equal, after any slippage the trade earns nothing` (`true !== false`); after
+the strict comparison change the same focused test exited 0 at
+`2026-12-22 10:18 AM PST`.
 
 ## 6. Live run: 10 samples per chain on mainnet and Base
 
