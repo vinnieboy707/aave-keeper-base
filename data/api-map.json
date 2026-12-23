@@ -9408,8 +9408,8 @@
     },
     {
       "path": "src/execute.ts",
-      "sha256": "b46fd3e361517ee59d1d48a2781c99adbf2f57c4239d2df6bc309ea92858b756",
-      "lines": 520,
+      "sha256": "ac20b2c58a91ab8fa69061231addaa938da88d40a7f4bf5c2660a871ff70372d",
+      "lines": 519,
       "imports": [
         {
           "local": "encodeFunctionData",
@@ -9492,8 +9492,8 @@
           "from": "./config.js"
         },
         {
-          "local": "swapPathFor",
-          "imported": "swapPathFor",
+          "local": "sendSwapPathFor",
+          "imported": "sendSwapPathFor",
           "from": "./flash.js"
         },
         {
@@ -11190,8 +11190,8 @@
     },
     {
       "path": "src/flash.ts",
-      "sha256": "fa337ef4b3f113828b7de9b251823c5b3f5fbe5e03eff4a151bb767e0993b560",
-      "lines": 552,
+      "sha256": "0fb042d8738d544410c486f23f7b612effa4610113497468c29b32db474933a9",
+      "lines": 573,
       "imports": [
         {
           "local": "concat",
@@ -11499,6 +11499,57 @@
             "no allowed swap path ${tokenIn} -> ${tokenOut}: the contract would revert PathNotAllowed",
             "no liquid Uniswap V3 route ${tokenIn} -> ${tokenOut} at fee tiers ${cfg.swapFeeTiers.join(',')}"
           ],
+          "callers": []
+        },
+        {
+          "module": "src/flash.ts",
+          "name": "sendSwapPathFor",
+          "line": 486,
+          "params": [
+            {
+              "name": "client",
+              "type": "SwapPathClient",
+              "optional": false
+            },
+            {
+              "name": "cfg",
+              "type": "SwapPathConfig",
+              "optional": false
+            },
+            {
+              "name": "tokenIn",
+              "type": "Address",
+              "optional": false
+            },
+            {
+              "name": "tokenOut",
+              "type": "Address",
+              "optional": false
+            },
+            {
+              "name": "allowlist",
+              "type": "PathAllowlist",
+              "optional": true
+            },
+            {
+              "name": "chosen",
+              "type": "AllowedPath",
+              "optional": true
+            }
+          ],
+          "returns": "Promise<Hex>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "refuseZeroLiquidityPath",
+            "swapPathFor"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
           "callers": [
             "src/execute.ts",
             "src/keeper.ts"
@@ -15606,8 +15657,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "7b077ec8475016ada06af754c12fd8d5ca1968913d249e7bee2e6d908339051f",
-      "lines": 3935,
+      "sha256": "e4168764ec996a174042b87ea62b47f299e6602d149337a5c72713fbe12b474c",
+      "lines": 3934,
       "imports": [
         {
           "local": "readFileSync",
@@ -15755,8 +15806,8 @@
           "from": "./flash.js"
         },
         {
-          "local": "swapPathFor",
-          "imported": "swapPathFor",
+          "local": "sendSwapPathFor",
+          "imported": "sendSwapPathFor",
           "from": "./flash.js"
         },
         {
@@ -16842,6 +16893,7 @@
             "sendBundle",
             "sendFromHook",
             "sendRawTransaction",
+            "sendSwapPathFor",
             "serializedWatch",
             "set",
             "setDirectionSource",
@@ -16864,7 +16916,6 @@
             "success",
             "swapDeadline",
             "swapPathCacheFile",
-            "swapPathFor",
             "swapsPaused",
             "sweep",
             "targetWei",
