@@ -4208,6 +4208,28 @@
         "at": "2026-12-23T14:54:08Z",
         "expires": "2026-12-23T18:54:08Z"
       }
+    },
+    {
+      "id": "m322-finish-the-cut-off-mainnet-aave-history-sca",
+      "title": "m322 finish the cut-off mainnet Aave history scan with resumable checkpoints",
+      "state": "open",
+      "opened": "2026-12-23T20:45:09Z",
+      "next": "Build the resumable Borrow-log scan module, script and tests, then run it to the pinned head.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T20:45:12Z",
+          "note": "freebuff: Claimed m322 to finish the full mainnet Aave history scan with resumable chunk checkpoints."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-23T20:45:12Z",
+        "expires": "2026-12-24T00:45:12Z"
+      }
     }
   ]
 }
