@@ -3985,9 +3985,9 @@
     {
       "id": "measure-cbbtc-weth-1-pool-round-trip-at-a-fresh-",
       "title": "Measure cbBTC/WETH 1% pool round trip at a fresh block",
-      "state": "open",
+      "state": "done",
       "opened": "2026-12-23T11:55:57Z",
-      "next": "Run npm test and npm run verify to exit 0 and report the net",
+      "next": "None; the measurement and the FAILED net are recorded and the pool is guarded.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -3998,37 +3998,39 @@
         {
           "at": "2026-12-23T12:03:19Z",
           "note": "freebuff: Recorded the fresh cbBTC/WETH 1% round-trip read, FAILED quote and fee-only gap in docs, data and provenance; removed the raw pool address from EYES.md to satisfy spec-check"
+        },
+        {
+          "at": "2026-12-23T13:25:00Z",
+          "note": "freebuff: Closed the measurement item in m313: the read, FAILED quote and blocked pool landed in fe7f746 and 50ded06, and npm test 2509 pass 0 fail plus npm run verify exit 0 at 2026-12-23T12:57:58Z (handoff/log/20261223T125759007Z-freebuff-freebuff-cloud-3eebb7.md) finished the next step"
         }
       ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-23T12:03:19Z",
-        "expires": "2026-12-23T16:03:19Z"
-      }
+      "closed": "2026-12-23T13:25:00Z",
+      "proof": "Fresh cbBTC/WETH 1% round-trip read and FAILED quote recorded in data/ethereum-venue-fees-2026-12-21.json, data/address-provenance.json, docs/EYES.md and docs/audit/floor-and-fee-fixes-2026-12-21.md; pool blocked and guarded by m311 commit 50ded06; npm test 2509 pass 0 fail exit 0 and npm run verify exit 0 at 2026-12-23T12:57:58Z (handoff/log/20261223T125759007Z-freebuff-freebuff-cloud-3eebb7.md); closed by m313"
     },
     {
       "id": "m313-audit-commits-after-475d445-and-guard-the-c",
       "title": "m313 audit commits after 475d445 and guard the carried swap path before send",
-      "state": "open",
+      "state": "done",
       "opened": "2026-12-23T13:23:44Z",
-      "next": "Fix the opp.swapPath pre-send guard bypass, close the open m311 measurement claim, prove red then green, update counts, lint test verify and push.",
+      "next": "None; m313 is complete and pushed.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-23T13:23:49Z",
           "note": "freebuff: Claimed m313: audit commits after 475d445 (96b57d9, fe7f746, 50ded06, 58c9cfb, 93a71ba), fix real faults with red then green proofs, and answer the Base path money question from live state."
+        },
+        {
+          "at": "2026-12-23T13:37:46Z",
+          "note": "freebuff: Fixed the carried swap path pre-send guard bypass with sendSwapPathFor in src/flash.ts used by src/execute.ts and the src/keeper.ts arming path; closed the m311 measurement claim done with proof; added 3 tests and 3 red then green proofs; read Base block 74208168 live: deepest allowed path cbBTC → WETH 0.05% TVL $23,022,013.96, cheapest round trip wstETH → WETH 0.01% $0.7234 per $1,000; npm test 2512 pass 0 fail, lint exit 0, verify exit 0."
+        },
+        {
+          "at": "2026-12-23T13:38:20Z",
+          "note": "freebuff: Fixed two real faults from the post-475d445 audit: sendSwapPathFor in src/flash.ts now runs the zero-liquidity read for a swap path the opportunity already carries, used by src/execute.ts actFlash and the src/keeper.ts arming path (previously opp.swapPath?.bytes ?? skipped swapPathFor); closed the open m311 measurement claim in OPEN-WORK.json as done with proof. Added 3 tests and 3 red then green proofs (248 total), synced stats/criticality/integrity/layout/strictness to 2512 unit tests, and read Base block 74208168 live for the money answer."
         }
       ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-23T13:23:49Z",
-        "expires": "2026-12-23T17:23:49Z"
-      }
+      "closed": "2026-12-23T13:38:20Z",
+      "proof": "Two faults fixed with three red then green proofs (docs/TEST-RED-PROOFS.md 248 guard proofs): carried swap path guard bypass in execute.ts and keeper.ts; m311 measurement claim closed done with proof; Base block 74208168 on base-rpc.publicnode.com read 05:20:09 PST: deepest allowed path cbBTC → WETH 0.05% pool 0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1 liquidity 543152805878339797 TVL 3,022,013.96; cheapest round trip wstETH → WETH 0.01% pool 0x20E068D76f9E90b90604500B84c7e19dCB923e7e: /bin/bash.2000 pool fees + /bin/bash.0218 price impact + /bin/bash.50 flash fee + /bin/bash.00165 gas = /bin/bash.7234 per ,000; no money moved, no key read, no send"
     }
   ]
 }

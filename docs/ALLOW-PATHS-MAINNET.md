@@ -19,9 +19,10 @@ cbBTC/WETH 1% pool in `data/ethereum-venue-fees-2026-12-21.json` read `liquidity
 block 26692913 on `eth-mainnet.public.blastapi.io` (read 2026-12-23 03:52:28
 PST), and its $100 quote reverted `Unexpected error`. The path label stays in
 `SWAP_PATHS`. The owner step and the keeper now read live pool liquidity before
-planning, and `swapPathFor` reads it again before send; zero or a failed read
-drops the path with the pool and block named (see `src/pool-liquidity.ts`). The
-route returns by itself when a fresh `liquidity()` read is above 0. Audit:
+planning, and `sendSwapPathFor`/`swapPathFor` read it again before send,
+including a path the opportunity already carries; zero or a failed read drops
+the path with the pool and block named (see `src/pool-liquidity.ts`). The route
+returns by itself when a fresh `liquidity()` read is above 0. Audit:
 `docs/audit/m311-cbbtc-weth-1pct-zero-liquidity-2026-12-23.md`.
 
 ## What runs, and in what order

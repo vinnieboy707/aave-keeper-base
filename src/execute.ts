@@ -8,7 +8,7 @@ import { requireCaps, type SigningAuthority } from './caps.js';
 import { keeperPreSendReads, preSendGuard } from './bundle-preflight.js';
 import type { KeeperClient, KeeperWallet } from './chain.js';
 import type { Config } from './config.js';
-import { swapPathFor, type PathAllowlist } from './flash.js';
+import { sendSwapPathFor, type PathAllowlist } from './flash.js';
 import type { FeeBid } from './gas-bid.js';
 import { L1_FEE_FALLBACK_USD, readL1FeeUsd, representativePayload } from './l1-fee.js';
 import { refuseOversized } from './market.js';
@@ -238,15 +238,14 @@ async function actFlash(
   // and both numbers, and no calldata exists.
   refuseOversized(opp);
 
-  const swapPath =
-    opp.swapPath?.bytes ??
-    (await swapPathFor(
-      client,
-      cfg,
-      opp.collateralAsset.address,
-      opp.debtAsset.address,
-      allowlist,
-    ));
+  const swapPath = await sendSwapPathFor(
+    client,
+    cfg,
+    opp.collateralAsset.address,
+    opp.debtAsset.address,
+    allowlist,
+    opp.swapPath,
+  );
   const params = liquidateParams(opp, swapPath, swapDeadline(Date.now()));
 
   log.info('preparing flash liquidation', {

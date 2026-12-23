@@ -36,7 +36,7 @@ Anything else is a violation and fails `npm run verify`.
 | No TODO markers | `todoMarkers: 0` | Work promised in a comment instead of done or tracked |
 | No `any` in the money path | `anyInSource: 0` | An untyped value reaching arithmetic or a contract call |
 | No `as unknown as` in the money path | `unknownCastsInSource: 0` | A cast that asserts a shape nobody checked |
-| No new `as unknown as` in tests | `testDoubles: 31` | Test doubles for viem types, counted so a thirtieth cannot appear quietly |
+| No new `as unknown as` in tests | `testDoubles: 34` | Test doubles for viem types, counted in `strictness.json` so a new one cannot appear quietly |
 | Only the entry point ends the process | `processExitOutsideEntrypoint: 0` | A library killing the process before its caller can record the failure |
 | Fatal handlers are installed | `requireFatalHandlers: true` | An uncaught crash that stops a keeper with no record |
 | A fatal error is audited | `requireAuditOnFatal: true` | A crash nobody can prove happened |

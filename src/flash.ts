@@ -478,6 +478,27 @@ export async function swapPathFor(
 }
 
 /**
+ * The swap path the keeper sends: a path the opportunity already carries is
+ * read live too. A chosen path skips the allowlist resolve, never the
+ * zero-liquidity guard, so a pool that drained after the path was chosen is
+ * refused before send, with the pool and block named.
+ */
+export async function sendSwapPathFor(
+  client: SwapPathClient,
+  cfg: SwapPathConfig,
+  tokenIn: Address,
+  tokenOut: Address,
+  allowlist?: PathAllowlist,
+  chosen?: AllowedPath,
+): Promise<Hex> {
+  if (chosen !== undefined) {
+    await refuseZeroLiquidityPath(client, cfg, chosen);
+    return chosen.bytes;
+  }
+  return swapPathFor(client, cfg, tokenIn, tokenOut, allowlist);
+}
+
+/**
  * Refuses an allowlisted path whose pool has zero active liquidity (or whose
  * liquidity cannot be read) before it is built into calldata and sent.
  */

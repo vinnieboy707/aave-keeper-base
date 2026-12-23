@@ -89,14 +89,17 @@ The guard runs in three places, all before ranking or send:
    `src/chain-paths.ts`, used by the keeper start and `npm run allow:paths`):
    reads `liquidityOf` for each hop pool and drops the path with the refusal
    line naming the pool and block.
-3. **Before send** (`swapPathFor` in `src/flash.ts`, used by `act`/execute and
-   the keeper arming path): reads every hop pool's `liquidity()` at the current
-   block and refuses the route with the pool and block named. A failed block or
-   liquidity read refuses too.
+3. **Before send** (`sendSwapPathFor` in `src/flash.ts`, used by `act`/execute
+   and the keeper arming path): reads every hop pool's `liquidity()` at the
+   current block and refuses the route with the pool and block named. A path the
+   opportunity already carries (`opp.swapPath`) is read live too; it skips the
+   allowlist resolve, never the guard. A failed block or liquidity read refuses
+   too.
 
-Regression tests: `tests/zero-liquidity-guard.test.ts` (6 tests) fail if a
-zero-liquidity pool is quoted, ranked, planned or sent into again, and check the
-blocked mark with the PT read time. Red/green proofs: `docs/TEST-RED-PROOFS.md`.
+Regression tests: `tests/zero-liquidity-guard.test.ts` (8 tests) and
+`tests/execute.test.ts` fail if a zero-liquidity pool is quoted, ranked, planned
+or sent into again, and check the blocked mark with the PT read time and the
+closed measurement claim. Red/green proofs: `docs/TEST-RED-PROOFS.md`.
 
 ## 6. What is needed from Chenzo
 

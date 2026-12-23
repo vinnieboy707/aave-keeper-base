@@ -21,7 +21,7 @@ import {
 } from '../src/arbitrage.js';
 import { readChainPaths } from '../src/chain-paths.js';
 import { ETHEREUM_EYES_PAIRS, EYES_EVM_PAIRS } from '../src/eyes.js';
-import { encodePath, PathAllowlist, pathHash, swapPathFor } from '../src/flash.js';
+import { encodePath, PathAllowlist, pathHash, sendSwapPathFor, swapPathFor } from '../src/flash.js';
 import {
   BLOCKED_POOLS,
   blockedPoolFor,
@@ -272,4 +272,51 @@ test('the cbBTC/WETH 1% pool entry stays recorded and marked blocked with the PT
   assert.ok(index.includes('audit/m311-cbbtc-weth-1pct-zero-liquidity-2026-12-23.md'), 'the audit must be linked from docs/INDEX.md');
   const status = readFileSync(join(ROOT, 'docs/audit/CONTRACT-CONNECTIONS-2026-12-23.md'), 'utf8');
   assert.ok(status.includes('docs/audit/m311-cbbtc-weth-1pct-zero-liquidity-2026-12-23.md'), 'the audit must have a status row in the m308 report');
+});
+
+test('the pre-send guard checks a swap path the opportunity already carries, in execute and in the keeper arming path', async () => {
+  const executeSrc = readFileSync(join(ROOT, 'src/execute.ts'), 'utf8');
+  const keeperSrc = readFileSync(join(ROOT, 'src/keeper.ts'), 'utf8');
+  const sources: [string, string][] = [['execute.ts', executeSrc], ['keeper.ts', keeperSrc]];
+  for (const [name, src] of sources) {
+    assert.ok(src.includes('sendSwapPathFor('), `${name} must send through the guarded sendSwapPathFor`);
+    assert.ok(!/opp\.swapPath\?\.bytes \?\?/.test(src), `${name} must not skip the liquidity guard when opp.swapPath is set`);
+  }
+  const bytes = encodePath([ETH_CBBTC, ETH_WETH], [10_000]);
+  const chosen = {
+    label: 'cbBTC → WETH, 1%',
+    bytes,
+    hash: pathHash(bytes),
+    tokenIn: ETH_CBBTC,
+    tokenOut: ETH_WETH,
+    fee: 10_000,
+  };
+  const cfg = { swapFactory: FACTORY, weth: ETH_WETH, swapFeeTiers: [100, 500, 3000, 10000] };
+  const zeroRead = (async (args: { functionName: string }) => {
+    if (args.functionName === 'getPool') return POOL_1PCT;
+    if (args.functionName === 'liquidity') return 0n;
+    throw new Error(`unscripted call ${args.functionName}`);
+  }) as KeeperClient['readContract'];
+  const client = { getBlockNumber: async () => BLOCK, readContract: zeroRead };
+  await assert.rejects(
+    () => sendSwapPathFor(client, cfg, ETH_CBBTC, ETH_WETH, undefined, chosen),
+    (error: unknown) => {
+      const message = error instanceof Error ? error.message : String(error);
+      assert.match(message, /zero active liquidity in pool 0xce1790BB9f2327525d5e99B2C2b92EB5a486c6f8/);
+      assert.match(message, /at block 26692913/);
+      return true;
+    },
+  );
+});
+
+test('the m311 measurement claim is closed done with proof, not left open', () => {
+  const openWork = JSON.parse(readFileSync(join(ROOT, 'OPEN-WORK.json'), 'utf8')) as {
+    items: Array<{ id: string; state: string; closed?: string; proof?: string; claim?: unknown }>;
+  };
+  const item = openWork.items.find((entry) => entry.id === 'measure-cbbtc-weth-1-pool-round-trip-at-a-fresh-');
+  assert.ok(item !== undefined, 'the m311 measurement item must exist in OPEN-WORK.json');
+  assert.equal(item.state, 'done', 'the m311 measurement claim must be closed done after the measurement and proofs landed');
+  assert.ok(typeof item.closed === 'string' && item.closed.length > 0, 'the closed item must carry a closed time');
+  assert.match(item.proof ?? '', /FAILED/, 'the proof must record the FAILED quote');
+  assert.equal(item.claim, undefined, 'a closed item must not keep a live claim');
 });

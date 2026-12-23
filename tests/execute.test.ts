@@ -9,6 +9,7 @@ import type { SigningAuthority } from '../src/caps.js';
 import type { KeeperClient, KeeperWallet } from '../src/chain.js';
 import type { Config } from '../src/config.js';
 import { act, minProfitUnits, sendAndCharge } from '../src/execute.js';
+import { encodePath, pathHash } from '../src/flash.js';
 import { freshState, loadPolicy, recordSend } from '../src/policy.js';
 import type { FeeBid } from '../src/gas-bid.js';
 import type { Opportunity } from '../src/market.js';
@@ -536,4 +537,46 @@ test('every execute writeContract and the keeper raw send run the fresh guard fi
   assert.ok(rawAt >= 0, 'the raw pre-signed send is in the keeper');
   const guardAt = keeper.indexOf('preSendPreparedGuard(');
   assert.ok(guardAt >= 0 && guardAt < rawAt, 'the raw send runs the fresh guard before broadcast');
+});
+
+test('refuses a pre-chosen swap path whose pool has zero liquidity before simulation or send', async () => {
+  const cfg = fakeConfig({ flashLiquidator: FLASH });
+  const authority: SigningAuthority = { policy, state: freshState(0) };
+  const collateral = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913' as Address;
+  const debt = '0x4200000000000000000000000000000000000006' as Address;
+  const bytes = encodePath([collateral, debt], [500]);
+  const swapPath = {
+    label: 'USDC → WETH, 0.05%',
+    bytes,
+    hash: pathHash(bytes),
+    tokenIn: collateral,
+    tokenOut: debt,
+    fee: 500,
+  };
+  const calls: string[] = [];
+  const base = fakeClient();
+  const client = {
+    ...base,
+    getBlockNumber: async () => 4242n,
+    readContract: async (args: { address?: Address; functionName: string }) => {
+      if (args.functionName === 'getPool') return '0x00000000000000000000000000000000000000ee' as Address;
+      if (args.functionName === 'liquidity') return 0n;
+      throw new Error(`unscripted read ${args.functionName}`);
+    },
+    simulateContract: async () => {
+      calls.push('simulateContract');
+      throw new Error('a zero-liquidity path must never reach simulation');
+    },
+  } as unknown as KeeperClient;
+  const wallet = fakeWallet(() => calls.push('writeContract'));
+  await assert.rejects(
+    () => act(cfg, client, wallet, authority, opportunity({ affordable: true, swapPath }), true, pricedBid()),
+    (error: unknown) => {
+      const message = error instanceof Error ? error.message : String(error);
+      assert.match(message, /zero active liquidity in pool 0x00000000000000000000000000000000000000ee/);
+      assert.match(message, /at block 4242/);
+      return true;
+    },
+  );
+  assert.deepEqual(calls, [], 'no simulation or send may run after the zero-liquidity refusal');
 });

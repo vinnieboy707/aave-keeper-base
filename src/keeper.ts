@@ -22,7 +22,7 @@ import { BorrowerIndex } from './borrowers.js';
 import { contestTip } from './competition.js';
 import type { KeeperClient, KeeperWallet } from './chain.js';
 import type { Config } from './config.js';
-import { activeSwapPathLabels, PathAllowlist, swapPathFor } from './flash.js';
+import { activeSwapPathLabels, PathAllowlist, sendSwapPathFor } from './flash.js';
 import { readPoolLiquidity } from './pool-liquidity.js';
 import {
   computeFeeBid,
@@ -3083,15 +3083,14 @@ export async function runKeeper(
     // one is built.
     refuseOversized(opp);
 
-    const swapPath =
-      opp.swapPath?.bytes ??
-      (await swapPathFor(
-        client,
-        cfg,
-        opp.collateralAsset.address,
-        opp.debtAsset.address,
-        allowlist,
-      ));
+    const swapPath = await sendSwapPathFor(
+      client,
+      cfg,
+      opp.collateralAsset.address,
+      opp.debtAsset.address,
+      allowlist,
+      opp.swapPath,
+    );
     // The route's own gas estimate, not the flat 2,500,000 ceiling. Only the
     // bundle path needs it, and a failed estimate refuses the arming rather than
     // falling back to a padded number.
