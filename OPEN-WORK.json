@@ -3740,6 +3740,28 @@
         "at": "2026-12-23T08:17:44Z",
         "expires": "2026-12-23T12:17:44Z"
       }
+    },
+    {
+      "id": "m298-prove-the-gap-clear-doc-rule-matches-the-st",
+      "title": "m298: prove the gap-clear doc rule matches the strict greater-than code with a doc-code guard test",
+      "state": "open",
+      "opened": "2026-12-23T09:07:35Z",
+      "next": "Add the doc-code agreement test to tests/gap-watch.test.ts and prove it red",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T09:07:35Z",
+          "note": "freebuff: Claimed the gap-clear doc and code guard test item"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-23T09:07:35Z",
+        "expires": "2026-12-23T13:07:35Z"
+      }
     }
   ]
 }
