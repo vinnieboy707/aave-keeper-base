@@ -37303,8 +37303,8 @@
     },
     {
       "path": "scripts/finish-mainnet.ts",
-      "sha256": "b9ae8472d57d3e14d0629f18360ef7a773c50210aa684eef4eb0ab55f2a1a8ec",
-      "lines": 385,
+      "sha256": "6a6cdbd756b65ac3ca33a271ba64120460631697815c8a04472666b51696543e",
+      "lines": 406,
       "imports": [
         {
           "local": "spawnSync",

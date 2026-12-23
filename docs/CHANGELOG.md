@@ -9,6 +9,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
 
+## 2026-12-22 - finish-mainnet writes a refusal audit row for every non-zero result (m307, spec version 38)
+
+spec-version: 38
+spec-sha256: 2e5ae880b0f2b6357763f28a7016a21f1604797f79df9a8d75cd423ef5686f8e
+
+- **What changed.** `scripts/finish-mainnet.ts` now writes one hash-chained refusal audit row through `recordScriptRefusal('finish-mainnet', ...)` for every non-zero result: an unknown argument (exit 2), a failed `finishEnvRefusal`, every returned `fail()` from `runFinishMainnet` (the last `finish:` line it logged), and thrown errors. If the audit write itself fails, the catch prints `finish: FAILED to write the refusal audit row` together with the original refusal and the process still exits non-zero. Output text, exit codes, keys, caps, floors and send guards are unchanged. `tests/finish-mainnet.test.ts` sets `AUDIT_LOG` under the temp home in `cleanEnv`, and `tests/hidden-prompt-refusal.test.ts` does the same, so test refusals never append to the repository audit log.
+- **Proof.** New test `writes one refusal audit row for an env refusal, an unknown argument and a returned fail (m307)` in `tests/finish-mainnet.test.ts`. Red before the fix: `node --import tsx --test --test-name-pattern='writes one refusal audit row for an env refusal' tests/finish-mainnet.test.ts` exit 1, `AssertionError [ERR_ASSERTION]: an env refusal must write one refusal audit row` (0 rows written). Green after the fix: same command exit 0 (1 pass, 0 fail); `tests/finish-mainnet.test.ts` and `tests/hidden-prompt-refusal.test.ts` together exit 0 (47 tests, 47 pass, 0 fail). The test runs the real shell wrapper and node script against a local fake RPC on chain 8453; no real key, network send or money was used. `docs/audit/refusal-guards-fixes-2026-12-21.md` marks the F9 finish-mainnet residual closed; `docs/TEST-RED-PROOFS.md` header is 227 proofs.
+- **Gate.** `npm run lint` exit 0; `npm run verify` result is recorded in the m307 handoff entry and OPEN-WORK.json. `data/stats.json` unit files 214, declared 2362.
+
 ## 2026-12-22 - allow-paths fails closed on any path check failure (m306, spec version 38)
 
 spec-version: 38

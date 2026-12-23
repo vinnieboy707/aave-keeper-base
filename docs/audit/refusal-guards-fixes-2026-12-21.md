@@ -49,9 +49,15 @@ Combined targeted green run: `node --import tsx --test` over all changed test fi
   `set-min-profit-bps` cannot be sent in tests because there is no cold-owner
   key in the test corpus.
 - F9 covers `main().catch` in the named scripts. In `scripts/finish-mainnet.ts`
-  early argument and environment refusals still print and set exit 1 in the
-  existing flow without reaching `main().catch`; only thrown refusals write the
-  row. This is left as a named residual.
+  early argument and environment refusals printed and set the exit code in the
+  existing flow without reaching `main().catch`; only thrown refusals wrote the
+  row. ~~This is left as a named residual.~~ **CLOSED (m307, commit `d29c59a`,
+  2026-12-22):** the script now writes one refusal audit row for the unknown
+  argument, the env refusal, every returned `fail()` result and every thrown
+  error, and prints loudly if the audit write fails. Guarded by
+  `tests/finish-mainnet.test.ts` test `writes one refusal audit row for an env
+  refusal, an unknown argument and a returned fail (m307)` (red exit 1 before
+  the fix: `an env refusal must write one refusal audit row`; green exit 0).
 - No cap or floor value changed. The only new value is
   `OWNER_GAS_CEILING_USD`, default `1.00` USD, marked DERIVED in
   `docs/POLICY.md` and listed in `AGENTS.md` as a value Chenzo can change.

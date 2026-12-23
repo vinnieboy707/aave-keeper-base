@@ -3653,7 +3653,7 @@
       "title": "m307: finish-mainnet writes a refusal audit row for every non-zero result",
       "state": "open",
       "opened": "2026-12-23T02:34:12Z",
-      "next": "Update CHANGELOG, TEST-RED-PROOFS and the m244b residual note, then run npm run verify and push",
+      "next": "Close m307 with proof and release",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -3668,14 +3668,18 @@
         {
           "at": "2026-12-23T02:38:32Z",
           "note": "freebuff: Made scripts/finish-mainnet.ts write one refusal audit row for the unknown argument, the env refusal, every returned fail (last finish line) and thrown refusals, and print loudly if the audit write fails"
+        },
+        {
+          "at": "2026-12-23T02:54:25Z",
+          "note": "freebuff: Recorded m307 docs and proof: CHANGELOG and docs/CHANGELOG entries, TEST-RED-PROOFS row and 227 count, INDEX count, m244b residual marked closed, stats unit declared 2362, api-map resynced"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-23T02:38:32Z",
-        "expires": "2026-12-23T06:38:32Z"
+        "at": "2026-12-23T02:54:25Z",
+        "expires": "2026-12-23T06:54:25Z"
       }
     }
   ]
