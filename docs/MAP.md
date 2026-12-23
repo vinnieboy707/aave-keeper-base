@@ -1599,21 +1599,21 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `replayStopReasonFromVerdict` | 131 | `rule: string`, `reason: string` | ReplayStopReason (partial) | none | `includes` | yes |
-| `replayStopReasonFromRefusal` | 149 | `rule: string`, `reason: string` | ReplayStopReason (partial) | none | `test` | yes |
-| `replayStopReasonFromPolicy` | 162 | `rule: string`, `reason: string` | ReplayStopReason (partial) | none | `trim` | yes |
-| `replayStopReasonFromGate` | 176 | `rule: string`, `reason: string` | ReplayStopReason (partial) | none | `replayStopReasonFromPolicy`, `replayStopReasonFromRefusal` | yes |
-| `runReplayLoop` | 204 | `deps: ReplayLoopDeps` | Promise<ReplayStopRecord> (partial) | none | `String`, `dualTime`, `freshQuote`, `isFinite`, `max`, `now`, `onAttempt`, `onStop`, `parse`, `replayStopReasonFromVerdict`, `replayVerdict`, `send`, `state`, `stop`, `stringify`, `test`, `trim`, `wait` | yes |
+| `replayStopReasonFromVerdict` | 130 | `rule: string`, `reason: string` | ReplayStopReason (partial) | none | `includes` | yes |
+| `replayStopReasonFromRefusal` | 147 | `rule: string`, `reason: string` | ReplayStopReason (partial) | none | `test` | yes |
+| `replayStopReasonFromPolicy` | 160 | `rule: string`, `reason: string` | ReplayStopReason (partial) | none | `trim` | yes |
+| `replayStopReasonFromGate` | 174 | `rule: string`, `reason: string` | ReplayStopReason (partial) | none | `replayStopReasonFromPolicy`, `replayStopReasonFromRefusal` | yes |
+| `runReplayLoop` | 202 | `deps: ReplayLoopDeps` | Promise<ReplayStopRecord> (partial) | none | `String`, `dualTime`, `freshQuote`, `isFinite`, `max`, `now`, `onAttempt`, `onStop`, `parse`, `replayStopReasonFromVerdict`, `replayVerdict`, `send`, `state`, `stop`, `stringify`, `test`, `trim`, `wait` | yes |
 
 ## `src/replay.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `chooseReplayChain` | 70 | `eligible: readonly number[]` | number \| undefined (partial) | none | `includes` | yes |
-| `routeKey` | 134 | `user: Address`, `debt: Address`, `collateral: Address` | string (partial) | none | `lower` | yes |
-| `hotRoute` | 139 | `won: WonRoute`, `now: number` | HotRoute · keys: `attempts`, `backoffUntil`, `chainId`, `collateralAsset`, `debtAsset`, `key`, `label`, `reverts`, `size`, `user`, `venue`, `wonAt`, `wonNetUsd` | none | `routeKey` | yes |
-| `replayFloor` | 161 | `netUsd: number`, `debtUsd: number`, `policy: Policy`, `gasCostUsd: number` | { ok: true; netBps: number } \| { ok: false; rule: 'floor' \| 'floor30bps'; reason: string; netBps: number } · keys: `netBps`, `ok`, `reason`, `rule` | none | `isFinite`, `profitFloorVerdict`, `toFixed` | yes |
-| `replayVerdict` | 201 | `input: {
+| `chooseReplayChain` | 72 | `eligible: readonly number[]` | number \| undefined (partial) | none | `includes` | yes |
+| `routeKey` | 136 | `user: Address`, `debt: Address`, `collateral: Address` | string (partial) | none | `lower` | yes |
+| `hotRoute` | 141 | `won: WonRoute`, `now: number` | HotRoute · keys: `attempts`, `backoffUntil`, `chainId`, `collateralAsset`, `debtAsset`, `key`, `label`, `reverts`, `size`, `user`, `venue`, `wonAt`, `wonNetUsd` | none | `routeKey` | yes |
+| `replayFloor` | 163 | `netUsd: number`, `debtUsd: number`, `policy: Policy`, `gasCostUsd: number` | { ok: true; netBps: number } \| { ok: false; rule: 'floor'; reason: string; netBps: number } · keys: `netBps`, `ok`, `reason`, `rule` | none | `isFinite`, `profitFloorVerdict`, `toFixed` | yes |
+| `replayVerdict` | 195 | `input: {
   route: HotRoute;
   quote: ReplayQuote;
   policy: Policy;

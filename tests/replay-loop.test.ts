@@ -222,8 +222,8 @@ test('the loop repeats while profitable with a fresh quote every pass and record
       (loop) =>
         loop <= 3
           ? { ok: true, quote: quote(loop, { netUsd: 40 }) }
-          : // $1.40 on $500 is 28 bps: below the 30 bps floor.
-            { ok: true, quote: quote(loop, { netUsd: 1.4, worstCaseGasUsd: 0 }) },
+          : // net at or below zero: below the zero line.
+            { ok: true, quote: quote(loop, { netUsd: 0, worstCaseGasUsd: 0 }) },
       () => ({ kind: 'success', netUsd: 35, txHash: '0xabc' }),
       {
         policy: policy({ minProfitOverGasUsd: 0 }),
@@ -262,7 +262,7 @@ test('the loop repeats while profitable with a fresh quote every pass and record
     );
     assert.equal(new Set(sends.map((q) => q.id)).size, 3, 'every loop uses a different quote');
     assert.equal(attempts.length, 3, 'every attempted send has an attempt record callback');
-    assert.equal(stop.reason, 'floor_30bps');
+    assert.equal(stop.reason, 'policy_floor');
     assert.equal(stops.length, 1, 'one stop record with the final reason');
     assert.equal(stops[0]?.loop, 4);
     assert.equal(stops[0]?.route.attempts, 3);
@@ -299,16 +299,27 @@ test('the loop stops at the policy floor before a send', async () => {
   assert.equal(stops[0]?.reason, 'policy_floor');
 });
 
-test('the loop stops when net profit drops below the 30 bps floor', async () => {
-  const { deps, stops, sends } = makeDeps(
+test('m324: the loop no longer stops at 30 bps; a quote above zero replays', async () => {
+  const { deps, sends } = makeDeps(
     () => ({ ok: true, quote: quote(1, { netUsd: 1.2, worstCaseGasUsd: 0 }) }),
+    () => ({ kind: 'success', netUsd: 1 }),
+    { policy: policy({ minProfitOverGasUsd: 0 }), maxAttempts: 1 },
+  );
+  const stop = await runReplayLoop(deps);
+  assert.equal(sends.length, 1);
+  assert.equal(stop.reason, 'attempt_limit');
+});
+
+test('the loop stops when net profit is zero or below', async () => {
+  const { deps, stops, sends } = makeDeps(
+    () => ({ ok: true, quote: quote(1, { netUsd: 0, worstCaseGasUsd: 0 }) }),
     () => ({ kind: 'success', netUsd: 1 }),
     { policy: policy({ minProfitOverGasUsd: 0 }) },
   );
   const stop = await runReplayLoop(deps);
-  assert.equal(stop.reason, 'floor_30bps');
+  assert.equal(stop.reason, 'policy_floor');
   assert.equal(sends.length, 0);
-  assert.match(stops[0]?.detail ?? '', /24\.00 bps/);
+  assert.match(stops[0]?.detail ?? '', /0\.00 USD is zero or below/);
 });
 
 test('the loop stops when the trade cap, gas cap, daily gas cap or daily repay cap is hit', async () => {
@@ -394,13 +405,13 @@ test('a success resets the consecutive revert count so two non-adjacent reverts 
     (loop) =>
       loop <= 4
         ? { ok: true, quote: quote(loop) }
-        : { ok: true, quote: quote(loop, { netUsd: 1, worstCaseGasUsd: 0 }) },
+        : { ok: true, quote: quote(loop, { netUsd: 0, worstCaseGasUsd: 0 }) },
     () => results[sent++] ?? { kind: 'success', netUsd: 35 },
     { policy: policy({ minProfitOverGasUsd: 0 }) },
   );
   const stop = await runReplayLoop(deps);
   assert.equal(sends.length, 4, 'both non-adjacent reverts were retried after a success');
-  assert.equal(stop.reason, 'floor_30bps');
+  assert.equal(stop.reason, 'policy_floor');
   assert.equal(stops.length, 1);
   assert.equal(stop.route.reverts, 0, 'the last win reset the streak');
 });
@@ -506,7 +517,6 @@ test('every stop record carries UTC and the same Los Angeles time', async () => 
 
 test('stop reason mapping names each floor, cap, reserve and revert rule', () => {
   assert.equal(replayStopReasonFromVerdict('floor', 'below policy'), 'policy_floor');
-  assert.equal(replayStopReasonFromVerdict('floor30bps', 'below 30 bps'), 'floor_30bps');
   assert.equal(replayStopReasonFromVerdict('cap', 'above maxDebtToCoverUsd 2500'), 'trade_cap');
   assert.equal(replayStopReasonFromVerdict('cap', 'above maxGasUsd 25'), 'gas_cap');
   assert.equal(replayStopReasonFromVerdict('cap', 'daily gas budget maxDailyGasUsd'), 'daily_gas_cap');

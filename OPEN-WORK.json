@@ -3345,6 +3345,23 @@
       "proof": "scaffold pushed with verify exit 0"
     },
     {
+      "id": "m324-remove-replay-profit-floor-above-zero",
+      "title": "m324 remove replay profit floor above zero",
+      "state": "done",
+      "opened": "2026-12-23T20:14:37Z",
+      "next": "None",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T20:14:40Z",
+          "note": "freebuff: Removed the 30 bps replay floor and confirmed no other engine floor above zero remains; replay now stops only at net <=0, caps, or two reverts."
+        }
+      ],
+      "closed": "2026-12-23T20:14:40Z",
+      "proof": "m324 complete"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

@@ -54,8 +54,10 @@ export const REPLAY_MAX_REVERTS = 2;
  * cases the sweep is the honest source again.
  */
 export const REPLAY_MAX_ATTEMPTS = 25;
-/** The replay loop must keep clearing 30 bps of the debt size after all costs. */
-export const REPLAY_FLOOR_BPS = 30;
+/**
+ * There is no replay floor above the zero line (m324, Chenzo, 2026-12-23).
+ * A winner replays while its fresh net stays above zero after gas and swap cost.
+ */
 /** Mainnet is first; Base and Arbitrum follow only when mainnet is not eligible. */
 export const REPLAY_CHAIN_PRIORITY = [1, 8453, 42161] as const;
 export type ReplayChainId = (typeof REPLAY_CHAIN_PRIORITY)[number];
@@ -155,15 +157,15 @@ export function hotRoute(won: WonRoute, now: number): HotRoute {
 }
 
 /**
- * The goal floor for a replay: positive net above the policy floor and at least
- * 30 bps of the debt size. A fresh quote below either floor stops the loop.
+ * The goal floor for a replay: net above zero after gas and swap cost (m324).
+ * There is no extra bps floor above zero.
  */
 export function replayFloor(
   netUsd: number,
   debtUsd: number,
   policy: Policy,
   gasCostUsd: number,
-): { ok: true; netBps: number } | { ok: false; rule: 'floor' | 'floor30bps'; reason: string; netBps: number } {
+): { ok: true; netBps: number } | { ok: false; rule: 'floor'; reason: string; netBps: number } {
   const netBps = Number.isFinite(netUsd) && Number.isFinite(debtUsd) && debtUsd > 0
     ? (netUsd / debtUsd) * 10_000
     : 0;
@@ -178,14 +180,6 @@ export function replayFloor(
       rule: 'floor',
       netBps,
       reason: `re-quoted net $${netUsd.toFixed(2)} is below the profit floor $${floor.floorUsd.toFixed(2)} (${floor.reason})`,
-    };
-  }
-  if (netBps < REPLAY_FLOOR_BPS) {
-    return {
-      ok: false,
-      rule: 'floor30bps',
-      netBps,
-      reason: `re-quoted net $${netUsd.toFixed(2)} is ${netBps.toFixed(2)} bps of $${debtUsd.toFixed(2)} debt, below the ${REPLAY_FLOOR_BPS} bps replay floor`,
     };
   }
   return { ok: true, netBps };

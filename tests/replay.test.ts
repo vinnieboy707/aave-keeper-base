@@ -8,13 +8,13 @@
  * fires early is the failure this module exists to remove.
  */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { Address } from 'viem';
 import type { Policy, PolicyState } from '../src/policy.js';
 import {
   REPLAY_BACKOFF_MS,
   REPLAY_CHAIN_PRIORITY,
-  REPLAY_FLOOR_BPS,
   REPLAY_MAX_ATTEMPTS,
   REPLAY_MAX_REVERTS,
   REPLAY_MAX_ROUTES,
@@ -290,13 +290,10 @@ test('attempts are counted per route and a win refreshes the same key', () => {
   assert.equal(book.get(route().key)?.wonNetUsd, 55);
 });
 
-test('the 30 bps floor stops a quote that clears only the dollar floor', () => {
-  assert.equal(REPLAY_FLOOR_BPS, 30);
-  // $1.40 on $500 of debt is 28 bps: above zero, below 30 bps.
+test('m324: a quote above zero replays even below the old 30 bps floor', () => {
+  // $1.40 on $500 of debt is 28 bps: above zero, below the removed 30 bps floor.
   const floor = replayFloor(1.4, 500, policy({ minProfitOverGasUsd: 0 }), 0);
-  assert.equal(floor.ok, false);
-  assert.equal(floor.ok === false && floor.rule, 'floor30bps');
-  assert.match(floor.ok === false ? floor.reason : '', /28\.00 bps.*below the 30 bps replay floor/);
+  assert.equal(floor.ok, true);
 
   const verdict = replayVerdict({
     route: route(),
@@ -305,8 +302,30 @@ test('the 30 bps floor stops a quote that clears only the dollar floor', () => {
     state: freshState(),
     now: NOW + 1_000,
   });
+  assert.equal(verdict.replay, true);
+});
+
+test('m324: the replay loop has no profit floor above zero', () => {
+  const source = readFileSync('src/replay.ts', 'utf8');
+  assert.doesNotMatch(source, /REPLAY_FLOOR_BPS/, 'no replay floor constant above zero');
+  assert.doesNotMatch(source, /floor30bps/, 'no 30 bps replay floor rule');
+  assert.doesNotMatch(source, /below the .* replay floor/, 'no replay floor above zero');
+});
+
+test('m324: a quote at or below zero still stops the replay', () => {
+  const floor = replayFloor(0, 500, policy({ minProfitOverGasUsd: 0 }), 0);
+  assert.equal(floor.ok, false);
+  assert.equal(floor.ok === false && floor.rule, 'floor');
+
+  const verdict = replayVerdict({
+    route: route(),
+    quote: quote(0, 0),
+    policy: policy({ minProfitOverGasUsd: 0 }),
+    state: freshState(),
+    now: NOW + 1_000,
+  });
   assert.equal(verdict.replay, false);
-  assert.equal(verdict.replay === false && verdict.rule, 'floor30bps');
+  assert.equal(verdict.replay === false && verdict.rule, 'floor');
 });
 
 test('the loop stops on the reserve when the operator cannot pay gas plus reserve', () => {

@@ -27925,8 +27925,8 @@
     },
     {
       "path": "src/replay-loop.ts",
-      "sha256": "9529665393f45ab662ef98e630f658739a4eda1b18eec4ef9522a92ef1046c25",
-      "lines": 353,
+      "sha256": "c60d29e053c670ca5a27306fa761ffaaf0eaf901f6b8b5d466cb89260be7659e",
+      "lines": 351,
       "imports": [
         {
           "local": "dualTime",
@@ -27983,7 +27983,7 @@
         {
           "module": "src/replay-loop.ts",
           "name": "replayStopReasonFromVerdict",
-          "line": 131,
+          "line": 130,
           "params": [
             {
               "name": "rule",
@@ -28015,7 +28015,7 @@
         {
           "module": "src/replay-loop.ts",
           "name": "replayStopReasonFromRefusal",
-          "line": 149,
+          "line": 147,
           "params": [
             {
               "name": "rule",
@@ -28047,7 +28047,7 @@
         {
           "module": "src/replay-loop.ts",
           "name": "replayStopReasonFromPolicy",
-          "line": 162,
+          "line": 160,
           "params": [
             {
               "name": "rule",
@@ -28077,7 +28077,7 @@
         {
           "module": "src/replay-loop.ts",
           "name": "replayStopReasonFromGate",
-          "line": 176,
+          "line": 174,
           "params": [
             {
               "name": "rule",
@@ -28110,7 +28110,7 @@
         {
           "module": "src/replay-loop.ts",
           "name": "runReplayLoop",
-          "line": 204,
+          "line": 202,
           "params": [
             {
               "name": "deps",
@@ -28153,8 +28153,8 @@
     },
     {
       "path": "src/replay.ts",
-      "sha256": "2515fa3980e89811265d19bfc53b1e8cde9966f88da16ad4a2c92e5d7cf70ee4",
-      "lines": 371,
+      "sha256": "6f05d02773f9ceab9e213a5c569cd38ba24caac45873c1265a234b89c2d1f0af",
+      "lines": 365,
       "imports": [
         {
           "local": "Address",
@@ -28186,7 +28186,7 @@
         {
           "module": "src/replay.ts",
           "name": "chooseReplayChain",
-          "line": 70,
+          "line": 72,
           "params": [
             {
               "name": "eligible",
@@ -28213,7 +28213,7 @@
         {
           "module": "src/replay.ts",
           "name": "routeKey",
-          "line": 134,
+          "line": 136,
           "params": [
             {
               "name": "user",
@@ -28251,7 +28251,7 @@
         {
           "module": "src/replay.ts",
           "name": "hotRoute",
-          "line": 139,
+          "line": 141,
           "params": [
             {
               "name": "won",
@@ -28297,7 +28297,7 @@
         {
           "module": "src/replay.ts",
           "name": "replayFloor",
-          "line": 161,
+          "line": 163,
           "params": [
             {
               "name": "netUsd",
@@ -28320,7 +28320,7 @@
               "optional": false
             }
           ],
-          "returns": "{ ok: true; netBps: number } | { ok: false; rule: 'floor' | 'floor30bps'; reason: string; netBps: number }",
+          "returns": "{ ok: true; netBps: number } | { ok: false; rule: 'floor'; reason: string; netBps: number }",
           "returnKeys": [
             "netBps",
             "ok",
@@ -28346,7 +28346,7 @@
         {
           "module": "src/replay.ts",
           "name": "replayVerdict",
-          "line": 201,
+          "line": 195,
           "params": [
             {
               "name": "input",

@@ -31,7 +31,6 @@ import {
 } from './replay.js';
 
 export type ReplayStopReason =
-  | 'floor_30bps'
   | 'policy_floor'
   | 'trade_cap'
   | 'gas_cap'
@@ -130,7 +129,6 @@ export interface ReplayLoopDeps {
 /** Maps a replay verdict to the recorded stop reason. */
 export function replayStopReasonFromVerdict(rule: string, reason: string): ReplayStopReason {
   if (rule === 'floor') return 'policy_floor';
-  if (rule === 'floor30bps') return 'floor_30bps';
   if (rule === 'reserve') return 'reserve';
   if (rule === 'revertedTwice') return 'two_reverts';
   if (rule === 'attemptLimit') return 'attempt_limit';
