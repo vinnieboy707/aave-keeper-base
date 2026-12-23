@@ -334,7 +334,9 @@ function readKeeperLog(): string {
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   if (args.length > 1 || (args.length === 1 && args[0] !== '--reset-keys')) {
-    console.error('finish: unknown argument. The command takes no arguments or only --reset-keys. Nothing was done.');
+    const message = 'unknown argument. The command takes no arguments or only --reset-keys. Nothing was done.';
+    console.error(`finish: ${message}`);
+    recordScriptRefusal('finish-mainnet', message);
     process.exitCode = 2;
     return;
   }
@@ -342,9 +344,11 @@ async function main(): Promise<void> {
   const envRefusal = finishEnvRefusal(process.env);
   if (envRefusal !== undefined) {
     console.error(`finish: ${envRefusal}`);
+    recordScriptRefusal('finish-mainnet', envRefusal);
     process.exitCode = 1;
     return;
   }
+  let lastFinishLine: string | undefined;
   const deps: FinishDeps = {
     env: process.env,
     userSecretsFile: userSecretsPath(),
@@ -371,14 +375,31 @@ async function main(): Promise<void> {
     runKeeperStop: () => spawnOutput(['--import', 'tsx', 'scripts/keeper-command.ts', 'stop'], process.env, 180_000),
     runKeeperStatus: () => spawnOutput(['--import', 'tsx', 'scripts/keeper-command.ts', 'status'], process.env, 180_000),
     readKeeperLog,
-    log: (line) => console.log(line),
+    log: (line) => {
+      console.log(line);
+      if (line.startsWith('finish: ')) lastFinishLine = line.slice('finish: '.length);
+    },
   };
   const code = await runFinishMainnet(deps);
-  if (code !== 0) process.exitCode = code;
+  if (code !== 0) {
+    recordScriptRefusal(
+      'finish-mainnet',
+      lastFinishLine ?? `finish command refused with exit code ${code}. Nothing was sent.`,
+    );
+    process.exitCode = code;
+  }
 }
 
 main().catch((error: unknown) => {
-  const message = recordScriptRefusal('finish-mainnet', error);
-  console.error(`finish: ${message.split(/\r?\n/)[0] ?? message}`);
+  try {
+    const message = recordScriptRefusal('finish-mainnet', error);
+    console.error(`finish: ${message.split(/\r?\n/)[0] ?? message}`);
+  } catch (auditError: unknown) {
+    const original = error instanceof Error ? error.message : String(error);
+    const auditMessage = auditError instanceof Error ? auditError.message : String(auditError);
+    console.error(
+      `finish: FAILED to write the refusal audit row: ${auditMessage}. Refusal: ${original.split(/\r?\n/)[0] ?? original}`,
+    );
+  }
   process.exitCode = 1;
 });
