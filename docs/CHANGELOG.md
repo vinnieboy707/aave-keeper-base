@@ -9,6 +9,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
 
+## 2026-12-23 - three open decision rows q28 q29 q30 recorded and closed with proof (m308, spec version 38)
+
+spec-version: 38
+spec-sha256: 2e5ae880b0f2b6357763f28a7016a21f1604797f79df9a8d75cd423ef5686f8e
+
+- **What changed.** Chenzo gave three decisions on 2026-12-23 and said to act on his behalf. Live `public.queue_rows` rows in project `cgahfflzotplqsanetbb` were updated one at a time and closed: `q28` RentCast paid property API = CANCEL (cost with no income; property work earns nothing; `public.fee_ledger` 0 rows); `q30` dRPC Pro $49 per month ($588 per year) = CANCEL (paid key rejected; keyless public hosts carry every read; payback $0 today because `public.fee_ledger` has 0 rows); `q29` phone backup `restore_stage/nov17_tar` (587 MB) = KEEP, delete only after a copy is saved to Google Drive. Each `UPDATE` matched the old state and revision, set `state='done'`, `revision=revision+1`, `updated_by='freebuff'`, `updated_at=now()`, appended the decision and the proof to `evidence` and replaced `next_action` with the closed text and the exact portal step; `row_hash` was left unchanged as in m232 and m235. New doc `docs/audit/m308-decision-rows-q28-q29-q30-2026-12-23.md` plus its `docs/INDEX.md` row, and `jobs/queue-progress.json` updated.
+- **Proof.** Read before the write at 2026-12-23 09:23:48 UTC: q28 revision 5, q29 revision 5, q30 revision 3, all `queued`; `fee_ledger` 0 rows, `executions` 0 rows; done 1349, next 1, queued 36, total 1386. Writes returned rows_affected 1 each: q28 revision 6 at 09:24:56.27364 UTC, q29 revision 6 at 09:24:56.241971 UTC, q30 revision 4 at 09:24:56.966143 UTC. Fresh read-only read-back at 2026-12-23 09:25:05 UTC: all three `done`, `updated_by` `freebuff`, evidence ends with the not-done statement; counts done 1352, next 1, queued 33, open 34; `fee_ledger` 0 rows.
+- **Not done.** No cancel happened. This workspace has no RentCast or dRPC login, so neither subscription is cancelled; the exact portal steps are left for Chenzo: RentCast <https://app.rentcast.io/app/account/billing> (API subscription section), dRPC Billing in <https://drpc.org/dashboard>. No file on the phone was read or deleted and no Google Drive copy was made.
+
 ## 2026-12-23 - stats gate counts the true unit test count and requires criticality.json to agree (m308, spec version 38)
 
 spec-version: 38

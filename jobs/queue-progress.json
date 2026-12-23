@@ -2,24 +2,24 @@
   "what": "Progress of the live Supabase public.queue_rows work queue (project cgahfflzotplqsanetbb) toward 1350 done rows (100/100).",
   "source": "live Supabase public.queue_rows, read-only queries through the connected Supabase app",
   "query": "SELECT state, count(*) AS n FROM public.queue_rows GROUP BY state ORDER BY state;",
-  "read_at_utc": "2026-12-22T11:48:22Z",
-  "read_at_pt": "2026-12-22 03:48:22 PST",
+  "read_at_utc": "2026-12-23T09:25:05Z",
+  "read_at_pt": "2026-12-23 01:25:05 PST",
   "counts": {
-    "done": 1349,
-    "queued": 36,
+    "done": 1352,
+    "queued": 33,
     "next": 1,
     "total": 1386,
-    "open": 37
+    "open": 34
   },
   "target": {
     "done_to_reach_100": 1350,
-    "needed": 1
+    "needed": 0
   },
   "previous_record": {
     "file": "jobs/queue-progress.json",
-    "status": "none",
-    "note": "No previous record for this file exists in git history on any branch. The nearest earlier live queue read in the repo is docs/audit/m229-open-queue-actions-2026-12-20.md at 2026-12-20 08:26:04 PST: done 1349, next 1, queued 36, total 1386."
+    "status": "updated",
+    "note": "Previous record read at 2026-12-22 03:48:22 PST: done 1349, queued 36, next 1, total 1386, open 37."
   },
-  "change_since_last_record": "unchanged",
-  "changed": false
+  "change_since_last_record": "m308 closed three decision rows with proof on 2026-12-23: q28 RentCast decision CANCEL (subscription not cancelled; portal step left for Chenzo), q30 dRPC Pro decision CANCEL (plan not cancelled; portal step left for Chenzo), q29 phone backup decision KEEP (delete only after a Google Drive copy). Done 1349 to 1352, queued 36 to 33, open 37 to 34. Record: docs/audit/m308-decision-rows-q28-q29-q30-2026-12-23.md",
+  "changed": true
 }

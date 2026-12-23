@@ -2942,6 +2942,27 @@
       "proof": "m298 doc-code guard test red exit 1 for doc and code mutations, restored cmp 0, green exit 0; m305 strict net > floor test red exit 1 against old >=, green exit 0; npm test 2446 pass, lint exit 0, verify exit 0"
     },
     {
+      "id": "m308-record-chenzo-decisions-on-q28-rentcast-can",
+      "title": "m308: record Chenzo decisions on q28 RentCast CANCEL, q30 dRPC CANCEL, q29 backup KEEP and close with proof",
+      "state": "done",
+      "opened": "2026-12-23T09:25:30Z",
+      "next": "Chenzo cancels RentCast in the RentCast billing portal and dRPC Pro in dRPC Billing, and copies the phone backup to Google Drive before deleting it",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T09:25:52Z",
+          "note": "freebuff: Claimed m308 to record Chenzo decisions on q28 q29 q30 and close the three live queue rows with proof"
+        },
+        {
+          "at": "2026-12-23T09:27:08Z",
+          "note": "freebuff: Recorded Chenzo decisions on the three open decision rows in live public.queue_rows and closed them with proof: q28 RentCast = CANCEL (subscription NOT cancelled; billing portal step left for Chenzo), q30 dRPC Pro = CANCEL (plan NOT cancelled; Billing portal step left for Chenzo), q29 phone backup restore_stage/nov17_tar = KEEP (delete only after a Google Drive copy); added docs/audit/m308-decision-rows-q28-q29-q30-2026-12-23.md, its docs/INDEX.md row, updated jobs/queue-progress.json and both changelogs"
+        }
+      ],
+      "closed": "2026-12-23T09:27:08Z",
+      "proof": "live queue_rows read-back: q28 rev 6 done, q29 rev 6 done, q30 rev 4 done, updated_by freebuff; docs/audit/m308-decision-rows-q28-q29-q30-2026-12-23.md recorded; no cancel claimed"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -3764,28 +3785,6 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-23T08:17:44Z",
         "expires": "2026-12-23T12:17:44Z"
-      }
-    },
-    {
-      "id": "m308-record-chenzo-decisions-on-q28-rentcast-can",
-      "title": "m308: record Chenzo decisions on q28 RentCast CANCEL, q30 dRPC CANCEL, q29 backup KEEP and close with proof",
-      "state": "open",
-      "opened": "2026-12-23T09:25:30Z",
-      "next": "Write the decision record doc, update queue-progress and changelogs, commit and push, then release with proof",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-23T09:25:52Z",
-          "note": "freebuff: Claimed m308 to record Chenzo decisions on q28 q29 q30 and close the three live queue rows with proof"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-23T09:25:52Z",
-        "expires": "2026-12-23T13:25:52Z"
       }
     }
   ]
