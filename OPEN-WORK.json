@@ -3328,17 +3328,21 @@
       "title": "agent scaffold: learning log and strategy lab",
       "state": "done",
       "opened": "2026-12-23T19:25:00Z",
-      "next": "Next slice: trim duplicate files and add a strategy runner.",
+      "next": "None; scaffold complete and pushed",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-23T19:25:00Z",
           "note": "freebuff: Added docs/agent goals, system map and file inventory; added src/agent-learning.ts and src/strategy-lab.ts with tests; updated criticality, stats and docs; verify exit 0."
+        },
+        {
+          "at": "2026-12-23T19:44:49Z",
+          "note": "freebuff: Synced layout and criticality after scaffold merge; verify exit 0."
         }
       ],
-      "closed": "2026-12-23T19:25:00Z",
-      "proof": "agent scaffold committed with 2523 tests passing and verify exit 0"
+      "closed": "2026-12-23T19:44:49Z",
+      "proof": "scaffold pushed with verify exit 0"
     },
     {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
