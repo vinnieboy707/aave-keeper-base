@@ -3790,6 +3790,29 @@
         "at": "2026-12-23T08:17:44Z",
         "expires": "2026-12-23T12:17:44Z"
       }
+    },
+    {
+      "id": "m307-close-approach-health-webhook-ladder-for-wa",
+      "title": "m307: close-approach health webhook ladder for watched mainnet accounts",
+      "state": "open",
+      "opened": "2026-12-23T09:34:15Z",
+      "next": "Write src/close-approach.ts, wire it in src/keeper.ts, add tests and docs, prove four guards red then green, run npm test, lint and verify, commit and push",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T09:34:21Z",
+          "note": "freebuff: Claimed m307 close-approach health webhook ladder: exact bigint thresholds above 1.00, downward crossing guard with recovery margin, Chenzo phone payload and loud retry."
+        }
+      ],
+      "estimateMin": 50,
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-23T09:34:21Z",
+        "expires": "2026-12-23T13:34:21Z"
+      }
     }
   ]
 }
