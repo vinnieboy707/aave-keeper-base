@@ -10,7 +10,7 @@ was run.**
 ## 1. Base and chain read
 
 - Branch `freebuff/e28858df085837b27b42784e`; base head after fetch and pull:
-  base `1a87839`, rebased on remote head `c065447`; commits `ff3d1e7` (audit, guards, report), `e42f3c1` (five-rule stats gate alignment) and `e5b4d11` (real full-suite counts); the closing commit hash is in the m308 handoff entry and `OPEN-WORK.json`.
+  base `1a87839`, rebased on remote head `6880a04`; the m308 commits on top of it (audit, guards and report; five-rule stats gate alignment; real full-suite counts; final count sync) are listed in `git log`, the m308 handoff log and `OPEN-WORK.json`.
 - Chain read script: `scripts/contract-connections-read.mjs` (read-only, paced,
   pinned block, exit 1 on a failed read or unexpected selector).
 - Evidence: `data/contract-connections-2026-12-23.json`.
@@ -241,7 +241,7 @@ Command outputs are the real runs; logs are in `/tmp/m308-*.log`.
 | Mainnet fork rehearsal | `MAINNET_FORK_RPC_URL=https://ethereum-rpc.publicnode.com npm run fork:mainnet` | 0 | `rehearsal PASSED` at fork block 26,692,048: live 7,678-byte contract reads owner/operator/paused/minProfitBps 10 as recorded; 97 watchlist accounts read, 0 below 1.00, 0 FAILED; real liquidation net 6.903966992974337005 WETH ($10,525.54); all three send-gate refusals held. One historical `eth_getLogs` read of `PathAllowedChanged` is recorded **FAILED** (archive 403 from the public RPC); the path reads below it decided. (`/tmp/m308-fork-mainnet.log`) |
 | Lint | `npm run lint` | 0 | `lint:eslint` (0 warnings), `typecheck` (all three tsconfigs), `check:config`, `check:strict`, `check:docs` (107 documents) |
 | Stats gate | `npm run check:stats` | 0 | **5 rules, 0 failed**: 12 figures; unit 2485==2485 declared, 216==216 files; brain 127==127, relay 15==15, contracts 181==181, audit 18==18; 2 address records; provenance 31,765 addresses in 142 files; criticality declares 2485 tests, 216 files |
-| npm test | `npm test` | 0 | **2485 tests, 307 suites, 2485 pass, 0 fail, 0 cancelled, 0 skipped, 0 todo**, duration 145.2 s (`/tmp/m308-npm-test.log`, final tree after rebase on `c065447`) |
+| npm test | `npm test` | 0 | **2485 tests, 307 suites, 2485 pass, 0 fail, 0 cancelled, 0 skipped, 0 todo**, duration 145.2 s (`/tmp/m308-npm-test.log`, code and tests identical to the final tree; after the doc-only `6880a04` rebase the docs, spec and stats checks passed again) |
 | npm run verify | `npm run verify` | 0 | Full chain exit 0: lint PASS; typecheck PASS; `npm test` inside verify **2485 tests, 307 suites, 2485 pass, 0 fail, 0 skipped**; forge product **115 passed, 0 failed, 34 skipped (149 total, 17 suites)**; forge audit **133 passed, 0 failed, 34 skipped (167 total, 18 suites)**; `stats OK: 5 rules, 0 failed`; docs 107, spec, criticality 620 entries, layout, strict (274 src+scripts, 218 test files), chains 3 chains all pass (`/tmp/m308-verify.log`) |
 
 Mainnet fork: `FORK_RPC_URL=https://ethereum-rpc.publicnode.com` for the forge

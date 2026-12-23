@@ -2940,6 +2940,10 @@
         {
           "at": "2026-12-23T09:24:25Z",
           "note": "freebuff: Rebased on remote head c065447 (m298 gap-watch test, true unit count now 2485 in 216 files); reran the full suite on the final tree: npm test exit 0 with 2485 tests, 307 suites, 2485 pass, 0 fail, 0 skipped; npm run verify exit 0 (lint PASS, forge product 115 passed/0 failed/34 skipped, forge audit 133 passed/0 failed/34 skipped, stats OK 5 rules, docs 107)."
+        },
+        {
+          "at": "2026-12-23T09:24:53Z",
+          "note": "freebuff: Rebased the four m308 commits onto remote head 6880a04; replaced the stale intermediate commit hashes in the report with a stable pointer to git log, the handoff log and OPEN-WORK.json; check:docs, check:spec, check:stats (5 rules, 2485 tests in 216 files), check:layout and check:criticality all exit 0."
         }
       ],
       "closed": "2026-12-23T09:24:25Z",
