@@ -4075,6 +4075,28 @@
         "at": "2026-12-23T14:54:08Z",
         "expires": "2026-12-23T18:54:08Z"
       }
+    },
+    {
+      "id": "offline-guard-relay-errors-5xx-names-failing-ste",
+      "title": "Offline guard: relay /errors 5xx names failing step and no 200 on silent failure (m297)",
+      "state": "open",
+      "opened": "2026-12-23T15:39:55Z",
+      "next": "Write the guard test, prove red then green, run lint, npm test, verify and gate:100, commit and push.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T15:40:05Z",
+          "note": "freebuff: Claim m297: add an offline guard test for the relay /errors route so a silent Supabase failure never answers 200 and every 5xx names the failing step."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-23T15:40:05Z",
+        "expires": "2026-12-23T19:40:05Z"
+      }
     }
   ]
 }
