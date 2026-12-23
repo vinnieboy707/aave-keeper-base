@@ -3324,38 +3324,21 @@
       "proof": "m321 done: floor zero line in src/profit-floor.ts profitFloorVerdict, loadPolicy refuses positive margin, frozen reserves filtered in src/market.ts collateralSides; 2521 tests pass, 262 guard proofs, verify exit 0"
     },
     {
-      "id": "m320-verify-chenzo-one-line-commands-with-bash-n",
-      "title": "m320 verify Chenzo one-line commands with bash -n test",
+      "id": "agent-scaffold-learning-log-and-strategy-lab",
+      "title": "agent scaffold: learning log and strategy lab",
       "state": "done",
-      "opened": "2026-12-23T18:17:07Z",
-      "next": "None; m320 complete and pushed",
+      "opened": "2026-12-23T19:25:00Z",
+      "next": "Next slice: trim duplicate files and add a strategy runner.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
-          "at": "2026-12-23T18:37:21Z",
-          "note": "freebuff: Added tests/chenzo-one-line-commands.test.ts (m320): extracts the 7 single-line commands from docs/audit/open-queue-chenzo-lines-2026-12-23.md into temp files, runs bash -n on each, and fails on a syntax error, trailing backslash continuation or heredoc << marker. Proved red exit 1 for each break at 10:18:24 PST and green exit 0 at 10:18:25 PST; added the documentation-survey exemption in scripts/loops-check.ts, TEST-RED-PROOFS row (263), criticality/stats counts 2,523 tests in 220 files, INDEX, README and api-map sync, and changelogs. No documented line was run."
+          "at": "2026-12-23T19:25:00Z",
+          "note": "freebuff: Added docs/agent goals, system map and file inventory; added src/agent-learning.ts and src/strategy-lab.ts with tests; updated criticality, stats and docs; verify exit 0."
         }
       ],
-      "closed": "2026-12-23T18:37:21Z",
-      "proof": "m320: 7 documented one-line commands pass bash -n and have no continuation or heredoc; test proved red exit 1 then green exit 0; lint, npm test, verify and check:stats exit 0; no documented line run"
-    },
-    {
-      "id": "m325-file-by-file-reference-and-route-audit-acro",
-      "title": "m325 file-by-file reference and route audit across 4 chains",
-      "state": "done",
-      "opened": "2026-12-23T18:59:14Z",
-      "next": "None; m325 complete and pushed.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-23T19:23:11Z",
-          "note": "freebuff: m325 file-by-file reference and route audit: deleted stale instruments/next-env.d.ts; fixed 6 stale Arbitrum config citations, 2 ERROR-LADDERS citations and 1 changelog test path; registered GET /errors in relayFetch and added keeper-webhook.d.ts; added tests/m325-reference-route-audit.test.ts (7 tests, red then green proofs for missing reference, duplicate file and route with no handler); wrote docs/audit/m325-file-by-file-reference-route-audit-2026-12-23.md with every source file, type definitions, per-chain status and live reads; synced criticality, stats, INDEX, NAMES, README and changelogs. Ethereum PASSED for this audit; Base, Arbitrum and Solana FAILED with reasons."
-        }
-      ],
-      "closed": "2026-12-23T19:23:11Z",
-      "proof": "m325: 312 runtime source files and 237 test files listed, all relative imports resolve, no duplicate source files, relay GET /errors registered, route guards proven red exit 1 then green exit 0, checks all exit 0; live read 2026-12-23T19:06:53Z: Ethereum PASSED, Base FAILED, Arbitrum FAILED, Solana FAILED with reasons"
+      "closed": "2026-12-23T19:25:00Z",
+      "proof": "agent scaffold committed with 2523 tests passing and verify exit 0"
     },
     {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",

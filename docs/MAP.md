@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 222 |
-| Exported functions | 826 |
-| Calls mapped | 3804 |
-| Tested by a call | 825 |
+| Modules | 224 |
+| Exported functions | 834 |
+| Calls mapped | 3811 |
+| Tested by a call | 833 |
 | Untested | 1 |
 
 ## What the map records
@@ -121,6 +121,16 @@
 | `dominoStrip` | 472 | `view: ActivationView` | string (partial) | none | `join`, `map`, `marker` | yes |
 | `formatEta` | 476 | `minutes: number` | string (partial) | none | `round`, `toFixed` | yes |
 | `resumeFrom` | 483 | `view: ActivationView` | ActivationStep \| undefined (partial) | none | `find` | yes |
+
+## `src/agent-learning.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `newLog` | 19 | none | LearningLog · keys: `ideas` | none | none | yes |
+| `addIdea` | 23 | `log: LearningLog`, `idea: Idea` | LearningLog · keys: `ideas` | none | none | yes |
+| `markIdea` | 27 | `log: LearningLog`, `id: string`, `status: IdeaStatus`, `valueUsd: number`, `triedAt: string` | LearningLog · keys: `ideas` | none | `map` | yes |
+| `bestIdeas` | 41 | `log: LearningLog`, `limit: number` | Idea[] (partial) | none | `filter`, `slice`, `sort` | yes |
+| `droppedIdeas` | 48 | `log: LearningLog` | Idea[] (partial) | none | `filter` | yes |
 
 ## `src/alerts.ts`
 
@@ -1792,6 +1802,14 @@
 | `checkProviders` | 614 | `spec: Spec` | string[] (partial) | none | `from`, `join`, `map`, `push`, `sort`, `test`, `trim` | yes |
 | `checkRecordedClaims` | 655 | `spec: Spec` | string[] (partial) | none | `push`, `slice`, `test`, `trim` | yes |
 | `checkChangelog` | 670 | `spec: Spec`, `raw: string`, `changelog: string` | string[] (partial) | none | `Number`, `exec`, `findIndex`, `join`, `push`, `slice`, `specDigest`, `split`, `test` | yes |
+
+## `src/strategy-lab.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `rankStrategies` | 14 | `strategies: Strategy[]` | Strategy[] (partial) | none | `sort` | yes |
+| `safeStrategies` | 23 | `strategies: Strategy[]` | Strategy[] (partial) | none | `filter` | yes |
+| `toIdea` | 27 | `strategy: Strategy` | Idea · keys: `id`, `reason`, `status`, `title`, `triedAt`, `valueUsd` | none | none | yes |
 
 ## `src/supabase.ts`
 

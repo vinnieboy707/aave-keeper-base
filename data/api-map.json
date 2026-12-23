@@ -1924,6 +1924,167 @@
       ]
     },
     {
+      "path": "src/agent-learning.ts",
+      "sha256": "0f427131d38d4942147f8f4ec7957f4b2289538df8df5a0f3100e7003226e84c",
+      "lines": 50,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/agent-learning.ts",
+          "name": "newLog",
+          "line": 19,
+          "params": [],
+          "returns": "LearningLog",
+          "returnKeys": [
+            "ideas"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/agent-learning.ts",
+          "name": "addIdea",
+          "line": 23,
+          "params": [
+            {
+              "name": "log",
+              "type": "LearningLog",
+              "optional": false
+            },
+            {
+              "name": "idea",
+              "type": "Idea",
+              "optional": false
+            }
+          ],
+          "returns": "LearningLog",
+          "returnKeys": [
+            "ideas"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/agent-learning.ts",
+          "name": "markIdea",
+          "line": 27,
+          "params": [
+            {
+              "name": "log",
+              "type": "LearningLog",
+              "optional": false
+            },
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "status",
+              "type": "IdeaStatus",
+              "optional": false
+            },
+            {
+              "name": "valueUsd",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "triedAt",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "LearningLog",
+          "returnKeys": [
+            "ideas"
+          ],
+          "complete": true,
+          "calls": [
+            "map"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/agent-learning.ts",
+          "name": "bestIdeas",
+          "line": 41,
+          "params": [
+            {
+              "name": "log",
+              "type": "LearningLog",
+              "optional": false
+            },
+            {
+              "name": "limit",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "Idea[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "filter",
+            "slice",
+            "sort"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/agent-learning.ts",
+          "name": "droppedIdeas",
+          "line": 48,
+          "params": [
+            {
+              "name": "log",
+              "type": "LearningLog",
+              "optional": false
+            }
+          ],
+          "returns": "Idea[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "filter"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        }
+      ]
+    },
+    {
       "path": "src/alerts.ts",
       "sha256": "991f57bb5e2279c273c9e7f37319aba1b625bda5dd2f7334ef099a8bf4db1ec4",
       "lines": 455,
@@ -15155,6 +15316,7 @@
             "src/secrets.ts",
             "src/signer.ts",
             "src/spec.ts",
+            "src/strategy-lab.ts",
             "src/supabase.ts",
             "src/swap-pause.ts",
             "src/telemetry.ts",
@@ -32312,6 +32474,100 @@
           "callers": [
             "scripts/spec-check.ts"
           ]
+        }
+      ]
+    },
+    {
+      "path": "src/strategy-lab.ts",
+      "sha256": "0c5766f0c69d672caeb124b0fbd9e1101f53e503db0ef93aa5a8e4eac6726b1f",
+      "lines": 36,
+      "imports": [
+        {
+          "local": "Idea",
+          "imported": "Idea",
+          "from": "./agent-learning.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/strategy-lab.ts",
+          "name": "rankStrategies",
+          "line": 14,
+          "params": [
+            {
+              "name": "strategies",
+              "type": "Strategy[]",
+              "optional": false
+            }
+          ],
+          "returns": "Strategy[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "sort"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/strategy-lab.ts",
+          "name": "safeStrategies",
+          "line": 23,
+          "params": [
+            {
+              "name": "strategies",
+              "type": "Strategy[]",
+              "optional": false
+            }
+          ],
+          "returns": "Strategy[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "filter"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/strategy-lab.ts",
+          "name": "toIdea",
+          "line": 27,
+          "params": [
+            {
+              "name": "strategy",
+              "type": "Strategy",
+              "optional": false
+            }
+          ],
+          "returns": "Idea",
+          "returnKeys": [
+            "id",
+            "reason",
+            "status",
+            "title",
+            "triedAt",
+            "valueUsd"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
         }
       ]
     },
