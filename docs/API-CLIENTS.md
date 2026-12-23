@@ -22,7 +22,7 @@ tests in `tests/api-clients.test.ts` never touch the network. That suite passes
 | Jupiter | Solana quote | `jupiterQuote` | `GET https://lite-api.jup.ag/swap/v1/quote?inputMint&outputMint&amount&slippageBps` with a raw integer amount; source <https://dev.jup.ag/docs/swap-api/get-quote> |
 | Default RPC hosts | Fallback order | `src/config.ts`, `src/chains.ts` | Base defaults hold Blockmachine, dRPC, Tatum, Blockreq, Tenderly, PublicNode and Daybreak; mainnet holds Tenderly, dRPC, Flashbots, PublicNode and Blocktailor; `src/chain.ts` keeps rate pacing and cooldown |
 | Alchemy / QuickNode | RPC endpoints | `src/config.ts` | `BASE_RPC_URL`, `RPC_URL` or `RPC_URLS` selects the endpoint; fallback and pacing are the same path as the public hosts |
-| Cloudflare relay | Health route | `relayFetch` in `deploy/relay/keeper-webhook.js` | `GET /status` returns a read-only health JSON; `POST /keeper` keeps the report handler; any other route is a named 404 |
+| Cloudflare relay | Health and errors routes | `relayFetch` in `deploy/relay/keeper-webhook.js` | `GET /status` returns a read-only health JSON; `POST /keeper` keeps the report handler; `GET /errors` uses the read-only errors handler in `deploy/relay/errors-route.js`; any other route is a named 404 |
 | Basescan pages | Links | `src/playbooks.ts`, Etherscan V2 client | Link templates and the Etherscan V2 reads use the same explorer family |
 
 ## Marked FAILED

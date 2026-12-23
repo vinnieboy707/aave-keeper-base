@@ -8,6 +8,16 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-23 - file-by-file reference and route audit across four chains (m325, spec version 38)
+
+spec-version: 38
+spec-sha256: 2e5ae880b0f2b6357763f28a7016a21f1604797f79df9a8d75cd423ef5686f8e
+
+- **What changed.** Read-only audit of every source file, TypeScript definition, relative import, route and chain reference. Deleted stale `instruments/next-env.d.ts` (broken `.next/dev/types` imports, no references). Corrected six stale line citations in `config/chains/arbitrum.json` and two stale references in `docs/ERROR-LADDERS.md` (plus one in this changelog). Registered the existing `GET /errors` handler in `relayFetch` in `deploy/relay/keeper-webhook.js`, added `deploy/relay/keeper-webhook.d.ts`, and updated `docs/API-CLIENTS.md`. No duplicate source files were found; none was renamed or merged.
+- **New guard and proof.** `tests/m325-reference-route-audit.test.ts` (7 tests) scans relative imports, duplicate content, cited files and lines, chain config consistency, the relay dispatcher, documented route dispatch and the live dashboard server routes. Three breaks were restored byte-identical: missing import (`scripts/chains-config-check.ts`, red exit 1 at 2026-12-23 11:08:05 PST, green exit 0 at 11:08:09 PST), duplicate file (`src/abi.ts` copied to `tests/m325-duplicate-copy.tmp.ts`, red exit 1 at 11:08:13 PST, green exit 0 at 11:08:17 PST), and a missing `/errors` route branch (red exit 1 at 11:08:20 PST, green exit 0 at 11:08:24 PST). Rows in `docs/TEST-RED-PROOFS.md` (266 guard proofs).
+- **Chains.** Live read at 2026-12-23T19:06:53Z: Ethereum chain 1 block 26,695,063 code 7,678 bytes at `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` -> PASSED for this audit; Base chain 8453 block 74,312,189 code 7,678 bytes at `0xb157626af1AFC4438222895540Fad665D97C807d` -> FAILED (old v4 contract is history, not live; no universal deploy and no Base send); Arbitrum chain 42161 block 536,061,931 code 13,436 bytes at `0x31837899Aa8e17a5EF802A17e86149216545D076` -> FAILED (keeper entry is zero placeholder, old 4-argument executor, no universal deploy); Solana `getHealth` ok and genesis hash matches -> FAILED (read-only quote/scan only, no program or execution path). Audit page: `docs/audit/m325-file-by-file-reference-route-audit-2026-12-23.md`.
+- **Checks and limits.** `npm test` exit 0 at 2026-12-23 11:14:42-11:17:08 PST (2,530 tests, 2,530 pass, 0 fail, 0 cancelled, 0 skipped); `npm run verify` exit 0 at 11:17:20-11:21:44 PST; `npm run lint` exit 0; `npm run check:stats` exit 0 (5 rules, 0 failed). Read-only: no key read or printed, no money moved, no contract or deploy gate changed. `data/stats.json` and `criticality.json` declare 2,530 unit tests in 221 files.
+
 ## 2026-12-23 - one-line Chenzo command syntax guard (m320, spec version 38)
 
 spec-version: 38
@@ -402,7 +412,7 @@ spec-sha256: 3491e7a6b2e9dd05d675b083791b3dda126db6e789882ba50b1c9d3ac36def74
 - **Solomon.** `src/solomon.mjs` and `npm run solomon` read new error rows, write a fix lesson to `public.shared_lessons`, upsert `public.known_issues` with `solomon_feedback_ref`, and post to the Tier 1 board (`needs_help`, or `needs_approval` escalated to Tier 2 for critical or money/decision errors).
 - **Relay route.** `deploy/relay/errors-route.js` adds read-only `GET /errors?since=<ISO>` with the `RELAY_KEEPER_TOKEN` bearer check and the `cell_log` fallback.
 - **Ladders.** `src/ladders.mjs` holds one vocabulary: `error`, `success`, `money` and `decisions`, each from `info` to `solomon_review`, ending in `shared_lessons` and `known_issues`, with source and California read time on every lesson.
-- **Gate.** `npm run check:error-ladders` fails on a dropped error row, a closed error with no lesson, a skipped rung, or a local-only error file; it is inside `npm run verify`. Tests: `tests/error-ladders.test.ts` and `deploy/relay/errors-route.test.mjs`. No secret committed, no deploy and no money moved.
+- **Gate.** `npm run check:error-ladders` fails on a dropped error row, a closed error with no lesson, a skipped rung, or a local-only error file; it is inside `npm run verify`. Tests: `tests/error-ladders.test.ts` and `tests/errors-route.test.ts`. No secret committed, no deploy and no money moved.
 
 ## 2026-12-20 - Cloudflare build: Cron Triggers, Workers KV and Durable Objects (m241, spec version 36)
 

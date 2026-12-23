@@ -3341,6 +3341,23 @@
       "proof": "m320: 7 documented one-line commands pass bash -n and have no continuation or heredoc; test proved red exit 1 then green exit 0; lint, npm test, verify and check:stats exit 0; no documented line run"
     },
     {
+      "id": "m325-file-by-file-reference-and-route-audit-acro",
+      "title": "m325 file-by-file reference and route audit across 4 chains",
+      "state": "done",
+      "opened": "2026-12-23T18:59:14Z",
+      "next": "None; m325 complete and pushed.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T19:23:11Z",
+          "note": "freebuff: m325 file-by-file reference and route audit: deleted stale instruments/next-env.d.ts; fixed 6 stale Arbitrum config citations, 2 ERROR-LADDERS citations and 1 changelog test path; registered GET /errors in relayFetch and added keeper-webhook.d.ts; added tests/m325-reference-route-audit.test.ts (7 tests, red then green proofs for missing reference, duplicate file and route with no handler); wrote docs/audit/m325-file-by-file-reference-route-audit-2026-12-23.md with every source file, type definitions, per-chain status and live reads; synced criticality, stats, INDEX, NAMES, README and changelogs. Ethereum PASSED for this audit; Base, Arbitrum and Solana FAILED with reasons."
+        }
+      ],
+      "closed": "2026-12-23T19:23:11Z",
+      "proof": "m325: 312 runtime source files and 237 test files listed, all relative imports resolve, no duplicate source files, relay GET /errors registered, route guards proven red exit 1 then green exit 0, checks all exit 0; live read 2026-12-23T19:06:53Z: Ethereum PASSED, Base FAILED, Arbitrum FAILED, Solana FAILED with reasons"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

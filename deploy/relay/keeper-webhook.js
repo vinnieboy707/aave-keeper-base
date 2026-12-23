@@ -1,6 +1,7 @@
 /**
- * The relay's inbound keeper webhook, as one self-contained Cloudflare Worker
- * route. It is plain JavaScript with no import, so the relay worker can use it
+ * The relay's inbound keeper webhook, as one Cloudflare Worker route, plus the
+ * reference route dispatcher for /keeper, /status and /errors. The handler is
+ * plain JavaScript with no third-party import, so the relay worker can use it
  * with two lines:
  *
  *   import { keeperWebhook } from "./keeper-webhook.js";
@@ -15,6 +16,8 @@
  * Failure is never silent: every refusal has a JSON body with a named error, and
  * a failed push answers 502 instead of pretending the phone was told.
  */
+
+import { ERRORS_PATH, errorsRoute } from "./errors-route.js";
 
 /** The route this handler answers. */
 export const KEEPER_PATH = "/keeper";
@@ -257,17 +260,18 @@ export const STATUS_PATH = "/status";
 
 export function relayStatus(req) {
   if (req.method !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
-  return json({ ok: true, service: "keeper-relay", route: STATUS_PATH, readOnly: true, routes: [KEEPER_PATH, STATUS_PATH] });
+  return json({ ok: true, service: "keeper-relay", route: STATUS_PATH, readOnly: true, routes: [KEEPER_PATH, STATUS_PATH, ERRORS_PATH] });
 }
 
 /**
- * Worker entry: routes GET /status to the health answer and POST /keeper to the
- * report handler. Any other route or method is a named 404/405, never a silent
- * empty answer.
+ * Worker entry: routes GET /status to the health answer, POST /keeper to the
+ * report handler and /errors to the sibling read-only errors handler. Any
+ * other route is a named 404, never a silent empty answer.
  */
 export async function relayFetch(req, env, deps) {
   const path = new URL(req.url).pathname;
   if (path === KEEPER_PATH) return keeperWebhook(req, env, deps);
   if (path === STATUS_PATH) return relayStatus(req);
+  if (path === ERRORS_PATH) return errorsRoute(req, env ?? {}, deps ?? {});
   return json({ ok: false, error: "not found" }, 404);
 }
