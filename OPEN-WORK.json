@@ -295,7 +295,7 @@
         }
       ],
       "closed": "2026-12-19T15:24:15Z",
-      "proof": "Both m162 holes fixed; bare-key RPC and link-secret tests red in scratch copy /tmp/m166-redproof at 07:07:18 PST and R1 link test red at 07:07:58\u201307:07:59 PST with restored sha256; scratch green 16/16 at 07:09:08\u201307:09:10 PST; brain:verify 89 pass 26/26 rules; verify exit 0 on final tree; npm test 1844/1844 pass; no deploy, no key read, no transaction, no DB write"
+      "proof": "Both m162 holes fixed; bare-key RPC and link-secret tests red in scratch copy /tmp/m166-redproof at 07:07:18 PST and R1 link test red at 07:07:58–07:07:59 PST with restored sha256; scratch green 16/16 at 07:09:08–07:09:10 PST; brain:verify 89 pass 26/26 rules; verify exit 0 on final tree; npm test 1844/1844 pass; no deploy, no key read, no transaction, no DB write"
     },
     {
       "id": "m170-docs-index-cloud-brain-deploy-audit-links-a",
@@ -655,7 +655,7 @@
       "title": "m185: wire weETH/WETH 0.05% deeper-pool selector into keeper behind off-by-default flag with red/green proof",
       "state": "done",
       "opened": "2026-12-19T19:48:16Z",
-      "next": "Rebase on current origin/main and push; after the owner allows weETH \u2192 WETH, 0.05% on chain 1, Chenzo sets WEETH_DEEPER_POOL=true",
+      "next": "Rebase on current origin/main and push; after the owner allows weETH → WETH, 0.05% on chain 1, Chenzo sets WEETH_DEEPER_POOL=true",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -665,7 +665,7 @@
         },
         {
           "at": "2026-12-19T20:17:56Z",
-          "note": "freebuff: Added weETH \u2192 WETH, 0.05% to SWAP_PATHS behind WEETH_DEEPER_POOL default false; PathAllowlist per-account selector using the e6e67a3 rule with refusal when not allowed; MarketReader, keeper and execute use the chosen path; spec version 36; fake-chain flash/market/config/venues tests, red then green proof, docs and status page updated, canonical watch output refreshed read-only"
+          "note": "freebuff: Added weETH → WETH, 0.05% to SWAP_PATHS behind WEETH_DEEPER_POOL default false; PathAllowlist per-account selector using the e6e67a3 rule with refusal when not allowed; MarketReader, keeper and execute use the chosen path; spec version 36; fake-chain flash/market/config/venues tests, red then green proof, docs and status page updated, canonical watch output refreshed read-only"
         }
       ],
       "closed": "2026-12-19T20:17:56Z",
@@ -1647,7 +1647,7 @@
         },
         {
           "at": "2026-12-21T01:43:03Z",
-          "note": "freebuff: Follow-up cleanup on the same item: removed unused export and added strict markers in price-shock script, synced strictness baseline (testDoubles 31\u219233, reviewedDegradations 205\u2192207) and integrity map for the new module; corrected prior npm test claim"
+          "note": "freebuff: Follow-up cleanup on the same item: removed unused export and added strict markers in price-shock script, synced strictness baseline (testDoubles 31→33, reviewedDegradations 205→207) and integrity map for the new module; corrected prior npm test claim"
         }
       ],
       "closed": "2026-12-21T01:43:03Z",
@@ -2641,7 +2641,7 @@
       "progress": [
         {
           "at": "2026-12-22T16:16:18Z",
-          "note": "freebuff: Fixed formatOperatorStatus in src/phone-command.ts: a failed operator() read now prints 'rotation state unknown \u2014 operator() read FAILED' instead of 'NOT the operator yet'; added regression test in tests/keeper-command.test.ts; bumped data/stats.json unit declared 2346 -> 2347"
+          "note": "freebuff: Fixed formatOperatorStatus in src/phone-command.ts: a failed operator() read now prints 'rotation state unknown — operator() read FAILED' instead of 'NOT the operator yet'; added regression test in tests/keeper-command.test.ts; bumped data/stats.json unit declared 2346 -> 2347"
         },
         {
           "at": "2026-12-22T16:16:24Z",
@@ -3113,6 +3113,27 @@
       "estimateMin": 45,
       "closed": "2026-12-23T11:54:31Z",
       "proof": "Four red then green proofs in docs/TEST-RED-PROOFS.md (243 guard proofs): live-row mismatch red 03:39:35 PST exit 1 then green exit 0; failed-read next step red 03:39:49 PST exit 1 then green exit 0; workflow gate env red 03:40:05 PST exit 1 then green exit 0; m310 claim closed red 03:40:06 PST exit 1 then green exit 0; npm test 2503 pass 0 fail, lint exit 0, verify exit 0"
+    },
+    {
+      "id": "close-cbbtc-weth-1-zero-liquidity-failed-attempt",
+      "title": "Close cbBTC/WETH 1% zero-liquidity failed attempt with live guard, audit and blocked mark",
+      "state": "done",
+      "opened": "2026-12-23T12:48:19Z",
+      "next": "Push branch and report blocked pool, guard behavior, commit hash and needs from Chenzo",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T12:48:47Z",
+          "note": "freebuff: Added live zero-liquidity guard in src/pool-liquidity.ts wired before quote/rank (createEvmQuoteFn), before plan (readChainPaths/planChainPaths, keeper and allow-paths) and before send (swapPathFor); marked cbBTC/WETH 1% pool blocked with reason and PT read time in data/config/src and kept all entries; audit docs/audit/m311-cbbtc-weth-1pct-zero-liquidity-2026-12-23.md; tests/zero-liquidity-guard.test.ts 6 tests red then green proven in docs/TEST-RED-PROOFS.md (245 guard proofs)"
+        },
+        {
+          "at": "2026-12-23T12:57:58Z",
+          "note": "freebuff: Verified full suite after the guard and audit: npm test 2509 tests 2509 pass 0 fail exit 0; npm run verify exit 0; lint, check:stats, check:spec, check:criticality, check:layout, check:docs exit 0; rebased onto remote head 58c9cfb with OPEN-WORK.json claim and item kept"
+        }
+      ],
+      "closed": "2026-12-23T12:57:58Z",
+      "proof": "Guard live before quote/rank/plan/send, audit m311 written, pool blocked with reason and PT read time (2026-12-23 03:51:46 PST and 03:52:28 PST), 6 guard tests red then green recorded (245 proofs)"
     },
     {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
@@ -3986,28 +4007,6 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-23T12:52:46Z",
         "expires": "2026-12-23T16:52:46Z"
-      }
-    },
-    {
-      "id": "close-cbbtc-weth-1-zero-liquidity-failed-attempt",
-      "title": "Close cbBTC/WETH 1% zero-liquidity failed attempt with live guard, audit and blocked mark",
-      "state": "open",
-      "opened": "2026-12-23T12:48:19Z",
-      "next": "Verify full suite exit 0, push branch, report blocked pool, guard behavior, commit hash and needs from Chenzo",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-23T12:48:47Z",
-          "note": "freebuff: Added live zero-liquidity guard in src/pool-liquidity.ts wired before quote/rank (createEvmQuoteFn), before plan (readChainPaths/planChainPaths, keeper and allow-paths) and before send (swapPathFor); marked cbBTC/WETH 1% pool blocked with reason and PT read time in data/config/src and kept all entries; audit docs/audit/m311-cbbtc-weth-1pct-zero-liquidity-2026-12-23.md; tests/zero-liquidity-guard.test.ts 6 tests red then green proven in docs/TEST-RED-PROOFS.md (245 guard proofs)"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-23T12:48:47Z",
-        "expires": "2026-12-23T16:48:47Z"
       }
     }
   ]
