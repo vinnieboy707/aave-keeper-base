@@ -3289,6 +3289,24 @@
       "proof": "Fresh Base block 74,265,032, hash 0x4089bfa1ab4fb6224fbf5a16858cf4a11ba059bb45dc49715bc950ec5a097329, read 2026-12-23 08:29:42 PST on base-rpc.publicnode.com (retry after mainnet.base.org HTTP 429 FAILED), confirmed on base.drpc.org 08:30:11 PST. Gas 168,616, gas price 6,000,000 wei, WETH $1,500.98451262. cbBTC/WETH 0.05%: liquidity 295,457,018,118,208,608 (earlier 543,152,805,878,339,797), pool mid $46,791.7627, total $1.5098383508 per $1,000. cbETH/WETH 0.01%: liquidity 36,813,565,243,681,899,040,633 (earlier 53,991,607,711,509,767,230,278), pool mid $1,717.9689, total $0.7396119181 per $1,000 (earlier $0.8703, -15.02%). lint exit 0, check:stats exit 0, npm test exit 0 (2518 pass), verify exit 0."
     },
     {
+      "id": "m299-rank-collaterals-and-targets-by-live-aave-l",
+      "title": "m299: rank collaterals and targets by live Aave liquidation bonus and refuse thin-pool bias",
+      "state": "done",
+      "opened": "2026-12-23T16:42:01Z",
+      "next": "None; m299 complete and pushed",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T16:52:20Z",
+          "note": "freebuff: Ranked collaterals and keeper targets by live Aave liquidation bonus that clears swap cost and gas (rankByBonus in src/market.ts, actOn in src/keeper.ts), and charged price impact above the safe depth share in src/sizing.ts so a thin pool with a big bonus cannot win; added 3 tests with red/green proof, docs, changelog, criticality, stats 2521 and maps."
+        }
+      ],
+      "estimateMin": 60,
+      "closed": "2026-12-23T16:52:20Z",
+      "proof": "Red exit 1 each: higher-bonus collateral (AssertionError: highest bonus that clears costs must win over a higher net), thin pool (AssertionError: thin pool whose price impact eats the bonus must not win), rankByBonus target order (AssertionError: market.ts must export rankByBonus). Green exit 0 each. lint 0, check:stats 0, npm test 0 2521 pass 0 fail 08:39:21-08:41:32 PST, verify 0."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

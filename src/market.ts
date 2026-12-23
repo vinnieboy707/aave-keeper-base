@@ -28,6 +28,7 @@ import { DEFAULT_MIN_PROFIT_OVER_GAS_USD, profitFloorVerdict, requiredNetProfitU
 import { readMulticall3, readOraclePrices, type MulticallCall, type MulticallRow } from './oracle-batch.js';
 import {
   DEFAULT_DEPTH_SHARE_BPS,
+  excessDepthImpactBps,
   sizeRefusalLine,
   sizeTrade,
   type BindingLimit,
@@ -260,6 +261,18 @@ export function ticketFor(
  * backstop rather than the thing that decides the trade.
  */
 export const DEFAULT_AUTO_MAX_TRADE_USD = 10_000_000;
+
+/**
+ * Ranks clearing targets by live liquidation bonus first, then by net.
+ *
+ * Every candidate here already cleared the swap cost, gas and safety gates.
+ * Chenzo's rule is to take the highest liquidation bonus available that still
+ * clears its costs, not merely the largest net. Ties on bonus go to the larger
+ * net so the order is stable.
+ */
+export function rankByBonus<T extends { bonusBps: number; netUsd: number }>(candidates: readonly T[]): T[] {
+  return [...candidates].sort((a, b) => b.bonusBps - a.bonusBps || b.netUsd - a.netUsd);
+}
 
 /**
  * Whether the position holds the collateral this repayment needs.
@@ -1432,6 +1445,7 @@ export class MarketReader {
     const candidates: {
       key: string;
       netUsd: number;
+      bonusBps: number;
       value: Omit<Opportunity, 'walletBalance' | 'affordable'>;
     }[] = [];
     for (const debtSide of debtSides) {
@@ -1528,7 +1542,7 @@ export class MarketReader {
         // so the per-account selector compares two nets computed the same way.
         const pricePath = async (
           path: AllowedPath | undefined,
-        ): Promise<{ key: string; netUsd: number; value: Omit<Opportunity, 'walletBalance' | 'affordable'> } | undefined> => {
+        ): Promise<{ key: string; netUsd: number; bonusBps: number; value: Omit<Opportunity, 'walletBalance' | 'affordable'> } | undefined> => {
           let debtToCover = initialDebtToCover;
           let debtToCoverUsd = initialDebtUsd;
           // With no allowlist there is no route to measure, so the ticket is the
@@ -1556,6 +1570,13 @@ export class MarketReader {
             (route.usd * this.depthShareBps) / 10_000,
             route.usd >= ticket.usd ? ticket.usd : 0,
           );
+          const loanCapUsd = Number.isFinite(lenderUsd) ? lenderUsd : hardCapUsd;
+          const plannedUsd = Math.min(initialDebtUsd, depthCeilingUsd, hardCapUsd, loanCapUsd);
+          const impactBps = excessDepthImpactBps({
+            tradeUsd: plannedUsd,
+            depthUsd: route.usd,
+            shareBps: this.depthShareBps,
+          });
           const sized = sizeTrade({
             limits: {
               protocolMaxUsd: initialDebtUsd,
@@ -1574,6 +1595,7 @@ export class MarketReader {
               poolFeeBps: route.feeBps,
               flashFeeBps,
               slippageBps,
+              impactBps,
               floorBps: this.minProfitBps,
               gasUsd,
               l1FeeUsd,
@@ -1649,6 +1671,7 @@ export class MarketReader {
           return {
             key: directionKey(debtSide.asset.address, collateralSide.asset.address),
             netUsd,
+            bonusBps,
             value: {
               user,
               healthFactor: account.healthFactor,
@@ -1720,7 +1743,8 @@ export class MarketReader {
       }
     }
 
-    const best = rankDirections(this.directionSource?.() ?? emptyBook(), candidates)[0]?.value;
+    const allowed = rankDirections(this.directionSource?.() ?? emptyBook(), candidates);
+    const best = rankByBonus(allowed)[0]?.value;
     if (best === undefined) return undefined;
 
     const walletBalance =

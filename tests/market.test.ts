@@ -6,17 +6,20 @@
  * best-pair choice — rather than a mock of the answer.
  */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { decodeFunctionData, encodeFunctionResult, parseAbi, zeroAddress, type Address, type Hex } from 'viem';
 import {
   clearsProfitFloor,
   floorDisagreement,
   MarketReader,
+  rankByBonus,
   refuseOversized,
   seizeFitsCollateral,
   ticketFor,
   type Opportunity,
 } from '../src/market.js';
+import { excessDepthImpactBps } from '../src/sizing.js';
 import { evaluate, freshState, loadPolicy } from '../src/policy.js';
 import {
   encodePath,
@@ -1281,5 +1284,123 @@ describe('the per-account weETH/WETH deeper-pool selector', () => {
         /net 1\.00 USD below the profit floor 1\.01 USD \(gas 1\.00 USD \+ minProfitOverGasUsd 0\.01 USD\)/,
       );
     }
+  });
+});
+
+
+describe('the collateral bonus rule', () => {
+  const CBETH = '0x0000000000000000000000000000000000000011' as Address;
+  const WEETH = '0x0000000000000000000000000000000000000012' as Address;
+  const P_DEEP = '0x00000000000000000000000000000000000000d1' as Address;
+  const P_DEEP2 = '0x00000000000000000000000000000000000000d2' as Address;
+  const P_THIN = '0x00000000000000000000000000000000000000d3' as Address;
+  const WETH_PRICE_RESERVE: Reserve = {
+    asset: WETH,
+    symbol: 'WETH',
+    decimals: 18,
+    bonusBps: 10_500,
+    priceUsd: 2_000,
+    collateral: 0n,
+    debt: 0n,
+  };
+
+  function bonusAllowlist(entries: { tokenIn: Address; tokenOut: Address; fee: number }[]) {
+    return {
+      resolve: (from: Address, to: Address) => {
+        const hit = entries.find((entry) => entry.tokenIn === from && entry.tokenOut === to);
+        if (hit === undefined) return undefined;
+        const bytes = encodePath([hit.tokenIn, hit.tokenOut], [hit.fee]);
+        return {
+          label: `${hit.tokenIn}->${hit.tokenOut}`,
+          bytes,
+          hash: pathHash(bytes),
+          tokenIn: hit.tokenIn,
+          tokenOut: hit.tokenOut,
+          fee: hit.fee,
+        };
+      },
+    } as never;
+  }
+
+  it('picks the higher-bonus collateral that clears costs over a lower-bonus one with a higher net', async () => {
+    const { client } = fake({
+      healthFactor: 0.5,
+      reserves: [
+        WETH_PRICE_RESERVE,
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 20_000_000_000n },
+        { asset: CBETH, symbol: 'cbETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 1_000n * 10n ** 18n, debt: 0n },
+        { asset: WEETH, symbol: 'weETH', decimals: 18, bonusBps: 10_800, priceUsd: 2_000, collateral: 1_000n * 10n ** 18n, debt: 0n },
+      ],
+      poolsByFee: [
+        { fee: 500, pool: P_DEEP, exitHeld: 1_000_000_000_000n },
+        { fee: 3_000, pool: P_DEEP2, exitHeld: 20_000_000_000n },
+      ],
+      vaultHeld: 1_000_000_000_000n,
+    });
+    const reader = marketReader(client, 5_000_000);
+    reader.setPathAllowlist(
+      bonusAllowlist([
+        { tokenIn: CBETH, tokenOut: USDC, fee: 500 },
+        { tokenIn: WEETH, tokenOut: USDC, fee: 3_000 },
+      ]),
+    );
+    const opp = await reader.assess(USER);
+    assert.ok(opp !== undefined);
+    // cbETH (5% bonus, 1 bp pool, deep) nets more; weETH (8% bonus, 30 bp pool, 10k ticket) also clears gas.
+    assert.equal(opp.collateralAsset.symbol, 'weETH', 'the highest bonus that clears costs must win over a higher net');
+    assert.equal(opp.bonusBps, 800);
+    assert.ok(opp.netUsd > 0, 'the chosen collateral still clears gas');
+  });
+
+  it('does not pick a thin pool with a big bonus when its price impact eats the bonus', async () => {
+    const { client } = fake({
+      healthFactor: 0.5,
+      reserves: [
+        WETH_PRICE_RESERVE,
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 20_000_000_000n },
+        { asset: CBETH, symbol: 'cbETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 1_000n * 10n ** 18n, debt: 0n },
+        { asset: WEETH, symbol: 'weETH', decimals: 18, bonusBps: 11_000, priceUsd: 2_000, collateral: 1_000n * 10n ** 18n, debt: 0n },
+      ],
+      poolsByFee: [
+        { fee: 3_000, pool: P_DEEP, exitHeld: 500_000_000_000n },
+        { fee: 500, pool: P_THIN, exitHeld: 12_000_000_000n },
+      ],
+      vaultHeld: 1_000_000_000_000n,
+    });
+    const reader = marketReader(client, 5_000_000);
+    reader.setPathAllowlist(
+      bonusAllowlist([
+        { tokenIn: CBETH, tokenOut: USDC, fee: 3_000 },
+        { tokenIn: WEETH, tokenOut: USDC, fee: 500 },
+      ]),
+    );
+    const opp = await reader.assess(USER);
+    assert.ok(opp !== undefined);
+    // weETH has the 10% bonus, but its $12,000 pool would take $10,000 (83% of the exit side).
+    // The excess over the 50% safe share is 3,333 bps of price impact, more than the bonus.
+    assert.equal(opp.collateralAsset.symbol, 'cbETH', 'a thin pool whose price impact eats the bonus must not win');
+    assert.equal(opp.bonusBps, 500);
+    assert.ok(opp.netUsd > 0, 'the deep pool still clears gas');
+  });
+
+  it('ranks targets by bonus first, and the keeper uses that order', async () => {
+    assert.equal(
+      excessDepthImpactBps({ tradeUsd: 10_000, depthUsd: 12_000, shareBps: 5_000 }),
+      3_333,
+      'a 10,000 trade on 12,000 depth charges the 3,333 bps above the 50% safe share',
+    );
+    assert.equal(
+      excessDepthImpactBps({ tradeUsd: 10_000, depthUsd: 100_000, shareBps: 5_000 }),
+      0,
+      'a trade inside the safe share pays no extra impact',
+    );
+    const ranked = rankByBonus([
+      { symbol: 'low', bonusBps: 500, netUsd: 1_000 },
+      { symbol: 'high', bonusBps: 800, netUsd: 700 },
+      { symbol: 'high2', bonusBps: 800, netUsd: 900 },
+    ]);
+    assert.deepEqual(ranked.map((row) => row.symbol), ['high2', 'high', 'low']);
+    const keeper = readFileSync(new URL('../src/keeper.ts', import.meta.url), 'utf8');
+    assert.ok(keeper.includes('rankByBonus('), 'keeper.ts must rank targets with rankByBonus');
   });
 });

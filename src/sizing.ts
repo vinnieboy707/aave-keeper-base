@@ -63,11 +63,30 @@ export interface SizeLimits {
 }
 
 /** Every rate here is in bps of the debt repaid, and every one of them is a cost except the bonus. */
+/**
+ * Price impact beyond the safe depth share, in bps of the debt repaid.
+ *
+ * The measured-depth rule trusts a trade up to `shareBps` of the exit side,
+ * the largest share the fork quotes proved. A pool between the ticket and
+ * twice the ticket still gets the ticket-sized trade, which can take far more
+ * than that share. The excess share is charged as price impact: a thin pool's
+ * bonus cannot be counted intact once the trade is most of the pool.
+ */
+export function excessDepthImpactBps(input: { tradeUsd: number; depthUsd: number; shareBps: number }): number {
+  if (!Number.isFinite(input.tradeUsd) || input.tradeUsd <= 0) return 0;
+  if (!Number.isFinite(input.depthUsd) || input.depthUsd <= 0) return 10_000;
+  const safeShareBps = Number.isFinite(input.shareBps) ? Math.min(10_000, Math.max(0, input.shareBps)) : 0;
+  const tradeShareBps = (input.tradeUsd / input.depthUsd) * 10_000;
+  return Math.max(0, Math.round(tradeShareBps - safeShareBps));
+}
+
 export interface SizeCosts {
   bonusBps: number;
   poolFeeBps: number;
   flashFeeBps: number;
   slippageBps: number;
+  /** Price impact beyond the safe depth share, in bps of debt; 0 when inside the share. */
+  impactBps?: number;
   floorBps: number;
   gasUsd: number;
   /** L1 calldata fee in USD; gas for the dollar floor. */
@@ -117,6 +136,7 @@ export function sizeTrade(input: { limits: SizeLimits; costs: SizeCosts }): Size
   // through as "fine". Refuse the input before any arithmetic.
   const l1FeeUsd = costs.l1FeeUsd ?? 0;
   const minProfitOverGasUsd = costs.minProfitOverGasUsd ?? DEFAULT_MIN_PROFIT_OVER_GAS_USD;
+  const impactBps = costs.impactBps ?? 0;
   const checks: [string, number][] = [
     ['protocolMaxUsd', limits.protocolMaxUsd],
     ['ticketUsd', limits.ticketUsd],
@@ -128,6 +148,7 @@ export function sizeTrade(input: { limits: SizeLimits; costs: SizeCosts }): Size
     ['poolFeeBps', costs.poolFeeBps],
     ['flashFeeBps', costs.flashFeeBps],
     ['slippageBps', costs.slippageBps],
+    ['impactBps', impactBps],
     ['floorBps', costs.floorBps],
     ['gasUsd', costs.gasUsd],
     ['l1FeeUsd', l1FeeUsd],
@@ -145,14 +166,16 @@ export function sizeTrade(input: { limits: SizeLimits; costs: SizeCosts }): Size
 
   // The contract's floor is a share of the debt repaid. Everything else here is
   // too, so the margin is a subtraction rather than a model.
-  const marginBps = costs.bonusBps - costs.poolFeeBps - costs.flashFeeBps - costs.slippageBps - costs.floorBps;
+  const marginBps = costs.bonusBps - costs.poolFeeBps - costs.flashFeeBps - costs.slippageBps - impactBps - costs.floorBps;
   if (marginBps < 0) {
     return {
       ok: false,
       binding: 'fee',
       reason:
         `the route costs more than the bonus pays: bonus ${costs.bonusBps} - pool ${costs.poolFeeBps} - ` +
-        `flash ${costs.flashFeeBps} - slippage ${costs.slippageBps} - floor ${costs.floorBps} = ${marginBps} bps`,
+        `flash ${costs.flashFeeBps} - slippage ${costs.slippageBps}` +
+        (impactBps > 0 ? ` - impact ${impactBps}` : '') +
+        ` - floor ${costs.floorBps} = ${marginBps} bps`,
     };
   }
 

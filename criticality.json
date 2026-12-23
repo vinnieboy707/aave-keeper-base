@@ -432,7 +432,7 @@
       "kind": "data",
       "role": "Committed baseline for the stats gate (npm run check:stats). Holds twelve stored figures with value, n, window, source pointer and bound (eight gas/fee figures plus the four m264 arbitrage live quote nets); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,518 tests in 219 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2518,
+        "unit_tests": 2521,
         "unit_files": 219
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
@@ -2288,9 +2288,9 @@
       "path": "src/market.ts",
       "tier": 1,
       "kind": "code",
-      "role": "Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair, selects the per-account weETH/WETH path when enabled, and returns the most profitable opportunity.",
+      "role": "Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair using each reserve live liquidation bonus, selects the per-account weETH/WETH path when enabled, and returns the highest-bonus pair that clears swap cost, gas and safety gates (rankByBonus, net tie-break).",
       "harm": "Mis-scaled units, a stale price or a wrong pair makes a losing liquidation look profitable.",
-      "tested": "tests/market.test.ts: close factor, bonus, seize cap, all-reserves-fail, best pair, and per-account weETH/WETH pool choice on a fake client.",
+      "tested": "tests/market.test.ts: close factor, bonus, seize cap, all-reserves-fail, best pair, highest clearing bonus over a higher net, thin-pool big-bonus depth-impact refusal, rankByBonus target order, and per-account weETH/WETH pool choice on a fake client.",
       "gaps": "Caching windows and live RPC behaviour are exercised only through the scripted client."
     },
     {

@@ -15657,8 +15657,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "e4168764ec996a174042b87ea62b47f299e6602d149337a5c72713fbe12b474c",
-      "lines": 3934,
+      "sha256": "b58c32b1acc7e383aef0ec93be9a324d293250a1f90068f608e9e2ecb77fe39f",
+      "lines": 3935,
       "imports": [
         {
           "local": "readFileSync",
@@ -16028,6 +16028,11 @@
         {
           "local": "liveProfitFloorRefusal",
           "imported": "liveProfitFloorRefusal",
+          "from": "./market.js"
+        },
+        {
+          "local": "rankByBonus",
+          "imported": "rankByBonus",
           "from": "./market.js"
         },
         {
@@ -16620,7 +16625,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 288,
+          "line": 289,
           "params": [
             {
               "name": "cfg",
@@ -16840,6 +16845,7 @@
             "punishOrForgive",
             "push",
             "pushLive",
+            "rankByBonus",
             "readAuditText",
             "readChainPaths",
             "readContract",
@@ -16907,7 +16913,6 @@
             "sleep",
             "slice",
             "some",
-            "sort",
             "split",
             "start",
             "stop",
@@ -18459,8 +18464,8 @@
     },
     {
       "path": "src/market.ts",
-      "sha256": "06d3efd1bff410f19f1865897cf664b6b9a6c630cc76ef615c81605693b296e1",
-      "lines": 1739,
+      "sha256": "b329f29af0a9801d413d99bede68fe46e3998ca2bb0c03359953e1d280963fbe",
+      "lines": 1763,
       "imports": [
         {
           "local": "decodeFunctionResult",
@@ -18638,6 +18643,11 @@
           "from": "./sizing.js"
         },
         {
+          "local": "excessDepthImpactBps",
+          "imported": "excessDepthImpactBps",
+          "from": "./sizing.js"
+        },
+        {
           "local": "sizeRefusalLine",
           "imported": "sizeRefusalLine",
           "from": "./sizing.js"
@@ -18717,7 +18727,7 @@
         {
           "module": "src/market.ts",
           "name": "clearsProfitFloor",
-          "line": 73,
+          "line": 74,
           "params": [
             {
               "name": "bonusBps",
@@ -18758,7 +18768,7 @@
         {
           "module": "src/market.ts",
           "name": "floorDisagreement",
-          "line": 97,
+          "line": 98,
           "params": [
             {
               "name": "keeperBps",
@@ -18788,7 +18798,7 @@
         {
           "module": "src/market.ts",
           "name": "liveProfitFloorRefusal",
-          "line": 117,
+          "line": 118,
           "params": [
             {
               "name": "bps",
@@ -18821,7 +18831,7 @@
         {
           "module": "src/market.ts",
           "name": "ticketFor",
-          "line": 245,
+          "line": 246,
           "params": [
             {
               "name": "symbol",
@@ -18853,8 +18863,35 @@
         },
         {
           "module": "src/market.ts",
+          "name": "rankByBonus",
+          "line": 273,
+          "params": [
+            {
+              "name": "candidates",
+              "type": "readonly T[]",
+              "optional": false
+            }
+          ],
+          "returns": "T[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "sort"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/market.ts",
           "name": "seizeFitsCollateral",
-          "line": 278,
+          "line": 291,
           "params": [
             {
               "name": "input",
@@ -18884,7 +18921,7 @@
         {
           "module": "src/market.ts",
           "name": "refuseOversized",
-          "line": 313,
+          "line": 326,
           "params": [
             {
               "name": "opp",
@@ -31212,8 +31249,8 @@
     },
     {
       "path": "src/sizing.ts",
-      "sha256": "31c9300f975e92991ef6da33860a4334a3ce2e4948f774f68ab2c73c18b96782",
-      "lines": 215,
+      "sha256": "7bf5be46d30438d2978c682190b34f06fd4172fcf88555e1cf623819dab5bb6b",
+      "lines": 238,
       "imports": [
         {
           "local": "DEFAULT_MIN_PROFIT_OVER_GAS_USD",
@@ -31229,8 +31266,38 @@
       "functions": [
         {
           "module": "src/sizing.ts",
+          "name": "excessDepthImpactBps",
+          "line": 75,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ tradeUsd: number; depthUsd: number; shareBps: number }",
+              "optional": false
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "isFinite",
+            "max",
+            "min",
+            "round"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/market.ts"
+          ]
+        },
+        {
+          "module": "src/sizing.ts",
           "name": "depthLimitUsd",
-          "line": 91,
+          "line": 110,
           "params": [
             {
               "name": "depthUsd",
@@ -31265,7 +31332,7 @@
         {
           "module": "src/sizing.ts",
           "name": "peakUsd",
-          "line": 102,
+          "line": 121,
           "params": [
             {
               "name": "gasUsd",
@@ -31295,7 +31362,7 @@
         {
           "module": "src/sizing.ts",
           "name": "sizeTrade",
-          "line": 113,
+          "line": 132,
           "params": [
             {
               "name": "input",
@@ -31335,7 +31402,7 @@
         {
           "module": "src/sizing.ts",
           "name": "sizeRefusalLine",
-          "line": 211,
+          "line": 234,
           "params": [
             {
               "name": "symbol",

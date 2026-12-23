@@ -67,6 +67,7 @@ import {
   MarketReader,
   floorDisagreement,
   liveProfitFloorRefusal,
+  rankByBonus,
   refuseOversized,
   type AccountData,
   type AccountReadResult,
@@ -2080,17 +2081,17 @@ export async function runKeeper(
     // `npm run repair` and only a person removes it.
     if (swapsPaused()) return 0;
     if (found.length === 0) return 0;
-    found.sort((a, b) => b.netUsd - a.netUsd);
+    const ordered = rankByBonus(found);
     // An unreadable gas price is not "free gas". Falling back to zeros would
     // pass every fee ceiling and inflate net profit, so this tick refuses to
     // act instead, and says why in the audit chain.
     const gas = await reader.gasPrice().catch((err: unknown) => {
       const message = err instanceof Error ? (err.message.split('\n')[0] ?? String(err)) : String(err);
-      log.warn(`gas price unreadable — not acting on ${found.length} opportunit(ies) this tick: ${message}`);
-      appendAudit({ event: 'gas_unavailable', opportunities: found.length, error: message });
+      log.warn(`gas price unreadable — not acting on ${ordered.length} opportunit(ies) this tick: ${message}`);
+      appendAudit({ event: 'gas_unavailable', opportunities: ordered.length, error: message });
       notify('warn', 'gas price unreadable, opportunities skipped this tick', { error: message });
       notifyKeeper(webhook, { kind: 'gas_problem', subject: 'gas price', detail: message });
-      const first = found[0];
+      const first = ordered[0];
       if (first !== undefined) hook?.(first, 'gas_unavailable', message);
       return undefined;
     });
@@ -2099,7 +2100,7 @@ export async function runKeeper(
 
     let emitted = 0;
     const viable: Opportunity[] = [];
-    for (const opp of found) {
+    for (const opp of ordered) {
       const decision = evaluate(policy, opp, state, {
         gwei: gas.gwei,
         now,

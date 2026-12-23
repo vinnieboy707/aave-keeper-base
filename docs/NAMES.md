@@ -445,7 +445,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `MAKE-A-TRADE` | doc | Make a trade happen — 10 December 2026 | `docs/MAKE-A-TRADE.md` | README |
 | `make:trade` | npm script | tsx scripts/make-a-trade.ts | `package.json` | manual |
 | `MAP` | doc | The map: every input, every output, every check | `docs/MAP.md` | README |
-| `market.ts` | module | Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair, selects the per-account weETH/WETH path when enabled, and returns the most profitable opportunity. | `src/market.ts` | execute.test.ts, market.test.ts, policy.test.ts, prepared.test.ts, price-usd.test.ts |
+| `market.ts` | module | Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair using each reserve live liquidation bonus, selects the per-account weETH/WETH path when enabled, and returns the highest-bonus pair that clears swap cost, gas and safety gates (rankByBonus, net tie-break). | `src/market.ts` | execute.test.ts, market.test.ts, policy.test.ts, prepared.test.ts, price-usd.test.ts |
 | `MAX_BORROWERS` | env | 5000 | `.env.example` | src/config.ts, scripts/live-analysis.ts |
 | `MAX_DAILY_GAS_USD` | env | 300 | `.env.example` | src/policy.ts |
 | `MAX_DAILY_REPAY_USD` | env | 25000000 | `.env.example` | src/policy.ts |

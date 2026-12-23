@@ -156,6 +156,14 @@ repayment is ~$93, so the gas + `minProfitOverGasUsd` floor still rejects margin
 Re-check this number whenever Base congestion changes: the ceiling should sit
 above observed liquidation gas, and the dollar profit floor should do the filtering.
 
+## Collateral bonus order (Chenzo, 2026-12-23)
+
+Chenzo's rule: no profit floor, and the liquidation bonus must be as high as possible, upward of 10% where available. When a borrower has more than one collateral, `assess` in `src/market.ts` reads each reserve's live liquidation bonus from `getReserveConfigurationData`, prices every debt/collateral pair through swap cost, gas, the existing floor and every safety gate and cap, then picks the highest bonus that still clears those costs (`rankByBonus`, bonus first, net as tie-break). The keeper's `actOn` sorts its viable targets with the same `rankByBonus`. The configured `minBonusBps` (300), `maxSlippageBps`, `maxGasUsd`, `minProfitOverGasUsd`, close factor, measured ticket, hard cap and lender capacity are unchanged.
+
+A thin pool must not win on a big bonus. The measured-depth rule trusts a trade up to `DEPTH_SHARE_BPS` (5,000 = 50%) of the route's exit side. When a pool sits between the ticket and twice the ticket, the sizer raises the ceiling to the ticket, so the trade takes more than that safe share. `excessDepthImpactBps` in `src/sizing.ts` charges the excess share in bps of the trade as price impact; `sizeTrade` subtracts it from the bonus, so a trade of 83% of the pool on a 50% safe share pays 3,333 bps of impact and a 10% bonus is refused. A pool whose trade is inside the safe share pays no extra impact, and the cbETH 10,000 ticket in a 19,445 pool (51%) still clears its 7.50% bonus.
+
+Live bonus read on 2026-12-23 at 08:33 PST: Ethereum mainnet block 26,694,306 on `ethereum-rpc.publicnode.com` (all active and unfrozen rows): USDe and sUSDe 8.50%, rETH and ENS 8.00%, AAVE, cbETH, cbBTC, PYUSD, USDS, osETH and LINK 7.00-7.50%, weETH 7.00%, wstETH 6.00%, WETH, DAI and EURC 5.00%, USDC and USDT 4.50%. The 10.00% rows (UNI, STG, KNC, FXS, eBTC) are frozen. Base block 74,266,342 on `base-rpc.publicnode.com`: AAVE 10.00% (active, not frozen), LBTC 8.50%, cbETH and weETH 7.50%, wstETH and cbBTC 6.00%, WETH, USDC and EURC 5.00%.
+
 ## Enforcement order
 
 The order is the order of the `if` statements in `evaluate()`, and each name in
