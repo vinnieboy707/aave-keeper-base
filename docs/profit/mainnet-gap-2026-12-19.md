@@ -390,8 +390,9 @@ the table above).
   gives $0.226348. Both are cents; the measured repay (n=1) is used in the
   ranked table so every number has a named n, window, source and time.
 - **Dollar floor:** gas + $0.01 = **$0.136423** (policy `minProfitOverGasUsd`
-  0.01 in `policy.json`; `src/profit-floor.ts`). The same number applies to
-  every account.
+  0.01 in `policy.json`; `src/profit-floor.ts`). The same number applied to every account when read.
+  m321 removed that extra floor on 2026-12-23; the current floor is the zero
+  line, net after gas above zero.
 - **Flash fee:** 0 bps (collector `0xce88686553686DA562CE7Cea497CE749DA109f9F`
   read 0; policy stop `maxFlashFeeBps` 10 bps).
 - **Pool fee:** 1 bp on the allowed 0.01% pools.

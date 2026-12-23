@@ -61,50 +61,35 @@ test('rejects repayment above maxDebtToCoverUsd', () => {
   assert.match(decision.reason ?? '', /maxDebtToCoverUsd/);
 });
 
-test('rejects profit below gas cost plus minProfitOverGasUsd', () => {
-  const decision = evaluate(
-    policy,
-    opportunity({ gasUsd: 1, netUsd: 1 + policy.minProfitOverGasUsd - 0.001 }),
-    freshState(now),
-    context,
-  );
-  assert.equal(decision.allowed, false);
-  assert.equal(decision.rule, 'minProfitOverGasUsd');
-  assert.match(decision.reason ?? '', /minProfitOverGasUsd/);
+test('rejects profit at or below zero after gas and swap cost', () => {
+  for (const netUsd of [0, -0.0001, -5]) {
+    const decision = evaluate(policy, opportunity({ gasUsd: 1, netUsd }), freshState(now), context);
+    assert.equal(decision.allowed, false);
+    assert.equal(decision.rule, 'minProfitOverGasUsd');
+    assert.match(decision.reason ?? '', /zero or below after gas and swap cost/);
+  }
 });
 
-test('a trade with net below gas + $0.01 is refused', () => {
-  // The default margin is one cent. Net after gas must be at least gas + 0.01.
-  const margin = policy.minProfitOverGasUsd;
-  assert.equal(margin, 0.01);
+test('a positive net above zero is allowed with no extra floor (m321)', () => {
+  assert.equal(policy.minProfitOverGasUsd, 0);
   const decision = evaluate(
     policy,
-    opportunity({ gasUsd: 2, l1FeeUsd: 0.5, netUsd: 2.5 + margin - 0.0001 }),
+    opportunity({ gasUsd: 2, l1FeeUsd: 0.5, netUsd: 0.0001 }),
     freshState(now),
     context,
   );
-  assert.equal(decision.allowed, false, 'net under gas + one cent must be refused');
-  assert.equal(decision.rule, 'minProfitOverGasUsd');
-  const ok = evaluate(
-    policy,
-    opportunity({ gasUsd: 2, l1FeeUsd: 0.5, netUsd: 2.5 + margin }),
-    freshState(now),
-    context,
-  );
-  assert.equal(ok.allowed, true, ok.reason);
+  assert.equal(decision.allowed, true, decision.reason);
 });
 
-test('the floor refuses when minProfitOverGasUsd is above gas + $0.01', () => {
-  // Any floor above gas + 0.01 must refuse a trade at gas + 0.01.
+test('a positive margin cannot bring a profit floor above zero back through evaluate', () => {
   const strict = { ...policy, minProfitOverGasUsd: 0.02 };
   const decision = evaluate(
     strict,
-    opportunity({ gasUsd: 1, l1FeeUsd: 0, netUsd: 1.01 }),
+    opportunity({ gasUsd: 1, l1FeeUsd: 0, netUsd: 0.0001 }),
     freshState(now),
     context,
   );
-  assert.equal(decision.allowed, false, 'a floor above gas + one cent must refuse a gas + one cent trade');
-  assert.equal(decision.rule, 'minProfitOverGasUsd');
+  assert.equal(decision.allowed, true, decision.reason);
 });
 
 test('rejects a gas spike', () => {
@@ -136,7 +121,7 @@ test('a gas spike only blocks when the trade stops being profitable', () => {
   const thin = opportunity({ grossBonusUsd: 20, gasUsd: 19, slippageUsd: 1, netUsd: 0 });
   const decision = evaluate(policy, thin, freshState(now), context);
   assert.equal(decision.allowed, false);
-  assert.match(decision.reason ?? '', /minProfitOverGasUsd/);
+  assert.match(decision.reason ?? '', /zero or below after gas and swap cost/);
 });
 
 test('rejections carry a stable rule code for log throttling', () => {

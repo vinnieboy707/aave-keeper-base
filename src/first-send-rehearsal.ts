@@ -334,16 +334,17 @@ function profitFloorVerdict(input: {
   ) {
     throw new Error('the floor check cannot use a negative USD amount');
   }
-  const floorUsd8 = input.gasCostUsd8 + input.minProfitOverGasUsd8;
+  // m321: the floor above the zero line is removed; net zero or below is refused.
+  const floorUsd8 = 0n;
   const netUsd8 = input.profitUsd8 - input.gasCostUsd8;
-  if (netUsd8 < floorUsd8) {
+  if (netUsd8 <= 0n) {
     return {
       ok: false,
       floorUsd8,
       netUsd8,
       refusal: refusal(
         'NET_BELOW_FLOOR',
-        `net ${formatUsd8(netUsd8)} is below the floor ${formatUsd8(floorUsd8)} (gas ${formatUsd8(input.gasCostUsd8)} + ${formatUsd8(input.minProfitOverGasUsd8)} margin)`,
+        `net ${formatUsd8(netUsd8)} is zero or below after gas ${formatUsd8(input.gasCostUsd8)}; a failed attempt must not be sent`,
       ),
     };
   }
@@ -448,8 +449,8 @@ export async function runFirstSendRehearsal(deps: RehearsalDeps): Promise<number
       // strict: turned into REFUSED FLOOR_POLICY_REFUSED; no margin is assumed
       return refuse(refusal('FLOOR_POLICY_REFUSED', plainError(error)));
     }
-    if (marginUsd8 <= 0n) {
-      return refuse(refusal('FLOOR_POLICY_REFUSED', `the policy profit margin must be positive (${marginUsd8} USD8)`));
+    if (marginUsd8 !== 0n) {
+      return refuse(refusal('FLOOR_POLICY_REFUSED', `the removed profit margin must be 0 (${marginUsd8} USD8); a floor above zero is refused`));
     }
 
     const verdict = profitFloorVerdict({
@@ -470,7 +471,7 @@ export async function runFirstSendRehearsal(deps: RehearsalDeps): Promise<number
           : ''),
     );
     deps.log(
-      `  floor: ${formatUsd8(verdict.floorUsd8)} (gas ${formatUsd8(outcome.gasCostUsd8)} + ${formatUsd8(marginUsd8)} margin)`,
+      `  floor: ${formatUsd8(verdict.floorUsd8)} (zero line; net after gas must be above zero)`,
     );
     deps.log(
       `  net: ${formatUsd8(verdict.netUsd8)} (profit ${formatUsd8(outcome.profitUsd8)} - gas ${formatUsd8(outcome.gasCostUsd8)})`,

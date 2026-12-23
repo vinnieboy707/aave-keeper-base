@@ -765,7 +765,7 @@ test('a reverted send writes one below-floor attempt row and no confirmed fee ro
   // The scripted quote carries no flash-fee bps, so no flash fee is expected on this attempt row.
   assert.equal(attempt.detail.flash_fee_usd, '0', 'a quote with no flash-fee bps carries no flash fee');
   assert.equal(attempt.detail.net_usd, '-120000000', 'the reverted attempt net is minus the gas it burned');
-  assert.equal(attempt.detail.floor_usd, '121000000', 'gas $1.20 plus the one cent margin is $1.21');
+  assert.equal(attempt.detail.floor_usd, '0', 'm321: the extra floor above zero is removed');
   const ts = Date.parse(attempt.ts);
   assert.ok(ts >= beforeRun && ts <= afterRun, 'the row time lies inside the run window');
   assert.equal(feeTable.size, 1, 'the local fake table holds only the attempt row');
@@ -866,11 +866,7 @@ test('an unreadable contract owner refuses the send loudly and writes one refusa
   assert.equal(attempt.detail.route, `${USER}:${WETH}:${CBETH}`.toLowerCase(), 'the row carries the route');
   assert.equal(attempt.detail.size_usd, '30000000000000', 'the row carries the size in 8-decimal USD');
   assert.equal(attempt.detail.net_usd, '0', 'a refused send has no realised net');
-  assert.equal(
-    attempt.detail.floor_usd,
-    String(BigInt(attempt.detail.gas_usd) + BigInt(attempt.detail.l1_fee_usd) + 1_000_000n),
-    'the row carries gas plus L1 plus the one cent margin as the floor',
-  );
+  assert.equal(attempt.detail.floor_usd, '0', 'm321: the row carries the zero floor');
   const ts = Date.parse(attempt.ts);
   assert.ok(ts >= beforeRun && ts <= afterRun, 'the refusal row time lies inside the run window');
   assert.equal(feeTable.size, 1, 'the refusal row is in the local fake table');

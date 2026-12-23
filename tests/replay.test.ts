@@ -37,7 +37,7 @@ function policy(overrides: Partial<Policy> = {}): Policy {
     maxDebtToCoverUsd: 2500,
     maxDailyRepayUsd: 10_000,
     maxDailyGasUsd: 100,
-    minProfitOverGasUsd: 0.01,
+    minProfitOverGasUsd: 0,
     maxGasPriceGwei: 50,
     maxPriorityFeeGwei: 1.5,
     maxHealthFactor: 1.00,
@@ -100,11 +100,11 @@ test('a route that still clears the floor replays', () => {
   assert.deepEqual(verdict, { replay: true });
 });
 
-test('the loop stops when the fresh quote is below the floor', () => {
-  const verdict = replayVerdict({ route: route(), quote: quote(4.99), policy: policy(), state: freshState(), now: NOW + 1_000 });
+test('the loop stops when the fresh quote is zero or below after costs (m321)', () => {
+  const verdict = replayVerdict({ route: route(), quote: quote(0), policy: policy(), state: freshState(), now: NOW + 1_000 });
   assert.equal(verdict.replay, false);
   assert.equal(verdict.replay === false && verdict.rule, 'floor');
-  assert.match(verdict.replay === false ? verdict.reason : '', /re-quoted net \$4\.99/);
+  assert.match(verdict.replay === false ? verdict.reason : '', /re-quoted net \$0\.00/);
 });
 
 test('the loop stops when a cap is hit, and names the cap', () => {
@@ -194,7 +194,7 @@ test('a profitable re-quote keeps replaying, so no stale quote is ever reused', 
   book.remember(route());
 
   // Every attempt is judged on the numbers read for that attempt: the same route
-  // replays on a fresh $40 quote and stops on a fresh $4.99 one.
+  // replays on a fresh $41 quote and stops on a fresh $0 one.
   const first = replayVerdict({
     route: book.get(route().key) ?? route(),
     quote: quote(41),
@@ -204,7 +204,7 @@ test('a profitable re-quote keeps replaying, so no stale quote is ever reused', 
   });
   const second = replayVerdict({
     route: book.get(route().key) ?? route(),
-    quote: quote(4.99),
+    quote: quote(0),
     policy: policy(),
     state: freshState(),
     now: NOW + 400,
@@ -292,8 +292,8 @@ test('attempts are counted per route and a win refreshes the same key', () => {
 
 test('the 30 bps floor stops a quote that clears only the dollar floor', () => {
   assert.equal(REPLAY_FLOOR_BPS, 30);
-  // $1.40 on $500 of debt is 28 bps: above the $1 policy floor, below 30 bps.
-  const floor = replayFloor(1.4, 500, policy({ minProfitOverGasUsd: 0.01 }), 0);
+  // $1.40 on $500 of debt is 28 bps: above zero, below 30 bps.
+  const floor = replayFloor(1.4, 500, policy({ minProfitOverGasUsd: 0 }), 0);
   assert.equal(floor.ok, false);
   assert.equal(floor.ok === false && floor.rule, 'floor30bps');
   assert.match(floor.ok === false ? floor.reason : '', /28\.00 bps.*below the 30 bps replay floor/);
@@ -301,7 +301,7 @@ test('the 30 bps floor stops a quote that clears only the dollar floor', () => {
   const verdict = replayVerdict({
     route: route(),
     quote: quote(1.4, 0),
-    policy: policy({ minProfitOverGasUsd: 0.01 }),
+    policy: policy({ minProfitOverGasUsd: 0 }),
     state: freshState(),
     now: NOW + 1_000,
   });

@@ -26,9 +26,8 @@ export interface Policy {
    */
   maxDailyGasUsd: number;
   /**
-   * Minimum net profit after gas, in USD, above the gas cost itself. Default
-   * 0.01 USD (one cent): net after gas must be at least gas cost + this margin.
-   * Source: Chenzo, 2026-12-17 22:29 PT.
+   * Removed floor above the zero line (m321, Chenzo, 2026-12-23). Must be 0:
+   * the keeper refuses only a net that is zero or below after gas and swap cost.
    */
   minProfitOverGasUsd: number;
   /** Hard ceiling on gas price; above it the keeper waits. */
@@ -207,12 +206,12 @@ export function loadPolicy(file = process.env.POLICY_FILE ?? 'policy.json'): Pol
     policy.minProfitOverGasUsd,
     0,
   );
-  // A zero dollar margin turns the profit floor into "cover gas only". Chenzo:
-  // a zero floor is a hard refusal, so neither policy.json nor the env override
-  // may set it to zero.
-  if (!(policy.minProfitOverGasUsd > 0)) {
+  // m321 (Chenzo, 2026-12-23): remove the profit floor above the zero line.
+  // Any positive margin would bring the removed floor back, so policy.json and
+  // the env override may only give 0.
+  if (policy.minProfitOverGasUsd !== 0) {
     throw new Error(
-      'policy.minProfitOverGasUsd must be greater than 0 (MIN_PROFIT_OVER_GAS_USD above 0); a zero dollar margin is refused',
+      'policy.minProfitOverGasUsd must be 0 (MIN_PROFIT_OVER_GAS_USD must be 0 or unset); a profit floor above zero is refused',
     );
   }
 
@@ -410,8 +409,8 @@ export function evaluate(policy: Policy, opp: Opportunity, state: PolicyState, c
     };
   }
 
-  // True dollar floor: net after gas must cover gas cost again plus one cent
-  // by default. Source: Chenzo, 2026-12-17 22:29 PT. The L1 fee is gas too.
+  // Zero line (m321, Chenzo, 2026-12-23): net after gas and swap cost must be
+  // above zero. Zero or below is a failed attempt and is refused.
   const floor = profitFloorVerdict({
     netUsd: opp.netUsd,
     gasCostUsd: opp.gasUsd + (opp.l1FeeUsd ?? 0),

@@ -92,25 +92,20 @@ export interface ArmCheck {
 export type ArmVerdict = { ok: true } | { ok: false; rule: string; reason: string };
 
 /**
- * Converts the policy's dollar profit floor into debt-asset units. The floor is
- * gas cost + policy.minProfitOverGasUsd (one cent by default). The contract's
- * own guard is an oracle-priced percentage it computes on chain; this value is
- * the independent floor the payout reconciliation compares the receipt against.
+ * Converts the policy's dollar profit floor into debt-asset units. m321 removed
+ * the floor above the zero line (Chenzo, 2026-12-23): the extra minimum is 0
+ * and the zero-or-below refusal is enforced by policy, sizing and the contract.
+ * The contract's own minProfitBps guard stays on chain and is not changed here.
  */
 export function minProfitUnits(policy: Policy, opp: Opportunity): bigint {
-  if (!(policy.minProfitOverGasUsd > 0)) {
-    throw new Error('minProfitUnits refused: policy.minProfitOverGasUsd must be greater than 0');
-  }
-  const floorUsd = requiredNetProfitUsd(
-    opp.gasUsd + (opp.l1FeeUsd ?? 0),
-    policy.minProfitOverGasUsd,
-  );
-  if (floorUsd <= 0) {
-    throw new Error('minProfitUnits refused: the profit floor is zero');
+  if (policy.minProfitOverGasUsd !== 0) {
+    throw new Error('minProfitUnits refused: policy.minProfitOverGasUsd must be 0; the floor above zero is removed');
   }
   if (opp.debtToCoverUsd <= 0) return 0n;
-  const bps = BigInt(Math.ceil((floorUsd / opp.debtToCoverUsd) * 10_000));
-  return (opp.debtToCover * bps) / 10_000n;
+  return (opp.debtToCover * BigInt(Math.ceil((requiredNetProfitUsd(
+    opp.gasUsd + (opp.l1FeeUsd ?? 0),
+    policy.minProfitOverGasUsd,
+  ) / opp.debtToCoverUsd) * 10_000))) / 10_000n;
 }
 
 export function liquidateParams(opp: Opportunity, swapPath: Hex, deadline: bigint): LiquidateParams {

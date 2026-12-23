@@ -22,8 +22,8 @@
  *   vault cannot lend is not a size.
  * - **protocol max**: what Aave lets this position repay, from the close factor.
  *
- * The profit floor is a dollar test, not a size rate: net after gas must be at
- * least the gas cost plus `minProfitOverGasUsd` (one cent by default). The
+ * The dollar profit floor above zero is removed (m321, Chenzo, 2026-12-23):
+ * net after gas must be above zero, and zero or below is refused. The
  * contract's `minProfitBps` still enters the rate subtraction as a cost until
  * the owner lowers it. A route whose rate is negative before gas is refused at
  * any size, because scaling it up only scales the loss.
@@ -91,7 +91,7 @@ export interface SizeCosts {
   gasUsd: number;
   /** L1 calldata fee in USD; gas for the dollar floor. */
   l1FeeUsd?: number;
-  /** Required net over gas in USD; policy.minProfitOverGasUsd. */
+  /** Accepted for callers; must be 0. The floor above zero is removed (m321). */
   minProfitOverGasUsd?: number;
 }
 
@@ -222,8 +222,8 @@ export function sizeTrade(input: { limits: SizeLimits; costs: SizeCosts }): Size
       ok: false,
       binding: 'gas',
       reason:
-        `net ${usd(netUsd)} at ${usd(size)} does not cover ${usd(gasCostUsd)} of gas ` +
-        `plus ${usd(minProfitOverGasUsd)} profit (needs ${usd(floor.floorUsd)})`,
+        `net ${usd(netUsd)} at ${usd(size)} is zero or below after ${usd(gasCostUsd)} of gas; ` +
+        `a failed attempt must not be sent`,
     };
   }
 

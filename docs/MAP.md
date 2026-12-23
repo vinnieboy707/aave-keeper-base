@@ -7,7 +7,7 @@
 | --- | --- |
 | Modules | 222 |
 | Exported functions | 826 |
-| Calls mapped | 3806 |
+| Calls mapped | 3804 |
 | Tested by a call | 825 |
 | Untested | 1 |
 
@@ -684,7 +684,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `formatUsd8` | 123 | `value: bigint` | string (partial) | none | `padEnd`, `padStart`, `replace`, `toString` | yes |
 | `usdToUsd8` | 133 | `value: number`, `name: string` | bigint (partial) | none | `BigInt`, `String`, `isFinite`, `round` | yes |
-| `runFirstSendRehearsal` | 354 | `deps: RehearsalDeps` | Promise<number> (partial) | none | `blockInput`, `displayRpcSource`, `executeLiquidation`, `forkEnvRefusal`, `forkIdentityRefusal`, `formatReadTime`, `formatUsd8`, `liquidationRefusal`, `localForkRefusal`, `log`, `logError`, `minProfitOverGasUsd8`, `now`, `plainError`, `preparationRefusal`, `prepareFork`, `profitFloorVerdict`, `readForkIdentity`, `readinessRefusal`, `readinessReportLines`, `refusal`, `refuse`, `runReadiness`, `simulateLiquidation`, `simulationRefusal`, `startFork`, `stop`, `trim` | yes |
+| `runFirstSendRehearsal` | 355 | `deps: RehearsalDeps` | Promise<number> (partial) | none | `blockInput`, `displayRpcSource`, `executeLiquidation`, `forkEnvRefusal`, `forkIdentityRefusal`, `formatReadTime`, `formatUsd8`, `liquidationRefusal`, `localForkRefusal`, `log`, `logError`, `minProfitOverGasUsd8`, `now`, `plainError`, `preparationRefusal`, `prepareFork`, `profitFloorVerdict`, `readForkIdentity`, `readinessRefusal`, `readinessReportLines`, `refusal`, `refuse`, `runReadiness`, `simulateLiquidation`, `simulationRefusal`, `startFork`, `stop`, `trim` | yes |
 
 ## `src/flash-fee.ts`
 
@@ -1056,14 +1056,14 @@
 | `clearsProfitFloor` | 74 | `bonusBps: number`, `minProfitBps: number`, `costBps: inferred` (optional) | { ok: boolean; marginBps: number } · keys: `marginBps`, `ok` | none | `floor`, `max`, `min` | yes |
 | `floorDisagreement` | 98 | `keeperBps: number`, `contractBps: number` | string \| undefined (partial) | none | none | yes |
 | `liveProfitFloorRefusal` | 118 | `bps: number`, `dryRun: boolean` | string \| undefined (partial) | none | `String`, `isInteger` | yes |
-| `ticketFor` | 246 | `symbol: string`, `table: Record<string, number>` (optional) | { ok: true; usd: number } \| { ok: false; reason: string } · keys: `ok`, `reason`, `usd` | none | none | yes |
-| `rankByBonus` | 273 | `candidates: readonly T[]` | T[] (partial) | none | `sort` | yes |
-| `seizeFitsCollateral` | 291 | `input: {
+| `ticketFor` | 250 | `symbol: string`, `table: Record<string, number>` (optional) | { ok: true; usd: number } \| { ok: false; reason: string } · keys: `ok`, `reason`, `usd` | none | none | yes |
+| `rankByBonus` | 277 | `candidates: readonly T[]` | T[] (partial) | none | `sort` | yes |
+| `seizeFitsCollateral` | 295 | `input: {
   debtUsd: number;
   bonusBps: number;
   collateralUsd: number;
 }` | { ok: true } \| { ok: false; reason: string } · keys: `ok`, `reason` | none | `String`, `isFinite`, `round` | yes |
-| `refuseOversized` | 326 | `opp: Opportunity` | void (partial) | none | `round` | yes |
+| `refuseOversized` | 330 | `opp: Opportunity` | void (partial) | none | `round` | yes |
 
 ## `src/min-profit-bps.ts`
 
@@ -1319,21 +1319,21 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `utcDay` | 129 | `now: number` | string (partial) | none | `slice`, `toISOString` | yes |
-| `loadPolicy` | 154 | `file: inferred` (optional) | Policy (partial) | none | `Number`, `capFromEnv`, `existsSync`, `isFinite`, `parse`, `readAddresses`, `readFileSync`, `readNumber`, `trim` | yes |
-| `policyDigest` | 248 | `policy: Policy` | string (partial) | none | `createHash`, `digest`, `slice`, `stringify`, `update` | yes |
-| `freshState` | 252 | `now: inferred` (optional) | PolicyState · keys: `consecutiveFailures`, `day`, `gasUsdToday`, `halted`, `lastSendAt`, `raceLosses`, `repaidUsdToday` | none | `now`, `utcDay` | yes |
-| `loadState` | 264 | `file: inferred` (optional), `now: inferred` (optional) | PolicyState (partial) · keys: `day`, `gasUsdToday`, `repaidUsdToday` | none | `existsSync`, `freshState`, `now`, `parse`, `readFileSync`, `utcDay` | yes |
-| `saveState` | 284 | `state: PolicyState`, `file: inferred` (optional) | void (partial) | none | `dirname`, `mkdirSync`, `renameSync`, `stringify`, `writeFileSync` | yes |
-| `evaluate` | 295 | `policy: Policy`, `opp: Opportunity`, `state: PolicyState`, `ctx: PolicyContext` | Decision · keys: `allowed`, `reason`, `rule` | none | `includes`, `profitFloorVerdict`, `sanctioned`, `toFixed` | yes |
-| `recordSend` | 453 | `state: PolicyState`, `opp: Opportunity`, `now: number`, `gasUsd: inferred` (optional) | PolicyState (partial) · keys: `gasUsdToday`, `lastSendAt`, `repaidUsdToday` | none | none | yes |
-| `recordSuccess` | 462 | `state: PolicyState` | PolicyState (partial) · keys: `consecutiveFailures` | none | none | yes |
-| `recordRaceLoss` | 471 | `state: PolicyState` | PolicyState (partial) · keys: `raceLosses` | none | none | yes |
-| `recordFailure` | 475 | `policy: Policy`, `state: PolicyState` | PolicyState (partial) · keys: `consecutiveFailures`, `haltReason`, `halted` | none | none | yes |
-| `appendAudit` | 574 | `event: Record<string, unknown>`, `file: inferred` (optional), `ts: inferred` (optional) | void (partial) | none | `appendFileSync`, `auditDigest`, `auditHead`, `dirname`, `mkdirSync`, `redactEvent`, `stringify`, `toISOString` | yes |
-| `sealLegacyAudit` | 598 | `file: inferred` (optional) | { moved: string; digest: string; lines: number } \| undefined (partial) · keys: `digest`, `lines`, `moved` | none | `appendAudit`, `createHash`, `digest`, `existsSync`, `filter`, `parse`, `readFileSync`, `renameSync`, `replace`, `split`, `toISOString`, `trim`, `update` | yes |
-| `verifyAuditChain` | 627 | `file: inferred` (optional) | AuditCheck · keys: `lines`, `missing`, `ok`, `reason` | none | `String`, `auditDigest`, `entries`, `existsSync`, `parse`, `readFileSync`, `split`, `trim` | yes |
-| `killSwitchEngaged` | 669 | `file: inferred` (optional) | boolean (partial) | none | `existsSync` | yes |
+| `utcDay` | 128 | `now: number` | string (partial) | none | `slice`, `toISOString` | yes |
+| `loadPolicy` | 153 | `file: inferred` (optional) | Policy (partial) | none | `Number`, `capFromEnv`, `existsSync`, `isFinite`, `parse`, `readAddresses`, `readFileSync`, `readNumber`, `trim` | yes |
+| `policyDigest` | 247 | `policy: Policy` | string (partial) | none | `createHash`, `digest`, `slice`, `stringify`, `update` | yes |
+| `freshState` | 251 | `now: inferred` (optional) | PolicyState · keys: `consecutiveFailures`, `day`, `gasUsdToday`, `halted`, `lastSendAt`, `raceLosses`, `repaidUsdToday` | none | `now`, `utcDay` | yes |
+| `loadState` | 263 | `file: inferred` (optional), `now: inferred` (optional) | PolicyState (partial) · keys: `day`, `gasUsdToday`, `repaidUsdToday` | none | `existsSync`, `freshState`, `now`, `parse`, `readFileSync`, `utcDay` | yes |
+| `saveState` | 283 | `state: PolicyState`, `file: inferred` (optional) | void (partial) | none | `dirname`, `mkdirSync`, `renameSync`, `stringify`, `writeFileSync` | yes |
+| `evaluate` | 294 | `policy: Policy`, `opp: Opportunity`, `state: PolicyState`, `ctx: PolicyContext` | Decision · keys: `allowed`, `reason`, `rule` | none | `includes`, `profitFloorVerdict`, `sanctioned`, `toFixed` | yes |
+| `recordSend` | 452 | `state: PolicyState`, `opp: Opportunity`, `now: number`, `gasUsd: inferred` (optional) | PolicyState (partial) · keys: `gasUsdToday`, `lastSendAt`, `repaidUsdToday` | none | none | yes |
+| `recordSuccess` | 461 | `state: PolicyState` | PolicyState (partial) · keys: `consecutiveFailures` | none | none | yes |
+| `recordRaceLoss` | 470 | `state: PolicyState` | PolicyState (partial) · keys: `raceLosses` | none | none | yes |
+| `recordFailure` | 474 | `policy: Policy`, `state: PolicyState` | PolicyState (partial) · keys: `consecutiveFailures`, `haltReason`, `halted` | none | none | yes |
+| `appendAudit` | 573 | `event: Record<string, unknown>`, `file: inferred` (optional), `ts: inferred` (optional) | void (partial) | none | `appendFileSync`, `auditDigest`, `auditHead`, `dirname`, `mkdirSync`, `redactEvent`, `stringify`, `toISOString` | yes |
+| `sealLegacyAudit` | 597 | `file: inferred` (optional) | { moved: string; digest: string; lines: number } \| undefined (partial) · keys: `digest`, `lines`, `moved` | none | `appendAudit`, `createHash`, `digest`, `existsSync`, `filter`, `parse`, `readFileSync`, `renameSync`, `replace`, `split`, `toISOString`, `trim`, `update` | yes |
+| `verifyAuditChain` | 626 | `file: inferred` (optional) | AuditCheck · keys: `lines`, `missing`, `ok`, `reason` | none | `String`, `auditDigest`, `entries`, `existsSync`, `parse`, `readFileSync`, `split`, `trim` | yes |
+| `killSwitchEngaged` | 668 | `file: inferred` (optional) | boolean (partial) | none | `existsSync` | yes |
 
 ## `src/pool-board.ts`
 
@@ -1394,12 +1394,12 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `swapDeadline` | 51 | `nowMs: number` | bigint (partial) | none | `BigInt`, `floor` | yes |
 | `minProfitUnits` | 100 | `policy: Policy`, `opp: Opportunity` | bigint (partial) | none | `BigInt`, `ceil`, `requiredNetProfitUsd` | yes |
-| `liquidateParams` | 116 | `opp: Opportunity`, `swapPath: Hex`, `deadline: bigint` | LiquidateParams · keys: `collateralAsset`, `deadline`, `debtAsset`, `debtToCover`, `swapPath`, `user` | none | none | yes |
-| `liquidateArgs` | 128 | `params: LiquidateParams` | inferred (partial) | none | none | yes |
-| `liquidateData` | 140 | `params: LiquidateParams` | Hex (partial) | none | `encodeFunctionData`, `liquidateArgs` | yes |
-| `armedStillValid` | 149 | `armed: PreparedLiquidation`, `check: ArmCheck`, `now: number`, `ttlMs: number` | ArmVerdict · keys: `ok`, `reason`, `rule` | none | `toFixed` | yes |
-| `armedPathAllowed` | 200 | `client: KeeperClient`, `cfg: Config`, `armed: PreparedLiquidation` | Promise<{ ok: true } \| { ok: false; reason: string }> (partial) · keys: `ok`, `reason` | none | `String`, `readContract`, `split` | yes |
-| `signLiquidation` | 235 | `wallet: KeeperWallet`, `cfg: Config`, `authorized: AuthorizedLiquidation`, `bid: FeeBid`, `swapPath: Hex`, `nonce: number`, `signedAt: number`, `options: { gas?: bigint; signedBlock?: number }` (optional) | Promise<PreparedLiquidation> · keys: `bid`, `data`, `debtToCover`, `debtToCoverUsd`, `digest`, `gasBid`, `nonce`, `serialized`, `signedAt`, `signedBlock`, `swapPathHash`, `user` | none | `keccak256`, `liquidateData`, `liquidateParams`, `signTransaction`, `swapDeadline` | yes |
+| `liquidateParams` | 111 | `opp: Opportunity`, `swapPath: Hex`, `deadline: bigint` | LiquidateParams · keys: `collateralAsset`, `deadline`, `debtAsset`, `debtToCover`, `swapPath`, `user` | none | none | yes |
+| `liquidateArgs` | 123 | `params: LiquidateParams` | inferred (partial) | none | none | yes |
+| `liquidateData` | 135 | `params: LiquidateParams` | Hex (partial) | none | `encodeFunctionData`, `liquidateArgs` | yes |
+| `armedStillValid` | 144 | `armed: PreparedLiquidation`, `check: ArmCheck`, `now: number`, `ttlMs: number` | ArmVerdict · keys: `ok`, `reason`, `rule` | none | `toFixed` | yes |
+| `armedPathAllowed` | 195 | `client: KeeperClient`, `cfg: Config`, `armed: PreparedLiquidation` | Promise<{ ok: true } \| { ok: false; reason: string }> (partial) · keys: `ok`, `reason` | none | `String`, `readContract`, `split` | yes |
+| `signLiquidation` | 230 | `wallet: KeeperWallet`, `cfg: Config`, `authorized: AuthorizedLiquidation`, `bid: FeeBid`, `swapPath: Hex`, `nonce: number`, `signedAt: number`, `options: { gas?: bigint; signedBlock?: number }` (optional) | Promise<PreparedLiquidation> · keys: `bid`, `data`, `debtToCover`, `debtToCoverUsd`, `digest`, `gasBid`, `nonce`, `serialized`, `signedAt`, `signedBlock`, `swapPathHash`, `user` | none | `keccak256`, `liquidateData`, `liquidateParams`, `signTransaction`, `swapDeadline` | yes |
 
 ## `src/price-hook.ts`
 
@@ -1447,13 +1447,13 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `requiredNetProfitUsd` | 39 | `gasCostUsd: number`, `minProfitOverGasUsd: number` (optional) | number (partial) | none | `assertNonNegative` | yes |
-| `gasBudgetUsd` | 52 | `netUsd: number`, `minProfitOverGasUsd: number` (optional) | number (partial) | none | `assertNonNegative`, `isFinite` | yes |
-| `profitFloorVerdict` | 69 | `input: {
+| `requiredNetProfitUsd` | 33 | `gasCostUsd: number`, `minProfitOverGasUsd: number` (optional) | number (partial) | none | `assertNonNegative` | yes |
+| `gasBudgetUsd` | 46 | `netUsd: number`, `minProfitOverGasUsd: number` (optional) | number (partial) | none | `assertNonNegative`, `isFinite` | yes |
+| `profitFloorVerdict` | 63 | `input: {
   netUsd: number;
   gasCostUsd: number;
   minProfitOverGasUsd?: number;
-}` | ProfitFloorVerdict · keys: `floorUsd`, `ok`, `reason`, `rule` | none | `isFinite`, `requiredNetProfitUsd`, `toFixed` | yes |
+}` | ProfitFloorVerdict · keys: `floorUsd`, `ok`, `reason`, `rule` | none | `assertNonNegative`, `isFinite`, `toFixed` | yes |
 
 ## `src/push-lane.ts`
 
@@ -1615,19 +1615,19 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `readRollData` | 106 | `lines: readonly string[]` | RollData · keys: `executions`, `sends`, `skips`, `trades` | none | `add`, `asRecord`, `big`, `count`, `has`, `parse`, `push`, `set`, `sort`, `text`, `toLowerCase`, `trim`, `warn` | yes |
-| `buildFeeLedgerRow` | 336 | `send: RollSend`, `data: RollData` | FeeLedgerRow \| undefined (partial) · keys: `flash_fee_usd`, `gas_usd`, `net_usd`, `route`, `size_usd`, `tx_hash` | none | `BigInt`, `resolve` | yes |
-| `buildPublicFeeLedgerRows` | 396 | `data: RollData`, `chain: inferred` (optional) | PublicFeeLedgerRow[] (partial) | none | `buildFeeLedgerRow`, `push`, `toString`, `usd8Text` | yes |
-| `buildPublicFeeLedgerRowsForTrade` | 439 | `send: RollSend`, `trade: RollTrade`, `chain: inferred` (optional) | PublicFeeLedgerRow[] (partial) | none | `buildPublicFeeLedgerRows`, `toLowerCase` | yes |
-| `buildPublicAttemptFeeLedgerRow` | 507 | `input: AttemptFeeLedgerInput`, `chain: inferred` (optional) | AttemptFeeLedgerRow \| undefined (partial) · keys: `chain`, `deductible`, `detail`, `kind`, `native_amount`, `native_symbol`, `price_source`, `project`, `trade_hash`, `ts`, `tx_hash`, `usd_at_time` | none | `BigInt`, `round`, `toString`, `trim`, `usd8Text` | yes |
-| `buildWindow` | 560 | `data: RollData`, `bounds: { from: number; to: number }`, `floorBps: number` (optional) | WindowReport · keys: `best`, `endTs`, `flashUsd8`, `floorBps`, `from`, `gasUsd8`, `grossUsd8`, `label`, `medianGasUsed`, `netUsd8`, `revert`, `sent`, `skips`, `startTs`, `success`, `to`, `unconfirmed`, `worst` | none | `every`, `filter`, `find`, `get`, `map`, `median`, `resolve`, `set`, `skipBucket`, `slice`, `sumDefined`, `values` | yes |
-| `formatUsd8` | 652 | `value: bigint` | string (partial) | none | `group`, `padStart`, `toString` | yes |
-| `group` | 662 | `value: bigint` | string (partial) | none | `toString` | yes |
-| `renderWindow` | 690 | `report: WindowReport` | string (partial) | none | `ceil`, `decisionLine`, `formatUsd8`, `group`, `iso`, `join`, `usdField` | yes |
-| `buildSummary` | 765 | `input: SummaryInput` | Summary · keys: `averageNetUsd8`, `bestDay`, `caps`, `floorBps`, `gasRunwayDays`, `medianGasCostWei`, `medianGasUsed`, `revert`, `sendsPerDay`, `sent`, `success`, `totalNetUsd8`, `unconfirmed`, `walletBalanceWei`, `winRate` | none | `BigInt`, `Number`, `dayOf`, `filter`, `get`, `isNaN`, `map`, `median`, `parse`, `resolve`, `round`, `set`, `sumDefined` | yes |
-| `renderSummary` | 832 | `summary: Summary` | string (partial) | none | `Number`, `formatUsd8`, `group`, `join`, `toFixed`, `usdField` | yes |
-| `loadRollState` | 884 | `file: inferred` (optional) | RollState \| undefined (partial) · keys: `crossed`, `pending`, `reported`, `version` | none | `asRecord`, `count`, `existsSync`, `filter`, `isArray`, `isInteger`, `parse`, `push`, `readFileSync`, `text` | yes |
-| `readAuditText` | 1131 | `file: inferred` (optional) | string (partial) | none | `existsSync`, `readFileSync` | yes |
+| `readRollData` | 105 | `lines: readonly string[]` | RollData · keys: `executions`, `sends`, `skips`, `trades` | none | `add`, `asRecord`, `big`, `count`, `has`, `parse`, `push`, `set`, `sort`, `text`, `toLowerCase`, `trim`, `warn` | yes |
+| `buildFeeLedgerRow` | 335 | `send: RollSend`, `data: RollData` | FeeLedgerRow \| undefined (partial) · keys: `flash_fee_usd`, `gas_usd`, `net_usd`, `route`, `size_usd`, `tx_hash` | none | `BigInt`, `resolve` | yes |
+| `buildPublicFeeLedgerRows` | 395 | `data: RollData`, `chain: inferred` (optional) | PublicFeeLedgerRow[] (partial) | none | `buildFeeLedgerRow`, `push`, `toString`, `usd8Text` | yes |
+| `buildPublicFeeLedgerRowsForTrade` | 438 | `send: RollSend`, `trade: RollTrade`, `chain: inferred` (optional) | PublicFeeLedgerRow[] (partial) | none | `buildPublicFeeLedgerRows`, `toLowerCase` | yes |
+| `buildPublicAttemptFeeLedgerRow` | 505 | `input: AttemptFeeLedgerInput`, `chain: inferred` (optional) | AttemptFeeLedgerRow \| undefined (partial) · keys: `chain`, `deductible`, `detail`, `kind`, `native_amount`, `native_symbol`, `price_source`, `project`, `trade_hash`, `ts`, `tx_hash`, `usd_at_time` | none | `toString`, `trim`, `usd8Text` | yes |
+| `buildWindow` | 558 | `data: RollData`, `bounds: { from: number; to: number }`, `floorBps: number` (optional) | WindowReport · keys: `best`, `endTs`, `flashUsd8`, `floorBps`, `from`, `gasUsd8`, `grossUsd8`, `label`, `medianGasUsed`, `netUsd8`, `revert`, `sent`, `skips`, `startTs`, `success`, `to`, `unconfirmed`, `worst` | none | `every`, `filter`, `find`, `get`, `map`, `median`, `resolve`, `set`, `skipBucket`, `slice`, `sumDefined`, `values` | yes |
+| `formatUsd8` | 650 | `value: bigint` | string (partial) | none | `group`, `padStart`, `toString` | yes |
+| `group` | 660 | `value: bigint` | string (partial) | none | `toString` | yes |
+| `renderWindow` | 688 | `report: WindowReport` | string (partial) | none | `ceil`, `decisionLine`, `formatUsd8`, `group`, `iso`, `join`, `usdField` | yes |
+| `buildSummary` | 763 | `input: SummaryInput` | Summary · keys: `averageNetUsd8`, `bestDay`, `caps`, `floorBps`, `gasRunwayDays`, `medianGasCostWei`, `medianGasUsed`, `revert`, `sendsPerDay`, `sent`, `success`, `totalNetUsd8`, `unconfirmed`, `walletBalanceWei`, `winRate` | none | `BigInt`, `Number`, `dayOf`, `filter`, `get`, `isNaN`, `map`, `median`, `parse`, `resolve`, `round`, `set`, `sumDefined` | yes |
+| `renderSummary` | 830 | `summary: Summary` | string (partial) | none | `Number`, `formatUsd8`, `group`, `join`, `toFixed`, `usdField` | yes |
+| `loadRollState` | 882 | `file: inferred` (optional) | RollState \| undefined (partial) · keys: `crossed`, `pending`, `reported`, `version` | none | `asRecord`, `count`, `existsSync`, `filter`, `isArray`, `isInteger`, `parse`, `push`, `readFileSync`, `text` | yes |
+| `readAuditText` | 1129 | `file: inferred` (optional) | string (partial) | none | `existsSync`, `readFileSync` | yes |
 
 ## `src/rounds.ts`
 

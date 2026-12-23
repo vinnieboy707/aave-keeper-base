@@ -125,9 +125,9 @@
       "tests": [
         {
           "file": "tests/replay.test.ts",
-          "name": "the loop stops when the fresh quote is below the floor",
+          "name": "the loop stops when the fresh quote is zero or below after costs (m321)",
           "command": "node --import tsx --test tests/replay.test.ts",
-          "fails": "the loop replays below the floor, so a losing route keeps firing"
+          "fails": "the loop replays a quote whose net is zero or below, so a failed route keeps firing"
         },
         {
           "file": "tests/replay.test.ts",
@@ -222,31 +222,37 @@
     {
       "id": "dollar-profit-floor",
       "policyFile": "AGENTS.md",
-      "covers": "The dollar profit floor (m122, Chenzo, 2026-12-17 22:29 PT).",
+      "covers": "The profit floor above zero is removed (m321, Chenzo, 2026-12-23).",
       "tests": [
         {
           "file": "tests/profit-floor.test.ts",
-          "name": "accepts a net equal to gas plus one cent and refuses one cent less",
+          "name": "accepts any net above zero and refuses zero or below",
           "command": "node --import tsx --test tests/profit-floor.test.ts",
-          "fails": "profitFloorVerdict accepts a net below gas cost + $0.01; the floor refusal is gone"
+          "fails": "profitFloorVerdict accepts zero or below, or refuses a net above zero"
         },
         {
           "file": "tests/profit-floor.test.ts",
-          "name": "lets MIN_PROFIT_OVER_GAS_USD override the policy margin and refuses a bad value",
+          "name": "a positive margin argument cannot bring a profit floor above zero back",
           "command": "node --import tsx --test tests/profit-floor.test.ts",
-          "fails": "loadPolicy ignores MIN_PROFIT_OVER_GAS_USD or accepts a negative override"
+          "fails": "a positive margin raises the floor above zero again"
+        },
+        {
+          "file": "tests/profit-floor.test.ts",
+          "name": "policy.json ships the zero margin, accepts only 0, and refuses a floor above zero",
+          "command": "node --import tsx --test tests/profit-floor.test.ts",
+          "fails": "policy load accepts a positive margin and brings the floor back"
         },
         {
           "file": "tests/policy.test.ts",
-          "name": "a trade with net below gas + $0.01 is refused",
+          "name": "a positive net above zero is allowed with no extra floor (m321)",
           "command": "node --import tsx --test tests/policy.test.ts",
-          "fails": "evaluate allows a trade whose net after gas is under gas + minProfitOverGasUsd"
+          "fails": "evaluate refuses a positive net above zero"
         },
         {
           "file": "tests/attempt.test.ts",
-          "name": "m125 floor uses net >= gas + L1 + $0.01, not net >= $0.01 (m124 correction)",
+          "name": "m125 gate follows the zero line (m321): positive net clears the floor; caps still refuse",
           "command": "node --import tsx --test tests/attempt.test.ts",
-          "fails": "the mainnet floor gate keeps only the $0.01 margin and drops the gas and L1 cost"
+          "fails": "the m125 gate keeps a floor above zero or drops a cap"
         },
         {
           "file": "tests/min-profit-bps.test.ts",

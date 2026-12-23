@@ -662,12 +662,12 @@ export interface MainnetCurrentFloorDecision extends MainnetAttemptDecision {
 }
 
 /**
- * Batch 5 gate (m125). Uses the live dollar floor from profit-floor.ts:
- * net after all costs must be at least gas + L1 + minProfitOverGasUsd.
- * The m124 check used net >= $0.01 alone; this gate follows the policy.
+ * Batch 5 gate (m125). Uses the zero line from profit-floor.ts (m321): net
+ * after all costs must be above zero. The floor above zero is removed; caps,
+ * gas, allowlist and pool-depth gates are unchanged.
  */
 export function mainnetCurrentFloorGate(input: MainnetCurrentFloorInput): MainnetCurrentFloorDecision {
-  const minProfitOverGasUsd = input.minProfitOverGasUsd ?? 0.01;
+  const minProfitOverGasUsd = input.minProfitOverGasUsd ?? 0;
   const maxGasGwei = input.maxGasGwei ?? 0.05;
   const maxTradeUsd = input.maxTradeUsd ?? 50;
   const guard = M125_BATCH_GUARDS[input.attemptId] ?? null;

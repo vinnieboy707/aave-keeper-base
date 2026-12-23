@@ -40,16 +40,16 @@ function withConfigEnv<T>(vars: NodeJS.ProcessEnv, fn: () => T): T {
   }
 }
 
-test('F1: policy load refuses a zero minProfitOverGasUsd', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'core-policy-zero-'));
+test('F1 (m321): policy load refuses a positive minProfitOverGasUsd above the zero line', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'core-policy-floor-'));
   const file = join(dir, 'policy.json');
   const saved = process.env.MIN_PROFIT_OVER_GAS_USD;
   try {
     delete process.env.MIN_PROFIT_OVER_GAS_USD;
     const policy = JSON.parse(readFileSync('policy.json', 'utf8')) as Record<string, unknown>;
-    policy.minProfitOverGasUsd = 0;
+    policy.minProfitOverGasUsd = 0.01;
     writeFileSync(file, JSON.stringify(policy));
-    assert.throws(() => loadPolicy(file), /minProfitOverGasUsd.*greater than 0/);
+    assert.throws(() => loadPolicy(file), /profit floor above zero is refused/);
   } finally {
     if (saved === undefined) delete process.env.MIN_PROFIT_OVER_GAS_USD;
     else process.env.MIN_PROFIT_OVER_GAS_USD = saved;
@@ -57,11 +57,13 @@ test('F1: policy load refuses a zero minProfitOverGasUsd', () => {
   }
 });
 
-test('F1: MIN_PROFIT_OVER_GAS_USD=0 is refused instead of overriding the margin to zero', () => {
+test('F1 (m321): MIN_PROFIT_OVER_GAS_USD=0.01 is refused instead of bringing the floor back', () => {
   const saved = process.env.MIN_PROFIT_OVER_GAS_USD;
   try {
+    process.env.MIN_PROFIT_OVER_GAS_USD = '0.01';
+    assert.throws(() => loadPolicy('policy.json'), /profit floor above zero is refused/);
     process.env.MIN_PROFIT_OVER_GAS_USD = '0';
-    assert.throws(() => loadPolicy('policy.json'), /minProfitOverGasUsd.*greater than 0|MIN_PROFIT_OVER_GAS_USD.*greater than 0/);
+    assert.equal(loadPolicy('policy.json').minProfitOverGasUsd, 0);
   } finally {
     if (saved === undefined) delete process.env.MIN_PROFIT_OVER_GAS_USD;
     else process.env.MIN_PROFIT_OVER_GAS_USD = saved;

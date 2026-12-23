@@ -41,12 +41,12 @@
     {
       "id": "P-minProfitOverGasUsd",
       "kind": "parameter",
-      "plain": "minProfitOverGasUsd is 0.01",
+      "plain": "minProfitOverGasUsd is 0 (zero line; the floor above zero is removed)",
       "source": {
         "file": "policy.json",
         "line": 6
       },
-      "quote": "\"minProfitOverGasUsd\": 0.01,",
+      "quote": "\"minProfitOverGasUsd\": 0,",
       "link": "policy.json#L6",
       "test": "tests/profit-floor.test.ts"
     },
@@ -382,7 +382,7 @@
         "file": "AGENTS.md",
         "line": 90
       },
-      "quote": "| RPC | Mainnet phone path: `https://ethereum-rpc.publicnode.com` first, then `https://rpc.flashbots.net`; the head socket is `wss://eth.drpc.org`. Chain 1 defaults in `src/chains.ts` list Tenderly first, then dRPC, Flashbots, publicnode and Blocktailor — all serve `eth_getLogs`; with no explicit `WS_RPC_URL`, the first entry derives the head socket. The Base default in `src/config.ts` lists Blockmachine, dRPC, Tatum, Blockreq, Tenderly, publicnode and Daybreak. |",
+      "quote": "| RPC | Mainnet phone path: `https://ethereum-rpc.publicnode.com` first, then `https://rpc.flashbots.net`; the head socket is `wss://eth.drpc.org`. Chain 1 defaults in `src/chains.ts` list Tenderly first, then dRPC, Flashbots, publicnode and Blocktailor \u2014 all serve `eth_getLogs`; with no explicit `WS_RPC_URL`, the first entry derives the head socket. The Base default in `src/config.ts` lists Blockmachine, dRPC, Tatum, Blockreq, Tenderly, publicnode and Daybreak. |",
       "link": "AGENTS.md#four-facts-never-to-get-wrong",
       "test": "tests/startup.test.ts"
     },

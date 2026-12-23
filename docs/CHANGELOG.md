@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-23 - remove the profit floor above zero and keep frozen collateral out (m321, spec version 38)
+
+spec-version: 38
+spec-sha256: 2e5ae880b0f2b6357763f28a7016a21f1604797f79df9a8d75cd423ef5686f8e
+
+- **What changed.** Chenzo's rule: "he does not want a profit floor, and he wants the bonus as high as possible". The engine's extra profit floor above the zero line is removed for good. `src/profit-floor.ts` `profitFloorVerdict` now passes only when net after gas and swap cost is above zero, with `floorUsd = 0`; `DEFAULT_MIN_PROFIT_OVER_GAS_USD = 0`, `requiredNetProfitUsd` returns 0 and `gasBudgetUsd` gives the fee bid half the net. `policy.json` sets `minProfitOverGasUsd` to 0 and `src/policy.ts` `loadPolicy` refuses any value other than 0 (env override only 0 or unset). `src/prepared.ts` `minProfitUnits` requires the policy margin to be 0 and returns 0n; `src/first-send-rehearsal.ts` refuses a margin other than 0 with `FLOOR_POLICY_REFUSED`; `src/roll.ts` fee ledger uses `floorUsd = 0n`, `profitable = netUsd > 0n`; `src/keeper.ts` fallback refuses `netUsd8 <= 0n`; `src/attempts.ts` `mainnetCurrentFloorGate` defaults to margin 0. Every cap, gas check, allowance check and safety gate stays; an attempt with net at or below zero is still refused as failed. Reason: the zero line is the only threshold; any floor above it drops valid attempts. The superseded m122 rule (Chenzo, 2026-12-17 22:29 PT) stays in history as an operator assumption with no source URL. Frozen collateral stays out: `src/market.ts` `collateralSides` ranks only `isActive && !isFrozen` reserves, because frozen collateral cannot be seized reliably.
+- **Tests and proof.** `tests/profit-floor.test.ts` proves the zero line and that a positive margin argument cannot bring a floor above zero back; `tests/policy.test.ts` proves `policy.json` must be 0 and a positive margin cannot return; `tests/market.test.ts` adds `does not rank a frozen collateral reserve, even with the highest bonus (m321)`. Red exit 1 at 2026-12-23 09:54:30 PST (`AssertionError [ERR_ASSERTION]: net above zero must clear even when a positive margin is passed`) and 09:54:31 PST (`AssertionError [ERR_ASSERTION]: a frozen reserve must not be ranked even with a higher bonus`); green exit 0 each at 09:54:32 PST. Rows in `docs/TEST-RED-PROOFS.md` (262 guard proofs).
+- **Checks.** `npm run lint` exit 0; `npm test` exit 0 at 2026-12-23 09:59:03-10:01:35 PST (2,521 tests, 2,521 pass, 0 fail, 0 cancelled, 0 skipped); `npm run verify` exit 0; `npm run check:stats` exit 0. `data/stats.json`, `criticality.json`, proof register, policy register, rule-tests, NAMES, INDEX and integrity maps synced. No key, contract, deploy gate, contract floor target or money send touched.
+
 ## 2026-12-23 - Base best swap path re-measured at a fresh block (m316, spec version 38)
 
 spec-version: 38

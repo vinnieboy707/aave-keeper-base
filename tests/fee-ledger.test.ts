@@ -636,16 +636,16 @@ test('buildPublicAttemptFeeLedgerRow marks a below-floor attempt FAILED and a cl
     flashFeeUsd: 20_000000n,
     ts: new Date(START).toISOString(),
   };
-  const below = buildPublicAttemptFeeLedgerRow({ ...base, netUsd: 150_000000n, reason: 'net below the floor' }, 'ethereum');
+  const below = buildPublicAttemptFeeLedgerRow({ ...base, netUsd: 0n, reason: 'net zero or below' }, 'ethereum');
   assert.ok(below !== undefined, 'a below-floor attempt with a reason builds one row');
   assert.equal(below.chain, 'ethereum');
   assert.equal(below.kind, 'other');
   assert.equal(below.detail.outcome, 'FAILED');
   assert.equal(below.detail.profitable, false);
-  assert.equal(below.detail.reason, 'net below the floor');
-  assert.equal(below.detail.floor_usd, '251000000');
+  assert.equal(below.detail.reason, 'net zero or below');
+  assert.equal(below.detail.floor_usd, '0');
   assert.equal(
-    buildPublicAttemptFeeLedgerRow({ ...base, netUsd: 150_000000n }),
+    buildPublicAttemptFeeLedgerRow({ ...base, netUsd: 0n }),
     undefined,
     'a below-floor attempt with no reason builds no row',
   );
@@ -662,7 +662,7 @@ test('a below-floor attempt writes one public.fee_ledger row with its reason, ro
   const route = `${user}:0xdebt:0xcoll`;
   const ts = new Date(START).toISOString();
   const reason =
-    'net $1.50 is below the profit floor $2.51 (gas $2.00 + L1 $0.50 + minProfitOverGasUsd $0.01)';
+    'net $0.00 is zero or below after gas and swap cost; a failed attempt must not be sent';
 
   await withAttemptStore(async (db, posted, cfg) => {
     const result = await writeAttemptFeeLedger(
@@ -673,7 +673,7 @@ test('a below-floor attempt writes one public.fee_ledger row with its reason, ro
         gasUsd: 2_00000000n,
         l1FeeUsd: 50_000000n,
         flashFeeUsd: 20_000000n,
-        netUsd: 150_000000n,
+        netUsd: 0n,
         reason,
         ts,
       },
@@ -695,7 +695,7 @@ test('a below-floor attempt writes one public.fee_ledger row with its reason, ro
     assert.equal(row.kind, 'other');
     assert.equal(row.tx_hash, txHash);
     assert.equal(row.trade_hash, txHash);
-    assert.equal(row.native_amount, '1.50000000');
+    assert.equal(row.native_amount, '0.00000000');
     assert.equal(row.native_symbol, 'USD');
     assert.equal(row.price_source, 'attempt_record');
     assert.equal(row.deductible, true);
@@ -704,8 +704,8 @@ test('a below-floor attempt writes one public.fee_ledger row with its reason, ro
     assert.equal(row.detail.reason, reason, 'the row must carry the failure reason');
     assert.equal(row.detail.route, route, 'the row must carry the route');
     assert.equal(row.detail.size_usd, '10000000000', 'the row must carry the size in 8-decimal USD');
-    assert.equal(row.detail.net_usd, '150000000', 'the row must carry the net in 8-decimal USD');
-    assert.equal(row.detail.floor_usd, '251000000', 'the row must carry the floor in 8-decimal USD');
+    assert.equal(row.detail.net_usd, '0', 'the row must carry the net in 8-decimal USD');
+    assert.equal(row.detail.floor_usd, '0', 'the row must carry the zero floor in 8-decimal USD');
     assert.equal(rowTs(row), ts, 'the row must carry the attempt time');
 
     const missingReason = await writeAttemptFeeLedger(
@@ -716,7 +716,7 @@ test('a below-floor attempt writes one public.fee_ledger row with its reason, ro
         gasUsd: 2_00000000n,
         l1FeeUsd: 50_000000n,
         flashFeeUsd: 20_000000n,
-        netUsd: 150_000000n,
+        netUsd: 0n,
         ts,
       },
       { chain: 'ethereum', config: () => cfg, fetchImpl: attemptLedgerFetch(db, posted) },
@@ -768,7 +768,7 @@ test('an attempt that clears the profit floor writes one row marked profitable',
     assert.equal(row.detail.route, route);
     assert.equal(row.detail.size_usd, '10000000000');
     assert.equal(row.detail.net_usd, '500000000');
-    assert.equal(row.detail.floor_usd, '251000000');
+    assert.equal(row.detail.floor_usd, '0');
     assert.equal(rowTs(row), ts, 'the row must carry the attempt time');
   });
 });

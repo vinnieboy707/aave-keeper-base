@@ -47,23 +47,21 @@ function opportunity(overrides: Partial<Opportunity> = {}): Opportunity {
   };
 }
 
-test('converts the USD profit floor into debt-asset units', () => {
-  // Gas 1 USD + 0.01 margin = 1.01 USD of 3000 USD = 0.3367 bps => 4 bps => 4e14 of 1e18.
+test('the removed floor converts to zero debt-asset units (m321)', () => {
+  assert.equal(policy.minProfitOverGasUsd, 0);
   const units = minProfitUnits(policy, opportunity());
-  assert.equal(units, 4n * 10n ** 14n);
+  assert.equal(units, 0n);
 });
 
-test('the floor uses gas plus the one cent margin, not a fixed dollar amount', () => {
-  const withTwoDollarGas = minProfitUnits(policy, opportunity({ gasUsd: 2 }));
-  // 2.01 USD of 3000 USD = 6.7 bps => 7 bps => 7e14.
-  assert.equal(withTwoDollarGas, 7n * 10n ** 14n);
-  assert.ok(withTwoDollarGas > minProfitUnits(policy, opportunity()));
+test('gas and margin no longer create profit units above the zero line (m321)', () => {
+  assert.equal(minProfitUnits(policy, opportunity({ gasUsd: 2 })), 0n);
+  assert.equal(minProfitUnits(policy, opportunity({ gasUsd: 0, l1FeeUsd: 0 })), 0n);
 });
 
-test('refuses a zero margin instead of returning zero profit units', () => {
+test('refuses a positive margin because the floor above zero is removed (m321)', () => {
   assert.throws(
-    () => minProfitUnits({ ...policy, minProfitOverGasUsd: 0 }, opportunity({ gasUsd: 0, l1FeeUsd: 0 })),
-    /minProfitOverGasUsd must be greater than 0/,
+    () => minProfitUnits({ ...policy, minProfitOverGasUsd: 0.01 }, opportunity()),
+    /minProfitOverGasUsd must be 0/,
   );
 });
 

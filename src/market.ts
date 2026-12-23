@@ -217,6 +217,10 @@ interface ReserveMeta {
    * reserve can ever be liquidated, so no path and no capital is spent on it.
    */
   liquidationThresholdBps: number;
+  /** Active flag from getReserveConfigurationData. */
+  isActive: boolean;
+  /** Frozen flag from getReserveConfigurationData. */
+  isFrozen: boolean;
 }
 
 function toUsd(amount: bigint, decimals: number, priceUsd: number): number {
@@ -984,6 +988,8 @@ export class MarketReader {
       decimals: Number(config[0]),
       liquidationBonusBps: Number(config[3]),
       liquidationThresholdBps: Number(config[2]),
+      isActive: config[8] === true,
+      isFrozen: config[9] === true,
     };
     this.meta.set(asset, { at: Date.now(), value });
     return value;
@@ -1062,6 +1068,8 @@ export class MarketReader {
             decimals: Number(config[0]),
             liquidationBonusBps: Number(config[3]),
             liquidationThresholdBps: Number(config[2]),
+            isActive: config[8] === true,
+            isFrozen: config[9] === true,
           };
           this.meta.set(asset, { at: Date.now(), value });
           out.set(asset, { ok: true, meta: value });
@@ -1412,8 +1420,10 @@ export class MarketReader {
     }
 
     const debtSides = positions.filter((p) => p.debt > 0n).sort((a, b) => b.debtUsd - a.debtUsd);
+    // m321 (Chenzo, 2026-12-23): frozen reserves stay out. A frozen collateral
+    // cannot be seized reliably, so only active, unfrozen collateral is ranked.
     const collateralSides = positions
-      .filter((p) => p.collateral > 0n && p.usageAsCollateral)
+      .filter((p) => p.collateral > 0n && p.usageAsCollateral && p.meta.isActive && !p.meta.isFrozen)
       .sort((a, b) => b.collateralUsd - a.collateralUsd);
 
     if (debtSides.length === 0 || collateralSides.length === 0) return undefined;
@@ -1634,8 +1644,8 @@ export class MarketReader {
           const slippageUsd = (debtToCoverUsd * slippageBps) / 10_000;
           const gasCostUsd = gasUsd + l1FeeUsd;
           const netUsd = (debtToCoverUsd * sized.marginBps) / 10_000 - gasCostUsd;
-          // The same dollar floor after the token-unit rounding above: a trade
-          // below gas + minProfitOverGasUsd is never returned as an opportunity.
+          // The zero line after the token-unit rounding above: a trade with net
+          // zero or below after gas and swap cost is never returned.
           const netFloor = profitFloorVerdict({
             netUsd,
             gasCostUsd,

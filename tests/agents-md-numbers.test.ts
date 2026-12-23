@@ -82,18 +82,18 @@ test('root AGENTS.md hard numbers match the code and the latest measured gas rea
   };
   const deployment = JSON.parse(read('data/executor-deployment.json')) as { contract: string; codeBytes: number };
 
-  // The dollar profit floor: gas cost plus one cent, with the policy margin and env override.
-  const cent = num(capture(/make (\d+) cent/, agents, 'the one cent quote')[1], 'one cent');
-  assert.equal(cent, 1);
-  const documentedMargin = Number(capture(/defaults to ([0-9.]+) USD in `policy\.json`/, agents, 'the policy margin')[1]);
-  assert.equal(documentedMargin, policy.minProfitOverGasUsd);
+  // m321: the profit floor above zero is removed; net zero or below is refused.
+  assert.match(agents, /m321, Chenzo, 2026-12-23/);
+  assert.ok(agents.includes('he does not want a profit floor, and he wants the bonus as high as'), 'AGENTS.md must carry Chenzo\'s quote');
+  assert.match(agents, /`minProfitOverGasUsd` in `policy\.json` must be `0`/);
+  assert.equal(policy.minProfitOverGasUsd, 0);
   assert.equal(policy.minProfitOverGasUsd, DEFAULT_MIN_PROFIT_OVER_GAS_USD);
-  assert.equal(DEFAULT_MIN_PROFIT_OVER_GAS_USD, 0.01);
+  assert.equal(DEFAULT_MIN_PROFIT_OVER_GAS_USD, 0);
   assert.ok(agents.includes('`MIN_PROFIT_OVER_GAS_USD`'), 'AGENTS.md must name the env override');
-  assert.ok(agents.includes('net after gas must be at least gas cost + `minProfitOverGasUsd`'));
-  assert.equal(requiredNetProfitUsd(2, policy.minProfitOverGasUsd), 2.01);
-  assert.equal(profitFloorVerdict({ netUsd: 2.01, gasCostUsd: 2, minProfitOverGasUsd: policy.minProfitOverGasUsd }).ok, true);
-  assert.equal(profitFloorVerdict({ netUsd: 2.0099, gasCostUsd: 2, minProfitOverGasUsd: policy.minProfitOverGasUsd }).ok, false);
+  assert.ok(agents.includes('net after gas and swap cost must be above zero'));
+  assert.equal(requiredNetProfitUsd(2, policy.minProfitOverGasUsd), 0);
+  assert.equal(profitFloorVerdict({ netUsd: 0.0001, gasCostUsd: 2, minProfitOverGasUsd: policy.minProfitOverGasUsd }).ok, true);
+  assert.equal(profitFloorVerdict({ netUsd: 0, gasCostUsd: 2, minProfitOverGasUsd: policy.minProfitOverGasUsd }).ok, false);
   const bps = capture(/floor target is `setMinProfitBps\((\d+)\)` \((\d+) bps\)/, agents, 'the owner floor target');
   assert.equal(num(bps[1], 'setMinProfitBps target'), TARGET_MIN_PROFIT_BPS);
   assert.equal(num(bps[2], 'bps target'), TARGET_MIN_PROFIT_BPS);
@@ -246,14 +246,16 @@ test('root AGENTS.md hard numbers match the code and the latest measured gas rea
     latest,
     'the gas cost of one repay',
   );
+  // m321: the dated read recorded the old m122 margin; the live policy is zero.
   const floorLine = capture(/- \*\*Dollar floor:\*\* gas \+ \$([0-9.]+) = \*\*\$([0-9.]+)\*\*/, latest, 'the dollar floor');
   const gasUnits = Number((costLine[1] ?? '').replace(/,/g, ''));
   assert.equal(Number(costLine[2]), gasPrice);
   assert.equal(Number((costLine[3] ?? '').replace(/,/g, '')), ethUsd);
   const measuredCost = Math.round(((gasUnits * gasPrice * ethUsd) / 1e9) * 1e6) / 1e6;
   assert.equal(Number((costLine[4] ?? '').replace(/,/g, '')), measuredCost);
-  assert.equal(Number(floorLine[1]), policy.minProfitOverGasUsd);
-  const measuredFloor = Math.round((measuredCost + policy.minProfitOverGasUsd) * 1e6) / 1e6;
+  assert.equal(Number(floorLine[1]), 0.01, 'the dated read recorded the superseded m122 one cent margin');
+  assert.equal(policy.minProfitOverGasUsd, 0, 'm321 removed the floor above zero');
+  const measuredFloor = Math.round((measuredCost + 0.01) * 1e6) / 1e6;
   assert.equal(Number(floorLine[2]), measuredFloor);
-  assert.equal(Math.round((measuredFloor - measuredCost) * 1e6) / 1e6, cent / 100);
+  assert.match(latest, /m321 removed that extra floor/);
 });

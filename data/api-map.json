@@ -3602,7 +3602,7 @@
     },
     {
       "path": "src/attempts.ts",
-      "sha256": "c2ae8ff231877ba4bf7f141918a77152e9906c5a7cdc3036711bc52335a2ed51",
+      "sha256": "a1c6bc9817ba871e9e4735cfdb7c63d3fe1fb1015b5b15a8ae8ebec39a57a917",
       "lines": 836,
       "imports": [
         {
@@ -10535,8 +10535,8 @@
     },
     {
       "path": "src/first-send-rehearsal.ts",
-      "sha256": "b6c51aac1668de3e5b976f2c23b0da5c270cbd7a2c52e8f4d76c32c5a3a9519f",
-      "lines": 486,
+      "sha256": "5d43230b6225d7a6ebc1e9953659c3fccee70749a0ffecf7027b1fa4b6eae08a",
+      "lines": 487,
       "imports": [
         {
           "local": "FINISH_CHAIN_ID",
@@ -10638,7 +10638,7 @@
         {
           "module": "src/first-send-rehearsal.ts",
           "name": "runFirstSendRehearsal",
-          "line": 354,
+          "line": 355,
           "params": [
             {
               "name": "deps",
@@ -15657,8 +15657,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "b58c32b1acc7e383aef0ec93be9a324d293250a1f90068f608e9e2ecb77fe39f",
-      "lines": 3935,
+      "sha256": "8f7162087aef080c93788bce4228fd6c41975f230df847741939ac1c5c539afa",
+      "lines": 3933,
       "imports": [
         {
           "local": "readFileSync",
@@ -15864,11 +15864,6 @@
           "local": "verifyPayout",
           "imported": "verifyPayout",
           "from": "./payout.js"
-        },
-        {
-          "local": "DEFAULT_MIN_PROFIT_OVER_GAS_USD",
-          "imported": "DEFAULT_MIN_PROFIT_OVER_GAS_USD",
-          "from": "./profit-floor.js"
         },
         {
           "local": "requiredNetProfitUsd",
@@ -18464,8 +18459,8 @@
     },
     {
       "path": "src/market.ts",
-      "sha256": "b329f29af0a9801d413d99bede68fe46e3998ca2bb0c03359953e1d280963fbe",
-      "lines": 1763,
+      "sha256": "ac482414713c834ab8cef3859f6ade35217f84fce6847b9347085ecbb8a23673",
+      "lines": 1773,
       "imports": [
         {
           "local": "decodeFunctionResult",
@@ -18831,7 +18826,7 @@
         {
           "module": "src/market.ts",
           "name": "ticketFor",
-          "line": 246,
+          "line": 250,
           "params": [
             {
               "name": "symbol",
@@ -18864,7 +18859,7 @@
         {
           "module": "src/market.ts",
           "name": "rankByBonus",
-          "line": 273,
+          "line": 277,
           "params": [
             {
               "name": "candidates",
@@ -18891,7 +18886,7 @@
         {
           "module": "src/market.ts",
           "name": "seizeFitsCollateral",
-          "line": 291,
+          "line": 295,
           "params": [
             {
               "name": "input",
@@ -18921,7 +18916,7 @@
         {
           "module": "src/market.ts",
           "name": "refuseOversized",
-          "line": 326,
+          "line": 330,
           "params": [
             {
               "name": "opp",
@@ -22837,8 +22832,8 @@
     },
     {
       "path": "src/policy.ts",
-      "sha256": "0e47e3789f802fee44d9e6e64c39f28dcb771bd318fdef0bc0d385523c2ab8fb",
-      "lines": 672,
+      "sha256": "c1971ce7ab54d114a710b2175665bb2a9ca34010dfce5a0900d31ca47e3a4c67",
+      "lines": 671,
       "imports": [
         {
           "local": "createHash",
@@ -22920,7 +22915,7 @@
         {
           "module": "src/policy.ts",
           "name": "utcDay",
-          "line": 129,
+          "line": 128,
           "params": [
             {
               "name": "now",
@@ -22946,7 +22941,7 @@
         {
           "module": "src/policy.ts",
           "name": "loadPolicy",
-          "line": 154,
+          "line": 153,
           "params": [
             {
               "name": "file",
@@ -22983,7 +22978,7 @@
             "policy.maxPriorityFeeGwei cannot exceed policy.maxGasPriceGwei",
             "policy.maxTipShareBps cannot exceed 10000 (100% of the profit headroom)",
             "policy.minHealthFactor cannot exceed policy.maxHealthFactor (that band would refuse every position)",
-            "policy.minProfitOverGasUsd must be greater than 0 (MIN_PROFIT_OVER_GAS_USD above 0); a zero dollar margin is refused",
+            "policy.minProfitOverGasUsd must be 0 (MIN_PROFIT_OVER_GAS_USD must be 0 or unset); a profit floor above zero is refused",
             "policy.tipShareBps cannot exceed policy.maxTipShareBps"
           ],
           "callers": [
@@ -23007,7 +23002,7 @@
         {
           "module": "src/policy.ts",
           "name": "policyDigest",
-          "line": 248,
+          "line": 247,
           "params": [
             {
               "name": "policy",
@@ -23040,7 +23035,7 @@
         {
           "module": "src/policy.ts",
           "name": "freshState",
-          "line": 252,
+          "line": 251,
           "params": [
             {
               "name": "now",
@@ -23078,7 +23073,7 @@
         {
           "module": "src/policy.ts",
           "name": "loadState",
-          "line": 264,
+          "line": 263,
           "params": [
             {
               "name": "file",
@@ -23128,7 +23123,7 @@
         {
           "module": "src/policy.ts",
           "name": "saveState",
-          "line": 284,
+          "line": 283,
           "params": [
             {
               "name": "state",
@@ -23166,7 +23161,7 @@
         {
           "module": "src/policy.ts",
           "name": "evaluate",
-          "line": 295,
+          "line": 294,
           "params": [
             {
               "name": "policy",
@@ -23226,7 +23221,7 @@
         {
           "module": "src/policy.ts",
           "name": "recordSend",
-          "line": 453,
+          "line": 452,
           "params": [
             {
               "name": "state",
@@ -23271,7 +23266,7 @@
         {
           "module": "src/policy.ts",
           "name": "recordSuccess",
-          "line": 462,
+          "line": 461,
           "params": [
             {
               "name": "state",
@@ -23299,7 +23294,7 @@
         {
           "module": "src/policy.ts",
           "name": "recordRaceLoss",
-          "line": 471,
+          "line": 470,
           "params": [
             {
               "name": "state",
@@ -23326,7 +23321,7 @@
         {
           "module": "src/policy.ts",
           "name": "recordFailure",
-          "line": 475,
+          "line": 474,
           "params": [
             {
               "name": "policy",
@@ -23361,7 +23356,7 @@
         {
           "module": "src/policy.ts",
           "name": "appendAudit",
-          "line": 574,
+          "line": 573,
           "params": [
             {
               "name": "event",
@@ -23415,7 +23410,7 @@
         {
           "module": "src/policy.ts",
           "name": "sealLegacyAudit",
-          "line": 598,
+          "line": 597,
           "params": [
             {
               "name": "file",
@@ -23459,7 +23454,7 @@
         {
           "module": "src/policy.ts",
           "name": "verifyAuditChain",
-          "line": 627,
+          "line": 626,
           "params": [
             {
               "name": "file",
@@ -23502,7 +23497,7 @@
         {
           "module": "src/policy.ts",
           "name": "killSwitchEngaged",
-          "line": 669,
+          "line": 668,
           "params": [
             {
               "name": "file",
@@ -24171,8 +24166,8 @@
     },
     {
       "path": "src/prepared.ts",
-      "sha256": "01ff97557c64e4084f3926882941e8845db2213beb9384a27ecc3d3599569ff6",
-      "lines": 299,
+      "sha256": "1daa88008ff8de06dde5468e4e00b3b6c8f93d00d93d1d00bdb4eaa063198278",
+      "lines": 294,
       "imports": [
         {
           "local": "encodeFunctionData",
@@ -24300,8 +24295,7 @@
             "chain": []
           },
           "refusals": [
-            "minProfitUnits refused: policy.minProfitOverGasUsd must be greater than 0",
-            "minProfitUnits refused: the profit floor is zero"
+            "minProfitUnits refused: policy.minProfitOverGasUsd must be 0; the floor above zero is removed"
           ],
           "callers": [
             "src/execute.ts",
@@ -24311,7 +24305,7 @@
         {
           "module": "src/prepared.ts",
           "name": "liquidateParams",
-          "line": 116,
+          "line": 111,
           "params": [
             {
               "name": "opp",
@@ -24354,7 +24348,7 @@
         {
           "module": "src/prepared.ts",
           "name": "liquidateArgs",
-          "line": 128,
+          "line": 123,
           "params": [
             {
               "name": "params",
@@ -24379,7 +24373,7 @@
         {
           "module": "src/prepared.ts",
           "name": "liquidateData",
-          "line": 140,
+          "line": 135,
           "params": [
             {
               "name": "params",
@@ -24408,7 +24402,7 @@
         {
           "module": "src/prepared.ts",
           "name": "armedStillValid",
-          "line": 149,
+          "line": 144,
           "params": [
             {
               "name": "armed",
@@ -24454,7 +24448,7 @@
         {
           "module": "src/prepared.ts",
           "name": "armedPathAllowed",
-          "line": 200,
+          "line": 195,
           "params": [
             {
               "name": "client",
@@ -24496,7 +24490,7 @@
         {
           "module": "src/prepared.ts",
           "name": "signLiquidation",
-          "line": 235,
+          "line": 230,
           "params": [
             {
               "name": "wallet",
@@ -25307,14 +25301,14 @@
     },
     {
       "path": "src/profit-floor.ts",
-      "sha256": "30fc7d4b682acbdddb851dcb15be194e2129672a839af86e61faecafd20369c0",
-      "lines": 87,
+      "sha256": "828a337d35d4f17bd7c5746e28a1804654715f4913f11542f711c3731a2290c1",
+      "lines": 83,
       "imports": [],
       "functions": [
         {
           "module": "src/profit-floor.ts",
           "name": "requiredNetProfitUsd",
-          "line": 39,
+          "line": 33,
           "params": [
             {
               "name": "gasCostUsd",
@@ -25351,7 +25345,7 @@
         {
           "module": "src/profit-floor.ts",
           "name": "gasBudgetUsd",
-          "line": 52,
+          "line": 46,
           "params": [
             {
               "name": "netUsd",
@@ -25385,7 +25379,7 @@
         {
           "module": "src/profit-floor.ts",
           "name": "profitFloorVerdict",
-          "line": 69,
+          "line": 63,
           "params": [
             {
               "name": "input",
@@ -25402,8 +25396,8 @@
           ],
           "complete": true,
           "calls": [
+            "assertNonNegative",
             "isFinite",
-            "requiredNetProfitUsd",
             "toFixed"
           ],
           "writes": {
@@ -28225,8 +28219,8 @@
     },
     {
       "path": "src/roll.ts",
-      "sha256": "e745d2f6f3ea23b60248d3ddc605a4d51fcee5f214fd6987211933ca4dbb8b13",
-      "lines": 1135,
+      "sha256": "b6740cf6b999c7925692188f96c6ede7ac582135e69a649051aef4a9be8ee08c",
+      "lines": 1133,
       "imports": [
         {
           "local": "existsSync",
@@ -28267,18 +28261,13 @@
           "local": "AUDIT_PATH",
           "imported": "AUDIT_PATH",
           "from": "./policy.js"
-        },
-        {
-          "local": "DEFAULT_MIN_PROFIT_OVER_GAS_USD",
-          "imported": "DEFAULT_MIN_PROFIT_OVER_GAS_USD",
-          "from": "./profit-floor.js"
         }
       ],
       "functions": [
         {
           "module": "src/roll.ts",
           "name": "readRollData",
-          "line": 106,
+          "line": 105,
           "params": [
             {
               "name": "lines",
@@ -28324,7 +28313,7 @@
         {
           "module": "src/roll.ts",
           "name": "buildFeeLedgerRow",
-          "line": 336,
+          "line": 335,
           "params": [
             {
               "name": "send",
@@ -28362,7 +28351,7 @@
         {
           "module": "src/roll.ts",
           "name": "buildPublicFeeLedgerRows",
-          "line": 396,
+          "line": 395,
           "params": [
             {
               "name": "data",
@@ -28398,7 +28387,7 @@
         {
           "module": "src/roll.ts",
           "name": "buildPublicFeeLedgerRowsForTrade",
-          "line": 439,
+          "line": 438,
           "params": [
             {
               "name": "send",
@@ -28437,7 +28426,7 @@
         {
           "module": "src/roll.ts",
           "name": "buildPublicAttemptFeeLedgerRow",
-          "line": 507,
+          "line": 505,
           "params": [
             {
               "name": "input",
@@ -28468,8 +28457,6 @@
           ],
           "complete": false,
           "calls": [
-            "BigInt",
-            "round",
             "toString",
             "trim",
             "usd8Text"
@@ -28487,7 +28474,7 @@
         {
           "module": "src/roll.ts",
           "name": "buildWindow",
-          "line": 560,
+          "line": 558,
           "params": [
             {
               "name": "data",
@@ -28554,7 +28541,7 @@
         {
           "module": "src/roll.ts",
           "name": "formatUsd8",
-          "line": 652,
+          "line": 650,
           "params": [
             {
               "name": "value",
@@ -28586,7 +28573,7 @@
         {
           "module": "src/roll.ts",
           "name": "group",
-          "line": 662,
+          "line": 660,
           "params": [
             {
               "name": "value",
@@ -28620,7 +28607,7 @@
         {
           "module": "src/roll.ts",
           "name": "renderWindow",
-          "line": 690,
+          "line": 688,
           "params": [
             {
               "name": "report",
@@ -28653,7 +28640,7 @@
         {
           "module": "src/roll.ts",
           "name": "buildSummary",
-          "line": 765,
+          "line": 763,
           "params": [
             {
               "name": "input",
@@ -28708,7 +28695,7 @@
         {
           "module": "src/roll.ts",
           "name": "renderSummary",
-          "line": 832,
+          "line": 830,
           "params": [
             {
               "name": "summary",
@@ -28740,7 +28727,7 @@
         {
           "module": "src/roll.ts",
           "name": "loadRollState",
-          "line": 884,
+          "line": 882,
           "params": [
             {
               "name": "file",
@@ -28784,7 +28771,7 @@
         {
           "module": "src/roll.ts",
           "name": "readAuditText",
-          "line": 1131,
+          "line": 1129,
           "params": [
             {
               "name": "file",
@@ -31249,7 +31236,7 @@
     },
     {
       "path": "src/sizing.ts",
-      "sha256": "7bf5be46d30438d2978c682190b34f06fd4172fcf88555e1cf623819dab5bb6b",
+      "sha256": "bfef9286bcfc63c5ee62f7b1388565e90682d632729edecdda489f1589e6a0da",
       "lines": 238,
       "imports": [
         {

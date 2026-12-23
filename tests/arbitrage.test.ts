@@ -138,20 +138,20 @@ test('net math: gap minus both swap fees, flash fee, gas, L1 and slippage', () =
   assert.equal(arbTokenToUsd(1005_000000n, 6, 1), 1005);
 });
 
-test('floor: net must clear gas plus one cent', () => {
-  const floor = arbFloorVerdict({ netUsd: 0.51, gasUsd: 0.5 });
+test('floor: net must be above zero after gas (m321 zero line)', () => {
+  const floor = arbFloorVerdict({ netUsd: 0.01, gasUsd: 0.5 });
   assert.equal(floor.ok, true);
-  assert.ok(Math.abs(floor.floorUsd - 0.51) < 1e-12);
-  const refused = arbFloorVerdict({ netUsd: 0.5099, gasUsd: 0.5 });
+  assert.equal(floor.floorUsd, 0);
+  const refused = arbFloorVerdict({ netUsd: 0, gasUsd: 0.5 });
   assert.equal(refused.ok, false);
   assert.equal(refused.ok === false ? refused.rule : '', 'minProfitOverGasUsd');
-  assert.ok(Math.abs(refused.floorUsd - 0.51) < 1e-12);
-  // The route's own floor check uses the live quote gas cost.
+  assert.equal(refused.floorUsd, 0);
+  // The route's own floor check is the zero line after costs.
   return evaluateArbDirection(directionInput()).then((route) => {
     assert.equal(route.status, 'OK');
     if (route.status !== 'OK') return;
-    assert.ok(Math.abs(route.floor.floorUsd - (route.net.gasUsd + 0.01)) < 1e-12);
-    assert.equal(route.floor.ok, route.net.netUsd >= route.net.gasUsd + 0.01);
+    assert.equal(route.floor.floorUsd, 0);
+    assert.equal(route.floor.ok, route.net.netUsd > 0);
   });
 });
 
@@ -328,14 +328,14 @@ test('no send while DRY_RUN is true (the default)', async () => {
 });
 
 test('replay re-quotes a winner until it stops clearing the floor', async () => {
-  const nets = [5, 4, 0.001];
+  const nets = [5, 4, 0];
   let quotes = 0;
   let sends = 0;
   const result = await runArbReplay({
     policy: POLICY,
     state: () => ZERO_STATE,
     freshQuote: async () => {
-      const netUsd = nets[quotes] ?? 0.001;
+      const netUsd = nets[quotes] ?? 0;
       quotes += 1;
       return { ok: true, quoteId: `q${quotes}`, netUsd, gasUsd: 0.05, debtUsd: 1000, worstCaseGasUsd: 0.05 };
     },
@@ -350,7 +350,7 @@ test('replay re-quotes a winner until it stops clearing the floor', async () => 
   assert.equal(result.passes, 2);
   assert.equal(result.attempts, 2);
   assert.equal(sends, 2);
-  assert.match(result.detail, /below the floor/);
+  assert.match(result.detail, /zero or below/);
 
   const failed = await runArbReplay({
     policy: POLICY,
@@ -393,7 +393,7 @@ test('opportunity source quotes both venues read-only and reports FAILED when al
   assert.ok(scan.best !== undefined);
   assert.equal(scan.best?.status, 'OK');
   assert.equal(scan.best?.floor.ok, true);
-  assert.ok(Math.abs((scan.best?.floorUsd ?? 0) - ((scan.best?.net.gasUsd ?? 0) + 0.01)) < 1e-12);
+  assert.equal(scan.best?.floorUsd, 0);
   assert.equal(scan.best?.net.netUsd > 0, true);
   // Gas comes from the live quote estimates and gas price, not a constant.
   assert.equal(scan.best?.gasUnits, '200000');
@@ -424,7 +424,7 @@ test('arbitrage docs name every source, fault, fix and read time', () => {
   }
   for (const testName of [
     'net math: gap minus both swap fees, flash fee, gas, L1 and slippage',
-    'floor: net must clear gas plus one cent',
+    'floor: net must be above zero after gas (m321 zero line)',
     'cap: policy trade, gas and daily caps refuse the route',
     'two reverts in a row stop the route and a success resets the count',
     'failed live quote is reported FAILED and never zero',

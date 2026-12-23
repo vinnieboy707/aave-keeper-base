@@ -110,7 +110,7 @@ const GOOD_INPUT: ScratchInput = {
     collateralUsd8: '200000000',
     coveredUsd8: '50000000',
   },
-  minProfitOverGasUsd8: '1000000',
+  minProfitOverGasUsd8: '0',
 };
 
 function makeDeps(input: ScratchInput): { deps: RehearsalDeps; logs: string[]; errors: string[]; calls: string[] } {
@@ -457,9 +457,9 @@ const REFUSALS: RefusalCase[] = [
     forbidsText: ['gas cost:', 'bonus:', 'floor:', 'net:'],
   },
   {
-    name: 'FLOOR_POLICY_REFUSED when the margin is zero',
+    name: 'FLOOR_POLICY_REFUSED when the margin is above zero',
     breakInput: (input) => {
-      input.minProfitOverGasUsd8 = '0';
+      input.minProfitOverGasUsd8 = '1000000';
     },
     expectedCode: 'FLOOR_POLICY_REFUSED',
     forbidsText: ['gas cost:', 'bonus:', 'floor:', 'net:'],
@@ -474,7 +474,7 @@ const REFUSALS: RefusalCase[] = [
     expectedText: [
       'gas cost: 100000 gas * 100000000 wei/gas = 10000000000000 wei = $1.00',
       'bonus: $1.50',
-      'floor: $1.01 (gas $1.00 + $0.01 margin)',
+      'floor: $0.00 (zero line; net after gas must be above zero)',
       'net: $0.00 (profit $1.00 - gas $1.00)',
     ],
   },
@@ -506,7 +506,7 @@ describe('first-send rehearsal', () => {
     assert.match(output, /readiness: PASS 40\/40, 0 skipped/);
     assert.match(output, /gas cost: 100000 gas \* 100000000 wei\/gas = 10000000000000 wei = \$0\.05/);
     assert.match(output, /bonus: \$1\.50 \(collateral \$2\.00 - debt \$0\.50\)/);
-    assert.match(output, /floor: \$0\.06 \(gas \$0\.05 \+ \$0\.01 margin\)/);
+    assert.match(output, /floor: \$0\.00 \(zero line; net after gas must be above zero\)/);
     assert.match(output, /net: \$0\.95 \(profit \$1\.00 - gas \$0\.05\)/);
     assert.match(output, /REHEARSAL PASSED/);
     assert.equal(harness.errors.length, 0);

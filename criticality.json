@@ -1736,9 +1736,9 @@
       "path": "src/attempts.ts",
       "tier": 1,
       "kind": "module",
-      "role": "The attempt record and failed-attempt rule used by every real and dry-run send path: one line per attempt with route, chain, size, block, quote time, amounts, fees, net USD, id and outcome. Outcome is set from net USD: positive is SUCCESS, zero or below is FAILED even when the transaction worked. A FAILED attempt is refused at write time without an audit cause and a code or policy change; a supported failed attempt writes the attempt and attempt-audit lines. Also holds the m111, m116 and m125 mainnet attempt gates; the m125 gate uses the live dollar floor net >= gas + L1 + minProfitOverGasUsd and one guard per batch-5 attempt.",
+      "role": "The attempt record and failed-attempt rule used by every real and dry-run send path: one line per attempt with route, chain, size, block, quote time, amounts, fees, net USD, id and outcome. Outcome is set from net USD: positive is SUCCESS, zero or below is FAILED even when the transaction worked. A FAILED attempt is refused at write time without an audit cause and a code or policy change; a supported failed attempt writes the attempt and attempt-audit lines. Also holds the m111, m116 and m125 mainnet attempt gates; the m125 gate follows the m321 zero line (net after gas and L1 above zero, margin 0) and one guard per batch-5 attempt.",
       "harm": "A losing attempt recorded as a success, or a failed attempt written with no cause or change, hides the loss and skips the code or policy fix the rule requires. A floor check that forgets gas or the L1 fee admits a losing trade.",
-      "tested": "tests/attempt.test.ts: missing audit, missing change and empty cause are refused before any write, net zero or below is FAILED, a profitable attempt is SUCCESS even when the caller says FAILED, a supported failed attempt writes both audit lines, the shared quote context carries every field, G-C01..C03 and G-D01..D07 gates, every m125 guard G-E01..G-E16 has its own refusal test (guard code, route, size and requirement plus the gate reasons), the m124 gas-plus-cent correction, and all three send paths call the writer. Mutation and direct red proofs break each G-E04/E05/E06/E10/E11/E12/E16 guard code and the test fails.",
+      "tested": "tests/attempt.test.ts: missing audit, missing change and empty cause are refused before any write, net zero or below is FAILED, a profitable attempt is SUCCESS even when the caller says FAILED, a supported failed attempt writes both audit lines, the shared quote context carries every field, G-C01..C03 and G-D01..D07 gates, every m125 guard G-E01..G-E16 has its own refusal test (guard code, route, size and requirement plus the gate reasons), the m321 zero-line correction, and all three send paths call the writer. Mutation and direct red proofs break each G-E04/E05/E06/E10/E11/E12/E16 guard code and the test fails.",
       "gaps": "Live attempt writing is covered by source guards and the writer tests; no live mainnet send has exercised it."
     },
     {
@@ -2015,7 +2015,7 @@
       "path": "src/first-send-rehearsal.ts",
       "tier": 3,
       "kind": "tooling",
-      "role": "Pure rules and orchestration for the first-send rehearsal: prints the local-fork-only banner, refuses with FORK_RPC_UNSET when MAINNET_FORK_RPC_URL is unset and with FORK_RPC_INVALID, FORK_BLOCK_INVALID, FORK_START_FAILED or FORK_NOT_LOCAL on bad fork input; requires READINESS: PASS 40/40 with 0 skipped from the shared parser; checks fork chain 1, contract code, owner, operator and paused state; requires a liquidatable watched account, an allowed swap path and a positive close-factor debt; refuses a reverted eth_call or liquidation, a missing Liquidated event, an owner not paid the event profit, a non-empty contract or a non-positive profit or bonus; and checks the exact USD8 floor (gas cost plus the policy margin, $0.01) against net profit after gas. A refusal is never a pass and a failed read is never zero.",
+      "role": "Pure rules and orchestration for the first-send rehearsal: prints the local-fork-only banner, refuses with FORK_RPC_UNSET when MAINNET_FORK_RPC_URL is unset and with FORK_RPC_INVALID, FORK_BLOCK_INVALID, FORK_START_FAILED or FORK_NOT_LOCAL on bad fork input; requires READINESS: PASS 40/40 with 0 skipped from the shared parser; checks fork chain 1, contract code, owner, operator and paused state; requires a liquidatable watched account, an allowed swap path and a positive close-factor debt; refuses a reverted eth_call or liquidation, a missing Liquidated event, an owner not paid the event profit, a non-empty contract or a non-positive profit or bonus; and checks the zero-line USD8 floor (net after gas above zero, margin must be 0) against net profit after gas. A refusal is never a pass and a failed read is never zero.",
       "harm": "A rehearsal that reports a pass after a failed readiness row, a wrong contract, a reverted call or a net below gas plus margin would tell Chenzo the first send is ready when it is not.",
       "tested": "tests/first-send-rehearsal.test.ts proves the pass path and every refusal path by breaking one field in a scratch copy of a valid input.",
       "gaps": "The fork and chain reads are injected; the real anvil fork, preflight subprocess and contract reads live in scripts/rehearse-first-send.ts."
@@ -2071,7 +2071,7 @@
       "path": "src/gas-bid.ts",
       "tier": 1,
       "kind": "code",
-      "role": "EIP-1559 bid: the worst-case cost of the whole gas limit must clear gas cost plus minProfitOverGasUsd; share-based tip with lost-race escalation bounded by the policy cap.",
+      "role": "EIP-1559 bid: the worst-case cost of the whole gas limit must clear the zero line (net after gas above zero; minProfitOverGasUsd is 0, m321); share-based tip with lost-race escalation bounded by the policy cap.",
       "harm": "Overpay gas below the profit floor, or underbid every observed winner and lose the race.",
       "tested": "tests/gas-bid.test.ts: 20 checks including the observed Base tip range, the cap, the floor squeeze and escalation.",
       "gaps": "Escalation is unit-tested, not measured against live lost races."
@@ -2288,9 +2288,9 @@
       "path": "src/market.ts",
       "tier": 1,
       "kind": "code",
-      "role": "Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair using each reserve live liquidation bonus, selects the per-account weETH/WETH path when enabled, and returns the highest-bonus pair that clears swap cost, gas and safety gates (rankByBonus, net tie-break).",
+      "role": "Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair using each reserve live liquidation bonus, ranks only active unfrozen collateral (frozen reserves stay out, m321), selects the per-account weETH/WETH path when enabled, and returns the highest-bonus pair that clears swap cost, gas and safety gates (rankByBonus, net tie-break).",
       "harm": "Mis-scaled units, a stale price or a wrong pair makes a losing liquidation look profitable.",
-      "tested": "tests/market.test.ts: close factor, bonus, seize cap, all-reserves-fail, best pair, highest clearing bonus over a higher net, thin-pool big-bonus depth-impact refusal, rankByBonus target order, and per-account weETH/WETH pool choice on a fake client.",
+      "tested": "tests/market.test.ts: close factor, bonus, seize cap, all-reserves-fail, best pair, highest clearing bonus over a higher net, thin-pool big-bonus depth-impact refusal, rankByBonus target order, frozen reserve never ranked, and per-account weETH/WETH pool choice on a fake client.",
       "gaps": "Caching windows and live RPC behaviour are exercised only through the scripted client."
     },
     {
@@ -2513,7 +2513,7 @@
       "path": "src/prepared.ts",
       "tier": 0,
       "kind": "code",
-      "role": "Pre-signs the flash liquidation within a short TTL for the configured chain id, refuses a signing wallet built for another chain, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction.",
+      "role": "Pre-signs the flash liquidation within a short TTL for the configured chain id, refuses a signing wallet built for another chain, leaves the profit floor to the contract so the payload cannot lower it, sets the contract minProfitBps margin only when policy margin is 0 (m321), re-checks validity against the deciding read, and broadcasts the raw transaction.",
       "harm": "A stale or underpriced signature reverts (gas spent) or wins nothing; a floor the caller could lower would let a compromised signer skim the bonus.",
       "tested": "tests/prepared.test.ts: signature recovers to the keeper, hash fixed at signing, calldata matches the priced liquidation, Base chain id 8453 and mainnet chain id 1 payloads, a config and wallet chain id mismatch refuses before signing, TTL/recovery/debt-shrink invalidation, interest tolerance.",
       "gaps": "None known."
@@ -2546,9 +2546,9 @@
       "tier": 0,
       "kind": "code",
       "pure": true,
-      "role": "One dollar profit-floor formula: net after gas must be at least gas cost plus minProfitOverGasUsd (default 0.01 USD over gas, Chenzo 2026-12-17 22:29 PT); gasBudgetUsd gives the fee bid half the money left above the margin; profitFloorVerdict names the refusal.",
+      "role": "One zero-line profit rule (m321): net after gas and swap cost must be above zero; minProfitOverGasUsd must be 0 and a positive margin is refused (the floor above zero is removed, Chenzo 2026-12-23); gasBudgetUsd gives the fee bid half the net; profitFloorVerdict names the refusal.",
       "harm": "A floor that forgets gas or the one-cent margin admits a trade that loses money after gas; checks that compute the floor separately can drift apart.",
-      "tested": "tests/policy.test.ts, tests/gas-bid.test.ts, tests/execute.test.ts and tests/sizing.test.ts pin the gas-plus-one-cent floor and refusals.",
+      "tested": "tests/profit-floor.test.ts, tests/policy.test.ts, tests/gas-bid.test.ts, tests/execute.test.ts and tests/sizing.test.ts pin the zero line, the refusal of a positive margin, and the refusals.",
       "gaps": "The contract still enforces minProfitBps 10 until the cold owner sends setMinProfitBps(1)."
     },
     {

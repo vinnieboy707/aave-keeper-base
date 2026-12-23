@@ -15,14 +15,14 @@ const policy = {
   tipShareBps: 800,
   tipEscalationStepBps: 300,
   maxTipShareBps: 2_000,
-  minProfitOverGasUsd: 0.01,
+  minProfitOverGasUsd: 0,
 } as Policy;
 
 const contest = (over: Partial<ContestInput> = {}): ContestInput => ({
   armed: false,
   netUsd: 100,
   gasCostUsd: 0,
-  minProfitOverGasUsd: 0.01,
+  minProfitOverGasUsd: 0,
   raceLosses: 0,
   ...over,
 });
@@ -56,10 +56,10 @@ test('a block shorter than the budget is refused rather than assumed', () => {
 });
 
 test('a trade that cannot clear the floor is abandoned before it is contested', () => {
-  const plan = contestPlan(policy, contest({ netUsd: 0.01, gasCostUsd: 0.01 }));
+  const plan = contestPlan(policy, contest({ netUsd: 0, gasCostUsd: 0.01 }));
   assert.equal(plan.pursue, false);
   assert.equal(plan.stage, 'abandon');
-  assert.match(plan.reason, /does not clear the profit floor/);
+  assert.match(plan.reason, /zero or below|does not clear the profit floor/);
 });
 
 test('the chase stops after the configured number of confirmed races on that position', () => {
@@ -115,7 +115,7 @@ test('the operator tip is a floor: a thin trade keeps it, a fat trade outbids it
 
 test('an abandoned contest hands computeFeeBid a zero tip', () => {
   const tip = contestTip(policy, {
-    ...contest({ netUsd: 0.005 }),
+    ...contest({ netUsd: 0 }),
     gasLimit: 900_000n,
     ethUsd: 3_000,
     operatorTipWei: 2_000_000_000n,

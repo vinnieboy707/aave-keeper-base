@@ -48,6 +48,10 @@ interface Reserve {
   bonusBps: number;
   /** Liquidation threshold in bps; defaults to 8000, so only a dead reserve says 0. */
   thresholdBps?: number;
+  /** Active flag from getReserveConfigurationData; defaults to true. */
+  active?: boolean;
+  /** Frozen flag from getReserveConfigurationData; defaults to false. */
+  frozen?: boolean;
   priceUsd: number;
   /** Collateral supplied as aToken. */
   collateral: bigint;
@@ -109,8 +113,8 @@ function fake(script: Script) {
       false,
       false,
       false,
-      true,
-      false,
+      r.active ?? true,
+      r.frozen ?? false,
     ] as const;
   const positionOf = (r: Reserve) => [r.collateral, 0n, r.debt, 0n, 0n, 0n, 0n, 0, true] as const;
   const priceOf = (r: Reserve) => BigInt(Math.round(r.priceUsd * Number(USD_8)));
@@ -1216,7 +1220,7 @@ describe('the per-account weETH/WETH deeper-pool selector', () => {
     }
   });
 
-  it('refuses net below gas plus one cent with a loud reason with the flag off and on', async () => {
+  it('refuses a net at or below zero with a loud reason with the flag off and on (m321)', async () => {
     const policy = loadPolicy('policy.json');
     const now = 1_700_000_000_000;
     const context = {
@@ -1237,7 +1241,7 @@ describe('the per-account weETH/WETH deeper-pool selector', () => {
       grossBonusUsd: 50,
       gasUsd: 1,
       slippageUsd: 3,
-      netUsd: 1.004,
+      netUsd: 0,
       walletBalance: 0n,
       affordable: false,
     };
@@ -1270,18 +1274,18 @@ describe('the per-account weETH/WETH deeper-pool selector', () => {
       } finally {
         console.log = original;
       }
-      assert.equal(opp, undefined, `flag ${flag}: a trade below gas plus one cent is not returned`);
+      assert.equal(opp, undefined, `flag ${flag}: a trade with net zero or below is not returned`);
       assert.match(
         lines.join('\n'),
-        /skipping weETH: .*does not cover .* of gas plus .* profit \(needs \$/,
-        `flag ${flag}: the refusal must be loud and name the gas cost plus the profit margin`,
+        /skipping weETH: .*zero or below after .* of gas; a failed attempt must not be sent/,
+        `flag ${flag}: the refusal must be loud and name the zero line after gas`,
       );
       const decision = evaluate(policy, belowFloor, freshState(now), context);
-      assert.equal(decision.allowed, false, `flag ${flag}: the send gate refuses net below the floor`);
+      assert.equal(decision.allowed, false, `flag ${flag}: the send gate refuses net zero or below`);
       assert.equal(decision.rule, 'minProfitOverGasUsd');
       assert.match(
         decision.reason ?? '',
-        /net 1\.00 USD below the profit floor 1\.01 USD \(gas 1\.00 USD \+ minProfitOverGasUsd 0\.01 USD\)/,
+        /net 0\.00 USD is zero or below after gas and swap cost; a failed attempt must not be sent/,
       );
     }
   });
@@ -1402,5 +1406,34 @@ describe('the collateral bonus rule', () => {
     assert.deepEqual(ranked.map((row) => row.symbol), ['high2', 'high', 'low']);
     const keeper = readFileSync(new URL('../src/keeper.ts', import.meta.url), 'utf8');
     assert.ok(keeper.includes('rankByBonus('), 'keeper.ts must rank targets with rankByBonus');
+  });
+
+  it('does not rank a frozen collateral reserve, even with the highest bonus (m321)', async () => {
+    const { client } = fake({
+      healthFactor: 0.5,
+      reserves: [
+        WETH_PRICE_RESERVE,
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 20_000_000_000n },
+        { asset: CBETH, symbol: 'cbETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 1_000n * 10n ** 18n, debt: 0n },
+        // Frozen 10% collateral: cannot be seized reliably, so it must stay out.
+        { asset: WEETH, symbol: 'weETH', decimals: 18, bonusBps: 11_000, priceUsd: 2_000, collateral: 1_000n * 10n ** 18n, debt: 0n, frozen: true },
+      ],
+      poolsByFee: [
+        { fee: 500, pool: P_DEEP, exitHeld: 1_000_000_000_000n },
+        { fee: 3_000, pool: P_DEEP2, exitHeld: 20_000_000_000n },
+      ],
+      vaultHeld: 1_000_000_000_000n,
+    });
+    const reader = marketReader(client, 5_000_000);
+    reader.setPathAllowlist(
+      bonusAllowlist([
+        { tokenIn: CBETH, tokenOut: USDC, fee: 500 },
+        { tokenIn: WEETH, tokenOut: USDC, fee: 3_000 },
+      ]),
+    );
+    const opp = await reader.assess(USER);
+    assert.ok(opp !== undefined);
+    assert.equal(opp.collateralAsset.symbol, 'cbETH', 'a frozen reserve must not be ranked even with a higher bonus');
+    assert.equal(opp.bonusBps, 500);
   });
 });

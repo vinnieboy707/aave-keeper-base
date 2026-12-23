@@ -410,7 +410,7 @@ describe('Solana RPC context and network fee', () => {
 });
 
 describe('Solana scan floor verdict', () => {
-  it('refuses a round-trip route that does not clear the gas plus one cent floor', async () => {
+  it('refuses a round-trip route whose net is zero or below (m321 zero line)', async () => {
     const scan = await scanSolanaQuote({
       env: { SOL_RPC: RPC_URL },
       fetchImpl: fakeFetch({
@@ -426,7 +426,7 @@ describe('Solana scan floor verdict', () => {
     assert.equal(scan.floorCleared, false);
     assert.ok(scan.net !== undefined);
     assert.ok(scan.net.netUsd < 0);
-    assert.ok(scan.floorUsd !== undefined && scan.floorUsd > 0);
+    assert.equal(scan.floorUsd, 0);
     assert.ok(scan.floor !== undefined && scan.floor.ok === false);
     assert.equal(scan.quotes.length, 2);
     assert.ok(scan.quotes[0]?.ok === true);
@@ -435,7 +435,7 @@ describe('Solana scan floor verdict', () => {
     assert.equal(scan.networkFee.totalLamports, '15001');
   });
 
-  it('clears the floor only when a measured route nets at least gas plus one cent', async () => {
+  it('clears the zero line only when a measured route nets above zero after costs', async () => {
     const scan = await scanSolanaQuote({
       env: { SOL_RPC: RPC_URL },
       fetchImpl: fakeFetch({

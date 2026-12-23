@@ -3307,6 +3307,23 @@
       "proof": "Red exit 1 each: higher-bonus collateral (AssertionError: highest bonus that clears costs must win over a higher net), thin pool (AssertionError: thin pool whose price impact eats the bonus must not win), rankByBonus target order (AssertionError: market.ts must export rankByBonus). Green exit 0 each. lint 0, check:stats 0, npm test 0 2521 pass 0 fail 08:39:21-08:41:32 PST, verify 0."
     },
     {
+      "id": "m321-remove-profit-floor-above-zero-and-keep-fro",
+      "title": "m321: remove profit floor above zero and keep frozen collateral out",
+      "state": "done",
+      "opened": "2026-12-23T18:02:33Z",
+      "next": "None; m321 complete and pushed",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T18:07:15Z",
+          "note": "freebuff: Removed the engine profit floor above zero in src/profit-floor.ts and src/policy.ts (minProfitOverGasUsd must be 0), kept every cap, gas, allowance and safety gate, and excluded frozen/inactive collateral from ranking in src/market.ts collateralSides; added red/green guards for both, docs with Chenzo quote and reason, 262 proofs."
+        }
+      ],
+      "closed": "2026-12-23T18:07:15Z",
+      "proof": "m321 done: floor zero line in src/profit-floor.ts profitFloorVerdict, loadPolicy refuses positive margin, frozen reserves filtered in src/market.ts collateralSides; 2521 tests pass, 262 guard proofs, verify exit 0"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

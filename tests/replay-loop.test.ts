@@ -43,7 +43,7 @@ function policy(overrides: Partial<Policy> = {}): Policy {
     maxDebtToCoverUsd: 2500,
     maxDailyRepayUsd: 10_000,
     maxDailyGasUsd: 100,
-    minProfitOverGasUsd: 0.01,
+    minProfitOverGasUsd: 0,
     maxGasPriceGwei: 50,
     maxPriorityFeeGwei: 1.5,
     maxHealthFactor: 1.0,
@@ -226,7 +226,7 @@ test('the loop repeats while profitable with a fresh quote every pass and record
             { ok: true, quote: quote(loop, { netUsd: 1.4, worstCaseGasUsd: 0 }) },
       () => ({ kind: 'success', netUsd: 35, txHash: '0xabc' }),
       {
-        policy: policy({ minProfitOverGasUsd: 0.01 }),
+        policy: policy({ minProfitOverGasUsd: 0 }),
         onAttempt: (attempt) => {
           attempts.push(attempt);
           writeAttempt(
@@ -289,7 +289,7 @@ test('the loop repeats while profitable with a fresh quote every pass and record
 
 test('the loop stops at the policy floor before a send', async () => {
   const { deps, stops, sends, quoteCalls } = makeDeps(
-    () => ({ ok: true, quote: quote(1, { netUsd: 0.5 }) }),
+    () => ({ ok: true, quote: quote(1, { netUsd: 0 }) }),
     () => ({ kind: 'success', netUsd: 1 }),
   );
   const stop = await runReplayLoop(deps);
@@ -303,7 +303,7 @@ test('the loop stops when net profit drops below the 30 bps floor', async () => 
   const { deps, stops, sends } = makeDeps(
     () => ({ ok: true, quote: quote(1, { netUsd: 1.2, worstCaseGasUsd: 0 }) }),
     () => ({ kind: 'success', netUsd: 1 }),
-    { policy: policy({ minProfitOverGasUsd: 0.01 }) },
+    { policy: policy({ minProfitOverGasUsd: 0 }) },
   );
   const stop = await runReplayLoop(deps);
   assert.equal(stop.reason, 'floor_30bps');
@@ -396,7 +396,7 @@ test('a success resets the consecutive revert count so two non-adjacent reverts 
         ? { ok: true, quote: quote(loop) }
         : { ok: true, quote: quote(loop, { netUsd: 1, worstCaseGasUsd: 0 }) },
     () => results[sent++] ?? { kind: 'success', netUsd: 35 },
-    { policy: policy({ minProfitOverGasUsd: 0.01 }) },
+    { policy: policy({ minProfitOverGasUsd: 0 }) },
   );
   const stop = await runReplayLoop(deps);
   assert.equal(sends.length, 4, 'both non-adjacent reverts were retried after a success');

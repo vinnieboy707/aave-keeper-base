@@ -34,7 +34,7 @@ import {
   type FeeBid,
 } from './gas-bid.js';
 import { findPayout, payoutOutcome, verifyPayout } from './payout.js';
-import { DEFAULT_MIN_PROFIT_OVER_GAS_USD, requiredNetProfitUsd } from './profit-floor.js';
+import { requiredNetProfitUsd } from './profit-floor.js';
 import { loadSanctions, sanctionsDigest } from './sanctions.js';
 import {
   armedPathAllowed,
@@ -1455,11 +1455,9 @@ export async function runKeeper(
       const gasUsd8 = toUsd8Int(input.gasUsd);
       const l1FeeUsd8 = toUsd8Int(input.l1FeeUsd);
       const netUsd8 = toUsd8Int(input.netUsd);
-      const marginUsd8 = BigInt(Math.round(DEFAULT_MIN_PROFIT_OVER_GAS_USD * 100_000_000));
-      const floorUsd8 = gasUsd8 + l1FeeUsd8 + marginUsd8;
-      if (netUsd8 < floorUsd8) {
+      if (netUsd8 <= 0n) {
         const fallbackReason =
-          `net USD ${input.netUsd.toFixed(4)} is below the profit floor USD ${(Number(floorUsd8) / 1e8).toFixed(4)} after gas and L1 fee`;
+          `net USD ${input.netUsd.toFixed(4)} is zero or below after gas and L1 fee`;
         fileAttemptLedger({
           id: hash,
           route: routeKey(opp.user, opp.debtAsset.address, opp.collateralAsset.address),

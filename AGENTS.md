@@ -61,19 +61,22 @@ This repo holds a money path and keeper code. The long form of each rule is in
   fill counts, and the tables are named, not guessed.
 - **R4 measured-edge** applies to a route, a probe size or a fee line.
 - **R7 profit-and-positions** applies to a profit, a PnL total or a break-even.
-- **The dollar profit floor (m122, Chenzo, 2026-12-17 22:29 PT).** Operator
-  assumption dated 2026-12-17 22:29 PT; no source URL or stored message exists,
-  so no link is cited (checked 2026-12-21). "Sety floor as low
-  as possible just to cover gas and make 1 cent". The keeper floor is a true
-  dollar floor: net after gas must be at least gas cost + `minProfitOverGasUsd`,
-  which defaults to 0.01 USD in `policy.json` (env override
-  `MIN_PROFIT_OVER_GAS_USD`). `src/profit-floor.ts` is the one formula used by
-  policy, sizing, fee bid, tip share, bundle, payout and replay. The contract
-  floor target is `setMinProfitBps(1)` (1 bps), the lowest non-zero value; 0
-  disables the on-chain positive-profit check. The owner-only script is
-  `CHAIN_ID=1 npm run set:min-profit-bps -- --confirm`; it refuses any sender
-  that is not the cold owner, requires chain 1, checks the contract checksum and
-  prints the plan first. No owner send has been made.
+- **The profit floor above zero is removed (m321, Chenzo, 2026-12-23).**
+  Chenzo: "he does not want a profit floor, and he wants the bonus as high as
+  possible". Reason: the extra dollar floor above zero refused trades that
+  already cleared every cost, and his rule is that an attempt with net zero or
+  below is a failed attempt. `minProfitOverGasUsd` in `policy.json` must be `0`
+  (env override `MIN_PROFIT_OVER_GAS_USD` only `0` or unset; a positive value is
+  refused at policy load and by `minProfitUnits`). `src/profit-floor.ts` is the
+  one formula used by policy, sizing, fee bid, tip share, bundle, payout and
+  replay: net after gas and swap cost must be above zero; zero or below is
+  refused with rule `minProfitOverGasUsd`. Every cap, gas check, allowance check
+  and safety gate stays. This supersedes the earlier m122 instruction (m122, Chenzo, 2026-12-17 22:29 PT): "Sety floor as low as possible just to cover gas and make 1 cent". That earlier rule was an Operator
+  assumption dated 2026-12-17 22:29 PT; no source URL or stored message exists. The contract floor target is `setMinProfitBps(1)` (1 bps),
+  the lowest non-zero value; 0 disables the on-chain positive-profit check. The
+  owner-only script is `CHAIN_ID=1 npm run set:min-profit-bps -- --confirm`; it
+  refuses any sender that is not the cold owner, requires chain 1, checks the
+  contract checksum and prints the plan first. No owner send has been made.
 - **Owner-call spend ceiling (m244b, Chenzo, 2026-12-21).** `OWNER_GAS_CEILING_USD`,
   default `1.00` USD (DERIVED), is the one named spend ceiling for each owner
   call; a call whose estimated gas cost in USD is above it is refused, and a

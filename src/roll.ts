@@ -21,7 +21,6 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { dirname } from 'node:path';
 import { log } from './logger.js';
 import { AUDIT_PATH } from './policy.js';
-import { DEFAULT_MIN_PROFIT_OVER_GAS_USD } from './profit-floor.js';
 
 export const ROLL_EVERY = 100;
 export const ROLL_STATE_PATH = process.env.ROLL_STATE_FILE ?? 'state/roll.json';
@@ -499,19 +498,18 @@ export interface AttemptFeeLedgerRow {
 /**
  * Builds one public.fee_ledger row for any attempt, profitable or not.
  *
- * The floor is the repo rule: net USD after all costs must be at least gas plus
- * L1 plus DEFAULT_MIN_PROFIT_OVER_GAS_USD. A below-floor attempt is FAILED and
- * must carry a non-empty reason; a clearing attempt is SUCCESS and marked
- * profitable. detail.profitable and detail.outcome tell the two apart.
+ * The floor is the zero line (m321): net USD after all costs must be above
+ * zero. An attempt at zero or below is FAILED and must carry a non-empty
+ * reason; a clearing attempt is SUCCESS and marked profitable.
  */
 export function buildPublicAttemptFeeLedgerRow(
   input: AttemptFeeLedgerInput,
   chain = 'base',
 ): AttemptFeeLedgerRow | undefined {
   const l1FeeUsd = input.l1FeeUsd ?? 0n;
-  const marginUsd = BigInt(Math.round(DEFAULT_MIN_PROFIT_OVER_GAS_USD * 100_000_000));
-  const floorUsd = input.gasUsd + l1FeeUsd + marginUsd;
-  const profitable = input.netUsd >= floorUsd;
+  // m321: the floor above the zero line is removed; net zero or below is FAILED.
+  const floorUsd = 0n;
+  const profitable = input.netUsd > 0n;
   const reason = input.reason?.trim() ?? '';
   if (!profitable && reason === '') return undefined;
   const amount = usd8Text(input.netUsd);
