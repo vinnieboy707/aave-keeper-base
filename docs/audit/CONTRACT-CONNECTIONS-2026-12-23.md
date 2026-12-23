@@ -10,7 +10,7 @@ was run.**
 ## 1. Base and chain read
 
 - Branch `freebuff/e28858df085837b27b42784e`; base head after fetch and pull:
-  base `1a87839`; the working-step and proof commit hashes are in the m308 handoff entry and `OPEN-WORK.json`.
+  base `1a87839`, rebased on remote head `9d5d7e5`; commits `09b89ad` (audit, guards, report) and `248f63a` (five-rule stats gate alignment); the final counts commit hash is in the m308 handoff entry and `OPEN-WORK.json`.
 - Chain read script: `scripts/contract-connections-read.mjs` (read-only, paced,
   pinned block, exit 1 on a failed read or unexpected selector).
 - Evidence: `data/contract-connections-2026-12-23.json`.
@@ -240,9 +240,9 @@ Command outputs are the real runs; logs are in `/tmp/m308-*.log`.
 | Mainnet lender fork | `FORK_RPC_URL=https://ethereum-rpc.publicnode.com forge test --match-contract LenderConformanceMainnetForkTest` | 0 | **19 passed, 0 failed, 0 skipped** in 9.58 s; real mainnet loans per lender (`/tmp/m308-fork-lenders.log`) |
 | Mainnet fork rehearsal | `MAINNET_FORK_RPC_URL=https://ethereum-rpc.publicnode.com npm run fork:mainnet` | 0 | `rehearsal PASSED` at fork block 26,692,048: live 7,678-byte contract reads owner/operator/paused/minProfitBps 10 as recorded; 97 watchlist accounts read, 0 below 1.00, 0 FAILED; real liquidation net 6.903966992974337005 WETH ($10,525.54); all three send-gate refusals held. One historical `eth_getLogs` read of `PathAllowedChanged` is recorded **FAILED** (archive 403 from the public RPC); the path reads below it decided. (`/tmp/m308-fork-mainnet.log`) |
 | Lint | `npm run lint` | 0 | `lint:eslint` (0 warnings), `typecheck` (all three tsconfigs), `check:config`, `check:strict`, `check:docs` (107 documents) |
-| Stats gate | `npm run check:stats` | 0 | 4 rules, 0 failed: 12 figures; unit 2401==2401 declared, 216==216 files; 2 address records; provenance 31,765 addresses in 142 files |
-| npm test | `npm test` | PENDING_TEST | PENDING_TEST_TEXT |
-| npm run verify | `npm run verify` | PENDING_VERIFY | PENDING_VERIFY_TEXT |
+| Stats gate | `npm run check:stats` | 0 | **5 rules, 0 failed**: 12 figures; unit 2484==2484 declared, 216==216 files; brain 127==127, relay 15==15, contracts 181==181, audit 18==18; 2 address records; provenance 31,765 addresses in 142 files; criticality declares 2484 tests, 216 files |
+| npm test | `npm test` | 0 | **2484 tests, 307 suites, 2484 pass, 0 fail, 0 cancelled, 0 skipped, 0 todo**, duration 115.3 s (`/tmp/m308-npm-test.log`) |
+| npm run verify | `npm run verify` | 0 | Full chain exit 0: lint PASS; typecheck PASS; `npm test` inside verify **2484 tests, 307 suites, 2484 pass, 0 fail, 0 skipped**; forge product **115 passed, 0 failed, 34 skipped (149 total, 17 suites)**; forge audit **133 passed, 0 failed, 34 skipped (167 total, 18 suites)**; `stats OK: 5 rules, 0 failed`; docs 107, spec, criticality 620 entries, layout, strict (274 src+scripts, 218 test files), chains 3 chains all pass (`/tmp/m308-verify.log`) |
 
 Mainnet fork: `FORK_RPC_URL=https://ethereum-rpc.publicnode.com` for the forge
 fork suites and `MAINNET_FORK_RPC_URL=https://ethereum-rpc.publicnode.com npm run test:fork`
@@ -320,7 +320,7 @@ new audit doc is added without a row in this table.
 | `docs/audit/m237-m223-m234-reconcile-2026-12-20.md` | Dated record; scanned for open rows (none); no code change needed |
 | `docs/audit/m238-live-keeper-diag-2026-12-20.md` | Dated record; scanned for open rows (none); no code change needed |
 | `docs/audit/m240-proactive-rpc-failover-2026-12-20.md` | Dated record; scanned for open rows (none); no code change needed |
-| `docs/audit/m254-check-stats-gate-2026-12-22.md` | Superseded banner added (4 rules, provenance, 31,742 addresses); guarded |
+| `docs/audit/m254-check-stats-gate-2026-12-22.md` | Superseded banner added (5 rules incl. criticality, provenance, 31,765 addresses, true unit count 2,484 in 216 files); guarded |
 | `docs/audit/m258-check-stats-audit-2026-12-22.md` | Mainnet code-hash record added; address rule checks Base pin and chain-1 flashLiquidator pin |
 | `docs/audit/m265-address-list-2026-12-22.md` | Provenance extended to 31,765 addresses (23 new chain-read entries) |
 | `docs/audit/mainnet-readiness-2026-12-21.md` | Live mainnet connections re-read at block 26,691,911 and matched; no deploy |
