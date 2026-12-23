@@ -3703,6 +3703,28 @@
         "at": "2026-12-23T08:16:47Z",
         "expires": "2026-12-23T12:16:47Z"
       }
+    },
+    {
+      "id": "m308-audit-contracts-and-connections-guard-open-",
+      "title": "m308: audit contracts and connections, guard open faults, run full suite, give phone deploy line",
+      "state": "open",
+      "opened": "2026-12-23T08:17:24Z",
+      "next": "Read every contract and audit doc; read chain values; add connection tests; prove open-fault guards red then green; run forge, lint, npm test and verify",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T08:17:44Z",
+          "note": "freebuff: Claimed m308 contract audit, connection guard tests and full suite task"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-23T08:17:44Z",
+        "expires": "2026-12-23T12:17:44Z"
+      }
     }
   ]
 }
