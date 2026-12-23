@@ -5317,6 +5317,12 @@
       "tier": 4,
       "kind": "reference",
       "role": "Webhook routing table data"
+    },
+    {
+      "path": "data/discovery/aave-history-borrowers-2026-12-23.txt.gz",
+      "tier": 4,
+      "kind": "reference",
+      "role": "Compressed borrower list from history scan"
     }
   ]
 }

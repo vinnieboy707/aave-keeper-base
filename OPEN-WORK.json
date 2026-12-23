@@ -3411,6 +3411,10 @@
         {
           "at": "2026-12-23T22:46:39Z",
           "note": "freebuff: m326: added active-listening gate, webhook routing table, executor verify doc, CITED.md, findings report; wired checks; updated stats/criticality"
+        },
+        {
+          "at": "2026-12-23T22:49:29Z",
+          "note": "freebuff: m326: rebase fixes, sync criticality/layout/integrity, update stats head"
         }
       ],
       "closed": "2026-12-23T22:46:39Z",
