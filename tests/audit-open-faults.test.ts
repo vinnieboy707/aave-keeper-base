@@ -125,12 +125,12 @@ test('audit open fault: check:stats carries a live mainnet code-hash record', ()
 test('audit open fault: the m254 check:stats record is marked superseded', () => {
   const doc = text('docs/audit/m254-check-stats-gate-2026-12-22.md');
   assert.match(doc, /^# m254 check:stats gate record\n\n> \*\*Superseded record \(m308, 2026-12-23\)\.\*\*/, 'm254 must open with the superseded banner');
-  assert.match(doc, /check:stats`? now runs 4 rules/, 'the banner must say check:stats now runs 4 rules');
+  assert.match(doc, /check:stats`? now runs 5 rules/, 'the banner must say check:stats now runs 5 rules');
   assert.match(doc, /provenance rule covers every address in `docs\/` and `data\/`/, 'the banner must name the provenance rule');
-  assert.match(doc, /m265: 31,742 addresses/, 'the banner must name the m265 supersession');
+  assert.match(doc, /m265: 31,765 addresses/, 'the banner must name the m265 supersession and current count');
   const run = spawnSync(process.execPath, ['scripts/check-stats.mjs'], { cwd: ROOT, encoding: 'utf8' });
   assert.equal(run.status, 0);
-  assert.match(run.stdout, /stats OK: 4 rules, 0 failed/, 'the live gate must still run 4 rules');
+  assert.match(run.stdout, /stats OK: 5 rules, 0 failed/, 'the live gate must still run 5 rules');
 });
 
 test('audit open fault: maker-sky S11 read times carry a confirmation note', () => {
