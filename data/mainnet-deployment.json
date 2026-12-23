@@ -1,0 +1,12 @@
+{
+  "chainId": 1,
+  "contract": "0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa",
+  "codeHash": "0xd27317611a102d5648e88f5ec59dbea449801357da64578054a886452adcda47",
+  "codeBytes": 7678,
+  "readBlock": 26691911,
+  "readAt": "2026-12-23T08:31:31.950Z",
+  "readAtPt": "2026-12-23 00:31:31 PST",
+  "rpcHost": "ethereum-rpc.publicnode.com",
+  "note": "Ethereum mainnet FlashLiquidator live contract record (m308). codeHash is keccak256 of eth_getCode(0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa) at block 26691911 on ethereum-rpc.publicnode.com, read 2026-12-23T08:31:31.950Z (2026-12-23 00:31:31 PST): 7678 bytes. The full connection read is data/contract-connections-2026-12-23.json. The F1-F4 fixed source contracts/FlashLiquidator.sol is 19,763 runtime bytes and is not deployed; its bytecode differs from this live code.",
+  "source": "data/contract-connections-2026-12-23.json"
+}

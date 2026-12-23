@@ -3749,21 +3749,25 @@
       "title": "m308: audit contracts and connections, guard open faults, run full suite, give phone deploy line",
       "state": "open",
       "opened": "2026-12-23T08:17:24Z",
-      "next": "Read every contract and audit doc; read chain values; add connection tests; prove open-fault guards red then green; run forge, lint, npm test and verify",
+      "next": "Paste real npm test and npm run verify counts into the report and CHANGELOG, close m308 with --done, read the remote head and give Chenzo the one-line PHONE (Termux) deploy command",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-23T08:17:44Z",
           "note": "freebuff: Claimed m308 contract audit, connection guard tests and full suite task"
+        },
+        {
+          "at": "2026-12-23T09:05:05Z",
+          "note": "freebuff: Audited FlashLiquidator.sol (F1-F4 fixed) and the live mainnet contract 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa; added read-only chain audit script scripts/contract-connections-read.mjs (209 reads at block 26,691,911, read 2026-12-23 00:31:31 PST, 0 failed reads); added 39 guards in tests/contract-connections.test.ts (23) and tests/audit-open-faults.test.ts (16), each proven red then green; fixed 5 open UNGUARDED-FAULTS items; wrote report docs/audit/CONTRACT-CONNECTIONS-2026-12-23.md; no transaction sent; deploy not run."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-23T08:17:44Z",
-        "expires": "2026-12-23T12:17:44Z"
+        "at": "2026-12-23T09:05:05Z",
+        "expires": "2026-12-23T13:05:05Z"
       }
     }
   ]

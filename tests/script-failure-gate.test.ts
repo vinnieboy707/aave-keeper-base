@@ -137,6 +137,7 @@ const SKIPPED: Readonly<Record<string, string>> = {
   'solana-scan.ts': 'needs Solana network RPC reads',
   'solomon.mjs': 'needs Supabase/network error-log reads and writes',
   'status.ts': 'needs network RPC reads and a key',
+  'contract-connections-read.mjs': 'needs network RPC reads and writes data/contract-connections-<date>.json',
   'stop-old-keeper.mjs': 'stops processes (mutating)',
   'supabase-sync.ts': 'Supabase write',
   'sweep.ts': 'money path: signs and sends a token sweep',

@@ -1,5 +1,11 @@
 # m254 check:stats gate record
 
+> **Superseded record (m308, 2026-12-23).** This is the dated m254 snapshot.
+> `check:stats` now runs 4 rules (figures, tests, addresses, provenance) and the
+> provenance rule covers every address in `docs/` and `data/` at a named block
+> (m265: 31,742 addresses). The three-rule and one-address lines below are
+> history, not the current gate.
+
 Task m254 adds a real `check:stats` gate to `aave-keeper-base` and wires it into
 `npm run verify`. It follows the m250 clean-clone run, which found the repo had
 no `check:stats` script.

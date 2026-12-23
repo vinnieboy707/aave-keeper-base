@@ -173,7 +173,8 @@
     "arb:scan": "tsx scripts/arbitrage-scan.ts",
     "sol:scan": "tsx scripts/solana-scan.ts",
     "eyes:scan": "tsx scripts/eyes-scan.ts",
-    "gap:watch": "tsx scripts/gap-watch.ts"
+    "gap:watch": "tsx scripts/gap-watch.ts",
+    "audit:connections": "node scripts/contract-connections-read.mjs"
   },
   "dependencies": {
     "pg": "^8.23.1",

@@ -54,6 +54,7 @@ const ROOT = process.cwd();
 const BASELINE = 'data/stats.json';
 const CONFIG = 'src/config.ts';
 const CRITICALITY = 'criticality.json';
+const CHAINS = 'src/chains.ts';
 const PROVENANCE = 'data/address-provenance.json';
 const PROVENANCE_SCOPE = ['docs', 'data'];
 const ADDRESS_RE = /0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/g;
@@ -485,15 +486,28 @@ function checkAddresses(baseline) {
       fail(`addresses: ${CONFIG} is missing, so the live contract pin cannot be checked`);
       continue;
     }
-    const config = readFileSync(join(ROOT, CONFIG), 'utf8');
-    const pin = /export const LIVE_FLASH_LIQUIDATOR[^;\n]*?(0x[0-9a-fA-F]{40})/.exec(config);
-    if (pin === null) {
-      fail(`addresses: ${CONFIG} has no LIVE_FLASH_LIQUIDATOR address`);
-    } else if ((pin[1] ?? '').toLowerCase() !== String(entry.address ?? '').toLowerCase()) {
-      fail(`addresses: "${id}" address ${entry.address} does not match ${CONFIG} (${pin[1]})`);
+    if (entry.chain_id === 8453) {
+      const config = readFileSync(join(ROOT, CONFIG), 'utf8');
+      const pin = /export const LIVE_FLASH_LIQUIDATOR[^;\n]*?(0x[0-9a-fA-F]{40})/.exec(config);
+      if (pin === null) {
+        fail(`addresses: ${CONFIG} has no LIVE_FLASH_LIQUIDATOR address`);
+      } else if ((pin[1] ?? '').toLowerCase() !== String(entry.address ?? '').toLowerCase()) {
+        fail(`addresses: "${id}" address ${entry.address} does not match ${CONFIG} (${pin[1]})`);
+      }
+    } else {
+      if (!existsSync(join(ROOT, CHAINS))) {
+        fail(`addresses: ${CHAINS} is missing, so the chain-${entry.chain_id} contract pin cannot be checked`);
+        continue;
+      }
+      const chains = readFileSync(join(ROOT, CHAINS), 'utf8');
+      const pin = new RegExp(`flashLiquidator:\\s*'(0x[0-9a-fA-F]{40})'`, 'g');
+      const pins = [...chains.matchAll(pin)].map((match) => (match[1] ?? '').toLowerCase());
+      if (!pins.includes(String(entry.address ?? '').toLowerCase())) {
+        fail(`addresses: "${id}" address ${entry.address} does not match any flashLiquidator entry in ${CHAINS}`);
+      }
     }
   }
-  return `${addresses.length} address record(s) keep chain id, block, read time and code hash and match ${CONFIG}`;
+  return `${addresses.length} address record(s) keep chain id, block, read time and code hash and match ${CONFIG} or ${CHAINS}`;
 }
 
 const RULES = [

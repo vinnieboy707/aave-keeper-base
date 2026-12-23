@@ -430,11 +430,10 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds twelve stored figures with value, n, window, source pointer and bound (eight gas/fee figures plus the four m264 arbitrage live quote nets); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,446 tests in 214 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; one contract address record with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds twelve stored figures with value, n, window, source pointer and bound (eight gas/fee figures plus the four m264 arbitrage live quote nets); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,485 tests in 216 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2446,
-        "unit_files": 214
-      },
+        "unit_tests": 2484,
+        "unit_files": 216      },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
     {
@@ -5070,6 +5069,45 @@
         "scripts/liquidation-scout.mjs",
         "scripts/competition.mjs"
       ]
+    },
+    {
+      "path": "scripts/contract-connections-read.mjs",
+      "tier": 3,
+      "kind": "guard",
+      "role": "Read-only, paced chain audit script (npm run audit:connections) for every FlashLiquidator connection at a pinned block: eth_getCode for the live contract, owner, operator, Pool, provider, oracle, data provider, vault, router, tokens and 18 providers; view calls for owner/operator/paused/minProfitBps/pool/vault/router/oracle, allowances, oracle prices, reserve data, token metadata and protocol getters; bytecode selector presence; code reads for every address returned by a view; writes data/contract-connections-<date>.json with per-read block, block hash, readAtUtc and readAtPt; exits 1 on a failed read, unexpected selector or non-zero backoff count."
+    },
+    {
+      "path": "tests/contract-connections.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "23 connection guards: chain id, pinned block and PT read time with no failed read, live FlashLiquidator address/code/owner/operator/getters, Aave Pool and provider, oracle and data provider, Balancer V2 Vault, SwapRouter02 and V3 pool, tokens, all 18 provider ids, Morpho/V4/Balancer V3, the other nine families, zero live allowances, selector/signature pins, approval set and revoke order, provider id and puller tables, F1-F4 source pins and the live-vs-fixed bytecode gap. A wrong address, wrong signature, wrong chain id or missing approval fails.",
+      "pins": [
+        "src/chains.ts",
+        "contracts/FlashLiquidator.sol"
+      ]
+    },
+    {
+      "path": "tests/audit-open-faults.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "16 guards for the 5 open rows of UNGUARDED-FAULTS, the 2 closed rows, the global missing-audit-path rule, one guard per open AUDIT-RESOLUTION row (M-1, M-2, M-3, L-3, I-1..I-4, P-A, P-D, F2, F3, F4, F5, F6, F7, V2-GAP), and an audit-doc coverage guard requiring a status row in the m308 report for every audit doc.",
+      "pins": [
+        "src/min-profit-bps.ts",
+        "src/prepared.ts",
+        "contracts/FlashLiquidator.sol"
+      ]
+    },
+    {
+      "path": "data/contract-connections-2026-12-23.json",
+      "tier": 3,
+      "kind": "data",
+      "role": "Pinned chain evidence for m308: 209 reads at Ethereum block 26,691,911 (hash 0x99b519bccc3d59232efb72fc152f795a29fd89252cba853cd250783201176d3b), read 2026-12-23 00:31:31 PST from ethereum-rpc.publicnode.com, 0 backoffs, 0 failed reads, 0 unexpected selectors; each read carries value, role, block, block hash, readAtUtc and readAtPt."
+    },
+    {
+      "path": "data/mainnet-deployment.json",
+      "tier": 3,
+      "kind": "data",
+      "role": "Live mainnet FlashLiquidator record: chain 1, contract 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa, 7,678 code bytes, runtime hash 0xd27317611a102d5648e88f5ec59dbea449801357da64578054a886452adcda47, block 26,691,911, read 2026-12-23T08:31:31.950Z (2026-12-23 00:31:31 PST); the fixed F1-F4 source is 19,763 bytes and not deployed."
     }
   ]
 }

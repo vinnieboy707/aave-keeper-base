@@ -247,7 +247,7 @@ test('the stats gate passes on this repository', () => {
   assert.match(output, /relay \d+==\d+ declared, \d+==\d+ files/);
   assert.match(output, /contracts \d+==\d+ declared, \d+==\d+ files/);
   assert.match(output, /audit \d+==\d+ declared, \d+==\d+ files/);
-  assert.match(output, /PASS addresses: 1 address record\(s\)/);
+  assert.match(output, /PASS addresses: 2 address record\(s\)/);
   assert.match(output, /PASS provenance: \d+ addresses in \d+ files keep a chain read/);
 });
 

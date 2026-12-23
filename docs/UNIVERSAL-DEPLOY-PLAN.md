@@ -74,13 +74,13 @@ true`.
 
 | Constructor argument | Ethereum mainnet (1) | Base (8453) | Arbitrum One (42161) |
 | --- | --- | --- | --- |
-| `owner` | `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` | same | same |
-| `operator` | `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` | same | same |
-| `vault` (Balancer V2) | `0xBA12222222228d8Ba445958a75a0704d566BF2C8` | same | same |
-| `pool` (Aave V3) | `0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2` | `0xA238Dd80C259a72e81d7e4664a9801593F98d1c5` | `0x794a61358D6845594F94dc1DB02A252b5b4814aD` |
-| `router` (SwapRouter02) | `0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45` | `0x2626664c2603336E57B271c5C0b26F421741e481` | `0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45` |
-| `oracle` (Aave oracle) | `0x54586bE62E3c3580375aE3723C145253060Ca0C2` | `0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156` | `0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7` |
-| `minProfitBps` | 10 (live read at block 26,678,256, 2026-12-21; owner target 1 bps) | 10 (Base v4 live read at block 73,298,514, 2026-12-21; owner target 1 bps) | 10 copied from chain 1/spec, **UNREAD** until the universal deploy (the live RouteExecutor has no getter; owner target 1 bps) |
+| `owner_` | `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` | same | same |
+| `operator_` | `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` | same | same |
+| `vault_` (Balancer V2) | `0xBA12222222228d8Ba445958a75a0704d566BF2C8` | same | same |
+| `pool_` (Aave V3) | `0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2` | `0xA238Dd80C259a72e81d7e4664a9801593F98d1c5` | `0x794a61358D6845594F94dc1DB02A252b5b4814aD` |
+| `router_` (SwapRouter02) | `0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45` | `0x2626664c2603336E57B271c5C0b26F421741e481` | `0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45` |
+| `oracle_` (Aave oracle) | `0x54586bE62E3c3580375aE3723C145253060Ca0C2` | `0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156` | `0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7` |
+| `minProfitBps_` | 10 (live read at block 26,678,256, 2026-12-21; owner target 1 bps) | 10 (Base v4 live read at block 73,298,514, 2026-12-21; owner target 1 bps) | 10 copied from chain 1/spec, **UNREAD** until the universal deploy (the live RouteExecutor has no getter; owner target 1 bps) |
 
 Encoded initcode: 45,266 bytes (45,042 B creation code plus the ABI-encoded
 constructor arguments for Base). Before sending: re-run the chain reads for the

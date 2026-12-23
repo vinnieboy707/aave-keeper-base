@@ -144,6 +144,7 @@ contract UniversalExecutor {
     );
     event LenderSet(uint8 indexed provider, address indexed lender, uint16 feeBps);
     event CallSet(address indexed target, bytes4 indexed selector, bool allowed);
+    event ActiveProviderChanged(address indexed provider);
     event OperatorChanged(address indexed operator);
     event PausedChanged(bool paused);
     event Rescued(address indexed token, address indexed to, uint256 amount);
@@ -208,7 +209,10 @@ contract UniversalExecutor {
     address private _activeProvider;
 
     constructor(address owner_, address operator_, address aavePool_, address router_, address oracle_, uint256 bps) {
-        if (owner_ == address(0) || aavePool_ == address(0) || router_ == address(0) || oracle_ == address(0)) {
+        if (
+            owner_ == address(0) || operator_ == address(0) || aavePool_ == address(0) || router_ == address(0)
+                || oracle_ == address(0)
+        ) {
             revert ZeroAddress();
         }
         if (operator_ == owner_) revert BadRoles();
@@ -233,6 +237,7 @@ contract UniversalExecutor {
     }
 
     function setOperator(address operator_) external onlyOwner {
+        if (operator_ == address(0)) revert ZeroAddress();
         operator = operator_;
         emit OperatorChanged(operator_);
     }
@@ -272,25 +277,33 @@ contract UniversalExecutor {
 
     function rescueToken(address token, address to, uint256 amount) external onlyOwner {
         if (token == address(0) || to == address(0)) revert ZeroAddress();
-        _transfer(token, to, amount);
         emit Rescued(token, to, amount);
+        _transfer(token, to, amount);
     }
 
     /// @notice Picks the cheapest registered lender that holds enough of asset.
     /// @return best provider id, 0 when no registered lender can fill the loan.
     function chooseLender(address asset, uint256 amount) public view returns (uint8 best, uint256 bestFee) {
-        best = 0;
-        bestFee = type(uint256).max;
-        for (uint8 p = PROVIDER_AAVE; p <= PROVIDER_DSS_FLASH; p++) {
-            if (p == PROVIDER_SOLO) continue;
+        return _chooseLender(asset, amount, PROVIDER_AAVE, 0, type(uint256).max);
+    }
+
+    function _chooseLender(address asset, uint256 amount, uint8 p, uint8 best, uint256 bestFee)
+        private
+        view
+        returns (uint8, uint256)
+    {
+        if (p > PROVIDER_DSS_FLASH) return (best, bestFee);
+        if (p != PROVIDER_SOLO) {
             address lender = lenders[p];
-            if (lender == address(0) || lender.code.length == 0) continue;
-            uint256 fee = lenderFeeBps[p];
-            if (fee >= bestFee) continue;
-            if (_available(p, lender, asset) < amount) continue;
-            best = p;
-            bestFee = fee;
+            if (lender != address(0) && lender.code.length > 0) {
+                uint256 fee = lenderFeeBps[p];
+                if (fee < bestFee && _available(p, lender, asset) >= amount) {
+                    best = p;
+                    bestFee = fee;
+                }
+            }
         }
+        return _chooseLender(asset, amount, p + 1, best, bestFee);
     }
 
     function _available(uint8 provider, address lender, address asset) private view returns (uint256) {
@@ -305,7 +318,7 @@ contract UniversalExecutor {
     /// @notice The one entry call. A plan runs wholly in this transaction.
     function executePlan(Plan calldata input) external onlyKeeper {
         if (paused) revert Paused();
-        if (block.timestamp > input.deadline) revert DeadlineExpired();
+        if (_now() > input.deadline) revert DeadlineExpired();
         if (input.amount == 0) revert BadRoute();
         if (input.legs.length > MAX_LEGS) revert BadLegs(input.legs.length);
 
@@ -330,6 +343,7 @@ contract UniversalExecutor {
         bytes memory data = abi.encode(plan);
         pending = keccak256(data);
         _activeProvider = lender;
+        emit ActiveProviderChanged(lender);
 
         if (plan.provider == PROVIDER_AAVE) {
             IAavePoolU(lender).flashLoanSimple(address(this), plan.asset, plan.amount, data, 0);
@@ -347,7 +361,7 @@ contract UniversalExecutor {
         } else if (plan.provider == PROVIDER_EULER) {
             IEulerU(lender).flashLoan(plan.amount, data);
         } else if (plan.provider == PROVIDER_COMPOUND || plan.provider == PROVIDER_EQUALIZER) {
-            IERC3156U(lender).flashLoan(address(this), plan.asset, plan.amount, data);
+            if (!IERC3156U(lender).flashLoan(address(this), plan.asset, plan.amount, data)) revert BadRoute();
         } else if (plan.provider == PROVIDER_SPARK) {
             address[] memory assets = new address[](1);
             assets[0] = plan.asset;
@@ -360,14 +374,14 @@ contract UniversalExecutor {
             (uint256 a0, uint256 a1) = _side(lender, plan.asset, plan.amount);
             IV2PairU(lender).swap(a0, a1, address(this), data);
         } else if (plan.provider == PROVIDER_DSS_FLASH) {
-            IERC3156U(lender).flashLoan(address(this), plan.asset, plan.amount, data);
+            if (!IERC3156U(lender).flashLoan(address(this), plan.asset, plan.amount, data)) revert BadRoute();
         } else {
             revert UnsupportedProvider(plan.provider);
         }
 
-        if (_pulls(plan.provider)) _approve(plan.asset, lender, 0);
         pending = bytes32(0);
         _activeProvider = address(0);
+        if (_pulls(plan.provider)) _approve(plan.asset, lender, 0);
     }
 
     // --- Provider callbacks: one per lender signature -------------------------
@@ -493,31 +507,38 @@ contract UniversalExecutor {
 
     function _runLegs(Plan memory plan, uint256 current) private returns (uint256) {
         address cursor = plan.liq.active ? plan.liq.collateral : plan.asset;
-        for (uint256 i = 0; i < plan.legs.length; i++) {
-            Leg memory leg = plan.legs[i];
-            if (leg.tokenIn != cursor) revert BadLegs(i);
-            _call(router, IRouterU.multicall.selector);
-            uint256 before = IERC20U(leg.tokenOut).balanceOf(address(this));
-            _approve(leg.tokenIn, router, current);
-            bytes[] memory calls = new bytes[](1);
-            calls[0] = abi.encodeCall(
-                IRouterU.exactInput,
-                (IRouterU.ExactInputParams({
-                    path: abi.encodePacked(leg.tokenIn, leg.fee, leg.tokenOut),
-                    recipient: address(this),
-                    amountIn: current,
-                    amountOutMinimum: 0
-                }))
-            );
-            IRouterU(router).multicall(plan.deadline, calls);
-            _approve(leg.tokenIn, router, 0);
-            uint256 afterBal = IERC20U(leg.tokenOut).balanceOf(address(this));
-            if (afterBal <= before) revert BadLegs(i);
-            current = afterBal - before;
-            cursor = leg.tokenOut;
+        return _runLegFrom(plan, 0, current, cursor);
+    }
+
+    function _runLegFrom(Plan memory plan, uint256 index, uint256 current, address cursor)
+        private
+        returns (uint256)
+    {
+        if (index == plan.legs.length) {
+            if (cursor != plan.asset) revert BadRoute();
+            return current;
         }
-        if (cursor != plan.asset) revert BadRoute();
-        return current;
+        Leg memory leg = plan.legs[index];
+        if (leg.tokenIn != cursor) revert BadLegs(index);
+        _call(router, IRouterU.multicall.selector);
+        uint256 before = IERC20U(leg.tokenOut).balanceOf(address(this));
+        _approve(leg.tokenIn, router, current);
+        bytes[] memory calls = new bytes[](1);
+        calls[0] = abi.encodeCall(
+            IRouterU.exactInput,
+            (IRouterU.ExactInputParams({
+                path: abi.encodePacked(leg.tokenIn, leg.fee, leg.tokenOut),
+                recipient: address(this),
+                amountIn: current,
+                amountOutMinimum: 0
+            }))
+        );
+        bytes[] memory results = IRouterU(router).multicall(plan.deadline, calls);
+        if (results.length != 1) revert BadRoute();
+        _approve(leg.tokenIn, router, 0);
+        uint256 afterBal = IERC20U(leg.tokenOut).balanceOf(address(this));
+        if (afterBal <= before) revert BadLegs(index);
+        return _runLegFrom(plan, index + 1, afterBal - before, leg.tokenOut);
     }
 
     function _floor(Plan memory plan) private view returns (uint256) {
@@ -533,11 +554,27 @@ contract UniversalExecutor {
         uint256 owed = borrowed + fee;
         if (available < owed) revert NotProfitable(available, owed);
         address lender = _activeProvider;
+        uint256 profit = available - owed;
+        UniversalExecutor(address(this)).emitPlanExecuted(
+            plan.provider, plan.asset, borrowed, fee, returned, profit, plan.liq.active
+        );
         if (_pulls(plan.provider)) _approve(plan.asset, lender, owed);
         else _transfer(plan.asset, lender, owed);
-        uint256 profit = available - owed;
         if (profit > 0) _transfer(plan.asset, owner, profit);
-        emit PlanExecuted(plan.provider, plan.asset, borrowed, fee, returned, profit, plan.liq.active);
+    }
+
+    /// @notice Emits the public `PlanExecuted` log. Called only by this contract.
+    function emitPlanExecuted(
+        uint8 provider,
+        address asset,
+        uint256 borrowed,
+        uint256 fee,
+        uint256 returned,
+        uint256 profit,
+        bool liquidated
+    ) external {
+        if (msg.sender != address(this)) revert NotProvider(msg.sender);
+        emit PlanExecuted(provider, asset, borrowed, fee, returned, profit, liquidated);
     }
 
     function _validate(Plan memory plan) private view {
@@ -550,16 +587,25 @@ contract UniversalExecutor {
                 revert CallNotAllowed(aavePool, IAavePoolU.liquidationCall.selector);
             }
         }
-        for (uint256 i = 0; i < plan.legs.length; i++) {
-            Leg memory leg = plan.legs[i];
-            if (leg.tokenIn != cursor || leg.tokenIn == leg.tokenOut) revert BadLegs(i);
-            if (leg.fee != 100 && leg.fee != 500 && leg.fee != 3000 && leg.fee != 10000) revert BadLegs(i);
-            cursor = leg.tokenOut;
-        }
-        if (cursor != plan.asset) revert BadRoute();
+        address end = _validateLegs(plan, 0, cursor);
+        if (end != plan.asset) revert BadRoute();
         if (plan.legs.length == 0 && !plan.liq.active) revert BadRoute();
         if (!allowedCall[router][IRouterU.multicall.selector]) {
             revert CallNotAllowed(router, IRouterU.multicall.selector);
+        }
+    }
+
+    function _validateLegs(Plan memory plan, uint256 index, address cursor) private view returns (address) {
+        if (index == plan.legs.length) return cursor;
+        Leg memory leg = plan.legs[index];
+        if (leg.tokenIn != cursor || leg.tokenIn == leg.tokenOut) revert BadLegs(index);
+        if (leg.fee != 100 && leg.fee != 500 && leg.fee != 3000 && leg.fee != 10000) revert BadLegs(index);
+        return _validateLegs(plan, index + 1, leg.tokenOut);
+    }
+
+    function _now() private view returns (uint256 ts) {
+        assembly {
+            ts := timestamp()
         }
     }
 

@@ -25,6 +25,13 @@ the read time in California time (PST = UTC−8) and the UTC read time.
 | S12 | Transaction receipts and block times for the scanned events | <https://rpc.mevblocker.io> | 2026-12-19 06:30–06:43 PST (14:30–14:43 UTC) |
 | S13 | `CDP_MANAGER.cdpi()` read, block 26,665,034 | <https://ethereum-rpc.publicnode.com> | 2026-12-19 06:33:42 PST (14:33:42 UTC) |
 
+**S11 read-time note (m308, 2026-12-23).** The S11 row keeps the original read
+times (06:29:42 and 06:43:20 PST) recorded on 2026-12-19. The m167 finding 8
+re-read could not confirm those clock times from a second source; the re-scan
+read 42 chunks through flashbots and 58 through mevblocker. The corrected body
+above is the finding; the source-row times stay as first recorded and are not a
+second-method proof.
+
 Chainlog S9 maps the names used here: `MCD_DOG` `0x135954d155898D42C90D2a57824C690e0c7BEf1B`,
 `MCD_VAT` `0x35D1b3F3D7966A1DFe207aa4514C12a259A0492B`, `MCD_SPOT`
 `0x65C79fcB50Ca1594B025960e539eD7A9a6D434A3`, `ILK_REGISTRY`

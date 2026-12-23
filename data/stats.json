@@ -128,10 +128,9 @@
   "tests": {
     "unit": {
       "dir": "tests",
-      "files": 214,
-      "declared": 2446,
-      "source": "node --import tsx --test tests/*.test.ts (real run 2026-12-23: 2446 pass, 0 fail, 0 cancelled, 0 skipped, exit 0; check-stats counts the same 2446 registered tests with node:test stubbed)"
-    },
+      "files": 216,
+      "declared": 2485,
+      "source": "node --import tsx --test tests/*.test.ts (real run 2026-12-23: 2485 pass, 0 fail, 0 cancelled, 0 skipped, exit 0; check-stats counts the same 2485 registered tests with node:test stubbed)"    },
     "brain": {
       "dir": "cloud-brain/test",
       "files": 15,
@@ -166,6 +165,15 @@
       "read_block": 71913681,
       "read_at": "2026-12-18T05:51:51Z",
       "code_hash": "0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62"
+    },
+    {
+      "label": "Mainnet FlashLiquidator live contract",
+      "chain_id": 1,
+      "address": "0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa",
+      "source": "data/mainnet-deployment.json#contract",
+      "read_block": 26691911,
+      "read_at": "2026-12-23T08:31:31.950Z",
+      "code_hash": "0xd27317611a102d5648e88f5ec59dbea449801357da64578054a886452adcda47"
     }
   ]
 }

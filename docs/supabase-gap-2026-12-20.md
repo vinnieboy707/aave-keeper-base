@@ -81,8 +81,9 @@ exists here.
   `ingest/chronos-console/lib/sync.cjs`,
   `ingest/chronos-console/lib/geniehistory.cjs`,
   `ingest/chronos-console/lib/handoffreport.cjs`,
-  `ingest/chronos-console/server/DEPLOYED.json` and
-  `docs/audit/edge-function-drift-2026-12-19.md`.
+  `ingest/chronos-console/server/DEPLOYED.json` and the companion
+  `chronos-console` repository audit `edge-function-drift-2026-12-19.md`
+  (under that repository's `docs/audit/` folder, not in this tree).
 - `relay-agent` is not in `aave-keeper-base` or `chronos-console`. Its source was
   read read-only from `honeycomb-mcp-server` at commit
   `c900a6c2fe95a2ca2c363978dd88b706762b579f` (2026-12-18 20:41:43 -0800):
@@ -251,7 +252,8 @@ must not be read as a live result:
   `at: 2026-12-19T02:26:23.192Z`, `schema` fingerprint `ebda0101607a…`, and six
   functions: `alerts`, `decisions`, `ingest`, `insights`, `release`, `vault`
   (fingerprints in the table above). It does not list `relay-agent`.
-- `docs/audit/edge-function-drift-2026-12-19.md` records a live read at
+- The companion `chronos-console` repository audit `edge-function-drift-2026-12-19.md`
+  (under that repository's `docs/audit/` folder, not in this tree) records a live read at
   2026-12-19T11:04Z of seven ACTIVE functions (alerts v6, decisions v6,
   ingest v7, insights v5, release v4, vault v7, relay-agent v5), all
   `verify_jwt false`. Its addendum records the owner-approved deploy of
