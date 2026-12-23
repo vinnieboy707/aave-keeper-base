@@ -10,7 +10,7 @@ Ethereum mainnet and Base. It writes every sample row to
 
 - Rules: `src/gap-watch.ts`
 - Monitor: `scripts/gap-watch.ts` (`npm run gap:watch`)
-- Rule tests: `tests/gap-watch.test.ts` (5 tests)
+- Rule tests: `tests/gap-watch.test.ts` (6 tests)
 - Shared quote path: `createEvmQuoteFn` and `runEyesScan` (no second quote
   engine)
 
@@ -73,11 +73,11 @@ A row is a clear only when it is `OK`, has `verdict: CLEARS`, was read at a
 non-empty block, has finite `netUsd` and `floorUsd`, and `netUsd` is strictly
 above `floorUsd`. The one comparison is the named function
 `gapWatchNetClearsFloor` (`src/gap-watch.ts:164-166`, `return netUsd > floorUsd;`
-at line 165), and `gapWatchIsClear` (`src/gap-watch.ts:168-180`, call at line
+at line 165), and `gapWatchIsClear` (`src/gap-watch.ts:169-181`, call at line
 179) uses it. The rule is strict because at equal net, after any slippage, the
 trade earns nothing. A `FAILED` or `SKIPPED` row can never be a clear, even if a
 broken input gives it numbers. Rule text checked against the source at
-`2026-12-22 10:18 AM PST`.
+`2026-12-23 01:09 AM PST`.
 
 On any clear row the monitor prints one line on stdout that starts with
 `GAP CLEARS`:
@@ -119,7 +119,7 @@ It writes the sample and `last.json` first, then exits with code 0. Rules:
 
 ## 5. Tests and red then green proof
 
-`tests/gap-watch.test.ts` has five tests:
+`tests/gap-watch.test.ts` has six tests:
 
 1. `a FAILED read is never counted as a clear`
    A FAILED eyes row (even with numbers and a `CLEARS` verdict) converts to
@@ -156,11 +156,20 @@ It writes the sample and `last.json` first, then exits with code 0. Rules:
    true, one `GAP CLEARS` line prints, the exit code is 0 and `last.json` state
    has `anyRowClears: true`, `clearCount: 1` and that row as best net. It is
    offline and makes no network request.
+6. `the GAP-WATCH doc sentence matches the strict greater-than clear code`
+   Reads `src/gap-watch.ts` and `docs/GAP-WATCH.md` offline and fails when the
+   two disagree. It pins the named helper line and the strict return line
+   (`return netUsd > floorUsd;`), the `gapWatchIsClear` line range and its call
+   line, and the exact line numbers and helper string the doc cites. It pins
+   the rule sentence `netUsd` is strictly above `floorUsd`, rejects `at or
+   above` and `>=` inside the clear rule, and requires a California (PST) read
+   time for the rule text.
 
 Proofs at `2026-12-22 06:40 AM PST` for tests 1 and 2, `07:36 AM PST` for the
 backoff test, `07:41 AM PST` for the spacing test, `08:18 AM PST` for the m299
-net-floor alert test and `10:17 AM PST` for the strict net-floor test (red
-against the old `>=` code, green at `10:18 AM PST`). Focused test command:
+net-floor alert test, `10:17 AM PST` for the strict net-floor test (red against
+the old `>=` code, green at `10:18 AM PST`) and `01:08 AM PST` on 2026-12-23
+for the doc versus code guard test. Focused test command:
 `node --import tsx --test --test-name-pattern "<test name>" tests/gap-watch.test.ts`.
 
 | Rule | Mutation for red copy | Red exit | Restore | Green exit |
@@ -171,6 +180,7 @@ against the old `>=` code, green at `10:18 AM PST`). Focused test command:
 | 60 s per-host spacing | `readyAt` changed to `backedOffUntil` (spacing dropped) | 1 | copied source back, `cmp` 0 | 0 |
 | GAP CLEARS alert net floor | `row.netUsd >= row.floorUsd` in `gapWatchIsClear` replaced with `true` (floor check bypassed) | 1 | copied source back, `cmp` 0 | 0 |
 | GAP CLEARS strict net floor | the fifth test run against the old `>=` code before the fix (`return netUsd > floorUsd;` in `gapWatchNetClearsFloor` changed to `return netUsd >= floorUsd;`) | 1 | source changed to strict `>` (no restore needed) | 0 |
+| GAP-WATCH doc vs strict code | doc rule changed from "strictly above" to "at or above" (red 1), then code return changed from `>` to `>=` (red 2) | 1 | copied doc and source back, `cmp` 0 | 0 |
 
 The focused test names were the exact names above. The first two red runs failed
 at the `FAILED` status assertion and at the clear exit-code assertion. The
@@ -185,7 +195,12 @@ red run against the old `>=` code failed at `2026-12-22 10:17 AM PST` with
 `AssertionError [ERR_ASSERTION]: net equal to the floor must stay silent: at
 equal, after any slippage the trade earns nothing` (`true !== false`); after
 the strict comparison change the same focused test exited 0 at
-`2026-12-22 10:18 AM PST`.
+`2026-12-22 10:18 AM PST`. The doc versus code red runs on `2026-12-23` at
+`01:08 AM PST` failed with `AssertionError [ERR_ASSERTION]:
+docs/GAP-WATCH.md must state net strictly above floor` when the doc said "at or
+above", and with `AssertionError [ERR_ASSERTION]: src/gap-watch.ts must not use
+>= for the clear rule` when the code return used `>=`; both were restored
+(`cmp` 0) and the focused test exited 0.
 
 ## 6. Live run: 10 samples per chain on mainnet and Base
 

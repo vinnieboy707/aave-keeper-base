@@ -214,6 +214,48 @@ test('the GAP CLEARS alert fires only when net is strictly above the floor', () 
   assert.equal(aboveLast.bestNetPerChain.base?.netUsd, 0.01600001);
 });
 
+test('the GAP-WATCH doc sentence matches the strict greater-than clear code', () => {
+  const source = read('src/gap-watch.ts');
+  const doc = read('docs/GAP-WATCH.md');
+  const sourceLines = source.split('\n');
+  assert.equal(source.includes('netUsd >= floorUsd'), false, 'src/gap-watch.ts must not use >= for the clear rule');
+  const helperLine =
+    sourceLines.findIndex((line) =>
+      line.includes('function gapWatchNetClearsFloor(netUsd: number, floorUsd: number): boolean'),
+    ) + 1;
+  const returnLine = sourceLines.findIndex((line) => line.trim() === 'return netUsd > floorUsd;') + 1;
+  const clearLine = sourceLines.findIndex((line) => line.startsWith('export function gapWatchIsClear(')) + 1;
+  const callLine = sourceLines.findIndex((line) => line.trim() === 'gapWatchNetClearsFloor(row.netUsd, row.floorUsd)') + 1;
+  assert.ok(helperLine > 0, 'the named strict comparison gapWatchNetClearsFloor must exist');
+  assert.equal(returnLine, helperLine + 1, 'the named comparison body must be the strict > on netUsd vs floorUsd');
+  assert.ok(clearLine > helperLine && callLine > clearLine, 'gapWatchIsClear must call the named comparison');
+  const clearEnd = callLine + 2;
+  assert.equal(sourceLines[clearEnd - 1]?.trim(), '}', 'gapWatchIsClear ends two lines after the named comparison call');
+
+  const ruleStart = doc.indexOf('## 3. Clear alert and exit code');
+  const ruleEnd = doc.indexOf('On any clear row', ruleStart);
+  assert.ok(ruleStart >= 0 && ruleEnd > ruleStart, 'docs/GAP-WATCH.md must keep the clear rule section');
+  const rule = doc.slice(ruleStart, ruleEnd).replace(/\s+/g, ' ');
+  assert.ok(rule.includes('and `netUsd` is strictly above `floorUsd`.'), 'docs/GAP-WATCH.md must state net strictly above floor');
+  assert.equal(rule.includes('at or above'), false, 'docs/GAP-WATCH.md rule must not say at or above the floor');
+  assert.equal(rule.includes('>='), false, 'docs/GAP-WATCH.md rule must not show >= as the clear rule');
+  assert.ok(
+    rule.includes(
+      `\`gapWatchNetClearsFloor\` (\`src/gap-watch.ts:${helperLine}-${helperLine + 2}\`, \`return netUsd > floorUsd;\` at line ${returnLine})`,
+    ),
+    'docs/GAP-WATCH.md must cite the helper lines and the strict return line',
+  );
+  assert.ok(
+    rule.includes(`\`gapWatchIsClear\` (\`src/gap-watch.ts:${clearLine}-${clearEnd}\`, call at line ${callLine})`),
+    'docs/GAP-WATCH.md must cite the gapWatchIsClear lines and call line',
+  );
+  assert.match(
+    doc,
+    /Rule text checked against the source at\s+`\d{4}-\d{2}-\d{2} \d{2}:\d{2} [AP]M PST`/,
+    'docs/GAP-WATCH.md must carry a PT read time for the rule text',
+  );
+});
+
 test('a 429 or rate-limit error backs off that host for 300 seconds', async () => {
   assert.equal(GAP_WATCH_RATE_LIMIT_BACKOFF_MS, 300_000, 'live backoff default must stay 5 minutes');
   assert.equal(GAP_WATCH_HOST_SPACING_MS, 60_000, 'live per-host spacing default must stay 60 seconds');

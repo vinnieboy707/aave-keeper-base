@@ -430,9 +430,9 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds twelve stored figures with value, n, window, source pointer and bound (eight gas/fee figures plus the four m264 arbitrage live quote nets); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,445 tests in 214 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; one contract address record with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds twelve stored figures with value, n, window, source pointer and bound (eight gas/fee figures plus the four m264 arbitrage live quote nets); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,446 tests in 214 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; one contract address record with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2445,
+        "unit_tests": 2446,
         "unit_files": 214
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
@@ -5006,7 +5006,7 @@
       "kind": "code",
       "role": "Pure rules for the read-only gap monitor: converts eyes rows to one sample line per row with chain, pair, direction, size, net USD, gas USD, block, host and read time; FAILED and SKIPPED rows keep null numbers and a reason, never zero; a clear needs an OK row at a block with finite net strictly above the floor through the named gapWatchNetClearsFloor comparison; builds the GAP CLEARS alert line, the exit code, the rate-limit test, best net per chain and last.json state.",
       "harm": "A failed read shown as zero or counted as a clear, a clear without a loud GAP CLEARS line, a failed row chosen as best net, or a wrong exit code.",
-      "tested": "tests/gap-watch.test.ts: a FAILED read is never counted as a clear (null numbers, no alert, exit 1, best net only from OK), a clear row prints the GAP CLEARS line naming chain, pair, direction, size, net and block and exits 0, the GAP CLEARS alert fires only when net is strictly above the floor (silent below the floor, silent at exactly the floor, alerts strictly above it) through gapWatchNetClearsFloor, and the injected-clock host scheduler delays a second same-host request inside 60 s and backs off 300 s after a 429 or rate-limit error; red then green proofs in docs/GAP-WATCH.md.",
+      "tested": "tests/gap-watch.test.ts: a FAILED read is never counted as a clear (null numbers, no alert, exit 1, best net only from OK), a clear row prints the GAP CLEARS line naming chain, pair, direction, size, net and block and exits 0, the GAP CLEARS alert fires only when net is strictly above the floor (silent below the floor, silent at exactly the floor, alerts strictly above it) through gapWatchNetClearsFloor, the GAP-WATCH doc rule sentence and cited lines match the strict greater-than code, and the injected-clock host scheduler delays a second same-host request inside 60 s and backs off 300 s after a 429 or rate-limit error; red then green proofs in docs/GAP-WATCH.md.",
       "gaps": "Pure rules are tested offline; live behavior is proven by the 10-sample-per-chain run in docs/GAP-WATCH.md."
     },
     {
