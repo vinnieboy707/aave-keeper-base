@@ -2917,39 +2917,6 @@
       "proof": "Commits a19fcdf (fix) and 10d7eeb (type guard). check:stats now counts the true registered unit tests by stubbing node:test in a child process (loops included): unit 2445==2445 declared, 214==214 files, equal to a real npm test run (npm test exit 0: 2445 pass, 0 fail, 0 cancelled, 0 skipped). data/stats.json tests.unit.declared 2445 and criticality.json declares.unit_tests 2445 / unit_files 214; new fifth rule fails loudly when they differ. Red proofs: stale data/stats.json (2362) gate exit 1 and guard test exit 1 (actual 2362, expected 2445); static-only count mutation loop test exit 1 (declared 2 below baseline 4); criticality 2446 gate exit 1; sha256 restored each time, green gate exit 0 stats OK: 5 rules, 0 failed. Focused tests/check-stats.test.ts exit 0 (16 pass). npm run verify exit 0: unit 2445 pass, relay 15 pass, contracts 16 pass, brain 135 pass, stats OK 5 rules, strict OK 237 reviewed degradations, check:chains OK. No key, no send, no deploy, no money moved."
     },
     {
-      "id": "m308-audit-contracts-and-connections-guard-open-",
-      "title": "m308: audit contracts and connections, guard open faults, run full suite, give phone deploy line",
-      "state": "done",
-      "opened": "2026-12-23T08:17:24Z",
-      "next": "Pull --rebase the new remote head, rerun npm test and npm run verify on the final tree, fill the report counts, close m308 and push",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-23T08:17:44Z",
-          "note": "freebuff: Claimed m308 contract audit, connection guard tests and full suite task"
-        },
-        {
-          "at": "2026-12-23T09:05:05Z",
-          "note": "freebuff: Audited FlashLiquidator.sol (F1-F4 fixed) and the live mainnet contract 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa; added read-only chain audit script scripts/contract-connections-read.mjs (209 reads at block 26,691,911, read 2026-12-23 00:31:31 PST, 0 failed reads); added 39 guards in tests/contract-connections.test.ts (23) and tests/audit-open-faults.test.ts (16), each proven red then green; fixed 5 open UNGUARDED-FAULTS items; wrote report docs/audit/CONTRACT-CONNECTIONS-2026-12-23.md; no transaction sent; deploy not run."
-        },
-        {
-          "at": "2026-12-23T09:09:47Z",
-          "note": "freebuff: Rebased on the m308 stats-gate commits and merged the true unit count (2,484 tests in 216 files), the criticality rule and the chain-aware address pin; updated the m254 superseded banner and its guard to 5 rules and 31,765 addresses."
-        },
-        {
-          "at": "2026-12-23T09:24:25Z",
-          "note": "freebuff: Rebased on remote head c065447 (m298 gap-watch test, true unit count now 2485 in 216 files); reran the full suite on the final tree: npm test exit 0 with 2485 tests, 307 suites, 2485 pass, 0 fail, 0 skipped; npm run verify exit 0 (lint PASS, forge product 115 passed/0 failed/34 skipped, forge audit 133 passed/0 failed/34 skipped, stats OK 5 rules, docs 107)."
-        },
-        {
-          "at": "2026-12-23T09:24:53Z",
-          "note": "freebuff: Rebased the four m308 commits onto remote head 6880a04; replaced the stale intermediate commit hashes in the report with a stable pointer to git log, the handoff log and OPEN-WORK.json; check:docs, check:spec, check:stats (5 rules, 2485 tests in 216 files), check:layout and check:criticality all exit 0."
-        }
-      ],
-      "closed": "2026-12-23T09:24:25Z",
-      "proof": "Contract audit, 209 chain reads at block 26,691,911 (read 2026-12-23 00:31:31 PST), 39 red-then-green guards, 5 open UNGUARDED-FAULTS fixed and 16 AUDIT-RESOLUTION rows guarded, report docs/audit/CONTRACT-CONNECTIONS-2026-12-23.md, full suite all exit 0 on final tree; no transaction sent, deploy not run"
-    },
-    {
       "id": "m298-prove-the-gap-clear-doc-rule-matches-the-st",
       "title": "m298: prove the gap-clear doc rule matches the strict greater-than code with a doc-code guard test",
       "state": "done",
@@ -3775,6 +3742,50 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-22T15:17:03Z",
         "expires": "2026-12-22T19:17:03Z"
+      }
+    },
+    {
+      "id": "m308-audit-contracts-and-connections-guard-open-",
+      "title": "m308: audit contracts and connections, guard open faults, run full suite, give phone deploy line",
+      "state": "open",
+      "opened": "2026-12-23T08:17:24Z",
+      "next": "Read every contract and audit doc; read chain values; add connection tests; prove open-fault guards red then green; run forge, lint, npm test and verify",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T08:17:44Z",
+          "note": "freebuff: Claimed m308 contract audit, connection guard tests and full suite task"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-23T08:17:44Z",
+        "expires": "2026-12-23T12:17:44Z"
+      }
+    },
+    {
+      "id": "m308-record-chenzo-decisions-on-q28-rentcast-can",
+      "title": "m308: record Chenzo decisions on q28 RentCast CANCEL, q30 dRPC CANCEL, q29 backup KEEP and close with proof",
+      "state": "open",
+      "opened": "2026-12-23T09:25:30Z",
+      "next": "Write the decision record doc, update queue-progress and changelogs, commit and push, then release with proof",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T09:25:52Z",
+          "note": "freebuff: Claimed m308 to record Chenzo decisions on q28 q29 q30 and close the three live queue rows with proof"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-23T09:25:52Z",
+        "expires": "2026-12-23T13:25:52Z"
       }
     }
   ]
