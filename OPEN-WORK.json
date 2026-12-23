@@ -3856,6 +3856,28 @@
         "at": "2026-12-23T08:17:44Z",
         "expires": "2026-12-23T12:17:44Z"
       }
+    },
+    {
+      "id": "m310-audit-m307-close-approach-and-m309-table-co",
+      "title": "m310: audit m307 close-approach and m309 table comments and pin both with one guard",
+      "state": "open",
+      "opened": "2026-12-23T10:17:33Z",
+      "next": "Add the guard test, prove it red then green, record the proof and run test, lint and verify.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T10:17:41Z",
+          "note": "freebuff: Claimed m310: audit the two newest commits (m307 close-approach ladder, m309 table-writer comments) against docs and live state, then add one guard pinning both."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-23T10:17:41Z",
+        "expires": "2026-12-23T14:17:41Z"
+      }
     }
   ]
 }
