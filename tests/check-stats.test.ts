@@ -287,7 +287,7 @@ test('a test count that falls below the baseline fails the stats gate', () => {
   writeFileSync(join(root, 'tests', 'gate.test.ts'), "test('one', () => {});\n");
   const dropped = runGate(root);
   assert.equal(dropped.status, 1, dropped.output);
-  assert.match(dropped.output, /tests: unit declared 1 is below baseline 4 \(tests\)/);
+  assert.match(dropped.output, /tests: unit real count 1 is below declared 4 in data\/stats\.json \(tests\); the declared count and the real run disagree/);
 });
 
 test('a lowered or stale stored test count fails the stats gate', () => {
@@ -297,7 +297,7 @@ test('a lowered or stale stored test count fails the stats gate', () => {
   });
   const low = runGate(lowered);
   assert.equal(low.status, 1, low.output);
-  assert.match(low.output, /tests: unit declared 4 is above the stored baseline 3/);
+  assert.match(low.output, /tests: unit real count 4 is above declared 3 in data\/stats\.json/);
   assert.match(low.output, /cannot be lowered or left stale/);
 
   const fewerFiles = makeFixture((stats) => {
@@ -306,14 +306,14 @@ test('a lowered or stale stored test count fails the stats gate', () => {
   });
   const files = runGate(fewerFiles);
   assert.equal(files.status, 1, files.output);
-  assert.match(files.output, /tests: unit files 1 is above the stored baseline 0/);
+  assert.match(files.output, /tests: unit real files 1 is above declared 0 in data\/stats\.json/);
 
   const grown = makeFixture();
   writeFileSync(join(grown, 'tests', 'second.test.ts'), "test('five', () => {});\n");
   const more = runGate(grown);
   assert.equal(more.status, 1, more.output);
-  assert.match(more.output, /tests: unit declared 5 is above the stored baseline 4/);
-  assert.match(more.output, /tests: unit files 2 is above the stored baseline 1/);
+  assert.match(more.output, /tests: unit real count 5 is above declared 4 in data\/stats\.json/);
+  assert.match(more.output, /tests: unit real files 2 is above declared 1 in data\/stats\.json/);
 });
 
 test('indented test( and it( declarations count toward the unit floor', () => {
@@ -336,7 +336,7 @@ test('indented test( and it( declarations count toward the unit floor', () => {
   );
   const dropped = runGate(missingIt);
   assert.equal(dropped.status, 1, dropped.output);
-  assert.match(dropped.output, /tests: unit declared 3 is below baseline 4/);
+  assert.match(dropped.output, /tests: unit real count 3 is below declared 4 in data\/stats\.json/);
 });
 
 test('contract and audit test functions are counted and cannot fall', () => {
@@ -353,13 +353,13 @@ test('contract and audit test functions are counted and cannot fall', () => {
   );
   const contract = runGate(fewerContracts);
   assert.equal(contract.status, 1, contract.output);
-  assert.match(contract.output, /tests: contracts declared 1 is below baseline 2/);
+  assert.match(contract.output, /tests: contracts real count 1 is below declared 2 in data\/stats\.json/);
 
   const fewerAudit = makeFixture();
   writeFileSync(join(fewerAudit, 'tests-audit', 'Audit.t.sol'), 'contract AuditTest {}\n');
   const audit = runGate(fewerAudit);
   assert.equal(audit.status, 1, audit.output);
-  assert.match(audit.output, /tests: audit declared 0 is below baseline 1/);
+  assert.match(audit.output, /tests: audit real count 0 is below declared 1 in data\/stats\.json/);
 });
 
 test('m264 arbitrage live quote figures are stored and match docs/ARBITRAGE.md', () => {
@@ -503,7 +503,7 @@ test('the stats gate counts unit tests registered in a loop, not only literal de
   );
   const grown = runGate(root);
   assert.equal(grown.status, 1, grown.output);
-  assert.match(grown.output, /tests: unit declared 5 is above the stored baseline 4/);
+  assert.match(grown.output, /tests: unit real count 5 is above declared 4 in data\/stats\.json/);
 });
 
 test('the stats gate fails loudly when criticality.json declares another unit count or none', () => {
@@ -589,6 +589,26 @@ test('data/stats.json and criticality.json declare the real unit test count from
     'criticality.json declares.unit_tests must equal the real registered unit test count; update it with data/stats.json',
   );
   assert.equal(entry?.declares?.unit_files, counted.files, 'criticality.json declares.unit_files must equal the unit test file count');
+});
+
+test('check:stats names both the real count and the declared count when they disagree', () => {
+  const lowered = makeFixture((stats) => {
+    const unit = stats.tests.unit;
+    if (unit !== undefined) unit.declared = 3;
+  });
+  const low = runGate(lowered);
+  assert.equal(low.status, 1, low.output);
+  assert.match(low.output, /FAIL tests: unit real count 4 is above declared 3 in data\/stats\.json/);
+  assert.match(low.output, /cannot be lowered or left stale/);
+
+  const raised = makeFixture((stats) => {
+    const unit = stats.tests.unit;
+    if (unit !== undefined) unit.declared = 5;
+  });
+  const high = runGate(raised);
+  assert.equal(high.status, 1, high.output);
+  assert.match(high.output, /FAIL tests: unit real count 4 is below declared 5 in data\/stats\.json/);
+  assert.match(high.output, /the declared count and the real run disagree/);
 });
 
 test('a missing or empty data/stats.json fails the stats gate', () => {

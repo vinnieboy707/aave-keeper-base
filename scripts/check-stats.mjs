@@ -234,17 +234,21 @@ function checkTests(baseline) {
     const current = suite === 'unit' ? countRegisteredUnitTests(spec.dir) : countDeclared(spec.dir, spec);
     if (current === null) continue;
     if (current.declared < floor.declared) {
-      fail(`tests: ${suite} declared ${current.declared} is below baseline ${floor.declared} (${spec.dir})`);
+      fail(
+        `tests: ${suite} real count ${current.declared} is below declared ${floor.declared} in data/stats.json (${spec.dir}); the declared count and the real run disagree`,
+      );
     } else if (current.declared > floor.declared) {
       fail(
-        `tests: ${suite} declared ${current.declared} is above the stored baseline ${floor.declared}; update data/stats.json so the count is tracked (a stored test count cannot be lowered or left stale)`,
+        `tests: ${suite} real count ${current.declared} is above declared ${floor.declared} in data/stats.json; update data/stats.json so the count is tracked (a stored test count cannot be lowered or left stale)`,
       );
     }
     if (current.files < floor.files) {
-      fail(`tests: ${suite} files ${current.files} is below baseline ${floor.files} (${spec.dir})`);
+      fail(
+        `tests: ${suite} real files ${current.files} is below declared ${floor.files} in data/stats.json (${spec.dir}); the declared count and the real run disagree`,
+      );
     } else if (current.files > floor.files) {
       fail(
-        `tests: ${suite} files ${current.files} is above the stored baseline ${floor.files}; update data/stats.json so the count is tracked (a stored test count cannot be lowered or left stale)`,
+        `tests: ${suite} real files ${current.files} is above declared ${floor.files} in data/stats.json; update data/stats.json so the count is tracked (a stored test count cannot be lowered or left stale)`,
       );
     }
     parts.push(`${suite} ${current.declared}==${floor.declared} declared, ${current.files}==${floor.files} files`);

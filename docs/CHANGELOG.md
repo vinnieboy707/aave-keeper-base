@@ -8,6 +8,16 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-23 - stats gate counts both real and declared unit tests (m295, spec version 38)
+
+spec-version: 38
+spec-sha256: 2e5ae880b0f2b6357763f28a7016a21f1604797f79df9a8d75cd423ef5686f8e
+
+- **What changed.** The task text named an older tree (declared 2,356; real run 2,436). The fetched head `571686b` had already moved to declared 2,515 tests in 219 files after m313 and m314. A real `npm test` on the rebased tree reported 2,515 pass and 0 fail at 06:37:38 PST, equal to `data/stats.json` and `criticality.json`. `scripts/check-stats.mjs` `checkTests` now names both numbers in every count mismatch: `tests: <suite> real count <n> is above/below declared <m> in data/stats.json`, with the file count written the same way, so the error says which number is the real count and which is the declared count. `tests/check-stats.test.ts` adds a guard test that fails when the message drops the real or declared count, and pins the existing real-repository drift guard; both were proven red then green.
+- **Real run and numbers.** Added one guard test, then ran `npm test` for real: 2,516 tests, 2,516 pass, 0 fail, 0 cancelled, 0 skipped, exit 0, at 2026-12-23 06:45:42-06:47:50 PST (2026-12-23T14:45:42Z-14:47:50Z), duration 126,990 ms (source `/tmp/m295/npm-test-real.log`). `data/stats.json` now declares `tests.unit.declared` 2,516 and `files` 219; `criticality.json` declares `declares.unit_tests` 2,516 and `declares.unit_files` 219. No number was guessed; a stale source line in `docs/RUNBOOK.md` that still said 2,485 tests in 216 files was corrected to the same real run.
+- **Proof (red then green, exit codes).** (1) Message guard: changed `real count` to `count` in `scripts/check-stats.mjs`; focused `--test-name-pattern='names both the real count'` exit 1 at 06:42:28 PST, tests 1, pass 0, fail 1 (`AssertionError: The input did not match /FAIL tests: unit real count 4 is above declared 3 in data/stats.json/`); restored sha256-identical (`cmp` 0), same test exit 0 at 06:42:29 PST, tests 1, pass 1, fail 0. (2) Real-repository drift guard: set `data/stats.json` `tests.unit.declared` to 2517; focused `--test-name-pattern='declare the real unit test count'` exit 1 at 06:42:29 PST, tests 1, pass 0, fail 1 (`data/stats.json tests.unit.declared must equal the real registered unit test count; update it from a real npm test run`, actual 2517, expected 2516); restored (`cmp` 0), same test exit 0 at 06:42:32 PST, tests 1, pass 1, fail 0. Both rows are in `docs/TEST-RED-PROOFS.md` (254 guard proofs).
+- **Checks and limits.** Read-only: no money path, key, contract or deploy gate touched. `npm test` exit 0 with 2,516 pass, 0 fail, 0 cancelled, 0 skipped; `npm run check:stats` exit 0 on the final tree; `npm run lint` exit 0; `npm run verify` exit 0. The pre-existing uncommitted m312 deploy-gate work in this checkout was stashed before this task (`git stash`), not committed here.
+
 ## 2026-12-23 - open queue: Chenzo copy-paste lines, live proof and BLOCKED rows (m314, spec version 38)
 
 spec-version: 38
