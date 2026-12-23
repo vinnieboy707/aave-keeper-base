@@ -3896,6 +3896,28 @@
         "at": "2026-12-23T10:17:41Z",
         "expires": "2026-12-23T14:17:41Z"
       }
+    },
+    {
+      "id": "open-queue-re-classification-and-done-row-closur",
+      "title": "Open queue re-classification and done-row closure 2026-12-23",
+      "state": "open",
+      "opened": "2026-12-23T11:24:39Z",
+      "next": "Read live open queue rows, verify each from repo, live database or chain read, close rows already done with proof and completed_stages, write docs/audit/open-queue-2026-12-23.md, refresh queue-progress, run checks, commit and push",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T11:24:47Z",
+          "note": "freebuff: Claimed the 2026-12-23 open-queue re-classification and closure task"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-23T11:24:47Z",
+        "expires": "2026-12-23T15:24:47Z"
+      }
     }
   ]
 }
