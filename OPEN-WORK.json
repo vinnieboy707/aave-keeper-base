@@ -3051,6 +3051,27 @@
       "proof": "tests/audit-open-faults.test.ts passes 23/23"
     },
     {
+      "id": "open-queue-re-classification-and-done-row-closur",
+      "title": "Open queue re-classification and done-row closure 2026-12-23",
+      "state": "done",
+      "opened": "2026-12-23T11:24:39Z",
+      "next": "None; task complete. Remaining 26 rows need Chenzo value (8), a phone step (9), a real trade receipt (5), or queue-empty order (4); details in docs/audit/open-queue-2026-12-23.md. The H8S8 heartbeat row was mode BOOT pass 0 at read time.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T11:24:47Z",
+          "note": "freebuff: Claimed the 2026-12-23 open-queue re-classification and closure task"
+        },
+        {
+          "at": "2026-12-23T11:30:37Z",
+          "note": "freebuff: Re-classified all 28 open public.queue_rows rows from live state (Supabase, chain 1 read, repo and env checks); closed q07-engine-heartbeat and t07 at revisions 7 and 5 after public.heartbeats showed chronos-engine@localhost-H8S8 at 2026-12-23 11:25:00.555+00 (49.2 s old at read 2026-12-23T11:25:49Z) and watchdog down=false; inserted completed_stages 1541 and 1542; wrote docs/audit/open-queue-2026-12-23.md with 26 remaining rows grouped by owner (Chenzo value 8, phone 9, trade receipt 5, queue 4); added INDEX row, CHANGELOG entry, m308 report status row; refreshed jobs/queue-progress.json to done 1360, queued 25, next 1, open 26"
+        }
+      ],
+      "closed": "2026-12-23T11:30:37Z",
+      "proof": "2 rows closed with live proof: q07-engine-heartbeat rev 7, t07 rev 5, completed_stages 1541-1542; 26 open rows left with one unblocker each; counts done 1360, next 1, queued 25, total 1386, open 26 read 2026-12-23 03:26:34 PST"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -3895,28 +3916,6 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-23T10:17:41Z",
         "expires": "2026-12-23T14:17:41Z"
-      }
-    },
-    {
-      "id": "open-queue-re-classification-and-done-row-closur",
-      "title": "Open queue re-classification and done-row closure 2026-12-23",
-      "state": "open",
-      "opened": "2026-12-23T11:24:39Z",
-      "next": "Read live open queue rows, verify each from repo, live database or chain read, close rows already done with proof and completed_stages, write docs/audit/open-queue-2026-12-23.md, refresh queue-progress, run checks, commit and push",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-23T11:24:47Z",
-          "note": "freebuff: Claimed the 2026-12-23 open-queue re-classification and closure task"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-23T11:24:47Z",
-        "expires": "2026-12-23T15:24:47Z"
       }
     }
   ]

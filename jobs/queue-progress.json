@@ -2,14 +2,14 @@
   "what": "Progress of the live Supabase public.queue_rows work queue (project cgahfflzotplqsanetbb) toward 1350 done rows (100/100).",
   "source": "live Supabase public.queue_rows, read-only queries through the connected Supabase app",
   "query": "SELECT state, count(*) AS n FROM public.queue_rows GROUP BY state ORDER BY state;",
-  "read_at_utc": "2026-12-23T10:05:57Z",
-  "read_at_pt": "2026-12-23 02:05:57 PST",
+  "read_at_utc": "2026-12-23T11:26:34Z",
+  "read_at_pt": "2026-12-23 03:26:34 PST",
   "counts": {
-    "done": 1358,
-    "queued": 27,
+    "done": 1360,
+    "queued": 25,
     "next": 1,
     "total": 1386,
-    "open": 28
+    "open": 26
   },
   "target": {
     "done_to_reach_100": 1350,
@@ -18,8 +18,8 @@
   "previous_record": {
     "file": "jobs/queue-progress.json",
     "status": "updated",
-    "note": "Previous record read at 2026-12-23 01:25:05 PST after m308: done 1352, queued 33, next 1, total 1386, open 34."
+    "note": "Previous record read at 2026-12-23 02:05:57 PST after m309: done 1358, queued 27, next 1, total 1386, open 28."
   },
-  "change_since_last_record": "m309 closed six queued table-writer rows with proof on 2026-12-23: g-tbl-chain_trade_intents-writer-a and -b, g-tbl-council_superseded-writer-a and -b, and g-tbl-milestone_rotate_2026_12_12-writer-a and -b moved from queued to done after COMMENT ON TABLE named chain base and writer ad-hoc SQL only, live obj_description and pg_description readback matched, and completed_stages rows 1535-1540 were inserted; done 1352 to 1358, queued 33 to 27, open 34 to 28; no other row changed.",
+  "change_since_last_record": "2026-12-23 open-queue re-classification closed two queued rows with live proof: q07-engine-heartbeat and t07 moved from queued to done after public.heartbeats showed a fresh chronos-engine@localhost-H8S8 row 49.2 s old at read 2026-12-23T11:25:49Z and public.watchdog_state showed chronos-engine@localhost-H8S8 down=false; completed_stages rows 1541 and 1542 were inserted; done 1358 to 1360, queued 27 to 25, open 28 to 26; no other row changed. The other 26 open rows were re-classified from live state with one unblocker each in docs/audit/open-queue-2026-12-23.md.",
   "changed": true
 }

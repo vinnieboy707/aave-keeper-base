@@ -326,6 +326,7 @@ new audit doc is added without a row in this table.
 | `docs/audit/m308-decision-rows-q28-q29-q30-2026-12-23.md` | Dated record of the three closed queue decision rows; scanned for open rows (none); no code change needed |
 | `docs/audit/m309-table-writer-comments-2026-12-23.md` | Dated record of the live Supabase table-writer comments and six closed queue rows; scanned for open rows (none); no code change needed |
 | `docs/audit/mainnet-readiness-2026-12-21.md` | Live mainnet connections re-read at block 26,691,911 and matched; no deploy |
+| `docs/audit/open-queue-2026-12-23.md` | Dated record of the live open-queue re-classification, the two closed heartbeat rows and completed_stages 1541-1542; scanned for open rows (none); no code change needed |
 | `docs/audit/phone-steps-audit-2026-12-19.md` | Dated record; scanned for open rows (none); no code change needed |
 | `docs/audit/price-shock-2026-12-20.md` | Dated record; scanned for open rows (none); no code change needed |
 | `docs/audit/refusal-guards-2026-12-21.md` | Faults fixed in refusal-guards-fixes-2026-12-21; existing refusal tests guard them; no open row |

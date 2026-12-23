@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-23 - open queue re-classified from live state and two heartbeat rows closed (spec version 38)
+
+spec-version: 38
+spec-sha256: 2e5ae880b0f2b6357763f28a7016a21f1604797f79df9a8d75cd423ef5686f8e
+
+- **What changed.** Read live `public.queue_rows` in Supabase project `cgahfflzotplqsanetbb` at 2026-12-23 11:25 UTC (03:25 PST): 28 open rows (1 `next`, 27 `queued`), matching the 02:05:57 PST record. Re-checked every open row from the repo, the live database or a chain read. Closed two queued rows that were already done and provable: `q07-engine-heartbeat` and `t07` moved to `done` at revisions 7 and 5 with `updated_by = freebuff` after `public.heartbeats` showed the newest real engine row `chronos-engine@localhost-H8S8` at `2026-12-23 11:25:00.555+00` (mode `BOOT`, version 2.15.0, pid 12225, pass 0, age 49.2 s, under the 900 s stale gate) and `public.watchdog_state` showed `chronos-engine@localhost-H8S8` `down = false` since `2026-12-23 09:40:00.091194+00`; inserted `public.completed_stages` ids 1541 and 1542 (stage `queue`, repo `vinnieboy707/aave-keeper-base`). Each closed row's `evidence` carries value, source, `read_utc=2026-12-23T11:25:49Z`, `read_pt=2026-12-23 03:25:49 PST` and its `completed_stages` id. Wrote `docs/audit/open-queue-2026-12-23.md` with one unblocker line for each of the 26 remaining rows, grouped by owner: Chenzo value 8, phone step 9, real trade receipt 5, queue order 4. Added the `docs/INDEX.md` row and the required status row in `docs/audit/CONTRACT-CONNECTIONS-2026-12-23.md`. Refreshed `jobs/queue-progress.json` to done 1360, queued 25, next 1, total 1386, open 26, read 2026-12-23 03:26:34 PST.
+- **Live proof.** Fresh read-back at 2026-12-23T11:26:34Z / 2026-12-23 03:26:34 PST: `q07-engine-heartbeat` done revision 7 at `2026-12-23 11:26:25.457667+00`, `t07` done revision 5 at `2026-12-23 11:26:25.558054+00`; `completed_stages` 1541 and 1542 present with value, source, read_utc and read_pt; counts done 1358 to 1360, queued 27 to 25, open 28 to 26. Chain 1 read at 2026-12-23 11:17:56 UTC, block 26692740: operator balance 6881669985099840 wei (above the 0.005 ETH floor), operator nonce 2, readiness FAIL 35/40 in this keyless workspace; `executions`, `chain_trades`, `chain_fills` and `fee_ledger` all 0 rows. No other queue row changed.
+- **Not done.** The 26 open rows stay open. No money moved, no key was read or printed, no transaction was sent, the phone was not touched, and the fresh H8S8 row was in mode `BOOT` pass 0 at read time, so no claim is made that the engine completed a pass. Checks `check:docs`, `check:index`, `check:spec`, `check:layout`, `check:stats` and `check:strict` all exit 0 on the final tree.
+
 ## 2026-12-23 - deploy gate requires a live completed_stages proof row (spec version 38)
 
 spec-version: 38
