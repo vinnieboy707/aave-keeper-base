@@ -2967,6 +2967,32 @@
       "proof": "live queue_rows read-back: q28 rev 6 done, q29 rev 6 done, q30 rev 4 done, updated_by freebuff; docs/audit/m308-decision-rows-q28-q29-q30-2026-12-23.md recorded; no cancel claimed"
     },
     {
+      "id": "m307-close-approach-health-webhook-ladder-for-wa",
+      "title": "m307: close-approach health webhook ladder for watched mainnet accounts",
+      "state": "done",
+      "opened": "2026-12-23T09:34:15Z",
+      "next": "None; m307 is complete. Chenzo must set KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN (or RELAY_KEEPER_TOKEN) on the phone for alerts to reach him.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T09:34:21Z",
+          "note": "freebuff: Claimed m307 close-approach health webhook ladder: exact bigint thresholds above 1.00, downward crossing guard with recovery margin, Chenzo phone payload and loud retry."
+        },
+        {
+          "at": "2026-12-23T09:51:08Z",
+          "note": "freebuff: Added src/close-approach.ts and wired it in src/keeper.ts warnHealth for the 97 watched mainnet chain-1 accounts: exact 16-step bigint ladder 1.01, 1.005, 1.002, 1.001, 1.0005, 1.0001, 1.00009..1.00001, 1.0000 from raw uint256 getAccountData healthFactor at 18 decimals, raw totalDebtBase at 8 decimals, one alert per downward crossing, re-arm only above threshold plus 0.0001 reset margin (raw 100000000000000), payload receiver chenzo with exact health, debt, block, America/Los_Angeles read time and threshold, delivery to Chenzo keeper phone webhook (KEEPER_WEBHOOK_URL/TOKEN, never executor), error-level logs and 3 tries per failed send. Added tests/close-approach.test.ts (8 tests), docs/CLOSE-APPROACH.md, docs/WEBHOOKS.md and docs/INDEX.md updates, docs/TEST-RED-PROOFS.md rows 229-233, CHANGELOG m307 entry, criticality and stats counts."
+        },
+        {
+          "at": "2026-12-23T09:52:25Z",
+          "note": "freebuff: Rebased the m307 commit onto 9b015aa (parallel chain integration research report) and repaired the OPEN-WORK.json conflict: kept the research item and kept m307 closed with proof; code, tests, docs and proof unchanged by the rebase."
+        }
+      ],
+      "estimateMin": 50,
+      "closed": "2026-12-23T09:52:25Z",
+      "proof": "5 red then green proofs, each focused test exit 1 red and exit 0 green: precision rounded (AssertionError a raw health one unit above 1.0001 must not fire 1.0001); step fires twice (the same reading must not fire 1.0005 twice); fast-drop skip (a fast drop must fire every step crossed, none skipped); silent failed send (each failed attempt must be logged at error level); failed send not retried (a failed send must be retried until the third attempt succeeds). npm test exit 0: 2493 tests, 307 suites, 2493 pass, 0 fail, 0 skipped; npm run lint exit 0; npm run verify exit 0. Code, tests and docs complete; rebase repaired OPEN-WORK.json."
+    },
+    {
       "id": "chain-integration-research-report-ethereum-base-",
       "title": "Chain integration research report: Ethereum, Base, Arbitrum, Solana",
       "state": "done",
@@ -3807,29 +3833,6 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-23T08:17:44Z",
         "expires": "2026-12-23T12:17:44Z"
-      }
-    },
-    {
-      "id": "m307-close-approach-health-webhook-ladder-for-wa",
-      "title": "m307: close-approach health webhook ladder for watched mainnet accounts",
-      "state": "open",
-      "opened": "2026-12-23T09:34:15Z",
-      "next": "Write src/close-approach.ts, wire it in src/keeper.ts, add tests and docs, prove four guards red then green, run npm test, lint and verify, commit and push",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-23T09:34:21Z",
-          "note": "freebuff: Claimed m307 close-approach health webhook ladder: exact bigint thresholds above 1.00, downward crossing guard with recovery margin, Chenzo phone payload and loud retry."
-        }
-      ],
-      "estimateMin": 50,
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-23T09:34:21Z",
-        "expires": "2026-12-23T13:34:21Z"
       }
     }
   ]

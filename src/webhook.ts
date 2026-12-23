@@ -73,7 +73,10 @@ export interface KeeperEvent {
   /** A short extra fact. Never a key and never a whole log line. */
   detail?: string;
   /** Exact per-account health payload; its fields are spread into the JSON body. */
-  health?: HealthWebhookPayload | WatchNearAlertPayload;
+  health?:
+    | HealthWebhookPayload
+    | WatchNearAlertPayload
+    | { event: 'health_warning'; receiver?: string; threshold?: string; alertKind?: string };
 }
 
 export interface WebhookConfig {
@@ -259,7 +262,7 @@ export function readKeeperEvent(
         `the health payload carries ${healthFields.join(', ')}; this webhook reports and never sends, signs or approves`,
       );
     }
-    event.health = health as HealthWebhookPayload | WatchNearAlertPayload;
+    event.health = health as HealthWebhookPayload | WatchNearAlertPayload | { event: 'health_warning'; receiver?: string; threshold?: string; alertKind?: string };
   }
   return { ok: true, event, message: buildKeeperMessage(event) };
 }

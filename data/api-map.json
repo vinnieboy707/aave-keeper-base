@@ -6407,6 +6407,179 @@
       ]
     },
     {
+      "path": "src/close-approach.ts",
+      "sha256": "bf7b2c028dce81dff6e965d31d5066fe629976d2e7f75888b2d2e1660f7b34d5",
+      "lines": 377,
+      "imports": [
+        {
+          "local": "HEALTH_TIME_ZONE",
+          "imported": "HEALTH_TIME_ZONE",
+          "from": "./health-exact.js"
+        },
+        {
+          "local": "formatLosAngelesTime",
+          "imported": "formatLosAngelesTime",
+          "from": "./health-exact.js"
+        },
+        {
+          "local": "formatScaled",
+          "imported": "formatScaled",
+          "from": "./health-exact.js"
+        },
+        {
+          "local": "scaleThreshold",
+          "imported": "scaleThreshold",
+          "from": "./health-exact.js"
+        },
+        {
+          "local": "keeperLog",
+          "imported": "log",
+          "from": "./logger.js"
+        },
+        {
+          "local": "redactSecrets",
+          "imported": "redactSecrets",
+          "from": "./logger.js"
+        },
+        {
+          "local": "webhookConfigFromEnv",
+          "imported": "webhookConfigFromEnv",
+          "from": "./webhook.js"
+        },
+        {
+          "local": "KeeperEvent",
+          "imported": "KeeperEvent",
+          "from": "./webhook.js"
+        },
+        {
+          "local": "KeeperWebhook",
+          "imported": "KeeperWebhook",
+          "from": "./webhook.js"
+        },
+        {
+          "local": "WebhookConfig",
+          "imported": "WebhookConfig",
+          "from": "./webhook.js"
+        },
+        {
+          "local": "WebhookResult",
+          "imported": "WebhookResult",
+          "from": "./webhook.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/close-approach.ts",
+          "name": "closeApproachEventFor",
+          "line": 271,
+          "params": [
+            {
+              "name": "payload",
+              "type": "CloseApproachPayload",
+              "optional": false
+            }
+          ],
+          "returns": "KeeperEvent",
+          "returnKeys": [
+            "detail",
+            "health",
+            "kind",
+            "subject"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/close-approach.ts",
+          "name": "closeApproachWebhookConfigFromEnv",
+          "line": 284,
+          "params": [
+            {
+              "name": "env",
+              "type": "NodeJS.ProcessEnv",
+              "optional": true,
+              "default": "process.env"
+            }
+          ],
+          "returns": "WebhookConfig",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "webhookConfigFromEnv"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/close-approach.ts",
+          "name": "deliverCloseApproachAlerts",
+          "line": 318,
+          "params": [
+            {
+              "name": "payloads",
+              "type": "readonly CloseApproachPayload[]",
+              "optional": false
+            },
+            {
+              "name": "webhook",
+              "type": "KeeperWebhook",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "CloseApproachDeliveryOptions",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "Promise<CloseApproachDeliverySummary>",
+          "returnKeys": [
+            "deliveries",
+            "failed",
+            "sent",
+            "total"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "closeApproachEventFor",
+            "error",
+            "isFinite",
+            "isInteger",
+            "push",
+            "redactSecrets",
+            "send",
+            "sleep"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "close-approach maxAttempts must be a positive integer",
+            "close-approach retryDelayMs must be a finite number at or above zero",
+            "delivery_failed"
+          ],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/competition.ts",
       "sha256": "099701997fe940bca666a7d083d1b67e872dfe280342fb36f94c801347e545dc",
       "lines": 231,
@@ -8668,6 +8841,7 @@
           "callers": [
             "scripts/pool-scan.ts",
             "src/activation.ts",
+            "src/close-approach.ts",
             "src/dislocation.ts",
             "src/event-feed.ts",
             "src/health-exact.ts",
@@ -12577,6 +12751,7 @@
           },
           "refusals": [],
           "callers": [
+            "src/close-approach.ts",
             "src/hot-list.ts",
             "src/watch-near-alerts.ts"
           ]
@@ -12612,6 +12787,7 @@
           },
           "refusals": [],
           "callers": [
+            "src/close-approach.ts",
             "src/crossing-eta.ts",
             "src/hot-list.ts",
             "src/market.ts",
@@ -12794,6 +12970,7 @@
             "scripts/crossing-watch.ts",
             "scripts/price-shock.ts",
             "scripts/reliquidation-focus.ts",
+            "src/close-approach.ts",
             "src/crossing-eta.ts",
             "src/crossing-watch.ts",
             "src/watch-near-alerts.ts"
@@ -15315,8 +15492,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "73b631a89a6cea6e79ecf92ae2d8f7183e103d0a53fb2a148728d262941ab7ff",
-      "lines": 3886,
+      "sha256": "1cb55010a8f5fbed32160f982a8b7a67e0f08e1e07aeac08d688666f899ae0a3",
+      "lines": 3911,
       "imports": [
         {
           "local": "readFileSync",
@@ -15999,6 +16176,16 @@
           "from": "./health-exact.js"
         },
         {
+          "local": "CloseApproachGuard",
+          "imported": "CloseApproachGuard",
+          "from": "./close-approach.js"
+        },
+        {
+          "local": "deliverCloseApproachAlerts",
+          "imported": "deliverCloseApproachAlerts",
+          "from": "./close-approach.js"
+        },
+        {
           "local": "hubFromEnv",
           "imported": "hubFromEnv",
           "from": "./hub-loop.js"
@@ -16258,7 +16445,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 282,
+          "line": 286,
           "params": [
             {
               "name": "cfg",
@@ -16357,6 +16544,7 @@
             "custodyAccount",
             "debug",
             "delete",
+            "deliverCloseApproachAlerts",
             "describe",
             "desiredTipWei",
             "directionKey",
@@ -16453,7 +16641,6 @@
             "onPrices",
             "onRefusal",
             "parse",
-            "parseInt",
             "payeeAddress",
             "paymentTx",
             "payoutOutcome",
@@ -17845,6 +18032,7 @@
             "src/accuracy.ts",
             "src/arbitrage.ts",
             "src/chain.ts",
+            "src/close-approach.ts",
             "src/gap-watch.ts",
             "src/hot-list.ts",
             "src/keeper.ts",
@@ -22236,6 +22424,7 @@
             "src/borrowers.ts",
             "src/brain-heartbeat.ts",
             "src/chain.ts",
+            "src/close-approach.ts",
             "src/fatal.ts",
             "src/hub-loop.ts",
             "src/keeper-repair.ts",
@@ -34929,8 +35118,8 @@
     },
     {
       "path": "src/webhook.ts",
-      "sha256": "955f4cf8d020dd4b582f614a9d48b6ffc9d86ac4357f98f8597fce2fdd6d4d70",
-      "lines": 387,
+      "sha256": "d95ea3c0eed1cd878d98692a9080735f9ea7577e995a9fd609d20d0bf86974eb",
+      "lines": 390,
       "imports": [
         {
           "local": "redactSecrets",
@@ -34957,7 +35146,7 @@
         {
           "module": "src/webhook.ts",
           "name": "missingWebhookWarning",
-          "line": 130,
+          "line": 133,
           "params": [
             {
               "name": "config",
@@ -34983,7 +35172,7 @@
         {
           "module": "src/webhook.ts",
           "name": "webhookConfigFromEnv",
-          "line": 135,
+          "line": 138,
           "params": [
             {
               "name": "env",
@@ -35015,13 +35204,14 @@
           ],
           "callers": [
             "scripts/preflight.ts",
+            "src/close-approach.ts",
             "src/keeper.ts"
           ]
         },
         {
           "module": "src/webhook.ts",
           "name": "buildKeeperMessage",
-          "line": 170,
+          "line": 173,
           "params": [
             {
               "name": "event",
@@ -35054,7 +35244,7 @@
         {
           "module": "src/webhook.ts",
           "name": "readKeeperEvent",
-          "line": 221,
+          "line": 224,
           "params": [
             {
               "name": "raw",
@@ -35091,7 +35281,7 @@
         {
           "module": "src/webhook.ts",
           "name": "createKeeperWebhook",
-          "line": 282,
+          "line": 285,
           "params": [
             {
               "name": "config",
@@ -35143,7 +35333,7 @@
         {
           "module": "src/webhook.ts",
           "name": "notifyKeeper",
-          "line": 382,
+          "line": 385,
           "params": [
             {
               "name": "webhook",

@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-23 - Close-approach health webhook ladder for watched mainnet accounts (m307, spec version 38)
+
+spec-version: 38
+spec-sha256: 2e5ae880b0f2b6357763f28a7016a21f1604797f79df9a8d75cd423ef5686f8e
+
+- **What changed.** Added `src/close-approach.ts` and wired it in `src/keeper.ts` (`warnHealth`). The exact ladder has 16 thresholds: `1.01`, `1.005`, `1.002`, `1.001`, `1.0005`, `1.0001`, `1.00009`, `1.00008`, `1.00007`, `1.00006`, `1.00005`, `1.00004`, `1.00003`, `1.00002`, `1.00001`, `1.0000`. Health is the raw uint256 `healthFactor` from `getUserAccountData` compared as bigint at 18 decimals; debt is the raw `totalDebtBase` at 8 decimals; no float or rounding formatter is used. Each step fires once when an armed watched mainnet account crosses it downward; a fast drop fires every crossed step in descending order; a step re-arms only above the threshold plus the set margin `0.0001` (raw `100000000000000`). The payload carries `receiver: chenzo`, `alertKind: close_approach`, account, exact 18-decimal health and raw word, debt raw and USD, block, America/Los_Angeles read time, threshold and threshold raw. Delivery uses Chenzo's keeper phone webhook pair (`KEEPER_WEBHOOK_URL` / `KEEPER_WEBHOOK_TOKEN`), never executor variables; a failed send is logged at error level and retried up to 3 times, and a final failure is logged and counted, never swallowed. Docs: `docs/CLOSE-APPROACH.md`, `docs/WEBHOOKS.md`, `docs/INDEX.md`.
+- **Proof.** Five red-then-green mutations on `src/close-approach.ts`, restored sha256-identical after each: rounded precision compare exit 1 `a raw health one unit above 1.0001 must not fire 1.0001`; double fire exit 1 `the same reading must not fire 1.0005 twice`; fast-drop skip exit 1 `a fast drop must fire every step crossed, none skipped`; silent failed send exit 1 `each failed attempt must be logged at error level`; no retry exit 1 `a failed send must be retried until the third attempt succeeds`. Each rerun green exit 0. Logs: `/tmp/m307-red-*.log`, `/tmp/m307-green-*.log`; table in `docs/TEST-RED-PROOFS.md` and the m307 handoff entry.
+- **Gate.** `npm test` exit 0: 2,493 tests in 307 suites, 2,493 pass, 0 fail, 0 skipped (2026-12-23, log `/tmp/m307-final-test.log`); `npm run lint` exit 0; `npm run verify` exit 0 (includes a second `npm test` run, the contract tests and all checks; log `/tmp/m307-final-verify.log`); `check:stats` 5 rules, 0 failed (unit 2,493 tests in 217 files); `check:docs` 108 documents; `check:spec`, `check:criticality` 622 entries, `check:layout`, `check:strict` exit 0.
 
 ## 2026-12-23 - three open decision rows q28 q29 q30 recorded and closed with proof (m308, spec version 38)
 

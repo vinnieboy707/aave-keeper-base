@@ -133,6 +133,10 @@ import {
   ExactHealthGuard,
   buildWatchlistWebhookEntries,
 } from './health-exact.js';
+import {
+  CloseApproachGuard,
+  deliverCloseApproachAlerts,
+} from './close-approach.js';
 import { hubFromEnv, withHub } from './hub-loop.js';
 import { createInstructionHandler, instructionPathsFromEnv } from './hub-instructions.js';
 import { AUDIT_PATH } from './policy.js';
@@ -741,8 +745,15 @@ export async function runKeeper(
       ? buildWatchlistWebhookEntries(watchlistForWebhooks.watchlist)
       : [];
   const healthWarnings = new ExactHealthGuard(watchlistWebhookEntries.map((entry) => entry.account));
+  // Close-approach ladder for the watched mainnet accounts only. The watchlist
+  // entries exist only when the keeper chain matches the chain-1 watchlist, so
+  // a Base keeper registers no close-approach account and fires no phone alert.
+  const closeApproach = new CloseApproachGuard(watchlistWebhookEntries.map((entry) => entry.account));
   if (watchlistWebhookEntries.length > 0) {
-    log.info(`health webhooks: ${watchlistWebhookEntries.length} watchlist account(s) registered`);
+    log.info(
+      `health webhooks: ${watchlistWebhookEntries.length} watchlist account(s) registered; ` +
+        `${closeApproach.entryCount} close-approach account(s) registered`,
+    );
   }
   // Current watch data feeds the alert tier and risk score. A broken prediction
   // file never stops the keeper: the health warning still fires without it.
@@ -772,20 +783,35 @@ export async function runKeeper(
     const riskScore = predictionScores.get(user.toLowerCase() as Address);
     if (riskScore !== undefined) prediction.riskScore = riskScore;
     void (async () => {
-      if (
-        exact?.healthFactorRaw === undefined ||
-        exact.collateralBase === undefined ||
-        exact.debtBase === undefined ||
-        exact.liquidationThresholdBps === undefined
-      ) {
+      if (exact?.healthFactorRaw === undefined || exact.debtBase === undefined) {
         // A read without the raw pool words cannot make an exact threshold
         // decision, so it never falls back to a rounded float comparison.
         return;
       }
+      const readBlock = exact.block ?? (at === undefined ? hotBlock() : Number(at));
       if (exact.debtBase <= 0n) {
         healthWarnings.reset(user);
+        closeApproach.reset(user);
         return;
       }
+      const closePayloads = closeApproach.observe({
+        account: user,
+        chainId: cfg.chainId,
+        healthFactorRaw: exact.healthFactorRaw,
+        debtBase: exact.debtBase,
+        blockNumber: readBlock,
+        readAt: Date.now(),
+      });
+      if (closePayloads.length > 0) {
+        void (async () => {
+          await deliverCloseApproachAlerts(closePayloads, webhook, { log });
+        })().catch((err: unknown) => {
+          log.error(
+            `close-approach webhook FAILED for ${user}: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`,
+          );
+        });
+      }
+      if (exact.collateralBase === undefined || exact.liquidationThresholdBps === undefined) return;
       if (exact.healthFactorRaw > 106n * 10n ** 16n) {
         healthWarnings.reset(user);
         return;
@@ -800,8 +826,7 @@ export async function runKeeper(
         collateralToken: context.collateralToken,
         collateralDecimals: context.collateralDecimals,
         debtAsset: context.debtAsset,
-        blockNumber:
-          exact.block ?? (at === undefined ? hotBlock() : parseInt(at.toString(), 10)),
+        blockNumber: readBlock,
       });
       for (const payload of payloads) {
         notifyKeeper(webhook, {

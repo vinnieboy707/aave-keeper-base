@@ -430,10 +430,10 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds twelve stored figures with value, n, window, source pointer and bound (eight gas/fee figures plus the four m264 arbitrage live quote nets); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,485 tests in 216 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds twelve stored figures with value, n, window, source pointer and bound (eight gas/fee figures plus the four m264 arbitrage live quote nets); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,493 tests in 217 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2485,
-        "unit_files": 216
+        "unit_tests": 2493,
+        "unit_files": 217
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -5109,6 +5109,24 @@
       "tier": 3,
       "kind": "data",
       "role": "Live mainnet FlashLiquidator record: chain 1, contract 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa, 7,678 code bytes, runtime hash 0xd27317611a102d5648e88f5ec59dbea449801357da64578054a886452adcda47, block 26,691,911, read 2026-12-23T08:31:31.950Z (2026-12-23 00:31:31 PST); the fixed F1-F4 source is 19,763 bytes and not deployed."
+    },
+    {
+      "path": "src/close-approach.ts",
+      "tier": 2,
+      "kind": "module",
+      "role": "Close-approach health webhook ladder for the 97 watched mainnet Aave accounts: exact bigint thresholds 1.01, 1.005, 1.002, 1.001, 1.0005, 1.0001, then every 0.00001 down to 1.0000; raw 18-decimal health compared without rounding; one alert per downward crossing; re-arm only above threshold plus the 0.0001 margin; payload receiver chenzo with exact health, debt, block, America/Los_Angeles read time and threshold; delivery to the keeper phone webhook with error logs and retries.",
+      "gaps": "The guard state is in memory per keeper process; a restart re-arms all steps, so a step crossed while the keeper was down fires on the first read after restart. Delivery uses the shared keeper phone webhook and its hourly limit."
+    },
+    {
+      "path": "tests/close-approach.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the exact 16-step close-approach ladder and its raw words in code and docs, 18-decimal raw precision boundaries, once-per-crossing firing and 0.0001 reset margin, no skipped step on a fast drop, Chenzo-only payload fields and env config, loud error-level retry on failed sends, and the keeper wiring.",
+      "pins": [
+        "src/close-approach.ts",
+        "src/health-exact.ts",
+        "src/webhook.ts"
+      ]
     }
   ]
 }

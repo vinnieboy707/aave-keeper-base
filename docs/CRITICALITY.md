@@ -127,7 +127,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/flash.ts` | code | Uniswap V3 packed path encoding, the swap-path table and allowlist, and the per-account weETH/WETH deeper-pool selector; with a short liquidity cache. | `flash.test.ts`<br>`prepared.test.ts` | Live chain reads are not exercised; the selector and allowlist tests use fake chain reads. |
 | `src/funding.ts` | code | bufferedCost / requiredBalance / assessFunding: how much ETH must exist before a send or a deploy. | `funding.test.ts` | None known. |
 | `src/gas-bid.ts` | code | EIP-1559 bid: the worst-case cost of the whole gas limit must clear gas cost plus minProfitOverGasUsd; share-based tip with lost-race escalation bounded by the policy cap. | `gas-bid.test.ts`<br>`limits.test.ts`<br>`prepared.test.ts` | Escalation is unit-tested, not measured against live lost races. |
-| `src/health-exact.ts` | module | Exact bigint health-factor thresholds and webhook payloads: health is computed from Aave base-currency words, scaled to the collateral token's decimals read from decimals(), and compared with bigint thresholds 1.05, 1.02 and 1.00. Payloads carry every decimal up to 18 and the watchlist entry builder covers every watched account. | `health-exact.test.ts`<br>`watch-near-alerts.test.ts` | Context reads (collateral token, debt asset, token decimals) come from the caller; this module is pure bigint arithmetic and formatting. |
+| `src/health-exact.ts` | module | Exact bigint health-factor thresholds and webhook payloads: health is computed from Aave base-currency words, scaled to the collateral token's decimals read from decimals(), and compared with bigint thresholds 1.05, 1.02 and 1.00. Payloads carry every decimal up to 18 and the watchlist entry builder covers every watched account. | `health-exact.test.ts`<br>`watch-near-alerts.test.ts`<br>`close-approach.test.ts` | Context reads (collateral token, debt asset, token decimals) come from the caller; this module is pure bigint arithmetic and formatting. |
 | `src/hot-list.ts` | module | One owner for the keeper's hot list: every entry carries the block it was read at and the millisecond it was seen, a trigger entry is usable for the arm TTL, a sweep entry for one sweep interval, a rival's take at block N blocks a push at N or earlier, and a crossing is a health factor at or below the arm threshold. | `hot-list.test.ts` | It holds no chain state itself: freshness and rival takes are inputs from the caller. |
 | `src/l1-fee.ts` | code | Prices Base's L1 data fee for a representative EIP-1559 payload at the GasPriceOracle predeploy, with a positive, logged fallback. Takes the chain id: chain 1 (Ethereum mainnet) returns a measured zero without calling the Base oracle, and the representative payload carries the same chain id (1 or 8453). | `l1-fee.test.ts` | The simulated send path prices a representative payload, not the exact signed bytes; the armed path prices the exact serialized transaction. |
 | `src/landing.ts` | code | How long a bid may sit: two blocks, then the opportunity is abandoned rather than replaced, with a lagging head treated as pending rather than stale. A pure auto-replace guard refuses a used nonce and allows a stuck replacement only when policy allows. | `landing.test.ts` | The window is unit-tested; the keeper's outstanding-bid guard is exercised through the scripted client only, never against a live chain. |
@@ -162,7 +162,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/tuning.ts` | code | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `tuning.test.ts` | A bound that is too wide is a judgement call the test cannot make. |
 | `src/v3-math.ts` | code | Exact Uniswap V3 exact-input quote from sqrtPriceX96 and in-range liquidity, with price limits and a path composer. | `v3-math.test.ts` | Assumes the trade stays inside the current tick range; crossing is refused, not modelled. |
 
-### Tier 2 — Runtime control (57)
+### Tier 2 — Runtime control (58)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -176,6 +176,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/balance-report.ts` | code | Report contract for balances and funding diagnosis: status line, token lines and the no-ETH/tokens-only distinction. | `balance-report.test.ts` | None known. |
 | `src/borrowers.ts` | code | Rebuilds the borrower set from Borrow logs in 100-block mainnet chunks (40,000 on Base) with configured-host and measured public-host fallback, skips rpc.flashbots.net for log ranges, cools a host that answers 403 or 429 for 5 minutes after one concise line with no request body, splits ranges refused for size, and fails closed when every host refuses or is cooling. | `borrowers.test.ts` | None known. |
 | `src/brain-heartbeat.ts` | code | Off-host keeper liveness writer for Cloud Brain: posts { at, state } to POST /_heartbeat with Authorization: Bearer BRAIN_TOKEN, throttled to BRAIN_HEARTBEAT_MS, non-blocking and non-throwing, with the token never in a URL or log. | `brain-heartbeat.test.ts` | No live POST to Cloud Brain runs in this workspace; the Worker route is proven by cloud-brain tests and the heartbeat client by a fake fetch. |
+| `src/close-approach.ts` | module | Close-approach health webhook ladder for the 97 watched mainnet Aave accounts: exact bigint thresholds 1.01, 1.005, 1.002, 1.001, 1.0005, 1.0001, then every 0.00001 down to 1.0000; raw 18-decimal health compared without rounding; one alert per downward crossing; re-arm only above threshold plus the 0.0001 margin; payload receiver chenzo with exact health, debt, block, America/Los_Angeles read time and threshold; delivery to the keeper phone webhook with error logs and retries. | `close-approach.test.ts` | The guard state is in memory per keeper process; a restart re-arms all steps, so a step crossed while the keeper was down fires on the first read after restart. Delivery uses the shared keeper phone webhook and its hourly limit. |
 | `src/competition.ts` | module | The contest policy: latency budget, tip ladder, chase stop. Decides how much of the headroom a race may cost. | `competition.test.ts`<br>`timeline.test.ts` | Budgets are policy targets, not measurements of this host's RPC latency. |
 | `src/crossing-eta.ts` | module | Read-only crossing ETA arithmetic: parses full-precision health, computes the health gap to 1.00, debt growth per window and block-time interpolation, and formats the figures in the documented units. Pure functions, no RPC writes and no sends. | `crossing-eta.test.ts` | ETAs are linear projections from the observed window, not guarantees; a repayment, supply change or price move resets them. |
 | `src/crossing-watch.ts` | code | Read-only crossing watch for the m286 focus 25: 30-day hourly-window fall rate (fall of 0.005 or more per 1-hour window, NO DATA with a null rate when no window was counted, never zero percent), short list of measured fallers, NEAR LINE flag (verified health below 1.02 only with two agreeing reads within 0.001), the NEAR LINE stdout alert line, the markdown report, writeHourlySamplesFile for the recorded hourly history file (a failed write throws loudly naming the file), and appendHourlySample, which adds one sample per account per run and refuses to duplicate, clobber, reorder or drop a sample. | `crossing-watch.test.ts` | Offline tests use injected history and reads; the live 30-day history, the hourly schedule run and dual-host current reads are proven only by a live crossing:watch run. |
@@ -220,11 +221,11 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/watch-check.ts` | module | The watch check report: block, prices, gas, health, debt, net and readiness, each with a UTC read time. The writer rewrites the whole report and refuses a number read before the check started, a non-UTC time, a missing field or a read time reused from the previous check. checkWatch runs every reader once per check and stamps each answer after its read. | `watch-check.test.ts` | The writer proves the freshness rule; the hot-pass wiring is covered by source guards and no live socket run has exercised the report. |
 | `src/watch-near-alerts.ts` | module | Formats watch-near crossing-speed and dive alert payloads from exact health states, with thresholds, dedupe keys and the executor relay envelope. Pure formatting, no delivery and no sends. | `watch-near-alerts.test.ts` | Delivery and execution are outside this module; it trusts the caller's fresh watch state. |
 | `src/watch-output.mjs` | code | The one canonical mainnet watch output path and shape: jobs/watch-mainnet/last.json, resolveWatchOutputPath, readWatchOutput, writeWatchOutput, watchOutputBlock and isWatchOutputObject. Imported by scripts/liquidation-watch.mjs and tests/watch-mainnet-output.test.ts so the writer and every reader resolve one path. | `watch-mainnet-output.test.ts` | The shape guard cannot detect every possible hand edit of the JSON fields inside a valid watch output; the drift test covers location, pasted copies and block freshness. |
-| `src/webhook.ts` | code | The keeper's outbound webhook: eleven report-only event kinds, the one-line phone text, an hourly dedupe key, an hourly flood limit, a short timeout, and a fire-and-forget call form the loop cannot be held by. | `env-names.test.ts`<br>`keeper-webhook-wiring.test.ts`<br>`webhook.test.ts` | Delivery to the live relay is checked by docs/WEBHOOKS.md and the curl in it, not by a test that needs RELAY_TOKEN. |
+| `src/webhook.ts` | code | The keeper's outbound webhook: eleven report-only event kinds, the one-line phone text, an hourly dedupe key, an hourly flood limit, a short timeout, and a fire-and-forget call form the loop cannot be held by. | `env-names.test.ts`<br>`keeper-webhook-wiring.test.ts`<br>`webhook.test.ts`<br>`close-approach.test.ts` | Delivery to the live relay is checked by docs/WEBHOOKS.md and the curl in it, not by a test that needs RELAY_TOKEN. |
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (438)
+### Tier 3 — Operator tooling and guards (439)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -264,7 +265,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `data/executor-deployment.json` | data | The deployment record the executor checks: chain, contract, the keccak256 of the deployed bytecode, its size, and the one allowlisted recipient. | — | The code hash was pinned from a live eth_getCode read, so it proves the code has not changed since the pin, not that it was built from this source. |
 | `data/integrity-ledger.json` | data | The declared debt: the dead exports and untested functions that existed when the check was added. A name that is not here fails npm run integrity; a name that is fixed must be removed. | — | It records names, not reasons: an entry is debt acknowledged, never a claim that the function is safe. |
 | `data/mainnet-deployment.json` | data | Live mainnet FlashLiquidator record: chain 1, contract 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa, 7,678 code bytes, runtime hash 0xd27317611a102d5648e88f5ec59dbea449801357da64578054a886452adcda47, block 26,691,911, read 2026-12-23T08:31:31.950Z (2026-12-23 00:31:31 PST); the fixed F1-F4 source is 19,763 bytes and not deployed. | — | — |
-| `data/stats.json` | data | Committed baseline for the stats gate (npm run check:stats). Holds twelve stored figures with value, n, window, source pointer and bound (eight gas/fee figures plus the four m264 arbitrage live quote nets); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,485 tests in 216 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json. | — | The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json. |
+| `data/stats.json` | data | Committed baseline for the stats gate (npm run check:stats). Holds twelve stored figures with value, n, window, source pointer and bound (eight gas/fee figures plus the four m264 arbitrage live quote nets); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,493 tests in 217 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json. | — | The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json. |
 | `db/error_log_v1.sql` | schema | One error table schema: public.error_log with the shared public.cell_log fallback columns, RLS and service-role grants only. | — | — |
 | `db/public-fee-ledger.sql` | schema | The committed DDL for Supabase public.fee_ledger (project cgahfflzotplqsanetbb), read live on 17 December 2026: columns, constraints, indexes, sequence, RLS, the committed public.tg_notify_fee function and its notify_fee_ins trigger. | — | Rebuilds need db/public-notify-push.sql applied first, and the live trigger's notification still runs through pg_net to the shared ntfy topic. |
 | `db/public-notify-push.sql` | schema | The committed SQL for shared Honeycomb public.notify_push(text, text, text), read live on 17 December 2026: it posts the fee-ledger notification through net.http_post from pg_net and fails loudly when net.http_post is missing. | — | The committed function uses the shared ntfy topic; the real network delivery from Supabase is not exercised from this workspace. |
@@ -479,6 +480,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/check-rule-tests.test.ts` | test | Pins the check-rule-tests gate refusal paths with fixtures for an empty test list and an unmapped rule, then runs the gate on this repository. | — | — |
 | `tests/check-stats.test.ts` | test | Pins the stats gate and its wiring: fails when check:stats is missing from package.json, verify does not run it or the runbook omits it or drops the Stats gate section; proves the gate passes on this repository and fails on a figure missing n, window, source or bound, a value that differs from its source, a dropped test count, a lowered or stale stored count, deleted indented test( or it( declarations, unit tests registered in loops counted exactly (4 pass, 5 fail), a dropped contract or audit Solidity test, missing m264 arbitrage figures, a criticality.json unit count or file count that differs from data/stats.json or is missing, a fresh registration count that differs from data/stats.json or criticality.json, an address record without its chain read, a new address in a fixture doc or data file with no chain read (exit 1) and its removal (exit 0), a known_non_wallet mark, malformed provenance records, and a missing or empty baseline. | — | — |
 | `tests/clock.test.ts` | test | Pins the UTC and America/Los_Angeles dual time example in PST, the summer PDT clock and the invalid-date refusal. | — | — |
+| `tests/close-approach.test.ts` | test | Pins the exact 16-step close-approach ladder and its raw words in code and docs, 18-decimal raw precision boundaries, once-per-crossing firing and 0.0001 reset margin, no skipped step on a fast drop, Chenzo-only payload fields and env config, loud error-level retry on failed sends, and the keeper wiring. | — | — |
 | `tests/cloudflare-env-names.test.ts` | test | Pins the Cloudflare API env names to Chenzo's document: ONEINCH_API first and every required spelling in the Worker Env, env template, Cloudflare docs and secret checklists; fails when a name drifts or an old Cloudflare or relay spelling returns, checks the provider module exports the canonical list in order, and checks the Cloudflare doc lists the routes, bindings, deploy command and per-secret commands. | — | — |
 | `tests/competition.test.ts` | test | Pins the latency budget, the tip ladder and the per-position stop. | — | — |
 | `tests/compliance.test.ts` | test | Fails if a permanent switch is turned off or the staging document stops naming it. | — | — |
@@ -769,6 +771,9 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/chain.ts` | 0 | → | `src/config.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/chain.ts` | 0 | → | `src/logger.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/chains.ts` | 1 | → | `src/abi.ts` | 0 | Tier 1 consumes money code |
+| `src/close-approach.ts` | 2 | → | `src/health-exact.ts` | 1 | Tier 2 consumes money code |
+| `src/close-approach.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
+| `src/close-approach.ts` | 2 | → | `src/webhook.ts` | 2 | same tier |
 | `src/competition.ts` | 2 | → | `src/gas-bid.ts` | 1 | Tier 2 consumes money code |
 | `src/competition.ts` | 2 | → | `src/policy.ts` | 1 | Tier 2 consumes money code |
 | `src/competition.ts` | 2 | → | `src/profit-floor.ts` | 0 | Tier 2 consumes money code |
@@ -858,6 +863,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/keeper.ts` | 2 | → | `src/chain.ts` | 0 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/chains.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/clock.ts` | 1 | Tier 2 consumes money code |
+| `src/keeper.ts` | 2 | → | `src/close-approach.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/competition.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/config.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/decisions.ts` | 2 | same tier |
@@ -995,13 +1001,13 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 
 | Module | Tier | Imported by | From Tier 0/1 |
 | --- | --- | --- | --- |
-| `src/logger.ts` | 1 | 19 | `src/allow-paths.ts`<br>`src/chain.ts`<br>`src/config.ts`<br>`src/execute.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/policy.ts`<br>`src/price-usd.ts` |
+| `src/logger.ts` | 1 | 20 | `src/allow-paths.ts`<br>`src/chain.ts`<br>`src/config.ts`<br>`src/execute.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/policy.ts`<br>`src/price-usd.ts` |
 | `src/chain.ts` | 0 | 15 | `src/bundle-preflight.ts`<br>`src/execute.ts`<br>`src/flash-fee.ts`<br>`src/flash.ts`<br>`src/l1-fee.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/prepared.ts`<br>`src/triggers.ts` |
 | `src/abi.ts` | 0 | 13 | `src/bundle-preflight.ts`<br>`src/chains.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/payout.ts`<br>`src/prepared.ts`<br>`src/triggers.ts` |
 | `src/policy.ts` | 1 | 13 | `src/allow-paths.ts`<br>`src/arbitrage.ts`<br>`src/attempts.ts`<br>`src/caps.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts`<br>`src/replay.ts` |
 | `src/config.ts` | 1 | 12 | `src/chain.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts`<br>`src/signer.ts` |
 | `src/profit-floor.ts` | 0 | 12 | `src/arbitrage.ts`<br>`src/attempts.ts`<br>`src/gas-bid.ts`<br>`src/market.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay.ts`<br>`src/sizing.ts` |
-| `src/health-exact.ts` | 1 | 9 | `src/hot-list.ts`<br>`src/market.ts`<br>`src/triggers.ts` |
+| `src/health-exact.ts` | 1 | 10 | `src/hot-list.ts`<br>`src/market.ts`<br>`src/triggers.ts` |
 | `src/clock.ts` | 1 | 8 | `src/arbitrage.ts`<br>`src/attempts.ts`<br>`src/logger.ts`<br>`src/replay-loop.ts` |
 | `src/market.ts` | 1 | 8 | `src/caps.ts`<br>`src/execute.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts` |
 | `src/chains.ts` | 1 | 6 | `src/chain.ts`<br>`src/config.ts` |
@@ -1009,6 +1015,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/caps.ts` | 1 | 5 | `src/arbitrage.ts`<br>`src/execute.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |
 | `src/flash.ts` | 1 | 5 | `src/chain-paths.ts`<br>`src/execute.ts`<br>`src/market.ts` |
 | `src/finish-plan.mjs` | 1 | 4 | `src/config.ts`<br>`src/phone-command.ts`<br>`src/phone-finish.ts` |
+| `src/webhook.ts` | 2 | 4 | — |
 | `src/competition.ts` | 2 | 3 | — |
 | `src/hot-list.ts` | 1 | 3 | `src/triggers.ts` |
 | `src/l1-fee.ts` | 1 | 3 | `src/execute.ts`<br>`src/market.ts` |
@@ -1017,7 +1024,6 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/terminal-style.ts` | 1 | 3 | `src/debt-loop.ts`<br>`src/logger.ts` |
 | `src/triggers.ts` | 1 | 3 | `src/config.ts` |
 | `src/tuning.ts` | 1 | 3 | `src/config.ts` |
-| `src/webhook.ts` | 2 | 3 | — |
 | `src/account-predictions.ts` | 2 | 2 | — |
 | `src/activation.ts` | 3 | 2 | — |
 | `src/alerts.ts` | 2 | 2 | — |
@@ -1045,6 +1051,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/borrowers.ts` | 2 | 1 | — |
 | `src/brain-heartbeat.ts` | 2 | 1 | — |
 | `src/bundle.ts` | 1 | 1 | — |
+| `src/close-approach.ts` | 2 | 1 | — |
 | `src/crossing-eta.ts` | 2 | 1 | — |
 | `src/decisions.ts` | 2 | 1 | — |
 | `src/dislocation.ts` | 1 | 1 | `src/event-feed.ts` |
