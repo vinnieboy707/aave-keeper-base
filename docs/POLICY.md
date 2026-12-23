@@ -633,7 +633,7 @@ shows whether it is engaged.
 | `npm run test:empty` | fails on any zero-byte file |
 | `npm run preflight` | deployment readiness: policy, artifact, chain, signer, wiring. Never signs |
 | `npm run policy:check` | prints the effective policy, state and kill switch |
-| `npm run deploy:gate` | one deploy process gate: five agents for verify exit 0, real-state proof, completed_stages row, rollback line and deploy wiring; read-only |
+| `npm run deploy:gate` | one deploy process gate: five agents for verify exit 0, real-state proof, live completed_stages row verified in Supabase, rollback line and deploy wiring; read-only on chain, reads no deploy key |
 | `npm run debt-loop` | six-link debt loop check over one confirmed liquidation receipt; prints value, source, UTC and PT per link, alerts on any break and exits 1; read-only |
 | `npm run deploy:contract` | mainnet preflight; adds `-- --confirm` to send (runs the deploy gate first) |
 | `npm run once` | one mainnet sweep in dry-run |
@@ -665,7 +665,7 @@ than only how much is missing — see "What the floor buys" above.
 2. `npm run deploy:contract` — prints deployer, balance, gas estimate and cost,
    and refuses if the balance is below 2× the estimate.
    Rollback: none needed; this preflight reads and estimates and sends nothing.
-3. `npm run deploy:gate` — starts five agents and requires all five passes: `npm run verify` exits 0, a fresh real-state proof, a `public.completed_stages` row, an exact rollback line in `docs/ROLLBACK.md`, and one deploy process wiring. Write the completed stage row JSON to `state/deploy-gate-stage.json` or set `DEPLOY_GATE_STAGE_JSON` first. It reads no key and sends nothing; any missing part exits non-zero.
+3. `npm run deploy:gate` — starts five agents and requires all five passes: `npm run verify` exits 0, a fresh real-state proof, a fresh `public.completed_stages` row that exists in Supabase and is no more than 30 minutes old, an exact rollback line in `docs/ROLLBACK.md`, and one deploy process wiring. Write the completed stage row JSON to `state/deploy-gate-stage.json` (SQL: `SELECT row_to_json(s) FROM public.completed_stages s WHERE id = <id>;`) or set `DEPLOY_GATE_STAGE_JSON` first; the gate verifies the row id with a read-only Supabase GET using `SUPABASE_URL` and a Supabase key. It reads no deploy key and sends nothing; any missing file, bad JSON, unknown row id, stale proof or failed read exits non-zero with the exact next step.
    Rollback: none needed; this gate is read-only and changes nothing.
 4. `npm run deploy:contract -- --confirm` — runs the same deploy gate first, deploys, then verifies that code exists at the address and that `owner()` is the deployer.
    Rollback: pause with `setPaused(true)` from the owner wallet, then revoke the operator with `setOperator(0)`; see [MAINNET-DEPLOY.md](MAINNET-DEPLOY.md#rollback).

@@ -12,12 +12,19 @@
  *   76c1c65c deploy-process    the workflow and deploy script use this one gate
  *
  * It prints one PASS or FAIL line per agent with value, source and read time,
- * then exits 0 only when every rule passes. It reads no key, signs nothing,
- * sends no transaction and changes no chain state. A failed agent or read is
- * printed as FAILED and exits non-zero, never as a pass.
+ * then exits 0 only when every rule passes. It reads no chain or deploy key,
+ * signs nothing, sends no transaction and changes no chain state. It makes one
+ * read-only PostgREST GET to public.completed_stages to prove the stage row is
+ * real, using SUPABASE_URL and a Supabase key from the environment, the user
+ * secrets file or .env. A missing stage file, unreadable JSON, a row id that is
+ * not in public.completed_stages, or a proof older than 30 minutes fails closed
+ * with the exact next step. A failed agent or read is printed as FAILED and
+ * exits non-zero, never as a pass.
  */
 import { spawn } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import {
   DEPLOY_GATE_AGENTS,
   DEPLOY_GATE_PATHS,
@@ -33,6 +40,17 @@ import { spawnSync as postureSpawn } from 'node:child_process';
 
 const DEFAULT_CHAIN_ID = 1;
 const DEFAULT_STAGE_FILE = 'state/deploy-gate-stage.json';
+const STAGE_SUPABASE_URL_NAMES = ['SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL'] as const;
+const STAGE_SUPABASE_KEY_NAMES = [
+  'SUPABASE_SECRET_KEY',
+  'SERVICE_ROLE_KEY',
+  'SUPABASE_SERVICE_ROLE_KEY',
+  'SUPABASE_SERVICE_KEY',
+  'SUPABASE_KEY',
+] as const;
+const STAGE_READ_TIMEOUT_MS = 10_000;
+const STAGE_NEXT_STEP =
+  'write one fresh public.completed_stages row as JSON to state/deploy-gate-stage.json (SQL: SELECT row_to_json(s) FROM public.completed_stages s WHERE id = <id>;), or set DEPLOY_GATE_STAGE_JSON to that row JSON, then rerun npm run deploy:gate. Never use an empty or guessed row.';
 
 const postureEnv = { ...process.env };
 delete postureEnv.CHAIN_ID;
@@ -240,7 +258,171 @@ interface StageResult {
   report: AgentPass;
 }
 
-function runStageAgent(): StageResult {
+function isPlaceholder(value: string): boolean {
+  return /^<.*>$/.test(value) || /^your[-_ ]/i.test(value) || /^(changeme|todo|xxx+)$/i.test(value);
+}
+
+function firstSet(env: NodeJS.ProcessEnv, names: readonly string[]): string | undefined {
+  for (const name of names) {
+    const value = env[name]?.trim();
+    if (value !== undefined && value !== '') return value;
+  }
+  return undefined;
+}
+
+/** Same KEY=VALUE layers as check:queue-floor: real env, user secrets file, then .env. */
+function loadStageEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  const merged: NodeJS.ProcessEnv = { ...env };
+  const xdg = env.XDG_CONFIG_HOME?.trim();
+  const base = xdg !== undefined && xdg !== '' ? xdg : join(homedir(), '.config');
+  const files = [join(base, 'aave-keeper', 'secrets.env'), join(process.cwd(), '.env')];
+  for (const file of files) {
+    if (!existsSync(file)) continue;
+    let text = '';
+    try {
+      text = readFileSync(file, 'utf8');
+    } catch (error) {
+      throw new Error(`cannot read ${file}: ${messageOf(error)}`);
+    }
+    for (const line of text.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (trimmed === '' || trimmed.startsWith('#')) continue;
+      const eq = trimmed.indexOf('=');
+      if (eq < 1) continue;
+      const name = trimmed.slice(0, eq).trim();
+      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) continue;
+      let value = trimmed.slice(eq + 1).trim();
+      if (
+        value.length >= 2 &&
+        ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'")))
+      ) {
+        value = value.slice(1, -1);
+      }
+      const existing = merged[name]?.trim();
+      if (existing !== undefined && existing !== '') continue;
+      if (value === '' || isPlaceholder(value)) continue;
+      merged[name] = value;
+    }
+  }
+  return merged;
+}
+
+function redactKey(text: string, key: string): string {
+  return key === '' ? text : text.split(key).join('[redacted]');
+}
+
+type LiveStageRead =
+  | { ok: true; row: Record<string, unknown> }
+  | { ok: false; message: string };
+
+async function readLiveStageRow(id: string): Promise<LiveStageRead> {
+  let env: NodeJS.ProcessEnv;
+  try {
+    env = loadStageEnv();
+  } catch (error) {
+    return { ok: false, message: `cannot read the Supabase environment: ${messageOf(error)}` };
+  }
+  const rawUrl = firstSet(env, STAGE_SUPABASE_URL_NAMES);
+  const key = firstSet(env, STAGE_SUPABASE_KEY_NAMES);
+  if (rawUrl === undefined || key === undefined) {
+    const missing = [
+      rawUrl === undefined ? STAGE_SUPABASE_URL_NAMES.join(' or ') : '',
+      key === undefined ? `a Supabase key (${STAGE_SUPABASE_KEY_NAMES.join(' or ')})` : '',
+    ]
+      .filter((item) => item !== '')
+      .join(' and ');
+    return {
+      ok: false,
+      message: `cannot verify completed_stages id=${id}: missing ${missing}; set it in the environment, ~/.config/aave-keeper/secrets.env, or .env`,
+    };
+  }
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(rawUrl);
+  } catch {
+    return { ok: false, message: 'cannot verify completed_stages row: SUPABASE_URL is not a URL; no value was printed and no read was made' };
+  }
+  const local = parsedUrl.protocol === 'http:' && (parsedUrl.hostname === '127.0.0.1' || parsedUrl.hostname === 'localhost');
+  if (parsedUrl.protocol !== 'https:' && !local) {
+    return { ok: false, message: 'cannot verify completed_stages row: SUPABASE_URL must be https (http is allowed only for localhost tests)' };
+  }
+  const query = `completed_stages?select=id,stage,piece,repo,evidence,source,completed_at&id=eq.${encodeURIComponent(id)}`;
+  let response: Response;
+  let body = '';
+  try {
+    response = await fetch(`${parsedUrl.origin}/rest/v1/${query}`, {
+      method: 'GET',
+      headers: {
+        apikey: key,
+        authorization: `Bearer ${key}`,
+        accept: 'application/json',
+        'accept-profile': 'public',
+      },
+      signal: AbortSignal.timeout(STAGE_READ_TIMEOUT_MS),
+    });
+    body = await response.text();
+  } catch (error) {
+    return {
+      ok: false,
+      message: `cannot verify completed_stages id=${id}: public.completed_stages read failed: ${redactKey(messageOf(error), key)}`,
+    };
+  }
+  if (response.status < 200 || response.status >= 300) {
+    const clipped = body.length > 300 ? `${body.slice(0, 300)}...` : body;
+    return {
+      ok: false,
+      message: `cannot verify completed_stages id=${id}: public.completed_stages read refused http ${String(response.status)}: ${redactKey(clipped, key).trim()}`,
+    };
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(body) as unknown;
+  } catch {
+    return { ok: false, message: `cannot verify completed_stages id=${id}: public.completed_stages returned invalid JSON` };
+  }
+  if (!Array.isArray(parsed)) {
+    return { ok: false, message: `cannot verify completed_stages id=${id}: public.completed_stages returned a non-array JSON value` };
+  }
+  if (parsed.length === 0) {
+    return {
+      ok: false,
+      message: `FAILED completed_stages id=${id} does not exist in public.completed_stages; record the row first, then rerun npm run deploy:gate`,
+    };
+  }
+  const row = parsed[0];
+  if (typeof row !== 'object' || row === null || Array.isArray(row)) {
+    return { ok: false, message: `cannot verify completed_stages id=${id}: public.completed_stages returned a non-object row` };
+  }
+  return { ok: true, row: row as Record<string, unknown> };
+}
+
+function stageMismatch(local: CompletedStageRow, live: Record<string, unknown>): string | undefined {
+  if (String(local.id).trim() !== String(live.id).trim()) {
+    return `id ${String(local.id)} does not match the live row id ${String(live.id)}`;
+  }
+  for (const field of ['stage', 'piece', 'source', 'evidence'] as const) {
+    if (String(local[field] ?? '').trim() !== String(live[field] ?? '').trim()) {
+      return `${field} does not match the live public.completed_stages row`;
+    }
+  }
+  if (nonEmptyString(local.repo) || nonEmptyString(live.repo)) {
+    if (String(local.repo ?? '').trim() !== String(live.repo ?? '').trim()) {
+      return 'repo does not match the live public.completed_stages row';
+    }
+  }
+  const localCompleted = Date.parse(String(local.completed_at ?? ''));
+  const liveCompleted = Date.parse(String(live.completed_at ?? ''));
+  if (!Number.isFinite(localCompleted) || !Number.isFinite(liveCompleted) || localCompleted !== liveCompleted) {
+    return 'completed_at does not match the live public.completed_stages row';
+  }
+  return undefined;
+}
+
+function nonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim() !== '';
+}
+
+async function runStageAgent(): Promise<StageResult> {
   const at = new Date();
   const rawJson = process.env.DEPLOY_GATE_STAGE_JSON?.trim();
   const filePath = process.env.DEPLOY_GATE_STAGE_FILE?.trim() || DEFAULT_STAGE_FILE;
@@ -252,35 +434,63 @@ function runStageAgent(): StageResult {
   } else {
     source = `file ${filePath} (completed_stages row)`;
     if (!existsSync(filePath)) {
-      const value = `FAILED completed_stages row is missing: set DEPLOY_GATE_STAGE_JSON or write ${filePath}`;
+      const value = `FAILED completed_stages row is missing: ${STAGE_NEXT_STEP} (looked for ${filePath})`;
       console.error(`deploy-gate: ${value}`);
       return { report: makeReport('completed-stage', false, value, source, at) };
     }
     try {
       text = readFileSync(filePath, 'utf8');
     } catch (error) {
-      const value = `FAILED cannot read ${filePath}: ${messageOf(error)}`;
+      const value = `FAILED cannot read ${filePath}: ${messageOf(error)}; ${STAGE_NEXT_STEP}`;
       console.error(`deploy-gate: ${value}`);
       return { report: makeReport('completed-stage', false, value, source, at) };
     }
   }
+  let stage: CompletedStageRow;
   try {
     const parsed = JSON.parse(text) as unknown;
     if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
       throw new Error('completed_stages row is not a JSON object');
     }
-    const stage = parsed as CompletedStageRow;
-    const ok = stage.id !== undefined && String(stage.id).trim() !== '';
-    const value = ok
-      ? `completed_stages id=${String(stage.id)} stage=${String(stage.stage)} piece=${String(stage.piece)}`
-      : 'FAILED completed_stages row has no id';
-    if (!ok) console.error(`deploy-gate: ${value}`);
-    return { stage, report: makeReport('completed-stage', ok, value, source, at) };
+    stage = parsed as CompletedStageRow;
   } catch (error) {
-    const value = `FAILED completed_stages row is not valid JSON: ${messageOf(error)}`;
+    const value = `FAILED completed_stages row is not valid JSON: ${messageOf(error)}; ${STAGE_NEXT_STEP}`;
     console.error(`deploy-gate: ${value}`);
     return { report: makeReport('completed-stage', false, value, source, at) };
   }
+  if (stage.id === undefined || stage.id === null || String(stage.id).trim() === '') {
+    const value = `FAILED completed_stages row has no id; ${STAGE_NEXT_STEP}`;
+    console.error(`deploy-gate: ${value}`);
+    return { report: makeReport('completed-stage', false, value, source, at) };
+  }
+  const id = String(stage.id).trim();
+  const live = await readLiveStageRow(id);
+  if (!live.ok) {
+    const value = `${live.message.startsWith('FAILED') ? '' : 'FAILED '}${live.message}`;
+    console.error(`deploy-gate: ${value}`);
+    return { report: makeReport('completed-stage', false, value, source, at) };
+  }
+  const mismatch = stageMismatch(stage, live.row);
+  if (mismatch !== undefined) {
+    const value = `FAILED completed_stages id=${id} in ${source} ${mismatch}; ${STAGE_NEXT_STEP}`;
+    console.error(`deploy-gate: ${value}`);
+    return { report: makeReport('completed-stage', false, value, source, at) };
+  }
+  const completedAt = String(live.row.completed_at ?? stage.completed_at ?? '');
+  const verified: CompletedStageRow = {
+    id: live.row.id as CompletedStageRow['id'],
+    stage: String(live.row.stage ?? ''),
+    piece: String(live.row.piece ?? ''),
+    repo: live.row.repo === null || live.row.repo === undefined ? undefined : String(live.row.repo),
+    evidence: String(live.row.evidence ?? ''),
+    source: String(live.row.source ?? ''),
+    completed_at: completedAt,
+  };
+  const value = `completed_stages id=${String(verified.id)} stage=${String(verified.stage)} piece=${String(verified.piece)} verified in public.completed_stages`;
+  return {
+    stage: verified,
+    report: makeReport('completed-stage', true, value, `${source}, public.completed_stages read-only GET`, at),
+  };
 }
 
 interface RollbackResult {
@@ -374,13 +584,14 @@ async function main(): Promise<void> {
   if (entryRefusal !== undefined) throw new Error(`deploy gate: ${entryRefusal}`);
 
   const rpcUrl = process.env.RPC_URL?.trim() || entry.rpcUrl;
-  console.log('deploy gate: read-only five-agent check — no sends, no key reads, no chain writes.');
+  console.log('deploy gate: read-only five-agent check — no sends, no chain writes, no deploy key; reads one public.completed_stages row.');
 
   const verifyPromise = runVerifyAgent();
-  const stageResult = runStageAgent();
+  const stagePromise = runStageAgent();
   const rollbackResult = runRollbackAgent();
   const processReport = runProcessAgent();
   const verify = await verifyPromise;
+  const stageResult = await stagePromise;
   // Read the chain proof after verify finishes: a long verify must not age the
   // proof out before the gate decides, while the proof still shows the live
   // chain state at decision time.
@@ -416,7 +627,7 @@ async function main(): Promise<void> {
   }
   const stageId = stageResult.stage?.id === undefined ? 'unknown' : String(stageResult.stage.id);
   console.log(
-    `deploy gate OK: verify exit 0, real-state proof chain ${String(proof.proof?.chainId)} block ${String(proof.proof?.block)}, completed_stages id ${stageId}, rollback lines for ${DEPLOY_GATE_PATHS.join(' and ')}, ${String(reports.length)} of 5 agent passes.`,
+    `deploy gate OK: verify exit 0, real-state proof chain ${String(proof.proof?.chainId)} block ${String(proof.proof?.block)}, completed_stages id ${stageId} verified in public.completed_stages, rollback lines for ${DEPLOY_GATE_PATHS.join(' and ')}, ${String(reports.length)} of 5 agent passes.`,
   );
 }
 

@@ -414,11 +414,11 @@ the rules and the one-line check.
 | --- | --- | --- |
 | `124e55c4` | `verify` | `npm run verify` exits 0 |
 | `e1d2386b` | `real-state-proof` | read-only RPC answer on `CHAIN_ID` with block, source, value and fresh UTC plus PT read time |
-| `bd229a74` | `completed-stage` | a `public.completed_stages` row in `DEPLOY_GATE_STAGE_JSON` or `state/deploy-gate-stage.json` |
+| `bd229a74` | `completed-stage` | a fresh `public.completed_stages` row in `DEPLOY_GATE_STAGE_JSON` or `state/deploy-gate-stage.json`, verified by id in `public.completed_stages` with `completed_at` no more than 30 minutes old |
 | `c0b40c0e` | `rollback-line` | an exact rollback command in backticks in `docs/ROLLBACK.md` for `scripts/deploy.ts` and `.github/workflows/deploy.yml` |
 | `76c1c65c` | `deploy-process` | the workflow and `scripts/deploy.ts --confirm` both call `npm run deploy:gate` |
 
-The gate refuses with a non-zero exit when any part is missing, stale or failed. It reads no key, signs nothing, sends no transaction and changes no chain state. `scripts/deploy.ts --confirm` runs the same gate before it reads the deploy key, so a local deploy and the CI workflow use one process. Write the latest completed stage row JSON to `state/deploy-gate-stage.json`, or set `DEPLOY_GATE_STAGE_JSON`, before running the gate.
+The gate refuses with a non-zero exit when any part is missing, stale or failed. It reads no chain or deploy key, signs nothing, sends no transaction and changes no chain state. It makes one read-only PostgREST GET to `public.completed_stages` with `SUPABASE_URL` and a Supabase key from the environment, `~/.config/aave-keeper/secrets.env` or `.env`; a missing key, failed read, row id that does not exist, or a `completed_at` older than 30 minutes fails closed. `scripts/deploy.ts --confirm` runs the same gate before it reads the deploy key, so a local deploy and the CI workflow use one process. Write the latest completed stage row JSON to `state/deploy-gate-stage.json` (SQL: `SELECT row_to_json(s) FROM public.completed_stages s WHERE id = <id>;`), or set `DEPLOY_GATE_STAGE_JSON`, before running the gate. If the file is missing, the gate prints that exact step and never falls back to an empty or guessed row.
 
 ## Deploy from CI (GitHub Actions) — not available yet
 
@@ -440,6 +440,8 @@ Configure once, in the repository:
 | --- | --- | --- |
 | Secret | `DEPLOY_KEY` | the funded deployer key; a deploy-only key here keeps even the keeper key out of the signature |
 | Secret | `RPC_URL` (optional) | an RPC for the chain being deployed; defaults to `https://ethereum-rpc.publicnode.com`, the first host of the phone mainnet path |
+| Secret | `SUPABASE_URL` | the Supabase project URL for the read-only `public.completed_stages` proof check |
+| Secret | `SUPABASE_SERVICE_KEY` | a Supabase key for the read-only `public.completed_stages` proof check |
 | Variable | `DEPLOYER_ADDRESS` | the funded address the deploy key must resolve to |
 | Variable | `OWNER_ADDRESS` | the cold owner address, passed to the constructor |
 | Variable | `OPERATOR_ADDRESS` | the hot keeper address, passed to the constructor |

@@ -574,7 +574,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `evaluateDeployGate` | 97 | `input: DeployGateInput` | DeployGateResult · keys: `agentsReported`, `ok`, `problems` | none | `String`, `filter`, `finitePositive`, `get`, `isArray`, `isSafeInteger`, `map`, `nonEmpty`, `now`, `parseRollbackRows`, `push`, `round`, `some`, `test`, `trim`, `validDate` | yes |
+| `evaluateDeployGate` | 99 | `input: DeployGateInput` | DeployGateResult · keys: `agentsReported`, `ok`, `problems` | none | `String`, `filter`, `finitePositive`, `get`, `isArray`, `isSafeInteger`, `map`, `nonEmpty`, `now`, `parseRollbackRows`, `push`, `round`, `some`, `test`, `trim`, `validDate` | yes |
 
 ## `src/deploy-roles.ts`
 

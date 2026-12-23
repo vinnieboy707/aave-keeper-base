@@ -31,6 +31,7 @@ export type DeployGateAgentRole = (typeof DEPLOY_GATE_AGENTS)[number]['role'];
 export const DEPLOY_GATE_PATHS = Object.freeze(['scripts/deploy.ts', '.github/workflows/deploy.yml'] as const);
 export const DEPLOY_GATE_AGENT_COUNT = 5;
 export const MAX_REAL_STATE_PROOF_AGE_MS = 30 * 60 * 1000;
+export const MAX_COMPLETED_STAGE_AGE_MS = 30 * 60 * 1000;
 
 export interface RealStateProof {
   ok?: boolean;
@@ -72,6 +73,7 @@ export interface DeployGateInput {
   agentPasses?: readonly AgentPass[];
   nowMs?: number;
   maxProofAgeMs?: number;
+  maxStageAgeMs?: number;
 }
 
 export interface DeployGateResult {
@@ -160,8 +162,20 @@ export function evaluateDeployGate(input: DeployGateInput): DeployGateResult {
     for (const field of ['stage', 'piece', 'evidence', 'source', 'completed_at'] as const) {
       if (!nonEmpty(stage[field])) problems.push(`completed_stages: MISSING_VALUE ${field} is missing`);
     }
-    if (nonEmpty(stage.completed_at) && validDate(stage.completed_at) === undefined) {
-      problems.push(`completed_stages: MISSING_VALUE completed_at "${stage.completed_at}" is not a date`);
+    if (nonEmpty(stage.completed_at)) {
+      const completedMs = validDate(stage.completed_at);
+      if (completedMs === undefined) {
+        problems.push(`completed_stages: MISSING_VALUE completed_at "${stage.completed_at}" is not a date`);
+      } else {
+        const maxStageAge = input.maxStageAgeMs ?? MAX_COMPLETED_STAGE_AGE_MS;
+        if (nowMs - completedMs > maxStageAge) {
+          problems.push(
+            `completed_stages: STALE completed_at ${stage.completed_at} is older than ${String(Math.round(maxStageAge / 1000))} seconds — record a fresh public.completed_stages row, write state/deploy-gate-stage.json, then rerun npm run deploy:gate`,
+          );
+        } else if (completedMs - nowMs > 60_000) {
+          problems.push(`completed_stages: MISSING_VALUE completed_at ${stage.completed_at} is in the future`);
+        }
+      }
     }
   }
 

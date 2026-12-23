@@ -152,6 +152,16 @@ describe('deploy gate rules', () => {
     assert.ok(incomplete.problems.some((problem) => problem.includes('completed_stages: MISSING_VALUE source is missing')));
   });
 
+  it('fails when the completed_stages proof is older than 30 minutes', () => {
+    const stale = evaluateDeployGate(input({ completedStage: { ...STAGE, completed_at: '2026-12-18T06:55:00Z' } }));
+    assert.equal(stale.ok, false);
+    assert.ok(
+      stale.problems.some((problem) => problem.includes('completed_stages: STALE completed_at')),
+      stale.problems.join('; '),
+    );
+    assert.ok(stale.problems.some((problem) => problem.includes('older than 1800 seconds')));
+  });
+
   it('fails when fewer than five agents report', () => {
     const four = reports().slice(0, 4);
     const result = evaluateDeployGate(input({ agentPasses: four }));
@@ -182,6 +192,86 @@ describe('deploy gate rules', () => {
   });
 });
 
+interface GateHarnessOptions {
+  stageRows?: (id: string) => Record<string, unknown>[];
+}
+
+async function createGateHarness(options: GateHarnessOptions = {}) {
+  const dir = mkdtempSync(join(tmpdir(), 'deploy-gate-'));
+  const fakeNpm = join(dir, process.platform === 'win32' ? 'npm.cmd' : 'npm');
+  const server = createServer((request, response) => {
+    if (request.method === 'GET' && request.url !== undefined && request.url.startsWith('/rest/v1/completed_stages')) {
+      const parsedUrl = new URL(request.url, 'http://127.0.0.1');
+      const filter = parsedUrl.searchParams.get('id') ?? '';
+      const id = filter.startsWith('eq.') ? decodeURIComponent(filter.slice(3)) : '';
+      response.setHeader('content-type', 'application/json');
+      response.end(JSON.stringify(options.stageRows?.(id) ?? []));
+      return;
+    }
+    let body = '';
+    request.on('data', (chunk: Buffer | string) => {
+      body += chunk.toString();
+    });
+    request.on('end', () => {
+      const call = JSON.parse(body) as { id: number; method: string };
+      const result = call.method === 'eth_chainId' ? '0x1' : call.method === 'eth_blockNumber' ? '0x196c0c1' : undefined;
+      response.setHeader('content-type', 'application/json');
+      response.end(
+        JSON.stringify(
+          result === undefined
+            ? { jsonrpc: '2.0', id: call.id, error: { code: -32601, message: `mock has no ${call.method}` } }
+            : { jsonrpc: '2.0', id: call.id, result },
+        ),
+      );
+    });
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const port = (server.address() as AddressInfo).port;
+  const runGate = (envOver: Record<string, string | undefined> = {}, verifyExit = 0): Promise<{ status: number | null; output: string }> => {
+    // Verify must not inherit the gate's CHAIN_ID: tests/prepared.test.ts builds a Base wallet from the default chain.
+    writeFileSync(
+      fakeNpm,
+      `#!/bin/sh\nif [ -n "$CHAIN_ID" ]; then exit 9; fi\ncase "$*" in *verify*) exit ${String(verifyExit)} ;; *) exit 0 ;; esac\n`,
+    );
+    chmodSync(fakeNpm, 0o755);
+    const env: NodeJS.ProcessEnv = {
+      ...process.env,
+      PATH: `${dir}${delimiter}${process.env.PATH ?? ''}`,
+      CHAIN_ID: '1',
+      RPC_URL: `http://127.0.0.1:${String(port)}`,
+      SUPABASE_URL: `http://127.0.0.1:${String(port)}`,
+      SUPABASE_SERVICE_KEY: 'test-key',
+      DEPLOY_GATE_STAGE_FILE: join(dir, 'deploy-gate-stage.json'),
+    };
+    delete env.DEPLOY_GATE_STAGE_JSON;
+    delete env.NEXT_PUBLIC_SUPABASE_URL;
+    for (const [name, value] of Object.entries(envOver)) {
+      if (value === undefined) delete env[name];
+      else env[name] = value;
+    }
+    return new Promise((resolve) => {
+      const child = spawn(process.execPath, ['--import', 'tsx', 'scripts/deploy-gate.ts'], { env });
+      let output = '';
+      child.stdout.on('data', (chunk: Buffer) => {
+        output += chunk.toString();
+      });
+      child.stderr.on('data', (chunk: Buffer) => {
+        output += chunk.toString();
+      });
+      child.on('close', (status) => resolve({ status, output }));
+    });
+  };
+  const cleanup = () => {
+    server.close();
+    rmSync(dir, { recursive: true, force: true });
+  };
+  return { dir, runGate, cleanup };
+}
+
+function freshStage(over: Partial<CompletedStageRow> = {}): CompletedStageRow {
+  return { ...STAGE, completed_at: new Date(Date.now() - 60_000).toISOString(), ...over };
+}
+
 describe('deploy gate CLI and wiring', () => {
   it('starts all five agents and uses the pure evaluator', () => {
     const source = readFileSync('scripts/deploy-gate.ts', 'utf8');
@@ -201,71 +291,90 @@ describe('deploy gate CLI and wiring', () => {
   });
 
   it('runs all five agents and exits 0 only when verify exits 0 and every input is present', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'deploy-gate-'));
-    const fakeNpm = join(dir, process.platform === 'win32' ? 'npm.cmd' : 'npm');
-    const server = createServer((request, response) => {
-      let body = '';
-      request.on('data', (chunk: Buffer | string) => {
-        body += chunk.toString();
-      });
-      request.on('end', () => {
-        const call = JSON.parse(body) as { id: number; method: string };
-        const result = call.method === 'eth_chainId' ? '0x1' : call.method === 'eth_blockNumber' ? '0x196c0c1' : undefined;
-        response.setHeader('content-type', 'application/json');
-        response.end(
-          JSON.stringify(
-            result === undefined
-              ? { jsonrpc: '2.0', id: call.id, error: { code: -32601, message: `mock has no ${call.method}` } }
-              : { jsonrpc: '2.0', id: call.id, result },
-          ),
-        );
-      });
-    });
-    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-    const port = (server.address() as AddressInfo).port;
-    const runGate = (verifyExit: number): Promise<{ status: number | null; output: string }> => {
-      // Verify must not inherit the gate's CHAIN_ID: tests/prepared.test.ts builds a Base wallet from the default chain.
-      writeFileSync(
-        fakeNpm,
-        `#!/bin/sh\nif [ -n "$CHAIN_ID" ]; then exit 9; fi\ncase "$*" in *verify*) exit ${String(verifyExit)} ;; *) exit 0 ;; esac\n`,
-      );
-      chmodSync(fakeNpm, 0o755);
-      return new Promise((resolve) => {
-        const child = spawn(process.execPath, ['--import', 'tsx', 'scripts/deploy-gate.ts'], {
-          env: {
-            ...process.env,
-            PATH: `${dir}${delimiter}${process.env.PATH ?? ''}`,
-            CHAIN_ID: '1',
-            RPC_URL: `http://127.0.0.1:${String(port)}`,
-            DEPLOY_GATE_STAGE_JSON: JSON.stringify(STAGE),
-          },
-        });
-        let output = '';
-        child.stdout.on('data', (chunk: Buffer) => {
-          output += chunk.toString();
-        });
-        child.stderr.on('data', (chunk: Buffer) => {
-          output += chunk.toString();
-        });
-        child.on('close', (status) => resolve({ status, output }));
-      });
-    };
+    const stage = freshStage();
+    const harness = await createGateHarness({ stageRows: (id) => (id === String(stage.id) ? [{ ...stage }] : []) });
     try {
-      const green = await runGate(0);
+      const env = { DEPLOY_GATE_STAGE_JSON: JSON.stringify(stage), DEPLOY_GATE_STAGE_FILE: join(harness.dir, 'missing.json') };
+      const green = await harness.runGate(env, 0);
       assert.equal(green.status, 0, green.output);
       assert.match(green.output, /deploy gate OK: verify exit 0/);
+      assert.match(green.output, /completed_stages id 999 verified in public\.completed_stages/);
       assert.match(green.output, /5 of 5 agent passes/);
       assert.match(green.output, /agent 124e55c4 verify: npm run verify exit 0/);
       for (const agent of DEPLOY_GATE_AGENTS) {
         assert.match(green.output, new RegExp(`PASS  agent ${agent.id} ${agent.role}:`), `missing PASS line for ${agent.id}`);
       }
-      const red = await runGate(1);
+      const red = await harness.runGate(env, 1);
       assert.notEqual(red.status, 0, 'a verify exit 1 must fail the gate');
       assert.match(red.output, /deploy gate FAILED/);
       assert.match(red.output, /verify: exit code 1, expected 0/);
     } finally {
-      server.close();
-      rmSync(dir, { recursive: true, force: true });
+      harness.cleanup();
+    }
+  });
+
+  it('refuses a missing stage file and tells the operator the exact step to run', async () => {
+    const harness = await createGateHarness({ stageRows: () => [] });
+    try {
+      const stageFile = join(harness.dir, 'state', 'deploy-gate-stage.json');
+      const result = await harness.runGate({ DEPLOY_GATE_STAGE_FILE: stageFile, DEPLOY_GATE_STAGE_JSON: undefined });
+      assert.notEqual(result.status, 0, 'a missing stage file must fail the gate');
+      assert.match(result.output, /FAILED completed_stages row is missing:/);
+      assert.ok(result.output.includes(stageFile), 'the message must name the missing file');
+      assert.match(result.output, /SELECT row_to_json\(s\) FROM public\.completed_stages/);
+      assert.match(result.output, /then rerun npm run deploy:gate/);
+      assert.equal(/deploy gate OK/.test(result.output), false, 'a missing file must never pass');
+    } finally {
+      harness.cleanup();
+    }
+  });
+
+  it('refuses unreadable stage JSON and never falls back to an empty or guessed row', async () => {
+    const harness = await createGateHarness({ stageRows: () => [] });
+    try {
+      const stageFile = join(harness.dir, 'deploy-gate-stage.json');
+      writeFileSync(stageFile, '{"id": 999, ');
+      const result = await harness.runGate({ DEPLOY_GATE_STAGE_FILE: stageFile, DEPLOY_GATE_STAGE_JSON: undefined });
+      assert.notEqual(result.status, 0, 'invalid JSON must fail the gate');
+      assert.match(result.output, /FAILED completed_stages row is not valid JSON:/);
+      assert.ok(result.output.includes(stageFile), 'the message must name the bad file');
+      assert.match(result.output, /then rerun npm run deploy:gate/);
+      assert.equal(/deploy gate OK/.test(result.output), false, 'bad JSON must never pass');
+    } finally {
+      harness.cleanup();
+    }
+  });
+
+  it('refuses a stage row id that does not exist in public.completed_stages', async () => {
+    const stage = freshStage({ id: 424242 });
+    const harness = await createGateHarness({ stageRows: () => [] });
+    try {
+      const result = await harness.runGate({
+        DEPLOY_GATE_STAGE_JSON: JSON.stringify(stage),
+        DEPLOY_GATE_STAGE_FILE: join(harness.dir, 'missing.json'),
+      });
+      assert.notEqual(result.status, 0, 'an unknown completed_stages id must fail the gate');
+      assert.match(result.output, /FAILED completed_stages id=424242 does not exist in public\.completed_stages/);
+      assert.equal(/deploy gate OK/.test(result.output), false, 'an unknown row id must never pass');
+    } finally {
+      harness.cleanup();
+    }
+  });
+
+  it('refuses a completed_stages proof older than 30 minutes', async () => {
+    const stale = freshStage({ completed_at: new Date(Date.now() - 31 * 60 * 1000).toISOString() });
+    const harness = await createGateHarness({ stageRows: (id) => (id === String(stale.id) ? [{ ...stale }] : []) });
+    try {
+      const result = await harness.runGate({
+        DEPLOY_GATE_STAGE_JSON: JSON.stringify(stale),
+        DEPLOY_GATE_STAGE_FILE: join(harness.dir, 'missing.json'),
+      });
+      assert.notEqual(result.status, 0, 'a stage proof older than 30 minutes must fail the gate');
+      assert.match(result.output, /completed_stages: STALE completed_at/);
+      assert.match(result.output, /older than 1800 seconds/);
+      assert.equal(/deploy gate OK/.test(result.output), false, 'a stale proof must never pass');
+    } finally {
+      harness.cleanup();
     }
   });
 

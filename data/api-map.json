@@ -8549,8 +8549,8 @@
     },
     {
       "path": "src/deploy-gate.ts",
-      "sha256": "08ec924c83a7b1fe7f03f8e30dd30b064986a8d76f347fd12e41b9b4eb01a938",
-      "lines": 230,
+      "sha256": "ad28373b938a76dd76e791da74ae39023be4729d12645b3f9822b511e6c4fb3e",
+      "lines": 244,
       "imports": [
         {
           "local": "parseRollbackRows",
@@ -8562,7 +8562,7 @@
         {
           "module": "src/deploy-gate.ts",
           "name": "evaluateDeployGate",
-          "line": 97,
+          "line": 99,
           "params": [
             {
               "name": "input",
@@ -36661,8 +36661,8 @@
     },
     {
       "path": "scripts/deploy-gate.ts",
-      "sha256": "393b093cfafc5d089ccfc61c2a82b097dbd758541fdcc1f1ad0844634248bada",
-      "lines": 427,
+      "sha256": "3d0a7c809415c55c1da89a065a4513dac0531a072b6e0a226096b578806f3cc8",
+      "lines": 638,
       "imports": [
         {
           "local": "spawn",
@@ -36678,6 +36678,16 @@
           "local": "readFileSync",
           "imported": "readFileSync",
           "from": "node:fs"
+        },
+        {
+          "local": "homedir",
+          "imported": "homedir",
+          "from": "node:os"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
         },
         {
           "local": "DEPLOY_GATE_AGENTS",

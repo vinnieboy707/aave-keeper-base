@@ -8,6 +8,16 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-23 - deploy gate requires a live completed_stages proof row (spec version 38)
+
+spec-version: 38
+spec-sha256: 2e5ae880b0f2b6357763f28a7016a21f1604797f79df9a8d75cd423ef5686f8e
+
+- **What changed.** `scripts/deploy-gate.ts` no longer trusts only the local stage JSON. It reads `state/deploy-gate-stage.json` (or `DEPLOY_GATE_STAGE_JSON`), then makes one read-only PostgREST GET to `public.completed_stages` by id with `SUPABASE_URL` and a Supabase key from the environment, `~/.config/aave-keeper/secrets.env` or `.env`. It refuses when the row id is not in `public.completed_stages`, when the live row fields (stage, piece, source, evidence, repo, completed_at) do not match the JSON, or when the Supabase read or key fails. `src/deploy-gate.ts` adds a 30-minute `completed_at` freshness rule for the proof row (`MAX_COMPLETED_STAGE_AGE_MS`). A missing stage file now prints the exact step: write one fresh `public.completed_stages` row as JSON to `state/deploy-gate-stage.json` (`SELECT row_to_json(s) FROM public.completed_stages s WHERE id = <id>;`), or set `DEPLOY_GATE_STAGE_JSON`, then rerun `npm run deploy:gate`; it never falls back to an empty or guessed row. `.github/workflows/deploy.yml` passes `secrets.SUPABASE_URL` and `secrets.SUPABASE_SERVICE_KEY` to the gate step, and `docs/RUNBOOK.md`, `docs/POLICY.md`, `docs/MAINNET-DEPLOY.md`, `criticality.json`, `docs/CRITICALITY.md`, `docs/NAMES.md` and `data/stats.json` are synced.
+- **Faults fixed.** Fault 1: the gate never checked whether the row id existed in `public.completed_stages`, so a hand-written guessed id passed. Fault 2: the gate accepted a `completed_stages` row with `completed_at` older than 30 minutes, so an old proof could pass. Fault 3: the missing-file message named the file but not the exact step to obtain the row, and did not say to rerun the gate. All three are fixed.
+- **Tests and red then green proofs.** `tests/deploy-gate.test.ts` adds one pure test and four CLI tests: missing stage file, unreadable JSON, row id not in `public.completed_stages`, and `completed_stages` proof older than 30 minutes. Each red proof broke the guard so the gate passed (`actual: 0`), gave exit 1, 1 test, 0 pass, 1 fail, then restored sha256 matched and the same test gave exit 0, 1 pass, 0 fail: `/tmp/m311-red-missing.log` and `/tmp/m311-green-missing.log`; `/tmp/m311-red-json.log` and `/tmp/m311-green-json.log`; `/tmp/m311-red-missing-row.log` and `/tmp/m311-green-missing-row.log`; `/tmp/m311-red-stale.log` and `/tmp/m311-green-stale.log`. All four rows are in `docs/TEST-RED-PROOFS.md` (239 guard proofs).
+- **Checks.** `npm run lint` exit 0. `npm test` exit 0: 2,499 tests, 2,499 pass, 0 fail, 0 cancelled, 0 skipped (`/tmp/m311-npm-test2.log`). `node scripts/check-stats.mjs` exit 0: 5 rules, 0 failed, unit 2499==2499 declared, 218==218 files. `npm run verify` exit 0 (`/tmp/m311-verify.log`). No deploy, no chain send, no key value printed.
+
 ## 2026-12-23 - audit of the m307 close-approach ladder and m309 table comments with one pin guard (m310, spec version 38)
 
 spec-version: 38
