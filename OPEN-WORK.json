@@ -2967,6 +2967,24 @@
       "proof": "live queue_rows read-back: q28 rev 6 done, q29 rev 6 done, q30 rev 4 done, updated_by freebuff; docs/audit/m308-decision-rows-q28-q29-q30-2026-12-23.md recorded; no cancel claimed"
     },
     {
+      "id": "chain-integration-research-report-ethereum-base-",
+      "title": "Chain integration research report: Ethereum, Base, Arbitrum, Solana",
+      "state": "done",
+      "opened": "2026-12-23T09:37:37Z",
+      "next": "None for the report; Chenzo loads operator key on phone, sets SOL_RPC, and confirms Arbitrum Morpho/PoolManager candidates before any Arbitrum deploy",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T09:45:13Z",
+          "note": "freebuff: Added docs/research/chain-integrations-2026-12-23.md covering contract addresses, env names and set status, tested coverage, arbitrage quotes and top gaps for Ethereum mainnet, Base, Arbitrum One and Solana, with docs/INDEX.md row and provenance chain reads for 7 mainnet lender addresses"
+        }
+      ],
+      "estimateMin": 45,
+      "closed": "2026-12-23T09:45:13Z",
+      "proof": "report committed and pushed on branch freebuff/e28858df085837b27b42784e"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
