@@ -323,6 +323,7 @@ new audit doc is added without a row in this table.
 | `docs/audit/m254-check-stats-gate-2026-12-22.md` | Superseded banner added (5 rules incl. criticality, provenance, 31,765 addresses, true unit count 2,485 in 216 files); guarded |
 | `docs/audit/m258-check-stats-audit-2026-12-22.md` | Mainnet code-hash record added; address rule checks Base pin and chain-1 flashLiquidator pin |
 | `docs/audit/m265-address-list-2026-12-22.md` | Provenance extended to 31,765 addresses (23 new chain-read entries) |
+| `docs/audit/m308-decision-rows-q28-q29-q30-2026-12-23.md` | Dated record of the three closed queue decision rows; scanned for open rows (none); no code change needed |
 | `docs/audit/mainnet-readiness-2026-12-21.md` | Live mainnet connections re-read at block 26,691,911 and matched; no deploy |
 | `docs/audit/phone-steps-audit-2026-12-19.md` | Dated record; scanned for open rows (none); no code change needed |
 | `docs/audit/price-shock-2026-12-20.md` | Dated record; scanned for open rows (none); no code change needed |
