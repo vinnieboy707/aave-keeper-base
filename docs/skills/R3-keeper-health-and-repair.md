@@ -21,7 +21,7 @@ Read this before you read keeper health, gas, nonce or alerts, or repair the kee
 - A failed read is a failed read, never zero activity.
 - Health news only: a new log on the contract, the operator nonce rising, or the operator balance dropping more than 0.0002 ETH.
 - No send without gas in the operator wallet and a fresh quote.
-- Self-repair order: restart PM2, switch RPC, pause swaps, resend ntfy (`chenzo-keeper-7f3a91bd`), prune logs. Then prove one heartbeat, one RPC answer, one alert.
+- Self-repair order: restart PM2, switch RPC, pause swaps, resend ntfy (the host's `ALERT_NTFY_TOPIC`), prune logs. Then prove one heartbeat, one RPC answer, one alert.
 
 ## Never
 

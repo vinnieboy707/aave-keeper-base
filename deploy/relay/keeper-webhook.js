@@ -181,7 +181,9 @@ export async function pushPhone(env, text, event, fetchImpl) {
 
 /**
  * The route. `deps.fetch` and `deps.now` are injected so the test needs no
- * network and no clock.
+ * network and no clock; without them it uses the global fetch and Date.now.
+ * A missing env is answered once, as 503 "RELAY_KEEPER_TOKEN is not set on the relay", before any
+ * other check reads env; a missing or unusable RELAY KV binding is 503 too.
  */
 export async function keeperWebhook(req, env, deps) {
   const now = deps && typeof deps.now === "function" ? deps.now : function () { return Date.now(); };
@@ -203,7 +205,9 @@ export async function keeperWebhook(req, env, deps) {
   const parsed = readKeeperBody(raw);
   if (parsed.error) return json({ ok: false, error: parsed.error }, parsed.status);
 
-  const store = env && env.RELAY ? env.RELAY : null;
+  // A missing env was already answered 503 above (no RELAY_KEEPER_TOKEN), so env is present here. Whether the KV
+  // binding is usable is decided in this one check, and the tests pin each way it can be missing.
+  const store = env.RELAY;
   if (!store || typeof store.get !== "function" || typeof store.put !== "function") {
     return json({ ok: false, error: "the RELAY KV binding is missing" }, 503);
   }

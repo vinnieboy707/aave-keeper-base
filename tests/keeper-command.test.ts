@@ -27,7 +27,6 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { privateKeyToAccount } from 'viem/accounts';
-import { FINISH_ALERT_NTFY_TOPIC, FINISH_ALERT_NTFY_URL } from '../src/finish-plan.mjs';
 import { HiddenInputFilter, readHiddenLine, sanitizeHiddenInput } from '../src/hidden-input.js';
 import {
   MAINNET_KEEPER_ENV,
@@ -73,20 +72,10 @@ describe('the baked mainnet settings', () => {
       SWEEP_MS: '60000',
       OWNER_ADDRESS: '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a',
       OPERATOR_ADDRESS: '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f',
-      ALERT_NTFY_URL: 'https://ntfy.sh',
-      ALERT_NTFY_TOPIC: 'chenzo-keeper-7f3a91bd',
     });
     assert.equal(ROTATION_OPERATOR, '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f');
-    assert.equal(
-      MAINNET_KEEPER_ENV.ALERT_NTFY_URL,
-      FINISH_ALERT_NTFY_URL,
-      'keeper start and the preflight env must share one baked alert URL',
-    );
-    assert.equal(
-      MAINNET_KEEPER_ENV.ALERT_NTFY_TOPIC,
-      FINISH_ALERT_NTFY_TOPIC,
-      'keeper start and the preflight env must share one baked alert topic',
-    );
+    // R-SEC-5: the ntfy channel is the host's own setting, never baked (tests/alert-topic-env.test.ts).
+    assert.equal('ALERT_NTFY_TOPIC' in MAINNET_KEEPER_ENV, false);
   });
 
   it('bakes the on-chain operator, not the old operator, and matches the public record', () => {

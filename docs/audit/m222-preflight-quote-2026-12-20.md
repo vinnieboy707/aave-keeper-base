@@ -23,7 +23,7 @@ All California times are America/Los_Angeles (PST, UTC-8 on this date).
   in the environment:
 
   ```bash
-  env -i PATH="$PATH" HOME="$HOME" CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com DRY_RUN=true OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f ALERT_NTFY_URL=https://ntfy.sh ALERT_NTFY_TOPIC=chenzo-keeper-7f3a91bd npm run preflight
+  env -i PATH="$PATH" HOME="$HOME" CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com DRY_RUN=true OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f ALERT_NTFY_URL=https://ntfy.sh ALERT_NTFY_TOPIC=<host-topic> npm run preflight
   ```
 
   `PRIVATE_KEY`, `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `DEPLOY_KEY` and the

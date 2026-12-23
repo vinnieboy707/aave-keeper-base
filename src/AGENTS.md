@@ -39,7 +39,7 @@ This folder is the keeper. A defect here can move money or strand the operator.
   operator balance dropping more than 0.0002 ETH.
 - No send without gas in the operator wallet and a fresh quote.
 - Self-repair order: restart PM2, switch RPC, pause swaps, resend ntfy
-  (`chenzo-keeper-7f3a91bd`), prune logs. Then prove one heartbeat, one RPC
+  (the host's `ALERT_NTFY_TOPIC`), prune logs. Then prove one heartbeat, one RPC
   answer, one alert.
 
 ## R4 measured-edge

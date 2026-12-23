@@ -20,6 +20,46 @@
       "proof": "audit --all lists 0 findings in .agents/test/handoff.test.mjs; node --test .agents/test/handoff.test.mjs 16/16"
     },
     {
+      "id": "ready-r-sec-5-read-the-ntfy-server-topic-and-tok",
+      "title": "Ready: R-SEC-5 Read the ntfy server, topic and token from env, fail closed",
+      "state": "done",
+      "opened": "2026-12-19T04:35:01Z",
+      "next": "write the failing tests for R-SEC-5, R-COR-1 and R-COR-9",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [
+        {
+          "at": "2026-12-19T04:44:35Z",
+          "note": "claude: chore: claim R-SEC-5, R-COR-1 and R-COR-9"
+        },
+        {
+          "at": "2026-12-19T04:58:03Z",
+          "note": "claude: fix: ntfy alert channel read from ALERT_NTFY_URL/TOPIC/TOKEN on each host, no default topic, half-set refused by name, topic masked in checks"
+        }
+      ],
+      "estimateMin": 90,
+      "closed": "2026-12-19T04:58:03Z",
+      "proof": "2026-12-19T04:58Z: no topic in src or scripts; docs keep it only in two byte-checked outside copies, moved to R-SEC-6 with the Supabase function"
+    },
+    {
+      "id": "ready-r-cor-1-remove-the-equivalent-relay-mutant",
+      "title": "Ready: R-COR-1 Remove the equivalent relay mutant at keeper-webhook.js:206",
+      "state": "done",
+      "opened": "2026-12-19T04:35:02Z",
+      "next": "verify: final-pass x --agent claude --dry --only tests shows the relay row passing. First step: replace env && env.RELAY ? env.RELAY : null with env.RELAY ?? null (env is proven present at line 192); this closes final-pass-relay-suite-catches-2-of-3-mutants, whose suggested test cannot kill it (READINESS.md R-COR-1)",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [
+        {
+          "at": "2026-12-19T04:50:28Z",
+          "note": "claude: fix: relay KV binding decided in one check (env.RELAY after the env 503), six tests pin env, KV, token, deps and pushPhone"
+        }
+      ],
+      "estimateMin": 20,
+      "closed": "2026-12-19T04:50:28Z",
+      "proof": "2026-12-19T04:51Z: line-206 mutant site removed; all 65 automatic relay mutants 51 killed (14 remaining listed in READINESS as follow-up)"
+    },
+    {
       "id": "m148-etherscan-source-verification-input-for-mai",
       "title": "m148: Etherscan source verification input for mainnet FlashLiquidator",
       "state": "done",
@@ -1579,6 +1619,27 @@
       "proof": "newestWatchReport now ignores docs/audit/*; current reports still checked"
     },
     {
+      "id": "rebase-pr-6-onto-main-and-resolve-the-7-conflict",
+      "title": "Rebase PR #6 onto main and resolve the 7 conflicts",
+      "state": "done",
+      "opened": "2026-12-23T08:40:35Z",
+      "next": "None. PR #6 waits on GitHub CI billing and review.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T08:47:49Z",
+          "note": "freebuff: Rebased PR #6 onto main 92214c5, resolved the 7 conflicts, reapplied the PR work-item updates to OPEN-WORK, ran the sync generators, aligned the R-COR-1 test and comment with RELAY_KEEPER_TOKEN, removed the old public ntfy topic from six main docs for R-SEC-5, and fixed the inventory doc line that failed check:contract-address."
+        },
+        {
+          "at": "2026-12-23T08:50:39Z",
+          "note": "freebuff: Pushed rebased claude/ready-fixes-1 (239be5a) and verified npm run verify exits 0 on the final tree."
+        }
+      ],
+      "closed": "2026-12-23T08:50:39Z",
+      "proof": "npm run verify exit 0 on 239be5a: 1959 unit tests, 0 fail; 80 contract tests passed, 29 skipped; integrity 0 contradictions/dead exports/drift/untested; check:contract-address, check:docs, check:workflows, test:relay all exit 0; branch pushed to origin/claude/ready-fixes-1"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -1700,17 +1761,6 @@
       "estimateMin": 30
     },
     {
-      "id": "ready-r-sec-5-read-the-ntfy-server-topic-and-tok",
-      "title": "Ready: R-SEC-5 Read the ntfy server, topic and token from env, fail closed",
-      "state": "open",
-      "opened": "2026-12-19T04:35:01Z",
-      "next": "verify: grep -rn chenzo-keeper- src scripts docs prints nothing and a test proves a missing topic refuses live mode. First step: replace the constants at src/finish-plan.mjs:13-14 with env names (READINESS.md R-SEC-5)",
-      "route": "not started",
-      "owner": "claude",
-      "progress": [],
-      "estimateMin": 90
-    },
-    {
       "id": "ready-chenzo-r-sec-6-create-a-protected-ntfy-top",
       "title": "Ready (Chenzo): R-SEC-6 Create a protected ntfy topic with an access token on each host",
       "state": "open",
@@ -1764,17 +1814,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 5
-    },
-    {
-      "id": "ready-r-cor-1-remove-the-equivalent-relay-mutant",
-      "title": "Ready: R-COR-1 Remove the equivalent relay mutant at keeper-webhook.js:206",
-      "state": "open",
-      "opened": "2026-12-19T04:35:02Z",
-      "next": "verify: final-pass x --agent claude --dry --only tests shows the relay row passing. First step: replace env && env.RELAY ? env.RELAY : null with env.RELAY ?? null (env is proven present at line 192); this closes final-pass-relay-suite-catches-2-of-3-mutants, whose suggested test cannot kill it (READINESS.md R-COR-1)",
-      "route": "not started",
-      "owner": "claude",
-      "progress": [],
-      "estimateMin": 20
     },
     {
       "id": "ready-r-cor-2-run-the-foundry-suites-and-record-",
@@ -1858,10 +1897,15 @@
       "title": "Ready: R-COR-9 Fix the minProfitBps comments that describe a different floor",
       "state": "open",
       "opened": "2026-12-19T04:35:03Z",
-      "next": "verify: the NatSpec at contracts/FlashLiquidator.sol:174-175 and 270-271 says basis points of the debt covered, and a Foundry test pins floor = covered x bps / 10000. First step: edit the comments; ask Chenzo whether the unused oracle and BadPrice and BadDecimals stay for the next deployment (READINESS.md R-COR-9)",
+      "next": "Chenzo decides whether the unused oracle immutable and the never-thrown BadPrice/BadDecimals stay at the next deployment; run forge test on a host with Foundry",
       "route": "not started",
       "owner": "claude",
-      "progress": [],
+      "progress": [
+        {
+          "at": "2026-12-19T04:50:57Z",
+          "note": "claude: fix: minProfitBps comments say basis points of the debt covered, as _profitFloor computes; test pins comment and formula"
+        }
+      ],
       "estimateMin": 30
     },
     {

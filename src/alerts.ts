@@ -20,8 +20,10 @@ export interface AlertConfig {
   telegramChatId?: string;
   /** ntfy server, for example `https://ntfy.sh`. Set with the topic, or not at all. */
   ntfyUrl?: string;
-  /** ntfy topic. A topic name is not a key: anyone who knows it can publish and read. */
+  /** ntfy topic. A topic name is not a key: anyone who knows it can publish and read, so it lives only in the host's env. */
   ntfyTopic?: string;
+  /** Optional ntfy access token for a protected topic, sent as `Authorization: Bearer`. Never logged. */
+  ntfyToken?: string;
 }
 
 export interface AlertCheck {
@@ -95,12 +97,18 @@ export function alertChannelCount(cfg: AlertConfig): number {
   return count;
 }
 
+/**
+ * Reads the alert channels from the environment: ALERT_WEBHOOK_URL, TELEGRAM_BOT_TOKEN with TELEGRAM_CHAT_ID, and
+ * ALERT_NTFY_URL with ALERT_NTFY_TOPIC (plus the optional ALERT_NTFY_TOKEN). Blank values count as unset; a
+ * half-set Telegram or ntfy channel, or an ntfy token without its server and topic, throws instead of running.
+ */
 export function alertConfigFromEnv(env: NodeJS.ProcessEnv = process.env): AlertConfig {
   const webhookUrl = env.ALERT_WEBHOOK_URL?.trim();
   const telegramToken = env.TELEGRAM_BOT_TOKEN?.trim();
   const telegramChatId = env.TELEGRAM_CHAT_ID?.trim();
   const ntfyUrl = env.ALERT_NTFY_URL?.trim();
   const ntfyTopic = env.ALERT_NTFY_TOPIC?.trim();
+  const ntfyToken = env.ALERT_NTFY_TOKEN?.trim();
 
   if (telegramToken !== undefined && telegramToken !== '' && (telegramChatId === undefined || telegramChatId === '')) {
     throw new Error('TELEGRAM_BOT_TOKEN is set without TELEGRAM_CHAT_ID; refusing to run with a half-configured alert channel');
@@ -112,6 +120,10 @@ export function alertConfigFromEnv(env: NodeJS.ProcessEnv = process.env): AlertC
       'ALERT_NTFY_URL and ALERT_NTFY_TOPIC must be set together; refusing to run with a half-configured alert channel',
     );
   }
+  const hasNtfyToken = ntfyToken !== undefined && ntfyToken !== '';
+  if (hasNtfyToken && !hasNtfyTopic) {
+    throw new Error('ALERT_NTFY_TOKEN is set without ALERT_NTFY_URL and ALERT_NTFY_TOPIC; refusing to run with a half-configured alert channel');
+  }
 
   return {
     webhookUrl: webhookUrl === undefined || webhookUrl === '' ? undefined : webhookUrl,
@@ -119,7 +131,13 @@ export function alertConfigFromEnv(env: NodeJS.ProcessEnv = process.env): AlertC
     telegramChatId: telegramChatId === undefined || telegramChatId === '' ? undefined : telegramChatId,
     ntfyUrl: hasNtfyUrl ? ntfyUrl : undefined,
     ntfyTopic: hasNtfyTopic ? ntfyTopic : undefined,
+    ntfyToken: hasNtfyToken ? ntfyToken : undefined,
   };
+}
+
+/** A topic as printed in a channel check: its first three characters and its length, never the whole name. */
+function maskTopic(topic: string): string {
+  return `${topic.slice(0, 3)}… (${topic.length} chars)`;
 }
 
 /** Hides the parts of a URL where provider keys live (path segments and query). */
@@ -326,6 +344,10 @@ export async function sendDueAlerts(
   return due;
 }
 
+/**
+ * Sends one alert to every configured channel (webhook, Telegram, ntfy with its token when set). Returns quietly
+ * when no channel is configured; a channel that refuses the message throws.
+ */
 export async function sendAlert(cfg: AlertConfig, event: AlertEvent): Promise<void> {
   const text = buildAlertText(event);
   const message = redactSecrets(event.message);
@@ -356,7 +378,7 @@ export async function sendAlert(cfg: AlertConfig, event: AlertEvent): Promise<vo
   }
 
   if (cfg.ntfyUrl !== undefined && cfg.ntfyTopic !== undefined) {
-    await publishNtfy(cfg.ntfyUrl, cfg.ntfyTopic, event.priority ?? (event.level === 'info' ? 3 : 4), {
+    await publishNtfy(cfg.ntfyUrl, cfg.ntfyTopic, cfg.ntfyToken, event.priority ?? (event.level === 'info' ? 3 : 4), {
       title: 'aave-keeper-base',
       message: text,
     });
@@ -364,7 +386,7 @@ export async function sendAlert(cfg: AlertConfig, event: AlertEvent): Promise<vo
 }
 
 /**
- * Publishes one message to an ntfy topic.
+ * Publishes one message to an ntfy topic, with `Authorization: Bearer <token>` when a token is set.
  *
  * The server answers 200 with the message id when it accepted the message, so a
  * 200 here is the proof that the channel is live. Any other status is a refusal
@@ -373,12 +395,15 @@ export async function sendAlert(cfg: AlertConfig, event: AlertEvent): Promise<vo
 async function publishNtfy(
   url: string,
   topic: string,
+  token: string | undefined,
   priority: number,
   body: { title: string; message: string },
 ): Promise<number> {
+  const headers: Record<string, string> = { 'content-type': 'application/json' };
+  if (token !== undefined) headers.authorization = `Bearer ${token}`;
   const response = await fetch(url, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers,
     body: JSON.stringify({ topic, title: body.title, message: body.message, priority }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
@@ -412,20 +437,20 @@ export async function validateAlerts(cfg: AlertConfig): Promise<AlertCheck[]> {
   // is the only proof the topic accepts anything.
   if (cfg.ntfyUrl !== undefined && cfg.ntfyTopic !== undefined) {
     try {
-      const status = await publishNtfy(cfg.ntfyUrl, cfg.ntfyTopic, 3, {
+      const status = await publishNtfy(cfg.ntfyUrl, cfg.ntfyTopic, cfg.ntfyToken, 3, {
         title: 'aave-keeper-base channel check',
         message: 'channel validation: one test message; nothing was traded',
       });
       checks.push({
         channel: 'ntfy',
-        target: `topic ${cfg.ntfyTopic}`,
+        target: `topic ${maskTopic(cfg.ntfyTopic)}`,
         ok: true,
         detail: `published one test message (HTTP ${status})`,
       });
     } catch (err) {
       checks.push({
         channel: 'ntfy',
-        target: `topic ${cfg.ntfyTopic}`,
+        target: `topic ${maskTopic(cfg.ntfyTopic)}`,
         ok: false,
         detail: redactSecrets(err instanceof Error ? err.message : String(err)),
       });
