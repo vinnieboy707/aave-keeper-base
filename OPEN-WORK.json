@@ -1619,6 +1619,27 @@
       "proof": "newestWatchReport now ignores docs/audit/*; current reports still checked"
     },
     {
+      "id": "rebase-pr-6-onto-main-and-resolve-the-7-conflict",
+      "title": "Rebase PR #6 onto main and resolve the 7 conflicts",
+      "state": "done",
+      "opened": "2026-12-23T08:40:35Z",
+      "next": "None. PR #6 waits on GitHub CI billing and review.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T08:47:49Z",
+          "note": "freebuff: Rebased PR #6 onto main 92214c5, resolved the 7 conflicts, reapplied the PR work-item updates to OPEN-WORK, ran the sync generators, aligned the R-COR-1 test and comment with RELAY_KEEPER_TOKEN, removed the old public ntfy topic from six main docs for R-SEC-5, and fixed the inventory doc line that failed check:contract-address."
+        },
+        {
+          "at": "2026-12-23T08:50:39Z",
+          "note": "freebuff: Pushed rebased claude/ready-fixes-1 (239be5a) and verified npm run verify exits 0 on the final tree."
+        }
+      ],
+      "closed": "2026-12-23T08:50:39Z",
+      "proof": "npm run verify exit 0 on 239be5a: 1959 unit tests, 0 fail; 80 contract tests passed, 29 skipped; integrity 0 contradictions/dead exports/drift/untested; check:contract-address, check:docs, check:workflows, test:relay all exit 0; branch pushed to origin/claude/ready-fixes-1"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -2208,28 +2229,6 @@
         "branch": "freebuff/5a81bbb1ee2aebaff7c0a30b",
         "at": "2026-12-21T11:26:41Z",
         "expires": "2026-12-21T15:26:41Z"
-      }
-    },
-    {
-      "id": "rebase-pr-6-onto-main-and-resolve-the-7-conflict",
-      "title": "Rebase PR #6 onto main and resolve the 7 conflicts",
-      "state": "open",
-      "opened": "2026-12-23T08:40:35Z",
-      "next": "Run full npm run verify on the rebased branch and push claude/ready-fixes-1.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-23T08:47:49Z",
-          "note": "freebuff: Rebased PR #6 onto main 92214c5, resolved the 7 conflicts, reapplied the PR work-item updates to OPEN-WORK, ran the sync generators, aligned the R-COR-1 test and comment with RELAY_KEEPER_TOKEN, removed the old public ntfy topic from six main docs for R-SEC-5, and fixed the inventory doc line that failed check:contract-address."
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "claude/ready-fixes-1",
-        "at": "2026-12-23T08:47:49Z",
-        "expires": "2026-12-23T12:47:49Z"
       }
     }
   ]
