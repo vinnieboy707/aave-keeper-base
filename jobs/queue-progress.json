@@ -2,14 +2,14 @@
   "what": "Progress of the live Supabase public.queue_rows work queue (project cgahfflzotplqsanetbb) toward 1350 done rows (100/100).",
   "source": "live Supabase public.queue_rows, read-only queries through the connected Supabase app",
   "query": "SELECT state, count(*) AS n FROM public.queue_rows GROUP BY state ORDER BY state;",
-  "read_at_utc": "2026-12-23T09:25:05Z",
-  "read_at_pt": "2026-12-23 01:25:05 PST",
+  "read_at_utc": "2026-12-23T10:05:57Z",
+  "read_at_pt": "2026-12-23 02:05:57 PST",
   "counts": {
-    "done": 1352,
-    "queued": 33,
+    "done": 1358,
+    "queued": 27,
     "next": 1,
     "total": 1386,
-    "open": 34
+    "open": 28
   },
   "target": {
     "done_to_reach_100": 1350,
@@ -18,8 +18,8 @@
   "previous_record": {
     "file": "jobs/queue-progress.json",
     "status": "updated",
-    "note": "Previous record read at 2026-12-22 03:48:22 PST: done 1349, queued 36, next 1, total 1386, open 37."
+    "note": "Previous record read at 2026-12-23 01:25:05 PST after m308: done 1352, queued 33, next 1, total 1386, open 34."
   },
-  "change_since_last_record": "m308 closed three decision rows with proof on 2026-12-23: q28 RentCast decision CANCEL (subscription not cancelled; portal step left for Chenzo), q30 dRPC Pro decision CANCEL (plan not cancelled; portal step left for Chenzo), q29 phone backup decision KEEP (delete only after a Google Drive copy). Done 1349 to 1352, queued 36 to 33, open 37 to 34. Record: docs/audit/m308-decision-rows-q28-q29-q30-2026-12-23.md",
+  "change_since_last_record": "m309 closed six queued table-writer rows with proof on 2026-12-23: g-tbl-chain_trade_intents-writer-a and -b, g-tbl-council_superseded-writer-a and -b, and g-tbl-milestone_rotate_2026_12_12-writer-a and -b moved from queued to done after COMMENT ON TABLE named chain base and writer ad-hoc SQL only, live obj_description and pg_description readback matched, and completed_stages rows 1535-1540 were inserted; done 1352 to 1358, queued 33 to 27, open 34 to 28; no other row changed.",
   "changed": true
 }

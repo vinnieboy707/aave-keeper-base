@@ -3011,6 +3011,28 @@
       "proof": "report committed and pushed on branch freebuff/e28858df085837b27b42784e"
     },
     {
+      "id": "m309-close-the-table-writer-queue-rows-with-live",
+      "title": "m309: close the table-writer queue rows with live table comments and completed_stages",
+      "state": "done",
+      "opened": "2026-12-23T10:02:05Z",
+      "next": "None; m309 is complete. No Chenzo action is needed for these six rows; public.table_labels was not in scope and still says UNLABELLED.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T10:02:05Z",
+          "note": "freebuff: Claimed m309 to close the table-writer queue rows with live table comments, a completed_stages row and read-back proof."
+        },
+        {
+          "at": "2026-12-23T10:07:20Z",
+          "note": "freebuff: Wrote live COMMENT ON TABLE for public.chain_trade_intents, public.council_superseded and public.milestone_rotate_2026_12_12 naming chain base and writer ad-hoc SQL only after repo grep, live pg_trigger and pg_proc checks; inserted completed_stages rows 1535-1540; closed the six listed -a and -b table-writer queue rows at revision 7 with value, source, read_utc and read_pt in evidence; added docs/audit/m309-table-writer-comments-2026-12-23.md, docs/INDEX.md row, CHANGELOG entries and jobs/queue-progress.json update."
+        }
+      ],
+      "estimateMin": 45,
+      "closed": "2026-12-23T10:07:20Z",
+      "proof": "Live comment read-back at 2026-12-23T10:04:57Z / 2026-12-23 02:04:57 PST: obj_description(pg_class) and pg_description agree for public.chain_trade_intents, public.council_superseded and public.milestone_rotate_2026_12_12; each names chain base and writer ad-hoc SQL only; desc_rows=1 per table. completed_stages rows 1535-1540 inserted and read back; queue rows g-tbl-chain_trade_intents-writer-a/b, g-tbl-council_superseded-writer-a/b and g-tbl-milestone_rotate_2026_12_12-writer-a/b are done at revision 7 with value, source, read_utc and read_pt; queue counts done 1358, next 1, queued 27, total 1386."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -3833,29 +3855,6 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-23T08:17:44Z",
         "expires": "2026-12-23T12:17:44Z"
-      }
-    },
-    {
-      "id": "m309-close-the-table-writer-queue-rows-with-live",
-      "title": "m309: close the table-writer queue rows with live table comments and completed_stages",
-      "state": "open",
-      "opened": "2026-12-23T10:02:05Z",
-      "next": "Read live queue rows, table comments, pg_trigger and repo writers; write comments and close rows.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-23T10:02:05Z",
-          "note": "freebuff: Claimed m309 to close the table-writer queue rows with live table comments, a completed_stages row and read-back proof."
-        }
-      ],
-      "estimateMin": 45,
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-23T10:02:05Z",
-        "expires": "2026-12-23T14:02:05Z"
       }
     }
   ]

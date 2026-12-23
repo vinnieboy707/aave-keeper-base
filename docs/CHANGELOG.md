@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-23 - table writer comments for three live tables and six queue rows closed (m309, spec version 38)
+
+spec-version: 38
+spec-sha256: 2e5ae880b0f2b6357763f28a7016a21f1604797f79df9a8d75cd423ef5686f8e
+
+- **What changed.** Under Chenzo approval to act, wrote three live `COMMENT ON TABLE` statements in Supabase project `cgahfflzotplqsanetbb`: `public.chain_trade_intents`, `public.council_superseded` and `public.milestone_rotate_2026_12_12`. Each comment names chain `base`, the writer `ad-hoc SQL only`, and the evidence that no code module, repo file or writer function exists. Repo check: `chain_trade_intents` is only read by `cloud-brain/src/watch.ts` `readMoneyStatus()` and refused for writes by `cloud-brain/src/memory.ts` `assertWritableTable()`; the other two tables have 0 code references. Live trigger check: `chain_trade_intents` has only notify triggers `notify_trade_intent_ins` and `notify_trade_intent_upd` -> `public.tg_notify_trade_intent` (calls `notify_push`, no table write); `council_superseded` and `milestone_rotate_2026_12_12` have no triggers; a `pg_proc` source search found no function naming or writing the three tables. Inserted `public.completed_stages` rows 1535-1540 (stage `queue`, repo `vinnieboy707/aave-keeper-base`, one per queue row) and closed `g-tbl-chain_trade_intents-writer-a` and `-b`, `g-tbl-council_superseded-writer-a` and `-b`, and `g-tbl-milestone_rotate_2026_12_12-writer-a` and `-b` at state `done`, revision 7, `updated_by` `freebuff`, with value, source, `read_utc=2026-12-23T10:04:57Z` and `read_pt=2026-12-23 02:04:57 PST` in evidence. The task text said 8 rows; it named six IDs and the live queue had those six queued writer rows, all now closed. Record: `docs/audit/m309-table-writer-comments-2026-12-23.md`.
+- **Live proof.** Comments read back at 2026-12-23T10:04:57Z / 2026-12-23 02:04:57 PST: `obj_description(pg_class)` and the `pg_description` row agree for all three tables, each with 1 description row. `completed_stages` 1535-1540 read back at 2026-12-23T10:05:57Z / 2026-12-23 02:05:57 PST with value, source, read_utc and read_pt present. Queue counts moved from done 1352, next 1, queued 33, total 1386, open 34 to done 1358, next 1, queued 27, total 1386, open 28.
+- **Not done.** No money moved, no key was read, no chain send happened, `public.table_labels` was not changed, and no repo code changed.
 ## 2026-12-23 - Close-approach health webhook ladder for watched mainnet accounts (m307, spec version 38)
 
 spec-version: 38
