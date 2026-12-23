@@ -8,6 +8,16 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-23 - Base best swap path re-measured at a fresh block (m316, spec version 38)
+
+spec-version: 38
+spec-sha256: 2e5ae880b0f2b6357763f28a7016a21f1604797f79df9a8d75cd423ef5686f8e
+
+- **What changed.** Re-measured the two Base swap paths at a fresh read-only block: cbBTC → WETH, 0.05% and cbETH → WETH, 0.01%. No code, test, money path, key, contract or deploy gate changed. Results are in `docs/research/chain-integrations-2026-12-23.md` section 5.3.
+- **Read and hosts.** Fresh Base block 74,265,032 (hash `0x4089bfa1ab4fb6224fbf5a16858cf4a11ba059bb45dc49715bc950ec5a097329`, block time 2026-12-23 08:29:42 PST / 16:29:42 UTC). First host `mainnet.base.org` (the second host against the m313 read on `base-rpc.publicnode.com`) FAILED with HTTP 429 on the factory `getPool` read; it is reported FAILED, not zero. Retried once on the other host, `base-rpc.publicnode.com`, read 08:29:42 PST; same block confirmed on `base.drpc.org` at 08:30:11 PST with identical values. At the block: gas price 6,000,000 wei, Aave flash premium 5 bps, oracle WETH $1,500.98451262, cbBTC $46,801.15398458, cbETH $1,721.97931074.
+- **New cost per $1,000 with gas 168,616.** cbBTC/WETH 0.05%: `liquidity()` 295,457,018,118,208,608 (earlier 543,152,805,878,339,797, −45.60%), TVL $22,948,827.84 (earlier $23,022,013.96), pool mid $46,791.7627 (−2.01 bps vs oracle), $1.0000 pool fees + $0.0083198107 price impact + $0.50 flash fee + $0.0015185400 gas = $1.5098383508 per $1,000 (earlier recorded as not below $1.50). cbETH/WETH 0.01%: `liquidity()` 36,813,565,243,681,899,040,633 (earlier 53,991,607,711,509,767,230,278, −31.82%), TVL $30,215.46 (earlier $50,717.66, −40.42%), pool mid $1,717.9689 (−23.29 bps vs oracle), $0.20 pool fees + $0.0380933781 price impact + $0.50 flash fee + $0.0015185400 gas = $0.7396119181 per $1,000 (earlier $0.8703, −$0.1307, −15.02%).
+- **Checks and limits.** Read-only: no key read or printed, no transaction signed or sent, no money moved. `npm run check:stats`, `npm run lint`, `npm test` and `npm run verify` results are recorded in the handoff entry for this commit.
+
 ## 2026-12-23 - relay /errors silent-failure and 5xx step-name guard (m297, spec version 38)
 
 spec-version: 38

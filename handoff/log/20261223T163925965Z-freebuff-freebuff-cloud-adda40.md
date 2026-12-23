@@ -1,0 +1,8 @@
+## 2026-12-23T16:39:25Z · agent: freebuff · device: freebuff-cloud · item: m316-re-measure-base-best-swap-path-at-fresh-blo · branch: freebuff/e28858df085837b27b42784e
+
+- did: Re-measured Base cbBTC/WETH 0.05% and cbETH/WETH 0.01% at fresh block 74,265,032 (block time 2026-12-23 08:29:42 PST): mainnet.base.org FAILED with HTTP 429 on getPool, retried once on base-rpc.publicnode.com at 08:29:42 PST, same block confirmed on base.drpc.org at 08:30:11 PST; wrote the side-by-side comparison with the m313 read into docs/research/chain-integrations-2026-12-23.md section 5.3, docs/CHANGELOG.md and CHANGELOG.md
+- next: None; task complete. No money moved, no key read, no transaction sent.
+- docs: docs/research/chain-integrations-2026-12-23.md; docs/CHANGELOG.md; CHANGELOG.md
+- verify: npm run lint exit 0; npm run check:stats exit 0; npm test exit 0 (2518 pass, 0 fail); npm run verify exit 0
+- done: Fresh Base block 74,265,032, hash 0x4089bfa1ab4fb6224fbf5a16858cf4a11ba059bb45dc49715bc950ec5a097329, read 2026-12-23 08:29:42 PST on base-rpc.publicnode.com (retry after mainnet.base.org HTTP 429 FAILED), confirmed on base.drpc.org 08:30:11 PST. Gas 168,616, gas price 6,000,000 wei, WETH $1,500.98451262. cbBTC/WETH 0.05%: liquidity 295,457,018,118,208,608 (earlier 543,152,805,878,339,797), pool mid $46,791.7627, total $1.5098383508 per $1,000. cbETH/WETH 0.01%: liquidity 36,813,565,243,681,899,040,633 (earlier 53,991,607,711,509,767,230,278), pool mid $1,717.9689, total $0.7396119181 per $1,000 (earlier $0.8703, -15.02%). lint exit 0, check:stats exit 0, npm test exit 0 (2518 pass), verify exit 0.
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none

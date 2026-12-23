@@ -2,7 +2,7 @@
 
 [← docs map](../INDEX.md)
 
-Research only. No transaction was signed or sent, no key was read or printed, and no contract was deployed. Read times are America/Los_Angeles (PST). Live reads in this report were made on 2026-12-23 between 01:23 and 01:27 PST against public RPC hosts. Values carried from repository reads keep their original read time and source.
+Research only. No transaction was signed or sent, no key was read or printed, and no contract was deployed. Read times are America/Los_Angeles (PST). Live reads in this report were made on 2026-12-23 between 01:23 and 01:27 PST against public RPC hosts, plus the m316 Base re-measure in section 5.3 read at 08:29–08:30 PST. Values carried from repository reads keep their original read time and source.
 
 ## 1. Live state read today
 
@@ -367,6 +367,39 @@ At the calm live gas price a $10 gas tank pays 438.99 attempts at 2,500,000 gas 
 **What is needed to repeat, and what breaks it.** Keeper: the same `src/keeper.ts` watch loop and thresholds as Ethereum (5.2), with `CHAIN_ID=8453` and the Base chain entry; first it needs the universal contract deployed on Base and the Base keeper path enabled (`docs/UNIVERSAL-DEPLOY-PLAN.md`). What breaks it: the market is lumpy (median day 10 events, no large near-line account in the 20 December screen); top three bots take 58.3% of bonus; the calm gas is cheap but cascade gas is not ($75.51 median winner gas; $10 = 1.2 p75 attempts); the Base deploy floor of 0.005 ETH is an unmeasured placeholder (`config/chains/base.json` notes; `docs/UNIVERSAL-DEPLOY-PLAN.md`); and no Base keeper send has happened.
 
 **Single smallest step to a paying attempt.** Get the owner's yes, then deploy the universal contract on Base and record the real deploy receipt. Measured Base deploy on 6 December was 1,582,037 gas ≈ $0.0264 at the then gas price (`docs/PROFIT-OPTIONS.md`, read 2026-12-22); at today's live 0.006 gwei it is $0.01442 for that gas plus the L1 data fee, which is not measured for this deploy (computed). Fund the operator with about $10: 438.99 calm-gas attempts. Payback: one median event pays a $34.94 bonus ($31.45 after the 10% protocol fee ≈ computed); one $500 computed net $20.73 pays the deploy gas hundreds of times; one $2,500 event computed net $103.73. Plain limit: first win happens in a cascade against bots that pay $75.51 median gas, so the $10 tank is one to four cascade attempts unless topped up.
+
+**Best Base swap path re-measure at a fresh block (m316, read-only).** Fresh read on 2026-12-23 at Base block 74,265,032 (hash `0x4089bfa1ab4fb6224fbf5a16858cf4a11ba059bb45dc49715bc950ec5a097329`, block time 2026-12-23 08:29:42 PST / 16:29:42 UTC). The first host tried, `mainnet.base.org` (the second host against the m313 read on `base-rpc.publicnode.com`), FAILED with HTTP 429 Too Many Requests on the factory `getPool` read; it is reported FAILED, not zero. The read was retried once on the other host, `base-rpc.publicnode.com`, and the full read succeeded at 2026-12-23 08:29:42 PST. The same pinned block was then read on a second host, `base.drpc.org`, at 2026-12-23 08:30:11 PST and matched exactly (same block hash, liquidity, prices and quotes). Live at that block: gas price 6,000,000 wei (0.006 gwei), Aave V3 Base flash premium 5 bps, Aave oracle WETH $1,500.98451262, cbBTC $46,801.15398458, cbETH $1,721.97931074. Method matches the m313 read: `liquidity()`, `slot0()`, `fee()`, `token0()`/`token1()`, pool token balances, factory `getPool`, and Uniswap V3 QuoterV2 `quoteExactInputSingle` for a round trip that starts with $1,000 of WETH (amountIn = floor(1000 × 1e18 × 1e8 / WETH oracle raw) = 0.666229392503510240 WETH), then swaps back to WETH. Cost per $1,000 = $1,000 − round-trip output USD (pool fees plus measured price impact) + Aave flash fee 5 bps ($0.50) + gas 168,616 × 6,000,000 wei × $1,500.98451262 ($0.0015185400274796035). The earlier reading is the m313 read at Base block 74,208,168 on `base-rpc.publicnode.com`, read 2026-12-23 05:20:09 PST (`docs/CHANGELOG.md`), confirmed on `mainnet.base.org` at 05:22:40 PST.
+
+| Path | Measure | Earlier read (block 74,208,168, 05:20:09 PST) | Fresh read (block 74,265,032, 08:29:42 PST) | Change |
+| --- | --- | --- | --- | --- |
+| cbBTC/WETH 0.05% | Pool | `0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1` | `0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1` | same pool |
+| cbBTC/WETH 0.05% | `fee()` | 500 (5 bps) | 500 (5 bps) | none |
+| cbBTC/WETH 0.05% | `liquidity()` | 543,152,805,878,339,797 | 295,457,018,118,208,608 | −45.60% |
+| cbBTC/WETH 0.05% | Pool TVL | $23,022,013.96 | $22,948,827.84 | −0.32% |
+| cbBTC/WETH 0.05% | Pool balances | 289.30745995 cbBTC + 6,164.777433058085084416 WETH | 280.53350391 cbBTC ($13,129,291.71) + 6,542.063590306879174396 WETH ($9,819,536.13) | more WETH, less cbBTC |
+| cbBTC/WETH 0.05% | Oracle cbBTC price | $47,202.77396175 | $46,801.15398458 | −0.85% |
+| cbBTC/WETH 0.05% | Pool mid cbBTC price (`sqrtPriceX96` 141900193107568876776181, tick −264668) | not recorded | $46,791.7627 (−2.01 bps vs oracle) | n/a |
+| cbBTC/WETH 0.05% | Round-trip output on $1,000 | not recorded | 0.665557620208547271 WETH = $998.9916801892535 | n/a |
+| cbBTC/WETH 0.05% | Pool fees (two legs) | not recorded | $1.0000 | n/a |
+| cbBTC/WETH 0.05% | Measured price impact | not recorded | $0.0083198107464568 | n/a |
+| cbBTC/WETH 0.05% | Aave flash fee (5 bps) | $0.50 | $0.50 | none |
+| cbBTC/WETH 0.05% | Gas (168,616 units) | $0.00164705 (gas price 6,429,473 wei, WETH $1,519.25992792) | $0.0015185400274796035 (gas price 6,000,000 wei, WETH $1,500.98451262) | −7.80% |
+| cbBTC/WETH 0.05% | **Total cost per $1,000** | m313 recorded this path as not below $1.50; exact total not printed | **$1.5098383507739364** | consistent, just above $1.50 |
+| cbETH/WETH 0.01% | Pool | `0xA9DaFa443a02FBc907Cb0093276B3E6F4ef02A46` | `0xA9DaFa443a02FBc907Cb0093276B3E6F4ef02A46` | same pool |
+| cbETH/WETH 0.01% | `fee()` | 100 (1 bp) | 100 (1 bp) | none |
+| cbETH/WETH 0.01% | `liquidity()` | 53,991,607,711,509,767,230,278 | 36,813,565,243,681,899,040,633 | −31.82% |
+| cbETH/WETH 0.01% | Pool TVL | $50,717.66 | $30,215.46 | −40.42% |
+| cbETH/WETH 0.01% | Pool balances | 12.127489003514345241 cbETH ($23,081.64) + 18.190449008667810283 WETH ($27,636.02) | 13.692767194581415426 cbETH ($23,578.66) + 4.421631963133955226 WETH ($6,636.80) | less WETH, less TVL |
+| cbETH/WETH 0.01% | Oracle cbETH price | not recorded in m313 | $1,721.97931074 | n/a |
+| cbETH/WETH 0.01% | Pool mid cbETH price (`sqrtPriceX96` 84761595861471722134880614472, tick 1350) | not recorded | $1,717.9689 (−23.29 bps vs oracle) | n/a |
+| cbETH/WETH 0.01% | Round-trip output on $1,000 | not recorded | 0.666070767696879268 WETH = $999.7619066219295 | n/a |
+| cbETH/WETH 0.01% | Pool fees (two legs) | $0.20 | $0.20 | none |
+| cbETH/WETH 0.01% | Measured price impact | $0.1679 | $0.0380933780705163 | −77.31% |
+| cbETH/WETH 0.01% | Aave flash fee (5 bps) | $0.50 | $0.50 | none |
+| cbETH/WETH 0.01% | Gas (168,616 units) | $0.00164705 (gas price 6,429,473 wei, WETH $1,519.25992792) | $0.0015185400274796035 (gas price 6,000,000 wei, WETH $1,500.98451262) | −7.80% |
+| cbETH/WETH 0.01% | **Total cost per $1,000** | **$0.8703** | **$0.739611918097996** | **−$0.1307 (−15.02%)** |
+
+At this block cbETH/WETH 0.01% is the cheaper of the two at $0.739611918097996 per $1,000; cbBTC/WETH 0.05% costs $1.5098383507739364 per $1,000, $0.7702264326759404 more, mostly because the 5 bps tier charges $1.00 of pool fees against $0.20 on the 1 bp tier. Since the earlier read, cbETH/WETH 0.01% liquidity fell 31.82% and its round-trip cost fell 15.02% as price impact dropped from $0.1679 to $0.038093; cbBTC/WETH 0.05% liquidity fell 45.60% while its TVL held within 0.32% and its cost stayed just above $1.50. WETH fell 1.20% ($1,519.25992792 to $1,500.98451262) and cbBTC fell 0.85% ($47,202.77396175 to $46,801.15398458). The m313 cheapest path, wstETH → WETH 0.01% at $0.7234, was not re-read in this task and is not compared here. Both paths remain read-only quotes; no money moved, no key was read, no transaction was sent.
 
 ### 5.4 Arbitrum One: edge, how often, cost, net
 
