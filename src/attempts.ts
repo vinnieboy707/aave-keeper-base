@@ -149,14 +149,14 @@ export const MAINNET_FAILED_ATTEMPT_GUARDS: Record<string, MainnetAttemptGuard> 
     code: 'G-C01',
     routeId: 'mainnet:weETH/WETH_0.01%',
     requirement:
-      'reconcile net with the quote-out shortfall and bonus, and refuse when net is below the 30 bps floor or gas is above the 0.05 gwei cap',
+      'reconcile net with the quote-out shortfall and bonus, and refuse when net is below the 30 bps edge or gas is above the 0.05 gwei cap',
   },
   'mainnet:wstETH/WETH_0.01%': {
     attemptId: 'm111-c02',
     code: 'G-C02',
     routeId: 'mainnet:wstETH/WETH_0.01%',
     requirement:
-      'include the protocol-fee-adjusted bonus and quote-out shortfall in net, and block when the 20% protocol fee leaves net <= 0 or below the 30 bps floor',
+      'include the protocol-fee-adjusted bonus and quote-out shortfall in net, and block when the 20% protocol fee leaves net <= 0 or below the 30 bps edge',
   },
   'mainnet:weETH/WETH_0.05%': {
     attemptId: 'm111-c03',
@@ -291,7 +291,7 @@ export const BATCH4_SWEEP_GUARDS: Record<string, Batch4SweepGuard> = {
     routeId: 'mainnet:weETH/WETH_0.01%',
     sizeUsd: 50,
     requirement:
-      'compute the max gas gwei that can clear the 30 bps floor at this size and refuse when current gas is above it',
+      'compute the max gas gwei that can clear the 30 bps edge at this size and refuse when current gas is above it',
   },
   'm116-d03': {
     attemptId: 'm116-d03',
@@ -323,7 +323,7 @@ export const BATCH4_SWEEP_GUARDS: Record<string, Batch4SweepGuard> = {
     routeId: 'mainnet:wstETH/WETH_0.01%',
     sizeUsd: 100,
     requirement:
-      'record floorGapBps and refuse when the 20% protocol fee leaves the edge below the 30 bps floor',
+      'record floorGapBps and refuse when the 20% protocol fee leaves the edge below the 30 bps edge',
   },
   'm116-d07': {
     attemptId: 'm116-d07',
@@ -425,7 +425,7 @@ export function mainnetSweepGate(input: MainnetSweepInput): MainnetSweepDecision
   }
   if (capBlocksPassingQuote) {
     reasons.push(
-      `cap-bound: quote clears ${minEdgeBps} bps floor but size $${input.sizeUsd.toFixed(2)} is above MAX_TRADE_USD $${maxTradeUsd.toFixed(2)} by $${overCapByUsd.toFixed(2)}; no send`,
+      `cap-bound: quote clears ${minEdgeBps} bps edge but size $${input.sizeUsd.toFixed(2)} is above MAX_TRADE_USD $${maxTradeUsd.toFixed(2)} by $${overCapByUsd.toFixed(2)}; no send`,
     );
   }
   if (floorGapBps > 0) {
@@ -474,7 +474,7 @@ export const M125_BATCH_GUARDS: Record<string, CurrentFloorGuard> = {
     routeId: 'mainnet:weETH/WETH_0.01%',
     sizeUsd: 25,
     requirement:
-      'refuse $25 when two gas charges, revert reserve and 30 bps slippage exceed the protocol-fee-adjusted bonus and quote-out shortfall; record floorBreakEvenSizeUsd under the live gas + L1 + $0.01 floor',
+      'refuse $25 when two gas charges, revert reserve and 30 bps slippage exceed the protocol-fee-adjusted bonus and quote-out shortfall; record floorBreakEvenSizeUsd under the live gas + L1 + zero line',
     cause:
       '$25 notional: fixed gas+revert $0.353897 and 30 bps slippage $0.074928 exceed the $0.222993 bonus and $0.023910 quote-out shortfall; net -$0.232244 (-92.90 bps)',
   },
@@ -494,7 +494,7 @@ export const M125_BATCH_GUARDS: Record<string, CurrentFloorGuard> = {
     routeId: 'mainnet:weETH/WETH_0.01%',
     sizeUsd: 75,
     requirement:
-      'refuse $75 when net clears one cent alone but fails the live net >= gas + L1 + $0.01 floor, the gas cap and the $50 cap',
+      'refuse $75 when net clears one cent alone but fails the live net >= gas + L1 + zero line, the gas cap and the $50 cap',
     cause: 'net +$0.011055 clears one cent alone but is below the $0.186949 live floor; also over the $50 cap by $25 and above the 0.05 gwei gas cap',
   },
   'm125-e04': {

@@ -39,7 +39,7 @@ banned column is refused by review, not by a parser; §6 says what is checked by
 | 12 | flash premium | `flashPremiumUsd`, `flashFeeBps` | The fee the flash lender keeps, read live, never assumed to be zero | `src/flash-fee.ts` |
 | 13 | oracle price | `oraclePrice` | The price the protocol itself uses, in the pool's base currency, from the protocol oracle | `src/market.ts` |
 | 14 | base currency unit | `baseCurrencyUnit` | The fixed-point scale of the pool's accounting currency (`1e8` on the USD pools used here) | `src/market.ts` |
-| 15 | dust | `dust` | A size whose bonus is less than the fully-loaded cost of acting on it; economic, not numeric | `policy.minProfitOverGasUsd` (net >= gas + $0.01) |
+| 15 | dust | `dust` | A size whose bonus is less than the fully-loaded cost of acting on it; economic, not numeric | `policy.minProfitOverGasUsd` (net >= gas (zero line)) |
 | 16 | slippage | `slippageBps` | Loss between the expected and realised execution price, in basis points, from the trade's own market | `SLIPPAGE_BPS` |
 | 17 | price impact | `priceImpactBps` | The part of slippage caused by the trade itself moving the pool, in basis points | `MAX_SLIPPAGE_BPS` |
 | 18 | notional | `notional` | The face amount before any cost is netted off | `src/execute.ts` |

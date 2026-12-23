@@ -187,7 +187,7 @@ cascade, where gas is \$40–120.
 
 169 of 4,081 events (4.1%) clear both the floor and the swap cost; **29.6% of
 those are still net-negative**. After the policy's own filters
-(`minProfitOverGasUsd = 0.01` from Chenzo 2026-12-17 22:29 PT, then `maxGasUsd = 25`, `maxGasPriceGwei = 50` — the caps in
+(`minProfitOverGasUsd = 0` after m321, was `0.01` from Chenzo 2026-12-17 22:29 PT, then `maxGasUsd = 25`, `maxGasPriceGwei = 50` — the caps in
 force for this audit; `maxGasUsd` is now 60, see §7), **52 events
 (1.3%) are eligible to be attempted at all**, with a median net of **\$38.42**;
 in the execution-only case, 330 events (8.1%) qualify, median net **\$29.86**.
@@ -269,7 +269,7 @@ rate; this keeper has not demonstrated it can collect.
 
 | Risk | Does the code handle it? | Evidence and gap |
 | --- | --- | --- |
-| Gas spike during the race | **Partly.** `maxGasPriceGwei = 50`, `maxGasUsd = 60` and `minProfitOverGasUsd = 0.01` refuse to send below gas + one cent; the base fee is read fresh at bid time and the tip tracks the observed shelf. | The caps stop an overpay. At the \$25 cap this row was written against they also excluded the contested events; at \$60 they no longer do, but the 44.1% winner's median gas is \$75.51, so a full-limit send against a fast-moving base fee can still be refused at the edge. They do not stop a *losing* attempt either: a revert still burns gas from the tank, and at the measured p75 (\$8.62 per 400k-gas attempt) the \$10 tank is 1.2 attempts. Nothing in the code amortises that. |
+| Gas spike during the race | **Partly.** `maxGasPriceGwei = 50`, `maxGasUsd = 60` and `minProfitOverGasUsd = 0` (zero line) refuse to send at net zero or below; the base fee is read fresh at bid time and the tip tracks the observed shelf. | The caps stop an overpay. At the \$25 cap this row was written against they also excluded the contested events; at \$60 they no longer do, but the 44.1% winner's median gas is \$75.51, so a full-limit send against a fast-moving base fee can still be refused at the edge. They do not stop a *losing* attempt either: a revert still burns gas from the tank, and at the measured p75 (\$8.62 per 400k-gas attempt) the \$10 tank is 1.2 attempts. Nothing in the code amortises that. |
 | Collateral that cannot be swapped at the assumed price | **Yes for safety, no for economics.** The contract demands `owed + minProfitBps% of the debt repaid` from the swap and reverts the whole liquidation on a shortfall. | On v1 the floor was 5% of the seized collateral, *above* the entire bonus on 5%-bonus collateral, so those trades reverted at any price. On v2 and v3 it is 10 bps of the debt (chain read 12 Dec 2026), which that class clears; the economics of the swap, not the floor, decide the rest. |
 | A revert still burns gas | **Partly.** The send path simulates before signing unless a payload is pre-armed; `MAX_CHASE_ATTEMPTS = 2` stops chasing a position. | Simulation does not price the loss: each confirmed race loss is a real gas payment, and the ladder raises the tip after losses, which increases the cost of the next loss. |
 | The keeper key is hot | **Yes, bounded.** `PRIVATE_KEY` is a hot operator key; the owner key is separate and offline; `rescueToken`, `pause` and `setOperator` are owner-only; the deploy script refuses to deploy from the keeper key. | Accepted risk F9/F7: a compromised operator can route one liquidation through its own pool and keep the bonus above the floor. The loss is bounded by the gas tank plus one bonus. |

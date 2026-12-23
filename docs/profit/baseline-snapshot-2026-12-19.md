@@ -26,7 +26,7 @@ first confirmed real liquidation.
   minus floor) summed across the 23 accounts is **$1,056,086.02**.
 - **The floor is $0.120344 for every account at this block.** Gas cost is
   $0.110344 (1,169,527 gas at 0.060682159 gwei and $1,554.81335153 per WETH)
-  and the dollar floor is gas plus $0.01 = $0.120344207. Every row clears it.
+  and the dollar floor is gas (zero line) = $0.120344207. Every row clears it.
 - **Smallest gap: +$5,453.48** at
   `0xb9ab2491935fba03920cd66c206aa98a25c501f2`, health 1.001223, debt
   $233,343.79, best net $5,453.60 through weETH/WETH 0.01%.
@@ -95,7 +95,7 @@ read.
   `estimateFeesPerGas` gives max fee 0.071431107 gwei and tip 0.000001641 gwei
   on both hosts. Spot gas is used for the net, as in m173, m180, m186 and
   m193. Gas cost of one repay = 1,169,527 gas x 0.060682159 gwei x
-  $1,554.81335153 = **$0.110344**. **Floor:** gas + $0.01 = **$0.120344**.
+  $1,554.81335153 = **$0.110344**. **Floor:** gas (zero line) = **$0.120344**.
 - **Flash fee:** 0 bps (Balancer V2 collector read 0 on both hosts).
 - **Balancer Vault capacity:** 1,240.381199840364353351 WETH =
   **$1,928,561.25** at $1,554.81335153 per WETH; same raw balance on both
@@ -170,7 +170,7 @@ used for a net.
 All values at block 26,667,356, source
 `https://ethereum-rpc.publicnode.com` with `https://eth.drpc.org` cross-check,
 read 2026-12-19 14:19:11 to 14:23:08 PST (22:19:11 to 22:23:08 UTC). Gas is
-$0.110344 and the floor is gas + $0.01 = **$0.120344** for every row. Gap is
+$0.110344 and the floor is gas (zero line) = **$0.120344** for every row. Gap is
 best measured net minus floor. The best measured net is not realized profit.
 All 23 rows clear the floor.
 

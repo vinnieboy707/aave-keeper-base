@@ -154,7 +154,7 @@ Contract and allowlist at block 26,666,174, source
   has median 0.227240412 gwei, min 0.161380092 gwei, max 0.300022141 gwei.
   Spot is used for the liquidation net. ETH/USD $1,542.1253 (Aave oracle,
   n=1). Gas cost of one repay = 1,169,527 gas × 0.17010767 gwei × $1,542.1253 =
-  **$0.306799**. **Floor:** gas + $0.01 = **$0.316799**.
+  **$0.306799**. **Floor:** gas (zero line) = **$0.316799**.
 - **Other values:** weETH $1,713.26467501, wstETH $1,931.52520418, cbETH
   $1,768.79908669 (n=1 each at the same block; the second provider agrees on
   all four oracle prices). Live liquidation bonus weETH 7.00%, wstETH 6.00%,

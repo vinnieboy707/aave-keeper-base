@@ -432,8 +432,8 @@
       "kind": "data",
       "role": "Committed baseline for the stats gate (npm run check:stats). Holds twelve stored figures with value, n, window, source pointer and bound (eight gas/fee figures plus the four m264 arbitrage live quote nets); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,523 tests in 220 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2535,
-        "unit_files": 222
+        "unit_tests": 2537,
+        "unit_files": 223
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -2588,7 +2588,7 @@
       "path": "src/replay-loop.ts",
       "tier": 1,
       "kind": "code",
-      "role": "The continuous replay engine: repeats one exact chain, venue, route and size with a fresh quote every loop; checks the policy floor, 30 bps floor, all caps, operator reserve, quote freshness and route identity; stops on a failed quote, stale quote, changed shape, two reverts in a row or the attempt limit; records a stop reason with dual UTC and California time.",
+      "role": "The continuous replay engine: repeats one exact chain, venue, route and size with a fresh quote every loop; checks the policy floor (zero line), all caps, operator reserve, quote freshness and route identity; stops on a failed quote, stale quote, changed shape, two reverts in a row or the attempt limit; records a stop reason with dual UTC and California time.",
       "harm": "A loop that skipped a cap, floor, fresh quote or revert guard would resend a trade that no longer pays or keep paying for reverts.",
       "tested": "tests/replay-loop.test.ts: 14 cases - profitable repeat with fresh quotes and one attempt record per send, every floor and cap stop, reserve, two reverts with no third send, revert reset on success, quote failure, reused quote, changed chain/venue/route/size, attempt failure, attempt limit, dual-time stop records and reason mapping.",
       "gaps": "The keeper's live replay pass is event-driven and exercised through scripted tests, not a live chain; the pure loop engine is proven in isolation."
@@ -2597,9 +2597,9 @@
       "path": "src/replay.ts",
       "tier": 1,
       "kind": "code",
-      "role": "Decides whether a route that just won may fire again: replays only on a fresh quote that clears the policy floor and 30 bps floor, all caps and the operator reserve, rejects a reused quote, pauses 2 s after one revert, retires after two, uses mainnet-first chain priority and keeps at most eight routes.",
+      "role": "Decides whether a route that just won may fire again: replays only on a fresh quote that clears the policy floor (zero line), all caps and the operator reserve, rejects a reused quote, pauses 2 s after one revert, retires after two, uses mainnet-first chain priority and keeps at most eight routes.",
       "harm": "A replay that skipped a cap, a floor, the reserve or quote freshness would re-send a trade that no longer pays, against the same daily budget.",
-      "tested": "tests/replay.test.ts: 16 cases - policy floor, 30 bps floor, per-trade and daily caps, reserve, stale quote, mainnet-first priority, one-revert backoff, two-revert retirement, quote regression, bounded book, eviction, attempt counting and chain fields; tests/replay-loop.test.ts drives the loop.",
+      "tested": "tests/replay.test.ts: 16 cases - policy floor (zero line), per-trade and daily caps, reserve, stale quote, mainnet-first priority, one-revert backoff, two-revert retirement, quote regression, bounded book, eviction, attempt counting and chain fields; tests/replay-loop.test.ts drives the loop.",
       "gaps": "The pass that drives it in src/keeper.ts is exercised through the scripted client only; no test runs two ticks against a live chain."
     },
     {
@@ -4378,7 +4378,7 @@
       "path": "tests/replay.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Pins every reason replay must stop: policy and 30 bps floors, caps, reserve, stale quote, mainnet-first chain priority, two reverts, the attempt hard limit and the backoff window.",
+      "role": "Pins every reason replay must stop: policy floor (zero line), caps, reserve, stale quote, mainnet-first chain priority, two reverts, the attempt hard limit and the backoff window.",
       "pins": [
         "src/replay.ts"
       ]
@@ -5228,6 +5228,16 @@
       "role": "Guard for the 7 Chenzo one-line commands.",
       "pins": [
         "docs/audit/open-queue-chenzo-lines-2026-12-23.md"
+      ]
+    },
+    {
+      "path": "tests/m328-doc-sweep.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins that no doc or comment in the replay or engine path still describes a local profit floor above zero (m328).",
+      "pins": [
+        "src/replay.ts",
+        "src/profit-floor.ts"
       ]
     }
   ]

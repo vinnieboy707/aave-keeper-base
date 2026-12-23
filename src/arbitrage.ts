@@ -18,7 +18,7 @@
  *   shape and the ceil rounding of the flash fee.
  * - `lib/engine.cjs` lines 127-140 (`impactBps`) and lines 152-170 (`decide`):
  *   a route is refused when its net is below the floor or its price impact is
- *   over the cap. The keeper's own `profit-floor.ts` (net >= gas + $0.01) and
+ *   over the cap. The keeper's own `profit-floor.ts` (net >= gas (zero line)) and
  *   `caps.ts` (trade, gas and daily caps) are used instead of re-implementing
  *   them, so both opportunity sources share one rule.
  * - `lib/costbreak.cjs` lines 25-28: the named cost parts (pool fee, price
@@ -33,7 +33,7 @@
  *   `FLASHLOAN_PREMIUM_TOTAL()` (5 bps at that read) and belongs in the floor.
  *   The README lines 155-166 state the honest economics: no competitive edge
  *   on a major pair; the executor is an instrument that trades when an edge
- *   clears fees, gas and the one-cent floor. The deployed Arbitrum contract is
+ *   clears fees, gas and the zero line. The deployed Arbitrum contract is
  *   inert and is NOT copied; this module never sends without `--confirm` and
  *   never sends while `DRY_RUN` is true (the default).
  */
@@ -434,7 +434,7 @@ export function computeArbNet(input: ArbNetInput): ArbNetResult {
   return { gapUsd, swapFeeUsd, flashFeeUsd, gasUsd, l1FeeUsd, slippageUsd, netUsd };
 }
 
-/** The floor rule: net after every cost must be at least gas plus one cent. */
+/** The floor rule: net after every cost must be at least gas (zero line). */
 export function arbFloorVerdict(input: {
   netUsd: number;
   gasUsd: number;

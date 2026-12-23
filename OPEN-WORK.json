@@ -3362,6 +3362,23 @@
       "proof": "m324 complete"
     },
     {
+      "id": "m328-doc-and-test-sweep-after-floor-removal",
+      "title": "m328 doc and test sweep after floor removal",
+      "state": "done",
+      "opened": "2026-12-23T20:46:33Z",
+      "next": "None; m328 complete",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T21:16:35Z",
+          "note": "freebuff: Swept docs/comments/plans/tests for remaining local floor above zero in replay/engine path; fixed stale references; kept on-chain minProfitBps separate; added tests/m328-doc-sweep.test.ts guard; updated criticality/stats/spec/changelog"
+        }
+      ],
+      "closed": "2026-12-23T21:16:35Z",
+      "proof": "verify exit 0, npm test 2537 pass"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

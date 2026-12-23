@@ -1159,7 +1159,7 @@ Wrapped native token of this chain recorded by configureUniversal.
 | maxDailyGasUsd | `1000` USD/day | policy.json |
 | maxGasPriceGwei | `50` gwei | policy.json |
 | maxPriorityFeeGwei | `15` gwei | policy.json |
-| minProfitOverGasUsd | `0.01` USD net over gas | policy.json; Chenzo, 2026-12-17 22:29 PT |
+| minProfitOverGasUsd | `0` USD net over gas | policy.json; Chenzo, 2026-12-23 |
 | minBonusBps | `300` bps | policy.json |
 | maxSlippageBps | `100` bps | policy.json |
 | maxFlashFeeBps | `10` bps | policy.json |

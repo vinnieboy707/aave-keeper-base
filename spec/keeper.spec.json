@@ -3559,9 +3559,9 @@
       "source": "policy.json"
     },
     "minProfitOverGasUsd": {
-      "value": 0.01,
+      "value": 0,
       "unit": "USD net over gas",
-      "source": "policy.json; Chenzo, 2026-12-17 22:29 PT"
+      "source": "policy.json; Chenzo, 2026-12-23"
     },
     "minBonusBps": {
       "value": 300,

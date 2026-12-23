@@ -13,7 +13,7 @@ Date: 2026-12-21 PT. Each proof ran in a scratch copy of the repo
 
 The policy parameter tests themselves (`tests/policy.test.ts`,
 `tests/profit-floor.test.ts`) already refuse a violated rule, for example a
-trade with net below gas plus $0.01, a bonus below `minBonusBps`, gas above
+trade with net below gas (zero line), a bonus below `minBonusBps`, gas above
 `maxGasUsd`, and a tip share above its cap. This proof covers the new register
 guards that fail when a policy value, policy row, vocabulary meaning or source
 header drifts.

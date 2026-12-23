@@ -7,7 +7,7 @@
  * longer pays or may not be sent:
  *
  * - the fresh quote fails, is stale or changes the chain, venue, route or size;
- * - net profit clears neither the policy floor nor the 30 bps replay floor;
+ * - net profit clears neither the policy floor (the zero line);
  * - a cap is hit: trade cap, gas cap, daily gas cap, daily repayment cap or the
  *   operator gas reserve;
  * - two reverts happen in a row;

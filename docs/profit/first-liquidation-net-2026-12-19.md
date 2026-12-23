@@ -33,7 +33,7 @@ smaller one.
 All values are USD at the live Aave oracle, the live pool fee and depth, the
 Balancer flash fee, and gas at 30 gwei for 1,169,527 gas units priced with
 the live ETH/USD read ($1,563.02). "Net after gas" is the net bonus after the
-Aave protocol fee and the pool swap fee, minus gas. "Floor" is gas plus $0.01
+Aave protocol fee and the pool swap fee, minus gas. "Floor" is gas (zero line)
 ($54.8498227462), the minimum net after gas that `src/profit-floor.ts`
 accepts. "Net after the floor" is the surplus above the floor (net after gas
 minus the floor), so it counts gas twice relative to profit before gas. "With
@@ -111,7 +111,7 @@ for the packed bit layout. The on-chain values come from the reads above.
 | Gas in ETH | 0.03508581 ETH | 1,169,527 x 30 gwei |
 | ETH/USD | $1,563.02 (raw 156302000000, 8 decimals) | Aave oracle via 3 hosts, block 26,668,138, 2026-12-19 16:56:10 to 16:56:11 PST |
 | Gas in USD | 54.8398227462 | 0.03508581 x 1,563.02 |
-| Profit floor | 54.8498227462 | gas plus $0.01, per `src/profit-floor.ts` |
+| Profit floor | 54.8498227462 | gas (zero line), per `src/profit-floor.ts` |
 | Live spot gas price (context) | 0.045313571 gwei | 3 hosts, block 26,668,138, 2026-12-19 16:56:10 PST |
 | Base fee over the last 21 blocks (context) | min 0.039320448, median 0.044431534, max 0.047455929 gwei | 3 hosts, blocks 26,668,119 to 26,668,139, 2026-12-19 16:56:10 PST |
 | Priority fee read | 1428 wei | 3 hosts, block 26,668,138, 2026-12-19 16:56:10 PST |
@@ -268,7 +268,7 @@ C is shown at the exact 50% close-factor size and at the keeper depth cap.
 | Profit before gas (USD) | 6,776.694777717297 | 10,962.477499420413 | 11,873.673117457918 | 9,238.384478070539 |
 | Gas (USD) | 54.8398227462 | 54.8398227462 | 54.8398227462 | 54.8398227462 |
 | Net after gas (USD) | 6,721.854954971097 | 10,907.637676674212 | 11,818.833294711718 | 9,183.544655324338 |
-| Floor (USD, gas plus $0.01) | 54.8498227462 | 54.8498227462 | 54.8498227462 | 54.8498227462 |
+| Floor (USD, gas (zero line)) | 54.8498227462 | 54.8498227462 | 54.8498227462 | 54.8498227462 |
 | Net after the floor (USD) | 6,667.005132224897 | 10,852.787853928012 | 11,763.983471965517 | 9,128.694832578138 |
 | 30 bps slippage reserve on repay (USD) | 2,575.14163538979 | 4,167.193320016259 | 5,209.6068161316 | 3,735.09544931124 |
 | With 30 bps slippage, net after floor (USD) | 4,091.8634968351075 | 6,685.594533911753 | 6,554.376655833918 | 5,393.599383266898 |
@@ -430,7 +430,7 @@ $1,245,031.81643708 and pay $9,128.694832578138 after gas and above the floor.
   `0x1F98431c8aD98523631AE4a59f267346ea31F984`, Balancer Vault
   `0xBA12222222228d8Ba445958a75a0704d566BF2C8`, Balancer collector
   `0xce88686553686DA562CE7Cea497CE749DA109f9F`.
-- Repo rules: `src/profit-floor.ts` (floor is gas plus $0.01 on net after
+- Repo rules: `src/profit-floor.ts` (floor is gas (zero line) on net after
   gas), `src/config.ts` (`SLIPPAGE_BPS` 30, `DEPTH_SHARE_BPS` 5000),
   [docs/LIQUIDATION.md](../LIQUIDATION.md) row AAV-03 (health must be below
   1.00), `docs/STATUS.md` section 2 (readiness and operator).

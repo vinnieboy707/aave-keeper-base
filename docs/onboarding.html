@@ -496,7 +496,7 @@
         <span class="badge device-badge" data-device="PHONE">PHONE</span>
       </div>
       <p class="why"><strong>Why:</strong> the owner target is 1 bps, the lowest non-zero floor. The live contract still reads 10 bps. This owner-only script checks chain 1, the contract checksum and the owner sender, then sends <code>setMinProfitBps(1)</code>. The owner key is asked for at a hidden prompt or from the saved owner keystore.</p>
-      <p class="unlocks"><strong>What it unlocks:</strong> the contract accepts a smaller profit that still covers gas plus one cent, so more liquidations pass the on-chain floor.</p>
+      <p class="unlocks"><strong>What it unlocks:</strong> the contract accepts a smaller profit that still covers gas (zero line), so more liquidations pass the on-chain floor.</p>
       <p class="links">Guide: <a href="RUNBOOK.md">docs/RUNBOOK.md</a> and <a href="../AGENTS.md">AGENTS.md</a>.</p>
       <div class="command-row">
         <code class="command" id="cmd-set-min-profit-bps">cd "$HOME/aave-keeper-base" &amp;&amp; CHAIN_ID=1 npm run set:min-profit-bps -- --confirm</code>

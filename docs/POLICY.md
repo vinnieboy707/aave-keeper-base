@@ -566,9 +566,7 @@ be sent. Every stop is recorded as a `replay-stop` audit event and a log line
 with the route, chain, venue, size, loop number, reason, detail and the dual
 time. The stop reasons are:
 
-- `floor_30bps` — net profit is below 30 bps of the debt size after all costs,
-  even when it still clears the policy dollar floor;
-- `policy_floor` — net profit is below gas cost plus `policy.minProfitOverGasUsd`;
+- `policy_floor` — net profit is zero or below after gas and swap cost (the zero line; the floor above zero is removed);
 - `trade_cap` — worst-case repayment would exceed `maxDebtToCoverUsd`;
 - `gas_cap` — worst-case gas would exceed `maxGasUsd`;
 - `daily_gas_cap` — worst-case gas would exceed the day's remaining gas budget;

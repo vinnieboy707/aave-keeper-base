@@ -2901,8 +2901,8 @@ export async function runKeeper(
         continue;
       }
 
-      // The 30 bps floor is checked before paying for a bid, then again against
-      // the bid's worst-case net after all costs.
+      // The zero line (net above zero after gas and swap cost) is checked before paying for a bid,
+      // then again against the bid's worst-case net after all costs.
       const preFloor = replayFloor(
         opp.netUsd,
         opp.debtToCoverUsd,
@@ -2937,7 +2937,7 @@ export async function runKeeper(
       const quoteReadAt = new Date(quoteAtMs).toISOString();
       const quoteId = `replay:${quoteAtMs}:${route.key}:${opp.debtToCover.toString()}:${opp.netUsd}`;
       // The bid's worst-case net is the conservative profit after gas; the
-      // replay must clear 30 bps on that number, not only on the estimate.
+      // replay must clear the zero line on that number, not only on the estimate.
       const replayNetUsd = Math.min(opp.netUsd, bid.worstCaseNetUsd);
       const floor = replayFloor(replayNetUsd, opp.debtToCoverUsd, policy, bid.worstCaseGasUsd);
       if (!floor.ok) {

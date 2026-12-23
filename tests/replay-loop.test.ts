@@ -1,8 +1,8 @@
 /**
  * Continuous replay loop: repeat the winning trade while it still pays.
  *
- * Every stop condition has its own test: the policy floor, the 30 bps replay
- * floor, each cap (trade, gas, daily gas, daily repay), the operator reserve,
+ * Every stop condition has its own test: the policy floor (zero line),
+ * each cap (trade, gas, daily gas, daily repay), the operator reserve,
  * two reverts in a row, a failed quote, a stale/reused quote, a changed chain,
  * venue, route or size, and the hard attempt limit. The loop must use a fresh
  * quote on every pass, record every attempt, and never send after two reverts.

@@ -1,7 +1,7 @@
 /**
  * Solana at the read-only stage: chain entry, SOL_RPC requirement, a keyless
  * Jupiter Swap V2 quote, a live Solana RPC context read, the network fee rule,
- * the net formula and the shared gas + $0.01 floor verdict.
+ * the net formula and the shared gas (zero line) verdict.
  *
  * This module never signs and never sends. It has no wallet, no signing key and
  * no transaction builder. A failed quote or RPC read returns FAILED with its

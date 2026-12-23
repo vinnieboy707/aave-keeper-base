@@ -5,7 +5,7 @@
 `npm run eyes:scan` reads every venue the repo already knows on Ethereum
 mainnet, Base, Arbitrum and Solana at one block per EVM chain and one slot on
 Solana. It prints one table of every real gap, ranked by net after all costs,
-with `CLEARS` or `DOES NOT CLEAR` against the shared gas + $0.01 floor.
+with `CLEARS` or `DOES NOT CLEAR` against the shared gas (zero line).
 
 The scanner is read-only: it has no sign path, no send path, no wallet and no
 key. It never prints a key value. A failed leg read prints `FAILED` and its
@@ -67,7 +67,7 @@ pace from `src/solana.ts`.
 - Net = raw gap minus swap fees on both legs, flash fee, gas, L1 fee and
   slippage allowance.
 - The verdict uses the shared floor `profitFloorVerdict` from
-  `src/profit-floor.ts`: net must be above gas + $0.01.
+  `src/profit-floor.ts`: net must be above gas (zero line).
 - On Solana, swap fees are included in each Jupiter `outAmount` and printed as
   `included in Jupiter outAmount`; there is no Solana flash-loan path, so the
   flash fee is `not applicable`; L1 fee is `not applicable on Solana`; the

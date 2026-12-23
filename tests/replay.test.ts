@@ -290,8 +290,8 @@ test('attempts are counted per route and a win refreshes the same key', () => {
   assert.equal(book.get(route().key)?.wonNetUsd, 55);
 });
 
-test('m324: a quote above zero replays even below the old 30 bps floor', () => {
-  // $1.40 on $500 of debt is 28 bps: above zero, below the removed 30 bps floor.
+test('m324: a quote above zero replays even below the removed replay floor', () => {
+  // $1.40 on $500 of debt is 28 bps: above zero, below the removed replay floor.
   const floor = replayFloor(1.4, 500, policy({ minProfitOverGasUsd: 0 }), 0);
   assert.equal(floor.ok, true);
 

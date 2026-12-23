@@ -359,7 +359,7 @@ test('m116-d04 G-D04 marks the $100 quote that clears the floor as cap-bound and
   assert.ok(Math.abs(result.edgeBps - 34.80963226086725) < 1e-9);
   assert.equal(result.capBlocksPassingQuote, true);
   assert.equal(result.overCapByUsd, 50);
-  assert.match(result.reasons.join('; '), /cap-bound: quote clears 30 bps floor/);
+  assert.match(result.reasons.join('; '), /cap-bound: quote clears 30 bps edge/);
   assert.equal(result.decision, 'REFUSE');
   assert.equal(result.pass, false);
   const raisedCap = mainnetSweepGate({ ...d04, maxTradeUsd: 100 });

@@ -49,7 +49,7 @@ Result: 4 tests, 4 pass, 0 fail, duration 2394 ms, exit 0. Source:
   `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` and operator
   `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`;
 - the pass path: the no-mainnet-send banner, gas cost, bonus, floor
-  (gas + $0.01) and net;
+  (gas (zero line)) and net;
 - every refusal path, each proved by copying a valid input to a scratch file,
   breaking one field, and requiring exit 1, the named refusal code, no
   `REHEARSAL PASSED`, and no later stage:

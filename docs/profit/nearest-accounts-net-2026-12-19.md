@@ -155,7 +155,7 @@ Contract and allowlist at block 26,666,546, source
   on both hosts. Spot gas is used for the liquidation net, as in m173 and
   m180. ETH/USD $1,546.71370735 (Aave oracle, n=1; both hosts agree). Gas cost
   of one repay = 1,169,527 gas × 0.046395445 gwei × $1,546.71370735 =
-  **$0.083926**. **Floor:** gas + $0.01 = **$0.093926**.
+  **$0.083926**. **Floor:** gas (zero line) = **$0.093926**.
 - **Other values:** wstETH $1,937.27222386, weETH $1,718.36228687, cbETH
   $1,774.06193448 (n=1 each at the same block; both hosts agree on all four
   oracle prices). Live liquidation bonus wstETH 6.00% (wstETH reserve read:

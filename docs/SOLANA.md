@@ -4,7 +4,7 @@
 
 Solana is at the same read-only stage as Base and Arbitrum: there is a chain
 entry, a config file, a keyless quote, live RPC reads, a network fee rule, a net
-formula, the shared gas + $0.01 floor verdict and tests. There is no Solana
+formula, the shared gas (zero line) verdict and tests. There is no Solana
 program, no Aave market on Solana and no send path.
 
 - Claims and sources: [docs/solana/README.md](solana/README.md)
@@ -45,7 +45,7 @@ order, pools and Arbitrum pair ids so an EVM change would fail.
 | RPC context | `getHealth` must be `"ok"`, `getGenesisHash` must equal the configured genesis hash, `getSlot` at `finalized`, and `getRecentPrioritizationFees` must return at least one sample | `reads health, genesis hash, slot and priority fees and refuses a wrong genesis hash` |
 | Network fee | 5,000 lamports base fee (one signature) + priority fee `ceil(max recent micro-lamports/CU * 1,400,000 / 1,000,000)`; labeled an upper bound | `computes the network fee from the 5,000 lamport base fee plus the max-CU priority-fee upper bound` |
 | Net formula | net = USD gap (SOL out minus SOL in) - network fee USD - slippage allowance; Jupiter `outAmount` already deducts AMM and platform fees, so the quoted `feeBps` is shown and not subtracted twice | `computes net as the USD gap minus the network fee and the slippage allowance` |
-| Floor | Shared `src/profit-floor.ts`: net must be at least network fee + $0.01 USD; below it prints `DOES NOT CLEAR`, at or above it `CLEARS` | `refuses a round-trip route that does not clear the gas plus one cent floor` and `clears the floor only when a measured route nets at least gas plus one cent` |
+| Floor | Shared `src/profit-floor.ts`: net must be at least network fee + $0.01 USD; below it prints `DOES NOT CLEAR`, at or above it `CLEARS` | `refuses a round-trip route that does not clear the gas (zero line) floor` and `clears the floor only when a measured route nets at least gas (zero line)` |
 | No send | No sign, send, wallet or signing key code; the CLI refuses `--send` and `--live`; it prints the RPC host, never the `SOL_RPC` value | `contains no sign or send capability and never prints the SOL_RPC value` |
 
 A failed read or quote is reported as `FAILED` and never as a zero. The scanner
@@ -65,7 +65,7 @@ leg 1, and prints:
   the quoted `feeBps` and price impact;
 - the network fee parts and the upper-bound label;
 - the gap, network fee, slippage allowance and net in USD;
-- `CLEARS` or `DOES NOT CLEAR` against the shared gas + $0.01 floor.
+- `CLEARS` or `DOES NOT CLEAR` against the shared gas (zero line).
 
 Commands:
 
@@ -94,7 +94,7 @@ tests/solana.test.ts`.
 | Chain entry and config | changed `config/solana/chain.json` `chainId` to `wrong-genesis` | 1 | 0 |
 | `SOL_RPC` mandatory | disabled the blank/missing `SOL_RPC` refusal branch | 1 | 0 |
 | Jupiter failure reported FAILED | replaced the HTTP 429 reason with `generic failure` | 1 | 0 |
-| Floor refuses below gas + $0.01 | forced `verdict: 'CLEARS'` and `floorCleared: true` | 1 | 0 |
+| Floor refuses below gas (zero line) | forced `verdict: 'CLEARS'` and `floorCleared: true` | 1 | 0 |
 
 ## 5. What is not built and the next piece
 
