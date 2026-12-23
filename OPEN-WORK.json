@@ -3944,21 +3944,25 @@
       "title": "Measure cbBTC/WETH 1% pool round trip at a fresh block",
       "state": "open",
       "opened": "2026-12-23T11:55:57Z",
-      "next": "Commit live measurement docs and provenance, run lint, test and verify",
+      "next": "Run npm test and npm run verify to exit 0 and report the net",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-23T11:56:02Z",
           "note": "freebuff: Claimed the cbBTC/WETH 1% round-trip measurement task"
+        },
+        {
+          "at": "2026-12-23T12:03:19Z",
+          "note": "freebuff: Recorded the fresh cbBTC/WETH 1% round-trip read, FAILED quote and fee-only gap in docs, data and provenance; removed the raw pool address from EYES.md to satisfy spec-check"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-23T11:56:02Z",
-        "expires": "2026-12-23T15:56:02Z"
+        "at": "2026-12-23T12:03:19Z",
+        "expires": "2026-12-23T16:03:19Z"
       }
     }
   ]
