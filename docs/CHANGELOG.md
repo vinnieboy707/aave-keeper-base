@@ -8,6 +8,17 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-23 - relay /errors silent-failure and 5xx step-name guard (m297, spec version 38)
+
+spec-version: 38
+spec-sha256: 2e5ae880b0f2b6357763f28a7016a21f1604797f79df9a8d75cd423ef5686f8e
+
+- **What changed.** `deploy/relay/errors-route.js` now names the failing table and step in every 502 text (`read error_log failed: ...`, `read cell_log failed: ...`, `read errors failed: ...`), answers 502 instead of 200 when a 2xx body is empty (`response is empty`) or its body read throws (`response body unreadable`), and keeps the route read-only (GET only, no Supabase write).
+- **Tests.** `tests/errors-route.test.ts` adds two offline tests with dummy env strings and a fetch stub (no network, no Supabase call): `never answers 200 on a silent Supabase failure and sends no Supabase write` and `names the failing step in the text of every 5xx answer`. The file now has 10 tests.
+- **Red then green proofs.** Red 1 on the pre-fix route: `node --import tsx --test tests/errors-route.test.ts` exit 1 at 2026-12-23 07:41:41 PST, tests 10, pass 8, fail 2, `AssertionError [ERR_ASSERTION]: 2xx with an empty body must not answer 200` (source `/tmp/m297-red-a.log`). Red 2 after dropping the step name from the 5xx text: exit 1 at 2026-12-23 07:42:17 PST, tests 10, pass 7, fail 3, `AssertionError [ERR_ASSERTION]: http 503 from Supabase 5xx text must name the failing step` (source `/tmp/m297-red-b.log`). Restored sha256-identical (`cmp` 0); green exit 0 at 2026-12-23 07:42:05 and 07:42:17 PST, tests 10, pass 10, fail 0. Rows added to `docs/TEST-RED-PROOFS.md` (256 guard proofs).
+- **Checks.** `npm test` exit 0 at 2026-12-23 07:49:07-07:51:08 PST (2,518 tests, 2,518 pass, 0 fail, 0 cancelled, 0 skipped). `data/stats.json` and `criticality.json` declare 2,518 unit tests in 219 files; `docs/CRITICALITY.md`, `docs/ERROR-LADDERS.md`, `docs/INDEX.md` and `docs/RUNBOOK.md` are updated.
+- **Not done.** No relay deploy was run. No money path, key, contract or Supabase row was touched.
+
 ## 2026-12-23 - stats gate counts both real and declared unit tests (m295, spec version 38)
 
 spec-version: 38

@@ -57,6 +57,7 @@ function safe(text, key) {
 }
 
 async function readTable(url, table, since, key, fetchImpl) {
+  const step = `read ${table} failed`;
   const query = `?select=*&order=ts.desc&ts=gt.${encodeURIComponent(since)}&limit=${MAX_ROWS}`;
   let res;
   try {
@@ -66,20 +67,32 @@ async function readTable(url, table, since, key, fetchImpl) {
     });
   } catch (error) {
     const why = error && error.message ? error.message : String(error);
-    return { ok: false, status: 0, missing: false, error: `unreachable: ${safe(why, key)}` };
+    return { ok: false, status: 0, missing: false, error: `${step}: unreachable: ${safe(why, key)}` };
   }
-  const body = await res.text();
+  let body;
+  try {
+    body = await res.text();
+  } catch (error) {
+    const why = error && error.message ? error.message : String(error);
+    return { ok: false, status: 0, missing: false, error: `${step}: response body unreadable: ${safe(why, key)}` };
+  }
   if (res.status < 200 || res.status >= 300) {
     const missing = res.status === 404 || /PGRST205|does not exist|Could not find the table/i.test(body);
-    return { ok: false, status: res.status, missing, error: `http ${res.status}: ${safe(body, key)}` };
+    return { ok: false, status: res.status, missing, error: `${step}: http ${res.status}: ${safe(body, key)}` };
   }
+  if (body.trim() === "") {
+    return { ok: false, status: res.status, missing: false, error: `${step}: response is empty` };
+  }
+  let rows;
   try {
-    const rows = JSON.parse(body || "[]");
-    if (!Array.isArray(rows)) return { ok: false, status: res.status, missing: false, error: "response is not an array" };
-    return { ok: true, table, rows };
+    rows = JSON.parse(body);
   } catch {
-    return { ok: false, status: res.status, missing: false, error: "response is not JSON" };
+    return { ok: false, status: res.status, missing: false, error: `${step}: response is not JSON` };
   }
+  if (!Array.isArray(rows)) {
+    return { ok: false, status: res.status, missing: false, error: `${step}: response is not an array` };
+  }
+  return { ok: true, table, rows };
 }
 
 /** Reads new error rows since an ISO time from error_log, else cell_log. */
@@ -107,7 +120,13 @@ export async function errorsRoute(req, env, options = {}) {
   const key = keyOf(env);
   if (key === "") return json({ ok: false, error: "no Supabase key in the relay env" }, 500);
   const since = when.toISOString();
-  const result = await errorsSince({ url, key, since }, fetchImpl);
-  if (!result.ok) return json({ ok: false, error: result.error || "read failed" }, 502);
+  let result;
+  try {
+    result = await errorsSince({ url, key, since }, fetchImpl);
+  } catch (error) {
+    const why = error && error.message ? error.message : String(error);
+    return json({ ok: false, error: `read errors failed: ${safe(why, key)}` }, 502);
+  }
+  if (!result.ok) return json({ ok: false, error: result.error || "read errors failed: no result" }, 502);
   return json({ ok: true, since, table: result.table, count: result.rows.length, errors: result.rows });
 }

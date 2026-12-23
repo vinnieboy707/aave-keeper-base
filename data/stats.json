@@ -129,8 +129,8 @@
     "unit": {
       "dir": "tests",
       "files": 219,
-      "declared": 2516,
-      "source": "node --import tsx --test tests/*.test.ts (real run 2026-12-23 06:45:42-06:47:50 PST / 14:45:42-14:47:50Z on the merged tree: 2516 pass, 0 fail, 0 cancelled, 0 skipped, exit 0; check-stats counts the same 2516 registered tests with node:test stubbed)"
+      "declared": 2518,
+      "source": "node --import tsx --test tests/*.test.ts (real run 2026-12-23 07:49:07-07:51:08 PST / 15:49:07-15:51:08Z on the merged tree: 2518 pass, 0 fail, 0 cancelled, 0 skipped, exit 0; check-stats counts the same 2518 registered tests with node:test stubbed)"
     },
     "brain": {
       "dir": "cloud-brain/test",

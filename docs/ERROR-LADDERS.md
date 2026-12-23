@@ -90,7 +90,14 @@ only on a missing table. It is read-only: no sign, no send, no write. A missing
 or wrong bearer token answers 401; a bad timestamp answers 400; a failed
 upstream read answers 502. The route uses the live relay core token
 `RELAY_TOKEN` and the Supabase service key from the Worker env; no key is
-echoed.
+echoed. A Supabase call that fails silently (a 2xx with an empty body, a body
+read that throws, non-JSON or a non-array) answers 502, never 200 and never a
+zero count. Every 5xx `error` text names the failing step (`read error_log
+failed: ...`, `read error_log failed: http <status>: ...`, `read error_log
+failed: unreachable: ...`, `read error_log failed: response ...`, or the
+missing `SUPABASE_URL` / Supabase key). The route sends GET only; any write
+method answers 405 and fetches nothing. The m297 guard tests are in
+`tests/errors-route.test.ts` (read time 2026-12-23 07:42:05 PST).
 
 The live relay source is `vinnieboy707/honeycomb-mcp-server`
 `relay-worker/src/index.js`; it carries the same `GET /errors` route and its
