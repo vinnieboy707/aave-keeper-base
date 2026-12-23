@@ -3212,6 +3212,23 @@
       "proof": "Two faults fixed with three red then green proofs (docs/TEST-RED-PROOFS.md 252 guard proofs on the merged tree after concurrent commit 0580762): carried swap path guard bypass in execute.ts and keeper.ts fixed by sendSwapPathFor; m311 measurement claim closed done with proof; Base block 74208168 on base-rpc.publicnode.com read 05:20:09 PST: deepest allowed path cbBTC → WETH 0.05% pool 0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1 liquidity 543152805878339797 TVL $23,022,013.96; cheapest round trip wstETH → WETH 0.01% pool 0x20E068D76f9E90b90604500B84c7e19dCB923e7e: $0.2000 pool fees + $0.0218 price impact + $0.50 flash fee + $0.00165 gas = $0.7234 per $1,000; npm test 2515 pass 0 fail exit 0, npm run lint exit 0, npm run verify exit 0 on the merged tree; no money moved, no key read, no send"
     },
     {
+      "id": "m314-open-queue-exact-chenzo-copy-paste-lines-li",
+      "title": "m314 open queue: exact Chenzo copy-paste lines, live proof and BLOCKED rows",
+      "state": "done",
+      "opened": "2026-12-23T14:26:31Z",
+      "next": "Finish the audit page checks, commit and push; report 0 rows closed, 7 lines, 8 BLOCKED rows and first line P1",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T14:34:07Z",
+          "note": "freebuff: Re-read the live queue at 2026-12-23T14:13:27Z (done 1360, next 1, queued 25, total 1386, open 26) and tested every open row pass text against live Supabase, chain 1 and GitHub state: none is met, so 0 rows were closed with proof and no database row was written. Wrote docs/audit/open-queue-chenzo-lines-2026-12-23.md with all 26 row ids and titles, 7 exact single-line Chenzo commands (2 PHONE Termux, 5 LAPTOP vdizzle terminal) mapped to 22 rows, 8 BLOCKED rows with reasons, 4 final-loop rows that take no line, live proof and limits; added the docs index row, the m308 status row, the docs CHANGELOG m314 entry and the root CHANGELOG bullet. No key was read or printed and no money moved."
+        }
+      ],
+      "closed": "2026-12-23T14:34:07Z",
+      "proof": "Closed done: live queue 26 open, 0 rows closed with proof, 7 exact single-line commands covering 22 rows, 8 BLOCKED rows reported, 4 final-loop rows wait on the rest; audit page docs/audit/open-queue-chenzo-lines-2026-12-23.md written and all checks exit 0; commit and push on branch freebuff/e28858df085837b27b42784e"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

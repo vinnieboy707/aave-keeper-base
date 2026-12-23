@@ -328,6 +328,7 @@ new audit doc is added without a row in this table.
 | `docs/audit/m311-cbbtc-weth-1pct-zero-liquidity-2026-12-23.md` | Failed-attempt audit for the cbBTC/WETH 1% zero-liquidity pool: pool entry kept and marked blocked with reason and PT read time; live guard added in src/pool-liquidity.ts, src/arbitrage.ts, src/chain-paths.ts and src/flash.ts; red/green proofs in docs/TEST-RED-PROOFS.md |
 | `docs/audit/mainnet-readiness-2026-12-21.md` | Live mainnet connections re-read at block 26,691,911 and matched; no deploy |
 | `docs/audit/open-queue-2026-12-23.md` | Dated record of the live open-queue re-classification, the two closed heartbeat rows and completed_stages 1541-1542; scanned for open rows (none); no code change needed |
+| `docs/audit/open-queue-chenzo-lines-2026-12-23.md` | Dated record of the live 26-row open queue read, the 0 rows closed with proof, 7 exact single-line Chenzo commands, 8 BLOCKED rows and live state proof; no code change needed |
 | `docs/audit/phone-steps-audit-2026-12-19.md` | Dated record; scanned for open rows (none); no code change needed |
 | `docs/audit/price-shock-2026-12-20.md` | Dated record; scanned for open rows (none); no code change needed |
 | `docs/audit/refusal-guards-2026-12-21.md` | Faults fixed in refusal-guards-fixes-2026-12-21; existing refusal tests guard them; no open row |
