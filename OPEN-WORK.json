@@ -3250,6 +3250,28 @@
       "proof": "focused test exit 0 (10 pass 0 fail); red proofs exit 1; npm test 2518 pass 0 fail; npm run verify exit 0"
     },
     {
+      "id": "m298-re-verify-gap-clear-doc-and-strict-greater-",
+      "title": "m298: re-verify gap-clear doc and strict greater-than code guard on head 93e94c6",
+      "state": "done",
+      "opened": "2026-12-23T15:48:27Z",
+      "next": "None; m298 re-verification complete and pushed",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T16:08:41Z",
+          "note": "freebuff: Re-verified the landed gap-clear guard on head 93e94c6: tests/gap-watch.test.ts test 'the GAP-WATCH doc sentence matches the strict greater-than clear code' reads src/gap-watch.ts and docs/GAP-WATCH.md; fresh red/green proof at 07:47 PST; updated GAP-WATCH rule read time, added TEST-RED-PROOFS row (257 guard proofs), synced INDEX and CHANGELOG."
+        },
+        {
+          "at": "2026-12-23T16:17:40Z",
+          "note": "freebuff: Rebased onto 1ce98f7 (m297 +2 tests, 256 guard proofs): resolved CHANGELOG, INDEX, TEST-RED-PROOFS and OPEN-WORK conflicts, kept both items, synced header and INDEX to 257 guard proofs after adding the m298 row; reran checks on the merged tree."
+        }
+      ],
+      "estimateMin": 30,
+      "closed": "2026-12-23T16:08:41Z",
+      "proof": "Red 2026-12-23 07:47 PST: doc 'at or above' exit 1 (AssertionError: docs/GAP-WATCH.md must state net strictly above floor); code '>=' exit 1 (AssertionError: src/gap-watch.ts must not use >= for the clear rule); both restored cmp 0; focused test exit 0. lint 0, check:stats 0, npm test exit 0 2518 pass 0 fail 08:10:17-08:12:28 PST on the merged tree; verify exit 0."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

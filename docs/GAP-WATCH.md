@@ -77,7 +77,7 @@ at line 165), and `gapWatchIsClear` (`src/gap-watch.ts:169-181`, call at line
 179) uses it. The rule is strict because at equal net, after any slippage, the
 trade earns nothing. A `FAILED` or `SKIPPED` row can never be a clear, even if a
 broken input gives it numbers. Rule text checked against the source at
-`2026-12-23 01:09 AM PST`.
+`2026-12-23 07:47 AM PST`.
 
 On any clear row the monitor prints one line on stdout that starts with
 `GAP CLEARS`:
@@ -200,6 +200,12 @@ the strict comparison change the same focused test exited 0 at
 docs/GAP-WATCH.md must state net strictly above floor` when the doc said "at or
 above", and with `AssertionError [ERR_ASSERTION]: src/gap-watch.ts must not use
 >= for the clear rule` when the code return used `>=`; both were restored
+(`cmp` 0) and the focused test exited 0. Re-verified on head `93e94c6` at
+`2026-12-23 07:47 AM PST`: the doc rule changed to "at or above" gave focused
+test exit 1 (`AssertionError [ERR_ASSERTION]: docs/GAP-WATCH.md must state net
+strictly above floor`), then `return netUsd > floorUsd;` changed to
+`return netUsd >= floorUsd;` gave exit 1 (`AssertionError [ERR_ASSERTION]:
+src/gap-watch.ts must not use >= for the clear rule`); both were restored
 (`cmp` 0) and the focused test exited 0.
 
 ## 6. Live run: 10 samples per chain on mainnet and Base
