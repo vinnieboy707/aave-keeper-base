@@ -3964,6 +3964,29 @@
         "at": "2026-12-23T12:03:19Z",
         "expires": "2026-12-23T16:03:19Z"
       }
+    },
+    {
+      "id": "close-approach-live-ladder-read-and-alert-integr",
+      "title": "close-approach live ladder read and alert integrity guards",
+      "state": "open",
+      "opened": "2026-12-23T12:52:46Z",
+      "next": "Run the ladder against a fresh mainnet watchlist read, then add duplicate, missing-field and failed-read guards with red then green proofs",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T12:52:46Z",
+          "note": "freebuff: Claimed the close-approach live ladder read and alert integrity guard task"
+        }
+      ],
+      "estimateMin": 90,
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-23T12:52:46Z",
+        "expires": "2026-12-23T16:52:46Z"
+      }
     }
   ]
 }
