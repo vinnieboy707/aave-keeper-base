@@ -1,0 +1,6 @@
+## 2026-12-23T08:41:28Z · agent: freebuff · device: freebuff-cloud · item: m308-stats-gate-true-unit-test-count · branch: freebuff/e28858df085837b27b42784e
+
+- did: Closed m308 with proof after npm run verify exit 0
+- next: None; m308 stats gate unit count is complete and pushed.
+- done: Commits a19fcdf (fix) and 10d7eeb (type guard). check:stats now counts the true registered unit tests by stubbing node:test in a child process (loops included): unit 2445==2445 declared, 214==214 files, equal to a real npm test run (npm test exit 0: 2445 pass, 0 fail, 0 cancelled, 0 skipped). data/stats.json tests.unit.declared 2445 and criticality.json declares.unit_tests 2445 / unit_files 214; new fifth rule fails loudly when they differ. Red proofs: stale data/stats.json (2362) gate exit 1 and guard test exit 1 (actual 2362, expected 2445); static-only count mutation loop test exit 1 (declared 2 below baseline 4); criticality 2446 gate exit 1; sha256 restored each time, green gate exit 0 stats OK: 5 rules, 0 failed. Focused tests/check-stats.test.ts exit 0 (16 pass). npm run verify exit 0: unit 2445 pass, relay 15 pass, contracts 16 pass, brain 135 pass, stats OK 5 rules, strict OK 237 reviewed degradations, check:chains OK. No key, no send, no deploy, no money moved.
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none

@@ -2879,6 +2879,36 @@
       "proof": "Commit d29c59a fixes scripts/finish-mainnet.ts; new test in tests/finish-mainnet.test.ts red exit 1 before the fix (AssertionError: an env refusal must write one refusal audit row) and green exit 0 after (focused 1 pass; finish-mainnet + hidden-prompt-refusal 47 pass 0 fail); npm run verify unit 2442 pass 0 fail 0 skipped, relay 15 pass, contracts 16 pass, brain 135 pass, all steps through check:chains OK; docs and synced maps committed in 73a78f9; no key, no send, no money moved."
     },
     {
+      "id": "m308-stats-gate-true-unit-test-count",
+      "title": "m308 stats gate true unit test count",
+      "state": "done",
+      "opened": "2026-12-23T08:16:39Z",
+      "next": "None; m308 stats gate unit count is complete and pushed.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T08:16:47Z",
+          "note": "freebuff: Claimed m308: reconcile the stats gate unit count with a real npm test run and a criticality.json declaration"
+        },
+        {
+          "at": "2026-12-23T08:28:41Z",
+          "note": "freebuff: check-stats counts the true registered unit test count (2445 in 214 files, equal to a real npm test pass count) and criticality.json declares the same; new fifth rule fails on mismatch; guard tests added and proved red then green; docs and maps updated"
+        },
+        {
+          "at": "2026-12-23T08:34:04Z",
+          "note": "freebuff: Fixed the TypeScript strict check in the new stats guard tests (guarded tests.unit before use); typecheck exit 0 and focused check-stats.test.ts exit 0 (16 pass)"
+        },
+        {
+          "at": "2026-12-23T08:41:28Z",
+          "note": "freebuff: Closed m308 with proof after npm run verify exit 0"
+        }
+      ],
+      "estimateMin": 45,
+      "closed": "2026-12-23T08:41:28Z",
+      "proof": "Commits a19fcdf (fix) and 10d7eeb (type guard). check:stats now counts the true registered unit tests by stubbing node:test in a child process (loops included): unit 2445==2445 declared, 214==214 files, equal to a real npm test run (npm test exit 0: 2445 pass, 0 fail, 0 cancelled, 0 skipped). data/stats.json tests.unit.declared 2445 and criticality.json declares.unit_tests 2445 / unit_files 214; new fifth rule fails loudly when they differ. Red proofs: stale data/stats.json (2362) gate exit 1 and guard test exit 1 (actual 2362, expected 2445); static-only count mutation loop test exit 1 (declared 2 below baseline 4); criticality 2446 gate exit 1; sha256 restored each time, green gate exit 0 stats OK: 5 rules, 0 failed. Focused tests/check-stats.test.ts exit 0 (16 pass). npm run verify exit 0: unit 2445 pass, relay 15 pass, contracts 16 pass, brain 135 pass, stats OK 5 rules, strict OK 237 reviewed degradations, check:chains OK. No key, no send, no deploy, no money moved."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -3679,37 +3709,6 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-22T15:17:03Z",
         "expires": "2026-12-22T19:17:03Z"
-      }
-    },
-    {
-      "id": "m308-stats-gate-true-unit-test-count",
-      "title": "m308 stats gate true unit test count",
-      "state": "open",
-      "opened": "2026-12-23T08:16:39Z",
-      "next": "Run npm run verify, close m308 with proof, release and wrapup",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-23T08:16:47Z",
-          "note": "freebuff: Claimed m308: reconcile the stats gate unit count with a real npm test run and a criticality.json declaration"
-        },
-        {
-          "at": "2026-12-23T08:28:41Z",
-          "note": "freebuff: check-stats counts the true registered unit test count (2445 in 214 files, equal to a real npm test pass count) and criticality.json declares the same; new fifth rule fails on mismatch; guard tests added and proved red then green; docs and maps updated"
-        },
-        {
-          "at": "2026-12-23T08:34:04Z",
-          "note": "freebuff: Fixed the TypeScript strict check in the new stats guard tests (guarded tests.unit before use); typecheck exit 0 and focused check-stats.test.ts exit 0 (16 pass)"
-        }
-      ],
-      "estimateMin": 45,
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-23T08:34:04Z",
-        "expires": "2026-12-23T12:34:04Z"
       }
     },
     {
