@@ -430,8 +430,12 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds twelve stored figures with value, n, window, source pointer and bound (eight gas/fee figures plus the four m264 arbitrage live quote nets); baseline test file and declared test counts for unit, brain, relay, contracts and audit suites (unit 2,275); one contract address record with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
-      "gaps": "Counts are declared test cases and files in the tree, not a rerun of the suites; the gate fails on any fall, any untracked new test and any lowered stored count."
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds twelve stored figures with value, n, window, source pointer and bound (eight gas/fee figures plus the four m264 arbitrage live quote nets); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,445 tests in 214 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; one contract address record with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
+      "declares": {
+        "unit_tests": 2445,
+        "unit_files": 214
+      },
+      "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
     {
       "path": "data/arbitrage-quotes-2026-12-21.json",
@@ -869,7 +873,7 @@
       "path": "scripts/check-stats.mjs",
       "tier": 3,
       "kind": "guard",
-      "role": "The stats gate: checks every stored figure keeps n, window, source and bound and matches its source file value; checks unit, brain, relay, contracts and audit test counts and files equal data/stats.json, counting indented test( and it( declarations and Solidity test functions, so a deleted test, an untracked new test or a lowered stored count fails; checks the stored contract address keeps its chain read and matches data/executor-deployment.json and src/config.ts; checks the provenance rule: validates every chain read in data/address-provenance.json and fails when any address in docs/, data/, README.md or AGENTS.md has no chain read and no known_non_wallet mark with a reason. Read-only, offline."
+      "role": "The stats gate: checks every stored figure keeps n, window, source and bound and matches its source file value; checks the unit test count by registering the real unit tests with node:test stubbed in a child process (tests in loops included; equals the real npm test pass count) and compares it and the file count exactly with data/stats.json, and checks brain, relay, contracts and audit test counts and files the same way, so a deleted test, an untracked new test or a lowered stored count fails; checks that criticality.json declares the same unit test count and file count in its data/stats.json entry and fails loudly when they disagree or the declaration is missing; checks the stored contract address keeps its chain read and matches data/executor-deployment.json and src/config.ts; checks the provenance rule: validates every chain read in data/address-provenance.json and fails when any address in docs/, data/, README.md or AGENTS.md has no chain read and no known_non_wallet mark with a reason. Reads only, offline; needs the repo tsx loader from node_modules for the unit count."
     },
     {
       "path": "scripts/check-swallowed-errors.mjs",
@@ -3121,7 +3125,7 @@
       "pins": [
         "scripts/check-stats.mjs"
       ],
-      "role": "Pins the stats gate and its wiring: fails when check:stats is missing from package.json, verify does not run it or the runbook omits it or drops the Stats gate section; proves the gate passes on this repository and fails on a figure missing n, window, source or bound, a value that differs from its source, a dropped test count, a lowered or stale stored count, deleted indented test( or it( declarations, a dropped contract or audit Solidity test, missing m264 arbitrage figures, an address record without its chain read, a new address in a fixture doc or data file with no chain read (exit 1) and its removal (exit 0), a known_non_wallet mark, malformed provenance records, and a missing or empty baseline."
+      "role": "Pins the stats gate and its wiring: fails when check:stats is missing from package.json, verify does not run it or the runbook omits it or drops the Stats gate section; proves the gate passes on this repository and fails on a figure missing n, window, source or bound, a value that differs from its source, a dropped test count, a lowered or stale stored count, deleted indented test( or it( declarations, unit tests registered in loops counted exactly (4 pass, 5 fail), a dropped contract or audit Solidity test, missing m264 arbitrage figures, a criticality.json unit count or file count that differs from data/stats.json or is missing, a fresh registration count that differs from data/stats.json or criticality.json, an address record without its chain read, a new address in a fixture doc or data file with no chain read (exit 1) and its removal (exit 0), a known_non_wallet mark, malformed provenance records, and a missing or empty baseline."
     },
     {
       "path": "tests/clock.test.ts",

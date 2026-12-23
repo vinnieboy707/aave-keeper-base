@@ -7,11 +7,14 @@
  * repository and on small fixtures that must fail loudly: a figure missing n,
  * window, source or bound, a figure whose value differs from its source file,
  * a test count that falls below the baseline or drifts above it, a lowered
- * stored count, indented test( and it( declarations, contract and audit test
- * functions, the m264 arbitrage live quote figures, an address record without
- * a chain read or with a mismatched read, a new address in a fixture doc or
- * data file with no chain read (red) and its removal (green), a known_non_wallet
- * mark, malformed provenance records, and a missing or empty baseline.
+ * stored count, indented test( and it( declarations, tests registered inside a
+ * loop, contract and audit test functions, the m264 arbitrage live quote
+ * figures, an address record without a chain read or with a mismatched read, a
+ * new address in a fixture doc or data file with no chain read (red) and its
+ * removal (green), a known_non_wallet mark, malformed provenance records, a
+ * missing or empty baseline, and a criticality.json unit count that disagrees
+ * with data/stats.json or is absent. One test also compares both committed
+ * declarations with a fresh registration count of the real unit suite.
  */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -186,6 +189,24 @@ function makeFixture(edit?: (stats: Baseline) => void): string {
   const stats = statsFixture();
   if (edit !== undefined) edit(stats);
   writeFileSync(join(root, 'data', 'stats.json'), `${JSON.stringify(stats, null, 2)}\n`);
+  writeFileSync(
+    join(root, 'criticality.json'),
+    `${JSON.stringify(
+      {
+        version: 1,
+        files: [
+          {
+            path: 'data/stats.json',
+            tier: 3,
+            kind: 'data',
+            declares: { unit_tests: stats.tests.unit.declared, unit_files: stats.tests.unit.files },
+          },
+        ],
+      },
+      null,
+      2,
+    )}\n`,
+  );
   return root;
 }
 
@@ -216,7 +237,8 @@ test('package.json defines check:stats and verify runs it', () => {
 test('the stats gate passes on this repository', () => {
   const { status, output } = runGate(ROOT);
   assert.equal(status, 0, output);
-  assert.match(output, /stats OK: 4 rules, 0 failed/);
+  assert.match(output, /stats OK: 5 rules, 0 failed/);
+  assert.match(output, /PASS criticality: criticality\.json declares the same unit count as data\/stats\.json/);
   assert.match(output, /PASS figures: 12 figure\(s\)/);
   assert.match(output, /PASS tests: unit \d+==\d+ declared, \d+==\d+ files/);
   assert.match(output, /brain \d+==\d+ declared, \d+==\d+ files/);
@@ -398,7 +420,7 @@ test('a new address with no chain read fails the stats gate, and removing it pas
     red.output,
     new RegExp(`FAIL provenance: address ${FAKE} in docs/probe\\.md has no chain read in data/address-provenance\\.json \\(add a chain read or mark it known_non_wallet with a reason\\)`),
   );
-  assert.match(red.output, /0 of 4 rules passed/);
+  assert.match(red.output, /0 of 5 rules passed/);
 
   const dataProbe = join(root, 'data', 'probe.json');
   writeFileSync(dataProbe, `${JSON.stringify({ address: FAKE }, null, 2)}\n`);
@@ -410,7 +432,7 @@ test('a new address with no chain read fails the stats gate, and removing it pas
   rmSync(docProbe);
   const green = runGate(root);
   assert.equal(green.status, 0, green.output);
-  assert.match(green.output, /stats OK: 4 rules, 0 failed/);
+  assert.match(green.output, /stats OK: 5 rules, 0 failed/);
 });
 
 test('known_non_wallet marks and malformed provenance entries are checked by the stats gate', () => {
@@ -461,6 +483,108 @@ test('known_non_wallet marks and malformed provenance entries are checked by the
   const noPtRun = runGate(noPt);
   assert.equal(noPtRun.status, 1, noPtRun.output);
   assert.match(noPtRun.output, /reads\["8453"\] needs a California read_at_pt time/);
+});
+
+test('the stats gate counts unit tests registered in a loop, not only literal declarations', () => {
+  const root = makeFixture();
+  writeFileSync(
+    join(root, 'tests', 'gate.test.ts'),
+    ["test('one', () => {});", 'for (const n of [1, 2, 3]) {', '  test(`loop ${n}`, () => {});', '}', ''].join('\n'),
+  );
+  const pass = runGate(root);
+  assert.equal(pass.status, 0, pass.output);
+  assert.match(pass.output, /tests: unit 4==4 declared, 1==1 files/);
+
+  writeFileSync(
+    join(root, 'tests', 'gate.test.ts'),
+    ["test('one', () => {});", 'for (const n of [1, 2, 3, 4]) {', '  test(`loop ${n}`, () => {});', '}', ''].join('\n'),
+  );
+  const grown = runGate(root);
+  assert.equal(grown.status, 1, grown.output);
+  assert.match(grown.output, /tests: unit declared 5 is above the stored baseline 4/);
+});
+
+test('the stats gate fails loudly when criticality.json declares another unit count or none', () => {
+  const wrongTests = makeFixture();
+  const wrongTestsFile = join(wrongTests, 'criticality.json');
+  const wrongTestsDoc = JSON.parse(readFileSync(wrongTestsFile, 'utf8')) as {
+    files: Array<{ declares: { unit_tests: number; unit_files: number } }>;
+  };
+  const wrongTestsEntry = wrongTestsDoc.files[0];
+  assert.ok(wrongTestsEntry !== undefined);
+  wrongTestsEntry.declares.unit_tests = 5;
+  writeFileSync(wrongTestsFile, `${JSON.stringify(wrongTestsDoc, null, 2)}\n`);
+  const mismatch = runGate(wrongTests);
+  assert.equal(mismatch.status, 1, mismatch.output);
+  assert.match(mismatch.output, /FAIL criticality: criticality\.json declares unit tests 5, data\/stats\.json declares 4; they must agree/);
+  assert.match(mismatch.output, /0 of 5 rules passed/);
+
+  const wrongFiles = makeFixture();
+  const wrongFilesFile = join(wrongFiles, 'criticality.json');
+  const wrongFilesDoc = JSON.parse(readFileSync(wrongFilesFile, 'utf8')) as {
+    files: Array<{ declares: { unit_tests: number; unit_files: number } }>;
+  };
+  const wrongFilesEntry = wrongFilesDoc.files[0];
+  assert.ok(wrongFilesEntry !== undefined);
+  wrongFilesEntry.declares.unit_files = 2;
+  writeFileSync(wrongFilesFile, `${JSON.stringify(wrongFilesDoc, null, 2)}\n`);
+  const fileMismatch = runGate(wrongFiles);
+  assert.equal(fileMismatch.status, 1, fileMismatch.output);
+  assert.match(fileMismatch.output, /FAIL criticality: criticality\.json declares unit files 2, data\/stats\.json declares 1; they must agree/);
+
+  const noDeclares = makeFixture();
+  const noDeclaresFile = join(noDeclares, 'criticality.json');
+  const noDeclaresDoc = JSON.parse(readFileSync(noDeclaresFile, 'utf8')) as {
+    files: Array<{ declares?: unknown }>;
+  };
+  const noDeclaresEntry = noDeclaresDoc.files[0];
+  assert.ok(noDeclaresEntry !== undefined);
+  delete noDeclaresEntry.declares;
+  writeFileSync(noDeclaresFile, `${JSON.stringify(noDeclaresDoc, null, 2)}\n`);
+  const missing = runGate(noDeclares);
+  assert.equal(missing.status, 1, missing.output);
+  assert.match(missing.output, /needs declares\.unit_tests and declares\.unit_files/);
+
+  const noFile = makeFixture();
+  rmSync(join(noFile, 'criticality.json'));
+  const absent = runGate(noFile);
+  assert.equal(absent.status, 1, absent.output);
+  assert.match(absent.output, /criticality\.json is missing/);
+});
+
+test('data/stats.json and criticality.json declare the real unit test count from a fresh registration count', () => {
+  const stats = JSON.parse(readFileSync(join(ROOT, 'data', 'stats.json'), 'utf8')) as Baseline;
+  const crit = JSON.parse(readFileSync(join(ROOT, 'criticality.json'), 'utf8')) as {
+    files: Array<{ path: string; declares?: { unit_tests?: number; unit_files?: number } }>;
+  };
+  const entry = crit.files.find((row) => row.path === 'data/stats.json');
+  assert.ok(entry !== undefined, 'criticality.json must keep a data/stats.json entry');
+  const tsx = import.meta.resolve('tsx');
+  const result = spawnSync(process.execPath, ['--import', tsx, GATE, '--collect-unit', 'tests'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    timeout: 120000,
+  });
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  const line = String(result.stdout ?? '')
+    .trim()
+    .split('\n')
+    .filter((row) => row.startsWith('{'))
+    .pop();
+  const counted = JSON.parse(line ?? '{}') as { files?: number; tests?: number };
+  assert.ok(Number.isInteger(counted.tests) && (counted.tests ?? 0) > 0, 'the collector must return the registered unit test count');
+  assert.equal(
+    stats.tests.unit.declared,
+    counted.tests,
+    'data/stats.json tests.unit.declared must equal the real registered unit test count; update it from a real npm test run',
+  );
+  assert.equal(stats.tests.unit.files, counted.files, 'data/stats.json tests.unit.files must equal the unit test file count');
+  assert.equal(
+    entry?.declares?.unit_tests,
+    counted.tests,
+    'criticality.json declares.unit_tests must equal the real registered unit test count; update it with data/stats.json',
+  );
+  assert.equal(entry?.declares?.unit_files, counted.files, 'criticality.json declares.unit_files must equal the unit test file count');
 });
 
 test('a missing or empty data/stats.json fails the stats gate', () => {

@@ -11,11 +11,16 @@
  *   1. figures    every stored figure has a value plus non-empty n, window,
  *                 source and bound, and its source (`file#json.path`) resolves
  *                 to the same value;
- *   2. tests      every suite's file count and declared test count equal the
- *                 stored baseline: a deleted test, an untracked new test or a
- *                 lowered stored count fails. Suites: unit (test( and it( at any
- *                 indentation), brain, relay, contracts and audit (Solidity
- *                 `function test...`);
+ *   2. tests      every suite's file count and test count equal the stored
+ *                 baseline: a deleted test, an untracked new test or a lowered
+ *                 stored count fails. The unit suite is counted by actually
+ *                 registering its tests with a stubbed node:test
+ *                 (`--collect-unit`, in a child Node process with the repo's
+ *                 tsx loader), so tests generated in loops count too and the
+ *                 number is the true pass count of a real npm test run with 0
+ *                 fail and 0 skipped. Brain, relay, contracts and audit are
+ *                 counted from test( and it( declarations and Solidity
+ *                 `function test...` declarations;
  *   3. addresses  every address record has a chain id, block, read time and
  *                 code hash, matches the chain read record it names, and
  *                 matches the live address pin in src/config.ts;
@@ -25,20 +30,30 @@
  *                 `[chain_id, kind, code_bytes, what]`, then scans every file
  *                 under docs/ and data/ plus README.md and AGENTS.md. An
  *                 address that has neither a chain read entry nor a
- *                 known_non_wallet mark with a reason fails.
+ *                 known_non_wallet mark with a reason fails;
+ *   5. criticality criticality.json declares the same unit test count and
+ *                 file count as data/stats.json in its data/stats.json entry
+ *                 (`declares.unit_tests` and `declares.unit_files`). A missing
+ *                 declaration or a different number fails loudly.
  *
- * Read only: it reads repository files only. It needs no dependencies, no
- * network, no environment variable and prints no key or token.
+ * Read only: it reads repository files and writes nothing. It needs no
+ * network and no environment variable. The unit count spawns Node with the
+ * repository's tsx loader from node_modules (run npm ci first) and imports the
+ * test files with test bodies stubbed out; it cannot pass without tsx.
+ * It prints no key or token.
  *
  * Exit 0 prints the baseline stamp and one PASS line per rule. Exit 1 lists
  * every failure and names the rule, the field and both values it compared.
  */
+import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = process.cwd();
 const BASELINE = 'data/stats.json';
 const CONFIG = 'src/config.ts';
+const CRITICALITY = 'criticality.json';
 const PROVENANCE = 'data/address-provenance.json';
 const PROVENANCE_SCOPE = ['docs', 'data'];
 const ADDRESS_RE = /0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/g;
@@ -148,6 +163,58 @@ function countDeclared(dir, spec) {
   return { files: files.length, declared };
 }
 
+/**
+ * Count the unit tests the runner actually registers, in a child process with
+ * `node:test` stubbed out, so loop-generated tests are counted and a test body
+ * never runs. Returns null after recording a failure when the child fails.
+ */
+function countRegisteredUnitTests(dir) {
+  const full = join(ROOT, dir);
+  if (!existsSync(full)) return { files: 0, declared: 0 };
+  let tsx;
+  try {
+    tsx = import.meta.resolve('tsx');
+  } catch (err) {
+    fail(`tests: unit registered count needs the tsx loader from node_modules (run npm ci): ${err.message}`);
+    return null;
+  }
+  const result = spawnSync(
+    process.execPath,
+    ['--import', tsx, fileURLToPath(import.meta.url), '--collect-unit', dir],
+    { cwd: ROOT, encoding: 'utf8', timeout: 120000, maxBuffer: 16 * 1024 * 1024 },
+  );
+  if (result.error) {
+    fail(`tests: unit registered count failed to start: ${result.error.message}`);
+    return null;
+  }
+  if (result.status !== 0) {
+    const why = String(result.stderr ?? '').trim().split('\n').slice(-3).join(' | ');
+    fail(`tests: unit registered count failed (exit ${result.status}${result.signal ? `, signal ${result.signal}` : ''}): ${why}`);
+    return null;
+  }
+  const line = String(result.stdout ?? '').trim().split('\n').filter((row) => row.startsWith('{')).pop();
+  let parsed = null;
+  if (line !== undefined) {
+    try {
+      parsed = JSON.parse(line);
+    } catch (err) {
+      fail(`tests: unit registered count returned unreadable JSON (${err instanceof Error ? err.message : String(err)}): ${JSON.stringify(line.slice(0, 160))}`);
+      return null;
+    }
+  }
+  if (
+    parsed === null ||
+    !Number.isInteger(parsed.files) ||
+    !Number.isInteger(parsed.tests) ||
+    parsed.files < 0 ||
+    parsed.tests < 0
+  ) {
+    fail(`tests: unit registered count returned no usable count (stdout: ${JSON.stringify(String(result.stdout ?? '').slice(-160))})`);
+    return null;
+  }
+  return { files: parsed.files, declared: parsed.tests };
+}
+
 function checkTests(baseline) {
   const floors = baseline.tests && typeof baseline.tests === 'object' ? baseline.tests : {};
   const parts = [];
@@ -163,7 +230,8 @@ function checkTests(baseline) {
       fail(`tests: baseline for "${suite}" needs integer declared, integer files and a source`);
       continue;
     }
-    const current = countDeclared(spec.dir, spec);
+    const current = suite === 'unit' ? countRegisteredUnitTests(spec.dir) : countDeclared(spec.dir, spec);
+    if (current === null) continue;
     if (current.declared < floor.declared) {
       fail(`tests: ${suite} declared ${current.declared} is below baseline ${floor.declared} (${spec.dir})`);
     } else if (current.declared > floor.declared) {
@@ -181,6 +249,50 @@ function checkTests(baseline) {
     parts.push(`${suite} ${current.declared}==${floor.declared} declared, ${current.files}==${floor.files} files`);
   }
   return parts.join('; ');
+}
+
+function checkCriticality(baseline) {
+  const doc = readJson(CRITICALITY, 'criticality');
+  if (doc === null || typeof doc !== 'object') return null;
+  const unit = baseline.tests && typeof baseline.tests === 'object' ? baseline.tests.unit : null;
+  if (!unit || !Number.isInteger(unit.declared) || !Number.isInteger(unit.files)) {
+    fail('criticality: data/stats.json tests.unit needs integer declared and files to compare');
+    return null;
+  }
+  const files = Array.isArray(doc.files) ? doc.files : null;
+  if (files === null) {
+    fail(`criticality: ${CRITICALITY} needs a files array`);
+    return null;
+  }
+  const entry = files.find((row) => row && row.path === 'data/stats.json');
+  if (entry === undefined) {
+    fail(`criticality: ${CRITICALITY} has no entry for data/stats.json, so the unit count is not declared there`);
+    return null;
+  }
+  const declares = entry.declares && typeof entry.declares === 'object' && !Array.isArray(entry.declares) ? entry.declares : null;
+  if (declares === null) {
+    fail(`criticality: ${CRITICALITY} data/stats.json entry needs declares.unit_tests and declares.unit_files`);
+    return null;
+  }
+  const before = failures.length;
+  if (!Number.isInteger(declares.unit_tests) || declares.unit_tests <= 0) {
+    fail(`criticality: ${CRITICALITY} declares.unit_tests must be a positive integer, got ${JSON.stringify(declares.unit_tests)}`);
+  }
+  if (!Number.isInteger(declares.unit_files) || declares.unit_files <= 0) {
+    fail(`criticality: ${CRITICALITY} declares.unit_files must be a positive integer, got ${JSON.stringify(declares.unit_files)}`);
+  }
+  if (Number.isInteger(declares.unit_tests) && declares.unit_tests !== unit.declared) {
+    fail(
+      `criticality: ${CRITICALITY} declares unit tests ${declares.unit_tests}, data/stats.json declares ${unit.declared}; they must agree`,
+    );
+  }
+  if (Number.isInteger(declares.unit_files) && declares.unit_files !== unit.files) {
+    fail(
+      `criticality: ${CRITICALITY} declares unit files ${declares.unit_files}, data/stats.json declares ${unit.files}; they must agree`,
+    );
+  }
+  if (failures.length !== before) return null;
+  return `${CRITICALITY} declares the same unit count as data/stats.json (${declares.unit_tests} tests, ${declares.unit_files} files)`;
 }
 
 function checkProvenance() {
@@ -384,41 +496,120 @@ function checkAddresses(baseline) {
   return `${addresses.length} address record(s) keep chain id, block, read time and code hash and match ${CONFIG}`;
 }
 
-const baseline = readJson(BASELINE, 'baseline');
-const passed = [];
+const RULES = [
+  ['figures', checkFigures],
+  ['tests', checkTests],
+  ['addresses', checkAddresses],
+  ['provenance', checkProvenance],
+  ['criticality', checkCriticality],
+];
 
-if (baseline !== null && typeof baseline === 'object') {
-  if (baseline.version !== 1) fail(`baseline: ${BASELINE} version ${baseline.version}, expected 1`);
-  if (!isText(baseline.taken_at) || Number.isNaN(Date.parse(baseline.taken_at))) {
-    fail(`baseline: ${BASELINE} needs a valid taken_at time`);
+/** `--collect-unit <dir>`: register every unit test with node:test stubbed and print the count. */
+async function collectUnitMode(dir) {
+  const write = process.stdout.write.bind(process.stdout);
+  const { registerHooks } = await import('node:module');
+  const stub = `data:text/javascript,${encodeURIComponent(`
+    const g = globalThis;
+    const noop = () => {};
+    const count = (name, opts, fn) => {
+      const fn2 = typeof opts === 'function' ? opts : fn;
+      if (typeof fn2 === 'function') g.__unitTests = (g.__unitTests ?? 0) + 1;
+    };
+    const make = () => {
+      const t = count;
+      t.skip = noop;
+      t.todo = noop;
+      t.only = count;
+      return t;
+    };
+    export const test = make();
+    export const it = make();
+    export const describe = (name, fn) => { if (typeof fn === 'function') fn(); };
+    describe.skip = noop;
+    describe.todo = noop;
+    describe.only = describe;
+    export const suite = describe;
+    export const before = noop;
+    export const after = noop;
+    export const beforeEach = noop;
+    export const afterEach = noop;
+    export default test;
+  `)}`;
+  registerHooks({
+    resolve(spec, context, next) {
+      if (spec === 'node:test' && !String(context.parentURL ?? '').startsWith('data:')) {
+        return { url: stub, shortCircuit: true };
+      }
+      return next(spec, context);
+    },
+  });
+  globalThis.__unitTests = 0;
+  const mod = await import(stub);
+  globalThis.test = mod.test;
+  globalThis.it = mod.it;
+  globalThis.describe = mod.describe;
+  globalThis.suite = mod.suite;
+  const full = join(ROOT, dir);
+  const files = existsSync(full) ? readdirSync(full).filter((name) => /\.test\.ts$/.test(name)).sort() : [];
+  const failures = [];
+  const original = { log: console.log, info: console.info, warn: console.warn, error: console.error };
+  const quiet = () => {};
+  console.log = quiet;
+  console.info = quiet;
+  console.warn = quiet;
+  console.error = quiet;
+  try {
+    for (const name of files) {
+      try {
+        await import(pathToFileURL(join(full, name)).href);
+      } catch (err) {
+        // strict: every import failure is recorded in failures, printed to stderr and exits 1
+        failures.push(`${name}: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+  } finally {
+    Object.assign(console, original);
   }
-  if (typeof baseline.head !== 'string' || !/^[0-9a-f]{7,40}$/.test(baseline.head)) {
-    fail(`baseline: ${BASELINE} needs head as a commit hash`);
-  }
-
-  for (const [name, check] of [
-    ['figures', checkFigures],
-    ['tests', checkTests],
-    ['addresses', checkAddresses],
-    ['provenance', checkProvenance],
-  ]) {
-    const before = failures.length;
-    const detail = check(baseline);
-    if (failures.length === before && detail !== null) passed.push(`PASS ${name}: ${detail}`);
-  }
+  for (const message of failures) write(`collect-unit import failed: ${message}\n`, () => {});
+  write(`${JSON.stringify({ files: files.length, tests: failures.length === 0 ? globalThis.__unitTests : -1 })}\n`, () => {});
+  if (failures.length > 0) process.exit(1);
 }
 
-if (baseline !== null && typeof baseline === 'object' && passed.length > 0) {
-  console.log(
-    `stats gate: baseline taken_at ${baseline.taken_at} head ${String(baseline.head ?? '').slice(0, 7)} (${BASELINE})`,
-  );
-  for (const line of passed) console.log(line);
-}
+if (process.argv.includes('--collect-unit')) {
+  const at = process.argv.indexOf('--collect-unit');
+  await collectUnitMode(process.argv[at + 1] ?? 'tests');
+} else {
+  const baseline = readJson(BASELINE, 'baseline');
+  const passed = [];
 
-if (failures.length > 0 || baseline === null) {
-  for (const message of failures) console.error(`FAIL ${message}`);
-  console.error(`stats FAILED: ${failures.length} failure(s), 0 of 4 rules passed`);
-  process.exit(1);
-}
+  if (baseline !== null && typeof baseline === 'object') {
+    if (baseline.version !== 1) fail(`baseline: ${BASELINE} version ${baseline.version}, expected 1`);
+    if (!isText(baseline.taken_at) || Number.isNaN(Date.parse(baseline.taken_at))) {
+      fail(`baseline: ${BASELINE} needs a valid taken_at time`);
+    }
+    if (typeof baseline.head !== 'string' || !/^[0-9a-f]{7,40}$/.test(baseline.head)) {
+      fail(`baseline: ${BASELINE} needs head as a commit hash`);
+    }
 
-console.log('stats OK: 4 rules, 0 failed');
+    for (const [name, check] of RULES) {
+      const before = failures.length;
+      const detail = check(baseline);
+      if (failures.length === before && detail !== null) passed.push(`PASS ${name}: ${detail}`);
+    }
+  }
+
+  if (baseline !== null && typeof baseline === 'object' && passed.length > 0) {
+    console.log(
+      `stats gate: baseline taken_at ${baseline.taken_at} head ${String(baseline.head ?? '').slice(0, 7)} (${BASELINE})`,
+    );
+    for (const line of passed) console.log(line);
+  }
+
+  if (failures.length > 0 || baseline === null) {
+    for (const message of failures) console.error(`FAIL ${message}`);
+    console.error(`stats FAILED: ${failures.length} failure(s), 0 of ${RULES.length} rules passed`);
+    process.exit(1);
+  }
+
+  console.log(`stats OK: ${RULES.length} rules, 0 failed`);
+}

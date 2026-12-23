@@ -3686,13 +3686,17 @@
       "title": "m308 stats gate true unit test count",
       "state": "open",
       "opened": "2026-12-23T08:16:39Z",
-      "next": "Make check:stats count registered unit tests and require data/stats.json and criticality.json to agree; add guard tests; prove red then green",
+      "next": "Run npm run verify, close m308 with proof, release and wrapup",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-23T08:16:47Z",
           "note": "freebuff: Claimed m308: reconcile the stats gate unit count with a real npm test run and a criticality.json declaration"
+        },
+        {
+          "at": "2026-12-23T08:28:41Z",
+          "note": "freebuff: check-stats counts the true registered unit test count (2445 in 214 files, equal to a real npm test pass count) and criticality.json declares the same; new fifth rule fails on mismatch; guard tests added and proved red then green; docs and maps updated"
         }
       ],
       "estimateMin": 45,
@@ -3700,8 +3704,8 @@
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-23T08:16:47Z",
-        "expires": "2026-12-23T12:16:47Z"
+        "at": "2026-12-23T08:28:41Z",
+        "expires": "2026-12-23T12:28:41Z"
       }
     },
     {
