@@ -189,6 +189,8 @@ function makeFixture(edit?: (stats: Baseline) => void): string {
   const stats = statsFixture();
   if (edit !== undefined) edit(stats);
   writeFileSync(join(root, 'data', 'stats.json'), `${JSON.stringify(stats, null, 2)}\n`);
+  const unit = stats.tests.unit;
+  if (unit === undefined) throw new Error('fixture stats must hold tests.unit');
   writeFileSync(
     join(root, 'criticality.json'),
     `${JSON.stringify(
@@ -199,7 +201,7 @@ function makeFixture(edit?: (stats: Baseline) => void): string {
             path: 'data/stats.json',
             tier: 3,
             kind: 'data',
-            declares: { unit_tests: stats.tests.unit.declared, unit_files: stats.tests.unit.files },
+            declares: { unit_tests: unit.declared, unit_files: unit.files },
           },
         ],
       },
@@ -559,6 +561,8 @@ test('data/stats.json and criticality.json declare the real unit test count from
   };
   const entry = crit.files.find((row) => row.path === 'data/stats.json');
   assert.ok(entry !== undefined, 'criticality.json must keep a data/stats.json entry');
+  const unit = stats.tests.unit;
+  assert.ok(unit !== undefined, 'data/stats.json must keep tests.unit');
   const tsx = import.meta.resolve('tsx');
   const result = spawnSync(process.execPath, ['--import', tsx, GATE, '--collect-unit', 'tests'], {
     cwd: ROOT,
@@ -574,11 +578,11 @@ test('data/stats.json and criticality.json declare the real unit test count from
   const counted = JSON.parse(line ?? '{}') as { files?: number; tests?: number };
   assert.ok(Number.isInteger(counted.tests) && (counted.tests ?? 0) > 0, 'the collector must return the registered unit test count');
   assert.equal(
-    stats.tests.unit.declared,
+    unit.declared,
     counted.tests,
     'data/stats.json tests.unit.declared must equal the real registered unit test count; update it from a real npm test run',
   );
-  assert.equal(stats.tests.unit.files, counted.files, 'data/stats.json tests.unit.files must equal the unit test file count');
+  assert.equal(unit.files, counted.files, 'data/stats.json tests.unit.files must equal the unit test file count');
   assert.equal(
     entry?.declares?.unit_tests,
     counted.tests,

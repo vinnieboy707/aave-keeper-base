@@ -3697,6 +3697,10 @@
         {
           "at": "2026-12-23T08:28:41Z",
           "note": "freebuff: check-stats counts the true registered unit test count (2445 in 214 files, equal to a real npm test pass count) and criticality.json declares the same; new fifth rule fails on mismatch; guard tests added and proved red then green; docs and maps updated"
+        },
+        {
+          "at": "2026-12-23T08:34:04Z",
+          "note": "freebuff: Fixed the TypeScript strict check in the new stats guard tests (guarded tests.unit before use); typecheck exit 0 and focused check-stats.test.ts exit 0 (16 pass)"
         }
       ],
       "estimateMin": 45,
@@ -3704,8 +3708,8 @@
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-23T08:28:41Z",
-        "expires": "2026-12-23T12:28:41Z"
+        "at": "2026-12-23T08:34:04Z",
+        "expires": "2026-12-23T12:34:04Z"
       }
     },
     {
