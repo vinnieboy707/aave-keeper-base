@@ -136,6 +136,7 @@ import {
 } from './health-exact.js';
 import {
   CloseApproachGuard,
+  closeApproachReadingFromRead,
   deliverCloseApproachAlerts,
 } from './close-approach.js';
 import { hubFromEnv, withHub } from './hub-loop.js';
@@ -806,7 +807,13 @@ export async function runKeeper(
         closeApproach.reset(user);
         return;
       }
-      const closePayloads = closeApproach.observe({
+      if (!Number.isInteger(readBlock) || readBlock < 1) {
+        // A failed or incomplete read has no real block: never make an exact
+        // threshold decision or send an alert from a zero or guessed block.
+        log.warn(`health webhook for ${user} skipped: no real read block for the exact reading`);
+        return;
+      }
+      const closeReading = closeApproachReadingFromRead({
         account: user,
         chainId: cfg.chainId,
         healthFactorRaw: exact.healthFactorRaw,
@@ -814,6 +821,11 @@ export async function runKeeper(
         blockNumber: readBlock,
         readAt: Date.now(),
       });
+      if (closeReading === undefined) {
+        log.warn(`close-approach skipped for ${user}: the pool read has no complete health, debt, block and time`);
+        return;
+      }
+      const closePayloads = closeApproach.observe(closeReading);
       if (closePayloads.length > 0) {
         void (async () => {
           await deliverCloseApproachAlerts(closePayloads, webhook, { log });

@@ -3136,6 +3136,28 @@
       "proof": "Guard live before quote/rank/plan/send, audit m311 written, pool blocked with reason and PT read time (2026-12-23 03:51:46 PST and 03:52:28 PST), 6 guard tests red then green recorded (245 proofs)"
     },
     {
+      "id": "close-approach-live-ladder-read-and-alert-integr",
+      "title": "close-approach live ladder read and alert integrity guards",
+      "state": "done",
+      "opened": "2026-12-23T12:52:46Z",
+      "next": "None; task complete. Chenzo must still set KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN on the phone for alerts to be delivered.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T12:52:46Z",
+          "note": "freebuff: Claimed the close-approach live ladder read and alert integrity guard task"
+        },
+        {
+          "at": "2026-12-23T13:33:57Z",
+          "note": "freebuff: Read the close-approach ladder as built (1.01 to 1.0001 then every 0.00001 to 1.0000 at 18 decimals; health, debt, block and PT time in every alert) against the Ethereum mainnet watchlist at a fresh block, and added alert-integrity guards: one alert per account and threshold, no alert with missing health, debt, block or time, and no alert from a failed chain read. Fixed block 0 acceptance, missing-time default to now, delivery of incomplete payloads, and the keeper read path. Recorded the read in docs/CLOSE-APPROACH.md, docs/CHANGELOG.md and data/address-provenance.json measurement ethereum-close-approach-ladder-2026-12-23; added 3 tests in tests/close-approach.test.ts (11 in file) and 4 red then green proofs in docs/TEST-RED-PROOFS.md; resynced criticality, layout and integrity maps."
+        }
+      ],
+      "estimateMin": 90,
+      "closed": "2026-12-23T13:33:57Z",
+      "proof": "Live read host https://ethereum-rpc.publicnode.com block 26693234 hash 0xfdd3a86839a576153b901587db841240f66e9494e639563ecb825db7eb9c3a39 read 2026-12-23 04:57:27 PST (2026-12-23T12:57:27.397Z): watchlist 97 accounts (95 before two added 2026-12-20), 97 read 0 failed, 85 with debt 12 zero debt, 15 accounts fire on a fresh guard; closest account 0xe83f596297dc4ebbd97e7e17843716103cddbdf6 health 1.000828872894627867 (raw 1000828872894627867) debt 3372533.02887535 USD; steps crossed now 1.01, 1.005, 1.002, 1.001; next threshold 1.0005 raw 1000500000000000000. Guards proven red exit 1 then green exit 0: duplicate (1.01 fired twice without clearing the reset margin (step 0)); delivery completeness (a payload missing healthFactor must never reach the webhook 1 !== 0); missing read time (Missing expected exception: the guard must refuse a reading with missing time); failed read (failed read with no health word must never become a reading). lint exit 0; npm test exit 0 (2512 pass); npm run verify exit 0."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -3984,29 +4006,6 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-23T12:03:19Z",
         "expires": "2026-12-23T16:03:19Z"
-      }
-    },
-    {
-      "id": "close-approach-live-ladder-read-and-alert-integr",
-      "title": "close-approach live ladder read and alert integrity guards",
-      "state": "open",
-      "opened": "2026-12-23T12:52:46Z",
-      "next": "Run the ladder against a fresh mainnet watchlist read, then add duplicate, missing-field and failed-read guards with red then green proofs",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-23T12:52:46Z",
-          "note": "freebuff: Claimed the close-approach live ladder read and alert integrity guard task"
-        }
-      ],
-      "estimateMin": 90,
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-23T12:52:46Z",
-        "expires": "2026-12-23T16:52:46Z"
       }
     },
     {

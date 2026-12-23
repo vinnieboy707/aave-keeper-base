@@ -10,6 +10,8 @@ import {
   CLOSE_APPROACH_THRESHOLDS,
   CloseApproachGuard,
   closeApproachEventFor,
+  closeApproachPayloadFaults,
+  closeApproachReadingFromRead,
   closeApproachWebhookConfigFromEnv,
   deliverCloseApproachAlerts,
   type CloseApproachPayload,
@@ -348,4 +350,262 @@ test('the keeper registers watched mainnet accounts and sends close-approach ale
   const health = event.health as { receiver?: string; threshold?: string } | undefined;
   assert.equal(health?.receiver, 'chenzo');
   assert.equal(health?.threshold, '1.005');
+});
+
+test('no account and threshold can fire twice without a recovery strictly above the reset margin', () => {
+  // 1. Directed: every step fires once at its exact raw word, stays silent
+  // through any bounce that does not clear threshold + 0.0001, and fires again
+  // only after health is strictly above threshold + 0.0001.
+  for (let index = 0; index < CLOSE_APPROACH_THRESHOLDS.length; index += 1) {
+    const threshold = CLOSE_APPROACH_THRESHOLDS[index];
+    const thresholdRaw = CLOSE_APPROACH_THRESHOLD_RAWS[index];
+    if (threshold === undefined || thresholdRaw === undefined) throw new Error('ladder fixture is incomplete');
+    const guard = new CloseApproachGuard([WATCHED]);
+    guard.observe(reading(raw('1.02'), 1));
+    const first = guard.observe(reading(thresholdRaw, 2)).filter((payload) => payload.threshold === threshold);
+    assert.equal(first.length, 1, `${threshold} must fire once at the exact threshold`);
+    const wobble = [
+      thresholdRaw,
+      thresholdRaw + CLOSE_APPROACH_RESET_MARGIN_RAW - 1n,
+      thresholdRaw + CLOSE_APPROACH_RESET_MARGIN_RAW,
+      thresholdRaw - 1n,
+    ];
+    for (let step = 0; step < 32; step += 1) {
+      const value = wobble[step % wobble.length];
+      if (value === undefined) continue;
+      const again: CloseApproachPayload[] = guard.observe(reading(value, 3 + step)).filter((payload) => payload.threshold === threshold);
+      assert.deepEqual(again, [], `${threshold} fired twice without clearing the reset margin (step ${step})`);
+    }
+    const rearmed = guard.observe(reading(thresholdRaw + CLOSE_APPROACH_RESET_MARGIN_RAW + 1n, 40)).filter(
+      (payload) => payload.threshold === threshold,
+    );
+    assert.deepEqual(rearmed, [], 'clearing the margin re-arms a step without firing it in the same read');
+    const refire = guard.observe(reading(thresholdRaw, 41)).filter((payload) => payload.threshold === threshold);
+    assert.equal(refire.length, 1, `${threshold} must fire again only after a recovery strictly above the reset margin`);
+  }
+
+  // 2. One state per account: case variants and duplicate registration are the
+  // same account, and two accounts never share a fired flag.
+  const shared = new CloseApproachGuard([WATCHED, WATCHED.toUpperCase(), WATCHED]);
+  assert.equal(shared.entryCount, 1, 'case variants of one account must share one state');
+  shared.observe(reading(raw('1.02'), 1));
+  assert.equal(shared.observe(reading(raw('1.0005'), 2)).filter((payload) => payload.threshold === '1.0005').length, 1);
+  assert.deepEqual(
+    shared.observe(reading(raw('1.0005'), 3)).filter((payload) => payload.threshold === '1.0005'),
+    [],
+    'the same account must not fire 1.0005 twice',
+  );
+  shared.register(WATCHED);
+  assert.deepEqual(
+    shared.observe(reading(raw('1.0005'), 4)).filter((payload) => payload.threshold === '1.0005'),
+    [],
+    're-registering an account must not re-arm a fired step',
+  );
+  assert.deepEqual(shared.observe(reading(raw('1.0005'), 5, { account: OTHER })), [], 'an unwatched account never fires');
+  const two = new CloseApproachGuard([WATCHED, OTHER]);
+  two.observe(reading(raw('1.02'), 1));
+  two.observe(reading(raw('1.02'), 1, { account: OTHER }));
+  assert.equal(two.observe(reading(raw('1.0005'), 2)).filter((payload) => payload.threshold === '1.0005').length, 1);
+  assert.equal(
+    two.observe(reading(raw('1.0005'), 3)).filter((payload) => payload.threshold === '1.0005').length,
+    0,
+    'account A must not fire 1.0005 twice',
+  );
+  assert.equal(
+    two.observe(reading(raw('1.0005'), 2, { account: OTHER })).filter((payload) => payload.threshold === '1.0005').length,
+    1,
+    'account B fires its own 1.0005 once',
+  );
+  assert.equal(
+    two.observe(reading(raw('1.0005'), 3, { account: OTHER })).filter((payload) => payload.threshold === '1.0005').length,
+    0,
+    'account B must not fire 1.0005 twice',
+  );
+
+  // 3. Deterministic stress over 4,000 readings across the ladder: a repeat
+  // fire fails unless the account first recovered strictly above that
+  // threshold plus the reset margin.
+  const accounts = [WATCHED, OTHER];
+  const stress = new CloseApproachGuard(accounts);
+  const firedCount = new Map<string, number>();
+  const armedAgain = new Map<string, boolean>();
+  const mask = (1n << 64n) - 1n;
+  const healthFloor = raw('0.999');
+  const healthSpan = raw('1.02') - healthFloor;
+  let state = 0x9e3779b97f4a7c15n;
+  for (let step = 0; step < 4000; step += 1) {
+    state = (state * 6364136223846793005n + 1442695040888963407n) & mask;
+    const account = accounts[Number(state & 1n)] ?? WATCHED;
+    let value: bigint;
+    if (step % 3 === 0) {
+      const index = Number((state >> 8n) % BigInt(CLOSE_APPROACH_THRESHOLDS.length));
+      const thresholdRaw = CLOSE_APPROACH_THRESHOLD_RAWS[index] ?? raw('1.0000');
+      const choices = [
+        thresholdRaw - 1n,
+        thresholdRaw,
+        thresholdRaw + 1n,
+        thresholdRaw + CLOSE_APPROACH_RESET_MARGIN_RAW - 1n,
+        thresholdRaw + CLOSE_APPROACH_RESET_MARGIN_RAW,
+        thresholdRaw + CLOSE_APPROACH_RESET_MARGIN_RAW + 1n,
+      ];
+      value = choices[Number((state >> 16n) % 6n)] ?? thresholdRaw;
+    } else {
+      value = healthFloor + ((state >> 8n) % healthSpan);
+    }
+    for (let index = 0; index < CLOSE_APPROACH_THRESHOLDS.length; index += 1) {
+      const threshold = CLOSE_APPROACH_THRESHOLDS[index];
+      const thresholdRaw = CLOSE_APPROACH_THRESHOLD_RAWS[index];
+      if (threshold === undefined || thresholdRaw === undefined) continue;
+      const key = `${account}:${threshold}`;
+      if (value > thresholdRaw + CLOSE_APPROACH_RESET_MARGIN_RAW && (firedCount.get(key) ?? 0) > 0) armedAgain.set(key, true);
+    }
+    const payloads = stress.observe(reading(value, 100 + step, { account }));
+    const seen = new Set<string>();
+    for (const payload of payloads) {
+      assert.ok(!seen.has(payload.threshold), `duplicate ${payload.threshold} in one observation for ${account}`);
+      seen.add(payload.threshold);
+      const key = `${account}:${payload.threshold}`;
+      const prior = firedCount.get(key) ?? 0;
+      if (prior > 0) {
+        assert.equal(
+          armedAgain.get(key),
+          true,
+          `duplicate alert for ${account} threshold ${payload.threshold} at step ${step}: no recovery above threshold + 0.0001`,
+        );
+      }
+      firedCount.set(key, prior + 1);
+      armedAgain.set(key, false);
+    }
+  }
+  assert.ok([...firedCount.values()].reduce((sum, n) => sum + n, 0) > 50, 'the stress run must actually fire alerts');
+});
+
+test('an alert can never be built, sent or delivered with a missing health, debt, block or time', async () => {
+  const valid = payloadAt('1.0005');
+  assert.deepEqual(closeApproachPayloadFaults(valid), [], 'the normal payload must be complete');
+  assert.equal(valid.healthFactor, '1.000500000000000000');
+  assert.equal(valid.healthDecimals, 18);
+  assert.equal(valid.debtUsd, '3007414.51221247');
+  assert.equal(valid.blockNumber, 2);
+  assert.equal(valid.time, '2026-12-23 01:00:00 PST');
+
+  const badReadings: Array<[string, Record<string, unknown>]> = [
+    ['missing health', { healthFactorRaw: undefined }],
+    ['negative health', { healthFactorRaw: -1n }],
+    ['missing debt', { debtBase: undefined }],
+    ['negative debt', { debtBase: -1n }],
+    ['missing block', { blockNumber: undefined }],
+    ['block zero', { blockNumber: 0 }],
+    ['block NaN', { blockNumber: Number.NaN }],
+    ['missing time', { readAt: undefined }],
+    ['invalid time', { readAt: Number.NaN }],
+  ];
+  for (const [label, patch] of badReadings) {
+    const guard = new CloseApproachGuard([WATCHED]);
+    guard.observe(reading(raw('1.02'), 1));
+    const broken = Object.assign(reading(raw('1.0005'), 2), patch);
+    assert.throws(() => guard.observe(broken), `the guard must refuse a reading with ${label}`);
+    assert.deepEqual(guard.firedSteps(WATCHED), [], `a reading with ${label} must not fire or change state`);
+  }
+
+  for (const field of ['healthFactor', 'healthFactorRaw', 'debtBase', 'debtUsd', 'blockNumber', 'time', 'readAt', 'readAtUtc'] as const) {
+    const broken = { ...valid };
+    Reflect.deleteProperty(broken, field);
+    assert.ok(closeApproachPayloadFaults(broken).includes(field), `a payload missing ${field} must list it as a fault`);
+    const errors: string[] = [];
+    let calls = 0;
+    const fetchImpl: typeof fetch = async () => {
+      calls += 1;
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    };
+    const webhook = createKeeperWebhook(
+      { url: 'https://relay.example/keeper', token: 'test-token-not-a-real-one' },
+      { fetchImpl, log: { warn: () => undefined, error: () => undefined } },
+    );
+    const summary = await deliverCloseApproachAlerts([broken], webhook, {
+      maxAttempts: 3,
+      retryDelayMs: 0,
+      sleep: async () => undefined,
+      log: { warn: () => undefined, error: (message) => errors.push(message) },
+    });
+    assert.equal(calls, 0, `a payload missing ${field} must never reach the webhook`);
+    assert.equal(summary.sent, 0);
+    assert.equal(summary.failed, 1, `a payload missing ${field} must be counted as failed`);
+    assert.equal(summary.deliveries[0]?.code, 'invalid_payload');
+    assert.equal(summary.deliveries[0]?.attempts, 0);
+    assert.ok(
+      errors.some((line) => line.includes('close-approach webhook REFUSED') && line.includes(field)),
+      `the refusal for ${field} must be logged at error level naming the field`,
+    );
+  }
+
+  assert.ok(
+    closeApproachPayloadFaults({ ...valid, healthFactor: '1.000400000000000000' }).includes('healthFactor'),
+    'a health string that disagrees with the raw word must be refused',
+  );
+  assert.ok(closeApproachPayloadFaults({ ...valid, blockNumber: 0 }).includes('blockNumber'), 'a zero block must be refused');
+  assert.ok(closeApproachPayloadFaults({ ...valid, time: '', readAt: '' }).includes('time'), 'a missing PT time must be refused');
+  assert.ok(closeApproachPayloadFaults(undefined).includes('payload'), 'a missing payload must be refused');
+});
+
+test('a failed or incomplete chain read never turns into an alert', () => {
+  const good = {
+    account: WATCHED,
+    chainId: 1,
+    healthFactorRaw: raw('1.0005'),
+    debtBase: 3_007_414_51221247n,
+    blockNumber: BLOCK,
+    readAt: Date.UTC(2026, 11, 23, 9, 0, 0),
+  };
+  const fromGood = closeApproachReadingFromRead(good);
+  assert.ok(fromGood !== undefined, 'a complete read must make a reading');
+  assert.equal(fromGood.healthFactorRaw, good.healthFactorRaw);
+  assert.equal(fromGood.blockNumber, BLOCK);
+  const failures: Array<[string, Parameters<typeof closeApproachReadingFromRead>[0]]> = [
+    ['failed read with no health word', { ...good, healthFactorRaw: undefined }],
+    ['failed read with no debt word', { ...good, debtBase: undefined }],
+    ['incomplete read with no block', { ...good, blockNumber: undefined }],
+    ['incomplete read with block zero', { ...good, blockNumber: 0 }],
+    ['incomplete read with no read time', { ...good, readAt: undefined }],
+    ['corrupt read with NaN read time', { ...good, readAt: Number.NaN }],
+    ['corrupt read with negative health', { ...good, healthFactorRaw: -1n }],
+    ['corrupt read with negative debt', { ...good, debtBase: -1n }],
+  ];
+  for (const [label, input] of failures) {
+    assert.equal(closeApproachReadingFromRead(input), undefined, `${label} must never become a reading`);
+  }
+
+  const guard = new CloseApproachGuard([WATCHED]);
+  assert.deepEqual(guard.observe(reading(raw('1.02'), 1)), []);
+  assert.equal(
+    closeApproachReadingFromRead({ ...good, healthFactorRaw: undefined }),
+    undefined,
+    'a failed read between two good reads must produce no alert',
+  );
+  const fired = guard.observe(fromGood);
+  assert.deepEqual(
+    fired.map((payload) => payload.threshold),
+    ['1.01', '1.005', '1.002', '1.001', '1.0005'],
+    'the first real drop after a failed read must still fire every crossed step once',
+  );
+  assert.deepEqual(guard.observe(fromGood), [], 'the failed read must not cause a second alert');
+
+  const keeper = readFileSync('src/keeper.ts', 'utf8');
+  assert.ok(
+    keeper.includes('closeApproachReadingFromRead({'),
+    'the keeper must build the close-approach reading through the validating helper',
+  );
+  assert.ok(keeper.includes('if (closeReading === undefined)'), 'the keeper must refuse an incomplete close-approach reading');
+  assert.ok(
+    /if \(!Number\.isInteger\(readBlock\) \|\| readBlock < 1\)/.test(keeper),
+    'the keeper must refuse a missing or zero read block before either exact ladder sees it',
+  );
+  assert.ok(
+    /if \(exact\?\.healthFactorRaw === undefined \|\| exact\.debtBase === undefined\)/.test(keeper),
+    'the keeper must return before any alert when the read has no exact words',
+  );
+  assert.ok(
+    /if \(read === undefined \|\| !read\.ok\)[\s\S]{0,200}?throw new Error/.test(keeper),
+    'a failed batch read must throw and never reach warnHealth',
+  );
 });

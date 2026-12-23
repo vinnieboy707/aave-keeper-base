@@ -6436,8 +6436,8 @@
     },
     {
       "path": "src/close-approach.ts",
-      "sha256": "bf7b2c028dce81dff6e965d31d5066fe629976d2e7f75888b2d2e1660f7b34d5",
-      "lines": 377,
+      "sha256": "84cbf497e4c62d6e1baa440ee32e3c524e53ab8cb5411d1356e10eb759a8ad45",
+      "lines": 503,
       "imports": [
         {
           "local": "HEALTH_TIME_ZONE",
@@ -6498,8 +6498,43 @@
       "functions": [
         {
           "module": "src/close-approach.ts",
+          "name": "closeApproachReadingFromRead",
+          "line": 160,
+          "params": [
+            {
+              "name": "input",
+              "type": "CloseApproachExactRead",
+              "optional": false
+            }
+          ],
+          "returns": "CloseApproachReading | undefined",
+          "returnKeys": [
+            "account",
+            "blockNumber",
+            "debtBase",
+            "healthFactorRaw",
+            "readAt"
+          ],
+          "complete": false,
+          "calls": [
+            "getTime",
+            "isFinite",
+            "isInteger"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/close-approach.ts",
           "name": "closeApproachEventFor",
-          "line": 271,
+          "line": 320,
           "params": [
             {
               "name": "payload",
@@ -6526,8 +6561,44 @@
         },
         {
           "module": "src/close-approach.ts",
+          "name": "closeApproachPayloadFaults",
+          "line": 344,
+          "params": [
+            {
+              "name": "payload",
+              "type": "unknown",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "formatScaled",
+            "indexOf",
+            "isInteger",
+            "isNaN",
+            "isRecord",
+            "parse",
+            "push",
+            "test",
+            "text",
+            "toString",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/close-approach.ts",
           "name": "closeApproachWebhookConfigFromEnv",
-          "line": 284,
+          "line": 398,
           "params": [
             {
               "name": "env",
@@ -6553,7 +6624,7 @@
         {
           "module": "src/close-approach.ts",
           "name": "deliverCloseApproachAlerts",
-          "line": 318,
+          "line": 432,
           "params": [
             {
               "name": "payloads",
@@ -6583,9 +6654,12 @@
           "calls": [
             "String",
             "closeApproachEventFor",
+            "closeApproachPayloadFaults",
             "error",
             "isFinite",
             "isInteger",
+            "isRecord",
+            "join",
             "push",
             "redactSecrets",
             "send",
@@ -6599,7 +6673,8 @@
           "refusals": [
             "close-approach maxAttempts must be a positive integer",
             "close-approach retryDelayMs must be a finite number at or above zero",
-            "delivery_failed"
+            "delivery_failed",
+            "invalid_payload"
           ],
           "callers": [
             "src/keeper.ts"
@@ -15531,8 +15606,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "728a5afd3440e25987366b61f46ae41c83191ccc76b272d0ec1ea479d7cc1dd6",
-      "lines": 3923,
+      "sha256": "7b077ec8475016ada06af754c12fd8d5ca1968913d249e7bee2e6d908339051f",
+      "lines": 3935,
       "imports": [
         {
           "local": "readFileSync",
@@ -16225,6 +16300,11 @@
           "from": "./close-approach.js"
         },
         {
+          "local": "closeApproachReadingFromRead",
+          "imported": "closeApproachReadingFromRead",
+          "from": "./close-approach.js"
+        },
+        {
           "local": "deliverCloseApproachAlerts",
           "imported": "deliverCloseApproachAlerts",
           "from": "./close-approach.js"
@@ -16489,7 +16569,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 287,
+          "line": 288,
           "params": [
             {
               "name": "cfg",
@@ -16578,6 +16658,7 @@
             "checkCaps",
             "chooseReplayChain",
             "claim",
+            "closeApproachReadingFromRead",
             "collect",
             "collectShelfFromHistory",
             "computeFeeBid",
@@ -16643,6 +16724,7 @@
             "info",
             "instructionPathsFromEnv",
             "isFinite",
+            "isInteger",
             "isOurFault",
             "isSanctioned",
             "job",
@@ -35313,8 +35395,8 @@
     },
     {
       "path": "src/webhook.ts",
-      "sha256": "d95ea3c0eed1cd878d98692a9080735f9ea7577e995a9fd609d20d0bf86974eb",
-      "lines": 390,
+      "sha256": "48f611d8db9e65b85c649607b62a2fc4ad99fafc151be9cb58aac8b2bc4e28b9",
+      "lines": 391,
       "imports": [
         {
           "local": "redactSecrets",
@@ -35341,7 +35423,7 @@
         {
           "module": "src/webhook.ts",
           "name": "missingWebhookWarning",
-          "line": 133,
+          "line": 134,
           "params": [
             {
               "name": "config",
@@ -35367,7 +35449,7 @@
         {
           "module": "src/webhook.ts",
           "name": "webhookConfigFromEnv",
-          "line": 138,
+          "line": 139,
           "params": [
             {
               "name": "env",
@@ -35406,7 +35488,7 @@
         {
           "module": "src/webhook.ts",
           "name": "buildKeeperMessage",
-          "line": 173,
+          "line": 174,
           "params": [
             {
               "name": "event",
@@ -35439,7 +35521,7 @@
         {
           "module": "src/webhook.ts",
           "name": "readKeeperEvent",
-          "line": 224,
+          "line": 225,
           "params": [
             {
               "name": "raw",
@@ -35476,7 +35558,7 @@
         {
           "module": "src/webhook.ts",
           "name": "createKeeperWebhook",
-          "line": 285,
+          "line": 286,
           "params": [
             {
               "name": "config",
@@ -35528,7 +35610,7 @@
         {
           "module": "src/webhook.ts",
           "name": "notifyKeeper",
-          "line": 385,
+          "line": 386,
           "params": [
             {
               "name": "webhook",

@@ -18,6 +18,13 @@
  *    `KEEPER_WEBHOOK_URL` / `KEEPER_WEBHOOK_TOKEN` pair), never the executor.
  *    Each failed send is logged at error level and retried; a final failure is
  *    logged and returned in the summary, never swallowed.
+ * 3. **No duplicate, incomplete or failed-read alert.** One fired flag per
+ *    account and step; a step cannot fire twice without a recovery strictly
+ *    above the step plus `CLOSE_APPROACH_RESET_MARGIN`. Health, debt, a
+ *    positive block and a read time are all required with exact 18-decimal
+ *    health: a failed or incomplete read never becomes a reading or an alert,
+ *    and delivery refuses (and logs at error level) any payload missing a
+ *    field before the webhook is called.
  */
 import { HEALTH_TIME_ZONE, formatLosAngelesTime, formatScaled, scaleThreshold } from './health-exact.js';
 import { log as keeperLog, redactSecrets } from './logger.js';
@@ -125,10 +132,47 @@ function normalizeAccount(account: string): string {
 }
 
 function readTimeMs(readAt: Date | number | undefined): number {
-  if (readAt === undefined) return Date.now();
+  if (readAt === undefined) throw new Error('close-approach read time is missing');
   const ms = readAt instanceof Date ? readAt.getTime() : readAt;
   if (!Number.isFinite(ms)) throw new Error('close-approach read time is not a valid time');
   return ms;
+}
+
+export interface CloseApproachExactRead {
+  account: string;
+  chainId?: number;
+  pool?: string;
+  /** Raw health word from a successful pool read; undefined when the read failed or was incomplete. */
+  healthFactorRaw?: bigint;
+  /** Raw debt word from a successful pool read; undefined when the read failed or was incomplete. */
+  debtBase?: bigint;
+  /** Block of the successful pool read; must be a positive integer. */
+  blockNumber?: number;
+  /** Time the read was taken; a missing or invalid time is refused. */
+  readAt?: Date | number;
+}
+
+/**
+ * Turns a raw pool read into a guard reading. A failed or incomplete read
+ * (missing or negative raw words, no positive block, no valid read time)
+ * returns undefined: it never becomes a reading, a zero, or an alert.
+ */
+export function closeApproachReadingFromRead(input: CloseApproachExactRead): CloseApproachReading | undefined {
+  if (typeof input.healthFactorRaw !== 'bigint' || input.healthFactorRaw < 0n) return undefined;
+  if (typeof input.debtBase !== 'bigint' || input.debtBase < 0n) return undefined;
+  if (typeof input.blockNumber !== 'number' || !Number.isInteger(input.blockNumber) || input.blockNumber < 1) return undefined;
+  if (input.readAt === undefined) return undefined;
+  const ms = input.readAt instanceof Date ? input.readAt.getTime() : input.readAt;
+  if (!Number.isFinite(ms)) return undefined;
+  return {
+    account: input.account,
+    healthFactorRaw: input.healthFactorRaw,
+    debtBase: input.debtBase,
+    blockNumber: input.blockNumber,
+    readAt: ms,
+    ...(input.chainId === undefined ? {} : { chainId: input.chainId }),
+    ...(input.pool === undefined ? {} : { pool: input.pool }),
+  };
 }
 
 function buildPayload(
@@ -237,12 +281,17 @@ export class CloseApproachGuard {
     const account = normalizeAccount(reading.account);
     const flags = this.watched.get(account);
     if (flags === undefined) return [];
-    if (reading.debtBase <= 0n) {
+    if (typeof reading.healthFactorRaw !== 'bigint' || reading.healthFactorRaw < 0n) {
+      throw new Error('close-approach health factor must be a non-negative bigint raw word');
+    }
+    if (typeof reading.debtBase !== 'bigint' || reading.debtBase < 0n) {
+      throw new Error('close-approach debt must be a non-negative bigint raw word');
+    }
+    if (reading.debtBase === 0n) {
       this.reset(account);
       return [];
     }
-    if (reading.healthFactorRaw < 0n) throw new Error('close-approach health factor cannot be negative');
-    if (!Number.isInteger(reading.blockNumber) || reading.blockNumber < 0) {
+    if (!Number.isInteger(reading.blockNumber) || reading.blockNumber < 1) {
       throw new Error(`close-approach block number is not a valid block: ${String(reading.blockNumber)}`);
     }
     const ms = readTimeMs(reading.readAt);
@@ -275,6 +324,71 @@ export function closeApproachEventFor(payload: CloseApproachPayload): KeeperEven
     detail: `health ${payload.healthFactor} debt ${payload.debtUsd} threshold ${payload.threshold} ${payload.time}`,
     health: payload,
   };
+}
+
+const PT_TIME_PATTERN = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} (?:PST|PDT)$/;
+const RAW_WORD_PATTERN = /^\d+$/;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Lists every missing or malformed field of one close-approach payload. An
+ * empty list means the payload carries an 18-decimal health that matches its
+ * raw word, debt that matches its raw word, a positive integer block, one of
+ * the exact thresholds and a California read time (with the matching UTC
+ * instant). Delivery refuses any payload with a fault before it calls the
+ * webhook, so an alert never leaves with a missing health, debt, block or time.
+ */
+export function closeApproachPayloadFaults(payload: unknown): string[] {
+  if (!isRecord(payload)) return ['payload'];
+  const faults: string[] = [];
+  const text = (field: string): string | undefined => {
+    const value = payload[field];
+    return typeof value === 'string' && value.trim() !== '' ? value : undefined;
+  };
+  const account = text('account');
+  if (account === undefined || !/^0x[0-9a-f]{40}$/i.test(account)) faults.push('account');
+  if (payload.event !== 'health_warning') faults.push('event');
+  if (payload.receiver !== CLOSE_APPROACH_RECEIVER) faults.push('receiver');
+  if (payload.alertKind !== 'close_approach') faults.push('alertKind');
+  if (payload.schema !== CLOSE_APPROACH_SCHEMA) faults.push('schema');
+  const healthRawText = text('healthFactorRaw');
+  if (healthRawText === undefined || !RAW_WORD_PATTERN.test(healthRawText)) {
+    faults.push('healthFactorRaw');
+  } else {
+    const healthRaw = BigInt(healthRawText);
+    if (text('healthFactor') !== formatScaled(healthRaw, CLOSE_APPROACH_HEALTH_DECIMALS)) faults.push('healthFactor');
+    if (payload.healthDecimals !== CLOSE_APPROACH_HEALTH_DECIMALS) faults.push('healthDecimals');
+  }
+  const debtRawText = text('debtBase');
+  if (debtRawText === undefined || !RAW_WORD_PATTERN.test(debtRawText)) {
+    faults.push('debtBase');
+  } else {
+    if (text('debtUsd') !== formatScaled(BigInt(debtRawText), CLOSE_APPROACH_DEBT_DECIMALS)) faults.push('debtUsd');
+    if (payload.debtDecimals !== CLOSE_APPROACH_DEBT_DECIMALS) faults.push('debtDecimals');
+  }
+  const blockNumber = payload.blockNumber;
+  if (typeof blockNumber !== 'number' || !Number.isInteger(blockNumber) || blockNumber < 1) faults.push('blockNumber');
+  const threshold = text('threshold');
+  const thresholdIndex = threshold === undefined ? -1 : CLOSE_APPROACH_THRESHOLDS.indexOf(threshold as CloseApproachThreshold);
+  if (thresholdIndex < 0) {
+    faults.push('threshold');
+  } else if (text('thresholdRaw') !== CLOSE_APPROACH_THRESHOLD_RAWS[thresholdIndex]?.toString()) {
+    faults.push('thresholdRaw');
+  }
+  if (payload.resetMargin !== CLOSE_APPROACH_RESET_MARGIN) faults.push('resetMargin');
+  if (payload.resetMarginRaw !== CLOSE_APPROACH_RESET_MARGIN_RAW.toString()) faults.push('resetMarginRaw');
+  const time = text('time');
+  const readAt = text('readAt');
+  if (time === undefined || !PT_TIME_PATTERN.test(time)) faults.push('time');
+  if (readAt === undefined || !PT_TIME_PATTERN.test(readAt)) faults.push('readAt');
+  if (time !== undefined && readAt !== undefined && time !== readAt) faults.push('readAt');
+  const readAtUtc = text('readAtUtc');
+  if (readAtUtc === undefined || Number.isNaN(Date.parse(readAtUtc))) faults.push('readAtUtc');
+  if (payload.timeZone !== HEALTH_TIME_ZONE) faults.push('timeZone');
+  return [...new Set(faults)];
 }
 
 /**
@@ -330,6 +444,18 @@ export async function deliverCloseApproachAlerts(
   let sent = 0;
   let failed = 0;
   for (const payload of payloads) {
+    const faults = closeApproachPayloadFaults(payload);
+    if (faults.length > 0) {
+      const record: Record<string, unknown> = isRecord(payload) ? payload : {};
+      const detail = `payload refused before send: missing or invalid ${faults.join(', ')}`;
+      log.error(
+        `close-approach webhook REFUSED for ${String(record.account ?? 'unknown')} threshold ${String(record.threshold ?? 'unknown')} ` +
+          `block ${String(record.blockNumber ?? 'missing')}: ${detail}`,
+      );
+      failed += 1;
+      deliveries.push({ payload, sent: false, attempts: 0, code: 'invalid_payload', detail });
+      continue;
+    }
     let last: WebhookResult = {
       sent: false,
       code: 'delivery_failed',

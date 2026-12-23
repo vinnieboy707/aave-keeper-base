@@ -430,9 +430,9 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds twelve stored figures with value, n, window, source pointer and bound (eight gas/fee figures plus the four m264 arbitrage live quote nets); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,509 tests in 219 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds twelve stored figures with value, n, window, source pointer and bound (eight gas/fee figures plus the four m264 arbitrage live quote nets); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,512 tests in 219 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2509,
+        "unit_tests": 2512,
         "unit_files": 219
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
@@ -5123,14 +5123,14 @@
       "path": "src/close-approach.ts",
       "tier": 2,
       "kind": "module",
-      "role": "Close-approach health webhook ladder for the 97 watched mainnet Aave accounts: exact bigint thresholds 1.01, 1.005, 1.002, 1.001, 1.0005, 1.0001, then every 0.00001 down to 1.0000; raw 18-decimal health compared without rounding; one alert per downward crossing; re-arm only above threshold plus the 0.0001 margin; payload receiver chenzo with exact health, debt, block, America/Los_Angeles read time and threshold; delivery to the keeper phone webhook with error logs and retries.",
-      "gaps": "The guard state is in memory per keeper process; a restart re-arms all steps, so a step crossed while the keeper was down fires on the first read after restart. Delivery uses the shared keeper phone webhook and its hourly limit."
+      "role": "Close-approach health webhook ladder for the 97 watched mainnet Aave accounts: exact bigint thresholds 1.01, 1.005, 1.002, 1.001, 1.0005, 1.0001, then every 0.00001 down to 1.0000; raw 18-decimal health compared without rounding; one alert per downward crossing; re-arm only above threshold plus the 0.0001 margin; payload receiver chenzo with exact health, debt, block, America/Los_Angeles read time and threshold; delivery to the keeper phone webhook with error logs and retries. Also refuses duplicates (one fired flag per account and step), missing health, debt, block (must be at least 1) or read time, and failed or incomplete reads via closeApproachReadingFromRead and closeApproachPayloadFaults before any webhook call.",
+      "gaps": "The guard state is in memory per keeper process; a restart re-arms all steps, so a step crossed while the keeper was down fires on the first read after restart. Delivery uses the shared keeper phone webhook and its hourly limit; a lost response after a successful send could be retried by the webhook layer, but the ladder itself never re-fires without a recovery above the reset margin."
     },
     {
       "path": "tests/close-approach.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Pins the exact 16-step close-approach ladder and its raw words in code and docs, 18-decimal raw precision boundaries, once-per-crossing firing and 0.0001 reset margin, no skipped step on a fast drop, Chenzo-only payload fields and env config, loud error-level retry on failed sends, and the keeper wiring.",
+      "role": "Pins the exact 16-step close-approach ladder and its raw words in code and docs, 18-decimal raw precision boundaries, once-per-crossing firing and 0.0001 reset margin, no skipped step on a fast drop, Chenzo-only payload fields and env config, loud error-level retry on failed sends, the keeper wiring, a duplicate-alert stress guard, missing health, debt, block or time refusal in the guard and in delivery, and a failed-read refusal.",
       "pins": [
         "src/close-approach.ts",
         "src/health-exact.ts",

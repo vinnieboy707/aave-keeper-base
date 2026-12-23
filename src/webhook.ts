@@ -100,6 +100,7 @@ export type WebhookCode =
   | 'duplicate'
   | 'rate_limited'
   | 'delivery_failed'
+  | 'invalid_payload'
   | 'timeout';
 
 export interface WebhookResult {

@@ -4,6 +4,23 @@
   "scope": ["docs/","data/","README.md","AGENTS.md"],
   "measurements": [
     {
+      "id": "ethereum-close-approach-ladder-2026-12-23",
+      "what": "Fresh read-only close-approach 18-decimal ladder read of the Ethereum mainnet watchlist (97 accounts; 95 before two accounts were added 2026-12-20) at one block via Multicall3 getUserAccountData: 97 read, 0 failed, 85 with debt, 12 zero debt, 15 accounts fire on a fresh guard; closest account 0xe83f596297dc4ebbd97e7e17843716103cddbdf6 health 1.000828872894627867 raw 1000828872894627867 debt 3372533.02887535 USD raw 337253302887535; steps at or above health 1.01, 1.005, 1.002, 1.001; next threshold 1.0005 raw 1000500000000000000 gap 0.000328872894627867 raw 328872894627867",
+      "source_doc": "docs/CLOSE-APPROACH.md",
+      "status": "OK",
+      "accounts": 97,
+      "accounts_read": 97,
+      "failed": 0,
+      "closest_account": "0xe83f596297dc4ebbd97e7e17843716103cddbdf6",
+      "closest_health_factor": "1.000828872894627867",
+      "closest_health_factor_raw": "1000828872894627867",
+      "next_threshold": "1.0005",
+      "thresholds_fired_now": ["1.01", "1.005", "1.002", "1.001"],
+      "reads": [
+        {"host": "https://ethereum-rpc.publicnode.com", "block": 26693234, "block_hash": "0xfdd3a86839a576153b901587db841240f66e9494e639563ecb825db7eb9c3a39", "block_time_utc": "2026-12-23T12:57:23.000Z", "read_pt": "2026-12-23 04:57:27 PST", "read_utc": "2026-12-23T12:57:27.397Z", "accounts": 97, "failed": 0, "method": "Multicall3 getUserAccountData at the pinned block; closeApproachReadingFromRead and CloseApproachGuard"}
+      ]
+    },
+    {
       "id": "ethereum-cbbtc-weth-1pct-roundtrip-2026-12-23",
       "what": "Fresh read-only $100 round-trip recheck of the cbBTC/WETH 1% pool 0xce1790bb9f2327525d5e99b2c2b92eb5a486c6f8",
       "source_doc": "docs/audit/floor-and-fee-fixes-2026-12-21.md",
