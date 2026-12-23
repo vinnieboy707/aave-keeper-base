@@ -39651,8 +39651,8 @@
     },
     {
       "path": "scripts/loops-check.ts",
-      "sha256": "d0b0d2b5d7bf27c60728e2847561cb9ff8e3d623414cfffe09e22a6b765f2068",
-      "lines": 167,
+      "sha256": "40f286131b4f6add31beba0258e2c4e73d9463f80f977476a89b1ad0cc0765c8",
+      "lines": 169,
       "imports": [
         {
           "local": "existsSync",

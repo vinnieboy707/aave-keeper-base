@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-23 - one-line Chenzo command syntax guard (m320, spec version 38)
+
+spec-version: 38
+spec-sha256: 2e5ae880b0f2b6357763f28a7016a21f1604797f79df9a8d75cd423ef5686f8e
+
+- **What changed.** New `tests/chenzo-one-line-commands.test.ts` guards the 7 single-line commands in `docs/audit/open-queue-chenzo-lines-2026-12-23.md`. It extracts the 7 lines into temporary files, runs `bash -n` on each, and fails when a line has a syntax error, a trailing backslash continuation or a heredoc `<<` marker. `scripts/loops-check.ts` names the test as a documentation-survey exemption. The documented commands were never run.
+- **Tests and proof.** Three breaks on Line L2, each restored byte-identical: `find` to `for` (syntax error), a trailing backslash, and ` <<EOF`; `node --import tsx --test tests/chenzo-one-line-commands.test.ts` gave exit 1 for each at 2026-12-23 10:18:24 PST and exit 0 at 10:18:25 PST after restore (2 pass, 0 fail; logs `/tmp/m320/red-*.log`, `/tmp/m320/green.log`). Row in `docs/TEST-RED-PROOFS.md` (263 guard proofs).
+- **Checks.** `npm test` exit 0 at 2026-12-23 10:29:28-10:32:42 PST (2,523 tests, 2,523 pass, 0 fail, 0 cancelled, 0 skipped); `npm run lint`, `npm run verify` and `npm run check:stats` results in the handoff entry. `data/stats.json` and `criticality.json` declare 2,523 unit tests in 220 files; criticality, integrity, layout and INDEX synced. No key was read or printed, no money moved and no documented line was run.
+
 ## 2026-12-23 - remove the profit floor above zero and keep frozen collateral out (m321, spec version 38)
 
 spec-version: 38

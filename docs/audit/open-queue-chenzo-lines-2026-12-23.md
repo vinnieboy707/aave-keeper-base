@@ -307,6 +307,11 @@ order.
   no Freebuff credential, no `~/buffy-workspace` clone and no `az`.
 - The phone is not reachable from this VM. Phone signer, phone env files,
   phone keeper status and phone logs were not read or changed.
+- m320 guard: `tests/chenzo-one-line-commands.test.ts` extracts the 7 command
+  lines into temporary files, runs `bash -n` on each, and fails on a syntax
+  error, a trailing backslash continuation or a heredoc `<<` marker. Red exit 1
+  was proved for each of those three breaks and green exit 0 after restore
+  (2026-12-23 10:18 PST); the commands were never run.
 - No key was read or printed, no money moved, and no transaction was signed or
   sent.
 - Checks run on the final tree: `npm run check:docs`, `npm run check:index`,

@@ -430,10 +430,10 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds twelve stored figures with value, n, window, source pointer and bound (eight gas/fee figures plus the four m264 arbitrage live quote nets); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,518 tests in 219 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds twelve stored figures with value, n, window, source pointer and bound (eight gas/fee figures plus the four m264 arbitrage live quote nets); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,523 tests in 220 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2521,
-        "unit_files": 219
+        "unit_tests": 2523,
+        "unit_files": 220
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -3135,6 +3135,15 @@
         "scripts/check-stats.mjs"
       ],
       "role": "Pins the stats gate and its wiring: fails when check:stats is missing from package.json, verify does not run it or the runbook omits it or drops the Stats gate section; proves the gate passes on this repository and fails on a figure missing n, window, source or bound, a value that differs from its source, a dropped test count, a lowered or stale stored count, deleted indented test( or it( declarations, unit tests registered in loops counted exactly (4 pass, 5 fail), a dropped contract or audit Solidity test, missing m264 arbitrage figures, a criticality.json unit count or file count that differs from data/stats.json or is missing, a fresh registration count that differs from data/stats.json or criticality.json, an address record without its chain read, a new address in a fixture doc or data file with no chain read (exit 1) and its removal (exit 0), a known_non_wallet mark, malformed provenance records, and a missing or empty baseline."
+    },
+    {
+      "path": "tests/chenzo-one-line-commands.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "docs/audit/open-queue-chenzo-lines-2026-12-23.md"
+      ],
+      "role": "Pins the 7 single-line Chenzo commands in docs/audit/open-queue-chenzo-lines-2026-12-23.md (m320): exactly 7 one-line bash blocks, no carriage return, no trailing backslash continuation and no heredoc << marker on any line, and bash -n exits 0 on each line extracted to a temporary file; the commands are never run."
     },
     {
       "path": "tests/clock.test.ts",

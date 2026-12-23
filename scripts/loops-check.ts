@@ -89,6 +89,8 @@ const SCRIPT_GATES = new Set([
   'cloudflare-env-names.test.ts',
   'controls-check.test.ts',
   'check-stats.test.ts',
+  // Subject is the 7 single-line commands in a dated audit doc; no src/ module.
+  'chenzo-one-line-commands.test.ts',
   'script-failure-gate.test.ts',
   'm253-audit-closure.test.ts',
   'm257-audit-closure.test.ts',
