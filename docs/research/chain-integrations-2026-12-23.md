@@ -249,3 +249,211 @@ Six single-venue rows (WETH/USDC, EURC/USDC, AAVE/WETH, tBTC/cbBTC, wstETH/WETH 
 - Owner key action for `minProfitBps` 1 on Ethereum mainnet (`CHAIN_ID=1 npm run set:min-profit-bps -- --confirm`); the cold owner key never goes on the keeper host.
 - If Arbitrum scans should use a keyed host, save `ARB_ONE_RPC` / `ARB_ONE_WSS`; note that the current scripts read `ARBITRUM_RPC_URL`, so a reader change is the first step to use those names.
 
+## 5. Consistent profit by chain
+
+Planning and read-only measurement. No transaction was signed or sent, no key was read or printed, and no contract was deployed. Read times are America/Los_Angeles (PST). A number marked **measured** comes from a chain read or a quote with its own source row. A number marked **computed** is arithmetic on live inputs in this section, not a filled trade. Where a read failed, the row says **FAILED** and the number is not used.
+
+**Plain words.** "Consistent profit" means the same edge pays again next week, not once. On Aave, the edge is the liquidation bonus: the liquidator repays part of a borrower's debt and receives collateral worth a little more. Aave keeps a protocol fee from that bonus. The liquidator then swaps the collateral to the debt token, pays pool fee and slippage, and pays gas. Arbitrage is the other edge: buy on one venue and sell on another in the same transaction; the measured gap must beat both pool fees, the flash fee, gas and slippage. Today the repo has measured both edges on all four chains, and no keeper has yet won a liquidation on any chain.
+
+### 5.1 Live inputs used below
+
+Read on 2026-12-23 between 01:51 and 01:56 PST. Block timestamps are UTC in the raw reads; the PST time shown is the same instant.
+
+| Input | Ethereum mainnet | Base | Arbitrum One | Solana | Source and read time |
+| --- | --- | --- | --- | --- | --- |
+| Block or slot | 26,692,363 (block ts 01:51:35 PST) | 74,148,666 (01:51:48 PST) | 535,943,457 (01:51:48 PST) | slot 484,956,209 | `eth_blockNumber` / `eth_getBlockByNumber` on publicnode; `getSlot` on `api.mainnet.solana.com`; read 2026-12-23 01:51–01:55 PST |
+| Gas price | 109,228,906 wei = 0.109228906 gwei | 6,000,000 wei = 0.006 gwei | 20,026,000 wei = 0.020026 gwei | priority fee bound, see 5.5 | `eth_gasPrice`; read 2026-12-23 01:51 PST |
+| Native price | WETH $1,514.1639 | WETH $1,518.64781364 | WETH $1,518.62368565 | SOL $58.979926 | Aave oracle `getAssetPrice` (8 decimals); Jupiter scan `solUsd`; read 2026-12-23 01:51–01:55 PST |
+| WETH reserve liquidation bonus | 10,500 bps = 5.00% | 10,500 bps = 5.00% | 10,500 bps = 5.00% | no Aave market | `getConfiguration(address)` on each Pool; calls read 2026-12-23 01:56 PST at the 01:51 PST block heights; Ethereum cross-check `docs/profit/nearest-accounts-net-2026-12-19.md` read 2026-12-19 11:36:25 PST |
+| USDC reserve liquidation bonus | 10,450 bps = 4.50% | 10,500 bps = 5.00% | 10,500 bps = 5.00% | no Aave market | same read and method |
+| Protocol fee on the bonus (WETH / USDC) | 2,000 bps = 20% / 20% | 1,000 bps = 10% / 10% | 1,000 bps = 10% / 10% | none | same packed configuration bits 152–167; read 2026-12-23 01:56 PST; Ethereum agrees with m207 read 2026-12-19 16:56:11 PST |
+| eMode category 1 bonus | 10,100 bps = 1.00% (LTV 93.00%, LT 95.00%) | 10,200 bps = 1.02% (LTV 90.00%, LT 93.00%) | 10,100 bps = 1.00% (LTV 93.00%, LT 95.00%) | none | `getEModeCategoryData(1)` on each Pool; read 2026-12-23 01:56 PST |
+| Other collateral bonuses | wstETH 6.00%, weETH 7.00%, cbETH 7.50% | 5.00% (224 sampled events), 6.00% (133), 7.50% (7), 8.50% (1) | not read | none | Ethereum: `docs/profit/first-liquidation-net-2026-12-19.md` read 2026-12-19 16:56:11–16:56:13 PST. Base: `docs/EDGE-MEASUREMENT.md` sample of 365 events, read 7 December 2026 |
+
+Ethereum protocol fee on wstETH is 20% of the bonus and on weETH 10% (m207 read 2026-12-19 16:56:11 PST). The eMode bonus replaces the reserve bonus when the borrower is in eMode category 1 (m207).
+
+### 5.2 Ethereum mainnet: edge, how often, cost, net
+
+**Where the edge comes from.** Aave V3 Pool `0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2`. Reserve bonus: WETH 5.00%, USDC 4.50%, wstETH 6.00%, weETH 7.00%, cbETH 7.50%; eMode category 1 bonus 1.00% (all reads in 5.1; m207 read 2026-12-19). Exit swaps use Uniswap V3 SwapRouter02 `0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45` and the allowlisted 0.01% wstETH/WETH and weETH/WETH pools; measured one-way swap cost was 1.044–1.074 bps for wstETH (m207 quoted round trips, read 2026-12-19 16:59:44–17:00:04 PST) and 15.657 bps for weETH at the keeper depth cap (forward quote versus pool mid, same read). Arbitrage venues: Uniswap V3 QuoterV2 `0x61fFE014bA17989E743c5F6B21bF9697530B21e`; cbETH/WETH 0.01% `0x177622E79aCECe98C39F6E12FA78aC7Fc8a8bf62` against 0.05% `0x840DEEef2f115Cf50DA625F7368C24af6fE74410`; cbBTC/WETH 0.05% `0x66DD1ACc5da42502ddD469277aed509D1de22b69` against 0.3% `0x15aA01580ae866f9FF4DBe45E06e307941d90C7b`; WETH/USDC 0.05% `0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640` against its 0.3% pool found at block 26,686,435 (`docs/EYES-SIZE-SWEEP-2026-12-22.md`; `src/eyes.ts`).
+
+**How often it appears (real data).**
+
+| Measure | Value | Source and read time |
+| --- | ---: | --- |
+| LiquidationCall events, 30-day window (blocks 26,408,300–26,624,300) | 7,071 events from 3,886 borrowers | `docs/COMPETITION-MAINNET.md`; window ends 2026-12-13 14:22:47 PST, doc generation time not stated |
+| Same, converted to a rate | 235.7 per day; 1,649.9 per week (computed: 7,071 / 30, × 7) | computed from the row above |
+| Recent 100,000-block window (26,578,100–26,678,099) | 150 events, 83 winners | `docs/audit/history-scan-indicators-and-winning-contracts-2026-12-21.md`; read 2026-12-21 02:16:07 PST |
+| Busy 72,001-block window (26,508,000–26,580,000) | 6,075 events, 1,812 transactions | same doc; read 2026-12-21 02:26:14 PST |
+| Gap after crossing for the 20 most recent events | Events repaying at least $10: median 0 blocks, 10 of 10 won in the crossing block; 10 of 20 events repaid under $10 (dust) | `docs/COMPETITION-MAINNET.md`; window ends 2026-12-13 14:22:47 PST |
+| Accounts below health 1.00 at block 26,686,222 | 71 accounts; total debt $32.4697; largest single debt $14.1219; all dust | `docs/aave/RELIQUIDATION-TARGETS-2026-12-22.md`; read 2026-12-22 05:26:29 PST |
+| 25 focus accounts, 30 days of hourly windows | 21 of 25 had at least one 1-hour fall of 0.005 or more; 15 of 25 fell that far in 70 or more of 720 hourly windows (at least 9.72% of hours, computed) | `docs/aave/CROSSING-RATE-2026-12-22.md`; read 2026-12-22 06:56:46 PST |
+| Fresh 7-day log count in this session | **FAILED**: 53 of 63 one-thousand-block log calls returned HTTP 403 on `ethereum-rpc.publicnode.com`; the 10 partial chunks returned 10 logs and are not used as a count | live read 2026-12-23 02:03:03 PST |
+| Arbitrage sweep, 60 rows at $100 to $50,000 | 0 rows clear; best row $100 cbETH/WETH 0.01% → 0.05%: gross gap −$0.31088655, net −$0.86421467, floor $0.15358183 | `docs/EYES-SIZE-SWEEP-2026-12-22.md`; block 26,686,435, read 2026-12-22 06:08 PST |
+
+So liquidations happen about 236 times a day, but they cluster: the busy 72,001-block window held 6,075 events while the next 100,000 blocks held 150. The contested, paying events above $10 are won in the crossing block. What repeats for a slow keeper is not the bonus; it is the walk down to health 1.00 on the 15–21 large focus accounts, and the rival bots still win the crossing block.
+
+**What one attempt costs (computed from live inputs in 5.1 unless marked measured).**
+
+| Cost line | Value at a $10,000 debt slice | Basis |
+| --- | ---: | --- |
+| Gas | $0.1934 | 1,169,527 gas units (m100 simulation at block 26,654,592, 2026-12-17 19:37:14 PST) × 0.109228906 gwei × $1,514.1639; gas price and price read 2026-12-23 01:51 PST |
+| Flash fee | $0.00 | Balancer V2 Vault, 0 bps; measured at collector `0xce88686553686DA562CE7Cea497CE749DA109f9F` at block 26,668,138, read 2026-12-19 16:56:13 PST (m207) |
+| Swap fee (wstETH exit) | $1.05 | ~1.05 bps one-way (m207) on $10,000; measured fee at block 26,668,138, read 2026-12-19 16:59:44–17:00:04 PST |
+| Slippage allowance | $30.00 | 30 bps of debt repaid; `SLIPPAGE_BPS` default 30, `src/config.ts:735`; policy cap 100 bps (`policy.json` `maxSlippageBps` 100) |
+| Protocol fee on bonus | $100.00 at 5.00% reserve bonus, or $20.00 at 1.00% eMode | 20% of the bonus; 5.1 live read 2026-12-23 01:56 PST |
+| Contract profit floor | $10.00 | 10 bps of debt repaid, live `minProfitBps` 10 read 2026-12-19 16:56:13 PST; owner target is 1 bps (`AGENTS.md`) |
+
+**Net at a size he can fund.** For a liquidation the repay is flash-borrowed, so the only capital is gas. The live operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` holds 0.00688166998509984 ETH (`cast balance`, 2026-12-23 01:56 PST) = $10.419976 at the live price. That pays 53.87 attempts at $0.1934, or 25.19 attempts if each send uses 2,500,000 gas ($0.4135, computed).
+
+| Size / case | Bonus | Protocol fee | Swap fee | Slippage | Gas | Net | Kind |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| $10,000 debt, 5.00% reserve bonus | $500.00 | $100.00 | $1.05 | $30.00 | $0.1934 | $368.76 | computed from live 5.1 inputs; no measured live account at this size |
+| $10,000 debt, 1.00% eMode 1 | $100.00 | $20.00 | $1.05 | $30.00 | $0.1934 | $48.76 | computed; eMode 1 applies to wstETH, weETH, cbETH |
+| Account A, repay $858,380.55, 50% close factor | measured at 1.00% eMode | $1,716.76 | $90.35 | $2,575.14 reserve | $54.8398 at 30 gwei | $4,091.86 | measured, m207, block 26,668,138, read 2026-12-19 17:00:04 PST |
+| Account B, repay $1,389,064.44, 50% close factor | measured at 1.00% eMode | $2,778.13 | $150.04 | $4,167.19 reserve | $54.8398 at 30 gwei | $6,685.59 | measured, same read |
+| Account C, keeper depth cap, repay $1,245,031.82 | measured at 1.00% eMode | $1,245.03 | $1,966.90 | $3,735.10 reserve | $54.8398 at 30 gwei | $5,393.60 | measured, same read |
+
+At today's gas price the gas line in the three measured rows would be $0.1934 instead of $54.8398, so the same quotes would be $54.6464 higher: $4,146.51, $6,740.24 and $5,448.25 (computed; not re-quoted). At the read block the three accounts were above health 1.00, so none of these rows was a live liquidation. And the 71 accounts that were liquidatable at the 22 December read were all dust: the whole list held $32.4697 of debt against a $0.1934 gas cost, so it cannot pay.
+
+**What is needed to repeat, and what breaks it.** Keeper: `src/keeper.ts` watch loop, already built, with defaults from `src/config.ts`: `HOT_HEALTH_FACTOR` 1.05, `ARM_HEALTH_FACTOR` 1.02, `ARM_TTL_MS` 1,200 ms, `ARMED_SENDS` true, `ORACLE_MOVE_BPS` 10, `POLL_MS` 100, `SWEEP_MS` 15,000, `REFRESH_MS` 600,000. Caps from `policy.json`: `maxDebtToCoverUsd` 5,000,000; `maxDailyRepayUsd` 25,000,000; `maxDailyGasUsd` 1,000; `maxGasUsd` 300; `maxGasPriceGwei` 50; `maxPriorityFeeGwei` 15; `minProfitOverGasUsd` 0.01; `minBonusBps` 300; `maxSlippageBps` 100. What breaks it: (1) readiness is 35/40 because the loaded signer is not the operator (`docs/STATUS.md`); (2) the measured detect-to-broadcast path is 14.5 blocks (`docs/PROFIT-AUDIT-REAL.md`, read 7 December 2026; measured on Base, not re-measured on Ethereum) while the paying events are won in the crossing block; (3) the only liquidatable accounts at the 22 December read were dust; (4) the live contract is the old 7,678-byte source with `minProfitBps` 10, and the $10.42 gas tank is 54 attempts; (5) a gas spike raises $0.1934 toward the $0.4135 cap at 2.5M gas, and a 30 bps slippage reserve takes $30 of each $10,000.
+
+**Single smallest step to a paying attempt.** Load the operator key for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` at the hidden prompt on the phone (Termux; no dollar cost; clears the signer rows in `docs/READINESS-BLOCKERS.md`, read 2026-12-20 03:24 PST). Cost of one live attempt: $0.1934 gas. Payback: one win at the measured m207 sizes nets $4,146.51–$6,740.24 at today's gas (computed), which pays the $10.42 tank about 398–647 times. Plain limit: until a large account falls below 1.00, and until this keeper reaches a crossing before the rival bots, there is no paying attempt to take. The optional owner call `CHAIN_ID=1 npm run set:min-profit-bps -- --confirm` costs about $0.00827 at 50,000 gas and the live gas price (computed) and is under the $1.00 `OWNER_GAS_CEILING_USD`, but it is not what blocks payability.
+
+### 5.3 Base: edge, how often, cost, net
+
+**Where the edge comes from.** Aave V3 Pool `0xA238Dd80C259a72e81d7e4664a9801593F98d1c5`. WETH reserve bonus 5.00%, USDC reserve bonus 5.00%; protocol fee 10% of the bonus; eMode category 1 bonus 1.02% (all live reads in 5.1, 2026-12-23 01:56 PST). The measured 365-event sample read 7 December 2026 (`docs/EDGE-MEASUREMENT.md`) found collateral bonuses of 5.00% (224 events), 6.00% (133), 7.50% (7) and 8.50% (1). Exit and arbitrage venues: Uniswap V3 QuoterV2 `0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a`, WETH/USDC 0.05% pool `0xd0b53D9277642d899DF5C87A3966A349A798F224` (live `fee()` 500 = 5 bps, read 2026-12-23 01:56 PST), and Aerodrome Slipstream Quoter `0x254cF9E1E6e233aa1AC962CB9B05b2cfeAaE15b0`, WETH/USDC tickSpacing 100 pool `0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59` (live `fee()` 123 = 1.23 bps, read 2026-12-23 01:56 PST; the same pool read 146 = 1.46 bps on 2026-12-21 19:35 PST in `docs/ARBITRAGE.md`, so the fee moves).
+
+**How often it appears (real data).**
+
+| Measure | Value | Source and read time |
+| --- | ---: | --- |
+| LiquidationCall events over 29.6 days (blocks 54,050,000–67,079,583; 2026-11-07 01:05 to 2026-12-06 14:35 PST) | 4,413 events from 157 liquidators; $22.0M debt repaid; $1,262,522 liquidation bonus | `docs/PROFIT-AUDIT-REAL.md`; read 7 December 2026 (read date in doc; time not recorded) |
+| Same, converted to a rate | 149.09 per day; 1,043.6 per week; median day 10 events; 16 of 26 active days under 20 events | same doc; rates computed from 4,413 / 29.6 and × 7 |
+| Clustering | Three days (3–5 December) hold 3,779 events (85.6%) and 78.6% of the bonus | same doc |
+| Concentration | Top liquidator took 44.1% of bonus (969 events); top three took 58.3% of bonus | same doc |
+| Debt under $2,500 (the size a small tank can reach) | 3,429 events over 29.6 days = 115.84 per day; $106,333 bonus = $3,592.33 per day (gross, before protocol fee) | same doc debt-size buckets: 1,642 under $100, 458 at $100–500, 343 at $500–1,000, 986 at $1,000–2,500; rates computed |
+| Median event | Debt $620; bonus $34.94 | same doc, read 7 December 2026 |
+| Cascade window, 72 h (blocks 65,952,426–67,248,426) | 3,278 events; 3,260 in two cascade days; median winner gas $2.24, p75 $63.79; 51.2% of events won at tip ≤1.5 gwei carrying 8.0% of bonus | `docs/EDGE-MEASUREMENT.md`; read 7 December 2026 |
+| Accounts near the line at block 73,060,097 (2,000-block window) | 14 unique users; 4 with debt; 0 with health ≤1.05 and debt ≥ $10,000 | `docs/audit/discovery-aave-base-arbitrum-2026-12-20.md`; read 2026-12-20 13:33:14–13:33:26 PST |
+| Fresh 7-day log count in this session | **FAILED**: the live scan at 2026-12-23 01:58–02:03 PST stopped on a missing block response from `base-rpc.publicnode.com` (`NoneType`); no count is taken from it, and this is not zero | live read 2026-12-23 01:58–02:03 PST |
+| Arbitrage, $500 round trip at block 73,600,709 | Uniswap V3 → Slipstream net −$2.35022737; Slipstream → Uniswap V3 net −$2.66893771; floor $0.01253509 / $0.01261132; both DOES NOT CLEAR | `docs/ARBITRAGE.md`; read 2026-12-21 19:35 PST |
+| Arbitrage, eyes smoke at block time 2026-12-22 04:24 PST | 2 rows, 0 FAILED, nets −$2.43528153 and −$2.58268074, floors $0.01254806 and $0.01247358 | `docs/EYES.md` section 5; read 2026-12-22 04:24 PST |
+
+**What one attempt costs (computed from live inputs in 5.1 unless marked measured).**
+
+| Cost line | Value at a $500 debt slice | Value at a $10,000 debt slice | Basis |
+| --- | ---: | ---: | --- |
+| Gas at live calm gas price | $0.02278 | $0.02278 | 2,500,000 gas × 0.006 gwei × $1,518.64781364; gas price and price read 2026-12-23 01:51 PST |
+| Gas measured on cascade days | not per-size; winner median $75.51 of gas per win; a 400,000-gas revert cost $2.36 median / $8.62 p75 | same | `docs/PROFIT-AUDIT-REAL.md` section on gas, read 7 December 2026; `docs/EDGE-MEASUREMENT.md` median winner gas $2.24, p75 $63.79 |
+| Flash fee | $0.00 | $0.00 | Balancer V2, 0 bps measured on mainnet (m207 read 2026-12-19 16:56:13 PST); Base fee not re-read today |
+| Swap fee (WETH/USDC 5 bps) | $0.25 | $5.00 | live pool `fee()` 500 at 2026-12-23 01:56 PST; measured round trip both legs $0.32293621 at $500 (ARBITRAGE, 2026-12-21 19:35 PST) |
+| L1 data fee | not measured for a liquidation | not measured | $0.00000117 measured for a $500 round-trip quote (ARBITRAGE, 2026-12-21 19:35 PST) |
+| Slippage allowance | $1.50 | $30.00 | 30 bps default (`SLIPPAGE_BPS`, `src/config.ts:735`) |
+| Protocol fee on bonus | $2.50 | $50.00 | 10% of a 5.00% bonus; live 5.1 read 2026-12-23 01:56 PST |
+
+**Net at sizes he can fund (computed from live 5.1 inputs; no live liquidatable account was measured at these sizes).**
+
+| Case | Bonus | Protocol fee | Swap fee | Slippage | Gas | Net | Kind |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| $500 debt, 5.00% reserve bonus | $25.00 | $2.50 | $0.25 | $1.50 | $0.02278 | $20.73 | computed |
+| $620 median event debt, 5.00% | $31.00 | $3.10 | $0.31 | $1.86 | $0.02278 | $25.71 | computed |
+| $2,500 debt, 5.00% | $125.00 | $12.50 | $1.25 | $7.50 | $0.02278 | $103.73 | computed |
+| $10,000 debt, 5.00% reserve bonus | $500.00 | $50.00 | $5.00 | $30.00 | $0.02278 | $414.98 | computed |
+| $10,000 debt, 1.02% eMode 1 | $102.00 | $10.20 | $5.00 | $30.00 | $0.02278 | $56.78 | computed |
+| Measured median event | $34.94 bonus paid (event data) | not split out in that table | not split out | not split out | winner gas separate | $34.94 gross | measured, `docs/PROFIT-AUDIT-REAL.md`, read 7 December 2026 |
+
+At the calm live gas price a $10 gas tank pays 438.99 attempts at 2,500,000 gas (computed). That is not the whole story: on the measured cascade days a winning bot paid $75.51 of gas at the median and the p75 400,000-gas attempt cost $8.62, so the same $10 is 1.2 attempts at the p75 revert cost (`docs/PROFIT-AUDIT-REAL.md`, read 7 December 2026). The money appears in cascades and so does the gas cost.
+
+**What is needed to repeat, and what breaks it.** Keeper: the same `src/keeper.ts` watch loop and thresholds as Ethereum (5.2), with `CHAIN_ID=8453` and the Base chain entry; first it needs the universal contract deployed on Base and the Base keeper path enabled (`docs/UNIVERSAL-DEPLOY-PLAN.md`). What breaks it: the market is lumpy (median day 10 events, no large near-line account in the 20 December screen); top three bots take 58.3% of bonus; the calm gas is cheap but cascade gas is not ($75.51 median winner gas; $10 = 1.2 p75 attempts); the Base deploy floor of 0.005 ETH is an unmeasured placeholder (`config/chains/base.json` notes; `docs/UNIVERSAL-DEPLOY-PLAN.md`); and no Base keeper send has happened.
+
+**Single smallest step to a paying attempt.** Get the owner's yes, then deploy the universal contract on Base and record the real deploy receipt. Measured Base deploy on 6 December was 1,582,037 gas ≈ $0.0264 at the then gas price (`docs/PROFIT-OPTIONS.md`, read 2026-12-22); at today's live 0.006 gwei it is $0.01442 for that gas plus the L1 data fee, which is not measured for this deploy (computed). Fund the operator with about $10: 438.99 calm-gas attempts. Payback: one median event pays a $34.94 bonus ($31.45 after the 10% protocol fee ≈ computed); one $500 computed net $20.73 pays the deploy gas hundreds of times; one $2,500 event computed net $103.73. Plain limit: first win happens in a cascade against bots that pay $75.51 median gas, so the $10 tank is one to four cascade attempts unless topped up.
+
+### 5.4 Arbitrum One: edge, how often, cost, net
+
+**Where the edge comes from.** Aave V3 Pool `0x794a61358D6845594F94dc1DB02A252B5b4814aD`. WETH reserve bonus 5.00%, USDC reserve bonus 5.00%, protocol fee 10% of bonus, eMode category 1 bonus 1.00% (live reads in 5.1, 2026-12-23 01:56 PST). Other Arbitrum reserve bonuses were not read. Swap and arbitrage venues: Uniswap V3 QuoterV2 `0x61fFE014bA17989E743c5F6B21bF9697530B21e`, WETH/USDC 0.05% pool `0xC6962004f452bE9203591991D15f6b388e09E8D0` (live `fee()` 500 = 5 bps, read 2026-12-23 01:56 PST); PancakeSwap V3 QuoterV2 `0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997`, WETH/USDC pool `0x7fCDC35463E3770c2fB992716Cd070B63540b947` (live `fee()` 100 = 1 bp, read 2026-12-23 01:56 PST). Eyes also quotes WETH/USDT and ARB/WETH on Uniswap V3 0.05% and 0.3% (`docs/EYES-SIZE-SWEEP-2026-12-22.md`; no recorded pair in `src/arbitrage.ts` for those two).
+
+**How often it appears (real data).**
+
+| Measure | Value | Source and read time |
+| --- | ---: | --- |
+| LiquidationCall events per week or month | **FAILED** — not measured. No free log host served Arbitrum logs in this session | live read 2026-12-23 01:51–02:02 PST: `eth_getLogs` returned HTTP 403 on `arbitrum-one-rpc.publicnode.com`, `arbitrum-rpc.publicnode.com`, `arbitrum.drpc.org`, `1rpc.io/arb`, `arbitrum.meowrpc.com`, `arb1.arbitrum.io/rpc`, `arbitrum.blockpi.network/v1/rpc/public` and `public-arb-mainnet.fastnode.io`; HTTP 429 on `arbitrum.gateway.tenderly.co`; `rpc.ankr.com/arbitrum` refused with "must authenticate"; the Aave subgraph host did not resolve and the Graph gateway returned HTTP 403. `eth_blockNumber` and `eth_call` worked on `arbitrum-one-rpc.publicnode.com` (head 535,943,457) |
+| Existing repo count | none found; no Arbitrum liquidation-frequency scan in docs or data | searched repo 2026-12-23 01:50 PST |
+| Live screen at block 535,174,586 (10,000-block window, about 51 minutes) | 25 unique borrowers; 17 with debt; 0 with health ≤1.05 and debt ≥ $10,000 | `docs/audit/discovery-aave-base-arbitrum-2026-12-20.md`; read 2026-12-20 13:33:35–13:33:36 PST; Etherscan V2 free refused chain 42161 at 13:33 PST |
+| Aave V3 reserves | 22 reserves | live `getReservesList()` at block 535,939,048, read 2026-12-23 01:40 PST |
+| Arbitrage, $100 best row of 30 Arbitrum rows | WETH/USDC Uniswap V3 0.05% → Pancake V3 0.05%: gross gap −$0.09846539; swap fees $0.06000100; flash fee $0.05000000; gas $0.00666679; slippage $0.30000000; net −$0.51513318; floor $0.01666679 | `docs/EYES-SIZE-SWEEP-2026-12-22.md`; block 535,687,040, read 2026-12-22 06:08 PST |
+| Arbitrage, $500 round trip at block 535,551,733 | Uniswap V3 → Pancake V3 net −$2.85247020; Pancake V3 → Uniswap V3 net −$2.56770990; floors $0.01697940 / $0.01772900; both DOES NOT CLEAR | `docs/ARBITRAGE.md`; read 2026-12-21 19:35 PST |
+
+**What one attempt costs (computed from live inputs in 5.1 unless marked measured).**
+
+| Cost line | Value at a $10,000 debt slice | Basis |
+| --- | ---: | --- |
+| Gas at live gas price | $0.07603 | 2,500,000 gas × 0.020026 gwei × $1,518.62368565; read 2026-12-23 01:51 PST |
+| Gas at the Ethereum measured 1,169,527 units | $0.03557 | same live gas price and price (computed) |
+| Flash fee | $0.00 | Balancer V2 0 bps measured on mainnet (m207 read 2026-12-19 16:56:13 PST); not re-read on Arbitrum. The Aave flash premium used in the arbitrage scanner is 5 bps (`docs/ARBITRAGE.md`) |
+| Swap fee | $5.00 | 5 bps Uniswap V3 WETH/USDC (live `fee()` 500, 2026-12-23 01:56 PST); Pancake V3 pool fee is 1 bp (live `fee()` 100) |
+| Slippage allowance | $30.00 | 30 bps default (`SLIPPAGE_BPS`) |
+| Protocol fee on bonus | $50.00 at 5.00%, or $10.00 at 1.00% eMode | 10% of bonus; live read 2026-12-23 01:56 PST |
+| Arbitrum L1 fee | $0.00 in the arbitrage scanner | scanner records zero L1 fee with the reason (`docs/ARBITRAGE.md`) |
+
+**Net at sizes he can fund (computed; no live liquidatable account measured).**
+
+| Case | Bonus | Protocol fee | Swap fee | Slippage | Gas | Net | Kind |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| $10,000 debt, 5.00% reserve bonus | $500.00 | $50.00 | $5.00 | $30.00 | $0.07603 | $414.92 | computed |
+| $10,000 debt, 1.00% eMode 1 | $100.00 | $10.00 | $5.00 | $30.00 | $0.07603 | $54.92 | computed |
+| $100 arbitrage round trip, measured | measured net −$0.51513318 | included | $0.06000100 | $0.30000000 | $0.00666679 | −$0.51513318 | measured, 2026-12-22 06:08 PST |
+
+A $10 gas tank pays 131.53 attempts at 2,500,000 gas (computed). The measured arbitrage net at the smallest sweep size ($100) is negative before any larger size: the gross gap is −$0.09846539 and the fee and slippage lines add $0.41666779.
+
+**What is needed to repeat, and what breaks it.** Keeper: no wired Arbitrum contract today (`src/chains.ts` `flashLiquidator` is the zero placeholder; the old RouteExecutor is not on the send path), so the loop cannot start. Needs: a log-capable RPC saved under the reader name (`ARBITRUM_RPC_URL`; Chenzo's `ARB_ONE_RPC` is not read yet), a measured LiquidationCall rate, confirmed Morpho `0x6c247b1F6182318877311737BaC0844bAa518F5e` and V4 PoolManager `0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32` candidates, then the universal deploy. Same watch thresholds and policy caps as 5.2. What breaks it: the rate is unmeasured (FAILED), the free RPC hosts refuse logs, the arb gap is negative, and no Arbitrum win exists.
+
+**Single smallest step to a paying attempt.** Because the rate is FAILED, the smallest step is not a send: save an Arbitrum RPC that serves logs and measure 7-day LiquidationCall events in 1,000-block chunks. Cost: the repo names no price for that RPC (not measured). Only if the count shows paying events: deploy the universal contract. At the live gas price and the Ethereum-measured 1,180,000 deploy gas, that is about $0.03589 (computed; Arbitrum has no measured deploy, its 0.005 ETH floor is a placeholder). A modelled $10,000 5.00% win at today's inputs nets $414.92, which would pay that gas cost about 11,500 times; today that payback is unproven because the frequency is FAILED.
+
+### 5.5 Solana: edge, how often, cost, net
+
+**Where the edge comes from.** There is no Aave market on Solana, so there is no Aave liquidation and no liquidation bonus. There is no Solana program in this repo, no flash lender and no send path. The only measured route is the read-only Jupiter Swap V2 round trip SOL → USDC → SOL, quoted keyless at `api.jup.ag`; on this run both legs routed through one leg labelled `JupiterZ`, AMM key `5g1mPDQMYUc7ic4DwaSGHkvgdykbFZsjiswR8eKfdn8E`, with quoted `feeBps` 2 on each leg (`npm run sol:scan -- --size-sol 1 --json` with `SOL_RPC` set only for the process; no secret saved).
+
+**How often it appears (real data).** No liquidation events exist to count. The arbitrage row was measured live on 2026-12-23 01:55:09 PST at slot 484,956,209; a second scan earlier in the same minute gave a second sample.
+
+| Measure | Value | Source and read time |
+| --- | ---: | --- |
+| 1 SOL in USD | $58.979926 | `sol:scan`, read 2026-12-23 01:55:09 PST |
+| Leg 1: 1 SOL → USDC | 58,979,926 USDC (6 decimals) = $58.979926 | same scan, quote read 2026-12-23 01:55:07 PST |
+| Leg 2: USDC → SOL | 0.999929178 SOL = $58.97574892 | same scan |
+| Gross gap | −$0.00417708 | same scan (`gapUsd`) |
+| Slippage allowance (30 bps) | $0.17693978 | same scan |
+| Network fee upper bound | 1,125,000 lamports = $0.06635242 (5,000 base fee + 800,000 microLamports per CU × 1,400,000 CU; 150 samples, slots 484,956,060–484,956,209) | same scan (`networkFee`, `networkFeeUsd`) |
+| Net after all costs | −$0.24746928; floor $0.07635242; fall short $0.32382170; verdict DOES NOT CLEAR | same scan |
+| Second same-minute sample | max recent priority fee 1,796,407 microLamports per CU gave a bound of 2,519,970 lamports = $0.14857734 and net −$0.33963575 | first `sol:scan` run, read 2026-12-23 01:55 PST |
+| Earlier recorded quote (single leg) | 1 SOL → USDC `outAmount` 57,478,367, router `metis`, one leg `GoonFi V2`, read 2026-12-22 02:31:21 PST | `docs/solana/README.md`; not a round trip and not a net |
+
+**What one attempt costs (measured 1 SOL size).** The swap fee is already inside each Jupiter `outAmount` (quoted `feeBps` 2 per leg, so about 4 bps round trip). The measured loss at 1 SOL is $0.24746928 after the $0.00417708 gap, the $0.06635242 network fee upper bound and the $0.17693978 slippage allowance. The second sample lost $0.33963575. There is no flash loan, so this capital is at risk. A larger size raises slippage and price impact; no measured size makes a negative gap positive.
+
+**What is needed to repeat, and what breaks it.** A lending venue with liquidations or a real cross-venue spread must exist first; the repo has neither on Solana. `SOL_RPC` must be set for the scan to run in normal operation (it was not set in this workspace; the scan ran with it set for that process only). What breaks it: the round-trip gap is already negative before network fee and slippage, priority fee spikes grow the network bound, and there is no flash liquidity or program. Consistent profit on Solana today: **impossible with what is built**; nothing in the repo can make a paying attempt.
+
+**Single smallest step.** Set `SOL_RPC` under the exact name in the project secrets or `~/.config/aave-keeper/secrets.env` (no dollar cost) so `npm run sol:scan` runs without a temporary env value. Cost of a 1 SOL attempt today: −$0.24747 measured. Payback: none exists today; any real attempt needs a chosen non-Aave lending venue and a new program, whose cost is not measured in the repo.
+
+### 5.6 Ranking: which chain can pay steadily soonest for the least money
+
+Plain answer first: **no chain pays consistently today.** No keeper win exists on any chain, the Ethereum signer is not ready (35/40), Base and Arbitrum have no live keeper contract, and Solana has no market. The ranking below is about which chain is closest to a repeating paying attempt for the smallest spend.
+
+| Rank | Chain | Real measured frequency | One-attempt cost today | Best measured or computed net | Money to reach a first live attempt | Why this rank |
+| ---: | --- | --- | --- | --- | --- | --- |
+| 1 | **Base** | 4,413 liquidations in 29.6 days = 1,043.6/week; 3,429 under $2,500 paying $106,333 bonus ($3,592.33/day gross); read 7 December 2026 | $0.02278 at 2.5M gas and live 0.006 gwei; but $75.51 median winner gas and $8.62 p75 400k-gas revert on measured cascade days | $25.71 computed at median $620 debt; $103.73 at $2,500; $414.98 at $10,000 (5.00% bonus) | About $0.01–$0.03 deploy gas (measured 6 December: 1,582,037 gas ≈ $0.0264) + L1 fee, plus a gas tank (about $10 = 439 calm attempts) | Only chain with a measured small-size market, tiny calm gas, and no key blocker beyond the owner's deploy yes; one median win pays deploy gas hundreds of times |
+| 2 | **Ethereum mainnet** | 7,071 in 30 days = 1,649.9/week; but busy window 6,075 events versus next 100,000 blocks 150; paying events won in the crossing block | $0.1934 at 1,169,527 gas and live 0.109228906 gwei | $368.76 computed at $10,000 non-eMode; $48.76 at eMode 1.00%; measured m207 wins $4,146.51–$6,740.24 at today's gas | $0 gas for the key step; operator already holds $10.42 = 53.87 attempts | Live contract exists and the step is free, but the edge is a 0-block race against faster bots, the only liquidatable accounts were dust, and gas is 8.5× Base per attempt ($0.1934 vs $0.02278) |
+| 3 | **Arbitrum One** | **FAILED** — no free log host; no repo count; 0 qualifying accounts in the one 51-minute screen | $0.07603 at 2.5M gas and live 0.020026 gwei | $414.92 computed at $10,000 (5.00%) but frequency unproven; measured arb $100 net −$0.51513318 | Cost of a log-capable RPC not measured; deploy gas about $0.03589 computed (1.18M gas) if flow exists | Cheap gas and the same 5.00% bonus, but cannot plan a steady rate without a count; contract not wired; measured arb negative |
+| 4 | **Solana** | No Aave liquidations; score 1 measured round trip negative on both samples | 1 SOL attempt loses $0.24746928 measured ($0.17694 slippage + $0.06635 fee bound − $0.00418 gap) | −$0.24746928 measured at $58.98 | No paying path; a new program and lending venue would cost unmeasured money and time | No Aave market, no program, no flash loan, no send path, measured round trip negative |
+
+**Push Base first.** It is the only chain with a measured repeating market at a size a small gas tank can reach (3,429 events under $2,500, $106,333 gross bonus over 29.6 days), with calm gas of $0.02278 per 2,500,000-gas attempt and a measured deploy cost of about $0.0264 on 6 December. The honest risk: the money arrives in cascades (median day 10 events; 3 days held 85.6% of events), top three bots take 58.3% of bonus, and cascade gas is $75.51 median for a winner. Base can produce the first repeatable paying attempt soonest; it will not be smooth income until it wins through a cascade.
+
+**Ethereum comes second** because the contract is live and the key step is free, but its paying events are won in the crossing block and the account set below 1.00 was dust at the 22 December read. **Arbitrum is third** because its rate is FAILED; do not spend on a deploy before a log-capable RPC measures it. **Solana is fourth** because nothing there can pay today.
+
+### 5.7 Decisions still needed from Chenzo
+
+1. **Base first:** say yes or no to the universal deploy on Base and to enabling the Base keeper. If yes, decide the Base gas tank: about $10 = 439 calm-gas attempts, but about $75.51 median winner gas per cascade win and $8.62 per p75 400k-gas revert.
+2. **Ethereum signer and tank:** load the operator key for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` at the hidden prompt on the phone (no dollar cost). Decide whether to add gas above the current $10.42 (53.87 attempts at 1.17M gas). The owner `set:min-profit-bps(1)` call is optional and costs about $0.00827 at 50,000 gas.
+3. **Arbitrum:** save a log-capable Arbitrum RPC name (the reader is `ARBITRUM_RPC_URL`; the doc name is `ARB_ONE_RPC`) and confirm or reject the Morpho and V4 PoolManager candidates. Approve any Arbitrum deploy only after a 7-day LiquidationCall count exists.
+4. **Solana:** set `SOL_RPC`; decide whether to pick a non-Aave Solana lending venue and fund a new program (cost not measured), or keep Solana read-only and spend nothing there.
+5. **Steady target:** say what "consistent" means in dollars per week and the maximum gas tank. With that number the top gap per chain can be sized; without it, Base is the first place to spend, and Ethereum the first place to fix for free.
+
+
