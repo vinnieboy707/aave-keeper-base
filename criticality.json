@@ -48,7 +48,7 @@
       "path": ".github/workflows/deploy.yml",
       "tier": 3,
       "kind": "tooling",
-      "role": "Manual deploy on Ethereum mainnet (chain 1): defaults CHAIN_ID to 1 and RPC_URL to https://ethereum-rpc.publicnode.com to match the phone mainnet path, gates the run in the ethereum-mainnet environment, runs npm run deploy:gate (five agents: verify exit 0, real-state proof, live completed_stages row verified in Supabase, rollback line, deploy wiring), then the deploy gate dry run and deploy:contract with whichever deploy key is in secrets; refuses to start without DEPLOY_KEY and both role addresses, which are passed to the constructor."
+      "role": "Manual deploy on Ethereum mainnet (chain 1): defaults CHAIN_ID to 1 and RPC_URL to https://ethereum-rpc.publicnode.com to match the phone mainnet path, gates the run in the ethereum-mainnet environment, runs npm run deploy:gate (five agents: verify exit 0, real-state proof, live completed_stages row verified in Supabase, rollback line, deploy wiring), then the deploy gate dry run and deploy:contract with whichever deploy key is in secrets; passes SUPABASE_URL, SUPABASE_SERVICE_KEY and DEPLOY_GATE_STAGE_JSON to both the gate step and the --confirm deploy step; refuses to start without DEPLOY_KEY and both role addresses, which are passed to the constructor."
     },
     {
       "path": ".github/workflows/self-heal.yml",
@@ -430,9 +430,9 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds twelve stored figures with value, n, window, source pointer and bound (eight gas/fee figures plus the four m264 arbitrage live quote nets); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,499 tests in 218 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds twelve stored figures with value, n, window, source pointer and bound (eight gas/fee figures plus the four m264 arbitrage live quote nets); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,503 tests in 218 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2499,
+        "unit_tests": 2503,
         "unit_files": 218      },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -3335,7 +3335,7 @@
       "pins": [
         "src/deploy-gate.ts"
       ],
-      "role": "Proves the deploy gate passes only with verify exit 0, fresh real-state proof, a fresh completed_stages row verified against public.completed_stages, exact rollback lines and five agent passes; fails on a missing stage file, unreadable JSON, an unknown completed_stages row id, a proof older than 30 minutes, missing verify exit 0, missing rollback line, fewer than five agents and any failed agent; runs the CLI against a mock RPC, mock Supabase and fake npm; and pins package, workflow and deploy.ts wiring."
+      "role": "Proves the deploy gate passes only with verify exit 0, fresh real-state proof, a fresh completed_stages row verified against public.completed_stages, exact rollback lines and five agent passes; fails on a missing stage file, unreadable JSON, an unknown completed_stages row id, a proof older than 30 minutes, a live row that differs from the JSON row in evidence, completed_at or id, a failed live read (missing Supabase env, HTTP refusal, invalid JSON) with the exact next step, missing verify exit 0, missing rollback line, fewer than five agents and any failed agent; runs the CLI against a mock RPC, mock Supabase and fake npm; and pins package, workflow, the Supabase env on every gate step and deploy.ts wiring."
     },
     {
       "path": "tests/deploy-roles.test.ts",
@@ -5131,7 +5131,7 @@
       "path": "tests/audit-m307-m309.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "One m310 audit guard pinning the 16 close-approach ladder thresholds and raw words in code and docs, the 0.0001 reset margin, the 97-account chain-1 watchlist, the three exact live m309 table comments, the m308 status report row for the m309 audit doc, the repo facts that cloud-brain reads chain_trade_intents and refuses writes, and that no source file writes the three m309 tables.",
+      "role": "One m310 audit guard pinning the 16 close-approach ladder thresholds and raw words in code and docs, the 0.0001 reset margin, the 97-account chain-1 watchlist, the three exact live m309 table comments, the m308 status report row for the m309 audit doc, the repo facts that cloud-brain reads chain_trade_intents and refuses writes, and that no source file writes the three m309 tables; and a second test that the m310 claim in OPEN-WORK.json is closed done with its proof.",
       "pins": [
         "src/close-approach.ts",
         "docs/CLOSE-APPROACH.md",

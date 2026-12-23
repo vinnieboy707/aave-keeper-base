@@ -36661,8 +36661,8 @@
     },
     {
       "path": "scripts/deploy-gate.ts",
-      "sha256": "3d0a7c809415c55c1da89a065a4513dac0531a072b6e0a226096b578806f3cc8",
-      "lines": 638,
+      "sha256": "cbc7f32f65248cb1a8ca85c8ef1a20310a42afcaf3c677b1ca28b37203fea923",
+      "lines": 655,
       "imports": [
         {
           "local": "spawn",

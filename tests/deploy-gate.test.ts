@@ -194,6 +194,8 @@ describe('deploy gate rules', () => {
 
 interface GateHarnessOptions {
   stageRows?: (id: string) => Record<string, unknown>[];
+  stageStatus?: number;
+  stageBody?: string;
 }
 
 async function createGateHarness(options: GateHarnessOptions = {}) {
@@ -205,6 +207,15 @@ async function createGateHarness(options: GateHarnessOptions = {}) {
       const filter = parsedUrl.searchParams.get('id') ?? '';
       const id = filter.startsWith('eq.') ? decodeURIComponent(filter.slice(3)) : '';
       response.setHeader('content-type', 'application/json');
+      if (options.stageStatus !== undefined && options.stageStatus !== 200) {
+        response.statusCode = options.stageStatus;
+        response.end(options.stageBody ?? '');
+        return;
+      }
+      if (options.stageBody !== undefined) {
+        response.end(options.stageBody);
+        return;
+      }
       response.end(JSON.stringify(options.stageRows?.(id) ?? []));
       return;
     }
@@ -375,6 +386,129 @@ describe('deploy gate CLI and wiring', () => {
       assert.equal(/deploy gate OK/.test(result.output), false, 'a stale proof must never pass');
     } finally {
       harness.cleanup();
+    }
+  });
+
+  it('refuses a live completed_stages row that does not match the local JSON row', async () => {
+    const local = freshStage();
+    const evidenceHarness = await createGateHarness({
+      stageRows: (id) => (id === String(local.id) ? [{ ...local, evidence: 'a different live evidence string' }] : []),
+    });
+    try {
+      const evidence = await evidenceHarness.runGate({
+        DEPLOY_GATE_STAGE_JSON: JSON.stringify(local),
+        DEPLOY_GATE_STAGE_FILE: join(evidenceHarness.dir, 'missing.json'),
+      });
+      assert.notEqual(evidence.status, 0, 'a live row with different evidence must fail the gate');
+      assert.match(
+        evidence.output,
+        /FAILED completed_stages id=999 .*evidence does not match the live public\.completed_stages row/,
+        evidence.output,
+      );
+      assert.match(evidence.output, /then rerun npm run deploy:gate/);
+      assert.equal(/deploy gate OK/.test(evidence.output), false, 'a mismatched live row must never pass');
+    } finally {
+      evidenceHarness.cleanup();
+    }
+    const completedHarness = await createGateHarness({
+      stageRows: (id) =>
+        id === String(local.id) ? [{ ...local, completed_at: new Date(Date.now() - 5 * 60 * 1000).toISOString() }] : [],
+    });
+    try {
+      const completed = await completedHarness.runGate({
+        DEPLOY_GATE_STAGE_JSON: JSON.stringify(local),
+        DEPLOY_GATE_STAGE_FILE: join(completedHarness.dir, 'missing.json'),
+      });
+      assert.notEqual(completed.status, 0, 'a live row with a different completed_at must fail the gate');
+      assert.match(completed.output, /completed_at does not match the live public\.completed_stages row/, completed.output);
+      assert.equal(/deploy gate OK/.test(completed.output), false, 'a mismatched completed_at must never pass');
+    } finally {
+      completedHarness.cleanup();
+    }
+    const idHarness = await createGateHarness({
+      stageRows: (id) => (id === String(local.id) ? [{ ...local, id: 1000 }] : []),
+    });
+    try {
+      const wrongId = await idHarness.runGate({
+        DEPLOY_GATE_STAGE_JSON: JSON.stringify(local),
+        DEPLOY_GATE_STAGE_FILE: join(idHarness.dir, 'missing.json'),
+      });
+      assert.notEqual(wrongId.status, 0, 'a live row with a different id must fail the gate');
+      assert.match(wrongId.output, /id 999 does not match the live row id 1000/, wrongId.output);
+      assert.equal(/deploy gate OK/.test(wrongId.output), false, 'a mismatched live row id must never pass');
+    } finally {
+      idHarness.cleanup();
+    }
+  });
+
+  it('refuses a failed live completed_stages read with the exact next step', async () => {
+    const local = freshStage();
+    const missingEnv = await createGateHarness({ stageRows: () => [] });
+    try {
+      const result = await missingEnv.runGate({
+        DEPLOY_GATE_STAGE_JSON: JSON.stringify(local),
+        DEPLOY_GATE_STAGE_FILE: join(missingEnv.dir, 'missing.json'),
+        SUPABASE_URL: undefined,
+        SUPABASE_SERVICE_KEY: undefined,
+        SUPABASE_SECRET_KEY: undefined,
+        SERVICE_ROLE_KEY: undefined,
+        SUPABASE_SERVICE_ROLE_KEY: undefined,
+        SUPABASE_KEY: undefined,
+      });
+      assert.notEqual(result.status, 0, 'a missing Supabase URL and key must fail the gate');
+      assert.match(result.output, /FAILED cannot verify completed_stages id=999: missing/, result.output);
+      assert.match(result.output, /then rerun npm run deploy:gate/, result.output);
+      assert.equal(/deploy gate OK/.test(result.output), false, 'missing credentials must never pass');
+    } finally {
+      missingEnv.cleanup();
+    }
+    const refused = await createGateHarness({ stageStatus: 503, stageBody: 'upstream error' });
+    try {
+      const result = await refused.runGate({
+        DEPLOY_GATE_STAGE_JSON: JSON.stringify(local),
+        DEPLOY_GATE_STAGE_FILE: join(refused.dir, 'missing.json'),
+      });
+      assert.notEqual(result.status, 0, 'an HTTP refusal from the live read must fail the gate');
+      assert.match(result.output, /public\.completed_stages read refused http 503/, result.output);
+      assert.match(result.output, /then rerun npm run deploy:gate/, result.output);
+      assert.equal(/deploy gate OK/.test(result.output), false, 'a refused live read must never pass');
+    } finally {
+      refused.cleanup();
+    }
+    const badJson = await createGateHarness({ stageBody: 'not-json' });
+    try {
+      const result = await badJson.runGate({
+        DEPLOY_GATE_STAGE_JSON: JSON.stringify(local),
+        DEPLOY_GATE_STAGE_FILE: join(badJson.dir, 'missing.json'),
+      });
+      assert.notEqual(result.status, 0, 'invalid JSON from the live read must fail the gate');
+      assert.match(result.output, /public\.completed_stages returned invalid JSON/, result.output);
+      assert.match(result.output, /then rerun npm run deploy:gate/, result.output);
+      assert.equal(/deploy gate OK/.test(result.output), false, 'invalid live JSON must never pass');
+    } finally {
+      badJson.cleanup();
+    }
+  });
+
+  it('passes the Supabase and stage env to every deploy step that runs the gate', () => {
+    const workflow = readFileSync('.github/workflows/deploy.yml', 'utf8');
+    const steps = workflow.split(/\n      - name: /).slice(1);
+    const gateSteps = steps.filter((step) => /npm run deploy:gate\b|deploy:contract -- --confirm/.test(step));
+    assert.ok(gateSteps.length >= 2, 'the workflow must run the gate step and the --confirm deploy step');
+    for (const step of gateSteps) {
+      const name = step.split('\n')[0] ?? 'unknown step';
+      assert.ok(
+        step.includes('SUPABASE_URL: ${{ secrets.SUPABASE_URL }}'),
+        `the workflow step "${name}" runs the gate and must pass SUPABASE_URL`,
+      );
+      assert.ok(
+        step.includes('SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}'),
+        `the workflow step "${name}" runs the gate and must pass SUPABASE_SERVICE_KEY`,
+      );
+      assert.ok(
+        step.includes('DEPLOY_GATE_STAGE_JSON: ${{ vars.DEPLOY_GATE_STAGE_JSON }}'),
+        `the workflow step "${name}" runs the gate and must pass DEPLOY_GATE_STAGE_JSON`,
+      );
     }
   });
 

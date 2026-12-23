@@ -3093,6 +3093,28 @@
       "proof": "2 rows closed with live proof: q07-engine-heartbeat rev 7, t07 rev 5, completed_stages 1541-1542; 26 open rows left with one unblocker each; counts done 1360, next 1, queued 25, total 1386, open 26 read 2026-12-23 03:26:34 PST"
     },
     {
+      "id": "m312-audit-c4139d0-aa441c1-and-475d445-deploy-ga",
+      "title": "m312 audit c4139d0 aa441c1 and 475d445 deploy gate",
+      "state": "done",
+      "opened": "2026-12-23T11:47:24Z",
+      "next": "None; m312 is complete.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T11:47:34Z",
+          "note": "freebuff: Claimed m312: audit c4139d0 (m307/m309 pin guard), aa441c1 (its OPEN-WORK claim) and 475d445 (deploy gate fail-closed work), fix real faults with red then green proofs, then run test, lint and verify."
+        },
+        {
+          "at": "2026-12-23T11:54:31Z",
+          "note": "freebuff: Audited c4139d0, aa441c1 and 475d445 and fixed four faults: added tests for the live completed_stages row mismatch, made every failed live Supabase read print the exact next step, passed SUPABASE env to the workflow Deploy step that spawns the gate, and closed the m310 claim with proof; four red then green proofs recorded."
+        }
+      ],
+      "estimateMin": 45,
+      "closed": "2026-12-23T11:54:31Z",
+      "proof": "Four red then green proofs in docs/TEST-RED-PROOFS.md (243 guard proofs): live-row mismatch red 03:39:35 PST exit 1 then green exit 0; failed-read next step red 03:39:49 PST exit 1 then green exit 0; workflow gate env red 03:40:05 PST exit 1 then green exit 0; m310 claim closed red 03:40:06 PST exit 1 then green exit 0; npm test 2503 pass 0 fail, lint exit 0, verify exit 0"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -3915,29 +3937,6 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-23T08:17:44Z",
         "expires": "2026-12-23T12:17:44Z"
-      }
-    },
-    {
-      "id": "m312-audit-c4139d0-aa441c1-and-475d445-deploy-ga",
-      "title": "m312 audit c4139d0 aa441c1 and 475d445 deploy gate",
-      "state": "open",
-      "opened": "2026-12-23T11:47:24Z",
-      "next": "Finish the audit fixes, prove each fault red then green, record the proofs, run test, lint and verify, then commit and push.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-23T11:47:34Z",
-          "note": "freebuff: Claimed m312: audit c4139d0 (m307/m309 pin guard), aa441c1 (its OPEN-WORK claim) and 475d445 (deploy gate fail-closed work), fix real faults with red then green proofs, then run test, lint and verify."
-        }
-      ],
-      "estimateMin": 45,
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-23T11:47:34Z",
-        "expires": "2026-12-23T15:47:35Z"
       }
     }
   ]

@@ -51,6 +51,8 @@ const STAGE_SUPABASE_KEY_NAMES = [
 const STAGE_READ_TIMEOUT_MS = 10_000;
 const STAGE_NEXT_STEP =
   'write one fresh public.completed_stages row as JSON to state/deploy-gate-stage.json (SQL: SELECT row_to_json(s) FROM public.completed_stages s WHERE id = <id>;), or set DEPLOY_GATE_STAGE_JSON to that row JSON, then rerun npm run deploy:gate. Never use an empty or guessed row.';
+const STAGE_READ_NEXT_STEP =
+  'check SUPABASE_URL and the Supabase key in the environment, ~/.config/aave-keeper/secrets.env or .env, then rerun npm run deploy:gate.';
 
 const postureEnv = { ...process.env };
 delete postureEnv.CHAIN_ID;
@@ -333,18 +335,24 @@ async function readLiveStageRow(id: string): Promise<LiveStageRead> {
       .join(' and ');
     return {
       ok: false,
-      message: `cannot verify completed_stages id=${id}: missing ${missing}; set it in the environment, ~/.config/aave-keeper/secrets.env, or .env`,
+      message: `cannot verify completed_stages id=${id}: missing ${missing}; set it in the environment, ~/.config/aave-keeper/secrets.env, or .env, then rerun npm run deploy:gate.`,
     };
   }
   let parsedUrl: URL;
   try {
     parsedUrl = new URL(rawUrl);
   } catch {
-    return { ok: false, message: 'cannot verify completed_stages row: SUPABASE_URL is not a URL; no value was printed and no read was made' };
+    return {
+      ok: false,
+      message: `cannot verify completed_stages row: SUPABASE_URL is not a URL; no value was printed and no read was made; ${STAGE_READ_NEXT_STEP}`,
+    };
   }
   const local = parsedUrl.protocol === 'http:' && (parsedUrl.hostname === '127.0.0.1' || parsedUrl.hostname === 'localhost');
   if (parsedUrl.protocol !== 'https:' && !local) {
-    return { ok: false, message: 'cannot verify completed_stages row: SUPABASE_URL must be https (http is allowed only for localhost tests)' };
+    return {
+      ok: false,
+      message: `cannot verify completed_stages row: SUPABASE_URL must be https (http is allowed only for localhost tests); ${STAGE_READ_NEXT_STEP}`,
+    };
   }
   const query = `completed_stages?select=id,stage,piece,repo,evidence,source,completed_at&id=eq.${encodeURIComponent(id)}`;
   let response: Response;
@@ -364,24 +372,30 @@ async function readLiveStageRow(id: string): Promise<LiveStageRead> {
   } catch (error) {
     return {
       ok: false,
-      message: `cannot verify completed_stages id=${id}: public.completed_stages read failed: ${redactKey(messageOf(error), key)}`,
+      message: `cannot verify completed_stages id=${id}: public.completed_stages read failed: ${redactKey(messageOf(error), key)}; ${STAGE_READ_NEXT_STEP}`,
     };
   }
   if (response.status < 200 || response.status >= 300) {
     const clipped = body.length > 300 ? `${body.slice(0, 300)}...` : body;
     return {
       ok: false,
-      message: `cannot verify completed_stages id=${id}: public.completed_stages read refused http ${String(response.status)}: ${redactKey(clipped, key).trim()}`,
+      message: `cannot verify completed_stages id=${id}: public.completed_stages read refused http ${String(response.status)}: ${redactKey(clipped, key).trim()}; ${STAGE_READ_NEXT_STEP}`,
     };
   }
   let parsed: unknown;
   try {
     parsed = JSON.parse(body) as unknown;
   } catch {
-    return { ok: false, message: `cannot verify completed_stages id=${id}: public.completed_stages returned invalid JSON` };
+    return {
+      ok: false,
+      message: `cannot verify completed_stages id=${id}: public.completed_stages returned invalid JSON; ${STAGE_READ_NEXT_STEP}`,
+    };
   }
   if (!Array.isArray(parsed)) {
-    return { ok: false, message: `cannot verify completed_stages id=${id}: public.completed_stages returned a non-array JSON value` };
+    return {
+      ok: false,
+      message: `cannot verify completed_stages id=${id}: public.completed_stages returned a non-array JSON value; ${STAGE_READ_NEXT_STEP}`,
+    };
   }
   if (parsed.length === 0) {
     return {
@@ -391,7 +405,10 @@ async function readLiveStageRow(id: string): Promise<LiveStageRead> {
   }
   const row = parsed[0];
   if (typeof row !== 'object' || row === null || Array.isArray(row)) {
-    return { ok: false, message: `cannot verify completed_stages id=${id}: public.completed_stages returned a non-object row` };
+    return {
+      ok: false,
+      message: `cannot verify completed_stages id=${id}: public.completed_stages returned a non-object row; ${STAGE_READ_NEXT_STEP}`,
+    };
   }
   return { ok: true, row: row as Record<string, unknown> };
 }

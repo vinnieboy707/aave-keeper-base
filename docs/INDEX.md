@@ -28,7 +28,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [FRONT-RUNNING.md](FRONT-RUNNING.md) | Normative | How to be first: the Arbitrum priority-fee bid and its five refusals, the 125 ms rounds, prepared calldata, and the measured latency with its phone finding |
 | [AUDIT-CLAIMS.md](AUDIT-CLAIMS.md) | Normative | The claim audit: every documented limit, refusal and count with its source, its action and the test that proves it, plus what could not be resolved |
 | [docs/AUDIT-RESOLUTION.md](AUDIT-RESOLUTION.md) | Normative | Every open finding from the canonical and five-properties audits with its status, the fix or owner needed, and the source line; AUDIT-CLAIMS.md has none left open |
-| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | 239 guard proofs: the break, the red test line, the restore and the green rerun |
+| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | 243 guard proofs: the break, the red test line, the restore and the green rerun |
 | [docs/UNIVERSAL-CONTRACT.md](UNIVERSAL-CONTRACT.md) | Normative | The one universal `contracts/FlashLiquidator.sol`: what merged, why `UniversalCallbacks` is a constructor-deployed delegatecall module (EIP-170), the contract and contract-like file inventory with sizes and live state, per-chain settings, the built UNI-06 V4 liquidation leg and the NOT NEEDED COM-05 Comet proof, and what Solana would need as its own program |
 | [docs/UNIVERSAL-DEPLOY-PLAN.md](UNIVERSAL-DEPLOY-PLAN.md) | Normative | The prepare-only deploy plan for the universal contract on chains 1, 8453 and 42161: constructor arguments, ordered owner setup (`configureUniversal`, `setMaxGasPrice`, `setMaxLoan`, swap targets, pools, the 16 built paths, `setOperator`), explorer verification and the readiness re-run; no deploy was sent |
 | [SYSTEM-MAP.md](SYSTEM-MAP.md) | Normative | Every subsystem, measured profit indicator, policy field, verified address and refusal in one map |
@@ -190,7 +190,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | `STOP` (file) | Kill switch checked by the keeper | Delete only after the incident is understood |
 Ship copies of `logs/` off the host. The chain proves tampering inside a file; it
 cannot prove the file still exists.
-| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | 239 guard proofs: the break, the red test line, the restore and the green rerun |
+| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | 243 guard proofs: the break, the red test line, the restore and the green rerun |
 | [PROVIDER-AUDIT.md](PROVIDER-AUDIT.md) | Normative | The eleven flash-loan families in `RouteExecutor`: on Base or not, fee, repayment timing, callback auth, and every risk with severity |
 | [docs/AGENT-BOARDS.md](AGENT-BOARDS.md) | Normative | Tiered agent boards: one linked store, the three overseer roles, Tier 2 approval with a written reason, main VP refusal closure, command list and gate failures |
 | [docs/ERROR-LADDERS.md](ERROR-LADDERS.md) | Normative | One error path to `public.error_log` (fallback `public.cell_log`), Solomon fix lessons and board posts, the relay `GET /errors` route, the four severity ladders from info to Solomon review ending in `shared_lessons` and `known_issues`, and the error-ladder gate |

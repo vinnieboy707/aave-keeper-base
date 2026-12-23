@@ -109,6 +109,9 @@ jobs:
           OPERATOR_ADDRESS: ${{ vars.OPERATOR_ADDRESS }}
           CHAIN_ID: ${{ vars.CHAIN_ID || '1' }}
           RPC_URL: ${{ secrets.RPC_URL || 'https://ethereum-rpc.publicnode.com' }}
+          DEPLOY_GATE_STAGE_JSON: ${{ vars.DEPLOY_GATE_STAGE_JSON }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: |
           set -o pipefail
           npm run deploy:contract -- --confirm | tee deploy.log

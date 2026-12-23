@@ -142,3 +142,21 @@ test('the close-approach ladder and the three m309 table comments stay pinned to
   }
   assert.deepEqual(writers, [], 'no source file may write the three m309 tables; the comments say ad-hoc SQL only');
 });
+
+test('the m310 claim in OPEN-WORK.json is closed with its proof', () => {
+  const openWork = JSON.parse(read('OPEN-WORK.json')) as {
+    items?: Array<{ id?: string; state?: string; proof?: string; claim?: unknown; closed?: string }>;
+  };
+  const m310 = (openWork.items ?? []).find((item) => item.id === 'm310-audit-m307-close-approach-and-m309-table-co');
+  assert.ok(m310 !== undefined, 'OPEN-WORK.json must keep the m310 item');
+  assert.equal(m310.state, 'done', 'the m310 claim must be closed done after c4139d0');
+  assert.ok(
+    typeof m310.proof === 'string' && m310.proof.trim() !== '',
+    'the closed m310 item must carry its proof',
+  );
+  assert.equal(m310.claim, undefined, 'the closed m310 item must not stay claimed');
+  assert.ok(
+    typeof m310.closed === 'string' && m310.closed.trim() !== '',
+    'the closed m310 item must carry its closed time',
+  );
+});
