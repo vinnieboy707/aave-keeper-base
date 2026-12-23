@@ -2846,6 +2846,39 @@
       "proof": "Red before fix: tests/allow-paths.test.ts exit 1 expected exit 1, got 0; clean-path mutation red exit 1 expected exit 0, got 1; focused file green exit 0 (28 pass); verify exit 0"
     },
     {
+      "id": "m307-finish-mainnet-writes-a-refusal-audit-row-f",
+      "title": "m307: finish-mainnet writes a refusal audit row for every non-zero result",
+      "state": "done",
+      "opened": "2026-12-23T02:34:12Z",
+      "next": "None; m307 is complete and pushed at 73a78f9.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T02:34:19Z",
+          "note": "freebuff: Claimed m307 to make finish-mainnet write one refusal audit row for every non-zero result (early argument and env refusals plus every returned fail)"
+        },
+        {
+          "at": "2026-12-23T02:35:38Z",
+          "note": "freebuff: Added the m307 red test: env refusal, unknown argument and returned fail each must write one hash-chained finish-mainnet refusal audit row; routed test audit logs to temp files"
+        },
+        {
+          "at": "2026-12-23T02:38:32Z",
+          "note": "freebuff: Made scripts/finish-mainnet.ts write one refusal audit row for the unknown argument, the env refusal, every returned fail (last finish line) and thrown refusals, and print loudly if the audit write fails"
+        },
+        {
+          "at": "2026-12-23T02:54:25Z",
+          "note": "freebuff: Recorded m307 docs and proof: CHANGELOG and docs/CHANGELOG entries, TEST-RED-PROOFS row and 227 count, INDEX count, m244b residual marked closed, stats unit declared 2362, api-map resynced"
+        },
+        {
+          "at": "2026-12-23T02:54:34Z",
+          "note": "freebuff: Closed m307 with proof after the final tree verified"
+        }
+      ],
+      "closed": "2026-12-23T02:54:34Z",
+      "proof": "Commit d29c59a fixes scripts/finish-mainnet.ts; new test in tests/finish-mainnet.test.ts red exit 1 before the fix (AssertionError: an env refusal must write one refusal audit row) and green exit 0 after (focused 1 pass; finish-mainnet + hidden-prompt-refusal 47 pass 0 fail); npm run verify unit 2442 pass 0 fail 0 skipped, relay 15 pass, contracts 16 pass, brain 135 pass, all steps through check:chains OK; docs and synced maps committed in 73a78f9; no key, no send, no money moved."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -3646,40 +3679,6 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-22T15:17:03Z",
         "expires": "2026-12-22T19:17:03Z"
-      }
-    },
-    {
-      "id": "m307-finish-mainnet-writes-a-refusal-audit-row-f",
-      "title": "m307: finish-mainnet writes a refusal audit row for every non-zero result",
-      "state": "open",
-      "opened": "2026-12-23T02:34:12Z",
-      "next": "Close m307 with proof and release",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-23T02:34:19Z",
-          "note": "freebuff: Claimed m307 to make finish-mainnet write one refusal audit row for every non-zero result (early argument and env refusals plus every returned fail)"
-        },
-        {
-          "at": "2026-12-23T02:35:38Z",
-          "note": "freebuff: Added the m307 red test: env refusal, unknown argument and returned fail each must write one hash-chained finish-mainnet refusal audit row; routed test audit logs to temp files"
-        },
-        {
-          "at": "2026-12-23T02:38:32Z",
-          "note": "freebuff: Made scripts/finish-mainnet.ts write one refusal audit row for the unknown argument, the env refusal, every returned fail (last finish line) and thrown refusals, and print loudly if the audit write fails"
-        },
-        {
-          "at": "2026-12-23T02:54:25Z",
-          "note": "freebuff: Recorded m307 docs and proof: CHANGELOG and docs/CHANGELOG entries, TEST-RED-PROOFS row and 227 count, INDEX count, m244b residual marked closed, stats unit declared 2362, api-map resynced"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-23T02:54:25Z",
-        "expires": "2026-12-23T06:54:25Z"
       }
     }
   ]
