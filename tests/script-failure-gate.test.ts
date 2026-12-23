@@ -60,6 +60,7 @@ const SAFE_SCRIPTS: ReadonlyArray<readonly [string, readonly string[]]> = [
 
 /** Every other script in scripts/, with the reason it is not run in a test. */
 const SKIPPED: Readonly<Record<string, string>> = {
+  'aave-history-scan.ts': 'needs Etherscan V2 and Tenderly network reads and writes the scan checkpoint and manifest',
   'activate.ts': 'runs live activation steps, prompts a person and writes activation state',
   'agent-board.mjs': 'writes the agent board store',
   'allow-paths.ts': 'owner send path: network reads and a key path; exits 1 loudly on a path failure (m306)',

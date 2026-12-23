@@ -241,7 +241,7 @@ test('the stats gate passes on this repository', () => {
   assert.equal(status, 0, output);
   assert.match(output, /stats OK: 5 rules, 0 failed/);
   assert.match(output, /PASS criticality: criticality\.json declares the same unit count as data\/stats\.json/);
-  assert.match(output, /PASS figures: 12 figure\(s\)/);
+  assert.match(output, /PASS figures: 14 figure\(s\)/);
   assert.match(output, /PASS tests: unit \d+==\d+ declared, \d+==\d+ files/);
   assert.match(output, /brain \d+==\d+ declared, \d+==\d+ files/);
   assert.match(output, /relay \d+==\d+ declared, \d+==\d+ files/);

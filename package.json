@@ -97,6 +97,7 @@
     "focus:reliquidation": "tsx scripts/reliquidation-focus.ts",
     "competition:mainnet": "node scripts/competition.mjs",
     "history:indicators": "node scripts/history-indicators.mjs",
+    "history:scan": "node --import tsx scripts/aave-history-scan.ts",
     "winning:scan": "node scripts/winning-contracts-scan.mjs",
     "deploy:gate": "tsx scripts/deploy-gate.ts",
     "debt-loop": "tsx scripts/debt-loop.ts",

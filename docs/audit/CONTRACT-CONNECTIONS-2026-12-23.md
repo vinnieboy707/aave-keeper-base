@@ -261,6 +261,7 @@ new audit doc is added without a row in this table.
 
 | Audit doc | Status under m308 |
 | --- | --- |
+| `docs/audit/aave-history-scan-2026-12-23.md` | Full-history Borrow-log scan record: 209 chunks, 100% coverage, 955,442 Borrow logs, 91,750 borrowers, 8 second-host retries, 0 failed chunks; red/green guards for failed-zero and resume skip/repeat; scanned for open rows (none); no code change needed |
 | `docs/audit/CLOSURE-2026-12-21.md` | Closure record; open items tracked in AUDIT-RESOLUTION and guarded here |
 | `docs/audit/CODEBASE-INVENTORY-2026-12-21.md` | Dated record; scanned for open rows (none); no code change needed |
 | `docs/audit/UNGUARDED-FAULTS-2026-12-22.md` | 5 open rows fixed/guarded in this task; 2 closed rows stay guarded (section 3 test) |

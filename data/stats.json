@@ -123,14 +123,34 @@
       "source": "data/arbitrage-quotes-2026-12-21.json#arbitrum.pancakeV3ToUniswapV3.netUsd",
       "read": "arb1.arbitrum.io, read 2026-12-21 19:35 PST",
       "bound": "point-in-time live quote net after swap fees, flash fee, gas, slippage and zero L1 fee; does not clear the gas + $0.01 USD floor; not a bound"
+    },
+    {
+      "id": "aave-history-scan-borrow-logs",
+      "value": 955442,
+      "unit": "Borrow logs",
+      "n": "209 chunks, 209 done, 0 failed chunks, 8 chunks retried on the second host, 8 failed host attempts",
+      "window": "blocks 16,291,127 to 26,695,631 (10,404,505 blocks); chunk reads 2026-12-23 13:01:33 to 13:17:38 PST",
+      "source": "data/discovery/aave-history-scan-2026-12-23.json#counts.borrowLogs",
+      "read": "etherscan-v2 (97 chunks) and tenderly-rpc (112 chunks), pinned head block 26,695,631 read 2026-12-23 13:01:23 PST",
+      "bound": "point-in-time count of Pool Borrow events at the pinned head; excludes Supply, Repay and liquidation events"
+    },
+    {
+      "id": "aave-history-scan-unique-borrowers",
+      "value": 91750,
+      "unit": "unique borrowers",
+      "n": "209 chunks, borrower set SHA-256 0x2303e8c056ff0e9abcac345f945bb98bad922f126a26cb8ca72374ed350ab388",
+      "window": "blocks 16,291,127 to 26,695,631 (10,404,505 blocks); chunk reads 2026-12-23 13:01:33 to 13:17:38 PST",
+      "source": "data/discovery/aave-history-scan-2026-12-23.json#counts.uniqueBorrowers",
+      "read": "etherscan-v2 (97 chunks) and tenderly-rpc (112 chunks), pinned head block 26,695,631 read 2026-12-23 13:01:23 PST",
+      "bound": "point-in-time unique indexed onBehalfOf addresses in Pool Borrow logs at the pinned head; no account state read, so not a count of addresses that still owe"
     }
   ],
   "tests": {
     "unit": {
       "dir": "tests",
-      "files": 223,
-      "declared": 2537,
-      "source": "node --import tsx --test tests/*.test.ts (real run after merge: 2537 pass, 0 fail, 0 cancelled, 0 skipped; check-stats counts the same 2537 registered tests with node:test stubbed)"
+      "files": 224,
+      "declared": 2544,
+      "source": "node --import tsx --test tests/*.test.ts (real run after rebase 2026-12-23 13:44:06-13:46:46 PST: 2544 tests, 310 suites, 2544 pass, 0 fail, 0 cancelled, 0 skipped, 0 todo; check-stats counts the same 2544 registered tests with node:test stubbed)"
     },
     "brain": {
       "dir": "cloud-brain/test",

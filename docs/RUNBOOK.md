@@ -332,7 +332,7 @@ has the m166 shield and m164 preflight proofs. The Cloud Brain audit records are
 [docs/audit/m161-phone-steps-and-cloud-brain-verify-2026-12-19.md](audit/m161-phone-steps-and-cloud-brain-verify-2026-12-19.md).
 
 
-Scripts added after this runbook was locked, all listed in `package.json`: `npm run check:chains`, `npm run crossing:eta`, `npm run crossing:watch`, `npm run focus:reliquidation`, `npm run history:indicators`, `npm run lint:eslint`, `npm run oneinch:check`, `npm run price:shock`, `npm run secrets:import:all`, `npm run universal:deploy`, `npm run watch:near`, `npm run watch:near:alerts` and `npm run winning:scan`.
+Scripts added after this runbook was locked, all listed in `package.json`: `npm run check:chains`, `npm run crossing:eta`, `npm run crossing:watch`, `npm run focus:reliquidation`, `npm run history:indicators`, `npm run history:scan`, `npm run lint:eslint`, `npm run oneinch:check`, `npm run price:shock`, `npm run secrets:import:all`, `npm run universal:deploy`, `npm run watch:near`, `npm run watch:near:alerts` and `npm run winning:scan`.
 
 ## First-send rehearsal (local mainnet fork)
 

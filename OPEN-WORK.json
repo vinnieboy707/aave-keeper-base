@@ -4229,24 +4229,23 @@
     {
       "id": "m322-finish-the-cut-off-mainnet-aave-history-sca",
       "title": "m322 finish the cut-off mainnet Aave history scan with resumable checkpoints",
-      "state": "open",
+      "state": "done",
       "opened": "2026-12-23T20:45:09Z",
-      "next": "Build the resumable Borrow-log scan module, script and tests, then run it to the pinned head.",
+      "next": "None",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-23T20:45:12Z",
           "note": "freebuff: Claimed m322 to finish the full mainnet Aave history scan with resumable chunk checkpoints."
+        },
+        {
+          "at": "2026-12-23T21:40:34Z",
+          "note": "freebuff: Built the resumable full-history mainnet Aave Borrow scan (module, runner, 7 tests) and ran it to completion: 209/209 chunks, blocks 16291127..26695631 (10,404,505, 100.0000%), 955,442 Borrow logs, 91,750 unique borrowers, hosts etherscan-v2 97 / tenderly-rpc 112, 8 second-host retries after Etherscan page-11 FAILED, 0 failed chunks; resume rerun 209/209 done, 0 pending in 1.3 s; red/green guards for failed-zero and resume skip/repeat."
         }
       ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-23T20:45:12Z",
-        "expires": "2026-12-24T00:45:12Z"
-      }
+      "closed": "2026-12-23T21:40:34Z",
+      "proof": "m322 complete: 209/209 chunks, 100.0000% coverage, 0 failed chunks; manifest data/discovery/aave-history-scan-2026-12-23.json; audit docs/audit/aave-history-scan-2026-12-23.md; no m296 spec existed in docs."
     }
   ]
 }

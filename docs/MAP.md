@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 224 |
-| Exported functions | 834 |
-| Calls mapped | 3811 |
-| Tested by a call | 833 |
+| Modules | 226 |
+| Exported functions | 846 |
+| Calls mapped | 3895 |
+| Tested by a call | 845 |
 | Untested | 1 |
 
 ## What the map records
@@ -32,6 +32,23 @@
 | `seal` | a mapped file changed and the map was not regenerated |
 | `config` | `policy.json`, `criticality.json`, `controls.json` or `strictness.json` lost its shape |
 | `untested` | a function with no test call is not in the declared ledger |
+
+## `src/aave-history-scan.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `formatPacificTime` | 124 | `date: Date` | string (partial) | none | `find`, `formatToParts`, `get`, `getTime`, `isNaN` | yes |
+| `planHistoryScan` | 140 | `input: { fromBlock: number; toBlock: number; chunkBlocks: number }` | HistoryScanPlan · keys: `chunkBlocks`, `chunkCount`, `chunks`, `fromBlock`, `toBlock` | none | `String`, `isWholeNumber`, `min`, `push` | yes |
+| `borrowersFromLogs` | 165 | `pool: string`, `topic: string`, `range: { fromBlock: number; toBlock: number }`, `logs: unknown` | string[] (partial) | none | `BigInt`, `Number`, `add`, `entries`, `isArray`, `isInteger`, `isObject`, `slice`, `sort`, `test`, `toLowerCase` | yes |
+| `digestBorrowers` | 207 | `addresses: readonly string[]` | string (partial) | none | `createHash`, `digest`, `join`, `map`, `sort`, `toLowerCase`, `update` | yes |
+| `recordChunkDone` | 213 | `range: ChunkRange`, `host: string`, `logs: readonly unknown[]`, `at: Date`, `attempts: readonly ChunkAttempt[]` (optional) | { record: ChunkDone; borrowers: string[] } · keys: `borrowers`, `record` | none | `borrowersFromLogs`, `digestBorrowers`, `formatPacificTime`, `map`, `toISOString`, `trim` | yes |
+| `recordChunkFailed` | 239 | `range: ChunkRange`, `attempts: readonly ChunkAttempt[]`, `error: string`, `at: Date` | ChunkFailed · keys: `attempts`, `borrowerCount`, `borrowerDigest`, `error`, `fromBlock`, `host`, `index`, `logCount`, `readAtPt`, `readAtUtc`, `status`, `toBlock` | none | `formatPacificTime`, `map`, `toISOString`, `trim` | yes |
+| `hostOrderForChunk` | 264 | `range: ChunkRange`, `hosts: readonly string[]` | string[] (partial) | none | `slice` | yes |
+| `validateCheckpoint` | 409 | `plan: HistoryScanPlan`, `records: readonly unknown[]` | ChunkRecord[] (partial) | none | `String`, `add`, `get`, `has`, `inspectChunkRecord`, `isArray`, `isObject`, `isWholeNumber`, `join`, `keys`, `push`, `set`, `sort` | yes |
+| `pendingChunkRanges` | 457 | `plan: HistoryScanPlan`, `records: readonly unknown[]` | ChunkRange[] (partial) | none | `add`, `filter`, `has`, `validateCheckpoint` | yes |
+| `validateCompletedCheckpoint` | 467 | `plan: HistoryScanPlan`, `records: readonly unknown[]` | ChunkDone[] (partial) | none | `join`, `map`, `push`, `slice`, `validateCheckpoint` | yes |
+| `scanPendingChunk` | 496 | `options: ScanChunkOptions` | Promise<ChunkScanResult> · keys: `borrowers`, `record` | none | `String`, `fetchChunk`, `formatPacificTime`, `hostOrderForChunk`, `join`, `map`, `now`, `onAttemptFailed`, `push`, `recordChunkDone`, `recordChunkFailed`, `toISOString`, `trim` | yes |
+| `runHistoryScan` | 532 | `options: HistoryScanRunOptions` | Promise<HistoryScanRunResult> (partial) · keys: `borrowersByChunk`, `chunks`, `failed`, `fetched` | none | `String`, `get`, `isWholeNumber`, `onRecord`, `pendingChunkRanges`, `push`, `scanPendingChunk`, `set`, `slice`, `snapshot`, `validateCheckpoint` | yes |
 
 ## `src/access.ts`
 
