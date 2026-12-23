@@ -3938,6 +3938,28 @@
         "at": "2026-12-23T08:17:44Z",
         "expires": "2026-12-23T12:17:44Z"
       }
+    },
+    {
+      "id": "measure-cbbtc-weth-1-pool-round-trip-at-a-fresh-",
+      "title": "Measure cbBTC/WETH 1% pool round trip at a fresh block",
+      "state": "open",
+      "opened": "2026-12-23T11:55:57Z",
+      "next": "Commit live measurement docs and provenance, run lint, test and verify",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T11:56:02Z",
+          "note": "freebuff: Claimed the cbBTC/WETH 1% round-trip measurement task"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-23T11:56:02Z",
+        "expires": "2026-12-23T15:56:02Z"
+      }
     }
   ]
 }

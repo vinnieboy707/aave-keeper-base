@@ -173,6 +173,16 @@ with the revert reason and both hosts named when the second try also reverts.
 - No row showed net above its floor.
 - The 2 FAILED rows are the two directions of `ethereum:cbBTC/WETH 0.05%-1%` at block `26686272`. Each reason names both hosts and the revert reason: `Details: execution reverted: Unexpected error`.
 
+### Fresh cbBTC/WETH 1% round-trip recheck (2026-12-23)
+
+Read-only, no sign, no send, no key. Source: `data/ethereum-venue-fees-2026-12-21.json` `round_trip_recheck` and `docs/audit/floor-and-fee-fixes-2026-12-21.md`.
+
+- Read 1: `mainnet.gateway.tenderly.co`, block `26692909` (`0x1062cb5720c32fc61d207b55cac9ef28c2bd04edafcd0e94ddf57be346691f13`), block time `2026-12-23 03:51:35 PST`, read `2026-12-23 03:51:46 PST`.
+- Read 2 (second host): `eth-mainnet.public.blastapi.io`, block `26692913` (`0xc6a228c5f757e9b1e664014a6c8df191df91c63f4459772a4512c0cdacffd0cc`), block time `2026-12-23 03:52:23 PST`, read `2026-12-23 03:52:28 PST`. A retry on `rpc.flashbots.net` returned HTTP 403 `rpc method is not whitelisted` for `eth_call`.
+- Pool `0xce1790BB9f2327525d5e99B2C2b92EB5a486c6f8` at both blocks: `liquidity()` = `0`, `fee()` = `10000`, `slot0` sqrtPriceX96 `138013138542954309105306`, tick `-265224`, cbBTC balance `1` raw unit, WETH balance `2` wei. Aave oracle cbBTC `$47,181.59907804`, WETH `$1,516.11946971`; Aave V3 flash premium `5` bps; gas price `104,361,821` wei (read 1) and `102,025,522` wei (read 2).
+- Size `$100` = `211,947` raw cbBTC = `0.00211947` cbBTC = `$99.99998379793344`. Quote `quoteExactInputSingle` cbBTC → WETH on the 1% pool: **FAILED**, revert `Unexpected error`, on both hosts. No leg 2 and no gas estimate exist.
+- **Net: FAILED (no executable quote); not above zero.** The route cannot pay today because the pool has zero active liquidity. Fee-only upper bound with zero price impact and zero gas: two 1% pool fees = `$0.9999998379793344` + `$0.9899998395995411`, flash fee 5 bps = `$0.04999999189896672`, net before gas = `-$2.039999669477846`; the gap to zero is at least `$2.04` plus gas.
+
 ## 8. Not covered
 
 - No live run is stored in tests. A live Solana `npm run eyes:scan` needs

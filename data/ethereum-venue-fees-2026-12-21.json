@@ -214,6 +214,87 @@
     "codeBytes": 22142,
     "meaning": "The first read at block 26680818 and this second read at block 26681474 on a different host both return liquidity 0. The pool exists, its fee() is 10000, and slot0 is initialized, but it has zero active liquidity and only dust balances (1 raw cbBTC unit, 2 wei WETH). A swap through this allowed path reverts or returns no output, so cbBTC/WETH 1% is unusable at both blocks. The allowed path was not removed here; flag it before routing through it."
   },
+  "round_trip_recheck": {
+    "date": "2026-12-23",
+    "pair": "cbBTC/WETH 1%",
+    "pool": "0xce1790BB9f2327525d5e99B2C2b92EB5a486c6f8",
+    "size_usd": 100,
+    "amount_in_raw": "211947",
+    "amount_in_cbbtc": "0.00211947",
+    "amount_in_usd": 99.99998379793344,
+    "oracle_cbBTC_usd": 47181.59907804,
+    "oracle_WETH_usd": 1516.11946971,
+    "flash_premium_bps": 5,
+    "fee_tier_bps": 10000,
+    "quote_status": "FAILED",
+    "quote_error": "The contract function \"quoteExactInputSingle\" reverted with the following reason: Unexpected error",
+    "leg1_amount_out": null,
+    "leg2_amount_out": null,
+    "leg1_gas_estimate": null,
+    "leg2_gas_estimate": null,
+    "gas_used_measured": false,
+    "net_usd": null,
+    "net_status": "FAILED",
+    "above_zero": false,
+    "gap_to_zero_usd": null,
+    "best_case_fee_only_gap_usd": 2.039999669477846,
+    "best_case_note": "Zero price impact and zero gas upper bound: two 1% pool fees plus the 5 bps flash fee give net -2.04 USD; the real quote reverts because liquidity is 0, so no measured net exists.",
+    "reads": [
+      {
+        "host": "mainnet.gateway.tenderly.co",
+        "block": 26692909,
+        "block_hash": "0x1062cb5720c32fc61d207b55cac9ef28c2bd04edafcd0e94ddf57be346691f13",
+        "block_time_utc": "2026-12-23T11:51:35.000Z",
+        "block_time_pt": "2026-12-23 03:51:35 PST",
+        "read_utc": "2026-12-23T11:51:46.659Z",
+        "read_pt": "2026-12-23 03:51:46 PST",
+        "liquidity": "0",
+        "fee": 10000,
+        "slot0_sqrtPriceX96": "138013138542954309105306",
+        "slot0_tick": -265224,
+        "cbBTC_balance_raw": "1",
+        "WETH_balance_raw": "2",
+        "gas_price_wei": "104361821",
+        "quote_status": "FAILED",
+        "quote_error": "The contract function \"quoteExactInputSingle\" reverted with the following reason: Unexpected error"
+      },
+      {
+        "host": "eth-mainnet.public.blastapi.io",
+        "block": 26692913,
+        "block_hash": "0xc6a228c5f757e9b1e664014a6c8df191df91c63f4459772a4512c0cdacffd0cc",
+        "block_time_utc": "2026-12-23T11:52:23.000Z",
+        "block_time_pt": "2026-12-23 03:52:23 PST",
+        "read_utc": "2026-12-23T11:52:28.236Z",
+        "read_pt": "2026-12-23 03:52:28 PST",
+        "liquidity": "0",
+        "fee": 10000,
+        "slot0_sqrtPriceX96": "138013138542954309105306",
+        "slot0_tick": -265224,
+        "cbBTC_balance_raw": "1",
+        "WETH_balance_raw": "2",
+        "gas_price_wei": "102025522",
+        "quote_status": "FAILED",
+        "quote_error": "The contract function \"quoteExactInputSingle\" reverted with the following reason: Unexpected error"
+      }
+    ],
+    "failed_hosts": [
+      {
+        "host": "rpc.flashbots.net",
+        "error": "HTTP 403: rpc method is not whitelisted (eth_call not available)"
+      }
+    ],
+    "arithmetic": {
+      "pool_fee_bps_each_leg": 10000,
+      "leg1_pool_fee_usd_zero_impact": 0.9999998379793344,
+      "leg1_output_after_1pct_usd_zero_impact": 98.99998395995411,
+      "leg2_pool_fee_usd_zero_impact": 0.9899998395995411,
+      "round_trip_output_after_pool_fees_usd": 98.00998412035456,
+      "round_trip_gap_after_pool_fees_usd": -1.9899996775788793,
+      "flash_fee_usd": 0.04999999189896672,
+      "net_before_gas_usd_zero_impact": -2.039999669477846,
+      "gas_usd": null
+    }
+  },
   "dropped_hops": [
     {
       "hop": {

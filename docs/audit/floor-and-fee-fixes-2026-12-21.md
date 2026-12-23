@@ -61,3 +61,16 @@ Task m248 closes the four items that were still open at the end of m245b. Base c
 - U4 Base has no separate Base deployment measurement. It cites the shared owner-approved 0.005 ETH floor of 2026-12-13 and the chain-1 measurement at block 26,623,749; it is not a Base-specific gas read.
 - U5 Arbitrum deploy floor remains an explicit placeholder until the universal contract deploys on Arbitrum; re-measure and replace after deploy.
 - U9 recorded one allowed Ethereum pool (cbBTC/WETH 1%, `0xce1790BB9f2327525d5e99B2C2b92EB5a486c6f8`) with `liquidity: 0` at block 26,680,818. Closed in m248: the fresh second read at block 26,681,474 on `eth.drpc.org` (2026-12-21 13:33:20 PST) also returns 0, with dust balances. The pool has zero active liquidity and the allowed path is unusable at both reads; no allowed path was removed.
+
+## Fresh cbBTC/WETH 1% round-trip measurement (2026-12-23)
+
+Read-only, no sign, no send, no key. The size is $100 notional, which a small funded wallet could trade: 211,947 raw cbBTC = 0.00211947 cbBTC at the live Aave oracle price $47,181.59907804 = $99.99998379793344. Stored source: `data/ethereum-venue-fees-2026-12-21.json` `round_trip_recheck`; provenance entry: `data/address-provenance.json` `measurements`.
+
+| Read | Host | Block | Block hash | Block time (PT) | Read time (PT) | liquidity() | fee() | cbBTC balance (raw) | WETH balance (raw) | gas price (wei) | Quote |
+| --- | --- | ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | `mainnet.gateway.tenderly.co` | 26,692,909 | `0x1062cb…691f13` | 2026-12-23 03:51:35 PST | 2026-12-23 03:51:46 PST | 0 | 10000 | 1 | 2 | 104,361,821 | **FAILED**: `quoteExactInputSingle` reverted, `Unexpected error` |
+| 2 | `eth-mainnet.public.blastapi.io` | 26,692,913 | `0xc6a228…ffd0cc` | 2026-12-23 03:52:23 PST | 2026-12-23 03:52:28 PST | 0 | 10000 | 1 | 2 | 102,025,522 | **FAILED**: `quoteExactInputSingle` reverted, `Unexpected error` |
+
+A first retry on `rpc.flashbots.net` returned HTTP 403 `rpc method is not whitelisted` for `eth_call`, so it is recorded as a failed host, not a zero. Both working hosts read the same pool state at fresh blocks: `slot0` sqrtPriceX96 `138013138542954309105306`, tick `-265224`, Aave oracle cbBTC `$47,181.59907804`, WETH `$1,516.11946971`, Aave V3 `FLASHLOAN_PREMIUM_TOTAL()` 5 bps. The pool holds 1 raw cbBTC unit (0.00000001 cbBTC) and 2 wei WETH, so it has zero active liquidity. The quote is `FAILED` and is never reported as zero output or "no quote".
+
+**Net:** **FAILED (no executable quote).** Net is not above zero. The route cannot pay today: a swap through this pool reverts on both hosts, so there is no measured dollar gap to zero. As an upper-bound check only, at oracle mid with zero price impact and zero gas: leg 1 pool fee = 1% × $99.99998379793344 = $0.9999998379793344; leg 1 output = $98.99998395995411; leg 2 pool fee = 1% × $98.99998395995411 = $0.9899998395995411; leg 2 output = $98.00998412035456; round-trip output minus input = −$1.9899996775788793; flash loan fee = 5 bps × $99.99998379793344 = $0.04999999189896672; net before gas = −$2.039999669477846. Gas is unmeasured because the failed quote returned no `gasEstimate`; any positive gas makes the gap larger. So the best possible gap to zero is at least $2.04, and the measured route is FAILED because the pool has zero active liquidity.

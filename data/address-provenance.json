@@ -2,6 +2,23 @@
   "version": 1,
   "what": "Committed address provenance for npm run check:stats. Every 0x+40-hex address found in docs/, data/, README.md or AGENTS.md must appear here with a chain read, or in known_non_wallet with a reason. A chain read is a real eth_getCode call at the named pinned block. addresses maps address -> [chain_id, kind, code_bytes, what]. code_bytes is the byte length of eth_getCode at the pinned block (0 means no code). known_non_wallet marks addresses that are not a project wallet or contract. The gate fails when a new address has no chain read and no known_non_wallet mark.",
   "scope": ["docs/","data/","README.md","AGENTS.md"],
+  "measurements": [
+    {
+      "id": "ethereum-cbbtc-weth-1pct-roundtrip-2026-12-23",
+      "what": "Fresh read-only $100 round-trip recheck of the cbBTC/WETH 1% pool 0xce1790bb9f2327525d5e99b2c2b92eb5a486c6f8",
+      "source_doc": "docs/audit/floor-and-fee-fixes-2026-12-21.md",
+      "source_data": "data/ethereum-venue-fees-2026-12-21.json#round_trip_recheck",
+      "status": "FAILED",
+      "net_usd": null,
+      "above_zero": false,
+      "gap_to_zero_usd": null,
+      "best_case_fee_only_gap_usd": 2.039999669477846,
+      "reads": [
+        {"host": "mainnet.gateway.tenderly.co", "block": 26692909, "block_hash": "0x1062cb5720c32fc61d207b55cac9ef28c2bd04edafcd0e94ddf57be346691f13", "read_pt": "2026-12-23 03:51:46 PST", "read_utc": "2026-12-23T11:51:46.659Z", "liquidity": "0", "fee": 10000, "quote": "FAILED"},
+        {"host": "eth-mainnet.public.blastapi.io", "block": 26692913, "block_hash": "0xc6a228c5f757e9b1e664014a6c8df191df91c63f4459772a4512c0cdacffd0cc", "read_pt": "2026-12-23 03:52:28 PST", "read_utc": "2026-12-23T11:52:28.236Z", "liquidity": "0", "fee": 10000, "quote": "FAILED"}
+      ]
+    }
+  ],
   "taken_at": "2026-12-22T06:52:05.030Z",
   "reads": {
     "1": {"chain_id":1,"block":26684262,"block_hash":"0xcb08250630415808944abd32e0a5c94f741835d9238cd44e9b4172965710dea1","block_time_utc":"2026-12-22T06:51:59.000Z","read_at_utc":"2026-12-22T06:52:05.030Z","read_at_pt":"2026-12-21 22:52:05 PST","rpc_host":"eth-mainnet.public.blastapi.io","method":"eth_getCode at the pinned block","rpc_hosts":["eth-mainnet.public.blastapi.io","eth.rpc.blxrbdn.com"]},
