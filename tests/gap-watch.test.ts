@@ -13,7 +13,6 @@ import {
   gapWatchExitCode,
   gapWatchIsClear,
   gapWatchLastState,
-  gapWatchNetClearsFloor,
   gapWatchRateLimitError,
   gapWatchRowsFromEyes,
 } from '../src/gap-watch.js';
@@ -163,11 +162,6 @@ test('the GAP CLEARS alert fires only when net is strictly above the floor', () 
     assert.ok(row !== undefined);
     return row;
   };
-
-  // The named comparison itself is strict: only net strictly above the floor is true.
-  assert.equal(gapWatchNetClearsFloor(0.01599999, 0.016), false, 'named rule: net below the floor is false');
-  assert.equal(gapWatchNetClearsFloor(0.016, 0.016), false, 'named rule: net equal to the floor is false');
-  assert.equal(gapWatchNetClearsFloor(0.01600001, 0.016), true, 'named rule: net strictly above the floor is true');
 
   // Case 1: net below the floor is silent.
   const belowFloor = makeRow(0.01599999, 0.016, '73900200');

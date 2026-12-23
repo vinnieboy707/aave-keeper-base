@@ -2788,7 +2788,7 @@
       "title": "m305: make the gap clear rule strictly net > floor with a proven red/green guard test",
       "state": "done",
       "opened": "2026-12-22T18:16:12Z",
-      "next": "Rebase onto newest remote head, add the CHANGELOG entry, rerun tests, lint and verify, then close with proof",
+      "next": "Record the m305 CHANGELOG entry and run npm test, lint and verify on the rebased tree",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -2807,10 +2807,14 @@
         {
           "at": "2026-12-23T09:04:02Z",
           "note": "freebuff: Made the gap-watch test call gapWatchNetClearsFloor directly so the named rule has no dead export, and synced criticality, names, api map, MAP and the GAP-WATCH rule text to the strict > rule"
+        },
+        {
+          "at": "2026-12-23T09:07:13Z",
+          "note": "freebuff: Keep the gap-watch clear helper internal as landed, remove the direct test import and keep the three-case alert test via gapWatchIsClear; focused test exit 0"
         }
       ],
-      "closed": "2026-12-22T18:19:13Z",
-      "proof": "Focused test green exit 0 at 2026-12-22 10:18 AM PST after the strict comparison change"
+      "closed": "2026-12-23T09:07:13Z",
+      "proof": "Focused gap-watch strict-floor test exit 0 after rebase; check:stats exit 0 (2445==2445)"
     },
     {
       "id": "m306-make-allow-paths-exit-1-on-any-path-failure",
