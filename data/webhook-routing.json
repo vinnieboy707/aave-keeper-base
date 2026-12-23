@@ -1,0 +1,16 @@
+[
+  {"event":"liquidation_found","sender":"keeper","agent":"executor","route":"/keeper","receiverFile":"deploy/relay/keeper-webhook.js"},
+  {"event":"optimal_range","sender":"keeper","agent":"chenzo","route":"/keeper","receiverFile":"deploy/relay/keeper-webhook.js"},
+  {"event":"health_warning","sender":"keeper","agent":"chenzo","route":"/keeper","receiverFile":"deploy/relay/keeper-webhook.js"},
+  {"event":"liquidation_sent","sender":"executor","agent":"executor","route":"/keeper","receiverFile":"deploy/relay/keeper-webhook.js"},
+  {"event":"send_refused","sender":"executor","agent":"executor","route":"/keeper","receiverFile":"deploy/relay/keeper-webhook.js"},
+  {"event":"revert","sender":"executor","agent":"executor","route":"/keeper","receiverFile":"deploy/relay/keeper-webhook.js"},
+  {"event":"gas_problem","sender":"keeper","agent":"chenzo","route":"/keeper","receiverFile":"deploy/relay/keeper-webhook.js"},
+  {"event":"balance_problem","sender":"keeper","agent":"chenzo","route":"/keeper","receiverFile":"deploy/relay/keeper-webhook.js"},
+  {"event":"health_read_failed","sender":"keeper","agent":"chenzo","route":"/keeper","receiverFile":"deploy/relay/keeper-webhook.js"},
+  {"event":"keeper_down","sender":"keeper","agent":"chenzo","route":"/keeper","receiverFile":"deploy/relay/keeper-webhook.js"},
+  {"event":"keeper_restart","sender":"keeper","agent":"chenzo","route":"/keeper","receiverFile":"deploy/relay/keeper-webhook.js"},
+  {"event":"close_approach","sender":"keeper","agent":"chenzo","route":"/keeper","receiverFile":"deploy/relay/keeper-webhook.js"},
+  {"event":"status","sender":"relay","agent":"chenzo","route":"/status","receiverFile":"deploy/relay/keeper-webhook.js"},
+  {"event":"errors","sender":"relay","agent":"executor","route":"/errors","receiverFile":"deploy/relay/errors-route.js"}
+]

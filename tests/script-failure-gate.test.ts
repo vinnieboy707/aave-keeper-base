@@ -56,6 +56,9 @@ const SAFE_SCRIPTS: ReadonlyArray<readonly [string, readonly string[]]> = [
   ['timeline.ts', ['--check']],
   ['guide.ts', ['--status']],
   ['docs-gen.ts', ['--check']],
+  ['active-listening-check.mjs', []],
+  ['cited-check.mjs', []],
+  ['webhook-routing-check.mjs', []],
 ];
 
 /** Every other script in scripts/, with the reason it is not run in a test. */

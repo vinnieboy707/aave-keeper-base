@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 226 |
-| Exported functions | 846 |
-| Calls mapped | 3895 |
-| Tested by a call | 845 |
+| Modules | 227 |
+| Exported functions | 848 |
+| Calls mapped | 3898 |
+| Tested by a call | 847 |
 | Untested | 1 |
 
 ## What the map records
@@ -138,6 +138,13 @@
 | `dominoStrip` | 472 | `view: ActivationView` | string (partial) | none | `join`, `map`, `marker` | yes |
 | `formatEta` | 476 | `minutes: number` | string (partial) | none | `round`, `toFixed` | yes |
 | `resumeFrom` | 483 | `view: ActivationView` | ActivationStep \| undefined (partial) | none | `find` | yes |
+
+## `src/active-listening.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `checkActiveListening` | 64 | `heartbeats: readonly Heartbeat[]`, `nowMs: number`, `maxAgeMs: number` (optional) | ListeningResult · keys: `failures`, `ok` | none | `get`, `push`, `set` | yes |
+| `formatListeningFailure` | 87 | `failure: ListeningFailure` | string (partial) | none | none | yes |
 
 ## `src/agent-learning.ts`
 

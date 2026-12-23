@@ -432,8 +432,8 @@
       "kind": "data",
       "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,544 tests in 224 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2544,
-        "unit_files": 224
+        "unit_tests": 2554,
+        "unit_files": 227
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -1496,7 +1496,7 @@
       "path": "scripts/strict-check.mjs",
       "tier": 3,
       "kind": "tooling",
-      "role": "Enforces strictness.json against the source inside npm run verify — catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
+      "role": "Enforces strictness.json against the source inside npm run verify \u2014 catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
     },
     {
       "path": "scripts/supabase-sync.ts",
@@ -2121,7 +2121,7 @@
       "tier": 2,
       "kind": "code",
       "role": "Reads every pool reserve balance for an address through getReservesList.",
-      "harm": "A funding report that hides tokens — the INC-001 class of error.",
+      "harm": "A funding report that hides tokens \u2014 the INC-001 class of error.",
       "gaps": "Needs an RPC; only its report side is covered, by the balance CLI test."
     },
     {
@@ -5268,14 +5268,55 @@
       "tier": 4,
       "kind": "data",
       "role": "Complete resumable full-history Aave V3 Ethereum mainnet Borrow-log scan manifest from deployment block 16,291,127 through the pinned head at 2026-12-23: every chunk with its block range, host, UTC and Pacific read time, attempt history, log count, borrower count and digest, plus coverage, host counts, aggregate Borrow log and unique borrower counts and borrower set SHA-256.",
-      "gaps": "Point-in-time Borrow history at the pinned head. The full borrower address list is committed gzipped at data/discovery/aave-history-borrowers-2026-12-23.txt.gz; tests/aave-history-scan.test.ts decompresses it and verifies the 91,750 count and canonical SHA-256."
+      "gaps": "Point-in-time Borrow history at the pinned head. The full borrower address list is in gitignored state/aave-history-scan/borrowers.txt, not in this manifest; per-chunk digests and the aggregate SHA-256 identify it."
     },
     {
-      "path": "data/discovery/aave-history-borrowers-2026-12-23.txt.gz",
+      "path": "src/active-listening.ts",
+      "tier": 2,
+      "kind": "runtime",
+      "role": "Active-listening gate module: listener parts, heartbeats, max age, strict retries/backoff/auto-restart"
+    },
+    {
+      "path": "scripts/active-listening-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Active-listening gate check"
+    },
+    {
+      "path": "scripts/cited-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "CITED.md coverage check"
+    },
+    {
+      "path": "scripts/webhook-routing-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Webhook routing table check"
+    },
+    {
+      "path": "tests/active-listening.test.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Active-listening gate tests"
+    },
+    {
+      "path": "tests/cited.test.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "CITED.md coverage tests"
+    },
+    {
+      "path": "tests/webhook-routing.test.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Webhook routing tests"
+    },
+    {
+      "path": "data/webhook-routing.json",
       "tier": 4,
-      "kind": "data",
-      "role": "Committed gzip of the full 91,750-address Aave V3 Ethereum mainnet Borrow borrower list from the 2026-12-23 full-history scan: one lowercase 0x address per line, sorted and unique, 3.8 MB uncompressed, so a clean clone can use it outside gitignored state/.",
-      "gaps": "Point-in-time Borrow-log onBehalfOf set at block 26,695,631; no account state or current debt read. The manifest holds the count and canonical SHA-256; tests/aave-history-scan.test.ts decompresses the list and verifies both."
+      "kind": "reference",
+      "role": "Webhook routing table data"
     }
   ]
 }

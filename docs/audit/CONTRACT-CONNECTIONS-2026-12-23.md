@@ -375,3 +375,5 @@ PHONE (Termux)
 ```bash
 cd "$HOME/aave-keeper-base" && git pull --ff-only && npm ci && set -a && . "$HOME/.config/aave-keeper/secrets.env" && set +a && npm run compile:contract && CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com DEPLOYER_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f npm run deploy:contract -- --confirm
 ```
+
+- `docs/audit/m326-findings.md` — m326 findings and applied changes; status: applied (gate added)

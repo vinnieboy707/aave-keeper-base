@@ -2459,6 +2459,78 @@
       ]
     },
     {
+      "path": "src/active-listening.ts",
+      "sha256": "67e722740274d6623b5e332c10a1b86e379cfde60e8dc18aa640fef6707c7742",
+      "lines": 90,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/active-listening.ts",
+          "name": "checkActiveListening",
+          "line": 64,
+          "params": [
+            {
+              "name": "heartbeats",
+              "type": "readonly Heartbeat[]",
+              "optional": false
+            },
+            {
+              "name": "nowMs",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "maxAgeMs",
+              "type": "number",
+              "optional": true,
+              "default": "ACTIVE_LISTENING_MAX_AGE_MS"
+            }
+          ],
+          "returns": "ListeningResult",
+          "returnKeys": [
+            "failures",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "get",
+            "push",
+            "set"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/active-listening.ts",
+          "name": "formatListeningFailure",
+          "line": 87,
+          "params": [
+            {
+              "name": "failure",
+              "type": "ListeningFailure",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        }
+      ]
+    },
+    {
       "path": "src/agent-learning.ts",
       "sha256": "0f427131d38d4942147f8f4ec7957f4b2289538df8df5a0f3100e7003226e84c",
       "lines": 50,

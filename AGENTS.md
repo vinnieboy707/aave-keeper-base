@@ -324,3 +324,14 @@ The workspace, the chain reads, the database and the relay are shared by every r
 Each resource, what it is for and its limit, is in `docs/skills/CLOUD-RESOURCES.md`.
 Read that limit before you plan work around a service. Never write a token, a key or a
 secret URL into a file, a commit or a report; say where it lives.
+
+## Active listening (m326)
+
+The keeper must stay in active listening mode at all times. The gate
+`npm run check:active-listening` fails when any listener part is down or silent:
+every chain's block and log watcher, the webhook receiver, the queue poller and
+the health watch. Each part needs a proven heartbeat with a max age of 30000 ms.
+A stale or missing heartbeat fails loudly with the part name and the last seen
+PT time. Auto-restart supervisors, retries with backoff (5 retries, 250 ms) and
+the check itself must stay in place; removing one fails the gate.
+
