@@ -430,10 +430,10 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds twelve stored figures with value, n, window, source pointer and bound (eight gas/fee figures plus the four m264 arbitrage live quote nets); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,493 tests in 217 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds twelve stored figures with value, n, window, source pointer and bound (eight gas/fee figures plus the four m264 arbitrage live quote nets); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,494 tests in 218 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2493,
-        "unit_files": 217
+        "unit_tests": 2494,
+        "unit_files": 218
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -5126,6 +5126,20 @@
         "src/close-approach.ts",
         "src/health-exact.ts",
         "src/webhook.ts"
+      ]
+    },
+    {
+      "path": "tests/audit-m307-m309.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "One m310 audit guard pinning the 16 close-approach ladder thresholds and raw words in code and docs, the 0.0001 reset margin, the 97-account chain-1 watchlist, the three exact live m309 table comments, the m308 status report row for the m309 audit doc, the repo facts that cloud-brain reads chain_trade_intents and refuses writes, and that no source file writes the three m309 tables.",
+      "pins": [
+        "src/close-approach.ts",
+        "docs/CLOSE-APPROACH.md",
+        "docs/audit/m309-table-writer-comments-2026-12-23.md",
+        "docs/audit/CONTRACT-CONNECTIONS-2026-12-23.md",
+        "cloud-brain/src/watch.ts",
+        "cloud-brain/src/memory.ts"
       ]
     }
   ]

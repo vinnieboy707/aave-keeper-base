@@ -151,6 +151,8 @@ A failed send is loud and retried:
 
 The four required failure modes were proven red then green in a scratch copy of
 the tree; the commands, exit codes and messages are in the m307 handoff entry
-and `docs/TEST-RED-PROOFS.md`.
+and `docs/TEST-RED-PROOFS.md`. The m310 audit found the ladder thresholds, raw
+words and this page in agreement; `tests/audit-m307-m309.test.ts` now pins the
+ladder together with the three m309 table comments.
 
 [← docs map](INDEX.md)
