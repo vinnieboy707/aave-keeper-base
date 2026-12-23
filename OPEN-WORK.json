@@ -4008,6 +4008,28 @@
         "at": "2026-12-23T12:52:46Z",
         "expires": "2026-12-23T16:52:46Z"
       }
+    },
+    {
+      "id": "m313-audit-commits-after-475d445-and-guard-the-c",
+      "title": "m313 audit commits after 475d445 and guard the carried swap path before send",
+      "state": "open",
+      "opened": "2026-12-23T13:23:44Z",
+      "next": "Fix the opp.swapPath pre-send guard bypass, close the open m311 measurement claim, prove red then green, update counts, lint test verify and push.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T13:23:49Z",
+          "note": "freebuff: Claimed m313: audit commits after 475d445 (96b57d9, fe7f746, 50ded06, 58c9cfb, 93a71ba), fix real faults with red then green proofs, and answer the Base path money question from live state."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-23T13:23:49Z",
+        "expires": "2026-12-23T17:23:49Z"
+      }
     }
   ]
 }
