@@ -263,7 +263,7 @@ async function main(): Promise<void> {
       console.log(`  leg 1 ${String(leg1.venueId)}: ${String(leg1.amountIn)} -> ${String(leg1.amountOut)} · fee ${String(leg1.feeBps)} bps · gas ${String(leg1.gasUnits)} · ${String(leg1.source)} · read ${String(leg1.readAtLosAngeles)} (${String(leg1.readAtUtc)})`);
       console.log(`  leg 2 ${String(leg2.venueId)}: ${String(leg2.amountIn)} -> ${String(leg2.amountOut)} · fee ${String(leg2.feeBps)} bps · gas ${String(leg2.gasUnits)} · ${String(leg2.source)} · read ${String(leg2.readAtLosAngeles)} (${String(leg2.readAtUtc)})`);
       console.log(`  gap ${net.gapUsd.toFixed(8)} USD - swap fees ${net.swapFeeUsd.toFixed(8)} - flash fee ${net.flashFeeUsd.toFixed(8)} - gas ${net.gasUsd.toFixed(8)} - L1 ${net.l1FeeUsd.toFixed(8)} - slippage ${net.slippageUsd.toFixed(8)} = net ${net.netUsd.toFixed(8)} USD`);
-      console.log(`  floor ${Number(route.floorUsd).toFixed(8)} USD (gas + $0.01): ${route.floor !== undefined && (route.floor as { ok: boolean }).ok ? 'CLEARS' : 'DOES NOT CLEAR'}`);
+      console.log(`  floor ${Number(route.floorUsd).toFixed(8)} USD (zero-line profit floor (net above zero)): ${route.floor !== undefined && (route.floor as { ok: boolean }).ok ? 'CLEARS' : 'DOES NOT CLEAR'}`);
     }
     console.log(`verdict: ${String(report.verdict)}`);
     if (report.replay !== undefined) {

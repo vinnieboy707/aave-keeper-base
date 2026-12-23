@@ -5,7 +5,7 @@
  *
  * Rules proven here:
  *   1. one ranked table of real gaps, sorted by net, with CLEARS or DOES NOT CLEAR
- *      from the shared gas + $0.01 floor;
+ *      from the shared zero-line profit floor (net above zero);
  *   2. a failed leg read prints FAILED for its row and never a zero or a guess;
  *   3. every venue the repo knows on all four chains is in the eyes set;
  *   4. a thrown chain read becomes FAILED rows and the scan exits 1;

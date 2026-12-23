@@ -8,7 +8,7 @@
  * READINESS: PASS 40/40 with no failed row, simulates one liquidation on the
  * live FlashLiquidator 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa, sends that
  * call only to the local anvil fork as the impersonated operator, and prints the
- * gas cost, the gross bonus, the dollar floor (gas + $0.01) and the net after
+ * gas cost, the gross bonus, the dollar floor (zero-line profit floor (net above zero)) and the net after
  * gas. Any refusal exits non-zero.
  *
  * With no MAINNET_FORK_RPC_URL it prints FORK_RPC_UNSET and exits 1. That is a

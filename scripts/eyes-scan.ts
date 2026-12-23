@@ -8,7 +8,7 @@
  * Reads every venue the repo already knows on Ethereum mainnet, Base, Arbitrum
  * and Solana at one block or slot per chain, and prints one ranked table of
  * every real gap with raw gap, swap fees, flash fee, gas, L1 fee, slippage
- * allowance, net and CLEARS or DOES NOT CLEAR against the shared gas + $0.01
+ * allowance, net and CLEARS or DOES NOT CLEAR against the shared zero-line profit floor (net above zero)
  * floor. The EVM legs use the shared quote engine in src/arbitrage.ts and the
  * Solana leg uses src/solana.ts; no second quote engine lives here.
  *

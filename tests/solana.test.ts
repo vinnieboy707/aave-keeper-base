@@ -7,7 +7,7 @@
  *      EVM entry changed;
  *   2. a missing or blank SOL_RPC refuses loudly and names SOL_RPC, never zero;
  *   3. a Jupiter quote failure is reported as FAILED, never as zero;
- *   4. a route below the gas + $0.01 floor is refused with DOES NOT CLEAR.
+ *   4. a route below the zero-line profit floor (net above zero) is refused with DOES NOT CLEAR.
  */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

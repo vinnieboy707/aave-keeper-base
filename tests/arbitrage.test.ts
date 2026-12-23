@@ -1,7 +1,7 @@
 /**
  * m264: arbitrage opportunity source, beside liquidations.
  *
- * Each rule is tested on its own: net math, the gas + one cent floor, the
+ * Each rule is tested on its own: net math, the zero-line profit floor (net above zero), the
  * shared caps, the two-revert stop, the loud FAILED quote, the send gate
  * (--confirm and DRY_RUN=true by default) and the read-only replay loop. The
  * last test guards the docs, sources and wiring so a missing piece fails.

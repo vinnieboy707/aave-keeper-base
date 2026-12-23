@@ -1,6 +1,6 @@
 # Test red proofs
 
-266 guard proofs, recorded on 17, 18, 19, 20, 21, 22 and 23 December 2026. For each guard, break the
+267 guard proofs, recorded on 17, 18, 19, 20, 21, 22 and 23 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -273,3 +273,4 @@ test green again. The tree is clean after each restore.
 | m325 missing reference guard (`scripts/chains-config-check.ts`, `tests/m325-reference-route-audit.test.ts`, 23 December 2026) | Added `import './m325-missing-file.js';` to `scripts/chains-config-check.ts` | Exit 1 at 11:08:05 PST: `AssertionError [ERR_ASSERTION]: relative imports with no target file: scripts/chains-config-check.ts -> ./m325-missing-file.js` | Restored byte-identical (`cmp` 0); `node --import tsx --test tests/m325-reference-route-audit.test.ts` exit 0 at 11:08:09 PST (7 pass, 0 fail) |
 | m325 duplicate source guard (`tests/m325-reference-route-audit.test.ts`, 23 December 2026) | Copied `src/abi.ts` to `tests/m325-duplicate-copy.tmp.ts` | Exit 1 at 11:08:13 PST: `AssertionError [ERR_ASSERTION]: source files with identical content: src/abi.ts == tests/m325-duplicate-copy.tmp.ts` | Removed the copy; `node --import tsx --test tests/m325-reference-route-audit.test.ts` exit 0 at 11:08:17 PST (7 pass, 0 fail) |
 | m325 route with no handler guard (`deploy/relay/keeper-webhook.js` `relayFetch`, `tests/m325-reference-route-audit.test.ts`, 23 December 2026) | Removed the `if (path === ERRORS_PATH) return errorsRoute(req, env ?? {}, deps ?? {});` branch from `relayFetch` | Exit 1 at 11:08:20 PST: `AssertionError [ERR_ASSERTION]: /errors must reach the errors handler and refuse no token` (`404 !== 401`) | Restored byte-identical (`cmp` 0); `node --import tsx --test tests/m325-reference-route-audit.test.ts` exit 0 at 11:08:24 PST (7 pass, 0 fail) |
+| m328 doc sweep guard (`src/replay.ts`, `tests/m328-doc-sweep.test.ts`, 23 December 2026) | Injected `REPLAY_FLOOR_BPS` into `src/replay.ts` so a stale replay floor token remained; restored byte-identical (`cmp` 0) | `node --import tsx --test tests/m328-doc-sweep.test.ts` exit 1 at 2026-12-23: tests 2, pass 1, fail 1, `AssertionError [ERR_ASSERTION]`: stale token found | Restored (`cmp` 0); same command exit 0: tests 2, pass 2, fail 0 |

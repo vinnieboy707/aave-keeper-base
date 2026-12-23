@@ -18,7 +18,7 @@
  *
  * The hard rule this module enforces: at the worst case — the whole gas limit
  * priced at `maxFeePerGas` — net after gas still covers that gas cost again
- * plus `minProfitOverGasUsd` (one cent by default). `maxFeePerGas` is a
+ * plus `minProfitOverGasUsd` (zero by default). `maxFeePerGas` is a
  * ceiling, so if the transaction burns every unit of gas at that ceiling the
  * trade still clears the dollar profit floor. Source: Chenzo, 2026-12-17
  * 22:29 PT.
