@@ -2921,7 +2921,7 @@
       "title": "m298: prove the gap-clear doc rule matches the strict greater-than code with a doc-code guard test",
       "state": "done",
       "opened": "2026-12-23T09:07:35Z",
-      "next": "Run npm test, lint and verify, then record the m305 and m298 CHANGELOG entries with proof",
+      "next": "None; m298 and m305 are complete and pushed",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -2932,10 +2932,14 @@
         {
           "at": "2026-12-23T09:10:28Z",
           "note": "freebuff: Added the offline doc-code guard test, updated the GAP-WATCH rule paragraph, proof table and red proof text, and synced criticality, stats count 2446 and generated docs"
+        },
+        {
+          "at": "2026-12-23T09:18:40Z",
+          "note": "freebuff: Recorded the m305 and m298 CHANGELOG entries with red and green proof, PT read times, counts and verify result"
         }
       ],
-      "closed": "2026-12-23T09:10:28Z",
-      "proof": "Focused guard test green exit 0 at 2026-12-23 01:09 AM PST; doc red exit 1 (must state net strictly above floor), code red exit 1 (must not use >=), restored cmp 0; check:stats exit 0 (2446==2446), lint exit 0"
+      "closed": "2026-12-23T09:18:40Z",
+      "proof": "m298 doc-code guard test red exit 1 for doc and code mutations, restored cmp 0, green exit 0; m305 strict net > floor test red exit 1 against old >=, green exit 0; npm test 2446 pass, lint exit 0, verify exit 0"
     },
     {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
