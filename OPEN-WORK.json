@@ -3400,6 +3400,27 @@
       "proof": "verify exit 0, npm test 2537 pass"
     },
     {
+      "id": "persist-the-full-mainnet-aave-borrower-list-and-",
+      "title": "Persist the full mainnet Aave borrower list and verify its digest",
+      "state": "done",
+      "opened": "2026-12-23T22:16:34Z",
+      "next": "None",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T22:16:34Z",
+          "note": "freebuff: Claimed to persist the full 91,750-address borrower list outside gitignored state and verify its digest against the manifest."
+        },
+        {
+          "at": "2026-12-23T22:25:15Z",
+          "note": "freebuff: Persisted the full 91,750-address Aave V3 mainnet borrower list as committed gzip data/discovery/aave-history-borrowers-2026-12-23.txt.gz (2,037,824 bytes; 3.8 MB uncompressed), pointed the manifest borrowerListFile at it, made the runner write gzip by default, and extended the saved-manifest test to decompress it and assert 91,750 sorted unique addresses and canonical digest 0x2303e8c056ff0e9abcac345f945bb98bad922f126a26cb8ca72374ed350ab388 equal to borrowerSetSha256."
+        }
+      ],
+      "closed": "2026-12-23T22:25:15Z",
+      "proof": "full borrower list persisted: 91,750 addresses in data/discovery/aave-history-borrowers-2026-12-23.txt.gz, gz sha256 a7afc6846d257fcec01ed1dd703695454b671831c2ecfd4539f05c2ce27fae77, uncompressed sha256 8f883fc2ecd138a6fca0fae5df951c0d615370d8bd3e1361c6f1fe140182f8a7, canonical digest 0x2303e8c056ff0e9abcac345f945bb98bad922f126a26cb8ca72374ed350ab388 matches manifest; digest mismatch red exit 1, restore green exit 0"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -4245,28 +4266,6 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-23T14:54:08Z",
         "expires": "2026-12-23T18:54:08Z"
-      }
-    },
-    {
-      "id": "persist-the-full-mainnet-aave-borrower-list-and-",
-      "title": "Persist the full mainnet Aave borrower list and verify its digest",
-      "state": "open",
-      "opened": "2026-12-23T22:16:34Z",
-      "next": "Commit the gzip list under data/discovery, point the manifest at it, and add the digest test.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-23T22:16:34Z",
-          "note": "freebuff: Claimed to persist the full 91,750-address borrower list outside gitignored state and verify its digest against the manifest."
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-23T22:16:34Z",
-        "expires": "2026-12-24T02:16:34Z"
       }
     }
   ]

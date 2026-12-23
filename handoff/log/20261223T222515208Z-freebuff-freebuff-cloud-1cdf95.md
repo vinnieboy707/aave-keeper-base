@@ -1,0 +1,8 @@
+## 2026-12-23T22:25:15Z · agent: freebuff · device: freebuff-cloud · item: persist-the-full-mainnet-aave-borrower-list-and- · branch: freebuff/e28858df085837b27b42784e
+
+- did: Persisted the full 91,750-address Aave V3 mainnet borrower list as committed gzip data/discovery/aave-history-borrowers-2026-12-23.txt.gz (2,037,824 bytes; 3.8 MB uncompressed), pointed the manifest borrowerListFile at it, made the runner write gzip by default, and extended the saved-manifest test to decompress it and assert 91,750 sorted unique addresses and canonical digest 0x2303e8c056ff0e9abcac345f945bb98bad922f126a26cb8ca72374ed350ab388 equal to borrowerSetSha256.
+- next: None
+- docs: data/discovery/aave-history-borrowers-2026-12-23.txt.gz, data/discovery/aave-history-scan-2026-12-23.json, scripts/aave-history-scan.ts, tests/aave-history-scan.test.ts, docs/audit/aave-history-scan-2026-12-23.md, docs/CHANGELOG.md, docs/TEST-RED-PROOFS.md, docs/INDEX.md, docs/CRITICALITY.md, criticality.json, README.md, data/api-map.json
+- verify: lint exit 0 14:19:10-14:19:34 PST; npm test exit 0 14:19:34-14:21:43 PST (2544 tests, 310 suites, 2544 pass, 0 fail, 0 skipped); verify exit 0 14:21:55-14:24:54 PST; check:stats exit 0 (5 rules, 0 failed)
+- done: full borrower list persisted: 91,750 addresses in data/discovery/aave-history-borrowers-2026-12-23.txt.gz, gz sha256 a7afc6846d257fcec01ed1dd703695454b671831c2ecfd4539f05c2ce27fae77, uncompressed sha256 8f883fc2ecd138a6fca0fae5df951c0d615370d8bd3e1361c6f1fe140182f8a7, canonical digest 0x2303e8c056ff0e9abcac345f945bb98bad922f126a26cb8ca72374ed350ab388 matches manifest; digest mismatch red exit 1, restore green exit 0
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none

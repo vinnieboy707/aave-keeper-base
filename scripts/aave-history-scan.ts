@@ -17,10 +17,12 @@
  * Read-only: no transaction is signed or sent, no money moves, no key is
  * printed. The full checkpoint and borrower journal live under gitignored
  * state/; the committed manifest under data/discovery/ holds every chunk
- * record and the aggregate counts and digest.
+ * record and the aggregate counts and digest, and the committed borrower
+ * list is gzip-compressed under data/discovery/ so a clean clone can use it.
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import {
   AAVE_V3_DEPLOYMENT_BLOCK,
   AAVE_V3_POOL,
@@ -458,7 +460,7 @@ async function main(): Promise<number> {
   if (maxChunks !== undefined && maxChunks <= 0) throw new Error(`--max-chunks must be a positive whole number, got ${maxChunks}`);
   const checkpointPath = arg('checkpoint', 'state/aave-history-scan/checkpoint.json');
   const journalPath = arg('journal', 'state/aave-history-scan/borrowers.jsonl');
-  const borrowersPath = arg('borrowers-out', 'state/aave-history-scan/borrowers.txt');
+  const borrowersPath = arg('borrowers-out', 'data/discovery/aave-history-borrowers-2026-12-23.txt.gz');
   const outPath = arg('out', 'data/discovery/aave-history-scan-2026-12-23.json');
 
   const existing = readCheckpoint(checkpointPath);
@@ -647,7 +649,11 @@ async function main(): Promise<number> {
   };
   writeJsonAtomic(outPath, manifest);
   mkdirSync(dirname(borrowersPath), { recursive: true });
-  writeFileSync(borrowersPath, sortedBorrowers.length === 0 ? '' : `${sortedBorrowers.join('\n')}\n`);
+  const borrowerListText = sortedBorrowers.length === 0 ? '' : `${sortedBorrowers.join('\n')}\n`;
+  writeFileSync(
+    borrowersPath,
+    borrowersPath.endsWith('.gz') ? gzipSync(Buffer.from(borrowerListText, 'utf8'), { level: 9 }) : borrowerListText,
+  );
   saveCheckpoint(checkpointPath, checkpoint, completedAt);
   console.log(
     `[history-scan] COMPLETE: ${completed.length} chunks, blocks ${plan.fromBlock}..${plan.toBlock} (${blocksCovered}/${totalBlocks}, 100.0000%), ${borrowLogs} Borrow logs, ${sortedBorrowers.length} unique borrowers; hosts ${Object.entries(chunksByHost)

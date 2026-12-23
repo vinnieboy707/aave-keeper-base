@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-23 - persist the full Aave history borrower list with digest check (spec version 38)
+
+spec-version: 38
+spec-sha256: 787ad72accfbc7b9e96411672221adb92e67ab3de678f684b79554a41f798b82
+
+- **What changed.** The full 91,750-address Aave V3 Ethereum mainnet Borrow borrower list from the 2026-12-23 full-history scan is now committed at `data/discovery/aave-history-borrowers-2026-12-23.txt.gz` (2,037,824 bytes gzip; 3.8 MB uncompressed; uncompressed file SHA-256 `8f883fc2ecd138a6fca0fae5df951c0d615370d8bd3e1361c6f1fe140182f8a7`), outside the gitignored `state/` folder. `scripts/aave-history-scan.ts` writes the borrower list gzip-compressed when the path ends `.gz` and now defaults to this committed path; the manifest records `borrowerListFile` there. A clean clone can use it with `gzip -dc data/discovery/aave-history-borrowers-2026-12-23.txt.gz`. Read-only: no key read, no money moved, no contract or deploy gate touched.
+- **Guard and proof.** `tests/aave-history-scan.test.ts` decompresses the committed list and asserts 91,750 sorted unique lowercase addresses and canonical digest `0x2303e8c056ff0e9abcac345f945bb98bad922f126a26cb8ca72374ed350ab388` equal to the manifest `borrowerSetSha256`. Red then green with exit codes: changed the last address final hex digit in the decompressed list and recompressed it; focused test exit 1 with `AssertionError [ERR_ASSERTION]: persisted borrower list digest must equal the manifest borrowerSetSha256`, restored byte-identical (gz SHA-256 `a7afc684…ae77`), exit 0. Row in `docs/TEST-RED-PROOFS.md` (270 guard proofs); audit page: `docs/audit/aave-history-scan-2026-12-23.md`.
+- **Checks and limits.** `npm run lint` exit 0; `npm test` exit 0 at 2026-12-23 14:19:34-14:21:43 PST (2,544 tests, 310 suites, 2,544 pass, 0 fail, 0 cancelled, 0 skipped, 0 todo); `npm run verify` and `npm run check:stats` results in the handoff entry for this commit. `data/stats.json` and `criticality.json` declare 2,544 unit tests in 224 files; criticality, layout, integrity, INDEX and proof-count docs synced.
+
 ## 2026-12-23 - resumable full-history mainnet Aave Borrow scan (m322, spec version 38)
 
 spec-version: 38

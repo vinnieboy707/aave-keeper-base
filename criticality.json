@@ -5268,7 +5268,14 @@
       "tier": 4,
       "kind": "data",
       "role": "Complete resumable full-history Aave V3 Ethereum mainnet Borrow-log scan manifest from deployment block 16,291,127 through the pinned head at 2026-12-23: every chunk with its block range, host, UTC and Pacific read time, attempt history, log count, borrower count and digest, plus coverage, host counts, aggregate Borrow log and unique borrower counts and borrower set SHA-256.",
-      "gaps": "Point-in-time Borrow history at the pinned head. The full borrower address list is in gitignored state/aave-history-scan/borrowers.txt, not in this manifest; per-chunk digests and the aggregate SHA-256 identify it."
+      "gaps": "Point-in-time Borrow history at the pinned head. The full borrower address list is committed gzipped at data/discovery/aave-history-borrowers-2026-12-23.txt.gz; tests/aave-history-scan.test.ts decompresses it and verifies the 91,750 count and canonical SHA-256."
+    },
+    {
+      "path": "data/discovery/aave-history-borrowers-2026-12-23.txt.gz",
+      "tier": 4,
+      "kind": "data",
+      "role": "Committed gzip of the full 91,750-address Aave V3 Ethereum mainnet Borrow borrower list from the 2026-12-23 full-history scan: one lowercase 0x address per line, sorted and unique, 3.8 MB uncompressed, so a clean clone can use it outside gitignored state/.",
+      "gaps": "Point-in-time Borrow-log onBehalfOf set at block 26,695,631; no account state or current debt read. The manifest holds the count and canonical SHA-256; tests/aave-history-scan.test.ts decompresses the list and verifies both."
     }
   ]
 }

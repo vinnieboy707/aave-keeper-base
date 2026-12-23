@@ -36557,8 +36557,8 @@
     },
     {
       "path": "scripts/aave-history-scan.ts",
-      "sha256": "585d4b4741ba5087d39d711aad909a716cceca914b1e451bd87afde2069e65a0",
-      "lines": 666,
+      "sha256": "1459df4e43c2c108909286952db21c92b535b3da89f76d7b0c485b5f6cac1286",
+      "lines": 672,
       "imports": [
         {
           "local": "appendFileSync",
@@ -36594,6 +36594,11 @@
           "local": "dirname",
           "imported": "dirname",
           "from": "node:path"
+        },
+        {
+          "local": "gzipSync",
+          "imported": "gzipSync",
+          "from": "node:zlib"
         },
         {
           "local": "AAVE_V3_DEPLOYMENT_BLOCK",

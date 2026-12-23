@@ -10,6 +10,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import {
   AAVE_V3_DEPLOYMENT_BLOCK,
   AAVE_V3_POOL,
@@ -368,6 +369,8 @@ interface SavedManifest {
     failedAttempts: number;
     failedChunks: number;
   };
+  borrowerSetSha256: string;
+  borrowerListFile: string;
   failures: unknown[];
   chunks: ChunkRecord[];
 }
@@ -412,4 +415,16 @@ test('the saved full-history manifest covers every planned chunk once with host 
   );
   assert.ok(saved.counts.retriedChunks >= 0);
   assert.ok(saved.counts.failedAttempts >= saved.counts.retriedChunks);
+
+  // The full borrower list is committed outside the gitignored state folder so
+  // a clean clone can use it; decompress it and verify the count and digest.
+  assert.equal(saved.borrowerListFile, 'data/discovery/aave-history-borrowers-2026-12-23.txt.gz');
+  const borrowerListText = gunzipSync(readFileSync(saved.borrowerListFile)).toString('utf8');
+  const addresses = borrowerListText.split('\n').filter((line) => line !== '');
+  assert.equal(addresses.length, saved.counts.uniqueBorrowers, 'persisted borrower list count must equal the manifest unique borrower count');
+  assert.equal(addresses.length, 91750);
+  assert.equal(new Set(addresses).size, addresses.length, 'persisted borrower list must not repeat an address');
+  assert.deepEqual(addresses, [...addresses].sort(), 'persisted borrower list must stay sorted');
+  assert.ok(addresses.every((address) => /^0x[0-9a-f]{40}$/.test(address)), 'every persisted line must be a lowercase 0x address');
+  assert.equal(digestBorrowers(addresses), saved.borrowerSetSha256, 'persisted borrower list digest must equal the manifest borrowerSetSha256');
 });

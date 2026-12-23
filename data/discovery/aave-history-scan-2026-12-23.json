@@ -43,7 +43,7 @@
     "failedChunks": 0
   },
   "borrowerSetSha256": "0x2303e8c056ff0e9abcac345f945bb98bad922f126a26cb8ca72374ed350ab388",
-  "borrowerListFile": "state/aave-history-scan/borrowers.txt",
+  "borrowerListFile": "data/discovery/aave-history-borrowers-2026-12-23.txt.gz",
   "startedAtUtc": "2026-12-23T21:01:33.626Z",
   "startedAtPt": "2026-12-23 13:01:33 PST",
   "completedAtUtc": "2026-12-23T21:18:35.728Z",
