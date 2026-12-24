@@ -62,6 +62,7 @@ const SAFE_SCRIPTS: ReadonlyArray<readonly [string, readonly string[]]> = [
   ['active-listening-check.mjs', []],
   ['cited-check.mjs', []],
   ['canon-check.mjs', []],
+  ['vocabulary-canon-check.ts', []],
   ['money-plan-check.mjs', []],
   ['webhook-routing-check.mjs', []],
   ['env-canon-check.ts', []],

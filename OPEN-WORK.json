@@ -3671,6 +3671,24 @@
       "proof": "Commit b739a9f; npm run lint exit 0; npm test exit 0 (2744 tests, 2744 pass, 0 fail, 245 files, 07:22:53-07:28:00 PST); npm run verify exit 0 (07:28:18-07:35:45 PST); npm run check:stats exit 0 (2744 in 245 files); npm run check:docs exit 0 (112 documents); proofs in docs/TEST-RED-PROOFS.md and docs/audit/m335-integrated-money-capabilities-2026-12-24.md"
     },
     {
+      "id": "m340-vocabulary-canon-with-every-occurrence-and-",
+      "title": "m340: vocabulary canon with every occurrence and a failing check",
+      "state": "done",
+      "opened": "2026-12-24T17:23:36Z",
+      "next": "Review docs/canon/vocabulary-2026-12-23.md definitions and size; no money, key, contract or deploy gate change.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-24T18:11:03Z",
+          "note": "freebuff: Built the vocabulary canon docs/canon/vocabulary-2026-12-23.md (467 terms, 1581 files scanned, 3 skipped, 418512 occurrence lines) with exact definitions, sources and every occurrence line, plus src/vocabulary-canon.ts, scripts/vocabulary-canon-check.ts (npm run check:vocabulary, in verify), tests/vocabulary-canon.test.ts (4 tests) and the red then green proof row 295 / KE-295"
+        }
+      ],
+      "estimateMin": 90,
+      "closed": "2026-12-24T18:11:03Z",
+      "proof": "vocabulary canon check: 467 terms, 1581 files scanned, 3 skipped, 418512 occurrence lines, 0 orphans; fake term in src/loop.ts red exit 1 orphan trace at src/loop.ts:260 then green exit 0; npm test 2763 pass 0 fail; lint, verify, check:stats, check:docs, check:vocabulary, check:strict, check:layout, integrity exit 0"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

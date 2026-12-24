@@ -148,9 +148,9 @@
   "tests": {
     "unit": {
       "dir": "tests",
-      "files": 246,
-      "declared": 2758,
-      "source": "node --import tsx --test tests/*.test.ts (m335 adds 45 tests in 4 new files plus 4 in tests/mainnet-oracle.test.ts; m339 adds 9 tests in tests/m339-strict-standard.test.ts and 5 safe-list entries in tests/script-failure-gate.test.ts: 2,758 tests in 246 files; check-stats counts registered tests)"
+      "files": 247,
+      "declared": 2763,
+      "source": "node --import tsx --test tests/*.test.ts (m335 adds 45 tests in 4 new files plus 4 in tests/mainnet-oracle.test.ts; m339 adds 9 tests in tests/m339-strict-standard.test.ts and 5 safe-list entries in tests/script-failure-gate.test.ts; m340 adds 4 tests in tests/vocabulary-canon.test.ts and 1 safe-list entry in tests/script-failure-gate.test.ts: 2,763 tests in 247 files; check-stats counts registered tests)"
     },
     "brain": {
       "dir": "cloud-brain/test",

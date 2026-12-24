@@ -17120,6 +17120,7 @@
             "scripts/venue-lender-matrix.ts",
             "scripts/verify-chains.ts",
             "scripts/verify-contract.ts",
+            "scripts/vocabulary-canon-check.ts",
             "scripts/watch-near-alerts.ts",
             "scripts/watch.ts",
             "src/aave-history-scan.ts",
@@ -17192,6 +17193,7 @@
             "src/telemetry.ts",
             "src/timeline.ts",
             "src/tip-shelf.ts",
+            "src/vocabulary-canon.ts",
             "src/webhook.ts"
           ]
         }
@@ -38895,6 +38897,426 @@
       ]
     },
     {
+      "path": "src/vocabulary-canon.ts",
+      "sha256": "325651d2064db60358cece8ea0460ddf6dede735bfbf585114bd1422273d577b",
+      "lines": 766,
+      "imports": [
+        {
+          "local": "execFileSync",
+          "imported": "execFileSync",
+          "from": "node:child_process"
+        },
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readdirSync",
+          "imported": "readdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "statSync",
+          "imported": "statSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/vocabulary-canon.ts",
+          "name": "parseVocabularyCanon",
+          "line": 132,
+          "params": [
+            {
+              "name": "markdown",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "ParsedCanon",
+          "returnKeys": [
+            "header",
+            "problems",
+            "skipped",
+            "terms"
+          ],
+          "complete": true,
+          "calls": [
+            "Number",
+            "add",
+            "exec",
+            "find",
+            "get",
+            "has",
+            "includes",
+            "push",
+            "replace",
+            "set",
+            "split",
+            "startsWith",
+            "tableCells",
+            "test",
+            "toLowerCase",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/vocabulary-canon-check.ts"
+          ]
+        },
+        {
+          "module": "src/vocabulary-canon.ts",
+          "name": "termRegex",
+          "line": 251,
+          "params": [
+            {
+              "name": "term",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "RegExp",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "replace",
+            "test"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/vocabulary-canon.ts",
+          "name": "listRepoPaths",
+          "line": 259,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "execFileSync",
+            "existsSync",
+            "filter",
+            "has",
+            "includes",
+            "isDirectory",
+            "isFile",
+            "join",
+            "push",
+            "readdirSync",
+            "sort",
+            "split",
+            "walk"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/vocabulary-canon.ts",
+          "name": "listRepoTextFiles",
+          "line": 305,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "ScannedRepo",
+          "returnKeys": [
+            "files",
+            "skipped"
+          ],
+          "complete": true,
+          "calls": [
+            "includes",
+            "join",
+            "listRepoPaths",
+            "push",
+            "readFileSync",
+            "toString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/vocabulary-canon.ts",
+          "name": "scanFilesForTerms",
+          "line": 335,
+          "params": [
+            {
+              "name": "files",
+              "type": "readonly { path: string; text: string }[]",
+              "optional": false
+            },
+            {
+              "name": "terms",
+              "type": "readonly string[]",
+              "optional": false
+            }
+          ],
+          "returns": "Map<string, string[]>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "add",
+            "exec",
+            "get",
+            "has",
+            "includes",
+            "push",
+            "set",
+            "split",
+            "termRegex",
+            "test"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/vocabulary-canon.ts",
+          "name": "extractUsedVocabulary",
+          "line": 399,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "files",
+              "type": "readonly { path: string; text: string }[]",
+              "optional": false
+            }
+          ],
+          "returns": "UsedVocabulary",
+          "returnKeys": [
+            "glossaryLabels",
+            "inventoryRows",
+            "terms",
+            "vocabularyRows"
+          ],
+          "complete": true,
+          "calls": [
+            "endsWith",
+            "exec",
+            "forEach",
+            "get",
+            "isArray",
+            "keys",
+            "lineOfIndex",
+            "map",
+            "matchAll",
+            "parse",
+            "push",
+            "replaceAll",
+            "split",
+            "startsWith",
+            "tableCells",
+            "test",
+            "trim",
+            "walkSourceFiles"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/vocabulary-canon.ts",
+          "name": "renderVocabularyCanon",
+          "line": 555,
+          "params": [
+            {
+              "name": "terms",
+              "type": "readonly VocabularyTerm[]",
+              "optional": false
+            },
+            {
+              "name": "scan",
+              "type": "ScannedRepo",
+              "optional": false
+            },
+            {
+              "name": "occurrences",
+              "type": "Map<string, string[]>",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "escapeCell",
+            "get",
+            "join",
+            "push"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/vocabulary-canon.ts",
+          "name": "checkVocabularyCanon",
+          "line": 611,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "{ skipUsedTerms?: boolean }",
+              "optional": true
+            }
+          ],
+          "returns": "VocabularyCheckResult",
+          "returnKeys": [
+            "filesScanned",
+            "headerMatches",
+            "occurrenceCount",
+            "ok",
+            "problems",
+            "skipped",
+            "staleTerms",
+            "termCount",
+            "undefinedTerms",
+            "unusedDefinitions"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "every",
+            "existsSync",
+            "extractUsedVocabulary",
+            "filter",
+            "get",
+            "has",
+            "includes",
+            "join",
+            "listRepoTextFiles",
+            "map",
+            "parseVocabularyCanon",
+            "push",
+            "readFileSync",
+            "scanFilesForTerms",
+            "slice",
+            "some",
+            "sort"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/vocabulary-canon-check.ts"
+          ]
+        },
+        {
+          "module": "src/vocabulary-canon.ts",
+          "name": "regenerateVocabularyCanon",
+          "line": 743,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "{ termCount: number; occurrenceCount: number; filesScanned: number; skipped: number }",
+          "returnKeys": [
+            "filesScanned",
+            "occurrenceCount",
+            "skipped",
+            "termCount"
+          ],
+          "complete": true,
+          "calls": [
+            "existsSync",
+            "get",
+            "join",
+            "listRepoTextFiles",
+            "map",
+            "parseVocabularyCanon",
+            "readFileSync",
+            "renderVocabularyCanon",
+            "scanFilesForTerms",
+            "writeFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "${VOCABULARY_CANON_PATH} is missing; write the terms table first",
+            "the canon has structural problems: ${parsed.problems.join('; ')}"
+          ],
+          "callers": [
+            "scripts/vocabulary-canon-check.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/watch-check.ts",
       "sha256": "5ddf913457404b842cb2cc7445e7247f36f9feb62694775b12c8739ced766a58",
       "lines": 140,
@@ -48985,6 +49407,49 @@
           "callers": []
         }
       ]
+    },
+    {
+      "path": "scripts/vocabulary-canon-check.ts",
+      "sha256": "e6fc0f0290e6fd87bc8da13b24bd9aad6ae065bcdcbbec0da34d0c1dbd50bd88",
+      "lines": 68,
+      "imports": [
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "resolve",
+          "imported": "resolve",
+          "from": "node:path"
+        },
+        {
+          "local": "VOCABULARY_CANON_PATH",
+          "imported": "VOCABULARY_CANON_PATH",
+          "from": "../src/vocabulary-canon.js"
+        },
+        {
+          "local": "checkVocabularyCanon",
+          "imported": "checkVocabularyCanon",
+          "from": "../src/vocabulary-canon.js"
+        },
+        {
+          "local": "parseVocabularyCanon",
+          "imported": "parseVocabularyCanon",
+          "from": "../src/vocabulary-canon.js"
+        },
+        {
+          "local": "regenerateVocabularyCanon",
+          "imported": "regenerateVocabularyCanon",
+          "from": "../src/vocabulary-canon.js"
+        }
+      ],
+      "functions": []
     },
     {
       "path": "scripts/watch-near-alerts.ts",

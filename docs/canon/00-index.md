@@ -8,6 +8,8 @@ How to use this canon: read the group file for the protocol or API; the consolid
 
 Related record for m337: [flash-lenders-2026-12-23.md](flash-lenders-2026-12-23.md) re-reads the flash-lender repayment rules (fee, pull or transfer, callback name and signature, receiver rule, chains, cap) on 2026-12-24 and maps them to `contracts/FlashLiquidator.sol`; it is a separate record and does not change the m332 page count above.
 
+Related record for m340: [vocabulary-2026-12-23.md](vocabulary-2026-12-23.md) is the vocabulary canon: every term with its exact definition, source and every occurrence line across all tracked text files, enforced by `npm run check:vocabulary`; it is a separate record and does not change the m332 page count above.
+
 ## Canon files
 
 | File | Covers | Pages (OK / FAILED) |

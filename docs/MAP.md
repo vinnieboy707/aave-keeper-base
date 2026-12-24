@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 249 |
-| Exported functions | 927 |
-| Calls mapped | 4277 |
-| Tested by a call | 926 |
+| Modules | 251 |
+| Exported functions | 936 |
+| Calls mapped | 4374 |
+| Tested by a call | 935 |
 | Untested | 1 |
 
 ## What the map records
@@ -2159,6 +2159,20 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `baseVenueRefusal` | 48 | `doc: unknown` | string \| undefined (partial) | none | `BigInt`, `String`, `add`, `has`, `isArray`, `isInteger`, `isNaN`, `parse`, `split`, `trim` | yes |
 | `loadMeasuredBaseVenues` | 92 | `file: URL | string` (optional) | BaseVenueMeasurement (partial) | none | `baseVenueRefusal`, `parse`, `readFileSync` | yes |
+
+## `src/vocabulary-canon.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `parseVocabularyCanon` | 132 | `markdown: string` | ParsedCanon · keys: `header`, `problems`, `skipped`, `terms` | none | `Number`, `add`, `exec`, `find`, `get`, `has`, `includes`, `push`, `replace`, `set`, `split`, `startsWith`, `tableCells`, `test`, `toLowerCase`, `trim` | yes |
+| `termRegex` | 251 | `term: string` | RegExp (partial) | none | `replace`, `test` | yes |
+| `listRepoPaths` | 259 | `root: string` | string[] (partial) | none | `execFileSync`, `existsSync`, `filter`, `has`, `includes`, `isDirectory`, `isFile`, `join`, `push`, `readdirSync`, `sort`, `split`, `walk` | yes |
+| `listRepoTextFiles` | 305 | `root: string` | ScannedRepo · keys: `files`, `skipped` | none | `includes`, `join`, `listRepoPaths`, `push`, `readFileSync`, `toString` | yes |
+| `scanFilesForTerms` | 335 | `files: readonly { path: string; text: string }[]`, `terms: readonly string[]` | Map<string, string[]> (partial) | none | `add`, `exec`, `get`, `has`, `includes`, `push`, `set`, `split`, `termRegex`, `test` | yes |
+| `extractUsedVocabulary` | 399 | `root: string`, `files: readonly { path: string; text: string }[]` | UsedVocabulary · keys: `glossaryLabels`, `inventoryRows`, `terms`, `vocabularyRows` | none | `endsWith`, `exec`, `forEach`, `get`, `isArray`, `keys`, `lineOfIndex`, `map`, `matchAll`, `parse`, `push`, `replaceAll`, `split`, `startsWith`, `tableCells`, `test`, `trim`, `walkSourceFiles` | yes |
+| `renderVocabularyCanon` | 555 | `terms: readonly VocabularyTerm[]`, `scan: ScannedRepo`, `occurrences: Map<string, string[]>` | string (partial) | none | `escapeCell`, `get`, `join`, `push` | yes |
+| `checkVocabularyCanon` | 611 | `root: string`, `options: { skipUsedTerms?: boolean }` (optional) | VocabularyCheckResult · keys: `filesScanned`, `headerMatches`, `occurrenceCount`, `ok`, `problems`, `skipped`, `staleTerms`, `termCount`, `undefinedTerms`, `unusedDefinitions` | none | `String`, `every`, `existsSync`, `extractUsedVocabulary`, `filter`, `get`, `has`, `includes`, `join`, `listRepoTextFiles`, `map`, `parseVocabularyCanon`, `push`, `readFileSync`, `scanFilesForTerms`, `slice`, `some`, `sort` | yes |
+| `regenerateVocabularyCanon` | 743 | `root: string` | { termCount: number; occurrenceCount: number; filesScanned: number; skipped: number } · keys: `filesScanned`, `occurrenceCount`, `skipped`, `termCount` | none | `existsSync`, `get`, `join`, `listRepoTextFiles`, `map`, `parseVocabularyCanon`, `readFileSync`, `renderVocabularyCanon`, `scanFilesForTerms`, `writeFileSync` | yes |
 
 ## `src/watch-check.ts`
 

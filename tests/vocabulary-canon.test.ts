@@ -1,0 +1,184 @@
+/**
+ * Vocabulary canon tests (m340).
+ *
+ * A small scratch repository proves the three hard failures of
+ * `scripts/vocabulary-canon-check.ts`: a fake term in code with no definition,
+ * a definition with no occurrence, and an occurrence line that went stale after
+ * a file change. Each proof runs the CLI so the exit code is the real one.
+ */
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, it } from 'node:test';
+import {
+  VOCABULARY_CANON_PATH,
+  checkVocabularyCanon,
+  extractUsedVocabulary,
+  listRepoPaths,
+  listRepoTextFiles,
+  parseVocabularyCanon,
+  regenerateVocabularyCanon,
+  renderVocabularyCanon,
+  scanFilesForTerms,
+  termRegex,
+} from '../src/vocabulary-canon.js';
+
+const ROOT = process.cwd();
+const SCRIPT = fileURLToPath(new URL('../scripts/vocabulary-canon-check.ts', import.meta.url));
+
+function put(dir: string, rel: string, text: string): void {
+  const full = join(dir, rel);
+  mkdirSync(dirname(full), { recursive: true });
+  writeFileSync(full, text);
+}
+
+function runCheck(dir: string): { status: number | null; stdout: string; stderr: string } {
+  const result = spawnSync(process.execPath, ['--import', 'tsx', SCRIPT, '--root', dir], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    timeout: 120000,
+  });
+  return { status: result.status, stdout: String(result.stdout ?? ''), stderr: String(result.stderr ?? '') };
+}
+
+function buildFixture(): { dir: string; canon: string } {
+  const dir = mkdtempSync(join(tmpdir(), 'vocab-canon-'));
+  put(
+    dir,
+    'docs/VOCABULARY.md',
+    '# VOCABULARY\n\n| # | Word | Canonical form | Definition | Anchor |\n| --- | --- | --- | --- | --- |\n' +
+      '| 1 | alpha | `alpha` | The first test term. | `src/a.ts` |\n',
+  );
+  put(dir, 'docs/GLOSSARY.md', '# Glossary\n\n**Alpha** — The first test term.\n');
+  put(
+    dir,
+    'data/codebase-inventory-2026-12-21.json',
+    `${JSON.stringify({ vocabulary: [{ term: 'alpha', evidence: 'src/a.ts', plainMeaning: 'The first test term.' }] }, null, 2)}\n`,
+  );
+  put(
+    dir,
+    'docs/standards/DEFINITIONS.md',
+    '# Definitions\n\n## B. Reason codes\nSource: test.\n\n`BAD_CODE` wrong thing | `OTHER_CODE` other thing.\n\n## C. Votes\n\n- one\n',
+  );
+  put(
+    dir,
+    'db/t.sql',
+    "create table public.demo (\n  id bigint not null,\n  status text not null check (status in ('open', 'closed'))\n);\n",
+  );
+  const q = String.fromCharCode(39);
+  const logLine = 'export const log = { level' + ': ' + q + 'info' + q + ' };';
+  const stateLine = 'export const state = { status' + ': ' + q + 'open' + q + ' };';
+  const eventLine = 'export const KEEPER_EVENT_' + 'KINDS = [' + q + 'evt_one' + q + '];';
+  const errorLine = 'export class ' + 'DemoError' + ' extends Error {}';
+  const timeLine = 'export const when = { timeZone' + ': ' + q + 'America/Los_Angeles' + q + ' };';
+  put(
+    dir,
+    'src/a.ts',
+    `export const alpha = 1;\n${logLine}\n${stateLine}\n${eventLine}\n${errorLine}\n${timeLine}\n// alpha open BAD_CODE\n`,
+  );
+  put(dir, 'package.json', `${JSON.stringify({ scripts: { 'check:demo': 'node scripts/demo.mjs' } }, null, 2)}\n`);
+  // The canon is created before the scan so the scanner skips it like the real tree.
+  put(dir, VOCABULARY_CANON_PATH, '# placeholder\n');
+  const terms = [
+    { term: 'alpha', category: 'shared-vocabulary', definition: 'The first test term.', source: 'docs/VOCABULARY.md row 1; docs/GLOSSARY.md "Alpha"; data/codebase-inventory-2026-12-21.json vocabulary[0]' },
+    { term: 'info', category: 'log-level', definition: 'Normal information log level.', source: 'src/a.ts log literal' },
+    { term: 'open', category: 'status-value', definition: 'Status value: the item is open.', source: 'db/t.sql check; src/a.ts literal' },
+    { term: 'closed', category: 'status-value', definition: 'Status value: the item is closed.', source: 'db/t.sql check' },
+    { term: 'evt_one', category: 'event-name', definition: 'A test event name.', source: 'src/a.ts KEEPER_EVENT_KINDS' },
+    { term: 'DemoError', category: 'error-kind', definition: 'A test error class.', source: 'src/a.ts class' },
+    { term: 'America/Los_Angeles', category: 'pt-time', definition: 'The Pacific Time zone name.', source: 'src/a.ts timeZone literal' },
+    { term: 'BAD_CODE', category: 'gate-code', definition: 'Wrong thing.', source: 'docs/standards/DEFINITIONS.md §B' },
+    { term: 'OTHER_CODE', category: 'gate-code', definition: 'Other thing.', source: 'docs/standards/DEFINITIONS.md §B' },
+    { term: 'check:demo', category: 'gate-code', definition: 'A test gate command.', source: 'package.json scripts.check:demo' },
+    { term: 'public.demo', category: 'table-name', definition: 'A test table.', source: 'db/t.sql:1' },
+    { term: 'id', category: 'column-name', definition: 'A test id column.', source: 'db/t.sql:2' },
+    { term: 'status', category: 'column-name', definition: 'A test status column.', source: 'db/t.sql:3' },
+  ].map((term, index) => ({ ...term, id: `V${String(index + 1).padStart(3, '0')}`, occurrences: [] as string[] }));
+  const repo = listRepoTextFiles(dir);
+  const occurrences = scanFilesForTerms(repo.files, terms.map((term) => term.term));
+  for (const term of terms) term.occurrences = occurrences.get(term.term) ?? [];
+  const canon = renderVocabularyCanon(terms, repo, occurrences);
+  put(dir, VOCABULARY_CANON_PATH, canon);
+  return { dir, canon };
+}
+
+describe('vocabulary canon check', () => {
+  it('passes on the scratch fixture and prints the term count', () => {
+    const { dir, canon } = buildFixture();
+    try {
+      const result = runCheck(dir);
+      assert.equal(result.status, 0, result.stderr || result.stdout);
+      assert.match(result.stdout, /vocabulary OK: 13 terms, \d+ files scanned, 1 skipped, \d+ occurrence lines, 0 orphans/);
+      const parsed = parseVocabularyCanon(canon);
+      assert.equal(parsed.terms.length, 13, 'the parser reads every term row');
+      assert.ok(termRegex('alpha').test('export const alpha = 1;'), 'the word-boundary regex matches a whole token');
+      assert.ok(listRepoPaths(dir).includes('src/a.ts'), 'the repo walk lists tracked files');
+      const scanned = listRepoTextFiles(dir);
+      const used = extractUsedVocabulary(dir, scanned.files);
+      assert.ok(used.terms.some((item) => item.term === 'alpha'), 'extraction finds the vocabulary row');
+      assert.equal(checkVocabularyCanon(dir).ok, true, 'the module check agrees with the CLI');
+      assert.equal(regenerateVocabularyCanon(dir).termCount, 13, 'regeneration keeps every term');
+      assert.equal(runCheck(dir).status, 0, 'the canon is still green after regeneration');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('fails when a fake term is added to code with no definition, and passes again when removed', () => {
+    const { dir } = buildFixture();
+    try {
+      const source = join(dir, 'src', 'a.ts');
+      const before = readFileSync(source, 'utf8');
+      const q = String.fromCharCode(39);
+      const probe = 'export const probe = { level' + ': ' + q + 'trace' + q + ' };';
+      writeFileSync(source, `${before}${probe}\n`);
+      const red = runCheck(dir);
+      assert.equal(red.status, 1, red.stdout || red.stderr);
+      assert.match(red.stderr, /vocabulary FAILED: 13 terms.*undefined=1/);
+      assert.match(red.stderr, /ORPHAN undefined term "trace" used as log-level at src\/a\.ts:/);
+      writeFileSync(source, before);
+      const green = runCheck(dir);
+      assert.equal(green.status, 0, green.stderr || green.stdout);
+      assert.match(green.stdout, /vocabulary OK: 13 terms/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('fails when a definition never occurs', () => {
+    const { dir, canon } = buildFixture();
+    try {
+      const row = '| V099 | `neverusedterm` | shared-vocabulary | A term with no occurrence. | test source |\n';
+      const withRow = canon.replace('## Files skipped', `${row}\n## Files skipped`);
+      const withBlock = `${withRow}\n### V099 \`neverusedterm\`\n\n\`\`\`text\n\`\`\`\n`;
+      writeFileSync(join(dir, VOCABULARY_CANON_PATH), withBlock);
+      const result = runCheck(dir);
+      assert.equal(result.status, 1, result.stdout || result.stderr);
+      assert.match(result.stderr, /unused=1/);
+      assert.match(result.stderr, /ORPHAN unused definition "neverusedterm" \(V099\): 0 occurrences/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('fails when an occurrence line is out of date after a file change', () => {
+    const { dir } = buildFixture();
+    try {
+      const source = join(dir, 'src', 'a.ts');
+      const before = readFileSync(source, 'utf8');
+      writeFileSync(source, `${before}// alpha again\n`);
+      const red = runCheck(dir);
+      assert.equal(red.status, 1, red.stdout || red.stderr);
+      assert.match(red.stderr, /out-of-date=1/);
+      assert.match(red.stderr, /ORPHAN out-of-date occurrences "alpha" \(V001\): canon has \d+, scan has \d+; missing src\/a\.ts:8/);
+      writeFileSync(source, before);
+      const green = runCheck(dir);
+      assert.equal(green.status, 0, green.stderr || green.stdout);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});

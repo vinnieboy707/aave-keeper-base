@@ -2,7 +2,7 @@
 
 One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md): the fault, the fix commit when the proof records one (otherwise "not recorded in TEST-RED-PROOFS row N"), the guarding test as "file :: test name", and the proof row it comes from. The ledger is checked by `npm run check:known-errors`: a row whose test does not exist in the repo is an orphan and fails, and a new fault row in TEST-RED-PROOFS.md with no ledger row fails. To add a fault, add its proof row and its ledger row together.
 
-294 rows, each naming an existing test.
+295 rows, each naming an existing test.
 
 | ID | Fault | Fix commit | Guarding test | Source |
 | --- | --- | --- | --- | --- |
@@ -300,3 +300,4 @@ One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PR
 | KE-292 | m339 known-error ledger coverage and orphan rows | not recorded in TEST-RED-PROOFS row 292 | `tests/m339-strict-standard.test.ts :: known-error ledger rows name an existing test` | TEST-RED-PROOFS row 292 |
 | KE-293 | m339 profit tracking rows and failed-attempt audit rule | not recorded in TEST-RED-PROOFS row 293 | `tests/m339-strict-standard.test.ts :: profit tracking: a failed attempt with no audit line is an error` | TEST-RED-PROOFS row 293 |
 | KE-294 | m339 strict-standard command and docs | not recorded in TEST-RED-PROOFS row 294 | `tests/m339-strict-standard.test.ts :: strict standard: one verify command runs every check in order and the docs pin it` | TEST-RED-PROOFS row 294 |
+| KE-295 | m340 vocabulary canon check: a used term with no definition | not recorded in TEST-RED-PROOFS row 295 | `tests/vocabulary-canon.test.ts :: fails when a fake term is added to code with no definition, and passes again when removed` | TEST-RED-PROOFS row 295 |
