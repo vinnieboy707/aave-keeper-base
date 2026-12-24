@@ -1,0 +1,158 @@
+{
+  "what": "Fresh read-only deploy-wallet and gas reads for docs/plan/deploy-base-arbitrum-solana-2026-12-23.md",
+  "readAtUtc": "2026-12-24T13:12:59.826Z",
+  "notes": [],
+  "chains": {
+    "ethereum": {
+      "chainId": 1,
+      "rpc": "https://eth.drpc.org",
+      "explorer": "https://etherscan.io",
+      "readAtPt": "12/24/2026, 05:12:59",
+      "readAtUtc": "2026-12-24T13:12:59.830Z",
+      "block": 26700454,
+      "gasPriceWei": "159339775",
+      "gasPriceGwei": "0.159339775",
+      "operator": {
+        "address": "0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f",
+        "balanceWei": "6881669985099840",
+        "balanceEth": "0.00688166998509984",
+        "nonce": 2
+      },
+      "owner": {
+        "address": "0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a",
+        "balanceWei": "176715260154035",
+        "balanceEth": "0.000176715260154035"
+      },
+      "wethOraclePrice8": "156844322370",
+      "wethUsd": 1568.4432237,
+      "deploy": {
+        "args": [
+          "0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a",
+          "0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f",
+          "0xBA12222222228d8Ba445958a75a0704d566BF2C8",
+          "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+          "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
+          "0x54586bE62E3c3580375aE3723C145253060Ca0C2",
+          "10"
+        ],
+        "initcodeBytes": 45620,
+        "gas": 9750182,
+        "gasError": null,
+        "estCostWei": "1553591806089050",
+        "estCostEth": "0.00155359180608905",
+        "estCostUsd": "2.4367",
+        "floor0_005Usd": "7.84",
+        "opUsd": "10.79",
+        "ownerUsd": "0.28"
+      }
+    },
+    "base": {
+      "chainId": 8453,
+      "rpc": "https://base.drpc.org",
+      "explorer": "https://basescan.org",
+      "readAtPt": "12/24/2026, 05:13:01",
+      "readAtUtc": "2026-12-24T13:13:01.861Z",
+      "block": 74638033,
+      "gasPriceWei": "6006399",
+      "gasPriceGwei": "0.006006399",
+      "operator": {
+        "address": "0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f",
+        "balanceWei": "5009860812694344",
+        "balanceEth": "0.005009860812694344",
+        "nonce": 1
+      },
+      "owner": {
+        "address": "0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a",
+        "balanceWei": "1361236485031348",
+        "balanceEth": "0.001361236485031348"
+      },
+      "wethOraclePrice8": "156572169919",
+      "wethUsd": 1565.72169919,
+      "deploy": {
+        "args": [
+          "0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a",
+          "0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f",
+          "0xBA12222222228d8Ba445958a75a0704d566BF2C8",
+          "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+          "0x2626664c2603336E57B271c5C0b26F421741e481",
+          "0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156",
+          "10"
+        ],
+        "initcodeBytes": 45620,
+        "gas": 9750182,
+        "gasError": null,
+        "estCostWei": "58563483414618",
+        "estCostEth": "0.000058563483414618",
+        "estCostUsd": "0.0917",
+        "floor0_005Usd": "7.83",
+        "opUsd": "7.84",
+        "ownerUsd": "2.13"
+      }
+    },
+    "arbitrum": {
+      "chainId": 42161,
+      "rpc": "https://arb1.arbitrum.io/rpc",
+      "explorer": "https://arbiscan.io",
+      "readAtPt": "12/24/2026, 05:13:03",
+      "readAtUtc": "2026-12-24T13:13:03.601Z",
+      "block": 536292613,
+      "gasPriceWei": "20000000",
+      "gasPriceGwei": "0.02",
+      "operator": {
+        "address": "0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f",
+        "balanceWei": "4800000000000000",
+        "balanceEth": "0.0048",
+        "nonce": 0
+      },
+      "owner": {
+        "address": "0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a",
+        "balanceWei": "105706366398474",
+        "balanceEth": "0.000105706366398474"
+      },
+      "wethOraclePrice8": "156734390000",
+      "wethUsd": 1567.3439,
+      "deploy": {
+        "args": [
+          "0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a",
+          "0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f",
+          "0xBA12222222228d8Ba445958a75a0704d566BF2C8",
+          "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+          "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
+          "0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7",
+          "10"
+        ],
+        "initcodeBytes": 45620,
+        "gas": 9801674,
+        "gasError": null,
+        "estCostWei": "196033480000000",
+        "estCostEth": "0.00019603348",
+        "estCostUsd": "0.3073",
+        "floor0_005Usd": "7.84",
+        "opUsd": "7.52",
+        "ownerUsd": "0.17"
+      }
+    }
+  },
+  "solana": {
+    "rpc": "https://api.mainnet.solana.com",
+    "readAtPt": "12/24/2026, 05:13:05",
+    "readAtUtc": "2026-12-24T13:13:05.532Z",
+    "health": {
+      "jsonrpc": "2.0",
+      "result": "ok",
+      "id": 1
+    },
+    "slot": {
+      "jsonrpc": "2.0",
+      "result": 485410535,
+      "id": 1
+    },
+    "genesisHash": {
+      "jsonrpc": "2.0",
+      "result": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+      "id": 1
+    },
+    "deployWallet": null,
+    "deployWalletNote": "No Solana program or program keypair exists in this repository; no Solana deploy wallet to read; balance NOT READ (never zero)"
+  }
+}

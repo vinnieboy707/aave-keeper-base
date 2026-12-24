@@ -1,0 +1,167 @@
+# Flash lender repayment rules canon (m337)
+
+[← docs map](../INDEX.md) · [repo flash-lender list](05-flash-lenders.md)
+
+Read-only vendor documentation read for task m337 on **2026-12-24, 05:06:43 to
+05:06:56 PST**, plus one interface page re-read at **05:16:41 PST**
+(`America/Los_Angeles`, PST = UTC−8). No key was read, nothing was signed and
+nothing was sent. Every rule below is quoted or paraphrased from the page in
+the Source column; a field the page does not state is written **NOT STATED** and
+is never filled in from memory.
+
+**Real count.** The repository lists **18 provider ids** in
+`contracts/FlashLiquidator.sol` and `docs/LIQUIDATION.md`. They are **17
+distinct families** (ids 1 and 12 are both Aave V3). Of those:
+
+- **11 families** have a readable flash-loan repayment rule in their own vendor
+  documentation: Aave V3 (ids 1 and 12), Balancer V2 (2), Morpho Blue (3),
+  Uniswap V3 pool (4), Euler V2 (6), Spark (7), Uniswap V2 (8), Maker/Sky
+  DssFlash (11), Balancer V3 (13), Uniswap V4 (14) and DODO (17). The
+  **ERC-3156 standard** (EIP-3156) is recorded separately and defines the
+  callback shape used by ids 5, 9 and 11.
+- **3 families** are partial: PancakeSwap V2 (15) and PancakeSwap V3 (16) state
+  fee tiers only, and Fluid/Instadapp (18) states the callback interface only.
+- **3 families** are left out: Compound V3 Comet (5) has no flash-loan entry
+  point in its docs or in the deployed Comet code, Equalizer (9) has no
+  flash-loan rule in its docs, and dYdX (10) documents v4 only (Solo Margin is
+  closing).
+
+This is not padded to 11. It is the count the repository and the vendor pages
+give.
+
+## 1. Fetch record
+
+All pages returned HTTP 200 except where marked otherwise. The raw HTML is not
+committed; the SHA-256 is of the raw response body.
+
+| ID | Final URL | HTTP | Bytes | SHA-256 | Read at (PT) |
+| --- | --- | ---: | ---: | --- | --- |
+| L01 | <https://docs-v2.balancer.fi/reference/contracts/flash-loans.html> | 200 | 77,966 | `619c28f2a065e67e5efa1867a9f6bce662ae85993ec89b1d0cfef44aa7efcd32` | 2026-12-24 05:06:43 PST |
+| L02 | <https://docs.balancer.fi/concepts/vault/flash-loans.html> | 200 | 68,059 | `c2bf949e8d633798e362d53d69708a833618535d69301a99762646d49737712f` | 2026-12-24 05:06:44 PST |
+| L03 | <https://docs.morpho.org/learn/concepts/flashloans/> | 200 | 382,950 | `0ad4f4890232e81dbaf0d9f53d9b59de9cf24c257aeb73dee7bb2804d9d014ab` | 2026-12-24 05:06:44 PST |
+| L04 | <https://docs.compound.xyz/> | 200 | 286,485 | `249d3c220a5a95f4c89b9ede8fe91172b5ee9882b0d3fcd94a790b813161577c` | 2026-12-24 05:06:45 PST |
+| L05 | <https://docs.euler.finance/build/evk/interacting-with-vaults/> | 200 | 101,961 | `40de79aecabfa8802c200dbe002a7ce6669a9ffbab9bf7201721d72d5372d3d5` | 2026-12-24 05:06:46 PST |
+| L06 | <https://aave.com/docs/aave-v3/guides/flash-loans> | 200 | 288,552 | `ece219b695df89a911ee0661df88dd08a4e84fec080f8f14e68b7822cef3eb13` | 2026-12-24 05:06:47 PST |
+| L07 | <https://docs.spark.finance/dev/sparklend/features/flash-loans> | 200 | 61,462 | `dabaef2171d728cb91d0edd956a542a715193de87723ebf32514d9d6938c03de` | 2026-12-24 05:06:47 PST |
+| L08 | <https://developers.uniswap.org/docs/protocols/v3/guides/flash-swaps/getting-started> | 200 | 345,533 | `ffa280d50d6fd61e7a400b4c50e4d73878adacc6d5a0d6c55a7e8606f14dbdcb` | 2026-12-24 05:06:48 PST |
+| L09 | <https://developers.uniswap.org/docs/protocols/v2/guides/flash-swaps> | 200 | 344,541 | `64c5c920728933f0a498caf5bccb0cee7b0920f22b85ac67331f58855386f501` | 2026-12-24 05:06:49 PST |
+| L10 | <https://developers.uniswap.org/docs/protocols/v4/concepts/flash-accounting> | 200 | 332,722 | `f09af9406d09816d0aebf03c54ff729c4b1deff679b4a5b3599436ab64c34a20` | 2026-12-24 05:06:50 PST |
+| L11 | <https://developers.skyeco.com/protocol/liquidity/dai-flash-mint/> | 200 | 74,766 | `4cb5b68cc7b413a8eba2d2cd198b580802de33c732be20470795b1eda44952da` | 2026-12-24 05:06:51 PST |
+| L12 | <https://docs.equalizer.exchange/> | 200 | 16,240 | `3f7258a61d1e29ee8f728faa71e21a4e1166ecd3471121305dec34f105a5cd54` | 2026-12-24 05:06:51 PST |
+| L13 | <https://docs.dydx.xyz/> | 200 | 30,647 | `d5b4453f46a73ff4c0c8894ffc73349fee6aaa89d5c83f577a2ea6f3d677ebd1` | 2026-12-24 05:06:52 PST |
+| L14 | <https://docs.pancake.xyz/trade/pancake-exchange/trade> | 200 | 108,915 | `a9c3d1fd7c3a0d795c77d9918e3b593d6c363472ab16d784cc4e7cbb30f448d9` | 2026-12-24 05:06:52 PST |
+| L15 | <https://docs.pancake.xyz/trading-tools/building-trading-agents-on-pancake-v3> | 200 | 188,573 | `ac93f448bd9976e8d50786f8d19a775a65f1ad3174524d0342921f6100bbc09e` | 2026-12-24 05:06:53 PST |
+| L16 | <https://docs.dodoex.io/en/developer/contracts/dodo-v1-v2/guides/flash-loan> | 200 | 82,429 | `2df10d55fd4e30431f04affbe78f00dcb1a4664d8b7228b6fb7fd6a89eafa29d` | 2026-12-24 05:06:54 PST |
+| L17 | <https://docs.fluid.instadapp.io/> | 200 | 782,598 | `b0638a633270d454f8d96ca80362516e7eb3b516c02e1b2aa8022fee5cc26649` | 2026-12-24 05:06:54 PST |
+| L18 | <https://docs.fluid.instadapp.io/autogenerated-docs/periphery/liquidation/implementations/implementationsV1.sol/interface.InstaFlashInterface.html> | 200 | 777,307 | `f05e7eabea47f98981c5eb224b1da204783f5ccef327ab04e2304190b7912dcb` | 2026-12-24 05:06:55 PST |
+| L18R | <https://docs.fluid.instadapp.io/autogenerated-docs/periphery/liquidation/implementations/implementationsV1.sol/interface.InstaFlashReceiverInterface.html> | 200 | 777,619 | `5b840b7634525c0097924215407d4a8aa6c1abcbaf1b3a57bef93e9e66444a29` | 2026-12-24 05:16:41 PST |
+| L19 | <https://eips.ethereum.org/EIPS/eip-3156> | 200 | 46,874 | `b7ad0c8d44326679bc6e2dfb73d1885dfdd758e5eb0eca9427f6389e86c0afce` | 2026-12-24 05:06:55 PST |
+
+## 2. Documented repayment rules (11 families + ERC-3156)
+
+Every row states the fee, the repayment mechanism, the callback name and
+signature, the receiver or reentrancy rule, the chains and the cap as the cited
+page states them. "Not stated" is a real answer; the contract side is in
+section 5.
+
+| Family (provider id) | Fee in bps | Repayment inside the same transaction | Callback name and signature | Receiver / reentrancy rule | Chains per page | Cap per page | Source (URL, read at PT) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Aave V3, simple and batch (1, 12) | 0.05% = **5 bps** at deployment; governance can change it; read `FLASHLOAN_PREMIUM_TOTAL`. Waived for approved flash borrowers on `flashLoan()` (multi-asset); **never** waived on `flashLoanSimple()`. | **Approval pull:** approve the Pool for `amount + fee` before the callback ends; the Pool then pulls it. Batch has the same rule. | Simple: `executeOperation(address asset, uint256 amount, uint256 premium, address initiator, bytes params) returns (bool)`. Batch: `executeOperation(address[] assets, uint256[] amounts, uint256[] premiums, address initiator, bytes params) returns (bool)`. Implement `IFlashLoanSimpleReceiver` or `IFlashLoanReceiver`. | Implement the receiver interface; the callback returns true (docs: receiver implements the interface and approves the Pool). | NOT STATED on the flash page (V3 pool addresses read per chain in `config/chains/`). | Reserve liquidity; no numeric cap in the doc. | L06 <https://aave.com/docs/aave-v3/guides/flash-loans>, read 2026-12-24 05:06:47 PST |
+| Balancer V2 Vault (2) | **0 bps** — "Currently there are 0 fees for flash loans." | Transfer: the Vault holds all pool tokens and checks its own balance; the repo audit and `docs/LIQUIDATION.md` BAL-03 record transfer of `amounts + feeAmounts`. Fee array is reported by the Vault. | `receiveFlashLoan(IERC20[] tokens, uint256[] amounts, uint256[] feeAmounts, bytes userData)`. | Require `msg.sender == vault`; one token and one fee for the single-asset route. Multi-token is permitted by the ABI. | NOT STATED on the page; deployment pages for Ethereum, Arbitrum and Base are linked in its navigation. | Vault consolidated balances; no numeric cap. | L01 <https://docs-v2.balancer.fi/reference/contracts/flash-loans.html>, read 2026-12-24 05:06:43 PST |
+| Morpho Blue (3) | **NOT STATED** on the flash-loan page. The repo audit records 0 bps and the contract repays exactly `assets`. | **Approval pull:** the borrower "must approve Morpho to pull back the borrowed amount"; Morpho pulls the assets after the callback. A failed repayment reverts the whole transaction. | `onMorphoFlashLoan(uint256 assets, bytes calldata data)` (page writes `onMorphoFlashLoan(amount, data)`). | Implement `IMorphoFlashLoanCallback`; `msg.sender == Morpho`; the page warns to be careful with external calls inside the callback. | NOT STATED on the flash page (chain config enables ids 3 on Ethereum and Base; Arbitrum is a candidate field). | No numeric cap; the page says borrow "any amount" and repay in the same transaction. | L03 <https://docs.morpho.org/learn/concepts/flashloans/>, read 2026-12-24 05:06:44 PST |
+| Uniswap V3 pool (4) | **NOT STATED** as bps on this page; the pool passes `fee0` and `fee1` to the callback (the pool's own fee tier). | Transfer: the borrower receives the tokens, swaps, and pays the first pool back before the callback returns; the example sends the profit to the caller. | `uniswapV3FlashCallback(uint256 fee0, uint256 fee1, bytes calldata data)`. | Implement `IUniswapV3FlashCallback`; the pool calls `msg.sender`; only the pool may enter. | NOT STATED on the page (V3 pools are configured per chain). | Limited by pool token balances; no cap stated. | L08 <https://developers.uniswap.org/docs/protocols/v3/guides/flash-swaps/getting-started>, read 2026-12-24 05:06:48 PST |
+| Euler V2 EVault (6) | **NOT STATED**. "A configured hook can impose additional policy or fees." The contract repays fee 0 and the vault's own balance check decides. | Transfer: the vault "requires the vault's asset balance to be restored before the callback completes"; the example restores it with `safeTransfer`. | `onFlashLoan(bytes data)` on the caller (not ERC-3156). | Require `msg.sender == address(vault)`; the page says the borrower must restrict who can start the flow and what external calls it makes; EVC-authenticated caller. | NOT STATED on the page (chain config enables id 6 on Ethereum and Base). | Limited by available vault cash; no numeric cap. | L05 <https://docs.euler.finance/build/evk/interacting-with-vaults/>, read 2026-12-24 05:06:46 PST |
+| Spark (7) | Governance-set bps via `updateFlashloanPremiumTotal`; read `FLASHLOAN_PREMIUM_TOTAL()` and `FLASHLOAN_PREMIUM_TO_PROTOCOL()`. Waived for `FLASH_BORROWER_ROLE` on multi-asset `flashLoan()`; never waived on `flashLoanSimple()`. No number in the doc. | **Approval pull:** the Pool settles principal + premium after the callback; the receiver approves it (same shape as Aave V3; `docs/LIQUIDATION.md` SPK-01). | `executeOperation(address[] assets, uint256[] amounts, uint256[] premiums, address initiator, bytes params) returns (bool)`. | Implement `IFlashLoanReceiver` (multi-asset) or `IFlashLoanSimpleReceiver` (single). **Must return true**; false reverts with `INVALID_FLASHLOAN_EXECUTOR_RETURN` (error 13). Non-zero `interestRateModes` are disabled and revert `FLASHLOAN_INTO_BORROW_DEPRECATED`; reserves must be active and not paused. | NOT STATED on the page (chain config enables id 7 on Ethereum only). | Reserve preconditions and liquidity; no numeric cap. | L07 <https://docs.spark.finance/dev/sparklend/features/flash-loans>, read 2026-12-24 05:06:47 PST |
+| Uniswap V2 pair (8) | **30 bps** — the pair invariant applies the 0.3% LP fee (`DAIReturned * .997`); the page also compares about 30 bps for a swap. | Transfer: the borrower returns the borrowed amount plus the 0.3% fee before the callback ends; the pair checks the invariant afterwards. | `uniswapV2Call(address sender, uint256 amount0, uint256 amount1, bytes data)` (callback named on the same page set; U05-1). | The pair calls `msg.sender`; the callback checks `sender` is this contract. | NOT STATED on the page (chain config enables id 8 on Ethereum and Base). | Pair reserves; no numeric cap. | L09 <https://developers.uniswap.org/docs/protocols/v2/guides/flash-swaps>, read 2026-12-24 05:06:49 PST |
+| Maker / Sky DssFlash (11) | `toll` in wad units, transferred to the vow at the end of a successful mint. **No numeric bps stated.** | **Approval pull:** approve `amount + fee` for the lender; the reference borrower calls `lender.flashFee(token, amount)` and approves `amount + fee` before `flashLoan`. | ERC-3156 `onFlashLoan(address initiator, address token, uint256 amount, uint256 fee, bytes calldata data) returns (bytes32)`. | ERC-3156 borrower: require `msg.sender == lender`, `initiator == address(this)`, return `keccak256("ERC3156FlashBorrower.onFlashLoan")`. Also exposes `vatDaiFlashLoan` for internal vat Dai. | NOT STATED (Dai flash mint on Ethereum mainnet; config enables id 11 on Ethereum only). | Debt ceiling `line` in rad units, governance-set; **no numeric value stated**. | L11 <https://developers.skyeco.com/protocol/liquidity/dai-flash-mint/>, read 2026-12-24 05:06:51 PST |
+| Balancer V3 Vault (13) | **NOT STATED** on the page (canon L02-2). Repo audit records 0 bps. | **Transfer then settle:** transfer `amount` to the Vault, then call `settle(token, amountHint)` inside the transient unlocked state; the borrowed amount must be returned before the transaction ends. | Callback is selected in `unlock(abi.encodeWithSelector(callback.selector, userData))`; the page's example is `receiveFlashLoan(bytes memory userData)`. The contract uses `onBalancerV3FlashLoan(bytes)` with the same shape. | Require `msg.sender == address(balancerVault)`; the Vault is in a transient unlocked state for the duration. | NOT STATED on the page (chain config enables id 13 on Ethereum, Base and Arbitrum). | Vault balances; no numeric cap. | L02 <https://docs.balancer.fi/concepts/vault/flash-loans.html>, read 2026-12-24 05:06:44 PST |
+| Uniswap V4 PoolManager (14) | **NOT STATED** for flash accounting; the rule is exact deltas, not a loan fee. Swap fees belong to the pool. | **Transfer and settle:** `unlock`, take tokens, run the route, then return every currency delta to zero with `sync`, transfer and `settle` before `unlock` returns. No approval pull. | `unlock(bytes calldata data)` calls `unlockCallback(bytes calldata data) returns (bytes memory)` on `msg.sender`. | Implement `IUnlockCallback`; require `msg.sender == PoolManager`; all currency deltas must resolve to zero or the unlock reverts. | NOT STATED on the page (config enables id 14 on Ethereum and Base; Arbitrum PoolManager is a candidate). | Limited by pool balances; no numeric cap. | L10 <https://developers.uniswap.org/docs/protocols/v4/concepts/flash-accounting>, read 2026-12-24 05:06:50 PST |
+| DODO pool (17) | The **preview transaction fee** used by `flashLoan`; "no other fees will be charged in other situations". **No bps number stated.** | Transfer: the pool sends base and quote tokens, calls the callback, and afterwards "calculates if the pool is losing money. If it is losing money, the transaction will fail immediately." | `flashLoan(uint256 baseAmount, uint256 quoteAmount, address assetTo, bytes calldata data)`; `IDODOCallee` callback `DVMFlashLoanCall(address sender, uint256 baseAmount, uint256 quoteAmount, bytes calldata data)` or `DPPFlashLoanCall(...)` (contract also accepts `DSPFlashLoanCall`). | Implement `IDODOCallee`; `assetTo` is the receiver; the callback checks `sender == this contract`. | NOT STATED on the page (chain config enables id 17 on Ethereum only). | Pool balances; no numeric cap. | L16 <https://docs.dodoex.io/en/developer/contracts/dodo-v1-v2/guides/flash-loan>, read 2026-12-24 05:06:54 PST |
+| ERC-3156 standard (callback shape for ids 5, 9, 11) | Optional; `flashFee(token, amount)` returns it. The reference code uses `amount * fee / 10000` (integer division rounds down). | **Approval pull:** approve `amount + fee` to `msg.sender` before the end of `onFlashLoan`; the lender takes it. `maxFlashLoan(token)` returns 0 for an unsupported token; `flashFee` reverts for one. | `onFlashLoan(address initiator, address token, uint256 amount, uint256 fee, bytes calldata data) returns (bytes32)`. | Return `keccak256("ERC3156FlashBorrower.onFlashLoan")`; `msg.sender` is passed as `initiator`; the loan must repay before the transaction ends. | n/a (standard). | `maxFlashLoan(token)` is the maximum. | L19 <https://eips.ethereum.org/EIPS/eip-3156>, read 2026-12-24 05:06:55 PST |
+
+## 3. Partial families (docs read, rule incomplete)
+
+These families are **not** claimed as documented repayment rules. The page was
+read; only the listed field is stated.
+
+| Family (provider id) | What the page states | What it does **not** state | Source (URL, read at PT) |
+| --- | --- | --- | --- |
+| PancakeSwap V2 pair (15) | V2 fixed trading fee **0.25% = 25 bps**: 0.17% to LPs, 0.0225% to treasury, 0.0575% to CAKE buyback and burn; Aptos has only V2 at the same fee. | Flash callback name/signature, repayment mechanism, chains for this route, cap. The contract's `pancakeCall` shape comes from the pair's code (a Uniswap V2 fork), not from this page. | L14 <https://docs.pancake.xyz/trade/pancake-exchange/trade>, read 2026-12-24 05:06:52 PST |
+| PancakeSwap V3 pool (16) | Fee tiers and tick spacing: 0.01% = 100/1, 0.05% = 500/10, 0.25% = 2500/50, 1.00% = 10000/200; BNB Smart Chain chainId 56. | Flash callback, repayment mechanism, supported flash chains, cap. | L15 <https://docs.pancake.xyz/trading-tools/building-trading-agents-on-pancake-v3>, read 2026-12-24 05:06:53 PST |
+| Fluid / Instadapp (18) | `InstaFlashInterface.flashLoan(address[] tokens, uint256[] amts, uint256 route, bytes data, bytes extraData)` and `InstaFlashReceiverInterface.executeOperation(address[] assets, uint256[] amounts, uint256[] premiums, address initiator, bytes _data) returns (bool)`. `route` is a caller parameter. | Fee bps, repayment mechanism (transfer or pull), receiver checks, chains, cap. The contract transfers the owed amount to the aggregator (id 18 is not in `_pulls`). | L18 <https://docs.fluid.instadapp.io/autogenerated-docs/periphery/liquidation/implementations/implementationsV1.sol/interface.InstaFlashInterface.html>, read 2026-12-24 05:06:55 PST; L18R <https://docs.fluid.instadapp.io/autogenerated-docs/periphery/liquidation/implementations/implementationsV1.sol/interface.InstaFlashReceiverInterface.html>, read 2026-12-24 05:16:41 PST; L17 <https://docs.fluid.instadapp.io/>, read 2026-12-24 05:06:54 PST |
+
+## 4. Left out (no flash-loan repayment rule in the vendor docs)
+
+Left out means no documented rule is pinned; the contract's existing route is
+kept with its lenient/refusal behaviour and is never described as documented.
+
+| Family (provider id) | Status | Reason and source (read at PT) |
+| --- | --- | --- |
+| Compound V3 Comet (5) | **NOT A FLASH LENDER** | The docs home lists Compound III borrowing and supplying and no `flashLoan`, `flashFee` or `maxFlashLoan`; the mainnet fork proof `testForkCompoundCometHasNoFlashLoan` shows the deployed Comet exposes none. Id 5 stays wired only for an ERC-3156-compatible lender. L04 <https://docs.compound.xyz/>, read 2026-12-24 05:06:45 PST. |
+| Equalizer (9) | **NO FLASH-LOAN RULE** | The docs home describes the Solidly perpetual model and LP fee design; no flash-loan function, fee or callback is stated. The repo audit records no mainnet deployment. Id 9 is disabled on every chain config and is wired only for an ERC-3156-compatible deployment. L12 <https://docs.equalizer.exchange/>, read 2026-12-24 05:06:51 PST. |
+| dYdX Solo Margin (10) | **NO FLASH-LOAN RULE** | The docs home covers dYdX v4; it states no Solo flash-loan callback, fee or cap. The mainnet fork proof `testForkSoloMarginIsMarkedNotLendable` shows the markets are closing. Id 10 stays wired for compatible markets only. L13 <https://docs.dydx.xyz/>, read 2026-12-24 05:06:52 PST. |
+
+## 5. Contract mapping
+
+`contracts/FlashLiquidator.sol` is the one universal source. `_pulls(provider)`
+returns true for families that take repayment with `transferFrom`; every other
+family is repaid by `_transfer` to the provider in `_settleLiquidationPlan`.
+Repayment happens inside the provider callback, in the same transaction as the
+loan. The per-chain enabled ids come from `config/chains/{ethereum,base,arbitrum}.json`.
+
+| Id | Family | Entry call in the contract | Callback in the contract | Repay path in the contract | Fee used by the contract | Canon row |
+| ---: | --- | --- | --- | --- | --- | --- |
+| 1 | Aave V3 | `flashLoanSimple` | `executeOperation(address,uint256,uint256,address,bytes)` | `_pulls` = true; approve `owed`, revoke after | callback `premium` | Documented |
+| 2 | Balancer V2 Vault | `flashLoan` | `receiveFlashLoan(address[],uint256[],uint256[],bytes)` | `_pulls` = false; transfer `owed` | callback `feeAmounts[0]` | Documented |
+| 3 | Morpho Blue | `flashLoan` | `onMorphoFlashLoan(uint256,bytes)` | `_pulls` = true; approve `owed`, revoke after | 0 (`assets`) | Documented |
+| 4 | Uniswap V3 pool | `flash` | `uniswapV3FlashCallback(uint256,uint256,bytes)` | `_pulls` = false; transfer `owed` | callback `fee0`/`fee1` | Documented |
+| 5 | Compound V3 Comet | ERC-3156 `flashLoan` | `onFlashLoan(address,address,uint256,uint256,bytes)` | `_pulls` = true; approve `owed`, revoke after | callback `fee` | Left out — not a flash lender |
+| 6 | Euler V2 EVault | `flashLoan(uint256,bytes)` | `onFlashLoan(bytes)` | `_pulls` = false; transfer `owed` | 0 (vault checks its balance) | Documented |
+| 7 | Spark pool | multi-asset `flashLoan` | `executeOperation(address[],uint256[],uint256[],address,bytes)` | `_pulls` = true; approve `owed`, revoke after | callback `premiums[0]` | Documented |
+| 8 | Uniswap V2 pair | `swap` | `uniswapV2Call(address,uint256,uint256,bytes)` | `_pulls` = false; transfer `owed` | `_v2Fee` default 30 bps | Documented |
+| 9 | Equalizer | ERC-3156 `flashLoan` | `onFlashLoan(address,address,uint256,uint256,bytes)` | `_pulls` = true; approve `owed`, revoke after | callback `fee` | Left out — no rule |
+| 10 | dYdX Solo Margin | `operate` | `callFunction(address,Info,bytes)` | `_pulls` = true | 0 | Left out — no rule |
+| 11 | Maker / Sky DssFlash | ERC-3156 `flashLoan` | `onFlashLoan(address,address,uint256,uint256,bytes)` | `_pulls` = true; approve `owed`, revoke after | callback `fee` (the toll) | Documented |
+| 12 | Aave V3 batch | multi-asset `flashLoan` | `executeOperation(address[],uint256[],uint256[],address,bytes)` | `_pulls` = true; approve `owed`, revoke after | callback `premiums[0]` | Documented |
+| 13 | Balancer V3 Vault | `unlock` | `onBalancerV3FlashLoan(bytes)` | `_pulls` = false; transfer then settle | 0 | Documented |
+| 14 | Uniswap V4 PoolManager | `unlock` | `unlockCallback(bytes)` | `_pulls` = false; transfer, `sync` then `settle` | 0 (exact deltas) | Documented |
+| 15 | PancakeSwap V2 pair | `swap` | `pancakeCall(address,uint256,uint256,bytes)` | `_pulls` = false; transfer `owed` | `_v2Fee` default 25 bps | Partial (fee only) |
+| 16 | PancakeSwap V3 pool | `flash` | `pancakeV3FlashCallback(uint256,uint256,bytes)` | `_pulls` = false; transfer `owed` | callback `fee0`/`fee1` | Partial (fee tiers only) |
+| 17 | DODO pool | `flashLoan(uint256,uint256,address,bytes)` | `DVMFlashLoanCall` / `DPPFlashLoanCall` / `DSPFlashLoanCall` | `_pulls` = false; transfer `owed` | 0 (pool preview fee decides) | Documented |
+| 18 | Fluid / Instadapp | `flashLoan(address[],uint256[],uint256,bytes,bytes)` | `executeOperation(address[],uint256[],uint256[],address,bytes)` | `_pulls` = false; transfer `owed` | callback `premiums[0]` | Partial (callback only) |
+
+Notes that keep the mapping honest:
+
+- Aave `flashLoanSimple` and batch `flashLoan` share one Pool address on each
+  chain; their entries are separate provider ids (1 and 12).
+- The per-family fork proofs are in
+  `contracts/test/LenderConformanceMainnet.fork.t.sol`; the static requirement
+  rows are in `docs/LIQUIDATION.md` and are enforced by `npm run check:liquidation`.
+- The test that pins the rows above to the contract source is
+  `tests/flash-lender-repayment-rules.test.ts`. A callback rename, a changed
+  `_pulls` membership or a dropped provider callback fails it.
+
+## 6. Venue and cap rules beside the lenders
+
+| Venue | Rule stated by the cited source | Source (read at PT) |
+| --- | --- | --- |
+| Aave V3 Pool per chain | `liquidationCall(collateralAsset, debtAsset, user, debtToCover, receiveAToken)` needs the two assets, the borrower and the debt amount; the caller approves the Pool for `debtToCover`; the Pool pulls it. | [01-aave-v3.md](01-aave-v3.md) A05-3, read 2026-12-23 15:35:56 PST |
+| Uniswap V3 SwapRouter02 | `exactInput` is called through `multicall(deadline, calls)`; the router pulls `amountIn`; `amountOutMinimum` reverts under the minimum. | [03-uniswap.md](03-uniswap.md), `docs/LIQUIDATION.md` UNI-01 to UNI-05 |
+| Uniswap V4 PoolManager | `unlock` with `unlockCallback`; all deltas resolved to zero; owner allowlists each pool key. | [03-uniswap.md](03-uniswap.md) U03-1, read 2026-12-23 15:35:57 PST |
+| 1inch Classic Swap | Classic Swap returns quote and swap calldata; supported chains include Ethereum 1, Base 8453 and Arbitrum 42161. **The contract has no 1inch swap leg today; that venue path is OPEN (held), not implemented.** | [04-oneinch.md](04-oneinch.md) O01-1, O02-2, read 2026-12-23 15:35:57 PST |
+| Approved venues and flash lenders per chain | Enabled provider ids: Ethereum 1–8 and 10–18 (17); Base 1, 2, 3, 4, 5, 6, 8, 12, 13, 14 (10); Arbitrum 1, 2, 4, 12, 13 (5). | `config/chains/{ethereum,base,arbitrum}.json`, read 2026-12-21; `npm run check:chains` |
+
+The contract cap for every path is `maxLoan[asset]` (policy
+`maxDebtToCoverUsd` = 5,000,000 USD, converted by the chain oracle price) plus
+`maxGasPrice`. Those are owner settings in `config/chains/`, not lender rules.
+
+## 7. Limits
+
+- No vendor page in this read states a full per-chain deployment list for its
+  flash-loan entry point. Chain presence is recorded from the repository's
+  chain configs and on-chain reads, not guessed from the page.
+- HTTP 200 does not mean the page states a rule. PancakeSwap and Fluid are
+  marked partial and Compound, Equalizer and dYdX are left out for that reason.
+- Every SHA-256 in section 1 is taken from the fetch log of this read; if a
+  later read differs, the later value replaces it.
+- No document in this task was used to change a fee, a cap or a profit floor.

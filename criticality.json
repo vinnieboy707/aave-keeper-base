@@ -430,10 +430,10 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,651 tests in 239 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,686 tests in 240 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2651,
-        "unit_files": 239
+        "unit_tests": 2686,
+        "unit_files": 240
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -5719,6 +5719,52 @@
       "kind": "doc",
       "role": "m346 venue and flash-lender matrix report: method and bound, per-chain lender, venue and reachability grid tables, measured gaps with leg detail and top 3 per chain, plain zero-or-negative statement, FAILED rows with reason and fix, host pacing and limits, pinned test and provenance.",
       "gaps": "Point-in-time read; quote outputs move; L1 data fee not included; Ramses pair lookup FAILED and Phoenix no route."
+    },
+    {
+      "path": "docs/canon/flash-lenders-2026-12-23.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "m337 flash-lender repayment canon: 18 provider ids (17 distinct families, 11 families with a readable repayment rule, 3 partial, 3 left out) with fee in bps, approval pull or transfer, callback name and signature, receiver or reentrancy rule, chains and cap, each with URL, HTTP status, bytes, SHA-256 and PT read time, plus the contract mapping and venue rules.",
+      "gaps": "Vendor pages state no per-chain deployment list; PancakeSwap and Fluid are partial, Compound, Equalizer and dYdX are left out; one Kamino instruction page returned HTTP 410 FAILED and is not a lender row."
+    },
+    {
+      "path": "docs/plan/solana-2026-12-23.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "m337 Solana venue plan, OPEN: network reads, Kamino, marginfi, Save and Drift bonus and CPI findings with sources and PT times, what exists in the repo, why no program was built, what it would take, and the costs that stay UNKNOWN.",
+      "gaps": "No Solana program, toolchain or wallet exists; Kamino instruction account layout is unverified (HTTP 410); program rent, priority fee and audit cost are UNKNOWN; no Solana deploy cost in dollars yet."
+    },
+    {
+      "path": "docs/plan/deploy-base-arbitrum-solana-2026-12-23.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "m337 deploy plan only (no deploy): one contract file, predicted addresses at read-time nonces, wallet and key names, fresh 2026-12-24 balance, gas and dollar reads with PT times, per-chain readiness, exact deploy commands, Etherscan V2 verify with one key and ownership confirmation, winning attributes applied and OPEN, and the exact yes text per chain.",
+      "gaps": "Arbitrum is HELD OPEN (balance 0.0048 ETH below the 0.005 ETH floor, candidate morpho and poolManager unconfirmed, L1 data fee UNKNOWN); Solana is HELD OPEN; the 1inch swap leg, batch entry, on-chain retry, contract bribe, router cascade and treasury role are not implemented."
+    },
+    {
+      "path": "tests/flash-lender-repayment-rules.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the m337 flash-lender repayment canon: the 18/17/11 count, every fetch row and PT time, one test per documented family (Aave simple and batch, Balancer V2, Morpho, Uniswap V3 pool, Euler, Spark, Uniswap V2, DssFlash, Balancer V3, Uniswap V4, DODO, ERC-3156), the partial families, the families left out, the _pulls mapping for all 18 ids, each chain config pool, oracle, router and provider set, each venue, the OPEN 1inch row, the applied and OPEN winning attributes, the fresh deploy plan reads and the Solana OPEN plan.",
+      "gaps": "Repository source and document pins only; no RPC and no Solidity run; the red proofs were made by temporary source and plan mutations restored by SHA-256.",
+      "pins": [
+        "contracts/FlashLiquidator.sol",
+        "docs/canon/flash-lenders-2026-12-23.md",
+        "docs/plan/solana-2026-12-23.md",
+        "docs/plan/deploy-base-arbitrum-solana-2026-12-23.md",
+        "data/deploy-reads-2026-12-24.json",
+        "config/chains/ethereum.json",
+        "config/chains/base.json",
+        "config/chains/arbitrum.json",
+        "docs/audit/history-scan-indicators-and-winning-contracts-2026-12-21.md"
+      ]
+    },
+    {
+      "path": "data/deploy-reads-2026-12-24.json",
+      "tier": 3,
+      "kind": "data",
+      "role": "m337 fresh read-only deploy-wallet and gas reads: Ethereum, Base and Arbitrum at pinned blocks and hosts with block, gas price, operator and owner balances, oracle WETH price, deploy gas, native and dollar cost, USD at the read price and PT and UTC read times; Solana health, slot, genesis hash and no deploy wallet (NOT READ).",
+      "gaps": "Point-in-time reads; Arbitrum L1 data fee is not included (UNKNOWN); Solana wallet balance is NOT READ because no wallet exists; costs use the eth_estimateGas result, which is high against the 2026-12-13 measured gas."
     }
   ]
 }

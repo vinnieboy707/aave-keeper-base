@@ -169,7 +169,9 @@ describe('the contract health-factor pre-check', () => {
     const source = readFileSync('contracts/FlashLiquidator.sol', 'utf8');
     assert.match(source, /error BorrowerHealthy\(address user, uint256 healthFactor\);/);
     assert.match(source, /function getUserAccountData\(address user\)/);
-    assert.match(source, /\(,,,,, uint256 healthFactor\) = pool\.getUserAccountData\(user\);/);
+    assert.match(source, /address\(pool\)\.staticcall\(abi\.encodeCall\(IAavePoolRoute\.getUserAccountData, \(user\)\)\);/);
+    assert.match(source, /if \(!ok \|\| data\.length < 192\) revert BorrowerHealthy\(user, 0\);/);
+    assert.match(source, /healthFactor := mload\(add\(data, 0xc0\)\)/);
     assert.match(source, /if \(healthFactor >= 1e18\) revert BorrowerHealthy\(user, healthFactor\);/);
 
     const liquidateStart = source.indexOf('function liquidate(Params calldata p)');

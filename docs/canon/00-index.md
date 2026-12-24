@@ -6,6 +6,8 @@ Canonical record for task m332: the current official documentation of every prot
 
 How to use this canon: read the group file for the protocol or API; the consolidated [claims.md](claims.md) holds every hard-number claim with its page, URL and PT read time; [policies.md](policies.md) maps every `policy.json` key and covered code value to a canon entry and is enforced by `npm run check:canon`; [not-fetched.md](not-fetched.md) lists every failed page with its reason and any substitute. The cross-chain and flash-lender arbitrage definition built on this canon is [docs/definitions/arbitrage.md](../definitions/arbitrage.md) with machine data `data/canon/arbitrage.json`.
 
+Related record for m337: [flash-lenders-2026-12-23.md](flash-lenders-2026-12-23.md) re-reads the flash-lender repayment rules (fee, pull or transfer, callback name and signature, receiver rule, chains, cap) on 2026-12-24 and maps them to `contracts/FlashLiquidator.sol`; it is a separate record and does not change the m332 page count above.
+
 ## Canon files
 
 | File | Covers | Pages (OK / FAILED) |

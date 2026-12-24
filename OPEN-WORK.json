@@ -3611,6 +3611,24 @@
       "proof": "data/discovery/venue-lender-matrix-2026-12-23.json complete; 16/16 cycles OK; failures Ramses getPair and Phoenix no route kept FAILED; host limit base.drpc.org 429 backed off; no deploy/send/key"
     },
     {
+      "id": "m337-flash-lender-repayment-canon-chain-deploy-p",
+      "title": "m337 flash-lender repayment canon, chain deploy plan and Solana venue plan (no deploy)",
+      "state": "done",
+      "opened": "2026-12-24T13:32:35Z",
+      "next": "Chenzo's yes on the Ethereum chain 1 exact amount, then Base; top up the Arbitrum deployer above 0.005 ETH, confirm morpho and poolManager and read the L1 fee; prove the Kamino instruction for Solana; build the OPEN features (1inch leg, batch, retry, bribe, cascade, treasury).",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-24T14:08:08Z",
+          "note": "freebuff: m337: fixed the forge lint unused-return warning in FlashLiquidator (runtime 20,110 B, creation 45,396 B, initcode 45,620 B); wrote flash-lender repayment canon (18 ids, 17 families, 11 documented rules, 3 partial, 3 left out), Solana OPEN plan, deploy plan with fresh 2026-12-24 reads (Ethereum READY $2.44, Base READY $0.09 thin margin, Arbitrum HELD OPEN below floor, Solana HELD OPEN), 35-test pinning test with 8 red-green proofs, spec and generated docs."
+        }
+      ],
+      "estimateMin": 120,
+      "closed": "2026-12-24T14:08:08Z",
+      "proof": "flash-lender-repayment-rules 35/35 pass; 8 red then green proofs restored by SHA-256; 5 stats rules 0 failed; 112 docs; no deploy, no send, no key read"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

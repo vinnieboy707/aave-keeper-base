@@ -1612,7 +1612,13 @@ contract FlashLiquidator is UniversalLiquidatorBase {
     ///      repaired then costs only this small failed-call gas, not a flash
     ///      loan or a swap path. Health factor is 1e18 scaled.
     function _requireLiquidatable(address user) internal view {
-        (,,,,, uint256 healthFactor) = pool.getUserAccountData(user);
+        (bool ok, bytes memory data) =
+            address(pool).staticcall(abi.encodeCall(IAavePoolRoute.getUserAccountData, (user)));
+        if (!ok || data.length < 192) revert BorrowerHealthy(user, 0);
+        uint256 healthFactor;
+        assembly {
+            healthFactor := mload(add(data, 0xc0))
+        }
         if (healthFactor >= 1e18) revert BorrowerHealthy(user, healthFactor);
     }
 

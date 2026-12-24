@@ -150,6 +150,8 @@
     }
   },
   "known_non_wallet": {
+    "0x8befc8c4d7ca5aa69bd2fb766d4a9ac2dd308724": "Predicted CREATE address of the universal FlashLiquidator on Ethereum mainnet (chain 1) for deployer 0x7e0e77002ddb8482707086f9e3d97c8f9cd1350f at nonce 2 (read 2026-12-24 05:12:59 PST); derived with cast compute-address, not deployed, not a wallet. From docs/plan/deploy-base-arbitrum-solana-2026-12-23.md.",
+    "0x112099031934f552a4e97c25e7f1746b02e89d91": "Predicted CREATE address of the universal FlashLiquidator on Base (chain 8453) for deployer 0x7e0e77002ddb8482707086f9e3d97c8f9cd1350f at nonce 1 (read 2026-12-24 05:13:01 PST); derived with cast compute-address, not deployed, not a wallet. From docs/plan/deploy-base-arbitrum-solana-2026-12-23.md.",
     "0xc873fecbd354f5a56e00e710b90ef4201db2448d": "Camelot V2 router on Arbitrum One; ETH sent to it on another chain is unspendable. Not a project contract or wallet.",
     "0x0000000000000000000000000000000000000000": "Zero address; not a wallet or contract.",
     "0x0000000000000000000000000000000000000001": "Example / precompile-style address used in docs; no code at the read block.",
