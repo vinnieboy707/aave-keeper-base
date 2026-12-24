@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 237 |
-| Exported functions | 895 |
-| Calls mapped | 4114 |
-| Tested by a call | 894 |
+| Modules | 242 |
+| Exported functions | 909 |
+| Calls mapped | 4192 |
+| Tested by a call | 908 |
 | Untested | 1 |
 
 ## What the map records
@@ -1082,6 +1082,12 @@
 }` | bigint (partial) | none | `BigInt`, `Number`, `floor` | yes |
 | `sizeLiquidation` | 81 | `input: SizingInput` | Sizing · keys: `bonusBps`, `debtToCoverUsd8`, `seizedAmount`, `seizedUsd8` | none | `BigInt` | yes |
 
+## `src/liquidation-score.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `scoreLiquidationTarget` | 108 | `input: LiquidationScoreInput` | LiquidationScoreResult · keys: `components`, `missing`, `score`, `status`, `total` | none | `abs`, `clamp01`, `has`, `isFinite`, `isInteger`, `isNum`, `miss`, `push`, `reduce`, `round1` | yes |
+
 ## `src/loan-source.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
@@ -1178,6 +1184,23 @@
 | `modelProviderViolations` | 791 | `rows: readonly ModelProviderRow[]`, `options: { env?: object | null; output?: string }` (optional) | string[] (partial) | none | `String`, `get`, `has`, `includes`, `isPtTime`, `join`, `map`, `missingModelEnvNames`, `push`, `readModelEnv`, `rowKeyValuesLeaked`, `set`, `some`, `stringify`, `trim` | yes |
 | `modelCallViolations` | 914 | `result: ModelCallResult`, `options: { env?: object | null; logs?: readonly string[]; output?: string }` (optional) | string[] (partial) | none | `String`, `add`, `find`, `has`, `includes`, `indexOf`, `isPtTime`, `join`, `max`, `push`, `readModelEnv`, `some`, `stringify`, `test`, `trim` | yes |
 
+## `src/money-alerts.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `sortMoneyAlerts` | 94 | `alerts: readonly MoneyAlert[]` | MoneyAlert[] (partial) | none | `localeCompare`, `slice`, `sort` | yes |
+| `buildMoneyAlerts` | 105 | `input: MoneyAlertInput` | MoneyAlert[] (partial) | none | `has`, `push`, `routeAlert`, `shortRef`, `sortMoneyAlerts` | yes |
+| `formatMoneyAlerts` | 244 | `alerts: readonly MoneyAlert[]` | string (partial) | none | `join`, `map`, `toUpperCase` | yes |
+
+## `src/money-capabilities.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `watchSummaryFromOutput` | 251 | `output: Record<string, unknown>` | WatchSummary · keys: `block`, `counts`, `oracleFlags`, `oracleNote`, `oracleRead`, `oracleRows`, `read`, `readAt` | none | `asFiniteNumber`, `asString`, `filter`, `isArray`, `isRecord`, `map`, `parseBlock` | yes |
+| `priceAlertStatusFromApiRows` | 297 | `rows: readonly ApiAlertStatus[]`, `readAtPt: string` | PriceAlertStatus · keys: `detail`, `readAtPt`, `source`, `status` | none | `filter`, `find`, `isFinite`, `join`, `map`, `toFixed` | yes |
+| `buildMoneyCapabilityReport` | 355 | `input: MoneyCapabilityReportInput` | MoneyCapabilityReport · keys: `alerts`, `api`, `capabilities`, `openItems`, `oracle`, `price`, `readAtPt`, `routes`, `watch` | none | `buildMoneyAlerts`, `filter`, `push`, `rankReadyRoutes`, `selectBestRoute`, `sortMoneyAlerts` | yes |
+| `formatCapabilityReport` | 426 | `report: MoneyCapabilityReport` | string (partial) | none | `String`, `entries`, `forEach`, `formatMoneyAlerts`, `join`, `localeCompare`, `map`, `push`, `sort`, `toFixed` | yes |
+
 ## `src/money-journey.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
@@ -1200,6 +1223,17 @@
 | `classifyScope` | 145 | `item: { name: string; stage?: string }` | { inScope: boolean; status: string; reason: string } · keys: `inScope`, `reason`, `status` | none | `includes` | yes |
 | `checkCaps` | 151 | `input: { state: CapState; limits: CapLimits; projected: { loanUsd: number; gasUsd: number } }` | Verdict · keys: `code`, `ok`, `reason` | none | `entries`, `isFinite` | yes |
 | `countProfit` | 163 | `input: { netUsd: string; s6Passed: boolean; ownerBalanceDeltaUsd?: string }` | Verdict · keys: `code`, `ok`, `reason`, `value` | none | `micros` | yes |
+
+## `src/money-router.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `priceGateFromEthUsd` | 90 | `result: EthUsdResult` | PriceGate · keys: `detail`, `source`, `status`, `usd` | none | `String`, `isPositiveFinite`, `toFixed`, `toISOString` | yes |
+| `liquidationRoute` | 140 | `input: LiquidationRouteInput` | MoneyRoute (partial) · keys: `chainId`, `expectedPayoutUsd`, `id`, `kind`, `label`, `priceSource`, `reads`, `reason`, `rule`, `score`, `status` | none | `isFinite`, `join`, `map`, `priceGateFailure`, `roundPayout`, `toFixed` | yes |
+| `replayRoute` | 205 | `input: ReplayRouteInput` | MoneyRoute (partial) · keys: `chainId`, `expectedPayoutUsd`, `id`, `kind`, `label`, `priceSource`, `reads`, `reason`, `rule`, `score`, `status` | none | `isPositiveFinite`, `priceGateFailure`, `replayVerdict`, `roundPayout`, `toFixed` | yes |
+| `arbitrageRoute` | 267 | `input: ArbitrageRouteInput` | MoneyRoute (partial) · keys: `chainId`, `expectedPayoutUsd`, `id`, `kind`, `label`, `priceSource`, `reads`, `reason`, `rule`, `score`, `status` | none | `String`, `isFinite`, `isPositiveFinite`, `priceGateFailure`, `roundPayout`, `toFixed`, `toString` | yes |
+| `rankReadyRoutes` | 336 | `routes: readonly MoneyRoute[]` | MoneyRoute[] (partial) | none | `filter`, `isPositiveFinite`, `localeCompare`, `slice`, `sort` | yes |
+| `selectBestRoute` | 349 | `routes: readonly MoneyRoute[]` | MoneyRoute \| null (partial) | none | `rankReadyRoutes` | yes |
 
 ## `src/multichain.ts`
 

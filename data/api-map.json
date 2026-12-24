@@ -2105,6 +2105,7 @@
             "src/first-send-rehearsal.ts",
             "src/keeper.ts",
             "src/ledger.ts",
+            "src/money-capabilities.ts",
             "src/money-journey.ts",
             "src/oneinch.ts",
             "src/owner-rescue.ts",
@@ -2727,6 +2728,7 @@
           "refusals": [],
           "callers": [
             "scripts/debt-loop.ts",
+            "scripts/money-capabilities.ts",
             "scripts/preflight.ts",
             "src/keeper.ts"
           ]
@@ -2768,6 +2770,7 @@
             "scripts/activate.ts",
             "scripts/debt-loop.ts",
             "scripts/keys-check.ts",
+            "scripts/money-capabilities.ts",
             "scripts/preflight.ts",
             "scripts/repair.ts",
             "src/index.ts",
@@ -2992,6 +2995,7 @@
           "callers": [
             "scripts/activate.ts",
             "scripts/debt-loop.ts",
+            "scripts/money-capabilities.ts",
             "scripts/repair.ts",
             "src/index.ts",
             "src/keeper.ts",
@@ -3879,6 +3883,7 @@
             "cannot format PT time: invalid date"
           ],
           "callers": [
+            "scripts/money-capabilities.ts",
             "src/model-fallback.ts"
           ]
         },
@@ -3979,7 +3984,8 @@
           "refusals": [],
           "callers": [
             "scripts/api-routes-check.ts",
-            "scripts/api-routes.ts"
+            "scripts/api-routes.ts",
+            "scripts/money-capabilities.ts"
           ]
         },
         {
@@ -4250,7 +4256,8 @@
           "refusals": [],
           "callers": [
             "scripts/api-routes-check.ts",
-            "scripts/api-routes.ts"
+            "scripts/api-routes.ts",
+            "scripts/money-capabilities.ts"
           ]
         },
         {
@@ -4622,7 +4629,10 @@
             "chain": []
           },
           "refusals": [],
-          "callers": []
+          "callers": [
+            "src/money-capabilities.ts",
+            "src/money-router.ts"
+          ]
         },
         {
           "module": "src/arb-size.ts",
@@ -16820,6 +16830,7 @@
             "scripts/make-a-trade.ts",
             "scripts/model-fallback-check.ts",
             "scripts/model-providers.ts",
+            "scripts/money-capabilities.ts",
             "scripts/oneinch.ts",
             "scripts/ops-apply.ts",
             "scripts/ops-monitor.ts",
@@ -16900,6 +16911,8 @@
             "src/ledger.ts",
             "src/lock.ts",
             "src/market.ts",
+            "src/money-alerts.ts",
+            "src/money-capabilities.ts",
             "src/notices.ts",
             "src/operator-rotation.ts",
             "src/oracle-feed.ts",
@@ -19543,6 +19556,54 @@
       ]
     },
     {
+      "path": "src/liquidation-score.ts",
+      "sha256": "f5a78b05200d8acc2fc56015baeb3486d61544cf893a155a5e5932bc604ccd08",
+      "lines": 317,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/liquidation-score.ts",
+          "name": "scoreLiquidationTarget",
+          "line": 108,
+          "params": [
+            {
+              "name": "input",
+              "type": "LiquidationScoreInput",
+              "optional": false
+            }
+          ],
+          "returns": "LiquidationScoreResult",
+          "returnKeys": [
+            "components",
+            "missing",
+            "score",
+            "status",
+            "total"
+          ],
+          "complete": true,
+          "calls": [
+            "abs",
+            "clamp01",
+            "has",
+            "isFinite",
+            "isInteger",
+            "isNum",
+            "miss",
+            "push",
+            "reduce",
+            "round1"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        }
+      ]
+    },
+    {
       "path": "src/loan-source.ts",
       "sha256": "99ce9f8d471de750a06d270c0b16e0434ea7f6e70bed2bd49f0ed137a1536d4b",
       "lines": 204,
@@ -20036,6 +20097,8 @@
             "src/l1-fee.ts",
             "src/loan-source.ts",
             "src/market.ts",
+            "src/money-capabilities.ts",
+            "src/money-router.ts",
             "src/price-hook.ts",
             "src/price-usd.ts",
             "src/send-proof.ts",
@@ -21447,6 +21510,340 @@
       ]
     },
     {
+      "path": "src/money-alerts.ts",
+      "sha256": "c8394bdb39899a161d16e6f95a43f83b63bab7a71f55a32f6a06285f05b8e92e",
+      "lines": 253,
+      "imports": [
+        {
+          "local": "MoneyRoute",
+          "imported": "MoneyRoute",
+          "from": "./money-router.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/money-alerts.ts",
+          "name": "sortMoneyAlerts",
+          "line": 94,
+          "params": [
+            {
+              "name": "alerts",
+              "type": "readonly MoneyAlert[]",
+              "optional": false
+            }
+          ],
+          "returns": "MoneyAlert[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "localeCompare",
+            "slice",
+            "sort"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/money-capabilities.ts"
+          ]
+        },
+        {
+          "module": "src/money-alerts.ts",
+          "name": "buildMoneyAlerts",
+          "line": 105,
+          "params": [
+            {
+              "name": "input",
+              "type": "MoneyAlertInput",
+              "optional": false
+            }
+          ],
+          "returns": "MoneyAlert[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "has",
+            "push",
+            "routeAlert",
+            "shortRef",
+            "sortMoneyAlerts"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/money-capabilities.ts"
+          ]
+        },
+        {
+          "module": "src/money-alerts.ts",
+          "name": "formatMoneyAlerts",
+          "line": 244,
+          "params": [
+            {
+              "name": "alerts",
+              "type": "readonly MoneyAlert[]",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "join",
+            "map",
+            "toUpperCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/money-capabilities.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/money-capabilities.ts",
+      "sha256": "fb9c7d98bbb278ddbcd2561958bfafd616fde365b7eb28d64076c40d7d529791",
+      "lines": 481,
+      "imports": [
+        {
+          "local": "oracleFeedFlag",
+          "imported": "oracleFeedFlag",
+          "from": "./mainnet-oracle.mjs"
+        },
+        {
+          "local": "OracleFeedFlagRow",
+          "imported": "OracleFeedFlagRow",
+          "from": "./mainnet-oracle.mjs"
+        },
+        {
+          "local": "buildMoneyAlerts",
+          "imported": "buildMoneyAlerts",
+          "from": "./money-alerts.js"
+        },
+        {
+          "local": "formatMoneyAlerts",
+          "imported": "formatMoneyAlerts",
+          "from": "./money-alerts.js"
+        },
+        {
+          "local": "sortMoneyAlerts",
+          "imported": "sortMoneyAlerts",
+          "from": "./money-alerts.js"
+        },
+        {
+          "local": "ApiAlertStatus",
+          "imported": "ApiAlertStatus",
+          "from": "./money-alerts.js"
+        },
+        {
+          "local": "MoneyAlert",
+          "imported": "MoneyAlert",
+          "from": "./money-alerts.js"
+        },
+        {
+          "local": "OracleFlagInput",
+          "imported": "OracleFlagInput",
+          "from": "./money-alerts.js"
+        },
+        {
+          "local": "PriceAlertStatus",
+          "imported": "PriceAlertStatus",
+          "from": "./money-alerts.js"
+        },
+        {
+          "local": "rankReadyRoutes",
+          "imported": "rankReadyRoutes",
+          "from": "./money-router.js"
+        },
+        {
+          "local": "selectBestRoute",
+          "imported": "selectBestRoute",
+          "from": "./money-router.js"
+        },
+        {
+          "local": "MoneyRoute",
+          "imported": "MoneyRoute",
+          "from": "./money-router.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/money-capabilities.ts",
+          "name": "watchSummaryFromOutput",
+          "line": 251,
+          "params": [
+            {
+              "name": "output",
+              "type": "Record<string, unknown>",
+              "optional": false
+            }
+          ],
+          "returns": "WatchSummary",
+          "returnKeys": [
+            "block",
+            "counts",
+            "oracleFlags",
+            "oracleNote",
+            "oracleRead",
+            "oracleRows",
+            "read",
+            "readAt"
+          ],
+          "complete": true,
+          "calls": [
+            "asFiniteNumber",
+            "asString",
+            "filter",
+            "isArray",
+            "isRecord",
+            "map",
+            "parseBlock"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/money-capabilities.ts"
+          ]
+        },
+        {
+          "module": "src/money-capabilities.ts",
+          "name": "priceAlertStatusFromApiRows",
+          "line": 297,
+          "params": [
+            {
+              "name": "rows",
+              "type": "readonly ApiAlertStatus[]",
+              "optional": false
+            },
+            {
+              "name": "readAtPt",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "PriceAlertStatus",
+          "returnKeys": [
+            "detail",
+            "readAtPt",
+            "source",
+            "status"
+          ],
+          "complete": true,
+          "calls": [
+            "filter",
+            "find",
+            "isFinite",
+            "join",
+            "map",
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/money-capabilities.ts"
+          ]
+        },
+        {
+          "module": "src/money-capabilities.ts",
+          "name": "buildMoneyCapabilityReport",
+          "line": 355,
+          "params": [
+            {
+              "name": "input",
+              "type": "MoneyCapabilityReportInput",
+              "optional": false
+            }
+          ],
+          "returns": "MoneyCapabilityReport",
+          "returnKeys": [
+            "alerts",
+            "api",
+            "capabilities",
+            "openItems",
+            "oracle",
+            "price",
+            "readAtPt",
+            "routes",
+            "watch"
+          ],
+          "complete": true,
+          "calls": [
+            "buildMoneyAlerts",
+            "filter",
+            "push",
+            "rankReadyRoutes",
+            "selectBestRoute",
+            "sortMoneyAlerts"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/money-capabilities.ts"
+          ]
+        },
+        {
+          "module": "src/money-capabilities.ts",
+          "name": "formatCapabilityReport",
+          "line": 426,
+          "params": [
+            {
+              "name": "report",
+              "type": "MoneyCapabilityReport",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "entries",
+            "forEach",
+            "formatMoneyAlerts",
+            "join",
+            "localeCompare",
+            "map",
+            "push",
+            "sort",
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/money-capabilities.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/money-journey.ts",
       "sha256": "ff4329675e2354040997c066c9bf487cd8f36976b44457accc9806ab798e3a22",
       "lines": 110,
@@ -21900,6 +22297,279 @@
             "M10_UNKNOWN_NET"
           ],
           "callers": []
+        }
+      ]
+    },
+    {
+      "path": "src/money-router.ts",
+      "sha256": "967132ad444c6b6e07090790ff321bcf6b132cc307e883ef18ab4a56bc4fe7dc",
+      "lines": 352,
+      "imports": [
+        {
+          "local": "ArbOptimalSizeFailed",
+          "imported": "ArbOptimalSizeFailed",
+          "from": "./arb-size.js"
+        },
+        {
+          "local": "ArbOptimalSizeOk",
+          "imported": "ArbOptimalSizeOk",
+          "from": "./arb-size.js"
+        },
+        {
+          "local": "Policy",
+          "imported": "Policy",
+          "from": "./policy.js"
+        },
+        {
+          "local": "PolicyState",
+          "imported": "PolicyState",
+          "from": "./policy.js"
+        },
+        {
+          "local": "EthUsdResult",
+          "imported": "EthUsdResult",
+          "from": "./price-usd.js"
+        },
+        {
+          "local": "replayVerdict",
+          "imported": "replayVerdict",
+          "from": "./replay.js"
+        },
+        {
+          "local": "HotRoute",
+          "imported": "HotRoute",
+          "from": "./replay.js"
+        },
+        {
+          "local": "ReplayQuote",
+          "imported": "ReplayQuote",
+          "from": "./replay.js"
+        },
+        {
+          "local": "LiquidationScoreResult",
+          "imported": "LiquidationScoreResult",
+          "from": "./liquidation-score.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/money-router.ts",
+          "name": "priceGateFromEthUsd",
+          "line": 90,
+          "params": [
+            {
+              "name": "result",
+              "type": "EthUsdResult",
+              "optional": false
+            }
+          ],
+          "returns": "PriceGate",
+          "returnKeys": [
+            "detail",
+            "source",
+            "status",
+            "usd"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "isPositiveFinite",
+            "toFixed",
+            "toISOString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/money-capabilities.ts"
+          ]
+        },
+        {
+          "module": "src/money-router.ts",
+          "name": "liquidationRoute",
+          "line": 140,
+          "params": [
+            {
+              "name": "input",
+              "type": "LiquidationRouteInput",
+              "optional": false
+            }
+          ],
+          "returns": "MoneyRoute",
+          "returnKeys": [
+            "chainId",
+            "expectedPayoutUsd",
+            "id",
+            "kind",
+            "label",
+            "priceSource",
+            "reads",
+            "reason",
+            "rule",
+            "score",
+            "status"
+          ],
+          "complete": false,
+          "calls": [
+            "isFinite",
+            "join",
+            "map",
+            "priceGateFailure",
+            "roundPayout",
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/money-router.ts",
+          "name": "replayRoute",
+          "line": 205,
+          "params": [
+            {
+              "name": "input",
+              "type": "ReplayRouteInput",
+              "optional": false
+            }
+          ],
+          "returns": "MoneyRoute",
+          "returnKeys": [
+            "chainId",
+            "expectedPayoutUsd",
+            "id",
+            "kind",
+            "label",
+            "priceSource",
+            "reads",
+            "reason",
+            "rule",
+            "score",
+            "status"
+          ],
+          "complete": false,
+          "calls": [
+            "isPositiveFinite",
+            "priceGateFailure",
+            "replayVerdict",
+            "roundPayout",
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/money-router.ts",
+          "name": "arbitrageRoute",
+          "line": 267,
+          "params": [
+            {
+              "name": "input",
+              "type": "ArbitrageRouteInput",
+              "optional": false
+            }
+          ],
+          "returns": "MoneyRoute",
+          "returnKeys": [
+            "chainId",
+            "expectedPayoutUsd",
+            "id",
+            "kind",
+            "label",
+            "priceSource",
+            "reads",
+            "reason",
+            "rule",
+            "score",
+            "status"
+          ],
+          "complete": false,
+          "calls": [
+            "String",
+            "isFinite",
+            "isPositiveFinite",
+            "priceGateFailure",
+            "roundPayout",
+            "toFixed",
+            "toString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/money-router.ts",
+          "name": "rankReadyRoutes",
+          "line": 336,
+          "params": [
+            {
+              "name": "routes",
+              "type": "readonly MoneyRoute[]",
+              "optional": false
+            }
+          ],
+          "returns": "MoneyRoute[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "filter",
+            "isPositiveFinite",
+            "localeCompare",
+            "slice",
+            "sort"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/money-capabilities.ts"
+          ]
+        },
+        {
+          "module": "src/money-router.ts",
+          "name": "selectBestRoute",
+          "line": 349,
+          "params": [
+            {
+              "name": "routes",
+              "type": "readonly MoneyRoute[]",
+              "optional": false
+            }
+          ],
+          "returns": "MoneyRoute | null",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "rankReadyRoutes"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/money-capabilities.ts"
+          ]
         }
       ]
     },
@@ -30716,6 +31386,8 @@
           "refusals": [],
           "callers": [
             "src/keeper.ts",
+            "src/money-capabilities.ts",
+            "src/money-router.ts",
             "src/replay-loop.ts"
           ]
         }
@@ -31104,6 +31776,7 @@
             "src/dashboard.ts",
             "src/eyes.ts",
             "src/keeper.ts",
+            "src/liquidation-score.ts",
             "src/readiness.ts",
             "src/telemetry.ts"
           ]
@@ -32267,6 +32940,7 @@
             "scripts/finish-mainnet.ts",
             "scripts/keeper-command.ts",
             "scripts/model-providers.ts",
+            "scripts/money-capabilities.ts",
             "scripts/oneinch.ts",
             "scripts/solana-scan.ts",
             "scripts/status.ts",
@@ -43081,6 +43755,79 @@
           "local": "loadEnvLayers",
           "imported": "loadEnvLayers",
           "from": "../src/secrets.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/money-capabilities.ts",
+      "sha256": "3e1649bf6f5e601471012b7d76e1629dfc0330be1deddd641f2d92efd13d8b09",
+      "lines": 94,
+      "imports": [
+        {
+          "local": "alertChannelCount",
+          "imported": "alertChannelCount",
+          "from": "../src/alerts.js"
+        },
+        {
+          "local": "alertConfigFromEnv",
+          "imported": "alertConfigFromEnv",
+          "from": "../src/alerts.js"
+        },
+        {
+          "local": "sendAlert",
+          "imported": "sendAlert",
+          "from": "../src/alerts.js"
+        },
+        {
+          "local": "collectApiStatuses",
+          "imported": "collectApiStatuses",
+          "from": "../src/api-routes.js"
+        },
+        {
+          "local": "formatPtTime",
+          "imported": "formatPtTime",
+          "from": "../src/api-routes.js"
+        },
+        {
+          "local": "scrubKeyValues",
+          "imported": "scrubKeyValues",
+          "from": "../src/api-routes.js"
+        },
+        {
+          "local": "buildMoneyCapabilityReport",
+          "imported": "buildMoneyCapabilityReport",
+          "from": "../src/money-capabilities.js"
+        },
+        {
+          "local": "formatCapabilityReport",
+          "imported": "formatCapabilityReport",
+          "from": "../src/money-capabilities.js"
+        },
+        {
+          "local": "priceAlertStatusFromApiRows",
+          "imported": "priceAlertStatusFromApiRows",
+          "from": "../src/money-capabilities.js"
+        },
+        {
+          "local": "watchSummaryFromOutput",
+          "imported": "watchSummaryFromOutput",
+          "from": "../src/money-capabilities.js"
+        },
+        {
+          "local": "MoneyAlertGate",
+          "imported": "MoneyAlertGate",
+          "from": "../src/money-alerts.js"
+        },
+        {
+          "local": "loadEnvLayers",
+          "imported": "loadEnvLayers",
+          "from": "../src/secrets.js"
+        },
+        {
+          "local": "readWatchOutput",
+          "imported": "readWatchOutput",
+          "from": "../src/watch-output.mjs"
         }
       ],
       "functions": []

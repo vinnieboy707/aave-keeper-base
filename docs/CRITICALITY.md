@@ -167,7 +167,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/tuning.ts` | code | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `tuning.test.ts` | A bound that is too wide is a judgement call the test cannot make. |
 | `src/v3-math.ts` | code | Exact Uniswap V3 exact-input quote from sqrtPriceX96 and in-range liquidity, with price limits and a path composer. | `v3-math.test.ts` | Assumes the trade stays inside the current tick range; crossing is refused, not modelled. |
 
-### Tier 2 — Runtime control (62)
+### Tier 2 — Runtime control (66)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -202,12 +202,16 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/keeper.ts` | code | The control loop: full sweep, hot watchlist, pre-arm, policy gate, send, payout verification, automatic fee-ledger write after a confirmed trade, budget and state updates, alerts, periodic sweep. The bundle path runs the shared preSendPreflight and the raw pre-signed path runs preSendPreparedGuard before sendRawTransaction. The armed-path L1 fee read passes cfg.chainId so mainnet returns zero without the Base oracle. | `debt-keeper.test.ts`<br>`keeper-send-ledger.test.ts` | The loop is covered with scripted fakes and through its parts; no live chain or relay send runs here. |
 | `src/latency.ts` | code | One latency sample per send attempt, p50 and p95, and the verdict against the ordering unit. | `latency.test.ts` | Samples are only as good as the wall clock at both ends; a step during a send is refused, not corrected. |
 | `src/limit.ts` | module | Bounded-concurrency helper shared by the keeper, the replay tool and the head-start runner: at most N calls in flight, results in input order. | `debt.test.ts` | — |
+| `src/liquidation-score.ts` | code | Liquidation target scoring from m330 section 12 (m335): 11 weighted indicators summing to 100 (s_swap 18, s_bonus 14, s_move 14, s_oracle 10, s_mech 10, s_debtcoll 7, s_conc 6, s_comp 6, s_dorm 5, s_cost 5, s_gov 5), each 0-1 rule, worked scores 77.2/71.0/63.4/61.8, same-asset s_move and s_debtcoll 0, unarmed bundle -2.4 above $1,000, and UNSCORED on any missing or failed read with the read and fix. Read-only and pure; touches no money path, key, contract or deploy gate. | `liquidation-score.test.ts`<br>`money-router.test.ts` | Score bands and max 24 h falls are the m330 values at read time; live inputs are not wired into the keeper money path, and the 52 adapter oracle checks, peg and basis volatility, per-account activity and 7 unread watchlist accounts stay NOT MEASURED or NOT READ in m330. |
 | `src/lock.ts` | code | One keeper per host: an exclusive pid lock so two processes cannot each hold a full daily budget and sign against one key. | `lock.test.ts` | A pid is only unique per boot namespace; a lock file copied to another host by hand would read as stale. |
 | `src/loop.ts` | code | Writes one row per heartbeat, fill, revert and stop to public.project_events, and reads the open rows of public.project_instructions for block_recovery; returns named failures, never throws, and never prints the key. | `loop.test.ts`<br>`secret-names.test.ts` | No test hits the live project, so the server's schema and row-level rules are pinned only by this client's shape. |
-| `src/mainnet-oracle.mjs` | code | Read-only Chainlink feed helpers for the Aave V3 mainnet watch: sourced heartbeats and thresholds, age, staleness, deviation and feed classification. No API key, no signing, no state change. | `mainnet-oracle.test.ts` | None recorded. |
+| `src/mainnet-oracle.mjs` | code | Read-only Chainlink feed helpers for the Aave V3 mainnet watch: sourced heartbeats and thresholds, age, staleness, deviation and feed classification (m331), plus m335 directory lookup (heartbeatFromDirectory), 86,400 s heartbeats for CRV/USD, SNX/USD, ENS/USD, 1INCH/USD and USDtb/USD read 2026-12-24 06:48:19 PST, and oracleFeedFlag with STALE/DEVIATING/FAILED/UNKNOWN and UNKNOWN_NOT_COLLATERAL flags. No API key, no signing, no state change. | `mainnet-oracle.test.ts` | None recorded. |
 | `src/model-fallback.ts` | code | One model client for the free providers over OpenAI-compatible endpoints in the fixed order OpenRouter, Groq, Google Gemini, Cloudflare Workers AI and keyless Pollinations Classic API. Reads the exact env names OPENROUTER_API_KEY, GROQ_API_KEY, GEMINI_API_KEY, CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID only from the given env object, marks a missing key OFF with its name, backs off once on 429/5xx and moves to the next provider without retrying, logs every failure loudly with provider, model, status and PT time, scrubs every env value, prints READY/OFF/FAILED/KEYLESS status rows with PT read times, and limits keyless Pollinations (openai-fast, tools allowed, 404 loud) to small text tasks only, never code edits or money decisions. Tier 2 Runtime control: the Cloud Brain draft writer imports it; it touches no money path, contract or deploy gate. | `model-fallback.test.ts` | The five keys (four keyed providers) are not set in this workspace, so the live keyed READY status is OFF here; READY is proven by fake env and stub fetch, and Pollinations KEYLESS by a live probe when the network answers. No real prompt was sent with a key. |
+| `src/money-alerts.ts` | code | Money alerts (m335): builds sorted alerts for READY routes above and below $1,000, oracle STALE/DEVIATING/FAILED/UNKNOWN flags, price FAILED/NOT_READ/Aave oracle fallback, and working CoinMarketCap/CryptoCompare OFF or FAILED; MoneyAlertGate suppresses repeats for 300,000 ms and escalates at once on a higher level; formatMoneyAlerts prints PT time, level, key, message and fix. Pure: delivery stays in src/alerts.ts and is called only by the CLI with --send-alerts. | `money-alerts.test.ts`<br>`money-capabilities.test.ts` | Delivery is not sent by this module; sending needs a configured alert channel (OPEN) and an explicit --send-alerts. The repeat gate is in-process only, so a one-shot CLI run sends each alert once. |
+| `src/money-capabilities.ts` | code | Money capabilities manifest and report (m335): MONEY_CAPABILITIES lists the five integrated capabilities in expected payout order, OPEN_MONEY_ITEMS lists every money, key or contract item with exact step and cost, watchSummaryFromOutput maps oracleFeeds through oracleFeedFlag (absent oracleFeeds is NOT READ, malformed row is FAILED, non-collateral UNKNOWN stays info), priceAlertStatusFromApiRows states READY/FAILED/NOT_READ, buildMoneyCapabilityReport ranks READY routes and builds alerts, and formatCapabilityReport prints the read-only report. Pure: no key, fs, network or console. | `money-capabilities.test.ts` | The report builder is exercised with fixtures; the CLI live run in this workspace has API keys OFF and a watch file written before m331, so oracle flags and routes are NOT READ there, not failures of the modules. |
 | `src/money-journey.ts` | code | Money journey stages and stage-change or missed-opportunity alerts. | `money-journey.test.ts` | — |
 | `src/money-policies.ts` | code | The machine-readable money policy register rows and their guarded checks. | `money-policies.test.ts` | — |
+| `src/money-router.ts` | code | Read-only money route ranking (m335): one READY list for a scored liquidation target, a replayed route from src/replay.ts replayVerdict and an arbitrage size from src/arb-size.ts optimiseArbSize, all gated by ETH/USD from the m334 price reader (priceGateFromEthUsd); expected payout USD descending, then score, then id; zero line enforced; a capped argmax is BLOCKED and a failed price gate blocks every route. No sign, send, file write or key read. | `money-router.test.ts`<br>`money-capabilities.test.ts` | Consumes score, replay verdict and optimal-size results; it does not run the keeper loop or send. The market price gate was proven with fake results because no price key is set in this workspace. |
 | `src/multichain.ts` | code | Reads native balances across the chains an operator might have funded and turns a Base zero into a statement about where the money actually is. | `debt-money.test.ts`<br>`multichain.test.ts` | Only native balances are scanned off-Base; ERC-20 holdings are read on Base only. Endpoints are public and unauthenticated. |
 | `src/notices.ts` | code | Lifecycle notices for idle, stable, resolved and blocked states, with throttle windows. | `activation-state.test.ts`<br>`notices.test.ts` | Delivery is the caller's job; this module only composes and throttles. |
 | `src/oneinch.ts` | code | Read-only 1inch Business client: Classic Swap quote (/swap/v6.1/{chainId}/quote) and Spot Price (/price/v1.1/{chainId}/{tokens}) on chains 1, 8453 and 42161, paced at 1 request per second, Bearer header only, loud named failures with the key scrubbed. Never signs or sends. | `oneinch.test.ts` | No live keyed call runs in this workspace; the HTTP shapes are proven against a fake fetch and the documented endpoints, not a live 1inch response. |
@@ -234,7 +238,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (490)
+### Tier 3 — Operator tooling and guards (495)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -278,7 +282,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `data/host-latency-2026-12-23.json` | data | m345 committed machine copy of the 2026-12-24 02:33-02:41 PST host and API latency sweep: 59 probes with n, TTFB and RTT p50/p95, status, reason, fix, PT read time and ranked orders for Base, Ethereum mainnet and Arbitrum One. | — | One cloud-runner window with 10 timed calls per OK host; phone latency differs; 24 probes are FAILED (missing keys, dead routes, refused keys, HTTP 429/403) and are not ranked. |
 | `data/integrity-ledger.json` | data | The declared debt: the dead exports and untested functions that existed when the check was added. A name that is not here fails npm run integrity; a name that is fixed must be removed. | — | It records names, not reasons: an entry is debt acknowledged, never a claim that the function is safe. |
 | `data/mainnet-deployment.json` | data | Live mainnet FlashLiquidator record: chain 1, contract 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa, 7,678 code bytes, runtime hash 0xd27317611a102d5648e88f5ec59dbea449801357da64578054a886452adcda47, block 26,691,911, read 2026-12-23T08:31:31.950Z (2026-12-23 00:31:31 PST); the fixed F1-F4 source is 20,081 bytes after the m344 health-factor pre-check and not deployed. | — | — |
-| `data/stats.json` | data | Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,699 tests in 241 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json. | — | The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json. |
+| `data/stats.json` | data | Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,744 tests in 245 files, the true registered count that equals a real npm test pass count); m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json. | — | The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json. |
 | `db/error_log_v1.sql` | schema | One error table schema: public.error_log with the shared public.cell_log fallback columns, RLS and service-role grants only. | — | — |
 | `db/public-fee-ledger.sql` | schema | The committed DDL for Supabase public.fee_ledger (project cgahfflzotplqsanetbb), read live on 17 December 2026: columns, constraints, indexes, sequence, RLS, the committed public.tg_notify_fee function and its notify_fee_ins trigger. | — | Rebuilds need db/public-notify-push.sql applied first, and the live trigger's notification still runs through pg_net to the shared ntfy topic. |
 | `db/public-notify-push.sql` | schema | The committed SQL for shared Honeycomb public.notify_push(text, text, text), read live on 17 December 2026: it posts the fee-ledger notification through net.http_post from pg_net and fails loudly when net.http_post is missing. | — | The committed function uses the shared ntfy topic; the real network delivery from Supabase is not exercised from this workspace. |
@@ -377,6 +381,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/measure-base-venues.ts` | tooling | Read-only Base measurement: eth_getCode and eth_call on the Aave V3 pool, oracle and data provider for reserve configuration, on the Uniswap V3 factory for pools on each SWAP_PATHS hop, and on QuoterV2 for one quote per pool over a 3-sample block window; writes data/base-venues.json. Signs nothing. | — | Reads one RPC host and one block window; the file is evidence, not a continuous feed. |
 | `scripts/model-fallback-check.ts` | tooling | Offline model fallback check (npm run check:model-fallback, in npm run verify): fake env and stub fetch scenarios prove the fixed order, exact env names, endpoints, OFF on a missing key, one backoff then next provider on 429/5xx with no retry, loud failure logs with provider, model, status and PT time, Pollinations KEYLESS and small-text-only with tools and a loud 404, status rows and table, and the call and status predicates failing on a swallowed error or a missing key reported READY; static scans cover the pure module, package scripts, verify chain, Cloud Brain wiring, .env.example and docs. | — | — |
 | `scripts/model-providers.ts` | script | Model provider status CLI (npm run model:status): loads env layers, reads the five exact env names only from env through src/model-fallback.ts, probes OpenRouter, Groq, Google Gemini, Cloudflare Workers AI and keyless Pollinations, prints READY, OFF (key missing), FAILED or KEYLESS with its last PT read time as a table or JSON, and never prints a key value. Read-only; exits 1 only when a provider is FAILED. | — | — |
+| `scripts/money-capabilities.ts` | script | Read-only status CLI (npm run money:capabilities, m335): loads env layers, reads API statuses through collectApiStatuses, reads the canonical watch output through src/watch-output.mjs, builds the report (capabilities, oracle flags, price status, OPEN register, alerts) and prints text or --json with key scrubbing; --send-alerts uses src/alerts.ts sendAlert only when one alert channel is configured; exits 1 on a failed watch read, a working API probe FAILED or --send-alerts without a channel. No sign, send transaction or file write. | — | — |
 | `scripts/money-plan-check.mjs` | tooling | Money plan blocker check: every row in docs/plan/money-plan-2026-12-23.md blocker register must have a resolving source, a PT read time and an owner, and the four named blockers must stay; supports --root for red and green proofs. | — | — |
 | `scripts/mutation-check.mjs` | tooling | Proves selected mutations are caught by the suite. | — | — |
 | `scripts/oneinch.ts` | script | Read-only 1inch check CLI (npm run oneinch:check): one Classic Swap quote or one Spot Price read on chains 1, 8453 or 42161 through src/oneinch.ts, with named handling for every OneInchError code. Never signs, never sends, never prints ONEINCH_API. | — | No live keyed call runs in this workspace; the CLI needs ONEINCH_API before it can run. |
@@ -609,6 +614,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/ledger.test.ts` | test | Pins the unbalanced refusal, the intent-before-outcome order and tamper detection. | — | — |
 | `tests/limits.test.ts` | test | The gate with the raised caps: the reviewed numbers, five maximum-cost trades stopping exactly at the daily ceiling, the per-trade cap at signing, and the raised tip clamped to the profit floor. | — | — |
 | `tests/liquidation-math.test.ts` | test | Close factor, small position, bonus and seize arithmetic. | — | — |
+| `tests/liquidation-score.test.ts` | test | Liquidation scoring tests (m335): m330 weights and rank order, four worked scores, unarmed bundle, same-asset zeros, UNSCORED on missing and FAILED reads, oracle/mechanics/debt-collateral/competition/net band/dormancy/cost/governance rules and division-by-zero guard. | — | — |
 | `tests/loan-source.test.ts` | test | Pins the lender ranking, the capacity refusal and the no-supported-lender case. | — | — |
 | `tests/lock.test.ts` | test | Pins the second-keeper refusal, the stale-lock takeover and the rule that a release never deletes a newer owner's lock. | — | — |
 | `tests/logger.test.ts` | test | Log line shape, routing, debug gate and never-throwing metadata. | — | — |
@@ -619,14 +625,17 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/m261-audit-closure.test.ts` | test | m261 closure guard: pins m251 audit rows B19-B22 and M42-M44 (handoff log entries with agent, device, item, did and where present done and verify fields) and M48 (Cloudflare env drift test file with all six test names and npm test wiring). | — | — |
 | `tests/m325-reference-route-audit.test.ts` | test | m325 reference and route audit guards. | — | — |
 | `tests/m328-doc-sweep.test.ts` | test | Pins that no doc or comment in the replay or engine path still describes a local profit floor above zero (m328). | — | — |
-| `tests/mainnet-oracle.test.ts` | test | Guards the read-only Chainlink oracle indicator: sourced heartbeats only, UNKNOWN for missing heartbeats, FAILED for failed reads, STALE/DEVIATING classification. | — | — |
+| `tests/mainnet-oracle.test.ts` | test | Guards the read-only Chainlink oracle indicators: sourced heartbeats only, UNKNOWN for missing heartbeats, FAILED for failed reads, STALE/DEVIATING classification, m335 directory heartbeats and fallback, and oracleFeedFlag including UNKNOWN_NOT_COLLATERAL. | — | — |
 | `tests/mainnet-status.test.ts` | test | Proves the shared funding helper matches the finish command on the recorded 16:20:50 UTC inputs, a failed RPC read prints FAILED and exits non-zero without a zero balance, the status script has no send, key or write call and only names read-only RPC methods, and docs/PHONE-COMPLETE-STEPS.md carries the one-line command and labelled sample output. | — | — |
 | `tests/market.test.ts` | test | Opportunity pricing on a scripted client: close factor, bonus, seize cap, best pair, per-account weETH/WETH pool choice, and health and profit-floor refusals with WEETH_DEEPER_POOL off and on. | — | — |
 | `tests/min-profit-bps.test.ts` | test | Proves setMinProfitBps(1) is the only target, refuses zero, chain 1 and the contract checksum, refuses non-cold senders, and checks the readback equals 1. | — | — |
 | `tests/model-fallback.test.ts` | test | Free model fallback router tests: five providers in fixed order, OpenAI-compatible endpoints and Bearer headers, exact env names with wrong spellings ignored, OFF on a missing key, 429/5xx backoff once then next with loud PT logs, 401 without backoff, thrown fetch and empty reply FAILED, OpenRouter show :free rule, Pollinations KEYLESS small-text-only with tools and loud 404, status rows and table, swallowed-error and missing-key READY predicates, and Cloud Brain wiring. | — | — |
+| `tests/money-alerts.test.ts` | test | Money alert tests (m335): route READY alert levels and fixes, oracle and price and API alert rules, alert sort order, repeat gate suppression/repeat/escalation, bad gate inputs and formatter. | — | — |
+| `tests/money-capabilities.test.ts` | test | Money capabilities report tests (m335): five capabilities in payout order, eight OPEN items with exact steps and costs, watch-to-oracle flags with NOT READ and malformed rows, price API status, report ranking and alerts, formatted report and CLI read-only source scan. | — | — |
 | `tests/money-journey.test.ts` | test | Pins money journey stages and alerts. | — | — |
 | `tests/money-plan.test.ts` | tooling | Money plan check tests: green on the committed plan and red on a missing source path, a missing PT read time and a missing source. | — | — |
 | `tests/money-policies.test.ts` | test | Pins the money policy register rows and guarded checks. | — | — |
+| `tests/money-router.test.ts` | test | Money router tests (m335): price gate mapping, liquidation, replay and arbitrage routing rules, zero line, capped and failed arbitrage, ranking with score tie-break and mixed-kind ranking. | — | — |
 | `tests/multichain.test.ts` | test | Prevents a Base-only read from being reported as no funds at all. | — | — |
 | `tests/notices.test.ts` | test | Pins notice wording, levels and throttling. | — | — |
 | `tests/oneinch.test.ts` | test | Offline tests for the read-only 1inch client: env-name spelling, chain allowlist, pacing, quote and spot-price requests, loud failures and no key leak. | — | — |
@@ -729,7 +738,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/zero-liquidity-guard.test.ts` | test | Zero-liquidity guard tests: a pool with liquidity() 0 is never quoted, ranked, planned or sent into; the refusal names the pool and block; failed liquidity reads fail closed; the cbBTC/WETH 1% entry stays recorded and blocked with the reason and PT read time. | — | Uses injected fake chain reads and the recorded evidence file; no live RPC call. |
 | `tsconfig.json` | tooling | TypeScript build configuration. | — | — |
 
-### Tier 4 — Reference (83)
+### Tier 4 — Reference (84)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -759,6 +768,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `docs/AUDIT-CANONICAL-537f581.md` | doc | The attacker's audit of the contract that ships: the eight questions answered one by one, the findings, the exploit suite that pins them, and what must change before real money. | — | — |
 | `docs/AUDIT-CLAIMS.md` | doc | The claim audit of 12 Dec 2026: 420 claims checked, every finding with its source, its action and its test, and the four items that could not be resolved here. | — | — |
 | `docs/audit/m327-model-fallback-2026-12-24.md` | doc | m327 audit record: the one model client, fixed fallback order, exact env names, status table with PT times, Pollinations keyless limits and live reads at 2026-12-23 02:17 PM PST, red then green proofs, checks and limits. | — | — |
+| `docs/audit/m335-integrated-money-capabilities-2026-12-24.md` | doc | m335 audit record: integrated read-only money capabilities in expected payout order (liquidation scoring, oracle flags with directory heartbeats, price feeds from working APIs, replay and arbitrage routing, alerting), every OPEN item with exact step and cost, live read-only CLI output, red then green proofs with exit codes, checks and what needs Chenzo. | — | — |
 | `docs/audit/process-order-2026-12-23.md` | doc | m336 whole-repo process order audit: real run order found for the deploy path, 40 readiness checks and 100/100 ladder, npm scripts and CI, keeper startup, SQL files, module imports and all four chains end to end; misorders fixed with file and line, OPEN items and the red/green proof of check:process-order. | — | — |
 | `docs/BUNDLE-SEND.md` | doc | What the bundle path does step by step, what each relay sees, what each relay answer means, and the one key and command that arm it. | — | The measured facts are from the competition research; nothing on the page is a live relay result. |
 | `docs/canon/00-index.md` | doc | Money-route canon index: all 87 fetched URLs, status, PT read time, SHA-256, group counts and reading notes. | — | — |
@@ -1019,6 +1029,15 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/market.ts` | 1 | → | `src/profit-floor.ts` | 0 | Tier 1 consumes money code |
 | `src/market.ts` | 1 | → | `src/sizing.ts` | 1 | same tier |
 | `src/model-fallback.ts` | 2 | → | `src/api-routes.ts` | 1 | Tier 2 consumes money code |
+| `src/money-alerts.ts` | 2 | → | `src/money-router.ts` | 2 | same tier |
+| `src/money-capabilities.ts` | 2 | → | `src/mainnet-oracle.mjs` | 2 | same tier |
+| `src/money-capabilities.ts` | 2 | → | `src/money-alerts.ts` | 2 | same tier |
+| `src/money-capabilities.ts` | 2 | → | `src/money-router.ts` | 2 | same tier |
+| `src/money-router.ts` | 2 | → | `src/arb-size.ts` | 1 | Tier 2 consumes money code |
+| `src/money-router.ts` | 2 | → | `src/liquidation-score.ts` | 2 | same tier |
+| `src/money-router.ts` | 2 | → | `src/policy.ts` | 1 | Tier 2 consumes money code |
+| `src/money-router.ts` | 2 | → | `src/price-usd.ts` | 1 | Tier 2 consumes money code |
+| `src/money-router.ts` | 2 | → | `src/replay.ts` | 1 | Tier 2 consumes money code |
 | `src/ops.ts` | 3 | → | `src/tuning.ts` | 1 | Tier 3 consumes money code |
 | `src/oracle-batch.ts` | 1 | → | `src/abi.ts` | 0 | Tier 1 consumes money code |
 | `src/oracle-batch.ts` | 1 | → | `src/chain.ts` | 0 | Tier 1 consumes money code |
@@ -1104,7 +1123,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/logger.ts` | 1 | 20 | `src/allow-paths.ts`<br>`src/chain.ts`<br>`src/config.ts`<br>`src/execute.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/policy.ts`<br>`src/price-usd.ts` |
 | `src/chain.ts` | 0 | 15 | `src/bundle-preflight.ts`<br>`src/execute.ts`<br>`src/flash-fee.ts`<br>`src/flash.ts`<br>`src/l1-fee.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/prepared.ts`<br>`src/triggers.ts` |
 | `src/abi.ts` | 0 | 14 | `src/bundle-preflight.ts`<br>`src/chains.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/payout.ts`<br>`src/pool-liquidity.ts`<br>`src/prepared.ts`<br>`src/triggers.ts` |
-| `src/policy.ts` | 1 | 13 | `src/allow-paths.ts`<br>`src/arbitrage.ts`<br>`src/attempts.ts`<br>`src/caps.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts`<br>`src/replay.ts` |
+| `src/policy.ts` | 1 | 14 | `src/allow-paths.ts`<br>`src/arbitrage.ts`<br>`src/attempts.ts`<br>`src/caps.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts`<br>`src/replay.ts` |
 | `src/config.ts` | 1 | 12 | `src/chain.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts`<br>`src/signer.ts` |
 | `src/profit-floor.ts` | 0 | 11 | `src/arbitrage.ts`<br>`src/attempts.ts`<br>`src/gas-bid.ts`<br>`src/market.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay.ts`<br>`src/sizing.ts` |
 | `src/health-exact.ts` | 1 | 10 | `src/hot-list.ts`<br>`src/market.ts`<br>`src/triggers.ts` |
@@ -1120,6 +1139,8 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/competition.ts` | 2 | 3 | — |
 | `src/hot-list.ts` | 1 | 3 | `src/triggers.ts` |
 | `src/l1-fee.ts` | 1 | 3 | `src/execute.ts`<br>`src/market.ts` |
+| `src/price-usd.ts` | 1 | 3 | `src/market.ts` |
+| `src/replay.ts` | 1 | 3 | `src/replay-loop.ts` |
 | `src/roll.ts` | 2 | 3 | — |
 | `src/secrets.ts` | 1 | 3 | `src/config.ts`<br>`src/phone-command.ts`<br>`src/phone-finish.ts` |
 | `src/terminal-style.ts` | 1 | 3 | `src/debt-loop.ts`<br>`src/logger.ts` |
@@ -1139,17 +1160,17 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/hub-loop.ts` | 2 | 2 | — |
 | `src/limit.ts` | 2 | 2 | — |
 | `src/loop.ts` | 2 | 2 | — |
+| `src/money-router.ts` | 2 | 2 | — |
 | `src/oracle-feed.ts` | 2 | 2 | — |
 | `src/phone-command.ts` | 1 | 2 | `src/phone-finish.ts` |
 | `src/pool-book.ts` | 1 | 2 | `src/dislocation.ts`<br>`src/event-feed.ts` |
 | `src/prepared.ts` | 0 | 2 | `src/execute.ts` |
-| `src/price-usd.ts` | 1 | 2 | `src/market.ts` |
 | `src/push-lane.ts` | 1 | 2 | `src/triggers.ts` |
-| `src/replay.ts` | 1 | 2 | `src/replay-loop.ts` |
 | `src/signer.ts` | 0 | 2 | `src/phone-command.ts` |
 | `src/swap-pause.ts` | 1 | 2 | — |
 | `src/agent-learning.ts` | 3 | 1 | — |
 | `src/arb-priority.ts` | 0 | 1 | `src/execute.ts` |
+| `src/arb-size.ts` | 1 | 1 | — |
 | `src/arbitrage.ts` | 1 | 1 | — |
 | `src/balance-report.ts` | 2 | 1 | — |
 | `src/borrowers.ts` | 2 | 1 | — |
@@ -1171,9 +1192,12 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/landing.ts` | 1 | 1 | — |
 | `src/ledger.ts` | 1 | 1 | — |
 | `src/liquidation-math.ts` | 1 | 1 | `src/market.ts` |
+| `src/liquidation-score.ts` | 2 | 1 | — |
 | `src/loan-source.ts` | 1 | 1 | `src/market.ts` |
 | `src/lock.ts` | 2 | 1 | — |
+| `src/mainnet-oracle.mjs` | 2 | 1 | — |
 | `src/min-profit-bps.ts` | 0 | 1 | `src/config.ts` |
+| `src/money-alerts.ts` | 2 | 1 | — |
 | `src/notices.ts` | 2 | 1 | — |
 | `src/oracle-batch.ts` | 1 | 1 | `src/market.ts` |
 | `src/outcomes.ts` | 2 | 1 | — |

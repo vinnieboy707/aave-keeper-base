@@ -85,6 +85,7 @@
     "api:routes": "tsx scripts/api-routes.ts",
     "check:model-fallback": "tsx scripts/model-fallback-check.ts",
     "model:status": "tsx scripts/model-providers.ts",
+    "money:capabilities": "tsx scripts/money-capabilities.ts",
     "docs:gen": "tsx scripts/docs-gen.ts",
     "integrity": "tsx scripts/integrity.ts",
     "integrity:sync": "tsx scripts/integrity.ts --write",

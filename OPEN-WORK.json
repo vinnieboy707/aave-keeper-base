@@ -4546,21 +4546,25 @@
       "title": "m335 integrate every money capability",
       "state": "open",
       "opened": "2026-12-24T14:44:26Z",
-      "next": "Implement read-only scoring, oracle flags, price/route wiring and alerts; prove red then green; run lint, npm test, verify, check:stats, check:docs; commit and push",
+      "next": "Commit and push the m335 work to both branches, then close m335 with proof.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-24T14:44:37Z",
           "note": "freebuff: claimed m335 to integrate every keyless no-contract money capability: scoring, oracle flags, price feeds, replay and arbitrage routing, alerting"
+        },
+        {
+          "at": "2026-12-24T15:37:14Z",
+          "note": "freebuff: Integrated five read-only money capabilities with tests and red then green proofs: src/liquidation-score.ts (m330 section 12 model, worked scores 77.2/71.0/63.4/61.8, UNSCORED on missing/failed read); mainnet-oracle directory heartbeats read 2026-12-24 06:48:19 PST for CRV/SNX/ENS/1INCH/USDtb plus oracleFeedFlag and UNKNOWN_NOT_COLLATERAL; src/money-router.ts price gate from m334 price reader, replayVerdict and optimiseArbSize routing ranked by expected payout; src/money-alerts.ts alert builder with 300 s repeat gate and escalation; read-only CLI scripts/money-capabilities.ts (npm run money:capabilities, --json, --send-alerts) and OPEN register of eight money/key/contract items. No money path, key, contract or deploy gate changed; no send."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e73c5053e6da8751d72ad928",
-        "at": "2026-12-24T14:44:37Z",
-        "expires": "2026-12-24T18:44:37Z"
+        "at": "2026-12-24T15:37:14Z",
+        "expires": "2026-12-24T19:37:14Z"
       }
     }
   ]

@@ -1,5 +1,6 @@
 export const CHAINLINK_REFERENCE_DIRECTORY: string;
 export const CHAINLINK_REFERENCE_READ_AT: string;
+export const CHAINLINK_DIRECTORY_READ_AT_PT: string;
 
 export interface HeartbeatEntry {
   seconds: number;
@@ -10,6 +11,16 @@ export interface HeartbeatEntry {
 export const CHAINLINK_HEARTBEATS: Readonly<Record<string, HeartbeatEntry>>;
 
 export function heartbeatFor(feed: unknown): {
+  seconds: number | null;
+  thresholdPercent: number | null;
+  source: string;
+};
+
+export function heartbeatFromDirectory(
+  directory: unknown,
+  feed: unknown,
+  readAtPt?: string,
+): {
   seconds: number | null;
   thresholdPercent: number | null;
   source: string;
@@ -35,6 +46,8 @@ export function classifyFeed(input: {
   aavePrice8: bigint;
   answer: bigint;
   decimals: number;
+  directory?: unknown;
+  directoryReadAtPt?: string;
 }): {
   status: string;
   stale: boolean | null;
@@ -47,3 +60,32 @@ export function classifyFeed(input: {
   error: string | null;
   chainlinkPrice?: unknown;
 };
+
+export interface OracleFeedFlagRow {
+  feed: string | null;
+  asset: string | null;
+  status: string;
+  ageSeconds: number | null;
+  deviationBps: number | null;
+  heartbeatSeconds: number | null;
+  thresholdPercent: number | null;
+  collateral: boolean;
+  flag: 'OK' | 'STALE' | 'DEVIATING' | 'FAILED' | 'UNKNOWN' | 'UNKNOWN_NOT_COLLATERAL';
+  level: 'info' | 'warn' | 'error';
+  message: string;
+  fix: string | null;
+}
+
+export function oracleFeedFlag(
+  row: {
+    feed?: unknown;
+    asset?: unknown;
+    status?: unknown;
+    ageSeconds?: unknown;
+    deviationBps?: unknown;
+    heartbeatSeconds?: unknown;
+    thresholdPercent?: unknown;
+    error?: unknown;
+  } | null,
+  options?: { collateral?: boolean },
+): OracleFeedFlagRow;

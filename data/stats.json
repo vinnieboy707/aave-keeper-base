@@ -1,8 +1,8 @@
 {
   "version": 1,
   "what": "Committed truth for npm run check:stats. Every figure keeps its n, window, source and bound and must equal the value at its source pointer. Every test suite's file count and test count must equal the stored baseline (unit, brain, relay, contracts, audit). The unit count is the true registered test count: check-stats counts it by registering the unit tests with node:test stubbed, so tests registered in loops are counted, and the number equals the pass count of a real npm test run with 0 fail and 0 skipped. criticality.json declares the same unit test count and file count in its data/stats.json entry, and the gate fails loudly when the two disagree. A deleted test, an untracked new test or a lowered stored count fails. Every address record keeps its chain read and matches the live address pin in src/config.ts. Every address in docs/, data/, README.md and AGENTS.md has a chain read in data/address-provenance.json, or a known_non_wallet mark with a reason; a new address with no chain read fails. A drop or a stale stored count is a failure, not a new baseline.",
-  "taken_at": "2026-12-24T03:45:00Z",
-  "head": "3f100a428aa96ca3ac05d3aaaac60700dbb53a89",
+  "taken_at": "2026-12-24T15:10:17Z",
+  "head": "5177a60153ee5d27d45dc753448d878473f4cf4e",
   "figures": [
     {
       "id": "bundle-gas-bound",
@@ -148,9 +148,9 @@
   "tests": {
     "unit": {
       "dir": "tests",
-      "files": 241,
-      "declared": 2699,
-      "source": "node --import tsx --test tests/*.test.ts (real run in npm run verify after the m327/m337 rebase: 2699 tests, 2699 pass, 0 fail, 241 files; m348 had 2623 in 235 files; m344 added 14 tests; m345 adds 5 in tests/latency-rank.test.ts and 1 in tests/rpc-endpoints.test.ts; m346 adds 8 in tests/venue-lender-matrix.test.ts; m337 adds 35 in tests/flash-lender-repayment-rules.test.ts; m327 adds 12 in tests/model-fallback.test.ts and one script-failure-gate safe script row; check-stats counts registered tests)"
+      "files": 245,
+      "declared": 2744,
+      "source": "node --import tsx --test tests/*.test.ts (m335 adds 45 tests in 4 new files plus 4 in tests/mainnet-oracle.test.ts: 2,744 tests in 245 files; check-stats counts registered tests)"
     },
     "brain": {
       "dir": "cloud-brain/test",
