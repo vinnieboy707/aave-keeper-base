@@ -3478,10 +3478,14 @@
         {
           "at": "2026-12-24T02:50:57Z",
           "note": "freebuff: Added docs/research/indicators-2026-12-23.md (11 ranked indicators plus scoring model, 12 areas, live block 26,697,065 reads, quotes, 30-day volatility, oracle feed statuses 6 OK/52 FAILED/6 UNKNOWN, governance scan, worked net dollars), CITED C31-C49, INDEX row and CHANGELOG entry; removed stray EOF/echo done from CITED.md; no money path, key, contract or deploy gate changed."
+        },
+        {
+          "at": "2026-12-24T03:01:01Z",
+          "note": "freebuff: Rebased onto origin 9e7dc33 (m333), resolved OPEN-WORK.json and CHANGELOG.md conflicts keeping both items and entries, re-ran all checks on the rebased tree and updated the CHANGELOG checks line."
         }
       ],
-      "closed": "2026-12-24T02:50:57Z",
-      "proof": "Research report committed: 2577 tests pass, verify exit 0, docs red->green proven; open items and Chenzo decisions in report."
+      "closed": "2026-12-24T03:01:01Z",
+      "proof": "Research report committed and verified on rebased tree: 2582 tests pass, verify exit 0, docs red->green proven; open items and Chenzo decisions in report."
     },
     {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
