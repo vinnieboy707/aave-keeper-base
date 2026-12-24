@@ -3646,6 +3646,31 @@
       "proof": "flash-lender-repayment-rules 35/35 pass; 8 red then green proofs restored by SHA-256; 5 stats rules 0 failed; 112 docs; no deploy, no send, no key read"
     },
     {
+      "id": "m335-integrate-every-money-capability",
+      "title": "m335 integrate every money capability",
+      "state": "done",
+      "opened": "2026-12-24T14:44:26Z",
+      "next": "Commit and push the m335 work to both branches, then close m335 with proof.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-24T14:44:37Z",
+          "note": "freebuff: claimed m335 to integrate every keyless no-contract money capability: scoring, oracle flags, price feeds, replay and arbitrage routing, alerting"
+        },
+        {
+          "at": "2026-12-24T15:37:14Z",
+          "note": "freebuff: Integrated five read-only money capabilities with tests and red then green proofs: src/liquidation-score.ts (m330 section 12 model, worked scores 77.2/71.0/63.4/61.8, UNSCORED on missing/failed read); mainnet-oracle directory heartbeats read 2026-12-24 06:48:19 PST for CRV/SNX/ENS/1INCH/USDtb plus oracleFeedFlag and UNKNOWN_NOT_COLLATERAL; src/money-router.ts price gate from m334 price reader, replayVerdict and optimiseArbSize routing ranked by expected payout; src/money-alerts.ts alert builder with 300 s repeat gate and escalation; read-only CLI scripts/money-capabilities.ts (npm run money:capabilities, --json, --send-alerts) and OPEN register of eight money/key/contract items. No money path, key, contract or deploy gate changed; no send."
+        },
+        {
+          "at": "2026-12-24T15:37:43Z",
+          "note": "freebuff: Committed and pushed m335 at b739a9f to freebuff/e73c5053e6da8751d72ad928 and freebuff/e28858df085837b27b42784e: five read-only money capabilities with tests, 7 red then green proofs, 8 OPEN items, audit doc, and full checks green."
+        }
+      ],
+      "closed": "2026-12-24T15:37:43Z",
+      "proof": "Commit b739a9f; npm run lint exit 0; npm test exit 0 (2744 tests, 2744 pass, 0 fail, 245 files, 07:22:53-07:28:00 PST); npm run verify exit 0 (07:28:18-07:35:45 PST); npm run check:stats exit 0 (2744 in 245 files); npm run check:docs exit 0 (112 documents); proofs in docs/TEST-RED-PROOFS.md and docs/audit/m335-integrated-money-capabilities-2026-12-24.md"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -4539,32 +4564,6 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-24T01:29:43Z",
         "expires": "2026-12-24T05:29:43Z"
-      }
-    },
-    {
-      "id": "m335-integrate-every-money-capability",
-      "title": "m335 integrate every money capability",
-      "state": "open",
-      "opened": "2026-12-24T14:44:26Z",
-      "next": "Commit and push the m335 work to both branches, then close m335 with proof.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-24T14:44:37Z",
-          "note": "freebuff: claimed m335 to integrate every keyless no-contract money capability: scoring, oracle flags, price feeds, replay and arbitrage routing, alerting"
-        },
-        {
-          "at": "2026-12-24T15:37:14Z",
-          "note": "freebuff: Integrated five read-only money capabilities with tests and red then green proofs: src/liquidation-score.ts (m330 section 12 model, worked scores 77.2/71.0/63.4/61.8, UNSCORED on missing/failed read); mainnet-oracle directory heartbeats read 2026-12-24 06:48:19 PST for CRV/SNX/ENS/1INCH/USDtb plus oracleFeedFlag and UNKNOWN_NOT_COLLATERAL; src/money-router.ts price gate from m334 price reader, replayVerdict and optimiseArbSize routing ranked by expected payout; src/money-alerts.ts alert builder with 300 s repeat gate and escalation; read-only CLI scripts/money-capabilities.ts (npm run money:capabilities, --json, --send-alerts) and OPEN register of eight money/key/contract items. No money path, key, contract or deploy gate changed; no send."
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e73c5053e6da8751d72ad928",
-        "at": "2026-12-24T15:37:14Z",
-        "expires": "2026-12-24T19:37:14Z"
       }
     }
   ]
