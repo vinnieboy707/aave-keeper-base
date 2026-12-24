@@ -19,6 +19,7 @@
 import { createPublicClient, http, parseAbi } from 'viem';
 import { arbitrum, base, mainnet } from 'viem/chains';
 import { arbOpportunitySource, createEvmQuoteFn, type ArbPair } from '../src/arbitrage.js';
+import { dualTime } from '../src/clock.js';
 import {
   ETHEREUM_SINGLE_VENUES,
   EYES_EVM_PAIRS,
@@ -33,6 +34,7 @@ import {
   type EyesScanInput,
 } from '../src/eyes.js';
 import { readL1FeeUsd, representativePayload } from '../src/l1-fee.js';
+import { createEthUsdPrice, priceConfigFromEnv } from '../src/price-usd.js';
 import { loadEnvLayers } from '../src/secrets.js';
 import { scanSolanaQuote } from '../src/solana.js';
 
@@ -74,6 +76,13 @@ function rpcUrlFor(pair: ArbPair): string {
 
 const chainFor = (chainId: number) => (chainId === 8453 ? base : chainId === 42161 ? arbitrum : mainnet);
 
+/** WETH per chain, used only for the Aave oracle ETH/USD fallback on non-WETH pairs. */
+const WETH_BY_CHAIN: Record<number, `0x${string}`> = {
+  1: '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2',
+  8453: '0x4200000000000000000000000000000000000006',
+  42161: '0x82aF49447D8a07e3bd95BD0d56f35241523fBab1',
+};
+
 /** Recorded public second hosts, used once only when a quote on the primary host fails. */
 const SECOND_HOSTS: Record<number, string> = {
   1: 'https://eth.drpc.org',
@@ -114,6 +123,30 @@ async function scanEvmPair(
   if (!Number.isFinite(flashFeeBps) || flashFeeBps < 0) {
     throw new Error(`Aave FLASHLOAN_PREMIUM_TOTAL returned ${String(premium)}`);
   }
+  // ETH/USD from CoinMarketCap, then CryptoCompare (CoinDesk Data API), then
+  // the Aave oracle WETH price at this block (src/price-usd.ts). It prices the
+  // WETH leg and gas in USD; every other token stays on the Aave oracle price.
+  // If no source answers ETH/USD the pair row is FAILED, never zero gas.
+  const weth = WETH_BY_CHAIN[pair.chainId];
+  let oracleEthUsd: number;
+  if (pair.baseSymbol === 'WETH') oracleEthUsd = baseUsd;
+  else if (pair.quoteSymbol === 'WETH') oracleEthUsd = quoteUsd;
+  else if (weth !== undefined) {
+    const raw = await client.readContract({ address: pair.oracle, abi: oracleAbi, functionName: 'getAssetPrice', args: [weth], blockNumber });
+    oracleEthUsd = Number(raw) / 1e8;
+  } else {
+    throw new Error(`no WETH fallback address is recorded for chain ${pair.chainId}`);
+  }
+  const priceReader = createEthUsdPrice({
+    ...priceConfigFromEnv(process.env),
+    oracle: async () => oracleEthUsd,
+  });
+  const ethPrice = await priceReader.read();
+  if (!ethPrice.ok) throw new Error(`ETH/USD is unavailable (${ethPrice.code}): ${ethPrice.detail}`);
+  const ethUsd = ethPrice.reading.usd;
+  const ethPriceTime = dualTime(ethPrice.reading.at);
+  const pricedBaseUsd = pair.baseSymbol === 'WETH' ? ethUsd : baseUsd;
+  const pricedQuoteUsd = pair.quoteSymbol === 'WETH' ? ethUsd : quoteUsd;
   let l1FeeUsd = 0;
   if (pair.chainId === 8453) {
     const payload = representativePayload({
@@ -124,28 +157,31 @@ async function scanEvmPair(
       maxPriorityFeePerGas: 0n,
       chainId: 8453,
     });
-    const l1 = await readL1FeeUsd(client, payload, baseUsd, 8453);
+    const l1 = await readL1FeeUsd(client, payload, ethUsd, 8453);
     l1FeeUsd = l1.usd;
   }
   const amountIn = (BigInt(Math.round(sizeUsd * 1e8)) * 10n ** BigInt(pair.baseDecimals)) / baseRaw;
   if (amountIn <= 0n) throw new Error('size is too small to buy one base unit');
-  const amountInUsd = (Number(amountIn) / 10 ** pair.baseDecimals) * baseUsd;
+  const amountInUsd = (Number(amountIn) / 10 ** pair.baseDecimals) * pricedBaseUsd;
   const quote = createEvmQuoteFn({ client, rpcHost, blockNumber, paceMs: 250 });
   const scan = await arbOpportunitySource({
     pair,
     amountIn,
     amountInUsd,
-    prices: { baseUsd, quoteUsd },
+    prices: { baseUsd: pricedBaseUsd, quoteUsd: pricedQuoteUsd },
     quote,
     flashFeeBps,
     gasPriceWei,
-    ethUsd: baseUsd,
+    ethUsd,
     l1FeeUsd,
     slippageBps,
   });
   return eyesRowsFromArbitrage(pair.chainName as EyesChain, pair.chainId, pair, scan, sizeUsd).map((row) => ({
     ...row,
     block: blockNumber.toString(),
+    ethUsdSource: ethPrice.reading.source,
+    ethUsdReadAtUtc: ethPriceTime.utc,
+    ethUsdReadAtLosAngeles: ethPriceTime.losAngeles,
   }));
 }
 

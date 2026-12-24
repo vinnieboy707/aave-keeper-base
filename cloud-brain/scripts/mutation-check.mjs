@@ -103,7 +103,7 @@ const MUTATIONS = [
   {
     name: 'deploy ignores missing Worker secrets',
     file: 'cloud-brain/src/deploy-check.ts',
-    find: 'if (!inEnv && !remote.has(name)) missingSecrets.push(name);',
+    find: 'if (presentName === undefined && !accepted.some((candidate) => remote.has(candidate))) missingSecrets.push(name);',
     replace: 'if (false) missingSecrets.push(name);',
     test: 'cloud-brain/test/08-deploy-check.test.ts',
   },

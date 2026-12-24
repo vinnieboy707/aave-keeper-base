@@ -2094,6 +2094,7 @@
             "scripts/watch.ts",
             "src/aave-history-scan.ts",
             "src/allow-paths.ts",
+            "src/api-routes.ts",
             "src/borrowers.ts",
             "src/chain-paths.ts",
             "src/chain.ts",
@@ -3839,6 +3840,527 @@
             "chainlink feed"
           ],
           "callers": []
+        }
+      ]
+    },
+    {
+      "path": "src/api-routes.ts",
+      "sha256": "d2f0687d37151204c162036a8d2e8f4212f72b2b73c5dccede4f230a5250903f",
+      "lines": 772,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/api-routes.ts",
+          "name": "formatPtTime",
+          "line": 259,
+          "params": [
+            {
+              "name": "input",
+              "type": "Date | number | string",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find",
+            "formatToParts",
+            "get",
+            "getTime",
+            "isFinite"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "cannot format PT time: invalid date"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/api-routes.ts",
+          "name": "isPtTime",
+          "line": 271,
+          "params": [
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "boolean",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "test"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/api-routes.ts",
+          "name": "readApiKey",
+          "line": 279,
+          "params": [
+            {
+              "name": "env",
+              "type": "object | null | undefined",
+              "optional": false
+            },
+            {
+              "name": "name",
+              "type": "WorkingApiEnvName",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/price-usd.ts"
+          ]
+        },
+        {
+          "module": "src/api-routes.ts",
+          "name": "scrubKeyValues",
+          "line": 295,
+          "params": [
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "env",
+              "type": "object | null | undefined",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "filter",
+            "join",
+            "map",
+            "readApiKey",
+            "replace",
+            "sort",
+            "split"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/api-routes-check.ts",
+            "scripts/api-routes.ts"
+          ]
+        },
+        {
+          "module": "src/api-routes.ts",
+          "name": "positivePrice",
+          "line": 310,
+          "params": [
+            {
+              "name": "value",
+              "type": "unknown",
+              "optional": false
+            }
+          ],
+          "returns": "number | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "isFinite"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/price-usd.ts"
+          ]
+        },
+        {
+          "module": "src/api-routes.ts",
+          "name": "parseCoinMarketCapEthUsd",
+          "line": 322,
+          "params": [
+            {
+              "name": "body",
+              "type": "unknown",
+              "optional": false
+            }
+          ],
+          "returns": "number | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "positivePrice",
+            "recordOf"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/api-routes-check.ts",
+            "src/price-usd.ts"
+          ]
+        },
+        {
+          "module": "src/api-routes.ts",
+          "name": "coinMarketCapErrorMessage",
+          "line": 331,
+          "params": [
+            {
+              "name": "body",
+              "type": "unknown",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "recordOf"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/price-usd.ts"
+          ]
+        },
+        {
+          "module": "src/api-routes.ts",
+          "name": "parseCoinDeskEthUsd",
+          "line": 337,
+          "params": [
+            {
+              "name": "body",
+              "type": "unknown",
+              "optional": false
+            }
+          ],
+          "returns": "number | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "entries",
+            "find",
+            "positivePrice",
+            "recordOf",
+            "toUpperCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/api-routes-check.ts",
+            "src/price-usd.ts"
+          ]
+        },
+        {
+          "module": "src/api-routes.ts",
+          "name": "coinDeskErrorMessage",
+          "line": 349,
+          "params": [
+            {
+              "name": "body",
+              "type": "unknown",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "recordOf"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/price-usd.ts"
+          ]
+        },
+        {
+          "module": "src/api-routes.ts",
+          "name": "parseOpenRouterReply",
+          "line": 355,
+          "params": [
+            {
+              "name": "body",
+              "type": "unknown",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "isArray",
+            "recordOf",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/api-routes.ts",
+          "name": "openRouterErrorMessage",
+          "line": 364,
+          "params": [
+            {
+              "name": "body",
+              "type": "unknown",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "recordOf"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/api-routes.ts",
+          "name": "probeApi",
+          "line": 604,
+          "params": [
+            {
+              "name": "id",
+              "type": "ApiId",
+              "optional": false
+            },
+            {
+              "name": "env",
+              "type": "object | null | undefined",
+              "optional": false
+            },
+            {
+              "name": "deps",
+              "type": "ApiProbeDeps",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "Promise<ApiRouteRow>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "find",
+            "probeWorkingOrDead"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "unknown API route id: ${String(id)}"
+          ],
+          "callers": [
+            "scripts/api-routes-check.ts"
+          ]
+        },
+        {
+          "module": "src/api-routes.ts",
+          "name": "collectApiStatuses",
+          "line": 623,
+          "params": [
+            {
+              "name": "env",
+              "type": "object | null | undefined",
+              "optional": false
+            },
+            {
+              "name": "deps",
+              "type": "ApiProbeDeps",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "Promise<ApiRouteRow[]>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "probeWorkingOrDead",
+            "push"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/api-routes-check.ts",
+            "scripts/api-routes.ts"
+          ]
+        },
+        {
+          "module": "src/api-routes.ts",
+          "name": "apiRouteSummary",
+          "line": 639,
+          "params": [
+            {
+              "name": "rows",
+              "type": "readonly ApiRouteRow[]",
+              "optional": false
+            }
+          ],
+          "returns": "ApiRouteSummary",
+          "returnKeys": [
+            "failed",
+            "off",
+            "ready",
+            "total"
+          ],
+          "complete": true,
+          "calls": [
+            "filter"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/api-routes.ts",
+          "name": "formatApiRouteTable",
+          "line": 659,
+          "params": [
+            {
+              "name": "rows",
+              "type": "readonly ApiRouteRow[]",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "{ env?: object | null; now?: Date }",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "apiRouteSummary",
+            "formatPtTime",
+            "join",
+            "map",
+            "scrubKeyValues",
+            "tableCell"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/api-routes-check.ts",
+            "scripts/api-routes.ts"
+          ]
+        },
+        {
+          "module": "src/api-routes.ts",
+          "name": "apiRouteViolations",
+          "line": 692,
+          "params": [
+            {
+              "name": "rows",
+              "type": "readonly ApiRouteRow[]",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "{ env?: object | null; output?: string }",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "get",
+            "has",
+            "includes",
+            "isFinite",
+            "isPtTime",
+            "push",
+            "readApiKey",
+            "set",
+            "some",
+            "stringify",
+            "test",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/api-routes-check.ts"
+          ]
         }
       ]
     },
@@ -7191,6 +7713,7 @@
           "refusals": [],
           "callers": [
             "scripts/arbitrage-scan.ts",
+            "scripts/eyes-scan.ts",
             "src/arbitrage.ts",
             "src/eyes.ts",
             "src/gap-watch.ts",
@@ -10673,8 +11196,8 @@
     },
     {
       "path": "src/eyes.ts",
-      "sha256": "53b34e42d71afef149152136b647bc9525ae875c4e283acf79a7f9d079f2c455",
-      "lines": 682,
+      "sha256": "8b95b30098e326c4dc312968f2d6b50b4d17251279fd10322194efe8d05cc110",
+      "lines": 686,
       "imports": [
         {
           "local": "ArbPair",
@@ -10711,7 +11234,7 @@
         {
           "module": "src/eyes.ts",
           "name": "eyesFailedRow",
-          "line": 264,
+          "line": 268,
           "params": [
             {
               "name": "input",
@@ -10747,7 +11270,7 @@
         {
           "module": "src/eyes.ts",
           "name": "eyesRowsFromArbitrage",
-          "line": 320,
+          "line": 324,
           "params": [
             {
               "name": "chain",
@@ -10797,7 +11320,7 @@
         {
           "module": "src/eyes.ts",
           "name": "eyesRowFromSolana",
-          "line": 399,
+          "line": 403,
           "params": [
             {
               "name": "scan",
@@ -10848,7 +11371,7 @@
         {
           "module": "src/eyes.ts",
           "name": "rankEyesRows",
-          "line": 444,
+          "line": 448,
           "params": [
             {
               "name": "rows",
@@ -10876,7 +11399,7 @@
         {
           "module": "src/eyes.ts",
           "name": "formatEyesTable",
-          "line": 472,
+          "line": 476,
           "params": [
             {
               "name": "rows",
@@ -10909,7 +11432,7 @@
         {
           "module": "src/eyes.ts",
           "name": "eyesExitCode",
-          "line": 517,
+          "line": 521,
           "params": [
             {
               "name": "rows",
@@ -10936,7 +11459,7 @@
         {
           "module": "src/eyes.ts",
           "name": "eyesRowsAfterSecondHostRetry",
-          "line": 552,
+          "line": 556,
           "params": [
             {
               "name": "input",
@@ -10969,7 +11492,7 @@
         {
           "module": "src/eyes.ts",
           "name": "runEyesScan",
-          "line": 595,
+          "line": 599,
           "params": [
             {
               "name": "input",
@@ -15797,6 +16320,8 @@
             "scripts/aave-history-scan.ts",
             "scripts/activate.ts",
             "scripts/allow-paths.ts",
+            "scripts/api-routes-check.ts",
+            "scripts/api-routes.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/audit-seal.ts",
             "scripts/audit-verify.ts",
@@ -19021,6 +19546,7 @@
           "refusals": [],
           "callers": [
             "scripts/allow-paths.ts",
+            "scripts/api-routes-check.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/bidder.ts",
             "scripts/executor.ts",
@@ -19030,11 +19556,13 @@
             "scripts/headstart.ts",
             "scripts/path-scan.ts",
             "scripts/replay.ts",
+            "src/api-routes.ts",
             "src/arbitrage.ts",
             "src/caps.ts",
             "src/end-to-end.ts",
             "src/execute.ts",
             "src/executor.ts",
+            "src/eyes.ts",
             "src/keeper.ts",
             "src/l1-fee.ts",
             "src/loan-source.ts",
@@ -25954,9 +26482,49 @@
     },
     {
       "path": "src/price-usd.ts",
-      "sha256": "27c12cfd166363b4049014ce362f51e329c287916939582d4d11ad7af0898990",
-      "lines": 321,
+      "sha256": "6839fd1dad4ec39477d7efd8f223a1c4672af2b1af85e134b4bab3ed67008c9a",
+      "lines": 346,
       "imports": [
+        {
+          "local": "COINDESK_ETH_USD_URL",
+          "imported": "COINDESK_ETH_USD_URL",
+          "from": "./api-routes.js"
+        },
+        {
+          "local": "COINMARKETCAP_URL",
+          "imported": "COINMARKETCAP_URL",
+          "from": "./api-routes.js"
+        },
+        {
+          "local": "coinDeskErrorMessage",
+          "imported": "coinDeskErrorMessage",
+          "from": "./api-routes.js"
+        },
+        {
+          "local": "coinMarketCapErrorMessage",
+          "imported": "coinMarketCapErrorMessage",
+          "from": "./api-routes.js"
+        },
+        {
+          "local": "parseCoinDeskEthUsd",
+          "imported": "parseCoinDeskEthUsd",
+          "from": "./api-routes.js"
+        },
+        {
+          "local": "parseCoinMarketCapEthUsd",
+          "imported": "parseCoinMarketCapEthUsd",
+          "from": "./api-routes.js"
+        },
+        {
+          "local": "positivePrice",
+          "imported": "positivePrice",
+          "from": "./api-routes.js"
+        },
+        {
+          "local": "readApiKey",
+          "imported": "readApiKey",
+          "from": "./api-routes.js"
+        },
         {
           "local": "keeperLog",
           "imported": "log",
@@ -25972,7 +26540,7 @@
         {
           "module": "src/price-usd.ts",
           "name": "priceConfigFromEnv",
-          "line": 110,
+          "line": 124,
           "params": [
             {
               "name": "env",
@@ -25986,10 +26554,9 @@
             "coinmarketcapKey",
             "cryptocompareKey"
           ],
-          "complete": false,
+          "complete": true,
           "calls": [
-            "read",
-            "trim"
+            "readApiKey"
           ],
           "writes": {
             "files": [],
@@ -25998,13 +26565,16 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/api-routes-check.ts",
+            "scripts/arbitrage-scan.ts",
+            "scripts/eyes-scan.ts",
             "src/market.ts"
           ]
         },
         {
           "module": "src/price-usd.ts",
           "name": "createEthUsdPrice",
-          "line": 132,
+          "line": 136,
           "params": [
             {
               "name": "config",
@@ -26032,8 +26602,9 @@
           "calls": [
             "String",
             "catch",
+            "coinDeskErrorMessage",
+            "coinMarketCapErrorMessage",
             "doFetch",
-            "encodeURIComponent",
             "error",
             "filter",
             "freshValue",
@@ -26042,7 +26613,9 @@
             "now",
             "oracle",
             "parse",
-            "positive",
+            "parseCoinDeskEthUsd",
+            "parseCoinMarketCapEthUsd",
+            "positivePrice",
             "push",
             "read",
             "readBody",
@@ -26070,6 +26643,9 @@
             "unavailable"
           ],
           "callers": [
+            "scripts/api-routes-check.ts",
+            "scripts/arbitrage-scan.ts",
+            "scripts/eyes-scan.ts",
             "src/market.ts"
           ]
         }
@@ -30618,6 +31194,8 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/api-routes-check.ts",
+            "scripts/api-routes.ts",
             "scripts/debt-loop.ts",
             "scripts/eyes-scan.ts",
             "scripts/finish-mainnet.ts",
@@ -37193,9 +37771,120 @@
       "functions": []
     },
     {
+      "path": "scripts/api-routes-check.ts",
+      "sha256": "97a40d02c7a3e345f39f731941a20c77d1aa5dbdf84c88fe86104cdb3c393a8b",
+      "lines": 466,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "API_ROUTES",
+          "imported": "API_ROUTES",
+          "from": "../src/api-routes.js"
+        },
+        {
+          "local": "COINDESK_ETH_USD_URL",
+          "imported": "COINDESK_ETH_USD_URL",
+          "from": "../src/api-routes.js"
+        },
+        {
+          "local": "COINMARKETCAP_URL",
+          "imported": "COINMARKETCAP_URL",
+          "from": "../src/api-routes.js"
+        },
+        {
+          "local": "LIVE_TEST_AT_PT",
+          "imported": "LIVE_TEST_AT_PT",
+          "from": "../src/api-routes.js"
+        },
+        {
+          "local": "OPENROUTER_DEFAULT_MODEL",
+          "imported": "OPENROUTER_DEFAULT_MODEL",
+          "from": "../src/api-routes.js"
+        },
+        {
+          "local": "OPENROUTER_ENDPOINT",
+          "imported": "OPENROUTER_ENDPOINT",
+          "from": "../src/api-routes.js"
+        },
+        {
+          "local": "WORKING_API_ENV_NAMES",
+          "imported": "WORKING_API_ENV_NAMES",
+          "from": "../src/api-routes.js"
+        },
+        {
+          "local": "apiRouteViolations",
+          "imported": "apiRouteViolations",
+          "from": "../src/api-routes.js"
+        },
+        {
+          "local": "collectApiStatuses",
+          "imported": "collectApiStatuses",
+          "from": "../src/api-routes.js"
+        },
+        {
+          "local": "formatApiRouteTable",
+          "imported": "formatApiRouteTable",
+          "from": "../src/api-routes.js"
+        },
+        {
+          "local": "scrubKeyValues",
+          "imported": "scrubKeyValues",
+          "from": "../src/api-routes.js"
+        },
+        {
+          "local": "ApiRouteRow",
+          "imported": "ApiRouteRow",
+          "from": "../src/api-routes.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/api-routes.ts",
+      "sha256": "e8f69ab20301f00fa1af6523e6484b17ef88484988c53c12462a9ea9059d1cc4",
+      "lines": 39,
+      "imports": [
+        {
+          "local": "collectApiStatuses",
+          "imported": "collectApiStatuses",
+          "from": "../src/api-routes.js"
+        },
+        {
+          "local": "formatApiRouteTable",
+          "imported": "formatApiRouteTable",
+          "from": "../src/api-routes.js"
+        },
+        {
+          "local": "scrubKeyValues",
+          "imported": "scrubKeyValues",
+          "from": "../src/api-routes.js"
+        },
+        {
+          "local": "loadEnvLayers",
+          "imported": "loadEnvLayers",
+          "from": "../src/secrets.js"
+        }
+      ],
+      "functions": []
+    },
+    {
       "path": "scripts/arbitrage-scan.ts",
-      "sha256": "7542dabd6d24dd61a8318f64450b18402098c9c31101e6e093d1d4e5116f327b",
-      "lines": 284,
+      "sha256": "32f55e3e3c90edb85faf3b90c7581fffc18721a4e1c96d88f8dfb9a1e56d602e",
+      "lines": 311,
       "imports": [
         {
           "local": "createPublicClient",
@@ -37276,6 +37965,16 @@
           "local": "representativePayload",
           "imported": "representativePayload",
           "from": "../src/l1-fee.js"
+        },
+        {
+          "local": "createEthUsdPrice",
+          "imported": "createEthUsdPrice",
+          "from": "../src/price-usd.js"
+        },
+        {
+          "local": "priceConfigFromEnv",
+          "imported": "priceConfigFromEnv",
+          "from": "../src/price-usd.js"
         }
       ],
       "functions": []
@@ -38760,8 +39459,8 @@
     },
     {
       "path": "scripts/eyes-scan.ts",
-      "sha256": "80b6816edbd2aae7ea4868d3cdbb34c52c805331dc572e9fe951351595f3b25f",
-      "lines": 256,
+      "sha256": "804d377f92c4039ad2d96a60fb7f3a1d2050eaf7ee7aed98fc3ee05f6879a03c",
+      "lines": 292,
       "imports": [
         {
           "local": "createPublicClient",
@@ -38807,6 +39506,11 @@
           "local": "ArbPair",
           "imported": "ArbPair",
           "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "dualTime",
+          "imported": "dualTime",
+          "from": "../src/clock.js"
         },
         {
           "local": "ETHEREUM_SINGLE_VENUES",
@@ -38872,6 +39576,16 @@
           "local": "representativePayload",
           "imported": "representativePayload",
           "from": "../src/l1-fee.js"
+        },
+        {
+          "local": "createEthUsdPrice",
+          "imported": "createEthUsdPrice",
+          "from": "../src/price-usd.js"
+        },
+        {
+          "local": "priceConfigFromEnv",
+          "imported": "priceConfigFromEnv",
+          "from": "../src/price-usd.js"
         },
         {
           "local": "loadEnvLayers",

@@ -18,6 +18,7 @@ import { arbitrum, base } from 'viem/chains';
 import { arbReadOnlyGuard, ARB_PAIRS, arbOpportunitySource, arbPairForChain, arbSendGate, createEvmQuoteFn, type ArbPair, type ArbVenue } from '../src/arbitrage.js';
 import { dualTime } from '../src/clock.js';
 import { readL1FeeUsd, representativePayload } from '../src/l1-fee.js';
+import { createEthUsdPrice, priceConfigFromEnv } from '../src/price-usd.js';
 
 const oracleAbi = parseAbi(['function getAssetPrice(address asset) view returns (uint256)']);
 const poolAbi = parseAbi(['function FLASHLOAN_PREMIUM_TOTAL() view returns (uint128)']);
@@ -95,8 +96,23 @@ async function main(): Promise<void> {
       client.readContract({ address: pair.oracle, abi: oracleAbi, functionName: 'getAssetPrice', args: [pair.base], blockNumber }),
       client.readContract({ address: pair.oracle, abi: oracleAbi, functionName: 'getAssetPrice', args: [pair.quote], blockNumber }),
     ]);
-    const baseUsd = Number(baseRaw) / 1e8;
+    const oracleBaseUsd = Number(baseRaw) / 1e8;
     const quoteUsd = Number(quoteRaw) / 1e8;
+    // ETH/USD from CoinMarketCap, then CryptoCompare (CoinDesk Data API), then
+    // this block's Aave oracle price (src/price-usd.ts). It prices the trade,
+    // gas and the L1 data fee in the arbitrage net; a market miss falls back to
+    // the oracle and is named with its reason. The token amount itself is still
+    // sized from the same-block oracle base price below.
+    const priceReader = createEthUsdPrice({
+      ...priceConfigFromEnv(process.env),
+      oracle: async () => oracleBaseUsd,
+    });
+    const market = await priceReader.read();
+    const baseUsd = market.ok ? market.reading.usd : oracleBaseUsd;
+    const priceRead = market.ok ? dualTime(market.reading.at) : dualTime(Date.now());
+    const priceSource = market.ok
+      ? `${market.reading.source} (src/price-usd.ts, read ${priceRead.losAngeles})`
+      : `aave-oracle fallback (market price FAILED: ${market.detail.split('\n')[0] ?? 'unavailable'})`;
     const premium = await client.readContract({
       address: pair.aavePool,
       abi: poolAbi,
@@ -143,6 +159,7 @@ async function main(): Promise<void> {
       slippageBps,
     });
     if (scan.status === 'FAILED' || scan.routes.some((route) => route.status === 'FAILED')) anyFailed = true;
+    if (!market.ok) anyFailed = true;
 
     const read = dualTime(Date.now());
     const chainReport: Record<string, unknown> = {
@@ -167,10 +184,18 @@ async function main(): Promise<void> {
       },
       l1FeeUsd,
       l1Source,
+      price: {
+        ethUsd: baseUsd,
+        quoteUsd,
+        source: priceSource,
+        marketStatus: market.ok ? (market.reading.code === 'cached' ? 'READY (cached)' : 'READY') : 'FAILED',
+        readAtUtc: priceRead.utc,
+        readAtLosAngeles: priceRead.losAngeles,
+      },
       oracle: {
         baseRaw: baseRaw.toString(),
         quoteRaw: quoteRaw.toString(),
-        baseUsd,
+        baseUsd: oracleBaseUsd,
         quoteUsd,
         source: `${pair.oracle} getAssetPrice at ${rpcHost} block ${blockNumber}`,
       },
@@ -249,7 +274,9 @@ async function main(): Promise<void> {
   for (const raw of reports) {
     const report = raw as Record<string, unknown>;
     console.log(`\n=== ${String(report.chain)} ${String(report.pair)} · block ${String(report.block)} · read ${String(report.readAtLosAngeles)} (${String(report.readAtUtc)}) ===`);
-    console.log(`RPC ${String(report.rpcHost)} · size $${String(report.sizeUsd)} · slippage ${String(report.slippageBps)} bps · flash fee ${String(report.flashFeeBps)} bps (live Aave FLASHLOAN_PREMIUM_TOTAL)`);
+          console.log(`RPC ${String(report.rpcHost)} · size $${String(report.sizeUsd)} · slippage ${String(report.slippageBps)} bps · flash fee ${String(report.flashFeeBps)} bps (live Aave FLASHLOAN_PREMIUM_TOTAL)`);
+    const priceBlock = report.price as { source: string; readAtLosAngeles: string; readAtUtc: string; ethUsd: number };
+    console.log(`ETH/USD ${priceBlock.ethUsd} · source ${priceBlock.source} · read ${priceBlock.readAtLosAngeles} (${priceBlock.readAtUtc})`);
     const routes = report.routes as Array<Record<string, unknown>>;
     for (const route of routes) {
       if (route.status === 'FAILED') {

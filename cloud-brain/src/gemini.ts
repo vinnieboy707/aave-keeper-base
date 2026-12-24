@@ -2,15 +2,18 @@
  * Rate-limit fallback writer.
  *
  * When Freebuff refuses for the free-model limit, this module still drafts a
- * patch with a fallback model. Gemini is first. A missing key is a loud
- * refusal, never a silent empty draft.
+ * patch with a fallback model. OpenRouter is first when OPENROUTER_API_KEY is
+ * set: that key is live-tested working (2026-12-23 2:23 PM PT) and the Google
+ * key was refused. Gemini stays as the second provider when its key is set. A
+ * missing key is a loud refusal, never a silent empty draft.
  */
+import { OPENROUTER_DEFAULT_MODEL, OPENROUTER_ENDPOINT } from '../../src/api-routes.js';
 import { BrainRefusal } from './memory.js';
 import { redactText } from './redact.js';
 
 export const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 export const GEMINI_DEFAULT_MODEL = 'gemini-2.0-flash';
-export const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
+export { OPENROUTER_DEFAULT_MODEL, OPENROUTER_ENDPOINT };
 
 export interface DraftRequest {
   prompt: string;
@@ -37,8 +40,8 @@ export interface FallbackEnv {
 
 export function fallbackProviders(env: FallbackEnv): Array<'gemini' | 'openrouter'> {
   const out: Array<'gemini' | 'openrouter'> = [];
-  if (env.GEMINI_API_KEY?.trim()) out.push('gemini');
   if (env.OPENROUTER_API_KEY?.trim()) out.push('openrouter');
+  if (env.GEMINI_API_KEY?.trim()) out.push('gemini');
   return out;
 }
 
@@ -68,7 +71,7 @@ export async function draftPatch(
     throw new BrainRefusal(
       503,
       'GEMINI_API_KEY_MISSING',
-      'REFUSED: no fallback model key is set. Add GEMINI_API_KEY as a Worker secret (Settings -> Secrets, or wrangler secret put GEMINI_API_KEY).',
+      'REFUSED: no fallback model key is set. Add OPENROUTER_API_KEY (or GEMINI_API_KEY) as a Worker secret (Settings -> Secrets, or wrangler secret put OPENROUTER_API_KEY).',
     );
   }
 
@@ -100,7 +103,7 @@ export async function draftPatch(
       }
 
       const key = env.OPENROUTER_API_KEY!.trim();
-      const model = req.model ?? 'google/gemini-2.0-flash-exp:free';
+      const model = req.model ?? OPENROUTER_DEFAULT_MODEL;
       const res = await fetchImpl(OPENROUTER_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },

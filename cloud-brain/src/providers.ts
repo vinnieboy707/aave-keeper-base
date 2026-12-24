@@ -2,16 +2,29 @@
  * Read-only provider routes for the Cloud Brain Worker.
  *
  * Routes:
- *  - GET /api/providers            presence of each env name (names only, no values)
+ *  - GET /api/providers            presence of each env name plus the API route
+ *                                  status table (READY, OFF or FAILED with PT time)
  *  - GET /api/price/oneinch        read-only 1inch Spot Price API read (ONEINCH_API)
  *  - GET /api/quote/uniswap        Uniswap Trading API quote read (UNISWAP_API_KEY)
  *  - GET /api/chain/arbitrum       eth_chainId read through ARB_ONE_RPC
  *  - GET /api/chain/solana         getHealth read through SOL_RPC
+ *  - GET /api/price/coinmarketcap  CoinMarketCap ETH/USD probe (COINMARKETCAP_API_KEY)
+ *  - GET /api/price/cryptocompare  CoinDesk Data API ETH/USD probe (CRYPTOCOMPARE_API_KEY)
+ *  - GET /api/model/fallback       OpenRouter fallback model probe (OPENROUTER_API_KEY)
  *
  * Every outbound call is paced under the documented rate limit below. A miss-
  * ing secret is a loud 503 that names the missing env name only. No route
- * echoes a key, an Authorization header or a full keyed URL.
+ * echoes a key, an Authorization header or a full keyed URL. The three working
+ * API probes and their status words come from the one shared layer,
+ * ../../src/api-routes.ts, which never reads a dead API key.
  */
+import {
+  collectApiStatuses,
+  formatApiRouteTable,
+  probeApi,
+  scrubKeyValues,
+  type WorkingApiId,
+} from '../../src/api-routes.js';
 import { hostOnly, redactText } from './redact.js';
 import type { Env } from './types.js';
 
@@ -412,6 +425,41 @@ async function solanaHealthRead(
   );
 }
 
+/** One read-only probe of a working API through the shared route layer. */
+async function apiRouteResponse(
+  provider: WorkingApiId,
+  env: Env,
+  fetchImpl: typeof fetch,
+  now: () => Date,
+): Promise<Response> {
+  const row = await probeApi(provider, env, { fetchImpl, now });
+  const code =
+    row.status === 'READY'
+      ? 'OK'
+      : row.status === 'OFF'
+        ? `${row.envName ?? provider}_MISSING`
+        : `${provider.toUpperCase()}_FAILED`;
+  const detail = scrubKeyValues(row.detail, env);
+  const httpStatus = row.status === 'READY' ? 200 : row.status === 'OFF' ? 503 : 502;
+  return json(
+    {
+      ok: row.status === 'READY',
+      status: row.status,
+      code,
+      provider,
+      route: row.route,
+      envName: row.envName,
+      detail,
+      ...(row.valueUsd === undefined ? {} : { priceUsd: row.valueUsd, pair: 'ETH/USD' }),
+      source: `api-route:${provider}`,
+      readAt: row.readAtUtc,
+      readAtLosAngeles: row.readAtPt,
+      readSource: row.readSource,
+    },
+    httpStatus,
+  );
+}
+
 /**
  * Handle one provider route. Returns null when the path is not a provider
  * route, so the caller can fall through to its other routes.
@@ -430,10 +478,14 @@ export async function handleProviderRoute(
     if (request.method !== 'GET') {
       return json({ ok: false, status: 'REFUSED', code: 'METHOD_NOT_ALLOWED', error: 'REFUSED: /api/providers is GET only.' }, 405);
     }
+    const apis = await collectApiStatuses(env, { fetchImpl, now });
+    const apiTable = formatApiRouteTable(apis, { env, now: now() });
     return json({
       ok: true,
       readAt: now().toISOString(),
       names: PROVIDER_ENV_NAMES.map((name) => ({ name, set: keyOf(env, name) !== undefined })),
+      apis: apis.map((row) => ({ ...row, detail: scrubKeyValues(row.detail, env) })),
+      apiTable: scrubKeyValues(apiTable, env),
       pacingMs: MIN_INTERVAL_MS,
     });
   }
@@ -461,6 +513,27 @@ export async function handleProviderRoute(
       return json({ ok: false, status: 'REFUSED', code: 'METHOD_NOT_ALLOWED', error: 'REFUSED: /api/chain/solana is GET only.' }, 405);
     }
     return solanaHealthRead(env, fetchImpl, now, pacer);
+  }
+
+  if (path === '/api/price/coinmarketcap') {
+    if (request.method !== 'GET') {
+      return json({ ok: false, status: 'REFUSED', code: 'METHOD_NOT_ALLOWED', error: 'REFUSED: /api/price/coinmarketcap is GET only.' }, 405);
+    }
+    return apiRouteResponse('coinmarketcap', env, fetchImpl, now);
+  }
+
+  if (path === '/api/price/cryptocompare') {
+    if (request.method !== 'GET') {
+      return json({ ok: false, status: 'REFUSED', code: 'METHOD_NOT_ALLOWED', error: 'REFUSED: /api/price/cryptocompare is GET only.' }, 405);
+    }
+    return apiRouteResponse('cryptocompare', env, fetchImpl, now);
+  }
+
+  if (path === '/api/model/fallback') {
+    if (request.method !== 'GET') {
+      return json({ ok: false, status: 'REFUSED', code: 'METHOD_NOT_ALLOWED', error: 'REFUSED: /api/model/fallback is GET only.' }, 405);
+    }
+    return apiRouteResponse('openrouter', env, fetchImpl, now);
   }
 
   return null;

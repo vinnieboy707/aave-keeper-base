@@ -91,6 +91,17 @@ Values live in project secrets or Worker secrets, never in a file or a chat.
 | `SUPABASE_SERVICE_KEY` | Worker secret alias | Shared memory |
 | `SUPABASE_KEY` | Worker secret alias | Shared memory |
 | `SUPABASE_KEEPER_SCHEMA` | Project secret | Root keeper schema |
+| `OPENROUTER_API_KEY` | Worker secret (optional upload) | Cloud Brain model fallback writer (tried first) and `/api/model/fallback`; live-tested working 2026-12-23 2:23 PM PT |
+| `COINMARKETCAP_API_KEY` | Worker secret (optional upload) | ETH/USD route `/api/price/coinmarketcap`; keeper ETH price, swap cost gas USD and arbitrage net; live-tested working 2026-12-23 2:23 PM PT |
+| `CRYPTOCOMPARE_API_KEY` | Worker secret (optional upload) | ETH/USD route `/api/price/cryptocompare` through the CoinDesk Data API (canon X01-4, X02-2; key in `x-api-key`, canon X02-4); the old Min API is deprecated since November 2023 and never called; live-tested working 2026-12-23 2:23 PM PT |
+
+The ten dead or refused APIs are FAILED in the one route layer (`src/api-routes.ts`)
+and their keys are never read: the Etherscan key in the old key file (invalid),
+BscScan and SnowScan (plan does not cover those chains), Google, Circle, Alchemy,
+CoinGecko, 1inch, The Graph and Messari. `npm run api:routes` prints the route
+table with READY, OFF or FAILED and the last PT read time; it never prints a key
+value. `npm run check:api-routes` fails when a dead API is READY or a key value
+is printed. The separate `ETHERSCAN_API_KEY` in project Secrets is not changed.
 
 The full Cloudflare map, routes and deploy commands are in
 [CLOUDFLARE.md](CLOUDFLARE.md).

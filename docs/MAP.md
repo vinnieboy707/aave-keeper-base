@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 227 |
-| Exported functions | 851 |
-| Calls mapped | 3906 |
-| Tested by a call | 850 |
+| Modules | 230 |
+| Exported functions | 867 |
+| Calls mapped | 3962 |
+| Tested by a call | 866 |
 | Untested | 1 |
 
 ## What the map records
@@ -279,6 +279,27 @@
   nowSeconds?: number;
 }` | Promise<ChainlinkRead> · keys: `answer`, `decimals`, `feed`, `maxAgeSeconds`, `now`, `roundId`, `stale`, `updatedAt` | none | `Number`, `all`, `floor`, `isFinite`, `now`, `readContract` | yes |
 | `chainlinkGapBps` | 373 | `link: ChainlinkRead`, `aavePrice8: bigint` | { gapBps: number; linkUsd8: bigint } · keys: `gapBps`, `linkUsd8` | none | `BigInt`, `Number` | yes |
+
+## `src/api-routes.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `formatPtTime` | 259 | `input: Date | number | string` | string (partial) | none | `find`, `formatToParts`, `get`, `getTime`, `isFinite` | yes |
+| `isPtTime` | 271 | `text: string` | boolean (partial) | none | `test` | yes |
+| `readApiKey` | 279 | `env: object | null | undefined`, `name: WorkingApiEnvName` | string \| undefined (partial) | none | `trim` | yes |
+| `scrubKeyValues` | 295 | `text: string`, `env: object | null | undefined` | string (partial) | none | `String`, `filter`, `join`, `map`, `readApiKey`, `replace`, `sort`, `split` | yes |
+| `positivePrice` | 310 | `value: unknown` | number \| undefined (partial) | none | `isFinite` | yes |
+| `parseCoinMarketCapEthUsd` | 322 | `body: unknown` | number \| undefined (partial) | none | `positivePrice`, `recordOf` | yes |
+| `coinMarketCapErrorMessage` | 331 | `body: unknown` | string \| undefined (partial) | none | `recordOf` | yes |
+| `parseCoinDeskEthUsd` | 337 | `body: unknown` | number \| undefined (partial) | none | `entries`, `find`, `positivePrice`, `recordOf`, `toUpperCase` | yes |
+| `coinDeskErrorMessage` | 349 | `body: unknown` | string \| undefined (partial) | none | `recordOf` | yes |
+| `parseOpenRouterReply` | 355 | `body: unknown` | string \| undefined (partial) | none | `isArray`, `recordOf`, `trim` | yes |
+| `openRouterErrorMessage` | 364 | `body: unknown` | string \| undefined (partial) | none | `recordOf` | yes |
+| `probeApi` | 604 | `id: ApiId`, `env: object | null | undefined`, `deps: ApiProbeDeps` (optional) | Promise<ApiRouteRow> (partial) | none | `String`, `find`, `probeWorkingOrDead` | yes |
+| `collectApiStatuses` | 623 | `env: object | null | undefined`, `deps: ApiProbeDeps` (optional) | Promise<ApiRouteRow[]> (partial) | none | `probeWorkingOrDead`, `push` | yes |
+| `apiRouteSummary` | 639 | `rows: readonly ApiRouteRow[]` | ApiRouteSummary · keys: `failed`, `off`, `ready`, `total` | none | `filter` | yes |
+| `formatApiRouteTable` | 659 | `rows: readonly ApiRouteRow[]`, `options: { env?: object | null; now?: Date }` (optional) | string (partial) | none | `apiRouteSummary`, `formatPtTime`, `join`, `map`, `scrubKeyValues`, `tableCell` | yes |
+| `apiRouteViolations` | 692 | `rows: readonly ApiRouteRow[]`, `options: { env?: object | null; output?: string }` (optional) | string[] (partial) | none | `String`, `get`, `has`, `includes`, `isFinite`, `isPtTime`, `push`, `readApiKey`, `set`, `some`, `stringify`, `test`, `trim` | yes |
 
 ## `src/arbitrage.ts`
 
@@ -673,7 +694,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `eyesFailedRow` | 264 | `input: {
+| `eyesFailedRow` | 268 | `input: {
   chain: EyesChain;
   chainId: number | string;
   route: string;
@@ -684,18 +705,18 @@
   readAtLosAngeles: string;
   source: string;
 }` | EyesRow (partial) · keys: `chain`, `chainId`, `readAtLosAngeles`, `readAtUtc`, `reason`, `route`, `sizeProbed`, `source`, `status`, `verdict` | none | `startsWith` | yes |
-| `eyesRowsFromArbitrage` | 320 | `chain: EyesChain`, `chainId: number | string`, `pair: ArbPair`, `scan: ArbPairScanResult`, `sizeUsd: number` | EyesRow[] (partial) | none | `eyesFailedRow`, `isFinite`, `push` | yes |
-| `eyesRowFromSolana` | 399 | `scan: SolanaScanResult` | EyesRow (partial) · keys: `block`, `chain`, `chainId`, `flashFeeNote`, `flashFeeUsd`, `floorUsd`, `gapUsd`, `gasUsd`, `l1FeeNote`, `l1FeeUsd`, `netUsd`, `readAtLosAngeles`, `readAtUtc`, `route`, `sizeProbed`, `slippageUsd`, `source`, `status`, `swapFeeNote`, `swapFeeUsd`, `verdict` | none | `Number`, `eyesFailedRow`, `toFixed` | yes |
-| `rankEyesRows` | 444 | `rows: readonly EyesRow[]` | EyesRow[] (partial) | none | `group`, `localeCompare`, `rank`, `sort` | yes |
-| `formatEyesTable` | 472 | `rows: readonly EyesRow[]` | string (partial) | none | `String`, `filter`, `fmtUsd`, `forEach`, `join`, `push`, `rankEyesRows` | yes |
-| `eyesExitCode` | 517 | `rows: readonly EyesRow[]` | number (partial) | none | `some` | yes |
-| `eyesRowsAfterSecondHostRetry` | 552 | `input: {
+| `eyesRowsFromArbitrage` | 324 | `chain: EyesChain`, `chainId: number | string`, `pair: ArbPair`, `scan: ArbPairScanResult`, `sizeUsd: number` | EyesRow[] (partial) | none | `eyesFailedRow`, `isFinite`, `push` | yes |
+| `eyesRowFromSolana` | 403 | `scan: SolanaScanResult` | EyesRow (partial) · keys: `block`, `chain`, `chainId`, `flashFeeNote`, `flashFeeUsd`, `floorUsd`, `gapUsd`, `gasUsd`, `l1FeeNote`, `l1FeeUsd`, `netUsd`, `readAtLosAngeles`, `readAtUtc`, `route`, `sizeProbed`, `slippageUsd`, `source`, `status`, `swapFeeNote`, `swapFeeUsd`, `verdict` | none | `Number`, `eyesFailedRow`, `toFixed` | yes |
+| `rankEyesRows` | 448 | `rows: readonly EyesRow[]` | EyesRow[] (partial) | none | `group`, `localeCompare`, `rank`, `sort` | yes |
+| `formatEyesTable` | 476 | `rows: readonly EyesRow[]` | string (partial) | none | `String`, `filter`, `fmtUsd`, `forEach`, `join`, `push`, `rankEyesRows` | yes |
+| `eyesExitCode` | 521 | `rows: readonly EyesRow[]` | number (partial) | none | `some` | yes |
+| `eyesRowsAfterSecondHostRetry` | 556 | `input: {
   primaryHost: string;
   secondHost: string;
   firstRows: readonly EyesRow[];
   runSecond: () => Promise<EyesRow[]>;
 }` | Promise<EyesRow[]> (partial) | none | `eyesFailedRow`, `find`, `firstLine`, `map`, `replace`, `runSecond`, `some` | yes |
-| `runEyesScan` | 595 | `input: EyesScanInput` | Promise<EyesReport> (partial) · keys: `exitCode`, `ranked`, `readAtLosAngeles`, `readAtUtc`, `readOnly`, `rows`, `status` | none | `Number`, `chainNameOf`, `dualTime`, `eyesExitCode`, `eyesFailedRow`, `eyesSkippedRow`, `firstLine`, `map`, `now`, `push`, `rankEyesRows`, `scanPair`, `scanSolana`, `trim` | yes |
+| `runEyesScan` | 599 | `input: EyesScanInput` | Promise<EyesReport> (partial) · keys: `exitCode`, `ranked`, `readAtLosAngeles`, `readAtUtc`, `readOnly`, `rows`, `status` | none | `Number`, `chainNameOf`, `dualTime`, `eyesExitCode`, `eyesFailedRow`, `eyesSkippedRow`, `firstLine`, `map`, `now`, `push`, `rankEyesRows`, `scanPair`, `scanSolana`, `trim` | yes |
 
 ## `src/fatal.ts`
 
@@ -1474,8 +1495,8 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `priceConfigFromEnv` | 110 | `env: NodeJS.ProcessEnv` (optional) | {   coinmarketcapKey?: string;   cryptocompareKey?: string; } (partial) · keys: `coinmarketcapKey`, `cryptocompareKey` | none | `read`, `trim` | yes |
-| `createEthUsdPrice` | 132 | `config: PriceUsdConfig`, `deps: PriceUsdDeps` (optional) | EthUsdPrice (partial) · keys: `body`, `cached`, `code`, `detail`, `keyCount`, `ok`, `usd` | none | `String`, `catch`, `doFetch`, `encodeURIComponent`, `error`, `filter`, `freshValue`, `join`, `max`, `now`, `oracle`, `parse`, `positive`, `push`, `read`, `readBody`, `redactSecrets`, `request`, `scrub`, `slice`, `split`, `text`, `timeout`, `warn` | yes |
+| `priceConfigFromEnv` | 124 | `env: NodeJS.ProcessEnv` (optional) | {   coinmarketcapKey?: string;   cryptocompareKey?: string; } · keys: `coinmarketcapKey`, `cryptocompareKey` | none | `readApiKey` | yes |
+| `createEthUsdPrice` | 136 | `config: PriceUsdConfig`, `deps: PriceUsdDeps` (optional) | EthUsdPrice (partial) · keys: `body`, `cached`, `code`, `detail`, `keyCount`, `ok`, `usd` | none | `String`, `catch`, `coinDeskErrorMessage`, `coinMarketCapErrorMessage`, `doFetch`, `error`, `filter`, `freshValue`, `join`, `max`, `now`, `oracle`, `parse`, `parseCoinDeskEthUsd`, `parseCoinMarketCapEthUsd`, `positivePrice`, `push`, `read`, `readBody`, `redactSecrets`, `request`, `scrub`, `slice`, `split`, `text`, `timeout`, `warn` | yes |
 
 ## `src/profit-floor.ts`
 

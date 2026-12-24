@@ -430,10 +430,10 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,582 tests in 231 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,597 tests in 232 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2582,
-        "unit_files": 231
+        "unit_tests": 2597,
+        "unit_files": 232
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -2539,7 +2539,16 @@
       "role": "The one ETH/USD price: CoinMarketCap, then CryptoCompare, then the Aave oracle, each read cached for sixty seconds and returned with its source and read time. A market source with no key is skipped quietly and the oracle answers without one. Tier 1 because every gas figure in dollars is built from it and src/caps.ts compares those figures against the operator's caps: a wrong price here spends real money.",
       "harm": "A stale or guessed price that passes a cap it should fail, a failed read read as zero, a rate-limited market turning into a refused keep, or an API key printed in a log line or an error message.",
       "tested": "tests/price-usd.test.ts: the order, a 500 falling through, missing keys skipped without a warning when the oracle answers and named when every source fails, every source failing, zero and non-numeric answers refused, the cache window and the no-second-call hit, the key scrubbed from logs and from a thrown message, a named refusal from MarketReader, and a source scan of the wiring.",
-      "gaps": "Both market sources are proven against a stub fetch; no live keyed read runs in this workspace, so the two HTTP shapes are checked by the fixtures and by one manual session, not by CI."
+      "gaps": "Both market sources are proven against a stub fetch; no live keyed read runs in this workspace, so the two HTTP shapes are checked by the fixtures, Chenzo's live test at 2026-12-23 2:23 PM PT and one keyless endpoint read, not by CI."
+    },
+    {
+      "path": "src/api-routes.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "One API route layer for the three live-tested working keys (OPENROUTER_API_KEY, COINMARKETCAP_API_KEY, CRYPTOCOMPARE_API_KEY) and the ten dead APIs. Reads keys only from the given env object by exact name, probes CoinMarketCap, CryptoCompare through the CoinDesk Data API endpoint the canon proves, and OpenRouter, reports READY, OFF (key missing) or FAILED with a PT read time, scrubs key values, prints the route table and carries the check predicate apiRouteViolations. Tier 1 because src/price-usd.ts builds the swap cost gas USD from it and the Cloud Brain Worker imports the same module.",
+      "harm": "A dead key reported READY, a key value printed in a row, table or error, a deprecated Min API call, a guessed price, or a wrong read time would make an operator trust a route that does not work and could leak a credential.",
+      "tested": "tests/api-routes.test.ts: the 13-API registry and exact env names, wrong spellings and dead names ignored, OFF and READY and FAILED with PT time, header and endpoint checks for all three probes, a CoinDesk Data API 401 FAILED with the reason and never the Min API, dead keys never READY and never read, key scrub and leaked-key violations, every wiring source scan, and MarketReader gas USD from the CoinDesk Data API fallback. scripts/api-routes-check.ts runs offline in npm run verify; red then green proof in docs/audit/m334-api-routes-2026-12-24.md.",
+      "gaps": "The three working keys are not set in this workspace, so a live keyed READY probe was not run here; the READY path is proven by fake env and stub fetch plus Chenzo's live test at 2026-12-23 2:23 PM PT."
     },
     {
       "path": "src/profit-floor.ts",
@@ -4252,10 +4261,20 @@
       ]
     },
     {
+      "path": "tests/api-routes.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "API route layer tests: the 13-API registry and exact env names, READY, OFF and FAILED with PT time, header and endpoint checks, CoinDesk Data API failure with the reason and no Min API fallback, dead APIs never READY and their env names never read, key scrub and the check predicate failing on a dead-READY row or a printed key, wiring source scans, and MarketReader swap cost gas USD fed by the CoinDesk Data API fallback.",
+      "pins": [
+        "src/api-routes.ts",
+        "src/price-usd.ts"
+      ]
+    },
+    {
       "path": "tests/price-usd.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "ETH in dollars: the three sources in order, a 500 from the first falling through to the second, missing keys skipped without a warning when the oracle answers and named when every source fails, all three failing to one named refusal and never a zero, a zero or a string answer refused, the sixty-second cache with no second HTTP call, both keys scrubbed from every log line and from the thrown message, and the keeper wiring scanned from the source so a second path to the price cannot appear.",
+      "role": "ETH in dollars: the three sources in order, a 500 from the first falling through to the second, the CoinDesk Data API endpoint with x-api-key and never the deprecated Min API, a CoinDesk 401 FAILED with the reason, missing keys skipped without a warning when the oracle answers and named when every source fails, all three failing to one named refusal and never a zero, a zero or a string answer refused, the sixty-second cache with no second HTTP call, both keys scrubbed from every log line and from the thrown message, and the keeper wiring scanned from the source so a second path to the price cannot appear.",
       "pins": [
         "src/price-usd.ts",
         "src/market.ts"
@@ -4883,6 +4902,18 @@
       "kind": "module",
       "role": "Second opportunity source beside liquidations (m264): quotes two venues for one pair, computes the gap and net after both swap fees, flash fee, gas, L1 fee and slippage, applies the gas + $0.01 floor through src/profit-floor.ts, the policy caps through src/caps.ts, the two-revert stop, the read-only DRY_RUN/--confirm send gate and the fresh-quote replay loop; every failed quote is FAILED, never zero.",
       "gaps": "Read-only: no on-chain arbitrage executor is wired, so a send that passes the gate refuses. Live scan covers Base and Arbitrum WETH/USDC at $500 only."
+    },
+    {
+      "path": "scripts/api-routes.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "API route table CLI (npm run api:routes): loads env layers, reads the three working keys only from env by exact name through src/api-routes.ts, probes each API, prints READY, OFF or FAILED with its last PT read time as a table or JSON, and never prints a key value. Read-only; exits 1 only when a present working key fails its probe."
+    },
+    {
+      "path": "scripts/api-routes-check.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Offline API routes check (npm run check:api-routes, in npm run verify): fake-env and stub-fetch scenarios prove READY, OFF and FAILED with PT times; it fails when a dead API is READY or OFF, when any key value is printed in rows or the table, when a name drifts from the three exact working env names, when the CryptoCompare route uses the Min API instead of the CoinDesk Data API, or when price, scanner, Cloud Brain route, OpenRouter fallback or optional deploy upload wiring is missing."
     },
     {
       "path": "scripts/arbitrage-scan.ts",

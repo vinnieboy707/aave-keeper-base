@@ -3488,6 +3488,23 @@
       "proof": "Research report committed and verified on rebased tree: 2582 tests pass, verify exit 0, docs red->green proven; open items and Chenzo decisions in report."
     },
     {
+      "id": "m334-api-routes-wiring-for-the-working-keys",
+      "title": "m334 API routes wiring for the working keys",
+      "state": "done",
+      "opened": "2026-12-24T03:16:11Z",
+      "next": "Chenzo: save OPENROUTER_API_KEY, COINMARKETCAP_API_KEY and CRYPTOCOMPARE_API_KEY in project secrets and run npm run api:routes there for a live READY with PT time; deploy still needs CLOUDFLARE_API_TOKEN and the unchanged required secrets (GEMINI_API_KEY gate unchanged); ETHERSCAN_API_KEY and old key file untouched",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-24T04:09:49Z",
+          "note": "freebuff: m334: added one API route layer src/api-routes.ts (13 APIs: 3 working by exact env name, 10 dead always FAILED; READY/OFF/FAILED with PT read time; key scrub), CLI npm run api:routes, offline guard npm run check:api-routes in verify, red then green proofs; wired CoinMarketCap and CryptoCompare (CoinDesk Data API per canon) into src/price-usd.ts, src/market.ts gas, scripts/arbitrage-scan.ts and scripts/eyes-scan.ts, OpenRouter first in cloud-brain/src/gemini.ts and Cloud Brain price/model routes; three working keys optional in deploy upload, required gate unchanged; updated tests, registers, docs and fixed stale mutation pattern for deploy-check.ts"
+        }
+      ],
+      "closed": "2026-12-24T04:09:49Z",
+      "proof": "lint, npm test (2597 tests, 2597 pass, 0 fail), verify, check:stats, check:docs, check:api-routes exit 0 on final tree; red then green proofs exit 1 then 0; commit and push on branch freebuff/e28858df085837b27b42784e"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

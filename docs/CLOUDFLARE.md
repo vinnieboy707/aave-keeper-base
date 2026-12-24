@@ -11,7 +11,7 @@ chat message.
 | --- | --- |
 | `cloud-brain/wrangler.toml` | Cloud Brain Worker config: Worker name `honeycomb-cloud-brain`, entry `src/worker.ts`, `KEEPER_KV` KV binding, `BRAIN` Durable Object binding, two cron triggers `*/15 * * * *` and `7 * * * *`, and the non-secret `[vars]`. |
 | `cloud-brain/src/worker.ts` | Worker entry: `/mcp`, `/`, `/status`, `/api/status`, `/api/heartbeat`, `/_heartbeat`, `/_cron`, `/fix-report`, `/_lock` and the provider routes from `src/providers.ts`; the `BrainState` Durable Object and the `scheduled()` cron handler. |
-| `cloud-brain/src/providers.ts` | Read-only provider routes and pacing: `/api/providers`, `/api/price/oneinch`, `/api/quote/uniswap`, `/api/chain/arbitrum`, `/api/chain/solana`. |
+| `cloud-brain/src/providers.ts` | Read-only provider routes and pacing: `/api/providers`, `/api/price/oneinch`, `/api/quote/uniswap`, `/api/chain/arbitrum`, `/api/chain/solana`, `/api/price/coinmarketcap`, `/api/price/cryptocompare`, `/api/model/fallback`. |
 | `cloud-brain/src/types.ts` | The Worker `Env` type: every Worker env and secret name, spelled as in Chenzo's document. |
 | `cloud-brain/src/deploy-check.ts` | Offline deploy checks: `CLOUDFLARE_API_TOKEN` shape guard, required and optional Worker secret names, account picker, output redaction. |
 | `cloud-brain/scripts/deploy.ts` | Checked deploy: uploads present secrets over stdin, runs Wrangler deploy, verifies secret names, checks `/api/status`; never prints a value. |
@@ -64,11 +64,14 @@ confirms the Worker env names `SUPABASE_URL` and a Supabase service key, plus
 | `POST /mcp` | `BRAIN_TOKEN` | MCP JSON-RPC server. |
 | `POST /fix-report` | `BRAIN_TOKEN` | Records a self-heal fix. |
 | `POST /_lock` | `BRAIN_TOKEN` | Durable Object send lock: acquire, release, check. |
-| `GET /api/providers` | none | Env names only with `set: true/false`; never a value. |
+| `GET /api/providers` | none | Env names with `set: true/false`; never a value. Also returns `apis` and `apiTable`: every API from `src/api-routes.ts` as READY, OFF (key missing) or FAILED with its last PT read time. A present working key is probed once per call. |
 | `GET /api/price/oneinch` | `ONEINCH_API` secret | Read-only 1inch Spot Price API call. Query `chain` (default 8453) and optional `tokens` (EVM addresses). Missing secret is 503 `ONEINCH_API_MISSING`. |
 | `GET /api/quote/uniswap` | `UNISWAP_API_KEY` secret | Read-only Uniswap Trading API quote call. Query `tokenIn`, `tokenOut`, `amount`, `swapper`, optional `chainId`. Quote only; no transaction is built, signed or sent. Missing secret is 503 `UNISWAP_API_KEY_MISSING`. |
 | `GET /api/chain/arbitrum` | `ARB_ONE_RPC` secret | Read-only `eth_chainId` call; expects chain id 42161. Missing secret is 503 `ARB_ONE_RPC_MISSING`. |
 | `GET /api/chain/solana` | `SOL_RPC` secret | Read-only `getHealth` call. Missing secret is 503 `SOL_RPC_MISSING`. |
+| `GET /api/price/coinmarketcap` | `COINMARKETCAP_API_KEY` secret | Read-only CoinMarketCap ETH/USD probe with the key in the `X-CMC_PRO_API_KEY` header. OFF is 503 `COINMARKETCAP_API_KEY_MISSING`; READY is 200 with `priceUsd`, `readAt` and `readAtLosAngeles`; a failed read is 502 `COINMARKETCAP_FAILED` with the reason. |
+| `GET /api/price/cryptocompare` | `CRYPTOCOMPARE_API_KEY` secret | Read-only CryptoCompare probe through the CoinDesk Data API endpoint `https://data-api.coindesk.com/index/cc/v1/latest/tick?market=ccix&instruments=ETH-USD` with the key in the `x-api-key` header (canon X01-4, X02-2, X02-4). The deprecated Min API (since November 2023) is never called. OFF is 503 `CRYPTOCOMPARE_API_KEY_MISSING`; a failed read is 502 `CRYPTOCOMPARE_FAILED` with the reason. |
+| `GET /api/model/fallback` | `OPENROUTER_API_KEY` secret | Read-only OpenRouter chat completion probe using the default fallback model (`OPENROUTER_DEFAULT_MODEL`). OFF is 503 `OPENROUTER_API_KEY_MISSING`; READY is 200; a failed read is 502 `OPENROUTER_FAILED`. |
 
 Every provider route paces its outbound calls at one request per second. The
 documented limits read on 2026-12-21 are: 1inch Business Free/Dev 1 request per
@@ -78,6 +81,18 @@ requests per second. One request per second is under all three. A 429 is a loud
 secret returns 503 and names the missing variable only. No route echoes a key,
 an `Authorization` header or a full keyed URL; errors pass through
 `redactText`, and keyed URLs keep only their host.
+
+The three working API routes and the API table in `/api/providers` come from the
+one shared layer `src/api-routes.ts` (the root keeper and scanners import the
+same module). Each probe makes one read per call; `/api/providers` probes only
+the working keys that are present. The three live-tested working keys are
+`OPENROUTER_API_KEY`, `COINMARKETCAP_API_KEY` and `CRYPTOCOMPARE_API_KEY`
+(2026-12-23 2:23 PM PT). The ten dead or refused APIs (Etherscan old key file,
+BscScan, SnowScan, Google, Circle, Alchemy, CoinGecko, 1inch, The Graph,
+Messari) are always FAILED with the recorded live-test reason; their env names
+are never read and they make no request. `npm run api:routes` prints the route
+table and `npm run check:api-routes` fails when a dead API is READY or a key
+value is printed.
 
 ### Relay reference module (`deploy/relay/keeper-webhook.js`)
 
@@ -127,6 +142,9 @@ Names are exact, from Chenzo's secret document. `ONEINCH_API` is first.
 | `SUPABASE_SERVICE_KEY` | Worker secret alias | Root keeper alias; accepted by shared memory. |
 | `SUPABASE_KEY` | Worker secret alias | Accepted by shared memory. |
 | `SUPABASE_KEEPER_SCHEMA` | Project secret | Root keeper schema; not read by the Worker. |
+| `OPENROUTER_API_KEY` | Worker secret (optional upload) | `/api/model/fallback` and the model fallback writer (tried first); live-tested working 2026-12-23 2:23 PM PT. |
+| `COINMARKETCAP_API_KEY` | Worker secret (optional upload) | `/api/price/coinmarketcap`; live-tested working 2026-12-23 2:23 PM PT. |
+| `CRYPTOCOMPARE_API_KEY` | Worker secret (optional upload) | `/api/price/cryptocompare` (CoinDesk Data API); live-tested working 2026-12-23 2:23 PM PT. |
 
 Existing required Worker secrets stay as they are: `BRAIN_TOKEN`,
 `GEMINI_API_KEY`, `GITHUB_TOKEN`, `SUPABASE_SERVICE_ROLE_KEY`, plus
@@ -142,6 +160,10 @@ Existing required Worker secrets stay as they are: `BRAIN_TOKEN`,
 - `ETHERSCAN_API_KEY`, `RENDER_API_KEY` and the three `CLOUDFLARE_*` R2 names
   have no Cloud Brain route because the Worker does not verify contracts, call
   Render or read R2.
+- The ten dead or refused APIs are not routed and never read an env key: the
+  Etherscan old key file (invalid), BscScan and SnowScan (plan does not cover
+  those chains), Google, Circle, Alchemy, CoinGecko, 1inch, The Graph and
+  Messari. The separate project Secrets `ETHERSCAN_API_KEY` is unchanged.
 
 ## Deploy steps and commands
 

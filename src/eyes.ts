@@ -250,6 +250,10 @@ export interface EyesRow {
   readAtUtc: string;
   readAtLosAngeles: string;
   source: string;
+  /** Market ETH/USD source used for the WETH leg and gas USD (src/price-usd.ts). */
+  ethUsdSource?: string;
+  ethUsdReadAtUtc?: string;
+  ethUsdReadAtLosAngeles?: string;
 }
 
 function firstLine(error: unknown): string {

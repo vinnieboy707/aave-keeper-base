@@ -10,6 +10,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
+import { COINDESK_ETH_USD_URL, COINMARKETCAP_URL } from '../src/api-routes.js';
 import {
   ETH_PRICE_SOURCES,
   EthUsdUnavailable,
@@ -30,6 +31,8 @@ const MARKET_ORACLE = 1_470.11;
 interface Captured {
   url: string;
   header: string | null;
+  xApiKey: string | null;
+  authorization: string | null;
 }
 
 function stub(
@@ -38,7 +41,13 @@ function stub(
   const calls: Captured[] = [];
   const fetchImpl: typeof fetch = async (input, init) => {
     const url = String(input);
-    calls.push({ url, header: new Headers(init?.headers).get('X-CMC_PRO_API_KEY') });
+    const headers = new Headers(init?.headers);
+    calls.push({
+      url,
+      header: headers.get('X-CMC_PRO_API_KEY'),
+      xApiKey: headers.get('x-api-key'),
+      authorization: headers.get('authorization'),
+    });
     return answer(url, calls.length);
   };
   return { calls, fetchImpl };
@@ -54,7 +63,11 @@ function capture(): { lines: string[]; log: { warn: (m: string) => void; error: 
 }
 
 const cmcBody = (price: unknown) => ({ data: { ETH: { quote: { USD: { price } } } } });
-const ccBody = (price: unknown) => ({ USD: price });
+/** CoinDesk Data API index latest tick shape (docs/canon/11-cryptocompare.md X01-4, X02-2). */
+const ccBody = (price: unknown) => ({
+  Data: { 'ETH-USD': { TYPE: 'INDICATOR', MARKET: 'ccix', INSTRUMENT: 'ETH-USD', VALUE: price } },
+  Err: {},
+});
 
 describe('the order and the value', () => {
   it('names the three sources in order', () => {
@@ -74,6 +87,7 @@ describe('the order and the value', () => {
     assert.ok(result.reading.at > 0, 'a price carries the time it was read');
     assert.equal(calls.length, 1, 'a good first source is the only request');
     assert.equal(calls[0]?.header, CMC_KEY);
+    assert.equal(calls[0]?.url, COINMARKETCAP_URL);
     assert.ok(!(calls[0]?.url ?? '').includes(CMC_KEY), 'the key is not in the URL');
     assert.equal(lines.length, 0, 'a good read is quiet');
   });
@@ -90,10 +104,58 @@ describe('the order and the value', () => {
     assert.equal(result.reading.source, 'cryptocompare');
     assert.equal(result.reading.usd, MARKET_CC);
     assert.equal(calls.length, 2);
+    assert.equal(calls[1]?.url, COINDESK_ETH_USD_URL, 'the CoinDesk Data API endpoint the canon proves is used');
+    assert.match(calls[1]?.url ?? '', /^https:\/\/data-api\.coindesk\.com\/index\/cc\/v1\/latest\/tick\?/);
+    assert.equal(calls[1]?.xApiKey, CC_KEY, 'the key goes in the x-api-key header (canon X02-4)');
+    assert.equal(calls[1]?.authorization, null);
+    assert.ok(!(calls[1]?.url ?? '').includes(CC_KEY), 'the CryptoCompare key is not in the URL');
+    assert.ok(calls.every((call) => !call.url.includes('min-api')), 'the deprecated Min API is never called');
     assert.ok(
       lines.some((line) => line.includes('coinmarketcap: HTTP 500')),
       'the source that failed is named even when the fallback works',
     );
+  });
+
+  it('marks a CoinDesk Data API failure as FAILED with the reason and never calls the deprecated Min API', async () => {
+    const { calls, fetchImpl } = stub((url) => {
+      if (url === COINMARKETCAP_URL) return json({ status: { error_message: 'bad cmc key' } }, 401);
+      return json({ Data: {}, Err: { message: 'API key required, please refer to the documentation' } }, 401);
+    });
+    const { log } = capture();
+    const price = createEthUsdPrice(
+      { coinmarketcapKey: CMC_KEY, cryptocompareKey: CC_KEY },
+      { fetchImpl, log },
+    );
+    const result = await price.read();
+    assert.equal(result.ok, false);
+    if (result.ok) return;
+    assert.equal(result.code, 'unavailable');
+    assert.equal(calls.length, 2, 'CoinMarketCap and the CoinDesk Data API only; no oracle and no Min API call');
+    assert.equal(calls[1]?.url, COINDESK_ETH_USD_URL);
+    const ccFailure = result.failures.find((line) => line.startsWith('cryptocompare:')) ?? '';
+    assert.match(ccFailure, /HTTP 401/);
+    assert.match(ccFailure, /CoinDesk Data API/);
+    assert.match(ccFailure, /Min API deprecated/);
+    assert.ok(calls.every((call) => !call.url.includes('min-api')), 'no request goes to the old Min API');
+    assert.ok(!JSON.stringify(result).includes(CC_KEY), 'the CryptoCompare key is not in the failure');
+    assert.ok(!JSON.stringify(result).includes(CMC_KEY), 'the CoinMarketCap key is not in the failure');
+  });
+
+  it('refuses a CoinDesk Data API body with no ETH-USD VALUE as a named bad_body, not a price', async () => {
+    const { fetchImpl } = stub((url) =>
+      url === COINMARKETCAP_URL ? json({ error: 'down' }, 500) : json({ Data: { 'ETH-USD': { VALUE: 0 } }, Err: {} }),
+    );
+    const { log } = capture();
+    const price = createEthUsdPrice(
+      { coinmarketcapKey: CMC_KEY, cryptocompareKey: CC_KEY },
+      { fetchImpl, log },
+    );
+    const result = await price.read();
+    assert.equal(result.ok, false);
+    if (result.ok) return;
+    const ccFailure = result.failures.find((line) => line.startsWith('cryptocompare:')) ?? '';
+    assert.match(ccFailure, /carries no ETH\/USD index price/);
+    assert.match(ccFailure, /CoinDesk Data API/);
   });
 
   it('uses the Aave oracle last, with no market key at all, and stays quiet', async () => {
@@ -260,7 +322,7 @@ describe('a key never leaves', () => {
 
   it('turns a refusal detail into a thrown message with no key in it', async () => {
     const { fetchImpl } = stub(() => {
-      throw new Error(`failed https://min-api.cryptocompare.com/data/price?tsyms=USD&api_key=${CC_KEY}`);
+      throw new Error(`failed https://data-api.coindesk.com/index/cc/v1/latest/tick?market=ccix&instruments=ETH-USD&api_key=${CC_KEY}`);
     });
     const { log } = capture();
     const price = createEthUsdPrice({ cryptocompareKey: CC_KEY }, { fetchImpl, log });
@@ -344,5 +406,10 @@ describe('the wiring', () => {
     const env = readFileSync('.env.example', 'utf8');
     assert.match(env, /^COINMARKETCAP_API_KEY=$/m);
     assert.match(env, /^CRYPTOCOMPARE_API_KEY=$/m);
+    const price = readFileSync('src/price-usd.ts', 'utf8');
+    assert.match(price, /from '\.\/api-routes\.js'/, 'the one API route layer owns both endpoints and parsers');
+    assert.match(price, /COINDESK_ETH_USD_URL/, 'CryptoCompare uses the CoinDesk Data API endpoint');
+    assert.equal(price.includes('min-api.cryptocompare.com'), false, 'the deprecated Min API host is gone');
+    assert.equal(price.includes('/data/price?fsym=ETH'), false, 'the deprecated Min API path is gone');
   });
 });

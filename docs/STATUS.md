@@ -32,7 +32,7 @@ Proof: `docs/PHONE-COMPLETE-STEPS.md:38` (the one-line finish command), `docs/PH
 1. **Ready:** the mainnet contract is live, the operator wallet is funded, and the code passes its checks.
    Proof: `docs/audit/m183-clean-clone-verify-2026-12-19.md:54` (clean clone verify, 2026-12-19 11:05:55 to 11:08:45 PST); `docs/profit/mainnet-gap-2026-12-19.md:120` (contract read at block 26,664,076, 2026-12-19 03:21:36 PST); `docs/profit/mainnet-gap-2026-12-19.md:115-118` (funding read 2026-12-19 03:18:01 PST).
 2. **Blocked:** the keeper passes 35 of 40 checks and is not running, and the Cloud Brain deploy waits on your secrets and its memory table.
-   Proof: `docs/profit/mainnet-gap-2026-12-19.md:87` and `docs/profit/mainnet-gap-2026-12-19.md:138-142` (readiness read at block 26,664,059, 2026-12-19 03:18:01 to 03:18:03 PST); `cloud-brain/README.md:100-112` (repository files).
+   Proof: `docs/profit/mainnet-gap-2026-12-19.md:87` and `docs/profit/mainnet-gap-2026-12-19.md:138-142` (readiness read at block 26,664,059, 2026-12-19 03:18:01 to 03:18:03 PST); `cloud-brain/README.md:102-114` (repository files).
 3. **Your next step:** on the phone, in Termux, run the one line in Do this first at the top of this page.
    Proof: `docs/PHONE-COMPLETE-STEPS.md:38` and `docs/PHONE-COMPLETE-STEPS.md:122` (repository file).
 
@@ -104,7 +104,7 @@ Proof: `docs/PHONE-COMPLETE-STEPS.md:38` (the one-line finish command), `docs/PH
   source (`WATCH_SOURCE_URL` or `WATCH_ACCOUNTS`) in the block recovery project
   secrets, then run `npm run brain:preflight` and `npm run brain:deploy` from
   a clean `main` clone.
-  Proof: `cloud-brain/README.md:100-112` and `cloud-brain/DEPLOY.md:11-44` (repository files); `cloud-brain/DEPLOY.md:34` (preflight step).
+  Proof: `cloud-brain/README.md:102-114` and `cloud-brain/DEPLOY.md:11-44` (repository files); `cloud-brain/DEPLOY.md:34` (preflight step).
 - **The deeper weETH/WETH 0.05% pool is an extra profit option, not a blocker.**
   The contract does not allow that path yet, and the keeper flag
   WEETH_DEEPER_POOL is off by default, so live picks cannot use it. The first

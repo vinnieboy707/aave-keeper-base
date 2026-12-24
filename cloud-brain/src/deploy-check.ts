@@ -40,6 +40,11 @@ export const REQUIRED_WORKER_SECRETS = [
 
 /** Optional Worker secrets uploaded when present in the project environment. */
 export const OPTIONAL_WORKER_SECRETS = [
+  // The three live-tested working API keys (2026-12-23 2:23 PM PT). Optional
+  // uploads only: REQUIRED_WORKER_SECRETS stays unchanged.
+  'OPENROUTER_API_KEY',
+  'COINMARKETCAP_API_KEY',
+  'CRYPTOCOMPARE_API_KEY',
   'ONEINCH_API',
   'UNISWAP_API_KEY',
   'NODECLOUD_STAT_API',

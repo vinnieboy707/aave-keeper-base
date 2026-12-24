@@ -18,9 +18,14 @@
  *    (`no_key`, `http_status`, `bad_body`, `not_positive`, `timeout`,
  *    `unavailable`) and the caller decides; it is never zero and never a default.
  * 3. **No key in a message.** The keys are read from `COINMARKETCAP_API_KEY` and
- *    `CRYPTOCOMPARE_API_KEY`, sent in a header or a query, and scrubbed out of
- *    every log line and every thrown message. CryptoCompare puts the key in the
- *    URL and a fetch failure quotes the URL, so the scrub is not a formality.
+ *    `CRYPTOCOMPARE_API_KEY` by exact name through `src/api-routes.ts` and sent
+ *    in headers only (`X-CMC_PRO_API_KEY`, `x-api-key`). Both values are
+ *    scrubbed out of every log line and every thrown message, and the shared
+ *    scrub also masks keyed URL parameters and Authorization headers that an
+ *    upstream error body might echo. CryptoCompare uses the CoinDesk Data API
+ *    endpoint the canon proves (docs/canon/11-cryptocompare.md, X01-4, X02-2,
+ *    X02-4); the old Min API is deprecated since November 2023 and is never
+ *    called. A Data API failure is a named FAILED reason, never a fallback to it.
  * 4. **One read per minute.** A value younger than `cacheMs` answers without a
  *    request (`code: 'cached'`), so a 200 ms block does not become five price
  *    reads a second.
@@ -28,6 +33,16 @@
  * No chain client and no signer: the oracle fallback is injected, so this module
  * is testable offline and cannot trade.
  */
+import {
+  COINDESK_ETH_USD_URL,
+  COINMARKETCAP_URL,
+  coinDeskErrorMessage,
+  coinMarketCapErrorMessage,
+  parseCoinDeskEthUsd,
+  parseCoinMarketCapEthUsd,
+  positivePrice,
+  readApiKey,
+} from './api-routes.js';
 import { log as keeperLog, redactSecrets } from './logger.js';
 
 /** The order, and the only names that may appear as a source. */
@@ -102,29 +117,18 @@ export interface EthUsdPrice {
 
 const DEFAULT_CACHE_MS = 60_000;
 const DEFAULT_TIMEOUT_MS = 3_000;
-const CMC_URL =
-  'https://pro-api.coinmarketcap.com/v1/cryptocurrency/quotes/latest?symbol=ETH&convert=USD';
-const CRYPTOCOMPARE_URL = 'https://min-api.cryptocompare.com/data/price?fsym=ETH&tsyms=USD';
+const CRYPTOCOMPARE_CANON_NOTE =
+  'CoinDesk Data API; Min API deprecated since Nov 2023 (canon X01-4, X02-2)';
 
 /** The two key names, and nothing else: a value read here never leaves this module. */
 export function priceConfigFromEnv(env: NodeJS.ProcessEnv = process.env): {
   coinmarketcapKey?: string;
   cryptocompareKey?: string;
 } {
-  const read = (name: string): string | undefined => {
-    const value = env[name]?.trim();
-    return value === undefined || value === '' ? undefined : value;
-  };
   return {
-    coinmarketcapKey: read('COINMARKETCAP_API_KEY'),
-    cryptocompareKey: read('CRYPTOCOMPARE_API_KEY'),
+    coinmarketcapKey: readApiKey(env, 'COINMARKETCAP_API_KEY'),
+    cryptocompareKey: readApiKey(env, 'CRYPTOCOMPARE_API_KEY'),
   };
-}
-
-/** A positive, finite number, or `undefined`. Zero is never a price. */
-function positive(value: unknown): number | undefined {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return undefined;
-  return value;
 }
 
 type Attempt = { ok: true; usd: number } | { ok: false; code: EthPriceCode; detail: string };
@@ -216,7 +220,7 @@ export function createEthUsdPrice(config: PriceUsdConfig, deps: PriceUsdDeps = {
       };
     }
     const answer = await request(
-      CMC_URL,
+      COINMARKETCAP_URL,
       {
         headers: {
           'X-CMC_PRO_API_KEY': config.coinmarketcapKey,
@@ -226,20 +230,25 @@ export function createEthUsdPrice(config: PriceUsdConfig, deps: PriceUsdDeps = {
       'coinmarketcap',
     );
     if (!answer.ok) return answer;
-    const price = positive(
-      (answer.body as { data?: { ETH?: { quote?: { USD?: { price?: unknown } } } } }).data?.ETH
-        ?.quote?.USD?.price,
-    );
+    const price = parseCoinMarketCapEthUsd(answer.body);
     if (price === undefined) {
-      return { ok: false, code: 'bad_body', detail: 'coinmarketcap: the body carries no ETH/USD price' };
+      const why = coinMarketCapErrorMessage(answer.body);
+      const said = why === undefined ? '' : `: ${scrub(why)}`;
+      return {
+        ok: false,
+        code: 'bad_body',
+        detail: `coinmarketcap: the body carries no ETH/USD price${said}`,
+      };
     }
     return { ok: true, usd: price };
   }
 
   async function fromCryptoCompare(): Promise<Attempt> {
-    // The public endpoint answers HTTP 401 "API key required" without a key
-    // (read 2026-12-16), so a missing key skips this source and spends no
-    // request. The key goes in the query.
+    // A missing key skips this source and spends no request. The supported
+    // CryptoCompare platform is the CoinDesk Data API at data-api.coindesk.com
+    // (canon X01-4, X02-2); the key goes in the x-api-key header (canon X02-4)
+    // and never in the URL. The old Min API is deprecated since November 2023
+    // and is not called; a Data API failure is a named FAILED reason.
     if (config.cryptocompareKey === undefined || config.cryptocompareKey === '') {
       return {
         ok: false,
@@ -247,12 +256,28 @@ export function createEthUsdPrice(config: PriceUsdConfig, deps: PriceUsdDeps = {
         detail: 'cryptocompare: no key (set CRYPTOCOMPARE_API_KEY to use this source)',
       };
     }
-    const url = `${CRYPTOCOMPARE_URL}&api_key=${encodeURIComponent(config.cryptocompareKey)}`;
-    const answer = await request(url, {}, 'cryptocompare');
-    if (!answer.ok) return answer;
-    const price = positive((answer.body as { USD?: unknown }).USD);
+    const answer = await request(
+      COINDESK_ETH_USD_URL,
+      {
+        headers: {
+          'x-api-key': config.cryptocompareKey,
+          accept: 'application/json',
+        },
+      },
+      'cryptocompare',
+    );
+    if (!answer.ok) {
+      return { ...answer, detail: `${answer.detail} (${CRYPTOCOMPARE_CANON_NOTE})` };
+    }
+    const price = parseCoinDeskEthUsd(answer.body);
     if (price === undefined) {
-      return { ok: false, code: 'bad_body', detail: 'cryptocompare: the body carries no USD price' };
+      const why = coinDeskErrorMessage(answer.body);
+      const said = why === undefined ? '' : `: ${scrub(why)}`;
+      return {
+        ok: false,
+        code: 'bad_body',
+        detail: `cryptocompare: the body carries no ETH/USD index price${said} (${CRYPTOCOMPARE_CANON_NOTE})`,
+      };
     }
     return { ok: true, usd: price };
   }
@@ -271,7 +296,7 @@ export function createEthUsdPrice(config: PriceUsdConfig, deps: PriceUsdDeps = {
         detail: `aave-oracle: ${scrub(error instanceof Error ? error.message : String(error))}`,
       };
     }
-    const price = positive(usd);
+    const price = positivePrice(usd);
     if (price === undefined) {
       return {
         ok: false,

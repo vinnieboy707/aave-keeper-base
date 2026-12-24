@@ -10,10 +10,14 @@ export interface Env {
   BRAIN?: BrainNamespace;
   /** Bearer token for /mcp. Worker secret. */
   BRAIN_TOKEN?: string;
-  /** Gemini API key for the rate-limit fallback writer. Worker secret. */
+  /** Gemini API key for the rate-limit fallback writer (second provider). Worker secret. */
   GEMINI_API_KEY?: string;
-  /** Optional second fallback provider. Worker secret. */
+  /** OpenRouter API key for the rate-limit fallback writer (tried first; live-tested 2026-12-23). Worker secret. */
   OPENROUTER_API_KEY?: string;
+  /** CoinMarketCap API key for the read-only ETH/USD route. Worker secret. */
+  COINMARKETCAP_API_KEY?: string;
+  /** CryptoCompare (CoinDesk Data API) key for the read-only ETH/USD route. Worker secret. */
+  CRYPTOCOMPARE_API_KEY?: string;
   /** 1inch Business API key (1 RPS on the free plan). Worker secret. */
   ONEINCH_API?: string;
   /** Uniswap Trading API key (6 RPS per key). Worker secret. */

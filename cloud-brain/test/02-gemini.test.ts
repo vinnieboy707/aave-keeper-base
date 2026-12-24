@@ -41,14 +41,24 @@ test('Gemini is called first with the key in a header, not the URL', async () =>
   assert.equal(calls.length, 1);
 });
 
-test('fallback chain moves to OpenRouter when Gemini fails; all-fail refusal is loud', async () => {
-  const { fetchImpl } = fakeFetch((call) => {
-    if (call.url.includes('generativelanguage')) return new Response('quota', { status: 429 });
+test('fallback chain tries OpenRouter first when its key is set, falls back to Gemini, and all-fail refusal is loud', async () => {
+  const first = fakeFetch((call) => {
     if (call.url.includes('openrouter')) return jsonResponse({ choices: [{ message: { content: '<<<FILE a.ts>>>\nok\n<<<END FILE>>>' } }] });
+    return new Response('quota', { status: 429 });
+  });
+  const ok = await draftPatch({ GEMINI_API_KEY: 'k1', OPENROUTER_API_KEY: 'k2' }, { prompt: 'fix' }, first.fetchImpl);
+  assert.equal(ok.provider, 'openrouter', 'the live-tested OpenRouter key is tried first');
+  assert.equal(first.calls.length, 1, 'a working OpenRouter key needs no second call');
+  assert.equal(first.calls[0]?.headers.authorization, 'Bearer k2');
+
+  const second = fakeFetch((call) => {
+    if (call.url.includes('openrouter')) return new Response('quota', { status: 429 });
+    if (call.url.includes('generativelanguage')) return jsonResponse({ candidates: [{ content: { parts: [{ text: '<<<FILE a.ts>>>\nok\n<<<END FILE>>>' }] } }] });
     return new Response('no', { status: 404 });
   });
-  const ok = await draftPatch({ GEMINI_API_KEY: 'k1', OPENROUTER_API_KEY: 'k2' }, { prompt: 'fix' }, fetchImpl);
-  assert.equal(ok.provider, 'openrouter');
+  const fallback = await draftPatch({ GEMINI_API_KEY: 'k1', OPENROUTER_API_KEY: 'k2' }, { prompt: 'fix' }, second.fetchImpl);
+  assert.equal(fallback.provider, 'gemini', 'Gemini still answers when OpenRouter fails');
+  assert.equal(second.calls.length, 2);
 
   const failing = fakeFetch(() => new Response('down', { status: 503 })).fetchImpl;
   await assert.rejects(

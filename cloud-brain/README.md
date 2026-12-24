@@ -9,7 +9,7 @@ is not touched.
 | Piece | Where |
 | --- | --- |
 | MCP core at `/mcp` with bearer auth and loud refusals | `src/auth.ts`, `src/mcp.ts`, `src/tools.ts` |
-| Rate-limit fallback writer (Gemini first, then OpenRouter) | `src/gemini.ts` |
+| Rate-limit fallback writer (OpenRouter first when its key is set, then Gemini) | `src/gemini.ts` |
 | Self-healing fixer (reproduce red, patch, prove green, commit branch) | `src/self-heal.ts`, `scripts/self-heal.ts`, `.github/workflows/self-heal.yml` |
 | Foresight engine (predict health 1.00 crossing time, score it) | `src/foresight.ts` |
 | Shadow profit ledger (bonus minus gas minus flip, missed profit) | `src/shadow.ts` |
@@ -79,9 +79,11 @@ Names are exact from Chenzo's secret document. `ONEINCH_API` is first.
 | `SUPABASE_KEY` | Worker secret alias | Accepted by shared memory. |
 | `SUPABASE_KEEPER_SCHEMA` | Project secret | Root keeper schema; not read by the Worker. |
 | `BRAIN_TOKEN` | Worker secret | Bearer token for `/mcp`, `/fix-report`, `/_cron`, `/_heartbeat` and `/_lock`. Required; missing gives 503 `BRAIN_TOKEN_MISSING`. |
-| `GEMINI_API_KEY` | Worker secret | Fallback fix writer. Missing gives 503 `GEMINI_API_KEY_MISSING`. |
+| `GEMINI_API_KEY` | Worker secret | Fallback fix writer (second provider after OpenRouter). Missing both keys gives 503 `GEMINI_API_KEY_MISSING`. |
 | `GITHUB_TOKEN` | Worker secret | Repo reads, workflow dispatch. Missing gives 503 `GITHUB_TOKEN_MISSING`. |
-| `OPENROUTER_API_KEY` | Worker secret | Optional second fallback provider. |
+| `OPENROUTER_API_KEY` | Worker secret | Fallback fix writer (tried first when set) and route `/api/model/fallback`; live-tested working 2026-12-23 2:23 PM PT. Optional upload. |
+| `COINMARKETCAP_API_KEY` | Worker secret | CoinMarketCap ETH/USD route `/api/price/coinmarketcap`; live-tested working 2026-12-23 2:23 PM PT. Optional upload. |
+| `CRYPTOCOMPARE_API_KEY` | Worker secret | CryptoCompare (CoinDesk Data API) ETH/USD route `/api/price/cryptocompare`; live-tested working 2026-12-23 2:23 PM PT. Optional upload. |
 
 Vars in `wrangler.toml`: `GITHUB_REPO`, `SUPABASE_URL`, `NTFY_TOPIC`
 (`chenzo-keeper-7f3a91bd`), `NTFY_URL`, `RELAY_URL` (the hourly relay check
@@ -135,17 +137,43 @@ and [docs/audit/m161-phone-steps-and-cloud-brain-verify-2026-12-19.md](../docs/a
 ## Read-only provider routes
 
 `GET /api/providers` lists every env name above with `set: true/false` and no
-value. `GET /api/price/oneinch`, `GET /api/quote/uniswap`,
+value, and adds `apis` plus `apiTable`: every API in the one shared route layer
+(`src/api-routes.ts`) as READY, OFF (key missing) or FAILED with its last PT
+read time. `GET /api/price/oneinch`, `GET /api/quote/uniswap`,
 `GET /api/chain/arbitrum` and `GET /api/chain/solana` make one read-only paced
 call each (1 request per second, under the documented 1inch, Uniswap and dRPC
 limits). A missing secret is a loud 503 that names the missing env variable
 only. No route echoes a key, an Authorization header or a full keyed URL. See
 [docs/CLOUDFLARE.md](../docs/CLOUDFLARE.md) for the full map.
 
+The three live-tested working API keys (2026-12-23 2:23 PM PT) have one probe
+route each, all from `src/api-routes.ts` and all GET only:
+
+- `GET /api/price/coinmarketcap`: CoinMarketCap ETH/USD with the key in the
+  `X-CMC_PRO_API_KEY` header. OFF gives 503 `COINMARKETCAP_API_KEY_MISSING`;
+  READY gives 200 with `priceUsd`, `readAt` and `readAtLosAngeles`; a failed
+  read gives 502 `COINMARKETCAP_FAILED` with the reason.
+- `GET /api/price/cryptocompare`: CryptoCompare through the CoinDesk Data API
+  endpoint `https://data-api.coindesk.com/index/cc/v1/latest/tick?market=ccix&instruments=ETH-USD`
+  with the key in the `x-api-key` header (canon X01-4, X02-2, X02-4). The old
+  Min API is deprecated since November 2023 and is never called. OFF gives 503
+  `CRYPTOCOMPARE_API_KEY_MISSING`; a failed read gives 502
+  `CRYPTOCOMPARE_FAILED` with the reason and the canon note.
+- `GET /api/model/fallback`: OpenRouter chat completion probe with the default
+  fallback model. OFF gives 503 `OPENROUTER_API_KEY_MISSING`; READY gives 200;
+  a failed read gives 502 `OPENROUTER_FAILED`.
+
+The ten dead or refused APIs (the old key-file Etherscan key, BscScan,
+SnowScan, Google, Circle, Alchemy, CoinGecko, 1inch, The Graph and Messari) are
+always FAILED with the recorded live-test reason and their env names are never
+read. `npm run api:routes` prints the route table in this workspace;
+`npm run check:api-routes` fails when a dead API is READY or any key value is
+printed.
+
 ## Checks
 
 ```bash
-npm run brain:verify     # typecheck + 120 tests + mutation check (34 rules)
+npm run brain:verify     # typecheck + 142 tests + mutation check (34 rules)
 npx --yes wrangler@4 deploy --dry-run --config cloud-brain/wrangler.toml --outdir .dry-run
 ```
 
