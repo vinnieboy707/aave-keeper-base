@@ -35,5 +35,22 @@ to an entry here by its id.
 | C28 | deploy/relay/errors-route.js | 2026-12-23 | Errors route receiver |
 | C29 | src/heartbeat.ts | 2026-12-23 | Heartbeat implementation |
 | C30 | src/self-repair.ts | 2026-12-23 | Auto-restart and self-repair rules |
-EOF
-echo done
+| C31 | S1 live mainnet reads (publicnode + tenderly), block 26,697,065: Pool reserves, watchlist accounts, reserve holdings, Chainlink feed statuses, gas, ETH price | 2026-12-23 17:50:49-17:57:26 PST | docs/research/indicators-2026-12-23.md sections 1, 4, 6, 8, 9, 10 |
+| C32 | S2 live focus-25 holdings, DataProvider config check, flash-loan premium, block 26,697,065 | 2026-12-23 18:00:32-18:01:45 PST | indicators sections 1, 3, 10 |
+| C33 | S3 live Uniswap V3 pools, slot0 mids, QuoterV2 quotes, Balancer Vault balances, block 26,697,065 | 2026-12-23 18:03:11-18:08:53 PST | indicators sections 2, 3, 6 |
+| C34 | S4 Chainlink feeds-mainnet.json reference directory, 305 feeds, HTTP 200 | 2026-12-23 18:04:07 PST | indicators section 6 |
+| C35 | S5 Chainlink 30-day round history, ETH/BTC/LINK/AAVE/UNI/XAU feeds | 2026-12-23 18:05:22-18:06:47 PST | indicators sections 4, 5, 9 |
+| C36 | S6 PoolConfigurator governance log scan, blocks 26,690,000-26,697,065 | 2026-12-23 18:19:50 PST | indicators section 7 |
+| C37 | docs/profit/first-liquidation-net-2026-12-19.md (m207) | 2026-12-19 16:56:10-17:00:04 PST | indicators sections 2, 3, 8 |
+| C38 | docs/audit/price-shock-2026-12-20.md | 2026-12-20 17:28:34 PST | indicators section 8 |
+| C39 | docs/aave/RELIQUIDATION-FOCUS-2026-12-22.md (m286) | 2026-12-22 06:14:39 PST | indicators sections 4, 8, 10 |
+| C40 | docs/aave/CROSSING-RATE-2026-12-22.md | 2026-12-22 06:56:46 PST | indicators corrections and activity context |
+| C41 | docs/aave/RELIQUIDATION-TARGETS-2026-12-22.md (m283) | 2026-12-22 05:25:07-05:38:35 PST | indicators sections 3, 10, 11 |
+| C42 | docs/COMPETITION-MAINNET.md | window ends 2026-12-13 14:22:47 PST; doc read 2026-12-23 18:11 PST; generation time not stated | indicators section 11 |
+| C43 | docs/audit/history-scan-indicators-and-winning-contracts-2026-12-21.md | 2026-12-21 02:16:07 and 02:26:14 PST | indicators sections 8, 9, 10, 11 |
+| C44 | docs/audit/aave-history-scan-2026-12-23.md | 2026-12-23 13:01:23-13:18:35 PST | indicators corrections, section 8 |
+| C45 | docs/audit/crossing-eta-2026-12-20.md | 2026-12-20 16:07:17-16:43:47 PST | indicators sections 4, 8, 11 |
+| C46 | docs/canon/claims.md, docs/canon/01-aave-v3.md, docs/canon/02-chainlink.md (m332) | 2026-12-23 15:35:56-15:36:28 PST | indicators sections 1, 6, 10 |
+| C47 | src/mainnet-oracle.mjs (m331) | code at head 57087ba; feed statuses read 2026-12-23 17:57:26 PST | indicators section 6 |
+| C48 | AGENTS.md | 2026-12-23 18:11 PST | indicators sections 3 and limits |
+| C49 | data/liquidation-scout/watchlist.json | 2026-12-16 14:17:41 PST; count confirmed by S1 | indicators corrections |

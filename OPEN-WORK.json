@@ -3467,6 +3467,23 @@
       "proof": "docs/plan/money-plan-2026-12-23.md committed on rebased 57087ba with scripts/money-plan-check.mjs and tests/money-plan.test.ts; red proof exit 1 on missing B1 source at 2026-12-23 17:21:03 PST, restored cmp 0, green exit 0 with PASS (16 blockers, sources resolve, PT read times present); lint, npm test (2582 pass, 0 fail, 231 files), verify, check:stats and check:docs exit 0"
     },
     {
+      "id": "m330-aave-liquidation-indicators-research",
+      "title": "m330 Aave liquidation indicators research",
+      "state": "done",
+      "opened": "2026-12-24T01:46:41Z",
+      "next": "Chenzo review: 0.05% weETH/WETH allowlist, depth-capped sizing, same-block bundle arming, long-tail probing, oracle gaps; then wire the scoring model.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-24T02:50:57Z",
+          "note": "freebuff: Added docs/research/indicators-2026-12-23.md (11 ranked indicators plus scoring model, 12 areas, live block 26,697,065 reads, quotes, 30-day volatility, oracle feed statuses 6 OK/52 FAILED/6 UNKNOWN, governance scan, worked net dollars), CITED C31-C49, INDEX row and CHANGELOG entry; removed stray EOF/echo done from CITED.md; no money path, key, contract or deploy gate changed."
+        }
+      ],
+      "closed": "2026-12-24T02:50:57Z",
+      "proof": "Research report committed: 2577 tests pass, verify exit 0, docs red->green proven; open items and Chenzo decisions in report."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
