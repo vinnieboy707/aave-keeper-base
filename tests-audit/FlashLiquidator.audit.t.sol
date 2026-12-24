@@ -133,10 +133,19 @@ contract Pool {
     uint256 public bonusBps = 750;
     uint256 public cap = type(uint256).max;
     uint256 public pulled;
+    uint256 public healthFactor = 9e17;
 
     constructor(Token debt_, Token collateral_) {
         debtToken = debt_;
         collateralToken = collateral_;
+    }
+
+    function getUserAccountData(address)
+        external
+        view
+        returns (uint256, uint256, uint256, uint256, uint256, uint256)
+    {
+        return (0, 0, 0, 0, 0, healthFactor);
     }
 
     function setBonusBps(uint256 bps) external {

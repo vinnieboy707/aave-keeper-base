@@ -191,9 +191,24 @@ contract ULTPool {
     bytes public reenterData;
     bool public reenterAttempted;
     bytes4 public reenterSelector;
+    /// Aave health factor, 1e18 = 1.00. Default is unhealthy; tests set it to
+    /// 1.00 or above to prove the early revert.
+    uint256 public healthFactor = 9e17;
 
     function setSeized(uint256 amount) external {
         seized = amount;
+    }
+
+    function setHealthFactor(uint256 hf) external {
+        healthFactor = hf;
+    }
+
+    function getUserAccountData(address)
+        external
+        view
+        returns (uint256, uint256, uint256, uint256, uint256, uint256)
+    {
+        return (0, 0, 0, 0, 0, healthFactor);
     }
 
     function setCap(uint256 cap_) external {
@@ -621,6 +636,34 @@ contract UniversalLiquidationTest {
         assertTrue(manager.netted(), "unlock settled");
         assertEq(debt.balanceOf(address(this)), ownerBefore + 0.5e18, "owner profit");
         assertEq(debt.balanceOf(address(vault)), 100e18, "vault made whole");
+    }
+
+    /// A healthy borrower is refused first by liquidateRoute too: the health
+    /// check runs before the zero-debt, empty-legs and deadline checks, and
+    /// no loan or Pool call is reached. Just below 1.00 the route still runs.
+    function testHealthyBorrowerRejectedFirstInLiquidateRoute() public {
+        pool.setHealthFactor(1e18);
+        UniversalLiquidatorBase.LiquidationRoute memory bad =
+            _route(1, 0, new UniversalLiquidatorBase.Leg[](0));
+        bad.deadline = 0;
+        _expectRevert(
+            abi.encodeCall(FlashLiquidator.liquidateRoute, (bad)),
+            UniversalLiquidatorBase.BorrowerHealthy.selector
+        );
+        require(!pool.called(), "a healthy borrower reached the Pool");
+
+        pool.setHealthFactor(13e17);
+        _keepRevert(
+            abi.encodeWithSelector(ULTKeeper.liquidateRoute.selector, address(flash), bad),
+            UniversalLiquidatorBase.BorrowerHealthy.selector
+        );
+
+        pool.setHealthFactor(1e18 - 1);
+        pool.setPremium(0.005e18);
+        UniversalLiquidatorBase.LiquidationRoute memory good =
+            _route(1, BORROW, _one(_v3(address(col), address(debt), 500)));
+        _keeperLiquidate(good);
+        assertTrue(pool.called(), "unhealthy route not liquidated");
     }
 
     /// A V4 leg that the owner did not allowlist is refused before any loan.

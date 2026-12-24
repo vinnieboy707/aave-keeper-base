@@ -3558,6 +3558,23 @@
       "proof": "verify exit 0 at 2026-12-24T08:30:14Z-08:36:48Z: 2623 tests pass; tests/arb-size.test.ts 9/9 and tests/arbitrage-definition.test.ts 8/8; mutations price-impact-dropped, cap-verdict-dropped, leg2-depth-ignored each exit 1 and restored SHA 3e68e7fe..."
     },
     {
+      "id": "m344-flashbots-protect-mainnet-writes-and-arbitr",
+      "title": "m344 flashbots protect mainnet writes and arbitrum pga fee cap",
+      "state": "done",
+      "opened": "2026-12-24T09:35:32Z",
+      "next": "none",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-24T09:40:48Z",
+          "note": "freebuff: Added Flashbots Protect single-endpoint mainnet write transport with fixed blockRange=2 URL and no fallback; wired keeper wallet/armed send to it; added Arbitrum EIP-1559 strict priority-fee profit cap and refusal guard; added contract BorrowerHealthy pre-check in liquidate and liquidateRoute; updated spec ABI/errors/reverts, generated docs, size pins, mocks and pinned tests with red/green proofs."
+        }
+      ],
+      "closed": "2026-12-24T09:40:48Z",
+      "proof": "Red then green exit codes proven and recorded in CHANGELOG; write-path/arb-priority/execute/contract/connections focused 64/64 pass; lint, npm test, verify, check:stats, check:docs, check:spec all exit 0"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

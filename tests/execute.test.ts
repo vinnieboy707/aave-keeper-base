@@ -162,8 +162,19 @@ function fakeClient(options: FakeClientOptions = {}): KeeperClient {
       if (fn === 'liquidity') return 10n ** 18n;
       throw new Error(`unscripted read ${fn}`);
     },
-    simulateContract: async (args: { address?: Address; functionName?: string }) => ({
-      request: { to: args.address, functionName: args.functionName, data: '0x' as Hex },
+    simulateContract: async (args: {
+      address?: Address;
+      functionName?: string;
+      maxFeePerGas?: bigint;
+      maxPriorityFeePerGas?: bigint;
+    }) => ({
+      request: {
+        to: args.address,
+        functionName: args.functionName,
+        data: '0x' as Hex,
+        ...(args.maxFeePerGas === undefined ? {} : { maxFeePerGas: args.maxFeePerGas }),
+        ...(args.maxPriorityFeePerGas === undefined ? {} : { maxPriorityFeePerGas: args.maxPriorityFeePerGas }),
+      },
     }),
     call: async () => {
       if (options.callFails === true) throw new Error('execution reverted: HealthFactorNotBelowThreshold()');
@@ -577,4 +588,72 @@ test('refuses a pre-chosen swap path whose pool has zero liquidity before simula
     },
   );
   assert.deepEqual(calls, [], 'no simulation or send may run after the zero-liquidity refusal');
+});
+
+test('Arbitrum sends plain EIP-1559 with the configurable priority fee when it fits the net profit cap', async () => {
+  const cfg = fakeConfig({
+    chainId: 42161,
+    flashLiquidator: FLASH,
+    priorityFeeGwei: 0.3,
+  });
+  const authority: SigningAuthority = { policy, state: freshState(0) };
+  const requests: FakeWriteRequest[] = [];
+  const wallet = fakeWallet((request) => requests.push(request));
+  await act(
+    cfg,
+    fakeClient({ chainId: 42161 }),
+    wallet,
+    authority,
+    opportunity({ affordable: true }),
+    true,
+    pricedBid(),
+  );
+  assert.equal(requests.length, 1, 'one flash liquidation is sent');
+  assert.equal(requests[0]?.functionName, 'liquidate');
+  assert.equal(requests[0]?.maxPriorityFeePerGas, pricedBid().maxPriorityFeePerGas);
+  assert.equal(requests[0]?.maxFeePerGas, pricedBid().maxFeePerGas);
+});
+
+test('Arbitrum refuses to send when the priority fee is not strictly below the net profit cap', async () => {
+  const cfg = fakeConfig({
+    chainId: 42161,
+    flashLiquidator: FLASH,
+    priorityFeeGwei: 0.3,
+  });
+  const authority: SigningAuthority = { policy, state: freshState(0) };
+  const writes: string[] = [];
+  const wallet = fakeWallet((request) => writes.push(request.functionName ?? 'unknown'));
+  // 100,000 wei x 1,000,000 gas x 1,474.87 USD/ETH = 0.000147487 USD; set the
+  // expected net profit after gas to exactly that cost.
+  const exact = (100_000 * 1_000_000 * 1474.87) / 1e18;
+  await assert.rejects(
+    () =>
+      act(
+        cfg,
+        fakeClient(),
+        wallet,
+        authority,
+        opportunity({ affordable: true, netUsd: exact }),
+        true,
+        pricedBid(),
+      ),
+    /send refused \(priority_fee_cap\): .*not strictly below.*not sending/,
+  );
+  assert.deepEqual(writes, [], 'no transaction is signed or broadcast at the cap');
+});
+
+test('Arbitrum refuses a tip above the configured maxPriorityFeePerGas', async () => {
+  const cfg = fakeConfig({
+    chainId: 42161,
+    flashLiquidator: FLASH,
+    priorityFeeGwei: 0.0000001, // 100 wei, below the 100,000 wei offered tip
+  });
+  const authority: SigningAuthority = { policy, state: freshState(0) };
+  const writes: string[] = [];
+  const wallet = fakeWallet((request) => writes.push(request.functionName ?? 'unknown'));
+  await assert.rejects(
+    () => act(cfg, fakeClient(), wallet, authority, opportunity({ affordable: true }), true, pricedBid()),
+    /send refused \(priority_fee_above_config\): .*maxPriorityFeePerGas.*not sending/,
+  );
+  assert.deepEqual(writes, [], 'no transaction is signed or broadcast above the configured tip');
 });

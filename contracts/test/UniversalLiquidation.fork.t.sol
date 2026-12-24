@@ -36,8 +36,18 @@ contract ForkMockPool {
     uint256 public lastDebtToCover;
     bool public lastReceiveAToken;
 
+    uint256 public healthFactor = 9e17;
+
     function setSeized(uint256 amount) external {
         seized = amount;
+    }
+
+    function getUserAccountData(address)
+        external
+        view
+        returns (uint256, uint256, uint256, uint256, uint256, uint256)
+    {
+        return (0, 0, 0, 0, 0, healthFactor);
     }
 
     function liquidationCall(

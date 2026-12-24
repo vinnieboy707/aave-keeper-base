@@ -49,8 +49,9 @@ was run.**
 | Allowance to SwapRouter02: WETH, USDC | `0`, `0` | `allowance(contract, router)` |
 
 The compiled F1–F4 source `contracts/FlashLiquidator.sol` is **not deployed**:
-creation 45,041 B (solcjs) / 45,042 B (forge), runtime 19,763 bytes, runtime hash
-`0xb186004e2bc116d1070b2a07e4e836749823ed50eb2bcfd976dedce60f1b5505`, ABI 60
+creation 45,367 B (solcjs and forge), runtime 20,081 bytes after the m344
+health-factor pre-check, runtime hash
+`0x4e2aeaa834a3a11e94d50b76a4843576f060a385a6604f10f0fe0a0ec49401ca`, ABI 60
 functions. It differs from the live 7,678-byte code (`sameBytecodeAsLive: false`,
 `deployedAddress: null`). Live address and code hash are pinned again in
 `data/mainnet-deployment.json`.

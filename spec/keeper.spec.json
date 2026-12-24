@@ -6,7 +6,7 @@
     "name": "Base",
     "id": 8453,
     "rpcEnv": "BASE_RPC_URL",
-    "addressesNote": "The active contract is the deployed Ethereum mainnet FlashLiquidator 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa, deployed 2026-12-13 at block 26,624,213; readiness is FAIL 35/40 on 2026-12-17, so no live send has happened. Base is not live; its v4 deployment 0xb157626af1AFC4438222895540Fad665D97C807d is kept as an older hash-only build. Read on Base at block 71,913,681 (2026-12-18T05:51:51Z): v4 is 7,678 bytes with keccak256(code) 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62, which matches data/executor-deployment.json; the current source at commit 30aec62 (contracts/FlashLiquidator.sol last changed in d50f872, 2026-12-11T09:05:33Z) compiles with solc 0.8.26 optimizer 200 to 7,678 bytes with keccak256 0xe2d1c0c3b0a82ba416cd785765f376ee3278f117dd33786990c8899ffabbe37c, so v4 is an older hash-only build and its source is not proved against this tree. Earlier Base deployments were read at the same block: v3 7,638 bytes, v2 7,880 bytes with keccak256 0x56b94b1c611c3eb14f8f99ac4878eac3275cbe3a90c3004f9c46560de3b0e336 and no committed source matches it among the 11 commits at 30aec62 (d50f872 back to b45ba7b), so Base v2 source is unverified; v1 7,385 bytes. `npm run verify:contract -- --address 0x\u2026` re-reads the code and compares it with the source; that needs an RPC and is not part of the offline check.",
+    "addressesNote": "The active contract is the deployed Ethereum mainnet FlashLiquidator 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa, deployed 2026-12-13 at block 26,624,213; readiness is FAIL 35/40 on 2026-12-17, so no live send has happened. Base is not live; its v4 deployment 0xb157626af1AFC4438222895540Fad665D97C807d is kept as an older hash-only build. Read on Base at block 71,913,681 (2026-12-18T05:51:51Z): v4 is 7,678 bytes with keccak256(code) 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62, which matches data/executor-deployment.json; the current source at commit 30aec62 (contracts/FlashLiquidator.sol last changed in d50f872, 2026-12-11T09:05:33Z) compiles with solc 0.8.26 optimizer 200 to 7,678 bytes with keccak256 0xe2d1c0c3b0a82ba416cd785765f376ee3278f117dd33786990c8899ffabbe37c, so v4 is an older hash-only build and its source is not proved against this tree. Earlier Base deployments were read at the same block: v3 7,638 bytes, v2 7,880 bytes with keccak256 0x56b94b1c611c3eb14f8f99ac4878eac3275cbe3a90c3004f9c46560de3b0e336 and no committed source matches it among the 11 commits at 30aec62 (d50f872 back to b45ba7b), so Base v2 source is unverified; v1 7,385 bytes. `npm run verify:contract -- --address 0x…` re-reads the code and compares it with the source; that needs an RPC and is not part of the offline check.",
     "contracts": {
       "Aave V3 Pool": {
         "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
@@ -44,7 +44,7 @@
   },
   "deployments": {
     "v4": {
-      "label": "v4 \u2014 Base (not live)",
+      "label": "v4 — Base (not live)",
       "address": "0xb157626af1AFC4438222895540Fad665D97C807d",
       "state": "Base is not live; mainnet contract `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` deployed; readiness FAIL 35/40",
       "block": 69192819,
@@ -57,7 +57,7 @@
       "note": "An older hash-only build, not proved to match this tree's source. Deployed by the cold owner at block 69,192,819 (2026-12-11T22:42:19Z, tx 0xdeeb20be86804988d16790f11cd956bd6ba38d1b94cce98db5beba581ec6efd4). Read on 2026-12-18 at Base block 71,913,681 (05:51:51Z): 7,678 bytes, keccak256(code) 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62 (matching data/executor-deployment.json), owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a, operator 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f, paused false. Source at commit 30aec62 (contracts/FlashLiquidator.sol last changed in d50f872, 2026-12-11T09:05:33Z) compiles with solc 0.8.26 optimizer 200 to 7,678 bytes with keccak256 0xe2d1c0c3b0a82ba416cd785765f376ee3278f117dd33786990c8899ffabbe37c, not 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62, so this is an older hash-only build. Earlier reads on 2026-12-13 recorded floor 10, swapTargetAllowed(SwapRouter02) true and 16 allowed paths from PathAllowedChanged. This Base contract is not live; the active contract is the Ethereum mainnet FlashLiquidator at 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa. On Base, v3, v2 and v1 are superseded."
     },
     "mainnet": {
-      "label": "mainnet \u2014 live",
+      "label": "mainnet — live",
       "address": "0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa",
       "state": "live on chain 1; readiness FAIL 35/40 (2026-12-17)",
       "chainId": 1,
@@ -71,7 +71,7 @@
       "note": "The FlashLiquidator on Ethereum mainnet, deployed 2026-12-13 at block 26,624,213 from this tree, 7,678 bytes, unpaused, minProfitBps 10, owner the cold owner and operator 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f. Readiness is FAIL 35/40 on 2026-12-17 (signer key, keeper funded, roles configured, signer is the contract operator, keeper authorised). No live send has happened."
     },
     "v3": {
-      "label": "v3 \u2014 superseded",
+      "label": "v3 — superseded",
       "address": "0xe6d017c30898077a86fd299ed09e27a48070e2ee",
       "state": "superseded by v4, still unpaused",
       "block": 68916874,
@@ -84,7 +84,7 @@
       "note": "The source in this tree, deployed from it. Basescan answers Verified for FlashLiquidator at solc 0.8.26, MIT, optimizer on, 200 runs. Reads on 2026-12-11 at block 68,926,730: owner and operator as recorded, minProfitBps 10, paused false, swapTargetAllowed(SwapRouter02) true, and vault, pool, router and oracle wired as the constructor sets them. Fourteen packed paths are allowed: PathAllowedChanged from the deployment block replays to 14 events on 14 distinct keys, all true, and allowedPath answers false for the two WETH/USDC 0.05% paths that v2 allowed. docs/LIQUIDATION.md holds one row per lender requirement against this deployment."
     },
     "v2": {
-      "label": "v2 \u2014 superseded",
+      "label": "v2 — superseded",
       "address": "0x931aD295eB52c2FBA8d54119849B07A2BC01E083",
       "state": "superseded by v3, still unpaused",
       "block": 68445086,
@@ -97,7 +97,7 @@
       "note": "Base v2 source is unverified. Read on 2026-12-18 at Base block 71,913,681 (05:51:51Z): 7,880 bytes, keccak256(code) 0x56b94b1c611c3eb14f8f99ac4878eac3275cbe3a90c3004f9c46560de3b0e336, owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a, operator 0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0, paused false. No committed FlashLiquidator.sol matches: the 11 commits reachable from 30aec62 (d50f872, 1567840, d2fd66a, b6d20ea, 66d4776, 490ef54, c5dce35, bcb908e, cca0ed2, 5712962, b45ba7b) were compiled with solc 0.8.26 optimizer 200 and none hashes to that value; sources earlier than b45ba7b are not in this tree. Basescan returned Contract source code not verified on 2026-12-10. Earlier reads: minProfitBps is a share of the debt the pool repaid (profit after swap at least 10 bps), both 0.05% WETH/USDC paths allowed, and the live code has allowedPath but no swapTargetAllowed. The source in this tree is newer than the deployment; v3 is that source, deployed."
     },
     "v1": {
-      "label": "v1 \u2014 superseded",
+      "label": "v1 — superseded",
       "address": "0x1d8030e69E9f356e1c747D00C70371989D835f12",
       "state": "superseded, still unpaused",
       "block": 68077215,
@@ -132,7 +132,7 @@
         "BadBps",
         "NotInitialised"
       ],
-      "note": "Owner, operator, vault, pool, router and oracle are immutable constructor wiring. Everything that differs between chains and can change \u2014 Morpho, the V4 PoolManager, the V3 factory, WETH, the default fee tier and which provider ids exist \u2014 is set once by the owner with configureUniversal, so one source is valid on Ethereum, Base, Arbitrum and any other EVM chain."
+      "note": "Owner, operator, vault, pool, router and oracle are immutable constructor wiring. Everything that differs between chains and can change — Morpho, the V4 PoolManager, the V3 factory, WETH, the default fee tier and which provider ids exist — is set once by the owner with configureUniversal, so one source is valid on Ethereum, Base, Arbitrum and any other EVM chain."
     },
     "functions": {
       "DPPFlashLoanCall": {
@@ -384,6 +384,7 @@
         },
         "reverts": [
           "NotOperator",
+          "BorrowerHealthy",
           "Paused",
           "DeadlineExpired",
           "NotProfitable",
@@ -404,6 +405,7 @@
         },
         "reverts": [
           "NotOperator",
+          "BorrowerHealthy",
           "Paused",
           "DeadlineExpired",
           "GasCapUnset",
@@ -628,7 +630,7 @@
         "emits": []
       },
       "receiveFlashLoan": {
-        "summary": "Balancer Vault callback. Re-checks three things \u2014 the Vault called, the payload hash is the one this contract set, the contract is not paused \u2014 then checks the arguments describe the loan this contract asked for, liquidates, swaps on an allowed path, repays the Vault and sends the rest to the owner.",
+        "summary": "Balancer Vault callback. Re-checks three things — the Vault called, the payload hash is the one this contract set, the contract is not paused — then checks the arguments describe the loan this contract asked for, liquidates, swaps on an allowed path, repays the Vault and sends the rest to the owner.",
         "caller": "the Balancer V2 Vault only, in a flash loan started by liquidate",
         "inputs": {
           "arg0": "The token list the Vault lent, ignored: the request is in userData.",
@@ -1157,6 +1159,22 @@
           }
         ],
         "name": "BadV2Fee",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "user",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "healthFactor",
+            "type": "uint256"
+          }
+        ],
+        "name": "BorrowerHealthy",
         "type": "error"
       },
       {
@@ -3298,6 +3316,12 @@
       "fix": "Have the owner call setV2Fee with the pair's real fee before planning a route through it."
     },
     {
+      "name": "BorrowerHealthy",
+      "signature": "BorrowerHealthy(address,uint256)",
+      "cause": "Aave reports the borrower health factor at 1.00 or above (1e18 = 1.00); checked first in both liquidation entry points before pause, deadline, gas cap or loan.",
+      "fix": "Do not send; wait for the borrower health factor to fall below 1.00 before liquidating."
+    },
+    {
       "name": "CapUnset",
       "signature": "CapUnset(address)",
       "cause": "No maxLoan cap is set for the debt asset, so the liquidation is refused before any loan is requested.",
@@ -3599,9 +3623,9 @@
       "source": "solc 0.8.26 optimizer 200 on the v4 source at commit 30aec62: FlashLiquidator runtime is 7,678 bytes with keccak256 0xe2d1c0c3b0a82ba416cd785765f376ee3278f117dd33786990c8899ffabbe37c. Base v4 at block 69,192,819 is also 7,678 bytes but hashes to 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62, an older hash-only build, so equal size is not a source match."
     },
     "universalCodeBytes": {
-      "value": 19763,
+      "value": 20081,
       "unit": "bytes (FlashLiquidator runtime)",
-      "source": "forge build --sizes on 2026-12-21 after the m247 fixes, solc 0.8.26 optimizer 200: FlashLiquidator runtime 19,763 B (margin 4,813 B under EIP-170)"
+      "source": "forge build after the m344 health-factor pre-check, solc 0.8.26 optimizer 200: FlashLiquidator runtime 20,081 B (margin 4,495 B under EIP-170); m247 was 19,763 B"
     },
     "callbackModuleCodeBytes": {
       "value": 23533,
@@ -3611,7 +3635,7 @@
   },
   "swapPaths": [
     {
-      "label": "WETH \u2192 USDC, 0.05%",
+      "label": "WETH → USDC, 0.05%",
       "bytes": "0x42000000000000000000000000000000000000060001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913",
       "hash": "0x6a8ef389f23d2aced2c20a694ef03b44f647041e5a8f063816a72f35c4ac0c4c",
       "allowed": true,
@@ -3620,7 +3644,7 @@
       "block": 69255258
     },
     {
-      "label": "USDC \u2192 WETH, 0.05%",
+      "label": "USDC → WETH, 0.05%",
       "bytes": "0x833589fcd6edb6e08f4c7c32d4f71b54bda029130001f44200000000000000000000000000000000000006",
       "hash": "0x9038365004cf431a1e77cd9c36a62fb2d056fa3d0c19b94a047c082cc3b21d4d",
       "allowed": true,
@@ -3629,7 +3653,7 @@
       "block": 69255261
     },
     {
-      "label": "cbETH \u2192 WETH, 0.01%",
+      "label": "cbETH → WETH, 0.01%",
       "bytes": "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec220000644200000000000000000000000000000000000006",
       "hash": "0xe421e1f564e67583b2ae6baa2bb9c3d95c02d81ceebaf88003f40c1c828420b5",
       "allowed": true,
@@ -3638,7 +3662,7 @@
       "block": 69255266
     },
     {
-      "label": "cbETH \u2192 WETH, 0.05%",
+      "label": "cbETH → WETH, 0.05%",
       "bytes": "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec220001f44200000000000000000000000000000000000006",
       "hash": "0x719ae1f582e344f37f3bc3d36ca7390e5d4ba43ee7e8c20741f87d4dac3a26c8",
       "allowed": true,
@@ -3647,7 +3671,7 @@
       "block": 69255272
     },
     {
-      "label": "USDbC \u2192 WETH, 0.05%",
+      "label": "USDbC → WETH, 0.05%",
       "mainnet": "dropped: USDbC is not a reserve on chain 1, so this path is Base only and must not be added as a mainnet path",
       "bytes": "0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca0001f44200000000000000000000000000000000000006",
       "hash": "0x9d22cd4d37f19a7f688a16a24db25b44e872236de074f470e987fddaf1ca8f02",
@@ -3657,7 +3681,7 @@
       "block": 69255275
     },
     {
-      "label": "wstETH \u2192 WETH, 0.01%",
+      "label": "wstETH → WETH, 0.01%",
       "bytes": "0xc1cba3fcea344f92d9239c08c0568f6f2f0ee4520000644200000000000000000000000000000000000006",
       "hash": "0xf184291e835b993c3ea75f30e4492584a0a56cd4ba93f34b8e55ce7aea7e9d40",
       "allowed": true,
@@ -3666,7 +3690,7 @@
       "block": 69255280
     },
     {
-      "label": "weETH \u2192 WETH, 0.01%",
+      "label": "weETH → WETH, 0.01%",
       "bytes": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a0000644200000000000000000000000000000000000006",
       "hash": "0x4d572479588f352d933ade147839ec372925a789caf9f98244422a5c2aa543c8",
       "allowed": true,
@@ -3675,7 +3699,7 @@
       "block": 69255285
     },
     {
-      "label": "weETH \u2192 WETH, 0.05%",
+      "label": "weETH → WETH, 0.05%",
       "bytes": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a0001f44200000000000000000000000000000000000006",
       "hash": "0x36c38ebdebea725763ce10aae9c5090dfa381311a0af19d502eec7e6b8d1702a",
       "allowed": false,
@@ -3685,7 +3709,7 @@
       "mainnet": "not allowed at mainnet block 26,666,174 (docs/profit/weeth-pool-selector-2026-12-19.md); owner setPathAllowed(0xcd5fe23c..., true) is pending. Built and selected only when WEETH_DEEPER_POOL is on and the per-account net rule picks it."
     },
     {
-      "label": "cbBTC \u2192 WETH, 0.05%",
+      "label": "cbBTC → WETH, 0.05%",
       "bytes": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf0001f44200000000000000000000000000000000000006",
       "hash": "0xb08067bb0623bc8adc47590cf8c52ae3b73a522fdd64c1bccd53e012eff15dc9",
       "allowed": true,
@@ -3694,7 +3718,7 @@
       "block": 69255289
     },
     {
-      "label": "cbBTC \u2192 WETH, 0.3%",
+      "label": "cbBTC → WETH, 0.3%",
       "bytes": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf000bb84200000000000000000000000000000000000006",
       "hash": "0xfd390cd15ceb89ea7328fa8959afd6168297df1762913fb908566ecdb5223270",
       "allowed": true,
@@ -3703,7 +3727,7 @@
       "block": 69255293
     },
     {
-      "label": "cbBTC \u2192 WETH, 1%",
+      "label": "cbBTC → WETH, 1%",
       "bytes": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf0027104200000000000000000000000000000000000006",
       "hash": "0x3af653323fba4ea3417bccded7c04eddf2cc2594b73c19463db92b219b091e92",
       "allowed": true,
@@ -3712,7 +3736,7 @@
       "block": 69255296
     },
     {
-      "label": "cbBTC \u2192 USDC, 0.05%",
+      "label": "cbBTC → USDC, 0.05%",
       "bytes": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf0001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913",
       "hash": "0x6b3ef0a19baaa87bd17512d4db1863ee90a249a389a99a2de4e8d9a143d82b36",
       "allowed": true,
@@ -3721,7 +3745,7 @@
       "block": 69255299
     },
     {
-      "label": "cbBTC \u2192 USDC, 0.3%",
+      "label": "cbBTC → USDC, 0.3%",
       "bytes": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf000bb8833589fcd6edb6e08f4c7c32d4f71b54bda02913",
       "hash": "0xe446a273ba45ccf679dcc3273b199006699ee2dfd4735018c30b98218aea9f44",
       "allowed": true,
@@ -3730,7 +3754,7 @@
       "block": 69255304
     },
     {
-      "label": "EURC \u2192 USDC, 0.05%",
+      "label": "EURC → USDC, 0.05%",
       "bytes": "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb420001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913",
       "hash": "0x13fc78c7b5f5bdb5bdb0162b92847c27f29818f92b138ea976c034d43abe0c79",
       "allowed": true,
@@ -3739,7 +3763,7 @@
       "block": 69255308
     },
     {
-      "label": "AAVE \u2192 WETH, 0.3%",
+      "label": "AAVE → WETH, 0.3%",
       "bytes": "0x63706e401c06ac8513145b7687a14804d17f814b000bb84200000000000000000000000000000000000006",
       "hash": "0x6cb76a9cf6fcbd9a2314ab994beb518798ed4e395640431c9fd126cd4d531f5b",
       "allowed": true,
@@ -3748,7 +3772,7 @@
       "block": 69255313
     },
     {
-      "label": "tBTC \u2192 cbBTC 0.01% \u2192 USDC 0.05%",
+      "label": "tBTC → cbBTC 0.01% → USDC 0.05%",
       "bytes": "0x236aa50979d5f3de3bd1eeb40e81137f22ab794b000064cbb7c0000ab88b473b1f5afd9ef808440eed33bf0001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913",
       "hash": "0xe4129447d63feae881d6f4e95b909a33ce6582f9f3799bba4db6bd108df5101d",
       "allowed": true,
@@ -3757,7 +3781,7 @@
       "block": 69255318
     },
     {
-      "label": "tBTC \u2192 cbBTC 0.01% \u2192 WETH 0.05%",
+      "label": "tBTC → cbBTC 0.01% → WETH 0.05%",
       "bytes": "0x236aa50979d5f3de3bd1eeb40e81137f22ab794b000064cbb7c0000ab88b473b1f5afd9ef808440eed33bf0001f44200000000000000000000000000000000000006",
       "hash": "0xb115d7f87836897322d2f2c57b9859c2223f152a321e5d7a4bccd32e1a024613",
       "allowed": true,
@@ -3797,7 +3821,7 @@
     },
     {
       "address": "0x498581fF718922c3f8e6A244956aF099B2652b2b",
-      "why": "Uniswap V4 PoolManager on Base, named in the same survey. Not reachable from contract 0x1d8030e6\u2026 or its RouteExecutor."
+      "why": "Uniswap V4 PoolManager on Base, named in the same survey. Not reachable from contract 0x1d8030e6… or its RouteExecutor."
     },
     {
       "address": "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a",
@@ -3977,7 +4001,7 @@
     },
     {
       "address": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
-      "why": "Aave V3 Pool on Ethereum mainnet (chain 1), named in docs/MAINNET-DEPLOY.md. Identified on 2026-12-13 by getReservesList() including USDC 0xA0b86991\u2026b48; the deploy entry in src/chains.ts names it, and npm run verify:chains re-reads it."
+      "why": "Aave V3 Pool on Ethereum mainnet (chain 1), named in docs/MAINNET-DEPLOY.md. Identified on 2026-12-13 by getReservesList() including USDC 0xA0b86991…b48; the deploy entry in src/chains.ts names it, and npm run verify:chains re-reads it."
     },
     {
       "address": "0x54586bE62E3c3580375aE3723C145253060Ca0C2",
@@ -4241,8 +4265,8 @@
     {
       "id": 10,
       "family": "dYdX Solo Margin",
-      "entry": "operate(Info[] accounts, ActionArgs[] actions) \u2014 refused before any call",
-      "callback": "callFunction(address sender, Info accountInfo, bytes data) \u2014 not implemented, because the family is refused",
+      "entry": "operate(Info[] accounts, ActionArgs[] actions) — refused before any call",
+      "callback": "callFunction(address sender, Info accountInfo, bytes data) — not implemented, because the family is refused",
       "fee": "not applicable: the family is refused with UnsupportedProvider",
       "repayment": "not applicable",
       "auth": "refused at execute(): UnsupportedProvider(10)",

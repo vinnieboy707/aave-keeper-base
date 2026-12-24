@@ -60,9 +60,9 @@ bytecode. Before any deploy below, rebuild the artifact with
 - F3: `_floor` reads the oracle and decimals only when `minProfitUsd` is above 0.
 - F4: the Solo loan deposits and approves `amount + 2` wei for par rounding.
 
-Creation code is now 45,042 B (was 45,009 B); initcode with the seven
-constructor arguments is 45,266 B (was 45,233 B); `UniversalCallbacks`, deployed
-by the constructor, is 24,314 B (was 24,297 B). The deployed mainnet
+Creation code is now 45,367 B after the m344 health-factor pre-check (45,042 B
+after m247, 45,009 B before it); initcode with the seven constructor arguments
+is 45,591 B; `UniversalCallbacks`, deployed by the constructor, is 24,314 B. The deployed mainnet
 `FlashLiquidator` and the old Arbitrum `RouteExecutor` stay untouched; the
 fixes ship only with this deploy. **A new deploy is required for them.**
 
@@ -82,7 +82,7 @@ true`.
 | `oracle_` (Aave oracle) | `0x54586bE62E3c3580375aE3723C145253060Ca0C2` | `0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156` | `0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7` |
 | `minProfitBps_` | 10 (live read at block 26,678,256, 2026-12-21; owner target 1 bps) | 10 (Base v4 live read at block 73,298,514, 2026-12-21; owner target 1 bps) | 10 copied from chain 1/spec, **UNREAD** until the universal deploy (the live RouteExecutor has no getter; owner target 1 bps) |
 
-Encoded initcode: 45,266 bytes (45,042 B creation code plus the ABI-encoded
+Encoded initcode: 45,591 bytes (45,367 B creation code plus the ABI-encoded
 constructor arguments for Base). Before sending: re-run the chain reads for the
 config and confirm the block, addresses and caps are current; a setting read on
 2026-12-21 is not a promise about the deploy block.

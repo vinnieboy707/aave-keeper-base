@@ -432,8 +432,8 @@
       "kind": "data",
       "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,623 tests in 235 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2623,
-        "unit_files": 235
+        "unit_tests": 2637,
+        "unit_files": 237
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -5168,7 +5168,7 @@
       "path": "data/mainnet-deployment.json",
       "tier": 3,
       "kind": "data",
-      "role": "Live mainnet FlashLiquidator record: chain 1, contract 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa, 7,678 code bytes, runtime hash 0xd27317611a102d5648e88f5ec59dbea449801357da64578054a886452adcda47, block 26,691,911, read 2026-12-23T08:31:31.950Z (2026-12-23 00:31:31 PST); the fixed F1-F4 source is 19,763 bytes and not deployed."
+      "role": "Live mainnet FlashLiquidator record: chain 1, contract 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa, 7,678 code bytes, runtime hash 0xd27317611a102d5648e88f5ec59dbea449801357da64578054a886452adcda47, block 26,691,911, read 2026-12-23T08:31:31.950Z (2026-12-23 00:31:31 PST); the fixed F1-F4 source is 20,081 bytes after the m344 health-factor pre-check and not deployed."
     },
     {
       "path": "src/close-approach.ts",
@@ -5611,6 +5611,46 @@
       "gaps": "Reads repository files only; makes no network call.",
       "pins": [
         "contracts/FlashLiquidator.sol"
+      ]
+    },
+    {
+      "path": "src/write-path.ts",
+      "tier": 0,
+      "kind": "module",
+      "role": "The mainnet write path (m344): one fixed Flashbots Protect Fast Mode endpoint, https://rpc.flashbots.net/fast?blockRange=2, with no canRevert and no hint=calldata; a URL validator that refuses every mutation; and a single-endpoint transport that fails loudly and never falls back to a public RPC. Reads never use it.",
+      "harm": "A mainnet send to the public mempool is front-run or sandwiched; a reverted transaction that lands burns gas; a missing blockRange widens exposure; a fallback provider silently leaks a signed transaction.",
+      "tested": "tests/write-path.test.ts: URL pin and forbidden mutations (missing or changed blockRange, canRevert, hint=calldata, wrong host/path/scheme, extra query), single-endpoint transport success and loud 503 failure with no fallback, source pins for createWriteTransport/createWallet and the keeper armed raw send, doc pins and the contract health-factor pre-check order.",
+      "gaps": "No live Flashbots Protect send is made; the transport is tested against a fake fetch and source pins."
+    },
+    {
+      "path": "tests/write-path.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the m344 mainnet write path: exact Flashbots Protect Fast Mode URL with blockRange=2 and no canRevert or hint=calldata, forbidden URL mutations, single endpoint with loud failure and no fallback, read/write transport separation, armed raw send through the wallet write transport, contract health-factor pre-check order, and the doc pins.",
+      "gaps": "Uses a fake fetch and repository source pins; no live send.",
+      "pins": [
+        "src/write-path.ts",
+        "contracts/FlashLiquidator.sol"
+      ]
+    },
+    {
+      "path": "src/arb-priority.ts",
+      "tier": 0,
+      "kind": "module",
+      "pure": true,
+      "role": "Arbitrum One Priority Gas Auction write rule (m344): plain EIP-1559 type 2 with a configurable maxPriorityFeePerGas; strict integer micro-USD cap keeping the priority fee over the whole gas limit strictly below the expected net profit after gas; named refusals when the cap cannot be met, with no send.",
+      "harm": "A tip at or above the expected net profit turns a profitable liquidation into a loss; a silent cap bypass would overpay on a thin trade; a non-EIP-1559 fee would miss the PGA ordering rule.",
+      "tested": "tests/arb-priority.test.ts: EIP-1559 type 2 fields, strict cap at exact break-even (1 wei below accepted, equality refused), configurable and policy maximum refusals, zero/negative profit, zero gas limit, missing ETH/USD, and doc pins; tests/execute.test.ts adds the Arbitrum act send, exact-cap refusal with no write, and configured-tip refusal.",
+      "gaps": "No live Arbitrum send is made; no Arbitrum FlashLiquidator is deployed yet (placeholder zero address)."
+    },
+    {
+      "path": "tests/arb-priority.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the m344 Arbitrum priority-fee rule in src/arb-priority.ts: EIP-1559 type 2, configurable maxPriorityFeePerGas, strict net-profit cap arithmetic at the exact break-even wei, policy ceiling, and every named refusal, with the doc pins.",
+      "gaps": "Deterministic unit tests only; no live Arbitrum fee read or send.",
+      "pins": [
+        "src/arb-priority.ts"
       ]
     }
   ]

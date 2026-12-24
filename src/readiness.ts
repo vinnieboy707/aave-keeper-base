@@ -159,6 +159,7 @@ export const LIQUIDATOR_ERRORS: Record<string, string> = {
   BadRoles: errorSelector('BadRoles()'),
   BadRoute: errorSelector('BadRoute()'),
   BadV2Fee: errorSelector('BadV2Fee(uint16)'),
+  BorrowerHealthy: errorSelector('BorrowerHealthy(address,uint256)'),
   CapUnset: errorSelector('CapUnset(address)'),
   DeadlineExpired: errorSelector('DeadlineExpired()'),
   DynamicFeeUnsupported: errorSelector('DynamicFeeUnsupported(uint24)'),

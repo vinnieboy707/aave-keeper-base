@@ -6,8 +6,11 @@ import { erc20Abi, flashLiquidatorAbi, poolAbi } from './abi.js';
 import { buildAttemptContext, writeAttempt, type AttemptContext } from './attempts.js';
 import { requireCaps, type SigningAuthority } from './caps.js';
 import { keeperPreSendReads, preSendGuard } from './bundle-preflight.js';
+import { ARBITRUM_CHAIN_ID } from './chains.js';
 import type { KeeperClient, KeeperWallet } from './chain.js';
 import type { Config } from './config.js';
+import { arbitrumPriorityFee } from './arb-priority.js';
+import { gweiToWei } from './gas-bid.js';
 import { sendSwapPathFor, type PathAllowlist } from './flash.js';
 import type { FeeBid } from './gas-bid.js';
 import { L1_FEE_FALLBACK_USD, readL1FeeUsd, representativePayload } from './l1-fee.js';
@@ -104,6 +107,24 @@ export async function act(
   bid?: FeeBid,
   allowlist?: PathAllowlist,
 ): Promise<ActResult | undefined> {
+  // Arbitrum One orders by Priority Gas Auction. Before any send, the tip must
+  // fit the configurable maxPriorityFeePerGas and stay strictly below the
+  // expected net profit after gas for this attempt. A refusal names the cap.
+  if (send && cfg.chainId === ARBITRUM_CHAIN_ID) {
+    const priced = requirePricedBid(bid);
+    if (!(cfg.priorityFeeGwei >= 0) || !Number.isFinite(cfg.priorityFeeGwei)) {
+      throw new Error('send refused (priority_fee_cap): PRIORITY_FEE_GWEI is not a non-negative number');
+    }
+    const verdict = arbitrumPriorityFee({
+      configuredMaxPriorityFeeWei: gweiToWei(cfg.priorityFeeGwei),
+      offeredPriorityFeeWei: priced.maxPriorityFeePerGas,
+      gasLimit: cfg.gasLimit,
+      ethUsd: priced.ethUsd,
+      expectedNetProfitAfterGasUsd: opp.netUsd,
+      policyMaxPriorityFeeWei: gweiToWei(authority.policy.maxPriorityFeeGwei),
+    });
+    if (!verdict.ok) throw new Error(`send refused (${verdict.rule}): ${verdict.reason}`);
+  }
   requireCaps(authority.policy, { debtUsd: opp.debtToCoverUsd, gasUsd: opp.gasUsd }, authority.state, authority.override);
   return fundingMode(cfg) === 'flash'
     ? actFlash(cfg, client, wallet, authority, opp, send, bid, allowlist)

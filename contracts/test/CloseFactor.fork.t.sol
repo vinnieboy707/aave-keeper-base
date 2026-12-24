@@ -66,9 +66,19 @@ contract CapPoolCF {
     address public immutable collateral;
     uint256 public constant SEIZED = 110 ether;
 
+    uint256 public healthFactor = 9e17;
+
     constructor(address debt_, address collateral_) {
         debt = debt_;
         collateral = collateral_;
+    }
+
+    function getUserAccountData(address)
+        external
+        view
+        returns (uint256, uint256, uint256, uint256, uint256, uint256)
+    {
+        return (0, 0, 0, 0, 0, healthFactor);
     }
 
     function liquidationCall(address collateralAsset, address debtAsset, address, uint256 debtToCover, bool) external {

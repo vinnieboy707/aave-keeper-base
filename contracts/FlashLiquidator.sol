@@ -82,6 +82,21 @@ interface IRouteEventSink {
 }
 
 interface IAavePoolRoute {
+    /// @dev Aave V3 account snapshot in the pool's base currency. The sixth
+    ///      field is the health factor, 1e18 = 1.00; type(uint256).max when the
+    ///      account has no debt.
+    function getUserAccountData(address user)
+        external
+        view
+        returns (
+            uint256 totalCollateralBase,
+            uint256 totalDebtBase,
+            uint256 availableBorrowsBase,
+            uint256 currentLiquidationThreshold,
+            uint256 ltv,
+            uint256 healthFactor
+        );
+
     function liquidationCall(
         address collateralAsset,
         address debtAsset,
@@ -345,6 +360,7 @@ abstract contract UniversalLiquidatorBase {
     error TransferFailed();
     /// The callback was invoked for parameters this contract did not just send.
     error NotPending();
+    error BorrowerHealthy(address user, uint256 healthFactor);
     error DeadlineExpired();
     error BadPrice();
     error BadDecimals();
@@ -1591,9 +1607,19 @@ contract FlashLiquidator is UniversalLiquidatorBase {
     }
 
     // --- Entry points ---------------------------------------------------------
+    /// @dev Refuses a borrower whose health factor is 1.00 or above before any
+    ///      other read or check. A lost race on a position that was just
+    ///      repaired then costs only this small failed-call gas, not a flash
+    ///      loan or a swap path. Health factor is 1e18 scaled.
+    function _requireLiquidatable(address user) internal view {
+        (,,,,, uint256 healthFactor) = pool.getUserAccountData(user);
+        if (healthFactor >= 1e18) revert BorrowerHealthy(user, healthFactor);
+    }
+
     /// @notice Legacy entry point (the live mainnet ABI). Requests the Balancer
     ///         V2 flash loan; everything else happens in the callback.
     function liquidate(Params calldata p) external nonReentrant onlyKeeper {
+        _requireLiquidatable(p.user);
         if (paused) revert Paused();
         if (_now() > p.deadline) revert DeadlineExpired();
         _checkGas();
@@ -1624,6 +1650,7 @@ contract FlashLiquidator is UniversalLiquidatorBase {
     /// @notice Aave liquidation funded by any enabled provider, with the seized
     ///         collateral swapped back to the debt asset through V3/V4 legs.
     function liquidateRoute(LiquidationRoute calldata r) external nonReentrant onlyKeeper {
+        _requireLiquidatable(r.user);
         if (paused) revert Paused();
         if (_now() > r.deadline) revert DeadlineExpired();
         _checkGas();

@@ -4365,6 +4365,112 @@
       ]
     },
     {
+      "path": "src/arb-priority.ts",
+      "sha256": "a88c51c85fdf861ace76058611ef4a9d7167fff5b17f769c6f2e474f147dd9c1",
+      "lines": 162,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/arb-priority.ts",
+          "name": "strictPriorityFeeCapWei",
+          "line": 61,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  gasLimit: bigint;\n  ethUsd: number;\n  expectedNetProfitAfterGasUsd: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "bigint",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "usdMicros"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/arb-priority.ts",
+          "name": "priorityFeeCostUsd",
+          "line": 74,
+          "params": [
+            {
+              "name": "tipWei",
+              "type": "bigint",
+              "optional": false
+            },
+            {
+              "name": "gasLimit",
+              "type": "bigint",
+              "optional": false
+            },
+            {
+              "name": "ethUsd",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "Number"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/arb-priority.ts",
+          "name": "arbitrumPriorityFee",
+          "line": 84,
+          "params": [
+            {
+              "name": "input",
+              "type": "ArbitrumPriorityFeeInput",
+              "optional": false
+            }
+          ],
+          "returns": "ArbitrumPriorityFeeResult",
+          "returnKeys": [
+            "maxPriorityFeePerGas",
+            "ok",
+            "priorityFeeCostUsd",
+            "reason",
+            "rule",
+            "strictCapWei",
+            "type"
+          ],
+          "complete": true,
+          "calls": [
+            "isFinite",
+            "priorityFeeCostUsd",
+            "strictPriorityFeeCapWei",
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/execute.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/arb-size.ts",
       "sha256": "3e68e7fe5698e1d84aed9876e9ec6f3ca54a40e4eff728fa4940e3e12c6b588e",
       "lines": 862,
@@ -6948,8 +7054,8 @@
     },
     {
       "path": "src/chain.ts",
-      "sha256": "48ba456dc0ba8d883d0792980e6f3b9f3e6eee4b39cd6f920aa239c3484f1e4d",
-      "lines": 928,
+      "sha256": "1521073f56b86e2c72bb3b08bf052367b134daf014b6f516e3e6000e16039390",
+      "lines": 944,
       "imports": [
         {
           "local": "createPublicClient",
@@ -7012,6 +7118,11 @@
           "from": "./chains.js"
         },
         {
+          "local": "ETHEREUM_CHAIN_ID",
+          "imported": "ETHEREUM_CHAIN_ID",
+          "from": "./chains.js"
+        },
+        {
           "local": "chainEntry",
           "imported": "chainEntry",
           "from": "./chains.js"
@@ -7030,13 +7141,18 @@
           "local": "redactSecrets",
           "imported": "redactSecrets",
           "from": "./logger.js"
+        },
+        {
+          "local": "mainnetWriteTransport",
+          "imported": "mainnetWriteTransport",
+          "from": "./write-path.js"
         }
       ],
       "functions": [
         {
           "module": "src/chain.ts",
           "name": "socketSendBeforeOpen",
-          "line": 26,
+          "line": 27,
           "params": [
             {
               "name": "err",
@@ -7063,7 +7179,7 @@
         {
           "module": "src/chain.ts",
           "name": "prewarmRpcSocket",
-          "line": 90,
+          "line": 91,
           "params": [
             {
               "name": "url",
@@ -7107,7 +7223,7 @@
         {
           "module": "src/chain.ts",
           "name": "rpcHostLabel",
-          "line": 120,
+          "line": 121,
           "params": [
             {
               "name": "url",
@@ -7132,7 +7248,7 @@
         {
           "module": "src/chain.ts",
           "name": "hostBudgetFor",
-          "line": 258,
+          "line": 259,
           "params": [
             {
               "name": "url",
@@ -7162,7 +7278,7 @@
         {
           "module": "src/chain.ts",
           "name": "looksRateLimited",
-          "line": 869,
+          "line": 870,
           "params": [
             {
               "name": "message",
@@ -7190,7 +7306,7 @@
         {
           "module": "src/chain.ts",
           "name": "createClient",
-          "line": 878,
+          "line": 879,
           "params": [
             {
               "name": "cfg",
@@ -7225,8 +7341,53 @@
         },
         {
           "module": "src/chain.ts",
+          "name": "createWriteTransport",
+          "line": 897,
+          "params": [
+            {
+              "name": "cfg",
+              "type": "Config",
+              "optional": false
+            },
+            {
+              "name": "timeout",
+              "type": "inferred",
+              "optional": true,
+              "default": "30_000"
+            },
+            {
+              "name": "chain",
+              "type": "Chain",
+              "optional": true,
+              "default": "chainOf(cfg)"
+            },
+            {
+              "name": "runtime",
+              "type": "RpcRuntimeOptions",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "Transport",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "chainOf",
+            "mainnetWriteTransport",
+            "transport"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/chain.ts",
           "name": "createWallet",
-          "line": 891,
+          "line": 907,
           "params": [
             {
               "name": "cfg",
@@ -7246,8 +7407,8 @@
           "calls": [
             "chainOf",
             "createWalletClient",
-            "privateKeyToAccount",
-            "transport"
+            "createWriteTransport",
+            "privateKeyToAccount"
           ],
           "writes": {
             "files": [],
@@ -7264,7 +7425,7 @@
         {
           "module": "src/chain.ts",
           "name": "closeRpcSockets",
-          "line": 915,
+          "line": 931,
           "params": [
             {
               "name": "url",
@@ -10976,8 +11137,8 @@
     },
     {
       "path": "src/execute.ts",
-      "sha256": "ac20b2c58a91ab8fa69061231addaa938da88d40a7f4bf5c2660a871ff70372d",
-      "lines": 519,
+      "sha256": "662c443f0f7be6d7c9433b08ad1a1b5d6d8cff8ec1854bcfff565b7021b5d6c5",
+      "lines": 540,
       "imports": [
         {
           "local": "encodeFunctionData",
@@ -11045,6 +11206,11 @@
           "from": "./bundle-preflight.js"
         },
         {
+          "local": "ARBITRUM_CHAIN_ID",
+          "imported": "ARBITRUM_CHAIN_ID",
+          "from": "./chains.js"
+        },
+        {
           "local": "KeeperClient",
           "imported": "KeeperClient",
           "from": "./chain.js"
@@ -11058,6 +11224,16 @@
           "local": "Config",
           "imported": "Config",
           "from": "./config.js"
+        },
+        {
+          "local": "arbitrumPriorityFee",
+          "imported": "arbitrumPriorityFee",
+          "from": "./arb-priority.js"
+        },
+        {
+          "local": "gweiToWei",
+          "imported": "gweiToWei",
+          "from": "./gas-bid.js"
         },
         {
           "local": "sendSwapPathFor",
@@ -11134,7 +11310,7 @@
         {
           "module": "src/execute.ts",
           "name": "fundingMode",
-          "line": 25,
+          "line": 28,
           "params": [
             {
               "name": "cfg",
@@ -11160,7 +11336,7 @@
         {
           "module": "src/execute.ts",
           "name": "sendAndCharge",
-          "line": 48,
+          "line": 51,
           "params": [
             {
               "name": "send",
@@ -11194,7 +11370,7 @@
         {
           "module": "src/execute.ts",
           "name": "act",
-          "line": 97,
+          "line": 100,
           "params": [
             {
               "name": "cfg",
@@ -11243,15 +11419,22 @@
           "calls": [
             "actDirect",
             "actFlash",
+            "arbitrumPriorityFee",
             "fundingMode",
-            "requireCaps"
+            "gweiToWei",
+            "isFinite",
+            "requireCaps",
+            "requirePricedBid"
           ],
           "writes": {
             "files": [],
             "tables": [],
             "chain": []
           },
-          "refusals": [],
+          "refusals": [
+            "send refused (${verdict.rule}): ${verdict.reason}",
+            "send refused (priority_fee_cap): PRIORITY_FEE_GWEI is not a non-negative number"
+          ],
           "callers": [
             "scripts/headstart.ts",
             "scripts/repair.ts",
@@ -13611,6 +13794,7 @@
           },
           "refusals": [],
           "callers": [
+            "src/execute.ts",
             "src/keeper.ts"
           ]
         },
@@ -17230,8 +17414,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "8221440e9c84f2b0e465b8691f8bf1f9ed3a06d4865111e50749f2cc831fe5e6",
-      "lines": 3933,
+      "sha256": "2c97dd77f4361deaaac5137028f6a645e2ef89dbf9ffa72728ecbd13ecd1a5c4",
+      "lines": 3935,
       "imports": [
         {
           "local": "readFileSync",
@@ -22178,7 +22362,9 @@
           "refusals": [
             "${field} must be a decimal with at most 6 places"
           ],
-          "callers": []
+          "callers": [
+            "src/arb-priority.ts"
+          ]
         },
         {
           "module": "src/outcome-logs.ts",
@@ -27226,8 +27412,8 @@
     },
     {
       "path": "src/readiness.ts",
-      "sha256": "b2431288d6949df8d8d2eb0b8428aa57f3390691da631123870430de3a539cc7",
-      "lines": 970,
+      "sha256": "dd57c5e129be9b598672134e3554dd9ff62d884dd4857787e625b616911f7610",
+      "lines": 971,
       "imports": [
         {
           "local": "formatEther",
@@ -27386,7 +27572,7 @@
         {
           "module": "src/readiness.ts",
           "name": "classifyLiquidateRevert",
-          "line": 206,
+          "line": 207,
           "params": [
             {
               "name": "data",
@@ -27414,7 +27600,7 @@
         {
           "module": "src/readiness.ts",
           "name": "chainMainnetRow",
-          "line": 231,
+          "line": 232,
           "params": [
             {
               "name": "entryName",
@@ -27453,7 +27639,7 @@
         {
           "module": "src/readiness.ts",
           "name": "operatorEstimateRow",
-          "line": 245,
+          "line": 246,
           "params": [
             {
               "name": "operator",
@@ -27495,7 +27681,7 @@
         {
           "module": "src/readiness.ts",
           "name": "strangerRefusalRow",
-          "line": 279,
+          "line": 280,
           "params": [
             {
               "name": "stranger",
@@ -27531,7 +27717,7 @@
         {
           "module": "src/readiness.ts",
           "name": "keeperFundedRow",
-          "line": 315,
+          "line": 316,
           "params": [
             {
               "name": "input",
@@ -27563,7 +27749,7 @@
         {
           "module": "src/readiness.ts",
           "name": "payoutEventRow",
-          "line": 344,
+          "line": 345,
           "params": [
             {
               "name": "hasEvent",
@@ -27592,7 +27778,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractReadFailureRows",
-          "line": 359,
+          "line": 360,
           "params": [
             {
               "name": "message",
@@ -27620,7 +27806,7 @@
         {
           "module": "src/readiness.ts",
           "name": "readinessSummary",
-          "line": 399,
+          "line": 400,
           "params": [
             {
               "name": "entries",
@@ -27653,7 +27839,7 @@
         {
           "module": "src/readiness.ts",
           "name": "enforceCriticalReadiness",
-          "line": 439,
+          "line": 440,
           "params": [
             {
               "name": "entries",
@@ -27687,7 +27873,7 @@
         {
           "module": "src/readiness.ts",
           "name": "abiDrift",
-          "line": 480,
+          "line": 481,
           "params": [
             {
               "name": "artifact",
@@ -27724,7 +27910,7 @@
         {
           "module": "src/readiness.ts",
           "name": "policyLoadsRow",
-          "line": 499,
+          "line": 500,
           "params": [
             {
               "name": "input",
@@ -27755,7 +27941,7 @@
         {
           "module": "src/readiness.ts",
           "name": "policyLimitRows",
-          "line": 520,
+          "line": 521,
           "params": [
             {
               "name": "policy",
@@ -27780,7 +27966,7 @@
         {
           "module": "src/readiness.ts",
           "name": "artifactReadFailureRows",
-          "line": 555,
+          "line": 556,
           "params": [
             {
               "name": "message",
@@ -27808,7 +27994,7 @@
         {
           "module": "src/readiness.ts",
           "name": "policyLoadFailureRows",
-          "line": 569,
+          "line": 570,
           "params": [
             {
               "name": "message",
@@ -27837,7 +28023,7 @@
         {
           "module": "src/readiness.ts",
           "name": "policyCapsFailureRows",
-          "line": 589,
+          "line": 590,
           "params": [
             {
               "name": "message",
@@ -27866,7 +28052,7 @@
         {
           "module": "src/readiness.ts",
           "name": "alertConfigurationRow",
-          "line": 599,
+          "line": 600,
           "params": [
             {
               "name": "input",
@@ -27895,7 +28081,7 @@
         {
           "module": "src/readiness.ts",
           "name": "sanctionsListRow",
-          "line": 611,
+          "line": 612,
           "params": [
             {
               "name": "input",
@@ -27924,7 +28110,7 @@
         {
           "module": "src/readiness.ts",
           "name": "policyStateRow",
-          "line": 625,
+          "line": 626,
           "params": [
             {
               "name": "halted",
@@ -27958,7 +28144,7 @@
         {
           "module": "src/readiness.ts",
           "name": "killSwitchRow",
-          "line": 634,
+          "line": 635,
           "params": [
             {
               "name": "engaged",
@@ -27987,7 +28173,7 @@
         {
           "module": "src/readiness.ts",
           "name": "secretFilePermissionsRow",
-          "line": 643,
+          "line": 644,
           "params": [
             {
               "name": "insecure",
@@ -28020,7 +28206,7 @@
         {
           "module": "src/readiness.ts",
           "name": "auditChainRow",
-          "line": 666,
+          "line": 667,
           "params": [
             {
               "name": "input",
@@ -28051,7 +28237,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractArtifactRow",
-          "line": 690,
+          "line": 691,
           "params": [
             {
               "name": "bytecode",
@@ -28080,7 +28266,7 @@
         {
           "module": "src/readiness.ts",
           "name": "keeperAbiRow",
-          "line": 699,
+          "line": 700,
           "params": [
             {
               "name": "drift",
@@ -28117,7 +28303,7 @@
         {
           "module": "src/readiness.ts",
           "name": "signerKeyRow",
-          "line": 711,
+          "line": 712,
           "params": [
             {
               "name": "input",
@@ -28146,7 +28332,7 @@
         {
           "module": "src/readiness.ts",
           "name": "flashLiquidatorRow",
-          "line": 734,
+          "line": 735,
           "params": [
             {
               "name": "address",
@@ -28183,7 +28369,7 @@
         {
           "module": "src/readiness.ts",
           "name": "rolesConfiguredRow",
-          "line": 760,
+          "line": 761,
           "params": [
             {
               "name": "input",
@@ -28214,7 +28400,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractNotPausedRow",
-          "line": 785,
+          "line": 786,
           "params": [
             {
               "name": "paused",
@@ -28243,7 +28429,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractOwnerRow",
-          "line": 794,
+          "line": 795,
           "params": [
             {
               "name": "owner",
@@ -28279,7 +28465,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractOperatorRow",
-          "line": 810,
+          "line": 811,
           "params": [
             {
               "name": "operator",
@@ -28315,7 +28501,7 @@
         {
           "module": "src/readiness.ts",
           "name": "signerIsOperatorRow",
-          "line": 824,
+          "line": 825,
           "params": [
             {
               "name": "signer",
@@ -28351,7 +28537,7 @@
         {
           "module": "src/readiness.ts",
           "name": "keeperAuthorisedRow",
-          "line": 838,
+          "line": 839,
           "params": [
             {
               "name": "signer",
@@ -28392,7 +28578,7 @@
         {
           "module": "src/readiness.ts",
           "name": "ownerSeparatedRow",
-          "line": 859,
+          "line": 860,
           "params": [
             {
               "name": "signer",
@@ -28428,7 +28614,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractCodePresentRow",
-          "line": 873,
+          "line": 874,
           "params": [
             {
               "name": "code",
@@ -28470,7 +28656,7 @@
         {
           "module": "src/readiness.ts",
           "name": "constructorValuesRow",
-          "line": 890,
+          "line": 891,
           "params": [
             {
               "name": "values",
@@ -28507,7 +28693,7 @@
         {
           "module": "src/readiness.ts",
           "name": "ownerCanPayRow",
-          "line": 900,
+          "line": 901,
           "params": [
             {
               "name": "owner",
@@ -28548,7 +28734,7 @@
         {
           "module": "src/readiness.ts",
           "name": "operatorCanPayRow",
-          "line": 912,
+          "line": 913,
           "params": [
             {
               "name": "operator",
@@ -28584,7 +28770,7 @@
         {
           "module": "src/readiness.ts",
           "name": "coldDeployKeyRow",
-          "line": 921,
+          "line": 922,
           "params": [
             {
               "name": "deployed",
@@ -28620,7 +28806,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractWiringRow",
-          "line": 927,
+          "line": 928,
           "params": [
             {
               "name": "input",
@@ -28651,7 +28837,7 @@
         {
           "module": "src/readiness.ts",
           "name": "dryRunRow",
-          "line": 946,
+          "line": 947,
           "params": [
             {
               "name": "dryRun",
@@ -28680,7 +28866,7 @@
         {
           "module": "src/readiness.ts",
           "name": "gasLimitRow",
-          "line": 963,
+          "line": 964,
           "params": [
             {
               "name": "gasLimit",
@@ -37556,6 +37742,115 @@
           "refusals": [],
           "callers": [
             "src/keeper.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/write-path.ts",
+      "sha256": "f58e17d96fdb151178d573f530952308f69c575f33241264ab06b4e1a9e4af9f",
+      "lines": 84,
+      "imports": [
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "Transport",
+          "imported": "Transport",
+          "from": "viem"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/write-path.ts",
+          "name": "mainnetWriteUrlProblem",
+          "line": 30,
+          "params": [
+            {
+              "name": "rawUrl",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "get",
+            "keys",
+            "test",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/write-path.ts",
+          "name": "assertMainnetWriteUrl",
+          "line": 60,
+          "params": [
+            {
+              "name": "rawUrl",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "void",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "mainnetWriteUrlProblem"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "mainnet write refused: ${problem}",
+            "mainnet write refused: write URL must equal ${MAINNET_WRITE_URL}: ${rawUrl}"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/write-path.ts",
+          "name": "mainnetWriteTransport",
+          "line": 75,
+          "params": [
+            {
+              "name": "timeout",
+              "type": "inferred",
+              "optional": true,
+              "default": "30_000"
+            },
+            {
+              "name": "fetchFn",
+              "type": "typeof fetch",
+              "optional": true
+            }
+          ],
+          "returns": "Transport",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "assertMainnetWriteUrl",
+            "http"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/chain.ts"
           ]
         }
       ]

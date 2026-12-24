@@ -2410,7 +2410,9 @@ export async function runKeeper(
                 },
                 reads: keeperPreSendReads(client),
               });
-              const hash = await client.sendRawTransaction({ serializedTransaction: prepared.serialized });
+              // The wallet carries the write transport: on mainnet that is the
+              // single Flashbots Protect endpoint, never the read RPCs.
+              const hash = await wallet.sendRawTransaction({ serializedTransaction: prepared.serialized });
               const attempt = buildAttemptContext({
                 path: 'simulated',
                 chain: cfg.chainId,

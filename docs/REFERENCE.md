@@ -352,7 +352,7 @@ Entry point. Requests the flash loan; the liquidation, the swap and the repaymen
 | --- | --- | --- |
 | `p` | `tuple(address,address,address,uint256,bytes,uint256)` | The request: collateral asset, debt asset, user, debt to cover, packed swap path and deadline. It is ABI-encoded into the flash-loan userData, so the Vault returns it unchanged. |
 
-**Reverts:** `NotOperator`, `Paused`, `DeadlineExpired`, `NotProfitable`, `BadPrice`, `BadDecimals`, `ApproveFailed`, `TransferFailed`
+**Reverts:** `NotOperator`, `BorrowerHealthy`, `Paused`, `DeadlineExpired`, `NotProfitable`, `BadPrice`, `BadDecimals`, `ApproveFailed`, `TransferFailed`
 
 See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each one.
 
@@ -371,7 +371,7 @@ Universal liquidation: borrows the debt asset through any enabled provider, call
 | --- | --- | --- |
 | `r` | `tuple(uint8,address,address,address,address,uint256,uint256,uint256,tuple[])` | LiquidationRoute: provider, providerAddress, collateralAsset, debtAsset, user, debtToCover, minProfit, deadline and legs. |
 
-**Reverts:** `NotOperator`, `Paused`, `DeadlineExpired`, `GasCapUnset`, `GasPriceAboveCap`, `BadRoute`, `BadLegs`, `TooManyLegs`, `UnknownProvider`, `ProviderNotEnabled`, `ZeroAddress`, `ProviderMismatch`, `ProviderHasNoCode`, `AssetNotOffered`, `AmountAboveProviderSize`, `PoolNotAllowed`, `BadPool`, `UnsupportedHook`, `DynamicFeeUnsupported`, `TargetNotAllowed`, `PoolKeyNotAllowed`, `CapUnset`, `AboveTradeCap`, `NotPending`, `NotProfitable`, `RepayShortfall`, `NothingSeized`, `Reentrancy`, `NotProvider`
+**Reverts:** `NotOperator`, `BorrowerHealthy`, `Paused`, `DeadlineExpired`, `GasCapUnset`, `GasPriceAboveCap`, `BadRoute`, `BadLegs`, `TooManyLegs`, `UnknownProvider`, `ProviderNotEnabled`, `ZeroAddress`, `ProviderMismatch`, `ProviderHasNoCode`, `AssetNotOffered`, `AmountAboveProviderSize`, `PoolNotAllowed`, `BadPool`, `UnsupportedHook`, `DynamicFeeUnsupported`, `TargetNotAllowed`, `PoolKeyNotAllowed`, `CapUnset`, `AboveTradeCap`, `NotPending`, `NotProfitable`, `RepayShortfall`, `NothingSeized`, `Reentrancy`, `NotProvider`
 
 See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each one.
 
@@ -1166,7 +1166,7 @@ Wrapped native token of this chain recorded by configureUniversal.
 | codeBytes | `7678, 7638, 7880, 7385` bytes (v4, v3, v2, v1) | eth_getCode on 2026-12-13 for v4, on 2026-12-11 for v3 and on 2026-12-10 for v2 and v1; the 24,576-byte limit is the EIP-170 ceiling |
 | allowedPaths | `16` paths | PathAllowedChanged on v4 from its deployment block 69,192,819 to latest on 2026-12-13: 16 events, 16 distinct keccak256(path) keys, every one true. The log is the measurement; v3 held 14. |
 | buildCodeBytes | `7678` bytes (runtime, current source at commit 30aec62) | solc 0.8.26 optimizer 200 on the v4 source at commit 30aec62: FlashLiquidator runtime is 7,678 bytes with keccak256 0xe2d1c0c3b0a82ba416cd785765f376ee3278f117dd33786990c8899ffabbe37c. Base v4 at block 69,192,819 is also 7,678 bytes but hashes to 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62, an older hash-only build, so equal size is not a source match. |
-| universalCodeBytes | `19763` bytes (FlashLiquidator runtime) | forge build --sizes on 2026-12-21 after the m247 fixes, solc 0.8.26 optimizer 200: FlashLiquidator runtime 19,763 B (margin 4,813 B under EIP-170) |
+| universalCodeBytes | `20081` bytes (FlashLiquidator runtime) | forge build after the m344 health-factor pre-check, solc 0.8.26 optimizer 200: FlashLiquidator runtime 20,081 B (margin 4,495 B under EIP-170); m247 was 19,763 B |
 | callbackModuleCodeBytes | `23533` bytes (UniversalCallbacks runtime, deployed in the constructor) | forge build --sizes on 2026-12-21 after the m247 fixes: UniversalCallbacks runtime 23,533 B (margin 1,043 B under EIP-170); its bytecode is part of the FlashLiquidator init code |
 
 `minProfitBps` above is the value read on chain and recorded in the spec. At startup the keeper

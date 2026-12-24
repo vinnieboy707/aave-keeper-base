@@ -148,10 +148,25 @@ contract MockPool {
     /// asked for. Recorded so a test can prove both without reading token state.
     uint256 public allowanceSeen;
     bool public lastReceiveAToken;
+    /// Aave health factor, 1e18 = 1.00. Default is unhealthy so happy-path tests
+    /// reach the Pool; a test sets it to 1e18 or above to prove the early revert.
+    uint256 public healthFactor = 9e17;
 
     constructor(address collateral_, address debt_) {
         collateral = collateral_;
         debt = debt_;
+    }
+
+    function setHealthFactor(uint256 hf) external {
+        healthFactor = hf;
+    }
+
+    function getUserAccountData(address)
+        external
+        view
+        returns (uint256, uint256, uint256, uint256, uint256, uint256)
+    {
+        return (0, 0, 0, 0, 0, healthFactor);
     }
 
     function setSeized(uint256 amount) external {
@@ -676,6 +691,30 @@ contract FlashLiquidatorTest {
         liquidator.setPaused(false);
         liquidator.liquidate(params());
         require(pool.called(), "unpause did not restore liquidations");
+    }
+
+    /// A healthy borrower is refused at once by the health-factor pre-check,
+    /// before the expired deadline and before any flash loan or Pool call. At
+    /// 1.00 exactly and above it reverts with BorrowerHealthy; just below 1.00
+    /// the liquidation proceeds.
+    function testHealthyBorrowerIsRejectedFirst() public {
+        pool.setHealthFactor(1e18);
+        vm.expectRevert(
+            abi.encodeWithSelector(UniversalLiquidatorBase.BorrowerHealthy.selector, BORROWER, 1e18)
+        );
+        liquidator.liquidate(paramsAt(block.timestamp - 1));
+        require(!pool.called(), "a healthy borrower reached the Pool");
+
+        pool.setHealthFactor(12e17);
+        vm.expectRevert(
+            abi.encodeWithSelector(UniversalLiquidatorBase.BorrowerHealthy.selector, BORROWER, 12e17)
+        );
+        liquidator.liquidate(params());
+        require(!pool.called(), "a borrower above 1.00 reached the Pool");
+
+        pool.setHealthFactor(1e18 - 1);
+        liquidator.liquidate(params());
+        require(pool.called(), "a borrower below 1.00 was not liquidated");
     }
 
     /// Dust sent to the contract is recoverable, and only by the owner.

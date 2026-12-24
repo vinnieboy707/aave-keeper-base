@@ -25,6 +25,70 @@ liquidations by 155 keepers, $244,578 of bonus in total, about $55 per event. Th
 money is in many small wins, so a keeper that pays a large tip for one big hit
 loses to one that wins often and cheaply.
 
+## Mainnet writes: Flashbots Protect Fast Mode
+
+Every mainnet transaction the keeper sends goes to one fixed endpoint, never to
+the read RPC list:
+
+```text
+https://rpc.flashbots.net/fast?blockRange=2
+```
+
+| Part of the URL | Why it is there |
+| --- | --- |
+| `/fast` | Flashbots Protect Fast Mode, so a transaction is not held back outside the fast path |
+| `blockRange=2` | explicit two-block protection range; the Protect default is 25 blocks |
+| no `canRevert` | off by default: a transaction that would revert does not land and does not cost gas |
+| no `hint=calldata` | the calldata hint is not requested |
+
+The write transport is a single endpoint (`src/write-path.ts`, used by
+`createWallet` through `createWriteTransport` in `src/chain.ts`). It is never
+inside a fallback provider with a public RPC: if Flashbots Protect fails, the
+send fails loudly and is not broadcast to the public mempool. Reads stay on the
+normal read RPC list; the keeper's armed raw send also goes through the wallet
+write transport, not the read client.
+
+Sources read 2026-12-23 22:02 PT:
+<https://docs.flashbots.net/flashbots-protect/settings-guide> and
+<https://docs.flashbots.net/flashbots-protect/quick-start>. `tests/write-path.test.ts`
+fails if the URL loses `blockRange=2`, gains `canRevert` or `hint=calldata`, or
+is put in a fallback provider.
+
+## Contract health-factor pre-check
+
+Both liquidation entry points (`liquidate` and `liquidateRoute`) check the
+borrower's health factor first, before the pause, deadline, gas cap or any loan
+read. `_requireLiquidatable` calls Aave's `getUserAccountData(user)` and reads
+the sixth field (`healthFactor`, scaled so `1e18` is 1.00). When the health
+factor is `1e18` or above the call reverts at once with
+`BorrowerHealthy(user, healthFactor)`, so a lost race on a just-repaired
+position costs only the small failed-call gas, not a flash loan or a swap path.
+The existing fail-closed scoring rules are unchanged. The tests
+`testHealthyBorrowerIsRejectedFirst` and
+`testHealthyBorrowerRejectedFirstInLiquidateRoute` prove the order at exactly
+1.00, above 1.00, and just below 1.00.
+
+## Arbitrum write path: the priority-fee cap
+
+Arbitrum One orders transactions by Priority Gas Auction (PGA): a standard
+EIP-1559 type 2 transaction carries `maxPriorityFeePerGas`, with two 125 ms
+rounds per 250 ms block. The Timeboost express lane and its 200 ms delay are
+decommissioned, so there is no separate auction slot to buy. Source read
+2026-12-23 22:02 PT:
+<https://docs.arbitrum.io/how-arbitrum-works/priority-gas-auction/pga>.
+
+`src/arb-priority.ts` holds the write rule. The tip is configurable through
+`PRIORITY_FEE_GWEI` (the configured `maxPriorityFeePerGas`) and is also bounded
+by `policy.maxPriorityFeeGwei`. The hard cap is the expected net profit after
+gas for the attempt: the priority fee over the whole gas limit must be
+**strictly below** it, using integer micro-USD arithmetic so an exact
+break-even tip is refused. If the cap cannot be met (zero headroom, unpriced
+gas, zero cap, or a tip above the configured or policy maximum), the guard
+returns a named refusal and `act` throws `send refused (rule): ... not sending`
+before anything is signed or broadcast. `tests/arb-priority.test.ts` and the
+Arbitrum cases in `tests/execute.test.ts` fail if the priority fee can exceed
+the net-profit cap.
+
 ## The bidder: the highest tip worth paying
 
 `src/bidder.ts`, command `npm run bid`.

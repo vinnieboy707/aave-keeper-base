@@ -13,9 +13,10 @@ import {
 } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { getWebSocketRpcClient, socketClientCache } from 'viem/utils';
-import { BASE_CHAIN_ID, chainEntry } from './chains.js';
+import { BASE_CHAIN_ID, ETHEREUM_CHAIN_ID, chainEntry } from './chains.js';
 import type { Config } from './config.js';
 import { log, redactSecrets } from './logger.js';
+import { mainnetWriteTransport } from './write-path.js';
 
 /**
  * True when an error is Node's `Sent before connected.` WebSocket send race
@@ -888,6 +889,21 @@ export function createClient(cfg: Config, runtime: RpcRuntimeOptions = {}) {
   });
 }
 
+/**
+ * The write transport for one chain. Mainnet uses the single Flashbots Protect
+ * endpoint and never falls back to a public RPC; every other chain keeps its
+ * configured transport. Reads never use this function.
+ */
+export function createWriteTransport(
+  cfg: Config,
+  timeout = 30_000,
+  chain: Chain = chainOf(cfg),
+  runtime: RpcRuntimeOptions = {},
+): Transport {
+  if (cfg.chainId === ETHEREUM_CHAIN_ID) return mainnetWriteTransport(timeout, runtime.fetchImpl);
+  return transport(cfg, timeout, chain, runtime);
+}
+
 export function createWallet(cfg: Config, runtime: RpcRuntimeOptions = {}) {
   if (cfg.privateKey === undefined) throw new Error('PRIVATE_KEY is required to build a wallet');
   const account = privateKeyToAccount(cfg.privateKey);
@@ -895,7 +911,7 @@ export function createWallet(cfg: Config, runtime: RpcRuntimeOptions = {}) {
   return createWalletClient({
     account,
     chain,
-    transport: transport(cfg, 30_000, chain, runtime),
+    transport: createWriteTransport(cfg, 30_000, chain, runtime),
   });
 }
 

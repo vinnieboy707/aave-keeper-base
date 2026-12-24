@@ -104,25 +104,25 @@
     "checks": [
       {
         "symbol": "UniversalLiquidatorBase._settleRoutePlan",
-        "line": 1273,
+        "line": 1289,
         "condition": "available < owed",
         "error": "NotProfitable(uint256 available, uint256 required)"
       },
       {
         "symbol": "UniversalLiquidatorBase._settleRoutePlan",
-        "line": 1263,
+        "line": 1279,
         "condition": "returned < q.minOut",
         "error": "NotProfitable(uint256 returned, uint256 required)"
       },
       {
         "symbol": "UniversalLiquidatorBase._settleRoutePlan",
-        "line": 1269,
+        "line": 1285,
         "condition": "returned < required",
         "error": "NotProfitable(uint256 returned, uint256 required)"
       },
       {
         "symbol": "UniversalLiquidatorBase._settleLiquidationPlan",
-        "line": 1312,
+        "line": 1328,
         "condition": "available < owed",
         "error": "RepayShortfall(uint256 available, uint256 required)"
       }
@@ -132,25 +132,25 @@
       {
         "file": "contracts/test/UniversalLiquidation.t.sol",
         "name": "testSwapBelowPrincipalRefusedWithRepayShortfall",
-        "line": 683,
+        "line": 726,
         "proves": "A swap that cannot cover principal plus fee reverts with the named RepayShortfall selector."
       },
       {
         "file": "contracts/test/FlashLiquidator.t.sol",
         "name": "testMinOutRevertRollsBackEverything",
-        "line": 699,
+        "line": 738,
         "proves": "A swap that cannot repay the loan reverts the whole transaction: pool state, owner payment and contract balance leave no trace."
       },
       {
         "file": "contracts/test/FlashLiquidator.t.sol",
         "name": "testCappedPositionWhoseSwapCannotCoverPrincipalAndFeeRevertsWithTheNamedReason",
-        "line": 982,
+        "line": 1021,
         "proves": "A short capped swap reverts with RepayShortfall(available, required) and the Vault stays unpaid."
       },
       {
         "file": "contracts/test/UniversalLiquidation.t.sol",
         "name": "testRouteMinProfitIsASecondFloor",
-        "line": 694,
+        "line": 737,
         "proves": "The route profit floor is enforced inside the loan and reverts NotProfitable when the net is too thin."
       }
     ]
