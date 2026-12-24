@@ -430,10 +430,10 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,544 tests in 224 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,558 tests in 228 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2554,
-        "unit_files": 227
+        "unit_tests": 2558,
+        "unit_files": 228
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -1496,7 +1496,7 @@
       "path": "scripts/strict-check.mjs",
       "tier": 3,
       "kind": "tooling",
-      "role": "Enforces strictness.json against the source inside npm run verify \u2014 catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
+      "role": "Enforces strictness.json against the source inside npm run verify — catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
     },
     {
       "path": "scripts/supabase-sync.ts",
@@ -2121,7 +2121,7 @@
       "tier": 2,
       "kind": "code",
       "role": "Reads every pool reserve balance for an address through getReservesList.",
-      "harm": "A funding report that hides tokens \u2014 the INC-001 class of error.",
+      "harm": "A funding report that hides tokens — the INC-001 class of error.",
       "gaps": "Needs an RPC; only its report side is covered, by the balance CLI test."
     },
     {
@@ -5323,6 +5323,114 @@
       "tier": 4,
       "kind": "reference",
       "role": "Compressed borrower list from history scan"
+    },
+    {
+      "path": "scripts/canon-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Money-route canon coverage check: parses policy.json and covered code values, requires a matching row in docs/canon/policies.md and an existing claim in docs/canon/claims.md, fails on missing rows, changed values, stale rows or unknown claims; supports --root for the red proof."
+    },
+    {
+      "path": "tests/canon.test.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Canon coverage tests: green check, red on removed policy row and red on changed code value, using a temporary copy."
+    },
+    {
+      "path": "docs/canon/00-index.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "Money-route canon index: all 87 fetched URLs, status, PT read time, SHA-256, group counts and reading notes."
+    },
+    {
+      "path": "docs/canon/01-aave-v3.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "Aave V3 canon: 9 OK pages and 1 FAILED (A03 redirected to V4), with claims."
+    },
+    {
+      "path": "docs/canon/02-chainlink.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "Chainlink canon: data feeds, API, decimals, heartbeat/deviation, addresses embedded data; C07/C07B FAILED 429."
+    },
+    {
+      "path": "docs/canon/03-uniswap.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "Uniswap canon: V2/V3/V4 fees, flash callbacks/accounting, dynamic fee flag; U02/U04 FAILED 404 with substitutes."
+    },
+    {
+      "path": "docs/canon/04-oneinch.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "1inch canon: Classic Swap, Spot Price, rate limits, infrastructure fees, plans; O06/O07 empty shells FAILED."
+    },
+    {
+      "path": "docs/canon/05-flash-lenders.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "18 flash lender families canon: Balancer, Morpho, Compound, Euler, Spark, Equalizer, dYdX, Sky, PancakeSwap, DODO, Fluid, ERC-3156."
+    },
+    {
+      "path": "docs/canon/06-etherscan.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "Etherscan V2 canon: chains, supported tiers, rate limits and overage."
+    },
+    {
+      "path": "docs/canon/07-drpc.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "dRPC canon: auth, rate limits, plans and archive nodes."
+    },
+    {
+      "path": "docs/canon/08-alchemy.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "Alchemy canon: throughput, compute units, costs, plans and Prices API rate limits."
+    },
+    {
+      "path": "docs/canon/09-openrouter.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "OpenRouter canon: free model limits, API endpoints, FAQ and pricing fees."
+    },
+    {
+      "path": "docs/canon/10-coinmarketcap.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "CoinMarketCap canon: auth, rate limits/errors, plans and call credits."
+    },
+    {
+      "path": "docs/canon/11-cryptocompare.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "CryptoCompare and CoinDesk canon: FAILED plain fetches with rendered read_url notes for X01-X04."
+    },
+    {
+      "path": "docs/canon/12-supabase.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "Supabase canon: Management API rate limits, API keys, pricing, Data REST API and Auth limits."
+    },
+    {
+      "path": "docs/canon/claims.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "Consolidated canon claims register: page claims and policy/code anchor claims."
+    },
+    {
+      "path": "docs/canon/policies.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "Machine-checked mapping of every policy.json key and covered code value to canon entries."
+    },
+    {
+      "path": "docs/canon/not-fetched.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "Every FAILED page, reason, substitute or rendered read, probe failures and ingestion limits."
     }
   ]
 }

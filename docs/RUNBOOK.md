@@ -778,4 +778,4 @@ owner setup and test proof.
 - The send proof record (`src/send-proof.ts`, `docs/SEND-PROOF.md`) is the read-only writer and validator for what every send must append to `state/send-proofs.jsonl`: chain, route, tx hash, gas paid, flash fee paid, swap fees paid, before and after token balances read at the block before and after, and net in USD; a refused or reverted send writes the same record with the real reason and net below zero. It is not wired into any signing code.
 - `watch:near:alerts` posts the near-line crossing alerts; the executor receiver is still the next piece, so the alert is report-only. See [WATCH-NEAR.md](WATCH-NEAR.md).
 
-`check:active-listening`, `check:webhook-routing`, `check:cited`
+`check:active-listening`, `check:webhook-routing`, `check:cited`, `check:canon`. `npm run check:canon` verifies every `policy.json` key and covered code value has a matching row in [canon/policies.md](canon/policies.md) with a claim in [canon/claims.md](canon/claims.md); see [canon/00-index.md](canon/00-index.md).

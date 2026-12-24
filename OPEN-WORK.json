@@ -3421,6 +3421,27 @@
       "proof": "verify exit 0, 2554 tests"
     },
     {
+      "id": "m332-documentation-ingestion-for-money-routes-in",
+      "title": "m332: documentation ingestion for money routes into docs/canon with canon coverage check",
+      "state": "done",
+      "opened": "2026-12-23T23:31:28Z",
+      "next": "Ingest official docs pages into docs/canon, add claims and failed pages, add canon coverage check and red proof, run gates",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-23T23:31:41Z",
+          "note": "freebuff: Claimed m332 documentation ingestion for money routes into docs/canon with canon coverage check"
+        },
+        {
+          "at": "2026-12-24T00:19:59Z",
+          "note": "freebuff: m332: ingested 87 money-route documentation URLs into docs/canon (74 OK, 13 failed with reasons); added canon coverage check, tests and red proof; updated canon links, criticality, stats and changelog"
+        }
+      ],
+      "closed": "2026-12-24T00:19:59Z",
+      "proof": "Canon check passes (87 pages: 74 OK, 13 failed; 168 claims; 24 policy keys, 27 code values); lint, npm test, verify, check:stats, check:docs exit 0; red/green exit 1/0; commit and push on branch freebuff/e28858df085837b27b42784e"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -4266,28 +4287,6 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-23T14:54:08Z",
         "expires": "2026-12-23T18:54:08Z"
-      }
-    },
-    {
-      "id": "m332-documentation-ingestion-for-money-routes-in",
-      "title": "m332: documentation ingestion for money routes into docs/canon with canon coverage check",
-      "state": "open",
-      "opened": "2026-12-23T23:31:28Z",
-      "next": "Ingest official docs pages into docs/canon, add claims and failed pages, add canon coverage check and red proof, run gates",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-23T23:31:41Z",
-          "note": "freebuff: Claimed m332 documentation ingestion for money routes into docs/canon with canon coverage check"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-23T23:31:41Z",
-        "expires": "2026-12-24T03:31:41Z"
       }
     }
   ]

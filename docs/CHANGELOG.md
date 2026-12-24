@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-23 - money-route documentation canon and coverage check (m332, spec version 38)
+
+spec-version: 38
+spec-sha256: 787ad72accfbc7b9e96411672221adb92e67ab3de678f684b79554a41f798b82
+
+- **What changed.** Added `docs/canon/`: 12 protocol/API files and a consolidated register for 87 URLs fetched 2026-12-23 15:35:56-15:36:28 PST (74 OK, 13 FAILED with reasons), covering Aave V3, Chainlink feeds and heartbeats, Uniswap V2/V3/V4, 1inch, 18 flash lender families, Etherscan V2, dRPC, Alchemy, OpenRouter, CoinMarketCap, CryptoCompare/CoinDesk and Supabase. Each page records URL, PT read time, SHA-256 and claims; failed pages are marked FAILED, never empty. Added `scripts/canon-check.mjs` (`npm run check:canon`, wired into `npm run verify`), `tests/canon.test.ts` and `docs/canon/policies.md` mapping every `policy.json` key and covered code value to a canon claim. Linked from README, INDEX and RUNBOOK; criticality ledger entries added. No money path, key, contract or deploy gate changed.
+- **Guard and proof.** Red then green with exit codes: in scratch copy `/tmp/m332-canon-red`, removed the `maxFlashFeeBps` policy row -> `node scripts/canon-check.mjs --root /tmp/m332-canon-red` exit 1 with `policy key "maxFlashFeeBps" has no canon entry (missing from docs/canon/policies.md)`, restored byte-identical (`cmp` 0) -> exit 0; changed `CLOSE_FACTOR_HF_THRESHOLD` 0.95 to 0.90 -> exit 1 with `code value "src/liquidation-math.ts#CLOSE_FACTOR_HF_THRESHOLD" = 0.90 has no canon entry (policies.md maps 0.95)`, restored byte-identical -> exit 0. Row in `docs/TEST-RED-PROOFS.md` (271 guard proofs). `tests/canon.test.ts` has 3 tests (green, policy-row red, code-value red).
+- **Checks and limits.** `npm run lint` exit 0 (16:11:17-16:11:52 PST); `npm test` exit 0 at 2026-12-23 16:08:17-16:11:07 PST (169 s; 2,558 tests, 314 suites, 2,558 pass, 0 fail, 0 cancelled, 0 skipped, 0 todo); `npm run verify` exit 0 (16:12:13-16:19:16 PST); `npm run check:stats` exit 0 (5 rules, 0 failed; unit 2558==2558 declared, 228==228 files); `npm run check:docs` exit 0 (112 documents); `npm run check:canon` exit 0 (87 pages: 74 OK, 13 failed; 168 claims; 24 policy keys, 27 code values). `data/stats.json` and `criticality.json` declare 2,558 unit tests in 228 files. Read-only ingestion: no key read, no transaction signed or sent, no money moved, no contract or deploy gate touched. Chainlink C07/C07B returned 429; CryptoCompare/CoinDesk plain fetches failed (empty shells/401) with rendered read_url substitutes noted; A03 redirected to V4 and is FAILED as V3 evidence.
+
 ## 2026-12-23 - persist the full Aave history borrower list with digest check (spec version 38)
 
 spec-version: 38

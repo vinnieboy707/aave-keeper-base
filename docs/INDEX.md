@@ -8,6 +8,10 @@ must be true. If code and a document disagree, one of them is a bug.
 | --- | --- | --- |
 | [SECURITY.md](SECURITY.md) | Normative | Threat-to-control matrix, evidence per control, and the honest "not covered" list |
 | [POLICY.md](POLICY.md) | Normative | Every money rule, the measured gas floor, and the one-command deploy gate |
+| [docs/canon/00-index.md](canon/00-index.md) | Normative | Money-route documentation canon m332: 87 URLs fetched 2026-12-23 15:35:56-15:36:28 PST, 74 OK and 13 FAILED with reasons, per-page URLs, PT read times, SHA-256 digests and links to all 12 protocol/API files, claims, policies and failed pages |
+| [docs/canon/claims.md](canon/claims.md) | Normative | Every canon hard-number claim with value, status (STATED, NOT STATED, RENDERED, FAILED, OPERATOR, DERIVED), page, URL and PT read time |
+| [docs/canon/policies.md](canon/policies.md) | Normative | Every policy.json key and covered protocol/API code value mapped to a canon entry; enforced by npm run check:canon |
+| [docs/canon/not-fetched.md](canon/not-fetched.md) | Normative | Every FAILED page with its reason, substitute or rendered read, plus probe failures outside the 87-URL set |
 | [TERMUX.md](TERMUX.md) | Normative | Termux install, the exact project folder, the secret file and the commands, with the home-folder error named |
 | [TERMINALS.md](TERMINALS.md) | Normative | The two machines: laptop Ubuntu Terminal and phone Termux, their apps, shells, install tools, paste keys, Termux-only tools, how to tell which one you are in, the machine tag rule for every command, and `npm run device:report`. The page itself is `docs/TERMINALS.md` |
 | [docs/TERMINAL-PICKUP.md](TERMINAL-PICKUP.md) | Normative | The terminal pickup box: the laptop and phone start lines, the hidden config prompt at `~/.config/freebuff-terminal/env` mode 600, device names `laptop` and `phone-termux`, the three Supabase tables and `public.terminal_latest` view from migration `terminal_pickup_v1`, how Buffy queues a command and reads the result, the deny list and refusal log, output truncation, timeout, heartbeat, and the rule that a secret never goes in a command row |
@@ -28,7 +32,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [FRONT-RUNNING.md](FRONT-RUNNING.md) | Normative | How to be first: the Arbitrum priority-fee bid and its five refusals, the 125 ms rounds, prepared calldata, and the measured latency with its phone finding |
 | [AUDIT-CLAIMS.md](AUDIT-CLAIMS.md) | Normative | The claim audit: every documented limit, refusal and count with its source, its action and the test that proves it, plus what could not be resolved |
 | [docs/AUDIT-RESOLUTION.md](AUDIT-RESOLUTION.md) | Normative | Every open finding from the canonical and five-properties audits with its status, the fix or owner needed, and the source line; AUDIT-CLAIMS.md has none left open |
-| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | 270 guard proofs: the break, the red test line, the restore and the green rerun |
+| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | 271 guard proofs: the break, the red test line, the restore and the green rerun |
 | [docs/UNIVERSAL-CONTRACT.md](UNIVERSAL-CONTRACT.md) | Normative | The one universal `contracts/FlashLiquidator.sol`: what merged, why `UniversalCallbacks` is a constructor-deployed delegatecall module (EIP-170), the contract and contract-like file inventory with sizes and live state, per-chain settings, the built UNI-06 V4 liquidation leg and the NOT NEEDED COM-05 Comet proof, and what Solana would need as its own program |
 | [docs/UNIVERSAL-DEPLOY-PLAN.md](UNIVERSAL-DEPLOY-PLAN.md) | Normative | The prepare-only deploy plan for the universal contract on chains 1, 8453 and 42161: constructor arguments, ordered owner setup (`configureUniversal`, `setMaxGasPrice`, `setMaxLoan`, swap targets, pools, the 16 built paths, `setOperator`), explorer verification and the readiness re-run; no deploy was sent |
 | [SYSTEM-MAP.md](SYSTEM-MAP.md) | Normative | Every subsystem, measured profit indicator, policy field, verified address and refusal in one map |
@@ -195,7 +199,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | `STOP` (file) | Kill switch checked by the keeper | Delete only after the incident is understood |
 Ship copies of `logs/` off the host. The chain proves tampering inside a file; it
 cannot prove the file still exists.
-| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | 270 guard proofs: the break, the red test line, the restore and the green rerun |
+| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | 271 guard proofs: the break, the red test line, the restore and the green rerun |
 | [PROVIDER-AUDIT.md](PROVIDER-AUDIT.md) | Normative | The eleven flash-loan families in `RouteExecutor`: on Base or not, fee, repayment timing, callback auth, and every risk with severity |
 | [docs/AGENT-BOARDS.md](AGENT-BOARDS.md) | Normative | Tiered agent boards: one linked store, the three overseer roles, Tier 2 approval with a written reason, main VP refusal closure, command list and gate failures |
 | [docs/agent/GOALS.md](agent/GOALS.md) | Normative | Long-running system builder goals: build what is asked, then what works, then combine, with safety and success checks |
