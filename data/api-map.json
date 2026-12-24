@@ -2363,10 +2363,12 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/profit-report.ts",
             "scripts/repair.ts",
             "src/hidden-input.ts",
             "src/logger.ts",
             "src/phone-finish.ts",
+            "src/profit-track.ts",
             "src/roll.ts",
             "src/spec.ts"
           ]
@@ -5286,8 +5288,8 @@
     },
     {
       "path": "src/attempts.ts",
-      "sha256": "998935eedc919269f3b3ede28bf254fdc7d6c8ab9dba118a9c379a4f66380a99",
-      "lines": 836,
+      "sha256": "9d513e3884317b9eade5d538cd6d29a46d99a3e68c6c141e2e717ef85f3d8167",
+      "lines": 851,
       "imports": [
         {
           "local": "appendFileSync",
@@ -5328,13 +5330,28 @@
           "local": "requiredNetProfitUsd",
           "imported": "requiredNetProfitUsd",
           "from": "./profit-floor.js"
+        },
+        {
+          "local": "PROFIT_TRACK_PATH",
+          "imported": "PROFIT_TRACK_PATH",
+          "from": "./profit-track.js"
+        },
+        {
+          "local": "expectedNetUsdFromAttempt",
+          "imported": "expectedNetUsdFromAttempt",
+          "from": "./profit-track.js"
+        },
+        {
+          "local": "profitRowFromAttempt",
+          "imported": "profitRowFromAttempt",
+          "from": "./profit-track.js"
         }
       ],
       "functions": [
         {
           "module": "src/attempts.ts",
           "name": "buildAttemptContext",
-          "line": 89,
+          "line": 95,
           "params": [
             {
               "name": "input",
@@ -5378,7 +5395,7 @@
         {
           "module": "src/attempts.ts",
           "name": "attemptOutcome",
-          "line": 134,
+          "line": 142,
           "params": [
             {
               "name": "netUsd",
@@ -5405,7 +5422,7 @@
         {
           "module": "src/attempts.ts",
           "name": "mainnetAttemptGate",
-          "line": 212,
+          "line": 220,
           "params": [
             {
               "name": "input",
@@ -5445,7 +5462,7 @@
         {
           "module": "src/attempts.ts",
           "name": "mainnetSweepGate",
-          "line": 365,
+          "line": 373,
           "params": [
             {
               "name": "input",
@@ -5490,7 +5507,7 @@
         {
           "module": "src/attempts.ts",
           "name": "mainnetCurrentFloorGate",
-          "line": 669,
+          "line": 677,
           "params": [
             {
               "name": "input",
@@ -5558,7 +5575,7 @@
         {
           "module": "src/attempts.ts",
           "name": "writeAttempt",
-          "line": 795,
+          "line": 803,
           "params": [
             {
               "name": "input",
@@ -5581,9 +5598,11 @@
             "attemptOutcome",
             "auditEvent",
             "dirname",
+            "expectedNetUsdFromAttempt",
             "losAngelesTime",
             "mkdirSync",
             "nonEmpty",
+            "profitRowFromAttempt",
             "stringify",
             "toISOString"
           ],
@@ -8128,6 +8147,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/profit-report.ts",
             "src/attempts.ts"
           ]
         },
@@ -8851,6 +8871,7 @@
             "scripts/ops-monitor.ts",
             "scripts/serve.ts",
             "scripts/supabase-sync.ts",
+            "src/index.ts",
             "src/secrets.ts"
           ]
         },
@@ -11109,6 +11130,216 @@
           },
           "refusals": [],
           "callers": []
+        }
+      ]
+    },
+    {
+      "path": "src/env-canon.ts",
+      "sha256": "c51210f84b7e803801a5a3b68613da15b8e5f20fa7867dc16547fa829ef7bad4",
+      "lines": 142,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "isPlaceholderValue",
+          "imported": "isPlaceholderValue",
+          "from": "./secrets.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/env-canon.ts",
+          "name": "envNamesReadInSource",
+          "line": 45,
+          "params": [
+            {
+              "name": "source",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "add",
+            "has",
+            "matchAll",
+            "sort"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/env-canon-check.ts"
+          ]
+        },
+        {
+          "module": "src/env-canon.ts",
+          "name": "unknownEnvReads",
+          "line": 58,
+          "params": [
+            {
+              "name": "files",
+              "type": "readonly { file: string; text: string }[]",
+              "optional": false
+            },
+            {
+              "name": "canon",
+              "type": "EnvCanon",
+              "optional": false
+            }
+          ],
+          "returns": "{ file: string; name: string }[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "envNamesReadInSource",
+            "has",
+            "map",
+            "push"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/env-canon-check.ts"
+          ]
+        },
+        {
+          "module": "src/env-canon.ts",
+          "name": "loadEnvCanon",
+          "line": 73,
+          "params": [
+            {
+              "name": "cwd",
+              "type": "string",
+              "optional": true,
+              "default": "process.cwd()"
+            }
+          ],
+          "returns": "EnvCanon",
+          "returnKeys": [
+            "entries",
+            "version"
+          ],
+          "complete": true,
+          "calls": [
+            "add",
+            "cwd",
+            "existsSync",
+            "has",
+            "isArray",
+            "join",
+            "parse",
+            "push",
+            "readFileSync",
+            "stringify",
+            "test"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "${ENV_CANON_PATH} entry ${row.name} must say required true or false",
+            "${ENV_CANON_PATH} has a non-object entry",
+            "${ENV_CANON_PATH} has an invalid env name: ${JSON.stringify(row.name)}",
+            "${ENV_CANON_PATH} holds no entries; an empty canon proves nothing",
+            "${ENV_CANON_PATH} is missing; the environment canon is required at boot",
+            "${ENV_CANON_PATH} lists ${row.name} twice",
+            "${ENV_CANON_PATH} must be a JSON object",
+            "${ENV_CANON_PATH} version ${version}, expected 1"
+          ],
+          "callers": [
+            "scripts/env-canon-check.ts",
+            "src/index.ts"
+          ]
+        },
+        {
+          "module": "src/env-canon.ts",
+          "name": "missingRequiredEnv",
+          "line": 118,
+          "params": [
+            {
+              "name": "env",
+              "type": "Record<string, string | undefined>",
+              "optional": false
+            },
+            {
+              "name": "canon",
+              "type": "EnvCanon",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "filter",
+            "isPlaceholderValue",
+            "map",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/env-canon.ts",
+          "name": "validateBootEnv",
+          "line": 135,
+          "params": [
+            {
+              "name": "env",
+              "type": "Record<string, string | undefined>",
+              "optional": false
+            },
+            {
+              "name": "canon",
+              "type": "EnvCanon",
+              "optional": false
+            }
+          ],
+          "returns": "void",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "missingRequiredEnv"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/index.ts"
+          ]
         }
       ]
     },
@@ -13881,6 +14112,7 @@
             "scripts/make-a-trade.ts",
             "scripts/path-scan.ts",
             "scripts/pool-scan.ts",
+            "scripts/profit-report.ts",
             "scripts/records-export.ts",
             "scripts/replay.ts",
             "src/arbitrage.ts",
@@ -13897,6 +14129,7 @@
             "src/outcome-logs.ts",
             "src/policy.ts",
             "src/prepared.ts",
+            "src/profit-track.ts",
             "src/reliquidation-focus.ts",
             "src/replay.ts",
             "src/roll.ts",
@@ -16224,8 +16457,8 @@
     },
     {
       "path": "src/index.ts",
-      "sha256": "77b9a647d148304913a6b5c0b86567ca1453ff0bd2e24d1b772f96e090e76b5d",
-      "lines": 508,
+      "sha256": "376969942cb5bf4584acfab999eb0e604b52966f32a909df2671b49eb3145006",
+      "lines": 514,
       "imports": [
         {
           "local": "appendFileSync",
@@ -16276,6 +16509,21 @@
           "local": "loadConfig",
           "imported": "loadConfig",
           "from": "./config.js"
+        },
+        {
+          "local": "loadDotEnv",
+          "imported": "loadDotEnv",
+          "from": "./config.js"
+        },
+        {
+          "local": "loadEnvCanon",
+          "imported": "loadEnvCanon",
+          "from": "./env-canon.js"
+        },
+        {
+          "local": "validateBootEnv",
+          "imported": "validateBootEnv",
+          "from": "./env-canon.js"
         },
         {
           "local": "closeRpcSockets",
@@ -16809,6 +17057,7 @@
             "scripts/deploy-universal.ts",
             "scripts/deploy.ts",
             "scripts/docs-gen.ts",
+            "scripts/env-canon-check.ts",
             "scripts/executor.ts",
             "scripts/eyes-scan.ts",
             "scripts/feed.ts",
@@ -16822,6 +17071,7 @@
             "scripts/keeper-alive.ts",
             "scripts/keeper-command.ts",
             "scripts/keys-check.ts",
+            "scripts/known-errors-check.ts",
             "scripts/latency.ts",
             "scripts/ledger-open.ts",
             "scripts/ledger-verify.ts",
@@ -16839,6 +17089,8 @@
             "scripts/policy-check.ts",
             "scripts/pool-scan.ts",
             "scripts/preflight.ts",
+            "scripts/profit-report.ts",
+            "scripts/profit-track-check.ts",
             "scripts/reconcile.ts",
             "scripts/records-export.ts",
             "scripts/rehearse-first-send.ts",
@@ -16857,6 +17109,7 @@
             "scripts/solana-scan.ts",
             "scripts/spec-check.ts",
             "scripts/status.ts",
+            "scripts/strict-standard-check.ts",
             "scripts/supabase-sync.ts",
             "scripts/sweep.ts",
             "scripts/telemetry.ts",
@@ -16891,6 +17144,7 @@
             "src/debt-loop.ts",
             "src/deploy-gate.ts",
             "src/direction.ts",
+            "src/env-canon.ts",
             "src/execute.ts",
             "src/executor.ts",
             "src/fatal.ts",
@@ -28510,6 +28764,283 @@
       ]
     },
     {
+      "path": "src/profit-track.ts",
+      "sha256": "aa4cce61eb8b8422e10065f58e08b9faff2c518f60a9d8c93964e7100a0a610c",
+      "lines": 230,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/profit-track.ts",
+          "name": "expectedNetUsdFromAttempt",
+          "line": 60,
+          "params": [
+            {
+              "name": "attempt",
+              "type": "ExpectedNetSource",
+              "optional": false
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "Number",
+            "finite",
+            "isFinite",
+            "round6"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/attempts.ts"
+          ]
+        },
+        {
+          "module": "src/profit-track.ts",
+          "name": "profitRowFromAttempt",
+          "line": 71,
+          "params": [
+            {
+              "name": "attempt",
+              "type": "AttemptProfitSource",
+              "optional": false
+            }
+          ],
+          "returns": "ProfitLedgerRow",
+          "returnKeys": [
+            "actualNetUsd",
+            "chain",
+            "expectedNetUsd",
+            "feesUsd",
+            "gasUsd",
+            "id",
+            "outcome",
+            "ptTime",
+            "route",
+            "size"
+          ],
+          "complete": true,
+          "calls": [
+            "expectedNetUsdFromAttempt",
+            "round6"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/profit-report.ts",
+            "src/attempts.ts"
+          ]
+        },
+        {
+          "module": "src/profit-track.ts",
+          "name": "profitRowProblems",
+          "line": 88,
+          "params": [
+            {
+              "name": "row",
+              "type": "Partial<ProfitLedgerRow>",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "fail",
+            "finite",
+            "isInteger",
+            "push",
+            "test",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/profit-track-check.ts"
+          ]
+        },
+        {
+          "module": "src/profit-track.ts",
+          "name": "attemptRowProblems",
+          "line": 111,
+          "params": [
+            {
+              "name": "row",
+              "type": "Partial<AttemptProfitSource> & { recordedAtLosAngeles?: string; quoteTimeLosAngeles?: string; outcome?: string }",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "fail",
+            "finite",
+            "isInteger",
+            "push",
+            "test",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/profit-track-check.ts"
+          ]
+        },
+        {
+          "module": "src/profit-track.ts",
+          "name": "failedAttemptHasAudit",
+          "line": 148,
+          "params": [
+            {
+              "name": "attempt",
+              "type": "{ id: string; actualNetUsd: number }",
+              "optional": false
+            },
+            {
+              "name": "auditEvents",
+              "type": "readonly AuditEventRow[]",
+              "optional": false
+            }
+          ],
+          "returns": "boolean",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "some",
+            "text",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/profit-track-check.ts"
+          ]
+        },
+        {
+          "module": "src/profit-track.ts",
+          "name": "summarizeProfit",
+          "line": 174,
+          "params": [
+            {
+              "name": "rows",
+              "type": "readonly ProfitLedgerRow[]",
+              "optional": false
+            }
+          ],
+          "returns": "ProfitSummary",
+          "returnKeys": [
+            "attempts",
+            "breakEven",
+            "breakEvenUsd",
+            "losses",
+            "netUsd",
+            "wins"
+          ],
+          "complete": true,
+          "calls": [
+            "abs",
+            "round6"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/profit-report.ts"
+          ]
+        },
+        {
+          "module": "src/profit-track.ts",
+          "name": "parseJsonLines",
+          "line": 195,
+          "params": [
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "{ rows: Record<string, unknown>[]; badLines: number[] }",
+          "returnKeys": [
+            "badLines",
+            "rows"
+          ],
+          "complete": true,
+          "calls": [
+            "isArray",
+            "parse",
+            "push",
+            "split",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/profit-report.ts",
+            "scripts/profit-track-check.ts"
+          ]
+        },
+        {
+          "module": "src/profit-track.ts",
+          "name": "rowsSinceConsolidation",
+          "line": 221,
+          "params": [
+            {
+              "name": "rawLines",
+              "type": "readonly Record<string, unknown>[]",
+              "optional": false
+            }
+          ],
+          "returns": "ProfitLedgerRow[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "filter",
+            "forEach",
+            "slice"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/profit-report.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/push-lane.ts",
       "sha256": "6b1be4bb9ddf0fe1c41a2f864037f5af0c6e4b1c7306d2842db4deba225b1669",
       "lines": 233,
@@ -32845,6 +33376,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/env-canon-check.ts",
             "scripts/secrets.ts"
           ]
         },
@@ -32872,7 +33404,8 @@
           },
           "refusals": [],
           "callers": [
-            "src/config.ts"
+            "src/config.ts",
+            "src/env-canon.ts"
           ]
         },
         {
@@ -35201,9 +35734,11 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/env-canon-check.ts",
             "scripts/loops-check.ts",
             "scripts/spec-check.ts",
             "scripts/verify-contract.ts",
+            "src/env-canon.ts",
             "src/loop.ts",
             "src/secrets.ts"
           ]
@@ -41237,6 +41772,64 @@
       "functions": []
     },
     {
+      "path": "scripts/env-canon-check.ts",
+      "sha256": "303ce2a7ca5d9ee5b6a3488a6e085b5c83ceeaa7f9cee326af5e7575788c9de7",
+      "lines": 88,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readdirSync",
+          "imported": "readdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "resolve",
+          "imported": "resolve",
+          "from": "node:path"
+        },
+        {
+          "local": "documentedKeys",
+          "imported": "documentedKeys",
+          "from": "../src/secrets.js"
+        },
+        {
+          "local": "envNamesReadInSource",
+          "imported": "envNamesReadInSource",
+          "from": "../src/env-canon.js"
+        },
+        {
+          "local": "loadEnvCanon",
+          "imported": "loadEnvCanon",
+          "from": "../src/env-canon.js"
+        },
+        {
+          "local": "unknownEnvReads",
+          "imported": "unknownEnvReads",
+          "from": "../src/env-canon.js"
+        },
+        {
+          "local": "ENV_CANON_PATH",
+          "imported": "ENV_CANON_PATH",
+          "from": "../src/env-canon.js"
+        }
+      ],
+      "functions": []
+    },
+    {
       "path": "scripts/executor.ts",
       "sha256": "3cf3457bc989aad799b71d6b345f79ef2c1b2511d2dc589aeca8424e57d5e716",
       "lines": 170,
@@ -42993,6 +43586,192 @@
         }
       ],
       "functions": []
+    },
+    {
+      "path": "scripts/known-errors-check.ts",
+      "sha256": "b57b2b27cc157c2cf7c370650ce01fa0408945a85e13cf779fddc01cef9e97ae",
+      "lines": 183,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "resolve",
+          "imported": "resolve",
+          "from": "node:path"
+        }
+      ],
+      "functions": [
+        {
+          "module": "scripts/known-errors-check.ts",
+          "name": "tableRows",
+          "line": 41,
+          "params": [
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "string[][]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "cellsOf",
+            "every",
+            "push",
+            "split",
+            "test"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/ops-monitor.ts",
+            "src/price-shock.ts"
+          ]
+        },
+        {
+          "module": "scripts/known-errors-check.ts",
+          "name": "proofRows",
+          "line": 58,
+          "params": [
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "string[][]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "tableRows"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "scripts/known-errors-check.ts",
+          "name": "parseLedger",
+          "line": 63,
+          "params": [
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "KnownErrorRow[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "indexOf",
+            "push",
+            "replace",
+            "slice",
+            "tableRows",
+            "test",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "scripts/known-errors-check.ts",
+          "name": "hasTestTitle",
+          "line": 86,
+          "params": [
+            {
+              "name": "source",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "boolean",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "includes",
+            "replace"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "scripts/known-errors-check.ts",
+          "name": "validateKnownErrors",
+          "line": 97,
+          "params": [
+            {
+              "name": "input",
+              "type": "ValidationInput",
+              "optional": false
+            }
+          ],
+          "returns": "{ problems: string[]; orphans: string[] }",
+          "returnKeys": [
+            "orphans",
+            "problems"
+          ],
+          "complete": true,
+          "calls": [
+            "Number",
+            "String",
+            "add",
+            "exec",
+            "fail",
+            "has",
+            "hasTestTitle",
+            "isInteger",
+            "push",
+            "readFile",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        }
+      ]
     },
     {
       "path": "scripts/latency.ts",
@@ -45021,6 +45800,117 @@
           "local": "SelectedAccount",
           "imported": "SelectedAccount",
           "from": "../src/price-shock.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/profit-report.ts",
+      "sha256": "1376936c543d259cbdf292ef2ea33d05f4f2b42a1444d77775a1b51418ea6e8d",
+      "lines": 109,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "resolve",
+          "imported": "resolve",
+          "from": "node:path"
+        },
+        {
+          "local": "losAngelesTime",
+          "imported": "losAngelesTime",
+          "from": "../src/clock.js"
+        },
+        {
+          "local": "parseJsonLines",
+          "imported": "parseJsonLines",
+          "from": "../src/profit-track.js"
+        },
+        {
+          "local": "profitRowFromAttempt",
+          "imported": "profitRowFromAttempt",
+          "from": "../src/profit-track.js"
+        },
+        {
+          "local": "rowsSinceConsolidation",
+          "imported": "rowsSinceConsolidation",
+          "from": "../src/profit-track.js"
+        },
+        {
+          "local": "summarizeProfit",
+          "imported": "summarizeProfit",
+          "from": "../src/profit-track.js"
+        },
+        {
+          "local": "AttemptProfitSource",
+          "imported": "AttemptProfitSource",
+          "from": "../src/profit-track.js"
+        },
+        {
+          "local": "ProfitLedgerRow",
+          "imported": "ProfitLedgerRow",
+          "from": "../src/profit-track.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/profit-track-check.ts",
+      "sha256": "6c4ca2f7db07f9d8abd2768af00580bd2a0d5a054508bf6824aaeae0365567d9",
+      "lines": 93,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "resolve",
+          "imported": "resolve",
+          "from": "node:path"
+        },
+        {
+          "local": "attemptRowProblems",
+          "imported": "attemptRowProblems",
+          "from": "../src/profit-track.js"
+        },
+        {
+          "local": "failedAttemptHasAudit",
+          "imported": "failedAttemptHasAudit",
+          "from": "../src/profit-track.js"
+        },
+        {
+          "local": "parseJsonLines",
+          "imported": "parseJsonLines",
+          "from": "../src/profit-track.js"
+        },
+        {
+          "local": "profitRowProblems",
+          "imported": "profitRowProblems",
+          "from": "../src/profit-track.js"
+        },
+        {
+          "local": "AuditEventRow",
+          "imported": "AuditEventRow",
+          "from": "../src/profit-track.js"
+        },
+        {
+          "local": "ProfitLedgerRow",
+          "imported": "ProfitLedgerRow",
+          "from": "../src/profit-track.js"
         }
       ],
       "functions": []
@@ -47075,6 +47965,34 @@
           "local": "secretLayer",
           "imported": "secretLayer",
           "from": "../src/secrets.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/strict-standard-check.ts",
+      "sha256": "7c2c5d48ae16e6f8f80df57c231eece779f7ce670cdf16b247bf10089e0a31df",
+      "lines": 101,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "resolve",
+          "imported": "resolve",
+          "from": "node:path"
         }
       ],
       "functions": []

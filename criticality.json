@@ -432,8 +432,8 @@
       "kind": "data",
       "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,744 tests in 245 files, the true registered count that equals a real npm test pass count); m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2744,
-        "unit_files": 245
+        "unit_tests": 2758,
+        "unit_files": 246
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -5893,6 +5893,109 @@
       "tier": 4,
       "kind": "doc",
       "role": "m335 audit record: integrated read-only money capabilities in expected payout order (liquidation scoring, oracle flags with directory heartbeats, price feeds from working APIs, replay and arbitrage routing, alerting), every OPEN item with exact step and cost, live read-only CLI output, red then green proofs with exit codes, checks and what needs Chenzo."
+    },
+    {
+      "path": "data/env-canon.json",
+      "tier": 2,
+      "kind": "data",
+      "role": "m339 env canon: 206 env names (139 documented settings, 67 runtime names), each marked required or optional; 9 required names must be present and non-empty at boot.",
+      "harm": "A missing required name silently defaulting to a value or zero hides a misconfigured keeper; an uncatalogued env name read is an unknown setting.",
+      "tested": "tests/m339-strict-standard.test.ts and scripts/env-canon-check.ts.",
+      "gaps": "Required marks cover the 9 money and mode settings; other documented settings keep their existing defaults and are optional in the canon."
+    },
+    {
+      "path": "src/env-canon.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "m339 environment canon loader, source scanner and boot validator: validateBootEnv names every missing, empty or placeholder required env name; envNamesReadInSource and unknownEnvReads find unknown env names read by src/ and scripts/.",
+      "harm": "A boot that continues with a missing required name uses a silent default or zero; an unknown name read means a setting is never loaded.",
+      "tested": "tests/m339-strict-standard.test.ts: required missing/empty/placeholder fail with the name, boot validates before loadConfig, unknown reads are reported.",
+      "gaps": "Validation runs at keeper boot in src/index.ts; other scripts keep their own loaders."
+    },
+    {
+      "path": "src/profit-track.ts",
+      "tier": 1,
+      "kind": "code",
+      "pure": true,
+      "role": "m339 profit tracking: one ledger row per attempt (chain, route, size, expected net, fees, gas, actual net, outcome, PT time), row completeness checks, failed-attempt audit lookup and the attempts/wins/losses/net/break-even summary since consolidation.",
+      "harm": "An incomplete row or a loss with no audit hides why money was lost and lets the same fault repeat; a wrong break-even hides a losing run.",
+      "tested": "tests/m339-strict-standard.test.ts: row fields, incomplete rows, failed attempt with and without audit, summary and consolidation rows.",
+      "gaps": "Break-even is the amount still needed to reach zero since the last consolidation marker in the profit ledger."
+    },
+    {
+      "path": "scripts/env-canon-check.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "m339 check:env-canon: fails when .env.example documents a name not in the canon, a setting entry is neither in .env.example nor docs/KEYS.md, a runtime entry is unread, or src/ or scripts/ reads an unknown env name; prints counts.",
+      "harm": "A gate that misses an unknown env read lets a setting under the wrong name stay silently unused.",
+      "tested": "tests/m339-strict-standard.test.ts spawns it; red proof in docs/audit/m339-strict-standard-2026-12-24.md.",
+      "gaps": "Scans src/ and scripts/ only; cloud-brain keeps its own env handling."
+    },
+    {
+      "path": "scripts/known-errors-check.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "m339 check:known-errors: parses docs/KNOWN-ERRORS.md and docs/TEST-RED-PROOFS.md; fails on an orphan ledger row (test file or title missing), a proof row with no ledger row, or a bad source row; prints row count and orphans.",
+      "harm": "A fault ledger that drifts from the tests stops guarding the faults that already happened once.",
+      "tested": "tests/m339-strict-standard.test.ts: validator canaries for orphan and uncovered rows, and the CLI.",
+      "gaps": "The fix commit is recorded when TEST-RED-PROOFS names one; older rows say not recorded."
+    },
+    {
+      "path": "scripts/profit-track-check.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "m339 check:profit-track: fails when an attempt row or profit row is incomplete or a failed attempt (actual net zero or below) has no audit line with a cause and change; a missing ledger is zero rows, not a failed read.",
+      "harm": "An incomplete ledger or an unaudited loss is how the same losing attempt repeats.",
+      "tested": "tests/m339-strict-standard.test.ts spawns it on a fixture with and without the audit line and with an incomplete row.",
+      "gaps": "Reads state files at run time; no live attempt has been recorded in this workspace."
+    },
+    {
+      "path": "scripts/profit-report.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "m339 profit:report: read-only report of attempts, wins, losses, net USD and break-even since consolidation from the profit ledger or attempts ledger, with PT read time and --json.",
+      "harm": "A profit report that treats a missing ledger as failure or hides the break-even misleads the operator.",
+      "tested": "tests/m339-strict-standard.test.ts runs it on a fixture with a consolidation marker and on a missing ledger.",
+      "gaps": "Reads local ledgers only; no Supabase read."
+    },
+    {
+      "path": "scripts/strict-standard-check.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "m339 check:strict-standard: fails when AGENTS.md or docs/STRICT-STANDARD.md drifts, verify:strict misses or reorders a step, the four checks leave verify, or docs/KNOWN-ERRORS.md has no rows.",
+      "harm": "The one strict command or its documentation can silently lose a step.",
+      "tested": "tests/m339-strict-standard.test.ts spawns it green on the repo and red on a broken fixture.",
+      "gaps": "Checks the wiring and the docs, not the runtime behaviour of each step."
+    },
+    {
+      "path": "tests/m339-strict-standard.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "m339 tests: env canon boot validation and unknown reads, known-error ledger coverage and canaries, profit row fields, failed-attempt audit rule, report output, and the verify:strict command order.",
+      "pins": [
+        "src/env-canon.ts",
+        "src/profit-track.ts",
+        "scripts/known-errors-check.ts"
+      ]
+    },
+    {
+      "path": "docs/KNOWN-ERRORS.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "m339 known-error ledger: one row per past fault in TEST-RED-PROOFS with fault, fix commit, guarding test and source row.",
+      "gaps": "Older proof rows that name no commit say not recorded in TEST-RED-PROOFS row N."
+    },
+    {
+      "path": "docs/STRICT-STANDARD.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "m339 strict standard in long form: env canon at boot, known-error ledger, profit tracking with loss audit, and the one verify:strict command."
+    },
+    {
+      "path": "docs/audit/m339-strict-standard-2026-12-24.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "m339 audit record: env canon boot validation, known-error ledger, profit tracking and verify:strict, with red then green proofs, exit codes, checks and what needs Chenzo."
     }
   ]
 }

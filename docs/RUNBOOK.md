@@ -731,6 +731,10 @@ one — the loop only guarantees it is written down where the next session looks
 
 `npm run discover:venues` runs the read-only m346 venue and flash-lender matrix: at one pinned block per EVM chain (and one Solana slot) it reads contract code and live fees or caps for all 18 flash-lender families, reads router, factory and pool code for every venue on Ethereum, Base, Arbitrum One and Solana, builds the venue x lender reachability grid, and quotes two venues per top pair at 1 WETH (1 SOL on Solana) and $10,000. It uses the fastest healthy host per chain from m345, paces every host, backs off on the first limit answer, prints no key, signs and sends nothing, and writes `data/discovery/venue-lender-matrix-2026-12-23.json`. The three tables per chain, the measured gaps with gross gap bps, both venue fees, lender fee, network fee, priority fee, net bps and dollars, and the FAILED rows with reason and fix are in [docs/research/venue-lender-matrix-2026-12-23.md](research/venue-lender-matrix-2026-12-23.md); `tests/venue-lender-matrix.test.ts` fails if a chain, lender or venue loses its evidence or if a fee drifts from its cited source.
 
+## Strict standard (m339)
+
+`npm run verify:strict` is the one strict command: it runs `npm run lint`, `npm run typecheck`, `npm run check:env-canon`, `npm run check:known-errors`, `npm run check:profit-track`, `npm test`, `npm run verify`, `npm run check:stats`, `npm run check:docs` and `npm run check:strict-standard`, in that order, and stops on the first regression. `data/env-canon.json` is the env canon: every name is required or optional, a missing or empty required name stops the boot with its name, and `npm run check:env-canon` fails on an unknown env name read. `docs/KNOWN-ERRORS.md` is the known-error ledger: one row per past fault with its fix commit and guarding test; `npm run check:known-errors` fails on an orphan row or a new fault with no ledger row. `npm run check:profit-track` fails when an attempt row or profit row is incomplete or a failed attempt has no audit line. `npm run profit:report` prints attempts, wins, losses, net and break-even since consolidation. `npm run check:strict-standard` fails when the standard, the root `AGENTS.md` or the `verify:strict` order drifts. The long form is [docs/STRICT-STANDARD.md](STRICT-STANDARD.md).
+
 ## npm script names
 
 The docs gate requires every `package.json` script name to appear in this runbook:
@@ -738,6 +742,7 @@ The docs gate requires every `package.json` script name to appear in this runboo
 `activate`, `allow:paths`, `analyze:live`, `api:routes`, `bid`, `check:agent-rules`, `check:api-routes`, `check:caps`,
 `check:config`, `check:constants`, `check:contract-address`, `check:contracts`, `check:model-fallback`,
 `check:commands`, `check:controls`, `check:docs`, `check:error-ladders`, `check:fleet`, `check:index`, `check:liquidation`, `check:rule-tests`, `check:secrets`, `check:status`,
+`check:env-canon`, `check:known-errors`, `check:profit-track`, `check:strict-standard`, `profit:report`, `verify:strict`,
 `check:spec`, `check:stats`, `check:strict`, `check:workflows`, `competition:mainnet`, `compile:contract`,
 `controls:sync`, `criticality:sync`, `device:report`, `discover:venues`, `docs:gen`, `env:init`, `executor`, `feed`,
 `fork:mainnet`, `guide`, `headstart:go`, `integrity:sync`, `keeper:alive`, `keeper:command`, `layout:sync`,

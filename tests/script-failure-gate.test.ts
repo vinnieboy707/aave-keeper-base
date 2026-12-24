@@ -64,6 +64,11 @@ const SAFE_SCRIPTS: ReadonlyArray<readonly [string, readonly string[]]> = [
   ['canon-check.mjs', []],
   ['money-plan-check.mjs', []],
   ['webhook-routing-check.mjs', []],
+  ['env-canon-check.ts', []],
+  ['known-errors-check.ts', []],
+  ['profit-track-check.ts', []],
+  ['strict-standard-check.ts', []],
+  ['profit-report.ts', []],
 ];
 
 /** Every other script in scripts/, with the reason it is not run in a test. */

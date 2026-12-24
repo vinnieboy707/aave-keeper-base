@@ -6,7 +6,8 @@ import type { Address } from 'viem';
 import { flashLiquidatorAbi, poolAbi } from './abi.js';
 import { alertConfigFromEnv, sendAlert } from './alerts.js';
 import { chainEntry, ETHEREUM_CHAIN_ID, operatorRefusal } from './chains.js';
-import { loadConfig } from './config.js';
+import { loadConfig, loadDotEnv } from './config.js';
+import { loadEnvCanon, validateBootEnv } from './env-canon.js';
 import { closeRpcSockets, createClient, createWallet, prewarmRpcSocket } from './chain.js';
 import { fundingMode } from './execute.js';
 import { describeFatal, handleFatal, installFatalHandlers, type FatalSink } from './fatal.js';
@@ -77,6 +78,11 @@ async function main(): Promise<void> {
     return;
   }
 
+  // m339: every required env name must be present and non-empty before the
+  // keeper reads any setting. A missing required name stops the boot with its
+  // name, never a silent default and never a zero.
+  loadDotEnv();
+  validateBootEnv(process.env, loadEnvCanon());
   const cfg = loadConfig();
   if (argv.has('--live')) cfg.dryRun = false;
   setDebug(cfg.debug || argv.has('--verbose'));

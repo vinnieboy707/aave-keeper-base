@@ -1,0 +1,1036 @@
+{
+  "version": 1,
+  "source": ".env.example plus env names read by src/ and scripts/",
+  "entries": [
+    {
+      "name": "ACTIONLINT_BIN",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "AGENT_BOARDS_FILE",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "AI_API_KEY",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "AI_BASE_URL",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "AI_MODEL",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "ALERT_NTFY_TOPIC",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "ALERT_NTFY_URL",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "ALERT_WEBHOOK_URL",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "ARBITRUM_RPC_URL",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "ARB_ONE_RPC",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "ARB_ONE_WSS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "ARMED_SENDS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "ARM_HEALTH_FACTOR",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "ARM_TTL_MS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "ATTEMPTS_LOG",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "AUDIT_LOG",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "AUTO_MAX_TRADE_USD",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "BASE_RPC_URL",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "BASE_WS_RPC_URL",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "BASE_WS_URL",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "BRAIN_HEARTBEAT_MS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "BRAIN_TOKEN",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "BRAIN_URL",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "BUCKETS_SCAN_LIMIT",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "CHAIN_ID",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "CLOSE_FACTOR_BPS",
+      "required": true,
+      "kind": "setting"
+    },
+    {
+      "name": "CLOUDFLARE_ACCESS_KEY_ID",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "CLOUDFLARE_ACCOUNT_ID",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "CLOUDFLARE_ACC_ID",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "CLOUDFLARE_API_TOKEN",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "CLOUDFLARE_S3_API_ENDPOINT",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "CLOUDFLARE_SECRET_ACCESS_KEY",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "COINMARKETCAP_API_KEY",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "CONCURRENCY",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "CRYPTOCOMPARE_API_KEY",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DASH_ALLOW_PUBLIC",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DASH_HOST",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DASH_PORT",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DASH_TOKEN",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DATABASE_SSL",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DATABASE_STATEMENT_TIMEOUT_MS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DATABASE_URL",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DEBT_LOOP_FILE",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "DEBUG",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DECISION_LOG_REPEAT_MS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DEPLOYER_ADDRESS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DEPLOY_GATE_STAGE_FILE",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "DEPLOY_GATE_STAGE_JSON",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "DEPLOY_KEY",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DEPLOY_KEYSTORE_FILE",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DEPLOY_KEYSTORE_PASSWORD",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DEPLOY_KEYSTORE_PASSWORD_FILE",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DEPTH_SHARE_BPS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DIRECTION_STATE_FILE",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "DRY_RUN",
+      "required": true,
+      "kind": "setting"
+    },
+    {
+      "name": "ERROR_LADDER_RECORDS",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "ETHEREUM_RPC_URL",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "ETHERSCAN_API_KEY",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "EXECUTOR_WEBHOOK_TOKEN",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "EXECUTOR_WEBHOOK_URL",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "FLASH_LIQUIDATOR",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "FLASH_UNIVERSE_FILE",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "FLEET_STATE_FILE",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "FORCE_COLOR",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "FORGE_BIN",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "FORK_RPC_URL",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "GAS_LIMIT",
+      "required": true,
+      "kind": "setting"
+    },
+    {
+      "name": "GEMINI_API_KEY",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "GROQ_API_KEY",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "HEADSTART_CHUNK_MINUTES",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "HOME",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "HOT_HEALTH_FACTOR",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "HOT_MAX",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "HUB_DEVICE_KEY_FILE",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "HUB_HEARTBEAT_MS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "HUB_INGEST_URL",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "HUB_INSTRUCTIONS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "HUB_POLL_MS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "HUB_TIMEOUT_MS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "KEEPER_HEARTBEAT_FILE",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "KEEPER_LOCK_FILE",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "KEEPER_PID_FILE",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "KEEPER_UNIT",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "KEEPER_WEBHOOK_DEDUPE_MS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "KEEPER_WEBHOOK_MAX_PER_HOUR",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "KEEPER_WEBHOOK_TIMEOUT_MS",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "KEEPER_WEBHOOK_TOKEN",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "KEEPER_WEBHOOK_URL",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "KEYSTORE_FILE",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "KEYSTORE_PASSWORD",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "KEYSTORE_PASSWORD_FILE",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "KILL_SWITCH_FILE",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "LIVE",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "LOGNAME",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "MAINNET_FORK_BLOCK",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "MAINNET_FORK_PORT",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "MAINNET_FORK_RPC_URL",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "MAX_BORROWERS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "MAX_DAILY_GAS_USD",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "MAX_DAILY_REPAY_USD",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "MAX_DEBT_TO_COVER_USD",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "MIN_PROFIT_OVER_GAS_USD",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "MIN_SIGNER_ETH",
+      "required": true,
+      "kind": "setting"
+    },
+    {
+      "name": "NEXT_PUBLIC_SUPABASE_URL",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "NODECLOUD_KEYS_API",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "NODECLOUD_STAT_API",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "NODECORE_API",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "NO_COLOR",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "ONEINCH_API",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "OPENROUTER_API_KEY",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "OPERATOR_ADDRESS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "OPERATOR_PRIVATE_KEY",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "ORACLE_MOVE_BPS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "ORACLE_POLL_MS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "OWNER_ADDRESS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "OWNER_GAS_CEILING_USD",
+      "required": true,
+      "kind": "setting"
+    },
+    {
+      "name": "OWNER_KEY",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "OWNER_KEYSTORE_FILE",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "OWNER_KEYSTORE_PASSWORD",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "OWNER_KEYSTORE_PASSWORD_FILE",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "OWNER_PRIVATE_KEY",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "OWNER_WALLET",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "PATH_SCAN_DEBUG",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "PM2_APP_NAME",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "POLICY_FILE",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "POLICY_STATE_FILE",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "POLL_MS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "PREFIX",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "PRIORITY_FEE_GWEI",
+      "required": true,
+      "kind": "setting"
+    },
+    {
+      "name": "PRIVATE_KEY",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "PROFIT_FLOOR_BPS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "REFRESH_MS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "RELAY_KEEPER_TOKEN",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "RENDER_API_KEY",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "REPAIR_ALERT_COOLDOWN_MS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "REPAIR_ALERT_FAILURES",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "REPAIR_ENABLED",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "REPAIR_LOG_CAP_BYTES",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "REPAIR_LOG_COOLDOWN_MS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "REPAIR_LOG_KEEP_BYTES",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "REPAIR_OFF",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "REPAIR_RESTART_AFTER_MS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "REPAIR_RESTART_COOLDOWN_MS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "REPAIR_RESTART_QUIET_MS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "REPAIR_RPC_COOLDOWN_MS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "REPAIR_RPC_FAILURES",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "REPAIR_SWAP_COOLDOWN_MS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "REPAIR_SWAP_FAILURES",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "REPAIR_SWAP_WINDOW_MS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "RESET_KEYS",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "ROLL_STATE_FILE",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "RPC_URL",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "SANCTIONS_FILE",
+      "required": true,
+      "kind": "setting"
+    },
+    {
+      "name": "SCAN_BLOCKS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "SERVICE_ROLE_KEY",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "SHELL",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "SIGNER_ADDRESS",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "SLIPPAGE_BPS",
+      "required": true,
+      "kind": "setting"
+    },
+    {
+      "name": "SOLOMON_SINCE",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "SOL_RPC",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "SOL_WSS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "SUPABASE_ACCESS_TOKEN",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "SUPABASE_KEEPER_SCHEMA",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "SUPABASE_KEY",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "SUPABASE_MANAGEMENT_URL",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "SUPABASE_SECRET_KEY",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "SUPABASE_SERVICE_KEY",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "SUPABASE_SERVICE_ROLE_KEY",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "SUPABASE_URL",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "SWAP_FACTORY",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "SWAP_FEE_TIERS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "SWAP_PAUSE_FILE",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "SWAP_ROUTER",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "SWEEP_KEEP_ETH",
+      "required": true,
+      "kind": "setting"
+    },
+    {
+      "name": "SWEEP_MS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "SWEEP_TO",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "TELEGRAM_BOT_TOKEN",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "TELEGRAM_CHAT_ID",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "TERM",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "TERMUX_VERSION",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "TERM_PROGRAM",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "TRIGGER_MULTICALL",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "TRIGGER_ORACLE",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "TRIGGER_RIVAL",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "TRIGGER_SOCKET",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "TUNING_FILE",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "UNISWAP_API_KEY",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "UNIVERSAL_ALLOWED_SELECTOR",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "UNIVERSAL_ALLOWED_TARGET",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "UNIVERSAL_EXECUTOR_ADDRESS",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "UNIVERSAL_LENDER",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "UNIVERSAL_LENDER_FEE_BPS",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "UNIVERSAL_MAX_LOAN_ASSET",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "UNIVERSAL_MAX_LOAN_CAP",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "UNIVERSAL_PROVIDER",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "USER",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "VERIFY_API_URL",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "WATCH_CHECK_FILE",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "WATCH_NEAR_WEBHOOK_DEDUPE_MS",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "WATCH_NEAR_WEBHOOK_MAX_PER_HOUR",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "WATCH_NEAR_WEBHOOK_TIMEOUT_MS",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "WEETH_DEEPER_POOL",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "WETH",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "WS_RPC_URL",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "XDG_CONFIG_HOME",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "XDG_CURRENT_DESKTOP",
+      "required": false,
+      "kind": "runtime"
+    }
+  ]
+}

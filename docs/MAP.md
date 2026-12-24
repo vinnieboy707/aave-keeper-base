@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 242 |
-| Exported functions | 909 |
-| Calls mapped | 4192 |
-| Tested by a call | 908 |
+| Modules | 249 |
+| Exported functions | 927 |
+| Calls mapped | 4277 |
+| Tested by a call | 926 |
 | Untested | 1 |
 
 ## What the map records
@@ -349,7 +349,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `buildAttemptContext` | 89 | `input: {
+| `buildAttemptContext` | 95 | `input: {
   path: AttemptPath;
   chain: number;
   block: number;
@@ -366,11 +366,11 @@
   flashFeeBps?: number;
   swapFeeBps?: number;
 }` | AttemptContext (partial) · keys: `block`, `chain`, `entryAmount`, `exitAmount`, `flashFeeUsd`, `gasUsd`, `l1FeeUsd`, `path`, `priceImpactBps`, `quoteTime`, `route`, `size`, `swapFeeUsd` | none | `round`, `toFixed`, `toString` | yes |
-| `attemptOutcome` | 134 | `netUsd: number` | AttemptOutcome (partial) | none | `isFinite` | yes |
-| `mainnetAttemptGate` | 212 | `input: MainnetAttemptInput` | MainnetAttemptDecision · keys: `costsUsd`, `decision`, `edgeBps`, `gasGwei`, `guard`, `netUsd`, `netValueUsd`, `pass`, `quoteOutShortfallUsd`, `reasons`, `sizeUsd`, `sourceReportedNetUsd` | none | `isFinite`, `push`, `toFixed` | yes |
-| `mainnetSweepGate` | 365 | `input: MainnetSweepInput` | MainnetSweepDecision (partial) · keys: `allowlistBlocked`, `capBlocksPassingQuote`, `decision`, `expectedBonusAfterProtocolUsd`, `feeTierPenaltyBps`, `floorGapBps`, `floorSizeUsd`, `guard`, `maxGasGweiForFloor`, `overCapByUsd`, `pass`, `preFixedEdgeBps`, `protocolFeeBonusMatches`, `reasons`, `sizeBelowFloorSize` | none | `abs`, `mainnetAttemptGate`, `max`, `push`, `toFixed` | yes |
-| `mainnetCurrentFloorGate` | 669 | `input: MainnetCurrentFloorInput` | MainnetCurrentFloorDecision · keys: `allowlistBlocked`, `capOk`, `costsUsd`, `decision`, `edgeBps`, `feeTierPenaltyBps`, `fixedCostsUsd`, `floorBreakEvenSizeUsd`, `floorOk`, `floorReason`, `floorRule`, `floorUsd`, `gasCapBlocks`, `gasCapOk`, `gasGwei`, `grossProfitUsd`, `guard`, `lossShareOfFixedAndSlippage`, `lossUsd`, `maxGasGweiForFloor`, `minProfitOverGasUsd`, `netBps`, `netUsd`, `netValueUsd`, `overCapByUsd`, `pass`, `profitBeforeGasUsd`, `protocolFeeBonusMatches`, `quoteOutShortfallUsd`, `reasons`, `requiredNetUsd`, `sizeBelowFloorSize`, `sizeOverCapBlocks`, `sizeUsd`, `sourceReportedNetUsd`, `variableCostsUsd` | none | `abs`, `isFinite`, `max`, `profitFloorVerdict`, `push`, `requiredNetProfitUsd`, `toFixed` | yes |
-| `writeAttempt` | 795 | `input: AttemptInput`, `options: WriteAttemptOptions` (optional) | AttemptRecord (partial) | none | `appendAudit`, `appendFileSync`, `attemptOutcome`, `auditEvent`, `dirname`, `losAngelesTime`, `mkdirSync`, `nonEmpty`, `stringify`, `toISOString` | yes |
+| `attemptOutcome` | 142 | `netUsd: number` | AttemptOutcome (partial) | none | `isFinite` | yes |
+| `mainnetAttemptGate` | 220 | `input: MainnetAttemptInput` | MainnetAttemptDecision · keys: `costsUsd`, `decision`, `edgeBps`, `gasGwei`, `guard`, `netUsd`, `netValueUsd`, `pass`, `quoteOutShortfallUsd`, `reasons`, `sizeUsd`, `sourceReportedNetUsd` | none | `isFinite`, `push`, `toFixed` | yes |
+| `mainnetSweepGate` | 373 | `input: MainnetSweepInput` | MainnetSweepDecision (partial) · keys: `allowlistBlocked`, `capBlocksPassingQuote`, `decision`, `expectedBonusAfterProtocolUsd`, `feeTierPenaltyBps`, `floorGapBps`, `floorSizeUsd`, `guard`, `maxGasGweiForFloor`, `overCapByUsd`, `pass`, `preFixedEdgeBps`, `protocolFeeBonusMatches`, `reasons`, `sizeBelowFloorSize` | none | `abs`, `mainnetAttemptGate`, `max`, `push`, `toFixed` | yes |
+| `mainnetCurrentFloorGate` | 677 | `input: MainnetCurrentFloorInput` | MainnetCurrentFloorDecision · keys: `allowlistBlocked`, `capOk`, `costsUsd`, `decision`, `edgeBps`, `feeTierPenaltyBps`, `fixedCostsUsd`, `floorBreakEvenSizeUsd`, `floorOk`, `floorReason`, `floorRule`, `floorUsd`, `gasCapBlocks`, `gasCapOk`, `gasGwei`, `grossProfitUsd`, `guard`, `lossShareOfFixedAndSlippage`, `lossUsd`, `maxGasGweiForFloor`, `minProfitOverGasUsd`, `netBps`, `netUsd`, `netValueUsd`, `overCapByUsd`, `pass`, `profitBeforeGasUsd`, `protocolFeeBonusMatches`, `quoteOutShortfallUsd`, `reasons`, `requiredNetUsd`, `sizeBelowFloorSize`, `sizeOverCapBlocks`, `sizeUsd`, `sourceReportedNetUsd`, `variableCostsUsd` | none | `abs`, `isFinite`, `max`, `profitFloorVerdict`, `push`, `requiredNetProfitUsd`, `toFixed` | yes |
+| `writeAttempt` | 803 | `input: AttemptInput`, `options: WriteAttemptOptions` (optional) | AttemptRecord (partial) | none | `appendAudit`, `appendFileSync`, `attemptOutcome`, `auditEvent`, `dirname`, `expectedNetUsdFromAttempt`, `losAngelesTime`, `mkdirSync`, `nonEmpty`, `profitRowFromAttempt`, `stringify`, `toISOString` | yes |
 
 ## `src/balance-report.ts`
 
@@ -696,6 +696,16 @@
 | `checkCouncilVote` | 14 | `proposal: CouncilProposal` | { ok: true; yes: number; no: number; quorum: number } \| { ok: false; code: string; reason: string } · keys: `code`, `no`, `ok`, `quorum`, `reason`, `yes` | none | `add`, `has`, `isInteger`, `trim` | yes |
 | `readOwnerBalanceBeforeAndAfter` | 31 | `input: { owner: string; read: (when: 'before' | 'after') => Promise<ReadResult<string>> }` | Promise<{ ok: true; beforeWei: string; afterWei: string; source: string; readAtPt: string } \| { ok: false; reason: string }> · keys: `afterWei`, `beforeWei`, `ok`, `readAtPt`, `reason`, `source` | none | `read`, `test`, `trim` | yes |
 | `proveOwnerProfit` | 43 | `proof: OwnerBalanceProof` | { ok: true; deltaUsd: string; netAfterGasUsd: string; counted: true; source: string; readAtPt: string } \| { ok: false; reason: string } · keys: `counted`, `deltaUsd`, `netAfterGasUsd`, `ok`, `readAtPt`, `reason`, `source` | none | `BigInt`, `Number`, `test`, `toFixed`, `trim`, `usd` | yes |
+
+## `src/env-canon.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `envNamesReadInSource` | 45 | `source: string` | string[] (partial) | none | `add`, `has`, `matchAll`, `sort` | yes |
+| `unknownEnvReads` | 58 | `files: readonly { file: string; text: string }[]`, `canon: EnvCanon` | { file: string; name: string }[] (partial) | none | `envNamesReadInSource`, `has`, `map`, `push` | yes |
+| `loadEnvCanon` | 73 | `cwd: string` (optional) | EnvCanon · keys: `entries`, `version` | none | `add`, `cwd`, `existsSync`, `has`, `isArray`, `join`, `parse`, `push`, `readFileSync`, `stringify`, `test` | yes |
+| `missingRequiredEnv` | 118 | `env: Record<string, string | undefined>`, `canon: EnvCanon` | string[] (partial) | none | `filter`, `isPlaceholderValue`, `map`, `trim` | yes |
+| `validateBootEnv` | 135 | `env: Record<string, string | undefined>`, `canon: EnvCanon` | void (partial) | none | `missingRequiredEnv` | yes |
 
 ## `src/execute.ts`
 
@@ -1588,6 +1598,19 @@
   minProfitOverGasUsd?: number;
 }` | ProfitFloorVerdict · keys: `floorUsd`, `ok`, `reason`, `rule` | none | `assertNonNegative`, `isFinite`, `toFixed` | yes |
 
+## `src/profit-track.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `expectedNetUsdFromAttempt` | 60 | `attempt: ExpectedNetSource` | number (partial) | none | `Number`, `finite`, `isFinite`, `round6` | yes |
+| `profitRowFromAttempt` | 71 | `attempt: AttemptProfitSource` | ProfitLedgerRow · keys: `actualNetUsd`, `chain`, `expectedNetUsd`, `feesUsd`, `gasUsd`, `id`, `outcome`, `ptTime`, `route`, `size` | none | `expectedNetUsdFromAttempt`, `round6` | yes |
+| `profitRowProblems` | 88 | `row: Partial<ProfitLedgerRow>` | string[] (partial) | none | `String`, `fail`, `finite`, `isInteger`, `push`, `test`, `trim` | yes |
+| `attemptRowProblems` | 111 | `row: Partial<AttemptProfitSource> & { recordedAtLosAngeles?: string; quoteTimeLosAngeles?: string; outcome?: string }` | string[] (partial) | none | `String`, `fail`, `finite`, `isInteger`, `push`, `test`, `trim` | yes |
+| `failedAttemptHasAudit` | 148 | `attempt: { id: string; actualNetUsd: number }`, `auditEvents: readonly AuditEventRow[]` | boolean (partial) | none | `some`, `text`, `trim` | yes |
+| `summarizeProfit` | 174 | `rows: readonly ProfitLedgerRow[]` | ProfitSummary · keys: `attempts`, `breakEven`, `breakEvenUsd`, `losses`, `netUsd`, `wins` | none | `abs`, `round6` | yes |
+| `parseJsonLines` | 195 | `text: string` | { rows: Record<string, unknown>[]; badLines: number[] } · keys: `badLines`, `rows` | none | `isArray`, `parse`, `push`, `split`, `trim` | yes |
+| `rowsSinceConsolidation` | 221 | `rawLines: readonly Record<string, unknown>[]` | ProfitLedgerRow[] (partial) | none | `filter`, `forEach`, `slice` | yes |
+
 ## `src/push-lane.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
@@ -2204,6 +2227,16 @@
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | `formatPacific` | 64 | `ms: number` | string (partial) | none | `find`, `formatToParts`, `get` | yes |
+
+## `scripts/known-errors-check.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `tableRows` | 41 | `text: string` | string[][] (partial) | none | `cellsOf`, `every`, `push`, `split`, `test` | yes |
+| `proofRows` | 58 | `text: string` | string[][] (partial) | none | `tableRows` | yes |
+| `parseLedger` | 63 | `text: string` | KnownErrorRow[] (partial) | none | `indexOf`, `push`, `replace`, `slice`, `tableRows`, `test`, `trim` | yes |
+| `hasTestTitle` | 86 | `source: string`, `title: string` | boolean (partial) | none | `includes`, `replace` | yes |
+| `validateKnownErrors` | 97 | `input: ValidationInput` | { problems: string[]; orphans: string[] } · keys: `orphans`, `problems` | none | `Number`, `String`, `add`, `exec`, `fail`, `has`, `hasTestTitle`, `isInteger`, `push`, `readFile`, `trim` | yes |
 
 ## `scripts/phone-live.ts`
 

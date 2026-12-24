@@ -4565,6 +4565,29 @@
         "at": "2026-12-24T01:29:43Z",
         "expires": "2026-12-24T05:29:43Z"
       }
+    },
+    {
+      "id": "m339-strict-standard-end-to-end",
+      "title": "m339 strict standard end to end",
+      "state": "open",
+      "opened": "2026-12-24T15:51:28Z",
+      "next": "Chenzo runs npm run verify:strict on the live host, sets the 9 required env names, and runs profit:report and check:profit-track after the first attempts.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-24T16:35:29Z",
+          "note": "freebuff: Built env canon (206 names, 9 required) and boot validation before loadConfig, docs/KNOWN-ERRORS.md (294 rows) with orphan and uncovered-fault check, profit tracking rows with failed-attempt audit check and profit:report, and verify:strict with check:strict-standard; proved 8 mutations red then green; updated AGENTS.md, STRICT-STANDARD, audit record, INDEX, CHANGELOG, criticality, stats (2,758 tests in 246 files) and generated docs."
+        }
+      ],
+      "estimateMin": 90,
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-24T16:35:29Z",
+        "expires": "2026-12-24T20:35:29Z"
+      }
     }
   ]
 }

@@ -294,6 +294,30 @@ Every value changed or newly cited by m245b, with its source, block or window, a
   reachable from `package.json` fails the layout check.
 - Runtime output (`logs/`, `state/`, `dist/`) is never committed.
 
+## Strict standard (m339)
+
+One standard, end to end. The long form is
+[docs/STRICT-STANDARD.md](docs/STRICT-STANDARD.md).
+
+- **Env canon.** `data/env-canon.json` lists every env name and marks it
+  required or optional. A missing or empty required name stops the boot with its
+  name, never a silent default or a zero. `npm run check:env-canon` fails when an
+  unknown env name is read or a required name is absent from `.env.example`.
+- **Known-error ledger.** [docs/KNOWN-ERRORS.md](docs/KNOWN-ERRORS.md) has one
+  row for every past fault, with the fault, its fix commit and the guarding
+  test. `npm run check:known-errors` fails on an orphan row and on a new fault
+  with no ledger row.
+- **Profit tracking.** One profit row per attempt: chain, route, size, expected
+  net, fees, gas, actual net and PT time. A failed attempt (net not above zero)
+  with no audit line is an error. `npm run check:profit-track` fails on an
+  incomplete row or a loss with no audit. `scripts/profit-report.ts`
+  (`npm run profit:report`) prints attempts, wins, losses, net and break-even
+  since consolidation.
+- **One command.** `npm run verify:strict` runs lint, the strict type check,
+  the three checks, `npm test`, `npm run verify`, `check:stats`, `check:docs`
+  and `check:strict-standard`, and stops on the first regression. No
+  suppression, no skipped check and no lowered count can pass it.
+
 ## Definition of done
 
 - [ ] The behaviour asked for exists and is exercised by a test.

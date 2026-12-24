@@ -12,6 +12,7 @@ import { dirname } from 'node:path';
 import { losAngelesTime } from './clock.js';
 import { appendAudit } from './policy.js';
 import { MIN_PROFIT_OVER_GAS_RULE, profitFloorVerdict, requiredNetProfitUsd } from './profit-floor.js';
+import { PROFIT_TRACK_PATH, expectedNetUsdFromAttempt, profitRowFromAttempt } from './profit-track.js';
 
 export const ATTEMPTS_PATH = process.env.ATTEMPTS_LOG ?? 'state/attempts.jsonl';
 
@@ -46,6 +47,9 @@ export interface AttemptRecord {
   flashFeeUsd: number;
   gasUsd: number;
   l1FeeUsd: number;
+  /** Expected net from the quote: exit - entry - swap - flash - gas - L1 (m339). */
+  expectedNetUsd: number;
+  /** Actual net after all costs; zero or below is FAILED. */
   netUsd: number;
   /** Transaction hash or simulation id. */
   id: string;
@@ -61,10 +65,12 @@ export interface AttemptRecord {
 
 export type AttemptInput = Omit<
   AttemptRecord,
-  'outcome' | 'quoteTimeLosAngeles' | 'recordedAt' | 'recordedAtLosAngeles'
+  'outcome' | 'quoteTimeLosAngeles' | 'recordedAt' | 'recordedAtLosAngeles' | 'expectedNetUsd'
 > & {
   /** Ignored: the writer computes the outcome from netUsd. */
   outcome?: AttemptOutcome;
+  /** Optional quote expectation; computed from the quote when omitted (m339). */
+  expectedNetUsd?: number;
 };
 
 /** The quote-derived fields every send path records before it knows the outcome. */
@@ -125,6 +131,8 @@ export function buildAttemptContext(input: {
 
 export interface WriteAttemptOptions {
   file?: string;
+  /** Profit tracking ledger (m339). Default: the attempt file beside it, or state/profit-track.jsonl. */
+  profitFile?: string;
   auditFile?: string;
   now?: Date;
   /** Injected for tests; defaults to the hash-chained audit file. */
@@ -807,8 +815,10 @@ export function writeAttempt(input: AttemptInput, options: WriteAttemptOptions =
   }
 
   const now = options.now ?? new Date();
+  const expectedNetUsd = expectedNetUsdFromAttempt(input);
   const record: AttemptRecord = {
     ...input,
+    expectedNetUsd,
     outcome,
     quoteTimeLosAngeles: losAngelesTime(input.quoteTime),
     recordedAt: now.toISOString(),
@@ -819,6 +829,11 @@ export function writeAttempt(input: AttemptInput, options: WriteAttemptOptions =
   const file = options.file ?? ATTEMPTS_PATH;
   mkdirSync(dirname(file), { recursive: true });
   appendFileSync(file, `${JSON.stringify(record)}\n`);
+  // One profit ledger row per attempt (m339): chain, route, size, expected net,
+  // fees, gas, actual net and PT time. Failed attempts still carry their audit.
+  const profitFile = options.profitFile ?? (options.file === undefined ? PROFIT_TRACK_PATH : `${options.file}.profit.jsonl`);
+  mkdirSync(dirname(profitFile), { recursive: true });
+  appendFileSync(profitFile, `${JSON.stringify(profitRowFromAttempt(record))}\n`);
 
   const auditEvent = options.audit ?? ((event: Record<string, unknown>) => appendAudit(event, options.auditFile));
   auditEvent({ event: 'attempt', ...record });

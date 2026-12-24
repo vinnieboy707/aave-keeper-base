@@ -100,7 +100,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/signer.ts` | code | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, the live operator-separation law, and the one-way v3 encryption used to save the owner keystore without the plain key. | `env-names.test.ts`<br>`keeper-command.test.ts`<br>`owner-key.test.ts`<br>`signer.test.ts` | Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital. |
 | `src/write-path.ts` | module | The mainnet write path (m344): one fixed Flashbots Protect Fast Mode endpoint, https://rpc.flashbots.net/fast?blockRange=2, with no canRevert and no hint=calldata; a URL validator that refuses every mutation; and a single-endpoint transport that fails loudly and never falls back to a public RPC. Reads never use it. | `write-path.test.ts` | No live Flashbots Protect send is made; the transport is tested against a fake fetch and source pins. |
 
-### Tier 1 — Money rules (62)
+### Tier 1 — Money rules (63)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -149,6 +149,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/pool-liquidity.ts` | module | Zero-liquidity guard: reads Uniswap V3 pool liquidity() at the pinned block, refuses a zero or failed read with the pool and block named before ranking, planning or send, and records blocked pools with reason and PT read time while letting a pool return when liquidity is above 0. | `zero-liquidity-guard.test.ts` | Live chain reads are injected fakes in tests; the live guard is exercised by the eyes and keeper read paths, not against a live RPC in the unit suite. |
 | `src/prepared-routes.ts` | code | Calldata built before the trigger, plus the six named invalidations that throw it away: position gone, nonce, expiry, price, health, gas. | `prepared-routes.test.ts` | Tolerances are constants; a market that moves inside them between the check and the send is not covered. |
 | `src/price-usd.ts` | code | The one ETH/USD price: CoinMarketCap, then CryptoCompare, then the Aave oracle, each read cached for sixty seconds and returned with its source and read time. A market source with no key is skipped quietly and the oracle answers without one. Tier 1 because every gas figure in dollars is built from it and src/caps.ts compares those figures against the operator's caps: a wrong price here spends real money. | `api-routes.test.ts`<br>`price-usd.test.ts` | Both market sources are proven against a stub fetch; no live keyed read runs in this workspace, so the two HTTP shapes are checked by the fixtures, Chenzo's live test at 2026-12-23 2:23 PM PT and one keyless endpoint read, not by CI. |
+| `src/profit-track.ts` | code | m339 profit tracking: one ledger row per attempt (chain, route, size, expected net, fees, gas, actual net, outcome, PT time), row completeness checks, failed-attempt audit lookup and the attempts/wins/losses/net/break-even summary since consolidation. | `m339-strict-standard.test.ts` | Break-even is the amount still needed to reach zero since the last consolidation marker in the profit ledger. |
 | `src/push-lane.ts` | code | The push lane's vocabulary and judgement: the five Aave Pool events with their topic filter, the decoder that refuses a log it cannot name, the silence limits, and the rule that a blind watch is a FAILED pass and never a quiet market. Tier 1 because src/triggers.ts (Tier 1) reads the chain through it: a decoded Borrow is an account the keeper will read, so the decoder is part of the decision, not plumbing. | `push-lane.test.ts` | The decoder is proven against synthetic logs; the five signatures are checked by reading the pool's own ABI only when a live socket delivers one. |
 | `src/reconcile.ts` | code | Compares the books with a chain reading under a stated tolerance. | `reconcile.test.ts` | — |
 | `src/replay-loop.ts` | code | The continuous replay engine: repeats one exact chain, venue, route and size with a fresh quote every loop; checks the policy floor (zero line), all caps, operator reserve, quote freshness and route identity; stops on a failed quote, stale quote, changed shape, two reverts in a row or the attempt limit; records a stop reason with dual UTC and California time. | `replay-loop.test.ts` | The keeper's live replay pass is event-driven and exercised through scripted tests, not a live chain; the pure loop engine is proven in isolation. |
@@ -167,10 +168,11 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/tuning.ts` | code | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `tuning.test.ts` | A bound that is too wide is a judgement call the test cannot make. |
 | `src/v3-math.ts` | code | Exact Uniswap V3 exact-input quote from sqrtPriceX96 and in-range liquidity, with price limits and a path composer. | `v3-math.test.ts` | Assumes the trade stays inside the current tick range; crossing is refused, not modelled. |
 
-### Tier 2 — Runtime control (66)
+### Tier 2 — Runtime control (68)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
+| `data/env-canon.json` | data | m339 env canon: 206 env names (139 documented settings, 67 runtime names), each marked required or optional; 9 required names must be present and non-empty at boot. | — | Required marks cover the 9 money and mode settings; other documented settings keep their existing defaults and are optional in the canon. |
 | `docs/AUDIT-FIVE-PROPERTIES.md` | doc | The five properties with a named test each, every division and its rounding direction, the Origin 2-wei lesson, the control table, and the risks with severity and fix. | — | — |
 | `docs/PROVIDER-AUDIT.md` | doc | The eleven flash-loan families in RouteExecutor: exists on Base with the measured code size, fee model, repayment timing, callback auth check, and status per family, then every risk with severity and fix. | — | The four unproven repayment paths and the runtime bytecode size cannot be checked on this host: no forge, no funded fork borrow. |
 | `src/aave-history-scan.ts` | module | Pure resumable full-history Aave V3 Ethereum mainnet Borrow-log scan logic: fixed disjoint chunk plan, Borrow log validation and onBehalfOf borrower extraction, SHA-256 borrower digest, host order with second-host retry, FAILED chunk records with null counts, checkpoint validation that refuses a failed chunk with a numeric count and a skipped or repeated range, and resume selection that keeps finished chunks and returns only unfinished ones. | `aave-history-scan.test.ts` | The module does not fetch logs; the runner supplies the Etherscan V2 and Tenderly RPC hosts. Borrower extraction covers only the indexed onBehalfOf topic of Pool Borrow events, not Supply, Repay or liquidation history. |
@@ -188,6 +190,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/crossing-eta.ts` | module | Read-only crossing ETA arithmetic: parses full-precision health, computes the health gap to 1.00, debt growth per window and block-time interpolation, and formats the figures in the documented units. Pure functions, no RPC writes and no sends. | `crossing-eta.test.ts` | ETAs are linear projections from the observed window, not guarantees; a repayment, supply change or price move resets them. |
 | `src/crossing-watch.ts` | code | Read-only crossing watch for the m286 focus 25: 30-day hourly-window fall rate (fall of 0.005 or more per 1-hour window, NO DATA with a null rate when no window was counted, never zero percent), short list of measured fallers, NEAR LINE flag (verified health below 1.02 only with two agreeing reads within 0.001), the NEAR LINE stdout alert line, the markdown report, writeHourlySamplesFile for the recorded hourly history file (a failed write throws loudly naming the file), and appendHourlySample, which adds one sample per account per run and refuses to duplicate, clobber, reorder or drop a sample. | `crossing-watch.test.ts` | Offline tests use injected history and reads; the live 30-day history, the hourly schedule run and dual-host current reads are proven only by a live crossing:watch run. |
 | `src/decisions.ts` | code | Per-position, per-rule log throttle so a hot tick cannot flood the audit trail. | `decisions.test.ts` | None known. |
+| `src/env-canon.ts` | code | m339 environment canon loader, source scanner and boot validator: validateBootEnv names every missing, empty or placeholder required env name; envNamesReadInSource and unknownEnvReads find unknown env names read by src/ and scripts/. | `m339-strict-standard.test.ts` | Validation runs at keeper boot in src/index.ts; other scripts keep their own loaders. |
 | `src/eyes.ts` | code | The eyes: pure row conversion for EVM arbitrage scans and Solana quotes, FAILED rows with reasons and no figures, net-descending ranking, table layout and shared floor verdicts, Ethereum venue set from recorded addresses, exit code and orchestration of injected scans. | `eyes.test.ts` | Offline tests use injected scans; live reads are proven only by a live eyes:scan run. |
 | `src/fatal.ts` | code | Process-level failure path: log, audit, halt, alert and exit non-zero on an uncaught error, with a bounded alert wait. | `debt.test.ts`<br>`fatal.test.ts`<br>`redaction.test.ts` | — |
 | `src/fee-ledger.ts` | code | Automatic public.fee_ledger write for one confirmed keeper trade: builds the gas and flash-loan-fee rows under the configured chain name, posts them through writePublicFeeLedger, and returns a loud failure result instead of throwing into the send path. | `fee-ledger.test.ts` | A live PostgREST outage and a real chain send are not exercised; the send path runs with scripted fakes only. |
@@ -238,7 +241,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (495)
+### Tier 3 — Operator tooling and guards (501)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -344,6 +347,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/docs-gen.ts` | tooling | The generator command: refresh the spec's ABI from the compiled artifact, then write docs/REFERENCE.md and docs/ERRORS.md, or report them stale with --check. | — | — |
 | `scripts/empty-check.mjs` | tooling | Fails on any zero-byte file in the repo. | — | — |
 | `scripts/ensure-contract-artifact.mjs` | tooling | The pretest hook: builds contracts/build with npm run compile:contract when the artifact the unit suite reads is missing, does nothing when it is there, and exits 1 with one line naming the missing file and the command when the build cannot produce it. It never skips a test. | — | It checks that the artifact exists, not what the compiler wrote: solc's own output is proven by check:contracts and the contract suites inside npm run verify. |
+| `scripts/env-canon-check.ts` | tooling | m339 check:env-canon: fails when .env.example documents a name not in the canon, a setting entry is neither in .env.example nor docs/KEYS.md, a runtime entry is unread, or src/ or scripts/ reads an unknown env name; prints counts. | — | Scans src/ and scripts/ only; cloud-brain keeps its own env handling. |
 | `scripts/executor.ts` | tooling | Reads the deployment record, the token decimals and the oracle prices, runs the dry-run plan against Base, prints every number, and writes out/executor-plan.json. No key, no signature, no broadcast. | — | It is an operator command with no automated run against Base; the refusals are pinned by tests/executor.test.ts on a stub RPC. |
 | `scripts/eyes-scan.ts` | script | Read-only cross-chain eyes scanner CLI (npm run eyes:scan): one block per EVM chain and one Solana slot, every recorded venue on Ethereum mainnet, Base, Arbitrum and Solana, shared EVM quote engine and Solana quote reused, one ranked table with all costs and the shared gas + $0.01 floor verdict, FAILED rows with reasons, exit 1 on any failed row; never signs, sends or prints keys. | — | Not spawned live against all four chains in tests; a live run needs RPC URLs and SOL_RPC. |
 | `scripts/feed.ts` | tooling | Streams swaps for the divergent pools from the board, with credential redaction and a refusal of public endpoints. | — | — |
@@ -365,6 +369,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/keeper-alive.ts` | script | Read-only keeper alive check: reads state/keeper.lock and state/keeper-heartbeat.json (KEEPER_LOCK_FILE and KEEPER_HEARTBEAT_FILE override), prints process UP or FAILED, last heartbeat California time, heartbeat age with the threshold from src/self-repair.ts and the source and read time of every value, and exits 1 with a loud FAILED line on an unreadable file, dead process, mismatched pid or stale heartbeat; never reports a missing read as zero or none, and signs nothing and writes nothing. | `keeper-alive.test.ts` | The live read uses signal 0 on the lock pid and does not inspect the process command line; a PID reused by another process would read as alive. The phone run with the real keeper is not exercised here; the tests use a live test process and temporary files. |
 | `scripts/keeper-command.ts` | script | The phone command: status (process, chain and block, commit, operator now vs expected, readiness and live blockers, styled fields and a next-step hint), start/stop of the mainnet dry run with the baked env, live gated on READINESS PASS 40/40 and the signer floor, owner rotation and allowlist through the existing scripts with the saved keystore or hidden input, save-owner-keystore, styled logs tail with redaction, help and the interactive guide. | — | The hidden TTY prompts and a live start need a phone terminal; the tests prove the filter, the planner and the source guards offline. |
 | `scripts/keys-check.ts` | tooling | Validates every configured key without printing any of them, including that the signer is the contract operator or owner and the contract is unpaused. | — | — |
+| `scripts/known-errors-check.ts` | tooling | m339 check:known-errors: parses docs/KNOWN-ERRORS.md and docs/TEST-RED-PROOFS.md; fails on an orphan ledger row (test file or title missing), a proof row with no ledger row, or a bad source row; prints row count and orphans. | `m339-strict-standard.test.ts` | The fix commit is recorded when TEST-RED-PROOFS names one; older rows say not recorded. |
 | `scripts/latency.ts` | tooling | Measures the local pipeline with the monotonic clock and the endpoint round trip with the wall clock, prints p50 and p95, compares them to the ordering unit, and appends to logs/latency.jsonl. | — | The endpoint sample is small and public; it is a floor for the network, not a promise about a paid path. |
 | `scripts/layout-check.mjs` | tooling | Organization gate: root allowlist, script reachability, broken script references, doc links, README map freshness. | — | — |
 | `scripts/ledger-open.ts` | tooling | Writes the one opening entry, balanced against equity, from the live Base balance. | — | — |
@@ -397,6 +402,8 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/preflight.ts` | tooling | The readiness gate for the chain CHAIN_ID names: config, policy, sanctions, secret permissions, audit chain, RPC, funding, contract roles, operator() against the signing key, pause state and key separation. A chain entry whose FlashLiquidator is still the zero placeholder runs the contract rows and reports the contract row as a loud FAIL, never SKIPPED. | — | — |
 | `scripts/price-shock.ts` | script | Read-only CLI that reads the saved discovery JSON and pinned-block reserve data to write data/discovery/price-shock-2026-12-20.json with price-shock sizes for big near accounts. Never signs or sends. | — | The calculation is at one pinned block and uses nominal bonus; it does not execute or quote a liquidation. |
 | `scripts/process-order-check.mjs` | tooling | Process order gate: fails when a dependency is scheduled before the step it needs across package.json chains, the deploy workflow and script, the 40 readiness rows and their failure-row helpers, keeper startup, SQL files, four chain configs and runtime import cycles; supports --root for the red proof. | — | — |
+| `scripts/profit-report.ts` | tooling | m339 profit:report: read-only report of attempts, wins, losses, net USD and break-even since consolidation from the profit ledger or attempts ledger, with PT read time and --json. | — | Reads local ledgers only; no Supabase read. |
+| `scripts/profit-track-check.ts` | tooling | m339 check:profit-track: fails when an attempt row or profit row is incomplete or a failed attempt (actual net zero or below) has no audit line with a cause and change; a missing ledger is zero rows, not a failed read. | — | Reads state files at run time; no live attempt has been recorded in this workspace. |
 | `scripts/proof-register-check.mjs` | tooling | Checks the proof register rows for a source, a live link, a matching quote and no quote on a DERIVED row. | `proof-register.test.ts` | — |
 | `scripts/queue-floor-check.mjs` | script | Read-only queue pass-text floor check: reads every row in public.queue_rows over PostgREST GET, extracts pass-text ETH gas and funding amounts, compares them with FINISH_TARGET_WEI (0.005 ETH) from src/finish-plan.mjs, prints FAILED and exits 1 on a missing key, refused read, malformed response, empty result or mismatch, and prints no key value. | — | The live read needs a Supabase key; no key is stored in the repo, and the check never writes. |
 | `scripts/reconcile.ts` | tooling | Reads real Base balances and fails when the books differ beyond the stated tolerance. | — | — |
@@ -426,6 +433,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/status.ts` | tooling | One read-only answer to "what is going on?": the resolved RPC, its chain and latency, which env var each setting came from, the signer's validity, balance and role, the head-start checkpoint and what is left of it, whether a chunk is running, and the exact command to run next. No flags, no writes, nothing signed. | — | — |
 | `scripts/stop-old-keeper.mjs` | script | Stops old keeper pm2 apps, pid files and raw keeper processes before a live start; survivors are FAILED; no secret read or printed. | `phone-live-tonight.test.ts` | — |
 | `scripts/strict-check.mjs` | tooling | Enforces strictness.json against the source inside npm run verify — catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results. | `strict-check.test.ts` | — |
+| `scripts/strict-standard-check.ts` | tooling | m339 check:strict-standard: fails when AGENTS.md or docs/STRICT-STANDARD.md drifts, verify:strict misses or reorders a step, the four checks leave verify, or docs/KNOWN-ERRORS.md has no rows. | — | Checks the wiring and the docs, not the runtime behaviour of each step. |
 | `scripts/supabase-sync.ts` | code | Mirrors the verified audit chain, executions, fee-ledger rows, cursor and policy snapshot into Supabase over https, with fee rows under the chain CHAIN_ID names (default 8453); archives the audit file to Storage with --archive. | — | The script itself has no automated run against a project and is not called by the keeper send path - it is a manual operator command. |
 | `scripts/sweep.ts` | tooling | Sends the sweep plan computed by src/sweep.ts after estimating gas for every transfer, refusing when ETH does not cover gas plus the reserve, passing fixed fee fields and checking every receipt status. | — | — |
 | `scripts/telemetry.ts` | script | The live board: key usage, ramp state and the audit tail. | — | — |
@@ -625,6 +633,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/m261-audit-closure.test.ts` | test | m261 closure guard: pins m251 audit rows B19-B22 and M42-M44 (handoff log entries with agent, device, item, did and where present done and verify fields) and M48 (Cloudflare env drift test file with all six test names and npm test wiring). | — | — |
 | `tests/m325-reference-route-audit.test.ts` | test | m325 reference and route audit guards. | — | — |
 | `tests/m328-doc-sweep.test.ts` | test | Pins that no doc or comment in the replay or engine path still describes a local profit floor above zero (m328). | — | — |
+| `tests/m339-strict-standard.test.ts` | test | m339 tests: env canon boot validation and unknown reads, known-error ledger coverage and canaries, profit row fields, failed-attempt audit rule, report output, and the verify:strict command order. | — | — |
 | `tests/mainnet-oracle.test.ts` | test | Guards the read-only Chainlink oracle indicators: sourced heartbeats only, UNKNOWN for missing heartbeats, FAILED for failed reads, STALE/DEVIATING classification, m335 directory heartbeats and fallback, and oracleFeedFlag including UNKNOWN_NOT_COLLATERAL. | — | — |
 | `tests/mainnet-status.test.ts` | test | Proves the shared funding helper matches the finish command on the recorded 16:20:50 UTC inputs, a failed RPC read prints FAILED and exits non-zero without a zero balance, the status script has no send, key or write call and only names read-only RPC methods, and docs/PHONE-COMPLETE-STEPS.md carries the one-line command and labelled sample output. | — | — |
 | `tests/market.test.ts` | test | Opportunity pricing on a scripted client: close factor, bonus, seize cap, best pair, per-account weETH/WETH pool choice, and health and profit-floor refusals with WEETH_DEEPER_POOL off and on. | — | — |
@@ -738,7 +747,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/zero-liquidity-guard.test.ts` | test | Zero-liquidity guard tests: a pool with liquidity() 0 is never quoted, ranked, planned or sent into; the refusal names the pool and block; failed liquidity reads fail closed; the cbBTC/WETH 1% entry stays recorded and blocked with the reason and PT read time. | — | Uses injected fake chain reads and the recorded evidence file; no live RPC call. |
 | `tsconfig.json` | tooling | TypeScript build configuration. | — | — |
 
-### Tier 4 — Reference (84)
+### Tier 4 — Reference (87)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -769,6 +778,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `docs/AUDIT-CLAIMS.md` | doc | The claim audit of 12 Dec 2026: 420 claims checked, every finding with its source, its action and its test, and the four items that could not be resolved here. | — | — |
 | `docs/audit/m327-model-fallback-2026-12-24.md` | doc | m327 audit record: the one model client, fixed fallback order, exact env names, status table with PT times, Pollinations keyless limits and live reads at 2026-12-23 02:17 PM PST, red then green proofs, checks and limits. | — | — |
 | `docs/audit/m335-integrated-money-capabilities-2026-12-24.md` | doc | m335 audit record: integrated read-only money capabilities in expected payout order (liquidation scoring, oracle flags with directory heartbeats, price feeds from working APIs, replay and arbitrage routing, alerting), every OPEN item with exact step and cost, live read-only CLI output, red then green proofs with exit codes, checks and what needs Chenzo. | — | — |
+| `docs/audit/m339-strict-standard-2026-12-24.md` | doc | m339 audit record: env canon boot validation, known-error ledger, profit tracking and verify:strict, with red then green proofs, exit codes, checks and what needs Chenzo. | — | — |
 | `docs/audit/process-order-2026-12-23.md` | doc | m336 whole-repo process order audit: real run order found for the deploy path, 40 readiness checks and 100/100 ladder, npm scripts and CI, keeper startup, SQL files, module imports and all four chains end to end; misorders fixed with file and line, OPEN items and the red/green proof of check:process-order. | — | — |
 | `docs/BUNDLE-SEND.md` | doc | What the bundle path does step by step, what each relay sees, what each relay answer means, and the one key and command that arm it. | — | The measured facts are from the competition research; nothing on the page is a live relay result. |
 | `docs/canon/00-index.md` | doc | Money-route canon index: all 87 fetched URLs, status, PT read time, SHA-256, group counts and reading notes. | — | — |
@@ -793,6 +803,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `docs/ERRORS.md` | doc | Every revert reason, the condition that raises it and the one action that resolves it, generated from the spec. | — | — |
 | `docs/FRONT-RUNNING.md` | doc | How ordering works on Arbitrum and Base, the bid and its five refusals, round awareness, prepared routes, the measured latency and its finding, and what a live bid needs. | — | — |
 | `docs/GETTING-STARTED.md` | doc | Fresh clone to a dry run in ten minutes, with the exact commands and the two-place address refusal a new reader hits first. | — | — |
+| `docs/KNOWN-ERRORS.md` | doc | m339 known-error ledger: one row per past fault in TEST-RED-PROOFS with fault, fix commit, guarding test and source row. | — | Older proof rows that name no commit say not recorded in TEST-RED-PROOFS row N. |
 | `docs/MAINNET-DEPLOY.md` | doc | The Ethereum mainnet deploy: the six addresses with the read that identified each, the exact command and the deployer keystore it expects, the five guards, the measured gas at a named block, what the deploy leaves behind, and the owner-signed rollback. | — | — |
 | `docs/MAKE-A-TRADE.md` | doc | The measurement behind the floor, speed and venue questions, the winnable count per floor, and the one recommendation ranked by dollars per month. | — | — |
 | `docs/MONEY-HANDLING-STANDARD.md` | doc | The money-handling standard: clause-cited controls, applicability, authorisation and incident recording. | — | — |
@@ -814,6 +825,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `docs/SELF-REPAIR.md` | doc | Each of the five rules with its trigger, action, off switch and test name, every refusal code, the measurement sources, the state files, and the four blocked items. | — | — |
 | `docs/STANDARDS.md` | doc | The nine external sources read on 6 Dec 2026 mapped requirement by requirement to this tree: the BSSC matrix, the guidance sources, the gaps and what closes each, and the measured live scan. | — | — |
 | `docs/START-HERE.md` | doc | The one page for the phone: three sentences on what the keeper does, the single start line, the alert table with the real message text and the action per row, the one state that sends no alert, how to stop and how to check it is alive. | — | — |
+| `docs/STRICT-STANDARD.md` | doc | m339 strict standard in long form: env canon at boot, known-error ledger, profit tracking with loss audit, and the one verify:strict command. | — | — |
 | `docs/STRICT.md` | doc | Defines no-silent-error, the rules and their enforcement, the fatal path, and what the policy does not claim. | — | — |
 | `docs/SYSTEM-MAP.md` | doc | The system map: the money flow, measured profit indicators, every policy field with its enforcement point, the verified API addresses and the named refusals. | — | — |
 | `docs/TERMINALS.md` | doc | The two machines: laptop Ubuntu Terminal and phone Termux, their apps, shells, install tools, paste keys, Termux-only tools, how to tell which one you are in, the machine tag rule and npm run device:report. | `terminals.test.ts` | — |
@@ -855,6 +867,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/attempts.ts` | 1 | → | `src/clock.ts` | 1 | same tier |
 | `src/attempts.ts` | 1 | → | `src/policy.ts` | 1 | same tier |
 | `src/attempts.ts` | 1 | → | `src/profit-floor.ts` | 0 | Tier 1 consumes money code |
+| `src/attempts.ts` | 1 | → | `src/profit-track.ts` | 1 | same tier |
 | `src/bidder.ts` | 1 | → | `src/gas-bid.ts` | 1 | same tier |
 | `src/borrowers.ts` | 2 | → | `src/abi.ts` | 0 | Tier 2 consumes money code |
 | `src/borrowers.ts` | 2 | → | `src/chain.ts` | 0 | Tier 2 consumes money code |
@@ -894,6 +907,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/debt-loop.ts` | 1 | → | `src/terminal-style.ts` | 1 | same tier |
 | `src/deploy-gate.ts` | 3 | → | `src/rollback-lines.mjs` | 3 | same tier |
 | `src/dislocation.ts` | 1 | → | `src/pool-book.ts` | 1 | same tier |
+| `src/env-canon.ts` | 2 | → | `src/secrets.ts` | 1 | Tier 2 consumes money code |
 | `src/event-feed.ts` | 1 | → | `src/dislocation.ts` | 1 | same tier |
 | `src/event-feed.ts` | 1 | → | `src/pool-book.ts` | 1 | same tier |
 | `src/execute.ts` | 0 | → | `src/abi.ts` | 0 | same tier |
@@ -942,6 +956,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/index.ts` | 2 | → | `src/chain.ts` | 0 | Tier 2 consumes money code |
 | `src/index.ts` | 2 | → | `src/chains.ts` | 1 | Tier 2 consumes money code |
 | `src/index.ts` | 2 | → | `src/config.ts` | 1 | Tier 2 consumes money code |
+| `src/index.ts` | 2 | → | `src/env-canon.ts` | 2 | same tier |
 | `src/index.ts` | 2 | → | `src/execute.ts` | 0 | Tier 2 consumes money code |
 | `src/index.ts` | 2 | → | `src/fatal.ts` | 2 | same tier |
 | `src/index.ts` | 2 | → | `src/hot-list.ts` | 1 | Tier 2 consumes money code |
@@ -1135,6 +1150,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/flash.ts` | 1 | 5 | `src/chain-paths.ts`<br>`src/execute.ts`<br>`src/market.ts` |
 | `src/finish-plan.mjs` | 1 | 4 | `src/config.ts`<br>`src/phone-command.ts`<br>`src/phone-finish.ts` |
 | `src/pool-liquidity.ts` | 1 | 4 | `src/arbitrage.ts`<br>`src/chain-paths.ts`<br>`src/flash.ts` |
+| `src/secrets.ts` | 1 | 4 | `src/config.ts`<br>`src/phone-command.ts`<br>`src/phone-finish.ts` |
 | `src/webhook.ts` | 2 | 4 | — |
 | `src/competition.ts` | 2 | 3 | — |
 | `src/hot-list.ts` | 1 | 3 | `src/triggers.ts` |
@@ -1142,7 +1158,6 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/price-usd.ts` | 1 | 3 | `src/market.ts` |
 | `src/replay.ts` | 1 | 3 | `src/replay-loop.ts` |
 | `src/roll.ts` | 2 | 3 | — |
-| `src/secrets.ts` | 1 | 3 | `src/config.ts`<br>`src/phone-command.ts`<br>`src/phone-finish.ts` |
 | `src/terminal-style.ts` | 1 | 3 | `src/debt-loop.ts`<br>`src/logger.ts` |
 | `src/triggers.ts` | 1 | 3 | `src/config.ts` |
 | `src/tuning.ts` | 1 | 3 | `src/config.ts` |
@@ -1180,6 +1195,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/crossing-eta.ts` | 2 | 1 | — |
 | `src/decisions.ts` | 2 | 1 | — |
 | `src/dislocation.ts` | 1 | 1 | `src/event-feed.ts` |
+| `src/env-canon.ts` | 2 | 1 | — |
 | `src/eyes.ts` | 2 | 1 | — |
 | `src/fatal.ts` | 2 | 1 | — |
 | `src/fee-ledger.ts` | 2 | 1 | — |
@@ -1206,6 +1222,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/playbooks.ts` | 3 | 1 | — |
 | `src/pool-board.ts` | 1 | 1 | `src/route-plan.ts` |
 | `src/price-hook.ts` | 2 | 1 | — |
+| `src/profit-track.ts` | 1 | 1 | `src/attempts.ts` |
 | `src/records.ts` | 2 | 1 | — |
 | `src/reliquidation-focus.ts` | 2 | 1 | — |
 | `src/replay-loop.ts` | 1 | 1 | — |
