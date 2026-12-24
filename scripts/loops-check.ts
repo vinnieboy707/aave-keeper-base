@@ -87,6 +87,8 @@ const SCRIPT_GATES = new Set([
   'verify-gate.test.ts',
   'history-indicators.test.ts',
   'borrower-buckets.test.ts',
+  // Subject is the arbitrage definition data and docs, not a src/ module.
+  'arbitrage-definition.test.ts',
   'cloudflare-env-names.test.ts',
   'controls-check.test.ts',
   'check-stats.test.ts',

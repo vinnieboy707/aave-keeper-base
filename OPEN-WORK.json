@@ -3523,6 +3523,24 @@
       "proof": "lint, npm test (2606 tests, 2606 pass, 0 fail), verify, check:stats, check:docs exit 0 on final tree; commit and push on branch freebuff/e28858df085837b27b42784e"
     },
     {
+      "id": "m347-define-arbitrage-across-all-chains-and-flas",
+      "title": "m347: define arbitrage across all chains and flash lenders",
+      "state": "done",
+      "opened": "2026-12-24T07:18:29Z",
+      "next": "Review definition and venue UNKNOWN rows; no send, no deploy; no argmax size optimiser exists yet",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-24T07:19:58Z",
+          "note": "freebuff: m347: defined arbitrage across all chains and flash lenders in docs/definitions/arbitrage.md and data/canon/arbitrage.json; 8 cost terms, 4 exclusions, live reads at Ethereum block 26698522, Base 74521304, Arbitrum 536207291, Solana slot 485302841 (22:43:44-22:45:17 PST); 9 venues, 18 lenders with fee citations and UNKNOWN kept; guard _settleRoutePlan/_settleLiquidationPlan and pinned tests; 7 new pinned tests (2613 total, 234 files); criticality/README/NAMES/API map/stats updated"
+        }
+      ],
+      "estimateMin": 45,
+      "closed": "2026-12-24T07:19:58Z",
+      "proof": "Definition, machine file and pinned test pass lint, npm test (2613 tests, 2613 pass, 0 fail), verify, check:stats, check:docs; mutation checks exit 1 for dropped term, fee drift and evidence loss; commit and push on branch freebuff/e28858df085837b27b42784e"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

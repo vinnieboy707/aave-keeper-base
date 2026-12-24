@@ -1,0 +1,8 @@
+## 2026-12-24T07:19:58Z · agent: freebuff · device: freebuff-cloud · item: m347-define-arbitrage-across-all-chains-and-flas · branch: freebuff/e28858df085837b27b42784e
+
+- did: m347: defined arbitrage across all chains and flash lenders in docs/definitions/arbitrage.md and data/canon/arbitrage.json; 8 cost terms, 4 exclusions, live reads at Ethereum block 26698522, Base 74521304, Arbitrum 536207291, Solana slot 485302841 (22:43:44-22:45:17 PST); 9 venues, 18 lenders with fee citations and UNKNOWN kept; guard _settleRoutePlan/_settleLiquidationPlan and pinned tests; 7 new pinned tests (2613 total, 234 files); criticality/README/NAMES/API map/stats updated
+- next: Review definition and venue UNKNOWN rows; no send, no deploy; no argmax size optimiser exists yet
+- docs: docs/definitions/arbitrage.md, data/canon/arbitrage.json, tests/arbitrage-definition.test.ts, docs/CHANGELOG.md, docs/INDEX.md, docs/ARBITRAGE.md, docs/canon/00-index.md, docs/CRITICALITY.md, docs/NAMES.md, README.md, data/stats.json, criticality.json, data/api-map.json, scripts/loops-check.ts
+- verify: npm run lint exit 0 at 23:18:29-23:18:50 PST; npm test exit 0 at 23:11:26-23:13:32 PST (2613 pass, 0 fail, 316 suites, 234 files); npm run verify exit 0 at 23:14:07-23:17:34 PST; npm run check:stats exit 0 at 23:18:50-23:18:51 PST; npm run check:docs exit 0 at 23:18:51-23:18:52 PST
+- done: Definition, machine file and pinned test pass lint, npm test (2613 tests, 2613 pass, 0 fail), verify, check:stats, check:docs; mutation checks exit 1 for dropped term, fee drift and evidence loss; commit and push on branch freebuff/e28858df085837b27b42784e
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none

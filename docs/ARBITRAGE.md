@@ -2,6 +2,8 @@
 
 [← docs map](INDEX.md)
 
+**Definition:** [docs/definitions/arbitrage.md](definitions/arbitrage.md) defines arbitrage across all chains and flash lenders, with machine data `data/canon/arbitrage.json`. This page documents the read-only scanner beside it.
+
 `src/arbitrage.ts` is the second opportunity source beside liquidations. It
 quotes two venues for the same pair at one block, computes the gap, and counts
 the net as the gap minus the swap fee on both legs, the flash-loan fee, gas,

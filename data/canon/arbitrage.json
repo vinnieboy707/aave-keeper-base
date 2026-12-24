@@ -1,0 +1,2098 @@
+{
+  "version": 1,
+  "what": "Machine definition of arbitrage for aave-keeper-base across Ethereum mainnet, Base, Arbitrum One and Solana and across the 18 flash-lender provider families the repo integrates. Exact cost terms, exclusions, live per-chain venue evidence, per-lender fee citations and chain evidence, round-trip guard symbol and tests, and the optimal-size rule. Read-only research; no deploy, no send, no key read. Every live value carries block/slot, host, source and PT read time; UNKNOWN and FAILED stay as such.",
+  "task": "m347",
+  "defined_at_utc": "2026-12-24T06:46:00Z",
+  "defined_at_pt": "2026-12-23 22:46:00 PST",
+  "status": "normative definition; read-only research",
+  "links": {
+    "prose": "docs/definitions/arbitrage.md",
+    "existing_scanner_doc": "docs/ARBITRAGE.md",
+    "canon_lenders": "docs/canon/05-flash-lenders.md",
+    "canon_claims": "docs/canon/claims.md",
+    "live_reads_source": "data/canon/arbitrage.json#chains"
+  },
+  "definition": {
+    "one_line": "Arbitrage in this system is a same-transaction round trip that buys the same asset or a provably equivalent asset on one venue and sells it on another, funded by a flash loan, where net USD is gross output minus input minus the flash lender fee minus the swap fee on each leg minus the L2/L1 data fee and base fee minus any priority fee bid, and net is strictly above zero.",
+    "formula": "net_usd = gross_output_usd - input_usd - flash_lender_fee_usd - swap_fee_leg_1_usd - swap_fee_leg_2_usd - l2_l1_data_fee_usd - base_fee_usd - priority_fee_bid_usd",
+    "equivalent_asset_rule": "Equivalent means redeemable one-for-one for the same underlying at a cited parity (for example native and wrapped ETH), with both legs priced in USD from a live quote or oracle that carries its source and PT read time. A token with no USD price or no verified parity is not equivalent and its leg is unpriced.",
+    "terms": [
+      {
+        "id": "gross_output_usd",
+        "op": "+",
+        "meaning": "USD value of what the second venue pays out, from a live sale quote or oracle with source and PT read time."
+      },
+      {
+        "id": "input_usd",
+        "op": "-",
+        "meaning": "USD value paid to buy on the first venue, from a live buy quote or oracle with source and PT read time."
+      },
+      {
+        "id": "flash_lender_fee_usd",
+        "op": "-",
+        "meaning": "Fee the flash lender charges on the loan, in bps or its stated formula from the cited source or live read."
+      },
+      {
+        "id": "swap_fee_leg_1_usd",
+        "op": "-",
+        "meaning": "Pool or venue swap fee on the first leg."
+      },
+      {
+        "id": "swap_fee_leg_2_usd",
+        "op": "-",
+        "meaning": "Pool or venue swap fee on the second leg, and on every further leg of the route."
+      },
+      {
+        "id": "l2_l1_data_fee_usd",
+        "op": "-",
+        "meaning": "L2 data-availability fee, or L1 calldata/data fee where one is charged; zero counts only when measured as zero with a source."
+      },
+      {
+        "id": "base_fee_usd",
+        "op": "-",
+        "meaning": "Base-fee gas cost: gas used x base fee per gas x USD price of the gas token, with source and PT read time."
+      },
+      {
+        "id": "priority_fee_bid_usd",
+        "op": "-",
+        "meaning": "Priority fee or builder tip bid: gas used x priority fee per gas x USD price of the gas token, with source and PT read time."
+      }
+    ],
+    "required_term_ids": [
+      "gross_output_usd",
+      "input_usd",
+      "flash_lender_fee_usd",
+      "swap_fee_leg_1_usd",
+      "swap_fee_leg_2_usd",
+      "l2_l1_data_fee_usd",
+      "base_fee_usd",
+      "priority_fee_bid_usd"
+    ],
+    "profit_rule": {
+      "net_must_be": "> 0",
+      "min_net_usd": 0,
+      "dust_counts_as_profit": true,
+      "no_profit_floor_above_zero": true,
+      "text": "Net must be strictly above zero after all costs. Dust counts as profit: any positive net, however small (including 1 wei or $0.00000001), is arbitrage. There is no profit floor other than above zero after all costs. A configured execution floor (such as the contract minProfitBps/minProfitUsd or a policy line) may decline to execute a tiny net, but it does not change this definition."
+    }
+  },
+  "exclusions": [
+    {
+      "id": "cross_chain_moves",
+      "text": "Cross-chain moves do not count: a buy on one chain and a sell on another, a bridge, or any route whose legs are not inside one transaction and one flash-loan callback."
+    },
+    {
+      "id": "overnight_inventory",
+      "text": "Moves that leave inventory overnight or hold a position for any time after the transaction do not count. Both legs and the repayment must close in the same transaction."
+    },
+    {
+      "id": "liquidation_bonus",
+      "text": "A liquidation bonus does not count as arbitrage. A liquidation is a liquidation, even when the seized collateral is swapped through a venue; its bonus, profit and flow belong to the liquidation definition, not this one."
+    },
+    {
+      "id": "unpriced_leg",
+      "text": "Any route where one leg is unpriced does not count. A failed quote, a zero or missing output, a token without a USD price, or a leg with any cost term unmeasured is UNKNOWN, never zero and never a free leg."
+    }
+  ],
+  "round_trip_guard": {
+    "rule": "The second leg must repay the flash loan and its fee inside the same provider callback or the whole call reverts by name. No route may return from the provider callback with the loan short.",
+    "source_file": "contracts/FlashLiquidator.sol",
+    "settlement_symbols": [
+      "UniversalLiquidatorBase._settleRoutePlan",
+      "UniversalLiquidatorBase._settleLiquidationPlan"
+    ],
+    "checks": [
+      {
+        "symbol": "UniversalLiquidatorBase._settleRoutePlan",
+        "line": 1273,
+        "condition": "available < owed",
+        "error": "NotProfitable(uint256 available, uint256 required)"
+      },
+      {
+        "symbol": "UniversalLiquidatorBase._settleRoutePlan",
+        "line": 1263,
+        "condition": "returned < q.minOut",
+        "error": "NotProfitable(uint256 returned, uint256 required)"
+      },
+      {
+        "symbol": "UniversalLiquidatorBase._settleRoutePlan",
+        "line": 1269,
+        "condition": "returned < required",
+        "error": "NotProfitable(uint256 returned, uint256 required)"
+      },
+      {
+        "symbol": "UniversalLiquidatorBase._settleLiquidationPlan",
+        "line": 1312,
+        "condition": "available < owed",
+        "error": "RepayShortfall(uint256 available, uint256 required)"
+      }
+    ],
+    "callback_binding": "execute(Route) stores pending = keccak256(abi.encode(route)) and reverts NotPending if the provider returns without consuming it; settlement runs in _close inside the provider callback before the callback returns.",
+    "tests": [
+      {
+        "file": "contracts/test/UniversalLiquidation.t.sol",
+        "name": "testSwapBelowPrincipalRefusedWithRepayShortfall",
+        "line": 683,
+        "proves": "A swap that cannot cover principal plus fee reverts with the named RepayShortfall selector."
+      },
+      {
+        "file": "contracts/test/FlashLiquidator.t.sol",
+        "name": "testMinOutRevertRollsBackEverything",
+        "line": 699,
+        "proves": "A swap that cannot repay the loan reverts the whole transaction: pool state, owner payment and contract balance leave no trace."
+      },
+      {
+        "file": "contracts/test/FlashLiquidator.t.sol",
+        "name": "testCappedPositionWhoseSwapCannotCoverPrincipalAndFeeRevertsWithTheNamedReason",
+        "line": 982,
+        "proves": "A short capped swap reverts with RepayShortfall(available, required) and the Vault stays unpaid."
+      },
+      {
+        "file": "contracts/test/UniversalLiquidation.t.sol",
+        "name": "testRouteMinProfitIsASecondFloor",
+        "line": 694,
+        "proves": "The route profit floor is enforced inside the loan and reverts NotProfitable when the net is too thin."
+      }
+    ]
+  },
+  "optimal_size": {
+    "rule": "Choose the flash-loan amount L > 0 to maximise net_usd(L) after the flash lender fee and price impact computed from measured pool depth, over the feasible range L <= min(measured lender liquidity, measured pool depth). No fixed cap is the optimum.",
+    "formula": "L_star = argmax over L > 0, L feasible, of [ gap_usd(L) - flash_lender_fee_usd(L) - sum_swap_fees_usd(L) - price_impact_usd(L) - l2_l1_data_fee_usd - base_fee_usd(L) - priority_fee_bid_usd(L) ]",
+    "constraints": [
+      "L must not exceed the lender measured available liquidity for the borrowed asset.",
+      "L must stay within the measured pool depth of every leg; price impact is computed from measured pool state, not assumed to be zero.",
+      "Policy and contract caps (maxLoan, maxDebtToCoverUsd, auto trade cap) are safety limits, not the optimum. If the argmax is at or above a cap, the route is reported as capped, not as optimal."
+    ],
+    "no_fixed_cap": true,
+    "status": "Normative definition. Current src/arbitrage.ts computeArbNet evaluates a supplied size; no argmax optimiser is implemented yet (recorded gap)."
+  },
+  "chains": [
+    {
+      "id": "ethereum",
+      "name": "Ethereum mainnet",
+      "family": "evm",
+      "chainId": 1,
+      "block": 26698522,
+      "blockHash": "0xb6f6bdc8207aa501110008335865650b8b743b8e57fb51ea163cdd3c930e8f30",
+      "blockTimeUtc": "2026-12-24T06:43:35.000Z",
+      "baseFeeGwei": "0.074935366",
+      "host": "ethereum-rpc.publicnode.com",
+      "readAtPt": "2026-12-23 22:43:44 PST - 2026-12-23 22:43:56 PST",
+      "readAtUtc": "2026-12-24T06:43:44.990Z - 2026-12-24T06:43:56.284Z",
+      "method": "eth_blockNumber, eth_getBlockByNumber, eth_getCode and eth_call at block 26698522",
+      "extraCallsReadAtPt": "2026-12-23 22:44:55 PST and 22:45:17 PST",
+      "failures": [
+        {
+          "call": "DssFlash.toll() at 0x60744434d6339a6B27d73d9Eda62b6F66a0a04FA block 26698522",
+          "status": "FAILED",
+          "reason": "execution reverted (0x) at 2026-12-23 22:44:55 PST; ERC-3156 flashFee(DAI, 1e18) returned 0 at 22:45:17 PST instead"
+        }
+      ]
+    },
+    {
+      "id": "base",
+      "name": "Base",
+      "family": "evm",
+      "chainId": 8453,
+      "block": 74521304,
+      "blockHash": "0x211b4fa54b9775b20e3044569566efa255bcb1ffc377685f8f5764d383c09678",
+      "blockTimeUtc": "2026-12-24T06:43:56.000Z",
+      "baseFeeGwei": "0.005",
+      "host": "base-rpc.publicnode.com",
+      "readAtPt": "2026-12-23 22:43:56 PST - 2026-12-23 22:44:03 PST",
+      "readAtUtc": "2026-12-24T06:43:56.285Z - 2026-12-24T06:44:03.433Z",
+      "method": "eth_blockNumber, eth_getBlockByNumber, eth_getCode and eth_call at block 74521304",
+      "failures": []
+    },
+    {
+      "id": "arbitrum",
+      "name": "Arbitrum One",
+      "family": "evm",
+      "chainId": 42161,
+      "block": 536207291,
+      "blockHash": "0xebbefb42acefc13a09aba7da68511e669f28c0aea8889f0edee2a7d86a4fe8b4",
+      "blockTimeUtc": "2026-12-24T06:44:03.000Z",
+      "baseFeeGwei": "0.02014",
+      "host": "arbitrum-rpc.publicnode.com",
+      "readAtPt": "2026-12-23 22:44:03 PST - 2026-12-23 22:44:10 PST",
+      "readAtUtc": "2026-12-24T06:44:03.434Z - 2026-12-24T06:44:10.234Z",
+      "method": "eth_blockNumber, eth_getBlockByNumber, eth_getCode and eth_call at block 536207291",
+      "failures": []
+    },
+    {
+      "id": "solana",
+      "name": "Solana mainnet-beta",
+      "family": "solana",
+      "chainId": null,
+      "genesisHash": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+      "slot": 485302841,
+      "host": "api.mainnet.solana.com",
+      "readAtPt": "2026-12-23 22:44:10 PST - 2026-12-23 22:44:13 PST",
+      "readAtUtc": "2026-12-24T06:44:10.235Z - 2026-12-24T06:44:13.004Z",
+      "method": "getSlot, getGenesisHash, getAccountInfo at slot 485302841; Jupiter Swap V2 GET /order quote",
+      "failures": []
+    }
+  ],
+  "venues": [
+    {
+      "id": "ethereum-uniswap-v3",
+      "chain": "ethereum",
+      "chainId": 1,
+      "name": "Uniswap V3",
+      "version": "V3: SwapRouter02, QuoterV2, factory, pools",
+      "family": "evm",
+      "routerAddress": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
+      "routerRead": {
+        "address": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
+        "codeBytes": 24497,
+        "readAtPt": "2026-12-23 22:43:45 PST",
+        "host": "ethereum-rpc.publicnode.com",
+        "block": 26698522
+      },
+      "routerStatus": "READ_ON_CHAIN",
+      "supporting": [
+        {
+          "role": "QuoterV2",
+          "address": "0x61fFE014bA17989E743c5F6cB21bF9697530B21e",
+          "codeBytes": 8273,
+          "readAtPt": "2026-12-23 22:43:45 PST",
+          "host": "ethereum-rpc.publicnode.com",
+          "block": 26698522
+        },
+        {
+          "role": "factory",
+          "address": "0x1F98431c8aD98523631AE4a59f267346ea31F984",
+          "codeBytes": 24535,
+          "readAtPt": "2026-12-23 22:43:46 PST",
+          "host": "ethereum-rpc.publicnode.com",
+          "block": 26698522
+        },
+        {
+          "role": "WETH/USDC 0.05% pool",
+          "address": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640",
+          "codeBytes": 22142,
+          "readAtPt": "2026-12-23 22:43:46 PST",
+          "host": "ethereum-rpc.publicnode.com",
+          "block": 26698522
+        }
+      ],
+      "poolFee": {
+        "pool": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640",
+        "feeRaw": 500,
+        "feeBps": 5,
+        "readAtPt": "2026-12-23 22:44:55 PST",
+        "source": "eth_call fee() at block 26698522"
+      },
+      "confirmed": true,
+      "reachableFromLiveContractToday": "Swap leg only: the live mainnet FlashLiquidator 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa has swapTargetAllowed(SwapRouter02)=true and uses one owner-allowed packed V3 path inside its legacy liquidate(); it has no arbitrage entry point.",
+      "liveContractEvidence": {
+        "liveContract": "0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa",
+        "liveContractCodeBytes": 7678,
+        "liveContractCodeReadAtPt": "2026-12-23 22:43:51 PST",
+        "swapTargetAllowedRouter": {
+          "value": true,
+          "readAtPt": "2026-12-23 22:44:55 PST",
+          "block": 26698522
+        },
+        "swapTargetAllowedV3Pool": {
+          "value": false,
+          "readAtPt": "2026-12-23 22:44:55 PST",
+          "block": 26698522
+        },
+        "swapTargetAllowedV4PoolManager": {
+          "value": false,
+          "readAtPt": "2026-12-23 22:44:55 PST",
+          "block": 26698522
+        },
+        "owner": "0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a",
+        "operator": "0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f",
+        "minProfitBps": {
+          "value": 1,
+          "readAtPt": "2026-12-23 22:44:55 PST",
+          "block": 26698522
+        },
+        "note": "Owner, operator and minProfitBps were read live at block 26698522; minProfitBps is 1 now (config/chains/ethereum.json records 10 from 2026-12-21). No execute/arbitrage entry point is present in the live 7,678-byte source."
+      },
+      "needsNewContract": true,
+      "needsNewContractNote": "A new contract (the universal FlashLiquidator) is needed for a flash-loan swap-then-repay arbitrage entry point; this V3 SwapRouter02 swap leg can be reused under the owner allowlist.",
+      "source": "docs/UNIVERSAL-CONTRACT.md line 80; docs/ARBITRAGE.md; live reads at block 26698522",
+      "read": {
+        "block": 26698522,
+        "blockHash": "0xb6f6bdc8207aa501110008335865650b8b743b8e57fb51ea163cdd3c930e8f30",
+        "host": "ethereum-rpc.publicnode.com",
+        "readAtPt": "2026-12-23 22:43:45 PST",
+        "method": "eth_getCode at the chain block in the chain row"
+      },
+      "evidence": [
+        {
+          "address": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
+          "codeBytes": 24497,
+          "readAtPt": "2026-12-23 22:43:45 PST",
+          "host": "ethereum-rpc.publicnode.com",
+          "block": 26698522
+        },
+        {
+          "role": "QuoterV2",
+          "address": "0x61fFE014bA17989E743c5F6cB21bF9697530B21e",
+          "codeBytes": 8273,
+          "readAtPt": "2026-12-23 22:43:45 PST",
+          "host": "ethereum-rpc.publicnode.com",
+          "block": 26698522
+        },
+        {
+          "role": "factory",
+          "address": "0x1F98431c8aD98523631AE4a59f267346ea31F984",
+          "codeBytes": 24535,
+          "readAtPt": "2026-12-23 22:43:46 PST",
+          "host": "ethereum-rpc.publicnode.com",
+          "block": 26698522
+        },
+        {
+          "role": "WETH/USDC 0.05% pool",
+          "address": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640",
+          "codeBytes": 22142,
+          "readAtPt": "2026-12-23 22:43:46 PST",
+          "host": "ethereum-rpc.publicnode.com",
+          "block": 26698522
+        }
+      ]
+    },
+    {
+      "id": "ethereum-uniswap-v4",
+      "chain": "ethereum",
+      "chainId": 1,
+      "name": "Uniswap V4",
+      "version": "V4 PoolManager (flash accounting)",
+      "family": "evm",
+      "routerAddress": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+      "routerRead": {
+        "address": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+        "codeBytes": 24009,
+        "readAtPt": "2026-12-23 22:43:46 PST",
+        "host": "ethereum-rpc.publicnode.com",
+        "block": 26698522
+      },
+      "routerStatus": "READ_ON_CHAIN",
+      "supporting": [
+        {
+          "role": "PoolManager",
+          "address": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+          "codeBytes": 24009,
+          "readAtPt": "2026-12-23 22:43:46 PST",
+          "host": "ethereum-rpc.publicnode.com",
+          "block": 26698522
+        }
+      ],
+      "confirmed": true,
+      "reachableFromLiveContractToday": "No: swapTargetAllowed(PoolManager)=false on the live contract; the universal source has a V4 leg but is not deployed.",
+      "liveContractEvidence": {
+        "swapTargetAllowedRouter": {
+          "value": false,
+          "readAtPt": "2026-12-23 22:44:55 PST",
+          "block": 26698522
+        }
+      },
+      "needsNewContract": true,
+      "needsNewContractNote": "Universal FlashLiquidator only (not deployed); V4 key must be owner-allowed.",
+      "source": "docs/UNIVERSAL-CONTRACT.md; live reads at block 26698522",
+      "read": {
+        "block": 26698522,
+        "blockHash": "0xb6f6bdc8207aa501110008335865650b8b743b8e57fb51ea163cdd3c930e8f30",
+        "host": "ethereum-rpc.publicnode.com",
+        "readAtPt": "2026-12-23 22:43:46 PST",
+        "method": "eth_getCode at the chain block in the chain row"
+      },
+      "evidence": [
+        {
+          "address": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+          "codeBytes": 24009,
+          "readAtPt": "2026-12-23 22:43:46 PST",
+          "host": "ethereum-rpc.publicnode.com",
+          "block": 26698522
+        },
+        {
+          "role": "PoolManager",
+          "address": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+          "codeBytes": 24009,
+          "readAtPt": "2026-12-23 22:43:46 PST",
+          "host": "ethereum-rpc.publicnode.com",
+          "block": 26698522
+        }
+      ]
+    },
+    {
+      "id": "base-uniswap-v3",
+      "chain": "base",
+      "chainId": 8453,
+      "name": "Uniswap V3",
+      "version": "V3: SwapRouter02, QuoterV2, factory, pools",
+      "family": "evm",
+      "routerAddress": "0x2626664c2603336E57B271c5C0b26F421741e481",
+      "routerRead": {
+        "address": "0x2626664c2603336E57B271c5C0b26F421741e481",
+        "codeBytes": 24497,
+        "readAtPt": "2026-12-23 22:43:56 PST",
+        "host": "base-rpc.publicnode.com",
+        "block": 74521304
+      },
+      "routerStatus": "READ_ON_CHAIN",
+      "supporting": [
+        {
+          "role": "QuoterV2",
+          "address": "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a",
+          "codeBytes": 8273,
+          "readAtPt": "2026-12-23 22:43:57 PST",
+          "host": "base-rpc.publicnode.com",
+          "block": 74521304
+        },
+        {
+          "role": "factory",
+          "address": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+          "codeBytes": 24535,
+          "readAtPt": "2026-12-23 22:43:57 PST",
+          "host": "base-rpc.publicnode.com",
+          "block": 74521304
+        },
+        {
+          "role": "WETH/USDC 0.05% pool",
+          "address": "0xd0b53D9277642d899DF5C87A3966A349A798F224",
+          "codeBytes": 22142,
+          "readAtPt": "2026-12-23 22:43:57 PST",
+          "host": "base-rpc.publicnode.com",
+          "block": 74521304
+        }
+      ],
+      "poolFee": {
+        "pool": "0xd0b53D9277642d899DF5C87A3966A349A798F224",
+        "feeRaw": 500,
+        "feeBps": 5,
+        "readAtPt": "2026-12-23 22:44:03 PST",
+        "source": "eth_call fee() at block 74521304"
+      },
+      "confirmed": true,
+      "reachableFromLiveContractToday": "No: Base has no live keeper contract. The Base v4 0xb157626af1AFC4438222895540Fad665D97C807d pin is history (docs/UNIVERSAL-CONTRACT.md line 81) and the universal contract is not deployed.",
+      "liveContractEvidence": {
+        "liveContract": null,
+        "note": "No live contract on Base; Base is not the active path."
+      },
+      "needsNewContract": true,
+      "needsNewContractNote": "Universal FlashLiquidator deploy on Base.",
+      "source": "docs/UNIVERSAL-CONTRACT.md line 81; live reads at block 74521304",
+      "read": {
+        "block": 74521304,
+        "blockHash": "0x211b4fa54b9775b20e3044569566efa255bcb1ffc377685f8f5764d383c09678",
+        "host": "base-rpc.publicnode.com",
+        "readAtPt": "2026-12-23 22:43:56 PST",
+        "method": "eth_getCode at the chain block in the chain row"
+      },
+      "evidence": [
+        {
+          "address": "0x2626664c2603336E57B271c5C0b26F421741e481",
+          "codeBytes": 24497,
+          "readAtPt": "2026-12-23 22:43:56 PST",
+          "host": "base-rpc.publicnode.com",
+          "block": 74521304
+        },
+        {
+          "role": "QuoterV2",
+          "address": "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a",
+          "codeBytes": 8273,
+          "readAtPt": "2026-12-23 22:43:57 PST",
+          "host": "base-rpc.publicnode.com",
+          "block": 74521304
+        },
+        {
+          "role": "factory",
+          "address": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+          "codeBytes": 24535,
+          "readAtPt": "2026-12-23 22:43:57 PST",
+          "host": "base-rpc.publicnode.com",
+          "block": 74521304
+        },
+        {
+          "role": "WETH/USDC 0.05% pool",
+          "address": "0xd0b53D9277642d899DF5C87A3966A349A798F224",
+          "codeBytes": 22142,
+          "readAtPt": "2026-12-23 22:43:57 PST",
+          "host": "base-rpc.publicnode.com",
+          "block": 74521304
+        }
+      ]
+    },
+    {
+      "id": "base-aerodrome-slipstream",
+      "chain": "base",
+      "chainId": 8453,
+      "name": "Aerodrome Slipstream",
+      "version": "Slipstream (concentrated liquidity; quoter + tickSpacing 100 pool in repo)",
+      "family": "evm",
+      "routerAddress": null,
+      "routerStatus": "UNKNOWN",
+      "routerUnknownReason": "The repo names the Slipstream Quoter 0x254cF9E1E6e233aa1AC962CB9B05b2cfeAaE15b0 and WETH/USDC pool 0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59, both read on chain here, but names no Slipstream router address. The router address is UNKNOWN and must be confirmed before a new contract allows it.",
+      "supporting": [
+        {
+          "role": "Slipstream Quoter",
+          "address": "0x254cF9E1E6e233aa1AC962CB9B05b2cfeAaE15b0",
+          "codeBytes": 6934,
+          "readAtPt": "2026-12-23 22:43:58 PST",
+          "host": "base-rpc.publicnode.com",
+          "block": 74521304
+        },
+        {
+          "role": "WETH/USDC tickSpacing 100 pool",
+          "address": "0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59",
+          "codeBytes": 45,
+          "readAtPt": "2026-12-23 22:43:58 PST",
+          "host": "base-rpc.publicnode.com",
+          "block": 74521304
+        }
+      ],
+      "poolFee": {
+        "pool": "0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59",
+        "feeRaw": 107,
+        "feeBps": 1.07,
+        "readAtPt": "2026-12-23 22:44:03 PST",
+        "source": "eth_call fee() at block 74521304; fee moves (146 on 2026-12-21, 123 earlier on 2026-12-23)"
+      },
+      "confirmed": true,
+      "reachableFromLiveContractToday": "No: no live contract on Base and no router address in the repo.",
+      "liveContractEvidence": {
+        "liveContract": null,
+        "note": "Quote-only venue in src/arbitrage.ts; no swap target configured."
+      },
+      "needsNewContract": true,
+      "needsNewContractNote": "Needs a new contract that allows a confirmed Slipstream router and a swap leg.",
+      "source": "src/arbitrage.ts ARB_PAIRS; docs/ARBITRAGE.md; live reads at block 74521304",
+      "read": {
+        "block": 74521304,
+        "blockHash": "0x211b4fa54b9775b20e3044569566efa255bcb1ffc377685f8f5764d383c09678",
+        "host": "base-rpc.publicnode.com",
+        "readAtPt": "2026-12-23 22:43:58 PST",
+        "method": "eth_getCode at the chain block in the chain row"
+      },
+      "evidence": [
+        {
+          "role": "Slipstream Quoter",
+          "address": "0x254cF9E1E6e233aa1AC962CB9B05b2cfeAaE15b0",
+          "codeBytes": 6934,
+          "readAtPt": "2026-12-23 22:43:58 PST",
+          "host": "base-rpc.publicnode.com",
+          "block": 74521304
+        },
+        {
+          "role": "WETH/USDC tickSpacing 100 pool",
+          "address": "0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59",
+          "codeBytes": 45,
+          "readAtPt": "2026-12-23 22:43:58 PST",
+          "host": "base-rpc.publicnode.com",
+          "block": 74521304
+        }
+      ]
+    },
+    {
+      "id": "base-uniswap-v4",
+      "chain": "base",
+      "chainId": 8453,
+      "name": "Uniswap V4",
+      "version": "V4 PoolManager (flash accounting)",
+      "family": "evm",
+      "routerAddress": "0x498581fF718922c3f8e6A244956aF099B2652b2b",
+      "routerRead": {
+        "address": "0x498581fF718922c3f8e6A244956aF099B2652b2b",
+        "codeBytes": 24009,
+        "readAtPt": "2026-12-23 22:43:58 PST",
+        "host": "base-rpc.publicnode.com",
+        "block": 74521304
+      },
+      "routerStatus": "READ_ON_CHAIN",
+      "supporting": [
+        {
+          "role": "PoolManager",
+          "address": "0x498581fF718922c3f8e6A244956aF099B2652b2b",
+          "codeBytes": 24009,
+          "readAtPt": "2026-12-23 22:43:58 PST",
+          "host": "base-rpc.publicnode.com",
+          "block": 74521304
+        }
+      ],
+      "confirmed": true,
+      "reachableFromLiveContractToday": "No: no live contract on Base; universal V4 support is not deployed.",
+      "liveContractEvidence": {
+        "liveContract": null
+      },
+      "needsNewContract": true,
+      "needsNewContractNote": "Universal FlashLiquidator deploy on Base with an allowed V4 pool key.",
+      "source": "docs/UNIVERSAL-CONTRACT.md; live reads at block 74521304",
+      "read": {
+        "block": 74521304,
+        "blockHash": "0x211b4fa54b9775b20e3044569566efa255bcb1ffc377685f8f5764d383c09678",
+        "host": "base-rpc.publicnode.com",
+        "readAtPt": "2026-12-23 22:43:58 PST",
+        "method": "eth_getCode at the chain block in the chain row"
+      },
+      "evidence": [
+        {
+          "address": "0x498581fF718922c3f8e6A244956aF099B2652b2b",
+          "codeBytes": 24009,
+          "readAtPt": "2026-12-23 22:43:58 PST",
+          "host": "base-rpc.publicnode.com",
+          "block": 74521304
+        },
+        {
+          "role": "PoolManager",
+          "address": "0x498581fF718922c3f8e6A244956aF099B2652b2b",
+          "codeBytes": 24009,
+          "readAtPt": "2026-12-23 22:43:58 PST",
+          "host": "base-rpc.publicnode.com",
+          "block": 74521304
+        }
+      ]
+    },
+    {
+      "id": "arbitrum-uniswap-v3",
+      "chain": "arbitrum",
+      "chainId": 42161,
+      "name": "Uniswap V3",
+      "version": "V3: SwapRouter02, QuoterV2, factory, pools",
+      "family": "evm",
+      "routerAddress": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
+      "routerRead": {
+        "address": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
+        "codeBytes": 24497,
+        "readAtPt": "2026-12-23 22:44:04 PST",
+        "host": "arbitrum-rpc.publicnode.com",
+        "block": 536207291
+      },
+      "routerStatus": "READ_ON_CHAIN",
+      "supporting": [
+        {
+          "role": "QuoterV2",
+          "address": "0x61fFE014bA17989E743c5F6cB21bF9697530B21e",
+          "codeBytes": 8273,
+          "readAtPt": "2026-12-23 22:44:04 PST",
+          "host": "arbitrum-rpc.publicnode.com",
+          "block": 536207291
+        },
+        {
+          "role": "factory",
+          "address": "0x1F98431c8aD98523631AE4a59f267346ea31F984",
+          "codeBytes": 24535,
+          "readAtPt": "2026-12-23 22:44:04 PST",
+          "host": "arbitrum-rpc.publicnode.com",
+          "block": 536207291
+        },
+        {
+          "role": "WETH/USDC 0.05% pool",
+          "address": "0xC6962004f452bE9203591991D15f6b388e09E8D0",
+          "codeBytes": 22142,
+          "readAtPt": "2026-12-23 22:44:05 PST",
+          "host": "arbitrum-rpc.publicnode.com",
+          "block": 536207291
+        }
+      ],
+      "poolFee": {
+        "pool": "0xC6962004f452bE9203591991D15f6b388e09E8D0",
+        "feeRaw": 500,
+        "feeBps": 5,
+        "readAtPt": "2026-12-23 22:44:09 PST",
+        "source": "eth_call fee() at block 536207291"
+      },
+      "confirmed": true,
+      "reachableFromLiveContractToday": "No: the old Arbitrum RouteExecutor 0x31837899Aa8e17a5EF802A17e86149216545D076 is deployed (13,436 bytes) but is not wired to the keeper send path and is the older 4-argument contract; the universal contract is not deployed and no arbitrage entry point is live.",
+      "liveContractEvidence": {
+        "oldRouteExecutor": "0x31837899Aa8e17a5EF802A17e86149216545D076",
+        "oldRouteExecutorCodeBytes": 13436,
+        "oldRouteExecutorCodeReadAtPt": "2026-12-23 22:44:06 PST",
+        "note": "docs/UNIVERSAL-CONTRACT.md line 82; src/chains.ts holds the zero placeholder for Arbitrum flashLiquidator."
+      },
+      "needsNewContract": true,
+      "needsNewContractNote": "Universal FlashLiquidator deploy on Arbitrum.",
+      "source": "docs/UNIVERSAL-CONTRACT.md line 82; docs/research/chain-integrations-2026-12-23.md; live reads at block 536207291",
+      "read": {
+        "block": 536207291,
+        "blockHash": "0xebbefb42acefc13a09aba7da68511e669f28c0aea8889f0edee2a7d86a4fe8b4",
+        "host": "arbitrum-rpc.publicnode.com",
+        "readAtPt": "2026-12-23 22:44:04 PST",
+        "method": "eth_getCode at the chain block in the chain row"
+      },
+      "evidence": [
+        {
+          "address": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
+          "codeBytes": 24497,
+          "readAtPt": "2026-12-23 22:44:04 PST",
+          "host": "arbitrum-rpc.publicnode.com",
+          "block": 536207291
+        },
+        {
+          "role": "QuoterV2",
+          "address": "0x61fFE014bA17989E743c5F6cB21bF9697530B21e",
+          "codeBytes": 8273,
+          "readAtPt": "2026-12-23 22:44:04 PST",
+          "host": "arbitrum-rpc.publicnode.com",
+          "block": 536207291
+        },
+        {
+          "role": "factory",
+          "address": "0x1F98431c8aD98523631AE4a59f267346ea31F984",
+          "codeBytes": 24535,
+          "readAtPt": "2026-12-23 22:44:04 PST",
+          "host": "arbitrum-rpc.publicnode.com",
+          "block": 536207291
+        },
+        {
+          "role": "WETH/USDC 0.05% pool",
+          "address": "0xC6962004f452bE9203591991D15f6b388e09E8D0",
+          "codeBytes": 22142,
+          "readAtPt": "2026-12-23 22:44:05 PST",
+          "host": "arbitrum-rpc.publicnode.com",
+          "block": 536207291
+        }
+      ]
+    },
+    {
+      "id": "arbitrum-pancakeswap-v3",
+      "chain": "arbitrum",
+      "chainId": 42161,
+      "name": "PancakeSwap V3",
+      "version": "V3 (QuoterV2 + WETH/USDC pool in repo)",
+      "family": "evm",
+      "routerAddress": null,
+      "routerStatus": "UNKNOWN",
+      "routerUnknownReason": "The repo names the PancakeSwap V3 QuoterV2 0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997 and WETH/USDC pool 0x7fCDC35463E3770c2fB992716Cd070B63540b947, both read on chain here, but names no PancakeSwap V3 router address. The router address is UNKNOWN and must be confirmed before a new contract allows it.",
+      "supporting": [
+        {
+          "role": "QuoterV2",
+          "address": "0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997",
+          "codeBytes": 8331,
+          "readAtPt": "2026-12-23 22:44:05 PST",
+          "host": "arbitrum-rpc.publicnode.com",
+          "block": 536207291
+        },
+        {
+          "role": "WETH/USDC pool",
+          "address": "0x7fCDC35463E3770c2fB992716Cd070B63540b947",
+          "codeBytes": 22962,
+          "readAtPt": "2026-12-23 22:44:05 PST",
+          "host": "arbitrum-rpc.publicnode.com",
+          "block": 536207291
+        }
+      ],
+      "poolFee": {
+        "pool": "0x7fCDC35463E3770c2fB992716Cd070B63540b947",
+        "feeRaw": 100,
+        "feeBps": 1,
+        "readAtPt": "2026-12-23 22:44:10 PST",
+        "source": "eth_call fee() at block 536207291"
+      },
+      "confirmed": true,
+      "reachableFromLiveContractToday": "No: no live contract supports a PancakeSwap V3 leg.",
+      "liveContractEvidence": {
+        "liveContract": null,
+        "note": "Quoted venue in src/arbitrage.ts; not an allowed swap target anywhere live."
+      },
+      "needsNewContract": true,
+      "needsNewContractNote": "Needs a new contract that allows a confirmed PancakeSwap V3 router and a swap leg.",
+      "source": "src/arbitrage.ts ARB_PAIRS; docs/research/chain-integrations-2026-12-23.md; live reads at block 536207291",
+      "read": {
+        "block": 536207291,
+        "blockHash": "0xebbefb42acefc13a09aba7da68511e669f28c0aea8889f0edee2a7d86a4fe8b4",
+        "host": "arbitrum-rpc.publicnode.com",
+        "readAtPt": "2026-12-23 22:44:05 PST",
+        "method": "eth_getCode at the chain block in the chain row"
+      },
+      "evidence": [
+        {
+          "role": "QuoterV2",
+          "address": "0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997",
+          "codeBytes": 8331,
+          "readAtPt": "2026-12-23 22:44:05 PST",
+          "host": "arbitrum-rpc.publicnode.com",
+          "block": 536207291
+        },
+        {
+          "role": "WETH/USDC pool",
+          "address": "0x7fCDC35463E3770c2fB992716Cd070B63540b947",
+          "codeBytes": 22962,
+          "readAtPt": "2026-12-23 22:44:05 PST",
+          "host": "arbitrum-rpc.publicnode.com",
+          "block": 536207291
+        }
+      ]
+    },
+    {
+      "id": "arbitrum-uniswap-v4",
+      "chain": "arbitrum",
+      "chainId": 42161,
+      "name": "Uniswap V4",
+      "version": "V4 PoolManager (candidate, unconfirmed)",
+      "family": "evm",
+      "routerAddress": null,
+      "routerStatus": "CANDIDATE_UNCONFIRMED",
+      "routerUnknownReason": "No confirmed Arbitrum V4 PoolManager address exists in the repo. The constructor-word candidate 0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32 has 24,009 code bytes, and the Ethereum mainnet PoolManager 0x000000000004444c5dc75cB358380D2e3dE08A90 has 0 code bytes on Arbitrum at block 536207291. The venue/router is UNKNOWN until confirmed.",
+      "candidate": {
+        "address": "0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32",
+        "codeBytes": 24009,
+        "readAtPt": "2026-12-23 22:44:05 PST",
+        "host": "arbitrum-rpc.publicnode.com",
+        "block": 536207291
+      },
+      "supporting": [
+        {
+          "role": "candidate PoolManager",
+          "address": "0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32",
+          "codeBytes": 24009,
+          "readAtPt": "2026-12-23 22:44:05 PST",
+          "host": "arbitrum-rpc.publicnode.com",
+          "block": 536207291
+        }
+      ],
+      "probes": [
+        {
+          "role": "Ethereum mainnet PoolManager probed on Arbitrum (0 code bytes)",
+          "address": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+          "codeBytes": 0,
+          "readAtPt": "2026-12-23 22:44:06 PST",
+          "host": "arbitrum-rpc.publicnode.com",
+          "block": 536207291
+        }
+      ],
+      "confirmed": false,
+      "reachableFromLiveContractToday": "No: provider 14 is disabled on Arbitrum and no live contract supports a V4 leg.",
+      "liveContractEvidence": {
+        "liveContract": null
+      },
+      "needsNewContract": true,
+      "needsNewContractNote": "Confirm the PoolManager address, then deploy the universal contract with an allowed V4 pool key.",
+      "source": "config/chains/arbitrum.json; docs/UNIVERSAL-CONTRACT.md; live reads at block 536207291",
+      "read": {
+        "block": 536207291,
+        "blockHash": "0xebbefb42acefc13a09aba7da68511e669f28c0aea8889f0edee2a7d86a4fe8b4",
+        "host": "arbitrum-rpc.publicnode.com",
+        "readAtPt": "2026-12-23 22:44:05 PST",
+        "method": "eth_getCode at the chain block in the chain row"
+      },
+      "evidence": [
+        {
+          "role": "candidate PoolManager",
+          "address": "0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32",
+          "codeBytes": 24009,
+          "readAtPt": "2026-12-23 22:44:05 PST",
+          "host": "arbitrum-rpc.publicnode.com",
+          "block": 536207291
+        }
+      ]
+    },
+    {
+      "id": "solana-jupiter",
+      "chain": "solana",
+      "chainId": null,
+      "name": "Jupiter Swap V2",
+      "version": "Swap API V2 /order aggregator",
+      "family": "solana",
+      "routerAddress": null,
+      "routerStatus": "NONE_ONCHAIN",
+      "routerUnknownReason": "Solana has no router contract and this repo names no Solana router or program address. The live quote response reported router \"jupiterz\" and routePlan AMM key 5g1mPDQMYUc7ic4DwaSGHkvgdykbFZsjiswR8eKfdn8E (label JupiterZ), which is an AMM account, not a router address. No on-chain router address exists to read.",
+      "read": {
+        "slot": 485302841,
+        "genesisHash": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+        "host": "api.mainnet.solana.com",
+        "readAtPt": "2026-12-23 22:44:10 PST - 2026-12-23 22:44:13 PST",
+        "method": "getSlot, getGenesisHash, getAccountInfo, Jupiter GET /order"
+      },
+      "supporting": [
+        {
+          "role": "SOL mint account",
+          "address": "So11111111111111111111111111111111111111112",
+          "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+          "dataBytes": 82,
+          "readAtPt": "2026-12-23 22:44:11 PST",
+          "host": "api.mainnet.solana.com",
+          "slot": 485302841
+        },
+        {
+          "role": "USDC mint account",
+          "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+          "dataBytes": 82,
+          "readAtPt": "2026-12-23 22:44:12 PST",
+          "host": "api.mainnet.solana.com",
+          "slot": 485302841
+        }
+      ],
+      "quote": {
+        "url": "https://api.jup.ag/swap/v2/order?inputMint=So11111111111111111111111111111111111111112&outputMint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount=1000000000",
+        "status": 200,
+        "readAtUtc": "2026-12-24T06:44:12.540Z",
+        "readAtPt": "2026-12-23 22:44:12 PST",
+        "doneAtUtc": "2026-12-24T06:44:13.001Z",
+        "doneAtPt": "2026-12-23 22:44:13 PST",
+        "ok": true,
+        "router": "jupiterz",
+        "inAmount": "1000000000",
+        "outAmount": "59588362",
+        "feeBps": 2,
+        "transactionNull": true,
+        "routePlan": [
+          {
+            "ammKey": "5g1mPDQMYUc7ic4DwaSGHkvgdykbFZsjiswR8eKfdn8E",
+            "label": "JupiterZ",
+            "inputMint": "So11111111111111111111111111111111111111112",
+            "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "inAmount": "1000000000",
+            "outAmount": "59588362"
+          }
+        ]
+      },
+      "confirmed": true,
+      "reachableFromLiveContractToday": "No: there is no Solana program, no Solana flash lender, no live contract and no send path. Aave is not deployed on Solana.",
+      "liveContractEvidence": {
+        "liveContract": null,
+        "note": "docs/SOLANA.md: read-only quote stage only; no program, no lending market, no execution path."
+      },
+      "needsNewContract": true,
+      "needsNewContractNote": "A new Solana program and a Solana flash lender are needed; none is integrated.",
+      "source": "docs/SOLANA.md; config/solana/chain.json; src/solana.ts; live reads at slot 485302841 and Jupiter quote 2026-12-23 22:44:12-22:44:13 PST",
+      "evidence": [
+        {
+          "role": "SOL mint account",
+          "address": "So11111111111111111111111111111111111111112",
+          "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+          "dataBytes": 82,
+          "readAtPt": "2026-12-23 22:44:11 PST",
+          "host": "api.mainnet.solana.com",
+          "slot": 485302841
+        },
+        {
+          "role": "USDC mint account",
+          "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+          "dataBytes": 82,
+          "readAtPt": "2026-12-23 22:44:12 PST",
+          "host": "api.mainnet.solana.com",
+          "slot": 485302841
+        }
+      ]
+    }
+  ],
+  "lenders": [
+    {
+      "providerId": 1,
+      "name": "Aave V3 Pool (flashLoanSimple)",
+      "entry": "flashLoanSimple",
+      "callback": "executeOperation(address,uint256,uint256,address,bytes)",
+      "liveChains": [
+        "ethereum",
+        "base",
+        "arbitrum"
+      ],
+      "chainsUnknown": {},
+      "evidence": {
+        "ethereum": {
+          "status": "live",
+          "address": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+          "codeBytes": 2400,
+          "readAtPt": "2026-12-23 22:43:47 PST",
+          "host": "ethereum-rpc.publicnode.com",
+          "block": 26698522
+        },
+        "base": {
+          "status": "live",
+          "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+          "codeBytes": 1933,
+          "readAtPt": "2026-12-23 22:43:59 PST",
+          "host": "base-rpc.publicnode.com",
+          "block": 74521304
+        },
+        "arbitrum": {
+          "status": "live",
+          "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+          "codeBytes": 2400,
+          "readAtPt": "2026-12-23 22:44:06 PST",
+          "host": "arbitrum-rpc.publicnode.com",
+          "block": 536207291
+        }
+      },
+      "fee": {
+        "kind": "docs-fixed",
+        "bps": 5,
+        "liveBpsAtRead": 5,
+        "formula": "FLASHLOAN_PREMIUM_TOTAL() bps; set to 5 bps at deployment and changeable by governance (A08-1)",
+        "canonClaim": "A08-1",
+        "canonText": "0.05% (5 bps)",
+        "docUrl": "https://aave.com/docs/aave-v3/guides/flash-loans",
+        "docReadAtPt": "2026-12-23 15:35:56 PST",
+        "liveReads": [
+          {
+            "chain": "ethereum",
+            "block": 26698522,
+            "method": "FLASHLOAN_PREMIUM_TOTAL()",
+            "raw": "5",
+            "unit": "bps",
+            "bps": 5,
+            "readAtPt": "2026-12-23 22:44:55 PST",
+            "host": "ethereum-rpc.publicnode.com"
+          },
+          {
+            "chain": "base",
+            "block": 74521304,
+            "method": "FLASHLOAN_PREMIUM_TOTAL()",
+            "raw": "5",
+            "unit": "bps",
+            "bps": 5,
+            "readAtPt": "2026-12-23 22:44:02 PST",
+            "host": "base-rpc.publicnode.com"
+          },
+          {
+            "chain": "arbitrum",
+            "block": 536207291,
+            "method": "FLASHLOAN_PREMIUM_TOTAL()",
+            "raw": "5",
+            "unit": "bps",
+            "bps": 5,
+            "readAtPt": "2026-12-23 22:44:08 PST",
+            "host": "arbitrum-rpc.publicnode.com"
+          }
+        ],
+        "note": "All three live reads returned 5, matching the cited 5 bps. A08-3 states executeOperation returns amount + fee and the Pool pulls amount + fee by transferFrom in the same transaction."
+      },
+      "canFundOneTx": true,
+      "canFundNote": "Yes: flashLoanSimple calls executeOperation inside the same transaction and pulls amount + fee by transferFrom (A08-3); universal contract PROVIDER_AAVE=1.",
+      "universalSupport": true,
+      "liveMainnetSupport": false,
+      "notes": "Live mainnet 7,678-byte contract does not support Aave (Balancer V2 only); universal supports it."
+    },
+    {
+      "providerId": 2,
+      "name": "Balancer V2 Vault",
+      "entry": "flashLoan",
+      "callback": "receiveFlashLoan(address[],uint256[],uint256[],bytes)",
+      "liveChains": [
+        "ethereum",
+        "base",
+        "arbitrum"
+      ],
+      "chainsUnknown": {},
+      "evidence": {
+        "ethereum": {
+          "status": "live",
+          "address": "0xBA12222222228d8Ba445958a75a0704d566BF2C8",
+          "codeBytes": 24512,
+          "readAtPt": "2026-12-23 22:43:47 PST",
+          "host": "ethereum-rpc.publicnode.com",
+          "block": 26698522
+        },
+        "base": {
+          "status": "live",
+          "address": "0xBA12222222228d8Ba445958a75a0704d566BF2C8",
+          "codeBytes": 24512,
+          "readAtPt": "2026-12-23 22:43:59 PST",
+          "host": "base-rpc.publicnode.com",
+          "block": 74521304
+        },
+        "arbitrum": {
+          "status": "live",
+          "address": "0xBA12222222228d8Ba445958a75a0704d566BF2C8",
+          "codeBytes": 24512,
+          "readAtPt": "2026-12-23 22:44:07 PST",
+          "host": "arbitrum-rpc.publicnode.com",
+          "block": 536207291
+        }
+      },
+      "fee": {
+        "kind": "docs-fixed",
+        "bps": 0,
+        "liveBpsAtRead": 0,
+        "formula": "Vault collector getFlashLoanFeePercentage() WAD; docs state currently 0 fees (L01-1)",
+        "canonClaim": "L01-1",
+        "canonText": "currently charge 0 fees",
+        "docUrl": "https://docs-v2.balancer.fi/reference/contracts/flash-loans.html",
+        "docReadAtPt": "2026-12-23 15:35:57 PST",
+        "liveReads": [
+          {
+            "chain": "ethereum",
+            "block": 26698522,
+            "method": "getProtocolFeesCollector(); collector.getFlashLoanFeePercentage()",
+            "raw": "0",
+            "unit": "wad",
+            "bps": 0,
+            "readAtPt": "2026-12-23 22:45:17 PST",
+            "host": "ethereum-rpc.publicnode.com",
+            "collector": "0xce88686553686DA562CE7Cea497CE749DA109f9F"
+          },
+          {
+            "chain": "base",
+            "block": 74521304,
+            "method": "getProtocolFeesCollector(); collector.getFlashLoanFeePercentage()",
+            "raw": "0",
+            "unit": "wad",
+            "bps": 0,
+            "readAtPt": "2026-12-23 22:44:02 PST",
+            "host": "base-rpc.publicnode.com",
+            "collector": "0xce88686553686DA562CE7Cea497CE749DA109f9F"
+          },
+          {
+            "chain": "arbitrum",
+            "block": 536207291,
+            "method": "getProtocolFeesCollector(); collector.getFlashLoanFeePercentage()",
+            "raw": "0",
+            "unit": "wad",
+            "bps": 0,
+            "readAtPt": "2026-12-23 22:44:09 PST",
+            "host": "arbitrum-rpc.publicnode.com",
+            "collector": "0xce88686553686DA562CE7Cea497CE749DA109f9F"
+          }
+        ],
+        "note": "All three live reads returned 0 WAD through the same collector 0xce88686553686DA562CE7Cea497CE749DA109f9F, matching the cited 0 fees."
+      },
+      "canFundOneTx": true,
+      "canFundNote": "Yes: receiveFlashLoan callback inside the same transaction; this is the one lender the live mainnet contract uses (Balancer V2 path only, docs/UNIVERSAL-CONTRACT.md line 80).",
+      "universalSupport": true,
+      "liveMainnetSupport": true,
+      "notes": "Live mainnet legacy contract can borrow from this Vault; no arbitrage entry point is present."
+    },
+    {
+      "providerId": 3,
+      "name": "Morpho Blue",
+      "entry": "flashLoan",
+      "callback": "onMorphoFlashLoan(uint256,bytes)",
+      "liveChains": [
+        "ethereum",
+        "base"
+      ],
+      "chainsUnknown": {
+        "arbitrum": "UNKNOWN: no confirmed Arbitrum Morpho address in the repo or config (provider 3 disabled); the constructor-word candidate 0x6c247b1F6182318877311737BaC0844bAa518F5e has 15,582 code bytes at block 536207291, read 2026-12-23 22:44:07 PST, but is not confirmed."
+      },
+      "evidence": {
+        "ethereum": {
+          "status": "live",
+          "address": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
+          "codeBytes": 15623,
+          "readAtPt": "2026-12-23 22:43:47 PST",
+          "host": "ethereum-rpc.publicnode.com",
+          "block": 26698522
+        },
+        "base": {
+          "status": "live",
+          "address": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
+          "codeBytes": 15623,
+          "readAtPt": "2026-12-23 22:43:59 PST",
+          "host": "base-rpc.publicnode.com",
+          "block": 74521304
+        },
+        "arbitrum": {
+          "status": "UNKNOWN",
+          "reason": "UNKNOWN: no confirmed Arbitrum Morpho address in the repo or config (provider 3 disabled); the constructor-word candidate 0x6c247b1F6182318877311737BaC0844bAa518F5e has 15,582 code bytes at block 536207291, read 2026-12-23 22:44:07 PST, but is not confirmed.",
+          "candidate": {
+            "status": "live",
+            "address": "0x6c247b1F6182318877311737BaC0844bAa518F5e",
+            "codeBytes": 15582,
+            "readAtPt": "2026-12-23 22:44:07 PST",
+            "host": "arbitrum-rpc.publicnode.com",
+            "block": 536207291
+          }
+        }
+      },
+      "fee": {
+        "kind": "unknown",
+        "bps": null,
+        "formula": "UNKNOWN numeric fee: L03-2 says no fee is stated; flashLoan pulls repayment with approval and the callback carries no fee (L03-1); repo audit 2026-12-21 records 0 bps (none).",
+        "canonClaim": "L03-2",
+        "canonText": "No fee is stated on this page",
+        "docUrl": "https://docs.morpho.org/learn/concepts/flashloans/",
+        "docReadAtPt": "2026-12-23 15:35:57 PST",
+        "note": "The repo provider audit records 0 bps and the fork suite passes real zero and positive loans, but the official page states no numeric fee, so the fee stays UNKNOWN here.",
+        "liveReads": []
+      },
+      "canFundOneTx": true,
+      "canFundNote": "Yes: flashLoan transfers the token, calls onMorphoFlashLoan, then pulls repayment in the same transaction (L03-1); universal PROVIDER_MORPHO=3.",
+      "universalSupport": true,
+      "liveMainnetSupport": false,
+      "notes": "Post-callback approval of exactly the amount owed is revoked in the same transaction (docs/LIQUIDATION.md)."
+    },
+    {
+      "providerId": 4,
+      "name": "Uniswap V3 pool",
+      "entry": "flash",
+      "callback": "uniswapV3FlashCallback(uint256,uint256,bytes)",
+      "liveChains": [
+        "ethereum",
+        "base",
+        "arbitrum"
+      ],
+      "chainsUnknown": {},
+      "evidence": {
+        "ethereum": {
+          "status": "live",
+          "address": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640",
+          "codeBytes": 22142,
+          "readAtPt": "2026-12-23 22:43:46 PST",
+          "host": "ethereum-rpc.publicnode.com",
+          "block": 26698522
+        },
+        "base": {
+          "status": "live",
+          "address": "0xd0b53D9277642d899DF5C87A3966A349A798F224",
+          "codeBytes": 22142,
+          "readAtPt": "2026-12-23 22:43:57 PST",
+          "host": "base-rpc.publicnode.com",
+          "block": 74521304
+        },
+        "arbitrum": {
+          "status": "live",
+          "address": "0xC6962004f452bE9203591991D15f6b388e09E8D0",
+          "codeBytes": 22142,
+          "readAtPt": "2026-12-23 22:44:05 PST",
+          "host": "arbitrum-rpc.publicnode.com",
+          "block": 536207291
+        }
+      },
+      "fee": {
+        "kind": "docs-formula",
+        "bps": null,
+        "liveBpsAtRead": 5,
+        "formula": "pool fee tier: pool.fee() / 100 bps; the flash callback fee0/fee1 are the borrowed-side share of that pool fee",
+        "canonClaim": "U02B-1",
+        "canonText": "v3 standard tiers 0.05%, 0.30% and 1%",
+        "docUrl": "https://developers.uniswap.org/docs/get-started/concepts/fees",
+        "docReadAtPt": "2026-12-23 15:36:25 PST",
+        "supportingClaims": [
+          "U01-1"
+        ],
+        "liveReads": [
+          {
+            "chain": "ethereum",
+            "block": 26698522,
+            "method": "pool.fee()",
+            "raw": "500",
+            "unit": "pool-fee-raw",
+            "bps": 5,
+            "readAtPt": "2026-12-23 22:44:55 PST",
+            "host": "ethereum-rpc.publicnode.com",
+            "valueAtReadBps": 5
+          },
+          {
+            "chain": "base",
+            "block": 74521304,
+            "method": "pool.fee()",
+            "raw": "500",
+            "unit": "pool-fee-raw",
+            "bps": 5,
+            "readAtPt": "2026-12-23 22:44:03 PST",
+            "host": "base-rpc.publicnode.com",
+            "valueAtReadBps": 5
+          },
+          {
+            "chain": "arbitrum",
+            "block": 536207291,
+            "method": "pool.fee()",
+            "raw": "500",
+            "unit": "pool-fee-raw",
+            "bps": 5,
+            "readAtPt": "2026-12-23 22:44:09 PST",
+            "host": "arbitrum-rpc.publicnode.com",
+            "valueAtReadBps": 5
+          }
+        ],
+        "note": "Each WETH/USDC 0.05% pool read fee()=500 at the pinned block, so 5 bps. U01-2 says the getting-started page states no flash fee number; U01-1 names the fee0/fee1 callback."
+      },
+      "canFundOneTx": true,
+      "canFundNote": "Yes: pool.flash calls uniswapV3FlashCallback with fee0/fee1 in the same transaction (U01-1); universal PROVIDER_UNISWAP_V3=4.",
+      "universalSupport": true,
+      "liveMainnetSupport": false,
+      "notes": "The same pool is also a swap venue; as a flash lender the pool charges its fee tier."
+    },
+    {
+      "providerId": 5,
+      "name": "Compound V3 Comet",
+      "entry": "flashLoan (not present)",
+      "callback": "onFlashLoan(address,address,uint256,uint256,bytes) (when compatible)",
+      "liveChains": [
+        "ethereum",
+        "base"
+      ],
+      "chainsUnknown": {
+        "arbitrum": "UNKNOWN: no confirmed Arbitrum Comet address in the repo or config (provider 5 disabled)."
+      },
+      "evidence": {
+        "ethereum": {
+          "status": "live",
+          "address": "0xA17581A9E3356d9A858b789D68B4d866e593aE94",
+          "codeBytes": 1878,
+          "readAtPt": "2026-12-23 22:43:48 PST",
+          "host": "ethereum-rpc.publicnode.com",
+          "block": 26698522
+        },
+        "base": {
+          "status": "live",
+          "address": "0x9c4ec768c28520B50860ea7a15bd7213a9fF58bf",
+          "codeBytes": 1878,
+          "readAtPt": "2026-12-23 22:44:00 PST",
+          "host": "base-rpc.publicnode.com",
+          "block": 74521304
+        },
+        "arbitrum": {
+          "status": "UNKNOWN",
+          "reason": "UNKNOWN: no confirmed Arbitrum Comet address in the repo or config (provider 5 disabled)."
+        }
+      },
+      "fee": {
+        "kind": "unknown",
+        "bps": null,
+        "formula": "NOT A FLASH LENDER: no flashLoan function; no numeric flash fee exists to price.",
+        "canonClaim": "L04-1",
+        "canonText": "no flashLoan function or numeric flash fee is present",
+        "docUrl": "https://docs.compound.finance/",
+        "docReadAtPt": "2026-12-23 15:35:57 PST",
+        "note": "The deployed Comet has no flashLoan; docs and the 2026-12-21 provider audit mark it NOT A FLASH LENDER. The proof test in the mainnet fork confirms no entry point.",
+        "liveReads": []
+      },
+      "canFundOneTx": false,
+      "canFundNote": "No: no flashLoan function exists on Compound III Comet, so it cannot fund a swap-then-repay arbitrage in one transaction.",
+      "universalSupport": true,
+      "liveMainnetSupport": false,
+      "notes": "Provider id 5 exists in the universal dispatch, but no valid entry point can fund a route."
+    },
+    {
+      "providerId": 6,
+      "name": "Euler V2 EVault",
+      "entry": "flashLoan(uint256,bytes)",
+      "callback": "onFlashLoan(bytes)",
+      "liveChains": [
+        "ethereum",
+        "base"
+      ],
+      "chainsUnknown": {
+        "arbitrum": "UNKNOWN: no confirmed Arbitrum Euler EVault address in the repo or config (provider 6 disabled)."
+      },
+      "evidence": {
+        "ethereum": {
+          "status": "live",
+          "address": "0xD8b27CF359b7D15710a5BE299AF6e7Bf904984C2",
+          "codeBytes": 366,
+          "readAtPt": "2026-12-23 22:43:48 PST",
+          "host": "ethereum-rpc.publicnode.com",
+          "block": 26698522
+        },
+        "base": {
+          "status": "live",
+          "address": "0xC64FD6138f980a5587412dAC75E04363046aE32E",
+          "codeBytes": 366,
+          "readAtPt": "2026-12-23 22:44:00 PST",
+          "host": "base-rpc.publicnode.com",
+          "block": 74521304
+        },
+        "arbitrum": {
+          "status": "UNKNOWN",
+          "reason": "UNKNOWN: no confirmed Arbitrum Euler EVault address in the repo or config (provider 6 disabled)."
+        }
+      },
+      "fee": {
+        "kind": "unknown",
+        "bps": null,
+        "formula": "UNKNOWN numeric fee: an EVK hook can impose a percentage flash-loan fee; no numeric value is stated in L05-2 or L06-1; repo audit records none in the callback (0).",
+        "canonClaim": "L05-2",
+        "canonText": "A configured hook can impose additional policy or fees; no numeric fee is stated on this page",
+        "docUrl": "https://docs.euler.finance/build/evk/interacting-with-vaults",
+        "docReadAtPt": "2026-12-23 15:35:58 PST",
+        "supportingClaims": [
+          "L06-1"
+        ],
+        "note": "L05-1 requires the vault asset balance restored before the callback completes, so a shortfall reverts. A configured hook may add an unquantified fee; UNKNOWN.",
+        "liveReads": []
+      },
+      "canFundOneTx": true,
+      "canFundNote": "Yes: flashLoan transfers the asset, calls onFlashLoan, and requires the vault asset balance restored before the callback completes (L05-1); universal PROVIDER_EULER=6.",
+      "universalSupport": true,
+      "liveMainnetSupport": false,
+      "notes": "The EVault address read is the 366-byte beacon proxy eWETH-38 on Ethereum and Base."
+    },
+    {
+      "providerId": 7,
+      "name": "Spark Pool",
+      "entry": "flashLoan",
+      "callback": "executeOperation(address[],uint256[],uint256[],address,bytes)",
+      "liveChains": [
+        "ethereum"
+      ],
+      "chainsUnknown": {
+        "base": "UNKNOWN: provider 7 is off on Base; config/chains/base.json records the mainnet Spark pool 0xC13e21B648A5Ee794902342038FF3aDAB66BE987 returned 0 code bytes at block 68,552,098 (2026-12-21); no Base address is confirmed.",
+        "arbitrum": "UNKNOWN: no Spark address in the repo or config for Arbitrum (provider 7 off)."
+      },
+      "evidence": {
+        "ethereum": {
+          "status": "live",
+          "address": "0xC13e21B648A5Ee794902342038FF3aDAB66BE987",
+          "codeBytes": 2400,
+          "readAtPt": "2026-12-23 22:43:48 PST",
+          "host": "ethereum-rpc.publicnode.com",
+          "block": 26698522
+        },
+        "base": {
+          "status": "UNKNOWN",
+          "reason": "UNKNOWN: provider 7 is off on Base; config/chains/base.json records the mainnet Spark pool 0xC13e21B648A5Ee794902342038FF3aDAB66BE987 returned 0 code bytes at block 68,552,098 (2026-12-21); no Base address is confirmed."
+        },
+        "arbitrum": {
+          "status": "UNKNOWN",
+          "reason": "UNKNOWN: no Spark address in the repo or config for Arbitrum (provider 7 off)."
+        }
+      },
+      "fee": {
+        "kind": "docs-formula",
+        "bps": null,
+        "liveBpsAtRead": 0,
+        "formula": "FLASHLOAN_PREMIUM_TOTAL() bps; governance-set and read on chain; waived for FLASH_BORROWER_ROLE on multi-asset flashLoan and never waived for flashLoanSimple (L08-1)",
+        "canonClaim": "L08-1",
+        "canonText": "bps governance-set and read from FLASHLOAN_PREMIUM_TOTAL() and FLASHLOAN_PREMIUM_TO_PROTOCOL()",
+        "docUrl": "https://docs.spark.finance/dev/sparklend/features/flash-loans",
+        "docReadAtPt": "2026-12-23 15:35:57 PST",
+        "liveReads": [
+          {
+            "chain": "ethereum",
+            "block": 26698522,
+            "method": "FLASHLOAN_PREMIUM_TOTAL()",
+            "raw": "0",
+            "unit": "bps",
+            "bps": 0,
+            "readAtPt": "2026-12-23 22:44:55 PST",
+            "host": "ethereum-rpc.publicnode.com"
+          }
+        ],
+        "note": "Live Ethereum read returned 0 bps at block 26698522. No numeric fee is fixed by the docs; it is a governance-set variable."
+      },
+      "canFundOneTx": true,
+      "canFundNote": "Yes: flash loans must repay in-transaction and executeOperation must return true or revert (L08-2); universal PROVIDER_SPARK=7.",
+      "universalSupport": true,
+      "liveMainnetSupport": false,
+      "notes": "Live mainnet FlashLiquidator does not support Spark; universal supports it."
+    },
+    {
+      "providerId": 8,
+      "name": "Uniswap V2 pair",
+      "entry": "swap (flash swap)",
+      "callback": "uniswapV2Call(address,uint256,uint256,bytes)",
+      "liveChains": [
+        "ethereum",
+        "base"
+      ],
+      "chainsUnknown": {
+        "arbitrum": "UNKNOWN: no Uniswap V2 pair address for Arbitrum in the repo or config (provider 8 off)."
+      },
+      "evidence": {
+        "ethereum": {
+          "status": "live",
+          "address": "0xB4e16d0168e52d35CaCD2c6185b44281Ec28C9Dc",
+          "codeBytes": 11293,
+          "readAtPt": "2026-12-23 22:43:49 PST",
+          "host": "ethereum-rpc.publicnode.com",
+          "block": 26698522
+        },
+        "base": {
+          "status": "live",
+          "address": "0x88A43bbDF9D098eEC7bCEda4e2494615dfD9bB9C",
+          "codeBytes": 11293,
+          "readAtPt": "2026-12-23 22:44:00 PST",
+          "host": "base-rpc.publicnode.com",
+          "block": 74521304
+        },
+        "arbitrum": {
+          "status": "UNKNOWN",
+          "reason": "UNKNOWN: no Uniswap V2 pair address for Arbitrum in the repo or config (provider 8 off)."
+        }
+      },
+      "fee": {
+        "kind": "docs-formula",
+        "bps": null,
+        "liveBpsAtRead": 30,
+        "formula": "0.3% (30 bps) LP fee on the flash swap; direct repayment about 30.09 bps (U05-2); universal default v2FeeBps 30 (audit 2026-12-21)",
+        "canonClaim": "U05-1",
+        "canonText": "pair invariant after the 0.3% LP fee",
+        "docUrl": "https://docs.uniswap.org/contracts/v2/guides/smart-contract-integration/using-flash-swaps",
+        "docReadAtPt": "2026-12-23 15:35:57 PST",
+        "supportingClaims": [
+          "U05-2"
+        ],
+        "note": "The fee is enforced by the pair invariant (repayment after the 0.3% LP fee); no separate fee getter exists. Audit records v2FeeBps default 30 bps.",
+        "liveReads": []
+      },
+      "canFundOneTx": true,
+      "canFundNote": "Yes: pair.swap calls uniswapV2Call with the borrowed amount in the same transaction (U05-1); universal PROVIDER_UNISWAP_V2=8.",
+      "universalSupport": true,
+      "liveMainnetSupport": false,
+      "notes": "The read pairs are WETH/USDC pairs read on Ethereum and Base."
+    },
+    {
+      "providerId": 9,
+      "name": "Equalizer",
+      "entry": "flashLoan",
+      "callback": "onFlashLoan(address,address,uint256,uint256,bytes)",
+      "liveChains": [],
+      "chainsUnknown": {
+        "ethereum": "UNKNOWN: no deployment address in the repo or config; docs L09-1 records no mainnet deployment, with a proof test only.",
+        "base": "UNKNOWN: no Base address recorded (provider 9 off; no Equalizer address on Base this tree can name).",
+        "arbitrum": "UNKNOWN: no Arbitrum address recorded (provider 9 off)."
+      },
+      "evidence": {
+        "ethereum": {
+          "status": "UNKNOWN",
+          "reason": "UNKNOWN: no deployment address in the repo or config; docs L09-1 records no mainnet deployment, with a proof test only."
+        },
+        "base": {
+          "status": "UNKNOWN",
+          "reason": "UNKNOWN: no Base address recorded (provider 9 off; no Equalizer address on Base this tree can name)."
+        },
+        "arbitrum": {
+          "status": "UNKNOWN",
+          "reason": "UNKNOWN: no Arbitrum address recorded (provider 9 off)."
+        }
+      },
+      "fee": {
+        "kind": "unknown",
+        "bps": null,
+        "formula": "UNKNOWN numeric fee: no numeric flash-loan fee or cap is stated in L09-1; repo audit records fee in callback when deployed.",
+        "canonClaim": "L09-1",
+        "canonText": "no numeric flash-loan fee or cap stated",
+        "docUrl": "https://docs.equalizer.exchange/",
+        "docReadAtPt": "2026-12-23 15:35:57 PST",
+        "note": "No mainnet deployment; not available on any chain confirmed by this repo.",
+        "liveReads": []
+      },
+      "canFundOneTx": false,
+      "canFundNote": "No today: no confirmed deployment on any chain. The universal source has the callback for a future deployed Equalizer.",
+      "universalSupport": true,
+      "liveMainnetSupport": false,
+      "notes": "docs/PROVIDER-AUDIT.md: NOT ON MAINNET, proof test only."
+    },
+    {
+      "providerId": 10,
+      "name": "dYdX Solo Margin",
+      "entry": "operate",
+      "callback": "callFunction",
+      "liveChains": [
+        "ethereum"
+      ],
+      "chainsUnknown": {
+        "base": "UNKNOWN: provider 10 off on Base; config/chains/base.json records the mainnet Solo Margin 0x1E0447b19BB6EcFdAe1e4AE1694b0C3659614e4e returned 0 code bytes at block 68,552,098 (2026-12-21); no Base address is confirmed.",
+        "arbitrum": "UNKNOWN: no Solo Margin address in the repo or config for Arbitrum (provider 10 off)."
+      },
+      "evidence": {
+        "ethereum": {
+          "status": "live",
+          "address": "0x1E0447b19BB6EcFdAe1e4AE1694b0C3659614e4e",
+          "codeBytes": 16851,
+          "readAtPt": "2026-12-23 22:43:49 PST",
+          "host": "ethereum-rpc.publicnode.com",
+          "block": 26698522
+        },
+        "base": {
+          "status": "UNKNOWN",
+          "reason": "UNKNOWN: provider 10 off on Base; config/chains/base.json records the mainnet Solo Margin 0x1E0447b19BB6EcFdAe1e4AE1694b0C3659614e4e returned 0 code bytes at block 68,552,098 (2026-12-21); no Base address is confirmed."
+        },
+        "arbitrum": {
+          "status": "UNKNOWN",
+          "reason": "UNKNOWN: no Solo Margin address in the repo or config for Arbitrum (provider 10 off)."
+        }
+      },
+      "fee": {
+        "kind": "unknown",
+        "bps": null,
+        "formula": "UNKNOWN numeric fee: L11-1 says docs state no numeric flash-loan fee or rate; repo audit records none in the callback (0); markets are closing and not lendable today.",
+        "canonClaim": "L11-1",
+        "canonText": "no numeric flash-loan fee or rate stated",
+        "docUrl": "https://docs.dydx.xyz/",
+        "docReadAtPt": "2026-12-23 15:35:57 PST",
+        "note": "docs/LIQUDATION provider audit: NOT LENDABLE TODAY, proof test only; all markets closing.",
+        "liveReads": []
+      },
+      "canFundOneTx": false,
+      "canFundNote": "No today: Solo Margin markets are closing and not lendable (L11-1 / provider audit); proof test only.",
+      "universalSupport": true,
+      "liveMainnetSupport": false,
+      "notes": "The Ethereum Solo Margin contract has code (16,851 bytes) but is not a usable lender today."
+    },
+    {
+      "providerId": 11,
+      "name": "Maker DssFlash",
+      "entry": "flashLoan / vatDaiFlashLoan",
+      "callback": "onFlashLoan(address,address,uint256,uint256,bytes)",
+      "liveChains": [
+        "ethereum"
+      ],
+      "chainsUnknown": {
+        "base": "UNKNOWN: provider 11 off on Base; config/chains/base.json records the mainnet DssFlash 0x60744434d6339a6B27d73d9Eda62b6F66a0a04FA returned 0 code bytes on Base at block 68,552,098 (2026-12-21); no Base address is confirmed.",
+        "arbitrum": "UNKNOWN: no DssFlash address in the repo or config for Arbitrum (provider 11 off)."
+      },
+      "evidence": {
+        "ethereum": {
+          "status": "live",
+          "address": "0x60744434d6339a6B27d73d9Eda62b6F66a0a04FA",
+          "codeBytes": 6740,
+          "readAtPt": "2026-12-23 22:43:49 PST",
+          "host": "ethereum-rpc.publicnode.com",
+          "block": 26698522
+        },
+        "base": {
+          "status": "UNKNOWN",
+          "reason": "UNKNOWN: provider 11 off on Base; config/chains/base.json records the mainnet DssFlash 0x60744434d6339a6B27d73d9Eda62b6F66a0a04FA returned 0 code bytes on Base at block 68,552,098 (2026-12-21); no Base address is confirmed."
+        },
+        "arbitrum": {
+          "status": "UNKNOWN",
+          "reason": "UNKNOWN: no DssFlash address in the repo or config for Arbitrum (provider 11 off)."
+        }
+      },
+      "fee": {
+        "kind": "docs-formula",
+        "bps": null,
+        "liveBpsAtRead": 0,
+        "formula": "ERC-3156 flashFee(token, amount) = toll in wad paid to the vow (L12-1, L18-1); live flashFee(DAI, 1e18) returned 0 at block 26698522; toll() read FAILED (execution reverted, 0x), so the general toll value is UNKNOWN while the live flashFee at read is 0.",
+        "canonClaim": "L12-1",
+        "canonText": "minting fee is toll in wad units transferred to the vow",
+        "docUrl": "https://developers.skyeco.com/protocol/liquidity/dai-flash-mint/",
+        "docReadAtPt": "2026-12-23 15:35:57 PST",
+        "supportingClaims": [
+          "L18-1",
+          "L12-2"
+        ],
+        "liveReads": [
+          {
+            "chain": "ethereum",
+            "block": 26698522,
+            "method": "flashFee(DAI, 1e18)",
+            "raw": "0",
+            "unit": "flashFee",
+            "bps": 0,
+            "readAtPt": "2026-12-23 22:45:17 PST",
+            "host": "ethereum-rpc.publicnode.com"
+          },
+          {
+            "chain": "ethereum",
+            "block": 26698522,
+            "method": "toll()",
+            "raw": null,
+            "unit": "FAILED",
+            "readAtPt": "2026-12-23 22:44:55 PST",
+            "host": "ethereum-rpc.publicnode.com",
+            "error": "execution reverted (0x)"
+          }
+        ],
+        "note": "Live maxFlashLoan(DAI) = 500,000,000 DAI at block 26698522, read 2026-12-23 22:45:17 PST. toll() selector reverted, so it is recorded FAILED; flashFee(DAI, 1e18)=0 is the fee at this read."
+      },
+      "canFundOneTx": true,
+      "canFundNote": "Yes: ERC-3156 flashLoan calls onFlashLoan and requires approval of amount + fee in the same transaction (L12-2, L18-1); universal PROVIDER_DSS_FLASH=11.",
+      "universalSupport": true,
+      "liveMainnetSupport": false,
+      "notes": "Live mainnet contract does not support DssFlash; universal supports it with the fee passed from the callback."
+    },
+    {
+      "providerId": 12,
+      "name": "Aave V3 batch (flashLoan)",
+      "entry": "flashLoan(address[],uint256[],uint256[],address,bytes,uint16)",
+      "callback": "executeOperation(address[],uint256[],uint256[],address,bytes)",
+      "liveChains": [
+        "ethereum",
+        "base",
+        "arbitrum"
+      ],
+      "chainsUnknown": {},
+      "evidence": {
+        "ethereum": {
+          "status": "live",
+          "address": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+          "codeBytes": 2400,
+          "readAtPt": "2026-12-23 22:43:47 PST",
+          "host": "ethereum-rpc.publicnode.com",
+          "block": 26698522
+        },
+        "base": {
+          "status": "live",
+          "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+          "codeBytes": 1933,
+          "readAtPt": "2026-12-23 22:43:59 PST",
+          "host": "base-rpc.publicnode.com",
+          "block": 74521304
+        },
+        "arbitrum": {
+          "status": "live",
+          "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+          "codeBytes": 2400,
+          "readAtPt": "2026-12-23 22:44:06 PST",
+          "host": "arbitrum-rpc.publicnode.com",
+          "block": 536207291
+        }
+      },
+      "fee": {
+        "kind": "docs-fixed",
+        "bps": 5,
+        "liveBpsAtRead": 5,
+        "formula": "FLASHLOAN_PREMIUM_TOTAL() bps; same Aave Pool as provider 1, set to 5 bps at deployment and changeable by governance (A08-1)",
+        "canonClaim": "A08-1",
+        "canonText": "0.05% (5 bps)",
+        "docUrl": "https://aave.com/docs/aave-v3/guides/flash-loans",
+        "docReadAtPt": "2026-12-23 15:35:56 PST",
+        "liveReads": [
+          {
+            "chain": "ethereum",
+            "block": 26698522,
+            "method": "FLASHLOAN_PREMIUM_TOTAL()",
+            "raw": "5",
+            "unit": "bps",
+            "bps": 5,
+            "readAtPt": "2026-12-23 22:44:55 PST",
+            "host": "ethereum-rpc.publicnode.com"
+          },
+          {
+            "chain": "base",
+            "block": 74521304,
+            "method": "FLASHLOAN_PREMIUM_TOTAL()",
+            "raw": "5",
+            "unit": "bps",
+            "bps": 5,
+            "readAtPt": "2026-12-23 22:44:02 PST",
+            "host": "base-rpc.publicnode.com"
+          },
+          {
+            "chain": "arbitrum",
+            "block": 536207291,
+            "method": "FLASHLOAN_PREMIUM_TOTAL()",
+            "raw": "5",
+            "unit": "bps",
+            "bps": 5,
+            "readAtPt": "2026-12-23 22:44:08 PST",
+            "host": "arbitrum-rpc.publicnode.com"
+          }
+        ],
+        "note": "Same Pool address on each chain as provider 1; one contract, two entry points (flashLoanSimple and batch flashLoan)."
+      },
+      "canFundOneTx": true,
+      "canFundNote": "Yes: batch flashLoan calls executeOperation with asset/amount/premium arrays and pulls repayment in the same transaction (A08-3); universal PROVIDER_AAVE_BATCH=12.",
+      "universalSupport": true,
+      "liveMainnetSupport": false,
+      "notes": "Aave Pool also funds the liquidation itself; as a flash lender it can fund a swap-then-repay route in the universal contract."
+    },
+    {
+      "providerId": 13,
+      "name": "Balancer V3 Vault",
+      "entry": "unlock -> sendTo/settle (flash accounting)",
+      "callback": "onBalancerV3FlashLoan",
+      "liveChains": [
+        "ethereum",
+        "base",
+        "arbitrum"
+      ],
+      "chainsUnknown": {},
+      "evidence": {
+        "ethereum": {
+          "status": "live",
+          "address": "0xbA1333333333a1BA1108E8412f11850A5C319bA9",
+          "codeBytes": 24538,
+          "readAtPt": "2026-12-23 22:43:50 PST",
+          "host": "ethereum-rpc.publicnode.com",
+          "block": 26698522
+        },
+        "base": {
+          "status": "live",
+          "address": "0xbA1333333333a1BA1108E8412f11850A5C319bA9",
+          "codeBytes": 24538,
+          "readAtPt": "2026-12-23 22:44:01 PST",
+          "host": "base-rpc.publicnode.com",
+          "block": 74521304
+        },
+        "arbitrum": {
+          "status": "live",
+          "address": "0xbA1333333333a1BA1108E8412f11850A5C319bA9",
+          "codeBytes": 24538,
+          "readAtPt": "2026-12-23 22:44:07 PST",
+          "host": "arbitrum-rpc.publicnode.com",
+          "block": 536207291
+        }
+      },
+      "fee": {
+        "kind": "unknown",
+        "bps": null,
+        "formula": "UNKNOWN numeric fee: L02-2 states no numeric flash-loan fee on the page; repo audit 2026-12-21 records no callback fee (0 bps), settled by transfer.",
+        "canonClaim": "L02-2",
+        "canonText": "No numeric flash-loan fee is stated on this page",
+        "docUrl": "https://docs.balancer.fi/concepts/vault/flash-loans.html",
+        "docReadAtPt": "2026-12-23 15:35:57 PST",
+        "note": "L02-1 states the borrowed amount must be returned before the transaction ends while the Vault is transiently unlocked.",
+        "liveReads": []
+      },
+      "canFundOneTx": true,
+      "canFundNote": "Yes: unlock calls back in the same transaction and the borrowed amount must be returned before it ends (L02-1); universal PROVIDER_BALANCER_V3=13 uses unlock/sendTo/settle.",
+      "universalSupport": true,
+      "liveMainnetSupport": false,
+      "notes": "Code read at the same address on all three EVM chains (24,538 bytes each)."
+    },
+    {
+      "providerId": 14,
+      "name": "Uniswap V4 PoolManager",
+      "entry": "unlock / flash accounting",
+      "callback": "unlockCallback",
+      "liveChains": [
+        "ethereum",
+        "base"
+      ],
+      "chainsUnknown": {
+        "arbitrum": "UNKNOWN: no confirmed Arbitrum V4 PoolManager in config (provider 14 off); the candidate 0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32 has 24,009 code bytes at block 536207291 (read 22:44:05 PST) but is unconfirmed; the mainnet address 0x000000000004444c5dc75cB358380D2e3dE08A90 has 0 code bytes on Arbitrum at 22:44:06 PST."
+      },
+      "evidence": {
+        "ethereum": {
+          "status": "live",
+          "address": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+          "codeBytes": 24009,
+          "readAtPt": "2026-12-23 22:43:46 PST",
+          "host": "ethereum-rpc.publicnode.com",
+          "block": 26698522
+        },
+        "base": {
+          "status": "live",
+          "address": "0x498581fF718922c3f8e6A244956aF099B2652b2b",
+          "codeBytes": 24009,
+          "readAtPt": "2026-12-23 22:43:58 PST",
+          "host": "base-rpc.publicnode.com",
+          "block": 74521304
+        },
+        "arbitrum": {
+          "status": "UNKNOWN",
+          "reason": "UNKNOWN: no confirmed Arbitrum V4 PoolManager in config (provider 14 off); the candidate 0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32 has 24,009 code bytes at block 536207291 (read 22:44:05 PST) but is unconfirmed; the mainnet address 0x000000000004444c5dc75cB358380D2e3dE08A90 has 0 code bytes on Arbitrum at 22:44:06 PST.",
+          "candidate": {
+            "status": "live",
+            "address": "0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32",
+            "codeBytes": 24009,
+            "readAtPt": "2026-12-23 22:44:05 PST",
+            "host": "arbitrum-rpc.publicnode.com",
+            "block": 536207291
+          }
+        }
+      },
+      "fee": {
+        "kind": "formula-and-unknown",
+        "bps": null,
+        "formula": "Swap leg LP fee is set per pool key: any fee from 0% to 100% in 0.0001% increments, dynamic via updateDynamicLPFee or a beforeSwap hook (U04B-1, U04C-1). No separate flash-loan fee is stated: U03-1 requires all currency deltas to resolve to zero before unlock returns; repo audit records 0 bps in the callback. Flash-lender numeric fee is UNKNOWN; the swap leg pays the pool LP fee.",
+        "canonClaim": "U04B-1",
+        "canonText": "any fee from 0% to 100% in 0.0001% increments",
+        "docUrl": "https://developers.uniswap.org/docs/protocols/v4/concepts/dynamic-fees",
+        "docReadAtPt": "2026-12-23 15:36:25 PST",
+        "supportingClaims": [
+          "U03-1",
+          "U04C-1"
+        ],
+        "note": "U03-1 describes flash accounting: unlock PoolManager, perform operations, all deltas resolve to zero before unlock returns. No flash-loan fee number exists in the canon; UNKNOWN numeric. The swap fee is the pool LP fee.",
+        "liveReads": []
+      },
+      "canFundOneTx": true,
+      "canFundNote": "Yes: unlock calls unlockCallback inside the same transaction and all currency deltas must resolve to zero before unlock returns (U03-1); universal PROVIDER_UNISWAP_V4=14.",
+      "universalSupport": true,
+      "liveMainnetSupport": false,
+      "notes": "Read on Ethereum and Base (24,009 bytes each); Arbitrum candidate unconfirmed; provider 14 disabled on Arbitrum."
+    },
+    {
+      "providerId": 15,
+      "name": "PancakeSwap V2 pair",
+      "entry": "swap (flash swap)",
+      "callback": "pancakeCall",
+      "liveChains": [
+        "ethereum"
+      ],
+      "chainsUnknown": {
+        "base": "UNKNOWN: no PancakeSwap V2 pair address recorded in repo or config for Base (provider 15 off); only a factory probe exists.",
+        "arbitrum": "UNKNOWN: no PancakeSwap V2 pair address recorded in repo or config for Arbitrum (provider 15 off)."
+      },
+      "evidence": {
+        "ethereum": {
+          "status": "live",
+          "address": "0x2E8135bE71230c6B1B4045696d41C09Db0414226",
+          "codeBytes": 11296,
+          "readAtPt": "2026-12-23 22:43:50 PST",
+          "host": "ethereum-rpc.publicnode.com",
+          "block": 26698522
+        },
+        "base": {
+          "status": "UNKNOWN",
+          "reason": "UNKNOWN: no PancakeSwap V2 pair address recorded in repo or config for Base (provider 15 off); only a factory probe exists."
+        },
+        "arbitrum": {
+          "status": "UNKNOWN",
+          "reason": "UNKNOWN: no PancakeSwap V2 pair address recorded in repo or config for Arbitrum (provider 15 off)."
+        }
+      },
+      "fee": {
+        "kind": "docs-formula",
+        "bps": null,
+        "liveBpsAtRead": 25,
+        "formula": "fixed 0.25% trading fee (25 bps); universal default v2FeeBps 25 (audit 2026-12-21)",
+        "canonClaim": "L13-1",
+        "canonText": "V2 fixed 0.25% trading fee",
+        "docUrl": "https://docs.pancakeswap.finance/trade/pancakeswap-exchange/trade",
+        "docReadAtPt": "2026-12-23 15:35:58 PST",
+        "note": "PancakeSwap docs set the V2 fixed trading fee at 0.25%; the universal flash-swap default is 25 bps.",
+        "liveReads": []
+      },
+      "canFundOneTx": true,
+      "canFundNote": "Yes: pair.swap calls pancakeCall in the same transaction; universal PROVIDER_PANCAKE_V2=15 uses the v2 fee default 25 bps.",
+      "universalSupport": true,
+      "liveMainnetSupport": false,
+      "notes": "The read pair is the Ethereum WETH/USDC pair (11,296 bytes)."
+    },
+    {
+      "providerId": 16,
+      "name": "PancakeSwap V3 pool",
+      "entry": "flash",
+      "callback": "pancakeV3FlashCallback",
+      "liveChains": [
+        "ethereum"
+      ],
+      "chainsUnknown": {
+        "base": "UNKNOWN: no PancakeSwap V3 pool address in repo or config for Base (provider 16 off).",
+        "arbitrum": "UNKNOWN as a lender: the Arbitrum PancakeSwap V3 WETH/USDC pool 0x7fCDC35463E3770c2fB992716Cd070B63540b947 exists as a quote venue (22,962 bytes, fee()=100 = 1 bp at block 536207291, read 2026-12-23 22:44:10 PST), but provider 16 is disabled on Arbitrum in config/chains/arbitrum.json, so it is not wired as a lender there."
+      },
+      "evidence": {
+        "ethereum": {
+          "status": "live",
+          "address": "0x1ac1A8FEaAEa1900C4166dEeed0C11cC10669D36",
+          "codeBytes": 22962,
+          "readAtPt": "2026-12-23 22:43:50 PST",
+          "host": "ethereum-rpc.publicnode.com",
+          "block": 26698522
+        },
+        "base": {
+          "status": "UNKNOWN",
+          "reason": "UNKNOWN: no PancakeSwap V3 pool address in repo or config for Base (provider 16 off)."
+        },
+        "arbitrum": {
+          "status": "UNKNOWN",
+          "reason": "UNKNOWN as a lender: the Arbitrum PancakeSwap V3 WETH/USDC pool 0x7fCDC35463E3770c2fB992716Cd070B63540b947 exists as a quote venue (22,962 bytes, fee()=100 = 1 bp at block 536207291, read 2026-12-23 22:44:10 PST), but provider 16 is disabled on Arbitrum in config/chains/arbitrum.json, so it is not wired as a lender there."
+        }
+      },
+      "fee": {
+        "kind": "docs-formula",
+        "bps": null,
+        "liveBpsAtRead": 5,
+        "formula": "pool fee tier: pool.fee() / 100 bps (tiers 1, 5, 25, 100 bps per L14-1)",
+        "canonClaim": "L14-1",
+        "canonText": "0.01% fee 100 / spacing 1; 0.05% fee 500 / spacing 10; 0.25% fee 2500 / spacing 50; 1.00% fee 10000 / spacing 200",
+        "docUrl": "https://docs.pancakeswap.finance/trading-tools/building-trading-agents-on-pancakeswap-v3",
+        "docReadAtPt": "2026-12-23 15:35:58 PST",
+        "liveReads": [
+          {
+            "chain": "ethereum",
+            "block": 26698522,
+            "method": "pool.fee()",
+            "raw": "500",
+            "unit": "pool-fee-raw",
+            "bps": 5,
+            "readAtPt": "2026-12-23 22:44:55 PST",
+            "host": "ethereum-rpc.publicnode.com",
+            "pool": "0x1ac1A8FEaAEa1900C4166dEeed0C11cC10669D36"
+          }
+        ],
+        "note": "Ethereum WETH/USDC pool read fee()=500 = 5 bps. Arbitrum quote-venue pool read fee()=100 = 1 bp at 22:44:10 PST but is not enabled as a lender there."
+      },
+      "canFundOneTx": true,
+      "canFundNote": "Yes: pool.flash calls pancakeV3FlashCallback with fee0/fee1 in the same transaction; universal PROVIDER_PANCAKE_V3=16.",
+      "universalSupport": true,
+      "liveMainnetSupport": false,
+      "notes": "Listed as a venue on Arbitrum; listed as a lender only on Ethereum where provider 16 is enabled."
+    },
+    {
+      "providerId": 17,
+      "name": "DODO pool",
+      "entry": "flashLoan",
+      "callback": "DVMFlashLoanCall / DPPFlashLoanCall",
+      "liveChains": [
+        "ethereum"
+      ],
+      "chainsUnknown": {
+        "base": "UNKNOWN: no DODO pool address in repo or config for Base (provider 17 off).",
+        "arbitrum": "UNKNOWN: no DODO pool address in repo or config for Arbitrum (provider 17 off)."
+      },
+      "evidence": {
+        "ethereum": {
+          "status": "live",
+          "address": "0x3058EF90929cb8180174D74C507176ccA6835D73",
+          "codeBytes": 45,
+          "readAtPt": "2026-12-23 22:43:51 PST",
+          "host": "ethereum-rpc.publicnode.com",
+          "block": 26698522
+        },
+        "base": {
+          "status": "UNKNOWN",
+          "reason": "UNKNOWN: no DODO pool address in repo or config for Base (provider 17 off)."
+        },
+        "arbitrum": {
+          "status": "UNKNOWN",
+          "reason": "UNKNOWN: no DODO pool address in repo or config for Arbitrum (provider 17 off)."
+        }
+      },
+      "fee": {
+        "kind": "docs-formula",
+        "bps": null,
+        "formula": "preview transaction fee used as the flash-loan fee, no other fees (DODO docs L15-1; no numeric bps stated); repo audit 2026-12-21 records none (0) in the callback",
+        "canonClaim": "L15-1",
+        "canonText": "uses the preview transaction fee as the flash-loan fee and charges no other fees in other situations",
+        "docUrl": "https://docs.dodoex.io/en/developer/contracts/dodo-v1-v2/guides/flash-loan",
+        "docReadAtPt": "2026-12-23 15:35:58 PST",
+        "note": "Numeric fee is formula-based; no rate stated on the page. Fork test passes a real zero and positive loan with DODO callback.",
+        "liveReads": []
+      },
+      "canFundOneTx": true,
+      "canFundNote": "Yes: flashLoan calls DVMFlashLoanCall or DPPFlashLoanCall with repayment in the same transaction; universal PROVIDER_DODO=17.",
+      "universalSupport": true,
+      "liveMainnetSupport": false,
+      "notes": "The read DODO pool is the Ethereum DAI/USDT pool (45-byte proxy code)."
+    },
+    {
+      "providerId": 18,
+      "name": "Fluid (Instadapp)",
+      "entry": "flashLoan(address[] tokens,uint256[] amts,uint256 route,bytes data,bytes extraData)",
+      "callback": "executeOperation",
+      "liveChains": [
+        "ethereum"
+      ],
+      "chainsUnknown": {
+        "base": "UNKNOWN: no Fluid address in repo or config for Base (provider 18 off).",
+        "arbitrum": "UNKNOWN: no Fluid address in repo or config for Arbitrum (provider 18 off)."
+      },
+      "evidence": {
+        "ethereum": {
+          "status": "live",
+          "address": "0x619Ad2D02dBeE6ebA3CDbDA3F98430410e892882",
+          "codeBytes": 2179,
+          "readAtPt": "2026-12-23 22:43:51 PST",
+          "host": "ethereum-rpc.publicnode.com",
+          "block": 26698522
+        },
+        "base": {
+          "status": "UNKNOWN",
+          "reason": "UNKNOWN: no Fluid address in repo or config for Base (provider 18 off)."
+        },
+        "arbitrum": {
+          "status": "UNKNOWN",
+          "reason": "UNKNOWN: no Fluid address in repo or config for Arbitrum (provider 18 off)."
+        }
+      },
+      "fee": {
+        "kind": "unknown",
+        "bps": null,
+        "formula": "UNKNOWN numeric fee: route is a function parameter and the docs state no fee number (L17-1); repo audit passes premiums[0] from the callback.",
+        "canonClaim": "L17-1",
+        "canonText": "no fee number on the page",
+        "docUrl": "https://docs.fluid.instadapp.io/autogenerated-docs/periphery/liquidation/implementations/implementationsV1.sol/interface.InstaFlashInterface.html",
+        "docReadAtPt": "2026-12-23 15:35:58 PST",
+        "note": "The callback carries premiums[0] in the repo audit, but the official page states no numeric fee, so the fee stays UNKNOWN.",
+        "liveReads": []
+      },
+      "canFundOneTx": true,
+      "canFundNote": "Yes: flashLoan takes the route and calls the receiver in the same transaction; universal PROVIDER_FLUID=18.",
+      "universalSupport": true,
+      "liveMainnetSupport": false,
+      "notes": "The read Fluid address is on Ethereum (2,179 bytes)."
+    }
+  ],
+  "evidence_counts": {
+    "chains": 4,
+    "venues": 9,
+    "lenders": 18,
+    "solana_accounts_read": 2,
+    "evm_venue_addresses_read": 22
+  }
+}

@@ -4,7 +4,7 @@ Canonical record for task m332: the current official documentation of every prot
 
 **Page count: 87 URLs attempted, 74 OK, 13 FAILED.**
 
-How to use this canon: read the group file for the protocol or API; the consolidated [claims.md](claims.md) holds every hard-number claim with its page, URL and PT read time; [policies.md](policies.md) maps every `policy.json` key and covered code value to a canon entry and is enforced by `npm run check:canon`; [not-fetched.md](not-fetched.md) lists every failed page with its reason and any substitute.
+How to use this canon: read the group file for the protocol or API; the consolidated [claims.md](claims.md) holds every hard-number claim with its page, URL and PT read time; [policies.md](policies.md) maps every `policy.json` key and covered code value to a canon entry and is enforced by `npm run check:canon`; [not-fetched.md](not-fetched.md) lists every failed page with its reason and any substitute. The cross-chain and flash-lender arbitrage definition built on this canon is [docs/definitions/arbitrage.md](../definitions/arbitrage.md) with machine data `data/canon/arbitrage.json`.
 
 ## Canon files
 

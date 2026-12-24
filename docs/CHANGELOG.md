@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-23 - Arbitrage defined across chains and flash lenders (m347, spec version 38)
+
+spec-version: 38
+spec-sha256: 787ad72accfbc7b9e96411672221adb92e67ab3de678f684b79554a41f798b82
+
+- **What changed.** Added [docs/definitions/arbitrage.md](definitions/arbitrage.md) and machine file `data/canon/arbitrage.json` with the exact net formula (8 cost terms), four exclusions, per-chain venue table with live on-chain reads at Ethereum block 26,698,522, Base 74,521,304, Arbitrum 536,207,291 and Solana slot 485,302,841 (2026-12-23 22:43:44–22:45:17 PST), the 18-lender fee and chain table with UNKNOWN kept, the round-trip guard `_settleRoutePlan`/`_settleLiquidationPlan` with its proving tests, and the optimal-size rule with no fixed cap. Added pinned test `tests/arbitrage-definition.test.ts` (7 tests; 2,613 unit tests in 234 files), linked from `docs/INDEX.md`, `docs/ARBITRAGE.md` and `docs/canon/00-index.md`; `scripts/loops-check.ts` lists the definition test; criticality, README map, names, API map and stats updated. Read-only: no deploy, no send, no key.
+- **Guard and proof.** The pinned test fails if a cost term, exclusion, chain/venue read evidence, lender fee citation, guard symbol/test or optimal-size phrase is dropped. Focused run 7 pass, 0 fail, and three mutation checks exit 1 for a dropped cost term, a lender fee drift and lost venue evidence, restored byte-identical at 2026-12-23 23:19 PST. Live reads keep UNKNOWN for unconfirmed fees and chains; Ethereum `DssFlash.toll()` reverted and stays FAILED; live mainnet `minProfitBps()` read 1 at block 26,698,522.
+- **Checks and limits.** `npm run lint` exit 0 at 2026-12-23 23:18:29-23:18:50 PST; `npm test` exit 0 at 23:11:26-23:13:32 PST (2,613 tests, 2,613 pass, 0 fail, 0 skipped, 316 suites); `npm run verify` exit 0 at 23:14:07-23:17:34 PST; `npm run check:stats` exit 0 at 23:18:50-23:18:51 PST (unit 2,613 in 234 files); `npm run check:docs` exit 0 at 23:18:51-23:18:52 PST (112 documents). Limits: single-block point-in-time reads; three venue router addresses are UNKNOWN because the repo names no router; several lender fees and chains are UNKNOWN where the docs state no number; no argmax size optimiser exists yet.
+
 ## 2026-12-23 - Aave borrower bucket sort of the 91,750 mainnet borrowers (m343, spec version 38)
 
 spec-version: 38
