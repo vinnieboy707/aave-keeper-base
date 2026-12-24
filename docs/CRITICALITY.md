@@ -163,7 +163,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/tuning.ts` | code | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `tuning.test.ts` | A bound that is too wide is a judgement call the test cannot make. |
 | `src/v3-math.ts` | code | Exact Uniswap V3 exact-input quote from sqrtPriceX96 and in-range liquidity, with price limits and a path composer. | `v3-math.test.ts` | Assumes the trade stays inside the current tick range; crossing is refused, not modelled. |
 
-### Tier 2 — Runtime control (60)
+### Tier 2 — Runtime control (61)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -200,6 +200,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/limit.ts` | module | Bounded-concurrency helper shared by the keeper, the replay tool and the head-start runner: at most N calls in flight, results in input order. | `debt.test.ts` | — |
 | `src/lock.ts` | code | One keeper per host: an exclusive pid lock so two processes cannot each hold a full daily budget and sign against one key. | `lock.test.ts` | A pid is only unique per boot namespace; a lock file copied to another host by hand would read as stale. |
 | `src/loop.ts` | code | Writes one row per heartbeat, fill, revert and stop to public.project_events, and reads the open rows of public.project_instructions for block_recovery; returns named failures, never throws, and never prints the key. | `loop.test.ts`<br>`secret-names.test.ts` | No test hits the live project, so the server's schema and row-level rules are pinned only by this client's shape. |
+| `src/mainnet-oracle.mjs` | code | Read-only Chainlink feed helpers for the Aave V3 mainnet watch: sourced heartbeats and thresholds, age, staleness, deviation and feed classification. No API key, no signing, no state change. | `mainnet-oracle.test.ts` | None recorded. |
 | `src/money-journey.ts` | code | Money journey stages and stage-change or missed-opportunity alerts. | `money-journey.test.ts` | — |
 | `src/money-policies.ts` | code | The machine-readable money policy register rows and their guarded checks. | `money-policies.test.ts` | — |
 | `src/multichain.ts` | code | Reads native balances across the chains an operator might have funded and turns a Base zero into a statement about where the money actually is. | `debt-money.test.ts`<br>`multichain.test.ts` | Only native balances are scanned off-Base; ERC-20 holdings are read on Base only. Endpoints are public and unauthenticated. |
@@ -228,7 +229,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (462)
+### Tier 3 — Operator tooling and guards (463)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -590,6 +591,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/m261-audit-closure.test.ts` | test | m261 closure guard: pins m251 audit rows B19-B22 and M42-M44 (handoff log entries with agent, device, item, did and where present done and verify fields) and M48 (Cloudflare env drift test file with all six test names and npm test wiring). | — | — |
 | `tests/m325-reference-route-audit.test.ts` | test | m325 reference and route audit guards. | — | — |
 | `tests/m328-doc-sweep.test.ts` | test | Pins that no doc or comment in the replay or engine path still describes a local profit floor above zero (m328). | — | — |
+| `tests/mainnet-oracle.test.ts` | test | Guards the read-only Chainlink oracle indicator: sourced heartbeats only, UNKNOWN for missing heartbeats, FAILED for failed reads, STALE/DEVIATING classification. | — | — |
 | `tests/mainnet-status.test.ts` | test | Proves the shared funding helper matches the finish command on the recorded 16:20:50 UTC inputs, a failed RPC read prints FAILED and exits non-zero without a zero balance, the status script has no send, key or write call and only names read-only RPC methods, and docs/PHONE-COMPLETE-STEPS.md carries the one-line command and labelled sample output. | — | — |
 | `tests/market.test.ts` | test | Opportunity pricing on a scripted client: close factor, bonus, seize cap, best pair, per-account weETH/WETH pool choice, and health and profit-floor refusals with WEETH_DEEPER_POOL off and on. | — | — |
 | `tests/min-profit-bps.test.ts` | test | Proves setMinProfitBps(1) is the only target, refuses zero, chain 1 and the contract checksum, refuses non-cold senders, and checks the readback equals 1. | — | — |
