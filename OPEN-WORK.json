@@ -3505,6 +3505,24 @@
       "proof": "lint, npm test (2597 tests, 2597 pass, 0 fail), verify, check:stats, check:docs, check:api-routes exit 0 on final tree; red then green proofs exit 1 then 0; commit and push on branch freebuff/e28858df085837b27b42784e"
     },
     {
+      "id": "m343-sort-the-91-750-mainnet-aave-borrowers-into",
+      "title": "m343: sort the 91,750 mainnet Aave borrowers into buckets A/B/C/D",
+      "state": "done",
+      "opened": "2026-12-24T06:24:38Z",
+      "next": "Read the report top 10 A/B and FAILED fixes; Chenzo decisions unchanged (weETH pool allowlist, depth-capped sizing, same-block bundle, long-tail reserves, oracle adapters, owner floors); no send, no deploy",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-24T06:33:35Z",
+          "note": "freebuff: m343: sorted the 91,750 mainnet Aave borrowers into buckets A/B/C/D at blocks 26697946 and 26698245 with real Multicall3 reads, host rotation, pacing and backoff; wrote docs/research/borrower-buckets-2026-12-23.md, data/discovery/borrower-buckets-2026-12-23.json.gz and state/borrowers-buckets.json; A 1243 (>=100k 0, 1k-100k 0, <1k 1243, debt 40.57), B7 943, B30 337, C 2711 candidates top 100 kept, D 86516 (zero 63037, flat/rising 23477, prior zero debt 2), FAILED 0; 202 swap quotes FAILED and UNKNOWN; added 4 scripts, lib, 9 tests, npm scripts, criticality, INDEX, RUNBOOK, CHANGELOG"
+        }
+      ],
+      "estimateMin": 90,
+      "closed": "2026-12-24T06:33:35Z",
+      "proof": "lint, npm test (2606 tests, 2606 pass, 0 fail), verify, check:stats, check:docs exit 0 on final tree; commit and push on branch freebuff/e28858df085837b27b42784e"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

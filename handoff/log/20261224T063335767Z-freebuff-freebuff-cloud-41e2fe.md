@@ -1,0 +1,8 @@
+## 2026-12-24T06:33:35Z · agent: freebuff · device: freebuff-cloud · item: m343-sort-the-91-750-mainnet-aave-borrowers-into · branch: freebuff/e28858df085837b27b42784e
+
+- did: m343: sorted the 91,750 mainnet Aave borrowers into buckets A/B/C/D at blocks 26697946 and 26698245 with real Multicall3 reads, host rotation, pacing and backoff; wrote docs/research/borrower-buckets-2026-12-23.md, data/discovery/borrower-buckets-2026-12-23.json.gz and state/borrowers-buckets.json; A 1243 (>=100k 0, 1k-100k 0, <1k 1243, debt 40.57), B7 943, B30 337, C 2711 candidates top 100 kept, D 86516 (zero 63037, flat/rising 23477, prior zero debt 2), FAILED 0; 202 swap quotes FAILED and UNKNOWN; added 4 scripts, lib, 9 tests, npm scripts, criticality, INDEX, RUNBOOK, CHANGELOG
+- next: Read the report top 10 A/B and FAILED fixes; Chenzo decisions unchanged (weETH pool allowlist, depth-capped sizing, same-block bundle, long-tail reserves, oracle adapters, owner floors); no send, no deploy
+- docs: docs/research/borrower-buckets-2026-12-23.md, docs/CHANGELOG.md, docs/INDEX.md, docs/RUNBOOK.md, docs/CRITICALITY.md, docs/NAMES.md
+- verify: npm run lint exit 0 at 22:27:10-22:27:33 PST; npm test exit 0 at 22:24:38-22:26:37 PST (2606 pass, 0 fail, 316 suites, 233 files); npm run verify exit 0 at 22:27:51-22:31:06 PST; npm run check:stats exit 0; npm run check:docs exit 0
+- done: lint, npm test (2606 tests, 2606 pass, 0 fail), verify, check:stats, check:docs exit 0 on final tree; commit and push on branch freebuff/e28858df085837b27b42784e
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none

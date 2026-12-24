@@ -148,9 +148,9 @@
   "tests": {
     "unit": {
       "dir": "tests",
-      "files": 232,
-      "declared": 2597,
-      "source": "node --import tsx --test tests/*.test.ts (real run 2026-12-23: 2594 tests, 0 fail; check-stats counts registered tests)"
+      "files": 233,
+      "declared": 2606,
+      "source": "node --import tsx --test tests/*.test.ts (real run 2026-12-23: 2594 tests, 0 fail; check-stats counts registered tests; m343 adds 9 tests in tests/borrower-buckets.test.ts)"
     },
     "brain": {
       "dir": "cloud-brain/test",

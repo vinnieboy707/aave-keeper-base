@@ -430,10 +430,10 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,597 tests in 232 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,606 tests in 233 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2597,
-        "unit_files": 232
+        "unit_tests": 2606,
+        "unit_files": 233
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -1496,7 +1496,7 @@
       "path": "scripts/strict-check.mjs",
       "tier": 3,
       "kind": "tooling",
-      "role": "Enforces strictness.json against the source inside npm run verify — catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
+      "role": "Enforces strictness.json against the source inside npm run verify \u2014 catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
     },
     {
       "path": "scripts/supabase-sync.ts",
@@ -2121,7 +2121,7 @@
       "tier": 2,
       "kind": "code",
       "role": "Reads every pool reserve balance for an address through getReservesList.",
-      "harm": "A funding report that hides tokens — the INC-001 class of error.",
+      "harm": "A funding report that hides tokens \u2014 the INC-001 class of error.",
       "gaps": "Needs an RPC; only its report side is covered, by the balance CLI test."
     },
     {
@@ -5516,6 +5516,64 @@
       "tier": 4,
       "kind": "doc",
       "role": "m333 audit review and money plan: live state, all open audit findings with owner, dollar-cost shortest path, source-checked blocker register and ranked money capabilities from the canon."
+    },
+    {
+      "path": "scripts/borrower-buckets-lib.mjs",
+      "tier": 3,
+      "kind": "module",
+      "role": "Shared read-only helpers for the m343 borrower bucket sort: checkpoint loaders with digest check, Aave reserve configuration decode, account collateral/debt positions and planned close helpers.",
+      "gaps": "Reads checkpoints under state/ only; no network, key or send."
+    },
+    {
+      "path": "scripts/borrower-buckets-scan.mjs",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only two-block Ethereum mainnet Aave V3 health/debt scan of the 91,750 committed borrowers through Multicall3, with pacing, host rotation, backoff on the first limit error, canonical digest check and checkpointing under state/borrowers-buckets/.",
+      "gaps": "Runtime read only; a checkpoint is required under state/ to resume or score."
+    },
+    {
+      "path": "scripts/borrower-buckets-enrich.mjs",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only chain enrichment of the A/B/C candidates at B1: reserves, eMode categories, Aave oracle prices, Chainlink feed status, PoolConfigurator governance logs and per-account configuration plus reserve balances, with checkpointing.",
+      "gaps": "Reads one pinned block; state/ checkpoint is runtime only."
+    },
+    {
+      "path": "scripts/borrower-buckets-quotes.mjs",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only Uniswap V3 pool map, pool mid gaps, live gas price and QuoterV2 shortfall quotes at the planned seized size for the A/B/C candidates, with checkpointing.",
+      "gaps": "Quotes cover direct and two-hop routes through WETH/USDC/USDT only; missing routes stay FAILED, never guessed."
+    },
+    {
+      "path": "scripts/borrower-buckets-score.mjs",
+      "tier": 3,
+      "kind": "script",
+      "role": "Offline scoring and report writer: buckets and linear ETA from the two reads, 11-indicator weighted score with UNKNOWN exclusion, writes state/borrowers-buckets.json, the gz repository copy and docs/research/borrower-buckets-2026-12-23.md. No network, key or send.",
+      "gaps": "Depends on the three state/ checkpoints; the report is a one-block snapshot."
+    },
+    {
+      "path": "tests/borrower-buckets.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "scripts/borrower-buckets-lib.mjs"
+      ],
+      "role": "Guards for the m343 borrower buckets: pure bucket, ETA, config decode and FAILED-not-zero checks plus the committed gz result counts, required row fields, UNKNOWN handling and score arithmetic."
+    },
+    {
+      "path": "data/discovery/borrower-buckets-2026-12-23.json.gz",
+      "tier": 4,
+      "kind": "data",
+      "role": "Compressed machine-readable m343 borrower bucket result: counts, inputs, per-indicator UNKNOWN coverage, all A rows, all B rows, C top 100, D counts and FAILED lists at block 26698245.",
+      "gaps": "One 1-hour window snapshot; linear ETA is arithmetic, not a prediction."
+    },
+    {
+      "path": "docs/research/borrower-buckets-2026-12-23.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "m343 borrower bucket report: counts per bucket, inputs, digest, read blocks, hosts and PT times, method, top 10 in A, B7, B30 and C, UNKNOWN and FAILED summary with fix, limits and checks.",
+      "gaps": "One-block snapshot; 1,650 scored accounts have move UNKNOWN and 202 quote reads FAILED."
     }
   ]
 }

@@ -86,6 +86,7 @@ const SCRIPT_GATES = new Set([
   'supabase-gap.test.ts',
   'verify-gate.test.ts',
   'history-indicators.test.ts',
+  'borrower-buckets.test.ts',
   'cloudflare-env-names.test.ts',
   'controls-check.test.ts',
   'check-stats.test.ts',
