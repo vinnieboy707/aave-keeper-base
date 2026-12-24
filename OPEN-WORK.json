@@ -3442,6 +3442,31 @@
       "proof": "Canon check passes (87 pages: 74 OK, 13 failed; 168 claims; 24 policy keys, 27 code values); lint, npm test, verify, check:stats, check:docs exit 0; red/green exit 1/0; commit and push on branch freebuff/e28858df085837b27b42784e"
     },
     {
+      "id": "m333-audit-review-and-money-plan",
+      "title": "m333: audit review and money plan",
+      "state": "done",
+      "opened": "2026-12-24T00:32:03Z",
+      "next": "Chenzo: run PHONE Line P1 to load the operator key for the live operator, clean old signer lines, reach readiness PASS 40/40 and start keeper live; then wait for the first real liquidation receipt",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-24T00:32:55Z",
+          "note": "freebuff: Claimed m333 audit review and money plan"
+        },
+        {
+          "at": "2026-12-24T01:35:42Z",
+          "note": "freebuff: Rebased m333 onto cc32a96 (m336); wrote docs/plan/money-plan-2026-12-23.md with every open finding and owner (AUDIT-RESOLUTION, m326, m325, m336, UNGUARDED-FAULTS, m311, contract verify, 26 queue rows), a four-step $0 shortest path to first liquidation profit, 16 sourced blockers and 9 ranked money capabilities from docs/canon; added scripts/money-plan-check.mjs (npm run check:money-plan, last step of npm run verify), tests/money-plan.test.ts, RUNBOOK and synced docs; no money path, key, contract or deploy gate touched"
+        },
+        {
+          "at": "2026-12-24T01:46:57Z",
+          "note": "freebuff: Rebased m333 onto 57087ba (m331, after m336 cc32a96); wrote docs/plan/money-plan-2026-12-23.md with every open finding and owner (AUDIT-RESOLUTION, m326, m325, m336, UNGUARDED-FAULTS, m311, contract verify, 26 queue rows), a four-step $0 shortest path to first liquidation profit, 16 sourced blockers and 9 ranked money capabilities from docs/canon; added scripts/money-plan-check.mjs (npm run check:money-plan, last step of npm run verify), tests/money-plan.test.ts, RUNBOOK and synced docs; no money path, key, contract or deploy gate touched"
+        }
+      ],
+      "closed": "2026-12-24T01:46:57Z",
+      "proof": "docs/plan/money-plan-2026-12-23.md committed on rebased 57087ba with scripts/money-plan-check.mjs and tests/money-plan.test.ts; red proof exit 1 on missing B1 source at 2026-12-23 17:21:03 PST, restored cmp 0, green exit 0 with PASS (16 blockers, sources resolve, PT read times present); lint, npm test (2582 pass, 0 fail, 231 files), verify, check:stats and check:docs exit 0"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -4335,28 +4360,6 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-24T01:29:43Z",
         "expires": "2026-12-24T05:29:43Z"
-      }
-    },
-    {
-      "id": "m333-audit-review-and-money-plan",
-      "title": "m333: audit review and money plan",
-      "state": "open",
-      "opened": "2026-12-24T00:32:03Z",
-      "next": "Read latest audits, canon and live reads, then write docs/plan/money-plan-2026-12-23.md and its sourced-blocker check",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-24T00:32:55Z",
-          "note": "freebuff: Claimed m333 audit review and money plan"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-24T00:32:55Z",
-        "expires": "2026-12-24T04:32:55Z"
       }
     }
   ]
