@@ -25,10 +25,18 @@ import { join } from 'node:path';
 import { createPublicClient, http, parseAbi } from 'viem';
 import { mainnet } from 'viem/chains';
 import { WATCH_OUTPUT_PATH, WATCH_OUTPUT_SCHEMA, writeWatchOutput } from '../src/watch-output.mjs';
+import { heldAssetsFromReserveData, classifyFeed } from '../src/mainnet-oracle.mjs';
 
 const POOL = '0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2';
 const WATCHLIST = join('data', 'liquidation-scout', 'watchlist.json');
 const HOSTS = ['https://ethereum-rpc.publicnode.com', 'https://mainnet.gateway.tenderly.co'];
+const ORACLE = '0x54586bE62E3c3580375aE3723C145253060Ca0C2';
+const DATA_PROVIDER = '0x0a16f2FCC0D44FaE41cc54e079281D84A363bECD';
+const SOURCE_ABI = parseAbi(['function getSourceOfAsset(address asset) view returns (address)']);
+const AAVE_PRICE_ABI = parseAbi(['function getAssetPrice(address asset) view returns (uint256)']);
+const RESERVES_ABI = parseAbi(['function getReservesList() view returns (address[])']);
+const USER_RESERVE_ABI = parseAbi(['function getUserReserveData(address asset, address user) view returns (uint256 currentATokenBalance, uint256 currentStableDebt, uint256 currentVariableDebt, uint256 principalStableDebt, uint256 scaledVariableDebt, uint256 stableBorrowRate, uint256 liquidityRate, uint40 stableRateLastUpdated, bool usageAsCollateralEnabled)']);
+const CHAINLINK_ABI = parseAbi(['function latestRoundData() view returns (uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound)', 'function decimals() view returns (uint8)']);
 /** Aave base currency is USD with 8 decimals; health factor is 1e18-scaled. */
 const BASE_UNIT = 100_000_000;
 const HF_UNIT = 1_000_000_000_000_000_000n;
@@ -141,6 +149,125 @@ for (let index = 0; index < watchlist.accounts.length; index += MULTICALL_BATCH)
   });
 }
 
+// Read-only Chainlink oracle indicator for the held assets of the watched accounts.
+const nowSeconds = Math.floor(Date.now() / 1000);
+let reserves = [];
+try {
+  const reserveRead = await read('getReservesList', (client) => client.readContract({ address: POOL, abi: RESERVES_ABI, functionName: 'getReservesList' }));
+  reserves = reserveRead.value;
+} catch (error) {
+  console.error(`FAILED getReservesList: ${error instanceof Error ? error.message : String(error)}`);
+}
+const accountAssets = new Map();
+for (const account of watchlist.accounts) {
+  if (reserves.length === 0) {
+    accountAssets.set(account.address.toLowerCase(), []);
+    continue;
+  }
+  const contracts = reserves.map((asset) => ({ address: DATA_PROVIDER, abi: USER_RESERVE_ABI, functionName: 'getUserReserveData', args: [asset, account.address] }));
+  try {
+    const run = await read(`reserve data ${account.address}`, (client) => client.multicall({ contracts, allowFailure: true, blockNumber: head }));
+    accountAssets.set(account.address.toLowerCase(), heldAssetsFromReserveData(reserves, run.value));
+  } catch (error) {
+    console.error(`FAILED reserve data ${account.address}: ${error instanceof Error ? error.message : String(error)}`);
+    accountAssets.set(account.address.toLowerCase(), []);
+  }
+}
+const uniqueAssets = [...new Set([...accountAssets.values()].flat().map((asset) => String(asset).toLowerCase()))];
+const oracleFeeds = [];
+for (const assetLower of uniqueAssets) {
+  const asset = reserves.find((item) => String(item).toLowerCase() === assetLower) || assetLower;
+  let feed = null;
+  let aavePrice = 0n;
+  let sourceError = null;
+  try {
+    const sourceRead = await read(`getSourceOfAsset ${asset}`, (client) => client.readContract({ address: ORACLE, abi: SOURCE_ABI, functionName: 'getSourceOfAsset', args: [asset] }));
+    feed = sourceRead.value;
+    const priceRead = await read(`getAssetPrice ${asset}`, (client) => client.readContract({ address: ORACLE, abi: AAVE_PRICE_ABI, functionName: 'getAssetPrice', args: [asset] }));
+    aavePrice = priceRead.value;
+  } catch (error) {
+    // strict: source read failed; the reason is recorded in sourceError and reported as FAILED below
+    sourceError = error instanceof Error ? error.message : String(error);
+  }
+  if (feed === null) {
+    console.error(`FAILED feed ${asset}: ${sourceError || 'getSourceOfAsset returned no feed'} — fix: check the Aave oracle and asset address`);
+    oracleFeeds.push({
+      asset: String(asset),
+      feed: null,
+      aavePrice: aavePrice.toString(),
+      chainlinkPrice: null,
+      roundId: null,
+      updatedAt: null,
+      decimals: null,
+      ageSeconds: null,
+      heartbeatSeconds: null,
+      heartbeatSource: 'UNKNOWN: no sourced heartbeat or threshold',
+      deviationBps: null,
+      deviationThresholdPercent: null,
+      stale: true,
+      status: 'FAILED',
+      error: sourceError || 'getSourceOfAsset returned no feed',
+    });
+    continue;
+  }
+  let round = null;
+  let decimals = null;
+  let readError = null;
+  try {
+    const roundRead = await read(`latestRoundData ${feed}`, (client) => client.readContract({ address: feed, abi: CHAINLINK_ABI, functionName: 'latestRoundData' }));
+    const decimalsRead = await read(`decimals ${feed}`, (client) => client.readContract({ address: feed, abi: CHAINLINK_ABI, functionName: 'decimals' }));
+    round = roundRead.value;
+    decimals = Number(decimalsRead.value);
+  } catch (error) {
+    readError = error instanceof Error ? error.message : String(error);
+    console.error(`FAILED feed ${feed}: ${readError} — fix: this source is not a Chainlink AggregatorV3 feed; read its underlying feed or use the Aave oracle price`);
+  }
+  const updatedAt = round === null ? 0n : round[3];
+  const answer = round === null ? 0n : round[1];
+  const roundId = round === null ? null : round[0];
+  const classification = classifyFeed({
+    readOk: round !== null,
+    error: readError,
+    updatedAt,
+    nowSeconds,
+    feed,
+    aavePrice8: aavePrice,
+    answer,
+    decimals: decimals === null ? 0 : decimals,
+  });
+  oracleFeeds.push({
+    asset: String(asset),
+    feed: String(feed),
+    aavePrice: aavePrice.toString(),
+    chainlinkPrice: answer === 0n ? null : answer.toString(),
+    roundId: roundId === null ? null : roundId.toString(),
+    updatedAt: updatedAt === 0n ? null : updatedAt.toString(),
+    decimals,
+    ageSeconds: classification.ageSeconds,
+    heartbeatSeconds: classification.heartbeatSeconds,
+    heartbeatSource: classification.heartbeatSource,
+    deviationBps: classification.deviationBps,
+    deviationThresholdPercent: classification.thresholdPercent,
+    stale: classification.stale,
+    status: classification.status,
+    error: classification.error,
+  });
+}
+const feedByAsset = new Map(oracleFeeds.map((entry) => [String(entry.asset).toLowerCase(), entry]));
+for (const account of accounts) {
+  const held = accountAssets.get(String(account.address).toLowerCase()) || [];
+  const relevant = held
+    .map((asset) => feedByAsset.get(String(asset).toLowerCase()))
+    .filter((entry) => entry !== undefined);
+  const ages = relevant.map((entry) => entry.ageSeconds).filter((value) => typeof value === 'number');
+  const deviations = relevant.map((entry) => entry.deviationBps).filter((value) => typeof value === 'number');
+  account.oracleAgeSeconds = ages.length === 0 ? null : Math.max(...ages);
+  account.oracleDeviationBps = deviations.length === 0 ? null : Math.max(...deviations);
+  account.oracleStale = relevant.some((entry) => entry.status === 'FAILED' || entry.stale === true || entry.stale === null);
+  account.oracleStatus = relevant.length === 0 ? 'NO_HELD_ASSETS' : (relevant.some((entry) => entry.status !== 'OK') ? 'FAILED_OR_STALE' : 'OK');
+  account.oracleFeedAssets = held.map((asset) => String(asset));
+}
+
 accounts.sort((a, b) => a.healthFactor - b.healthFactor);
 zeroDebtAddresses.sort();
 const hotRows = accounts.filter((row) => row.hot);
@@ -181,5 +308,6 @@ writeWatchOutput({
   },
   accounts,
   zeroDebtAddresses,
+  oracleFeeds,
 });
 console.error(`watch: wrote ${WATCH_OUTPUT_PATH} at block ${head}`);
