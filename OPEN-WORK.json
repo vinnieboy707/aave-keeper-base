@@ -4288,6 +4288,28 @@
         "at": "2026-12-23T14:54:08Z",
         "expires": "2026-12-23T18:54:08Z"
       }
+    },
+    {
+      "id": "m336-whole-repo-process-order-audit-and-four-cha",
+      "title": "m336 whole-repo process order audit and four-chain end-to-end order check",
+      "state": "open",
+      "opened": "2026-12-24T00:46:09Z",
+      "next": "Audit six process areas and four chains, write the report and order check",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-24T00:47:01Z",
+          "note": "freebuff: claimed m336 whole-repo process order audit"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-24T00:47:01Z",
+        "expires": "2026-12-24T04:47:01Z"
+      }
     }
   ]
 }
