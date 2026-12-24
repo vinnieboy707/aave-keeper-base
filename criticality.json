@@ -430,10 +430,10 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,613 tests in 234 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,623 tests in 235 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2613,
-        "unit_files": 234
+        "unit_tests": 2623,
+        "unit_files": 235
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -4904,6 +4904,16 @@
       "gaps": "Read-only: no on-chain arbitrage executor is wired, so a send that passes the gate refuses. Live scan covers Base and Arbitrum WETH/USDC at $500 only."
     },
     {
+      "path": "src/arb-size.ts",
+      "tier": 1,
+      "kind": "module",
+      "role": "Optimal arbitrage size (m348): the section 6 argmax of net_usd(L) after the flash-lender fee, both swap fees, price impact from measured Uniswap V3 pool state (slot0 sqrtPriceX96, liquidity, fee, tokens, decimals) and fixed costs, over the feasible range from measured lender liquidity and measured pool depth; no fixed cap, safety caps only mark the result capped; pool-depth and lender-capacity read lists and a FAILED-never-zero depth reader.",
+      "harm": "A wrong size or a wrong decomposition picks a loan that loses money after price impact, or reports a capped size as optimal; a failed pool read treated as zero would invent liquidity.",
+      "tested": "tests/arb-size.test.ts: 9 cases - term decomposition and raw repayment identity, argmax beats neighbours and bounds, flash-fee sensitivity, measured depth scaling with no fixed cap, capped verdict without truncation, lender and leg-2 depth binding, FAILED refusals, dust profit, read list and reader, doc and machine-file pins.",
+      "gaps": "Pool depth is the input-side virtual reserve of the active tick range; a swap that crosses an initialized tick needs the tick-crossing reads listed in ARB_POOL_DEPTH_READS_TICK_CROSSING (slot0().tick, tickSpacing(), tickBitmap(int16), ticks(int24)), not yet used. No live read was made for this module.",
+      "pure": true
+    },
+    {
       "path": "scripts/api-routes.ts",
       "tier": 3,
       "kind": "script",
@@ -4930,6 +4940,16 @@
       "gaps": "The live quote run is recorded in docs/ARBITRAGE.md; the test uses deterministic fake quotes and does not hit the network.",
       "pins": [
         "src/arbitrage.ts"
+      ]
+    },
+    {
+      "path": "tests/arb-size.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the section 6 optimal-size argmax in src/arb-size.ts: exact term decomposition and raw repayment identity, L* beating neighbours and measured bounds, flash-fee sensitivity, measured pool depth with no fixed cap, capped verdict without truncation, lender and leg-2 depth binding, FAILED never zero, dust profit, pool-read list and reader, and the doc/machine pins.",
+      "gaps": "Uses deterministic synthetic pool states and a fake read client; no live pool read or on-chain quote.",
+      "pins": [
+        "src/arb-size.ts"
       ]
     },
     {

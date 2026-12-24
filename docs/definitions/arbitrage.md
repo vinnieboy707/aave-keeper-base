@@ -138,7 +138,33 @@ L_star = argmax over L > 0, L feasible, of
 - `L` must not exceed the lender's measured available liquidity for the borrowed asset.
 - `L` must stay within the measured pool depth of every leg; price impact is computed from measured pool state, not assumed to be zero. The fee on each leg and the flash fee grow with `L`; measured pool depth supplies the price-impact curve.
 - Policy and contract caps (`maxLoan`, `maxDebtToCoverUsd`, the auto trade cap) are safety limits, not the optimum. If the argmax is at or above a cap, the route is reported as capped, not as optimal.
-- **Current code status:** `src/arbitrage.ts computeArbNet` evaluates a supplied size (gap minus both swap fees, flash fee, gas, L1 fee and slippage). No argmax optimiser is implemented yet; that gap is recorded in `data/canon/arbitrage.json` and this definition is the rule a sizing implementation must satisfy.
+### 6.1 Implementation (m348)
+
+**Code:** `src/arb-size.ts` exports `optimiseArbSize(input)`, which implements the argmax above. Pinned tests: `tests/arb-size.test.ts` (the argmax, the decomposition, depth and fee sensitivity, caps and failures, the pool-read list and reader) and `tests/arbitrage-definition.test.ts` (this definition). `src/arbitrage.ts computeArbNet` still evaluates a caller-supplied size; it is not the optimiser.
+
+- **Terms at one size:** the result carries the eight definition terms plus `price_impact_usd`, the section 6 term computed from measured pool state (in a live single-size quote, impact sits inside `gross_output_usd`). `net_usd` is the signed sum of all nine terms, and equals `(leg2 out - loan - flash fee) in USD - l2_l1_data_fee_usd - base_fee_usd - priority_fee_bid_usd`. `isArbitrage` is `net_usd > 0`, so dust counts as profit.
+- **Pool state:** each leg is simulated with the pool's own measured state through `quoteV3` in `src/v3-math.ts`: `slot0().sqrtPriceX96`, `liquidity()`, `fee()`, `token0()`, `token1()` and `decimals()` for both tokens. Measured pool depth is the input-side virtual reserve of the active range: token0 reserve = `liquidity / sqrtPrice`, token1 reserve = `liquidity x sqrtPrice`. Leg 1's input must stay within leg 1 depth and its output within leg 2's input depth; the lender limit is the measured available liquidity for the loan asset.
+- **Search:** net(L) is concave on in-range constant-product state (concave output, linear costs), so ternary search finds the peak; ties pick the smaller L. The feasible range starts at the smallest L with positive output on both legs and ends at the smallest of the measured lender limit and the two measured pool-depth limits. No fixed cap bounds the search.
+- **Fees:** the flash fee is `ceil(L x feeBps / 10 000)` in raw loan units with the lender's measured bps; each leg's swap fee is the pool's measured `fee()`; `base_fee_usd` and `priority_fee_bid_usd` are the measured gas costs supplied by the caller, and `l2_l1_data_fee_usd` is the measured data fee.
+- **Safety caps:** `safetyCapsUsd` (for example `maxLoan`, `maxDebtToCoverUsd`, the auto trade cap) never truncate the search. If L_star in USD is at or above the smallest cap, the result is `verdict: 'capped'` with `capUsd` set, not `optimal`.
+- **Refusals:** zero active liquidity, zero lender liquidity, no feasible size, a failed read, a zero output, a missing USD price or a route that does not repay the same loan asset is `FAILED` with a reason, or a thrown validation error, never a zero net and never a free leg.
+
+**Pool reads it needs (per leg pool, at one pinned block):**
+
+| Read | Returns | Used for |
+| --- | --- | --- |
+| `slot0()` | `sqrtPriceX96` (and `tick`) | Spot price of the pair and the virtual reserve of each side; `tick` is the start of a tick-crossing check |
+| `liquidity()` | uint128 in-range liquidity | Measured pool depth (virtual reserves) and the price-impact curve; zero is refused |
+| `fee()` | uint24 fee in millionths | Swap fee on each leg |
+| `token0()` | address | Token order to set `zeroForOne` |
+| `token1()` | address | Token order to set `zeroForOne` |
+| `decimals()` | uint8 | Raw-unit to USD conversion and raw-unit depth comparison; called on token0 and token1 |
+
+`readArbPoolDepth` in `src/arb-size.ts` makes exactly these reads and returns `FAILED` on any failure, zero liquidity or missing USD price. USD token prices are not pool reads: the oracle or market supplies them with source and PT read time.
+
+**Extra reads when a swap would cross an initialized tick:** within the active range the virtual reserve is the exact depth; across ticks the liquidity changes. To bound L to the next initialized tick or model the liquidity change, the optimiser needs `slot0().tick`, `tickSpacing()`, `tickBitmap(int16)` and `ticks(int24)`. These are listed in `ARB_POOL_DEPTH_READS_TICK_CROSSING` and are not yet used; the current bound is the input-side virtual reserve of the active range.
+
+**Lender capacity read (for `lenderAvailableRaw`, by provider id):** Aave V3 Pool and batch (1, 12): `Pool.getReserveData(asset).aTokenAddress`, then `IERC20(asset).balanceOf(aToken)`. Spark Pool (7): the same reserve-data read on Spark. Maker DssFlash (11): ERC-3156 `maxFlashLoan(asset)`. Balancer V2, Euler, Balancer V3, DODO, Fluid (2, 6, 13, 17, 18) and Morpho Blue (3): `IERC20(asset).balanceOf(lenderAddress)`. Uniswap V3 and PancakeSwap V3 pools (4, 16): `IERC20(asset).balanceOf(pool)` and `pool.liquidity()`. Uniswap V2 and PancakeSwap V2 pairs (8, 15): `IERC20(asset).balanceOf(pair)` and `pair.getReserves()`. Uniswap V4 PoolManager (14): `IERC20(asset).balanceOf(PoolManager)`. Compound V3 Comet, Equalizer and dYdX Solo Margin (5, 9, 10): none, no flash lender today. The exact list is `ARB_LENDER_CAPACITY_READS` in `src/arb-size.ts`.
 
 ## 7. Pinned test and evidence rules
 

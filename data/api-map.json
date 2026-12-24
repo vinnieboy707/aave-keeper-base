@@ -4365,6 +4365,279 @@
       ]
     },
     {
+      "path": "src/arb-size.ts",
+      "sha256": "3e68e7fe5698e1d84aed9876e9ec6f3ca54a40e4eff728fa4940e3e12c6b588e",
+      "lines": 862,
+      "imports": [
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "PublicClient",
+          "imported": "PublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "quoteV3",
+          "imported": "quoteV3",
+          "from": "./v3-math.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/arb-size.ts",
+          "name": "poolInputDepthRaw",
+          "line": 298,
+          "params": [
+            {
+              "name": "pool",
+              "type": "ArbPoolDepth",
+              "optional": false
+            },
+            {
+              "name": "tokenIn",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "bigint",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "Number",
+            "floor",
+            "isFinite",
+            "lower"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/arb-size.ts",
+          "name": "flashFeeRaw",
+          "line": 310,
+          "params": [
+            {
+              "name": "loanRaw",
+              "type": "bigint",
+              "optional": false
+            },
+            {
+              "name": "feeBps",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "bigint",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "String",
+            "assertNonNegativeNumber",
+            "round"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "arbitrage optimal size: loanRaw must be a non-negative bigint, got ${String(loanRaw)}"
+          ],
+          "callers": [
+            "src/keeper.ts",
+            "src/roll.ts"
+          ]
+        },
+        {
+          "module": "src/arb-size.ts",
+          "name": "optimiseArbSize",
+          "line": 427,
+          "params": [
+            {
+              "name": "input",
+              "type": "ArbOptimalSizeInput",
+              "optional": false
+            }
+          ],
+          "returns": "ArbOptimalSizeResult",
+          "returnKeys": [
+            "bounds",
+            "capUsd",
+            "evaluations",
+            "flashFeeRaw",
+            "isArbitrage",
+            "leg1OutRaw",
+            "leg2OutRaw",
+            "loanRaw",
+            "loanUsd",
+            "netUsd",
+            "ok",
+            "reason",
+            "status",
+            "terms",
+            "verdict"
+          ],
+          "complete": false,
+          "calls": [
+            "Number",
+            "add",
+            "buildContext",
+            "evaluate",
+            "evaluateAt",
+            "filter",
+            "get",
+            "has",
+            "isFinite",
+            "leg2DepthAllows",
+            "min",
+            "poolInputDepthRaw",
+            "positiveTwoLegOut",
+            "set",
+            "sort"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/arb-size.ts",
+          "name": "readArbPoolDepth",
+          "line": 744,
+          "params": [
+            {
+              "name": "env",
+              "type": "ArbPoolDepthReadEnv",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<ArbPoolDepthReadResult>",
+          "returnKeys": [
+            "depth",
+            "ok",
+            "reason",
+            "status"
+          ],
+          "complete": true,
+          "calls": [
+            "Number",
+            "String",
+            "all",
+            "isArray",
+            "isFinite",
+            "isInteger",
+            "lower",
+            "readContract",
+            "readError",
+            "tokenUsd"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/arb-size.ts",
+          "name": "sqrtPriceX96ForRawPrice",
+          "line": 802,
+          "params": [
+            {
+              "name": "rawPrice",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "bigint",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "assertPositiveNumber",
+            "isFinite",
+            "round",
+            "sqrt"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "arbitrage optimal size: rawPrice ${rawPrice} is out of range"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/arb-size.ts",
+          "name": "evaluateArbSizeAt",
+          "line": 810,
+          "params": [
+            {
+              "name": "input",
+              "type": "ArbOptimalSizeInput",
+              "optional": false
+            },
+            {
+              "name": "loanRaw",
+              "type": "bigint",
+              "optional": false
+            }
+          ],
+          "returns": "ArbOptimalSizeOk | ArbOptimalSizeFailed",
+          "returnKeys": [
+            "bounds",
+            "capUsd",
+            "evaluations",
+            "flashFeeRaw",
+            "isArbitrage",
+            "leg1OutRaw",
+            "leg2OutRaw",
+            "loanRaw",
+            "loanUsd",
+            "netUsd",
+            "ok",
+            "reason",
+            "status",
+            "terms",
+            "verdict"
+          ],
+          "complete": true,
+          "calls": [
+            "Number",
+            "buildContext",
+            "evaluateAt",
+            "filter",
+            "isFinite",
+            "min",
+            "poolInputDepthRaw"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        }
+      ]
+    },
+    {
       "path": "src/arbitrage.ts",
       "sha256": "9f87867c884c709164f5b471e1a136369bd61e2b111ef947441ccde25ef3a6c4",
       "lines": 810,
@@ -19557,6 +19830,7 @@
             "scripts/path-scan.ts",
             "scripts/replay.ts",
             "src/api-routes.ts",
+            "src/arb-size.ts",
             "src/arbitrage.ts",
             "src/caps.ts",
             "src/end-to-end.ts",
@@ -24514,6 +24788,7 @@
             "scripts/replay.ts",
             "scripts/telemetry.ts",
             "src/activation.ts",
+            "src/arb-size.ts",
             "src/caps.ts",
             "src/competition.ts",
             "src/keeper.ts",
@@ -36486,7 +36761,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/path-scan.ts"
+            "scripts/path-scan.ts",
+            "src/arb-size.ts"
           ]
         },
         {

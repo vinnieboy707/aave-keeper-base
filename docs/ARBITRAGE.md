@@ -124,3 +124,7 @@ run again with the file restored (`cmp` confirmed the restore). Command:
 | fresh-quote replay | floor stop disabled in `runArbReplay` | 1 | 0 |
 
 The full file then passed 10 of 10 tests, exit 0.
+
+## 7. Optimal size (m348)
+
+The section 6 argmax of [docs/definitions/arbitrage.md](definitions/arbitrage.md) is implemented in `src/arb-size.ts` (`optimiseArbSize`), with the machine record in `data/canon/arbitrage.json` and pinned tests in `tests/arb-size.test.ts`. For a two-leg round trip it simulates both legs from measured pool state (`slot0().sqrtPriceX96`, `liquidity()`, `fee()`, `token0()`, `token1()`, `decimals()` for both tokens), subtracts the flash-lender fee, both swap fees, price impact and the measured fixed costs, and returns L_star over the feasible range set by the lender's measured liquidity and each leg's measured pool depth. There is no fixed cap; a safety cap at or below L_star marks the result `capped`, not `optimal`. `readArbPoolDepth` makes the listed reads and returns FAILED on any failed read, zero liquidity or missing USD price. Tick-crossing reads (`slot0().tick`, `tickSpacing()`, `tickBitmap(int16)`, `ticks(int24)`) are listed and not yet used. No live read was made for this module.

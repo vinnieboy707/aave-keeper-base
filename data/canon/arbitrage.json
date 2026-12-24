@@ -164,7 +164,50 @@
       "Policy and contract caps (maxLoan, maxDebtToCoverUsd, auto trade cap) are safety limits, not the optimum. If the argmax is at or above a cap, the route is reported as capped, not as optimal."
     ],
     "no_fixed_cap": true,
-    "status": "Normative definition. Current src/arbitrage.ts computeArbNet evaluates a supplied size; no argmax optimiser is implemented yet (recorded gap)."
+    "status": "Normative definition. Implemented in src/arb-size.ts (optimiseArbSize) with pinned tests in tests/arb-size.test.ts and tests/arbitrage-definition.test.ts; src/arbitrage.ts computeArbNet still evaluates a supplied size and is not the optimiser.",
+    "implementation": {
+      "file": "src/arb-size.ts",
+      "function": "optimiseArbSize",
+      "test": "tests/arb-size.test.ts",
+      "definition_test": "tests/arbitrage-definition.test.ts",
+      "terms": [
+        "gross_output_usd",
+        "input_usd",
+        "flash_lender_fee_usd",
+        "swap_fee_leg_1_usd",
+        "swap_fee_leg_2_usd",
+        "price_impact_usd",
+        "l2_l1_data_fee_usd",
+        "base_fee_usd",
+        "priority_fee_bid_usd"
+      ],
+      "pool_reads": [
+        "slot0()",
+        "liquidity()",
+        "fee()",
+        "token0()",
+        "token1()",
+        "decimals()"
+      ],
+      "pool_reads_tick_crossing": [
+        "slot0().tick",
+        "tickSpacing()",
+        "tickBitmap(int16)",
+        "ticks(int24)"
+      ],
+      "lender_capacity_reads": [
+        "Aave V3 Pool and batch (1, 12): Pool.getReserveData(asset).aTokenAddress, then IERC20(asset).balanceOf(aToken)",
+        "Spark Pool (7): reserve data aTokenAddress, then IERC20(asset).balanceOf(aToken)",
+        "Maker DssFlash (11): ERC-3156 maxFlashLoan(asset)",
+        "Balancer V2, Euler, Balancer V3, DODO, Fluid (2, 6, 13, 17, 18) and Morpho Blue (3): IERC20(asset).balanceOf(lenderAddress)",
+        "Uniswap V3 and PancakeSwap V3 pools (4, 16): IERC20(asset).balanceOf(pool) and pool.liquidity()",
+        "Uniswap V2 and PancakeSwap V2 pairs (8, 15): IERC20(asset).balanceOf(pair) and pair.getReserves()",
+        "Uniswap V4 PoolManager (14): IERC20(asset).balanceOf(PoolManager)",
+        "Compound V3 Comet, Equalizer, dYdX Solo Margin (5, 9, 10): none, no flash lender today"
+      ],
+      "caps": "safetyCapsUsd never truncates the search; an argmax at or above the smallest cap is reported as verdict capped with capUsd set, not optimal",
+      "limitation": "Pool depth is the input-side virtual reserve of the active tick range; a swap that crosses an initialized tick needs the tick-crossing reads listed above"
+    }
   },
   "chains": [
     {

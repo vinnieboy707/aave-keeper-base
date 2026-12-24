@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 230 |
-| Exported functions | 867 |
-| Calls mapped | 3962 |
-| Tested by a call | 866 |
+| Modules | 231 |
+| Exported functions | 873 |
+| Calls mapped | 4008 |
+| Tested by a call | 872 |
 | Untested | 1 |
 
 ## What the map records
@@ -300,6 +300,17 @@
 | `apiRouteSummary` | 639 | `rows: readonly ApiRouteRow[]` | ApiRouteSummary · keys: `failed`, `off`, `ready`, `total` | none | `filter` | yes |
 | `formatApiRouteTable` | 659 | `rows: readonly ApiRouteRow[]`, `options: { env?: object | null; now?: Date }` (optional) | string (partial) | none | `apiRouteSummary`, `formatPtTime`, `join`, `map`, `scrubKeyValues`, `tableCell` | yes |
 | `apiRouteViolations` | 692 | `rows: readonly ApiRouteRow[]`, `options: { env?: object | null; output?: string }` (optional) | string[] (partial) | none | `String`, `get`, `has`, `includes`, `isFinite`, `isPtTime`, `push`, `readApiKey`, `set`, `some`, `stringify`, `test`, `trim` | yes |
+
+## `src/arb-size.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `poolInputDepthRaw` | 298 | `pool: ArbPoolDepth`, `tokenIn: string` | bigint (partial) | none | `BigInt`, `Number`, `floor`, `isFinite`, `lower` | yes |
+| `flashFeeRaw` | 310 | `loanRaw: bigint`, `feeBps: number` | bigint (partial) | none | `BigInt`, `String`, `assertNonNegativeNumber`, `round` | yes |
+| `optimiseArbSize` | 427 | `input: ArbOptimalSizeInput` | ArbOptimalSizeResult (partial) · keys: `bounds`, `capUsd`, `evaluations`, `flashFeeRaw`, `isArbitrage`, `leg1OutRaw`, `leg2OutRaw`, `loanRaw`, `loanUsd`, `netUsd`, `ok`, `reason`, `status`, `terms`, `verdict` | none | `Number`, `add`, `buildContext`, `evaluate`, `evaluateAt`, `filter`, `get`, `has`, `isFinite`, `leg2DepthAllows`, `min`, `poolInputDepthRaw`, `positiveTwoLegOut`, `set`, `sort` | yes |
+| `readArbPoolDepth` | 744 | `env: ArbPoolDepthReadEnv` | Promise<ArbPoolDepthReadResult> · keys: `depth`, `ok`, `reason`, `status` | none | `Number`, `String`, `all`, `isArray`, `isFinite`, `isInteger`, `lower`, `readContract`, `readError`, `tokenUsd` | yes |
+| `sqrtPriceX96ForRawPrice` | 802 | `rawPrice: number` | bigint (partial) | none | `BigInt`, `assertPositiveNumber`, `isFinite`, `round`, `sqrt` | yes |
+| `evaluateArbSizeAt` | 810 | `input: ArbOptimalSizeInput`, `loanRaw: bigint` | ArbOptimalSizeOk \| ArbOptimalSizeFailed · keys: `bounds`, `capUsd`, `evaluations`, `flashFeeRaw`, `isArbitrage`, `leg1OutRaw`, `leg2OutRaw`, `loanRaw`, `loanUsd`, `netUsd`, `ok`, `reason`, `status`, `terms`, `verdict` | none | `Number`, `buildContext`, `evaluateAt`, `filter`, `isFinite`, `min`, `poolInputDepthRaw` | yes |
 
 ## `src/arbitrage.ts`
 

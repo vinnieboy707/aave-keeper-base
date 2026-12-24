@@ -3541,6 +3541,23 @@
       "proof": "Definition, machine file and pinned test pass lint, npm test (2613 tests, 2613 pass, 0 fail), verify, check:stats, check:docs; mutation checks exit 1 for dropped term, fee drift and evidence loss; commit and push on branch freebuff/e28858df085837b27b42784e"
     },
     {
+      "id": "m348-implement-arbitrage-optimal-size-argmax-fro",
+      "title": "m348: implement arbitrage optimal-size argmax from measured pool depth and flash fees",
+      "state": "done",
+      "opened": "2026-12-24T08:06:35Z",
+      "next": "Wire the optimiser into a live read-only scan when pool reads are made at a pinned block; add tick-crossing reads before using sizes that cross initialized ticks",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-24T08:38:08Z",
+          "note": "freebuff: Implemented the section 6 optimal-size argmax in src/arb-size.ts (optimiseArbSize) from measured V3 pool state and flash fees with no fixed cap; added readArbPoolDepth, pool-read and lender-capacity read lists, 9 tests in tests/arb-size.test.ts and 1 pinned test in tests/arbitrage-definition.test.ts; updated definition docs, machine file, criticality, stats and strictness testDoubles 37"
+        }
+      ],
+      "closed": "2026-12-24T08:38:08Z",
+      "proof": "verify exit 0 at 2026-12-24T08:30:14Z-08:36:48Z: 2623 tests pass; tests/arb-size.test.ts 9/9 and tests/arbitrage-definition.test.ts 8/8; mutations price-impact-dropped, cap-verdict-dropped, leg2-depth-ignored each exit 1 and restored SHA 3e68e7fe..."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

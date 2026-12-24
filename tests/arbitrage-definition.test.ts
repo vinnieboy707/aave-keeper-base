@@ -60,7 +60,14 @@ interface ArbData {
   venues: Venue[];
   lenders: Lender[];
   round_trip_guard: { rule: string; source_file: string; checks: GuardCheck[]; tests: GuardTest[] };
-  optimal_size: { rule: string; formula: string; constraints: string[]; no_fixed_cap: boolean; status: string };
+  optimal_size: {
+    rule: string; formula: string; constraints: string[]; no_fixed_cap: boolean; status: string;
+    implementation?: {
+      file: string; function: string; test: string; definition_test: string;
+      terms: string[]; pool_reads: string[]; pool_reads_tick_crossing: string[];
+      lender_capacity_reads: string[]; caps: string;
+    };
+  };
 }
 
 function parseClaims(): Map<string, { value: string; status: string; url: string; readAtPt: string }> {
@@ -368,4 +375,43 @@ test('optimal-size rule keeps maximise net, flash fee, price impact, measured po
     assert.ok(docLower.includes(phrase), `doc optimal-size rule drops "${phrase}"`);
   }
   assert.match(docLower, /argmax/);
+});
+
+test('optimal-size argmax is implemented in src/arb-size.ts with the listed pool reads and pinned tests', () => {
+  const impl = DATA.optimal_size.implementation;
+  assert.ok(impl, 'machine optimal_size implementation block is missing');
+  assert.equal(impl?.file, 'src/arb-size.ts');
+  assert.equal(impl?.function, 'optimiseArbSize');
+  assert.equal(impl?.test, 'tests/arb-size.test.ts');
+  assert.equal(impl?.definition_test, 'tests/arbitrage-definition.test.ts');
+  assert.ok(DATA.optimal_size.status.includes('src/arb-size.ts'), 'machine status must name the implementation file');
+  assert.ok(DATA.optimal_size.status.includes('optimiseArbSize'), 'machine status must name the implementation function');
+  assert.ok(!/no argmax optimiser is implemented yet/i.test(DATA.optimal_size.status), 'stale gap text in optimal_size.status');
+  const source = readFileSync(join(ROOT, 'src/arb-size.ts'), 'utf8');
+  assert.ok(source.includes('export function optimiseArbSize('), 'src/arb-size.ts must export optimiseArbSize');
+  assert.ok(source.includes('export async function readArbPoolDepth('), 'src/arb-size.ts must export readArbPoolDepth');
+  assert.ok(source.includes('export const ARB_POOL_DEPTH_READS'), 'src/arb-size.ts must list the pool reads');
+  assert.ok(source.includes('export const ARB_LENDER_CAPACITY_READS'), 'src/arb-size.ts must list the lender capacity reads');
+  for (const term of [...DATA.definition.required_term_ids, 'price_impact_usd']) {
+    assert.ok((impl?.terms ?? []).includes(term), `optimal-size implementation drops term ${term}`);
+    assert.ok(source.includes(term), `src/arb-size.ts drops term ${term}`);
+  }
+  for (const read of impl?.pool_reads ?? []) {
+    assert.ok(source.includes(`method: '${read}'`), `src/arb-size.ts drops pool read ${read}`);
+    assert.ok(DOC.includes(read), `doc drops pool read ${read}`);
+  }
+  for (const read of impl?.pool_reads_tick_crossing ?? []) {
+    const method = read.split('.')[0] ?? read;
+    assert.ok(DOC.includes(method), `doc drops tick-crossing read ${method}`);
+  }
+  assert.ok((impl?.lender_capacity_reads ?? []).length >= 6, 'lender capacity reads must cover the lender families');
+  assert.match(impl?.caps ?? '', /cap/i);
+  assert.match(source, /safetyCapsUsd/);
+  assert.match(source, /argmax/i);
+  assert.match(source, /no fixed cap/i);
+  assert.ok(DOC.includes('src/arb-size.ts') && DOC.includes('optimiseArbSize'), 'doc section 6 must name the implementation');
+  assert.ok(DOC.includes('tests/arb-size.test.ts'), 'doc section 6 must name the pinned test');
+  for (const read of ['slot0()', 'liquidity()', 'fee()', 'token0()', 'token1()', 'decimals()', 'tickSpacing()', 'tickBitmap(int16)', 'ticks(int24)']) {
+    assert.ok(DOC.includes(read), `doc drops pool read ${read}`);
+  }
 });
