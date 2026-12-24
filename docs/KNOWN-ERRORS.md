@@ -2,7 +2,7 @@
 
 One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md): the fault, the fix commit when the proof records one (otherwise "not recorded in TEST-RED-PROOFS row N"), the guarding test as "file :: test name", and the proof row it comes from. The ledger is checked by `npm run check:known-errors`: a row whose test does not exist in the repo is an orphan and fails, and a new fault row in TEST-RED-PROOFS.md with no ledger row fails. To add a fault, add its proof row and its ledger row together.
 
-298 rows, each naming an existing test.
+299 rows, each naming an existing test.
 
 | ID | Fault | Fix commit | Guarding test | Source |
 | --- | --- | --- | --- | --- |
@@ -304,3 +304,4 @@ One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PR
 | KE-296 | m341 weETH/WETH 0.05% allowlist owner tx record: wrong fee bytes | not recorded in TEST-RED-PROOFS row 296 | `tests/m341-decisions.test.ts :: m341 allowlist: path bytes are mainnet weETH, 0.05% fee and mainnet WETH` | TEST-RED-PROOFS row 296 |
 | KE-297 | m341 depth-capped slice sizing: slice cap ignored so the slice exceeds the cap | not recorded in TEST-RED-PROOFS row 297 | `tests/m341-decisions.test.ts :: m341 slice cap: sizeTrade binds slice-cap and never exceeds the cap` | TEST-RED-PROOFS row 297 |
 | KE-298 | m341 same-block bundle entry gate: entry above $1,000 skipped the bundle | not recorded in TEST-RED-PROOFS row 298 | `tests/m341-decisions.test.ts :: m341 bundle: an entry above $1,000 is refused when BUNDLE_SEND is off` | TEST-RED-PROOFS row 298 |
+| KE-299 | m350 Base deploy guards: a send without --confirm, DRY_RUN ignored, or a missing fresh balance read | not recorded in TEST-RED-PROOFS row 299 | `tests/chains.test.ts :: deploy guards: refuses a send without --confirm, honours DRY_RUN=true and refuses a failed fresh balance read` | TEST-RED-PROOFS row 299 |

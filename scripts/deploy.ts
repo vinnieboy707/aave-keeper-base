@@ -58,7 +58,7 @@ import {
   deployerRefusal,
   deployRefusals,
 } from '../src/chains.js';
-import { recordScriptRefusal } from '../src/allow-paths.js';
+import { ownerCallDryRun, recordScriptRefusal } from '../src/allow-paths.js';
 import { DEFAULT_PROFIT_FLOOR_BPS, loadConfig } from '../src/config.js';
 import { postDeployRoleFailures, preDeployRoleFailures } from '../src/deploy-roles.js';
 import { gasCostAtMaxFee, pinnedSendFields, readBalanceLoudly, readPinnedFees } from '../src/send-fees.js';
@@ -77,6 +77,12 @@ const MIN_PROFIT_BPS = BigInt(DEFAULT_PROFIT_FLOOR_BPS);
 
 const ARTIFACT = 'contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator';
 const CONFIRM = process.argv.includes('--confirm');
+/**
+ * A send needs --confirm and no forced dry run. DRY_RUN=true (or 1/yes/on) or
+ * --dry-run wins over --confirm, so the same guard protects the deploy that
+ * already protects every owner call in src/allow-paths.ts.
+ */
+const DRY_RUN = ownerCallDryRun({ argv: process.argv, env: process.env });
 
 /** CHAIN_ID, defaulting to Base. A non-integer is refused rather than guessed. */
 function requestedChainId(): number {
@@ -99,8 +105,12 @@ async function main(): Promise<void> {
   // One deployment process: --confirm runs the five-agent deploy gate first.
   // The gate runs verify, reads real state, checks the completed_stages row and
   // rollback lines, and exits non-zero if any part is missing. No key is read
-  // and nothing is signed until it exits 0.
-  if (CONFIRM) {
+  // and nothing is signed until it exits 0. A forced dry run skips the gate and
+  // cannot send.
+  if (CONFIRM && DRY_RUN) {
+    console.log('DRY_RUN forces a dry run: skipping the deploy gate and the send; preflight only');
+  }
+  if (CONFIRM && !DRY_RUN) {
     console.log('deploy gate: running npm run deploy:gate before the deploy key is read');
     const gate = spawnSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', 'deploy:gate'], {
       env: process.env,
@@ -278,10 +288,31 @@ async function main(): Promise<void> {
   });
   if (refusals.length > 0) throw new Error(refusals.join('\n'));
 
-  if (!CONFIRM) {
-    console.log('\npreflight only — nothing was sent. Re-run with `-- --confirm` to deploy.');
+  if (DRY_RUN) {
+    if (CONFIRM) {
+      console.log(
+        '\npreflight only — nothing was sent. DRY_RUN (or --dry-run) forces a dry run even with --confirm; unset it to send.',
+      );
+    } else {
+      console.log('\npreflight only — nothing was sent. Re-run with `-- --confirm` to deploy.');
+    }
     return;
   }
+
+  // Fresh read at the signing boundary: the balance that passed the guard above
+  // is not trusted if the chain read now fails or the wallet no longer covers
+  // the required floor. No stale balance can authorize a send.
+  const freshSignerBalance = await readBalanceLoudly({
+    context: 'deploy signer (fresh before send)',
+    read: () => client.getBalance({ address: account.address }),
+  });
+  if (freshSignerBalance < required) {
+    throw new Error(
+      `refusing to sign: the fresh deploy signer balance ${formatEther(freshSignerBalance)} ETH is below the required ` +
+        `${formatEther(required)} ETH on ${entry.name}. Nothing was signed.`,
+    );
+  }
+  console.log('fresh balance   :', `${formatEther(freshSignerBalance)} ETH`);
 
   const hash = await wallet.deployContract({ abi, bytecode, args, gas, ...pinnedSendFields(fees) });
   console.log('\ndeploy tx sent:', hash);

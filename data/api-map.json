@@ -3165,6 +3165,7 @@
           "refusals": [],
           "callers": [
             "scripts/allow-paths.ts",
+            "scripts/deploy.ts",
             "scripts/set-operator.ts",
             "src/arbitrage.ts"
           ]
@@ -42350,8 +42351,8 @@
     },
     {
       "path": "scripts/deploy.ts",
-      "sha256": "7e3a9c62472bf7eadebe21c14497ceeebc25ea9e73c58736d2794c7cef3f7f27",
-      "lines": 373,
+      "sha256": "ff1b7127ec0a51f08c10fada2d67ab4b06d5aed8730559f8b29cdacacf502c50",
+      "lines": 404,
       "imports": [
         {
           "local": "spawnSync",
@@ -42447,6 +42448,11 @@
           "local": "deployRefusals",
           "imported": "deployRefusals",
           "from": "../src/chains.js"
+        },
+        {
+          "local": "ownerCallDryRun",
+          "imported": "ownerCallDryRun",
+          "from": "../src/allow-paths.js"
         },
         {
           "local": "recordScriptRefusal",

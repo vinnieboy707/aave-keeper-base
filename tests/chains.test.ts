@@ -14,8 +14,11 @@
  */
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { chmodSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { delimiter, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { privateKeyToAccount } from 'viem/accounts';
 import {
@@ -690,6 +693,189 @@ describe('deploy guards', () => {
       assert.doesNotMatch(stdout, /deploy tx sent/);
     } finally {
       server.close();
+    }
+  });
+
+  it('deploy guards: refuses a send without --confirm, honours DRY_RUN=true and refuses a failed fresh balance read', async () => {
+    // Behavioural guard on the real deploy script against a local mock RPC.
+    // DEPLOY_SCRIPT_PATH exists only so a scratch-copy mutation proof can point
+    // this test at a broken copy; the default is the real scripts/deploy.ts.
+    const deployScript = process.env.DEPLOY_SCRIPT_PATH ?? 'scripts/deploy.ts';
+    const gas = 9_750_182n;
+    const gasPrice = 6_000_000n;
+    const balance = 5_009_860_812_694_344n;
+    const hex = (value: bigint): string => `0x${value.toString(16)}`;
+    const calls: string[] = [];
+    let sent = 0;
+    let failBalance = false;
+    const key = `0x${'0'.repeat(63)}1` as const;
+    const signer = privateKeyToAccount(key).address;
+    const server = createServer((request, response) => {
+      let body = '';
+      request.on('data', (chunk: Buffer) => {
+        body += chunk.toString();
+      });
+      request.on('end', () => {
+        const call = JSON.parse(body) as { id: number; method: string; params?: unknown[] };
+        calls.push(call.method);
+        const word = (byte: string): string => `0x${byte.repeat(32)}`;
+        const results: Record<string, unknown> = {
+          eth_chainId: '0x2105',
+          eth_getCode: '0x',
+          eth_estimateGas: hex(gas),
+          eth_gasPrice: hex(gasPrice),
+          eth_maxPriorityFeePerGas: '0x0',
+          eth_getTransactionCount: '0x1',
+          eth_getBlockByNumber: {
+            number: '0x1',
+            hash: word('11'),
+            parentHash: word('22'),
+            nonce: '0x0000000000000000',
+            sha3Uncles: word('33'),
+            logsBloom: `0x${'00'.repeat(256)}`,
+            transactionsRoot: word('44'),
+            stateRoot: word('55'),
+            receiptsRoot: word('66'),
+            miner: `0x${'00'.repeat(20)}`,
+            difficulty: '0x0',
+            totalDifficulty: '0x0',
+            extraData: '0x',
+            size: '0x0',
+            gasLimit: '0x1c9c380',
+            gasUsed: '0x0',
+            timestamp: '0x1',
+            transactions: [],
+            uncles: [],
+            baseFeePerGas: hex(gasPrice),
+            mixHash: word('77'),
+          },
+          eth_getTransactionReceipt: {
+            transactionHash: `0x${'ab'.repeat(32)}`,
+            transactionIndex: '0x0',
+            blockHash: word('88'),
+            blockNumber: '0x1',
+            from: `0x${'00'.repeat(20)}`,
+            to: null,
+            cumulativeGasUsed: hex(gas),
+            gasUsed: hex(gas),
+            effectiveGasPrice: hex(gasPrice),
+            logs: [],
+            logsBloom: `0x${'00'.repeat(256)}`,
+            status: '0x0',
+            type: '0x2',
+            contractAddress: null,
+          },
+        };
+        if (call.method === 'eth_getBalance') {
+          const address = Array.isArray(call.params) && typeof call.params[0] === 'string' ? call.params[0].toLowerCase() : '';
+          if (failBalance && address === signer.toLowerCase()) {
+            response.setHeader('content-type', 'application/json');
+            response.end(
+              JSON.stringify({ jsonrpc: '2.0', id: call.id, error: { code: -32000, message: 'mock balance read failed' } }),
+            );
+            return;
+          }
+          response.setHeader('content-type', 'application/json');
+          response.end(JSON.stringify({ jsonrpc: '2.0', id: call.id, result: hex(balance) }));
+          return;
+        }
+        if (call.method === 'eth_sendRawTransaction') {
+          sent += 1;
+          response.setHeader('content-type', 'application/json');
+          response.end(JSON.stringify({ jsonrpc: '2.0', id: call.id, result: `0x${'ab'.repeat(32)}` }));
+          return;
+        }
+        const result = results[call.method];
+        response.setHeader('content-type', 'application/json');
+        response.end(
+          JSON.stringify(
+            result === undefined
+              ? { jsonrpc: '2.0', id: call.id, error: { code: -32601, message: `mock has no ${call.method}` } }
+              : { jsonrpc: '2.0', id: call.id, result },
+          ),
+        );
+      });
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const port = (server.address() as AddressInfo).port;
+    const dir = mkdtempSync(join(tmpdir(), 'deploy-guard-'));
+    const marker = join(dir, 'npm-called');
+    const fakeNpm = join(dir, process.platform === 'win32' ? 'npm.cmd' : 'npm');
+    writeFileSync(
+      fakeNpm,
+      process.platform === 'win32'
+        ? `@echo off\r\necho %*>>"${marker}"\r\nexit /b 42\r\n`
+        : `#!/bin/sh\necho "$@" >> "${marker}"\nexit 42\n`,
+    );
+    chmodSync(fakeNpm, 0o755);
+    const runDeploy = async (
+      args: string[],
+      extraEnv: Record<string, string>,
+    ): Promise<{ status: number | null; stdout: string; stderr: string }> => {
+      const child = spawn(process.execPath, ['--import', 'tsx', deployScript, ...args], {
+        env: {
+          ...process.env,
+          PATH: `${dir}${delimiter}${process.env.PATH ?? ''}`,
+          CHAIN_ID: '8453',
+          BASE_RPC_URL: `http://127.0.0.1:${port}`,
+          RPC_URL: `http://127.0.0.1:${port}`,
+          BASE_WS_RPC_URL: '',
+          WS_RPC_URL: '',
+          DEPLOY_KEY: key,
+          PRIVATE_KEY: '',
+          KEYSTORE_FILE: '',
+          DEPLOY_KEYSTORE_FILE: '',
+          DEPLOY_KEYSTORE_PASSWORD: '',
+          DEPLOY_KEYSTORE_PASSWORD_FILE: '',
+          DEPLOYER_ADDRESS: signer,
+          OWNER_ADDRESS: OWNER,
+          OPERATOR_ADDRESS: signer,
+          DRY_RUN: '',
+          AUDIT_LOG: join(dir, 'audit.jsonl'),
+          ...extraEnv,
+        },
+      });
+      let stdout = '';
+      let stderr = '';
+      child.stdout.on('data', (chunk: Buffer) => {
+        stdout += chunk.toString();
+      });
+      child.stderr.on('data', (chunk: Buffer) => {
+        stderr += chunk.toString();
+      });
+      const status = await new Promise<number | null>((resolve) => child.on('close', resolve));
+      return { status, stdout, stderr };
+    };
+    try {
+      // 1. No --confirm: preflight only, fresh balance read made, no send, no gate.
+      const preflight = await runDeploy([], {});
+      assert.equal(preflight.status, 0, preflight.stderr + preflight.stdout);
+      assert.match(preflight.stdout, /preflight only — nothing was sent/);
+      assert.match(preflight.stdout, /gas estimate\s+: 9750182/);
+      assert.equal(sent, 0, 'a deploy without --confirm must never send');
+      assert.ok(calls.includes('eth_getBalance'), 'the preflight must read a fresh balance');
+      assert.equal(existsSync(marker), false, 'the deploy gate must not run without --confirm');
+
+      // 2. DRY_RUN=true with --confirm: still a dry run, no gate, no send.
+      const forced = await runDeploy(['--confirm'], { DRY_RUN: 'true' });
+      assert.equal(forced.status, 0, forced.stderr + forced.stdout);
+      assert.match(forced.stdout, /DRY_RUN forces a dry run/);
+      assert.match(forced.stdout, /preflight only — nothing was sent/);
+      assert.equal(sent, 0, 'DRY_RUN=true must never send even with --confirm');
+      assert.equal(existsSync(marker), false, 'a forced dry run must not run the deploy gate');
+
+      // 3. A failed fresh balance read refuses before any send.
+      failBalance = true;
+      const balanceCallsBefore = calls.length;
+      const failed = await runDeploy([], {});
+      failBalance = false;
+      assert.notEqual(failed.status, 0, 'a failed balance read must refuse');
+      assert.match(failed.stderr + failed.stdout, /balance read failed/);
+      assert.equal(sent, 0, 'a failed balance read must never send');
+      assert.ok(calls.slice(balanceCallsBefore).includes('eth_getBalance'), 'the guard must attempt a fresh balance read');
+    } finally {
+      server.close();
+      rmSync(dir, { recursive: true, force: true });
     }
   });
 

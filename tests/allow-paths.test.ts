@@ -131,7 +131,7 @@ describe('owner scripts refuse until confirmed and write a refusal audit row (F9
   });
 
   it('set-operator and allow-paths both use the confirm rule', () => {
-    for (const file of ['scripts/set-operator.ts', 'scripts/allow-paths.ts']) {
+    for (const file of ['scripts/set-operator.ts', 'scripts/allow-paths.ts', 'scripts/deploy.ts']) {
       assert.match(readFileSync(file, 'utf8'), /ownerCallDryRun\(/, `${file} must use ownerCallDryRun`);
     }
   });
