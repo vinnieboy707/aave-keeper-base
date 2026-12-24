@@ -19,7 +19,7 @@ The table below is generated. Do not hand-edit it; `npm run controls:sync`
 rewrites it, and the gate fails on drift.
 
 <!-- controls:start -->
-**68 controls · T0 15 · T1 20 · T2 14 · T3 12 · T4 7 · policy keys 24/24 · env vars 139 referenced · strictness keys 20 enforced**
+**70 controls · T0 15 · T1 22 · T2 14 · T3 12 · T4 7 · policy keys 28/28 · env vars 140 referenced · strictness keys 20 enforced**
 
 | ID | Tier | Control | Enforced in | Evidence | On failure |
 | --- | --- | --- | --- | --- | --- |
@@ -58,6 +58,8 @@ rewrites it, and the gate fails on drift.
 | P-21 | T1 | A collateral asset outside allowedCollateralAssets is refused. | `src/policy.ts` — `rule: 'collateralNotAllowed'` | `tests/policy.test.ts` | refuse |
 | P-22 | T1 | Live mode refuses direct funding while requireFlashFunding is on. | `src/policy.ts` — `rule: 'requireFlashFunding'` | `tests/policy.test.ts` | refuse-start |
 | P-24 | T1 | The policy file version and every parameter are validated; nothing defaults. | `src/policy.ts` — `readNumber(source, 'version'` | `tests/policy.test.ts` | refuse-start |
+| P-BUNDLE-GATE | T1 | An entry with net above bundleAboveNetUsd (1000 USD) must use the same-block bundle; BUNDLE_SEND off or no pre-signed payload armed refuses the entry with rule bundleRequired and never falls back to the plain send. | `src/bundle.ts` — `export function bundleEntryGate` | `tests/m341-decisions.test.ts` | refuse |
+| P-SLICE | T1 | A collateral pool slice may not exceed the policy units cap (WETH 4000, weETH 2000, other 1000000), converted to debt USD with the oracle price and bonus; sizeTrade binds slice-cap and refuses a slice above the cap or below the ticket. | `src/sizing.ts` — `binding: 'slice-cap' as const` | `tests/m341-decisions.test.ts` | refuse |
 | K-06 | T2 | Startup refuses a live signer that is not the configured operator. | `src/index.ts` — `assessLiveSigner` | `tests/signer.test.ts` | refuse-start |
 | P-12 | T2 | The initial tip is tipShareBps of the profit headroom, never the whole trade. | `src/keeper.ts` — `tipShareBps` | `tests/gas-bid.test.ts` | refuse |
 | P-13 | T2 | Escalation stops at maxTipShareBps, so a bidding war cannot spend the floor. | `src/keeper.ts` — `maxTipShareBps` | `tests/gas-bid.test.ts` | refuse |

@@ -149,6 +149,8 @@ export interface Config {
    * submits a bundle and the keeper's own send is unchanged. One key arms it.
    */
   bundleSend: boolean;
+  /** Entries with net above this USD amount must use the same-block bundle (m341). */
+  bundleAboveNetUsd: number;
   /** The hard ceiling per attempt, in wei. 0.001 ETH while the operator is small. */
   bundleMaxBidWei: bigint;
   /** The share of the expected net profit a bundle may pay, in bps. */
@@ -397,6 +399,19 @@ function num(name: string, fallback: number): number {
 function optionalStr(name: string): string | undefined {
   const value = process.env[name]?.trim();
   return value === undefined || value === '' ? undefined : value;
+}
+
+/**
+ * The bundle threshold from the environment (m341). Default 1,000 USD; a
+ * non-numeric value is fatal, and a negative value is clamped to 0 so every
+ * positive entry needs the bundle. Never reads or prints a key value.
+ */
+export function bundleAboveNetUsdFromEnv(source: NodeJS.ProcessEnv = process.env): number {
+  const raw = source.BUNDLE_ABOVE_NET_USD;
+  if (raw === undefined || raw.trim() === '') return 1_000;
+  const value = Number(raw);
+  if (!Number.isFinite(value)) throw new Error(`BUNDLE_ABOVE_NET_USD must be a number, got "${raw}"`);
+  return Math.max(0, Math.floor(value));
 }
 
 function bool(name: string, fallback: boolean): boolean {
@@ -809,6 +824,7 @@ export function loadConfig(): Config {
     //   (data/base-gas-tips-2026-12-21.json).
     gasLimit: BigInt(Math.max(200_000, Math.floor(num('GAS_LIMIT', 2_500_000)))),
     bundleSend: bool('BUNDLE_SEND', false),
+    bundleAboveNetUsd: bundleAboveNetUsdFromEnv(),
     bundleMaxBidWei: BigInt(Math.max(0, Math.floor(num('BUNDLE_MAX_BID_WEI', 1_000_000_000_000_000)))),
     bundleProfitShareBps: Math.min(2_000, Math.max(0, Math.floor(num('BUNDLE_PROFIT_SHARE_BPS', 1_500)))),
     // 9,229,457 = observed maximum 7,691,214 gas in

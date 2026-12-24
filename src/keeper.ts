@@ -54,6 +54,7 @@ import {
   bundleBid,
   bundleBody,
   bundleCostWei,
+  bundleEntryGate,
   bundleGas,
   bundleWindow,
   paymentTx,
@@ -468,6 +469,11 @@ export async function runKeeper(
     measureFlashFee: true,
     maxFlashFeeBps: policy.maxFlashFeeBps,
     minProfitOverGasUsd: policy.minProfitOverGasUsd,
+    sliceCaps: {
+      maxSliceWethUnits: policy.maxSliceWethUnits,
+      maxSliceWeethUnits: policy.maxSliceWeethUnits,
+      maxSliceDefaultUnits: policy.maxSliceDefaultUnits,
+    },
   });
   // Read at pricing time: a direction the record has proven never pays is not
   // priced at all, rather than priced and then skipped at the send.
@@ -2354,6 +2360,25 @@ export async function runKeeper(
       // decided to act, and dropped rather than forced when it can no longer be
       // valid — a stale payload must not cost a reverted block.
       const prepared = armed?.user === best.user ? armed : undefined;
+      // m341 entry policy: an entry above the net threshold must use the
+      // same-block bundle. With BUNDLE_SEND off or no armed payload it is
+      // refused here, never sent by the plain path.
+      const bundleGate = bundleEntryGate({
+        netUsd: best.netUsd,
+        thresholdUsd: cfg.bundleAboveNetUsd ?? policy.bundleAboveNetUsd,
+        bundleSend: cfg.bundleSend,
+        bundleArmed: prepared !== undefined,
+      });
+      if (!bundleGate.ok) {
+        const rule = bundleGate.rule ?? 'bundleRequired';
+        const reason = bundleGate.reason ?? 'entry above the bundle threshold cannot skip the same-block bundle';
+        log.info(`SKIP ${describe(best)} — ${reason}`);
+        appendAudit({ event: 'skip', user: best.user, reason, rule });
+        notifyKeeper(webhook, { kind: 'send_refused', subject: best.user, detail: `${rule}: ${reason}` });
+        fileRefusedAttempt(best, rule, reason);
+        hook?.(best, rule, reason);
+        return emitted;
+      }
       if (prepared !== undefined) {
         // Re-read the contract's allowlist now, not only when the payload was
         // built: an owner who revoked the path in between must cost no gas.

@@ -109,7 +109,17 @@ keeper. With it off, every attempt uses the existing send path unchanged.
 
 The numbers, all overridable: `BUNDLE_PROFIT_SHARE_BPS` (1500),
 `BUNDLE_MAX_BID_WEI` (1000000000000000), `BUNDLE_GAS_BOUND` (9229457,
-measured bound from `data/bundle-gas-mainnet-2026-12-21.json`).
+measured bound from `data/bundle-gas-mainnet-2026-12-21.json`), and
+`BUNDLE_ABOVE_NET_USD` (1000, m341).
+
+**m341 entry gate (Chenzo yes, 2026-12-24).** An entry whose net is above
+`BUNDLE_ABOVE_NET_USD` (or `policy.bundleAboveNetUsd`, 1000) must use the
+same-block bundle. The gate in `src/bundle.ts` (`bundleEntryGate`) runs in
+`actOn` before the armed fast path and before any broadcast. With
+`BUNDLE_SEND=false` or no pre-signed payload armed, the entry is refused with
+rule `bundleRequired`: a skip audit line, a refused attempt and an alert, and no
+plain send. Entries at or below the threshold are unchanged. See
+`docs/audit/m341-chenzo-yes-2026-12-24.md`.
 
 ## The fork rehearsal
 

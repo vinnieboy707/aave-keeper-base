@@ -554,6 +554,9 @@ before(async () => {
     hotMax: 16,
     armedSends: false,
     bundleSend: false,
+    // These legacy normal-send scenarios exercise the under-threshold path.
+    // The m341 bundle gate above $1,000 is tested in tests/m341-decisions.test.ts.
+    bundleAboveNetUsd: 1_000_000,
     tuning: [],
   };
 

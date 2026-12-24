@@ -13,7 +13,7 @@
     "pairs": 61,
     "keeperTokens": 26
   },
-  "policyParameters": 23,
+  "policyParameters": 27,
   "vocabularyTerms": 40,
   "policies": [
     "M1",
@@ -46,7 +46,7 @@
     {
       "id": "policies",
       "file": "POLICIES.md",
-      "count": 23
+      "count": 27
     },
     {
       "id": "vocabulary",

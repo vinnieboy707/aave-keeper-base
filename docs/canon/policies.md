@@ -30,6 +30,10 @@ This file is the machine-checked bridge between `policy.json` / keeper code valu
 | allowedCollateralAssets | [] | POL-22 | OPERATOR (empty allowlist means any) |
 | requireFlashFunding | true | POL-23 | OPERATOR (live direct funding refused) |
 | requireOperatorSeparation | true | POL-24 | OPERATOR (signer must be operator, never owner) |
+| maxSliceWethUnits | 4000 | POL-25 | OPERATOR (m341 Chenzo yes: WETH pool slice capped near 1,000 to 4,000 WETH) |
+| maxSliceWeethUnits | 2000 | POL-26 | OPERATOR (m341 Chenzo yes: weETH pool slice capped near 1,000 to 2,000 weETH) |
+| maxSliceDefaultUnits | 1000000 | POL-27 | OPERATOR (m341 cap for other collateral; keeps measured depth as the binding limit) |
+| bundleAboveNetUsd | 1000 | POL-28 | OPERATOR (m341 Chenzo yes: entries above 1,000 USD must use the same-block bundle; off or unarmed refuses) |
 
 ## Code values
 

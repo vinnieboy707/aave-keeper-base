@@ -70,6 +70,59 @@ export async function postBundleRelay(
   }
 }
 
+/** The default net above which an entry must use the same-block bundle (m341). */
+export const DEFAULT_BUNDLE_ABOVE_NET_USD = 1_000;
+
+/**
+ * The entry gate for the same-block bundle (m341, Chenzo yes 2026-12-24).
+ *
+ * An entry with net above `thresholdUsd` must not skip the bundle. It needs
+ * both `BUNDLE_SEND=true` and a pre-signed armed payload: when either is off
+ * the entry is refused, never sent by the plain path. At or below the
+ * threshold the gate does not constrain the send. A bad threshold fails closed.
+ */
+export interface BundleEntryGate {
+  required: boolean;
+  ok: boolean;
+  rule?: 'bundleRequired';
+  reason?: string;
+}
+
+export function bundleEntryGate(input: {
+  netUsd: number;
+  thresholdUsd: number;
+  bundleSend: boolean;
+  bundleArmed: boolean;
+}): BundleEntryGate {
+  if (!Number.isFinite(input.thresholdUsd) || input.thresholdUsd < 0) {
+    return {
+      required: true,
+      ok: false,
+      rule: 'bundleRequired',
+      reason: `bundle threshold is not a finite non-negative USD amount: ${String(input.thresholdUsd)}`,
+    };
+  }
+  const net = Number.isFinite(input.netUsd) ? input.netUsd : Number.POSITIVE_INFINITY;
+  if (net <= input.thresholdUsd) return { required: false, ok: true };
+  if (!input.bundleSend) {
+    return {
+      required: true,
+      ok: false,
+      rule: 'bundleRequired',
+      reason: `entry net $${Math.round(net)} is above $${Math.round(input.thresholdUsd)}; same-block bundle is required and BUNDLE_SEND is off`,
+    };
+  }
+  if (!input.bundleArmed) {
+    return {
+      required: true,
+      ok: false,
+      rule: 'bundleRequired',
+      reason: `entry net $${Math.round(net)} is above $${Math.round(input.thresholdUsd)}; same-block bundle is required and no pre-signed bundle is armed`,
+    };
+  }
+  return { required: true, ok: true };
+}
+
 /** The share of the expected net profit a bundle may pay, in bps. 15% = 1500. */
 export const BUNDLE_PROFIT_SHARE_BPS = 1_500;
 /** Hard ceiling per attempt while the operator holds under 0.01 ETH. */

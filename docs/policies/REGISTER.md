@@ -29,6 +29,10 @@ Read date: 2026-12-21 PT. This register lists every parameter in `policy.json`, 
 | `allowedCollateralAssets` | Only these collateral assets may be seized; empty means no allowlist entry. | `[]` | `policy.json` version 2, read 2026-12-21 PT; `docs/POLICY.md` | `tests/policy.test.ts` -> `the shipped policy enforces every new money rule` | `src/policy.ts` |
 | `requireFlashFunding` | Direct funding is refused when flash funding is required. | `true` | `policy.json` version 2, read 2026-12-21 PT; `docs/POLICY.md` | `tests/policy.test.ts` -> `rejects direct funding when the policy requires flash` | `src/policy.ts` |
 | `requireOperatorSeparation` | Owner and operator must be different keys and addresses. | `true` | `policy.json` version 2, read 2026-12-21 PT; `docs/POLICY.md` | `tests/policy.test.ts` -> `the shipped policy requires live operator separation` | `src/policy.ts` |
+| `maxSliceWethUnits` | Largest WETH collateral slice per pool, in WETH units (m341 depth-capped sizing). | `4000` | `policy.json` version 2, m341 read 2026-12-24 PT; `docs/POLICY.md` | `tests/policy.test.ts` -> `the policy table in docs/POLICY.md is the policy.json that runs` | `src/policy.ts` |
+| `maxSliceWeethUnits` | Largest weETH collateral slice per pool, in weETH units (m341 depth-capped sizing). | `2000` | `policy.json` version 2, m341 read 2026-12-24 PT; `docs/POLICY.md` | `tests/policy.test.ts` -> `the policy table in docs/POLICY.md is the policy.json that runs` | `src/policy.ts` |
+| `maxSliceDefaultUnits` | Largest slice in collateral units for assets other than WETH and weETH (m341). | `1000000` | `policy.json` version 2, m341 read 2026-12-24 PT; `docs/POLICY.md` | `tests/policy.test.ts` -> `the policy table in docs/POLICY.md is the policy.json that runs` | `src/policy.ts` |
+| `bundleAboveNetUsd` | Entries with net above this USD amount must use the same-block bundle; off or unarmed refuses the entry (m341). | `1000` | `policy.json` version 2, m341 read 2026-12-24 PT; `docs/POLICY.md` | `tests/policy.test.ts` -> `the policy table in docs/POLICY.md is the policy.json that runs` | `src/policy.ts` |
 
 ## Root `AGENTS.md` policies
 

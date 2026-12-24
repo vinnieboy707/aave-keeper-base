@@ -31,6 +31,10 @@ defaults silently — a policy file that cannot be fully parsed is fatal.
 | `allowedCollateralAssets` | Allowlist of collateral assets (empty = any) | `[]` |
 | `requireFlashFunding` | Refuse live direct funding | `true` |
 | `requireOperatorSeparation` | Live signing must use the operator, never the owner | `true` |
+| `maxSliceWethUnits` | Largest WETH collateral slice per pool, in WETH units (m341 depth-capped sizing) | `4000` |
+| `maxSliceWeethUnits` | Largest weETH collateral slice per pool, in weETH units (m341 depth-capped sizing) | `2000` |
+| `maxSliceDefaultUnits` | Largest slice in collateral units for assets other than WETH and weETH (m341) | `1000000` |
+| `bundleAboveNetUsd` | Entries with net above this USD amount must use the same-block bundle; off or unarmed refuses the entry (m341) | `1000` |
 
 ### The dollar profit floor (Chenzo, 2026-12-17 22:29 PT)
 

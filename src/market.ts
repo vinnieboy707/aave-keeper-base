@@ -28,10 +28,13 @@ import { DEFAULT_MIN_PROFIT_OVER_GAS_USD, profitFloorVerdict, requiredNetProfitU
 import { readMulticall3, readOraclePrices, type MulticallCall, type MulticallRow } from './oracle-batch.js';
 import {
   DEFAULT_DEPTH_SHARE_BPS,
+  DEFAULT_SLICE_CAPS,
   excessDepthImpactBps,
   sizeRefusalLine,
   sizeTrade,
+  sliceCapDebtUsd,
   type BindingLimit,
+  type SliceCaps,
 } from './sizing.js';
 import type { KeeperClient } from './chain.js';
 import type { Config } from './config.js';
@@ -364,6 +367,8 @@ export interface SizingOptions {
   measureFlashFee?: boolean;
   /** The policy stop for a measured flash fee, in bps. */
   maxFlashFeeBps?: number;
+  /** Depth-capped slice units per pool; omitted uses DEFAULT_SLICE_CAPS (m341). */
+  sliceCaps?: SliceCaps;
 }
 
 /**
@@ -436,6 +441,8 @@ export class MarketReader {
   private readonly measureFlashFee: boolean;
   /** The policy stop for a measured flash fee, in bps. */
   private readonly maxFlashFeeBps: number;
+  /** Depth-capped slice units per pool (m341). */
+  private readonly sliceCaps: SliceCaps;
   /** The dollar floor margin over gas, from policy.minProfitOverGasUsd. */
   private readonly minProfitOverGasUsd: number;
   /** The last flash fee reading, with the time it was taken. */
@@ -492,6 +499,7 @@ export class MarketReader {
     this.fixedSources = sizing?.loanSources !== undefined;
     this.measureFlashFee = sizing?.measureFlashFee === true;
     this.maxFlashFeeBps = sizing?.maxFlashFeeBps ?? DEFAULT_MAX_FLASH_FEE_BPS;
+    this.sliceCaps = sizing?.sliceCaps ?? DEFAULT_SLICE_CAPS;
     this.minProfitOverGasUsd = sizing?.minProfitOverGasUsd ?? DEFAULT_MIN_PROFIT_OVER_GAS_USD;
     this.weethDeeperPool = (cfg as Config & Partial<{ weethDeeperPool: boolean }>).weethDeeperPool === true;
   }
@@ -1581,7 +1589,15 @@ export class MarketReader {
             route.usd >= ticket.usd ? ticket.usd : 0,
           );
           const loanCapUsd = Number.isFinite(lenderUsd) ? lenderUsd : hardCapUsd;
-          const plannedUsd = Math.min(initialDebtUsd, depthCeilingUsd, hardCapUsd, loanCapUsd);
+          // Depth-capped slicing (m341): the pool slice is capped in collateral
+          // units, converted to debt USD with the oracle price and the bonus.
+          const sliceCapUsd = sliceCapDebtUsd({
+            symbol: collateralSide.asset.symbol,
+            collateralPriceUsd: collateralSide.price,
+            bonusBps,
+            caps: this.sliceCaps,
+          });
+          const plannedUsd = Math.min(initialDebtUsd, depthCeilingUsd, sliceCapUsd, hardCapUsd, loanCapUsd);
           const impactBps = excessDepthImpactBps({
             tradeUsd: plannedUsd,
             depthUsd: route.usd,
@@ -1594,6 +1610,7 @@ export class MarketReader {
               depthUsd: depthCeilingUsd,
               // Already scaled above, so the sizer must not scale it twice.
               depthShareBps: 10_000,
+              sliceCapUsd,
               hardCapUsd,
               // An unreadable capacity is not a ceiling: the contract's flash loan
               // fails at simulation, before a signature, so let the hard cap
@@ -1636,7 +1653,7 @@ export class MarketReader {
             log.info(
               `sized ${collateralSide.asset.symbol}->${debtSide.asset.symbol} at $${Math.round(debtToCoverUsd)}: ` +
                 `binds on ${sized.binding} (depth $${Math.round(route.usd)}, ` +
-                `hard cap $${Math.round(hardCapUsd)}, lender $${Math.round(lenderUsd)})`,
+                `slice cap $${Math.round(sliceCapUsd)}, hard cap $${Math.round(hardCapUsd)}, lender $${Math.round(lenderUsd)})`,
             );
           }
 

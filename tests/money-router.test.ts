@@ -51,6 +51,10 @@ function policy(overrides: Partial<Policy> = {}): Policy {
     allowedCollateralAssets: [],
     requireFlashFunding: true,
     requireOperatorSeparation: true,
+    maxSliceWethUnits: 4000,
+    maxSliceWeethUnits: 2000,
+    maxSliceDefaultUnits: 1000000,
+    bundleAboveNetUsd: 1000,
     ...overrides,
   };
 }

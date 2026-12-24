@@ -2,7 +2,7 @@
 
 One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md): the fault, the fix commit when the proof records one (otherwise "not recorded in TEST-RED-PROOFS row N"), the guarding test as "file :: test name", and the proof row it comes from. The ledger is checked by `npm run check:known-errors`: a row whose test does not exist in the repo is an orphan and fails, and a new fault row in TEST-RED-PROOFS.md with no ledger row fails. To add a fault, add its proof row and its ledger row together.
 
-295 rows, each naming an existing test.
+298 rows, each naming an existing test.
 
 | ID | Fault | Fix commit | Guarding test | Source |
 | --- | --- | --- | --- | --- |
@@ -301,3 +301,6 @@ One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PR
 | KE-293 | m339 profit tracking rows and failed-attempt audit rule | not recorded in TEST-RED-PROOFS row 293 | `tests/m339-strict-standard.test.ts :: profit tracking: a failed attempt with no audit line is an error` | TEST-RED-PROOFS row 293 |
 | KE-294 | m339 strict-standard command and docs | not recorded in TEST-RED-PROOFS row 294 | `tests/m339-strict-standard.test.ts :: strict standard: one verify command runs every check in order and the docs pin it` | TEST-RED-PROOFS row 294 |
 | KE-295 | m340 vocabulary canon check: a used term with no definition | not recorded in TEST-RED-PROOFS row 295 | `tests/vocabulary-canon.test.ts :: fails when a fake term is added to code with no definition, and passes again when removed` | TEST-RED-PROOFS row 295 |
+| KE-296 | m341 weETH/WETH 0.05% allowlist owner tx record: wrong fee bytes | not recorded in TEST-RED-PROOFS row 296 | `tests/m341-decisions.test.ts :: m341 allowlist: path bytes are mainnet weETH, 0.05% fee and mainnet WETH` | TEST-RED-PROOFS row 296 |
+| KE-297 | m341 depth-capped slice sizing: slice cap ignored so the slice exceeds the cap | not recorded in TEST-RED-PROOFS row 297 | `tests/m341-decisions.test.ts :: m341 slice cap: sizeTrade binds slice-cap and never exceeds the cap` | TEST-RED-PROOFS row 297 |
+| KE-298 | m341 same-block bundle entry gate: entry above $1,000 skipped the bundle | not recorded in TEST-RED-PROOFS row 298 | `tests/m341-decisions.test.ts :: m341 bundle: an entry above $1,000 is refused when BUNDLE_SEND is off` | TEST-RED-PROOFS row 298 |

@@ -45,7 +45,51 @@ export const DEFAULT_DEPTH_SHARE_BPS = 5_000;
  * The limit that decided the size. Named so the log can say which number bound
  * the trade: "depth allows X" is actionable, "size refused" is not.
  */
-export type BindingLimit = 'protocol-max' | 'measured-depth' | 'hard-cap' | 'lender-capacity';
+export type BindingLimit = 'protocol-max' | 'measured-depth' | 'slice-cap' | 'hard-cap' | 'lender-capacity';
+
+/**
+ * Depth-capped sizing (m341, Chenzo yes 2026-12-24): collateral units per pool
+ * slice. WETH slices run 1,000 to 4,000 WETH, weETH slices 1,000 to 2,000.
+ * The dollar cap is derived per pool from the collateral price and the bonus:
+ * repaying `usd` seizes `usd * (1 + bonus)`, so `usd` is at most
+ * `units * price / (1 + bonus)`. Other collateral keeps a high default cap.
+ */
+export interface SliceCaps {
+  maxSliceWethUnits: number;
+  maxSliceWeethUnits: number;
+  maxSliceDefaultUnits: number;
+}
+
+export const DEFAULT_SLICE_CAPS: SliceCaps = {
+  maxSliceWethUnits: 4_000,
+  maxSliceWeethUnits: 2_000,
+  maxSliceDefaultUnits: 1_000_000,
+};
+
+/** The slice cap in collateral units for one symbol. */
+export function sliceCapUnits(symbol: string, caps: SliceCaps = DEFAULT_SLICE_CAPS): number {
+  const name = symbol.trim().toUpperCase();
+  if (name === 'WETH') return caps.maxSliceWethUnits;
+  if (name === 'WEETH') return caps.maxSliceWeethUnits;
+  return caps.maxSliceDefaultUnits;
+}
+
+/**
+ * The debt-side USD ceiling for one pool slice. A bad price or bonus returns 0,
+ * which sizes the trade at zero and refuses it: fail closed, never uncapped.
+ */
+export function sliceCapDebtUsd(input: {
+  symbol: string;
+  collateralPriceUsd: number;
+  bonusBps: number;
+  caps?: SliceCaps;
+}): number {
+  const units = sliceCapUnits(input.symbol, input.caps);
+  if (!Number.isFinite(units) || units <= 0) return 0;
+  if (!Number.isFinite(input.collateralPriceUsd) || input.collateralPriceUsd <= 0) return 0;
+  const bonusBps = Number.isFinite(input.bonusBps) ? Math.max(0, input.bonusBps) : 0;
+  return (units * input.collateralPriceUsd) / (1 + bonusBps / 10_000);
+}
 
 export interface SizeLimits {
   /** The most Aave lets this position repay: close factor x the debt side. */
@@ -60,6 +104,8 @@ export interface SizeLimits {
   hardCapUsd: number;
   /** What the flash lender can fill now, in USD of the debt asset. */
   lenderUsd: number;
+  /** Depth-capped slice ceiling in USD of debt; omitted leaves the cap off. */
+  sliceCapUsd?: number;
 }
 
 /** Every rate here is in bps of the debt repaid, and every one of them is a cost except the bonus. */
@@ -154,6 +200,7 @@ export function sizeTrade(input: { limits: SizeLimits; costs: SizeCosts }): Size
     ['l1FeeUsd', l1FeeUsd],
     ['minProfitOverGasUsd', minProfitOverGasUsd],
   ];
+  if (limits.sliceCapUsd !== undefined) checks.push(['sliceCapUsd', limits.sliceCapUsd]);
   for (const [name, value] of checks) {
     if (!Number.isFinite(value) || value < 0) {
       return { ok: false, binding: 'fee', reason: `${name} must be a finite, non-negative number, got ${String(value)}` };
@@ -183,6 +230,7 @@ export function sizeTrade(input: { limits: SizeLimits; costs: SizeCosts }): Size
   // does not flap between two limits that are the same number.
   const ceilings: { binding: BindingLimit; usd: number }[] = [
     { binding: 'measured-depth', usd: depthLimitUsd(limits.depthUsd, limits.depthShareBps) },
+    ...(limits.sliceCapUsd === undefined ? [] : [{ binding: 'slice-cap' as const, usd: limits.sliceCapUsd }]),
     { binding: 'hard-cap', usd: limits.hardCapUsd },
     { binding: 'lender-capacity', usd: limits.lenderUsd },
     { binding: 'protocol-max', usd: limits.protocolMaxUsd },

@@ -11,6 +11,18 @@ off-by-default `WEETH_DEEPER_POOL` flag; it is also listed here when built.
 It signs with the **owner key**, which is why it is not run for you: that key
 lives on Chenzo's phone.
 
+**m341 (Chenzo yes, 2026-12-24).** The weETH/WETH 0.05% mainnet path is
+approved. The exact owner transaction is prepared, not sent, in
+`src/mainnet-allowlist.ts` and shown in
+`docs/audit/m341-chenzo-yes-2026-12-24.md`: chain 1, target
+`0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`, owner
+`0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`, function
+`setPathAllowed(path, true)`, path bytes
+`0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee0001f4c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2`,
+hash `0x5296d07cd11429d2b68bb34ec385f534f0ec32268b828a10fb28a208aba50a9e`. The
+Base `spec/keeper.spec.json` row stays `allowed: false` and its mainnet note
+stays pending until the owner sends the transaction.
+
 ## Blocked pool: cbBTC/WETH 1% (2026-12-23)
 
 The cbBTC/WETH 1% mainnet path is **blocked**, not deleted: the recorded

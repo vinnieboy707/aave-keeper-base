@@ -18,6 +18,14 @@ export interface Policy {
   version: number;
   /** Refuse a single liquidation whose debt repayment would exceed this. */
   maxDebtToCoverUsd: number;
+  /** Largest WETH collateral slice per pool, in WETH units (m341 depth-capped sizing). */
+  maxSliceWethUnits: number;
+  /** Largest weETH collateral slice per pool, in weETH units (m341 depth-capped sizing). */
+  maxSliceWeethUnits: number;
+  /** Largest slice in units for collateral other than WETH and weETH. */
+  maxSliceDefaultUnits: number;
+  /** Same-block bundle is required for an entry whose net is above this USD amount (m341). */
+  bundleAboveNetUsd: number;
   /** Refuse once cumulative repayment for the UTC day would exceed this. */
   maxDailyRepayUsd: number;
   /**
@@ -181,6 +189,10 @@ export function loadPolicy(file = process.env.POLICY_FILE ?? 'policy.json'): Pol
     allowedCollateralAssets: readAddresses(source, 'allowedCollateralAssets'),
     requireFlashFunding: source.requireFlashFunding === true,
     requireOperatorSeparation: source.requireOperatorSeparation === true,
+    maxSliceWethUnits: readNumber(source, 'maxSliceWethUnits', 1, 1_000_000),
+    maxSliceWeethUnits: readNumber(source, 'maxSliceWeethUnits', 1, 1_000_000),
+    maxSliceDefaultUnits: readNumber(source, 'maxSliceDefaultUnits', 1, 1_000_000),
+    bundleAboveNetUsd: readNumber(source, 'bundleAboveNetUsd', 0, 1e9),
   };
 
   /**

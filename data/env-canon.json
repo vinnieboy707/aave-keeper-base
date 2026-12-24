@@ -123,6 +123,11 @@
       "kind": "runtime"
     },
     {
+      "name": "BUNDLE_ABOVE_NET_USD",
+      "required": false,
+      "kind": "setting"
+    },
+    {
       "name": "CHAIN_ID",
       "required": false,
       "kind": "setting"

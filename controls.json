@@ -725,6 +725,32 @@
       "evidence": "tests/reconcile.test.ts",
       "onFailure": "exit-nonzero",
       "policy": []
+    },
+    {
+      "id": "P-SLICE",
+      "trait": "money",
+      "tier": 1,
+      "statement": "A collateral pool slice may not exceed the policy units cap (WETH 4000, weETH 2000, other 1000000), converted to debt USD with the oracle price and bonus; sizeTrade binds slice-cap and refuses a slice above the cap or below the ticket.",
+      "policy": [
+        "maxSliceWethUnits",
+        "maxSliceWeethUnits",
+        "maxSliceDefaultUnits"
+      ],
+      "enforcedIn": "src/sizing.ts:binding: 'slice-cap' as const",
+      "evidence": "tests/m341-decisions.test.ts",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "P-BUNDLE-GATE",
+      "trait": "money",
+      "tier": 1,
+      "statement": "An entry with net above bundleAboveNetUsd (1000 USD) must use the same-block bundle; BUNDLE_SEND off or no pre-signed payload armed refuses the entry with rule bundleRequired and never falls back to the plain send.",
+      "policy": [
+        "bundleAboveNetUsd"
+      ],
+      "enforcedIn": "src/bundle.ts:export function bundleEntryGate",
+      "evidence": "tests/m341-decisions.test.ts",
+      "onFailure": "refuse"
     }
   ]
 }

@@ -6367,8 +6367,8 @@
     },
     {
       "path": "src/bundle.ts",
-      "sha256": "a17823b5913718c3dec7c23d9fff5b181a53b12e44c068bc62aaa0b871d6e5b5",
-      "lines": 463,
+      "sha256": "123dbf80c1a1110618e39e0eabe8a3b23d9699d79948ccc77032f2b41d0aa822",
+      "lines": 516,
       "imports": [
         {
           "local": "getAddress",
@@ -6444,8 +6444,42 @@
         },
         {
           "module": "src/bundle.ts",
+          "name": "bundleEntryGate",
+          "line": 91,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  netUsd: number;\n  thresholdUsd: number;\n  bundleSend: boolean;\n  bundleArmed: boolean;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "BundleEntryGate",
+          "returnKeys": [
+            "ok",
+            "reason",
+            "required",
+            "rule"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "isFinite",
+            "round"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/bundle.ts",
           "name": "bundleGas",
-          "line": 112,
+          "line": 165,
           "params": [
             {
               "name": "input",
@@ -6477,7 +6511,7 @@
         {
           "module": "src/bundle.ts",
           "name": "bundleBid",
-          "line": 168,
+          "line": 221,
           "params": [
             {
               "name": "input",
@@ -6518,7 +6552,7 @@
         {
           "module": "src/bundle.ts",
           "name": "bundleWindow",
-          "line": 224,
+          "line": 277,
           "params": [
             {
               "name": "input",
@@ -6547,7 +6581,7 @@
         {
           "module": "src/bundle.ts",
           "name": "submitBundle",
-          "line": 338,
+          "line": 391,
           "params": [
             {
               "name": "input",
@@ -6586,7 +6620,7 @@
         {
           "module": "src/bundle.ts",
           "name": "bundleBody",
-          "line": 380,
+          "line": 433,
           "params": [
             {
               "name": "input",
@@ -6614,7 +6648,7 @@
         {
           "module": "src/bundle.ts",
           "name": "bundleCostWei",
-          "line": 403,
+          "line": 456,
           "params": [
             {
               "name": "input",
@@ -6639,7 +6673,7 @@
         {
           "module": "src/bundle.ts",
           "name": "resolveFeeRecipient",
-          "line": 420,
+          "line": 473,
           "params": [
             {
               "name": "input",
@@ -6672,7 +6706,7 @@
         {
           "module": "src/bundle.ts",
           "name": "paymentTx",
-          "line": 432,
+          "line": 485,
           "params": [
             {
               "name": "input",
@@ -8592,8 +8626,8 @@
     },
     {
       "path": "src/config.ts",
-      "sha256": "f0542279720785ed7280c4aed3ee7a4059cfaf9a6d97e1e3e3dd9a1e419e8aac",
-      "lines": 873,
+      "sha256": "fc9f1dad985c972ac9b7e71d3d4a6eb3bda330153a8af8c3da16c74e69861a1a",
+      "lines": 889,
       "imports": [
         {
           "local": "existsSync",
@@ -8715,7 +8749,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveEnvChoice",
-          "line": 235,
+          "line": 237,
           "params": [
             {
               "name": "label",
@@ -8765,7 +8799,7 @@
         {
           "module": "src/config.ts",
           "name": "envFirst",
-          "line": 265,
+          "line": 267,
           "params": [
             {
               "name": "env",
@@ -8797,7 +8831,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveRpcEndpoints",
-          "line": 313,
+          "line": 315,
           "params": [
             {
               "name": "chainId",
@@ -8849,7 +8883,7 @@
         {
           "module": "src/config.ts",
           "name": "loadDotEnv",
-          "line": 380,
+          "line": 382,
           "params": [],
           "returns": "void",
           "returnKeys": [],
@@ -8877,8 +8911,40 @@
         },
         {
           "module": "src/config.ts",
+          "name": "bundleAboveNetUsdFromEnv",
+          "line": 409,
+          "params": [
+            {
+              "name": "source",
+              "type": "NodeJS.ProcessEnv",
+              "optional": true,
+              "default": "process.env"
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "Number",
+            "floor",
+            "isFinite",
+            "max",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "BUNDLE_ABOVE_NET_USD must be a number, got \"${raw}\""
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/config.ts",
           "name": "ownerWalletFromEnv",
-          "line": 424,
+          "line": 439,
           "params": [
             {
               "name": "env",
@@ -8906,7 +8972,7 @@
         {
           "module": "src/config.ts",
           "name": "privateKeyFromEnv",
-          "line": 439,
+          "line": 454,
           "params": [
             {
               "name": "raw",
@@ -8950,7 +9016,7 @@
         {
           "module": "src/config.ts",
           "name": "deployKeyFromEnv",
-          "line": 462,
+          "line": 477,
           "params": [
             {
               "name": "env",
@@ -8981,7 +9047,7 @@
         {
           "module": "src/config.ts",
           "name": "assessRoles",
-          "line": 479,
+          "line": 494,
           "params": [
             {
               "name": "input",
@@ -9012,7 +9078,7 @@
         {
           "module": "src/config.ts",
           "name": "assessDeployKeyResidue",
-          "line": 512,
+          "line": 527,
           "params": [
             {
               "name": "input",
@@ -9040,7 +9106,7 @@
         {
           "module": "src/config.ts",
           "name": "insecureSecretFiles",
-          "line": 538,
+          "line": 553,
           "params": [
             {
               "name": "files",
@@ -9071,7 +9137,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveContractAddress",
-          "line": 610,
+          "line": 625,
           "params": [
             {
               "name": "env",
@@ -9120,7 +9186,7 @@
         {
           "module": "src/config.ts",
           "name": "defaultScanBlocks",
-          "line": 685,
+          "line": 700,
           "params": [
             {
               "name": "chainId",
@@ -9143,7 +9209,7 @@
         {
           "module": "src/config.ts",
           "name": "loadConfig",
-          "line": 689,
+          "line": 704,
           "params": [],
           "returns": "Config",
           "returnKeys": [],
@@ -9154,6 +9220,7 @@
             "address",
             "applyTuning",
             "bool",
+            "bundleAboveNetUsdFromEnv",
             "chainEntry",
             "contractChainRefusal",
             "defaultScanBlocks",
@@ -13283,7 +13350,8 @@
           "callers": [
             "scripts/allow-paths.ts",
             "src/abi.ts",
-            "src/chain-paths.ts"
+            "src/chain-paths.ts",
+            "src/mainnet-allowlist.ts"
           ]
         },
         {
@@ -17186,6 +17254,7 @@
             "src/sanctions.ts",
             "src/secrets.ts",
             "src/signer.ts",
+            "src/sizing.ts",
             "src/spec.ts",
             "src/strategy-lab.ts",
             "src/supabase.ts",
@@ -17691,8 +17760,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "2c97dd77f4361deaaac5137028f6a645e2ef89dbf9ffa72728ecbd13ecd1a5c4",
-      "lines": 3935,
+      "sha256": "49db87f4ae4cf5f0d084551b4286d4b21ddb6139e6aaead5e4d05808e05109cf",
+      "lines": 3960,
       "imports": [
         {
           "local": "readFileSync",
@@ -18002,6 +18071,11 @@
         {
           "local": "bundleCostWei",
           "imported": "bundleCostWei",
+          "from": "./bundle.js"
+        },
+        {
+          "local": "bundleEntryGate",
+          "imported": "bundleEntryGate",
           "from": "./bundle.js"
         },
         {
@@ -18654,7 +18728,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 289,
+          "line": 290,
           "params": [
             {
               "name": "cfg",
@@ -18734,6 +18808,7 @@
             "bundleBid",
             "bundleBody",
             "bundleCostWei",
+            "bundleEntryGate",
             "bundleGas",
             "bundleWindow",
             "call",
@@ -20550,9 +20625,105 @@
       ]
     },
     {
+      "path": "src/mainnet-allowlist.ts",
+      "sha256": "3c5c6ae2f7116f6be3505474df356571b45d6c20b3137a7fb987eeb1b156610d",
+      "lines": 65,
+      "imports": [
+        {
+          "local": "concat",
+          "imported": "concat",
+          "from": "viem"
+        },
+        {
+          "local": "encodeFunctionData",
+          "imported": "encodeFunctionData",
+          "from": "viem"
+        },
+        {
+          "local": "keccak256",
+          "imported": "keccak256",
+          "from": "viem"
+        },
+        {
+          "local": "numberToHex",
+          "imported": "numberToHex",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/mainnet-allowlist.ts",
+          "name": "weethWeth005Path",
+          "line": 39,
+          "params": [],
+          "returns": "Hex",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "concat",
+            "numberToHex",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/mainnet-allowlist.ts",
+          "name": "prepareMainnetWeeth005AllowTx",
+          "line": 47,
+          "params": [],
+          "returns": "MainnetAllowlistTx",
+          "returnKeys": [
+            "args",
+            "calldata",
+            "chainId",
+            "functionName",
+            "pathBytes",
+            "pathHash",
+            "selector",
+            "target"
+          ],
+          "complete": true,
+          "calls": [
+            "encodeFunctionData",
+            "keccak256",
+            "slice",
+            "weethWeth005Path"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        }
+      ]
+    },
+    {
       "path": "src/market.ts",
-      "sha256": "ac482414713c834ab8cef3859f6ade35217f84fce6847b9347085ecbb8a23673",
-      "lines": 1773,
+      "sha256": "b4fdb0b0060128342f5ab165a90959eb539068dcfd3b2158c892c7edc9a4e0ab",
+      "lines": 1790,
       "imports": [
         {
           "local": "decodeFunctionResult",
@@ -20730,6 +20901,11 @@
           "from": "./sizing.js"
         },
         {
+          "local": "DEFAULT_SLICE_CAPS",
+          "imported": "DEFAULT_SLICE_CAPS",
+          "from": "./sizing.js"
+        },
+        {
           "local": "excessDepthImpactBps",
           "imported": "excessDepthImpactBps",
           "from": "./sizing.js"
@@ -20745,8 +20921,18 @@
           "from": "./sizing.js"
         },
         {
+          "local": "sliceCapDebtUsd",
+          "imported": "sliceCapDebtUsd",
+          "from": "./sizing.js"
+        },
+        {
           "local": "BindingLimit",
           "imported": "BindingLimit",
+          "from": "./sizing.js"
+        },
+        {
+          "local": "SliceCaps",
+          "imported": "SliceCaps",
           "from": "./sizing.js"
         },
         {
@@ -20814,7 +21000,7 @@
         {
           "module": "src/market.ts",
           "name": "clearsProfitFloor",
-          "line": 74,
+          "line": 77,
           "params": [
             {
               "name": "bonusBps",
@@ -20855,7 +21041,7 @@
         {
           "module": "src/market.ts",
           "name": "floorDisagreement",
-          "line": 98,
+          "line": 101,
           "params": [
             {
               "name": "keeperBps",
@@ -20885,7 +21071,7 @@
         {
           "module": "src/market.ts",
           "name": "liveProfitFloorRefusal",
-          "line": 118,
+          "line": 121,
           "params": [
             {
               "name": "bps",
@@ -20918,7 +21104,7 @@
         {
           "module": "src/market.ts",
           "name": "ticketFor",
-          "line": 250,
+          "line": 253,
           "params": [
             {
               "name": "symbol",
@@ -20951,7 +21137,7 @@
         {
           "module": "src/market.ts",
           "name": "rankByBonus",
-          "line": 277,
+          "line": 280,
           "params": [
             {
               "name": "candidates",
@@ -20978,7 +21164,7 @@
         {
           "module": "src/market.ts",
           "name": "seizeFitsCollateral",
-          "line": 295,
+          "line": 298,
           "params": [
             {
               "name": "input",
@@ -21008,7 +21194,7 @@
         {
           "module": "src/market.ts",
           "name": "refuseOversized",
-          "line": 330,
+          "line": 333,
           "params": [
             {
               "name": "opp",
@@ -26127,8 +26313,8 @@
     },
     {
       "path": "src/policy.ts",
-      "sha256": "c1971ce7ab54d114a710b2175665bb2a9ca34010dfce5a0900d31ca47e3a4c67",
-      "lines": 671,
+      "sha256": "f93f8c4035fce1e2fb5727841645ab9586fb102d3970fa5733cd1e0e428740ac",
+      "lines": 683,
       "imports": [
         {
           "local": "createHash",
@@ -26210,7 +26396,7 @@
         {
           "module": "src/policy.ts",
           "name": "utcDay",
-          "line": 128,
+          "line": 136,
           "params": [
             {
               "name": "now",
@@ -26236,7 +26422,7 @@
         {
           "module": "src/policy.ts",
           "name": "loadPolicy",
-          "line": 153,
+          "line": 161,
           "params": [
             {
               "name": "file",
@@ -26297,7 +26483,7 @@
         {
           "module": "src/policy.ts",
           "name": "policyDigest",
-          "line": 247,
+          "line": 259,
           "params": [
             {
               "name": "policy",
@@ -26330,7 +26516,7 @@
         {
           "module": "src/policy.ts",
           "name": "freshState",
-          "line": 251,
+          "line": 263,
           "params": [
             {
               "name": "now",
@@ -26368,7 +26554,7 @@
         {
           "module": "src/policy.ts",
           "name": "loadState",
-          "line": 263,
+          "line": 275,
           "params": [
             {
               "name": "file",
@@ -26418,7 +26604,7 @@
         {
           "module": "src/policy.ts",
           "name": "saveState",
-          "line": 283,
+          "line": 295,
           "params": [
             {
               "name": "state",
@@ -26456,7 +26642,7 @@
         {
           "module": "src/policy.ts",
           "name": "evaluate",
-          "line": 294,
+          "line": 306,
           "params": [
             {
               "name": "policy",
@@ -26517,7 +26703,7 @@
         {
           "module": "src/policy.ts",
           "name": "recordSend",
-          "line": 452,
+          "line": 464,
           "params": [
             {
               "name": "state",
@@ -26562,7 +26748,7 @@
         {
           "module": "src/policy.ts",
           "name": "recordSuccess",
-          "line": 461,
+          "line": 473,
           "params": [
             {
               "name": "state",
@@ -26590,7 +26776,7 @@
         {
           "module": "src/policy.ts",
           "name": "recordRaceLoss",
-          "line": 470,
+          "line": 482,
           "params": [
             {
               "name": "state",
@@ -26617,7 +26803,7 @@
         {
           "module": "src/policy.ts",
           "name": "recordFailure",
-          "line": 474,
+          "line": 486,
           "params": [
             {
               "name": "policy",
@@ -26652,7 +26838,7 @@
         {
           "module": "src/policy.ts",
           "name": "appendAudit",
-          "line": 573,
+          "line": 585,
           "params": [
             {
               "name": "event",
@@ -26706,7 +26892,7 @@
         {
           "module": "src/policy.ts",
           "name": "sealLegacyAudit",
-          "line": 597,
+          "line": 609,
           "params": [
             {
               "name": "file",
@@ -26750,7 +26936,7 @@
         {
           "module": "src/policy.ts",
           "name": "verifyAuditChain",
-          "line": 626,
+          "line": 638,
           "params": [
             {
               "name": "file",
@@ -26793,7 +26979,7 @@
         {
           "module": "src/policy.ts",
           "name": "killSwitchEngaged",
-          "line": 668,
+          "line": 680,
           "params": [
             {
               "name": "file",
@@ -34952,8 +35138,8 @@
     },
     {
       "path": "src/sizing.ts",
-      "sha256": "bfef9286bcfc63c5ee62f7b1388565e90682d632729edecdda489f1589e6a0da",
-      "lines": 238,
+      "sha256": "609d9761038f3d0b8df9dc1b56d029f02347ed89b7c7986ea57f8adc138bfff0",
+      "lines": 286,
       "imports": [
         {
           "local": "DEFAULT_MIN_PROFIT_OVER_GAS_USD",
@@ -34969,8 +35155,69 @@
       "functions": [
         {
           "module": "src/sizing.ts",
+          "name": "sliceCapUnits",
+          "line": 70,
+          "params": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "caps",
+              "type": "SliceCaps",
+              "optional": true,
+              "default": "DEFAULT_SLICE_CAPS"
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "toUpperCase",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/sizing.ts",
+          "name": "sliceCapDebtUsd",
+          "line": 81,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  symbol: string;\n  collateralPriceUsd: number;\n  bonusBps: number;\n  caps?: SliceCaps;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "isFinite",
+            "max",
+            "sliceCapUnits"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/market.ts"
+          ]
+        },
+        {
+          "module": "src/sizing.ts",
           "name": "excessDepthImpactBps",
-          "line": 75,
+          "line": 121,
           "params": [
             {
               "name": "input",
@@ -35000,7 +35247,7 @@
         {
           "module": "src/sizing.ts",
           "name": "depthLimitUsd",
-          "line": 110,
+          "line": 156,
           "params": [
             {
               "name": "depthUsd",
@@ -35035,7 +35282,7 @@
         {
           "module": "src/sizing.ts",
           "name": "peakUsd",
-          "line": 121,
+          "line": 167,
           "params": [
             {
               "name": "gasUsd",
@@ -35065,7 +35312,7 @@
         {
           "module": "src/sizing.ts",
           "name": "sizeTrade",
-          "line": 132,
+          "line": 178,
           "params": [
             {
               "name": "input",
@@ -35088,6 +35335,7 @@
             "depthLimitUsd",
             "isFinite",
             "profitFloorVerdict",
+            "push",
             "slice",
             "usd"
           ],
@@ -35105,7 +35353,7 @@
         {
           "module": "src/sizing.ts",
           "name": "sizeRefusalLine",
-          "line": 234,
+          "line": 282,
           "params": [
             {
               "name": "symbol",
