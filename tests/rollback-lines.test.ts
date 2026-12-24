@@ -23,6 +23,7 @@ const REQUIRED_PATHS = [
   'scripts/deploy.ts',
   'scripts/finish-mainnet.ts',
   'deploy/termux/finish-mainnet.sh',
+  'deploy/termux/deploy-base.sh',
   'deploy/termux/install.sh',
   'deploy/termux/install-autostart.sh',
   'deploy/termux/install-boot.sh',

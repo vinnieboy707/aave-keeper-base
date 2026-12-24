@@ -273,6 +273,11 @@
       "kind": "setting"
     },
     {
+      "name": "DEPLOY_MAX_USD",
+      "required": false,
+      "kind": "setting"
+    },
+    {
       "name": "DEPTH_SHARE_BPS",
       "required": false,
       "kind": "setting"

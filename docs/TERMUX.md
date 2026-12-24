@@ -327,6 +327,21 @@ npm run once
 
 `keeper live` is the only live command. It runs readiness, refuses unless there is no `FAIL` row and the line is exactly `READINESS: PASS 40/40 (policy <12 lowercase hex>)` and the operator is at or above the signer floor, then starts with `DRY_RUN=false`. Do not set `DRY_RUN=false` in the secret file or start live with `npm start`.
 
+## Deploy the Base FlashLiquidator from the phone
+
+The operator key already in `~/.config/aave-keeper/secrets.env` signs the Base
+(chain 8453) deploy; no key is copied anywhere. The line pulls the branch and
+runs `deploy/termux/deploy-base.sh`, which refreshes
+`state/deploy-gate-stage.json` from the newest real `public.completed_stages`
+row, runs the deploy gate and sends only with `--confirm` and a cost at or below
+`$1.00`. Gates, phone env names and the m337 Ethereum-first order are in
+[audit/m351-phone-base-deploy-line-2026-12-24.md](audit/m351-phone-base-deploy-line-2026-12-24.md).
+
+Machine: PHONE (Termux)
+```bash
+cd "$HOME/aave-keeper-base" && git fetch origin freebuff/e28858df085837b27b42784e && git checkout freebuff/e28858df085837b27b42784e && git pull --ff-only origin freebuff/e28858df085837b27b42784e && bash deploy/termux/deploy-base.sh
+```
+
 ## Common errors
 
 | Message | Cause | Fix |

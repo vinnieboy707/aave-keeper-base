@@ -115,6 +115,7 @@
     "buckets:score": "node --check scripts/borrower-buckets-lib.mjs && node scripts/borrower-buckets-score.mjs",
     "winning:scan": "node scripts/winning-contracts-scan.mjs",
     "deploy:gate": "tsx scripts/deploy-gate.ts",
+    "deploy:stage": "tsx scripts/deploy-stage.ts",
     "debt-loop": "tsx scripts/debt-loop.ts",
     "deploy:contract": "tsx scripts/deploy.ts",
     "deploy:universal": "tsx scripts/deploy-universal.ts",

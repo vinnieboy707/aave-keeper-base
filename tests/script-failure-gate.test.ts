@@ -97,6 +97,7 @@ const SKIPPED: Readonly<Record<string, string>> = {
   'db-sync.ts': 'database/Supabase write',
   'debt-loop.ts': 'needs network reads and sends alerts',
   'deploy-gate.ts': 'deploy gate: network reads',
+  'deploy-stage.ts': 'needs the Supabase network and a real completed_stages row; read-only GET, writes only the local stage file',
   'deploy-universal.ts': 'deploy and owner send (money path)',
   'deploy.ts': 'deploy and owner send (money path)',
   'empty-check.mjs': 'runs the unit test suite (nested test runner)',

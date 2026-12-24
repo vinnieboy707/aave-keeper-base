@@ -23,5 +23,5 @@
   "requireHaltOnFatal": true,
   "requireAlertOnFatal": true,
   "alertTimeoutMs": 5000,
-  "reviewedDegradations": 280
+  "reviewedDegradations": 282
 }

@@ -14,11 +14,11 @@
  */
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { chmodSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
-import { delimiter, join } from 'node:path';
+import { delimiter, join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { privateKeyToAccount } from 'viem/accounts';
 import {
@@ -645,7 +645,10 @@ describe('deploy guards', () => {
             mixHash: word('77'),
           },
         };
-        const result = results[call.method];
+        const result =
+          call.method === 'eth_call'
+            ? `0x${(154_080_000_000n).toString(16).padStart(64, '0')}`
+            : results[call.method];
         response.setHeader('content-type', 'application/json');
         response.end(
           JSON.stringify(
@@ -673,6 +676,7 @@ describe('deploy guards', () => {
           DEPLOYER_ADDRESS: signer,
           OWNER_ADDRESS: OWNER,
           OPERATOR_ADDRESS: signer,
+          DEPLOY_MAX_USD: '',
         },
       });
       let stdout = '';
@@ -688,6 +692,9 @@ describe('deploy guards', () => {
       // viem estimates the EIP-1559 max fee at 1.2 x baseFee plus the tip: 93,360,000 wei.
       assert.match(stdout, /max fee\s+: 0\.09336 gwei \(tip 0 gwei\)/);
       assert.match(stdout, /estimated cost\s+: 0\.0001098445752 ETH/);
+      assert.match(stdout, /gas price\s+: 0\.09336 gwei max fee, 0 gwei tip \(pinned for the send\)/);
+      assert.match(stdout, /estimated cost USD: \$0\.1692 at the pinned max fee/);
+      assert.match(stdout, /cost ceiling\s+: none/);
       assert.match(stdout, /signer code\s+: none/);
       assert.match(stdout, /preflight only — nothing was sent/);
       assert.doesNotMatch(stdout, /deploy tx sent/);
@@ -766,6 +773,13 @@ describe('deploy guards', () => {
             contractAddress: null,
           },
         };
+        if (call.method === 'eth_call') {
+          response.setHeader('content-type', 'application/json');
+          response.end(
+            JSON.stringify({ jsonrpc: '2.0', id: call.id, result: `0x${(154_080_000_000n).toString(16).padStart(64, '0')}` }),
+          );
+          return;
+        }
         if (call.method === 'eth_getBalance') {
           const address = Array.isArray(call.params) && typeof call.params[0] === 'string' ? call.params[0].toLowerCase() : '';
           if (failBalance && address === signer.toLowerCase()) {
@@ -831,6 +845,7 @@ describe('deploy guards', () => {
           OWNER_ADDRESS: OWNER,
           OPERATOR_ADDRESS: signer,
           DRY_RUN: '',
+          DEPLOY_MAX_USD: '',
           AUDIT_LOG: join(dir, 'audit.jsonl'),
           ...extraEnv,
         },
@@ -901,5 +916,325 @@ describe('deploy guards', () => {
       }),
       [],
     );
+  });
+
+  it('phone deploy path: deploy-base.sh always passes --confirm, refreshes the stage row, refuses a stale row, a short balance, a cost over the ceiling and a failed fresh balance read', async () => {
+    // The phone wrapper deploy/termux/deploy-base.sh is the one phone Base
+    // deploy path. This runs it end to end against a mock Base RPC, a mock
+    // public.completed_stages endpoint and a fake npm whose deploy:contract
+    // branch forwards whatever the wrapper passed to scripts/deploy.ts.
+    // DEPLOY_BASE_WRAPPER and DEPLOY_SCRIPT_PATH exist only so a scratch-copy
+    // mutation proof can point this test at a broken copy.
+    const wrapper = process.env.DEPLOY_BASE_WRAPPER ?? 'deploy/termux/deploy-base.sh';
+    const deployScript = resolve(process.env.DEPLOY_SCRIPT_PATH ?? 'scripts/deploy.ts');
+    const gas = 9_750_182n;
+    const gasPrice = 6_000_000n;
+    const startBalance = 5_009_860_812_694_344n;
+    const oracleBase = '0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156';
+    const contractAddress = '0x112099031934f552A4e97c25E7F1746b02e89d91';
+    const key = `0x${'0'.repeat(63)}1` as const;
+    const signer = privateKeyToAccount(key).address;
+    const hex = (value: bigint): string => `0x${value.toString(16)}`;
+    const word = (value: bigint): string => `0x${value.toString(16).padStart(64, '0')}`;
+    const addressWord = (value: string): string => `0x${value.slice(2).toLowerCase().padStart(64, '0')}`;
+    const callResults: Record<string, string> = {
+      [toFunctionSelector('function owner() view returns (address)')]: addressWord(OWNER),
+      [toFunctionSelector('function operator() view returns (address)')]: addressWord(signer),
+      [toFunctionSelector('function paused() view returns (bool)')]: word(0n),
+      [toFunctionSelector('function vault() view returns (address)')]: addressWord('0xBA12222222228d8Ba445958a75a0704d566BF2C8'),
+      [toFunctionSelector('function pool() view returns (address)')]: addressWord('0xA238Dd80C259a72e81d7e4664a9801593F98d1c5'),
+      [toFunctionSelector('function router() view returns (address)')]: addressWord('0x2626664c2603336E57B271c5C0b26F421741e481'),
+      [toFunctionSelector('function oracle() view returns (address)')]: addressWord(oracleBase),
+      [toFunctionSelector('function minProfitBps() view returns (uint256)')]: word(1n),
+    };
+    let sent = 0;
+    let signerBalanceReads = 0;
+    let signerBalance = startBalance;
+    let oraclePrice = 154_080_000_000n;
+    let failSecondBalanceRead = false;
+    let stageFetches = 0;
+    let stageCompletedAt = new Date().toISOString();
+    const server = createServer((request, response) => {
+      if (request.method === 'GET' && request.url !== undefined && request.url.startsWith('/rest/v1/completed_stages')) {
+        stageFetches += 1;
+        response.setHeader('content-type', 'application/json');
+        response.end(
+          JSON.stringify([
+            {
+              id: 9001,
+              stage: 'deploy-base-test',
+              piece: 'contracts/FlashLiquidator.sol',
+              repo: 'vinnieboy707/aave-keeper-base',
+              evidence: 'mock real stage row for the phone wrapper test',
+              source: 'mock public.completed_stages',
+              completed_at: stageCompletedAt,
+            },
+          ]),
+        );
+        return;
+      }
+      let body = '';
+      request.on('data', (chunk: Buffer) => {
+        body += chunk.toString();
+      });
+      request.on('end', () => {
+        const call = JSON.parse(body) as { id: number; method: string; params?: unknown[] };
+        const respond = (payload: unknown): void => {
+          response.setHeader('content-type', 'application/json');
+          response.end(JSON.stringify(payload));
+        };
+        const blockWord = (byte: string): string => `0x${byte.repeat(32)}`;
+        if (call.method === 'eth_getBalance') {
+          const address = Array.isArray(call.params) && typeof call.params[0] === 'string' ? call.params[0].toLowerCase() : '';
+          if (address === signer.toLowerCase()) {
+            signerBalanceReads += 1;
+            if (failSecondBalanceRead && signerBalanceReads === 2) {
+              respond({ jsonrpc: '2.0', id: call.id, error: { code: -32000, message: 'mock fresh balance read failed' } });
+              return;
+            }
+            respond({ jsonrpc: '2.0', id: call.id, result: hex(signerBalance) });
+            return;
+          }
+          respond({ jsonrpc: '2.0', id: call.id, result: hex(1_361_236_485_031_348n) });
+          return;
+        }
+        if (call.method === 'eth_call') {
+          const tx =
+            Array.isArray(call.params) && typeof call.params[0] === 'object' && call.params[0] !== null
+              ? (call.params[0] as { to?: string; data?: string })
+              : {};
+          const to = (tx.to ?? '').toLowerCase();
+          const data = (tx.data ?? '').toLowerCase();
+          if (to === oracleBase.toLowerCase()) {
+            respond({ jsonrpc: '2.0', id: call.id, result: word(oraclePrice) });
+            return;
+          }
+          const found = to === contractAddress.toLowerCase() ? callResults[data.slice(0, 10)] : undefined;
+          respond(
+            found === undefined
+              ? {
+                  jsonrpc: '2.0',
+                  id: call.id,
+                  error: { code: -32601, message: `mock eth_call has no result for ${data.slice(0, 10)}` },
+                }
+              : { jsonrpc: '2.0', id: call.id, result: found },
+          );
+          return;
+        }
+        if (call.method === 'eth_getCode') {
+          const address = Array.isArray(call.params) && typeof call.params[0] === 'string' ? call.params[0].toLowerCase() : '';
+          respond({ jsonrpc: '2.0', id: call.id, result: address === contractAddress.toLowerCase() ? '0x6080' : '0x' });
+          return;
+        }
+        if (call.method === 'eth_sendRawTransaction') {
+          sent += 1;
+          respond({ jsonrpc: '2.0', id: call.id, result: `0x${'ab'.repeat(32)}` });
+          return;
+        }
+        const results: Record<string, unknown> = {
+          eth_chainId: '0x2105',
+          eth_blockNumber: '0x1',
+          eth_estimateGas: hex(gas),
+          eth_gasPrice: hex(gasPrice),
+          eth_maxPriorityFeePerGas: '0x0',
+          eth_getTransactionCount: '0x1',
+          eth_getBlockByNumber: {
+            number: '0x1',
+            hash: blockWord('11'),
+            parentHash: blockWord('22'),
+            nonce: '0x0000000000000000',
+            sha3Uncles: blockWord('33'),
+            logsBloom: `0x${'00'.repeat(256)}`,
+            transactionsRoot: blockWord('44'),
+            stateRoot: blockWord('55'),
+            receiptsRoot: blockWord('66'),
+            miner: `0x${'00'.repeat(20)}`,
+            difficulty: '0x0',
+            totalDifficulty: '0x0',
+            extraData: '0x',
+            size: '0x0',
+            gasLimit: '0x1c9c380',
+            gasUsed: '0x0',
+            timestamp: '0x1',
+            transactions: [],
+            uncles: [],
+            baseFeePerGas: hex(gasPrice),
+            mixHash: blockWord('77'),
+          },
+          eth_getTransactionReceipt: {
+            transactionHash: `0x${'ab'.repeat(32)}`,
+            transactionIndex: '0x0',
+            blockHash: blockWord('88'),
+            blockNumber: '0x1',
+            from: signer,
+            to: null,
+            cumulativeGasUsed: hex(gas),
+            gasUsed: hex(gas),
+            effectiveGasPrice: hex(gasPrice),
+            logs: [],
+            logsBloom: `0x${'00'.repeat(256)}`,
+            status: '0x1',
+            type: '0x2',
+            contractAddress,
+          },
+        };
+        const result = results[call.method];
+        respond(
+          result === undefined
+            ? { jsonrpc: '2.0', id: call.id, error: { code: -32601, message: `mock has no ${call.method}` } }
+            : { jsonrpc: '2.0', id: call.id, result },
+        );
+      });
+    });
+    await new Promise<void>((resolveListen) => server.listen(0, '127.0.0.1', resolveListen));
+    const port = (server.address() as AddressInfo).port;
+    const dir = mkdtempSync(join(tmpdir(), 'phone-deploy-'));
+    const marker = join(dir, 'gate-called');
+    const fakeNpm = join(dir, 'npm');
+    writeFileSync(
+      fakeNpm,
+      `#!/bin/sh\ncase "$*" in\n  *"run deploy:gate"*) echo "$@" >> "${marker}"; exit 0 ;;\n  *"deploy:universal"*) exit 0 ;;\n  *"deploy:contract"*)\n    seen=0; forwarded=""\n    for a in "$@"; do\n      if [ "$seen" = "1" ]; then forwarded="$forwarded $a"; fi\n      if [ "$a" = "--" ]; then seen=1; fi\n    done\n    exec node --import tsx "${deployScript}" $forwarded\n    ;;\n  *) echo "unexpected npm: $*" >&2; exit 43 ;;\nesac\n`,
+    );
+    chmodSync(fakeNpm, 0o755);
+    const xdg = join(dir, 'xdg');
+    mkdirSync(join(xdg, 'aave-keeper'), { recursive: true, mode: 0o700 });
+    const secretsFile = join(xdg, 'aave-keeper', 'secrets.env');
+    writeFileSync(
+      secretsFile,
+      `PRIVATE_KEY=${key}\nSUPABASE_URL=http://127.0.0.1:${String(port)}\nSUPABASE_SERVICE_KEY=test-service-key\n`,
+      { mode: 0o600 },
+    );
+    chmodSync(secretsFile, 0o600);
+    const stageFile = join(dir, 'deploy-gate-stage.json');
+    const baseEnv: NodeJS.ProcessEnv = {
+      PATH: `${dir}${delimiter}${process.env.PATH ?? ''}`,
+      HOME: dir,
+      XDG_CONFIG_HOME: xdg,
+      TERMUX_VERSION: '1',
+      BASE_RPC_URL: `http://127.0.0.1:${String(port)}`,
+      RPC_URL: `http://127.0.0.1:${String(port)}`,
+      BASE_WS_RPC_URL: '',
+      WS_RPC_URL: '',
+      DEPLOYER_ADDRESS: signer,
+      OWNER_ADDRESS: OWNER,
+      OPERATOR_ADDRESS: signer,
+      DEPLOY_MAX_USD: '',
+      DRY_RUN: '',
+      PRIVATE_KEY: '',
+      DEPLOY_KEY: '',
+      KEYSTORE_FILE: '',
+      KEYSTORE_PASSWORD: '',
+      DEPLOY_KEYSTORE_FILE: '',
+      DEPLOY_KEYSTORE_PASSWORD: '',
+      DEPLOY_KEYSTORE_PASSWORD_FILE: '',
+      SUPABASE_URL: '',
+      NEXT_PUBLIC_SUPABASE_URL: '',
+      SUPABASE_SECRET_KEY: '',
+      SERVICE_ROLE_KEY: '',
+      SUPABASE_SERVICE_ROLE_KEY: '',
+      SUPABASE_SERVICE_KEY: '',
+      SUPABASE_KEY: '',
+      DEPLOY_GATE_STAGE_FILE: stageFile,
+      AUDIT_LOG: join(dir, 'audit.jsonl'),
+    };
+    const runWrapper = async (
+      extraEnv: Record<string, string> = {},
+    ): Promise<{ status: number | null; stdout: string; stderr: string }> => {
+      const child = spawn('bash', [resolve(wrapper)], { cwd: process.cwd(), env: { ...baseEnv, ...extraEnv } });
+      let stdout = '';
+      let stderr = '';
+      child.stdout.on('data', (chunk: Buffer) => {
+        stdout += chunk.toString();
+      });
+      child.stderr.on('data', (chunk: Buffer) => {
+        stderr += chunk.toString();
+      });
+      const status = await new Promise<number | null>((resolveClose) => child.on('close', resolveClose));
+      return { status, stdout, stderr };
+    };
+    try {
+      // 1. Not on Termux: refuses with the exact phone-only message and sends nothing.
+      const notPhone = await runWrapper({ TERMUX_VERSION: '', PREFIX: '/usr' });
+      assert.equal(notPhone.status, 1);
+      assert.match(
+        notPhone.stderr,
+        /This command is for PHONE \(Termux\) only\. This machine is not Termux\. See docs\/TERMINALS\.md\./,
+      );
+      assert.equal(sent, 0, 'a laptop run must never send');
+
+      // 2. No phone secret file: refuses and names the file and the key names.
+      const emptyXdg = join(dir, 'empty-xdg');
+      mkdirSync(emptyXdg, { recursive: true });
+      const noSecrets = await runWrapper({ XDG_CONFIG_HOME: emptyXdg });
+      assert.equal(noSecrets.status, 1);
+      assert.match(noSecrets.stderr, /no phone secret file at .*aave-keeper\/secrets\.env/);
+      assert.match(noSecrets.stderr, /PRIVATE_KEY/);
+      assert.equal(sent, 0, 'a missing phone secret file must never send');
+
+      // 3. Stale completed_stages row: deploy-stage refuses before npm runs.
+      stageCompletedAt = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
+      const stale = await runWrapper();
+      assert.notEqual(stale.status, 0);
+      assert.match(stale.stderr, /is stale: completed_at/);
+      assert.equal(sent, 0, 'a stale stage row must never send');
+      assert.equal(existsSync(marker), false, 'a stale stage row must stop before the deploy gate');
+      stageCompletedAt = new Date().toISOString();
+
+      // 4. Dollar cost above DEPLOY_MAX_USD=1.00: refuses and names both numbers.
+      oraclePrice = 154_080_000_000_000n;
+      const overCeiling = await runWrapper();
+      assert.notEqual(overCeiling.status, 0);
+      assert.match(overCeiling.stderr + overCeiling.stdout, /is above the DEPLOY_MAX_USD ceiling of \$1\.00/);
+      assert.match(overCeiling.stdout, /estimated cost USD: \$108\./);
+      assert.equal(sent, 0, 'a cost above the dollar ceiling must never send');
+      oraclePrice = 154_080_000_000n;
+
+      // 5. Balance below the floor: guard 6 refuses and says why.
+      signerBalance = 4_000_000_000_000_000n;
+      const short = await runWrapper();
+      assert.notEqual(short.status, 0);
+      assert.match(short.stderr + short.stdout, /the signing wallet .*holds 0\.004 ETH/);
+      assert.match(short.stderr + short.stdout, /floor/);
+      assert.equal(sent, 0, 'a short balance must never send');
+      signerBalance = startBalance;
+
+      // 6. Failed fresh balance read at the signing boundary: refused, no send.
+      signerBalanceReads = 0;
+      failSecondBalanceRead = true;
+      const freshFailed = await runWrapper();
+      failSecondBalanceRead = false;
+      assert.notEqual(freshFailed.status, 0);
+      assert.match(freshFailed.stderr + freshFailed.stdout, /deploy signer \(fresh before send\)|mock fresh balance read failed/);
+      assert.equal(sent, 0, 'a failed fresh balance read must never send');
+      assert.equal(
+        signerBalanceReads,
+        2,
+        'the wrapper path must read the signer balance in preflight and again at the signing boundary',
+      );
+
+      // 7. Green: wrapper passes --confirm, refreshes the stage row, reads the
+      //    fresh balance, sends once and prints the cost in dollars and address.
+      sent = 0;
+      signerBalanceReads = 0;
+      const freshFile = join(dir, 'fresh-stage.json');
+      const green = await runWrapper({ DEPLOY_GATE_STAGE_FILE: freshFile });
+      assert.equal(green.status, 0, green.stderr + green.stdout);
+      assert.equal(sent, 1, 'the phone deploy path must send exactly once');
+      assert.equal(existsSync(marker), true, 'the phone deploy path must run npm run deploy:gate before the key is read');
+      assert.match(readFileSync(marker, 'utf8'), /deploy:gate/);
+      assert.equal(statSync(freshFile).mode & 0o777, 0o600);
+      assert.match(readFileSync(freshFile, 'utf8'), /"id": 9001/);
+      assert.ok(stageFetches >= 1, 'the wrapper must refresh state/deploy-gate-stage.json from public.completed_stages');
+      assert.match(green.stdout, /signer balance\s+: 0\.005009860812694344 ETH/);
+      assert.match(green.stdout, /gas price\s+: 0\.0072 gwei max fee, 0 gwei tip/);
+      assert.match(green.stdout, /estimated cost USD: \$0\.1082 at the pinned max fee/);
+      assert.match(green.stdout, /fresh balance\s+: 0\.005009860812694344 ETH/);
+      assert.match(green.stdout, new RegExp(`contract address: ${contractAddress}`));
+      assert.equal(green.stdout.includes(key), false, 'the operator key value must never be printed');
+      assert.equal(green.stdout.includes('test-service-key'), false, 'the Supabase key value must never be printed');
+    } finally {
+      server.close();
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

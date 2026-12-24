@@ -17125,6 +17125,7 @@
             "scripts/db-sync.ts",
             "scripts/debt-loop.ts",
             "scripts/deploy-gate.ts",
+            "scripts/deploy-stage.ts",
             "scripts/deploy-universal.ts",
             "scripts/deploy.ts",
             "scripts/docs-gen.ts",
@@ -26220,6 +26221,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/deploy-stage.ts",
             "scripts/deploy.ts",
             "scripts/keeper-command.ts",
             "scripts/keys-check.ts",
@@ -33776,6 +33778,7 @@
             "scripts/api-routes-check.ts",
             "scripts/api-routes.ts",
             "scripts/debt-loop.ts",
+            "scripts/deploy-stage.ts",
             "scripts/eyes-scan.ts",
             "scripts/finish-mainnet.ts",
             "scripts/keeper-command.ts",
@@ -42109,6 +42112,49 @@
       "functions": []
     },
     {
+      "path": "scripts/deploy-stage.ts",
+      "sha256": "53a79a3ac17902cc8cab5224463bf247b9530fc6a159787fb7a5f87749e198af",
+      "lines": 175,
+      "imports": [
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        },
+        {
+          "local": "MAX_COMPLETED_STAGE_AGE_MS",
+          "imported": "MAX_COMPLETED_STAGE_AGE_MS",
+          "from": "../src/deploy-gate.js"
+        },
+        {
+          "local": "CompletedStageRow",
+          "imported": "CompletedStageRow",
+          "from": "../src/deploy-gate.js"
+        },
+        {
+          "local": "redactSecrets",
+          "imported": "redactSecrets",
+          "from": "../src/logger.js"
+        },
+        {
+          "local": "loadEnvLayers",
+          "imported": "loadEnvLayers",
+          "from": "../src/secrets.js"
+        }
+      ],
+      "functions": []
+    },
+    {
       "path": "scripts/deploy-universal.ts",
       "sha256": "32c909d07e1ff2ad4ecd38c8a9df7f8bdb3304e044ec3a1cd755a3df93284842",
       "lines": 272,
@@ -42351,8 +42397,8 @@
     },
     {
       "path": "scripts/deploy.ts",
-      "sha256": "ff1b7127ec0a51f08c10fada2d67ab4b06d5aed8730559f8b29cdacacf502c50",
-      "lines": 404,
+      "sha256": "df6eaeacaea9e6f3a8df06007ad6e0ba43de8ae0574b3e1a5bc8b9338b15791e",
+      "lines": 466,
       "imports": [
         {
           "local": "spawnSync",
@@ -42392,6 +42438,11 @@
         {
           "local": "http",
           "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
           "from": "viem"
         },
         {

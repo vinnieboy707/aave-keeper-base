@@ -44,6 +44,7 @@ import {
   encodeDeployData,
   formatEther,
   http,
+  parseAbi,
   type Abi,
   type Address,
   type Hex,
@@ -67,6 +68,24 @@ import { deployRequirement } from '../src/funding.js';
 
 /** Balancer V2 Vault, the same address on Base and on Ethereum mainnet. */
 const BALANCER_VAULT: Address = '0xBA12222222228d8Ba445958a75a0704d566BF2C8';
+
+/** Aave oracle price read used for the dollar cost: 8 decimals, as the chain entry says. */
+const ORACLE_PRICE_ABI = parseAbi(['function getAssetPrice(address asset) view returns (uint256)']);
+
+/**
+ * Optional dollar ceiling from DEPLOY_MAX_USD. A value above it refuses the
+ * deploy before anything is built; unset means the cost is printed only. The
+ * phone Base line sets 1.00. A non-positive or non-numeric value is refused.
+ */
+function deployMaxUsd(): number | undefined {
+  const raw = process.env.DEPLOY_MAX_USD?.trim();
+  if (raw === undefined || raw === '') return undefined;
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value <= 0) {
+    throw new Error(`DEPLOY_MAX_USD is "${raw}", which is not a positive dollar amount; refusing to deploy. Nothing was built and nothing was signed.`);
+  }
+  return value;
+}
 
 /**
  * The floor the contract pays the owner under, as a share of the debt repaid.
@@ -254,6 +273,41 @@ async function main(): Promise<void> {
   console.log('gas estimate    :', gas.toString());
   console.log('max fee         :', `${Number(maxFeePerGas) / 1e9} gwei (tip ${Number(maxPriorityFeePerGas) / 1e9} gwei)`);
   console.log('estimated cost  :', `${formatEther(cost)} ETH`);
+
+  // Dollar cost from the chain's Aave oracle. A failed or zero read is refused:
+  // an unknown dollar cost must never be printed as a pass or authorize a send.
+  let wethUsd: bigint;
+  try {
+    wethUsd = (await client.readContract({
+      address: entry.oracle,
+      abi: ORACLE_PRICE_ABI,
+      functionName: 'getAssetPrice',
+      args: [entry.weth],
+    })) as bigint;
+  } catch (error) {
+    throw new Error(
+      `refusing to deploy: the WETH/USD read from the ${entry.name} Aave oracle ${entry.oracle} failed: ` +
+        `${error instanceof Error ? error.message : String(error)}. An unknown dollar cost cannot authorize a deploy. Nothing was built and nothing was signed.`,
+    );
+  }
+  if (wethUsd <= 0n) {
+    throw new Error(
+      `refusing to deploy: the ${entry.name} Aave oracle ${entry.oracle} returned WETH/USD ${wethUsd.toString()}; ` +
+        'a zero or negative price cannot price the deploy. Nothing was built and nothing was signed.',
+    );
+  }
+  const usdCostWei = (cost * wethUsd) / 100_000_000n;
+  const usdCostText = `$${(Number(usdCostWei) / 1e18).toFixed(4)}`;
+  const maxUsd = deployMaxUsd();
+  console.log('gas price       :', `${Number(maxFeePerGas) / 1e9} gwei max fee, ${Number(maxPriorityFeePerGas) / 1e9} gwei tip (pinned for the send)`);
+  console.log('WETH/USD        :', `$${(Number(wethUsd) / 1e8).toFixed(2)} (${entry.name} Aave oracle ${entry.oracle} getAssetPrice)`);
+  console.log('estimated cost USD:', `${usdCostText} at the pinned max fee`);
+  console.log(
+    'cost ceiling    :',
+    maxUsd === undefined
+      ? 'none (set DEPLOY_MAX_USD to refuse a cost above a dollar amount)'
+      : `$${maxUsd.toFixed(2)} (DEPLOY_MAX_USD)`,
+  );
   console.log('bytecode bytes  :', (bytecode.length - 2) / 2);
 
   // When the deployer is also the keeper, the deploy must leave the keeper floor
@@ -287,6 +341,13 @@ async function main(): Promise<void> {
     requiredWei: required,
   });
   if (refusals.length > 0) throw new Error(refusals.join('\n'));
+
+  if (maxUsd !== undefined && usdCostWei > BigInt(Math.round(maxUsd * 1e6)) * 10n ** 12n) {
+    throw new Error(
+      `refusing to deploy: the estimated cost ${formatEther(cost)} ETH = ${usdCostText} at the pinned max fee is above the ` +
+        `DEPLOY_MAX_USD ceiling of $${maxUsd.toFixed(2)}. Nothing was built and nothing was signed.`,
+    );
+  }
 
   if (DRY_RUN) {
     if (CONFIRM) {
@@ -353,6 +414,7 @@ async function main(): Promise<void> {
         : 'neither (deploy-only key)';
 
   console.log('\ndeployed        :', address);
+  console.log('contract address:', address);
   console.log('owner verified  :', owner);
   console.log('operator        :', operator);
   console.log('deploy key role :', deployerRole);

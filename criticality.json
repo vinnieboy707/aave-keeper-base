@@ -430,9 +430,9 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,791 tests in 249 files after m342 adds 14 tests in tests/m342-banking-ui.test.ts and m350 adds 1 deploy guard test in tests/chains.test.ts, the true registered count that equals a real npm test pass count); m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,792 tests in 249 files after m342 adds 14 tests in tests/m342-banking-ui.test.ts, m350 adds 1 deploy guard test in tests/chains.test.ts and m351 adds 1 phone deploy path test in tests/chains.test.ts, the true registered count that equals a real npm test pass count); m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2791,
+        "unit_tests": 2792,
         "unit_files": 249
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
@@ -510,6 +510,13 @@
       "kind": "script",
       "role": "The single-line phone wrapper for scripts/finish-mainnet.ts: finds the checkout from its own path, refuses arguments, checks node and node_modules/tsx, and execs the finisher with no secret on the command line.",
       "gaps": "Needs the phone checkout, node and installed dependencies."
+    },
+    {
+      "path": "deploy/termux/deploy-base.sh",
+      "tier": 3,
+      "kind": "script",
+      "role": "The one-line phone Base deploy wrapper: Termux-only guard, no arguments, finds the checkout from its own path, requires node and node_modules/tsx, requires the phone secret file, pins CHAIN_ID 8453, the public Base RPC, the deployer/owner/operator addresses and DEPLOY_MAX_USD=1.00, removes shell deploy-key names and DEPLOY_GATE_STAGE_JSON, writes state/deploy-gate-stage.json from the newest real public.completed_stages row, runs npm run deploy:universal -- --chain base, then execs npm run deploy:contract -- --confirm. No key value is printed on the command line.",
+      "gaps": "Needs the phone checkout, node, installed dependencies and ~/.config/aave-keeper/secrets.env with the operator key and the Supabase names; the deploy still waits on the m337 plan order and a fresh completed_stages row."
     },
     {
       "path": "docs/**",
@@ -971,6 +978,13 @@
       "gaps": "The completed_stages row comes from DEPLOY_GATE_STAGE_JSON or state/deploy-gate-stage.json and is verified by id in public.completed_stages with SUPABASE_URL and a Supabase key from the environment, ~/.config/aave-keeper/secrets.env or .env; a missing key, failed read, unknown id or completed_at older than 30 minutes fails closed with the exact next step. The CI route needs secrets.SUPABASE_URL and secrets.SUPABASE_SERVICE_KEY plus vars.DEPLOY_GATE_STAGE_JSON and has no runner yet."
     },
     {
+      "path": "scripts/deploy-stage.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Read-only deploy:stage command: reads one real public.completed_stages row (--latest or --id <id>) with SUPABASE_URL and a Supabase key from the same layers as the deploy gate, refuses a missing name, a failed or non-2xx read, invalid JSON, a missing row or field, or a row older than 30 minutes (or in the future), and writes the row JSON to DEPLOY_GATE_STAGE_FILE or state/deploy-gate-stage.json at mode 600 for npm run deploy:gate. It never inserts, edits or invents a completed_stages row and never prints the key.",
+      "gaps": "Read-only: the completed_stages row must be recorded first by the owner process; needs network access to the Supabase project."
+    },
+    {
       "path": "scripts/deploy-universal.ts",
       "tier": 3,
       "kind": "tooling",
@@ -980,7 +994,8 @@
       "path": "scripts/deploy.ts",
       "tier": 3,
       "kind": "tooling",
-      "role": "Deploys FlashLiquidator to the chain CHAIN_ID names, from the funded DEPLOYER_ADDRESS, with owner_, operator_, the chain entry's Vault, Pool, SwapRouter and oracle, and the owner-set profit floor; refuses a chain entry whose FlashLiquidator is still the zero placeholder before the signer check, a wrong chain, a signer that is not DEPLOYER_ADDRESS, a zero or foreign constructor argument, a failed or missing fee estimate, a failed balance read, and a signer below twice the gas cost at maxFeePerGas or the chain gas floor; sends the deploy with the pinned maxFeePerGas and maxPriorityFeePerGas; reads owner()/operator() back and throws unless they match exactly; verifies wiring, floor and pause state before reporting success. The same script served both chains: Base at block 69,192,819 and Ethereum mainnet at block 26,624,213."
+      "role": "Deploys FlashLiquidator to the chain CHAIN_ID names, from the funded DEPLOYER_ADDRESS, with owner_, operator_, the chain entry's Vault, Pool, SwapRouter and oracle, and the owner-set profit floor; refuses a chain entry whose FlashLiquidator is still the zero placeholder before the signer check, a wrong chain, a signer that is not DEPLOYER_ADDRESS, a zero or foreign constructor argument, a failed or missing fee estimate, a failed balance read, a failed or zero WETH/USD read from the chain Aave oracle, a dollar cost above DEPLOY_MAX_USD when that name is set, and a signer below twice the gas cost at maxFeePerGas or the chain gas floor; prints the fresh signer balance, gas price, WETH/USD and the cost in dollars, and prints the deployed contract address; sends the deploy with the pinned maxFeePerGas and maxPriorityFeePerGas; reads owner()/operator() back and throws unless they match exactly; verifies wiring, floor and pause state before reporting success. The same script served both chains: Base at block 69,192,819 and Ethereum mainnet at block 26,624,213.",
+      "gaps": "DEPLOY_MAX_USD is optional; the phone Base wrapper sets 1.00."
     },
     {
       "path": "scripts/device-report.mjs",
@@ -1510,7 +1525,7 @@
       "path": "scripts/strict-check.mjs",
       "tier": 3,
       "kind": "tooling",
-      "role": "Enforces strictness.json against the source inside npm run verify — catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
+      "role": "Enforces strictness.json against the source inside npm run verify \u2014 catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
     },
     {
       "path": "scripts/supabase-sync.ts",
@@ -2135,7 +2150,7 @@
       "tier": 2,
       "kind": "code",
       "role": "Reads every pool reserve balance for an address through getReservesList.",
-      "harm": "A funding report that hides tokens — the INC-001 class of error.",
+      "harm": "A funding report that hides tokens \u2014 the INC-001 class of error.",
       "gaps": "Needs an RPC; only its report side is covered, by the balance CLI test."
     },
     {
