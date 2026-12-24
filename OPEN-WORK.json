@@ -4669,21 +4669,25 @@
       "title": "m351: exact phone one-line Base deploy command and guard",
       "state": "open",
       "opened": "2026-12-24T22:09:50Z",
-      "next": "Chenzo: send the Ethereum mainnet universal deploy first as the m337 plan orders (or give a revised written order releasing Base early), ensure the phone secrets.env holds the operator key and SUPABASE_URL plus a Supabase key, record a fresh public.completed_stages row and give a fresh yes on the amount, then paste the m351 phone Base line.",
+      "next": "Re-run npm test and wrapup, push, then report the three m351 deliverables.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-24T23:08:47Z",
           "note": "freebuff: Added the PHONE (Termux) one-line Base deploy command deploy/termux/deploy-base.sh with --confirm, stage row refresh via new read-only npm run deploy:stage (scripts/deploy-stage.ts), pinned Base env and DEPLOY_MAX_USD=1.00; scripts/deploy.ts now prints gas price, WETH/USD, estimated cost USD and contract address, refuses a failed/zero oracle read and a cost above DEPLOY_MAX_USD; phone path guard test in tests/chains.test.ts proven red (exit 1 at 14:16:46 and 14:16:54 PST) then green (exit 0 at 14:17:07 PST); docs audit page, TERMUX section, ROLLBACK row, KE-300 and proof row 300; stats 2,792 tests in 249 files."
+        },
+        {
+          "at": "2026-12-24T23:36:16Z",
+          "note": "freebuff: Resynced docs/canon/vocabulary-2026-12-23.md after the m351 handoff note added OPEN-WORK.json and handoff/log lines; check:vocabulary exits 0 again."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-24T23:08:47Z",
-        "expires": "2026-12-25T03:08:47Z"
+        "at": "2026-12-24T23:36:16Z",
+        "expires": "2026-12-25T03:36:16Z"
       }
     }
   ]
