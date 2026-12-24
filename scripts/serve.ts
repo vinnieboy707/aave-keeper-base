@@ -29,6 +29,7 @@ import { AttemptLimiter, clearedCookie, digest, isPrivateBindHost, newSessionId,
 import { loadDotEnv } from '../src/config.js';
 import { dashboardPage, loginPage } from '../src/dashboard.js';
 import { endsAtOf, parseState } from '../src/headstart.js';
+import { buildOverview } from '../src/overview.js';
 import { log } from '../src/logger.js';
 
 const STATE = 'logs/headstart-state.json';
@@ -57,6 +58,23 @@ if (!Number.isInteger(port) || port < 1 || port > 65_535) {
   log.error(`dashboard refused: DASH_PORT must be a port number, got "${process.env.DASH_PORT ?? ''}"`);
   process.exit(1);
 }
+const publicOrigins = (process.env.DASH_PUBLIC_ORIGIN ?? '')
+  .split(',')
+  .map((value) => value.trim())
+  .filter((value) => value !== '');
+const allowedOrigins = new Set<string>();
+for (const value of publicOrigins) {
+  try {
+    const parsed = new URL(value);
+    if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:') || parsed.origin !== value.replace(/\/$/, '')) {
+      throw new Error('origin must be http(s)://host[:port] with no path');
+    }
+    allowedOrigins.add(parsed.origin);
+  } catch (error) {
+    log.error(`dashboard refused: DASH_PUBLIC_ORIGIN entry is not an origin (${error instanceof Error ? error.message : String(error)})`);
+    process.exit(1);
+  }
+}
 if (!isPrivateBindHost(host) && !allowPublic) {
   log.error(
     `dashboard refused: ${host} is not a loopback or private address. Bind 127.0.0.1, a LAN address or a Tailscale address ` +
@@ -74,7 +92,7 @@ function send(res: ServerResponse, status: number, type: string, body: string, e
     'Content-Type': type,
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'DENY',
-    'Referrer-Policy': 'no-referrer',
+    'Referrer-Policy': 'same-origin',
     'Cache-Control': 'no-store',
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), usb=(), bluetooth=(), payment=()',
     'Content-Security-Policy':
@@ -95,12 +113,31 @@ function clientAddress(req: IncomingMessage): string {
   return req.socket.remoteAddress ?? 'unknown';
 }
 
+/** First value of a comma-separated forwarded header, if present. */
+function firstHeader(value: string | string[] | undefined): string | undefined {
+  const raw = Array.isArray(value) ? value[0] : value;
+  const first = raw?.split(',')[0]?.trim();
+  return first === '' ? undefined : first;
+}
+
 /** Form posts must come from this origin; a cross-site post is refused. */
 function sameOrigin(req: IncomingMessage): boolean {
   const origin = req.headers.origin;
   if (origin === undefined) return true;
-  const allowed = [`http://${req.headers.host ?? ''}`, `https://${req.headers.host ?? ''}`];
-  return allowed.includes(origin);
+  try {
+    const parsed = new URL(origin).origin;
+    if (allowedOrigins.has(parsed)) return true;
+    const hosts = [req.headers.host, firstHeader(req.headers['x-forwarded-host'])].filter(
+      (value): value is string => typeof value === 'string' && value !== '',
+    );
+    const protos = ['http', 'https', firstHeader(req.headers['x-forwarded-proto'])].filter(
+      (value): value is string => typeof value === 'string' && value !== '',
+    );
+    return hosts.some((host) => protos.some((proto) => parsed === `${proto}://${host}`));
+  } catch {
+    // strict: an unparseable Origin header cannot match this origin, so the post is refused.
+    return false;
+  }
 }
 
 function sessionOf(req: IncomingMessage): string | undefined {
@@ -213,6 +250,12 @@ const server = createServer((req, res) => {
 
   if (method === 'POST' && url.pathname === '/login') {
     if (!sameOrigin(req)) {
+      log.warn('cross-origin form post refused', {
+        origin: req.headers.origin ?? null,
+        host: req.headers.host ?? null,
+        forwardedHost: req.headers['x-forwarded-host'] ?? null,
+        forwardedProto: req.headers['x-forwarded-proto'] ?? null,
+      });
       json(res, 403, { error: 'cross-origin form post refused' });
       return;
     }
@@ -266,6 +309,18 @@ const server = createServer((req, res) => {
   if (method === 'GET' && url.pathname === '/api/status') {
     if (!requireSession(req, res)) return;
     json(res, 200, statusPayload());
+    return;
+  }
+
+  if (method === 'GET' && url.pathname === '/api/overview') {
+    if (!requireSession(req, res)) return;
+    try {
+      json(res, 200, buildOverview(process.cwd()));
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      log.warn(`dashboard overview read failed: ${message}`);
+      json(res, 500, { error: `overview read failed: ${message}` });
+    }
     return;
   }
 

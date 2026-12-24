@@ -198,6 +198,11 @@
       "kind": "setting"
     },
     {
+      "name": "DASH_PUBLIC_ORIGIN",
+      "required": false,
+      "kind": "setting"
+    },
+    {
       "name": "DASH_TOKEN",
       "required": false,
       "kind": "setting"

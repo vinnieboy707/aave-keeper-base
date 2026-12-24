@@ -292,7 +292,7 @@ describe('m325 file references and duplicates', () => {
         `dashboard server has no dispatch branch for documented route ${route}`,
       );
     }
-    for (const route of ['/login', '/logout', '/', '/api/status', '/api/journal', '/healthz']) {
+    for (const route of ['/login', '/logout', '/', '/api/status', '/api/overview', '/api/journal', '/healthz']) {
       assert.ok(serve.includes(`url.pathname === '${route}'`), `dashboard server has no dispatch branch for ${route}`);
     }
   });
@@ -348,6 +348,13 @@ describe('m325 file references and duplicates', () => {
       assert.equal(status.status, 200);
       const statusBody = (await status.json()) as { serverTime?: string };
       assert.equal(typeof statusBody.serverTime, 'string');
+      const overviewNoCookie = await fetch(`${base}/api/overview`);
+      assert.equal(overviewNoCookie.status, 401);
+      const overview = await fetch(`${base}/api/overview`, { headers });
+      assert.equal(overview.status, 200);
+      const overviewBody = (await overview.json()) as { ok?: boolean; policy?: { maxDebtToCoverUsd?: number } };
+      assert.equal(overviewBody.ok, true);
+      assert.equal(typeof overviewBody.policy?.maxDebtToCoverUsd, 'number');
       const journal = await fetch(`${base}/api/journal`, { headers });
       assert.equal(journal.status, 200);
       assert.ok(Array.isArray(await journal.json()));

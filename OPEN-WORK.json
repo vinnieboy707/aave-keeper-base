@@ -3706,6 +3706,23 @@
       "proof": "lint exit 0 10:46:34-10:48:40 PST; npm test exit 0 11:00:22-11:06:51 PST (2776/2776 pass); verify exit 0 11:08:47-11:16:18 PST; red-green proofs rows 296-298 KE-296..298; no owner tx sent; minProfitBps untouched"
     },
     {
+      "id": "m342-modern-banking-style-front-end-for-the-read",
+      "title": "m342: modern banking-style front end for the read-only dashboard with end-to-end UI tests",
+      "state": "done",
+      "opened": "2026-12-24T19:37:42Z",
+      "next": "Dashboard m342 work is complete and tested; operator can run npm run serve with DASH_TOKEN and optional DASH_PUBLIC_ORIGIN. No owner transaction or money action is needed for m342.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-24T20:20:12Z",
+          "note": "freebuff: Rebuilt the read-only dashboard as a modern banking-style front end (Home, Activity, Vault, Limits, search and filters, detail and account sheets, theme, mobile bottom bar, error banner, empty states) over new read-only GET /api/overview from local records with fail-closed errors; fixed same-origin login CSRF found in browser tests by changing Referrer-Policy to same-origin and adding optional DASH_PUBLIC_ORIGIN; 14 new tests, route audit update, docs, env canon, criticality, stats and vocabulary synced."
+        }
+      ],
+      "closed": "2026-12-24T20:20:12Z",
+      "proof": "verify exit 0 12:06:53-12:17:20 PST (2790/2790 pass); check:stats 5 rules 0 failed; check:vocabulary 467 terms 0 orphans; browser flows all pass incl. escaping and mobile"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

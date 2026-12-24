@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 252 |
-| Exported functions | 942 |
-| Calls mapped | 4397 |
-| Tested by a call | 941 |
+| Modules | 253 |
+| Exported functions | 943 |
+| Calls mapped | 4406 |
+| Tested by a call | 942 |
 | Untested | 1 |
 
 ## What the map records
@@ -627,8 +627,8 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `loginPage` | 276 | `message: string` | string (partial) | none | `HEAD`, `escapeHtml` | yes |
-| `dashboardPage` | 295 | none | string (partial) | none | `HEAD` | yes |
+| `loginPage` | 621 | `message: string` | string (partial) | none | `HEAD`, `escapeHtml` | yes |
+| `dashboardPage` | 643 | none | string (partial) | none | `HEAD` | yes |
 
 ## `src/db.ts`
 
@@ -1377,6 +1377,12 @@
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | `isOurFault` | 16 | `account: AccountData | undefined` | boolean (partial) | none | none | yes |
+
+## `src/overview.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `buildOverview` | 369 | `root: string` (optional), `now: Date` (optional) | BankOverview · keys: `accounts`, `allowlist`, `deployment`, `generatedAt`, `ok`, `policy`, `profit`, `state`, `watchlist` | none | `cwd`, `readAccountsSnapshot`, `readAllowlistSnapshot`, `readDeploymentSnapshot`, `readPolicySnapshot`, `readProfitSnapshot`, `readStateSnapshot`, `readWatchlistSnapshot`, `toISOString` | yes |
 
 ## `src/owner-rescue.ts`
 

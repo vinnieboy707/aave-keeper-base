@@ -10,11 +10,19 @@ measurement.
 
 The page is one self-contained document from `src/dashboard.ts`: no CDN, no
 third-party script, no font fetch, no analytics, no camera or microphone API. It
-shows the window countdown, verdicts (all versus small), counters, sweep timing
-and block age as a chart, and a searchable, filterable journal. `r` refreshes and
-`/` focuses the search. The CSP allows only inline styles and script from this
-origin, and `Permissions-Policy` denies camera, microphone, geolocation, USB,
-Bluetooth and payment outright — the browser never even asks.
+is laid out like a modern banking app with a desktop sidebar and a mobile bottom
+bar: **Home** (profit since consolidation, daily spend room, vault account,
+market watch, head-start measurement and recent activity), **Activity** (merged
+journal and profit trades with kind chips, search and a detail sheet), **Vault**
+(public roles, swap routes and profit ledger) and **Limits** (policy limits read
+from `policy.json`). Light and dark themes, a refresh banner when a read fails,
+auto-refresh every five seconds and an account sheet with sign-out round it out.
+All values come from `/api/overview`, `/api/status` and `/api/journal`; missing
+records show an honest empty state, never a guessed number. `r` refreshes, `/`
+focuses the search and `Esc` closes a sheet. The CSP allows only inline styles
+and script from this origin, and `Permissions-Policy` denies camera,
+microphone, geolocation, USB, Bluetooth and payment outright — the browser
+never even asks.
 
 ## Quick start
 
@@ -51,6 +59,9 @@ DASH_HOST=$(tailscale ip -4) DASH_TOKEN=<token> npm run serve
 The server does not terminate TLS. Behind Tailscale the transport is already
 encrypted end to end; if you put a reverse proxy in front, set
 `DASH_ALLOW_PUBLIC=true` only on the private interface and let the proxy add TLS.
+The form-post Origin check compares against `Host` and `X-Forwarded-Host`. If the
+proxy rewrites `Host` and sends no forwarded host, list the public origin in
+`DASH_PUBLIC_ORIGIN` (comma-separated, `http(s)://host[:port]` with no path).
 
 ## Running it always-on
 
@@ -73,6 +84,7 @@ intended failure: a dashboard that will not start is a missing secret, not a bug
 | `POST /logout` | session | clears the cookie |
 | `GET /` | session | the dashboard page |
 | `GET /api/status` | session | window, counters, verdicts, clock skew, endpoint host, chunk pid |
+| `GET /api/overview` | session | read-only banking snapshot: policy limits, accounts, deployment record, profit summary, policy state, market watch and swap-route allowlist |
 | `GET /api/journal?limit=N&kind=liq` | session | tail of the append-only journal (≤ 500 lines) |
 | `GET /healthz` | session | `{ ok: true }` for a monitor that already holds a token |
 

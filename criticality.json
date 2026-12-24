@@ -430,10 +430,10 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,744 tests in 245 files, the true registered count that equals a real npm test pass count); m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,790 tests in 249 files after m342 adds 14 tests in tests/m342-banking-ui.test.ts, the true registered count that equals a real npm test pass count); m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2776,
-        "unit_files": 248
+        "unit_tests": 2790,
+        "unit_files": 249
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -1460,7 +1460,7 @@
       "path": "scripts/serve.ts",
       "tier": 3,
       "kind": "tooling",
-      "role": "Read-only dashboard server over the head-start checkpoint, summary and journal: token login, HttpOnly session cookie, loopback/private bind enforcement and three JSON endpoints. No write route exists."
+      "role": "Read-only dashboard server over the head-start checkpoint, summary, journal and banking overview: token login, HttpOnly session cookie, loopback/private bind enforcement, same-origin form check with Host/X-Forwarded-Host and optional DASH_PUBLIC_ORIGIN, and four JSON endpoints. No write route exists."
     },
     {
       "path": "scripts/set-min-profit-bps.ts",
@@ -1875,7 +1875,7 @@
       "path": "src/dashboard.ts",
       "tier": 3,
       "kind": "module",
-      "role": "The dashboard and login pages as pure strings: self-contained HTML, inline CSS and browser JS with escaping, no external resource and no camera/microphone/location API. Tested rather than trusted."
+      "role": "The banking-style dashboard and login pages as pure strings: Home, Activity, Vault and Limits views, search and filters, detail and account sheets, theme, mobile bottom bar, refresh error banner, self-contained HTML, inline CSS and browser JS with escaping, no external resource and no camera/microphone/location API. Tested rather than trusted."
     },
     {
       "path": "src/db.ts",
@@ -6052,6 +6052,29 @@
       "tier": 4,
       "kind": "doc",
       "role": "m341 audit record: Chenzo's yes on the three m330 decisions, the prepared unbroadcast mainnet owner tx (target, function, args, path, hash, calldata, chain id 1), depth-capped sizing policy, same-block bundle gate above $1,000, red then green proofs with exit codes, and what Chenzo must sign."
+    },
+    {
+      "path": "src/overview.ts",
+      "tier": 3,
+      "kind": "module",
+      "role": "m342 read-only banking snapshot for GET /api/overview: parses policy limits, public accounts, deployment record, profit ledger or attempts, policy state, watch snapshot and swap-route allowlist from local files; missing optional records are null, bad required records throw, and it never writes, fetches or reads keys.",
+      "gaps": "It reports local files only; a fresh chain read is still a separate operator step."
+    },
+    {
+      "path": "tests/m342-banking-ui.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "m342 banking dashboard tests: page markers, script parse, read-only endpoints, overview snapshots on real and scratch records, honest empty states, ledger and attempts profit, policy state, watchlist, allowlist, fail-closed malformed records, and DASH_PUBLIC_ORIGIN/cross-origin form post checks.",
+      "pins": [
+        "src/dashboard.ts",
+        "src/overview.ts"
+      ]
+    },
+    {
+      "path": "docs/audit/m342-banking-frontend-2026-12-24.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "m342 audit record: banking-style read-only dashboard, overview endpoint, browser end-to-end checks on real and scratch data, same-origin login CSRF fix and optional DASH_PUBLIC_ORIGIN, 14 new tests, checks and limits."
     }
   ]
 }

@@ -9868,14 +9868,14 @@
     },
     {
       "path": "src/dashboard.ts",
-      "sha256": "eb93683228f5b0bcd933838b7a468c227951fdca893ede2e0faf23f972b692b8",
-      "lines": 375,
+      "sha256": "3c2c40f9f8e2a05d0e695c3f2a16eb2ea23215b3ef6eacd1f059e7cfdae9e3c1",
+      "lines": 901,
       "imports": [],
       "functions": [
         {
           "module": "src/dashboard.ts",
           "name": "loginPage",
-          "line": 276,
+          "line": 621,
           "params": [
             {
               "name": "message",
@@ -9903,7 +9903,7 @@
         {
           "module": "src/dashboard.ts",
           "name": "dashboardPage",
-          "line": 295,
+          "line": 643,
           "params": [],
           "returns": "string",
           "returnKeys": [],
@@ -10138,12 +10138,14 @@
             "src/allow-paths.ts",
             "src/bundle-preflight.ts",
             "src/chain-paths.ts",
+            "src/dashboard.ts",
             "src/execute.ts",
             "src/hot-list.ts",
             "src/keeper.ts",
             "src/landing.ts",
             "src/loop.ts",
             "src/outcome-logs.ts",
+            "src/overview.ts",
             "src/phone-finish.ts",
             "src/roll.ts",
             "src/rounds.ts"
@@ -10222,7 +10224,6 @@
             "scripts/status.ts",
             "src/aave-history-scan.ts",
             "src/borrowers.ts",
-            "src/dashboard.ts",
             "src/hidden-input.ts",
             "src/market.ts",
             "src/supabase.ts",
@@ -14195,6 +14196,7 @@
             "src/market.ts",
             "src/money-policies.ts",
             "src/outcome-logs.ts",
+            "src/overview.ts",
             "src/policy.ts",
             "src/prepared.ts",
             "src/profit-track.ts",
@@ -24398,6 +24400,117 @@
       ]
     },
     {
+      "path": "src/overview.ts",
+      "sha256": "85d7506a6f4609b8d87a3aeea6d9dfa638e4cbf3ae9516979cfc6fca3014dc48",
+      "lines": 382,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "parseJsonLines",
+          "imported": "parseJsonLines",
+          "from": "./profit-track.js"
+        },
+        {
+          "local": "profitRowFromAttempt",
+          "imported": "profitRowFromAttempt",
+          "from": "./profit-track.js"
+        },
+        {
+          "local": "profitRowProblems",
+          "imported": "profitRowProblems",
+          "from": "./profit-track.js"
+        },
+        {
+          "local": "rowsSinceConsolidation",
+          "imported": "rowsSinceConsolidation",
+          "from": "./profit-track.js"
+        },
+        {
+          "local": "summarizeProfit",
+          "imported": "summarizeProfit",
+          "from": "./profit-track.js"
+        },
+        {
+          "local": "AttemptProfitSource",
+          "imported": "AttemptProfitSource",
+          "from": "./profit-track.js"
+        },
+        {
+          "local": "ProfitLedgerRow",
+          "imported": "ProfitLedgerRow",
+          "from": "./profit-track.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/overview.ts",
+          "name": "buildOverview",
+          "line": 369,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": true,
+              "default": "process.cwd()"
+            },
+            {
+              "name": "now",
+              "type": "Date",
+              "optional": true,
+              "default": "new Date()"
+            }
+          ],
+          "returns": "BankOverview",
+          "returnKeys": [
+            "accounts",
+            "allowlist",
+            "deployment",
+            "generatedAt",
+            "ok",
+            "policy",
+            "profit",
+            "state",
+            "watchlist"
+          ],
+          "complete": true,
+          "calls": [
+            "cwd",
+            "readAccountsSnapshot",
+            "readAllowlistSnapshot",
+            "readDeploymentSnapshot",
+            "readPolicySnapshot",
+            "readProfitSnapshot",
+            "readStateSnapshot",
+            "readWatchlistSnapshot",
+            "toISOString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/serve.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/owner-rescue.ts",
       "sha256": "c573f27299fb3a8ed1066adc89d08f9a3f62ff4b23c9836552e52f0527fc9d2b",
       "lines": 126,
@@ -29024,7 +29137,8 @@
           "refusals": [],
           "callers": [
             "scripts/profit-report.ts",
-            "src/attempts.ts"
+            "src/attempts.ts",
+            "src/overview.ts"
           ]
         },
         {
@@ -29057,7 +29171,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/profit-track-check.ts"
+            "scripts/profit-track-check.ts",
+            "src/overview.ts"
           ]
         },
         {
@@ -29159,7 +29274,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/profit-report.ts"
+            "scripts/profit-report.ts",
+            "src/overview.ts"
           ]
         },
         {
@@ -29194,7 +29310,8 @@
           "refusals": [],
           "callers": [
             "scripts/profit-report.ts",
-            "scripts/profit-track-check.ts"
+            "scripts/profit-track-check.ts",
+            "src/overview.ts"
           ]
         },
         {
@@ -29223,7 +29340,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/profit-report.ts"
+            "scripts/profit-report.ts",
+            "src/overview.ts"
           ]
         }
       ]
@@ -47963,8 +48081,8 @@
     },
     {
       "path": "scripts/serve.ts",
-      "sha256": "cd7abbfef9a5896da4dba9aebe775ffc02f401e8dcc328541ec789436fda037a",
-      "lines": 313,
+      "sha256": "e7731d17cfcf0f90f03d1a912ddc3d68e3ac590aea8349f906f4e5c658c4032f",
+      "lines": 368,
       "imports": [
         {
           "local": "createServer",
@@ -48065,6 +48183,11 @@
           "local": "parseState",
           "imported": "parseState",
           "from": "../src/headstart.js"
+        },
+        {
+          "local": "buildOverview",
+          "imported": "buildOverview",
+          "from": "../src/overview.js"
         },
         {
           "local": "log",
