@@ -19,7 +19,7 @@ function harness(options: {
   let fetchCount = 0;
   const { fetchImpl } = fakeFetch(() => {
     fetchCount += 1;
-    return jsonResponse({ candidates: [{ content: { parts: [{ text: options.draft ?? '<<<FILE readme.txt>>>\nhealed\n<<<END FILE>>>' }] } }] });
+    return jsonResponse({ choices: [{ message: { content: options.draft ?? '<<<FILE readme.txt>>>\nhealed\n<<<END FILE>>>' } }] });
   });
   const deps: SelfHealDeps = {
     readFile: async (path) => {

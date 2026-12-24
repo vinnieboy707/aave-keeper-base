@@ -715,6 +715,10 @@ one — the loop only guarantees it is written down where the next session looks
 
 `npm run api:routes` prints every API in `src/api-routes.ts` as READY, OFF (key missing) or FAILED with its last PT read time, and never prints a key value. `npm run check:api-routes` runs offline and fails when a dead API is READY or any key value is printed. The working keys are `OPENROUTER_API_KEY`, `COINMARKETCAP_API_KEY` and `CRYPTOCOMPARE_API_KEY`. CryptoCompare uses the CoinDesk Data API endpoint from docs/canon/11-cryptocompare.md, never the deprecated Min API. The Cloud Brain has matching routes `/api/price/coinmarketcap`, `/api/price/cryptocompare` and `/api/model/fallback`; the ten dead APIs stay FAILED and their keys are never read.
 
+## Free model fallback router
+
+`npm run model:status` prints the five free model providers in the fixed order OpenRouter, Groq, Google Gemini, Cloudflare Workers AI and Pollinations Classic API (`POLLINATIONS`, KEYLESS), each as READY, OFF (key missing), FAILED or KEYLESS with its last PT read time, and never prints a key value. `npm run check:model-fallback` runs offline and fails when a provider error is swallowed, a missing key is reported READY, the fallback order drifts, a 429 or 5xx is not backed off once, a provider is retried, an OpenRouter model is not `:free` or `openrouter/free`, or the keyless Pollinations provider (model `openai-fast`, tools allowed, small text tasks only, never code edits or money decisions) is marked wrong or its HTTP 404 is not logged loudly. Exact env names: `OPENROUTER_API_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY`, `CLOUDFLARE_API_TOKEN` and the Cloudflare account id name that the model client reads (both Cloudflare names are listed in [docs/KEYS.md](KEYS.md)). Every failure logs provider, model, status and PT time; none is recorded as empty.
+
 ## Host latency sweep
 
 `npm run latency:hosts` runs the read-only m345 sweep: every RPC host and API provider the repo lists or calls, a chain check then 10 timed calls per host paced under the host limit, TTFB and RTT median and p95, OK or FAILED with reason and fix, PT read time. It prints no key, sends no transaction and publishes no alert, and writes `state/latency.json` plus the committed copy `data/host-latency-2026-12-23.json`. The ranked table, chosen read order per chain and cost notes are in [docs/research/latency-2026-12-23.md](research/latency-2026-12-23.md); `tests/latency-rank.test.ts` fails if the fastest healthy host is not first, if failover is skipped, or if an all-host failure is reported as success or zero.
@@ -728,12 +732,12 @@ one — the loop only guarantees it is written down where the next session looks
 The docs gate requires every `package.json` script name to appear in this runbook:
 
 `activate`, `allow:paths`, `analyze:live`, `api:routes`, `bid`, `check:agent-rules`, `check:api-routes`, `check:caps`,
-`check:config`, `check:constants`, `check:contract-address`, `check:contracts`,
+`check:config`, `check:constants`, `check:contract-address`, `check:contracts`, `check:model-fallback`,
 `check:commands`, `check:controls`, `check:docs`, `check:error-ladders`, `check:fleet`, `check:index`, `check:liquidation`, `check:rule-tests`, `check:secrets`, `check:status`,
 `check:spec`, `check:stats`, `check:strict`, `check:workflows`, `competition:mainnet`, `compile:contract`,
 `controls:sync`, `criticality:sync`, `device:report`, `discover:venues`, `docs:gen`, `env:init`, `executor`, `feed`,
 `fork:mainnet`, `guide`, `headstart:go`, `integrity:sync`, `keeper:alive`, `keeper:command`, `layout:sync`,
-`latency:hosts`, `ledger:open`, `ledger:verify`, `lint`, `make:trade`, `measure:base-venues`, `policy:check`, `pools`, `pretest`,
+`latency:hosts`, `ledger:open`, `ledger:verify`, `lint`, `make:trade`, `measure:base-venues`, `model:status`, `policy:check`, `pools`, `pretest`,
 `reconcile`, `replay`, `repair`, `rescue:tokens`, `rpc:check`, `sanctions:refresh`, `scout:mainnet`, `deploy:gate`, `deploy:contract`,
 `secrets:import`, `set:min-profit-bps`, `set:operator`, `solomon`, `status:page`, `supabase:check`, `supabase:sync`, `terminal:pickup`, `test:audit`,
 `test:balance`, `test:contract`, `test:empty`, `test:mutation`, `test:red`, `test:relay`,

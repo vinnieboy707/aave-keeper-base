@@ -3878,7 +3878,9 @@
           "refusals": [
             "cannot format PT time: invalid date"
           ],
-          "callers": []
+          "callers": [
+            "src/model-fallback.ts"
+          ]
         },
         {
           "module": "src/api-routes.ts",
@@ -3903,7 +3905,10 @@
             "chain": []
           },
           "refusals": [],
-          "callers": []
+          "callers": [
+            "scripts/model-fallback-check.ts",
+            "src/model-fallback.ts"
+          ]
         },
         {
           "module": "src/api-routes.ts",
@@ -16813,6 +16818,8 @@
             "scripts/loop.ts",
             "scripts/loops-check.ts",
             "scripts/make-a-trade.ts",
+            "scripts/model-fallback-check.ts",
+            "scripts/model-providers.ts",
             "scripts/oneinch.ts",
             "scripts/ops-apply.ts",
             "scripts/ops-monitor.ts",
@@ -19965,6 +19972,7 @@
             "scripts/crossing-watch.ts",
             "scripts/gap-watch.ts",
             "scripts/headstart.ts",
+            "scripts/model-fallback-check.ts",
             "scripts/reliquidation-focus.ts",
             "scripts/venue-lender-matrix.ts",
             "src/accuracy.ts",
@@ -19974,6 +19982,7 @@
             "src/gap-watch.ts",
             "src/hot-list.ts",
             "src/keeper.ts",
+            "src/model-fallback.ts",
             "src/oneinch.ts",
             "src/replay-loop.ts",
             "src/solana.ts"
@@ -20839,6 +20848,600 @@
           "refusals": [],
           "callers": [
             "scripts/set-min-profit-bps.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/model-fallback.ts",
+      "sha256": "72b016183118b10dd62c6a9d4b2a21b8ab624a81f9cf4a743fa64dffb50e40a0",
+      "lines": 1000,
+      "imports": [
+        {
+          "local": "formatPtTime",
+          "imported": "formatPtTime",
+          "from": "./api-routes.js"
+        },
+        {
+          "local": "isPtTime",
+          "imported": "isPtTime",
+          "from": "./api-routes.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/model-fallback.ts",
+          "name": "readModelEnv",
+          "line": 239,
+          "params": [
+            {
+              "name": "env",
+              "type": "object | null | undefined",
+              "optional": false
+            },
+            {
+              "name": "name",
+              "type": "ModelEnvName",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/model-fallback-check.ts"
+          ]
+        },
+        {
+          "module": "src/model-fallback.ts",
+          "name": "scrubModelValues",
+          "line": 252,
+          "params": [
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "env",
+              "type": "object | null | undefined",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "filter",
+            "join",
+            "map",
+            "readModelEnv",
+            "replace",
+            "sort",
+            "split"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/model-fallback-check.ts",
+            "scripts/model-providers.ts"
+          ]
+        },
+        {
+          "module": "src/model-fallback.ts",
+          "name": "modelForProvider",
+          "line": 266,
+          "params": [
+            {
+              "name": "id",
+              "type": "ModelProviderId",
+              "optional": false
+            },
+            {
+              "name": "requested",
+              "type": "string",
+              "optional": true
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "find",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "unknown model provider: ${String(id)}"
+          ],
+          "callers": [
+            "scripts/model-fallback-check.ts"
+          ]
+        },
+        {
+          "module": "src/model-fallback.ts",
+          "name": "openRouterModelAllowed",
+          "line": 274,
+          "params": [
+            {
+              "name": "model",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "boolean",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "endsWith"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/model-fallback-check.ts"
+          ]
+        },
+        {
+          "module": "src/model-fallback.ts",
+          "name": "missingModelEnvNames",
+          "line": 279,
+          "params": [
+            {
+              "name": "id",
+              "type": "ModelProviderId",
+              "optional": false
+            },
+            {
+              "name": "env",
+              "type": "object | null | undefined",
+              "optional": false
+            }
+          ],
+          "returns": "ModelEnvName[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "filter",
+            "find",
+            "readModelEnv"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "unknown model provider: ${String(id)}"
+          ],
+          "callers": [
+            "scripts/model-fallback-check.ts"
+          ]
+        },
+        {
+          "module": "src/model-fallback.ts",
+          "name": "modelEndpointFor",
+          "line": 289,
+          "params": [
+            {
+              "name": "id",
+              "type": "ModelProviderId",
+              "optional": false
+            },
+            {
+              "name": "env",
+              "type": "object | null | undefined",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "encodeURIComponent",
+            "readModelEnv"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/model-fallback-check.ts"
+          ]
+        },
+        {
+          "module": "src/model-fallback.ts",
+          "name": "parseModelReply",
+          "line": 299,
+          "params": [
+            {
+              "name": "body",
+              "type": "unknown",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "isArray",
+            "recordOf",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/model-fallback-check.ts"
+          ]
+        },
+        {
+          "module": "src/model-fallback.ts",
+          "name": "formatModelFailureLine",
+          "line": 353,
+          "params": [
+            {
+              "name": "attempt",
+              "type": "ModelAttempt",
+              "optional": false
+            },
+            {
+              "name": "env",
+              "type": "object | null | undefined",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "scrubModelValues"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/model-fallback-check.ts"
+          ]
+        },
+        {
+          "module": "src/model-fallback.ts",
+          "name": "callModel",
+          "line": 564,
+          "params": [
+            {
+              "name": "env",
+              "type": "object | null | undefined",
+              "optional": false
+            },
+            {
+              "name": "request",
+              "type": "ModelRequest",
+              "optional": false
+            },
+            {
+              "name": "deps",
+              "type": "ModelCallDeps",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "Promise<ModelCallResult>",
+          "returnKeys": [
+            "atPt",
+            "atUtc",
+            "attempts",
+            "model",
+            "ok",
+            "provider",
+            "text"
+          ],
+          "complete": true,
+          "calls": [
+            "callProvider",
+            "error",
+            "failAttempt",
+            "formatPtTime",
+            "keysFor",
+            "missingModelEnvNames",
+            "modelForProvider",
+            "now",
+            "offAttempt",
+            "openRouterModelAllowed",
+            "push",
+            "skippedKeylessAttempt",
+            "toISOString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/model-fallback-check.ts"
+          ]
+        },
+        {
+          "module": "src/model-fallback.ts",
+          "name": "probeModelProvider",
+          "line": 635,
+          "params": [
+            {
+              "name": "id",
+              "type": "ModelProviderId",
+              "optional": false
+            },
+            {
+              "name": "env",
+              "type": "object | null | undefined",
+              "optional": false
+            },
+            {
+              "name": "deps",
+              "type": "ModelCallDeps",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "Promise<ModelProviderRow>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "callProvider",
+            "error",
+            "find",
+            "formatPtTime",
+            "keysFor",
+            "missingModelEnvNames",
+            "missingWords",
+            "now",
+            "rowAt",
+            "toISOString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "unknown model provider: ${String(id)}"
+          ],
+          "callers": [
+            "scripts/model-fallback-check.ts"
+          ]
+        },
+        {
+          "module": "src/model-fallback.ts",
+          "name": "collectModelStatuses",
+          "line": 710,
+          "params": [
+            {
+              "name": "env",
+              "type": "object | null | undefined",
+              "optional": false
+            },
+            {
+              "name": "deps",
+              "type": "ModelCallDeps",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "Promise<ModelProviderRow[]>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "probeModelProvider",
+            "push"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/model-fallback-check.ts",
+            "scripts/model-providers.ts"
+          ]
+        },
+        {
+          "module": "src/model-fallback.ts",
+          "name": "modelProviderSummary",
+          "line": 719,
+          "params": [
+            {
+              "name": "rows",
+              "type": "readonly ModelProviderRow[]",
+              "optional": false
+            }
+          ],
+          "returns": "ModelProviderSummary",
+          "returnKeys": [
+            "failed",
+            "keyless",
+            "off",
+            "ready",
+            "total"
+          ],
+          "complete": true,
+          "calls": [
+            "filter"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/model-fallback-check.ts"
+          ]
+        },
+        {
+          "module": "src/model-fallback.ts",
+          "name": "formatModelStatusTable",
+          "line": 737,
+          "params": [
+            {
+              "name": "rows",
+              "type": "readonly ModelProviderRow[]",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "{ env?: object | null; now?: Date }",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "formatPtTime",
+            "join",
+            "map",
+            "modelProviderSummary",
+            "scrubModelValues",
+            "tableCell"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/model-fallback-check.ts",
+            "scripts/model-providers.ts"
+          ]
+        },
+        {
+          "module": "src/model-fallback.ts",
+          "name": "modelProviderViolations",
+          "line": 791,
+          "params": [
+            {
+              "name": "rows",
+              "type": "readonly ModelProviderRow[]",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "{ env?: object | null; output?: string }",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "get",
+            "has",
+            "includes",
+            "isPtTime",
+            "join",
+            "map",
+            "missingModelEnvNames",
+            "push",
+            "readModelEnv",
+            "rowKeyValuesLeaked",
+            "set",
+            "some",
+            "stringify",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/model-fallback-check.ts"
+          ]
+        },
+        {
+          "module": "src/model-fallback.ts",
+          "name": "modelCallViolations",
+          "line": 914,
+          "params": [
+            {
+              "name": "result",
+              "type": "ModelCallResult",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "{ env?: object | null; logs?: readonly string[]; output?: string }",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "add",
+            "find",
+            "has",
+            "includes",
+            "indexOf",
+            "isPtTime",
+            "join",
+            "max",
+            "push",
+            "readModelEnv",
+            "some",
+            "stringify",
+            "test",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/model-fallback-check.ts"
           ]
         }
       ]
@@ -31663,6 +32266,7 @@
             "scripts/eyes-scan.ts",
             "scripts/finish-mainnet.ts",
             "scripts/keeper-command.ts",
+            "scripts/model-providers.ts",
             "scripts/oneinch.ts",
             "scripts/solana-scan.ts",
             "scripts/status.ts",
@@ -42206,6 +42810,277 @@
           "local": "tokenSymbolBytes32Abi",
           "imported": "tokenSymbolBytes32Abi",
           "from": "../src/chain-paths.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/model-fallback-check.ts",
+      "sha256": "138942bbc01833c2233746c8613c08d700345476551af0b46f7fefb54abfe2cb",
+      "lines": 715,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "CLOUDFLARE_AI_BASE_URL",
+          "imported": "CLOUDFLARE_AI_BASE_URL",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "CLOUDFLARE_DEFAULT_MODEL",
+          "imported": "CLOUDFLARE_DEFAULT_MODEL",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "CLOUDFLARE_ENDPOINT_TEMPLATE",
+          "imported": "CLOUDFLARE_ENDPOINT_TEMPLATE",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "GEMINI_BASE_URL",
+          "imported": "GEMINI_BASE_URL",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "GEMINI_DEFAULT_MODEL",
+          "imported": "GEMINI_DEFAULT_MODEL",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "GEMINI_ENDPOINT",
+          "imported": "GEMINI_ENDPOINT",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "GROQ_BASE_URL",
+          "imported": "GROQ_BASE_URL",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "GROQ_DEFAULT_MODEL",
+          "imported": "GROQ_DEFAULT_MODEL",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "GROQ_ENDPOINT",
+          "imported": "GROQ_ENDPOINT",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "KEYLESS_POLLINATIONS_NOTE",
+          "imported": "KEYLESS_POLLINATIONS_NOTE",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "MODEL_BACKOFF_MS",
+          "imported": "MODEL_BACKOFF_MS",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "MODEL_ENV_NAMES",
+          "imported": "MODEL_ENV_NAMES",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "MODEL_MAX_BACKOFF_MS",
+          "imported": "MODEL_MAX_BACKOFF_MS",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "MODEL_PROBE_PROMPT",
+          "imported": "MODEL_PROBE_PROMPT",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "MODEL_PROVIDERS",
+          "imported": "MODEL_PROVIDERS",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "MODEL_PROVIDER_ORDER",
+          "imported": "MODEL_PROVIDER_ORDER",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "OPENROUTER_BASE_URL",
+          "imported": "OPENROUTER_BASE_URL",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "OPENROUTER_DEFAULT_MODEL",
+          "imported": "OPENROUTER_DEFAULT_MODEL",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "OPENROUTER_ENDPOINT",
+          "imported": "OPENROUTER_ENDPOINT",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "OPENROUTER_ROUTER_MODEL",
+          "imported": "OPENROUTER_ROUTER_MODEL",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "POLLINATIONS_ENDPOINT",
+          "imported": "POLLINATIONS_ENDPOINT",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "POLLINATIONS_LIVE_READ_AT_PT",
+          "imported": "POLLINATIONS_LIVE_READ_AT_PT",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "POLLINATIONS_LIVE_READ_NOTE",
+          "imported": "POLLINATIONS_LIVE_READ_NOTE",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "POLLINATIONS_MODEL",
+          "imported": "POLLINATIONS_MODEL",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "POLLINATIONS_MODEL_LABEL",
+          "imported": "POLLINATIONS_MODEL_LABEL",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "callModel",
+          "imported": "callModel",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "collectModelStatuses",
+          "imported": "collectModelStatuses",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "formatModelFailureLine",
+          "imported": "formatModelFailureLine",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "formatModelStatusTable",
+          "imported": "formatModelStatusTable",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "missingModelEnvNames",
+          "imported": "missingModelEnvNames",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "modelCallViolations",
+          "imported": "modelCallViolations",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "modelEndpointFor",
+          "imported": "modelEndpointFor",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "modelForProvider",
+          "imported": "modelForProvider",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "modelProviderSummary",
+          "imported": "modelProviderSummary",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "modelProviderViolations",
+          "imported": "modelProviderViolations",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "openRouterModelAllowed",
+          "imported": "openRouterModelAllowed",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "parseModelReply",
+          "imported": "parseModelReply",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "probeModelProvider",
+          "imported": "probeModelProvider",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "readModelEnv",
+          "imported": "readModelEnv",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "scrubModelValues",
+          "imported": "scrubModelValues",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "ModelAttempt",
+          "imported": "ModelAttempt",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "ModelCallResult",
+          "imported": "ModelCallResult",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "ModelProviderRow",
+          "imported": "ModelProviderRow",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "isPtTime",
+          "imported": "isPtTime",
+          "from": "../src/api-routes.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/model-providers.ts",
+      "sha256": "9f536833f85aa8adf240164fe1247b2659b153e99ace1fc71211ebc4b61a617c",
+      "lines": 41,
+      "imports": [
+        {
+          "local": "collectModelStatuses",
+          "imported": "collectModelStatuses",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "formatModelStatusTable",
+          "imported": "formatModelStatusTable",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "scrubModelValues",
+          "imported": "scrubModelValues",
+          "from": "../src/model-fallback.js"
+        },
+        {
+          "local": "loadEnvLayers",
+          "imported": "loadEnvLayers",
+          "from": "../src/secrets.js"
         }
       ],
       "functions": []

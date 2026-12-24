@@ -115,8 +115,18 @@ test('old Cloudflare and relay spellings are gone from the live code and env tem
   for (const file of files) {
     const text = read(file);
     assert.equal(/\bCLOUDFLARE_TOKEN\b/.test(text), false, `${file} must use CLOUDFLARE_API_TOKEN, not CLOUDFLARE_TOKEN`);
-    assert.equal(/\bCLOUDFLARE_ACCOUNT_ID\b/.test(text), false, `${file} must use CLOUDFLARE_ACC_ID, not CLOUDFLARE_ACCOUNT_ID`);
+    if (!['.env.example', 'docs/KEYS.md', 'docs/CLOUDFLARE.md'].includes(file)) {
+      assert.equal(/\bCLOUDFLARE_ACCOUNT_ID\b/.test(text), false, `${file} must use CLOUDFLARE_ACC_ID, not CLOUDFLARE_ACCOUNT_ID`);
+    }
   }
+  // m327: the one model client reads the Workers AI account id by the exact
+  // env name CLOUDFLARE_ACCOUNT_ID. The canonical Cloud Brain spelling
+  // CLOUDFLARE_ACC_ID stays unchanged, and both names are documented.
+  const modelClient = read('src/model-fallback.ts');
+  assert.ok(/\bCLOUDFLARE_ACCOUNT_ID\b/.test(modelClient), 'src/model-fallback.ts must use the exact name CLOUDFLARE_ACCOUNT_ID');
+  assert.equal(/\bCLOUDFLARE_ACC_ID\b/.test(modelClient), false, 'src/model-fallback.ts must not accept the Cloud Brain alias');
+  assert.ok(/CLOUDFLARE_ACC_ID/.test(read('.env.example')), '.env.example keeps the canonical CLOUDFLARE_ACC_ID');
+  assert.ok(/CLOUDFLARE_ACCOUNT_ID/.test(read('.env.example')), '.env.example names CLOUDFLARE_ACCOUNT_ID for the model client');
   const relay = read('deploy/relay/keeper-webhook.js');
   assert.equal(/\bRELAY_TOKEN\b/.test(relay), false, 'deploy/relay/keeper-webhook.js must use RELAY_KEEPER_TOKEN');
   assert.ok(/\bRELAY_KEEPER_TOKEN\b/.test(relay), 'deploy/relay/keeper-webhook.js must read RELAY_KEEPER_TOKEN');

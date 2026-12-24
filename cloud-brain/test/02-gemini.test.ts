@@ -25,12 +25,13 @@ test('missing GEMINI_API_KEY is a loud refusal and makes no network call', async
   assert.equal(calls.length, 0);
 });
 
-test('Gemini is called first with the key in a header, not the URL', async () => {
+test('Gemini is called over the OpenAI-compatible endpoint with the key in a header, not the URL', async () => {
   const { fetchImpl, calls } = fakeFetch((call) => {
     if (call.url.includes('generativelanguage')) {
-      assert.equal(call.headers['x-goog-api-key'], 'test-gemini-key');
+      assert.equal(call.url, 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
+      assert.equal(call.headers.authorization, 'Bearer test-gemini-key');
       assert.equal(call.url.includes('test-gemini-key'), false);
-      return jsonResponse({ candidates: [{ content: { parts: [{ text: '<<<FILE cloud-brain/x.ts>>>\nexport const a = 1;\n<<<END FILE>>>' }] } }] });
+      return jsonResponse({ choices: [{ message: { content: '<<<FILE cloud-brain/x.ts>>>\nexport const a = 1;\n<<<END FILE>>>' } }] });
     }
     return jsonResponse({}, 500);
   });
@@ -41,7 +42,7 @@ test('Gemini is called first with the key in a header, not the URL', async () =>
   assert.equal(calls.length, 1);
 });
 
-test('fallback chain tries OpenRouter first when its key is set, falls back to Gemini, and all-fail refusal is loud', async () => {
+test('fallback chain tries OpenRouter first when its key is set, then Groq, Cloudflare and Gemini, and all-fail refusal is loud', async () => {
   const first = fakeFetch((call) => {
     if (call.url.includes('openrouter')) return jsonResponse({ choices: [{ message: { content: '<<<FILE a.ts>>>\nok\n<<<END FILE>>>' } }] });
     return new Response('quota', { status: 429 });
@@ -53,12 +54,13 @@ test('fallback chain tries OpenRouter first when its key is set, falls back to G
 
   const second = fakeFetch((call) => {
     if (call.url.includes('openrouter')) return new Response('quota', { status: 429 });
-    if (call.url.includes('generativelanguage')) return jsonResponse({ candidates: [{ content: { parts: [{ text: '<<<FILE a.ts>>>\nok\n<<<END FILE>>>' }] } }] });
+    if (call.url.includes('generativelanguage')) return jsonResponse({ choices: [{ message: { content: '<<<FILE a.ts>>>\nok\n<<<END FILE>>>' } }] });
     return new Response('no', { status: 404 });
   });
   const fallback = await draftPatch({ GEMINI_API_KEY: 'k1', OPENROUTER_API_KEY: 'k2' }, { prompt: 'fix' }, second.fetchImpl);
   assert.equal(fallback.provider, 'gemini', 'Gemini still answers when OpenRouter fails');
   assert.equal(second.calls.length, 2);
+  assert.equal(second.calls[1]?.url, 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
 
   const failing = fakeFetch(() => new Response('down', { status: 503 })).fetchImpl;
   await assert.rejects(

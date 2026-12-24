@@ -2,12 +2,15 @@
  * Rate-limit fallback writer.
  *
  * When Freebuff refuses for the free-model limit, this module still drafts a
- * patch with a fallback model. OpenRouter is first when OPENROUTER_API_KEY is
- * set: that key is live-tested working (2026-12-23 2:23 PM PT) and the Google
- * key was refused. Gemini stays as the second provider when its key is set. A
- * missing key is a loud refusal, never a silent empty draft.
+ * patch with a fallback model through the one model client in
+ * src/model-fallback.ts, over OpenAI-compatible endpoints, in the fixed order
+ * OpenRouter, Groq, Gemini, Cloudflare. OpenRouter is first when
+ * OPENROUTER_API_KEY is set (live-tested working 2026-12-23 2:23 PM PT).
+ * Pollinations is keyless and is never used for code edits. A missing key is a
+ * loud refusal, never a silent empty draft.
  */
 import { OPENROUTER_DEFAULT_MODEL, OPENROUTER_ENDPOINT } from '../../src/api-routes.js';
+import { callModel } from '../../src/model-fallback.js';
 import { BrainRefusal } from './memory.js';
 import { redactText } from './redact.js';
 
@@ -23,9 +26,11 @@ export interface DraftRequest {
   maxChars?: number;
 }
 
+export type FallbackProvider = 'openrouter' | 'groq' | 'gemini' | 'cloudflare';
+
 export interface DraftResult {
   ok: true;
-  provider: 'gemini' | 'openrouter';
+  provider: FallbackProvider;
   model: string;
   text: string;
   source: string;
@@ -33,15 +38,20 @@ export interface DraftResult {
 }
 
 export interface FallbackEnv {
-  GEMINI_API_KEY?: string;
   OPENROUTER_API_KEY?: string;
+  GROQ_API_KEY?: string;
+  GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
+  CLOUDFLARE_API_TOKEN?: string;
+  CLOUDFLARE_ACCOUNT_ID?: string;
 }
 
-export function fallbackProviders(env: FallbackEnv): Array<'gemini' | 'openrouter'> {
-  const out: Array<'gemini' | 'openrouter'> = [];
+export function fallbackProviders(env: FallbackEnv): FallbackProvider[] {
+  const out: FallbackProvider[] = [];
   if (env.OPENROUTER_API_KEY?.trim()) out.push('openrouter');
+  if (env.GROQ_API_KEY?.trim()) out.push('groq');
   if (env.GEMINI_API_KEY?.trim()) out.push('gemini');
+  if (env.CLOUDFLARE_API_TOKEN?.trim() && env.CLOUDFLARE_ACCOUNT_ID?.trim()) out.push('cloudflare');
   return out;
 }
 
@@ -71,63 +81,46 @@ export async function draftPatch(
     throw new BrainRefusal(
       503,
       'GEMINI_API_KEY_MISSING',
-      'REFUSED: no fallback model key is set. Add OPENROUTER_API_KEY (or GEMINI_API_KEY) as a Worker secret (Settings -> Secrets, or wrangler secret put OPENROUTER_API_KEY).',
+      'REFUSED: no fallback model key is set. Add OPENROUTER_API_KEY (or GROQ_API_KEY, GEMINI_API_KEY, or CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID) as a Worker secret (Settings -> Secrets, or wrangler secret put OPENROUTER_API_KEY).',
     );
   }
 
-  const errors: string[] = [];
-  for (const provider of providers) {
-    try {
-      if (provider === 'gemini') {
-        const key = env.GEMINI_API_KEY!.trim();
-        const model = req.model ?? env.GEMINI_MODEL ?? GEMINI_DEFAULT_MODEL;
-        const url = `${GEMINI_ENDPOINT}/${encodeURIComponent(model)}:generateContent`;
-        const res = await fetchImpl(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: buildUserText(req) }] }],
-            generationConfig: { temperature: 0.1, maxOutputTokens: Math.min(req.maxChars ?? 8192, 8192) },
-          }),
-        });
-        if (!res.ok) {
-          const body = await res.text().catch(() => '');
-          throw new BrainRefusal(502, 'GEMINI_FAILED', `Gemini HTTP ${res.status}: ${redactText(body.slice(0, 300), env)}`);
-        }
-        const json = (await res.json()) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
-        const text = json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '';
-        if (text.trim() === '') {
-          throw new BrainRefusal(502, 'GEMINI_EMPTY', 'Gemini returned an empty draft.');
-        }
-        return { ok: true, provider, model, text, source: `gemini:${redactText(model, env)}`, readAt: now().toISOString() };
-      }
-
-      const key = env.OPENROUTER_API_KEY!.trim();
-      const model = req.model ?? OPENROUTER_DEFAULT_MODEL;
-      const res = await fetchImpl(OPENROUTER_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-        body: JSON.stringify({
-          model,
-          messages: [
-            { role: 'system', content: 'You are a careful code fixer. Return full file contents in the requested markers.' },
-            { role: 'user', content: buildUserText(req) },
-          ],
-        }),
-      });
-      if (!res.ok) {
-        const body = await res.text().catch(() => '');
-        throw new BrainRefusal(502, 'OPENROUTER_FAILED', `OpenRouter HTTP ${res.status}: ${redactText(body.slice(0, 300), env)}`);
-      }
-      const json = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
-      const text = json.choices?.[0]?.message?.content ?? '';
-      if (text.trim() === '') throw new BrainRefusal(502, 'OPENROUTER_EMPTY', 'OpenRouter returned an empty draft.');
-      return { ok: true, provider, model, text, source: `openrouter:${redactText(model, env)}`, readAt: now().toISOString() };
-    } catch (err) {
-      errors.push(redactText(err instanceof Error ? err.message : String(err), env));
+  const failureLines: string[] = [];
+  const requestedModel = req.model ?? (env.GEMINI_MODEL !== undefined && env.OPENROUTER_API_KEY === undefined && env.GROQ_API_KEY === undefined && env.CLOUDFLARE_API_TOKEN === undefined ? env.GEMINI_MODEL : undefined);
+  const result = await callModel(
+    env,
+    {
+      prompt: buildUserText(req),
+      system: 'You are a careful code fixer. Return full file contents in the requested markers.',
+      task: 'code-edit',
+      ...(requestedModel === undefined ? {} : { model: requestedModel }),
+      maxTokens: Math.min(req.maxChars ?? 8192, 8192),
+      temperature: 0.1,
+    },
+    {
+      fetchImpl,
+      now,
+      logError: (line) => {
+        failureLines.push(line);
+      },
+    },
+  );
+  const provider = result.provider;
+  const model = result.model;
+  if (result.ok && provider !== null && model !== null) {
+    if (provider === 'pollinations') {
+      throw new BrainRefusal(502, 'FALLBACK_MODELS_FAILED', 'REFUSED: the keyless provider is never used for code edits.');
     }
+    return {
+      ok: true,
+      provider,
+      model,
+      text: result.text,
+      source: `${provider}:${redactText(model, env)}`,
+      readAt: result.atUtc,
+    };
   }
-  throw new BrainRefusal(502, 'FALLBACK_MODELS_FAILED', `REFUSED: every fallback model failed. ${redactText(errors.join(' | '), env)}`);
+  throw new BrainRefusal(502, 'FALLBACK_MODELS_FAILED', `REFUSED: every fallback model failed. ${redactText(failureLines.join(' | '), env)}`);
 }
 
 /** Parse <<<FILE path>>> ... <<<END FILE>>> blocks from a model draft. */
@@ -136,11 +129,11 @@ export function parseDraftFiles(text: string): Record<string, string> {
   const re = /<<<FILE ([^\n>]+)>>>\r?\n([\s\S]*?)<<<END FILE>>>/g;
   let match: RegExpExecArray | null;
   while ((match = re.exec(text)) !== null) {
-    const path = match[1].trim();
+    const path = (match[1] ?? '').trim();
     if (path === '' || path.includes('..') || path.startsWith('/')) {
       throw new BrainRefusal(422, 'PATCH_PATH_REFUSED', `REFUSED: model proposed unsafe path "${path}".`);
     }
-    files[path] = match[2];
+    files[path] = match[2] ?? '';
   }
   return files;
 }

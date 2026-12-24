@@ -3629,6 +3629,23 @@
       "proof": "flash-lender-repayment-rules 35/35 pass; 8 red then green proofs restored by SHA-256; 5 stats rules 0 failed; 112 docs; no deploy, no send, no key read"
     },
     {
+      "id": "m327-free-model-fallback-router-openrouter-groq-",
+      "title": "m327 free model fallback router (OpenRouter, Groq, Gemini, Cloudflare, Pollinations)",
+      "state": "done",
+      "opened": "2026-12-24T13:32:07Z",
+      "next": "None for m327; keys are not set here, so four keyed providers show OFF until Chenzo saves them",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-24T14:23:36Z",
+          "note": "freebuff: Added src/model-fallback.ts (OpenRouter, Groq, Gemini, Cloudflare, keyless Pollinations in fixed order, exact env names, OFF on missing key, 429/5xx backoff once with no retry loop, loud failure logs with PT time, KEYLESS small-text-only Pollinations), scripts/model-providers.ts, scripts/model-fallback-check.ts, tests/model-fallback.test.ts, Cloud Brain wiring, docs, audit page, three red then green proofs"
+        }
+      ],
+      "closed": "2026-12-24T14:23:36Z",
+      "proof": "red/green check and focused tests at 2026-12-24 05:50 PST; full npm test 2664/2664 pass 06:09-06:14 PST; verify and brain:verify exit 0"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

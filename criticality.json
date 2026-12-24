@@ -430,10 +430,10 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,686 tests in 240 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,699 tests in 241 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2686,
-        "unit_files": 240
+        "unit_tests": 2699,
+        "unit_files": 241
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -5765,6 +5765,43 @@
       "kind": "data",
       "role": "m337 fresh read-only deploy-wallet and gas reads: Ethereum, Base and Arbitrum at pinned blocks and hosts with block, gas price, operator and owner balances, oracle WETH price, deploy gas, native and dollar cost, USD at the read price and PT and UTC read times; Solana health, slot, genesis hash and no deploy wallet (NOT READ).",
       "gaps": "Point-in-time reads; Arbitrum L1 data fee is not included (UNKNOWN); Solana wallet balance is NOT READ because no wallet exists; costs use the eth_estimateGas result, which is high against the 2026-12-13 measured gas."
+    },
+    {
+      "path": "src/model-fallback.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "One model client for the free providers over OpenAI-compatible endpoints in the fixed order OpenRouter, Groq, Google Gemini, Cloudflare Workers AI and keyless Pollinations Classic API. Reads the exact env names OPENROUTER_API_KEY, GROQ_API_KEY, GEMINI_API_KEY, CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID only from the given env object, marks a missing key OFF with its name, backs off once on 429/5xx and moves to the next provider without retrying, logs every failure loudly with provider, model, status and PT time, scrubs every env value, prints READY/OFF/FAILED/KEYLESS status rows with PT read times, and limits keyless Pollinations (openai-fast, tools allowed, 404 loud) to small text tasks only, never code edits or money decisions. Tier 2 Runtime control: the Cloud Brain draft writer imports it; it touches no money path, contract or deploy gate.",
+      "harm": "A missing key reported READY, a swallowed provider error, a retry loop, a key value printed, or the keyless last resort used for code edits or money decisions would make the model chain lie about readiness or leak a credential.",
+      "tested": "tests/model-fallback.test.ts: registry and fixed order, exact env names and wrong spellings ignored, OpenAI-compatible endpoints and Bearer headers, OFF on missing key, 429/5xx backoff once then next provider with loud PT logs, 401 without backoff, thrown fetch and empty reply FAILED, OpenRouter non-free model refused, Pollinations KEYLESS small-text-only with tools and loud 404, status rows and table, predicates failing on a swallowed error or a missing key reported READY, and Cloud Brain gemini.ts wiring. scripts/model-fallback-check.ts runs offline in npm run verify; red then green proof in docs/audit/m327-model-fallback-2026-12-24.md.",
+      "gaps": "The five keys (four keyed providers) are not set in this workspace, so the live keyed READY status is OFF here; READY is proven by fake env and stub fetch, and Pollinations KEYLESS by a live probe when the network answers. No real prompt was sent with a key."
+    },
+    {
+      "path": "scripts/model-providers.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Model provider status CLI (npm run model:status): loads env layers, reads the five exact env names only from env through src/model-fallback.ts, probes OpenRouter, Groq, Google Gemini, Cloudflare Workers AI and keyless Pollinations, prints READY, OFF (key missing), FAILED or KEYLESS with its last PT read time as a table or JSON, and never prints a key value. Read-only; exits 1 only when a provider is FAILED."
+    },
+    {
+      "path": "scripts/model-fallback-check.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Offline model fallback check (npm run check:model-fallback, in npm run verify): fake env and stub fetch scenarios prove the fixed order, exact env names, endpoints, OFF on a missing key, one backoff then next provider on 429/5xx with no retry, loud failure logs with provider, model, status and PT time, Pollinations KEYLESS and small-text-only with tools and a loud 404, status rows and table, and the call and status predicates failing on a swallowed error or a missing key reported READY; static scans cover the pure module, package scripts, verify chain, Cloud Brain wiring, .env.example and docs."
+    },
+    {
+      "path": "tests/model-fallback.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Free model fallback router tests: five providers in fixed order, OpenAI-compatible endpoints and Bearer headers, exact env names with wrong spellings ignored, OFF on a missing key, 429/5xx backoff once then next with loud PT logs, 401 without backoff, thrown fetch and empty reply FAILED, OpenRouter show :free rule, Pollinations KEYLESS small-text-only with tools and loud 404, status rows and table, swallowed-error and missing-key READY predicates, and Cloud Brain wiring.",
+      "pins": [
+        "src/model-fallback.ts",
+        "cloud-brain/src/gemini.ts"
+      ]
+    },
+    {
+      "path": "docs/audit/m327-model-fallback-2026-12-24.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "m327 audit record: the one model client, fixed fallback order, exact env names, status table with PT times, Pollinations keyless limits and live reads at 2026-12-23 02:17 PM PST, red then green proofs, checks and limits."
     }
   ]
 }

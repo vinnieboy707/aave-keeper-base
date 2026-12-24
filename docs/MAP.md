@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 234 |
-| Exported functions | 880 |
-| Calls mapped | 4028 |
-| Tested by a call | 879 |
+| Modules | 237 |
+| Exported functions | 895 |
+| Calls mapped | 4114 |
+| Tested by a call | 894 |
 | Untested | 1 |
 
 ## What the map records
@@ -1157,6 +1157,26 @@
   currentBps?: bigint;
 }` | string[] (partial) | none | `BigInt`, `getAddress`, `isAddress`, `push`, `toLowerCase`, `trim` | yes |
 | `floorReadbackRefusal` | 121 | `input: { readBps: bigint; expectedBps?: bigint }` | string \| undefined (partial) | none | `BigInt` | yes |
+
+## `src/model-fallback.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `readModelEnv` | 239 | `env: object | null | undefined`, `name: ModelEnvName` | string \| undefined (partial) | none | `trim` | yes |
+| `scrubModelValues` | 252 | `text: string`, `env: object | null | undefined` | string (partial) | none | `String`, `filter`, `join`, `map`, `readModelEnv`, `replace`, `sort`, `split` | yes |
+| `modelForProvider` | 266 | `id: ModelProviderId`, `requested: string` (optional) | string (partial) | none | `String`, `find`, `trim` | yes |
+| `openRouterModelAllowed` | 274 | `model: string` | boolean (partial) | none | `endsWith` | yes |
+| `missingModelEnvNames` | 279 | `id: ModelProviderId`, `env: object | null | undefined` | ModelEnvName[] (partial) | none | `String`, `filter`, `find`, `readModelEnv` | yes |
+| `modelEndpointFor` | 289 | `id: ModelProviderId`, `env: object | null | undefined` | string (partial) | none | `encodeURIComponent`, `readModelEnv` | yes |
+| `parseModelReply` | 299 | `body: unknown` | string \| undefined (partial) | none | `isArray`, `recordOf`, `trim` | yes |
+| `formatModelFailureLine` | 353 | `attempt: ModelAttempt`, `env: object | null | undefined` | string (partial) | none | `scrubModelValues` | yes |
+| `callModel` | 564 | `env: object | null | undefined`, `request: ModelRequest`, `deps: ModelCallDeps` (optional) | Promise<ModelCallResult> · keys: `atPt`, `atUtc`, `attempts`, `model`, `ok`, `provider`, `text` | none | `callProvider`, `error`, `failAttempt`, `formatPtTime`, `keysFor`, `missingModelEnvNames`, `modelForProvider`, `now`, `offAttempt`, `openRouterModelAllowed`, `push`, `skippedKeylessAttempt`, `toISOString` | yes |
+| `probeModelProvider` | 635 | `id: ModelProviderId`, `env: object | null | undefined`, `deps: ModelCallDeps` (optional) | Promise<ModelProviderRow> (partial) | none | `String`, `callProvider`, `error`, `find`, `formatPtTime`, `keysFor`, `missingModelEnvNames`, `missingWords`, `now`, `rowAt`, `toISOString` | yes |
+| `collectModelStatuses` | 710 | `env: object | null | undefined`, `deps: ModelCallDeps` (optional) | Promise<ModelProviderRow[]> (partial) | none | `probeModelProvider`, `push` | yes |
+| `modelProviderSummary` | 719 | `rows: readonly ModelProviderRow[]` | ModelProviderSummary · keys: `failed`, `keyless`, `off`, `ready`, `total` | none | `filter` | yes |
+| `formatModelStatusTable` | 737 | `rows: readonly ModelProviderRow[]`, `options: { env?: object | null; now?: Date }` (optional) | string (partial) | none | `formatPtTime`, `join`, `map`, `modelProviderSummary`, `scrubModelValues`, `tableCell` | yes |
+| `modelProviderViolations` | 791 | `rows: readonly ModelProviderRow[]`, `options: { env?: object | null; output?: string }` (optional) | string[] (partial) | none | `String`, `get`, `has`, `includes`, `isPtTime`, `join`, `map`, `missingModelEnvNames`, `push`, `readModelEnv`, `rowKeyValuesLeaked`, `set`, `some`, `stringify`, `trim` | yes |
+| `modelCallViolations` | 914 | `result: ModelCallResult`, `options: { env?: object | null; logs?: readonly string[]; output?: string }` (optional) | string[] (partial) | none | `String`, `add`, `find`, `has`, `includes`, `indexOf`, `isPtTime`, `join`, `max`, `push`, `readModelEnv`, `some`, `stringify`, `test`, `trim` | yes |
 
 ## `src/money-journey.ts`
 

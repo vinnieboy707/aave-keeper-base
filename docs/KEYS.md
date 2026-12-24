@@ -91,7 +91,10 @@ Values live in project secrets or Worker secrets, never in a file or a chat.
 | `SUPABASE_SERVICE_KEY` | Worker secret alias | Shared memory |
 | `SUPABASE_KEY` | Worker secret alias | Shared memory |
 | `SUPABASE_KEEPER_SCHEMA` | Project secret | Root keeper schema |
-| `OPENROUTER_API_KEY` | Worker secret (optional upload) | Cloud Brain model fallback writer (tried first) and `/api/model/fallback`; live-tested working 2026-12-23 2:23 PM PT |
+| `OPENROUTER_API_KEY` | Worker secret (optional upload) | Cloud Brain model fallback writer (tried first in `src/model-fallback.ts`) and `/api/model/fallback`; live-tested working 2026-12-23 2:23 PM PT |
+| `GROQ_API_KEY` | Worker secret (set on the host) | Free model fallback router `src/model-fallback.ts`, second after OpenRouter, over `https://api.groq.com/openai/v1`; a missing key marks Groq OFF |
+| `GEMINI_API_KEY` | Worker secret | Free model fallback router `src/model-fallback.ts`, third after Groq, over the OpenAI-compatible `https://generativelanguage.googleapis.com/v1beta/openai/` endpoint; also required by the unchanged Cloud Brain deploy gate |
+| `CLOUDFLARE_ACCOUNT_ID` | Project secret (exact name for the model router) | Cloudflare Workers AI account id in `src/model-fallback.ts`, fourth provider; the Cloud Brain deploy checklist keeps its canonical spelling `CLOUDFLARE_ACC_ID` |
 | `COINMARKETCAP_API_KEY` | Worker secret (optional upload) | ETH/USD route `/api/price/coinmarketcap`; keeper ETH price, swap cost gas USD and arbitrage net; live-tested working 2026-12-23 2:23 PM PT |
 | `CRYPTOCOMPARE_API_KEY` | Worker secret (optional upload) | ETH/USD route `/api/price/cryptocompare` through the CoinDesk Data API (canon X01-4, X02-2; key in `x-api-key`, canon X02-4); the old Min API is deprecated since November 2023 and never called; live-tested working 2026-12-23 2:23 PM PT |
 
@@ -102,6 +105,22 @@ CoinGecko, 1inch, The Graph and Messari. `npm run api:routes` prints the route
 table with READY, OFF or FAILED and the last PT read time; it never prints a key
 value. `npm run check:api-routes` fails when a dead API is READY or a key value
 is printed. The separate `ETHERSCAN_API_KEY` in project Secrets is not changed.
+
+The free model fallback router (`src/model-fallback.ts`) reads `OPENROUTER_API_KEY`,
+`GROQ_API_KEY`, `GEMINI_API_KEY`, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
+only from env by exact name and never prints a value. The fixed fallback order is
+OpenRouter, Groq, Google Gemini, Cloudflare Workers AI, then the keyless
+Pollinations Classic API (`https://text.pollinations.ai/openai`, no key, only the
+anonymous model `openai-fast` / Nemotron 3.5 Lightning). A missing key marks that
+provider OFF with its env name. A 429 or 5xx backs off once and moves to the next
+provider; no provider is retried. Every failure is logged loudly with provider,
+model, status and PT time. Pollinations is marked KEYLESS and is a weak last
+resort for small text tasks only, never for code edits or money decisions; its
+HTTP 404 for any other model name is logged like any other failure. Live reads at
+2026-12-23 02:17 PM PST: `GET https://text.pollinations.ai/models` returned the
+one anonymous model, `POST` model `openai` returned HTTP 200 and the answer ok,
+and `POST` model `openai-large` returned HTTP 404. `npm run model:status` prints
+the table and `npm run check:model-fallback` runs offline.
 
 The full Cloudflare map, routes and deploy commands are in
 [CLOUDFLARE.md](CLOUDFLARE.md).
