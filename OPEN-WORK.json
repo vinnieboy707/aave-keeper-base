@@ -4336,6 +4336,28 @@
         "at": "2026-12-24T01:29:43Z",
         "expires": "2026-12-24T05:29:43Z"
       }
+    },
+    {
+      "id": "m333-audit-review-and-money-plan",
+      "title": "m333: audit review and money plan",
+      "state": "open",
+      "opened": "2026-12-24T00:32:03Z",
+      "next": "Read latest audits, canon and live reads, then write docs/plan/money-plan-2026-12-23.md and its sourced-blocker check",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-24T00:32:55Z",
+          "note": "freebuff: Claimed m333 audit review and money plan"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-24T00:32:55Z",
+        "expires": "2026-12-24T04:32:55Z"
+      }
     }
   ]
 }
