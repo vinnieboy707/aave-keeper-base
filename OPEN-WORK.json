@@ -4294,21 +4294,25 @@
       "title": "m336 whole-repo process order audit and four-chain end-to-end order check",
       "state": "open",
       "opened": "2026-12-24T00:46:09Z",
-      "next": "Audit six process areas and four chains, write the report and order check",
+      "next": "Chenzo: define the 110 queue target; choose Arbitrum RPC and log fallback and candidate addresses; decide universal deploy floor 1 vs 10 bps and gate call; remove owner key from cast command line; Base-only Aave pool constant",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-24T00:47:01Z",
           "note": "freebuff: claimed m336 whole-repo process order audit"
+        },
+        {
+          "at": "2026-12-24T01:10:24Z",
+          "note": "freebuff: Audited whole-repo process order (deploy path, 40 readiness checks and 100/100 ladder, npm scripts and CI, keeper startup, SQL files, module imports, four chains end to end); fixed three readiness failure branches to keep the 40 row names; added scripts/process-order-check.mjs and tests/process-order.test.ts wired as check:process-order; wrote docs/audit/process-order-2026-12-23.md"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-24T00:47:01Z",
-        "expires": "2026-12-24T04:47:01Z"
+        "at": "2026-12-24T01:10:24Z",
+        "expires": "2026-12-24T05:10:24Z"
       }
     }
   ]

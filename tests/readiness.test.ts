@@ -4,12 +4,15 @@ import { test } from 'node:test';
 import {
   APPROVED_LIMITS,
   LIQUIDATOR_ERRORS,
+  artifactReadFailureRows,
   capCeilings,
   classifyLiquidateRevert,
   contractReadFailureRows,
   errorSelector,
   keeperFundedRow,
   payoutEventRow,
+  policyCapsFailureRows,
+  policyLoadFailureRows,
   wiringMismatches,
 } from '../src/readiness.js';
 
@@ -156,6 +159,36 @@ test('preflight uses the payout event and contract read failure rows', () => {
     false,
     'preflight must not drop three role rows on a read failure',
   );
+});
+
+test('a failed artifact read reports the three artifact rows, not one', () => {
+  const rows = artifactReadFailureRows('ENOENT');
+  assert.deepEqual(rows.map((row) => row.name), ['contract artifact', 'payout event in ABI', 'keeper ABI matches the compiled artifact']);
+  assert.ok(rows.every((row) => !row.ok && row.detail.includes('ENOENT')), 'every row must fail and carry the read error');
+});
+
+test('a failed policy load reports policy loads and the five policy limit rows', () => {
+  const rows = policyLoadFailureRows('bad JSON');
+  assert.deepEqual(rows.map((row) => row.name), [
+    'policy loads',
+    'payout verification required',
+    'tip share is inside its cap',
+    'flash funding required',
+    'bonus floor set',
+    'gas ceiling set',
+  ]);
+  assert.ok(rows.every((row) => !row.ok && row.detail.includes('bad JSON')), 'every row must fail and carry the read error');
+});
+
+test('a failed policy cap read reports the four approved-limit row names', () => {
+  const rows = policyCapsFailureRows('unreadable');
+  assert.deepEqual(
+    rows.map((row) => row.name),
+    capCeilings({ ...APPROVED_LIMITS }).map((row) => row.label),
+    'the failure rows must use the same names as the four approved-limit rows',
+  );
+  assert.equal(rows.length, 4);
+  assert.ok(rows.every((row) => !row.ok && row.detail.includes('unreadable')));
 });
 
 test('preflight takes the keeper funded row from the pure rule', () => {

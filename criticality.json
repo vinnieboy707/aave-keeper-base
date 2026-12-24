@@ -430,10 +430,10 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,558 tests in 228 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,567 tests in 229 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2558,
-        "unit_files": 228
+        "unit_tests": 2567,
+        "unit_files": 229
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -5431,6 +5431,24 @@
       "tier": 4,
       "kind": "doc",
       "role": "Every FAILED page, reason, substitute or rendered read, probe failures and ingestion limits."
+    },
+    {
+      "path": "scripts/process-order-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Process order gate: fails when a dependency is scheduled before the step it needs across package.json chains, the deploy workflow and script, the 40 readiness rows and their failure-row helpers, keeper startup, SQL files, four chain configs and runtime import cycles; supports --root for the red proof."
+    },
+    {
+      "path": "tests/process-order.test.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Process order tests: green run, red on swapped verify order, red on deploy gate after dry-run, red on a shrunk artifact failure branch and red on an introduced runtime import cycle."
+    },
+    {
+      "path": "docs/audit/process-order-2026-12-23.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "m336 whole-repo process order audit: real run order found for the deploy path, 40 readiness checks and 100/100 ladder, npm scripts and CI, keeper startup, SQL files, module imports and all four chains end to end; misorders fixed with file and line, OPEN items and the red/green proof of check:process-order."
     }
   ]
 }

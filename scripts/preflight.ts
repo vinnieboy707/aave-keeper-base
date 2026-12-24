@@ -38,7 +38,10 @@ import {
   contractNotPausedRow,
   contractOperatorRow,
   contractOwnerRow,
+  artifactReadFailureRows,
   contractReadFailureRows,
+  policyCapsFailureRows,
+  policyLoadFailureRows,
   contractWiringRow,
   dryRunRow,
   enforceCriticalReadiness,
@@ -178,8 +181,7 @@ async function main(): Promise<void> {
     check(loadsRow.name, loadsRow.ok, loadsRow.detail);
     for (const row of policyLimitRows(policy)) check(row.name, row.ok, row.detail);
   } catch (err) {
-    const row = policyLoadsRow({ error: err instanceof Error ? err.message : String(err) });
-    check(row.name, row.ok, row.detail);
+    for (const row of policyLoadFailureRows(err instanceof Error ? err.message : String(err))) check(row.name, row.ok, row.detail);
   }
 
   try {
@@ -264,7 +266,7 @@ async function main(): Promise<void> {
     const abiRow = keeperAbiRow(drift, abi.filter((item) => item.type === 'function').length);
     check(abiRow.name, abiRow.ok, abiRow.detail);
   } catch (err) {
-    check('contract artifact', false, `run npm run compile:contract first: ${err instanceof Error ? err.message : String(err)}`);
+    for (const row of artifactReadFailureRows(err instanceof Error ? err.message : String(err))) check(row.name, row.ok, row.detail);
   }
 
   // --- Chain --------------------------------------------------------------------
@@ -446,7 +448,7 @@ async function main(): Promise<void> {
       check(ceiling.label, ceiling.ok, `${ceiling.key} ${ceiling.detail}`);
     }
   } catch (err) {
-    check('policy caps inside the approved limits', false, err instanceof Error ? err.message : String(err));
+    for (const row of policyCapsFailureRows(err instanceof Error ? err.message : String(err))) check(row.name, row.ok, row.detail);
   }
 
   if (readinessContract === undefined) {

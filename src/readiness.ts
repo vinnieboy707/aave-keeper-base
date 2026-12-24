@@ -547,6 +547,54 @@ export function policyLimitRows(policy: PolicyLimitInput): PreflightRow[] {
   ];
 }
 
+/**
+ * The three artifact rows that depend on the compiled ABI and bytecode. A
+ * failed read reports all three as FAIL, so a missing or unreadable artifact
+ * cannot quietly shrink the 40-check list.
+ */
+export function artifactReadFailureRows(message: string): PreflightRow[] {
+  const reason = message.trim() === '' ? 'no error message' : message.trim();
+  return ['contract artifact', 'payout event in ABI', 'keeper ABI matches the compiled artifact'].map((name) => ({
+    name,
+    ok: false,
+    detail: `run npm run compile:contract first: ${reason} — this check cannot pass`,
+  }));
+}
+
+/**
+ * The six policy rows: `policy loads` and the five policy limit rows. A load
+ * failure reports all six as FAIL instead of one row, so the readiness list
+ * keeps its 40 named checks on the failure path too.
+ */
+export function policyLoadFailureRows(message: string): PreflightRow[] {
+  const reason = message.trim() === '' ? 'no error message' : message.trim();
+  const names = [
+    'payout verification required',
+    'tip share is inside its cap',
+    'flash funding required',
+    'bonus floor set',
+    'gas ceiling set',
+  ];
+  return [
+    policyLoadsRow({ error: reason }),
+    ...names.map((name) => ({ name, ok: false, detail: `the policy did not load: ${reason} — this check cannot pass` })),
+  ];
+}
+
+/**
+ * The four approved-limit rows (per-trade, daily, gas price, tip). A failed
+ * policy read reports these four names as FAIL, never a fifth row name that is
+ * not in the 40-check list.
+ */
+export function policyCapsFailureRows(message: string): PreflightRow[] {
+  const reason = message.trim() === '' ? 'no error message' : message.trim();
+  return (Object.keys(APPROVED_LIMITS) as LimitKey[]).map((key) => ({
+    name: LABELS[key],
+    ok: false,
+    detail: `the policy caps could not be checked: ${reason} — this check cannot pass`,
+  }));
+}
+
 /** The `alert configuration` row: zero channels fails and a load error fails. */
 export function alertConfigurationRow(input: { channels?: number; error?: string }): PreflightRow {
   const name = 'alert configuration';

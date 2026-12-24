@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-23 - whole-repo process order audit and four-chain order gate (m336, spec version 38)
+
+spec-version: 38
+spec-sha256: 787ad72accfbc7b9e96411672221adb92e67ab3de678f684b79554a41f798b82
+
+- **What changed.** Added `scripts/process-order-check.mjs` (`npm run check:process-order`, last step of `npm run verify`), `tests/process-order.test.ts` and `docs/audit/process-order-2026-12-23.md`. Audited the real run order of the deploy path, the 40 readiness checks and the 100/100 ladder, npm scripts and CI, keeper startup, SQL files, module imports and all four chains (Ethereum mainnet, Base, Arbitrum One, Solana) end to end. Fixed three readiness failure branches that dropped or renamed rows: `scripts/preflight.ts` now prints all three artifact rows, six policy rows and the four approved-limit row names through `artifactReadFailureRows`, `policyLoadFailureRows` and `policyCapsFailureRows` (`src/readiness.ts`), so every failure path keeps the 40 check names. No contract, key, money-path or deploy-gate file changed.
+- **Guard and proof.** Red then green with exit codes: in scratch copies, swapped `compile:contract` and `check:contracts` in `package.json` -> `node scripts/process-order-check.mjs --root <scratch>` exit 1 at 2026-12-23 16:55:25 PST (`FAILED: package.json: verify runs "npm run check:contracts" before "npm run compile:contract" that it depends on`); moved the deploy gate after the dry-run deploy in `deploy.yml` -> exit 1 at 16:55:34 PST (`dry-run deploy (signs nothing)` line 84 scheduled before `five-agent deploy gate` line 97); replaced the `artifactReadFailureRows` loop in `scripts/preflight.ts` -> exit 1 at 16:55:34 PST; restored tree -> exit 0 at 16:55:35 PST (`process order OK: ... 227 TypeScript modules, 0 import cycles`). `tests/process-order.test.ts`: 5 pass, 0 fail.
+- **Checks and limits.** `npm test` exit 0 during `npm run verify` (2,567 tests, 2,567 pass, 0 fail, 0 skipped, 149 s); `npm run verify` exit 0 at 2026-12-24 01:04:41Z to 2026-12-23 17:09:07 PST; `npm run check:stats` exit 0 (5 rules, 0 failed; unit 2,567 tests in 229 files); `npm run check:docs` exit 0 (112 documents); `npm run lint` exit 0; `npm run check:loops` exit 0; `npm run integrity` exit 0. OPEN: no queue target of 110 exists in the repo; Arbitrum RPC and log fallback and no keeper contract; universal deploy `MIN_PROFIT_BPS = 1n` and no deploy gate call; `scripts/universal-owner-setup.mjs` passes the owner key on the `cast` command line; Base-only Aave pool constant in `src/loan-source.ts`; standalone `npm run deploy:contract` expects a built artifact. All details in `docs/audit/process-order-2026-12-23.md`.
+
 ## 2026-12-23 - money-route documentation canon and coverage check (m332, spec version 38)
 
 spec-version: 38

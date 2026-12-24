@@ -26375,8 +26375,8 @@
     },
     {
       "path": "src/readiness.ts",
-      "sha256": "aa71e38d879b083fc1bc5281381854735ffccf1c9daaaaf8e33fe160b539952f",
-      "lines": 922,
+      "sha256": "b2431288d6949df8d8d2eb0b8428aa57f3390691da631123870430de3a539cc7",
+      "lines": 970,
       "imports": [
         {
           "local": "formatEther",
@@ -26928,8 +26928,94 @@
         },
         {
           "module": "src/readiness.ts",
+          "name": "artifactReadFailureRows",
+          "line": 555,
+          "params": [
+            {
+              "name": "message",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "map",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "policyLoadFailureRows",
+          "line": 569,
+          "params": [
+            {
+              "name": "message",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "map",
+            "policyLoadsRow",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "policyCapsFailureRows",
+          "line": 589,
+          "params": [
+            {
+              "name": "message",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "keys",
+            "map",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
           "name": "alertConfigurationRow",
-          "line": 551,
+          "line": 599,
           "params": [
             {
               "name": "input",
@@ -26958,7 +27044,7 @@
         {
           "module": "src/readiness.ts",
           "name": "sanctionsListRow",
-          "line": 563,
+          "line": 611,
           "params": [
             {
               "name": "input",
@@ -26987,7 +27073,7 @@
         {
           "module": "src/readiness.ts",
           "name": "policyStateRow",
-          "line": 577,
+          "line": 625,
           "params": [
             {
               "name": "halted",
@@ -27021,7 +27107,7 @@
         {
           "module": "src/readiness.ts",
           "name": "killSwitchRow",
-          "line": 586,
+          "line": 634,
           "params": [
             {
               "name": "engaged",
@@ -27050,7 +27136,7 @@
         {
           "module": "src/readiness.ts",
           "name": "secretFilePermissionsRow",
-          "line": 595,
+          "line": 643,
           "params": [
             {
               "name": "insecure",
@@ -27083,7 +27169,7 @@
         {
           "module": "src/readiness.ts",
           "name": "auditChainRow",
-          "line": 618,
+          "line": 666,
           "params": [
             {
               "name": "input",
@@ -27114,7 +27200,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractArtifactRow",
-          "line": 642,
+          "line": 690,
           "params": [
             {
               "name": "bytecode",
@@ -27143,7 +27229,7 @@
         {
           "module": "src/readiness.ts",
           "name": "keeperAbiRow",
-          "line": 651,
+          "line": 699,
           "params": [
             {
               "name": "drift",
@@ -27180,7 +27266,7 @@
         {
           "module": "src/readiness.ts",
           "name": "signerKeyRow",
-          "line": 663,
+          "line": 711,
           "params": [
             {
               "name": "input",
@@ -27209,7 +27295,7 @@
         {
           "module": "src/readiness.ts",
           "name": "flashLiquidatorRow",
-          "line": 686,
+          "line": 734,
           "params": [
             {
               "name": "address",
@@ -27246,7 +27332,7 @@
         {
           "module": "src/readiness.ts",
           "name": "rolesConfiguredRow",
-          "line": 712,
+          "line": 760,
           "params": [
             {
               "name": "input",
@@ -27277,7 +27363,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractNotPausedRow",
-          "line": 737,
+          "line": 785,
           "params": [
             {
               "name": "paused",
@@ -27306,7 +27392,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractOwnerRow",
-          "line": 746,
+          "line": 794,
           "params": [
             {
               "name": "owner",
@@ -27342,7 +27428,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractOperatorRow",
-          "line": 762,
+          "line": 810,
           "params": [
             {
               "name": "operator",
@@ -27378,7 +27464,7 @@
         {
           "module": "src/readiness.ts",
           "name": "signerIsOperatorRow",
-          "line": 776,
+          "line": 824,
           "params": [
             {
               "name": "signer",
@@ -27414,7 +27500,7 @@
         {
           "module": "src/readiness.ts",
           "name": "keeperAuthorisedRow",
-          "line": 790,
+          "line": 838,
           "params": [
             {
               "name": "signer",
@@ -27455,7 +27541,7 @@
         {
           "module": "src/readiness.ts",
           "name": "ownerSeparatedRow",
-          "line": 811,
+          "line": 859,
           "params": [
             {
               "name": "signer",
@@ -27491,7 +27577,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractCodePresentRow",
-          "line": 825,
+          "line": 873,
           "params": [
             {
               "name": "code",
@@ -27533,7 +27619,7 @@
         {
           "module": "src/readiness.ts",
           "name": "constructorValuesRow",
-          "line": 842,
+          "line": 890,
           "params": [
             {
               "name": "values",
@@ -27570,7 +27656,7 @@
         {
           "module": "src/readiness.ts",
           "name": "ownerCanPayRow",
-          "line": 852,
+          "line": 900,
           "params": [
             {
               "name": "owner",
@@ -27611,7 +27697,7 @@
         {
           "module": "src/readiness.ts",
           "name": "operatorCanPayRow",
-          "line": 864,
+          "line": 912,
           "params": [
             {
               "name": "operator",
@@ -27647,7 +27733,7 @@
         {
           "module": "src/readiness.ts",
           "name": "coldDeployKeyRow",
-          "line": 873,
+          "line": 921,
           "params": [
             {
               "name": "deployed",
@@ -27683,7 +27769,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractWiringRow",
-          "line": 879,
+          "line": 927,
           "params": [
             {
               "name": "input",
@@ -27714,7 +27800,7 @@
         {
           "module": "src/readiness.ts",
           "name": "dryRunRow",
-          "line": 898,
+          "line": 946,
           "params": [
             {
               "name": "dryRun",
@@ -27743,7 +27829,7 @@
         {
           "module": "src/readiness.ts",
           "name": "gasLimitRow",
-          "line": 915,
+          "line": 963,
           "params": [
             {
               "name": "gasLimit",
@@ -41515,8 +41601,8 @@
     },
     {
       "path": "scripts/preflight.ts",
-      "sha256": "2e565d6cb41612ff28e80628a04187879885303d76b0480bbf277d809c78440d",
-      "lines": 644,
+      "sha256": "750f09d8bce5a591288d2e0b4397c42606b445c201ba72997729dce778260173",
+      "lines": 646,
       "imports": [
         {
           "local": "existsSync",
@@ -41724,8 +41810,23 @@
           "from": "../src/readiness.js"
         },
         {
+          "local": "artifactReadFailureRows",
+          "imported": "artifactReadFailureRows",
+          "from": "../src/readiness.js"
+        },
+        {
           "local": "contractReadFailureRows",
           "imported": "contractReadFailureRows",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "policyCapsFailureRows",
+          "imported": "policyCapsFailureRows",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "policyLoadFailureRows",
+          "imported": "policyLoadFailureRows",
           "from": "../src/readiness.js"
         },
         {
