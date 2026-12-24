@@ -430,10 +430,10 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,643 tests in 238 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,651 tests in 239 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2643,
-        "unit_files": 238
+        "unit_tests": 2651,
+        "unit_files": 239
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -1510,7 +1510,7 @@
       "path": "scripts/strict-check.mjs",
       "tier": 3,
       "kind": "tooling",
-      "role": "Enforces strictness.json against the source inside npm run verify — catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
+      "role": "Enforces strictness.json against the source inside npm run verify \u2014 catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
     },
     {
       "path": "scripts/supabase-sync.ts",
@@ -2135,7 +2135,7 @@
       "tier": 2,
       "kind": "code",
       "role": "Reads every pool reserve balance for an address through getReservesList.",
-      "harm": "A funding report that hides tokens — the INC-001 class of error.",
+      "harm": "A funding report that hides tokens \u2014 the INC-001 class of error.",
       "gaps": "Needs an RPC; only its report side is covered, by the balance CLI test."
     },
     {
@@ -4983,7 +4983,7 @@
       "path": "data/address-provenance.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed m265 address provenance for npm run check:stats. Every one of the 31,742 Ethereum addresses found in docs/, data/, README.md and AGENTS.md maps to [chain_id, kind, code_bytes, what] from a real eth_getCode read at a pinned block on chain 1 (26,684,262), Base (73,661,290) or Arbitrum One (535,594,742), read 2026-12-21 22:52-22:57 PST with the RPC host and method; reads holds chain id, block hash, block time, UTC and California read time, host and method; known_non_wallet holds 15 synthetic/example/non-wallet marks with a reason.",
+      "role": "Committed m265 address provenance for npm run check:stats. Every one of the 31,796 addresses found in docs/, data/, README.md and AGENTS.md maps to [chain_id, kind, code_bytes, what] from a real eth_getCode read at a pinned block on chain 1 (26,684,262), Base (73,661,290) or Arbitrum One (535,594,742), read 2026-12-21 22:52-22:57 PST with the RPC host and method; reads holds chain id, block hash, block time, UTC and California read time, host and method; known_non_wallet holds 15 synthetic/example/non-wallet marks with a reason.",
       "gaps": "One pinned block per chain; eth_getCode proves code presence and length, not verified source; bulk scan addresses are wallet or contract from code presence and tagged from the scan file that names them."
     },
     {
@@ -5686,6 +5686,39 @@
       "pins": [
         "src/arb-priority.ts"
       ]
+    },
+    {
+      "path": "scripts/venue-lender-matrix.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "m346 read-only venue and flash-lender matrix script: paced RPC with m345 fastest host first, contract code, live fee and cap reads for 18 lender families on Ethereum, Base, Arbitrum One and Solana, router/factory/pool code for 20 venues, venue x lender reachability grid, two-venue QuoterV2-style quotes at 1 WETH and $10,000 and Jupiter V1 quotes at 1 SOL and $10,000, writes data/discovery/venue-lender-matrix-2026-12-23.json; signs and sends nothing and prints no key.",
+      "gaps": "Point-in-time read at one block per chain (one slot on Solana); L1 data fee is UNKNOWN and not included; Solana has no flash lender; one base.drpc.org HTTP 429 was backed off and answered by the next host."
+    },
+    {
+      "path": "data/discovery/venue-lender-matrix-2026-12-23.json",
+      "tier": 3,
+      "kind": "data",
+      "role": "m346 committed machine matrix: four chains with pinned block or slot and host, 18 lenders x 4 chains with code, fee and cap evidence or UNKNOWN reasons, 20 venues with router/factory/pool code evidence, complete venue x lender reachability grid with per-cell reasons, 16 measured quote cycles with gross gap, both venue fees, lender fee, network fee, priority fee, net bps and USD, top 3 per chain, failures and host limit hits.",
+      "gaps": "Read-only snapshot at one block per chain; quotes are not fills; failed Ramses getPair lookup and Phoenix no-route are kept FAILED; L1 data fee UNKNOWN."
+    },
+    {
+      "path": "tests/venue-lender-matrix.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the m346 matrix: four chains with pinned state and fastest hosts, all 18 lender families on four chains with code evidence or UNKNOWN reasons, citations matching docs/canon/claims.md and the canon, live fee raw-to-bps arithmetic and cited fee drift checks, every required venue router/factory code and reach evidence, complete grid cells backed by row evidence, quote sizes/venues/arithmetic/top-3 order, read-only rules and the report's three tables per chain, names, URLs, PT times and plain zero-or-negative statement.",
+      "pins": [
+        "data/discovery/venue-lender-matrix-2026-12-23.json",
+        "docs/research/venue-lender-matrix-2026-12-23.md",
+        "data/canon/arbitrage.json",
+        "docs/canon/claims.md"
+      ]
+    },
+    {
+      "path": "docs/research/venue-lender-matrix-2026-12-23.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "m346 venue and flash-lender matrix report: method and bound, per-chain lender, venue and reachability grid tables, measured gaps with leg detail and top 3 per chain, plain zero-or-negative statement, FAILED rows with reason and fix, host pacing and limits, pinned test and provenance.",
+      "gaps": "Point-in-time read; quote outputs move; L1 data fee not included; Ramses pair lookup FAILED and Phoenix no route."
     }
   ]
 }

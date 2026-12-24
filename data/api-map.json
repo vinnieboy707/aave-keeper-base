@@ -16846,6 +16846,7 @@
             "scripts/universal-deploy.ts",
             "scripts/universal-verify.ts",
             "scripts/universe.ts",
+            "scripts/venue-lender-matrix.ts",
             "scripts/verify-chains.ts",
             "scripts/verify-contract.ts",
             "scripts/watch-near-alerts.ts",
@@ -19965,6 +19966,7 @@
             "scripts/gap-watch.ts",
             "scripts/headstart.ts",
             "scripts/reliquidation-focus.ts",
+            "scripts/venue-lender-matrix.ts",
             "src/accuracy.ts",
             "src/arbitrage.ts",
             "src/chain.ts",
@@ -35952,6 +35954,7 @@
             "scripts/make-a-trade.ts",
             "scripts/replay.ts",
             "scripts/time-chain-paths.ts",
+            "scripts/venue-lender-matrix.ts",
             "src/bundle.ts",
             "src/config.ts",
             "src/dashboard.ts",
@@ -42035,8 +42038,8 @@
     },
     {
       "path": "scripts/loops-check.ts",
-      "sha256": "ecfae7c1295984c8c858fc263b4b0fdb36e18ce6548f798a47850cfe55972f78",
-      "lines": 172,
+      "sha256": "22e790d8587d2b36b0307c6baa93153e06438a1e28e5c6a416daa0a956f8971e",
+      "lines": 174,
       "imports": [
         {
           "local": "existsSync",
@@ -46129,6 +46132,54 @@
           "local": "FlashUniverse",
           "imported": "FlashUniverse",
           "from": "../src/flash-universe.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/venue-lender-matrix.ts",
+      "sha256": "368b0562eb134e979b63b1e1c0092c8a7e7a6e8f7e3b6c32ab4e3cd6c818fffc",
+      "lines": 1829,
+      "imports": [
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        },
+        {
+          "local": "decodeFunctionResult",
+          "imported": "decodeFunctionResult",
+          "from": "viem"
+        },
+        {
+          "local": "encodeFunctionData",
+          "imported": "encodeFunctionData",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "Abi",
+          "imported": "Abi",
+          "from": "viem"
         }
       ],
       "functions": []

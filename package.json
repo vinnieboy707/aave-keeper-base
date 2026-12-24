@@ -188,7 +188,8 @@
     "eyes:scan": "tsx scripts/eyes-scan.ts",
     "gap:watch": "tsx scripts/gap-watch.ts",
     "audit:connections": "node scripts/contract-connections-read.mjs",
-    "latency:hosts": "node scripts/host-latency.mjs"
+    "latency:hosts": "node scripts/host-latency.mjs",
+    "discover:venues": "tsx scripts/venue-lender-matrix.ts"
   },
   "dependencies": {
     "pg": "^8.23.1",

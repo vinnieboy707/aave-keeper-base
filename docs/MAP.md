@@ -5,7 +5,7 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 233 |
+| Modules | 234 |
 | Exported functions | 880 |
 | Calls mapped | 4028 |
 | Tested by a call | 879 |

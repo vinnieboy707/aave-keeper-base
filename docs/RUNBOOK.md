@@ -719,6 +719,10 @@ one — the loop only guarantees it is written down where the next session looks
 
 `npm run latency:hosts` runs the read-only m345 sweep: every RPC host and API provider the repo lists or calls, a chain check then 10 timed calls per host paced under the host limit, TTFB and RTT median and p95, OK or FAILED with reason and fix, PT read time. It prints no key, sends no transaction and publishes no alert, and writes `state/latency.json` plus the committed copy `data/host-latency-2026-12-23.json`. The ranked table, chosen read order per chain and cost notes are in [docs/research/latency-2026-12-23.md](research/latency-2026-12-23.md); `tests/latency-rank.test.ts` fails if the fastest healthy host is not first, if failover is skipped, or if an all-host failure is reported as success or zero.
 
+## Venue and lender matrix
+
+`npm run discover:venues` runs the read-only m346 venue and flash-lender matrix: at one pinned block per EVM chain (and one Solana slot) it reads contract code and live fees or caps for all 18 flash-lender families, reads router, factory and pool code for every venue on Ethereum, Base, Arbitrum One and Solana, builds the venue x lender reachability grid, and quotes two venues per top pair at 1 WETH (1 SOL on Solana) and $10,000. It uses the fastest healthy host per chain from m345, paces every host, backs off on the first limit answer, prints no key, signs and sends nothing, and writes `data/discovery/venue-lender-matrix-2026-12-23.json`. The three tables per chain, the measured gaps with gross gap bps, both venue fees, lender fee, network fee, priority fee, net bps and dollars, and the FAILED rows with reason and fix are in [docs/research/venue-lender-matrix-2026-12-23.md](research/venue-lender-matrix-2026-12-23.md); `tests/venue-lender-matrix.test.ts` fails if a chain, lender or venue loses its evidence or if a fee drifts from its cited source.
+
 ## npm script names
 
 The docs gate requires every `package.json` script name to appear in this runbook:
@@ -727,7 +731,7 @@ The docs gate requires every `package.json` script name to appear in this runboo
 `check:config`, `check:constants`, `check:contract-address`, `check:contracts`,
 `check:commands`, `check:controls`, `check:docs`, `check:error-ladders`, `check:fleet`, `check:index`, `check:liquidation`, `check:rule-tests`, `check:secrets`, `check:status`,
 `check:spec`, `check:stats`, `check:strict`, `check:workflows`, `competition:mainnet`, `compile:contract`,
-`controls:sync`, `criticality:sync`, `device:report`, `docs:gen`, `env:init`, `executor`, `feed`,
+`controls:sync`, `criticality:sync`, `device:report`, `discover:venues`, `docs:gen`, `env:init`, `executor`, `feed`,
 `fork:mainnet`, `guide`, `headstart:go`, `integrity:sync`, `keeper:alive`, `keeper:command`, `layout:sync`,
 `latency:hosts`, `ledger:open`, `ledger:verify`, `lint`, `make:trade`, `measure:base-venues`, `policy:check`, `pools`, `pretest`,
 `reconcile`, `replay`, `repair`, `rescue:tokens`, `rpc:check`, `sanctions:refresh`, `scout:mainnet`, `deploy:gate`, `deploy:contract`,

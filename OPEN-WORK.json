@@ -3593,6 +3593,24 @@
       "proof": "data/host-latency-2026-12-23.json 59 probes complete true; secret scan 0 hits; docs/CHANGELOG.md entry with spec 38 sha 02ae187; no deploy, no tx, no key change, no purchase"
     },
     {
+      "id": "m346-venue-and-flash-lender-matrix-on-four-chain",
+      "title": "m346 venue and flash-lender matrix on four chains with measured gaps",
+      "state": "done",
+      "opened": "2026-12-24T12:08:24Z",
+      "next": "Review docs/research/venue-lender-matrix-2026-12-23.md and decide whether to add arbitrage entry points on Base and Arbitrum",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-24T12:29:00Z",
+          "note": "freebuff: Built the m346 read-only venue and flash-lender matrix script, JSON data, report and 8-test pinning test for Ethereum, Base, Arbitrum One and Solana, with 20 venues, all 18 lender families, reachability grid and 16 measured quote cycles; updated provenance, stats, criticality, strictness, RUNBOOK, INDEX, CHANGELOG and gate lists."
+        }
+      ],
+      "estimateMin": 60,
+      "closed": "2026-12-24T12:29:00Z",
+      "proof": "data/discovery/venue-lender-matrix-2026-12-23.json complete; 16/16 cycles OK; failures Ramses getPair and Phoenix no route kept FAILED; host limit base.drpc.org 429 backed off; no deploy/send/key"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

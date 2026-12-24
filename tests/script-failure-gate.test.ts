@@ -169,6 +169,7 @@ const SKIPPED: Readonly<Record<string, string>> = {
   'universe.ts': 'needs network RPC reads',
   'verify-chains.ts': 'needs network RPC reads',
   'verify-contract.ts': 'needs network contract verification',
+  'venue-lender-matrix.ts': 'needs network RPC and Jupiter reads; writes data/discovery/venue-lender-matrix-2026-12-23.json',
   'watch-near-alerts.ts': 'needs network RPC reads and sends alerts',
   'watch-near.mjs': 'needs network RPC reads and writes output',
   'watch.ts': 'live websocket watch (long-running)',
