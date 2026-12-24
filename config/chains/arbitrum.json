@@ -86,7 +86,7 @@
         "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
         "codeBytes": 2400,
         "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z",
-        "note": "src/chains.ts:198 (pool)"
+        "note": "src/chains.ts:199 (pool)"
       },
       {
         "id": 2,
@@ -95,7 +95,7 @@
         "address": "0xBA12222222228d8Ba445958a75a0704d566BF2C8",
         "codeBytes": 24512,
         "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z",
-        "note": "src/chains.ts:202 (balancerVault)"
+        "note": "src/chains.ts:203 (balancerVault)"
       },
       {
         "id": 3,
@@ -113,7 +113,7 @@
         "address": "0xC6962004f452bE9203591991D15f6b388e09E8D0",
         "codeBytes": 22142,
         "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z",
-        "note": "factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 per src/chains.ts:206 (swapFactory); getPool(WETH,USDC,500) read below"
+        "note": "factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 per src/chains.ts:207 (swapFactory); getPool(WETH,USDC,500) read below"
       },
       {
         "id": 5,
@@ -185,7 +185,7 @@
         "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
         "codeBytes": 2400,
         "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z",
-        "note": "src/chains.ts:198 (pool)"
+        "note": "src/chains.ts:199 (pool)"
       },
       {
         "id": 13,

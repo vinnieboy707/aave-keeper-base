@@ -3575,6 +3575,24 @@
       "proof": "Red then green exit codes proven and recorded in CHANGELOG; write-path/arb-priority/execute/contract/connections focused 64/64 pass; lint, npm test, verify, check:stats, check:docs, check:spec all exit 0"
     },
     {
+      "id": "m345-host-latency-sweep-ranked-rpc-api-table-and",
+      "title": "m345 host latency sweep, ranked RPC/API table and fastest-first read order",
+      "state": "done",
+      "opened": "2026-12-24T10:52:04Z",
+      "next": "Review docs/research/latency-2026-12-23.md and decide whether to buy a paid Arbitrum host for 480/min; nothing was bought.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-24T11:09:13Z",
+          "note": "freebuff: Measured all 59 RPC hosts and API providers read-only (10 timed calls each, TTFB/RTT p50/p95, 35 OK, 24 FAILED with reason and fix, PT read times, no key printed); added data/host-latency-2026-12-23.json, docs/research/latency-2026-12-23.md with ranked table, chosen order per chain and next-paid-tier cost notes; set fastest healthy read order on Base (dRPC, Tenderly, publicnode, Tatum, Daybreak, Blockmachine; Blockreq removed after 429), Ethereum (dRPC, Flashbots, Tenderly, publicnode, Blocktailor; derived wss://eth.drpc.org), Arbitrum (arb1, both publicnode hosts) and the phone path (dRPC, Flashbots); added HOST_RATE_LIMITS rows; write paths and minProfitBps unchanged; added tests/latency-rank.test.ts (5) with red proofs and updated pins, config/chains/arbitrum.json citations, strictness.json, criticality.json and stats."
+        }
+      ],
+      "estimateMin": 45,
+      "closed": "2026-12-24T11:09:13Z",
+      "proof": "data/host-latency-2026-12-23.json 59 probes complete true; secret scan 0 hits; docs/CHANGELOG.md entry with spec 38 sha 02ae187; no deploy, no tx, no key change, no purchase"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

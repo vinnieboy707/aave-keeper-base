@@ -173,20 +173,22 @@ export interface Config {
 /**
  * The only default that is not in `src/chains.ts`: the Base endpoint list.
  *
- * Ordered by measured sweeps, fastest first, keeping only the hosts that
- * answered both `eth_chainId` and a real `eth_getLogs` over the Aave Pool. The
- * 14 Dec 2026 sweep measured dRPC 133 ms, Tatum 145 ms, Tenderly 177 ms and
- * publicnode 187 ms; those four keep their measured relative order. The
- * 18 Dec 2026 rpc-health rerun measured blockmachine 114 ms, blockreq 149 ms
- * and daybreak 226 ms, placed by that order. Failover needs endpoints that can
- * do logs — borrower discovery is a log scan — so a reads-only host (listed in
- * `READS_ONLY_RPC`) is never in this list. A keyed `BASE_RPC_URL` still wins
- * over every default here. Every address default comes from the chain entry,
- * so there is one table of addresses and not two.
+ * Ordered by the m345 host-latency sweep on 23 Dec 2026, fastest healthy first
+ * (median round trip over 10 timed `eth_blockNumber` calls from the Freebuff
+ * cloud runner; full table in docs/research/latency-2026-12-23.md): dRPC
+ * 52.4 ms, Tenderly 74.0 ms, publicnode 83.4 ms, Tatum 118.1 ms, Daybreak
+ * 187.5 ms, Blockmachine 242.7 ms. The 14 Dec and 18 Dec 2026 sweeps made the
+ * earlier lists. Failover needs endpoints that can do logs — borrower discovery
+ * is a log scan — so a reads-only host (listed in `READS_ONLY_RPC`) is never in
+ * this list. Blockreq answered HTTP 429 on 23 Dec 2026 and is not in the
+ * default; Tatum was re-measured at one call per 15 s under its 5/min keyless
+ * limit. A keyed `BASE_RPC_URL` still wins over every default here. Every
+ * address default comes from the chain entry, so there is one table of
+ * addresses and not two.
  */
 const DEFAULTS = {
   rpcUrl:
-    'https://rpc-base.blockmachine.io,https://base.drpc.org,https://base-mainnet.gateway.tatum.io,https://base-rpc.blockreq.com/v1/rpc/public,https://gateway.tenderly.co/public/base,https://base-rpc.publicnode.com,https://base.daybreak-rpc.network',
+    'https://base.drpc.org,https://gateway.tenderly.co/public/base,https://base-rpc.publicnode.com,https://base-mainnet.gateway.tatum.io,https://base.daybreak-rpc.network,https://rpc-base.blockmachine.io',
 } as const;
 
 /**

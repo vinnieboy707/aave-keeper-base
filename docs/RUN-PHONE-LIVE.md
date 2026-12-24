@@ -50,7 +50,7 @@ maximum send are `0.005` ETH (`5000000000000000` wei) at
 | Setting | Value | File and line |
 | --- | --- | --- |
 | Chain | `CHAIN_ID=1` | `src/phone-command.ts:21`; `src/finish-plan.mjs:8` |
-| Keeper and readiness RPC list | `RPC_URL=https://ethereum-rpc.publicnode.com,https://rpc.flashbots.net` | `src/phone-command.ts:22` |
+| Keeper and readiness RPC list | `RPC_URL=https://eth.drpc.org,https://rpc.flashbots.net` | `src/phone-command.ts:22` |
 | Head socket | `WS_RPC_URL=wss://eth.drpc.org` | `src/phone-command.ts:23` |
 | Poll times | `POLL_MS=12000`, `ORACLE_POLL_MS=12000`, `SWEEP_MS=60000` | `src/phone-command.ts:24-26` |
 | Owner address | `OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` | `src/phone-command.ts:27`; `src/finish-plan.mjs:10` |
@@ -233,5 +233,5 @@ Nothing in the script blocks this command today: the Termux guard at `deploy/ter
 ## RPC host check
 
 `docs/TERMUX.md:99` now matches `src/phone-command.ts:22` exactly:
-`RPC_URL=https://ethereum-rpc.publicnode.com,https://rpc.flashbots.net`. No
+`RPC_URL=https://eth.drpc.org,https://rpc.flashbots.net`. No
 other doc line disagrees with the code on RPC hosts.

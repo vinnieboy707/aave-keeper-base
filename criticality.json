@@ -430,12 +430,19 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,623 tests in 235 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,643 tests in 238 files, the true registered count that equals a real npm test pass count); declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2637,
-        "unit_files": 237
+        "unit_tests": 2643,
+        "unit_files": 238
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
+    },
+    {
+      "path": "data/host-latency-2026-12-23.json",
+      "tier": 3,
+      "kind": "data",
+      "role": "m345 committed machine copy of the 2026-12-24 02:33-02:41 PST host and API latency sweep: 59 probes with n, TTFB and RTT p50/p95, status, reason, fix, PT read time and ranked orders for Base, Ethereum mainnet and Arbitrum One.",
+      "gaps": "One cloud-runner window with 10 timed calls per OK host; phone latency differs; 24 probes are FAILED (missing keys, dead routes, refused keys, HTTP 429/403) and are not ranked."
     },
     {
       "path": "data/arbitrage-quotes-2026-12-21.json",
@@ -1150,6 +1157,13 @@
       "kind": "tooling",
       "role": "Measures the local pipeline with the monotonic clock and the endpoint round trip with the wall clock, prints p50 and p95, compares them to the ordering unit, and appends to logs/latency.jsonl.",
       "gaps": "The endpoint sample is small and public; it is a floor for the network, not a promise about a paid path."
+    },
+    {
+      "path": "scripts/host-latency.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "m345 read-only host and API latency sweep: every RPC host and API provider the repo lists or calls, chain check then at least 10 timed calls each under the host limit, TTFB and RTT p50/p95, OK or FAILED with reason and fix, PT read time, secret scrubbing, writes state/latency.json and data/host-latency-2026-12-23.json.",
+      "gaps": "Measured from the Freebuff cloud runner, not the phone; n=10 timed calls per host; hosts that failed are not ranked."
     },
     {
       "path": "scripts/layout-check.mjs",
@@ -4451,7 +4465,7 @@
       "path": "tests/rpc-endpoints.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Pins the measured Base and mainnet endpoint order, refuses any reads-only endpoint in a default list, keeps npm run rpc:check out of the build gate, and requires the .env.example copy to carry every endpoint with its measured latency and date.",
+      "role": "Pins the measured Base, mainnet and Arbitrum endpoint order, refuses any reads-only endpoint in a default list, keeps npm run rpc:check out of the build gate, and requires the .env.example copy to carry every endpoint with its measured latency and date.",
       "pins": [
         "src/chains.ts",
         "src/config.ts"
@@ -4463,6 +4477,19 @@
       "kind": "test",
       "role": "Pins the single-request law, the host order, the paid-method allowlist, the fallback rules and the host recording.",
       "pins": [
+        "src/rpc-pool.ts"
+      ]
+    },
+    {
+      "path": "tests/latency-rank.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "m345 pins that each chain read list is the measured healthy order with the fastest host first and at least two healthy hosts, that the phone mainnet path and repair pool start on the fastest healthy host, that every configured host has a HOST_RATE_LIMITS entry, that a spent budget fails over before a limit is reached, and that all-host failure rejects loudly and never returns zero.",
+      "pins": [
+        "src/config.ts",
+        "src/chains.ts",
+        "src/chain.ts",
+        "src/phone-command.ts",
         "src/rpc-pool.ts"
       ]
     },
@@ -5594,6 +5621,13 @@
       "kind": "doc",
       "role": "m343 borrower bucket report: counts per bucket, inputs, digest, read blocks, hosts and PT times, method, top 10 in A, B7, B30 and C, UNKNOWN and FAILED summary with fix, limits and checks.",
       "gaps": "One-block snapshot; 1,650 scored accounts have move UNKNOWN and 202 quote reads FAILED."
+    },
+    {
+      "path": "docs/research/latency-2026-12-23.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "m345 host and API latency report: method and bound, ranked healthy hosts, chosen read order per chain, Arbitrum 480/min capacity note, cost notes with next paid tier and source read time, FAILED rows with reason and fix, full 59-probe table with PT read times, test and red/green proof.",
+      "gaps": "Cloud-runner measurement with n=10 per OK host, not the phone; 24 probes FAILED; no paid plan bought."
     },
     {
       "path": "data/canon/arbitrage.json",

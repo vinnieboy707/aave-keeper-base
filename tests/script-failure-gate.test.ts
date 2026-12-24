@@ -109,6 +109,7 @@ const SKIPPED: Readonly<Record<string, string>> = {
   'keeper-command.ts': 'operator command: reads chain and key state and has owner send paths',
   'keys-check.ts': 'reads keys and network state',
   'latency.ts': 'needs network RPC reads',
+  'host-latency.mjs': 'needs network RPC and API reads; writes state/latency.json and data/host-latency-2026-12-23.json',
   'ledger-open.ts': 'ledger write / Supabase',
   'liquidation-scout.mjs': 'needs network RPC reads and writes data/docs (finding m301 fixed separately)',
   'liquidation-watch.mjs': 'needs network RPC reads',

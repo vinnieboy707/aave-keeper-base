@@ -257,7 +257,7 @@ describe('RPC endpoint resolution', () => {
       );
       assert.deepEqual(cfg.rpcUrls, chainEntry(1).rpcUrl.split(','));
       assert.equal(cfg.rpcSource, 'default');
-      assert.equal(cfg.wsRpcUrl, 'wss://mainnet.gateway.tenderly.co/');
+      assert.equal(cfg.wsRpcUrl, 'wss://eth.drpc.org/');
       assert.equal(cfg.wsSource, 'derived from the HTTP endpoint');
     } finally {
       rmSync(root, { recursive: true, force: true });

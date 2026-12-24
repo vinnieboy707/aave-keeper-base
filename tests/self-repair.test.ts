@@ -132,11 +132,11 @@ test('switch fires after the measured failure streak', () => {
       observation({
         rpc: {
           current: 'base.drpc.org',
-          order: ['base.drpc.org', 'base-mainnet.gateway.tatum.io'],
+          order: ['base.drpc.org', 'gateway.tenderly.co'],
           consecutiveFailures: 3,
           hosts: [
             { name: 'base.drpc.org', lastResult: 'failed' },
-            { name: 'base-mainnet.gateway.tatum.io', lastResult: 'untried' },
+            { name: 'gateway.tenderly.co', lastResult: 'untried' },
           ],
         },
       }),
@@ -146,7 +146,7 @@ test('switch fires after the measured failure streak', () => {
   assert.equal(decision.verdict, 'fire');
   assert.equal(decision.code, 'host_failures');
   assert.equal(decision.action?.kind, 'switch-rpc');
-  assert.equal(decision.action?.target, 'base-mainnet.gateway.tatum.io');
+  assert.equal(decision.action?.target, 'gateway.tenderly.co');
 });
 
 test('switch moves the keeper off the failed host after two failures', () => {
@@ -155,11 +155,11 @@ test('switch moves the keeper off the failed host after two failures', () => {
       observation({
         rpc: {
           current: 'base.drpc.org',
-          order: ['base.drpc.org', 'base-rpc.publicnode.com'],
+          order: ['base.drpc.org', 'gateway.tenderly.co'],
           consecutiveFailures: 2,
           hosts: [
             { name: 'base.drpc.org', lastResult: 'failed' },
-            { name: 'base-rpc.publicnode.com', lastResult: 'untried' },
+            { name: 'gateway.tenderly.co', lastResult: 'untried' },
           ],
         },
       }),
@@ -169,7 +169,7 @@ test('switch moves the keeper off the failed host after two failures', () => {
   assert.equal(decision.verdict, 'fire');
   assert.equal(decision.code, 'host_failures');
   assert.notEqual(decision.action?.target, 'base.drpc.org', 'the keeper must not keep the failed host');
-  assert.equal(decision.action?.target, 'base-mainnet.gateway.tatum.io');
+  assert.equal(decision.action?.target, 'gateway.tenderly.co');
 });
 
 test('switch refuses below the failure threshold', () => {
@@ -199,11 +199,11 @@ test('switch refuses a next host that is measured down', () => {
       observation({
         rpc: {
           current: 'base.drpc.org',
-          order: ['base.drpc.org', 'base-mainnet.gateway.tatum.io'],
+          order: ['base.drpc.org', 'gateway.tenderly.co'],
           consecutiveFailures: 5,
           hosts: [
             { name: 'base.drpc.org', lastResult: 'failed' },
-            { name: 'base-mainnet.gateway.tatum.io', lastResult: 'failed' },
+            { name: 'gateway.tenderly.co', lastResult: 'failed' },
           ],
         },
       }),
@@ -211,7 +211,7 @@ test('switch refuses a next host that is measured down', () => {
     'switch_rpc',
   );
   assert.equal(decision.code, 'next_host_down');
-  assert.equal(decision.evidence.next, 'base-mainnet.gateway.tatum.io');
+  assert.equal(decision.evidence.next, 'gateway.tenderly.co');
 });
 
 test('switch refuses when the current host is the last one', () => {
@@ -219,10 +219,10 @@ test('switch refuses when the current host is the last one', () => {
     decide(
       observation({
         rpc: {
-          current: 'base.daybreak-rpc.network',
-          order: ['base.daybreak-rpc.network'],
+          current: 'rpc-base.blockmachine.io',
+          order: ['rpc-base.blockmachine.io'],
           consecutiveFailures: 9,
-          hosts: [{ name: 'base.daybreak-rpc.network', lastResult: 'failed' }],
+          hosts: [{ name: 'rpc-base.blockmachine.io', lastResult: 'failed' }],
         },
       }),
     ),

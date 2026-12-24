@@ -145,7 +145,9 @@ const ENTRIES: readonly ChainEntry[] = [
     weth: '0x4200000000000000000000000000000000000006',
     usdc: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
     // The deploy and verify path reads only, but one rule is simpler than two:
-    // every entry list holds only log-capable hosts (measured 14 Dec 2026).
+    // every entry list holds only log-capable hosts (measured 14 Dec 2026; the
+    // keeper's Base read list is DEFAULT_RPC_URL in src/config.ts, re-ranked
+    // fastest healthy first by the 23 Dec 2026 m345 sweep).
     rpcUrl: 'https://base.drpc.org,https://base-rpc.publicnode.com',
     // Per-chain Base deploy gas floor: 0.005 ETH on the Base entry itself.
     // The value follows the owner-approved chain-1 decision of 2026-12-13
@@ -173,14 +175,13 @@ const ENTRIES: readonly ChainEntry[] = [
     flashLiquidator: '0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa',
     weth: '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2',
     usdc: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',
-    // Measured fastest first, every host answering eth_getLogs. The 14 Dec 2026
-    // sweep measured dRPC 217 ms, Flashbots 226 ms and publicnode 254 ms; those
-    // three keep their measured relative order. The 18 Dec 2026 rpc-health
-    // rerun measured Tenderly 159 ms, and the direct log probe measured
-    // Blocktailor 276 ms after one failed 07:17Z sample. The first entry is also
-    // the wss twin the head trigger derives; an explicit WS_RPC_URL wins.
+    // Measured fastest healthy first, every host answering eth_getLogs. The
+    // 23 Dec 2026 m345 sweep measured dRPC 47.6 ms, Flashbots 71.3 ms, Tenderly
+    // 80.1 ms, publicnode 82.7 ms and Blocktailor 146.6 ms (docs/research/
+    // latency-2026-12-23.md). The first entry is also the wss twin the head
+    // trigger derives (wss://eth.drpc.org); an explicit WS_RPC_URL wins.
     rpcUrl:
-      'https://mainnet.gateway.tenderly.co,https://eth.drpc.org,https://rpc.flashbots.net,https://ethereum-rpc.publicnode.com,https://eth.blocktailor.com',
+      'https://eth.drpc.org,https://rpc.flashbots.net,https://mainnet.gateway.tenderly.co,https://ethereum-rpc.publicnode.com,https://eth.blocktailor.com',
     // Per-chain Ethereum mainnet deploy gas floor: 0.005 ETH, approved by the
     // owner on 2026-12-13 (see "The gas floor decision" in
     // docs/MAINNET-DEPLOY.md). At 0.0778 gwei a
@@ -216,9 +217,15 @@ const ENTRIES: readonly ChainEntry[] = [
     // Native USDC (USDCn) reserve underlying, read 2026-12-17 16:24 UTC from
     // the Aave address book module JSON above.
     usdc: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831',
-    // Official Arbitrum One public RPC, read 2026-12-17 16:24 UTC from
+    // Official Arbitrum One public RPC first, then the two Arbitrum publicnode
+    // hosts named in src/multichain.ts and scripts/eyes-scan.ts. Measured
+    // fastest healthy first by the 23 Dec 2026 m345 sweep: arb1.arbitrum.io
+    // 74.9 ms, arbitrum-one-rpc.publicnode.com 86.0 ms, arbitrum-rpc.publicnode.com
+    // 86.1 ms (docs/research/latency-2026-12-23.md). Official docs read
+    // 2026-12-17 16:24 UTC from
     // https://docs.arbitrum.io/for-devs/dev-tools-and-resources/chain-info
-    rpcUrl: 'https://arb1.arbitrum.io/rpc',
+    rpcUrl:
+      'https://arb1.arbitrum.io/rpc,https://arbitrum-one-rpc.publicnode.com,https://arbitrum-rpc.publicnode.com',
     // Per-chain Arbitrum deploy floor: PLACEHOLDER until Arbitrum is deployed.
     // 0.005 ETH is copied from Ethereum mainnet's owner-approved floor
     // (2026-12-13, docs/MAINNET-DEPLOY.md) and is not an Arbitrum read; no Arbitrum deploy has been measured yet.

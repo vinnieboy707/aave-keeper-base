@@ -77,7 +77,7 @@ jobs:
         shell: bash
         env:
           CHAIN_ID: ${{ vars.CHAIN_ID || '1' }}
-          RPC_URL: ${{ secrets.RPC_URL || 'https://ethereum-rpc.publicnode.com' }}
+          RPC_URL: ${{ secrets.RPC_URL || 'https://eth.drpc.org' }}
           DEPLOY_GATE_STAGE_JSON: ${{ vars.DEPLOY_GATE_STAGE_JSON }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
@@ -93,7 +93,7 @@ jobs:
           OWNER_ADDRESS: ${{ vars.OWNER_ADDRESS }}
           OPERATOR_ADDRESS: ${{ vars.OPERATOR_ADDRESS }}
           CHAIN_ID: ${{ vars.CHAIN_ID || '1' }}
-          RPC_URL: ${{ secrets.RPC_URL || 'https://ethereum-rpc.publicnode.com' }}
+          RPC_URL: ${{ secrets.RPC_URL || 'https://eth.drpc.org' }}
         run: npm run deploy:contract
 
       - name: Deploy
@@ -108,7 +108,7 @@ jobs:
           OWNER_ADDRESS: ${{ vars.OWNER_ADDRESS }}
           OPERATOR_ADDRESS: ${{ vars.OPERATOR_ADDRESS }}
           CHAIN_ID: ${{ vars.CHAIN_ID || '1' }}
-          RPC_URL: ${{ secrets.RPC_URL || 'https://ethereum-rpc.publicnode.com' }}
+          RPC_URL: ${{ secrets.RPC_URL || 'https://eth.drpc.org' }}
           DEPLOY_GATE_STAGE_JSON: ${{ vars.DEPLOY_GATE_STAGE_JSON }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}

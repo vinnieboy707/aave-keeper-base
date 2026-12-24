@@ -148,9 +148,9 @@
   "tests": {
     "unit": {
       "dir": "tests",
-      "files": 237,
-      "declared": 2637,
-      "source": "node --import tsx --test tests/*.test.ts (real run in npm run verify: 2637 tests, 2637 pass, 0 fail; m348 had 2623 in 235 files; m344 adds 7 tests in tests/write-path.test.ts, 4 in tests/arb-priority.test.ts and 3 in tests/execute.test.ts; check-stats counts registered tests)"
+      "files": 238,
+      "declared": 2643,
+      "source": "node --import tsx --test tests/*.test.ts (real run in npm run verify: 2643 tests, 2643 pass, 0 fail; m348 had 2623 in 235 files; m344 added 14 tests; m345 adds 5 in tests/latency-rank.test.ts and 1 in tests/rpc-endpoints.test.ts; check-stats counts registered tests)"
     },
     "brain": {
       "dir": "cloud-brain/test",

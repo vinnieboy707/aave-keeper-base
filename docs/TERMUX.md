@@ -96,7 +96,7 @@ keeper guide
 
 ```text
 CHAIN_ID=1
-RPC_URL=https://ethereum-rpc.publicnode.com,https://rpc.flashbots.net
+RPC_URL=https://eth.drpc.org,https://rpc.flashbots.net
 WS_RPC_URL=wss://eth.drpc.org
 POLL_MS=12000
 ORACLE_POLL_MS=12000

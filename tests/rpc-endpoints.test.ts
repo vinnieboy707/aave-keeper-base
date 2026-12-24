@@ -2,39 +2,45 @@
  * The RPC endpoint rule: a default list holds only hosts that can serve
  * eth_getLogs, and the measured order is the order in the code.
  *
- * The sweep these numbers come from ran on 14 Dec 2026: 32 public endpoints,
- * each asked for `eth_chainId` and a real 100-block `eth_getLogs` over the
- * chain's Aave Pool. The 18 Dec 2026 rpc-health rerun and direct log probe
- * added five more log-capable hosts. The seven Base hosts and five mainnet
- * hosts below are the ones that answered both, listed fastest first with the
- * existing hosts in their measured relative order. A host that answered reads
- * but refused or capped the log read is in `READS_ONLY_RPC`, and this suite
- * fails if one of those appears in a default list.
+ * The numbers below come from the 23 Dec 2026 m345 host-latency sweep
+ * (docs/research/latency-2026-12-23.md): 10 timed eth_blockNumber calls per
+ * host from the Freebuff cloud runner, median round trip, rounded to the
+ * nearest ms. Every listed host answered the chain id and can serve logs; a
+ * host that refused or capped the log read is in `READS_ONLY_RPC`, and this
+ * suite fails if one of those appears in a default list. The three Arbitrum
+ * hosts answered on the same sweep (arb1.arbitrum.io 75 ms, then the two
+ * publicnode hosts at 86 ms each), fastest healthy first.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { BASE_CHAIN_ID, ETHEREUM_CHAIN_ID, READS_ONLY_RPC, chainEntries, chainEntry } from '../src/chains.js';
+import { ARBITRUM_CHAIN_ID, BASE_CHAIN_ID, ETHEREUM_CHAIN_ID, READS_ONLY_RPC, chainEntries, chainEntry } from '../src/chains.js';
 import { DEFAULT_RPC_URL } from '../src/config.js';
 
-/** Measured 14 Dec 2026 (existing) and 18 Dec 2026 (added): log-capable order. */
+/** Measured 23 Dec 2026: log-capable order, median round trip in ms. */
 const BASE_MEASURED = [
-  { url: 'https://rpc-base.blockmachine.io', latencyMs: 114 },
-  { url: 'https://base.drpc.org', latencyMs: 133 },
-  { url: 'https://base-mainnet.gateway.tatum.io', latencyMs: 145 },
-  { url: 'https://base-rpc.blockreq.com/v1/rpc/public', latencyMs: 149 },
-  { url: 'https://gateway.tenderly.co/public/base', latencyMs: 177 },
-  { url: 'https://base-rpc.publicnode.com', latencyMs: 187 },
-  { url: 'https://base.daybreak-rpc.network', latencyMs: 226 },
+  { url: 'https://base.drpc.org', latencyMs: 52 },
+  { url: 'https://gateway.tenderly.co/public/base', latencyMs: 74 },
+  { url: 'https://base-rpc.publicnode.com', latencyMs: 83 },
+  { url: 'https://base-mainnet.gateway.tatum.io', latencyMs: 118 },
+  { url: 'https://base.daybreak-rpc.network', latencyMs: 188 },
+  { url: 'https://rpc-base.blockmachine.io', latencyMs: 243 },
 ] as const;
 
-/** Measured 14 Dec 2026 (existing) and 18 Dec 2026 (added): log-capable order. */
+/** Measured 23 Dec 2026: log-capable order, median round trip in ms. */
 const MAINNET_MEASURED = [
-  { url: 'https://mainnet.gateway.tenderly.co', latencyMs: 159 },
-  { url: 'https://eth.drpc.org', latencyMs: 217 },
-  { url: 'https://rpc.flashbots.net', latencyMs: 226 },
-  { url: 'https://ethereum-rpc.publicnode.com', latencyMs: 254 },
-  { url: 'https://eth.blocktailor.com', latencyMs: 276 },
+  { url: 'https://eth.drpc.org', latencyMs: 48 },
+  { url: 'https://rpc.flashbots.net', latencyMs: 71 },
+  { url: 'https://mainnet.gateway.tenderly.co', latencyMs: 80 },
+  { url: 'https://ethereum-rpc.publicnode.com', latencyMs: 83 },
+  { url: 'https://eth.blocktailor.com', latencyMs: 147 },
+] as const;
+
+/** Measured 23 Dec 2026: log-capable order, median round trip in ms. */
+const ARBITRUM_MEASURED = [
+  { url: 'https://arb1.arbitrum.io/rpc', latencyMs: 75 },
+  { url: 'https://arbitrum-one-rpc.publicnode.com', latencyMs: 86 },
+  { url: 'https://arbitrum-rpc.publicnode.com', latencyMs: 86 },
 ] as const;
 
 function urls(list: string): string[] {
@@ -48,7 +54,7 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-test('the Base default list is the seven measured endpoints, fastest first', () => {
+test('the Base default list is the six measured endpoints, fastest first', () => {
   assert.deepEqual(urls(DEFAULT_RPC_URL), BASE_MEASURED.map((row) => row.url));
   const latencies = BASE_MEASURED.map((row) => row.latencyMs);
   assert.deepEqual(latencies, [...latencies].sort((a, b) => a - b), 'the order must follow the measured latency');
@@ -59,6 +65,14 @@ test('the mainnet entry lists the five measured endpoints, fastest first', () =>
   assert.deepEqual(urls(entry.rpcUrl), MAINNET_MEASURED.map((row) => row.url));
   const latencies = MAINNET_MEASURED.map((row) => row.latencyMs);
   assert.deepEqual(latencies, [...latencies].sort((a, b) => a - b), 'the order must follow the measured latency');
+});
+
+test('the Arbitrum entry lists the three measured endpoints, fastest healthy first', () => {
+  const entry = chainEntry(ARBITRUM_CHAIN_ID);
+  assert.deepEqual(urls(entry.rpcUrl), ARBITRUM_MEASURED.map((row) => row.url));
+  const latencies = ARBITRUM_MEASURED.map((row) => row.latencyMs);
+  assert.deepEqual(latencies, [...latencies].sort((a, b) => a - b), 'the order must follow the measured latency');
+  assert.ok(ARBITRUM_MEASURED.length >= 2, 'at least two healthy hosts are needed for failover');
 });
 
 test('no reads-only endpoint appears in any default list', () => {
@@ -103,9 +117,9 @@ test('.env.example records the measured endpoints with latency and date', () => 
     false,
     '.env.example must not set RPC_URL: an active Base list would override the chain 1 default',
   );
-  assert.ok(env.includes('14 Dec 2026'), '.env.example must date the measurement');
+  assert.ok(env.includes('23 Dec 2026'), '.env.example must date the measurement');
 
-  for (const row of [...BASE_MEASURED, ...MAINNET_MEASURED]) {
+  for (const row of [...BASE_MEASURED, ...MAINNET_MEASURED, ...ARBITRUM_MEASURED]) {
     assert.ok(env.includes(row.url), `${row.url} is not recorded in .env.example`);
     const measured = new RegExp(`${escapeRegExp(row.url)}\\s+${row.latencyMs} ms`);
     assert.match(env, measured, `${row.url} must carry its measured latency in .env.example`);

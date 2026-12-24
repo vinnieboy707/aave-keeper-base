@@ -67,7 +67,7 @@ describe('the baked mainnet settings', () => {
   it('pins every measured value and the rotation target', () => {
     assert.deepEqual(MAINNET_KEEPER_ENV, {
       CHAIN_ID: '1',
-      RPC_URL: 'https://ethereum-rpc.publicnode.com,https://rpc.flashbots.net',
+      RPC_URL: 'https://eth.drpc.org,https://rpc.flashbots.net',
       WS_RPC_URL: 'wss://eth.drpc.org',
       POLL_MS: '12000',
       ORACLE_POLL_MS: '12000',
@@ -121,15 +121,11 @@ describe('the baked mainnet settings', () => {
     assert.equal(live.CHAIN_ID, '1');
   });
 
-  it('puts the answering hosts first and drops the known-403 host from the RPC list', () => {
+  it('puts the fastest healthy mainnet hosts first, in measured order', () => {
     const hosts = MAINNET_KEEPER_ENV.RPC_URL.split(',');
-    assert.equal(hosts[0], 'https://ethereum-rpc.publicnode.com', 'the fastest answering host must be first');
-    assert.equal(hosts[1], 'https://rpc.flashbots.net', 'the second answering host must be second');
-    assert.equal(
-      hosts.includes('https://eth.drpc.org'),
-      false,
-      'the host that returned 403 on 5 of 5 calls must not be in the HTTP RPC list',
-    );
+    assert.equal(hosts[0], 'https://eth.drpc.org', 'the fastest measured healthy host (47.6 ms on 23 Dec 2026) must be first');
+    assert.equal(hosts[1], 'https://rpc.flashbots.net', 'the second measured host (71.3 ms) must be second');
+    assert.equal(hosts.length, 2, 'two healthy mainnet read hosts carry the phone path for failover');
   });
 
   it('the deploy workflow default chain and RPC agree with the phone mainnet deploy path', () => {

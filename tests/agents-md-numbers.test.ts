@@ -148,39 +148,38 @@ test('root AGENTS.md hard numbers match the code and the latest measured gas rea
   assert.equal(MAINNET_KEEPER_ENV.WS_RPC_URL, phone[3]);
   const chain1Hosts = chainEntry(ETHEREUM_CHAIN_ID).rpcUrl.split(',').map((url) => new URL(url).hostname);
   assert.deepEqual(chain1Hosts, [
-    'mainnet.gateway.tenderly.co',
     'eth.drpc.org',
     'rpc.flashbots.net',
+    'mainnet.gateway.tenderly.co',
     'ethereum-rpc.publicnode.com',
     'eth.blocktailor.com',
   ]);
   const chain1Phrase = capture(/Chain 1 defaults in `src\/chains\.ts` list ([^;]+?)(?: —|\.)/, agents, 'the chain 1 RPC order')[1] ?? '';
   let last = -1;
-  for (const name of ['Tenderly', 'dRPC', 'Flashbots', 'publicnode', 'Blocktailor']) {
+  for (const name of ['dRPC', 'Flashbots', 'Tenderly', 'publicnode', 'Blocktailor']) {
     const at = chain1Phrase.indexOf(name);
     assert.ok(at > last, `AGENTS.md chain 1 RPC order must list ${name} in the code order`);
     last = at;
   }
   const baseHosts = DEFAULT_RPC_URL.split(',').map((url) => new URL(url).hostname);
   assert.deepEqual(baseHosts, [
-    'rpc-base.blockmachine.io',
     'base.drpc.org',
-    'base-mainnet.gateway.tatum.io',
-    'base-rpc.blockreq.com',
     'gateway.tenderly.co',
     'base-rpc.publicnode.com',
+    'base-mainnet.gateway.tatum.io',
     'base.daybreak-rpc.network',
+    'rpc-base.blockmachine.io',
   ]);
   const basePhrase = capture(/Base default in `src\/config\.ts` lists ([^.]+)\./, agents, 'the Base RPC order')[1] ?? '';
   last = -1;
-  for (const name of ['Blockmachine', 'dRPC', 'Tatum', 'Blockreq', 'Tenderly', 'publicnode', 'Daybreak']) {
+  for (const name of ['dRPC', 'Tenderly', 'publicnode', 'Tatum', 'Daybreak', 'Blockmachine']) {
     const at = basePhrase.indexOf(name);
     assert.ok(at > last, `AGENTS.md Base RPC order must list ${name} in the code order`);
     last = at;
   }
   const derived = resolveRpcEndpoints(ETHEREUM_CHAIN_ID, chainEntry(ETHEREUM_CHAIN_ID).rpcUrl, {});
   assert.equal(derived.wsSource, 'derived from the HTTP endpoint');
-  assert.equal(derived.wsRpcUrl?.replace(/\/$/, ''), 'wss://mainnet.gateway.tenderly.co');
+  assert.equal(derived.wsRpcUrl?.replace(/\/$/, ''), 'wss://eth.drpc.org');
 
   // Registry counts and named rules.
   assert.equal(num(capture(/TypeScript strictness \((\w+) configs\)/, agents, 'the tsconfig count')[1], 'tsconfig count'), 3);

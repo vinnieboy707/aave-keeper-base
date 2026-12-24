@@ -44,7 +44,7 @@ warning is logged by every command that loads configuration.
 
 | Key | Where to get it | Required | How it is validated |
 |---|---|---|---|
-| `RPC_URL` (alias: `BASE_RPC_URL`, `RPC_URLS`) | Any RPC provider for the chain `CHAIN_ID` names. Comma-separate several; the Base default list is Blockmachine, dRPC, Tatum, Blockreq, Tenderly, publicnode and Daybreak, and the chain entry carries the mainnet list (Tenderly, dRPC, Flashbots, publicnode, Blocktailor). | Yes (has a public default) | `eth_chainId` must return the chain id, and every endpoint in a list must also serve a 100-block `eth_getLogs` over the Pool — `npm run rpc:check` proves both for every default, and a reads-only host is named in `READS_ONLY_RPC` in `src/chains.ts` with its reason |
+| `RPC_URL` (alias: `BASE_RPC_URL`, `RPC_URLS`) | Any RPC provider for the chain `CHAIN_ID` names. Comma-separate several; the Base default list is dRPC, Tenderly, publicnode, Tatum, Daybreak and Blockmachine; the chain entries carry the mainnet list (dRPC, Flashbots, Tenderly, publicnode, Blocktailor) and the Arbitrum list (arb1.arbitrum.io, arbitrum-one-rpc.publicnode.com, arbitrum-rpc.publicnode.com), fastest healthy first from the 23 Dec 2026 sweep. | Yes (has a public default) | `eth_chainId` must return the chain id, and every endpoint in a list must also serve a 100-block `eth_getLogs` over the Pool — `npm run rpc:check` proves both for every default, and a reads-only host is named in `READS_ONLY_RPC` in `src/chains.ts` with its reason |
 | `WS_RPC_URL` (alias: `BASE_WS_RPC_URL`) | The websocket endpoint from the same provider, if it offers one | No | Must start with `wss://`. Reads prefer the socket and fall back to `RPC_URL` when it drops, so a wrong value degrades to polling instead of stopping the keeper |
 | `KEYSTORE_FILE` | The keystore created on the owner's device | Preferred over `PRIVATE_KEY` | v3 JSON, `chmod 600`, not a symlink. Password from `KEYSTORE_PASSWORD` or an owner-only `KEYSTORE_PASSWORD_FILE`. MAC, declared address and `OPERATOR_ADDRESS` are all verified before signing |
 | `PRIVATE_KEY` | Your own wallet / KMS export | Raw fallback for live trading | 64 hex chars, `0x` prefix optional (MetaMask exports it bare); normalized to `0x…` on load. Setting both this and `KEYSTORE_FILE` is refused as ambiguous |
@@ -235,30 +235,35 @@ paths are git-ignored.
 
 ## Re-measuring the endpoint lists
 
-The defaults are measured, not guessed. The sweep on 14 Dec 2026 probed 32 public
-endpoints with `eth_chainId` plus a real 100-block `eth_getLogs` over the Aave
-Pool. Seven answered both; the rest refused, capped the range or answered reads
-only. The 18 Dec 2026 rpc-health rerun and direct log probe proved five more
-log-capable hosts (three Base, two mainnet). The defaults carry all twelve,
-fastest first, with the original hosts in their measured relative order:
+The defaults are measured, not guessed. The 23 Dec 2026 m345 sweep timed 10
+`eth_blockNumber` calls per host from the Freebuff cloud runner (TTFB and RTT,
+median and p95; full table in `docs/research/latency-2026-12-23.md`) and ranked
+the log-capable hosts fastest healthy first. The earlier 14 Dec 2026 log sweep
+and 18 Dec 2026 rpc-health rerun made the first lists. The defaults now carry
+fourteen endpoints:
 
-| Chain | Endpoint | Latency | Logs |
+| Chain | Endpoint | Median RTT | Logs |
 |---|---|---|---|
-| 8453 | `https://rpc-base.blockmachine.io` | 114 ms | yes |
-| 8453 | `https://base.drpc.org` | 133 ms | yes |
-| 8453 | `https://base-mainnet.gateway.tatum.io` | 145 ms | yes |
-| 8453 | `https://base-rpc.blockreq.com/v1/rpc/public` | 149 ms | yes |
-| 8453 | `https://gateway.tenderly.co/public/base` | 177 ms | yes |
-| 8453 | `https://base-rpc.publicnode.com` | 187 ms | yes |
-| 8453 | `https://base.daybreak-rpc.network` | 226 ms | yes |
-| 1 | `https://mainnet.gateway.tenderly.co` | 159 ms | yes |
-| 1 | `https://eth.drpc.org` | 217 ms | yes |
-| 1 | `https://rpc.flashbots.net` | 226 ms | yes |
-| 1 | `https://ethereum-rpc.publicnode.com` | 254 ms | yes |
-| 1 | `https://eth.blocktailor.com` | 276 ms | yes |
+| 8453 | `https://base.drpc.org` | 52.4 ms | yes |
+| 8453 | `https://gateway.tenderly.co/public/base` | 74.0 ms | yes |
+| 8453 | `https://base-rpc.publicnode.com` | 83.4 ms | yes |
+| 8453 | `https://base-mainnet.gateway.tatum.io` | 118.1 ms | yes |
+| 8453 | `https://base.daybreak-rpc.network` | 187.5 ms | yes |
+| 8453 | `https://rpc-base.blockmachine.io` | 242.7 ms | yes |
+| 1 | `https://eth.drpc.org` | 47.6 ms | yes |
+| 1 | `https://rpc.flashbots.net` | 71.3 ms | yes |
+| 1 | `https://mainnet.gateway.tenderly.co` | 80.1 ms | yes |
+| 1 | `https://ethereum-rpc.publicnode.com` | 82.7 ms | yes |
+| 1 | `https://eth.blocktailor.com` | 146.6 ms | yes |
+| 42161 | `https://arb1.arbitrum.io/rpc` | 74.9 ms | yes |
+| 42161 | `https://arbitrum-one-rpc.publicnode.com` | 86.0 ms | yes |
+| 42161 | `https://arbitrum-rpc.publicnode.com` | 86.1 ms | yes |
 
-Reads only, so never a log fallback: `mainnet.base.org`, `1rpc.io/base` and
-`1rpc.io/eth` (50-block log cap), `base.meowrpc.com` (no logs at all).
+Blockreq (`https://base-rpc.blockreq.com/v1/rpc/public`) answered HTTP 429 on
+the first call on 23 Dec 2026 and left the Base default. Tatum was re-measured
+at one call per 15 s under its 5/min keyless limit. Reads only, so never a log
+fallback: `mainnet.base.org`, `1rpc.io/base` and `1rpc.io/eth` (50-block log
+cap), `base.meowrpc.com` (no logs at all).
 
 Borrow log scan on mainnet: `src/borrowers.ts` skips `rpc.flashbots.net` for
 log ranges (HTTP 429 on 100-block Borrow chunks, measured 2026-12-18) while the

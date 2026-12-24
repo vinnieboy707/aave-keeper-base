@@ -253,6 +253,38 @@ export const HOST_RATE_LIMITS: Readonly<Record<string, HostBudget>> = {
     source: 'https://blockreq.com/docs/pricing/plans',
     readAt: '2026-12-20',
   },
+  'base.daybreak-rpc.network': {
+    steadyPerSec: 0.25,
+    burst: 2,
+    margin: 1,
+    documented: 'no numeric free limit published; free MEV-rebate RPC, conservative budget',
+    source: 'https://daybreak-rpc.network/',
+    readAt: '2026-12-23',
+  },
+  'arb1.arbitrum.io': {
+    steadyPerSec: 0.5,
+    burst: 2,
+    margin: 1,
+    documented: 'official public RPC: no published rate limit, no uptime or latency guarantee; conservative budget',
+    source: 'https://docs.arbitrum.io/arbitrum-essentials/reference/node-providers',
+    readAt: '2026-12-23',
+  },
+  'arbitrum-one-rpc.publicnode.com': {
+    steadyPerSec: 0.5,
+    burst: 2,
+    margin: 1,
+    documented: 'no numeric limit published; shared endpoint is rate-limited and may return HTTP 429',
+    source: 'https://publicnode.com/llms.txt',
+    readAt: '2026-12-23',
+  },
+  'arbitrum-rpc.publicnode.com': {
+    steadyPerSec: 0.5,
+    burst: 2,
+    margin: 1,
+    documented: 'no numeric limit published; shared endpoint is rate-limited and may return HTTP 429',
+    source: 'https://publicnode.com/llms.txt',
+    readAt: '2026-12-23',
+  },
 };
 
 /** The budget for one URL, with an optional test override keyed by host name. */
