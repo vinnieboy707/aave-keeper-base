@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 255 |
-| Exported functions | 947 |
-| Calls mapped | 4423 |
-| Tested by a call | 946 |
+| Modules | 257 |
+| Exported functions | 973 |
+| Calls mapped | 4589 |
+| Tested by a call | 972 |
 | Untested | 1 |
 
 ## What the map records
@@ -32,6 +32,41 @@
 | `seal` | a mapped file changed and the map was not regenerated |
 | `config` | `policy.json`, `criticality.json`, `controls.json` or `strictness.json` lost its shape |
 | `untested` | a function with no test call is not in the declared ledger |
+
+## `src/aave-health-sweep.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `digestAddressList` | 78 | `addresses: readonly string[]` | string (partial) | none | `join`, `map`, `sha256Hex`, `sort`, `toLowerCase` | yes |
+| `validateAddressList` | 84 | `addresses: unknown`, `expected: { count?: number; digest?: string }` (optional) | string[] (partial) | none | `String`, `digestAddressList`, `entries`, `isArray`, `isLowerAddress`, `push` | yes |
+| `planHealthSweep` | 129 | `input: { addressCount: number; chunkSize: number }` | HealthSweepPlan · keys: `addressCount`, `chunkCount`, `chunkSize`, `chunks` | none | `String`, `isWholeNumber`, `min`, `push` | yes |
+| `addressesForChunk` | 146 | `range: AccountChunkRange`, `addresses: readonly string[]` | string[] (partial) | none | `slice` | yes |
+| `decodeAccountData` | 165 | `raw: unknown` | RawAccountData · keys: `availableBorrowsBase`, `collateralBase`, `healthFactor`, `liquidationThreshold`, `ltv`, `totalDebtBase` | none | `BigInt`, `slice`, `test`, `word` | yes |
+| `buildAccountRow` | 196 | `address: string`, `raw: unknown` | AccountRow · keys: `address`, `availableBorrowsBase`, `belowOne`, `collateralBase`, `debtUsd`, `healthFactor`, `healthFactorRaw`, `liquidationThreshold`, `ltv`, `totalDebtBase` | none | `String`, `decodeAccountData`, `formatScaled`, `isLowerAddress`, `toString` | yes |
+| `parseAggregate3Results` | 221 | `addresses: readonly string[]`, `results: unknown` | AccountRow[] (partial) | none | `add`, `buildAccountRow`, `has`, `isArray`, `isObject`, `push` | yes |
+| `digestAccountRows` | 246 | `rows: readonly AccountRow[]` | string (partial) | none | `join`, `map`, `sha256Hex`, `sort` | yes |
+| `recordHealthChunkDone` | 345 | `range: AccountChunkRange`, `host: string`, `blockNumber: number`, `blockHash: string`, `rows: readonly AccountRow[]`, `at: Date`, `attempts: readonly FailedAttempt[]` (optional) | { record: HealthChunkDone; rows: AccountRow[] } · keys: `record`, `rows` | none | `add`, `digestAccountRows`, `formatLosAngelesTime`, `has`, `isHash64`, `isWholeNumber`, `map`, `toISOString`, `trim` | yes |
+| `recordHealthChunkFailed` | 389 | `range: AccountChunkRange`, `blockNumber: number`, `blockHash: string`, `attempts: readonly FailedAttempt[]`, `error: string`, `at: Date` | HealthChunkFailed · keys: `addressCount`, `attempts`, `belowCount`, `blockHash`, `blockNumber`, `error`, `fromIndex`, `host`, `index`, `okCount`, `readAtPt`, `readAtUtc`, `resultDigest`, `status`, `toIndex` | none | `formatLosAngelesTime`, `isHash64`, `isWholeNumber`, `map`, `toISOString`, `trim` | yes |
+| `validateHealthCheckpoint` | 547 | `plan: HealthSweepPlan`, `records: readonly unknown[]` | HealthChunkRecord[] (partial) | none | `String`, `add`, `get`, `has`, `inspectHealthChunkRecord`, `isArray`, `isObject`, `isWholeNumber`, `join`, `keys`, `push`, `set`, `sort` | yes |
+| `pendingHealthChunkRanges` | 595 | `plan: HealthSweepPlan`, `records: readonly unknown[]` | AccountChunkRange[] (partial) | none | `add`, `filter`, `has`, `validateHealthCheckpoint` | yes |
+| `validateCompletedHealthCheckpoint` | 605 | `plan: HealthSweepPlan`, `records: readonly unknown[]` | HealthChunkDone[] (partial) | none | `join`, `map`, `push`, `slice`, `validateHealthCheckpoint` | yes |
+| `hostOrderForChunk` | 630 | `range: { index: number }`, `hosts: readonly string[]` | string[] (partial) | none | `slice` | yes |
+| `scanPendingHealthChunk` | 665 | `options: ScanHealthChunkOptions` | Promise<HealthChunkScanResult> · keys: `record`, `rows` | none | `String`, `fetchChunk`, `formatLosAngelesTime`, `hostOrderForChunk`, `join`, `map`, `now`, `onAttemptFailed`, `parseAggregate3Results`, `push`, `recordHealthChunkDone`, `recordHealthChunkFailed`, `toISOString`, `trim` | yes |
+| `runHealthSweep` | 726 | `options: HealthSweepRunOptions` | Promise<HealthSweepRunResult> (partial) · keys: `chunks`, `failed`, `fetched`, `rowsByChunk` | none | `String`, `addressesForChunk`, `get`, `isWholeNumber`, `onRecord`, `pendingHealthChunkRanges`, `push`, `scanPendingHealthChunk`, `set`, `slice`, `snapshot`, `validateHealthCheckpoint` | yes |
+| `planLiquidationHistory` | 804 | `input: {
+  fromBlock: number;
+  toBlock: number;
+  chunkBlocks: number;
+}` | LiquidationHistoryPlan · keys: `chunkBlocks`, `chunkCount`, `chunks`, `fromBlock`, `toBlock` | none | `String`, `isWholeNumber`, `min`, `push` | yes |
+| `liquidationEventsFromLogs` | 878 | `pool: string`, `topic: string`, `range: BlockChunkRange`, `logs: unknown` | LiquidationEvent[] (partial) | none | `add`, `entries`, `has`, `isArray`, `isObject`, `localeCompare`, `parseLogQuantity`, `push`, `slice`, `sort`, `test`, `toLowerCase` | yes |
+| `digestLiquidationEvents` | 941 | `events: readonly LiquidationEvent[]` | string (partial) | none | `join`, `map`, `sha256Hex`, `sort`, `toLowerCase` | yes |
+| `recordLiquidationChunkDone` | 949 | `range: BlockChunkRange`, `host: string`, `logs: readonly unknown[]`, `at: Date`, `attempts: readonly FailedAttempt[]` (optional) | { record: LiquidationChunkDone; events: LiquidationEvent[] } · keys: `events`, `record` | none | `digestLiquidationEvents`, `formatLosAngelesTime`, `liquidationEventsFromLogs`, `map`, `toISOString`, `trim` | yes |
+| `recordLiquidationChunkFailed` | 976 | `range: BlockChunkRange`, `attempts: readonly FailedAttempt[]`, `error: string`, `at: Date` | LiquidationChunkFailed · keys: `attempts`, `error`, `eventDigest`, `fromBlock`, `host`, `index`, `liquidatedCount`, `logCount`, `readAtPt`, `readAtUtc`, `status`, `toBlock` | none | `formatLosAngelesTime`, `map`, `toISOString`, `trim` | yes |
+| `validateLiquidationCheckpoint` | 1104 | `plan: LiquidationHistoryPlan`, `records: readonly unknown[]` | LiquidationChunkRecord[] (partial) | none | `String`, `add`, `get`, `has`, `inspectLiquidationChunkRecord`, `isArray`, `isObject`, `isWholeNumber`, `join`, `keys`, `push`, `set`, `sort` | yes |
+| `pendingLiquidationChunkRanges` | 1154 | `plan: LiquidationHistoryPlan`, `records: readonly unknown[]` | BlockChunkRange[] (partial) | none | `add`, `filter`, `has`, `validateLiquidationCheckpoint` | yes |
+| `validateCompletedLiquidationCheckpoint` | 1166 | `plan: LiquidationHistoryPlan`, `records: readonly unknown[]` | LiquidationChunkDone[] (partial) | none | `join`, `map`, `push`, `slice`, `validateLiquidationCheckpoint` | yes |
+| `runLiquidationHistory` | 1262 | `options: LiquidationRunOptions` | Promise<LiquidationRunResult> (partial) · keys: `chunks`, `eventsByChunk`, `failed`, `fetched` | none | `String`, `get`, `isWholeNumber`, `onRecord`, `pendingLiquidationChunkRanges`, `push`, `scanPendingLiquidationChunk`, `set`, `slice`, `snapshot`, `validateLiquidationCheckpoint` | yes |
+| `summariseLiquidations` | 1321 | `events: readonly LiquidationEvent[]` | Map<string, LatestLiquidation> (partial) | none | `get`, `set`, `toLowerCase` | yes |
 
 ## `src/aave-history-scan.ts`
 

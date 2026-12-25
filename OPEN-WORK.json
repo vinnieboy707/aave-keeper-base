@@ -3779,6 +3779,23 @@
       "proof": "root AI resource config and complete register committed; verify exit 0 at 2026-12-25 00:29:14 PST"
     },
     {
+      "id": "below-1-00-health-sweep-of-all-91-750-committed-",
+      "title": "Below-1.00 health sweep of all 91,750 committed mainnet borrowers",
+      "state": "done",
+      "opened": "2026-12-25T09:10:46Z",
+      "next": "Complete full checks, update Supabase evidence, commit and push",
+      "route": "read-only sweep done, checks in progress",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-25T10:03:23Z",
+          "note": "freebuff: Added read-only Aave V3 mainnet health sweep of all 91,750 committed borrowers at pinned block 26706312: 367 health chunks and 209 LiquidationCall chunks, 0 failed; found 1,206 accounts strictly below 1.00 with debt (1,138 never liquidated, 68 liquidated before), total debt 40.44411610 USD; second-host re-read on eth.blocktailor.com matched 1,206/1,206; red-green guard proofs, manifest, audit proof page and checks recorded"
+        }
+      ],
+      "closed": "2026-12-25T10:03:23Z",
+      "proof": "Sweep complete at pinned block 26706312: 91,750 addresses read, 1,206 below 1.00 with debt (1,138 never liquidated, 68 liquidated before), 0 failed chunks; checks and red/green proofs recorded in docs/audit/below-1-health-sweep-2026-12-25.md"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

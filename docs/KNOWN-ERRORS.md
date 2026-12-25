@@ -2,7 +2,7 @@
 
 One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md): the fault, the fix commit when the proof records one (otherwise "not recorded in TEST-RED-PROOFS row N"), the guarding test as "file :: test name", and the proof row it comes from. The ledger is checked by `npm run check:known-errors`: a row whose test does not exist in the repo is an orphan and fails, and a new fault row in TEST-RED-PROOFS.md with no ledger row fails. To add a fault, add its proof row and its ledger row together.
 
-315 rows, each naming an existing test.
+319 rows, each naming an existing test.
 
 | ID | Fault | Fix commit | Guarding test | Source |
 | --- | --- | --- | --- | --- |
@@ -321,3 +321,7 @@ One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PR
 | KE-313 | m352 universal deployer artifact guard did not require the new completeness functions | not recorded in TEST-RED-PROOFS row 313 | `tests/deploy-universal.test.ts :: refuses an artifact with a missing function the plan names` | TEST-RED-PROOFS row 313 |
 | KE-314 | m356 root AI feature and resource register: a missing provider row or owner path in AGENTS.md passed the guard | not recorded in TEST-RED-PROOFS row 314 | `tests/agents-md-numbers.test.ts :: root AGENTS.md hard numbers match the code and the latest measured gas read` | TEST-RED-PROOFS row 314 |
 | KE-315 | m357 root AI resource config: a wrong provider order in config/ai-resources.json or a tool missing from the AI register passed the guard | not recorded in TEST-RED-PROOFS row 315 | `tests/agents-md-numbers.test.ts :: root AGENTS.md hard numbers match the code and the latest measured gas read` | TEST-RED-PROOFS row 315 |
+| KE-316 | m322 health sweep: a failed health chunk was recorded as okCount 0 instead of null | not recorded in TEST-RED-PROOFS row 316 | `tests/aave-health-sweep.test.ts :: a failed health chunk is FAILED with null counts, never zero, and validation rejects a recorded zero` | TEST-RED-PROOFS row 316 |
+| KE-317 | m322 health sweep: resume snapshot skipped finished health chunks before the first pending index | not recorded in TEST-RED-PROOFS row 317 | `tests/aave-health-sweep.test.ts :: a health chunk that fails on both hosts stops FAILED with null counts and resume retries only unfinished chunks` | TEST-RED-PROOFS row 317 |
+| KE-318 | m322 health sweep: pendingHealthChunkRanges returned finished chunks so resume repeated a finished range | not recorded in TEST-RED-PROOFS row 318 | `tests/aave-health-sweep.test.ts :: resume keeps every finished health range exactly once and validation refuses a skipped or repeated range` | TEST-RED-PROOFS row 318 |
+| KE-319 | m322 health sweep: a failed inner address read no longer threw as FAILED | not recorded in TEST-RED-PROOFS row 319 | `tests/aave-health-sweep.test.ts :: full-precision health and debt decode without rounding and a failed inner read is FAILED` | TEST-RED-PROOFS row 319 |

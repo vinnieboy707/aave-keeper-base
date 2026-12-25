@@ -430,10 +430,10 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,810 tests in 251 files after m352 adds 10 tests in 2 new files, the true registered count that equals a real npm test pass count); m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2810,
-        "unit_files": 251
+        "unit_tests": 2820,
+        "unit_files": 252
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -6118,6 +6118,36 @@
       "pins": [
         "src/solana-liquidation.ts"
       ]
+    },
+    {
+      "path": "src/aave-health-sweep.ts",
+      "tier": 2,
+      "kind": "module",
+      "role": "Pure resumable Aave V3 Ethereum mainnet health sweep and LiquidationCall history scan logic: fixed disjoint address and block chunk plans, full-precision raw six-word getUserAccountData decode, digest per chunk, host order with retry on the next host, FAILED health and liquidation chunk records with null counts, checkpoint validation that refuses a failed chunk with a numeric count and a skipped or repeated range, resume selection that keeps finished chunks and returns only unfinished ones, LiquidationCall log validation and latest-event summary.",
+      "gaps": "The module does not fetch from chain or the explorer; the runner supplies the Multicall3 RPC hosts and the Etherscan V2 and Tenderly hosts. Health is a point-in-time read at one pinned head and liquidation history covers only the Pool LiquidationCall events."
+    },
+    {
+      "path": "scripts/aave-health-sweep.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only runner for the resumable Aave V3 mainnet health sweep and LiquidationCall history scan: loads and verifies the 91,750-address committed borrower list, pins one head block, reads 367 address chunks through Multicall3 aggregate3 getUserAccountData across three paced RPC hosts, reads 209 LiquidationCall log chunks on Etherscan V2 with Tenderly retry, backs off on the first rate-limit error and slows that host, writes every chunk with its range, block, host and PST read time to a checkpoint, appends done chunk rows and events to journals, stops with exit 1 on a FAILED chunk (counts stay null, never zero), resumes only unfinished chunks, and writes the manifest under data/discovery/ and proof page under docs/audit/. Never signs, sends or prints a key.",
+      "gaps": "Needs ETHERSCAN_API_KEY in the environment for the liquidation history host. Checkpoints and journals stay in gitignored state/; the committed manifest keeps per-chunk digests and every below-1.00 row."
+    },
+    {
+      "path": "tests/aave-health-sweep.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "src/aave-health-sweep.ts"
+      ],
+      "role": "Guards the resumable health sweep and liquidation history scan: a failed chunk is FAILED with null counts and validation refuses a recorded zero, a failed host or failed inner address read retries on the next host and never becomes zero, a chunk that fails on every host stops FAILED and resume retries only unfinished chunks, resume keeps every finished range exactly once and validation refuses a skipped or repeated range, full-precision health and debt decode without rounding, liquidation log parsing and guards, and the saved manifest covers every address and chunk once with exact below-1.00 rows."
+    },
+    {
+      "path": "data/discovery/aave-health-sweep-2026-12-25.json",
+      "tier": 4,
+      "kind": "data",
+      "role": "Complete read-only health sweep and LiquidationCall history manifest at pinned head block 26,706,312: every health chunk (address range, block, host, UTC and PST read time, counts, digest), every liquidation chunk, coverage, host counts, and every below-1.00 account with full-precision health, debt USD, block, PST read time and last LiquidationCall evidence.",
+      "gaps": "Point-in-time read at block 26,706,312; no prediction of future health and no liquidation history outside Pool 0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2."
     }
   ]
 }

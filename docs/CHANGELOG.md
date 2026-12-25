@@ -8,6 +8,16 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-25 - Below-1.00 health sweep of all 91,750 borrowers (m322 follow-up, spec version 38)
+
+spec-version: 38
+spec-sha256: d24099de6c036f62f946440808ea1c07b410a94fc44bf63c1386731826d6e15a
+
+- **What changed.** Added a read-only resumable Aave V3 Ethereum mainnet health sweep at pinned head block `26706312` (hash `0xdac341fb28bec1bd8ad85f9a470084f6eacbf73414a6a103731754975603de89`, 2026-12-25 00:53:23 PST) over all 91,750 committed borrowers in `data/discovery/aave-history-borrowers-2026-12-23.txt.gz`. New `src/aave-health-sweep.ts` (pure chunk plan, full-precision six-word decode, failed-read guards, checkpoint validation, resume, LiquidationCall log validation and latest-event summary), `scripts/aave-health-sweep.ts` (paced Multicall3 health chunks on three hosts, Etherscan V2 and Tenderly LiquidationCall history, per-host rate-limit backoff, atomic checkpoints, journals, manifest and proof page) and `tests/aave-health-sweep.test.ts` (10 tests); `npm run health:sweep` added. Manifest `data/discovery/aave-health-sweep-2026-12-25.json` and proof page [docs/audit/below-1-health-sweep-2026-12-25.md](audit/below-1-health-sweep-2026-12-25.md).
+- **Result.** 367 health chunks of 250 addresses, 367 done, 0 FAILED, 0 failed address reads; every host attempt paced, one Etherscan rate-limit response backed off 1000 ms and slowed that host to 600 ms. 209 LiquidationCall chunks (35,306 events, 14,523 unique liquidated accounts), 0 FAILED. Found 1,206 accounts strictly below health 1.00 with debt above zero: 1,138 never liquidated ($7.30289090) and 68 liquidated before ($33.14122520), total $40.44411610. Full per-account health, debt, block and PST read time are in the proof page. A second-host read of all 1,206 accounts on `eth.blocktailor.com` at the same pinned block matched every raw value and block hash.
+- **Guards and proofs.** Red then green exit codes 1 -> 0 in [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) rows 316-319 and [docs/KNOWN-ERRORS.md](KNOWN-ERRORS.md) KE-316..KE-319 for failed chunk recorded as zero, resume skip, resume repeat and failed inner address read; source restored SHA-256 `763053678343b57f…` identical. No money path, key, contract or deploy gate changed.
+- **Checks and limits.** `npm run lint` exit 0; `npm test` exit 0 at 2026-12-25 01:27:40-01:40:31 PST (2,820 tests, 2,820 pass, 0 fail, 328 suites); `npm run verify` exit 0 at 2026-12-25 01:41:51-01:57:07 PST (unit 2,820 pass, relay 15, brain 142, Foundry 145 pass and 34 skipped, `check:stats` 5 rules 0 failed, `check:docs` 114, `check:index` 254 entries and 100 audit/profit docs, `check:known-errors` 319 rows and 0 orphans, `check:criticality` 752 entries); `npm run check:stats` exit 0. Second-host re-read on `eth.blocktailor.com` at block 26706312 matched 1,206/1,206 raw results and the block hash, 0 failed, 0 mismatches, read 2026-12-25 01:03:17 PST; Flashbots refused `eth_getBlockByNumber` and returned no values.
+
 ## 2026-12-25 - Root AI resource config and complete tool list (m357, spec version 38)
 
 spec-version: 38

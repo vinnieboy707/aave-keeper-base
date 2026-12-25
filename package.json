@@ -109,6 +109,7 @@
     "competition:mainnet": "node scripts/competition.mjs",
     "history:indicators": "node scripts/history-indicators.mjs",
     "history:scan": "node --import tsx scripts/aave-history-scan.ts",
+    "health:sweep": "node --import tsx scripts/aave-health-sweep.ts",
     "buckets:scan": "node scripts/borrower-buckets-scan.mjs",
     "buckets:enrich": "node scripts/borrower-buckets-enrich.mjs",
     "buckets:quotes": "node scripts/borrower-buckets-quotes.mjs",
