@@ -2,7 +2,7 @@
 
 [← docs map](../INDEX.md)
 
-Read time: 2026-12-25 07:06:48 PST (2026-12-25 15:06:48 UTC), America/Los_Angeles.
+Read time: 2026-12-25 07:26:15 PST (2026-12-25 15:26:15 UTC), America/Los_Angeles.
 Branch: `freebuff/e28858df085837b27b42784e`. No deploy was run, no transaction
 was sent, no key value was printed and `minProfitBps` was not changed.
 
@@ -113,10 +113,10 @@ Real unit test count: **2,835 tests in 253 files** (registered count and real
 | `npm run verify` | 0 | 2026-12-25 07:00:50 PST (run 06:45:51-07:00:50 PST) | all verify steps OK: lint, typecheck, compile, 2,835 unit tests, relay 15, brain 134, contracts 193, all checks OK |
 | `npm run check:stats` | 0 | 2026-12-25 07:06:44 PST | unit 2,835 == 2,835, 253 == 253 files; 5 rules, 0 failed |
 | `npm run check:docs` | 0 | 2026-12-25 07:06:45 PST | 114 documents; links, anchors, fences, headings, phone commands, deploy rollbacks and npm scripts agree |
-| `npm run check:complete` | 0 | 2026-12-25 07:06:46 PST | rule text present, 175 done rows, 1 new handoff done entry (197 legacy), 3 completion reports, 0 doable open items under a done claim |
+| `npm run check:complete` | 0 | 2026-12-25 07:26:15 PST | rule text present, 175 done rows, 3 new handoff done entries (197 legacy), 3 completion reports, 0 doable open items under a done claim |
 | `npm run check:known-errors` | 0 | 2026-12-25 07:06:46 PST | 328 ledger rows, 328 proof rows covered, 0 orphan |
 | `npm run check:strict` | 0 | 2026-12-25 07:06:51 PST | 325 source files + 257 test files, 98 reviewed degradations, 0 silent catches |
-| `npm run check:vocabulary` | 0 | 2026-12-25 07:07:01 PST | 470 terms, 1,629 files scanned, 3 skipped, 0 orphans |
+| `npm run check:vocabulary` | 0 | 2026-12-25 07:26:15 PST | 470 terms, 1,634 files scanned, 3 skipped, 437,023 occurrence lines, 0 orphans |
 
 Commit hash: 3cee739 (full 3cee739be4246c9c5867d79b2046e457e59f7b24) (filled by the doc close commit; the code and
 audit commit is the first m353 commit on this branch).

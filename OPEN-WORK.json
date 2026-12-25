@@ -3851,11 +3851,15 @@
         {
           "at": "2026-12-25T15:08:32Z",
           "note": "freebuff: Closed the m353 audit report with the real commit hash dfea407 and the PT read times and exit codes of lint, npm test, verify, check:stats, check:docs, check:complete, check:known-errors, check:strict and check:vocabulary."
+        },
+        {
+          "at": "2026-12-25T15:25:38Z",
+          "note": "freebuff: Registered the close handoff notes in the vocabulary canon after they were tracked, so check:vocabulary and the script-failure-gate suite pass."
         }
       ],
       "estimateMin": 180,
-      "closed": "2026-12-25T15:08:32Z",
-      "proof": "Audit hash close: docs/audit/m353-complete-audit-2026-12-24.md records dfea407 and every check exit code with PT read time; no doable repo work remains."
+      "closed": "2026-12-25T15:25:38Z",
+      "proof": "Vocabulary canon includes both m353 close handoff notes; script-failure-gate passes."
     },
     {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
