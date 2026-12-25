@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-25 - Root AI resource config and complete tool list (m357, spec version 38)
+
+spec-version: 38
+spec-sha256: d24099de6c036f62f946440808ea1c07b410a94fc44bf63c1386731826d6e15a
+
+- **What changed.** Added `config/ai-resources.json` (`ai-resources/1`) as the machine-readable root AI resource config. It holds 12 agent feature groups and every live agent tool, all 34 account skills with local files where one exists, the 5 model providers with the fixed order and exact env names, the 13 API routes (3 working, 10 dead), all 14 connected apps, 10 external resources, the root gates and status commands, and 11 setup steps for missing keys. Completed the AI feature and resource register in [AGENTS.md](../AGENTS.md) with the missing tools (`spawn_agents`, subagent function ids, `call_tool`, artifact kinds, media, app integration, service setup links, documents and skills, questions and file reveal), the Cloud Brain MCP row, the config pointer and the secret rule, plus one integration registry row. `.agents/config.json` now runs the `api-routes`, `model-fallback` and `env-canon` gates. The config stores exact env names only, never a value, token or account handle, and no money, contract, key, deploy or send changed.
+- **Guard and proof.** Extended the existing test in `tests/agents-md-numbers.test.ts` to read the config and require agreement with `AGENTS.md`, `MODEL_PROVIDER_ORDER`, `MODEL_PROVIDERS`, `API_ROUTES`, the 14 apps, the 34 skills, every repo file, `data/env-canon.json`, `docs/KEYS.md`, `.env.example`, `package.json` scripts and `.agents/config.json` gates, and to reject a key-shaped value. No test count changed (one test in one file). Red then green proofs are in [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) row 315 and [docs/KNOWN-ERRORS.md](KNOWN-ERRORS.md) KE-315: wrong provider order exit 1 at 00:14:23 PST, missing `gravity_index` exit 1 at 00:14:25 PST, restored files (config sha256 `37d030c0…532e4`, AGENTS sha256 `f5e539cb…5cb5f`), green exit 0 at 00:14:27 PST.
+- **Checks and limits.** Focused checks passed: `tsc --noEmit -p tsconfig.tests.json` exit 0; `tests/agents-md-numbers.test.ts` and `tests/freebuff-cli.test.ts` 6 pass, 0 fail; `check:docs` 114 documents, `check:index`, `check:env-canon` 209 entries, `check:criticality` 748 entries and `check:layout` all exit 0. `npm run verify` exited 0 at 2026-12-25 00:29:14 PST (start 00:16:01 PST): unit 2,810 pass, 0 fail, 0 cancelled, 0 skipped in 251 files; brain 142 pass; relay 15 pass; contracts 127 passed, 34 skipped; `check:stats` 5 rules, 0 failed; `check:vocabulary` 468 terms, 1,616 files, 0 orphans; `check:known-errors` 315 rows, 0 orphans; `check:docs` 114 documents. Keys marked OFF in this workspace are not stored by this change; Chenzo saves them in project secrets. Live connected apps were not called or changed.
+
 ## 2026-12-24 - Root AI features and resources register (m356, spec version 38)
 
 spec-version: 38

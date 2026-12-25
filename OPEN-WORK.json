@@ -3761,6 +3761,24 @@
       "proof": "root AI feature and resource register and guard committed; verify exit 0 at 2026-12-24 23:39:06 PST"
     },
     {
+      "id": "m357-configure-and-complete-the-root-ai-resource",
+      "title": "m357: configure and complete the root AI resource config and every live agent tool",
+      "state": "done",
+      "opened": "2026-12-25T08:14:17Z",
+      "next": "Chenzo saves the missing keys in Freebuff Settings > Project settings > Secrets or ~/.config/aave-keeper/secrets.env; no code action remains.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-25T08:29:49Z",
+          "note": "freebuff: Added config/ai-resources.json as the machine-readable root AI resource config (12 agent feature groups and every live tool, 34 skills, 5 model providers, 13 API routes, 14 connected apps, 10 external resources, 11 setup steps); completed the AI register in AGENTS.md with the missing tools, Cloud Brain MCP row and config pointer; added api-routes, model-fallback and env-canon gates to .agents/config.json; extended the existing root guard to check the config against code, env canon, docs and scripts."
+        }
+      ],
+      "estimateMin": 45,
+      "closed": "2026-12-25T08:29:49Z",
+      "proof": "root AI resource config and complete register committed; verify exit 0 at 2026-12-25 00:29:14 PST"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

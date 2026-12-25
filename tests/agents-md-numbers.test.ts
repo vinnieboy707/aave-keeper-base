@@ -356,4 +356,120 @@ test('root AGENTS.md hard numbers match the code and the latest measured gas rea
   ]) {
     assert.ok(aiSection.includes(`\`${tool}\``), `the AI register is missing agent feature: ${tool}`);
   }
+
+  // m357: the machine-readable root AI config (config/ai-resources.json) must
+  // match the register, the real provider and route registries, the env canon
+  // and the live npm gates. It may carry exact env names only, never a value.
+  const aiConfig = JSON.parse(read('config/ai-resources.json')) as {
+    schema: string;
+    register: string;
+    secretRule: string;
+    agentFeatures: Array<{ id: string; name: string; tools: string[]; rule: string; gate: string | null }>;
+    accountSkills: Array<{ name: string; local: string | null; role: string }>;
+    modelProviders: { source: string; gate: string; status: string; order: string[]; envNames: string[]; rule: string };
+    apiRoutes: { source: string; gate: string; status: string; working: string[]; dead: string[]; rule: string; envNames: string[] };
+    connectedApps: Array<{ name: string; repoWiring: string[]; envNames: string[]; use: string }>;
+    externalResources: Array<{ name: string; repoWiring: string[]; envNames: string[]; gate: string; use: string }>;
+    gates: string[];
+    statusCommands: string[];
+    setup: Array<{ name: string; envNames: string[]; where: string; gate: string }>;
+  };
+  assert.equal(aiConfig.schema, 'ai-resources/1', 'the root AI config schema must stay ai-resources/1');
+  assert.equal(aiConfig.register, 'AGENTS.md#AI feature and resource register', 'the root AI config must point at the AI register');
+  assert.ok(aiConfig.secretRule.includes('never be committed or printed'), 'the root AI config must carry the secret rule');
+  assert.ok(aiSection.includes('`config/ai-resources.json`'), 'the AI register must name the machine-readable root AI config');
+  assert.ok(aiSection.includes('`npm run check:model-fallback`') && aiSection.includes('`npm run check:api-routes`') && aiSection.includes('`npm run check:env-canon`'), 'the AI register must name the AI config gates');
+  const envCanon = JSON.parse(read('data/env-canon.json')) as { entries: Array<{ name: string }> };
+  const canonNames = new Set(envCanon.entries.map((entry) => entry.name));
+  const keysDoc = read('docs/KEYS.md');
+  const envExample = read('.env.example');
+  const checkEnvName = (name: string, where: string): void => {
+    assert.match(name, /^[A-Z][A-Z0-9_]*$/, `${where} must name an env variable, got ${name}`);
+    assert.ok(canonNames.has(name), `${where} names env ${name} that is not in data/env-canon.json`);
+    assert.ok(keysDoc.includes(name) || envExample.includes(name), `${where} names env ${name} that is not documented in docs/KEYS.md or .env.example`);
+  };
+  const checkScript = (name: string, where: string): void => {
+    assert.ok(name in pkg.scripts, `${where} names missing npm script ${name}`);
+  };
+  const checkFiles = (files: readonly string[], where: string): void => {
+    assert.ok(files.length > 0, `${where} must name at least one repo file`);
+    for (const file of files) assert.ok(existsSync(join(ROOT, file)), `${where} names missing path ${file}`);
+  };
+  const featureIds = [
+    'cloud-workspace', 'batch-code-exploration', 'subagents', 'web-research', 'browser-preview',
+    'session-history', 'feature-groups-and-artifacts', 'media-tools', 'connected-app-tools',
+    'service-setup-links', 'documents-and-skills', 'questions-and-files',
+  ];
+  assert.deepEqual(aiConfig.agentFeatures.map((feature) => feature.id), featureIds, 'the root AI config must hold every agent feature group in order');
+  for (const feature of aiConfig.agentFeatures) {
+    assert.ok(feature.name.length > 0 && feature.rule.length > 0, `agent feature ${feature.id} must have a name and a rule`);
+    assert.ok(feature.tools.length > 0, `agent feature ${feature.id} must name tools`);
+    for (const tool of feature.tools) {
+      assert.ok(aiSection.includes(`\`${tool}\``), `the AI register is missing config tool ${tool} (feature ${feature.id})`);
+    }
+    if (feature.gate !== null) checkScript(feature.gate, `agent feature ${feature.id}`);
+  }
+  for (const tool of [
+    'spawn_agents', 'freebuff_projects_subagent', 'researcher_web', 'freebuff_auditor', 'call_tool',
+    'doc', 'slides', 'sheet', 'data', 'whiteboard', 'design', 'pdf', 'video', 'cloud_image_link',
+    'import_artifact_media', 'get_artifact_media_link', 'export_artifact_video',
+    'connect_integration', 'search_integration_tools', 'get_integration_tool_schemas', 'run_integration_tools',
+    'gravity_index', 'render_ui', 'cloud_read_document', 'cloud_read_skill', 'cloud_manage_skills',
+    'ask_questions', 'reveal_file',
+  ]) {
+    assert.ok(aiSection.includes(`\`${tool}\``), `the AI register is missing live agent tool: ${tool}`);
+  }
+  assert.equal(aiConfig.accountSkills.length, 34, 'the root AI config must hold all 34 account skills');
+  assert.equal(new Set(aiConfig.accountSkills.map((skill) => skill.name)).size, 34, 'the root AI config account skills must be unique');
+  for (const skill of aiConfig.accountSkills) {
+    assert.ok(aiSection.includes(`\`${skill.name}\``), `the AI register is missing skill ${skill.name}`);
+    assert.ok(['money', 'repo', 'engineering'].includes(skill.role), `account skill ${skill.name} has an unknown role ${skill.role}`);
+    if (skill.local !== null) assert.ok(existsSync(join(ROOT, skill.local)), `account skill ${skill.name} names missing local file ${skill.local}`);
+  }
+  assert.deepEqual(aiConfig.modelProviders.order, [...MODEL_PROVIDER_ORDER], 'the root AI config model order must match src/model-fallback.ts');
+  assert.deepEqual(aiConfig.modelProviders.envNames, MODEL_PROVIDERS.flatMap((provider) => provider.keyEnvNames), 'the root AI config model env names must match src/model-fallback.ts');
+  assert.ok(existsSync(join(ROOT, aiConfig.modelProviders.source)), 'the root AI config model source must exist');
+  checkScript(aiConfig.modelProviders.gate, 'model providers gate');
+  checkScript(aiConfig.modelProviders.status, 'model providers status');
+  assert.ok(aiConfig.modelProviders.rule.length > 0, 'the root AI config model rule must not be empty');
+  for (const name of aiConfig.modelProviders.envNames) checkEnvName(name, 'model providers');
+  const apiWorking = API_ROUTES.filter((route) => route.working).map((route) => route.id);
+  const apiDead = API_ROUTES.filter((route) => !route.working).map((route) => route.id);
+  assert.deepEqual(aiConfig.apiRoutes.working, apiWorking, 'the root AI config working API ids must match src/api-routes.ts');
+  assert.deepEqual(aiConfig.apiRoutes.dead, apiDead, 'the root AI config dead API ids must match src/api-routes.ts');
+  assert.ok(existsSync(join(ROOT, aiConfig.apiRoutes.source)), 'the root AI config API source must exist');
+  checkScript(aiConfig.apiRoutes.gate, 'API routes gate');
+  checkScript(aiConfig.apiRoutes.status, 'API routes status');
+  assert.deepEqual(aiConfig.apiRoutes.envNames, ['OPENROUTER_API_KEY', 'COINMARKETCAP_API_KEY', 'CRYPTOCOMPARE_API_KEY'], 'the root AI config API env names must match the three working keys');
+  for (const name of aiConfig.apiRoutes.envNames) checkEnvName(name, 'API routes');
+  const appNames = ['Alchemy', 'Anthropic Administrator', 'Etherscan', 'Gemini', 'GitHub', 'GitLab', 'Gmail', 'Google Analytics', 'Google Calendar', 'Google Docs', 'Google Drive', 'Google Super', 'Supabase', 'Uniswap API'];
+  assert.deepEqual(aiConfig.connectedApps.map((app) => app.name), appNames, 'the root AI config must hold all 14 connected apps in the register order');
+  for (const app of aiConfig.connectedApps) {
+    assert.ok(aiSection.includes(`| ${app.name} |`), `the AI register is missing connected app ${app.name}`);
+    assert.ok(app.use.length > 0, `connected app ${app.name} must state its use and limit`);
+    if (app.repoWiring.length > 0) checkFiles(app.repoWiring, `connected app ${app.name}`);
+    for (const name of app.envNames) checkEnvName(name, `connected app ${app.name}`);
+  }
+  assert.equal(aiConfig.externalResources.length, 10, 'the root AI config must hold all 10 external resource rows');
+  for (const resource of aiConfig.externalResources) {
+    assert.ok(aiSection.includes(`| ${resource.name} |`), `the AI register is missing external resource ${resource.name}`);
+    assert.ok(resource.use.length > 0, `external resource ${resource.name} must state its use and limit`);
+    checkFiles(resource.repoWiring, `external resource ${resource.name}`);
+    checkScript(resource.gate, `external resource ${resource.name}`);
+    for (const name of resource.envNames) checkEnvName(name, `external resource ${resource.name}`);
+  }
+  for (const gate of aiConfig.gates) checkScript(gate, 'root AI config gate');
+  for (const script of aiConfig.statusCommands) checkScript(script, 'root AI config status command');
+  assert.ok(aiConfig.setup.length >= 10, 'the root AI config must hold the setup steps for every missing key group');
+  for (const step of aiConfig.setup) {
+    assert.ok(step.name.length > 0 && step.where.includes('Secrets'), `setup step ${step.name} must name where to save the key`);
+    assert.ok(step.envNames.length > 0, `setup step ${step.name} must name its env variables`);
+    for (const name of step.envNames) checkEnvName(name, `setup step ${step.name}`);
+    checkScript(step.gate, `setup step ${step.name}`);
+  }
+  assert.equal(/\bsk-[A-Za-z0-9_-]{16,}|\bgh[pousr]_[A-Za-z0-9]{20,}|\b0x[a-fA-F0-9]{64}\b|(?:api_key|token|secret)=[^&\s"]+/i.test(read('config/ai-resources.json')), false, 'config/ai-resources.json must store env names only, never a key-shaped value');
+  const agentConfig = JSON.parse(read('.agents/config.json')) as { gates: Array<{ name: string; run: string }> };
+  for (const name of ['api-routes', 'model-fallback', 'env-canon']) {
+    assert.ok(agentConfig.gates.some((gate) => gate.name === name), `.agents/config.json must configure the ${name} gate`);
+  }
 });
