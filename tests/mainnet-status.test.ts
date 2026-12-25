@@ -222,7 +222,7 @@ describe('mainnet status', () => {
     try {
       const result = await runStatus(rpc.url);
       assert.notEqual(result.status, 0, `a failed read must exit non-zero: ${result.output}`);
-      assert.match(result.output, /owner balance\s*: FAILED — fake balance read failed — source http:\/\/127\.0\.0\.1:\d+ — read \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} UTC/);
+      assert.match(result.output, /owner balance\s*: FAILED — fake balance read failed — source http:\/\/127\.0\.0\.1:\d+ — read \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} UTC \(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} (?:PST|PDT)\)/);
       assert.match(result.output, /owner funding target\s*: FAILED — fake balance read failed/);
       assert.match(result.output, /owner shortfall\s*: FAILED — fake balance read failed/);
       assert.match(result.output, /readiness\s*: FAILED — not run because a chain read failed/);
@@ -239,6 +239,27 @@ describe('mainnet status', () => {
     } finally {
       await rpc.close();
     }
+  });
+
+  it('every operator and scan read time prints Pacific time beside UTC and the scan scripts call the shared PT formatter', () => {
+    const status = readFileSync(join(ROOT, 'scripts', 'mainnet-status.mjs'), 'utf8');
+    assert.match(status, /import \{ formatLosAngelesPst \} from '\.\/borrower-buckets-lib\.mjs'/, 'status must use the shared PT formatter');
+    assert.match(status, /export function formatWhen\(date\)/, 'status must export the dual-time formatter');
+    assert.match(status, /formatWhen\(readAt\)/, 'status lines must print UTC and PT beside each other');
+    const gate = readFileSync(join(ROOT, 'scripts', 'gate-100.mjs'), 'utf8');
+    assert.match(gate, /formatWhen\(line\.readAt\)/, 'gate-100 lines must print UTC and PT beside each other');
+    const expectations: readonly (readonly [string, string])[] = [
+      ['scripts/borrower-buckets-enrich.mjs', 'formatLosAngelesPst(nowIso)'],
+      ['scripts/competition.mjs', 'formatLosAngelesPst(headIso)'],
+      ['scripts/liquidation-scout.mjs', 'formatLosAngelesPst(readAt)'],
+      ['scripts/status.ts', 'ptTime(ms)'],
+    ];
+    for (const [file, needle] of expectations) {
+      const source = readFileSync(join(ROOT, file), 'utf8');
+      assert.ok(source.includes(needle), `${file} must print Pacific time with ${needle}`);
+    }
+    const statusTs = readFileSync(join(ROOT, 'scripts', 'status.ts'), 'utf8');
+    assert.match(statusTs, /timeZone: 'America\/Los_Angeles'/, 'status.ts must format Pacific time from America/Los_Angeles');
   });
 
   it('contains no send, key or write call and only names read-only RPC methods', () => {

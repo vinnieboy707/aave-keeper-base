@@ -28,7 +28,7 @@ import {
 } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { oracleAbi } from '../src/abi.js';
-import { ownerGasCeilingUsd, ownerSpendRefusal, recordScriptRefusal } from '../src/allow-paths.js';
+import { ownerCallDryRun, ownerGasCeilingUsd, ownerSpendRefusal, recordScriptRefusal } from '../src/allow-paths.js';
 import { chainEntry } from '../src/chains.js';
 import { loadConfig } from '../src/config.js';
 import { attachKeeperSigner } from '../src/signer.js';
@@ -50,7 +50,7 @@ const ERC20 = parseAbi([
   'function transfer(address to, uint256 amount) returns (bool)',
 ]);
 
-const CONFIRM = process.argv.includes('--confirm');
+const DRY_RUN = ownerCallDryRun({ argv: process.argv, env: process.env });
 
 function arg(name: string): string | undefined {
   const index = process.argv.indexOf(`--${name}`);
@@ -155,8 +155,8 @@ async function main(): Promise<void> {
   console.log(`ETH to send ${formatEther(ethSendWei)}`);
   console.log(`spend cap  $${ceilingUsd.toFixed(2)} USD (OWNER_GAS_CEILING_USD)`);
 
-  if (!CONFIRM) {
-    console.log('\ndry run: nothing signed. Re-run with --confirm to send.');
+  if (DRY_RUN) {
+    console.log('\ndry run: nothing signed (DRY_RUN=true or --dry-run forces dry even with --confirm). Re-run with --confirm and DRY_RUN unset to send.');
     return;
   }
 

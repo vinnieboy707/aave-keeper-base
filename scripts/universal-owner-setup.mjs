@@ -10,6 +10,14 @@ import { spawnSync } from 'node:child_process';
 const CHAINS = new Set([1, 8453, 42161]);
 const REQUIRED = ['OWNER_ADDRESS', 'OPERATOR_ADDRESS', 'OWNER_PRIVATE_KEY', 'UNIVERSAL_EXECUTOR_ADDRESS', 'UNIVERSAL_LENDER', 'UNIVERSAL_MAX_LOAN_ASSET', 'UNIVERSAL_MAX_LOAN_CAP', 'UNIVERSAL_ALLOWED_TARGET', 'UNIVERSAL_ALLOWED_SELECTOR', 'UNIVERSAL_PROVIDER', 'UNIVERSAL_LENDER_FEE_BPS'];
 
+export function ownerSetupDryRun(argv = process.argv, env = process.env) {
+  const confirmed = argv.includes('--confirm');
+  const forcedDry = argv.includes('--dry-run');
+  const value = String(env.DRY_RUN ?? '').trim().toLowerCase();
+  const dryEnv = value === '1' || value === 'true' || value === 'yes' || value === 'on';
+  return !confirmed || forcedDry || dryEnv;
+}
+
 export function buildOwnerPlan(env = process.env, chainId = Number(env.CHAIN_ID ?? '1')) {
   if (!CHAINS.has(chainId)) return { ok: false, reason: `REFUSED: CHAIN_ID must be 1, 8453 or 42161; got ${chainId}` };
   const missing = REQUIRED.filter((name) => !(env[name] ?? '').trim());
@@ -28,7 +36,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.error(plan.reason);
     process.exit(1);
   }
-  const confirm = process.argv.includes('--confirm');
+  const dryRun = ownerSetupDryRun();
+  const confirm = !dryRun;
   for (const [fn, args] of plan.calls) {
     console.log(`${confirm ? 'SEND' : 'PLAN'} ${fn}(${args.join(', ')}) on chain ${plan.chainId}`);
     if (confirm) {
@@ -41,4 +50,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     }
   }
   console.log(plan.note);
+  if (dryRun) console.log('dry run: nothing sent (no --confirm, or DRY_RUN=true or --dry-run forces dry).');
 }

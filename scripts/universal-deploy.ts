@@ -21,12 +21,13 @@ import {
   type Hex,
 } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
+import { ownerCallDryRun } from '../src/allow-paths.js';
 import { chainEntry } from '../src/chains.js';
+import { redactSecrets } from '../src/logger.js';
 import { loadConfig } from '../src/config.js';
 import { resolveSigner } from '../src/signer.js';
 
 const ARTIFACT = 'contracts/build/contracts_UniversalExecutor_sol_UniversalExecutor';
-const CONFIRM = process.argv.includes('--confirm');
 const MIN_PROFIT_BPS = 1n;
 const CHAINS = new Set([1, 8453, 42161]);
 
@@ -102,8 +103,9 @@ async function main(): Promise<void> {
   console.log('gas      :', gas.toString(), 'cost', `${formatEther(cost)} ETH`, 'required', `${formatEther(required)} ETH`);
   console.log('balance  :', `${formatEther(balance)} ETH`);
   if (balance < required) throw new Error(`signer balance is below the required ${formatEther(required)} ETH; nothing was sent`);
-  if (!CONFIRM) {
-    console.log('preflight only. Re-run with `-- --confirm` to deploy. Nothing was sent.');
+  const dryRun = ownerCallDryRun({ argv: process.argv, env: process.env });
+  if (dryRun) {
+    console.log('preflight only (DRY_RUN=true or --dry-run forces dry even with --confirm). Re-run with `-- --confirm` and DRY_RUN unset to deploy. Nothing was sent.');
     return;
   }
 
@@ -131,6 +133,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
-  console.error(`FAILED: ${error instanceof Error ? error.message.split('\n')[0] : String(error)}`);
+  console.error(`FAILED: ${redactSecrets(error instanceof Error ? error.message.split('\n')[0] ?? '' : String(error))}`);
   process.exitCode = 1;
 });

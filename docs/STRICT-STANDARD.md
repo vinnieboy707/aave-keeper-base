@@ -46,12 +46,30 @@ incomplete or a failed attempt has no audit line. `npm run profit:report` prints
 attempts, wins, losses, net and break-even since the last consolidation marker;
 a missing ledger prints zero attempts, never a failed read.
 
+## Completeness (m353)
+
+A thing is complete only when it is as complete as it can get. Nothing is left
+that can be done to finish it. If anything can still be completed, it is not
+complete. Before you write complete, done or finished, list every remaining item
+and show for each one that it needs only Chenzo's key, money, signature,
+decision or a live fact outside reach. Do every item that does not need those
+first. `npm run check:complete` (`scripts/complete-check.ts`) enforces this on
+`OPEN-WORK.json` done rows, handoff entries with a `done` line from
+`2026-12-25T13:00:00Z`, `docs/CHANGELOG.md` sections and completion reports under
+`docs/audit/`. A remaining item needs one of the five gate codes `chenzo-key`,
+`chenzo-money`, `chenzo-signature`, `chenzo-decision` or `live-fact`, or it must
+be done first. The check runs a canary on its own gate matcher every time; a
+matcher that accepts doable work or misses a gate fails with `complete-check
+weakened`. The rule text lives in the root [AGENTS.md](../AGENTS.md) and the
+handoff kit block.
+
 ## One command
 
 `npm run verify:strict` runs, in order, lint, the strict type check,
-`check:env-canon`, `check:known-errors`, `check:profit-track`, `npm test`,
-`npm run verify`, `check:stats`, `check:docs` and `check:strict-standard`. A
-failure stops the chain with a non-zero exit on the first regression.
+`check:env-canon`, `check:known-errors`, `check:complete`, `check:profit-track`,
+`npm test`, `npm run verify`, `check:stats`, `check:docs` and
+`check:strict-standard`. A failure stops the chain with a non-zero exit on the
+first regression.
 `npm run check:strict-standard` fails when this standard, the root
 [AGENTS.md](../AGENTS.md) or the `verify:strict` order drifts.
 

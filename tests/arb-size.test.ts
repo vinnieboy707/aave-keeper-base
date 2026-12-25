@@ -22,7 +22,9 @@ import {
   flashFeeRaw,
   optimiseArbSize,
   poolInputDepthRaw,
+  readAaveAvailableLiquidity,
   readArbPoolDepth,
+  readArbTickBound,
   sqrtPriceX96ForRawPrice,
   type ArbOptimalSizeInput,
   type ArbPoolDepth,
@@ -374,6 +376,134 @@ test('the optimiser reads the listed pool state and the reader refuses failed or
   });
   assert.equal(zero.ok, false);
   if (!zero.ok) assert.match(zero.reason, /zero active liquidity/);
+});
+
+test('readArbTickBound uses slot0, tickSpacing, tickBitmap and ticks and bounds a size inside the active range', async () => {
+  const poolState = { sqrtPriceX96: Q96, liquidity: 1_000_000n * E18, feePips: 500 };
+  const calls: string[] = [];
+  const client = {
+    readContract: async (args: { functionName: string; args?: readonly unknown[] }): Promise<unknown> => {
+      calls.push(args.functionName);
+      switch (args.functionName) {
+        case 'slot0':
+          return [Q96, 0, 0, 0, 0, 0, true];
+        case 'tickSpacing':
+          return 60;
+        case 'tickBitmap': {
+          const word = Number(args.args?.[0]);
+          if (word === 0) return 2n; // bit 1 -> compressed tick 1 -> tick 60
+          if (word === -1) return 1n << 255n; // bit 255 -> compressed tick -1 -> tick -60
+          return 0n;
+        }
+        case 'ticks':
+          return [1n, 0n, 0n, 0n, 0n, 0n, 0, true];
+        default:
+          throw new Error(`unexpected read ${args.functionName}`);
+      }
+    },
+  };
+  const base = {
+    client: readClient(client.readContract),
+    pool: POOL_1,
+    blockNumber: 123n,
+    sqrtPriceX96: Q96,
+    liquidity: 1_000_000n * E18,
+    feePips: 500,
+  };
+  const down = await readArbTickBound({ ...base, zeroForOne: true });
+  assert.equal(down.ok, true);
+  if (down.ok) {
+    assert.equal(down.bound.tick, 0);
+    assert.equal(down.bound.tickSpacing, 60);
+    assert.equal(down.bound.nextTick, -60);
+    assert.ok(down.bound.maxInputRaw > 0n);
+    assert.equal(quoteV3(poolState, down.bound.maxInputRaw, true, down.bound.nextSqrtPriceX96).inRange, true, 'the bound stays inside the range');
+    assert.equal(quoteV3(poolState, down.bound.maxInputRaw * 2n + 1_000n, true, down.bound.nextSqrtPriceX96).inRange, false, 'twice the bound crosses the tick');
+  }
+  const up = await readArbTickBound({ ...base, zeroForOne: false });
+  assert.equal(up.ok, true);
+  if (up.ok) {
+    assert.equal(up.bound.nextTick, 60);
+    assert.equal(quoteV3(poolState, up.bound.maxInputRaw, false, up.bound.nextSqrtPriceX96).inRange, true, 'the bound stays inside the range upward');
+    assert.equal(quoteV3(poolState, up.bound.maxInputRaw * 2n + 1_000n, false, up.bound.nextSqrtPriceX96).inRange, false, 'twice the bound crosses the tick upward');
+  }
+  for (const method of ['slot0', 'tickSpacing', 'tickBitmap', 'ticks']) {
+    assert.ok(calls.includes(method), `tick bound must call ${method}()`);
+  }
+
+  const failed = await readArbTickBound({ ...base, client: readClient(async () => { throw new Error('HTTP 503 from RPC'); }), zeroForOne: true });
+  assert.equal(failed.ok, false);
+  if (!failed.ok) assert.match(failed.reason, /HTTP 503 from RPC/);
+  const uninitialized = await readArbTickBound({
+    ...base,
+    zeroForOne: false,
+    client: readClient(async (args) => {
+      if (args.functionName === 'slot0') return [Q96, 0, 0, 0, 0, 0, true];
+      if (args.functionName === 'tickSpacing') return 60;
+      if (args.functionName === 'tickBitmap') return 2n;
+      return [0n, 0n, 0n, 0n, 0n, 0n, 0, false];
+    }),
+  });
+  assert.equal(uninitialized.ok, false);
+  if (!uninitialized.ok) assert.match(uninitialized.reason, /not initialized/);
+  const noTick = await readArbTickBound({
+    ...base,
+    zeroForOne: false,
+    client: readClient(async (args) => {
+      if (args.functionName === 'slot0') return [Q96, 0, 0, 0, 0, 0, true];
+      if (args.functionName === 'tickSpacing') return 60;
+      return 0n;
+    }),
+  });
+  assert.equal(noTick.ok, false);
+  if (!noTick.ok) assert.match(noTick.reason, /no initialized tick found/);
+});
+
+test('readAaveAvailableLiquidity reads the aToken and its balance at the pinned block and refuses failure', async () => {
+  const calls: string[] = [];
+  const ok = await readAaveAvailableLiquidity({
+    client: readClient(async (args) => {
+      calls.push(`${args.functionName}:${args.address}`);
+      if (args.functionName === 'getReserveData') {
+        const reserve: unknown[] = new Array(15).fill(0n);
+        reserve[8] = TOKEN_A;
+        return reserve;
+      }
+      if (args.functionName === 'balanceOf') return 777n;
+      throw new Error(`unexpected read ${args.functionName}`);
+    }),
+    pool: POOL_1,
+    asset: TOKEN_B,
+    blockNumber: 123n,
+  });
+  assert.equal(ok.ok, true);
+  if (ok.ok) {
+    assert.equal(ok.aToken, TOKEN_A);
+    assert.equal(ok.availableRaw, 777n);
+  }
+  assert.ok(calls.some((call) => call.startsWith('getReserveData:')));
+  assert.ok(calls.some((call) => call === `balanceOf:${TOKEN_A}`));
+  const failed = await readAaveAvailableLiquidity({
+    client: readClient(async () => { throw new Error('HTTP 503 from RPC'); }),
+    pool: POOL_1,
+    asset: TOKEN_B,
+    blockNumber: 123n,
+  });
+  assert.equal(failed.ok, false);
+  if (!failed.ok) assert.match(failed.reason, /HTTP 503 from RPC/);
+});
+
+test('arbitrage scan wires the optimiser at the pinned block and refuses a size that crosses an initialized tick', () => {
+  const scan = readFileSync(join(ROOT, 'scripts/arbitrage-scan.ts'), 'utf8');
+  for (const token of ['optimiseArbSize', 'readArbPoolDepth', 'readArbTickBound', 'readAaveAvailableLiquidity', 'blockNumber', 'REFUSED_TICK_CROSSING', 'optimalSize']) {
+    assert.ok(scan.includes(token), `arbitrage scan drops ${token}`);
+  }
+  assert.match(scan, /readArbPoolDepth\(\{ client, pool: pair\.venueA\.pool, blockNumber/, 'pool depth reads must pin the block');
+  assert.match(scan, /crossesLeg1 \|\| crossesLeg2/, 'a crossing size must be refused');
+  const doc = readFileSync(join(ROOT, 'docs/ARBITRAGE.md'), 'utf8');
+  assert.ok(!doc.includes('not yet used'), 'ARBITRAGE.md must not say the tick-crossing reads are unused');
+  assert.ok(doc.includes('readArbTickBound'), 'ARBITRAGE.md must name the tick-crossing reader');
+  assert.ok(doc.includes('optimiseArbSize') && doc.includes('arbitrage-scan'), 'ARBITRAGE.md must name the optimiser and scan');
 });
 
 test('the definition doc and machine file record the optimiser and its pool reads', () => {

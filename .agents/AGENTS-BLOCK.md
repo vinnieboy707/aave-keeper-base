@@ -26,6 +26,8 @@ not a chore. It adds `Agent:`, `Device:`, `Work-Item:` and `Handoff:` trailers t
 audit clean on changed files (no syntax error, conflict marker or silent catch), tests green. If it fails, the
 session is not finished: fix it, or write the gap as the `next` of your entry and say so.
 
+**Completeness rule (m353).** A thing is complete only when it is as complete as it can get. Nothing is left that can be done to finish it. If anything can still be completed, it is not complete. Before you write complete, done or finished, list every remaining item and show for each one that it needs only Chenzo's key, money, signature, decision or a live fact outside reach. Do every item that does not need those first. `npm run check:complete` enforces this on OPEN-WORK.json done rows, handoff done entries from `2026-12-25T13:00:00Z`, docs/CHANGELOG.md sections and completion reports under docs/audit/.
+
 **Who pushes where:** Freebuff is the agent that is around the most, so it pushes its work straight to `main` (the
 push check refuses files that do not parse or hold conflict markers). Claude sessions work on `claude/<item>` branches
 and open pull requests. Both write the same handoff note on every commit.

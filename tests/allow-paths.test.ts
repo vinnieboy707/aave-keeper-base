@@ -130,10 +130,23 @@ describe('owner scripts refuse until confirmed and write a refusal audit row (F9
     assert.equal(ownerCallDryRun({ argv: ['--confirm'], env: { DRY_RUN: 'false' } }), false);
   });
 
-  it('set-operator and allow-paths both use the confirm rule', () => {
-    for (const file of ['scripts/set-operator.ts', 'scripts/allow-paths.ts', 'scripts/deploy.ts']) {
-      assert.match(readFileSync(file, 'utf8'), /ownerCallDryRun\(/, `${file} must use ownerCallDryRun`);
+  it('every owner call script uses the confirm rule, so DRY_RUN=true and --dry-run beat --confirm', () => {
+    for (const file of [
+      'scripts/set-operator.ts',
+      'scripts/allow-paths.ts',
+      'scripts/deploy.ts',
+      'scripts/set-min-profit-bps.ts',
+      'scripts/rescue-tokens.ts',
+      'scripts/sweep.ts',
+      'scripts/universal-deploy.ts',
+    ]) {
+      const source = readFileSync(file, 'utf8');
+      assert.match(source, /ownerCallDryRun\(/, `${file} must use ownerCallDryRun`);
+      assert.match(source, /argv: process\.argv, env: process\.env/, `${file} must pass argv and env to ownerCallDryRun`);
     }
+    const setup = readFileSync('scripts/universal-owner-setup.mjs', 'utf8');
+    assert.match(setup, /export function ownerSetupDryRun\(/, 'universal-owner-setup.mjs must export ownerSetupDryRun');
+    assert.match(setup, /const dryRun = ownerSetupDryRun\(\);/, 'universal-owner-setup.mjs must decide from ownerSetupDryRun');
   });
 
   it('writes a hashed refusal audit row for a script and keeps the message', () => {

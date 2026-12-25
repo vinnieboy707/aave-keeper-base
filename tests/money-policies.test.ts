@@ -6,11 +6,17 @@ import {
 } from '../src/money-policies.js';
 
 describe('money policies M1 to M10', () => {
-  it('M1 profit floor refuses negative, unknown, or below gas plus floor net', () => {
-    assert.equal(checkProfitFloor({ netUsd: '-0.01', gasUsd: '0.20', floorUsd: '0.01' }).ok, false);
-    assert.equal(checkProfitFloor({ netUsd: null, gasUsd: '0.20', floorUsd: '0.01' }).ok, false);
-    assert.equal(checkProfitFloor({ netUsd: '0.20', gasUsd: '0.20', floorUsd: '0.01' }).ok, false);
-    assert.equal(checkProfitFloor({ netUsd: '0.21', gasUsd: '0.20', floorUsd: '0.01' }).ok, true);
+  it('M1 profit floor refuses negative, unknown, or net not above gas; no extra cent is required', () => {
+    assert.equal(checkProfitFloor({ netUsd: '-0.01', gasUsd: '0.20' }).ok, false);
+    assert.equal(checkProfitFloor({ netUsd: null, gasUsd: '0.20' }).ok, false);
+    assert.equal(checkProfitFloor({ netUsd: '0.20', gasUsd: '0.20' }).ok, false);
+    assert.equal(checkProfitFloor({ netUsd: '0.19', gasUsd: '0.20' }).ok, false);
+    const oneMicroAbove = checkProfitFloor({ netUsd: '0.200001', gasUsd: '0.20' });
+    assert.equal(oneMicroAbove.ok, true, 'net one micro-dollar above gas clears the zero line; no 0.01 floor is added');
+    const belowOldFloor = checkProfitFloor({ netUsd: '0.205', gasUsd: '0.20' });
+    assert.equal(belowOldFloor.ok, true, 'the removed 0.01 USD floor must not refuse 0.005 USD over gas');
+    const rejected = checkProfitFloor({ netUsd: '0.20', gasUsd: '0.20' });
+    assert.match(rejected.ok ? '' : `${rejected.code} ${rejected.reason}`, /M1_BELOW_ZERO_LINE.*minProfitOverGasUsd is 0/);
   });
 
   it('M2 fresh quote skips and logs a stale quote', () => {

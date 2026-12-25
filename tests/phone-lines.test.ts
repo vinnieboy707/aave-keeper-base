@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 // @ts-expect-error -- plain .mjs script has no type declarations
 import { buildLiveStart, missingSecrets, stopOldKeeper } from '../scripts/live-start.mjs';
 // @ts-expect-error -- plain .mjs script has no type declarations
-import { buildOwnerPlan } from '../scripts/universal-owner-setup.mjs';
+import { buildOwnerPlan, ownerSetupDryRun } from '../scripts/universal-owner-setup.mjs';
 
 describe('live start and owner plans', () => {
   it('refuses live start by missing secret names and builds the mainnet LIVE plan when set', () => {
@@ -51,6 +51,13 @@ describe('live start and owner plans', () => {
     if (!plan.ok) return;
     assert.deepEqual(plan.calls.map((c: [string, string[]]) => c[0]), ['setLender', 'setAllowedCall', 'setMaxLoan']);
     assert.match(plan.note, /setPathAllowed and transferOwnership do not exist/);
+    assert.equal(ownerSetupDryRun([], {}), true, 'no --confirm is a dry run');
+    assert.equal(ownerSetupDryRun(['--confirm'], {}), false, '--confirm with no dry env sends');
+    assert.equal(ownerSetupDryRun(['--confirm'], { DRY_RUN: 'true' }), true, 'DRY_RUN=true wins over --confirm');
+    assert.equal(ownerSetupDryRun(['--confirm'], { DRY_RUN: '1' }), true, 'DRY_RUN=1 wins over --confirm');
+    assert.equal(ownerSetupDryRun(['--confirm', '--dry-run'], {}), true, '--dry-run wins over --confirm');
+    assert.equal(ownerSetupDryRun([], { DRY_RUN: 'false' }), true, 'DRY_RUN=false alone must not send');
+    assert.equal(ownerSetupDryRun(['--confirm'], { DRY_RUN: 'false' }), false);
   });
 
   it('the phone doc has one live line and one line for each chain', () => {

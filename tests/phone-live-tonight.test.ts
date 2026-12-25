@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +13,7 @@ import {
   firstMissingLive,
   operatorBalanceLine,
   parseKeyAddress,
+  readOperatorBalance,
 } from '../scripts/phone-live.js';
 
 const ROOT = process.cwd();
@@ -43,6 +46,47 @@ function waitGone(pid: number): boolean {
 }
 
 describe('mainnet live tonight guards', () => {
+  it('readOperatorBalance reads chain 1 and the balance from a local JSON-RPC stub and refuses another chain', async () => {
+    const methods: string[] = [];
+    let chain = '0x1';
+    const server = createServer((req, res) => {
+      let body = '';
+      req.on('data', (chunk: Buffer) => {
+        body += chunk.toString();
+      });
+      req.on('end', () => {
+        const call = JSON.parse(body) as { id: number; method: string };
+        methods.push(call.method);
+        let result: unknown;
+        if (call.method === 'eth_chainId') result = chain;
+        else if (call.method === 'eth_getBalance') result = '0x1234';
+        res.setHeader('content-type', 'application/json');
+        res.end(
+          JSON.stringify(
+            result === undefined
+              ? { jsonrpc: '2.0', id: call.id, error: { code: -32601, message: `mock has no ${call.method}` } }
+              : { jsonrpc: '2.0', id: call.id, result },
+          ),
+        );
+      });
+    });
+    await new Promise<void>((resolveListen) => server.listen(0, '127.0.0.1', resolveListen));
+    const port = (server.address() as AddressInfo).port;
+    try {
+      const wei = await readOperatorBalance(`http://127.0.0.1:${port}`, FAKE_ADDRESS);
+      assert.equal(wei, 0x1234n, 'the balance is the hex quantity the RPC returned');
+      assert.deepEqual(methods.slice(0, 2), ['eth_chainId', 'eth_getBalance']);
+      chain = '0x2105';
+      await assert.rejects(
+        () => readOperatorBalance(`http://127.0.0.1:${port}`, FAKE_ADDRESS),
+        /RPC chain id is 8453, expected 1/,
+        'a non-mainnet RPC must be refused, never read as a balance',
+      );
+    } finally {
+      server.close();
+    }
+  });
+
   it('finish-mainnet stops a stale raw keeper before live start so it cannot block', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'stale-keeper-'));
     const script = join(dir, 'src', 'index.ts');

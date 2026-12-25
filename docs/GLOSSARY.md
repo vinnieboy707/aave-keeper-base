@@ -133,7 +133,8 @@ A keeper's capital is at risk if it repays debt whose collateral cannot be seize
 **Dust** — A position or balance too small to be worth the gas to act on. Dust is
 defined economically, not numerically: it is any amount whose liquidation bonus is
 less than the fully-loaded cost of the transaction. *(this system: the `policy.minProfitOverGasUsd`
-gate: net after gas must be at least gas cost + $0.01, not an arbitrary balance threshold.)*
+gate: net after gas must be above zero — `minProfitOverGasUsd` is 0 since m321 — not an
+arbitrary balance threshold.)*
 
 **Flash loan** — An uncollateralised loan that must be repaid within the same
 transaction, used to fund liquidations without working capital. It converts a capital
@@ -360,7 +361,7 @@ profits that never existed.
 | `SLIPPAGE_BPS` | 30 | Operator assumption dated 2026-12-21 (not a measured figure): 30 bps is set aside for taker cost on the deep Base majors; raise for thin collateral |
 | `GAS_LIMIT` | 2500000 | Policy ceiling, not a measured median. Measured medians: 1,140,000 gas (4,081 Base receipts, blocks 54,050,000–67,079,583, read 2026-12-07, `docs/PROFIT-AUDIT-REAL.md:117`) and 823,671 gas (9 Base liquidations, blocks 66,176,414–66,176,501, read 2026-12-21 11:24:46 PST, `data/base-gas-tips-2026-12-21.json`) |
 | `PROFIT_FLOOR_BPS` | 1 | The owner's 1 bps target and repo default; operator assumption dated 2026-12-17 22:29 PT with no source URL (recorded in this repository only); leave it unset and the keeper and preflight adopt the contract's `minProfitBps`; set it to pin and a mismatch refuses to start |
-| `policy.minProfitOverGasUsd` | 0.01 | One cent over gas: net after gas must cover gas cost plus one cent; operator assumption dated 2026-12-17 22:29 PT with no source URL (recorded in this repository only) |
+| `policy.minProfitOverGasUsd` | 0 | The profit floor above zero is removed (m321, Chenzo, 2026-12-23): net after gas and swap cost must be above zero; a positive value is refused at policy load |
 | `policy.maxDebtToCoverUsd` | 5000000 | Ceiling above the measured depth; the trade is sized by the measurement, not this |
 | `policy.maxGasPriceGwei` | 50 | Base congestion ceiling; above it the keeper waits |
 

@@ -368,6 +368,7 @@ async function runRescue(args: readonly string[], options: RescueMockOptions = {
       cwd: process.cwd(),
       env: {
         ...process.env,
+        DRY_RUN: 'false',
         CHAIN_ID: '1',
         RPC_URL: `http://127.0.0.1:${port}`,
         OWNER_KEY: options.ownerKey ?? OWNER_KEY,

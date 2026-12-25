@@ -36,7 +36,8 @@
  * crosses an initialized tick needs the tick list as well (`tickSpacing()`,
  * `tickBitmap(int16)`, `ticks(int24)` at `slot0().tick`) to bound the loan to
  * the next initialized tick or model the liquidity change; those reads are
- * listed in `ARB_POOL_DEPTH_READS_TICK_CROSSING` and are not yet used.
+ * listed in `ARB_POOL_DEPTH_READS_TICK_CROSSING` and read by `readArbTickBound`;
+ * a size that would cross the next initialized tick is refused, never used.
  */
 import { parseAbi, type PublicClient } from 'viem';
 import { quoteV3 } from './v3-math.js';
@@ -166,6 +167,7 @@ export interface ArbOptimalSizeFailed {
 
 export type ArbOptimalSizeResult = ArbOptimalSizeOk | ArbOptimalSizeFailed;
 
+const Q96 = 1n << 96n;
 const FEE_DENOMINATOR = 1_000_000;
 const BPS_SCALE = 1_000_000; // micro-bps so a fractional bps stays exact in integer math
 const BPS_DENOMINATOR = 10_000n * BigInt(BPS_SCALE);
@@ -718,6 +720,208 @@ export const ARB_POOL_DEPTH_ABI = parseAbi([
 ]);
 
 export const ARB_ERC20_DECIMALS_ABI = parseAbi(['function decimals() view returns (uint8)']);
+
+export const ARB_POOL_TICK_ABI = parseAbi([
+  'function tickSpacing() view returns (int24)',
+  'function tickBitmap(int16) view returns (uint256)',
+  'function ticks(int24) view returns (uint128 liquidityGross, int128 liquidityNet, uint256 feeGrowthOutside0X128, uint256 feeGrowthOutside1X128, int56 tickCumulativeOutside, uint160 secondsPerLiquidityOutsideX128, uint32 secondsOutside, bool initialized)',
+]);
+
+export const ARB_AAVE_RESERVE_ABI = parseAbi([
+  'function getReserveData(address asset) view returns (uint256, uint128, uint128, uint128, uint128, uint128, uint40, uint16, address, address, address, address, uint128, uint128, uint128)',
+]);
+
+export const ARB_ERC20_BALANCE_ABI = parseAbi(['function balanceOf(address owner) view returns (uint256)']);
+
+export interface ArbTickBound {
+  tick: number;
+  tickSpacing: number;
+  nextTick: number;
+  nextSqrtPriceX96: bigint;
+  zeroForOne: boolean;
+  /** Largest input in raw tokenIn units that stays inside the active tick range. */
+  maxInputRaw: bigint;
+}
+
+export interface ArbTickBoundReadEnv {
+  client: Pick<PublicClient, 'readContract'>;
+  pool: `0x${string}`;
+  blockNumber: bigint;
+  sqrtPriceX96: bigint;
+  liquidity: bigint;
+  feePips: number;
+  zeroForOne: boolean;
+}
+
+export type ArbTickBoundReadResult =
+  | { ok: true; bound: ArbTickBound }
+  | { ok: false; status: 'FAILED'; reason: string };
+
+function trailingZeroBits(value: bigint): number {
+  let bits = 0;
+  let v = value;
+  while (v > 0n && (v & 1n) === 0n) {
+    v >>= 1n;
+    bits += 1;
+  }
+  return bits;
+}
+
+/** Approximate Q64.96 sqrt price at a tick; used only to locate the next-tick bound. */
+function sqrtPriceX96AtTick(tick: number): bigint | undefined {
+  const price = Math.sqrt(1.0001 ** tick) * 2 ** 96;
+  if (!Number.isFinite(price) || price <= 0) return undefined;
+  return BigInt(Math.floor(price));
+}
+
+/**
+ * Reads the next initialized tick in the swap direction and bounds the input so
+ * the swap cannot cross it. Uses the four listed tick-crossing reads:
+ * slot0() for the current tick, tickSpacing(), tickBitmap(int16) to find the
+ * next set bit, and ticks(int24) to confirm it is initialized. A failed read or
+ * a missing initialized tick is FAILED, never an unbounded size.
+ */
+export async function readArbTickBound(env: ArbTickBoundReadEnv): Promise<ArbTickBoundReadResult> {
+  try {
+    const [slot0, spacingRaw] = await Promise.all([
+      env.client.readContract({ address: env.pool, abi: ARB_POOL_DEPTH_ABI, functionName: 'slot0', blockNumber: env.blockNumber }),
+      env.client.readContract({ address: env.pool, abi: ARB_POOL_TICK_ABI, functionName: 'tickSpacing', blockNumber: env.blockNumber }),
+    ]);
+    if (!Array.isArray(slot0) || typeof slot0[1] !== 'number' && typeof slot0[1] !== 'bigint') {
+      return { ok: false, status: 'FAILED', reason: `slot0() at ${env.pool} block ${env.blockNumber} returned no tick` };
+    }
+    const tick = Number(slot0[1]);
+    const tickSpacing = typeof spacingRaw === 'bigint' ? Number(spacingRaw) : spacingRaw;
+    if (!Number.isInteger(tick)) {
+      return { ok: false, status: 'FAILED', reason: `slot0() at ${env.pool} block ${env.blockNumber} returned tick ${String(slot0[1])}` };
+    }
+    if (typeof tickSpacing !== 'number' || !Number.isInteger(tickSpacing) || tickSpacing <= 0 || tickSpacing > 16_384) {
+      return { ok: false, status: 'FAILED', reason: `tickSpacing() at ${env.pool} block ${env.blockNumber} returned ${String(spacingRaw)}` };
+    }
+    const compressed = Math.floor(tick / tickSpacing);
+    let wordPos = compressed >> 8;
+    const bitPos = compressed - wordPos * 256;
+    let nextCompressed: number | undefined;
+    const maxWords = 64;
+    for (let step = 0; step < maxWords && nextCompressed === undefined; step += 1) {
+      if (wordPos < -32_768 || wordPos > 32_767) break;
+      const wordRaw = await env.client.readContract({ address: env.pool, abi: ARB_POOL_TICK_ABI, functionName: 'tickBitmap', args: [wordPos], blockNumber: env.blockNumber });
+      if (typeof wordRaw !== 'bigint' || wordRaw < 0n || wordRaw >= 1n << 256n) {
+        return { ok: false, status: 'FAILED', reason: `tickBitmap(${wordPos}) at ${env.pool} block ${env.blockNumber} returned ${String(wordRaw)}` };
+      }
+      let bits = wordRaw;
+      if (step === 0) {
+        if (env.zeroForOne) {
+          bits &= (1n << BigInt(bitPos)) - 1n;
+        } else {
+          const below = (1n << BigInt(bitPos + 1)) - 1n;
+          bits &= ((1n << 256n) - 1n) ^ below;
+        }
+      }
+      if (bits !== 0n) {
+        if (env.zeroForOne) {
+          const msb = bits.toString(2).length - 1;
+          nextCompressed = wordPos * 256 + msb;
+        } else {
+          nextCompressed = wordPos * 256 + trailingZeroBits(bits);
+        }
+      } else {
+        wordPos += env.zeroForOne ? -1 : 1;
+      }
+    }
+    if (nextCompressed === undefined) {
+      return { ok: false, status: 'FAILED', reason: `no initialized tick found within ${maxWords} bitmap words of tick ${tick} in pool ${env.pool} block ${env.blockNumber}` };
+    }
+    const nextTick = nextCompressed * tickSpacing;
+    const tickInfo = await env.client.readContract({ address: env.pool, abi: ARB_POOL_TICK_ABI, functionName: 'ticks', args: [nextTick], blockNumber: env.blockNumber });
+    const initialized = Array.isArray(tickInfo)
+      ? tickInfo[7] === true
+      : typeof tickInfo === 'object' && tickInfo !== null && (tickInfo as { initialized?: unknown }).initialized === true;
+    if (!initialized) {
+      return { ok: false, status: 'FAILED', reason: `ticks(${nextTick}) at ${env.pool} block ${env.blockNumber} is not initialized` };
+    }
+    const nextSqrtPriceX96 = sqrtPriceX96AtTick(nextTick);
+    if (nextSqrtPriceX96 === undefined || nextSqrtPriceX96 <= 0n) {
+      return { ok: false, status: 'FAILED', reason: `sqrt price at tick ${nextTick} is out of range` };
+    }
+    const sqrtP = env.sqrtPriceX96;
+    if (sqrtP <= 0n || env.liquidity <= 0n) {
+      return { ok: false, status: 'FAILED', reason: 'tick-crossing bound needs positive sqrtPriceX96 and liquidity' };
+    }
+    const feeKeep = 1_000_000n - BigInt(env.feePips);
+    if (feeKeep <= 0n) {
+      return { ok: false, status: 'FAILED', reason: `fee ${env.feePips} leaves no input after the fee` };
+    }
+    let afterFee: bigint;
+    if (env.zeroForOne) {
+      if (sqrtP <= nextSqrtPriceX96) {
+        return { ok: false, status: 'FAILED', reason: `next tick ${nextTick} is not below the current price for a zeroForOne swap` };
+      }
+      afterFee = (env.liquidity * Q96 * (sqrtP - nextSqrtPriceX96)) / (nextSqrtPriceX96 * sqrtP);
+    } else {
+      if (nextSqrtPriceX96 <= sqrtP) {
+        return { ok: false, status: 'FAILED', reason: `next tick ${nextTick} is not above the current price for a oneForZero swap` };
+      }
+      afterFee = (env.liquidity * (nextSqrtPriceX96 - sqrtP)) / Q96;
+    }
+    const maxInputRaw = (afterFee * 1_000_000n) / feeKeep;
+    if (maxInputRaw <= 0n) {
+      return { ok: false, status: 'FAILED', reason: `zero input fits before tick ${nextTick} in pool ${env.pool} block ${env.blockNumber}` };
+    }
+    return {
+      ok: true,
+      bound: { tick, tickSpacing, nextTick, nextSqrtPriceX96, zeroForOne: env.zeroForOne, maxInputRaw },
+    };
+  } catch (err) {
+    return { ok: false, status: 'FAILED', reason: `tick-crossing read FAILED at ${env.pool} block ${env.blockNumber}: ${readError(err)}` };
+  }
+}
+
+export interface ArbAaveLiquidityReadEnv {
+  client: Pick<PublicClient, 'readContract'>;
+  pool: `0x${string}`;
+  asset: `0x${string}`;
+  blockNumber: bigint;
+}
+
+export type ArbAaveLiquidityReadResult =
+  | { ok: true; aToken: `0x${string}`; availableRaw: bigint }
+  | { ok: false; status: 'FAILED'; reason: string };
+
+/**
+ * Reads the Aave V3 lender capacity the definition lists: getReserveData(asset)
+ * for the aTokenAddress, then balanceOf(aToken) for the loan asset at the pinned
+ * block. A failed read or a missing aToken is FAILED, never zero.
+ */
+export async function readAaveAvailableLiquidity(env: ArbAaveLiquidityReadEnv): Promise<ArbAaveLiquidityReadResult> {
+  try {
+    const reserve = (await env.client.readContract({
+      address: env.pool,
+      abi: ARB_AAVE_RESERVE_ABI,
+      functionName: 'getReserveData',
+      args: [env.asset],
+      blockNumber: env.blockNumber,
+    })) as unknown;
+    const rawAToken = Array.isArray(reserve) ? reserve[8] : typeof reserve === 'object' && reserve !== null ? (reserve as { aTokenAddress?: unknown }).aTokenAddress : undefined;
+    if (typeof rawAToken !== 'string' || !/^0x[0-9a-fA-F]{40}$/.test(rawAToken)) {
+      return { ok: false, status: 'FAILED', reason: `getReserveData(${env.asset}) at ${env.pool} block ${env.blockNumber} returned no aTokenAddress` };
+    }
+    const aToken = rawAToken as `0x${string}`;
+    const balance = await env.client.readContract({
+      address: aToken,
+      abi: ARB_ERC20_BALANCE_ABI,
+      functionName: 'balanceOf',
+      args: [env.pool],
+      blockNumber: env.blockNumber,
+    });
+    if (typeof balance !== 'bigint' || balance < 0n) {
+      return { ok: false, status: 'FAILED', reason: `balanceOf(${env.pool}) at aToken ${aToken} block ${env.blockNumber} returned ${String(balance)}` };
+    }
+    return { ok: true, aToken, availableRaw: balance };
+  } catch (err) {
+    return { ok: false, status: 'FAILED', reason: `Aave available liquidity read FAILED at ${env.pool} block ${env.blockNumber}: ${readError(err)}` };
+  }
+}
 
 export interface ArbPoolDepthReadEnv {
   client: Pick<PublicClient, 'readContract'>;

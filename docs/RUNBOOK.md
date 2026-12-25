@@ -508,9 +508,11 @@ native ETH gap and the future contract plan.
 
 ## Lower the contract profit floor (owner only)
 
-Chenzo, 2026-12-17 22:29 PT: set the keeper floor to gas cost plus one cent and
-lower the contract floor as far as safe. The keeper side is
-`policy.minProfitOverGasUsd = 0.01`. The contract side is owner-only:
+Chenzo, 2026-12-17 22:29 PT asked for a gas-plus-one-cent floor; m321 (Chenzo,
+2026-12-23) removed the profit floor above zero. The keeper side is
+`policy.minProfitOverGasUsd = 0` (a positive value is refused at policy load);
+net after gas and swap cost must be above zero. The contract side is owner-only,
+and the zero-line rule stands:
 
 ```bash
 CHAIN_ID=1 npm run set:min-profit-bps -- --confirm
@@ -746,7 +748,7 @@ The docs gate requires every `package.json` script name to appear in this runboo
 `activate`, `ai:status`, `allow:paths`, `analyze:live`, `api:routes`, `bid`, `check:agent-rules`, `check:api-routes`, `check:caps`,
 `check:config`, `check:constants`, `check:contract-address`, `check:contracts`, `check:model-fallback`,
 `check:commands`, `check:controls`, `check:docs`, `check:error-ladders`, `check:fleet`, `check:index`, `check:liquidation`, `check:rule-tests`, `check:secrets`, `check:status`,
-`check:env-canon`, `check:known-errors`, `check:profit-track`, `check:strict-standard`, `profit:report`, `verify:strict`,
+`check:env-canon`, `check:known-errors`, `check:profit-track`, `check:strict-standard`, `check:complete`, `profit:report`, `verify:strict`,
 `check:spec`, `check:stats`, `check:strict`, `check:workflows`, `competition:mainnet`, `compile:contract`, `check:vocabulary`,
 `controls:sync`, `criticality:sync`, `device:report`, `discover:venues`, `docs:gen`, `env:init`, `executor`, `feed`,
 `fork:mainnet`, `guide`, `headstart:go`, `integrity:sync`, `keeper:alive`, `keeper:command`, `layout:sync`,
@@ -779,6 +781,7 @@ owner setup and test proof.
 - `npm run check:posture` runs every gate, records the peak score in `state/posture.json` and exits 1 on any drop.
 - `npm run check:swallowed-errors` fails on an empty catch or silent fallback with no action and no `strict:` reason; it runs inside `npm run verify`.
 - `npm run check:proof-register` fails on a proof-register row with no source, a dead link, a stale quote or a DERIVED row with a quote; it runs inside `npm run verify`.
+- `npm run check:complete` enforces Chenzo's completeness rule: a done claim in `AGENTS.md`/the handoff kit block, `OPEN-WORK.json`, a new handoff done entry, `docs/CHANGELOG.md` or a completion audit report fails while it lists an open item that needs no Chenzo key, money, signature or decision and no live fact outside reach; the gate matcher runs canaries. It runs inside `npm run verify` and `npm run verify:strict`.
 - `npm run check:runbook-lock` fails when a locked runbook section, count, token or passed gate drifts; it runs inside `npm run verify`.
 - `npm run check:doc-scripts` fails when a doc names a script that `package.json` does not define; it runs inside `npm run verify`.
 

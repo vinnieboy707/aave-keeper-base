@@ -8,7 +8,7 @@ Read date: 2026-12-21 PT. Code: `src/money-policies.ts`. Tests:
 
 | ID | Plain rule | Parameter | Guarding test | File |
 | --- | --- | --- | --- | --- |
-| M1 | Profit floor: net must be known, non-negative, and at least gas plus `minProfitOverGasUsd` (0.01 USD). Never a negative or unknown net. | `minProfitOverGasUsd` = 0.01 | `M1 profit floor refuses negative, unknown, or below gas plus floor net` | `src/money-policies.ts` `checkProfitFloor` |
+| M1 | Profit floor is removed (m321): net must be known, non-negative, and above gas (zero or below is refused). No extra cent above gas. Never a negative or unknown net. | `minProfitOverGasUsd` = 0 (a positive value is refused at policy load) | `M1 profit floor refuses negative, unknown, or net not above gas; no extra cent is required` | `src/money-policies.ts` `checkProfitFloor` |
 | M2 | Fresh quote: a quote older than the max age is stale; stale means skip and log. | max age in ms from the quote source | `M2 fresh quote skips and logs a stale quote` | `src/money-policies.ts` `checkFreshQuote` |
 | M3 | No attempt without a proven payout path to the owner address, with source and read time. | owner address | `M3 no attempt without a proven payout path to the owner` | `src/money-policies.ts` `checkPayoutPath` |
 | M4 | Rank by highest real net; pick the lender with the highest real net. Within one cent, speed is the tiebreak. | tie window 0.01 USD | `M4 ranks by highest real net and uses speed only inside one cent`, `M4 picks the lender with the highest real net and keeps the backup next` | `src/money-policies.ts` `rankQuotes`, `pickLender` |

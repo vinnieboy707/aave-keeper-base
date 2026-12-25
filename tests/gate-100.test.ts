@@ -336,7 +336,7 @@ describe('gate-100 command', () => {
       assert.notEqual(result.status, 0, `a failed read must exit non-zero: ${result.output}`);
       assert.match(
         result.output,
-        /^FAIL\s+chain id\s+: FAILED — fake RPC refused the read — source http:\/\/127\.0\.0\.1:\d+ — read \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} UTC/m,
+        /^FAIL\s+chain id\s+: FAILED — fake RPC refused the read — source http:\/\/127\.0\.0\.1:\d+ — read \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} UTC \(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} (?:PST|PDT)\)/m,
       );
       assert.match(
         result.output,

@@ -10820,7 +10820,7 @@
     {
       "term": "minProfitOverGasUsd (profit floor)",
       "evidence": "policy.json; src/profit-floor.ts:17",
-      "plainMeaning": "True dollar floor: net after gas must be at least gas cost plus 0.01 USD. Default 0.01, env MIN_PROFIT_OVER_GAS_USD."
+      "plainMeaning": "The profit floor above zero is removed (m321): value is 0, a positive value is refused at policy load, and net after gas and swap cost must be above zero. The 2026-12-21 inventory row is historical."
     },
     {
       "term": "policy",

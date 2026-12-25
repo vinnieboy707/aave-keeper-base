@@ -55,6 +55,18 @@ export function validateRegister(rows, cwd = process.cwd()) {
         }
       } else if (statSync(path).isDirectory()) fail(`link points to a directory: ${target}`);
     }
+    const sourceFile = row.source?.file;
+    const sourceLine = row.source?.line;
+    if (typeof sourceFile === 'string' && sourceFile.trim() !== '' && Number.isInteger(sourceLine) && sourceLine > 0) {
+      const sourcePath = resolve(cwd, sourceFile);
+      if (!existsSync(sourcePath)) {
+        fail(`missing source file ${sourceFile}`);
+      } else {
+        const lines = readFileSync(sourcePath, 'utf8').split('\n');
+        if (sourceLine > lines.length) fail(`source line ${sourceFile}:${sourceLine} is outside the file (${lines.length} lines)`);
+        else if (row.derived === undefined && typeof row.quote === 'string' && !norm(lines[sourceLine - 1]).includes(norm(row.quote))) fail(`quote no longer matches source ${sourceFile}:${sourceLine}`);
+      }
+    }
     if (typeof row.test === 'string' && row.test.trim() !== '') {
       const [testFile, testTitle] = row.test.split(' :: ');
       const testPath = resolve(cwd, testFile ?? '');

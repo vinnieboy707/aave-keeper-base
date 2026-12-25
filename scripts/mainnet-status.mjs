@@ -10,13 +10,14 @@
  * finish target with the exact owner requirement (only the send plus gas, zero
  * when the operator already holds the target) and shortfall in wei, and the
  * readiness pass and fail counts with each failing row name. Every value line names the source URL and
- * the UTC time it was read.
+ * the UTC time and the PT time it was read.
  *
  * The funding arithmetic comes from `src/finish-plan.mjs`, the same helper the
  * finish command uses. This command never signs, never sends, writes no file
  * and holds no key. Any failed read prints FAILED with the reason and exits 1.
  */
 import { spawnSync } from 'node:child_process';
+import { formatLosAngelesPst } from './borrower-buckets-lib.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { decodeFunctionResult, encodeFunctionData, formatEther, getAddress, parseAbi } from 'viem';
 import {
@@ -43,6 +44,11 @@ const LABEL_WIDTH = 21;
 export function formatUtc(date) {
   const iso = date.toISOString();
   return `${iso.slice(0, 10)} ${iso.slice(11, 19)} UTC`;
+}
+
+/** The same instant in UTC and Pacific time; the policy reports both. */
+export function formatWhen(date) {
+  return `${formatUtc(date)} (${formatLosAngelesPst(date)})`;
 }
 
 /**
@@ -183,7 +189,7 @@ function runPreflight(rpcUrl) {
 }
 
 function statusLine(label, value, source, readAt) {
-  return `${label.padEnd(LABEL_WIDTH)}: ${value} — source ${source} — read ${formatUtc(readAt)}`;
+  return `${label.padEnd(LABEL_WIDTH)}: ${value} — source ${source} — read ${formatWhen(readAt)}`;
 }
 
 function latestDate(...dates) {
@@ -368,7 +374,7 @@ async function main() {
     }
   }
 
-  console.log('mainnet status: read-only — signs nothing, sends nothing, writes nothing. Every value line names its source URL and UTC read time.');
+  console.log('mainnet status: read-only — signs nothing, sends nothing, writes nothing. Every value line names its source URL, its UTC read time and its Pacific time.');
   for (const line of lines) console.log(line);
   if (failed) process.exitCode = 1;
 }

@@ -5,11 +5,11 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 258 |
-| Exported functions | 980 |
-| Calls mapped | 4616 |
-| Tested by a call | 979 |
-| Untested | 1 |
+| Modules | 259 |
+| Exported functions | 991 |
+| Calls mapped | 4679 |
+| Tested by a call | 991 |
+| Untested | 0 |
 
 ## What the map records
 
@@ -352,12 +352,14 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `poolInputDepthRaw` | 298 | `pool: ArbPoolDepth`, `tokenIn: string` | bigint (partial) | none | `BigInt`, `Number`, `floor`, `isFinite`, `lower` | yes |
-| `flashFeeRaw` | 310 | `loanRaw: bigint`, `feeBps: number` | bigint (partial) | none | `BigInt`, `String`, `assertNonNegativeNumber`, `round` | yes |
-| `optimiseArbSize` | 427 | `input: ArbOptimalSizeInput` | ArbOptimalSizeResult (partial) · keys: `bounds`, `capUsd`, `evaluations`, `flashFeeRaw`, `isArbitrage`, `leg1OutRaw`, `leg2OutRaw`, `loanRaw`, `loanUsd`, `netUsd`, `ok`, `reason`, `status`, `terms`, `verdict` | none | `Number`, `add`, `buildContext`, `evaluate`, `evaluateAt`, `filter`, `get`, `has`, `isFinite`, `leg2DepthAllows`, `min`, `poolInputDepthRaw`, `positiveTwoLegOut`, `set`, `sort` | yes |
-| `readArbPoolDepth` | 744 | `env: ArbPoolDepthReadEnv` | Promise<ArbPoolDepthReadResult> · keys: `depth`, `ok`, `reason`, `status` | none | `Number`, `String`, `all`, `isArray`, `isFinite`, `isInteger`, `lower`, `readContract`, `readError`, `tokenUsd` | yes |
-| `sqrtPriceX96ForRawPrice` | 802 | `rawPrice: number` | bigint (partial) | none | `BigInt`, `assertPositiveNumber`, `isFinite`, `round`, `sqrt` | yes |
-| `evaluateArbSizeAt` | 810 | `input: ArbOptimalSizeInput`, `loanRaw: bigint` | ArbOptimalSizeOk \| ArbOptimalSizeFailed · keys: `bounds`, `capUsd`, `evaluations`, `flashFeeRaw`, `isArbitrage`, `leg1OutRaw`, `leg2OutRaw`, `loanRaw`, `loanUsd`, `netUsd`, `ok`, `reason`, `status`, `terms`, `verdict` | none | `Number`, `buildContext`, `evaluateAt`, `filter`, `isFinite`, `min`, `poolInputDepthRaw` | yes |
+| `poolInputDepthRaw` | 300 | `pool: ArbPoolDepth`, `tokenIn: string` | bigint (partial) | none | `BigInt`, `Number`, `floor`, `isFinite`, `lower` | yes |
+| `flashFeeRaw` | 312 | `loanRaw: bigint`, `feeBps: number` | bigint (partial) | none | `BigInt`, `String`, `assertNonNegativeNumber`, `round` | yes |
+| `optimiseArbSize` | 429 | `input: ArbOptimalSizeInput` | ArbOptimalSizeResult (partial) · keys: `bounds`, `capUsd`, `evaluations`, `flashFeeRaw`, `isArbitrage`, `leg1OutRaw`, `leg2OutRaw`, `loanRaw`, `loanUsd`, `netUsd`, `ok`, `reason`, `status`, `terms`, `verdict` | none | `Number`, `add`, `buildContext`, `evaluate`, `evaluateAt`, `filter`, `get`, `has`, `isFinite`, `leg2DepthAllows`, `min`, `poolInputDepthRaw`, `positiveTwoLegOut`, `set`, `sort` | yes |
+| `readArbTickBound` | 784 | `env: ArbTickBoundReadEnv` | Promise<ArbTickBoundReadResult> · keys: `bound`, `ok`, `reason`, `status` | none | `BigInt`, `Number`, `String`, `all`, `floor`, `isArray`, `isInteger`, `readContract`, `readError`, `sqrtPriceX96AtTick`, `toString`, `trailingZeroBits` | yes |
+| `readAaveAvailableLiquidity` | 896 | `env: ArbAaveLiquidityReadEnv` | Promise<ArbAaveLiquidityReadResult> · keys: `aToken`, `availableRaw`, `ok`, `reason`, `status` | none | `String`, `isArray`, `readContract`, `readError`, `test` | yes |
+| `readArbPoolDepth` | 948 | `env: ArbPoolDepthReadEnv` | Promise<ArbPoolDepthReadResult> · keys: `depth`, `ok`, `reason`, `status` | none | `Number`, `String`, `all`, `isArray`, `isFinite`, `isInteger`, `lower`, `readContract`, `readError`, `tokenUsd` | yes |
+| `sqrtPriceX96ForRawPrice` | 1006 | `rawPrice: number` | bigint (partial) | none | `BigInt`, `assertPositiveNumber`, `isFinite`, `round`, `sqrt` | yes |
+| `evaluateArbSizeAt` | 1014 | `input: ArbOptimalSizeInput`, `loanRaw: bigint` | ArbOptimalSizeOk \| ArbOptimalSizeFailed · keys: `bounds`, `capUsd`, `evaluations`, `flashFeeRaw`, `isArbitrage`, `leg1OutRaw`, `leg2OutRaw`, `loanRaw`, `loanUsd`, `netUsd`, `ok`, `reason`, `status`, `terms`, `verdict` | none | `Number`, `buildContext`, `evaluateAt`, `filter`, `isFinite`, `min`, `poolInputDepthRaw` | yes |
 
 ## `src/arbitrage.ts`
 
@@ -813,9 +815,9 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `formatUsd8` | 123 | `value: bigint` | string (partial) | none | `padEnd`, `padStart`, `replace`, `toString` | yes |
-| `usdToUsd8` | 133 | `value: number`, `name: string` | bigint (partial) | none | `BigInt`, `String`, `isFinite`, `round` | yes |
-| `runFirstSendRehearsal` | 351 | `deps: RehearsalDeps` | Promise<number> (partial) | none | `blockInput`, `displayRpcSource`, `executeLiquidation`, `forkEnvRefusal`, `forkIdentityRefusal`, `formatReadTime`, `formatUsd8`, `liquidationRefusal`, `localForkRefusal`, `log`, `logError`, `minProfitOverGasUsd8`, `now`, `plainError`, `preparationRefusal`, `prepareFork`, `profitFloorVerdict`, `readForkIdentity`, `readinessRefusal`, `readinessReportLines`, `refusal`, `refuse`, `runReadiness`, `simulateLiquidation`, `simulationRefusal`, `startFork`, `stop`, `trim` | yes |
+| `formatUsd8` | 124 | `value: bigint` | string (partial) | none | `padEnd`, `padStart`, `replace`, `toString` | yes |
+| `usdToUsd8` | 134 | `value: number`, `name: string` | bigint (partial) | none | `BigInt`, `String`, `isFinite`, `round` | yes |
+| `runFirstSendRehearsal` | 352 | `deps: RehearsalDeps` | Promise<number> (partial) | none | `blockInput`, `displayRpcSource`, `executeLiquidation`, `forkEnvRefusal`, `forkIdentityRefusal`, `formatReadTime`, `formatUsd8`, `liquidationRefusal`, `localForkRefusal`, `log`, `logError`, `minProfitOverGasUsd8`, `now`, `plainError`, `preparationRefusal`, `prepareFork`, `profitFloorVerdict`, `readForkIdentity`, `readinessRefusal`, `readinessReportLines`, `refusal`, `refuse`, `runReadiness`, `simulateLiquidation`, `simulationRefusal`, `startFork`, `stop`, `trim` | yes |
 
 ## `src/flash-fee.ts`
 
@@ -1271,17 +1273,17 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `checkProfitFloor` | 58 | `input: { netUsd: string | null; gasUsd: string; floorUsd: string }` | Verdict · keys: `code`, `ok`, `reason` | none | `micros` | yes |
-| `checkFreshQuote` | 69 | `input: { quoteReadAtMs: number; nowMs: number; maxAgeMs: number }` | Verdict · keys: `code`, `ok`, `reason` | none | `isFinite` | yes |
-| `checkPayoutPath` | 77 | `path: PayoutPath` | Verdict · keys: `code`, `ok`, `reason` | none | `toLowerCase`, `trim` | yes |
-| `rankQuotes` | 88 | `quotes: readonly (Quote & { speedMs: number })[]` | (Quote & { speedMs: number })[] (partial) | none | `abs`, `isFinite`, `micros`, `sort` | yes |
-| `pickLender` | 101 | `asset: string`, `order: readonly string[]`, `quotes: readonly Quote[]` | { lender: string; backup?: string } \| null (partial) | none | `filter`, `get`, `map`, `micros`, `sort` | yes |
-| `replayDecision` | 115 | `input: { netUsd: string; floorUsd: string; capHit: boolean; reverts: number; freshQuote: boolean }` | { action: 'replay' \| 'stop'; reason: string } · keys: `action`, `reason` | none | `micros` | yes |
-| `checkFailedAttempt` | 127 | `input: AttemptResult` | Verdict · keys: `code`, `ok`, `reason` | none | `micros`, `trim` | yes |
-| `checkMoneyNumber` | 136 | `claim: NumberClaim` | Verdict · keys: `code`, `ok`, `reason` | none | `isFinite`, `trim` | yes |
-| `classifyScope` | 145 | `item: { name: string; stage?: string }` | { inScope: boolean; status: string; reason: string } · keys: `inScope`, `reason`, `status` | none | `includes` | yes |
-| `checkCaps` | 151 | `input: { state: CapState; limits: CapLimits; projected: { loanUsd: number; gasUsd: number } }` | Verdict · keys: `code`, `ok`, `reason` | none | `entries`, `isFinite` | yes |
-| `countProfit` | 163 | `input: { netUsd: string; s6Passed: boolean; ownerBalanceDeltaUsd?: string }` | Verdict · keys: `code`, `ok`, `reason`, `value` | none | `micros` | yes |
+| `checkProfitFloor` | 62 | `input: { netUsd: string | null; gasUsd: string }` | Verdict · keys: `code`, `ok`, `reason` | none | `micros` | yes |
+| `checkFreshQuote` | 72 | `input: { quoteReadAtMs: number; nowMs: number; maxAgeMs: number }` | Verdict · keys: `code`, `ok`, `reason` | none | `isFinite` | yes |
+| `checkPayoutPath` | 80 | `path: PayoutPath` | Verdict · keys: `code`, `ok`, `reason` | none | `toLowerCase`, `trim` | yes |
+| `rankQuotes` | 91 | `quotes: readonly (Quote & { speedMs: number })[]` | (Quote & { speedMs: number })[] (partial) | none | `abs`, `isFinite`, `micros`, `sort` | yes |
+| `pickLender` | 104 | `asset: string`, `order: readonly string[]`, `quotes: readonly Quote[]` | { lender: string; backup?: string } \| null (partial) | none | `filter`, `get`, `map`, `micros`, `sort` | yes |
+| `replayDecision` | 118 | `input: { netUsd: string; floorUsd: string; capHit: boolean; reverts: number; freshQuote: boolean }` | { action: 'replay' \| 'stop'; reason: string } · keys: `action`, `reason` | none | `micros` | yes |
+| `checkFailedAttempt` | 130 | `input: AttemptResult` | Verdict · keys: `code`, `ok`, `reason` | none | `micros`, `trim` | yes |
+| `checkMoneyNumber` | 139 | `claim: NumberClaim` | Verdict · keys: `code`, `ok`, `reason` | none | `isFinite`, `trim` | yes |
+| `classifyScope` | 148 | `item: { name: string; stage?: string }` | { inScope: boolean; status: string; reason: string } · keys: `inScope`, `reason`, `status` | none | `includes` | yes |
+| `checkCaps` | 154 | `input: { state: CapState; limits: CapLimits; projected: { loanUsd: number; gasUsd: number } }` | Verdict · keys: `code`, `ok`, `reason` | none | `entries`, `isFinite` | yes |
+| `countProfit` | 166 | `input: { netUsd: string; s6Passed: boolean; ownerBalanceDeltaUsd?: string }` | Verdict · keys: `code`, `ok`, `reason`, `value` | none | `micros` | yes |
 
 ## `src/money-router.ts`
 
@@ -2304,6 +2306,20 @@
 | `deployFloorLabelProblems` | 306 | `chainsSource: string` | string[] (partial) | none | `includes`, `indexOf`, `push`, `slice`, `test` | yes |
 | `checkChainConfigs` | 330 | `root: inferred` (optional), `spec: inferred` (optional) | string[] (partial) | none | `endsWith`, `existsSync`, `filter`, `includes`, `join`, `keys`, `parse`, `push`, `readFileSync`, `readSpec`, `readdirSync`, `sort`, `validateChainConfig` | yes |
 
+## `scripts/complete-check.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `gateFor` | 78 | `text: string` | Gate \| null (partial) | none | `test` | yes |
+| `noneLike` | 92 | `text: string` | boolean (partial) | none | `replace`, `test`, `toLowerCase`, `trim` | yes |
+| `gateWeakened` | 117 | `matcher: (text: string) => Gate | null` | string \| undefined (partial) | none | `matcher` | yes |
+| `remainingProblems` | 151 | `where: string`, `text: string`, `matcher: (text: string) => Gate | null` | string[] (partial) | none | `matcher`, `noneLike`, `trim` | yes |
+| `parseHandoff` | 207 | `text: string` | { at: string; done: string; next: string } \| undefined (partial) · keys: `at`, `done`, `next` | none | `exec` | yes |
+| `claimsComplete` | 242 | `text: string` | boolean (partial) | none | `replace`, `test` | yes |
+| `validateAuditDoc` | 299 | `file: string`, `text: string`, `matcher: (text: string) => Gate | null` | { problems: string[]; checked: boolean } · keys: `checked`, `problems` | none | `cellsOf`, `exec`, `filter`, `find`, `findIndex`, `includes`, `isSeparator`, `join`, `matcher`, `noneLike`, `push`, `replace`, `slice`, `split`, `test`, `toLowerCase`, `trim` | yes |
+| `validateCompleteness` | 367 | `input: CompletenessInput`, `matcher: (text: string) => Gate | null` (optional), `options: { handoffLegacy?: boolean }` (optional) | CompletenessSummary · keys: `auditDocsChecked`, `changelogSectionsChecked`, `doneRowsChecked`, `handoffChecked`, `handoffLegacy`, `problems` | none | `gateWeakened`, `includes`, `push`, `validateAuditDoc`, `validateChangelog`, `validateHandoff`, `validateOpenWork` | yes |
+| `validateRoot` | 430 | `root: string`, `matcher: (text: string) => Gate | null` (optional) | CompletenessSummary (partial) | none | `endsWith`, `existsSync`, `filter`, `join`, `map`, `readFileSync`, `readOptional`, `readdirSync`, `sort`, `validateCompleteness` | yes |
+
 ## `scripts/deploy-universal.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
@@ -2343,7 +2359,7 @@
 | `operatorBalanceLine` | 22 | `address: string`, `wei: bigint` | string (partial) | none | `formatEther` | yes |
 | `balanceRefusal` | 26 | `address: string`, `wei: bigint` | string \| undefined (partial) | none | `formatEther` | yes |
 | `parseKeyAddress` | 31 | `raw: string` | string \| undefined (partial) | none | `privateKeyToAccount` | yes |
-| `readOperatorBalance` | 40 | `rpcUrl: string`, `address: string` | Promise<bigint> (partial) | none | `createPublicClient`, `getBalance`, `getChainId`, `http` | no |
+| `readOperatorBalance` | 40 | `rpcUrl: string`, `address: string` | Promise<bigint> (partial) | none | `createPublicClient`, `getBalance`, `getChainId`, `http` | yes |
 
 ## `scripts/repair.ts`
 
@@ -2390,4 +2406,3 @@
 A function with no test call is not done. The ledger records the ones that
 existed when the check was added; a new one fails `npm run integrity`.
 
-- `scripts/phone-live.ts#readOperatorBalance` (line 40)

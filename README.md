@@ -66,9 +66,10 @@ command line. Keys belong in a private file on your own device.
 
 ### Practice mode and real mode
 
-- **Practice mode (dry run).** This is the default. The keeper watches, checks
-  prices, and prints what it would do. It sends no real transactions. In the
-  settings, this is `DRY_RUN=true`.
+- **Practice mode (dry run).** The keeper watches, checks prices, and prints
+  what it would do. It sends no real transactions. Set `DRY_RUN=true` in your
+  settings: `DRY_RUN` is a required boot setting, so a missing `DRY_RUN` stops
+  boot with its name instead of guessing.
 - **Real mode (live).** This mode can sign and send real transactions. On
   Ethereum mainnet, use `keeper live`, the only live route: it runs readiness
   and the operator balance check, then starts with `DRY_RUN=false`. Turn it on
@@ -101,8 +102,10 @@ Do one practice pass. It looks at accounts and prints what it would do, and
 sends nothing:
 
 ```bash
-cd "$HOME/aave-keeper-base" && npm run once
+cd "$HOME/aave-keeper-base" && DRY_RUN=true npm run once
 ```
+
+(`DRY_RUN=true` is required at boot; your secrets file or `.env` can set it too.)
 
 If a keeper is running in the background and you need to stop it:
 
@@ -130,24 +133,27 @@ called **ntfy**, or through a chat app such as Telegram. A message can say:
 ### What keeps the money safe
 
 - Every trade must pass the rules in `policy.json`: the largest amount per
-  trade, the daily total, the minimum profit, the gas price ceiling, and the
-  daily gas limit.
-- The contract itself enforces a profit floor, and it checks that the payout
-  arrived. It holds no money between trades.
+  trade, the daily total, net profit above zero after gas and swap cost, the gas
+  price ceiling, and the daily gas limit.
+- The contract itself enforces a minimum profit in basis points (`minProfitBps`,
+  live 10; owner target 1), and it checks that the payout arrived. A normal route
+  leaves the contract with no money; a remainder can sit after an under-pull or
+  direct transfer, and the owner can rescue it with `rescueToken`.
 - The owner and the operator are separate. The operator can start a trade but
   cannot redirect the profit.
 - A failed read is reported as a failure, never as zero. A fault stops the
   keeper and sends an alert.
 - Real mode is off unless someone turns it on on purpose.
 
-### What is true today (17 December 2026, reads 04:47–05:56 UTC)
+### What was true on 17 December 2026 (reads 04:47–05:56 UTC = 20:47–21:56 PST on 16 December 2026)
 
 - The active path is Ethereum mainnet (chain 1): contract
   `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`, owner `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`,
   operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`, unpaused, `minProfitBps` 10.
-  Fresh chain read on `https://ethereum-rpc.publicnode.com` at 05:43 UTC, block
-  26,648,042 (`docs/READINESS.md`).
-- The readiness check reports `READINESS: FAIL 35/40` (`keeper status`, 04:47 UTC).
+  Fresh chain read on `https://ethereum-rpc.publicnode.com` at 05:43 UTC (21:43
+  PST on 16 December 2026), block 26,648,042 (`docs/READINESS.md`).
+- The readiness check reports `READINESS: FAIL 35/40` (`keeper status`, 04:47 UTC =
+  20:47 PST on 16 December 2026).
   The signer key on the phone still resolves to the old operator
   `0xB2B3…13A0`, not the on-chain operator `0x7e0E…350f`.
 - The operator holds `0.00688166998509984` ETH, above the `0.005` ETH finish
@@ -156,7 +162,7 @@ called **ntfy**, or through a chat app such as Telegram. A message can say:
 - The keeper webhook pair (`KEEPER_WEBHOOK_URL`, `KEEPER_WEBHOOK_TOKEN`) is not
   set on the phone; this is a warning, not one of the 40 checks. The relay route
   `https://honeycomb-relay.chronos707.workers.dev/keeper` is live: a request with
-  no token answered `401 bad or missing token` at 05:56 UTC.
+  no token answered `401 bad or missing token` at 05:56 UTC (21:56 PST on 16 December 2026).
 - The keeper process is down, live mode is blocked, and no real transaction was
   sent by these checks. Live mode is off by default.
 
@@ -410,7 +416,7 @@ table by hand.
 | 0 | Custody | `contracts/FlashLiquidator.sol`, `contracts/UniversalExecutor.sol`, `src/abi.ts`, `src/chain.ts`, `src/execute.ts`, `src/executor.ts`, `src/min-profit-bps.ts`, `src/owner-rescue.ts`, `src/payout.ts`, `src/prepared.ts`, `src/profit-floor.ts`, `src/signer.ts`, `src/write-path.ts`, `src/arb-priority.ts` |
 | 1 | Money rules | `controls.json`, `data/sanctions.txt`, `policy.json`, `spec/keeper.spec.json`, `src/allow-paths.ts`, `src/attempts.ts`, `src/bidder.ts`, `src/bundle-preflight.ts`, `src/bundle.ts`, `src/caps.ts`, `src/chain-paths.ts`, `src/chains.ts`, `src/clock.ts`, `src/config.ts`, `src/debt-loop.ts`, `src/direction.ts`, `src/dislocation.ts`, `src/event-feed.ts`, `src/finish-plan.mjs`, `src/flash-fee.ts`, `src/flash-universe.ts`, `src/flash.ts`, `src/funding.ts`, `src/gas-bid.ts`, `src/health-exact.ts`, `src/hot-list.ts`, `src/l1-fee.ts`, `src/landing.ts`, `src/ledger.ts`, `src/liquidation-math.ts`, `src/loan-source.ts`, `src/logger.ts`, `src/market.ts`, `src/oracle-batch.ts`, `src/phone-command.ts`, `src/phone-finish.ts`, `src/policy.ts`, `src/pool-board.ts`, `src/pool-book.ts`, `src/pool-liquidity.ts`, `src/prepared-routes.ts`, `src/price-usd.ts`, `src/api-routes.ts`, `src/push-lane.ts`, `src/reconcile.ts`, `src/replay-loop.ts`, `src/replay.ts`, `src/route-encode.ts`, `src/route-plan.ts`, `src/sanctions.ts`, `src/secrets.ts`, `src/send-fees.ts`, `src/sizing.ts`, `src/swap-pause.ts`, `src/sweep.ts`, `src/terminal-style.ts`, `src/tip-shelf.ts`, `src/triggers.ts`, `src/tuning.ts`, `src/v3-math.ts`, `src/arbitrage.ts`, `src/arb-size.ts`, `src/profit-track.ts`, `src/mainnet-allowlist.ts` |
 | 2 | Runtime control | `docs/AUDIT-FIVE-PROPERTIES.md`, `docs/PROVIDER-AUDIT.md`, `src/access.ts`, `src/account-predictions.ts`, `src/accountability.ts`, `src/accuracy.ts`, `src/alerts.ts`, `src/balance-report.ts`, `src/borrowers.ts`, `src/brain-heartbeat.ts`, `src/competition.ts`, `src/crossing-eta.ts`, `src/decisions.ts`, `src/fatal.ts`, `src/fee-ledger.ts`, `src/heartbeat.ts`, `src/holdings.ts`, `src/hub-instructions.ts`, `src/hub-loop.ts`, `src/index.ts`, `src/keeper-help.ts`, `src/keeper-repair.ts`, `src/keeper.ts`, `src/latency.ts`, `src/limit.ts`, `src/lock.ts`, `src/loop.ts`, `src/money-journey.ts`, `src/money-policies.ts`, `src/multichain.ts`, `src/notices.ts`, `src/oneinch.ts`, `src/oracle-feed.ts`, `src/outcome-logs.ts`, `src/outcomes.ts`, `src/path-cache-file.ts`, `src/price-hook.ts`, `src/price-shock.ts`, `src/records.ts`, `src/roll.ts`, `src/rounds.ts`, `src/rpc-pool.ts`, `src/self-repair.ts`, `src/supabase.ts`, `src/telemetry.ts`, `src/watch-check.ts`, `src/watch-near-alerts.ts`, `src/watch-output.mjs`, `src/webhook.ts`, `src/ws-watch.ts`, `strictness.json`, `src/solana.ts`, `src/eyes.ts`, `src/send-proof.ts`, `src/reliquidation-focus.ts`, `src/gap-watch.ts`, `src/crossing-watch.ts`, `src/close-approach.ts`, `src/aave-history-scan.ts`, `src/active-listening.ts`, `src/mainnet-oracle.mjs`, `src/model-fallback.ts`, `src/liquidation-score.ts`, `src/money-router.ts`, `src/money-alerts.ts`, `src/money-capabilities.ts`, `data/env-canon.json`, `src/env-canon.ts`, `src/vocabulary-canon.ts`, `src/aave-health-sweep.ts` |
-| 3 | Operator tooling and guards | 514 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 3 | Operator tooling and guards | 516 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 | 4 | Reference | 91 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 <!-- repo-map:end -->
 
@@ -424,7 +430,8 @@ table by hand.
   secrets in `~/.config/aave-keeper/secrets.env` or `.env` (see `.env.example`
   and [docs/KEYS.md](docs/KEYS.md)). The phone path bakes `CHAIN_ID=1`, the
   contract, pool, oracle and router in `src/phone-command.ts`.
-- **Install and run, dry:** `npm ci`, then `npm run ready`, then `npm run once`.
+- **Install and run, dry:** `npm ci`, set `DRY_RUN=true` (required at boot), then
+  `npm run ready`, then `npm run once`.
   On the phone use `keeper start` (dry run) or `keeper live` (readiness PASS 40/40
   and the 0.005 ETH operator floor); see [docs/TERMUX.md](docs/TERMUX.md).
 - **Test:** `npm test`, `npm run test:contract`, `npm run verify`.

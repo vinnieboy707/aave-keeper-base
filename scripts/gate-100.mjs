@@ -6,7 +6,7 @@
  *   node scripts/gate-100.mjs
  *
  * Reports twelve local gate lines as PASS or FAIL with the exact value, source
- * and UTC read time: chain id, contract code, owner address, operator address,
+ * and UTC and PT read time: chain id, contract code, owner address, operator address,
  * signer env check, operator balance against 0.005 ETH with exact wei
  * shortfall, readiness 40-check count with failing row names, full verify exit
  * code, strict problems count, proof header count against proof row count,
@@ -43,7 +43,7 @@ import {
 } from '../src/gate-100-core.mjs';
 import {
   displayRpcUrl,
-  formatUtc,
+  formatWhen,
   parseReadinessSummary,
   readQuantity,
   readRole,
@@ -377,11 +377,11 @@ async function main() {
   }
 
   console.log(
-    '100/100 gate: sends nothing on chain. It runs the full verify suite (which writes build and test artifacts) and runs scripts/preflight.ts (which may read a loaded signer in memory). Every line prints its exact value, source and UTC read time.',
+    '100/100 gate: sends nothing on chain. It runs the full verify suite (which writes build and test artifacts) and runs scripts/preflight.ts (which may read a loaded signer in memory). Every line prints its exact value, source, UTC read time and Pacific time.',
   );
   for (const line of lines) {
     console.log(
-      `${line.status}  ${line.label.padEnd(LABEL_WIDTH)}: ${line.value} — source ${line.source} — read ${formatUtc(line.readAt)}`,
+      `${line.status}  ${line.label.padEnd(LABEL_WIDTH)}: ${line.value} — source ${line.source} — read ${formatWhen(line.readAt)}`,
     );
   }
   const summary = summarizeGate(lines);

@@ -34,6 +34,7 @@ import {
   chainRefusal,
   gasRefusal,
   keyRefusals,
+  ownerCallDryRun,
   ownerGasCeilingUsd,
   ownerSpendRefusal,
   recordScriptRefusal,
@@ -68,7 +69,7 @@ async function main(): Promise<void> {
   }
   const contract = cfg.flashLiquidator;
   const entry = chainEntry(cfg.chainId);
-  const dryRun = process.argv.includes('--dry-run') || !process.argv.includes('--confirm');
+  const dryRun = ownerCallDryRun({ argv: process.argv, env: process.env });
 
   const destination = resolveRescueDestination({ raw: toFlag(process.argv) });
   if (!destination.ok) throw new Error(destination.error);
@@ -192,7 +193,7 @@ async function main(): Promise<void> {
   if (short !== undefined) throw new Error(`${short} Nothing was signed.`);
 
   if (dryRun) {
-    console.log('\ndry run: nothing signed. Re-run with --confirm to rescue.');
+    console.log('\ndry run: nothing signed (DRY_RUN=true or --dry-run forces dry even with --confirm). Re-run with --confirm and DRY_RUN unset to rescue.');
     return;
   }
 

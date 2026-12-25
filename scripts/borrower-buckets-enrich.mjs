@@ -21,6 +21,7 @@ import { createHash } from 'node:crypto';
 import { createPublicClient, decodeFunctionResult, encodeFunctionData, http, parseAbi, toBytes, keccak256 } from 'viem';
 import { mainnet } from 'viem/chains';
 import { backoffMs, isLimitError } from '../src/watch-near-core.mjs';
+import { formatLosAngelesPst } from './borrower-buckets-lib.mjs';
 
 const ROOT = process.cwd();
 const LIST_GZ = 'data/discovery/aave-history-borrowers-2026-12-23.txt.gz';
@@ -491,10 +492,11 @@ async function main() {
     if ((start / BATCH_CALLS) % 10 === 0) checkpointWrite(ENRICH_CHECKPOINT, state);
   }
   state.hostSwitches = [...(state.hostSwitches ?? []), ...hostSwitches];
-  state.completedAtUtc = new Date().toISOString();
+  const nowIso = new Date().toISOString();
+  state.completedAtUtc = nowIso;
   checkpointWrite(ENRICH_CHECKPOINT, state);
   const reserveFailed = Object.values(state.reserveData).filter((entry) => entry.ok !== true).length;
-  console.log(`borrower-buckets:enrich: done at ${new Date().toISOString()}; accounts config ok ${configOk}; reserve rows ${Object.keys(state.reserveData).length} (${reserveFailed} failed); host switches ${hostSwitches.length}`);
+  console.log(`borrower-buckets:enrich: done at ${nowIso} (${formatLosAngelesPst(nowIso)}); accounts config ok ${configOk}; reserve rows ${Object.keys(state.reserveData).length} (${reserveFailed} failed); host switches ${hostSwitches.length}`);
   process.exitCode = reserveFailed === 0 && state.failures.length === 0 ? 0 : 1;
 }
 

@@ -25,6 +25,7 @@
  * true at the block it was read.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { formatLosAngelesPst } from './borrower-buckets-lib.mjs';
 import { dirname, join } from 'node:path';
 import { createPublicClient, http, keccak256, parseAbi, toBytes } from 'viem';
 import { mainnet } from 'viem/chains';
@@ -145,7 +146,8 @@ async function main() {
   const block = await read('eth_getBlockByNumber(head)', (client) => client.getBlock({ blockNumber: head }));
   const windowBlocks = BigInt(Math.round((DAYS * 86_400) / BLOCK_SECONDS));
   const wantedFrom = head > windowBlocks ? head - windowBlocks : 0n;
-  log(`head ${head} (${new Date(Number(block.value.timestamp) * 1000).toISOString()}), window ${DAYS}d = ${windowBlocks} blocks`);
+  const headIso = new Date(Number(block.value.timestamp) * 1000).toISOString();
+  log(`head ${head} (${headIso} | ${formatLosAngelesPst(headIso)}), window ${DAYS}d = ${windowBlocks} blocks`);
 
   // ---- 1. the borrowers that still owe: Borrow events, unique onBehalfOf ----
   const cache = readJson(CACHE);
@@ -280,6 +282,8 @@ async function main() {
     readOnly: true,
     block: head.toString(),
     blockTime: new Date(Number(block.value.timestamp) * 1000).toISOString(),
+    blockTimePt: formatLosAngelesPst(new Date(Number(block.value.timestamp) * 1000)),
+    readAtPt: formatLosAngelesPst(readAt),
     rpcHost: callHost,
     logHost,
     readAt,
@@ -345,10 +349,10 @@ async function main() {
     '| Item | Value |',
     '| --- | --- |',
     `| Pool | \`${short(POOL)}\` (full address in the JSON) |`,
-    `| Block | ${head} (${new Date(Number(block.value.timestamp) * 1000).toISOString()}) |`,
+    `| Block | ${head} (${new Date(Number(block.value.timestamp) * 1000).toISOString()} | ${formatLosAngelesPst(new Date(Number(block.value.timestamp) * 1000))}) |`,
     `| RPC host (account reads) | ${callHost} |`,
     `| RPC host (Borrow logs) | ${logHost} |`,
-    `| Read at | ${readAt} |`,
+    `| Read at | ${readAt} | ${formatLosAngelesPst(readAt)} |`,
     `| Borrow window | ${DAYS} days, blocks ${wantedFrom}..${head}, ${chunk}-block chunks, ${requests} request(s)${scanFrom > wantedFrom ? ` read this run, blocks ${scanFrom}..${head}; the rest came from the cache` : ''} |`,
     `| Unique borrowers (Borrow, topic 2 = \`onBehalfOf\`) | ${addressList.length} |`,
     `| Account rows read | ${Object.keys(rows).length} |`,

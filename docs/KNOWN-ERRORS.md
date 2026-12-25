@@ -2,7 +2,7 @@
 
 One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md): the fault, the fix commit when the proof records one (otherwise "not recorded in TEST-RED-PROOFS row N"), the guarding test as "file :: test name", and the proof row it comes from. The ledger is checked by `npm run check:known-errors`: a row whose test does not exist in the repo is an orphan and fails, and a new fault row in TEST-RED-PROOFS.md with no ledger row fails. To add a fault, add its proof row and its ledger row together.
 
-321 rows, each naming an existing test.
+328 rows, each naming an existing test.
 
 | ID | Fault | Fix commit | Guarding test | Source |
 | --- | --- | --- | --- | --- |
@@ -19,7 +19,7 @@ One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PR
 | KE-011 | Live restart | ff74727 | `tests/keeper-command.test.ts :: the supervisor restarts a live keeper with keeper live, not keeper start` | TEST-RED-PROOFS row 11 |
 | KE-012 | RPC order | 81d447f | `tests/keeper-command.test.ts :: the supervisor restarts a live keeper with keeper live, not keeper start` | TEST-RED-PROOFS row 12 |
 | KE-013 | Live priority refresh | not recorded in TEST-RED-PROOFS row 13 | `tests/hot-list.test.ts :: fires the exact health_warning webhook for a priority account at 1.05 on a new head, before the 12 second poll` | TEST-RED-PROOFS row 13 |
-| KE-014 | Swap path guard | not recorded in TEST-RED-PROOFS row 14 | `tests/allow-paths.test.ts :: set-operator and allow-paths both use the confirm rule` | TEST-RED-PROOFS row 14 |
+| KE-014 | Swap path guard | not recorded in TEST-RED-PROOFS row 14 | `tests/allow-paths.test.ts :: every owner call script uses the confirm rule, so DRY_RUN=true and --dry-run beat --confirm` | TEST-RED-PROOFS row 14 |
 | KE-015 | Repair mode | 432a286 | `tests/self-repair.test.ts :: repair restarts a keeper in the mode saved in state/keeper-mode` | TEST-RED-PROOFS row 15 |
 | KE-016 | Raised gas caps | not recorded in TEST-RED-PROOFS row 16 | `tests/limits.test.ts :: the shipped caps are the reviewed numbers` | TEST-RED-PROOFS row 16 |
 | KE-017 | Daily gas cap on the first $1M trade | 4d85241 | `tests/limits.test.ts :: the daily gas cap allows the first $1M liquidation and refuses one that crosses $1000` | TEST-RED-PROOFS row 17 |
@@ -327,3 +327,10 @@ One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PR
 | KE-319 | m322 health sweep: a failed inner address read no longer threw as FAILED | not recorded in TEST-RED-PROOFS row 319 | `tests/aave-health-sweep.test.ts :: full-precision health and debt decode without rounding and a failed inner read is FAILED` | TEST-RED-PROOFS row 319 |
 | KE-320 | m358 root AI config and ai:status: a repeated provider registry field in config/ai-resources.json or a blank env name reported SET passed the guard | not recorded in TEST-RED-PROOFS row 320 | `tests/agents-md-numbers.test.ts :: root AGENTS.md hard numbers match the code and the latest measured gas read` | TEST-RED-PROOFS row 320 |
 | KE-321 | m359 Uniswap API env name in ai:status: the config dropped UNISWAP_API_KEY from the Uniswap API app or the setup step and the guard still passed | not recorded in TEST-RED-PROOFS row 321 | `tests/agents-md-numbers.test.ts :: root AGENTS.md hard numbers match the code and the latest measured gas read` | TEST-RED-PROOFS row 321 |
+| KE-322 | m353 completeness gate: weakened matcher or fake complete row passed | not recorded in TEST-RED-PROOFS row 322 | `tests/complete-check.test.ts :: a copy of the check with a weakened gate matcher fails on a clean fixture` | TEST-RED-PROOFS row 322 |
+| KE-323 | m353 send scripts: owner scripts could send without DRY_RUN or --confirm protection | not recorded in TEST-RED-PROOFS row 323 | `tests/allow-paths.test.ts :: every owner call script uses the confirm rule, so DRY_RUN=true and --dry-run beat --confirm` | TEST-RED-PROOFS row 323 |
+| KE-324 | m353 M1 profit floor: an extra 0.01 USD floor above gas was required | not recorded in TEST-RED-PROOFS row 324 | `tests/money-policies.test.ts :: M1 profit floor refuses negative, unknown, or net not above gas; no extra cent is required` | TEST-RED-PROOFS row 324 |
+| KE-325 | m353 proof register: a section anchor skipped the source.line quote check | not recorded in TEST-RED-PROOFS row 325 | `tests/proof-register.test.ts :: fails a row with no source, a dead link, a stale quote or a DERIVED row with a quote` | TEST-RED-PROOFS row 325 |
+| KE-326 | m353 read times: operator and scan output printed UTC without Pacific time | not recorded in TEST-RED-PROOFS row 326 | `tests/mainnet-status.test.ts :: every operator and scan read time prints Pacific time beside UTC and the scan scripts call the shared PT formatter` | TEST-RED-PROOFS row 326 |
+| KE-327 | m353 m348 optimiser: tick-crossing bound allowed a size to cross an initialized tick; scan did not wire the optimiser | not recorded in TEST-RED-PROOFS row 327 | `tests/arb-size.test.ts :: readArbTickBound uses slot0, tickSpacing, tickBitmap and ticks and bounds a size inside the active range` | TEST-RED-PROOFS row 327 |
+| KE-328 | m353 phone-live balance: readOperatorBalance did not test the chain 1 refusal | not recorded in TEST-RED-PROOFS row 328 | `tests/phone-live-tonight.test.ts :: readOperatorBalance reads chain 1 and the balance from a local JSON-RPC stub and refuses another chain` | TEST-RED-PROOFS row 328 |

@@ -28,8 +28,9 @@ is reported FAILED and never as zero accounts. Status BUILT.
 
 The candidate is sized with real debt, bonus, gas and swap quote, then charged
 fees. The lender with the best real net is chosen. The profit floor is checked:
-net after gas must be at least gas plus `minProfitOverGasUsd` (0.01 USD) and net
-must be known, never negative or unknown. A stale quote is skipped and logged.
+net after gas and swap cost must be above zero (`minProfitOverGasUsd` is 0; the
+positive floor was removed in m321), and net must be known, never negative or
+unknown. A stale quote is skipped and logged.
 Part built: `sizeTrade`, `sizeLiquidation`, `evaluate`, the floor and
 `chooseLender`. The fresh-quote gate and lender order are added in Part 3.
 Status PARTIAL.

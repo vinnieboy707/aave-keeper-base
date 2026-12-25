@@ -54,14 +54,17 @@ const micros = (raw: string): number | undefined => {
   return Number(whole) * 1_000_000 + Number(frac.padEnd(6, '0'));
 };
 
-/** M1: net must be known, non-negative, and at least gas plus the floor. */
-export function checkProfitFloor(input: { netUsd: string | null; gasUsd: string; floorUsd: string }): Verdict {
+/**
+ * M1: the positive profit floor above gas was removed (m321). Net must be
+ * known, never negative, and above gas: zero or below is refused. There is no
+ * extra cent above gas; minProfitOverGasUsd is 0.
+ */
+export function checkProfitFloor(input: { netUsd: string | null; gasUsd: string }): Verdict {
   const net = input.netUsd === null ? undefined : micros(input.netUsd);
   const gas = micros(input.gasUsd);
-  const floor = micros(input.floorUsd);
-  if (net === undefined || gas === undefined || floor === undefined) return { ok: false, code: 'M1_UNKNOWN_NET', reason: 'net, gas and floor must be known decimal USD values' };
+  if (net === undefined || gas === undefined) return { ok: false, code: 'M1_UNKNOWN_NET', reason: 'net and gas must be known decimal USD values' };
   if (net < 0) return { ok: false, code: 'M1_NEGATIVE_NET', reason: 'net must never be negative' };
-  if (net < gas + floor) return { ok: false, code: 'M1_BELOW_FLOOR', reason: 'net must be at least gas plus the floor' };
+  if (net <= gas) return { ok: false, code: 'M1_BELOW_ZERO_LINE', reason: 'net after gas must be above zero: no positive floor above gas (minProfitOverGasUsd is 0, m321)' };
   return { ok: true };
 }
 

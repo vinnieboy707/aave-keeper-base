@@ -6,7 +6,8 @@
  * the phone signer present, refuses on any failed check, requires the local
  * fork to answer chain 1 with the real contract code and roles, simulates the
  * liquidation call, sends it only to the local anvil fork, and then compares the
- * net after gas with the dollar floor (gas cost plus the policy margin, $0.01).
+ * net after gas with the zero-line profit floor (net after gas must be above zero;
+ * the positive floor above gas is removed since m321).
  *
  * Every refusal path returns one named code and a message. A refusal is never a
  * pass, and a failed read is never reported as zero.

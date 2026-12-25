@@ -35,6 +35,7 @@
  * blocks and then jump. That is why the walk back is a search, not a formula.
  */
 import { writeFileSync } from 'node:fs';
+import { formatLosAngelesPst } from './borrower-buckets-lib.mjs';
 import { keccak256, toBytes } from 'viem';
 
 const POOL = '0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2';
@@ -368,7 +369,8 @@ async function main() {
   const headHeader = await header(head);
   const windowBlocks = BigInt(Math.round((DAYS * 86_400) / BLOCK_SECONDS));
   const windowFrom = head > windowBlocks ? head - windowBlocks : 0n;
-  log(`head ${head} (${new Date(Number(headHeader.timestamp) * 1000).toISOString()}), window ${DAYS}d = ${windowBlocks} blocks`);
+  const headIso = new Date(Number(headHeader.timestamp) * 1000).toISOString();
+  log(`head ${head} (${headIso} | ${formatLosAngelesPst(headIso)}), window ${DAYS}d = ${windowBlocks} blocks`);
 
   let chunk = LOG_START_CHUNK;
   let requests = 0;
@@ -553,6 +555,8 @@ async function main() {
   const real = rows.filter((row) => typeof row.repaidUsd === 'number' && row.repaidUsd >= DUST_USD);
   const realGaps = real.filter((row) => row.crossing.gapBlocks !== null).map((row) => Number(row.crossing.gapBlocks));
   const realSame = real.filter((row) => row.crossing.gapBlocks === 0n || row.crossing.gapBlocks === 0).length;
+  const windowFromIso = new Date(Number((await header(windowFrom)).timestamp) * 1000).toISOString();
+  const windowToIso = new Date(Number(headHeader.timestamp) * 1000).toISOString();
   const summary = {
     n: rows.length,
     wanted: WANTED,
@@ -561,8 +565,10 @@ async function main() {
     days: DAYS,
     windowBlocks: { fromBlock: windowFrom.toString(), toBlock: head.toString(), blocks: Number(head - windowFrom + 1n) },
     windowDates: {
-      from: new Date(Number((await header(windowFrom)).timestamp) * 1000).toISOString(),
-      to: new Date(Number(headHeader.timestamp) * 1000).toISOString(),
+      from: windowFromIso,
+      to: windowToIso,
+      fromPt: formatLosAngelesPst(windowFromIso),
+      toPt: formatLosAngelesPst(windowToIso),
     },
     logHosts: [...logHosts],
     callHosts: [...new Set(rows.map((row) => row.collateralConfig?.host).filter((host) => host !== undefined))],

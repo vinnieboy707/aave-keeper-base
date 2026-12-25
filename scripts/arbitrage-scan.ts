@@ -19,6 +19,14 @@ import { arbReadOnlyGuard, ARB_PAIRS, arbOpportunitySource, arbPairForChain, arb
 import { dualTime } from '../src/clock.js';
 import { readL1FeeUsd, representativePayload } from '../src/l1-fee.js';
 import { createEthUsdPrice, priceConfigFromEnv } from '../src/price-usd.js';
+import {
+  optimiseArbSize,
+  readAaveAvailableLiquidity,
+  readArbPoolDepth,
+  readArbTickBound,
+  type ArbOptimalSizeInput,
+  type ArbPoolDepth,
+} from '../src/arb-size.js';
 
 const oracleAbi = parseAbi(['function getAssetPrice(address asset) view returns (uint256)']);
 const poolAbi = parseAbi(['function FLASHLOAN_PREMIUM_TOTAL() view returns (uint128)']);
@@ -141,6 +149,22 @@ async function main(): Promise<void> {
     // Shared live quote engine in src/arbitrage.ts; the same callback serves the eyes scanner.
     const quote = createEvmQuoteFn({ client, rpcHost, blockNumber, paceMs: 250 });
 
+    // m348: the optimal-size argmax reads both pool depths, the Aave lender
+    // capacity and the next initialized tick on each leg at the same pinned
+    // block. A read failure or a size that would cross an initialized tick is
+    // refused and reported, never used as an optimal size.
+    const tokenUsdForPool = (address: string): number | undefined => {
+      const lowerAddress = address.toLowerCase();
+      if (lowerAddress === pair.base.toLowerCase()) return oracleBaseUsd;
+      if (lowerAddress === pair.quote.toLowerCase()) return quoteUsd;
+      return undefined;
+    };
+    const [depthAResult, depthBResult, lenderResult] = await Promise.all([
+      readArbPoolDepth({ client, pool: pair.venueA.pool, blockNumber, tokenUsd: tokenUsdForPool }),
+      readArbPoolDepth({ client, pool: pair.venueB.pool, blockNumber, tokenUsd: tokenUsdForPool }),
+      readAaveAvailableLiquidity({ client, pool: pair.aavePool, asset: pair.base, blockNumber }),
+    ]);
+
     const scan = await arbOpportunitySource({
       pair,
       amountIn,
@@ -155,6 +179,124 @@ async function main(): Promise<void> {
     });
     if (scan.status === 'FAILED' || scan.routes.some((route) => route.status === 'FAILED')) anyFailed = true;
     if (!market.ok) anyFailed = true;
+
+    const optimalForRoute = async (
+      route: (typeof scan.routes)[number],
+      depthLeg1: ArbPoolDepth,
+      depthLeg2: ArbPoolDepth,
+      venueLeg1: ArbPair['venueA'],
+      venueLeg2: ArbPair['venueA'],
+    ): Promise<Record<string, unknown>> => {
+      if (route.status === 'FAILED') return { status: 'FAILED', usable: false, reason: `route FAILED: ${route.reason}` };
+      if (!depthAResult.ok) return { status: 'FAILED', usable: false, reason: depthAResult.reason };
+      if (!depthBResult.ok) return { status: 'FAILED', usable: false, reason: depthBResult.reason };
+      if (!lenderResult.ok) return { status: 'FAILED', usable: false, reason: lenderResult.reason };
+      if (route.net.gasUsd === undefined || route.net.l1FeeUsd === undefined) {
+        return { status: 'FAILED', usable: false, reason: 'measured gas or L1 fee is missing for the optimiser' };
+      }
+      const leg1 = { pool: depthLeg1, tokenIn: pair.base, tokenOut: pair.quote };
+      const leg2 = { pool: depthLeg2, tokenIn: pair.quote, tokenOut: pair.base };
+      const zeroForOne = (pool: ArbPoolDepth, tokenIn: string): boolean => tokenIn.toLowerCase() === pool.token0.address.toLowerCase();
+      const [bound1, bound2] = await Promise.all([
+        readArbTickBound({
+          client,
+          pool: venueLeg1.pool,
+          blockNumber,
+          sqrtPriceX96: depthLeg1.sqrtPriceX96,
+          liquidity: depthLeg1.liquidity,
+          feePips: depthLeg1.feePips,
+          zeroForOne: zeroForOne(depthLeg1, pair.base),
+        }),
+        readArbTickBound({
+          client,
+          pool: venueLeg2.pool,
+          blockNumber,
+          sqrtPriceX96: depthLeg2.sqrtPriceX96,
+          liquidity: depthLeg2.liquidity,
+          feePips: depthLeg2.feePips,
+          zeroForOne: zeroForOne(depthLeg2, pair.quote),
+        }),
+      ]);
+      if (!bound1.ok) return { status: 'FAILED', usable: false, reason: bound1.reason };
+      if (!bound2.ok) return { status: 'FAILED', usable: false, reason: bound2.reason };
+      const input: ArbOptimalSizeInput = {
+        leg1,
+        leg2,
+        flashFeeBps,
+        lenderAvailableRaw: lenderResult.availableRaw,
+        l2L1DataFeeUsd: route.net.l1FeeUsd,
+        // eth_gasPrice is the measured total gas price; priorityFeeBidUsd is the
+        // separate extra bid above it (none is taken here, measured as zero).
+        baseFeeUsd: route.net.gasUsd,
+        priorityFeeBidUsd: 0,
+      };
+      const result = optimiseArbSize(input);
+      if (!result.ok) return { status: 'FAILED', usable: false, reason: result.reason };
+      const crossesLeg1 = result.loanRaw > bound1.bound.maxInputRaw;
+      const crossesLeg2 = result.leg1OutRaw > bound2.bound.maxInputRaw;
+      const tickCrossing = {
+        leg1: { ...bound1.bound, nextSqrtPriceX96: bound1.bound.nextSqrtPriceX96.toString(), maxInputRaw: bound1.bound.maxInputRaw.toString() },
+        leg2: { ...bound2.bound, nextSqrtPriceX96: bound2.bound.nextSqrtPriceX96.toString(), maxInputRaw: bound2.bound.maxInputRaw.toString() },
+        crossesLeg1,
+        crossesLeg2,
+      };
+      if (crossesLeg1 || crossesLeg2) {
+        return {
+          status: 'REFUSED_TICK_CROSSING',
+          usable: false,
+          reason: `argmax loan ${result.loanRaw} and leg 1 output ${result.leg1OutRaw} cross an initialized tick (leg 1 bound ${bound1.bound.maxInputRaw} before tick ${bound1.bound.nextTick}, leg 2 bound ${bound2.bound.maxInputRaw} before tick ${bound2.bound.nextTick}); sizes that cross initialized ticks are not used`,
+          tickCrossing,
+          loanRaw: result.loanRaw.toString(),
+        };
+      }
+      return {
+        status: 'OK',
+        usable: true,
+        verdict: result.verdict,
+        loanRaw: result.loanRaw.toString(),
+        loanUsd: result.loanUsd,
+        netUsd: result.netUsd,
+        terms: result.terms,
+        leg1OutRaw: result.leg1OutRaw.toString(),
+        leg2OutRaw: result.leg2OutRaw.toString(),
+        bounds: {
+          lenderAvailableRaw: result.bounds.lenderAvailableRaw.toString(),
+          lenderAvailableUsd: result.bounds.lenderAvailableUsd,
+          leg1DepthRaw: result.bounds.leg1DepthRaw.toString(),
+          leg1DepthUsd: result.bounds.leg1DepthUsd,
+          leg2DepthRaw: result.bounds.leg2DepthRaw.toString(),
+          leg2DepthUsd: result.bounds.leg2DepthUsd,
+          minFeasibleRaw: result.bounds.minFeasibleRaw.toString(),
+          feasibleMaxRaw: result.bounds.feasibleMaxRaw.toString(),
+          feasibleMaxUsd: result.bounds.feasibleMaxUsd,
+          binding: result.bounds.binding,
+        },
+        evaluations: result.evaluations,
+        tickCrossing,
+        sources: {
+          poolReads: 'slot0(), liquidity(), fee(), token0(), token1(), decimals() at the pinned block; tick-crossing reads tickSpacing(), tickBitmap(int16), ticks(int24) at the same block',
+          lender: 'Aave V3 getReserveData(base).aTokenAddress then balanceOf(aToken) at the pinned block',
+          costs: 'baseFeeUsd = measured gasUsd from the route quote; l2L1DataFeeUsd = measured Base L1 fee; priorityFeeBidUsd = 0 extra above eth_gasPrice',
+        },
+      };
+    };
+
+    const routesWithOptimal = await Promise.all(
+      scan.routes.map(async (route) => {
+        if (route.status === 'FAILED') return route;
+        const leg1IsA = route.leg1.venueId === pair.venueA.id;
+        const depthLeg1 = leg1IsA ? depthAResult : depthBResult;
+        const depthLeg2 = leg1IsA ? depthBResult : depthAResult;
+        if (!depthLeg1.ok || !depthLeg2.ok) {
+          return { ...route, optimalSize: { status: 'FAILED', usable: false, reason: !depthLeg1.ok ? depthLeg1.reason : !depthLeg2.ok ? depthLeg2.reason : 'pool depth read FAILED' } };
+        }
+        const venueLeg1 = leg1IsA ? pair.venueA : pair.venueB;
+        const venueLeg2 = leg1IsA ? pair.venueB : pair.venueA;
+        const optimalSize = await optimalForRoute(route, depthLeg1.depth, depthLeg2.depth, venueLeg1, venueLeg2);
+        if (optimalSize.status !== 'OK') anyFailed = true;
+        return { ...route, optimalSize };
+      }),
+    );
 
     const read = dualTime(Date.now());
     const chainReport: Record<string, unknown> = {
@@ -195,7 +337,7 @@ async function main(): Promise<void> {
         source: `${pair.oracle} getAssetPrice at ${rpcHost} block ${blockNumber}`,
       },
       status: scan.status,
-      routes: scan.routes.map((route) => {
+      routes: routesWithOptimal.map((route) => {
         if (route.status === 'FAILED') return route;
         return {
           ...route,
@@ -286,6 +428,12 @@ async function main(): Promise<void> {
       console.log(`  leg 2 ${String(leg2.venueId)}: ${String(leg2.amountIn)} -> ${String(leg2.amountOut)} · fee ${String(leg2.feeBps)} bps · gas ${String(leg2.gasUnits)} · ${String(leg2.source)} · read ${String(leg2.readAtLosAngeles)} (${String(leg2.readAtUtc)})`);
       console.log(`  gap ${net.gapUsd.toFixed(8)} USD - swap fees ${net.swapFeeUsd.toFixed(8)} - flash fee ${net.flashFeeUsd.toFixed(8)} - gas ${net.gasUsd.toFixed(8)} - L1 ${net.l1FeeUsd.toFixed(8)} - slippage ${net.slippageUsd.toFixed(8)} = net ${net.netUsd.toFixed(8)} USD`);
       console.log(`  floor ${Number(route.floorUsd).toFixed(8)} USD (zero-line profit floor (net above zero)): ${route.floor !== undefined && (route.floor as { ok: boolean }).ok ? 'CLEARS' : 'DOES NOT CLEAR'}`);
+      const optimal = route.optimalSize as Record<string, unknown> | undefined;
+      if (optimal !== undefined) {
+        console.log(
+          `  optimal size: ${String(optimal.status)}${optimal.status === 'OK' ? ` · ${String(optimal.verdict)} loan ${String(optimal.loanRaw)} raw · net ${Number(optimal.netUsd).toFixed(8)} USD` : ` · ${String(optimal.reason)}`}`,
+        );
+      }
     }
     console.log(`verdict: ${String(report.verdict)}`);
     if (report.replay !== undefined) {

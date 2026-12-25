@@ -88,8 +88,9 @@ and the rerun passed.
    `KEYSTORE_FILE` + password (preferred) or `PRIVATE_KEY` the phone uses, plus
    the alert settings `mainnetPreflightEnv` supplies. The script never prints a
    key; it only runs preflight and reads the readiness result.
-4. `policy.json` sets `minProfitOverGasUsd` to `0.01` (loaded through
-   `loadPolicy()`).
+4. `policy.json` sets `minProfitOverGasUsd` to `0` (loaded through
+   `loadPolicy()`); net after gas must be above zero (m321 removed the positive
+   floor).
 
 ### Run
 
@@ -141,8 +142,8 @@ failure prints `REFUSED: <CODE> — <reason>` and exits 1.
    debt and WETH. In exact 8-decimal USD integers (no floats): bonus =
    collateral seized value - debt covered value; gas cost USD =
    `gasUsed * effectiveGasPrice * ETH price / 1e18`; profit USD = event profit
-   at the debt price; floor = gas cost USD + policy margin ($0.01, i.e.
-   `1,000,000` USD8 units, read from `policy.json`); net = profit - gas. Print
+   at the debt price; floor = gas cost USD + policy margin (0 USD since m321;
+   net after gas must be above zero); net = profit - gas. Print
    gas cost, bonus, floor and net with the local fork block as source and the
    read time in UTC and PST. Refuse a policy or price read failure
    (`FLOOR_POLICY_REFUSED`) and any net below the floor (`NET_BELOW_FLOOR`).

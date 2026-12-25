@@ -28,6 +28,12 @@ describe('proof register', () => {
     assert.ok(validateRegister([{ ...rows[0], link: 'docs/NO-SUCH-FILE.md#L1' }]).some((error: string) => error.includes('dead link')));
     assert.ok(validateRegister([{ ...rows[0], quote: 'this quote is not in the line' }]).some((error: string) => error.includes('quote no longer matches')));
     assert.ok(validateRegister([{ ...rows[0], link: 'docs/KEYS.md#L99999' }]).some((error: string) => error.includes('outside the file')));
+    assert.ok(
+      validateRegister([{ ...rows[0], link: 'AGENTS.md#chenzo-safety-rules', quote: 'this quote is not in the line' }]).some((error: string) =>
+        error.includes('quote no longer matches source'),
+      ),
+      'a section anchor must not skip the source.line quote check',
+    );
     assert.ok(validateRegister([{ ...rows[0], derived: { date: '2026-12-21', reason: 'test' } }]).some((error: string) => error.includes('must not carry a quote')));
     assert.ok(validateRegister([{ ...rows[0], derived: { date: '2026-12-21', reason: '' }, quote: undefined }]).some((error: string) => error.includes('needs date and reason')));
     assert.ok(validateRegister([{ ...rows[0], test: 'tests/no-such.test.ts' }]).some((error: string) => error.includes('missing test file')));

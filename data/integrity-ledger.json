@@ -2,7 +2,5 @@
   "what": "Names the check knew about when the mechanism was added. A dead export or an untested function listed here is declared debt, not a pass. A name that is fixed must be removed by hand; a name that is not here fails npm run integrity.",
   "contradictions": [],
   "deadExports": [],
-  "untested": [
-    "scripts/phone-live.ts#readOperatorBalance"
-  ]
+  "untested": []
 }

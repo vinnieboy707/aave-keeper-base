@@ -390,3 +390,5 @@ cd "$HOME/aave-keeper-base" && git pull --ff-only && npm ci && set -a && . "$HOM
 ```
 
 - `docs/audit/m326-findings.md` — m326 findings and applied changes; status: applied (gate added)
+
+- `docs/audit/m353-complete-audit-2026-12-24.md` — m353 completion check and whole-codebase completeness audit; status: applied (check:complete added, gaps closed, remaining items Chenzo-gated)

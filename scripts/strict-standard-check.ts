@@ -33,7 +33,7 @@ const ledger = read('docs/KNOWN-ERRORS.md');
 
 if (agents === undefined) problems.push('AGENTS.md is missing');
 else {
-  for (const token of ['docs/STRICT-STANDARD.md', 'npm run verify:strict', 'data/env-canon.json', 'docs/KNOWN-ERRORS.md', 'scripts/profit-report.ts']) {
+  for (const token of ['docs/STRICT-STANDARD.md', 'npm run verify:strict', 'data/env-canon.json', 'docs/KNOWN-ERRORS.md', 'scripts/profit-report.ts', 'npm run check:complete']) {
     if (!agents.includes(token)) problems.push(`AGENTS.md does not name ${token}`);
   }
 }
@@ -51,6 +51,7 @@ const REQUIRED_STEPS = [
   'npm run typecheck',
   'npm run check:env-canon',
   'npm run check:known-errors',
+  'npm run check:complete',
   'npm run check:profit-track',
   'npm test',
   'npm run verify',
@@ -79,11 +80,11 @@ else {
       else previous = at;
     }
   }
-  for (const name of ['check:env-canon', 'check:known-errors', 'check:profit-track', 'check:strict-standard']) {
+  for (const name of ['check:env-canon', 'check:known-errors', 'check:complete', 'check:profit-track', 'check:strict-standard']) {
     if (typeof scripts[name] !== 'string') problems.push(`package.json has no ${name} script`);
   }
   const verify = scripts.verify ?? '';
-  for (const name of ['check:env-canon', 'check:known-errors', 'check:profit-track', 'check:strict-standard']) {
+  for (const name of ['check:env-canon', 'check:known-errors', 'check:complete', 'check:profit-track', 'check:strict-standard']) {
     if (!verify.includes(`npm run ${name}`)) problems.push(`verify chain does not run ${name}`);
   }
 }

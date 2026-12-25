@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-25 - Completeness check that can fail and whole-codebase audit (m353, spec version 38)
+
+spec-version: 38
+spec-sha256: d24099de6c036f62f946440808ea1c07b410a94fc44bf63c1386731826d6e15a
+
+- **What changed.** Added [scripts/complete-check.ts](../scripts/complete-check.ts) and `npm run check:complete`, wired into `npm run verify` and `npm run verify:strict`. The check enforces Chenzo's completeness rule on the exact rule text in [AGENTS.md](../AGENTS.md) and [.agents/AGENTS-BLOCK.md](../.agents/AGENTS-BLOCK.md), `OPEN-WORK.json` done rows, handoff done entries written from 2026-12-25T13:00:00Z, completion claims in `docs/CHANGELOG.md` and completion reports under `docs/audit/`. The gate matcher runs canaries on every run; a weakened matcher fails with `complete-check weakened`. The audit and every gap closed are in [docs/audit/m353-complete-audit-2026-12-24.md](audit/m353-complete-audit-2026-12-24.md).
+- **Gaps closed.** Send scripts now use the shared DRY_RUN rule (`scripts/set-min-profit-bps.ts`, `scripts/sweep.ts`, `scripts/rescue-tokens.ts`, `scripts/universal-deploy.ts`, `scripts/universal-owner-setup.mjs`); M1 `checkProfitFloor` uses the zero line above gas with no extra cent and every stale 0.01 USD floor doc was corrected; the proof-register check verifies `source.line` quotes even with section anchors and its markdown links no longer use dead `.md#L` anchors; operator and scan read times print Pacific time beside UTC; `README.md`, `AGENTS.md`, `docs/READINESS.md`, the m335 open row and policy docs now match the code; `readOperatorBalance` has a real JSON-RPC stub test; m348's optimiser is wired into the read-only `arbitrage-scan.ts` at the pinned block with `readArbTickBound` tick-crossing reads and a refusal for crossing sizes; 55 done ledger rows with stale or doable next items were corrected or gated. Red then green proofs are rows 322 to 328 of [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) and KE-322 to KE-328 of [docs/KNOWN-ERRORS.md](KNOWN-ERRORS.md).
+- **Checks and limits.** `npm run lint`, `npm test` (2,835 tests in 253 files), `npm run verify`, `npm run check:stats` and `npm run check:docs` exited 0; exit codes and PT read times are recorded in the audit doc. Remaining items are Chenzo-gated (key, money, signature, decision or live fact) and are listed in the audit doc. No deploy was run, no transaction was sent, no key value was printed, and `minProfitBps` was not changed.
+
 ## 2026-12-25 - Report the Uniswap API env name in ai:status (m359, spec version 38)
 
 spec-version: 38

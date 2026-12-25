@@ -269,7 +269,9 @@ if (balanceCapWei === 0n) {
   check also requires the attempt cost plus the reserve
   (`src/bundle-preflight.ts:190-193`).
 - Policy ceilings in `policy.json`: `maxGasPriceGwei` 50, `maxPriorityFeeGwei`
-  15, `maxGasUsd` 300, `maxDailyGasUsd` 1000, `minProfitOverGasUsd` 0.01.
+  15, `maxGasUsd` 300, `maxDailyGasUsd` 1000, `minProfitOverGasUsd` 0 (the
+  positive floor is removed since m321; net after gas and swap cost must be above
+  zero).
 
 How much the keeper will spend: the operator holds 6,881,669,985,099,840 wei
 and the floor is 5,000,000,000,000,000 wei, so the spendable balance is

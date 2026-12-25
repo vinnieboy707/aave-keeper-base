@@ -432,8 +432,8 @@
       "kind": "data",
       "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2820,
-        "unit_files": 252
+        "unit_tests": 2835,
+        "unit_files": 253
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -1525,7 +1525,7 @@
       "path": "scripts/strict-check.mjs",
       "tier": 3,
       "kind": "tooling",
-      "role": "Enforces strictness.json against the source inside npm run verify \u2014 catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
+      "role": "Enforces strictness.json against the source inside npm run verify — catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
     },
     {
       "path": "scripts/supabase-sync.ts",
@@ -2150,7 +2150,7 @@
       "tier": 2,
       "kind": "code",
       "role": "Reads every pool reserve balance for an address through getReservesList.",
-      "harm": "A funding report that hides tokens \u2014 the INC-001 class of error.",
+      "harm": "A funding report that hides tokens — the INC-001 class of error.",
       "gaps": "Needs an RPC; only its report side is covered, by the balance CLI test."
     },
     {
@@ -5169,6 +5169,15 @@
       "gaps": "One sample per hourly block; a fall and recovery inside one hour between samples is not seen; recorded by one method (not re-verified by a second); two accounts had hours with no usable health (no debt) stored as null."
     },
     {
+      "path": "tests/complete-check.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "m353 completeness gate tests: rule text, gate canaries, fake doable rows in ledger/handoff/changelog/audit docs, scratch CLI exit 1 then 0, weakened matcher copy exit 1.",
+      "pins": [
+        "scripts/complete-check.ts"
+      ]
+    },
+    {
       "path": "tests/script-failure-gate.test.ts",
       "tier": 3,
       "kind": "test",
@@ -5951,6 +5960,15 @@
       "harm": "A gate that misses an unknown env read lets a setting under the wrong name stay silently unused.",
       "tested": "tests/m339-strict-standard.test.ts spawns it; red proof in docs/audit/m339-strict-standard-2026-12-24.md.",
       "gaps": "Scans src/ and scripts/ only; cloud-brain keeps its own env handling."
+    },
+    {
+      "path": "scripts/complete-check.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "m353 check:complete: enforces Chenzo's completeness rule on AGENTS.md and the handoff kit block, OPEN-WORK.json done rows, handoff done entries from 2026-12-25T13:00:00Z, docs/CHANGELOG.md sections and completion reports under docs/audit/; a remaining item must carry a Chenzo key, money, signature, decision or live-fact gate; the gate matcher runs a canary on every run.",
+      "harm": "A done claim that still lists doable work hides incomplete tasks and lets a task be closed before it is as complete as it can get.",
+      "tested": "tests/complete-check.test.ts: rule text, gate canaries, fake doable rows in ledger/handoff/changelog/audit docs, scratch CLI exit 1 then 0, weakened matcher copy exit 1.",
+      "gaps": "Handoff entries written before the rule are immutable history and are counted as legacy, not edited."
     },
     {
       "path": "scripts/known-errors-check.ts",

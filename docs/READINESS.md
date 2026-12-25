@@ -152,7 +152,8 @@ separated from keeper`. The mainnet phone path always has the contract, so the c
 
 ## The four remaining blockers
 
-Between now and a first automatic mainnet send, in order:
+Between now and a first automatic mainnet send, in order. Only rows 1 and 4 are
+blockers; row 2 needs no action and row 3 is a warning only.
 
 | # | Blocker | Plain fix | Command that shows it |
 | --- | --- | --- | --- |

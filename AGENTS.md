@@ -28,6 +28,8 @@ not a chore. It adds `Agent:`, `Device:`, `Work-Item:` and `Handoff:` trailers t
 audit clean on changed files (no syntax error, conflict marker or silent catch), tests green. If it fails, the
 session is not finished: fix it, or write the gap as the `next` of your entry and say so.
 
+**Completeness rule (m353).** A thing is complete only when it is as complete as it can get. Nothing is left that can be done to finish it. If anything can still be completed, it is not complete. Before you write complete, done or finished, list every remaining item and show for each one that it needs only Chenzo's key, money, signature, decision or a live fact outside reach. Do every item that does not need those first. `npm run check:complete` enforces this on OPEN-WORK.json done rows, handoff done entries from `2026-12-25T13:00:00Z`, docs/CHANGELOG.md sections and completion reports under docs/audit/.
+
 **Who pushes where:** Freebuff is the agent that is around the most, so it pushes its work straight to `main` (the
 push check refuses files that do not parse or hold conflict markers). Claude sessions work on `claude/<item>` branches
 and open pull requests. Both write the same handoff note on every commit.
@@ -106,8 +108,9 @@ owner (`0xbdf5…407a`), with operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd135
 7,678 bytes, unpaused and `minProfitBps` 10. The owner floor target from m122 is
 1 bps via `CHAIN_ID=1 npm run set:min-profit-bps -- --confirm`; it waits on the
 cold owner key and has not been sent. `src/chains.ts`, `docs/MAINNET-DEPLOY.md`
-and `docs/READINESS.md` name it; `data/executor-deployment.json`, `spec/keeper.spec.json`
-and `README.md` still record the Base v4 contract. Before a send, read `eth_getCode`
+and `docs/READINESS.md` name it; `data/executor-deployment.json` and
+`spec/keeper.spec.json` still record the Base v4 contract, and `README.md` names it
+as superseded. Before a send, read `eth_getCode`
 and `operator()` at the configured address, and refuse on a mismatch.
 
 The short version: **`npm run verify` exits 0, or the change does not land.** Not
@@ -455,6 +458,7 @@ One standard, end to end. The long form is
 ## Definition of done
 
 - [ ] The behaviour asked for exists and is exercised by a test.
+- [ ] No remaining doable item is listed under a complete claim: `npm run check:complete` exits 0 and every remaining item names only Chenzo's key, money, signature, decision or a live fact outside reach.
 - [ ] `npm run verify` exits 0 on the final tree.
 - [ ] New files have a tier in `criticality.json` and a doc link if they are
       operator-facing.

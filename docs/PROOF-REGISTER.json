@@ -284,7 +284,7 @@
       "plain": "Money-safe coding: no sign, no send, no key read without bank-level checks and a proven refusal.",
       "source": {
         "file": "AGENTS.md",
-        "line": 56
+        "line": 58
       },
       "quote": "- **R1 money-safe-coding** applies to every change here. No sign, no send and no",
       "link": "AGENTS.md#chenzo-safety-rules",
@@ -296,7 +296,7 @@
       "plain": "A failed read is a failed read, never zero activity.",
       "source": {
         "file": "AGENTS.md",
-        "line": 58
+        "line": 60
       },
       "quote": "- **R3 keeper-health-and-repair** applies because this repo is the keeper. A",
       "link": "AGENTS.md#chenzo-safety-rules",
@@ -308,7 +308,7 @@
       "plain": "Only a fill counts and tables are named, not guessed.",
       "source": {
         "file": "AGENTS.md",
-        "line": 60
+        "line": 62
       },
       "quote": "- **R2 honeycomb-ops** applies because the keeper mirrors the ledger. Only a",
       "link": "AGENTS.md#chenzo-safety-rules",
@@ -320,7 +320,7 @@
       "plain": "A route, probe size or fee line needs a measured edge.",
       "source": {
         "file": "AGENTS.md",
-        "line": 62
+        "line": 64
       },
       "quote": "- **R4 measured-edge** applies to a route, a probe size or a fee line.",
       "link": "AGENTS.md#chenzo-safety-rules",
@@ -332,7 +332,7 @@
       "plain": "A profit, PnL or break-even carries source and read time.",
       "source": {
         "file": "AGENTS.md",
-        "line": 63
+        "line": 65
       },
       "quote": "- **R7 profit-and-positions** applies to a profit, a PnL total or a break-even.",
       "link": "AGENTS.md#chenzo-safety-rules",
@@ -341,12 +341,12 @@
     {
       "id": "AGENTS-PROFIT-FLOOR",
       "kind": "policy",
-      "plain": "Net after gas must be at least gas cost plus 0.01 USD; contract floor target is 1 bps.",
+      "plain": "The profit floor above zero is removed (m321); net after gas and swap cost must be above zero. Contract floor target is 1 bps.",
       "source": {
         "file": "AGENTS.md",
-        "line": 64
+        "line": 66
       },
-      "quote": "- **The dollar profit floor (m122, Chenzo, 2026-12-17 22:29 PT).** \"Sety floor as low",
+      "quote": "- **The profit floor above zero is removed (m321, Chenzo, 2026-12-23).**",
       "link": "AGENTS.md#chenzo-safety-rules",
       "test": "tests/profit-floor.test.ts"
     },
@@ -356,7 +356,7 @@
       "plain": "The active mainnet path is chain 1; Base 8453 is default; any other id refuses.",
       "source": {
         "file": "AGENTS.md",
-        "line": 88
+        "line": 99
       },
       "quote": "| Chain | The active mainnet path is Ethereum mainnet, chain id **1**. `CHAIN_ID` accepts 1 or 8453 (Base, the default); any other id refuses. |",
       "link": "AGENTS.md#four-facts-never-to-get-wrong",
@@ -368,21 +368,21 @@
       "plain": "Before a send read eth_getCode and operator() and refuse on mismatch.",
       "source": {
         "file": "AGENTS.md",
-        "line": 100
+        "line": 112
       },
-      "quote": "and `README.md` still record the Base v4 contract. Before a send, read `eth_getCode`",
+      "quote": "`spec/keeper.spec.json` still record the Base v4 contract, and `README.md` names it",
       "link": "AGENTS.md#four-facts-never-to-get-wrong",
       "test": "scripts/contracts-check.mjs"
     },
     {
       "id": "AGENTS-RPC",
       "kind": "policy",
-      "plain": "Mainnet phone path uses publicnode first, then Flashbots; head socket wss://eth.drpc.org.",
+      "plain": "Mainnet phone path: dRPC first, then Flashbots; head socket wss://eth.drpc.org. Chain 1 defaults in src/chains.ts list dRPC, Flashbots, Tenderly, publicnode and Blocktailor; the Base default in src/config.ts lists dRPC, Tenderly, publicnode, Tatum, Daybreak and Blockmachine.",
       "source": {
         "file": "AGENTS.md",
-        "line": 90
+        "line": 101
       },
-      "quote": "| RPC | Mainnet phone path: `https://ethereum-rpc.publicnode.com` first, then `https://rpc.flashbots.net`; the head socket is `wss://eth.drpc.org`. Chain 1 defaults in `src/chains.ts` list Tenderly first, then dRPC, Flashbots, publicnode and Blocktailor \u2014 all serve `eth_getLogs`; with no explicit `WS_RPC_URL`, the first entry derives the head socket. The Base default in `src/config.ts` lists Blockmachine, dRPC, Tatum, Blockreq, Tenderly, publicnode and Daybreak. |",
+      "quote": "| RPC | Mainnet phone path: `https://eth.drpc.org` first, then `https://rpc.flashbots.net`; the head socket is `wss://eth.drpc.org`. Chain 1 defaults in `src/chains.ts` list dRPC first, then Flashbots, Tenderly, publicnode and Blocktailor — all serve `eth_getLogs`; with no explicit `WS_RPC_URL`, the first entry derives the head socket. The Base default in `src/config.ts` lists dRPC, Tenderly, publicnode, Tatum, Daybreak and Blockmachine. The Arbitrum entry lists arb1.arbitrum.io, then arbitrum-one-rpc.publicnode.com, then arbitrum-rpc.publicnode.com. |",
       "link": "AGENTS.md#four-facts-never-to-get-wrong",
       "test": "tests/startup.test.ts"
     },
@@ -392,7 +392,7 @@
       "plain": "Secrets live outside the tree or in .env; never committed and never printed.",
       "source": {
         "file": "AGENTS.md",
-        "line": 91
+        "line": 102
       },
       "quote": "| Secrets | The user `secrets.env` outside this tree, or the project `.env`. Never committed, never printed. |",
       "link": "AGENTS.md#four-facts-never-to-get-wrong",
@@ -401,14 +401,14 @@
     {
       "id": "POL-M1",
       "kind": "policy",
-      "plain": "Money policy M1",
+      "plain": "Money policy M1: profit floor removed (m321); net must be known, non-negative and above gas; no extra cent is required.",
       "source": {
         "file": "docs/policies/MONEY-POLICIES.md",
         "line": 11
       },
-      "quote": "| M1 | Profit floor: net must be known, non-negative, and at least gas plus `minProfitOverGasUsd` (0.01 USD). Never a negative or unknown net. | `minProfitOverGasUsd` = 0.01 | `M1 profit floor refuses negative, unknown, or below gas plus floor net` | `src/money-policies.ts` `checkProfitFloor` |",
+      "quote": "| M1 | Profit floor is removed (m321): net must be known, non-negative, and above gas (zero or below is refused). No extra cent above gas. Never a negative or unknown net. | `minProfitOverGasUsd` = 0 (a positive value is refused at policy load) | `M1 profit floor refuses negative, unknown, or net not above gas; no extra cent is required` | `src/money-policies.ts` `checkProfitFloor` |",
       "link": "docs/policies/MONEY-POLICIES.md",
-      "test": "tests/money-policies.test.ts :: M1 profit floor refuses negative, unknown, or below gas plus floor net"
+      "test": "tests/money-policies.test.ts :: M1 profit floor refuses negative, unknown, or net not above gas; no extra cent is required"
     },
     {
       "id": "POL-M2",
@@ -1030,7 +1030,7 @@
         "file": "docs/MONEY-JOURNEY.md",
         "line": 13
       },
-      "quote": "| S3 approval | Council vote, owner/operator auth, caps, simulate pass | `src/policy.ts` `evaluate`, `src/caps.ts`, `src/first-send-rehearsal.ts`; council vote NOT BUILT | `public.project_events` | `src/alerts.ts` `sendAlert` | `tests/policy.test.ts`, `tests/first-send-rehearsal.test.ts` | PARTIAL |",
+      "quote": "| S3 approval | Council vote, owner/operator auth, caps, simulate pass | `src/policy.ts` `evaluate`, `src/caps.ts`, `src/first-send-rehearsal.ts`; council vote check `src/end-to-end.ts` `checkCouncilVote` | `public.project_events` | `src/alerts.ts` `sendAlert` | `tests/policy.test.ts`, `tests/end-to-end.test.ts` | PARTIAL |",
       "link": "docs/MONEY-JOURNEY.md#s3-approval",
       "test": "tests/money-journey.test.ts :: lists all seven stages with code, table, alert, test and status"
     },
@@ -1066,7 +1066,7 @@
         "file": "docs/MONEY-JOURNEY.md",
         "line": 16
       },
-      "quote": "| S6 proof the money is mine | Owner balance before and after, profit to owner, fee ledger row, gas subtracted, explorer link | `src/payout.ts` `verifyPayout`, `src/fee-ledger.ts` `writeSendFeeLedger`; owner balance before and after NOT BUILT | `public.fee_ledger` | `src/alerts.ts` `sendAlert` | `tests/payout.test.ts`, `tests/fee-ledger.test.ts` | PARTIAL |",
+      "quote": "| S6 proof the money is mine | Owner balance before and after, profit to owner, fee ledger row, gas subtracted, explorer link | `src/payout.ts` `verifyPayout`, `src/fee-ledger.ts` `writeSendFeeLedger`; owner balance before and after `src/end-to-end.ts` `readOwnerBalanceBeforeAndAfter`/`proveOwnerProfit` | `public.fee_ledger` | `src/alerts.ts` `sendAlert` | `tests/payout.test.ts`, `tests/end-to-end.test.ts` | PARTIAL |",
       "link": "docs/MONEY-JOURNEY.md#s6-proof-the-money-is-mine",
       "test": "tests/money-journey.test.ts :: lists all seven stages with code, table, alert, test and status"
     },
@@ -1088,7 +1088,7 @@
       "plain": "Etherscan free tier is 3 calls/second and up to 100,000 calls/day.",
       "source": {
         "file": "docs/KEYS.md",
-        "line": 386
+        "line": 457
       },
       "quote": "2026-12-21 PT). The free tier is 3 calls/second and up to 100,000 calls/day;",
       "link": "docs/KEYS.md#one-etherscan-key-rule-read-2026-12-21-pt",
@@ -1100,7 +1100,7 @@
       "plain": "Etherscan rate-limits source page with read date 2026-12-21 PT.",
       "source": {
         "file": "docs/KEYS.md",
-        "line": 385
+        "line": 456
       },
       "quote": "(read 2026-12-21 PT) and https://docs.etherscan.io/rate-limits (read",
       "link": "docs/KEYS.md#one-etherscan-key-rule-read-2026-12-21-pt",
