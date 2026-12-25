@@ -7,7 +7,7 @@ m340 vocabulary canon. One list of every vocabulary term this repository uses: i
 - Terms: 468
 - Files scanned: 1614
 - Files skipped: 3
-- Occurrence lines: 425505
+- Occurrence lines: 425541
 
 ## Terms
 
@@ -1771,6 +1771,7 @@ docs/audit/aave-history-scan-2026-12-23.md:21
 docs/audit/aave-history-scan-2026-12-23.md:29
 docs/audit/aave-history-scan-2026-12-23.md:30
 docs/audit/aave-history-scan-2026-12-23.md:145
+docs/audit/aave-history-scan-2026-12-23.md:168
 docs/audit/discovery-aave-base-arbitrum-2026-12-20.md:39
 docs/audit/discovery-aave-base-arbitrum-2026-12-20.md:42
 docs/audit/discovery-aave-base-arbitrum-2026-12-20.md:42
@@ -2269,6 +2270,7 @@ docs/POLICY.md:604
 docs/RUNBOOK.md:411
 docs/STATUS.md:7
 docs/audit/UNGUARDED-FAULTS-2026-12-22.md:33
+docs/audit/aave-history-scan-2026-12-23.md:163
 docs/audit/clean-clone-verify-2026-12-21.md:11
 docs/audit/m161-phone-steps-and-cloud-brain-verify-2026-12-19.md:135
 docs/audit/m205-keeper-alive-audit-2026-12-19.md:123
@@ -21590,6 +21592,9 @@ docs/audit/aave-history-scan-2026-12-23.md:13
 docs/audit/aave-history-scan-2026-12-23.md:53
 docs/audit/aave-history-scan-2026-12-23.md:53
 docs/audit/aave-history-scan-2026-12-23.md:157
+docs/audit/aave-history-scan-2026-12-23.md:181
+docs/audit/aave-history-scan-2026-12-23.md:182
+docs/audit/aave-history-scan-2026-12-23.md:184
 docs/audit/clean-clone-verify-2026-12-21.md:10
 docs/audit/clean-clone-verify-2026-12-21.md:16
 docs/audit/clean-clone-verify-2026-12-21.md:19
@@ -41150,6 +41155,11 @@ docs/audit/aave-history-scan-2026-12-23.md:116
 docs/audit/aave-history-scan-2026-12-23.md:146
 docs/audit/aave-history-scan-2026-12-23.md:149
 docs/audit/aave-history-scan-2026-12-23.md:157
+docs/audit/aave-history-scan-2026-12-23.md:170
+docs/audit/aave-history-scan-2026-12-23.md:173
+docs/audit/aave-history-scan-2026-12-23.md:181
+docs/audit/aave-history-scan-2026-12-23.md:182
+docs/audit/aave-history-scan-2026-12-23.md:184
 docs/audit/clean-clone-verify-2026-12-21.md:1
 docs/audit/clean-clone-verify-2026-12-21.md:13
 docs/audit/clean-clone-verify-2026-12-21.md:16
@@ -116523,6 +116533,7 @@ docs/audit/aave-history-scan-2026-12-23.md:124
 docs/audit/aave-history-scan-2026-12-23.md:132
 docs/audit/aave-history-scan-2026-12-23.md:142
 docs/audit/aave-history-scan-2026-12-23.md:148
+docs/audit/aave-history-scan-2026-12-23.md:166
 docs/audit/discovery-aave-full-mainnet-2026-12-20.md:22
 docs/audit/discovery-aave-full-mainnet-2026-12-20.md:37
 docs/audit/discovery-aave-full-mainnet-2026-12-20.md:92
@@ -128895,6 +128906,7 @@ docs/audit/UNGUARDED-FAULTS-2026-12-22.md:78
 docs/audit/UNGUARDED-FAULTS-2026-12-22.md:79
 docs/audit/aave-history-scan-2026-12-23.md:159
 docs/audit/aave-history-scan-2026-12-23.md:161
+docs/audit/aave-history-scan-2026-12-23.md:184
 docs/audit/clean-clone-verify-2026-12-21.md:79
 docs/audit/clean-clone-verify-2026-12-21.md:107
 docs/audit/clean-clone-verify-2026-12-21.md:112
@@ -133121,6 +133133,7 @@ docs/audit/CONTRACT-CONNECTIONS-2026-12-23.md:347
 docs/audit/CONTRACT-CONNECTIONS-2026-12-23.md:350
 docs/audit/CONTRACT-CONNECTIONS-2026-12-23.md:370
 docs/audit/UNGUARDED-FAULTS-2026-12-22.md:78
+docs/audit/aave-history-scan-2026-12-23.md:186
 docs/audit/clean-clone-verify-2026-12-21.md:76
 docs/audit/clean-clone-verify-2026-12-21.md:83
 docs/audit/clean-clone-verify-2026-12-21.md:109
@@ -164979,6 +164992,9 @@ docs/audit/CONTRACT-CONNECTIONS-2026-12-23.md:92
 docs/audit/UNGUARDED-FAULTS-2026-12-22.md:82
 docs/audit/UNGUARDED-FAULTS-2026-12-22.md:82
 docs/audit/aave-history-scan-2026-12-23.md:118
+docs/audit/aave-history-scan-2026-12-23.md:177
+docs/audit/aave-history-scan-2026-12-23.md:179
+docs/audit/aave-history-scan-2026-12-23.md:179
 docs/audit/cloud-brain-guards-2026-12-19.md:72
 docs/audit/cloud-brain-guards-2026-12-19.md:72
 docs/audit/cloud-brain-guards-2026-12-19.md:73
@@ -166852,6 +166868,7 @@ docs/audit/CONTRACT-CONNECTIONS-2026-12-23.md:246
 docs/audit/CONTRACT-CONNECTIONS-2026-12-23.md:340
 docs/audit/CONTRACT-CONNECTIONS-2026-12-23.md:341
 docs/audit/aave-history-scan-2026-12-23.md:158
+docs/audit/aave-history-scan-2026-12-23.md:183
 docs/audit/clean-clone-verify-2026-12-21.md:97
 docs/audit/clean-clone-verify-2026-12-21.md:125
 docs/audit/cloud-brain-guards-2026-12-19.md:58
@@ -170389,6 +170406,8 @@ docs/audit/aave-history-scan-2026-12-23.md:104
 docs/audit/aave-history-scan-2026-12-23.md:105
 docs/audit/aave-history-scan-2026-12-23.md:138
 docs/audit/aave-history-scan-2026-12-23.md:159
+docs/audit/aave-history-scan-2026-12-23.md:177
+docs/audit/aave-history-scan-2026-12-23.md:184
 docs/audit/clean-clone-verify-2026-12-21.md:148
 docs/audit/cloud-brain-guards-2026-12-19.md:43
 docs/audit/cloud-brain-guards-2026-12-19.md:63
@@ -238801,6 +238820,9 @@ docs/audit/aave-history-scan-2026-12-23.md:86
 docs/audit/aave-history-scan-2026-12-23.md:117
 docs/audit/aave-history-scan-2026-12-23.md:117
 docs/audit/aave-history-scan-2026-12-23.md:117
+docs/audit/aave-history-scan-2026-12-23.md:178
+docs/audit/aave-history-scan-2026-12-23.md:178
+docs/audit/aave-history-scan-2026-12-23.md:178
 docs/audit/clean-clone-verify-2026-12-21.md:171
 docs/audit/clean-clone-verify-2026-12-21.md:171
 docs/audit/cloudflare-10-products-plan-2026-12-20.md:9
@@ -281045,6 +281067,9 @@ docs/audit/aave-history-scan-2026-12-23.md:83
 docs/audit/aave-history-scan-2026-12-23.md:99
 docs/audit/aave-history-scan-2026-12-23.md:140
 docs/audit/aave-history-scan-2026-12-23.md:140
+docs/audit/aave-history-scan-2026-12-23.md:186
+docs/audit/aave-history-scan-2026-12-23.md:189
+docs/audit/aave-history-scan-2026-12-23.md:190
 docs/audit/clean-clone-verify-2026-12-21.md:7
 docs/audit/clean-clone-verify-2026-12-21.md:8
 docs/audit/clean-clone-verify-2026-12-21.md:43
@@ -317807,6 +317832,7 @@ docs/audit/UNGUARDED-FAULTS-2026-12-22.md:33
 docs/audit/UNGUARDED-FAULTS-2026-12-22.md:59
 docs/audit/UNGUARDED-FAULTS-2026-12-22.md:69
 docs/audit/aave-history-scan-2026-12-23.md:158
+docs/audit/aave-history-scan-2026-12-23.md:183
 docs/audit/clean-clone-verify-2026-12-21.md:96
 docs/audit/clean-clone-verify-2026-12-21.md:124
 docs/audit/cloud-brain-guards-2026-12-19.md:57
@@ -320942,6 +320968,8 @@ docs/audit/CODEBASE-INVENTORY-2026-12-21.md:1378
 docs/audit/aave-history-scan-2026-12-23.md:96
 docs/audit/aave-history-scan-2026-12-23.md:98
 docs/audit/aave-history-scan-2026-12-23.md:117
+docs/audit/aave-history-scan-2026-12-23.md:178
+docs/audit/aave-history-scan-2026-12-23.md:179
 docs/audit/contract-audit-2026-12-20.md:191
 docs/audit/contract-audit-2026-12-20.md:245
 docs/audit/contract-faults-2026-12-21.md:139
@@ -353243,6 +353271,7 @@ docs/audit/CODEBASE-INVENTORY-2026-12-21.md:1205
 docs/audit/CODEBASE-INVENTORY-2026-12-21.md:1209
 docs/audit/CODEBASE-INVENTORY-2026-12-21.md:1229
 docs/audit/CODEBASE-INVENTORY-2026-12-21.md:1257
+docs/audit/aave-history-scan-2026-12-23.md:166
 docs/audit/cloudflare-10-products-plan-2026-12-20.md:249
 docs/audit/evidence/m187-m172-npm-test.txt:827
 docs/audit/evidence/m187-m172-npm-test.txt:1099
@@ -361127,6 +361156,7 @@ docs/audit/UNGUARDED-FAULTS-2026-12-22.md:82
 docs/audit/aave-history-scan-2026-12-23.md:116
 docs/audit/aave-history-scan-2026-12-23.md:117
 docs/audit/aave-history-scan-2026-12-23.md:118
+docs/audit/aave-history-scan-2026-12-23.md:171
 docs/audit/cloud-brain-guards-2026-12-19.md:64
 docs/audit/cloud-brain-guards-2026-12-19.md:64
 docs/audit/cloud-brain-guards-2026-12-19.md:70
@@ -364064,6 +364094,7 @@ docs/audit/CONTRACT-CONNECTIONS-2026-12-23.md:246
 docs/audit/aave-history-scan-2026-12-23.md:85
 docs/audit/aave-history-scan-2026-12-23.md:108
 docs/audit/aave-history-scan-2026-12-23.md:158
+docs/audit/aave-history-scan-2026-12-23.md:183
 docs/audit/clean-clone-verify-2026-12-21.md:99
 docs/audit/cloud-brain-guards-2026-12-19.md:58
 docs/audit/cloud-brain-guards-2026-12-19.md:146
@@ -373176,6 +373207,8 @@ docs/audit/aave-history-scan-2026-12-23.md:72
 docs/audit/aave-history-scan-2026-12-23.md:136
 docs/audit/aave-history-scan-2026-12-23.md:141
 docs/audit/aave-history-scan-2026-12-23.md:147
+docs/audit/aave-history-scan-2026-12-23.md:187
+docs/audit/aave-history-scan-2026-12-23.md:187
 docs/audit/clean-clone-verify-2026-12-21.md:50
 docs/audit/cloud-brain-guards-2026-12-19.md:24
 docs/audit/cloud-brain-guards-2026-12-19.md:24
@@ -405618,6 +405651,8 @@ docs/audit/aave-history-scan-2026-12-23.md:129
 docs/audit/aave-history-scan-2026-12-23.md:129
 docs/audit/aave-history-scan-2026-12-23.md:130
 docs/audit/aave-history-scan-2026-12-23.md:130
+docs/audit/aave-history-scan-2026-12-23.md:171
+docs/audit/aave-history-scan-2026-12-23.md:173
 docs/audit/cloud-brain-guards-2026-12-19.md:22
 docs/audit/cloud-brain-guards-2026-12-19.md:22
 docs/audit/cloud-brain-guards-2026-12-19.md:23
@@ -419262,6 +419297,7 @@ docs/audit/CODEBASE-INVENTORY-2026-12-21.md:1305
 docs/audit/CODEBASE-INVENTORY-2026-12-21.md:1319
 docs/audit/CONTRACT-CONNECTIONS-2026-12-23.md:110
 docs/audit/aave-history-scan-2026-12-23.md:25
+docs/audit/aave-history-scan-2026-12-23.md:165
 docs/audit/cloudflare-10-products-plan-2026-12-20.md:164
 docs/audit/cloudflare-10-products-plan-2026-12-20.md:164
 docs/audit/cloudflare-10-products-plan-2026-12-20.md:164

@@ -159,3 +159,33 @@ The proof rows are in [docs/TEST-RED-PROOFS.md](../TEST-RED-PROOFS.md); logs are
 `npm run check:stats` exit 0 (5 rules, 0 failed, 14 figures, unit 2,544 in 224
 files, criticality declares the same). The handoff entry for this commit records
 the `npm run verify` and final `npm run check:stats` exit codes.
+
+## 7. Restart verification on 2026-12-24 (California time)
+
+Re-verified on top of commit `1f6d046a4a07af84809a2fa2457931e9d1a953f1` without
+re-running the live network scan: the committed manifest and gzipped borrower
+list were recomputed from disk and agree (209 contiguous chunks, 10,404,505
+blocks, 955,442 Borrow logs, 91,750 sorted unique lowercase borrowers, set
+SHA-256 `0x2303e8c056ff0e9abcac345f945bb98bad922f126a26cb8ca72374ed350ab388`).
+The three required guards were broken one at a time in
+`src/aave-history-scan.ts` and restored sha256-identical
+(`e5352cba02c0d8a9b583fcdbe015f465151e3fa27a89c005e13b85dee8dfccec`), each
+with the focused test at `tests/aave-history-scan.test.ts`:
+
+| Guard broken | Red exit | First red message | Restored green exit |
+| --- | ---: | --- | ---: |
+| Failed chunk recorded with `logCount: 0` | `1` | `AssertionError [ERR_ASSERTION]` actual `0`, expected `null`; validation also says `failed chunk must record logCount null, never 0` | `0` |
+| Resume snapshot skips finished chunks before the first pending index | `1` | `Error: invalid history scan checkpoint: checkpoint skips planned chunk index 0 before chunk index 1` | `0` |
+| `pendingChunkRanges` returns finished chunks too | `1` | `AssertionError [ERR_ASSERTION]` actual `[0,1,1,2]` vs expected `[1,1,2]`; pending actual `[0,1,2,3,4]` vs expected `[2,3,4]` | `0` |
+
+Local checks on this tree: `npm run lint` exit `0` at 2026-12-24 22:05:28 PST;
+`npm test` exit `0` at 2026-12-24 22:25:36 to 22:32:26 PST (2,810 tests,
+2,810 pass, 0 fail, 0 cancelled, 0 skipped, 328 suites, 409.6 s);
+`npm run check:stats` exit `0` at 2026-12-24 22:07:06 PST (5 rules, 0 failed,
+unit 2,810 in 251 files). `npm run verify` was run after this edit and its exit
+code is recorded in the live Supabase row evidence. The fresh VM had no
+gitignored `state/` folder, so `state/watch-near/last.json` was reconstructed
+from committed `data/liquidation-scout/watch-near-end-2026-12-20.json` (2,593
+accounts, 1,254 below health 1.00) for the local m342 dashboard test; no
+committed repository file was changed by that reconstruction, and no key,
+money path, contract or deploy gate was touched.

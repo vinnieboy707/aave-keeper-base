@@ -3377,10 +3377,14 @@
         {
           "at": "2026-12-23T21:40:34Z",
           "note": "freebuff: Built the resumable full-history mainnet Aave Borrow scan (module, runner, 7 tests) and ran it to completion: 209/209 chunks, blocks 16291127..26695631 (10,404,505, 100.0000%), 955,442 Borrow logs, 91,750 unique borrowers, hosts etherscan-v2 97 / tenderly-rpc 112, 8 second-host retries after Etherscan page-11 FAILED, 0 failed chunks; resume rerun 209/209 done, 0 pending in 1.3 s; red/green guards for failed-zero and resume skip/repeat."
+        },
+        {
+          "at": "2026-12-25T07:06:30Z",
+          "note": "freebuff: Re-verified the committed mainnet Aave Borrow history scan on top of 1f6d046: manifest and borrower gzip recomputed from disk (209 contiguous chunks, 10,404,505 blocks, 955,442 logs, 91,750 unique borrowers, digest matches), red then green guards proven for failed-zero and resume skip/repeat, lint/test/check:stats/verify all exit 0, audit page and vocabulary canon synced."
         }
       ],
-      "closed": "2026-12-23T21:40:34Z",
-      "proof": "m322 complete: 209/209 chunks, 100.0000% coverage, 0 failed chunks; manifest data/discovery/aave-history-scan-2026-12-23.json; audit docs/audit/aave-history-scan-2026-12-23.md; no m296 spec existed in docs."
+      "closed": "2026-12-25T07:06:30Z",
+      "proof": "m322 complete: 209/209 chunks, blocks 16291127..26695631, 0 failed chunks; manifest data/discovery/aave-history-scan-2026-12-23.json; audit docs/audit/aave-history-scan-2026-12-23.md; restart checks green"
     },
     {
       "id": "m328-doc-and-test-sweep-after-floor-removal",
