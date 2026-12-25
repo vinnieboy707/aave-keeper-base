@@ -52,6 +52,8 @@ A refusal is a decision too. Every one has a named code and the numbers behind i
 | `log_within_cap`, `cap_below_keep`, `no_log` | prune | nothing to do, or a cap that cannot be reached |
 | `rule_off` | all five | `REPAIR_ENABLED=false`, or the rule is named in `REPAIR_OFF` / `--off` |
 | `no_channel` | resend | no alert channel is configured, so there is nothing to resend to |
+| `death_loop` | restart, switch | `src/death-loop.ts` detected N restarts inside the window, or the same failure signature repeating with no state change; the loop stops and is reported instead of retried |
+| `fallback_bounce` | switch | the RPC host fallback bounced back to a host that already failed; the pool is held and the bounce is reported |
 
 ## Running it
 
@@ -104,6 +106,27 @@ signs an armed payload (`armNext`). Four laws hold there:
 
 To end a pause, a person reads the reason in the file and removes it. The keeper
 never removes it, and no rule here can.
+
+## Death loops and loud reports
+
+Every auto-healing path checks for a death loop before it acts again. The shared
+detector in `src/death-loop.ts` (`detectActionLoop`) flags a restart storm (more
+than `restartMaxInWindow` actions inside `restartWindowMs`), the same action key
+repeating the same failure signature with no state change, and a fallback that
+bounces between two hosts (`switchMaxBounces` inside `switchWindowMs`).
+`scripts/repair.ts` persists the action history in `state/repair-history.json`
+and passes it to self-repair, so a loop across runs is caught. `RpcHostRouter`
+and `WsHostPool` in `src/chain.ts` hold their own history and stop with
+`RpcDeathLoopError` or `loopStopped`; the phone supervisor
+(`deploy/termux/keeper-supervisor.sh`) keeps a restart-history file, stops with
+exit 2 and writes a `DEATH LOOP` report when the storm threshold is crossed.
+
+When a fault is past auto-healing, `src/past-auto-heal.ts` emits a loud named
+report to Chenzo: one redacted line in `state/auto-heal-reports.jsonl`, one
+priority-5 error alert on the configured ntfy channel, and — when the fault is a
+lender, venue or chain fault — a ready-to-send draft under `reports/lenders/`
+marked `DRAFT — NOT SENT`. The code never sends to a lender; Chenzo's yes is
+required before any draft leaves the machine.
 
 ## Blocked, and stated plainly
 

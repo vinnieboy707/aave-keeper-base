@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 259 |
-| Exported functions | 991 |
-| Calls mapped | 4679 |
-| Tested by a call | 991 |
+| Modules | 261 |
+| Exported functions | 996 |
+| Calls mapped | 4713 |
+| Tested by a call | 996 |
 | Untested | 0 |
 
 ## What the map records
@@ -550,15 +550,15 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `socketSendBeforeOpen` | 27 | `err: unknown` | boolean (partial) | none | `test` | yes |
-| `prewarmRpcSocket` | 91 | `url: string | undefined`, `options: { timeoutMs?: number; open?: (target: string) => Promise<unknown> }` (optional) | Promise<WarmRpcResult> · keys: `error`, `ready` | none | `String`, `clearTimeout`, `getWebSocketRpcClient`, `open`, `race`, `reject`, `setTimeout`, `split`, `unref` | yes |
-| `rpcHostLabel` | 121 | `url: string` | string (partial) | none | `canParse` | yes |
-| `hostBudgetFor` | 291 | `url: string`, `overrides: Readonly<Record<string, Partial<HostBudget>>>` (optional) | HostBudget (partial) | none | `rpcHostLabel` | yes |
-| `looksRateLimited` | 902 | `message: string` | boolean (partial) | none | `test` | yes |
-| `createClient` | 911 | `cfg: Config`, `runtime: RpcRuntimeOptions` (optional) | inferred (partial) | none | `chainOf`, `createPublicClient`, `transport` | yes |
-| `createWriteTransport` | 929 | `cfg: Config`, `timeout: inferred` (optional), `chain: Chain` (optional), `runtime: RpcRuntimeOptions` (optional) | Transport (partial) | none | `chainOf`, `mainnetWriteTransport`, `transport` | yes |
-| `createWallet` | 939 | `cfg: Config`, `runtime: RpcRuntimeOptions` (optional) | inferred (partial) | none | `chainOf`, `createWalletClient`, `createWriteTransport`, `privateKeyToAccount` | yes |
-| `closeRpcSockets` | 963 | `url: string | undefined`, `cache: { values(): Iterable<CachedSocketClient> }` (optional) | number (partial) | none | `close`, `values` | yes |
+| `socketSendBeforeOpen` | 34 | `err: unknown` | boolean (partial) | none | `test` | yes |
+| `prewarmRpcSocket` | 98 | `url: string | undefined`, `options: { timeoutMs?: number; open?: (target: string) => Promise<unknown> }` (optional) | Promise<WarmRpcResult> · keys: `error`, `ready` | none | `String`, `clearTimeout`, `getWebSocketRpcClient`, `open`, `race`, `reject`, `setTimeout`, `split`, `unref` | yes |
+| `rpcHostLabel` | 128 | `url: string` | string (partial) | none | `canParse` | yes |
+| `hostBudgetFor` | 298 | `url: string`, `overrides: Readonly<Record<string, Partial<HostBudget>>>` (optional) | HostBudget (partial) | none | `rpcHostLabel` | yes |
+| `looksRateLimited` | 1020 | `message: string` | boolean (partial) | none | `test` | yes |
+| `createClient` | 1029 | `cfg: Config`, `runtime: RpcRuntimeOptions` (optional) | inferred (partial) | none | `chainOf`, `createPublicClient`, `transport` | yes |
+| `createWriteTransport` | 1047 | `cfg: Config`, `timeout: inferred` (optional), `chain: Chain` (optional), `runtime: RpcRuntimeOptions` (optional) | Transport (partial) | none | `chainOf`, `mainnetWriteTransport`, `transport` | yes |
+| `createWallet` | 1057 | `cfg: Config`, `runtime: RpcRuntimeOptions` (optional) | inferred (partial) | none | `chainOf`, `createWalletClient`, `createWriteTransport`, `privateKeyToAccount` | yes |
+| `closeRpcSockets` | 1081 | `url: string | undefined`, `cache: { values(): Iterable<CachedSocketClient> }` (optional) | number (partial) | none | `close`, `values` | yes |
 
 ## `src/chains.ts`
 
@@ -687,6 +687,13 @@
 | `databaseTarget` | 23 | `url: string` | string (partial) | none | none | yes |
 | `databaseSsl` | 29 | `env: NodeJS.ProcessEnv` (optional) | false \| { rejectUnauthorized: boolean } (partial) · keys: `rejectUnauthorized` | none | `toLowerCase`, `trim` | yes |
 | `statementTimeout` | 38 | `env: NodeJS.ProcessEnv` (optional) | number (partial) | none | `Number`, `floor`, `isFinite` | yes |
+
+## `src/death-loop.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `pruneLoopHistory` | 79 | `history: readonly LoopEvent[]`, `now: number`, `keepMs: inferred` (optional) | LoopEvent[] (partial) | none | `filter`, `isFinite` | yes |
+| `detectActionLoop` | 89 | `history: readonly LoopEvent[]`, `candidate: LoopEvent`, `overrides: Partial<DeathLoopPolicy>` (optional) | DeathLoopVerdict · keys: `code`, `detected`, `evidence`, `message` | none | `filter`, `isFinite`, `normalisePolicy`, `pruneLoopHistory` | yes |
 
 ## `src/debt-loop.ts`
 
@@ -1061,7 +1068,7 @@
 | `restartKeeperWhenDown` | 48 | `input: { keeperAlive: boolean; mode?: 'dry' | 'live' }`, `deps: KeeperRepairDeps` | KeeperRepairResult · keys: `acted`, `action`, `command`, `message`, `reason` | none | `String`, `run` | yes |
 | `pauseSwapsWhenUnsafe` | 101 | `input: SendSafety`, `deps: SwapPauseDeps` (optional) | SwapPauseResult · keys: `acted`, `action`, `blockers`, `message`, `pauseFile`, `paused`, `reason` | none | `dirname`, `join`, `mkdirSync`, `push`, `stringify`, `writeFileSync` | yes |
 | `pruneKeeperLog` | 162 | `input: LogPruneInput` | LogPruneResult · keys: `action`, `bytes`, `droppedLines`, `keptLines`, `message`, `pruned` | none | `byteLength`, `countLogLines`, `from`, `indexOf`, `max`, `min`, `readFileSync`, `subarray`, `toString`, `writeFileSync` | yes |
-| `nextRpcHost` | 203 | `activeHost: string`, `failureCount: number` | string (partial) | none | `filter`, `indexOf`, `map`, `rpcHostName`, `split` | yes |
+| `nextRpcHost` | 203 | `activeHost: string`, `failureCount: number`, `configuredOrder: string` (optional) | string (partial) | none | `filter`, `indexOf`, `map`, `rpcHostName`, `split` | yes |
 | `resendDeadAlertChannel` | 260 | `channel: string`, `send: () => Promise<AlertSendResult>`, `deps: AlertResendDeps` (optional) | Promise<AlertResendResult> · keys: `action`, `attempts`, `channel`, `failureLogged`, `message`, `resent` | none | `appendFileSync`, `attemptAlertSend`, `dirname`, `mkdirSync`, `redactSecrets`, `stringify` | yes |
 
 ## `src/keeper.ts`
@@ -1435,6 +1442,14 @@
   ownerBalanceAfter: bigint;
   amount: bigint;
 }` | string \| undefined (partial) | none | none | yes |
+
+## `src/past-auto-heal.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ptDate` | 71 | `at: number` | string (partial) | none | `find`, `formatToParts`, `get`, `isFinite` | yes |
+| `slug` | 84 | `text: string` | string (partial) | none | `replace`, `slice`, `toLowerCase`, `trim` | yes |
+| `reportPastAutoHeal` | 178 | `input: PastAutoHealInput`, `deps: PastAutoHealDeps` (optional) | Promise<PastAutoHealResult> (partial) · keys: `alertOk`, `ledgerPath`, `line`, `reported` | none | `String`, `appendFileSync`, `draftFor`, `ensureParent`, `error`, `includes`, `isFinite`, `join`, `mkdirSync`, `now`, `ptDate`, `ptTime`, `redactSecrets`, `requireText`, `safeEvidence`, `send`, `slug`, `stringify`, `trim`, `writeFileSync` | yes |
 
 ## `src/path-cache-file.ts`
 
@@ -1908,10 +1923,10 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `repairConfigFromEnv` | 195 | `env: NodeJS.ProcessEnv` (optional) | {   config: RepairConfig;   problems: string[]; } · keys: `config`, `problems` | none | `filter`, `flagFrom`, `includes`, `join`, `map`, `numberFrom`, `push`, `split`, `trim` | yes |
-| `resendAlertDecisions` | 486 | `o: RepairObservation`, `c: RepairConfig` | RepairDecision[] (partial) | none | `fired`, `push`, `refused`, `switchedOff` | yes |
-| `decide` | 589 | `observation: RepairObservation`, `config: RepairConfig` (optional) | RepairDecision[] (partial) | none | `pauseSwapsDecision`, `pruneLogDecisions`, `resendAlertDecisions`, `restartDecision`, `switchRpcDecision` | yes |
-| `summarise` | 600 | `decisions: readonly RepairDecision[]` | { fire: number; refused: number } · keys: `fire`, `refused` | none | none | yes |
+| `repairConfigFromEnv` | 208 | `env: NodeJS.ProcessEnv` (optional) | {   config: RepairConfig;   problems: string[]; } · keys: `config`, `problems` | none | `filter`, `flagFrom`, `includes`, `join`, `map`, `numberFrom`, `push`, `split`, `trim` | yes |
+| `resendAlertDecisions` | 540 | `o: RepairObservation`, `c: RepairConfig` | RepairDecision[] (partial) | none | `fired`, `push`, `refused`, `switchedOff` | yes |
+| `decide` | 643 | `observation: RepairObservation`, `config: RepairConfig` (optional) | RepairDecision[] (partial) | none | `pauseSwapsDecision`, `pruneLogDecisions`, `resendAlertDecisions`, `restartDecision`, `switchRpcDecision` | yes |
+| `summarise` | 654 | `decisions: readonly RepairDecision[]` | { fire: number; refused: number } · keys: `fire`, `refused` | none | none | yes |
 
 ## `src/send-fees.ts`
 
@@ -2365,7 +2380,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `perform` | 411 | `decision: RepairDecision`, `config: RepairConfig`, `deps: PerformDeps` (optional) | Promise<Performed> · keys: `done`, `note`, `ok` | none | `Number`, `String`, `existsSync`, `now`, `pruneFile`, `readConfig`, `readFileSync`, `resendDeadAlertChannel`, `run`, `send`, `spawnSync`, `split`, `stringify`, `trim`, `writeState` | yes |
+| `perform` | 431 | `decision: RepairDecision`, `config: RepairConfig`, `deps: PerformDeps` (optional) | Promise<Performed> · keys: `done`, `note`, `ok` | none | `Number`, `String`, `existsSync`, `now`, `pruneFile`, `readConfig`, `readFileSync`, `resendDeadAlertChannel`, `run`, `send`, `spawnSync`, `split`, `stringify`, `trim`, `writeState` | yes |
 
 ## `scripts/verify-contract.ts`
 

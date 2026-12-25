@@ -4918,6 +4918,28 @@
         "at": "2026-12-25T20:30:55Z",
         "expires": "2026-12-26T00:30:55Z"
       }
+    },
+    {
+      "id": "m356-continuous-audit-alignment-auto-heal-death-",
+      "title": "m356 continuous audit alignment, auto-heal death loops and lender reports",
+      "state": "open",
+      "opened": "2026-12-25T20:45:50Z",
+      "next": "Chenzo-gated only: live vendor fee reads for Morpho, Euler, Balancer V3, Uniswap V4, DODO and Fluid; Kamino Solana program address and account layout (S02 HTTP 410); Chenzo's yes before sending any draft under reports/lenders/; m342 overview snapshot remains a pre-existing fresh-VM failure from missing gitignored state/watch-near/last.json.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-25T22:30:34Z",
+          "note": "freebuff: Added the lender and chain coverage matrix (23 rows: 18 providers, 5 chains; 22 PASS, 1 named FAILED-READ Kamino S02 HTTP 410), scripts/matrix-check.mjs drift check wired into lint and verify, shared src/death-loop.ts detector wired into self-repair, repair, RpcHostRouter, WsHostPool, TriggerRunner and the phone supervisor, and src/past-auto-heal.ts loud reporting with six ready-to-send lender drafts (not sent). 21 new tests plus 1 safe-list entry: 2,860 tests in 257 files."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
+        "at": "2026-12-25T22:30:34Z",
+        "expires": "2026-12-26T02:30:34Z"
+      }
     }
   ]
 }

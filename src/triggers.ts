@@ -858,6 +858,12 @@ export class TriggerRunner {
     if (this.stopped || this.options.url === undefined) return;
     const pool = this.pool;
     if (pool === undefined) return;
+    if (pool.loopStopped) {
+      (this.options.loud ?? this.options.log)(
+        'triggers: websocket DEATH LOOP stop is active; not reconnecting until a real frame or a person clears it',
+      );
+      return;
+    }
     const url = pool.current();
     if (url === undefined) {
       // Every host is cooling. The wait must still grow when the sole host keeps

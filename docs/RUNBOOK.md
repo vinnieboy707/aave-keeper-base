@@ -747,7 +747,7 @@ The docs gate requires every `package.json` script name to appear in this runboo
 
 `activate`, `ai:status`, `allow:paths`, `analyze:live`, `api:routes`, `bid`, `check:agent-rules`, `check:api-routes`, `check:caps`,
 `check:config`, `check:constants`, `check:contract-address`, `check:contracts`, `check:model-fallback`,
-`check:commands`, `check:controls`, `check:docs`, `check:error-ladders`, `check:fleet`, `check:index`, `check:liquidation`, `check:rule-tests`, `check:secrets`, `check:status`,
+`check:commands`, `check:controls`, `check:docs`, `check:error-ladders`, `check:fleet`, `check:index`, `check:liquidation`, `check:matrix`, `check:rule-tests`, `check:secrets`, `check:status`,
 `check:env-canon`, `check:known-errors`, `check:profit-track`, `check:strict-standard`, `check:complete`, `profit:report`, `verify:strict`,
 `check:spec`, `check:stats`, `check:strict`, `check:workflows`, `competition:mainnet`, `compile:contract`, `check:vocabulary`,
 `controls:sync`, `criticality:sync`, `device:report`, `discover:venues`, `docs:gen`, `env:init`, `executor`, `feed`,
@@ -781,6 +781,7 @@ owner setup and test proof.
 - `npm run check:posture` runs every gate, records the peak score in `state/posture.json` and exits 1 on any drop.
 - `npm run check:swallowed-errors` fails on an empty catch or silent fallback with no action and no `strict:` reason; it runs inside `npm run verify`.
 - `npm run check:proof-register` fails on a proof-register row with no source, a dead link, a stale quote or a DERIVED row with a quote; it runs inside `npm run verify`.
+- `npm run check:matrix` is the lender and chain coverage matrix drift check: it fails the build (and `npm run lint` and `npm run verify`) when a referenced provider id, enabled chain provider id, code anchor, test, policy value, source host, PT read time, `docs/LIQUIDATION.md` provider row or the generated markdown table disagrees with `data/lender-chain-matrix.json`.
 - `npm run check:complete` enforces Chenzo's completeness rule: a done claim in `AGENTS.md`/the handoff kit block, `OPEN-WORK.json`, a new handoff done entry, `docs/CHANGELOG.md` or a completion audit report fails while it lists an open item that needs no Chenzo key, money, signature or decision and no live fact outside reach; the gate matcher runs canaries. It runs inside `npm run verify` and `npm run verify:strict`.
 - `npm run check:runbook-lock` fails when a locked runbook section, count, token or passed gate drifts; it runs inside `npm run verify`.
 - `npm run check:doc-scripts` fails when a doc names a script that `package.json` does not define; it runs inside `npm run verify`.

@@ -200,10 +200,10 @@ function rpcHostName(value: string): string {
  * return the next host from the configured speed order. A host not in the order,
  * or the last host in the order, stays current. No file or network access.
  */
-export function nextRpcHost(activeHost: string, failureCount: number): string {
+export function nextRpcHost(activeHost: string, failureCount: number, configuredOrder: string = DEFAULT_RPC_URL): string {
   const current = rpcHostName(activeHost);
   if (failureCount < RPC_SWITCH_FAILURES) return current;
-  const order = DEFAULT_RPC_URL.split(',').map(rpcHostName).filter((host) => host !== '');
+  const order = configuredOrder.split(',').map(rpcHostName).filter((host) => host !== '');
   const index = order.indexOf(current);
   if (index < 0) return current;
   return order[index + 1] ?? current;

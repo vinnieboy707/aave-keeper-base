@@ -14,6 +14,13 @@ import {
 import { privateKeyToAccount } from 'viem/accounts';
 import { getWebSocketRpcClient, socketClientCache } from 'viem/utils';
 import { BASE_CHAIN_ID, ETHEREUM_CHAIN_ID, chainEntry } from './chains.js';
+import {
+  detectActionLoop,
+  pruneLoopHistory,
+  type DeathLoopCode,
+  type DeathLoopPolicy,
+  type LoopEvent,
+} from './death-loop.js';
 import type { Config } from './config.js';
 import { log, redactSecrets } from './logger.js';
 import { mainnetWriteTransport } from './write-path.js';
@@ -324,6 +331,8 @@ export interface RpcBudgetOptions {
   budgets?: Readonly<Record<string, Partial<HostBudget>>>;
   baseCooldownMs?: number;
   maxCooldownMs?: number;
+  /** Death-loop limits for repeated fallback transitions; defaults in death-loop.ts. */
+  deathLoop?: Partial<DeathLoopPolicy>;
 }
 
 /** Raised when no host can take a request. The message says FAILED, never zero. */
@@ -336,6 +345,17 @@ export class RpcBudgetError extends Error {
     this.name = 'RpcBudgetError';
     this.method = method;
     this.hosts = hosts;
+  }
+}
+
+/** Raised when RPC fallback itself is looping; the router stops instead of retrying. */
+export class RpcDeathLoopError extends RpcBudgetError {
+  readonly code: DeathLoopCode;
+
+  constructor(method: string, message: string, hosts: readonly string[], code: DeathLoopCode) {
+    super(method, message, hosts);
+    this.name = 'RpcDeathLoopError';
+    this.code = code;
   }
 }
 
@@ -447,6 +467,8 @@ export class RpcHostRouter {
   private readonly budgets: Readonly<Record<string, Partial<HostBudget>>> | undefined;
   private readonly baseCooldownMs: number;
   private readonly maxCooldownMs: number;
+  private readonly deathLoopPolicy: Partial<DeathLoopPolicy> | undefined;
+  private readonly loopHistory: LoopEvent[] = [];
   private readonly states = new Map<string, HostState>();
   private readonly order: RpcHost[] = [];
 
@@ -458,6 +480,7 @@ export class RpcHostRouter {
     this.budgets = options.budgets;
     this.baseCooldownMs = options.baseCooldownMs ?? 2_000;
     this.maxCooldownMs = options.maxCooldownMs ?? 60_000;
+    this.deathLoopPolicy = options.deathLoop;
     if (this.baseCooldownMs < 0) throw new Error('RPC host cooldown must not be negative');
     if (this.maxCooldownMs < this.baseCooldownMs) throw new Error('RPC max cooldown must not be below the base cooldown');
     const startedAt = this.now();
@@ -553,9 +576,43 @@ export class RpcHostRouter {
             throw err;
           }
           const failure = classifyHostFailure(err, pick.host);
-          this.recordFailure(pick.state, pick.host, failure, this.now());
+          const failedAt = this.now();
+          this.recordFailure(pick.state, pick.host, failure, failedAt);
           failures.push(`${pick.state.name}: ${failure.message}`);
           attempted.add(pick.state.key);
+          const nextHost = this.order.find((candidate) => {
+            const candidateState = this.states.get(rpcHostLabel(candidate.url));
+            return (
+              candidateState !== undefined &&
+              candidateState.key !== pick.state.key &&
+              !attempted.has(candidateState.key) &&
+              failedAt >= candidateState.cooldownUntil
+            );
+          });
+          if (nextHost !== undefined) {
+            const candidate: LoopEvent = {
+              at: failedAt,
+              key: 'rpc_fallback',
+              signature: `${pick.state.key}:${failure.kind}`,
+              from: pick.state.name,
+              to: rpcHostLabel(nextHost.url),
+            };
+            // One request may fall through every configured host once; a storm
+            // is many transitions, while a repeated pair or repeated failure
+            // signature is caught by the shared bounce and same-signature rules.
+            const verdict = detectActionLoop(this.loopHistory, candidate, {
+              maxEvents: 100,
+              ...this.deathLoopPolicy,
+            });
+            if (verdict.detected) {
+              const message = `RPC ${method} FAILED: ${verdict.message}; fallback stopped and no zero is returned`;
+              this.write('error', message);
+              throw new RpcDeathLoopError(method, message, [pick.state.name], verdict.code ?? 'fallback_bounce');
+            }
+            const kept = pruneLoopHistory(this.loopHistory, failedAt);
+            this.loopHistory.length = 0;
+            this.loopHistory.push(...kept, candidate);
+          }
           continue;
         }
       }
@@ -606,6 +663,7 @@ export class RpcHostRouter {
     }
     state.failures = 0;
     state.cooldownUntil = 0;
+    this.loopHistory.length = 0;
   }
 
   private recordFailure(state: HostState, host: RpcHost, failure: HostFailure, now: number): void {
@@ -749,6 +807,12 @@ export interface WsHostPoolOptions {
   maxCooldownMs?: number;
   closeThreshold?: number;
   log?: RpcBudgetLog;
+  /** Window for repeated socket failures; defaults to 60 seconds. */
+  failureWindowMs?: number;
+  /** Same-host failures inside the window before a death loop is declared; default 3. */
+  maxSameFailure?: number;
+  /** Alternating fallback transitions inside the window before a bounce is declared; default 3. */
+  maxBounces?: number;
 }
 
 export interface WsHostFailureResult {
@@ -761,6 +825,7 @@ export interface WsHostFailureResult {
   readonly cooldownMs: number;
   readonly allCooling: boolean;
   readonly readyInMs: number;
+  readonly deathLoop?: { readonly code: DeathLoopCode; readonly message: string };
 }
 
 export class WsHostPool {
@@ -770,8 +835,14 @@ export class WsHostPool {
   private readonly maxCooldownMs: number;
   private readonly closeThreshold: number;
   private readonly write: RpcBudgetLog;
+  private readonly failureWindowMs: number;
+  private readonly maxSameFailure: number;
+  private readonly maxBounces: number;
   private readonly failures = new Map<string, number>();
   private readonly cooldownUntil = new Map<string, number>();
+  private readonly failureHistory: LoopEvent[] = [];
+  private lastFailedHost: string | undefined;
+  private stopped = false;
 
   constructor(options: WsHostPoolOptions) {
     const urls: string[] = [];
@@ -785,16 +856,31 @@ export class WsHostPool {
     this.maxCooldownMs = options.maxCooldownMs ?? 60_000;
     this.closeThreshold = options.closeThreshold ?? 2;
     this.write = options.log ?? defaultBudgetLog;
+    this.failureWindowMs = options.failureWindowMs ?? 60_000;
+    this.maxSameFailure = options.maxSameFailure ?? 3;
+    this.maxBounces = options.maxBounces ?? 3;
     if (this.baseCooldownMs < 0) throw new Error('websocket host cooldown must not be negative');
     if (this.closeThreshold < 1) throw new Error('websocket close threshold must be at least 1');
+    if (!Number.isInteger(this.maxSameFailure) || this.maxSameFailure < 1) {
+      throw new Error('websocket death-loop maxSameFailure must be a positive integer');
+    }
+    if (!Number.isInteger(this.maxBounces) || this.maxBounces < 1) {
+      throw new Error('websocket death-loop maxBounces must be a positive integer');
+    }
   }
 
   get endpoints(): readonly string[] {
     return this.urls;
   }
 
+  /** True when a death loop stopped this socket pool until a real frame clears it. */
+  get loopStopped(): boolean {
+    return this.stopped;
+  }
+
   /** The first host not in cooldown, or undefined when every host is cooling. */
   current(): string | undefined {
+    if (this.stopped) return undefined;
     const now = this.now();
     return this.urls.find((url) => {
       const until = this.cooldownUntil.get(rpcHostLabel(url));
@@ -833,11 +919,14 @@ export class WsHostPool {
     return Number.isFinite(soonest) ? soonest : 0;
   }
 
-  /** A real frame proved the socket works: clear its failure count and cooldown. */
+  /** A real frame proved the socket works: clear its failure count, cooldown and loop history. */
   success(url: string): void {
     const host = rpcHostLabel(url);
     this.failures.delete(host);
     this.cooldownUntil.delete(host);
+    this.failureHistory.length = 0;
+    this.lastFailedHost = undefined;
+    this.stopped = false;
   }
 
   /**
@@ -849,6 +938,32 @@ export class WsHostPool {
   fail(url: string, reason: string, immediate = false): WsHostFailureResult {
     const now = this.now();
     const host = rpcHostLabel(url);
+    const previous = this.lastFailedHost;
+    const candidate: LoopEvent = {
+      at: now,
+      key: 'websocket',
+      signature: `${host}:${reason}`,
+      ...(previous !== undefined && previous !== host ? { from: previous } : {}),
+      to: host,
+    };
+    const verdict = detectActionLoop(this.failureHistory, candidate, {
+      windowMs: this.failureWindowMs,
+      maxSameSignature: this.maxSameFailure,
+      maxEvents: 1_000,
+      maxBounces: this.maxBounces,
+    });
+    const kept = pruneLoopHistory(this.failureHistory, now, Math.max(this.failureWindowMs, 60_000));
+    this.failureHistory.length = 0;
+    this.failureHistory.push(...kept, candidate);
+    this.lastFailedHost = host;
+    if (verdict.detected) {
+      this.stopped = true;
+      for (const entry of this.urls) this.cooldownUntil.set(rpcHostLabel(entry), now + this.maxCooldownMs);
+      this.write(
+        'error',
+        `websocket DEATH LOOP: ${verdict.message}; stopped retrying until a real frame or a person clears it`,
+      );
+    }
     const failures = (this.failures.get(host) ?? 0) + 1;
     this.failures.set(host, failures);
     const cooldownMs = Math.min(this.maxCooldownMs, this.baseCooldownMs * 2 ** (failures - 1));
@@ -894,6 +1009,9 @@ export class WsHostPool {
       cooldownMs,
       allCooling,
       readyInMs,
+      ...(verdict.detected
+        ? { deathLoop: { code: verdict.code ?? 'same_failure_no_change', message: verdict.message } }
+        : {}),
     };
   }
 }

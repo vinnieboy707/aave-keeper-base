@@ -30,7 +30,9 @@ import {
   type AlertEvent,
 } from '../src/alerts.js';
 import { heartbeatPath, readHeartbeat, type Heartbeat } from '../src/heartbeat.js';
+import { pruneLoopHistory, type LoopEvent } from '../src/death-loop.js';
 import { resendDeadAlertChannel } from '../src/keeper-repair.js';
+import { PAST_AUTO_HEAL_CODES, reportPastAutoHeal } from '../src/past-auto-heal.js';
 import { isProcessAlive } from '../src/lock.js';
 import { emit, LOOP_PROJECT } from '../src/loop.js';
 import { appendAudit, AUDIT_PATH } from '../src/policy.js';
@@ -73,10 +75,11 @@ interface RepairState {
   lastFired: Partial<Record<RepairRuleId, number>>;
   rpc: { failures: number; current: string };
   alerts: Record<string, { failures: number; lastAttemptAt?: number }>;
+  history: LoopEvent[];
 }
 
 function emptyState(): RepairState {
-  return { lastFired: {}, rpc: { failures: 0, current: '' }, alerts: {} };
+  return { lastFired: {}, rpc: { failures: 0, current: '' }, alerts: {}, history: [] };
 }
 
 function isRuleId(value: string): value is RepairRuleId {
@@ -115,7 +118,24 @@ function loadRepairState(path: string): RepairState {
       current: typeof rpc?.current === 'string' ? rpc.current : '',
     },
     alerts: {},
+    history: [],
   };
+  if (Array.isArray(record.history)) {
+    for (const item of record.history) {
+      if (item === null || typeof item !== 'object') continue;
+      const event = item as { at?: unknown; key?: unknown; signature?: unknown; from?: unknown; to?: unknown };
+      if (typeof event.at !== 'number' || !Number.isFinite(event.at)) continue;
+      if (typeof event.key !== 'string' || event.key === '') continue;
+      if (typeof event.signature !== 'string' || event.signature === '') continue;
+      state.history.push({
+        at: event.at,
+        key: event.key,
+        signature: event.signature,
+        ...(typeof event.from === 'string' ? { from: event.from } : {}),
+        ...(typeof event.to === 'string' ? { to: event.to } : {}),
+      });
+    }
+  }
   if (typeof record.alerts === 'object' && record.alerts !== null) {
     for (const [channel, value] of Object.entries(record.alerts)) {
       if (value === null || typeof value !== 'object') continue;
@@ -535,6 +555,7 @@ async function main(): Promise<void> {
     ...(supervisor === undefined ? {} : { supervisor }),
     ...(facts.lastMoneyEventAt === undefined ? {} : { lastMoneyEventAt: facts.lastMoneyEventAt }),
     lastFired: state.lastFired,
+    loopHistory: state.history,
     rpc: { current: probe.current, order: probe.order, consecutiveFailures: probe.failures, hosts: probe.hosts },
     swaps: {
       paused: existsSync(SWAP_PAUSE_PATH),
@@ -575,6 +596,7 @@ async function main(): Promise<void> {
   }
 
   const decisions = decide(observation, config);
+  const pastAutoHeal: { decision: RepairDecision; performed: Performed | undefined }[] = [];
   for (const decision of decisions) {
     let performed: Performed | undefined;
     if (decision.verdict === 'fire') {
@@ -587,6 +609,19 @@ async function main(): Promise<void> {
         }
       }
       if (EXECUTE) {
+        if (decision.rule === 'restart_keeper') {
+          state.history.push({
+            at: now,
+            key: 'restart_keeper',
+            signature: `dead-pid:${observation.heartbeat?.pid ?? 'none'}:pass:${observation.heartbeat?.pass ?? 'none'}`,
+            ...(decision.action === undefined ? {} : { to: decision.action.target }),
+          });
+        } else if (decision.rule === 'switch_rpc' && decision.action !== undefined) {
+          const from = String(decision.action.detail.from ?? probe.current);
+          const to = String(decision.action.detail.to ?? decision.action.target);
+          state.history.push({ at: now, key: 'switch_rpc', signature: `host-failed:${from}`, from, to });
+        }
+        state.history = pruneLoopHistory(state.history, now);
         appendAudit({
           event: 'repair',
           rule: decision.rule,
@@ -604,7 +639,34 @@ async function main(): Promise<void> {
         if (!sent.ok) console.log(`self-repair: the shared log did not take the row (${sent.reason})`);
       }
     }
+    const past =
+      PAST_AUTO_HEAL_CODES.includes(decision.code) ||
+      (EXECUTE && decision.verdict === 'fire' && performed !== undefined && !performed.done);
+    if (past) {
+      pastAutoHeal.push({ decision, performed });
+      if (!EXECUTE) {
+        console.log(`PAST AUTO-HEAL (dry run, nothing sent): ${decision.rule} ${decision.code}: ${decision.message}`);
+      }
+    }
     printDecision(decision, performed);
+  }
+
+  for (const item of pastAutoHeal) {
+    if (!EXECUTE) continue;
+    const result = await reportPastAutoHeal({
+      name: `${item.decision.rule} ${item.decision.code}`,
+      rule: item.decision.rule,
+      code: item.decision.code,
+      message: item.performed !== undefined && !item.performed.done
+        ? `${item.decision.message} — action failed: ${item.performed.note}`
+        : item.decision.message,
+      evidence: item.decision.evidence,
+      side: 'chenzo',
+      at: now,
+    });
+    console.log(
+      `self-repair: PAST AUTO-HEAL reported to Chenzo (ledger ${result.ledgerPath}, alert ${result.alertOk ? 'sent' : `FAILED: ${result.alertError ?? 'unknown'}`})`,
+    );
   }
 
   // One alert per pass that changed something, so a person hears about a repair

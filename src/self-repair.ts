@@ -25,6 +25,7 @@
  * call `setPaused`.
  */
 
+import { detectActionLoop, type LoopEvent } from './death-loop.js';
 import { nextRpcHost } from './keeper-repair.js';
 
 export type RepairRuleId = 'restart_keeper' | 'switch_rpc' | 'pause_swaps' | 'resend_alert' | 'prune_logs';
@@ -70,6 +71,12 @@ export interface RepairConfig {
   /** A heartbeat older than this is the restart trip condition. */
   restartAfterMs: number;
   restartCooldownMs: number;
+  /** Restarts allowed inside `restartWindowMs` before a restart death loop is declared. */
+  restartMaxInWindow: number;
+  restartWindowMs: number;
+  /** RPC fallback transitions allowed inside `switchWindowMs` before a bounce loop is declared. */
+  switchMaxBounces: number;
+  switchWindowMs: number;
   /** No restart within this window after a money event: one path per send. */
   restartQuietMs: number;
   /** Consecutive failed probes of the current host before a switch. */
@@ -99,6 +106,10 @@ export const DEFAULT_REPAIR_CONFIG: RepairConfig = {
   },
   restartAfterMs: 120_000,
   restartCooldownMs: 900_000,
+  restartMaxInWindow: 3,
+  restartWindowMs: 3_600_000,
+  switchMaxBounces: 3,
+  switchWindowMs: 600_000,
   restartQuietMs: 60_000,
   rpcFailures: 2,
   rpcCooldownMs: 120_000,
@@ -129,6 +140,8 @@ export interface RepairObservation {
   lastMoneyEventAt?: number;
   /** Repair actions already taken, by rule: the time each last fired. */
   lastFired: Partial<Record<RepairRuleId, number>>;
+  /** Prior restart and RPC-switch actions, for death-loop detection. */
+  loopHistory?: readonly LoopEvent[];
   /** Read-only RPC measurements, from the pool's own answers. */
   rpc: {
     current: string;
@@ -220,6 +233,10 @@ export function repairConfigFromEnv(env: NodeJS.ProcessEnv = process.env): {
       0,
       problems,
     ),
+    restartMaxInWindow: DEFAULT_REPAIR_CONFIG.restartMaxInWindow,
+    restartWindowMs: DEFAULT_REPAIR_CONFIG.restartWindowMs,
+    switchMaxBounces: DEFAULT_REPAIR_CONFIG.switchMaxBounces,
+    switchWindowMs: DEFAULT_REPAIR_CONFIG.switchWindowMs,
     restartQuietMs: numberFrom(env, 'REPAIR_RESTART_QUIET_MS', DEFAULT_REPAIR_CONFIG.restartQuietMs, 0, problems),
     rpcFailures: numberFrom(env, 'REPAIR_RPC_FAILURES', DEFAULT_REPAIR_CONFIG.rpcFailures, 1, problems),
     rpcCooldownMs: numberFrom(env, 'REPAIR_RPC_COOLDOWN_MS', DEFAULT_REPAIR_CONFIG.rpcCooldownMs, 0, problems),
@@ -333,6 +350,23 @@ function restartDecision(o: RepairObservation, c: RepairConfig): RepairDecision 
       { ...evidence, supervisor: 'none' },
     );
   }
+  const loop = detectActionLoop(
+    o.loopHistory ?? [],
+    {
+      at: o.now,
+      key: 'restart_keeper',
+      signature: `dead-pid:${o.heartbeat.pid}:pass:${o.heartbeat.pass}`,
+      to: `${o.supervisor.kind}:${o.supervisor.name}`,
+    },
+    { maxEvents: c.restartMaxInWindow, windowMs: c.restartWindowMs, maxSameSignature: c.restartMaxInWindow },
+  );
+  if (loop.detected) {
+    return refused('restart_keeper', 'death_loop', loop.message, {
+      ...evidence,
+      loopCode: loop.code ?? 'unknown',
+      ...loop.evidence,
+    });
+  }
   const left = cooldownLeft(o, 'restart_keeper', c.restartCooldownMs);
   if (left > 0) {
     return refused('restart_keeper', 'restart_cooldown', `the last restart was inside the ${c.restartCooldownMs} ms cooldown; ${left} ms left`, {
@@ -384,7 +418,7 @@ function switchRpcDecision(o: RepairObservation, c: RepairConfig): RepairDecisio
   if (o.rpc.consecutiveFailures < c.rpcFailures) {
     return refused('switch_rpc', 'failures_below_threshold', `${o.rpc.consecutiveFailures} failure(s); the threshold is ${c.rpcFailures}`, evidence);
   }
-  const next = nextRpcHost(o.rpc.current, o.rpc.consecutiveFailures);
+  const next = nextRpcHost(o.rpc.current, o.rpc.consecutiveFailures, o.rpc.order.join(','));
   if (next === o.rpc.current) {
     return refused('switch_rpc', 'no_next_host', `${o.rpc.current} is the last host in the configured speed order`, evidence);
   }
@@ -393,6 +427,26 @@ function switchRpcDecision(o: RepairObservation, c: RepairConfig): RepairDecisio
     return refused('switch_rpc', 'next_host_down', `${next} is measured down, so switching to it would be a guess`, {
       ...evidence,
       next,
+    });
+  }
+  const loop = detectActionLoop(
+    o.loopHistory ?? [],
+    {
+      at: o.now,
+      key: 'switch_rpc',
+      signature: `host-failed:${o.rpc.current}`,
+      from: o.rpc.current,
+      to: next,
+    },
+    { maxBounces: c.switchMaxBounces, windowMs: c.switchWindowMs },
+  );
+  if (loop.detected) {
+    const code = loop.code === 'fallback_bounce' ? 'fallback_bounce' : 'death_loop';
+    return refused('switch_rpc', code, loop.message, {
+      ...evidence,
+      next,
+      loopCode: loop.code ?? 'unknown',
+      ...loop.evidence,
     });
   }
   if (moneyInFlight(o, c.restartQuietMs)) {

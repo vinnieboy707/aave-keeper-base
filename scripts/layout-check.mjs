@@ -62,6 +62,8 @@ const TOP_LEVEL = new Set([
   // The canonical mainnet watch output lives at jobs/watch-mainnet/last.json.
   'jobs',
   'logs',
+  // Ready-to-send past-auto-heal drafts (reports/lenders/), written by src/past-auto-heal.ts; never sent automatically.
+  'reports',
   // The dry-run executor's plan file. Runtime output, gitignored, never code.
   'out',
   'node_modules',

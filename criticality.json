@@ -63,6 +63,15 @@
       "role": "CI: npm ci and npm run verify on every push and pull request."
     },
     {
+      "path": "data/lender-chain-matrix.json",
+      "tier": 3,
+      "kind": "data",
+      "role": "Machine source for the m356 lender and chain coverage matrix: 23 rows (18 provider rows, 5 chain rows) with requirement, quote, source URL, PT read time, code and policy anchors, test reference, fee value and PASS / FAILED-READ status, checked by scripts/matrix-check.mjs.",
+      "harm": "A missing or stale row lets a lender or chain requirement drift from the code, or lets an invented fee value enter the matrix.",
+      "tested": "tests/lender-chain-matrix.test.ts proves the repository matrix agrees with the contract, chain configs, policy and tests, and fails on a missing provider row, an enabled chain id mismatch, a stale table and an invented gap-lender fee.",
+      "gaps": "Vendor pages are not re-read over the network; live vendor fee reads for Morpho, Euler, Balancer V3, Uniswap V4, DODO and Fluid remain UNKNOWN until Chenzo or a live read supplies them."
+    },
+    {
       "path": "README.md",
       "tier": 4,
       "kind": "reference",
@@ -430,10 +439,10 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m356 adds 21 tests in 4 new files (death-loop 8, past-auto-heal 5, keeper-supervisor-death-loop 3, lender-chain-matrix 5) and 1 safe-list entry in tests/script-failure-gate.test.ts; m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2838,
-        "unit_files": 253
+        "unit_tests": 2860,
+        "unit_files": 257
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -1258,6 +1267,15 @@
       "role": "Measures where a trade can happen: every Aave V3 Base LiquidationCall in 30 days, priced with the pool's own liquidation bonus and capped at $2,500, bucketed by profit floor; whether each position was still liquidatable 1, 2 and 15 blocks later; and the venues the deployed contract can call. Read-only, free endpoint, no key."
     },
     {
+      "path": "scripts/matrix-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Drift check for the lender and chain coverage matrix: enforces every provider id 1..18, enabled chain ids, chain rows, code anchors, test names, policy values, source host and read time, docs/LIQUIDATION.md provider ids, and the generated markdown table.",
+      "harm": "The matrix drifts from the contract or chain configs and a lender requirement silently loses its row or test.",
+      "tested": "tests/lender-chain-matrix.test.ts runs the check on the repository and proves a missing provider row, an enabled id mismatch, a stale table and a gap lender fee claim fail; tests/script-failure-gate.test.ts runs it as a safe read-only script.",
+      "gaps": "Checks names, anchors, config and policy values; it does not re-read vendor pages over the network."
+    },
+    {
       "path": "scripts/measure-base-venues.ts",
       "tier": 3,
       "kind": "tooling",
@@ -1909,6 +1927,15 @@
       "gaps": "It validates shape, not reachability."
     },
     {
+      "path": "src/death-loop.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "One shared death-loop detector for auto-healing: restart storms, the same failure signature repeating with no state change, and a fallback that bounces back to a failed host. Pure: it records events and returns a verdict; it cannot sign, send or change a contract value.",
+      "harm": "An auto-healer repeats a failed restart or RPC fallback forever, burning gas-free time and hiding a persistent fault instead of stopping and reporting it.",
+      "tested": "tests/death-loop.test.ts: restart storm, same failure with no change, fallback bounce, old history pruning, self-repair refusal, chain pool order, RpcHostRouter stop and WsHostPool stop and recovery.",
+      "gaps": "Callers must pass their action history; history persistence lives in scripts/repair.ts and the RPC routers hold it in memory."
+    },
+    {
       "path": "src/debt-loop.ts",
       "tier": 1,
       "kind": "code",
@@ -2434,6 +2461,15 @@
       "gaps": "The on-chain contract still accepts any recipient; the cold-owner lock is enforced by this repo script, not by the deployed bytecode."
     },
     {
+      "path": "src/past-auto-heal.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Loud reporting when a fault is past auto-healing: one redacted named line in state/auto-heal-reports.jsonl, one priority-5 error alert to Chenzo, and a ready-to-send draft under reports/lenders/ for lender, venue or chain faults. Never sends to a lender and never moves money.",
+      "harm": "A fault past auto-healing stays silent, or a lender report is lost when the alert channel is down.",
+      "tested": "tests/past-auto-heal.test.ts: Chenzo-side report with ledger and alert and no draft, lender-side draft marked NOT SENT, failed alert keeps ledger and draft, empty input refused, secret evidence redacted.",
+      "gaps": "The draft is written only; sending to a lender needs Chenzo's yes. Delivery depends on ALERT_NTFY_URL and ALERT_NTFY_TOPIC or another configured alert channel."
+    },
+    {
       "path": "src/path-cache-file.ts",
       "tier": 2,
       "kind": "module",
@@ -2717,7 +2753,7 @@
       "path": "src/self-repair.ts",
       "tier": 2,
       "kind": "code",
-      "role": "The keeper's own health as five rules: restart the keeper, switch RPC host, pause swaps, resend a dead alert channel, prune a log. Each has one measured trip condition, one action, a master and a per-rule off switch, and a named refusal for every reason it must not act. Pure: it takes an observation and returns decisions, and it cannot sign, send or change a contract value.",
+      "role": "The keeper's own health as five rules: restart the keeper, switch RPC host, pause swaps, resend a dead alert channel, prune a log. Each has one measured trip condition, one action, a master and a per-rule off switch, and a named refusal for every reason it must not act. It detects restart storms and RPC fallback bounces through src/death-loop.ts and refuses with a named death_loop or fallback_bounce decision. Pure: it takes an observation and returns decisions, and it cannot sign, send or change a contract value.",
       "harm": "An action taken on a guess: a second keeper on one key, a transport changed under a send, a pause that repeats every pass, a resend that floods a channel, or a pruned audit chain.",
       "tested": "tests/self-repair.test.ts: a fire and the refusals for every rule, the off switches beating a true condition, an empty observation firing nothing, the no-signing surface, and the heartbeat file.",
       "gaps": "The swap-pause flag is written but the keeper does not read it yet; the restart needs KEEPER_UNIT, and the on-chain pause needs the owner key."
@@ -3303,6 +3339,18 @@
       ]
     },
     {
+      "path": "tests/death-loop.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins death-loop detection and resolution for self-repair restart and RPC switch, RpcHostRouter, WsHostPool and the chain-specific RPC selector.",
+      "pins": [
+        "src/death-loop.ts",
+        "src/chain.ts",
+        "src/self-repair.ts",
+        "src/keeper-repair.ts"
+      ]
+    },
+    {
       "path": "tests/debt-keeper.test.ts",
       "tier": 3,
       "kind": "test",
@@ -3845,6 +3893,15 @@
       "gaps": "Fakes only: no live RPC, relay or Supabase request runs."
     },
     {
+      "path": "tests/keeper-supervisor-death-loop.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the phone keeper supervisor death-loop breaker: restart storm stops with exit 2 and a DEATH LOOP report, normal restart starts, old history is pruned.",
+      "pins": [
+        "src/death-loop.ts"
+      ]
+    },
+    {
       "path": "tests/keeper-webhook-wiring.test.ts",
       "tier": 3,
       "kind": "test",
@@ -3887,6 +3944,15 @@
       "role": "Pins the unbalanced refusal, the intent-before-outcome order and tamper detection.",
       "pins": [
         "src/ledger.ts"
+      ]
+    },
+    {
+      "path": "tests/lender-chain-matrix.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the lender and chain coverage matrix drift check: repository pass, missing provider row failure, enabled chain id mismatch, stale markdown table and gap lender fee discipline.",
+      "pins": [
+        "src/chains.ts"
       ]
     },
     {
@@ -4133,6 +4199,15 @@
       "pins": [
         "src/owner-rescue.ts",
         "src/allow-paths.ts"
+      ]
+    },
+    {
+      "path": "tests/past-auto-heal.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins loud Chenzo reporting, the ready-to-send lender draft that is never sent, alert-failure retention, input validation and secret redaction.",
+      "pins": [
+        "src/past-auto-heal.ts"
       ]
     },
     {

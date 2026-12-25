@@ -3952,7 +3952,8 @@
             "scripts/preflight.ts",
             "scripts/repair.ts",
             "src/index.ts",
-            "src/keeper.ts"
+            "src/keeper.ts",
+            "src/past-auto-heal.ts"
           ]
         },
         {
@@ -4179,7 +4180,8 @@
             "scripts/repair.ts",
             "src/index.ts",
             "src/keeper.ts",
-            "src/money-journey.ts"
+            "src/money-journey.ts",
+            "src/past-auto-heal.ts"
           ]
         },
         {
@@ -8389,8 +8391,8 @@
     },
     {
       "path": "src/chain.ts",
-      "sha256": "d15aa1267963eca6c8deab1571a0b126840113ad003b5b5bf84e4786beafacc6",
-      "lines": 976,
+      "sha256": "908f6bd7c49a558f325ee1a9250fe305b994424418574a5db8a230ce81641055",
+      "lines": 1094,
       "imports": [
         {
           "local": "createPublicClient",
@@ -8463,6 +8465,31 @@
           "from": "./chains.js"
         },
         {
+          "local": "detectActionLoop",
+          "imported": "detectActionLoop",
+          "from": "./death-loop.js"
+        },
+        {
+          "local": "pruneLoopHistory",
+          "imported": "pruneLoopHistory",
+          "from": "./death-loop.js"
+        },
+        {
+          "local": "DeathLoopCode",
+          "imported": "DeathLoopCode",
+          "from": "./death-loop.js"
+        },
+        {
+          "local": "DeathLoopPolicy",
+          "imported": "DeathLoopPolicy",
+          "from": "./death-loop.js"
+        },
+        {
+          "local": "LoopEvent",
+          "imported": "LoopEvent",
+          "from": "./death-loop.js"
+        },
+        {
           "local": "Config",
           "imported": "Config",
           "from": "./config.js"
@@ -8487,7 +8514,7 @@
         {
           "module": "src/chain.ts",
           "name": "socketSendBeforeOpen",
-          "line": 27,
+          "line": 34,
           "params": [
             {
               "name": "err",
@@ -8514,7 +8541,7 @@
         {
           "module": "src/chain.ts",
           "name": "prewarmRpcSocket",
-          "line": 91,
+          "line": 98,
           "params": [
             {
               "name": "url",
@@ -8558,7 +8585,7 @@
         {
           "module": "src/chain.ts",
           "name": "rpcHostLabel",
-          "line": 121,
+          "line": 128,
           "params": [
             {
               "name": "url",
@@ -8583,7 +8610,7 @@
         {
           "module": "src/chain.ts",
           "name": "hostBudgetFor",
-          "line": 291,
+          "line": 298,
           "params": [
             {
               "name": "url",
@@ -8613,7 +8640,7 @@
         {
           "module": "src/chain.ts",
           "name": "looksRateLimited",
-          "line": 902,
+          "line": 1020,
           "params": [
             {
               "name": "message",
@@ -8641,7 +8668,7 @@
         {
           "module": "src/chain.ts",
           "name": "createClient",
-          "line": 911,
+          "line": 1029,
           "params": [
             {
               "name": "cfg",
@@ -8677,7 +8704,7 @@
         {
           "module": "src/chain.ts",
           "name": "createWriteTransport",
-          "line": 929,
+          "line": 1047,
           "params": [
             {
               "name": "cfg",
@@ -8722,7 +8749,7 @@
         {
           "module": "src/chain.ts",
           "name": "createWallet",
-          "line": 939,
+          "line": 1057,
           "params": [
             {
               "name": "cfg",
@@ -8760,7 +8787,7 @@
         {
           "module": "src/chain.ts",
           "name": "closeRpcSockets",
-          "line": 963,
+          "line": 1081,
           "params": [
             {
               "name": "url",
@@ -11645,6 +11672,106 @@
             "scripts/db-sync.ts",
             "scripts/ops-apply.ts",
             "scripts/ops-monitor.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/death-loop.ts",
+      "sha256": "261f58247fe1cc9a3e58d4b1ef66ee9aac3a745b3f79a344e629562d9fe43455",
+      "lines": 172,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/death-loop.ts",
+          "name": "pruneLoopHistory",
+          "line": 79,
+          "params": [
+            {
+              "name": "history",
+              "type": "readonly LoopEvent[]",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "keepMs",
+              "type": "inferred",
+              "optional": true,
+              "default": "7 * 86_400_000"
+            }
+          ],
+          "returns": "LoopEvent[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "filter",
+            "isFinite"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "death-loop: now must be a finite epoch time"
+          ],
+          "callers": [
+            "scripts/repair.ts",
+            "src/chain.ts"
+          ]
+        },
+        {
+          "module": "src/death-loop.ts",
+          "name": "detectActionLoop",
+          "line": 89,
+          "params": [
+            {
+              "name": "history",
+              "type": "readonly LoopEvent[]",
+              "optional": false
+            },
+            {
+              "name": "candidate",
+              "type": "LoopEvent",
+              "optional": false
+            },
+            {
+              "name": "overrides",
+              "type": "Partial<DeathLoopPolicy>",
+              "optional": true
+            }
+          ],
+          "returns": "DeathLoopVerdict",
+          "returnKeys": [
+            "code",
+            "detected",
+            "evidence",
+            "message"
+          ],
+          "complete": true,
+          "calls": [
+            "filter",
+            "isFinite",
+            "normalisePolicy",
+            "pruneLoopHistory"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "death-loop: candidate.at must be a finite epoch time",
+            "fallback_bounce",
+            "same_failure_no_change"
+          ],
+          "callers": [
+            "src/chain.ts",
+            "src/self-repair.ts"
           ]
         }
       ]
@@ -18498,6 +18625,7 @@
             "src/crossing-watch.ts",
             "src/dashboard.ts",
             "src/db.ts",
+            "src/death-loop.ts",
             "src/debt-loop.ts",
             "src/deploy-gate.ts",
             "src/direction.ts",
@@ -18791,7 +18919,7 @@
     },
     {
       "path": "src/keeper-repair.ts",
-      "sha256": "6ab006e7ac6f856f9d410c9be788c4d1609c8f68b4b5119e29fdb31658c408b3",
+      "sha256": "8051cf0344f494223d7c0fa38a0796a08bfda67fa409e43e329446510f6dab9c",
       "lines": 298,
       "imports": [
         {
@@ -18972,6 +19100,12 @@
               "name": "failureCount",
               "type": "number",
               "optional": false
+            },
+            {
+              "name": "configuredOrder",
+              "type": "string",
+              "optional": true,
+              "default": "DEFAULT_RPC_URL"
             }
           ],
           "returns": "string",
@@ -25961,6 +26095,180 @@
       ]
     },
     {
+      "path": "src/past-auto-heal.ts",
+      "sha256": "ffcff4fe2e6c433a99e14455ff64cf25113d48482409df3d0c3f127068edd396",
+      "lines": 260,
+      "imports": [
+        {
+          "local": "appendFileSync",
+          "imported": "appendFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "alertConfigFromEnv",
+          "imported": "alertConfigFromEnv",
+          "from": "./alerts.js"
+        },
+        {
+          "local": "sendAlert",
+          "imported": "sendAlert",
+          "from": "./alerts.js"
+        },
+        {
+          "local": "log",
+          "imported": "log",
+          "from": "./logger.js"
+        },
+        {
+          "local": "redactSecrets",
+          "imported": "redactSecrets",
+          "from": "./logger.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/past-auto-heal.ts",
+          "name": "ptDate",
+          "line": 71,
+          "params": [
+            {
+              "name": "at",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find",
+            "formatToParts",
+            "get",
+            "isFinite"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "past-auto-heal: at must be a finite epoch time"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/past-auto-heal.ts",
+          "name": "slug",
+          "line": 84,
+          "params": [
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "replace",
+            "slice",
+            "toLowerCase",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/spec.ts"
+          ]
+        },
+        {
+          "module": "src/past-auto-heal.ts",
+          "name": "reportPastAutoHeal",
+          "line": 178,
+          "params": [
+            {
+              "name": "input",
+              "type": "PastAutoHealInput",
+              "optional": false
+            },
+            {
+              "name": "deps",
+              "type": "PastAutoHealDeps",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "Promise<PastAutoHealResult>",
+          "returnKeys": [
+            "alertOk",
+            "ledgerPath",
+            "line",
+            "reported"
+          ],
+          "complete": false,
+          "calls": [
+            "String",
+            "appendFileSync",
+            "draftFor",
+            "ensureParent",
+            "error",
+            "includes",
+            "isFinite",
+            "join",
+            "mkdirSync",
+            "now",
+            "ptDate",
+            "ptTime",
+            "redactSecrets",
+            "requireText",
+            "safeEvidence",
+            "send",
+            "slug",
+            "stringify",
+            "trim",
+            "writeFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "past-auto-heal: at must be a finite epoch time",
+            "past-auto-heal: side must be one of ${SIDES.join(', ')}"
+          ],
+          "callers": [
+            "scripts/repair.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/path-cache-file.ts",
       "sha256": "6205e0346a04d8be0618e6ff7e5dfc29ca0db3a9b0d2afc1c2d9d35dfafedcdb",
       "lines": 239,
@@ -27522,6 +27830,7 @@
             "src/hub-loop.ts",
             "src/keeper-repair.ts",
             "src/logger.ts",
+            "src/past-auto-heal.ts",
             "src/policy.ts",
             "src/price-usd.ts",
             "src/webhook.ts"
@@ -35344,9 +35653,19 @@
     },
     {
       "path": "src/self-repair.ts",
-      "sha256": "49f736ceee4b6f2e1b32dc154ab73838da3f5dd58ac7fb204f02feb8214e8171",
-      "lines": 609,
+      "sha256": "c532b58c657c36fe9a39ecb277ce238a91405ef270e59f3faee89d0e918771d8",
+      "lines": 663,
       "imports": [
+        {
+          "local": "detectActionLoop",
+          "imported": "detectActionLoop",
+          "from": "./death-loop.js"
+        },
+        {
+          "local": "LoopEvent",
+          "imported": "LoopEvent",
+          "from": "./death-loop.js"
+        },
         {
           "local": "nextRpcHost",
           "imported": "nextRpcHost",
@@ -35357,7 +35676,7 @@
         {
           "module": "src/self-repair.ts",
           "name": "repairConfigFromEnv",
-          "line": 195,
+          "line": 208,
           "params": [
             {
               "name": "env",
@@ -35396,7 +35715,7 @@
         {
           "module": "src/self-repair.ts",
           "name": "resendAlertDecisions",
-          "line": 486,
+          "line": 540,
           "params": [
             {
               "name": "o",
@@ -35429,7 +35748,7 @@
         {
           "module": "src/self-repair.ts",
           "name": "decide",
-          "line": 589,
+          "line": 643,
           "params": [
             {
               "name": "observation",
@@ -35480,7 +35799,7 @@
         {
           "module": "src/self-repair.ts",
           "name": "summarise",
-          "line": 600,
+          "line": 654,
           "params": [
             {
               "name": "decisions",
@@ -39958,8 +40277,8 @@
     },
     {
       "path": "src/triggers.ts",
-      "sha256": "790198dd49c6f3e7554f961c6214b1b15afa55ed2c643fe3160510a3bb3d42f2",
-      "lines": 1198,
+      "sha256": "d8d3c298aee716c7cfcdf9a3bb60fa19aec4b27337b9cd634154e91a0acdbd66",
+      "lines": 1204,
       "imports": [
         {
           "local": "oracleAbi",
@@ -49697,8 +50016,8 @@
     },
     {
       "path": "scripts/repair.ts",
-      "sha256": "0f9b70f58733274f42c6b2c3a232a158553bf06b6215e804f17825dee26ba8f2",
-      "lines": 643,
+      "sha256": "2cfbb656285de998b61ca66913cd1e6ba4c4c7f1e99055c8672f134344e50ef8",
+      "lines": 705,
       "imports": [
         {
           "local": "spawnSync",
@@ -49791,9 +50110,29 @@
           "from": "../src/heartbeat.js"
         },
         {
+          "local": "pruneLoopHistory",
+          "imported": "pruneLoopHistory",
+          "from": "../src/death-loop.js"
+        },
+        {
+          "local": "LoopEvent",
+          "imported": "LoopEvent",
+          "from": "../src/death-loop.js"
+        },
+        {
           "local": "resendDeadAlertChannel",
           "imported": "resendDeadAlertChannel",
           "from": "../src/keeper-repair.js"
+        },
+        {
+          "local": "PAST_AUTO_HEAL_CODES",
+          "imported": "PAST_AUTO_HEAL_CODES",
+          "from": "../src/past-auto-heal.js"
+        },
+        {
+          "local": "reportPastAutoHeal",
+          "imported": "reportPastAutoHeal",
+          "from": "../src/past-auto-heal.js"
         },
         {
           "local": "isProcessAlive",
@@ -49890,7 +50229,7 @@
         {
           "module": "scripts/repair.ts",
           "name": "perform",
-          "line": 411,
+          "line": 431,
           "params": [
             {
               "name": "decision",
