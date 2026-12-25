@@ -74,7 +74,7 @@ function metaSuffix(meta?: Record<string, unknown>): string {
   let body: string;
   try {
     body = JSON.stringify(meta, (_key, value: unknown) => (typeof value === 'bigint' ? `${value.toString()}n` : value));
-  // strict: serialisation fallback: the line is still written
+  // strict: the serialisation fallback is written into the log line itself; throwing in the logger would turn logging into a failure
   } catch {
     body = '"unserializable"';
   }

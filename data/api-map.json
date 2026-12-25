@@ -2697,8 +2697,8 @@
     },
     {
       "path": "src/alerts.ts",
-      "sha256": "991f57bb5e2279c273c9e7f37319aba1b625bda5dd2f7334ef099a8bf4db1ec4",
-      "lines": 455,
+      "sha256": "50099450e7d7a018b8f39d8c7063ea033d7f7ecd77a7975c71ec4ab95ec64014",
+      "lines": 447,
       "imports": [
         {
           "local": "redactSecrets",
@@ -2794,6 +2794,7 @@
           "returnKeys": [],
           "complete": false,
           "calls": [
+            "canParse",
             "replace"
           ],
           "writes": {
@@ -2807,7 +2808,7 @@
         {
           "module": "src/alerts.ts",
           "name": "isDiscordWebhook",
-          "line": 137,
+          "line": 133,
           "params": [
             {
               "name": "raw",
@@ -2819,6 +2820,7 @@
           "returnKeys": [],
           "complete": false,
           "calls": [
+            "canParse",
             "endsWith"
           ],
           "writes": {
@@ -2834,7 +2836,7 @@
         {
           "module": "src/alerts.ts",
           "name": "sanitizeMeta",
-          "line": 156,
+          "line": 148,
           "params": [
             {
               "name": "meta",
@@ -2866,7 +2868,7 @@
         {
           "module": "src/alerts.ts",
           "name": "buildAlertText",
-          "line": 178,
+          "line": 170,
           "params": [
             {
               "name": "event",
@@ -2895,7 +2897,7 @@
         {
           "module": "src/alerts.ts",
           "name": "rankOpenAlerts",
-          "line": 205,
+          "line": 197,
           "params": [
             {
               "name": "alerts",
@@ -2922,7 +2924,7 @@
         {
           "module": "src/alerts.ts",
           "name": "sendDueAlerts",
-          "line": 319,
+          "line": 311,
           "params": [
             {
               "name": "cfg",
@@ -2959,7 +2961,7 @@
         {
           "module": "src/alerts.ts",
           "name": "sendAlert",
-          "line": 329,
+          "line": 321,
           "params": [
             {
               "name": "cfg",
@@ -3007,7 +3009,7 @@
         {
           "module": "src/alerts.ts",
           "name": "validateAlerts",
-          "line": 393,
+          "line": 385,
           "params": [
             {
               "name": "cfg",
@@ -3852,8 +3854,8 @@
     },
     {
       "path": "src/api-routes.ts",
-      "sha256": "d2f0687d37151204c162036a8d2e8f4212f72b2b73c5dccede4f230a5250903f",
-      "lines": 772,
+      "sha256": "420dc3119d91301648cc4cfdd23bfff3763160426a952d1fcb829a1aca730ba4",
+      "lines": 768,
       "imports": [],
       "functions": [
         {
@@ -4188,7 +4190,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "probeApi",
-          "line": 604,
+          "line": 600,
           "params": [
             {
               "name": "id",
@@ -4230,7 +4232,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "collectApiStatuses",
-          "line": 623,
+          "line": 619,
           "params": [
             {
               "name": "env",
@@ -4266,7 +4268,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "apiRouteSummary",
-          "line": 639,
+          "line": 635,
           "params": [
             {
               "name": "rows",
@@ -4296,7 +4298,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "formatApiRouteTable",
-          "line": 659,
+          "line": 655,
           "params": [
             {
               "name": "rows",
@@ -4335,7 +4337,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "apiRouteViolations",
-          "line": 692,
+          "line": 688,
           "params": [
             {
               "name": "rows",
@@ -5884,8 +5886,8 @@
     },
     {
       "path": "src/borrowers.ts",
-      "sha256": "2102dfeb032ab0ecee24e62e7d5ba889aa5896893c40c3dc6e47d9cecface16e",
-      "lines": 409,
+      "sha256": "805f336bd8f2af4e76e7669bb4c6da420d19e36610657a870b4e8e31a54fa055",
+      "lines": 405,
       "imports": [
         {
           "local": "createPublicClient",
@@ -5970,7 +5972,7 @@
         {
           "module": "src/borrowers.ts",
           "name": "borrowLogHostUrls",
-          "line": 102,
+          "line": 98,
           "params": [
             {
               "name": "cfg",
@@ -6134,7 +6136,7 @@
     },
     {
       "path": "src/bundle-preflight.ts",
-      "sha256": "1f7ba3b2582bb3429d3545ff4239da554183120b4e68e87deca7251327024cb7",
+      "sha256": "4407fee2ab0f05d46f20888eca5d95cc5892f92c2364a34ed4d47055fa98d7ad",
       "lines": 365,
       "imports": [
         {
@@ -6895,8 +6897,8 @@
     },
     {
       "path": "src/chain-paths.ts",
-      "sha256": "555a465511e7eae38398c3bab8a93296136498c40822f3ca14d426ece95a571e",
-      "lines": 385,
+      "sha256": "6207b2590ed2e6c170705d3838052c006368d06620ac00c27b8aceadde626b8b",
+      "lines": 383,
       "imports": [
         {
           "local": "parseAbi",
@@ -6996,7 +6998,7 @@
         {
           "module": "src/chain-paths.ts",
           "name": "planChainPaths",
-          "line": 113,
+          "line": 112,
           "params": [
             {
               "name": "input",
@@ -7033,7 +7035,7 @@
         {
           "module": "src/chain-paths.ts",
           "name": "unallowedRefusal",
-          "line": 206,
+          "line": 205,
           "params": [
             {
               "name": "input",
@@ -7064,7 +7066,7 @@
         {
           "module": "src/chain-paths.ts",
           "name": "readChainPaths",
-          "line": 227,
+          "line": 226,
           "params": [
             {
               "name": "input",
@@ -7529,12 +7531,17 @@
     },
     {
       "path": "src/chains.ts",
-      "sha256": "a55c1b280b2525c2bf6e9ce5076a43fcb0ace5c72c0fb9ee20f354d86e696545",
-      "lines": 772,
+      "sha256": "3009d5e509bee31aa2c657ecb1f7646fb700ef795c996668194fbcdfdeee85e6",
+      "lines": 770,
       "imports": [
         {
           "local": "getAddress",
           "imported": "getAddress",
+          "from": "viem"
+        },
+        {
+          "local": "isAddress",
+          "imported": "isAddress",
           "from": "viem"
         },
         {
@@ -7711,7 +7718,8 @@
           "returnKeys": [],
           "complete": false,
           "calls": [
-            "getAddress"
+            "getAddress",
+            "isAddress"
           ],
           "writes": {
             "files": [],
@@ -7724,7 +7732,7 @@
         {
           "module": "src/chains.ts",
           "name": "assertChecksummedEntry",
-          "line": 343,
+          "line": 341,
           "params": [
             {
               "name": "entry",
@@ -7749,7 +7757,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroEntryFields",
-          "line": 348,
+          "line": 346,
           "params": [
             {
               "name": "entry",
@@ -7775,7 +7783,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployEntryRefusal",
-          "line": 357,
+          "line": 355,
           "params": [
             {
               "name": "entry",
@@ -7803,7 +7811,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainIdRefusal",
-          "line": 367,
+          "line": 365,
           "params": [
             {
               "name": "rpcChainId",
@@ -7833,7 +7841,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployerRefusal",
-          "line": 380,
+          "line": 378,
           "params": [
             {
               "name": "signer",
@@ -7865,7 +7873,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractSignerRefusal",
-          "line": 399,
+          "line": 397,
           "params": [
             {
               "name": "signer",
@@ -7895,7 +7903,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroAddressRefusal",
-          "line": 405,
+          "line": 403,
           "params": [
             {
               "name": "args",
@@ -7926,7 +7934,7 @@
         {
           "module": "src/chains.ts",
           "name": "constructorRefusal",
-          "line": 418,
+          "line": 416,
           "params": [
             {
               "name": "args",
@@ -7972,7 +7980,7 @@
         {
           "module": "src/chains.ts",
           "name": "gasFloorRefusal",
-          "line": 464,
+          "line": 462,
           "params": [
             {
               "name": "input",
@@ -7997,7 +8005,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractChainRefusal",
-          "line": 491,
+          "line": 489,
           "params": [
             {
               "name": "address",
@@ -8030,7 +8038,7 @@
         {
           "module": "src/chains.ts",
           "name": "operatorRefusal",
-          "line": 516,
+          "line": 514,
           "params": [
             {
               "name": "input",
@@ -8057,7 +8065,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployRefusals",
-          "line": 558,
+          "line": 556,
           "params": [
             {
               "name": "input",
@@ -8091,7 +8099,7 @@
         {
           "module": "src/chains.ts",
           "name": "verifyChainEntry",
-          "line": 603,
+          "line": 601,
           "params": [
             {
               "name": "client",
@@ -8627,8 +8635,8 @@
     },
     {
       "path": "src/config.ts",
-      "sha256": "fc9f1dad985c972ac9b7e71d3d4a6eb3bda330153a8af8c3da16c74e69861a1a",
-      "lines": 889,
+      "sha256": "6dfdda9ededdf99b66dcc761c0b45cbe02a2b18280551fca90d27e0e3f8fe268",
+      "lines": 885,
       "imports": [
         {
           "local": "existsSync",
@@ -8884,7 +8892,7 @@
         {
           "module": "src/config.ts",
           "name": "loadDotEnv",
-          "line": 382,
+          "line": 378,
           "params": [],
           "returns": "void",
           "returnKeys": [],
@@ -8913,7 +8921,7 @@
         {
           "module": "src/config.ts",
           "name": "bundleAboveNetUsdFromEnv",
-          "line": 409,
+          "line": 405,
           "params": [
             {
               "name": "source",
@@ -8945,7 +8953,7 @@
         {
           "module": "src/config.ts",
           "name": "ownerWalletFromEnv",
-          "line": 439,
+          "line": 435,
           "params": [
             {
               "name": "env",
@@ -8973,7 +8981,7 @@
         {
           "module": "src/config.ts",
           "name": "privateKeyFromEnv",
-          "line": 454,
+          "line": 450,
           "params": [
             {
               "name": "raw",
@@ -9017,7 +9025,7 @@
         {
           "module": "src/config.ts",
           "name": "deployKeyFromEnv",
-          "line": 477,
+          "line": 473,
           "params": [
             {
               "name": "env",
@@ -9048,7 +9056,7 @@
         {
           "module": "src/config.ts",
           "name": "assessRoles",
-          "line": 494,
+          "line": 490,
           "params": [
             {
               "name": "input",
@@ -9079,7 +9087,7 @@
         {
           "module": "src/config.ts",
           "name": "assessDeployKeyResidue",
-          "line": 527,
+          "line": 523,
           "params": [
             {
               "name": "input",
@@ -9107,7 +9115,7 @@
         {
           "module": "src/config.ts",
           "name": "insecureSecretFiles",
-          "line": 553,
+          "line": 549,
           "params": [
             {
               "name": "files",
@@ -9138,7 +9146,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveContractAddress",
-          "line": 625,
+          "line": 621,
           "params": [
             {
               "name": "env",
@@ -9187,7 +9195,7 @@
         {
           "module": "src/config.ts",
           "name": "defaultScanBlocks",
-          "line": 700,
+          "line": 696,
           "params": [
             {
               "name": "chainId",
@@ -9210,7 +9218,7 @@
         {
           "module": "src/config.ts",
           "name": "loadConfig",
-          "line": 704,
+          "line": 700,
           "params": [],
           "returns": "Config",
           "returnKeys": [],
@@ -9869,14 +9877,14 @@
     },
     {
       "path": "src/dashboard.ts",
-      "sha256": "3c2c40f9f8e2a05d0e695c3f2a16eb2ea23215b3ef6eacd1f059e7cfdae9e3c1",
-      "lines": 901,
+      "sha256": "b905e7cf75a220c6d690e288de432da08a9b39485e0af3ab34f64628c460e66c",
+      "lines": 900,
       "imports": [],
       "functions": [
         {
           "module": "src/dashboard.ts",
           "name": "loginPage",
-          "line": 621,
+          "line": 620,
           "params": [
             {
               "name": "message",
@@ -9904,7 +9912,7 @@
         {
           "module": "src/dashboard.ts",
           "name": "dashboardPage",
-          "line": 643,
+          "line": 642,
           "params": [],
           "returns": "string",
           "returnKeys": [],
@@ -10611,8 +10619,8 @@
     },
     {
       "path": "src/direction.ts",
-      "sha256": "fe14ba0ebf4dcb39a880749739f5c7850051e0377fc74050ef53f3327d0c41d6",
-      "lines": 219,
+      "sha256": "77c926c7efa574b35ff6bab6d8e7cfa534f4470daf6bf0232f3cc12ed7e273b6",
+      "lines": 218,
       "imports": [
         {
           "local": "mkdirSync",
@@ -10785,7 +10793,6 @@
             "src/keeper.ts",
             "src/oracle-feed.ts",
             "src/pool-book.ts",
-            "src/telemetry.ts",
             "src/timeline.ts",
             "src/tip-shelf.ts"
           ]
@@ -10948,7 +10955,7 @@
         {
           "module": "src/direction.ts",
           "name": "saveDirections",
-          "line": 213,
+          "line": 212,
           "params": [
             {
               "name": "book",
@@ -11967,8 +11974,8 @@
     },
     {
       "path": "src/eyes.ts",
-      "sha256": "8b95b30098e326c4dc312968f2d6b50b4d17251279fd10322194efe8d05cc110",
-      "lines": 686,
+      "sha256": "f595279d0b128b41d7a86671f73177631bb9089bc3d6784cabf7d3ed0779efea",
+      "lines": 685,
       "imports": [
         {
           "local": "ArbPair",
@@ -12313,8 +12320,8 @@
     },
     {
       "path": "src/fatal.ts",
-      "sha256": "ed0e8e2d982aeb8a9fa4f25d20e95e35544107d5b0bc13296133f4eb5ac7934c",
-      "lines": 144,
+      "sha256": "3525aee9eb4a84b92b430bf9b855a795d597c442ae63d47851cde54f23253e52",
+      "lines": 148,
       "imports": [
         {
           "local": "socketSendBeforeOpen",
@@ -12428,6 +12435,7 @@
           "returnKeys": [],
           "complete": false,
           "calls": [
+            "catch",
             "describeFatal",
             "exit",
             "handleFatal",
@@ -12601,8 +12609,8 @@
     },
     {
       "path": "src/first-send-rehearsal.ts",
-      "sha256": "5d43230b6225d7a6ebc1e9953659c3fccee70749a0ffecf7027b1fa4b6eae08a",
-      "lines": 487,
+      "sha256": "30815e0cffc24a2356ad826655bb1cd36964619b64028c5875d1cedcd5abd280",
+      "lines": 483,
       "imports": [
         {
           "local": "FINISH_CHAIN_ID",
@@ -12704,7 +12712,7 @@
         {
           "module": "src/first-send-rehearsal.ts",
           "name": "runFirstSendRehearsal",
-          "line": 355,
+          "line": 351,
           "params": [
             {
               "name": "deps",
@@ -13256,7 +13264,7 @@
     },
     {
       "path": "src/flash.ts",
-      "sha256": "0fb042d8738d544410c486f23f7b612effa4610113497468c29b32db474933a9",
+      "sha256": "0460b41afe4de55f3f67c337f4ff0205fb93f8a0feaecf9c5d7393b23ba414e6",
       "lines": 573,
       "imports": [
         {
@@ -14363,8 +14371,8 @@
     },
     {
       "path": "src/headstart.ts",
-      "sha256": "84d76409da0f61db85cf2caa45afd30b8f66692dc597ec6e14352bb304819bb9",
-      "lines": 702,
+      "sha256": "b7d9a89f742c2adfd33a74b74bdafc7f5e376d42d13faa5f67d2db49f8e2d7bf",
+      "lines": 701,
       "imports": [
         {
           "local": "Address",
@@ -14489,7 +14497,7 @@
         {
           "module": "src/headstart.ts",
           "name": "parkUnread",
-          "line": 217,
+          "line": 216,
           "params": [
             {
               "name": "ranges",
@@ -14536,7 +14544,7 @@
         {
           "module": "src/headstart.ts",
           "name": "unreadBlocksOf",
-          "line": 233,
+          "line": 232,
           "params": [
             {
               "name": "ranges",
@@ -14565,7 +14573,7 @@
         {
           "module": "src/headstart.ts",
           "name": "catchUpVerdict",
-          "line": 244,
+          "line": 243,
           "params": [
             {
               "name": "input",
@@ -14597,7 +14605,7 @@
         {
           "module": "src/headstart.ts",
           "name": "coverageOf",
-          "line": 268,
+          "line": 267,
           "params": [
             {
               "name": "input",
@@ -14620,7 +14628,7 @@
         {
           "module": "src/headstart.ts",
           "name": "coverageNote",
-          "line": 282,
+          "line": 281,
           "params": [
             {
               "name": "coverage",
@@ -14654,7 +14662,7 @@
         {
           "module": "src/headstart.ts",
           "name": "emptyCounters",
-          "line": 373,
+          "line": 372,
           "params": [],
           "returns": "HeadstartCounters",
           "returnKeys": [
@@ -14689,7 +14697,7 @@
         {
           "module": "src/headstart.ts",
           "name": "newState",
-          "line": 393,
+          "line": 392,
           "params": [
             {
               "name": "now",
@@ -14733,7 +14741,7 @@
         {
           "module": "src/headstart.ts",
           "name": "endsAtOf",
-          "line": 411,
+          "line": 410,
           "params": [
             {
               "name": "state",
@@ -14760,7 +14768,7 @@
         {
           "module": "src/headstart.ts",
           "name": "encodeObservations",
-          "line": 415,
+          "line": 414,
           "params": [
             {
               "name": "map",
@@ -14787,7 +14795,7 @@
         {
           "module": "src/headstart.ts",
           "name": "decodeObservations",
-          "line": 428,
+          "line": 427,
           "params": [
             {
               "name": "stored",
@@ -14816,7 +14824,7 @@
         {
           "module": "src/headstart.ts",
           "name": "serializeState",
-          "line": 441,
+          "line": 440,
           "params": [
             {
               "name": "state",
@@ -14843,7 +14851,7 @@
         {
           "module": "src/headstart.ts",
           "name": "parseState",
-          "line": 448,
+          "line": 447,
           "params": [
             {
               "name": "raw",
@@ -14882,7 +14890,7 @@
         {
           "module": "src/headstart.ts",
           "name": "planStart",
-          "line": 526,
+          "line": 525,
           "params": [
             {
               "name": "input",
@@ -14918,7 +14926,7 @@
         {
           "module": "src/headstart.ts",
           "name": "formatDuration",
-          "line": 576,
+          "line": 575,
           "params": [
             {
               "name": "ms",
@@ -15304,7 +15312,7 @@
     },
     {
       "path": "src/heartbeat.ts",
-      "sha256": "3a5ddba482c56ef1b149d59b886dafde1f5b29ebfe8f0d9e413eef106309903b",
+      "sha256": "93d6828711a10c55512443edea6d3b3ef63a0c8b8d4ec42236fcbcf44d0b784c",
       "lines": 75,
       "imports": [
         {
@@ -15555,7 +15563,7 @@
     },
     {
       "path": "src/holdings.ts",
-      "sha256": "81e9a3338db81af40ea1c443c11e4824a2973674361f73413c92ba762ddde108",
+      "sha256": "260b1fb99a16d4588b91e970f4faac2971cfa26f84da89b3c17511dea40fa727",
       "lines": 79,
       "imports": [
         {
@@ -15681,7 +15689,7 @@
     },
     {
       "path": "src/hub-instructions.ts",
-      "sha256": "96639b2a25b53a7683453c43b6f242a34638cfdb0b4f53d4b4ba2dcc04a15483",
+      "sha256": "f00a7a1e6cedca103c6bfb50fb225c7bcc88d06ea06dd8f2cba4ed5f0b293797",
       "lines": 129,
       "imports": [
         {
@@ -15823,8 +15831,8 @@
     },
     {
       "path": "src/hub-loop.ts",
-      "sha256": "078c1cddc9df23b8f1ba9d6c6ad885226c2a96c588ea9bb20957d1e7d2a2d900",
-      "lines": 839,
+      "sha256": "cfc381fa9c031f83ed55883e7cf8487a69e9c22279b2fb7d7d3aea5b359d713f",
+      "lines": 829,
       "imports": [
         {
           "local": "createPrivateKey",
@@ -16150,7 +16158,7 @@
         {
           "module": "src/hub-loop.ts",
           "name": "createOrLoadDeviceKey",
-          "line": 187,
+          "line": 186,
           "params": [
             {
               "name": "file",
@@ -16185,7 +16193,7 @@
         {
           "module": "src/hub-loop.ts",
           "name": "hubConfigFromEnv",
-          "line": 248,
+          "line": 247,
           "params": [
             {
               "name": "env",
@@ -16221,7 +16229,7 @@
         {
           "module": "src/hub-loop.ts",
           "name": "postSigned",
-          "line": 292,
+          "line": 291,
           "params": [
             {
               "name": "url",
@@ -16279,7 +16287,7 @@
         {
           "module": "src/hub-loop.ts",
           "name": "cleanDeviceName",
-          "line": 336,
+          "line": 332,
           "params": [
             {
               "name": "raw",
@@ -16307,7 +16315,7 @@
         {
           "module": "src/hub-loop.ts",
           "name": "enrollDevice",
-          "line": 350,
+          "line": 346,
           "params": [
             {
               "name": "releaseUrl",
@@ -16370,7 +16378,7 @@
         {
           "module": "src/hub-loop.ts",
           "name": "createHubPublisher",
-          "line": 468,
+          "line": 462,
           "params": [
             {
               "name": "options",
@@ -16450,7 +16458,7 @@
         {
           "module": "src/hub-loop.ts",
           "name": "hubFromEnv",
-          "line": 804,
+          "line": 794,
           "params": [
             {
               "name": "options",
@@ -16491,7 +16499,7 @@
         {
           "module": "src/hub-loop.ts",
           "name": "withHub",
-          "line": 828,
+          "line": 818,
           "params": [
             {
               "name": "webhook",
@@ -16528,8 +16536,8 @@
     },
     {
       "path": "src/index.ts",
-      "sha256": "376969942cb5bf4584acfab999eb0e604b52966f32a909df2671b49eb3145006",
-      "lines": 514,
+      "sha256": "2d069ea35b03e2b3d01e41535547b0885fc91f503d1c7dcc5c480b627fc0e53b",
+      "lines": 513,
       "imports": [
         {
           "local": "appendFileSync",
@@ -16756,7 +16764,7 @@
     },
     {
       "path": "src/integrity.ts",
-      "sha256": "ba2b3b07b6aeca9fd0ff9323b96201c19d5c4ebb2e86f67fbcadaceb9572f932",
+      "sha256": "4fa96785cf1d4083e3c7dda38164635216652e5676d9fd051e8ddd2faf467f5d",
       "lines": 924,
       "imports": [
         {
@@ -17764,8 +17772,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "49db87f4ae4cf5f0d084551b4286d4b21ddb6139e6aaead5e4d05808e05109cf",
-      "lines": 3960,
+      "sha256": "a59be90e07b9c8a3d111b849b66c21c19788d29cac276a98c3c3fb3a37c2f6cb",
+      "lines": 3981,
       "imports": [
         {
           "local": "readFileSync",
@@ -19103,8 +19111,8 @@
     },
     {
       "path": "src/l1-fee.ts",
-      "sha256": "5a138d52ad6918f9fc10aa4a739c0d55e02900c951161fc5aa85cd9ad7c9c597",
-      "lines": 136,
+      "sha256": "736fceab765113b7c69c616684217054b59fe7a028f0ca34ca43334c32624d83",
+      "lines": 135,
       "imports": [
         {
           "local": "serializeTransaction",
@@ -20113,7 +20121,7 @@
     },
     {
       "path": "src/lock.ts",
-      "sha256": "fc7b6de02a6d1305467f54b7a6c6d0bb13213f5b2bde708353b7090baef50de1",
+      "sha256": "b31c43d84e92fc2753ce02faf7b7c52c01e1eaa459a89bbaa11b2ff21ac2c8b5",
       "lines": 114,
       "imports": [
         {
@@ -20258,7 +20266,7 @@
     },
     {
       "path": "src/logger.ts",
-      "sha256": "74c377540a02b8ae463b1dd3478b0b398b39e317ffaa254caab13c1f384dbe0a",
+      "sha256": "dd05ce0ce13ddd11ff1b01e75213f061db29cefd25dad872287080d3346be16f",
       "lines": 121,
       "imports": [
         {
@@ -20444,8 +20452,8 @@
     },
     {
       "path": "src/loop.ts",
-      "sha256": "1d816f308c909424a31159445cb8ea50064b7c7b5d8ee49057cdabbcb224faaf",
-      "lines": 259,
+      "sha256": "2cd7e2154c8403ba49b73b65a17b9e03ea20a2d2fc8a6a1902ef1ac0c0e6bfd1",
+      "lines": 254,
       "imports": [
         {
           "local": "readFileSync",
@@ -20457,7 +20465,7 @@
         {
           "module": "src/loop.ts",
           "name": "emit",
-          "line": 118,
+          "line": 117,
           "params": [
             {
               "name": "project",
@@ -20531,7 +20539,7 @@
         {
           "module": "src/loop.ts",
           "name": "isOpenInstruction",
-          "line": 180,
+          "line": 177,
           "params": [
             {
               "name": "row",
@@ -20557,7 +20565,7 @@
         {
           "module": "src/loop.ts",
           "name": "readInstructions",
-          "line": 197,
+          "line": 194,
           "params": [
             {
               "name": "project",
@@ -20605,7 +20613,7 @@
         {
           "module": "src/loop.ts",
           "name": "keeperVersion",
-          "line": 246,
+          "line": 241,
           "params": [],
           "returns": "string",
           "returnKeys": [],
@@ -20726,8 +20734,8 @@
     },
     {
       "path": "src/market.ts",
-      "sha256": "b4fdb0b0060128342f5ab165a90959eb539068dcfd3b2158c892c7edc9a4e0ab",
-      "lines": 1790,
+      "sha256": "b9613c6adfef678bb416355afbc109c0a6924b326c1ddf66ba9235d2ac3a2156",
+      "lines": 1792,
       "imports": [
         {
           "local": "decodeFunctionResult",
@@ -21363,8 +21371,8 @@
     },
     {
       "path": "src/model-fallback.ts",
-      "sha256": "72b016183118b10dd62c6a9d4b2a21b8ab624a81f9cf4a743fa64dffb50e40a0",
-      "lines": 1000,
+      "sha256": "61353c006a7c42596bae44644e2dfbea8635781d58199379da28a2b8e923e20c",
+      "lines": 997,
       "imports": [
         {
           "local": "formatPtTime",
@@ -21647,7 +21655,7 @@
         {
           "module": "src/model-fallback.ts",
           "name": "callModel",
-          "line": 564,
+          "line": 561,
           "params": [
             {
               "name": "env",
@@ -21680,7 +21688,7 @@
           "calls": [
             "callProvider",
             "error",
-            "failAttempt",
+            "fail",
             "formatPtTime",
             "keysFor",
             "missingModelEnvNames",
@@ -21705,7 +21713,7 @@
         {
           "module": "src/model-fallback.ts",
           "name": "probeModelProvider",
-          "line": 635,
+          "line": 632,
           "params": [
             {
               "name": "id",
@@ -21755,7 +21763,7 @@
         {
           "module": "src/model-fallback.ts",
           "name": "collectModelStatuses",
-          "line": 710,
+          "line": 707,
           "params": [
             {
               "name": "env",
@@ -21790,7 +21798,7 @@
         {
           "module": "src/model-fallback.ts",
           "name": "modelProviderSummary",
-          "line": 719,
+          "line": 716,
           "params": [
             {
               "name": "rows",
@@ -21823,7 +21831,7 @@
         {
           "module": "src/model-fallback.ts",
           "name": "formatModelStatusTable",
-          "line": 737,
+          "line": 734,
           "params": [
             {
               "name": "rows",
@@ -21862,7 +21870,7 @@
         {
           "module": "src/model-fallback.ts",
           "name": "modelProviderViolations",
-          "line": 791,
+          "line": 788,
           "params": [
             {
               "name": "rows",
@@ -21909,7 +21917,7 @@
         {
           "module": "src/model-fallback.ts",
           "name": "modelCallViolations",
-          "line": 914,
+          "line": 911,
           "params": [
             {
               "name": "result",
@@ -23797,8 +23805,8 @@
     },
     {
       "path": "src/oracle-batch.ts",
-      "sha256": "283afab15839c81da6131cbd5818813e2abc095e1a5b26ab3b39d201499509d8",
-      "lines": 178,
+      "sha256": "4be32884b912ebd0b87176b30180922fdb9da378c66dfd79f97cc28b27df1ce6",
+      "lines": 179,
       "imports": [
         {
           "local": "decodeFunctionResult",
@@ -23918,7 +23926,7 @@
         {
           "module": "src/oracle-batch.ts",
           "name": "priceCallData",
-          "line": 175,
+          "line": 176,
           "params": [
             {
               "name": "asset",
@@ -25074,7 +25082,7 @@
     },
     {
       "path": "src/payout.ts",
-      "sha256": "911a28c6c9eb0aa212e7bc39ba9975e3c587c3c8f0212c18d1e71fceeed92370",
+      "sha256": "550ae44912cc51995abac49442ea3c85104d03f90e635d2a969a996ebfc72325",
       "lines": 190,
       "imports": [
         {
@@ -25860,8 +25868,8 @@
     },
     {
       "path": "src/phone-finish.ts",
-      "sha256": "246c869dd4e853826a4e4df16bda8908d116f7c24ab7023f34553a5365ada005",
-      "lines": 780,
+      "sha256": "5404d25ebb2b10c006e4eba811650d4425d8c347e5ecef4cf9b3eb83ac60fea3",
+      "lines": 781,
       "imports": [
         {
           "local": "formatEther",
@@ -26027,7 +26035,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "deployKeyProcessRefusal",
-          "line": 151,
+          "line": 147,
           "params": [
             {
               "name": "env",
@@ -26052,7 +26060,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "extractDeployKeyLines",
-          "line": 165,
+          "line": 161,
           "params": [
             {
               "name": "text",
@@ -26089,7 +26097,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "finishEnvRefusal",
-          "line": 193,
+          "line": 189,
           "params": [
             {
               "name": "env",
@@ -26118,7 +26126,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "identityRefusal",
-          "line": 210,
+          "line": 206,
           "params": [
             {
               "name": "identity",
@@ -26143,7 +26151,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "updateSecretText",
-          "line": 237,
+          "line": 233,
           "params": [
             {
               "name": "text",
@@ -26194,7 +26202,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "redactSecrets",
-          "line": 268,
+          "line": 264,
           "params": [
             {
               "name": "text",
@@ -26244,7 +26252,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "runFinishMainnet",
-          "line": 394,
+          "line": 390,
           "params": [
             {
               "name": "deps",
@@ -26257,6 +26265,7 @@
           "complete": false,
           "calls": [
             "Number",
+            "String",
             "addressOf",
             "cleanDeployKeyFiles",
             "deployKeyProcessRefusal",
@@ -26429,8 +26438,8 @@
     },
     {
       "path": "src/policy.ts",
-      "sha256": "f93f8c4035fce1e2fb5727841645ab9586fb102d3970fa5733cd1e0e428740ac",
-      "lines": 683,
+      "sha256": "369b2d77785ef0a8786dda7f90e90c71b1365b7cf17f769240791cc75e20dbef",
+      "lines": 685,
       "imports": [
         {
           "local": "createHash",
@@ -26486,6 +26495,11 @@
           "local": "Address",
           "imported": "Address",
           "from": "viem"
+        },
+        {
+          "local": "log",
+          "imported": "log",
+          "from": "./logger.js"
         },
         {
           "local": "redactSecrets",
@@ -27025,6 +27039,7 @@
           ],
           "complete": false,
           "calls": [
+            "String",
             "appendAudit",
             "createHash",
             "digest",
@@ -27037,7 +27052,8 @@
             "split",
             "toISOString",
             "trim",
-            "update"
+            "update",
+            "warn"
           ],
           "writes": {
             "files": [],
@@ -27052,7 +27068,7 @@
         {
           "module": "src/policy.ts",
           "name": "verifyAuditChain",
-          "line": 638,
+          "line": 640,
           "params": [
             {
               "name": "file",
@@ -27095,7 +27111,7 @@
         {
           "module": "src/policy.ts",
           "name": "killSwitchEngaged",
-          "line": 680,
+          "line": 682,
           "params": [
             {
               "name": "file",
@@ -28174,8 +28190,8 @@
     },
     {
       "path": "src/price-hook.ts",
-      "sha256": "7cdea0842559420e8d6edeace305ec627fe234211db28d17f96819dccb186a73",
-      "lines": 1019,
+      "sha256": "46488538e5ebd313824d86cd3f66aba3a99185abbd8a79f01ff09f19d8c99485",
+      "lines": 1025,
       "imports": [
         {
           "local": "existsSync",
@@ -28602,7 +28618,7 @@
         {
           "module": "src/price-hook.ts",
           "name": "hookSendRefusal",
-          "line": 979,
+          "line": 985,
           "params": [
             {
               "name": "input",
@@ -28776,8 +28792,8 @@
     },
     {
       "path": "src/price-usd.ts",
-      "sha256": "6839fd1dad4ec39477d7efd8f223a1c4672af2b1af85e134b4bab3ed67008c9a",
-      "lines": 346,
+      "sha256": "dd3aff37bb45b576c31132c5d0b4373c4b78bb3d4bb31facab159705025ba953",
+      "lines": 354,
       "imports": [
         {
           "local": "COINDESK_ETH_USD_URL",
@@ -28895,7 +28911,6 @@
           "complete": false,
           "calls": [
             "String",
-            "catch",
             "coinDeskErrorMessage",
             "coinMarketCapErrorMessage",
             "doFetch",
@@ -29069,8 +29084,8 @@
     },
     {
       "path": "src/profit-track.ts",
-      "sha256": "aa4cce61eb8b8422e10065f58e08b9faff2c518f60a9d8c93964e7100a0a610c",
-      "lines": 230,
+      "sha256": "9bc7195caf9ae92bc7afb0311f314e199a9ef4a8062f0358f7674d64e8dc0bcc",
+      "lines": 229,
       "imports": [],
       "functions": [
         {
@@ -29320,7 +29335,7 @@
         {
           "module": "src/profit-track.ts",
           "name": "rowsSinceConsolidation",
-          "line": 221,
+          "line": 220,
           "params": [
             {
               "name": "rawLines",
@@ -33286,14 +33301,14 @@
     },
     {
       "path": "src/rpc-pool.ts",
-      "sha256": "dadbd7c73cc920d849ac3b953f1f624d6b6e8d714f365fbfe786474327196e8d",
-      "lines": 374,
+      "sha256": "018a7c1884952ff3b91ceb38095fec295563a0265ac48ddd527deee8a33fd1c7",
+      "lines": 363,
       "imports": [],
       "functions": [
         {
           "module": "src/rpc-pool.ts",
           "name": "carriesKey",
-          "line": 109,
+          "line": 105,
           "params": [
             {
               "name": "url",
@@ -33305,6 +33320,7 @@
           "returnKeys": [],
           "complete": false,
           "calls": [
+            "canParse",
             "filter",
             "some",
             "split"
@@ -33320,7 +33336,7 @@
         {
           "module": "src/rpc-pool.ts",
           "name": "hostOrder",
-          "line": 148,
+          "line": 139,
           "params": [
             {
               "name": "env",
@@ -34378,7 +34394,7 @@
     },
     {
       "path": "src/send-proof.ts",
-      "sha256": "5d115d12ff9e177a2affde2a10281a2e412977ea75c4742ed55137fbd449e497",
+      "sha256": "088848105b7a55b4465504f0f39747702511fb7e2fdccb70a352297e7398dbea",
       "lines": 384,
       "imports": [
         {
@@ -34565,7 +34581,7 @@
         {
           "module": "src/send-proof.ts",
           "name": "defineSendPath",
-          "line": 339,
+          "line": 338,
           "params": [
             {
               "name": "input",
@@ -34596,7 +34612,7 @@
         {
           "module": "src/send-proof.ts",
           "name": "checkSendPathsWriteProof",
-          "line": 356,
+          "line": 355,
           "params": [
             {
               "name": "paths",
@@ -35506,8 +35522,8 @@
     },
     {
       "path": "src/solana.ts",
-      "sha256": "0e9e55cc0ee33927bc6ede92d5079f57dccccb37217d049e7fc4ade5f4b9a45d",
-      "lines": 659,
+      "sha256": "c32137b9e4a38fee242786f2b644a20d4ee8bfd932715dae1625731ff730bf28",
+      "lines": 654,
       "imports": [
         {
           "local": "dualTime",
@@ -35539,7 +35555,7 @@
         {
           "module": "src/solana.ts",
           "name": "solanaRpcConfig",
-          "line": 74,
+          "line": 70,
           "params": [
             {
               "name": "env",
@@ -35565,12 +35581,14 @@
             "bad_input",
             "missing_rpc"
           ],
-          "callers": []
+          "callers": [
+            "scripts/solana-scan.ts"
+          ]
         },
         {
           "module": "src/solana.ts",
           "name": "jupiterOrderQuote",
-          "line": 182,
+          "line": 177,
           "params": [
             {
               "name": "input",
@@ -35628,7 +35646,7 @@
         {
           "module": "src/solana.ts",
           "name": "solanaRpcCall",
-          "line": 275,
+          "line": 270,
           "params": [
             {
               "name": "input",
@@ -35666,7 +35684,7 @@
         {
           "module": "src/solana.ts",
           "name": "readSolanaContext",
-          "line": 333,
+          "line": 328,
           "params": [
             {
               "name": "rpcUrl",
@@ -35721,7 +35739,7 @@
         {
           "module": "src/solana.ts",
           "name": "solanaNetworkFee",
-          "line": 429,
+          "line": 424,
           "params": [
             {
               "name": "context",
@@ -35756,7 +35774,7 @@
         {
           "module": "src/solana.ts",
           "name": "computeSolanaNet",
-          "line": 487,
+          "line": 482,
           "params": [
             {
               "name": "input",
@@ -35796,7 +35814,7 @@
         {
           "module": "src/solana.ts",
           "name": "scanSolanaQuote",
-          "line": 555,
+          "line": 550,
           "params": [
             {
               "name": "input",
@@ -36778,8 +36796,8 @@
     },
     {
       "path": "src/swap-pause.ts",
-      "sha256": "aea65dfa73603ea4e26977b7558d0ad8d89a7f2212612362978b880ad1e26e98",
-      "lines": 81,
+      "sha256": "20cddb1a2007dbcec83233ead9b9e4d7a7c32127e588afc103323439253e2823",
+      "lines": 80,
       "imports": [
         {
           "local": "existsSync",
@@ -36858,7 +36876,7 @@
         {
           "module": "src/swap-pause.ts",
           "name": "readSwapPause",
-          "line": 70,
+          "line": 69,
           "params": [
             {
               "name": "file",
@@ -37084,8 +37102,8 @@
     },
     {
       "path": "src/telemetry.ts",
-      "sha256": "e78e46c655ef0fd871e6867edf6f8711ace60c67d47083d6e2d5b5170f0fc4a2",
-      "lines": 258,
+      "sha256": "f97058ae9b3f1b3c8b1bb302c8ea0faf97fdf0d5f68f06c22086635b4e779dd7",
+      "lines": 257,
       "imports": [
         {
           "local": "appendFileSync",
@@ -37294,7 +37312,7 @@
         {
           "module": "src/telemetry.ts",
           "name": "readUsage",
-          "line": 171,
+          "line": 170,
           "params": [
             {
               "name": "file",
@@ -37331,7 +37349,7 @@
         {
           "module": "src/telemetry.ts",
           "name": "summarize",
-          "line": 203,
+          "line": 202,
           "params": [
             {
               "name": "records",
@@ -37374,7 +37392,7 @@
         {
           "module": "src/telemetry.ts",
           "name": "gauge",
-          "line": 239,
+          "line": 238,
           "params": [
             {
               "name": "percent",
@@ -37416,7 +37434,7 @@
         {
           "module": "src/telemetry.ts",
           "name": "renderUsage",
-          "line": 248,
+          "line": 247,
           "params": [
             {
               "name": "summary",
@@ -37983,8 +38001,8 @@
     },
     {
       "path": "src/timing.ts",
-      "sha256": "9844fbf6e51e9f4bbd37e35e556f180b5a81ff4c7fb34c993fa46d6de102bcff",
-      "lines": 120,
+      "sha256": "0eb9bf379e9025c59648ee744df6021ba1873c90dd8700ea1616472069fa66b9",
+      "lines": 115,
       "imports": [],
       "functions": [
         {
@@ -38200,7 +38218,9 @@
           "returns": "string | null",
           "returnKeys": [],
           "complete": false,
-          "calls": [],
+          "calls": [
+            "canParse"
+          ],
           "writes": {
             "files": [],
             "tables": [],
@@ -38515,8 +38535,8 @@
     },
     {
       "path": "src/triggers.ts",
-      "sha256": "ef3d13b20259b2822650c5b9222ed2f9dbd7de6ca08614f2c820a1025c524913",
-      "lines": 1199,
+      "sha256": "790198dd49c6f3e7554f961c6214b1b15afa55ed2c643fe3160510a3bb3d42f2",
+      "lines": 1198,
       "imports": [
         {
           "local": "oracleAbi",
@@ -39268,7 +39288,7 @@
     },
     {
       "path": "src/vocabulary-canon.ts",
-      "sha256": "325651d2064db60358cece8ea0460ddf6dede735bfbf585114bd1422273d577b",
+      "sha256": "e08340b32cf4fd76038db90cdd588e2e5441c3e0003ecc6dd279a5be111e894f",
       "lines": 766,
       "imports": [
         {
@@ -39454,7 +39474,7 @@
         {
           "module": "src/vocabulary-canon.ts",
           "name": "scanFilesForTerms",
-          "line": 335,
+          "line": 334,
           "params": [
             {
               "name": "files",
@@ -39493,7 +39513,7 @@
         {
           "module": "src/vocabulary-canon.ts",
           "name": "extractUsedVocabulary",
-          "line": 399,
+          "line": 398,
           "params": [
             {
               "name": "root",
@@ -39545,7 +39565,7 @@
         {
           "module": "src/vocabulary-canon.ts",
           "name": "renderVocabularyCanon",
-          "line": 555,
+          "line": 554,
           "params": [
             {
               "name": "terms",
@@ -39583,7 +39603,7 @@
         {
           "module": "src/vocabulary-canon.ts",
           "name": "checkVocabularyCanon",
-          "line": 611,
+          "line": 610,
           "params": [
             {
               "name": "root",
@@ -39643,7 +39663,7 @@
         {
           "module": "src/vocabulary-canon.ts",
           "name": "regenerateVocabularyCanon",
-          "line": 743,
+          "line": 742,
           "params": [
             {
               "name": "root",
@@ -40356,8 +40376,8 @@
     },
     {
       "path": "src/write-path.ts",
-      "sha256": "f58e17d96fdb151178d573f530952308f69c575f33241264ab06b4e1a9e4af9f",
-      "lines": 84,
+      "sha256": "f05bcc46c41e58cf4d1cf5b84e2c050de998db6545f2e0eb3054ee59f5f851d5",
+      "lines": 79,
       "imports": [
         {
           "local": "http",
@@ -40386,6 +40406,7 @@
           "returnKeys": [],
           "complete": false,
           "calls": [
+            "canParse",
             "get",
             "keys",
             "test",
@@ -40402,7 +40423,7 @@
         {
           "module": "src/write-path.ts",
           "name": "assertMainnetWriteUrl",
-          "line": 60,
+          "line": 55,
           "params": [
             {
               "name": "rawUrl",
@@ -40430,7 +40451,7 @@
         {
           "module": "src/write-path.ts",
           "name": "mainnetWriteTransport",
-          "line": 75,
+          "line": 70,
           "params": [
             {
               "name": "timeout",
@@ -40465,8 +40486,8 @@
     },
     {
       "path": "src/ws-watch.ts",
-      "sha256": "5b227d3bf77931d999d23e967b9c24ce17b802f9c5b23f0481947fa39204ec67",
-      "lines": 263,
+      "sha256": "6114950952fee535389624a09c7a5dab77b2edee636de2fbbe157c1548aeadf5",
+      "lines": 262,
       "imports": [],
       "functions": []
     },
@@ -40615,8 +40636,8 @@
     },
     {
       "path": "scripts/activate.ts",
-      "sha256": "3b50e4edede101d327304572853db5f051415997631912834522f5580c5ed7b3",
-      "lines": 369,
+      "sha256": "6f92f2a665aa6851f1e565b5f9fd961a62a2747097e6d6f8ae2b6418fe2895f2",
+      "lines": 367,
       "imports": [
         {
           "local": "spawnSync",
@@ -40768,7 +40789,7 @@
     },
     {
       "path": "scripts/allow-paths.ts",
-      "sha256": "060b55648f6b748a7fb8fb79a3579b7b5a9b17e9522ef7a4d27d24235dd705b8",
+      "sha256": "8db19f42239d36fadadf23f02d20e79ec401054b28d4a5e71a962cf1370585d8",
       "lines": 304,
       "imports": [
         {
@@ -40951,8 +40972,8 @@
     },
     {
       "path": "scripts/api-routes-check.ts",
-      "sha256": "97a40d02c7a3e345f39f731941a20c77d1aa5dbdf84c88fe86104cdb3c393a8b",
-      "lines": 466,
+      "sha256": "3e470c53672a63367de3a39f0361d8cc951acea784b8119b04cf8764e8e6bcf0",
+      "lines": 465,
       "imports": [
         {
           "local": "existsSync",
@@ -41062,8 +41083,8 @@
     },
     {
       "path": "scripts/arbitrage-scan.ts",
-      "sha256": "32f55e3e3c90edb85faf3b90c7581fffc18721a4e1c96d88f8dfb9a1e56d602e",
-      "lines": 311,
+      "sha256": "536d8901a36497a1a5bfc5c7a0d642c20b1ce1b34fd737a7faa46b95ec49db28",
+      "lines": 306,
       "imports": [
         {
           "local": "createPublicClient",
@@ -41340,8 +41361,8 @@
     },
     {
       "path": "scripts/chains-config-check.ts",
-      "sha256": "a556dd7ad9cc1ce0af46a18ba507297eae9fc518824a23da95ee8517f623e690",
-      "lines": 387,
+      "sha256": "ba570d3fff3978faf95e0e08fa1ea160baf368b7380c2495a31d07d9912ca3f3",
+      "lines": 381,
       "imports": [
         {
           "local": "existsSync",
@@ -41438,7 +41459,7 @@
         {
           "module": "scripts/chains-config-check.ts",
           "name": "validateChainConfig",
-          "line": 143,
+          "line": 137,
           "params": [
             {
               "name": "file",
@@ -41496,7 +41517,7 @@
         {
           "module": "scripts/chains-config-check.ts",
           "name": "deployFloorLabelProblems",
-          "line": 312,
+          "line": 306,
           "params": [
             {
               "name": "chainsSource",
@@ -41525,7 +41546,7 @@
         {
           "module": "scripts/chains-config-check.ts",
           "name": "checkChainConfigs",
-          "line": 336,
+          "line": 330,
           "params": [
             {
               "name": "root",
@@ -41796,8 +41817,8 @@
     },
     {
       "path": "scripts/db-migrate.ts",
-      "sha256": "1fd8457e933e519303f298915bd8193c177f6737ff132da87956ae0a6b6e8f46",
-      "lines": 61,
+      "sha256": "8ddbca7082c067c06112f74801f38dec70574da09d21be63a5030abfde5382b7",
+      "lines": 65,
       "imports": [
         {
           "local": "readFileSync",
@@ -41834,8 +41855,8 @@
     },
     {
       "path": "scripts/db-sync.ts",
-      "sha256": "b3d4a2599a9bf0da0356e714328dfef49ca40f61468c3c20ad97ef7542b9ba29",
-      "lines": 155,
+      "sha256": "488f2e60c38a57dd1d1997bbb0f655a66deed20a8e78f5503c3a88836c7f6d07",
+      "lines": 159,
       "imports": [
         {
           "local": "readFileSync",
@@ -42113,8 +42134,8 @@
     },
     {
       "path": "scripts/deploy-stage.ts",
-      "sha256": "53a79a3ac17902cc8cab5224463bf247b9530fc6a159787fb7a5f87749e198af",
-      "lines": 175,
+      "sha256": "b6792d51069455a4567207be7b6568faa9b3cf03937bcf9deb9f66e7c3a63517",
+      "lines": 173,
       "imports": [
         {
           "local": "mkdirSync",
@@ -42156,7 +42177,7 @@
     },
     {
       "path": "scripts/deploy-universal.ts",
-      "sha256": "32c909d07e1ff2ad4ecd38c8a9df7f8bdb3304e044ec3a1cd755a3df93284842",
+      "sha256": "d9a57a6ca41788286c341ab9e151fbde4587d39b2a7c70c0e282413435ebb909",
       "lines": 272,
       "imports": [
         {
@@ -42350,7 +42371,7 @@
         {
           "module": "scripts/deploy-universal.ts",
           "name": "formatPlan",
-          "line": 153,
+          "line": 152,
           "params": [
             {
               "name": "cfg",
@@ -42749,8 +42770,8 @@
     },
     {
       "path": "scripts/eyes-scan.ts",
-      "sha256": "804d377f92c4039ad2d96a60fb7f3a1d2050eaf7ee7aed98fc3ee05f6879a03c",
-      "lines": 292,
+      "sha256": "d7683740036f7c9b2a92a45bcf3b0b7cc561a30a5d16f284d9e91eaaff5dc68e",
+      "lines": 287,
       "imports": [
         {
           "local": "createPublicClient",
@@ -42892,8 +42913,8 @@
     },
     {
       "path": "scripts/feed.ts",
-      "sha256": "62c3ee2d6718b4d8ab91e08a1b61e93811a2c7e479f88c79b681dc7f8501c6fa",
-      "lines": 171,
+      "sha256": "909a8fcf9f9ea184917ce260f1842e29674a30e0aec802ecf57ee6ba40c3c101",
+      "lines": 163,
       "imports": [
         {
           "local": "existsSync",
@@ -42972,6 +42993,7 @@
           "returnKeys": [],
           "complete": false,
           "calls": [
+            "canParse",
             "keys",
             "set",
             "test",
@@ -42993,8 +43015,8 @@
     },
     {
       "path": "scripts/finish-mainnet.ts",
-      "sha256": "6a6cdbd756b65ac3ca33a271ba64120460631697815c8a04472666b51696543e",
-      "lines": 406,
+      "sha256": "f4fa30f3c54cae3b4c0dcf7e54841f5e72bcc18f45f07d36c501d01f47a79bae",
+      "lines": 404,
       "imports": [
         {
           "local": "spawnSync",
@@ -43181,7 +43203,7 @@
     },
     {
       "path": "scripts/fork-mainnet.ts",
-      "sha256": "270df700a85ec30267a188b643f86c3f80a19b7cc44ed1941b21b422871feb69",
+      "sha256": "a872aead37dd8618304beb0bf0a00bb7395ef5b81cacc3b3d778b413eb717f69",
       "lines": 550,
       "imports": [
         {
@@ -43334,7 +43356,7 @@
     },
     {
       "path": "scripts/gap-watch.ts",
-      "sha256": "5b4aa7b548d8df25c527b5f068a517d75094bb98bd59fb02cb2f6e93d0651c71",
+      "sha256": "9683a427dc124bb229b8d5bb49b6bb4f01842ba089053ca2a1810cc425504122",
       "lines": 295,
       "imports": [
         {
@@ -43560,7 +43582,7 @@
     },
     {
       "path": "scripts/headstart.ts",
-      "sha256": "bd866f318d0f0e66b5d31c85595d353f3c74b94f6f80b173e9a09a4fdf407b45",
+      "sha256": "fa7f40c0d5ee63088d7fd2b97c370a5155ae69fcf8adf83b32d146c99ba30d95",
       "lines": 732,
       "imports": [
         {
@@ -44341,8 +44363,8 @@
     },
     {
       "path": "scripts/keys-check.ts",
-      "sha256": "825ffda845413b780cce4fd25efd7fd774e72bec6610d98df6b958e90e49880f",
-      "lines": 312,
+      "sha256": "f4709b817e5d96e88d6aae35c217abad3780995fe973de94fdb5e5651f2f7f2c",
+      "lines": 310,
       "imports": [
         {
           "local": "createPublicClient",
@@ -44978,8 +45000,8 @@
     },
     {
       "path": "scripts/make-a-trade.ts",
-      "sha256": "8adfba048ca47b51eed9554a765f876de2354fad8e300eb10cc1f701eda95304",
-      "lines": 495,
+      "sha256": "70c2a355c6d603360db0e2a5679906e37ec9ee0fc38fda8caea9f542a8bb7999",
+      "lines": 494,
       "imports": [
         {
           "local": "existsSync",
@@ -45016,7 +45038,7 @@
     },
     {
       "path": "scripts/measure-base-venues.ts",
-      "sha256": "81ff929937ef2e328c15de6c2555bb9921eab68465534afc0d272502454de941",
+      "sha256": "b89ded4b74cc59950c52204a5d9b21135962753fc5488483a09da273fa35c835",
       "lines": 276,
       "imports": [
         {
@@ -45682,8 +45704,8 @@
     },
     {
       "path": "scripts/path-scan.ts",
-      "sha256": "84de5e956cfa389f5f148a71646be95883e2344d63907e857962975175b8b9ac",
-      "lines": 408,
+      "sha256": "2fd934128b184928b35526f92ae744518a66049a4b064d23021cb7451b2073fa",
+      "lines": 416,
       "imports": [
         {
           "local": "existsSync",
@@ -45770,7 +45792,7 @@
     },
     {
       "path": "scripts/phone-live.ts",
-      "sha256": "a181314f2c23226b6b5f3a337f4b0d2269e4066b176b66f80aeb6ba5f986285d",
+      "sha256": "60c44052b3080b5ed5b3eb0089c7ba4f58f9499f16db870f5bf4fd2d9dc9ec14",
       "lines": 122,
       "imports": [
         {
@@ -45987,8 +46009,8 @@
     },
     {
       "path": "scripts/pool-scan.ts",
-      "sha256": "98eb407f7f82a6db9ca982e7731150a0e0721942f58c97834fcfc4dea4a14b98",
-      "lines": 569,
+      "sha256": "e8e68e9c5904b4891662023de2d399bc3eff34a3d6c419e16d6d63133395eacb",
+      "lines": 593,
       "imports": [
         {
           "local": "existsSync",
@@ -46135,7 +46157,7 @@
     },
     {
       "path": "scripts/preflight.ts",
-      "sha256": "750f09d8bce5a591288d2e0b4397c42606b445c201ba72997729dce778260173",
+      "sha256": "3c963ca1c8175292d845e88b57b488af1a60fa24706c81cd85f8eb23c19605a2",
       "lines": 646,
       "imports": [
         {
@@ -46533,8 +46555,8 @@
     },
     {
       "path": "scripts/price-shock.ts",
-      "sha256": "8ff4808d97918880c4e88738fd21542b40b4926bca75715a125e8e9846398901",
-      "lines": 408,
+      "sha256": "f56e4bacca5d885ab2d3bdb005cb2bd8b20f49a9e8778a122427adeb5c59bae0",
+      "lines": 407,
       "imports": [
         {
           "local": "mkdirSync",
@@ -46860,8 +46882,8 @@
     },
     {
       "path": "scripts/records-export.ts",
-      "sha256": "7490506285859854b2a7a655d667b08278fae123adbacae5afc7fb5e2301d317",
-      "lines": 275,
+      "sha256": "c7a44618aff004dcb741c3486f08addbae82b81c0b13de20c3610bf134cf5ab1",
+      "lines": 274,
       "imports": [
         {
           "local": "existsSync",
@@ -46958,8 +46980,8 @@
     },
     {
       "path": "scripts/rehearse-first-send.ts",
-      "sha256": "6b648c7936601f887d982ff926665bb234e43146ab7a48a2732d1f8cbadbadf9",
-      "lines": 611,
+      "sha256": "cf75470c011db0fdfde650e4264bdb64087c7011d20241eb2435fc9088539dff",
+      "lines": 613,
       "imports": [
         {
           "local": "spawn",
@@ -47309,8 +47331,8 @@
     },
     {
       "path": "scripts/repair.ts",
-      "sha256": "683c278dc9f6e69bb0c375c72bf2dc2e4170d9bbf1dc493e8b5a8161a2902950",
-      "lines": 645,
+      "sha256": "0f9b70f58733274f42c6b2c3a232a158553bf06b6215e804f17825dee26ba8f2",
+      "lines": 643,
       "imports": [
         {
           "local": "spawnSync",
@@ -47502,7 +47524,7 @@
         {
           "module": "scripts/repair.ts",
           "name": "perform",
-          "line": 413,
+          "line": 411,
           "params": [
             {
               "name": "decision",
@@ -47557,8 +47579,8 @@
     },
     {
       "path": "scripts/replay.ts",
-      "sha256": "4ecb046c42d54b5eaa1cd01ae22f149f13979fe9716a45b80eda6d529f96e514",
-      "lines": 943,
+      "sha256": "44ac817861c4084cf9361543e6cedee223d6b931cbd510c43d14af522a9d5d7a",
+      "lines": 956,
       "imports": [
         {
           "local": "createPublicClient",
@@ -47798,8 +47820,8 @@
     },
     {
       "path": "scripts/rescue-tokens.ts",
-      "sha256": "4dec0223bbc9572bd8ddbdee72f0e01e541ed82c2ce02708391324abc235f92b",
-      "lines": 246,
+      "sha256": "2f8a407dfe63bf668297e198e9199247d79a6e6154af39af85bf5e61691fd792",
+      "lines": 248,
       "imports": [
         {
           "local": "createPublicClient",
@@ -47966,8 +47988,8 @@
     },
     {
       "path": "scripts/rpc-check.ts",
-      "sha256": "5309eccb5cc9da65743cd2ccdfaadfee9fdd90c85494fdc95f31d52eb01b7a79",
-      "lines": 216,
+      "sha256": "929663bf55fb8282fba2dfe1b6b07ab10cc581666cdeb40b7f32b498db5005c8",
+      "lines": 215,
       "imports": [
         {
           "local": "BASE_CHAIN_ID",
@@ -48052,8 +48074,8 @@
     },
     {
       "path": "scripts/secrets-check.ts",
-      "sha256": "ac47c1d288c359f686563a96ad9b40fb0e81aa7045160362dd8c9671c8369e64",
-      "lines": 104,
+      "sha256": "2d9b3f0c17cefbf8bf22b3eb4b8c2fd1de18c7e6e55bda68d2c4cb27bf4c3428",
+      "lines": 102,
       "imports": [
         {
           "local": "execFileSync",
@@ -48110,8 +48132,8 @@
     },
     {
       "path": "scripts/secrets.ts",
-      "sha256": "8a0cd2b97e1456cd5ba94ea96b24db9a88829fe429545b73ecd1fcf9810b2600",
-      "lines": 66,
+      "sha256": "f3d4583d2442a49be26d44da337298619d758d44514a0991af1c021f30a72e4a",
+      "lines": 65,
       "imports": [
         {
           "local": "initializeSecrets",
@@ -48138,8 +48160,8 @@
     },
     {
       "path": "scripts/serve.ts",
-      "sha256": "e7731d17cfcf0f90f03d1a912ddc3d68e3ac590aea8349f906f4e5c658c4032f",
-      "lines": 368,
+      "sha256": "2777df8d37efb144d5922c64fd7efdf5d8b11128aea76987f3d081cd270a41f9",
+      "lines": 367,
       "imports": [
         {
           "local": "createServer",
@@ -48256,8 +48278,8 @@
     },
     {
       "path": "scripts/set-min-profit-bps.ts",
-      "sha256": "00ced754bc17493311ef766a973b39f299742c1da102198cfef74472aa500ad8",
-      "lines": 226,
+      "sha256": "59fb96b7e808aa29d4582e140ecfc571863596195da4d4b95e474ea7ec7445bf",
+      "lines": 228,
       "imports": [
         {
           "local": "createPublicClient",
@@ -48424,8 +48446,8 @@
     },
     {
       "path": "scripts/set-operator.ts",
-      "sha256": "0fa86759abb45298ea20b8d7c4dd74e10cf0575e5c48b2674d5ce522c7c0661c",
-      "lines": 209,
+      "sha256": "5ae6c00fdbab08a7d1d2533d185a6cac6efb7928ba4c8c5b51bffe9cf5944047",
+      "lines": 211,
       "imports": [
         {
           "local": "createPublicClient",
@@ -48577,7 +48599,7 @@
     },
     {
       "path": "scripts/solana-scan.ts",
-      "sha256": "5cb139e7b0aa8a7774a84f804bfba04d976941bcb172e8fce8af240a9bf4f545",
+      "sha256": "b8376cb0a5fb1b11120320ee1e07f9137cab163c362e402ade3cc734a4fabd47",
       "lines": 138,
       "imports": [
         {
@@ -48703,8 +48725,8 @@
     },
     {
       "path": "scripts/status.ts",
-      "sha256": "a14de6d4084bdc9da068c748fdf68e89982892342eb1a382a764fb9de3c8730b",
-      "lines": 330,
+      "sha256": "5b638151e5735a1b2c58a138dc6143e27a4dd1cad5811e4bddadac2fd3788059",
+      "lines": 328,
       "imports": [
         {
           "local": "existsSync",
@@ -48821,7 +48843,7 @@
     },
     {
       "path": "scripts/strict-standard-check.ts",
-      "sha256": "7c2c5d48ae16e6f8f80df57c231eece779f7ce670cdf16b247bf10089e0a31df",
+      "sha256": "31cccb0169cb216909696e0b28fdbfcec0172a38fd871b348615895295b2bf71",
       "lines": 101,
       "imports": [
         {
@@ -48849,7 +48871,7 @@
     },
     {
       "path": "scripts/supabase-sync.ts",
-      "sha256": "354dc9b8d9d30ced4ad0d18c175bf4f8cd4eeee18a0604d82efa310e71ebfb7e",
+      "sha256": "fe1045e1b04c8bfd075dc85943ce8884beb2595e4aaef9f6440af28794466113",
       "lines": 153,
       "imports": [
         {
@@ -48957,7 +48979,7 @@
     },
     {
       "path": "scripts/sweep.ts",
-      "sha256": "a842e6b8cb5087ebef23c848729dee9e6414425a2ea99864ddcb5ae1caf43532",
+      "sha256": "c22430a2bbc9b762d56ea4e245219d3af2a8ab751c4513f2b876097d6324f338",
       "lines": 205,
       "imports": [
         {
@@ -49430,8 +49452,8 @@
     },
     {
       "path": "scripts/universe.ts",
-      "sha256": "3af1c9f7d21f40a5f952d7ed90c3a5850c075aa9003c7ef00d7c50fa335e1f02",
-      "lines": 597,
+      "sha256": "090513e31866f9241f8bfe00ad3b659a8956a70bc2193a96863d7fb968e6fb2f",
+      "lines": 623,
       "imports": [
         {
           "local": "mkdirSync",
@@ -49528,8 +49550,8 @@
     },
     {
       "path": "scripts/venue-lender-matrix.ts",
-      "sha256": "368b0562eb134e979b63b1e1c0092c8a7e7a6e8f7e3b6c32ab4e3cd6c818fffc",
-      "lines": 1829,
+      "sha256": "5adbd743bafe720d6b6fa311af3a026cdbc9db36c412a02d43cd5410ceb47706",
+      "lines": 1821,
       "imports": [
         {
           "local": "mkdirSync",
@@ -49576,7 +49598,7 @@
     },
     {
       "path": "scripts/verify-chains.ts",
-      "sha256": "e68910924ab11443999fddc4faef43f22e41338ce0a3870d69371580171deae7",
+      "sha256": "78992521bf81278cb3e07e2cbf2de3578746d832733629bde5cab36b17c82d47",
       "lines": 64,
       "imports": [
         {
@@ -49964,7 +49986,7 @@
     },
     {
       "path": "scripts/watch.ts",
-      "sha256": "8430705b99718c3fedc1fbc1c82099d2427baafd1200b3347fbe598c70cee00e",
+      "sha256": "ce4bc5eba8143b0877a16f9e92397278168bcf7337e06796903140def49e6875",
       "lines": 121,
       "imports": [
         {

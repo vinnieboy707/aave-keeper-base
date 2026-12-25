@@ -149,7 +149,6 @@ function cleanDeployKeyFiles(): { notes: string[]; refusal?: string } {
     try {
       current = readFileSync(file, 'utf8');
     } catch (error) {
-      // strict: the refusal names the file and the read error; the file is not changed
       return {
         notes,
         refusal: `could not read ${file} to check DEPLOY_KEY: ${error instanceof Error ? error.message : String(error)}. Nothing was sent and nothing was written.`,
@@ -174,7 +173,6 @@ function cleanDeployKeyFiles(): { notes: string[]; refusal?: string } {
         `finish: moved DEPLOY_KEY from ${file} to ${backup} at mode 600; the line was stripped from ${file} and the run continues.`,
       );
     } catch (error) {
-      // strict: the refusal names the file and backup error; nothing is sent or written
       return {
         notes,
         refusal: `could not move DEPLOY_KEY from ${file} to ${backup}: ${error instanceof Error ? error.message : String(error)}. Nothing was sent and nothing was written.`,

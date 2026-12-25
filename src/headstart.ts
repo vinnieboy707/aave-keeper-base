@@ -144,7 +144,7 @@ export async function catchUpRange<T>(input: CatchUpOptions<T>): Promise<CatchUp
   const unread: UnreadRange[] = [];
   let cursor = input.from;
   let calls = 0;
-  let errors = 0;
+  let failed = 0;
   let servedWidth: bigint | null = null;
   let truncated = false;
 
@@ -157,8 +157,7 @@ export async function catchUpRange<T>(input: CatchUpOptions<T>): Promise<CatchUp
       if (servedWidth === null || width < servedWidth) servedWidth = width;
       return got;
     } catch {
-      // strict: a refusal is the signal to split, not an error to hide
-      errors += 1;
+      failed += 1;
       return undefined;
     }
   };
@@ -207,7 +206,7 @@ export async function catchUpRange<T>(input: CatchUpOptions<T>): Promise<CatchUp
     if (outcome.proven < end) break;
   }
 
-  return { logs, cursor, calls, errors, unread, servedWidth, truncated };
+  return { logs, cursor, calls, errors: failed, unread, servedWidth, truncated };
 }
 
 /**

@@ -38,7 +38,7 @@ function hostOf(url: string): string {
   try {
     return new URL(url).host;
   } catch {
-    // strict: a malformed URL is reported as bad input before this runs
+    // strict: a malformed URL is shown as invalid-url; solanaRpcConfig rejects it before the scan
     return 'invalid-url';
   }
 }

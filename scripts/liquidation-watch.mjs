@@ -85,7 +85,6 @@ async function read(what, call) {
       try {
         return { value: await call(entry.client), host: entry.host };
       } catch (error) {
-        // strict: the error is kept in last and thrown if every host fails
         last = error;
         if (attempt === 0) await new Promise((done) => setTimeout(done, 1_000));
       }
@@ -186,8 +185,9 @@ for (const assetLower of uniqueAssets) {
     const priceRead = await read(`getAssetPrice ${asset}`, (client) => client.readContract({ address: ORACLE, abi: AAVE_PRICE_ABI, functionName: 'getAssetPrice', args: [asset] }));
     aavePrice = priceRead.value;
   } catch (error) {
-    // strict: source read failed; the reason is recorded in sourceError and reported as FAILED below
     sourceError = error instanceof Error ? error.message : String(error);
+    console.error(`FAILED oracle ${asset}: ${sourceError} — fix: check the Aave oracle and asset address`);
+    failures.push({ address: String(asset), error: sourceError });
   }
   if (feed === null) {
     console.error(`FAILED feed ${asset}: ${sourceError || 'getSourceOfAsset returned no feed'} — fix: check the Aave oracle and asset address`);

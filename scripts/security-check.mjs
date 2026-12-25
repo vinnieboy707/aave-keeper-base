@@ -25,8 +25,8 @@ const warn = (message) => warnings.push(message);
 function git(args) {
   try {
     return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
-  } catch {
-    // strict: no usable git binary means "cannot check", and every caller says so in its own result
+  } catch (err) {
+    warn(`git ${args[0] ?? ''} could not run: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
     return undefined;
   }
 }

@@ -18,8 +18,7 @@ import {
   priceConfigFromEnv,
 } from '../src/price-usd.js';
 import { MarketReader } from '../src/market.js';
-import type { KeeperClient } from '../src/chain.js';
-import type { Config } from '../src/config.js';
+import { realClient, testConfig, withOverrides } from './helpers/chain-double.js';
 
 const CMC_KEY = 'cmc-test-key-not-a-real-one';
 const CC_KEY = 'cc-test-key-not-a-real-one';
@@ -351,16 +350,16 @@ describe('a key never leaves', () => {
 
 describe('the keeper refuses a send it cannot price', () => {
   function reader(price: ReturnType<typeof createEthUsdPrice>): MarketReader {
-    const client = {
+    const client = withOverrides(realClient(), {
       getGasPrice: async () => 1_000_000n,
       readContract: async () => 0n,
-    } as unknown as KeeperClient;
-    const cfg = {
+    });
+    const cfg = testConfig({
       poolAddress: '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5',
       oracle: '0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156',
       weth: '0x4200000000000000000000000000000000000006',
       gasLimit: 1_000_000n,
-    } as unknown as Config;
+    });
     const market = new MarketReader(client, cfg);
     market.useEthPrice(price);
     return market;

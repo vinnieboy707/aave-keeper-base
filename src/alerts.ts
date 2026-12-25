@@ -124,24 +124,16 @@ export function alertConfigFromEnv(env: NodeJS.ProcessEnv = process.env): AlertC
 
 /** Hides the parts of a URL where provider keys live (path segments and query). */
 export function redactUrl(raw: string): string {
-  try {
-    const url = new URL(raw);
-    const path = url.pathname.replace(/\/[^/]{12,}/g, '/***');
-    return `${url.origin}${path === '/' ? '' : path}`;
-  } catch {
-    // strict: a malformed URL is redacted to a visible placeholder, never echoed
-    return '[invalid url]';
-  }
+  if (!URL.canParse(raw)) return '[invalid url]';
+  const url = new URL(raw);
+  const path = url.pathname.replace(/\/[^/]{12,}/g, '/***');
+  return `${url.origin}${path === '/' ? '' : path}`;
 }
 
 export function isDiscordWebhook(raw: string): boolean {
-  try {
-    const host = new URL(raw).hostname;
-    return host === 'discord.com' || host === 'discordapp.com' || host.endsWith('.discord.com');
-  // strict: a malformed URL fails the predicate; the validator reports it as invalid
-  } catch {
-    return false;
-  }
+  if (!URL.canParse(raw)) return false;
+  const host = new URL(raw).hostname;
+  return host === 'discord.com' || host === 'discordapp.com' || host.endsWith('.discord.com');
 }
 
 /**

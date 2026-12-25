@@ -32,7 +32,7 @@ export function parseKeyAddress(raw: string): string | undefined {
   try {
     return privateKeyToAccount(raw as `0x${string}`).address;
   } catch {
-    // strict: invalid key text is refused by the caller
+    // strict: the undefined return is refused by the caller as an invalid key and printed
     return undefined;
   }
 }

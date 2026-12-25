@@ -363,15 +363,11 @@ export function resolveRpcEndpoints(
 
 /** The wss twin of an https RPC URL: same host, same path, no key added. */
 function wsTwinOf(url: string): string | undefined {
-  try {
-    const parsed = new URL(url);
-    if (parsed.protocol !== 'https:') return undefined;
-    parsed.protocol = 'wss:';
-    return parsed.toString();
-  } catch {
-    // strict: an unparseable endpoint is reported by the RPC check, not here
-    return undefined;
-  }
+  if (!URL.canParse(url)) return undefined;
+  const parsed = new URL(url);
+  if (parsed.protocol !== 'https:') return undefined;
+  parsed.protocol = 'wss:';
+  return parsed.toString();
 }
 
 /**

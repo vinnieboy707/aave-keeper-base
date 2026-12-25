@@ -76,7 +76,6 @@ async function main(): Promise<void> {
   try {
     parsedUrl = new URL(rawUrl);
   } catch {
-    // strict: the message below names the bad URL without printing its value
     throw new Error('SUPABASE_URL is not a URL; no value was printed and no read was made. No row was written.');
   }
   const local = parsedUrl.protocol === 'http:' && (parsedUrl.hostname === '127.0.0.1' || parsedUrl.hostname === 'localhost');
@@ -112,7 +111,6 @@ async function main(): Promise<void> {
   try {
     parsed = JSON.parse(body) as unknown;
   } catch {
-    // strict: the error below names the invalid response; no value is printed
     throw new Error('public.completed_stages returned invalid JSON; no row was written.');
   }
   if (!Array.isArray(parsed)) {

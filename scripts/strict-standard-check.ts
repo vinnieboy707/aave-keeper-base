@@ -64,7 +64,6 @@ else {
   try {
     scripts = (JSON.parse(pkgText) as { scripts?: Record<string, string> }).scripts ?? {};
   } catch (error) {
-    // strict: the parse failure is recorded in problems and fails the check
     problems.push(`package.json does not parse: ${error instanceof Error ? error.message : String(error)}`);
   }
   const chain = scripts['verify:strict'];
@@ -98,3 +97,4 @@ console.log(
   `strict-standard OK: AGENTS.md and docs/STRICT-STANDARD.md name the standard, verify:strict runs ${REQUIRED_STEPS.length} steps in order, ` +
     'the four new checks are wired into verify, and docs/KNOWN-ERRORS.md carries rows',
 );
+

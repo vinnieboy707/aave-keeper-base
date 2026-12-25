@@ -109,9 +109,8 @@ async function main(): Promise<void> {
       ]);
       symbol = s;
       decimals = Number(d);
-    // strict: metadata only: keep the address label rather than drop the row
     } catch {
-      // Keep the address label and 18 decimals rather than drop the row.
+      // strict: metadata only; keeps the address label and 18 decimals rather than dropping the row
     }
     const value = { symbol, decimals };
     metaCache.set(key, value);

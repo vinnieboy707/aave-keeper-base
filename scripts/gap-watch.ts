@@ -181,7 +181,6 @@ async function scanChainSample(chain: WatchChain, rpcUrl: string, sizeUsd: numbe
   try {
     pinnedBlock = await client.getBlockNumber();
   } catch (err) {
-    // strict: a failed block-number read becomes the FAILED reason on every pair row, never a zero row
     preflightError = firstLine(err);
   }
   const report = await runEyesScan({
@@ -292,3 +291,4 @@ main().catch((err: unknown) => {
   console.error(`gap-watch FAILED: ${firstLine(err)}`);
   process.exitCode = 1;
 });
+

@@ -28,6 +28,7 @@ import {
   type ArbPoolDepth,
 } from '../src/arb-size.js';
 import { quoteV3 } from '../src/v3-math.js';
+import { realClient, withOverrides } from './helpers/chain-double.js';
 
 const ROOT = process.cwd();
 const Q96 = 1n << 96n;
@@ -39,7 +40,7 @@ const E18 = 10n ** 18n;
 
 /** One typed stand-in for viem's readContract; the only test double in this file. */
 function readClient(readContract: (args: { address: string; functionName: string }) => Promise<unknown>): Parameters<typeof readArbPoolDepth>[0]['client'] {
-  return { readContract } as unknown as Parameters<typeof readArbPoolDepth>[0]['client'];
+  return withOverrides(realClient(), { readContract });
 }
 
 /** Both pools hold token0 = loan asset A, token1 = intermediate asset B, 18 decimals, $1 each. */

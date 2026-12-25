@@ -264,7 +264,7 @@ export async function preSendPreflight(input: PreSendInput): Promise<PreflightRe
   const readOrUndefined = async <T>(read: () => Promise<T>): Promise<T | undefined> => {
     try {
       return await read();
-    // strict: an unread value becomes a named refusal in bundlePreflight, never a silent zero
+    // strict: the caller turns undefined into a named preflight refusal with the check code; the read detail is not available here
     } catch {
       return undefined;
     }

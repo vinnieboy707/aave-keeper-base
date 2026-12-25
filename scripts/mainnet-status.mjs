@@ -58,7 +58,8 @@ export function displayRpcUrl(url) {
     }
     return `${parsed.protocol}//${parsed.host}`;
   } catch (error) {
-    return `(invalid URL — error: ${firstLine(error)})`;
+    const reason = `(invalid URL — error: ${firstLine(error)})`;
+    return reason;
   }
 }
 

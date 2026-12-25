@@ -15,7 +15,7 @@ import {
 } from '../src/flash.js';
 import { readSpec } from '../src/spec.js';
 import type { KeeperClient } from '../src/chain.js';
-import type { Config } from '../src/config.js';
+import { realClient, testConfig, withOverrides } from './helpers/chain-double.js';
 
 const USDC = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913' as const;
 const WETH = '0x4200000000000000000000000000000000000006' as const;
@@ -27,11 +27,11 @@ const ALLOWED_USDC_WETH = '0x9038365004cf431a1e77cd9c36a62fb2d056fa3d0c19b94a047
 const FACTORY = '0x33128a8fC17869897dcE68Ed026d694621f6FDfD' as const;
 const POOL_500 = '0x0000000000000000000000000000000000000500' as const;
 
-const cfg = {
+const cfg = testConfig({
   swapFactory: FACTORY,
   weth: WETH,
   swapFeeTiers: [100, 500, 3000, 10000],
-} as unknown as Config;
+});
 
 /**
  * A factory whose only liquid pool is the 0.05% tier, which is the route the
@@ -39,7 +39,7 @@ const cfg = {
  * does for a pool that was never created.
  */
 function fakeClient(): KeeperClient {
-  return {
+  return withOverrides(realClient(), {
     getBlockNumber: async () => 100n,
     readContract: async (args: { functionName: string; args?: readonly unknown[] }) => {
       if (args.functionName === 'getPool') {
@@ -49,7 +49,7 @@ function fakeClient(): KeeperClient {
       if (args.functionName === 'liquidity') return 10n ** 18n;
       throw new Error(`unscripted call ${args.functionName}`);
     },
-  } as unknown as KeeperClient;
+  });
 }
 
 test('encodes a single-hop path as 43 bytes', () => {
@@ -236,14 +236,14 @@ test('the paths the keeper can use are exactly the paths in the spec', () => {
 
 /** A client that answers `allowedPath` from a set of hashes and nothing else. */
 function allowlistClient(allowedHashes: readonly string[], onCall?: (hash: string) => void): KeeperClient {
-  return {
+  return withOverrides(realClient(), {
     readContract: async (args: { functionName: string; args?: readonly unknown[] }) => {
       assert.equal(args.functionName, 'allowedPath');
       const hash = String(args.args?.[0]);
       onCall?.(hash);
       return allowedHashes.includes(hash);
     },
-  } as unknown as KeeperClient;
+  });
 }
 
 test('PathAllowlist.load keeps only the paths the contract allows', async () => {
@@ -296,11 +296,11 @@ test('a refused path is never built, even though a pool for it exists', async ()
 
 test('loading the allowlist against an unreachable contract fails loudly', async () => {
   const list = new PathAllowlist(
-    {
+    withOverrides(realClient(), {
       readContract: async () => {
         throw new Error('rpc down');
       },
-    } as unknown as KeeperClient,
+    }),
     V2,
     [
       {

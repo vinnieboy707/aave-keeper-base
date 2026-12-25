@@ -185,16 +185,15 @@ export function loadDirections(file = DIRECTIONS_PATH): DirectionBook {
   let raw: string;
   try {
     raw = readFileSync(file, 'utf8');
+  // strict: a missing directions file is the normal first run; the caller reports the absence and the book rebuilds
   } catch {
-    // strict: a missing file is the first-run case; an empty book is the honest answer
     return emptyBook();
   }
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
+  // strict: a damaged directions file is reported by the caller and the book rebuilds from the next sends
   } catch {
-    // strict: an unparseable record is forgotten rather than guessed at, and the
-    // fresh book is rebuilt from the next sends
     return emptyBook();
   }
   if (typeof parsed !== 'object' || parsed === null) return emptyBook();

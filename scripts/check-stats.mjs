@@ -581,7 +581,6 @@ async function collectUnitMode(dir) {
       try {
         await import(pathToFileURL(join(full, name)).href);
       } catch (err) {
-        // strict: every import failure is recorded in failures, printed to stderr and exits 1
         failures.push(`${name}: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
@@ -631,3 +630,4 @@ if (process.argv.includes('--collect-unit')) {
 
   console.log(`stats OK: ${RULES.length} rules, 0 failed`);
 }
+

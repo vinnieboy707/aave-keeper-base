@@ -22,6 +22,16 @@ An error is one of exactly three things:
    above it. Every one of those is counted in `strictness.json`, so adding a new
    one is a visible change to a reviewed file.
 
+A `// strict:` marker counts only when it excuses a handler or promise call that does not
+record its own failure. A marker on a handler that already records is a redundant marker and
+fails the gate, the marker itself is not evidence of recording, and every marker line must sit
+on one counted degradation (the marker line count must equal `reviewedDegradations`). Recognized
+records include failure-list pushes (`errors`, `failures`, `problems`, `readFailures` and the
+like), named failure-state fields (`lastError`, `preflightError`, `configError`, `deployError`,
+`keeperSignerError`, `readError`, `failure`, `readFailures` and the like), failure counters,
+`noteFailure(`, `lost(`, and explicit `reason:` / `refusal:` result fields. A push into an
+unrelated list does not count.
+
 Anything else is a violation and fails `npm run verify`.
 
 ## The rules, and what each one catches
@@ -36,14 +46,14 @@ Anything else is a violation and fails `npm run verify`.
 | No TODO markers | `todoMarkers: 0` | Work promised in a comment instead of done or tracked |
 | No `any` in the money path | `anyInSource: 0` | An untyped value reaching arithmetic or a contract call |
 | No `as unknown as` in the money path | `unknownCastsInSource: 0` | A cast that asserts a shape nobody checked |
-| No new `as unknown as` in tests | `testDoubles: 34` | Test doubles for viem types, counted in `strictness.json` so a new one cannot appear quietly |
+| No new `as unknown as` in tests | `testDoubles: 0` | Test doubles for viem types are gone: tests use the real client and wallet from `src/chain.ts` with typed overrides, and a new unchecked cast fails the gate |
 | Only the entry point ends the process | `processExitOutsideEntrypoint: 0` | A library killing the process before its caller can record the failure |
 | Fatal handlers are installed | `requireFatalHandlers: true` | An uncaught crash that stops a keeper with no record |
 | A fatal error is audited | `requireAuditOnFatal: true` | A crash nobody can prove happened |
 | A fatal error halts | `requireHaltOnFatal: true` | A crash loop that restarts into a half-known state |
 | A fatal error alerts | `requireAlertOnFatal: true` | A crash only visible to whoever reads the logs |
 | The alert cannot hold the process open | `alertTimeoutMs: 5000` | A dead network keeping a crashed keeper alive |
-| Reviewed degradations are counted | `reviewedDegradations: 201` | A new silent fallback arriving under cover of the existing ones |
+| Reviewed degradations are counted | `reviewedDegradations: 97` | A `// strict: <reason>` marker that does not sit on a counted degradation fails, and the count must equal the markers found |
 
 Every field is read from `strictness.json` by `scripts/strict-check.mjs`, and the
 checker compares it with the tree. The numbers are not documentation: change one
@@ -68,6 +78,14 @@ instead of having to clear a halt that the failed start created.
 
 A second failure while the first is being handled exits immediately — a crash
 loop must not spend five seconds refusing to die.
+
+`tests/fatal.test.ts` proves the installed handlers in real child processes: an unhandled
+rejection and an uncaught exception must each exit 1 and write exactly one `event: "fatal"`
+audit row, a halt reason and a log line. The same suite checks that a removed listener or a
+removed audit call fails, that every sink throwing still exits 1, and that the real
+`src/index.ts` sink wires `appendAudit`, `halted: true, haltReason` and `process.exit(code)`.
+`scripts/strict-check.mjs` separately fails when either listener, the audit/halt/alert call,
+the non-zero exit is removed, or `sink.exit(0)` is added.
 
 ## Fail closed at the edges
 

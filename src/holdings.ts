@@ -67,7 +67,7 @@ export async function readReserveHoldings(
     try {
       symbol = (await client.readContract({ address: token, abi: ERC20, functionName: 'symbol' })) as string;
       decimals = Number(await client.readContract({ address: token, abi: ERC20, functionName: 'decimals' }));
-    // strict: metadata only: keep the address label rather than hide a balance
+    // strict: metadata is display-only; a failed call keeps the address label and 18 decimals so the balance is still reported (INC-001)
     } catch {
       /* keep the address label and 18 decimals rather than hide a balance */
     }

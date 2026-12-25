@@ -33,8 +33,7 @@ function gitOk(args: string[]): boolean | undefined {
     execFileSync('git', args, { stdio: 'ignore' });
     return true;
   } catch (err) {
-    // strict: a non-zero exit is the answer for check-ignore/ls-files; a missing
-    // git binary is reported separately rather than read as "not tracked".
+    // strict: a missing git binary returns undefined, reported as git unavailable; a failed git command returns false
     if (typeof (err as { status?: unknown }).status === 'number') return false;
     return undefined;
   }
@@ -75,7 +74,6 @@ if (existsSync(userPath)) {
   try {
     userKeys = parseEnvText(readFileSync(userPath, 'utf8')).length;
   } catch (err) {
-    // strict: the file's location is named; its contents never are.
     fail(`${userFile} could not be read as a secrets file (${err instanceof Error ? err.message : String(err)})`);
   }
   if (insideRepo && gitAvailable) {

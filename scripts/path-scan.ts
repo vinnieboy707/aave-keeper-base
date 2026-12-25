@@ -82,7 +82,6 @@ async function call<T>(label: string, fn: () => Promise<T>): Promise<T> {
     try {
       return await fn();
     } catch (err) {
-      // strict: the error is kept in last and thrown after the retries
       last = err;
       await new Promise((resolve) => setTimeout(resolve, 200 * 2 ** attempt));
     }
@@ -105,6 +104,8 @@ function winners(): Set<string> {
   return new Set(readFileSync('data/winners.txt', 'utf8').split('\n').map((line) => line.trim().toLowerCase()));
 }
 
+let readFailures = 0;
+
 async function tokensFrom(universe: FlashUniverse): Promise<Map<string, Token>> {
   const seen = new Map<string, { address: Address; symbol: string; decimals: number }>();
   for (const provider of universe.providers) for (const asset of provider.assets) seen.set(asset.address.toLowerCase(), asset);
@@ -112,14 +113,16 @@ async function tokensFrom(universe: FlashUniverse): Promise<Map<string, Token>> 
   await mapLimit([...seen.values()], WORKERS, async (token) => {
     const raw = await call(`oracle ${token.symbol}`, () =>
       client.readContract({ address: AAVE_ORACLE, abi: oracleAbi, functionName: 'getAssetPrice', args: [token.address] }),
-    ).catch(() => 0n); // strict: an asset with no oracle price is left out of the graph, not valued at zero
+    ).catch((err: unknown) => {
+      readFailures += 1;
+      console.warn(`path-scan: oracle read failed for ${token.symbol}: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+      return 0n;
+    });
     if (raw > 0n) tokens.set(token.address.toLowerCase(), { ...token, priceUsd: Number(raw) / 1e8 });
     return undefined;
   });
   return tokens;
 }
-
-let readFailures = 0;
 
 async function buildEdges(tokens: Map<string, Token>): Promise<PoolEdge[]> {
   const list = [...tokens.values()];
@@ -142,7 +145,11 @@ async function buildEdges(tokens: Map<string, Token>): Promise<PoolEdge[]> {
         functionName: 'getPool',
         args: [candidate.a.address, candidate.b.address, candidate.fee],
       }),
-    ).catch(() => '0x0000000000000000000000000000000000000000' as Address); // strict: a reverted getPool means no pool at this fee tier
+    ).catch((err: unknown) => {
+      readFailures += 1;
+      console.warn(`path-scan: getPool read failed for ${candidate.a.symbol}/${candidate.b.symbol} ${candidate.fee}: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+      return '0x0000000000000000000000000000000000000000' as Address;
+    });
     if (pool === '0x0000000000000000000000000000000000000000') return undefined;
     // Any failed read drops the pool from the graph and is counted: a default
     // token0 or a zero liquidity would silently invert or misprice every edge.
@@ -157,7 +164,7 @@ async function buildEdges(tokens: Map<string, Token>): Promise<PoolEdge[]> {
         call('liquidity', () => client.readContract({ address: pool, abi: poolAbi, functionName: 'liquidity' })),
         call('fee', () => client.readContract({ address: pool, abi: poolAbi, functionName: 'fee' })),
       ]);
-    } catch { // strict: counted as poolReadFailures and printed in the pass summary
+    } catch {
       readFailures += 1;
       return undefined;
     }
@@ -405,3 +412,4 @@ void main().catch((err: unknown) => {
   console.error(err instanceof Error ? err.message : String(err));
   process.exit(1);
 });
+

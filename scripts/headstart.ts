@@ -307,7 +307,6 @@ async function main(): Promise<void> {
           pair: `${opp.debtAsset.symbol}/${opp.collateralAsset.symbol}`,
         });
       } catch {
-        // strict: a failed read is counted, not hidden; the next sweep retries it.
         counters.readErrors += 1;
       }
     });
@@ -321,8 +320,8 @@ async function main(): Promise<void> {
     try {
       const header = await client.getBlock({ blockNumber: blockEnd });
       blockTs = Number(header.timestamp);
+    // strict: an unreadable head block leaves blockTs undefined; the observation is counted stale and printed
     } catch {
-      // strict: an unreadable header leaves the block undated, so its hits are counted stale, not graded.
       blockTs = undefined;
     }
     const staleness = blockTs === undefined ? undefined : observationStaleness({ localNowMs: Date.now(), blockTimestampSec: blockTs });
@@ -729,3 +728,4 @@ main().catch((err: unknown) => {
   log.error(`headstart refused: ${err instanceof Error ? err.message : String(err)}`);
   process.exitCode = 1;
 });
+

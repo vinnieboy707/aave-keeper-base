@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { parseTransaction, type Hex } from 'viem';
 import { checkCaps } from '../src/caps.js';
-import type { KeeperClient } from '../src/chain.js';
+import { realClient, withOverrides } from './helpers/chain-double.js';
 import {
   GAS_PRICE_ORACLE,
   L1_FEE_FALLBACK_USD,
@@ -50,7 +50,7 @@ function fake(wei: bigint | Error) {
       return wei;
     },
   };
-  return { client: client as unknown as KeeperClient, calls };
+  return { client: withOverrides(realClient(), { readContract: client.readContract }), calls };
 }
 
 test('a measured fee is wei at the ETH price the bid used', async () => {

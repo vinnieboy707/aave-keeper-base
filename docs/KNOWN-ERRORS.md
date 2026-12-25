@@ -2,7 +2,7 @@
 
 One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md): the fault, the fix commit when the proof records one (otherwise "not recorded in TEST-RED-PROOFS row N"), the guarding test as "file :: test name", and the proof row it comes from. The ledger is checked by `npm run check:known-errors`: a row whose test does not exist in the repo is an orphan and fails, and a new fault row in TEST-RED-PROOFS.md with no ledger row fails. To add a fault, add its proof row and its ledger row together.
 
-300 rows, each naming an existing test.
+306 rows, each naming an existing test.
 
 | ID | Fault | Fix commit | Guarding test | Source |
 | --- | --- | --- | --- | --- |
@@ -306,3 +306,9 @@ One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PR
 | KE-298 | m341 same-block bundle entry gate: entry above $1,000 skipped the bundle | not recorded in TEST-RED-PROOFS row 298 | `tests/m341-decisions.test.ts :: m341 bundle: an entry above $1,000 is refused when BUNDLE_SEND is off` | TEST-RED-PROOFS row 298 |
 | KE-299 | m350 Base deploy guards: a send without --confirm, DRY_RUN ignored, or a missing fresh balance read | not recorded in TEST-RED-PROOFS row 299 | `tests/chains.test.ts :: deploy guards: refuses a send without --confirm, honours DRY_RUN=true and refuses a failed fresh balance read` | TEST-RED-PROOFS row 299 |
 | KE-300 | m351 phone Base deploy path: a wrapper send without --confirm, no fresh stage row, no fresh balance read or a cost over the dollar ceiling | not recorded in TEST-RED-PROOFS row 300 | `tests/chains.test.ts :: phone deploy path: deploy-base.sh always passes --confirm, refreshes the stage row, refuses a stale row, a short balance, a cost over the ceiling and a failed fresh balance read` | TEST-RED-PROOFS row 300 |
+| KE-301 | m355 counted test double guard: an unchecked as unknown as cast in tests | not recorded in TEST-RED-PROOFS row 301 | `tests/strict-check.test.ts :: the shipped tree passes strict-check with zero silent catch sites and zero dropped promises` | TEST-RED-PROOFS row 301 |
+| KE-302 | m355 reviewed degradation count and stray marker guard | not recorded in TEST-RED-PROOFS row 302 | `tests/strict-check.test.ts :: a stray strict marker that is not counted fails the gate` | TEST-RED-PROOFS row 302 |
+| KE-303 | m355 redundant strict marker on a handler that records | not recorded in TEST-RED-PROOFS row 303 | `tests/strict-check.test.ts :: a handler that records its failure is not a degradation, and a leftover marker fails as redundant` | TEST-RED-PROOFS row 303 |
+| KE-304 | m355 fatal handler: the unhandledRejection listener removed | not recorded in TEST-RED-PROOFS row 304 | `tests/fatal.test.ts :: the installed handlers subscribe to both fatal process events` | TEST-RED-PROOFS row 304 |
+| KE-305 | m355 fatal handler: the audit row write removed | not recorded in TEST-RED-PROOFS row 305 | `tests/fatal.test.ts :: a real process records the audit row, halts and exits 1 for an unhandled rejection` | TEST-RED-PROOFS row 305 |
+| KE-306 | m355 fatal handler: exit changed to 0 so a crash is hidden | not recorded in TEST-RED-PROOFS row 306 | `tests/fatal.test.ts :: every sink failing still exits non-zero, never quiet` | TEST-RED-PROOFS row 306 |

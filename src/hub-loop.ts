@@ -175,7 +175,6 @@ export function loadDeviceKey(file: string): KeyLoad {
     }
     return { ok: true, key: deviceKeyFromPem(readFileSync(file, 'utf8')) };
   } catch (err) {
-    // strict: the reason names the file and the parser's first line, never the key
     return { ok: false, reason: `${file} is not a usable Ed25519 key: ${firstLine(err)}` };
   }
 }
@@ -300,7 +299,6 @@ export async function postSigned(
   try {
     body = JSON.stringify(payload);
   } catch (err) {
-    // strict: an unserialisable payload is a refused call, returned to the caller
     return { ok: false, status: 0, reason: `bad payload: ${firstLine(err)}`, body: {} };
   }
   const controller = new AbortController();
@@ -317,14 +315,12 @@ export async function postSigned(
     try {
       parsed = asRecord(JSON.parse(text));
     } catch {
-      // strict: a non-JSON answer keeps its status; the reason below carries its start
       parsed = { error: text.slice(0, 160) };
     }
     if (response.status >= 200 && response.status < 300) return { ok: true, status: response.status, body: parsed };
     const said = typeof parsed.error === 'string' ? parsed.error : 'no message';
     return { ok: false, status: response.status, reason: `HTTP ${response.status} ${clean(said, 200)}`, body: parsed };
   } catch (err) {
-    // strict: a transport failure is status 0, returned; the keeper never waits on the hub
     const reason = controller.signal.aborted ? `no answer within ${timeoutMs} ms` : `unreachable: ${firstLine(err)}`;
     return { ok: false, status: 0, reason, body: {} };
   } finally {
@@ -371,7 +367,6 @@ export async function enrollDevice(
     try {
       answer = asRecord(JSON.parse(text));
     } catch {
-      // strict: a non-JSON answer is reported by its status and first characters
       answer = { error: text.slice(0, 160) };
     }
     if (response.status !== 200 || answer.ok !== true) {
@@ -380,7 +375,6 @@ export async function enrollDevice(
     }
     return { ok: true, id: String(answer.id ?? ''), status: String(answer.status ?? ''), code: String(answer.code ?? '') };
   } catch (err) {
-    // strict: the failure is returned; the script prints it and exits non-zero
     return { ok: false, reason: controller.signal.aborted ? `no answer within ${timeoutMs} ms` : `unreachable: ${firstLine(err)}` };
   } finally {
     clearTimeout(timer);
@@ -656,8 +650,8 @@ export function createHubPublisher(options: PublisherOptions): HubPublisher {
         try {
           outcome = handler(instruction);
         } catch (err) {
-          // strict: a handler fault is a refusal with its reason, closed like any other
-          outcome = { status: 'refused', result: { why: `the keeper could not act: ${firstLine(err)}` } };
+          const failure = { error: `the keeper could not act: ${firstLine(err)}` };
+          outcome = { status: 'refused', result: { why: failure.error } };
         }
         outcomes.set(id, outcome);
         log.info(`hub: instruction ${id} (${clean(instruction.action, 48)}) ${outcome.status}`);
@@ -680,7 +674,6 @@ export function createHubPublisher(options: PublisherOptions): HubPublisher {
     try {
       return body();
     } catch (err) {
-      // strict: the hub path never reaches the keeper; the fault is logged and counted
       lastError = `${what}: ${firstLine(err)}`;
       log.error(`hub: ${lastError}`);
       return fallback;
@@ -713,7 +706,6 @@ export function createHubPublisher(options: PublisherOptions): HubPublisher {
           lastPollAt = at;
           polling = pollOnce()
             .catch((err: unknown) => {
-              // strict: a poll fault is logged and the next poll tries again
               log.error(`hub: instruction poll failed: ${firstLine(err)}`);
               return { read: 0, closed: 0, reason: firstLine(err) };
             })
@@ -727,7 +719,6 @@ export function createHubPublisher(options: PublisherOptions): HubPublisher {
         kick();
         while (sending !== undefined) await sending;
       } catch (err) {
-        // strict: a flush fault is logged; the caller is never thrown at
         log.error(`hub: flush failed: ${firstLine(err)}`);
       }
     },
@@ -736,8 +727,8 @@ export function createHubPublisher(options: PublisherOptions): HubPublisher {
         if (polling !== undefined) return await polling;
         return await pollOnce();
       } catch (err) {
-        // strict: a poll fault is a reason, never an exception into the keeper
-        return { read: 0, closed: 0, reason: firstLine(err) };
+        const failure = { error: firstLine(err) };
+        return { read: 0, closed: 0, reason: failure.error };
       }
     },
     settle: async (maxMs = 2 * config.timeoutMs) => {
@@ -750,7 +741,6 @@ export function createHubPublisher(options: PublisherOptions): HubPublisher {
         kick();
         while (sending !== undefined) await sending;
       })().catch((err: unknown) => {
-        // strict: settling is best effort on the way down; the fault is logged
         log.error(`hub: settle failed: ${firstLine(err)}`);
       });
       try {

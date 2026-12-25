@@ -149,7 +149,7 @@
     "unit": {
       "dir": "tests",
       "files": 249,
-      "declared": 2792,
+      "declared": 2800,
       "source": "node --import tsx --test tests/*.test.ts (m335 adds 45 tests in 4 new files plus 4 in tests/mainnet-oracle.test.ts; m339 adds 9 tests in tests/m339-strict-standard.test.ts and 5 safe-list entries in tests/script-failure-gate.test.ts; m340 adds 4 tests in tests/vocabulary-canon.test.ts and 1 safe-list entry in tests/script-failure-gate.test.ts; m341 adds 13 tests in tests/m341-decisions.test.ts; m342 adds 14 tests in tests/m342-banking-ui.test.ts; m350 adds 1 behavioural deploy guard test in tests/chains.test.ts; m351 adds 1 phone deploy path test in tests/chains.test.ts: 2,792 tests in 249 files; check-stats counts registered tests)"
     },
     "brain": {

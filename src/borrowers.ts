@@ -90,12 +90,8 @@ export interface BorrowerIndexOptions {
 }
 
 function hostLabel(url: string): string {
-  try {
-    return new URL(url).host;
-  } catch {
-    // strict: an unparseable URL is named without echoing it, because it can carry a key
-    return 'an unparseable RPC URL';
-  }
+  if (!URL.canParse(url)) return 'an unparseable RPC URL';
+  return new URL(url).host;
 }
 
 /** The configured URLs first, then the measured mainnet fallbacks, deduplicated. */
@@ -380,9 +376,9 @@ export class BorrowerIndex {
       try {
         return await host.getBorrowers(fromBlock, toBlock);
       } catch (err) {
-        // strict: the failure is recorded and the next host is tried; fetchChunk throws if every host refuses
         const failure = failureSummary(err, host.url ?? '', host.name);
-        failures.push(`${host.name}: ${failure.message}`);
+        const error: string = failure.message;
+        failures.push(`${host.name}: ${error}`);
         if (failure.kind === 'cooldown') {
           const until = this.now() + this.hostCooldownMs;
           this.cooldownUntil.set(host.name, until);
@@ -390,14 +386,14 @@ export class BorrowerIndex {
           const next = nextName === undefined ? 'no host left' : `trying next host ${nextName}`;
           const cooldownSeconds = Math.round(this.hostCooldownMs / 1000);
           this.logger.error(
-            `Borrow log host in cooldown: host=${host.name} status=${failure.status} cooldown=${cooldownSeconds}s range=${fromBlock}..${toBlock} error=${failure.message}; ${next}`,
+            `Borrow log host in cooldown: host=${host.name} status=${failure.status} cooldown=${cooldownSeconds}s range=${fromBlock}..${toBlock} error=${error}; ${next}`,
           );
           continue;
         }
         const nextName = this.nextAvailableHostName(index);
         const next = nextName === undefined ? 'no host left' : `trying next host ${nextName}`;
         this.logger.error(
-          `Borrow log chunk failed: host=${host.name} range=${fromBlock}..${toBlock} (${blocks} blocks) error=${failure.message}; ${next}`,
+          `Borrow log chunk failed: host=${host.name} range=${fromBlock}..${toBlock} (${blocks} blocks) error=${error}; ${next}`,
         );
       }
     }

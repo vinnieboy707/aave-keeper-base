@@ -25,7 +25,7 @@
  *     the contract, so a stale OPERATOR_ADDRESS cannot make the keeper pay gas
  *     for a transaction that always reverts.
  */
-import { getAddress, parseAbi, zeroAddress, type Address, type Chain, type Hex, type PublicClient } from 'viem';
+import { getAddress, isAddress, parseAbi, zeroAddress, type Address, type Chain, type Hex, type PublicClient } from 'viem';
 import { arbitrum, base, mainnet } from 'viem/chains';
 import { erc20Abi, flashLiquidatorAbi, poolAbi } from './abi.js';
 
@@ -327,14 +327,12 @@ export function chainEntry(chainId: number): ChainEntry {
 export function checksumRefusal(entry: ChainEntry): string | undefined {
   for (const field of ADDRESS_FIELDS) {
     const value = entry[field];
-    try {
-      const checksummed = getAddress(value);
-      if (checksummed !== value) {
-        return `${entry.name}: ${field} ${value} is not EIP-55 checksummed; use ${checksummed}`;
-      }
-    } catch {
-      // strict: an invalid address is reported as a refusal, never ignored
+    if (!isAddress(value, { strict: false })) {
       return `${entry.name}: ${field} ${value} is not a valid address`;
+    }
+    const checksummed = getAddress(value);
+    if (checksummed !== value) {
+      return `${entry.name}: ${field} ${value} is not EIP-55 checksummed; use ${checksummed}`;
     }
   }
   return undefined;

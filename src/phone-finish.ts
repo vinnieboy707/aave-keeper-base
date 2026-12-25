@@ -134,13 +134,9 @@ function isValidWebhookUrl(raw: string): boolean {
   const value = raw.trim();
   if (value === '' || /\s/.test(value)) return false;
   if (!/^https?:\/\//i.test(value)) return false;
-  try {
-    const parsed = new URL(value);
-    return (parsed.protocol === 'https:' || parsed.protocol === 'http:') && parsed.hostname !== '';
-  } catch {
-    // strict: a malformed URL is reported as not valid by the caller and replaced with a prompt
-    return false;
-  }
+  if (!URL.canParse(value)) return false;
+  const parsed = new URL(value);
+  return (parsed.protocol === 'https:' || parsed.protocol === 'http:') && parsed.hostname !== '';
 }
 
 /**
@@ -554,14 +550,19 @@ export async function runFinishMainnet(deps: FinishDeps): Promise<number> {
         logLine('finish: saved operator key is missing; replacing it with a prompt.');
       } else {
         let parsedSaved: Hex | undefined;
+        let savedKeyError: { error: string } | undefined;
         try {
           parsedSaved = deps.parsePrivateKey(savedOperator, 'PRIVATE_KEY');
-        } catch {
-          // strict: an invalid saved key is reported as not valid and replaced with a prompt
+        } catch (err) {
+          savedKeyError = {
+            error: err instanceof Error ? err.message.split('\n')[0] ?? String(err) : String(err),
+          };
           parsedSaved = undefined;
         }
         if (parsedSaved === undefined) {
-          logLine('finish: saved operator key is not valid: it is not a private key; replacing it with a prompt.');
+          logLine(
+            `finish: saved operator key is not valid${savedKeyError === undefined ? '' : ` (${savedKeyError.error})`}: it is not a private key; replacing it with a prompt.`,
+          );
         } else {
           secrets.push(parsedSaved);
           const savedAddress = deps.addressOf(parsedSaved);

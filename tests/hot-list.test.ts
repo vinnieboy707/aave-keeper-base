@@ -39,8 +39,9 @@ function multicallAnswer(healthFactors: readonly bigint[]): Hex {
 
 /** Drives the runner's per-head handler, which is what the socket calls. */
 async function driveHead(runner: TriggerRunner, block: number): Promise<void> {
-  const internal = runner as unknown as { onHead: (head: { number: string }) => Promise<void> };
-  await internal.onHead({ number: `0x${block.toString(16)}` });
+  const onHead: unknown = Reflect.get(runner, 'onHead');
+  assert.equal(typeof onHead, 'function', 'the runner handles a head through onHead');
+  await Reflect.apply(onHead as (...args: unknown[]) => Promise<void>, runner, [{ number: `0x${block.toString(16)}` }]);
 }
 
 function runnerFor(input: {
@@ -338,8 +339,9 @@ describe('an account a rival took in that block is not retried', () => {
   it('does not read an account a rival took at that block', async () => {
     const hot = new HotList();
     const runner = runnerFor({ hot, users: [USER], call: async () => multicallAnswer([0n]) });
-    const internal = runner as unknown as { taken: Map<string, number> };
-    internal.taken.set(USER.toLowerCase(), 500);
+    const taken: unknown = Reflect.get(runner, 'taken');
+    assert.ok(taken instanceof Map, 'the runner keeps a taken map');
+    taken.set(USER.toLowerCase(), 500);
     await driveHead(runner, 500);
     assert.equal(hot.size, 0, 'the read never asked about a taken account');
     assert.equal(runner.reports.at(-1)?.accounts, 0);
@@ -422,7 +424,7 @@ describe('the trigger sources contain no send', () => {
   it('exposes no send method on the runner', () => {
     const runner = runnerFor({ hot: new HotList(), users: [USER], call: async () => multicallAnswer([0n]) });
     for (const method of ['send', 'sign', 'liquidate']) {
-      assert.equal(typeof (runner as unknown as Record<string, unknown>)[method], 'undefined');
+      assert.equal(typeof Reflect.get(runner, method), 'undefined');
     }
   });
 });

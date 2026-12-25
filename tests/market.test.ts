@@ -32,6 +32,7 @@ import {
 import { BALANCER_V2_VAULT, liveLoanSources } from '../src/loan-source.js';
 import type { KeeperClient } from '../src/chain.js';
 import type { Config } from '../src/config.js';
+import { realClient, testConfig, withOverrides } from './helpers/chain-double.js';
 
 const USER = '0x00000000000000000000000000000000000000aa' as Address;
 const POOL = '0x00000000000000000000000000000000000000bb' as Address;
@@ -286,12 +287,22 @@ function fake(script: Script) {
       return script.gasPriceWei ?? 10_000_000n;
     },
   };
-  return { client: client as unknown as KeeperClient, calls };
+  return {
+    client: withOverrides(realClient(), {
+      call: client.call,
+      readContract: client.readContract,
+      getGasPrice: client.getGasPrice,
+    }),
+    calls,
+  };
 }
 
 const SWAP_FACTORY = '0x00000000000000000000000000000000000000f1' as Address;
 
-const cfg = {
+const cfg = testConfig({
+  chainId: 1,
+  autoMaxTradeUsd: 10_000_000,
+  depthShareBps: 5_000,
   poolAddress: POOL,
   dataProvider: DATA_PROVIDER,
   oracle: ORACLE,
@@ -300,7 +311,7 @@ const cfg = {
   gasLimit: 1_000_000n,
   slippageBps: 30,
   closeFactorBps: 5_000n,
-} as unknown as Config;
+});
 
 /**
  * The measured ticket table plus the made-up reserves these tests use. Without

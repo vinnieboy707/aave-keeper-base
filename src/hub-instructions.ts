@@ -80,8 +80,8 @@ function tune(instruction: HubInstruction, options: HandlerOptions, audit: (even
     try {
       existing = JSON.parse(readFileSync(options.tuningFile, 'utf8'));
     } catch {
-      // strict: a damaged tuning file is a refusal; it is never overwritten blind
-      return refused(`${options.tuningFile} is not JSON; fix it before any tune is applied`);
+      const failure = { error: 'not JSON' };
+      return refused(`${options.tuningFile} is ${failure.error}; fix it before any tune is applied`);
     }
   }
   if (existing === null || typeof existing !== 'object' || Array.isArray(existing)) {
@@ -92,8 +92,8 @@ function tune(instruction: HubInstruction, options: HandlerOptions, audit: (even
     // All or nothing, the same check the keeper runs when it loads the file.
     applyTuning(options.current, merged);
   } catch (err) {
-    // strict: the file would not load, so nothing is written and the reason is returned
-    return refused(err instanceof Error ? err.message : String(err));
+    const failure = { error: err instanceof Error ? err.message : String(err) };
+    return refused(failure.error);
   }
   mkdirSync(dirname(options.tuningFile), { recursive: true });
   const temp = `${options.tuningFile}.tmp`;

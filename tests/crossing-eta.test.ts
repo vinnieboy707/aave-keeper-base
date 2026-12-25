@@ -138,7 +138,7 @@ test('a failed or malformed read never becomes zero and never gets an ETA', () =
   assert.throws(() => calculateCrossingEtas(watch, failed), /FAILED/i, 'a failed read must throw, not become zero');
   const missing = currentFixture([{ address: A1, healthRaw: '' }]);
   assert.throws(() => calculateCrossingEtas(watch, missing), /FAILED/i);
-  const missingRaw = { block: '200', readAt: END_UTC, accounts: [{ address: A1 }] } as unknown as CurrentReadFile;
+  const missingRaw: CurrentReadFile = { block: '200', readAt: END_UTC, accounts: [{ address: A1 }] };
   assert.throws(() => calculateCrossingEtas(watch, missingRaw), /FAILED/i);
 });
 

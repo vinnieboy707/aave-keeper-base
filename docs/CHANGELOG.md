@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-24 - Test doubles, reviewed degradations and fatal handler proofs (m355, spec version 38)
+
+spec-version: 38
+spec-sha256: 16029b7ffc28b1d08181e6cf63508f1c29e105a85de94eb90ca35bb3f4c71d2c
+
+- **What changed.** [docs/audit/m355-test-doubles-2026-12-24.md](audit/m355-test-doubles-2026-12-24.md) resolves the 37 counted test doubles to 0 by moving every test to the typed real-client seam in `tests/helpers/chain-double.ts` (real `createClient`/`createWallet` plus a Proxy typed with the real viem type, no `as unknown as`, no weakened assertion). The 282 counted reviewed degradations become 97: 185 markers are removed after the handler records the failure, returns a named refusal or uses a URL.canParse/isAddress guard, and 97 stay with written reasons. [docs/STRICT.md](STRICT.md) records the new gate rules; `strictness.json` pins `testDoubles: 0` and `reviewedDegradations: 97`; `data/stats.json` and `criticality.json` declare 2,800 unit tests in 249 files.
+- **Strict gate and fatal proofs.** `scripts/strict-check.mjs` now counts a `// strict:` marker only when it excuses an unrecorded handler or promise call, rejects a redundant marker on a recording handler, requires the marker line count to equal the counted degradations, recognizes explicit failure channels (failure-list pushes, named failure-state fields, counters, `noteFailure(`, `lost(`, `reason:`/`refusal:`), and fails when `src/fatal.ts` drops either listener, `sink.audit(`, `sink.halt(`, `sink.alert(`, `sink.exit(1)`, or calls `sink.exit(0)`. `tests/fatal.test.ts` adds real child-process unhandled-rejection and uncaught-exception runs that must exit 1 and write the audit row, halt and log; `tests/strict-check.test.ts` adds fixture proofs for the new gate rules. Red then green proofs for every changed guard are in [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) rows 301-306 and the audit page; none of this deploys or sends anything.
+
 ## 2026-12-24 - Phone one-line Base deploy command, stage proof and dollar guard (m351, spec version 38)
 
 spec-version: 38

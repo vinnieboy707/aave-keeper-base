@@ -178,10 +178,12 @@ async function main(): Promise<void> {
   console.log(`\nplan         : send one transaction to ${checkedContract} calling setMinProfitBps(${TARGET_MIN_PROFIT_BPS}) from ${account.address}`);
 
   const ceilingUsd = ownerGasCeilingUsd();
-  // strict: an unread ETH price is refused below, never priced at zero
   const ethUsdRaw = await client
     .readContract({ address: entry.oracle, abi: oracleAbi, functionName: 'getAssetPrice', args: [entry.weth] })
-    .catch(() => undefined); // strict: an unread ETH price is refused below, never priced at zero
+    .catch(() => {
+      // strict: an unread ETH price stays undefined and ownerSpendRefusal refuses the send
+      return undefined;
+    });
   const ethUsd = ethUsdRaw === undefined ? undefined : Number(ethUsdRaw) / 1e8;
   console.log('spend cap    :', `$${ceilingUsd.toFixed(2)} USD (OWNER_GAS_CEILING_USD)`);
   const ceilingRefusal = ownerSpendRefusal({ costEth: Number(cost) / 1e18, ethUsd, ceilingUsd });

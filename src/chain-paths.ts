@@ -52,7 +52,6 @@ export async function readTokenSymbol(input: {
     try {
       raw = await input.bytes32();
     } catch {
-      // strict: the original string-form failure is the one reported
       throw stringError;
     }
     const decoded = decodeBytes32Symbol(raw);
@@ -253,7 +252,6 @@ export async function readChainPaths(input: {
   );
   for (const read of reserveReads) {
     if (read.failed !== undefined) {
-      // strict: the reason is recorded in readFailures and refuses the start.
       readFailures.push({
         symbol: read.address,
         reason: `could not read the token: ${String(read.failed.reason).slice(0, 160)}`,

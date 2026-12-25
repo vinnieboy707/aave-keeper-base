@@ -188,7 +188,6 @@ export class LiveWatch {
     try {
       socket = this.connect(this.url);
     } catch (err) {
-      // strict: the failure is reported through the watch log, which schedules the retry
       this.lost(`the socket could not open: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
       return;
     }
@@ -207,8 +206,8 @@ export class LiveWatch {
     let parsed: unknown;
     try {
       parsed = JSON.parse(data);
+      // strict: a frame that is not JSON is not a head; the socket stays alive
     } catch {
-      // strict: a frame that is not JSON is not a head, and the socket is still alive
       return;
     }
     if (typeof parsed !== 'object' || parsed === null) return;
@@ -250,7 +249,6 @@ export class LiveWatch {
         this.onHit?.(hit);
       })
       .catch((err: unknown) => {
-        // strict: the failure is logged here; the schedule must survive a bad pass
         this.log(
           `watch: the ${transport} pass failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`,
         );
@@ -260,3 +258,4 @@ export class LiveWatch {
       });
   }
 }
+

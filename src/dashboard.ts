@@ -510,7 +510,6 @@ const SCRIPT = `
       setText('updated','Updated just now');
       announce('Dashboard updated. '+visibleRows.length+' activity items available.');
     }).catch(function(err){
-      // strict: a failed refresh is shown in the banner and announced; old data stays visible.
       var msg=err&&err.message?err.message:'unknown error';
       showBanner('Could not refresh: '+msg);
       setText('updated','Refresh failed');

@@ -97,16 +97,14 @@ async function main(): Promise<void> {
     let symbol = address.slice(0, 8);
     try {
       symbol = (await client.readContract({ address, abi: ERC20, functionName: 'symbol' })) as string;
-    // strict: sweep by address rather than skip the balance
     } catch {
-      /* a reserve without a symbol string still gets swept, labelled by address */
+      // strict: a reserve without a symbol string is still swept, labelled by its address
     }
     let decimals = 18;
     try {
       decimals = Number(await client.readContract({ address, abi: ERC20, functionName: 'decimals' }));
-    // strict: default to 18 decimals rather than skip the balance
     } catch {
-      /* default to 18 rather than skip the balance */
+      // strict: decimals default to 18 so the balance is still swept rather than skipped
     }
     tokens.push({ address, symbol, decimals, amount });
   }
@@ -143,10 +141,12 @@ async function main(): Promise<void> {
   const refusal = sweepGasRefusal({ ethBalanceWei, keepWei, gasCostWei });
   if (refusal !== undefined) throw new Error(refusal);
   const ceilingUsd = ownerGasCeilingUsd();
-  // strict: an unread ETH price is refused below, never priced at zero
   const ethUsdRaw = await client
     .readContract({ address: entry.oracle, abi: oracleAbi, functionName: 'getAssetPrice', args: [entry.weth] })
-    .catch(() => undefined); // strict: an unread ETH price is refused below, never priced at zero
+    .catch(() => {
+      // strict: an unread ETH price stays undefined and ownerSpendRefusal refuses the send
+      return undefined;
+    });
   const ethUsd = ethUsdRaw === undefined ? undefined : Number(ethUsdRaw) / 1e8;
   const ceilingRefusal = ownerSpendRefusal({ costEth: Number(gasCostWei) / 1e18, ethUsd, ceilingUsd });
   if (ceilingRefusal !== undefined) throw new Error(ceilingRefusal);

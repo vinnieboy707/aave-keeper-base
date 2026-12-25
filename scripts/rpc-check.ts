@@ -94,8 +94,7 @@ async function probe(target: Target): Promise<Row> {
           try {
             return Number(BigInt(chainIdAnswer.result));
           } catch {
-            // strict: an unparseable chain id is a wrong answer, and the row below
-            // prints it as "wrong chain id", never as a pass
+            // strict: an unparseable chain id prints as a wrong chain id, never a pass
             return null;
           }
         })()

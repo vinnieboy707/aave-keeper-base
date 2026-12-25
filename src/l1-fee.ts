@@ -122,14 +122,13 @@ export async function readL1FeeUsd(
     }
     return { source: 'measured', wei, usd };
   } catch (err) {
-    // strict: the fallback reason is returned with the reading, so the caller reports it
-    const reason = err instanceof Error ? err.message.split('\n')[0] ?? err.name : String(err);
+    const error: string = err instanceof Error ? (err.message.split('\n')[0] ?? err.name) : String(err);
     // The reason travels with the reading so the send path can say it once with
     // the numbers it charged; this module keeps no log state of its own.
     const fallbackWei =
       ethUsd > 0 && Number.isFinite(ethUsd)
         ? BigInt(Math.round((usableFallback / ethUsd) * 1e18))
         : 0n;
-    return { source: 'fallback', wei: fallbackWei, usd: usableFallback, reason };
+    return { source: 'fallback', wei: fallbackWei, usd: usableFallback, reason: error };
   }
 }

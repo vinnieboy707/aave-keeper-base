@@ -168,11 +168,15 @@ export function createEthUsdPrice(config: PriceUsdConfig, deps: PriceUsdDeps = {
     response: Response,
     label: string,
   ): Promise<{ ok: true; body: unknown } | { ok: false; code: EthPriceCode; detail: string }> {
-    const text = await response.text().catch(() => ''); // strict: an unreadable body becomes an empty string and fails JSON parsing into a named bad_body refusal
+    let text: string;
+    try {
+      text = await response.text();
+    } catch {
+      return { ok: false, code: 'bad_body', detail: `${label}: the body could not be read` };
+    }
     try {
       return { ok: true, body: JSON.parse(text) as unknown };
     } catch {
-      // strict: an unparseable body is a named failure, reported by the caller
       return { ok: false, code: 'bad_body', detail: `${label}: the body was not JSON` };
     }
   }
@@ -200,8 +204,12 @@ export function createEthUsdPrice(config: PriceUsdConfig, deps: PriceUsdDeps = {
     if (!response.ok) {
       // The body is read for the log but never trusted as a price; it is scrubbed
       // because a provider can echo the key back in an error message.
-      // strict: an unreadable error body is left out of the HTTP refusal detail, never treated as a price
-      const body = scrub(await response.text().catch(() => ''));
+      let body = '';
+      try {
+        body = scrub(await response.text());
+      // strict: the error body is diagnostic only; the HTTP status refusal below is the recorded failure
+      } catch {
+      }
       return {
         ok: false,
         code: 'http_status',

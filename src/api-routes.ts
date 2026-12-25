@@ -397,7 +397,6 @@ async function requestJson(
   try {
     text = await response.text();
   } catch {
-    // strict: an unreadable body is a named FAILED reason, never a price or a zero
     return { ok: false, reason: `${label}: HTTP ${response.status}; the body could not be read` };
   }
   const clean = scrubKeyValues(text, env).split('\n')[0]?.slice(0, 200) ?? '';
@@ -410,7 +409,6 @@ async function requestJson(
   try {
     return { ok: true, body: JSON.parse(text) as unknown };
   } catch {
-    // strict: an unparseable body is a named FAILED reason, never a price or a zero
     return {
       ok: false,
       reason: `${label}: the body was not JSON (HTTP ${response.status}): ${clean.slice(0, 120)}`,
@@ -572,7 +570,6 @@ async function probeWorking(
   const now = deps.now ?? (() => new Date());
   const name = def.envName;
   if (name === null) {
-    // strict: a working definition always has an env name; without one it is FAILED, never READY
     return rowFromDefinition(def, 'FAILED', 'no exact env name is registered for this API', now(), 'config check');
   }
   const key = readApiKey(env, name);
@@ -590,7 +587,6 @@ async function probeWorking(
   else if (def.id === 'cryptocompare') outcome = await probeCryptoCompare(key, env, deps);
   else if (def.id === 'openrouter') outcome = await probeOpenRouter(key, env, deps);
   else {
-    // strict: an unknown working id fails closed as a named check failure
     outcome = { ok: false, detail: `no probe is wired for API ${String(def.id)}` };
   }
   const stamp = now();

@@ -487,7 +487,6 @@ function socketFor(url: string): TriggerSocket {
         handler(typeof data === 'string' ? data : '');
       }),
     onClose: (handler) => socket.addEventListener('close', () => handler()),
-    // strict: the close handler reports the failure; a browser-style error event carries no message
     onError: (handler) => socket.addEventListener('error', () => handler('the socket reported an error')),
     isOpen: () => socket.readyState === WebSocket.OPEN,
     send: (data) => {

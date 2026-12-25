@@ -88,7 +88,6 @@ async function rpc<T>(label: string, call: () => Promise<T>, attempts = 4): Prom
     try {
       return await call();
     } catch (err) {
-      // strict: the error is kept in lastError and thrown after the attempts
       lastError = err;
       await new Promise((resolve) => setTimeout(resolve, 250 * 2 ** attempt));
     }
@@ -158,7 +157,10 @@ async function tokensFromUniverse(universe: FlashUniverse): Promise<Map<string, 
   await mapLimit([...seen.values()], WORKERS, async (token) => {
     const raw = await rpc(`oracle ${token.symbol}`, () =>
       client.readContract({ address: AAVE_ORACLE, abi: oracle, functionName: 'getAssetPrice', args: [token.address] }),
-    ).catch(() => 0n); // strict: an unreadable oracle price excludes the asset rather than valuing it at zero
+    ).catch((err: unknown) => {
+      console.warn(`pool-scan: oracle read failed for ${token.symbol}: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+      return 0n;
+    });
     const priceUsd = Number(raw) / 1e8;
     if (priceUsd > 0) out.set(token.address.toLowerCase(), { ...token, priceUsd });
     return undefined;
@@ -168,8 +170,14 @@ async function tokensFromUniverse(universe: FlashUniverse): Promise<Map<string, 
 
 async function depthUsd(pool: Address, token0: TokenInfo, token1: TokenInfo): Promise<number> {
   const [b0, b1] = await Promise.all([
-    rpc('balance0', () => client.readContract({ address: token0.address, abi: erc20, functionName: 'balanceOf', args: [pool] })).catch(() => 0n), // strict: an unreadable balance is absent from the depth, not a zero valuation
-    rpc('balance1', () => client.readContract({ address: token1.address, abi: erc20, functionName: 'balanceOf', args: [pool] })).catch(() => 0n), // strict: an unreadable balance is absent from the depth, not a zero valuation
+    rpc('balance0', () => client.readContract({ address: token0.address, abi: erc20, functionName: 'balanceOf', args: [pool] })).catch((err: unknown) => {
+      console.warn(`pool-scan: balance0 read failed for ${token0.symbol} in pool ${pool}: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+      return 0n;
+    }),
+    rpc('balance1', () => client.readContract({ address: token1.address, abi: erc20, functionName: 'balanceOf', args: [pool] })).catch((err: unknown) => {
+      console.warn(`pool-scan: balance1 read failed for ${token1.symbol} in pool ${pool}: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+      return 0n;
+    }),
   ]);
   return (Number(b0) / 10 ** token0.decimals) * token0.priceUsd + (Number(b1) / 10 ** token1.decimals) * token1.priceUsd;
 }
@@ -212,7 +220,6 @@ async function scanWindow(
     const logs = await rpc(`getLogs ${pool} ${window.fromBlock}-${window.toBlock}`, () =>
       client.getLogs({ address: pool, event: swapEvent, fromBlock: window.fromBlock, toBlock: window.toBlock, strict: false }),
     ).catch(() => {
-      // strict: a failed getLogs window is counted in failed and reported in the scan summary
       failed.count += 1;
       return [];
     });
@@ -306,9 +313,15 @@ async function main(): Promise<void> {
     const pool = await rpc(`getPool ${candidate.a.symbol}/${candidate.b.symbol}`, () =>
       client
         .readContract({ address: UNISWAP_V3_FACTORY, abi: v3Factory, functionName: 'getPool', args: [candidate.a.address, candidate.b.address, candidate.fee] })
-        .catch(() => zeroAddress), // strict: a reverted getPool means no pool at this fee tier
-    ).catch(() => zeroAddress); // strict: a reverted getPool means no pool at this fee tier
-    if (pool !== zeroAddress) pairs.push({ ...candidate, pool });
+        .catch(() => {
+          // strict: a reverted getPool means no pool at this fee tier, so the pair is skipped
+          return zeroAddress;
+        }),
+    ).catch((err: unknown) => {
+      console.warn(`pool-scan: getPool read failed for ${candidate.a.symbol}/${candidate.b.symbol} ${candidate.fee}: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+      return undefined;
+    });
+    if (pool !== undefined && pool !== zeroAddress) pairs.push({ ...candidate, pool });
     return undefined;
   });
 
@@ -326,7 +339,11 @@ async function main(): Promise<void> {
     if (depth >= MIN_SCAN_DEPTH_USD) {
       const poolToken0 = await rpc(`token0 ${pair.pool}`, () =>
         client.readContract({ address: pair.pool, abi: v3PoolAbi, functionName: 'token0' }),
-      ).catch(() => pair.a.address); // strict: an unreadable token0 falls back to the requested token order
+      ).catch((err: unknown) => {
+        console.warn(`pool-scan: token0 read failed for pool ${pair.pool}: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+        return undefined;
+      });
+      if (poolToken0 === undefined) return undefined;
       const inverted = poolToken0.toLowerCase() !== pair.a.address.toLowerCase();
       result = await scanPool(pair.pool, pair.a, pair.b, spans, inverted, windowBlocks, failed);
       swapsByPool.set(pair.pool, result.swaps);
@@ -362,7 +379,10 @@ async function main(): Promise<void> {
     const sample = swaps.slice(-SAMPLE);
     const senders = new Set<string>();
     await mapLimit(sample, WORKERS, async (swap) => {
-      const tx = await rpc(`tx ${swap.hash}`, () => client.getTransaction({ hash: swap.hash })).catch(() => undefined); // strict: one missing transaction drops one trader sample, not the scan
+      const tx = await rpc(`tx ${swap.hash}`, () => client.getTransaction({ hash: swap.hash })).catch((err: unknown) => {
+        console.warn(`pool-scan: transaction read failed for ${swap.hash}: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+        return undefined;
+      });
       if (tx !== undefined) senders.add(tx.from.toLowerCase());
       return undefined;
     });
@@ -547,7 +567,10 @@ function record(
 
 async function resolveWinnerFires(report: SignalReport, winnerSet: Set<string>): Promise<void> {
   await mapLimit(report.routes.slice(0, 200), WORKERS, async (route) => {
-    const tx = await rpc(`tx ${route.hash}`, () => client.getTransaction({ hash: route.hash })).catch(() => undefined); // strict: a missing transaction leaves a route uncounted, which is reported as zero winner fires
+    const tx = await rpc(`tx ${route.hash}`, () => client.getTransaction({ hash: route.hash })).catch((err: unknown) => {
+      console.warn(`pool-scan: transaction read failed for ${route.hash}: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+      return undefined;
+    });
     if (tx !== undefined && winnerSet.has(tx.from.toLowerCase())) report.winners += 1;
     return undefined;
   });
@@ -566,3 +589,4 @@ void main().catch((err: unknown) => {
   console.error(err instanceof Error ? err.message : String(err));
   process.exit(1);
 });
+

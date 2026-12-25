@@ -140,8 +140,10 @@ async function symbolOf(asset: Address): Promise<string> {
   if (hit !== undefined) return hit;
   const symbol = await client
     .readContract({ address: asset, abi: erc20Abi, functionName: 'symbol' })
-    // strict: display label only; pricing uses pool state
-    .catch(() => asset.slice(0, 6));
+    .catch(() => {
+      // strict: a display label only; pricing uses pool state
+      return asset.slice(0, 6);
+    });
   symbolCache.set(asset, symbol);
   return symbol;
 }
@@ -301,8 +303,10 @@ async function quoteDirect(
           args: [tokenIn, tokenOut, fee],
           blockNumber: block,
         })
-        // strict: unknown pool means the sample is skipped and counted
-        .catch(() => undefined);
+        .catch(() => {
+          // strict: an unreadable or absent pool at this fee tier skips that tier; another tier may still price it
+          return undefined;
+        });
       if (pool === undefined || pool === '0x0000000000000000000000000000000000000000') {
         poolCache.set(key, '0x0000000000000000000000000000000000000000');
         continue;
@@ -312,12 +316,18 @@ async function quoteDirect(
     if (pool === '0x0000000000000000000000000000000000000000') continue;
 
     const [slot0, liquidity, token0] = await Promise.all([
-      // strict: unreadable pool state skips the sample, which the summary counts
-      client.readContract({ address: pool, abi: v3PoolAbi, functionName: 'slot0', blockNumber: block }).catch(() => undefined),
-      // strict: unreadable liquidity skips the sample, which the summary counts
-      client.readContract({ address: pool, abi: v3PoolAbi, functionName: 'liquidity', blockNumber: block }).catch(() => 0n),
-      // strict: unreadable token0 skips the sample, which the summary counts
-      client.readContract({ address: pool, abi: v3PoolAbi, functionName: 'token0', blockNumber: block }).catch(() => undefined),
+      client.readContract({ address: pool, abi: v3PoolAbi, functionName: 'slot0', blockNumber: block }).catch(() => {
+        // strict: unreadable pool state skips this sample; the sample summary counts the skip
+        return undefined;
+      }),
+      client.readContract({ address: pool, abi: v3PoolAbi, functionName: 'liquidity', blockNumber: block }).catch(() => {
+        // strict: unreadable liquidity skips this sample; the sample summary counts the skip
+        return 0n;
+      }),
+      client.readContract({ address: pool, abi: v3PoolAbi, functionName: 'token0', blockNumber: block }).catch(() => {
+        // strict: an unreadable token0 skips this sample; the sample summary counts the skip
+        return undefined;
+      }),
     ]);
     if (slot0 === undefined || token0 === undefined || liquidity === 0n) continue;
 
@@ -376,10 +386,14 @@ async function gasBaseline(
 
   for (const entry of sample) {
     const [receipt, block] = await Promise.all([
-      // strict: receipt unavailable skips the sample, which the summary counts
-      client.getTransactionReceipt({ hash: entry.transactionHash }).catch(() => undefined),
-      // strict: block unavailable skips the sample, which the summary counts
-      client.getBlock({ blockNumber: entry.blockNumber }).catch(() => undefined),
+      client.getTransactionReceipt({ hash: entry.transactionHash }).catch(() => {
+        // strict: a missing receipt is left out of the gas sample; the median uses the remaining sample
+        return undefined;
+      }),
+      client.getBlock({ blockNumber: entry.blockNumber }).catch(() => {
+        // strict: a missing block is left out of the gas sample; the median uses the remaining sample
+        return undefined;
+      }),
     ]);
     if (receipt === undefined) continue;
     gasUsed.push(Number(receipt.gasUsed));
@@ -850,9 +864,8 @@ async function main(): Promise<void> {
     let hf = Number.NaN;
     try {
       hf = await hfAt(user, entry.blockNumber - 1n);
-    // strict: left as NaN: the event itself proves the crossing
     } catch {
-      // Leave NaN: the event itself proves the crossing.
+      // strict: leaves hf NaN because the Liquidated event itself proves the crossing
     }
     return {
       ...economics,

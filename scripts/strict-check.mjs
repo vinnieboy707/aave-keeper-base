@@ -89,8 +89,17 @@ const RECORDED = [
   /\bskipped \+=/,
   /\bfailed \+=/,
   /\bok: false/,
-  /\berror:/,
+  /[{(,]\s*error\s*:/,
   /\bwarn\(/,
+  // Explicit failure channels: a push into a list named for failures, a
+  // named failure-state assignment that a later line prints or throws, a
+  // failure counter, or a helper whose whole job is to log the failure.
+  /\b(?:errors|failures|problems|readFailures|accountFailures|reserveFailures|badLines|skipped|tried|quoteFailures|rpcLog|excluded|chunkFailures|staleTerms|undefinedTerms|state\.failures)\.push\(/,
+  /\b(?:lastError|last|preflightError|configError|deployError|keeperSignerError|readError|sourceError|spawnError|failedRows|failure|failureRefusal|quoteFailures|readFailures)\s*=/,
+  /\b(?:counters\.[A-Za-z]+|failures|readFailures|poolReadFailures|quoteFailures|chunkFailures|priceFailed|reserveFailed|failed\.count)\s*\+=/,
+  /\b(?:noteFailure|lost|fileRefusedAttempt)\(/,
+  // An explicit refusal or reason field returned to the caller is a record.
+  /\b(?:reason|refusal)\s*[:=]/,
   /\/\/\s*strict:/,
 ];
 const STRICT_MARKER = /\/\/\s*strict:/;
@@ -207,9 +216,19 @@ for (const file of checkedFiles) {
   const checkHandler = (start, end) => {
     const handler = source.slice(start, end + 1);
     const marker = attachedStrict(source, sourceFile, start, end, textLines);
-    if (marker) reviewed += 1;
-    if (RECORDED.some((pattern) => pattern.test(handler + (marker ? ' // strict:' : '')))) return;
     const at = `${file}:${lineOf(sourceFile, start)}`;
+    // A handler that records its failure is not a degradation, even when an old
+    // marker sits on it: the marker is a redundant excuse and fails the gate.
+    // The strict marker itself is not evidence of recording.
+    const records = RECORDED.filter((pattern) => pattern.source !== STRICT_MARKER.source);
+    if (records.some((pattern) => pattern.test(handler))) {
+      if (marker) fail(`${at} carries a "// strict:" marker on a handler that already records — remove the marker`);
+      return;
+    }
+    if (marker) {
+      reviewed += 1;
+      return;
+    }
     if (SILENT_FALLBACK.test(handler)) {
       silentFallbacks += 1;
       fail(`${at} catch returns a silent fallback (0, 0n, '', undefined or false) — record it or write "// strict: <reason>"`);
@@ -315,6 +334,19 @@ if (droppedEmitResults !== strictness.droppedEmitResults) {
 if (reviewed !== strictness.reviewedDegradations) {
   fail(`reviewedDegradations is ${strictness.reviewedDegradations}, found ${reviewed}`);
 }
+// Every marker must be counted, and every counted degradation is a marker on a
+// handler or promise call that does not record its own failure. A stray marker
+// (on a recorded handler, a plain statement or a comment) fails the gate.
+let markerLines = 0;
+for (const file of checkedFiles) {
+  if (file === join('scripts', 'strict-check.mjs')) continue;
+  lines(file).forEach((line) => {
+    if (STRICT_MARKER.test(line)) markerLines += 1;
+  });
+}
+if (markerLines !== reviewed) {
+  fail(`reviewedDegradations markers found ${markerLines}, counted ${reviewed} — every "// strict:" marker must sit on one counted degradation`);
+}
 
 // 3. No suppression comments ------------------------------------------------------
 // Assembled from fragments for the same reason as the patterns above.
@@ -415,10 +447,13 @@ if (strictness.requireFatalHandlers) {
     fail('src/index.ts never installs the fatal handlers — an uncaught crash would stop silently');
   }
   const fatal = read('src/fatal.ts');
+  if (!fatal.includes("'uncaughtException'")) fail('src/fatal.ts does not listen for uncaughtException');
+  if (!fatal.includes("'unhandledRejection'")) fail('src/fatal.ts does not listen for unhandledRejection');
   if (strictness.requireAuditOnFatal && !fatal.includes('sink.audit(')) fail('src/fatal.ts does not audit a fatal error');
   if (strictness.requireHaltOnFatal && !fatal.includes('sink.halt(')) fail('src/fatal.ts does not persist a halt');
   if (strictness.requireAlertOnFatal && !fatal.includes('sink.alert(')) fail('src/fatal.ts does not alert');
   if (!fatal.includes('sink.exit(1)')) fail('src/fatal.ts does not exit non-zero');
+  if (/sink\.exit\(0\)/.test(fatal)) fail('src/fatal.ts exits 0 on a fatal error — that hides the crash');
 
   const declared = /DEFAULT_ALERT_TIMEOUT_MS\s*=\s*(\d+)/.exec(fatal)?.[1];
   if (declared === undefined) fail('src/fatal.ts has no DEFAULT_ALERT_TIMEOUT_MS constant to compare with policy');

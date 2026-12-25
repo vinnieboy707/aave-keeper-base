@@ -37,7 +37,7 @@ export function isProcessAlive(pid: number): boolean {
   try {
     process.kill(pid, 0);
     return true;
-  // strict: ESRCH is the answer ("no such process"); EPERM means it exists but belongs to another user
+  // strict: ESRCH means no such process and EPERM means a live process owned by another user; the predicate result is the answer
   } catch (err) {
     return (err as NodeJS.ErrnoException).code === 'EPERM';
   }
@@ -48,7 +48,7 @@ function readPid(file: string): number | undefined {
     const raw = readFileSync(file, 'utf8').trim();
     const pid = Number(raw.split(/\s+/)[0]);
     return Number.isInteger(pid) && pid > 0 ? pid : undefined;
-  // strict: an unreadable lock is treated as stale; the caller takes it over and says so
+  // strict: a missing or unreadable lock file is treated as stale; the caller takes it over and reports the takeover
   } catch {
     return undefined;
   }
@@ -106,7 +106,7 @@ export function releaseLock(handle: LockHandle): void {
   if (readPid(handle.file) !== handle.pid) return;
   try {
     unlinkSync(handle.file);
-  // strict: a lock that is already gone is released; nothing else is left to do
+  // strict: a lock already removed by another process is released; nothing else is left to do
   } catch {
     /* already removed */
   }

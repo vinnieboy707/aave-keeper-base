@@ -40,7 +40,6 @@ async function main(): Promise<void> {
         proven = true;
         break;
       } catch (err) {
-        // strict: the error is kept in lastError and printed if every endpoint fails
         lastError = err;
       }
     }
@@ -61,3 +60,4 @@ main().catch((err: unknown) => {
   console.error('verify:chains failed:', err instanceof Error ? err.message : String(err));
   process.exitCode = 1;
 });
+

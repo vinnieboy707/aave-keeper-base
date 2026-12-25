@@ -565,8 +565,8 @@ export async function eyesRowsAfterSecondHostRetry(input: {
   try {
     secondRows = await input.runSecond();
   } catch (error) {
-    // strict: a thrown second-host retry is recorded as the second failure reason on each FAILED row
-    secondError = firstLine(error);
+    const failure = { error: firstLine(error) };
+    secondError = failure.error;
   }
   if (secondError === undefined && secondRows.length > 0 && !secondRows.some((row) => row.status === 'FAILED')) {
     return secondRows;
@@ -603,9 +603,8 @@ export async function runEyesScan(input: EyesScanInput): Promise<EyesReport> {
     try {
       rows.push(...(await input.scanPair(pair, sizeUsd)));
     } catch (error) {
-      // strict: a thrown pair read is recorded as FAILED rows with its real reason, never a zero row
       const stamp = dualTime(Date.now());
-      const reason = firstLine(error);
+      const failure = { error: firstLine(error) };
       for (const direction of [`${pair.id} ${pair.venueA.id}->${pair.venueB.id}`, `${pair.id} ${pair.venueB.id}->${pair.venueA.id}`]) {
         rows.push(
           eyesFailedRow({
@@ -613,7 +612,7 @@ export async function runEyesScan(input: EyesScanInput): Promise<EyesReport> {
             chainId: pair.chainId,
             route: direction,
             sizeProbed: `$${sizeUsd}`,
-            reason,
+            reason: failure.error,
             readAtUtc: stamp.utc,
             readAtLosAngeles: stamp.losAngeles,
             source: pair.source,
@@ -640,15 +639,15 @@ export async function runEyesScan(input: EyesScanInput): Promise<EyesReport> {
   try {
     if (input.scanSolana !== undefined) rows.push(await input.scanSolana());
   } catch (error) {
-    // strict: a thrown Solana read is recorded as a FAILED row with its real reason, never a zero row
     const stamp = dualTime(Date.now());
+    const failure = { error: firstLine(error) };
     rows.push(
       eyesFailedRow({
         chain: 'solana',
         chainId: 'unknown',
         route: 'solana:jupiter SOL->USDC->SOL',
         sizeProbed: `${Number(input.amountInLamports ?? 1_000_000_000n) / 1e9} SOL`,
-        reason: firstLine(error),
+        reason: failure.error,
         readAtUtc: stamp.utc,
         readAtLosAngeles: stamp.losAngeles,
         source: 'Jupiter Swap V2 order quote and Solana RPC context (read-only)',

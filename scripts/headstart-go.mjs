@@ -30,8 +30,8 @@ function alive(pid) {
   try {
     process.kill(pid, 0);
     return true;
+  // strict: a signal-0 failure means the lock holder is gone; main then starts a fresh chunk for that lock
   } catch {
-    // strict: a dead pid is the answer to the liveness question, not an error.
     return false;
   }
 }
@@ -40,9 +40,8 @@ function readState() {
   if (!existsSync(STATE)) return undefined;
   try {
     return JSON.parse(readFileSync(STATE, 'utf8'));
-  } catch {
-    // strict: an unreadable checkpoint is treated as absent; the runner itself
-    // reports the corruption on its next start and begins a clean measurement.
+  } catch (err) {
+    console.error(`[headstart:go] state file unreadable (${err instanceof Error ? err.message : String(err)}); starting a clean measurement`);
     return undefined;
   }
 }

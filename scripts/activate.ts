@@ -116,7 +116,6 @@ function emitUsage(step: ActivationStep, ok: boolean, ms: number, attempts: numb
     );
     if (!result.ok) console.warn(`telemetry write failed (${result.detail}); the ramp is not affected`);
   } catch (err) {
-    // strict: telemetry must never stop a step; the warning below is the record
     console.warn(`telemetry refused this record: ${err instanceof Error ? err.message : String(err)}`);
   }
 }
@@ -222,7 +221,6 @@ async function notify(note: Notice): Promise<void> {
     await sendAlert(cfg, { level: note.level, message: `${note.title} — ${note.message}`, meta: { kind: note.kind, next: note.next } });
     console.log('notify: delivered');
   } catch (err) {
-    // strict: a delivery failure is reported here and must not abort the ramp
     console.warn(`notify: delivery failed (${err instanceof Error ? err.message : String(err)})`);
   }
 }

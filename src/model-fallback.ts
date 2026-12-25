@@ -387,7 +387,7 @@ function skippedKeylessAttempt(
   });
 }
 
-function failAttempt(
+function fail(
   def: ModelProviderDefinition,
   model: string,
   env: object | null | undefined,
@@ -486,13 +486,12 @@ async function callProvider(
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (error) {
-    // strict: a thrown fetch is a named FAILED attempt with the reason and a loud log line
     const timedOut =
       error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError');
     const said = scrubModelValues(error instanceof Error ? error.message : String(error), env)
       .split('\n')[0]
       ?.slice(0, 200);
-    const attempt = failAttempt(def, model, env, now, logError, {
+    const attempt = fail(def, model, env, now, logError, {
       statusLabel: timedOut ? 'no answer (timeout)' : 'network error',
       detail: timedOut
         ? `no answer within ${timeoutMs} ms`
@@ -504,8 +503,7 @@ async function callProvider(
   try {
     text = await response.text();
   } catch {
-    // strict: an unreadable body is a named FAILED attempt, never an empty success
-    const attempt = failAttempt(def, model, env, now, logError, {
+    const attempt = fail(def, model, env, now, logError, {
       statusLabel: `HTTP ${response.status} (body unreadable)`,
       httpStatus: response.status,
       detail: `HTTP ${response.status}; the body could not be read`,
@@ -516,7 +514,7 @@ async function callProvider(
   if (!response.ok) {
     const retryable = response.status === 429 || response.status >= 500;
     const backoffMs = retryable ? backoffFor(response, baseBackoff, maxBackoff) : null;
-    const attempt = failAttempt(def, model, env, now, logError, {
+    const attempt = fail(def, model, env, now, logError, {
       statusLabel: `HTTP ${response.status}`,
       httpStatus: response.status,
       backoffMs,
@@ -529,8 +527,7 @@ async function callProvider(
   try {
     parsed = JSON.parse(text);
   } catch {
-    // strict: an unparseable body is a named FAILED attempt, never an empty success
-    const attempt = failAttempt(def, model, env, now, logError, {
+    const attempt = fail(def, model, env, now, logError, {
       statusLabel: `HTTP ${response.status} (not JSON)`,
       httpStatus: response.status,
       detail: `HTTP ${response.status}; the body was not JSON: ${clean.slice(0, 120)}`,
@@ -539,7 +536,7 @@ async function callProvider(
   }
   const reply = parseModelReply(parsed);
   if (reply === undefined) {
-    const attempt = failAttempt(def, model, env, now, logError, {
+    const attempt = fail(def, model, env, now, logError, {
       statusLabel: `HTTP ${response.status} (empty reply)`,
       httpStatus: response.status,
       detail: `HTTP ${response.status}; the body carries no model reply (never recorded as empty)`,
@@ -583,7 +580,7 @@ export async function callModel(
     }
     if (def.id === 'openrouter' && !openRouterModelAllowed(model)) {
       attempts.push(
-        failAttempt(def, model, env, now, logError, {
+        fail(def, model, env, now, logError, {
           statusLabel: 'model refused',
           detail: `OpenRouter allows only models ending :free or the ${OPENROUTER_ROUTER_MODEL} router; ${model} is refused`,
         }),

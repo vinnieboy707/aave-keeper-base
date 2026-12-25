@@ -120,7 +120,7 @@ test('a failed read stays FAILED with host and error, never a zero row or alert'
   assert.equal(result.alerts.length, 0);
   assert.equal(result.failures.length, 1);
   assert.throws(
-    () => formatAlertLine(failed as unknown as Parameters<typeof formatAlertLine>[0]),
+    () => Reflect.apply(formatAlertLine, undefined, [failed]),
     /failed/i,
     'a failed read must never format as an alert or a zero',
   );

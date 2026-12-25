@@ -66,7 +66,6 @@ async function rpc(method: 'eth_call' | 'eth_getCode', params: unknown[]): Promi
       const result = (await entry.request({ method, params } as never)) as string;
       return { result, host };
     } catch (error) {
-      // strict: RPC host failure is retained and rethrown after all hosts fail
       last = error;
     }
   }
@@ -249,7 +248,7 @@ assets.forEach((asset, index) => {
       ? (decodeFunctionResult({ abi: ERC20_ABI, functionName: 'symbol', data: hit.returnData }) as string)
       : asset.slice(0, 8);
   } catch {
-    // strict: symbol decode failure falls back to the address prefix for display only
+    // strict: a display symbol only; an undecodable symbol is shown as its address prefix
     symbols[asset] = asset.slice(0, 8);
   }
 });

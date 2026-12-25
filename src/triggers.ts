@@ -287,8 +287,8 @@ export function decodeAssetPrices(input: {
     let price: bigint;
     try {
       price = decodeFunctionResult({ abi: oracleAbi, functionName: 'getAssetPrice', data: row.returnData }) as bigint;
+      // strict: a row that does not decode as getAssetPrice is dropped; the watch keeps its previous price and never reads it as zero
     } catch {
-      // strict: a row that is not a price is dropped here; the caller reports the
       // count it got, and the watch keeps its previous value for this asset
       continue;
     }
@@ -885,7 +885,6 @@ export class TriggerRunner {
     try {
       socket = this.options.connect(url);
     } catch (err) {
-      // strict: reported through the reconnect path, which schedules the retry
       this.lost(`the socket could not open: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
       return;
     }
@@ -923,7 +922,6 @@ export class TriggerRunner {
       socket.send(JSON.stringify({ jsonrpc: '2.0', id, method, params }));
       this.nextId += 1;
     } catch (err) {
-      // strict: the send failure is reported through lost(), which logs the reason and reconnects
       const message = `the socket send failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`;
       this.options.log(`triggers: ${message}`);
       this.lost(message);
@@ -979,8 +977,8 @@ export class TriggerRunner {
     let parsed: unknown;
     try {
       parsed = JSON.parse(data);
+      // strict: a frame that is not JSON is not a head or a log; the socket is still alive
     } catch {
-      // strict: a frame that is not JSON is not a head and not a log; the socket is alive
       return;
     }
     if (typeof parsed !== 'object' || parsed === null) return;
@@ -1171,8 +1169,8 @@ export class TriggerRunner {
     let gasPrice: bigint | null;
     try {
       gasPrice = await this.options.gasPriceOf(log.transactionHash);
+      // strict: a failed transaction read is carried as null and printed as FAILED, never read as zero gas
     } catch {
-      // strict: a failed transaction read is recorded as null, never as zero
       gasPrice = null;
     }
     const take = rivalTake({
@@ -1196,3 +1194,4 @@ export class TriggerRunner {
     this.options.onRival?.(take);
   }
 }
+

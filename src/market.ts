@@ -985,10 +985,12 @@ export class MarketReader {
         functionName: 'getReserveConfigurationData',
         args: [asset],
       }),
-      this.client
-        .readContract({ address: asset, abi: erc20Abi, functionName: 'symbol' })
-        // strict: display label only; pricing reads the reserve configuration
-        .catch(() => asset.slice(0, 6)),
+      this.client.readContract({ address: asset, abi: erc20Abi, functionName: 'symbol' }).catch((err: unknown) => {
+        log.warn(
+          `cannot read the symbol of ${asset}: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}; using its short address as the display label`,
+        );
+        return asset.slice(0, 6);
+      }),
     ]);
 
     const value: ReserveMeta = {
@@ -1238,12 +1240,12 @@ export class MarketReader {
       this.depth.set(path.hash, { at: Date.now(), usd, feeBps });
       return { usd, feeBps };
     } catch (err) {
-      // strict: the failure is recorded through the once-per-pool warn in
-      // `noteDepthFailure`, and depth zero is returned as the refusal.
-      this.noteDepthFailure(
-        last.tokenOut,
-        err instanceof Error ? err.message.split('\n')[0] ?? String(err) : String(err),
-      );
+      const reason = err instanceof Error ? err.message.split('\n')[0] ?? String(err) : String(err);
+      const id = last.tokenOut.toLowerCase();
+      if (!this.depthFailed.has(id)) {
+        this.depthFailed.add(id);
+        log.warn(`cannot measure the exit depth for a route through ${last.tokenOut}: ${reason}; that route is refused`);
+      }
       return { usd: 0, feeBps };
     }
   }

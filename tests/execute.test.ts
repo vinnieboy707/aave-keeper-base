@@ -13,6 +13,7 @@ import { encodePath, pathHash } from '../src/flash.js';
 import { freshState, loadPolicy, recordSend } from '../src/policy.js';
 import type { FeeBid } from '../src/gas-bid.js';
 import type { Opportunity } from '../src/market.js';
+import { realClient, realWallet, testConfig, withOverrides } from './helpers/chain-double.js';
 
 /** A priced bid: a real send carries one, and a send without one is refused. */
 function pricedBid(): FeeBid {
@@ -147,7 +148,7 @@ function fakeClient(options: FakeClientOptions = {}): KeeperClient {
     nonceIndex += 1;
     return value ?? 7;
   };
-  return {
+  return withOverrides(realClient(), {
     getChainId: async () => options.chainId ?? 1,
     getBlockNumber: async () => BigInt(options.blockNumber ?? 100),
     getCode: async () => '0x6000' as Hex,
@@ -181,7 +182,7 @@ function fakeClient(options: FakeClientOptions = {}): KeeperClient {
       return { data: '0x' as Hex };
     },
     waitForTransactionReceipt: async () => ({ status: 'success' }),
-  } as unknown as KeeperClient;
+  });
 }
 
 interface FakeWriteRequest {
@@ -193,17 +194,17 @@ interface FakeWriteRequest {
 }
 
 function fakeWallet(onWrite?: (request: FakeWriteRequest) => void): KeeperWallet {
-  return {
+  return withOverrides(realWallet(), {
     account: { address: WALLET },
     writeContract: async (request: FakeWriteRequest) => {
       onWrite?.(request);
       return '0xabc123' as Hex;
     },
-  } as unknown as KeeperWallet;
+  });
 }
 
-function fakeConfig(values: Record<string, unknown> = {}): Config {
-  return {
+function fakeConfig(values: Partial<Config> = {}): Config {
+  return testConfig({
     chainId: 1,
     gasLimit: 1_000_000n,
     poolAddress: POOL,
@@ -211,7 +212,7 @@ function fakeConfig(values: Record<string, unknown> = {}): Config {
     weth: '0x4200000000000000000000000000000000000006' as Address,
     swapFactory: '0x00000000000000000000000000000000000000ff' as Address,
     ...values,
-  } as unknown as Config;
+  });
 }
 
 async function flashSend(client: KeeperClient, wallet: KeeperWallet): Promise<void> {
@@ -564,8 +565,7 @@ test('refuses a pre-chosen swap path whose pool has zero liquidity before simula
   };
   const calls: string[] = [];
   const base = fakeClient();
-  const client = {
-    ...base,
+  const client = withOverrides(base, {
     getBlockNumber: async () => 4242n,
     readContract: async (args: { address?: Address; functionName: string }) => {
       if (args.functionName === 'getPool') return '0x00000000000000000000000000000000000000ee' as Address;
@@ -576,7 +576,7 @@ test('refuses a pre-chosen swap path whose pool has zero liquidity before simula
       calls.push('simulateContract');
       throw new Error('a zero-liquidity path must never reach simulation');
     },
-  } as unknown as KeeperClient;
+  });
   const wallet = fakeWallet(() => calls.push('writeContract'));
   await assert.rejects(
     () => act(cfg, client, wallet, authority, opportunity({ affordable: true, swapPath }), true, pricedBid()),

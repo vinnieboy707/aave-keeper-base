@@ -88,14 +88,13 @@ function loadRepairState(path: string): RepairState {
   let raw: string;
   try {
     raw = readFileSync(path, 'utf8');
-    // strict: no record yet is the first run, which starts from empty state
   } catch {
+    // strict: no record yet is the first run, which starts from empty state
     return emptyState();
   }
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
-    // strict: a damaged record starts clean; the counters are evidence, not money
   } catch {
     console.warn(`repair: ${path} is not JSON; starting from empty state`);
     return emptyState();
@@ -150,8 +149,8 @@ function readTail(path: string, bytes: number): string {
   let text: string;
   try {
     text = readFileSync(path, 'utf8');
-    // strict: a missing audit chain leaves no tail, which the caller reports as no money event
   } catch {
+    // strict: a missing audit chain leaves no tail, which the caller reports as no money event
     return '';
   }
   if (text.length <= bytes) return text;
@@ -176,8 +175,8 @@ function auditFacts(path: string, now: number, windowMs: number): AuditFacts {
     let parsed: unknown;
     try {
       parsed = JSON.parse(line);
-      // strict: one unreadable line is skipped; the chain gate is what judges the file
     } catch {
+      // strict: one unreadable audit line is skipped; the audit chain gate judges the file
       continue;
     }
     if (typeof parsed !== 'object' || parsed === null) continue;
@@ -212,8 +211,8 @@ function logFacts(dir: string, auditPath: string): LogFact[] {
   let names: string[];
   try {
     names = readdirSync(dir);
-    // strict: no log directory means no log to prune, which the rule reports by name
   } catch {
+    // strict: no log directory means no log to prune, reported by name in the rule
     return [];
   }
   const auditBase = auditPath.split('/').pop() ?? '';
@@ -226,8 +225,8 @@ function logFacts(dir: string, auditPath: string): LogFact[] {
       const stat = statSync(path);
       if (!stat.isFile()) continue;
       bytes = stat.size;
-      // strict: a file that vanished between listing and stat is simply not measured
     } catch {
+      // strict: a file that vanished between listing and stat is not measured
       continue;
     }
     const chained = name === auditBase || name.includes('.legacy-');
@@ -325,7 +324,6 @@ function readPreference(): string | undefined {
   let parsed: unknown;
   try {
     parsed = JSON.parse(readFileSync(RPC_PREFERENCE_PATH, 'utf8'));
-    // strict: an unreadable preference is no preference; the pool order stands
   } catch {
     console.warn(`repair: ${RPC_PREFERENCE_PATH} is not JSON; using the pool order`);
     return undefined;
@@ -339,8 +337,8 @@ function readPid(path: string): number | undefined {
   let raw: string;
   try {
     raw = readFileSync(path, 'utf8');
-    // strict: no lock file means no pid to check, which the rule sees as not alive
   } catch {
+    // strict: no lock file means no pid to check, which the rule sees as not alive
     return undefined;
   }
   const pid = Number(raw.trim().split(/\s+/)[0]);

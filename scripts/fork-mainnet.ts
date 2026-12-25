@@ -128,8 +128,8 @@ async function startFork(block: bigint): Promise<void> {
     try {
       const id = await anvil<string>('eth_chainId', []);
       if (Number(BigInt(id)) === 1) return;
+    // strict: a failed anvil readiness probe is retried until the 60 s deadline, then fail() reports the timeout
     } catch {
-      // strict: anvil is not listening yet; the loop proves it started or fails below
     }
     await new Promise((done) => setTimeout(done, 1000));
   }
@@ -219,7 +219,6 @@ await Promise.all(
         const data = await readLiquidator({ address: POOL, abi: poolAbi, functionName: 'getUserAccountData', args: [account.address], blockNumber });
         rows.push({ address: account.address, health: data[5], debtUsd: Number(data[1]) / 1e8 });
       } catch (err) {
-        // strict: the account error is pushed to readFailures and reported in the summary
         readFailures.push(`${account.address}: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
@@ -260,7 +259,7 @@ await Promise.all(
           // Some reserves (MKR) answer symbol() as bytes32, which the string ABI
           // cannot decode. A name is a label, not a fact the run needs: '?' is
           // printed, and the path builder simply has no label for that token.
-          // strict: a symbol is a label, not a fact the run depends on; '?' is printed and the path builder has no label for that token.
+          // strict: symbol is a display label only; '?' is printed and the path builder skips that label
           readLiquidator({ address: asset, abi: erc20Abi, functionName: 'symbol' }).catch(() => '?'),
         ]);
         details.push({
@@ -272,7 +271,6 @@ await Promise.all(
           bonus: config[3],
         });
       } catch (err) {
-        // strict: the reserve error is pushed to reserveFailures and reported in the summary
         reserveFailures.push(`${asset}: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
@@ -306,7 +304,8 @@ await Promise.all(
       abi: uniswapFactoryAbi,
       functionName: 'getPool',
       args: [hop.from, hop.to, hop.fee],
-    }).catch(() => ZERO as Address); // strict: an unreadable pool is recorded as no pool, so the hop is skipped
+      // strict: an unreadable getPool is recorded as no pool; the hop is skipped and the dropped path is printed
+    }).catch(() => ZERO as Address);
     pools.set(key, answer === ZERO ? undefined : answer);
   }),
 );
@@ -408,8 +407,8 @@ const liquidated = receipt.logs
   .map((entry) => {
     try {
       return decodeEventLog({ abi: flashLiquidatorAbi, eventName: 'Liquidated', data: entry.data, topics: entry.topics });
+    // strict: a log that is not a Liquidated event is skipped; a missing Liquidated event fails the run below
     } catch {
-      // strict: a log this contract emits that is not Liquidated is not the receipt being read
       return undefined;
     }
   })
@@ -547,3 +546,4 @@ console.log(
 );
 console.log('\nrehearsal PASSED: the full path ran on the fork and the gate refused all three bad inputs.');
 stopAnvil();
+

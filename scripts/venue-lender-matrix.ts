@@ -138,7 +138,6 @@ async function rpc(chain: EvmChain, method: string, params: unknown[]): Promise<
       });
       text = await response.text();
     } catch (err) {
-      // strict: a transport failure cools the host and the next host answers; the log keeps the reason
       const at = pt(new Date());
       rpcLog.push({ chain, host: state.name, method, status: 'ERROR', readAtPt: at, note: msg(err).slice(0, 180) });
       state.cooldownUntil = Date.now() + 2000;
@@ -158,7 +157,6 @@ async function rpc(chain: EvmChain, method: string, params: unknown[]): Promise<
     try {
       parsed = JSON.parse(text) as { result?: unknown; error?: { message?: string } };
     } catch (err) {
-      // strict: a non-JSON answer is an error answer, recorded in rpcLog below
       rpcLog.push({ chain, host: state.name, method, status: 'ERROR', readAtPt: at, note: `non-JSON: ${msg(err).slice(0, 120)}` });
       parsed = null;
     }
@@ -224,7 +222,6 @@ async function getCode(chain: EvmChain, address: string, block: number): Promise
     if (!/^0x[0-9a-fA-F]*$/.test(code)) throw new Error('eth_getCode returned a non-hex answer');
     return { ok: true, value: (code.length - 2) / 2, host: r.host, readAtPt: r.readAtPt, block };
   } catch (err) {
-    // strict: the code read failure is returned as a FAILED evidence row with its reason
     return { ok: false, error: msg(err), readAtPt: pt(new Date()), block };
   }
 }
@@ -244,7 +241,6 @@ async function ethCall(
     const value = decodeFunctionResult({ abi, functionName: fn, data: raw as `0x${string}` });
     return { ok: true, value, host: r.host, readAtPt: r.readAtPt, block };
   } catch (err) {
-    // strict: the read failure is returned as FAILED with the node's reason, never zero
     return { ok: false, error: msg(err), readAtPt: pt(new Date()), block };
   }
 }
@@ -447,7 +443,6 @@ async function readChainMeta(chain: EvmChain): Promise<void> {
     PINS[chain].priorityReadAtPt = p.readAtPt;
     priorityFee = { status: 'OK', wei, gwei: Number(wei) / 1e9, method: 'eth_maxPriorityFeePerGas', readAtPt: p.readAtPt, host: p.host };
   } catch (err) {
-    // strict: the priority-fee read failure is recorded as FAILED so the net is never guessed
     priorityFee = { status: 'FAILED', method: 'eth_maxPriorityFeePerGas', readAtPt: pt(new Date()), host: CHAIN_READ_AT[chain].host, error: msg(err) };
     fail(chain, 'priorityFee', msg(err), 'Re-read eth_maxPriorityFeePerGas from the next host; no net is reported while it is missing', pt(new Date()));
   }
@@ -1359,7 +1354,6 @@ async function quoteEvmLeg(
     }
     return { venueId: venue.id, venueName: venue.name, side, status: 'OK', tokenIn, tokenOut, amountIn: amountSide.toString(), amountOut: amount.toString(), gasEstimate: gas.toString(), feeBps: null, readAtPt: r.readAtPt, host: r.host, block };
   } catch (err) {
-    // strict: the quote failure is returned as FAILED with its reason, never zero
     return { venueId: venue.id, venueName: venue.name, side, status: 'FAILED', tokenIn, tokenOut, amountIn: mode === 'exact-in' ? amount.toString() : null, amountOut: mode === 'exact-out' ? amount.toString() : null, gasEstimate: null, feeBps: null, readAtPt: at, host: CHAIN_READ_AT[chain].host, block, reason: msg(err) };
   }
 }
@@ -1523,7 +1517,6 @@ async function solRpc(method: string, params: unknown[]): Promise<{ result: unkn
   try {
     parsed = JSON.parse(text) as { result?: unknown; error?: { message?: string } };
   } catch (err) {
-    // strict: a non-JSON Solana RPC answer is recorded as a FAILED read
     solLog.push({ method, readAtPt: at, note: `non-JSON: ${msg(err).slice(0, 100)}` });
     throw new Error('Solana RPC returned non-JSON');
   }
@@ -1555,7 +1548,6 @@ async function jupQuote(dex: string, inputMint: string, outputMint: string, amou
     try {
       body = JSON.parse(text) as typeof body;
     } catch (err) {
-      // strict: the non-JSON Jupiter body is returned as a FAILED quote with its first text
       return { ok: false, error: `non-JSON answer (HTTP ${response.status}): ${msg(err)}; body starts ${text.slice(0, 80)}`, readAtPt: at, httpStatus: response.status };
     }
     if (!response.ok || typeof body.outAmount !== 'string' || body.outAmount === '') {
@@ -1568,7 +1560,6 @@ async function jupQuote(dex: string, inputMint: string, outputMint: string, amou
       platformFee: body.platformFee ?? null, readAtPt: at, httpStatus: response.status,
     };
   } catch (err) {
-    // strict: the transport failure is returned as a FAILED quote with its reason
     return { ok: false, error: msg(err), readAtPt: at, httpStatus: 0 };
   }
 }
@@ -1826,3 +1817,4 @@ main().catch((err: unknown) => {
   console.error(`[matrix] FAILED: ${msg(err)}`);
   process.exit(1);
 });
+

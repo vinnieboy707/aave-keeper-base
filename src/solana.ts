@@ -62,12 +62,8 @@ function round8(value: number): number {
 }
 
 function hostOf(url: string): string {
-  try {
-    return new URL(url).host;
-  } catch {
-    // strict: a malformed RPC URL is refused by solanaRpcConfig before this is used
-    return 'invalid-url';
-  }
+  if (!URL.canParse(url)) return 'invalid-url';
+  return new URL(url).host;
 }
 
 /** Read SOL_RPC from an environment object. Missing or blank refuses loudly. */
@@ -84,7 +80,6 @@ export function solanaRpcConfig(env: NodeJS.ProcessEnv = process.env): { rpcUrl:
   try {
     parsed = new URL(rpcUrl);
   } catch {
-    // strict: a malformed URL is named as bad input, never replaced by a default
     throw new SolanaError('bad_input', `${SOLANA_RPC_ENV} is not a valid URL`);
   }
   if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {

@@ -10,8 +10,9 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { getAddress } from 'viem';
 
-import { createClient, createWallet, type KeeperClient } from '../src/chain.js';
+import { createClient, createWallet } from '../src/chain.js';
 import { loadConfig } from '../src/config.js';
+import { realClient, withOverrides } from './helpers/chain-double.js';
 import { fundingMode } from '../src/execute.js';
 import { runKeeper } from '../src/keeper.js';
 import { readReserveHoldings, type ContractReader } from '../src/holdings.js';
@@ -107,7 +108,7 @@ describe('the chain client and the keeper start', () => {
         chainCalls += 1;
         throw new Error('the chain must not be read before the start-up refusal');
       };
-    const client = {
+    const client = withOverrides(realClient(), {
       getBlockNumber: touch(),
       readContract: touch(),
       getBalance: touch(),
@@ -124,7 +125,7 @@ describe('the chain client and the keeper start', () => {
       getCode: touch(),
       getLogs: touch(),
       getFeeHistory: touch(),
-    } as unknown as KeeperClient;
+    });
     try {
       await assert.rejects(
         runKeeper({ ...cfg, dryRun: false }, client, undefined, { once: true }),

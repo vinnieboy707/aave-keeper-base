@@ -163,8 +163,9 @@ export async function readOraclePrices(input: {
         }
         prices.set(asset, price);
       } catch (fallbackErr) {
-        // strict: the asset is recorded as failed with its reason, and it never enters the price map as a zero
-        failed.push({ asset, reason: short(fallbackErr) });
+        const reason = short(fallbackErr);
+        failed.push({ asset, reason });
+        log.warn(`oracle getAssetPrice FAILED for ${asset}: ${reason}`);
       }
     }
     return { prices, failed, source: 'individual', calls };

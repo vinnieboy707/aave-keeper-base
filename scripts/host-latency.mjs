@@ -115,15 +115,12 @@ function collectSecrets() {
     const raw = process.env[name];
     if (raw === undefined || raw === '') continue;
     for (const part of raw.split(',')) {
-      try {
-        const url = new URL(part.trim());
-        if (url.username !== '') add(url.username);
-        if (url.password !== '') add(url.password);
-        for (const value of url.searchParams.values()) add(value);
-        for (const segment of url.pathname.split('/')) if (segment.length >= 16) add(segment);
-      } catch {
-        // strict: an unparseable URL contributes no secret pattern
-      }
+      if (!URL.canParse(part.trim())) continue;
+      const url = new URL(part.trim());
+      if (url.username !== '') add(url.username);
+      if (url.password !== '') add(url.password);
+      for (const value of url.searchParams.values()) add(value);
+      for (const segment of url.pathname.split('/')) if (segment.length >= 16) add(segment);
     }
   }
 }
@@ -140,29 +137,21 @@ function scrub(text) {
 
 /** A URL reduced to protocol, host and a safe path. No query values, no keys. */
 function safeUrl(raw) {
-  try {
-    const url = new URL(raw);
-    const path = url.pathname
-      .split('/')
-      .map((segment) => (segment.length >= 16 ? '***' : segment))
-      .join('/');
-    const range = url.searchParams.get('blockRange');
-    const query = range === null ? '' : `?blockRange=${encodeURIComponent(range)}`;
-    const safePath = path === '/' && query === '' ? '' : path;
-    return `${url.protocol}//${url.host}${safePath}${query}`;
-  } catch {
-    // strict: an unparseable URL is shown as a placeholder, never echoed
-    return '[invalid url]';
-  }
+  if (!URL.canParse(raw)) return '[invalid url]';
+  const url = new URL(raw);
+  const path = url.pathname
+    .split('/')
+    .map((segment) => (segment.length >= 16 ? '***' : segment))
+    .join('/');
+  const range = url.searchParams.get('blockRange');
+  const query = range === null ? '' : `?blockRange=${encodeURIComponent(range)}`;
+  const safePath = path === '/' && query === '' ? '' : path;
+  return `${url.protocol}//${url.host}${safePath}${query}`;
 }
 
 function hostOf(raw) {
-  try {
-    return new URL(raw).host;
-  } catch {
-    // strict: an unparseable URL has no host to name
-    return 'invalid-url';
-  }
+  if (!URL.canParse(raw)) return 'invalid-url';
+  return new URL(raw).host;
 }
 
 function isLimitResponse(status, text) {
@@ -194,11 +183,7 @@ function addEnvRpcProbes(list) {
     const raw = (process.env[envName] ?? '').trim();
     if (raw === '') return;
     for (const part of raw.split(',').map((item) => item.trim()).filter((item) => item !== '')) {
-      let url;
-      try {
-        url = new URL(part);
-      } catch {
-        // strict: an unparseable env RPC is recorded as a FAILED probe, never called
+      if (!URL.canParse(part)) {
         list.push({
           kind: 'skip',
           id: `env-${envName.toLowerCase()}-bad`,
@@ -214,6 +199,7 @@ function addEnvRpcProbes(list) {
         });
         continue;
       }
+      const url = new URL(part);
       const kind = url.protocol === 'wss:' || url.protocol === 'ws:' ? 'rpc-ws' : 'rpc-http';
       list.push({
         kind,
@@ -249,7 +235,6 @@ function apiCheck(id, status, text) {
     try {
       body = JSON.parse(text);
     } catch {
-      // strict: an unparseable answer is a named failure, never a success
       return { ok: false, reason: 'the body was not JSON' };
     }
     if (body.status === '1' && typeof body.result === 'string') return { ok: true };
@@ -263,7 +248,6 @@ function apiCheck(id, status, text) {
     try {
       body = JSON.parse(text);
     } catch {
-      // strict: an unparseable answer is a named failure, never a success
       return { ok: false, reason: 'the body was not JSON' };
     }
     if (typeof body.outAmount === 'string' && body.outAmount !== '') return { ok: true };
@@ -276,7 +260,6 @@ function apiCheck(id, status, text) {
       if (Array.isArray(body) && body.length > 100) return { ok: true };
       return { ok: false, reason: 'the feed directory was not a list of feeds' };
     } catch {
-      // strict: an unparseable answer is a named failure, never a success
       return { ok: false, reason: 'the body was not JSON' };
     }
   }
@@ -286,7 +269,6 @@ function apiCheck(id, status, text) {
       if (body.healthy === true) return { ok: true };
       return { ok: false, reason: 'health answer is not healthy' };
     } catch {
-      // strict: an unparseable answer is a named failure, never a success
       return { ok: false, reason: 'the body was not JSON' };
     }
   }
@@ -296,7 +278,6 @@ function apiCheck(id, status, text) {
       if (body !== null && typeof body === 'object') return { ok: true };
       return { ok: false, reason: 'the answer was not a JSON object' };
     } catch {
-      // strict: an unparseable answer is a named failure, never a success
       return { ok: false, reason: 'the body was not JSON' };
     }
   }
@@ -1001,7 +982,7 @@ async function wsChainCheck(url, expectedChainId) {
       try {
         ws.close();
       } catch {
-        // strict: closing a failed socket has no effect on the result
+        // strict: closing a failed socket has no effect on the probe result
       }
       resolve(value);
     };
@@ -1009,7 +990,6 @@ async function wsChainCheck(url, expectedChainId) {
     try {
       ws = new WS(url);
     } catch (err) {
-      // strict: the construct failure is recorded as the probe failure
       finish({ reason: `websocket construct failed: ${scrub(firstLine(err))}` });
       return;
     }
@@ -1030,7 +1010,6 @@ async function wsChainCheck(url, expectedChainId) {
         }
         finish({ ok: true });
       } catch (err) {
-        // strict: the unreadable answer is recorded as the probe failure below
         finish({ reason: `websocket chain check unreadable: ${scrub(firstLine(err))}` });
       }
     };
@@ -1055,7 +1034,7 @@ function wsOneCall(url) {
       try {
         ws.close();
       } catch {
-        // strict: closing a failed socket has no effect on the result
+        // strict: closing a failed socket has no effect on the probe result
       }
       resolve(value);
     };
@@ -1323,7 +1302,6 @@ async function probeRpcHttp(probe) {
     try {
       body = JSON.parse(response.text);
     } catch {
-      // strict: the non-JSON body is recorded in failure and reported FAILED, never zero
       failure = `call ${index + 1}: the body was not JSON`;
       break;
     }
@@ -1477,8 +1455,8 @@ async function main() {
     try {
       const previous = JSON.parse(readFileSync(STATE_PATH, 'utf8'));
       if (Array.isArray(previous.probes)) prior = previous.probes;
-    } catch {
-      // strict: an unreadable prior file leaves no rows to merge; complete stays false
+    } catch (err) {
+      console.error(`[latency] previous state file unreadable (${scrub(firstLine(err))}); starting without prior probes`);
       prior = [];
     }
   }
@@ -1553,3 +1531,4 @@ main().catch((err) => {
   console.error(`[latency] sweep FAILED: ${scrub(firstLine(err))}`);
   process.exitCode = 1;
 });
+

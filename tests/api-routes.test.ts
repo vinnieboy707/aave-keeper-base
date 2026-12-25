@@ -34,8 +34,7 @@ import {
   scrubKeyValues,
   type ApiRouteRow,
 } from '../src/api-routes.js';
-import type { KeeperClient } from '../src/chain.js';
-import type { Config } from '../src/config.js';
+import { realClient, testConfig, withOverrides } from './helpers/chain-double.js';
 import { MarketReader } from '../src/market.js';
 import { createEthUsdPrice } from '../src/price-usd.js';
 
@@ -432,16 +431,16 @@ test('the model fallback and deploy upload are wired for OpenRouter, CoinMarketC
 });
 
 test('MarketReader gas USD uses CoinMarketCap, then the CoinDesk Data API, then the oracle', async () => {
-  const client = {
+  const client = withOverrides(realClient(), {
     getGasPrice: async () => 1_000_000n,
     readContract: async () => 0n,
-  } as unknown as KeeperClient;
-  const cfg = {
+  });
+  const cfg = testConfig({
     poolAddress: '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5',
     oracle: '0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156',
     weth: '0x4200000000000000000000000000000000000006',
     gasLimit: 1_000_000n,
-  } as unknown as Config;
+  });
   const MARKET_CC = 1_475.42;
   const { calls, fetchImpl } = fakeFetch((call) => {
     if (call.url === COINMARKETCAP_URL) return json({ status: { error_message: 'rate limited' } }, 429);

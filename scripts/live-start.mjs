@@ -30,7 +30,6 @@ export function stopOldKeeper(pidFile = 'state/keeper.pid', kill = process.kill)
     unlinkSync(pidFile);
     return { stopped: true, pid, reason: 'SIGTERM sent to old keeper' };
   } catch (error) {
-    // strict: a failed stop is returned to the caller as a FAILED reason
     return { stopped: false, pid, reason: `FAILED stop old keeper: ${error instanceof Error ? error.message : String(error)}` };
   }
 }

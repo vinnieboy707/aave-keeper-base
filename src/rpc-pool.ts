@@ -93,12 +93,8 @@ function isTierRefusal(message: string): boolean {
 }
 
 function nameOf(url: string): string {
-  try {
-    return new URL(url).host;
-  } catch {
-    // strict: the value is not echoed; it can contain a key
-    return 'an unparseable URL';
-  }
+  if (!URL.canParse(url)) return 'an unparseable URL';
+  return new URL(url).host;
 }
 
 /**
@@ -107,13 +103,8 @@ function nameOf(url: string): string {
  * `lb.drpc.live/base` path is four characters and is not a key.
  */
 export function carriesKey(url: string): boolean {
-  let parsed: URL;
-  try {
-    parsed = new URL(url);
-  } catch {
-    // strict: the value is not echoed; the caller reports an unparseable URL
-    return false;
-  }
+  if (!URL.canParse(url)) return false;
+  const parsed = new URL(url);
   if (parsed.username !== '' || parsed.password !== '') return true;
   if (parsed.search !== '') return true;
   return parsed.pathname
@@ -347,7 +338,6 @@ export class RpcPool {
       status = response.status;
       text = await response.text();
     } catch (err) {
-      // strict: the host failure is returned to the caller, which tries the next host
       const message = err instanceof Error ? err.message.split('\n')[0] ?? 'fetch failed' : String(err);
       return { kind: 'retry', error: message, message };
     }
@@ -360,7 +350,6 @@ export class RpcPool {
     try {
       reply = JSON.parse(text) as JsonRpcReply;
     } catch {
-      // strict: an unparseable answer is a host failure, reported to the caller
       return { kind: 'retry', error: 'the answer was not JSON', message: 'the answer was not JSON' };
     }
     if (reply.error !== undefined) {

@@ -28,13 +28,8 @@ export const MAINNET_WRITE_HOST = 'rpc.flashbots.net';
 
 /** Why a URL is not the one allowed mainnet write endpoint, or undefined when it is. */
 export function mainnetWriteUrlProblem(rawUrl: string): string | undefined {
-  let url: URL;
-  try {
-    url = new URL(rawUrl);
-  } catch {
-    // strict: a malformed URL is returned as a named refusal, never used
-    return `write URL is not a valid URL: ${rawUrl}`;
-  }
+  if (!URL.canParse(rawUrl)) return `write URL is not a valid URL: ${rawUrl}`;
+  const url = new URL(rawUrl);
   if (url.protocol !== 'https:') return `write URL must use https: ${rawUrl}`;
   if (url.hostname !== MAINNET_WRITE_HOST) {
     return `write URL host must be ${MAINNET_WRITE_HOST}: ${rawUrl}`;

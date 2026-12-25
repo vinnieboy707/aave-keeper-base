@@ -114,15 +114,17 @@ async function tokenMeta(address: Address): Promise<TokenMeta | undefined> {
       client.readContract({ address, abi: erc20, functionName: 'decimals' }),
     ]);
     return { address, symbol, decimals: Number(decimals) };
-  } catch { // strict: a wrong-shape balance read is treated as absent and named in the registry note
-    // A token that does not answer symbol()/decimals() cannot be reported as a
-    // sized offer honestly, so it is left out rather than given a made-up size.
+  } catch {
+    // strict: a token that does not answer symbol()/decimals() is left out rather than given a made-up size
     return undefined;
   }
 }
 
 async function balanceOf(token: Address, holder: Address): Promise<bigint> {
-  return client.readContract({ address: token, abi: erc20, functionName: 'balanceOf', args: [holder] }).catch(() => 0n); // strict: an unreadable balance is absent from the offer, not a zero-size offer
+  return client.readContract({ address: token, abi: erc20, functionName: 'balanceOf', args: [holder] }).catch(() => {
+    // strict: an unreadable balance is absent from the offer, never a zero-size offer
+    return 0n;
+  });
 }
 
 async function aaveProvider(metas: Map<string, TokenMeta>): Promise<FlashProvider> {
@@ -141,14 +143,23 @@ async function aaveProvider(metas: Map<string, TokenMeta>): Promise<FlashProvide
     if (meta === undefined) continue;
     const data = await client
       .readContract({ address: AAVE_POOL, abi: aaveAbi, functionName: 'getReserveData', args: [reserve] })
-      .catch(() => undefined); // strict: a reverted getPool means no pool exists at this fee tier
+      .catch(() => {
+        // strict: an unreadable reserve is skipped, so it is not offered
+        return undefined;
+      });
     if (data === undefined) continue;
     const supplied = await client
       .readContract({ address: data.aTokenAddress, abi: erc20, functionName: 'totalSupply' })
-      .catch(() => 0n); // strict: an unreadable aToken supply makes the reserve unmeasurable, so it is skipped
+      .catch(() => {
+        // strict: an unreadable aToken supply makes the reserve unmeasurable, so it is skipped
+        return 0n;
+      });
     const borrowed = await client
       .readContract({ address: data.variableDebtTokenAddress, abi: erc20, functionName: 'totalSupply' })
-      .catch(() => 0n); // strict: an unreadable debt supply makes the reserve unmeasurable, so it is skipped
+      .catch(() => {
+        // strict: an unreadable debt supply makes the reserve unmeasurable, so it is skipped
+        return 0n;
+      });
     const available = supplied > borrowed ? supplied - borrowed : 0n;
     if (available > 0n) {
       assets.push({ address: reserve, symbol: meta.symbol, decimals: meta.decimals, availableWei: available });
@@ -178,7 +189,10 @@ async function aaveProvider(metas: Map<string, TokenMeta>): Promise<FlashProvide
 async function balancerProvider(metas: Map<string, TokenMeta>): Promise<{ provider?: FlashProvider; excluded?: ExcludedProvider }> {
   const feePct = await client
     .readContract({ address: BALANCER_COLLECTOR, abi: collectorAbi, functionName: 'getFlashLoanFeePercentage' })
-    .catch(() => undefined); // strict: a failed flash-loan probe excludes the provider rather than assuming it works
+    .catch(() => {
+      // strict: the failure returns an excluded provider with its named reason below
+      return undefined;
+    });
   if (feePct === undefined) {
     return {
       excluded: { name: 'Balancer V2 Vault', address: BALANCER_VAULT, reason: 'collector did not answer getFlashLoanFeePercentage()' },
@@ -195,8 +209,8 @@ async function balancerProvider(metas: Map<string, TokenMeta>): Promise<{ provid
       tokens = pools.flatMap((pool) => (pool.tokens ?? []).map((token) => token.address ?? ''));
       registry = `${pools.length} pools listed`;
     }
-  } catch { // strict: a reverted getPool means no pool exists at this fee tier
-    // Reported below as an exclusion; the other providers still run.
+  } catch {
+    // strict: the failure leaves the registry unreachable note, printed in the provider proof
   }
 
   // The registry API is not reachable from every host. The Vault has no
@@ -243,7 +257,10 @@ async function balancerProvider(metas: Map<string, TokenMeta>): Promise<{ provid
 }
 
 async function morphoProvider(metas: Map<string, TokenMeta>): Promise<{ provider?: FlashProvider; excluded?: ExcludedProvider }> {
-  const code = await client.getCode({ address: MORPHO_BLUE }).catch(() => undefined); // strict: a wrong-shape read means the probe cannot prove the provider, so it is excluded
+  const code = await client.getCode({ address: MORPHO_BLUE }).catch(() => {
+    // strict: the failure excludes the provider with the named reason below
+    return undefined;
+  });
   if (code === undefined || code === '0x') {
     return { excluded: { name: 'Morpho Blue', address: MORPHO_BLUE, reason: 'no contract code at the address' } };
   }
@@ -282,7 +299,10 @@ async function uniswapV3Providers(metas: Map<string, TokenMeta>): Promise<FlashP
       for (const fee of FEES) {
         const address = await client
           .readContract({ address: UNISWAP_V3_FACTORY, abi: v3Factory, functionName: 'getPool', args: [a.address, b.address, fee] })
-          .catch(() => zeroAddress); // strict: a missing pool id means no initialised V4 pool for these assets
+          .catch(() => {
+            // strict: a reverted or unreadable getPool means no pool at this fee tier
+            return zeroAddress;
+          });
         if (address === zeroAddress) continue;
         const assets: FlashAssetOffer[] = [];
         for (const token of [a, b]) {
@@ -335,7 +355,10 @@ async function uniswapV4Provider(metas: Map<string, TokenMeta>): Promise<{ provi
         const id = v4PoolId(token0.address, token1.address, fee, TICK_SPACING[fee] ?? 60);
         const slot0 = await client
           .readContract({ address: UNISWAP_V4_MANAGER, abi: v4Manager, functionName: 'getSlot0', args: [id] })
-          .catch(() => undefined); // strict: a missing pool id means no initialised V4 pool for these assets
+          .catch(() => {
+            // strict: an unreadable or uninitialised pool id is skipped; the provider is excluded when none is initialised
+            return undefined;
+          });
         if (slot0 === undefined) continue;
         initialised += 1;
         held.set(a.address.toLowerCase(), a);
@@ -545,7 +568,10 @@ async function main(): Promise<void> {
       excluded.push({ name: probe.name, reason: probe.note ?? 'not probed' });
       continue;
     }
-    const code = await client.getCode({ address: probe.address }).catch(() => undefined); // strict: unreadable code means no proving call, so the provider is excluded and named
+    const code = await client.getCode({ address: probe.address }).catch(() => {
+      // strict: the failure excludes the provider with the named reason below
+      return undefined;
+    });
     excluded.push({
       name: probe.name,
       address: probe.address,

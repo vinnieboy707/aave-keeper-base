@@ -65,6 +65,10 @@ async function main(): Promise<void> {
 
   const client = new Client({ connectionString: url, ssl: databaseSsl(), statement_timeout: statementTimeout() });
   await client.connect();
+  const rollbackBestEffort = async (): Promise<void> => {
+    // strict: a rollback failure is best effort; the sync error is rethrown by the caller
+    await client.query('rollback').catch(() => undefined);
+  };
   try {
     const schema = await client.query("select 1 from information_schema.schemata where schema_name = 'keeper'");
     if (schema.rows.length === 0) {
@@ -140,7 +144,7 @@ async function main(): Promise<void> {
       await client.query('commit');
       console.log(`db:sync done    : ${mirrored} line(s) mirrored, ${executions.length} execution row(s), cursor seq ${last.seq}`);
     } catch (err) {
-      await client.query('rollback').catch(() => undefined); // strict: rollback is best effort; the sync error is rethrown on the next line
+      await rollbackBestEffort();
       throw err;
     }
   } finally {

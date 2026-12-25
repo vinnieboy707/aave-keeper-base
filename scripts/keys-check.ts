@@ -38,7 +38,6 @@ let keeperSignerError: string | undefined;
 try {
   attachKeeperSigner(cfg);
 } catch (err) {
-  // strict: the signer error is kept in keeperSignerError and printed by the report
   keeperSignerError = err instanceof Error ? err.message : String(err);
 }
 
@@ -97,7 +96,6 @@ async function checkSigner(): Promise<void> {
       balance = await clientFor(url).getBalance({ address: account.address });
       break;
     } catch (err) {
-      // strict: the error is kept in lastError and printed when every host fails
       lastError = err instanceof Error ? (err.message.split('\n')[0] ?? '') : String(err);
     }
   }
@@ -170,7 +168,6 @@ async function checkContract(): Promise<void> {
       found = { owner, operator, paused };
       break;
     } catch (err) {
-      // strict: the error is kept in lastError and printed when every host fails
       lastError = err instanceof Error ? (err.message.split('\n')[0] ?? '') : String(err);
     }
   }
@@ -309,3 +306,4 @@ main().catch((err: unknown) => {
   console.error('keys check failed:', err instanceof Error ? err.message : String(err));
   process.exitCode = 1;
 });
+

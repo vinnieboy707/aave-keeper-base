@@ -145,7 +145,6 @@ export function recordUsage(file: string, record: UsageRecord): RecordResult {
     appendFileSync(file, `${JSON.stringify(record)}\n`, 'utf8');
     return { ok: true, detail: `recorded ${record.lane}:${record.key} ${record.op}` };
   } catch (err) {
-    // strict: telemetry must never become the failure it is supposed to observe
     return { ok: false, detail: err instanceof Error ? err.message : String(err) };
   }
 }

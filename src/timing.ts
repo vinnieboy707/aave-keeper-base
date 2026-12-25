@@ -109,11 +109,6 @@ export function leadStats(values: readonly number[]): { n: number; min: number; 
 
 /** Endpoint host only: a URL can carry a key in its path, a host cannot. */
 export function hostOf(url: string | undefined): string | null {
-  if (url === undefined) return null;
-  try {
-    return new URL(url).host;
-  } catch {
-    // strict: a string that is not a URL has no host; null is the answer, not a failure.
-    return null;
-  }
+  if (url === undefined || !URL.canParse(url)) return null;
+  return new URL(url).host;
 }

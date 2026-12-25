@@ -174,7 +174,6 @@ async function main(): Promise<void> {
       quoteGas = quote[3].toString();
       quoteCount += 1;
     } catch (error) {
-      // strict: the failed quote is recorded in quoteFailed and the measurement is refused when quote_failures > 0
       quoteFailures += 1;
       quoteFailed = String(error instanceof Error ? error.message : error).slice(0, 200);
     }
@@ -273,3 +272,4 @@ main().catch((err: unknown) => {
   console.error('measure-base-venues failed:', err instanceof Error ? err.message : String(err));
   process.exitCode = 1;
 });
+

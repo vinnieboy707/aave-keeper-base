@@ -258,8 +258,8 @@ async function main() {
         let pool;
         try {
           pool = decodeFunctionResult({ abi: FACTORY_ABI, functionName: 'getPool', data: entry.returnData });
-        } catch {
-          // strict: a failed decode leaves the pool out and it is reported UNKNOWN later
+        } catch (error) {
+          console.error(`[borrower-buckets:quotes] getPool decode failed for fee ${m.fee}: ${error instanceof Error ? error.message : String(error)}`);
           return;
         }
         if (pool && /^0x[0-9a-fA-F]{40}$/.test(pool) && !/^0x0+$/.test(pool)) {
@@ -291,16 +291,16 @@ async function main() {
           try {
             const decoded = decodeFunctionResult({ abi: POOL_ABI, functionName: 'slot0', data: slot.returnData });
             pools[key].sqrtPriceX96 = decoded[0].toString();
-          } catch {
-            // strict: a failed slot0 decode leaves this pool's price null so the pool is skipped, never guessed
+          } catch (error) {
+            console.error(`[borrower-buckets:quotes] slot0 decode failed for ${key}: ${error instanceof Error ? error.message : String(error)}`);
             pools[key].sqrtPriceX96 = null;
           }
         } else {
           try {
             const decoded = decodeFunctionResult({ abi: POOL_ABI, functionName: 'liquidity', data: slot.returnData });
             pools[key].liquidity = decoded.toString();
-          } catch {
-            // strict: a failed liquidity decode leaves this pool's liquidity null so the pool is skipped, never guessed
+          } catch (error) {
+            console.error(`[borrower-buckets:quotes] liquidity decode failed for ${key}: ${error instanceof Error ? error.message : String(error)}`);
             pools[key].liquidity = null;
           }
         }

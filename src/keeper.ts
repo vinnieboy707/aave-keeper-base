@@ -955,7 +955,11 @@ export async function runKeeper(
       notify('error', 'fee ledger write failed', { hash: send.hash, error: reason });
     });
     pending.add(job);
-    void job.finally(() => pending.delete(job)); // strict: job already catches its own failure; finally only removes it from pending
+    void job
+      .finally(() => pending.delete(job))
+      .catch((err: unknown) => {
+        log.warn(`fee ledger cleanup failed: ${err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err)}`);
+      });
   };
 
   /** Exact 8-decimal USD integer from a float; a bad number is 0, never a throw. */
@@ -1071,7 +1075,9 @@ export async function runKeeper(
   // A restart may leave a window crossed but never delivered. Flush the queue at
   // startup, off the tick path, so the first thing the channel hears is the
   // report it missed.
-  void roll.note(rollCount); // strict: roll.note resolves even when every channel is down and reports its own failure
+  void roll.note(rollCount).catch((err: unknown) => {
+    log.warn(`roll note failed: ${err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err)}`);
+  });
   let lastSweep = 0;
   let lastRefresh = 0;
   let lastHeartbeat = Date.now();
@@ -1160,7 +1166,12 @@ export async function runKeeper(
     }
   };
   const reportWatchFailure = (err: unknown): void => {
-    const message = err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err);
+    const message =
+      err instanceof Error
+        ? (err.message.split('\n')[0] ?? err.message)
+        : typeof err === 'object' && err !== null && 'error' in err && typeof err.error === 'string'
+          ? err.error
+          : String(err);
     log.error(`watch check FAILED; no send on stale numbers: ${message}`);
     appendAudit({ event: 'watch_check_failed', error: message });
     notify('error', 'watch check failed; no send on stale numbers', { error: message });
@@ -1330,7 +1341,12 @@ export async function runKeeper(
    * move the three-strike breaker.
    */
   const punishOrForgive = async (user: Address, message: string, hash?: Hex): Promise<void> => {
-    const account = await reader.accountData(user).catch(() => undefined); // strict: undefined is unreadable; the branch below logs it and never counts it as a race
+    const account = await reader.accountData(user).catch((err: unknown) => {
+      log.warn(
+        `position ${user} unreadable after the attempt (${err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err)}); counted unclassified`,
+      );
+      return undefined;
+    });
 
     if (!isOurFault(account)) {
       // Only a confirmed race is counted; an unreadable position is no evidence
@@ -1406,9 +1422,9 @@ export async function runKeeper(
     attempt: AttemptContext | undefined,
   ): Promise<void> => {
     let failure: string | undefined;
-    // strict: the message is carried into the failure record below
     const receipt = await client.waitForTransactionReceipt({ hash }).catch((err: unknown) => {
-      failure = err instanceof Error ? err.message.split('\n')[0] : String(err);
+      const error: string = err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err);
+      failure = error;
       return undefined;
     });
 
@@ -2551,14 +2567,20 @@ export async function runKeeper(
         // The roll is closed only after the receipt, so success and revert are
         // recorded facts rather than guesses. Not awaited: a slow report must not
         // delay the next send.
-        void roll.note(rollCount); // strict: roll.note resolves even when every channel is down and reports its own failure
+        void roll.note(rollCount).catch((err: unknown) => {
+    log.warn(`roll note failed: ${err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err)}`);
+  });
       });
       pending.add(job);
-      void job.finally(() => pending.delete(job)); // strict: job already catches its own failure; finally only removes it from pending
-    // strict: recorded and counted by punishOrForgive below
+      void job
+        .finally(() => pending.delete(job))
+        .catch((err: unknown) => {
+          log.warn(`send job cleanup failed: ${err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err)}`);
+        });
     } catch (err) {
       const message = err instanceof Error ? (err.message.split('\n')[0] ?? '') : String(err);
-      fileRefusedAttempt(best, 'send_failed', message === '' ? 'send failed without a message' : message);
+      const error: string = message === '' ? 'send failed without a message' : message;
+      fileRefusedAttempt(best, 'send_failed', error);
       hook?.(best, 'send_failed', message);
       await punishOrForgive(best.user, message);
     } finally {
@@ -3268,7 +3290,6 @@ export async function runKeeper(
         ...(blindReason === undefined ? {} : { blindReason }),
       });
     } catch (err) {
-      // strict: reportWatchFailure logs, audits and alerts the failure
       reportWatchFailure(err);
       if (readsFailing) {
         throw new Error(`position reads are failing (${failed}/${users.length} this sweep), RPC is not trustworthy right now`);
@@ -3358,8 +3379,8 @@ export async function runKeeper(
           ...(opts.push?.blind() === undefined ? {} : { blindReason: opts.push?.blind() }),
         });
       } catch (err) {
-        // strict: reportWatchFailure logs, audits and alerts the failure
-        reportWatchFailure(err);
+        const failure = { error: err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err) };
+        reportWatchFailure(failure);
       }
       return;
     }
@@ -3394,8 +3415,8 @@ export async function runKeeper(
           blindReason: `all ${users.length} watchlist reads failed`,
         });
       } catch (err) {
-        // strict: reportWatchFailure logs, audits and alerts the failure
-        reportWatchFailure(err);
+        const failure = { error: err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err) };
+        reportWatchFailure(failure);
       }
       log.error(`all ${users.length} watchlist reads failed; retrying next tick`);
       return;
@@ -3416,8 +3437,8 @@ export async function runKeeper(
         ...(opts.push?.blind() === undefined ? {} : { blindReason: opts.push?.blind() }),
       });
     } catch (err) {
-      // strict: reportWatchFailure logs, audits and alerts the failure
-      reportWatchFailure(err);
+      const failure = { error: err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err) };
+      reportWatchFailure(failure);
       return;
     }
 
@@ -3886,8 +3907,8 @@ export async function runKeeper(
           ...(blindReason === undefined ? {} : { blindReason }),
         });
       } catch (err) {
-        // strict: reportWatchFailure logs, audits and alerts the failure
-        reportWatchFailure(err);
+        const failure = { error: err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err) };
+        reportWatchFailure(failure);
       }
     }
 

@@ -122,7 +122,6 @@ async function read(what, method, params, hosts) {
       if (tried.length > 0) log(`${what}: answered by ${host} after ${tried.length} failed host(s)`);
       return { value, host };
     } catch (error) {
-      // strict: the failed host and error are pushed to tried and reported in the result
       tried.push(`${host}: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
@@ -449,8 +448,8 @@ async function main() {
     try {
       const [receipt, tx, blockHeader] = await Promise.all([
         read(`eth_getTransactionReceipt ${entry.transactionHash}`, 'eth_getTransactionReceipt', [entry.transactionHash], CALL_HOSTS),
+        // strict: the failure is recorded on row.failed and printed in the row summary
         read(`eth_getTransactionByHash ${entry.transactionHash}`, 'eth_getTransactionByHash', [entry.transactionHash], CALL_HOSTS).catch((error) => {
-          // strict: the failed transaction read is kept on the row and printed as a failure, so the gap is named
           row.failed.push(`transaction: ${error instanceof Error ? error.message : String(error)}`);
           return { value: null, host: 'none' };
         }),
@@ -473,7 +472,6 @@ async function main() {
         row.gasLimit = tx.value.gas === undefined ? null : BigInt(tx.value.gas);
       }
     } catch (error) {
-      // strict: the receipt failure is recorded on the row and printed, and the run continues to the next event
       noteFailure(`receipt/header ${label}`, error);
       row.failed.push(`receipt: ${error instanceof Error ? error.message : String(error)}`);
     }
@@ -496,7 +494,6 @@ async function main() {
       row.repaidUsd = usdValue(debtToCover, debtConfig.decimals, debtPrice);
       if (row.bonusUnits !== undefined) row.bonusUsd = usdValue(row.bonusUnits, collateralConfig.decimals, collateralPrice);
     } catch (error) {
-      // strict: the reserve-config failure is recorded on the row and printed, and the row keeps its other numbers
       noteFailure(`reserve config ${label}`, error);
       row.failed.push(`reserve config: ${error instanceof Error ? error.message : String(error)}`);
     }
@@ -510,7 +507,6 @@ async function main() {
         row.gapSeconds = Number(row.liquidationTimestamp - crossingHeader.timestamp);
       }
     } catch (error) {
-      // strict: the crossing search failure is recorded on the row and printed as FAILED, never as a zero gap
       noteFailure(`crossing ${label}`, error);
       row.crossing = { crossingBlock: null, gapBlocks: null, method: 'FAILED', calls: 0 };
       row.failed.push(`crossing: ${error instanceof Error ? error.message : String(error)}`);
@@ -544,7 +540,6 @@ async function main() {
       const code = await read(`eth_getCode ${address}`, 'eth_getCode', [address, 'latest'], CALL_HOSTS);
       isContract = typeof code.value === 'string' && code.value.length > 2 && code.value !== '0x';
     } catch (error) {
-      // strict: the code read failure is recorded as a failure; the winner stays listed without a type
       noteFailure(`eth_getCode ${address}`, error);
     }
     winnersDetailed.push({ address, count, isContract });
@@ -784,3 +779,4 @@ async function main() {
 }
 
 await main();
+

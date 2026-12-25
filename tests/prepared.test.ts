@@ -1,21 +1,21 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  createWalletClient,
-  custom,
   decodeFunctionData,
   encodeFunctionData,
+  isAddress,
+  isHex,
   keccak256,
   parseTransaction,
   recoverTransactionAddress,
   type Address,
-  type Hex,
 } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { base, mainnet } from 'viem/chains';
+import { realClient, testConfig, withOverrides } from './helpers/chain-double.js';
 import { flashLiquidatorAbi } from '../src/abi.js';
 import { authorizedLiquidation } from '../src/caps.js';
-import type { KeeperClient, KeeperWallet } from '../src/chain.js';
+import { createWallet, type KeeperWallet } from '../src/chain.js';
 import { loadConfig } from '../src/config.js';
 import { encodePath } from '../src/flash.js';
 import { computeFeeBid, gweiToWei, type FeeBid } from '../src/gas-bid.js';
@@ -39,16 +39,12 @@ const account = privateKeyToAccount(`0x${'11'.repeat(32)}`);
 /** Any RPC call during signing is a bug: the whole point is that it is local. */
 let rpcCalls = 0;
 function signerFor(chain: typeof base | typeof mainnet): KeeperWallet {
-  return createWalletClient({
-    account,
-    chain,
-    transport: custom({
-      request: async () => {
-        rpcCalls += 1;
-        throw new Error('signing must not call the RPC');
-      },
-    }),
-  }) as unknown as KeeperWallet;
+  return createWallet(testConfig({ chainId: chain.id, privateKey: `0x${'11'.repeat(32)}` }), {
+    fetchImpl: async () => {
+      rpcCalls += 1;
+      throw new Error('signing must not call the RPC');
+    },
+  });
 }
 
 const wallet = signerFor(base);
@@ -180,15 +176,24 @@ test('the signed calldata is the liquidation that was priced', async () => {
   const parsed = parseTransaction(signed.serialized);
   const decoded = decodeFunctionData({ abi: flashLiquidatorAbi, data: parsed.data ?? '0x' });
   // `liquidate` takes one tuple argument; the tuple components are unnamed in the
-  // parsed ABI, so viem decodes it as a positional array in ABI order.
-  const [raw] = decoded.args as unknown as readonly [readonly [Address, Address, Address, bigint, Hex, bigint]];
+  // parsed ABI, so viem decodes it as a positional array in ABI order. Read the
+  // tuple through runtime checks instead of a cast so a changed ABI fails here.
+  const [raw] = decoded.args;
+  assert.ok(Array.isArray(raw), 'liquidate argument is a tuple');
+  const [collateralAsset, debtAsset, user, debtToCover, swapPath, deadline] = raw;
+  assert.ok(isAddress(collateralAsset), 'collateralAsset is an address');
+  assert.ok(isAddress(debtAsset), 'debtAsset is an address');
+  assert.ok(isAddress(user), 'user is an address');
+  assert.equal(typeof debtToCover, 'bigint', 'debtToCover is a bigint');
+  assert.ok(isHex(swapPath), 'swapPath is hex');
+  assert.equal(typeof deadline, 'bigint', 'deadline is a bigint');
   const params: LiquidateParams = {
-    collateralAsset: raw[0],
-    debtAsset: raw[1],
-    user: raw[2],
-    debtToCover: raw[3],
-    swapPath: raw[4],
-    deadline: raw[5],
+    collateralAsset,
+    debtAsset,
+    user,
+    debtToCover,
+    swapPath,
+    deadline,
   };
 
   assert.equal(params.collateralAsset.toLowerCase(), opp.collateralAsset.address.toLowerCase());
@@ -315,12 +320,12 @@ test('a path the owner revoked after signing is dropped, not sent', async () => 
 test('the allowlist read decides, and an unreadable one is a no', async () => {
   const signed = await prepared();
   const reader = (answer: boolean | Error) =>
-    ({
+    withOverrides(realClient(), {
       readContract: async () => {
         if (answer instanceof Error) throw answer;
         return answer;
       },
-    }) as unknown as KeeperClient;
+    });
 
   const allowed = await armedPathAllowed(reader(true), cfg, signed);
   assert.equal(allowed.ok, true);

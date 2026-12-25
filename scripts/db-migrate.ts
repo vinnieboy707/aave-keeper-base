@@ -36,6 +36,10 @@ async function main(): Promise<void> {
 
   const client = new Client({ connectionString: url, ssl: databaseSsl() });
   await client.connect();
+  const rollbackBestEffort = async (): Promise<void> => {
+    // strict: a rollback failure is best effort; the migration error is rethrown by the caller
+    await client.query('rollback').catch(() => undefined);
+  };
   try {
     await client.query('begin');
     await client.query(body);
@@ -47,7 +51,7 @@ async function main(): Promise<void> {
     await client.query('commit');
     console.log(`db:migrate applied: keeper schema with ${tables} tables`);
   } catch (err) {
-    await client.query('rollback').catch(() => undefined); // strict: rollback is best effort; the migration error is rethrown on the next line
+    await rollbackBestEffort();
     throw err;
   } finally {
     await client.end();

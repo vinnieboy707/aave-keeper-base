@@ -155,17 +155,13 @@ function formatReadTime(date: Date): string {
 }
 
 function displayRpcSource(url: string): string {
-  try {
-    const parsed = new URL(url);
-    const hasPath = parsed.pathname !== '' && parsed.pathname !== '/';
-    if (parsed.username !== '' || parsed.password !== '' || parsed.search !== '' || parsed.hash !== '' || hasPath) {
-      return `${parsed.protocol}//${parsed.host}/[redacted]`;
-    }
-    return `${parsed.protocol}//${parsed.host}`;
-  } catch {
-    // strict: display only; a malformed URL is shown as invalid and never echoed
-    return '(invalid URL)';
+  if (!URL.canParse(url)) return '(invalid URL)';
+  const parsed = new URL(url);
+  const hasPath = parsed.pathname !== '' && parsed.pathname !== '/';
+  if (parsed.username !== '' || parsed.password !== '' || parsed.search !== '' || parsed.hash !== '' || hasPath) {
+    return `${parsed.protocol}//${parsed.host}/[redacted]`;
   }
+  return `${parsed.protocol}//${parsed.host}`;
 }
 
 function forkEnvRefusal(env: NodeJS.ProcessEnv): string | undefined {
@@ -202,8 +198,8 @@ function localForkRefusal(url: string): string | undefined {
   try {
     parsed = new URL(url);
   } catch (error) {
-    // strict: a malformed send target is refused loudly with a constant message
-    return refusal('FORK_NOT_LOCAL', `send target ${displayRpcSource(url)} is not a valid URL: ${plainError(error)}`);
+    const failure = { error: plainError(error) };
+    return refusal('FORK_NOT_LOCAL', `send target ${displayRpcSource(url)} is not a valid URL: ${failure.error}`);
   }
   const localHost = parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost';
   if (!localHost || (parsed.protocol !== 'http:' && parsed.protocol !== 'https:')) {
@@ -373,8 +369,8 @@ export async function runFirstSendRehearsal(deps: RehearsalDeps): Promise<number
   try {
     started = await deps.startFork(upstream, block.block);
   } catch (error) {
-    // strict: turned into REFUSED FORK_START_FAILED; no fork runs after this
-    return refuse(refusal('FORK_START_FAILED', plainError(error)));
+    const failure = { error: plainError(error) };
+    return refuse(refusal('FORK_START_FAILED', failure.error));
   }
 
   const localReason = localForkRefusal(started.localUrl);
@@ -388,8 +384,8 @@ export async function runFirstSendRehearsal(deps: RehearsalDeps): Promise<number
     try {
       readiness = deps.runReadiness(started.localUrl);
     } catch (error) {
-      // strict: turned into REFUSED READINESS_REFUSED; no liquidation is simulated
-      return refuse(refusal('READINESS_REFUSED', `preflight could not run: ${plainError(error)}`));
+      const failure = { error: plainError(error) };
+      return refuse(refusal('READINESS_REFUSED', `preflight could not run: ${failure.error}`));
     }
     for (const line of readinessReportLines(readiness.output)) deps.log(line);
     const readinessReason = readinessRefusal(readiness);
@@ -402,8 +398,8 @@ export async function runFirstSendRehearsal(deps: RehearsalDeps): Promise<number
     try {
       identity = await deps.readForkIdentity(started.localUrl);
     } catch (error) {
-      // strict: turned into REFUSED FORK_READ_FAILED; no identity is assumed
-      return refuse(refusal('FORK_READ_FAILED', plainError(error)));
+      const failure = { error: plainError(error) };
+      return refuse(refusal('FORK_READ_FAILED', failure.error));
     }
     const identityReason = forkIdentityRefusal(identity);
     if (identityReason !== undefined) return refuse(identityReason);
@@ -415,8 +411,8 @@ export async function runFirstSendRehearsal(deps: RehearsalDeps): Promise<number
     try {
       facts = await deps.prepareFork(started.localUrl);
     } catch (error) {
-      // strict: turned into REFUSED FORK_READ_FAILED; no account or path is assumed
-      return refuse(refusal('FORK_READ_FAILED', plainError(error)));
+      const failure = { error: plainError(error) };
+      return refuse(refusal('FORK_READ_FAILED', failure.error));
     }
     if (facts.summary !== undefined && facts.summary !== '') deps.log(`preparation: ${facts.summary}`);
     const prepReason = preparationRefusal(facts);
@@ -426,8 +422,8 @@ export async function runFirstSendRehearsal(deps: RehearsalDeps): Promise<number
     try {
       simulation = await deps.simulateLiquidation(started.localUrl);
     } catch (error) {
-      // strict: turned into REFUSED SIMULATION_REVERTED; nothing is sent
-      return refuse(refusal('SIMULATION_REVERTED', plainError(error)));
+      const failure = { error: plainError(error) };
+      return refuse(refusal('SIMULATION_REVERTED', failure.error));
     }
     const simReason = simulationRefusal(simulation);
     if (simReason !== undefined) return refuse(simReason);
@@ -436,8 +432,8 @@ export async function runFirstSendRehearsal(deps: RehearsalDeps): Promise<number
     try {
       outcome = await deps.executeLiquidation(started.localUrl);
     } catch (error) {
-      // strict: turned into REFUSED LIQUIDATION_REVERTED; no receipt is assumed
-      return refuse(refusal('LIQUIDATION_REVERTED', plainError(error)));
+      const failure = { error: plainError(error) };
+      return refuse(refusal('LIQUIDATION_REVERTED', failure.error));
     }
     const outcomeReason = liquidationRefusal(outcome);
     if (outcomeReason !== undefined) return refuse(outcomeReason);
@@ -446,8 +442,8 @@ export async function runFirstSendRehearsal(deps: RehearsalDeps): Promise<number
     try {
       marginUsd8 = deps.minProfitOverGasUsd8();
     } catch (error) {
-      // strict: turned into REFUSED FLOOR_POLICY_REFUSED; no margin is assumed
-      return refuse(refusal('FLOOR_POLICY_REFUSED', plainError(error)));
+      const failure = { error: plainError(error) };
+      return refuse(refusal('FLOOR_POLICY_REFUSED', failure.error));
     }
     if (marginUsd8 !== 0n) {
       return refuse(refusal('FLOOR_POLICY_REFUSED', `the removed profit margin must be 0 (${marginUsd8} USD8); a floor above zero is refused`));

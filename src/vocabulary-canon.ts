@@ -267,8 +267,8 @@ export function listRepoPaths(root: string): string[] {
         .split('\0')
         .filter((path) => path !== '')
         .sort();
+      // strict: git ls-files failed (a copy or a damaged index); fall through to the filesystem walk
     } catch {
-      // strict: fall through to the filesystem walk when git fails in a copy
     }
   }
   const paths: string[] = [];
@@ -314,7 +314,6 @@ export function listRepoTextFiles(root: string): ScannedRepo {
     try {
       buffer = readFileSync(join(root, path));
     } catch {
-      // strict: an unreadable file is reported in the skipped list, never dropped from the scan
       skipped.push({ file: path, reason: 'unreadable file' });
       continue;
     }
@@ -436,8 +435,8 @@ export function extractUsedVocabulary(root: string, files: readonly { path: stri
           if (typeof term === 'string' && term !== '') inventoryRows.push({ index, term });
         });
       }
+      // strict: malformed inventory JSON leaves inventoryRows empty; the canon check reports that as a problem
     } catch {
-      // strict: a malformed inventory file leaves inventoryRows empty; the check names it
     }
   }
 
@@ -536,8 +535,8 @@ export function extractUsedVocabulary(root: string, files: readonly { path: stri
       for (const name of Object.keys(scripts)) {
         if (/^check:[a-z0-9-]+$/.test(name)) terms.push({ term: name, category: 'gate-code', where: 'package.json scripts' });
       }
+      // strict: malformed package.json leaves the gate-code list empty; the canon check reports the missing gate codes
     } catch {
-      // strict: a malformed package.json is reported by the missing gate-code list
     }
   }
 
@@ -761,5 +760,6 @@ export function regenerateVocabularyCanon(root: string): { termCount: number; oc
     skipped: repo.skipped.length,
   };
 }
+
 
 

@@ -428,7 +428,6 @@ let goodRows: ApiRouteRow[] = [];
   try {
     pkgScripts = (JSON.parse(pkgText) as { scripts?: Record<string, string> }).scripts ?? {};
   } catch {
-    // strict: a broken package.json is reported as a failed check, not ignored
     fail('package.json is not valid JSON');
   }
   if (pkgScripts['api:routes'] === undefined) fail('package.json has no api:routes script');

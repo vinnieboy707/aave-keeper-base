@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { getAddress, isAddress, type Address } from 'viem';
-import { redactSecrets } from './logger.js';
+import { log, redactSecrets } from './logger.js';
 import type { Opportunity } from './market.js';
 import { MIN_PROFIT_OVER_GAS_RULE, profitFloorVerdict } from './profit-floor.js';
 
@@ -617,9 +617,11 @@ export function sealLegacyAudit(file = AUDIT_PATH): { moved: string; digest: str
   try {
     const parsed = JSON.parse(last ?? '') as { seq?: unknown; hash?: unknown };
     alreadyChained = typeof parsed.seq === 'number' && typeof parsed.hash === 'string';
-  } catch {
-    // strict: a legacy log whose last line is not a chain record is re-sealed whole
+  } catch (err) {
     alreadyChained = false;
+    log.warn(
+      `audit chain: the last line of ${file} is not a chain record (${err instanceof Error ? err.message.split('\n')[0] : String(err)}); sealing the legacy log whole (${lines.length} line(s))`,
+    );
   }
   if (alreadyChained) return undefined;
 

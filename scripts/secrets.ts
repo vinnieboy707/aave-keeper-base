@@ -59,7 +59,6 @@ try {
     process.exitCode = 1;
   }
 } catch (err) {
-  // strict: the reason names the file or the key, never the value.
   console.error(`secrets: ${err instanceof Error ? err.message : String(err)}`);
   process.exitCode = 1;
 }

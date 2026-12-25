@@ -79,7 +79,6 @@ function target(env: NodeJS.ProcessEnv): { ok: true; target: LoopTarget } | Loop
   try {
     parsed = new URL(rawUrl);
   } catch {
-    // strict: the malformed value is not echoed; a key can sit inside it
     return { ok: false, reason: 'bad-url: the Supabase URL is not a URL' };
   }
   if (parsed.protocol !== 'https:') {
@@ -144,7 +143,6 @@ export async function emit(
   try {
     body = JSON.stringify(row);
   } catch (err) {
-    // strict: a detail with a bigint or a cycle is refused, not thrown at the caller
     return { ok: false, reason: `bad-detail: ${describe(err, resolved.target.key)}` };
   }
 
@@ -165,7 +163,6 @@ export async function emit(
     }
     return { ok: true, status: response.status };
   } catch (err) {
-    // strict: the failure is returned to the caller; the keeper must keep running
     return { ok: false, reason: `unreachable: ${describe(err, resolved.target.key)}` };
   }
 }
@@ -221,7 +218,6 @@ export async function readInstructions(project: string, options: LoopOptions = {
       return { ok: false, reason: summarise(response.status, body, resolved.target.key) };
     }
   } catch (err) {
-    // strict: the failure is returned to the caller; a read must not stop the keeper
     return { ok: false, reason: `unreachable: ${describe(err, resolved.target.key)}` };
   }
 
@@ -229,7 +225,6 @@ export async function readInstructions(project: string, options: LoopOptions = {
   try {
     parsed = JSON.parse(body);
   } catch {
-    // strict: the body is not JSON; the reason says so rather than guessing
     return { ok: false, reason: 'bad-json: the instruction endpoint did not return JSON' };
   }
   if (!Array.isArray(parsed)) {
@@ -250,8 +245,8 @@ export function keeperVersion(): string {
       const version = (raw as { version?: unknown }).version;
       if (typeof version === 'string' && version !== '') return version;
     }
+  // strict: package.json is display metadata; when it is absent or unreadable the version is named "unknown", never used for money or a send
   } catch {
-    // strict: the version is decoration on a heartbeat; the event still goes out
     return 'unknown';
   }
   return 'unknown';

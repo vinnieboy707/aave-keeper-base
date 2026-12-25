@@ -135,7 +135,7 @@ function sameOrigin(req: IncomingMessage): boolean {
     );
     return hosts.some((host) => protos.some((proto) => parsed === `${proto}://${host}`));
   } catch {
-    // strict: an unparseable Origin header cannot match this origin, so the post is refused.
+    // strict: a malformed Origin header cannot match an allowed origin, so the cross-site post is refused
     return false;
   }
 }
@@ -189,7 +189,7 @@ function chunkRunning(): number | undefined {
     process.kill(pid, 0);
     return pid;
   } catch {
-    // strict: a dead pid is the answer to the liveness question; the lock is stale.
+    // strict: ESRCH means the recorded chunk pid is not alive, reported as no running chunk
     return undefined;
   }
 }
@@ -228,7 +228,7 @@ function journalTail(limit: number, kind: string | null): Record<string, unknown
       const entry = JSON.parse(line) as Record<string, unknown>;
       if (kind === null || entry.kind === kind) out.push(entry);
     } catch {
-      // strict: a torn trailing line from a killed writer is skipped, not fatal.
+      // strict: one unreadable journal line is skipped; the remaining lines are served
       continue;
     }
   }
@@ -283,7 +283,6 @@ const server = createServer((req, res) => {
         });
       })
       .catch((err: unknown) => {
-        // strict: a body that cannot be read is answered as a bad request, not silently dropped.
         log.warn(`dashboard login body refused: ${err instanceof Error ? err.message : String(err)}`);
         send(res, 400, 'text/plain; charset=utf-8', 'bad request\n');
       });

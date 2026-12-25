@@ -58,14 +58,9 @@ function num(value: string | undefined, fallback: number, name: string): number 
 }
 
 function usableHttp(value: string | undefined): string | undefined {
-  if (value === undefined) return undefined;
-  try {
-    const parsed = new URL(value);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? value : undefined;
-  } catch {
-    // strict: a malformed env RPC URL falls back to the recorded public HTTP host
-    return undefined;
-  }
+  if (value === undefined || !URL.canParse(value)) return undefined;
+  const parsed = new URL(value);
+  return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? value : undefined;
 }
 
 function rpcUrlFor(pair: ArbPair): string {

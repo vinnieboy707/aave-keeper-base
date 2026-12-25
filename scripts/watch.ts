@@ -36,7 +36,7 @@ function hostOf(url: string): string {
   try {
     return new URL(url).host;
   } catch {
-    // strict: the value is not echoed; a socket URL can carry a key
+    // strict: a display host only; an unparseable URL is shown as such
     return 'an unparseable URL';
   }
 }

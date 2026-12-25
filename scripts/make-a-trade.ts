@@ -140,7 +140,6 @@ async function rpc(method: string, params: unknown[]): Promise<unknown> {
       try {
         payload = JSON.parse(body) as { result?: unknown; error?: { message?: string } };
       } catch {
-        // strict: the rate-limit text is kept in lastError and reported if every attempt fails
         lastError = `rate limited (${body.slice(0, 40)})`;
         await new Promise((resolve) => setTimeout(resolve, 3000 * attempt));
         continue;
@@ -152,7 +151,6 @@ async function rpc(method: string, params: unknown[]): Promise<unknown> {
         return payload.result;
       }
     } catch (err) {
-      // strict: the error is kept in lastError and reported if every attempt fails
       lastError = err instanceof Error ? err.message : String(err);
     }
     const rate = /rate|429|busy|limit/i.test(lastError);
@@ -492,3 +490,4 @@ main().catch((err: unknown) => {
   console.error(`measurement failed on ${new URL(RPC).host}:`, err instanceof Error ? err.message : String(err));
   process.exitCode = 1;
 });
+

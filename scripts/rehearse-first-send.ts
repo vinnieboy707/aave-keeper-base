@@ -180,7 +180,6 @@ async function startFork(upstreamRpcUrl: string, blockNumber: bigint | undefined
       answered = true;
       answeredChainId = Number(BigInt(id));
     } catch (error) {
-      // strict: anvil is not listening yet; the loop proves it started or fails below
       lastError = plainError(error);
     }
     if (answered) {
@@ -267,7 +266,6 @@ async function prepareFork(localForkUrl: string): Promise<PreparationFacts> {
           });
           rows.push({ address: account.address, health: data[5], debtUsd: Number(data[1]) / 1e8 });
         } catch (error) {
-          // strict: the failed account read is pushed to accountFailures and stops the rehearsal
           accountFailures.push(`${account.address}: ${plainError(error)}`);
         }
       }),
@@ -317,8 +315,10 @@ async function prepareFork(localForkUrl: string): Promise<PreparationFacts> {
               args: [asset],
               blockNumber,
             }),
-            // strict: a symbol is a display label only; '?' keeps the reserve usable without one
-            readLiquidator({ address: asset, abi: erc20Abi, functionName: 'symbol' }).catch(() => '?'),
+            readLiquidator({ address: asset, abi: erc20Abi, functionName: 'symbol' }).catch(() => {
+              // strict: a display symbol only; '?' keeps the reserve usable and reservesBySymbol excludes it
+              return '?';
+            }),
           ]);
           details.push({
             asset,
@@ -329,7 +329,6 @@ async function prepareFork(localForkUrl: string): Promise<PreparationFacts> {
             bonus: config[3],
           });
         } catch (error) {
-          // strict: the failed reserve read is pushed to reserveFailures and stops the rehearsal
           reserveFailures.push(`${asset}: ${plainError(error)}`);
         }
       }),
@@ -370,7 +369,10 @@ async function prepareFork(localForkUrl: string): Promise<PreparationFacts> {
         abi: uniswapFactoryAbi,
         functionName: 'getPool',
         args: [hop.from, hop.to, hop.fee],
-      }).catch(() => ZERO as Address); // strict: an unreadable pool is recorded as no pool so the hop is skipped
+      }).catch(() => {
+        // strict: an unreadable pool is treated as no pool so the hop is skipped
+        return ZERO as Address;
+      });
       pools.set(key, answer === ZERO ? undefined : answer);
     }),
   );
@@ -494,7 +496,6 @@ async function simulateLiquidation(localForkUrl: string): Promise<SimulationResu
     });
     return { ok: true };
   } catch (error) {
-    // strict: the revert reason is returned as the refusal and is never treated as success
     return { ok: false, error: plainError(error) };
   }
 }
@@ -551,7 +552,7 @@ async function executeLiquidation(localForkUrl: string): Promise<LiquidationOutc
       try {
         return decodeEventLog({ abi: flashLiquidatorAbi, eventName: 'Liquidated', data: entry.data, topics: entry.topics });
       } catch {
-        // strict: a log this contract emits that is not Liquidated is not the receipt being read
+        // strict: a log that is not a Liquidated event decodes as undefined and is skipped; the search reports no event when none matches
         return undefined;
       }
     })
@@ -608,3 +609,4 @@ main().catch((error: unknown) => {
   console.error(`REFUSED: REHEARSAL_FAILED — ${plainError(error)}`);
   process.exitCode = 1;
 });
+

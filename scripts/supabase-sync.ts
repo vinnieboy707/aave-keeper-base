@@ -145,7 +145,7 @@ async function main(): Promise<void> {
 }
 
 main().catch((err: unknown) => {
-  // strict: reported on stderr and turned into a non-zero exit code, which is the
+  // strict: the failure is written to stderr and the process exits 1
   // only channel an operator command has
   process.stderr.write(`${err instanceof Error ? err.message : String(err)}\n`);
   process.exitCode = 1;

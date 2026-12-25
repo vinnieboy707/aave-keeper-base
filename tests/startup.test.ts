@@ -15,7 +15,7 @@ const ORACLE = '0x54586bE62E3c3580375aE3723C145253060Ca0C2' as Address;
 /** A socket that the test opens and closes by hand. */
 function flappingSocket(onOpen: () => void): TriggerSocket & { open(): void; closeEvent(): void } {
   let close: () => void = () => undefined;
-  const socket = {
+  const socket: TriggerSocket & { open(): void; closeEvent(): void } = {
     onOpen: (handler: () => void) => {
       onOpen = handler;
     },
@@ -29,8 +29,7 @@ function flappingSocket(onOpen: () => void): TriggerSocket & { open(): void; clo
     open: () => onOpen(),
     closeEvent: () => close(),
   };
-  void socket;
-  return socket as unknown as TriggerSocket & { open(): void; closeEvent(): void };
+  return socket;
 }
 
 describe('a socket that keeps dropping backs off', () => {

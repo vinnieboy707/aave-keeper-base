@@ -33,6 +33,7 @@ import type { KeeperClient, KeeperWallet } from '../src/chain.js';
 import type { Config } from '../src/config.js';
 import type { LiquidateParams } from '../src/prepared.js';
 import type { AttemptFeeLedgerRow, PublicFeeLedgerRow } from '../src/roll.js';
+import { realClient, realWallet, withOverrides } from './helpers/chain-double.js';
 
 const REPO = process.cwd();
 const ENTRY = chainEntry(1);
@@ -60,17 +61,26 @@ const innerAbi = parseAbi([
   'function getUserAccountData(address user) view returns (uint256 totalCollateralBase, uint256 totalDebtBase, uint256 availableBorrowsBase, uint256 currentLiquidationThreshold, uint256 ltv, uint256 healthFactor)',
 ]);
 
-interface FakeResponse {
-  ok: boolean;
-  status: number;
-  text: () => Promise<string>;
-}
+const respond = (status: number, body = ''): Response => new Response(body, { status });
 
-const respond = (status: number, body = ''): FakeResponse => ({
-  ok: status >= 200 && status < 300,
-  status,
-  text: async () => body,
-});
+/** Header names are case-insensitive; the fake reads the lowercase name it sets. */
+function headerRecord(headers: unknown): Record<string, string> {
+  if (headers === undefined || headers === null) return {};
+  if (headers instanceof Headers) return Object.fromEntries(headers.entries());
+  if (Array.isArray(headers)) {
+    const out: Record<string, string> = {};
+    for (const entry of headers) {
+      if (Array.isArray(entry) && entry.length >= 2) out[String(entry[0])] = String(entry[1]);
+    }
+    return out;
+  }
+  if (typeof headers === 'object') {
+    const out: Record<string, string> = {};
+    for (const [key, value] of Object.entries(headers)) out[key] = String(value);
+    return out;
+  }
+  return {};
+}
 
 interface AlertBody {
   level: string;
@@ -109,13 +119,10 @@ function setEnv(name: string, value: string | undefined): void {
   else process.env[name] = value;
 }
 
-const fakeFetch = async (
-  input: string | URL | Request,
-  init?: { headers?: Record<string, string>; body?: string },
-): Promise<FakeResponse> => {
+const fakeFetch: typeof fetch = async (input, init) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-  const headers = init?.headers ?? {};
-  const body = init?.body ?? '';
+  const headers = headerRecord(init?.headers);
+  const body = typeof init?.body === 'string' ? init.body : '';
 
   if (url === `${SUPABASE_URL}/rest/v1/fee_ledger`) {
     const rows = JSON.parse(body) as FeeLedgerWriteRow[];
@@ -418,8 +425,8 @@ function scriptedClient(options: ScenarioOptions, state: ScriptedState): Scenari
     },
   };
   return {
-    client: client as unknown as KeeperClient,
-    wallet: wallet as unknown as KeeperWallet,
+    client: withOverrides(realClient(), client),
+    wallet: withOverrides(realWallet(), wallet),
     writes,
   };
 }
@@ -560,7 +567,7 @@ before(async () => {
     tuning: [],
   };
 
-  globalThis.fetch = fakeFetch as unknown as typeof fetch;
+  globalThis.fetch = fakeFetch;
   console.log = () => undefined;
   console.warn = () => undefined;
   console.error = (...args: unknown[]) => {

@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Address } from 'viem';
-import type { KeeperClient } from '../src/chain.js';
+import { realClient, withOverrides } from './helpers/chain-double.js';
 import {
   BALANCER_V2_VAULT,
   FLASH_FEE_MAX_AGE_MS,
@@ -51,7 +51,7 @@ function fake(script: { collector?: Address; fee?: bigint; vaultFails?: boolean;
       throw new Error(`unscripted call ${args.functionName}`);
     },
   };
-  return { client: client as unknown as KeeperClient, calls };
+  return { client: withOverrides(realClient(), { readContract: client.readContract }), calls };
 }
 
 test('reads the collector and the fee it charges', async () => {

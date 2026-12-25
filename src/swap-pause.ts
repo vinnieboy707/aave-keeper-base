@@ -44,7 +44,6 @@ export function pauseVerdict(present: boolean, raw: string | undefined): SwapPau
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
-    // strict: a damaged pause file is refused closed, which is the safe answer
   } catch {
     return { paused: true, reason: 'pause-file-unreadable', detail: { closed: true } };
   }
@@ -72,7 +71,7 @@ export function readSwapPause(file: string = pausePath()): SwapPause {
   let raw: string;
   try {
     raw = readFileSync(file, 'utf8');
-    // strict: the file exists and cannot be read: that is a pause, not an open road
+    // strict: an unreadable pause file reads as present and paused; the named pause-file-unreadable refusal is returned
   } catch {
     return pauseVerdict(true, undefined);
   }

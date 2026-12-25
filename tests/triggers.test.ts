@@ -86,9 +86,8 @@ describe('the triggers never send', () => {
     for (const forbidden of ['sendTransaction', 'writeContract', 'privateKey', 'privateKeyToAccount', 'createWalletClient']) {
       assert.equal(text.includes(forbidden), false, `src/triggers.ts mentions ${forbidden}`);
     }
-    const runner = TriggerRunner.prototype as unknown as Record<string, unknown>;
     for (const method of ['send', 'sign', 'liquidate']) {
-      assert.equal(typeof runner[method], 'undefined', `the runner exposes ${method}`);
+      assert.equal(typeof Reflect.get(TriggerRunner.prototype, method), 'undefined', `the runner exposes ${method}`);
     }
   });
 });

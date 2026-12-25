@@ -10,8 +10,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { encodeAbiParameters, parseAbi, type Address, type Hex } from 'viem';
 import { PriceWatch } from '../src/oracle-feed.js';
-import type { KeeperClient } from '../src/chain.js';
-import type { Config } from '../src/config.js';
+import { realClient, testConfig, withOverrides } from './helpers/chain-double.js';
 import { MULTICALL3, decodeAssetPrices, decodeHealthFactors, readAccountsAtHead } from '../src/triggers.js';
 
 const POOL = '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5' as Address;
@@ -203,7 +202,7 @@ describe('a price row that answered nothing is not a price of zero', () => {
 describe('the price watch detects a move without a second read', () => {
   function watch(prices: Map<Address, bigint>): { priceWatch: PriceWatch; calls: () => number } {
     let count = 0;
-    const client = {
+    const client = withOverrides(realClient(), {
       multicall: async (args: { contracts: { args: readonly [Address] }[] }) => {
         count += 1;
         return args.contracts.map((contract) => ({
@@ -212,8 +211,8 @@ describe('the price watch detects a move without a second read', () => {
         }));
       },
       readContract: async () => [],
-    } as unknown as KeeperClient;
-    const cfg = { poolAddress: POOL, oracle: ORACLE } as unknown as Config;
+    });
+    const cfg = testConfig({ poolAddress: POOL, oracle: ORACLE });
     return { priceWatch: new PriceWatch(client, cfg), calls: () => count };
   }
 

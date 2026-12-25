@@ -3,33 +3,39 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { PROVIDER, encodeExecuteRoute, encodeRoute, providerIdForKind, singleLegRoute, type ExecutableRoute } from '../src/route-encode.js';
 
-const fixture = JSON.parse(readFileSync('fixtures/route.json', 'utf8')) as {
-  route: Record<string, unknown>;
+interface RouteFixtureLeg {
+  kind: number;
+  tokenIn: `0x${string}`;
+  tokenOut: `0x${string}`;
+  pool: `0x${string}`;
+  fee: number;
+  tickSpacing: number;
+  hooks: `0x${string}`;
+  zeroForOne: boolean;
+  sqrtPriceLimitX96: string;
+}
+
+interface RouteFixture {
+  provider: number;
+  providerAddress: `0x${string}`;
+  asset: `0x${string}`;
+  amount: string;
+  minOut: string;
+  minProfitUsd: string;
+  deadline: string;
+  legs: RouteFixtureLeg[];
+}
+
+interface Fixture {
+  route: RouteFixture;
   routeAbi: `0x${string}`;
   data: `0x${string}`;
-};
+}
+
+const fixture = JSON.parse(readFileSync('fixtures/route.json', 'utf8')) as Fixture;
 
 function routeFromFixture(): ExecutableRoute {
-  const raw = fixture.route as unknown as {
-    provider: number;
-    providerAddress: `0x${string}`;
-    asset: `0x${string}`;
-    amount: string;
-    minOut: string;
-    minProfitUsd: string;
-    deadline: string;
-    legs: {
-      kind: number;
-      tokenIn: `0x${string}`;
-      tokenOut: `0x${string}`;
-      pool: `0x${string}`;
-      fee: number;
-      tickSpacing: number;
-      hooks: `0x${string}`;
-      zeroForOne: boolean;
-      sqrtPriceLimitX96: string;
-    }[];
-  };
+  const raw = fixture.route;
   return {
     provider: raw.provider,
     providerAddress: raw.providerAddress,

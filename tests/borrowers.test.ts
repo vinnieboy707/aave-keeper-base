@@ -18,6 +18,7 @@ import {
 } from '../src/borrowers.js';
 import type { KeeperClient } from '../src/chain.js';
 import type { Config } from '../src/config.js';
+import { realClient, testConfig, withOverrides } from './helpers/chain-double.js';
 
 const POOL = '0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2' as Address;
 const USER_A = '0x00000000000000000000000000000000000000a1' as Address;
@@ -26,19 +27,19 @@ const USER_C = '0x00000000000000000000000000000000000000c3' as Address;
 const BODY_MARKER = 'REQUEST-BODY-MUST-NOT-REACH-THE-LOG';
 
 function config(overrides: Partial<Config> = {}): Config {
-  return {
+  return testConfig({
     chainId: 1,
     rpcUrls: ['https://ethereum-rpc.publicnode.com', 'https://rpc.flashbots.net'],
     poolAddress: POOL,
     maxBorrowers: 100,
     ...overrides,
-  } as unknown as Config;
+  });
 }
 
 function clientAt(latest: bigint): KeeperClient {
-  return {
+  return withOverrides(realClient(config()), {
     getBlockNumber: async () => latest,
-  } as unknown as KeeperClient;
+  });
 }
 
 interface RecordedCall {

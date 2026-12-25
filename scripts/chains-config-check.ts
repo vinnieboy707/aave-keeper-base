@@ -115,13 +115,7 @@ function walk(value: unknown, path: string, problems: string[]): void {
   for (const key of ['address', 'owner', 'operator'] as const) {
     const value = record[key];
     if (typeof value !== 'string') continue;
-    let checksummed: string | undefined;
-    try {
-      checksummed = isAddress(value) ? getAddress(value) : undefined;
-    } catch {
-      // strict: an invalid address is not thrown; it is reported as a gate problem below
-      checksummed = undefined;
-    }
+    const checksummed: string | undefined = isAddress(value) ? getAddress(value) : undefined;
     if (checksummed === undefined) problems.push(`${path}.${key} ${value} is not a valid address`);
     else if (checksummed !== value) problems.push(`${path}.${key} ${value} is not EIP-55 checksummed; use ${checksummed}`);
   }
@@ -351,7 +345,6 @@ export function checkChainConfigs(root = '.', spec = readSpec(root).spec): strin
     try {
       cfg = JSON.parse(readFileSync(join(dir, file), 'utf8')) as ChainConfig;
     } catch (error) {
-      // strict: an unreadable file is reported as a gate problem on this line
       problems.push(`${CONFIG_DIR}/${file}: not valid JSON: ${(error as Error).message}`);
       continue;
     }
@@ -384,3 +377,4 @@ function main(): void {
 }
 
 if (process.argv[1]?.endsWith('chains-config-check.ts')) main();
+

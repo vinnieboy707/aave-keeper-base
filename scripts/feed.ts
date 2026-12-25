@@ -36,30 +36,22 @@ interface BoardPool {
 
 /** Hides credentials before any URL is printed. */
 export function redactUrl(raw: string): string {
-  try {
-    const url = new URL(raw);
-    if (url.username !== '' || url.password !== '') {
-      url.username = '***';
-      url.password = '***';
-    }
-    for (const key of url.searchParams.keys()) {
-      if (/key|token|secret|apikey/i.test(key)) url.searchParams.set(key, '***');
-    }
-    return url.toString();
-  } catch {
-    // strict: an unparseable URL is unprintable, so the redacted form is a label
-    return '<unparseable rpc url>';
+  if (!URL.canParse(raw)) return '<unparseable rpc url>';
+  const url = new URL(raw);
+  if (url.username !== '' || url.password !== '') {
+    url.username = '***';
+    url.password = '***';
   }
+  for (const key of url.searchParams.keys()) {
+    if (/key|token|secret|apikey/i.test(key)) url.searchParams.set(key, '***');
+  }
+  return url.toString();
 }
 
 function isPublicEndpoint(raw: string): boolean {
-  try {
-    const host = new URL(raw).hostname;
-    return PUBLIC_HOSTS.some((known) => host === known || host.endsWith(`.${known}`));
-  } catch {
-    // strict: an unparseable endpoint is treated as public, so it is refused
-    return true;
-  }
+  if (!URL.canParse(raw)) return true;
+  const host = new URL(raw).hostname;
+  return PUBLIC_HOSTS.some((known) => host === known || host.endsWith(`.${known}`));
 }
 
 async function main(): Promise<void> {

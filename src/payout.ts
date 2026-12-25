@@ -59,7 +59,7 @@ export function findPayout(logs: readonly RawLog[], contract: Address, user: Add
         flashFee: args.flashFee,
         profit: args.profit,
       };
-    // strict: not our event; a missing payout is reported by the caller
+    // strict: a log that is not our payout event (another topic, or a shape we do not decode) is skipped; the caller reports "event missing" when no payout matches
     } catch {
       // Not one of our events (or a topic shape we do not know): skip it. The
       // "event missing" case is reported by the caller, not swallowed here.

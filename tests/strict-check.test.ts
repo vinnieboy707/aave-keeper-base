@@ -62,6 +62,8 @@ function repository(files: Record<string, string>, reviewed = 0): string {
     join(dir, 'src', 'fatal.ts'),
     [
       'export const DEFAULT_ALERT_TIMEOUT_MS = 5000;',
+      "emitter.on('uncaughtException', handler);",
+      "emitter.on('unhandledRejection', handler);",
       '// sink.audit( sink.halt( sink.alert( sink.exit(1)',
       'export const fatal = true;',
       '',
@@ -257,6 +259,105 @@ test('an assigned emit result with no ok check fails, and a checked one passes',
   });
   const green = run(good);
   assert.equal(green.status, 0, green.output);
+});
+
+test('a handler that records its failure is not a degradation, and a leftover marker fails as redundant', () => {
+  const body = (marker: string) =>
+    [
+      'export function work(errors: string[]): void {',
+      '  try {',
+      '    risky();',
+      '  } catch {',
+      `    errors.push(String(err));${marker}`,
+      '  }',
+      '}',
+      '',
+    ].join('\n');
+  const green = run(repository({ 'src/probe.ts': body('') }));
+  assert.equal(green.status, 0, green.output);
+  assert.match(green.output, /0 counted test doubles, 0 reviewed degradations/);
+
+  const red = run(repository({ 'src/probe.ts': body(' // strict: old excuse') }));
+  assert.equal(red.status, 1, red.output);
+  assert.match(red.output, /carries a "\/\/ strict:" marker on a handler that already records — remove the marker/);
+});
+
+test('a stray strict marker that is not counted fails the gate', () => {
+  const dir = repository({ 'src/probe.ts': 'export const value = 1; // strict: stray note\n' });
+  const red = run(dir);
+  assert.equal(red.status, 1, red.output);
+  assert.match(red.output, /reviewedDegradations markers found 1, counted 0/);
+});
+
+test('a push into an unrelated list does not excuse a silent catch, and a failure list does', () => {
+  const silent = repository({
+    'src/probe.ts': [
+      'export function work(items: number[]): void {',
+      '  try {',
+      '    risky();',
+      '  } catch {',
+      '    items.push(1);',
+      '  }',
+      '}',
+      '',
+    ].join('\n'),
+  });
+  const red = run(silent);
+  assert.equal(red.status, 1, red.output);
+  assert.match(red.output, /src\/probe\.ts:4 catch records nothing/);
+
+  const recorded = repository({
+    'src/probe.ts': [
+      'export function work(failures: string[]): void {',
+      '  try {',
+      '    risky();',
+      '  } catch (err) {',
+      '    failures.push(String(err));',
+      '  }',
+      '}',
+      '',
+    ].join('\n'),
+  });
+  const green = run(recorded);
+  assert.equal(green.status, 0, green.output);
+});
+
+function fatalFixture(overrides: Record<string, string> = {}): string {
+  const lines = {
+    timeout: 'export const DEFAULT_ALERT_TIMEOUT_MS = 5000;',
+    uncaught: "emitter.on('uncaughtException', handler);",
+    rejection: "emitter.on('unhandledRejection', handler);",
+    audit: 'sink.audit({ event: "fatal" });',
+    halt: 'sink.halt(reason);',
+    alert: 'sink.alert({ level: "error", message });',
+    exit: 'sink.exit(1);',
+    ...overrides,
+  };
+  return Object.values(lines).filter((line) => line !== '').join('\n') + '\n';
+}
+
+test('strict-check fails when a fatal listener, the audit row or the non-zero exit is removed', () => {
+  const index = 'installFatalHandlers(fatalSink);\n';
+  const green = run(repository({ 'src/index.ts': index, 'src/fatal.ts': fatalFixture() }));
+  assert.equal(green.status, 0, green.output);
+
+  const noRejection = run(repository({ 'src/index.ts': index, 'src/fatal.ts': fatalFixture({ rejection: '' }) }));
+  assert.equal(noRejection.status, 1, noRejection.output);
+  assert.match(noRejection.output, /does not listen for unhandledRejection/);
+
+  const noUncaught = run(repository({ 'src/index.ts': index, 'src/fatal.ts': fatalFixture({ uncaught: '' }) }));
+  assert.equal(noUncaught.status, 1, noUncaught.output);
+  assert.match(noUncaught.output, /does not listen for uncaughtException/);
+
+  const noAudit = run(repository({ 'src/index.ts': index, 'src/fatal.ts': fatalFixture({ audit: '' }) }));
+  assert.equal(noAudit.status, 1, noAudit.output);
+  assert.match(noAudit.output, /does not audit a fatal error/);
+
+  const quietExit = run(
+    repository({ 'src/index.ts': index, 'src/fatal.ts': fatalFixture({ exit: 'sink.exit(1); sink.exit(0);' }) }),
+  );
+  assert.equal(quietExit.status, 1, quietExit.output);
+  assert.match(quietExit.output, /exits 0 on a fatal error/);
 });
 
 test('the shipped tree passes strict-check with zero silent catch sites and zero dropped promises', () => {

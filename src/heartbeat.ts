@@ -48,14 +48,14 @@ export function readHeartbeat(file: string): Heartbeat | undefined {
   let raw: string;
   try {
     raw = readFileSync(file, 'utf8');
-    // strict: no heartbeat file yet is a named absence, returned as undefined
+  // strict: a missing heartbeat file is reported as undefined; every rule reads that as absent and fails closed
   } catch {
     return undefined;
   }
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
-    // strict: a damaged heartbeat is returned as undefined, never guessed at
+  // strict: a damaged heartbeat file is reported as undefined, never guessed at
   } catch {
     return undefined;
   }

@@ -15,6 +15,7 @@ import { describe, it } from 'node:test';
 
 import { loadConfig } from '../src/config.js';
 import type { KeeperClient } from '../src/chain.js';
+import { realClient, withOverrides } from './helpers/chain-double.js';
 
 const HALT_REASON = 'test halt: three consecutive execution failures';
 
@@ -25,7 +26,7 @@ function stubClient(onCall: () => void): KeeperClient {
       onCall();
       throw new Error('the chain must not be read before the start-up refusal');
     };
-  const client = {
+  return withOverrides(realClient(), {
     getBlockNumber: call(),
     readContract: call(),
     getBalance: call(),
@@ -43,8 +44,7 @@ function stubClient(onCall: () => void): KeeperClient {
     getCode: call(),
     getLogs: call(),
     getFeeHistory: call(),
-  };
-  return client as unknown as KeeperClient;
+  });
 }
 
 function stateFile(halted: boolean): { dir: string; path: string } {

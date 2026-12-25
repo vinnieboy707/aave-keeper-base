@@ -226,8 +226,8 @@ function decodeUint(entry, abi, functionName) {
   if (!entry || entry.success !== true) return null;
   try {
     return decodeFunctionResult({ abi, functionName, data: entry.returnData });
+  // strict: a decode failure returns null; callers print it as a missing value in the summary counts
   } catch {
-    // strict: decode failure returns null and the caller records FAILED/UNKNOWN
     return null;
   }
 }

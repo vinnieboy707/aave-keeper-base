@@ -82,20 +82,20 @@ export async function handleFatal(
         ? `recoverable WebSocket race ignored (${message}); the HTTP fallback carries the keeper`
         : message,
     );
+  // strict: the process is already dying; a logger failure has nowhere else to go
   } catch {
-    // strict: the process is already dying; a logger failure has nowhere else to go
   }
   try {
     sink.audit({ event: socketRace ? 'socket-race' : 'fatal', kind, error: message });
+  // strict: the process is already dying; the halt and alert below still report the crash
   } catch {
-    // strict: audit write failed while dying; the halt and alert below still report it
   }
   if (socketRace) return;
   if (options.halt !== false) {
     try {
       sink.halt(message);
+    // strict: the process is already dying; the alert below still reports the crash
     } catch {
-      // strict: state file unreadable while dying; the alert below still reports it
     }
   }
   try {
@@ -103,8 +103,8 @@ export async function handleFatal(
       sink.alert({ level: 'error', message: `keeper crashed: ${message}`, meta: { kind } }),
       options.timeoutMs ?? DEFAULT_ALERT_TIMEOUT_MS,
     );
+  // strict: the process is already dying; the audit row and exit code still stand
   } catch {
-    // strict: alert delivery failed; the audit line and the exit code still stand
   }
 
   sink.exit(1);
@@ -120,22 +120,26 @@ export function installFatalHandlers(sink: FatalSink, emitter: FatalEmitter = pr
 
   const onFatal = (kind: string) => (err: unknown): void => {
     if (socketSendBeforeOpen(err)) {
-      // strict: handleFatal wraps every sink step and always exits 1; it is designed never to reject
-      void handleFatal(sink, kind, err);
+      void handleFatal(sink, kind, err).catch((failure: unknown) => {
+        sink.log(`${kind} handler failed: ${describeFatal(failure)}`);
+        sink.exit(1);
+      });
       return;
     }
     if (handling) {
       try {
         sink.log(`${kind} while already handling a fatal error: ${describeFatal(err)}`);
+      // strict: nothing left to report with; the exit below is the report
       } catch {
-        // strict: nothing left to report with; the exit below is the report
       }
       sink.exit(1);
       return;
     }
     handling = true;
-    // strict: handleFatal wraps every sink step and always exits 1; it is designed never to reject
-    void handleFatal(sink, kind, err);
+    void handleFatal(sink, kind, err).catch((failure: unknown) => {
+      sink.log(`${kind} handler failed: ${describeFatal(failure)}`);
+      sink.exit(1);
+    });
   };
 
   emitter.on('uncaughtException', onFatal('uncaughtException'));

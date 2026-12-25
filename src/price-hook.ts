@@ -526,7 +526,13 @@ export class PriceFeed {
     this.stopped = false;
     // Polling starts first and is never stopped by the socket: the HTTP poll is
     // the fallback the socket degrades to, so it must already be running.
-    this.pollTimer = this.timers.setInterval(() => void this.poll(), this.options.pollMs); // strict: poll catches its own read failure and logs it; the timer callback must not reject
+    this.pollTimer = this.timers.setInterval(() => {
+      this.poll().catch((err: unknown) => {
+        this.options.log.warn(
+          `price hook: the poll pass failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`,
+        );
+      });
+    }, this.options.pollMs);
     const url = this.options.url;
     if (url === undefined) {
       this.options.log.info(

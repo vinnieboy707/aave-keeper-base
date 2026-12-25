@@ -314,7 +314,6 @@ export function verifySendProofLedger(file: string = SEND_PROOF_LEDGER_PATH): { 
     try {
       parsed = JSON.parse(line);
     } catch {
-      // strict: the parse failure is recorded as an error line for the caller to print
       errors.push(`line ${index + 1} is not JSON`);
       continue;
     }
@@ -381,3 +380,4 @@ export const SEND_PATHS: readonly SendPathSpec[] = [
     writeProof: writeSendProof,
   }),
 ];
+

@@ -206,8 +206,7 @@ export function parseJsonLines(text: string): { rows: Record<string, unknown>[];
       } else {
         badLines.push(index + 1);
       }
-    } catch {
-      // strict: the bad line number is recorded in badLines and reported by the check
+    } catch (err) {
       badLines.push(index + 1);
     }
   }

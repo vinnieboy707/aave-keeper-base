@@ -241,10 +241,10 @@ async function main(): Promise<void> {
     const cost = gasCostAtMaxFee({ gas: totalGas, fees });
 
     // The dollar figure comes from this chain's own oracle, never a fixed rate.
-    // strict: a failed price read prints "ETH price FAILED" instead of a dollar figure
     const ethUsd = await client
       .readContract({ address: entry.oracle, abi: oracleAbi, functionName: 'getAssetPrice', args: [entry.weth] })
-      .catch(() => undefined); // strict: an unread ETH price leaves the USD cost unknown; the row prints ETH price FAILED
+      // strict: an unread oracle price is printed as ETH price FAILED and ownerSpendRefusal refuses the send
+      .catch(() => undefined);
     const usd = ethUsd === undefined ? undefined : (Number(cost) / 1e18) * (Number(ethUsd) / 1e8);
 
     console.log(`\ngas estimate: ${pending.length} tx, ${totalGas} gas total (${gasEstimates[0]} for the first)`);

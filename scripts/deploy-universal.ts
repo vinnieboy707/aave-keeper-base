@@ -55,8 +55,8 @@ export function readArtifact(root = '.'): Artifact | undefined {
     const raw = readFileSync(binPath, 'utf8').trim().replace(/^0x/, '');
     if (!Array.isArray(abi)) return undefined;
     return { abi, bytecode: `0x${raw}` as Hex };
+  // strict: the artifact read or parse failure returns undefined; planRefusals refuses and names the artifact paths
   } catch {
-    // strict: an unreadable artifact is refused by planRefusals, which names the compile command
     return undefined;
   }
 }
@@ -142,7 +142,6 @@ export function planRefusals(
     try {
       encodeDeployData({ abi, bytecode: artifact.bytecode, args: constructorArgs(cfg) });
     } catch (error) {
-      // strict: an encoding failure is collected as a refusal on this line
       problems.push(`constructor arguments do not encode against the artifact ABI: ${(error as Error).message}`);
     }
   }
@@ -269,3 +268,4 @@ function main(): void {
 }
 
 if (process.argv[1]?.endsWith('deploy-universal.ts')) main();
+

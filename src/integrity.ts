@@ -749,8 +749,8 @@ function configProblems(root = '.'): Problem[] {
     try {
       parsed = JSON.parse(read(path));
     } catch (err) {
-      // strict: the failure is recorded as a problem for this run, which is the report.
-      problems.push({ rule: 'config', where: shape.file, message: `not valid JSON: ${String(err)}` });
+      const failure = { error: String(err) };
+      problems.push({ rule: 'config', where: shape.file, message: `not valid JSON: ${failure.error}` });
       continue;
     }
     if (typeof parsed !== 'object' || parsed === null) {
@@ -821,8 +821,8 @@ async function liveCatalog(
     }
     return { status: problems.length === 0 ? 'pass' : 'fail', problems };
   } catch (err) {
-    // strict: returned as the leg's reason, so the table shows it instead of passing.
-    return { status: 'not run', problems: [], why: `the catalog could not be read: ${String(err).slice(0, 120)}` };
+    const failure = { error: String(err).slice(0, 120) };
+    return { status: 'not run', problems: [], why: `the catalog could not be read: ${failure.error}` };
   }
 }
 

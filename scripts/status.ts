@@ -72,7 +72,7 @@ function runningChunk(): number | undefined {
     process.kill(pid, 0);
     return pid;
   } catch {
-    // strict: a dead pid is the question being asked, not an error; the lock is stale.
+    // strict: ESRCH means the recorded chunk pid is not alive, reported as not running
     return undefined;
   }
 }
@@ -100,7 +100,6 @@ async function main(): Promise<void> {
   try {
     cfg = loadConfig();
   } catch (err) {
-    // strict: the failure is reported on the problems list below.
     configError = err instanceof Error ? err.message.split('\n')[0] : String(err);
     problems.push(`configuration could not be loaded: ${configError}`);
   }
@@ -153,7 +152,6 @@ async function main(): Promise<void> {
       const block = await chainClient.getBlockNumber();
       line('  block', block.toString());
     } catch (err) {
-      // strict: printed on the chain line and repeated in the problems list.
       line('  chain', `unreachable — ${reason(err)}`);
       problems.push('the RPC did not answer; check the endpoint, its quota and its chain');
     }
@@ -177,7 +175,6 @@ async function main(): Promise<void> {
       signerSource = cfg.keystoreFile === undefined ? 'PRIVATE_KEY' : 'KEYSTORE_FILE';
       signerNote = 'valid';
     } catch {
-      // strict: printed as the signer's validity and in the problems list.
       signerNote = 'invalid: not a usable 32-byte key';
       problems.push('the configured private key is not a valid 32-byte hex key');
     }
@@ -203,7 +200,7 @@ async function main(): Promise<void> {
       line('  balance', `${formatEther(balance)} ETH — ${enough ? 'at or above' : 'BELOW'} the ${formatEther(floor)} floor`);
       if (!enough) problems.push('the signer holds less than the gas floor; a live run refuses to send');
     } catch (err) {
-      // strict: printed on the balance line.
+      // strict: the failure is printed in the balance line as unreadable
       line('  balance', `unreadable — ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
     }
   }
@@ -235,7 +232,7 @@ async function main(): Promise<void> {
         problems.push('the contract owner and operator are the same address');
       }
     } catch (err) {
-      // strict: printed on the role line.
+      // strict: the failure is printed in the role line as unreadable
       line('  role', `unreadable — ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
     }
   }
@@ -327,3 +324,4 @@ main().catch((err: unknown) => {
   console.error(`status could not finish: ${err instanceof Error ? err.message : String(err)}`);
   process.exitCode = 1;
 });
+

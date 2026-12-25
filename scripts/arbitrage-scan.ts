@@ -70,14 +70,9 @@ async function main(): Promise<void> {
     const pair: ArbPair | undefined = arbPairForChain(chainId);
     if (pair === undefined) throw new Error(`no arbitrage pair is configured for --chain ${chainName}`);
     const usableHttp = (value: string | undefined): string | undefined => {
-      if (value === undefined) return undefined;
-      try {
-        const parsed = new URL(value);
-        return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? value : undefined;
-      } catch {
-        // strict: a malformed env RPC URL is not fatal; the documented public HTTP endpoint is used.
-        return undefined;
-      }
+      if (value === undefined || !URL.canParse(value)) return undefined;
+      const parsed = new URL(value);
+      return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? value : undefined;
     };
     const rpcUrl =
       chainId === 8453
