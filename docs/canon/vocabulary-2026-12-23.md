@@ -5,9 +5,9 @@ m340 vocabulary canon. One list of every vocabulary term this repository uses: i
 ## Summary
 
 - Terms: 467
-- Files scanned: 1597
+- Files scanned: 1598
 - Files skipped: 3
-- Occurrence lines: 421903
+- Occurrence lines: 421935
 
 ## Terms
 
@@ -14360,6 +14360,7 @@ OPEN-WORK.json:3840
 OPEN-WORK.json:4027
 OPEN-WORK.json:4038
 OPEN-WORK.json:4192
+OPEN-WORK.json:4672
 READINESS.md:42
 READINESS.md:75
 READINESS.md:100
@@ -15389,6 +15390,7 @@ handoff/log/20261224T013542151Z-freebuff-freebuff-cloud-344432.md:4
 handoff/log/20261224T013542151Z-freebuff-freebuff-cloud-344432.md:7
 handoff/log/20261224T014657578Z-freebuff-freebuff-cloud-1ff203.md:4
 handoff/log/20261224T014657578Z-freebuff-freebuff-cloud-1ff203.md:7
+handoff/log/20261225T000207367Z-freebuff-freebuff-cloud-d1a023.md:4
 jobs/queue-triage.json:201
 scripts/check-stats.mjs:45
 scripts/check-stats.mjs:615
@@ -37401,7 +37403,10 @@ OPEN-WORK.json:4677
 OPEN-WORK.json:4678
 OPEN-WORK.json:4678
 OPEN-WORK.json:4681
-OPEN-WORK.json:4689
+OPEN-WORK.json:4685
+OPEN-WORK.json:4686
+OPEN-WORK.json:4686
+OPEN-WORK.json:4693
 READINESS.md:29
 READINESS.md:36
 READINESS.md:37
@@ -43127,6 +43132,9 @@ docs/audit/m351-phone-base-deploy-line-2026-12-24.md:131
 docs/audit/m351-phone-base-deploy-line-2026-12-24.md:132
 docs/audit/m351-phone-base-deploy-line-2026-12-24.md:132
 docs/audit/m351-phone-base-deploy-line-2026-12-24.md:132
+docs/audit/m351-phone-base-deploy-line-2026-12-24.md:147
+docs/audit/m351-phone-base-deploy-line-2026-12-24.md:148
+docs/audit/m351-phone-base-deploy-line-2026-12-24.md:155
 docs/audit/mainnet-readiness-2026-12-21.md:61
 docs/audit/mainnet-readiness-2026-12-21.md:63
 docs/audit/mainnet-readiness-2026-12-21.md:64
@@ -45018,6 +45026,10 @@ handoff/log/20261224T213534478Z-freebuff-freebuff-cloud-ec099b.md:6
 handoff/log/20261224T213534478Z-freebuff-freebuff-cloud-ec099b.md:6
 handoff/log/20261224T230847633Z-freebuff-freebuff-cloud-6d5e20.md:3
 handoff/log/20261224T230847633Z-freebuff-freebuff-cloud-6d5e20.md:3
+handoff/log/20261225T000207367Z-freebuff-freebuff-cloud-d1a023.md:3
+handoff/log/20261225T000207367Z-freebuff-freebuff-cloud-d1a023.md:3
+handoff/log/20261225T000207367Z-freebuff-freebuff-cloud-d1a023.md:6
+handoff/log/20261225T000207367Z-freebuff-freebuff-cloud-d1a023.md:6
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:139
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:375
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:670
@@ -126163,6 +126175,7 @@ OPEN-WORK.json:3541
 OPEN-WORK.json:3575
 OPEN-WORK.json:3671
 OPEN-WORK.json:3689
+OPEN-WORK.json:4686
 READINESS.md:29
 READINESS.md:145
 data/codebase-inventory-2026-12-21.json:45
@@ -126779,6 +126792,8 @@ handoff/log/20261224T181103855Z-freebuff-freebuff-cloud-1a2e29.md:7
 handoff/log/20261224T213534478Z-freebuff-freebuff-cloud-ec099b.md:6
 handoff/log/20261224T230847633Z-freebuff-freebuff-cloud-6d5e20.md:6
 handoff/log/20261224T233616364Z-freebuff-freebuff-cloud-3c8e8c.md:6
+handoff/log/20261225T000207367Z-freebuff-freebuff-cloud-d1a023.md:3
+handoff/log/20261225T000207367Z-freebuff-freebuff-cloud-d1a023.md:6
 package.json:29
 package.json:60
 package.json:148
@@ -127440,6 +127455,7 @@ tests/freebuff-cli.test.ts:331
 
 ```text
 AGENTS.md:308
+OPEN-WORK.json:4686
 criticality.json:5953
 docs/CHANGELOG.md:36
 docs/CHANGELOG.md:45
@@ -127464,6 +127480,7 @@ docs/audit/m341-chenzo-yes-2026-12-24.md:118
 docs/audit/m342-banking-frontend-2026-12-24.md:123
 docs/audit/m351-phone-base-deploy-line-2026-12-24.md:151
 handoff/log/20261224T233616364Z-freebuff-freebuff-cloud-3c8e8c.md:6
+handoff/log/20261225T000207367Z-freebuff-freebuff-cloud-d1a023.md:3
 package.json:29
 package.json:198
 package.json:202
@@ -128192,6 +128209,7 @@ OPEN-WORK.json:3575
 OPEN-WORK.json:3671
 OPEN-WORK.json:3689
 OPEN-WORK.json:3723
+OPEN-WORK.json:4686
 criticality.json:433
 criticality.json:3175
 criticality.json:5001
@@ -128422,6 +128440,8 @@ handoff/log/20261224T202012899Z-freebuff-freebuff-cloud-719759.md:7
 handoff/log/20261224T213534478Z-freebuff-freebuff-cloud-ec099b.md:6
 handoff/log/20261224T230847633Z-freebuff-freebuff-cloud-6d5e20.md:6
 handoff/log/20261224T233616364Z-freebuff-freebuff-cloud-3c8e8c.md:6
+handoff/log/20261225T000207367Z-freebuff-freebuff-cloud-d1a023.md:3
+handoff/log/20261225T000207367Z-freebuff-freebuff-cloud-d1a023.md:6
 package.json:29
 package.json:75
 package.json:202
@@ -138755,6 +138775,7 @@ handoff/log/20261224T110913067Z-freebuff-freebuff-cloud-708368.md:6
 handoff/log/20261224T230847633Z-freebuff-freebuff-cloud-6d5e20.md:1
 handoff/log/20261224T230847633Z-freebuff-freebuff-cloud-6d5e20.md:3
 handoff/log/20261224T233616364Z-freebuff-freebuff-cloud-3c8e8c.md:1
+handoff/log/20261225T000207367Z-freebuff-freebuff-cloud-d1a023.md:1
 jobs/queue-triage.json:374
 jobs/queue-triage.json:434
 jobs/queue-triage.json:435
@@ -151897,7 +151918,7 @@ OPEN-WORK.json:4593
 OPEN-WORK.json:4615
 OPEN-WORK.json:4638
 OPEN-WORK.json:4661
-OPEN-WORK.json:4687
+OPEN-WORK.json:4691
 READINESS.md:114
 README.md:65
 README.md:78
@@ -152633,6 +152654,7 @@ handoff/log/20261224T202012899Z-freebuff-freebuff-cloud-719759.md:1
 handoff/log/20261224T213534478Z-freebuff-freebuff-cloud-ec099b.md:1
 handoff/log/20261224T230847633Z-freebuff-freebuff-cloud-6d5e20.md:1
 handoff/log/20261224T233616364Z-freebuff-freebuff-cloud-3c8e8c.md:1
+handoff/log/20261225T000207367Z-freebuff-freebuff-cloud-d1a023.md:1
 package.json:174
 package.json:174
 scripts/AGENTS.md:18
@@ -164921,6 +164943,7 @@ OPEN-WORK.json:3719
 OPEN-WORK.json:3730
 OPEN-WORK.json:3848
 OPEN-WORK.json:4561
+OPEN-WORK.json:4686
 READINESS.md:56
 READINESS.md:57
 READINESS.md:58
@@ -166549,6 +166572,7 @@ handoff/log/20261224T202012899Z-freebuff-freebuff-cloud-719759.md:6
 handoff/log/20261224T202012899Z-freebuff-freebuff-cloud-719759.md:6
 handoff/log/20261224T213534478Z-freebuff-freebuff-cloud-ec099b.md:6
 handoff/log/20261224T230847633Z-freebuff-freebuff-cloud-6d5e20.md:6
+handoff/log/20261225T000207367Z-freebuff-freebuff-cloud-d1a023.md:3
 jobs/queue-triage.json:57
 jobs/queue-triage.json:480
 scripts/api-routes-check.ts:37
@@ -169785,6 +169809,7 @@ docs/audit/m351-phone-base-deploy-line-2026-12-24.md:116
 docs/audit/m351-phone-base-deploy-line-2026-12-24.md:122
 docs/audit/m351-phone-base-deploy-line-2026-12-24.md:132
 docs/audit/m351-phone-base-deploy-line-2026-12-24.md:149
+docs/audit/m351-phone-base-deploy-line-2026-12-24.md:155
 docs/audit/open-queue-chenzo-lines-2026-12-23.md:231
 docs/audit/phone-steps-audit-2026-12-19.md:129
 docs/audit/phone-steps-audit-2026-12-19.md:187
@@ -172672,6 +172697,7 @@ docs/audit/m327-model-fallback-2026-12-24.md:100
 docs/audit/m327-model-fallback-2026-12-24.md:113
 docs/audit/m335-integrated-money-capabilities-2026-12-24.md:29
 docs/audit/m342-banking-frontend-2026-12-24.md:42
+docs/audit/m351-phone-base-deploy-line-2026-12-24.md:155
 docs/audit/phone-steps-audit-2026-12-19.md:83
 docs/audit/phone-steps-audit-2026-12-19.md:95
 docs/audit/phone-steps-audit-2026-12-19.md:133
@@ -281143,8 +281169,8 @@ docs/audit/m351-phone-base-deploy-line-2026-12-24.md:84
 docs/audit/m351-phone-base-deploy-line-2026-12-24.md:123
 docs/audit/m351-phone-base-deploy-line-2026-12-24.md:126
 docs/audit/m351-phone-base-deploy-line-2026-12-24.md:131
-docs/audit/m351-phone-base-deploy-line-2026-12-24.md:165
-docs/audit/m351-phone-base-deploy-line-2026-12-24.md:165
+docs/audit/m351-phone-base-deploy-line-2026-12-24.md:167
+docs/audit/m351-phone-base-deploy-line-2026-12-24.md:167
 docs/audit/mainnet-readiness-2026-12-21.md:7
 docs/audit/mainnet-readiness-2026-12-21.md:8
 docs/audit/mainnet-readiness-2026-12-21.md:8
@@ -287476,6 +287502,8 @@ OPEN-WORK.json:4655
 OPEN-WORK.json:4678
 OPEN-WORK.json:4682
 OPEN-WORK.json:4682
+OPEN-WORK.json:4686
+OPEN-WORK.json:4686
 READINESS.md:80
 RELEASING.md:35
 RELEASING.md:45
@@ -288078,6 +288106,7 @@ docs/audit/m236-check-spec-fix-2026-12-20.md:204
 docs/audit/m236-check-spec-fix-2026-12-20.md:218
 docs/audit/m334-api-routes-2026-12-24.md:41
 docs/audit/m341-chenzo-yes-2026-12-24.md:40
+docs/audit/m351-phone-base-deploy-line-2026-12-24.md:155
 docs/audit/phone-steps-audit-2026-12-19.md:28
 docs/audit/universal-deploy-plan-vs-source-2026-12-21.md:292
 docs/audit/untested-diff-2026-12-21.md:13
@@ -288112,6 +288141,7 @@ handoff/log/20261221T201711768Z-freebuff-freebuff-cloud-1121d2.md:3
 handoff/log/20261221T214055347Z-freebuff-freebuff-cloud-a00193.md:3
 handoff/log/20261223T023832158Z-freebuff-freebuff-cloud-145994.md:4
 handoff/log/20261224T233616364Z-freebuff-freebuff-cloud-3c8e8c.md:3
+handoff/log/20261225T000207367Z-freebuff-freebuff-cloud-d1a023.md:3
 jobs/queue-progress.json:21
 jobs/queue-triage.json:49
 scripts/activate.ts:214
@@ -302249,7 +302279,7 @@ docs/audit/m351-phone-base-deploy-line-2026-12-24.md:58
 docs/audit/m351-phone-base-deploy-line-2026-12-24.md:95
 docs/audit/m351-phone-base-deploy-line-2026-12-24.md:95
 docs/audit/m351-phone-base-deploy-line-2026-12-24.md:104
-docs/audit/m351-phone-base-deploy-line-2026-12-24.md:159
+docs/audit/m351-phone-base-deploy-line-2026-12-24.md:161
 docs/audit/mainnet-readiness-2026-12-21.md:22
 docs/audit/mainnet-readiness-2026-12-21.md:23
 docs/audit/mainnet-readiness-2026-12-21.md:24
@@ -354780,7 +354810,7 @@ docs/audit/m351-phone-base-deploy-line-2026-12-24.md:103
 docs/audit/m351-phone-base-deploy-line-2026-12-24.md:104
 docs/audit/m351-phone-base-deploy-line-2026-12-24.md:123
 docs/audit/m351-phone-base-deploy-line-2026-12-24.md:131
-docs/audit/m351-phone-base-deploy-line-2026-12-24.md:160
+docs/audit/m351-phone-base-deploy-line-2026-12-24.md:162
 docs/audit/mainnet-readiness-2026-12-21.md:54
 docs/audit/mainnet-readiness-2026-12-21.md:108
 docs/audit/mainnet-readiness-2026-12-21.md:142
@@ -404948,7 +404978,8 @@ docs/audit/m351-phone-base-deploy-line-2026-12-24.md:132
 docs/audit/m351-phone-base-deploy-line-2026-12-24.md:132
 docs/audit/m351-phone-base-deploy-line-2026-12-24.md:135
 docs/audit/m351-phone-base-deploy-line-2026-12-24.md:139
-docs/audit/m351-phone-base-deploy-line-2026-12-24.md:168
+docs/audit/m351-phone-base-deploy-line-2026-12-24.md:155
+docs/audit/m351-phone-base-deploy-line-2026-12-24.md:170
 docs/audit/mainnet-readiness-2026-12-21.md:49
 docs/audit/mainnet-readiness-2026-12-21.md:135
 docs/audit/mainnet-readiness-2026-12-21.md:150
@@ -411034,8 +411065,8 @@ docs/audit/m350-base-deploy-2026-12-24.md:59
 docs/audit/m350-base-deploy-2026-12-24.md:80
 docs/audit/m351-phone-base-deploy-line-2026-12-24.md:5
 docs/audit/m351-phone-base-deploy-line-2026-12-24.md:126
-docs/audit/m351-phone-base-deploy-line-2026-12-24.md:165
-docs/audit/m351-phone-base-deploy-line-2026-12-24.md:168
+docs/audit/m351-phone-base-deploy-line-2026-12-24.md:167
+docs/audit/m351-phone-base-deploy-line-2026-12-24.md:170
 docs/audit/mainnet-readiness-2026-12-21.md:7
 docs/audit/mainnet-readiness-2026-12-21.md:25
 docs/audit/mainnet-readiness-2026-12-21.md:62
@@ -424317,8 +424348,8 @@ docs/audit/m325-file-by-file-reference-route-audit-2026-12-23.md:49
 docs/audit/m325-file-by-file-reference-route-audit-2026-12-23.md:882
 docs/audit/m350-base-deploy-2026-12-24.md:138
 docs/audit/m351-phone-base-deploy-line-2026-12-24.md:56
-docs/audit/m351-phone-base-deploy-line-2026-12-24.md:158
-docs/audit/m351-phone-base-deploy-line-2026-12-24.md:166
+docs/audit/m351-phone-base-deploy-line-2026-12-24.md:160
+docs/audit/m351-phone-base-deploy-line-2026-12-24.md:168
 docs/audit/open-queue-2026-12-23.md:12
 docs/audit/open-queue-2026-12-23.md:155
 docs/audit/open-queue-chenzo-lines-2026-12-23.md:15
@@ -424722,6 +424753,7 @@ handoff/log/20261224T181103855Z-freebuff-freebuff-cloud-1a2e29.md:7
 handoff/log/20261224T202012899Z-freebuff-freebuff-cloud-719759.md:7
 handoff/log/20261224T233616364Z-freebuff-freebuff-cloud-3c8e8c.md:3
 handoff/log/20261224T233616364Z-freebuff-freebuff-cloud-3c8e8c.md:6
+handoff/log/20261225T000207367Z-freebuff-freebuff-cloud-d1a023.md:6
 package.json:29
 package.json:203
 scripts/vocabulary-canon-check.ts:4

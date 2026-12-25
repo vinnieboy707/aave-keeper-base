@@ -144,13 +144,15 @@ the restore: `scripts/deploy.ts` sha256
 | Check | Exit | PT time | Result |
 | --- | ---: | --- | --- |
 | `npm run lint` | 0 | 15:06:21-15:07:34 PST | eslint, typecheck, config, strict and docs pass |
-| `npm test` | 0 | 14:44:52-14:52:27 PST | 2,792 tests, 324 suites, 2,792 pass, 0 fail, 0 skipped, duration 455,625.68 ms |
-| `npm run verify` | 0 | 14:52:27-15:04:58 PST | full chain passes; npm test inside verify 2,792 tests, 324 suites, 2,792 pass, 0 fail, duration 494,352.86 ms |
+| `npm test` | 0 | 15:36:42-15:44:31 PST at commit `a38611c` | 2,792 tests, 324 suites, 2,792 pass, 0 fail, 0 skipped, duration 468,644.41 ms |
+| `npm run verify` | 0 | 15:48:47-15:58:17 PST at commit `a38611c` | full chain passes; npm test inside verify 2,792 tests, 324 suites, 2,792 pass, 0 fail, duration 443,319.16 ms |
 | `npm run check:stats` | 0 | 15:07:34 PST | unit 2,792 == 2,792, 249 files, 5 rules 0 failed |
 | `npm run check:docs` | 0 | 15:07:38 PST | 114 documents, links, anchors, fences, phone commands, rollbacks and npm scripts agree |
 | `npm run check:known-errors` | 0 | 15:08 PST | 300 rows, each naming an existing test |
-| `npm run check:vocabulary` | 0 | 15:08 PST | 467 terms, 1,595 files scanned, 0 orphans |
+| `npm run check:vocabulary` | 0 | 15:36 PST after the canon resync | 467 terms, 1,597 files scanned, 0 orphans |
 | `npm run check:criticality`, `check:layout`, `check:env-canon`, `integrity`, `check:runbook-lock`, `check:proof-register`, `check:strict-standard`, `check:controls` | 0 | 15:08 PST | registers synced: 282 reviewed degradations, 70 controls, env canon with `DEPLOY_MAX_USD`, proof row 300 |
+
+The first full `npm test` at commit `1800c4b` failed one test, `scripts/vocabulary-canon-check.ts exits 0 without a failure line`: the m351 handoff note added `OPEN-WORK.json` and handoff log lines after the last vocabulary canon write. Commit `a38611c` rewrote `docs/canon/vocabulary-2026-12-23.md` from the tracked tree; `npm test` and `npm run verify` then passed on `a38611c`. Any later commit changes only this page, `OPEN-WORK.json`, the handoff log and the canon.
 
 ## 5. What Chenzo must do first
 

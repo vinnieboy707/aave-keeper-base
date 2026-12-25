@@ -4669,7 +4669,7 @@
       "title": "m351: exact phone one-line Base deploy command and guard",
       "state": "open",
       "opened": "2026-12-24T22:09:50Z",
-      "next": "Re-run npm test and wrapup, push, then report the three m351 deliverables.",
+      "next": "Re-run wrapup on the final commit, confirm ALL CHECKS PASS, then report the three m351 deliverables and commit hashes to Chenzo.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -4680,14 +4680,18 @@
         {
           "at": "2026-12-24T23:36:16Z",
           "note": "freebuff: Resynced docs/canon/vocabulary-2026-12-23.md after the m351 handoff note added OPEN-WORK.json and handoff/log lines; check:vocabulary exits 0 again."
+        },
+        {
+          "at": "2026-12-25T00:02:07Z",
+          "note": "freebuff: Recorded the final-tree check results in docs/audit/m351-phone-base-deploy-line-2026-12-24.md: npm test exit 0 at a38611c (2,792 tests, 324 suites, 0 fail), verify exit 0 at a38611c (npm test inside 443,319.16 ms), vocabulary canon resync note; lint, check:stats, check:docs and check:known-errors exit 0."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-24T23:36:16Z",
-        "expires": "2026-12-25T03:36:16Z"
+        "at": "2026-12-25T00:02:07Z",
+        "expires": "2026-12-25T04:02:07Z"
       }
     }
   ]
