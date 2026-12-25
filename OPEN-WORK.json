@@ -4718,14 +4718,18 @@
         {
           "at": "2026-12-25T03:31:23Z",
           "note": "freebuff: Cleaned the final check table markdown in the audit page (removed extra backslashes and fixed a wording typo in the verify row); no facts or counts changed."
+        },
+        {
+          "at": "2026-12-25T03:31:47Z",
+          "note": "freebuff: Removed the remaining literal backslash-before-backtick characters from the audit check table so code spans render cleanly."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-25T03:31:23Z",
-        "expires": "2026-12-25T07:31:23Z"
+        "at": "2026-12-25T03:31:47Z",
+        "expires": "2026-12-25T07:31:47Z"
       }
     }
   ]

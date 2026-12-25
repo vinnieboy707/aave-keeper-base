@@ -525,9 +525,9 @@ was restored after every red run). Focused suites on the restored tree:
 
 | Check | Exit | Evidence (PT) |
 | --- | --- | --- |
-| `npm run lint` | 0 | 2026-12-24 19:16:45 PST final run on \`dbb5dd9\`: ESLint, typecheck, config, strict and docs all clean |
-| `npm test` | 0 | 2026-12-24 19:17:03 to 19:28:42 PST during \`npm run verify\` on \`dbb5dd9\`: 2,800 tests, 324 suites, 2,800 pass, 0 fail, 0 skipped; main-suite duration 534,435.66 ms; standalone run 18:12:56 to 18:23:58 PST also 2,800 pass |
-| `npm run verify` | 0 | 2026-12-24 19:17:03 to 19:28:42 PST on \`dbb5dd9\`: full verify chain green including 2,800 main tests and 142 brain tests (\`/tmp/m355-verify2.log\`) |
+| `npm run lint` | 0 | 2026-12-24 19:16:45 PST final run on `dbb5dd9`: ESLint, typecheck, config, strict and docs all clean |
+| `npm test` | 0 | 2026-12-24 19:17:03 to 19:28:42 PST during `npm run verify` on `dbb5dd9`: 2,800 tests, 324 suites, 2,800 pass, 0 fail, 0 skipped; main-suite duration 534,435.66 ms; standalone run 18:12:56 to 18:23:58 PST also 2,800 pass |
+| `npm run verify` | 0 | 2026-12-24 19:17:03 to 19:28:42 PST on `dbb5dd9`: full verify chain green including 2,800 main tests and 142 brain tests (`/tmp/m355-verify2.log`) |
 | `npm run check:stats` | 0 | 2026-12-24 19:16:50 PST: unit 2800==2800 declared, 249==249 files; 5 rules, 0 failed; criticality 2800 tests, 249 files |
 | `npm run check:docs` | 0 | 2026-12-24 19:16:51 PST: 114 documents, links, anchors, fences, headings, phone commands, deploy rollbacks and npm scripts agree |
 | `npm run check:strict` | 0 | 2026-12-24 19:16:45 PST: 320 files + 253 test files, 0 silent catches, 0 silent fallbacks, 0 un-awaited promises, 0 dropped emit results, 0 suppressions, 0 task markers, 0 untyped escapes, 0 counted test doubles, 97 reviewed degradations, fatal handlers installed |
