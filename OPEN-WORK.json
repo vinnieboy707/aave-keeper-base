@@ -4699,7 +4699,7 @@
       "title": "m355 test doubles, reviewed degradations and fatal handlers",
       "state": "open",
       "opened": "2026-12-25T01:53:57Z",
-      "next": "Commit and push, run final verify and wrapup, then report.",
+      "next": "Commit doc update, push, run wrapup to ALL CHECKS PASS, then report to Chenzo.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -4710,14 +4710,18 @@
         {
           "at": "2026-12-25T03:13:32Z",
           "note": "freebuff: Fixed wrapup findings: moved every strict comment inside its empty catch body (10 catches across src/fatal.ts, src/price-usd.ts, src/vocabulary-canon.ts, scripts/fork-mainnet.ts) so the wrapup no-silent-errors scanner accepts them while strict-check still counts 97; reworded the fork-mainnet retry reason; regenerated integrity map and vocabulary canon after staging so tracked-file scans match."
+        },
+        {
+          "at": "2026-12-25T03:29:59Z",
+          "note": "freebuff: Recorded final dbb5dd9 results in the audit page: verify exit 0 (19:17:03 to 19:28:42 PST), main suite 2800 tests/2800 pass/0 fail, lint/docs/stats/strict and registers exit 0; noted the wrapup empty-catch comment fix in dbb5dd9 and the resynced integrity map and vocabulary canon."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-25T03:13:32Z",
-        "expires": "2026-12-25T07:13:32Z"
+        "at": "2026-12-25T03:29:59Z",
+        "expires": "2026-12-25T07:29:59Z"
       }
     }
   ]

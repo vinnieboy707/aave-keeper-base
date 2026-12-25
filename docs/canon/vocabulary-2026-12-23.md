@@ -5,9 +5,9 @@ m340 vocabulary canon. One list of every vocabulary term this repository uses: i
 ## Summary
 
 - Terms: 467
-- Files scanned: 1602
+- Files scanned: 1603
 - Files skipped: 3
-- Occurrence lines: 424319
+- Occurrence lines: 424340
 
 ## Terms
 
@@ -14406,6 +14406,7 @@ OPEN-WORK.json:4027
 OPEN-WORK.json:4038
 OPEN-WORK.json:4192
 OPEN-WORK.json:4672
+OPEN-WORK.json:4702
 READINESS.md:42
 READINESS.md:75
 READINESS.md:100
@@ -15436,6 +15437,7 @@ handoff/log/20261224T013542151Z-freebuff-freebuff-cloud-344432.md:7
 handoff/log/20261224T014657578Z-freebuff-freebuff-cloud-1ff203.md:4
 handoff/log/20261224T014657578Z-freebuff-freebuff-cloud-1ff203.md:7
 handoff/log/20261225T000207367Z-freebuff-freebuff-cloud-d1a023.md:4
+handoff/log/20261225T032959407Z-freebuff-freebuff-cloud-e9fbf4.md:4
 jobs/queue-triage.json:201
 scripts/check-stats.mjs:45
 scripts/check-stats.mjs:614
@@ -16392,6 +16394,7 @@ OPEN-WORK.json:4655
 OPEN-WORK.json:4655
 OPEN-WORK.json:4678
 OPEN-WORK.json:4678
+OPEN-WORK.json:4716
 cloud-brain/VERIFY.md:3
 cloud-brain/VERIFY.md:17
 cloud-brain/VERIFY.md:26
@@ -23237,6 +23240,7 @@ docs/audit/m355-test-doubles-2026-12-24.md:517
 docs/audit/m355-test-doubles-2026-12-24.md:518
 docs/audit/m355-test-doubles-2026-12-24.md:528
 docs/audit/m355-test-doubles-2026-12-24.md:529
+docs/audit/m355-test-doubles-2026-12-24.md:529
 docs/audit/m355-test-doubles-2026-12-24.md:530
 docs/audit/m355-test-doubles-2026-12-24.md:531
 docs/audit/m355-test-doubles-2026-12-24.md:532
@@ -25730,6 +25734,7 @@ handoff/log/20261224T213534478Z-freebuff-freebuff-cloud-ec099b.md:6
 handoff/log/20261224T213534478Z-freebuff-freebuff-cloud-ec099b.md:6
 handoff/log/20261224T230847633Z-freebuff-freebuff-cloud-6d5e20.md:3
 handoff/log/20261224T230847633Z-freebuff-freebuff-cloud-6d5e20.md:3
+handoff/log/20261225T032959407Z-freebuff-freebuff-cloud-e9fbf4.md:3
 jobs/gap-watch/last.json:3
 jobs/gap-watch/last.json:18
 jobs/gap-watch/last.json:29
@@ -37489,7 +37494,8 @@ OPEN-WORK.json:4686
 OPEN-WORK.json:4693
 OPEN-WORK.json:4707
 OPEN-WORK.json:4711
-OPEN-WORK.json:4719
+OPEN-WORK.json:4715
+OPEN-WORK.json:4723
 READINESS.md:29
 READINESS.md:36
 READINESS.md:37
@@ -84664,7 +84670,7 @@ docs/audit/m311-cbbtc-weth-1pct-zero-liquidity-2026-12-23.md:107
 docs/audit/m325-file-by-file-reference-route-audit-2026-12-23.md:156
 docs/audit/m335-integrated-money-capabilities-2026-12-24.md:188
 docs/audit/m335-integrated-money-capabilities-2026-12-24.md:193
-docs/audit/m355-test-doubles-2026-12-24.md:540
+docs/audit/m355-test-doubles-2026-12-24.md:542
 docs/audit/mainnet-readiness-2026-12-21.md:145
 docs/audit/open-queue-2026-12-23.md:124
 docs/canon/06-etherscan.md:50
@@ -133240,7 +133246,8 @@ docs/audit/m355-test-doubles-2026-12-24.md:367
 docs/audit/m355-test-doubles-2026-12-24.md:381
 docs/audit/m355-test-doubles-2026-12-24.md:384
 docs/audit/m355-test-doubles-2026-12-24.md:487
-docs/audit/m355-test-doubles-2026-12-24.md:540
+docs/audit/m355-test-doubles-2026-12-24.md:536
+docs/audit/m355-test-doubles-2026-12-24.md:542
 docs/audit/mainnet-readiness-2026-12-21.md:7
 docs/audit/mainnet-readiness-2026-12-21.md:20
 docs/audit/mainnet-readiness-2026-12-21.md:61
@@ -152261,7 +152268,7 @@ OPEN-WORK.json:4615
 OPEN-WORK.json:4638
 OPEN-WORK.json:4661
 OPEN-WORK.json:4691
-OPEN-WORK.json:4717
+OPEN-WORK.json:4721
 READINESS.md:114
 README.md:65
 README.md:78
@@ -153000,6 +153007,7 @@ handoff/log/20261224T233616364Z-freebuff-freebuff-cloud-3c8e8c.md:1
 handoff/log/20261225T000207367Z-freebuff-freebuff-cloud-d1a023.md:1
 handoff/log/20261225T024326190Z-freebuff-freebuff-cloud-f8a4e2.md:1
 handoff/log/20261225T031332639Z-freebuff-freebuff-cloud-d41263.md:1
+handoff/log/20261225T032959407Z-freebuff-freebuff-cloud-e9fbf4.md:1
 package.json:174
 package.json:174
 scripts/AGENTS.md:18
@@ -165457,6 +165465,7 @@ OPEN-WORK.json:3848
 OPEN-WORK.json:4561
 OPEN-WORK.json:4686
 OPEN-WORK.json:4708
+OPEN-WORK.json:4716
 READINESS.md:56
 READINESS.md:57
 READINESS.md:58
@@ -167113,6 +167122,7 @@ handoff/log/20261224T230847633Z-freebuff-freebuff-cloud-6d5e20.md:6
 handoff/log/20261225T000207367Z-freebuff-freebuff-cloud-d1a023.md:3
 handoff/log/20261225T024326190Z-freebuff-freebuff-cloud-f8a4e2.md:3
 handoff/log/20261225T024326190Z-freebuff-freebuff-cloud-f8a4e2.md:6
+handoff/log/20261225T032959407Z-freebuff-freebuff-cloud-e9fbf4.md:3
 jobs/queue-triage.json:57
 jobs/queue-triage.json:480
 scripts/api-routes-check.ts:37
@@ -173527,6 +173537,7 @@ docs/audit/m355-test-doubles-2026-12-24.md:457
 docs/audit/m355-test-doubles-2026-12-24.md:457
 docs/audit/m355-test-doubles-2026-12-24.md:475
 docs/audit/m355-test-doubles-2026-12-24.md:489
+docs/audit/m355-test-doubles-2026-12-24.md:536
 docs/audit/phone-steps-audit-2026-12-19.md:83
 docs/audit/phone-steps-audit-2026-12-19.md:95
 docs/audit/phone-steps-audit-2026-12-19.md:133
@@ -173616,6 +173627,7 @@ handoff/log/20261224T011024464Z-freebuff-freebuff-cloud-08b6bc.md:3
 handoff/log/20261224T013542151Z-freebuff-freebuff-cloud-344432.md:5
 handoff/log/20261224T014657578Z-freebuff-freebuff-cloud-1ff203.md:5
 handoff/log/20261224T142336236Z-freebuff-freebuff-cloud-b57da0.md:3
+handoff/log/20261225T032959407Z-freebuff-freebuff-cloud-e9fbf4.md:6
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:28
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol:115
 scripts/activate.ts:12
@@ -175454,7 +175466,7 @@ docs/audit/m355-test-doubles-2026-12-24.md:517
 docs/audit/m355-test-doubles-2026-12-24.md:522
 docs/audit/m355-test-doubles-2026-12-24.md:522
 docs/audit/m355-test-doubles-2026-12-24.md:533
-docs/audit/m355-test-doubles-2026-12-24.md:542
+docs/audit/m355-test-doubles-2026-12-24.md:544
 docs/audit/refusal-guards-2026-12-21.md:59
 docs/audit/refusal-guards-2026-12-21.md:59
 docs/audit/refusal-guards-2026-12-21.md:170
@@ -264251,7 +264263,7 @@ docs/audit/m342-banking-frontend-2026-12-24.md:132
 docs/audit/m350-base-deploy-2026-12-24.md:103
 docs/audit/m350-base-deploy-2026-12-24.md:159
 docs/audit/m355-test-doubles-2026-12-24.md:5
-docs/audit/m355-test-doubles-2026-12-24.md:536
+docs/audit/m355-test-doubles-2026-12-24.md:538
 docs/audit/mainnet-readiness-2026-12-21.md:183
 docs/audit/mainnet-readiness-2026-12-21.md:189
 docs/audit/refusal-guards-2026-12-21.md:122
@@ -282346,7 +282358,8 @@ docs/audit/m355-test-doubles-2026-12-24.md:449
 docs/audit/m355-test-doubles-2026-12-24.md:500
 docs/audit/m355-test-doubles-2026-12-24.md:518
 docs/audit/m355-test-doubles-2026-12-24.md:536
-docs/audit/m355-test-doubles-2026-12-24.md:536
+docs/audit/m355-test-doubles-2026-12-24.md:538
+docs/audit/m355-test-doubles-2026-12-24.md:538
 docs/audit/mainnet-readiness-2026-12-21.md:7
 docs/audit/mainnet-readiness-2026-12-21.md:8
 docs/audit/mainnet-readiness-2026-12-21.md:8
@@ -288665,6 +288678,7 @@ OPEN-WORK.json:4686
 OPEN-WORK.json:4686
 OPEN-WORK.json:4708
 OPEN-WORK.json:4712
+OPEN-WORK.json:4716
 READINESS.md:80
 RELEASING.md:35
 RELEASING.md:45
@@ -315293,6 +315307,7 @@ OPEN-WORK.json:4501
 OPEN-WORK.json:4501
 OPEN-WORK.json:4561
 OPEN-WORK.json:4708
+OPEN-WORK.json:4716
 READINESS.md:27
 READINESS.md:33
 READINESS.md:41
@@ -317536,6 +317551,7 @@ docs/audit/m355-test-doubles-2026-12-24.md:517
 docs/audit/m355-test-doubles-2026-12-24.md:522
 docs/audit/m355-test-doubles-2026-12-24.md:522
 docs/audit/m355-test-doubles-2026-12-24.md:529
+docs/audit/m355-test-doubles-2026-12-24.md:529
 docs/audit/mainnet-readiness-2026-12-21.md:88
 docs/audit/mainnet-readiness-2026-12-21.md:146
 docs/audit/mainnet-readiness-2026-12-21.md:155
@@ -318167,6 +318183,8 @@ handoff/log/20261224T230847633Z-freebuff-freebuff-cloud-6d5e20.md:6
 handoff/log/20261225T024326190Z-freebuff-freebuff-cloud-f8a4e2.md:3
 handoff/log/20261225T024326190Z-freebuff-freebuff-cloud-f8a4e2.md:6
 handoff/log/20261225T031332639Z-freebuff-freebuff-cloud-d41263.md:6
+handoff/log/20261225T032959407Z-freebuff-freebuff-cloud-e9fbf4.md:3
+handoff/log/20261225T032959407Z-freebuff-freebuff-cloud-e9fbf4.md:6
 jobs/queue-triage.json:120
 jobs/queue-triage.json:272
 jobs/queue-triage.json:408
@@ -342312,7 +342330,7 @@ docs/audit/m355-test-doubles-2026-12-24.md:388
 docs/audit/m355-test-doubles-2026-12-24.md:389
 docs/audit/m355-test-doubles-2026-12-24.md:390
 docs/audit/m355-test-doubles-2026-12-24.md:391
-docs/audit/m355-test-doubles-2026-12-24.md:541
+docs/audit/m355-test-doubles-2026-12-24.md:543
 docs/canon/flash-lenders-2026-12-23.md:150
 docs/research/indicators-2026-12-23.md:40
 docs/research/indicators-2026-12-23.md:321
@@ -344047,6 +344065,7 @@ docs/audit/m351-phone-base-deploy-line-2026-12-24.md:153
 docs/audit/m355-test-doubles-2026-12-24.md:1
 docs/audit/m355-test-doubles-2026-12-24.md:83
 docs/audit/m355-test-doubles-2026-12-24.md:533
+docs/audit/m355-test-doubles-2026-12-24.md:536
 docs/research/indicators-2026-12-23.md:68
 docs/verification/first-send-rehearsal.md:74
 docs/verification/post-merge-gate-2026-12-19.md:137
@@ -344059,6 +344078,7 @@ handoff/log/20261223T084128487Z-freebuff-freebuff-cloud-01a1c5.md:5
 handoff/log/20261225T024326190Z-freebuff-freebuff-cloud-f8a4e2.md:1
 handoff/log/20261225T024326190Z-freebuff-freebuff-cloud-f8a4e2.md:3
 handoff/log/20261225T031332639Z-freebuff-freebuff-cloud-d41263.md:1
+handoff/log/20261225T032959407Z-freebuff-freebuff-cloud-e9fbf4.md:1
 scripts/layout-check.mjs:105
 scripts/strict-check.mjs:107
 scripts/strict-check.mjs:113
@@ -352848,7 +352868,7 @@ docs/audit/m335-integrated-money-capabilities-2026-12-24.md:50
 docs/audit/m350-base-deploy-2026-12-24.md:12
 docs/audit/m350-base-deploy-2026-12-24.md:58
 docs/audit/m350-base-deploy-2026-12-24.md:84
-docs/audit/m355-test-doubles-2026-12-24.md:542
+docs/audit/m355-test-doubles-2026-12-24.md:544
 docs/audit/mainnet-readiness-2026-12-21.md:294
 docs/audit/phone-steps-audit-2026-12-19.md:128
 docs/audit/phone-steps-audit-2026-12-19.md:134
@@ -358398,7 +358418,7 @@ docs/audit/m350-base-deploy-2026-12-24.md:80
 docs/audit/m350-base-deploy-2026-12-24.md:128
 docs/audit/m355-test-doubles-2026-12-24.md:142
 docs/audit/m355-test-doubles-2026-12-24.md:260
-docs/audit/m355-test-doubles-2026-12-24.md:536
+docs/audit/m355-test-doubles-2026-12-24.md:538
 docs/audit/mainnet-readiness-2026-12-21.md:7
 docs/audit/mainnet-readiness-2026-12-21.md:264
 docs/audit/open-queue-2026-12-23.md:13
@@ -360597,7 +360617,7 @@ docs/audit/evidence/m187-m178-npm-test.txt:1988
 docs/audit/m335-integrated-money-capabilities-2026-12-24.md:229
 docs/audit/m341-chenzo-yes-2026-12-24.md:142
 docs/audit/m350-base-deploy-2026-12-24.md:59
-docs/audit/m355-test-doubles-2026-12-24.md:540
+docs/audit/m355-test-doubles-2026-12-24.md:542
 docs/audit/refusal-guards-2026-12-21.md:30
 docs/audit/refusal-guards-2026-12-21.md:68
 docs/audit/refusal-guards-2026-12-21.md:178
@@ -413368,7 +413388,7 @@ docs/audit/m355-test-doubles-2026-12-24.md:252
 docs/audit/m355-test-doubles-2026-12-24.md:253
 docs/audit/m355-test-doubles-2026-12-24.md:343
 docs/audit/m355-test-doubles-2026-12-24.md:392
-docs/audit/m355-test-doubles-2026-12-24.md:536
+docs/audit/m355-test-doubles-2026-12-24.md:538
 docs/audit/mainnet-readiness-2026-12-21.md:7
 docs/audit/mainnet-readiness-2026-12-21.md:25
 docs/audit/mainnet-readiness-2026-12-21.md:62
@@ -426732,8 +426752,9 @@ docs/audit/m355-test-doubles-2026-12-24.md:182
 docs/audit/m355-test-doubles-2026-12-24.md:260
 docs/audit/m355-test-doubles-2026-12-24.md:367
 docs/audit/m355-test-doubles-2026-12-24.md:534
-docs/audit/m355-test-doubles-2026-12-24.md:541
-docs/audit/m355-test-doubles-2026-12-24.md:544
+docs/audit/m355-test-doubles-2026-12-24.md:536
+docs/audit/m355-test-doubles-2026-12-24.md:543
+docs/audit/m355-test-doubles-2026-12-24.md:546
 docs/audit/open-queue-2026-12-23.md:12
 docs/audit/open-queue-2026-12-23.md:155
 docs/audit/open-queue-chenzo-lines-2026-12-23.md:15

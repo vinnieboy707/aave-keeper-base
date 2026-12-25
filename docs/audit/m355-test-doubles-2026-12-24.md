@@ -525,13 +525,15 @@ was restored after every red run). Focused suites on the restored tree:
 
 | Check | Exit | Evidence (PT) |
 | --- | --- | --- |
-| `npm run lint` | 0 | 2026-12-24 18:10:23 to 18:11:34 PST; ESLint clean |
-| `npm test` | 0 | 2026-12-24 18:12:56 to 18:23:58 PST; 2,800 tests, 324 suites, 2,800 pass, 0 fail, 0 skipped; duration 662,186.56 ms (`/tmp/m355-test.log`) |
-| `npm run verify` | 0 | 2026-12-24 18:26:35 to 18:41:17 PST; full verify chain green (`/tmp/m355-verify.log`) |
-| `npm run check:stats` | 0 | 2026-12-24 18:11:59 PST: unit 2800==2800 declared, 249==249 files; 5 rules, 0 failed; criticality 2800 tests, 249 files |
-| `npm run check:docs` | 0 | 2026-12-24 18:11:53 PST: 114 documents, links, anchors, fences, headings, phone commands, deploy rollbacks and npm scripts agree |
-| `npm run check:strict` | 0 | 2026-12-24 18:11:53 PST: 320 files + 253 test files, 0 silent catches, 0 silent fallbacks, 0 un-awaited promises, 0 dropped emit results, 0 suppressions, 0 task markers, 0 untyped escapes, 0 counted test doubles, 97 reviewed degradations, fatal handlers installed |
-| `check:criticality`, `check:known-errors`, `integrity`, `check:index`, `check:layout`, `check:strict-standard`, `check:controls`, `check:proof-register`, `check:canon`, `check:runbook-lock`, `check:vocabulary` | 0 | 2026-12-24 18:11:49 to 18:12:15 PST; all register and generated-map gates exit 0; `integrity:sync` exit 0; vocabulary canon written (467 terms, 422,270 occurrence lines) |
+| `npm run lint` | 0 | 2026-12-24 19:16:45 PST final run on \`dbb5dd9\`: ESLint, typecheck, config, strict and docs all clean |
+| `npm test` | 0 | 2026-12-24 19:17:03 to 19:28:42 PST during \`npm run verify\` on \`dbb5dd9\`: 2,800 tests, 324 suites, 2,800 pass, 0 fail, 0 skipped; main-suite duration 534,435.66 ms; standalone run 18:12:56 to 18:23:58 PST also 2,800 pass |
+| `npm run verify` | 0 | 2026-12-24 19:17:03 to 19:28:42 PST on \`dbb5dd9\`: full verify chain green including 2,800 pod tests and 142 brain tests (\`/tmp/m355-verify2.log\`) |
+| `npm run check:stats` | 0 | 2026-12-24 19:16:50 PST: unit 2800==2800 declared, 249==249 files; 5 rules, 0 failed; criticality 2800 tests, 249 files |
+| `npm run check:docs` | 0 | 2026-12-24 19:16:51 PST: 114 documents, links, anchors, fences, headings, phone commands, deploy rollbacks and npm scripts agree |
+| `npm run check:strict` | 0 | 2026-12-24 19:16:45 PST: 320 files + 253 test files, 0 silent catches, 0 silent fallbacks, 0 un-awaited promises, 0 dropped emit results, 0 suppressions, 0 task markers, 0 untyped escapes, 0 counted test doubles, 97 reviewed degradations, fatal handlers installed |
+| `check:criticality`, `check:known-errors`, `integrity`, `check:index`, `check:layout`, `check:strict-standard`, `check:controls`, `check:proof-register`, `check:canon`, `check:runbook-lock`, `check:vocabulary` | 0 | 2026-12-24 19:13:48 to 19:16:51 PST; all gates exit 0; `integrity:sync` exit 0; vocabulary canon written after staging (467 terms, 424,319 occurrence lines, 1,602 files scanned) |
+
+Wrapup follow-up: commit `dbb5dd9` moved the 10 strict comments inside their empty catch bodies after the wrapup no-silent-errors scanner flagged the empty braces; strict-check still counts 97 reviewed degradations. The integrity map was regenerated and the vocabulary canon was written after staging so tracked-file scans match. The integrity and script-failure gate suites passed 68/68. Final code commit: `dbb5dd910a57702d70413f3ac60b2adf1e2e2e3f` (first commit `929b6c173446d472753453248e6b6d2f7e31541d`).
 
 No deploy was made, no transaction was sent, no key value was printed, and `minProfitBps` was not changed.
 
