@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 257 |
-| Exported functions | 973 |
-| Calls mapped | 4589 |
-| Tested by a call | 972 |
+| Modules | 258 |
+| Exported functions | 980 |
+| Calls mapped | 4616 |
+| Tested by a call | 979 |
 | Untested | 1 |
 
 ## What the map records
@@ -2282,6 +2282,18 @@
 | `mainnetWriteUrlProblem` | 30 | `rawUrl: string` | string \| undefined (partial) | none | `canParse`, `get`, `keys`, `test`, `toLowerCase` | yes |
 | `assertMainnetWriteUrl` | 55 | `rawUrl: string` | void (partial) | none | `mainnetWriteUrlProblem` | yes |
 | `mainnetWriteTransport` | 70 | `timeout: inferred` (optional), `fetchFn: typeof fetch` (optional) | Transport (partial) | none | `assertMainnetWriteUrl`, `http` | yes |
+
+## `scripts/ai-status.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `aiEnvNamesFromConfig` | 73 | `config: unknown` | AiEnvNameSource[] (partial) | none | `collect`, `get`, `map` | yes |
+| `aiEnvNameIsSet` | 82 | `env: Readonly<Record<string, string | undefined>> | null | undefined`, `name: string` | boolean (partial) | none | `isPlaceholderValue`, `trim` | yes |
+| `aiEnvStatus` | 94 | `config: unknown`, `env: Readonly<Record<string, string | undefined>> | null | undefined` | AiEnvRow[] (partial) | none | `aiEnvNameIsSet`, `aiEnvNamesFromConfig`, `map` | yes |
+| `aiEnvSummary` | 105 | `rows: readonly AiEnvRow[]` | AiEnvSummary · keys: `missing`, `set`, `total` | none | `filter` | yes |
+| `formatAiEnvStatusTable` | 114 | `rows: readonly AiEnvRow[]`, `options: { now?: Date }` (optional) | string (partial) | none | `aiEnvSummary`, `formatPtTime`, `join`, `map`, `tableCell` | yes |
+| `aiEnvStatusJson` | 125 | `rows: readonly AiEnvRow[]`, `options: { now?: Date; config?: string }` (optional) | string (partial) | none | `aiEnvSummary`, `formatPtTime`, `map`, `stringify`, `toISOString` | yes |
+| `scrubAiEnvValues` | 146 | `text: string`, `env: Readonly<Record<string, string | undefined>> | null | undefined`, `names: readonly string[]` | string (partial) | none | `String`, `filter`, `join`, `map`, `replace`, `sort`, `split`, `trim` | yes |
 
 ## `scripts/chains-config-check.ts`
 

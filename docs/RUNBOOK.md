@@ -715,6 +715,10 @@ one — the loop only guarantees it is written down where the next session looks
 
 `npm run api:routes` prints every API in `src/api-routes.ts` as READY, OFF (key missing) or FAILED with its last PT read time, and never prints a key value. `npm run check:api-routes` runs offline and fails when a dead API is READY or any key value is printed. The working keys are `OPENROUTER_API_KEY`, `COINMARKETCAP_API_KEY` and `CRYPTOCOMPARE_API_KEY`. CryptoCompare uses the CoinDesk Data API endpoint from docs/canon/11-cryptocompare.md, never the deprecated Min API. The Cloud Brain has matching routes `/api/price/coinmarketcap`, `/api/price/cryptocompare` and `/api/model/fallback`; the ten dead APIs stay FAILED and their keys are never read.
 
+## AI resource env status
+
+`npm run ai:status` reads `config/ai-resources.json`, lists every env name the config names, and prints `SET` or `MISSING` with the config entries that name it; it never prints a value. `npm run ai:status -- --json` prints the same report as JSON, and `npm run ai:status -- --config <file>` reads another config file. The model provider and API route registries stay in `src/model-fallback.ts` and `src/api-routes.ts`; the config points at each source file and does not repeat its ids or env names. Read-only: no sign, no send, no file write and no network.
+
 ## Money capabilities
 
 `npm run money:capabilities` is the read-only m335 status: it prints the five integrated capabilities in expected payout order (liquidation target scoring, oracle stale and deviation flags, working price feeds, replay and arbitrage routing, alerting), the canonical watch summary and oracle flags, the price API status, the OPEN register for work that needs money, a key or a contract change, and the money alerts. `npm run money:capabilities -- --json` prints the same report as JSON. `npm run money:capabilities -- --send-alerts` sends the alerts through `src/alerts.ts` only when one alert channel is configured (`ALERT_WEBHOOK_URL`, `TELEGRAM_BOT_TOKEN` with `TELEGRAM_CHAT_ID`, or `ALERT_NTFY_URL` with `ALERT_NTFY_TOPIC`). It reads keys only through the shared loaders, never prints a key value, signs nothing, sends no transaction and writes no file. A watch output without `oracleFeeds` is printed as `NOT READ`, never as OK.
@@ -739,7 +743,7 @@ one — the loop only guarantees it is written down where the next session looks
 
 The docs gate requires every `package.json` script name to appear in this runbook:
 
-`activate`, `allow:paths`, `analyze:live`, `api:routes`, `bid`, `check:agent-rules`, `check:api-routes`, `check:caps`,
+`activate`, `ai:status`, `allow:paths`, `analyze:live`, `api:routes`, `bid`, `check:agent-rules`, `check:api-routes`, `check:caps`,
 `check:config`, `check:constants`, `check:contract-address`, `check:contracts`, `check:model-fallback`,
 `check:commands`, `check:controls`, `check:docs`, `check:error-ladders`, `check:fleet`, `check:index`, `check:liquidation`, `check:rule-tests`, `check:secrets`, `check:status`,
 `check:env-canon`, `check:known-errors`, `check:profit-track`, `check:strict-standard`, `profit:report`, `verify:strict`,

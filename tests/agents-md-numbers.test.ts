@@ -33,6 +33,15 @@ import { ROLL_EVERY } from '../src/roll.js';
 import { ARBITRUM_ROUND_MS, unitMs } from '../src/rounds.js';
 import { REPAIR_RULES } from '../src/self-repair.js';
 import { KEEPER_EVENT_KINDS } from '../src/webhook.js';
+import {
+  aiEnvNameIsSet,
+  aiEnvNamesFromConfig,
+  aiEnvStatus,
+  aiEnvStatusJson,
+  aiEnvSummary,
+  formatAiEnvStatusTable,
+  scrubAiEnvValues,
+} from '../scripts/ai-status.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (path: string): string => readFileSync(join(ROOT, path), 'utf8');
@@ -366,8 +375,8 @@ test('root AGENTS.md hard numbers match the code and the latest measured gas rea
     secretRule: string;
     agentFeatures: Array<{ id: string; name: string; tools: string[]; rule: string; gate: string | null }>;
     accountSkills: Array<{ name: string; local: string | null; role: string }>;
-    modelProviders: { source: string; gate: string; status: string; order: string[]; envNames: string[]; rule: string };
-    apiRoutes: { source: string; gate: string; status: string; working: string[]; dead: string[]; rule: string; envNames: string[] };
+    modelProviders: { source: string; gate: string; status: string; rule: string };
+    apiRoutes: { source: string; gate: string; status: string; rule: string };
     connectedApps: Array<{ name: string; repoWiring: string[]; envNames: string[]; use: string }>;
     externalResources: Array<{ name: string; repoWiring: string[]; envNames: string[]; gate: string; use: string }>;
     gates: string[];
@@ -426,22 +435,33 @@ test('root AGENTS.md hard numbers match the code and the latest measured gas rea
     assert.ok(['money', 'repo', 'engineering'].includes(skill.role), `account skill ${skill.name} has an unknown role ${skill.role}`);
     if (skill.local !== null) assert.ok(existsSync(join(ROOT, skill.local)), `account skill ${skill.name} names missing local file ${skill.local}`);
   }
-  assert.deepEqual(aiConfig.modelProviders.order, [...MODEL_PROVIDER_ORDER], 'the root AI config model order must match src/model-fallback.ts');
-  assert.deepEqual(aiConfig.modelProviders.envNames, MODEL_PROVIDERS.flatMap((provider) => provider.keyEnvNames), 'the root AI config model env names must match src/model-fallback.ts');
+  assert.equal('order' in aiConfig.modelProviders, false, 'the root AI config modelProviders must not repeat the provider registry order');
+  assert.equal('envNames' in aiConfig.modelProviders, false, 'the root AI config modelProviders must not repeat the provider registry env names');
   assert.ok(existsSync(join(ROOT, aiConfig.modelProviders.source)), 'the root AI config model source must exist');
   checkScript(aiConfig.modelProviders.gate, 'model providers gate');
   checkScript(aiConfig.modelProviders.status, 'model providers status');
   assert.ok(aiConfig.modelProviders.rule.length > 0, 'the root AI config model rule must not be empty');
-  for (const name of aiConfig.modelProviders.envNames) checkEnvName(name, 'model providers');
-  const apiWorking = API_ROUTES.filter((route) => route.working).map((route) => route.id);
-  const apiDead = API_ROUTES.filter((route) => !route.working).map((route) => route.id);
-  assert.deepEqual(aiConfig.apiRoutes.working, apiWorking, 'the root AI config working API ids must match src/api-routes.ts');
-  assert.deepEqual(aiConfig.apiRoutes.dead, apiDead, 'the root AI config dead API ids must match src/api-routes.ts');
+  assert.equal('working' in aiConfig.apiRoutes, false, 'the root AI config apiRoutes must not repeat the route registry working ids');
+  assert.equal('dead' in aiConfig.apiRoutes, false, 'the root AI config apiRoutes must not repeat the route registry dead ids');
+  assert.equal('envNames' in aiConfig.apiRoutes, false, 'the root AI config apiRoutes must not repeat the route registry env names');
   assert.ok(existsSync(join(ROOT, aiConfig.apiRoutes.source)), 'the root AI config API source must exist');
   checkScript(aiConfig.apiRoutes.gate, 'API routes gate');
   checkScript(aiConfig.apiRoutes.status, 'API routes status');
-  assert.deepEqual(aiConfig.apiRoutes.envNames, ['OPENROUTER_API_KEY', 'COINMARKETCAP_API_KEY', 'CRYPTOCOMPARE_API_KEY'], 'the root AI config API env names must match the three working keys');
-  for (const name of aiConfig.apiRoutes.envNames) checkEnvName(name, 'API routes');
+  const configEnvSources = aiEnvNamesFromConfig(aiConfig);
+  const configEnvNames = configEnvSources.map((row) => row.name);
+  for (const row of configEnvSources) checkEnvName(row.name, `config env name ${row.name} named by ${row.namedBy.join(', ')}`);
+  for (const [index, id] of MODEL_PROVIDER_ORDER.entries()) {
+    const provider = MODEL_PROVIDERS.find((entry) => entry.id === id);
+    assert.ok(provider !== undefined, `model provider order names an unknown id: ${id}`);
+    for (const name of provider.keyEnvNames) {
+      assert.ok(configEnvNames.includes(name), `the root AI config must name provider ${index + 1} env ${name} so ai:status reports it`);
+    }
+  }
+  for (const route of API_ROUTES.filter((entry) => entry.working)) {
+    const envName = route.envName;
+    assert.ok(envName !== null, `working API route ${route.id} must name its env`);
+    assert.ok(configEnvNames.includes(envName), `the root AI config must name working API env ${envName} so ai:status reports it`);
+  }
   const appNames = ['Alchemy', 'Anthropic Administrator', 'Etherscan', 'Gemini', 'GitHub', 'GitLab', 'Gmail', 'Google Analytics', 'Google Calendar', 'Google Docs', 'Google Drive', 'Google Super', 'Supabase', 'Uniswap API'];
   assert.deepEqual(aiConfig.connectedApps.map((app) => app.name), appNames, 'the root AI config must hold all 14 connected apps in the register order');
   for (const app of aiConfig.connectedApps) {
@@ -468,6 +488,33 @@ test('root AGENTS.md hard numbers match the code and the latest measured gas rea
     checkScript(step.gate, `setup step ${step.name}`);
   }
   assert.equal(/\bsk-[A-Za-z0-9_-]{16,}|\bgh[pousr]_[A-Za-z0-9]{20,}|\b0x[a-fA-F0-9]{64}\b|(?:api_key|token|secret)=[^&\s"]+/i.test(read('config/ai-resources.json')), false, 'config/ai-resources.json must store env names only, never a key-shaped value');
+  assert.ok(aiConfig.statusCommands.includes('ai:status'), 'the root AI config status commands must include ai:status');
+  assert.ok(existsSync(join(ROOT, 'scripts/ai-status.ts')), 'the ai:status command file must exist');
+  const sampleConfig = {
+    connectedApps: [{ name: 'Sample app', envNames: ['GROQ_API_KEY'] }],
+    setup: [{ name: 'Sample setup', envNames: ['GROQ_API_KEY', 'OPENROUTER_API_KEY'] }],
+  };
+  const sampleValue = 'sample-value-9f8e7d6c5b4a';
+  const sampleRows = aiEnvStatus(sampleConfig, { GROQ_API_KEY: sampleValue, OPENROUTER_API_KEY: '   ' });
+  assert.deepEqual(sampleRows, [
+    { name: 'GROQ_API_KEY', set: true, namedBy: ['Sample app', 'Sample setup'] },
+    { name: 'OPENROUTER_API_KEY', set: false, namedBy: ['Sample setup'] },
+  ], 'ai:status must mark a set name SET and a blank name MISSING with the entries that name it');
+  assert.deepEqual(aiEnvSummary(sampleRows), { total: 2, set: 1, missing: 1 });
+  assert.equal(aiEnvNameIsSet({ GROQ_API_KEY: sampleValue }, 'GROQ_API_KEY'), true);
+  assert.equal(aiEnvNameIsSet({ GROQ_API_KEY: '<placeholder>' }, 'GROQ_API_KEY'), false, 'a placeholder value counts as MISSING');
+  assert.equal(aiEnvNameIsSet(null, 'GROQ_API_KEY'), false);
+  const fixedNow = new Date('2026-12-25T09:30:00Z');
+  const sampleTable = formatAiEnvStatusTable(sampleRows, { now: fixedNow });
+  assert.match(sampleTable, /\| GROQ_API_KEY \| SET \| Sample app; Sample setup \|/);
+  assert.match(sampleTable, /\| OPENROUTER_API_KEY \| MISSING \| Sample setup \|/);
+  assert.equal(sampleTable.includes(sampleValue), false, 'the ai:status table must never print an env value');
+  const sampleJson = aiEnvStatusJson(sampleRows, { now: fixedNow });
+  assert.equal(sampleJson.includes(sampleValue), false, 'the ai:status JSON must never print an env value');
+  assert.equal((JSON.parse(sampleJson) as { summary: { set: number; missing: number } }).summary.set, 1);
+  assert.equal(scrubAiEnvValues(`leak ${sampleValue}`, { GROQ_API_KEY: sampleValue }, ['GROQ_API_KEY']), 'leak ***');
+  assert.throws(() => aiEnvNamesFromConfig({}), /holds no env names/);
+  assert.throws(() => aiEnvNamesFromConfig({ setup: [{ name: 'bad', envNames: ['not a name'] }] }), /env name is invalid/);
   const agentConfig = JSON.parse(read('.agents/config.json')) as { gates: Array<{ name: string; run: string }> };
   for (const name of ['api-routes', 'model-fallback', 'env-canon']) {
     assert.ok(agentConfig.gates.some((gate) => gate.name === name), `.agents/config.json must configure the ${name} gate`);

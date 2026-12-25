@@ -5064,6 +5064,7 @@
             "cannot format PT time: invalid date"
           ],
           "callers": [
+            "scripts/ai-status.ts",
             "scripts/money-capabilities.ts",
             "src/model-fallback.ts"
           ]
@@ -18303,6 +18304,7 @@
             "scripts/aave-health-sweep.ts",
             "scripts/aave-history-scan.ts",
             "scripts/activate.ts",
+            "scripts/ai-status.ts",
             "scripts/allow-paths.ts",
             "scripts/api-routes-check.ts",
             "scripts/api-routes.ts",
@@ -34916,6 +34918,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/ai-status.ts",
             "src/config.ts",
             "src/env-canon.ts"
           ]
@@ -34978,6 +34981,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/ai-status.ts",
             "scripts/api-routes-check.ts",
             "scripts/api-routes.ts",
             "scripts/debt-loop.ts",
@@ -42408,6 +42412,278 @@
         }
       ],
       "functions": []
+    },
+    {
+      "path": "scripts/ai-status.ts",
+      "sha256": "9a350e146c7fb22b87e79ea1e2470728a6b12ddfd6944805d7c95d2941d5f168",
+      "lines": 203,
+      "imports": [
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "resolve",
+          "imported": "resolve",
+          "from": "node:path"
+        },
+        {
+          "local": "fileURLToPath",
+          "imported": "fileURLToPath",
+          "from": "node:url"
+        },
+        {
+          "local": "formatPtTime",
+          "imported": "formatPtTime",
+          "from": "../src/api-routes.js"
+        },
+        {
+          "local": "isPlaceholderValue",
+          "imported": "isPlaceholderValue",
+          "from": "../src/secrets.js"
+        },
+        {
+          "local": "loadEnvLayers",
+          "imported": "loadEnvLayers",
+          "from": "../src/secrets.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "scripts/ai-status.ts",
+          "name": "aiEnvNamesFromConfig",
+          "line": 73,
+          "params": [
+            {
+              "name": "config",
+              "type": "unknown",
+              "optional": false
+            }
+          ],
+          "returns": "AiEnvNameSource[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "collect",
+            "get",
+            "map"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "${AI_RESOURCES_PATH} holds no env names"
+          ],
+          "callers": []
+        },
+        {
+          "module": "scripts/ai-status.ts",
+          "name": "aiEnvNameIsSet",
+          "line": 82,
+          "params": [
+            {
+              "name": "env",
+              "type": "Readonly<Record<string, string | undefined>> | null | undefined",
+              "optional": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "boolean",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "isPlaceholderValue",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "scripts/ai-status.ts",
+          "name": "aiEnvStatus",
+          "line": 94,
+          "params": [
+            {
+              "name": "config",
+              "type": "unknown",
+              "optional": false
+            },
+            {
+              "name": "env",
+              "type": "Readonly<Record<string, string | undefined>> | null | undefined",
+              "optional": false
+            }
+          ],
+          "returns": "AiEnvRow[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "aiEnvNameIsSet",
+            "aiEnvNamesFromConfig",
+            "map"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "scripts/ai-status.ts",
+          "name": "aiEnvSummary",
+          "line": 105,
+          "params": [
+            {
+              "name": "rows",
+              "type": "readonly AiEnvRow[]",
+              "optional": false
+            }
+          ],
+          "returns": "AiEnvSummary",
+          "returnKeys": [
+            "missing",
+            "set",
+            "total"
+          ],
+          "complete": true,
+          "calls": [
+            "filter"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "scripts/ai-status.ts",
+          "name": "formatAiEnvStatusTable",
+          "line": 114,
+          "params": [
+            {
+              "name": "rows",
+              "type": "readonly AiEnvRow[]",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "{ now?: Date }",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "aiEnvSummary",
+            "formatPtTime",
+            "join",
+            "map",
+            "tableCell"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "scripts/ai-status.ts",
+          "name": "aiEnvStatusJson",
+          "line": 125,
+          "params": [
+            {
+              "name": "rows",
+              "type": "readonly AiEnvRow[]",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "{ now?: Date; config?: string }",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "aiEnvSummary",
+            "formatPtTime",
+            "map",
+            "stringify",
+            "toISOString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "scripts/ai-status.ts",
+          "name": "scrubAiEnvValues",
+          "line": 146,
+          "params": [
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "env",
+              "type": "Readonly<Record<string, string | undefined>> | null | undefined",
+              "optional": false
+            },
+            {
+              "name": "names",
+              "type": "readonly string[]",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "filter",
+            "join",
+            "map",
+            "replace",
+            "sort",
+            "split",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        }
+      ]
     },
     {
       "path": "scripts/allow-paths.ts",

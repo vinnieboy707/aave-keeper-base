@@ -4956,6 +4956,12 @@
       "pure": true
     },
     {
+      "path": "scripts/ai-status.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "AI resource env status CLI (npm run ai:status): reads config/ai-resources.json, lists every env name the config names with the config entries that name it, prints SET or MISSING with a PT read time as a table or JSON, and never prints a value. Read-only; exits 1 only when the config cannot be read or holds an invalid or empty env list."
+    },
+    {
       "path": "scripts/api-routes.ts",
       "tier": 3,
       "kind": "script",

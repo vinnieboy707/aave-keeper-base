@@ -1,6 +1,6 @@
 {
   "schema": "ai-resources/1",
-  "updatedAt": "2026-12-25T08:20:00Z",
+  "updatedAt": "2026-12-25T09:45:00Z",
   "owner": "Freebuff agent for the wiring; Chenzo for keys, connected accounts, sends and deploys",
   "register": "AGENTS.md#AI feature and resource register",
   "secretRule": "This file stores exact env names only. A key value, token, password or account handle must stay in Freebuff project secrets or ~/.config/aave-keeper/secrets.env and must never be committed or printed.",
@@ -130,35 +130,13 @@
     "source": "src/model-fallback.ts",
     "gate": "check:model-fallback",
     "status": "model:status",
-    "order": ["openrouter", "groq", "gemini", "cloudflare", "pollinations"],
-    "envNames": [
-      "OPENROUTER_API_KEY",
-      "GROQ_API_KEY",
-      "GEMINI_API_KEY",
-      "CLOUDFLARE_API_TOKEN",
-      "CLOUDFLARE_ACCOUNT_ID"
-    ],
-    "rule": "Fixed order. Missing key is OFF with its exact env name. One backoff on 429 or 5xx, then the next provider. No retry loop. Pollinations is keyless last for small text only, never code edits or money decisions."
+    "rule": "The provider order, ids and env names live only in src/model-fallback.ts; this config does not repeat them. Fixed order. Missing key is OFF with its exact env name. One backoff on 429 or 5xx, then the next provider. No retry loop. Pollinations is keyless last for small text only, never code edits or money decisions."
   },
   "apiRoutes": {
     "source": "src/api-routes.ts",
     "gate": "check:api-routes",
     "status": "api:routes",
-    "working": ["openrouter", "coinmarketcap", "cryptocompare"],
-    "dead": [
-      "etherscan-old-key-file",
-      "bscscan",
-      "snowscan",
-      "google",
-      "circle",
-      "alchemy",
-      "coingecko",
-      "oneinch",
-      "the-graph",
-      "messari"
-    ],
-    "rule": "Three working APIs and ten dead APIs. A dead API is always FAILED and its key is never read. A missing key is OFF.",
-    "envNames": ["OPENROUTER_API_KEY", "COINMARKETCAP_API_KEY", "CRYPTOCOMPARE_API_KEY"]
+    "rule": "The route ids, working and dead lists and env names live only in src/api-routes.ts; this config does not repeat them. Three working APIs and ten dead APIs. A dead API is always FAILED and its key is never read. A missing key is OFF."
   },
   "connectedApps": [
     {
@@ -319,7 +297,7 @@
     }
   ],
   "gates": ["check:api-routes", "check:model-fallback", "check:env-canon", "check:docs"],
-  "statusCommands": ["model:status", "api:routes"],
+  "statusCommands": ["model:status", "api:routes", "ai:status"],
   "setup": [
     {
       "name": "OpenRouter model provider and API route",

@@ -3796,6 +3796,24 @@
       "proof": "Sweep complete at pinned block 26706312: 91,750 addresses read, 1,206 below 1.00 with debt (1,138 never liquidated, 68 liquidated before), 0 failed chunks; checks and red/green proofs recorded in docs/audit/below-1-health-sweep-2026-12-25.md"
     },
     {
+      "id": "m358-make-the-root-ai-config-useful-with-one-env",
+      "title": "m358: make the root AI config useful with one env status command",
+      "state": "done",
+      "opened": "2026-12-25T10:11:15Z",
+      "next": "No code action remains; Chenzo saves the missing keys in Freebuff Settings > Project settings > Secrets or ~/.config/aave-keeper/secrets.env, then runs npm run ai:status.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-25T10:48:30Z",
+          "note": "freebuff: Added npm run ai:status (scripts/ai-status.ts) to read config/ai-resources.json and report SET or MISSING env names with the naming entries and no value; cut modelProviders.order/envNames and apiRoutes.working/dead/envNames that repeated the code registries; extended the existing guard with ai:status SET/MISSING, no-value and field-cut checks; updated AGENTS.md, RUNBOOK.md, proof row 320, KE-320, INDEX, CHANGELOG and generated indexes."
+        }
+      ],
+      "estimateMin": 45,
+      "closed": "2026-12-25T10:48:30Z",
+      "proof": "ai:status reads the root AI config and never prints values; duplicate registry fields cut; verify exit 0 at 2026-12-25 02:45:39 PST"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
