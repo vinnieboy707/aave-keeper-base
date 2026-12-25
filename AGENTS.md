@@ -378,7 +378,7 @@ These apps are connected in the agent account. A connected app is read-only unle
 | Google Drive | Document archive; no repository code or gate | Scan the archive before building; no write or send |
 | Google Super | No repository code or gate | Read-only |
 | Supabase | `src/supabase.ts`, `cloud-brain`, `db/`; project `cgahfflzotplqsanetbb` | Read-only SQL unless Chenzo's word; name every table; never a guessed table |
-| Uniswap API | No repository code; the repo uses on-chain Uniswap V3 Quoter and router | Read-only; no Uniswap API key in the repo |
+| Uniswap API | `cloud-brain/src/providers.ts` (`/api/quote/uniswap`), `docs/KEYS.md`, `scripts/import-secrets.mjs` | Read-only quote; the Worker secret is `UNISWAP_API_KEY`; keeper swaps use on-chain Uniswap V3 Quoter and router; no key value in the repo |
 
 ### Other wired resources
 

@@ -3814,6 +3814,24 @@
       "proof": "ai:status reads the root AI config and never prints values; duplicate registry fields cut; verify exit 0 at 2026-12-25 02:45:39 PST"
     },
     {
+      "id": "m359-report-the-uniswap-api-env-name-in-ai-statu",
+      "title": "m359: report the Uniswap API env name in ai:status",
+      "state": "done",
+      "opened": "2026-12-25T11:35:34Z",
+      "next": "No code action remains; on the device run npm run secrets:import:all -- ~/keys.txt and then npm run ai:status to see UNISWAP_API_KEY SET from ~/.config/aave-keeper/secrets.env.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-25T11:47:28Z",
+          "note": "freebuff: Added UNISWAP_API_KEY to the Uniswap API connected app and setup in config/ai-resources.json so ai:status reports it; updated the AGENTS.md Uniswap API row; extended the existing guard to require it in the app and the setup; recorded proof row 321 and KE-321, INDEX count, CHANGELOG and generated indexes."
+        }
+      ],
+      "estimateMin": 45,
+      "closed": "2026-12-25T11:47:28Z",
+      "proof": "ai:status reports UNISWAP_API_KEY SET or MISSING; guard proves the app and setup name it; verify exit 0 at 2026-12-25 03:46:14 PST"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

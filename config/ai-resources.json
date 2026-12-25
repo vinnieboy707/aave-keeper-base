@@ -1,6 +1,6 @@
 {
   "schema": "ai-resources/1",
-  "updatedAt": "2026-12-25T09:45:00Z",
+  "updatedAt": "2026-12-25T11:40:00Z",
   "owner": "Freebuff agent for the wiring; Chenzo for keys, connected accounts, sends and deploys",
   "register": "AGENTS.md#AI feature and resource register",
   "secretRule": "This file stores exact env names only. A key value, token, password or account handle must stay in Freebuff project secrets or ~/.config/aave-keeper/secrets.env and must never be committed or printed.",
@@ -219,9 +219,9 @@
     },
     {
       "name": "Uniswap API",
-      "repoWiring": [],
-      "envNames": [],
-      "use": "Read-only. The repo uses on-chain Uniswap V3 Quoter and router. No Uniswap API key in the repo."
+      "repoWiring": ["cloud-brain/src/providers.ts", "docs/KEYS.md", "scripts/import-secrets.mjs"],
+      "envNames": ["UNISWAP_API_KEY"],
+      "use": "Cloud Brain GET /api/quote/uniswap read-only quote with the Worker secret UNISWAP_API_KEY (6 RPS per key). The keeper swaps use on-chain Uniswap V3 Quoter and router. No key value in the repo."
     }
   ],
   "externalResources": [
@@ -364,6 +364,12 @@
       "envNames": ["ONEINCH_API"],
       "where": "Save in Freebuff Settings > Project settings > Secrets, or in ~/.config/aave-keeper/secrets.env. See docs/KEYS.md.",
       "gate": "check:api-routes"
+    },
+    {
+      "name": "Uniswap Trading API quote (Cloud Brain)",
+      "envNames": ["UNISWAP_API_KEY"],
+      "where": "Save in Freebuff Settings > Project settings > Secrets for local checks, and in the Worker secrets for the deployed Cloud Brain. On your device put it in ~/.config/aave-keeper/secrets.env with npm run secrets:import:all. See docs/KEYS.md.",
+      "gate": "brain:verify"
     }
   ]
 }

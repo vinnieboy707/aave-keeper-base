@@ -462,6 +462,11 @@ test('root AGENTS.md hard numbers match the code and the latest measured gas rea
     assert.ok(envName !== null, `working API route ${route.id} must name its env`);
     assert.ok(configEnvNames.includes(envName), `the root AI config must name working API env ${envName} so ai:status reports it`);
   }
+  const uniswapApp = aiConfig.connectedApps.find((app) => app.name === 'Uniswap API');
+  assert.ok(uniswapApp !== undefined, 'the root AI config must hold the Uniswap API app');
+  assert.deepEqual(uniswapApp.envNames, ['UNISWAP_API_KEY'], 'the Uniswap API app must name UNISWAP_API_KEY so ai:status reports it');
+  assert.ok(configEnvNames.includes('UNISWAP_API_KEY'), 'the root AI config must name UNISWAP_API_KEY so ai:status reports it');
+  assert.ok(aiConfig.setup.some((step) => step.envNames.includes('UNISWAP_API_KEY')), 'the root AI config setup must name UNISWAP_API_KEY');
   const appNames = ['Alchemy', 'Anthropic Administrator', 'Etherscan', 'Gemini', 'GitHub', 'GitLab', 'Gmail', 'Google Analytics', 'Google Calendar', 'Google Docs', 'Google Drive', 'Google Super', 'Supabase', 'Uniswap API'];
   assert.deepEqual(aiConfig.connectedApps.map((app) => app.name), appNames, 'the root AI config must hold all 14 connected apps in the register order');
   for (const app of aiConfig.connectedApps) {

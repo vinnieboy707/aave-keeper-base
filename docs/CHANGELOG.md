@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-25 - Report the Uniswap API env name in ai:status (m359, spec version 38)
+
+spec-version: 38
+spec-sha256: d24099de6c036f62f946440808ea1c07b410a94fc44bf63c1386731826d6e15a
+
+- **What changed.** Added `UNISWAP_API_KEY` to the Uniswap API connected app and to a new setup step in `config/ai-resources.json`, so `npm run ai:status` now reports it as `SET` or `MISSING` with the entries that name it. The Uniswap API app now names its real wiring (`cloud-brain/src/providers.ts` GET `/api/quote/uniswap`, `docs/KEYS.md`, `scripts/import-secrets.mjs`) and the Worker secret `UNISWAP_API_KEY`; the keeper swaps still use on-chain Uniswap V3 Quoter and router. Updated the Uniswap API row in [AGENTS.md](../AGENTS.md), the proof row 321 and `KE-321`, the index count and the generated indexes. On the device `npm run secrets:import:all -- ~/keys.txt` already routes `UNISWAP_API_KEY` to `~/.config/aave-keeper/secrets.env`. No money path, contract, key value, deploy or send changed.
+- **Guard and proof.** Extended the existing test in `tests/agents-md-numbers.test.ts` to require `UNISWAP_API_KEY` on the Uniswap API connected app and in the setup steps, so the config cannot silently drop it from `ai:status`. No test count changed (one test in one file). Red then green proofs are in [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) row 321 and [docs/KNOWN-ERRORS.md](KNOWN-ERRORS.md) KE-321: emptied Uniswap app `envNames` exit 1 at 03:36:07 PST, setup step naming `ONEINCH_API` exit 1 at 03:36:41 PST, restored config sha256 `81e68a7262a12eec54e204c5d2538ced96cd2cea31ac873978fed143a7239c94`, green exit 0 at 03:36:42 PST.
+- **Checks and limits.** `npm run ai:status` printed `UNISWAP_API_KEY | MISSING | Uniswap API; Uniswap Trading API quote (Cloud Brain)` and SET 1, MISSING 19, exit 0 in this workspace; the key is not stored here. `npm run verify` exited 0 at 2026-12-25 03:37:56-03:46:14 PST: unit 2,820 pass, 0 fail, 0 cancelled, 0 skipped in 252 files; relay 15 pass; brain 142 pass; contracts 145 passed, 34 skipped; `check:stats` 5 rules, 0 failed; `check:vocabulary` 468 terms, 1,627 files, 0 orphans; `check:known-errors` 321 rows, 0 orphans; `check:docs` 114 documents; `check:criticality` 753 entries; `check:index` 254 entries and 100 audit/profit docs. Focused checks passed: `tsc --noEmit -p tsconfig.tests.json`; `check:layout`, `check:docs`, `check:index`, `check:runbook-lock`, `check:env-canon`, `check:api-routes`, `check:model-fallback`, `check:swallowed-errors`, `check:doc-scripts` and `check:spec`.
+
 ## 2026-12-25 - Useful root AI resource config with ai:status (m358, spec version 38)
 
 spec-version: 38

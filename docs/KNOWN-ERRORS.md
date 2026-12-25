@@ -2,7 +2,7 @@
 
 One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md): the fault, the fix commit when the proof records one (otherwise "not recorded in TEST-RED-PROOFS row N"), the guarding test as "file :: test name", and the proof row it comes from. The ledger is checked by `npm run check:known-errors`: a row whose test does not exist in the repo is an orphan and fails, and a new fault row in TEST-RED-PROOFS.md with no ledger row fails. To add a fault, add its proof row and its ledger row together.
 
-320 rows, each naming an existing test.
+321 rows, each naming an existing test.
 
 | ID | Fault | Fix commit | Guarding test | Source |
 | --- | --- | --- | --- | --- |
@@ -326,3 +326,4 @@ One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PR
 | KE-318 | m322 health sweep: pendingHealthChunkRanges returned finished chunks so resume repeated a finished range | not recorded in TEST-RED-PROOFS row 318 | `tests/aave-health-sweep.test.ts :: resume keeps every finished health range exactly once and validation refuses a skipped or repeated range` | TEST-RED-PROOFS row 318 |
 | KE-319 | m322 health sweep: a failed inner address read no longer threw as FAILED | not recorded in TEST-RED-PROOFS row 319 | `tests/aave-health-sweep.test.ts :: full-precision health and debt decode without rounding and a failed inner read is FAILED` | TEST-RED-PROOFS row 319 |
 | KE-320 | m358 root AI config and ai:status: a repeated provider registry field in config/ai-resources.json or a blank env name reported SET passed the guard | not recorded in TEST-RED-PROOFS row 320 | `tests/agents-md-numbers.test.ts :: root AGENTS.md hard numbers match the code and the latest measured gas read` | TEST-RED-PROOFS row 320 |
+| KE-321 | m359 Uniswap API env name in ai:status: the config dropped UNISWAP_API_KEY from the Uniswap API app or the setup step and the guard still passed | not recorded in TEST-RED-PROOFS row 321 | `tests/agents-md-numbers.test.ts :: root AGENTS.md hard numbers match the code and the latest measured gas read` | TEST-RED-PROOFS row 321 |
