@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-24 - Contract completeness for every chain (m352, spec version 38)
+
+spec-version: 38
+spec-sha256: d24099de6c036f62f946440808ea1c07b410a94fc44bf63c1386731826d6e15a
+
+- **What changed.** [docs/audit/m352-contract-completeness-2026-12-24.md](audit/m352-contract-completeness-2026-12-24.md) audits every chain and closes the no-key contract gaps in `contracts/FlashLiquidator.sol`: atomic `liquidateBatch` (max 16 routes), Aave retry with 90% debt scaling up to 4 attempts, owner-only `setTreasury`/`clearTreasury` (profit helper; zero restores owner), owner-only WETH-profit Coinbase bribe (`setCoinbaseBribeBps`, max 2,000 bps, default off, safe `receive`), and event-sink guards. Sizes: `FlashLiquidator` 22,681 B runtime / 48,670 B initcode (margin 1,895 B / 482 B), `UniversalCallbacks` 24,220 B / 24,992 B; ABI 71 functions, 19 events, 142 artifact entries. `scripts/deploy-universal.ts` now requires the new functions in the artifact and prints the optional defaults. `src/abi.ts` carries the new ABI entries. `docs/UNIVERSAL-CONTRACT.md` and `data/contract-connections-2026-12-23.json` carry the new sizes and hashes. No deploy, no transaction, no key value printed, and no `minProfitBps` change.
+- **Arbitrum and Solana.** Added `tests/arbitrum-completeness.test.ts` (five read providers, candidate fields, deploy plan) and forge `testArbitrumProviderSetConfiguresAndAaveRepaysSameTx` proving Aave repayment in the same transaction. Added `config/solana/liquidation.json`, `src/solana-liquidation.ts` (interfaces, readiness blockers, same-transaction repayment proof model), `solana/program/src/lib.rs` fail-closed interface skeleton plus `Cargo.toml`, `docs/solana/BUILD.md` build steps, and `tests/solana-liquidation.test.ts`. Open Solana venue program addresses, Kamino/Save layouts, marginfi CPI funding and deploy wallet are marked `NEEDS_CHENZO`; no addresses were invented.
+- **Proofs and counts.** Seven red then green proofs with exit codes are in [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) rows 307-313 and [docs/KNOWN-ERRORS.md](KNOWN-ERRORS.md) KE-307..KE-313. Unit tests are 2,810 in 251 files (m352 adds 10 tests in 2 new files); contracts test declarations 193 (+10 in `UniversalLiquidation.t.sol`); the universal forge suite is 49 passed. Check exit codes and PT times are recorded in the audit page.
+
 ## 2026-12-24 - Test doubles, reviewed degradations and fatal handler proofs (m355, spec version 38)
 
 spec-version: 38

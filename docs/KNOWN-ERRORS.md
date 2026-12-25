@@ -2,7 +2,7 @@
 
 One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md): the fault, the fix commit when the proof records one (otherwise "not recorded in TEST-RED-PROOFS row N"), the guarding test as "file :: test name", and the proof row it comes from. The ledger is checked by `npm run check:known-errors`: a row whose test does not exist in the repo is an orphan and fails, and a new fault row in TEST-RED-PROOFS.md with no ledger row fails. To add a fault, add its proof row and its ledger row together.
 
-306 rows, each naming an existing test.
+313 rows, each naming an existing test.
 
 | ID | Fault | Fix commit | Guarding test | Source |
 | --- | --- | --- | --- | --- |
@@ -312,3 +312,10 @@ One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PR
 | KE-304 | m355 fatal handler: the unhandledRejection listener removed | not recorded in TEST-RED-PROOFS row 304 | `tests/fatal.test.ts :: the installed handlers subscribe to both fatal process events` | TEST-RED-PROOFS row 304 |
 | KE-305 | m355 fatal handler: the audit row write removed | not recorded in TEST-RED-PROOFS row 305 | `tests/fatal.test.ts :: a real process records the audit row, halts and exits 1 for an unhandled rejection` | TEST-RED-PROOFS row 305 |
 | KE-306 | m355 fatal handler: exit changed to 0 so a crash is hidden | not recorded in TEST-RED-PROOFS row 306 | `tests/fatal.test.ts :: every sink failing still exits non-zero, never quiet` | TEST-RED-PROOFS row 306 |
+| KE-307 | m352 batch liquidation: missing second route, non-atomic failure, empty/oversize batch | not recorded in TEST-RED-PROOFS row 307 | `contracts/test/UniversalLiquidation.t.sol :: testLiquidateBatchTwoRoutesPaysOwnerTwice` | TEST-RED-PROOFS row 307 |
+| KE-308 | m352 90% retry: Aave close rejection did not scale debt | not recorded in TEST-RED-PROOFS row 308 | `contracts/test/UniversalLiquidation.t.sol :: testLiquidationRetriesWithNinetyPercentWhenPoolRejectsFullDebt` | TEST-RED-PROOFS row 308 |
+| KE-309 | m352 owner treasury recipient ignored and clear did not restore owner | not recorded in TEST-RED-PROOFS row 309 | `contracts/test/UniversalLiquidation.t.sol :: testTreasuryReceivesProfitAndClearRestoresOwner` | TEST-RED-PROOFS row 309 |
+| KE-310 | m352 WETH Coinbase bribe skipped or applied to non-WETH profit | not recorded in TEST-RED-PROOFS row 310 | `contracts/test/UniversalLiquidation.t.sol :: testCoinbaseBribePaidFromWethLiquidationProfit` | TEST-RED-PROOFS row 310 |
+| KE-311 | m352 Solana same-transaction repayment plan accepted a different transaction | not recorded in TEST-RED-PROOFS row 311 | `tests/solana-liquidation.test.ts :: orders flashBorrow, liquidate and flashRepay in one transaction and covers principal plus fee` | TEST-RED-PROOFS row 311 |
+| KE-312 | m352 Arbitrum enabled provider set lost provider 13 | not recorded in TEST-RED-PROOFS row 312 | `tests/arbitrum-completeness.test.ts :: keeps the five read providers and marks the two candidate fields for Chenzo` | TEST-RED-PROOFS row 312 |
+| KE-313 | m352 universal deployer artifact guard did not require the new completeness functions | not recorded in TEST-RED-PROOFS row 313 | `tests/deploy-universal.test.ts :: refuses an artifact with a missing function the plan names` | TEST-RED-PROOFS row 313 |

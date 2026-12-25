@@ -959,6 +959,166 @@
         "inputs": {},
         "reverts": [],
         "emits": []
+      },
+      "MAX_BATCH": {
+        "summary": "Returns the largest number of liquidation routes one liquidateBatch call accepts (16).",
+        "caller": "any caller (view)",
+        "inputs": {},
+        "reverts": [],
+        "emits": []
+      },
+      "clearTreasury": {
+        "summary": "Owner-only: clears the optional treasury so all later liquidation and route profit goes to the immutable owner again.",
+        "caller": "the owner",
+        "inputs": {},
+        "reverts": [
+          "NotOwner"
+        ],
+        "emits": [
+          "TreasuryChanged"
+        ]
+      },
+      "coinbaseBribeBps": {
+        "summary": "Returns the owner-set share of WETH-denominated liquidation profit paid to block.coinbase, in basis points (0 = off, max 2000).",
+        "caller": "any caller (view)",
+        "inputs": {},
+        "reverts": [],
+        "emits": []
+      },
+      "emitActiveProviderChanged": {
+        "summary": "Self-call helper that emits ActiveProviderChanged when a route or liquidation starts. Any other caller is refused.",
+        "caller": "this contract only, through an internal self-call",
+        "inputs": {
+          "provider": "Active flash provider address, or zero when cleared."
+        },
+        "reverts": [
+          "NotSelf"
+        ],
+        "emits": [
+          "ActiveProviderChanged"
+        ]
+      },
+      "emitCoinbaseBribePaid": {
+        "summary": "Self-call helper that emits CoinbaseBribePaid after a WETH liquidation bribe is computed, before the WETH is unwrapped and sent. Any other caller is refused.",
+        "caller": "this contract only, through an internal self-call",
+        "inputs": {
+          "coinbase": "Block coinbase address that receives the bribe.",
+          "amount": "Bribe amount in WETH/wei."
+        },
+        "reverts": [
+          "NotSelf"
+        ],
+        "emits": [
+          "CoinbaseBribePaid"
+        ]
+      },
+      "emitLiquidationAttempt": {
+        "summary": "Self-call helper that emits LiquidationAttempt before each Aave liquidationCall attempt, including 90% retries. Any other caller is refused.",
+        "caller": "this contract only, through an internal self-call",
+        "inputs": {
+          "user": "Borrower whose position is liquidated.",
+          "attempt": "Attempt number from 1 to 4.",
+          "amount": "Debt amount passed to this attempt."
+        },
+        "reverts": [
+          "NotSelf"
+        ],
+        "emits": [
+          "LiquidationAttempt"
+        ]
+      },
+      "emitPendingChanged": {
+        "summary": "Self-call helper that emits PendingChanged for the pending route or flash hash. Any other caller is refused.",
+        "caller": "this contract only, through an internal self-call",
+        "inputs": {
+          "pendingHash": "keccak256 of the encoded route."
+        },
+        "reverts": [
+          "NotSelf"
+        ],
+        "emits": [
+          "PendingChanged"
+        ]
+      },
+      "liquidateBatch": {
+        "summary": "Executes up to 16 liquidations in one transaction. Each route is validated and settled in order; one failed route reverts the whole batch.",
+        "caller": "the owner or the operator",
+        "inputs": {
+          "routes": "Array of LiquidationRoute (1 to MAX_BATCH = 16 entries)."
+        },
+        "reverts": [
+          "NotOperator",
+          "BorrowerHealthy",
+          "Paused",
+          "DeadlineExpired",
+          "GasCapUnset",
+          "GasPriceAboveCap",
+          "BadRoute",
+          "TooManyLiquidations",
+          "BadLegs",
+          "TooManyLegs",
+          "UnknownProvider",
+          "ProviderNotEnabled",
+          "ZeroAddress",
+          "ProviderMismatch",
+          "ProviderHasNoCode",
+          "AssetNotOffered",
+          "AmountAboveProviderSize",
+          "PoolNotAllowed",
+          "BadPool",
+          "UnsupportedHook",
+          "DynamicFeeUnsupported",
+          "TargetNotAllowed",
+          "PoolKeyNotAllowed",
+          "CapUnset",
+          "AboveTradeCap",
+          "NotPending",
+          "NotProfitable",
+          "RepayShortfall",
+          "NothingSeized",
+          "Reentrancy",
+          "NotProvider"
+        ],
+        "emits": [
+          "PendingChanged",
+          "ActiveProviderChanged",
+          "Liquidated"
+        ]
+      },
+      "setCoinbaseBribeBps": {
+        "summary": "Owner-only: sets the share of WETH-denominated liquidation profit paid to block.coinbase in basis points; 0 turns it off and the maximum is 2000 (20%). Non-WETH profit pays no bribe.",
+        "caller": "the owner",
+        "inputs": {
+          "bps": "Share in basis points, 0 to 2000."
+        },
+        "reverts": [
+          "NotOwner",
+          "BadBribeBps"
+        ],
+        "emits": [
+          "CoinbaseBribeBpsChanged"
+        ]
+      },
+      "setTreasury": {
+        "summary": "Owner-only: sets a non-zero treasury recipient for liquidation and route profit. Zero is refused; use clearTreasury to restore the owner.",
+        "caller": "the owner",
+        "inputs": {
+          "treasury_": "Profit recipient; zero is refused with BadTreasury."
+        },
+        "reverts": [
+          "NotOwner",
+          "BadTreasury"
+        ],
+        "emits": [
+          "TreasuryChanged"
+        ]
+      },
+      "treasury": {
+        "summary": "Returns the optional profit treasury; zero means profit goes to the immutable owner.",
+        "caller": "any caller (view)",
+        "inputs": {},
+        "reverts": [],
+        "emits": []
       }
     },
     "events": {
@@ -1006,6 +1166,18 @@
       },
       "RouteExecuted": {
         "when": "A funding-and-swap route settled: the loan was repaid and the rest was sent to the owner."
+      },
+      "CoinbaseBribeBpsChanged": {
+        "when": "The owner changed the WETH-profit coinbase bribe share; zero turns it off."
+      },
+      "CoinbaseBribePaid": {
+        "when": "A WETH liquidation settled and the configured share of profit was unwrapped and paid to block.coinbase."
+      },
+      "LiquidationAttempt": {
+        "when": "An Aave liquidationCall attempt started, including retries scaled to 90% after a rejected attempt."
+      },
+      "TreasuryChanged": {
+        "when": "The owner set or cleared the optional profit treasury; zero means profit goes to the immutable owner."
       }
     },
     "abi": [
@@ -1109,6 +1281,17 @@
         "type": "error"
       },
       {
+        "inputs": [
+          {
+            "internalType": "uint16",
+            "name": "bps",
+            "type": "uint16"
+          }
+        ],
+        "name": "BadBribeBps",
+        "type": "error"
+      },
+      {
         "inputs": [],
         "name": "BadDecimals",
         "type": "error"
@@ -1151,6 +1334,11 @@
         "type": "error"
       },
       {
+        "inputs": [],
+        "name": "BadTreasury",
+        "type": "error"
+      },
+      {
         "inputs": [
           {
             "internalType": "uint16",
@@ -1175,6 +1363,11 @@
           }
         ],
         "name": "BorrowerHealthy",
+        "type": "error"
+      },
+      {
+        "inputs": [],
+        "name": "BribeFailed",
         "type": "error"
       },
       {
@@ -1423,6 +1616,17 @@
         "type": "error"
       },
       {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "count",
+            "type": "uint256"
+          }
+        ],
+        "name": "TooManyLiquidations",
+        "type": "error"
+      },
+      {
         "inputs": [],
         "name": "TransferFailed",
         "type": "error"
@@ -1476,6 +1680,38 @@
           }
         ],
         "name": "ActiveProviderChanged",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": false,
+            "internalType": "uint16",
+            "name": "bps",
+            "type": "uint16"
+          }
+        ],
+        "name": "CoinbaseBribeBpsChanged",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "coinbase",
+            "type": "address"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "amount",
+            "type": "uint256"
+          }
+        ],
+        "name": "CoinbaseBribePaid",
         "type": "event"
       },
       {
@@ -1575,6 +1811,31 @@
           }
         ],
         "name": "Liquidated",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "user",
+            "type": "address"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "attempt",
+            "type": "uint256"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "amount",
+            "type": "uint256"
+          }
+        ],
+        "name": "LiquidationAttempt",
         "type": "event"
       },
       {
@@ -1787,6 +2048,19 @@
         "type": "event"
       },
       {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "treasury",
+            "type": "address"
+          }
+        ],
+        "name": "TreasuryChanged",
+        "type": "event"
+      },
+      {
         "inputs": [
           {
             "internalType": "address",
@@ -1897,6 +2171,19 @@
         "type": "function"
       },
       {
+        "inputs": [],
+        "name": "MAX_BATCH",
+        "outputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
         "inputs": [
           {
             "internalType": "bytes32",
@@ -1989,6 +2276,26 @@
         "type": "function"
       },
       {
+        "inputs": [],
+        "name": "clearTreasury",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "coinbaseBribeBps",
+        "outputs": [
+          {
+            "internalType": "uint16",
+            "name": "",
+            "type": "uint16"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
         "inputs": [
           {
             "components": [
@@ -2037,6 +2344,37 @@
         "inputs": [
           {
             "internalType": "address",
+            "name": "provider",
+            "type": "address"
+          }
+        ],
+        "name": "emitActiveProviderChanged",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "coinbase",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "amount",
+            "type": "uint256"
+          }
+        ],
+        "name": "emitCoinbaseBribePaid",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
             "name": "user",
             "type": "address"
           },
@@ -2072,6 +2410,42 @@
           }
         ],
         "name": "emitLiquidated",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "user",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "attempt",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "amount",
+            "type": "uint256"
+          }
+        ],
+        "name": "emitLiquidationAttempt",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "bytes32",
+            "name": "pendingHash",
+            "type": "bytes32"
+          }
+        ],
+        "name": "emitPendingChanged",
         "outputs": [],
         "stateMutability": "nonpayable",
         "type": "function"
@@ -2335,6 +2709,113 @@
           }
         ],
         "name": "liquidate",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "components": [
+              {
+                "internalType": "uint8",
+                "name": "provider",
+                "type": "uint8"
+              },
+              {
+                "internalType": "address",
+                "name": "providerAddress",
+                "type": "address"
+              },
+              {
+                "internalType": "address",
+                "name": "collateralAsset",
+                "type": "address"
+              },
+              {
+                "internalType": "address",
+                "name": "debtAsset",
+                "type": "address"
+              },
+              {
+                "internalType": "address",
+                "name": "user",
+                "type": "address"
+              },
+              {
+                "internalType": "uint256",
+                "name": "debtToCover",
+                "type": "uint256"
+              },
+              {
+                "internalType": "uint256",
+                "name": "minProfit",
+                "type": "uint256"
+              },
+              {
+                "internalType": "uint256",
+                "name": "deadline",
+                "type": "uint256"
+              },
+              {
+                "components": [
+                  {
+                    "internalType": "uint8",
+                    "name": "kind",
+                    "type": "uint8"
+                  },
+                  {
+                    "internalType": "address",
+                    "name": "tokenIn",
+                    "type": "address"
+                  },
+                  {
+                    "internalType": "address",
+                    "name": "tokenOut",
+                    "type": "address"
+                  },
+                  {
+                    "internalType": "address",
+                    "name": "pool",
+                    "type": "address"
+                  },
+                  {
+                    "internalType": "uint24",
+                    "name": "fee",
+                    "type": "uint24"
+                  },
+                  {
+                    "internalType": "int24",
+                    "name": "tickSpacing",
+                    "type": "int24"
+                  },
+                  {
+                    "internalType": "address",
+                    "name": "hooks",
+                    "type": "address"
+                  },
+                  {
+                    "internalType": "bool",
+                    "name": "zeroForOne",
+                    "type": "bool"
+                  },
+                  {
+                    "internalType": "uint160",
+                    "name": "sqrtPriceLimitX96",
+                    "type": "uint160"
+                  }
+                ],
+                "internalType": "struct UniversalLiquidatorBase.Leg[]",
+                "name": "legs",
+                "type": "tuple[]"
+              }
+            ],
+            "internalType": "struct UniversalLiquidatorBase.LiquidationRoute[]",
+            "name": "routes",
+            "type": "tuple[]"
+          }
+        ],
+        "name": "liquidateBatch",
         "outputs": [],
         "stateMutability": "nonpayable",
         "type": "function"
@@ -2869,6 +3350,19 @@
       {
         "inputs": [
           {
+            "internalType": "uint16",
+            "name": "bps",
+            "type": "uint16"
+          }
+        ],
+        "name": "setCoinbaseBribeBps",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
             "internalType": "uint256",
             "name": "maxGasPrice_",
             "type": "uint256"
@@ -2994,6 +3488,19 @@
         "inputs": [
           {
             "internalType": "address",
+            "name": "treasury_",
+            "type": "address"
+          }
+        ],
+        "name": "setTreasury",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
             "name": "pair",
             "type": "address"
           },
@@ -3035,6 +3542,19 @@
             "internalType": "bool",
             "name": "",
             "type": "bool"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "treasury",
+        "outputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
           }
         ],
         "stateMutability": "view",
@@ -3233,6 +3753,10 @@
         ],
         "stateMutability": "view",
         "type": "function"
+      },
+      {
+        "stateMutability": "payable",
+        "type": "receive"
       }
     ]
   },
@@ -3512,6 +4036,30 @@
       "signature": "ZeroAddress()",
       "cause": "The constructor received a zero owner, vault, pool, router or oracle, or rescueToken received to = 0.",
       "fix": "Pass the real address. At deploy time this is fatal and cannot be repaired."
+    },
+    {
+      "name": "BadBribeBps",
+      "signature": "BadBribeBps(uint16)",
+      "cause": "setCoinbaseBribeBps was called with bps above 2000.",
+      "fix": "Use 0 to 2000 bps."
+    },
+    {
+      "name": "BribeFailed",
+      "signature": "BribeFailed()",
+      "cause": "Reserved for a failed native ETH transfer to block.coinbase; the current bribe uses a checked transfer.",
+      "fix": "Check the coinbase address and contract ETH balance."
+    },
+    {
+      "name": "TooManyLiquidations",
+      "signature": "TooManyLiquidations(uint256)",
+      "cause": "liquidateBatch received more than 16 routes.",
+      "fix": "Send at most 16 routes per batch."
+    },
+    {
+      "name": "BadTreasury",
+      "signature": "BadTreasury()",
+      "cause": "setTreasury was called with the zero address.",
+      "fix": "Pass a non-zero recipient or call clearTreasury."
     }
   ],
   "numbers": {

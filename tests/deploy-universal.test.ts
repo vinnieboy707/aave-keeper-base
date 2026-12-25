@@ -164,7 +164,7 @@ describe('deploy:universal plan (prepare only)', () => {
     assert.ok(data.startsWith(artifact.bytecode.slice(0, 200)), 'deploy data must start with the artifact bytecode');
     const plan = formatPlan(cfg, spec, artifact);
     assert.ok(plan.includes(`${data.length / 2 - 1} bytes`), 'the plan states the encoded initcode size');
-    assert.equal(artifact.bytecode.length, 2 + 45396 * 2, 'the artifact is the 45,396-byte universal creation code');
+    assert.equal(artifact.bytecode.length, 2 + 48670 * 2, 'the artifact is the 48,670-byte universal creation code');
   });
 });
 
@@ -187,12 +187,14 @@ describe('deploy:universal refuses a missing or wrong guard input', () => {
 
   it('refuses an artifact with a missing function the plan names', () => {
     const artifact = realArtifact();
-    const trimmed: Artifact = {
-      abi: artifact.abi.filter((entry) => !(entry.type === 'function' && entry.name === 'setMaxLoan')),
-      bytecode: artifact.bytecode,
-    };
-    const lines = planRefusals('base.json', load('base.json'), trimmed, spec);
-    assert.match(lines.join('\n'), /artifact ABI has no setMaxLoan function: a stale artifact/);
+    for (const name of ['setMaxLoan', 'liquidateBatch', 'setTreasury', 'clearTreasury', 'setCoinbaseBribeBps']) {
+      const trimmed: Artifact = {
+        abi: artifact.abi.filter((entry) => !(entry.type === 'function' && entry.name === name)),
+        bytecode: artifact.bytecode,
+      };
+      const lines = planRefusals('base.json', load('base.json'), trimmed, spec);
+      assert.match(lines.join('\n'), new RegExp(`artifact ABI has no ${name} function: a stale artifact`), `missing ${name} must refuse`);
+    }
   });
 
   it('refuses an artifact whose constructor is not the 7-argument universal constructor', () => {

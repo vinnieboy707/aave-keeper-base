@@ -430,10 +430,10 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,792 tests in 249 files after m342 adds 14 tests in tests/m342-banking-ui.test.ts, m350 adds 1 deploy guard test in tests/chains.test.ts and m351 adds 1 phone deploy path test in tests/chains.test.ts, the true registered count that equals a real npm test pass count); m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,810 tests in 251 files after m352 adds 10 tests in 2 new files, the true registered count that equals a real npm test pass count); m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2800,
-        "unit_files": 249
+        "unit_tests": 2810,
+        "unit_files": 251
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -6090,6 +6090,34 @@
       "tier": 4,
       "kind": "doc",
       "role": "m342 audit record: banking-style read-only dashboard, overview endpoint, browser end-to-end checks on real and scratch data, same-origin login CSRF fix and optional DASH_PUBLIC_ORIGIN, 14 new tests, checks and limits."
+    },
+    {
+      "path": "src/solana-liquidation.ts",
+      "tier": 3,
+      "kind": "code",
+      "role": "Prepare-only Solana liquidation interfaces: venue readiness blockers with NEEDS_CHENZO marks, same-transaction flashBorrow/liquidate/flashRepay plan and repayment ordering assertion. Holds no key, signs nothing and sends nothing.",
+      "harm": "A guessed venue/program address, a plan that separates borrow and repay, or a false READY status; the module makes no external call and holds no key.",
+      "tested": "tests/solana-liquidation.test.ts: config null program IDs and sources, readiness blockers, same-transaction plan success and refusals (separate tx, shortfall, non-CPI lender, unverified layout, missing program, zero amount) and malformed plan assertion.",
+      "gaps": "No compiled Solana program and no on-chain venue account layout; the plan is a model proven by tests, not a signed transaction."
+    },
+    {
+      "path": "tests/arbitrum-completeness.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Arbitrum One contract-layer completeness guard: five read providers, candidate morpho/poolManager fields, unchanged minProfitBps 10, prepare-only deploy plan refusals and accepted plan, and the forge Arbitrum same-transaction proof test pin.",
+      "pins": [
+        "scripts/deploy-universal.ts",
+        "src/spec.ts"
+      ]
+    },
+    {
+      "path": "tests/solana-liquidation.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Offline tests for Solana liquidation config, readiness blockers, same-transaction repayment proof model, refusals, malformed plans and the fail-closed program skeleton/build docs.",
+      "pins": [
+        "src/solana-liquidation.ts"
+      ]
     }
   ]
 }

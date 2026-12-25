@@ -294,7 +294,7 @@ test('constructor takes the same seven arguments on every chain and owner is imm
 // --- Venues -----------------------------------------------------------------
 
 test('venue Aave V3 pool per chain: liquidationCall uses underlying collateral and is funded by any enabled provider', () => {
-  has(/pool\.liquidationCall\(collateralAsset, debtAsset, user, debtToCover, false\);/, 'Aave liquidationCall with receiveAToken=false');
+  has(/try pool\.liquidationCall\(collateralAsset, debtAsset, user, amount, false\)/, 'Aave liquidationCall with receiveAToken=false');
   has(/function liquidateRoute\(LiquidationRoute calldata r\)/, 'liquidateRoute entry');
   has(/function _requireLiquidatable\(address user\)/, 'health-factor pre-check');
   for (const [name, cfg] of [['ethereum', eth], ['base', base], ['arbitrum', arb]] as const) {
@@ -329,7 +329,7 @@ test('venue Uniswap V4 PoolManager: unlock and exact-delta settlement, per-chain
 
 test('venue 1inch is OPEN and is not claimed as implemented in the contract or the deploy plan', () => {
   assert.match(oneLine(canon), /1inch Classic Swap.*The contract has no 1inch swap leg today; that venue path is OPEN \(held\), not implemented\./);
-  assert.match(plan, /The 1inch swap leg and the four other OPEN features in section 6 are \*\*not implemented\*\*\./);
+  assert.match(plan, /The 1inch swap leg and the multi-router swap cascade in section 6 are \*\*not implemented\*\*/);
   assert.ok(!/1inch/i.test(contract), 'contract must not claim a 1inch leg while the venue is OPEN');
 });
 
@@ -341,21 +341,24 @@ test('winning attributes applied: multi-provider funding, per-call and global pr
   has(/uint256 minProfitUsd;/, 'per-call minProfitUsd');
   has(/function setOperator\(address operator_\)/, 'owner-set operator role');
   has(/modifier onlyKeeper\(\)/, 'executor (operator) gate');
-  has(/pool\.liquidationCall\(collateralAsset, debtAsset, user, debtToCover, false\);/, 'underlying collateral');
-  has(/if \(profit > 0\) _transfer\(q\.asset, owner, profit\);/, 'profit goes to owner');
+  has(/try pool\.liquidationCall\(collateralAsset, debtAsset, user, amount, false\)/, 'underlying collateral with receiveAToken=false');
+  has(/if \(profit > 0\) _transfer\(q\.asset, _profitRecipient\(\), profit\);/, 'profit goes to treasury or owner');
   has(/function configureUniversal\(ChainSettings calldata settings\)/, 'owner-only universal configuration');
 });
 
-test('winning attributes OPEN: batch, on-chain retry, contract bribe, router cascade and treasury are not claimed built', () => {
-  for (const feature of ['Many liquidations in one transaction', 'On-chain retry with 90% debt scaling', 'Coinbase bribe paid from liquidation profit', 'Multi-router swap cascade (up to 6 routers)', 'Owner/executor/treasury role split']) {
+test('winning attributes closed in m352: batch, retry, WETH bribe and treasury are built; router cascade stays OPEN', () => {
+  for (const feature of ['Many liquidations in one transaction', 'On-chain retry with 90% debt scaling', 'Coinbase bribe paid from liquidation profit', 'Owner/executor/treasury role split']) {
     const line = plan.split('\n').find((l) => l.includes(`| ${feature} |`));
     assert.ok(line, `plan must list ${feature}`);
-    assert.match(line, /\*\*OPEN|\*\*PARTIAL/, `${feature} must be marked OPEN or PARTIAL in the plan`);
+    assert.match(line, /\*\*CLOSED in m352/, `${feature} must be marked CLOSED in m352 in the plan`);
   }
-  assert.ok(!/block\.coinbase/.test(contract), 'contract must not claim a coinbase bribe path');
-  assert.ok(!/RETRY_SCALE/.test(contract), 'contract must not claim the 90% retry path');
-  assert.ok(!/function batchLiquidate/.test(contract), 'contract must not claim a batch entry');
-  assert.ok(!/function [A-Za-z]*[Tt]reasury|address[^;]*treasury|block\.treasury/.test(contract), 'contract must not claim a treasury role');
+  const cascade = plan.split('\n').find((l) => l.includes('| Multi-router swap cascade (up to 6 routers) |'));
+  assert.ok(cascade, 'plan must list Multi-router swap cascade (up to 6 routers)');
+  assert.match(cascade, /\*\*OPEN/, 'multi-router cascade must stay OPEN');
+  assert.ok(/block\.coinbase/.test(contract), 'contract must keep the coinbase bribe path');
+  assert.ok(/RETRY_SCALE/.test(contract), 'contract must keep the 90% retry path');
+  assert.ok(/function liquidateBatch\(/.test(contract), 'contract must keep the batch entry');
+  assert.ok(/function setTreasury\(/.test(contract), 'contract must keep the treasury role');
 });
 
 // --- Deploy plan and Solana plan --------------------------------------------

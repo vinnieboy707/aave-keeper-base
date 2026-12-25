@@ -85,6 +85,10 @@ const REQUIRED_FUNCTIONS = [
   'v4KeyHash',
   'setPathAllowed',
   'setOperator',
+  'liquidateBatch',
+  'setTreasury',
+  'clearTreasury',
+  'setCoinbaseBribeBps',
 ] as const;
 
 /**
@@ -212,6 +216,8 @@ export function formatPlan(cfg: ChainConfig, spec: Spec, artifact: Artifact): st
   push('       reserve list and the V3 factory: run `CHAIN_ID=1 npm run allow:paths -- --dry-run` to read, verify and price them,');
   push('       then the owner sends them; on Base the bytes above are used as they are.');
   push(`  8. setOperator(${c.operator})   — already the constructor value; confirm it reads back`);
+  push('  Optional owner controls (defaults need no call): treasury = zero (profit goes to owner);');
+  push('  coinbaseBribeBps = 0 (off, max 2000 = 20% of WETH liquidation profit); liquidateBatch accepts up to 16 routes.');
   push();
   push('Step 2 — verify the source on the explorer for this chain (Etherscan V2, chain ' + cfg.chainId + '):');
   push('  standard-json with solc 0.8.26, optimizer 200 runs, file contracts/FlashLiquidator.sol (holds both');

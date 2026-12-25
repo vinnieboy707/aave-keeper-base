@@ -1,0 +1,96 @@
+{
+  "schema": "non-evm-liquidation-config/1",
+  "chain": "solana",
+  "sameTransactionRepayment": {
+    "required": true,
+    "rule": "Borrow, liquidate and repay must be instructions of ONE Solana transaction. The runtime commits every instruction or reverts every instruction, so a failed repay reverts the borrow and the liquidation.",
+    "source": "Solana transaction atomicity; Solana docs read 2026-12-22 02:30 PST (docs/solana/BUILD.md)",
+    "readAtLosAngeles": "2026-12-22 02:30 PST"
+  },
+  "venues": [
+    {
+      "id": "kamino",
+      "name": "Kamino Lend",
+      "bonus": "dynamic per reserve with a minimum and maximum",
+      "permissionless": true,
+      "flashLoanCpi": "NOT PROVEN",
+      "instruction": "liquidate-obligation-and-redeem-reserve-collateral",
+      "programId": null,
+      "programIdStatus": "NEEDS_CHENZO_CONFIRMED_VENUE_PROGRAM_ADDRESS",
+      "accountLayoutStatus": "UNVERIFIED_S02_HTTP_410",
+      "source": "https://docs.kamino.com/build/developers/borrow/liquidations/liquidation-engine (read 2026-12-24 05:06:56 PST); https://docs.kamino.com/curators/markets/liquidations (read 2026-12-24 05:06:57 PST); instruction reference S02 failed HTTP 410",
+      "readAtLosAngeles": "2026-12-24 05:06:56 PST"
+    },
+    {
+      "id": "marginfi",
+      "name": "marginfi / Project 0",
+      "bonus": "base premium 6% on mainnet in Dec 2026; FeeState.liquidation_max_fee with a 5% floor",
+      "permissionless": true,
+      "flashLoanCpi": "NOT CPI-CALLABLE: 0-fee flash loans must be first and last in the transaction and only one per transaction",
+      "instruction": "lending_account_liquidate",
+      "programId": null,
+      "programIdStatus": "NEEDS_CHENZO_CONFIRMED_VENUE_PROGRAM_ADDRESS",
+      "accountLayoutStatus": "UNVERIFIED",
+      "source": "https://docs.marginfi.com/protocol-overview/liquidation (read 2026-12-24 05:06:58 PST); https://docs.marginfi.com/guides/flashloans (read 2026-12-24 05:06:58 PST)",
+      "readAtLosAngeles": "2026-12-24 05:06:58 PST"
+    },
+    {
+      "id": "save",
+      "name": "Save (formerly Solend)",
+      "bonus": "stated 5% extra bonus; liquidators repay 20% of the borrow",
+      "permissionless": true,
+      "flashLoanCpi": "NOT PROVEN; docs warn flash loans should not be used for liquidations",
+      "instruction": "NOT VERIFIED",
+      "programId": null,
+      "programIdStatus": "NEEDS_CHENZO_CONFIRMED_VENUE_PROGRAM_ADDRESS",
+      "accountLayoutStatus": "UNVERIFIED",
+      "source": "https://docs.save.finance/developers/liquidators (read 2026-12-24 05:06:59 PST); https://docs.save.finance/developers/flash-loans (read 2026-12-24 05:06:59 PST)",
+      "readAtLosAngeles": "2026-12-24 05:06:59 PST"
+    }
+  ],
+  "program": {
+    "name": "aave-keeper-solana-liquidator",
+    "source": "solana/program/src/lib.rs",
+    "programId": null,
+    "status": "INTERFACE_SKELETON_NOT_COMPILED",
+    "needs": [
+      "NEEDS_CHENZO: confirmed Kamino/marginfi/Save program addresses and Kamino account layout (S02 failed HTTP 410)",
+      "NEEDS_CHENZO: funded Solana deploy wallet and program keypair",
+      "NEEDS_CHENZO: decision on funding source (marginfi flash loans are not CPI-callable)",
+      "BUILD: Rust/Solana/Anchor toolchain is absent in the current sandbox; compile and test on a build image"
+    ]
+  },
+  "readAtLosAngeles": "2026-12-24 05:06:56-05:07:00 PST",
+  "sources": [
+    {
+      "url": "https://docs.kamino.com/build/developers/borrow/liquidations/liquidation-engine",
+      "readAtLosAngeles": "2026-12-24 05:06:56 PST",
+      "claim": "Kamino pays a dynamic liquidation bonus per reserve with a minimum and maximum; liquidation is permissionless."
+    },
+    {
+      "url": "https://docs.kamino.com/curators/markets/liquidations",
+      "readAtLosAngeles": "2026-12-24 05:06:57 PST",
+      "claim": "Close factor is 25% by default and rises toward 100% near insolvency."
+    },
+    {
+      "url": "https://docs.marginfi.com/protocol-overview/liquidation",
+      "readAtLosAngeles": "2026-12-24 05:06:58 PST",
+      "claim": "Base liquidation premium is 6% on mainnet in Dec 2026; FeeState.liquidation_max_fee has a 5% floor; circuit breaker can restrict liquidations."
+    },
+    {
+      "url": "https://docs.marginfi.com/guides/flashloans",
+      "readAtLosAngeles": "2026-12-24 05:06:58 PST",
+      "claim": "marginfi flash loans are 0 fee but cannot be called via CPI; they must be first and last in the transaction and only one per transaction."
+    },
+    {
+      "url": "https://docs.save.finance/developers/liquidators",
+      "readAtLosAngeles": "2026-12-24 05:06:59 PST",
+      "claim": "Save liquidators repay 20% of the borrow and collect an extra 5% bonus; permissionless."
+    },
+    {
+      "url": "https://docs.save.finance/developers/flash-loans",
+      "readAtLosAngeles": "2026-12-24 05:06:59 PST",
+      "claim": "Save docs warn that flash loans should not be used for liquidations."
+    }
+  ]
+}

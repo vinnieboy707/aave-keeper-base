@@ -651,3 +651,20 @@ export async function scanSolanaQuote(input: SolanaScanInput): Promise<SolanaSca
     floor,
   };
 }
+
+/** Human text for every Solana liquidation refusal code; prepare-only, no send. */
+export function describeSolanaLiquidationRefusal(code: string): string {
+  switch (code) {
+    case 'venue_program_address': return 'venue program address needs Chenzo confirmation';
+    case 'venue_account_layout': return 'venue account layout is unverified';
+    case 'flash_loan_not_cpi_callable': return 'flash loan is not CPI-callable; needs a funding decision';
+    case 'liquidator_program_id': return 'liquidator program address and deploy wallet are missing';
+    case 'toolchain': return 'Rust/Solana/Anchor toolchain is missing';
+    case 'missing_program_id': return 'lender or venue program ID is missing';
+    case 'different_transaction': return 'borrow and repay must be in one transaction';
+    case 'account_layout_unverified': return 'venue account layout is unverified';
+    case 'repay_shortfall': return 'repay does not cover principal plus fee';
+    case 'bad_amount': return 'borrow amount or fee is invalid';
+    default: return 'unknown Solana liquidation refusal';
+  }
+}

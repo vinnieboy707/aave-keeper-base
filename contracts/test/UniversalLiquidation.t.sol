@@ -54,6 +54,15 @@ contract ULTstTok {
     }
 }
 
+/// WETH stand-in: withdraw burns the caller's tokens and sends native ETH.
+contract ULTWeth is ULTstTok {
+    function withdraw(uint256 amount) external {
+        require(balanceOf[msg.sender] >= amount, "INSUFFICIENT_BALANCE");
+        balanceOf[msg.sender] -= amount;
+        payable(msg.sender).transfer(amount);
+    }
+}
+
 contract ULTOracle {
     mapping(address => uint256) public price;
 
@@ -191,6 +200,8 @@ contract ULTPool {
     bytes public reenterData;
     bool public reenterAttempted;
     bytes4 public reenterSelector;
+    bool public revertAboveSet;
+    uint256 public maxSingle;
     /// Aave health factor, 1e18 = 1.00. Default is unhealthy; tests set it to
     /// 1.00 or above to prove the early revert.
     uint256 public healthFactor = 9e17;
@@ -224,6 +235,11 @@ contract ULTPool {
         reenterData = data;
     }
 
+    function setRevertAbove(uint256 amount) external {
+        revertAboveSet = true;
+        maxSingle = amount;
+    }
+
     function liquidationCall(
         address collateralAsset,
         address debtAsset,
@@ -231,6 +247,7 @@ contract ULTPool {
         uint256 debtToCover,
         bool receiveAToken
     ) external {
+        if (revertAboveSet && debtToCover > maxSingle) revert("TOO_MUCH_DEBT");
         uint256 take = debtToCover > cap ? cap : debtToCover;
         require(IULTok(debtAsset).transferFrom(msg.sender, address(this), take), "pull debt");
         require(IULTok(collateralAsset).transfer(msg.sender, seized), "send collateral");
@@ -401,6 +418,8 @@ contract ULTManager {
 
 interface IULVm {
     function txGasPrice(uint256 newGasPrice) external;
+    function coinbase(address newCoinbase) external;
+    function deal(address who, uint256 newBalance) external;
 }
 
 /// Stands in for the hot keeper key: the only non-owner that may liquidate.
@@ -423,6 +442,18 @@ contract ULTKeeper {
 
     function callConfigure(FlashLiquidator f, UniversalLiquidatorBase.ChainSettings calldata s) external {
         f.configureUniversal(s);
+    }
+
+    function liquidateBatch(FlashLiquidator f, UniversalLiquidatorBase.LiquidationRoute[] calldata rs) external {
+        f.liquidateBatch(rs);
+    }
+
+    function callSetTreasury(FlashLiquidator f, address treasury) external {
+        f.setTreasury(treasury);
+    }
+
+    function callSetCoinbaseBribeBps(FlashLiquidator f, uint16 bps) external {
+        f.setCoinbaseBribeBps(bps);
     }
 }
 
@@ -448,7 +479,7 @@ contract UniversalLiquidationTest {
     function setUp() public {
         col = new ULTstTok();
         debt = new ULTstTok();
-        wethTok = new ULTstTok();
+        wethTok = new ULTWeth();
         oracle = new ULTOracle();
         vault = new ULTVault();
         pool = new ULTPool();
@@ -468,6 +499,10 @@ contract UniversalLiquidationTest {
         debt.mint(address(pool), 100e18);
         debt.mint(address(manager), 1000e18);
         debt.mint(address(router), 1000e18);
+        wethTok.mint(address(vault), 100e18);
+        wethTok.mint(address(pool), 100e18);
+        wethTok.mint(address(router), 1000e18);
+        oracle.setPrice(address(wethTok), 2000e8);
         col.mint(address(pool), 1000e18);
 
         pool.setSeized(SEIZED);
@@ -491,6 +526,7 @@ contract UniversalLiquidationTest {
         flash.setMaxGasPrice(50 gwei);
         flash.setMaxLoan(address(debt), 1_000e18);
         flash.setMaxLoan(address(col), 1_000e18);
+        flash.setMaxLoan(address(wethTok), 1_000e18);
         flash.setAllowedPool(V3_POOL, true);
     }
 
@@ -1230,6 +1266,198 @@ contract UniversalLiquidationTest {
         keeper.execute(flash, route);
         assertEq(debt.balanceOf(address(vault)), 100e18, "vault made whole with both floors off");
         assertEq(debt.balanceOf(address(flash)), 0, "nothing left in the contract");
+    }
+
+    // --- m352 completeness: batch, retry, treasury, coinbase bribe ----------
+
+    function testLiquidateBatchTwoRoutesPaysOwnerTwice() public {
+        uint256 ownerBefore = debt.balanceOf(address(this));
+        UniversalLiquidatorBase.LiquidationRoute[] memory routes =
+            new UniversalLiquidatorBase.LiquidationRoute[](2);
+        routes[0] = _route(2, BORROW, _one(_v3(address(col), address(debt), 500)));
+        routes[1] = _route(2, BORROW, _one(_v3(address(col), address(debt), 500)));
+        keeper.liquidateBatch(flash, routes);
+        assertEq(debt.balanceOf(address(this)), ownerBefore + 1e18, "two liquidation profits");
+        assertEq(debt.balanceOf(address(vault)), 100e18, "vault made whole on both loans");
+        assertEq(debt.balanceOf(address(flash)), 0, "nothing left after batch");
+    }
+
+    function testLiquidateBatchIsAtomicOnSecondRouteFailure() public {
+        uint256 ownerBefore = debt.balanceOf(address(this));
+        UniversalLiquidatorBase.LiquidationRoute[] memory routes =
+            new UniversalLiquidatorBase.LiquidationRoute[](2);
+        routes[0] = _route(2, BORROW, _one(_v3(address(col), address(debt), 500)));
+        routes[1] = _route(2, BORROW, _one(_v3(address(col), address(debt), 500)));
+        routes[1].deadline = 0;
+        _keepRevert(
+            abi.encodeWithSelector(ULTKeeper.liquidateBatch.selector, flash, routes),
+            UniversalLiquidatorBase.DeadlineExpired.selector
+        );
+        assertEq(debt.balanceOf(address(this)), ownerBefore, "no partial profit from reverted batch");
+        assertEq(debt.balanceOf(address(vault)), 100e18, "vault untouched by reverted batch");
+        assertTrue(!pool.called(), "pool state rolled back with batch");
+    }
+
+    function testLiquidateBatchRefusesEmptyAndOversize() public {
+        UniversalLiquidatorBase.LiquidationRoute[] memory none =
+            new UniversalLiquidatorBase.LiquidationRoute[](0);
+        _keepRevert(
+            abi.encodeWithSelector(ULTKeeper.liquidateBatch.selector, flash, none),
+            UniversalLiquidatorBase.BadRoute.selector
+        );
+        UniversalLiquidatorBase.LiquidationRoute[] memory tooMany =
+            new UniversalLiquidatorBase.LiquidationRoute[](17);
+        _keepRevert(
+            abi.encodeWithSelector(ULTKeeper.liquidateBatch.selector, flash, tooMany),
+            UniversalLiquidatorBase.TooManyLiquidations.selector
+        );
+    }
+
+    function testLiquidationRetriesWithNinetyPercentWhenPoolRejectsFullDebt() public {
+        pool.setSeized(9.45e18);
+        pool.setRevertAbove(9e18);
+        uint256 ownerBefore = debt.balanceOf(address(this));
+        UniversalLiquidatorBase.LiquidationRoute memory r =
+            _route(2, BORROW, _one(_v3(address(col), address(debt), 500)));
+        _keeperLiquidate(r);
+        assertEq(pool.lastDebtToCover(), 9e18, "retry scaled debt to 90 percent");
+        assertEq(debt.balanceOf(address(this)), ownerBefore + 0.45e18, "profit on scaled liquidation");
+        assertEq(debt.balanceOf(address(vault)), 100e18, "full flash loan repaid");
+        assertEq(debt.balanceOf(address(flash)), 0, "nothing left after retry");
+    }
+
+    function testLiquidationStopsAfterFourFailedAttempts() public {
+        pool.setRevertAbove(1);
+        UniversalLiquidatorBase.LiquidationRoute memory r =
+            _route(2, BORROW, _one(_v3(address(col), address(debt), 500)));
+        _keepRevert(
+            abi.encodeWithSelector(ULTKeeper.liquidateRoute.selector, flash, r),
+            UniversalLiquidatorBase.NothingSeized.selector
+        );
+    }
+
+    function testTreasuryReceivesProfitAndClearRestoresOwner() public {
+        address treasury = address(0x7EA5);
+        flash.setTreasury(treasury);
+        assertEq(flash.treasury(), treasury, "treasury recorded");
+        uint256 ownerBefore = debt.balanceOf(address(this));
+        _keeperLiquidate(_route(2, BORROW, _one(_v3(address(col), address(debt), 500))));
+        assertEq(debt.balanceOf(treasury), 0.5e18, "treasury receives liquidation profit");
+        assertEq(debt.balanceOf(address(this)), ownerBefore, "owner receives nothing while treasury set");
+
+        flash.clearTreasury();
+        assertEq(flash.treasury(), address(0), "treasury cleared");
+        _keeperLiquidate(_route(2, BORROW, _one(_v3(address(col), address(debt), 500))));
+        assertEq(debt.balanceOf(address(this)), ownerBefore + 0.5e18, "owner receives profit after clear");
+    }
+
+    function testTreasuryControlsAreOwnerOnlyAndRejectZero() public {
+        _keepRevert(
+            abi.encodeWithSelector(ULTKeeper.callSetTreasury.selector, flash, address(0x7EA5)),
+            UniversalLiquidatorBase.NotOwner.selector
+        );
+        _expectRevert(
+            abi.encodeCall(FlashLiquidator.setTreasury, (address(0))),
+            UniversalLiquidatorBase.BadTreasury.selector
+        );
+        _keepRevert(
+            abi.encodeWithSelector(ULTKeeper.callSetCoinbaseBribeBps.selector, flash, 100),
+            UniversalLiquidatorBase.NotOwner.selector
+        );
+    }
+
+    function testCoinbaseBribePaidFromWethLiquidationProfit() public {
+        FlashLiquidator wflash = new FlashLiquidator(
+            address(this), address(keeper), address(vault), address(pool), address(router), address(oracle), 10
+        );
+        uint8[] memory ids = new uint8[](2);
+        ids[0] = 2;
+        ids[1] = 1;
+        wflash.configureUniversal(
+            UniversalLiquidatorBase.ChainSettings({
+                morpho: address(0x3A0F0),
+                poolManager: address(manager),
+                v3Factory: address(factory),
+                weth: address(wethTok),
+                swapFee: 500,
+                providers: ids
+            })
+        );
+        wflash.setMaxGasPrice(50 gwei);
+        wflash.setMaxLoan(address(wethTok), 1_000e18);
+        wflash.setMaxLoan(address(col), 1_000e18);
+        wflash.setAllowedPool(V3_POOL, true);
+        wflash.setCoinbaseBribeBps(1_000);
+        assertEq(uint256(wflash.coinbaseBribeBps()), 1_000, "bribe bps recorded");
+
+        address coinbase = address(0xC01B);
+        vm.coinbase(coinbase);
+        vm.deal(address(wethTok), 10e18);
+        uint256 ownerBefore = wethTok.balanceOf(address(this));
+        UniversalLiquidatorBase.LiquidationRoute memory r =
+            _route(2, BORROW, _one(_v3(address(col), address(wethTok), 500)));
+        r.debtAsset = address(wethTok);
+        keeper.liquidateRoute(wflash, r);
+
+        assertEq(coinbase.balance, 0.05 ether, "coinbase receives 10 percent of WETH profit");
+        assertEq(wethTok.balanceOf(address(this)), ownerBefore + 0.45e18, "owner receives profit net of bribe");
+        assertEq(wethTok.balanceOf(address(wflash)), 0, "nothing left in the bribe-enabled contract");
+    }
+
+    function testCoinbaseBribeCappedAndIgnoredForNonWethProfit() public {
+        _expectRevert(
+            abi.encodeCall(FlashLiquidator.setCoinbaseBribeBps, (2_001)),
+            UniversalLiquidatorBase.BadBribeBps.selector
+        );
+        flash.setCoinbaseBribeBps(1_000);
+        address coinbase = address(0xC01B);
+        vm.coinbase(coinbase);
+        uint256 ownerBefore = debt.balanceOf(address(this));
+        _keeperLiquidate(_route(2, BORROW, _one(_v3(address(col), address(debt), 500))));
+        assertEq(coinbase.balance, 0, "no ETH bribe when profit asset is not WETH");
+        assertEq(debt.balanceOf(address(this)), ownerBefore + 0.5e18, "full non-WETH profit stays with owner");
+    }
+
+    function testArbitrumProviderSetConfiguresAndAaveRepaysSameTx() public {
+        FlashLiquidator af = new FlashLiquidator(
+            address(this), address(keeper), address(vault), address(pool), address(router), address(oracle), 10
+        );
+        uint8[] memory ids = new uint8[](5);
+        ids[0] = 1; // Aave V3 flashLoanSimple (Arbitrum pool)
+        ids[1] = 2; // Balancer V2 Vault
+        ids[2] = 4; // Uniswap V3 pool
+        ids[3] = 12; // Aave V3 batch flashLoan
+        ids[4] = 13; // Balancer V3 Vault
+        af.configureUniversal(
+            UniversalLiquidatorBase.ChainSettings({
+                morpho: address(0x3A0F0),
+                poolManager: address(manager),
+                v3Factory: address(factory),
+                weth: address(wethTok),
+                swapFee: 500,
+                providers: ids
+            })
+        );
+        assertTrue(af.providerEnabled(1), "Arbitrum Aave provider enabled");
+        assertTrue(af.providerEnabled(2), "Arbitrum Balancer provider enabled");
+        assertTrue(af.providerEnabled(4), "Arbitrum Uniswap V3 provider enabled");
+        assertTrue(af.providerEnabled(12), "Arbitrum Aave batch provider enabled");
+        assertTrue(af.providerEnabled(13), "Arbitrum Balancer V3 provider enabled");
+        assertTrue(!af.providerEnabled(14), "Arbitrum candidate provider 14 stays disabled");
+
+        af.setMaxGasPrice(50 gwei);
+        af.setMaxLoan(address(debt), 1_000e18);
+        af.setMaxLoan(address(col), 1_000e18);
+        af.setAllowedPool(V3_POOL, true);
+        uint256 ownerBefore = debt.balanceOf(address(this));
+        uint256 poolBefore = debt.balanceOf(address(pool));
+        pool.setPremium(0.005e18);
+        UniversalLiquidatorBase.LiquidationRoute memory r =
+            _route(1, BORROW, _one(_v3(address(col), address(debt), 500)));
+        keeper.liquidateRoute(af, r);
+        assertEq(debt.balanceOf(address(pool)), poolBefore + BORROW + 0.005e18, "covered debt plus premium to the Pool");
+        assertEq(debt.balanceOf(address(this)), ownerBefore + 0.495e18, "owner profit after premium");
+        assertEq(debt.balanceOf(address(af)), 0, "Aave flash loan repaid in the same transaction");
     }
 
     // --- Minimal assertions ---------------------------------------------------

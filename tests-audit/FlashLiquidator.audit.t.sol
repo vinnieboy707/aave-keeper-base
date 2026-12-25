@@ -94,7 +94,7 @@ contract Vault {
         uint256[] memory fees = new uint256[](tokens.length);
         uint256 beforeBalance = IERC20(tokens[0]).balanceOf(address(this));
         require(IERC20(tokens[0]).transfer(recipient, amounts[0]), "lend");
-        FlashLiquidator(recipient).receiveFlashLoan(tokens, amounts, fees, userData);
+        FlashLiquidator(payable(recipient)).receiveFlashLoan(tokens, amounts, fees, userData);
         if (callBackTwice) {
             // A second callback in the same transaction, with the payload the
             // initiator supplied. One-shot: it must be refused.
@@ -114,7 +114,7 @@ contract Vault {
         external
     {
         uint256[] memory fees = new uint256[](tokens.length);
-        FlashLiquidator(recipient).receiveFlashLoan(tokens, amounts, fees, userData);
+        FlashLiquidator(payable(recipient)).receiveFlashLoan(tokens, amounts, fees, userData);
     }
 
     bool public callBackTwice;
@@ -256,23 +256,23 @@ contract Router {
 /// A stranger: holds no role, calls the public surface.
 contract Actor {
     function callLiquidate(address target, UniversalLiquidatorBase.Params calldata p) external {
-        FlashLiquidator(target).liquidate(p);
+        FlashLiquidator(payable(target)).liquidate(p);
     }
 
     function callRescue(address target, address token, address to, uint256 amount) external {
-        FlashLiquidator(target).rescueToken(token, to, amount);
+        FlashLiquidator(payable(target)).rescueToken(token, to, amount);
     }
 
     function callSetPathAllowed(address target, bytes calldata path, bool allowed) external {
-        FlashLiquidator(target).setPathAllowed(path, allowed);
+        FlashLiquidator(payable(target)).setPathAllowed(path, allowed);
     }
 
     function callSetSwapTarget(address target, address who, bool allowed) external {
-        FlashLiquidator(target).setSwapTarget(who, allowed);
+        FlashLiquidator(payable(target)).setSwapTarget(who, allowed);
     }
 
     function callRescueETH(address target, address to, uint256 amount) external {
-        FlashLiquidator(target).rescueETH(to, amount);
+        FlashLiquidator(payable(target)).rescueETH(to, amount);
     }
 }
 
@@ -309,7 +309,7 @@ contract ReentrantOwner {
     }
 
     function startRescue(uint256 amount_) external {
-        FlashLiquidator(target).rescueETH(address(this), amount_);
+        FlashLiquidator(payable(target)).rescueETH(address(this), amount_);
     }
 }
 

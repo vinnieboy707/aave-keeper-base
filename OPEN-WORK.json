@@ -3723,6 +3723,23 @@
       "proof": "verify exit 0 12:06:53-12:17:20 PST (2790/2790 pass); check:stats 5 rules 0 failed; check:vocabulary 467 terms 0 orphans; browser flows all pass incl. escaping and mobile"
     },
     {
+      "id": "m352-contract-completeness-for-every-chain",
+      "title": "m352 contract completeness for every chain",
+      "state": "done",
+      "opened": "2026-12-25T03:41:15Z",
+      "next": "Chenzo deploy approval and venue/pool/program addresses; see section 4 of the m352 audit page.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-25T05:13:17Z",
+          "note": "freebuff: Closed no-key contract gaps across the universal source and chain configs, added Arbitrum and Solana written parts, proved each closed gap red then green, and wrote docs/audit/m352-contract-completeness-2026-12-24.md."
+        }
+      ],
+      "closed": "2026-12-25T05:13:17Z",
+      "proof": "m352 complete for all no-key work: batch, retry, treasury, WETH bribe, safe receive and deployer guard in source; Arbitrum config and same-tx test; Solana config, interface skeleton, build steps and same-tx proof; red/green rows 307-313; no deploy, no send, no key printed, minProfitBps untouched."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

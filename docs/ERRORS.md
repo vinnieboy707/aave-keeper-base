@@ -52,6 +52,10 @@ Read this before a failed run. Each entry names the error exactly as the contrac
 | `UnsupportedHook(address)` | A Uniswap V4 leg named a pool with a hook. | Use a hookless pool: a hook can return a balance delta the route cannot price. |
 | `UnsupportedProvider(uint8)` | A provider id outside the eighteen wired families was named by the route validation. | Use one of the eighteen wired provider ids; each listed lender has an entry call and a callback in docs/LIQUIDATION.md. |
 | `ZeroAddress()` | The constructor received a zero owner, vault, pool, router or oracle, or rescueToken received to = 0. | Pass the real address. At deploy time this is fatal and cannot be repaired. |
+| `BadBribeBps(uint16)` | setCoinbaseBribeBps was called with bps above 2000. | Use 0 to 2000 bps. |
+| `BribeFailed()` | Reserved for a failed native ETH transfer to block.coinbase; the current bribe uses a checked transfer. | Check the coinbase address and contract ETH balance. |
+| `TooManyLiquidations(uint256)` | liquidateBatch received more than 16 routes. | Send at most 16 routes per batch. |
+| `BadTreasury()` | setTreasury was called with the zero address. | Pass a non-zero recipient or call clearTreasury. |
 
 ## Reading a revert
 

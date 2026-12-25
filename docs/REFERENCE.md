@@ -136,6 +136,19 @@ Leg kind constant for a Uniswap V4 swap leg: 2.
 
 **Emits:** nothing
 
+### `MAX_BATCH()`
+
+Returns the largest number of liquidation routes one liquidateBatch call accepts (16).
+
+- Signature: `MAX_BATCH()`
+- Mutability: view
+- Returns: uint256
+- Callable by: any caller (view)
+
+**Reverts:** none of its own
+
+**Emits:** nothing
+
 ### `allowedPath(bytes32 )`
 
 Answers whether the owner has allowed this packed swap path. The key is keccak256 of the SwapRouter02 path bytes, so it pins every hop's tokens, fee tiers and therefore its pools.
@@ -208,6 +221,34 @@ See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each o
 
 **Emits:** `PendingChanged`, `Liquidated`, `RouteExecuted`
 
+### `clearTreasury()`
+
+Owner-only: clears the optional treasury so all later liquidation and route profit goes to the immutable owner again.
+
+- Signature: `clearTreasury()`
+- Mutability: nonpayable
+- Returns: nothing
+- Callable by: the owner
+
+**Reverts:** `NotOwner`
+
+See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each one.
+
+**Emits:** `TreasuryChanged`
+
+### `coinbaseBribeBps()`
+
+Returns the owner-set share of WETH-denominated liquidation profit paid to block.coinbase, in basis points (0 = off, max 2000).
+
+- Signature: `coinbaseBribeBps()`
+- Mutability: view
+- Returns: uint16
+- Callable by: any caller (view)
+
+**Reverts:** none of its own
+
+**Emits:** nothing
+
 ### `configureUniversal(Params settings)`
 
 Owner-only, one-time per-chain init: records Morpho, the V4 PoolManager, the V3 factory, WETH and the default swap fee, allowlists the PoolManager as a swap target, and enables the listed provider ids. Refuses a second call; until it runs, execute and liquidateRoute refuse every provider with ProviderNotEnabled.
@@ -226,6 +267,45 @@ Owner-only, one-time per-chain init: records Morpho, the V4 PoolManager, the V3 
 See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each one.
 
 **Emits:** `Configured`, `ProviderEnabledChanged`
+
+### `emitActiveProviderChanged(address provider)`
+
+Self-call helper that emits ActiveProviderChanged when a route or liquidation starts. Any other caller is refused.
+
+- Signature: `emitActiveProviderChanged(address)`
+- Mutability: nonpayable
+- Returns: nothing
+- Callable by: this contract only, through an internal self-call
+
+| Input | Type | Meaning |
+| --- | --- | --- |
+| `provider` | `address` | Active flash provider address, or zero when cleared. |
+
+**Reverts:** `NotSelf`
+
+See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each one.
+
+**Emits:** `ActiveProviderChanged`
+
+### `emitCoinbaseBribePaid(address coinbase, uint256 amount)`
+
+Self-call helper that emits CoinbaseBribePaid after a WETH liquidation bribe is computed, before the WETH is unwrapped and sent. Any other caller is refused.
+
+- Signature: `emitCoinbaseBribePaid(address,uint256)`
+- Mutability: nonpayable
+- Returns: nothing
+- Callable by: this contract only, through an internal self-call
+
+| Input | Type | Meaning |
+| --- | --- | --- |
+| `coinbase` | `address` | Block coinbase address that receives the bribe. |
+| `amount` | `uint256` | Bribe amount in WETH/wei. |
+
+**Reverts:** `NotSelf`
+
+See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each one.
+
+**Emits:** `CoinbaseBribePaid`
 
 ### `emitLiquidated(address user, address debtAsset, address collateralAsset, uint256 debtCovered, uint256 collateralSeized, uint256 flashFee, uint256 profit)`
 
@@ -251,6 +331,46 @@ Self-call helper that emits the public Liquidated settlement event for the publi
 See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each one.
 
 **Emits:** `Liquidated`
+
+### `emitLiquidationAttempt(address user, uint256 attempt, uint256 amount)`
+
+Self-call helper that emits LiquidationAttempt before each Aave liquidationCall attempt, including 90% retries. Any other caller is refused.
+
+- Signature: `emitLiquidationAttempt(address,uint256,uint256)`
+- Mutability: nonpayable
+- Returns: nothing
+- Callable by: this contract only, through an internal self-call
+
+| Input | Type | Meaning |
+| --- | --- | --- |
+| `user` | `address` | Borrower whose position is liquidated. |
+| `attempt` | `uint256` | Attempt number from 1 to 4. |
+| `amount` | `uint256` | Debt amount passed to this attempt. |
+
+**Reverts:** `NotSelf`
+
+See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each one.
+
+**Emits:** `LiquidationAttempt`
+
+### `emitPendingChanged(bytes32 pendingHash)`
+
+Self-call helper that emits PendingChanged for the pending route or flash hash. Any other caller is refused.
+
+- Signature: `emitPendingChanged(bytes32)`
+- Mutability: nonpayable
+- Returns: nothing
+- Callable by: this contract only, through an internal self-call
+
+| Input | Type | Meaning |
+| --- | --- | --- |
+| `pendingHash` | `bytes32` | keccak256 of the encoded route. |
+
+**Reverts:** `NotSelf`
+
+See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each one.
+
+**Emits:** `PendingChanged`
 
 ### `emitRouteExecuted(uint8 provider, address asset, uint256 borrowed, uint256 fee, uint256 returned, uint256 profit)`
 
@@ -357,6 +477,25 @@ Entry point. Requests the flash loan; the liquidation, the swap and the repaymen
 See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each one.
 
 **Emits:** `Liquidated`
+
+### `liquidateBatch(tuple[] routes)`
+
+Executes up to 16 liquidations in one transaction. Each route is validated and settled in order; one failed route reverts the whole batch.
+
+- Signature: `liquidateBatch((uint8,address,address,address,address,uint256,uint256,uint256,(uint8,address,address,address,uint24,int24,address,bool,uint160)[])[])`
+- Mutability: nonpayable
+- Returns: nothing
+- Callable by: the owner or the operator
+
+| Input | Type | Meaning |
+| --- | --- | --- |
+| `routes` | `tuple[]` | Array of LiquidationRoute (1 to MAX_BATCH = 16 entries). |
+
+**Reverts:** `NotOperator`, `BorrowerHealthy`, `Paused`, `DeadlineExpired`, `GasCapUnset`, `GasPriceAboveCap`, `BadRoute`, `TooManyLiquidations`, `BadLegs`, `TooManyLegs`, `UnknownProvider`, `ProviderNotEnabled`, `ZeroAddress`, `ProviderMismatch`, `ProviderHasNoCode`, `AssetNotOffered`, `AmountAboveProviderSize`, `PoolNotAllowed`, `BadPool`, `UnsupportedHook`, `DynamicFeeUnsupported`, `TargetNotAllowed`, `PoolKeyNotAllowed`, `CapUnset`, `AboveTradeCap`, `NotPending`, `NotProfitable`, `RepayShortfall`, `NothingSeized`, `Reentrancy`, `NotProvider`
+
+See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each one.
+
+**Emits:** `PendingChanged`, `ActiveProviderChanged`, `Liquidated`
 
 ### `liquidateRoute(Params r)`
 
@@ -781,6 +920,25 @@ See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each o
 
 **Emits:** nothing
 
+### `setCoinbaseBribeBps(uint16 bps)`
+
+Owner-only: sets the share of WETH-denominated liquidation profit paid to block.coinbase in basis points; 0 turns it off and the maximum is 2000 (20%). Non-WETH profit pays no bribe.
+
+- Signature: `setCoinbaseBribeBps(uint16)`
+- Mutability: nonpayable
+- Returns: nothing
+- Callable by: the owner
+
+| Input | Type | Meaning |
+| --- | --- | --- |
+| `bps` | `uint16` | Share in basis points, 0 to 2000. |
+
+**Reverts:** `NotOwner`, `BadBribeBps`
+
+See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each one.
+
+**Emits:** `CoinbaseBribeBpsChanged`
+
 ### `setMaxGasPrice(uint256 maxGasPrice_)`
 
 Owner-only: sets the gas-price cap. A tx.gasprice above the cap is refused before any loan, and zero disables all liquidations.
@@ -937,6 +1095,25 @@ See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each o
 
 **Emits:** `SwapTargetAllowedChanged`
 
+### `setTreasury(address treasury_)`
+
+Owner-only: sets a non-zero treasury recipient for liquidation and route profit. Zero is refused; use clearTreasury to restore the owner.
+
+- Signature: `setTreasury(address)`
+- Mutability: nonpayable
+- Returns: nothing
+- Callable by: the owner
+
+| Input | Type | Meaning |
+| --- | --- | --- |
+| `treasury_` | `address` | Profit recipient; zero is refused with BadTreasury. |
+
+**Reverts:** `NotOwner`, `BadTreasury`
+
+See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each one.
+
+**Emits:** `TreasuryChanged`
+
 ### `setV2Fee(address pair, uint16 bps)`
 
 Owner-only: records a V2 or Pancake V2 pair fee in basis points (1 to 1000).
@@ -982,6 +1159,19 @@ Answers whether a contract may be called by the swap. The router is seeded allow
 | Input | Type | Meaning |
 | --- | --- | --- |
 | `arg0` | `address` | Contract the swap would call. The router is seeded allowed at deploy. |
+
+**Reverts:** none of its own
+
+**Emits:** nothing
+
+### `treasury()`
+
+Returns the optional profit treasury; zero means profit goes to the immutable owner.
+
+- Signature: `treasury()`
+- Mutability: view
+- Returns: address
+- Callable by: any caller (view)
 
 **Reverts:** none of its own
 
@@ -1127,9 +1317,12 @@ Wrapped native token of this chain recorded by configureUniversal.
 | Event | Fires when | Fields |
 | --- | --- | --- |
 | `ActiveProviderChanged(address)` | An entry point bound the lender in flight before calling it; cleared when its callback opens the request. | provider (indexed) |
+| `CoinbaseBribeBpsChanged(uint16)` | The owner changed the WETH-profit coinbase bribe share; zero turns it off. | bps |
+| `CoinbaseBribePaid(address,uint256)` | A WETH liquidation settled and the configured share of profit was unwrapped and paid to block.coinbase. | coinbase (indexed), amount |
 | `Configured(address,address,address,address,uint24)` | configureUniversal recorded the per-chain settings. | morpho, poolManager, v3Factory, weth, swapFee |
 | `FlashPendingChanged(bytes32)` | A Uniswap V4 flash-accounting unlock was bound by hash; cleared when the unlock callback opens it. | pendingFlashHash |
 | `Liquidated(address,address,address,uint256,uint256,uint256,uint256)` | A liquidation settled: the loan was repaid and the rest was sent to the owner. The keeper counts a send as failed when this event is absent. | user (indexed), debtAsset (indexed), collateralAsset (indexed), debtCovered, collateralSeized, flashFee, profit |
+| `LiquidationAttempt(address,uint256,uint256)` | An Aave liquidationCall attempt started, including retries scaled to 90% after a rejected attempt. | user (indexed), attempt, amount |
 | `MaxGasPriceChanged(uint256)` | setMaxGasPrice runs. It records the new gas-price cap. | maxGasPrice |
 | `MaxLoanChanged(address,uint256)` | setMaxLoan runs. It records the asset and the new cap. | asset (indexed), cap |
 | `MinProfitBpsChanged(uint256)` | setMinProfitBps succeeded. | minProfitBps |
@@ -1141,6 +1334,7 @@ Wrapped native token of this chain recorded by configureUniversal.
 | `Rescued(address,address,uint256)` | rescueToken moved a token out. | token (indexed), to (indexed), amount |
 | `RouteExecuted(uint8,address,uint256,uint256,uint256,uint256)` | A funding-and-swap route settled: the loan was repaid and the rest was sent to the owner. | provider (indexed), asset (indexed), borrowed, flashFee, returned, profit |
 | `SwapTargetAllowedChanged(address,bool)` | setSwapTarget runs. It records the contract and the new state. | target (indexed), allowed |
+| `TreasuryChanged(address)` | The owner set or cleared the optional profit treasury; zero means profit goes to the immutable owner. | treasury (indexed) |
 
 ## Numbers
 

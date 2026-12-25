@@ -40,6 +40,8 @@ const TOP_LEVEL = new Set([
   // Per-chain settings for the universal contract, checked by `npm run check:chains`.
   'config',
   'contracts',
+  // Solana prepare-only liquidation config, interface skeleton and build steps.
+  'solana',
   'controls.json',
   'criticality.json',
   'data',

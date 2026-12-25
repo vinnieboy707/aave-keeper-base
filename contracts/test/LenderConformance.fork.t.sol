@@ -91,7 +91,7 @@ contract LenderMockVault {
     {
         require(IERC20Lender(tokens[0]).transfer(recipient, amounts[0]), "mock vault lend failed");
         uint256[] memory fees = new uint256[](1);
-        FlashLiquidator(recipient).receiveFlashLoan(tokens, amounts, fees, userData);
+        FlashLiquidator(payable(recipient)).receiveFlashLoan(tokens, amounts, fees, userData);
     }
 }
 

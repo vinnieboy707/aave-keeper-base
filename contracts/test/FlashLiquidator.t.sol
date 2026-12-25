@@ -393,7 +393,7 @@ contract FlashLiquidatorTest {
     /// callback re-checks the pause after `liquidate` has already passed it.
     function onFlashLoanCallback(address target) external {
         require(msg.sender == address(vault), "hook caller is not the vault");
-        FlashLiquidator(target).setPaused(true);
+        FlashLiquidator(payable(target)).setPaused(true);
     }
 
     /// A second deployment with roles the test chooses, over the same mocks.
