@@ -3862,6 +3862,28 @@
       "proof": "Vocabulary canon includes both m353 close handoff notes; script-failure-gate passes."
     },
     {
+      "id": "m354-solana-arbitrage-research",
+      "title": "m354: Solana arbitrage research from four links, claims and repo map",
+      "state": "done",
+      "opened": "2026-12-25T15:54:48Z",
+      "next": "Chenzo key, money, signature, decision or live fact for the remaining items in section 7 of docs/research/solana-arbitrage-2026-12-24.md; no doable repo work remains.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-25T15:54:48Z",
+          "note": "freebuff: Read all four pages, wrote docs/research/solana-arbitrage-2026-12-24.md, added the INDEX row, registered N01-N04 pages and claims N01-1 to N04-9, fixed the stale Solana $0.01 floor text in docs/SOLANA.md and scripts/solana-scan.ts, and extended the existing solana.test.ts guard. Focused checks recorded in the final reply and CHANGELOG."
+        },
+        {
+          "at": "2026-12-25T15:56:03Z",
+          "note": "freebuff: Read four Solana arbitrage links, wrote docs/research/solana-arbitrage-2026-12-24.md, added INDEX and N01-N04 canon pages and 24 claim rows, fixed the stale Solana zero-line floor text in docs/SOLANA.md and scripts/solana-scan.ts, and extended the existing solana.test.ts guard."
+        }
+      ],
+      "estimateMin": 30,
+      "closed": "2026-12-25T15:56:03Z",
+      "proof": "Report, INDEX row, N01-N04 canon pages, 24 claim rows and zero-line floor guard written; remaining items in section 7 need Chenzo key, money, signature, decision or live fact."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

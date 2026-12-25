@@ -2,13 +2,15 @@
 
 Canonical record for task m332: the current official documentation of every protocol and API on the keeper money route, ingested on 2026-12-23 between 15:35:56 and 15:36:28 PST (America/Los_Angeles), with rendered read_url substitutes read at 15:42:47 PST. Each page records its exact URL, read time in PT and SHA-256 of the raw response body; raw vendor HTML is not committed. A page that did not return usable content is marked FAILED with the reason and is never left empty.
 
-**Page count: 87 URLs attempted, 74 OK, 13 FAILED.**
+**Page count: 91 URLs attempted, 78 OK, 13 FAILED** (87 m332 pages plus 4 m354 Solana research pages).
 
 How to use this canon: read the group file for the protocol or API; the consolidated [claims.md](claims.md) holds every hard-number claim with its page, URL and PT read time; [policies.md](policies.md) maps every `policy.json` key and covered code value to a canon entry and is enforced by `npm run check:canon`; [not-fetched.md](not-fetched.md) lists every failed page with its reason and any substitute. The cross-chain and flash-lender arbitrage definition built on this canon is [docs/definitions/arbitrage.md](../definitions/arbitrage.md) with machine data `data/canon/arbitrage.json`.
 
 Related record for m337: [flash-lenders-2026-12-23.md](flash-lenders-2026-12-23.md) re-reads the flash-lender repayment rules (fee, pull or transfer, callback name and signature, receiver rule, chains, cap) on 2026-12-24 and maps them to `contracts/FlashLiquidator.sol`; it is a separate record and does not change the m332 page count above.
 
 Related record for m340: [vocabulary-2026-12-23.md](vocabulary-2026-12-23.md) is the vocabulary canon: every term with its exact definition, source and every occurrence line across all tracked text files, enforced by `npm run check:vocabulary`; it is a separate record and does not change the m332 page count above.
+
+Related record for m354: the four Solana arbitrage research pages read 2026-12-25 07:43:23 PST are registered as N01 to N04 in this index for the claims gate; the analysis is [docs/research/solana-arbitrage-2026-12-24.md](../research/solana-arbitrage-2026-12-24.md). They add 4 OK pages beside the m332 87 pages; the combined count is 91 URLs attempted, 78 OK, 13 FAILED.
 
 ## Canon files
 
@@ -26,6 +28,7 @@ Related record for m340: [vocabulary-2026-12-23.md](vocabulary-2026-12-23.md) is
 | [10-coinmarketcap.md](10-coinmarketcap.md) | CoinMarketCap | 4 (4 / 0) |
 | [11-cryptocompare.md](11-cryptocompare.md) | CryptoCompare / CoinDesk | 6 (0 / 6) |
 | [12-supabase.md](12-supabase.md) | Supabase | 6 (6 / 0) |
+| [docs/research/solana-arbitrage-2026-12-24.md](../research/solana-arbitrage-2026-12-24.md) | Solana arbitrage research (m354 related record) | 4 (4 / 0) |
 | [claims.md](claims.md) | Every claim with value, status, page, URL and PT read time | all |
 | [policies.md](policies.md) | policy.json keys and code values mapped to canon entries | enforced by check:canon |
 | [not-fetched.md](not-fetched.md) | Every FAILED page, reason, substitute and probe failures | failed |
@@ -46,6 +49,7 @@ Related record for m340: [vocabulary-2026-12-23.md](vocabulary-2026-12-23.md) is
 | CoinMarketCap | 4 | 4 | 0 | All 4 pages OK. Basic free 15,000 credits/month and 50 requests/min. |
 | CryptoCompare / CoinDesk | 6 | 0 | 6 | All 6 plain fetches failed: X01/X02/X04/X05/X06 empty 200 shells and X03 401. Rendered read_url read X01/X02/X03/X04 OK; X05/X06 rendered 404. |
 | Supabase | 6 | 6 | 0 | All 6 pages OK. Management API 120 requests/min; Auth per-IP limits; Data API via PostgREST. |
+| Solana arbitrage research (m354) | 4 | 4 | 0 | N01 Solana core docs, N02 Medium, N03 Bybit Wiki, N04 Extropy Academy; all read 2026-12-25 07:43:23 PST; see [docs/research/solana-arbitrage-2026-12-24.md](../research/solana-arbitrage-2026-12-24.md). |
 
 ## All fetched URLs
 
@@ -138,6 +142,10 @@ Related record for m340: [vocabulary-2026-12-23.md](vocabulary-2026-12-23.md) is
 | S04 | [Supabase](12-supabase.md) | <https://supabase.com/docs/guides/api> | same | 2026-12-23 15:35:59 PST | OK (HTTP 200) | 143945 | f319a61443adf5698a76a2cd0bd79d7316fe8ceb86b84a3b002d2896460d1e91 |
 | S05 | [Supabase](12-supabase.md) | <https://supabase.com/docs/guides/auth/rate-limits> | same | 2026-12-23 15:35:59 PST | OK (HTTP 200) | 192840 | e84b77cf2415efcd34eba71093f4358216793b074059d8017ac4744d434bc6c9 |
 | S06 | [Supabase](12-supabase.md) | <https://supabase.com/docs/guides/api/rest> | <https://supabase.com/docs/guides/api> | 2026-12-23 15:36:28 PST | OK (HTTP 200) | 143945 | f319a61443adf5698a76a2cd0bd79d7316fe8ceb86b84a3b002d2896460d1e91 |
+| N01 | [m354 research](../research/solana-arbitrage-2026-12-24.md) | <https://solana.com/developers/docs/core> | same | 2026-12-25 07:43:23 PST | OK (read_url) | not captured (read_url) | not captured (read_url) |
+| N02 | [m354 research](../research/solana-arbitrage-2026-12-24.md) | <https://yavorovych.medium.com/how-ai-agents-capture-arbitrage-on-solana-and-why-humans-stopped-trying-58eb367801e4> | same | 2026-12-25 07:43:23 PST | OK (read_url) | not captured (read_url) | not captured (read_url) |
+| N03 | [m354 research](../research/solana-arbitrage-2026-12-24.md) | <https://www.bybit.com/en/wiki/article/solana-arbitrage-strategies-bots-2025/> | same | 2026-12-25 07:43:23 PST | OK (read_url) | not captured (read_url) | not captured (read_url) |
+| N04 | [m354 research](../research/solana-arbitrage-2026-12-24.md) | <https://academy.extropy.io/pages/articles/mev-crosschain-analysis-2025.html> | same | 2026-12-25 07:43:23 PST | OK (read_url) | not captured (read_url) | not captured (read_url) |
 
 ## Reading notes
 

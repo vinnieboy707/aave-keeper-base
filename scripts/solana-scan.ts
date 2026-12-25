@@ -88,7 +88,7 @@ function printText(scan: SolanaScanResult): void {
     );
   }
   if (scan.floorUsd !== undefined) {
-    console.log(`floor ${scan.floorUsd.toFixed(8)} USD (network fee + $0.01): ${scan.floorCleared ? 'CLEARS' : 'DOES NOT CLEAR'}`);
+    console.log(`floor ${scan.floorUsd.toFixed(8)} USD (zero line: net above zero after network fee and slippage): ${scan.floorCleared ? 'CLEARS' : 'DOES NOT CLEAR'}`);
   }
   if (scan.status === 'FAILED') console.log(`verdict: FAILED: ${scan.reason ?? 'unknown'} (DOES NOT CLEAR)`);
   else console.log(`verdict: ${scan.verdict}: net ${(scan.net?.netUsd ?? 0).toFixed(8)} USD vs floor ${(scan.floorUsd ?? 0).toFixed(8)} USD`);

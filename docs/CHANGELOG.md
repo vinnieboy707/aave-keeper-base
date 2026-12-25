@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-25 - Solana arbitrage research from four links (m354, spec version 38)
+
+spec-version: 38
+spec-sha256: d24099de6c036f62f946440808ea1c07b410a94fc44bf63c1386731826d6e15a
+
+- **What changed.** Added [docs/research/solana-arbitrage-2026-12-24.md](research/solana-arbitrage-2026-12-24.md), reading the four links Chenzo sent on 2026-12-24 15:22 PT with each page's source URL, page date, PT read time, strategies, venues, programs, RPC needs, accounts, fees, latency, documented-fact versus author-claim labels, NOT STATED rows, repo map and ordered build steps for a real Solana venue path. Added the [docs/INDEX.md](INDEX.md) research row, four related pages N01-N04 in [docs/canon/00-index.md](canon/00-index.md), and claim rows N01-1 to N04-9 in [docs/canon/claims.md](canon/claims.md). Fixed the leftover stale `$0.01` floor text in [docs/SOLANA.md](SOLANA.md) and `scripts/solana-scan.ts`: the live rule is the m321 zero line above network fee and slippage. Extended the existing guard in `tests/solana.test.ts`; no test count changed (2,835 tests in 253 files). No deploy was run, no transaction was signed or sent, and no key value was printed.
+- **Checks and limits.** `check:docs` 114 documents exit 0; `check:canon` 91 pages (78 OK, 13 failed), 196 claims exit 0; `check:index` 256 entries exit 0; `check:layout` exit 0; `check:criticality` 755 entries exit 0; `check:complete` exit 0; `check:stats` exit 0; `check:cited`, `check:doc-scripts`, `check:runbook-lock`, `check:known-errors`, `check:proof-register` and `check:spec` exit 0; focused `tests/canon.test.ts`, `tests/solana.test.ts` and `tests/solana-liquidation.test.ts` exit 0. Remaining items are Chenzo key, money, signature, decision or live fact and are listed in section 7 of the research doc.
+
 ## 2026-12-25 - Completeness check that can fail and whole-codebase audit (m353, spec version 38)
 
 spec-version: 38

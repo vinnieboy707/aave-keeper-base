@@ -462,5 +462,10 @@ describe('Solana scan floor verdict', () => {
     }
     const script = readFileSync(join(ROOT, 'scripts', 'solana-scan.ts'), 'utf8');
     assert.equal(/console\.log\([^)]*rpcUrl/.test(script), false, 'the CLI prints the RPC host, never the RPC URL value');
+    assert.match(script, /zero line: net above zero after network fee and slippage/, 'the CLI must print the zero-line floor, not a stale extra-cent floor');
+    assert.equal(script.includes('$0.01'), false, 'the CLI must not print the removed $0.01 floor');
+    const solanaDoc = readFileSync(join(ROOT, 'docs', 'SOLANA.md'), 'utf8');
+    assert.equal(solanaDoc.includes('$0.01'), false, 'the Solana stage doc must not state the removed $0.01 floor');
+    assert.match(solanaDoc, /zero line, no extra USD floor/, 'the Solana stage doc must state the zero-line floor');
   });
 });

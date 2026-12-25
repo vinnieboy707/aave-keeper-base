@@ -28,7 +28,7 @@ describe('canon coverage', () => {
   it('every policy and code value has a canon entry', () => {
     const result = runCheck();
     assert.equal(result.status, 0, result.stderr || result.stdout);
-    assert.match(result.stdout, /canon OK: 87 pages \(74 OK, 13 failed\)/);
+    assert.match(result.stdout, /canon OK: 91 pages \(78 OK, 13 failed\)/);
   });
 
   it('fails when a policy key loses its canon row', () => {
