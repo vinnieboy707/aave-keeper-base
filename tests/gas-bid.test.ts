@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { DEFAULT_OWNER_GAS_CEILING_USD } from '../src/allow-paths.js';
 import {
   computeFeeBid,
   desiredTipWei,
@@ -15,6 +17,21 @@ import { loadPolicy } from '../src/policy.js';
 const policy = loadPolicy('policy.json');
 const E18 = 10n ** 18n;
 const GWEI = 10n ** 9n;
+
+test('the gas parameters and policy caps stay at the m355 values', () => {
+  // Pinned to the m355 gas research (2026-12-25) and policy.json. A change to
+  // any of these is a money-rule change and must update this test with it.
+  assert.equal(policy.maxGasPriceGwei, 50);
+  assert.equal(policy.maxPriorityFeeGwei, 15);
+  assert.equal(policy.maxGasUsd, 300);
+  assert.equal(policy.maxDailyGasUsd, 1000);
+  assert.equal(policy.maxFlashFeeBps, 10);
+  const config = readFileSync('src/config.ts', 'utf8');
+  assert.match(config, /num\('GAS_LIMIT', 2_500_000\)/);
+  assert.match(config, /num\('PRIORITY_FEE_GWEI', 0\.3\)/);
+  assert.match(config, /num\('BUNDLE_GAS_BOUND', 9_229_457\)/);
+  assert.equal(DEFAULT_OWNER_GAS_CEILING_USD, 1.0);
+});
 
 function input(overrides: Partial<BidInput> = {}): BidInput {
   return {

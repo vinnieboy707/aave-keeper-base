@@ -83,7 +83,7 @@ const DEPLOYER = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f' as Address;
  * private key, so it can never sign: the docs named it as a deployer once.
  */
 const ROUTER_NOT_A_WALLET = '0xc873fEcbd354f5A56E00E710B90EF4201db2448d' as Address;
-const BPS = 10n;
+const BPS = 1n;
 
 interface FakeOptions {
   chainId?: number;
@@ -514,7 +514,7 @@ describe('deploy guards', () => {
     );
     assert.match(
       constructorRefusal([OWNER, OPERATOR, MAINNET_VAULT, MAINNET_POOL, MAINNET_ROUTER, MAINNET_ORACLE, 500n], mainnet, OWNER, OPERATOR, BPS) ?? '',
-      /constructor minProfitBps is 500, expected 10/,
+      /constructor minProfitBps is 500, expected 1/,
     );
     assert.match(constructorRefusal(args, mainnet, undefined, OPERATOR, BPS) ?? '', /OWNER_ADDRESS or OPERATOR_ADDRESS is not set/);
   });

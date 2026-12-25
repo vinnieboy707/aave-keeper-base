@@ -216,7 +216,7 @@ One transaction, from the deployer. The script prints and verifies:
 | `operator()` | `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` at deploy and after the 2026-12-16 owner rotation (tx `0xd7aa7d01ef7e26aa02c3c3743e1a1138f58191420f513fda3865ddfc1b1dc2c5`); the chain read `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0` before the rotation on 2026-12-16 |
 | `paused()` | `false` |
 | `vault()`, `pool()`, `router()`, `oracle()` | the four addresses above, read back from chain |
-| `minProfitBps()` | `10` |
+| `minProfitBps()` | `1` (m355 live read 2026-12-25 11:54 PST at block 26,709,586; was 10) |
 | Profit destination | the owner, inside the same transaction as each liquidation |
 
 There is no second transaction: both roles arrive with the constructor, and no
@@ -260,7 +260,7 @@ and allowlist checks:
 
 | Item | Value |
 | --- | --- |
-| `FLASH_LIQUIDATOR` | `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`, 7,678 bytes, unpaused, `minProfitBps` 10 |
+| `FLASH_LIQUIDATOR` | `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`, 7,678 bytes, unpaused, `minProfitBps` 1 (m355 live read 2026-12-25 11:54 PST) |
 | `owner()` | `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` |
 | `operator()` | `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` |
 | Swap paths | 15 allowed, 0 pending; `USDbC → WETH, 0.05%` is Base only |

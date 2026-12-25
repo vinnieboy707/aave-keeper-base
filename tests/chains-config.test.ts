@@ -94,7 +94,7 @@ describe('config/chains files', () => {
       assert.equal(cfg.constructor.owner, COLD_OWNER);
       assert.equal(cfg.constructor.operator, HOT_OPERATOR);
       assert.notEqual(cfg.constructor.owner, cfg.constructor.operator);
-      assert.equal(cfg.constructor.minProfitBps, 10);
+      assert.equal(cfg.constructor.minProfitBps, file === 'ethereum.json' ? 1 : 10);
     }
   });
 
@@ -151,7 +151,7 @@ describe('the chain config gate refuses a bad input', () => {
   it('refuses a profit floor other than the 10 bps current deploy value', () => {
     const cfg = load('ethereum.json');
     cfg.constructor.minProfitBps = 500;
-    assert.ok(problems('ethereum.json', cfg).some((line) => line.includes('expected the 10 bps current deploy value (owner target 1 bps)')));
+    assert.ok(problems('ethereum.json', cfg).some((line) => line.includes('expected the 1 bps current deploy value (owner target 1 bps)')));
   });
 
   it('refuses a swap fee the contract would reject as a dynamic fee, and a fee that is not the built tier', () => {

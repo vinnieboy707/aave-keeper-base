@@ -1,0 +1,7 @@
+## 2026-12-25T20:30:55Z · agent: freebuff · device: freebuff-cloud · item: m355-liquidation-lifecycle-gas-and-flash-lender- · branch: freebuff/cd9fd79c715c9f699b43b82a
+
+- did: Wrote the two research docs and the contract deep audit; added canon N05-N15 and 15 claims; fixed src/l1-fee.ts Arbitrum guard; updated live mainnet minProfitBps 1 across config, spec, docs and tests; added 3 tests proved red then green; fixed gate drift (provenance, criticality, vocabulary, integrity, spec hash, superseded address redaction).
+- next: Chenzo: approve audit findings C1-C13/U1-U6 and deploy new contracts; fund operator and sign sends. Remaining live fee reads: Morpho, Euler, Balancer V3, Uniswap V4, DODO, Fluid, dYdX, Equalizer. Note pre-existing m342 overview test needs runtime state/watch-near/last.json (gitignored, absent in fresh VM).
+- docs: docs/research/liquidation-lifecycle-2026-12-25.md, docs/research/gas-and-flash-lender-fees-2026-12-25.md, docs/audit/m355-contract-deep-audit-2026-12-25.md, docs/canon/00-index.md, docs/canon/claims.md, src/l1-fee.ts
+- verify: lint, check:docs, typecheck, check:env-canon, check:known-errors, check:profit-track, check:complete, canon, index, stats, criticality, spec, integrity, vocabulary: exit 0; 3 new tests red exit 1 then green exit 0; full suite 2830 pass 8 fail -> 7 fixed and reverified, 1 pre-existing env failure (m342).
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none

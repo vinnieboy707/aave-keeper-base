@@ -4896,6 +4896,28 @@
         "at": "2026-12-25T03:31:47Z",
         "expires": "2026-12-25T07:31:47Z"
       }
+    },
+    {
+      "id": "m355-liquidation-lifecycle-gas-and-flash-lender-",
+      "title": "m355: liquidation lifecycle, gas and flash lender fees, deep contract audit",
+      "state": "open",
+      "opened": "2026-12-25T19:53:06Z",
+      "next": "Chenzo: approve audit findings C1-C13/U1-U6 and deploy new contracts; fund operator and sign sends. Remaining live fee reads: Morpho, Euler, Balancer V3, Uniswap V4, DODO, Fluid, dYdX, Equalizer. Note pre-existing m342 overview test needs runtime state/watch-near/last.json (gitignored, absent in fresh VM).",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-25T20:30:55Z",
+          "note": "freebuff: Wrote the two research docs and the contract deep audit; added canon N05-N15 and 15 claims; fixed src/l1-fee.ts Arbitrum guard; updated live mainnet minProfitBps 1 across config, spec, docs and tests; added 3 tests proved red then green; fixed gate drift (provenance, criticality, vocabulary, integrity, spec hash, superseded address redaction)."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
+        "at": "2026-12-25T20:30:55Z",
+        "expires": "2026-12-26T00:30:55Z"
+      }
     }
   ]
 }

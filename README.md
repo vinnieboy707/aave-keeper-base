@@ -136,7 +136,7 @@ called **ntfy**, or through a chat app such as Telegram. A message can say:
   trade, the daily total, net profit above zero after gas and swap cost, the gas
   price ceiling, and the daily gas limit.
 - The contract itself enforces a minimum profit in basis points (`minProfitBps`,
-  live 10; owner target 1), and it checks that the payout arrived. A normal route
+  live 1, read 2026-12-25 11:54 PST at block 26,709,586; owner target 1), and it checks that the payout arrived. A normal route
   leaves the contract with no money; a remainder can sit after an under-pull or
   direct transfer, and the owner can rescue it with `rescueToken`.
 - The owner and the operator are separate. The operator can start a trade but

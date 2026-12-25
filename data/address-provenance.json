@@ -150,6 +150,7 @@
     }
   },
   "known_non_wallet": {
+    "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b": "EIP-7702 delegation target of the Arbitrum owner address read in the m355 audit (23-byte 0xef0100 delegation on Arbitrum); not a project wallet or contract.",
     "0x8befc8c4d7ca5aa69bd2fb766d4a9ac2dd308724": "Predicted CREATE address of the universal FlashLiquidator on Ethereum mainnet (chain 1) for deployer 0x7e0e77002ddb8482707086f9e3d97c8f9cd1350f at nonce 2 (read 2026-12-24 05:12:59 PST); derived with cast compute-address, not deployed, not a wallet. From docs/plan/deploy-base-arbitrum-solana-2026-12-23.md.",
     "0x112099031934f552a4e97c25e7f1746b02e89d91": "Predicted CREATE address of the universal FlashLiquidator on Base (chain 8453) for deployer 0x7e0e77002ddb8482707086f9e3d97c8f9cd1350f at nonce 1 (read 2026-12-24 05:13:01 PST); derived with cast compute-address, not deployed, not a wallet. From docs/plan/deploy-base-arbitrum-solana-2026-12-23.md.",
     "0xc873fecbd354f5a56e00e710b90ef4201db2448d": "Camelot V2 router on Arbitrum One; ETH sent to it on another chain is unspendable. Not a project contract or wallet.",
@@ -169,6 +170,12 @@
     "0xfa4e000000000000000000000000000000000001": "Fake address used only in the m265 red/green fixture proof (tests/check-stats.test.ts and the temporary fixture copy in docs/audit/m265-address-list-2026-12-22.md); not a wallet or contract."
   },
   "addresses": {
+    "0xc21d8dd14fe393c3cdebe3b81f76d1a0ac51f6bf": [
+      1,
+      "wallet",
+      0,
+      "Spare role address named in the m355 audit; eth_getCode at block 26709631 returned 0x, read 2026-12-25 12:06 PST"
+    ],
     "0x0000000000000000000000000000000000000000": [
       1,
       "zero-address",

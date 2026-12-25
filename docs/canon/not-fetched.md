@@ -43,6 +43,7 @@ These URLs were probed on 2026-12-23 between 15:34:03 and 15:34:42 PST before th
 | <https://coinmarketcap.com/api/features/> | HTTP 404 |
 | <https://data.cryptocompare.com/> | HTTP 403 |
 | <https://www.cryptocompare.com/api/> | HTTP 429 |
+| N14 | <https://docs.arbitrum.io/how-arbitrum-works/gas-and-fees> | HTTP 404; the correct page is N11 <https://docs.arbitrum.io/how-arbitrum-works/gas-fees> |
 
 ## Limits of this ingestion
 

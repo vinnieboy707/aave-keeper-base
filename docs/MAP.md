@@ -1074,8 +1074,8 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `representativePayload` | 65 | `shape: PayloadShape` | Hex (partial) | none | `serializeTransaction` | yes |
-| `readL1FeeUsd` | 98 | `client: Pick<KeeperClient, 'readContract'>`, `payload: Hex`, `ethUsd: number`, `chainId: inferred` (optional), `fallbackUsd: inferred` (optional) | Promise<L1Reading> · keys: `reason`, `source`, `usd`, `wei` | none | `BigInt`, `Number`, `String`, `isFinite`, `readContract`, `round`, `split`, `toString` | yes |
+| `representativePayload` | 75 | `shape: PayloadShape` | Hex (partial) | none | `serializeTransaction` | yes |
+| `readL1FeeUsd` | 108 | `client: Pick<KeeperClient, 'readContract'>`, `payload: Hex`, `ethUsd: number`, `chainId: inferred` (optional), `fallbackUsd: inferred` (optional) | Promise<L1Reading> · keys: `reason`, `source`, `usd`, `wei` | none | `BigInt`, `Number`, `String`, `isFinite`, `readContract`, `round`, `split`, `toString` | yes |
 
 ## `src/landing.ts`
 
@@ -2303,8 +2303,8 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `maxLoanValue` | 103 | `usdCap: string`, `decimals: number`, `price8: string` | bigint (partial) | none | `BigInt` | yes |
 | `validateChainConfig` | 137 | `file: string`, `cfg: ChainConfig`, `spec: { deployments: Record<string, { owner?: string; operator?: string }> }` | string[] (partial) | none | `BigInt`, `add`, `chainEntry`, `entries`, `fail`, `getAddress`, `has`, `includes`, `isAddress`, `isArray`, `isInteger`, `join`, `maxLoanValue`, `push`, `replace`, `sameAddress`, `some`, `sort`, `stringify`, `test`, `trim`, `walk` | yes |
-| `deployFloorLabelProblems` | 306 | `chainsSource: string` | string[] (partial) | none | `includes`, `indexOf`, `push`, `slice`, `test` | yes |
-| `checkChainConfigs` | 330 | `root: inferred` (optional), `spec: inferred` (optional) | string[] (partial) | none | `endsWith`, `existsSync`, `filter`, `includes`, `join`, `keys`, `parse`, `push`, `readFileSync`, `readSpec`, `readdirSync`, `sort`, `validateChainConfig` | yes |
+| `deployFloorLabelProblems` | 310 | `chainsSource: string` | string[] (partial) | none | `includes`, `indexOf`, `push`, `slice`, `test` | yes |
+| `checkChainConfigs` | 334 | `root: inferred` (optional), `spec: inferred` (optional) | string[] (partial) | none | `endsWith`, `existsSync`, `filter`, `includes`, `join`, `keys`, `parse`, `push`, `readFileSync`, `readSpec`, `readdirSync`, `sort`, `validateChainConfig` | yes |
 
 ## `scripts/complete-check.ts`
 

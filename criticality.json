@@ -432,7 +432,7 @@
       "kind": "data",
       "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2835,
+        "unit_tests": 2838,
         "unit_files": 253
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
@@ -2587,7 +2587,7 @@
       "role": "One zero-line profit rule (m321): net after gas and swap cost must be above zero; minProfitOverGasUsd must be 0 and a positive margin is refused (the floor above zero is removed, Chenzo 2026-12-23); gasBudgetUsd gives the fee bid half the net; profitFloorVerdict names the refusal.",
       "harm": "A floor that forgets gas or the one-cent margin admits a trade that loses money after gas; checks that compute the floor separately can drift apart.",
       "tested": "tests/profit-floor.test.ts, tests/policy.test.ts, tests/gas-bid.test.ts, tests/execute.test.ts and tests/sizing.test.ts pin the zero line, the refusal of a positive margin, and the refusals.",
-      "gaps": "The contract still enforces minProfitBps 10 until the cold owner sends setMinProfitBps(1)."
+      "gaps": "The mainnet contract minProfitBps reads 1 at block 26,709,586 (2026-12-25 11:54 PST); chain read updated in m355."
     },
     {
       "path": "src/push-lane.ts",

@@ -20387,8 +20387,8 @@
     },
     {
       "path": "src/l1-fee.ts",
-      "sha256": "736fceab765113b7c69c616684217054b59fe7a028f0ca34ca43334c32624d83",
-      "lines": 135,
+      "sha256": "9523a12cde7fb77f42b657d284e0376af5038f0a58fa456f651b0558c0eb3533",
+      "lines": 161,
       "imports": [
         {
           "local": "serializeTransaction",
@@ -20415,7 +20415,7 @@
         {
           "module": "src/l1-fee.ts",
           "name": "representativePayload",
-          "line": 65,
+          "line": 75,
           "params": [
             {
               "name": "shape",
@@ -20446,7 +20446,7 @@
         {
           "module": "src/l1-fee.ts",
           "name": "readL1FeeUsd",
-          "line": 98,
+          "line": 108,
           "params": [
             {
               "name": "client",
@@ -23345,7 +23345,7 @@
     },
     {
       "path": "src/money-capabilities.ts",
-      "sha256": "fb9c7d98bbb278ddbcd2561958bfafd616fde365b7eb28d64076c40d7d529791",
+      "sha256": "b80b8751d3f31992ac46f27eda05ac9e1676922e52c16c8098639629a5c0841a",
       "lines": 481,
       "imports": [
         {
@@ -43379,8 +43379,8 @@
     },
     {
       "path": "scripts/chains-config-check.ts",
-      "sha256": "ba570d3fff3978faf95e0e08fa1ea160baf368b7380c2495a31d07d9912ca3f3",
-      "lines": 381,
+      "sha256": "134fdb5ca7ba45fb3d7555f870cc5668f346c1dd6ed471958f69d0faa0cf0db1",
+      "lines": 385,
       "imports": [
         {
           "local": "existsSync",
@@ -43535,7 +43535,7 @@
         {
           "module": "scripts/chains-config-check.ts",
           "name": "deployFloorLabelProblems",
-          "line": 306,
+          "line": 310,
           "params": [
             {
               "name": "chainsSource",
@@ -43564,7 +43564,7 @@
         {
           "module": "scripts/chains-config-check.ts",
           "name": "checkChainConfigs",
-          "line": 330,
+          "line": 334,
           "params": [
             {
               "name": "root",

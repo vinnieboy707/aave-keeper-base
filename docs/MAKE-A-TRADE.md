@@ -30,8 +30,7 @@ and the gas is under $60.
 The v1 contract's 500 bps floor is above the whole bonus on the collateral types
 that pay 5%, so 98% of the month reverts by arithmetic, not by price. One step
 to 300 bps admits 1,674 more events; 100 bps admits 2,148. On the contracts live
-today the floor is **10 bps of the debt repaid** (v3 `minProfitBps`, chain read
-12 Dec 2026), which every row of this table clears — so the column is history,
+today the floor is **1 bps of the debt repaid** (mainnet `minProfitBps`, m355 live read 2026-12-25 11:54 PST at block 26,709,586; the 12 Dec 2026 read was 10), which every row of this table clears — so the column is history,
 not a live constraint.
 
 ## 2. The speed: the market survives the keeper's 2.9 seconds

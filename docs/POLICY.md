@@ -71,7 +71,7 @@ message exists for it. m321 removed that extra floor above zero.
 
 The contract still has its own owner-set rate, `minProfitBps`, as a second guard.
 On 2026-12-18 the live mainnet FlashLiquidator
-`0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` reported `minProfitBps = 10`.
+`0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` reported `minProfitBps = 10` on 2026-12-18; the m355 live read on 2026-12-25 11:54 PST at block 26,709,586 is `1`.
 The contract source (`contracts/FlashLiquidator.sol`) accepts
 `setMinProfitBps(0)` but makes `_profitFloor` return 0, so a route that only
 repays the loan (profit 0) passes. **`setMinProfitBps(1)` is the safe target**: it
@@ -355,7 +355,7 @@ enforced in three places so "funded" cannot mean "greater than zero":
 
 - `npm run preflight` fails with the shortfall when the signer is below it.
 - `npm run deploy:contract` requires the larger of `2 × estimated cost`, the
-  floor, and the chain's own deploy floor (`0.01` ETH on Ethereum mainnet,
+  floor, and the chain's own deploy floor (`0.005` ETH on Ethereum mainnet,
   `src/chains.ts`), and refuses rather than leaving a deployed contract nobody
   can call. The balance judged is the **signing** wallet's, never the cold
   owner's: the owner pays no gas. The one exception is a deploy from a key that

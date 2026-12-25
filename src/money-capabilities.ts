@@ -135,7 +135,7 @@ export const OPEN_MONEY_ITEMS: readonly OpenMoneyItem[] = [
     needs: 'contract',
     owner: 'Chenzo (cold owner key)',
     costUsd: '$0.01 at live spot; at most $1.00 owner gas ceiling',
-    step: 'Send the owner setMinProfitBps(1) transaction and read minProfitBps() back as 1. Live value is 10 and this is not needed for the first win.',
+    step: 'Owner setMinProfitBps(1); live minProfitBps reads 1 at block 26,709,586 (2026-12-25 11:54 PST), so the owner target is met; re-read minProfitBps() before claiming it.',
     source: 'docs/plan/money-plan-2026-12-23.md B8 and capability 4 (live read 2026-12-23 16:34:22-16:34:24 PST)',
   },
   {

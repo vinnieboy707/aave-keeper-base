@@ -55,7 +55,7 @@ to sign and nothing was sent.
 | Block and time | block 26,648,042, 05:43:23 UTC |
 | Runtime code | 7,678 bytes; `keccak256(code)` = `0xd27317611a102d5648e88f5ec59dbea449801357da64578054a886452adcda47` |
 | `owner()` / `operator()` | `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` / `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` |
-| `paused()` / `minProfitBps()` | `false` / `10` |
+| `paused()` / `minProfitBps()` | `false` / `1` (m355 live read 2026-12-25 11:54 PST at block 26,709,586; was 10 at the earlier read) |
 | `pool()` / `vault()` / `router()` / `oracle()` | `0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2` / `0xBA12222222228d8Ba445958a75a0704d566BF2C8` / `0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45` / `0x54586bE62E3c3580375aE3723C145253060Ca0C2` |
 | Operator ETH / owner ETH | `0.00688166998509984` ETH / `0.000182879385719561` ETH |
 | Oracle USDC price / watchlist borrower health | `0.99981187` USD (05:44:58 UTC, block 26,648,050); a watchlist borrower health factor `1.000676577139229537` at the same block |
@@ -69,7 +69,7 @@ to sign and nothing was sent.
 | Live mode | **BLOCKED** — readiness is FAIL 35/40, failed: `signer key`, `keeper funded`, `roles configured`, `signer is the contract operator`, `keeper authorised` |
 | Signer key | Resolves to the old operator `0xB2B3…13A0`, not the on-chain operator `0x7e0E…350f` |
 | Operator `0x7e0E…350f` balance | `0.00688166998509984` ETH — above the `0.005` ETH finish target and `MIN_SIGNER_ETH` floor, so owner funding is `0` wei and no funding transaction is sent; short `0.11811833001490016` ETH of the 0.125 ETH worst-case one-send cost (2,500,000 gas at 50 gwei) |
-| Contract (mainnet path) | `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` — 7,678 bytes, unpaused, `minProfitBps` 10, owner `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`, operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`, code hash `0xd27317611a102d5648e88f5ec59dbea449801357da64578054a886452adcda47` (fresh read 05:43:23 UTC) |
+| Contract (mainnet path) | `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` — 7,678 bytes, unpaused, `minProfitBps` 1 (m355 live read 2026-12-25 11:54 PST), owner `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`, operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`, code hash `0xd27317611a102d5648e88f5ec59dbea449801357da64578054a886452adcda47` (fresh read 05:43:23 UTC) |
 | Alert channel | ntfy is baked into `keeper start`, `status:mainnet` and `gate:100` (`https://ntfy.sh`, topic `chenzo-keeper-7f3a91bd`, shared from `src/finish-plan.mjs`) and passes `alert configuration` in all three |
 | Keeper webhook pair | **Not set** — `KEEPER_WEBHOOK_URL` and `KEEPER_WEBHOOK_TOKEN` are missing; this is a warning, not one of the 40 checks, and `keeper status` prints it below the readiness line |
 | Fast path and priority list | Wired — 8 lowest-health accounts in `PRIORITY_ACCOUNTS`, startup check, head reads, hot list and oracle polling |
@@ -83,7 +83,7 @@ resolved the signing key to the old operator `0xB2B33E9464c060aF8e6B95eaF77FE395
 not to `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`: `signer key`, `keeper funded`,
 `roles configured`, `signer is the contract operator`, `keeper authorised`. Chain
 reads at 09:58 UTC (block 26,678,011) show `owner()` and `operator()` unchanged,
-`paused()` false, `minProfitBps()` 10, code 7,678 bytes with hash
+`paused()` false, `minProfitBps()` 1 (m355 live read 2026-12-25 11:54 PST), code 7,678 bytes with hash
 `0xd27317611a102d5648e88f5ec59dbea449801357da64578054a886452adcda47`, operator
 `0.00688166998509984` ETH and owner `0.000182879385719561` ETH. The 15 active
 swap paths are allowed; the off-by-default deeper `weETH → WETH, 0.05%` path is

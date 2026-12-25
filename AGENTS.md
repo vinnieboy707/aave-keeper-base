@@ -105,9 +105,9 @@ The live mainnet contract is `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`, deplo
 2026-12-13 at block 26,624,213 from the source in this tree at commit `d50f872`
 (the 2026-12-21 source is not deployed), owned by the cold
 owner (`0xbdf5…407a`), with operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`,
-7,678 bytes, unpaused and `minProfitBps` 10. The owner floor target from m122 is
-1 bps via `CHAIN_ID=1 npm run set:min-profit-bps -- --confirm`; it waits on the
-cold owner key and has not been sent. `src/chains.ts`, `docs/MAINNET-DEPLOY.md`
+7,678 bytes, unpaused and `minProfitBps` 1 (m355 live read 2026-12-25 11:54 PST at
+block 26,709,586; config/chains/ethereum.json records 1). The owner floor target from m122 is
+1 bps via `CHAIN_ID=1 npm run set:min-profit-bps -- --confirm`. `src/chains.ts`, `docs/MAINNET-DEPLOY.md`
 and `docs/READINESS.md` name it; `data/executor-deployment.json` and
 `spec/keeper.spec.json` still record the Base v4 contract, and `README.md` names it
 as superseded. Before a send, read `eth_getCode`

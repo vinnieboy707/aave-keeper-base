@@ -37,8 +37,8 @@
       "usdcPrice8": "99986000",
       "source": "read: ethereum-rpc.publicnode.com at block 26678256 2026-12-21T10:47:52Z"
     },
-    "minProfitBps": 10,
-    "minProfitBpsSource": "live FlashLiquidator.minProfitBps() read at block 26678256 (2026-12-21T10:47:52Z); owner target setMinProfitBps(1) is 1 bps"
+    "minProfitBps": 1,
+    "minProfitBpsSource": "live FlashLiquidator.minProfitBps() read at block 26709586 (2026-12-25T19:54:25Z = 11:54:25 PST); was 10 at block 26678256 (2026-12-21T10:47:52Z); owner target setMinProfitBps(1) is 1 bps"
   },
   "configureUniversal": {
     "morpho": {

@@ -186,7 +186,11 @@ export function validateChainConfig(
     if (((c[field]?.codeBytes as number | undefined) ?? 0) <= 0) fail(`constructor.${field}.codeBytes must be a positive read`);
     if (c[field]?.source === undefined || c[field]?.source === '') fail(`constructor.${field}.source is empty`);
   }
-  if (c.minProfitBps !== 10) fail(`constructor.minProfitBps is ${c.minProfitBps}, expected the 10 bps current deploy value (owner target 1 bps)`);
+  // m355 live read 2026-12-25 11:54 PST at block 26,709,586: the mainnet contract
+  // reads 1 bps (owner target met). Base and Arbitrum still record 10 from their
+  // own reads (Base) or copied value (Arbitrum).
+  const expectedMinProfitBps = chainId === 1 ? 1 : 10;
+  if (c.minProfitBps !== expectedMinProfitBps) fail(`constructor.minProfitBps is ${c.minProfitBps}, expected the ${expectedMinProfitBps} bps current deploy value (owner target 1 bps)`);
   if (c.minProfitBpsSource?.trim() === undefined || c.minProfitBpsSource.trim() === '') fail('constructor.minProfitBpsSource is empty');
 
   const u = cfg.configureUniversal;

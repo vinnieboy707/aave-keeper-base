@@ -392,3 +392,5 @@ cd "$HOME/aave-keeper-base" && git pull --ff-only && npm ci && set -a && . "$HOM
 - `docs/audit/m326-findings.md` — m326 findings and applied changes; status: applied (gate added)
 
 - `docs/audit/m353-complete-audit-2026-12-24.md` — m353 completion check and whole-codebase completeness audit; status: applied (check:complete added, gaps closed, remaining items Chenzo-gated)
+
+- `docs/audit/m355-contract-deep-audit-2026-12-25.md` — m355 deep contract audit of repo source and live deployments; status: applied as records and proposals only (no contract change; findings C1-C13 and U1-U6 need Chenzo approval and a new deploy)

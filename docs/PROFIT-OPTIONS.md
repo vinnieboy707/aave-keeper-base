@@ -11,8 +11,7 @@ Measurement window for liquidation data: Aave V3 on Base, blocks 63,722,590 to
 Two figures below are policy values of that date, not of today. The "$2,500 cap"
 is `maxDebtToCoverUsd`, which `policy.json` now sets to `5000000` (raised 11 Dec
 2026, pinned by `APPROVED_LIMITS` in `src/readiness.ts`). The "5% floor" is v1's
-`minProfitBps`; the live v4 contract holds **10 bps of the debt repaid** (chain read
-13 Dec 2026, and v3 and v2 hold 10 as well). The measurements stand; the constraints they describe do not.
+`minProfitBps`; the live mainnet contract holds **1 bps of the debt repaid** (m355 live read 2026-12-25 11:54 PST at block 26,709,586; the 13 Dec 2026 read was 10, and Base v4/v3/v2 hold 10 as well). The measurements stand; the constraints they describe do not.
 
 ## What was measured, and how
 

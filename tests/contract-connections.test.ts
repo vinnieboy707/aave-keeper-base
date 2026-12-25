@@ -144,7 +144,7 @@ test('contract connection: live FlashLiquidator address, code and ABI answers', 
   assert.equal(value('live-swap-target-router'), true, 'live swapTargetAllowed(router) must be true');
   same(CFG.constructor.owner, OWNER, 'config constructor owner must be the cold owner');
   same(CFG.constructor.operator, OPERATOR, 'config constructor operator must be the hot keeper');
-  assert.equal(CFG.constructor.minProfitBps, 10, 'config minProfitBps must be 10');
+  assert.equal(CFG.constructor.minProfitBps, 1, 'config minProfitBps must be 1 (m355 live read 2026-12-25 11:54 PST)');
   same(CFG.constructor.vault.address, VAULT, 'config vault address changed');
   same(CFG.constructor.pool.address, POOL, 'config pool address changed');
   same(CFG.constructor.router.address, ROUTER, 'config router address changed');

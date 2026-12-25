@@ -653,7 +653,7 @@
     {
       "id": "V-12",
       "kind": "vocabulary",
-      "plain": "minProfitBps: On-chain minimum profit floor in basis points of the debt the Pool repaid. Mainnet contract reads 10 bps; owner target is 1 bps via setMinProfitBps(1).",
+      "plain": "minProfitBps: On-chain minimum profit floor in basis points of the debt the Pool repaid. Mainnet contract reads 1 bps (m355 live read 2026-12-25 11:54 PST at block 26,709,586; was 10 bps); owner target is 1 bps via setMinProfitBps(1).",
       "source": {
         "file": "data/codebase-inventory-2026-12-21.json",
         "line": 10816

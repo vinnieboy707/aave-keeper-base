@@ -10,7 +10,7 @@ to an entry here by its id.
 | C3 | docs/CLOSE-APPROACH.md | 2026-12-23 (doc read) | Close-approach ladder, payload, Chenzo-only delivery, retry rules |
 | C4 | src/webhook.ts | 2026-12-23 | Eleven keeper event kinds; webhook is report-only |
 | C5 | src/chains.ts | 2026-12-23 | Chain entries, flashLiquidator addresses, zero placeholder for Arbitrum |
-| C6 | config/chains/ethereum.json | 2026-12-23 | Ethereum contract 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa, minProfitBps 10 |
+| C6 | config/chains/ethereum.json | 2026-12-25 | Ethereum contract 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa, minProfitBps 1 (m355 live read 2026-12-25 11:54 PST at block 26,709,586) |
 | C7 | config/chains/base.json | 2026-12-23 | Base v4 contract is history; universal planned |
 | C8 | config/chains/arbitrum.json | 2026-12-23 | Arbitrum old RouteExecutor; candidate addresses |
 | C9 | config/solana/chain.json | 2026-12-22 02:30 PST | Solana genesis hash, no Aave market |

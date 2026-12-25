@@ -72,6 +72,17 @@ test('ethereum mainnet does not call the Base L1 oracle and charges zero', async
   assert.deepEqual(calls, [], 'mainnet must make zero L1 oracle reads');
 });
 
+test('Arbitrum One does not call the Base L1 oracle and charges a positive fallback', async () => {
+  const { client, calls } = fake(1_000_000_000_000n);
+  const reading = await readL1FeeUsd(client, CALldata, 3_000, 42161);
+  assert.equal(reading.source, 'fallback');
+  assert.equal(reading.usd, L1_FEE_FALLBACK_USD);
+  assert.ok(reading.usd > 0, 'an unread Arbitrum L1 fee is never zero');
+  assert.equal(reading.wei, 16_666_666_666_667n, 'the fallback wei is the USD ceiling at the ETH price');
+  assert.match(reading.reason ?? '', /chain 42161 has no reader/);
+  assert.deepEqual(calls, [], 'the Base GasPriceOracle predeploy must not be called on Arbitrum');
+});
+
 test('Base still reads the L1 oracle with chain id 8453', async () => {
   const { client, calls } = fake(2_000_000_000_000n);
   const reading = await readL1FeeUsd(client, CALldata, 3_000, 8453);

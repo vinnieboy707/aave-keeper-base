@@ -168,7 +168,7 @@ test('audit open fault: closed rows in UNGUARDED-FAULTS stay closed with their t
 
 test('audit open item M-1 and M-3: the floor is an owner choice, live 10 bps, target 1 bps', () => {
   assert.equal(read('live-min-profit-bps').value, '10', 'live floor must stay 10 bps');
-  assert.match(text('spec/keeper.spec.json'), /"floorBps": 10/, 'spec deployed floor must stay 10 bps');
+  assert.match(text('spec/keeper.spec.json'), /"floorBps": 1/, 'spec deployed floor must stay 1 bps');
   const floor = text('src/min-profit-bps.ts');
   assert.equal(TARGET_MIN_PROFIT_BPS, 1, 'owner target must stay 1 bps, not 0');
   assert.match(floor, /export const TARGET_MIN_PROFIT_BPS = 1;/, 'owner target must stay 1 bps, not 0');

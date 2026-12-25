@@ -2,7 +2,7 @@
 
 Canonical record for task m332: the current official documentation of every protocol and API on the keeper money route, ingested on 2026-12-23 between 15:35:56 and 15:36:28 PST (America/Los_Angeles), with rendered read_url substitutes read at 15:42:47 PST. Each page records its exact URL, read time in PT and SHA-256 of the raw response body; raw vendor HTML is not committed. A page that did not return usable content is marked FAILED with the reason and is never left empty.
 
-**Page count: 91 URLs attempted, 78 OK, 13 FAILED** (87 m332 pages plus 4 m354 Solana research pages).
+**Page count: 102 URLs attempted, 88 OK, 14 FAILED** (87 m332 pages, 4 m354 Solana research pages, and 11 m355 gas, fee and live-read pages N05 to N15).
 
 How to use this canon: read the group file for the protocol or API; the consolidated [claims.md](claims.md) holds every hard-number claim with its page, URL and PT read time; [policies.md](policies.md) maps every `policy.json` key and covered code value to a canon entry and is enforced by `npm run check:canon`; [not-fetched.md](not-fetched.md) lists every failed page with its reason and any substitute. The cross-chain and flash-lender arbitrage definition built on this canon is [docs/definitions/arbitrage.md](../definitions/arbitrage.md) with machine data `data/canon/arbitrage.json`.
 
@@ -10,7 +10,9 @@ Related record for m337: [flash-lenders-2026-12-23.md](flash-lenders-2026-12-23.
 
 Related record for m340: [vocabulary-2026-12-23.md](vocabulary-2026-12-23.md) is the vocabulary canon: every term with its exact definition, source and every occurrence line across all tracked text files, enforced by `npm run check:vocabulary`; it is a separate record and does not change the m332 page count above.
 
-Related record for m354: the four Solana arbitrage research pages read 2026-12-25 07:43:23 PST are registered as N01 to N04 in this index for the claims gate; the analysis is [docs/research/solana-arbitrage-2026-12-24.md](../research/solana-arbitrage-2026-12-24.md). They add 4 OK pages beside the m332 87 pages; the combined count is 91 URLs attempted, 78 OK, 13 FAILED.
+Related record for m354: the four Solana arbitrage research pages read 2026-12-25 07:43:23 PST are registered as N01 to N04 in this index for the claims gate; the analysis is [docs/research/solana-arbitrage-2026-12-24.md](../research/solana-arbitrage-2026-12-24.md). They add 4 OK pages beside the m332 87 pages.
+
+Related record for m355: the gas and flash-lender fee research read 2026-12-25 11:40 to 11:44 PST is registered as N05 to N15; the analysis is [docs/research/gas-and-flash-lender-fees-2026-12-25.md](../research/gas-and-flash-lender-fees-2026-12-25.md) and the lifecycle map is [docs/research/liquidation-lifecycle-2026-12-25.md](../research/liquidation-lifecycle-2026-12-25.md). N05 to N13 are OK, N14 is FAILED (HTTP 404, correct URL N11), and N15 is the live EVM RPC read record. The combined count is 102 URLs attempted, 88 OK, 14 FAILED.
 
 ## Canon files
 
@@ -50,6 +52,7 @@ Related record for m354: the four Solana arbitrage research pages read 2026-12-2
 | CryptoCompare / CoinDesk | 6 | 0 | 6 | All 6 plain fetches failed: X01/X02/X04/X05/X06 empty 200 shells and X03 401. Rendered read_url read X01/X02/X03/X04 OK; X05/X06 rendered 404. |
 | Supabase | 6 | 6 | 0 | All 6 pages OK. Management API 120 requests/min; Auth per-IP limits; Data API via PostgREST. |
 | Solana arbitrage research (m354) | 4 | 4 | 0 | N01 Solana core docs, N02 Medium, N03 Bybit Wiki, N04 Extropy Academy; all read 2026-12-25 07:43:23 PST; see [docs/research/solana-arbitrage-2026-12-24.md](../research/solana-arbitrage-2026-12-24.md). |
+| Gas, fee and live-read research (m355) | 11 | 10 | 1 | N05 to N09 EIPs, N10 ethereum.org gas, N11 Arbitrum gas-fees, N12 Base network fees, N13 Flashbots Protect, N14 Failed 404, N15 live EVM RPC reads 2026-12-25 11:40 to 11:54 PST; see [docs/research/gas-and-flash-lender-fees-2026-12-25.md](../research/gas-and-flash-lender-fees-2026-12-25.md). |
 
 ## All fetched URLs
 
@@ -146,6 +149,17 @@ Related record for m354: the four Solana arbitrage research pages read 2026-12-2
 | N02 | [m354 research](../research/solana-arbitrage-2026-12-24.md) | <https://yavorovych.medium.com/how-ai-agents-capture-arbitrage-on-solana-and-why-humans-stopped-trying-58eb367801e4> | same | 2026-12-25 07:43:23 PST | OK (read_url) | not captured (read_url) | not captured (read_url) |
 | N03 | [m354 research](../research/solana-arbitrage-2026-12-24.md) | <https://www.bybit.com/en/wiki/article/solana-arbitrage-strategies-bots-2025/> | same | 2026-12-25 07:43:23 PST | OK (read_url) | not captured (read_url) | not captured (read_url) |
 | N04 | [m354 research](../research/solana-arbitrage-2026-12-24.md) | <https://academy.extropy.io/pages/articles/mev-crosschain-analysis-2025.html> | same | 2026-12-25 07:43:23 PST | OK (read_url) | not captured (read_url) | not captured (read_url) |
+| N05 | [m355 gas research](../research/gas-and-flash-lender-fees-2026-12-25.md) | <https://eips.ethereum.org/EIPS/eip-1559> | same | 2026-12-25 11:43 PST | OK (read_url) | not captured (read_url) | not captured (read_url) |
+| N06 | [m355 gas research](../research/gas-and-flash-lender-fees-2026-12-25.md) | <https://eips.ethereum.org/EIPS/eip-2929> | same | 2026-12-25 11:43 PST | OK (read_url) | not captured (read_url) | not captured (read_url) |
+| N07 | [m355 gas research](../research/gas-and-flash-lender-fees-2026-12-25.md) | <https://eips.ethereum.org/EIPS/eip-3529> | same | 2026-12-25 11:43 PST | OK (read_url) | not captured (read_url) | not captured (read_url) |
+| N08 | [m355 gas research](../research/gas-and-flash-lender-fees-2026-12-25.md) | <https://eips.ethereum.org/EIPS/eip-4844> | same | 2026-12-25 11:43 PST | OK (read_url) | not captured (read_url) | not captured (read_url) |
+| N09 | [m355 gas research](../research/gas-and-flash-lender-fees-2026-12-25.md) | <https://eips.ethereum.org/EIPS/eip-2028> | same | 2026-12-25 11:44 PST | OK (read_url) | not captured (read_url) | not captured (read_url) |
+| N10 | [m355 gas research](../research/gas-and-flash-lender-fees-2026-12-25.md) | <https://ethereum.org/en/developers/docs/gas/> | same | 2026-12-25 11:42 PST | OK (read_url) | not captured (read_url) | not captured (read_url) |
+| N11 | [m355 gas research](../research/gas-and-flash-lender-fees-2026-12-25.md) | <https://docs.arbitrum.io/how-arbitrum-works/gas-fees> | same | 2026-12-25 11:43 PST | OK (read_url) | not captured (read_url) | not captured (read_url) |
+| N12 | [m355 gas research](../research/gas-and-flash-lender-fees-2026-12-25.md) | <https://docs.base.org/base-chain/network-information/network-fees.md> | same | 2026-12-25 11:44 PST | OK (read_url) | not captured (read_url) | not captured (read_url) |
+| N13 | [m355 gas research](../research/gas-and-flash-lender-fees-2026-12-25.md) | <https://docs.flashbots.net/flashbots-protect/settings-guide> | same | 2026-12-25 11:43 PST | OK (read_url) | not captured (read_url) | not captured (read_url) |
+| N14 | [m355 gas research](../research/gas-and-flash-lender-fees-2026-12-25.md) | <https://docs.arbitrum.io/how-arbitrum-works/gas-and-fees> | same | 2026-12-25 11:43 PST | FAILED — HTTP 404; the correct URL is N11 | not captured (read_url) | not captured (read_url) |
+| N15 | [m355 gas research](../research/gas-and-flash-lender-fees-2026-12-25.md) | <https://ethereum-rpc.publicnode.com> | same | 2026-12-25 11:40 to 11:54 PST | OK (live eth_call, eth_gasPrice, eth_feeHistory, eth_getBalance) | not captured (RPC) | not captured (RPC) |
 
 ## Reading notes
 

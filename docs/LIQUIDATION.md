@@ -93,7 +93,7 @@ The Base reads were taken on 2026-12-13 with `eth_getCode` and `eth_call` throug
 | Runtime code | 7,678 bytes, **older hash-only build**: `keccak256(code)` is `0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62`, the `codeHash` in `data/executor-deployment.json`; the source at commit `30aec62` compiles to 7,678 bytes with `keccak256` `0xe2d1c0c3b0a82ba416cd785765f376ee3278f117dd33786990c8899ffabbe37c`, so this is not a source match (read 2026-12-18 at block 71,913,681) |
 | `owner()` | `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` |
 | `operator()` | `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` |
-| `minProfitBps()` | 10, a share of the debt the Pool repaid |
+| `minProfitBps()` | 1, a share of the debt the Pool repaid (m355 live read 2026-12-25 11:54 PST at block 26,709,586; was 10 at block 26,678,256 on 2026-12-21) |
 | `paused()` | false |
 | `swapTargetAllowed(router)` | true for `0x2626664c2603336E57B271c5C0b26F421741e481` |
 | `vault()`, `pool()`, `router()`, `oracle()` | Balancer Vault, Aave Pool, SwapRouter02, Aave Oracle, as the constructor sets them |

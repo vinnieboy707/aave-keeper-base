@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-25 - Liquidation lifecycle, gas, flash-lender fees and deep contract audit (m355, spec version 38)
+
+spec-version: 38
+spec-sha256: 93811cbafa1a5459f5c6bdf5b9a47723854884689b1e83fd78b847f7a992c9e0
+
+- **What changed.** Added [docs/research/liquidation-lifecycle-2026-12-25.md](research/liquidation-lifecycle-2026-12-25.md) (deliverable 1), [docs/research/gas-and-flash-lender-fees-2026-12-25.md](research/gas-and-flash-lender-fees-2026-12-25.md) (deliverable 2) and [docs/audit/m355-contract-deep-audit-2026-12-25.md](audit/m355-contract-deep-audit-2026-12-25.md) (deliverable 3, proposed changes only, no contract edited). Registered 11 canon pages N05-N15 (102 pages, 88 OK, 14 FAILED) and 15 claims N05-1 to N15-5. Fixed `src/l1-fee.ts` so only Base (8453) calls the GasPriceOracle predeploy; Arbitrum One and other chains charge the positive fallback and make no oracle call. Updated the live mainnet `minProfitBps` record from 10 to 1 (read 2026-12-25 11:54 PST at block 26,709,586) across `config/chains/ethereum.json`, the chains config check, docs and proof register; kept Base and Arbitrum at 10. Fixed the `docs/POLICY.md` deploy floor text from 0.01 to 0.005 ETH to match `src/chains.ts`. Added three tests and proved each red then green: Arbitrum L1 fee guard (`tests/l1-fee.test.ts`), flash-fee stop and 18 provider ids (`tests/flash-fee.test.ts`), and gas/policy parameter pins (`tests/gas-bid.test.ts`). No transaction was signed or sent and no key value was printed.
+- **Checks and limits.** `check:canon` 102 pages (88 OK, 14 failed), 211 claims; `check:docs`, `check:index`, `check:liquidation`, `check:known-errors`, `check:stats`, `check:criticality`, `check:complete`; unit suite 2,838 tests in 253 files. Contract findings C1-C13 and U1-U6 are proposals only and need Chenzo's approval and a new deploy; live Arbitrum/Base universal deployments, Solana program ids and the Morpho/Euler/Balancer V3/Uniswap V4/DODO/Fluid/dYdX/Equalizer live fee reads remain open.
+
 ## 2026-12-25 - Solana arbitrage research from four links (m354, spec version 38)
 
 spec-version: 38

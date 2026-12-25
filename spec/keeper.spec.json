@@ -65,10 +65,10 @@
       "at": "2026-12-13",
       "tx": null,
       "codeBytes": 7678,
-      "floorBps": 10,
+      "floorBps": 1,
       "owner": "0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a",
       "operator": "0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f",
-      "note": "The FlashLiquidator on Ethereum mainnet, deployed 2026-12-13 at block 26,624,213 from this tree, 7,678 bytes, unpaused, minProfitBps 10, owner the cold owner and operator 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f. Readiness is FAIL 35/40 on 2026-12-17 (signer key, keeper funded, roles configured, signer is the contract operator, keeper authorised). No live send has happened."
+      "note": "The FlashLiquidator on Ethereum mainnet, deployed 2026-12-13 at block 26,624,213 from this tree, 7,678 bytes, unpaused, minProfitBps 1 (live read 2026-12-25 11:54 PST at block 26,709,586), owner the cold owner and operator 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f. Readiness is FAIL 35/40 on 2026-12-17 (signer key, keeper funded, roles configured, signer is the contract operator, keeper authorised). No live send has happened."
     },
     "v3": {
       "label": "v3 — superseded",
