@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-24 - Root AI features and resources register (m356, spec version 38)
+
+spec-version: 38
+spec-sha256: d24099de6c036f62f946440808ea1c07b410a94fc44bf63c1386731826d6e15a
+
+- **What changed.** Root [AGENTS.md](../AGENTS.md) now carries the integration registry rows added after m286 (universal contract, m352 contract completeness, Arbitrum/Base deploy, Solana, handoff, Freebuff CLI, Cloud Brain, model fallback, API routes, money capabilities, strict standard, vocabulary canon, dashboard, write path, latency, venue matrix, arbitrage size, fatal handler and the other gates) and a new **AI feature and resource register**. The register lists the 10 agent session feature groups and tools, all 34 account skills, the 5 model providers in fixed order, all 13 API routes (3 working, 10 dead), all 14 connected apps with honest repository wiring, and the other wired resources: RPC endpoints, Cloudflare relay and Cloud Brain, ntfy, the read-only 1inch client, Jupiter and Solana RPC, Chainlink feeds, the Honeycomb relay webhook, Honeycomb mindstate MCP and GitHub Actions. No key value, token or account handle is written.
+- **Guard and proof.** The existing test in `tests/agents-md-numbers.test.ts` now checks every integration registry row for a real owner path, a real doc link and a real `npm run` gate, requires every new feature row, and checks the AI register against `MODEL_PROVIDER_ORDER`, `MODEL_PROVIDERS` and `API_ROUTES` plus the full list of connected apps, account skills and agent tools. No test count changed (one test in one file). Red then green proofs are in [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) row 314 and [docs/KNOWN-ERRORS.md](KNOWN-ERRORS.md) KE-314: missing OpenRouter row exit 1 at 23:19:22 PST, missing owner path exit 1 at 23:19:23 PST, restored sha256 `3953089d…ceec4`, green exit 0 at 23:19:24 PST.
+- **Checks and limits.** Focused guard test exit 0 and `tsc --noEmit -p tsconfig.tests.json` exit 0. `npm run verify` exited 0 at 2026-12-24 23:39:06 PST (start 23:24:32 PST): unit 2,810 pass, 0 fail, 0 cancelled, 0 skipped in 251 files; brain 142 pass; relay 15 pass; contracts 127 passed, 34 skipped; `check:stats` 5 rules, 0 failed; `check:vocabulary` 468 terms, 1,615 files, 0 orphans; `check:known-errors` 314 rows, 0 orphans; `check:docs` 114 documents. This change is documentation and one guard test only: no money path, contract, key, deploy, transaction or external app action changed; live connected-app status was not tested.
+
 ## 2026-12-24 - Contract completeness for every chain (m352, spec version 38)
 
 spec-version: 38

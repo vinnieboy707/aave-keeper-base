@@ -8,15 +8,17 @@
  * margin, with the latest measured gas read and the dollar floor it produces.
  */
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { formatEther } from 'viem';
+import { API_ROUTES } from '../src/api-routes.js';
 import { BASE_CHAIN_ID, ETHEREUM_CHAIN_ID, chainEntry } from '../src/chains.js';
 import { BASE_BLOCK_MS } from '../src/competition.js';
 import { DEFAULT_PROFIT_FLOOR_BPS, DEFAULT_RPC_URL, LIVE_FLASH_LIQUIDATOR, resolveRpcEndpoints } from '../src/config.js';
 import { LANDING_BLOCK_LIMIT } from '../src/landing.js';
+import { MODEL_PROVIDERS, MODEL_PROVIDER_ORDER } from '../src/model-fallback.js';
 import {
   COLD_OWNER,
   MIN_PROFIT_BPS_CONTRACT,
@@ -257,4 +259,101 @@ test('root AGENTS.md hard numbers match the code and the latest measured gas rea
   const measuredFloor = Math.round((measuredCost + 0.01) * 1e6) / 1e6;
   assert.equal(Number(floorLine[2]), measuredFloor);
   assert.match(latest, /m321 removed that extra floor/);
+
+  // m356: the root integration registry and the AI feature and resource register
+  // must name only real owner files, real docs and real gates, and must carry
+  // every model provider, API route, connected app, account skill and agent
+  // feature the strongest available agent uses.
+  const registryStart = agents.indexOf('## Integration registry');
+  const aiStart = agents.indexOf('## AI feature and resource register');
+  const floorStart = agents.indexOf('## Floor and fee source register');
+  assert.ok(registryStart >= 0 && aiStart > registryStart && floorStart > aiStart, 'AGENTS.md must carry the integration registry, the AI feature and resource register, then the floor register');
+  const registry = agents.slice(registryStart, aiStart);
+  const aiSection = agents.slice(aiStart, floorStart);
+  const pkg = JSON.parse(read('package.json')) as { scripts: Record<string, string> };
+  const registryRows = registry
+    .split('\n')
+    .filter((line) => line.startsWith('| ') && !line.startsWith('| ---') && !line.startsWith('| Feature |'));
+  assert.ok(registryRows.length >= 70, `the integration registry must hold every feature row, found ${registryRows.length}`);
+  for (const row of registryRows) {
+    const cells = row.split('|').slice(1, -1).map((cell) => cell.trim());
+    assert.equal(cells.length, 4, `integration registry row must have four cells: ${row.slice(0, 80)}`);
+    assert.ok((cells[1] ?? '').length > 0 && (cells[2] ?? '').length > 0 && (cells[3] ?? '').length > 0, `integration registry row has an empty owner, gate or doc cell: ${row.slice(0, 80)}`);
+    for (const match of row.matchAll(/`([^`\s]+)`/g)) {
+      const token = match[1] ?? '';
+      if (token.startsWith('npm run ') || token.includes('*') || token.includes(':')) continue;
+      if (/^(src|scripts|tests|docs|contracts|config|data|cloud-brain|solana|deploy|handoff|db|spec|rules|\.agents|\.claude|\.githooks)\//.test(token)) {
+        assert.ok(existsSync(join(ROOT, token)), `integration registry names a missing path: ${token}`);
+      }
+    }
+    for (const match of row.matchAll(/\]\(([^)#\s]+)(?:#[^)]*)?\)/g)) {
+      const target = match[1] ?? '';
+      if (!target.startsWith('http')) assert.ok(existsSync(join(ROOT, target)), `integration registry links a missing doc: ${target}`);
+    }
+    for (const match of row.matchAll(/npm run ([\w:-]+)/g)) {
+      const script = match[1] ?? '';
+      assert.ok(script in pkg.scripts, `integration registry names a missing npm script: ${script}`);
+    }
+  }
+  for (const feature of [
+    'Universal contract and per-chain settings',
+    'Universal contract completeness',
+    'Arbitrum completeness and Base deploy guard',
+    'Solana read-only scan and prepare-only liquidation interfaces',
+    'Shared agent handoff',
+    'Freebuff CLI project config and Cloud Brain MCP',
+    'Cloud Brain Worker',
+    'Free model fallback router',
+    'One API route layer',
+    'Keyless money capabilities',
+    'Close-approach health ladder',
+    'Resumable full-history Aave Borrow scan',
+    'Active-listening gate',
+    'Stats gate',
+    'Contract connections and proof register',
+    'Strict standard end to end',
+    'Vocabulary canon',
+    'Banking dashboard and read-only overview API',
+    'Mainnet Flashbots Protect write path',
+    'Host and API latency sweep',
+    'Venue and flash-lender matrix',
+    'Arbitrage definition and optimal-size argmax',
+    'Fatal handler, real-client test seam and reviewed degradations',
+  ]) {
+    assert.ok(registry.includes(feature), `the integration registry is missing the feature: ${feature}`);
+  }
+  for (const [index, id] of MODEL_PROVIDER_ORDER.entries()) {
+    const provider = MODEL_PROVIDERS.find((entry) => entry.id === id);
+    assert.ok(provider !== undefined, `model provider order names an unknown id: ${id}`);
+    assert.ok(aiSection.includes(`| ${index + 1} | ${provider.label} | \`${provider.id}\` |`), `the AI register is missing model provider row: ${provider.label}`);
+    for (const envName of provider.keyEnvNames) {
+      assert.ok(aiSection.includes(`\`${envName}\``), `the AI register is missing model provider env name: ${envName}`);
+    }
+  }
+  for (const route of API_ROUTES) {
+    assert.ok(aiSection.includes(`| ${route.label} | \`${route.id}\` |`), `the AI register is missing API route row: ${route.label}`);
+  }
+  for (const app of ['Alchemy', 'Anthropic Administrator', 'Etherscan', 'Gemini', 'GitHub', 'GitLab', 'Gmail', 'Google Analytics', 'Google Calendar', 'Google Docs', 'Google Drive', 'Google Super', 'Supabase', 'Uniswap API']) {
+    assert.ok(aiSection.includes(`| ${app} |`), `the AI register is missing connected app: ${app}`);
+  }
+  for (const skill of [
+    'real-money-guardrails', 'money-safe-coding', 'honeycomb-ops', 'keeper-health-and-repair', 'measured-edge',
+    'profit-and-positions', 'accuracy-and-persistence', 'doc-to-policy', 'chain-onboarding', 'schema-invariants',
+    'rpc-key-hygiene', 'stats-gate', 'prove-the-check', 'system-map-drift', 'one-tree-merge', 'skill-creator',
+    'agent-browser', 'mcp-builder', 'brainstorming', 'frontend-design', 'improve-codebase-architecture',
+    'find-skills', 'codebase-design', 'azure-diagnostics', 'multi-stage-dockerfile', 'azure-kubernetes',
+    'python-performance-optimization', 'api-design-principles', 'azure-ai', 'accessibility',
+    'nodejs-backend-patterns', 'systematic-debugging', 'tailwind-design-system', 'workers-best-practices',
+  ]) {
+    assert.ok(aiSection.includes(`\`${skill}\``), `the AI register is missing account skill: ${skill}`);
+  }
+  for (const tool of [
+    'cloud_sandbox_create', 'run_terminal_command', 'terminal', 'code_search', 'glob', 'read_files',
+    'write_file', 'str_replace', 'freebuff-projects-subagent', 'researcher-web', 'freebuff-auditor',
+    'web_search', 'read_url', 'preview_playwright', 'preview_upload_file', 'preview_download_file',
+    'cloud_show_dev_server', 'search_history', 'load_tools', 'generate_image', 'artifacts', 'sound',
+    'sites', 'templates', 'inline_visuals', 'preview', 'computer',
+  ]) {
+    assert.ok(aiSection.includes(`\`${tool}\``), `the AI register is missing agent feature: ${tool}`);
+  }
 });

@@ -1,6 +1,6 @@
 # Test red proofs
 
-313 guard proofs, recorded on 17, 18, 19, 20, 21, 22, 23 and 24 December 2026. For each guard, break the
+314 guard proofs, recorded on 17, 18, 19, 20, 21, 22, 23 and 24 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -320,3 +320,4 @@ test green again. The tree is clean after each restore.
 | m352 Solana same-transaction repayment proof (`src/solana-liquidation.ts`, `tests/solana-liquidation.test.ts`, 24 December 2026) | Flipped `if (!input.sameTransaction)` to `if (input.sameTransaction)` | node test exit 1 at 20:01:12 PST: `ℹ fail 3`, `different_transaction` assertion failed | Restored file; node test exit 0 at 20:01:12 PST (6 passed, 0 failed); mapping test added after, rerun 7 passed at 20:12 PST |
 | m352 Arbitrum five-provider config (`config/chains/arbitrum.json`, `tests/arbitrum-completeness.test.ts`, 24 December 2026) | Removed provider 13 from `configureUniversal.providers` | node test exit 1 at 20:01:18 PST: `ℹ pass 1`, `ℹ fail 2` | Restored JSON; node test exit 0 at 20:01:19 PST (3 passed, 0 failed) |
 | m352 universal deployer artifact guard (`scripts/deploy-universal.ts`, `tests/deploy-universal.test.ts`, 24 December 2026) | Removed `'liquidateBatch',` from `REQUIRED_FUNCTIONS` | node test exit 1 at 21:11:07 PST: `missing liquidateBatch must refuse` | Restored file byte-identical (sha256 `7f627910894829932eaa277019ec01dc22f5e08ed93182cf733511f49df80ef1`); exit 0 at 21:11:09 PST (1 passed, 0 failed) |
+| m356 root AI feature and resource register (`AGENTS.md`, `tests/agents-md-numbers.test.ts`, 24 December 2026) | Red 1: removed the OpenRouter row from the model provider table. Red 2: changed `src/fatal.ts` to the missing path `src/no-such-fatal.ts` in a registry row | Red 1 `node --import tsx --test tests/agents-md-numbers.test.ts` exit 1 at 23:19:22 PST: `AssertionError [ERR_ASSERTION]: the AI register is missing model provider row: OpenRouter`. Red 2 same command exit 1 at 23:19:23 PST: `AssertionError [ERR_ASSERTION]: integration registry names a missing path: src/no-such-fatal.ts` | Restored `AGENTS.md` byte-identical after each break (sha256 `3953089dcff71e721ce88bc27dc7a00153b31726052127711a49707bc89ceec4`); same command exit 0 at 23:19:24 PST (1 passed, 0 failed) |

@@ -3744,6 +3744,23 @@
       "proof": "m352 complete for all no-key work: batch, retry, treasury, WETH bribe, safe receive and deployer guard in source; Arbitrum config and same-tx test; Solana config, interface skeleton, build steps and same-tx proof; red/green rows 307-313; no deploy, no send, no key printed, minProfitBps untouched."
     },
     {
+      "id": "m356-integrate-every-ai-feature-and-resource-int",
+      "title": "m356: integrate every AI feature and resource into the root curriculum",
+      "state": "done",
+      "opened": "2026-12-25T07:15:23Z",
+      "next": "Chenzo reviews the root AI feature and resource register; no code action remains.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-25T07:39:51Z",
+          "note": "freebuff: Added the full Integration registry rows after m286 and the root AI feature and resource register to AGENTS.md; extended the existing root guard to check owner paths, docs, gates, all 5 model providers, 13 API routes, 14 connected apps, 34 account skills and agent features; updated proof row 314, KE-314, INDEX and CHANGELOG."
+        }
+      ],
+      "closed": "2026-12-25T07:39:51Z",
+      "proof": "root AI feature and resource register and guard committed; verify exit 0 at 2026-12-24 23:39:06 PST"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

@@ -2,7 +2,7 @@
 
 One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md): the fault, the fix commit when the proof records one (otherwise "not recorded in TEST-RED-PROOFS row N"), the guarding test as "file :: test name", and the proof row it comes from. The ledger is checked by `npm run check:known-errors`: a row whose test does not exist in the repo is an orphan and fails, and a new fault row in TEST-RED-PROOFS.md with no ledger row fails. To add a fault, add its proof row and its ledger row together.
 
-313 rows, each naming an existing test.
+314 rows, each naming an existing test.
 
 | ID | Fault | Fix commit | Guarding test | Source |
 | --- | --- | --- | --- | --- |
@@ -319,3 +319,4 @@ One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PR
 | KE-311 | m352 Solana same-transaction repayment plan accepted a different transaction | not recorded in TEST-RED-PROOFS row 311 | `tests/solana-liquidation.test.ts :: orders flashBorrow, liquidate and flashRepay in one transaction and covers principal plus fee` | TEST-RED-PROOFS row 311 |
 | KE-312 | m352 Arbitrum enabled provider set lost provider 13 | not recorded in TEST-RED-PROOFS row 312 | `tests/arbitrum-completeness.test.ts :: keeps the five read providers and marks the two candidate fields for Chenzo` | TEST-RED-PROOFS row 312 |
 | KE-313 | m352 universal deployer artifact guard did not require the new completeness functions | not recorded in TEST-RED-PROOFS row 313 | `tests/deploy-universal.test.ts :: refuses an artifact with a missing function the plan names` | TEST-RED-PROOFS row 313 |
+| KE-314 | m356 root AI feature and resource register: a missing provider row or owner path in AGENTS.md passed the guard | not recorded in TEST-RED-PROOFS row 314 | `tests/agents-md-numbers.test.ts :: root AGENTS.md hard numbers match the code and the latest measured gas read` | TEST-RED-PROOFS row 314 |
