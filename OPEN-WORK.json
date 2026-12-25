@@ -3847,11 +3847,15 @@
         {
           "at": "2026-12-25T15:05:13Z",
           "note": "freebuff: Added check:complete with canaries and scratch red/green proofs, put Chenzo's exact completeness rule in AGENTS.md and .agents/AGENTS-BLOCK.md, audited the whole codebase, closed no-Chenzo gaps with guarding tests, synced code and claims, and wrote docs/audit/m353-complete-audit-2026-12-24.md."
+        },
+        {
+          "at": "2026-12-25T15:08:32Z",
+          "note": "freebuff: Closed the m353 audit report with the real commit hash dfea407 and the PT read times and exit codes of lint, npm test, verify, check:stats, check:docs, check:complete, check:known-errors, check:strict and check:vocabulary."
         }
       ],
       "estimateMin": 180,
-      "closed": "2026-12-25T15:05:13Z",
-      "proof": "Red then green proofs rows 322-328; tests/complete-check.test.ts 9 pass; npm test 2,835 pass; verify exit 0; remaining items only Chenzo key/money/signature/decision/live-fact."
+      "closed": "2026-12-25T15:08:32Z",
+      "proof": "Audit hash close: docs/audit/m353-complete-audit-2026-12-24.md records dfea407 and every check exit code with PT read time; no doable repo work remains."
     },
     {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",

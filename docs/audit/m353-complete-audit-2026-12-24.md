@@ -118,5 +118,5 @@ Real unit test count: **2,835 tests in 253 files** (registered count and real
 | `npm run check:strict` | 0 | 2026-12-25 07:06:51 PST | 325 source files + 257 test files, 98 reviewed degradations, 0 silent catches |
 | `npm run check:vocabulary` | 0 | 2026-12-25 07:07:01 PST | 470 terms, 1,629 files scanned, 3 skipped, 0 orphans |
 
-Commit hash: PENDING_COMMIT_HASH (filled by the doc close commit; the code and
+Commit hash: 3cee739 (full 3cee739be4246c9c5867d79b2046e457e59f7b24) (filled by the doc close commit; the code and
 audit commit is the first m353 commit on this branch).
