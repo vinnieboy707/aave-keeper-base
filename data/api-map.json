@@ -50975,7 +50975,7 @@
     },
     {
       "path": "scripts/solana-scan.ts",
-      "sha256": "b8376cb0a5fb1b11120320ee1e07f9137cab163c362e402ade3cc734a4fabd47",
+      "sha256": "81a4e2a091d6a23826d2d339f04eaad63c4dd0de1da352355f70e360aff3a21d",
       "lines": 138,
       "imports": [
         {

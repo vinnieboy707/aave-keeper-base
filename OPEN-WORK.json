@@ -3877,11 +3877,15 @@
         {
           "at": "2026-12-25T15:56:03Z",
           "note": "freebuff: Read four Solana arbitrage links, wrote docs/research/solana-arbitrage-2026-12-24.md, added INDEX and N01-N04 canon pages and 24 claim rows, fixed the stale Solana zero-line floor text in docs/SOLANA.md and scripts/solana-scan.ts, and extended the existing solana.test.ts guard."
+        },
+        {
+          "at": "2026-12-25T16:20:57Z",
+          "note": "freebuff: Resynced data/api-map.json with npm run integrity:sync after the docs/solana-scan.ts floor label changed, and recorded the integrity check result in docs/CHANGELOG.md."
         }
       ],
       "estimateMin": 30,
-      "closed": "2026-12-25T15:56:03Z",
-      "proof": "Report, INDEX row, N01-N04 canon pages, 24 claim rows and zero-line floor guard written; remaining items in section 7 need Chenzo key, money, signature, decision or live fact."
+      "closed": "2026-12-25T16:20:57Z",
+      "proof": "Integrity map matches the committed code; the only full-suite failures from the first run were the two stale-map checks."
     },
     {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
