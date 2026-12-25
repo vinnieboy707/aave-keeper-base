@@ -128,8 +128,8 @@ async function startFork(block: bigint): Promise<void> {
     try {
       const id = await anvil<string>('eth_chainId', []);
       if (Number(BigInt(id)) === 1) return;
-    // strict: a failed anvil readiness probe is retried until the 60 s deadline, then fail() reports the timeout
-    } catch {
+  } catch {
+      // strict: a failed anvil readiness probe is retried until the 60 s deadline, then the timeout refusal reports it
     }
     await new Promise((done) => setTimeout(done, 1000));
   }

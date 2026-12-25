@@ -12320,7 +12320,7 @@
     },
     {
       "path": "src/fatal.ts",
-      "sha256": "3525aee9eb4a84b92b430bf9b855a795d597c442ae63d47851cde54f23253e52",
+      "sha256": "d89453fe5c8bd2f42805e565445d80d61b1629c0dd7337273cc09e58ce4d5e18",
       "lines": 148,
       "imports": [
         {
@@ -28792,7 +28792,7 @@
     },
     {
       "path": "src/price-usd.ts",
-      "sha256": "dd3aff37bb45b576c31132c5d0b4373c4b78bb3d4bb31facab159705025ba953",
+      "sha256": "a424f51812961be178ca086d4367afe098a256a209dad02ca4195d7737c2caa7",
       "lines": 354,
       "imports": [
         {
@@ -39288,7 +39288,7 @@
     },
     {
       "path": "src/vocabulary-canon.ts",
-      "sha256": "e08340b32cf4fd76038db90cdd588e2e5441c3e0003ecc6dd279a5be111e894f",
+      "sha256": "f0cd13a7fb69b924f799234728febfa30c379d01aacce0a2ebd9c186860d0cc6",
       "lines": 766,
       "imports": [
         {
@@ -43203,7 +43203,7 @@
     },
     {
       "path": "scripts/fork-mainnet.ts",
-      "sha256": "a872aead37dd8618304beb0bf0a00bb7395ef5b81cacc3b3d778b413eb717f69",
+      "sha256": "b72159e15cefd3f431e4cbf3b0cab5b09422b42ad2b5462d5398843afbb40eea",
       "lines": 550,
       "imports": [
         {

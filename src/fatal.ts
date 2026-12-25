@@ -82,20 +82,20 @@ export async function handleFatal(
         ? `recoverable WebSocket race ignored (${message}); the HTTP fallback carries the keeper`
         : message,
     );
-  // strict: the process is already dying; a logger failure has nowhere else to go
   } catch {
+    // strict: the process is already dying; a logger failure has nowhere else to go
   }
   try {
     sink.audit({ event: socketRace ? 'socket-race' : 'fatal', kind, error: message });
-  // strict: the process is already dying; the halt and alert below still report the crash
   } catch {
+    // strict: the process is already dying; the halt and alert below still report the crash
   }
   if (socketRace) return;
   if (options.halt !== false) {
     try {
       sink.halt(message);
-    // strict: the process is already dying; the alert below still reports the crash
     } catch {
+      // strict: the process is already dying; the alert below still reports the crash
     }
   }
   try {
@@ -103,8 +103,8 @@ export async function handleFatal(
       sink.alert({ level: 'error', message: `keeper crashed: ${message}`, meta: { kind } }),
       options.timeoutMs ?? DEFAULT_ALERT_TIMEOUT_MS,
     );
-  // strict: the process is already dying; the audit row and exit code still stand
   } catch {
+    // strict: the process is already dying; the audit row and exit code still stand
   }
 
   sink.exit(1);
@@ -129,8 +129,8 @@ export function installFatalHandlers(sink: FatalSink, emitter: FatalEmitter = pr
     if (handling) {
       try {
         sink.log(`${kind} while already handling a fatal error: ${describeFatal(err)}`);
-      // strict: nothing left to report with; the exit below is the report
-      } catch {
+  } catch {
+        // strict: nothing left to report with; the exit below is the report
       }
       sink.exit(1);
       return;

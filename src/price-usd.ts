@@ -207,8 +207,8 @@ export function createEthUsdPrice(config: PriceUsdConfig, deps: PriceUsdDeps = {
       let body = '';
       try {
         body = scrub(await response.text());
-      // strict: the error body is diagnostic only; the HTTP status refusal below is the recorded failure
-      } catch {
+  } catch {
+        // strict: the error body is diagnostic only; the HTTP status refusal below is the recorded failure
       }
       return {
         ok: false,

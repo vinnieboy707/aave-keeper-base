@@ -267,8 +267,8 @@ export function listRepoPaths(root: string): string[] {
         .split('\0')
         .filter((path) => path !== '')
         .sort();
+  } catch {
       // strict: git ls-files failed (a copy or a damaged index); fall through to the filesystem walk
-    } catch {
     }
   }
   const paths: string[] = [];
@@ -435,8 +435,8 @@ export function extractUsedVocabulary(root: string, files: readonly { path: stri
           if (typeof term === 'string' && term !== '') inventoryRows.push({ index, term });
         });
       }
+  } catch {
       // strict: malformed inventory JSON leaves inventoryRows empty; the canon check reports that as a problem
-    } catch {
     }
   }
 
@@ -535,8 +535,8 @@ export function extractUsedVocabulary(root: string, files: readonly { path: stri
       for (const name of Object.keys(scripts)) {
         if (/^check:[a-z0-9-]+$/.test(name)) terms.push({ term: name, category: 'gate-code', where: 'package.json scripts' });
       }
+  } catch {
       // strict: malformed package.json leaves the gate-code list empty; the canon check reports the missing gate codes
-    } catch {
     }
   }
 
