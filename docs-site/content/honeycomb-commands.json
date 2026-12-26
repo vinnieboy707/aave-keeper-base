@@ -1,0 +1,378 @@
+{
+  "source": "vinnieboy707/honeycomb at commit 03765d7 and vinnieboy707/honeycomb-mcp-server at commit ef84796",
+  "readAtPt": "2026-12-25 22:06 PST",
+  "rows": [
+    {
+      "command": "python3 scripts/accuracy.py",
+      "description": "accuracy.py \u2014 R8 accuracy and persistence, in one place.",
+      "script": "scripts/accuracy.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/archive_done.py",
+      "description": "Close the finished queue rows and keep their record, compressed.",
+      "script": "scripts/archive_done.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/build_candles.py",
+      "description": "THE CANDLE BUILDER \u2014 one bounded pass, resumable, and forward from now on.",
+      "script": "scripts/build_candles.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/check_actions.py",
+      "description": "Did the workflow actually run? A green tick on a page is not a run.",
+      "script": "scripts/check_actions.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/check_agent_rules.py",
+      "description": "check-agent-rules.py \u2014 fails when the agent rules and the tree disagree.",
+      "script": "scripts/check_agent_rules.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/check_checkpoints.py",
+      "description": "Run one checkpoint per cell. A cell with no working checkpoint does not vote.",
+      "script": "scripts/check_checkpoints.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/check_governance.py",
+      "description": "Enforce the words, the sessions and the component matrix. Standard library only.",
+      "script": "scripts/check_governance.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/check_queue.py",
+      "description": "Check docs/QUEUE.md against its own rules. Standard library only.",
+      "script": "scripts/check_queue.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/check_rules.py",
+      "description": "Every rule names the test that holds it. No rule is allowed to be untested.",
+      "script": "scripts/check_rules.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/check_solana_archive.py",
+      "description": "THE SOURCING CHECK \u2014 every Solana claim traces back to a URL and a fetch date.",
+      "script": "scripts/check_solana_archive.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/dispatch_trade.py",
+      "description": "THE DISPATCH \u2014 the first gap in the chain, closed in code.",
+      "script": "scripts/dispatch_trade.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/fee_consistency.py",
+      "description": "THE FEE CONSISTENCY CHECK \u2014 does the money record agree with itself?",
+      "script": "scripts/fee_consistency.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/fetch_repo_files.py",
+      "description": "THE CHECKOUT \u2014 download a path, prove its bytes, then place it.",
+      "script": "scripts/fetch_repo_files.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/gate_sheet.py",
+      "description": "THE GATE SHEET \u2014 the only source of the gate codes, names and rules.",
+      "script": "scripts/gate_sheet.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/github_check.py",
+      "description": "CELL GITHUB \u2014 a push is proved, not claimed.",
+      "script": "scripts/github_check.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/load_config.py",
+      "description": "CELL GITHUB \u2014 load the queue and the cells into the database.",
+      "script": "scripts/load_config.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/merge_gate.py",
+      "description": "THE MERGE GATE \u2014 only code that passes everything, and merges cleanly.",
+      "script": "scripts/merge_gate.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/mutation_proof.py",
+      "description": "THE DRIFT PROOF \u2014 every enforcement test must fail when its value drifts.",
+      "script": "scripts/mutation_proof.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/normalize_data.py",
+      "description": "Normalise the data files: plain words only, short lines.",
+      "script": "scripts/normalize_data.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/price_bound.py",
+      "description": "PRICE-BOUND \u2014 turn a price sample into a recommended divergence bound.",
+      "script": "scripts/price_bound.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/price_sample.py",
+      "description": "PRICE-SAMPLE \u2014 read the keeper's route tokens from all price sources and write them down.",
+      "script": "scripts/price_sample.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/push_tree.py",
+      "description": "One probe for every connection, before a single push.",
+      "script": "scripts/push_tree.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/readiness.py",
+      "description": "THE READINESS GATE \u2014 one command, and a row for every promise.",
+      "script": "scripts/readiness.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/render_docs.py",
+      "description": "CELL GITHUB \u2014 the documents are build products now.",
+      "script": "scripts/render_docs.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/rotate_report.py",
+      "description": "THE ROTATION REPORT \u2014 one position, real prices, every line sourced.",
+      "script": "scripts/rotate_report.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/run_chaos_suite.py",
+      "description": "Run the whole chaos suite for real and print one summary table.",
+      "script": "scripts/run_chaos_suite.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/scan_secrets.py",
+      "description": "No secret value in the tree. Exit 1 when one is found.",
+      "script": "scripts/scan_secrets.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/snapshot_positions.py",
+      "description": "THE HOURLY SNAPSHOT \u2014 one pass, every open position, one row each.",
+      "script": "scripts/snapshot_positions.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/supabase_audit.py",
+      "description": "CELL SUPABASE \u2014 ask the database what it really has, and write it down.",
+      "script": "scripts/supabase_audit.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/supabase_migrate.py",
+      "description": "CELL SUPABASE \u2014 the migration record. Which files has this database got?",
+      "script": "scripts/supabase_migrate.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/system_map.py",
+      "description": "THE SYSTEM MAP SERVER \u2014 the page, and the four live reads behind it.",
+      "script": "scripts/system_map.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 -m honeycomb.loop",
+      "description": "Run one pass of the honeycomb loop.py command.",
+      "script": "honeycomb/loop.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python -m honeycomb.maintenance",
+      "description": "Run one pass of the honeycomb maintenance.py command.",
+      "script": "honeycomb/maintenance.py",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/check_agent_rules.py",
+      "description": "Fails when the agent rules and the tree disagree.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/check_governance.py",
+      "description": "Enforce the words, the sessions and the component matrix.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/check_queue.py",
+      "description": "Check docs/QUEUE.md against its own rules.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/check_rule_tests.mjs",
+      "description": "Check that every rule in the rule-test map names a test that exists.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/scan_secrets.py",
+      "description": "Fail when a secret value is found in the tree.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 scripts/gate_sheet.py",
+      "description": "Print the gate codes, names and rules.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb at commit 03765d7"
+    },
+    {
+      "command": "python3 honeycomb_mcp_server.py --hybrid 8080",
+      "description": "Start one process with stdio, HTTP/SSE and the /ui terminal on port 8080.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb-mcp-server at commit ef84796"
+    },
+    {
+      "command": "python3 honeycomb_mcp_server.py --stdio",
+      "description": "Serve MCP JSON-RPC on stdin/stdout for a local agent client.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb-mcp-server at commit ef84796"
+    },
+    {
+      "command": "python3 honeycomb_mcp_server.py --hybrid 8080 --host 127.0.0.1",
+      "description": "Bind the server to this machine only.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb-mcp-server at commit ef84796"
+    },
+    {
+      "command": "python3 honeycomb_mcp_server.py --check-env",
+      "description": "Print the env file path, variable names and mode, never a value; exit 0 only when all four dRPC names are set.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb-mcp-server at commit ef84796"
+    },
+    {
+      "command": "python3 honeycomb_mcp_server.py --write-env-file ~/.config/honeycomb/honeycomb.env",
+      "description": "Create the env file template, names only.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb-mcp-server at commit ef84796"
+    },
+    {
+      "command": "python3 -m honeycomb.envfile",
+      "description": "Inspect the env file, names only.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb-mcp-server at commit ef84796"
+    },
+    {
+      "command": "python3 -m honeycomb.envfile --create",
+      "description": "Create the env file template, names only.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb-mcp-server at commit ef84796"
+    },
+    {
+      "command": "python3 pickle_rick_terminal.py",
+      "description": "Open the terminal client against the running server.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb-mcp-server at commit ef84796"
+    },
+    {
+      "command": "python3 pickle_rick_terminal.py audit",
+      "description": "Run one one-shot terminal command.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb-mcp-server at commit ef84796"
+    },
+    {
+      "command": "python3 -m unittest discover -s tests -v",
+      "description": "Run the MCP server test suite.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb-mcp-server at commit ef84796"
+    },
+    {
+      "command": "python3 scripts/run_chaos_suite.py",
+      "description": "Run the chaos suite: lock storm, port collision and rate-limit flood.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb-mcp-server at commit ef84796"
+    },
+    {
+      "command": "python3 scripts/chaos/sqlite_lock_storm.py",
+      "description": "Chaos case: concurrent SQLite writes.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb-mcp-server at commit ef84796"
+    },
+    {
+      "command": "python3 scripts/chaos/port_collision.py",
+      "description": "Chaos case: an occupied port moves the server to 8081.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb-mcp-server at commit ef84796"
+    },
+    {
+      "command": "python3 scripts/chaos/rate_limit_flood.py",
+      "description": "Chaos case: a request flood gets 429 with Retry-After.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb-mcp-server at commit ef84796"
+    },
+    {
+      "command": "python3 scripts/troubleshooting/check_environment.py",
+      "description": "Check python, SQLite WAL, writable dirs, ports, git and systemd.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb-mcp-server at commit ef84796"
+    },
+    {
+      "command": "python3 scripts/troubleshooting/repair_vault.py",
+      "description": "Check, checkpoint and vacuum the SQLite vault; never deletes rows.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb-mcp-server at commit ef84796"
+    },
+    {
+      "command": "python3 scripts/troubleshooting/free_port.py 8080",
+      "description": "Find the listener on port 8080; --kill sends SIGTERM.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb-mcp-server at commit ef84796"
+    },
+    {
+      "command": "python3 scripts/troubleshooting/verify_manifest_packages.py",
+      "description": "Check each npx row in the 37-row manifest resolves.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb-mcp-server at commit ef84796"
+    },
+    {
+      "command": "python3 scripts/troubleshooting/check_drpc_tokens.py",
+      "description": "Print which of the four dRPC credential names are set, never a value.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb-mcp-server at commit ef84796"
+    },
+    {
+      "command": "./deploy_production.sh",
+      "description": "Build the container, start it, wait for health and print the URL.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb-mcp-server at commit ef84796"
+    },
+    {
+      "command": "./deploy_production.sh --logs",
+      "description": "Show container logs.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb-mcp-server at commit ef84796"
+    },
+    {
+      "command": "./deploy_production.sh --down",
+      "description": "Stop the container stack.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb-mcp-server at commit ef84796"
+    },
+    {
+      "command": "bash install.sh --check",
+      "description": "Print the install plan, changing nothing.",
+      "script": "",
+      "repo": "vinnieboy707/honeycomb-mcp-server at commit ef84796"
+    }
+  ]
+}

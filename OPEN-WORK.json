@@ -3922,6 +3922,23 @@
       "proof": "matrix OK: 18 provider rows, 5 chain rows, 4 chains covered, 23 PASS, 0 failed read; six new guards proved red exit 1 then green exit 0 with restored SHA-256"
     },
     {
+      "id": "m362-one-docs-site-end-to-end-for-aave-keeper-ba",
+      "title": "m362: one docs site end to end for aave-keeper-base, Chronos-Console and Honeycomb",
+      "state": "done",
+      "opened": "2026-12-26T06:08:48Z",
+      "next": "none. Remaining items need Chenzo's decision or live facts outside reach: a public host to publish the site, live re-reads of Chronos-Console and Honeycomb facts, and the unproven product facts marked on the site's Limits and open items pages.",
+      "route": "built and checked; awaiting push",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-26T06:28:03Z",
+          "note": "freebuff: Built one static docs site for aave-keeper-base, Chronos-Console and Honeycomb (50 pages, 12 section landings, 1 template, 370 commands), its check script wired into verify, a 3-test guard, red/green proofs, and synced docs and stats."
+        }
+      ],
+      "closed": "2026-12-26T06:28:03Z",
+      "proof": "npm run check:site exit 0: 3 products, 50 pages, 12 section landings, 1 template, 370 commands covered, 2267 internal links resolved, 62 source pages read at 2026-12-25 22:06 PST; tests/docs-site.test.ts 3 pass; preview https://pv-cd9fd79c715c-agent37-dc89a03f-f9e6-430d-a0a0-6ffda9811cc0.freebuff.site/ shown in the Browser panel; no contract change, no transaction, no production deploy."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

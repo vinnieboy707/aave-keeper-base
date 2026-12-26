@@ -32,3 +32,6 @@ instruments/.next/
 .agents/skills/
 .claude/skills/
 .mcp.json
+
+.doc-src/
+docs-site/dist/

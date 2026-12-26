@@ -52,6 +52,8 @@ const TOP_LEVEL = new Set([
   // Generated and gitignored: the compiler's output, read by `npm start`.
   'dist',
   'docs',
+  // The one static docs site for aave-keeper-base, Chronos-Console and Honeycomb.
+  'docs-site',
   'foundry.toml',
   // The standalone Next.js + Supabase instruments demo app. It is not part of
   // the keeper's build, so it carries its own package.json and lockfile.

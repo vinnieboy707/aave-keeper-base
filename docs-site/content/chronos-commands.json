@@ -1,0 +1,430 @@
+{
+  "source": "vinnieboy707/chronos-console ingest/chronos-console/docs/COMMANDS.md at commit 9d41edd",
+  "readAtPt": "2026-12-25 22:06 PST",
+  "rows": [
+    {
+      "command": "chronos version",
+      "description": "which build this is (also --version)"
+    },
+    {
+      "command": "chronos",
+      "description": "open the live dashboard"
+    },
+    {
+      "command": "chronos autopilot",
+      "description": "do everything that does not need you, then list what does"
+    },
+    {
+      "command": "chronos setup",
+      "description": "import keys from this phone, paste missing ones, settings, action checklist"
+    },
+    {
+      "command": "chronos env",
+      "description": "every variable grouped by what it buys, what is missing, and the order to set it"
+    },
+    {
+      "command": "chronos guide",
+      "description": "the walkthrough: clickable links, one drafted answer per step, nothing sent for you"
+    },
+    {
+      "command": "chronos migrate",
+      "description": "apply the tracked AI-monitor migration, or print it when no access token is set"
+    },
+    {
+      "command": "chronos status",
+      "description": "write the status report PDF (commit, tests, percentages, remaining work, disclosure)"
+    },
+    {
+      "command": "chronos report",
+      "description": "the report library: brief (daily), weekly, board (CEO pack) and status; due says what is owed, schedule prints the crontab lines"
+    },
+    {
+      "command": "chronos journal",
+      "description": "the receipts: every scan, quoted candidate and trade, hash-chained; verify names the exact line if one was edited (summary default, verify, tail N, --json)"
+    },
+    {
+      "command": "chronos calls",
+      "description": "external calls per provider host in the last hour and the last 24 h, as the engine and the dashboard counted them (RPC posts and calls, Supabase, explorers, AI, mail; hosts only, never a path or a key; --json)"
+    },
+    {
+      "command": "chronos telemetry",
+      "description": "which credential is being spent, how much of its published allowance, and whether the engine is idle, working, failing or back (--follow, --json, --reset)"
+    },
+    {
+      "command": "chronos activate",
+      "description": "the domino ramp: each domino's preflight, its trigger, the remedy for every failure it can meet, and a progress gauge (--keep-going, --dry, --json)"
+    },
+    {
+      "command": "chronos pages",
+      "description": "every page and screen, the ten pages an enterprise owner needs, and the audit prompt that closes the gaps (--json, --prompt, --check)"
+    },
+    {
+      "command": "chronos accuracy",
+      "description": "R8: the retry ladder every fact read follows (attempts, methods, waits, timeouts, budget), read from docs/skills/retry-ladder.json (--json)"
+    },
+    {
+      "command": "chronos liq",
+      "description": "the contested-liquidation policy: every parameter and its bounds, the bid arithmetic (needs --eth-usd) and the measured ceiling (--bid, --json)"
+    },
+    {
+      "command": "chronos loops",
+      "description": "every closed loop in this repository, what is stale, and which modules sit outside any loop (--check, --json)"
+    },
+    {
+      "command": "chronos sources",
+      "description": "the sources ingested here, each claim's anchor and status, and the generated note (--write, --json)"
+    },
+    {
+      "command": "chronos login",
+      "description": "the device-only sign-in policy: who may log in, from which device, and how to enrol it (--steps, --json)"
+    },
+    {
+      "command": "chronos timeline",
+      "description": "the order of a change-set and of a day, each job's next run, and any phase that fires out of order (--check, --json)"
+    },
+    {
+      "command": "chronos inbox",
+      "description": "one notification as an ordered walkthrough with its drafted answers, saved to the clipboard (--from-json, --copy, --json)"
+    },
+    {
+      "command": "chronos sentinel",
+      "description": "the idle review: what happened since the last one, proposed for approval and never applied (--idle, --apply, --json)"
+    },
+    {
+      "command": "chronos monitor",
+      "description": "read the engine's rows into findings; --apply runs only the rows you approved"
+    },
+    {
+      "command": "chronos set KEY",
+      "description": "change one setting or key (checked; secrets are typed hidden)"
+    },
+    {
+      "command": "chronos release-check",
+      "description": "run the release gate (default branch, docs, syntax, settings, contract, server deployed, counterparts, planted bugs, the archive installs, tests)"
+    },
+    {
+      "command": "chronos role R",
+      "description": "this device's role: primary (your laptop: does the heavy work, the only sender) or standby"
+    },
+    {
+      "command": "chronos vault set N",
+      "description": "save resend_api_key or alert_email in your Supabase Vault, typed hidden (for alert emails)"
+    },
+    {
+      "command": "chronos ask \"\u2026\"",
+      "description": "ask the VP's analyst (docs, logs, mind-state, Blockscout, allowlisted web; read-only)"
+    },
+    {
+      "command": "chronos archive",
+      "description": "the VP's documentation archive: search <words> \u00b7 sync (copies your Drive documents, never secrets)"
+    },
+    {
+      "command": "chronos nodes",
+      "description": "every node and websocket: provider, plan limits (from their docs), its turn in the scans (alias: providers)"
+    },
+    {
+      "command": "chronos latency",
+      "description": "round trips from this device to your nodes, Arbitrum's public RPC and its sequencer endpoint, and the sequencer feed's open time and frame gap (read-only: sends nothing; [N] [--feed-sec S] [--no-feed] [--json])"
+    },
+    {
+      "command": "chronos caps",
+      "description": "what the V3 contract supports against what this console can do with it (sources, DEX kinds, legs, encoder, gaps)"
+    },
+    {
+      "command": "chronos encode",
+      "description": "build the V3 execute(...) call for a route and a lender: --route <file> (or -), then --simulate (eth_call, nothing sent) or --send (owner key, typed YES)"
+    },
+    {
+      "command": "chronos markets",
+      "description": "dYdX v4 perpetuals from the public indexer (read-only, no key) \u2014 --limit N, --symbol BTC-USD"
+    },
+    {
+      "command": "chronos basis",
+      "description": "dYdX v4 perp against Arbitrum spot: basis in bps, funding per day, open interest, largest dislocation first (read-only, no key; it ranks where to look, it cannot size or send)"
+    },
+    {
+      "command": "chronos sol scan",
+      "description": "watch"
+    },
+    {
+      "command": "chronos chains",
+      "description": "the chains this install knows (Arbitrum One tradeable; Base and OP Mainnet view-only) \u2014 --verify probes each chain live"
+    },
+    {
+      "command": "chronos history",
+      "description": "what old blocks teach: study \\"
+    },
+    {
+      "command": "chronos study --sizes",
+      "description": "offline, from your receipts journal and last scan: netExpected and netRealized by trade size, and a what-if for a ladder and screen ([--ladder 25,50,\u2026] [--screen-sizes 200,500,1000]; default your settings)"
+    },
+    {
+      "command": "chronos center",
+      "description": "the read-only command center on the local address on port 8787 (ten views; --json prints the snapshot, --port changes the port, --host 0.0.0.0 binds every interface for a cloud preview)"
+    },
+    {
+      "command": "chronos deploy",
+      "description": "deploy ChronosFlashArbV3 and set it up: V3 and V4 legs, Morpho and the Uniswap V4 PoolManager (asks YES before each send; a preflight screen states the contract, its version and hash, its owner and operator, the gas at the current base fee and the refusals (including a .env key as owner without --owner) before it asks; --plan shows costs only; --v1 deploys the old v1 contract, --v2 the v2 one, only if you name them; --owner 0x\u2026 pins the owner account: the key you unlock must be it, and --plan then asks for no key)"
+    },
+    {
+      "command": "chronos payout",
+      "description": "move your contract's confirmed profit: T1 reserve to TAX_RESERVE_VAULT, rest to PAYOUT_WALLET_ADDRESS"
+    },
+    {
+      "command": "chronos research [h]",
+      "description": "what flash-loan arbitrage actually landed on Arbitrum in the last h hours (default 2): contracts, legs, venues, gas, kept"
+    },
+    {
+      "command": "chronos explorers [chain] [--probe]",
+      "description": "read-only: every block explorer per chain (Arbitrum One, Ethereum, Base, OP Mainnet, Solana), which are asked and why not; --probe asks each one for the chain head once and checks two agree"
+    },
+    {
+      "command": "chronos oneinch",
+      "description": "the slow loop, run now: 1inch's routable sources against venues.json (a family we lack is flagged) and its fee-on-transfer tokens (the full list is in data/live/oneinch.json); never called by a scan, a quote or a send"
+    },
+    {
+      "command": "chronos service \u2026",
+      "description": "background engine: install \\"
+    },
+    {
+      "command": "chronos logs [n]",
+      "description": "every log this device writes in one view (engine out/err, crash, errors, notifications, update, key agent, Drive), newest last; exit 1 when a tail holds an error"
+    },
+    {
+      "command": "chronos cloud-pack",
+      "description": "write chronos-settings.env (your settings, no secrets) for the Google Cloud engine"
+    },
+    {
+      "command": "chronos keys",
+      "description": "every wallet address and key in one sitting, in order (websocket derived from your node when it can be)"
+    },
+    {
+      "command": "chronos keys export",
+      "description": "seal every setting and your owner keystore into chronos-keys.enc (passphrase) for another device"
+    },
+    {
+      "command": "chronos keys import",
+      "description": "restore them on a new phone or computer from chronos-keys.enc"
+    },
+    {
+      "command": "chronos keys inject",
+      "description": "save every key already in this shell (Settings \u2192 Secrets) into the .env, tested, values never shown"
+    },
+    {
+      "command": "chronos owner save",
+      "description": "keep your owner private key encrypted here: deploy and payouts then ask only its passphrase"
+    },
+    {
+      "command": "chronos progress",
+      "description": "the road to cash: each milestone, verified from the chain, receipts and your checks"
+    },
+    {
+      "command": "chronos executor",
+      "description": "save the HSM executor your cloud engine offered (address + KMS key name; nothing to copy)"
+    },
+    {
+      "command": "chronos liquidations [days] [--arbitrum",
+      "description": "--base]`"
+    },
+    {
+      "command": "chronos balances",
+      "description": "read-only: ETH and main tokens of your owner, executor, contract (payout, tax vault) on Arbitrum One, Base, Ethereum; marks EIP-7702 smart accounts"
+    },
+    {
+      "command": "chronos upgrade-notes",
+      "description": "read-only: one line for each setting in your .env whose meaning changed since the version you upgraded from (install.sh prints it; nothing is changed)"
+    },
+    {
+      "command": "chronos study --winners",
+      "description": "read-only, through your Etherscan key: the top arbitrage contracts of recent days on Arbitrum, the share of winners our own pools could reach, GO / NO-GO; saved as it goes ([--days 30] [--windows 24] [--window-blocks 240] [--budget 20000] [--resume])"
+    },
+    {
+      "command": "chronos uniswapx",
+      "description": "read-only: are UniswapX orders on Arbitrum One worth filling? open orders (your UNISWAP_API_KEY) priced on our own pools after gas and fees, the reactor's fills and its fillers (your ETHERSCAN_API_KEY), GO / NO-GO; nothing is signed or sent ([--days 7] [--pages 5] [--history-only])"
+    },
+    {
+      "command": "chronos narrate",
+      "description": "the engine explains what it is doing, out loud, live (space pause/resume \u00b7 n next \u00b7 r repeat \u00b7 q quit; your place is kept) \u00b7 --voices \u00b7 --from-start"
+    },
+    {
+      "command": "chronos bundle-functions",
+      "description": "one deployable file per edge function, auth.ts inlined (--out DIR)"
+    },
+    {
+      "command": "chronos update",
+      "description": "get the newest private release for this device, install it, then open the dashboard"
+    },
+    {
+      "command": "chronos build",
+      "description": "pack the release archive from the sealed code (+ POLICIES.md) and prove it installs"
+    },
+    {
+      "command": "chronos rehearse [A [B]]",
+      "description": "install and upgrade the shipped archives the way a device does: unpack, install.sh, doctor, verify; this release passes the whole gate on a fresh install and again after the upgrade, which must keep .env and data/ (no chain, no phone)"
+    },
+    {
+      "command": "chronos publish [F]",
+      "description": "publish a release (newest chronos-console*.tgz in Downloads) to your approved devices; refuses an archive chronos rehearse has not signed off on"
+    },
+    {
+      "command": "chronos device",
+      "description": "this device's approval status and pairing code"
+    },
+    {
+      "command": "chronos scan",
+      "description": "one scan, printed as text (sends nothing)"
+    },
+    {
+      "command": "chronos cadence",
+      "description": "the real gap between scans and, for a long one, the waits and errors logged between them (read-only; alias: gaps)"
+    },
+    {
+      "command": "chronos genie",
+      "description": "the whole brain in one read-only briefing: six sections, the next real commands (--open opens the portal)"
+    },
+    {
+      "command": "chronos genie ask",
+      "description": "chat`"
+    },
+    {
+      "command": "chronos genie hive",
+      "description": "the honeycomb: fifteen cells read from the console's own state, unmeasured counted apart from failing, one ask for you"
+    },
+    {
+      "command": "chronos genie money",
+      "description": "the money policy, every profitability model, and what is untapped right now"
+    },
+    {
+      "command": "chronos genie memory",
+      "description": "what he remembers (push: sync to genie_threads/genie_messages \u00b7 --new: a new thread)"
+    },
+    {
+      "command": "chronos genie recall",
+      "description": "photographic memory: every record this device holds, verbatim with its file and sha256, plus the public indexes it can reach; says what it does not hold (--offline skips them)"
+    },
+    {
+      "command": "chronos genie voice",
+      "description": "the speaker: --sex female\\"
+    },
+    {
+      "command": "chronos genie learn",
+      "description": "index your own files into the archive (secrets skipped, every text scrubbed)"
+    },
+    {
+      "command": "chronos genie email",
+      "description": "the letter: an enterprise-formatted email through your project and Resend (--dry prints it)"
+    },
+    {
+      "command": "chronos genie cells",
+      "description": "the roster: every cell and agent, its purpose, capabilities and its own idle/active/dormant state; Genie alone delegates (assign\\"
+    },
+    {
+      "command": "chronos frontier",
+      "description": "read-only: the pools priced outside Aave's universe, valued from their own contracts (sends nothing)"
+    },
+    {
+      "command": "chronos autoseal",
+      "description": "staggered change-set publisher: seal \u2192 gate (cached) \u2192 commit tracked files (dry run without --commit)"
+    },
+    {
+      "command": "chronos handoff [F]",
+      "description": "file this handoff in your Supabase reports (default HANDOFF.md; refused when it holds a secret)"
+    },
+    {
+      "command": "chronos measure",
+      "description": "timed measurement run with GO / NO-GO (sends nothing)"
+    },
+    {
+      "command": "chronos registry-fix",
+      "description": "(registry_fix.cjs) repair what the audit flags, chain-supplied addresses only, after a backup (--yes writes)"
+    },
+    {
+      "command": "chronos audit",
+      "description": "check src/registry.ts pools on-chain"
+    },
+    {
+      "command": "chronos gas 0xTX\u2026",
+      "description": "measured gas from your real transactions"
+    },
+    {
+      "command": "chronos connections",
+      "description": "probe every connection and integration live (read-only; names only)"
+    },
+    {
+      "command": "chronos watch-allow",
+      "description": "read-only diff: what your contract allows vs what executable venues need (exit 1 while anything is missing; --paper adds the factories the old-block reports cannot name, and a seconds argument re-checks on that pause, 30 s at the least, e.g. --paper 100)"
+    },
+    {
+      "command": "chronos session [close]",
+      "description": "every-session hygiene: seal, docs, env names, tree (close: the session-close checklist); read-only"
+    },
+    {
+      "command": "chronos doctor",
+      "description": "check settings, policies, nodes and services"
+    },
+    {
+      "command": "chronos assist [Q]",
+      "description": "help agent: finds every problem, says what is fixed automatically and what needs you; answers Q (--fix: run the safe fixes, each verified)"
+    },
+    {
+      "command": "chronos test",
+      "description": "run the test suite"
+    },
+    {
+      "command": "chronos strict",
+      "description": "scrutinise every file in strict mode: the directive first, every relative require resolved to one exact file inside the console, no bare catch or error listener, no generated code (--json; exits 1 on any finding)"
+    },
+    {
+      "command": "chronos t0 [--sweep]",
+      "description": "the money tier (every T0 file) file by file: the test that fails when the file is cut, or the named gap and what would close it (--sweep runs every cut)"
+    },
+    {
+      "command": "chronos phone",
+      "description": "keep the engine running on this phone: starts it, restarts it whenever Termux opens, wake lock, boot start, battery setting, checks it reaches your portal"
+    },
+    {
+      "command": "chronos beat",
+      "description": "the newest heartbeat row in your portal, its age in minutes; exits 1 when it is older than --stale-min (default 5 minutes). The engine writes that row on every change of mode, status or pause, and at least once a minute. Needs SUPABASE_URL and SUPABASE_SECRET_KEY (the sb_secret_ key; the legacy SUPABASE_SERVICE_KEY still works)"
+    },
+    {
+      "command": "chronos watch-logs",
+      "description": "one review of the logs and the portal: incidents, heartbeat, stuck queue, error lines, stale narration; \u00a715 says every 30 min (\u2014loop)"
+    },
+    {
+      "command": "chronos mainnet",
+      "description": "every remaining step to trade on Arbitrum One, in order (settings, real checks, contract v2, executor); safe to run again. --yes (or any shell without a terminal) prints the plan: read-only checks run, nothing is asked or sent"
+    },
+    {
+      "command": "chronos verify-real",
+      "description": "run every test stand-in's real counterpart: your RPC, Multicall3, Aave, venues, a real quote, websocket feed, deployed contract, contract v2 against the real protocols (one eth_call), KMS, release service and its database's grants, phone notification, webhook, AI agent. Sends nothing on chain"
+    },
+    {
+      "command": "chronos provenance",
+      "description": "compile the shipped contract artifact from its own source and compare it with the deployment (--onchain reads eth_getCode). Sends nothing"
+    },
+    {
+      "command": "chronos docs",
+      "description": "regenerate the reference sections of the docs from the code (--check: report stale docs)"
+    },
+    {
+      "command": "chronos verify",
+      "description": "check the code against its integrity seal"
+    },
+    {
+      "command": "chronos unlock",
+      "description": "make the code editable (for a deliberate change)"
+    },
+    {
+      "command": "chronos lock",
+      "description": "make the code read-only again (chronos seal also does this)"
+    },
+    {
+      "command": "chronos seal",
+      "description": "record the current code as trusted and lock it again"
+    },
+    {
+      "command": "chronos help",
+      "description": "this text"
+    }
+  ]
+}
