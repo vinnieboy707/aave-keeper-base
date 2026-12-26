@@ -1908,7 +1908,7 @@
       "path": "src/dashboard.ts",
       "tier": 3,
       "kind": "module",
-      "role": "The banking-style dashboard and login pages as pure strings: Home, Activity, Vault and Limits views, search and filters, detail and account sheets, theme, mobile bottom bar, refresh error banner, self-contained HTML, inline CSS and browser JS with escaping, no external resource and no camera/microphone/location API. Tested rather than trusted."
+      "role": "The terminal-style read-only dashboard and login pages as pure strings: Home, Activity, Vault and Limits views, command bar, search and filters, detail and account sheets, dark default and light theme, mobile bottom bar, refresh error banner, self-contained HTML with own Keeper mark, inline CSS and browser JS with escaping, no external resource and no camera/microphone/location API. Tested rather than trusted."
     },
     {
       "path": "src/db.ts",

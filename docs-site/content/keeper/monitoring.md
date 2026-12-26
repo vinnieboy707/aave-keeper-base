@@ -20,7 +20,7 @@ The relay applies a token check, de-duplication and a flood limit. It never sign
 
 `npm run serve` runs a read-only web page over the files the keeper already writes. It has no write route. It requires a token of at least 32 characters per device and binds only to a private address by default. (Source: `docs/SERVER.md`, read 2026-12-25 22:06 PST.)
 
-The page shows profit since consolidation, daily spend room, the vault account, market watch, the head-start measurement, recent activity, the policy limits, and a refresh banner when a read fails. (Source: `docs/SERVER.md`, read 2026-12-25 22:06 PST.)
+The page uses a dark-by-default terminal console layout with our own Keeper mark, a command bar, monospace data and a mobile bottom bar. It shows profit since consolidation, daily spend room, the vault account, market watch, the head-start measurement, recent activity, the policy limits, and a refresh banner when a read fails. (Source: `docs/SERVER.md`, `src/dashboard.ts`, read 2026-12-26.)
 
 ## The roll and reports
 

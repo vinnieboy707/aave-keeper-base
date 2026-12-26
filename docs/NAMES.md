@@ -257,7 +257,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `DASH_PORT` | env | 8787 | `.env.example` | scripts/serve.ts |
 | `DASH_PUBLIC_ORIGIN` | env | (empty; set at runtime) | `.env.example` | scripts/serve.ts |
 | `DASH_TOKEN` | env | (empty; set at runtime) | `.env.example` | src/access.ts, scripts/serve.ts |
-| `dashboard.ts` | module | The banking-style dashboard and login pages as pure strings: Home, Activity, Vault and Limits views, search and filters, detail and account sheets, theme, mobile bottom bar, refresh error banner, self-contained HTML, inline CSS and browser JS with escaping, no external resource and no camera/microphone/location API. Tested rather than trusted. | `src/dashboard.ts` | dashboard.test.ts, m342-banking-ui.test.ts |
+| `dashboard.ts` | module | The terminal-style read-only dashboard and login pages as pure strings: Home, Activity, Vault and Limits views, command bar, search and filters, detail and account sheets, dark default and light theme, mobile bottom bar, refresh error banner, self-contained HTML with own Keeper mark, inline CSS and browser JS with escaping, no external resource and no camera/microphone/location API. Tested rather than trusted. | `src/dashboard.ts` | dashboard.test.ts, m342-banking-ui.test.ts |
 | `DATABASE_SSL` | env | verify | `.env.example` | src/dburl.ts |
 | `DATABASE_STATEMENT_TIMEOUT_MS` | env | 30000 | `.env.example` | src/dburl.ts |
 | `DATABASE_URL` | env | postgresql://postgres.<project-ref>:<password>@<host>:5432/postgres | `.env.example` | src/activation.ts, src/dburl.ts, src/playbooks.ts, scripts/db-migrate.ts, scripts/integrity.ts |

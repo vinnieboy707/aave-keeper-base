@@ -3961,6 +3961,28 @@
       "proof": "Guards red then green with exit codes: tests/scout-targets.test.ts six guards exit 1 then exit 0; green 6 pass in 260 files baseline 2,899 tests; registry loader refuses wrong-chain or copied Aave address, FAILED-READ guesses and unknown chains; Base DP live read at block 75386093 2026-12-25 22:46:33 PST; Arbitrum Borrow logs 5,000 blocks on arb1 at head 536,801,009 22:50:57 PST; Kamino confirmed at slot 486,103,370; marginfi/Save/Arbitrum v4 PoolManager/Balancer API remain FAILED-READ; no key, no transaction, no contract change, no deploy."
     },
     {
+      "id": "terminal-style-dashboard-ui",
+      "title": "Terminal-style dashboard UI",
+      "state": "done",
+      "opened": "2026-12-26T16:18:21Z",
+      "next": "Trading screens need a separate design that covers signing, approvals and money limits. No dashboard work remains.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-26T16:18:29Z",
+          "note": "freebuff: Claimed terminal-style dashboard UI work."
+        },
+        {
+          "at": "2026-12-26T16:31:13Z",
+          "note": "freebuff: Rebuilt the read-only dashboard and login page in a dark-by-default terminal console layout with our own Keeper mark, command bar, sharp panels, light theme and mobile bottom bar; kept all existing ids, endpoints and read-only behavior. Trading screens stay out for a separate safety design."
+        }
+      ],
+      "estimateMin": 45,
+      "closed": "2026-12-26T16:31:13Z",
+      "proof": "tests/dashboard.test.ts 7 pass; typecheck, check:docs, check:stats, check:criticality, check:site and check:strict exit 0. Preview Chromium at 1440x900 and 390x844 checked Home, Activity, Vault, Limits, dark and light themes, no horizontal overflow; read-only, no signing, no send, no chain call, no key read. m342 overview snapshot still fails on absent gitignored state/watch-near/last.json as before."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -5012,29 +5034,6 @@
         "branch": "freebuff/cd9fd79c715c9f699b43b82a",
         "at": "2026-12-25T22:30:34Z",
         "expires": "2026-12-26T02:30:34Z"
-      }
-    },
-    {
-      "id": "terminal-style-dashboard-ui",
-      "title": "Terminal-style dashboard UI",
-      "state": "open",
-      "opened": "2026-12-26T16:18:21Z",
-      "next": "Rebuild the read-only dashboard in a terminal layout with own branding, test and preview it; keep trading screens separate.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-26T16:18:29Z",
-          "note": "freebuff: Claimed terminal-style dashboard UI work."
-        }
-      ],
-      "estimateMin": 45,
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
-        "at": "2026-12-26T16:18:29Z",
-        "expires": "2026-12-26T20:18:29Z"
       }
     }
   ]

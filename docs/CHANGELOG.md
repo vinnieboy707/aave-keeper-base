@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-26 - Terminal-style read-only dashboard (m364, spec version 39)
+
+spec-version: 39
+spec-sha256: 897e35b862e18af58340c61fc93a034a930df56300855de19a74141a4197debc
+
+- **What changed.** Rebuilt the read-only dashboard and login page in `src/dashboard.ts` as a terminal console with our own Keeper mark: dark green-black grid, lime prompt accent, monospace data, sharp panels, sidebar command tabs, command bar, log-style status chips and a mobile bottom bar. Home, Activity, Vault and Limits keep the same ids, read-only endpoints and data behavior. The light theme stays available. Trading screens are not added in this change: they touch signing and money rules and need a separate design.
+- **Checks and limits.** `tests/dashboard.test.ts` pins the dark terminal shell marker. Browser preview checked Home, Activity, Vault, Limits, light/dark theme and 390x844 mobile layout; no horizontal overflow. Read-only only: no signing, no send, no chain call and no key read.
+
 ## 2026-12-25 - Per-chain scout target registry for Ethereum, Base, Arbitrum and Solana (m363, spec version 39)
 
 spec-version: 39

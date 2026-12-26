@@ -10,8 +10,8 @@ measurement.
 
 The page is one self-contained document from `src/dashboard.ts`: no CDN, no
 third-party script, no font fetch, no analytics, no camera or microphone API. It
-is laid out like a modern banking app with a desktop sidebar and a mobile bottom
-bar: **Home** (profit since consolidation, daily spend room, vault account,
+uses a dark-by-default terminal console layout with our own Keeper mark, a
+desktop sidebar, a command bar and a mobile bottom bar: **Home** (profit since consolidation, daily spend room, vault account,
 market watch, head-start measurement and recent activity), **Activity** (merged
 journal and profit trades with kind chips, search and a detail sheet), **Vault**
 (public roles, swap routes and profit ledger) and **Limits** (policy limits read
@@ -19,7 +19,11 @@ from `policy.json`). Light and dark themes, a refresh banner when a read fails,
 auto-refresh every five seconds and an account sheet with sign-out round it out.
 All values come from `/api/overview`, `/api/status` and `/api/journal`; missing
 records show an honest empty state, never a guessed number. `r` refreshes, `/`
-focuses the search and `Esc` closes a sheet. The CSP allows only inline styles
+focuses the search and `Esc` closes a sheet. Activity filters, log rows, account and detail sheets and the light theme are still
+included. Trading screens are not part of this read-only page: they touch signing
+and money rules and need a separate design.
+
+The CSP allows only inline styles
 and script from this origin, and `Permissions-Policy` denies camera,
 microphone, geolocation, USB, Bluetooth and payment outright — the browser
 never even asks.

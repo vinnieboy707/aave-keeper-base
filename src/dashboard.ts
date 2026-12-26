@@ -176,6 +176,179 @@ footer.page-foot{margin-top:22px;color:var(--muted);font-size:11.5px;display:fle
 }
 @media(max-width:600px){.quick{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-strip{grid-template-columns:1fr 1fr}.two-col{grid-template-columns:1fr}.three-col{grid-template-columns:1fr}.toolbar{align-items:stretch}.search{max-width:100%}.sheet{place-items:end;padding:0}.sheet-card{border-radius:22px 22px 0 0;max-height:86vh;width:100%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* Terminal console skin: sharp panels, monospace data and a dark default. */
+:root,[data-theme="dark"]{color-scheme:dark;--bg:#07100d;--surface:#0b1713;--surface2:#10241c;--ink:#e2ede6;--muted:#7b9889;--line:#1d3a2e;--line2:#2a5544;--brand:#07110d;--brand2:#8cf0b6;--on-brand:#dff8e9;--accent:#c9ff5a;--accent-ink:#07100d;--good:#67e3a5;--bad:#ff7d72;--warn:#f1bd62;--shadow:0 0 0 rgba(0,0,0,0);--hard:rgba(0,0,0,.32);--radius:4px;--side-bg:#07110d;--side-ink:#dff8e9;--side-mut:#7f9d8d;--side-line:#1d3a2e;--side-active:#10241c;--side-accent:#c9ff5a;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+[data-theme="light"]{color-scheme:light;--bg:#e9ede2;--surface:#f7f9f2;--surface2:#e2e8db;--ink:#10231a;--muted:#546b5f;--line:#b8c6b8;--line2:#8ea595;--brand:#173d2f;--brand2:#1f6a4d;--on-brand:#f2f7ed;--accent:#1f6a4d;--accent-ink:#f3f8ef;--good:#176e4f;--bad:#b84338;--warn:#8b5b10;--shadow:0 0 0 rgba(0,0,0,0);--hard:rgba(24,50,38,.14);--radius:4px;--side-bg:#0d2a20;--side-ink:#e4f2e8;--side-mut:#8ba99a;--side-line:#21493a;--side-active:#14382b;--side-accent:#c9ff5a}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{background-color:var(--bg);background-image:linear-gradient(rgba(150,210,180,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(150,210,180,.035) 1px,transparent 1px);background-size:30px 30px;color:var(--ink);font:13px/1.5 var(--mono);-webkit-font-smoothing:antialiased;min-height:100vh}
+::selection{background:var(--accent);color:var(--accent-ink)}
+.shell{grid-template-columns:224px minmax(0,1fr)}
+.side{background:var(--side-bg);color:var(--side-ink);border-right:1px solid var(--side-line);padding:20px 14px 18px;gap:22px}
+.brand{padding:0 4px;gap:10px}
+.mark{width:36px;height:36px;border-radius:5px;background:var(--accent);color:var(--accent-ink);font:800 18px/1 var(--mono);box-shadow:0 0 20px rgba(201,255,90,.16)}
+.side .mark{background:var(--side-accent);color:#07100d}
+.brand strong{font:700 14px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.16em}
+.brand small{color:var(--side-mut);font:10px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.08em;margin-top:3px}
+.tabs{gap:3px}
+.tab{border-radius:3px;border:1px solid transparent;border-left:2px solid transparent;padding:9px 10px;gap:9px;color:var(--side-mut);font:500 11px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.09em}
+.tab .ico{width:18px;font-size:12px;opacity:.9;color:var(--side-mut)}
+.tab:hover{background:rgba(255,255,255,.04);color:var(--side-ink);border-color:var(--side-line)}
+.tab[aria-current="page"]{background:var(--side-active);border:1px solid var(--side-line);border-left:2px solid var(--side-accent);color:var(--side-ink);font-weight:700}
+.tab[aria-current="page"] .ico{color:var(--side-accent)}
+.side-foot{border-top:1px solid var(--side-line);padding:14px 4px 0;color:var(--side-mut);font:10px/1.55 var(--mono);letter-spacing:.02em}
+.side-foot p{margin:0 0 10px}
+.side-foot .term-status{display:flex;align-items:center;gap:7px;color:var(--side-accent);text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+.term-status .dot{width:7px;height:7px;background:var(--side-accent);border-radius:50%;box-shadow:0 0 9px var(--side-accent)}
+.side-foot button{border-radius:3px;border:1px solid var(--side-line);padding:6px 10px;font:10px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--side-ink)}
+.side-foot button:hover{background:rgba(255,255,255,.06)}
+main{max-width:1380px;padding:20px 28px 56px}
+.topbar{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:8px 10px;margin-bottom:8px;gap:10px}
+.mobile-brand strong{font:700 14px/1 var(--mono);text-transform:uppercase;letter-spacing:.12em}
+.topbar-title{color:var(--muted);font:700 10px/1 var(--mono);text-transform:uppercase;letter-spacing:.15em}
+.hello,.view-head h1,.sheet-head h2{font-family:var(--mono)}
+.hello{font-size:24px;font-weight:700;letter-spacing:-.5px}
+.view-head{margin:8px 0 14px}
+.view-head h1{font-size:20px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.view-head h1::before{content:"// ";color:var(--accent)}
+.view-head p,.hello-sub{color:var(--muted);font-size:11.5px;letter-spacing:.01em}
+.term-kicker{margin:0 0 5px;color:var(--accent);font:700 10px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.13em}
+.termline{display:flex;align-items:center;gap:8px;background:#08120e;border:1px solid var(--line);border-radius:3px;color:#8fa99a;margin-bottom:14px;padding:8px 11px;font:11px/1.3 var(--mono);white-space:nowrap;overflow:hidden}
+.termline .prompt{color:var(--accent);font-weight:700}
+.termline-right{margin-left:auto;color:var(--warn);text-transform:uppercase;letter-spacing:.1em;font-size:10px}
+.top-actions{gap:6px}
+.muted{color:var(--muted)}
+.small{font-size:11px}
+.pill{border-radius:3px;background:var(--surface2);border:1px solid var(--line);padding:5px 9px;font:600 10px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.07em}
+.pill.clear{border-radius:3px}
+.btn{border-radius:3px;border:1px solid var(--line2);background:var(--surface2);padding:7px 11px;font:600 10.5px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.btn:hover{background:var(--surface);border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08);color:var(--accent-ink)}
+.icon-btn{width:34px;height:34px;border-radius:3px;border:1px solid var(--line2);background:var(--surface2);font-size:14px}
+.icon-btn:hover{background:var(--surface);border-color:var(--accent);color:var(--accent)}
+.avatar-btn{border-radius:3px;border:1px solid var(--line2);background:var(--surface2);padding:4px 9px 4px 4px;font:600 10.5px/1 var(--mono);text-transform:uppercase;letter-spacing:.05em}
+.avatar-btn:hover{border-color:var(--accent)}
+.avatar{width:26px;height:26px;border-radius:3px;background:var(--accent);color:var(--accent-ink);font:700 10px/1 var(--mono)}
+.banner{border-radius:3px;margin-bottom:14px;font:11.5px/1.4 var(--mono)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:4px;box-shadow:4px 4px 0 var(--hard);padding:18px}
+.card h2{color:var(--muted);font:700 10.5px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.12em;margin-bottom:13px}
+.card h2::before{content:"// ";color:var(--accent)}
+.card h3{color:var(--muted);font:600 10px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.hero-grid{gap:14px;margin-bottom:14px}
+.balance{background:linear-gradient(158deg,#0b2018 0%,#07100d 68%);border:1px solid var(--line2);border-radius:4px;min-height:216px;box-shadow:6px 6px 0 rgba(0,0,0,.28);color:#dff8e9}
+.balance::before{inset:0;width:auto;height:auto;border:0;border-radius:0;box-shadow:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 4px)}
+.balance::after{height:2px;background:linear-gradient(90deg,var(--accent),transparent);opacity:.85}
+.balance .corner{top:16px;right:16px;color:#7f9d8d;font:700 10px/1 var(--mono);letter-spacing:.14em}
+.balance .kicker{color:#8fa99a;font:600 10px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.12em}
+.balance .amount{font:700 48px/1.02 var(--mono);letter-spacing:-2.5px;color:#d8ff7c;text-shadow:0 0 22px rgba(201,255,90,.22);margin:10px 0 8px}
+.balance .amount::after{content:"_";margin-left:3px;font-weight:400;color:var(--accent);animation:blink 1.1s steps(1) infinite}
+.balance .amount.neg{color:#ff9b91;text-shadow:0 0 20px rgba(255,125,114,.2)}
+@keyframes blink{50%{opacity:0}}
+.balance .note{color:#9db6a7;font-size:11px}
+.balance .stats{gap:26px;margin-top:18px;border-top:1px solid rgba(201,255,90,.18);padding-top:12px}
+.balance .stat span{color:#789486;font:9.5px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.09em}
+.balance .stat strong{font:700 14px/1.3 var(--mono);color:#e8f6ed}
+.quick{gap:10px;margin-bottom:14px}
+.quick a,.quick button{border-radius:4px;border:1px solid var(--line);background:var(--surface);box-shadow:3px 3px 0 var(--hard);padding:10px 11px;color:var(--ink);font:600 10px/1.25 var(--mono);text-transform:uppercase;letter-spacing:.07em}
+.quick a:hover,.quick button:hover{background:var(--surface2);border-color:var(--accent);color:var(--accent)}
+.quick .qico{width:28px;height:28px;border-radius:3px;border:1px solid var(--line2);background:var(--surface2);color:var(--accent);font-size:13px}
+.grid2{gap:14px;margin-bottom:14px}
+.row-between{gap:10px}
+.big-num{font:700 25px/1.1 var(--mono);letter-spacing:-1px;margin:4px 0 3px}
+.mono,.addr,.detail-list dd{font-family:var(--mono)}
+.addr{font-size:10.5px;letter-spacing:-.02em}
+.link{color:var(--accent);font:600 10px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.07em}
+.link:hover{text-decoration:none;filter:brightness(1.15)}
+.kv{gap:7px 14px;font-size:11.5px}
+.kv dt{color:var(--muted);text-transform:uppercase;font-size:10px;letter-spacing:.05em}
+.kv dd{font-family:var(--mono)}
+.meter{height:9px;border-radius:0;background:var(--surface2);border:1px solid var(--line);margin:11px 0 7px}
+.meter i{border-radius:0;background:var(--accent)}
+.meter i.warn{background:var(--warn)}
+.meter i.bad{background:var(--bad)}
+.two-col,.three-col,.stat-strip{gap:10px}
+.stat-strip{margin-bottom:0}
+.stat-box{border-radius:3px;border:1px solid var(--line);background:var(--surface2);padding:11px 12px;box-shadow:inset 2px 0 0 var(--line2)}
+.stat-box span{color:var(--muted);font:600 9.5px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.07em}
+.stat-box strong{font:700 16px/1.3 var(--mono);margin-top:4px}
+.limit-card{border-radius:3px;border:1px solid var(--line);background:var(--surface2);padding:14px 14px 13px;box-shadow:inset 2px 0 0 var(--line2)}
+.limit-card .val{font-family:var(--mono);font-weight:700;letter-spacing:-.7px}
+.limit-card p{color:var(--muted);font-size:10.5px;line-height:1.45}
+.rule{font-size:11px;line-height:1.55;color:var(--muted)}
+.rule strong{color:var(--ink)}
+.list li + li{border-top:1px solid var(--line)}
+.tx{border-radius:3px;gap:11px;padding:9px 5px}
+.tx:hover{background:var(--surface2)}
+.tx-ico{width:30px;height:30px;border-radius:3px;border:1px solid var(--line2);background:var(--surface2);color:var(--accent);font-size:12px}
+.tx-title{font-size:11.5px;font-weight:600;letter-spacing:.01em}
+.tx-sub{color:var(--muted);font-size:10.5px}
+.tx-amt{font:700 11.5px/1.3 var(--mono)}
+.tx-time{color:var(--muted);font:9.5px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.03em}
+.empty{padding:24px 10px;text-align:center;color:var(--muted);font-size:11px}
+.empty::before{content:"> ";color:var(--accent)}
+.toolbar{gap:10px;margin-bottom:10px}
+.chips{gap:5px}
+.chip{border-radius:3px;border:1px solid var(--line);background:var(--surface2);padding:5px 9px;font:600 10px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.05em}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.search{border-radius:3px;border:1px solid var(--line2);background:#08120e;color:#e2ede6;padding:8px 10px;font:11px/1.3 var(--mono)}
+.search::placeholder{color:#6f8b7d}
+.pending li{font-size:11px;color:var(--muted);border-top:1px solid var(--line)}
+.sheet .scrim{background:rgba(2,8,5,.8)}
+.sheet-card{border-radius:4px;border:1px solid var(--line2);background:var(--surface);box-shadow:8px 8px 0 rgba(0,0,0,.38);padding:20px}
+.sheet-head h2{font-size:19px;text-transform:uppercase;letter-spacing:.04em}
+.sheet-head p{font-size:11px}
+.close-btn{border-radius:3px;border:1px solid var(--line2);background:var(--surface2);width:30px;height:30px}
+.close-btn:hover{border-color:var(--accent);color:var(--accent)}
+.detail-list{font-size:11px;gap:7px 14px}
+.detail-list dt{color:var(--muted);text-transform:uppercase;font-size:9.5px;letter-spacing:.05em}
+.notice-list{font-size:11.5px;line-height:1.55}
+.page-foot{margin-top:22px;padding-top:12px;border-top:1px dashed var(--line);font:10px/1.5 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+/* Login terminal */
+.login-wrap{max-width:440px;margin:0 auto;padding:11vh 18px 40px}
+.login-brand{display:flex;align-items:center;gap:11px;margin-bottom:18px}
+.login-brand strong{display:block;font:700 15px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.15em}
+.login-brand small{display:block;color:var(--muted);font:10px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.07em;margin-top:3px}
+.login-card{padding:24px!important;background:var(--surface);border:1px solid var(--line2);border-radius:4px;box-shadow:6px 6px 0 var(--hard)}
+.login-prompt{color:var(--accent);font:11px/1.4 var(--mono);margin:0 0 9px;letter-spacing:.04em}
+.login-title{font:700 25px/1.15 var(--mono);margin:0 0 7px;letter-spacing:-.6px}
+.login-sub{color:var(--muted);margin:0 0 18px;font-size:11.5px;line-height:1.55}
+.login-error{background:rgba(184,67,56,.12);border:1px solid var(--bad);color:var(--bad);padding:8px 10px;border-radius:3px;font-size:11px;margin:0 0 14px}
+.login-label{display:block;color:var(--muted);font:600 10px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.09em;margin-bottom:6px}
+.login-input{width:100%;background:#08120e;border:1px solid var(--line2);color:#e2ede6;padding:10px 11px;border-radius:3px;font:12px/1.4 var(--mono)}
+.login-input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.login-submit{margin-top:13px}
+.login-submit .btn{width:100%;padding:10px 14px}
+.login-note{color:var(--muted);font-size:10.5px;line-height:1.55;margin:14px 0 0}
+.login-foot{color:var(--muted);font:10px/1.5 var(--mono);text-align:center;margin-top:15px;letter-spacing:.04em}
+@media(max-width:980px){.hero-grid,.grid2{grid-template-columns:1fr}.three-col{grid-template-columns:1fr 1fr}}
+@media(max-width:860px){
+  .shell{grid-template-columns:1fr}
+  .side{position:fixed;inset:auto 0 0 0;width:100%;height:auto;z-index:40;padding:6px 7px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--side-line);background:var(--side-bg)}
+  .side>.brand,.side-foot{display:none}
+  .tabs{flex-direction:row;justify-content:space-around;gap:2px}
+  .tab{flex:1;flex-direction:column;gap:3px;align-items:center;justify-content:center;padding:7px 3px;font-size:9px;text-align:center;border-radius:3px;border-left-width:1px}
+  .tab[aria-current="page"]{border-left-width:1px}
+  .tab .ico{font-size:14px}
+  main{padding:14px 14px 88px}
+  .mobile-brand{display:flex}
+  .topbar-title{display:none}
+  .topbar{margin-bottom:8px;padding:7px 8px;gap:7px}
+  .top-actions{gap:5px}
+  #updated{display:none}
+  .avatar-btn{padding:4px;gap:0}
+  .avatar-btn>span:last-child{display:none}
+  .view-head h1{font-size:18px}
+  .hello{font-size:21px}
+  .balance .amount{font-size:36px;letter-spacing:-1.6px}
+  .quick{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+  .quick a,.quick button{flex-direction:column;align-items:flex-start;gap:7px;padding:9px 8px;font-size:9px}
+  .card{padding:14px;border-radius:4px;box-shadow:3px 3px 0 var(--hard)}
+  .termline{font-size:10px;padding:7px 9px}
+  .termline-right{display:none}
+}
+@media(max-width:600px){.quick{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-strip{grid-template-columns:1fr 1fr}.two-col{grid-template-columns:1fr}.three-col{grid-template-columns:1fr}.toolbar{align-items:stretch}.search{max-width:100%}.sheet{place-items:end;padding:0}.sheet-card{border-radius:4px 4px 0 0;max-height:86vh;width:100%}.balance .amount{font-size:34px}}
 `;
 
 const SCRIPT = `
@@ -592,9 +765,7 @@ const SCRIPT = `
   function applySavedTheme(){
     var saved=null;
     try{saved=localStorage.getItem('keeper-theme')}catch(err){saved=null}
-    if(saved!=='light'&&saved!=='dark'){
-      saved=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
-    }
+    if(saved!=='light'&&saved!=='dark')saved='dark';
     document.documentElement.setAttribute('data-theme',saved);
     renderThemeLabel();
   }
@@ -612,30 +783,31 @@ const SCRIPT = `
 })();
 `;
 
-const HEAD = (title: string, extra = ''): string => `<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8">
+const HEAD = (title: string, extra = ''): string => `<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>${title}</title><style>${STYLE}</style>${extra}</head>`;
 
 export function loginPage(message: string): string {
   return `${HEAD('Keeper · Sign in')}
-<body><main class="wrap" style="max-width:460px;margin:0 auto;padding:10vh 20px 40px">
-<div class="brand" style="padding:0;margin-bottom:20px">
+<body><main class="login-wrap">
+<div class="login-brand">
 <span class="mark" aria-hidden="true">K</span>
-<div><strong style="font-size:22px">Keeper</strong><small style="color:var(--muted)">Private vault · read-only</small></div>
+<div><strong>Keeper</strong><small>Risk terminal // read-only</small></div>
 </div>
-<section class="card" style="padding:26px">
-<h1 class="hello" style="font-size:28px;margin:0 0 4px">Welcome back</h1>
-<p class="muted" style="margin:0 0 20px;font-size:12.5px">Sign in to see your vault snapshot, limits and activity.</p>
-${message === '' ? '' : `<p role="alert" style="background:rgba(174,68,55,.08);border:1px solid rgba(174,68,55,.3);color:var(--bad);padding:9px 12px;border-radius:11px;font-size:12.5px">${escapeHtml(message)}</p>`}
+<section class="card login-card">
+<p class="login-prompt">keeper@vault:~$ auth --device</p>
+<h1 class="login-title">Welcome back</h1>
+<p class="login-sub">Sign in to see your vault snapshot, limits and activity.</p>
+${message === '' ? '' : `<p class="login-error" role="alert">${escapeHtml(message)}</p>`}
 <form method="post" action="/login" autocomplete="off">
-<label class="small muted" for="token" style="display:block;margin-bottom:6px">Device token</label>
-<input id="token" type="password" name="token" required autofocus style="width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:11px 12px;border-radius:12px;font:inherit">
-<div style="margin-top:14px"><button class="btn primary" type="submit" style="width:100%;padding:11px 14px">Open dashboard</button></div>
+<label class="login-label" for="token">Device token</label>
+<input class="login-input" id="token" type="password" name="token" required autofocus>
+<div class="login-submit"><button class="btn primary" type="submit">Open dashboard</button></div>
 </form>
-<p class="muted small" style="margin:16px 0 0;line-height:1.5">Read-only. This page cannot access your camera, microphone, location or files, and holds no write route.</p>
+<p class="login-note">Read-only. This page cannot access your camera, microphone, location or files, and holds no write route.</p>
 </section>
-<p class="muted small" style="text-align:center;margin-top:16px">A device token is required for every session.</p>
+<p class="login-foot">A device token is required for every session.</p>
 </main></body></html>`;
 }
 
@@ -644,7 +816,7 @@ export function dashboardPage(): string {
 <body><a class="skip" href="#main">Skip to content</a>
 <div class="shell">
 <aside class="side">
-<div class="brand"><span class="mark" aria-hidden="true">K</span><div><strong>Keeper</strong><small>Private vault</small></div></div>
+<div class="brand"><span class="mark" aria-hidden="true">K</span><div><strong>Keeper</strong><small>Risk terminal</small></div></div>
 <nav class="tabs" aria-label="Primary">
 <a class="tab" href="#home" data-view="home" aria-current="page"><span class="ico" aria-hidden="true">◈</span><span>Home</span></a>
 <a class="tab" href="#activity" data-view="activity"><span class="ico" aria-hidden="true">≋</span><span>Activity</span></a>
@@ -652,13 +824,15 @@ export function dashboardPage(): string {
 <a class="tab" href="#limits" data-view="limits"><span class="ico" aria-hidden="true">◎</span><span>Limits</span></a>
 </nav>
 <div class="side-foot">
-<p>Read-only snapshot. No keys, no signing, no sends, no chain writes.</p>
+<p class="term-status"><span class="dot" aria-hidden="true"></span>Read-only session</p>
+<p>Local records only. No keys, no signing, no sends, no chain writes.</p>
 <form method="post" action="/logout"><button type="submit">Sign out</button></form>
 </div>
 </aside>
 <main id="main">
 <header class="topbar">
-<div class="mobile-brand"><span class="mark" style="width:34px;height:34px;border-radius:11px;font-size:17px" aria-hidden="true">K</span><strong>Keeper</strong></div>
+<div class="mobile-brand"><span class="mark" style="width:32px;height:32px;font-size:16px" aria-hidden="true">K</span><strong>Keeper</strong></div>
+<span class="topbar-title" aria-hidden="true">Keeper // Ops</span>
 <div class="top-actions">
 <span class="pill" id="status"><span class="dot" aria-hidden="true"></span><span id="statusText">Connecting</span></span>
 <span class="muted small" id="updated" aria-live="polite">Loading</span>
@@ -667,13 +841,14 @@ export function dashboardPage(): string {
 <button class="avatar-btn" id="accountOpen" type="button" aria-label="Open account and security"><span class="avatar" aria-hidden="true">RO</span><span>Account</span></button>
 </div>
 </header>
+<div class="termline" aria-hidden="true"><span class="prompt">keeper@vault:~$</span><span>watch --scope=mainnet --mode=read-only</span><span class="termline-right">No write route</span></div>
 <div class="banner" id="banner" role="alert" hidden></div>
 
 <section class="view" id="view-home" data-panel="home">
-<div class="view-head"><div><h1 class="hello" id="greeting">Good to see you</h1><p class="hello-sub">Your vault at a glance. Read-only · values in USD.</p></div></div>
+<div class="view-head"><div><p class="term-kicker">Keeper // home</p><h1 class="hello" id="greeting">Vault monitor</h1><p class="hello-sub">Your vault at a glance. Read-only · values in USD.</p></div></div>
 <div class="hero-grid">
 <div class="card balance">
-<div class="corner">KEEPER</div>
+<div class="corner">P&amp;L // NET</div>
 <div>
 <p class="kicker">Profit since consolidation</p>
 <div class="amount" id="balance">—</div>
@@ -744,7 +919,7 @@ export function dashboardPage(): string {
 </section>
 
 <section class="view" id="view-activity" data-panel="activity" hidden>
-<div class="view-head"><div><h1>Activity</h1><p>Signals, sweeps, checks and settled trades from the keeper records.</p></div><div class="top-actions"><button class="btn" id="auto" type="button" aria-pressed="true">Live updates on</button></div></div>
+<div class="view-head"><div><p class="term-kicker">Keeper // log stream</p><h1>Activity</h1><p>Signals, sweeps, checks and settled trades from the keeper records.</p></div><div class="top-actions"><button class="btn" id="auto" type="button" aria-pressed="true">Live updates on</button></div></div>
 <div class="card">
 <div class="toolbar">
 <div class="chips" role="group" aria-label="Filter activity by kind">
@@ -764,7 +939,7 @@ export function dashboardPage(): string {
 </section>
 
 <section class="view" id="view-vault" data-panel="vault" hidden>
-<div class="view-head"><div><h1>Vault</h1><p>Public account details, swap routes and the profit ledger.</p></div></div>
+<div class="view-head"><div><p class="term-kicker">Keeper // account</p><h1>Vault</h1><p>Public account details, swap routes and the profit ledger.</p></div></div>
 <div class="stack">
 <div class="grid2">
 <div class="card">
@@ -813,7 +988,7 @@ export function dashboardPage(): string {
 </section>
 
 <section class="view" id="view-limits" data-panel="limits" hidden>
-<div class="view-head"><div><h1>Limits</h1><p>Read directly from policy.json. Nothing on this page changes a limit.</p></div></div>
+<div class="view-head"><div><p class="term-kicker">Keeper // guardrails</p><h1>Limits</h1><p>Read directly from policy.json. Nothing on this page changes a limit.</p></div></div>
 <div class="stack">
 <div class="card">
 <div class="row-between"><h2>Daily repay budget</h2><span class="small muted" id="lRepayLeftText">—</span></div>

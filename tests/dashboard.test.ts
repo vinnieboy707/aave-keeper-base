@@ -47,6 +47,9 @@ describe('no external surface', () => {
 
 describe('dashboard structure', () => {
   it('marks the page up semantically and accessibly', () => {
+    assert.match(pages.dashboard, /<html lang="en" data-theme="dark">/);
+    assert.match(pages.dashboard, /Risk terminal/i);
+    assert.match(pages.dashboard, /class="termline"/);
     assert.match(pages.dashboard, /<main id="main">/);
     assert.match(pages.dashboard, /class="skip"/);
     assert.match(pages.dashboard, /aria-live="polite"/);
