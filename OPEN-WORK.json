@@ -4129,6 +4129,23 @@
       "proof": "Self-maintaining system shipped with jobs, heartbeats, ladder, fixes, reports, incidents, status page, drills and install lines; remaining items need Chenzo host install, key, decision or live outside fact."
     },
     {
+      "id": "unblock-radar-arbitrum-probe-with-documented-lim",
+      "title": "Unblock radar Arbitrum probe with documented-limit dRPC host and save fresh live snapshot",
+      "state": "done",
+      "opened": "2026-12-26T22:33:53Z",
+      "next": "Chenzo decides on adding documented-limit hosts for unwired Optimism, Polygon and BNB, and on a keyed host that publishes numeric limits for the remaining FAILED publicnode/official-arbitrum probes",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-26T22:34:03Z",
+          "note": "freebuff: Added arbitrum-drpc (documented 25 rps limit) to config/opportunity-radar.json rpcHosts and reran the live radar; saved fresh snapshot, alerts and rate-budget record. Arbitrum now probes OK; chains seen rose 3/8 to 4/8."
+        }
+      ],
+      "closed": "2026-12-26T22:34:03Z",
+      "proof": "Arbitrum chain status in data/radar/snapshot-2026-12-26.json is partial:OK with rpcWorksNow OK (was FAILED); chains seen 4/8"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
