@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-26 - Signal-to-money components audit (m367, spec version 39)
+
+spec-version: 39
+spec-sha256: 897e35b862e18af58340c61fc93a034a930df56300855de19a74141a4197debc
+
+- **What changed.** Added `docs/audit/signal-to-money-components-2026-12-26.md`: a read-only end-to-end audit of all 10 links from data in to keys and access, with 88 component rows (48 present, 40 missing), the build order for the 40 missing pieces, effort and money cost and Chenzo need for each, five known facts checked and corrected from live reads, the 327-page site walk with every FAILED field and the record that fills it, and the key inventory. No contract, code, key value or money action changed.
+- **Checks and limits.** Live reads at Ethereum block 26,716,560, Base 75,611,734, Arbitrum 536,951,525 and Solana slot 486,310,889 on 2026-12-26 11:18 PT; Arbitrum legacy code re-read at block 536,953,019. `npm run ready` exited 1 with 3 key problems; site manifest 327 pages; no site page was viewed in a browser and no full test suite was run. Known corrections: mainnet `minProfitBps()` is 1 today (Base 10); no `RouteExecutor` exists in current source (universal `contracts/FlashLiquidator.sol` with 18 provider ids is undeployed); F1-F4 wait on deploy key, money and yes, not an API key; Solana Kamino program is confirmed and executable but no venue is chosen for execution; phone webhook env is missing.
+
 ## 2026-12-26 - Wide read-only opportunity radar (m366, spec version 39)
 
 spec-version: 39

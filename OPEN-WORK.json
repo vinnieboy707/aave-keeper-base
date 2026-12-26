@@ -4070,6 +4070,23 @@
       "proof": "Guard red then green with exit codes: missing page exit 1, broken link exit 1, stale report page exit 1, rebuild and site:check exit 0 with 327 pages and 5502 links resolved. Live /api/telemetry returned ok true with 16 required sections and FAILED in red for missing reads. Auth check: unauth home 303, unauth API 401, bad secret link 401, good secret link 303, signed-in home 200. Vendor check: check:agent-rules exit 1 on pre-existing .doc-src files only; Cloudflare deploy blocked on Chenzo login or token; pre-existing check:spec drift fixed small and safe in docs/UNIVERSAL-DEPLOY-PLAN.md line 125."
     },
     {
+      "id": "signal-to-money-components-audit-m367",
+      "title": "Signal-to-money components audit (m367)",
+      "state": "done",
+      "opened": "2026-12-26T19:49:40Z",
+      "next": "Load the operator signer key and deploy key, deploy the universal contract on mainnet and Base, and set phone webhook and Supabase secrets.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-26T19:51:39Z",
+          "note": "freebuff: Audited all 10 signal-to-money links with live reads, wrote docs/audit/signal-to-money-components-2026-12-26.md with 88 component rows (48 present, 40 missing), build order, site 327-page FAILED walk and key inventory; added INDEX and CHANGELOG entries and four vocabulary definitions for m366 radar terms."
+        }
+      ],
+      "closed": "2026-12-26T19:51:39Z",
+      "proof": "Audit document written with 88 components (48 present, 40 missing), five known facts checked and corrected, 327-page site walk and build order; committed and pushed."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
