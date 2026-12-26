@@ -5013,6 +5013,29 @@
         "at": "2026-12-25T22:30:34Z",
         "expires": "2026-12-26T02:30:34Z"
       }
+    },
+    {
+      "id": "terminal-style-dashboard-ui",
+      "title": "Terminal-style dashboard UI",
+      "state": "open",
+      "opened": "2026-12-26T16:18:21Z",
+      "next": "Rebuild the read-only dashboard in a terminal layout with own branding, test and preview it; keep trading screens separate.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-26T16:18:29Z",
+          "note": "freebuff: Claimed terminal-style dashboard UI work."
+        }
+      ],
+      "estimateMin": 45,
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
+        "at": "2026-12-26T16:18:29Z",
+        "expires": "2026-12-26T20:18:29Z"
+      }
     }
   ]
 }
