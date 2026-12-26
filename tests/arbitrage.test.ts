@@ -11,10 +11,16 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
+import { decodeFunctionData, parseAbi } from 'viem';
 import {
+  ARB_EXECUTABLE_PAIRS,
   ARB_MAX_CONSECUTIVE_REVERTS,
   ARB_PAIRS,
   ARB_READ_ONLY_MESSAGE,
+  arbExecutablePairForChain,
+  buildArbExecuteRoute,
+  encodeArbExecuteRoute,
+  type ArbExecutablePair,
   arbCapVerdict,
   arbFloorVerdict,
   arbOpportunitySource,
@@ -402,6 +408,90 @@ test('opportunity source quotes both venues read-only and reports FAILED when al
   assert.equal(arbPairForChain(42161)?.id, 'arbitrum:WETH/USDC');
   assert.equal(arbPairForChain(1), undefined);
   assert.equal(ARB_PAIRS.length, 2);
+});
+
+test('same-router executable pairs cover mainnet, Base and Arbitrum with pools the deploy config allowlists', () => {
+  assert.deepEqual(ARB_EXECUTABLE_PAIRS.map((pair) => pair.chainId).sort((a, b) => a - b), [1, 8453, 42161]);
+  assert.equal(arbExecutablePairForChain(1)?.id, 'ethereum:WETH/USDC');
+  assert.equal(arbExecutablePairForChain(8453)?.id, 'base:WETH/USDC');
+  assert.equal(arbExecutablePairForChain(42161)?.id, 'arbitrum:WETH/USDC');
+  for (const pair of ARB_EXECUTABLE_PAIRS) {
+    assert.equal(pair.venueA.kind, 'uniswap-v3');
+    assert.equal(pair.venueB.kind, 'uniswap-v3');
+    assert.equal(pair.venueA.chainId, pair.chainId);
+    assert.equal(pair.venueB.chainId, pair.chainId);
+    assert.ok((pair.venueA.feeTier ?? 0) > 0 && (pair.venueB.feeTier ?? 0) > 0);
+    assert.notEqual(pair.venueA.pool.toLowerCase(), pair.venueB.pool.toLowerCase());
+    const file = pair.chainName;
+    const cfg = JSON.parse(read(`config/chains/${file}.json`)) as {
+      swapPools: { address: string; fee: number }[];
+      configureUniversal: { v3Factory: { address: string } };
+      constructor: { router: { address: string } };
+    };
+    assert.equal(cfg.configureUniversal.v3Factory.address.toLowerCase(), pair.factory.toLowerCase());
+    assert.equal(cfg.constructor.router.address.toLowerCase(), pair.router.toLowerCase());
+    for (const venue of [pair.venueA, pair.venueB]) {
+      const configured = cfg.swapPools.find((pool) => pool.address.toLowerCase() === venue.pool.toLowerCase());
+      assert.ok(configured !== undefined, `${file} swapPools must allowlist ${venue.pool} for setAllowedPool`);
+      assert.equal(configured?.fee, venue.feeTier);
+    }
+  }
+});
+
+test('execute route builder builds a two-leg V3 cycle and refuses quote-only pairs, bad venues and minOut below the loan', () => {
+  const pair = arbExecutablePairForChain(8453) as ArbExecutablePair;
+  const amount = 332_092_994_042_516_949n;
+  const built = buildArbExecuteRoute({
+    pair,
+    fromVenueId: pair.venueB.id,
+    amount,
+    minOut: amount + 1n,
+    deadline: 1_800_000_000n,
+  });
+  assert.equal(built.ok, true);
+  if (!built.ok) return;
+  assert.equal(built.route.provider, 1);
+  assert.equal(built.route.providerAddress.toLowerCase(), pair.aavePool.toLowerCase());
+  assert.equal(built.route.asset.toLowerCase(), pair.base.toLowerCase());
+  assert.equal(built.route.legs.length, 2);
+  const [leg0, leg1] = built.route.legs;
+  assert.ok(leg0 !== undefined && leg1 !== undefined);
+  assert.equal(leg0.tokenIn.toLowerCase(), pair.base.toLowerCase());
+  assert.equal(leg0.tokenOut.toLowerCase(), pair.quote.toLowerCase());
+  assert.equal(leg0.pool.toLowerCase(), pair.venueB.pool.toLowerCase());
+  assert.equal(leg0.fee, 3000);
+  assert.equal(leg1.tokenIn.toLowerCase(), pair.quote.toLowerCase());
+  assert.equal(leg1.tokenOut.toLowerCase(), pair.base.toLowerCase());
+  assert.equal(leg1.pool.toLowerCase(), pair.venueA.pool.toLowerCase());
+  assert.equal(leg1.fee, 500);
+  assert.ok(built.route.legs.every((leg) => leg.kind === 1 && leg.hooks === '0x0000000000000000000000000000000000000000'));
+
+  const calldata = encodeArbExecuteRoute(built.route);
+  assert.match(calldata, /^0x[0-9a-f]+$/);
+  const decoded = decodeFunctionData({
+    abi: parseAbi([
+      'function execute((uint8 provider,address providerAddress,address asset,uint256 amount,uint256 minOut,uint256 minProfitUsd,uint256 deadline,(uint8 kind,address tokenIn,address tokenOut,address pool,uint24 fee,int24 tickSpacing,address hooks,bool zeroForOne,uint160 sqrtPriceLimitX96)[] legs) route)',
+    ]),
+    data: calldata,
+  });
+  assert.equal(decoded.functionName, 'execute');
+  const decodedRoute = decoded.args[0] as { amount: bigint; minOut: bigint; legs: readonly unknown[] };
+  assert.equal(decodedRoute.amount, amount);
+  assert.equal(decodedRoute.minOut, amount + 1n);
+  assert.equal(decodedRoute.legs.length, 2);
+
+  const quoteOnly = buildArbExecuteRoute({ pair: PAIR, fromVenueId: PAIR.venueA.id, amount, minOut: amount + 1n, deadline: 1_800_000_000n });
+  assert.equal(quoteOnly.ok, false);
+  if (!quoteOnly.ok) assert.match(quoteOnly.reason, /not a same-router Uniswap V3 executable pair|not a Uniswap V3 leg/);
+  const badVenue = buildArbExecuteRoute({ pair, fromVenueId: 'unknown-venue', amount, minOut: amount + 1n, deadline: 1_800_000_000n });
+  assert.equal(badVenue.ok, false);
+  if (!badVenue.ok) assert.match(badVenue.reason, /is not venueA or venueB/);
+  const shortMinOut = buildArbExecuteRoute({ pair, fromVenueId: pair.venueA.id, amount, minOut: amount - 1n, deadline: 1_800_000_000n });
+  assert.equal(shortMinOut.ok, false);
+  if (!shortMinOut.ok) assert.match(shortMinOut.reason, /minOut .* below the loan/);
+  const zeroAmount = buildArbExecuteRoute({ pair, fromVenueId: pair.venueA.id, amount: 0n, minOut: 1n, deadline: 1_800_000_000n });
+  assert.equal(zeroAmount.ok, false);
+  if (!zeroAmount.ok) assert.match(zeroAmount.reason, /amount must be a positive loan amount/);
 });
 
 test('arbitrage docs name every source, fault, fix and read time', () => {

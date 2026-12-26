@@ -190975,6 +190975,12 @@
       "implementation",
       24177,
       "Fluid/Instadapp aggregator implementation for 0x619Ad2D02dBeE6ebA3CDbDA3F98430410e892882 on ethereum from Etherscan verified source, m359 fee read; eth_getCode at block 26712302: 24177 bytes (2026-12-25 21:00:51 PST, host ethereum-rpc.publicnode.com)"
+    ],
+    "0x8ad599c3a0ff1de082011efddc58f1908eb6e6d8": [
+      1,
+      "pool",
+      22142,
+      "Uniswap V3 WETH/USDC 0.30% pool (Ethereum mainnet; eth_getCode at block 26715775, read 2026-12-26 08:31 PST)"
     ]
   }
 }

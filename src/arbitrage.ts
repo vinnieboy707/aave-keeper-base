@@ -37,7 +37,7 @@
  *   inert and is NOT copied; this module never sends without `--confirm` and
  *   never sends while `DRY_RUN` is true (the default).
  */
-import { parseAbi, type Address, type PublicClient } from 'viem';
+import { encodeFunctionData, parseAbi, type Address, type PublicClient } from 'viem';
 import { dualTime } from './clock.js';
 import { ownerCallDryRun } from './allow-paths.js';
 import { readPoolLiquidity, zeroLiquidityRefusal } from './pool-liquidity.js';
@@ -194,6 +194,279 @@ export const ARB_PAIRS: readonly ArbPair[] = [
 /** The one pair for a chain, or undefined when this build has no pair there. */
 export function arbPairForChain(chainId: number): ArbPair | undefined {
   return ARB_PAIRS.find((pair) => pair.chainId === chainId);
+}
+
+/**
+ * An executable pair: both venues are Uniswap V3 pools on the chain's one
+ * SwapRouter02 and one Uniswap V3 factory, which is exactly what the canonical
+ * FlashLiquidator.execute(Route) V3 leg validates (`getPool(tokenIn, tokenOut,
+ * fee) == pool` and `allowedPool[pool]`). A pair that needs another router
+ * (Aerodrome Slipstream, PancakeSwap V3) is quote-only and is refused by the
+ * route builder with a named reason.
+ */
+export interface ArbExecutablePair extends ArbPair {
+  router: `0x${string}`;
+  factory: `0x${string}`;
+}
+
+const ETH_WETH = '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2' as const;
+const ETH_USDC = '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48' as const;
+const UNISWAP_QUOTER_V2 = '0x61fFE014bA17989E743c5F6cB21bF9697530B21e' as const;
+const ETH_UNI_FACTORY = '0x1F98431c8aD98523631AE4a59f267346ea31F984' as const;
+const BASE_UNI_FACTORY = '0x33128a8fC17869897dcE68Ed026d694621f6FDfD' as const;
+const READ_AT_LA = '2026-12-26 08:31 PST';
+const READ_AT_SOURCE = 'live getPool/fee/liquidity reads 2026-12-26 08:31 PST (2026-12-26T16:31Z)';
+
+/**
+ * Same-router executable WETH/USDC pairs on all three chains. Both pools on a
+ * chain exist on the chain's Uniswap V3 factory and use the chain's single
+ * SwapRouter02, so a two-leg cycle can run through FlashLiquidator.execute.
+ * Pools and fee tiers were read live: Ethereum block 26,715,775; Base block
+ * 75,564,450; Arbitrum block 536,921,603.
+ */
+export const ARB_EXECUTABLE_PAIRS: readonly ArbExecutablePair[] = [
+  {
+    id: 'ethereum:WETH/USDC',
+    chainId: 1,
+    chainName: 'ethereum',
+    baseSymbol: 'WETH',
+    quoteSymbol: 'USDC',
+    base: ETH_WETH,
+    quote: ETH_USDC,
+    baseDecimals: 18,
+    quoteDecimals: 6,
+    oracle: '0x54586bE62E3c3580375aE3723C145253060Ca0C2',
+    aavePool: '0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2',
+    rpcHost: 'ethereum-rpc.publicnode.com',
+    router: '0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45',
+    factory: ETH_UNI_FACTORY,
+    venueA: {
+      id: 'ethereum-uniswap-v3-weth-usdc-500',
+      name: 'Uniswap V3 WETH/USDC 0.05%',
+      chainId: 1,
+      kind: 'uniswap-v3',
+      quoter: UNISWAP_QUOTER_V2,
+      feeTier: 500,
+      pool: '0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640',
+      feeBps: 5,
+      source: `${READ_AT_SOURCE}; Ethereum factory getPool(WETH,USDC,500), fee() 500, liquidity() > 0 at block 26715775`,
+    },
+    venueB: {
+      id: 'ethereum-uniswap-v3-weth-usdc-3000',
+      name: 'Uniswap V3 WETH/USDC 0.30%',
+      chainId: 1,
+      kind: 'uniswap-v3',
+      quoter: UNISWAP_QUOTER_V2,
+      feeTier: 3000,
+      pool: '0x8ad599c3A0ff1De082011EFDDc58f1908eb6e6D8',
+      feeBps: 30,
+      source: `${READ_AT_SOURCE}; Ethereum factory getPool(WETH,USDC,3000), fee() 3000, liquidity() > 0 at block 26715775`,
+    },
+    source: `config/chains/ethereum.json and src/chains.ts (router, Aave pool, oracle); ${READ_AT_SOURCE}`,
+    readAtLosAngeles: READ_AT_LA,
+  },
+  {
+    id: 'base:WETH/USDC',
+    chainId: 8453,
+    chainName: 'base',
+    baseSymbol: 'WETH',
+    quoteSymbol: 'USDC',
+    base: BASE_WETH,
+    quote: BASE_USDC,
+    baseDecimals: 18,
+    quoteDecimals: 6,
+    oracle: '0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156',
+    aavePool: '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5',
+    rpcHost: 'base-rpc.publicnode.com',
+    router: '0x2626664c2603336E57B271c5C0b26F421741e481',
+    factory: BASE_UNI_FACTORY,
+    venueA: {
+      id: 'base-uniswap-v3-weth-usdc-500-exec',
+      name: 'Uniswap V3 WETH/USDC 0.05%',
+      chainId: 8453,
+      kind: 'uniswap-v3',
+      quoter: '0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a',
+      feeTier: 500,
+      pool: '0xd0b53D9277642d899DF5C87A3966A349A798F224',
+      feeBps: 5,
+      source: `${READ_AT_SOURCE}; Base factory getPool(WETH,USDC,500), fee() 500, liquidity() > 0 at block 75564450`,
+    },
+    venueB: {
+      id: 'base-uniswap-v3-weth-usdc-3000-exec',
+      name: 'Uniswap V3 WETH/USDC 0.30%',
+      chainId: 8453,
+      kind: 'uniswap-v3',
+      quoter: '0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a',
+      feeTier: 3000,
+      pool: '0x6c561B446416E1A00E8E93E221854d6eA4171372',
+      feeBps: 30,
+      source: `${READ_AT_SOURCE}; Base factory getPool(WETH,USDC,3000), fee() 3000, liquidity() > 0 at block 75564450`,
+    },
+    source: `config/chains/base.json and src/chains.ts (router, Aave pool, oracle); ${READ_AT_SOURCE}`,
+    readAtLosAngeles: READ_AT_LA,
+  },
+  {
+    id: 'arbitrum:WETH/USDC',
+    chainId: 42161,
+    chainName: 'arbitrum',
+    baseSymbol: 'WETH',
+    quoteSymbol: 'USDC',
+    base: ARB_WETH,
+    quote: ARB_USDC,
+    baseDecimals: 18,
+    quoteDecimals: 6,
+    oracle: '0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7',
+    aavePool: '0x794a61358D6845594F94dc1DB02A252b5b4814aD',
+    rpcHost: 'arb1.arbitrum.io',
+    router: '0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45',
+    factory: ETH_UNI_FACTORY,
+    venueA: {
+      id: 'arb-uniswap-v3-weth-usdc-500-exec',
+      name: 'Uniswap V3 WETH/USDC 0.05%',
+      chainId: 42161,
+      kind: 'uniswap-v3',
+      quoter: UNISWAP_QUOTER_V2,
+      feeTier: 500,
+      pool: '0xC6962004f452bE9203591991D15f6b388e09E8D0',
+      feeBps: 5,
+      source: `${READ_AT_SOURCE}; Arbitrum factory getPool(WETH,USDC,500), fee() 500, liquidity() > 0 at block 536921603`,
+    },
+    venueB: {
+      id: 'arb-uniswap-v3-weth-usdc-3000-exec',
+      name: 'Uniswap V3 WETH/USDC 0.30%',
+      chainId: 42161,
+      kind: 'uniswap-v3',
+      quoter: UNISWAP_QUOTER_V2,
+      feeTier: 3000,
+      pool: '0xc473e2aEE3441BF9240Be85eb122aBB059A3B57c',
+      feeBps: 30,
+      source: `${READ_AT_SOURCE}; Arbitrum factory getPool(WETH,USDC,3000), fee() 3000, liquidity() > 0 at block 536921603`,
+    },
+    source: `config/chains/arbitrum.json and src/chains.ts (router, Aave pool, oracle); ${READ_AT_SOURCE}`,
+    readAtLosAngeles: READ_AT_LA,
+  },
+] as const;
+
+/** The one same-router executable pair for a chain, or undefined. */
+export function arbExecutablePairForChain(chainId: number): ArbExecutablePair | undefined {
+  return ARB_EXECUTABLE_PAIRS.find((pair) => pair.chainId === chainId);
+}
+
+/** The contract's Leg and Route shapes (contracts/FlashLiquidator.sol lines 582-600). */
+export interface FlashLiquidatorLeg {
+  kind: 1;
+  tokenIn: `0x${string}`;
+  tokenOut: `0x${string}`;
+  pool: `0x${string}`;
+  fee: number;
+  tickSpacing: 0;
+  hooks: `0x${string}`;
+  zeroForOne: false;
+  sqrtPriceLimitX96: 0n;
+}
+
+export interface FlashLiquidatorRoute {
+  provider: 1;
+  providerAddress: `0x${string}`;
+  asset: `0x${string}`;
+  amount: bigint;
+  minOut: bigint;
+  minProfitUsd: bigint;
+  deadline: bigint;
+  legs: FlashLiquidatorLeg[];
+}
+
+const FLASH_EXECUTE_ABI = parseAbi([
+  'function execute((uint8 provider,address providerAddress,address asset,uint256 amount,uint256 minOut,uint256 minProfitUsd,uint256 deadline,(uint8 kind,address tokenIn,address tokenOut,address pool,uint24 fee,int24 tickSpacing,address hooks,bool zeroForOne,uint160 sqrtPriceLimitX96)[] legs) route)',
+]);
+
+function executablePairRefusal(pair: ArbPair): string | undefined {
+  const executable = ARB_EXECUTABLE_PAIRS.find((row) => row.id === pair.id && row.chainId === pair.chainId);
+  if (executable === undefined) {
+    return `pair ${pair.id} is not a same-router Uniswap V3 executable pair; its venues need a router the canonical FlashLiquidator does not hold`;
+  }
+  for (const [label, venue] of [['venue A', pair.venueA], ['venue B', pair.venueB]] as const) {
+    if (venue.kind !== 'uniswap-v3') return `${label} ${venue.id} is ${venue.kind}, not a Uniswap V3 leg the canonical contract validates`;
+    if (venue.chainId !== pair.chainId) return `${label} ${venue.id} belongs to chain ${venue.chainId}, not ${pair.chainId}`;
+    if (venue.pool.toLowerCase() !== executable[label === 'venue A' ? 'venueA' : 'venueB'].pool.toLowerCase()) {
+      return `${label} pool ${venue.pool} does not match executable pair pool for ${pair.id}`;
+    }
+  }
+  if (executable.router === '0x0000000000000000000000000000000000000000') return `${pair.id} has no router`;
+  if (executable.factory === '0x0000000000000000000000000000000000000000') return `${pair.id} has no factory`;
+  return undefined;
+}
+
+/**
+ * Build the canonical FlashLiquidator.execute(Route) call for one direction.
+ * Provider 1 is Aave V3 flashLoanSimple. Leg 1 is base -> quote on `fromVenueId`
+ * and leg 2 is quote -> base on the other venue. Both legs are V3 legs, so the
+ * contract validates each pool with the chain's factory and `allowedPool`.
+ * A non-executable pair, an unknown venue, a zero amount or a `minOut` below
+ * the loan (which would let the contract repay principal plus fee from nothing)
+ * is refused by name.
+ */
+export function buildArbExecuteRoute(input: {
+  pair: ArbPair;
+  fromVenueId: string;
+  amount: bigint;
+  minOut: bigint;
+  minProfitUsd?: bigint;
+  deadline: bigint;
+}): { ok: true; route: FlashLiquidatorRoute } | { ok: false; reason: string } {
+  const pairRefusal = executablePairRefusal(input.pair);
+  if (pairRefusal !== undefined) return { ok: false, reason: pairRefusal };
+  const executable = ARB_EXECUTABLE_PAIRS.find((row) => row.id === input.pair.id && row.chainId === input.pair.chainId) as ArbExecutablePair;
+  if (input.amount <= 0n) return { ok: false, reason: 'amount must be a positive loan amount' };
+  if (input.minOut < input.amount) {
+    return { ok: false, reason: `minOut ${input.minOut} is below the loan ${input.amount}; the route must at least repay the principal` };
+  }
+  if (input.deadline <= 0n) return { ok: false, reason: 'deadline must be a positive Unix timestamp' };
+  const minProfitUsd = input.minProfitUsd ?? 0n;
+  if (minProfitUsd < 0n) return { ok: false, reason: 'minProfitUsd must be zero or positive' };
+  let fromVenue: ArbVenue;
+  let toVenue: ArbVenue;
+  if (input.fromVenueId === executable.venueA.id) {
+    fromVenue = executable.venueA;
+    toVenue = executable.venueB;
+  } else if (input.fromVenueId === executable.venueB.id) {
+    fromVenue = executable.venueB;
+    toVenue = executable.venueA;
+  } else {
+    return { ok: false, reason: `venue ${input.fromVenueId} is not venueA or venueB of executable pair ${executable.id}` };
+  }
+  const leg = (tokenIn: `0x${string}`, tokenOut: `0x${string}`, venue: ArbVenue): FlashLiquidatorLeg => ({
+    kind: 1,
+    tokenIn,
+    tokenOut,
+    pool: venue.pool,
+    fee: venue.feeTier ?? 0,
+    tickSpacing: 0,
+    hooks: '0x0000000000000000000000000000000000000000',
+    zeroForOne: false,
+    sqrtPriceLimitX96: 0n,
+  });
+  return {
+    ok: true,
+    route: {
+      provider: 1,
+      providerAddress: executable.aavePool,
+      asset: executable.base,
+      amount: input.amount,
+      minOut: input.minOut,
+      minProfitUsd,
+      deadline: input.deadline,
+      legs: [
+        leg(executable.base, executable.quote, fromVenue),
+        leg(executable.quote, executable.base, toVenue),
+      ],
+    },
+  };
+}
+
+/** Encode the route for FlashLiquidator.execute(Route); no signature, no send. */
+export function encodeArbExecuteRoute(route: FlashLiquidatorRoute): `0x${string}` {
+  return encodeFunctionData({ abi: FLASH_EXECUTE_ABI, functionName: 'execute', args: [route] });
 }
 
 /** A successful live quote. */

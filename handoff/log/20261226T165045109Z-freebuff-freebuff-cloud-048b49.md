@@ -1,0 +1,6 @@
+## 2026-12-26T16:50:45Z · agent: freebuff · device: freebuff-cloud · item: arbitrage-end-to-end-executable-routes-and-deplo · branch: freebuff/cd9fd79c715c9f699b43b82a
+
+- did: Added same-router Uniswap V3 0.05%/0.30% executable WETH/USDC pairs on mainnet, Base and Arbitrum, route builder/encoder for canonical FlashLiquidator.execute, scanner readiness/plan output, chain config swapPools allowlists, fresh negative-net readings and deploy cost estimates, and 2 tests proven red then green.
+- next: Chenzo reviews deploy costs and gives a fresh yes, funds a separate deploy key, confirms Arbitrum candidates and the zero-placeholder deploy guard, then deploys and runs owner setup; no transaction was sent.
+- done: npm run typecheck exit 0; node --import tsx --test tests/arbitrage.test.ts 12 pass exit 0; red then green exits 1/0 for executable pair config and route builder minOut guard; npx tsx scripts/arbitrage-scan.ts --executable --chain all --size-usd 500 exit 1 with measured negative net on all six routes and NOT READY on all three chains; check:chains/docs/stats/strict/complete/config/env-canon/known-errors/criticality/api-routes exit 0
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none

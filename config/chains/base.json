@@ -276,6 +276,15 @@
       "fee": 500,
       "exists": true,
       "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z"
+    },
+    {
+      "label": "WETH/USDC 0.30%",
+      "address": "0x6c561B446416E1A00E8E93E221854d6eA4171372",
+      "token0": "WETH",
+      "token1": "USDC",
+      "fee": 3000,
+      "exists": true,
+      "source": "read: base-rpc.publicnode.com at block 75564450 2026-12-26T16:31Z (08:31 PST); factory getPool(WETH,USDC,3000), fee() 3000, liquidity() 14144808816033890680"
     }
   ],
   "notes": [

@@ -3983,6 +3983,24 @@
       "proof": "tests/dashboard.test.ts 7 pass; typecheck, check:docs, check:stats, check:criticality, check:site and check:strict exit 0. Preview Chromium at 1440x900 and 390x844 checked Home, Activity, Vault, Limits, dark and light themes, no horizontal overflow; read-only, no signing, no send, no chain call, no key read. m342 overview snapshot still fails on absent gitignored state/watch-near/last.json as before."
     },
     {
+      "id": "arbitrage-end-to-end-executable-routes-and-deplo",
+      "title": "Arbitrage end-to-end executable routes and deployment readiness",
+      "state": "done",
+      "opened": "2026-12-26T16:50:32Z",
+      "next": "Chenzo reviews deploy costs and gives a fresh yes, funds a separate deploy key, confirms Arbitrum candidates and the zero-placeholder deploy guard, then deploys and runs owner setup; no transaction was sent.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-26T16:50:45Z",
+          "note": "freebuff: Added same-router Uniswap V3 0.05%/0.30% executable WETH/USDC pairs on mainnet, Base and Arbitrum, route builder/encoder for canonical FlashLiquidator.execute, scanner readiness/plan output, chain config swapPools allowlists, fresh negative-net readings and deploy cost estimates, and 2 tests proven red then green."
+        }
+      ],
+      "estimateMin": 60,
+      "closed": "2026-12-26T16:50:45Z",
+      "proof": "npm run typecheck exit 0; node --import tsx --test tests/arbitrage.test.ts 12 pass exit 0; red then green exits 1/0 for executable pair config and route builder minOut guard; npx tsx scripts/arbitrage-scan.ts --executable --chain all --size-usd 500 exit 1 with measured negative net on all six routes and NOT READY on all three chains; check:chains/docs/stats/strict/complete/config/env-canon/known-errors/criticality/api-routes exit 0"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

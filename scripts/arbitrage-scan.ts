@@ -13,9 +13,10 @@
  * this build has no on-chain arbitrage executor wired, so even then it refuses
  * and says so. A failed quote prints FAILED with its reason; it is never zero.
  */
-import { createPublicClient, http, parseAbi } from 'viem';
-import { arbitrum, base } from 'viem/chains';
-import { arbReadOnlyGuard, ARB_PAIRS, arbOpportunitySource, arbPairForChain, arbSendGate, createEvmQuoteFn, type ArbPair, type ArbVenue } from '../src/arbitrage.js';
+import { createPublicClient, http, parseAbi, zeroAddress } from 'viem';
+import { arbitrum, base, mainnet } from 'viem/chains';
+import { arbExecutablePairForChain, arbReadOnlyGuard, ARB_EXECUTABLE_PAIRS, ARB_PAIRS, arbOpportunitySource, arbPairForChain, arbSendGate, buildArbExecuteRoute, createEvmQuoteFn, encodeArbExecuteRoute, type ArbPair, type ArbVenue } from '../src/arbitrage.js';
+import { chainEntry } from '../src/chains.js';
 import { dualTime } from '../src/clock.js';
 import { readL1FeeUsd, representativePayload } from '../src/l1-fee.js';
 import { createEthUsdPrice, priceConfigFromEnv } from '../src/price-usd.js';
@@ -30,6 +31,14 @@ import {
 
 const oracleAbi = parseAbi(['function getAssetPrice(address asset) view returns (uint256)']);
 const poolAbi = parseAbi(['function FLASHLOAN_PREMIUM_TOTAL() view returns (uint128)']);
+const execProbeAbi = parseAbi([
+  'function maxLoan(address asset) view returns (uint256)',
+  'function allowedPool(address pool) view returns (bool)',
+  'function providerEnabled(uint8 provider) view returns (bool)',
+  'function maxGasPrice() view returns (uint256)',
+  'function paused() view returns (bool)',
+  'function operator() view returns (address)',
+]);
 
 function firstLine(err: unknown): string {
   return err instanceof Error ? (err.message.split('\n')[0] ?? err.name) : String(err);
@@ -69,13 +78,18 @@ async function main(): Promise<void> {
     return;
   }
 
-  const chains = chainArg === 'all' ? ['base', 'arbitrum'] : [chainArg];
+  const executableOnly = argv.includes('--executable');
+  const chains = chainArg === 'all' ? ['ethereum', 'base', 'arbitrum'] : [chainArg];
   const reports: unknown[] = [];
   let anyFailed = false;
 
   for (const chainName of chains) {
-    const chainId = chainName === 'base' ? 8453 : chainName === 'arbitrum' ? 42161 : 0;
-    const pair: ArbPair | undefined = arbPairForChain(chainId);
+    const chainId = chainName === 'ethereum' ? 1 : chainName === 'base' ? 8453 : chainName === 'arbitrum' ? 42161 : 0;
+    const pair: ArbPair | undefined =
+      chainId === 0
+        ? undefined
+        : (executableOnly || chainId === 1 ? arbExecutablePairForChain(chainId) : arbPairForChain(chainId)) ??
+          arbExecutablePairForChain(chainId);
     if (pair === undefined) throw new Error(`no arbitrage pair is configured for --chain ${chainName}`);
     const usableHttp = (value: string | undefined): string | undefined => {
       if (value === undefined || !URL.canParse(value)) return undefined;
@@ -83,11 +97,13 @@ async function main(): Promise<void> {
       return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? value : undefined;
     };
     const rpcUrl =
-      chainId === 8453
-        ? usableHttp(process.env.BASE_RPC_URL) ?? 'https://base-rpc.publicnode.com'
-        : usableHttp(process.env.ARBITRUM_RPC_URL) ?? 'https://arb1.arbitrum.io/rpc';
+      chainId === 1
+        ? usableHttp(process.env.ETHEREUM_RPC_URL) ?? 'https://ethereum-rpc.publicnode.com'
+        : chainId === 8453
+          ? usableHttp(process.env.BASE_RPC_URL) ?? 'https://base-rpc.publicnode.com'
+          : usableHttp(process.env.ARBITRUM_RPC_URL) ?? 'https://arb1.arbitrum.io/rpc';
     const client = createPublicClient({
-      chain: chainId === 8453 ? base : arbitrum,
+      chain: chainId === 1 ? mainnet : chainId === 8453 ? base : arbitrum,
       transport: http(rpcUrl, { timeout: 30_000, retryCount: 1 }),
     });
 
@@ -126,7 +142,10 @@ async function main(): Promise<void> {
     if (!Number.isFinite(flashFeeBps) || flashFeeBps < 0) throw new Error(`arbitrage: Aave FLASHLOAN_PREMIUM_TOTAL returned ${String(premium)}`);
 
     let l1FeeUsd = 0;
-    let l1Source = 'not charged on Arbitrum (no OP-stack L1 data fee)';
+    let l1Source =
+      chainId === 42161
+        ? 'not charged on Arbitrum (no OP-stack L1 data fee)'
+        : 'not charged on Ethereum mainnet (no OP-stack L1 data fee; gas is in gasUsd)';
     if (chainId === 8453) {
       const payload = representativePayload({
         to: pair.venueA.pool,
@@ -298,12 +317,120 @@ async function main(): Promise<void> {
       }),
     );
 
+    const executablePair = ARB_EXECUTABLE_PAIRS.some((row) => row.id === pair.id && row.chainId === pair.chainId);
+    const deployedAddress = chainEntry(chainId).flashLiquidator;
+    let executeReadiness: Record<string, unknown>;
+    if (!executablePair) {
+      executeReadiness = {
+        ready: false,
+        contract: deployedAddress,
+        reason: `quote-only pair ${pair.id}: a venue needs a router the canonical FlashLiquidator does not hold; scan --executable for a same-router pair`,
+      };
+    } else if (deployedAddress.toLowerCase() === zeroAddress) {
+      executeReadiness = {
+        ready: false,
+        contract: deployedAddress,
+        reason: `no FlashLiquidator is deployed on ${pair.chainName}; deploy the canonical contract, then run owner setup`,
+      };
+    } else {
+      try {
+        const [cap, poolA, poolB, provider, gasCap, paused, operator] = await Promise.all([
+          client.readContract({ address: deployedAddress, abi: execProbeAbi, functionName: 'maxLoan', args: [pair.base as `0x${string}`], blockNumber }),
+          client.readContract({ address: deployedAddress, abi: execProbeAbi, functionName: 'allowedPool', args: [pair.venueA.pool], blockNumber }),
+          client.readContract({ address: deployedAddress, abi: execProbeAbi, functionName: 'allowedPool', args: [pair.venueB.pool], blockNumber }),
+          client.readContract({ address: deployedAddress, abi: execProbeAbi, functionName: 'providerEnabled', args: [1], blockNumber }),
+          client.readContract({ address: deployedAddress, abi: execProbeAbi, functionName: 'maxGasPrice', blockNumber }),
+          client.readContract({ address: deployedAddress, abi: execProbeAbi, functionName: 'paused', blockNumber }),
+          client.readContract({ address: deployedAddress, abi: execProbeAbi, functionName: 'operator', blockNumber }),
+        ]);
+        const problems: string[] = [];
+        if (cap === 0n) problems.push('maxLoan(base) is 0 (CapUnset)');
+        else if (cap < amountIn) problems.push(`maxLoan(base) ${cap} is below the planned loan ${amountIn}`);
+        if (!poolA) problems.push(`allowedPool(${pair.venueA.pool}) is false`);
+        if (!poolB) problems.push(`allowedPool(${pair.venueB.pool}) is false`);
+        if (!provider) problems.push('providerEnabled(1 Aave) is false');
+        if (gasCap === 0n) problems.push('maxGasPrice is 0 (GasCapUnset)');
+        else if (gasCap < gasPriceWei) problems.push(`maxGasPrice ${gasCap} is below this block gas price ${gasPriceWei}`);
+        if (paused) problems.push('paused() is true');
+        if (operator.toLowerCase() === zeroAddress) problems.push('operator() is zero');
+        executeReadiness = {
+          ready: problems.length === 0,
+          contract: deployedAddress,
+          checks: {
+            maxLoan: cap.toString(),
+            allowedPoolA: poolA,
+            allowedPoolB: poolB,
+            providerEnabled1: provider,
+            maxGasPrice: gasCap.toString(),
+            paused,
+            operator,
+          },
+          reason:
+            problems.length === 0
+              ? 'deployed contract answers the canonical execute getters and the owner setup is in place'
+              : problems.join('; '),
+        };
+      } catch (err) {
+        executeReadiness = {
+          ready: false,
+          contract: deployedAddress,
+          reason: `deployed address ${deployedAddress} does not answer the universal execute getters: ${firstLine(err)}`,
+        };
+      }
+    }
+
+    const contractMinProfitBps = chainId === 1 ? 1n : 10n;
+    const flashFeeRaw = (amountIn * BigInt(Math.round(flashFeeBps * 1_000_000)) + 9999_999_999n) / 10_000_000_000n;
+    const contractFloor = (amountIn * contractMinProfitBps) / 10_000n;
+    const contractMinOut = amountIn + flashFeeRaw + contractFloor;
+    let executePlan: Record<string, unknown>;
+    if (!executablePair) {
+      executePlan = { prepared: false, reason: `pair ${pair.id} is not a same-router executable pair` };
+    } else if (scan.best === undefined || scan.best.status !== 'OK') {
+      executePlan = { prepared: false, reason: 'no successful route to build; every direction failed' };
+    } else if (!scan.best.floor.ok) {
+      executePlan = {
+        prepared: false,
+        reason: `route does not clear the net floor after gas and fees: net ${scan.best.net.netUsd.toFixed(8)} USD < floor ${scan.best.floorUsd.toFixed(8)} USD; not profitable, no execute plan`,
+      };
+    } else {
+      const expectedOut = BigInt(scan.best.leg2.amountOut);
+      if (expectedOut < contractMinOut) {
+        executePlan = {
+          prepared: false,
+          reason: `expected return ${expectedOut} is below the contract minimum ${contractMinOut} (loan + flash fee + ${contractMinProfitBps} bps floor); not profitable`,
+        };
+      } else {
+        const built = buildArbExecuteRoute({
+          pair,
+          fromVenueId: scan.best.leg1.venueId,
+          amount: amountIn,
+          minOut: contractMinOut,
+          minProfitUsd: 0n,
+          deadline: BigInt(Math.floor(Date.now() / 1000) + 300),
+        });
+        executePlan = built.ok
+          ? {
+              prepared: true,
+              branch: 'would send only with --confirm and DRY_RUN=false after the contract is deployed and owner setup is verified',
+              to: deployedAddress,
+              selector: encodeArbExecuteRoute(built.route).slice(0, 10),
+              calldata: encodeArbExecuteRoute(built.route),
+              minOut: contractMinOut.toString(),
+              minProfitUsd: '0',
+              deadline: built.route.deadline.toString(),
+            }
+          : { prepared: false, reason: built.reason };
+      }
+    }
+
     const read = dualTime(Date.now());
     const chainReport: Record<string, unknown> = {
       readOnly: true,
       chain: pair.chainName,
       chainId: pair.chainId,
       pair: pair.id,
+      executablePair,
       block: Number(blockNumber),
       blockNumber: blockNumber.toString(),
       rpcHost,
@@ -346,6 +473,8 @@ async function main(): Promise<void> {
         };
       }),
       best: scan.best ?? null,
+      executeReadiness,
+      executePlan,
       floorCleared: scan.best?.status === 'OK' ? scan.best.floor.ok : false,
       verdict:
         scan.best === undefined
@@ -436,6 +565,10 @@ async function main(): Promise<void> {
       }
     }
     console.log(`verdict: ${String(report.verdict)}`);
+    const readiness = report.executeReadiness as { ready: boolean; contract: string; reason: string };
+    console.log(`execute readiness: ${readiness.ready ? 'READY' : 'NOT READY'} · contract ${readiness.contract} · ${readiness.reason}`);
+    const plan = report.executePlan as { prepared: boolean; reason?: string; selector?: string; minOut?: string };
+    console.log(`execute plan: ${plan.prepared ? `PREPARED selector ${String(plan.selector)} minOut ${String(plan.minOut)} (unsigned; read-only)` : `NOT PREPARED · ${String(plan.reason)}`}`);
     if (report.replay !== undefined) {
       const replayInfo = report.replay as { passes: Array<Record<string, unknown>> };
       console.log('read-only replay:');
@@ -444,7 +577,7 @@ async function main(): Promise<void> {
       }
     }
   }
-  console.log(`\narbitrage scan read-only: nothing signed, nothing sent. pairs configured: ${ARB_PAIRS.map((p) => p.id).join(', ')}`);
+  console.log(`\narbitrage scan read-only: nothing signed, nothing sent. quote pairs: ${ARB_PAIRS.map((p) => p.id).join(', ')}; executable pairs: ${ARB_EXECUTABLE_PAIRS.map((p) => p.id).join(', ')}`);
 }
 
 main().catch((err: unknown) => {
