@@ -5231,6 +5231,28 @@
         "at": "2026-12-26T20:19:03Z",
         "expires": "2026-12-27T00:19:03Z"
       }
+    },
+    {
+      "id": "m369-self-maintaining-operations-and-reporting-f",
+      "title": "m369: self-maintaining operations and reporting for Chenzo",
+      "state": "open",
+      "opened": "2026-12-26T21:18:29Z",
+      "next": "Build the self-maintain system: job homes, heartbeats, fault ladder, maintenance, reports, status page, drills and copy-paste install lines.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-26T21:18:36Z",
+          "note": "freebuff: Claimed m369 self-maintaining operations and reporting task."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
+        "at": "2026-12-26T21:18:36Z",
+        "expires": "2026-12-27T01:18:36Z"
+      }
     }
   ]
 }
