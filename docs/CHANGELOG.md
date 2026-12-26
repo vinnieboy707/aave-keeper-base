@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-26 - Live council gate and hardened key import (m368, spec version 39)
+
+spec-version: 39
+spec-sha256: 897e35b862e18af58340c61fc93a034a930df56300855de19a74141a4197debc
+
+- **What changed.** Added `readCouncilTradeApproval` in `src/supabase.ts`: it reads `public.council_proposals` and `public.council_votes` through the live Supabase endpoint, requires an unsuperseded passed trade for the chain that targets the keeper contract, checks veto fields and verifies the votes with `checkCouncilVote`. A missing proposal, target mismatch, veto, malformed vote, short quorum, no vote or failed read refuses. Wired it into the live send path: `src/index.ts` passes `councilGate` to `runKeeper`, and `src/keeper.ts` refuses before any payout read or send and audits `council_approved` when it passes. Hardened `scripts/import-secrets.mjs`: refuses symlink sources/targets/config dirs and loose source permissions, writes targets atomically at mode 600, tightens the config directory to 700, and recognizes all documented `.env.example` key names.
+- **Checks and limits.** `tests/supabase.test.ts` (4 new), `tests/import-secrets.test.ts` (3 new) and `tests/end-to-end.test.ts` passed; typecheck, `check:criticality`, `check:stats`, `check:swallowed-errors` and the documentation gates are run before commit. Live tables were read on 2026-12-26: 3 proposals, newest passed proposal id 5 targets a non-keeper token contract, not the keeper; no matching live council trade exists yet, so live sends refuse. No contract was changed or deployed: no Foundry toolchain and no deploy key, and the guardrails still require multisig, timelock and independent audit before a mainnet deploy.
+
 ## 2026-12-26 - Signal-to-money components audit (m367, spec version 39)
 
 spec-version: 39

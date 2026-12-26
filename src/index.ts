@@ -14,6 +14,7 @@ import { describeFatal, handleFatal, installFatalHandlers, type FatalSink } from
 import { acquireLock, releaseLock } from './lock.js';
 import { emit, keeperVersion, LOOP_PROJECT } from './loop.js';
 import { runKeeper } from './keeper.js';
+import { readCouncilTradeApproval, supabaseConfig } from './supabase.js';
 import { log, setDebug } from './logger.js';
 import { appendAudit, loadPolicy, loadState, saveState } from './policy.js';
 import { assessLiveSigner, attachKeeperSigner } from './signer.js';
@@ -449,6 +450,23 @@ async function main(): Promise<void> {
         blind: () => triggers.blindness(),
         head: () => triggers.head,
         prices: () => triggers.prices,
+      },
+      // S3: every live send needs a passed council trade targeting this
+      // keeper contract on this chain. A missing key, table or proposal refuses.
+      councilGate: async ({ chainId }) => {
+        try {
+          if (cfg.flashLiquidator === undefined) {
+            return { ok: false, code: 'S3_NO_TARGET', reason: 'FLASH_LIQUIDATOR is not set; no council target' };
+          }
+          return await readCouncilTradeApproval(supabaseConfig(), {
+            chain: String(chainId),
+            kind: 'trade',
+            targetContract: cfg.flashLiquidator,
+          });
+        } catch (err) {
+          const message = err instanceof Error ? (err.message.split('\n')[0] ?? 'unknown') : String(err);
+          return { ok: false, code: 'S3_COUNCIL_CONFIG', reason: message };
+        }
       },
     });
   } finally {

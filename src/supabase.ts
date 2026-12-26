@@ -20,6 +20,7 @@
  *    message; the Authorization header is never echoed, logged or thrown.
  */
 import type { AttemptFeeLedgerRow, PublicFeeLedgerRow } from './roll.js';
+import { checkCouncilVote } from './end-to-end.js';
 
 export interface SupabaseConfig {
   /** `https://<ref>.supabase.co`, no trailing slash. */
@@ -246,6 +247,121 @@ export async function getRows<T>(
   }
   const parsed: unknown = JSON.parse(body);
   return Array.isArray(parsed) ? { ok: true, rows: parsed as T[] } : { ok: false, status: response.status, error: 'response was not a JSON array' };
+}
+
+/** One row of public.council_proposals as the live S3 gate reads it. */
+export interface CouncilProposalRow {
+  id: number | string;
+  kind: string;
+  state: string;
+  change_hash: string;
+  target_chain: string;
+  target_contract: string | null;
+  target_path: string | null;
+  voter_count: number;
+  votes_needed: number;
+  veto_owner: string | null;
+  veto_governance: string | null;
+  superseded_by: number | string | null;
+  ts: string;
+}
+
+/** One row of public.council_votes. */
+export interface CouncilVoteRow {
+  id: number | string;
+  proposal_id: number | string;
+  cell: string;
+  vote: string;
+  reason: string | null;
+  ts: string;
+}
+
+export type CouncilTradeApproval =
+  | { ok: true; proposalId: string; changeHash: string; yes: number; quorum: number; targetContract: string }
+  | { ok: false; code: string; reason: string };
+
+/**
+ * S3 live gate: reads the newest passed council trade proposal for this chain
+ * and verifies its votes with checkCouncilVote. It fails closed on a missing
+ * proposal, a target mismatch, a veto, a malformed vote, a short quorum or a
+ * failed read. It never returns an empty approval.
+ */
+export async function readCouncilTradeApproval(
+  cfg: SupabaseConfig,
+  input: { chain: string; kind?: string; targetContract: string; fetchImpl?: FetchLike },
+): Promise<CouncilTradeApproval> {
+  const chain = input.chain.trim().toLowerCase();
+  const kind = (input.kind ?? 'trade').trim().toLowerCase();
+  const target = input.targetContract.trim().toLowerCase();
+  if (chain === '' || kind === '' || !/^0x[0-9a-f]{40}$/.test(target)) {
+    return { ok: false, code: 'S3_BAD_INPUT', reason: 'council gate needs a chain, a kind and a 20-byte target contract' };
+  }
+  const publicCfg: SupabaseConfig = { ...cfg, profile: 'public' };
+  const proposalPath =
+    'council_proposals?select=id,kind,state,change_hash,target_chain,target_contract,target_path,voter_count,votes_needed,veto_owner,veto_governance,superseded_by,ts' +
+    `&state=eq.passed&superseded_by=is.null&kind=eq.${encodeURIComponent(kind)}&target_chain=eq.${encodeURIComponent(chain)}` +
+    '&order=ts.desc&limit=10';
+  let proposals: CouncilProposalRow[];
+  try {
+    const read = await getRows<CouncilProposalRow>(publicCfg, proposalPath, { fetchImpl: input.fetchImpl });
+    if (!read.ok) return { ok: false, code: 'S3_COUNCIL_READ_FAILED', reason: `council_proposals read FAILED (http ${read.status}): ${read.error}` };
+    proposals = read.rows;
+  } catch (err) {
+    const message = err instanceof Error ? err.message.split('\n')[0] ?? 'unknown' : String(err);
+    return { ok: false, code: 'S3_COUNCIL_READ_FAILED', reason: `council_proposals read FAILED: ${message}` };
+  }
+  if (proposals.length === 0) {
+    return { ok: false, code: 'S3_NO_COUNCIL_PROPOSAL', reason: `no passed council ${kind} proposal for chain ${chain}` };
+  }
+  const proposal = proposals.find((row) => (row.target_contract ?? '').trim().toLowerCase() === target);
+  if (proposal === undefined) {
+    return { ok: false, code: 'S3_COUNCIL_TARGET_MISMATCH', reason: `no passed council ${kind} proposal on ${chain} targets ${target}` };
+  }
+  if (proposal.state !== 'passed' || proposal.superseded_by !== null) {
+    return { ok: false, code: 'S3_COUNCIL_STATE', reason: 'council proposal is not an unsuperseded passed proposal' };
+  }
+  if ((proposal.veto_owner ?? '').trim() !== '' || (proposal.veto_governance ?? '').trim() !== '') {
+    return { ok: false, code: 'S3_COUNCIL_VETO', reason: 'council proposal carries a veto owner or governance veto' };
+  }
+  let votes: CouncilVoteRow[];
+  try {
+    const read = await getRows<CouncilVoteRow>(
+      publicCfg,
+      `council_votes?select=id,proposal_id,cell,vote,reason,ts&proposal_id=eq.${encodeURIComponent(String(proposal.id))}&order=id.asc`,
+      { fetchImpl: input.fetchImpl },
+    );
+    if (!read.ok) return { ok: false, code: 'S3_COUNCIL_READ_FAILED', reason: `council_votes read FAILED (http ${read.status}): ${read.error}` };
+    votes = read.rows;
+  } catch (err) {
+    const message = err instanceof Error ? err.message.split('\n')[0] ?? 'unknown' : String(err);
+    return { ok: false, code: 'S3_COUNCIL_READ_FAILED', reason: `council_votes read FAILED: ${message}` };
+  }
+  const mapped = votes.map((row) => {
+    const raw = row.vote.trim().toLowerCase();
+    if (raw !== 'yes' && raw !== 'no' && raw !== 'abstain') {
+      return { ok: false as const, code: 'S3_BAD_VOTE', reason: `council vote from ${row.cell} has an unknown choice` };
+    }
+    const choice: 'yes' | 'no' | 'abstain' = raw;
+    return { ok: true as const, vote: { voter: row.cell, choice } };
+  });
+  const bad = mapped.find((vote) => !vote.ok);
+  if (bad !== undefined && !bad.ok) return { ok: false, code: bad.code, reason: bad.reason };
+  const checked = checkCouncilVote({
+    proposalId: String(proposal.id),
+    actionRef: `council:${String(proposal.id)}:${proposal.change_hash}`,
+    eligibleVoters: Number(proposal.voter_count),
+    quorum: Number(proposal.votes_needed),
+    votes: mapped.flatMap((vote) => (vote.ok ? [vote.vote] : [])),
+  });
+  if (!checked.ok) return checked;
+  return {
+    ok: true,
+    proposalId: String(proposal.id),
+    changeHash: proposal.change_hash,
+    yes: checked.yes,
+    quorum: checked.quorum,
+    targetContract: proposal.target_contract ?? target,
+  };
 }
 
 /**

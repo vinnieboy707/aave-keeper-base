@@ -13,6 +13,7 @@ import {
   getRows,
   postRows,
   putObject,
+  readCouncilTradeApproval,
   supabaseConfig,
   type FetchLike,
   type SupabaseConfig,
@@ -256,4 +257,94 @@ test('a transport error that never clears is loud, names the reason, and never l
   assert.equal(upload.status, 0);
   assert.match(upload.error ?? '', /supabase storage POST failed: socket closed/);
   assert.doesNotMatch(upload.error ?? '', new RegExp(KEY));
+});
+
+const COUNCIL_TARGET = '0x1111111111111111111111111111111111111111';
+const councilProposal = (overrides: Record<string, unknown> = {}) => ({
+  id: 9,
+  kind: 'trade',
+  state: 'passed',
+  change_hash: 'abc123',
+  target_chain: 'base',
+  target_contract: COUNCIL_TARGET,
+  target_path: '',
+  voter_count: 5,
+  votes_needed: 3,
+  veto_owner: null,
+  veto_governance: null,
+  superseded_by: null,
+  ts: '2026-12-26T00:00:00Z',
+  ...overrides,
+});
+const councilVote = (id: number, vote = 'yes') => ({
+  id,
+  proposal_id: 9,
+  cell: `CELL ${id}`,
+  vote,
+  reason: 'test',
+  ts: '2026-12-26T00:00:00Z',
+});
+const councilResponder = (proposals: unknown[], votes: unknown[]) =>
+  recorder((call) => ({
+    status: 200,
+    body: JSON.stringify(call.url.includes('council_proposals') ? proposals : votes),
+  }));
+
+test('council gate approves only a passed unsuperseded proposal with quorum and no no-vote', async () => {
+  const { fetchImpl, calls } = councilResponder([councilProposal()], [councilVote(1), councilVote(2), councilVote(3)]);
+  const result = await readCouncilTradeApproval(cfg(), { chain: 'base', targetContract: COUNCIL_TARGET, fetchImpl });
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.equal(result.proposalId, '9');
+  assert.equal(result.changeHash, 'abc123');
+  assert.equal(result.yes, 3);
+  assert.equal(result.quorum, 3);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0]?.headers['accept-profile'], 'public');
+  assert.match(calls[0]?.url ?? '', /state=eq\.passed/);
+  assert.match(calls[0]?.url ?? '', /superseded_by=is\.null/);
+  assert.match(calls[1]?.url ?? '', /proposal_id=eq\.9/);
+});
+
+test('council gate fails closed on no proposal or a target mismatch', async () => {
+  const none = councilResponder([], []);
+  const noProposal = await readCouncilTradeApproval(cfg(), { chain: 'base', targetContract: COUNCIL_TARGET, fetchImpl: none.fetchImpl });
+  assert.equal(noProposal.ok, false);
+  assert.equal(noProposal.code, 'S3_NO_COUNCIL_PROPOSAL');
+
+  const other = councilResponder([councilProposal({ target_contract: '0x2222222222222222222222222222222222222222' })], []);
+  const mismatch = await readCouncilTradeApproval(cfg(), { chain: 'base', targetContract: COUNCIL_TARGET, fetchImpl: other.fetchImpl });
+  assert.equal(mismatch.ok, false);
+  assert.equal(mismatch.code, 'S3_COUNCIL_TARGET_MISMATCH');
+});
+
+test('council gate refuses a short quorum or a no vote', async () => {
+  const short = councilResponder([councilProposal()], [councilVote(1), councilVote(2)]);
+  const noQuorum = await readCouncilTradeApproval(cfg(), { chain: 'base', targetContract: COUNCIL_TARGET, fetchImpl: short.fetchImpl });
+  assert.equal(noQuorum.ok, false);
+  assert.equal(noQuorum.code, 'S3_NO_QUORUM');
+
+  const against = councilResponder([councilProposal()], [councilVote(1), councilVote(2), councilVote(3, 'no')]);
+  const noVote = await readCouncilTradeApproval(cfg(), { chain: 'base', targetContract: COUNCIL_TARGET, fetchImpl: against.fetchImpl });
+  assert.equal(noVote.ok, false);
+  assert.equal(noVote.code, 'S3_NO_VOTE');
+});
+
+test('council gate refuses a veto, a malformed vote and a failed read', async () => {
+  const veto = councilResponder([councilProposal({ veto_governance: 'GOV' })], [councilVote(1), councilVote(2), councilVote(3)]);
+  const vetoed = await readCouncilTradeApproval(cfg(), { chain: 'base', targetContract: COUNCIL_TARGET, fetchImpl: veto.fetchImpl });
+  assert.equal(vetoed.ok, false);
+  assert.equal(vetoed.code, 'S3_COUNCIL_VETO');
+
+  const badVote = councilResponder([councilProposal()], [councilVote(1, 'maybe')]);
+  const malformed = await readCouncilTradeApproval(cfg(), { chain: 'base', targetContract: COUNCIL_TARGET, fetchImpl: badVote.fetchImpl });
+  assert.equal(malformed.ok, false);
+  assert.equal(malformed.code, 'S3_BAD_VOTE');
+
+  const failed = recorder(() => ({ status: 503, body: `unavailable ${KEY}` }));
+  const failedRead = await readCouncilTradeApproval(cfg(), { chain: 'base', targetContract: COUNCIL_TARGET, fetchImpl: failed.fetchImpl });
+  assert.equal(failedRead.ok, false);
+  assert.equal(failedRead.code, 'S3_COUNCIL_READ_FAILED');
+  assert.match(failedRead.reason, /FAILED/);
+  assert.doesNotMatch(failedRead.reason, new RegExp(KEY));
 });

@@ -100,7 +100,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/signer.ts` | code | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, the live operator-separation law, and the one-way v3 encryption used to save the owner keystore without the plain key. | `env-names.test.ts`<br>`keeper-command.test.ts`<br>`owner-key.test.ts`<br>`signer.test.ts` | Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital. |
 | `src/write-path.ts` | module | The mainnet write path (m344): one fixed Flashbots Protect Fast Mode endpoint, https://rpc.flashbots.net/fast?blockRange=2, with no canRevert and no hint=calldata; a URL validator that refuses every mutation; and a single-endpoint transport that fails loudly and never falls back to a public RPC. Reads never use it. | `write-path.test.ts` | No live Flashbots Protect send is made; the transport is tested against a fake fetch and source pins. |
 
-### Tier 1 — Money rules (67)
+### Tier 1 — Money rules (68)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -125,6 +125,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/debt-loop.ts` | code | Pure six-link debt loop check for one confirmed liquidation: borrower health before below 1.00 and after improved, fresh positive oracle price, successful liquidation call with our contract as liquidator and covered debt at or below requested, allowed swap path with at least one swap and output at or above minimum, owner credit at or above expected profit, and gas cost matching gas used times effective gas price within cap with net profit above floor. Each link requires source and UTC read time; a failure raises one alert. | `debt-loop.test.ts` | The check evaluates an evidence file; collection of the six live reads from a confirmed receipt is manual until the first live send exists. |
 | `src/direction.ts` | code | Which way round a route pays: per-direction wins, misses and recent nets, persisted in state/directions.json, pruned by age, size and sample window, and used to stop trying a direction that has never won. | `direction.test.ts` | The record is not shared between hosts, by design: a second keeper starts with an empty book. |
 | `src/dislocation.ts` | code | Spread z-score per pair against its own rolling mean and standard deviation, with named states (warming, stale-venue, noise, dislocated), a cost-gated verdict, and the pool book's activity signal. | `dislocation.test.ts` | The sample contained no known winner, so the winner-firing claim is untested rather than disproven. |
+| `src/end-to-end.ts` | code | End-to-end owner-profit and council-vote checks used by the owner proof and the live council gate. | `end-to-end.test.ts` | — |
 | `src/event-feed.ts` | code | Per-pool subscription feed feeding the rolling book, with per-pool exponential reconnect, named stale/degraded states and a one-line health report. | `event-feed.test.ts` | The transport is injected; the viem subscription in scripts/feed.ts is exercised only against a live endpoint. |
 | `src/finish-plan.mjs` | code | The one shared mainnet finish plan: chain 1, contract, owner and operator constants, the baked mainnet alert channel, the 0.005 ETH target shared with the MIN_SIGNER_ETH default, the 21,000 transfer gas, the mainnetPreflightEnv used by gate:100 and status:mainnet so readiness reads the phone alert and role settings, and the planFunding arithmetic: sendWei first, zero gas and zero owner requirement when the operator already holds the target, and sendWei + 21,000 gas times the gas price otherwise with the exact owner shortfall and capped send. Imported by src/phone-finish.ts, src/phone-command.ts, scripts/mainnet-status.mjs and scripts/gate-100.mjs; plain ESM so node can load it without a TypeScript loader. | `mainnet-status.test.ts`<br>`phone-steps-fixes.test.ts` | Pure arithmetic only; the chain reads and gas price come from the caller. |
 | `src/flash-fee.ts` | code | Reads Balancer's live flash fee: Vault getProtocolFeesCollector, then getFlashLoanFeePercentage in WAD, parsed to whole bps with every impossible value refused. | `flash-fee.test.ts` | The reading is cached for 5 minutes, so a governance change is priced within one cache window. |
@@ -250,7 +251,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (544)
+### Tier 3 — Operator tooling and guards (543)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -500,7 +501,6 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/deploy-gate.ts` | tooling | Pure rules for the one deploy process gate: requires verify exit 0, a fresh real-state proof with chain, block, source, value and UTC plus PT read time, a completed_stages row with completed_at no more than 30 minutes old, an exact rollback command for every deploy path in docs/ROLLBACK.md, and all five agent passes (verify, real-state-proof, completed-stage, rollback-line, deploy-process). A missing or failed report is a refusal. | `deploy-gate.test.ts` | Pure rules only; the CLI runs verify, the read-only RPC proof, the live public.completed_stages row check, the stage file read and the wiring checks. |
 | `src/deploy-roles.ts` | module | The role half of a deployment as pure rules: the refusals before a transaction is built (unset roles, one key in both, keeper key material named as the owner) and the read-back that owner() and operator() are exactly the addresses asked for. | `deploy-roles.test.ts` | — |
 | `src/doc-scripts.mjs` | module | Pure rule for the doc script reference gate: finds every `npm run` or `npm run-script` reference whose script package.json does not define, allows npm flags before the script name and ignores prose where a closing backtick follows `npm run`. | `doc-scripts.test.ts` | — |
-| `src/end-to-end.ts` | code | End-to-end owner-profit and council-vote checks used by the owner proof. | `end-to-end.test.ts` | — |
 | `src/error-log.d.mts` | code | Type declarations for the one error path module. | — | — |
 | `src/error-log.mjs` | code | One error path: build, write and read error rows against public.error_log with the public.cell_log fallback and one schema. | `error-ladders.test.ts` | — |
 | `src/first-send-rehearsal.ts` | tooling | Pure rules and orchestration for the first-send rehearsal: prints the local-fork-only banner, refuses with FORK_RPC_UNSET when MAINNET_FORK_RPC_URL is unset and with FORK_RPC_INVALID, FORK_BLOCK_INVALID, FORK_START_FAILED or FORK_NOT_LOCAL on bad fork input; requires READINESS: PASS 40/40 with 0 skipped from the shared parser; checks fork chain 1, contract code, owner, operator and paused state; requires a liquidatable watched account, an allowed swap path and a positive close-factor debt; refuses a reverted eth_call or liquidation, a missing Liquidated event, an owner not paid the event profit, a non-empty contract or a non-positive profit or bonus; and checks the zero-line USD8 floor (net after gas above zero, margin must be 0) against net profit after gas. A refusal is never a pass and a failed read is never zero. | `first-send-rehearsal.test.ts` | The fork and chain reads are injected; the real anvil fork, preflight subprocess and contract reads live in scripts/rehearse-first-send.ts. |
@@ -1029,6 +1029,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/index.ts` | 2 | → | `src/loop.ts` | 2 | same tier |
 | `src/index.ts` | 2 | → | `src/policy.ts` | 1 | Tier 2 consumes money code |
 | `src/index.ts` | 2 | → | `src/signer.ts` | 0 | Tier 2 consumes money code |
+| `src/index.ts` | 2 | → | `src/supabase.ts` | 2 | same tier |
 | `src/index.ts` | 2 | → | `src/triggers.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper-help.ts` | 2 | → | `src/terminal-style.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper-repair.ts` | 2 | → | `src/config.ts` | 1 | Tier 2 consumes money code |
@@ -1187,6 +1188,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/solana.ts` | 2 | → | `src/profit-floor.ts` | 0 | Tier 2 consumes money code |
 | `src/solana.ts` | 2 | → | `src/scout-targets.mjs` | 1 | Tier 2 consumes money code |
 | `src/strategy-lab.ts` | 3 | → | `src/agent-learning.ts` | 3 | same tier |
+| `src/supabase.ts` | 2 | → | `src/end-to-end.ts` | 1 | Tier 2 consumes money code |
 | `src/supabase.ts` | 2 | → | `src/roll.ts` | 2 | same tier |
 | `src/timeline.ts` | 3 | → | `src/activation.ts` | 3 | same tier |
 | `src/timeline.ts` | 3 | → | `src/competition.ts` | 2 | Tier 3 consumes money code |
@@ -1231,6 +1233,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/price-usd.ts` | 1 | 3 | `src/market.ts` |
 | `src/replay.ts` | 1 | 3 | `src/replay-loop.ts` |
 | `src/roll.ts` | 2 | 3 | — |
+| `src/supabase.ts` | 2 | 3 | — |
 | `src/terminal-style.ts` | 1 | 3 | `src/debt-loop.ts`<br>`src/logger.ts` |
 | `src/triggers.ts` | 1 | 3 | `src/config.ts` |
 | `src/tuning.ts` | 1 | 3 | `src/config.ts` |
@@ -1258,7 +1261,6 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/records.ts` | 2 | 2 | — |
 | `src/scout-targets.mjs` | 1 | 2 | — |
 | `src/signer.ts` | 0 | 2 | `src/phone-command.ts` |
-| `src/supabase.ts` | 2 | 2 | — |
 | `src/swap-pause.ts` | 1 | 2 | — |
 | `src/agent-learning.ts` | 3 | 1 | — |
 | `src/arb-priority.ts` | 0 | 1 | `src/execute.ts` |
@@ -1272,6 +1274,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/crossing-eta.ts` | 2 | 1 | — |
 | `src/decisions.ts` | 2 | 1 | — |
 | `src/dislocation.ts` | 1 | 1 | `src/event-feed.ts` |
+| `src/end-to-end.ts` | 1 | 1 | — |
 | `src/env-canon.ts` | 2 | 1 | — |
 | `src/eyes.ts` | 2 | 1 | — |
 | `src/fatal.ts` | 2 | 1 | — |

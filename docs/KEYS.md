@@ -17,6 +17,12 @@ variables, the user file, the project `.env`, the defaults in `.env.example`.
 user file it read; `npm run secrets:import -- <file>` merges a file exported
 from another machine, listing key names only.
 
+Before importing, run `chmod 600 <file>` on the source file. The importer
+refuses a symlink, a non-regular file, or a source readable by group or others
+(`mode & 0o077`); it writes targets at mode 600, tightens the config directory
+to 700, and lists key names only. Unknown keys stay ignored and values are never
+printed.
+
 `npm run keys:check` validates everything that is present. It prints provider
 hosts and addresses only; webhook URLs are shown with key segments replaced by
 `***`, and private keys are never rendered.

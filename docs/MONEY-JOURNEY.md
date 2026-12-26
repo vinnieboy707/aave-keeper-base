@@ -10,7 +10,7 @@ from this batch run by Chenzo.
 | --- | --- | --- | --- | --- | --- | --- |
 | S1 discovery | Read health, find accounts under 1.00 | `src/ws-watch.ts`, `src/triggers.ts` | `public.project_events` | `src/alerts.ts` `sendAlert` | `tests/startup.test.ts`, `tests/watch-mainnet-output.test.ts` | BUILT |
 | S2 solidifying | Real size, bonus, debt, gas, net, lender, floor, fresh quote | `src/sizing.ts` `sizeTrade`, `src/liquidation-math.ts` `sizeLiquidation`, `src/policy.ts` `evaluate`, `src/profit-floor.ts`, `src/v3-math.ts` `quotePath`, `contracts/UniversalExecutor.sol` `chooseLender` | `public.attempt_fee_ledger` (attempt) | `src/alerts.ts` `sendAlert` | `tests/policy.test.ts`, `tests/route-plan.test.ts` | PARTIAL |
-| S3 approval | Council vote, owner/operator auth, caps, simulate pass | `src/policy.ts` `evaluate`, `src/caps.ts`, `src/first-send-rehearsal.ts`; council vote check `src/end-to-end.ts` `checkCouncilVote` | `public.project_events` | `src/alerts.ts` `sendAlert` | `tests/policy.test.ts`, `tests/end-to-end.test.ts` | PARTIAL |
+| S3 approval | Council vote, owner/operator auth, caps, simulate pass | `src/policy.ts` `evaluate`, `src/caps.ts`, `src/first-send-rehearsal.ts`; council vote check `src/end-to-end.ts` `checkCouncilVote`; live gate `src/supabase.ts` `readCouncilTradeApproval` wired in `src/index.ts` | `public.council_proposals`, `public.council_votes`; `public.project_events` | `src/alerts.ts` `sendAlert` | `tests/policy.test.ts`, `tests/end-to-end.test.ts`, `tests/supabase.test.ts` | PARTIAL |
 | S4 execution | One tx: flash loan, liquidation, swap, repay | `src/execute.ts` `sendAndCharge`, `contracts/UniversalExecutor.sol` `executePlan` | `public.attempt_fee_ledger` | `src/alerts.ts` `sendAlert` | `contracts/test/UniversalExecutor.t.sol`, `tests/first-send-rehearsal.test.ts` | PARTIAL |
 | S5 confirmation | Tx mined, receipt ok | `src/execute.ts` `sendAndCharge` receipt wait, `src/outcome-logs.ts` `writeSuccess` | `public.success_log` | `src/alerts.ts` `sendAlert` | `tests/outcome-logs.test.ts`, `tests/execute.test.ts` | PARTIAL |
 | S6 proof the money is mine | Owner balance before and after, profit to owner, fee ledger row, gas subtracted, explorer link | `src/payout.ts` `verifyPayout`, `src/fee-ledger.ts` `writeSendFeeLedger`; owner balance before and after `src/end-to-end.ts` `readOwnerBalanceBeforeAndAfter`/`proveOwnerProfit` | `public.fee_ledger` | `src/alerts.ts` `sendAlert` | `tests/payout.test.ts`, `tests/end-to-end.test.ts` | PARTIAL |
@@ -39,7 +39,11 @@ Status PARTIAL.
 
 Owner and operator roles are checked, policy caps are applied, and the
 `simulate` call must pass before a send. Part built: policy limits, caps and
-the first-send rehearsal simulation. Council vote is NOT BUILT. Status PARTIAL.
+the first-send rehearsal simulation. The live council gate reads the newest
+passed, unsuperseded `public.council_proposals` trade for the chain and target
+contract and verifies its votes from `public.council_votes`; a missing proposal,
+target mismatch, veto, short quorum, no vote or failed read refuses the send.
+Status PARTIAL until a matching live proposal is passed and a live send runs.
 
 ## S4 execution
 

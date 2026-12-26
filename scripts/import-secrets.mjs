@@ -10,7 +10,21 @@
  * or unrecognised document, or a value with whitespace or an inner quote, is
  * refused before any file is touched.
  */
-import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  closeSync,
+  constants as fsConstants,
+  existsSync,
+  fsyncSync,
+  lstatSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  renameSync,
+  statSync,
+  unlinkSync,
+  writeSync,
+} from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -26,36 +40,94 @@ export const CLOUDFLARE_FILE = 'cloudflare.env';
  * deployment names live in cloudflare.env, the rest in secrets.env.
  */
 export const RECOGNIZED_KEYS = Object.freeze({
+  // Signing, deploy and owner material.
   OPERATER_OF_KEEPER_PRIVATE_KEY: SECRETS_FILE,
-  RELAY_KEEPER_TOKEN: SECRETS_FILE,
-  RENDER_API_KEY: CLOUDFLARE_FILE,
-  SUPABASE_URL: SECRETS_FILE,
-  SUPABASE_PUBLISHABLE_KEY: SECRETS_FILE,
-  SUPABASE_SECRET_KEY: SECRETS_FILE,
-  SUPABASE_JWKS_URL: SECRETS_FILE,
-  SERVICE_ROLE_KEY: SECRETS_FILE,
-  ETHERSCAN_API_KEY: SECRETS_FILE,
-  CLOUDFLARE_API_TOKEN: CLOUDFLARE_FILE,
-  CLOUDFLARE_ACC_ID: CLOUDFLARE_FILE,
-  CLOUDFLARE_ACCESS_KEY_ID: CLOUDFLARE_FILE,
-  CLOUDFLARE_SECRET_ACCESS_KEY: CLOUDFLARE_FILE,
-  CLOUDFLARE_S3_API_ENDPOINT: CLOUDFLARE_FILE,
+  PRIVATE_KEY: SECRETS_FILE,
+  DEPLOY_KEY: SECRETS_FILE,
+  KEYSTORE_FILE: SECRETS_FILE,
+  KEYSTORE_PASSWORD_FILE: SECRETS_FILE,
+  KEYSTORE_PASSWORD: SECRETS_FILE,
+  DEPLOY_KEYSTORE_FILE: SECRETS_FILE,
+  DEPLOY_KEYSTORE_PASSWORD_FILE: SECRETS_FILE,
+  DEPLOY_KEYSTORE_PASSWORD: SECRETS_FILE,
+  OWNER_KEYSTORE_FILE: SECRETS_FILE,
+  OWNER_KEYSTORE_PASSWORD_FILE: SECRETS_FILE,
+  OWNER_KEYSTORE_PASSWORD: SECRETS_FILE,
   OWNER_WALLET: SECRETS_FILE,
   OWNER_PRIVATE_KEY: SECRETS_FILE,
   WALLET: SECRETS_FILE,
   WALLET_PRIVATE_KEY: SECRETS_FILE,
   WALLET_2: SECRETS_FILE,
   WALLET_2_PRIVATE_KEY: SECRETS_FILE,
-  UNISWAP_API_KEY: SECRETS_FILE,
-  ONEINCH_API: SECRETS_FILE,
-  BRAIN_TOKEN: SECRETS_FILE,
-  NODECLOUD_STAT_API: SECRETS_FILE,
-  NODECLOUD_KEYS_API: SECRETS_FILE,
-  NODECORE_API: SECRETS_FILE,
+  OWNER_ADDRESS: SECRETS_FILE,
+  OPERATOR_ADDRESS: SECRETS_FILE,
+  DEPLOYER_ADDRESS: SECRETS_FILE,
+  SWEEP_TO: SECRETS_FILE,
+  SWEEP_KEEP_ETH: SECRETS_FILE,
+  // RPC, RPC keys and chain endpoints.
+  BASE_RPC_URL: SECRETS_FILE,
+  RPC_URL: SECRETS_FILE,
+  RPC_URLS: SECRETS_FILE,
+  BASE_WS_RPC_URL: SECRETS_FILE,
+  WS_RPC_URL: SECRETS_FILE,
   ARB_ONE_RPC: SECRETS_FILE,
   ARB_ONE_WSS: SECRETS_FILE,
   SOL_RPC: SECRETS_FILE,
   SOL_WSS: SECRETS_FILE,
+  // Alerts, relay and webhooks.
+  RELAY_KEEPER_TOKEN: SECRETS_FILE,
+  RELAY_TOKEN: SECRETS_FILE,
+  KEEPER_WEBHOOK_URL: SECRETS_FILE,
+  KEEPER_WEBHOOK_TOKEN: SECRETS_FILE,
+  ALERT_WEBHOOK_URL: SECRETS_FILE,
+  ALERT_NTFY_URL: SECRETS_FILE,
+  ALERT_NTFY_TOPIC: SECRETS_FILE,
+  TELEGRAM_BOT_TOKEN: SECRETS_FILE,
+  TELEGRAM_CHAT_ID: SECRETS_FILE,
+  BRAIN_TOKEN: SECRETS_FILE,
+  BRAIN_URL: SECRETS_FILE,
+  // Supabase, database and hub.
+  SUPABASE_URL: SECRETS_FILE,
+  NEXT_PUBLIC_SUPABASE_URL: SECRETS_FILE,
+  SUPABASE_PUBLISHABLE_KEY: SECRETS_FILE,
+  SUPABASE_SECRET_KEY: SECRETS_FILE,
+  SUPABASE_SERVICE_KEY: SECRETS_FILE,
+  SUPABASE_SERVICE_ROLE_KEY: SECRETS_FILE,
+  SUPABASE_KEY: SECRETS_FILE,
+  SUPABASE_JWKS_URL: SECRETS_FILE,
+  SUPABASE_KEEPER_SCHEMA: SECRETS_FILE,
+  SERVICE_ROLE_KEY: SECRETS_FILE,
+  DATABASE_URL: SECRETS_FILE,
+  HUB_INGEST_URL: SECRETS_FILE,
+  HUB_DEVICE_KEY_FILE: SECRETS_FILE,
+  // Providers and explorer keys.
+  ETHERSCAN_API_KEY: SECRETS_FILE,
+  BASESCAN_API_KEY: SECRETS_FILE,
+  ARBISCAN_API_KEY: SECRETS_FILE,
+  VERIFY_API_URL: SECRETS_FILE,
+  UNISWAP_API_KEY: SECRETS_FILE,
+  ONEINCH_API: SECRETS_FILE,
+  NODECLOUD_STAT_API: SECRETS_FILE,
+  NODECLOUD_KEYS_API: SECRETS_FILE,
+  NODECORE_API: SECRETS_FILE,
+  COINMARKETCAP_API_KEY: SECRETS_FILE,
+  CRYPTOCOMPARE_API_KEY: SECRETS_FILE,
+  OPENROUTER_API_KEY: SECRETS_FILE,
+  GROQ_API_KEY: SECRETS_FILE,
+  GEMINI_API_KEY: SECRETS_FILE,
+  AI_API_KEY: SECRETS_FILE,
+  AI_BASE_URL: SECRETS_FILE,
+  AI_MODEL: SECRETS_FILE,
+  // Read-only dashboard.
+  DASH_TOKEN: SECRETS_FILE,
+  // Cloudflare and Render deployment names.
+  RENDER_API_KEY: CLOUDFLARE_FILE,
+  CLOUDFLARE_API_TOKEN: CLOUDFLARE_FILE,
+  CLOUDFLARE_ACC_ID: CLOUDFLARE_FILE,
+  CLOUDFLARE_ACCOUNT_ID: CLOUDFLARE_FILE,
+  CLOUDFLARE_ACCESS_KEY_ID: CLOUDFLARE_FILE,
+  CLOUDFLARE_SECRET_ACCESS_KEY: CLOUDFLARE_FILE,
+  CLOUDFLARE_S3_API_ENDPOINT: CLOUDFLARE_FILE,
 });
 
 const TARGET_FILES = [SECRETS_FILE, CLOUDFLARE_FILE];
@@ -260,9 +332,69 @@ function mergeTargetText(existingText, updates) {
  * anything is created or written; the returned report carries names, statuses,
  * line numbers and paths only, never a value.
  */
+function describeMode(mode) {
+  return `0${(mode & 0o777).toString(8).padStart(3, '0')}`;
+}
+
+/** Refuse a path that is a symlink; the import must never follow one. */
+function assertNotSymlink(path, label) {
+  let info;
+  try {
+    info = lstatSync(path);
+  } catch (error) {
+    if (error && error.code === 'ENOENT') return undefined;
+    throw refusal(`${label} could not be inspected: ${path} (${error instanceof Error ? error.message : String(error)})`, []);
+  }
+  if (info.isSymbolicLink()) {
+    throw refusal(`${label} is a symlink and is refused: ${path}`, []);
+  }
+  return info;
+}
+
+/** Existing target files are repaired to mode 600; anything else is refused. */
+function readExistingTarget(path, label) {
+  const info = assertNotSymlink(path, label);
+  if (info === undefined) return '';
+  if (!info.isFile()) throw refusal(`${label} is not a regular file: ${path}`, []);
+  try {
+    return readFileSync(path, 'utf8');
+  } catch (error) {
+    throw refusal(`${label} could not be read: ${path} (${error instanceof Error ? error.message : String(error)})`, []);
+  }
+}
+
+function assertConfigDir(configDir) {
+  const existing = assertNotSymlink(configDir, 'config directory');
+  if (existing !== undefined) {
+    if (!existing.isDirectory()) throw refusal(`config directory is not a directory: ${configDir}`, []);
+    if ((existing.mode & 0o077) !== 0) {
+      try {
+        chmodSync(configDir, CONFIG_DIR_MODE);
+      } catch (error) {
+        throw refusal(
+          `config directory mode is too open (${describeMode(existing.mode)}) and could not be set to 700: ${configDir} (${error instanceof Error ? error.message : String(error)})`,
+          [],
+        );
+      }
+    }
+    const repaired = statSync(configDir);
+    if ((repaired.mode & 0o777) !== CONFIG_DIR_MODE) {
+      throw refusal(`config directory could not be kept at mode 700: ${configDir}`, []);
+    }
+  }
+}
+
 export function importSecretDocument(options = {}) {
   const source = options.source ?? defaultInputPath(options);
-  if (!existsSync(source)) throw refusal(`input file not found: ${source}`, []);
+  const sourceInfo = assertNotSymlink(source, 'input file');
+  if (sourceInfo === undefined) throw refusal(`input file not found: ${source}`, []);
+  if (!sourceInfo.isFile()) throw refusal(`input file is not a regular file: ${source}`, []);
+  if ((sourceInfo.mode & 0o077) !== 0) {
+    throw refusal(
+      `input file permissions are too open (${describeMode(sourceInfo.mode)}); run chmod 600 ${JSON.stringify(source)} and retry`,
+      [],
+    );
+  }
   let text;
   try {
     text = readFileSync(source, 'utf8');
@@ -287,23 +419,52 @@ export function importSecretDocument(options = {}) {
     const updates = updatesByFile.get(file);
     if (updates.length === 0) continue;
     const path = join(configDir, file);
-    const existingText = existsSync(path) ? readFileSync(path, 'utf8') : '';
+    const existingText = readExistingTarget(path, `target file ${file}`);
     const merged = mergeTargetText(existingText, updates);
     for (const status of merged.statuses) statusByName.set(status.name, { status: status.status, target: path });
     writes.push({ path, text: merged.text });
   }
 
+  assertConfigDir(configDir);
   mkdirSync(configDir, { recursive: true, mode: CONFIG_DIR_MODE });
+  chmodSync(configDir, CONFIG_DIR_MODE);
   const temps = [];
-  for (const write of writes) {
-    const temp = `${write.path}.tmp-${process.pid}`;
-    writeFileSync(temp, write.text, { mode: SECRET_FILE_MODE });
-    chmodSync(temp, SECRET_FILE_MODE);
-    temps.push({ temp, path: write.path });
-  }
-  for (const { temp, path } of temps) {
-    renameSync(temp, path);
-    chmodSync(path, SECRET_FILE_MODE);
+  let cleanupWarning = '';
+  try {
+    for (const write of writes) {
+      const temp = `${write.path}.tmp-${process.pid}`;
+      const fd = openSync(
+        temp,
+        fsConstants.O_CREAT | fsConstants.O_EXCL | fsConstants.O_WRONLY | (fsConstants.O_NOFOLLOW ?? 0),
+        SECRET_FILE_MODE,
+      );
+      try {
+        writeSync(fd, write.text, null, 'utf8');
+        fsyncSync(fd);
+      } finally {
+        closeSync(fd);
+      }
+      chmodSync(temp, SECRET_FILE_MODE);
+      temps.push({ temp, path: write.path });
+    }
+    for (const { temp, path } of temps) {
+      renameSync(temp, path);
+      chmodSync(path, SECRET_FILE_MODE);
+    }
+  } catch (error) {
+    for (const { temp } of temps) {
+      try {
+        if (existsSync(temp)) unlinkSync(temp);
+      } catch (cleanupError) {
+        const reason = cleanupError instanceof Error ? cleanupError.message : String(cleanupError);
+        cleanupWarning += `; temp cleanup FAILED for ${temp}: ${reason}`;
+      }
+    }
+    if (error && error.secretValues) throw error;
+    throw refusal(
+      `could not write the secret files: ${error instanceof Error ? error.message : String(error)}${cleanupWarning}`,
+      [],
+    );
   }
 
   const results = [];

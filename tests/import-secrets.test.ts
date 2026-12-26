@@ -9,7 +9,7 @@
  */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -47,6 +47,7 @@ function runImport(home: string, args: readonly string[] = []): { status: number
 function writeKeys(home: string, lines: readonly string[], fileName = 'keys.txt'): string {
   const file = join(home, fileName);
   writeFileSync(file, `${lines.join('\n')}\n`);
+  chmodSync(file, 0o600);
   return file;
 }
 
@@ -97,6 +98,7 @@ test('imports all keys from default ~/keys.txt into both env files at mode 600 a
   assert.equal(readFileSync(cloudflare, 'utf8'), 'RENDER_API_KEY=fake-render-333\n');
   assert.equal(statSync(secrets).mode & 0o777, 0o600);
   assert.equal(statSync(cloudflare).mode & 0o777, 0o600);
+  assert.equal(statSync(join(home, '.config', 'aave-keeper')).mode & 0o777, 0o700);
 });
 
 test('updates in place, preserves order, repairs mode 600, and a second run does not duplicate', () => {
@@ -271,6 +273,7 @@ test('reports an unrecognised name and a line without a pair as IGNORED instead 
 test('refuses a missing, empty or zero-recognised file and writes nothing', () => {
   const { home, config } = fixture();
   writeFileSync(join(home, 'keys.txt'), '');
+  chmodSync(join(home, 'keys.txt'), 0o600);
 
   const empty = runImport(home);
   assert.notEqual(empty.status, 0, empty.output);
@@ -301,4 +304,103 @@ test('refuses a missing, empty or zero-recognised file and writes nothing', () =
   assert.match(missing.output, /not found/);
   assert.equal(existsSync(join(config, 'secrets.env')), false);
   assert.equal(existsSync(join(config, 'cloudflare.env')), false);
+});
+
+
+test('refuses a source symlink and a loose source permission before touching any target', () => {
+  const { home, config } = fixture();
+  const real = writeKeys(home, ['RELAY_KEEPER_TOKEN=fake-symlink-source-111'], 'real-keys.txt');
+  const link = join(home, 'link-keys.txt');
+  symlinkSync(real, link);
+  const linked = runImport(home, [link]);
+  assert.notEqual(linked.status, 0, linked.output);
+  assert.match(linked.output, /REFUSED/);
+  assert.match(linked.output, /input file is a symlink/);
+  assertNoValue(linked.output);
+  assert.equal(existsSync(join(config, 'secrets.env')), false);
+
+  const loose = writeKeys(home, ['RELAY_KEEPER_TOKEN=fake-loose-source-222'], 'loose-keys.txt');
+  chmodSync(loose, 0o644);
+  const open = runImport(home, [loose]);
+  assert.notEqual(open.status, 0, open.output);
+  assert.match(open.output, /REFUSED/);
+  assert.match(open.output, /permissions are too open/);
+  assert.match(open.output, /chmod 600/);
+  assertNoValue(open.output);
+  assert.equal(existsSync(join(config, 'secrets.env')), false);
+  assert.equal(existsSync(join(config, 'cloudflare.env')), false);
+});
+
+test('refuses target symlinks and config-directory symlinks, and repairs directory mode to 700', () => {
+  const { home, config, secrets } = fixture();
+  mkdirSync(config, { recursive: true });
+  const outside = join(home, 'outside-secrets.env');
+  writeFileSync(outside, 'OWNER_WALLET=fake-outside-111\n');
+  chmodSync(outside, 0o600);
+  symlinkSync(outside, secrets);
+  const keys = writeKeys(home, ['RELAY_KEEPER_TOKEN=fake-target-symlink-222']);
+  const linkedTarget = runImport(home, [keys]);
+  assert.notEqual(linkedTarget.status, 0, linkedTarget.output);
+  assert.match(linkedTarget.output, /REFUSED/);
+  assert.match(linkedTarget.output, /symlink/);
+  assertNoValue(linkedTarget.output);
+  assert.equal(readFileSync(outside, 'utf8'), 'OWNER_WALLET=fake-outside-111\n');
+
+  const second = fixture();
+  mkdirSync(join(second.home, '.config'), { recursive: true });
+  const realDir = join(second.home, 'real-config');
+  mkdirSync(realDir, { recursive: true });
+  symlinkSync(realDir, second.config);
+  const keys2 = writeKeys(second.home, ['RELAY_KEEPER_TOKEN=fake-dir-symlink-333'], 'keys2.txt');
+  const linkedDir = runImport(second.home, [keys2]);
+  assert.notEqual(linkedDir.status, 0, linkedDir.output);
+  assert.match(linkedDir.output, /REFUSED/);
+  assert.match(linkedDir.output, /config directory is a symlink/);
+  assertNoValue(linkedDir.output);
+  assert.equal(existsSync(join(realDir, 'secrets.env')), false);
+
+  const third = fixture();
+  mkdirSync(third.config, { recursive: true, mode: 0o755 });
+  chmodSync(third.config, 0o755);
+  writeFileSync(third.secrets, 'OWNER_WALLET=fake-existing-444\n');
+  chmodSync(third.secrets, 0o644);
+  const keys3 = writeKeys(third.home, ['RELAY_KEEPER_TOKEN=fake-repair-555'], 'keys3.txt');
+  const repaired = runImport(third.home, [keys3]);
+  assert.equal(repaired.status, 0, repaired.output);
+  assertNoValue(repaired.output);
+  assert.equal(statSync(third.config).mode & 0o777, 0o700);
+  assert.equal(statSync(third.secrets).mode & 0o777, 0o600);
+  assert.match(readFileSync(third.secrets, 'utf8'), /^RELAY_KEEPER_TOKEN=fake-repair-555$/m);
+});
+
+test('imports the expanded documented key names and routes Cloudflare names correctly', () => {
+  const { home, secrets, cloudflare } = fixture();
+  writeKeys(home, [
+    'PRIVATE_KEY=fake-private-111',
+    'DEPLOY_KEY=fake-deploy-222',
+    'OWNER_ADDRESS=0x1111111111111111111111111111111111111111',
+    'OPERATOR_ADDRESS=0x2222222222222222222222222222222222222222',
+    'DEPLOYER_ADDRESS=0x3333333333333333333333333333333333333333',
+    'BASE_RPC_URL=https://base.example/fake-rpc-333',
+    'KEEPER_WEBHOOK_TOKEN=fake-webhook-444',
+    'KEEPER_WEBHOOK_URL=https://relay.example/fake-hook-555',
+    'SUPABASE_SERVICE_KEY=fake-service-666',
+    'DASH_TOKEN=fake-dash-777',
+    'TELEGRAM_BOT_TOKEN=fake-telegram-888',
+    'ALERT_NTFY_TOPIC=fake-ntfy-999',
+    'CLOUDFLARE_ACCOUNT_ID=fake-cf-account-000',
+    'OPENROUTER_API_KEY=fake-openrouter-123',
+  ]);
+  const result = runImport(home);
+  assert.equal(result.status, 0, result.output);
+  assertNoValue(result.output);
+  const secretsText = readFileSync(secrets, 'utf8');
+  for (const key of ['PRIVATE_KEY', 'DEPLOY_KEY', 'OWNER_ADDRESS', 'OPERATOR_ADDRESS', 'DEPLOYER_ADDRESS', 'BASE_RPC_URL', 'KEEPER_WEBHOOK_TOKEN', 'KEEPER_WEBHOOK_URL', 'SUPABASE_SERVICE_KEY', 'DASH_TOKEN', 'TELEGRAM_BOT_TOKEN', 'ALERT_NTFY_TOPIC', 'OPENROUTER_API_KEY']) {
+    assert.match(secretsText, new RegExp(`^${key}=`, 'm'), `${key} goes to secrets.env`);
+  }
+  const cloudflareText = readFileSync(cloudflare, 'utf8');
+  assert.match(cloudflareText, /^CLOUDFLARE_ACCOUNT_ID=fake-cf-account-000$/m);
+  assert.equal(secretsText.includes('CLOUDFLARE_ACCOUNT_ID'), false);
+  assert.equal(statSync(secrets).mode & 0o777, 0o600);
+  assert.equal(statSync(cloudflare).mode & 0o777, 0o600);
 });

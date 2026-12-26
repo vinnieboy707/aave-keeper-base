@@ -214,9 +214,20 @@ export interface ExactWarnReading {
   block?: number;
 }
 
+export type CouncilGateResult =
+  | { ok: true; proposalId: string; changeHash: string; yes?: number; quorum?: number }
+  | { ok: false; code: string; reason: string };
+
 export interface RunOptions {
   once: boolean;
   signal?: AbortSignal;
+  /** S3 live gate: must return an unsuperseded passed council trade for this chain and target. */
+  councilGate?: (input: {
+    chainId: number;
+    user: Address;
+    debtAsset: Address;
+    collateralAsset: Address;
+  }) => Promise<CouncilGateResult>;
   /**
    * The hot list this keeper is watching, written on every hot tick. The head
    * trigger reads it so its multicall asks about the same accounts, not a
@@ -2196,6 +2207,41 @@ export async function runKeeper(
 
     const best = viable[0];
     if (best === undefined || sending || inFlight.has(best.user) || outstanding.has(best.user)) return emitted;
+
+    // S3 live gate: no live send leaves without a passed, unsuperseded council
+    // trade for this chain and this keeper target. A missing or unreadable vote
+    // is refused, never treated as consent.
+    if (opts.councilGate !== undefined) {
+      let council: CouncilGateResult;
+      try {
+        council = await opts.councilGate({
+          chainId: cfg.chainId,
+          user: best.user,
+          debtAsset: best.debtAsset.address,
+          collateralAsset: best.collateralAsset.address,
+        });
+      } catch (err) {
+        const message = err instanceof Error ? (err.message.split('\n')[0] ?? 'unknown') : String(err);
+        council = { ok: false, code: 'S3_COUNCIL_READ_FAILED', reason: message };
+      }
+      if (!council.ok) {
+        const reason = `council gate ${council.code}: ${council.reason}`;
+        log.info(`SKIP ${describe(best)} — ${reason}`);
+        appendAudit({ event: 'refused', rule: 'council', user: best.user, reason, code: council.code });
+        notifyKeeper(webhook, { kind: 'send_refused', subject: best.user, detail: reason });
+        fileRefusedAttempt(best, 'council', reason);
+        hook?.(best, 'council', reason);
+        return emitted;
+      }
+      appendAudit({
+        event: 'council_approved',
+        user: best.user,
+        proposalId: council.proposalId,
+        changeHash: council.changeHash,
+        yes: council.yes,
+        quorum: council.quorum,
+      });
+    }
 
     // The contract pays its immutable owner, not the signer: policy requires those
     // to be different addresses, so reading this wallet's balance would show a zero
