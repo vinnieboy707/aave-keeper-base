@@ -5210,6 +5210,28 @@
         "at": "2026-12-26T20:19:03Z",
         "expires": "2026-12-27T00:19:03Z"
       }
+    },
+    {
+      "id": "m368-shared-rate-budget-controller-for-every-hos",
+      "title": "m368: shared rate budget controller for every host and API",
+      "state": "open",
+      "opened": "2026-12-26T20:34:56Z",
+      "next": "Read existing host, RPC and API docs and code, then build the one rate-budget module, table, fallback order, live view and red/green tests.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-26T20:35:09Z",
+          "note": "freebuff: Rebased on origin/freebuff/e28858df085837b27b42784e and claimed the shared rate budget task."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
+        "at": "2026-12-26T20:35:09Z",
+        "expires": "2026-12-27T00:35:09Z"
+      }
     }
   ]
 }
