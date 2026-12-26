@@ -4991,6 +4991,29 @@
         "at": "2026-12-25T22:30:34Z",
         "expires": "2026-12-26T02:30:34Z"
       }
+    },
+    {
+      "id": "m363-per-chain-scout-target-registry-for-ethereu",
+      "title": "m363: per-chain scout target registry for Ethereum, Base, Arbitrum and Solana",
+      "state": "open",
+      "opened": "2026-12-26T06:50:05Z",
+      "next": "Build config/scout-targets.json from live reads and wire scouts, borrowers and Solana scan to it",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-26T06:50:23Z",
+          "note": "freebuff: Claimed m363 to inspect every scanner target selection, build one confirmed per-chain registry for Ethereum, Base, Arbitrum and Solana, wire scanners and guards, and report gaps."
+        }
+      ],
+      "estimateMin": 90,
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
+        "at": "2026-12-26T06:50:23Z",
+        "expires": "2026-12-26T10:50:23Z"
+      }
     }
   ]
 }
