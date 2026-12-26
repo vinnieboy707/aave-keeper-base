@@ -5184,6 +5184,28 @@
         "at": "2026-12-26T20:04:44Z",
         "expires": "2026-12-27T00:04:44Z"
       }
+    },
+    {
+      "id": "enforce-vocabulary-workflow-and-schema-definitio",
+      "title": "Enforce vocabulary, workflow and schema definitions, fix GitHub flow, and add the product status chart",
+      "state": "open",
+      "opened": "2026-12-26T20:06:44Z",
+      "next": "Inspect gates and add workflow, schema and vocabulary enforcement plus the product chart and GitHub fixes.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-26T20:07:03Z",
+          "note": "freebuff: Claimed this work item before making changes."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
+        "at": "2026-12-26T20:07:03Z",
+        "expires": "2026-12-27T00:07:04Z"
+      }
     }
   ]
 }
