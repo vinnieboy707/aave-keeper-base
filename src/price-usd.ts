@@ -44,6 +44,7 @@ import {
   readApiKey,
 } from './api-routes.js';
 import { log as keeperLog, redactSecrets } from './logger.js';
+import { budgetedFetch } from './rate-budget.js';
 
 /** The order, and the only names that may appear as a source. */
 export const ETH_PRICE_SOURCES = ['coinmarketcap', 'cryptocompare', 'aave-oracle'] as const;
@@ -134,7 +135,7 @@ export function priceConfigFromEnv(env: NodeJS.ProcessEnv = process.env): {
 type Attempt = { ok: true; usd: number } | { ok: false; code: EthPriceCode; detail: string };
 
 export function createEthUsdPrice(config: PriceUsdConfig, deps: PriceUsdDeps = {}): EthUsdPrice {
-  const doFetch = deps.fetchImpl ?? fetch;
+  const doFetch = deps.fetchImpl ?? ((url: string, init?: RequestInit) => budgetedFetch('price-eth-usd', url, init));
   const now = deps.now ?? (() => Date.now());
   const cacheMs = Math.max(1_000, config.cacheMs ?? DEFAULT_CACHE_MS);
   const timeoutMs = Math.max(100, config.timeoutMs ?? DEFAULT_TIMEOUT_MS);

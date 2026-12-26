@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-26 - Shared rate budget controller for every host and API (m368, spec version 39)
+
+spec-version: 39
+spec-sha256: 897e35b862e18af58340c61fc93a034a930df56300855de19a74141a4197debc
+
+- **What changed.** Added `config/rate-budget.json` (55 host rows, 24 jobs, 20 percent default headroom, radar before/after cost), `src/rate-budget.ts` (one shared token-bucket, window, minute, daily and compute-unit controller with fallback, loud limit-error backoff and rate cut, snapshot and live record writer), `scripts/rate-budget.ts` and npm scripts `rate:budget` and `check:rate-budget`. Wired the controller into `RpcHostRouter` in `src/chain.ts`, `src/rpc-pool.ts`, `src/api-clients.ts`, `src/oneinch.ts`, `src/price-usd.ts`, `src/supabase.ts`, `scripts/gap-watch.ts` and `scripts/opportunity-radar.ts`. Added `docs/RATE-BUDGET.md` and the live rate-budget table on site telemetry with full-phrase headings and wide white margins. A host with no documented numeric limit is FAILED, has zero budget and is refused before send; many such hosts need Chenzo's key or money decision.
+- **Checks and limits.** `tests/rate-budget.test.ts` 10 pass, `tests/site.test.ts` 10 pass, router/pool/API/Supabase/price tests 84 pass, typecheck exit 0, `check:rate-budget` exit 0. Five rule proofs were red exit 1 then green exit 0 on 2026-12-26 20:48 UTC. Live probe run of `rate:budget` sent 15 governed probes: 14 OK and Alchemy returned HTTP 401 with the saved key; 32 FAILED-limit hosts were not called. The full suite was not rerun in the cloud shell (it takes more than 7 minutes); wrapup ran with `--no-test`. Remaining direct-fetch scripts outside the wired callers are named in `docs/RATE-BUDGET.md` and need each endpoint's documented limit or Chenzo key.
+
 ## 2026-12-26 - Definition workflow, schema coverage, product chart and GitHub facts (m369, spec version 39)
 
 spec-version: 39

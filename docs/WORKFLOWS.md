@@ -156,3 +156,18 @@ chart date or is marked out of scope.
 ## Product status chart
 
 See [PRODUCTS.md](PRODUCTS.md).
+
+## Shared rate budget workflow
+
+Every external call asks the shared rate-budget controller before it sends. The
+single host table is `config/rate-budget.json`: one row per host with its limit,
+unit, vendor source URL and read time, allowed budget, headroom, live state and
+fallback order. A missing numeric limit is FAILED and refused before send, never
+guessed. `src/rate-budget.ts` counts each call, refuses when budget or headroom
+would be crossed, moves to the next host before a limit is reached, backs off
+and cuts the rate on a limit error, and marks a down host FAILED and skipped.
+Every run writes `jobs/rate-budget/last.json`, `state/rate-budget.json` and one
+`logs/telemetry.jsonl` line; site telemetry shows the live table. Run
+`npm run rate:budget` to probe and write the record and `npm run check:rate-budget`
+to validate offline. Guard: `tests/rate-budget.test.ts` and
+`tests/site.test.ts`.

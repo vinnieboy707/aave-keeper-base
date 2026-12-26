@@ -76,7 +76,12 @@ describe('an HTTP RPC host failure switches to the next host in speed order', ()
       });
     }) as typeof globalThis.fetch;
     try {
-      const client = createClient(cfg);
+      const client = createClient(cfg, {
+        budgets: {
+          'first.example.test': { steadyPerSec: 2, burst: 3, margin: 1 },
+          'second.example.test': { steadyPerSec: 2, burst: 3, margin: 1 },
+        },
+      });
       const chainId = await client.getChainId();
       assert.equal(chainId, 8453, 'the read must succeed on the next host');
       const firstIndex = requestHosts.indexOf('first.example.test');

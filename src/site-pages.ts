@@ -356,7 +356,7 @@ a:hover { color: var(--accent-2); }
 .site-top-actions { display: flex; align-items: center; gap: 0.75rem; }
 .theme-button, .login-button { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); padding: 0.4rem 0.7rem; font: inherit; cursor: pointer; }
 .theme-button:hover, .login-button:hover { border-color: var(--accent); }
-.site-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 2rem; max-width: 1580px; margin: 2rem auto; padding: 0 3.5rem 3rem; }
+.site-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 2.5rem; max-width: 1640px; margin: 2.5rem auto; padding: 0 5rem 4rem; }
 .left-menu { border: 1px solid var(--border); background: var(--panel); padding: 1rem; align-self: start; position: sticky; top: 4.4rem; }
 .menu-title { margin: 0 0 0.6rem; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); }
 .left-menu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
@@ -375,7 +375,8 @@ p { margin: 0.55rem 0; }
 .section-intro, .section-note, .table-note, .meta-line, .live-status { color: var(--muted); font-size: 0.82rem; }
 .meta-line { margin: 0.25rem 0 0; overflow-wrap: anywhere; }
 .panel, .value-card, .table-block, .telemetry-section, .md-body, .link-group { border: 1px solid var(--border); background: var(--panel); padding: 1rem 1.15rem; box-shadow: var(--shadow); }
-.telemetry-section { margin: 1.5rem 0; }
+.telemetry-section { margin: 2rem 0; padding: 1.75rem 2.25rem; }
+html[data-theme="light"] .site-layout { background: #ffffff; }
 .value-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0.85rem; margin: 1rem 0; }
 .value-card h3 { margin: 0 0 0.35rem; color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; }
 .value-line { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }

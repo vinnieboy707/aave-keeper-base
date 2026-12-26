@@ -225,7 +225,9 @@
     "profit:report": "tsx scripts/profit-report.ts",
     "verify:strict": "npm run lint && npm run typecheck && npm run check:env-canon && npm run check:known-errors && npm run check:complete && npm run check:profit-track && npm test && npm run verify && npm run check:stats && npm run check:docs && npm run check:strict-standard",
     "check:vocabulary": "tsx scripts/vocabulary-canon-check.ts",
-    "check:definitions": "node scripts/definitions-check.mjs"
+    "check:definitions": "node scripts/definitions-check.mjs",
+    "rate:budget": "tsx scripts/rate-budget.ts",
+    "check:rate-budget": "tsx scripts/rate-budget.ts --check"
   },
   "dependencies": {
     "pg": "^8.23.1",

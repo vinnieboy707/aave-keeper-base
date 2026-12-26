@@ -18,6 +18,7 @@
  *   Source: https://docs.etherscan.io/etherscan-v2
  */
 import type { Address, PublicClient } from 'viem';
+import { budgetedFetch } from './rate-budget.js';
 
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
@@ -71,7 +72,7 @@ export async function oneInchQuote(input: {
   const key = requireKey('1inch quote', input.apiKey);
   const params = new URLSearchParams({ src: input.src, dst: input.dst, amount: input.amount.toString() });
   const url = `https://api.1inch.com/swap/v6.1/${input.chainId}/quote?${params.toString()}`;
-  const response = await (input.fetchImpl ?? fetch)(url, { method: 'GET', headers: authHeaders(key) });
+  const response = await (input.fetchImpl ?? ((u, init) => budgetedFetch('quote-1inch', u, init)))(url, { method: 'GET', headers: authHeaders(key) });
   const body = await readJson('1inch quote', response);
   if (typeof body !== 'object' || body === null || !('dstAmount' in body)) {
     throw new ApiError('1inch quote', 'response has no dstAmount');
@@ -96,7 +97,7 @@ export async function oneInchSpotPrice(input: {
   const key = requireKey('1inch spot price', input.apiKey);
   if (input.tokens.length === 0) throw new ApiError('1inch spot price', 'no tokens requested');
   const url = `https://api.1inch.com/price/v1.1/${input.chainId}`;
-  const response = await (input.fetchImpl ?? fetch)(url, {
+  const response = await (input.fetchImpl ?? ((u, init) => budgetedFetch('quote-1inch', u, init)))(url, {
     method: 'POST',
     headers: { ...authHeaders(key), 'content-type': 'application/json' },
     body: JSON.stringify({ tokens: input.tokens }),
@@ -146,7 +147,7 @@ export async function oneInchSwap(input: {
     params.set('slippage', String(input.slippagePercent));
   }
   const url = `https://api.1inch.com/swap/v6.1/${input.chainId}/swap?${params.toString()}`;
-  const response = await (input.fetchImpl ?? fetch)(url, { method: 'GET', headers: authHeaders(key) });
+  const response = await (input.fetchImpl ?? ((u, init) => budgetedFetch('quote-1inch', u, init)))(url, { method: 'GET', headers: authHeaders(key) });
   const body = await readJson('1inch swap', response);
   const tx = (body as { tx?: { to?: unknown; data?: unknown; value?: unknown } }).tx;
   if (tx === undefined || typeof tx.to !== 'string' || typeof tx.data !== 'string') {
@@ -172,7 +173,7 @@ export async function etherscanV2<T = unknown>(input: EtherscanV2Input): Promise
   for (const [name, value] of Object.entries(input.params ?? {})) params.set(name, value);
   params.set('apikey', key);
   const url = `https://api.etherscan.io/v2/api?${params.toString()}`;
-  const response = await (input.fetchImpl ?? fetch)(url, { method: 'GET', headers: { accept: 'application/json' } });
+  const response = await (input.fetchImpl ?? ((u, init) => budgetedFetch('explorer-reads', u, init)))(url, { method: 'GET', headers: { accept: 'application/json' } });
   const body = await readJson('etherscan v2', response);
   const parsed = body as { status?: string; message?: string; result?: unknown };
   const emptyLogs = input.action === 'getLogs' && parsed.message === 'No records found';
@@ -292,7 +293,7 @@ export async function jupiterQuote(input: {
   const url = `https://lite-api.jup.ag/swap/v1/quote?${params.toString()}`;
   const headers: Record<string, string> = { accept: 'application/json' };
   if (input.apiKey !== undefined && input.apiKey.trim() !== '') headers['x-api-key'] = input.apiKey.trim();
-  const response = await (input.fetchImpl ?? fetch)(url, { method: 'GET', headers });
+  const response = await (input.fetchImpl ?? ((u, init) => budgetedFetch('quote-solana', u, init)))(url, { method: 'GET', headers });
   const body = await readJson('jupiter quote', response);
   const raw = body as Record<string, unknown>;
   if (typeof raw.outAmount !== 'string' || typeof raw.inAmount !== 'string') {

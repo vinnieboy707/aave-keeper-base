@@ -13,6 +13,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { supabaseConfig } from './supabase.js';
+import { readRateBudgetRecord } from './rate-budget.js';
 import { WATCH_OUTPUT_PATH } from './watch-output.mjs';
 
 export const PT_TZ = 'America/Los_Angeles';
@@ -1147,17 +1148,46 @@ export async function collectTelemetry(root: string, now: Date = new Date(), env
   }
 
   const budgetRows: TelemetryRow[] = [];
-  const budgetCandidates = ['state/rate-budget.json', 'config/rate-budget.json', 'logs/telemetry.jsonl'];
-  const existingBudget = budgetCandidates.find((rel) => existsSync(join(root, rel)));
-  if (existingBudget === undefined) {
-    budgetRows.push(failedRow(['Rate budget per host', 'FAILED'], 'state/rate-budget.json and logs/telemetry.jsonl', now, 'no rate budget or telemetry log file exists in this repository'));
-  } else {
-    const mtime = fileMtime(root, existingBudget);
+  const budgetRecord = readRateBudgetRecord(root);
+  if (!budgetRecord.ok) {
     budgetRows.push({
-      cells: ['Rate budget file exists', 'recorded file present; per-host limits are not normalized yet'],
-      source: existingBudget,
-      readAt: mtime === null ? pacificTime(now) : pacificTime(mtime),
+      cells: [
+        'Rate budget record file existence',
+        'FAILED: no live rate budget record is readable',
+        'FAILED: no calls planned, made or left can be read',
+        'FAILED: no headroom or rate cut can be read',
+        `FAILED: no active host can be read; ${budgetRecord.reason}`,
+      ],
+      source: 'state/rate-budget.json and jobs/rate-budget/last.json',
+      readAt: pacificTime(now),
     });
+  } else {
+    const record = budgetRecord.record;
+    const recordReadAt = pacificTime(record.generatedAtUtc);
+    budgetRows.push({
+      cells: [
+        `Rate budget record total for ${record.hosts.length} hosts`,
+        `active host now ${record.activeHost ?? 'none'}; total safe calls per hour ${record.totalSafeCallsPerHour}`,
+        `calls planned by the one schedule per minute: ${record.hosts.reduce((sum, host) => sum + host.plannedPerMinute, 0).toFixed(1)}`,
+        `calls made this run: ${record.hosts.reduce((sum, host) => sum + host.callsMade, 0)}`,
+        `events recorded in this run: ${record.events.length}; file ${budgetRecord.path}`,
+      ],
+      source: budgetRecord.path,
+      readAt: recordReadAt,
+    });
+    for (const host of record.hosts) {
+      budgetRows.push({
+        cells: [
+          `${host.id} is called for ${host.calledFor}`,
+          `limit ${host.limit ?? 'FAILED (not documented)'} ${host.unit}; allowed ${host.budgetPerMinute} per minute; planned ${host.plannedPerMinute} per minute; cost ${host.callCost} ${host.costUnit} per call`,
+          `calls made ${host.callsMade}; calls in window ${host.callsInWindow}; calls left this window ${host.callsLeftWindow}; calls left this minute ${host.callsLeftMinute}; time until reset ${host.timeToResetSeconds} seconds`,
+          `headroom kept ${host.headroomPct} percent; rate multiplier ${host.rateMultiplier}; current state ${host.limitStatus === 'OK' ? host.state : 'FAILED limit'}`,
+          `${host.active ? 'ACTIVE host now' : 'not the active host'}; live state ${host.liveState}; fallback host order ${host.fallbacks.length > 0 ? host.fallbacks.join(' then ') : 'no fallback host listed'}`,
+        ],
+        source: `source ${host.sourceUrl} read ${host.sourceReadAt}`,
+        readAt: recordReadAt,
+      });
+    }
   }
 
   const backupRows: TelemetryRow[] = [];
@@ -1198,7 +1228,7 @@ export async function collectTelemetry(root: string, now: Date = new Date(), env
       table('Scheduled jobs with last run and next run', ['Scheduled job name and command', 'Last recorded run time in California', 'Next scheduled run time in California', 'Last run pass or fail result', 'Last run output file path'], jobRows),
       table('Missing report guard for today', ['Daily report kind and filename', 'Report guard result and detail'], guardRows, `Pacific report date checked: ${today}.`),
       table('Error log count and latest records', ['Error log scope and count', 'Latest error timestamp in California'], errorRows),
-      table('Rate budget per host when recorded', ['Rate budget field name and scope', 'Recorded rate budget value and detail'], budgetRows),
+      table('Live Rate Budget for Every Host and API Right Now', ['Host Name and What It Is Called For', 'Host Limit, Unit, Allowed Budget and Planned Calls', 'Calls Made, Calls Left and Time Until Reset', 'Headroom Kept, Rate Cut and Current Host State', 'Active Host Now, Live State and Ordered Fallback Hosts'], budgetRows, `Live record read from ${budgetRecord.ok ? budgetRecord.path : 'state/rate-budget.json (FAILED: missing)'} and written on every run by npm run rate:budget and the opportunity radar.`),
       table('Backup and restore status and gaps', ['Backup or restore field name', 'Backup status value and reason', 'Backup path and suggested cadence'], backupRows),
     ],
     notes: ['A scheduled job with no local result file reports FAILED for its last run and result; it is never shown as a passing run.'],

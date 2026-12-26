@@ -4087,6 +4087,27 @@
       "proof": "Audit document written with 88 components (48 present, 40 missing), five known facts checked and corrected, 327-page site walk and build order; committed and pushed."
     },
     {
+      "id": "m368-shared-rate-budget-controller-for-every-hos",
+      "title": "m368: shared rate budget controller for every host and API",
+      "state": "done",
+      "opened": "2026-12-26T20:34:56Z",
+      "next": "Chenzo keys and money decisions for FAILED/keyed hosts; wire remaining standalone direct-fetch scripts once their endpoints have documented limits.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-26T20:35:09Z",
+          "note": "freebuff: Rebased on origin/freebuff/e28858df085837b27b42784e and claimed the shared rate budget task."
+        },
+        {
+          "at": "2026-12-26T21:06:38Z",
+          "note": "freebuff: Built shared rate budget host table, controller, caller wiring, CLI, live telemetry table, docs and red/green rule tests; gates and targeted tests pass."
+        }
+      ],
+      "closed": "2026-12-26T21:06:38Z",
+      "proof": "Shared rate budget shipped with 55-host table, one controller, callers wired, live record and telemetry, 5 rule proofs red then green; remaining items need Chenzo key/money decision or a vendor numeric limit."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -5209,28 +5230,6 @@
         "branch": "freebuff/cd9fd79c715c9f699b43b82a",
         "at": "2026-12-26T20:19:03Z",
         "expires": "2026-12-27T00:19:03Z"
-      }
-    },
-    {
-      "id": "m368-shared-rate-budget-controller-for-every-hos",
-      "title": "m368: shared rate budget controller for every host and API",
-      "state": "open",
-      "opened": "2026-12-26T20:34:56Z",
-      "next": "Read existing host, RPC and API docs and code, then build the one rate-budget module, table, fallback order, live view and red/green tests.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-26T20:35:09Z",
-          "note": "freebuff: Rebased on origin/freebuff/e28858df085837b27b42784e and claimed the shared rate budget task."
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
-        "at": "2026-12-26T20:35:09Z",
-        "expires": "2026-12-27T00:35:09Z"
       }
     }
   ]

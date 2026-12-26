@@ -87,6 +87,45 @@ test('telemetry renders FAILED in red for every missing read, never zero', async
   }
 });
 
+test('telemetry shows the live rate budget record with calls left, reset time and active host', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'keeper-site-budget-'));
+  try {
+    write(root, 'state/rate-budget.json', JSON.stringify({
+      schema: 'rate-budget-live/v1',
+      generatedAtUtc: '2026-12-26T20:55:00.000Z',
+      generatedAtPt: '2026-12-26 12:55:00 PM PST',
+      activeHostId: 'base-drpc',
+      activeHost: 'base.drpc.org',
+      totalSafeCallsPerHour: 141782,
+      hosts: [{
+        id: 'base-drpc', host: 'base.drpc.org', calledFor: 'Base keeper reads', limit: 25, unit: 'calls per second', limitStatus: 'OK',
+        budgetPerMinute: 1200, plannedPerMinute: 52.0667, headroomPct: 20, callCost: 1, costUnit: 'call', callsMade: 3,
+        callsInWindow: 3, callsLeftWindow: 17, callsInMinute: 3, callsLeftMinute: 91, timeToResetSeconds: 59, minuteResetSeconds: 59,
+        rateMultiplier: 1, state: 'OK', active: true, liveState: 'OK live probe at 2026-12-26 12:55 PM PST',
+        fallbacks: ['tenderly-base', 'blockreq-base'], sourceUrl: 'https://docs.drpc.org/', sourceReadAt: '2026-12-26',
+      }],
+      jobs: [], events: [], radarScan: { before: { totalCalls: 0, callsByHost: {}, fixedPaceMs: 400, sharedQuotaTracking: false, headroomPct: 20 }, after: { plannedCalls: 0, sentCalls: 0, skippedCalls: 0, callsByHost: {}, skippedHosts: [] } },
+    }));
+    const telemetry = await collectTelemetry(root, new Date('2026-12-26T21:00:00Z'), {});
+    const health = telemetry.sections.find((section) => section.id === 'health');
+    const budgetTable = health?.tables.find((entry) => entry.title.includes('Live Rate Budget'));
+    assert.ok(budgetTable, 'the live rate budget table must be on the telemetry page');
+    assert.ok(budgetTable.title.split(/\s+/).length >= 5, 'the chart title is a full phrase of at least five words');
+    for (const column of budgetTable.columns) {
+      assert.ok(column.split(/\s+/).length >= 4, `column title must be a full phrase: ${column}`);
+    }
+    const text = budgetTable.rows.map((row) => row.cells.join(' | ')).join('\n');
+    assert.match(text, /active host now base\.drpc\.org/);
+    assert.match(text, /calls planned by the one schedule per minute/);
+    assert.match(text, /calls left this minute 91/);
+    assert.match(text, /time until reset 59 seconds/);
+    assert.match(text, /headroom kept 20 percent/);
+    assert.match(renderTelemetryHtml(telemetry), /Live Rate Budget for Every Host and API Right Now/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('telemetry reads report numbers, watch estimates and scheduler results from files', async () => {
   const root = makeFixture();
   try {

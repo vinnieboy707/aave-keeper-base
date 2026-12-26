@@ -31,6 +31,8 @@
  * - https://business.1inch.com/portal/support/article/8703748
  */
 
+import { budgetedFetch } from './rate-budget.js';
+
 /** The exact env name from Chenzo's secret doc. Any other spelling is not read. */
 export const ONEINCH_API_KEY_NAME = 'ONEINCH_API';
 
@@ -181,7 +183,7 @@ export function createOneInchClient(config: OneInchConfig, deps: OneInchDeps = {
   const baseUrl = (config.baseUrl ?? ONEINCH_BASE_URL).replace(/\/+$/, '');
   const minIntervalMs = Math.max(0, config.minIntervalMs ?? ONEINCH_MIN_INTERVAL_MS);
   const timeoutMs = Math.max(100, config.timeoutMs ?? DEFAULT_TIMEOUT_MS);
-  const doFetch = deps.fetchImpl ?? fetch;
+  const doFetch = deps.fetchImpl ?? ((url: string, init?: RequestInit) => budgetedFetch('quote-1inch', url, init));
   const now = deps.now ?? (() => Date.now());
   const sleep =
     deps.sleep ??

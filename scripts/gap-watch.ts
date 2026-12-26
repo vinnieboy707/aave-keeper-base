@@ -44,6 +44,7 @@ import {
   type GapWatchRow,
 } from '../src/gap-watch.js';
 import { readL1FeeUsd, representativePayload } from '../src/l1-fee.js';
+import { budgetedFetch } from '../src/rate-budget.js';
 
 const oracleAbi = parseAbi(['function getAssetPrice(address asset) view returns (uint256)']);
 const poolAbi = parseAbi(['function FLASHLOAN_PREMIUM_TOTAL() view returns (uint128)']);
@@ -172,7 +173,7 @@ async function scanChainSample(chain: WatchChain, rpcUrl: string, sizeUsd: numbe
   const rpcHost = new URL(rpcUrl).host;
   const client = createPublicClient({
     chain: chainFor(chain),
-    transport: http(rpcUrl, { timeout: 30_000, retryCount: 1 }),
+    transport: http(rpcUrl, { timeout: 30_000, retryCount: 1, fetchFn: ((input: string | URL | Request, init?: RequestInit) => budgetedFetch('gap-watch', typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url, init)) as typeof fetch }),
   });
   const pairs = EYES_EVM_PAIRS.filter((pair) => pair.chainName === chain);
   const singleVenues = chain === 'ethereum' ? ETHEREUM_SINGLE_VENUES : [];

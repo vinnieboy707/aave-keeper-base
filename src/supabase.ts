@@ -92,6 +92,8 @@ export interface PostOptions {
   resolution?: 'ignore' | 'merge';
 }
 
+import { budgetedFetch } from './rate-budget.js';
+
 export interface PostResult {
   ok: boolean;
   /** Rows the endpoint accepted. A batch that failed contributes nothing. */
@@ -100,7 +102,7 @@ export interface PostResult {
   error?: string;
 }
 
-const defaultFetch: FetchLike = (input, init) => fetch(input, init);
+const defaultFetch: FetchLike = (input, init) => budgetedFetch('supabase-rest', input, init);
 const READ_TIMEOUT_MS = 10_000;
 const POST_TIMEOUT_MS = 10_000;
 

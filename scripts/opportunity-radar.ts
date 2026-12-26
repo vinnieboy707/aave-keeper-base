@@ -27,6 +27,7 @@ import {
   type RadarLenderRow,
   type ReadStatus,
 } from '../src/opportunity-radar.js';
+import { budgetedFetch, sharedRateBudget, writeRateBudgetRecord } from '../src/rate-budget.js';
 
 const ROOT = process.cwd();
 const CONFIG_FILE = 'config/opportunity-radar.json';
@@ -93,6 +94,17 @@ let liveLimitsHit = 0;
 let liveFailures = 0;
 const failedAlerts: AlertCandidate[] = [];
 
+function rateBudgetRefusal(url: string): string | undefined {
+  const budget = sharedRateBudget();
+  const id = budget.hostIdFor(url);
+  if (id === undefined) return 'host is not listed in config/rate-budget.json; missing limit is FAILED and no request was sent';
+  const spec = budget.hostSpec(id);
+  if (spec === undefined || spec.limitStatus !== 'OK' || spec.limit === null) {
+    return `LIMIT FAILED for ${id}: no documented numeric limit; no request was sent`;
+  }
+  return undefined;
+}
+
 async function probeRpc(row: JsonObject): Promise<void> {
   const url = str(row.url);
   const chain = str(row.chain);
@@ -101,12 +113,19 @@ async function probeRpc(row: JsonObject): Promise<void> {
     rpcRows.push({ ...row, worksNow: url ? 'OK' : 'NOT_WIRED', liveCheck: url ? 'NOT_RUN_OFFLINE' : 'NO_ENDPOINT', liveRequests: 0, readAtPt, reason: url ? 'live probe disabled by --no-live' : 'no free endpoint recorded in repo' });
     return;
   }
+  const refused = rateBudgetRefusal(url);
+  if (refused !== undefined) {
+    liveFailures += 1;
+    rpcRows.push({ ...row, worksNow: 'FAILED', liveCheck: 'SKIPPED_LIMIT_FAILED', liveRequests: 0, readAtPt, reason: refused });
+    failedAlerts.push(evaluateFailedRead({ chain, subject: `RPC host ${str(row.id)}`, what: 'live host probe', reason: refused, readAtPt, source: url, oneThingToCapture: 'record the vendor limit with its source URL and read time in config/rate-budget.json before sending' }));
+    return;
+  }
   liveRequests += 1;
   try {
     const body = chain === 'solana'
       ? { jsonrpc: '2.0', id: 1, method: 'getHealth' }
       : { jsonrpc: '2.0', id: 1, method: 'eth_blockNumber', params: [] };
-    const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(num(scanConfig.hostTimeoutMs) ?? 8000) });
+    const res = await budgetedFetch('radar-scan', url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(num(scanConfig.hostTimeoutMs) ?? 8000) });
     const text = await res.text();
     let parsed: JsonObject | null = null;
     try { parsed = JSON.parse(text) as JsonObject; }
@@ -138,10 +157,17 @@ async function probeEtherscan(): Promise<JsonObject> {
     failedAlerts.push(evaluateFailedRead({ chain: 'ethereum', subject: 'Etherscan V2', what: 'chain 1 proxy eth_blockNumber', reason: 'ETHERSCAN_API_KEY is not set', readAtPt, source: 'api.etherscan.io', oneThingToCapture: 'set ETHERSCAN_API_KEY in project secrets and rerun the radar' }));
     return { ...base, worksNow: 'FAILED', reason: 'ETHERSCAN_API_KEY is not set' };
   }
+  const etherscanUrl = `https://api.etherscan.io/v2/api?chainid=1&module=proxy&action=eth_blockNumber&apikey=${encodeURIComponent(key)}`;
+  const refusedEtherscan = rateBudgetRefusal(etherscanUrl);
+  if (refusedEtherscan !== undefined) {
+    liveFailures += 1;
+    failedAlerts.push(evaluateFailedRead({ chain: 'ethereum', subject: 'Etherscan V2', what: 'chain 1 proxy eth_blockNumber', reason: refusedEtherscan, readAtPt, source: 'api.etherscan.io', oneThingToCapture: 'record the Etherscan limit with its source URL and read time before sending' }));
+    return { ...base, worksNow: 'FAILED', reason: refusedEtherscan };
+  }
   liveRequests += 1;
   try {
-    const url = `https://api.etherscan.io/v2/api?chainid=1&module=proxy&action=eth_blockNumber&apikey=${encodeURIComponent(key)}`;
-    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    const url = etherscanUrl;
+    const res = await budgetedFetch('radar-scan', url, { signal: AbortSignal.timeout(8000) });
     const text = await res.text();
     const status = res.status === 200 && /"result"\s*:\s*"0x[0-9a-f]+"/i.test(text);
     if (res.status === 429 || /rate limit|quota/i.test(text)) liveLimitsHit += 1;
@@ -669,6 +695,7 @@ if (existsSync(`${ROOT}/${STATE_HISTORY_FILE}`) === false) {
   process.exitCode = 1;
 }
 
+writeRateBudgetRecord(ROOT, sharedRateBudget());
 console.log(`opportunity radar ${readAtPt}: chains seen ${chainSummary.seen}/${chains.length} (not seen ${chainSummary.notSeen}, failed ${chainSummary.failed}); venues seen ${venueSummary.seen}/${venues.length}; pairs with live quotes ${snapshot.counts.pairsQuotedLive}; accounts mainnet ${snapshot.counts.accountsMainnetDiscovered} discovered / ${snapshot.counts.accountsMainnetWithDebt} with debt; lenders borrowable today ${borrowableToday}/18; alerts last 24h ${alerts.length}, near misses ${nearMisses.length}; live requests ${liveRequests}, rate limits ${liveLimitsHit}, failed probes ${liveFailures}; cost USD 0; elapsed ${elapsedMs} ms`);
 console.log(`alerts recorded: ${ALERTS_FILE} (${alerts.length}); near misses: ${NEAR_FILE} (${nearMisses.length}); snapshot: ${OUT_FILE}`);
 if (liveFailures > 0) {

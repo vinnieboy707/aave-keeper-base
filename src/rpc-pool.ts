@@ -22,6 +22,8 @@
  * endpoint carries its key in the path, and the host alone is what a log gets.
  */
 
+import { budgetedFetch } from './rate-budget.js';
+
 export type PoolFetch = (input: string, init: RequestInit) => Promise<Pick<Response, 'status' | 'text'>>;
 
 export interface RpcPoolOptions {
@@ -228,7 +230,7 @@ export class RpcPool {
       options.urls !== undefined
         ? hostOrderFromUrls(options.urls, options.first)
         : hostOrder(options.env ?? process.env, options.first);
-    this.fetchImpl = options.fetchImpl ?? ((input, init) => fetch(input, init));
+    this.fetchImpl = options.fetchImpl ?? ((input, init) => budgetedFetch('rpc-pool-base', input, init) as Promise<Pick<Response, 'status' | 'text'>>);
     this.timeoutMs = options.timeoutMs ?? 15_000;
     this.onEvent = options.onEvent;
   }

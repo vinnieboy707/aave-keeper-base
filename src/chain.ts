@@ -24,6 +24,13 @@ import {
 import type { Config } from './config.js';
 import { log, redactSecrets } from './logger.js';
 import { mainnetWriteTransport } from './write-path.js';
+import {
+  RateBudgetController,
+  loadRateBudgetConfig,
+  type RateBudgetConfig,
+  type RateBudgetLease,
+  type RateHost,
+} from './rate-budget.js';
 
 /**
  * True when an error is Node's `Sent before connected.` WebSocket send race
@@ -363,8 +370,6 @@ interface HostState {
   readonly key: string;
   readonly name: string;
   readonly budget: HostBudget;
-  tokens: number;
-  lastRefill: number;
   failures: number;
   cooldownUntil: number;
 }
@@ -471,6 +476,7 @@ export class RpcHostRouter {
   private readonly loopHistory: LoopEvent[] = [];
   private readonly states = new Map<string, HostState>();
   private readonly order: RpcHost[] = [];
+  private readonly rateBudget: RateBudgetController;
 
   constructor(options: RpcBudgetOptions) {
     if (options.hosts.length === 0) throw new Error('no RPC hosts configured for the budget router');
@@ -483,8 +489,10 @@ export class RpcHostRouter {
     this.deathLoopPolicy = options.deathLoop;
     if (this.baseCooldownMs < 0) throw new Error('RPC host cooldown must not be negative');
     if (this.maxCooldownMs < this.baseCooldownMs) throw new Error('RPC max cooldown must not be below the base cooldown');
-    const startedAt = this.now();
     const seen = new Set<string>();
+    const baseRate = loadRateBudgetConfig();
+    const rows: RateHost[] = [];
+    const rowIds = new Set<string>();
     for (const host of options.hosts) {
       const key = rpcHostLabel(host.url);
       if (seen.has(key)) continue;
@@ -495,16 +503,80 @@ export class RpcHostRouter {
       if (!Number.isInteger(budget.margin) || budget.margin < 0 || budget.margin >= budget.burst) {
         throw new Error(`RPC host ${key} safety margin must be at least 0 and below the burst`);
       }
+      const existing = baseRate.hosts.find((row) => row.host.toLowerCase() === key.toLowerCase());
+      const override = this.budgets?.[key];
+      let row: RateHost;
+      if (override !== undefined) {
+        row = {
+          id: existing?.id ?? `router-${key}`,
+          host: existing?.host ?? key,
+          calledFor: existing?.calledFor ?? 'explicit test host budget',
+          kind: existing?.kind ?? 'rpc',
+          limit: 100000,
+          unit: 'calls per second (explicit test budget)',
+          windowSeconds: 1,
+          limitStatus: 'OK',
+          limitNote: override.documented ?? budget.documented,
+          sourceUrl: existing?.sourceUrl ?? 'https://example.test/explicit-budget',
+          sourceReadAt: existing?.sourceReadAt ?? '2026-12-26',
+          headroomPct: 0,
+          budgetPerMinute: Math.max(0.0001, budget.steadyPerSec * 60),
+          callCost: 1,
+          costUnit: 'call',
+          liveState: existing?.liveState ?? 'explicit test budget',
+          fallbacks: [],
+          burst: Math.max(1, budget.burst - budget.margin),
+          margin: 0,
+        };
+      } else if (existing !== undefined) {
+        row = { ...existing };
+      } else {
+        row = {
+          id: `router-${key}`,
+          host: key,
+          calledFor: 'unlisted RPC host',
+          kind: 'rpc',
+          limit: null,
+          unit: 'not documented',
+          windowSeconds: 60,
+          limitStatus: 'FAILED',
+          limitNote: 'host is not in config/rate-budget.json; missing limit is FAILED, never guessed',
+          sourceUrl: 'https://example.test/unlisted',
+          sourceReadAt: '2026-12-26',
+          headroomPct: 20,
+          budgetPerMinute: 0,
+          callCost: 1,
+          costUnit: 'call',
+          liveState: 'FAILED: host not listed in the shared rate table',
+          fallbacks: [],
+        };
+      }
+      if (!rowIds.has(row.id)) {
+        rowIds.add(row.id);
+        rows.push(row);
+      }
       this.states.set(key, {
         key,
         name: key,
         budget,
-        tokens: budget.burst,
-        lastRefill: startedAt,
         failures: 0,
         cooldownUntil: 0,
       });
     }
+    const routerConfig: RateBudgetConfig = {
+      schema: 'rate-budget/v1',
+      readAt: baseRate.readAt,
+      defaults: baseRate.defaults,
+      hosts: rows,
+      jobs: [{ id: 'rpc-router', description: 'RPC host router reads', hosts: rows.map((row) => row.id) }],
+    };
+    this.rateBudget = new RateBudgetController(routerConfig, {
+      now: this.now,
+      sleep: this.sleep,
+      onEvent: (event) => {
+        if (event.kind === 'rate-limit' || event.kind === 'down' || event.kind === 'refused') this.write('warn', event.message);
+      },
+    });
     // Keep every host URL in order, but skip a duplicate URL for the same key
     // and kind only when it would send to the identical endpoint twice.
     const urls = new Set<string>();
@@ -521,12 +593,11 @@ export class RpcHostRouter {
     return [...new Set(this.order.map((host) => rpcHostLabel(host.url)))];
   }
 
-  /** Tokens currently in a host bucket, for a test or a status line. */
+  /** Calls left in a host's minute budget, for a test or a status line. */
   tokensOf(url: string): number {
-    const state = this.states.get(rpcHostLabel(url));
-    if (state === undefined) return 0;
-    this.refill(state, this.now());
-    return state.tokens;
+    const hostId = this.rateBudget.hostIdFor(url);
+    if (hostId === undefined) return 0;
+    return this.rateBudget.snapshot().hosts.find((row) => row.id === hostId)?.callsLeftMinute ?? 0;
   }
 
   /** True when every configured host is inside its cooldown window. */
@@ -544,7 +615,7 @@ export class RpcHostRouter {
     const failures: string[] = [];
     for (let guard = 0; guard < 10_000; guard += 1) {
       const now = this.now();
-      let pick: { host: RpcHost; state: HostState } | undefined;
+      let pick: { host: RpcHost; state: HostState; lease: RateBudgetLease } | undefined;
       let waitMs = Number.POSITIVE_INFINITY;
       let remaining = false;
       for (const host of this.order) {
@@ -555,29 +626,43 @@ export class RpcHostRouter {
           attempted.add(state.key);
           continue;
         }
-        remaining = true;
-        this.refill(state, now);
-        if (state.tokens >= 1 + state.budget.margin) {
-          pick = { host, state };
+        const hostId = this.rateBudget.hostIdFor(host.url) ?? state.key;
+        const reserved = this.rateBudget.tryLease(hostId, 'rpc-router');
+        if (reserved.ok) {
+          remaining = true;
+          pick = { host, state, lease: reserved.lease };
           break;
         }
-        const wait = this.waitForToken(state);
+        const wait = reserved.waitMs;
+        if (wait === null) {
+          failures.push(`${state.name}: ${reserved.reason}`);
+          attempted.add(state.key);
+          continue;
+        }
+        remaining = true;
         if (wait < waitMs) waitMs = wait;
       }
       if (pick !== undefined) {
-        pick.state.tokens -= 1;
         try {
           const result = await pick.host.transport.request(args, options);
+          this.rateBudget.recordSuccess(pick.lease);
           this.recordSuccess(pick.state, pick.host);
           return result as T;
         } catch (err) {
           if (isRevertError(err)) {
+            this.rateBudget.recordSuccess(pick.lease);
             this.recordSuccess(pick.state, pick.host);
             throw err;
           }
           const failure = classifyHostFailure(err, pick.host);
           const failedAt = this.now();
-          this.recordFailure(pick.state, pick.host, failure, failedAt);
+          const cooldownMs = this.recordFailure(pick.state, pick.host, failure, failedAt);
+          this.rateBudget.recordOutcome(
+            pick.lease,
+            failure.kind === 'rate-limit'
+              ? { limitError: true, status: failure.status ?? 429, backoffMs: cooldownMs, detail: failure.message }
+              : { down: true, backoffMs: cooldownMs, detail: failure.message },
+          );
           failures.push(`${pick.state.name}: ${failure.message}`);
           attempted.add(pick.state.key);
           const nextHost = this.order.find((candidate) => {
@@ -644,19 +729,6 @@ export class RpcHostRouter {
       .join(', ');
   }
 
-  private refill(state: HostState, now: number): void {
-    const elapsedMs = Math.max(0, now - state.lastRefill);
-    if (elapsedMs <= 0) return;
-    state.tokens = Math.min(state.budget.burst, state.tokens + (elapsedMs / 1000) * state.budget.steadyPerSec);
-    state.lastRefill = now;
-  }
-
-  private waitForToken(state: HostState): number {
-    const need = 1 + state.budget.margin - state.tokens;
-    if (need <= 0) return 0;
-    return Math.ceil((need / state.budget.steadyPerSec) * 1000);
-  }
-
   private recordSuccess(state: HostState, host: RpcHost): void {
     if (state.failures > 0) {
       this.write('warn', `rpc host recovered: host=${state.name} after ${state.failures} failure(s) via ${host.kind}`);
@@ -666,7 +738,7 @@ export class RpcHostRouter {
     this.loopHistory.length = 0;
   }
 
-  private recordFailure(state: HostState, host: RpcHost, failure: HostFailure, now: number): void {
+  private recordFailure(state: HostState, host: RpcHost, failure: HostFailure, now: number): number {
     state.failures += 1;
     const cooldownMs = Math.min(this.maxCooldownMs, this.baseCooldownMs * 2 ** (state.failures - 1));
     state.cooldownUntil = now + cooldownMs;
@@ -681,6 +753,7 @@ export class RpcHostRouter {
       `rpc host in cooldown: host=${state.name} kind=${failure.kind}${failure.status === undefined ? '' : ` status=${failure.status}`} ` +
         `via=${host.kind} cooldown=${cooldownMs}ms failures=${state.failures} error=${failure.message}; ${nextText}`,
     );
+    return cooldownMs;
   }
 }
 

@@ -90,6 +90,21 @@
           "name": "the product chart keeps status, website and evidence columns"
         }
       ]
+    },
+    {
+      "id": "shared-rate-budget-workflow",
+      "doc": "docs/WORKFLOWS.md",
+      "anchor": "## Shared rate budget workflow",
+      "tests": [
+        {
+          "file": "tests/rate-budget.test.ts",
+          "name": "over budget refused: the call past the planned minute budget gets no lease"
+        },
+        {
+          "file": "tests/site.test.ts",
+          "name": "telemetry shows the live rate budget record with calls left, reset time and active host"
+        }
+      ]
     }
   ],
   "schemas": [
