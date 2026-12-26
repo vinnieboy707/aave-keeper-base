@@ -4001,6 +4001,23 @@
       "proof": "npm run typecheck exit 0; node --import tsx --test tests/arbitrage.test.ts 12 pass exit 0; red then green exits 1/0 for executable pair config and route builder minOut guard; npx tsx scripts/arbitrage-scan.ts --executable --chain all --size-usd 500 exit 1 with measured negative net on all six routes and NOT READY on all three chains; check:chains/docs/stats/strict/complete/config/env-canon/known-errors/criticality/api-routes exit 0"
     },
     {
+      "id": "build-daily-weekly-and-monthly-operations-comman",
+      "title": "Build daily, weekly and monthly operations commands (m363)",
+      "state": "done",
+      "opened": "2026-12-26T17:09:35Z",
+      "next": "Chenzo: run the cron install lines on phone and laptop if local scheduling is wanted; the cloud wakes already send these commands. Reconcile stays red until state/ledger.jsonl is opened and books match chain; weekly/monthly stay red until daily reports exist.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-26T17:09:42Z",
+          "note": "freebuff: Built src/daily-ops.ts and scripts/daily-ops.ts for daily:audit, daily:profit-scan, daily:ops, daily:reconcile, weekly:zip, weekly:scan and monthly:audit with atomic reports, non-empty report guard, Monday-Sunday week rules, 21-report weekly ZIP, loud missing dates, records CSV and PT markdown summary. Added 9 tests, docs, changelog, criticality, stats and RUNBOOK entries. Live read-only: audit/profit-scan/ops pass; reconcile exits 1 ETH missing-from-books because no ledger; weekly zip/scan/monthly audit exit 1 on missing prior reports. Red/green guard proof done."
+        }
+      ],
+      "closed": "2026-12-26T17:09:42Z",
+      "proof": "completed m363 daily ops code, docs, tests and gates"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

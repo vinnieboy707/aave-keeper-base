@@ -282,4 +282,5 @@ cannot prove the file still exists.
 | [docs/WEBHOOK-ROUTING.md](WEBHOOK-ROUTING.md) | Normative | Webhook routing table: event, sender, agent to notify, route, receiver file |
 | [docs/EXECUTOR-VERIFY.md](EXECUTOR-VERIFY.md) | Normative | Executor end-to-end verification status per chain |
 | [docs/CITED.md](CITED.md) | Normative | Cited references for m326 findings and gate |
+| [docs/DAILY-OPS.md](DAILY-OPS.md) | Normative | Daily, weekly and monthly read-only operations: seven commands, report paths, coverage, failure rules, weekly ZIP rules and cron install lines |
 | [docs/runbook/phone-lines-2026-12-21.md](runbook/phone-lines-2026-12-21.md) | Normative | Read-only check of the three phone lines with a source and a California read time on every row: exact npm lines, every env name in lookup order with code lines, the 0.005 ETH operator floor refusal, no key printed, the chain 1 operator balance read at block 26681625 at 14:03:33 PST, and the FAILED archive re-read of old block 26679309 |

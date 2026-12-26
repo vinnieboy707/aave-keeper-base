@@ -439,10 +439,10 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m356 adds 21 tests in 4 new files (death-loop 8, past-auto-heal 5, keeper-supervisor-death-loop 3, lender-chain-matrix 5) and 1 safe-list entry in tests/script-failure-gate.test.ts; m358 adds 21 tests in tests/dive-board.test.ts and 1 safe-list entry in tests/script-failure-gate.test.ts; m359 adds 8 tests (lender-chain-matrix 6, solana-liquidation 2): 2,890 tests in 258 files; m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json; m360 adds 3 tests in tests/docs-site.test.ts: 2,893 tests in 259 files. m363 adds 6 tests in tests/scout-targets.test.ts: 2,899 tests in 260 files.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m356 adds 21 tests in 4 new files (death-loop 8, past-auto-heal 5, keeper-supervisor-death-loop 3, lender-chain-matrix 5) and 1 safe-list entry in tests/script-failure-gate.test.ts; m358 adds 21 tests in tests/dive-board.test.ts and 1 safe-list entry in tests/script-failure-gate.test.ts; m359 adds 8 tests (lender-chain-matrix 6, solana-liquidation 2): 2,890 tests in 258 files; m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json; m360 adds 3 tests in tests/docs-site.test.ts: 2,893 tests in 259 files. m363 adds 6 tests in tests/scout-targets.test.ts: 2,899 tests in 260 files. m363 daily ops adds 9 tests in tests/daily-ops.test.ts: 2,910 tests in 261 files.",
       "declares": {
-        "unit_tests": 2901,
-        "unit_files": 260
+        "unit_tests": 2910,
+        "unit_files": 261
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -6339,6 +6339,31 @@
         "src/borrowers.ts",
         "src/solana.ts",
         "src/chains.ts"
+      ]
+    },
+    {
+      "path": "src/daily-ops.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Daily, weekly and monthly operations helpers: Pacific calendar dates, Monday-to-Sunday week rules with Week 1 starting 2026-12-28, dated report paths, atomic report writes with a non-empty existence guard, weekly 21-report collection with every missing date named, audit-log records CSV for the week, and a stored-method ZIP writer with CRC32.",
+      "harm": "A wrong week boundary or a silent missing-report skip drops a day from the archive; a report write without the existence guard can claim a report that is absent or empty.",
+      "tested": "Pinned by tests/daily-ops.test.ts (week boundaries, report guard, idempotent writes, ZIP contents and CRC, missing-date loud failure, stale-zip removal, unsafe ZIP names).",
+      "gaps": "The ZIP writer stores files without compression; the weekly archive does not sign or validate the content of the daily reports beyond non-empty bytes."
+    },
+    {
+      "path": "scripts/daily-ops.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only CLI dispatcher for the seven scheduled operations commands: daily audit, profit scan, operations snapshot, reconciliation, weekly zip, weekly scan and monthly audit. Every command writes one report, proves it exists, exits 1 on failure and never signs, sends or prints a key.",
+      "gaps": "Scheduled host cron or cloud wake-up is outside the repo; reconciliation fails loudly while state/ledger.jsonl is absent and chain ETH exists, and weekly/monthly commands fail while past reports are absent."
+    },
+    {
+      "path": "tests/daily-ops.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Nine m363 daily-ops guards: Monday-to-Sunday week rules and Week 1 boundaries, date validation, report existence guard, idempotent daily writes, weekly ZIP with 21 reports plus records export and summary, loud missing-date failure without a zip, stale-zip removal and ZIP name safety.",
+      "pins": [
+        "src/daily-ops.ts"
       ]
     }
   ]

@@ -33,5 +33,14 @@ instruments/.next/
 .claude/skills/
 .mcp.json
 
+# Generated daily/weekly/monthly operations reports (reports/lenders stays tracked)
+reports/audit-*.md
+reports/profit-scan-*.md
+reports/reconcile-*.md
+reports/daily-ops-*.md
+reports/weekly-scan-*.md
+reports/monthly-audit-*.md
+reports/weekly/
+
 .doc-src/
 docs-site/dist/

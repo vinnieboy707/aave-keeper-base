@@ -835,4 +835,15 @@ owner setup and test proof.
 - The send proof record (`src/send-proof.ts`, `docs/SEND-PROOF.md`) is the read-only writer and validator for what every send must append to `state/send-proofs.jsonl`: chain, route, tx hash, gas paid, flash fee paid, swap fees paid, before and after token balances read at the block before and after, and net in USD; a refused or reverted send writes the same record with the real reason and net below zero. It is not wired into any signing code.
 - `watch:near:alerts` posts the near-line crossing alerts; the executor receiver is still the next piece, so the alert is report-only. See [WATCH-NEAR.md](WATCH-NEAR.md).
 
+## Daily, weekly and monthly operations
+
+- `npm run daily:audit` (midnight PT) writes `reports/audit-YYYY-MM-DD.md`.
+- `npm run daily:profit-scan` (3 a.m. PT) writes `reports/profit-scan-YYYY-MM-DD.md`.
+- `npm run daily:ops` (4 a.m. PT) writes `reports/daily-ops-YYYY-MM-DD.md`.
+- `npm run daily:reconcile` (6 a.m. PT) writes `reports/reconcile-YYYY-MM-DD.md`.
+- `npm run weekly:zip` (Monday 00:05 PT) writes `reports/weekly/<year>-week-<NN>.zip` and `.md`.
+- `npm run weekly:scan` (Monday 1 a.m. PT) writes `reports/weekly-scan-YYYY-MM-DD.md`.
+- `npm run monthly:audit` (1st 2 a.m. PT) writes `reports/monthly-audit-YYYY-MM.md`.
+- All seven are read-only, write one report, prove it exists and exit 1 on failure. See [DAILY-OPS.md](DAILY-OPS.md).
+
 `check:active-listening`, `check:webhook-routing`, `check:cited`, `check:canon`, `check:vocabulary`, `check:process-order`, `check:money-plan`. `npm run check:canon` verifies every `policy.json` key and covered code value has a matching row in [canon/policies.md](canon/policies.md) with a claim in [canon/claims.md](canon/claims.md); see [canon/00-index.md](canon/00-index.md). `npm run check:vocabulary` verifies every term in [canon/vocabulary-2026-12-23.md](canon/vocabulary-2026-12-23.md): it fails when a used term has no definition, when a definition never occurs, or when an occurrence line is out of date after a file change; it prints the term count and each orphan. `npm run check:process-order` fails when a step is scheduled before the step it depends on (npm chains, deploy workflow and script, the 40 readiness rows, keeper startup, SQL order, four chain configs, runtime import cycles); see [audit/process-order-2026-12-23.md](audit/process-order-2026-12-23.md). `npm run check:money-plan` fails when any blocker in [plan/money-plan-2026-12-23.md](plan/money-plan-2026-12-23.md) has no resolving source or no PT read time.

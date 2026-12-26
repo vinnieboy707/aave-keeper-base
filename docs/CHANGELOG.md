@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-26 - Daily, weekly and monthly operations commands (m363, spec version 39)
+
+spec-version: 39
+spec-sha256: 897e35b862e18af58340c61fc93a034a930df56300855de19a74141a4197debc
+
+- **What changed.** Added `src/daily-ops.ts` and `scripts/daily-ops.ts` with seven read-only npm commands: `daily:audit`, `daily:profit-scan`, `daily:ops`, `daily:reconcile`, `weekly:zip`, `weekly:scan` and `monthly:audit`. Each writes one dated report, proves it exists and exits 1 on failure. Weekly ZIPs follow Monday-to-Sunday weeks with Week 1 of 2027 starting 2026-12-28, name missing dates loudly and include the 21 daily reports, records export and one-page summary. See `docs/DAILY-OPS.md`.
+- **Checks and limits.** `tests/daily-ops.test.ts` covers week boundaries, report guard, idempotence, ZIP contents and missing-date failure. Live read-only runs at 2026-12-26 09:01-09:05 PST: audit, profit-scan and ops passed; reconcile failed loudly with `ETH missing-from-books` on Ethereum and Base because no ledger exists yet; weekly zip, weekly scan and monthly audit failed on absent prior reports as designed. No key was read, nothing was signed or sent.
+
 ## 2026-12-26 - Terminal-style read-only dashboard (m364, spec version 39)
 
 spec-version: 39
