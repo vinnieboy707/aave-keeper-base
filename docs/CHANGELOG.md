@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-26 - Wide read-only opportunity radar (m366, spec version 39)
+
+spec-version: 39
+spec-sha256: 897e35b862e18af58340c61fc93a034a930df56300855de19a74141a4197debc
+
+- **What changed.** Added the wide read-only opportunity radar: `src/opportunity-radar.ts` with pure alert rules for oracle-vs-market gap levels, two separate near-line liquidation lists (first-time and previously partly liquidated still owing), true route net after every lender fee, gap forming, failed reads and dedupe; `scripts/opportunity-radar.ts` (`npm run radar:scan`) builds `data/radar/snapshot-2026-12-26.json` from committed reads plus 12 paced live host probes, and records 1,260 alerts and 35 near misses under `data/radar/`; `config/opportunity-radar.json` registers 8 chains, 18 venue rows, explorers, RPC hosts, 5 probe sizes and alert levels; `docs/RADAR.md` reports what it sees, what it cannot see and what needs Chenzo; 14 rule tests in `tests/opportunity-radar.test.ts` proven red (exit 1) then green (exit 0); stats baseline updated to 2,933 tests in 263 files.
+- **Checks and limits.** Live probes: 11 RPC hosts + Etherscan chain 1 answered OK, 0 rate limits, 0 failed probes, 12 requests in 5.5 seconds, $0. Radar sees 4 of 8 chains, 16 of 18 venue rows, 4 pairs with live quotes (16 cycles, none positive net), 91,154 mainnet borrowers discovered and 91,750 health-swept; no alert was sent because alert delivery secrets are not set. Base and Arbitrum full historical borrower discovery are marked FAILED (short windows only; Etherscan free refuses Base); 4 chains are not wired; 9 of 18 lenders have UNKNOWN numeric fee and true net FAILED; 15 of 18 are borrowable today; 9 of 18 are true-net ready. Out-of-reach list and Chenzo key/money/decision items are in `docs/RADAR.md` and the snapshot.
+
 ## 2026-12-26 - One read-only keeper website with live telemetry (m364, spec version 39)
 
 spec-version: 39

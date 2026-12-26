@@ -5122,6 +5122,29 @@
         "at": "2026-12-25T22:30:34Z",
         "expires": "2026-12-26T02:30:34Z"
       }
+    },
+    {
+      "id": "opportunity-radar-wide-read-only-view-m366",
+      "title": "Opportunity radar: wide read-only view (m366)",
+      "state": "open",
+      "opened": "2026-12-26T19:14:18Z",
+      "next": "Set ALERT_NTFY_URL/ALERT_NTFY_TOPIC for delivery; decide Etherscan V2 paid plan for Base and Arbitrum full borrower discovery; decide unwired chains, 1inch and Solana keys, lender fee facts and route executor",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-26T19:14:27Z",
+          "note": "freebuff: Built wide read-only opportunity radar: pure alert rules (14 tests red exit 1 then green exit 0), registry config, radar:scan runner with 12 paced live host probes, snapshot with 8 chains/18 venue rows/18 lenders/1260 alerts/35 near misses, docs/RADAR.md"
+        }
+      ],
+      "estimateMin": 45,
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
+        "at": "2026-12-26T19:14:27Z",
+        "expires": "2026-12-26T23:14:27Z"
+      }
     }
   ]
 }

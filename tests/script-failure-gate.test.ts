@@ -88,6 +88,7 @@ const SKIPPED: Readonly<Record<string, string>> = {
   'agent-board.mjs': 'writes the agent board store',
   'allow-paths.ts': 'owner send path: network reads and a key path; exits 1 loudly on a path failure (m306)',
   'arbitrage-scan.ts': 'needs network RPC reads (finding m301 fixed separately)',
+  'opportunity-radar.ts': 'needs paced network host probes and writes data/radar and state/radar history; its pure alert rules and coverage guards are tests/opportunity-radar.test.ts',
   'api-routes.ts': 'prints recorded FAILED rows for the ten dead APIs and probes live APIs when the three working keys are set; the offline guard is scripts/api-routes-check.ts',
   'ai-status.ts': 'read-only env status CLI that loads env layers, reads config/ai-resources.json and prints SET or MISSING with no value; its logic is covered by tests/agents-md-numbers.test.ts',
   'money-capabilities.ts': 'read-only status CLI that reads the tracked watch output and probes working APIs when their keys are set; its pure report logic and source contract are covered by tests/money-capabilities.test.ts',

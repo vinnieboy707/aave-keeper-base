@@ -1,0 +1,169 @@
+{
+  "schema": "opportunity-radar-config/v1",
+  "readOnly": true,
+  "purpose": "Read-only opportunity radar registry: chains, venues, explorers, RPC hosts, lender families, probe sizes and alert levels. A row marked not wired or FAILED keeps its reason; a read failure never becomes zero.",
+  "scan": {
+    "cadenceMinutes": 15,
+    "pacingMs": 400,
+    "hostTimeoutMs": 8000,
+    "sizes": [
+      { "id": "$500", "usd": 500 },
+      { "id": "$5,000", "usd": 5000 },
+      { "id": "$25,000", "usd": 25000 },
+      { "id": "1 WETH", "usd": 1560.99 },
+      { "id": "$10,000 USDC", "usd": 9997.69 }
+    ]
+  },
+  "alertLevels": {
+    "nearLineMax": 1.05,
+    "oracleGapLevelsBps": [5, 10, 25, 50, 100, 250, 500],
+    "routeFormingMoveBps": 25,
+    "routeFloorUsd": 1
+  },
+  "chains": [
+    {
+      "id": "ethereum",
+      "name": "Ethereum mainnet",
+      "chainId": 1,
+      "aaveV3": true,
+      "status": "covered",
+      "wired": true,
+      "readers": ["Etherscan V2 logs (ETHERSCAN_API_KEY)", "eth.drpc.org", "mainnet.gateway.tenderly.co", "ethereum-rpc.publicnode.com", "Aave V3 Pool 0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2"],
+      "canSee": ["All 91,154 Aave V3 borrowers from 943,290 Borrow logs (read 2026-12-20 16:07:17 PST)", "28,411 borrowers with debt now, 91,750 addresses swept for health (read 2026-12-25 00:54:27 to 01:02:01 PST)", "35,306 LiquidationCall logs and 14,523 liquidated accounts", "WETH/USDC quotes on Uniswap V3 and PancakeSwap V3 at 2 sizes", "weETH market vs Aave oracle gap and 97 watchlist accounts"],
+      "cannotSee": ["No continuous sub-minute refresh: committed snapshots are from 2026-12-20, 2026-12-24 and 2026-12-25", "Only 4 of 17 venue families have live route quotes in the repository snapshot"],
+      "probeUrl": "https://ethereum-rpc.publicnode.com"
+    },
+    {
+      "id": "base",
+      "name": "Base",
+      "chainId": 8453,
+      "aaveV3": true,
+      "status": "partial",
+      "wired": true,
+      "readers": ["base-rpc.publicnode.com", "base.drpc.org", "base.gateway.tenderly.co", "Aave V3 Pool 0xA238Dd80C259a72e81d7e4664a9801593F98d1c5"],
+      "canSee": ["Aave V3 Pool, oracle and reserve state", "Full short 2,000-block Borrow window: 9 logs, 14 users (read 2026-12-20 13:33:19 PST)", "Base Uniswap V3 depth and quotes for 15 pool rows (data/base-venues.json)", "WETH/USDC quotes on Uniswap V3 and Aerodrome Slipstream at 2 sizes"],
+      "cannotSee": ["Full historical borrower set is NOT complete: only a 2,000-block window was scanned", "Etherscan V2 free plan refuses chain 8453 (paid plan is Chenzo money decision)", "Only 4 of 17 venue families have live route quotes"],
+      "probeUrl": "https://base-rpc.publicnode.com"
+    },
+    {
+      "id": "arbitrum",
+      "name": "Arbitrum One",
+      "chainId": 42161,
+      "aaveV3": true,
+      "status": "partial",
+      "wired": true,
+      "readers": ["arb1.arbitrum.io/rpc", "arbitrum-one-rpc.publicnode.com", "Aave V3 Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD"],
+      "canSee": ["Aave V3 Pool, data provider and oracle state", "Short 10,000-block Borrow window: 25 users (read 2026-12-20 13:33:35 PST)", "WETH/USDC quotes on Uniswap V3 and PancakeSwap V3 at 2 sizes"],
+      "cannotSee": ["Full historical borrower set is NOT complete: only a 10,000-block window was scanned", "Arbitrum free log window is 5,000 blocks on arb1.arbitrum.io/rpc; publicnode and drpc refused 500+ block ranges"],
+      "probeUrl": "https://arb1.arbitrum.io/rpc"
+    },
+    {
+      "id": "solana",
+      "name": "Solana mainnet-beta",
+      "chainId": null,
+      "aaveV3": false,
+      "status": "partial",
+      "wired": true,
+      "readers": ["api.mainnet-beta.solana.com", "Jupiter quote API", "src/solana.ts"],
+      "canSee": ["SOL/USDC via Jupiter on Raydium, Orca Whirlpool, Meteora and Phoenix", "4 route cycles at 2 sizes", "SOL price 60.437 USD at 2026-12-24 03:52:44 PST"],
+      "cannotSee": ["No Solana flash lender is wired; no Aave V3 market exists", "No full Solana borrower or liquidation account discovery", "SOL_RPC and HELIUS_API_KEY are not set in this environment"],
+      "probeUrl": "https://api.mainnet-beta.solana.com"
+    },
+    {
+      "id": "optimism",
+      "name": "Optimism",
+      "chainId": 10,
+      "aaveV3": true,
+      "status": "not_wired",
+      "wired": false,
+      "readers": [],
+      "canSee": [],
+      "cannotSee": ["No chain config, Aave pool address, log reader or venue reader in the repo", "Velodrome runs here but is not wired"],
+      "reason": "not wired: publicnode Optimism RPC was OK in the 2026-12-23 host sweep but no keeper reader, pool config or venue is wired",
+      "probeUrl": "https://optimism-rpc.publicnode.com"
+    },
+    {
+      "id": "polygon",
+      "name": "Polygon",
+      "chainId": 137,
+      "aaveV3": true,
+      "status": "not_wired",
+      "wired": false,
+      "readers": [],
+      "canSee": [],
+      "cannotSee": ["No chain config, Aave pool address, log reader or venue reader in the repo"],
+      "reason": "not wired: publicnode Polygon RPC was OK in the 2026-12-23 host sweep but no keeper reader or pool config is wired",
+      "probeUrl": "https://polygon-bor-rpc.publicnode.com"
+    },
+    {
+      "id": "bnb",
+      "name": "BNB Chain",
+      "chainId": 56,
+      "aaveV3": true,
+      "status": "not_wired",
+      "wired": false,
+      "readers": [],
+      "canSee": [],
+      "cannotSee": ["No chain config, Aave pool address, log reader or PancakeSwap venue reader in the repo"],
+      "reason": "not wired: publicnode BNB RPC was OK in the 2026-12-23 host sweep but no keeper reader or pool config is wired",
+      "probeUrl": "https://bsc-rpc.publicnode.com"
+    },
+    {
+      "id": "avalanche",
+      "name": "Avalanche C-Chain",
+      "chainId": 43114,
+      "aaveV3": true,
+      "status": "not_wired",
+      "wired": false,
+      "readers": [],
+      "canSee": [],
+      "cannotSee": ["No chain config, Aave pool address, log reader or venue reader in the repo", "No recorded free RPC host probe for Avalanche in the 2026-12-23 host sweep"],
+      "reason": "not wired: no recorded free endpoint, pool config or venue reader in the repo",
+      "probeUrl": null
+    }
+  ],
+  "venues": [
+    { "id": "uniswap-v3", "name": "Uniswap V3", "status": "covered", "chains": ["ethereum", "base", "arbitrum"], "poolsKnown": 3, "quoteRows": 4, "fees": "5 bps WETH/USDC pool fee read live; factory tiers 1/5/30/100 bps", "tokens": ["WETH", "USDC"], "note": "Live QuoterV2 cycles at 2 sizes on all three EVM chains; Base depth covers 15 pool rows", "source": "data/discovery/venue-lender-matrix-2026-12-23.json, data/base-venues.json" },
+    { "id": "uniswap-v2", "name": "Uniswap V2", "status": "partial", "chains": ["ethereum", "base"], "poolsKnown": 1, "quoteRows": 0, "fees": "30 bps LP fee (lender fee docs L09)", "tokens": ["WETH", "USDC"], "note": "Factory pair read on 2 chains; no live route quote or depth-by-size quote", "source": "venue-lender-matrix venue liveReach" },
+    { "id": "uniswap-v4", "name": "Uniswap V4", "status": "partial", "chains": ["ethereum", "base"], "poolsKnown": 0, "quoteRows": 0, "fees": "0 to 100% in 0.0001% increments; pool fee not read", "tokens": ["WETH", "USDC"], "note": "PoolManager and PositionManager read on chain; no pool discovery or live quote; Arbitrum candidate unconfirmed", "source": "venue-lender-matrix, config/scout-targets" },
+    { "id": "sushiswap", "name": "SushiSwap", "status": "partial", "chains": ["ethereum"], "poolsKnown": 1, "quoteRows": 0, "fees": "factory pair fee not read live", "tokens": ["WETH", "USDC"], "note": "WETH/USDC pair address read on Ethereum; no live quote", "source": "venue-lender-matrix" },
+    { "id": "curve", "name": "Curve", "status": "partial", "chains": ["ethereum", "arbitrum"], "poolsKnown": 0, "quoteRows": 0, "fees": "StableSwap NG factory read; pool fees not read", "tokens": [], "note": "Factory read on 2 chains; no pool discovery quote yet", "source": "venue-lender-matrix" },
+    { "id": "balancer-v2", "name": "Balancer V2", "status": "partial", "chains": ["ethereum", "base", "arbitrum"], "poolsKnown": 1, "quoteRows": 0, "fees": "Vault flash fee 0 bps live read on Ethereum; pool swap fees not read", "tokens": ["WETH", "USDC"], "note": "Vault read live on 3 chains; pools API FAILED; no route quote", "source": "venue-lender-matrix" },
+    { "id": "balancer-v3", "name": "Balancer V3", "status": "partial", "chains": ["ethereum", "base", "arbitrum"], "poolsKnown": 0, "quoteRows": 0, "fees": "Vault read live; no numeric flash fee", "tokens": [], "note": "Vault read live on 3 chains as lender 13; venue pools not discovered", "source": "venue-lender-matrix" },
+    { "id": "pancakeswap", "name": "PancakeSwap", "status": "partial", "chains": ["ethereum", "base", "arbitrum"], "poolsKnown": 3, "quoteRows": 2, "fees": "V3 5 bps WETH/USDC pool fee read live on Ethereum and Arbitrum; V2 25 bps trading fee from docs", "tokens": ["WETH", "USDC"], "note": "PancakeSwap V3 WETH/USDC quoted on Ethereum and Arbitrum; Base pool read, no quote; V2 venue not discovered", "source": "venue-lender-matrix" },
+    { "id": "aerodrome", "name": "Aerodrome", "status": "partial", "chains": ["base"], "poolsKnown": 1, "quoteRows": 1, "fees": "Slipstream live fee 146 (1.46 bps) on WETH/USDC pool", "tokens": ["WETH", "USDC"], "note": "Slipstream WETH/USDC live quotes at 2 sizes; other pools not discovered", "source": "venue-lender-matrix, docs/ARBITRAGE.md" },
+    { "id": "camelot", "name": "Camelot", "status": "partial", "chains": ["arbitrum"], "poolsKnown": 2, "quoteRows": 0, "fees": "V2 pair and V3 pool read; fees not read live", "tokens": ["WETH", "USDC"], "note": "Arbitrum V2 pair and V3 pool addresses read; no live route quote", "source": "venue-lender-matrix" },
+    { "id": "velodrome", "name": "Velodrome", "status": "not_wired", "chains": ["optimism"], "poolsKnown": 0, "quoteRows": 0, "fees": "not read", "tokens": [], "note": "not wired: Optimism has no chain config, pool discovery or quote reader", "source": "config/opportunity-radar.json" },
+    { "id": "morpho", "name": "Morpho", "status": "partial", "chains": ["ethereum", "base"], "poolsKnown": 0, "quoteRows": 0, "fees": "Morpho Blue flash fee UNKNOWN numeric; docs state no fee (callback carries no fee)", "tokens": ["WETH", "USDC"], "note": "Morpho Blue contract and available WETH/USDC liquidity read as lender 3; venue markets not discovered", "source": "venue-lender-matrix" },
+    { "id": "euler", "name": "Euler", "status": "partial", "chains": ["ethereum", "base"], "poolsKnown": 0, "quoteRows": 0, "fees": "EVault hook can add fee; no numeric fee", "tokens": ["WETH", "USDC"], "note": "Euler V2 EVault contract and liquidity read as lender 6; venue pools not discovered", "source": "venue-lender-matrix" },
+    { "id": "fluid", "name": "Fluid", "status": "partial", "chains": ["ethereum"], "poolsKnown": 0, "quoteRows": 0, "fees": "no fee number on docs page, live fee UNKNOWN", "tokens": ["WETH", "USDC"], "note": "Fluid contract and liquidity read as lender 18; venue pools not discovered", "source": "venue-lender-matrix" },
+    { "id": "spark", "name": "Spark", "status": "partial", "chains": ["ethereum"], "poolsKnown": 0, "quoteRows": 0, "fees": "FLASHLOAN_PREMIUM_TOTAL bps governance-set, live read as lender 7", "tokens": ["WETH", "USDC"], "note": "Spark Pool and liquidity read on Ethereum; venue pools not discovered", "source": "venue-lender-matrix" },
+    { "id": "compound", "name": "Compound", "status": "partial", "chains": ["ethereum", "base"], "poolsKnown": 0, "quoteRows": 0, "fees": "Compound V3 Comet has no flashLoan function; lending market only", "tokens": ["WETH", "USDC"], "note": "Comet contract read as lender 5; cannot fund a one-transaction flash loan", "source": "venue-lender-matrix" },
+    { "id": "dodo", "name": "DODO", "status": "partial", "chains": ["ethereum"], "poolsKnown": 0, "quoteRows": 0, "fees": "flash fee uses preview transaction fee; fee UNKNOWN numeric", "tokens": ["WETH", "USDC"], "note": "DODO pool contract and liquidity read as lender 17; venue pools not discovered", "source": "venue-lender-matrix" },
+    { "id": "oneinch", "name": "1inch", "status": "not_wired", "chains": [], "poolsKnown": 0, "quoteRows": 0, "fees": "not read", "tokens": [], "note": "not wired: 1inch API is recorded dead/refused and ONEINCH_API is not set; needs Chenzo key decision", "source": "data/host-latency-2026-12-23.json, src/api-routes.ts" }
+  ],
+  "explorers": [
+    { "id": "etherscan-v2", "name": "Etherscan V2 (single ETHERSCAN_API_KEY)", "chains": ["ethereum", "arbitrum", "base", "optimism", "polygon", "bnb", "avalanche"], "status": "partial", "purpose": "Borrow, Supply and LiquidationCall logs plus contract verification on supported EVM chains", "rateLimit": "free plan 3 calls/s; paced at 1 call per 500 ms", "quota": "free plan; chain-tier refusals apply: Base (8453) refused with 'Free API access is not supported for this chain'; paid plan needed for full chain coverage", "keyEnv": "ETHERSCAN_API_KEY", "keyPresent": true, "docs": "https://docs.etherscan.io and https://docs.etherscan.io/llms.txt" },
+    { "id": "basescan", "name": "Basescan (own explorer)", "chains": ["base"], "status": "FAILED", "purpose": "Base explorer cross-check", "rateLimit": "same Etherscan V2 key; free plan refuses Base", "quota": "paid Etherscan V2 plan or separate paid plan needed", "keyEnv": "ETHERSCAN_API_KEY", "keyPresent": true, "note": "Never ask for a separate Basescan key; one key covers V2 where the plan allows" },
+    { "id": "arbiscan", "name": "Arbiscan (own explorer)", "chains": ["arbitrum"], "status": "partial", "purpose": "Arbitrum log cross-check", "rateLimit": "Etherscan V2 free plan 3 calls/s", "quota": "free plan; Arbitrum supported per 2026-12-20 audit", "keyEnv": "ETHERSCAN_API_KEY", "keyPresent": true },
+    { "id": "optimism-etherscan", "name": "Optimism Etherscan", "chains": ["optimism"], "status": "not_wired", "purpose": "Optimism logs", "rateLimit": "not used", "quota": "not tested; chain not wired", "keyEnv": "ETHERSCAN_API_KEY", "keyPresent": true },
+    { "id": "polygonscan", "name": "Polygonscan", "chains": ["polygon"], "status": "not_wired", "purpose": "Polygon logs", "rateLimit": "not used", "quota": "not tested; chain not wired", "keyEnv": "ETHERSCAN_API_KEY", "keyPresent": true },
+    { "id": "bscscan", "name": "BscScan", "chains": ["bnb"], "status": "not_wired", "purpose": "BNB Chain logs", "rateLimit": "not used", "quota": "not tested; chain not wired", "keyEnv": "ETHERSCAN_API_KEY", "keyPresent": true },
+    { "id": "snowtrace", "name": "Snowtrace (Avalanche)", "chains": ["avalanche"], "status": "not_wired", "purpose": "Avalanche C-Chain logs", "rateLimit": "not used", "quota": "not tested; chain not wired", "keyEnv": null, "keyPresent": false },
+    { "id": "solscan", "name": "Solscan", "chains": ["solana"], "status": "not_wired", "purpose": "Solana account and token inspection", "rateLimit": "not used", "quota": "API key needed; free public API not wired", "keyEnv": "SOLSCAN_API_KEY", "keyPresent": false },
+    { "id": "helius", "name": "Helius", "chains": ["solana"], "status": "not_wired", "purpose": "Solana RPC and enriched transactions", "rateLimit": "not used", "quota": "paid/free key needed; HELIUS_API_KEY is not set", "keyEnv": "HELIUS_API_KEY", "keyPresent": false }
+  ],
+  "rpcHosts": [
+    { "id": "ethereum-publicnode", "chain": "ethereum", "url": "https://ethereum-rpc.publicnode.com", "purpose": "Ethereum health, dive-board and account reads", "rateLimit": "paced at 300 ms per request", "quota": "free public endpoint; no key", "recordedStatus": "OK" },
+    { "id": "ethereum-drpc", "chain": "ethereum", "url": "https://eth.drpc.org", "purpose": "Ethereum read-only RPC fallback and host sweep", "rateLimit": "paced at 300-500 ms per request", "quota": "keyless public endpoint; does not serve eth_getLogs or debug methods", "recordedStatus": "OK" },
+    { "id": "ethereum-tenderly", "chain": "ethereum", "url": "https://mainnet.gateway.tenderly.co", "purpose": "Ethereum log and health fallback", "rateLimit": "paced at 300 ms per request", "quota": "free public gateway", "recordedStatus": "OK" },
+    { "id": "base-publicnode", "chain": "base", "url": "https://base-rpc.publicnode.com", "purpose": "Base logs, Aave health and account reads", "rateLimit": "paced at 300-500 ms per request", "quota": "free public endpoint; 500-block log chunks in use", "recordedStatus": "OK" },
+    { "id": "base-drpc", "chain": "base", "url": "https://base.drpc.org", "purpose": "Base contract reads and quotes", "rateLimit": "paced at 500 ms per request", "quota": "keyless public endpoint; hit HTTP 429 public rate limit once on 2026-12-24 03:54:15 PST", "recordedStatus": "FAILED_ONCE_LIMIT" },
+    { "id": "arbitrum-official", "chain": "arbitrum", "url": "https://arb1.arbitrum.io/rpc", "purpose": "Arbitrum log reads (5,000-block window) and contract reads", "rateLimit": "paced at 2,000 ms per request", "quota": "free public endpoint; 5,000-block log window", "recordedStatus": "OK" },
+    { "id": "arbitrum-publicnode", "chain": "arbitrum", "url": "https://arbitrum-one-rpc.publicnode.com", "purpose": "Arbitrum fallback reads in audits", "rateLimit": "paced at 300-500 ms per request", "quota": "free public endpoint; refuses 500+ block log ranges", "recordedStatus": "OK" },
+    { "id": "optimism-publicnode", "chain": "optimism", "url": "https://optimism-rpc.publicnode.com", "purpose": "Optimism probe only; no keeper reader wired", "rateLimit": "probe at 400 ms", "quota": "free public endpoint", "recordedStatus": "OK" },
+    { "id": "polygon-publicnode", "chain": "polygon", "url": "https://polygon-bor-rpc.publicnode.com", "purpose": "Polygon probe only; no keeper reader wired", "rateLimit": "probe at 400 ms", "quota": "free public endpoint", "recordedStatus": "OK" },
+    { "id": "bnb-publicnode", "chain": "bnb", "url": "https://bsc-rpc.publicnode.com", "purpose": "BNB Chain probe only; no keeper reader wired", "rateLimit": "probe at 400 ms", "quota": "free public endpoint", "recordedStatus": "OK" },
+    { "id": "solana-mainnet", "chain": "solana", "url": "https://api.mainnet-beta.solana.com", "purpose": "Solana RPC probe; Jupiter quotes are separate", "rateLimit": "probe at 400 ms", "quota": "free public endpoint", "recordedStatus": "OK" }
+  ]
+}

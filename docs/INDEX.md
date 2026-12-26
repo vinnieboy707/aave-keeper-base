@@ -173,6 +173,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [docs/CODEBASE-VALUATION-2026-12-20.md](CODEBASE-VALUATION-2026-12-20.md) | Study | Portfolio valuation of all 24 vinnieboy707 repositories: evidence, scores, rebuild cost, risks, fixes and replication skills |
 | [SERVER.md](SERVER.md) | Normative | The read-only dashboard server: device-only tokens, private binds, systemd units and what it cannot do |
 | [docs/SITE.md](SITE.md) | Normative | One read-only keeper website with connected pages, live telemetry, guard red and green proof, local preview and private Cloudflare hosting steps |
+| [docs/RADAR.md](RADAR.md) | Normative | Wide read-only opportunity radar: liquidations ahead of time, routes and gaps across venues, every chain/venue/explorer, all 18 lender ids, alerts, out-of-reach list and cost |
 | [COMPETITION.md](COMPETITION.md) | Normative | What winning a contested liquidation costs, when to stop chasing, and what this system still cannot do |
 | [docs/VOCABULARY.md](VOCABULARY.md) | Normative | The index of the words that carry money, state or evidence: one definition each, the words shared with Chronos, and the words it must not redefine |
 | [GLOSSARY.md](GLOSSARY.md) | Normative | Terms used across the code and docs, so "health factor" means one thing |

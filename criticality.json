@@ -439,10 +439,10 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m356 adds 21 tests in 4 new files (death-loop 8, past-auto-heal 5, keeper-supervisor-death-loop 3, lender-chain-matrix 5) and 1 safe-list entry in tests/script-failure-gate.test.ts; m358 adds 21 tests in tests/dive-board.test.ts and 1 safe-list entry in tests/script-failure-gate.test.ts; m359 adds 8 tests (lender-chain-matrix 6, solana-liquidation 2): 2,890 tests in 258 files; m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json; m360 adds 3 tests in tests/docs-site.test.ts: 2,893 tests in 259 files. m363 adds 6 tests in tests/scout-targets.test.ts: 2,899 tests in 260 files. m363 daily ops adds 9 tests in tests/daily-ops.test.ts: 2,910 tests in 261 files; m364 adds 9 tests in tests/site.test.ts: 2,919 tests in 262 files.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m356 adds 21 tests in 4 new files (death-loop 8, past-auto-heal 5, keeper-supervisor-death-loop 3, lender-chain-matrix 5) and 1 safe-list entry in tests/script-failure-gate.test.ts; m358 adds 21 tests in tests/dive-board.test.ts and 1 safe-list entry in tests/script-failure-gate.test.ts; m359 adds 8 tests (lender-chain-matrix 6, solana-liquidation 2): 2,890 tests in 258 files; m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json; m360 adds 3 tests in tests/docs-site.test.ts: 2,893 tests in 259 files. m363 adds 6 tests in tests/scout-targets.test.ts: 2,899 tests in 260 files. m363 daily ops adds 9 tests in tests/daily-ops.test.ts: 2,910 tests in 261 files; m364 adds 9 tests in tests/site.test.ts: 2,919 tests in 262 files; m366 adds 14 tests in tests/opportunity-radar.test.ts: 2,933 tests in 263 files.",
       "declares": {
-        "unit_tests": 2919,
-        "unit_files": 262
+        "unit_tests": 2933,
+        "unit_files": 263
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -6414,6 +6414,59 @@
         "src/site-telemetry.ts",
         "src/site-pages.ts"
       ]
+    },
+    {
+      "path": "src/opportunity-radar.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "Read-only opportunity radar rules: oracle-vs-market gap levels, two separate near-line liquidation lists (first-time and previously partly liquidated still owing), below-line alert, true route net after every lender fee, gap forming, failed read as a loud FAILED alert, dedupe, time to 1.00 from real health change, alert text with chain/numbers/California read time/one thing to capture, lender borrowable count and coverage summarise.",
+      "harm": "A missed level, a merged near-line list, a silent failed read or a true net that omits a lender fee would hide an opportunity or show a false zero.",
+      "tested": "Pinned by tests/opportunity-radar.test.ts (14 tests, red exit 1 before implementation then green exit 0).",
+      "gaps": "Pure rules only; live reads and host pacing live in scripts/opportunity-radar.ts and the committed snapshots have their own read times."
+    },
+    {
+      "path": "scripts/opportunity-radar.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only opportunity radar runner (npm run radar:scan): reads committed borrower, health, crossing, dive-board, venue-lender matrix and base-venue snapshots, probes 11 RPC hosts and Etherscan chain 1 with pacing, and writes data/radar/snapshot-2026-12-26.json, alerts and near-miss jsonl and state/radar/history.jsonl.",
+      "gaps": "Live route quotes cover 4 pairs at 2 sizes from the committed matrix; Base and Arbitrum full borrower discovery are FAILED/partial; alert delivery is not configured and no message is sent."
+    },
+    {
+      "path": "config/opportunity-radar.json",
+      "tier": 3,
+      "kind": "config",
+      "role": "Opportunity radar registry: 8 chains, 18 venue rows, 9 explorer/data-source rows, 11 RPC hosts with purpose/rate limit/quota, 5 probe sizes and alert levels (near line 1.05, oracle gap levels 5-500 bps, forming move 25 bps, floor 1 USD).",
+      "gaps": "Unwired chains and venues keep a reason; a paid Etherscan plan or new key is a Chenzo decision."
+    },
+    {
+      "path": "tests/opportunity-radar.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Fourteen m366 opportunity radar rule guards: each new alert rule, failed read refusal, dedupe, time to 1.00, alert text fields, lender count and coverage summarise; proven red exit 1 then green exit 0.",
+      "pins": [
+        "src/opportunity-radar.ts"
+      ]
+    },
+    {
+      "path": "data/radar/snapshot-2026-12-26.json",
+      "tier": 3,
+      "kind": "data",
+      "role": "Opportunity radar snapshot read 2026-12-26 11:06:26 PST: chains, venues, explorers and RPC hosts with live probe results, 18 lender rows, liquidation lists and closest accounts, oracle gaps, 16 route cycles with true net by lender, 1,260 alerts, 35 near misses, out-of-reach list, needs-Chenzo list and cost.",
+      "gaps": "Built from committed snapshots dated 2026-12-20 to 2026-12-25 plus 12 paced host probes; Base and Arbitrum full borrower discovery are FAILED/partial; alert delivery is not configured."
+    },
+    {
+      "path": "data/radar/alerts-2026-12-26.jsonl",
+      "tier": 3,
+      "kind": "data",
+      "role": "Record of every alert the radar would have fired in the last 24 hours before the 2026-12-26 11:06 PST scan (1,260 records: 1,206 below-line, 47 near-line first-time, 7 oracle-vs-market gap) with delivery NOT_SENT_NO_DELIVERY_CHANNEL and the one thing to capture.",
+      "gaps": "No alert was sent because alert delivery secrets are not set; backcast comes from committed reads at 2026-12-25 00:53-01:02 PST and 19:31:07 PST."
+    },
+    {
+      "path": "data/radar/near-misses-2026-12-26.jsonl",
+      "tier": 3,
+      "kind": "data",
+      "role": "Record of the 35 near misses in the last 24 hours (30 watchlist accounts between health 1.05 and 1.10, 5 oracle gaps below the first 5 bps level) so silence never reads as nothing there.",
+      "gaps": "Only watchlist accounts and dive-board collateral gaps are represented; unwired chains and unquoted venues are listed in the snapshot as not wired or partial."
     }
   ]
 }
