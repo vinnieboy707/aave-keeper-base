@@ -347,6 +347,20 @@ test('a complete INDEX passes the index check, and this repository passes its ow
   assert.equal(status, 0, output);
 });
 
+test('a top-level doc missing from INDEX fails the index check, then passes when listed', () => {
+  const dir = indexRepository();
+  writeFileSync(join(dir, 'docs', 'EXTRA.md'), '# Extra\n');
+  const red = runIndex(dir);
+  assert.equal(red.status, 1, 'an unlisted top-level doc must fail, not warn');
+  assert.match(red.output, /docs\/EXTRA\.md is not listed in docs\/INDEX\.md/);
+  writeFileSync(
+    join(dir, 'docs', 'INDEX.md'),
+    '# Index\n\n[AUDIT.md](AUDIT.md) [audit/a.md](audit/a.md) [profit/p.md](profit/p.md) [EXTRA.md](EXTRA.md)\n',
+  );
+  const green = runIndex(dir);
+  assert.equal(green.status, 0, green.output);
+});
+
 function runStatus(args: string[]): { status: number | null; output: string } {
   const result = spawnSync(process.execPath, [STATUS_GATE, ...args], { cwd: ROOT, encoding: 'utf8' });
   return { status: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` };

@@ -606,6 +606,57 @@ export function renderVocabularyCanon(
   return lines.join('\n');
 }
 
+/**
+ * Validate the core vocabulary table in docs/VOCABULARY.md.
+ * Every numbered row needs a word, canonical form, non-empty definition and
+ * anchor; a path-like anchor or npm script anchor must resolve. A blank
+ * definition or a dead anchor is a hard failure, never silence.
+ */
+export function checkCoreVocabularyDefinitions(root: string): string[] {
+  const problems: string[] = [];
+  const path = join(root, 'docs/VOCABULARY.md');
+  if (!existsSync(path)) return ['docs/VOCABULARY.md is missing'];
+  const text = readFileSync(path, 'utf8');
+  const seen = new Set<string>();
+  let rows = 0;
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { scripts?: Record<string, string> };
+  const pkgScripts = pkg.scripts ?? {};
+  for (const line of text.split('\n')) {
+    const cells = tableCells(line);
+    if (cells === null || cells.length !== 5) continue;
+    const id = (cells[0] ?? '').trim();
+    if (!/^\d+$/.test(id)) continue;
+    rows += 1;
+    const word = (cells[1] ?? '').replace(/`/g, '').trim();
+    const canonical = (cells[2] ?? '').replace(/`/g, '').trim();
+    const definition = (cells[3] ?? '').trim();
+    const anchor = (cells[4] ?? '').replace(/`/g, '').trim();
+    if (word === '') problems.push(`ORPHAN core vocabulary row ${id}: word is empty`);
+    if (canonical === '') problems.push(`ORPHAN core vocabulary term "${word || `row ${id}`}": canonical form is empty`);
+    if (definition === '') problems.push(`ORPHAN core vocabulary term "${word || `row ${id}`}": definition is empty`);
+    if (anchor === '') problems.push(`ORPHAN core vocabulary term "${word || `row ${id}`}": anchor is empty`);
+    if (word !== '' && seen.has(word)) problems.push(`ORPHAN core vocabulary term "${word}": listed twice`);
+    seen.add(word);
+    if (anchor.startsWith('npm run ')) {
+      const script = anchor.slice('npm run '.length).trim().split(/\s+/)[0] ?? '';
+      if (script === '' || pkgScripts[script] === undefined) {
+        problems.push(`ORPHAN core vocabulary term "${word || `row ${id}`}": anchor script "${anchor}" is not in package.json`);
+      }
+      continue;
+    }
+    const pathPart = anchor.split(/\s+/)[0] ?? '';
+    const looksLikePath = /^(?:src|docs|contracts|data|db|scripts|tests|spec|deploy|cloud-brain)\//.test(pathPart) || /\.(?:json|md|ts|sol|js|mjs|py|sql)$/.test(pathPart);
+    if (looksLikePath) {
+      const clean = pathPart.replace(/:\d+(?:-\d+)?$/, '');
+      if (!existsSync(join(root, clean))) {
+        problems.push(`ORPHAN core vocabulary term "${word || `row ${id}`}": anchor "${anchor}" does not exist`);
+      }
+    }
+  }
+  if (rows === 0) problems.push('docs/VOCABULARY.md lists no numbered core vocabulary rows');
+  return problems;
+}
+
 /** Validate the canon against the repository. Every failure is named. */
 export function checkVocabularyCanon(root: string, options?: { skipUsedTerms?: boolean }): VocabularyCheckResult {
   const problems: string[] = [];
@@ -661,6 +712,8 @@ export function checkVocabularyCanon(root: string, options?: { skipUsedTerms?: b
       );
     }
   }
+
+  for (const problem of checkCoreVocabularyDefinitions(root)) problems.push(problem);
 
   if (options?.skipUsedTerms !== true) {
     const used = extractUsedVocabulary(root, repo.files);

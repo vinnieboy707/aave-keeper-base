@@ -1,0 +1,231 @@
+{
+  "schema": 1,
+  "readAt": "2026-12-26",
+  "what": "Every workflow, SQL schema and GitHub workflow file mapped to its doc section and guarding test. Checked by npm run check:definitions.",
+  "workflows": [
+    {
+      "id": "change-workflow",
+      "doc": "docs/WORKFLOWS.md",
+      "anchor": "## Change workflow",
+      "tests": [
+        {
+          "file": "tests/definitions-check.test.ts",
+          "name": "the repository registry covers every workflow, schema and GitHub workflow file"
+        }
+      ]
+    },
+    {
+      "id": "vocabulary-definition-workflow",
+      "doc": "docs/WORKFLOWS.md",
+      "anchor": "## Vocabulary definition workflow",
+      "tests": [
+        {
+          "file": "tests/vocabulary-canon.test.ts",
+          "name": "fails on a blank definition and passes when the definition is restored"
+        }
+      ]
+    },
+    {
+      "id": "schema-workflow",
+      "doc": "docs/WORKFLOWS.md",
+      "anchor": "## Schema workflow",
+      "tests": [
+        {
+          "file": "tests/db-schema.test.ts",
+          "name": "the schema applies twice and the mirror stays append-only"
+        }
+      ]
+    },
+    {
+      "id": "workflow-and-gate-workflow",
+      "doc": "docs/WORKFLOWS.md",
+      "anchor": "## Workflow and gate workflow",
+      "tests": [
+        {
+          "file": "tests/workflows-check.test.ts",
+          "name": "this repository passes its own workflow gate"
+        }
+      ]
+    },
+    {
+      "id": "github-workflow",
+      "doc": "docs/WORKFLOWS.md",
+      "anchor": "## GitHub workflow",
+      "tests": [
+        {
+          "file": "tests/workflows-check.test.ts",
+          "name": "this repository passes its own workflow gate"
+        }
+      ]
+    },
+    {
+      "id": "handoff-commit-workflow",
+      "doc": "docs/WORKFLOWS.md",
+      "anchor": "## Handoff and commit workflow",
+      "tests": [
+        {
+          "file": "tests/complete-check.test.ts",
+          "name": "the rule text is in the root AGENTS.md, the handoff kit block and the real tree passes"
+        }
+      ]
+    },
+    {
+      "id": "deploy-money-workflow",
+      "doc": "docs/WORKFLOWS.md",
+      "anchor": "## Deploy and money workflow",
+      "tests": [
+        {
+          "file": "tests/executor.test.ts",
+          "name": "wrong_chain: an RPC on another chain is refused with the id it answered"
+        }
+      ]
+    },
+    {
+      "id": "product-status-workflow",
+      "doc": "docs/WORKFLOWS.md",
+      "anchor": "## Product status workflow",
+      "tests": [
+        {
+          "file": "tests/definitions-check.test.ts",
+          "name": "the product chart keeps status, website and evidence columns"
+        }
+      ]
+    }
+  ],
+  "schemas": [
+    {
+      "file": "db/schema.sql",
+      "doc": "docs/SCHEMAS.md",
+      "anchor": "## `keeper` schema (source: `db/schema.sql`)",
+      "tests": [
+        {
+          "file": "tests/db-schema.test.ts",
+          "name": "the schema applies twice and the mirror stays append-only"
+        }
+      ]
+    },
+    {
+      "file": "db/public-fee-ledger.sql",
+      "doc": "docs/SCHEMAS.md",
+      "anchor": "## `public.fee_ledger`",
+      "tests": [
+        {
+          "file": "tests/db-schema.test.ts",
+          "name": "the schema applies twice and the mirror stays append-only"
+        }
+      ]
+    },
+    {
+      "file": "db/public-notify-push.sql",
+      "doc": "docs/SCHEMAS.md",
+      "anchor": "### `public.notify_push` (`db/public-notify-push.sql`)",
+      "tests": [
+        {
+          "file": "tests/definitions-check.test.ts",
+          "name": "the repository registry covers every workflow, schema and GitHub workflow file"
+        }
+      ]
+    },
+    {
+      "file": "db/error_log_v1.sql",
+      "doc": "docs/SCHEMAS.md",
+      "anchor": "### `public.error_log` and `public.cell_log` (`db/error_log_v1.sql`)",
+      "tests": [
+        {
+          "file": "tests/definitions-check.test.ts",
+          "name": "the repository registry covers every workflow, schema and GitHub workflow file"
+        }
+      ]
+    },
+    {
+      "file": "db/log_accountability_v1.sql",
+      "doc": "docs/SCHEMAS.md",
+      "anchor": "### `public.known_issues` and `public.vp_reports` (`db/log_accountability_v1.sql`)",
+      "tests": [
+        {
+          "file": "tests/definitions-check.test.ts",
+          "name": "the repository registry covers every workflow, schema and GitHub workflow file"
+        }
+      ]
+    },
+    {
+      "file": "db/outcome_logs_v1.sql",
+      "doc": "docs/SCHEMAS.md",
+      "anchor": "### `public.success_log` and `public.money_ledger` (`db/outcome_logs_v1.sql`)",
+      "tests": [
+        {
+          "file": "tests/definitions-check.test.ts",
+          "name": "the repository registry covers every workflow, schema and GitHub workflow file"
+        }
+      ]
+    },
+    {
+      "file": "db/shared_ledger_v1.sql",
+      "doc": "docs/SCHEMAS.md",
+      "anchor": "### Shared ledger tables (`db/shared_ledger_v1.sql`)",
+      "tests": [
+        {
+          "file": "tests/definitions-check.test.ts",
+          "name": "the repository registry covers every workflow, schema and GitHub workflow file"
+        }
+      ]
+    },
+    {
+      "file": "db/shared_runbook_v1.sql",
+      "doc": "docs/SCHEMAS.md",
+      "anchor": "### `public.shared_runbook` (`db/shared_runbook_v1.sql`)",
+      "tests": [
+        {
+          "file": "tests/definitions-check.test.ts",
+          "name": "the repository registry covers every workflow, schema and GitHub workflow file"
+        }
+      ]
+    },
+    {
+      "file": "db/terminal_pickup_v1.sql",
+      "doc": "docs/SCHEMAS.md",
+      "anchor": "### `public.terminal_*` tables, view and function (`db/terminal_pickup_v1.sql`)",
+      "tests": [
+        {
+          "file": "tests/definitions-check.test.ts",
+          "name": "the repository registry covers every workflow, schema and GitHub workflow file"
+        }
+      ]
+    }
+  ],
+  "github": [
+    {
+      "file": ".github/workflows/verify.yml",
+      "doc": "docs/WORKFLOWS.md",
+      "anchor": "### `verify.yml`",
+      "tests": [
+        {
+          "file": "tests/workflows-check.test.ts",
+          "name": "this repository passes its own workflow gate"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/deploy.yml",
+      "doc": "docs/WORKFLOWS.md",
+      "anchor": "### `deploy.yml`",
+      "tests": [
+        {
+          "file": "tests/workflows-check.test.ts",
+          "name": "this repository passes its own workflow gate"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/self-heal.yml",
+      "doc": "docs/WORKFLOWS.md",
+      "anchor": "### `self-heal.yml`",
+      "tests": [
+        {
+          "file": "tests/workflows-check.test.ts",
+          "name": "this repository passes its own workflow gate"
+        }
+      ]
+    }
+  ]
+}

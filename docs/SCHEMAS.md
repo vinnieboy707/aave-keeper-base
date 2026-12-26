@@ -200,3 +200,86 @@ tests in `tests/roll.test.ts` and `tests/fee-ledger.test.ts`.
 `tests/readiness-gates.test.ts` parses every table and column in `db/schema.sql`
 and every field of the `public.fee_ledger` row in `src/roll.ts`, and fails when a
 table or column is missing from this page. See `docs/TEST-RED-PROOFS.md`.
+
+## Other committed SQL schemas
+
+These files live in `db/` and are applied in the Supabase SQL editor. Each one is
+idempotent and add-only unless its header says otherwise. `npm run check:definitions`
+fails when a table, view or function in these files is missing from this page.
+
+### `public.notify_push` (`db/public-notify-push.sql`)
+
+Creates `public.notify_push(p_title text, p_body text, p_priority text)`, a
+security-definer function that posts a notification through `net.http_post`. It
+requires the `pg_net` extension and refuses loudly when `net.http_post` is
+missing. Apply before `db/public-fee-ledger.sql`; `public.tg_notify_fee()` calls
+it on every inserted fee-ledger row.
+
+### `public.error_log` and `public.cell_log` (`db/error_log_v1.sql`)
+
+Both tables carry one error shape for every project: `id`, `ts`, `project`,
+`kind`, `severity` (`info`, `warn`, `error`, `critical`), `subject`, `detail`,
+`source`, `read_at_pt`, `status` (`new`, `seen`, `closed`), `signature` and
+`solomon_feedback_ref`. `public.error_log` is the primary table; `public.cell_log`
+is the shared fallback with the same columns. Both have row level security on,
+`anon` and `authenticated` revoked, and `service_role` select/insert/update.
+Indexes: `error_log_ts_idx`, `error_log_signature_idx`, `error_log_status_idx`.
+
+### `public.known_issues` and `public.vp_reports` (`db/log_accountability_v1.sql`)
+
+`public.known_issues` tracks one row per issue `signature` with `source`,
+`severity`, `status` (`open`, `fixing`, `fixed`, `verified`), `title`, `detail`,
+`first_seen`, `last_seen`, `fixed_at`, `fix_ref`, `proof` and
+`solomon_feedback_ref`. `public.vp_reports` stores one row per `report_key` with
+`read_at`, `source`, `status` (`PASS` or `FAILED`), `open_issues`, `new_issues`,
+`failed_reads`, `solomon_link` and `summary`. Both have row level security on and
+`anon`/`authenticated` revoked.
+
+### `public.success_log` and `public.money_ledger` (`db/outcome_logs_v1.sql`)
+
+`public.success_log` records wins, sent trades, passed checks, deploys and config
+changes: `kind`, `what`, `proof`, `source`, `read_at_pt`, `detail`, `created_at`.
+`public.money_ledger` records each cent that moves or is expected to move:
+`chain`, `route`, `lender`, `size_usd`, `gross_usd`, `fees_usd`, `gas_usd`,
+`net_usd`, `tx_hash`, `state` (`expected`, `pending`, `confirmed`, `failed`),
+`read_at_pt`, `detail`, `created_at`, with check
+`net_usd = gross_usd - fees_usd - gas_usd`. Indexes: `money_ledger_state_idx`,
+`success_log_kind_idx`. Both have row level security on and `anon`/`authenticated`
+revoked.
+
+### Shared ledger tables (`db/shared_ledger_v1.sql`)
+
+`public.project_events` stores `source_project`, `kind`, `payload` and `ts`.
+`public.shared_project_registry` maps `project` to `role`, `writes`, `reads` and
+`status` (`LIVE`, `PARTIAL`, `NOT BUILT`, `FAILED`).
+`public.shared_lessons` stores `project`, `outcome` (`win` or `loss`), `cause`,
+`lesson`, `payload`, `source`, `read_at_pt` and `ts`.
+`public.shared_rules` stores `rule_key`, `rule`, `version`, `cause`, `lesson`,
+`source_event_id` and `updated_at`.
+`public.shared_indicators` stores `indicator_key`, `value`, `source`,
+`read_at_pt` and `updated_at`.
+`public.shared_rule_citations` stores `project`, `rule_key` (references
+`public.shared_rules`), `read_at_pt`, `action_ref` and `ts`.
+All have row level security on and `anon`/`authenticated` revoked.
+
+### `public.shared_runbook` (`db/shared_runbook_v1.sql`)
+
+One locked runbook row per `project`, `version` and `section`, with `content`,
+`hash`, `source`, `read_at_pt` and `updated_at`. Primary key
+`(project, version, section)`. Row level security on; `anon`/`authenticated`
+revoked.
+
+### `public.terminal_*` tables, view and function (`db/terminal_pickup_v1.sql`)
+
+`public.terminal_commands` stores one queued command per `device` with `command`,
+`note`, `status` (`queued`, `running`, `done`, `refused`, `timeout`, `failed`),
+`created_at`, `picked_at`, `finished_at` and `exit_code`.
+`public.terminal_output` stores `command_id` (references `public.terminal_commands`
+on delete cascade), `device`, `exit_code`, `output`, `truncated`, `device_block`,
+`started_at`, `finished_at` and `duration_ms`.
+`public.terminal_heartbeats` stores `device`, `at`, `device_block` and
+`picked_total`.
+`public.terminal_claim(p_device text)` atomically claims the oldest queued command
+for a device with `for update skip locked`.
+`public.terminal_latest` is a view joining each command to its newest output.
+Row level security is on and only `service_role` has access.

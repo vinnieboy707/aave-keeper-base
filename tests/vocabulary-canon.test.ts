@@ -182,3 +182,44 @@ describe('vocabulary canon check', () => {
     }
   });
 });
+
+describe('core vocabulary definition guard', () => {
+  it('fails on a blank definition and passes when the definition is restored', () => {
+    const { dir } = buildFixture();
+    try {
+      const file = join(dir, 'docs', 'VOCABULARY.md');
+      const good = readFileSync(file, 'utf8');
+      const blank = good.replace('The first test term.', '');
+      writeFileSync(file, blank);
+      const red = runCheck(dir);
+      assert.equal(red.status, 1, red.stdout || red.stderr);
+      assert.match(red.stderr, /ORPHAN core vocabulary term "alpha": definition is empty/);
+      writeFileSync(file, good);
+      const green = runCheck(dir);
+      assert.equal(green.status, 0, green.stderr || green.stdout);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('fails on a dead anchor path and on a missing npm script anchor', () => {
+    const { dir } = buildFixture();
+    try {
+      const file = join(dir, 'docs', 'VOCABULARY.md');
+      const good = readFileSync(file, 'utf8');
+      writeFileSync(file, good.replace('`src/a.ts`', '`src/missing.ts`'));
+      const badPath = runCheck(dir);
+      assert.equal(badPath.status, 1, badPath.stdout || badPath.stderr);
+      assert.match(badPath.stderr, /ORPHAN core vocabulary term "alpha": anchor "src\/missing\.ts" does not exist/);
+      writeFileSync(file, good.replace('`src/a.ts`', '`npm run check:not-a-script`'));
+      const badScript = runCheck(dir);
+      assert.equal(badScript.status, 1, badScript.stdout || badScript.stderr);
+      assert.match(badScript.stderr, /ORPHAN core vocabulary term "alpha": anchor script "npm run check:not-a-script" is not in package\.json/);
+      writeFileSync(file, good);
+      const green = runCheck(dir);
+      assert.equal(green.status, 0, green.stderr || green.stdout);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});

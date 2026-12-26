@@ -49,6 +49,16 @@ Read date: 2026-12-21 PT. This register lists every parameter in `policy.json`, 
 | `AGENTS-FACT-RPC` | Mainnet phone path uses publicnode first, then Flashbots; the head socket is `wss://eth.drpc.org`. | publicnode, Flashbots, dRPC head socket | `AGENTS.md` Four facts, read 2026-12-21 PT | `tests/startup.test.ts` | `src/chains.ts`, `AGENTS.md` |
 | `AGENTS-FACT-SECRETS` | Secrets live outside the tree or in `.env`; never committed and never printed. | n/a | `AGENTS.md` Four facts, read 2026-12-21 PT | `tests/strict-check.test.ts` | `AGENTS.md`, `.gitignore` |
 
+## Definition workflow policies
+
+| ID | Plain rule | Parameter value | Source doc and date | Guarding test | File |
+| --- | --- | --- | --- | --- | --- |
+| `WORKFLOW-CHANGE` | Every change updates its definition, doc section, workflow/schema registry entry and test; the test fails before and passes after. | `check:definitions` must exit 0 | `docs/WORKFLOWS.md` Change workflow, read 2026-12-26 PT | `tests/definitions-check.test.ts` via `scripts/definitions-check.mjs` | `docs/definitions-registry.json`, `docs/WORKFLOWS.md` |
+| `WORKFLOW-VOCAB` | Every core vocabulary term has a non-empty definition and a live anchor; every canon term has a definition and occurrences. | 60 core rows; 483 canon terms | `docs/VOCABULARY.md`, read 2026-12-26 PT; `docs/WORKFLOWS.md` Vocabulary definition workflow | `tests/vocabulary-canon.test.ts` -> `fails on a blank definition and passes when the definition is restored`; `npm run check:vocabulary` | `src/vocabulary-canon.ts` |
+| `WORKFLOW-SCHEMA` | Every `db/*.sql` file has a section in `docs/SCHEMAS.md` naming every table, view and function, and a registry entry with a guard test. | 9 SQL files, 31 objects | `docs/SCHEMAS.md`, read 2026-12-26 PT; `docs/WORKFLOWS.md` Schema workflow | `tests/definitions-check.test.ts` via `npm run check:definitions`; `tests/db-schema.test.ts` | `docs/definitions-registry.json` |
+| `WORKFLOW-GITHUB` | Every `.github/workflows` file is listed and tested. GitHub CI is not evidence until a job runs a step; the billing lock must be cleared by the owner. | 3 workflow files; 0 successful runs | `docs/CI.md`, `docs/WORKFLOWS.md` GitHub workflow, read 2026-12-26 PT | `tests/workflows-check.test.ts` -> `this repository passes its own workflow gate`; `npm run check:workflows` | `.github/workflows/` |
+| `WORKFLOW-PRODUCTS` | The product chart lists every product with status, website and evidence; update it when status changes. | 14 public repos live-read; 10 private rows from 2026-12-20 | `docs/PRODUCTS.md`, read 2026-12-26 PT | `tests/definitions-check.test.ts` -> `the product chart keeps status, website and evidence columns` | `docs/PRODUCTS.md` |
+
 ## Vocabulary (inventory `vocabulary`, 40 terms)
 
 Each term has its own assertion in `tests/vocabulary.test.ts`: the term must be in this table, its evidence path must exist, and its meaning must match the inventory. A changed, removed or unsupported term turns that term test red.

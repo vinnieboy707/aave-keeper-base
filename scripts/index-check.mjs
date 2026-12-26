@@ -18,6 +18,17 @@ const INDEX = join(ROOT, 'docs', 'INDEX.md');
 const WATCHED_DIRS = ['docs/audit', 'docs/profit'];
 const failures = [];
 
+/** Every Markdown file under docs/, except INDEX.md itself. */
+function walkDocs(dir) {
+  const out = [];
+  for (const entry of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
+    const rel = `${dir}/${entry.name}`;
+    if (entry.isDirectory()) out.push(...walkDocs(rel));
+    else if (entry.isFile() && entry.name.endsWith('.md') && rel !== 'docs/INDEX.md') out.push(rel);
+  }
+  return out;
+}
+
 function fail(line, message) {
   failures.push(`docs/INDEX.md:${line}: ${message}`);
 }
@@ -72,6 +83,12 @@ for (const dir of WATCHED_DIRS) {
   }
 }
 
+let allDocsCount = 0;
+for (const rel of walkDocs('docs').sort()) {
+  allDocsCount += 1;
+  if (!linked.has(rel)) fail(1, `${rel} is not listed in docs/INDEX.md`);
+}
+
 if (failures.length > 0) {
   console.error(`docs index check failed: ${failures.length} problem(s)\n`);
   for (const failure of failures) console.error(`  - ${failure}`);
@@ -79,5 +96,5 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `docs index OK: ${linked.size} entry(ies) resolve, ${watchedCount} audit/profit doc(s) listed`,
+  `docs index OK: ${linked.size} entry(ies) resolve, ${watchedCount} audit/profit doc(s) listed, ${allDocsCount} doc(s) covered`,
 );

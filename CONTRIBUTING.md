@@ -36,6 +36,8 @@ Never: deploy, send, publish, move money, change branch protection or print a se
 
 ## 3. Work
 
+- Follow [docs/WORKFLOWS.md](docs/WORKFLOWS.md). Every added vocabulary word, schema, gate or GitHub workflow updates its definition, its doc section, `docs/definitions-registry.json`, its guarding test and `docs/PRODUCTS.md` when a product status changes. `npm run check:definitions` fails when one is missing.
+- A test must fail before the change and pass after it. Use a scratch fixture for the red proof and the green proof.
 - Freebuff pushes straight to `main` (it is around the most, so its work should land at once). The push to `main`
   is refused if a file it changes does not parse or holds conflict markers; silent errors are listed and stop the
   version at release. Freebuff may use a `freebuff/<item>` branch when a change needs review.

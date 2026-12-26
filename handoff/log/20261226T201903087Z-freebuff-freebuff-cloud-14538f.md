@@ -1,0 +1,7 @@
+## 2026-12-26T20:19:03Z · agent: freebuff · device: freebuff-cloud · item: enforce-vocabulary-workflow-and-schema-definitio · branch: freebuff/cd9fd79c715c9f699b43b82a
+
+- did: Added core vocabulary definition guard (blank definition, duplicate word, dead path and npm script anchor fail); added docs/WORKFLOWS.md, docs/definitions-registry.json, npm run check:definitions and tests covering all workflows, 9 SQL schemas and 3 GitHub workflow files; expanded docs/SCHEMAS.md to name all 31 SQL objects; updated index check to require every docs Markdown file (added 48 missing index rows); added docs/PRODUCTS.md with 24 repository rows and evidence; updated AGENTS.md, CONTRIBUTING.md, RUNBOOK, policy register, CI facts and CHANGELOG.
+- next: Chenzo: clear the GitHub account billing lock or start the self-hosted runner in docs/CI.md, then run verify.yml and confirm one green GitHub run; dYdX key is not needed to compile. Remaining code: none for this item.
+- docs: docs/WORKFLOWS.md, docs/SCHEMAS.md, docs/PRODUCTS.md, docs/CI.md, docs/INDEX.md, docs/CHANGELOG.md, docs/policies/REGISTER.md, docs/RUNBOOK.md, AGENTS.md, CONTRIBUTING.md
+- verify: tests definitions-check/vocabulary-canon/doc-constants: 48 pass, 0 fail; typecheck and checks vocabulary, definitions, index, docs, stats, criticality, strict, spec, swallowed-errors, complete, canon, workflows exit 0
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none

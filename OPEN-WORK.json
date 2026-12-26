@@ -5190,21 +5190,25 @@
       "title": "Enforce vocabulary, workflow and schema definitions, fix GitHub flow, and add the product status chart",
       "state": "open",
       "opened": "2026-12-26T20:06:44Z",
-      "next": "Inspect gates and add workflow, schema and vocabulary enforcement plus the product chart and GitHub fixes.",
+      "next": "Chenzo: clear the GitHub account billing lock or start the self-hosted runner in docs/CI.md, then run verify.yml and confirm one green GitHub run; dYdX key is not needed to compile. Remaining code: none for this item.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-26T20:07:03Z",
           "note": "freebuff: Claimed this work item before making changes."
+        },
+        {
+          "at": "2026-12-26T20:19:03Z",
+          "note": "freebuff: Added core vocabulary definition guard (blank definition, duplicate word, dead path and npm script anchor fail); added docs/WORKFLOWS.md, docs/definitions-registry.json, npm run check:definitions and tests covering all workflows, 9 SQL schemas and 3 GitHub workflow files; expanded docs/SCHEMAS.md to name all 31 SQL objects; updated index check to require every docs Markdown file (added 48 missing index rows); added docs/PRODUCTS.md with 24 repository rows and evidence; updated AGENTS.md, CONTRIBUTING.md, RUNBOOK, policy register, CI facts and CHANGELOG."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/cd9fd79c715c9f699b43b82a",
-        "at": "2026-12-26T20:07:03Z",
-        "expires": "2026-12-27T00:07:04Z"
+        "at": "2026-12-26T20:19:03Z",
+        "expires": "2026-12-27T00:19:03Z"
       }
     }
   ]

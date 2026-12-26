@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-26 - Definition workflow, schema coverage, product chart and GitHub facts (m369, spec version 39)
+
+spec-version: 39
+spec-sha256: 897e35b862e18af58340c61fc93a034a930df56300855de19a74141a4197debc
+
+- **What changed.** Added `docs/WORKFLOWS.md`, `docs/definitions-registry.json` and `npm run check:definitions` (`scripts/definitions-check.mjs`): every workflow, `db/*.sql` schema and `.github/workflows` file now needs a doc section, a guarding test and every SQL table, view and function named in `docs/SCHEMAS.md`. Added the core vocabulary definition guard to `src/vocabulary-canon.ts`: blank definitions, duplicate words and dead file or `npm run` anchors fail; `tests/vocabulary-canon.test.ts` proves red then green. `scripts/index-check.mjs` now requires every Markdown file under `docs/` to be listed in `docs/INDEX.md`; added the 48 missing docs. Added `docs/PRODUCTS.md` with status, website and evidence for every product and 24 repositories. Updated `AGENTS.md`, `CONTRIBUTING.md`, `docs/RUNBOOK.md`, `docs/policies/REGISTER.md`, `docs/CI.md` and `docs/SCHEMAS.md`.
+- **Checks and limits.** `tests/definitions-check.test.ts` (6), `tests/vocabulary-canon.test.ts` (6), `tests/doc-constants.test.ts` and the affected gates are run before commit. Live GitHub read 2026-12-26 20:08 UTC: run `52001499940` failed with zero steps because the account is locked for a billing issue; the repository has zero runners and no `CI_RUNNER` variable. No code change clears that lock; Chenzo must fix GitHub Billing or start a self-hosted runner per `docs/CI.md`. No deploy, sign or send was made.
+
 ## 2026-12-26 - Live council gate and hardened key import (m368, spec version 39)
 
 spec-version: 39

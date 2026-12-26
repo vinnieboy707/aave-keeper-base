@@ -223,6 +223,61 @@ must be true. If code and a document disagree, one of them is a bug.
 | [docs/audit/UNGUARDED-FAULTS-2026-12-22.md](audit/UNGUARDED-FAULTS-2026-12-22.md) | Normative | The m281 fault list: docs, script, plan and page faults with no guarding test, the exact check for each, red then green exit codes, the read time in America/Los_Angeles, and the faults still unguarded with reasons |
 | [docs/audit/CODEBASE-INVENTORY-2026-12-21.md](audit/CODEBASE-INVENTORY-2026-12-21.md) | Normative | The 2026-12-21 read-only codebase inventory: every component grouped, status with evidence, command exit codes, gap list ranked by money impact, and vocabulary; machine form in `data/codebase-inventory-2026-12-21.json` |
 | [docs/audit/untested-diff-2026-12-21.md](audit/untested-diff-2026-12-21.md) | Normative | The m251 read-only untested diff audit from 09b428e to main and the chat branch: 80 rows, 52 TESTED, 28 UNTESTED, the smallest test named per row, and the 320-file literal diff appendix |
+## Remaining documentation files
+
+Every Markdown file under `docs/` is listed here. `npm run check:index` fails when a document is missing from this map. Read date: 2026-12-26 PT.
+
+| Document | Kind | What it answers |
+| --- | --- | --- |
+| [docs/PRODUCTS.md](PRODUCTS.md) | Normative | Product status chart |
+| [docs/WORKFLOWS.md](WORKFLOWS.md) | Normative | Workflows and definitions |
+| [docs/aave/CROSSING-RATE-2026-12-22.md](aave/CROSSING-RATE-2026-12-22.md) | Normative | Crossing watch: 30-day 1-hour fall rate for the 25 reliquidation focus accounts, 2026-12-22 |
+| [docs/aave/RELIQUIDATION-FOCUS-2026-12-22.md](aave/RELIQUIDATION-FOCUS-2026-12-22.md) | Normative | Reliquidation focus tracker: top 25 partly-liquidated Aave V3 accounts, 2026-12-22 |
+| [docs/aave/RELIQUIDATION-TARGETS-2026-12-22.md](aave/RELIQUIDATION-TARGETS-2026-12-22.md) | Normative | Reliquidation Targets on Aave V3 Ethereum Mainnet (2026-12-22) |
+| [docs/canon/01-aave-v3.md](canon/01-aave-v3.md) | Normative | Aave V3 documentation canon |
+| [docs/canon/02-chainlink.md](canon/02-chainlink.md) | Normative | Chainlink data feeds and heartbeats canon |
+| [docs/canon/03-uniswap.md](canon/03-uniswap.md) | Normative | Uniswap V2, V3 and V4 canon |
+| [docs/canon/04-oneinch.md](canon/04-oneinch.md) | Normative | 1inch Business APIs canon |
+| [docs/canon/05-flash-lenders.md](canon/05-flash-lenders.md) | Normative | Flash lender families canon (18 families) |
+| [docs/canon/06-etherscan.md](canon/06-etherscan.md) | Normative | Etherscan V2 canon |
+| [docs/canon/07-drpc.md](canon/07-drpc.md) | Normative | dRPC canon |
+| [docs/canon/08-alchemy.md](canon/08-alchemy.md) | Normative | Alchemy canon |
+| [docs/canon/09-openrouter.md](canon/09-openrouter.md) | Normative | OpenRouter canon |
+| [docs/canon/10-coinmarketcap.md](canon/10-coinmarketcap.md) | Normative | CoinMarketCap canon |
+| [docs/canon/11-cryptocompare.md](canon/11-cryptocompare.md) | Normative | CryptoCompare and CoinDesk Data API canon |
+| [docs/canon/12-supabase.md](canon/12-supabase.md) | Normative | Supabase canon |
+| [docs/research/01-dropstab-6-use-cases-2026-12-20.md](research/01-dropstab-6-use-cases-2026-12-20.md) | Normative | Source 01 — DropsTab: 6 Real Use Cases for Smart Contracts (Other Than Trading) |
+| [docs/research/02-world-smart-contract-guide-2026-12-20.md](research/02-world-smart-contract-guide-2026-12-20.md) | Normative | Source 02 — World Learn Center: Smart Contract Guide |
+| [docs/research/03-wells-fargo-smart-contracts-2026-12-20.md](research/03-wells-fargo-smart-contracts-2026-12-20.md) | Normative | Source 03 — Wells Fargo Investment Institute: Smart Contracts, What Investors Need to Know |
+| [docs/research/04-arxiv-v2e-2026-12-20.md](research/04-arxiv-v2e-2026-12-20.md) | Normative | Source 04 — arXiv: V2E, Validating Smart Contract Vulnerabilities through Profit-driven Exploit Generation and Execution |
+| [docs/research/05-georgetown-smart-contracts-2017-2026-12-20.md](research/05-georgetown-smart-contracts-2017-2026-12-20.md) | Normative | Source 05 — Georgetown Law Technology Review: Smart Contracts, A Smart Way to Automate Performance (2017) |
+| [docs/research/06-cambridge-handbook-smart-contracts-2026-12-20.md](research/06-cambridge-handbook-smart-contracts-2026-12-20.md) | Normative | Source 06 — Cambridge Handbook of Smart Contracts: Smart Contracts (Part V) |
+| [docs/research/07-101blockchains-use-cases-2026-12-20.md](research/07-101blockchains-use-cases-2026-12-20.md) | Normative | Source 07 — 101 Blockchains: Top 12 Smart Contract Use Cases |
+| [docs/research/08-wisdomtree-smart-contracts-2026-12-20.md](research/08-wisdomtree-smart-contracts-2026-12-20.md) | Normative | Source 08 — WisdomTree: The Power of Smart Contracts |
+| [docs/research/09-quora-crypto-smart-contract-income-2026-12-20.md](research/09-quora-crypto-smart-contract-income-2026-12-20.md) | Normative | Source 09 — Quora: How Do I Make Money Through a Crypto Smart Contract? |
+| [docs/research/10-investopedia-crypto-passive-income-2026-12-20.md](research/10-investopedia-crypto-passive-income-2026-12-20.md) | Normative | Source 10 — Investopedia: Ways to Earn Passive Income with Cryptocurrency |
+| [docs/research/maker-sky-liquidations-2026-12-19.md](research/maker-sky-liquidations-2026-12-19.md) | Normative | Maker/Sky vault liquidations as the next venue — research, 19 December 2026 |
+| [docs/skills/CLOUD-RESOURCES.md](skills/CLOUD-RESOURCES.md) | Normative | Cloud resources (free tier) |
+| [docs/skills/R1-money-safe-coding.md](skills/R1-money-safe-coding.md) | Normative | R1 — money-safe-coding |
+| [docs/skills/R2-honeycomb-ops.md](skills/R2-honeycomb-ops.md) | Normative | R2 — honeycomb-ops |
+| [docs/skills/R3-keeper-health-and-repair.md](skills/R3-keeper-health-and-repair.md) | Normative | R3 — keeper-health-and-repair |
+| [docs/skills/R4-measured-edge.md](skills/R4-measured-edge.md) | Normative | R4 — measured-edge |
+| [docs/skills/R7-profit-and-positions.md](skills/R7-profit-and-positions.md) | Normative | R7 — profit-and-positions |
+| [docs/skills/R8-accuracy-and-persistence.md](skills/R8-accuracy-and-persistence.md) | Normative | R8 — accuracy and persistence |
+| [docs/skills/STRICT-MODE.md](skills/STRICT-MODE.md) | Normative | Strict mode |
+| [docs/skills/TRIGGERS.md](skills/TRIGGERS.md) | Normative | TRIGGERS — what you are about to do, and the rule to read first |
+| [docs/skills/doc-to-policy.md](skills/doc-to-policy.md) | Normative | Documents into canon, canon into policy |
+| [docs/skills/profit-and-positions.md](skills/profit-and-positions.md) | Normative | QUEUED SKILL: profit-and-positions |
+| [docs/solana/BUILD.md](solana/BUILD.md) | Normative | Solana liquidator build and same-transaction repayment proof (m352) |
+| [docs/standards/DEFINITIONS.md](standards/DEFINITIONS.md) | Normative | Definitions — the agreed meanings, in one place |
+| [docs/standards/POLICIES.md](standards/POLICIES.md) | Normative | POLICIES — how I work for Chenzo |
+| [docs/superpowers/specs/2026-12-18-keeper-terminal-log-help-design.md](superpowers/specs/2026-12-18-keeper-terminal-log-help-design.md) | Normative | Keeper terminal logs and help design |
+| [docs/verification/ETHERSCAN.md](verification/ETHERSCAN.md) | Normative | Etherscan source verification for the mainnet FlashLiquidator |
+| [docs/verification/first-send-rehearsal.md](verification/first-send-rehearsal.md) | Normative | First-send rehearsal — 2026-12-19 |
+| [docs/verification/gate-result-latest.md](verification/gate-result-latest.md) | Normative | Gate result — aave-keeper-base — clean clone — 2026-12-19 |
+| [docs/verification/post-merge-gate-2026-12-19.md](verification/post-merge-gate-2026-12-19.md) | Normative | Post-merge Cloud Brain gate proof — 2026-12-19 |
+| [docs/verification/readiness-gate-proof-2026-12-19.md](verification/readiness-gate-proof-2026-12-19.md) | Normative | Readiness gate proof — aave-keeper-base — 2026-12-19 |
+
 ## Runtime records (not documentation)
 | Path | What it is | Retention |
 | `logs/audit.jsonl` | Hash-chained decision and outcome trail | Keep; verify with `npm run audit:verify` |
