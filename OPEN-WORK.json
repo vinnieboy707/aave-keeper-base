@@ -4018,6 +4018,23 @@
       "proof": "completed m363 daily ops code, docs, tests and gates"
     },
     {
+      "id": "fix-phone-and-laptop-cron-install-lines-in-daily",
+      "title": "Fix phone and laptop cron install lines in daily ops docs",
+      "state": "done",
+      "opened": "2026-12-26T17:10:31Z",
+      "next": "Chenzo runs the cron line on the phone and laptop if local scheduling is wanted.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-26T17:10:31Z",
+          "note": "freebuff: Separated phone and laptop cron install lines in docs/DAILY-OPS.md: Termux PATH uses HOME/../usr/bin, laptop PATH uses HOME/.local/bin and /usr/local/bin. check:docs and check:layout pass."
+        }
+      ],
+      "closed": "2026-12-26T17:10:31Z",
+      "proof": "docs fix complete"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

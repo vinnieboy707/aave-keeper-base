@@ -79,15 +79,20 @@ no matching book. No failed read is reported as zero.
 
 ## Cron install lines
 
-The cloud scheduler sends the matching command at each time. For a phone
-(Termux) or laptop, install all seven lines in one command, replacing any
-previous `aave-keeper-base-ops` block:
+The cloud scheduler sends the matching command at each time. For the phone
+(Termux), install all seven lines in one command, replacing any previous
+`aave-keeper-base-ops` block:
 
 ```sh
-( crontab -l 2>/dev/null | grep -v '# aave-keeper-base-ops' ; printf '%s\n' 'CRON_TZ=America/Los_Angeles' '0 0 * * * cd "$HOME/aave-keeper-base" && PATH="$PREFIX/bin:$PATH" npm run daily:audit >> logs/cron-ops.log 2>&1 # aave-keeper-base-ops' '0 3 * * * cd "$HOME/aave-keeper-base" && PATH="$PREFIX/bin:$PATH" npm run daily:profit-scan >> logs/cron-ops.log 2>&1 # aave-keeper-base-ops' '0 4 * * * cd "$HOME/aave-keeper-base" && PATH="$PREFIX/bin:$PATH" npm run daily:ops >> logs/cron-ops.log 2>&1 # aave-keeper-base-ops' '0 6 * * * cd "$HOME/aave-keeper-base" && PATH="$PREFIX/bin:$PATH" npm run daily:reconcile >> logs/cron-ops.log 2>&1 # aave-keeper-base-ops' '5 0 * * 1 cd "$HOME/aave-keeper-base" && PATH="$PREFIX/bin:$PATH" npm run weekly:zip >> logs/cron-ops.log 2>&1 # aave-keeper-base-ops' '0 1 * * 1 cd "$HOME/aave-keeper-base" && PATH="$PREFIX/bin:$PATH" npm run weekly:scan >> logs/cron-ops.log 2>&1 # aave-keeper-base-ops' '0 2 1 * * cd "$HOME/aave-keeper-base" && PATH="$PREFIX/bin:$PATH" npm run monthly:audit >> logs/cron-ops.log 2>&1 # aave-keeper-base-ops' ) | crontab -
+( crontab -l 2>/dev/null | grep -v '# aave-keeper-base-ops' ; printf '%s\n' 'CRON_TZ=America/Los_Angeles' '0 0 * * * cd "$HOME/aave-keeper-base" && PATH="$HOME/../usr/bin:$PATH" npm run daily:audit >> logs/cron-ops.log 2>&1 # aave-keeper-base-ops' '0 3 * * * cd "$HOME/aave-keeper-base" && PATH="$HOME/../usr/bin:$PATH" npm run daily:profit-scan >> logs/cron-ops.log 2>&1 # aave-keeper-base-ops' '0 4 * * * cd "$HOME/aave-keeper-base" && PATH="$HOME/../usr/bin:$PATH" npm run daily:ops >> logs/cron-ops.log 2>&1 # aave-keeper-base-ops' '0 6 * * * cd "$HOME/aave-keeper-base" && PATH="$HOME/../usr/bin:$PATH" npm run daily:reconcile >> logs/cron-ops.log 2>&1 # aave-keeper-base-ops' '5 0 * * 1 cd "$HOME/aave-keeper-base" && PATH="$HOME/../usr/bin:$PATH" npm run weekly:zip >> logs/cron-ops.log 2>&1 # aave-keeper-base-ops' '0 1 * * 1 cd "$HOME/aave-keeper-base" && PATH="$HOME/../usr/bin:$PATH" npm run weekly:scan >> logs/cron-ops.log 2>&1 # aave-keeper-base-ops' '0 2 1 * * cd "$HOME/aave-keeper-base" && PATH="$HOME/../usr/bin:$PATH" npm run monthly:audit >> logs/cron-ops.log 2>&1 # aave-keeper-base-ops' ) | crontab -
 ```
 
-The laptop shell uses the same line with `$HOME/aave-keeper-base` as the repo
-path and `$PATH` without needing Termux's `$PREFIX/bin`. Adjust the path if the
-repo is elsewhere. If the machine's cron does not support `CRON_TZ`, set the
-system timezone to `America/Los_Angeles` or convert the hours.
+For the laptop (vdizzle terminal), install all seven lines in one command,
+replacing any previous `aave-keeper-base-ops` block:
+
+```sh
+( crontab -l 2>/dev/null | grep -v '# aave-keeper-base-ops' ; printf '%s\n' 'CRON_TZ=America/Los_Angeles' '0 0 * * * cd "$HOME/aave-keeper-base" && PATH="$HOME/.local/bin:/usr/local/bin:$PATH" npm run daily:audit >> logs/cron-ops.log 2>&1 # aave-keeper-base-ops' '0 3 * * * cd "$HOME/aave-keeper-base" && PATH="$HOME/.local/bin:/usr/local/bin:$PATH" npm run daily:profit-scan >> logs/cron-ops.log 2>&1 # aave-keeper-base-ops' '0 4 * * * cd "$HOME/aave-keeper-base" && PATH="$HOME/.local/bin:/usr/local/bin:$PATH" npm run daily:ops >> logs/cron-ops.log 2>&1 # aave-keeper-base-ops' '0 6 * * * cd "$HOME/aave-keeper-base" && PATH="$HOME/.local/bin:/usr/local/bin:$PATH" npm run daily:reconcile >> logs/cron-ops.log 2>&1 # aave-keeper-base-ops' '5 0 * * 1 cd "$HOME/aave-keeper-base" && PATH="$HOME/.local/bin:/usr/local/bin:$PATH" npm run weekly:zip >> logs/cron-ops.log 2>&1 # aave-keeper-base-ops' '0 1 * * 1 cd "$HOME/aave-keeper-base" && PATH="$HOME/.local/bin:/usr/local/bin:$PATH" npm run weekly:scan >> logs/cron-ops.log 2>&1 # aave-keeper-base-ops' '0 2 1 * * cd "$HOME/aave-keeper-base" && PATH="$HOME/.local/bin:/usr/local/bin:$PATH" npm run monthly:audit >> logs/cron-ops.log 2>&1 # aave-keeper-base-ops' ) | crontab -
+```
+
+Adjust the repo path if it is elsewhere. If the machine's cron does not support
+`CRON_TZ`, set the system timezone to `America/Los_Angeles` or convert the hours.
