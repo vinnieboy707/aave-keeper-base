@@ -3939,6 +3939,28 @@
       "proof": "npm run check:site exit 0: 3 products, 50 pages, 12 section landings, 1 template, 370 commands covered, 2267 internal links resolved, 62 source pages read at 2026-12-25 22:06 PST; tests/docs-site.test.ts 3 pass; preview https://pv-cd9fd79c715c-agent37-dc89a03f-f9e6-430d-a0a0-6ffda9811cc0.freebuff.site/ shown in the Browser panel; no contract change, no transaction, no production deploy."
     },
     {
+      "id": "m363-per-chain-scout-target-registry-for-ethereu",
+      "title": "m363: per-chain scout target registry for Ethereum, Base, Arbitrum and Solana",
+      "state": "done",
+      "opened": "2026-12-26T06:50:05Z",
+      "next": "Chenzo-gated or live-fact only: Arbitrum Uniswap v4 PoolManager vendor confirmation; marginfi and Save Solana program addresses from Chenzo; Balancer pools API read from a host that can reach api.balancer.fi; first read-only scout:base or scout:arbitrum live run is a live chain action outside this offline inspection and needs no key, money or signature.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-26T06:50:23Z",
+          "note": "freebuff: Claimed m363 to inspect every scanner target selection, build one confirmed per-chain registry for Ethereum, Base, Arbitrum and Solana, wire scanners and guards, and report gaps."
+        },
+        {
+          "at": "2026-12-26T07:14:48Z",
+          "note": "freebuff: Inspected every opportunity scanner target selection; added config/scout-targets.json and src/scout-targets.mjs guards; wired liquidation-scout, liquidation-watch, borrowers, universe, pool-scan, path-scan and Solana; fixed the Base data provider to live 0x0F43731EB8d45A581f4a36DD74F5f358bc90C73A; added scout/watch base and arbitrum scripts, 6 guard tests, red/green proofs rows 350-355, docs/SCOUT-TARGETS.md and synced docs/spec/stats/criticality."
+        }
+      ],
+      "estimateMin": 90,
+      "closed": "2026-12-26T07:14:48Z",
+      "proof": "Guards red then green with exit codes: tests/scout-targets.test.ts six guards exit 1 then exit 0; green 6 pass in 260 files baseline 2,899 tests; registry loader refuses wrong-chain or copied Aave address, FAILED-READ guesses and unknown chains; Base DP live read at block 75386093 2026-12-25 22:46:33 PST; Arbitrum Borrow logs 5,000 blocks on arb1 at head 536,801,009 22:50:57 PST; Kamino confirmed at slot 486,103,370; marginfi/Save/Arbitrum v4 PoolManager/Balancer API remain FAILED-READ; no key, no transaction, no contract change, no deploy."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -4990,29 +5012,6 @@
         "branch": "freebuff/cd9fd79c715c9f699b43b82a",
         "at": "2026-12-25T22:30:34Z",
         "expires": "2026-12-26T02:30:34Z"
-      }
-    },
-    {
-      "id": "m363-per-chain-scout-target-registry-for-ethereu",
-      "title": "m363: per-chain scout target registry for Ethereum, Base, Arbitrum and Solana",
-      "state": "open",
-      "opened": "2026-12-26T06:50:05Z",
-      "next": "Build config/scout-targets.json from live reads and wire scouts, borrowers and Solana scan to it",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-26T06:50:23Z",
-          "note": "freebuff: Claimed m363 to inspect every scanner target selection, build one confirmed per-chain registry for Ethereum, Base, Arbitrum and Solana, wire scanners and guards, and report gaps."
-        }
-      ],
-      "estimateMin": 90,
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
-        "at": "2026-12-26T06:50:23Z",
-        "expires": "2026-12-26T10:50:23Z"
       }
     }
   ]

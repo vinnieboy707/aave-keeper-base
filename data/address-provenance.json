@@ -34136,11 +34136,17 @@
       0,
       "Aave V3 borrower account (Ethereum mainnet)"
     ],
+    "0x0f43731eb8d45a581f4a36dd74f5f358bc90c73a": [
+      8453,
+      "lending-pool",
+      7435,
+      "Aave V3 DataProvider (Base), live PoolAddressesProvider getPoolDataProvider at block 75386093, 2026-12-25 22:46:33 PST (config/scout-targets.json)"
+    ],
     "0x2d8a3c5677189723c4cb8873cfc9c8976fdf38ac": [
       8453,
       "lending-pool",
       10272,
-      "Aave V3 DataProvider (Base)"
+      "Aave V3 DataProvider (Base), retired before 2026-12-25; kept for historical documents"
     ],
     "0x2d8e2523fcccf4f0d2fb49827029acd136de0f71": [
       1,

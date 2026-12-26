@@ -136,8 +136,13 @@ const ENTRIES: readonly ChainEntry[] = [
     name: 'base',
     viemChain: base,
     pool: '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5',
-    dataProvider: '0x2d8A3C5677189723C4cB8873CfC9C8976FDF38Ac',
+    // Live read 2026-12-25 22:46:33 PST at Base block 75386093 from the pool's
+    // PoolAddressesProvider 0xe20fCBdBfFC4Dd138cE8b2E6FBb6CB49777ad64D via
+    // getPoolDataProvider(); code 7,435 bytes; answers getReserveTokensAddresses
+    // and getReserveConfigurationData. The old 0x2d8A3C56... is no longer the
+    // provider's data provider. Provenance: config/scout-targets.json.
     balancerVault: '0xBA12222222228d8Ba445958a75a0704d566BF2C8',
+    dataProvider: '0x0F43731EB8d45A581f4a36DD74F5f358bc90C73A',
     swapRouter: '0x2626664c2603336E57B271c5C0b26F421741e481',
     swapFactory: '0x33128a8fC17869897dcE68Ed026d694621f6FDfD',
     oracle: '0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156',

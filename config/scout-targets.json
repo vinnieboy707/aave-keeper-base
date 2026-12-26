@@ -1,0 +1,705 @@
+{
+  "schema": "scout-targets/1",
+  "purpose": "One per-chain registry of the places the opportunity scouts read. Every EVM address is confirmed for its own chain by a live read at a named block with a California read time; a value that is not confirmed is FAILED-READ with a reason and a fix step and is never used as a target.",
+  "entries": [
+    {
+      "chain": "ethereum",
+      "family": "evm",
+      "chainId": 1,
+      "blockTimeSeconds": 12,
+      "rpc": {
+        "callHosts": [
+          "https://ethereum-rpc.publicnode.com",
+          "https://mainnet.gateway.tenderly.co",
+          "https://eth.drpc.org"
+        ],
+        "logHosts": [
+          "https://mainnet.gateway.tenderly.co",
+          "https://ethereum-rpc.publicnode.com",
+          "https://cloudflare-eth.com"
+        ],
+        "status": "CONFIRMED",
+        "evidence": {
+          "chainId": 1,
+          "block": 26712823,
+          "method": "eth_chainId",
+          "source": "https://ethereum-rpc.publicnode.com answered eth_chainId = 1 at block 26712823; log hosts carry the measured 10,000-block Tenderly and 100-block drpc/Flashbots/Tenderly/Cloudflare ranges in src/borrowers.ts and scripts/liquidation-scout.mjs",
+          "readAtPt": "2026-12-25 22:46:08 PST"
+        }
+      },
+      "borrowLog": {
+        "chunkBlocks": 100,
+        "scoutStartChunkBlocks": 10000,
+        "scoutMinChunkBlocks": 500,
+        "fallbackHosts": [
+          "https://mainnet.gateway.tenderly.co",
+          "https://cloudflare-eth.com"
+        ],
+        "status": "CONFIRMED",
+        "evidence": {
+          "chainId": 1,
+          "block": 266242168,
+          "method": "measured eth_getLogs Borrow range in repo",
+          "source": "src/borrowers.ts header: on 2026-12-18 Tenderly and cloudflare-eth answered a 625-block Borrow range while drpc capped at 100 and publicnode answered 403; scripts/liquidation-scout.mjs header: Tenderly answered 10,000-block reads 50,000 blocks back on 2026-12-13; keeper index uses 100-block chunks",
+          "readAtPt": "2026-12-25 22:06 PST"
+        }
+      },
+      "lending": {
+        "protocol": "aave-v3",
+        "pool": {
+          "address": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 1,
+            "block": 26712823,
+            "method": "eth_getCode + getReservesList()",
+            "source": "https://ethereum-rpc.publicnode.com eth_getCode + getReservesList(); pool has code and getReservesList() includes USDC 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+            "readAtPt": "2026-12-25 22:46:08 PST"
+          }
+        },
+        "dataProvider": {
+          "address": "0x0a16f2FCC0D44FaE41cc54e079281D84A363bECD",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 1,
+            "block": 26712823,
+            "method": "eth_getCode + PoolAddressesProvider.getPoolDataProvider()",
+            "source": "https://ethereum-rpc.publicnode.com provider 0x2f39d218133AFaB8F2B819B1066c7E434Ad94E9e returned this address as getPoolDataProvider(); code 7,435 bytes",
+            "readAtPt": "2026-12-25 22:46:08 PST"
+          }
+        },
+        "oracle": {
+          "address": "0x54586bE62E3c3580375aE3723C145253060Ca0C2",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 1,
+            "block": 26712823,
+            "method": "eth_getCode + ADDRESSES_PROVIDER()",
+            "source": "https://ethereum-rpc.publicnode.com eth_getCode + ADDRESSES_PROVIDER(); oracle names provider 0x2f39d218133AFaB8F2B819B1066c7E434Ad94E9e; provider getPool() and getPriceOracle() match this entry; getAssetPrice(USDC) = 99981016 (8 decimals, inside 0.50-2.00 USD band)",
+            "readAtPt": "2026-12-25 22:46:08 PST"
+          }
+        }
+      },
+      "tokens": {
+        "WETH": {
+          "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 1,
+            "block": 26712823,
+            "method": "eth_getCode + symbol()/decimals()",
+            "source": "https://ethereum-rpc.publicnode.com eth_getCode + symbol()/decimals(); symbol WETH, decimals 18",
+            "readAtPt": "2026-12-25 22:46:08 PST"
+          }
+        },
+        "USDC": {
+          "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 1,
+            "block": 26712823,
+            "method": "eth_getCode + symbol()/decimals()",
+            "source": "https://ethereum-rpc.publicnode.com eth_getCode + symbol()/decimals(); symbol USDC, decimals 6",
+            "readAtPt": "2026-12-25 22:46:08 PST"
+          }
+        }
+      },
+      "venues": {
+        "uniswapV3Factory": {
+          "address": "0x1F98431c8aD98523631AE4a59f267346ea31F984",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 1,
+            "block": 26712823,
+            "method": "eth_getCode + feeAmountTickSpacing(100,500,3000,10000) + getPool(WETH,USDC,500)",
+            "source": "https://ethereum-rpc.publicnode.com eth_getCode + feeAmountTickSpacing(100,500,3000,10000) + getPool(WETH,USDC,500); feeAmountTickSpacing returns 1/10/60/200; WETH/USDC 0.05% pool 0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640 has code",
+            "readAtPt": "2026-12-25 22:46:08 PST"
+          }
+        },
+        "uniswapV3Router": {
+          "address": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 1,
+            "block": 26712823,
+            "method": "eth_getCode + WETH9()",
+            "source": "https://ethereum-rpc.publicnode.com eth_getCode + WETH9(); WETH9() equals this chain's WETH 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+            "readAtPt": "2026-12-25 22:46:08 PST"
+          }
+        },
+        "uniswapV4PoolManager": {
+          "address": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 1,
+            "block": 26712823,
+            "method": "eth_getCode + vendor docs page check for Uniswap v4 deployments",
+            "source": "https://ethereum-rpc.publicnode.com eth_getCode returned 24,009 bytes at 0x000000000004444c5dc75cB358380D2e3dE08A90; https://developers.uniswap.org/docs/protocols/v4/deployments listed 0x000000000004444c5dc75cB358380D2e3dE08A90 on the read of 2026-12-25 22:46 PST",
+            "readAtPt": "2026-12-25 22:46:08 PST"
+          }
+        },
+        "balancerVault": {
+          "address": "0xBA12222222228d8Ba445958a75a0704d566BF2C8",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 1,
+            "block": 26712823,
+            "method": "eth_getCode + getProtocolFeesCollector()",
+            "source": "https://ethereum-rpc.publicnode.com eth_getCode + getProtocolFeesCollector(); getProtocolFeesCollector() is non-zero",
+            "readAtPt": "2026-12-25 22:46:08 PST"
+          }
+        }
+      },
+      "uniswapV3FeeTiers": {
+        "units": [
+          100,
+          500,
+          3000,
+          10000
+        ],
+        "tickSpacing": {
+          "100": 1,
+          "500": 10,
+          "3000": 60,
+          "10000": 200
+        },
+        "status": "CONFIRMED",
+        "evidence": {
+          "chainId": 1,
+          "block": 26712823,
+          "method": "factory feeAmountTickSpacing(uint24)",
+          "source": "https://ethereum-rpc.publicnode.com factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 answered 1/10/60/200 for fee units 100/500/3000/10000",
+          "readAtPt": "2026-12-25 22:46:08 PST"
+        }
+      },
+      "apiSources": {
+        "balancerPools": {
+          "address": null,
+          "status": "FAILED-READ",
+          "reason": "https://api.balancer.fi/pools/1 did not answer from the workspace at 2026-12-25 22:51:56 PST (curl HTTP 000, network or DNS blocked); the API source is not confirmed",
+          "fix": "Run npm run universe from a host that can reach api.balancer.fi, confirm HTTP 200 and a pool list for this chain, then record CONFIRMED with URL, read time and n",
+          "failedAtPt": "2026-12-25 22:51:56 PST",
+          "url": "https://api.balancer.fi/pools/1"
+        }
+      }
+    },
+    {
+      "chain": "base",
+      "family": "evm",
+      "chainId": 8453,
+      "blockTimeSeconds": 2,
+      "rpc": {
+        "callHosts": [
+          "https://base.drpc.org",
+          "https://base-rpc.publicnode.com"
+        ],
+        "logHosts": [
+          "https://base-rpc.publicnode.com",
+          "https://base.drpc.org"
+        ],
+        "status": "CONFIRMED",
+        "evidence": {
+          "chainId": 8453,
+          "block": 75385979,
+          "method": "eth_chainId",
+          "source": "https://base-rpc.publicnode.com answered eth_chainId = 8453 at block 75385979; base-rpc.publicnode.com answered a 40,000-block Borrow range in the 2026-12-18 measurement recorded in src/borrowers.ts",
+          "readAtPt": "2026-12-25 22:46:12 PST"
+        }
+      },
+      "borrowLog": {
+        "chunkBlocks": 40000,
+        "scoutStartChunkBlocks": 40000,
+        "scoutMinChunkBlocks": 500,
+        "fallbackHosts": [],
+        "status": "CONFIRMED",
+        "evidence": {
+          "chainId": 8453,
+          "block": 73060097,
+          "method": "eth_getLogs Borrow range in repo measurement and live scan",
+          "source": "base-rpc.publicnode.com eth_getLogs on the Base Aave pool answered 2,000 blocks in 500-block chunks at 2026-12-20 13:33:19-24 PST (docs/audit/discovery-aave-base-arbitrum-2026-12-20.md) and the 40,000-block window in src/borrowers.ts header (2026-12-18)",
+          "readAtPt": "2026-12-25 22:06 PST"
+        }
+      },
+      "lending": {
+        "protocol": "aave-v3",
+        "pool": {
+          "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 8453,
+            "block": 75385979,
+            "method": "eth_getCode + getReservesList()",
+            "source": "https://base-rpc.publicnode.com eth_getCode + getReservesList(); pool has code and getReservesList() includes USDC 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+            "readAtPt": "2026-12-25 22:46:12 PST"
+          }
+        },
+        "dataProvider": {
+          "address": "0x0F43731EB8d45A581f4a36DD74F5f358bc90C73A",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 8453,
+            "block": 75386093,
+            "method": "PoolAddressesProvider.getPoolDataProvider() + eth_getCode + getReserveTokensAddresses(USDC) + getReserveConfigurationData(USDC)",
+            "source": "https://base-rpc.publicnode.com provider 0xe20fCBdBfFC4Dd138cE8b2E6FBb6CB49777ad64D reported this address as getPoolDataProvider(); code 7,435 bytes at block 75386093; getReserveTokensAddresses(USDC) and getReserveConfigurationData(USDC) answered; the old 0x2d8A3C5677189723C4cB8873CfC9C8976FDF38Ac is no longer the provider's data provider",
+            "readAtPt": "2026-12-25 22:46:33 PST"
+          }
+        },
+        "oracle": {
+          "address": "0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 8453,
+            "block": 75385979,
+            "method": "eth_getCode + ADDRESSES_PROVIDER()",
+            "source": "https://base-rpc.publicnode.com eth_getCode + ADDRESSES_PROVIDER(); oracle names provider 0xe20fCBdBfFC4Dd138cE8b2E6FBb6CB49777ad64D; provider getPool() and getPriceOracle() match this entry; getAssetPrice(USDC) = 99985288 (8 decimals, inside 0.50-2.00 USD band)",
+            "readAtPt": "2026-12-25 22:46:12 PST"
+          }
+        }
+      },
+      "tokens": {
+        "WETH": {
+          "address": "0x4200000000000000000000000000000000000006",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 8453,
+            "block": 75385979,
+            "method": "eth_getCode + symbol()/decimals()",
+            "source": "https://base-rpc.publicnode.com eth_getCode + symbol()/decimals(); symbol WETH, decimals 18",
+            "readAtPt": "2026-12-25 22:46:12 PST"
+          }
+        },
+        "USDC": {
+          "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 8453,
+            "block": 75385979,
+            "method": "eth_getCode + symbol()/decimals()",
+            "source": "https://base-rpc.publicnode.com eth_getCode + symbol()/decimals(); symbol USDC, decimals 6",
+            "readAtPt": "2026-12-25 22:46:12 PST"
+          }
+        }
+      },
+      "venues": {
+        "uniswapV3Factory": {
+          "address": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 8453,
+            "block": 75385979,
+            "method": "eth_getCode + feeAmountTickSpacing(100,500,3000,10000) + getPool(WETH,USDC,500)",
+            "source": "https://base-rpc.publicnode.com eth_getCode + feeAmountTickSpacing(100,500,3000,10000) + getPool(WETH,USDC,500); feeAmountTickSpacing returns 1/10/60/200; WETH/USDC 0.05% pool 0xd0b53D9277642d899DF5C87A3966A349A798F224 has code",
+            "readAtPt": "2026-12-25 22:46:12 PST"
+          }
+        },
+        "uniswapV3Router": {
+          "address": "0x2626664c2603336E57B271c5C0b26F421741e481",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 8453,
+            "block": 75385979,
+            "method": "eth_getCode + WETH9()",
+            "source": "https://base-rpc.publicnode.com eth_getCode + WETH9(); WETH9() equals this chain's WETH 0x4200000000000000000000000000000000000006",
+            "readAtPt": "2026-12-25 22:46:12 PST"
+          }
+        },
+        "uniswapV4PoolManager": {
+          "address": "0x498581fF718922c3f8e6A244956aF099B2652b2b",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 8453,
+            "block": 75385979,
+            "method": "eth_getCode + vendor docs page check for Uniswap v4 deployments",
+            "source": "https://base-rpc.publicnode.com eth_getCode returned 24,009 bytes at 0x498581fF718922c3f8e6A244956aF099B2652b2b; https://developers.uniswap.org/docs/protocols/v4/deployments listed 0x498581fF718922c3f8e6A244956aF099B2652b2b on the read of 2026-12-25 22:46 PST",
+            "readAtPt": "2026-12-25 22:46:12 PST"
+          }
+        },
+        "balancerVault": {
+          "address": "0xBA12222222228d8Ba445958a75a0704d566BF2C8",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 8453,
+            "block": 75385979,
+            "method": "eth_getCode + getProtocolFeesCollector()",
+            "source": "https://base-rpc.publicnode.com eth_getCode + getProtocolFeesCollector(); getProtocolFeesCollector() is non-zero",
+            "readAtPt": "2026-12-25 22:46:12 PST"
+          }
+        },
+        "balancerCollector": {
+          "address": "0xce88686553686DA562CE7Cea497CE749DA109f9F",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 8453,
+            "block": 75387250,
+            "method": "eth_getCode",
+            "source": "https://base-rpc.publicnode.com eth_getCode returned 2,880 bytes at block 75387250",
+            "readAtPt": "2026-12-25 22:50:25 PST"
+          }
+        },
+        "morphoBlue": {
+          "address": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 8453,
+            "block": 75387250,
+            "method": "eth_getCode",
+            "source": "https://base-rpc.publicnode.com eth_getCode returned 15,623 bytes at block 75387250; this address is also confirmed on Ethereum by its own read",
+            "readAtPt": "2026-12-25 22:50:25 PST"
+          }
+        },
+        "compoundComet": {
+          "address": "0x9c4ec768c28520B50860ea7a15bd7213a9fF58bf",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 8453,
+            "block": 75387250,
+            "method": "eth_getCode",
+            "source": "https://base-rpc.publicnode.com eth_getCode returned 1,878 bytes at block 75387250",
+            "readAtPt": "2026-12-25 22:50:25 PST"
+          }
+        },
+        "eulerEweth": {
+          "address": "0xC64FD6138f980a5587412dAC75E04363046aE32E",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 8453,
+            "block": 75387250,
+            "method": "eth_getCode",
+            "source": "https://base-rpc.publicnode.com eth_getCode returned 366 bytes at block 75387250",
+            "readAtPt": "2026-12-25 22:50:25 PST"
+          }
+        },
+        "eulerEusdc": {
+          "address": "0xffaabc0bfbcec0355129e7653c6f1923ec533b66",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 8453,
+            "block": 75387250,
+            "method": "eth_getCode",
+            "source": "https://base-rpc.publicnode.com eth_getCode returned 366 bytes at block 75387250",
+            "readAtPt": "2026-12-25 22:50:25 PST"
+          }
+        },
+        "uniswapV2Factory": {
+          "address": "0x8909Dc15e40173Ff4699343b6eB8132c65e18eC6",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 8453,
+            "block": 75387250,
+            "method": "eth_getCode",
+            "source": "https://base-rpc.publicnode.com eth_getCode returned 13,859 bytes at block 75387250",
+            "readAtPt": "2026-12-25 22:50:25 PST"
+          }
+        },
+        "uniswapV3QuoterV2": {
+          "address": "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 8453,
+            "block": 75389256,
+            "method": "eth_getCode",
+            "source": "https://base-rpc.publicnode.com eth_getCode returned 8,273 bytes at block 75389256; https://docs.uniswap.org/contracts/v3/reference/deployments/base-deployments lists QuoterV2 0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a",
+            "readAtPt": "2026-12-25 22:57:06 PST"
+          }
+        }
+      },
+      "uniswapV3FeeTiers": {
+        "units": [
+          100,
+          500,
+          3000,
+          10000
+        ],
+        "tickSpacing": {
+          "100": 1,
+          "500": 10,
+          "3000": 60,
+          "10000": 200
+        },
+        "status": "CONFIRMED",
+        "evidence": {
+          "chainId": 8453,
+          "block": 75385979,
+          "method": "factory feeAmountTickSpacing(uint24)",
+          "source": "https://base-rpc.publicnode.com factory 0x33128a8fC17869897dcE68Ed026d694621f6FDfD answered 1/10/60/200 for fee units 100/500/3000/10000",
+          "readAtPt": "2026-12-25 22:46:12 PST"
+        }
+      },
+      "apiSources": {
+        "balancerPools": {
+          "address": null,
+          "status": "FAILED-READ",
+          "reason": "https://api.balancer.fi/pools/8453 did not answer from the workspace at 2026-12-25 22:51:56 PST (curl HTTP 000, network or DNS blocked); the API source is not confirmed",
+          "fix": "Run npm run universe from a host that can reach api.balancer.fi, confirm HTTP 200 and a pool list for this chain, then record CONFIRMED with URL, read time and n",
+          "failedAtPt": "2026-12-25 22:51:56 PST",
+          "url": "https://api.balancer.fi/pools/8453"
+        }
+      }
+    },
+    {
+      "chain": "arbitrum",
+      "family": "evm",
+      "chainId": 42161,
+      "blockTimeSeconds": 0.25,
+      "rpc": {
+        "callHosts": [
+          "https://arbitrum-one-rpc.publicnode.com",
+          "https://arbitrum-rpc.publicnode.com",
+          "https://arb1.arbitrum.io/rpc"
+        ],
+        "logHosts": [
+          "https://arb1.arbitrum.io/rpc",
+          "https://arbitrum-one-rpc.publicnode.com",
+          "https://arbitrum-rpc.publicnode.com"
+        ],
+        "status": "CONFIRMED",
+        "evidence": {
+          "chainId": 42161,
+          "block": 536800115,
+          "method": "eth_chainId + eth_getLogs range test",
+          "source": "https://arbitrum-one-rpc.publicnode.com answered eth_chainId = 42161 at block 536800115; at head 536801009 arb1.arbitrum.io/rpc answered a 5,000-block Borrow range while arbitrum-one-rpc.publicnode.com and arbitrum-rpc.publicnode.com refused 500 and 1,000 blocks with HTTP 403 Invalid parameters (2026-12-25 22:50:57 PST)",
+          "readAtPt": "2026-12-25 22:50:57 PST"
+        }
+      },
+      "borrowLog": {
+        "chunkBlocks": 5000,
+        "scoutStartChunkBlocks": 5000,
+        "scoutMinChunkBlocks": 100,
+        "fallbackHosts": [
+          "https://arb1.arbitrum.io/rpc",
+          "https://arbitrum-one-rpc.publicnode.com",
+          "https://arbitrum-rpc.publicnode.com"
+        ],
+        "status": "CONFIRMED",
+        "evidence": {
+          "chainId": 42161,
+          "block": 536801009,
+          "method": "eth_getLogs Borrow topic live range test",
+          "source": "at head 536801009 on 2026-12-25 22:50:57 PST: https://arb1.arbitrum.io/rpc answered Borrow-topic eth_getLogs over 5,000 blocks (9 logs) and 1,000 blocks; https://arbitrum-one-rpc.publicnode.com, https://arbitrum-rpc.publicnode.com and https://arbitrum.drpc.org answered 100 blocks and refused 500, 1,000 and 5,000 blocks (HTTP 403 Invalid parameters on publicnode); start chunk 5,000 on arb1 with halving to 100",
+          "readAtPt": "2026-12-25 22:50:57 PST"
+        }
+      },
+      "lending": {
+        "protocol": "aave-v3",
+        "pool": {
+          "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 42161,
+            "block": 536800115,
+            "method": "eth_getCode + getReservesList()",
+            "source": "https://arbitrum-one-rpc.publicnode.com eth_getCode + getReservesList(); pool has code and getReservesList() includes USDC 0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+            "readAtPt": "2026-12-25 22:46:14 PST"
+          }
+        },
+        "dataProvider": {
+          "address": "0x243Aa95cAC2a25651eda86e80bEe66114413c43b",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 42161,
+            "block": 536800115,
+            "method": "eth_getCode + PoolAddressesProvider.getPoolDataProvider()",
+            "source": "https://arbitrum-one-rpc.publicnode.com provider 0xa97684ead0e402dC232d5A977953DF7ECBaB3CDb returned this address as getPoolDataProvider(); code 7,435 bytes",
+            "readAtPt": "2026-12-25 22:46:14 PST"
+          }
+        },
+        "oracle": {
+          "address": "0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 42161,
+            "block": 536800115,
+            "method": "eth_getCode + ADDRESSES_PROVIDER()",
+            "source": "https://arbitrum-one-rpc.publicnode.com eth_getCode + ADDRESSES_PROVIDER(); oracle names provider 0xa97684ead0e402dC232d5A977953DF7ECBaB3CDb; provider getPool() and getPriceOracle() match this entry; getAssetPrice(USDC) = 99987851 (8 decimals, inside 0.50-2.00 USD band)",
+            "readAtPt": "2026-12-25 22:46:14 PST"
+          }
+        }
+      },
+      "tokens": {
+        "WETH": {
+          "address": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 42161,
+            "block": 536800115,
+            "method": "eth_getCode + symbol()/decimals()",
+            "source": "https://arbitrum-one-rpc.publicnode.com eth_getCode + symbol()/decimals(); symbol WETH, decimals 18",
+            "readAtPt": "2026-12-25 22:46:14 PST"
+          }
+        },
+        "USDC": {
+          "address": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 42161,
+            "block": 536800115,
+            "method": "eth_getCode + symbol()/decimals()",
+            "source": "https://arbitrum-one-rpc.publicnode.com eth_getCode + symbol()/decimals(); symbol USDC, decimals 6",
+            "readAtPt": "2026-12-25 22:46:14 PST"
+          }
+        }
+      },
+      "venues": {
+        "uniswapV3Factory": {
+          "address": "0x1F98431c8aD98523631AE4a59f267346ea31F984",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 42161,
+            "block": 536800115,
+            "method": "eth_getCode + feeAmountTickSpacing(100,500,3000,10000) + getPool(WETH,USDC,500)",
+            "source": "https://arbitrum-one-rpc.publicnode.com eth_getCode + feeAmountTickSpacing(100,500,3000,10000) + getPool(WETH,USDC,500); feeAmountTickSpacing returns 1/10/60/200; WETH/USDC 0.05% pool 0xC6962004f452bE9203591991D15f6b388e09E8D0 has code",
+            "readAtPt": "2026-12-25 22:46:14 PST"
+          }
+        },
+        "uniswapV3Router": {
+          "address": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 42161,
+            "block": 536800115,
+            "method": "eth_getCode + WETH9()",
+            "source": "https://arbitrum-one-rpc.publicnode.com eth_getCode + WETH9(); WETH9() equals this chain's WETH 0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
+            "readAtPt": "2026-12-25 22:46:14 PST"
+          }
+        },
+        "uniswapV4PoolManager": {
+          "address": null,
+          "status": "FAILED-READ",
+          "reason": "candidate 0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32 has code 24,009 bytes at block 536800115 on arbitrum-one-rpc.publicnode.com, but it is a candidate from the live Arbitrum RouteExecutor constructor input and is not enabled in config/chains/arbitrum.json; no vendor doc read in this session confirms it as Arbitrum's canonical Uniswap v4 PoolManager",
+          "fix": "Read the Uniswap v4 deployment docs for Arbitrum One or a vendor executable read; if confirmed, set CONFIRMED with chain 42161, block, source and PST read time; until then the scout does not use Uniswap v4 on Arbitrum",
+          "failedAtPt": "2026-12-25 22:46:14 PST",
+          "candidateAddress": "0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32"
+        },
+        "balancerVault": {
+          "address": "0xBA12222222228d8Ba445958a75a0704d566BF2C8",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 42161,
+            "block": 536800115,
+            "method": "eth_getCode + getProtocolFeesCollector()",
+            "source": "https://arbitrum-one-rpc.publicnode.com eth_getCode + getProtocolFeesCollector(); getProtocolFeesCollector() is non-zero",
+            "readAtPt": "2026-12-25 22:46:14 PST"
+          }
+        }
+      },
+      "uniswapV3FeeTiers": {
+        "units": [
+          100,
+          500,
+          3000,
+          10000
+        ],
+        "tickSpacing": {
+          "100": 1,
+          "500": 10,
+          "3000": 60,
+          "10000": 200
+        },
+        "status": "CONFIRMED",
+        "evidence": {
+          "chainId": 42161,
+          "block": 536800115,
+          "method": "factory feeAmountTickSpacing(uint24)",
+          "source": "https://arbitrum-one-rpc.publicnode.com factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 answered 1/10/60/200 for fee units 100/500/3000/10000",
+          "readAtPt": "2026-12-25 22:46:14 PST"
+        }
+      },
+      "apiSources": {
+        "balancerPools": {
+          "address": null,
+          "status": "FAILED-READ",
+          "reason": "https://api.balancer.fi/pools/42161 did not answer from the workspace at 2026-12-25 22:51:56 PST (curl HTTP 000, network or DNS blocked); the API source is not confirmed",
+          "fix": "Run npm run universe from a host that can reach api.balancer.fi, confirm HTTP 200 and a pool list for this chain, then record CONFIRMED with URL, read time and n",
+          "failedAtPt": "2026-12-25 22:51:56 PST",
+          "url": "https://api.balancer.fi/pools/42161"
+        }
+      }
+    },
+    {
+      "chain": "solana",
+      "family": "solana",
+      "chainId": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+      "chainIdKind": "genesis-hash",
+      "rpc": {
+        "env": "SOL_RPC",
+        "url": "https://api.mainnet.solana.com",
+        "host": "api.mainnet.solana.com",
+        "status": "CONFIRMED",
+        "evidence": {
+          "method": "Solana JSON-RPC getGenesisHash, getSlot, getAccountInfo",
+          "source": "https://api.mainnet.solana.com getGenesisHash returned 5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d; getSlot returned 486103370; config/solana/chain.json records the official docs read 2026-12-22 02:30-02:35 PST",
+          "slot": 486103370,
+          "readAtPt": "2026-12-25 22:51:21 PST"
+        }
+      },
+      "apiSources": {
+        "jupiterQuote": {
+          "url": "https://api.jup.ag/swap/v2/order",
+          "host": "api.jup.ag",
+          "status": "CONFIRMED",
+          "evidence": {
+            "method": "official vendor docs",
+            "source": "https://developers.jup.ag/docs/swap and https://developers.jup.ag/docs/swap/order-and-execute.md read 2026-12-22 02:30 PST: Swap API V2 at https://api.jup.ag/swap/v2; GET /order without taker returns a quote; keyless 0.5 rps; config/solana/chain.json",
+            "readAtPt": "2026-12-22 02:30 PST"
+          }
+        }
+      },
+      "tokens": {
+        "SOL": {
+          "mint": "So11111111111111111111111111111111111111112",
+          "decimals": 9,
+          "status": "CONFIRMED",
+          "evidence": {
+            "method": "official Jupiter quote example + live getAccountInfo",
+            "source": "src/solana.ts SOL_MINT from the official Jupiter quote example read 2026-12-22 02:30 PST; https://api.mainnet.solana.com getAccountInfo returned owner TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA, space 82, lamports 1947642479653 at slot 486103370",
+            "readAtPt": "2026-12-25 22:51:22 PST"
+          }
+        },
+        "USDC": {
+          "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "decimals": 6,
+          "status": "CONFIRMED",
+          "evidence": {
+            "method": "official Jupiter quote example + live getAccountInfo",
+            "source": "src/solana.ts USDC_MINT from the official Jupiter quote example read 2026-12-22 02:30 PST; https://api.mainnet.solana.com getAccountInfo returned owner TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA, space 82, lamports 564857690633 at slot 486103370",
+            "readAtPt": "2026-12-25 22:51:22 PST"
+          }
+        }
+      },
+      "venues": [
+        {
+          "id": "kamino",
+          "kind": "lending",
+          "name": "Kamino Lend",
+          "programId": "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD",
+          "status": "CONFIRMED",
+          "evidence": {
+            "method": "official docs + official GitHub + Solana RPC getAccountInfo",
+            "source": "https://docs.kamino.com/build/resources/program-addresses and https://raw.githubusercontent.com/Kamino-Finance/klend/master/programs/klend/src/lib.rs declare KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD (read 2026-12-25 21:01 PST); https://api.mainnet.solana.com getAccountInfo at slot 486103370: executable true, owner BPFLoaderUpgradeab1e11111111111111111111111, space 36, lamports 33141440",
+            "readAtPt": "2026-12-25 22:51:22 PST"
+          }
+        },
+        {
+          "id": "marginfi",
+          "kind": "lending",
+          "name": "marginfi / Project 0",
+          "programId": null,
+          "status": "FAILED-READ",
+          "reason": "program address is not confirmed: vendor docs read 2026-12-24 05:06:58 PST describe liquidation and flash loans but give no mainnet program address, and no executable account read exists; config/solana/liquidation.json holds programId null",
+          "fix": "Chenzo supplies the venue program address; confirm it with official docs/GitHub and a Solana getAccountInfo read showing executable true, then set CONFIRMED with slot, source and PST read time",
+          "failedAtPt": "2026-12-25 22:51:22 PST"
+        },
+        {
+          "id": "save",
+          "kind": "lending",
+          "name": "Save (formerly Solend)",
+          "programId": null,
+          "status": "FAILED-READ",
+          "reason": "program address is not confirmed: vendor docs read 2026-12-24 05:06:59 PST describe liquidators and flash loans but give no mainnet program address, and no executable account read exists; config/solana/liquidation.json holds programId null",
+          "fix": "Chenzo supplies the venue program address; confirm it with official docs/GitHub and a Solana getAccountInfo read showing executable true, then set CONFIRMED with slot, source and PST read time",
+          "failedAtPt": "2026-12-25 22:51:22 PST"
+        }
+      ]
+    }
+  ]
+}

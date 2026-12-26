@@ -15,6 +15,7 @@
  */
 import { dualTime } from './clock.js';
 import { SOLANA_CHAIN } from './chains.js';
+import { solanaScoutTargets } from './scout-targets.mjs';
 import {
   DEFAULT_MIN_PROFIT_OVER_GAS_USD,
   profitFloorVerdict,
@@ -23,12 +24,14 @@ import {
 
 /** Exact env name for the Solana RPC URL. No other spelling is read. */
 export const SOLANA_RPC_ENV = 'SOL_RPC';
-/** Wrapped SOL mint, from the official Jupiter quote example (read 2026-12-22 02:30 PST). */
-export const SOL_MINT = 'So11111111111111111111111111111111111111112';
-/** USDC mint on Solana, from the official Jupiter quote example (read 2026-12-22 02:30 PST). */
-export const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
-const SOL_DECIMALS = 9;
-const USDC_DECIMALS = 6;
+/** The Solana scanner's places come from config/scout-targets.json solana entry. */
+const SOLANA_TARGETS = solanaScoutTargets();
+/** Wrapped SOL mint, confirmed in config/scout-targets.json solana tokens.SOL. */
+export const SOL_MINT = SOLANA_TARGETS.tokens.SOL.mint;
+/** USDC mint on Solana, confirmed in config/scout-targets.json solana tokens.USDC. */
+export const USDC_MINT = SOLANA_TARGETS.tokens.USDC.mint;
+const SOL_DECIMALS = SOLANA_TARGETS.tokens.SOL.decimals;
+const USDC_DECIMALS = SOLANA_TARGETS.tokens.USDC.decimals;
 export const LAMPORTS_PER_SOL = 1_000_000_000n;
 /** Base fee per signature (official Solana docs read 2026-12-22 02:32 PST). */
 export const SOL_BASE_FEE_LAMPORTS = 5_000n;
@@ -179,7 +182,7 @@ export async function jupiterOrderQuote(input: JupiterQuoteInput): Promise<Solan
   if (!/^\d+$/.test(amount) || BigInt(amount) <= 0n) {
     throw new SolanaError('bad_input', `amount must be a positive atomic integer, got ${amount}`);
   }
-  const quoteUrl = input.quoteUrl ?? SOLANA_CHAIN.jupiterQuoteUrl;
+  const quoteUrl = input.quoteUrl ?? SOLANA_TARGETS.apiSources.jupiterQuote.url;
   const params = new URLSearchParams({
     inputMint: input.inputMint,
     outputMint: input.outputMint,
@@ -338,10 +341,10 @@ export async function readSolanaContext(
   if (typeof genesisHash !== 'string' || genesisHash === '') {
     throw new SolanaError('bad_body', 'Solana RPC getGenesisHash returned no hash');
   }
-  if (genesisHash !== SOLANA_CHAIN.chainId) {
+  if (genesisHash !== SOLANA_TARGETS.chainId) {
     throw new SolanaError(
       'rpc_error',
-      `Solana RPC genesis hash ${genesisHash} does not match the configured Solana chain ${SOLANA_CHAIN.chainId}`,
+      `Solana RPC genesis hash ${genesisHash} does not match the configured Solana chain ${SOLANA_TARGETS.chainId}`,
     );
   }
   const slotRaw = await solanaRpcCall({

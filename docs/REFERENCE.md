@@ -1,6 +1,6 @@
 # API reference — `FlashLiquidator`, addresses and limits
 
-> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 38, updated 2026-12-21). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
+> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 39, updated 2026-12-26). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
 
 The live contract is on Ethereum mainnet (chain id 1); the Base history (chain id 8453) is recorded below and Base is not live. Every signature below is read from the compiled artifact named in the spec; the descriptions are spec data.
 
@@ -14,7 +14,7 @@ The live contract is on Ethereum mainnet (chain id 1); the Base history (chain i
 | v2 — superseded | `0x931aD295eB52c2FBA8d54119849B07A2BC01E083` | superseded by v3, still unpaused | 8453 | 2026-12-10T05:09:52Z | 68445086 |
 | v1 — superseded | `0x1d8030e69E9f356e1c747D00C70371989D835f12` | superseded, still unpaused | 8453 | 2026-12-09T08:43:38Z | 68077215 |
 | Aave V3 Pool | `0xA238Dd80C259a72e81d7e4664a9801593F98d1c5` | external | 8453 | src/config.ts DEFAULTS.pool | — |
-| AaveProtocolDataProvider | `0x2d8A3C5677189723C4cB8873CfC9C8976FDF38Ac` | external | 8453 | src/config.ts DEFAULTS.dataProvider | — |
+| AaveProtocolDataProvider | `0x0F43731EB8d45A581f4a36DD74F5f358bc90C73A` | external | 8453 | src/chains.ts; config/scout-targets.json (Base PoolAddressesProvider getPoolDataProvider at block 75386093, 2026-12-25 22:46:33 PST; code 7,435 bytes) | — |
 | AaveOracle | `0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156` | external | 8453 | src/config.ts DEFAULTS.oracle | — |
 | Uniswap SwapRouter02 | `0x2626664c2603336E57B271c5C0b26F421741e481` | external | 8453 | src/config.ts DEFAULTS.swapRouter | — |
 | Uniswap V3 factory | `0x33128a8fC17869897dcE68Ed026d694621f6FDfD` | external | 8453 | src/config.ts DEFAULTS.swapFactory | — |

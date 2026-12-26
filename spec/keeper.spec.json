@@ -1,7 +1,7 @@
 {
   "$comment": "THE SOURCE OF TRUTH. docs/REFERENCE.md and docs/ERRORS.md are generated from this file by scripts/docs-gen.mjs; do not edit them. An address, a number, a function, an error or an event that is not here does not belong in the docs. The ABI below is copied from the compiled artifact (npm run docs:gen -- --refresh), never retyped, and npm run check:spec fails when the two differ. Any edit here needs a dated entry in docs/CHANGELOG.md recording the new specVersion and the file's sha256.",
-  "specVersion": 38,
-  "updated": "2026-12-21",
+  "specVersion": 39,
+  "updated": "2026-12-26",
   "chain": {
     "name": "Base",
     "id": 8453,
@@ -13,8 +13,8 @@
         "source": "src/config.ts DEFAULTS.pool"
       },
       "AaveProtocolDataProvider": {
-        "address": "0x2d8A3C5677189723C4cB8873CfC9C8976FDF38Ac",
-        "source": "src/config.ts DEFAULTS.dataProvider"
+        "address": "0x0F43731EB8d45A581f4a36DD74F5f358bc90C73A",
+        "source": "src/chains.ts; config/scout-targets.json (Base PoolAddressesProvider getPoolDataProvider at block 75386093, 2026-12-25 22:46:33 PST; code 7,435 bytes)"
       },
       "AaveOracle": {
         "address": "0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156",
@@ -4342,6 +4342,10 @@
     {
       "address": "0x0000000000000000000000000000000000000000",
       "why": "The zero address: refused by rescueToken and setOperator, and the operator target in the recorded Base v1-v3 pause/zero-transfer runbook in docs/RESCUE.md (not executed)."
+    },
+    {
+      "address": "0x2d8A3C5677189723C4cB8873CfC9C8976FDF38Ac",
+      "why": "The retired Base AaveProtocolDataProvider named in historical audit, research and provenance records and in docs/SYSTEM-MAP.md before 2026-12-26. The live Base PoolAddressesProvider getPoolDataProvider read at block 75386093 on 2026-12-25 22:46:33 PST returned 0x0F43731EB8d45A581f4a36DD74F5f358bc90C73A; this older address is kept only so historical documents remain checkable."
     },
     {
       "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",

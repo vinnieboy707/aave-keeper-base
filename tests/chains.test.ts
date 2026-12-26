@@ -218,7 +218,7 @@ describe('chain entries', () => {
     assert.equal(baseEntry.swapRouter, '0x2626664c2603336E57B271c5C0b26F421741e481');
     assert.equal(baseEntry.oracle, '0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156');
     assert.equal(baseEntry.weth, '0x4200000000000000000000000000000000000006');
-    assert.equal(baseEntry.dataProvider, '0x2d8A3C5677189723C4cB8873CfC9C8976FDF38Ac');
+    assert.equal(baseEntry.dataProvider, '0x0F43731EB8d45A581f4a36DD74F5f358bc90C73A');
     assert.equal(baseEntry.swapFactory, '0x33128a8fC17869897dcE68Ed026d694621f6FDfD');
     // The live v4 contract: the deploy record, the spec and this entry agree.
     assert.equal(baseEntry.flashLiquidator, '0xb157626af1AFC4438222895540Fad665D97C807d');

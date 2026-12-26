@@ -2,7 +2,7 @@
 
 One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md): the fault, the fix commit when the proof records one (otherwise "not recorded in TEST-RED-PROOFS row N"), the guarding test as "file :: test name", and the proof row it comes from. The ledger is checked by `npm run check:known-errors`: a row whose test does not exist in the repo is an orphan and fails, and a new fault row in TEST-RED-PROOFS.md with no ledger row fails. To add a fault, add its proof row and its ledger row together.
 
-334 rows, each naming an existing test.
+355 rows, each naming an existing test.
 
 | ID | Fault | Fix commit | Guarding test | Source |
 | --- | --- | --- | --- | --- |
@@ -355,3 +355,9 @@ One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PR
 | KE-347 | m359 matrix drift: address rpc mismatch could pass the build | not recorded in TEST-RED-PROOFS row 347 | `tests/lender-chain-matrix.test.ts :: an address read whose RPC address does not match fails the drift check` | TEST-RED-PROOFS row 347 |
 | KE-348 | m360 docs site: page loses its source and read time could pass the build | not recorded in TEST-RED-PROOFS row 348 | `tests/docs-site.test.ts :: a page that loses its source and read time fails the check` | TEST-RED-PROOFS row 348 |
 | KE-349 | m360 docs site: commands page drops a command row could pass the build | not recorded in TEST-RED-PROOFS row 349 | `tests/docs-site.test.ts :: a commands page that drops a command row fails the check` | TEST-RED-PROOFS row 349 |
+| KE-350 | m363 scout targets: registry evidence loses its California read time could pass | not recorded in TEST-RED-PROOFS row 350 | `tests/scout-targets.test.ts :: names all four chains, each confirmed for its own chain with block, source and PST read time` | TEST-RED-PROOFS row 350 |
+| KE-351 | m363 scout targets: wrong-chain address and evidence accepted could pass | not recorded in TEST-RED-PROOFS row 351 | `tests/scout-targets.test.ts :: rejects a wrong-chain address, wrong-chain evidence and a chain-specific address copied across chains` | TEST-RED-PROOFS row 351 |
+| KE-352 | m363 scout targets: unconfirmed value used as confirmed could pass | not recorded in TEST-RED-PROOFS row 352 | `tests/scout-targets.test.ts :: refuses an unconfirmed value used as confirmed or a FAILED-READ entry that carries a guessed address` | TEST-RED-PROOFS row 352 |
+| KE-353 | m363 scout targets: scanner hardcodes a cross-chain pool literal could pass | not recorded in TEST-RED-PROOFS row 353 | `tests/scout-targets.test.ts :: scanners read the registry and carry no hardcoded cross-chain target literal` | TEST-RED-PROOFS row 353 |
+| KE-354 | m363 scout targets: keeper Borrow window drifts from the registry could pass | not recorded in TEST-RED-PROOFS row 354 | `tests/scout-targets.test.ts :: keeper chain entries and Borrow log windows agree with the registry for every EVM chain` | TEST-RED-PROOFS row 354 |
+| KE-355 | m363 scout targets: Solana venue program disagrees with config could pass | not recorded in TEST-RED-PROOFS row 355 | `tests/scout-targets.test.ts :: Solana tokens, Jupiter URL and venue programs agree with the Solana config` | TEST-RED-PROOFS row 355 |

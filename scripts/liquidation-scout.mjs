@@ -28,34 +28,55 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { formatLosAngelesPst } from './borrower-buckets-lib.mjs';
 import { dirname, join } from 'node:path';
 import { createPublicClient, http, keccak256, parseAbi, toBytes } from 'viem';
-import { mainnet } from 'viem/chains';
+import { arbitrum, base, mainnet } from 'viem/chains';
+import { assertScoutChain, evmScoutTargets, requireConfirmed } from '../src/scout-targets.mjs';
 
 const ROOT = process.cwd();
-const POOL = '0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2';
+
 /**
- * The hosts named in the report. A second host is rung 2, never a silent swap.
- *
- * Measured on 2026-12-13: publicnode answers `eth_getLogs` only for the last
- * ~1,000 blocks without an archive token, and drpc's free plan caps a range at 100
- * blocks. Tenderly's public gateway answered 10,000-block log reads 50,000 blocks
- * back, so the log scan runs there and the calls run on publicnode first.
+ * Every place this scout reads comes from config/scout-targets.json for the
+ * selected chain. No address, host, block time or log window is written here.
+ * `--chain` is ethereum (default), base or arbitrum; solana has its own scanner.
  */
-const CALL_HOSTS = ['https://ethereum-rpc.publicnode.com', 'https://mainnet.gateway.tenderly.co'];
-const LOG_HOSTS = ['https://mainnet.gateway.tenderly.co', 'https://ethereum-rpc.publicnode.com'];
-const BLOCK_SECONDS = 12;
-const OUT = join('data', 'liquidation-scout', 'mainnet.json');
-const CACHE = join('data', 'liquidation-scout', 'cache-mainnet.json');
-const DOC = join('docs', 'LIQUIDATION-SCOUT.md');
-/** The fixed set `watch:mainnet` checks: real debt, and close enough to the line to matter. */
-const WATCHLIST = join('data', 'liquidation-scout', 'watchlist.json');
+const EVM_CHAINS = {
+  ethereum: { id: 1, viem: mainnet },
+  base: { id: 8453, viem: base },
+  arbitrum: { id: 42161, viem: arbitrum },
+};
+const CHAIN_NAME = arg('chain', 'ethereum');
+if (CHAIN_NAME === 'solana') {
+  throw new Error('scout: solana is not an EVM Aave V3 chain; use the Solana venue scanner (npm run sol:scan) and config/scout-targets.json solana entry');
+}
+const SELECTED = EVM_CHAINS[CHAIN_NAME];
+if (SELECTED === undefined) {
+  throw new Error(`scout: unknown --chain ${CHAIN_NAME}; expected ethereum, base, arbitrum or solana`);
+}
+const TARGETS = evmScoutTargets(SELECTED.id);
+const VIEM_CHAIN = SELECTED.viem;
+const POOL = requireConfirmed(TARGETS.lending.pool, 'lending.pool', TARGETS.chain).address;
+const CALL_HOSTS = TARGETS.rpc.callHosts;
+const LOG_HOSTS = TARGETS.rpc.logHosts;
+const BLOCK_SECONDS = TARGETS.blockTimeSeconds;
+if (TARGETS.borrowLog.status !== 'CONFIRMED') {
+  throw new Error(`FAILED-READ borrowLog on ${TARGETS.chain}: ${TARGETS.borrowLog.reason ?? 'not confirmed'}. Fix: ${TARGETS.borrowLog.fix ?? 'record a confirmed log window'}`);
+}
+const START_CHUNK = TARGETS.borrowLog.scoutStartChunkBlocks;
+const MIN_CHUNK = TARGETS.borrowLog.scoutMinChunkBlocks;
+if (START_CHUNK === null || MIN_CHUNK === null) throw new Error(`FAILED-READ borrowLog chunk window on ${TARGETS.chain}`);
+const LEGACY = TARGETS.chain === 'ethereum';
+const SCOUT_COMMAND = `scout:${LEGACY ? 'mainnet' : TARGETS.chain}`;
+const WATCH_COMMAND = `watch:${LEGACY ? 'mainnet' : TARGETS.chain}`;
+const OUT = join('data', 'liquidation-scout', LEGACY ? 'mainnet.json' : `${TARGETS.chain}.json`);
+const CACHE = join('data', 'liquidation-scout', LEGACY ? 'cache-mainnet.json' : `cache-${TARGETS.chain}.json`);
+const DOC = join('docs', LEGACY ? 'LIQUIDATION-SCOUT.md' : `LIQUIDATION-SCOUT-${TARGETS.chain.toUpperCase()}.md`);
+/** The fixed set `watch:<chain>` checks: real debt, and close enough to the line to matter. */
+const WATCHLIST = join('data', 'liquidation-scout', LEGACY ? 'watchlist.json' : `watchlist-${TARGETS.chain}.json`);
 const WATCH_MIN_DEBT_USD = 100_000;
 const WATCH_MAX_HEALTH = 1.1;
 /** Aave base currency is USD with 8 decimals; health factor is 1e18-scaled. */
 const BASE_UNIT = 100_000_000;
 const HF_UNIT = 1_000_000_000_000_000_000n;
 const MULTICALL_BATCH = 200;
-const START_CHUNK = 10_000;
-const MIN_CHUNK = 500;
 
 /**
  * `Borrow(address indexed reserve, address user, address indexed onBehalfOf, uint256 amount,
@@ -106,7 +127,7 @@ function noteFailure(what, error) {
 
 const clients = [...new Set([...CALL_HOSTS, ...LOG_HOSTS])].map((host) => ({
   host,
-  client: createPublicClient({ chain: mainnet, transport: http(host, { timeout: 40_000, retryCount: 1 }) }),
+  client: createPublicClient({ chain: VIEM_CHAIN, transport: http(host, { timeout: 40_000, retryCount: 1 }) }),
 }));
 const forHosts = (hosts) => hosts.map((host) => clients.find((entry) => entry.host === host));
 
@@ -141,6 +162,8 @@ function writeJson(file, value) {
 }
 
 async function main() {
+  const chainRead = await read('eth_chainId', (client) => client.getChainId());
+  assertScoutChain(TARGETS, chainRead.value);
   const headRead = await read('eth_blockNumber', (client) => client.getBlockNumber());
   const head = headRead.value;
   const block = await read('eth_getBlockByNumber(head)', (client) => client.getBlock({ blockNumber: head }));
@@ -151,7 +174,7 @@ async function main() {
 
   // ---- 1. the borrowers that still owe: Borrow events, unique onBehalfOf ----
   const cache = readJson(CACHE);
-  const cacheSameChain = cache?.chainId === mainnet.id && cache?.pool?.toLowerCase() === POOL.toLowerCase();
+  const cacheSameChain = cache?.chainId === TARGETS.chainId && cache?.pool?.toLowerCase() === POOL.toLowerCase();
   const cacheCovers = cacheSameChain && typeof cache.scannedTo === 'string' && BigInt(cache.scannedTo) >= wantedFrom;
   // The cache is only used when it still holds the whole window; an older one would
   // carry a borrower who repaid three weeks ago into today's ranking.
@@ -277,7 +300,7 @@ async function main() {
   const nearest = real[0];
 
   const report = {
-    chain: { name: 'ethereum', id: mainnet.id },
+    chain: { name: TARGETS.chain, id: TARGETS.chainId },
     pool: POOL,
     readOnly: true,
     block: head.toString(),
@@ -305,13 +328,13 @@ async function main() {
   writeJson(OUT, report);
   const watchRows = withDebt.filter((row) => row.totalDebtUsd >= WATCH_MIN_DEBT_USD && row.healthFactor < WATCH_MAX_HEALTH);
   writeJson(WATCHLIST, {
-    chain: { name: 'ethereum', id: mainnet.id },
+    chain: { name: TARGETS.chain, id: TARGETS.chainId },
     pool: POOL,
     readOnly: true,
     block: head.toString(),
     blockTime: report.blockTime,
     readAt,
-    rule: { minDebtUsd: WATCH_MIN_DEBT_USD, maxHealthFactor: WATCH_MAX_HEALTH, note: 'A fixed set for watch:mainnet. Rebuilt by npm run scout:mainnet, never by the watch.' },
+    rule: { minDebtUsd: WATCH_MIN_DEBT_USD, maxHealthFactor: WATCH_MAX_HEALTH, note: `A fixed set for ${WATCH_COMMAND}. Rebuilt by npm run ${SCOUT_COMMAND}, never by the watch.` },
     accounts: watchRows.map((row) => ({
       address: row.address,
       healthFactor: row.healthFactor,
@@ -322,7 +345,7 @@ async function main() {
     })),
   });
   writeJson(CACHE, {
-    chainId: mainnet.id,
+    chainId: TARGETS.chainId,
     pool: POOL,
     headBlock: head.toString(),
     scannedTo: head.toString(),
@@ -336,13 +359,12 @@ async function main() {
   const lines = [
     '# LIQUIDATION-SCOUT.md — where the first real dollar is',
     '',
-    'Generated by `npm run scout:mainnet` (`scripts/liquidation-scout.mjs`). It is a read-only',
-    'scan of Aave V3 on Ethereum mainnet. It holds no key, signs nothing and sends nothing.',
+    `Generated by \`npm run ${SCOUT_COMMAND}\` (\`scripts/liquidation-scout.mjs\`). It is a read-only`,
+    `scan of Aave V3 on ${TARGETS.chain} using config/scout-targets.json. It holds no key, signs nothing and sends nothing.`,
     '',
     'Every address on this page is shortened (`0x440d93…86d771`): the keeper\'s address rule',
     'refuses a full address on a page that the spec does not know, and a borrower changes every',
-    'run. The full 40-hex address of every row, and the pool, is in',
-    '`data/liquidation-scout/mainnet.json`.',
+    `run. The full 40-hex address of every row, and the pool, is in \`${OUT}\`.`,
     '',
     '## What it read',
     '',
@@ -404,8 +426,8 @@ async function main() {
     '## How to run it again',
     '',
     '```bash',
-    'npm run scout:mainnet',
-    'npm run scout:mainnet -- --days 7',
+    `npm run ${SCOUT_COMMAND}`,
+    `npm run ${SCOUT_COMMAND} -- --days 7`,
     '```',
     '',
     'A re-run at the same block re-reads nothing: both files are reused. A re-run at a new block',

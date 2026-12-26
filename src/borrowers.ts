@@ -7,6 +7,7 @@ import type { KeeperClient } from './chain.js';
 import { BASE_CHAIN_ID, chainEntry, ETHEREUM_CHAIN_ID } from './chains.js';
 import type { Config } from './config.js';
 import { log, redactSecrets } from './logger.js';
+import { evmScoutTargets, type ScoutBorrowLog } from './scout-targets.mjs';
 
 /**
  * Preferred window in blocks, by chain.
@@ -32,8 +33,21 @@ import { log, redactSecrets } from './logger.js';
  * other hosts stay in the list, and a host that answers 403 or 429 is cooled
  * down after one refusal instead of being called again on every chunk.
  */
-const BASE_CHUNK_BLOCKS = 40_000n;
-const MAINNET_CHUNK_BLOCKS = 100n;
+/**
+ * The per-chain Borrow log window and fallback hosts come from
+ * config/scout-targets.json. An unknown chain or a FAILED-READ window throws:
+ * it never silently inherits Base's window.
+ */
+function confirmedBorrowLog(chainId: number): ScoutBorrowLog {
+  const log = evmScoutTargets(chainId).borrowLog;
+  if (log.status !== 'CONFIRMED' || log.chunkBlocks === null) {
+    throw new Error(
+      `FAILED-READ borrowLog on chain ${chainId}: ${log.reason ?? 'not confirmed'}. Fix: ${log.fix ?? 'confirm the log window'}`,
+    );
+  }
+  return log;
+}
+
 /** Never split finer than this; below it a rate limit is not a range problem. */
 const MIN_CHUNK_BLOCKS = 25n;
 /**
@@ -51,13 +65,21 @@ export const DEFAULT_HOST_COOLDOWN_MS = 5 * 60_000;
  * log scan. Both answered the full 625-block historical range on 2026-12-18;
  * drpc, Flashbots and publicnode are still tried first from cfg.rpcUrls.
  */
+function fallbackHostsFor(chainId: number): readonly string[] {
+  return confirmedBorrowLog(chainId).fallbackHosts;
+}
+
 export const BORROW_LOG_FALLBACK_URLS: Readonly<Record<number, readonly string[]>> = {
-  [ETHEREUM_CHAIN_ID]: ['https://mainnet.gateway.tenderly.co', 'https://cloudflare-eth.com'],
+  [ETHEREUM_CHAIN_ID]: fallbackHostsFor(ETHEREUM_CHAIN_ID),
+  [BASE_CHAIN_ID]: fallbackHostsFor(BASE_CHAIN_ID),
+  [42161]: fallbackHostsFor(42161),
 };
 
-/** The chunk size for one chain's Borrow scan. */
+/** The chunk size for one chain's Borrow scan, from the scout target registry. */
 export function defaultBorrowChunkBlocks(chainId: number): bigint {
-  return chainId === ETHEREUM_CHAIN_ID ? MAINNET_CHUNK_BLOCKS : BASE_CHUNK_BLOCKS;
+  const blocks = confirmedBorrowLog(chainId).chunkBlocks;
+  if (blocks === null) throw new Error(`FAILED-READ borrowLog chunkBlocks on chain ${chainId}`);
+  return BigInt(blocks);
 }
 
 /** One HTTP host for the Borrow log scan; the name is safe to log. */
@@ -106,7 +128,7 @@ export function borrowLogHostUrls(cfg: Pick<Config, 'chainId' | 'rpcUrls'>): str
     urls.push(url);
   };
   for (const url of cfg.rpcUrls) add(url);
-  for (const url of BORROW_LOG_FALLBACK_URLS[cfg.chainId ?? BASE_CHAIN_ID] ?? []) add(url);
+  for (const url of fallbackHostsFor(cfg.chainId ?? BASE_CHAIN_ID)) add(url);
   return urls;
 }
 

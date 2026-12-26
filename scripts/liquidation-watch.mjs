@@ -20,18 +20,54 @@
  * through `src/watch-output.mjs`. Every reader resolves that same path. A run
  * with any failed read exits 1 and leaves the last clean output untouched.
  */
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { createPublicClient, http, parseAbi } from 'viem';
-import { mainnet } from 'viem/chains';
+import { arbitrum, base, mainnet } from 'viem/chains';
 import { WATCH_OUTPUT_PATH, WATCH_OUTPUT_SCHEMA, writeWatchOutput } from '../src/watch-output.mjs';
 import { heldAssetsFromReserveData, classifyFeed } from '../src/mainnet-oracle.mjs';
+import { assertScoutChain, evmScoutTargets, requireConfirmed } from '../src/scout-targets.mjs';
 
-const POOL = '0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2';
-const WATCHLIST = join('data', 'liquidation-scout', 'watchlist.json');
-const HOSTS = ['https://ethereum-rpc.publicnode.com', 'https://mainnet.gateway.tenderly.co'];
-const ORACLE = '0x54586bE62E3c3580375aE3723C145253060Ca0C2';
-const DATA_PROVIDER = '0x0a16f2FCC0D44FaE41cc54e079281D84A363bECD';
+function arg(name, fallback) {
+  const hit = process.argv.find((value) => value.startsWith(`--${name}=`));
+  if (hit !== undefined) return hit.slice(name.length + 3);
+  const index = process.argv.indexOf(`--${name}`);
+  if (index !== -1 && process.argv[index + 1] !== undefined && !process.argv[index + 1].startsWith('--')) {
+    return process.argv[index + 1];
+  }
+  return fallback;
+}
+
+/**
+ * Every place this watch reads comes from config/scout-targets.json for the
+ * selected chain. `--chain` is ethereum (default), base or arbitrum; solana has
+ * its own scanner and no Aave V3 Pool.
+ */
+const EVM_CHAINS = {
+  ethereum: { id: 1, viem: mainnet },
+  base: { id: 8453, viem: base },
+  arbitrum: { id: 42161, viem: arbitrum },
+};
+const CHAIN_NAME = arg('chain', 'ethereum');
+if (CHAIN_NAME === 'solana') {
+  throw new Error('watch: solana is not an EVM Aave V3 chain; use the Solana venue scanner and config/scout-targets.json solana entry');
+}
+const SELECTED = EVM_CHAINS[CHAIN_NAME];
+if (SELECTED === undefined) {
+  throw new Error(`watch: unknown --chain ${CHAIN_NAME}; expected ethereum, base, arbitrum or solana`);
+}
+const TARGETS = evmScoutTargets(SELECTED.id);
+const VIEM_CHAIN = SELECTED.viem;
+const POOL = requireConfirmed(TARGETS.lending.pool, 'lending.pool', TARGETS.chain).address;
+const ORACLE = requireConfirmed(TARGETS.lending.oracle, 'lending.oracle', TARGETS.chain).address;
+const DATA_PROVIDER = requireConfirmed(TARGETS.lending.dataProvider, 'lending.dataProvider', TARGETS.chain).address;
+const HOSTS = TARGETS.rpc.callHosts;
+const LEGACY = TARGETS.chain === 'ethereum';
+const SCOUT_COMMAND = `scout:${LEGACY ? 'mainnet' : TARGETS.chain}`;
+const WATCH_COMMAND = `watch:${LEGACY ? 'mainnet' : TARGETS.chain}`;
+const WATCHLIST = join('data', 'liquidation-scout', LEGACY ? 'watchlist.json' : `watchlist-${TARGETS.chain}.json`);
+const OUTPUT_PATH = LEGACY ? WATCH_OUTPUT_PATH : join('jobs', `watch-${TARGETS.chain}`, 'last.json');
+const OUTPUT_SCHEMA = LEGACY ? WATCH_OUTPUT_SCHEMA : `watch-${TARGETS.chain}/v1`;
 const SOURCE_ABI = parseAbi(['function getSourceOfAsset(address asset) view returns (address)']);
 const AAVE_PRICE_ABI = parseAbi(['function getAssetPrice(address asset) view returns (uint256)']);
 const RESERVES_ABI = parseAbi(['function getReservesList() view returns (address[])']);
@@ -54,12 +90,12 @@ function readWatchlist() {
   try {
     raw = readFileSync(WATCHLIST, 'utf8');
   } catch (error) {
-    console.error(`FAILED reading ${WATCHLIST}: ${error instanceof Error ? error.message : String(error)} — run \`npm run scout:mainnet\` first`);
+    console.error(`FAILED reading ${WATCHLIST}: ${error instanceof Error ? error.message : String(error)} — run \`npm run ${SCOUT_COMMAND}\` first`);
     process.exit(2);
   }
   const parsed = JSON.parse(raw);
   if (!Array.isArray(parsed.accounts)) {
-    console.error(`FAILED ${WATCHLIST} holds no accounts array — run \`npm run scout:mainnet\``);
+    console.error(`FAILED ${WATCHLIST} holds no accounts array — run \`npm run ${SCOUT_COMMAND}\``);
     process.exit(2);
   }
   return parsed;
@@ -70,12 +106,16 @@ if (watchlist.pool?.toLowerCase() !== POOL.toLowerCase()) {
   console.error(`FAILED ${WATCHLIST} was built for pool ${String(watchlist.pool)}, not ${POOL}`);
   process.exit(2);
 }
+if (watchlist.chain?.id !== undefined && watchlist.chain.id !== TARGETS.chainId) {
+  console.error(`FAILED ${WATCHLIST} was built for chain ${String(watchlist.chain.id)}, not ${TARGETS.chainId} (${TARGETS.chain})`);
+  process.exit(2);
+}
 if (watchlist.accounts.length === 0) {
   console.error(`watch: the list is empty (${WATCHLIST}); nothing to check`);
   process.exit(0);
 }
 
-const clients = HOSTS.map((host) => ({ host, client: createPublicClient({ chain: mainnet, transport: http(host, { timeout: 20_000, retryCount: 1 }) }) }));
+const clients = HOSTS.map((host) => ({ host, client: createPublicClient({ chain: VIEM_CHAIN, transport: http(host, { timeout: 20_000, retryCount: 1 }) }) }));
 
 /** The same call on the first host that answers, then the other host once. */
 async function read(what, call) {
@@ -95,6 +135,8 @@ async function read(what, call) {
 }
 
 const started = Date.now();
+const chainRead = await read('eth_chainId', (client) => client.getChainId());
+assertScoutChain(TARGETS, chainRead.value);
 const headRead = await read('eth_blockNumber', (client) => client.getBlockNumber());
 const head = headRead.value;
 const readAt = new Date().toISOString();
@@ -281,17 +323,17 @@ if (hotRows.length > 0) {
 const elapsed = Date.now() - started;
 console.error(`watch: checked ${watchlist.accounts.length} account(s), ${hotRows.length} at or under ${ALERT_AT}, ${failures.length} failed, ${(elapsed / 1000).toFixed(1)} s`);
 if (failures.length > 0) {
-  console.error(`watch: ${failures.length} failed read(s); this run is not a clean pass; ${WATCH_OUTPUT_PATH} was not written`);
+  console.error(`watch: ${failures.length} failed read(s); this run is not a clean pass; ${OUTPUT_PATH} was not written`);
   process.exit(1);
 }
 
-writeWatchOutput({
-  schema: WATCH_OUTPUT_SCHEMA,
-  chain: { name: 'ethereum', id: mainnet.id },
+const output = {
+  schema: OUTPUT_SCHEMA,
+  chain: { name: TARGETS.chain, id: TARGETS.chainId },
   pool: POOL,
   readOnly: true,
   source: 'scripts/liquidation-watch.mjs',
-  watchlist: 'data/liquidation-scout/watchlist.json',
+  watchlist: WATCHLIST,
   watchlistBlock: typeof watchlist.block === 'string' ? watchlist.block : String(watchlist.block ?? ''),
   block: head.toString(),
   readAt,
@@ -309,5 +351,11 @@ writeWatchOutput({
   accounts,
   zeroDebtAddresses,
   oracleFeeds,
-});
-console.error(`watch: wrote ${WATCH_OUTPUT_PATH} at block ${head}`);
+};
+if (LEGACY) {
+  writeWatchOutput(output);
+} else {
+  mkdirSync(dirname(OUTPUT_PATH), { recursive: true });
+  writeFileSync(OUTPUT_PATH, `${JSON.stringify(output, null, 2)}\n`);
+}
+console.error(`watch: wrote ${OUTPUT_PATH} at block ${head}`);

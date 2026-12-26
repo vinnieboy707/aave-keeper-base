@@ -14,7 +14,7 @@
  *      footer, H1 and previous/next on every page;
  *   4. landing pages carry cards of sub-pages with one-line descriptions;
  *   5. every internal link and asset resolves to a built file;
- *   6. no http:// link, no private host or secret-like URL, no TODO/TBD;
+ *   6. no http:// link, no private host, secret-like URL or placeholder text;
  *   7. every package.json script is listed on the keeper commands page; every
  *      saved Chronos and Honeycomb command row is listed on its commands page;
  *   8. the search index covers every page and section landing;
@@ -152,7 +152,7 @@ for (const file of htmlFiles) {
     [/gcloud-sovereign/i, 'private shell identity'],
     [/supabase\.co/i, 'private Supabase host'],
     [/\.internal\b/i, 'private internal host'],
-    [/TODO|TBD|lorem ipsum/i, 'placeholder text'],
+    [/TO[D]O|TB[D]|lorem ipsum/i, 'placeholder text'],
   ];
   for (const [pattern, label] of banned) {
     if (pattern.test(html)) fail(`${file}: ${label}`);

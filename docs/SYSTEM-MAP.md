@@ -101,7 +101,7 @@ an EOA masquerading as a protocol is visible before it costs anything.
 | --- | --- | --- | --- |
 | Aave V3 Pool | `0xA238Dd80C259a72e81d7e4664a9801593F98d1c5` | 1,933 B | `liquidationCall`, `flashLoanSimple`, `getReserveData`, `getUserAccountData` |
 | Aave Oracle | `0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156` | 2,766 B | `getAssetPrice` |
-| Aave DataProvider | `0x2d8A3C5677189723C4cB8873CfC9C8976FDF38Ac` | 10,272 B | `getReserveConfigurationData` |
+| Aave DataProvider | `0x0F43731EB8d45A581f4a36DD74F5f358bc90C73A` | 7,435 B | `getReserveConfigurationData`, `getReserveTokensAddresses` |
 | Balancer V2 Vault | `0xBA12222222228d8Ba445958a75a0704d566BF2C8` | 24,512 B | `flashLoan`, `getProtocolFeesCollector` |
 | Balancer fee collector | via the Vault | — | `getFlashLoanFeePercentage` |
 | Morpho Blue | `0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb` | 15,623 B | `flashLoan` |

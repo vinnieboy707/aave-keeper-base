@@ -36,7 +36,7 @@ function pickRpc(): string {
 const RPC = pickRpc();
 const POOL = '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5';
 const ORACLE = '0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156';
-const DATA_PROVIDER = '0x2d8A3C5677189723C4cB8873CfC9C8976FDF38Ac';
+const DATA_PROVIDER = '0x0F43731EB8d45A581f4a36DD74F5f358bc90C73A';
 
 /** Base seals a block every 200 ms: 432,000 a day, the figure `src/config.ts` uses. */
 const BLOCKS_PER_DAY = 432_000;

@@ -38,17 +38,27 @@ import {
   type FlashProvider,
   type FlashUniverse,
 } from '../src/flash-universe.js';
+import { evmScoutTargets, requireConfirmed, type ScoutAddress } from '../src/scout-targets.mjs';
 
-const AAVE_POOL: Address = '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5';
-const BALANCER_VAULT: Address = '0xBA12222222228d8Ba445958a75a0704d566BF2C8';
-const BALANCER_COLLECTOR: Address = '0xce88686553686DA562CE7Cea497CE749DA109f9F';
-const MORPHO_BLUE: Address = '0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb';
-const UNISWAP_V3_FACTORY: Address = '0x33128a8fC17869897dcE68Ed026d694621f6FDfD';
-const UNISWAP_V4_MANAGER: Address = '0x498581fF718922c3f8e6A244956aF099B2652b2b';
-const COMPOUND_COMET: Address = '0x9c4ec768c28520B50860ea7a15bd7213a9fF58bf';
-const EULER_EWETH: Address = '0xC64FD6138f980a5587412dAC75E04363046aE32E';
-const EULER_EUSDC: Address = '0xffaabc0bfbcec0355129e7653c6f1923ec533b66';
-const UNISWAP_V2_FACTORY: Address = '0x8909Dc15e40173Ff4699343b6eB8132c65e18eC6';
+/** Every target is the Base entry in config/scout-targets.json; no Base address is literal here. */
+const TARGETS = evmScoutTargets(base.id);
+const must = (place: ScoutAddress | undefined, name: string): Address =>
+  requireConfirmed(place as ScoutAddress, name, TARGETS.chain).address;
+const AAVE_POOL: Address = must(TARGETS.lending.pool, 'lending.pool');
+const BALANCER_VAULT: Address = must(TARGETS.venues.balancerVault, 'venues.balancerVault');
+const BALANCER_COLLECTOR: Address = must(TARGETS.venues.balancerCollector, 'venues.balancerCollector');
+const MORPHO_BLUE: Address = must(TARGETS.venues.morphoBlue, 'venues.morphoBlue');
+const UNISWAP_V3_FACTORY: Address = must(TARGETS.venues.uniswapV3Factory, 'venues.uniswapV3Factory');
+const UNISWAP_V4_MANAGER: Address = must(TARGETS.venues.uniswapV4PoolManager, 'venues.uniswapV4PoolManager');
+const COMPOUND_COMET: Address = must(TARGETS.venues.compoundComet, 'venues.compoundComet');
+const EULER_EWETH: Address = must(TARGETS.venues.eulerEweth, 'venues.eulerEweth');
+const EULER_EUSDC: Address = must(TARGETS.venues.eulerEusdc, 'venues.eulerEusdc');
+const UNISWAP_V2_FACTORY: Address = must(TARGETS.venues.uniswapV2Factory, 'venues.uniswapV2Factory');
+const BALANCER_POOLS_API: string =
+  TARGETS.apiSources.balancerPools?.url ??
+  (() => {
+    throw new Error('scout registry: Base entry has no apiSources.balancerPools.url');
+  })();
 
 /** Probe set for "anything else genuinely live": no code or no flash entry point is recorded, not hidden. */
 const PROBES: { name: string; address?: Address; note?: string }[] = [
@@ -90,8 +100,8 @@ const cometAbi = parseAbi(['function baseToken() view returns (address)']);
 const eulerAbi = parseAbi(['function asset() view returns (address)', 'function hookConfig() view returns (address,uint256)']);
 const v2FactoryAbi = parseAbi(['function getPair(address,address) view returns (address)']);
 
-const FEES = [100, 500, 3000, 10000] as const;
-const TICK_SPACING: Record<number, number> = { 100: 1, 500: 10, 3000: 60, 10000: 200 };
+const FEES: readonly number[] = TARGETS.uniswapV3FeeTiers.units;
+const TICK_SPACING: Record<number, number> = TARGETS.uniswapV3FeeTiers.tickSpacing;
 
 interface TokenMeta {
   address: Address;
@@ -99,9 +109,11 @@ interface TokenMeta {
   decimals: number;
 }
 
+const RPC_FALLBACK = TARGETS.rpc.callHosts[0];
+if (RPC_FALLBACK === undefined) throw new Error('scout registry: Base entry has no rpc.callHosts');
 const client = createPublicClient({
   chain: base,
-  transport: http(process.env.BASE_RPC_URL || process.env.RPC_URL || 'https://base-rpc.publicnode.com', {
+  transport: http(process.env.BASE_RPC_URL || process.env.RPC_URL || RPC_FALLBACK, {
     timeout: 30_000,
     retryCount: 2,
   }),
@@ -202,7 +214,7 @@ async function balancerProvider(metas: Map<string, TokenMeta>): Promise<{ provid
   let tokens: string[] = [];
   let registry = 'registry API unreachable';
   try {
-    const response = await fetch('https://api.balancer.fi/pools/8453', { signal: AbortSignal.timeout(20_000) });
+    const response = await fetch(BALANCER_POOLS_API, { signal: AbortSignal.timeout(20_000) });
     if (response.ok) {
       const parsed = (await response.json()) as { pools?: { tokens?: { address?: string }[] }[] };
       const pools = parsed.pools ?? [];
@@ -548,7 +560,7 @@ async function uniswapV2Providers(metas: Map<string, TokenMeta>): Promise<FlashP
 
 async function main(): Promise<void> {
   const chainId = await client.getChainId();
-  if (chainId !== base.id) throw new Error(`refusing to build a Base universe on chain ${chainId}`);
+  if (chainId !== TARGETS.chainId) throw new Error(`refusing to build a ${TARGETS.chain} universe on chain ${chainId}`);
 
   const head = Number(await client.getBlockNumber());
   const metas = new Map<string, TokenMeta>();

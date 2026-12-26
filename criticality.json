@@ -439,10 +439,10 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m356 adds 21 tests in 4 new files (death-loop 8, past-auto-heal 5, keeper-supervisor-death-loop 3, lender-chain-matrix 5) and 1 safe-list entry in tests/script-failure-gate.test.ts; m358 adds 21 tests in tests/dive-board.test.ts and 1 safe-list entry in tests/script-failure-gate.test.ts; m359 adds 8 tests (lender-chain-matrix 6, solana-liquidation 2): 2,890 tests in 258 files; m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json; m360 adds 3 tests in tests/docs-site.test.ts: 2,893 tests in 259 files.\"",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m356 adds 21 tests in 4 new files (death-loop 8, past-auto-heal 5, keeper-supervisor-death-loop 3, lender-chain-matrix 5) and 1 safe-list entry in tests/script-failure-gate.test.ts; m358 adds 21 tests in tests/dive-board.test.ts and 1 safe-list entry in tests/script-failure-gate.test.ts; m359 adds 8 tests (lender-chain-matrix 6, solana-liquidation 2): 2,890 tests in 258 files; m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json; m360 adds 3 tests in tests/docs-site.test.ts: 2,893 tests in 259 files. m363 adds 6 tests in tests/scout-targets.test.ts: 2,899 tests in 260 files.",
       "declares": {
-        "unit_tests": 2893,
-        "unit_files": 259
+        "unit_tests": 2899,
+        "unit_files": 260
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -1217,15 +1217,15 @@
       "path": "scripts/liquidation-scout.mjs",
       "tier": 3,
       "kind": "script",
-      "role": "Read-only Aave V3 Ethereum mainnet scout: Borrow logs for the last 30 days, one getUserAccountData call per unique onBehalfOf in Multicall3 batches, ranked by health factor, with the block, the hosts, the bands and every failed read named.",
-      "gaps": "It reads one pool on one chain and holds no key. A position whose debt is small enough that gas beats the bonus is listed but not worth taking, and the page says so."
+      "role": "Read-only Aave V3 scout for Ethereum mainnet, Base or Arbitrum One (--chain; default ethereum) reading targets from config/scout-targets.json: Borrow logs for the window, one getUserAccountData call per unique onBehalfOf in Multicall3 batches, ranked by health factor, with chain, pool, hosts, block, bands and every failed read named; writes per-chain output, cache and watchlist files.",
+      "gaps": "It reads one chain and one Aave V3 pool per run and holds no key. A position whose debt is small enough that gas beats the bonus is listed but not worth taking, and the page says so. No live Base or Arbitrum run was executed in m363."
     },
     {
       "path": "scripts/liquidation-watch.mjs",
       "tier": 3,
       "kind": "script",
-      "role": "Read-only watch over the fixed set in data/liquidation-scout/watchlist.json: one getUserAccountData multicall per 200 accounts at the head block, printing only the accounts at or under health factor 1.02, lowest first, with debt, block and read time. A clean run writes the one canonical output jobs/watch-mainnet/last.json through src/watch-output.mjs with every debt account, zero-debt addresses and counts; a failed read exits 1 and leaves the last clean file untouched.",
-      "gaps": "It checks the set the last scout wrote, so an account that falls below $100,000 of debt, or that borrowed after the last scout run, is not in it until the scout runs again. A quiet run prints nothing at all."
+      "role": "Read-only watch for Ethereum mainnet, Base or Arbitrum One (--chain; default ethereum) over that chain's fixed watchlist from config/scout-targets.json targets: one getUserAccountData multicall per 200 accounts at the head block with oracle feed classification, printing only accounts at or under health factor 1.02. Mainnet writes the one canonical output jobs/watch-mainnet/last.json through src/watch-output.mjs; Base and Arbitrum write jobs/watch-base/last.json and jobs/watch-arbitrum/last.json. A failed read exits 1 and leaves the last clean file untouched.",
+      "gaps": "It checks the set the last scout for that chain wrote, so an account that falls below $100,000 of debt, or that borrowed after the last scout run, is not in it until the scout runs again. A quiet run prints nothing at all. No live Base or Arbitrum watch was executed in m363."
     },
     {
       "path": "scripts/live-analysis.ts",
@@ -6318,6 +6318,27 @@
       "role": "Pins the one docs site model and three tests on a scratch copy: three products in one site, a page that loses its source and read time fails the check, and a commands page that drops a command row fails the check; both restore and pass green.",
       "pins": [
         "docs-site/content.mjs"
+      ]
+    },
+    {
+      "path": "src/scout-targets.mjs",
+      "tier": 1,
+      "kind": "code",
+      "role": "Loads and validates config/scout-targets.json, the one per-chain registry of places the opportunity scouts read: Aave V3 Pool, data provider and oracle, tokens, Uniswap and Balancer venues, fee tiers, RPC hosts, Borrow log window, API sources and Solana mints/Jupiter/venues. Refuses wrong-chain evidence, copied chain-specific Aave addresses, missing PST read times, FAILED-READ guesses and unknown chains; evmScoutTargets, solanaScoutTargets, assertScoutChain and requireConfirmed.",
+      "harm": "A wrong-chain address, an unconfirmed FAILED-READ value used as a target, or a missing chain check makes the scout hunt on a chain it does not belong to and report empty or wrong opportunities as real.",
+      "tested": "Pinned by tests/scout-targets.test.ts (wrong-chain, copied-address, unconfirmed-value, scanner-source, Borrow-window and Solana-config guards).",
+      "gaps": "It validates the registry statically; the live RPC chain id is checked by each scanner at run time (assertScoutChain)."
+    },
+    {
+      "path": "tests/scout-targets.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Six m363 scout-target guards: all four chains have own-chain confirmed places with block, source and PST read time; wrong-chain evidence and a copied chain-specific Aave address are refused; an unconfirmed FAILED-READ value used as confirmed or carrying a guessed address is refused; scanners import the registry and carry no hardcoded cross-chain target literal and the Base data provider is the live one; keeper chain entries and Borrow windows agree with the registry; Solana tokens, Jupiter URL and venue programs agree with config/solana/liquidation.json.",
+      "pins": [
+        "src/scout-targets.mjs",
+        "src/borrowers.ts",
+        "src/solana.ts",
+        "src/chains.ts"
       ]
     }
   ]

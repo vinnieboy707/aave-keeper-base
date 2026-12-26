@@ -34,15 +34,18 @@ import { loadPolicy } from '../src/policy.js';
 import { PoolBook } from '../src/pool-book.js';
 import { poolDivergence, rankPools, type PoolStats, type PoolVerdict } from '../src/pool-board.js';
 import { costGate, type CostVerdict } from '../src/route-plan.js';
+import { evmScoutTargets, requireConfirmed } from '../src/scout-targets.mjs';
 
-const UNISWAP_V3_FACTORY: Address = '0x33128a8fC17869897dcE68Ed026d694621f6FDfD';
-const AAVE_ORACLE: Address = '0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156';
-const FEES = [100, 500, 3000, 10000] as const;
+/** Every target is the Base entry in config/scout-targets.json. */
+const TARGETS = evmScoutTargets(base.id);
+const UNISWAP_V3_FACTORY: Address = requireConfirmed(TARGETS.venues.uniswapV3Factory, 'venues.uniswapV3Factory', TARGETS.chain).address;
+const AAVE_ORACLE: Address = requireConfirmed(TARGETS.lending.oracle, 'lending.oracle', TARGETS.chain).address;
+const FEES: readonly number[] = TARGETS.uniswapV3FeeTiers.units;
 const SAMPLE = 40;
 const WORKERS = 8;
 const MIN_SCAN_DEPTH_USD = 5_000;
 const BOARD_PATH = 'state/pool-board.json';
-const SECOND_PER_BLOCK = 2; // Base block time, used only to place swaps in time
+const SECOND_PER_BLOCK = TARGETS.blockTimeSeconds; // chain block time, from the registry
 const DEFAULT_STRATA = ['6h', '1h@24h', '1h@48h', '1h@72h'] as const;
 
 const erc20 = parseAbi(['function balanceOf(address) view returns (uint256)']);
@@ -53,9 +56,11 @@ const swapEvent = parseAbiItem(
   'event Swap(address indexed sender, address indexed recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)',
 );
 
+const RPC_FALLBACK = TARGETS.rpc.callHosts[0];
+if (RPC_FALLBACK === undefined) throw new Error('scout registry: Base entry has no rpc.callHosts');
 const client = createPublicClient({
   chain: base,
-  transport: http(process.env.BASE_RPC_URL || process.env.RPC_URL || 'https://base-rpc.publicnode.com', {
+  transport: http(process.env.BASE_RPC_URL || process.env.RPC_URL || RPC_FALLBACK, {
     timeout: 30_000,
     retryCount: 0, // this script retries with backoff so failures can be counted
   }),
@@ -286,7 +291,7 @@ async function main(): Promise<void> {
   limiter.setRate(rate);
 
   const chainId = await rpc('chainId', () => client.getChainId());
-  if (chainId !== base.id) throw new Error(`refusing to scan chain ${chainId}`);
+  if (chainId !== TARGETS.chainId) throw new Error(`refusing to scan chain ${chainId} with ${TARGETS.chain} targets`);
 
   const universe = loadUniverse();
   const policy = loadPolicy();

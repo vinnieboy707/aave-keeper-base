@@ -35,11 +35,15 @@ import { mapLimit } from '../src/limit.js';
 import { enumerateCycles, type Edge } from '../src/path-finder.js';
 import { loadPolicy } from '../src/policy.js';
 import { quotePath, quoteV3 as quoteV3Hop, type V3PoolState } from '../src/v3-math.js';
+import { evmScoutTargets, requireConfirmed, type ScoutAddress } from '../src/scout-targets.mjs';
 
-const V3_FACTORY: Address = '0x33128a8fC17869897dcE68Ed026d694621f6FDfD';
-const QUOTER_V2: Address = '0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a';
-const AAVE_ORACLE: Address = '0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156';
-const FEES = [100, 500, 3000, 10000] as const;
+/** Every target is the Base entry in config/scout-targets.json. */
+const TARGETS = evmScoutTargets(base.id);
+const V3_FACTORY: Address = requireConfirmed(TARGETS.venues.uniswapV3Factory, 'venues.uniswapV3Factory', TARGETS.chain).address;
+const QUOTER_V2: Address = requireConfirmed(TARGETS.venues.uniswapV3QuoterV2 as ScoutAddress, 'venues.uniswapV3QuoterV2', TARGETS.chain).address;
+const AAVE_ORACLE: Address = requireConfirmed(TARGETS.lending.oracle, 'lending.oracle', TARGETS.chain).address;
+const WETH: Address = requireConfirmed(TARGETS.tokens.WETH, 'tokens.WETH', TARGETS.chain).address;
+const FEES: readonly number[] = TARGETS.uniswapV3FeeTiers.units;
 const WORKERS = 8;
 const RATE = 20;
 
@@ -55,9 +59,11 @@ const quoterAbi = parseAbi([
   'function quoteExactInput(bytes path, uint256 amountIn) returns (uint256 amountOut, uint160[] sqrtPriceX96AfterList, uint32[] initializedTicksCrossedList, uint256 gasEstimate)',
 ]);
 
+const RPC_FALLBACK = TARGETS.rpc.callHosts[0];
+if (RPC_FALLBACK === undefined) throw new Error('scout registry: Base entry has no rpc.callHosts');
 const client = createPublicClient({
   chain: base,
-  transport: http(process.env.BASE_RPC_URL || process.env.RPC_URL || 'https://base-rpc.publicnode.com', {
+  transport: http(process.env.BASE_RPC_URL || process.env.RPC_URL || RPC_FALLBACK, {
     timeout: 30_000,
     retryCount: 2,
   }),
@@ -264,7 +270,7 @@ async function scanOnce(
   const edges = await buildEdges(tokens);
   const cycles = enumerateCycles(edges, args.maxHops);
 
-  const ethPrice = tokens.get('0x4200000000000000000000000000000000000006')?.priceUsd ?? 0;
+  const ethPrice = tokens.get(WETH.toLowerCase())?.priceUsd ?? 0;
   const gasUsd = (600_000 * policy.maxPriorityFeeGwei * 1e-9) * ethPrice;
   const winnerSet = winners();
   void winnerSet;
@@ -377,7 +383,7 @@ function describe(candidate: Candidate | undefined, empty = false): string {
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
   const chainId = await call('chainId', () => client.getChainId());
-  if (chainId !== base.id) throw new Error(`refusing to scan chain ${chainId}`);
+  if (chainId !== TARGETS.chainId) throw new Error(`refusing to scan chain ${chainId} with ${TARGETS.chain} targets`);
 
   for (let pass = 1; args.maxPasses === 0 || pass <= args.maxPasses; pass += 1) {
     const { best, candidates, edges, cycles, rejectedByQuoter, implausible } = await scanOnce(args);

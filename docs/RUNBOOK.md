@@ -753,10 +753,33 @@ The docs gate requires every `package.json` script name to appear in this runboo
 `controls:sync`, `criticality:sync`, `device:report`, `discover:venues`, `docs:gen`, `env:init`, `executor`, `feed`,
 `fork:mainnet`, `guide`, `headstart:go`, `integrity:sync`, `keeper:alive`, `keeper:command`, `layout:sync`,
 `latency:hosts`, `ledger:open`, `ledger:verify`, `lint`, `make:trade`, `measure:base-venues`, `model:status`, `money:capabilities`, `policy:check`, `pools`, `pretest`,
-`reconcile`, `replay`, `repair`, `rescue:tokens`, `rpc:check`, `sanctions:refresh`, `scout:mainnet`, `deploy:gate`, `deploy:stage`, `deploy:contract`,
+`reconcile`, `replay`, `repair`, `rescue:tokens`, `rpc:check`, `sanctions:refresh`, `scout:mainnet`, `scout:base`, `scout:arbitrum`, `deploy:gate`, `deploy:stage`, `deploy:contract`,
 `secrets:import`, `set:min-profit-bps`, `set:operator`, `solomon`, `status:page`, `supabase:check`, `supabase:sync`, `terminal:pickup`, `test:audit`,
 `test:balance`, `test:contract`, `test:empty`, `test:mutation`, `test:red`, `test:relay`,
-`time:chain-paths`, `typecheck`, `universe`, `verify:chains`, `watch`, `watch:mainnet`.
+`time:chain-paths`, `typecheck`, `universe`, `verify:chains`, `watch`, `watch:mainnet`, `watch:base`, `watch:arbitrum`.
+
+## Per-chain opportunity scout targets
+
+Every opportunity scanner reads `config/scout-targets.json`, one entry per chain
+(Ethereum mainnet 1, Base 8453, Arbitrum One 42161, Solana genesis
+`5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d`). It holds the Aave V3 Pool, data
+provider and oracle, tokens, Uniswap and Balancer venues, fee tiers, RPC hosts,
+Borrow log window and API source, each with chain, block, source and California
+read time; unconfirmed places are FAILED-READ and never used. Full addresses,
+evidence and open gaps are in [docs/SCOUT-TARGETS.md](SCOUT-TARGETS.md).
+
+- `npm run scout:mainnet`, `npm run scout:base` and `npm run scout:arbitrum` are
+  the read-only Aave V3 Borrow-event and health scans for each chain; `--chain`
+  is passed by the Base and Arbitrum scripts. A Solana `--chain solana` is refused
+  because Solana has no Aave V3 Pool.
+- `npm run watch:mainnet`, `npm run watch:base` and `npm run watch:arbitrum` check
+  each chain's own fixed watchlist (`watchlist.json`, `watchlist-base.json`,
+  `watchlist-arbitrum.json`) against its own pool. Base and Arbitrum write
+  `jobs/watch-base/last.json` and `jobs/watch-arbitrum/last.json`; only the
+  mainnet watch writes the canonical `jobs/watch-mainnet/last.json`.
+- `npm run universe`, `npm run pools` and `npm run paths` stay Base-only and read
+  the Base registry entry; `npm run sol:scan` reads the Solana registry entry for
+  the SOL/USDC mints, Jupiter URL and genesis hash.
 
 ## Universal executor deploy and verify
 
