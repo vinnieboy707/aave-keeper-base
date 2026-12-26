@@ -2,7 +2,7 @@
 
 [← docs map](INDEX.md)
 
-Seven scheduled, read-only commands live beside the keeper. They write one
+Seven scheduled, read-only commands live beside the keeper. The single machine-readable schedule for these commands and the existing operational jobs is `config/ops-schedule.json`, explained in [ops-schedule.md](ops-schedule.md). These commands write one
 report each, prove the report exists and is not empty, and exit 1 when any
 check fails. Running the same command twice in one Pacific day overwrites the
 same report path, so a retry is safe. Nothing signs, sends, changes a contract

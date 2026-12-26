@@ -1,0 +1,344 @@
+{
+  "schema": "ops-schedule/1",
+  "updatedAt": "2026-12-26T09:30:00-08:00",
+  "timezone": "America/Los_Angeles",
+  "owner": "Configured by freebuff for Chenzo; host timer installation, keys and money remain Chenzo's decision",
+  "authority": "Read-only configuration. It signs nothing, sends nothing, changes no contract and reads no key. Every command below is an existing npm script or existing system command.",
+  "paths": {
+    "reportRoot": "reports",
+    "dailyReportFolder": "reports",
+    "weeklyReportFolder": "reports/weekly",
+    "quarterlyReportFolder": "reports/quarterly",
+    "yearlyReportFolder": "reports/yearly",
+    "auditLog": "logs/audit.jsonl",
+    "ledger": "state/ledger.jsonl",
+    "profitLedger": "state/profit-track.jsonl",
+    "attemptsFallback": "state/attempts.jsonl",
+    "repairState": "state/repair-state.json",
+    "repairHistory": "state/repair-history.json",
+    "autoHealReports": "state/auto-heal-reports.jsonl",
+    "cronLog": "logs/cron-ops.log",
+    "backupRoot": "$HOME/aave-keeper-backups/aave-keeper-base"
+  },
+  "naming": {
+    "dailyAudit": "reports/audit-YYYY-MM-DD.md",
+    "dailyProfitScan": "reports/profit-scan-YYYY-MM-DD.md",
+    "dailyOps": "reports/daily-ops-YYYY-MM-DD.md",
+    "dailyReconcile": "reports/reconcile-YYYY-MM-DD.md",
+    "weeklyArchiveZip": "reports/weekly/<year>-week-<NN>.zip",
+    "weeklyArchiveSummary": "reports/weekly/<year>-week-<NN>.md",
+    "weeklyDeepScan": "reports/weekly-scan-YYYY-MM-DD.md",
+    "monthlyAudit": "reports/monthly-audit-YYYY-MM.md",
+    "quarterlyAudit": "reports/quarterly/<year>-q<1-4>.md",
+    "yearlyClose": "reports/yearly/<year>-close.md",
+    "recordsExport": "logs/records-<UTC-stamp>.csv"
+  },
+  "calendar": {
+    "dayBoundary": "America/Los_Angeles midnight",
+    "week": {
+      "start": "Monday",
+      "end": "Sunday",
+      "rule": "Week 1 is the Monday-to-Sunday week that contains January 1; weeks per year 01 to 52",
+      "weekOneExample": "2027-week-01 is 2026-12-28 to 2027-01-03",
+      "weeksPerQuarter": 13,
+      "quarterWeekRanges": {
+        "Q1": "01-13",
+        "Q2": "14-26",
+        "Q3": "27-39",
+        "Q4": "40-52"
+      }
+    },
+    "quarter": {
+      "rule": "Calendar quarter by Pacific dates; audit runs on the first day of the next quarter at 02:00 PT",
+      "Q1": "January 1 to March 31",
+      "Q2": "April 1 to June 30",
+      "Q3": "July 1 to September 30",
+      "Q4": "October 1 to December 31"
+    },
+    "year": {
+      "rule": "Pacific calendar year ends December 31; close runs January 2 at 03:00 PT after the Q4 audit"
+    }
+  },
+  "retention": {
+    "auditLogAndSealedCopies": "Keep for 10 years, never edit or delete; seal old segments with audit:seal",
+    "ledger": "Keep for 10 years, append only",
+    "dailyReports": "Keep 365 days hot in reports/, then move to backup root",
+    "weeklyArchives": "Keep 10 years in reports/weekly/ and backup root",
+    "monthlyAudits": "Keep 10 years in reports/ and backup root",
+    "quarterlyAudits": "Keep 10 years in reports/quarterly/ and backup root",
+    "yearlyClose": "Keep permanently in reports/yearly/ and backup root",
+    "repairState": "Prune action history older than 90 days; prune only logs above the configured byte limit, never the audit chain",
+    "backupCopies": "Immutable after write; keep at least 10 years",
+    "source": "docs/COMPLIANCE.md says copy logs/ and state/ off-host monthly, immutable, and keep OFAC transaction records at least ten years"
+  },
+  "backup": {
+    "destinationPath": "$HOME/aave-keeper-backups/aave-keeper-base",
+    "sourcePaths": [
+      "logs/",
+      "state/",
+      "reports/",
+      "policy.json",
+      "config/ops-schedule.json"
+    ],
+    "suggestedCadence": "Monthly after monthly:audit, plus before any deploy or key rotation",
+    "immutableCopy": true,
+    "existingCommand": null,
+    "restoreDrill": "Missing: no automated restore drill exists; run and record a manual restore into a scratch folder on the host",
+    "status": "Path and retention configured; copy and restore-drill command needs new code in the next brief"
+  },
+  "jobs": [
+    {
+      "name": "records:export",
+      "command": "npm run records:export",
+      "schedule": "1 0 * * 1",
+      "scheduleReadable": "Every Monday at 00:01 America/Los_Angeles",
+      "output": "logs/records-<UTC-stamp>.csv",
+      "durableDatedReport": true,
+      "dependsOn": [
+        "logs/audit.jsonl",
+        "Base RPC read of LiquidationCall and Aave oracle at execution blocks"
+      ],
+      "onFailure": "Exit 1; write no silent empty export; caller treats failure as failed job"
+    },
+    {
+      "name": "weekly:zip",
+      "command": "npm run weekly:zip",
+      "schedule": "5 0 * * 1",
+      "scheduleReadable": "Every Monday at 00:05 America/Los_Angeles for the week that just ended",
+      "output": "reports/weekly/<year>-week-<NN>.zip and reports/weekly/<year>-week-<NN>.md",
+      "durableDatedReport": true,
+      "dependsOn": [
+        "7 audit reports, 7 profit-scan reports and 7 reconcile reports for the Monday-to-Sunday week",
+        "records export built from logs/audit.jsonl inside weekly:zip as records-export.csv",
+        "one-page summary.md built inside weekly:zip"
+      ],
+      "onFailure": "Exit 1; name every missing date and kind in the markdown; write no zip and remove any stale zip for that week"
+    },
+    {
+      "name": "weekly:scan",
+      "command": "npm run weekly:scan",
+      "schedule": "0 1 * * 1",
+      "scheduleReadable": "Every Monday at 01:00 America/Los_Angeles",
+      "output": "reports/weekly-scan-YYYY-MM-DD.md",
+      "durableDatedReport": true,
+      "dependsOn": [
+        "completed week's 21 daily reports",
+        "profit ledger or attempts ledger",
+        "live Ethereum, Base and Arbitrum pool and oracle reads"
+      ],
+      "onFailure": "Exit 1; report names missing daily reports and any failed read; failed values are never written as zero"
+    },
+    {
+      "name": "monthly:audit",
+      "command": "npm run monthly:audit",
+      "schedule": "0 2 1 * *",
+      "scheduleReadable": "Day 1 of every month at 02:00 America/Los_Angeles for the month that just ended",
+      "output": "reports/monthly-audit-YYYY-MM.md",
+      "durableDatedReport": true,
+      "dependsOn": [
+        "all daily audit, profit-scan, reconcile and daily-ops reports for every day of the month",
+        "weekly zip and markdown for every week ending in the month",
+        "daily audit checks: policy, chain configs, audit log, ledger and live contract reads"
+      ],
+      "onFailure": "Exit 1; report lists every missing date, missing weekly archive and failed check"
+    },
+    {
+      "name": "daily:audit",
+      "command": "npm run daily:audit",
+      "schedule": "0 0 * * *",
+      "scheduleReadable": "Every day at 00:00 America/Los_Angeles",
+      "output": "reports/audit-YYYY-MM-DD.md",
+      "durableDatedReport": true,
+      "dependsOn": [
+        "policy.json",
+        "config/chains/*.json",
+        "logs/audit.jsonl when present",
+        "state/ledger.jsonl when present",
+        "live Ethereum, Base and Arbitrum chain reads and mainnet contract reads"
+      ],
+      "onFailure": "Exit 1; still writes a FAIL report with the failed check named"
+    },
+    {
+      "name": "daily:profit-scan",
+      "command": "npm run daily:profit-scan",
+      "schedule": "0 3 * * *",
+      "scheduleReadable": "Every day at 03:00 America/Los_Angeles",
+      "output": "reports/profit-scan-YYYY-MM-DD.md",
+      "durableDatedReport": true,
+      "dependsOn": [
+        "state/profit-track.jsonl or state/attempts.jsonl when present",
+        "logs/audit.jsonl when present",
+        "live mainnet contract and wallet balance reads"
+      ],
+      "onFailure": "Exit 1; still writes a FAIL report; malformed ledger lines fail loudly"
+    },
+    {
+      "name": "daily:ops",
+      "command": "npm run daily:ops",
+      "schedule": "0 4 * * *",
+      "scheduleReadable": "Every day at 04:00 America/Los_Angeles",
+      "output": "reports/daily-ops-YYYY-MM-DD.md",
+      "durableDatedReport": true,
+      "dependsOn": [
+        "live chain head and gas reads for Ethereum, Base and Arbitrum",
+        "mainnet contract reads",
+        "logs/audit.jsonl and state/ledger.jsonl when present"
+      ],
+      "onFailure": "Exit 1; still writes a FAIL report with the failed read named"
+    },
+    {
+      "name": "daily:reconcile",
+      "command": "npm run daily:reconcile",
+      "schedule": "0 6 * * *",
+      "scheduleReadable": "Every day at 06:00 America/Los_Angeles",
+      "output": "reports/reconcile-YYYY-MM-DD.md",
+      "durableDatedReport": true,
+      "dependsOn": [
+        "state/ledger.jsonl opened by ledger:open",
+        "contract owner and operator reads on Ethereum and Base",
+        "wallet ETH and reserve token reads before comparison"
+      ],
+      "onFailure": "Exit 1 when the ledger is broken or any currency is outside tolerance; missing books are named, never zero"
+    },
+    {
+      "name": "job:accountability",
+      "command": "npm run job:accountability",
+      "schedule": "every 15 minutes after a 5 minute boot delay",
+      "scheduleReadable": "Existing systemd timer aave-keeper-jobs.timer; every 15 minutes",
+      "output": "Supabase public.known_issues and public.vp_reports rows",
+      "durableDatedReport": false,
+      "dependsOn": [
+        "SUPABASE_URL and SUPABASE_SERVICE_KEY"
+      ],
+      "onFailure": "Exit 1 with FAILED when a secret or read is missing"
+    },
+    {
+      "name": "job:profit-report",
+      "command": "npm run job:profit-report",
+      "schedule": "every 15 minutes after job:accountability",
+      "scheduleReadable": "Existing systemd timer aave-keeper-jobs.timer; every 15 minutes",
+      "output": "Supabase public.vp_reports row every 100 sent trades",
+      "durableDatedReport": false,
+      "dependsOn": [
+        "SUPABASE_URL and SUPABASE_SERVICE_KEY",
+        "public.money_ledger rows"
+      ],
+      "onFailure": "Exit 1 with FAILED when a secret or read is missing"
+    },
+    {
+      "name": "crossing:watch",
+      "command": "npm run crossing:watch -- --append-history",
+      "schedule": "0 * * * *",
+      "scheduleReadable": "Existing systemd timer aave-keeper-crossing-watch.timer; hourly",
+      "output": "data/discovery/crossing-history-2026-12-22.json, state/reliquidation/crossing-watch.json and the crossing markdown report",
+      "durableDatedReport": false,
+      "dependsOn": [
+        "focus rows and archive RPC reads"
+      ],
+      "onFailure": "Exit 1 with crossing watch FAILED or hourly append FAILED"
+    },
+    {
+      "name": "review:idle",
+      "command": "npm run review:idle -- --once",
+      "schedule": "every 5 minutes after a 2 minute boot delay",
+      "scheduleReadable": "Existing systemd timer keeper-review.timer; every 5 minutes",
+      "output": "stdout and host log only, normally logs/review.log or journald",
+      "durableDatedReport": false,
+      "dependsOn": [
+        "existing gates and logs/audit.jsonl"
+      ],
+      "onFailure": "Exit non-zero when any read-only check fails; a failing pass does not stop the next pass"
+    },
+    {
+      "name": "repair",
+      "command": "npm run repair -- --execute",
+      "schedule": "*/10 * * * *",
+      "scheduleReadable": "Every 10 minutes when a host timer is installed; existing command has no installed timer",
+      "output": "state/repair-state.json, state/repair-history.json, state/auto-heal-reports.jsonl, logs and alerts",
+      "durableDatedReport": false,
+      "dependsOn": [
+        "state/keeper-heartbeat.json",
+        "KEEPER_UNIT or PM2_APP_NAME for restart_keeper",
+        "configured alert channel"
+      ],
+      "onFailure": "Refuses unsafe actions loudly; past-auto-heal writes a named report and alert; no trade, send or contract change"
+    }
+  ],
+  "plannedJobs": [
+    {
+      "name": "quarterly:audit",
+      "status": "missing command; build in next brief",
+      "schedule": "0 2 1 1,4,7,10 *",
+      "scheduleReadable": "First day of January, April, July and October at 02:00 America/Los_Angeles",
+      "output": "reports/quarterly/<year>-q<1-4>.md",
+      "dependsOn": [
+        "13 weekly zip archives and summaries",
+        "3 monthly audits",
+        "ledger and reconciliation trend",
+        "key and access review",
+        "backup and restore drill record",
+        "incident and change-log review"
+      ]
+    },
+    {
+      "name": "yearly:close",
+      "status": "missing command; build in next brief",
+      "schedule": "0 3 2 1 *",
+      "scheduleReadable": "January 2 at 03:00 America/Los_Angeles",
+      "output": "reports/yearly/<year>-close.md",
+      "dependsOn": [
+        "4 quarterly audits",
+        "52 weekly archives",
+        "annual profit and loss from ledger and records",
+        "annual key, access, backup, restore and vendor review"
+      ]
+    },
+    {
+      "name": "weekly-deep-scan sections",
+      "status": "existing command covers basic market and report coverage; deep sections need next brief",
+      "schedule": "0 1 * * 1",
+      "output": "reports/weekly-scan-YYYY-MM-DD.md",
+      "dependsOn": [
+        "existing weekly:scan output",
+        "weekly profit and loss summary",
+        "weekly self-heal and incident summary",
+        "backup verification result"
+      ]
+    },
+    {
+      "name": "backup:ops",
+      "status": "missing command; path and retention configured in this file",
+      "schedule": "30 2 1 * *",
+      "output": "$HOME/aave-keeper-backups/aave-keeper-base",
+      "dependsOn": [
+        "logs/",
+        "state/",
+        "reports/",
+        "policy.json",
+        "config/ops-schedule.json"
+      ]
+    },
+    {
+      "name": "self-heal:report",
+      "status": "missing durable dated report command; existing repair writes state only",
+      "schedule": "on every repair pass and on past-auto-heal escalation",
+      "output": "reports/self-heal-YYYY-MM-DD.md",
+      "dependsOn": [
+        "state/repair-state.json",
+        "state/repair-history.json",
+        "state/auto-heal-reports.jsonl",
+        "logs/audit.jsonl"
+      ]
+    },
+    {
+      "name": "check:schedule",
+      "status": "missing validator command; next brief adds one",
+      "schedule": "on every change to config/ops-schedule.json",
+      "output": "no report file; exit 1 on unknown script, missing path, bad cron or bad naming",
+      "dependsOn": [
+        "package.json",
+        "config/ops-schedule.json"
+      ]
+    }
+  ]
+}

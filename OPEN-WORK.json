@@ -4035,6 +4035,23 @@
       "proof": "docs fix complete"
     },
     {
+      "id": "m365-reporting-schedule-research-and-single-sche",
+      "title": "m365 reporting schedule research and single schedule file",
+      "state": "done",
+      "opened": "2026-12-26T17:27:35Z",
+      "next": "Next brief in build order: schedule validator, quarterly audit, yearly close, weekly deep scan sections, backup copy and restore drill, self-heal durable report; Chenzo opens ledger and installs host timers and cloud wakes.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-26T17:29:44Z",
+          "note": "freebuff: Researched and inventoried all 74 filtered npm scripts with reads, writes, exits and dated reports; cited DeFi operations and SOC 2, ISO 27001 and NIST CSF 2.0 sources with URLs and dates; wrote docs/research/ops-schedule-research-2026-12-26.md and docs/ops-schedule.md with full report section lists, build order and gap map; added config/ops-schedule.json with 13 real jobs and 6 planned items; updated INDEX, DAILY-OPS, SCHEDULING, NAMES, CHANGELOG and vocabulary canon."
+        }
+      ],
+      "closed": "2026-12-26T17:29:44Z",
+      "proof": "Gates with exit codes: check:docs 0, check:doc-scripts 0, check:index 0, check:layout 0, check:criticality 0, check:workflows 0, check:commands 0, check:vocabulary 0, check:site 0, check:stats 0, check:strict 0, check:complete 0, check:known-errors 0, check:runbook-lock 0, typecheck 0, schedule JSON/script validation 0. check:spec 1 from pre-existing three unknown addresses in docs/UNIVERSAL-DEPLOY-PLAN.md:125."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

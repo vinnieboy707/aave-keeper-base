@@ -1,6 +1,6 @@
 # Scheduling: accountability pass, profit report and hourly crossing watch
 
-Read date: 2026-12-21 PT for the jobs; 2026-12-22 PT for the crossing watch. Code: `scripts/jobs.ts` and `scripts/crossing-watch.ts`. Units: `deploy/systemd/aave-keeper-jobs.service`, `aave-keeper-jobs.timer`, `deploy/systemd/aave-keeper-crossing-watch.service` and `aave-keeper-crossing-watch.timer`.
+Read date: 2026-12-21 PT for the jobs; 2026-12-22 PT for the crossing watch. Code: `scripts/jobs.ts` and `scripts/crossing-watch.ts`. Units: `deploy/systemd/aave-keeper-jobs.service`, `aave-keeper-jobs.timer`, `deploy/systemd/aave-keeper-crossing-watch.service` and `aave-keeper-crossing-watch.timer`. The single schedule across reporting, audit, scan and self-healing jobs is `config/ops-schedule.json`, explained in [ops-schedule.md](ops-schedule.md); this page keeps the host unit details.
 
 | Job | Command | Schedule | What it does | Failed read |
 | --- | --- | --- | --- | --- |

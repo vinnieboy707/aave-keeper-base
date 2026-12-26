@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-26 - Operations reporting schedule and research record (m365, spec version 39)
+
+spec-version: 39
+spec-sha256: 897e35b862e18af58340c61fc93a034a930df56300855de19a74141a4197debc
+
+- **What changed.** Added `config/ops-schedule.json` as the one machine-readable schedule for reporting, audit, scan and self-healing jobs. It wires only existing npm scripts with times, report paths, Monday-to-Sunday week naming, 13-week quarters, retention and backup path; missing commands are listed under `plannedJobs`. Added `docs/ops-schedule.md` and `docs/research/ops-schedule-research-2026-12-26.md` with the full 74-script inventory, external DeFi and standards sources with URLs and dates, report section lists in build order, gap map and Chenzo decision list. No code, contract, key or money action was added.
+- **Checks and limits.** Existing gates are run on the tree and their exit codes are recorded in the m365 handoff. Remaining items need Chenzo or the next brief: schedule validator, quarterly audit, yearly close, weekly deep scan sections, backup copy and restore drill, durable self-heal report, opened ledger, host timer installation and live cloud wake confirmation.
+
 ## 2026-12-26 - Daily, weekly and monthly operations commands (m363, spec version 39)
 
 spec-version: 39
