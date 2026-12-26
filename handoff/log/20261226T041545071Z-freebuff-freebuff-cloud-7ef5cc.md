@@ -1,0 +1,8 @@
+## 2026-12-26T04:15:45Z · agent: freebuff · device: freebuff-cloud · item: m360-mainnet-aave-v3-dive-board-and-per-minute-g · branch: freebuff/cd9fd79c715c9f699b43b82a
+
+- did: Built the read-only mainnet Aave V3 dive board (src/dive-board.mjs, scripts/dive-board.mjs) for all 97 watchlist accounts with exact decimals, effective eMode-bitmap liquidation thresholds, trigger price, Uniswap V3 mid and Aave oracle feed gap, FAILED read handling and exit 1, plus the per-minute gap watcher (scripts/watch-dive.mjs) writing gap_closed and dive_start marks only to state/dive-board/marks.jsonl and stdout, offline gate scripts/dive-board-check.mjs, 21 tests, docs, red/green proofs rows 336-341/KE-336-341, and lint/verify wiring.
+- next: Chenzo-gated only: choose and key a phone/cron step to forward marks; choose another market source for collaterals with no WETH/USDC/USDT Uniswap V3 pool (syrupUSDT NO_POOL)
+- docs: docs/research/liquidation-lifecycle-2026-12-25.md section 7, docs/RUNBOOK.md, docs/CHANGELOG.md, docs/TEST-RED-PROOFS.md, docs/KNOWN-ERRORS.md, docs/INDEX.md, docs/STRICT.md, docs/canon/vocabulary-2026-12-23.md
+- verify: full suite: 2882 tests, 2881 pass, 1 pre-existing fail (tests/m342-banking-ui.test.ts:198 missing state/watch-near/last.json) → rc 1; focused 156 pass → rc 0; lint, check:dive, check:docs, check:vocabulary, check:layout, check:criticality, check:stats, check:known-errors, integrity → rc 0
+- done: Live board at block 26711857: 97 accounts, 84 debt, 13 zero-debt, 120 collateral rows, market OK 118, NO_POOL 2, failed 0; watcher --once wrote 9 gap_closed marks, 0 failed reads; six red-proof mutations all exit 1 then restore to exit 0.
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none

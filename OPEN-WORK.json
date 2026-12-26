@@ -3888,6 +3888,23 @@
       "proof": "Integrity map matches the committed code; the only full-suite failures from the first run were the two stale-map checks."
     },
     {
+      "id": "m360-mainnet-aave-v3-dive-board-and-per-minute-g",
+      "title": "m360: mainnet Aave V3 dive board and per-minute gap watcher",
+      "state": "done",
+      "opened": "2026-12-26T03:51:27Z",
+      "next": "Chenzo-gated only: choose and key a phone/cron step to forward marks; choose another market source for collaterals with no WETH/USDC/USDT Uniswap V3 pool (syrupUSDT NO_POOL)",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-26T04:15:45Z",
+          "note": "freebuff: Built the read-only mainnet Aave V3 dive board (src/dive-board.mjs, scripts/dive-board.mjs) for all 97 watchlist accounts with exact decimals, effective eMode-bitmap liquidation thresholds, trigger price, Uniswap V3 mid and Aave oracle feed gap, FAILED read handling and exit 1, plus the per-minute gap watcher (scripts/watch-dive.mjs) writing gap_closed and dive_start marks only to state/dive-board/marks.jsonl and stdout, offline gate scripts/dive-board-check.mjs, 21 tests, docs, red/green proofs rows 336-341/KE-336-341, and lint/verify wiring."
+        }
+      ],
+      "closed": "2026-12-26T04:15:45Z",
+      "proof": "Live board at block 26711857: 97 accounts, 84 debt, 13 zero-debt, 120 collateral rows, market OK 118, NO_POOL 2, failed 0; watcher --once wrote 9 gap_closed marks, 0 failed reads; six red-proof mutations all exit 1 then restore to exit 0."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

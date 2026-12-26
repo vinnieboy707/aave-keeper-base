@@ -53,7 +53,7 @@ Anything else is a violation and fails `npm run verify`.
 | A fatal error halts | `requireHaltOnFatal: true` | A crash loop that restarts into a half-known state |
 | A fatal error alerts | `requireAlertOnFatal: true` | A crash only visible to whoever reads the logs |
 | The alert cannot hold the process open | `alertTimeoutMs: 5000` | A dead network keeping a crashed keeper alive |
-| Reviewed degradations are counted | `reviewedDegradations: 97` | A `// strict: <reason>` marker that does not sit on a counted degradation fails, and the count must equal the markers found |
+| Reviewed degradations are counted | `reviewedDegradations: 99` | A `// strict: <reason>` marker that does not sit on a counted degradation fails, and the count must equal the markers found |
 
 Every field is read from `strictness.json` by `scripts/strict-check.mjs`, and the
 checker compares it with the tree. The numbers are not documentation: change one

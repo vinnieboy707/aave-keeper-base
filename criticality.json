@@ -439,10 +439,10 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m356 adds 21 tests in 4 new files (death-loop 8, past-auto-heal 5, keeper-supervisor-death-loop 3, lender-chain-matrix 5) and 1 safe-list entry in tests/script-failure-gate.test.ts; m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m356 adds 21 tests in 4 new files (death-loop 8, past-auto-heal 5, keeper-supervisor-death-loop 3, lender-chain-matrix 5) and 1 safe-list entry in tests/script-failure-gate.test.ts; m358 adds 21 tests in tests/dive-board.test.ts and 1 safe-list entry in tests/script-failure-gate.test.ts: 2,882 tests in 258 files; m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json.",
       "declares": {
-        "unit_tests": 2860,
-        "unit_files": 257
+        "unit_tests": 2882,
+        "unit_files": 258
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -5256,7 +5256,7 @@
       "path": "tests/script-failure-gate.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "No silent failures in scripts/: proves the runner helper fails a fixture script that prints FAILED and exits 0, runs every safe read-only or dry-run script and asserts exit 0 with no failure line, lists every skipped script with its reason and checks the list covers scripts/, and pins the non-zero exit for failure lines in the three read-only scanners fixed by m301.",
+      "role": "No silent failures in scripts/: proves the runner helper fails a fixture script that prints FAILED and exits 0, runs every safe read-only or dry-run script and asserts exit 0 with no failure line, lists every skipped script with its reason and checks the list covers scripts/, and pins the non-zero exit for failure lines in the three read-only scanners fixed by m301; m358 adds dive-board-check.mjs to the safe list and dive-board.mjs and watch-dive.mjs to the skip list with reasons.",
       "pins": [
         "scripts/arbitrage-scan.ts",
         "scripts/liquidation-scout.mjs",
@@ -6247,6 +6247,57 @@
       "kind": "data",
       "role": "Complete read-only health sweep and LiquidationCall history manifest at pinned head block 26,706,312: every health chunk (address range, block, host, UTC and PST read time, counts, digest), every liquidation chunk, coverage, host counts, and every below-1.00 account with full-precision health, debt USD, block, PST read time and last LiquidationCall evidence.",
       "gaps": "Point-in-time read at block 26,706,312; no prediction of future health and no liquidation history outside Pool 0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2."
+    },
+    {
+      "path": "src/dive-board.mjs",
+      "tier": 2,
+      "kind": "module",
+      "role": "Pure bigint rules for the mainnet dive board and gap watcher: exact trigger price at health 1.00 per collateral, effective eMode liquidation threshold via the collateral bitmap, Uniswap V3 market mid in quote USD, signed gaps to trigger and feed, zero-debt listing, FAILED read handling, NO_POOL row retention, nearest-gap sort and watcher marks (first_fall, gap_step, gap_closed). No network, no key, no send.",
+      "gaps": "All figures are point-in-time reads from the snapshot passed in; a market mid is one Uniswap V3 pool slot0 read at one block, not an execution quote."
+    },
+    {
+      "path": "scripts/dive-board.mjs",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only mainnet dive board CLI (npm run dive:board): reads the whole watchlist at one pinned head block from two RPC hosts with Multicall3 and pacing, writes jobs/dive-board/latest.json and jobs/dive-board/latest.md with every account (with debt, zero-debt, failed), exact raw numbers, sources, block and PT read time; a failed read prints FAILED, retries on the other host and exits 1 without overwriting the last clean output; backs off and switches host on the first limit error.",
+      "gaps": "Needs mainnet RPC reads; a snapshot at one block, not a live stream; a failed read exits 1 and leaves the previous clean file in place."
+    },
+    {
+      "path": "scripts/watch-dive.mjs",
+      "tier": 3,
+      "kind": "script",
+      "role": "Per-minute dive watcher CLI (npm run watch:dive): runs scripts/dive-board.mjs each interval, compares the board with state/dive-board/watch-state.json, appends first_fall, gap_step and gap_closed marks to state/dive-board/marks.jsonl and stdout only; no webhook or phone push; three identical board failures in a row stop with a DEATH LOOP message and exit 2; malformed state exits 1 without overwrite.",
+      "gaps": "Needs mainnet RPC reads; marks stay local until Chenzo adds a phone or cron step to forward them; a mark is not an alert and no send is made here."
+    },
+    {
+      "path": "scripts/dive-board-check.mjs",
+      "tier": 3,
+      "kind": "guard",
+      "role": "Offline dive board gate (npm run check:dive, in lint and verify): proves trigger and bps math, 6/18-decimal handling, market price ordering and decimal mismatch, eMode bitmap thresholds, coverage of debt, zero-debt, failed and no-pool rows, failed oracle staying FAILED/null, watcher marks at the step, real watchlist parse and package/doc wiring. No key, no network, no write.",
+      "gaps": "Checks fixtures and wiring only; live chain reads are checked by the focused suite and the read-only board run."
+    },
+    {
+      "path": "tests/dive-board.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Twenty-one dive board unit tests: exact bigint trigger price and bps, 6/18 decimals, multi-collateral offset, eMode collateral bitmap threshold and health reproduction, token0/token1 market price and decimal mismatch, exact gaps, pool selection, zero-debt listing with a reason, failed account/oracle/market reads staying FAILED and null, no-pool row kept, below-1.00 gap closed, sorting and table coverage, watchlist parse, watcher marks at step and resets, state schema rejection.",
+      "pins": [
+        "src/dive-board.mjs"
+      ]
+    },
+    {
+      "path": "jobs/dive-board/latest.json",
+      "tier": 4,
+      "kind": "data",
+      "role": "Latest clean mainnet dive board output written by scripts/dive-board.mjs: block, PT read time, hosts, counts, formula notes, every watchlist account (with debt, zero-debt, failed) with per-collateral raw amounts, decimals, effective threshold, trigger price and exact fraction, market mid, oracle price, gaps, sources and statuses.",
+      "gaps": "A photograph of one block rewritten by the next clean board run; a failed run does not overwrite it."
+    },
+    {
+      "path": "jobs/dive-board/latest.md",
+      "tier": 4,
+      "kind": "data",
+      "role": "Human table generated from the same clean dive board run: nearest collateral per debt account with trigger, market, feed and gaps, plus zero-debt reasons and any failed account reads.",
+      "gaps": "A photograph of one block rewritten by the next clean board run; full per-collateral detail is in latest.json."
     }
   ]
 }
