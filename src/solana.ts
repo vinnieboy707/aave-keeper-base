@@ -656,6 +656,7 @@ export async function scanSolanaQuote(input: SolanaScanInput): Promise<SolanaSca
 export function describeSolanaLiquidationRefusal(code: string): string {
   switch (code) {
     case 'venue_program_address': return 'venue program address needs Chenzo confirmation';
+    case 'venue_program_address_unconfirmed': return 'venue program address has no confirming official source and executable Solana RPC read';
     case 'venue_account_layout': return 'venue account layout is unverified';
     case 'flash_loan_not_cpi_callable': return 'flash loan is not CPI-callable; needs a funding decision';
     case 'liquidator_program_id': return 'liquidator program address and deploy wallet are missing';

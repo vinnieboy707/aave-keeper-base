@@ -15,11 +15,42 @@
       "permissionless": true,
       "flashLoanCpi": "NOT PROVEN",
       "instruction": "liquidate-obligation-and-redeem-reserve-collateral",
-      "programId": null,
-      "programIdStatus": "NEEDS_CHENZO_CONFIRMED_VENUE_PROGRAM_ADDRESS",
+      "programId": "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD",
+      "programIdStatus": "CONFIRMED_OFFICIAL_DOCS_GITHUB_AND_SOLANA_RPC",
       "accountLayoutStatus": "UNVERIFIED_S02_HTTP_410",
-      "source": "https://docs.kamino.com/build/developers/borrow/liquidations/liquidation-engine (read 2026-12-24 05:06:56 PST); https://docs.kamino.com/curators/markets/liquidations (read 2026-12-24 05:06:57 PST); instruction reference S02 failed HTTP 410",
-      "readAtLosAngeles": "2026-12-24 05:06:56 PST"
+      "source": "https://docs.kamino.com/build/resources/program-addresses (program address read 2026-12-25 21:01 PST); https://docs.kamino.com/build/developers/borrow/liquidations/liquidation-engine (read 2026-12-24 05:06:56 PST); https://docs.kamino.com/curators/markets/liquidations (read 2026-12-24 05:06:57 PST); instruction reference S02 failed HTTP 410 (account layout still unverified)",
+      "readAtLosAngeles": "2026-12-25 21:01 PST",
+      "programIdEvidence": {
+        "address": "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD",
+        "status": "CONFIRMED",
+        "confirmations": [
+          {
+            "method": "official-docs",
+            "sourceUrl": "https://docs.kamino.com/build/resources/program-addresses",
+            "quote": "| Mainnet | `KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD` |",
+            "readAtPt": "2026-12-25 21:01 PST"
+          },
+          {
+            "method": "official-github",
+            "sourceUrl": "https://raw.githubusercontent.com/Kamino-Finance/klend/master/programs/klend/src/lib.rs",
+            "quote": "declare_id!(\"KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD\");",
+            "readAtPt": "2026-12-25 21:01 PST"
+          },
+          {
+            "method": "solana-rpc",
+            "host": "api.mainnet-beta.solana.com",
+            "rpcMethod": "getAccountInfo",
+            "address": "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD",
+            "slot": 486072727,
+            "executable": true,
+            "owner": "BPFLoaderUpgradeab1e11111111111111111111111",
+            "lamports": 33141440,
+            "space": 36,
+            "data": "AgAAAIRMohNu7QFIhSZnG4DdIQLFGAqjMqCcvme5zoE+LQAr",
+            "readAtPt": "2026-12-25 21:00:51 PST"
+          }
+        ]
+      }
     },
     {
       "id": "marginfi",
@@ -54,7 +85,7 @@
     "programId": null,
     "status": "INTERFACE_SKELETON_NOT_COMPILED",
     "needs": [
-      "NEEDS_CHENZO: confirmed Kamino/marginfi/Save program addresses and Kamino account layout (S02 failed HTTP 410)",
+      "NEEDS_CHENZO: confirmed marginfi and Save venue program addresses and Kamino account layout (S02 failed HTTP 410)",
       "NEEDS_CHENZO: funded Solana deploy wallet and program keypair",
       "NEEDS_CHENZO: decision on funding source (marginfi flash loans are not CPI-callable)",
       "BUILD: Rust/Solana/Anchor toolchain is absent in the current sandbox; compile and test on a build image"
@@ -91,6 +122,21 @@
       "url": "https://docs.save.finance/developers/flash-loans",
       "readAtLosAngeles": "2026-12-24 05:06:59 PST",
       "claim": "Save docs warn that flash loans should not be used for liquidations."
+    },
+    {
+      "url": "https://docs.kamino.com/build/resources/program-addresses",
+      "readAtLosAngeles": "2026-12-25 21:01 PST",
+      "claim": "Official Kamino program address table: Klend Mainnet is KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Kamino-Finance/klend/master/programs/klend/src/lib.rs",
+      "readAtLosAngeles": "2026-12-25 21:01 PST",
+      "claim": "Official Kamino klend program source declares declare_id!(\"KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD\") for the non-staging build."
+    },
+    {
+      "url": "https://api.mainnet-beta.solana.com",
+      "readAtLosAngeles": "2026-12-25 21:00:51 PST",
+      "claim": "Solana mainnet getAccountInfo for KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD at slot 486072727 returned executable=true, owner BPFLoaderUpgradeab1e11111111111111111111111, lamports 33141440, space 36."
     }
   ]
 }

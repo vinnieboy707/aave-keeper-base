@@ -1,15 +1,19 @@
 {
   "schema": "lender-chain-coverage-matrix/1",
-  "task": "m356",
+  "task": "m359",
   "builtAtPt": "2026-12-25",
-  "purpose": "One row per flash provider id and per referenced chain. Each row quotes the lender or chain requirement with its source URL and California read time, names the code and policy that meet it, and gives a verdict from PASS, FAIL, FAILED-READ or NOT-APPLICABLE. The drift check scripts/matrix-check.mjs fails the build when a provider, an enabled chain id, a code anchor, a test or the generated table disagrees with the code.",
+  "purpose": "One row per flash provider id and per referenced chain. Each row quotes the lender or chain requirement with its source URL and California read time, names the code and policy that meet it, and gives a verdict from PASS, FAIL, FAILED-READ or NOT-APPLICABLE. Fee rows carry per-chain feeReads with the cited vendor line, chain read or call, host, block and read time. The drift check scripts/matrix-check.mjs fails the build when a provider, an enabled chain id, a code anchor, a test, a fee source or read time, a guessed failed fee, an unconfirmed address or the generated table disagrees with the code.",
   "rows": [
     {
       "id": "P01",
       "kind": "provider",
       "name": "Aave V3 Pool (flashLoanSimple)",
       "providerId": 1,
-      "chains": ["ethereum", "base", "arbitrum"],
+      "chains": [
+        "ethereum",
+        "base",
+        "arbitrum"
+      ],
       "requirement": "Approve the Pool for amount + premium before the callback returns and return true from executeOperation(asset, amount, premium, initiator, params); the premium is read from the Pool, never a constant.",
       "quote": null,
       "url": "https://aave.com/docs/aave-v3/guides/flash-loans",
@@ -26,7 +30,11 @@
       "kind": "provider",
       "name": "Balancer V2 Vault",
       "providerId": 2,
-      "chains": ["ethereum", "base", "arbitrum"],
+      "chains": [
+        "ethereum",
+        "base",
+        "arbitrum"
+      ],
       "requirement": "The Vault calls receiveFlashLoan(tokens, amounts, feeAmounts, userData) and the borrower must return amounts + feeAmounts by transfer before the callback ends, because the Vault checks its own balance.",
       "quote": "Currently there are 0 fees for flash loans.",
       "url": "https://docs-v2.balancer.fi/reference/contracts/flash-loans.html",
@@ -43,24 +51,67 @@
       "kind": "provider",
       "name": "Morpho Blue",
       "providerId": 3,
-      "chains": ["ethereum", "base"],
+      "chains": [
+        "ethereum",
+        "base"
+      ],
       "requirement": "The borrower must approve Morpho to pull back the borrowed amount; Morpho pulls the assets after onMorphoFlashLoan(assets, data) and a failed repayment reverts the whole transaction.",
       "quote": "must approve Morpho to pull back the borrowed amount",
       "url": "https://docs.morpho.org/learn/concepts/flashloans/",
       "readAtPt": "2026-12-24 05:06:44 PST",
       "codeRef": "contracts/FlashLiquidator.sol — onMorphoFlashLoan",
       "policyRef": "policy.json maxFlashFeeBps=10; config/chains/ethereum.json configureUniversal.providers; config/chains/base.json configureUniversal.providers",
-      "feeValue": "NOT STATED by vendor (L03-2, read 2026-12-24 05:06:44 PST). Live fee read not made in m355; UNKNOWN, not zero. Contract repays exactly assets and approves exactly that, then revokes.",
+      "feeValue": "0 bps: Morpho docs state \"`flashFee` is zero.\" (https://docs.morpho.org/developers/contracts/blue, read 2026-12-25 21:01 PST). Morpho Blue code is present at 0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb on Ethereum (15,623 B, block 26,712,302) and Base (15,623 B, block 75,354,381), read 2026-12-25 21:00:51 PST. Contract repays exactly assets and approves exactly that, then revokes.",
       "status": "PASS",
       "testRef": "contracts/test/RouteExecutorProviders.t.sol :: testMorphoIsRepaidByAnAllowanceThatIsRevoked",
-      "note": "m355 gap lender. If Morpho ever charges a fee, the callback under-repays and Morpho reverts the transaction; no funds are at risk."
+      "note": "m355 gap lender. If Morpho ever charges a fee, the callback under-repays and Morpho reverts the transaction; no funds are at risk.",
+      "feeReads": [
+        {
+          "chain": "ethereum",
+          "status": "OK",
+          "method": "doc-quote+eth_getCode",
+          "valueBps": 0,
+          "value": "0 bps (flashFee is zero)",
+          "sourceUrl": "https://docs.morpho.org/developers/contracts/blue",
+          "quote": "`flashFee` is zero.",
+          "readAtPt": "2026-12-25 21:01 PST",
+          "chainRead": {
+            "host": "ethereum-rpc.publicnode.com",
+            "block": 26712302,
+            "address": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
+            "codeBytes": 15623,
+            "readAtPt": "2026-12-25 21:00:51 PST"
+          }
+        },
+        {
+          "chain": "base",
+          "status": "OK",
+          "method": "doc-quote+eth_getCode",
+          "valueBps": 0,
+          "value": "0 bps (flashFee is zero)",
+          "sourceUrl": "https://docs.morpho.org/developers/contracts/blue",
+          "quote": "`flashFee` is zero.",
+          "readAtPt": "2026-12-25 21:01 PST",
+          "chainRead": {
+            "host": "base-rpc.publicnode.com",
+            "block": 75354381,
+            "address": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
+            "codeBytes": 15623,
+            "readAtPt": "2026-12-25 21:00:51 PST"
+          }
+        }
+      ]
     },
     {
       "id": "P04",
       "kind": "provider",
       "name": "Uniswap V3 pool",
       "providerId": 4,
-      "chains": ["ethereum", "base", "arbitrum"],
+      "chains": [
+        "ethereum",
+        "base",
+        "arbitrum"
+      ],
       "requirement": "The pool calls uniswapV3FlashCallback(fee0, fee1, data) with the fee owed on each borrowed token; the borrower must repay the pool before the callback returns.",
       "quote": null,
       "url": "https://developers.uniswap.org/docs/protocols/v3/guides/flash-swaps/getting-started",
@@ -77,7 +128,10 @@
       "kind": "provider",
       "name": "Compound V3 Comet",
       "providerId": 5,
-      "chains": ["ethereum", "base"],
+      "chains": [
+        "ethereum",
+        "base"
+      ],
       "requirement": "Deployed Compound III Comet exposes no flashLoan, flashFee or maxFlashLoan; no flash-loan repayment rule exists for this family.",
       "quote": "no flashLoan entry point in its docs or in the deployed Comet code",
       "url": "https://docs.compound.xyz/",
@@ -94,24 +148,74 @@
       "kind": "provider",
       "name": "Euler V2 EVault",
       "providerId": 6,
-      "chains": ["ethereum", "base"],
+      "chains": [
+        "ethereum",
+        "base"
+      ],
       "requirement": "The vault calls onFlashLoan(bytes) and requires the vault's asset balance to be restored before the callback completes, so repayment is a transfer; a configured hook can add policy or a fee.",
       "quote": "requires the vault's asset balance to be restored before the callback completes",
       "url": "https://docs.euler.finance/build/evk/interacting-with-vaults/",
       "readAtPt": "2026-12-24 05:06:46 PST",
       "codeRef": "contracts/FlashLiquidator.sol — onFlashLoan",
       "policyRef": "policy.json maxFlashFeeBps=10; config/chains/ethereum.json configureUniversal.providers; config/chains/base.json configureUniversal.providers",
-      "feeValue": "NOT STATED by vendor (L05-2); a hook can impose additional policy or fees. Live hook fee read not made in m355; UNKNOWN, not zero. Contract repays exactly amount by transfer.",
+      "feeValue": "0 bps built-in; hook-dependent: Euler whitepaper says \"Normally the `flashLoan` function takes no fee. However, a hook can enforce a certain percentage of the flash loan is paid as a fee prior to allowing the loan to proceed.\" (https://github.com/euler-xyz/euler-vault-kit/blob/master/docs/whitepaper.md, read 2026-12-25 21:01 PST). No global fee getter exists. EVault implementation code is present on Ethereum 0x8Ff1C814719096b61aBf00Bb46EAd0c9A529Dd7D (23,147 B, block 26,712,302) and Base 0x30a9A9654804F1e5b3291a86E83EdeD7cF281618 (23,147 B, block 75,354,572); Ethereum sample vault 0xD8b27CF359b7D15710a5BE299AF6e7Bf904984C2 hookConfig() = (0x0, 0), no hook fee, read 2026-12-25 21:00:51 PST. A nonzero hook fee makes the vault reject repayment atomically.",
       "status": "PASS",
       "testRef": "contracts/test/RouteExecutorProviders.t.sol :: testEulerIsRepaidByATransferNotAnAllowance",
-      "note": "m355 gap lender. The vault's own balance check is the guard; a nonzero hook fee makes the vault reject the repayment atomically."
+      "note": "m355 gap lender. The vault's own balance check is the guard; a nonzero hook fee makes the vault reject the repayment atomically.",
+      "feeReads": [
+        {
+          "chain": "ethereum",
+          "status": "OK",
+          "method": "doc-quote+eth_getCode",
+          "valueBps": 0,
+          "value": "0 bps built-in; hook-configurable",
+          "sourceUrl": "https://github.com/euler-xyz/euler-vault-kit/blob/master/docs/whitepaper.md",
+          "quote": "Normally the `flashLoan` function takes no fee. However, a hook can enforce a certain percentage of the flash loan is paid as a fee prior to allowing the loan to proceed.",
+          "readAtPt": "2026-12-25 21:01 PST",
+          "chainRead": {
+            "host": "ethereum-rpc.publicnode.com",
+            "block": 26712302,
+            "address": "0x8Ff1C814719096b61aBf00Bb46EAd0c9A529Dd7D",
+            "codeBytes": 23147,
+            "readAtPt": "2026-12-25 21:00:51 PST",
+            "extraRead": {
+              "host": "ethereum-rpc.publicnode.com",
+              "block": 26712302,
+              "address": "0xD8b27CF359b7D15710a5BE299AF6e7Bf904984C2",
+              "function": "hookConfig()",
+              "raw": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+              "value": "hook=0x0000000000000000000000000000000000000000, hookedOps=0",
+              "readAtPt": "2026-12-25 21:00:51 PST"
+            }
+          }
+        },
+        {
+          "chain": "base",
+          "status": "OK",
+          "method": "doc-quote+eth_getCode",
+          "valueBps": 0,
+          "value": "0 bps built-in; hook-configurable",
+          "sourceUrl": "https://github.com/euler-xyz/euler-vault-kit/blob/master/docs/whitepaper.md",
+          "quote": "Normally the `flashLoan` function takes no fee. However, a hook can enforce a certain percentage of the flash loan is paid as a fee prior to allowing the loan to proceed.",
+          "readAtPt": "2026-12-25 21:01 PST",
+          "chainRead": {
+            "host": "base-rpc.publicnode.com",
+            "block": 75354572,
+            "address": "0x30a9A9654804F1e5b3291a86E83EdeD7cF281618",
+            "codeBytes": 23147,
+            "readAtPt": "2026-12-25 21:01:30 PST"
+          }
+        }
+      ]
     },
     {
       "id": "P07",
       "kind": "provider",
       "name": "Spark Pool",
       "providerId": 7,
-      "chains": ["ethereum"],
+      "chains": [
+        "ethereum"
+      ],
       "requirement": "The Pool calls executeOperation(assets, amounts, premiums, initiator, params), which must return true or revert with INVALID_FLASHLOAN_EXECUTOR_RETURN; the receiver approves amount + premium for the Pool to pull.",
       "quote": "must return true",
       "url": "https://docs.spark.finance/dev/sparklend/features/flash-loans",
@@ -128,7 +232,10 @@
       "kind": "provider",
       "name": "Uniswap V2 pair",
       "providerId": 8,
-      "chains": ["ethereum", "base"],
+      "chains": [
+        "ethereum",
+        "base"
+      ],
       "requirement": "The pair calls uniswapV2Call(sender, amount0, amount1, data); the borrower returns the borrowed amount plus the 0.3% LP fee before the callback ends so the constant-product invariant holds.",
       "quote": "returns the borrowed amount plus the 0.3% fee before the callback ends",
       "url": "https://developers.uniswap.org/docs/protocols/v2/guides/flash-swaps",
@@ -162,7 +269,9 @@
       "kind": "provider",
       "name": "dYdX Solo Margin",
       "providerId": 10,
-      "chains": ["ethereum"],
+      "chains": [
+        "ethereum"
+      ],
       "requirement": "The dYdX docs cover v4 only and state no Solo flash-loan callback, fee or cap; the Solo markets are closing and not lendable.",
       "quote": null,
       "url": "https://docs.dydx.xyz/",
@@ -179,7 +288,9 @@
       "kind": "provider",
       "name": "Maker / Sky DssFlash",
       "providerId": 11,
-      "chains": ["ethereum"],
+      "chains": [
+        "ethereum"
+      ],
       "requirement": "DssFlash calls ERC-3156 onFlashLoan(initiator, token, amount, fee, data); the borrower approves amount + fee and returns keccak256(\"ERC3156FlashBorrower.onFlashLoan\"). The minting fee is the toll in wad paid to the vow.",
       "quote": "the minting fee is toll in wad paid to the vow",
       "url": "https://developers.skyeco.com/protocol/liquidity/dai-flash-mint/",
@@ -196,7 +307,11 @@
       "kind": "provider",
       "name": "Aave V3 Pool (batch flashLoan)",
       "providerId": 12,
-      "chains": ["ethereum", "base", "arbitrum"],
+      "chains": [
+        "ethereum",
+        "base",
+        "arbitrum"
+      ],
       "requirement": "Batch flashLoan calls executeOperation(assets, amounts, premiums, initiator, params) and pulls amount + premium with the same approval and repayment rule as flashLoanSimple.",
       "quote": null,
       "url": "https://aave.com/docs/aave-v3/guides/flash-loans",
@@ -213,41 +328,139 @@
       "kind": "provider",
       "name": "Balancer V3 Vault",
       "providerId": 13,
-      "chains": ["ethereum", "base", "arbitrum"],
+      "chains": [
+        "ethereum",
+        "base",
+        "arbitrum"
+      ],
       "requirement": "unlock calls the borrower's callback; the borrower transfers the borrowed amount to the Vault with sendTo, runs the route, repays by transfer and calls settle(token, amountHint) inside the transient unlocked state before the transaction ends.",
       "quote": "the borrowed amount must be returned before the transaction ends",
       "url": "https://docs.balancer.fi/concepts/vault/flash-loans.html",
       "readAtPt": "2026-12-24 05:06:44 PST",
       "codeRef": "contracts/FlashLiquidator.sol — onBalancerV3FlashLoan",
       "policyRef": "policy.json maxFlashFeeBps=10; config/chains/ethereum.json configureUniversal.providers; config/chains/base.json configureUniversal.providers; config/chains/arbitrum.json configureUniversal.providers",
-      "feeValue": "NOT STATED by vendor on the flash-loan page (L02-2). Live fee read not made in m355; UNKNOWN, not zero. Contract passes fee 0 and settles amount.",
+      "feeValue": "0 bps: Balancer docs state \"Another potential source of Protocol Fees is from interest on Flash Loans. They are currently disabled to encourage developers to build on Balancer.\" (https://docs.balancer.fi/concepts/governance/protocol-fees.html, read 2026-12-25 21:01 PST). Vault 0xbA1333333333a1BA1108E8412f11850A5C319bA9 code is present on Ethereum (24,538 B, block 26,712,302), Base (24,538 B, block 75,354,381) and Arbitrum (24,538 B, block 536,780,135), read 2026-12-25 21:00:51 PST; the Vault and ProtocolFeeController ABI have no flash loan fee getter (fee-free by design). Contract passes fee 0 and settles amount.",
       "status": "PASS",
       "testRef": "contracts/test/LenderConformanceMainnet.fork.t.sol :: testForkBalancerV3ZeroAndPositive",
-      "note": "m355 gap lender. Repaid by transfer then settle, not approval pull (_pulls false)."
+      "note": "m355 gap lender. Repaid by transfer then settle, not approval pull (_pulls false).",
+      "feeReads": [
+        {
+          "chain": "ethereum",
+          "status": "OK",
+          "method": "doc-quote+eth_getCode",
+          "valueBps": 0,
+          "value": "0 bps (flash loan fees disabled)",
+          "sourceUrl": "https://docs.balancer.fi/concepts/governance/protocol-fees.html",
+          "quote": "Another potential source of Protocol Fees is from interest on Flash Loans. They are currently disabled to encourage developers to build on Balancer.",
+          "readAtPt": "2026-12-25 21:01 PST",
+          "chainRead": {
+            "host": "ethereum-rpc.publicnode.com",
+            "block": 26712302,
+            "address": "0xbA1333333333a1BA1108E8412f11850A5C319bA9",
+            "codeBytes": 24538,
+            "readAtPt": "2026-12-25 21:00:51 PST"
+          }
+        },
+        {
+          "chain": "base",
+          "status": "OK",
+          "method": "doc-quote+eth_getCode",
+          "valueBps": 0,
+          "value": "0 bps (flash loan fees disabled)",
+          "sourceUrl": "https://docs.balancer.fi/concepts/governance/protocol-fees.html",
+          "quote": "Another potential source of Protocol Fees is from interest on Flash Loans. They are currently disabled to encourage developers to build on Balancer.",
+          "readAtPt": "2026-12-25 21:01 PST",
+          "chainRead": {
+            "host": "base-rpc.publicnode.com",
+            "block": 75354381,
+            "address": "0xbA1333333333a1BA1108E8412f11850A5C319bA9",
+            "codeBytes": 24538,
+            "readAtPt": "2026-12-25 21:00:51 PST"
+          }
+        },
+        {
+          "chain": "arbitrum",
+          "status": "OK",
+          "method": "doc-quote+eth_getCode",
+          "valueBps": 0,
+          "value": "0 bps (flash loan fees disabled)",
+          "sourceUrl": "https://docs.balancer.fi/concepts/governance/protocol-fees.html",
+          "quote": "Another potential source of Protocol Fees is from interest on Flash Loans. They are currently disabled to encourage developers to build on Balancer.",
+          "readAtPt": "2026-12-25 21:01 PST",
+          "chainRead": {
+            "host": "arbitrum-one-rpc.publicnode.com",
+            "block": 536780135,
+            "address": "0xbA1333333333a1BA1108E8412f11850A5C319bA9",
+            "codeBytes": 24538,
+            "readAtPt": "2026-12-25 21:00:51 PST"
+          }
+        }
+      ]
     },
     {
       "id": "P14",
       "kind": "provider",
       "name": "Uniswap V4 PoolManager",
       "providerId": 14,
-      "chains": ["ethereum", "base"],
+      "chains": [
+        "ethereum",
+        "base"
+      ],
       "requirement": "PoolManager.unlock calls unlockCallback on msg.sender; the borrower takes tokens and returns every currency delta to zero with sync, transfer and settle before unlock returns. No approval pull.",
       "quote": "all currency deltas must resolve to zero or the unlock reverts",
       "url": "https://developers.uniswap.org/docs/protocols/v4/concepts/flash-accounting",
       "readAtPt": "2026-12-24 05:06:50 PST",
       "codeRef": "contracts/FlashLiquidator.sol — unlockCallback",
       "policyRef": "policy.json maxFlashFeeBps=10; config/chains/ethereum.json configureUniversal.providers; config/chains/base.json configureUniversal.providers",
-      "feeValue": "NOT STATED for flash accounting (L10); exact-delta rule, not a loan fee. Swap-leg LP fee is dynamic per pool 0% to 100% in 0.0001% steps (U04B-1, read 2026-12-23 15:36:25 PST); contract passes fee 0 on the loan. Live flash fee read not applicable; UNKNOWN, not zero.",
+      "feeValue": "0 bps: Uniswap v4 flash accounting resolves every delta to zero with no loan fee; the OpenZeppelin Uniswap v4 Core Audit states \"One consequence of the flash accounting mechanism is free flash loans.\" (https://github.com/Uniswap/v4-core/blob/main/docs/security/audits/OpenZeppelin_audit_core.pdf, read 2026-12-25 21:01 PST). PoolManager code is present on Ethereum 0x000000000004444c5dc75cB358380D2e3dE08A90 (24,009 B, block 26,712,302) and Base 0x498581fF718922c3f8e6A244956aF099B2652b2b (24,009 B, block 75,354,381), read 2026-12-25 21:00:51 PST. Swap-leg LP fee is dynamic per pool 0% to 100% in 0.0001% steps (U04B-1, read 2026-12-23 15:36:25 PST); contract passes fee 0 on the loan.",
       "status": "PASS",
       "testRef": "contracts/test/LenderConformanceMainnet.fork.t.sol :: testForkUniswapV4FlashZeroAndPositive",
-      "note": "m355 gap lender. Pool keys must be owner-allowlisted; Arbitrum PoolManager is a candidate field only, not enabled."
+      "note": "m355 gap lender. Pool keys must be owner-allowlisted; Arbitrum PoolManager is a candidate field only, not enabled.",
+      "feeReads": [
+        {
+          "chain": "ethereum",
+          "status": "OK",
+          "method": "doc-quote+eth_getCode",
+          "valueBps": 0,
+          "value": "0 bps (free flash loans under flash accounting)",
+          "sourceUrl": "https://github.com/Uniswap/v4-core/blob/main/docs/security/audits/OpenZeppelin_audit_core.pdf",
+          "quote": "One consequence of the flash accounting mechanism is free flash loans.",
+          "readAtPt": "2026-12-25 21:01 PST",
+          "chainRead": {
+            "host": "ethereum-rpc.publicnode.com",
+            "block": 26712302,
+            "address": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+            "codeBytes": 24009,
+            "readAtPt": "2026-12-25 21:00:51 PST"
+          }
+        },
+        {
+          "chain": "base",
+          "status": "OK",
+          "method": "doc-quote+eth_getCode",
+          "valueBps": 0,
+          "value": "0 bps (free flash loans under flash accounting)",
+          "sourceUrl": "https://github.com/Uniswap/v4-core/blob/main/docs/security/audits/OpenZeppelin_audit_core.pdf",
+          "quote": "One consequence of the flash accounting mechanism is free flash loans.",
+          "readAtPt": "2026-12-25 21:01 PST",
+          "chainRead": {
+            "host": "base-rpc.publicnode.com",
+            "block": 75354381,
+            "address": "0x498581fF718922c3f8e6A244956aF099B2652b2b",
+            "codeBytes": 24009,
+            "readAtPt": "2026-12-25 21:00:51 PST"
+          }
+        }
+      ]
     },
     {
       "id": "P15",
       "kind": "provider",
       "name": "PancakeSwap V2 pair",
       "providerId": 15,
-      "chains": ["ethereum"],
+      "chains": [
+        "ethereum"
+      ],
       "requirement": "PancakeSwap V2 charges a fixed 0.25% = 25 bps trading fee; the pair pays out then calls pancakeCall and repayment includes the 25 bps default fee. The vendor page does not state the callback name.",
       "quote": "V2 fixed trading fee 0.25% = 25 bps",
       "url": "https://docs.pancake.xyz/trade/pancake-exchange/trade",
@@ -264,7 +477,9 @@
       "kind": "provider",
       "name": "PancakeSwap V3 pool",
       "providerId": 16,
-      "chains": ["ethereum"],
+      "chains": [
+        "ethereum"
+      ],
       "requirement": "PancakeSwap V3 fee tiers are 100/500/2500/10000 with tick spacing 1/10/50/200; the pool calls pancakeV3FlashCallback(fee0, fee1, data) and the borrower repays before the callback returns. The vendor page does not state the callback name.",
       "quote": "0.01% = 100/1, 0.05% = 500/10, 0.25% = 2500/50, 1.00% = 10000/200",
       "url": "https://docs.pancake.xyz/trading-tools/building-trading-agents-on-pancake-v3",
@@ -281,34 +496,107 @@
       "kind": "provider",
       "name": "DODO pool",
       "providerId": 17,
-      "chains": ["ethereum"],
+      "chains": [
+        "ethereum"
+      ],
       "requirement": "A DODO pool calls DVMFlashLoanCall (or DPP/DSP variants) and afterwards checks whether the pool is losing money, reverting the transaction if it is. The docs say the preview transaction fee is the flash-loan fee and no other fees are charged.",
       "quote": "no other fees will be charged in other situations",
       "url": "https://docs.dodoex.io/en/developer/contracts/dodo-v1-v2/guides/flash-loan",
       "readAtPt": "2026-12-24 05:06:54 PST",
       "codeRef": "contracts/FlashLiquidator.sol — _dodoFlashLoan",
       "policyRef": "policy.json maxFlashFeeBps=10; config/chains/ethereum.json configureUniversal.providers",
-      "feeValue": "Preview transaction fee, numeric bps NOT STATED (L16). Live preview-fee read not made in m355; UNKNOWN, not zero. Contract passes fee 0 and repays the borrowed base or quote amount; a nonzero preview fee makes the pool's own loss check revert.",
+      "feeValue": "Variable preview transaction fee, no fixed bps: DODO docs state \"It will use the preview transaction fee as the flashloan fee, and no other fees will be charged in other situations.\" (https://docs.dodoex.io/en/developer/contracts/dodo-v1-v2/guides/flash-loan, read 2026-12-25 21:01 PST). DODO pool 0x3058EF90929cb8180174D74C507176ccA6835D73 is a 45-byte proxy at Ethereum block 26,712,302 to implementation 0xfa6ae0942177e41a40f8f01eed98d1200b66544d (18,094 B), read 2026-12-25 21:00:51 PST; the preview fee depends on pool state, so no fixed number is recorded. Contract passes fee 0 and repays the borrowed base or quote amount; a nonzero preview fee makes the pool's own loss check revert.",
       "status": "PASS",
       "testRef": "contracts/test/LenderConformanceMainnet.fork.t.sol :: testForkDodoZeroAndPositive",
-      "note": "m355 gap lender. sender must be this contract; enabled on Ethereum only."
+      "note": "m355 gap lender. sender must be this contract; enabled on Ethereum only.",
+      "feeReads": [
+        {
+          "chain": "ethereum",
+          "status": "OK",
+          "method": "doc-quote+eth_getCode",
+          "valueBps": null,
+          "value": "Variable preview transaction fee; no fixed bps published",
+          "sourceUrl": "https://docs.dodoex.io/en/developer/contracts/dodo-v1-v2/guides/flash-loan",
+          "quote": "It will use the preview transaction fee as the flashloan fee, and no other fees will be charged in other situations.",
+          "readAtPt": "2026-12-25 21:01 PST",
+          "chainRead": {
+            "host": "ethereum-rpc.publicnode.com",
+            "block": 26712302,
+            "address": "0x3058EF90929cb8180174D74C507176ccA6835D73",
+            "codeBytes": 45,
+            "readAtPt": "2026-12-25 21:00:51 PST",
+            "implementation": {
+              "address": "0xfa6ae0942177e41a40f8f01eed98d1200b66544d",
+              "codeBytes": 18094
+            }
+          }
+        }
+      ]
     },
     {
       "id": "P18",
       "kind": "provider",
       "name": "Fluid / Instadapp",
       "providerId": 18,
-      "chains": ["ethereum"],
+      "chains": [
+        "ethereum"
+      ],
       "requirement": "The Fluid/Instadapp aggregator calls executeOperation(assets, amounts, premiums, initiator, data) and the receiver repays the aggregator at settlement; flashLoan takes tokens, amounts, route, data and extraData.",
       "quote": null,
       "url": "https://docs.fluid.instadapp.io/autogenerated-docs/periphery/liquidation/implementations/implementationsV1.sol/interface.InstaFlashInterface.html",
       "readAtPt": "2026-12-24 05:06:55 PST",
       "codeRef": "contracts/FlashLiquidator.sol — executeOperation",
       "policyRef": "policy.json maxFlashFeeBps=10; config/chains/ethereum.json configureUniversal.providers",
-      "feeValue": "NOT STATED by vendor; interface pages give the callback only (L18 read 2026-12-24 05:06:55 PST; receiver interface L18R read 05:16:41 PST). Live fee read not made in m355; UNKNOWN, not zero. Contract takes premiums[0] from the callback and transfers owed to the aggregator (_pulls false); route is fixed to 9.",
+      "feeValue": "5 bps for route 9: live Ethereum calls at block 26,712,302 read InstaFeeBPS() = 5 and calculateFeeBPS(9, 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa) = 5 on aggregator 0x619Ad2D02dBeE6ebA3CDbDA3F98430410e892882 (ethereum-rpc.publicnode.com, read 2026-12-25 21:00:51 PST). The Etherscan verified implementation 0x8f548df9a94cc5cc06d67b2aaaaa787a327ce0d1 shows route 9 reads Aave V3 FLASHLOAN_PREMIUM_TOTAL and applies InstaFeeBPS as the floor for non-whitelisted accounts (source read 2026-12-25 21:01 PST); Instadapp docs state the flash loan plus fee must be returned (https://docs.instadapp.io/flashloan/contracts, read 2026-12-25 21:01 PST). Contract takes premiums[0] from the callback and transfers owed to the aggregator (_pulls false); route is fixed to 9.",
       "status": "PASS",
       "testRef": "contracts/test/LenderConformanceMainnet.fork.t.sol :: testForkFluidInstadappZeroAndPositive",
-      "note": "m355 gap lender. Partial vendor doc (callback only)."
+      "note": "m355 gap lender. Partial vendor doc (callback only).",
+      "feeReads": [
+        {
+          "chain": "ethereum",
+          "status": "OK",
+          "method": "eth_call+eth_getCode",
+          "valueBps": 5,
+          "value": "5 bps for route 9 (InstaFeeBPS 5; calculateFeeBPS(9, live)=5)",
+          "sourceUrl": "https://docs.instadapp.io/flashloan/contracts",
+          "quote": "If the flash loaned amounts + fee is not returned by the end of the transaction, then the transaction will revert.",
+          "readAtPt": "2026-12-25 21:01 PST",
+          "chainRead": {
+            "host": "ethereum-rpc.publicnode.com",
+            "block": 26712302,
+            "address": "0x619Ad2D02dBeE6ebA3CDbDA3F98430410e892882",
+            "codeBytes": 2179,
+            "readAtPt": "2026-12-25 21:00:51 PST"
+          },
+          "calls": [
+            {
+              "host": "ethereum-rpc.publicnode.com",
+              "block": 26712302,
+              "address": "0x619Ad2D02dBeE6ebA3CDbDA3F98430410e892882",
+              "function": "InstaFeeBPS()",
+              "args": [],
+              "calldata": "0x8966fb80",
+              "raw": "0x0000000000000000000000000000000000000000000000000000000000000005",
+              "value": "5",
+              "readAtPt": "2026-12-25 21:00:51 PST"
+            },
+            {
+              "host": "ethereum-rpc.publicnode.com",
+              "block": 26712302,
+              "address": "0x619Ad2D02dBeE6ebA3CDbDA3F98430410e892882",
+              "function": "calculateFeeBPS(uint256,address)",
+              "args": [
+                9,
+                "0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa"
+              ],
+              "calldata": "0xf4641cd70000000000000000000000000000000000000000000000000000000000000009000000000000000000000000ed36fb8eb38804bf3e9685aeec9190e36bdec0fa",
+              "raw": "0x0000000000000000000000000000000000000000000000000000000000000005",
+              "value": "5",
+              "readAtPt": "2026-12-25 21:00:51 PST"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "C01",
@@ -316,7 +604,9 @@
       "name": "Ethereum mainnet",
       "providerId": null,
       "chainId": 1,
-      "chains": ["ethereum"],
+      "chains": [
+        "ethereum"
+      ],
       "requirement": "EIP-1559: the base fee is burned, each block base fee changes by at most 12.5%, and the priority fee is paid to the block producer and capped by maxFeePerGas minus the base fee.",
       "quote": "base fee is burned; each block base fee can change by at most 12.5%; priority fee is paid to the block producer and capped by maxFeePerGas minus base fee",
       "url": "https://eips.ethereum.org/EIPS/eip-1559",
@@ -334,7 +624,9 @@
       "name": "Base",
       "providerId": null,
       "chainId": 8453,
-      "chains": ["base"],
+      "chains": [
+        "base"
+      ],
       "requirement": "A Base transaction pays the L2 execution fee plus the L1 data fee plus the operator fee when nonzero; the GasPriceOracle predeploy is 0x420000000000000000000000000000000000000F and exposes getL1Fee(bytes); minimum base fee is 5,000,000 wei.",
       "quote": "L2 execution fee plus L1 data fee plus operator fee when nonzero; GasPriceOracle predeploy is 0x420000000000000000000000000000000000000F and exposes getL1Fee(bytes); minimum base fee is 5,000,000 wei",
       "url": "https://docs.base.org/base-chain/network-information/network-fees.md",
@@ -352,7 +644,9 @@
       "name": "Arbitrum One",
       "providerId": null,
       "chainId": 42161,
-      "chains": ["arbitrum"],
+      "chains": [
+        "arbitrum"
+      ],
       "requirement": "Arbitrum total fee is the child-chain base fee times (child gas used plus the parent-chain calldata charge converted to child gas); eth_estimateGas returns a value that covers the full fee.",
       "quote": "total fee is child-chain base fee times (child gas used plus parent-chain calldata charge converted to child gas); eth_estimateGas returns a value that covers the full fee",
       "url": "https://docs.arbitrum.io/how-arbitrum-works/gas-fees",
@@ -370,7 +664,9 @@
       "name": "Solana",
       "providerId": null,
       "chainId": null,
-      "chains": ["solana"],
+      "chains": [
+        "solana"
+      ],
       "requirement": "Solana base fee is 5,000 lamports per signature with an optional priority fee per compute unit; maximum 1.4M compute units per transaction; borrow, liquidate and repay must be instructions of one atomic Solana transaction.",
       "quote": "base fee 5,000 lamports per signature; optional priority fee per compute unit; maximum 1.4M compute units per transaction",
       "url": "https://solana.com/developers/docs/core",
@@ -385,20 +681,53 @@
     {
       "id": "C05",
       "kind": "chain",
-      "name": "Solana Kamino instruction reference",
+      "name": "Solana Kamino Lending program id",
       "providerId": null,
       "chainId": null,
-      "chains": ["solana"],
-      "requirement": "Kamino liquidation instruction account layout for liquidate-obligation-and-redeem-reserve-collateral.",
-      "quote": null,
-      "url": "https://docs.kamino.com/build/developers/borrow/liquidations/liquidation-engine",
-      "readAtPt": "2026-12-24 05:06:56 PST",
-      "codeRef": "config/solana/liquidation.json — accountLayoutStatus",
+      "chains": [
+        "solana"
+      ],
+      "requirement": "Kamino Lending (KLend) mainnet program is KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD on Solana; the program account is executable.",
+      "quote": "| Mainnet | `KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD` |",
+      "url": "https://docs.kamino.com/build/resources/program-addresses",
+      "readAtPt": "2026-12-25 21:01 PST",
+      "codeRef": "config/solana/liquidation.json — programId",
       "policyRef": "config/solana/liquidation.json sameTransactionRepayment.required=true",
-      "feeValue": "FAILED-READ: instruction reference S02 failed HTTP 410; accountLayoutStatus UNVERIFIED_S02_HTTP_410. Venue program address and account layout are unknown and need Chenzo's confirmed program address; no fee or address is invented.",
-      "status": "FAILED-READ",
-      "testRef": "tests/solana-liquidation.test.ts :: lists Kamino, marginfi and Save with null program IDs and no invented address",
-      "note": "Named failed read. Kamino docs pages listed in config were read on 2026-12-24 05:06:56 PST, but the S02 instruction reference returned HTTP 410. margnifi and Save instruction/program facts are also unverified (programIdStatus NEEDS_CHENZO_CONFIRMED_VENUE_PROGRAM_ADDRESS)."
+      "feeValue": "Not a fee row: Kamino Lending program address confirmed by official docs and GitHub source, and by Solana RPC getAccountInfo (executable true, BPFLoaderUpgradeab1e11111111111111111111111, slot 486072727). Account layout remains unverified (S02 HTTP 410); no fee or layout is invented.",
+      "status": "PASS",
+      "testRef": "tests/solana-liquidation.test.ts :: confirms Kamino program ID with official docs and a Solana RPC account read",
+      "note": "Named address read closed 2026-12-25 21:00:51 PST: official docs and GitHub declare the same mainnet program id; Solana mainnet getAccountInfo returns an executable program account owned by BPFLoaderUpgradeab1e11111111111111111111111 at slot 486072727. Kamino instruction account layout stays UNVERIFIED_S02_HTTP_410 (S02 page HTTP 410); marginfi and Save program addresses stay NEEDS_CHENZO_CONFIRMED_VENUE_PROGRAM_ADDRESS.",
+      "addressRead": {
+        "address": "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD",
+        "status": "CONFIRMED",
+        "confirmations": [
+          {
+            "method": "official-docs",
+            "sourceUrl": "https://docs.kamino.com/build/resources/program-addresses",
+            "quote": "| Mainnet | `KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD` |",
+            "readAtPt": "2026-12-25 21:01 PST"
+          },
+          {
+            "method": "official-github",
+            "sourceUrl": "https://raw.githubusercontent.com/Kamino-Finance/klend/master/programs/klend/src/lib.rs",
+            "quote": "declare_id!(\"KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD\");",
+            "readAtPt": "2026-12-25 21:01 PST"
+          },
+          {
+            "method": "solana-rpc",
+            "host": "api.mainnet-beta.solana.com",
+            "rpcMethod": "getAccountInfo",
+            "address": "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD",
+            "slot": 486072727,
+            "executable": true,
+            "owner": "BPFLoaderUpgradeab1e11111111111111111111111",
+            "lamports": 33141440,
+            "space": 36,
+            "data": "AgAAAIRMohNu7QFIhSZnG4DdIQLFGAqjMqCcvme5zoE+LQAr",
+            "readAtPt": "2026-12-25 21:00:51 PST"
+          }
+        ]
+      }
     }
   ]
 }

@@ -37122,14 +37122,46 @@
     },
     {
       "path": "src/solana-liquidation.ts",
-      "sha256": "767e941c045526b39371b271e6779646fd455785eaa8f3c0b51265ae7294d645",
-      "lines": 248,
+      "sha256": "7ef5d5e9cb9018b003966f1a7747f359c206b5def7382c9b9885ea4f2fd56550",
+      "lines": 317,
       "imports": [],
       "functions": [
         {
           "module": "src/solana-liquidation.ts",
+          "name": "hasConfirmedProgramId",
+          "line": 98,
+          "params": [
+            {
+              "name": "venue",
+              "type": "SolanaVenueConfig",
+              "optional": false
+            }
+          ],
+          "returns": "boolean",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find",
+            "includes",
+            "isArray",
+            "map",
+            "some",
+            "startsWith",
+            "test",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/solana-liquidation.ts",
           "name": "solanaLiquidationReadiness",
-          "line": 73,
+          "line": 135,
           "params": [
             {
               "name": "config",
@@ -37150,6 +37182,7 @@
           ],
           "complete": true,
           "calls": [
+            "hasConfirmedProgramId",
             "push",
             "startsWith",
             "trim"
@@ -37164,14 +37197,15 @@
             "liquidator_program_id",
             "toolchain",
             "venue_account_layout",
-            "venue_program_address"
+            "venue_program_address",
+            "venue_program_address_unconfirmed"
           ],
           "callers": []
         },
         {
           "module": "src/solana-liquidation.ts",
           "name": "buildSameTransactionLiquidationPlan",
-          "line": 184,
+          "line": 253,
           "params": [
             {
               "name": "input",
@@ -37209,7 +37243,7 @@
         {
           "module": "src/solana-liquidation.ts",
           "name": "assertSameTransactionRepayment",
-          "line": 231,
+          "line": 300,
           "params": [
             {
               "name": "plan",
@@ -37241,8 +37275,8 @@
     },
     {
       "path": "src/solana.ts",
-      "sha256": "edcc3a09373401569f9100aea64331ff63c89b20e4df6f5a14328fb5b098f5d9",
-      "lines": 671,
+      "sha256": "c736daa0be7ec7b0615c03f4f430efc1f5e20faee158f6410fcc6ad3f623b3ff",
+      "lines": 672,
       "imports": [
         {
           "local": "dualTime",

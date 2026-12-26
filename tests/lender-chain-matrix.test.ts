@@ -11,10 +11,53 @@ const SCRIPT = join(ROOT, 'scripts/matrix-check.mjs');
 const MATRIX = 'data/lender-chain-matrix.json';
 const DOC = 'docs/research/lender-chain-coverage-matrix-2026-12-25.md';
 
+interface ChainRead {
+  host?: string;
+  block?: number;
+  address?: string;
+  codeBytes?: number;
+  readAtPt?: string;
+  [key: string]: unknown;
+}
+
+interface FeeRead {
+  chain?: string;
+  status?: string;
+  method?: string;
+  valueBps?: number | null;
+  value?: string;
+  sourceUrl?: string;
+  quote?: string;
+  readAtPt?: string;
+  note?: string;
+  chainRead?: ChainRead | null;
+  calls?: unknown[];
+  [key: string]: unknown;
+}
+
+interface AddressConfirmation {
+  method?: string;
+  address?: string;
+  executable?: boolean;
+  sourceUrl?: string;
+  quote?: string;
+  readAtPt?: string;
+  [key: string]: unknown;
+}
+
+interface AddressRead {
+  address?: string;
+  status?: string;
+  confirmations?: AddressConfirmation[];
+  [key: string]: unknown;
+}
+
 interface MatrixRow {
   id: string;
   kind: string;
+  name?: string;
   providerId: number | null;
+  chains?: string[];
   url: string;
   readAtPt: string;
   feeValue: string;
@@ -22,6 +65,9 @@ interface MatrixRow {
   codeRef: string;
   testRef: string;
   status: string;
+  feeReads?: FeeRead[];
+  addressRead?: AddressRead;
+  note?: string;
 }
 
 interface MatrixFile {
@@ -93,7 +139,7 @@ describe('lender and chain coverage matrix', () => {
     assert.ok(chainEntries().length >= 3, 'the EVM chain entries must exist');
     const result = runCheck(ROOT);
     assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, /matrix OK: 18 provider rows, 5 chain rows, 4 chains covered, 22 PASS, 1 failed read/);
+    assert.match(result.stdout, /matrix OK: 18 provider rows, 5 chain rows, 4 chains covered, 23 PASS, 0 failed read/);
   });
 
   it('a missing provider row fails the drift check by provider id', () => {
@@ -126,18 +172,115 @@ describe('lender and chain coverage matrix', () => {
     });
   });
 
-  it('every m355 gap lender has a cited row, a named test and no invented numeric fee', () => {
+  it('every former gap lender has a cited fee row, a named test and no invented numeric fee', () => {
     const matrix = JSON.parse(readFileSync(MATRIX, 'utf8')) as MatrixFile;
-    for (const id of [3, 6, 9, 10, 13, 14, 17, 18]) {
+    for (const id of [9, 10]) {
       const row = matrix.rows.find((candidate) => candidate.kind === 'provider' && candidate.providerId === id);
       assert.ok(row !== undefined, `gap lender ${id} has no row`);
+      assert.match(row.feeValue, /NOT STATED|NOT A FLASH LENDER/i);
+    }
+    for (const id of [3, 6, 13, 14, 17, 18]) {
+      const row = matrix.rows.find((candidate) => candidate.kind === 'provider' && candidate.providerId === id);
+      assert.ok(row !== undefined, `fee lender ${id} has no row`);
       assert.match(row.url, /^https:\/\//);
       assert.match(row.readAtPt, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})? PST$/);
-      assert.match(row.feeValue, /NOT STATED|NOT A FLASH LENDER/i);
+      assert.equal(row.status, 'PASS');
+      assert.doesNotMatch(row.feeValue, /\bUNKNOWN\b|not made in m355|not read in m355/i);
       assert.ok(row.codeRef.includes(' — '));
       assert.ok(row.testRef.includes(' :: '));
-      assert.ok(!/\d+\s*bps/.test(row.requirement), `gap lender ${id} requirement must not carry a bps number`);
-      assert.ok(['PASS', 'FAILED-READ'].includes(row.status));
+      assert.ok(!/\d+\s*bps/.test(row.requirement), `fee lender ${id} requirement must not carry a bps number`);
+      assert.ok(Array.isArray(row.feeReads) && row.feeReads.length > 0, `fee lender ${id} needs feeReads`);
+      for (const chain of row.chains ?? []) {
+        const feeRead = row.feeReads?.find((entry) => entry.chain === chain);
+        assert.ok(feeRead !== undefined, `fee lender ${id} has no ${chain} fee read`);
+        assert.match(String(feeRead.sourceUrl), /^https:\/\//);
+        assert.match(String(feeRead.readAtPt), /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})? PST$/);
+        assert.ok((feeRead.quote ?? '').length >= 10, `fee lender ${id} ${chain} needs the quoted source line`);
+        assert.ok((feeRead.chainRead?.codeBytes ?? 0) > 0, `fee lender ${id} ${chain} needs a confirming code read`);
+        assert.match(String(feeRead.chainRead?.address), /^0x[0-9a-fA-F]{40}$/);
+        assert.ok((feeRead.chainRead?.block ?? 0) > 0);
+        assert.match(String(feeRead.chainRead?.readAtPt), /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})? PST$/);
+      }
     }
+  });
+
+  it('a fee row that loses its source fails the drift check', () => {
+    const matrix = JSON.parse(readFileSync(MATRIX, 'utf8')) as MatrixFile;
+    const row = matrix.rows.find((candidate) => candidate.id === 'P03');
+    const feeRead = row?.feeReads?.[0];
+    assert.ok(feeRead !== undefined);
+    delete feeRead.sourceUrl;
+    withOverlay({ [MATRIX]: JSON.stringify(matrix, null, 2) }, (dir) => {
+      const result = runCheck(dir);
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /P03: fee read for ethereum has no allowed https source/);
+    });
+  });
+
+  it('a fee row that loses its read time fails the drift check', () => {
+    const matrix = JSON.parse(readFileSync(MATRIX, 'utf8')) as MatrixFile;
+    const row = matrix.rows.find((candidate) => candidate.id === 'P06');
+    const feeRead = row?.feeReads?.[0];
+    assert.ok(feeRead !== undefined);
+    delete feeRead.readAtPt;
+    withOverlay({ [MATRIX]: JSON.stringify(matrix, null, 2) }, (dir) => {
+      const result = runCheck(dir);
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /P06: fee read for ethereum has no California read time/);
+    });
+  });
+
+  it('a FAILED-READ fee turned into a guessed number fails the drift check', () => {
+    const matrix = JSON.parse(readFileSync(MATRIX, 'utf8')) as MatrixFile;
+    const row = matrix.rows.find((candidate) => candidate.id === 'P18');
+    const feeRead = row?.feeReads?.[0];
+    assert.ok(feeRead !== undefined);
+    feeRead.status = 'FAILED-READ';
+    feeRead.note = 'simulated failed read';
+    withOverlay({ [MATRIX]: JSON.stringify(matrix, null, 2) }, (dir) => {
+      const result = runCheck(dir);
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /P18: fee read for ethereum is FAILED-READ and carries valueBps/);
+      assert.match(result.stderr, /never a guessed number/);
+    });
+  });
+
+  it('a fee row with no confirming chain read fails the drift check', () => {
+    const matrix = JSON.parse(readFileSync(MATRIX, 'utf8')) as MatrixFile;
+    const row = matrix.rows.find((candidate) => candidate.id === 'P13');
+    const feeRead = row?.feeReads?.[0];
+    assert.ok(feeRead !== undefined);
+    feeRead.chainRead = null;
+    withOverlay({ [MATRIX]: JSON.stringify(matrix, null, 2) }, (dir) => {
+      const result = runCheck(dir);
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /P13: fee read for ethereum: has no confirming chain read/);
+    });
+  });
+
+  it('an address with no confirming Solana RPC read fails the drift check', () => {
+    const matrix = JSON.parse(readFileSync(MATRIX, 'utf8')) as MatrixFile;
+    const row = matrix.rows.find((candidate) => candidate.id === 'C05');
+    const addressRead = row?.addressRead;
+    assert.ok(addressRead?.confirmations !== undefined);
+    addressRead.confirmations = addressRead.confirmations.filter((confirmation) => confirmation.method !== 'solana-rpc');
+    withOverlay({ [MATRIX]: JSON.stringify(matrix, null, 2) }, (dir) => {
+      const result = runCheck(dir);
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /C05: addressRead has no confirming Solana RPC account read/);
+    });
+  });
+
+  it('an address read whose RPC address does not match fails the drift check', () => {
+    const matrix = JSON.parse(readFileSync(MATRIX, 'utf8')) as MatrixFile;
+    const row = matrix.rows.find((candidate) => candidate.id === 'C05');
+    const rpc = row?.addressRead?.confirmations?.find((confirmation) => confirmation.method === 'solana-rpc');
+    assert.ok(rpc !== undefined);
+    rpc.address = 'GUESSED_PROGRAM_ADDRESS';
+    withOverlay({ [MATRIX]: JSON.stringify(matrix, null, 2) }, (dir) => {
+      const result = runCheck(dir);
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /C05: addressRead Solana RPC read address does not match/);
+    });
   });
 });

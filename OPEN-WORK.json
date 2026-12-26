@@ -3905,6 +3905,23 @@
       "proof": "Live board at block 26711857: 97 accounts, 84 debt, 13 zero-debt, 120 collateral rows, market OK 118, NO_POOL 2, failed 0; watcher --once wrote 9 gap_closed marks, 0 failed reads; six red-proof mutations all exit 1 then restore to exit 0."
     },
     {
+      "id": "m361-fix-live-lender-fee-reads-and-kamino-progra",
+      "title": "m361: fix live lender fee reads and Kamino program address",
+      "state": "done",
+      "opened": "2026-12-26T04:56:31Z",
+      "next": "Chenzo-gated or live-fact only: Kamino instruction account layout stays UNVERIFIED_S02_HTTP_410 (S02 page HTTP 410 needs a live IDL/account read); marginfi and Save program addresses need Chenzo confirmed venue program addresses; DODO preview fee is pool-state dependent, not a fixed bps; no key, money or signature needed for the closed reads.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-26T05:32:24Z",
+          "note": "freebuff: Closed six fee reads (Morpho 0 bps, Euler V2 0 bps built-in with hook rule, Balancer V3 0 bps, Uniswap V4 0 bps, DODO variable preview fee, Fluid 5 bps route 9) with vendor quotes and live EVM code/call reads at pinned blocks, and confirmed Kamino Lend mainnet program id KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD by official docs, official GitHub and Solana getAccountInfo at slot 486072727; matrix now 23 PASS and 0 FAILED-READ; updated matrix check, Solana config/model, tests, research doc, Solana docs, proofs KE-342..347."
+        }
+      ],
+      "closed": "2026-12-26T05:32:24Z",
+      "proof": "matrix OK: 18 provider rows, 5 chain rows, 4 chains covered, 23 PASS, 0 failed read; six new guards proved red exit 1 then green exit 0 with restored SHA-256"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

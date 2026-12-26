@@ -24,6 +24,8 @@ const START = '<!-- matrix:start -->';
 const END = '<!-- matrix:end -->';
 const STATUSES = ['PASS', 'FAIL', 'FAILED-READ', 'NOT-APPLICABLE'];
 const GAP_IDS = [3, 6, 9, 10, 13, 14, 17, 18];
+const FEE_READ_IDS = [3, 6, 13, 14, 17, 18];
+const NOT_STATED_IDS = [9, 10];
 const DOC_HOSTS = [
   'aave.com',
   'docs.aave.com',
@@ -41,6 +43,9 @@ const DOC_HOSTS = [
   'docs.pancakeswap.finance',
   'docs.dodoex.io',
   'docs.fluid.instadapp.io',
+  'docs.instadapp.io',
+  'github.com',
+  'raw.githubusercontent.com',
   'developers.skyeco.com',
   'docs.spark.finance',
   'docs.equalizer.exchange',
@@ -110,6 +115,163 @@ function pathValue(obj, path) {
     current = current[part];
   }
   return current;
+}
+
+const PT_RE = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})? PST$/;
+const ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
+
+function isAllowedHttpsSource(value) {
+  if (typeof value !== 'string' || !value.startsWith('https://')) return false;
+  try {
+    const host = new URL(value).hostname;
+    return DOC_HOSTS.some((allowed) => host === allowed || host.endsWith(`.${allowed}`));
+  } catch {
+    // strict: a malformed URL cannot be an allowed source; false is the explicit refusal result
+    return false;
+  }
+}
+
+function validateChainRead(label, chainRead, fail) {
+  if (chainRead === null || typeof chainRead !== 'object') {
+    fail(`${label}: has no confirming chain read`);
+    return;
+  }
+  if (typeof chainRead.host !== 'string' || chainRead.host.trim() === '') fail(`${label}: chain read has no host`);
+  if (!Number.isInteger(chainRead.block) || chainRead.block <= 0) fail(`${label}: chain read has no block`);
+  if (!ADDRESS_RE.test(String(chainRead.address ?? ''))) fail(`${label}: chain read has no contract address`);
+  if (!Number.isInteger(chainRead.codeBytes) || chainRead.codeBytes <= 0) {
+    fail(`${label}: chain read has no code bytes`);
+  }
+  if (!PT_RE.test(String(chainRead.readAtPt ?? ''))) fail(`${label}: chain read has no California read time`);
+  if (chainRead.implementation !== undefined) {
+    if (!ADDRESS_RE.test(String(chainRead.implementation?.address ?? ''))) {
+      fail(`${label}: implementation read has no contract address`);
+    }
+    if (!Number.isInteger(chainRead.implementation?.codeBytes) || chainRead.implementation.codeBytes <= 0) {
+      fail(`${label}: implementation read has no code bytes`);
+    }
+  }
+  if (chainRead.extraRead !== undefined) {
+    const extra = chainRead.extraRead;
+    if (!ADDRESS_RE.test(String(extra?.address ?? ''))) fail(`${label}: extra read has no contract address`);
+    if (typeof extra?.function !== 'string' || extra.function.trim() === '') fail(`${label}: extra read has no function`);
+    if (typeof extra?.raw !== 'string' || !extra.raw.startsWith('0x')) fail(`${label}: extra read has no raw result`);
+    if (!PT_RE.test(String(extra?.readAtPt ?? ''))) fail(`${label}: extra read has no California read time`);
+  }
+}
+
+function validateFeeReads(row, fail) {
+  const chains = Array.isArray(row.chains) ? row.chains : [];
+  if (!Array.isArray(row.feeReads) || row.feeReads.length === 0) {
+    fail(`${row.id}: feeReads is missing`);
+    return;
+  }
+  for (const chain of chains) {
+    if (!row.feeReads.some((feeRead) => feeRead?.chain === chain)) {
+      fail(`${row.id}: feeReads has no ${chain} entry`);
+    }
+  }
+  for (const feeRead of row.feeReads) {
+    if (feeRead === null || typeof feeRead !== 'object') {
+      fail(`${row.id}: a fee read entry is not an object`);
+      continue;
+    }
+    const label = `${row.id}: fee read for ${String(feeRead.chain)}`;
+    if (!chains.includes(feeRead.chain)) fail(`${label} is not a chain the row lists`);
+    if (!['OK', 'FAILED-READ'].includes(feeRead.status)) fail(`${label} has invalid status ${String(feeRead.status)}`);
+    if (!isAllowedHttpsSource(feeRead.sourceUrl)) fail(`${label} has no allowed https source`);
+    if (typeof feeRead.quote !== 'string' || feeRead.quote.trim().length < 10) {
+      fail(`${label} has no quoted source line`);
+    }
+    if (!PT_RE.test(String(feeRead.readAtPt ?? ''))) fail(`${label} has no California read time`);
+    if (typeof feeRead.value !== 'string' || feeRead.value.trim() === '') fail(`${label} has no value text`);
+    if (feeRead.status === 'FAILED-READ') {
+      if (feeRead.valueBps !== null && feeRead.valueBps !== undefined) {
+        fail(`${label} is FAILED-READ and carries valueBps; a failed read is never a guessed number`);
+      }
+      if (/\d+\s*bps/i.test(String(feeRead.value ?? ''))) {
+        fail(`${label} is FAILED-READ and carries a numeric bps value`);
+      }
+      if (typeof feeRead.note !== 'string' || feeRead.note.trim() === '') {
+        fail(`${label} is FAILED-READ and has no reason`);
+      }
+    } else if (feeRead.valueBps !== null && feeRead.valueBps !== undefined && !Number.isFinite(feeRead.valueBps)) {
+      fail(`${label} has a non-finite valueBps`);
+    }
+    validateChainRead(label, feeRead.chainRead, fail);
+    if (feeRead.calls !== undefined) {
+      if (!Array.isArray(feeRead.calls) || feeRead.calls.length === 0) {
+        fail(`${label}: calls must be a non-empty array when present`);
+      } else {
+        for (const call of feeRead.calls) {
+          if (typeof call?.host !== 'string' || call.host.trim() === '') fail(`${label}: call has no host`);
+          if (!Number.isInteger(call?.block) || call.block <= 0) fail(`${label}: call has no block`);
+          if (!ADDRESS_RE.test(String(call?.address ?? ''))) fail(`${label}: call has no contract address`);
+          if (typeof call?.function !== 'string' || call.function.trim() === '') fail(`${label}: call has no function`);
+          if (typeof call?.calldata !== 'string' || !call.calldata.startsWith('0x')) fail(`${label}: call has no calldata`);
+          if (typeof call?.raw !== 'string' || !call.raw.startsWith('0x')) fail(`${label}: call has no raw result`);
+          if (typeof call?.value !== 'string' || call.value.trim() === '') fail(`${label}: call has no decoded value`);
+          if (!PT_RE.test(String(call?.readAtPt ?? ''))) fail(`${label}: call has no California read time`);
+        }
+      }
+    }
+    if (feeRead.method?.includes('eth_call') && !Array.isArray(feeRead.calls)) {
+      fail(`${label}: eth_call method has no calls record`);
+    }
+  }
+}
+
+function validateAddressRead(row, fail) {
+  const addressRead = row.addressRead;
+  const label = `${row.id}: addressRead`;
+  if (addressRead === null || typeof addressRead !== 'object') {
+    fail(`${label} is not an object`);
+    return;
+  }
+  if (addressRead.status !== 'CONFIRMED') fail(`${label} status must be CONFIRMED`);
+  if (typeof addressRead.address !== 'string' || addressRead.address.trim() === '') {
+    fail(`${label} has no address`);
+    return;
+  }
+  if (!Array.isArray(addressRead.confirmations) || addressRead.confirmations.length < 2) {
+    fail(`${label} needs at least two different confirming methods`);
+    return;
+  }
+  const methods = new Set();
+  let rpcReads = 0;
+  let documentedReads = 0;
+  for (const confirmation of addressRead.confirmations) {
+    if (confirmation === null || typeof confirmation !== 'object') {
+      fail(`${label} has a non-object confirmation`);
+      continue;
+    }
+    const method = String(confirmation.method ?? '');
+    methods.add(method);
+    if (!PT_RE.test(String(confirmation.readAtPt ?? ''))) {
+      fail(`${label} confirmation ${method} has no California read time`);
+    }
+    if (method === 'solana-rpc') {
+      rpcReads += 1;
+      if (confirmation.address !== addressRead.address) fail(`${label} Solana RPC read address does not match ${addressRead.address}`);
+      if (confirmation.executable !== true) fail(`${label} Solana RPC read does not show an executable program account`);
+      if (!String(confirmation.owner ?? '').startsWith('BPFLoaderUpgrade')) fail(`${label} Solana RPC read owner is not a BPF loader`);
+      if (typeof confirmation.host !== 'string' || confirmation.host.trim() === '') fail(`${label} Solana RPC read has no host`);
+      if (confirmation.rpcMethod !== 'getAccountInfo') fail(`${label} Solana RPC read method must be getAccountInfo`);
+      if (!Number.isInteger(confirmation.slot) || confirmation.slot <= 0) fail(`${label} Solana RPC read has no slot`);
+      if (typeof confirmation.data !== 'string' || confirmation.data.length === 0) fail(`${label} Solana RPC read has no account data`);
+    } else if (method === 'official-docs' || method === 'official-github') {
+      documentedReads += 1;
+      if (!isAllowedHttpsSource(confirmation.sourceUrl)) fail(`${label} ${method} has no allowed https source`);
+      if (typeof confirmation.quote !== 'string' || !confirmation.quote.includes(addressRead.address)) {
+        fail(`${label} ${method} quote does not name ${addressRead.address}`);
+      }
+    } else {
+      fail(`${label} has an unknown confirmation method ${method}`);
+    }
+  }
+  if (rpcReads === 0) fail(`${label} has no confirming Solana RPC account read`);
+  if (documentedReads === 0) fail(`${label} has no confirming official docs or GitHub source`);
+  if (methods.size < 2) fail(`${label} needs two different confirmation methods`);
 }
 
 export function loadInputs(root = process.cwd()) {
@@ -240,16 +402,20 @@ export function validateMatrix(inputs) {
         providerIds.add(row.providerId);
       }
       if (!Array.isArray(row.chains)) fail(`${row.id}: chains must be an array`);
-      if (GAP_IDS.includes(row.providerId) && !/NOT STATED|NOT A FLASH LENDER/i.test(row.feeValue)) {
+      if (NOT_STATED_IDS.includes(row.providerId) && !/NOT STATED|NOT A FLASH LENDER/i.test(row.feeValue)) {
         fail(`${row.id}: gap lender ${row.providerId} must say NOT STATED or NOT A FLASH LENDER for its fee, never a made-up number`);
       }
-      if ([3, 6, 13, 14, 17, 18].includes(row.providerId)) {
-        if (!/NOT STATED/i.test(row.feeValue)) fail(`${row.id}: fee is not stated by the vendor, so feeValue must say NOT STATED`);
+      if (FEE_READ_IDS.includes(row.providerId)) {
+        if (typeof row.feeValue !== 'string' || /\bUNKNOWN\b|not made in m355|not read in m355/i.test(row.feeValue)) {
+          fail(`${row.id}: feeValue must carry the cited fee read, not UNKNOWN or an unread note`);
+        }
+        validateFeeReads(row, fail);
       }
     }
-    if (row.kind === 'chain' && row.status === 'FAILED-READ' && !/FAILED|HTTP|410|failed/i.test(row.note)) {
+    if (row.kind === 'chain' && row.status === 'FAILED-READ' && !/FAILED|HTTP|410|failed/i.test(row.note ?? '')) {
       fail(`${row.id}: FAILED-READ row must name the failed read in note`);
     }
+    if (row.addressRead !== undefined) validateAddressRead(row, fail);
   }
 
   for (const id of Array.from({ length: 18 }, (_all, index) => index + 1)) {
@@ -291,6 +457,34 @@ export function validateMatrix(inputs) {
   if (solanaConfig.chain !== 'solana') fail(`${SOLANA_CONFIG} is not the Solana config`);
   if (solanaConfig.sameTransactionRepayment?.required !== true) {
     fail(`${SOLANA_CONFIG} no longer requires same-transaction repayment; matrix chain row C04 claims it does`);
+  }
+  const kaminoConfig = Array.isArray(solanaConfig.venues)
+    ? solanaConfig.venues.find((venue) => venue?.id === 'kamino')
+    : undefined;
+  const kaminoRow = chainRows.find(
+    (row) => Array.isArray(row.chains) && row.chains.includes('solana') && /kamino/i.test(row.name),
+  );
+  if (kaminoRow === undefined) {
+    fail('Solana Kamino chain row is missing');
+  } else {
+    const addressRead = kaminoRow.addressRead;
+    if (addressRead === undefined) {
+      fail(`${kaminoRow.id}: Kamino row has no addressRead confirming the program address`);
+    } else if (kaminoRow.status === 'FAILED-READ') {
+      fail(`${kaminoRow.id}: a confirmed Kamino address row cannot stay FAILED-READ`);
+    } else if (kaminoConfig?.programId !== addressRead.address) {
+      fail(`${kaminoRow.id}: addressRead ${String(addressRead?.address)} does not match ${SOLANA_CONFIG} kamino programId ${String(kaminoConfig?.programId)}`);
+    }
+    const configEvidence = kaminoConfig?.programIdEvidence;
+    if (configEvidence === undefined) {
+      fail(`${SOLANA_CONFIG}: kamino has no programIdEvidence`);
+    } else if (
+      addressRead !== undefined &&
+      (configEvidence.address !== addressRead.address ||
+        JSON.stringify(configEvidence.confirmations) !== JSON.stringify(addressRead.confirmations))
+    ) {
+      fail(`${SOLANA_CONFIG}: kamino programIdEvidence disagrees with matrix row ${kaminoRow.id}`);
+    }
   }
 
   // Cross-check the provider table in docs/LIQUIDATION.md.

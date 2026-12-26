@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 261 |
-| Exported functions | 996 |
-| Calls mapped | 4713 |
-| Tested by a call | 996 |
+| Exported functions | 997 |
+| Calls mapped | 4722 |
+| Tested by a call | 997 |
 | Untested | 0 |
 
 ## What the map records
@@ -2004,9 +2004,10 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `solanaLiquidationReadiness` | 73 | `config: SolanaLiquidationConfig`, `toolchain: SolanaToolchain` (optional) | SolanaLiquidationReadiness · keys: `blockers`, `status` | none | `push`, `startsWith`, `trim` | yes |
-| `buildSameTransactionLiquidationPlan` | 184 | `input: SameTransactionInput` | SameTransactionPlanResult (partial) · keys: `code`, `ok`, `reason` | none | `assertSameTransactionRepayment`, `hasProgramId`, `toString` | yes |
-| `assertSameTransactionRepayment` | 231 | `plan: SameTransactionPlan` | void (partial) | none | `BigInt` | yes |
+| `hasConfirmedProgramId` | 98 | `venue: SolanaVenueConfig` | boolean (partial) | none | `find`, `includes`, `isArray`, `map`, `some`, `startsWith`, `test`, `trim` | yes |
+| `solanaLiquidationReadiness` | 135 | `config: SolanaLiquidationConfig`, `toolchain: SolanaToolchain` (optional) | SolanaLiquidationReadiness · keys: `blockers`, `status` | none | `hasConfirmedProgramId`, `push`, `startsWith`, `trim` | yes |
+| `buildSameTransactionLiquidationPlan` | 253 | `input: SameTransactionInput` | SameTransactionPlanResult (partial) · keys: `code`, `ok`, `reason` | none | `assertSameTransactionRepayment`, `hasProgramId`, `toString` | yes |
+| `assertSameTransactionRepayment` | 300 | `plan: SameTransactionPlan` | void (partial) | none | `BigInt` | yes |
 
 ## `src/solana.ts`
 

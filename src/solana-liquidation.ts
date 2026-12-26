@@ -9,6 +9,28 @@
  */
 export type SolanaVenueId = 'kamino' | 'marginfi' | 'save';
 
+export interface SolanaProgramIdConfirmation {
+  method: string;
+  sourceUrl?: string;
+  quote?: string;
+  host?: string;
+  rpcMethod?: string;
+  address?: string;
+  slot?: number;
+  executable?: boolean;
+  owner?: string;
+  lamports?: number;
+  space?: number;
+  data?: string;
+  readAtPt: string;
+}
+
+export interface SolanaProgramIdEvidence {
+  address: string;
+  status: string;
+  confirmations: SolanaProgramIdConfirmation[];
+}
+
 export interface SolanaVenueConfig {
   id: SolanaVenueId | string;
   name: string;
@@ -19,6 +41,8 @@ export interface SolanaVenueConfig {
   /** Null means the address is not confirmed in this repository. Never invented. */
   programId: string | null;
   programIdStatus: string;
+  /** Official docs/GitHub and an executable Solana RPC account read that confirm programId. */
+  programIdEvidence?: SolanaProgramIdEvidence;
   accountLayoutStatus: string;
   source: string;
   readAtLosAngeles: string;
@@ -70,6 +94,44 @@ export interface SolanaLiquidationReadiness {
  * venue or program address is named as needing Chenzo; it is never replaced
  * with a zero address or a guess.
  */
+/** True only when programId has at least two different confirming methods, one an executable Solana RPC account read. */
+export function hasConfirmedProgramId(venue: SolanaVenueConfig): boolean {
+  if (venue.programId === null || venue.programId.trim() === '') return false;
+  const evidence = venue.programIdEvidence;
+  if (evidence === undefined || evidence.status !== 'CONFIRMED' || evidence.address !== venue.programId) return false;
+  if (!Array.isArray(evidence.confirmations)) return false;
+  const methods = new Set(evidence.confirmations.map((confirmation) => confirmation.method));
+  const rpc = evidence.confirmations.find(
+    (confirmation) =>
+      confirmation.method === 'solana-rpc' &&
+      confirmation.address === venue.programId &&
+      confirmation.executable === true &&
+      typeof confirmation.host === 'string' &&
+      confirmation.host.length > 0 &&
+      typeof confirmation.data === 'string' &&
+      confirmation.data.length > 0 &&
+      typeof confirmation.readAtPt === 'string' &&
+      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(confirmation.readAtPt),
+  );
+  const documented = evidence.confirmations.some(
+    (confirmation) =>
+      (confirmation.method === 'official-docs' || confirmation.method === 'official-github') &&
+      typeof confirmation.sourceUrl === 'string' &&
+      confirmation.sourceUrl.startsWith('https://') &&
+      typeof confirmation.quote === 'string' &&
+      confirmation.quote.includes(venue.programId ?? '') &&
+      typeof confirmation.readAtPt === 'string' &&
+      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(confirmation.readAtPt),
+  );
+  return methods.size >= 2 && rpc !== undefined && documented;
+}
+
+/**
+ * Lists every reason the Solana liquidator cannot be called ready. A missing
+ * venue or program address is named as needing Chenzo; it is never replaced
+ * with a zero address or a guess. A non-null program address without two
+ * different confirming methods, one an executable Solana RPC read, stays open.
+ */
 export function solanaLiquidationReadiness(
   config: SolanaLiquidationConfig,
   toolchain: SolanaToolchain = { rust: false, solana: false, anchor: false },
@@ -82,6 +144,13 @@ export function solanaLiquidationReadiness(
         venue: venue.id,
         need: 'chenzo',
         reason: `${venue.name}: venue program address is not confirmed; needs Chenzo to confirm the venue/program address`,
+      });
+    } else if (!hasConfirmedProgramId(venue)) {
+      blockers.push({
+        code: 'venue_program_address_unconfirmed',
+        venue: venue.id,
+        need: 'live-fact',
+        reason: `${venue.name}: program address ${venue.programId} has no confirming official source and executable Solana RPC account read`,
       });
     }
     if (venue.accountLayoutStatus.startsWith('UNVERIFIED')) {

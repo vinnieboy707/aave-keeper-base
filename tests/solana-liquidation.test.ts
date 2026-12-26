@@ -10,6 +10,7 @@ import { describe, it } from 'node:test';
 import {
   assertSameTransactionRepayment,
   buildSameTransactionLiquidationPlan,
+  hasConfirmedProgramId,
   solanaLiquidationReadiness,
   type SameTransactionInput,
   type SameTransactionPlan,
@@ -38,12 +39,19 @@ function baseInput(overrides: Partial<SameTransactionInput> = {}): SameTransacti
 }
 
 describe('Solana liquidation config and readiness', () => {
-  it('lists Kamino, marginfi and Save with null program IDs and no invented address', () => {
+  it('lists Kamino with a confirmed program ID and marginfi and Save with null program IDs', () => {
     assert.equal(config.schema, 'non-evm-liquidation-config/1');
     assert.equal(config.chain, 'solana');
     assert.equal(config.sameTransactionRepayment.required, true);
     assert.deepEqual(config.venues.map((venue) => venue.id), ['kamino', 'marginfi', 'save']);
-    for (const venue of config.venues) {
+    const kamino = config.venues.find((venue) => venue.id === 'kamino');
+    assert.ok(kamino !== undefined);
+    assert.equal(kamino.programId, 'KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD');
+    assert.equal(kamino.programIdStatus, 'CONFIRMED_OFFICIAL_DOCS_GITHUB_AND_SOLANA_RPC');
+    assert.equal(hasConfirmedProgramId(kamino), true);
+    assert.match(kamino.source, /^https:\/\//);
+    assert.match(kamino.readAtLosAngeles, /^2026-12-25 /);
+    for (const venue of config.venues.filter((candidate) => candidate.id !== 'kamino')) {
       assert.equal(venue.programId, null, `${venue.id} program ID must stay null until Chenzo confirms it`);
       assert.equal(venue.programIdStatus, 'NEEDS_CHENZO_CONFIRMED_VENUE_PROGRAM_ADDRESS');
       assert.match(venue.source, /^https:\/\//);
@@ -52,12 +60,42 @@ describe('Solana liquidation config and readiness', () => {
     assert.equal(config.program.programId, null);
     assert.equal(config.program.status, 'INTERFACE_SKELETON_NOT_COMPILED');
     assert.ok(config.program.needs.some((need) => need.includes('NEEDS_CHENZO')));
-    assert.ok(config.sources.length >= 6);
+    assert.ok(config.sources.length >= 9);
     for (const source of config.sources) {
       assert.match(source.url, /^https:\/\//);
-      assert.match(source.readAtLosAngeles, /^2026-12-24 /);
+      assert.match(source.readAtLosAngeles, /^2026-12-(24|25) /);
       assert.ok(source.claim.trim().length > 0);
     }
+  });
+
+  it('confirms Kamino program ID with official docs and a Solana RPC account read', () => {
+    const kamino = config.venues.find((venue) => venue.id === 'kamino');
+    assert.ok(kamino !== undefined);
+    const evidence = kamino.programIdEvidence;
+    assert.ok(evidence !== undefined);
+    assert.equal(evidence.status, 'CONFIRMED');
+    assert.equal(evidence.address, kamino.programId);
+    const methods = evidence.confirmations.map((confirmation) => confirmation.method);
+    assert.ok(methods.includes('official-docs'));
+    assert.ok(methods.includes('official-github'));
+    assert.ok(methods.includes('solana-rpc'));
+    assert.ok(new Set(methods).size >= 2);
+    const officialDocs = evidence.confirmations.find((confirmation) => confirmation.method === 'official-docs');
+    assert.match(String(officialDocs?.sourceUrl), /^https:\/\/docs\.kamino\.com\//);
+    assert.ok((officialDocs?.quote ?? '').includes('KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD'));
+    assert.match(String(officialDocs?.readAtPt), /^2026-12-25 /);
+    const github = evidence.confirmations.find((confirmation) => confirmation.method === 'official-github');
+    assert.match(String(github?.sourceUrl), /^https:\/\/raw\.githubusercontent\.com\/Kamino-Finance\/klend\//);
+    assert.ok((github?.quote ?? '').includes('declare_id!("KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD")'));
+    const rpc = evidence.confirmations.find((confirmation) => confirmation.method === 'solana-rpc');
+    assert.equal(rpc?.host, 'api.mainnet-beta.solana.com');
+    assert.equal(rpc?.rpcMethod, 'getAccountInfo');
+    assert.equal(rpc?.address, 'KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD');
+    assert.equal(rpc?.executable, true);
+    assert.equal(rpc?.owner, 'BPFLoaderUpgradeab1e11111111111111111111111');
+    assert.ok(Number.isInteger(rpc?.slot) && (rpc?.slot ?? 0) > 0);
+    assert.ok((rpc?.data ?? '').length > 0);
+    assert.match(String(rpc?.readAtPt), /^2026-12-25 21:00:51 PST$/);
   });
 
   it('reports HELD_OPEN with one Chenzo blocker per missing venue/program address', () => {
@@ -65,11 +103,13 @@ describe('Solana liquidation config and readiness', () => {
     const result = solanaLiquidationReadiness(config, readyToolchain);
     assert.equal(result.status, 'HELD_OPEN');
     const missingVenues = result.blockers.filter((blocker) => blocker.code === 'venue_program_address');
-    assert.equal(missingVenues.length, 3);
+    assert.equal(missingVenues.length, 2);
+    assert.deepEqual(missingVenues.map((blocker) => blocker.venue).sort(), ['marginfi', 'save']);
     for (const blocker of missingVenues) {
       assert.equal(blocker.need, 'chenzo');
       assert.match(blocker.reason, /needs Chenzo/);
     }
+    assert.equal(result.blockers.some((blocker) => blocker.venue === 'kamino' && blocker.code === 'venue_program_address'), false);
     assert.ok(result.blockers.some((blocker) => blocker.code === 'liquidator_program_id' && blocker.need === 'chenzo'));
     assert.ok(result.blockers.some((blocker) => blocker.code === 'venue_account_layout' && blocker.venue === 'kamino'));
     assert.ok(
@@ -79,6 +119,20 @@ describe('Solana liquidation config and readiness', () => {
 
     const withoutToolchain = solanaLiquidationReadiness(config);
     assert.ok(withoutToolchain.blockers.some((blocker) => blocker.code === 'toolchain' && blocker.need === 'build'));
+  });
+
+  it('holds open a program address with no confirming RPC read', () => {
+    const unconfirmed = structuredClone(config);
+    const kamino = unconfirmed.venues.find((venue) => venue.id === 'kamino');
+    assert.ok(kamino !== undefined);
+    delete kamino.programIdEvidence;
+    assert.equal(hasConfirmedProgramId(kamino), false);
+    const result = solanaLiquidationReadiness(unconfirmed, { rust: true, solana: true, anchor: true });
+    assert.ok(
+      result.blockers.some(
+        (blocker) => blocker.code === 'venue_program_address_unconfirmed' && blocker.venue === 'kamino' && blocker.need === 'live-fact',
+      ),
+    );
   });
 });
 

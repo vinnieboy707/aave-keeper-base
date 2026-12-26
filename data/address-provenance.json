@@ -10992,7 +10992,7 @@
       42161,
       "pool",
       22142,
-      "undefined pool WBTC \u2192 USDC, 0.05% (Arbitrum One)"
+      "undefined pool WBTC → USDC, 0.05% (Arbitrum One)"
     ],
     "0x0e48387efa5b6e12d97585c53a4324f01c989d5a": [
       1,
@@ -12474,7 +12474,7 @@
       8453,
       "pool",
       22142,
-      "Uniswap V3 pool cbETH \u2192 WETH, 0.05% (Base)"
+      "Uniswap V3 pool cbETH → WETH, 0.05% (Base)"
     ],
     "0x1065e42a612ccf31f93172c5ec9741cfcab529a9": [
       1,
@@ -15582,7 +15582,7 @@
       42161,
       "pool",
       22142,
-      "undefined pool WBTC \u2192 WETH, 0.3% (Arbitrum One)"
+      "undefined pool WBTC → WETH, 0.3% (Arbitrum One)"
     ],
     "0x149ef090496aa84e75ff319a27772c230ac5dc96": [
       1,
@@ -24588,7 +24588,7 @@
       8453,
       "pool",
       22142,
-      "Uniswap V3 pool wstETH \u2192 WETH, 0.01% (Base)"
+      "Uniswap V3 pool wstETH → WETH, 0.01% (Base)"
     ],
     "0x20e07ce51a6143108b8787517a7a90b4be746d12": [
       1,
@@ -26214,7 +26214,7 @@
       8453,
       "pool",
       22142,
-      "Uniswap V3 pool cbBTC \u2192 WETH, 1% (Base)"
+      "Uniswap V3 pool cbBTC → WETH, 1% (Base)"
     ],
     "0x2335bd4ee1cacd1cdae9127b51ce07f43c7a7acb": [
       1,
@@ -34932,7 +34932,7 @@
       8453,
       "pool",
       22142,
-      "Uniswap V3 pool AAVE \u2192 WETH, 0.3% (Base)"
+      "Uniswap V3 pool AAVE → WETH, 0.3% (Base)"
     ],
     "0x2e873802326625c45d7c583a278c061c6f7038de": [
       1,
@@ -35574,7 +35574,7 @@
       42161,
       "pool",
       22142,
-      "undefined pool WBTC \u2192 WETH, 0.05% (Arbitrum One)"
+      "undefined pool WBTC → WETH, 0.05% (Arbitrum One)"
     ],
     "0x2f61603dad2c2f539ec128486124ffdc0f2df4b0": [
       1,
@@ -37764,7 +37764,7 @@
       42161,
       "pool",
       22142,
-      "undefined pool DAI \u2192 WETH, 0.05% (Arbitrum One)"
+      "undefined pool DAI → WETH, 0.05% (Arbitrum One)"
     ],
     "0x31fb3c4320ff33534020c292097344ad76c7cf47": [
       1,
@@ -49896,7 +49896,7 @@
       42161,
       "pool",
       22142,
-      "undefined pool weETH \u2192 USDC, 0.3% (Arbitrum One)"
+      "undefined pool weETH → USDC, 0.3% (Arbitrum One)"
     ],
     "0x4255b180e4f685eef83374872ad4e29df394d3c7": [
       1,
@@ -52830,7 +52830,7 @@
       42161,
       "pool",
       22142,
-      "undefined pool LINK \u2192 WETH, 0.3% (Arbitrum One)"
+      "undefined pool LINK → WETH, 0.3% (Arbitrum One)"
     ],
     "0x468bc4f0757919cb6c9bce31545a37a5e8a6606e": [
       1,
@@ -56934,7 +56934,7 @@
       8453,
       "pool",
       22142,
-      "Uniswap V3 pool USDbC \u2192 WETH, 0.05% (Base)"
+      "Uniswap V3 pool USDbC → WETH, 0.05% (Base)"
     ],
     "0x4c371e3879b85c4497206eeddab65fac7c75447b": [
       1,
@@ -75396,7 +75396,7 @@
       42161,
       "pool",
       22142,
-      "undefined pool LINK \u2192 USDC, 0.05% (Arbitrum One)"
+      "undefined pool LINK → USDC, 0.05% (Arbitrum One)"
     ],
     "0x655d9f99712f27da585b33680ff4c42057286b5d": [
       1,
@@ -78660,7 +78660,7 @@
       42161,
       "pool",
       22142,
-      "undefined pool WBTC \u2192 USDC, 0.3% (Arbitrum One)"
+      "undefined pool WBTC → USDC, 0.3% (Arbitrum One)"
     ],
     "0x69873461b8f29f3a3d35449e2173040e0aa1571d": [
       1,
@@ -84072,7 +84072,7 @@
       42161,
       "pool",
       22142,
-      "undefined pool wstETH \u2192 USDC, 0.3% (Arbitrum One)"
+      "undefined pool wstETH → USDC, 0.3% (Arbitrum One)"
     ],
     "0x70934b85852c3f6e44a808caf7c31b9ddbe79b57": [
       1,
@@ -84384,7 +84384,7 @@
       42161,
       "pool",
       22142,
-      "undefined pool wstETH \u2192 WETH, 0.3% (Arbitrum One)"
+      "undefined pool wstETH → WETH, 0.3% (Arbitrum One)"
     ],
     "0x7106365d594c2547c450cd0dbb5ab8492237c093": [
       1,
@@ -85116,7 +85116,7 @@
       8453,
       "pool",
       22142,
-      "Uniswap V3 pool tBTC \u2192 cbBTC 0.01% \u2192 USDC 0.05% | tBTC \u2192 cbBTC 0.01% \u2192 WETH 0.05% (Base)"
+      "Uniswap V3 pool tBTC → cbBTC 0.01% → USDC 0.05% | tBTC → cbBTC 0.01% → WETH 0.05% (Base)"
     ],
     "0x7206608eee4a6f9f56686b07622720f2190fd546": [
       1,
@@ -85476,7 +85476,7 @@
       8453,
       "pool",
       22142,
-      "Uniswap V3 pool EURC \u2192 USDC, 0.05% (Base)"
+      "Uniswap V3 pool EURC → USDC, 0.05% (Base)"
     ],
     "0x727b262453445a29b198b40179cdc17da210760e": [
       1,
@@ -91236,7 +91236,7 @@
       1,
       "pool",
       22142,
-      "undefined pool weETH \u2192 WETH, 0.05% (Ethereum mainnet)"
+      "undefined pool weETH → WETH, 0.05% (Ethereum mainnet)"
     ],
     "0x7a447c0a0ca7a786224bc2d27347b257e246eb1d": [
       1,
@@ -91674,7 +91674,7 @@
       8453,
       "pool",
       22142,
-      "Uniswap V3 pool cbBTC \u2192 WETH, 0.05% | tBTC \u2192 cbBTC 0.01% \u2192 WETH 0.05% (Base)"
+      "Uniswap V3 pool cbBTC → WETH, 0.05% | tBTC → cbBTC 0.01% → WETH 0.05% (Base)"
     ],
     "0x7aeb8a4ee244f93778a947383245c834a4cba6cd": [
       1,
@@ -104700,7 +104700,7 @@
       8453,
       "pool",
       22142,
-      "Uniswap V3 pool cbBTC \u2192 WETH, 0.3% (Base)"
+      "Uniswap V3 pool cbBTC → WETH, 0.3% (Base)"
     ],
     "0x8c72fb9e25434ef327e1901ab02279d6fd7db627": [
       1,
@@ -108300,7 +108300,7 @@
       42161,
       "pool",
       22142,
-      "undefined pool LINK \u2192 WETH, 0.05% (Arbitrum One)"
+      "undefined pool LINK → WETH, 0.05% (Arbitrum One)"
     ],
     "0x91322fe35245d98a9ca4dc62a036247f81f758cb": [
       1,
@@ -109230,7 +109230,7 @@
       42161,
       "pool",
       22142,
-      "undefined pool DAI \u2192 USDC, 0.05% (Arbitrum One)"
+      "undefined pool DAI → USDC, 0.05% (Arbitrum One)"
     ],
     "0x926a8f0e173dba679055bdbdf804d75e7df78889": [
       1,
@@ -109554,7 +109554,7 @@
       42161,
       "pool",
       22142,
-      "undefined pool ARB \u2192 WETH, 0.3% (Arbitrum One)"
+      "undefined pool ARB → WETH, 0.3% (Arbitrum One)"
     ],
     "0x92c735a65ec0130f8b136c141bf3999776a7915d": [
       1,
@@ -120792,7 +120792,7 @@
       42161,
       "pool",
       22142,
-      "undefined pool weETH \u2192 WETH, 0.3% (Arbitrum One)"
+      "undefined pool weETH → WETH, 0.3% (Arbitrum One)"
     ],
     "0xa16a84b18a36fb2e1b083104bd738ee425821ed9": [
       1,
@@ -126804,7 +126804,7 @@
       42161,
       "pool",
       22142,
-      "undefined pool DAI \u2192 WETH, 0.3% (Arbitrum One)"
+      "undefined pool DAI → WETH, 0.3% (Arbitrum One)"
     ],
     "0xa966c55988c1985cce47e19b8d388ddc6125ae07": [
       1,
@@ -127170,7 +127170,7 @@
       8453,
       "pool",
       22142,
-      "Uniswap V3 pool cbETH \u2192 WETH, 0.01% (Base)"
+      "Uniswap V3 pool cbETH → WETH, 0.01% (Base)"
     ],
     "0xa9dc7ae9e345ca3e06afa637b2326055af3954af": [
       1,
@@ -128118,7 +128118,7 @@
       42161,
       "pool",
       22142,
-      "undefined pool wstETH \u2192 USDC, 0.05% (Arbitrum One)"
+      "undefined pool wstETH → USDC, 0.05% (Arbitrum One)"
     ],
     "0xab00db989d2239dbee4d9ddb0b09c4cf34296a42": [
       1,
@@ -130956,7 +130956,7 @@
       42161,
       "pool",
       22142,
-      "undefined pool ARB \u2192 USDC, 0.3% (Arbitrum One)"
+      "undefined pool ARB → USDC, 0.3% (Arbitrum One)"
     ],
     "0xaebf0bb9f57e89260d57f31af34eb58657d96ce0": [
       1,
@@ -132438,7 +132438,7 @@
       42161,
       "pool",
       22142,
-      "undefined pool ARB \u2192 USDC, 0.05% (Arbitrum One)"
+      "undefined pool ARB → USDC, 0.05% (Arbitrum One)"
     ],
     "0xb0f70c0bd6fd87dbeb7c10dc692a2a6106817072": [
       1,
@@ -132696,7 +132696,7 @@
       8453,
       "pool",
       22142,
-      "Uniswap V3 pool weETH \u2192 WETH, 0.01% (Base)"
+      "Uniswap V3 pool weETH → WETH, 0.01% (Base)"
     ],
     "0xb1436abd937c060aa13ae462f7ed564b1cf08b26": [
       1,
@@ -138234,7 +138234,7 @@
       42161,
       "pool",
       22142,
-      "undefined pool wstETH \u2192 WETH, 0.05% (Arbitrum One)"
+      "undefined pool wstETH → WETH, 0.05% (Arbitrum One)"
     ],
     "0xb944abb44d94824fa47cb83fb6719f3cb6e61938": [
       1,
@@ -140076,7 +140076,7 @@
       42161,
       "pool",
       22142,
-      "undefined pool LINK \u2192 USDC, 0.3% (Arbitrum One)"
+      "undefined pool LINK → USDC, 0.3% (Arbitrum One)"
     ],
     "0xbbe37885b91fb7a6a4a184051ad76921c349c40c": [
       1,
@@ -146586,7 +146586,7 @@
       42161,
       "pool",
       22142,
-      "undefined pool WETH \u2192 USDC, 0.3% (Arbitrum One)"
+      "undefined pool WETH → USDC, 0.3% (Arbitrum One)"
     ],
     "0xc4780e665a96d4245e4beeec1a0457e36d3903d7": [
       1,
@@ -148338,7 +148338,7 @@
       42161,
       "pool",
       22142,
-      "undefined pool ARB \u2192 WETH, 0.05% (Arbitrum One)"
+      "undefined pool ARB → WETH, 0.05% (Arbitrum One)"
     ],
     "0xc6f9992369eaa5e7b16f4431ebe77b3b08f79bbf": [
       1,
@@ -155094,7 +155094,7 @@
       8453,
       "pool",
       22142,
-      "Uniswap V3 pool WETH \u2192 USDC, 0.05% (Base)"
+      "Uniswap V3 pool WETH → USDC, 0.05% (Base)"
     ],
     "0xd0b95971ccd20557ee253b00dda4f2df358aef29": [
       1,
@@ -157740,7 +157740,7 @@
       42161,
       "pool",
       22142,
-      "undefined pool DAI \u2192 USDC, 0.3% (Arbitrum One)"
+      "undefined pool DAI → USDC, 0.3% (Arbitrum One)"
     ],
     "0xd46f66daada985c6ab4af027e58bdd04ed5c1262": [
       1,
@@ -161118,7 +161118,7 @@
       42161,
       "pool",
       22142,
-      "undefined pool weETH \u2192 WETH, 0.05% (Arbitrum One)"
+      "undefined pool weETH → WETH, 0.05% (Arbitrum One)"
     ],
     "0xd90a4d7d72f7a5ddbe1d5e135220aa1de3315721": [
       1,
@@ -175710,7 +175710,7 @@
       8453,
       "pool",
       22142,
-      "Uniswap V3 pool cbBTC \u2192 USDC, 0.3% (Base)"
+      "Uniswap V3 pool cbBTC → USDC, 0.3% (Base)"
     ],
     "0xec5a47b0a4f654951fae3a1ab84f9bde2c9b2d1a": [
       1,
@@ -187440,7 +187440,7 @@
       8453,
       "pool",
       22142,
-      "Uniswap V3 pool cbBTC \u2192 USDC, 0.05% | tBTC \u2192 cbBTC 0.01% \u2192 USDC 0.05% (Base)"
+      "Uniswap V3 pool cbBTC → USDC, 0.05% | tBTC → cbBTC 0.01% → USDC 0.05% (Base)"
     ],
     "0xfbb8776298d34f64950f45ac7ba943b45794c39b": [
       1,
@@ -190951,6 +190951,24 @@
       "factory",
       14076,
       "BaseSwap factory on base, eth_getCode read at the m346 pinned block 74613895 (2026-12-24 03:54:29 PST, host gateway.tenderly.co)"
+    ],
+    "0x8ff1c814719096b61abf00bb46ead0c9a529dd7d": [
+      1,
+      "implementation",
+      23147,
+      "Euler EVault implementation on ethereum from official euler-interfaces/EulerChains.json, m359 fee read; eth_getCode at block 26712302: 23147 bytes (2026-12-25 21:00:51 PST, host ethereum-rpc.publicnode.com)"
+    ],
+    "0xfa6ae0942177e41a40f8f01eed98d1200b66544d": [
+      1,
+      "implementation",
+      18094,
+      "DODO pool implementation behind proxy 0x3058EF90929cb8180174D74C507176ccA6835D73 on ethereum, m359 fee read; eth_getCode at block 26712302: 18094 bytes (2026-12-25 21:00:51 PST, host ethereum-rpc.publicnode.com)"
+    ],
+    "0x8f548df9a94cc5cc06d67b2aaaaa787a327ce0d1": [
+      1,
+      "implementation",
+      24177,
+      "Fluid/Instadapp aggregator implementation for 0x619Ad2D02dBeE6ebA3CDbDA3F98430410e892882 on ethereum from Etherscan verified source, m359 fee read; eth_getCode at block 26712302: 24177 bytes (2026-12-25 21:00:51 PST, host ethereum-rpc.publicnode.com)"
     ]
   }
 }

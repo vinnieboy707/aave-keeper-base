@@ -2,7 +2,7 @@
 
 One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md): the fault, the fix commit when the proof records one (otherwise "not recorded in TEST-RED-PROOFS row N"), the guarding test as "file :: test name", and the proof row it comes from. The ledger is checked by `npm run check:known-errors`: a row whose test does not exist in the repo is an orphan and fails, and a new fault row in TEST-RED-PROOFS.md with no ledger row fails. To add a fault, add its proof row and its ledger row together.
 
-328 rows, each naming an existing test.
+334 rows, each naming an existing test.
 
 | ID | Fault | Fix commit | Guarding test | Source |
 | --- | --- | --- | --- | --- |
@@ -347,3 +347,9 @@ One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PR
 | KE-339 | m358 dive board: a zero-debt account could be counted as a debt account and still pass | not recorded in TEST-RED-PROOFS row 339 | `tests/dive-board.test.ts :: a zero-debt account is listed with a plain reason, never as zero health and never dropped` | TEST-RED-PROOFS row 339 |
 | KE-340 | m358 dive board: a failed read could become zero and still pass | not recorded in TEST-RED-PROOFS row 340 | `tests/dive-board.test.ts :: a failed oracle price read is FAILED and null, never zero, and poisons the trigger` | TEST-RED-PROOFS row 340 |
 | KE-341 | m358 dive board: a missing gap (NO_POOL or failed market) could be silently dropped and still pass | not recorded in TEST-RED-PROOFS row 341 | `tests/dive-board.test.ts :: a collateral with no market pool keeps its row with an explicit NO_POOL gap status` | TEST-RED-PROOFS row 341 |
+| KE-342 | m359 matrix drift: fee source lost could pass the build | not recorded in TEST-RED-PROOFS row 342 | `tests/lender-chain-matrix.test.ts :: a fee row that loses its source fails the drift check` | TEST-RED-PROOFS row 342 |
+| KE-343 | m359 matrix drift: fee read time lost could pass the build | not recorded in TEST-RED-PROOFS row 343 | `tests/lender-chain-matrix.test.ts :: a fee row that loses its read time fails the drift check` | TEST-RED-PROOFS row 343 |
+| KE-344 | m359 matrix drift: failed fee guessed number could pass the build | not recorded in TEST-RED-PROOFS row 344 | `tests/lender-chain-matrix.test.ts :: a FAILED-READ fee turned into a guessed number fails the drift check` | TEST-RED-PROOFS row 344 |
+| KE-345 | m359 matrix drift: fee chain read lost could pass the build | not recorded in TEST-RED-PROOFS row 345 | `tests/lender-chain-matrix.test.ts :: a fee row with no confirming chain read fails the drift check` | TEST-RED-PROOFS row 345 |
+| KE-346 | m359 matrix drift: address rpc read lost could pass the build | not recorded in TEST-RED-PROOFS row 346 | `tests/lender-chain-matrix.test.ts :: an address with no confirming Solana RPC read fails the drift check` | TEST-RED-PROOFS row 346 |
+| KE-347 | m359 matrix drift: address rpc mismatch could pass the build | not recorded in TEST-RED-PROOFS row 347 | `tests/lender-chain-matrix.test.ts :: an address read whose RPC address does not match fails the drift check` | TEST-RED-PROOFS row 347 |
