@@ -2,7 +2,7 @@
 
 One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md): the fault, the fix commit when the proof records one (otherwise "not recorded in TEST-RED-PROOFS row N"), the guarding test as "file :: test name", and the proof row it comes from. The ledger is checked by `npm run check:known-errors`: a row whose test does not exist in the repo is an orphan and fails, and a new fault row in TEST-RED-PROOFS.md with no ledger row fails. To add a fault, add its proof row and its ledger row together.
 
-355 rows, each naming an existing test.
+365 rows, each naming an existing test.
 
 | ID | Fault | Fix commit | Guarding test | Source |
 | --- | --- | --- | --- | --- |
@@ -361,3 +361,13 @@ One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PR
 | KE-353 | m363 scout targets: scanner hardcodes a cross-chain pool literal could pass | not recorded in TEST-RED-PROOFS row 353 | `tests/scout-targets.test.ts :: scanners read the registry and carry no hardcoded cross-chain target literal` | TEST-RED-PROOFS row 353 |
 | KE-354 | m363 scout targets: keeper Borrow window drifts from the registry could pass | not recorded in TEST-RED-PROOFS row 354 | `tests/scout-targets.test.ts :: keeper chain entries and Borrow log windows agree with the registry for every EVM chain` | TEST-RED-PROOFS row 354 |
 | KE-355 | m363 scout targets: Solana venue program disagrees with config could pass | not recorded in TEST-RED-PROOFS row 355 | `tests/scout-targets.test.ts :: Solana tokens, Jupiter URL and venue programs agree with the Solana config` | TEST-RED-PROOFS row 355 |
+| KE-356 | Shared rate budget over budget refused | not recorded in TEST-RED-PROOFS row 356 | `tests/rate-budget.test.ts :: over budget refused: the call past the planned minute budget gets no lease` | TEST-RED-PROOFS row 356 |
+| KE-357 | Shared rate budget headroom crossed refused | not recorded in TEST-RED-PROOFS row 357 | `tests/rate-budget.test.ts :: headroom crossed refused: a host stops at the 20 percent unused line, not at the vendor limit` | TEST-RED-PROOFS row 357 |
+| KE-358 | Shared rate budget fallback taken before the limit | not recorded in TEST-RED-PROOFS row 358 | `tests/rate-budget.test.ts :: fallback taken before the limit: the second call moves to host B while host A still has its margin` | TEST-RED-PROOFS row 358 |
+| KE-359 | Shared rate budget limit error backs off and cuts the rate | not recorded in TEST-RED-PROOFS row 359 | `tests/rate-budget.test.ts :: limit error backs off and cuts the rate: host A cools, logs RATE LIMIT, and its next budget is halved` | TEST-RED-PROOFS row 359 |
+| KE-360 | Shared rate budget failed host skipped | not recorded in TEST-RED-PROOFS row 360 | `tests/rate-budget.test.ts :: failed host skipped: a host marked down is not sent another call while host B answers` | TEST-RED-PROOFS row 360 |
+| KE-361 | Self-maintain fault drill kill the keeper | not recorded in TEST-RED-PROOFS row 361 | `tests/self-maintain.test.ts :: fault drill kill the keeper: stale heartbeat is found, restarted and incident is recorded` | TEST-RED-PROOFS row 361 |
+| KE-362 | Self-maintain fault drill break the RPC host | not recorded in TEST-RED-PROOFS row 362 | `tests/self-maintain.test.ts :: fault drill break the RPC host: retry fails, host switches through the rate budget order and exit codes are logged` | TEST-RED-PROOFS row 362 |
+| KE-363 | Self-maintain fault drill remove a report | not recorded in TEST-RED-PROOFS row 363 | `tests/self-maintain.test.ts :: fault drill remove a report: retry and method change fail, repair rewrites the report and exits 0` | TEST-RED-PROOFS row 363 |
+| KE-364 | Self-maintain fault drill fill a rate budget | not recorded in TEST-RED-PROOFS row 364 | `tests/self-maintain.test.ts :: fault drill fill a rate budget: over-budget call is refused and the ladder moves to fallback before the limit` | TEST-RED-PROOFS row 364 |
+| KE-365 | Self-maintain fault drill paused contract in a fork snapshot | not recorded in TEST-RED-PROOFS row 365 | `tests/self-maintain.test.ts :: fault drill paused contract in a fork snapshot: local pause is set, no contract change is made, and Chenzo gets the exact text` | TEST-RED-PROOFS row 365 |

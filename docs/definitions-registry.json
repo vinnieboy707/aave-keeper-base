@@ -105,6 +105,21 @@
           "name": "telemetry shows the live rate budget record with calls left, reset time and active host"
         }
       ]
+    },
+    {
+      "id": "self-maintaining-operations-workflow",
+      "doc": "docs/WORKFLOWS.md",
+      "anchor": "## Self-maintaining operations workflow",
+      "tests": [
+        {
+          "file": "tests/self-maintain.test.ts",
+          "name": "every scheduled job has one home, one npm command and one outside cloud check"
+        },
+        {
+          "file": "tests/self-maintain.test.ts",
+          "name": "fault drill kill the keeper: stale heartbeat is found, restarted and incident is recorded"
+        }
+      ]
     }
   ],
   "schemas": [

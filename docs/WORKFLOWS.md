@@ -171,3 +171,17 @@ Every run writes `jobs/rate-budget/last.json`, `state/rate-budget.json` and one
 `npm run rate:budget` to probe and write the record and `npm run check:rate-budget`
 to validate offline. Guard: `tests/rate-budget.test.ts` and
 `tests/site.test.ts`.
+
+## Self-maintaining operations workflow
+
+Every scheduled job has a home and a Freebuff cloud outside check. Each run
+writes a report and a heartbeat row; a missing heartbeat alerts with the job,
+the time since and the one step the system will try. A failed read or step
+follows the fixed ladder: retry, change method or host, repair, then tell Chenzo
+only when exhausted, and every rung logs its exit code. Known faults use named
+reversible local fixes; money and contract decisions escalate. Maintenance runs
+daily, weekly and monthly; a backup and one scratch restore drill run monthly.
+`npm run ops:self-maintain -- --run` writes the daily report and status page;
+`npm run check:self-maintain` validates job homes, scripts, docs and headings.
+Guard: `tests/self-maintain.test.ts`.
+

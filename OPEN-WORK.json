@@ -4108,6 +4108,27 @@
       "proof": "Shared rate budget shipped with 55-host table, one controller, callers wired, live record and telemetry, 5 rule proofs red then green; remaining items need Chenzo key/money decision or a vendor numeric limit."
     },
     {
+      "id": "m369-self-maintaining-operations-and-reporting-f",
+      "title": "m369: self-maintaining operations and reporting for Chenzo",
+      "state": "done",
+      "opened": "2026-12-26T21:18:29Z",
+      "next": "Chenzo installs PHONE and LAPTOP lines on the real machines, opens the ledger, decides Node baseline and text channel; install Foundry for a live fork drill.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-26T21:18:36Z",
+          "note": "freebuff: Claimed m369 self-maintaining operations and reporting task."
+        },
+        {
+          "at": "2026-12-26T21:33:16Z",
+          "note": "freebuff: Built self-maintain operations: 17 job homes, heartbeats, idempotent resume, fault ladder and 10 known fixes, maintenance and monthly restore drill, daily report, incident log, status page, quarterly and yearly reports, 5 fault drills and PHONE/LAPTOP one-line install commands."
+        }
+      ],
+      "closed": "2026-12-26T21:33:16Z",
+      "proof": "Self-maintaining system shipped with jobs, heartbeats, ladder, fixes, reports, incidents, status page, drills and install lines; remaining items need Chenzo host install, key, decision or live outside fact."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -5230,28 +5251,6 @@
         "branch": "freebuff/cd9fd79c715c9f699b43b82a",
         "at": "2026-12-26T20:19:03Z",
         "expires": "2026-12-27T00:19:03Z"
-      }
-    },
-    {
-      "id": "m369-self-maintaining-operations-and-reporting-f",
-      "title": "m369: self-maintaining operations and reporting for Chenzo",
-      "state": "open",
-      "opened": "2026-12-26T21:18:29Z",
-      "next": "Build the self-maintain system: job homes, heartbeats, fault ladder, maintenance, reports, status page, drills and copy-paste install lines.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-26T21:18:36Z",
-          "note": "freebuff: Claimed m369 self-maintaining operations and reporting task."
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
-        "at": "2026-12-26T21:18:36Z",
-        "expires": "2026-12-27T01:18:36Z"
       }
     }
   ]

@@ -227,7 +227,14 @@
     "check:vocabulary": "tsx scripts/vocabulary-canon-check.ts",
     "check:definitions": "node scripts/definitions-check.mjs",
     "rate:budget": "tsx scripts/rate-budget.ts",
-    "check:rate-budget": "tsx scripts/rate-budget.ts --check"
+    "check:rate-budget": "tsx scripts/rate-budget.ts --check",
+    "ops:self-maintain": "tsx scripts/ops-self-maintain.ts",
+    "check:self-maintain": "tsx scripts/ops-self-maintain.ts --check",
+    "daily:report": "tsx scripts/ops-self-maintain.ts --daily-report",
+    "backup:run": "tsx scripts/ops-self-maintain.ts --backup",
+    "restore:drill": "tsx scripts/ops-self-maintain.ts --restore-drill",
+    "quarterly:audit": "tsx scripts/period-reports.ts quarterly",
+    "yearly:close": "tsx scripts/period-reports.ts yearly"
   },
   "dependencies": {
     "pg": "^8.23.1",

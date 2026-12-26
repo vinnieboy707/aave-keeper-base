@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-26 - Self-maintaining operations and reporting for Chenzo (m369, spec version 39)
+
+spec-version: 39
+spec-sha256: 897e35b862e18af58340c61fc93a034a930df56300855de19a74141a4197debc
+
+- **What changed.** Added `src/self-maintain.ts`, `scripts/ops-self-maintain.ts`, `scripts/period-reports.ts` and `tests/self-maintain.test.ts`: 17 job homes with repo/phone home and Freebuff cloud wake check, heartbeat rows and missing-heartbeat alerts, idempotent resume state, the fixed fault ladder and 10 named known-fault fixes, reversible local backup and monthly restore drill, maintenance checks, daily report, short text rule, incident log, single status page, restart backoff after three restarts in ten minutes, quarterly audit and yearly close. Added `schedules/2027-schedule.md`, `docs/OPS-SELF-MAINTAIN.md`, `docs/INCIDENT-LOG.md`, `docs/OPS-STATUS.md`, npm scripts `ops:self-maintain`, `check:self-maintain`, `daily:report`, `backup:run`, `restore:drill`, `quarterly:audit` and `yearly:close`, and the PHONE and LAPTOP one-line install commands.
+- **Checks and limits.** `tests/self-maintain.test.ts` 12 pass, 0 fail, exit 0; 5 fault drills each proved red exit 1 then green exit 0. `check:self-maintain` exit 0 with 17 jobs and 10 known fixes. No funds moved, no contract changed and no key printed. The phone and laptop cron lines are not installed by this cloud workspace; installing them needs Chenzo on those machines. A live Foundry fork is not installed, so the paused-contract drill uses a fork-state snapshot. The full unit suite was not rerun here (it takes more than 7 minutes).
+
 ## 2026-12-26 - Shared rate budget controller for every host and API (m368, spec version 39)
 
 spec-version: 39

@@ -1,0 +1,8 @@
+## 2026-12-26T21:33:16Z · agent: freebuff · device: freebuff-cloud · item: m369-self-maintaining-operations-and-reporting-f · branch: freebuff/cd9fd79c715c9f699b43b82a
+
+- did: Built self-maintain operations: 17 job homes, heartbeats, idempotent resume, fault ladder and 10 known fixes, maintenance and monthly restore drill, daily report, incident log, status page, quarterly and yearly reports, 5 fault drills and PHONE/LAPTOP one-line install commands.
+- next: Chenzo installs PHONE and LAPTOP lines on the real machines, opens the ledger, decides Node baseline and text channel; install Foundry for a live fork drill.
+- docs: docs/OPS-SELF-MAINTAIN.md, docs/INCIDENT-LOG.md, docs/OPS-STATUS.md, schedules/2027-schedule.md, docs/TEST-RED-PROOFS.md, docs/KNOWN-ERRORS.md, docs/WORKFLOWS.md, docs/CHANGELOG.md, docs/INDEX.md, docs/RUNBOOK.md, AGENTS.md, criticality.json, data/stats.json
+- verify: tsc exit 0; tests self-maintain/rate-budget/site/rpc-sockets pass 0 fail; 5 drills red exit 1 then green exit 0; gates check:self-maintain, check:rate-budget, check:workflows, check:definitions, check:index, check:docs, check:constants, check:stats, check:criticality, check:strict, check:spec, check:swallowed-errors, check:complete, check:canon, check:vocabulary, check:commands, check:known-errors all exit 0.
+- done: Self-maintaining system shipped with jobs, heartbeats, ladder, fixes, reports, incidents, status page, drills and install lines; remaining items need Chenzo host install, key, decision or live outside fact.
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none
