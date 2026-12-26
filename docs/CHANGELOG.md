@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-26 - One read-only keeper website with live telemetry (m364, spec version 39)
+
+spec-version: 39
+spec-sha256: 897e35b862e18af58340c61fc93a034a930df56300855de19a74141a4197debc
+
+- **What changed.** Added one static keeper website built by `scripts/site-build.ts` from `src/site-pages.ts` and `src/site-telemetry.ts`, with connected Home, Live telemetry, Dashboard, Reports and Docs pages sharing one left menu, breadcrumb and previous/next links. Live telemetry reads repository files, git history, handoff logs and the Supabase public ledger fresh through `/api/telemetry`, refreshes every 20 seconds and shows source path and California read time on every row and card; failed reads show `FAILED` in red. `scripts/site-check.ts` guards pages, links, stale report and documentation pages, full-phrase headings and private URL or secret redaction. `scripts/site-serve.ts` is the read-only local server with optional device token login and secret link. Added `npm run site:build`, `npm run site:check`, `npm run site:serve`, `docs/SITE.md`, nine tests in `tests/site.test.ts`, criticality entries and the updated stats baseline.
+- **Checks and limits.** Build and guard pass with exit 0; the guard fails red with exit 1 on a missing page, a broken link, a stale report page and a short heading, then passes green after rebuild. Live Supabase reads, the phone keeper heartbeat and lock, the staggered guard, the profit ledger and the rate budget show `FAILED` in red until Chenzo provides secrets, host state files or a record. Cloudflare deployment is blocked on Chenzo's Cloudflare login or token and a hostname in the `chronos707` account; exact private tunnel steps are in `docs/SITE.md`.
+
 ## 2026-12-26 - Operations reporting schedule and research record (m365, spec version 39)
 
 spec-version: 39

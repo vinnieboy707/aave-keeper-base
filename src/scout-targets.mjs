@@ -50,6 +50,7 @@ function isHttps(value) {
   try {
     return new URL(value).protocol === 'https:';
   } catch {
+    // strict: a malformed URL is not an https URL; the caller treats it as a failed read
     return false;
   }
 }

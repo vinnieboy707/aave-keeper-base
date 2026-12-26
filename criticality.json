@@ -439,10 +439,10 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m356 adds 21 tests in 4 new files (death-loop 8, past-auto-heal 5, keeper-supervisor-death-loop 3, lender-chain-matrix 5) and 1 safe-list entry in tests/script-failure-gate.test.ts; m358 adds 21 tests in tests/dive-board.test.ts and 1 safe-list entry in tests/script-failure-gate.test.ts; m359 adds 8 tests (lender-chain-matrix 6, solana-liquidation 2): 2,890 tests in 258 files; m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json; m360 adds 3 tests in tests/docs-site.test.ts: 2,893 tests in 259 files. m363 adds 6 tests in tests/scout-targets.test.ts: 2,899 tests in 260 files. m363 daily ops adds 9 tests in tests/daily-ops.test.ts: 2,910 tests in 261 files.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m356 adds 21 tests in 4 new files (death-loop 8, past-auto-heal 5, keeper-supervisor-death-loop 3, lender-chain-matrix 5) and 1 safe-list entry in tests/script-failure-gate.test.ts; m358 adds 21 tests in tests/dive-board.test.ts and 1 safe-list entry in tests/script-failure-gate.test.ts; m359 adds 8 tests (lender-chain-matrix 6, solana-liquidation 2): 2,890 tests in 258 files; m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json; m360 adds 3 tests in tests/docs-site.test.ts: 2,893 tests in 259 files. m363 adds 6 tests in tests/scout-targets.test.ts: 2,899 tests in 260 files. m363 daily ops adds 9 tests in tests/daily-ops.test.ts: 2,910 tests in 261 files; m364 adds 9 tests in tests/site.test.ts: 2,919 tests in 262 files.",
       "declares": {
-        "unit_tests": 2910,
-        "unit_files": 261
+        "unit_tests": 2919,
+        "unit_files": 262
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -6364,6 +6364,55 @@
       "role": "Nine m363 daily-ops guards: Monday-to-Sunday week rules and Week 1 boundaries, date validation, report existence guard, idempotent daily writes, weekly ZIP with 21 reports plus records export and summary, loud missing-date failure without a zip, stale-zip removal and ZIP name safety.",
       "pins": [
         "src/daily-ops.ts"
+      ]
+    },
+    {
+      "path": "src/site-telemetry.ts",
+      "tier": 3,
+      "kind": "code",
+      "role": "Read-only telemetry collector and renderer for the keeper website: reads handoff logs, git history, repository files, jobs files and the Supabase public ledger fresh, formats California times, marks failed reads FAILED in red, computes cron next runs and renders the telemetry fragment with source and read time on every value.",
+      "harm": "A failed read shown as zero or a private value or key echoed into HTML would mislead the operator; it is never imported by production code.",
+      "tested": "Pinned by tests/site.test.ts (FAILED rendering, report and watch numbers, cron next runs, full telemetry section structure).",
+      "gaps": "Live Supabase tables, phone keeper heartbeat and lock, staggered guard, profit ledger and rate budget are absent here and render FAILED until supplied on the server host."
+    },
+    {
+      "path": "src/site-pages.ts",
+      "tier": 3,
+      "kind": "code",
+      "role": "One static website build and guard for the keeper site: Home, Live telemetry, Dashboard, Reports and Docs pages with a shared left menu, breadcrumb and previous/next chain; markdown rendering with original headings as paragraphs, table headers as body cells and private URL or secret redaction; checkSite guard for missing pages, broken links, stale report and documentation pages, short headings and private or secret values.",
+      "harm": "A missing page, broken link or stale report page would make the private site lie about current data; the guard exists to fail red before that reaches Chenzo.",
+      "tested": "Pinned by tests/site.test.ts (build and check green, missing page red, broken link red, stale report red, short heading red, redaction and markdown heading rules).",
+      "gaps": "The static site reads the overview at build time; live telemetry numbers come from the server endpoint. Cloudflare deployment needs Chenzo's login or token."
+    },
+    {
+      "path": "scripts/site-build.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "CLI wrapper that builds the one keeper website into dist/site from src/site-pages.ts; npm run site:build.",
+      "gaps": "Output is local dist/site until a private Cloudflare host is set up."
+    },
+    {
+      "path": "scripts/site-check.ts",
+      "tier": 3,
+      "kind": "guard",
+      "role": "CLI guard for the built keeper website: exits 0 only when every page exists, every internal link resolves, no report or documentation page is stale, headings meet the full-phrase rule and no secret or private URL is present; npm run site:check.",
+      "gaps": "The guard checks the existing dist/site without rebuilding, so a source change needs npm run site:build first."
+    },
+    {
+      "path": "scripts/site-serve.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only local server for the keeper website: serves dist/site, renders /api/telemetry fresh on every request, supports private bind rules and optional DASH_TOKEN login and secret link, and has no write route; npm run site:serve.",
+      "gaps": "A public hostname needs a Cloudflare Tunnel and Access under Chenzo's chronos707 account, which needs Chenzo's login or token."
+    },
+    {
+      "path": "tests/site.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Nine m364 website guards: FAILED rendering for missing reads, report and watch numbers with California read times, cron next-run times, build and check green, and red-then-green proofs for missing page, broken link, stale report page, short heading and private URL redaction.",
+      "pins": [
+        "src/site-telemetry.ts",
+        "src/site-pages.ts"
       ]
     }
   ]

@@ -4052,6 +4052,24 @@
       "proof": "Gates with exit codes: check:docs 0, check:doc-scripts 0, check:index 0, check:layout 0, check:criticality 0, check:workflows 0, check:commands 0, check:vocabulary 0, check:site 0, check:stats 0, check:strict 0, check:complete 0, check:known-errors 0, check:runbook-lock 0, typecheck 0, schedule JSON/script validation 0. check:spec 1 from pre-existing three unknown addresses in docs/UNIVERSAL-DEPLOY-PLAN.md:125."
     },
     {
+      "id": "m364-one-keeper-website-with-live-telemetry-and-",
+      "title": "m364 one keeper website with live telemetry and connected pages",
+      "state": "done",
+      "opened": "2026-12-26T18:30:43Z",
+      "next": "Chenzo logs in to Cloudflare to create the private tunnel and Access policy, and sets SUPABASE_URL plus a Supabase service key on the server host for live queue rows, trade intents, fee ledger and error log reads.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-26T18:30:55Z",
+          "note": "freebuff: Built one read-only keeper website with connected Home, Live telemetry, Dashboard, Reports and Docs pages sharing one left menu, breadcrumb and previous/next links; live telemetry reads repository files, git, handoff logs and Supabase fresh every 20 seconds with source and California read time on every value and FAILED in red; added the site check guard, read-only server with optional device token login and secret link, docs/SITE.md and nine tests."
+        }
+      ],
+      "estimateMin": 120,
+      "closed": "2026-12-26T18:30:55Z",
+      "proof": "Guard red then green with exit codes: missing page exit 1, broken link exit 1, stale report page exit 1, rebuild and site:check exit 0 with 327 pages and 5502 links resolved. Live /api/telemetry returned ok true with 16 required sections and FAILED in red for missing reads. Auth check: unauth home 303, unauth API 401, bad secret link 401, good secret link 303, signed-in home 200. Vendor check: check:agent-rules exit 1 on pre-existing .doc-src files only; Cloudflare deploy blocked on Chenzo login or token; pre-existing check:spec drift fixed small and safe in docs/UNIVERSAL-DEPLOY-PLAN.md line 125."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
