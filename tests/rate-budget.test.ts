@@ -82,21 +82,23 @@ test('the repository host table has a source and read time for every row and nev
   for (const row of config.hosts) {
     assert.match(row.sourceUrl, /^https:\/\//, `${row.id} needs a vendor source URL`);
     assert.ok(row.sourceReadAt.length >= 10, `${row.id} needs a source read time`);
-    if (row.limitStatus === 'FAILED') {
-      assert.equal(row.limit, null, `${row.id}: a missing limit is null, never guessed`);
-      assert.equal(row.budgetPerMinute, 0, `${row.id}: a missing limit gets no budget`);
+    if (row.limitStatus === 'FAILED' || row.limitStatus === 'NOT_CALLED') {
+      assert.equal(row.limit, null, `${row.id}: a missing or not-called limit is null, never guessed`);
+      assert.equal(row.budgetPerMinute, 0, `${row.id}: a missing or not-called limit gets no budget`);
     } else {
-      assert.ok(typeof row.limit === 'number' && row.limit > 0, `${row.id}: OK limit is numeric`);
+      assert.ok(typeof row.limit === 'number' && row.limit > 0, `${row.id}: ${row.limitStatus} limit is numeric`);
       assert.ok(row.budgetPerMinute <= allowedCallsPerMinute(row), `${row.id}: budget stays under the headroom cap`);
+      if (row.limitStatus === 'OPERATOR_BUDGET') assert.match(row.limitNote, /operator/i, `${row.id}: an operator budget must be labelled as an operator budget`);
     }
   }
   const ids = new Set(config.hosts.map((row) => row.id));
   for (const needed of ['base-drpc', 'eth-drpc', 'etherscan-v2', 'supabase-rest', 'coinmarketcap', 'coindesk', 'oneinch', 'uniswap-trading', 'alchemy-rpc', 'jupiter-v1']) {
     assert.ok(ids.has(needed), `host table must include ${needed}`);
   }
-  const failed = config.hosts.find((row) => row.id === 'publicnode-eth');
-  assert.equal(failed?.limitStatus, 'FAILED');
-  assert.equal(failed?.limit, null);
+  const unlisted = config.hosts.find((row) => row.id === 'publicnode-eth');
+  assert.equal(unlisted?.limitStatus, 'OPERATOR_BUDGET');
+  assert.ok((unlisted?.limit ?? 0) > 0 && /operator budget/i.test(unlisted?.limitNote ?? ''));
+  assert.equal(config.hosts.filter((row) => row.limitStatus === 'FAILED').length, 0, 'no FAILED-limit row remains in the repo table');
   const g = config.hosts.find((row) => row.id === 'github-api');
   assert.ok((g?.limit ?? 0) > 0 && /hour/.test(g?.unit ?? ''), 'GitHub API has its documented per-hour limit');
 });
@@ -105,16 +107,16 @@ test('the one planned schedule adds up under every budget and shows radar calls 
   const config = loadRateBudgetConfig();
   const schedule = schedulePerMinute(config);
   for (const row of config.hosts) {
-    if (row.limitStatus !== 'OK') continue;
+    if (row.limitStatus === 'FAILED' || row.limitStatus === 'NOT_CALLED') continue;
     assert.ok((schedule[row.id] ?? 0) <= row.budgetPerMinute + 1e-9, `${row.id}: ${schedule[row.id]} planned vs budget ${row.budgetPerMinute}`);
   }
   const scan = radarScanCost(config);
   assert.equal(scan.before.totalCalls, 12, 'before: 11 RPC probes plus one Etherscan probe');
   assert.equal(scan.after.plannedCalls, 12, 'after: the same 12 planned calls are known before the run');
-  assert.equal(scan.after.sentCalls, 5, 'after: only 4 documented RPC hosts plus Etherscan are sent');
-  assert.equal(scan.after.skippedCalls, 7, 'after: 7 hosts with a FAILED limit are skipped before send');
+  assert.equal(scan.after.sentCalls, 12, 'after: every radar host now has a vendor limit or a labelled operator budget');
+  assert.equal(scan.after.skippedCalls, 0, 'after: no radar host is left FAILED before send');
   assert.equal(Object.keys(scan.before.callsByHost).length, 12);
-  assert.equal(Object.keys(scan.after.callsByHost).length, 5);
+  assert.equal(Object.keys(scan.after.callsByHost).length, 12);
   assert.ok(safeCallsPerHour(config) > 0);
 });
 

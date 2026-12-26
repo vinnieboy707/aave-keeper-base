@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-26 - Rate budget tiers: operator budget activates unlisted hosts (m368, spec version 39)
+
+spec-version: 39
+spec-sha256: 897e35b862e18af58340c61fc93a034a930df56300855de19a74141a4197debc
+
+- **What changed.** Added two named tiers to `config/rate-budget.json` and `src/rate-budget.ts`: `OPERATOR_BUDGET` for hosts whose vendor publishes no numeric limit (a low operator self-budget, 12 calls per minute unless listed, labelled as an operator budget and never stated as a vendor number) and `NOT_CALLED` for link-only explorer rows. All 32 `FAILED` rows were resolved: 29 became `OPERATOR_BUDGET`, 2 explorer link rows became `NOT_CALLED`, and Telegram became `OK` with its documented 30 messages per second Bot API limit. Zero `FAILED` rows remain. Added a `tiers` block to the config. Added the dRPC Arbitrum host to `config/opportunity-radar.json` earlier in this task so Arbitrum probes work under its documented 25 requests per second limit.
+- **Checks and limits.** `npx tsc --noEmit` exit 0; `check:rate-budget` exit 0 (55 hosts, 24 jobs, 0 errors, 246,182 safe calls/hour, radar planned 12 sent 12 skipped 0); `tests/rate-budget.test.ts` and `tests/opportunity-radar.test.ts` 24 pass 0 fail. Live radar run 2026-12-26 14:40:38 PST sent 13 live requests, hit 0 rate limits and had 0 failed probes; all 7 probed chains answered OK. Operator budgets are operator policy, not vendor limits; a real vendor number replaces them when one is published. No funds moved and no key printed.
+
 ## 2026-12-26 - Self-maintaining operations and reporting for Chenzo (m369, spec version 39)
 
 spec-version: 39

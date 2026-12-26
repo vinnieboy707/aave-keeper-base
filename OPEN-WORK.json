@@ -4146,6 +4146,23 @@
       "proof": "Arbitrum chain status in data/radar/snapshot-2026-12-26.json is partial:OK with rpcWorksNow OK (was FAILED); chains seen 4/8"
     },
     {
+      "id": "activate-unlisted-rate-budget-hosts-with-named-t",
+      "title": "Activate unlisted rate-budget hosts with named tiers and resolve every FAILED row",
+      "state": "done",
+      "opened": "2026-12-26T22:49:59Z",
+      "next": "Replace an operator budget with the real vendor number when a vendor publishes one; keyed providers still need Chenzo keys",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-26T22:50:11Z",
+          "note": "freebuff: Added OPERATOR_BUDGET and NOT_CALLED rate-budget tiers; resolved all 32 FAILED rows (29 OPERATOR_BUDGET, 2 NOT_CALLED explorer link rows, Telegram OK with documented 30 msg/s limit). Updated controller validation/snapshot, radar refusal message, CLI and site telemetry, docs and vocabulary canon."
+        }
+      ],
+      "closed": "2026-12-26T22:50:11Z",
+      "proof": "config/rate-budget.json has 0 FAILED rows (55 hosts: 24 OK, 29 OPERATOR_BUDGET, 2 NOT_CALLED); data/radar/snapshot-2026-12-26.json shows failed 0 and 7 probed chains RPC OK"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

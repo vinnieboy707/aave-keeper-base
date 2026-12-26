@@ -1181,7 +1181,7 @@ export async function collectTelemetry(root: string, now: Date = new Date(), env
           `${host.id} is called for ${host.calledFor}`,
           `limit ${host.limit ?? 'FAILED (not documented)'} ${host.unit}; allowed ${host.budgetPerMinute} per minute; planned ${host.plannedPerMinute} per minute; cost ${host.callCost} ${host.costUnit} per call`,
           `calls made ${host.callsMade}; calls in window ${host.callsInWindow}; calls left this window ${host.callsLeftWindow}; calls left this minute ${host.callsLeftMinute}; time until reset ${host.timeToResetSeconds} seconds`,
-          `headroom kept ${host.headroomPct} percent; rate multiplier ${host.rateMultiplier}; current state ${host.limitStatus === 'OK' ? host.state : 'FAILED limit'}`,
+          `headroom kept ${host.headroomPct} percent; rate multiplier ${host.rateMultiplier}; current state ${host.limitStatus === 'OK' ? host.state : host.limitStatus === 'OPERATOR_BUDGET' ? `${host.state} under operator budget (vendor limit not listed)` : host.limitStatus === 'NOT_CALLED' ? 'not called (link or reference row)' : 'FAILED limit'}`,
           `${host.active ? 'ACTIVE host now' : 'not the active host'}; live state ${host.liveState}; fallback host order ${host.fallbacks.length > 0 ? host.fallbacks.join(' then ') : 'no fallback host listed'}`,
         ],
         source: `source ${host.sourceUrl} read ${host.sourceReadAt}`,

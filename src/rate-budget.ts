@@ -23,6 +23,8 @@ export interface RateQuota {
   costPerCall: number;
 }
 
+export type LimitStatus = 'OK' | 'OPERATOR_BUDGET' | 'NOT_CALLED' | 'FAILED';
+
 export interface RateHost {
   id: string;
   host: string;
@@ -31,7 +33,7 @@ export interface RateHost {
   limit: number | null;
   unit: string;
   windowSeconds: number;
-  limitStatus: 'OK' | 'FAILED';
+  limitStatus: LimitStatus;
   limitNote: string;
   sourceUrl: string;
   sourceReadAt: string;
@@ -148,7 +150,7 @@ export interface RateHostSnapshot {
   calledFor: string;
   limit: number | null;
   unit: string;
-  limitStatus: 'OK' | 'FAILED';
+  limitStatus: LimitStatus;
   budgetPerMinute: number;
   plannedPerMinute: number;
   headroomPct: number;
@@ -211,13 +213,24 @@ function nonNegative(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0;
 }
 
+/** True when a row carries a usable number: a vendor limit (OK) or a clearly labelled operator budget. */
+export function hasUsableLimit(spec: RateHost): boolean {
+  return spec.limitStatus === 'OK' || spec.limitStatus === 'OPERATOR_BUDGET';
+}
+
+function unusableReason(spec: RateHost): string {
+  return spec.limitStatus === 'NOT_CALLED'
+    ? 'NOT CALLED: link or reference row; no request sent'
+    : 'LIMIT FAILED: no documented numeric limit';
+}
+
 function isComputeLimit(spec: RateHost): boolean {
   return /compute unit/i.test(spec.unit) || /compute unit/i.test(spec.costUnit);
 }
 
 /** Allowed calls in the host's own limit window after keeping headroom unused. */
 export function allowedWindowCalls(spec: RateHost): number {
-  if (spec.limitStatus !== 'OK' || spec.limit === null) return 0;
+  if (!hasUsableLimit(spec) || spec.limit === null) return 0;
   const base = spec.limit * (1 - spec.headroomPct / 100);
   if (isComputeLimit(spec)) {
     const perCall = spec.callCost > 0 ? spec.callCost : 1;
@@ -228,13 +241,13 @@ export function allowedWindowCalls(spec: RateHost): number {
 
 /** Allowed units in the host's own limit window (compute units or calls). */
 export function allowedWindowUnits(spec: RateHost): number {
-  if (spec.limitStatus !== 'OK' || spec.limit === null) return 0;
+  if (!hasUsableLimit(spec) || spec.limit === null) return 0;
   const base = spec.limit * (1 - spec.headroomPct / 100);
   return isComputeLimit(spec) ? Math.floor(base) : Math.max(1, Math.floor(base));
 }
 
 export function allowedCallsPerMinute(spec: RateHost): number {
-  if (spec.limitStatus !== 'OK' || spec.limit === null || spec.windowSeconds <= 0) return 0;
+  if (!hasUsableLimit(spec) || spec.limit === null || spec.windowSeconds <= 0) return 0;
   const perMinute = (spec.limit * 60 * (1 - spec.headroomPct / 100)) / spec.windowSeconds;
   return Math.floor(isComputeLimit(spec) ? perMinute / Math.max(1, spec.callCost) : perMinute);
 }
@@ -261,8 +274,15 @@ export function validateRateBudgetConfig(config: RateBudgetConfig): string[] {
     if (spec.limitStatus === 'FAILED') {
       if (spec.limit !== null) errors.push(`${label}: FAILED limit must be null, never guessed`);
       if (spec.budgetPerMinute !== 0) errors.push(`${label}: FAILED limit must have budget 0`);
-    } else if (spec.limitStatus === 'OK') {
-      if (!finitePositive(spec.limit)) errors.push(`${label}: OK limit must be a positive number`);
+    } else if (spec.limitStatus === 'NOT_CALLED') {
+      if (spec.limit !== null) errors.push(`${label}: NOT_CALLED row must have limit null`);
+      if (spec.budgetPerMinute !== 0) errors.push(`${label}: NOT_CALLED row must have budget 0`);
+      if (Array.isArray(spec.fallbacks) && spec.fallbacks.length > 0) errors.push(`${label}: NOT_CALLED row must have no fallbacks`);
+    } else if (spec.limitStatus === 'OK' || spec.limitStatus === 'OPERATOR_BUDGET') {
+      if (spec.limitStatus === 'OPERATOR_BUDGET' && !/operator/i.test(spec.limitNote)) {
+        errors.push(`${label}: OPERATOR_BUDGET limitNote must name it as an operator budget, not a vendor limit`);
+      }
+      if (!finitePositive(spec.limit)) errors.push(`${label}: ${spec.limitStatus} limit must be a positive number`);
       if (!finitePositive(spec.windowSeconds)) errors.push(`${label}: windowSeconds must be positive`);
       if (!nonNegative(spec.headroomPct) || spec.headroomPct >= 100) errors.push(`${label}: headroomPct must be 0 to below 100`);
       if (!finitePositive(spec.budgetPerMinute)) errors.push(`${label}: budgetPerMinute must be positive`);
@@ -274,7 +294,7 @@ export function validateRateBudgetConfig(config: RateBudgetConfig): string[] {
         if (!finitePositive(spec.dailyLimit)) errors.push(`${label}: dailyLimit must be positive`);
         else if (spec.headroomPct >= 100) errors.push(`${label}: daily headroom is invalid`);
       }
-    } else errors.push(`${label}: limitStatus must be OK or FAILED`);
+    } else errors.push(`${label}: limitStatus must be OK, OPERATOR_BUDGET, NOT_CALLED or FAILED`);
     if (!finitePositive(spec.callCost)) errors.push(`${label}: callCost must be positive`);
     if (!Array.isArray(spec.fallbacks)) errors.push(`${label}: fallbacks must be a list`);
     if (spec.quota !== undefined) {
@@ -292,7 +312,12 @@ export function validateRateBudgetConfig(config: RateBudgetConfig): string[] {
     else if (jobIds.has(job.id)) errors.push(`duplicate job id: ${job.id}`);
     else jobIds.add(job.id);
     if (!Array.isArray(job.hosts) || job.hosts.length === 0) errors.push(`job ${job.id}: hosts must not be empty`);
-    for (const hostId of job.hosts ?? []) if (!ids.has(hostId)) errors.push(`job ${job.id}: host ${hostId} is not in the host table`);
+    for (const hostId of job.hosts ?? []) {
+      if (!ids.has(hostId)) errors.push(`job ${job.id}: host ${hostId} is not in the host table`);
+      else if (config.hosts.find((host) => host.id === hostId)?.limitStatus === 'NOT_CALLED') {
+        errors.push(`job ${job.id}: host ${hostId} is marked NOT_CALLED and cannot be in a job`);
+      }
+    }
     for (const hostId of Object.keys(job.callsPerMinute ?? {})) if (!ids.has(hostId)) errors.push(`job ${job.id}: callsPerMinute host ${hostId} is not in the host table`);
     for (const hostId of Object.keys(job.callsPerRun ?? {})) if (!ids.has(hostId)) errors.push(`job ${job.id}: callsPerRun host ${hostId} is not in the host table`);
     if (job.callsPerRun !== undefined && !finitePositive(job.cadenceMinutes)) errors.push(`job ${job.id}: callsPerRun needs cadenceMinutes`);
@@ -306,7 +331,7 @@ export function validateRateBudgetConfig(config: RateBudgetConfig): string[] {
   const scheduled = schedulePerMinute(config);
   for (const spec of config.hosts) {
     const planned = scheduled[spec.id] ?? 0;
-    if (spec.limitStatus !== 'OK') continue;
+    if (!hasUsableLimit(spec)) continue;
     if (planned > spec.budgetPerMinute + 1e-9) {
       errors.push(`host ${spec.id}: scheduled ${planned.toFixed(4)} calls/min crosses our budget ${spec.budgetPerMinute}/min`);
     }
@@ -348,7 +373,7 @@ export function schedulePerMinute(config: RateBudgetConfig): Record<string, numb
 export function safeCallsPerHour(config: RateBudgetConfig): number {
   let total = 0;
   for (const spec of config.hosts) {
-    if (spec.limitStatus !== 'OK') continue;
+    if (!hasUsableLimit(spec)) continue;
     let perMinute = spec.budgetPerMinute;
     if (spec.dailyLimit !== undefined) perMinute = Math.min(perMinute, (spec.dailyLimit * (1 - spec.headroomPct / 100)) / 1440);
     if (spec.quota !== undefined) {
@@ -374,7 +399,8 @@ export function radarScanCost(config: RateBudgetConfig): RadarScanCost {
   for (const [hostId, calls] of Object.entries(planned)) {
     const hostLabel = byId.get(hostId)?.host ?? hostId;
     plannedTotal += calls;
-    if (byId.get(hostId)?.limitStatus === 'OK') {
+    const spec = byId.get(hostId);
+    if (spec !== undefined && hasUsableLimit(spec)) {
       callsByHost[hostLabel] = calls;
       sent += calls;
     } else {
@@ -482,14 +508,14 @@ export class RateBudgetController {
         dayUsed: 0,
         quotaStart: 0,
         quotaUsed: 0,
-        tokens: spec.limitStatus === 'OK' ? capacity : 0,
+        tokens: hasUsableLimit(spec) ? capacity : 0,
         capacity,
         lastRefill: started,
         rateMultiplier: 1,
         limitErrors: 0,
         blockedUntil: 0,
-        state: spec.limitStatus === 'OK' ? 'OK' : 'FAILED',
-        reason: spec.limitStatus === 'OK' ? undefined : 'LIMIT FAILED: no documented numeric limit',
+        state: hasUsableLimit(spec) ? 'OK' : 'FAILED',
+        reason: hasUsableLimit(spec) ? undefined : unusableReason(spec),
         totalCalls: 0,
         lastUsedAt: 0,
       });
@@ -544,7 +570,7 @@ export class RateBudgetController {
   }
 
   private expire(state: HostState, now: number): void {
-    if (state.spec.limitStatus !== 'OK') {
+    if (!hasUsableLimit(state.spec)) {
       state.state = 'FAILED';
       return;
     }
@@ -601,8 +627,8 @@ export class RateBudgetController {
 
   private evaluate(state: HostState, now: number): Availability {
     const spec = state.spec;
-    if (spec.limitStatus !== 'OK' || spec.limit === null) {
-      return { ok: false, waitMs: null, reason: 'LIMIT FAILED: no documented numeric limit', skipped: true };
+    if (!hasUsableLimit(spec) || spec.limit === null) {
+      return { ok: false, waitMs: null, reason: unusableReason(spec), skipped: true };
     }
     if (state.state === 'FAILED') {
       return { ok: false, waitMs: null, reason: state.reason ?? 'host is marked FAILED', skipped: true };
@@ -898,9 +924,9 @@ export class RateBudgetController {
       this.rollWindows(state, now);
       const spec = state.spec;
       const windowMs = spec.windowSeconds * 1000;
-      const windowLeft = spec.limitStatus === 'OK' ? Math.max(0, allowedWindowCalls(spec) - state.windowUsed) : 0;
-      const minuteCap = spec.limitStatus === 'OK' ? Math.max(1, Math.floor(spec.budgetPerMinute * state.rateMultiplier)) : 0;
-      const minuteLeft = spec.limitStatus === 'OK' ? Math.max(0, minuteCap - state.minuteUsed) : 0;
+      const windowLeft = hasUsableLimit(spec) ? Math.max(0, allowedWindowCalls(spec) - state.windowUsed) : 0;
+      const minuteCap = hasUsableLimit(spec) ? Math.max(1, Math.floor(spec.budgetPerMinute * state.rateMultiplier)) : 0;
+      const minuteLeft = hasUsableLimit(spec) ? Math.max(0, minuteCap - state.minuteUsed) : 0;
       hosts.push({
         id: spec.id,
         host: spec.host,
@@ -921,7 +947,7 @@ export class RateBudgetController {
         timeToResetSeconds: Math.max(0, Math.round((windowResetAt(state.windowStart || now, now, windowMs) - now) / 1000)),
         minuteResetSeconds: Math.max(0, Math.round((windowResetAt(state.minuteStart || now, now, 60_000) - now) / 1000)),
         rateMultiplier: state.rateMultiplier,
-        state: state.blockedUntil > now ? (state.state === 'COOLDOWN' ? 'COOLDOWN' : 'FAILED') : spec.limitStatus === 'OK' ? 'OK' : 'FAILED',
+        state: state.blockedUntil > now ? (state.state === 'COOLDOWN' ? 'COOLDOWN' : 'FAILED') : hasUsableLimit(spec) ? 'OK' : 'FAILED',
         active: spec.id === active,
         liveState: spec.liveState,
         fallbacks: [...spec.fallbacks],

@@ -16,6 +16,7 @@ import {
   safeCallsPerHour,
   radarScanCost,
   RateBudgetController,
+  hasUsableLimit,
   sharedRateBudget,
   writeRateBudgetRecord,
   type RateHost,
@@ -102,15 +103,19 @@ let skippedKeyed = 0;
 
 if (noProbe) {
   for (const spec of config.hosts) {
-    if (spec.limitStatus !== 'OK') {
-      controller.setLiveState(spec.id, `FAILED limit: no documented numeric limit, no request sent; recorded ${spec.liveState}`);
+    if (!hasUsableLimit(spec)) {
+      controller.setLiveState(spec.id, spec.limitStatus === 'NOT_CALLED'
+        ? `NOT CALLED: link or reference row, no request sent; recorded ${spec.liveState}`
+        : `FAILED limit: no documented numeric limit, no request sent; recorded ${spec.liveState}`);
     }
   }
 } else {
   for (const spec of config.hosts) {
-    if (spec.limitStatus !== 'OK' || spec.limit === null) {
+    if (!hasUsableLimit(spec) || spec.limit === null) {
       skippedLimitFailed += 1;
-      controller.setLiveState(spec.id, `FAILED limit: no documented numeric limit, no request sent; recorded ${spec.liveState}`);
+      controller.setLiveState(spec.id, spec.limitStatus === 'NOT_CALLED'
+        ? `NOT CALLED: link or reference row, no request sent; recorded ${spec.liveState}`
+        : `FAILED limit: no documented numeric limit, no request sent; recorded ${spec.liveState}`);
       continue;
     }
     const target = probeTarget(spec);
@@ -167,7 +172,8 @@ if (wantJson) {
   console.log(`hosts ${snapshot.hosts.length}; active host ${snapshot.activeHost ?? 'none'}; total safe calls/hour ${snapshot.totalSafeCallsPerHour}; probes sent ${probed} (ok ${probeOk}, failed ${probeFailed}); skipped limit FAILED ${skippedLimitFailed}; skipped key-gated ${skippedKeyed}`);
   console.log('host | state | planned/min | calls made | calls left minute | reset s | active');
   for (const host of snapshot.hosts) {
-    console.log(`${host.id} | ${host.limitStatus === 'OK' ? host.state : 'LIMIT_FAILED'} | ${host.plannedPerMinute} | ${host.callsMade} | ${host.callsLeftMinute} | ${host.minuteResetSeconds} | ${host.active ? 'YES' : 'no'}`);
+    const tier = host.limitStatus === 'OK' ? host.state : host.limitStatus === 'OPERATOR_BUDGET' ? 'OPERATOR_BUDGET' : host.limitStatus === 'NOT_CALLED' ? 'NOT_CALLED' : 'LIMIT_FAILED';
+    console.log(`${host.id} | ${tier} | ${host.plannedPerMinute} | ${host.callsMade} | ${host.callsLeftMinute} | ${host.minuteResetSeconds} | ${host.active ? 'YES' : 'no'}`);
   }
   console.log(`radar scan cost: before ${radar.before.totalCalls} calls; after planned ${radar.after.plannedCalls}, sent ${radar.after.sentCalls}, skipped ${radar.after.skippedCalls}`);
 }

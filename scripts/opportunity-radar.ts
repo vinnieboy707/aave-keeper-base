@@ -27,7 +27,7 @@ import {
   type RadarLenderRow,
   type ReadStatus,
 } from '../src/opportunity-radar.js';
-import { budgetedFetch, sharedRateBudget, writeRateBudgetRecord } from '../src/rate-budget.js';
+import { budgetedFetch, hasUsableLimit, sharedRateBudget, writeRateBudgetRecord } from '../src/rate-budget.js';
 
 const ROOT = process.cwd();
 const CONFIG_FILE = 'config/opportunity-radar.json';
@@ -99,8 +99,11 @@ function rateBudgetRefusal(url: string): string | undefined {
   const id = budget.hostIdFor(url);
   if (id === undefined) return 'host is not listed in config/rate-budget.json; missing limit is FAILED and no request was sent';
   const spec = budget.hostSpec(id);
-  if (spec === undefined || spec.limitStatus !== 'OK' || spec.limit === null) {
-    return `LIMIT FAILED for ${id}: no documented numeric limit; no request was sent`;
+  if (spec === undefined) return `host ${id} is missing from config/rate-budget.json; no request was sent`;
+  if (!hasUsableLimit(spec) || spec.limit === null) {
+    return spec.limitStatus === 'NOT_CALLED'
+      ? `NOT CALLED for ${id}: link or reference row; no request was sent`
+      : `LIMIT FAILED for ${id}: no documented numeric limit; no request was sent`;
   }
   return undefined;
 }
