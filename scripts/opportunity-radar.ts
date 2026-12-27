@@ -28,6 +28,12 @@ import {
   type ReadStatus,
 } from '../src/opportunity-radar.js';
 import { budgetedFetch, hasUsableLimit, sharedRateBudget, writeRateBudgetRecord } from '../src/rate-budget.js';
+import {
+  emptyOpportunityQueue,
+  parseOpportunityQueue,
+  queueFromRadarAlerts,
+  serializeOpportunityQueue,
+} from '../src/opportunity-queue.js';
 
 const ROOT = process.cwd();
 const CONFIG_FILE = 'config/opportunity-radar.json';
@@ -42,6 +48,7 @@ const OUT_FILE = 'data/radar/snapshot-2026-12-26.json';
 const ALERTS_FILE = 'data/radar/alerts-2026-12-26.jsonl';
 const NEAR_FILE = 'data/radar/near-misses-2026-12-26.jsonl';
 const STATE_HISTORY_FILE = 'state/radar/history.jsonl';
+const QUEUE_FILE = 'state/radar/opportunity-queue.json';
 
 const args = new Set(process.argv.slice(2));
 const LIVE = !args.has('--no-live');
@@ -697,6 +704,20 @@ if (existsSync(`${ROOT}/${STATE_HISTORY_FILE}`) === false) {
   // appendFileSync creates the file; this branch is unreachable and kept only as a sanity check.
   process.exitCode = 1;
 }
+
+let opportunityQueue = emptyOpportunityQueue(startedMs);
+if (existsSync(`${ROOT}/${QUEUE_FILE}`)) {
+  try {
+    opportunityQueue = parseOpportunityQueue(readFileSync(`${ROOT}/${QUEUE_FILE}`, 'utf8'));
+  } catch (error) {
+    console.error(`FAILED opportunity queue ${QUEUE_FILE}: ${error instanceof Error ? error.message : String(error)}`);
+    process.exitCode = 1;
+  }
+}
+opportunityQueue = queueFromRadarAlerts(opportunityQueue, alerts, startedMs);
+mkdirSync(dirname(`${ROOT}/${QUEUE_FILE}`), { recursive: true });
+writeFileSync(`${ROOT}/${QUEUE_FILE}`, serializeOpportunityQueue(opportunityQueue));
+console.log(`opportunity queue: ${QUEUE_FILE} (${opportunityQueue.items.length} item(s), ${opportunityQueue.items.filter((item) => item.status === 'queued').length} queued, ${opportunityQueue.items.filter((item) => item.status === 'unmatched').length} unmatched)`);
 
 writeRateBudgetRecord(ROOT, sharedRateBudget());
 console.log(`opportunity radar ${readAtPt}: chains seen ${chainSummary.seen}/${chains.length} (not seen ${chainSummary.notSeen}, failed ${chainSummary.failed}); venues seen ${venueSummary.seen}/${venues.length}; pairs with live quotes ${snapshot.counts.pairsQuotedLive}; accounts mainnet ${snapshot.counts.accountsMainnetDiscovered} discovered / ${snapshot.counts.accountsMainnetWithDebt} with debt; lenders borrowable today ${borrowableToday}/18; alerts last 24h ${alerts.length}, near misses ${nearMisses.length}; live requests ${liveRequests}, rate limits ${liveLimitsHit}, failed probes ${liveFailures}; cost USD 0; elapsed ${elapsedMs} ms`);

@@ -3304,6 +3304,7 @@
             "src/path-cache-file.ts",
             "src/phone-command.ts",
             "src/phone-finish.ts",
+            "src/price-ping.ts",
             "src/rpc-pool.ts",
             "src/signer.ts",
             "src/solana-liquidation.ts",
@@ -14594,6 +14595,97 @@
       ]
     },
     {
+      "path": "src/dive-noise.ts",
+      "sha256": "f467728663f83d7f3181227230c4fd9b05b9decac7a37d7fad7d5d97427a9fcd",
+      "lines": 134,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/dive-noise.ts",
+          "name": "appendHealthSample",
+          "line": 47,
+          "params": [
+            {
+              "name": "previous",
+              "type": "readonly HealthSample[] | undefined",
+              "optional": false
+            },
+            {
+              "name": "current",
+              "type": "HealthSample",
+              "optional": false
+            }
+          ],
+          "returns": "HealthSample[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "filter",
+            "isFinite",
+            "parseRaw",
+            "slice",
+            "toString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "dive noise: sample atMs must be finite",
+            "dive noise: sample time must be later than the previous sample"
+          ],
+          "callers": [
+            "src/watch-near-alerts.ts"
+          ]
+        },
+        {
+          "module": "src/dive-noise.ts",
+          "name": "evaluateDiveNoise",
+          "line": 64,
+          "params": [
+            {
+              "name": "samples",
+              "type": "readonly HealthSample[]",
+              "optional": false
+            }
+          ],
+          "returns": "DiveNoiseResult",
+          "returnKeys": [
+            "currentSlopeRawPerHour",
+            "diving",
+            "dropRateRawPerHour",
+            "noiseRawPerHour",
+            "ready",
+            "reason",
+            "samples",
+            "thresholdRawPerHour"
+          ],
+          "complete": true,
+          "calls": [
+            "BigInt",
+            "abs",
+            "isFinite",
+            "map",
+            "parseRaw",
+            "push",
+            "slice",
+            "sort",
+            "toString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/watch-near-alerts.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/end-to-end.ts",
       "sha256": "75740e7608a275837b21aaaf92a2d880a198ff16e73bcb40f22c07d6198090c5",
       "lines": 54,
@@ -15343,6 +15435,238 @@
             "src/self-repair.ts",
             "src/triggers.ts",
             "src/webhook.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/executor-double-tap.ts",
+      "sha256": "a84dc79853293d4aabb5fedc6db991e5a12dc09dd71b8e572e90ace1064558bb",
+      "lines": 361,
+      "imports": [
+        {
+          "local": "adverseMovesForLegs",
+          "imported": "adverseMovesForLegs",
+          "from": "./price-ping.js"
+        },
+        {
+          "local": "DoubleTapPriceCheck",
+          "imported": "DoubleTapPriceCheck",
+          "from": "./price-ping.js"
+        },
+        {
+          "local": "PricePingBook",
+          "imported": "PricePingBook",
+          "from": "./price-ping.js"
+        },
+        {
+          "local": "PricePingRead",
+          "imported": "PricePingRead",
+          "from": "./price-ping.js"
+        },
+        {
+          "local": "advanceOpportunity",
+          "imported": "advanceOpportunity",
+          "from": "./opportunity-queue.js"
+        },
+        {
+          "local": "queueHead",
+          "imported": "queueHead",
+          "from": "./opportunity-queue.js"
+        },
+        {
+          "local": "setFirstPriceBlock",
+          "imported": "setFirstPriceBlock",
+          "from": "./opportunity-queue.js"
+        },
+        {
+          "local": "OpportunityQueue",
+          "imported": "OpportunityQueue",
+          "from": "./opportunity-queue.js"
+        },
+        {
+          "local": "OpportunityQueueItem",
+          "imported": "OpportunityQueueItem",
+          "from": "./opportunity-queue.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/executor-double-tap.ts",
+          "name": "netAfterFees",
+          "line": 56,
+          "params": [
+            {
+              "name": "costs",
+              "type": "DoubleTapCosts",
+              "optional": false
+            }
+          ],
+          "returns": "NetResult",
+          "returnKeys": [
+            "feesUsd",
+            "netUsd"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "isFinite",
+            "round"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "double tap: cost ${name} must be a finite non-negative number, got ${String(value)}"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/executor-double-tap.ts",
+          "name": "precheckDoubleTap",
+          "line": 130,
+          "params": [
+            {
+              "name": "input",
+              "type": "PrecheckInput",
+              "optional": false
+            }
+          ],
+          "returns": "DoubleTapPrecheck",
+          "returnKeys": [
+            "code",
+            "feesUsd",
+            "freshBlock",
+            "item",
+            "netUsd",
+            "ok",
+            "priceCheck",
+            "reason"
+          ],
+          "complete": true,
+          "calls": [
+            "adverseMovesForLegs",
+            "join",
+            "map",
+            "netAfterFees"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "fee_unknown",
+            "net_not_positive",
+            "not_matched",
+            "price_adverse",
+            "prices_missing",
+            "stale_block"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/executor-double-tap.ts",
+          "name": "verifySubmissionReceipt",
+          "line": 193,
+          "params": [
+            {
+              "name": "receipt",
+              "type": "DoubleTapReceipt",
+              "optional": false
+            },
+            {
+              "name": "owner",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "ReceiptCheck",
+          "returnKeys": [
+            "code",
+            "ok",
+            "reason"
+          ],
+          "complete": true,
+          "calls": [
+            "BigInt",
+            "sameAddress",
+            "test"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "owner_mismatch",
+            "profit_failed",
+            "receipt_bad",
+            "repay_failed",
+            "submit_refused"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/executor-double-tap.ts",
+          "name": "runExecutorDoubleTap",
+          "line": 263,
+          "params": [
+            {
+              "name": "queue",
+              "type": "OpportunityQueue",
+              "optional": false
+            },
+            {
+              "name": "deps",
+              "type": "DoubleTapDeps",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<DoubleTapOutcome>",
+          "returnKeys": [
+            "code",
+            "item",
+            "netUsd",
+            "ok",
+            "queue",
+            "reason",
+            "receipt"
+          ],
+          "complete": false,
+          "calls": [
+            "String",
+            "advanceOpportunity",
+            "compare",
+            "costsFor",
+            "dryRun",
+            "fail",
+            "get",
+            "latest",
+            "log",
+            "now",
+            "precheckDoubleTap",
+            "queueHead",
+            "reReadPrices",
+            "record",
+            "setFirstPriceBlock",
+            "submit",
+            "verifySubmissionReceipt"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "dry_run_only",
+            "queue_empty",
+            "submitted"
+          ],
+          "callers": [
+            "scripts/executor-double-tap.ts"
           ]
         }
       ]
@@ -20764,6 +21088,7 @@
             "scripts/deploy.ts",
             "scripts/docs-gen.ts",
             "scripts/env-canon-check.ts",
+            "scripts/executor-double-tap.ts",
             "scripts/executor.ts",
             "scripts/eyes-scan.ts",
             "scripts/feed.ts",
@@ -20797,6 +21122,7 @@
             "scripts/policy-check.ts",
             "scripts/pool-scan.ts",
             "scripts/preflight.ts",
+            "scripts/price-ping.ts",
             "scripts/profit-report.ts",
             "scripts/profit-track-check.ts",
             "scripts/rate-budget.ts",
@@ -20862,6 +21188,7 @@
             "src/direction.ts",
             "src/env-canon.ts",
             "src/execute.ts",
+            "src/executor-double-tap.ts",
             "src/executor.ts",
             "src/fatal.ts",
             "src/fee-ledger.ts",
@@ -27319,6 +27646,310 @@
       ]
     },
     {
+      "path": "src/opportunity-queue.ts",
+      "sha256": "e5f2bae5055b77c3be6ac3b83577bcef29bc9418432bc4334805cc41d75e5368",
+      "lines": 294,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/opportunity-queue.ts",
+          "name": "emptyOpportunityQueue",
+          "line": 103,
+          "params": [
+            {
+              "name": "nowMs",
+              "type": "inferred",
+              "optional": true,
+              "default": "0"
+            }
+          ],
+          "returns": "OpportunityQueue",
+          "returnKeys": [
+            "items",
+            "schema",
+            "updatedAtMs"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/executor-double-tap.ts",
+            "scripts/opportunity-radar.ts"
+          ]
+        },
+        {
+          "module": "src/opportunity-queue.ts",
+          "name": "enqueueOpportunity",
+          "line": 160,
+          "params": [
+            {
+              "name": "queue",
+              "type": "OpportunityQueue",
+              "optional": false
+            },
+            {
+              "name": "input",
+              "type": "EnqueueInput",
+              "optional": false
+            }
+          ],
+          "returns": "{ queue: OpportunityQueue; item: OpportunityQueueItem; added: boolean }",
+          "returnKeys": [
+            "added",
+            "item",
+            "queue"
+          ],
+          "complete": true,
+          "calls": [
+            "filter",
+            "find",
+            "join",
+            "lenderFor",
+            "venueFor"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/opportunity-queue.ts",
+          "name": "queueHead",
+          "line": 199,
+          "params": [
+            {
+              "name": "queue",
+              "type": "OpportunityQueue",
+              "optional": false
+            }
+          ],
+          "returns": "OpportunityQueueItem | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/executor-double-tap.ts"
+          ]
+        },
+        {
+          "module": "src/opportunity-queue.ts",
+          "name": "advanceOpportunity",
+          "line": 203,
+          "params": [
+            {
+              "name": "queue",
+              "type": "OpportunityQueue",
+              "optional": false
+            },
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "status",
+              "type": "OpportunityStatus",
+              "optional": false
+            },
+            {
+              "name": "note",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "nowMs",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "{ queue: OpportunityQueue; item: OpportunityQueueItem | undefined }",
+          "returnKeys": [
+            "item",
+            "queue"
+          ],
+          "complete": false,
+          "calls": [
+            "map"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/executor-double-tap.ts"
+          ]
+        },
+        {
+          "module": "src/opportunity-queue.ts",
+          "name": "setFirstPriceBlock",
+          "line": 226,
+          "params": [
+            {
+              "name": "queue",
+              "type": "OpportunityQueue",
+              "optional": false
+            },
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "block",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "nowMs",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "OpportunityQueue",
+          "returnKeys": [
+            "items",
+            "updatedAtMs"
+          ],
+          "complete": false,
+          "calls": [
+            "map"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/executor-double-tap.ts"
+          ]
+        },
+        {
+          "module": "src/opportunity-queue.ts",
+          "name": "parseOpportunityQueue",
+          "line": 243,
+          "params": [
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "OpportunityQueue",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "isArray",
+            "parse"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "opportunity queue has no items array",
+            "opportunity queue must have schema ${OPPORTUNITY_QUEUE_SCHEMA}"
+          ],
+          "callers": [
+            "scripts/executor-double-tap.ts",
+            "scripts/opportunity-radar.ts"
+          ]
+        },
+        {
+          "module": "src/opportunity-queue.ts",
+          "name": "serializeOpportunityQueue",
+          "line": 252,
+          "params": [
+            {
+              "name": "queue",
+              "type": "OpportunityQueue",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "stringify"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/executor-double-tap.ts",
+            "scripts/opportunity-radar.ts"
+          ]
+        },
+        {
+          "module": "src/opportunity-queue.ts",
+          "name": "queueFromRadarAlerts",
+          "line": 257,
+          "params": [
+            {
+              "name": "queue",
+              "type": "OpportunityQueue",
+              "optional": false
+            },
+            {
+              "name": "alerts",
+              "type": "readonly {\n    rule: string;\n    chain: string;\n    subject: string;\n    numbers: Record<string, string | number | boolean | null>;\n    readAtPt: string;\n  }[]",
+              "optional": false
+            },
+            {
+              "name": "nowMs",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "catalog",
+              "type": "OpportunityCatalog",
+              "optional": true,
+              "default": "DEFAULT_OPPORTUNITY_CATALOG"
+            }
+          ],
+          "returns": "OpportunityQueue",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "enqueueOpportunity",
+            "slice",
+            "startsWith"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/opportunity-radar.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/opportunity-radar.ts",
       "sha256": "722f0ae643db279a0c84457fddde81c3e857a0022d6f728633323ea166514a8c",
       "lines": 435,
@@ -27399,6 +28030,7 @@
             "src/direction.ts",
             "src/dislocation.ts",
             "src/event-feed.ts",
+            "src/executor-double-tap.ts",
             "src/eyes.ts",
             "src/first-send-rehearsal.ts",
             "src/gas-bid.ts",
@@ -27421,6 +28053,7 @@
             "src/prepared-routes.ts",
             "src/prepared.ts",
             "src/price-hook.ts",
+            "src/price-ping.ts",
             "src/profit-track.ts",
             "src/rate-budget.ts",
             "src/reliquidation-focus.ts",
@@ -33114,6 +33747,240 @@
           "refusals": [],
           "callers": [
             "src/keeper.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/price-ping.ts",
+      "sha256": "a303962dfc653bda861b32bda0b5695dc067ba9ddedf1723d36ce5dd4a6dbfc2",
+      "lines": 380,
+      "imports": [
+        {
+          "local": "decodeFunctionResult",
+          "imported": "decodeFunctionResult",
+          "from": "viem"
+        },
+        {
+          "local": "encodeFunctionData",
+          "imported": "encodeFunctionData",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/price-ping.ts",
+          "name": "planPricePingPace",
+          "line": 106,
+          "params": [
+            {
+              "name": "config",
+              "type": "PricePingChainConfig",
+              "optional": false
+            }
+          ],
+          "returns": "PricePingPace",
+          "returnKeys": [
+            "blockInterval",
+            "callsPerMinute",
+            "chain",
+            "effectiveBudgetPerMinute",
+            "everyBlock",
+            "hostBudgetPerMinute",
+            "hostId",
+            "insideBudget",
+            "nominalBlockMs",
+            "paceNote",
+            "realBlocksPerMinute",
+            "requestedCallsPerMinute"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "ceil",
+            "floor",
+            "isFinite",
+            "max",
+            "min",
+            "round"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "price ping: host budget for ${config.chain} must leave a positive calls-per-minute budget",
+            "price ping: unknown chain ${String(config.chain)}"
+          ],
+          "callers": [
+            "scripts/price-ping.ts"
+          ]
+        },
+        {
+          "module": "src/price-ping.ts",
+          "name": "encodeGetAssetsPrices",
+          "line": 156,
+          "params": [
+            {
+              "name": "assets",
+              "type": "readonly string[]",
+              "optional": false
+            },
+            {
+              "name": "oracle",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "{ to: string; data: `0x${string}`; assetCount: number }",
+          "returnKeys": [
+            "assetCount",
+            "data",
+            "to"
+          ],
+          "complete": true,
+          "calls": [
+            "encodeFunctionData",
+            "test"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "price ping: asset ${asset} is not a 20-byte address",
+            "price ping: oracle ${oracle} is not a 20-byte address",
+            "price ping: refusing an empty asset list; one call must return all prices"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/price-ping.ts",
+          "name": "decodeAssetsPrices",
+          "line": 300,
+          "params": [
+            {
+              "name": "data",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "assetCount",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "decodeFunctionResult",
+            "map",
+            "test",
+            "toString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "price ping: oracle answer is not hex",
+            "price ping: oracle returned ${decoded.length} price(s) for ${assetCount} asset(s); FAILED",
+            "price ping: oracle returned a zero price; FAILED"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/price-ping.ts",
+          "name": "readChainPrices",
+          "line": 317,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  config: PricePingChainConfig;\n  block?: string;\n  rpcUrl?: string;\n  fetchImpl?: typeof fetch;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<PricePingRead>",
+          "returnKeys": [
+            "block",
+            "chain",
+            "prices",
+            "readAtMs",
+            "source"
+          ],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "decodeAssetsPrices",
+            "doFetch",
+            "encodeGetAssetsPrices",
+            "json",
+            "now",
+            "post",
+            "stringify",
+            "test",
+            "toLowerCase",
+            "toString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "FAILED price ping ${method} HTTP ${response.status} at ${new URL(url).host}",
+            "FAILED price ping ${method}: ${body.error.message ?? 'RPC error'} at ${new URL(url).host}",
+            "FAILED price ping: block number answer is not a hex quantity",
+            "FAILED price ping: eth_call answer is not hex data",
+            "FAILED price ping: missing asset or price after decode",
+            "price ping: no RPC URL for ${input.config.chain}"
+          ],
+          "callers": [
+            "scripts/executor-double-tap.ts",
+            "scripts/price-ping.ts"
+          ]
+        },
+        {
+          "module": "src/price-ping.ts",
+          "name": "adverseMovesForLegs",
+          "line": 364,
+          "params": [
+            {
+              "name": "check",
+              "type": "DoubleTapPriceCheck",
+              "optional": false
+            },
+            {
+              "name": "legs",
+              "type": "readonly { asset: string; side: 'input' | 'output' }[]",
+              "optional": false
+            }
+          ],
+          "returns": "PriceMove[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find",
+            "push",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/executor-double-tap.ts"
           ]
         }
       ]
@@ -46959,9 +47826,24 @@
     },
     {
       "path": "src/watch-near-alerts.ts",
-      "sha256": "5ce283ae694d8c53e725259e75f75990d7a7c3b6b8af4b8f1266d17837e41728",
-      "lines": 450,
+      "sha256": "99be7af2a6aa0aea8e443f145be789f67ce26a2bfb884e624601d847adb13a05",
+      "lines": 484,
       "imports": [
+        {
+          "local": "appendHealthSample",
+          "imported": "appendHealthSample",
+          "from": "./dive-noise.js"
+        },
+        {
+          "local": "evaluateDiveNoise",
+          "imported": "evaluateDiveNoise",
+          "from": "./dive-noise.js"
+        },
+        {
+          "local": "HealthSample",
+          "imported": "HealthSample",
+          "from": "./dive-noise.js"
+        },
         {
           "local": "HEALTH_TIME_ZONE",
           "imported": "HEALTH_TIME_ZONE",
@@ -47022,7 +47904,7 @@
         {
           "module": "src/watch-near-alerts.ts",
           "name": "buildWatchNearAlertEntries",
-          "line": 130,
+          "line": 136,
           "params": [
             {
               "name": "watchNear",
@@ -47049,7 +47931,7 @@
         {
           "module": "src/watch-near-alerts.ts",
           "name": "processWatchNearRead",
-          "line": 197,
+          "line": 205,
           "params": [
             {
               "name": "input",
@@ -47068,7 +47950,9 @@
           "calls": [
             "BigInt",
             "String",
+            "appendHealthSample",
             "emptyState",
+            "evaluateDiveNoise",
             "filter",
             "formatScaled",
             "get",
@@ -47100,7 +47984,7 @@
         {
           "module": "src/watch-near-alerts.ts",
           "name": "assertExecutorDestination",
-          "line": 356,
+          "line": 390,
           "params": [
             {
               "name": "rawUrl",
@@ -47133,7 +48017,7 @@
         {
           "module": "src/watch-near-alerts.ts",
           "name": "executorWebhookConfigFromEnv",
-          "line": 388,
+          "line": 422,
           "params": [
             {
               "name": "env",
@@ -47169,7 +48053,7 @@
         {
           "module": "src/watch-near-alerts.ts",
           "name": "createExecutorWebhook",
-          "line": 408,
+          "line": 442,
           "params": [
             {
               "name": "config",
@@ -47203,7 +48087,7 @@
         {
           "module": "src/watch-near-alerts.ts",
           "name": "deliverWatchNearAlerts",
-          "line": 423,
+          "line": 457,
           "params": [
             {
               "name": "alerts",
@@ -47246,7 +48130,7 @@
         {
           "module": "src/watch-near-alerts.ts",
           "name": "serializeWatchNearAlertsState",
-          "line": 435,
+          "line": 469,
           "params": [
             {
               "name": "state",
@@ -47273,7 +48157,7 @@
         {
           "module": "src/watch-near-alerts.ts",
           "name": "parseWatchNearAlertsState",
-          "line": 440,
+          "line": 474,
           "params": [
             {
               "name": "text",
@@ -51461,6 +52345,99 @@
       "functions": []
     },
     {
+      "path": "scripts/executor-double-tap.ts",
+      "sha256": "5a8a13c6f93824ad8f4c3db3eb77b8ec4aa86132070e6ec99f47967ff27589d6",
+      "lines": 128,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "runExecutorDoubleTap",
+          "imported": "runExecutorDoubleTap",
+          "from": "../src/executor-double-tap.js"
+        },
+        {
+          "local": "DoubleTapCosts",
+          "imported": "DoubleTapCosts",
+          "from": "../src/executor-double-tap.js"
+        },
+        {
+          "local": "DoubleTapDryRun",
+          "imported": "DoubleTapDryRun",
+          "from": "../src/executor-double-tap.js"
+        },
+        {
+          "local": "DoubleTapRefusalCode",
+          "imported": "DoubleTapRefusalCode",
+          "from": "../src/executor-double-tap.js"
+        },
+        {
+          "local": "emptyOpportunityQueue",
+          "imported": "emptyOpportunityQueue",
+          "from": "../src/opportunity-queue.js"
+        },
+        {
+          "local": "parseOpportunityQueue",
+          "imported": "parseOpportunityQueue",
+          "from": "../src/opportunity-queue.js"
+        },
+        {
+          "local": "serializeOpportunityQueue",
+          "imported": "serializeOpportunityQueue",
+          "from": "../src/opportunity-queue.js"
+        },
+        {
+          "local": "OpportunityQueue",
+          "imported": "OpportunityQueue",
+          "from": "../src/opportunity-queue.js"
+        },
+        {
+          "local": "HeartbeatChain",
+          "imported": "HeartbeatChain",
+          "from": "../src/block-heartbeat.js"
+        },
+        {
+          "local": "PRICE_PING_CHAINS",
+          "imported": "PRICE_PING_CHAINS",
+          "from": "../src/price-ping.js"
+        },
+        {
+          "local": "PricePingBook",
+          "imported": "PricePingBook",
+          "from": "../src/price-ping.js"
+        },
+        {
+          "local": "readChainPrices",
+          "imported": "readChainPrices",
+          "from": "../src/price-ping.js"
+        },
+        {
+          "local": "PricePingRead",
+          "imported": "PricePingRead",
+          "from": "../src/price-ping.js"
+        }
+      ],
+      "functions": []
+    },
+    {
       "path": "scripts/executor.ts",
       "sha256": "3cf3457bc989aad799b71d6b345f79ef2c1b2511d2dc589aeca8424e57d5e716",
       "lines": 170,
@@ -54294,8 +55271,8 @@
     },
     {
       "path": "scripts/opportunity-radar.ts",
-      "sha256": "8de0e4d1227865d3e0e13065e448c87b1d7420cd184d3153fd63cc997548ea54",
-      "lines": 707,
+      "sha256": "b23a23a4ea97c0a79525892b6a0309f10986be7dc206d2ff6eb7a0d18329aa7f",
+      "lines": 728,
       "imports": [
         {
           "local": "appendFileSync",
@@ -54406,6 +55383,26 @@
           "local": "writeRateBudgetRecord",
           "imported": "writeRateBudgetRecord",
           "from": "../src/rate-budget.js"
+        },
+        {
+          "local": "emptyOpportunityQueue",
+          "imported": "emptyOpportunityQueue",
+          "from": "../src/opportunity-queue.js"
+        },
+        {
+          "local": "parseOpportunityQueue",
+          "imported": "parseOpportunityQueue",
+          "from": "../src/opportunity-queue.js"
+        },
+        {
+          "local": "queueFromRadarAlerts",
+          "imported": "queueFromRadarAlerts",
+          "from": "../src/opportunity-queue.js"
+        },
+        {
+          "local": "serializeOpportunityQueue",
+          "imported": "serializeOpportunityQueue",
+          "from": "../src/opportunity-queue.js"
         }
       ],
       "functions": []
@@ -55654,6 +56651,64 @@
           "local": "webhookConfigFromEnv",
           "imported": "webhookConfigFromEnv",
           "from": "../src/webhook.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/price-ping.ts",
+      "sha256": "2b5da07d65c59fec7bbe9ce3d1c098f428d7fac5fce1a1038b505ca403e6a771",
+      "lines": 62,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "PRICE_PING_CHAINS",
+          "imported": "PRICE_PING_CHAINS",
+          "from": "../src/price-ping.js"
+        },
+        {
+          "local": "PricePingBook",
+          "imported": "PricePingBook",
+          "from": "../src/price-ping.js"
+        },
+        {
+          "local": "planPricePingPace",
+          "imported": "planPricePingPace",
+          "from": "../src/price-ping.js"
+        },
+        {
+          "local": "readChainPrices",
+          "imported": "readChainPrices",
+          "from": "../src/price-ping.js"
+        },
+        {
+          "local": "PricePingRead",
+          "imported": "PricePingRead",
+          "from": "../src/price-ping.js"
+        },
+        {
+          "local": "HEARTBEAT_CHAINS",
+          "imported": "HEARTBEAT_CHAINS",
+          "from": "../src/block-heartbeat.js"
         }
       ],
       "functions": []

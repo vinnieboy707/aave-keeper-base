@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 280 |
-| Exported functions | 1117 |
-| Calls mapped | 5540 |
-| Tested by a call | 1117 |
+| Modules | 286 |
+| Exported functions | 1136 |
+| Calls mapped | 5624 |
+| Tested by a call | 1136 |
 | Untested | 0 |
 
 ## What the map records
@@ -831,6 +831,13 @@
 }` | SignalVerdict · keys: `edgeBps`, `fire`, `reason`, `rule` | none | `abs`, `toFixed` | yes |
 | `bookSignal` | 229 | `snapshot: PoolSnapshot`, `now: number` | SignalVerdict · keys: `fire`, `reason`, `rule` | none | `max`, `round`, `toFixed` | yes |
 
+## `src/dive-noise.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `appendHealthSample` | 47 | `previous: readonly HealthSample[] | undefined`, `current: HealthSample` | HealthSample[] (partial) | none | `filter`, `isFinite`, `parseRaw`, `slice`, `toString` | yes |
+| `evaluateDiveNoise` | 64 | `samples: readonly HealthSample[]` | DiveNoiseResult · keys: `currentSlopeRawPerHour`, `diving`, `dropRateRawPerHour`, `noiseRawPerHour`, `ready`, `reason`, `samples`, `thresholdRawPerHour` | none | `BigInt`, `abs`, `isFinite`, `map`, `parseRaw`, `push`, `slice`, `sort`, `toString` | yes |
+
 ## `src/end-to-end.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
@@ -857,6 +864,15 @@
 | `fundingMode` | 28 | `cfg: Config` | 'flash' \| 'direct' (partial) | none | none | yes |
 | `sendAndCharge` | 51 | `send: () => Promise<ActResult | undefined>`, `charge: (sent: ActResult) => void` | Promise<ActResult \| undefined> (partial) | none | `charge`, `send` | yes |
 | `act` | 100 | `cfg: Config`, `client: KeeperClient`, `wallet: KeeperWallet | undefined`, `authority: SigningAuthority`, `opp: Opportunity`, `send: boolean`, `bid: FeeBid` (optional), `allowlist: PathAllowlist` (optional) | Promise<ActResult \| undefined> (partial) | none | `actDirect`, `actFlash`, `arbitrumPriorityFee`, `fundingMode`, `gweiToWei`, `isFinite`, `requireCaps`, `requirePricedBid` | yes |
+
+## `src/executor-double-tap.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `netAfterFees` | 56 | `costs: DoubleTapCosts` | NetResult · keys: `feesUsd`, `netUsd` | none | `String`, `isFinite`, `round` | yes |
+| `precheckDoubleTap` | 130 | `input: PrecheckInput` | DoubleTapPrecheck · keys: `code`, `feesUsd`, `freshBlock`, `item`, `netUsd`, `ok`, `priceCheck`, `reason` | none | `adverseMovesForLegs`, `join`, `map`, `netAfterFees` | yes |
+| `verifySubmissionReceipt` | 193 | `receipt: DoubleTapReceipt`, `owner: string` | ReceiptCheck · keys: `code`, `ok`, `reason` | none | `BigInt`, `sameAddress`, `test` | yes |
+| `runExecutorDoubleTap` | 263 | `queue: OpportunityQueue`, `deps: DoubleTapDeps` | Promise<DoubleTapOutcome> (partial) · keys: `code`, `item`, `netUsd`, `ok`, `queue`, `reason`, `receipt` | none | `String`, `advanceOpportunity`, `compare`, `costsFor`, `dryRun`, `fail`, `get`, `latest`, `log`, `now`, `precheckDoubleTap`, `queueHead`, `reReadPrices`, `record`, `setFirstPriceBlock`, `submit`, `verifySubmissionReceipt` | yes |
 
 ## `src/executor.ts`
 
@@ -1457,6 +1473,25 @@
 | `readbackRefusal` | 63 | `input: { readOperator: Address; expected: Address }` | string \| undefined (partial) | none | `toLowerCase` | yes |
 | `fundingNote` | 88 | `input: { balanceWei: bigint; attemptCostWei: bigint }` | FundingNote · keys: `attemptCostWei`, `attempts`, `balanceWei`, `short` | none | `Number` | yes |
 
+## `src/opportunity-queue.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `emptyOpportunityQueue` | 103 | `nowMs: inferred` (optional) | OpportunityQueue · keys: `items`, `schema`, `updatedAtMs` | none | none | yes |
+| `enqueueOpportunity` | 160 | `queue: OpportunityQueue`, `input: EnqueueInput` | { queue: OpportunityQueue; item: OpportunityQueueItem; added: boolean } · keys: `added`, `item`, `queue` | none | `filter`, `find`, `join`, `lenderFor`, `venueFor` | yes |
+| `queueHead` | 199 | `queue: OpportunityQueue` | OpportunityQueueItem \| undefined (partial) | none | `find` | yes |
+| `advanceOpportunity` | 203 | `queue: OpportunityQueue`, `id: string`, `status: OpportunityStatus`, `note: string`, `nowMs: number` | { queue: OpportunityQueue; item: OpportunityQueueItem \| undefined } (partial) · keys: `item`, `queue` | none | `map` | yes |
+| `setFirstPriceBlock` | 226 | `queue: OpportunityQueue`, `id: string`, `block: string`, `nowMs: number` | OpportunityQueue (partial) · keys: `items`, `updatedAtMs` | none | `map` | yes |
+| `parseOpportunityQueue` | 243 | `text: string` | OpportunityQueue (partial) | none | `isArray`, `parse` | yes |
+| `serializeOpportunityQueue` | 252 | `queue: OpportunityQueue` | string (partial) | none | `stringify` | yes |
+| `queueFromRadarAlerts` | 257 | `queue: OpportunityQueue`, `alerts: readonly {
+    rule: string;
+    chain: string;
+    subject: string;
+    numbers: Record<string, string | number | boolean | null>;
+    readAtPt: string;
+  }[]`, `nowMs: number`, `catalog: OpportunityCatalog` (optional) | OpportunityQueue (partial) | none | `enqueueOpportunity`, `slice`, `startsWith` | yes |
+
 ## `src/opportunity-radar.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
@@ -1772,6 +1807,21 @@
 | `loadAlertGuard` | 560 | `file: string`, `now: number`, `log: { warn: (line: string) => void }` | AlertRepeatGuard (partial) | none | `String`, `entries`, `existsSync`, `firstLine`, `isArray`, `isFinite`, `parse`, `readFileSync`, `record`, `warn` | yes |
 | `saveAlertGuard` | 597 | `file: string`, `guard: AlertRepeatGuard`, `log: { warn: (line: string) => void }` | boolean (partial) | none | `dirname`, `entries`, `firstLine`, `fromEntries`, `map`, `mkdirSync`, `renameSync`, `stringify`, `warn`, `writeFileSync` | yes |
 | `hookSendRefusal` | 1222 | `input: HookSendGuardInput` | HookSendRefusal \| undefined (partial) · keys: `reason`, `rule` | none | `toLowerCase` | yes |
+
+## `src/price-ping.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `planPricePingPace` | 106 | `config: PricePingChainConfig` | PricePingPace · keys: `blockInterval`, `callsPerMinute`, `chain`, `effectiveBudgetPerMinute`, `everyBlock`, `hostBudgetPerMinute`, `hostId`, `insideBudget`, `nominalBlockMs`, `paceNote`, `realBlocksPerMinute`, `requestedCallsPerMinute` | none | `String`, `ceil`, `floor`, `isFinite`, `max`, `min`, `round` | yes |
+| `encodeGetAssetsPrices` | 156 | `assets: readonly string[]`, `oracle: string` | { to: string; data: `0x${string}`; assetCount: number } · keys: `assetCount`, `data`, `to` | none | `encodeFunctionData`, `test` | yes |
+| `decodeAssetsPrices` | 300 | `data: string`, `assetCount: number` | string[] (partial) | none | `decodeFunctionResult`, `map`, `test`, `toString` | yes |
+| `readChainPrices` | 317 | `input: {
+  config: PricePingChainConfig;
+  block?: string;
+  rpcUrl?: string;
+  fetchImpl?: typeof fetch;
+}` | Promise<PricePingRead> (partial) · keys: `block`, `chain`, `prices`, `readAtMs`, `source` | none | `BigInt`, `decodeAssetsPrices`, `doFetch`, `encodeGetAssetsPrices`, `json`, `now`, `post`, `stringify`, `test`, `toLowerCase`, `toString` | yes |
+| `adverseMovesForLegs` | 364 | `check: DoubleTapPriceCheck`, `legs: readonly { asset: string; side: 'input' | 'output' }[]` | PriceMove[] (partial) | none | `find`, `push`, `toLowerCase` | yes |
 
 ## `src/price-shock.ts`
 
@@ -2478,14 +2528,14 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `buildWatchNearAlertEntries` | 130 | `watchNear: WatchNearInput` | WatchNearAlertEntry[] (partial) | none | `String`, `map`, `toLowerCase` | yes |
-| `processWatchNearRead` | 197 | `input: ProcessWatchNearInput` | ProcessWatchNearResult · keys: `alerts`, `failed`, `state`, `stats` | none | `BigInt`, `String`, `emptyState`, `filter`, `formatScaled`, `get`, `has`, `isFinite`, `isHealthRawText`, `laTime`, `parse`, `parseInt`, `push`, `scaleThreshold`, `set`, `toISOString`, `toLowerCase`, `toString` | yes |
-| `assertExecutorDestination` | 356 | `rawUrl: string` | string (partial) | none | `endsWith`, `replace`, `toLowerCase`, `toString` | yes |
-| `executorWebhookConfigFromEnv` | 388 | `env: NodeJS.ProcessEnv` (optional) | WebhookConfig (partial) · keys: `dedupeMs`, `maxPerHour`, `timeoutMs`, `url` | none | `assertExecutorDestination`, `isFinite`, `parseInt`, `trim` | yes |
-| `createExecutorWebhook` | 408 | `config: WebhookConfig` (optional), `deps: WebhookDeps` (optional) | KeeperWebhook (partial) | none | `assertExecutorDestination`, `createKeeperWebhook`, `executorWebhookConfigFromEnv` | yes |
-| `deliverWatchNearAlerts` | 423 | `alerts: readonly WatchNearAlertPayload[]`, `config: WebhookConfig` (optional), `deps: WebhookDeps` (optional) | Promise<WebhookResult[]> (partial) | none | `createExecutorWebhook`, `eventFor`, `executorWebhookConfigFromEnv`, `push`, `send` | yes |
-| `serializeWatchNearAlertsState` | 435 | `state: WatchNearAlertsState` | string (partial) | none | `stringify` | yes |
-| `parseWatchNearAlertsState` | 440 | `text: string` | WatchNearAlertsState (partial) | none | `isArray`, `parse` | yes |
+| `buildWatchNearAlertEntries` | 136 | `watchNear: WatchNearInput` | WatchNearAlertEntry[] (partial) | none | `String`, `map`, `toLowerCase` | yes |
+| `processWatchNearRead` | 205 | `input: ProcessWatchNearInput` | ProcessWatchNearResult · keys: `alerts`, `failed`, `state`, `stats` | none | `BigInt`, `String`, `appendHealthSample`, `emptyState`, `evaluateDiveNoise`, `filter`, `formatScaled`, `get`, `has`, `isFinite`, `isHealthRawText`, `laTime`, `parse`, `parseInt`, `push`, `scaleThreshold`, `set`, `toISOString`, `toLowerCase`, `toString` | yes |
+| `assertExecutorDestination` | 390 | `rawUrl: string` | string (partial) | none | `endsWith`, `replace`, `toLowerCase`, `toString` | yes |
+| `executorWebhookConfigFromEnv` | 422 | `env: NodeJS.ProcessEnv` (optional) | WebhookConfig (partial) · keys: `dedupeMs`, `maxPerHour`, `timeoutMs`, `url` | none | `assertExecutorDestination`, `isFinite`, `parseInt`, `trim` | yes |
+| `createExecutorWebhook` | 442 | `config: WebhookConfig` (optional), `deps: WebhookDeps` (optional) | KeeperWebhook (partial) | none | `assertExecutorDestination`, `createKeeperWebhook`, `executorWebhookConfigFromEnv` | yes |
+| `deliverWatchNearAlerts` | 457 | `alerts: readonly WatchNearAlertPayload[]`, `config: WebhookConfig` (optional), `deps: WebhookDeps` (optional) | Promise<WebhookResult[]> (partial) | none | `createExecutorWebhook`, `eventFor`, `executorWebhookConfigFromEnv`, `push`, `send` | yes |
+| `serializeWatchNearAlertsState` | 469 | `state: WatchNearAlertsState` | string (partial) | none | `stringify` | yes |
+| `parseWatchNearAlertsState` | 474 | `text: string` | WatchNearAlertsState (partial) | none | `isArray`, `parse` | yes |
 
 ## `src/webhook.ts`
 

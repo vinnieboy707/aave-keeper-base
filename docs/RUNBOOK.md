@@ -842,6 +842,9 @@ owner setup and test proof.
 - The send proof record (`src/send-proof.ts`, `docs/SEND-PROOF.md`) is the read-only writer and validator for what every send must append to `state/send-proofs.jsonl`: chain, route, tx hash, gas paid, flash fee paid, swap fees paid, before and after token balances read at the block before and after, and net in USD; a refused or reverted send writes the same record with the real reason and net below zero. It is not wired into any signing code.
 - `watch:near:alerts` posts the near-line crossing alerts; the executor receiver is still the next piece, so the alert is report-only. See [WATCH-NEAR.md](WATCH-NEAR.md).
 
+- `npm run price:ping` prints each chain's real block time, host budget with 20% extra headroom and planned calls per minute, and `--live` makes one Aave `getAssetsPrices` call carrying all assets per chain and writes `state/price-ping/book.json` for the executor double tap. Never one call per asset, never over the Base or Arbitrum budget.
+- `npm run executor:double-tap` reads the opportunity queue head, re-reads fresh all prices with `--live`, compares two reads, requires net above zero after all fees, dry-runs the exact call at the fresh block and submits only when `DRY_RUN=false` and a sender is configured; receipt must prove flash repayment and profit to the owner. This build has no live sender.
+
 ## Daily, weekly and monthly operations
 
 - `npm run daily:audit` (midnight PT) writes `reports/audit-YYYY-MM-DD.md`.

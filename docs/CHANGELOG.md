@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-27 - Radar queue, measured dive webhook, all-price pings and executor double tap (m372, spec version 39)
+
+spec-version: 39
+spec-sha256: 897e35b862e18af58340c61fc93a034a930df56300855de19a74141a4197debc
+
+- **What changed.** Added `src/dive-noise.ts` for the measured per-account dive rule (last eight good bigint health samples, own-noise from earlier slopes, fires only strictly above 3x noise with at least four samples) and wired it into `src/watch-near-alerts.ts` as the `noise_dive` executor webhook. Updated `data/webhook-routing.json`, `scripts/webhook-routing-check.mjs` and `docs/WEBHOOK-ROUTING.md` so health and dive webhooks go to the executor while money moved or executor failure goes to Chenzo. Added `src/price-ping.ts`: one `getAssetsPrices(address[])` encoding and one eth_call return all chain prices, real block times and host budgets with 20% extra headroom, Base paced to every 5 blocks (60/min) and Arbitrum to every 4 (60/min) inside the 92/min host budget, and a shared `PricePingBook` for two-read comparison. Added `src/opportunity-queue.ts`: one queue for liquidations and swap routes with venue and approved lender matching, UNMATCHED rows retained with reason, UNKNOWN fee trueNetReady false, tracked history to done/failed; `scripts/opportunity-radar.ts` now writes `state/radar/opportunity-queue.json`. Added `src/executor-double-tap.ts`: queue head, fresh all-price read, adverse-move refusal, net strictly above zero after all eight fee terms, dry run at the fresh block, default no-submit, guarded submit and receipt proof of flash repayment plus profit to the owner. Added `scripts/price-ping.ts` (`npm run price:ping`) and `scripts/executor-double-tap.ts` (`npm run executor:double-tap`), docs/RUNBOOK and docs/WATCH-NEAR updates, criticality/stats/NAMES layout sync, and 19 tests across four new test files plus one noise-dive webhook test in `tests/watch-near-alerts.test.ts`; unit baseline 3,032 tests / 269 files becomes 3,051 / 273.
+- **Checks and limits.** Focused tests 28 pass, 0 fail, exit 0; `npx tsc --noEmit` exit 0; `npm run price:ping` exit 0 (no live call without `--live`); radar queue and double-tap no live send. Mutation red proofs and gate exits are recorded in the handoff note. No live signer, no send, no key read, no deploy. Live price pings still need a scheduled runner; live double tap submission needs Chenzo's deploy, signer and route calldata decision.
+
 ## 2026-12-27 - Agent fleet queues, webhook map and per-block all-chain heartbeat (m375, spec version 39)
 
 spec-version: 39

@@ -41,6 +41,10 @@ The alert pass reads the current clean read from `state/watch-near/last.json` an
 
 Both values are full 18-decimal fixed-point strings, truncated toward zero, never floats and never rounded. A falling account gets a `speed` alert carrying `healthChangePerHour` and `healthChangePerMinute`. An account that was flat (not falling) and starts falling gets `dive_start`. An account already falling whose speed per hour becomes more negative than its previous speed gets `faster_dive`, which carries `previousSpeedPerHour` beside the new speed fields. A failed or malformed read never becomes zero: it changes no account state and fires no alert.
 
+### Measured noise dive
+
+The per-account dive rule comes from measured data, not a guessed health threshold. The state keeps the last `8` good health samples. Each pair of consecutive samples gives an exact bigint per-hour slope. The largest absolute earlier slope is that account's own noise. With at least `4` good samples (`3` earlier slopes), a `noise_dive` alert fires once when the latest downward slope is strictly greater than `3` times the account's own noise. It carries `diveDropRawPerHour`, `diveNoiseRawPerHour` and `diveThresholdRawPerHour`. A noisy account that wobbles by `0.006`/h does not fire on another `0.006`/h drop; a quiet account with the same drop does. The alert is held until the account stops diving, and it uses the same `health_warning` executor webhook.
+
 ### State
 
 `state/watch-near/alerts-state.json` (`schema: watch-near-alerts/v1`, gitignored under `state/`) keeps per-account `healthRaw`, `healthFactor`, `debtUsd`, `block`, `readAt`, `speedPerHour`, `speedPerHourRaw`, `speedPerMinute`, `speedPerMinuteRaw`, `diving` and `firedSteps`. The state is written before delivery, so a restart neither repeats old alerts nor misses the next crossing.
@@ -61,7 +65,7 @@ The body keeps the relay's existing keeper shape: the exact health fields at the
 | Field | Meaning |
 | --- | --- |
 | `receiver` | `executor` |
-| `alertKind` | `ladder`, `speed`, `dive_start` or `faster_dive` |
+| `alertKind` | `ladder`, `speed`, `dive_start`, `faster_dive` or `noise_dive` |
 | `account` | Account address, lower case |
 | `chainId` | `1` |
 | `pool` | Aave V3 Ethereum pool |
@@ -73,6 +77,7 @@ The body keeps the relay's existing keeper shape: the exact health fields at the
 | `threshold`, `thresholdRaw` | Ladder step that fired, and its exact 18-decimal bigint |
 | `healthChangePerHour`, `healthChangePerMinute` | Exact bigint speed fields on speed, dive-start and faster-dive alerts |
 | `previousSpeedPerHour` | Prior speed on a faster-dive alert |
+| `diveDropRawPerHour`, `diveNoiseRawPerHour`, `diveThresholdRawPerHour` | Exact bigint measured drop, own noise and 3x threshold on a `noise_dive` alert |
 | `blockNumber`, `previousBlockNumber` | Current and previous read blocks |
 | `readAt`, `time`, `timeZone` | Read time in `America/Los_Angeles` (for example `2026-12-20 17:00:00 PST`) and the zone name |
 | `text` | One-line keeper message |

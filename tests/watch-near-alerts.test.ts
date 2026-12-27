@@ -364,6 +364,57 @@ test('delivery goes only to the executor relay /keeper route, refuses phone dest
   assert.ok(calls.some((call) => call.body.alertKind === 'dive_start'));
 });
 
+test('per-account noise dive fires to the executor webhook only when the drop beats 3x the account own noise', async () => {
+  const accounts = [USER, OTHER];
+  const watch: WatchNearInput = { chain: { id: 1 }, pool: POOL, accounts: accounts.map((address) => ({ address })) };
+  const makeRead = (atMs: number, first: string, second: string): WatchNearReadFile => ({
+    chain: { id: 1 },
+    pool: POOL,
+    block: String(100 + Math.floor((atMs - T0) / 12_000)),
+    readAt: new Date(atMs).toISOString(),
+    accounts: [
+      { address: USER, ok: true, healthRaw: raw(first).toString(), debtUsd: '1', block: '1' },
+      { address: OTHER, ok: true, healthRaw: raw(second).toString(), debtUsd: '1', block: '1' },
+    ],
+  });
+  // Account USER has a noisy history (+0.006 then -0.006 per hour). OTHER is flat.
+  let state: WatchNearAlertsState | null = null;
+  const reads: [number, string, string][] = [
+    [0, '1.020', '1.020'],
+    [1, '1.026', '1.020'],
+    [2, '1.020', '1.020'],
+    [3, '1.014', '1.014'],
+  ];
+  let last: ReturnType<typeof processWatchNearRead> | undefined;
+  for (const [hour, first, second] of reads) {
+    last = processWatchNearRead({ watchNear: watch, read: makeRead(T0 + hour * 3_600_000, first, second), previous: state });
+    state = last.state;
+  }
+  const noiseAlerts = last?.alerts.filter((alert) => alert.alertKind === 'noise_dive') ?? [];
+  assert.deepEqual(noiseAlerts.map((alert) => alert.account), [OTHER], 'the noisy account stays quiet and the calm account fires');
+  assert.equal(noiseAlerts[0]?.receiver, 'executor');
+  assert.equal(noiseAlerts[0]?.diveNoiseRawPerHour, '0');
+  assert.ok(BigInt(noiseAlerts[0]?.diveDropRawPerHour ?? '0') > 0n);
+  assert.match(noiseAlerts[0]?.healthFactor ?? '', /1\.014/);
+
+  const repeat = processWatchNearRead({ watchNear: watch, read: makeRead(T0 + 3 * 3_600_000 + 60_000, '1.014', '1.014'), previous: state });
+  assert.equal(repeat.alerts.some((alert) => alert.alertKind === 'noise_dive' && alert.account === OTHER), false, 'a held dive does not refire');
+
+  const calls: Record<string, unknown>[] = [];
+  const fetchImpl: typeof fetch = async (_input, init) => {
+    calls.push(typeof init?.body === 'string' ? (JSON.parse(init.body) as Record<string, unknown>) : {});
+    return new Response(JSON.stringify({ ok: true }), { status: 200 });
+  };
+  const results = await deliverWatchNearAlerts(
+    noiseAlerts,
+    { url: 'https://relay.example/keeper', token: 'test-token-not-real', timeoutMs: 1_000 },
+    { fetchImpl, now: () => T0, log: { warn: () => undefined, error: () => undefined } },
+  );
+  assert.ok(results.every((result) => result.sent));
+  assert.equal(calls[0]?.receiver, 'executor');
+  assert.equal(calls[0]?.alertKind, 'noise_dive');
+});
+
 test('docs note carries the ladder, payload fields, America/Los_Angeles read time, and the executor receiver next piece', () => {
   const doc = readFileSync(join(ROOT, 'docs', 'WATCH-NEAR.md'), 'utf8');
   for (const needle of [

@@ -4256,6 +4256,24 @@
       "proof": "3012 unit tests pass with 0 fail and 0 skipped; strict check exit 0; all named gates exit 0."
     },
     {
+      "id": "m372-radar-dive-webhook-price-pings-and-executor",
+      "title": "m372 radar dive webhook price pings and executor double tap",
+      "state": "done",
+      "opened": "2026-12-27T04:19:24Z",
+      "next": "Schedule price:ping and wire live sender after Chenzo deploy/signer decision; push blocked with no GitHub credentials",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-27T04:42:04Z",
+          "note": "freebuff: Added measured noise dive webhook, per-block all-price pings, unified opportunity queue and executor double tap with scripts, docs, gates and 19 new tests"
+        }
+      ],
+      "estimateMin": 90,
+      "closed": "2026-12-27T04:42:04Z",
+      "proof": "m372 code and tests complete; push blocked, live send needs Chenzo"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

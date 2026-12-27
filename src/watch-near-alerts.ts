@@ -11,6 +11,7 @@
  * refused. No executor receiver exists yet; the relay `/keeper` route is the
  * destination until that receiver is built.
  */
+import { appendHealthSample, evaluateDiveNoise, type HealthSample } from './dive-noise.js';
 import {
   HEALTH_TIME_ZONE,
   NEAR_HEALTH_LADDER,
@@ -34,7 +35,7 @@ export const WATCH_NEAR_RECEIVER = 'executor' as const;
 export const HOUR_MS = 3_600_000n;
 export const MINUTE_MS = 60_000n;
 
-export type WatchNearAlertKind = 'ladder' | 'speed' | 'dive_start' | 'faster_dive';
+export type WatchNearAlertKind = 'ladder' | 'speed' | 'dive_start' | 'faster_dive' | 'noise_dive';
 
 export interface WatchNearInputAccount {
   address: string;
@@ -81,6 +82,8 @@ export interface WatchNearAccountState {
   speedPerMinute: string | null;
   speedPerMinuteRaw: string | null;
   diving: boolean;
+  noiseDiving?: boolean;
+  samples?: HealthSample[];
   firedSteps: string[];
 }
 
@@ -109,6 +112,9 @@ export interface WatchNearAlertPayload {
   healthChangePerHour?: string;
   healthChangePerMinute?: string;
   previousSpeedPerHour?: string;
+  diveNoiseRawPerHour?: string;
+  diveDropRawPerHour?: string;
+  diveThresholdRawPerHour?: string;
   threshold?: string;
   thresholdRaw?: string;
   blockNumber: number;
@@ -182,6 +188,8 @@ function eventFor(alert: WatchNearAlertPayload): KeeperEvent {
     detail = `${alert.healthChangePerHour ?? ''}/h ${alert.healthChangePerMinute ?? ''}/min health ${alert.healthFactor}`;
   } else if (alert.alertKind === 'dive_start') {
     detail = `flat to ${alert.healthChangePerHour ?? ''}/h health ${alert.healthFactor}`;
+  } else if (alert.alertKind === 'noise_dive') {
+    detail = `measured drop ${alert.diveDropRawPerHour ?? ''} raw/h above 3x own noise ${alert.diveNoiseRawPerHour ?? ''} raw/h health ${alert.healthFactor}`;
   } else {
     detail = `${alert.previousSpeedPerHour ?? ''}/h to ${alert.healthChangePerHour ?? ''}/h health ${alert.healthFactor}`;
   }
@@ -271,6 +279,14 @@ export function processWatchNearRead(input: ProcessWatchNearInput): ProcessWatch
     const speedPerHour = speedPerHourRaw === null ? null : formatScaled(speedPerHourRaw, WATCH_NEAR_HEALTH_DECIMALS);
     const speedPerMinute =
       speedPerMinuteRaw === null ? null : formatScaled(speedPerMinuteRaw, WATCH_NEAR_HEALTH_DECIMALS);
+    const priorSamples: HealthSample[] =
+      prior?.samples !== undefined
+        ? prior.samples
+        : prior !== undefined && priorRaw !== undefined && Number.isFinite(Date.parse(prior.readAt))
+          ? [{ healthRaw: prior.healthRaw, atMs: Date.parse(prior.readAt) }]
+          : [];
+    const samples = appendHealthSample(priorSamples, { healthRaw: raw, atMs: rowMs });
+    const diveNoise = evaluateDiveNoise(samples);
     const common = {
       event: 'health_warning' as const,
       receiver: WATCH_NEAR_RECEIVER,
@@ -323,6 +339,22 @@ export function processWatchNearRead(input: ProcessWatchNearInput): ProcessWatch
       }
     }
 
+    if (diveNoise.diving && prior?.noiseDiving !== true) {
+      const speedFields = {
+        healthChangePerHour: speedPerHour ?? formatScaled(diveNoise.currentSlopeRawPerHour ?? 0n, WATCH_NEAR_HEALTH_DECIMALS),
+        healthChangePerMinute:
+          speedPerMinute ?? formatScaled((diveNoise.currentSlopeRawPerHour ?? 0n) / 60n, WATCH_NEAR_HEALTH_DECIMALS),
+      };
+      alerts.push({
+        ...common,
+        alertKind: 'noise_dive',
+        ...speedFields,
+        diveDropRawPerHour: diveNoise.dropRateRawPerHour.toString(),
+        ...(diveNoise.noiseRawPerHour === null ? {} : { diveNoiseRawPerHour: diveNoise.noiseRawPerHour.toString() }),
+        ...(diveNoise.thresholdRawPerHour === null ? {} : { diveThresholdRawPerHour: diveNoise.thresholdRawPerHour.toString() }),
+      });
+    }
+
     const diving = speedPerHourRaw === null ? (prior?.diving ?? false) : speedPerHourRaw < 0n;
     const keptPriorSpeed = speedPerHourRaw === null && prior !== undefined;
     state.accounts[account] = {
@@ -339,6 +371,8 @@ export function processWatchNearRead(input: ProcessWatchNearInput): ProcessWatch
       speedPerMinuteRaw:
         speedPerMinuteRaw === null ? (keptPriorSpeed ? prior.speedPerMinuteRaw : null) : speedPerMinuteRaw.toString(),
       diving,
+      noiseDiving: diveNoise.diving,
+      samples,
       firedSteps: nextFired,
     };
     readCount += 1;

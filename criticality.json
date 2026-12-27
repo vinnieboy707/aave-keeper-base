@@ -439,10 +439,10 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m356 adds 21 tests in 4 new files (death-loop 8, past-auto-heal 5, keeper-supervisor-death-loop 3, lender-chain-matrix 5) and 1 safe-list entry in tests/script-failure-gate.test.ts; m358 adds 21 tests in tests/dive-board.test.ts and 1 safe-list entry in tests/script-failure-gate.test.ts; m359 adds 8 tests (lender-chain-matrix 6, solana-liquidation 2): 2,890 tests in 258 files; m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json; m360 adds 3 tests in tests/docs-site.test.ts: 2,893 tests in 259 files. m363 adds 6 tests in tests/scout-targets.test.ts: 2,899 tests in 260 files. m363 daily ops adds 9 tests in tests/daily-ops.test.ts: 2,910 tests in 261 files; m364 adds 9 tests in tests/site.test.ts: 2,919 tests in 262 files; m366 adds 14 tests in tests/opportunity-radar.test.ts: 2,933 tests in 263 files; m368 adds 10 tests in tests/rate-budget.test.ts and 1 live telemetry test in tests/site.test.ts: 2,960 tests in 265 files. m369 adds 12 tests in tests/self-maintain.test.ts: 2,972 tests in 266 files. m370 adds 3 tests in tests/rate-budget.test.ts: 2,975 tests in 266 files. m371 adds 8 tests (tests/debt-money.test.ts 3, tests/price-hook.test.ts 4, tests/market.test.ts 1): 2,983 tests in 266 files. m372 adds 4 tests (tests/ledger.test.ts 1, tests/self-maintain.test.ts 2, tests/m339-strict-standard.test.ts 1): 2,987 tests in 266 files.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m356 adds 21 tests in 4 new files (death-loop 8, past-auto-heal 5, keeper-supervisor-death-loop 3, lender-chain-matrix 5) and 1 safe-list entry in tests/script-failure-gate.test.ts; m358 adds 21 tests in tests/dive-board.test.ts and 1 safe-list entry in tests/script-failure-gate.test.ts; m359 adds 8 tests (lender-chain-matrix 6, solana-liquidation 2): 2,890 tests in 258 files; m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json; m360 adds 3 tests in tests/docs-site.test.ts: 2,893 tests in 259 files. m363 adds 6 tests in tests/scout-targets.test.ts: 2,899 tests in 260 files. m363 daily ops adds 9 tests in tests/daily-ops.test.ts: 2,910 tests in 261 files; m364 adds 9 tests in tests/site.test.ts: 2,919 tests in 262 files; m366 adds 14 tests in tests/opportunity-radar.test.ts: 2,933 tests in 263 files; m368 adds 10 tests in tests/rate-budget.test.ts and 1 live telemetry test in tests/site.test.ts: 2,960 tests in 265 files. m369 adds 12 tests in tests/self-maintain.test.ts: 2,972 tests in 266 files. m370 adds 3 tests in tests/rate-budget.test.ts: 2,975 tests in 266 files. m371 adds 8 tests (tests/debt-money.test.ts 3, tests/price-hook.test.ts 4, tests/market.test.ts 1): 2,983 tests in 266 files. m372 adds 4 tests (tests/ledger.test.ts 1, tests/self-maintain.test.ts 2, tests/m339-strict-standard.test.ts 1): 2,987 tests in 266 files; m372 follow-up adds 18 tests in tests/dive-noise.test.ts, tests/price-ping.test.ts, tests/opportunity-queue.test.ts and tests/executor-double-tap.test.ts plus 1 noise-dive webhook test in tests/watch-near-alerts.test.ts: 3,051 tests in 273 files.",
       "declares": {
-        "unit_tests": 3032,
-        "unit_files": 269
+        "unit_tests": 3051,
+        "unit_files": 273
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -6641,6 +6641,96 @@
       "role": "Offline guards for block cadence, staggering, off-chain budget, one-sweep gate with coalescing and duplicate rejection, and same-chain multihop cycle discovery.",
       "gaps": "Uses fake block observations and deterministic timing; no live RPC block watch is run in the suite.",
       "pins": ["src/block-heartbeat.ts"]
+    },
+    {
+      "path": "src/dive-noise.ts",
+      "tier": 2,
+      "kind": "module",
+      "role": "Measured per-account dive rule: exact bigint health slopes, own-noise estimate from earlier slopes, fires only above 3x noise with four good samples.",
+      "harm": "A guessed dive rule would alert on account noise or miss the start of a real dive.",
+      "tested": "tests/dive-noise.test.ts pins the bigint slopes, 3x noise boundary, noisy vs calm account, history cap and bad-value refusal; tests/watch-near-alerts.test.ts proves the executor webhook fires only for the calm account.",
+      "pins": ["tests/dive-noise.test.ts", "tests/watch-near-alerts.test.ts"],
+      "pure": true
+    },
+    {
+      "path": "src/price-ping.ts",
+      "tier": 1,
+      "kind": "module",
+      "role": "Per-block all-price Aave oracle ping: one getAssetsPrices call carries every asset, real block pace and extra-headroom host budget, shared price book for two-read comparison, and read-only JSON-RPC reader.",
+      "harm": "A per-asset call or a pace above the host budget would break Base or Arbitrum rate budgets; a zero price would corrupt the double-tap comparison.",
+      "tested": "tests/price-ping.test.ts pins one-call encoding, chain pace and budget, one eth_call live read, fail-closed decode and two-read adverse move detection.",
+      "pins": ["tests/price-ping.test.ts", "tests/executor-double-tap.test.ts"],
+      "pure": true
+    },
+    {
+      "path": "src/opportunity-queue.ts",
+      "tier": 1,
+      "kind": "module",
+      "role": "One tracked opportunity queue: venue and approved flash lender matching per chain, UNMATCHED rows kept with a reason, status history through done/failed, deduped radar alert ingestion.",
+      "harm": "Dropping a mismatch or a failed item would hide an opportunity; matching the wrong venue or lender would send a route that cannot execute.",
+      "tested": "tests/opportunity-queue.test.ts pins matched lifecycle, venue/lender mismatch retention, UNKNOWN fee trueNetReady false, dedupe and first price block recording.",
+      "pins": ["tests/opportunity-queue.test.ts"],
+      "pure": true
+    },
+    {
+      "path": "src/executor-double-tap.ts",
+      "tier": 1,
+      "kind": "module",
+      "role": "Executor double tap: queue head, fresh all-price read, adverse-price refusal, net strictly above zero after all fees, exact-block dry run, guarded submit and receipt proof of flash repayment plus profit to the owner.",
+      "harm": "A stale or adverse price or an unprofitable call submitted to the contract would lose the flash loan or owner funds; an unverified receipt would claim money arrived when it did not.",
+      "tested": "tests/executor-double-tap.test.ts pins every named refusal, zero submit on adverse/unprofitable/reverted/default dry-run, owner receipt checks and tracked done status.",
+      "pins": ["tests/executor-double-tap.test.ts"],
+      "pure": true
+    },
+    {
+      "path": "scripts/price-ping.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Price ping CLI (npm run price:ping): prints each chain's real block time, host budget, extra headroom and planned calls per minute; --live makes one all-price read per Aave chain and updates the shared price book.",
+      "harm": "A silent budget breach or zero on failed read would let the ping loop break a host limit or feed false prices to the executor.",
+      "pins": ["src/price-ping.ts"],
+      "gaps": "Live reads need reachable public RPC hosts; a scheduled block watcher is not deployed here."
+    },
+    {
+      "path": "scripts/executor-double-tap.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Executor double-tap CLI (npm run executor:double-tap): reads the queue, price book, costs and dry-run files, re-reads fresh prices with --live and runs the guarded double tap with submit off unless DRY_RUN=false and a sender is configured.",
+      "harm": "A script path that submits without the guards or owner receipt check would turn a dry run into an uncontrolled send.",
+      "pins": ["src/executor-double-tap.ts"],
+      "gaps": "No live sender is configured in this build; submission stops at no_sender and needs the deploy, signer and route calldata decisions."
+    },
+    {
+      "path": "tests/dive-noise.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Offline guards for measured per-account dive noise, 3x threshold boundary, noisy vs calm accounts, history cap and bad-value refusal.",
+      "gaps": "Uses synthetic health samples; the watch-near integration test covers the executor webhook path.",
+      "pins": ["src/dive-noise.ts"]
+    },
+    {
+      "path": "tests/price-ping.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Offline guards for one-call getAssetsPrices encoding, real chain pace and budget headroom, shared price book comparison, zero/missing refusal and mocked live read.",
+      "gaps": "The live RPC read uses a mock fetch; no live host call is made in the test.",
+      "pins": ["src/price-ping.ts"]
+    },
+    {
+      "path": "tests/opportunity-queue.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Offline guards for the shared opportunity queue: venue/lender match, unmatched retention, tracked history, UNKNOWN fee state, dedupe and first price block.",
+      "gaps": "Uses the recorded catalog and synthetic alerts; live venue and lender reads are not made.",
+      "pins": ["src/opportunity-queue.ts"]
+    },
+    {
+      "path": "tests/executor-double-tap.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Offline guards for the executor double tap: net fee math, fresh price adverse check, dry-run block check, default dry-run no-submit, receipt repayment/profit/owner checks and failed read handling.",
+      "gaps": "Uses injected price, cost, dry-run and receipt callbacks; no live transaction is signed or sent.",
+      "pins": ["src/executor-double-tap.ts"]
     }
   ]
 }

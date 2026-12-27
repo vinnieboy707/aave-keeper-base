@@ -20,21 +20,21 @@ for (const kind of kinds) {
   if (!byEvent.has(kind)) failures.push(`keeper event ${kind} has no row in data/webhook-routing.json`);
 }
 
-// Money moved or executor failure -> executor agent.
+// Money moved or executor failure -> Chenzo.
 const moneyOrExecutorEvents = ['liquidation_sent', 'send_refused', 'revert', 'errors'];
 for (const event of moneyOrExecutorEvents) {
   const row = byEvent.get(event);
-  if (row && row.agent !== 'executor') {
-    failures.push(`${event} must notify the executor agent, but table says ${row.agent}`);
+  if (row && row.agent !== 'chenzo') {
+    failures.push(`${event} must notify chenzo, but table says ${row.agent}`);
   }
 }
 
-// Close-approach and money-related alerts never notify executor wrongly? chenzo for close_approach.
-const chenzoEvents = ['close_approach', 'health_warning'];
-for (const event of chenzoEvents) {
+// Per-account dive and liquidation webhooks -> executor, not Chenzo's phone.
+const executorHealthEvents = ['liquidation_found', 'health_warning'];
+for (const event of executorHealthEvents) {
   const row = byEvent.get(event);
-  if (row && row.agent !== 'chenzo') {
-    failures.push(`${event} must notify chenzo, but table says ${row.agent}`);
+  if (row && row.agent !== 'executor') {
+    failures.push(`${event} must notify the executor agent, but table says ${row.agent}`);
   }
 }
 
@@ -48,4 +48,4 @@ if (failures.length > 0) {
   for (const f of failures) console.error(`  - ${f}`);
   process.exit(1);
 }
-console.log(`webhook routing OK: ${routing.length} route(s), every keeper event kind has a row, money/executor alerts notify executor`);
+console.log(`webhook routing OK: ${routing.length} route(s), every keeper event kind has a row, health webhooks notify executor and money/executor failures notify Chenzo`);
