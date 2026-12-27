@@ -72,6 +72,32 @@ describe('backlog and link contract rules', () => {
     assert.deepEqual(bad, []);
   });
 
+  it('m376: health read failure has its own error and liquidateRoute reads health once', () => {
+    const source = readFileSync(join(ROOT, 'contracts/FlashLiquidator.sol'), 'utf8');
+    assert.match(source, /error HealthReadFailed\(\);/);
+    const requireBody = bodyOf(source, '_requireLiquidatable');
+    assert.match(requireBody, /if \(!ok \|\| data\.length < 192\) revert HealthReadFailed\(\);/);
+    assert.ok(!requireBody.includes('BorrowerHealthy(user, 0)'), 'a failed health read must not look like a healthy borrower');
+    const routeBody = bodyOf(source, 'liquidateRoute');
+    assert.ok(!routeBody.includes('_requireLiquidatable('), 'liquidateRoute must not duplicate _liquidateRoute health read');
+  });
+
+  it('m376: operator cannot be owner, bribe uses call, and UniversalExecutor closes its loan binding', () => {
+    const flash = readFileSync(join(ROOT, 'contracts/FlashLiquidator.sol'), 'utf8');
+    assert.match(bodyOf(flash, 'setOperator'), /if \(operator_ == owner\) revert BadRoles\(\);/);
+    const settle = flash.slice(flash.indexOf('function _settleLiquidationPlan'), flash.indexOf('function _settleLiquidationPlan') + 6000);
+    assert.match(settle, /\(bool paid,\) = payable\(block\.coinbase\)\.call\{value: bribe\}\(""\);/);
+    assert.match(settle, /if \(!paid\) revert BribeFailed\(\);/);
+    assert.ok(!settle.includes('.transfer(bribe)'));
+    const uni = readFileSync(join(ROOT, 'contracts/UniversalExecutor.sol'), 'utf8');
+    assert.match(bodyOf(uni, 'setOperator'), /if \(operator_ == owner\) revert BadRoles\(\);/);
+    const exec = bodyOf(uni, 'executePlan');
+    assert.match(exec, /if \(pending != bytes32\(0\) \|\| _activeProvider != address\(0\)\) revert NotPending\(\);/);
+    const settleU = bodyOf(uni, '_settle');
+    assert.match(settleU, /_runLegs\(plan, seized\) \+ unspent/);
+    assert.match(settleU, /profitFloorBps/);
+  });
+
   it('does not depend on the removed PriceOracleSentinel (Aave V3.7)', () => {
     assert.equal(decodeLiquidationProtocolFeeBps(2000n << 152n), 2000, 'the Aave V3.7 config decoder from src/liquidation-math.ts is live');
     const files = [...sourceFiles(join(ROOT, 'src')), ...sourceFiles(join(ROOT, 'contracts'))]

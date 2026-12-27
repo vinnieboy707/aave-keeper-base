@@ -8,6 +8,16 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-27 - Contract failure hardening and signing-boundary funding guard (m376, spec version 40)
+
+spec-version: 40
+spec-sha256: 5127835e0ca213119323191198b3b2b9f812c2d5aa7d91ba002c3624fae81e44
+
+- **What changed.** `contracts/FlashLiquidator.sol`: added `HealthReadFailed()` so a failed or short Aave account-data read is refused as a read failure instead of reported as `BorrowerHealthy(user, 0)`; removed the duplicate `_requireLiquidatable` call from `liquidateRoute` (health is read once inside `_liquidateRoute`); `setOperator` refuses the owner as operator (`BadRoles`); WETH bribe payment uses a low-level call with `BribeFailed` instead of the 2,300-gas `transfer`. `contracts/UniversalExecutor.sol`: `setOperator` refuses the owner; `_consume` clears `_activeProvider`, `_repay` resolves the lender from the plan provider, and `executePlan` asserts both `pending` and `_activeProvider` are cleared after the lender returns; `_liquidate` returns seized collateral and debt actually covered, `_settle` adds unspent borrowed principal to the repayment, and the constructor `bps` is now an immutable `profitFloorBps` floor. `src/execute.ts`: `act` refuses a direct funding send at the signing boundary while policy requires flash funding. Direct-mode tests now opt out explicitly via `directPolicy`.
+- **Red then green.** Six source mutations each made the focused test exit 1 and restored it to exit 0: health-read error, duplicate health read, FlashLiquidator owner-as-operator, UniversalExecutor post-loan binding assertion, unspent-borrowed addition, direct-mode flash-funding refusal.
+- **Gas and size (measured, not executed).** `npm run compile:contract` exits 0. Static solc 0.8.26 bytecode at block 26720320 (read 2026-12-26 23:57:11 PST): FlashLiquidator runtime 22,818 -> 22,820 bytes, creation 48,789 -> 48,858; UniversalCallbacks runtime 24,202 -> 24,262, creation 24,974 -> 25,034; UniversalExecutor runtime 18,780 -> 19,468, creation 19,463 -> 20,179. No per-path execution gas was measured because `forge` and a funded fork are absent; the duplicate health read removed on `liquidateRoute` is one staticcall plus decode per route, but its execution gas is unmeasured.
+- **Still open.** Per-leg V3 `amountOutMinimum: 0` and V4 per-leg floor (C3), Aave revert-reason bubbling (C2), transient slot comment (C5), treasury NatSpec (C6), and the remaining off-chain fire-guardrail wiring are not in this change. `forge` is absent; no contract was deployed, no transaction signed, no money moved.
+
 ## 2026-12-27 - m377 connected integrations, payout proof and payout report (spec version 39)
 
 spec-version: 39

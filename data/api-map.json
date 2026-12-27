@@ -15458,8 +15458,8 @@
     },
     {
       "path": "src/execute.ts",
-      "sha256": "662c443f0f7be6d7c9433b08ad1a1b5d6d8cff8ec1854bcfff565b7021b5d6c5",
-      "lines": 540,
+      "sha256": "123325823039411f43e7f45f3a3be6553095015cf5121f561be4124ba00f2061",
+      "lines": 543,
       "imports": [
         {
           "local": "encodeFunctionData",
@@ -15754,7 +15754,8 @@
           },
           "refusals": [
             "send refused (${verdict.rule}): ${verdict.reason}",
-            "send refused (priority_fee_cap): PRIORITY_FEE_GWEI is not a non-negative number"
+            "send refused (priority_fee_cap): PRIORITY_FEE_GWEI is not a non-negative number",
+            "send refused (requireFlashFunding): policy requires flash funding and a direct wallet send is not allowed"
           ],
           "callers": [
             "scripts/headstart.ts",

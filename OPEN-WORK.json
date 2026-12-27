@@ -5467,14 +5467,7 @@
           "at": "2026-12-27T04:15:33Z",
           "note": "freebuff: Added the eight-agent worker fleet and six open shared queues with written-feedback acknowledgements, append-only log, stale-queue gate and report-only /agent webhook receiver; added the staggered per-block all-chain heartbeat gate, parallel probe loop, --watch-blocks mode, sweep log and multihop candidate discovery with research doc; wired config, tests, gates, vocabulary, criticality, stats and docs."
         }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
-        "at": "2026-12-27T04:15:33Z",
-        "expires": "2026-12-27T08:15:33Z"
-      }
+      ]
     },
     {
       "id": "m376-always-on-24-7-enforcement-agents-findings-",
@@ -5493,21 +5486,14 @@
           "at": "2026-12-27T05:41:19Z",
           "note": "freebuff: Enforced always-on 24/7 operation in AGENTS/docs and code: continuous runner lock and state recovery, host-private ALERT_NTFY channel and token support (R-SEC-5), stricter active-listening gate, red proofs 374-375, and fixes for preexisting contract pin, artifact size, proof count, controls and strict-count drift."
         }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
-        "at": "2026-12-27T05:41:19Z",
-        "expires": "2026-12-27T09:41:19Z"
-      }
+      ]
     },
     {
       "id": "m377-end-to-end-money-blueprint-provider-and-edg",
       "title": "m377: end-to-end money blueprint, provider and edge-function expansion, consolidation",
       "state": "open",
       "opened": "2026-12-27T07:19:27Z",
-      "next": "Chenzo: save SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (council gate), GEMINI_API_KEY and UNISWAP_API_KEY if wanted; load operator key on phone and give one specific live-send yes so a real receipt can produce a PROVEN payout row.",
+      "next": "Continue m377 Stage 0 send-path fixes: live keeper fire guardrails, bundleArmed ordering, overBudget refusal, bytecode hash and direct-mode signing guard.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -5531,13 +5517,33 @@
           "at": "2026-12-27T08:07:18Z",
           "note": "freebuff: Added connected-integration registry with env-name-only status and read-only GitHub client, payout proof ledger row and payout:report, integrations:status, docs/INTEGRATIONS.md, docs/PAYOUT-REPORT.md and 16 docs/integrations pages; 15 tests and red proofs 391-393."
         }
+      ]
+    },
+    {
+      "id": "task-m376-contract-failure-hardening-and-lowest-",
+      "title": "Task m376 contract failure hardening and lowest gas per path",
+      "state": "open",
+      "opened": "2026-12-27T07:48:04Z",
+      "next": "Per-leg V3/V4 slippage bounds (C3), Aave revert-reason bubbling (C2), transient slot comment (C5), treasury NatSpec (C6), remaining fire-guardrail wiring; run forge contract tests and execution gas measurement where forge exists",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-27T07:48:11Z",
+          "note": "freebuff: Claimed Task m376 contract failure hardening and lowest gas per path; released older m375, m376 and m377 claims."
+        },
+        {
+          "at": "2026-12-27T08:00:55Z",
+          "note": "freebuff: Hardened FlashLiquidator (HealthReadFailed, single health read on liquidateRoute, owner-as-operator refused, bribe call/BribeFailed) and UniversalExecutor (owner-as-operator refused, post-loan pending/activeProvider assertion, unspent borrowed added to repayment, profitFloorBps), and added direct-funding signing-boundary refusal in src/execute.ts with tests; 6 red/green mutations exit 1/0; compile and gates pass"
+        }
       ],
+      "estimateMin": 240,
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
-        "branch": "freebuff/780d37b7760d397ace379007",
-        "at": "2026-12-27T08:07:18Z",
-        "expires": "2026-12-27T12:07:18Z"
+        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
+        "at": "2026-12-27T08:00:55Z",
+        "expires": "2026-12-27T12:00:55Z"
       }
     }
   ]
