@@ -4437,6 +4437,10 @@
         {
           "at": "2026-12-27T22:39:41Z",
           "note": "freebuff: Synced the generated vocabulary occurrence canon for the new spray measurement, readiness, data and handoff files at 507 terms, 1,919 files, 555,664 occurrence lines, 0 orphans."
+        },
+        {
+          "at": "2026-12-27T22:40:49Z",
+          "note": "freebuff: Included the new canon-sync handoff file in the generated vocabulary occurrence canon and staged the canon with the handoff entry so the committed tree passes check:vocabulary (507 terms, 1,921 files, 0 orphans)."
         }
       ],
       "closed": "2026-12-27T22:17:51Z",
