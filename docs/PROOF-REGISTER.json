@@ -1030,7 +1030,7 @@
         "file": "docs/MONEY-JOURNEY.md",
         "line": 13
       },
-      "quote": "| S3 approval | Council vote, owner/operator auth, caps, simulate pass | `src/policy.ts` `evaluate`, `src/caps.ts`, `src/first-send-rehearsal.ts`; council vote check `src/end-to-end.ts` `checkCouncilVote` | `public.project_events` | `src/alerts.ts` `sendAlert` | `tests/policy.test.ts`, `tests/end-to-end.test.ts` | PARTIAL |",
+      "quote": "| S3 approval | Council vote, owner/operator auth, caps, simulate pass | `src/policy.ts` `evaluate`, `src/caps.ts`, `src/first-send-rehearsal.ts`; council vote check `src/end-to-end.ts` `checkCouncilVote`; live gate `src/supabase.ts` `readCouncilTradeApproval` wired in `src/index.ts` | `public.council_proposals`, `public.council_votes`; `public.project_events` | `src/alerts.ts` `sendAlert` | `tests/policy.test.ts`, `tests/end-to-end.test.ts`, `tests/supabase.test.ts` | PARTIAL |",
       "link": "docs/MONEY-JOURNEY.md#s3-approval",
       "test": "tests/money-journey.test.ts :: lists all seven stages with code, table, alert, test and status"
     },
@@ -1088,7 +1088,7 @@
       "plain": "Etherscan free tier is 3 calls/second and up to 100,000 calls/day.",
       "source": {
         "file": "docs/KEYS.md",
-        "line": 457
+        "line": 463
       },
       "quote": "2026-12-21 PT). The free tier is 3 calls/second and up to 100,000 calls/day;",
       "link": "docs/KEYS.md#one-etherscan-key-rule-read-2026-12-21-pt",
@@ -1100,7 +1100,7 @@
       "plain": "Etherscan rate-limits source page with read date 2026-12-21 PT.",
       "source": {
         "file": "docs/KEYS.md",
-        "line": 456
+        "line": 462
       },
       "quote": "(read 2026-12-21 PT) and https://docs.etherscan.io/rate-limits (read",
       "link": "docs/KEYS.md#one-etherscan-key-rule-read-2026-12-21-pt",

@@ -12,7 +12,7 @@
  * time. A zero row or a silent pass fails here.
  */
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -488,6 +488,13 @@ before(async () => {
   workDir = mkdtempSync(join(tmpdir(), 'keeper-send-ledger-'));
   mkdirSync(join(workDir, 'state'), { recursive: true });
   mkdirSync(join(workDir, 'logs'), { recursive: true });
+  mkdirSync(join(workDir, 'config'), { recursive: true });
+  const rateConfig = readFileSync(join(REPO, 'config/rate-budget.json'), 'utf8').replace(
+    'cgahfflzotplqsanetbb.supabase.co',
+    'project.example.test',
+  );
+  writeFileSync(join(workDir, 'config/rate-budget.json'), rateConfig);
+  copyFileSync(join(REPO, 'config/scout-targets.json'), join(workDir, 'config/scout-targets.json'));
   const policy = JSON.parse(readFileSync(join(REPO, 'policy.json'), 'utf8')) as Record<string, unknown>;
   policy.blockSanctionedBorrowers = false;
   policy.cooldownMs = 0;

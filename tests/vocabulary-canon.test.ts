@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 import {
   VOCABULARY_CANON_PATH,
+  checkCoreVocabularyDefinitions,
   checkVocabularyCanon,
   extractUsedVocabulary,
   listRepoPaths,
@@ -218,6 +219,28 @@ describe('core vocabulary definition guard', () => {
       writeFileSync(file, good);
       const green = runCheck(dir);
       assert.equal(green.status, 0, green.stderr || green.stdout);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('core vocabulary definitions', () => {
+  it('accepts the repository table and refuses an empty definition, duplicate term and missing anchor', () => {
+    assert.deepEqual(checkCoreVocabularyDefinitions(ROOT), []);
+    const dir = mkdtempSync(join(tmpdir(), 'vocab-core-'));
+    try {
+      put(dir, 'package.json', JSON.stringify({ scripts: { 'check:vocab': 'x' } }));
+      put(dir, 'src/a.ts', 'export const alpha = 1;\n');
+      const good = '# VOCABULARY\n\n| # | Word | Canonical form | Definition | Anchor |\n| --- | --- | --- | --- | --- |\n| 1 | alpha | `alpha` | First term. | `src/a.ts` |\n';
+      put(dir, 'docs/VOCABULARY.md', good);
+      assert.deepEqual(checkCoreVocabularyDefinitions(dir), []);
+      put(dir, 'docs/VOCABULARY.md', good.replace('First term.', ''));
+      assert.ok(checkCoreVocabularyDefinitions(dir).some((line) => /definition is empty/.test(line)));
+      put(dir, 'docs/VOCABULARY.md', `${good}| 2 | alpha | \`alpha\` | Again. | \`src/a.ts\` |\n`);
+      assert.ok(checkCoreVocabularyDefinitions(dir).some((line) => /listed twice/.test(line)));
+      put(dir, 'docs/VOCABULARY.md', good.replace('src/a.ts', 'src/missing.ts'));
+      assert.ok(checkCoreVocabularyDefinitions(dir).some((line) => /does not exist/.test(line)));
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

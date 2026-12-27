@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { buildSite, checkSite } from '../src/site-pages.js';
-import { collectTelemetry, nextCronRun, nextRunFor, renderTelemetryHtml } from '../src/site-telemetry.js';
+import { buildSite, checkSite, loginPageHtml, renderMarkdown, textPageHtml } from '../src/site-pages.js';
+import { collectTelemetry, escapeHtml, nextCronRun, nextRunFor, renderTelemetryHtml } from '../src/site-telemetry.js';
 
 function write(root: string, rel: string, content: string): void {
   const target = join(root, rel);
@@ -269,4 +269,18 @@ test('markdown table headers and report headings stay out of heading tags', () =
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('page helpers escape HTML and render markdown, login and text pages read-only', () => {
+  assert.equal(escapeHtml('<a href="x">&\'</a>'), '&lt;a href=&quot;x&quot;&gt;&amp;&#39;&lt;/a&gt;');
+  const markdown = renderMarkdown('# Title\n\nText with `code`.\n\n```ts\nconst x = 1;\n```\n', undefined);
+  assert.match(markdown, /<p class="md-heading md-h1">Title<\/p>/);
+  assert.match(markdown, /<code>code<\/code>/);
+  assert.match(markdown, /<pre class="md-code"><code class="language-ts">const x = 1;<\/code><\/pre>/);
+  const login = loginPageHtml('bad <token>');
+  assert.match(login, /Private Access Login Page/);
+  assert.match(login, /bad &lt;token&gt;/);
+  const text = textPageHtml('Notice', 'Read only <ok>');
+  assert.match(text, /<h1>Notice<\/h1>/);
+  assert.match(text, /Read only &lt;ok&gt;/);
 });

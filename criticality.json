@@ -441,8 +441,8 @@
       "kind": "data",
       "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m356 adds 21 tests in 4 new files (death-loop 8, past-auto-heal 5, keeper-supervisor-death-loop 3, lender-chain-matrix 5) and 1 safe-list entry in tests/script-failure-gate.test.ts; m358 adds 21 tests in tests/dive-board.test.ts and 1 safe-list entry in tests/script-failure-gate.test.ts; m359 adds 8 tests (lender-chain-matrix 6, solana-liquidation 2): 2,890 tests in 258 files; m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json; m360 adds 3 tests in tests/docs-site.test.ts: 2,893 tests in 259 files. m363 adds 6 tests in tests/scout-targets.test.ts: 2,899 tests in 260 files. m363 daily ops adds 9 tests in tests/daily-ops.test.ts: 2,910 tests in 261 files; m364 adds 9 tests in tests/site.test.ts: 2,919 tests in 262 files; m366 adds 14 tests in tests/opportunity-radar.test.ts: 2,933 tests in 263 files; m368 adds 10 tests in tests/rate-budget.test.ts and 1 live telemetry test in tests/site.test.ts: 2,960 tests in 265 files. m369 adds 12 tests in tests/self-maintain.test.ts: 2,972 tests in 266 files. m370 adds 3 tests in tests/rate-budget.test.ts: 2,975 tests in 266 files. m371 adds 8 tests (tests/debt-money.test.ts 3, tests/price-hook.test.ts 4, tests/market.test.ts 1): 2,983 tests in 266 files. m372 adds 4 tests (tests/ledger.test.ts 1, tests/self-maintain.test.ts 2, tests/m339-strict-standard.test.ts 1): 2,987 tests in 266 files.",
       "declares": {
-        "unit_tests": 2997,
-        "unit_files": 266
+        "unit_tests": 3012,
+        "unit_files": 267
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -6566,6 +6566,34 @@
       "kind": "data",
       "role": "2027 schedule of 17 jobs and watches with home, cron line, command, output and Freebuff cloud outside check.",
       "gaps": "Phone and laptop cron lines await Chenzo installation."
+    },
+    {
+      "path": "src/arb-heartbeat.ts",
+      "tier": 1,
+      "kind": "module",
+      "role": "Arbitrage heartbeat pure rules: canonical eight-term arbitrage net, per-venue price observations, same-chain pair price comparison, all-route evaluation, unsigned FlashLiquidator.execute(Route) plans and the DRY_RUN/--confirm gate; never signs or sends and never reports a failed price as zero.",
+      "harm": "A missing cost term, a cross-chain comparison, a zero for a failed read, or an unsigned plan announced as sent would invent profit or hide a loss.",
+      "tested": "tests/arb-heartbeat.test.ts: eight-term net and dust rule, all-price comparison and failed reads, venue price extraction, profitable executable plan, quote-only refusal, cross-chain refusal, priority-fee erosion and vocabulary/definition consistency.",
+      "pins": ["tests/arb-heartbeat.test.ts"],
+      "gaps": "The live probe runs in scripts/arb-heartbeat.ts; no live sender is wired and the deployed contracts are not ready for execute.",
+      "pure": true
+    },
+    {
+      "path": "scripts/arb-heartbeat.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only arbitrage heartbeat CLI (npm run arb:heartbeat): probes every configured pair and venue on Ethereum, Base, Arbitrum and Solana, returns every price with source and Pacific read time, compares all same-chain pairs, prepares unsigned execute calldata for profitable executable routes, optionally writes state/arb-heartbeat/last.json, and refuses --send/--live without confirmation and a signer.",
+      "harm": "A silent failed read, a wrong block or a quoted route announced as profitable or sent would turn a scan into a loss.",
+      "pins": ["src/arb-heartbeat.ts"],
+      "gaps": "Requires reachable HTTP RPC hosts and SOL_RPC; single-venue Ethereum pools are returned as SKIPPED because no second venue exists for comparison; no live sender is wired."
+    },
+    {
+      "path": "tests/arb-heartbeat.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Offline guards for the arbitrage heartbeat: all eight required cost terms, dust profit, failed prices never zero, same-chain-only comparison, all-venue price extraction, unsigned plan selector/calldata/minOut, quote-only and cross-chain refusals, priority-fee erosion, send gate and vocabulary/glossary/definition consistency.",
+      "gaps": "Uses deterministic fake prices and routes; no live network probe in the test suite.",
+      "pins": ["src/arb-heartbeat.ts"]
     }
   ]
 }

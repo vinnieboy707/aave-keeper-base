@@ -8,7 +8,7 @@
  */
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
@@ -187,7 +187,23 @@ describe('form origin behind a proxy', () => {
 
 describe('overview snapshot', () => {
   it('builds a complete snapshot from real repository records', () => {
-    const overview = buildOverview(process.cwd(), FIXED_NOW);
+    // state/watch-near/last.json is runtime state and is not tracked, so a clean
+    // checkout supplies the pinned watch snapshot in a scratch root next to the
+    // real tracked policy, accounts, deployment and allowlist records.
+    const root = mkdtempSync(join(tmpdir(), 'm342-real-overview-'));
+    try {
+      for (const rel of ['policy.json', 'data/accounts.json', 'data/mainnet-deployment.json', 'spec/keeper.spec.json']) {
+        mkdirSync(dirname(join(root, rel)), { recursive: true });
+        cpSync(rel, join(root, rel));
+      }
+      write(root, 'state/watch-near/last.json', {
+        block: '26675253',
+        readAt: '2026-12-21T00:43:47.595Z',
+        readAtAmericaLosAngeles: '2026-12-20 16:43:47 PST',
+        chain: { id: 1 },
+        counts: { accounts: 2593, read: 2593, failed: 0, alerts: 1254 },
+      });
+      const overview = buildOverview(root, FIXED_NOW);
     assert.equal(overview.ok, true);
     assert.equal(overview.generatedAt, FIXED_NOW.toISOString());
     assert.equal(overview.policy.minProfitOverGasUsd, 0);
@@ -199,6 +215,9 @@ describe('overview snapshot', () => {
     assert.equal(overview.watchlist?.alerts, 1254);
     assert.equal(overview.allowlist?.pending, 1);
     assert.deepEqual(overview.allowlist?.pendingLabels, ['weETH → WETH, 0.05%']);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it('returns honest empty states when optional snapshots are absent', () => {

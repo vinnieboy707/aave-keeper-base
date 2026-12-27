@@ -5,17 +5,27 @@
  * is a double.
  */
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 import {
   RateBudgetController,
   RateBudgetRefusal,
   allowedCallsPerMinute,
   allowedWindowCalls,
+  allowedWindowUnits,
+  budgetedFetch,
+  hasUsableLimit,
   loadRateBudgetConfig,
   radarScanCost,
+  readRateBudgetRecord,
+  resetSharedRateBudget,
   safeCallsPerHour,
   schedulePerMinute,
+  sharedRateBudget,
   validateRateBudgetConfig,
+  writeRateBudgetRecord,
   type RateBudgetConfig,
   type RateHost,
 } from '../src/rate-budget.js';
@@ -354,4 +364,45 @@ test('a fetch to an unlisted host is refused and its URL is never printed', asyn
       !error.message.includes('secret') &&
       !error.message.includes('SECRET'),
   );
+});
+
+test('limit helpers, the shared controller and the live record stay consistent and fail closed', async () => {
+  const ok = host({ id: 'ok', host: 'ok.example.test', limit: 10, headroomPct: 20, budgetPerMinute: 8 });
+  const failed = host({ id: 'failed', host: 'failed.example.test', limit: null, limitStatus: 'FAILED', budgetPerMinute: 0 });
+  assert.equal(hasUsableLimit(ok), true);
+  assert.equal(hasUsableLimit(failed), false);
+  assert.equal(allowedWindowUnits(ok), 8);
+  assert.equal(allowedWindowUnits(failed), 0);
+
+  const root = mkdtempSync(join(tmpdir(), 'rate-budget-record-'));
+  const savedFetch = globalThis.fetch;
+  try {
+    resetSharedRateBudget();
+    const first = sharedRateBudget();
+    assert.equal(sharedRateBudget(), first, 'one shared controller until reset');
+    const fakeFetch = (async () => new Response('{"result":"ok"}', { status: 200 })) as typeof fetch;
+    globalThis.fetch = fakeFetch;
+    try {
+      const response = await budgetedFetch('quote-1inch', 'https://api.1inch.com/price/v1.1/1');
+      assert.equal(response.status, 200);
+    } finally {
+      globalThis.fetch = savedFetch;
+    }
+    resetSharedRateBudget();
+    assert.notEqual(sharedRateBudget(), first, 'reset creates a fresh shared controller');
+
+    const controller = new RateBudgetController(fixture([ok], [{ id: 'job', description: 'record fixture', hosts: ['ok'] }]), { now: () => NOW, sleep: async () => undefined });
+    const missing = readRateBudgetRecord(root);
+    assert.equal(missing.ok, false, 'no record yet fails loudly');
+    const written = writeRateBudgetRecord(root, controller);
+    assert.equal(written.state, 'state/rate-budget.json');
+    assert.equal(written.job, 'jobs/rate-budget/last.json');
+    const read = readRateBudgetRecord(root);
+    assert.equal(read.ok, true);
+    if (read.ok) assert.equal(read.record.schema, 'rate-budget-live/v1');
+  } finally {
+    globalThis.fetch = savedFetch;
+    resetSharedRateBudget();
+    rmSync(root, { recursive: true, force: true });
+  }
 });

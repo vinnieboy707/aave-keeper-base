@@ -190,6 +190,22 @@ function staticTarget(pathname: string): string | null {
   return target;
 }
 
+async function serveTelemetry(res: ServerResponse): Promise<void> {
+  try {
+    const telemetry = await collectTelemetry(ROOT, new Date(), process.env);
+    json(res, 200, {
+      ok: true,
+      generatedAtUtc: telemetry.generatedAtUtc,
+      generatedAtPt: telemetry.generatedAtPt,
+      refreshSeconds: SITE_REFRESH_SECONDS,
+      html: renderTelemetryHtml(telemetry),
+    });
+  } catch (error: unknown) {
+    log.error(`keeper site telemetry read failed: ${error instanceof Error ? error.message : String(error)}`);
+    json(res, 500, { ok: false, error: `FAILED: live telemetry read failed: ${error instanceof Error ? error.message : String(error)}` });
+  }
+}
+
 const server = createServer((req, res) => {
   const method = req.method ?? 'GET';
   const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`);
@@ -275,20 +291,9 @@ const server = createServer((req, res) => {
   }
 
   if (method === 'GET' && url.pathname === '/api/telemetry') {
-    void collectTelemetry(ROOT, new Date(), process.env)
-      .then((telemetry) => {
-        json(res, 200, {
-          ok: true,
-          generatedAtUtc: telemetry.generatedAtUtc,
-          generatedAtPt: telemetry.generatedAtPt,
-          refreshSeconds: SITE_REFRESH_SECONDS,
-          html: renderTelemetryHtml(telemetry),
-        });
-      })
-      .catch((error: unknown) => {
-        log.error(`keeper site telemetry read failed: ${error instanceof Error ? error.message : String(error)}`);
-        json(res, 500, { ok: false, error: `FAILED: live telemetry read failed: ${error instanceof Error ? error.message : String(error)}` });
-      });
+    void serveTelemetry(res).catch((error: unknown) => {
+      log.error(`keeper site telemetry handler failed: ${error instanceof Error ? error.message : String(error)}`);
+    });
     return;
   }
 

@@ -5,11 +5,11 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 275 |
-| Exported functions | 1092 |
-| Calls mapped | 5378 |
-| Tested by a call | 1069 |
-| Untested | 23 |
+| Modules | 277 |
+| Exported functions | 1097 |
+| Calls mapped | 5425 |
+| Tested by a call | 1097 |
+| Untested | 0 |
 
 ## What the map records
 
@@ -340,6 +340,23 @@
 | `formatApiRouteTable` | 722 | `rows: readonly ApiRouteRow[]`, `options: { env?: object | null; now?: Date }` (optional) | string (partial) | none | `apiRouteSummary`, `formatPtTime`, `join`, `map`, `scrubKeyValues`, `tableCell` | yes |
 | `apiRouteViolations` | 755 | `rows: readonly ApiRouteRow[]`, `options: { env?: object | null; output?: string }` (optional) | string[] (partial) | none | `String`, `get`, `has`, `includes`, `isFinite`, `isPtTime`, `push`, `readApiKey`, `set`, `some`, `stringify`, `test`, `trim` | yes |
 
+## `src/arb-heartbeat.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `canonicalArbNet` | 76 | `input: CanonicalArbNetInput` | CanonicalArbNetResult · keys: `mandatoryNetUsd`, `netUsd`, `slippageAllowanceUsd`, `terms` | none | `String`, `isFinite`, `round8` | yes |
+| `venuePricesFromRouteScan` | 174 | `pair: ArbPair`, `scan: ArbPairScanResult`, `block: string` (optional) | VenuePriceProbe[] (partial) | none | `parsePositive`, `push`, `quotePerBase`, `venueOf` | yes |
+| `compareVenuePrices` | 287 | `prices: readonly VenuePriceProbe[]` | PairPriceComparison[] (partial) | none | `String`, `filter`, `get`, `isFinite`, `localeCompare`, `push`, `round8`, `set`, `sort`, `values` | yes |
+| `buildArbHeartbeat` | 480 | `input: {
+  prices: readonly VenuePriceProbe[];
+  routes: readonly ArbHeartbeatRouteInput[];
+  now?: number;
+  argv?: readonly string[];
+  env?: NodeJS.ProcessEnv;
+  deadlineSeconds?: number;
+}` | ArbHeartbeatReport · keys: `candidates`, `chains`, `comparisons`, `definition`, `evaluatedRoutes`, `exitCode`, `failedPrices`, `kind`, `plans`, `prices`, `readAtLosAngeles`, `readAtUtc`, `readOnly`, `send`, `status`, `verdict` | none | `BigInt`, `String`, `arbSendGate`, `arbTokenToUsd`, `buildArbExecuteRoute`, `canonicalArbNet`, `ceilFlashFee`, `compareVenuePrices`, `encodeArbExecuteRoute`, `filter`, `find`, `floor`, `get`, `has`, `isFinite`, `map`, `now`, `parsePositive`, `push`, `round8`, `set`, `slice`, `sort`, `stampFor`, `toFixed`, `toString` | yes |
+| `formatArbHeartbeat` | 690 | `report: ArbHeartbeatReport` | string (partial) | none | `filter`, `join`, `push`, `toFixed` | yes |
+
 ## `src/arb-priority.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
@@ -568,11 +585,11 @@
 | `prewarmRpcSocket` | 105 | `url: string | undefined`, `options: { timeoutMs?: number; open?: (target: string) => Promise<unknown> }` (optional) | Promise<WarmRpcResult> · keys: `error`, `ready` | none | `String`, `clearTimeout`, `getWebSocketRpcClient`, `open`, `race`, `reject`, `setTimeout`, `split`, `unref` | yes |
 | `rpcHostLabel` | 135 | `url: string` | string (partial) | none | `canParse` | yes |
 | `hostBudgetFor` | 305 | `url: string`, `overrides: Readonly<Record<string, Partial<HostBudget>>>` (optional) | HostBudget (partial) | none | `rpcHostLabel` | yes |
-| `looksRateLimited` | 1093 | `message: string` | boolean (partial) | none | `test` | yes |
-| `createClient` | 1102 | `cfg: Config`, `runtime: RpcRuntimeOptions` (optional) | inferred (partial) | none | `chainOf`, `createPublicClient`, `transport` | yes |
-| `createWriteTransport` | 1120 | `cfg: Config`, `timeout: inferred` (optional), `chain: Chain` (optional), `runtime: RpcRuntimeOptions` (optional) | Transport (partial) | none | `chainOf`, `mainnetWriteTransport`, `transport` | yes |
-| `createWallet` | 1130 | `cfg: Config`, `runtime: RpcRuntimeOptions` (optional) | inferred (partial) | none | `chainOf`, `createWalletClient`, `createWriteTransport`, `privateKeyToAccount` | yes |
-| `closeRpcSockets` | 1154 | `url: string | undefined`, `cache: { values(): Iterable<CachedSocketClient> }` (optional) | number (partial) | none | `close`, `values` | yes |
+| `looksRateLimited` | 1097 | `message: string` | boolean (partial) | none | `test` | yes |
+| `createClient` | 1106 | `cfg: Config`, `runtime: RpcRuntimeOptions` (optional) | inferred (partial) | none | `chainOf`, `createPublicClient`, `transport` | yes |
+| `createWriteTransport` | 1124 | `cfg: Config`, `timeout: inferred` (optional), `chain: Chain` (optional), `runtime: RpcRuntimeOptions` (optional) | Transport (partial) | none | `chainOf`, `mainnetWriteTransport`, `transport` | yes |
+| `createWallet` | 1134 | `cfg: Config`, `runtime: RpcRuntimeOptions` (optional) | inferred (partial) | none | `chainOf`, `createWalletClient`, `createWriteTransport`, `privateKeyToAccount` | yes |
+| `closeRpcSockets` | 1158 | `url: string | undefined`, `cache: { values(): Iterable<CachedSocketClient> }` (optional) | number (partial) | none | `close`, `values` | yes |
 
 ## `src/chains.ts`
 
@@ -678,14 +695,14 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `pacificDate` | 27 | `input: Date | number | string` (optional) | string (partial) | none | `String`, `format`, `getTime`, `isFinite` | no |
+| `pacificDate` | 27 | `input: Date | number | string` (optional) | string (partial) | none | `String`, `format`, `getTime`, `isFinite` | yes |
 | `parseDateStamp` | 34 | `value: string` | { year: number; month: number; day: number } · keys: `day`, `month`, `year` | none | `Number`, `UTC`, `exec`, `getTime`, `getUTCDate`, `getUTCFullYear`, `getUTCMonth`, `isFinite`, `stringify`, `trim` | yes |
 | `addDays` | 60 | `stamp: string`, `days: number` | string (partial) | none | `UTC`, `parseDateStamp`, `stampFromUtcDate` | yes |
 | `dayOfWeek` | 67 | `stamp: string` | number (partial) | none | `UTC`, `getUTCDay`, `parseDateStamp` | yes |
 | `weekForDate` | 94 | `stamp: string` | WeekInfo · keys: `dates`, `label`, `monday`, `sunday`, `week`, `year` | none | `String`, `addDays`, `dayOfWeek`, `firstSundayOnOrAfterJan1`, `floor`, `from`, `padStart`, `parse`, `parseDateStamp`, `round` | yes |
 | `completedWeekForRunDate` | 111 | `runDate: string` | WeekInfo (partial) | none | `addDays`, `dayOfWeek`, `parseDateStamp`, `weekForDate` | yes |
 | `dailyReportRelativePath` | 117 | `kind: DailyReportKind`, `date: string` | string (partial) | none | `parseDateStamp` | yes |
-| `weeklyReportPaths` | 122 | `root: string`, `week: WeekInfo` | {   zip: string;   markdown: string;   markdownRel: string;   zipRel: string; } · keys: `markdown`, `markdownRel`, `zip`, `zipRel` | none | `join` | no |
+| `weeklyReportPaths` | 122 | `root: string`, `week: WeekInfo` | {   zip: string;   markdown: string;   markdownRel: string;   zipRel: string; } · keys: `markdown`, `markdownRel`, `zip`, `zipRel` | none | `join` | yes |
 | `assertReportExists` | 134 | `path: string` | number (partial) | none | `existsSync`, `isFile`, `statSync` | yes |
 | `writeReportAtomic` | 142 | `root: string`, `relPath: string`, `content: string` | { path: string; bytes: number } · keys: `bytes`, `path` | none | `assertReportExists`, `dirname`, `join`, `mkdirSync`, `renameSync`, `trim`, `writeFileSync` | yes |
 | `collectWeeklyInputs` | 159 | `root: string`, `week: WeekInfo` | WeeklyInputs · keys: `missing`, `present` | none | `dailyReportRelativePath`, `existsSync`, `join`, `push`, `readFileSync` | yes |
@@ -700,9 +717,9 @@
   recordsRows: number;
   recordsSource: string;
   zipBytes?: number;
-}` | string (partial) | none | `join`, `losAngelesTime`, `push`, `reduce`, `toISOString` | no |
+}` | string (partial) | none | `join`, `losAngelesTime`, `push`, `reduce`, `toISOString` | yes |
 | `createWeeklyArchive` | 378 | `root: string`, `week: WeekInfo`, `generatedAt: Date` (optional) | {   ok: true;   zipPath: string;   markdownPath: string;   files: WeeklyFileRow[];   zipBytes: number; } \| {   ok: false;   markdownPath: string;   missing: WeeklyInputs['missing'];   reason: string; } · keys: `files`, `markdownPath`, `missing`, `ok`, `reason`, `zipBytes`, `zipPath` | none | `assertReportExists`, `buildZip`, `byteLength`, `collectWeeklyInputs`, `dirname`, `existsSync`, `from`, `join`, `map`, `mkdirSync`, `recordsCsvForWeek`, `renameSync`, `renderWeeklyMarkdown`, `replace`, `rmSync`, `sort`, `weeklyReportPaths`, `writeFileSync`, `writeReportAtomic` | yes |
-| `auditRecordCount` | 453 | `text: string` | { records: number; skipped: number; duplicates: number } · keys: `duplicates`, `records`, `skipped` | none | `parseExecutions`, `split` | no |
+| `auditRecordCount` | 453 | `text: string` | { records: number; skipped: number; duplicates: number } · keys: `duplicates`, `records`, `skipped` | none | `parseExecutions`, `split` | yes |
 
 ## `src/dashboard.ts`
 
@@ -1414,7 +1431,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `round` | 36 | `value: number`, `places: inferred` (optional) | number (partial) | none | `isFinite`, `round` | no |
+| `round` | 36 | `value: number`, `places: inferred` (optional) | number (partial) | none | `isFinite`, `round` | yes |
 | `buildAlertText` | 52 | `alert: AlertCandidate` | string (partial) | none | `numbersLine` | yes |
 | `evaluateOracleGap` | 87 | `input: OracleGapInput` | OracleGapResult · keys: `absGapBps`, `alert`, `direction`, `gapBps`, `levelBps`, `readAtPt`, `reason`, `source`, `status` | none | `abs`, `buildAlertText`, `evaluateFailedRead`, `filter`, `isFinite`, `round`, `slice`, `sort` | yes |
 | `evaluateLiquidationAlert` | 160 | `input: LiquidationAlertInput` | AlertCandidate \| null (partial) | none | `buildAlertText`, `evaluateFailedRead`, `isFinite`, `round`, `slice`, `toLowerCase` | yes |
@@ -1789,19 +1806,19 @@
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | `loadRateBudgetConfig` | 210 | `root: string` (optional) | RateBudgetConfig (partial) | none | `cwd`, `existsSync`, `join`, `parse`, `readFileSync` | yes |
-| `hasUsableLimit` | 225 | `spec: RateHost` | boolean (partial) | none | none | no |
+| `hasUsableLimit` | 225 | `spec: RateHost` | boolean (partial) | none | none | yes |
 | `allowedWindowCalls` | 240 | `spec: RateHost` | number (partial) | none | `floor`, `hasUsableLimit`, `isComputeLimit`, `max` | yes |
-| `allowedWindowUnits` | 251 | `spec: RateHost` | number (partial) | none | `floor`, `hasUsableLimit`, `isComputeLimit`, `max` | no |
+| `allowedWindowUnits` | 251 | `spec: RateHost` | number (partial) | none | `floor`, `hasUsableLimit`, `isComputeLimit`, `max` | yes |
 | `allowedCallsPerMinute` | 257 | `spec: RateHost` | number (partial) | none | `floor`, `hasUsableLimit`, `isComputeLimit`, `max` | yes |
 | `validateRateBudgetConfig` | 264 | `config: RateBudgetConfig` | string[] (partial) | none | `add`, `allowedCallsPerMinute`, `allowedWindowCalls`, `entries`, `find`, `finitePositive`, `get`, `has`, `hasUsableLimit`, `isArray`, `keys`, `max`, `nonNegative`, `push`, `schedulePerMinute`, `set`, `test`, `toFixed`, `trim` | yes |
 | `schedulePerMinute` | 384 | `config: RateBudgetConfig` | Record<string, number> (partial) | none | `entries`, `finitePositive` | yes |
 | `safeCallsPerHour` | 400 | `config: RateBudgetConfig` | number (partial) | none | `hasUsableLimit`, `min`, `round` | yes |
 | `radarScanCost` | 416 | `config: RateBudgetConfig` | RadarScanCost · keys: `after`, `before` | none | `entries`, `find`, `get`, `hasUsableLimit`, `map`, `push`, `reduce`, `values` | yes |
-| `sharedRateBudget` | 1016 | none | RateBudgetController (partial) | none | `loadRateBudgetConfig` | no |
-| `resetSharedRateBudget` | 1022 | none | void (partial) | none | none | no |
-| `budgetedFetch` | 1027 | `jobId: string`, `url: string`, `init: RequestInit` (optional) | Promise<Response> (partial) | none | `fetch`, `sharedRateBudget` | no |
-| `writeRateBudgetRecord` | 1032 | `root: string` (optional), `controller: RateBudgetController` (optional) | { state: string; job: string; telemetry: string } · keys: `job`, `state`, `telemetry` | none | `cwd`, `dirname`, `join`, `mkdirSync`, `reduce`, `renameSync`, `sharedRateBudget`, `snapshot`, `stringify`, `toISOString`, `writeFileSync` | no |
-| `readRateBudgetRecord` | 1063 | `root: string` (optional) | { ok: true; record: RateBudgetSnapshot; path: string; mtimeMs: number } \| { ok: false; reason: string } · keys: `mtimeMs`, `ok`, `path`, `reason`, `record` | none | `String`, `cwd`, `existsSync`, `filter`, `isArray`, `join`, `parse`, `readFileSync` | no |
+| `sharedRateBudget` | 1016 | none | RateBudgetController (partial) | none | `loadRateBudgetConfig` | yes |
+| `resetSharedRateBudget` | 1022 | none | void (partial) | none | none | yes |
+| `budgetedFetch` | 1027 | `jobId: string`, `url: string`, `init: RequestInit` (optional) | Promise<Response> (partial) | none | `fetch`, `sharedRateBudget` | yes |
+| `writeRateBudgetRecord` | 1032 | `root: string` (optional), `controller: RateBudgetController` (optional) | { state: string; job: string; telemetry: string } · keys: `job`, `state`, `telemetry` | none | `cwd`, `dirname`, `join`, `mkdirSync`, `reduce`, `renameSync`, `sharedRateBudget`, `snapshot`, `stringify`, `toISOString`, `writeFileSync` | yes |
+| `readRateBudgetRecord` | 1063 | `root: string` (optional) | { ok: true; record: RateBudgetSnapshot; path: string; mtimeMs: number } \| { ok: false; reason: string } · keys: `mtimeMs`, `ok`, `path`, `reason`, `record` | none | `String`, `cwd`, `existsSync`, `filter`, `isArray`, `join`, `parse`, `readFileSync` | yes |
 
 ## `src/readiness.ts`
 
@@ -2028,8 +2045,8 @@
 | `nodeMajorOf` | 34 | `version: string` (optional) | number (partial) | none | `Number`, `String`, `isInteger`, `replace`, `split` | yes |
 | `nodeMajorDrift` | 40 | `version: string` (optional), `baseline: number` (optional) | string \| undefined (partial) | none | `nodeMajorOf` | yes |
 | `jobHomeLine` | 75 | `job: JobDefinition` | string (partial) | none | none | yes |
-| `loadJobHomes` | 79 | none | readonly JobDefinition[] (partial) | none | none | no |
-| `ptNow` | 83 | `now: number` | string (partial) | none | `find`, `formatToParts`, `pick` | no |
+| `loadJobHomes` | 79 | none | readonly JobDefinition[] (partial) | none | none | yes |
+| `ptNow` | 83 | `now: number` | string (partial) | none | `find`, `formatToParts`, `pick` | yes |
 | `writeHeartbeat` | 101 | `root: string`, `row: Omit<HeartbeatRow, 'atPt'>` | HeartbeatRow (partial) | none | `appendFileSync`, `dirname`, `join`, `mkdirSync`, `ptNow`, `stringify` | yes |
 | `readHeartbeats` | 109 | `root: string` | HeartbeatRow[] (partial) | none | `existsSync`, `join`, `parse`, `push`, `readFileSync`, `split`, `trim` | yes |
 | `readJobsStartedAt` | 126 | `root: string` | number \| undefined (partial) | none | `existsSync`, `isFinite`, `join`, `parse`, `readFileSync` | yes |
@@ -2042,15 +2059,15 @@
 | `runMaintenance` | 372 | `root: string`, `now: number`, `facts: { nodeCurrent?: boolean; depsCurrent?: boolean; testsPass?: boolean; lagDays?: number }` (optional) | MaintenanceReport · keys: `checks`, `fixed`, `open` | none | `existsSync`, `join`, `nodeMajorDrift`, `parse`, `push`, `readFileSync`, `runBackup`, `runRestoreDrill`, `slice`, `toISOString` | yes |
 | `runBackup` | 421 | `root: string`, `now: number` | RungResult · keys: `detail`, `exitCode`, `ok` | none | `String`, `copyFileSync`, `existsSync`, `isFile`, `join`, `mkdirSync`, `ptNow`, `push`, `readdirSync`, `replace`, `statSync`, `stringify`, `writeFileSync` | yes |
 | `runRestoreDrill` | 451 | `root: string`, `now: number` | RungResult · keys: `detail`, `exitCode`, `ok` | none | `String`, `copyFileSync`, `existsSync`, `isArray`, `join`, `mkdirSync`, `parse`, `ptNow`, `readFileSync`, `replace`, `stringify`, `writeFileSync` | yes |
-| `reportPathFor` | 475 | `datePt: string` | string (partial) | none | none | no |
+| `reportPathFor` | 475 | `datePt: string` | string (partial) | none | none | yes |
 | `buildDailyReport` | 490 | `input: DailyReportInput` | string (partial) | none | `join`, `list`, `map`, `ptNow` | yes |
-| `writeDailyReport` | 515 | `root: string`, `input: DailyReportInput` | string (partial) | none | `buildDailyReport`, `dirname`, `join`, `mkdirSync`, `reportPathFor`, `writeFileSync` | no |
+| `writeDailyReport` | 515 | `root: string`, `input: DailyReportInput` | string (partial) | none | `buildDailyReport`, `dirname`, `join`, `mkdirSync`, `reportPathFor`, `writeFileSync` | yes |
 | `recordIncident` | 533 | `root: string`, `incident: Omit<IncidentRow, 'atPt'>` | IncidentRow (partial) | none | `appendFileSync`, `dirname`, `escape`, `existsSync`, `join`, `mkdirSync`, `ptNow`, `replace`, `round`, `stringify`, `writeFileSync` | yes |
 | `renderStatusPage` | 557 | `rows: readonly StatusJobRow[]`, `needsChenzo: readonly string[]`, `fixedToday: readonly string[]`, `now: number` | string (partial) | none | `bar`, `filter`, `join`, `map`, `max`, `min`, `ptNow`, `repeat` | yes |
-| `writeStatusPage` | 599 | `root: string`, `rows: readonly StatusJobRow[]`, `needsChenzo: readonly string[]`, `fixedToday: readonly string[]`, `now: number` | string (partial) | none | `dirname`, `join`, `mkdirSync`, `renderStatusPage`, `writeFileSync` | no |
+| `writeStatusPage` | 599 | `root: string`, `rows: readonly StatusJobRow[]`, `needsChenzo: readonly string[]`, `fixedToday: readonly string[]`, `now: number` | string (partial) | none | `dirname`, `join`, `mkdirSync`, `renderStatusPage`, `writeFileSync` | yes |
 | `shortTextFor` | 607 | `events: { broke?: string; repaired?: string; earnedUsd?: number; needsChenzo?: string }` | string \| null (partial) | none | `toFixed` | yes |
 | `restartDecision` | 616 | `history: readonly number[]`, `now: number` | { allow: boolean; count: number; backoffMs: number; text: string } · keys: `allow`, `backoffMs`, `count`, `text` | none | `filter` | yes |
-| `nextBudgetHost` | 624 | `controller: RateBudgetController`, `jobId: string`, `currentHostId: string` (optional) | string \| null (partial) | none | `find`, `hostOrder`, `isAvailable` | no |
+| `nextBudgetHost` | 624 | `controller: RateBudgetController`, `jobId: string`, `currentHostId: string` (optional) | string \| null (partial) | none | `find`, `hostOrder`, `isAvailable` | yes |
 | `fillBudgetAndCheck` | 630 | `controller: RateBudgetController`, `hostId: string`, `jobId: string` | { filled: number; refused: boolean; reason: string; nextHost: string \| null } · keys: `filled`, `nextHost`, `reason`, `refused` | none | `nextBudgetHost`, `recordSuccess`, `tryLease` | yes |
 | `drillController` | 642 | `order: readonly string[]`, `budgetPerMinute: number`, `now: () => number` | RateBudgetController (partial) | none | `map` | yes |
 
@@ -2122,18 +2139,18 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `renderMarkdown` | 237 | `markdown: string`, `sourceRel: string | undefined`, `docRoutes: Map<string, string>` (optional), `reportRoutes: Map<string, string>` (optional) | string (partial) | none | `escapeHtml`, `exec`, `flush`, `includes`, `join`, `map`, `push`, `redactSecrets`, `renderInline`, `replace`, `slice`, `split`, `splitCells`, `test`, `trim` | no |
+| `renderMarkdown` | 237 | `markdown: string`, `sourceRel: string | undefined`, `docRoutes: Map<string, string>` (optional), `reportRoutes: Map<string, string>` (optional) | string (partial) | none | `escapeHtml`, `exec`, `flush`, `includes`, `join`, `map`, `push`, `redactSecrets`, `renderInline`, `replace`, `slice`, `split`, `splitCells`, `test`, `trim` | yes |
 | `buildSite` | 963 | `options: BuildSiteOptions` (optional) | BuildSiteResult · keys: `dist`, `ok`, `pages` | none | `String`, `basename`, `buildDashboard`, `buildDocPage`, `buildDocsIndex`, `buildHome`, `buildOverview`, `buildReportPage`, `buildReportsIndex`, `cwd`, `docRouteMap`, `escapeHtml`, `existsSync`, `find`, `get`, `getTime`, `join`, `mkdirSync`, `pacificTime`, `push`, `readFileSync`, `readMtime`, `renderLayout`, `replace`, `reportKind`, `rmSync`, `set`, `sha256`, `slice`, `stringify`, `toLowerCase`, `walkFiles`, `writeFileSync`, `writePage` | yes |
 | `checkSite` | 1124 | `options: CheckSiteOptions` (optional) | CheckSiteResult · keys: `checkedLinks`, `checkedPages`, `failures`, `ok` | none | `String`, `add`, `cwd`, `decodeBasicEntities`, `docRouteMap`, `endsWith`, `exec`, `existsSync`, `get`, `has`, `htmlFiles`, `includes`, `isArray`, `isFile`, `join`, `map`, `normalize`, `parse`, `push`, `readFileSync`, `replace`, `sha256`, `split`, `startsWith`, `statSync`, `test`, `toLowerCase`, `trim`, `walkFiles`, `wordCount` | yes |
-| `loginPageHtml` | 1239 | `message: string` | string (partial) | none | `escapeHtml`, `htmlHeadMeta` | no |
-| `textPageHtml` | 1265 | `title: string`, `message: string` | string (partial) | none | `escapeHtml`, `htmlHeadMeta` | no |
+| `loginPageHtml` | 1239 | `message: string` | string (partial) | none | `escapeHtml`, `htmlHeadMeta` | yes |
+| `textPageHtml` | 1265 | `title: string`, `message: string` | string (partial) | none | `escapeHtml`, `htmlHeadMeta` | yes |
 
 ## `src/site-telemetry.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | `pacificTime` | 98 | `input: Date | string | number` | string (partial) | none | `getTime`, `isNaN`, `ptParts` | yes |
-| `escapeHtml` | 105 | `value: string` | string (partial) | none | `replace` | no |
+| `escapeHtml` | 105 | `value: string` | string (partial) | none | `replace` | yes |
 | `nextCronRun` | 418 | `schedule: string`, `now: Date` | string (partial) | none | `floor`, `getTime`, `getUTCDate`, `getUTCDay`, `getUTCHours`, `getUTCMinutes`, `getUTCMonth`, `laOffsetMs`, `pacificTime`, `parseCronField`, `split`, `trim` | yes |
 | `nextRunFor` | 448 | `schedule: string`, `now: Date` | string (partial) | none | `Number`, `ceil`, `exec`, `getTime`, `includes`, `isInteger`, `laOffsetMs`, `nextCronRun`, `pacificTime`, `split`, `toLowerCase`, `trim` | yes |
 | `collectTelemetry` | 685 | `root: string`, `now: Date` (optional), `env: NodeJS.ProcessEnv` (optional) | Promise<SiteTelemetry> · keys: `generatedAtPt`, `generatedAtUtc`, `sections` | none | `Number`, `String`, `add`, `asNumber`, `asString`, `branchForItem`, `commitFilesByItem`, `existsSync`, `extractExitResults`, `failedRow`, `failedValue`, `fileMtime`, `filter`, `find`, `fmtEth`, `fmtUsd`, `get`, `gitOutput`, `has`, `includes`, `isArray`, `isInteger`, `isRecord`, `isoOrNull`, `jobResultFor`, `join`, `kill`, `map`, `match`, `newestMatching`, `nextRunFor`, `okValue`, `pacificTime`, `parseAuditLog`, `parseHandoff`, `parseInt`, `parseProfitScan`, `push`, `readJsonFile`, `readRateBudgetRecord`, `readSchedule`, `readTextFile`, `readWorkTitles`, `recentChats`, `recentGitCommits`, `reduce`, `reverse`, `set`, `shortText`, `slice`, `sort`, `statSync`, `stringify`, `supabaseRead`, `table`, `test`, `toFixed`, `toISOString`, `toLowerCase`, `trim` | yes |
@@ -2417,7 +2434,7 @@
 | `scanFilesForTerms` | 334 | `files: readonly { path: string; text: string }[]`, `terms: readonly string[]` | Map<string, string[]> (partial) | none | `add`, `exec`, `get`, `has`, `includes`, `push`, `set`, `split`, `termRegex`, `test` | yes |
 | `extractUsedVocabulary` | 398 | `root: string`, `files: readonly { path: string; text: string }[]` | UsedVocabulary · keys: `glossaryLabels`, `inventoryRows`, `terms`, `vocabularyRows` | none | `endsWith`, `exec`, `forEach`, `get`, `isArray`, `keys`, `lineOfIndex`, `map`, `matchAll`, `parse`, `push`, `replaceAll`, `split`, `startsWith`, `tableCells`, `test`, `trim`, `walkSourceFiles` | yes |
 | `renderVocabularyCanon` | 554 | `terms: readonly VocabularyTerm[]`, `scan: ScannedRepo`, `occurrences: Map<string, string[]>` | string (partial) | none | `escapeCell`, `get`, `join`, `push` | yes |
-| `checkCoreVocabularyDefinitions` | 615 | `root: string` | string[] (partial) | none | `add`, `existsSync`, `has`, `join`, `parse`, `push`, `readFileSync`, `replace`, `slice`, `split`, `startsWith`, `tableCells`, `test`, `trim` | no |
+| `checkCoreVocabularyDefinitions` | 615 | `root: string` | string[] (partial) | none | `add`, `existsSync`, `has`, `join`, `parse`, `push`, `readFileSync`, `replace`, `slice`, `split`, `startsWith`, `tableCells`, `test`, `trim` | yes |
 | `checkVocabularyCanon` | 661 | `root: string`, `options: { skipUsedTerms?: boolean }` (optional) | VocabularyCheckResult · keys: `filesScanned`, `headerMatches`, `occurrenceCount`, `ok`, `problems`, `skipped`, `staleTerms`, `termCount`, `undefinedTerms`, `unusedDefinitions` | none | `String`, `checkCoreVocabularyDefinitions`, `every`, `existsSync`, `extractUsedVocabulary`, `filter`, `get`, `has`, `includes`, `join`, `listRepoTextFiles`, `map`, `parseVocabularyCanon`, `push`, `readFileSync`, `scanFilesForTerms`, `slice`, `some`, `sort` | yes |
 | `regenerateVocabularyCanon` | 795 | `root: string` | { termCount: number; occurrenceCount: number; filesScanned: number; skipped: number } · keys: `filesScanned`, `occurrenceCount`, `skipped`, `termCount` | none | `existsSync`, `get`, `join`, `listRepoTextFiles`, `map`, `parseVocabularyCanon`, `readFileSync`, `renderVocabularyCanon`, `scanFilesForTerms`, `writeFileSync` | yes |
 
@@ -2580,26 +2597,3 @@
 A function with no test call is not done. The ledger records the ones that
 existed when the check was added; a new one fails `npm run integrity`.
 
-- `src/daily-ops.ts#pacificDate` (line 27)
-- `src/daily-ops.ts#weeklyReportPaths` (line 122)
-- `src/daily-ops.ts#renderWeeklyMarkdown` (line 340)
-- `src/daily-ops.ts#auditRecordCount` (line 453)
-- `src/opportunity-radar.ts#round` (line 36)
-- `src/rate-budget.ts#hasUsableLimit` (line 225)
-- `src/rate-budget.ts#allowedWindowUnits` (line 251)
-- `src/rate-budget.ts#sharedRateBudget` (line 1016)
-- `src/rate-budget.ts#resetSharedRateBudget` (line 1022)
-- `src/rate-budget.ts#budgetedFetch` (line 1027)
-- `src/rate-budget.ts#writeRateBudgetRecord` (line 1032)
-- `src/rate-budget.ts#readRateBudgetRecord` (line 1063)
-- `src/self-maintain.ts#loadJobHomes` (line 79)
-- `src/self-maintain.ts#ptNow` (line 83)
-- `src/self-maintain.ts#reportPathFor` (line 475)
-- `src/self-maintain.ts#writeDailyReport` (line 515)
-- `src/self-maintain.ts#writeStatusPage` (line 599)
-- `src/self-maintain.ts#nextBudgetHost` (line 624)
-- `src/site-pages.ts#renderMarkdown` (line 237)
-- `src/site-pages.ts#loginPageHtml` (line 1239)
-- `src/site-pages.ts#textPageHtml` (line 1265)
-- `src/site-telemetry.ts#escapeHtml` (line 105)
-- `src/vocabulary-canon.ts#checkCoreVocabularyDefinitions` (line 615)

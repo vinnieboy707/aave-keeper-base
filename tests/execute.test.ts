@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -470,6 +470,8 @@ test('F4: an armed send rejection writes a refused audit line and a refused atte
 test('a dry-run flash attempt with net after L1 fee below zero is written FAILED with an audit', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'execute-dry-flash-'));
   const cwd = process.cwd();
+  mkdirSync(join(dir, 'config'), { recursive: true });
+  copyFileSync('config/rate-budget.json', join(dir, 'config/rate-budget.json'));
   process.chdir(dir);
   try {
     const cfg = fakeConfig({ flashLiquidator: FLASH, chainId: 8453 });
@@ -500,6 +502,8 @@ test('a dry-run flash attempt with net after L1 fee below zero is written FAILED
 test('a dry-run direct attempt with net after L1 fee below zero is written FAILED with an audit', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'execute-dry-direct-'));
   const cwd = process.cwd();
+  mkdirSync(join(dir, 'config'), { recursive: true });
+  copyFileSync('config/rate-budget.json', join(dir, 'config/rate-budget.json'));
   process.chdir(dir);
   try {
     const cfg = fakeConfig({ poolAddress: POOL, chainId: 8453 });

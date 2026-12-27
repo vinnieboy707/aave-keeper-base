@@ -154,7 +154,7 @@ describe('definition workflow and schema coverage gate', () => {
   it('the repository registry covers every workflow, schema and GitHub workflow file', () => {
     const result = runCheck(ROOT);
     assert.equal(result.status, 0, result.stderr || result.stdout);
-    assert.match(result.stdout, /definitions OK: 20 entries/);
+    assert.match(result.stdout, /definitions OK: 22 entries/);
     assert.match(result.stdout, /9 schema file\(s\), 3 GitHub workflow file\(s\)/);
   });
 

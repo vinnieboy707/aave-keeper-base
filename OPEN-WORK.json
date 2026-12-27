@@ -4184,7 +4184,7 @@
       "title": "Merge per-item reads into shared same-host same-block calls",
       "state": "done",
       "opened": "2026-12-27T00:33:39Z",
-      "next": "Optional follow-up: merge the one-off read-only script loops (scripts/liquidation-watch.mjs oracle/feed rows, scripts/universe.ts provider reads, scripts/sweep.ts reserve balances) the same way; DEX quotes stay per pair and size",
+      "next": "None; the optional follow-up is closed without action: the all-venue arbitrage heartbeat (m374) takes priority and the one-off read-only loops stay as documented separate calls",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -4237,6 +4237,23 @@
       ],
       "closed": "2026-12-27T02:13:04Z",
       "proof": "All-token list price reads and one Chainlink directory read are implemented and tested; 10 new tests, red then green; no new integrity findings in changed files"
+    },
+    {
+      "id": "m374-arbitrage-definition-vocabulary-and-all-ven",
+      "title": "m374 arbitrage definition, vocabulary and all-venue price heartbeat",
+      "state": "done",
+      "opened": "2026-12-27T03:04:17Z",
+      "next": "None; code and gates are complete. Live probe and live send need a deployed canonical executor, RPC keys and Chenzo's confirmation.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-27T03:04:27Z",
+          "note": "freebuff: Fixed the remaining failing tests (chain fallback filter, temp fixtures for execute/keeper-send-ledger/m342, definitions count, proof/citation/audit rows, gate coverage, integrity debt tests), added the all-venue/all-pair/all-chain arbitrage heartbeat with unsigned FlashLiquidator.execute plans, and defined arbitrage, price discrepancy, price heartbeat, venue and executable route in vocabulary/glossary with consistency tests."
+        }
+      ],
+      "closed": "2026-12-27T03:04:27Z",
+      "proof": "3012 unit tests pass with 0 fail and 0 skipped; strict check exit 0; all named gates exit 0."
     },
     {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",

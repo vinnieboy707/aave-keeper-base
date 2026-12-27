@@ -10,6 +10,7 @@ import {
   evaluateOracleGap,
   evaluateRouteAlert,
   evaluateRouteNetForLender,
+  round,
   summariseCoverage,
   type AlertCandidate,
   type RadarLenderRow,
@@ -200,4 +201,9 @@ test('coverage summary counts seen against not seen and keeps FAILED separate', 
   assert.equal(s.seen, 2);
   assert.equal(s.notSeen, 1);
   assert.equal(s.failed, 1);
+});
+
+test('round keeps the requested decimal places', () => {
+  assert.equal(round(1.23456789, 4), 1.2346);
+  assert.equal(round(1.23456789), 1.234568);
 });

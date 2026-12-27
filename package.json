@@ -203,6 +203,7 @@
     "stop:old-keeper": "node scripts/stop-old-keeper.mjs",
     "universal:deploy": "tsx scripts/universal-deploy.ts",
     "arb:scan": "tsx scripts/arbitrage-scan.ts",
+    "arb:heartbeat": "tsx scripts/arb-heartbeat.ts",
     "radar:scan": "tsx scripts/opportunity-radar.ts",
     "daily:audit": "tsx scripts/daily-ops.ts audit",
     "daily:profit-scan": "tsx scripts/daily-ops.ts profit-scan",

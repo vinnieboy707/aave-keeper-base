@@ -166,6 +166,19 @@ L_star = argmax over L > 0, L feasible, of
 
 **Lender capacity read (for `lenderAvailableRaw`, by provider id):** Aave V3 Pool and batch (1, 12): `Pool.getReserveData(asset).aTokenAddress`, then `IERC20(asset).balanceOf(aToken)`. Spark Pool (7): the same reserve-data read on Spark. Maker DssFlash (11): ERC-3156 `maxFlashLoan(asset)`. Balancer V2, Euler, Balancer V3, DODO, Fluid (2, 6, 13, 17, 18) and Morpho Blue (3): `IERC20(asset).balanceOf(lenderAddress)`. Uniswap V3 and PancakeSwap V3 pools (4, 16): `IERC20(asset).balanceOf(pool)` and `pool.liquidity()`. Uniswap V2 and PancakeSwap V2 pairs (8, 15): `IERC20(asset).balanceOf(pair)` and `pair.getReserves()`. Uniswap V4 PoolManager (14): `IERC20(asset).balanceOf(PoolManager)`. Compound V3 Comet, Equalizer and dYdX Solo Margin (5, 9, 10): none, no flash lender today. The exact list is `ARB_LENDER_CAPACITY_READS` in `src/arb-size.ts`.
 
+## 6a. Code paths that implement this definition
+
+- `src/arb-heartbeat.ts` — the all-venue, all-pair heartbeat: canonical eight-term
+  net, same-chain price comparison, profitable-route evaluation and unsigned
+  `FlashLiquidator.execute(Route)` plan builder. It points at this file through
+  `ARBITRAGE_DEFINITION_PATH` and lists the same eight required terms.
+- `scripts/arb-heartbeat.ts` (`npm run arb:heartbeat`) — the live read-only probe.
+- `src/arbitrage.ts` — the shared quote engine, route builder and send gate.
+- `docs/VOCABULARY.md` rows 61-65 and `docs/GLOSSARY.md` — the terms arbitrage,
+  price discrepancy, price heartbeat, venue and executable route.
+- `tests/arb-heartbeat.test.ts` — the consistency tests for this definition and
+  the heartbeat rules.
+
 ## 7. Pinned test and evidence rules
 
 `tests/arbitrage-definition.test.ts` is the pinned test for this definition. It fails if:

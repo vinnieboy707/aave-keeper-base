@@ -169,3 +169,45 @@ Fresh read at 2026-12-26 08:47 PST (`2026-12-26T16:47Z`): deploy gas estimated w
 | Arbitrum (42161) | same | preflight `CHAIN_ID=42161 npm run deploy:contract`; send `CHAIN_ID=42161 npm run deploy:contract -- --confirm` | 536,922,705 | 10,490,321 | 20,012,000 wei | 0.0002099323 | $1,574.96 | $0.3306 | funded `DEPLOYER_ADDRESS` key |
 
 Offline plan check: `npm run deploy:universal` (Ethereum), `npm run deploy:universal -- --chain base`, `npm run deploy:universal -- --chain arbitrum --accept-candidates`. Arbitrum Morpho and PoolManager remain candidates in `config/chains/arbitrum.json` until confirmed. `CHAIN_ID=42161 npm run deploy:contract` currently refuses before the key read because `src/chains.ts` holds the zero placeholder and `deployEntryRefusal` rejects it; that guard is pinned by tests and needs Chenzo's decision or the real address recorded after a deploy. The deploy script also uses `MIN_PROFIT_BPS = 1`; the config records 10 for Base/Arbitrum from history, so the owner setup and record must reconcile that after deploy. Every owner command and money script honours `DRY_RUN=true` and needs `--confirm`; this environment has `DEPLOY_KEY` and `DEPLOYER_ADDRESS` unset.
+
+
+## 9. Arbitrage heartbeat — all venues, all pairs, all chains (m374)
+
+**Definition.** [docs/definitions/arbitrage.md](definitions/arbitrage.md) is the one
+normative definition, now indexed in `docs/VOCABULARY.md` rows 61-65 (arbitrage,
+price discrepancy, price heartbeat, venue, executable route) and explained in
+`docs/GLOSSARY.md`. The code points at that definition: `src/arb-heartbeat.ts`
+holds `ARBITRAGE_DEFINITION_PATH` and `ARBITRAGE_REQUIRED_TERMS` matching
+`data/canon/arbitrage.json`.
+
+**What the heartbeat does.** `npm run arb:heartbeat` (`scripts/arb-heartbeat.ts`)
+probes every configured pair and venue on Ethereum, Base, Arbitrum and Solana,
+returns every venue price observation with source and California read time,
+compares every same-chain pair across venues, and evaluates every route with the
+eight required cost terms from the definition (gross output, input, flash-lender
+fee, both swap-leg fees, L2/L1 data fee, base fee and priority-fee bid) plus the
+slippage allowance. A positive net builds an unsigned
+`FlashLiquidator.execute(Route)` plan with selector, calldata, exact `minOut`
+(loan + flash fee + contract floor), deadline and expected return. A quote-only
+pair (a venue needing another router or factory) is reported as a candidate with
+`NOT PREPARED` and the reason, never as an executable route.
+
+**Rules.**
+- A failed price or failed leg quote is `FAILED` with no price and exit code 1;
+  it is never zero.
+- Cross-chain moves, overnight inventory, liquidation bonuses and unpriced legs
+  are not arbitrage and are refused or never candidates.
+- Prices for the same pair on different chains are compared separately; a
+  discrepancy alone is not profit, only net above zero after all costs is.
+- `--send`/`--live` needs `DRY_RUN=false` and `--confirm`; even then this build
+  holds no live signer, so nothing is signed or sent. The deployed contracts are
+  still `NOT READY` for `execute(Route)` (section 8.2); the plans are unsigned
+  preparation, not a claim of execution.
+- Single-venue Ethereum pools are returned as `SKIPPED` probes with the reason
+  that one venue cannot form a same-chain comparison.
+
+**Tests.** `tests/arb-heartbeat.test.ts` pins the eight-term net, dust profit,
+all-price comparison, FAILED-never-zero, per-venue price extraction, profitable
+executable plan, quote-only and cross-chain refusals, priority-fee erosion, send
+gate and vocabulary/glossary/definition consistency. Evidence: offline fake
+prices and routes only; no live network probe was run by the test suite.

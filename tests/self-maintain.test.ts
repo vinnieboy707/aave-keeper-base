@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   JOB_HOMES, KNOWN_FIXES, NODE_BASELINE_MAJOR, applyKnownFix, beginJob, advanceJob, buildDailyReport, drillController,
-  fillBudgetAndCheck, jobHomeLine, jobsStartedAt, missingHeartbeats, nodeMajorDrift, nodeMajorOf, readHeartbeats, readJobsStartedAt,
-  recordIncident, renderStatusPage, restartDecision, runBackup, runFaultLadder, runMaintenance, runRestoreDrill,
-  shortTextFor, writeHeartbeat,
+  fillBudgetAndCheck, jobHomeLine, jobsStartedAt, loadJobHomes, missingHeartbeats, nextBudgetHost, nodeMajorDrift, nodeMajorOf,
+  ptNow, readHeartbeats, readJobsStartedAt, recordIncident, renderStatusPage, reportPathFor, restartDecision, runBackup,
+  runFaultLadder, runMaintenance, runRestoreDrill, shortTextFor, writeDailyReport, writeHeartbeat, writeStatusPage,
 } from '../src/self-maintain.js';
 
 function tempRoot(): string { return mkdtempSync(join(tmpdir(), 'self-maintain-')); }
@@ -261,4 +261,24 @@ test('daily report and status page keep every heading at four to five words and 
   assert.match(shortTextFor({ earnedUsd: 12.5 })!, /^EARNED: \$12\.50/);
   const backup = runBackup(tempRoot(), NOW);
   assert.equal(backup.ok, false, 'an empty root has nothing to back up and reports it loudly');
+});
+
+test('job homes, PT time, report paths, daily report writer and status page writer agree', () => {
+  const root = tempRoot();
+  try {
+    assert.deepEqual(loadJobHomes(), JOB_HOMES);
+    assert.match(ptNow(NOW), /^2026-12-26 \d\d:\d\d:\d\d PT$/);
+    assert.equal(reportPathFor('2026-12-26'), 'reports/REPORT-2026-12-26.md');
+    const rel = writeDailyReport(root, {
+      datePt: '2026-12-26', ran: ['daily:audit'], passed: ['tests pass'], fixed: [], open: [], needsChenzo: [], now: NOW,
+    });
+    assert.equal(rel, 'reports/REPORT-2026-12-26.md');
+    assert.ok(existsSync(join(root, rel)));
+    const pageRel = writeStatusPage(root, [{ job: JOB_HOMES[0]!, lastRun: 'now', nextRun: 'later', health: 'OK', lastRepair: 'none' }], [], [], NOW);
+    assert.equal(pageRel, 'docs/OPS-STATUS.md');
+    assert.ok(existsSync(join(root, pageRel)));
+    const controller = drillController(['a', 'b'], 1, () => NOW);
+    assert.equal(nextBudgetHost(controller, 'radar-scan', 'a'), 'b');
+    assert.equal(nextBudgetHost(controller, 'radar-scan', 'b'), 'a');
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });

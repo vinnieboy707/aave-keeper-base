@@ -95,6 +95,11 @@ banned column is refused by review, not by a parser; §6 says what is checked by
 | 58 | seal | `seal` | The recorded hashes of the tree; verifying recomputes them, and a mismatch is a hard failure | `data/api-map.json` |
 | 59 | drift | `drift` | Divergence between declared and actual state, found by comparison, never assumed away | `npm run integrity` |
 | 60 | failLoud | `failLoud` | The canonical spelling of §46 in code and in the shared vocabulary | `src/fatal.ts` |
+| 61 | arbitrage | `arbitrage` | A same-transaction, same-chain round trip funded by a flash loan that buys and sells the same or a provably equivalent asset across venues and has net strictly above zero after all eight required cost terms; cross-chain moves, overnight inventory, liquidation bonuses and unpriced legs are not arbitrage | `docs/definitions/arbitrage.md` |
+| 62 | price discrepancy | `priceDiscrepancyBps` | The difference in basis points between the highest and lowest live same-chain venue price for one canonical pair, before any fee or cost; a discrepancy alone is not profit | `src/arb-heartbeat.ts` |
+| 63 | price heartbeat | `arbHeartbeat` | One all-venue, all-pair, all-chain price probe at a pinned block or slot that returns every price and compares every same-chain pair; a failed read is FAILED and never zero | `src/arb-heartbeat.ts` |
+| 64 | venue | `venue` | One quotable pool or aggregator on one chain with its quoter, pool address and measured fee, named by a stable `venueId` | `src/arbitrage.ts` |
+| 65 | executable route | `executableRoute` | A same-chain two-leg route whose both legs the canonical FlashLiquidator.execute(Route) accepts (same router and factory, both pools allowlisted); a quote-only pair is not an executable route | `contracts/FlashLiquidator.sol` |
 
 ---
 

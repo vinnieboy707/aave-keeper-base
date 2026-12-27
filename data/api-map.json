@@ -3259,6 +3259,7 @@
             "scripts/aave-history-scan.ts",
             "scripts/activate.ts",
             "scripts/allow-paths.ts",
+            "scripts/arb-heartbeat.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/balance.ts",
             "scripts/chains-config-check.ts",
@@ -3283,6 +3284,7 @@
             "src/aave-history-scan.ts",
             "src/allow-paths.ts",
             "src/api-routes.ts",
+            "src/arb-heartbeat.ts",
             "src/borrowers.ts",
             "src/chain-paths.ts",
             "src/chain.ts",
@@ -5704,6 +5706,276 @@
       ]
     },
     {
+      "path": "src/arb-heartbeat.ts",
+      "sha256": "d30fb739ec2a6c78b1492ca5b74a7e44ae03ab52bd0d5c45dea5c57ee642c3a2",
+      "lines": 738,
+      "imports": [
+        {
+          "local": "ARB_EXECUTABLE_PAIRS",
+          "imported": "ARB_EXECUTABLE_PAIRS",
+          "from": "./arbitrage.js"
+        },
+        {
+          "local": "arbSendGate",
+          "imported": "arbSendGate",
+          "from": "./arbitrage.js"
+        },
+        {
+          "local": "arbTokenToUsd",
+          "imported": "arbTokenToUsd",
+          "from": "./arbitrage.js"
+        },
+        {
+          "local": "buildArbExecuteRoute",
+          "imported": "buildArbExecuteRoute",
+          "from": "./arbitrage.js"
+        },
+        {
+          "local": "encodeArbExecuteRoute",
+          "imported": "encodeArbExecuteRoute",
+          "from": "./arbitrage.js"
+        },
+        {
+          "local": "ArbDirectionOk",
+          "imported": "ArbDirectionOk",
+          "from": "./arbitrage.js"
+        },
+        {
+          "local": "ArbPair",
+          "imported": "ArbPair",
+          "from": "./arbitrage.js"
+        },
+        {
+          "local": "ArbPairScanResult",
+          "imported": "ArbPairScanResult",
+          "from": "./arbitrage.js"
+        },
+        {
+          "local": "ArbPrices",
+          "imported": "ArbPrices",
+          "from": "./arbitrage.js"
+        },
+        {
+          "local": "FlashLiquidatorRoute",
+          "imported": "FlashLiquidatorRoute",
+          "from": "./arbitrage.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/arb-heartbeat.ts",
+          "name": "canonicalArbNet",
+          "line": 76,
+          "params": [
+            {
+              "name": "input",
+              "type": "CanonicalArbNetInput",
+              "optional": false
+            }
+          ],
+          "returns": "CanonicalArbNetResult",
+          "returnKeys": [
+            "mandatoryNetUsd",
+            "netUsd",
+            "slippageAllowanceUsd",
+            "terms"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "isFinite",
+            "round8"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "arbitrage net: required term ${id} must be a finite, non-negative number, got ${String(value)}",
+            "arbitrage net: slippageAllowanceUsd must be a finite, non-negative number, got ${String(slippage)}"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/arb-heartbeat.ts",
+          "name": "venuePricesFromRouteScan",
+          "line": 174,
+          "params": [
+            {
+              "name": "pair",
+              "type": "ArbPair",
+              "optional": false
+            },
+            {
+              "name": "scan",
+              "type": "ArbPairScanResult",
+              "optional": false
+            },
+            {
+              "name": "block",
+              "type": "string",
+              "optional": true
+            }
+          ],
+          "returns": "VenuePriceProbe[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "parsePositive",
+            "push",
+            "quotePerBase",
+            "venueOf"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/arb-heartbeat.ts"
+          ]
+        },
+        {
+          "module": "src/arb-heartbeat.ts",
+          "name": "compareVenuePrices",
+          "line": 287,
+          "params": [
+            {
+              "name": "prices",
+              "type": "readonly VenuePriceProbe[]",
+              "optional": false
+            }
+          ],
+          "returns": "PairPriceComparison[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "filter",
+            "get",
+            "isFinite",
+            "localeCompare",
+            "push",
+            "round8",
+            "set",
+            "sort",
+            "values"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/arb-heartbeat.ts",
+          "name": "buildArbHeartbeat",
+          "line": 480,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  prices: readonly VenuePriceProbe[];\n  routes: readonly ArbHeartbeatRouteInput[];\n  now?: number;\n  argv?: readonly string[];\n  env?: NodeJS.ProcessEnv;\n  deadlineSeconds?: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "ArbHeartbeatReport",
+          "returnKeys": [
+            "candidates",
+            "chains",
+            "comparisons",
+            "definition",
+            "evaluatedRoutes",
+            "exitCode",
+            "failedPrices",
+            "kind",
+            "plans",
+            "prices",
+            "readAtLosAngeles",
+            "readAtUtc",
+            "readOnly",
+            "send",
+            "status",
+            "verdict"
+          ],
+          "complete": true,
+          "calls": [
+            "BigInt",
+            "String",
+            "arbSendGate",
+            "arbTokenToUsd",
+            "buildArbExecuteRoute",
+            "canonicalArbNet",
+            "ceilFlashFee",
+            "compareVenuePrices",
+            "encodeArbExecuteRoute",
+            "filter",
+            "find",
+            "floor",
+            "get",
+            "has",
+            "isFinite",
+            "map",
+            "now",
+            "parsePositive",
+            "push",
+            "round8",
+            "set",
+            "slice",
+            "sort",
+            "stampFor",
+            "toFixed",
+            "toString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "amountInUsd must be a positive finite number",
+            "leg amountOut is not a positive integer"
+          ],
+          "callers": [
+            "scripts/arb-heartbeat.ts"
+          ]
+        },
+        {
+          "module": "src/arb-heartbeat.ts",
+          "name": "formatArbHeartbeat",
+          "line": 690,
+          "params": [
+            {
+              "name": "report",
+              "type": "ArbHeartbeatReport",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "filter",
+            "join",
+            "push",
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/arb-heartbeat.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/arb-priority.ts",
       "sha256": "a88c51c85fdf861ace76058611ef4a9d7167fff5b17f769c6f2e474f147dd9c1",
       "lines": 162,
@@ -6340,7 +6612,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/arbitrage-scan.ts"
+            "scripts/arbitrage-scan.ts",
+            "src/arb-heartbeat.ts"
           ]
         },
         {
@@ -6367,7 +6640,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/arbitrage-scan.ts"
+            "scripts/arbitrage-scan.ts",
+            "src/arb-heartbeat.ts"
           ]
         },
         {
@@ -6412,6 +6686,7 @@
             "quoter returned gasEstimate ${typeof gasEstimate === 'bigint' ? gasEstimate.toString() : String(gasEstimate)}"
           ],
           "callers": [
+            "scripts/arb-heartbeat.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/eyes-scan.ts",
             "scripts/gap-watch.ts"
@@ -6457,7 +6732,9 @@
             "arbitrage: amount ${amount.toString()} did not convert to a finite USD value",
             "arbitrage: price must be a positive USD number, got ${String(priceUsd)}"
           ],
-          "callers": []
+          "callers": [
+            "src/arb-heartbeat.ts"
+          ]
         },
         {
           "module": "src/arbitrage.ts",
@@ -6630,7 +6907,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/arbitrage-scan.ts"
+            "scripts/arbitrage-scan.ts",
+            "src/arb-heartbeat.ts"
           ]
         },
         {
@@ -6721,6 +6999,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/arb-heartbeat.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/eyes-scan.ts",
             "scripts/gap-watch.ts"
@@ -8639,8 +8918,8 @@
     },
     {
       "path": "src/chain.ts",
-      "sha256": "6fc85efe0efe31ec443c8e1512154aa0649717a080aadb84bf8c72fddd7aa3f9",
-      "lines": 1167,
+      "sha256": "bda09ac80a2653d3ae7c7c0906458938ba052329758c6d17ab3c785f18542ec0",
+      "lines": 1171,
       "imports": [
         {
           "local": "createPublicClient",
@@ -8913,7 +9192,7 @@
         {
           "module": "src/chain.ts",
           "name": "looksRateLimited",
-          "line": 1093,
+          "line": 1097,
           "params": [
             {
               "name": "message",
@@ -8941,7 +9220,7 @@
         {
           "module": "src/chain.ts",
           "name": "createClient",
-          "line": 1102,
+          "line": 1106,
           "params": [
             {
               "name": "cfg",
@@ -8977,7 +9256,7 @@
         {
           "module": "src/chain.ts",
           "name": "createWriteTransport",
-          "line": 1120,
+          "line": 1124,
           "params": [
             {
               "name": "cfg",
@@ -9022,7 +9301,7 @@
         {
           "module": "src/chain.ts",
           "name": "createWallet",
-          "line": 1130,
+          "line": 1134,
           "params": [
             {
               "name": "cfg",
@@ -9060,7 +9339,7 @@
         {
           "module": "src/chain.ts",
           "name": "closeRpcSockets",
-          "line": 1154,
+          "line": 1158,
           "params": [
             {
               "name": "url",
@@ -9241,6 +9520,7 @@
           ],
           "callers": [
             "scripts/allow-paths.ts",
+            "scripts/arb-heartbeat.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/chains-config-check.ts",
             "scripts/daily-ops.ts",
@@ -9795,6 +10075,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/arb-heartbeat.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/daily-ops.ts",
             "scripts/eyes-scan.ts",
@@ -16635,6 +16916,7 @@
             "scripts/profit-report.ts",
             "scripts/records-export.ts",
             "scripts/replay.ts",
+            "src/arb-heartbeat.ts",
             "src/arbitrage.ts",
             "src/attempts.ts",
             "src/bidder.ts",
@@ -19620,6 +19902,7 @@
             "scripts/allow-paths.ts",
             "scripts/api-routes-check.ts",
             "scripts/api-routes.ts",
+            "scripts/arb-heartbeat.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/audit-seal.ts",
             "scripts/audit-verify.ts",
@@ -21694,6 +21977,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/arb-heartbeat.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/eyes-scan.ts",
             "scripts/gap-watch.ts",
@@ -21762,6 +22046,7 @@
             "getL1Fee returned ${String(wei)}, which is not a wei amount"
           ],
           "callers": [
+            "scripts/arb-heartbeat.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/eyes-scan.ts",
             "scripts/gap-watch.ts",
@@ -22959,6 +23244,7 @@
           "callers": [
             "scripts/allow-paths.ts",
             "scripts/api-routes-check.ts",
+            "scripts/arb-heartbeat.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/bidder.ts",
             "scripts/executor.ts",
@@ -26226,6 +26512,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/arb-heartbeat.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/bidder.ts",
             "scripts/crossing-watch.ts",
@@ -26251,6 +26538,7 @@
             "src/activation-state.ts",
             "src/activation.ts",
             "src/api-clients.ts",
+            "src/arb-heartbeat.ts",
             "src/arb-priority.ts",
             "src/arb-size.ts",
             "src/arbitrage.ts",
@@ -32241,6 +32529,7 @@
           "refusals": [],
           "callers": [
             "scripts/api-routes-check.ts",
+            "scripts/arb-heartbeat.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/eyes-scan.ts",
             "src/market.ts"
@@ -32308,6 +32597,7 @@
           ],
           "callers": [
             "scripts/api-routes-check.ts",
+            "scripts/arb-heartbeat.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/eyes-scan.ts",
             "src/market.ts"
@@ -36546,6 +36836,7 @@
             "scripts/ops-monitor.ts",
             "scripts/reliquidation-focus.ts",
             "scripts/report.ts",
+            "src/arb-heartbeat.ts",
             "src/dashboard.ts",
             "src/eyes.ts",
             "src/keeper.ts",
@@ -37724,6 +38015,7 @@
             "scripts/ai-status.ts",
             "scripts/api-routes-check.ts",
             "scripts/api-routes.ts",
+            "scripts/arb-heartbeat.ts",
             "scripts/debt-loop.ts",
             "scripts/deploy-stage.ts",
             "scripts/eyes-scan.ts",
@@ -41772,6 +42064,7 @@
             "bad_input"
           ],
           "callers": [
+            "scripts/arb-heartbeat.ts",
             "scripts/eyes-scan.ts",
             "scripts/solana-scan.ts"
           ]
@@ -47688,6 +47981,169 @@
       "functions": []
     },
     {
+      "path": "scripts/arb-heartbeat.ts",
+      "sha256": "bdd7e834875c6930a9345d0fc5bb0fe4f69ac21683e061da26afe55d92f494f8",
+      "lines": 412,
+      "imports": [
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "zeroAddress",
+          "imported": "zeroAddress",
+          "from": "viem"
+        },
+        {
+          "local": "arbitrum",
+          "imported": "arbitrum",
+          "from": "viem/chains"
+        },
+        {
+          "local": "base",
+          "imported": "base",
+          "from": "viem/chains"
+        },
+        {
+          "local": "mainnet",
+          "imported": "mainnet",
+          "from": "viem/chains"
+        },
+        {
+          "local": "arbOpportunitySource",
+          "imported": "arbOpportunitySource",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "createEvmQuoteFn",
+          "imported": "createEvmQuoteFn",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "ArbDirectionOk",
+          "imported": "ArbDirectionOk",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "ArbPair",
+          "imported": "ArbPair",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "ARB_EXECUTABLE_PAIRS",
+          "imported": "ARB_EXECUTABLE_PAIRS",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "dualTime",
+          "imported": "dualTime",
+          "from": "../src/clock.js"
+        },
+        {
+          "local": "buildArbHeartbeat",
+          "imported": "buildArbHeartbeat",
+          "from": "../src/arb-heartbeat.js"
+        },
+        {
+          "local": "formatArbHeartbeat",
+          "imported": "formatArbHeartbeat",
+          "from": "../src/arb-heartbeat.js"
+        },
+        {
+          "local": "venuePricesFromRouteScan",
+          "imported": "venuePricesFromRouteScan",
+          "from": "../src/arb-heartbeat.js"
+        },
+        {
+          "local": "ArbHeartbeatRouteInput",
+          "imported": "ArbHeartbeatRouteInput",
+          "from": "../src/arb-heartbeat.js"
+        },
+        {
+          "local": "VenuePriceProbe",
+          "imported": "VenuePriceProbe",
+          "from": "../src/arb-heartbeat.js"
+        },
+        {
+          "local": "ETHEREUM_SINGLE_VENUES",
+          "imported": "ETHEREUM_SINGLE_VENUES",
+          "from": "../src/eyes.js"
+        },
+        {
+          "local": "EYES_EVM_PAIRS",
+          "imported": "EYES_EVM_PAIRS",
+          "from": "../src/eyes.js"
+        },
+        {
+          "local": "EyesChain",
+          "imported": "EyesChain",
+          "from": "../src/eyes.js"
+        },
+        {
+          "local": "readL1FeeUsd",
+          "imported": "readL1FeeUsd",
+          "from": "../src/l1-fee.js"
+        },
+        {
+          "local": "representativePayload",
+          "imported": "representativePayload",
+          "from": "../src/l1-fee.js"
+        },
+        {
+          "local": "createEthUsdPrice",
+          "imported": "createEthUsdPrice",
+          "from": "../src/price-usd.js"
+        },
+        {
+          "local": "priceConfigFromEnv",
+          "imported": "priceConfigFromEnv",
+          "from": "../src/price-usd.js"
+        },
+        {
+          "local": "loadEnvLayers",
+          "imported": "loadEnvLayers",
+          "from": "../src/secrets.js"
+        },
+        {
+          "local": "scanSolanaQuote",
+          "imported": "scanSolanaQuote",
+          "from": "../src/solana.js"
+        }
+      ],
+      "functions": []
+    },
+    {
       "path": "scripts/arbitrage-scan.ts",
       "sha256": "4a2752a164410526e6106bfcd49b78c87ec6fab925a73f8c0fb633436fc09178",
       "lines": 587,
@@ -52232,8 +52688,8 @@
     },
     {
       "path": "scripts/loops-check.ts",
-      "sha256": "22e790d8587d2b36b0307c6baa93153e06438a1e28e5c6a416daa0a956f8971e",
-      "lines": 174,
+      "sha256": "279045a614f5a58b84e554b4107116ec286f582910bbc2b1685e4bfb3fc58c47",
+      "lines": 178,
       "imports": [
         {
           "local": "existsSync",
@@ -56302,8 +56758,8 @@
     },
     {
       "path": "scripts/site-serve.ts",
-      "sha256": "8ca11f49fad6ac852ae11413a6bc68e5ebecf64b3384b4c59fa62a4679cb224d",
-      "lines": 324,
+      "sha256": "1f78e57e196ef7ea271f461ee73342a6503ffa6f06fae6c2da9eeab197cafb09",
+      "lines": 329,
       "imports": [
         {
           "local": "createServer",

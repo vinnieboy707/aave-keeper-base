@@ -473,6 +473,36 @@ needs, for a stated purpose, with a retention limit. Relevant the moment wallet
 addresses are joined to identities: an address is pseudonymous, a name attached to it
 is personal data, and the lawful basis must exist before the join, not after.
 
+## 5a. Arbitrage and Price Heartbeat
+
+**Arbitrage** — A same-transaction, same-chain round trip funded by a flash loan
+that buys an asset (or a provably equivalent asset) on one venue and sells it on
+another, where net USD is strictly above zero after all eight required cost terms:
+gross output, input, flash-lender fee, both swap-leg fees, the L2/L1 data fee, the
+base fee and the priority-fee bid. Cross-chain moves, overnight inventory,
+liquidation bonuses and unpriced or failed legs are not arbitrage. The normative
+definition and machine record are [docs/definitions/arbitrage.md](definitions/arbitrage.md)
+and `data/canon/arbitrage.json`.
+
+**Price discrepancy** — The basis-point difference between the highest and lowest
+live same-chain venue price for one canonical pair at one pinned read. It is a
+signal, not profit: profit requires the full round-trip net after every fee, gas,
+L1 data fee and priority-fee bid to be above zero.
+
+**Price heartbeat** — One probe of every configured venue and pair on every chain
+at a pinned block or slot. It returns every price with its source and Pacific read
+time, compares every same-chain pair, marks failed reads FAILED (never zero), and
+prepares unsigned `FlashLiquidator.execute(Route)` calldata for every profitable
+executable route. It never signs or sends by itself.
+
+**Venue** — One quotable pool, aggregator or protocol on one chain, identified by
+`venueId` with its quoter, pool address and measured fee.
+
+**Executable route** — A same-transaction two-leg route on one chain whose legs
+the canonical `FlashLiquidator.execute(Route)` accepts: both are V3 legs on the
+chain's one router and factory and both pools are allowlisted. A pair that needs
+another router or factory is quote-only, not an executable route.
+
 ---
 
 ## 6. Governance Vocabulary Adopted From the APEX Suite

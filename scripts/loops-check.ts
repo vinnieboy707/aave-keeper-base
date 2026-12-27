@@ -94,6 +94,10 @@ const SCRIPT_GATES = new Set([
   'cloudflare-env-names.test.ts',
   'controls-check.test.ts',
   'check-stats.test.ts',
+  // Subject is the definitions registry gate script; no src/ module.
+  'definitions-check.test.ts',
+  // Subject is the docs site build/check gate script; no src/ module.
+  'docs-site.test.ts',
   // Subject is the 7 single-line commands in a dated audit doc; no src/ module.
   'chenzo-one-line-commands.test.ts',
   'script-failure-gate.test.ts',

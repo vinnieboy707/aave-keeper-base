@@ -563,12 +563,16 @@ export class RpcHostRouter {
         cooldownUntil: 0,
       });
     }
+    // Only hosts this router actually carries may appear as fallbacks; a copied
+    // fallback outside this subset would fail validation even though the full
+    // repository table is valid.
+    const routerRows = rows.map((row) => ({ ...row, fallbacks: row.fallbacks.filter((id) => rowIds.has(id)) }));
     const routerConfig: RateBudgetConfig = {
       schema: 'rate-budget/v1',
       readAt: baseRate.readAt,
       defaults: baseRate.defaults,
-      hosts: rows,
-      jobs: [{ id: 'rpc-router', description: 'RPC host router reads', hosts: rows.map((row) => row.id) }],
+      hosts: routerRows,
+      jobs: [{ id: 'rpc-router', description: 'RPC host router reads', hosts: routerRows.map((row) => row.id) }],
     };
     this.rateBudget = new RateBudgetController(routerConfig, {
       now: this.now,

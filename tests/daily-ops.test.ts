@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import {
   addDays,
   assertReportExists,
+  auditRecordCount,
   buildZip,
   collectWeeklyInputs,
   completedWeekForRunDate,
@@ -13,9 +14,12 @@ import {
   crc32,
   dailyReportRelativePath,
   dayOfWeek,
+  pacificDate,
   parseDateStamp,
   recordsCsvForWeek,
+  renderWeeklyMarkdown,
   weekForDate,
+  weeklyReportPaths,
   writeReportAtomic,
 } from '../src/daily-ops.js';
 
@@ -225,4 +229,31 @@ test('collectWeeklyInputs lists every missing file for an empty week', () => {
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('pacificDate, weeklyReportPaths, renderWeeklyMarkdown and auditRecordCount hold their rules', () => {
+  assert.equal(pacificDate('2027-01-01T07:59:00Z'), '2026-12-31');
+  assert.equal(pacificDate('2027-01-01T08:00:00Z'), '2027-01-01');
+  assert.throws(() => pacificDate('not-a-date'), /invalid date/);
+  const week = weekForDate('2027-01-03');
+  const paths = weeklyReportPaths('/tmp/root', week);
+  assert.equal(paths.markdownRel, 'reports/weekly/2027-week-01.md');
+  assert.equal(paths.zipRel, 'reports/weekly/2027-week-01.zip');
+  const report = renderWeeklyMarkdown({
+    week, generatedAt: new Date('2027-01-04T08:05:00Z'), files: [{ name: 'a.md', bytes: 10 }],
+    missing: [], recordsRows: 2, recordsSource: 'logs/audit.jsonl', zipBytes: 99,
+  });
+  assert.match(report, /Status: COMPLETE/);
+  assert.match(report, /\| a\.md \| 10 \|/);
+  const missing = renderWeeklyMarkdown({
+    week, generatedAt: new Date('2027-01-04T08:05:00Z'), files: [],
+    missing: [{ relPath: 'reports/audit-2027-01-02.md', date: '2027-01-02', kind: 'audit' }], recordsRows: 0, recordsSource: 'none',
+  });
+  assert.match(missing, /INCOMPLETE: 1 missing report/);
+  assert.match(missing, /MISSING 2027-01-02 audit/);
+  const row = (hash: string, block: number): string => JSON.stringify({ event: 'executed', txHash: hash, block, user: '0xabc' });
+  const count = auditRecordCount([row('0xaa', 2), row('0xaa', 2), 'bad', row('0xbb', 1)].join('\n'));
+  assert.equal(count.records, 2);
+  assert.equal(count.duplicates, 1);
+  assert.equal(count.skipped, 1);
 });
