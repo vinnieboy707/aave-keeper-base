@@ -5591,6 +5591,28 @@
         "at": "2026-12-27T08:13:17Z",
         "expires": "2026-12-27T12:13:17Z"
       }
+    },
+    {
+      "id": "fix-daily-ops-gap-audit-and-reconcile-reports-fo",
+      "title": "Fix daily ops gap: audit and reconcile reports for 2026-12-27",
+      "state": "open",
+      "opened": "2026-12-27T12:33:11Z",
+      "next": "Run daily:audit and daily:reconcile for 2026-12-27, then rerun daily:ops.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-27T12:33:16Z",
+          "note": "freebuff: Claimed the missing-report gap task."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
+        "at": "2026-12-27T12:33:16Z",
+        "expires": "2026-12-27T16:33:16Z"
+      }
     }
   ]
 }
