@@ -211,3 +211,117 @@ all-price comparison, FAILED-never-zero, per-venue price extraction, profitable
 executable plan, quote-only and cross-chain refusals, priority-fee erosion, send
 gate and vocabulary/glossary/definition consistency. Evidence: offline fake
 prices and routes only; no live network probe was run by the test suite.
+
+## 10. Small spray runner — measured answer, build and fork proof (2026-12-27)
+
+### 10.1 Measured answer: no $100 or $1,000 flash loan pays
+
+Fresh blocks were read with the repo scanners on 2026-12-27. Every cost line is
+from the scanner; net is the scanner's `gap - swap - flash - gas - L1 - slippage`.
+The gap is already negative in every measured direction, so there is no gross
+spread to keep before any cost is applied. A failed read is shown as `FAILED`,
+never as zero.
+
+**Executable pair: Uniswap V3 WETH/USDC 500 <-> 3000**
+
+| Chain | Size | Block | Read (California) | Best direction | Gap (gross) | Swap | Flash premium | Gas | L1 | Slippage | Net | Verdict |
+| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Ethereum mainnet | $100 | 26723803 | 2026-12-27 11:38 AM PST | 500->3000 | -$0.28981610 | $0.34946175 | $0.05000000 | $0.01297585 | $0 | $0.30000000 | **-$1.00225370** | DOES NOT CLEAR |
+| Ethereum mainnet | $1,000 | 26723805 | 2026-12-27 11:38 AM PST | 500->3000 | -$2.91630222 | $3.49457373 | $0.50000000 | $0.01320735 | $0 | $3.00000000 | **-$9.92408330** | DOES NOT CLEAR |
+| Base | $100 | 76049817 | 2026-12-27 11:38 AM PST | 3000->500 | -$0.30673921 | $0.34985545 | $0.05000000 | $0.00152641 | $0.00000074 | $0.30000000 | **-$1.00812181** | DOES NOT CLEAR |
+| Base | $1,000 | 76059718 | 2026-12-27 12:11 PM PST | 3000->500 | -$1.53730393 | $3.49939734 | $0.50000000 | $0.00161584 | $0.00000068 | $3.00000000 | **-$8.53831779** | DOES NOT CLEAR |
+| Arbitrum One | $100 | 537232057 | 2026-12-27 11:39 AM PST | 3000->500 | -$0.29002498 | $0.34984097 | $0.05000000 | $0.00640016 | $0 | $0.30000000 | **-$0.99626611** | DOES NOT CLEAR |
+| Arbitrum One | $1,000 | 537232070 | 2026-12-27 11:39 AM PST | 3000->500 | -$3.13649494 | $3.49830436 | $0.50000000 | $0.00671333 | $0 | $3.00000000 | **-$10.14151263** | DOES NOT CLEAR |
+
+The other direction on each row was also negative: mainnet $100 -$1.12296618,
+$1,000 -$11.13173449; Base $100 -$1.09623062, $1,000 -$12.61250633;
+Arbitrum $100 -$1.12065339, $1,000 -$11.38710161. The mainnet and Arbitrum
+optimal-size sub-read FAILED (`lender measured available liquidity is 0`); the
+Base $1,000 optimal-size sub-read FAILED on Tenderly (`Request exceeds defined
+limit.`). Those sub-reads are not reported as zero, and the quote rows above are
+the measured executable quotes and nets.
+
+**Quote-only venue pairs (candidates, not executable routes)**
+
+| Chain | Pair | Size | Block | Read (California) | Best net | Other direction | Verdict |
+| --- | --- | --- | --- | --- | ---: | ---: | --- |
+| Base | Uni500 <-> Slipstream | $100 | 76049541 | 2026-12-27 11:38 AM PST | **-$0.46770317** | -$0.50299692 | DOES NOT CLEAR |
+| Base | Uni500 <-> Slipstream | $1,000 | 76049714 | 2026-12-27 11:38 AM PST | **-$5.08856227** | -$5.38163249 | DOES NOT CLEAR |
+| Arbitrum One | Uni500 <-> Pancake500 | $100 | 537231639 | 2026-12-27 11:36 AM PST | **-$0.51347453** | -$0.53490619 | DOES NOT CLEAR |
+| Arbitrum One | Uni500 <-> Pancake500 | $1,000 | 537231769 | 2026-12-27 11:37 AM PST | **-$5.70122296** | -$5.91724209 | DOES NOT CLEAR |
+
+**Plain answer.** No. At $100 the best executable net was **-$0.99626611** on
+Arbitrum One block 537232057 (best quote-only pair -$0.46770317 on Base block
+76049541). At $1,000 the best executable net was **-$8.53831779** on Base block
+76059718 (best quote-only pair -$5.08856227 on Base block 76049714). The fire
+does not pay from this arbitrage now: every route loses money before gas and
+premium, and gas plus premium makes the loss larger. No live transaction was
+sent.
+
+### 10.2 What was built
+
+- Policy module: `src/arb-spray.ts`. Defaults: $100 per attempt, burst cap 100
+  (hard maximum 100). Every attempt reads a fresh quote; a successful attempt
+  resets the consecutive-revert counter and repeats the same opportunity at the
+  fresh quote pace until the edge stops clearing the floor, a policy cap is hit,
+  the send gate or position check refuses, the burst cap is reached, or two
+  consecutive attempts revert. A stale, duplicate, changed-edge or failed quote
+  stops the burst loudly.
+- CLI: `scripts/arb-spray.ts` (`npm run arb:spray`). Strict flags: `--chain`,
+  `--size-usd`, `--burst`, `--slippage-bps`, `--rpc-url`, `--contract`,
+  `--confirm`, `--dry-run`. It honours `DRY_RUN=true` by default and never sends
+  without `--confirm` and `DRY_RUN=false`. A live send also needs the shared send
+  gate allowed, the keeper signer equal to `operator()`, contract readiness,
+  simulation through `client.call`, pinned fees under the contract gas cap and
+  enough gas balance. The signer is resolved only after the gate allows.
+- Position check: `sprayPositionVerdict` uses the committed latency research
+  `data/host-latency-2026-12-23.json` through `measuredP95FromSweep` and the
+  round windows in `src/rounds.ts`: Base `next_block_front` 2,000 ms, Arbitrum
+  `round_front` 125 ms, Ethereum `private_backrun` 12 s. It requires
+  p95 + the 40 ms sign budget to fit in the window; missing or failed latency
+  refuses, a closed window waits and re-quotes, and crossing a boundary refuses.
+  Live Ethereum writes use `mainnetWriteTransport` (Flashbots Protect Fast Mode).
+- Fork proof: `scripts/arb-spray-fork.ts` (`npm run spray:fork`) starts a local
+  anvil fork, deploys the compiled `FlashLiquidator` artifact, configures
+  provider 1, both pools, caps and gas, skews the pool with a 10,000 WETH sale,
+  then runs the real CLI with `DRY_RUN=false --confirm --burst 2` against the
+  local fork only. It uses random local owner/operator keys and prints no key.
+- Tests: `tests/arb-spray.test.ts`, 27 tests. Guarded policies each have a red
+  then green proof (red exit 1, green exit 0): floor, daily and trade caps, send
+  gate, fresh quote id, fresh quote age, changed edge, two reverts, position
+  check, route minOut floor, burst cap, burst option bound, and unknown latency
+  source (two guards). Rows are in `docs/TEST-RED-PROOFS.md` (405 guard proofs).
+
+### 10.3 Fork proof (local anvil only, no mainnet send)
+
+Run on 2026-12-27 12:23 PM PST (2026-12-27T20:23:30.779Z), fork block
+26724024, upstream `ethereum-rpc.publicnode.com`. Two real Aave flash loans
+completed in local fork transactions:
+
+- tx `0x5fffe7d0906f80a292de4b4e6af9932f3dbb6ae65f1454819229bb8f939474b7`
+  (block 26724034): Aave V3 Pool `0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2`
+  `FlashLoan` 62,352,626,061,358,467 wei WETH, premium 31,176,313,030,680 wei,
+  returned 72,216,021,938,494,177 wei, profit 9,832,219,564,105,030 wei;
+  `RouteExecuted` present.
+- tx `0xe7761ca4f069d361dfbf78920f116702e9246f2ca931bb0f6cae2b46cd1d0039`
+  (block 26724035): same 62,352,626,061,358,467 wei WETH loan and
+  31,176,313,030,680 wei premium, returned 72,215,707,278,651,460 wei, profit
+  9,831,904,904,262,313 wei; `RouteExecuted` present.
+- Owner WETH grew by 19,664,124,468,367,343 wei; contract WETH ended at 0.
+  Both attempts succeeded; the spray stopped at its 2-attempt burst cap.
+  Log: `/tmp/spray-fork-final.log`. Fork numbers come from a deliberately skewed
+  local pool and are proof of mechanics only, not a live opportunity.
+
+**Exact one-line live fire (not run; blocked until Chenzo's key and a deployed
+ready contract exist).**
+
+Machine: BOTH (same command on either).
+
+```bash
+DRY_RUN=false npm run arb:spray -- --chain ethereum --size-usd 100 --burst 100 --confirm
+```
+
+A live send needs the updated `FlashLiquidator` deployed and ready, the operator
+`0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` key in `PRIVATE_KEY` (the keeper
+key), gas on that operator, and Chenzo's yes on a shown transaction. None of
+those exist in this turn, so no live transaction was sent.

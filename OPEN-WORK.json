@@ -5639,21 +5639,25 @@
       "title": "measure arbitrage and build a confirmed small flash-loan spray runner",
       "state": "open",
       "opened": "2026-12-27T19:35:10Z",
-      "next": "Measure fresh Base, Arbitrum and mainnet edges at 100 and 1000 USD, build the tested spray runner, prove a fork flash loan, run all gates, commit and push.",
+      "next": "Chenzo stopped this task at 12:43 PT; leave spray open and do the universal terminal dashboard task next. Remaining spray items need Chenzo's operator key, a deployed ready contract, gas and a yes, and a full verify rerun after the audit-test change.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-27T19:35:27Z",
           "note": "freebuff: Claimed the work item to measure fresh arbitrage and build a confirmed small flash-loan spray runner."
+        },
+        {
+          "at": "2026-12-27T20:44:12Z",
+          "note": "freebuff: Stopped-work snapshot from the 12:43 PT interruption: added src/arb-spray.ts, scripts/arb-spray.ts, scripts/arb-spray-fork.ts and tests/arb-spray.test.ts, measured arbitrage docs and registers, env-canon and proof/KNOWN-ERRORS rows for the spray, plus the audit test removal of impossible setOperator(address(this)) calls after the immutable-owner BadRoles rule. No live transaction sent."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/cd9fd79c715c9f699b43b82a",
-        "at": "2026-12-27T19:35:27Z",
-        "expires": "2026-12-27T23:35:27Z"
+        "at": "2026-12-27T20:44:12Z",
+        "expires": "2026-12-28T00:44:12Z"
       }
     }
   ]

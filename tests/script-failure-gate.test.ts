@@ -95,6 +95,8 @@ const SKIPPED: Readonly<Record<string, string>> = {
   'agent-board.mjs': 'writes the agent board store',
   'allow-paths.ts': 'owner send path: network reads and a key path; exits 1 loudly on a path failure (m306)',
   'arbitrage-scan.ts': 'needs network RPC reads (finding m301 fixed separately)',
+  'arb-spray.ts': 'spray runner CLI: needs network RPC reads and, for a live send, the operator key and a ready contract; policy rules are covered by tests/arb-spray.test.ts and the local fork proof is scripts/arb-spray-fork.ts',
+  'arb-spray-fork.ts': 'local anvil fork proof: needs an upstream MAINNET_FORK_RPC_URL and a local anvil binary; the real CLI is run against the fork, never mainnet',
   'arb-heartbeat.ts': 'needs network RPC, Jupiter and Solana RPC reads across every venue and chain; its pure rules are covered by tests/arb-heartbeat.test.ts',
   'opportunity-radar.ts': 'needs paced network host probes and writes data/radar and state/radar history; its pure alert rules and coverage guards are tests/opportunity-radar.test.ts',
   'api-routes.ts': 'prints recorded FAILED rows for the ten dead APIs and probes live APIs when the three working keys are set; the offline guard is scripts/api-routes-check.ts',

@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 297 |
-| Exported functions | 1172 |
-| Calls mapped | 5795 |
-| Tested by a call | 1172 |
+| Modules | 300 |
+| Exported functions | 1178 |
+| Calls mapped | 5839 |
+| Tested by a call | 1178 |
 | Untested | 0 |
 
 ## What the map records
@@ -401,6 +401,17 @@
 | `readArbPoolDepth` | 948 | `env: ArbPoolDepthReadEnv` | Promise<ArbPoolDepthReadResult> · keys: `depth`, `ok`, `reason`, `status` | none | `Number`, `String`, `all`, `isArray`, `isFinite`, `isInteger`, `lower`, `readContract`, `readError`, `tokenUsd` | yes |
 | `sqrtPriceX96ForRawPrice` | 1006 | `rawPrice: number` | bigint (partial) | none | `BigInt`, `assertPositiveNumber`, `isFinite`, `round`, `sqrt` | yes |
 | `evaluateArbSizeAt` | 1014 | `input: ArbOptimalSizeInput`, `loanRaw: bigint` | ArbOptimalSizeOk \| ArbOptimalSizeFailed · keys: `bounds`, `capUsd`, `evaluations`, `flashFeeRaw`, `isArbitrage`, `leg1OutRaw`, `leg2OutRaw`, `loanRaw`, `loanUsd`, `netUsd`, `ok`, `reason`, `status`, `terms`, `verdict` | none | `Number`, `buildContext`, `evaluateAt`, `filter`, `isFinite`, `min`, `poolInputDepthRaw` | yes |
+
+## `src/arb-spray.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `sprayOptions` | 70 | `input: Partial<SprayOptions>` (optional) | SprayOptionsResult · keys: `ok`, `options`, `reason` | none | `String`, `isFinite`, `isInteger` | yes |
+| `sprayPositionVerdict` | 186 | `input: SprayPositionInput` | SprayPositionVerdict (partial) · keys: `budgetMs`, `code`, `ok`, `p95Ms`, `p95Source`, `position`, `reason`, `remainingMs`, `unitMs`, `waitMs` | none | `String`, `ceil`, `crossesBoundary`, `isFinite`, `max`, `sendWindow`, `trim`, `unitMs` | yes |
+| `measuredP95FromSweep` | 334 | `sweep: HostLatencySweep`, `host: string` | MeasuredP95 \| undefined (partial) · keys: `n`, `p95Ms`, `readAtPt`, `source` | none | `canParse`, `find`, `isArray`, `isFinite`, `isInteger`, `toLowerCase`, `trim` | yes |
+| `ceilFlashFeeRaw` | 374 | `amount: bigint`, `flashFeeBps: number` | bigint (partial) | none | `BigInt`, `String`, `isFinite`, `round` | yes |
+| `buildSprayRoute` | 389 | `input: SprayRouteInput` | SprayRouteResult (partial) · keys: `contractMinOut`, `minOut`, `ok`, `reason`, `route` | none | `BigInt`, `String`, `buildArbExecuteRoute`, `ceilFlashFeeRaw`, `isFinite`, `round` | yes |
+| `runArbSpray` | 505 | `deps: SprayDeps` | Promise<SprayResult> (partial) · keys: `atLosAngeles`, `atUtc`, `attempts`, `burst`, `chain`, `detail`, `edgeId`, `quotes`, `reverts`, `sizeUsd`, `stop`, `successes`, `trail`, `waits` | none | `arbCapVerdict`, `arbFloorVerdict`, `dualTime`, `errorLine`, `finish`, `freshQuote`, `isFinite`, `now`, `push`, `readNow`, `send`, `setTimeout`, `sleep`, `sprayOptions`, `sprayPositionVerdict`, `state` | yes |
 
 ## `src/arbitrage.ts`
 

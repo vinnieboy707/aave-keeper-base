@@ -439,10 +439,10 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m356 adds 21 tests in 4 new files (death-loop 8, past-auto-heal 5, keeper-supervisor-death-loop 3, lender-chain-matrix 5) and 1 safe-list entry in tests/script-failure-gate.test.ts; m358 adds 21 tests in tests/dive-board.test.ts and 1 safe-list entry in tests/script-failure-gate.test.ts; m359 adds 8 tests (lender-chain-matrix 6, solana-liquidation 2): 2,890 tests in 258 files; m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json; m360 adds 3 tests in tests/docs-site.test.ts: 2,893 tests in 259 files. m363 adds 6 tests in tests/scout-targets.test.ts: 2,899 tests in 260 files. m363 daily ops adds 9 tests in tests/daily-ops.test.ts: 2,910 tests in 261 files; m364 adds 9 tests in tests/site.test.ts: 2,919 tests in 262 files; m366 adds 14 tests in tests/opportunity-radar.test.ts: 2,933 tests in 263 files; m368 adds 10 tests in tests/rate-budget.test.ts and 1 live telemetry test in tests/site.test.ts: 2,960 tests in 265 files. m369 adds 12 tests in tests/self-maintain.test.ts: 2,972 tests in 266 files. m370 adds 3 tests in tests/rate-budget.test.ts: 2,975 tests in 266 files. m371 adds 8 tests (tests/debt-money.test.ts 3, tests/price-hook.test.ts 4, tests/market.test.ts 1): 2,983 tests in 266 files. m372 adds 4 tests (tests/ledger.test.ts 1, tests/self-maintain.test.ts 2, tests/m339-strict-standard.test.ts 1): 2,987 tests in 266 files; m372 follow-up adds 18 tests in tests/dive-noise.test.ts, tests/price-ping.test.ts, tests/opportunity-queue.test.ts and tests/executor-double-tap.test.ts plus 1 noise-dive webhook test in tests/watch-near-alerts.test.ts: 3,051 tests in 273 files. m373 adds 27 tests in tests/continuous-runner.test.ts (11), tests/revert-taxonomy.test.ts (6), tests/runner-health.test.ts (4), tests/flash-lender-charts.test.ts (5) and tests/flash-lender-repayment-rules.test.ts (1), plus 1 flash-lender-charts safe-script test in tests/script-failure-gate.test.ts: 3,079 tests in 277 files. m376 adds 3 tests (2 in tests/backlog-lessons.test.ts, 1 in tests/execute.test.ts): 3,110 unit tests in 280 files. m376 follow-up adds 4 tests: 3,114 unit tests in 280 files. m377 sets the unit baseline for the connected integrations and payout report tests and the merged m376 updates.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m356 adds 21 tests in 4 new files (death-loop 8, past-auto-heal 5, keeper-supervisor-death-loop 3, lender-chain-matrix 5) and 1 safe-list entry in tests/script-failure-gate.test.ts; m358 adds 21 tests in tests/dive-board.test.ts and 1 safe-list entry in tests/script-failure-gate.test.ts; m359 adds 8 tests (lender-chain-matrix 6, solana-liquidation 2): 2,890 tests in 258 files; m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json; m360 adds 3 tests in tests/docs-site.test.ts: 2,893 tests in 259 files. m363 adds 6 tests in tests/scout-targets.test.ts: 2,899 tests in 260 files. m363 daily ops adds 9 tests in tests/daily-ops.test.ts: 2,910 tests in 261 files; m364 adds 9 tests in tests/site.test.ts: 2,919 tests in 262 files; m366 adds 14 tests in tests/opportunity-radar.test.ts: 2,933 tests in 263 files; m368 adds 10 tests in tests/rate-budget.test.ts and 1 live telemetry test in tests/site.test.ts: 2,960 tests in 265 files. m369 adds 12 tests in tests/self-maintain.test.ts: 2,972 tests in 266 files. m370 adds 3 tests in tests/rate-budget.test.ts: 2,975 tests in 266 files. m371 adds 8 tests (tests/debt-money.test.ts 3, tests/price-hook.test.ts 4, tests/market.test.ts 1): 2,983 tests in 266 files. m372 adds 4 tests (tests/ledger.test.ts 1, tests/self-maintain.test.ts 2, tests/m339-strict-standard.test.ts 1): 2,987 tests in 266 files; m372 follow-up adds 18 tests in tests/dive-noise.test.ts, tests/price-ping.test.ts, tests/opportunity-queue.test.ts and tests/executor-double-tap.test.ts plus 1 noise-dive webhook test in tests/watch-near-alerts.test.ts: 3,051 tests in 273 files. m373 adds 27 tests in tests/continuous-runner.test.ts (11), tests/revert-taxonomy.test.ts (6), tests/runner-health.test.ts (4), tests/flash-lender-charts.test.ts (5) and tests/flash-lender-repayment-rules.test.ts (1), plus 1 flash-lender-charts safe-script test in tests/script-failure-gate.test.ts: 3,079 tests in 277 files. m376 adds 3 tests (2 in tests/backlog-lessons.test.ts, 1 in tests/execute.test.ts): 3,110 unit tests in 280 files. m376 follow-up adds 4 tests: 3,114 unit tests in 280 files. m377 sets the unit baseline for the connected integrations and payout report tests and the merged m376 updates; arb-spray adds 27 tests in tests/arb-spray.test.ts: 3,158 tests in 283 files.",
       "declares": {
-        "unit_tests": 3131,
-        "unit_files": 282
+        "unit_tests": 3158,
+        "unit_files": 283
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -5027,6 +5027,41 @@
       "tier": 3,
       "kind": "tooling",
       "role": "TypeScript build configuration."
+    },
+    {
+      "path": "src/arb-spray.ts",
+      "tier": 2,
+      "kind": "module",
+      "role": "Small arbitrage spray policy: default $100 per attempt, burst up to 100 (hard maximum 100), fresh quote each attempt, same-opportunity repeat after success, stop on floor, policy caps, send gate, position refusal, stale/duplicate/changed-edge/failed quote, burst cap or two consecutive reverts; success resets the revert counter; position check measures p95 from data/host-latency-2026-12-23.json against src/rounds.ts windows plus the 40 ms sign budget; pure module, never signs or sends.",
+      "harm": "A stale or duplicate quote, a bypassed floor or cap, a wrong position verdict, or a silent failed read could fire a losing burst or fire outside the block window.",
+      "tested": "tests/arb-spray.test.ts: 27 tests with red exit 1 and green exit 0 proofs for floor, daily/trade caps, send gate, fresh quote id, fresh quote age, changed edge, two reverts, position check, route minOut floor, burst cap, burst option bound and unknown latency/source.",
+      "gaps": "Live send is blocked: updated FlashLiquidator is not deployed and no operator key for 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f is in the environment; local fork mechanics proven only.",
+      "pure": true
+    },
+    {
+      "path": "scripts/arb-spray.ts",
+      "tier": 2,
+      "kind": "script",
+      "role": "Spray CLI (npm run arb:spray): strict flags --chain, --size-usd, --burst, --slippage-bps, --rpc-url, --contract, --confirm and --dry-run; DRY_RUN=true by default; live send needs --confirm and DRY_RUN=false plus shared send gate, operator match, contract readiness, simulation, pinned fees and balance; fresh quote each attempt; resolves signer only after the gate allows; prints no key.",
+      "harm": "A default live send, a bypassed send gate or a duplicated stale quote could spend gas or fire outside the position window.",
+      "tested": "tests/arb-spray.test.ts covers the policy and docs pins; scripts/arb-spray-fork.ts runs the real CLI against a local anvil fork and proves two Aave flash loans complete while no live transaction is sent.",
+      "gaps": "Exact live fire needs Chenzo's operator key, a deployed ready contract, operator gas and a yes on a shown transaction. No live transaction has been sent."
+    },
+    {
+      "path": "scripts/arb-spray-fork.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Local fork proof (npm run spray:fork): requires MAINNET_FORK_RPC_URL, starts anvil fork, deploys the compiled FlashLiquidator artifact with random local owner/operator keys, configures provider 1 and pools, skews pool 3000, runs the real spray CLI with DRY_RUN=false --confirm --burst 2, verifies Aave FlashLoan, RouteExecuted, owner WETH growth and zero contract WETH, and stops anvil on success or failure.",
+      "gaps": "Runs only against a local anvil fork and requires an upstream fork RPC; the skewed pool is proof of mechanics, not a live opportunity."
+    },
+    {
+      "path": "tests/arb-spray.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Rule tests for src/arb-spray.ts: 27 tests covering defaults and burst bound, fresh quote id and age, floor and caps, send gate, position window p95 plus sign budget, changed edge, two-revert stop and success reset, route minOut floor, burst cap, failed quote and docs pins.",
+      "pins": [
+        "src/arb-spray.ts"
+      ]
     },
     {
       "path": "src/arbitrage.ts",

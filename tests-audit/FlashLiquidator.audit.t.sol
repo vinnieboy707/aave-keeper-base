@@ -405,7 +405,6 @@ contract FlashLiquidatorCanonicalAudit {
     /// 1b. A payload that was already consumed cannot be replayed, and a second
     ///     callback inside the same transaction is refused.
     function testAudit_PayloadIsOneShot() public {
-        liquidator.setOperator(address(this));
         UniversalLiquidatorBase.Params memory p = params(DEBT, block.timestamp + 300);
         liquidator.liquidate(p);
 
@@ -432,7 +431,6 @@ contract FlashLiquidatorCanonicalAudit {
     ///     Vault. (The one-shot hash is additionally already zero at that point.)
     function testAudit_ReentryFromTheSwapIsRefused() public {
         router.setReenter(abi.encode(params(DEBT, block.timestamp + 300)), address(liquidator));
-        liquidator.setOperator(address(this));
         liquidator.liquidate(params(DEBT, block.timestamp + 300));
         // Reaching here means the router's reentrant callback was rejected; the
         // swap itself still completed.
@@ -441,7 +439,6 @@ contract FlashLiquidatorCanonicalAudit {
 
     /// 1d. The pause stops the callback as well as the front door.
     function testAudit_PausedIsCheckedInTheCallbackToo() public {
-        liquidator.setOperator(address(this));
         liquidator.setPaused(true);
         address[] memory tokens = new address[](1);
         tokens[0] = address(debt);
@@ -496,7 +493,6 @@ contract FlashLiquidatorCanonicalAudit {
     /// 8. A stolen operator key used to choose where the collateral went. Now it
     ///    can only use an owner-allowed path, and it cannot allow one itself.
     function testAudit_HostileRouteIsConfinedToTheAllowedPath() public {
-        liquidator.setOperator(address(this));
 
         bytes memory hostile = abi.encodePacked(address(collateral), uint24(500), address(debt));
         (bool ok, bytes memory data) = address(liquidator).call(
@@ -523,7 +519,6 @@ contract FlashLiquidatorCanonicalAudit {
     /// 8b. A hostile route on an allowed path still has to deliver the floor to
     ///     the contract, and the floor is measured on what arrives.
     function testAudit_HostileRouteOnAnAllowedPathStillPaysTheFloor() public {
-        liquidator.setOperator(address(this));
         router.setKeepTheDifference(true);
         uint256 ownerBefore = debt.balanceOf(address(this));
 
@@ -545,7 +540,6 @@ contract FlashLiquidatorCanonicalAudit {
     ///    owner's per-asset cap. At the cap the money still moves; above it the
     ///    call is refused by name and no balance changes.
     function testAudit_OnChainCapBlocksOversizedRequest() public {
-        liquidator.setOperator(address(this));
         liquidator.setMaxLoan(address(debt), DEBT);
         uint256 ownerBefore = debt.balanceOf(address(this));
         uint256 vaultBefore = debt.balanceOf(address(vault));
@@ -572,7 +566,6 @@ contract FlashLiquidatorCanonicalAudit {
     /// The front-door pause refuses before requesting the loan, so a paused
     /// contract never calls the Vault at all.
     function testAudit_PausedFrontDoorDoesNotRequestLoan() public {
-        liquidator.setOperator(address(this));
         liquidator.setPaused(true);
         vault.setSkipCallback(true);
         uint256 callsBefore = vault.flashLoanCalls();
@@ -587,7 +580,6 @@ contract FlashLiquidatorCanonicalAudit {
     /// The gas-price cap is checked before the loan: zero refuses everything,
     /// above the cap is refused by name, and at the cap the liquidation settles.
     function testAudit_GasCapBlocksUnsetAndAboveCap() public {
-        liquidator.setOperator(address(this));
         liquidator.setMaxGasPrice(0);
         (bool ok, bytes memory data) = address(liquidator).call(
             abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params(DEBT, block.timestamp + 300))
@@ -666,7 +658,6 @@ contract FlashLiquidatorCanonicalAudit {
     /// 5 (L-1, closed). A route that pulls less than it was approved for used to
     ///      leave a live allowance to the router. The contract now revokes it.
     function testAudit_RouterAllowanceIsZeroedAfterTheSwap() public {
-        liquidator.setOperator(address(this));
         router.setUnderPull(true);
         router.setRate(3, 1); // enough output to clear the floor while pulling half
         liquidator.liquidate(params(DEBT, block.timestamp + 300));
@@ -679,7 +670,6 @@ contract FlashLiquidatorCanonicalAudit {
     ///    fraction of the debt the Pool repaid, so a 5% bonus clears a 5% floor
     ///    exactly.
     function testAudit_CheapBonusNowClearsTheDebtFloor() public {
-        liquidator.setOperator(address(this));
         pool.setBonusBps(500); // 5% bonus, 5% floor of the debt repaid
         uint256 ownerBefore = debt.balanceOf(address(this));
         uint256 vaultBefore = debt.balanceOf(address(vault));
@@ -694,7 +684,6 @@ contract FlashLiquidatorCanonicalAudit {
     /// 4. A router that lies about `amountOutMinimum` is caught by the balance
     ///    check after the swap: the floor does not depend on the route's honesty.
     function testAudit_DishonestRouteIsCaughtByTheBalanceCheck() public {
-        liquidator.setOperator(address(this));
         pool.setBonusBps(300); // 103 seized against 100 + 5 of floor: cannot clear it
         router.setIgnoreMinimum(true);
         (bool ok, bytes memory data) = address(liquidator).call(
@@ -707,7 +696,6 @@ contract FlashLiquidatorCanonicalAudit {
     /// 4. The deadline is enforced twice and handed to the router, and an expired
     ///    payload is refused before the loan is requested.
     function testAudit_DeadlineIsEnforcedAndPassedThrough() public {
-        liquidator.setOperator(address(this));
         uint256 deadline = block.timestamp + 300;
         liquidator.liquidate(params(DEBT, deadline));
         require(router.lastDeadline() == deadline, "the router did not receive the deadline");
@@ -723,7 +711,6 @@ contract FlashLiquidatorCanonicalAudit {
     /// 3. Profit that nobody received cannot be reported: the event's profit is the
     ///    balance left after the Vault is repaid, and it is transferred first.
     function testAudit_ProfitIsPaidNotJustReported() public {
-        liquidator.setOperator(address(this));
         uint256 ownerBefore = debt.balanceOf(address(this));
         liquidator.liquidate(params(DEBT, block.timestamp + 300));
         require(debt.balanceOf(address(this)) > ownerBefore, "no profit arrived");

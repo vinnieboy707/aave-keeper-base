@@ -68,6 +68,16 @@
       "kind": "setting"
     },
     {
+      "name": "ARB_SPRAY_FORK_LOOPBACK",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
+      "name": "ARB_SPRAY_FORK_PORT",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
       "name": "ARMED_SENDS",
       "required": false,
       "kind": "setting"

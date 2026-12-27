@@ -231,3 +231,16 @@ never committed.
 - It does not change a money limit. The ceiling and the floor are read from policy.
 - It does not promise a win. It prices the attempt, refuses the ones that cannot
   pay, and measures the ones that run.
+
+## Spray position check (2026-12-27)
+
+The small flash-loan spray runner (`src/arb-spray.ts`, `scripts/arb-spray.ts`)
+uses the committed latency sweep `data/host-latency-2026-12-23.json` and the
+round windows in `src/rounds.ts` before every send. `sprayPositionVerdict`
+requires the measured p95 plus the 40 ms sign budget to fit inside the chain's
+window: Base `next_block_front` 2,000 ms, Arbitrum `round_front` 125 ms and
+Ethereum `private_backrun` 12 s. Missing or failed latency refuses, a closed
+window waits and re-quotes, and crossing a window boundary refuses. Live
+Ethereum writes use the Flashbots Protect Fast Mode transport in
+`src/write-path.ts`. The measured arbitrage answer, the runner rules and the
+local fork proof are in [docs/ARBITRAGE.md](ARBITRAGE.md).

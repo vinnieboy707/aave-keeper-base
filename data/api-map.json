@@ -6838,6 +6838,7 @@
           ],
           "callers": [
             "scripts/arbitrage-scan.ts",
+            "src/arb-spray.ts",
             "src/keeper.ts",
             "src/roll.ts"
           ]
@@ -7108,6 +7109,349 @@
       ]
     },
     {
+      "path": "src/arb-spray.ts",
+      "sha256": "217aef015c6a1991a4b83a00f9e5dfcb0a27f104d740cdb5aacbb6a90ff568af",
+      "lines": 659,
+      "imports": [
+        {
+          "local": "arbCapVerdict",
+          "imported": "arbCapVerdict",
+          "from": "./arbitrage.js"
+        },
+        {
+          "local": "arbFloorVerdict",
+          "imported": "arbFloorVerdict",
+          "from": "./arbitrage.js"
+        },
+        {
+          "local": "buildArbExecuteRoute",
+          "imported": "buildArbExecuteRoute",
+          "from": "./arbitrage.js"
+        },
+        {
+          "local": "ArbExecutablePair",
+          "imported": "ArbExecutablePair",
+          "from": "./arbitrage.js"
+        },
+        {
+          "local": "ArbSendGate",
+          "imported": "ArbSendGate",
+          "from": "./arbitrage.js"
+        },
+        {
+          "local": "FlashLiquidatorRoute",
+          "imported": "FlashLiquidatorRoute",
+          "from": "./arbitrage.js"
+        },
+        {
+          "local": "Policy",
+          "imported": "Policy",
+          "from": "./policy.js"
+        },
+        {
+          "local": "PolicyState",
+          "imported": "PolicyState",
+          "from": "./policy.js"
+        },
+        {
+          "local": "dualTime",
+          "imported": "dualTime",
+          "from": "./clock.js"
+        },
+        {
+          "local": "crossesBoundary",
+          "imported": "crossesBoundary",
+          "from": "./rounds.js"
+        },
+        {
+          "local": "sendWindow",
+          "imported": "sendWindow",
+          "from": "./rounds.js"
+        },
+        {
+          "local": "SIGN_BUDGET_MS",
+          "imported": "SIGN_BUDGET_MS",
+          "from": "./rounds.js"
+        },
+        {
+          "local": "unitMs",
+          "imported": "unitMs",
+          "from": "./rounds.js"
+        },
+        {
+          "local": "Chain",
+          "imported": "Chain",
+          "from": "./rounds.js"
+        },
+        {
+          "local": "RoundWindow",
+          "imported": "RoundWindow",
+          "from": "./rounds.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/arb-spray.ts",
+          "name": "sprayOptions",
+          "line": 70,
+          "params": [
+            {
+              "name": "input",
+              "type": "Partial<SprayOptions>",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "SprayOptionsResult",
+          "returnKeys": [
+            "ok",
+            "options",
+            "reason"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "isFinite",
+            "isInteger"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/arb-spray.ts"
+          ]
+        },
+        {
+          "module": "src/arb-spray.ts",
+          "name": "sprayPositionVerdict",
+          "line": 186,
+          "params": [
+            {
+              "name": "input",
+              "type": "SprayPositionInput",
+              "optional": false
+            }
+          ],
+          "returns": "SprayPositionVerdict",
+          "returnKeys": [
+            "budgetMs",
+            "code",
+            "ok",
+            "p95Ms",
+            "p95Source",
+            "position",
+            "reason",
+            "remainingMs",
+            "unitMs",
+            "waitMs"
+          ],
+          "complete": false,
+          "calls": [
+            "String",
+            "ceil",
+            "crossesBoundary",
+            "isFinite",
+            "max",
+            "sendWindow",
+            "trim",
+            "unitMs"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "invalid_time",
+            "latency_too_slow",
+            "latency_unknown",
+            "signature_crossed",
+            "window_closed"
+          ],
+          "callers": [
+            "scripts/arb-spray.ts"
+          ]
+        },
+        {
+          "module": "src/arb-spray.ts",
+          "name": "measuredP95FromSweep",
+          "line": 334,
+          "params": [
+            {
+              "name": "sweep",
+              "type": "HostLatencySweep",
+              "optional": false
+            },
+            {
+              "name": "host",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "MeasuredP95 | undefined",
+          "returnKeys": [
+            "n",
+            "p95Ms",
+            "readAtPt",
+            "source"
+          ],
+          "complete": false,
+          "calls": [
+            "canParse",
+            "find",
+            "isArray",
+            "isFinite",
+            "isInteger",
+            "toLowerCase",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/arb-spray.ts"
+          ]
+        },
+        {
+          "module": "src/arb-spray.ts",
+          "name": "ceilFlashFeeRaw",
+          "line": 374,
+          "params": [
+            {
+              "name": "amount",
+              "type": "bigint",
+              "optional": false
+            },
+            {
+              "name": "flashFeeBps",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "bigint",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "String",
+            "isFinite",
+            "round"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "amount must not be negative, got ${amount}",
+            "flashFeeBps must be finite and non-negative, got ${String(flashFeeBps)}"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/arb-spray.ts",
+          "name": "buildSprayRoute",
+          "line": 389,
+          "params": [
+            {
+              "name": "input",
+              "type": "SprayRouteInput",
+              "optional": false
+            }
+          ],
+          "returns": "SprayRouteResult",
+          "returnKeys": [
+            "contractMinOut",
+            "minOut",
+            "ok",
+            "reason",
+            "route"
+          ],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "String",
+            "buildArbExecuteRoute",
+            "ceilFlashFeeRaw",
+            "isFinite",
+            "round"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/arb-spray.ts"
+          ]
+        },
+        {
+          "module": "src/arb-spray.ts",
+          "name": "runArbSpray",
+          "line": 505,
+          "params": [
+            {
+              "name": "deps",
+              "type": "SprayDeps",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<SprayResult>",
+          "returnKeys": [
+            "atLosAngeles",
+            "atUtc",
+            "attempts",
+            "burst",
+            "chain",
+            "detail",
+            "edgeId",
+            "quotes",
+            "reverts",
+            "sizeUsd",
+            "stop",
+            "successes",
+            "trail",
+            "waits"
+          ],
+          "complete": false,
+          "calls": [
+            "arbCapVerdict",
+            "arbFloorVerdict",
+            "dualTime",
+            "errorLine",
+            "finish",
+            "freshQuote",
+            "isFinite",
+            "now",
+            "push",
+            "readNow",
+            "send",
+            "setTimeout",
+            "sleep",
+            "sprayOptions",
+            "sprayPositionVerdict",
+            "state"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/arb-spray.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/arbitrage.ts",
       "sha256": "40e77376be4491662f0d1571ff2ed6b8c7c14b59a5c57bc166b11392bfc648c2",
       "lines": 1085,
@@ -7245,6 +7589,8 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/arb-spray-fork.ts",
+            "scripts/arb-spray.ts",
             "scripts/arbitrage-scan.ts"
           ]
         },
@@ -7279,7 +7625,8 @@
           "refusals": [],
           "callers": [
             "scripts/arbitrage-scan.ts",
-            "src/arb-heartbeat.ts"
+            "src/arb-heartbeat.ts",
+            "src/arb-spray.ts"
           ]
         },
         {
@@ -7306,6 +7653,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/arb-spray.ts",
             "scripts/arbitrage-scan.ts",
             "src/arb-heartbeat.ts"
           ]
@@ -7353,6 +7701,7 @@
           ],
           "callers": [
             "scripts/arb-heartbeat.ts",
+            "scripts/arb-spray.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/eyes-scan.ts",
             "scripts/gap-watch.ts"
@@ -7462,7 +7811,10 @@
             "chain": []
           },
           "refusals": [],
-          "callers": []
+          "callers": [
+            "scripts/arb-spray.ts",
+            "src/arb-spray.ts"
+          ]
         },
         {
           "module": "src/arbitrage.ts",
@@ -7503,7 +7855,9 @@
             "chain": []
           },
           "refusals": [],
-          "callers": []
+          "callers": [
+            "src/arb-spray.ts"
+          ]
         },
         {
           "module": "src/arbitrage.ts",
@@ -7573,6 +7927,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/arb-spray.ts",
             "scripts/arbitrage-scan.ts",
             "src/arb-heartbeat.ts"
           ]
@@ -7627,7 +7982,9 @@
           "refusals": [
             "arbitrage: gas price and ETH USD must be live positive readings"
           ],
-          "callers": []
+          "callers": [
+            "scripts/arb-spray.ts"
+          ]
         },
         {
           "module": "src/arbitrage.ts",
@@ -7666,6 +8023,7 @@
           "refusals": [],
           "callers": [
             "scripts/arb-heartbeat.ts",
+            "scripts/arb-spray.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/eyes-scan.ts",
             "scripts/gap-watch.ts"
@@ -10376,6 +10734,8 @@
           "callers": [
             "scripts/allow-paths.ts",
             "scripts/arb-heartbeat.ts",
+            "scripts/arb-spray-fork.ts",
+            "scripts/arb-spray.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/chains-config-check.ts",
             "scripts/daily-ops.ts",
@@ -10932,10 +11292,12 @@
           "refusals": [],
           "callers": [
             "scripts/arb-heartbeat.ts",
+            "scripts/arb-spray-fork.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/daily-ops.ts",
             "scripts/eyes-scan.ts",
             "src/agent-fleet.ts",
+            "src/arb-spray.ts",
             "src/arbitrage.ts",
             "src/eyes.ts",
             "src/gap-watch.ts",
@@ -18995,6 +19357,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/arb-spray.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/caps-check.ts",
             "scripts/daily-ops.ts",
@@ -19007,6 +19370,7 @@
             "scripts/records-export.ts",
             "scripts/replay.ts",
             "src/arb-heartbeat.ts",
+            "src/arb-spray.ts",
             "src/arbitrage.ts",
             "src/attempts.ts",
             "src/bidder.ts",
@@ -22195,6 +22559,8 @@
             "scripts/api-routes-check.ts",
             "scripts/api-routes.ts",
             "scripts/arb-heartbeat.ts",
+            "scripts/arb-spray-fork.ts",
+            "scripts/arb-spray.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/audit-seal.ts",
             "scripts/audit-verify.ts",
@@ -22297,6 +22663,7 @@
             "src/activation.ts",
             "src/alerts.ts",
             "src/allow-paths.ts",
+            "src/arb-spray.ts",
             "src/arbitrage.ts",
             "src/attempts.ts",
             "src/balance-report.ts",
@@ -24282,6 +24649,7 @@
           "refusals": [],
           "callers": [
             "scripts/arb-heartbeat.ts",
+            "scripts/arb-spray.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/eyes-scan.ts",
             "scripts/gap-watch.ts",
@@ -24351,6 +24719,7 @@
           ],
           "callers": [
             "scripts/arb-heartbeat.ts",
+            "scripts/arb-spray.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/eyes-scan.ts",
             "scripts/gap-watch.ts",
@@ -25610,6 +25979,7 @@
             "scripts/reliquidation-focus.ts",
             "scripts/venue-lender-matrix.ts",
             "src/accuracy.ts",
+            "src/arb-spray.ts",
             "src/arbitrage.ts",
             "src/chain.ts",
             "src/close-approach.ts",
@@ -25652,6 +26022,8 @@
             "scripts/allow-paths.ts",
             "scripts/api-routes-check.ts",
             "scripts/arb-heartbeat.ts",
+            "scripts/arb-spray-fork.ts",
+            "scripts/arb-spray.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/bidder.ts",
             "scripts/executor.ts",
@@ -29245,6 +29617,7 @@
           "refusals": [],
           "callers": [
             "scripts/arb-heartbeat.ts",
+            "scripts/arb-spray.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/bidder.ts",
             "scripts/crossing-watch.ts",
@@ -29273,6 +29646,7 @@
             "src/arb-heartbeat.ts",
             "src/arb-priority.ts",
             "src/arb-size.ts",
+            "src/arb-spray.ts",
             "src/arbitrage.ts",
             "src/attempts.ts",
             "src/bidder.ts",
@@ -32646,6 +33020,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/arb-spray.ts",
             "scripts/deploy-stage.ts",
             "scripts/deploy.ts",
             "scripts/keeper-command.ts",
@@ -33013,6 +33388,7 @@
             "policy.tipShareBps cannot exceed policy.maxTipShareBps"
           ],
           "callers": [
+            "scripts/arb-spray.ts",
             "scripts/caps-check.ts",
             "scripts/daily-ops.ts",
             "scripts/fork-mainnet.ts",
@@ -33144,6 +33520,7 @@
             "policy state is not an object: ${file}"
           ],
           "callers": [
+            "scripts/arb-spray.ts",
             "scripts/db-sync.ts",
             "scripts/policy-check.ts",
             "scripts/preflight.ts",
@@ -40366,7 +40743,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/bidder.ts"
+            "scripts/bidder.ts",
+            "src/arb-spray.ts"
           ]
         },
         {
@@ -40453,7 +40831,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/bidder.ts"
+            "scripts/bidder.ts",
+            "src/arb-spray.ts"
           ]
         },
         {
@@ -40490,7 +40869,9 @@
             "chain": []
           },
           "refusals": [],
-          "callers": []
+          "callers": [
+            "src/arb-spray.ts"
+          ]
         },
         {
           "module": "src/rounds.ts",
@@ -41362,6 +41743,7 @@
             "scripts/api-routes-check.ts",
             "scripts/api-routes.ts",
             "scripts/arb-heartbeat.ts",
+            "scripts/arb-spray.ts",
             "scripts/debt-loop.ts",
             "scripts/deploy-stage.ts",
             "scripts/eyes-scan.ts",
@@ -42988,6 +43370,7 @@
           "refusals": [],
           "callers": [
             "scripts/allow-paths.ts",
+            "scripts/arb-spray.ts",
             "scripts/deploy.ts",
             "scripts/rescue-tokens.ts",
             "scripts/set-min-profit-bps.ts",
@@ -43048,6 +43431,7 @@
           ],
           "callers": [
             "scripts/allow-paths.ts",
+            "scripts/arb-spray.ts",
             "scripts/deploy.ts",
             "scripts/rescue-tokens.ts",
             "scripts/set-min-profit-bps.ts",
@@ -43844,6 +44228,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/arb-spray.ts",
             "scripts/deploy.ts",
             "scripts/keys-check.ts",
             "scripts/preflight.ts",
@@ -50187,6 +50572,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/arb-spray.ts",
             "src/chain.ts"
           ]
         }
@@ -51716,6 +52102,417 @@
           "local": "solanaRpcConfig",
           "imported": "solanaRpcConfig",
           "from": "../src/solana.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/arb-spray-fork.ts",
+      "sha256": "ae61082ad395546d27a13e0a316334ce907745776803015ce3a2e436f0db7e23",
+      "lines": 377,
+      "imports": [
+        {
+          "local": "spawn",
+          "imported": "spawn",
+          "from": "node:child_process"
+        },
+        {
+          "local": "spawnSync",
+          "imported": "spawnSync",
+          "from": "node:child_process"
+        },
+        {
+          "local": "ChildProcess",
+          "imported": "ChildProcess",
+          "from": "node:child_process"
+        },
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "homedir",
+          "imported": "homedir",
+          "from": "node:os"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "fileURLToPath",
+          "imported": "fileURLToPath",
+          "from": "node:url"
+        },
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "createWalletClient",
+          "imported": "createWalletClient",
+          "from": "viem"
+        },
+        {
+          "local": "decodeEventLog",
+          "imported": "decodeEventLog",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "keccak256",
+          "imported": "keccak256",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbiItem",
+          "imported": "parseAbiItem",
+          "from": "viem"
+        },
+        {
+          "local": "toBytes",
+          "imported": "toBytes",
+          "from": "viem"
+        },
+        {
+          "local": "Abi",
+          "imported": "Abi",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "Chain",
+          "imported": "Chain",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        },
+        {
+          "local": "PublicClient",
+          "imported": "PublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "Transport",
+          "imported": "Transport",
+          "from": "viem"
+        },
+        {
+          "local": "generatePrivateKey",
+          "imported": "generatePrivateKey",
+          "from": "viem/accounts"
+        },
+        {
+          "local": "privateKeyToAccount",
+          "imported": "privateKeyToAccount",
+          "from": "viem/accounts"
+        },
+        {
+          "local": "mainnet",
+          "imported": "mainnet",
+          "from": "viem/chains"
+        },
+        {
+          "local": "arbExecutablePairForChain",
+          "imported": "arbExecutablePairForChain",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "ArbExecutablePair",
+          "imported": "ArbExecutablePair",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "flashLiquidatorAbi",
+          "imported": "flashLiquidatorAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "dualTime",
+          "imported": "dualTime",
+          "from": "../src/clock.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/arb-spray.ts",
+      "sha256": "10c583325e692ba7754154b5754c460bc079a4bb0900641a97691fd4f243498a",
+      "lines": 595,
+      "imports": [
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "createWalletClient",
+          "imported": "createWalletClient",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "zeroAddress",
+          "imported": "zeroAddress",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "Chain",
+          "imported": "Chain",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        },
+        {
+          "local": "PublicClient",
+          "imported": "PublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "Transport",
+          "imported": "Transport",
+          "from": "viem"
+        },
+        {
+          "local": "privateKeyToAccount",
+          "imported": "privateKeyToAccount",
+          "from": "viem/accounts"
+        },
+        {
+          "local": "arbitrum",
+          "imported": "arbitrum",
+          "from": "viem/chains"
+        },
+        {
+          "local": "base",
+          "imported": "base",
+          "from": "viem/chains"
+        },
+        {
+          "local": "mainnet",
+          "imported": "mainnet",
+          "from": "viem/chains"
+        },
+        {
+          "local": "arbExecutablePairForChain",
+          "imported": "arbExecutablePairForChain",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "arbFloorVerdict",
+          "imported": "arbFloorVerdict",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "arbOpportunitySource",
+          "imported": "arbOpportunitySource",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "arbSendGate",
+          "imported": "arbSendGate",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "createEvmQuoteFn",
+          "imported": "createEvmQuoteFn",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "encodeArbExecuteRoute",
+          "imported": "encodeArbExecuteRoute",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "evaluateArbDirection",
+          "imported": "evaluateArbDirection",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "ArbDirectionFailed",
+          "imported": "ArbDirectionFailed",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "ArbDirectionOk",
+          "imported": "ArbDirectionOk",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "ArbExecutablePair",
+          "imported": "ArbExecutablePair",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "buildSprayRoute",
+          "imported": "buildSprayRoute",
+          "from": "../src/arb-spray.js"
+        },
+        {
+          "local": "measuredP95FromSweep",
+          "imported": "measuredP95FromSweep",
+          "from": "../src/arb-spray.js"
+        },
+        {
+          "local": "runArbSpray",
+          "imported": "runArbSpray",
+          "from": "../src/arb-spray.js"
+        },
+        {
+          "local": "sprayOptions",
+          "imported": "sprayOptions",
+          "from": "../src/arb-spray.js"
+        },
+        {
+          "local": "sprayPositionVerdict",
+          "imported": "sprayPositionVerdict",
+          "from": "../src/arb-spray.js"
+        },
+        {
+          "local": "SPRAY_DEFAULT_BURST",
+          "imported": "SPRAY_DEFAULT_BURST",
+          "from": "../src/arb-spray.js"
+        },
+        {
+          "local": "SPRAY_DEFAULT_SIZE_USD",
+          "imported": "SPRAY_DEFAULT_SIZE_USD",
+          "from": "../src/arb-spray.js"
+        },
+        {
+          "local": "SPRAY_DEFAULT_SLIPPAGE_BPS",
+          "imported": "SPRAY_DEFAULT_SLIPPAGE_BPS",
+          "from": "../src/arb-spray.js"
+        },
+        {
+          "local": "HostLatencySweep",
+          "imported": "HostLatencySweep",
+          "from": "../src/arb-spray.js"
+        },
+        {
+          "local": "MeasuredP95",
+          "imported": "MeasuredP95",
+          "from": "../src/arb-spray.js"
+        },
+        {
+          "local": "SprayChain",
+          "imported": "SprayChain",
+          "from": "../src/arb-spray.js"
+        },
+        {
+          "local": "SprayQuote",
+          "imported": "SprayQuote",
+          "from": "../src/arb-spray.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "loadState",
+          "imported": "loadState",
+          "from": "../src/policy.js"
+        },
+        {
+          "local": "loadPolicy",
+          "imported": "loadPolicy",
+          "from": "../src/policy.js"
+        },
+        {
+          "local": "redactSecrets",
+          "imported": "redactSecrets",
+          "from": "../src/logger.js"
+        },
+        {
+          "local": "readL1FeeUsd",
+          "imported": "readL1FeeUsd",
+          "from": "../src/l1-fee.js"
+        },
+        {
+          "local": "representativePayload",
+          "imported": "representativePayload",
+          "from": "../src/l1-fee.js"
+        },
+        {
+          "local": "loadEnvLayers",
+          "imported": "loadEnvLayers",
+          "from": "../src/secrets.js"
+        },
+        {
+          "local": "resolveSigner",
+          "imported": "resolveSigner",
+          "from": "../src/signer.js"
+        },
+        {
+          "local": "pinnedSendFields",
+          "imported": "pinnedSendFields",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "readPinnedFees",
+          "imported": "readPinnedFees",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "mainnetWriteTransport",
+          "imported": "mainnetWriteTransport",
+          "from": "../src/write-path.js"
+        },
+        {
+          "local": "flashLiquidatorAbi",
+          "imported": "flashLiquidatorAbi",
+          "from": "../src/abi.js"
         }
       ],
       "functions": []

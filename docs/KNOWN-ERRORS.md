@@ -2,7 +2,7 @@
 
 One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md): the fault, the fix commit when the proof records one (otherwise "not recorded in TEST-RED-PROOFS row N"), the guarding test as "file :: test name", and the proof row it comes from. The ledger is checked by `npm run check:known-errors`: a row whose test does not exist in the repo is an orphan and fails, and a new fault row in TEST-RED-PROOFS.md with no ledger row fails. To add a fault, add its proof row and its ledger row together.
 
-390 rows, each naming an existing test.
+405 rows, each naming an existing test.
 
 | ID | Fault | Fix commit | Guarding test | Source |
 | --- | --- | --- | --- | --- |
@@ -399,3 +399,15 @@ One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PR
 | KE-391 | m377 missing-key refusal removed: requireEnvName returns an absent key instead of refusing loudly | not recorded in TEST-RED-PROOFS row 391 | `tests/integrations.test.ts :: a missing required name refuses loudly with the exact name and never a value` | TEST-RED-PROOFS row 391 |
 | KE-392 | m377 GitHub token scrub removed: GitHub network error reason can echo the token | not recorded in TEST-RED-PROOFS row 392 | `tests/integrations.test.ts :: GitHub read client returns FAILED on network error and on non-file bodies` | TEST-RED-PROOFS row 392 |
 | KE-393 | m377 payout profit proof removed: unpaid profit can be counted as PROVEN | not recorded in TEST-RED-PROOFS row 393 | `tests/payout-report.test.ts :: profit is not counted when the owner balance did not grow by the reported profit` | TEST-RED-PROOFS row 393 |
+| KE-394 | spray floor removed: a below-floor quote could continue to the send gate | not recorded in TEST-RED-PROOFS row 394 | `tests/arb-spray.test.ts :: floor: a fresh quote below the zero line stops before the send gate and before any send` | TEST-RED-PROOFS row 394 |
+| KE-395 | spray policy caps removed: daily and trade caps could be bypassed | not recorded in TEST-RED-PROOFS row 395 | `tests/arb-spray.test.ts :: policy caps: daily gas cap stops before the second send and counts the first attempt gas` | TEST-RED-PROOFS row 395 |
+| KE-396 | spray send gate removed: a send could pass without --confirm or while DRY_RUN=true | not recorded in TEST-RED-PROOFS row 396 | `tests/arb-spray.test.ts :: send gate: DRY_RUN=true (the default) stops at the signing gate with no send` | TEST-RED-PROOFS row 396 |
+| KE-397 | spray fresh quote id check removed: a repeated quote id was accepted | not recorded in TEST-RED-PROOFS row 397 | `tests/arb-spray.test.ts :: fresh quote: a repeated quote id is stale and stops after one sent attempt` | TEST-RED-PROOFS row 397 |
+| KE-398 | spray fresh quote age check removed: an aged quote was accepted | not recorded in TEST-RED-PROOFS row 398 | `tests/arb-spray.test.ts :: fresh quote: an aged quote is stale and is never sent` | TEST-RED-PROOFS row 398 |
+| KE-399 | spray edge changed check removed: a quote for another edge was accepted | not recorded in TEST-RED-PROOFS row 399 | `tests/arb-spray.test.ts :: fresh quote: a quote for another edge is refused as edge_changed` | TEST-RED-PROOFS row 399 |
+| KE-400 | spray two-revert stop removed: the revert counter was reset on a revert | not recorded in TEST-RED-PROOFS row 400 | `tests/arb-spray.test.ts :: two reverts: two consecutive reverts stop the spray and never send a third` | TEST-RED-PROOFS row 400 |
+| KE-401 | spray position check removed: p95 plus sign budget was not enforced against the ordering window | not recorded in TEST-RED-PROOFS row 401 | `tests/arb-spray.test.ts :: position: missing or failed latency refuses the send; it is never zero latency` | TEST-RED-PROOFS row 401 |
+| KE-402 | spray route minOut floor removed: minOut could fall to zero | not recorded in TEST-RED-PROOFS row 402 | `tests/arb-spray.test.ts :: route: minOut is the larger of the contract floor and quoted output less slippage, never below the loan` | TEST-RED-PROOFS row 402 |
+| KE-403 | spray burst cap removed: the spray could run past the burst cap | not recorded in TEST-RED-PROOFS row 403 | `tests/arb-spray.test.ts :: burst cap: after a success the spray repeats the same edge with a fresh quote until the 100 cap` | TEST-RED-PROOFS row 403 |
+| KE-404 | spray burst option bound removed: a burst above 100 was accepted | not recorded in TEST-RED-PROOFS row 404 | `tests/arb-spray.test.ts :: options: defaults are $100 and a 100 attempt burst; invalid values refuse by name` | TEST-RED-PROOFS row 404 |
+| KE-405 | spray latency unknown and source guards removed: missing latency could be treated as zero | not recorded in TEST-RED-PROOFS row 405 | `tests/arb-spray.test.ts :: latency sweep: a measured OK host returns its p95 and read time; missing, failed or untimed hosts refuse` | TEST-RED-PROOFS row 405 |
