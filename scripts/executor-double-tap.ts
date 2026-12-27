@@ -118,7 +118,7 @@ mkdirSync('state/radar', { recursive: true });
 writeFileSync(QUEUE_FILE, serializeOpportunityQueue(outcome.queue));
 console.log(`executor:double-tap ${outcome.code}${outcome.ok ? '' : ' (refused)'}: ${outcome.reason}`);
 if (!outcome.ok && outcome.code !== 'dry_run_only') {
-  console.log(`executor:double-tap handler: ${REFUSAL_HANDLERS[outcome.code]}`);
+  console.log(`executor:double-tap handler: ${REFUSAL_HANDLERS[outcome.code as DoubleTapRefusalCode]}`);
 }
 if (outcome.item !== undefined) {
   console.log(`executor:double-tap head ${outcome.item.id} status ${outcome.item.status} venue ${outcome.item.venue ?? 'none'} lender ${outcome.item.flashLender ?? 'none'}`);

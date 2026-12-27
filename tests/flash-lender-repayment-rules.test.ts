@@ -165,6 +165,15 @@ test('Maker / Sky DssFlash (id 11): ERC-3156 callback returns the hash and repay
   assertPulls('DSS_FLASH', true);
 });
 
+test('ERC-3156 onFlashLoan requires initiator == address(this) for Comet, Equalizer and DssFlash (m373 gap fix)', () => {
+  assert.match(canon, /ERC-3156 borrower: require `msg\.sender == lender`, `initiator == address\(this\)`/);
+  const start = contract.indexOf('function onFlashLoan(address initiator, address token, uint256 amount, uint256 fee, bytes calldata data)');
+  assert.ok(start >= 0, 'ERC-3156 onFlashLoan callback must exist');
+  const body = contract.slice(start, contract.indexOf('function onFlashLoan(bytes calldata data)', start));
+  assert.match(body, /if \(initiator != address\(this\)\) revert NotPending\(\);/, 'all ERC-3156 lenders must pass this contract as initiator');
+  assert.doesNotMatch(body, /p != PROVIDER_DSS_FLASH && initiator/, 'DssFlash must not be exempt from the initiator check');
+});
+
 test('Balancer V3 Vault (id 13): onBalancerV3FlashLoan and settle repayment match the cited rule', () => {
   assert.match(canon, /\| Balancer V3 Vault \(13\) \|.*onBalancerV3FlashLoan\(bytes\)/s);
   has(/function onBalancerV3FlashLoan\(bytes calldata data\)/, 'Balancer V3 callback');

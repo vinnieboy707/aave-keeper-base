@@ -11998,6 +11998,256 @@
       ]
     },
     {
+      "path": "src/continuous-runner.ts",
+      "sha256": "db287ac90a4ed59c72221ab09c9652c2a3835c1f6b9e32c7d1a2e18126f5f52c",
+      "lines": 543,
+      "imports": [
+        {
+          "local": "netAfterFees",
+          "imported": "netAfterFees",
+          "from": "./executor-double-tap.js"
+        },
+        {
+          "local": "verifySubmissionReceipt",
+          "imported": "verifySubmissionReceipt",
+          "from": "./executor-double-tap.js"
+        },
+        {
+          "local": "DoubleTapCosts",
+          "imported": "DoubleTapCosts",
+          "from": "./executor-double-tap.js"
+        },
+        {
+          "local": "DoubleTapDryRun",
+          "imported": "DoubleTapDryRun",
+          "from": "./executor-double-tap.js"
+        },
+        {
+          "local": "DoubleTapReceipt",
+          "imported": "DoubleTapReceipt",
+          "from": "./executor-double-tap.js"
+        },
+        {
+          "local": "advanceOpportunity",
+          "imported": "advanceOpportunity",
+          "from": "./opportunity-queue.js"
+        },
+        {
+          "local": "OpportunityQueue",
+          "imported": "OpportunityQueue",
+          "from": "./opportunity-queue.js"
+        },
+        {
+          "local": "OpportunityQueueItem",
+          "imported": "OpportunityQueueItem",
+          "from": "./opportunity-queue.js"
+        },
+        {
+          "local": "classifyRevert",
+          "imported": "classifyRevert",
+          "from": "./revert-taxonomy.js"
+        },
+        {
+          "local": "policyFor",
+          "imported": "policyFor",
+          "from": "./revert-taxonomy.js"
+        },
+        {
+          "local": "RevertCode",
+          "imported": "RevertCode",
+          "from": "./revert-taxonomy.js"
+        },
+        {
+          "local": "RunnerAction",
+          "imported": "RunnerAction",
+          "from": "./revert-taxonomy.js"
+        },
+        {
+          "local": "DEFAULT_HURTING_LOSS_SHARE",
+          "imported": "DEFAULT_HURTING_LOSS_SHARE",
+          "from": "./runner-health.js"
+        },
+        {
+          "local": "evaluateRunnerHealth",
+          "imported": "evaluateRunnerHealth",
+          "from": "./runner-health.js"
+        },
+        {
+          "local": "RunnerHealth",
+          "imported": "RunnerHealth",
+          "from": "./runner-health.js"
+        },
+        {
+          "local": "RunnerHealthResult",
+          "imported": "RunnerHealthResult",
+          "from": "./runner-health.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/continuous-runner.ts",
+          "name": "initialRunnerState",
+          "line": 77,
+          "params": [
+            {
+              "name": "input",
+              "type": "RunnerInitialState",
+              "optional": false
+            }
+          ],
+          "returns": "ContinuousRunnerState",
+          "returnKeys": [
+            "attempts",
+            "consecutiveFailures",
+            "failures",
+            "gasPerAttemptUsd",
+            "health",
+            "hostIndex",
+            "hurtingLossShare",
+            "lastCode",
+            "lastReport",
+            "pairCooldownUntilMs",
+            "profitBarUsd",
+            "routeBackoffUntilMs",
+            "sizeMultiplier",
+            "startedAtMs",
+            "successes",
+            "swapsPaused",
+            "walletBalanceUsd",
+            "windowNetUsd"
+          ],
+          "complete": true,
+          "calls": [
+            "evaluateRunnerHealth"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/continuous-runner.ts"
+          ]
+        },
+        {
+          "module": "src/continuous-runner.ts",
+          "name": "runContinuousCycle",
+          "line": 264,
+          "params": [
+            {
+              "name": "initial",
+              "type": "ContinuousRunnerState",
+              "optional": false
+            },
+            {
+              "name": "deps",
+              "type": "ContinuousRunnerDeps",
+              "optional": false
+            },
+            {
+              "name": "queue",
+              "type": "OpportunityQueue",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<ContinuousCycleOutcome>",
+          "returnKeys": [
+            "code",
+            "deadReport",
+            "health",
+            "item",
+            "netUsd",
+            "ok",
+            "queue",
+            "reason",
+            "state"
+          ],
+          "complete": false,
+          "calls": [
+            "String",
+            "advanceOpportunity",
+            "applyActionsList",
+            "classifyRevert",
+            "dryRun",
+            "findEligible",
+            "freshQuotes",
+            "log",
+            "mapRefusal",
+            "markFailed",
+            "max",
+            "min",
+            "netAfterFees",
+            "now",
+            "readWalletOrThrow",
+            "refreshHealth",
+            "refuse",
+            "reportDeadIfNeeded",
+            "round",
+            "submit",
+            "verifySubmissionReceipt"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "dead",
+            "dry_run_only",
+            "submitted"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/continuous-runner.ts",
+          "name": "runContinuousRunner",
+          "line": 518,
+          "params": [
+            {
+              "name": "initial",
+              "type": "{ state: ContinuousRunnerState; queue: OpportunityQueue }",
+              "optional": false
+            },
+            {
+              "name": "deps",
+              "type": "ContinuousRunnerDeps",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "ContinuousRunnerOptions",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "Promise<{ state: ContinuousRunnerState; queue: OpportunityQueue; cycles: ContinuousCycleOutcome[] }>",
+          "returnKeys": [
+            "cycles",
+            "queue",
+            "state"
+          ],
+          "complete": true,
+          "calls": [
+            "onCycle",
+            "push",
+            "runContinuousCycle",
+            "setTimeout",
+            "wait"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/continuous-runner.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/crossing-eta.ts",
       "sha256": "fe60390411130c3058dcad384e1903072aa2574ee9216143899dd1729d6daa8f",
       "lines": 418,
@@ -13556,6 +13806,7 @@
             "src/outcome-logs.ts",
             "src/overview.ts",
             "src/phone-finish.ts",
+            "src/revert-taxonomy.ts",
             "src/roll.ts",
             "src/rounds.ts",
             "src/site-pages.ts"
@@ -15521,7 +15772,9 @@
           "refusals": [
             "double tap: cost ${name} must be a finite non-negative number, got ${String(value)}"
           ],
-          "callers": []
+          "callers": [
+            "src/continuous-runner.ts"
+          ]
         },
         {
           "module": "src/executor-double-tap.ts",
@@ -15607,7 +15860,9 @@
             "repay_failed",
             "submit_refused"
           ],
-          "callers": []
+          "callers": [
+            "src/continuous-runner.ts"
+          ]
         },
         {
           "module": "src/executor-double-tap.ts",
@@ -16734,6 +16989,88 @@
           "refusals": [],
           "callers": [
             "src/market.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/flash-lender-charts.ts",
+      "sha256": "1db1dcbd50cb63df8bf13df2e1fdfcd166c34b8c429ee7d295fcdb75098f1a64",
+      "lines": 183,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/flash-lender-charts.ts",
+          "name": "validateFlashLenderCharts",
+          "line": 68,
+          "params": [
+            {
+              "name": "rows",
+              "type": "readonly FlashLenderChartRow[]",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "{ providerIds: readonly number[]; claims: ReadonlySet<string> }",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "add",
+            "from",
+            "has",
+            "includes",
+            "isAllowedChartHost",
+            "isArray",
+            "isInteger",
+            "join",
+            "push",
+            "some",
+            "test",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/flash-lender-charts.ts"
+          ]
+        },
+        {
+          "module": "src/flash-lender-charts.ts",
+          "name": "renderFlashLenderChartsDoc",
+          "line": 158,
+          "params": [
+            {
+              "name": "file",
+              "type": "FlashLenderChartsFile",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "filter",
+            "join",
+            "map",
+            "renderFlashLenderChartsTable"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/flash-lender-charts.ts"
           ]
         }
       ]
@@ -21077,6 +21414,7 @@
             "scripts/caps-check.ts",
             "scripts/chains-config-check.ts",
             "scripts/complete-check.ts",
+            "scripts/continuous-runner.ts",
             "scripts/crossing-watch.ts",
             "scripts/daily-ops.ts",
             "scripts/db-migrate.ts",
@@ -21093,6 +21431,7 @@
             "scripts/eyes-scan.ts",
             "scripts/feed.ts",
             "scripts/finish-mainnet.ts",
+            "scripts/flash-lender-charts.ts",
             "scripts/fork-mainnet.ts",
             "scripts/gap-watch.ts",
             "scripts/guide.ts",
@@ -21178,6 +21517,7 @@
             "src/chains.ts",
             "src/competition.ts",
             "src/config.ts",
+            "src/continuous-runner.ts",
             "src/crossing-watch.ts",
             "src/daily-ops.ts",
             "src/dashboard.ts",
@@ -21193,6 +21533,7 @@
             "src/fatal.ts",
             "src/fee-ledger.ts",
             "src/first-send-rehearsal.ts",
+            "src/flash-lender-charts.ts",
             "src/flash-universe.ts",
             "src/flash.ts",
             "src/gap-watch.ts",
@@ -21224,6 +21565,7 @@
             "src/rate-budget.ts",
             "src/readiness.ts",
             "src/reconcile.ts",
+            "src/revert-taxonomy.ts",
             "src/roll.ts",
             "src/rpc-pool.ts",
             "src/sanctions.ts",
@@ -24428,6 +24770,7 @@
             "src/arb-size.ts",
             "src/arbitrage.ts",
             "src/caps.ts",
+            "src/continuous-runner.ts",
             "src/end-to-end.ts",
             "src/execute.ts",
             "src/executor.ts",
@@ -24440,6 +24783,7 @@
             "src/money-router.ts",
             "src/price-hook.ts",
             "src/price-usd.ts",
+            "src/revert-taxonomy.ts",
             "src/send-proof.ts",
             "src/sizing.ts"
           ]
@@ -27678,6 +28022,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/continuous-runner.ts",
             "scripts/executor-double-tap.ts",
             "scripts/opportunity-radar.ts"
           ]
@@ -27794,6 +28139,7 @@
           },
           "refusals": [],
           "callers": [
+            "src/continuous-runner.ts",
             "src/executor-double-tap.ts"
           ]
         },
@@ -27870,6 +28216,7 @@
             "opportunity queue must have schema ${OPPORTUNITY_QUEUE_SCHEMA}"
           ],
           "callers": [
+            "scripts/continuous-runner.ts",
             "scripts/executor-double-tap.ts",
             "scripts/opportunity-radar.ts"
           ]
@@ -27898,6 +28245,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/continuous-runner.ts",
             "scripts/executor-double-tap.ts",
             "scripts/opportunity-radar.ts"
           ]
@@ -28024,6 +28372,7 @@
             "src/chain-paths.ts",
             "src/chain.ts",
             "src/config.ts",
+            "src/continuous-runner.ts",
             "src/daily-ops.ts",
             "src/dashboard.ts",
             "src/deploy-gate.ts",
@@ -32548,7 +32897,9 @@
             "chain": []
           },
           "refusals": [],
-          "callers": []
+          "callers": [
+            "scripts/continuous-runner.ts"
+          ]
         },
         {
           "module": "src/posture.ts",
@@ -38167,6 +38518,93 @@
       ]
     },
     {
+      "path": "src/revert-taxonomy.ts",
+      "sha256": "b9645e1eee2bfd2f9ea246d0d7342308226f54d4c718de5d344f5cd79ee2564e",
+      "lines": 261,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/revert-taxonomy.ts",
+          "name": "policyFor",
+          "line": 226,
+          "params": [
+            {
+              "name": "code",
+              "type": "RevertCode",
+              "optional": false
+            }
+          ],
+          "returns": "RevertPolicy",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/continuous-runner.ts"
+          ]
+        },
+        {
+          "module": "src/revert-taxonomy.ts",
+          "name": "classifyRevert",
+          "line": 236,
+          "params": [
+            {
+              "name": "errorText",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "RevertCode",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "test",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/continuous-runner.ts"
+          ]
+        },
+        {
+          "module": "src/revert-taxonomy.ts",
+          "name": "actionsFor",
+          "line": 258,
+          "params": [
+            {
+              "name": "code",
+              "type": "RevertCode",
+              "optional": false
+            }
+          ],
+          "returns": "RunnerAction[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "map",
+            "policyFor"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        }
+      ]
+    },
+    {
       "path": "src/roll.ts",
       "sha256": "b6740cf6b999c7925692188f96c6ede7ac582135e69a649051aef4a9be8ee08c",
       "lines": 1133,
@@ -39300,6 +39738,59 @@
           "callers": [
             "src/rate-budget.ts",
             "src/self-maintain.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/runner-health.ts",
+      "sha256": "47c12e873408e97acb085f266687628fa645828f03776417e0cae55c89e1dcc0",
+      "lines": 116,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/runner-health.ts",
+          "name": "evaluateRunnerHealth",
+          "line": 44,
+          "params": [
+            {
+              "name": "input",
+              "type": "RunnerHealthInput",
+              "optional": false
+            }
+          ],
+          "returns": "RunnerHealthResult",
+          "returnKeys": [
+            "canAttempt",
+            "gasPerAttemptUsd",
+            "hurtingLossShare",
+            "lossShare",
+            "lossUsd",
+            "mustStop",
+            "reason",
+            "reportToChenzo",
+            "state",
+            "walletBalanceUsd",
+            "windowNetUsd"
+          ],
+          "complete": true,
+          "calls": [
+            "finite",
+            "max",
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "runner health: gasPerAttemptUsd must not be negative",
+            "runner health: hurtingLossShare must be greater than 0 and at most 1",
+            "runner health: walletBalanceUsd must not be negative"
+          ],
+          "callers": [
+            "src/continuous-runner.ts"
           ]
         }
       ]
@@ -48274,6 +48765,7 @@
             "KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN (or RELAY_KEEPER_TOKEN) must be set together; refusing to run with a half-co"
           ],
           "callers": [
+            "scripts/continuous-runner.ts",
             "scripts/preflight.ts",
             "src/close-approach.ts",
             "src/keeper.ts"
@@ -48397,6 +48889,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/continuous-runner.ts",
             "src/keeper.ts",
             "src/watch-near-alerts.ts"
           ]
@@ -48434,6 +48927,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/continuous-runner.ts",
             "src/keeper.ts"
           ]
         }
@@ -51001,6 +51495,109 @@
       ]
     },
     {
+      "path": "scripts/continuous-runner.ts",
+      "sha256": "799201643c63adc3a31d67c61236744acbb9be06779739c343bd310e7c110a61",
+      "lines": 173,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "initialRunnerState",
+          "imported": "initialRunnerState",
+          "from": "../src/continuous-runner.js"
+        },
+        {
+          "local": "runContinuousRunner",
+          "imported": "runContinuousRunner",
+          "from": "../src/continuous-runner.js"
+        },
+        {
+          "local": "ContinuousCycleOutcome",
+          "imported": "ContinuousCycleOutcome",
+          "from": "../src/continuous-runner.js"
+        },
+        {
+          "local": "DeadReport",
+          "imported": "DeadReport",
+          "from": "../src/continuous-runner.js"
+        },
+        {
+          "local": "RunnerQuote",
+          "imported": "RunnerQuote",
+          "from": "../src/continuous-runner.js"
+        },
+        {
+          "local": "DoubleTapDryRun",
+          "imported": "DoubleTapDryRun",
+          "from": "../src/executor-double-tap.js"
+        },
+        {
+          "local": "DoubleTapReceipt",
+          "imported": "DoubleTapReceipt",
+          "from": "../src/executor-double-tap.js"
+        },
+        {
+          "local": "emptyOpportunityQueue",
+          "imported": "emptyOpportunityQueue",
+          "from": "../src/opportunity-queue.js"
+        },
+        {
+          "local": "parseOpportunityQueue",
+          "imported": "parseOpportunityQueue",
+          "from": "../src/opportunity-queue.js"
+        },
+        {
+          "local": "serializeOpportunityQueue",
+          "imported": "serializeOpportunityQueue",
+          "from": "../src/opportunity-queue.js"
+        },
+        {
+          "local": "OpportunityQueue",
+          "imported": "OpportunityQueue",
+          "from": "../src/opportunity-queue.js"
+        },
+        {
+          "local": "createKeeperWebhook",
+          "imported": "createKeeperWebhook",
+          "from": "../src/webhook.js"
+        },
+        {
+          "local": "notifyKeeper",
+          "imported": "notifyKeeper",
+          "from": "../src/webhook.js"
+        },
+        {
+          "local": "webhookConfigFromEnv",
+          "imported": "webhookConfigFromEnv",
+          "from": "../src/webhook.js"
+        },
+        {
+          "local": "ContinuousRunnerState",
+          "imported": "ContinuousRunnerState",
+          "from": "../src/continuous-runner.js"
+        }
+      ],
+      "functions": []
+    },
+    {
       "path": "scripts/crossing-eta.ts",
       "sha256": "4ea1e9fa9b60bc56bcc5086cc76a8982bdac7078fa040303434d375b56d0115b",
       "lines": 143,
@@ -52939,6 +53536,49 @@
           "local": "decryptKeystore",
           "imported": "decryptKeystore",
           "from": "../src/signer.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/flash-lender-charts.ts",
+      "sha256": "2af527ad15f8cc1bd57546d9c03bae16fc2c4b741adb40f9a05267cb96733b86",
+      "lines": 71,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "FLASH_LENDER_CHART_SCHEMA",
+          "imported": "FLASH_LENDER_CHART_SCHEMA",
+          "from": "../src/flash-lender-charts.js"
+        },
+        {
+          "local": "renderFlashLenderChartsDoc",
+          "imported": "renderFlashLenderChartsDoc",
+          "from": "../src/flash-lender-charts.js"
+        },
+        {
+          "local": "validateFlashLenderCharts",
+          "imported": "validateFlashLenderCharts",
+          "from": "../src/flash-lender-charts.js"
+        },
+        {
+          "local": "FlashLenderChartsFile",
+          "imported": "FlashLenderChartsFile",
+          "from": "../src/flash-lender-charts.js"
         }
       ],
       "functions": []
@@ -57801,7 +58441,9 @@
             "chain": []
           },
           "refusals": [],
-          "callers": []
+          "callers": [
+            "src/revert-taxonomy.ts"
+          ]
         }
       ]
     },

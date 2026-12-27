@@ -145,8 +145,9 @@ contract MockLender {
         address self = address(this);
         uint8 c = cb;
         if (c == 5 || c == 9 || c == 11) {
+            // ERC-3156 lenders pass the borrower (the executor) as initiator.
             (bool ok,) = msg.sender.call(
-                abi.encodeWithSignature("onFlashLoan(address,address,uint256,uint256,bytes)", self, token, amount, fee, data)
+                abi.encodeWithSignature("onFlashLoan(address,address,uint256,uint256,bytes)", msg.sender, token, amount, fee, data)
             );
             require(ok, "callback failed");
         } else if (c == 6) {

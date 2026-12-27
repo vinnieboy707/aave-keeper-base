@@ -4274,6 +4274,24 @@
       "proof": "m372 code and tests complete; push blocked, live send needs Chenzo"
     },
     {
+      "id": "m373-continuous-runner-flash-lender-charts-and-c",
+      "title": "m373 continuous runner, flash lender charts and contract docs compliance",
+      "state": "done",
+      "opened": "2026-12-27T04:44:12Z",
+      "next": "Chenzo deploys and verifies the fixed FlashLiquidator, installs forge with FORK_RPC_URL for the fork dry run, and supplies the live signer, route calldata and live quote adapter; these need Chenzo's key, money or decision, or a live fact outside reach.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-27T05:08:52Z",
+          "note": "freebuff: Built the continuous runner (next queue item, two fresh quotes at one block, net after every fee term, exact dry run, guarded submit, receipt proof, taxonomy response and dead report), the 18-lender flash charts with UNKNOWN fee refusal and no undocumented combine, the 24-code revert taxonomy, the alive/hurting/dead health model, and fixed the DssFlash ERC-3156 initiator check; added CLI and chart-check scripts, docs, 27 tests and 8 red proofs."
+        }
+      ],
+      "estimateMin": 120,
+      "closed": "2026-12-27T05:08:52Z",
+      "proof": "All executable code, tests, red proofs, charts, taxonomy, health model and contract fix are complete; only live deploy/verify, the forge fork dry run and live signer/quote/wallet facts remain and need Chenzo's key, money or decision, or a live fact outside reach."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

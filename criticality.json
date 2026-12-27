@@ -439,10 +439,10 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m356 adds 21 tests in 4 new files (death-loop 8, past-auto-heal 5, keeper-supervisor-death-loop 3, lender-chain-matrix 5) and 1 safe-list entry in tests/script-failure-gate.test.ts; m358 adds 21 tests in tests/dive-board.test.ts and 1 safe-list entry in tests/script-failure-gate.test.ts; m359 adds 8 tests (lender-chain-matrix 6, solana-liquidation 2): 2,890 tests in 258 files; m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json; m360 adds 3 tests in tests/docs-site.test.ts: 2,893 tests in 259 files. m363 adds 6 tests in tests/scout-targets.test.ts: 2,899 tests in 260 files. m363 daily ops adds 9 tests in tests/daily-ops.test.ts: 2,910 tests in 261 files; m364 adds 9 tests in tests/site.test.ts: 2,919 tests in 262 files; m366 adds 14 tests in tests/opportunity-radar.test.ts: 2,933 tests in 263 files; m368 adds 10 tests in tests/rate-budget.test.ts and 1 live telemetry test in tests/site.test.ts: 2,960 tests in 265 files. m369 adds 12 tests in tests/self-maintain.test.ts: 2,972 tests in 266 files. m370 adds 3 tests in tests/rate-budget.test.ts: 2,975 tests in 266 files. m371 adds 8 tests (tests/debt-money.test.ts 3, tests/price-hook.test.ts 4, tests/market.test.ts 1): 2,983 tests in 266 files. m372 adds 4 tests (tests/ledger.test.ts 1, tests/self-maintain.test.ts 2, tests/m339-strict-standard.test.ts 1): 2,987 tests in 266 files; m372 follow-up adds 18 tests in tests/dive-noise.test.ts, tests/price-ping.test.ts, tests/opportunity-queue.test.ts and tests/executor-double-tap.test.ts plus 1 noise-dive webhook test in tests/watch-near-alerts.test.ts: 3,051 tests in 273 files.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m356 adds 21 tests in 4 new files (death-loop 8, past-auto-heal 5, keeper-supervisor-death-loop 3, lender-chain-matrix 5) and 1 safe-list entry in tests/script-failure-gate.test.ts; m358 adds 21 tests in tests/dive-board.test.ts and 1 safe-list entry in tests/script-failure-gate.test.ts; m359 adds 8 tests (lender-chain-matrix 6, solana-liquidation 2): 2,890 tests in 258 files; m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json; m360 adds 3 tests in tests/docs-site.test.ts: 2,893 tests in 259 files. m363 adds 6 tests in tests/scout-targets.test.ts: 2,899 tests in 260 files. m363 daily ops adds 9 tests in tests/daily-ops.test.ts: 2,910 tests in 261 files; m364 adds 9 tests in tests/site.test.ts: 2,919 tests in 262 files; m366 adds 14 tests in tests/opportunity-radar.test.ts: 2,933 tests in 263 files; m368 adds 10 tests in tests/rate-budget.test.ts and 1 live telemetry test in tests/site.test.ts: 2,960 tests in 265 files. m369 adds 12 tests in tests/self-maintain.test.ts: 2,972 tests in 266 files. m370 adds 3 tests in tests/rate-budget.test.ts: 2,975 tests in 266 files. m371 adds 8 tests (tests/debt-money.test.ts 3, tests/price-hook.test.ts 4, tests/market.test.ts 1): 2,983 tests in 266 files. m372 adds 4 tests (tests/ledger.test.ts 1, tests/self-maintain.test.ts 2, tests/m339-strict-standard.test.ts 1): 2,987 tests in 266 files; m372 follow-up adds 18 tests in tests/dive-noise.test.ts, tests/price-ping.test.ts, tests/opportunity-queue.test.ts and tests/executor-double-tap.test.ts plus 1 noise-dive webhook test in tests/watch-near-alerts.test.ts: 3,051 tests in 273 files. m373 adds 27 tests in tests/continuous-runner.test.ts (11), tests/revert-taxonomy.test.ts (6), tests/runner-health.test.ts (4), tests/flash-lender-charts.test.ts (5) and tests/flash-lender-repayment-rules.test.ts (1), plus 1 flash-lender-charts safe-script test in tests/script-failure-gate.test.ts: 3,079 tests in 277 files.",
       "declares": {
-        "unit_tests": 3051,
-        "unit_files": 273
+        "unit_tests": 3079,
+        "unit_files": 277
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -6731,6 +6731,105 @@
       "role": "Offline guards for the executor double tap: net fee math, fresh price adverse check, dry-run block check, default dry-run no-submit, receipt repayment/profit/owner checks and failed read handling.",
       "gaps": "Uses injected price, cost, dry-run and receipt callbacks; no live transaction is signed or sent.",
       "pins": ["src/executor-double-tap.ts"]
+    },
+    {
+      "path": "src/continuous-runner.ts",
+      "tier": 1,
+      "kind": "module",
+      "role": "Always-on flash-loan cycle: next eligible queue item, two fresh quotes at one block, net after every fee term, exact dry run, guarded submit with receipt proof, revert-taxonomy action and dead report once.",
+      "harm": "Submitting on one stale or unprofitable quote, skipping repayment proof, retrying a failing route immediately or continuing with a dead wallet would lose owner funds.",
+      "tested": "tests/continuous-runner.test.ts pins default dry-run, two-quote positive requirement, fee-unknown refusal, failed dry-run response, real wallet loss, dead stop and one report, cooldown and multi-cycle loop.",
+      "pins": ["tests/continuous-runner.test.ts"],
+      "pure": true
+    },
+    {
+      "path": "src/revert-taxonomy.ts",
+      "tier": 1,
+      "kind": "module",
+      "role": "Revert code taxonomy and written gas-saving response: back off route, cool pair N minutes, raise profit bar, halve size, switch host, pause swaps; UNKNOWN fee stays refused and never guessed zero.",
+      "harm": "A missing or weak rule would let the runner repeat a failing call and lose gas twice, or guess an unknown fee as zero.",
+      "tested": "tests/revert-taxonomy.test.ts pins every code, all six actions, UNKNOWN fee refusal, fee citations, raw revert classification and the written taxonomy page.",
+      "pins": ["tests/revert-taxonomy.test.ts"],
+      "pure": true
+    },
+    {
+      "path": "src/runner-health.ts",
+      "tier": 1,
+      "kind": "module",
+      "role": "Alive, hurting and dead health from real window net, wallet balance and gas for one more attempt; dead stops and reports to Chenzo.",
+      "harm": "A zero or failed read counted as healthy would keep a dead wallet attempting flash loans.",
+      "tested": "tests/runner-health.test.ts pins alive, hurting, dead at zero or below gas, exact-gas boundary and invalid-number refusal.",
+      "pins": ["tests/runner-health.test.ts"],
+      "pure": true
+    },
+    {
+      "path": "src/flash-lender-charts.ts",
+      "tier": 3,
+      "kind": "module",
+      "role": "Flash-lender chart validation and markdown rendering for 18 provider ids with lender-doc URL, California read time, canon claim, fee status and combine rule.",
+      "harm": "A guessed fee, missing source or invented combination would make the chart unsafe to follow.",
+      "tested": "tests/flash-lender-charts.test.ts pins all 18 rows, UNKNOWN fee refusal, combine not stated, mutation failures and generated doc equality.",
+      "pins": ["tests/flash-lender-charts.test.ts"],
+      "pure": true
+    },
+    {
+      "path": "scripts/continuous-runner.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Continuous runner CLI (npm run continuous:runner): reads queue, two quotes, dry-run and wallet JSON, defaults to DRY_RUN with no sender and stops with a dead report.",
+      "harm": "A script path that sends without guards or hides a dead wallet would turn a dry run into an uncontrolled send.",
+      "pins": ["src/continuous-runner.ts"],
+      "gaps": "No live sender is configured in this build; live fresh quotes and wallet reads need deployed adapters and Chenzo keys."
+    },
+    {
+      "path": "scripts/flash-lender-charts.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Flash-lender chart check CLI (npm run check:flash-charts): validates provider ids, contract constants, canon claims, URL/read time, fee status and generated page; --write regenerates the page.",
+      "harm": "A drifted chart could claim an undocumented fee or combination.",
+      "pins": ["src/flash-lender-charts.ts"],
+      "gaps": "Vendor pages are not re-read over the network; rows cite recorded canon reads."
+    },
+    {
+      "path": "data/flash-lender-charts.json",
+      "tier": 3,
+      "kind": "data",
+      "role": "Machine source for the 18 flash-lender chart rows: venues, accepted tokens or pairs, fee or UNKNOWN refusal, combine rule, callback, source URL, PT read time and canon claim.",
+      "harm": "A missing or invented row would make the runner choose a lender whose docs do not support the loan.",
+      "tested": "tests/flash-lender-charts.test.ts and scripts/flash-lender-charts.ts pin the rows and page.",
+      "gaps": "Some lender docs state no numeric fee; those rows stay UNKNOWN and must be read live."
+    },
+    {
+      "path": "tests/continuous-runner.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Offline guards for the continuous runner: default dry-run, two fresh quotes, net after fees, UNKNOWN fee, dry-run failure, real loss, dead stop and report, cooldown and loop.",
+      "gaps": "Uses injected quote, dry-run, wallet and submit callbacks; no live transaction is signed or sent.",
+      "pins": ["src/continuous-runner.ts"]
+    },
+    {
+      "path": "tests/revert-taxonomy.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Offline guards for every revert code, all six actions, UNKNOWN fee refusal, fee citations and written page.",
+      "gaps": "Maps raw error text by pattern; does not decode every Solidity custom error selector.",
+      "pins": ["src/revert-taxonomy.ts"]
+    },
+    {
+      "path": "tests/runner-health.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Offline guards for alive, hurting and dead boundaries and invalid number refusal.",
+      "gaps": "Uses injected wallet and gas numbers; live wallet reads are not made.",
+      "pins": ["src/runner-health.ts"]
+    },
+    {
+      "path": "tests/flash-lender-charts.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Offline guards for the 18 chart rows, UNKNOWN fees, combine rule, source URL and read time, mutation failures, generated page and check command.",
+      "gaps": "Uses recorded canon claims; vendor pages are not re-read over the network.",
+      "pins": ["src/flash-lender-charts.ts"]
     }
   ]
 }

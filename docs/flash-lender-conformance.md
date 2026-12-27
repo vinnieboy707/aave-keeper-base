@@ -2,6 +2,14 @@
 
 Read-only review first, then code fixes. No deployment and no transaction was sent.
 
+## 0. m373 check against every lender rule
+
+On 2026-12-27 the 18-provider universal contract was checked again against the full canon (`docs/canon/flash-lenders-2026-12-23.md`, `docs/canon/05-flash-lenders.md`, `docs/canon/claims.md`), the 18 chart rows in `data/flash-lender-charts.json`, and the repayment pins in `tests/flash-lender-repayment-rules.test.ts`. Every provider id 1 to 18 maps to one callback family or a named refusal, and `docs/LIQUIDATION.md` plus `npm run check:liquidation` hold the per-lender requirement rows and tests.
+
+One real gap was found and fixed in this pass: the ERC-3156 `onFlashLoan` callback exempted DssFlash from the `initiator == address(this)` check, while the canon receiver rule requires `msg.sender == lender` and `initiator == address(this)` for ERC-3156 borrowers. `contracts/FlashLiquidator.sol` now enforces `initiator == address(this)` for Comet, Equalizer and DssFlash alike, the mock lender in `contracts/test/RouteExecutorProviders.t.sol` passes the borrower as initiator, and the test `ERC-3156 onFlashLoan requires initiator == address(this) for Comet, Equalizer and DssFlash (m373 gap fix)` fails if the check is removed or DssFlash is exempted again.
+
+Fork dry run: `forge` is not installed in this environment (`NO_FORGE`), so the Foundry fork suites, including `contracts/test/LenderConformanceMainnet.fork.t.sol :: testForkDssFlashZeroAndPositive` and `testForkDodoZeroAndPositive`, were not run here. They need `forge` and a `FORK_RPC_URL`; they fund the loan from the fork and need no owner funds. The live contract C1 finding below still needs Chenzo: deploy the fixed source and verify it before any live send.
+
 - Review date: 2026-12-10.
 - Code: `contracts/FlashLiquidator.sol` on this branch, built from `origin/main` at `5c31888`.
 - Chain reads: Base, chain 8453. Live contract `0x931aD295eB52c2FBA8d54119849B07A2BC01E083`.

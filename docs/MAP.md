@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 286 |
-| Exported functions | 1136 |
-| Calls mapped | 5624 |
-| Tested by a call | 1136 |
+| Modules | 292 |
+| Exported functions | 1145 |
+| Calls mapped | 5675 |
+| Tested by a call | 1145 |
 | Untested | 0 |
 
 ## What the map records
@@ -701,6 +701,14 @@
 | `defaultScanBlocks` | 696 | `chainId: number` | number (partial) | none | none | yes |
 | `loadConfig` | 700 | none | Config (partial) | none | `BigInt`, `Number`, `address`, `applyTuning`, `bool`, `bundleAboveNetUsdFromEnv`, `chainEntry`, `contractChainRefusal`, `defaultScanBlocks`, `envFirst`, `existsSync`, `feeTiers`, `floor`, `includes`, `join`, `loadDotEnv`, `max`, `min`, `num`, `optionalAddress`, `optionalStr`, `ownerWalletFromEnv`, `parse`, `parseEther`, `privateKeyFromEnv`, `profitFloorBpsFromEnv`, `readFileSync`, `requestedChainId`, `resolveContractAddress`, `resolveRpcEndpoints`, `str`, `test`, `toLowerCase`, `triggerFlags`, `trim`, `warn` | yes |
 
+## `src/continuous-runner.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `initialRunnerState` | 77 | `input: RunnerInitialState` | ContinuousRunnerState · keys: `attempts`, `consecutiveFailures`, `failures`, `gasPerAttemptUsd`, `health`, `hostIndex`, `hurtingLossShare`, `lastCode`, `lastReport`, `pairCooldownUntilMs`, `profitBarUsd`, `routeBackoffUntilMs`, `sizeMultiplier`, `startedAtMs`, `successes`, `swapsPaused`, `walletBalanceUsd`, `windowNetUsd` | none | `evaluateRunnerHealth` | yes |
+| `runContinuousCycle` | 264 | `initial: ContinuousRunnerState`, `deps: ContinuousRunnerDeps`, `queue: OpportunityQueue` | Promise<ContinuousCycleOutcome> (partial) · keys: `code`, `deadReport`, `health`, `item`, `netUsd`, `ok`, `queue`, `reason`, `state` | none | `String`, `advanceOpportunity`, `applyActionsList`, `classifyRevert`, `dryRun`, `findEligible`, `freshQuotes`, `log`, `mapRefusal`, `markFailed`, `max`, `min`, `netAfterFees`, `now`, `readWalletOrThrow`, `refreshHealth`, `refuse`, `reportDeadIfNeeded`, `round`, `submit`, `verifySubmissionReceipt` | yes |
+| `runContinuousRunner` | 518 | `initial: { state: ContinuousRunnerState; queue: OpportunityQueue }`, `deps: ContinuousRunnerDeps`, `options: ContinuousRunnerOptions` (optional) | Promise<{ state: ContinuousRunnerState; queue: OpportunityQueue; cycles: ContinuousCycleOutcome[] }> · keys: `cycles`, `queue`, `state` | none | `onCycle`, `push`, `runContinuousCycle`, `setTimeout`, `wait` | yes |
+
 ## `src/crossing-eta.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
@@ -940,6 +948,13 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `parseFlashFeeBps` | 64 | `raw: bigint` | number \| undefined (partial) | none | `Number`, `isFinite` | yes |
 | `readBalancerFlashFeeBps` | 87 | `client: KeeperClient` | Promise<FlashFeeReading> · keys: `bps`, `collector`, `ok`, `reason` | none | `message`, `parseFlashFeeBps`, `readContract`, `toString` | yes |
+
+## `src/flash-lender-charts.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `validateFlashLenderCharts` | 68 | `rows: readonly FlashLenderChartRow[]`, `options: { providerIds: readonly number[]; claims: ReadonlySet<string> }` | string[] (partial) | none | `String`, `add`, `from`, `has`, `includes`, `isAllowedChartHost`, `isArray`, `isInteger`, `join`, `push`, `some`, `test`, `trim` | yes |
+| `renderFlashLenderChartsDoc` | 158 | `file: FlashLenderChartsFile` | string (partial) | none | `filter`, `join`, `map`, `renderFlashLenderChartsTable` | yes |
 
 ## `src/flash-universe.ts`
 
@@ -2041,6 +2056,14 @@
   now: number;
 }` | ReplayVerdict · keys: `reason`, `replay`, `rule` | none | `checkCaps`, `parse`, `replayFloor` | yes |
 
+## `src/revert-taxonomy.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `policyFor` | 226 | `code: RevertCode` | RevertPolicy (partial) | none | none | yes |
+| `classifyRevert` | 236 | `errorText: string` | RevertCode (partial) | none | `test`, `toLowerCase` | yes |
+| `actionsFor` | 258 | `code: RevertCode` | RunnerAction[] (partial) | none | `map`, `policyFor` | yes |
+
 ## `src/roll.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
@@ -2091,6 +2114,12 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `carriesKey` | 107 | `url: string` | boolean (partial) | none | `canParse`, `filter`, `some`, `split` | yes |
 | `hostOrder` | 141 | `env: NodeJS.ProcessEnv` (optional), `first: string` (optional) | HostEntry[] (partial) | none | `add`, `carriesKey`, `entry`, `filter`, `has`, `map`, `preferFirst`, `push`, `split`, `trim` | yes |
+
+## `src/runner-health.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `evaluateRunnerHealth` | 44 | `input: RunnerHealthInput` | RunnerHealthResult · keys: `canAttempt`, `gasPerAttemptUsd`, `hurtingLossShare`, `lossShare`, `lossUsd`, `mustStop`, `reason`, `reportToChenzo`, `state`, `walletBalanceUsd`, `windowNetUsd` | none | `finite`, `max`, `toFixed` | yes |
 
 ## `src/sanctions.ts`
 

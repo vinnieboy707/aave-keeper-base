@@ -1,0 +1,8 @@
+## 2026-12-27T05:08:52Z · agent: freebuff · device: freebuff-cloud · item: m373-continuous-runner-flash-lender-charts-and-c · branch: freebuff/cd9fd79c715c9f699b43b82a
+
+- did: Built the continuous runner (next queue item, two fresh quotes at one block, net after every fee term, exact dry run, guarded submit, receipt proof, taxonomy response and dead report), the 18-lender flash charts with UNKNOWN fee refusal and no undocumented combine, the 24-code revert taxonomy, the alive/hurting/dead health model, and fixed the DssFlash ERC-3156 initiator check; added CLI and chart-check scripts, docs, 27 tests and 8 red proofs.
+- next: Chenzo deploys and verifies the fixed FlashLiquidator, installs forge with FORK_RPC_URL for the fork dry run, and supplies the live signer, route calldata and live quote adapter; these need Chenzo's key, money or decision, or a live fact outside reach.
+- docs: docs/FLASH-LENDER-CHARTS.md, docs/REVERT-TAXONOMY.md, docs/flash-lender-conformance.md, docs/TEST-RED-PROOFS.md, docs/KNOWN-ERRORS.md, docs/CHANGELOG.md, docs/INDEX.md, docs/RUNBOOK.md
+- verify: focused tests 62 pass exit 0; npm run typecheck 0; check:flash-charts 0; check:strict 0; check:stats 0; check:criticality 0; check:docs 0; check:canon 0; check:liquidation 0; check:matrix 0; 8 red proofs exit 1 then green 0
+- done: All executable code, tests, red proofs, charts, taxonomy, health model and contract fix are complete; only live deploy/verify, the forge fork dry run and live signer/quote/wallet facts remain and need Chenzo's key, money or decision, or a live fact outside reach.
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none

@@ -1175,10 +1175,9 @@ contract UniversalCallbacks is UniversalLiquidatorBase {
         if (p != PROVIDER_COMPOUND && p != PROVIDER_EQUALIZER && p != PROVIDER_DSS_FLASH) {
             revert NotProvider(msg.sender);
         }
-        // DssFlash passes the caller of `flashLoan` as `initiator`; keep the
-        // looser check there so a variant with another initiator is still
-        // accepted, because the sender and the one-shot hash already bind it.
-        if (p != PROVIDER_DSS_FLASH && initiator != address(this)) revert NotPending();
+        // ERC-3156 borrowers require the lender to pass this contract as the
+        // initiator; the same check holds for Comet, Equalizer and DssFlash.
+        if (initiator != address(this)) revert NotPending();
         if (token != q.asset || amount != q.amount) revert BadRoute();
         _close(q, amount, fee);
         return keccak256("ERC3156FlashBorrower.onFlashLoan");
