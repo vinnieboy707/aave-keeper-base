@@ -5570,6 +5570,28 @@
         "at": "2026-12-27T08:13:17Z",
         "expires": "2026-12-27T12:13:17Z"
       }
+    },
+    {
+      "id": "daily-ops-for-2026-12-27-california-date",
+      "title": "Daily ops for 2026-12-27 (California date)",
+      "state": "open",
+      "opened": "2026-12-27T12:15:48Z",
+      "next": "Extend daily:ops coverage, run it, write reports/daily-ops-2026-12-27.md, commit and push.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-27T12:15:54Z",
+          "note": "freebuff: Claimed daily ops for 2026-12-27 Pacific to run the full scan and write the report."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
+        "at": "2026-12-27T12:15:54Z",
+        "expires": "2026-12-27T16:15:54Z"
+      }
     }
   ]
 }
