@@ -169,6 +169,8 @@ contract UniversalExecutor {
     address public immutable aavePool;
     address public immutable router;
     address public immutable oracle;
+    /// @notice Minimum profit in bps of the borrowed amount, fixed at deploy.
+    uint256 public immutable profitFloorBps;
     address public operator;
     bool public paused;
 
@@ -224,6 +226,7 @@ contract UniversalExecutor {
         aavePool = aavePool_;
         router = router_;
         oracle = oracle_;
+        profitFloorBps = bps;
         // The router selector is seeded from the constructor; the owner may revoke it.
         allowedCall[router_][IRouterU.multicall.selector] = true;
     }
@@ -240,6 +243,7 @@ contract UniversalExecutor {
 
     function setOperator(address operator_) external onlyOwner {
         if (operator_ == address(0)) revert ZeroAddress();
+        if (operator_ == owner) revert BadRoles();
         operator = operator_;
         emit OperatorChanged(operator_);
     }
@@ -383,8 +387,8 @@ contract UniversalExecutor {
             revert UnsupportedProvider(plan.provider);
         }
 
-        pending = bytes32(0);
-        _activeProvider = address(0);
+        // The lender must have called back and consumed the one-shot binding.
+        if (pending != bytes32(0) || _activeProvider != address(0)) revert NotPending();
         if (_pulls(plan.provider)) _approve(plan.asset, lender, 0);
     }
 
@@ -486,19 +490,28 @@ contract UniversalExecutor {
 
     // --- Plan execution -------------------------------------------------------
     function _settle(Plan memory plan, uint256 borrowed, uint256 fee) private {
-        uint256 current = plan.liq.active ? _liquidate(plan, borrowed) : borrowed;
-        current = _runLegs(plan, current);
+        uint256 current;
+        if (plan.liq.active) {
+            (uint256 seized, uint256 covered) = _liquidate(plan, borrowed);
+            uint256 unspent = borrowed > covered ? borrowed - covered : 0;
+            current = _runLegs(plan, seized) + unspent;
+        } else {
+            current = _runLegs(plan, borrowed);
+        }
         if (current < plan.minOut) revert NotProfitable(current, plan.minOut);
         uint256 floor = _floor(plan);
+        uint256 bpsFloor = (borrowed * profitFloorBps) / 10_000;
+        if (bpsFloor > floor) floor = bpsFloor;
         if (current < fee + floor) revert NotProfitable(current, fee + floor);
         _repay(plan, borrowed, fee, current);
     }
 
-    function _liquidate(Plan memory plan, uint256 borrowed) private returns (uint256 current) {
+    function _liquidate(Plan memory plan, uint256 borrowed) private returns (uint256 seized, uint256 covered) {
         if (plan.liq.collateral == address(0) || plan.liq.user == address(0)) revert BadRoute();
         if (plan.liq.debtToCover == 0 || plan.liq.debtToCover > borrowed) revert BadRoute();
         _call(aavePool, IAavePoolU.liquidationCall.selector);
         uint256 before = IERC20U(plan.liq.collateral).balanceOf(address(this));
+        uint256 debtBefore = IERC20U(plan.asset).balanceOf(address(this));
         _approve(plan.asset, aavePool, plan.liq.debtToCover);
         IAavePoolU(aavePool).liquidationCall(
             plan.liq.collateral, plan.asset, plan.liq.user, plan.liq.debtToCover, plan.liq.receiveAToken
@@ -506,7 +519,11 @@ contract UniversalExecutor {
         _approve(plan.asset, aavePool, 0);
         uint256 afterBal = IERC20U(plan.liq.collateral).balanceOf(address(this));
         if (afterBal <= before) revert BadRoute();
-        current = afterBal - before;
+        uint256 debtAfter = IERC20U(plan.asset).balanceOf(address(this));
+        if (debtBefore <= debtAfter) revert BadRoute();
+        seized = afterBal - before;
+        covered = debtBefore - debtAfter;
+        if (covered > plan.liq.debtToCover) revert BadRoute();
     }
 
     function _runLegs(Plan memory plan, uint256 current) private returns (uint256) {
@@ -557,7 +574,8 @@ contract UniversalExecutor {
         uint256 available = IERC20U(plan.asset).balanceOf(address(this));
         uint256 owed = borrowed + fee;
         if (available < owed) revert NotProfitable(available, owed);
-        address lender = _activeProvider;
+        address lender = lenders[plan.provider];
+        if (lender == address(0)) revert ProviderNotRegistered(plan.provider);
         uint256 profit = available - owed;
         UniversalExecutor(address(this)).emitPlanExecuted(
             plan.provider, plan.asset, borrowed, fee, returned, profit, plan.liq.active
@@ -616,6 +634,7 @@ contract UniversalExecutor {
     function _consume(bytes memory data) private returns (Plan memory plan) {
         if (keccak256(data) != pending) revert NotPending();
         pending = bytes32(0);
+        _activeProvider = address(0);
         if (paused) revert Paused();
         plan = abi.decode(data, (Plan));
     }

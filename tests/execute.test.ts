@@ -27,6 +27,9 @@ function pricedBid(): FeeBid {
 }
 
 const policy = loadPolicy('policy.json');
+// Direct-mode tests exercise the wallet path; production policy requires flash funding.
+const directPolicy = { ...policy, requireFlashFunding: false };
+const directAuthority: SigningAuthority = { policy: directPolicy, state: freshState(0) };
 
 function opportunity(overrides: Partial<Opportunity> = {}): Opportunity {
   return {
@@ -252,9 +255,16 @@ async function rawPreparedSend(
 
 async function directSend(client: KeeperClient, wallet: KeeperWallet): Promise<void> {
   const cfg = fakeConfig({ poolAddress: POOL });
-  const authority: SigningAuthority = { policy, state: freshState(0) };
-  await act(cfg, client, wallet, authority, opportunity({ affordable: true, debtToCover: 7n }), true, pricedBid());
+  await act(cfg, client, wallet, directAuthority, opportunity({ affordable: true, debtToCover: 7n }), true, pricedBid());
 }
+
+test('act refuses a direct send at the signing boundary while policy requires flash funding', async () => {
+  const cfg = fakeConfig({ poolAddress: POOL });
+  await assert.rejects(
+    act(cfg, fakeClient(), fakeWallet(), { policy, state: freshState(0) }, opportunity({ affordable: true, debtToCover: 7n }), true, pricedBid()),
+    /send refused \(requireFlashFunding\)/,
+  );
+});
 
 test('direct mode approves exactly the repayment, never an unlimited allowance', async () => {
   // The approve is a real transaction, sent before the liquidation is simulated,
@@ -427,7 +437,7 @@ test('a live flash send with no wallet refuses instead of looking like a dry run
 test('a live direct send with no wallet refuses instead of looking like a dry run', async () => {
   const cfg = fakeConfig({ poolAddress: POOL });
   await assert.rejects(
-    act(cfg, fakeClient(), undefined, { policy, state: freshState(0) }, opportunity({ affordable: true, debtToCover: 7n }), true, pricedBid()),
+    act(cfg, fakeClient(), undefined, directAuthority, opportunity({ affordable: true, debtToCover: 7n }), true, pricedBid()),
     /send refused \(wallet\): no signer key/,
   );
 });
@@ -509,7 +519,7 @@ test('a dry-run direct attempt with net after L1 fee below zero is written FAILE
     const cfg = fakeConfig({ poolAddress: POOL, chainId: 8453 });
     const client = fakeClient({ l1FeeWei: 1_000_000_000_000_000n });
     const opp = opportunity({ affordable: true, debtToCover: 7n, netUsd: 2.5, ethUsd: 3000 });
-    await act(cfg, client, fakeWallet(), { policy, state: freshState(0) }, opp, false);
+    await act(cfg, client, fakeWallet(), directAuthority, opp, false);
     const lines = readFileSync(join(dir, 'state/attempts.jsonl'), 'utf8').trim().split('\n');
     assert.equal(lines.length, 1, 'the dry-run direct attempt is recorded');
     const record = JSON.parse(lines[0] ?? '{}') as {

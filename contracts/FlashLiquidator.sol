@@ -375,6 +375,8 @@ abstract contract UniversalLiquidatorBase {
     error BadDecimals();
     error BadBps();
     error BadRoles();
+    /// The Aave account-data staticcall failed or returned a short answer.
+    error HealthReadFailed();
     /// The packed swap path is not on the owner's allowlist.
     error PathNotAllowed(bytes32 pathHash);
     /// The swap target is not on the owner's allowlist.
@@ -1375,8 +1377,8 @@ contract UniversalCallbacks is UniversalLiquidatorBase {
                 profit -= bribe;
                 IFlashLiquidatorEvents(address(this)).emitCoinbaseBribePaid(block.coinbase, bribe);
                 IWethRoute(weth).withdraw(bribe);
-                // forge-lint: disable-next-line(arbitrary-send-eth)
-                payable(block.coinbase).transfer(bribe);
+                (bool paid,) = payable(block.coinbase).call{value: bribe}("");
+                if (!paid) revert BribeFailed();
             }
         }
         if (profit > 0) _transfer(q.asset, _profitRecipient(), profit);
@@ -1676,7 +1678,7 @@ contract FlashLiquidator is UniversalLiquidatorBase {
     function _requireLiquidatable(address user) internal view {
         (bool ok, bytes memory data) =
             address(pool).staticcall(abi.encodeCall(IAavePoolRoute.getUserAccountData, (user)));
-        if (!ok || data.length < 192) revert BorrowerHealthy(user, 0);
+        if (!ok || data.length < 192) revert HealthReadFailed();
         uint256 healthFactor;
         assembly {
             healthFactor := mload(add(data, 0xc0))
@@ -1718,7 +1720,6 @@ contract FlashLiquidator is UniversalLiquidatorBase {
     /// @notice Aave liquidation funded by any enabled provider, with the seized
     ///         collateral swapped back to the debt asset through V3/V4 legs.
     function liquidateRoute(LiquidationRoute calldata r) external nonReentrant onlyKeeper {
-        _requireLiquidatable(r.user);
         _liquidateRoute(r);
     }
 
@@ -1811,11 +1812,8 @@ contract FlashLiquidator is UniversalLiquidatorBase {
     /// @notice Sets the hot keeper key. Owner-only; zero revokes liquidation rights.
     function setOperator(address operator_) external {
         if (msg.sender != owner) revert NotOwner();
-        if (operator_ == address(0)) {
-            operator = address(0);
-        } else {
-            operator = operator_;
-        }
+        if (operator_ == owner) revert BadRoles();
+        operator = operator_;
         emit OperatorChanged(operator_);
     }
 

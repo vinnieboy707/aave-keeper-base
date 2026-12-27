@@ -125,6 +125,9 @@ export async function act(
     });
     if (!verdict.ok) throw new Error(`send refused (${verdict.rule}): ${verdict.reason}`);
   }
+  if (fundingMode(cfg) === 'direct' && authority.policy.requireFlashFunding) {
+    throw new Error('send refused (requireFlashFunding): policy requires flash funding and a direct wallet send is not allowed');
+  }
   requireCaps(authority.policy, { debtUsd: opp.debtToCoverUsd, gasUsd: opp.gasUsd }, authority.state, authority.override);
   return fundingMode(cfg) === 'flash'
     ? actFlash(cfg, client, wallet, authority, opp, send, bid, allowlist)
