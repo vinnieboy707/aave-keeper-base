@@ -5467,14 +5467,7 @@
           "at": "2026-12-27T04:15:33Z",
           "note": "freebuff: Added the eight-agent worker fleet and six open shared queues with written-feedback acknowledgements, append-only log, stale-queue gate and report-only /agent webhook receiver; added the staggered per-block all-chain heartbeat gate, parallel probe loop, --watch-blocks mode, sweep log and multihop candidate discovery with research doc; wired config, tests, gates, vocabulary, criticality, stats and docs."
         }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
-        "at": "2026-12-27T04:15:33Z",
-        "expires": "2026-12-27T08:15:33Z"
-      }
+      ]
     },
     {
       "id": "m376-always-on-24-7-enforcement-agents-findings-",
@@ -5493,14 +5486,7 @@
           "at": "2026-12-27T05:41:19Z",
           "note": "freebuff: Enforced always-on 24/7 operation in AGENTS/docs and code: continuous runner lock and state recovery, host-private ALERT_NTFY channel and token support (R-SEC-5), stricter active-listening gate, red proofs 374-375, and fixes for preexisting contract pin, artifact size, proof count, controls and strict-count drift."
         }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
-        "at": "2026-12-27T05:41:19Z",
-        "expires": "2026-12-27T09:41:19Z"
-      }
+      ]
     },
     {
       "id": "m377-end-to-end-money-blueprint-provider-and-edg",
@@ -5523,13 +5509,29 @@
           "at": "2026-12-27T07:45:46Z",
           "note": "freebuff: Fixed check:complete for the old baseline handoff log: parseHandoff now reads the item id and validateHandoff skips old next text when OPEN-WORK marks that item done with a none-like next; added assertions, updated strictness reviewedDegradations to 130, docs/CHANGELOG, STRICT-STANDARD and AGENTS wording, and regenerated vocabulary canon."
         }
+      ]
+    },
+    {
+      "id": "task-m376-contract-failure-hardening-and-lowest-",
+      "title": "Task m376 contract failure hardening and lowest gas per path",
+      "state": "open",
+      "opened": "2026-12-27T07:48:04Z",
+      "next": "Read the live-source contract paths, apply the failure guards and measure gas.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-27T07:48:11Z",
+          "note": "freebuff: Claimed Task m376 contract failure hardening and lowest gas per path; released older m375, m376 and m377 claims."
+        }
       ],
+      "estimateMin": 240,
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/cd9fd79c715c9f699b43b82a",
-        "at": "2026-12-27T07:45:46Z",
-        "expires": "2026-12-27T11:45:46Z"
+        "at": "2026-12-27T07:48:11Z",
+        "expires": "2026-12-27T11:48:11Z"
       }
     }
   ]
