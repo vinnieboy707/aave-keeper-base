@@ -98,6 +98,7 @@ const SKIPPED: Readonly<Record<string, string>> = {
   'arb-spray.ts': 'spray runner CLI: needs network RPC reads and, for a live send, the operator key and a ready contract; policy rules are covered by tests/arb-spray.test.ts and the local fork proof is scripts/arb-spray-fork.ts',
   'arb-spray-fork.ts': 'local anvil fork proof: needs an upstream MAINNET_FORK_RPC_URL and a local anvil binary; the real CLI is run against the fork, never mainnet',
   'arb-heartbeat.ts': 'needs network RPC, Jupiter and Solana RPC reads across every venue and chain; its pure rules are covered by tests/arb-heartbeat.test.ts',
+  'dashboard.sh': 'interactive terminal dashboard for PHONE (Termux) and LAPTOP (Ubuntu); every menu action and helper is covered by tests/terminal-dashboard.test.ts with fake PATH tools and its own temporary repo and home',
   'opportunity-radar.ts': 'needs paced network host probes and writes data/radar and state/radar history; its pure alert rules and coverage guards are tests/opportunity-radar.test.ts',
   'api-routes.ts': 'prints recorded FAILED rows for the ten dead APIs and probes live APIs when the three working keys are set; the offline guard is scripts/api-routes-check.ts',
   'ai-status.ts': 'read-only env status CLI that loads env layers, reads config/ai-resources.json and prints SET or MISSING with no value; its logic is covered by tests/agents-md-numbers.test.ts',

@@ -4414,6 +4414,27 @@
       "proof": "Red-then-green proofs exit 1 then exit 0 for V3 minOut, V4 minOut and immutable-owner profit, HealthReadFailed revert table, write-path health guard, keeper-send-ledger protocol-fee fake, price-hook direct policy and api-map sync; live reads 2026-12-27 05:07 PST: operator balance 0.00688166998509984 ETH on publicnode and tenderly, gas price 57,501,878 wei, estimate 10,503,750 gas, expected cost 0.00056702637312 ETH = $0.9016 (cap $0.9945 < $1.00); deploy NOT sent, no new address or tx hash"
     },
     {
+      "id": "build-the-universal-terminal-dashboard-for-phone",
+      "title": "Build the universal terminal dashboard for PHONE (Termux) and LAPTOP (Ubuntu)",
+      "state": "done",
+      "opened": "2026-12-27T21:27:33Z",
+      "next": "Chenzo must run the two one-line installers on the real phone and laptop and sign in to Tailscale on both; live devices are outside reach here. Chenzo's decision on any differing DASH_REMOTE_* name, the Termux SSH password and keeping sshd on port 8022 is needed on the machines.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-27T21:32:49Z",
+          "note": "freebuff: Built the universal terminal dashboard scripts/dashboard.sh (npm run dash) with the same screen and plain-word menu on PHONE (Termux) and LAPTOP (Ubuntu), file browser with confirmed writes, guarded shared folder with secret refusal, Tailscale SSH remote helpers, two machine-labelled one-line installers, offline-safe shell startup, 26 tests in tests/terminal-dashboard.test.ts with 26 red-then-green proofs, and synced docs/canons/registers."
+        },
+        {
+          "at": "2026-12-27T21:34:16Z",
+          "note": "freebuff: Built the universal terminal dashboard scripts/dashboard.sh (npm run dash) with the same screen and plain-word menu on PHONE (Termux) and LAPTOP (Ubuntu), file browser with confirmed writes, guarded shared folder with secret refusal, Tailscale SSH remote helpers, two machine-labelled one-line installers, offline-safe shell startup, 26 tests in tests/terminal-dashboard.test.ts with 26 red-then-green proofs, and synced docs/canons/registers."
+        }
+      ],
+      "closed": "2026-12-27T21:34:16Z",
+      "proof": "Dashboard complete in cloud tests; only Chenzo-only install/sign-in steps remain: run the two one-line installers on the real phone and laptop, sign in to Tailscale, accept the Android VPN prompt, set the Termux SSH password and keep sshd on port 8022, and set DASH_REMOTE_* only if names differ."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

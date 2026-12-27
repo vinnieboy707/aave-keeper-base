@@ -463,3 +463,17 @@ Never ask Chenzo for a Basescan API key. One `ETHERSCAN_API_KEY` covers Base
 2026-12-21 PT). The free tier is 3 calls/second and up to 100,000 calls/day;
 requests are blocked at the daily limit until it resets. The old
 `BASESCAN_API_KEY` and `ARBISCAN_API_KEY` names are no longer read by this repo.
+
+## Universal terminal dashboard settings
+
+The dashboard (`scripts/dashboard.sh`) reads these optional settings from the
+process environment; none is a secret and none is required. They are listed here
+for the env canon, not read from `.env` by the dashboard itself. The shared
+folder must never hold keys or secrets.
+
+- `DASH_REPO_ROOT`, `DASH_HOME`, `DASH_SHARED_DIR`, `DASH_WORKSPACES_ROOT`
+- `DASH_KEEPER_SITE_URL`, `DASH_CHRONOS_URL`, `DASH_PM2_NAME`
+- `DASH_REMOTE_USER`, `DASH_REMOTE_HOST`, `DASH_REMOTE_PORT`, `DASH_REMOTE_SHARED_DIR`
+- `DASH_BASHRC`, `DASH_STARTUP_SCREEN`
+
+Setup and defaults are in [DASHBOARD.md](DASHBOARD.md).

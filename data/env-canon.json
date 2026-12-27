@@ -208,7 +208,32 @@
       "kind": "setting"
     },
     {
+      "name": "DASH_BASHRC",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DASH_CHRONOS_URL",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DASH_HOME",
+      "required": false,
+      "kind": "setting"
+    },
+    {
       "name": "DASH_HOST",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DASH_KEEPER_SITE_URL",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DASH_PM2_NAME",
       "required": false,
       "kind": "setting"
     },
@@ -223,7 +248,47 @@
       "kind": "setting"
     },
     {
+      "name": "DASH_REMOTE_HOST",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DASH_REMOTE_PORT",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DASH_REMOTE_SHARED_DIR",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DASH_REMOTE_USER",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DASH_REPO_ROOT",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DASH_SHARED_DIR",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DASH_STARTUP_SCREEN",
+      "required": false,
+      "kind": "setting"
+    },
+    {
       "name": "DASH_TOKEN",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "DASH_WORKSPACES_ROOT",
       "required": false,
       "kind": "setting"
     },

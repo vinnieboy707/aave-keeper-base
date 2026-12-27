@@ -143,6 +143,7 @@
     "headstart": "tsx scripts/headstart.ts",
     "headstart:go": "node scripts/headstart-go.mjs",
     "status": "tsx scripts/status.ts",
+    "dash": "bash scripts/dashboard.sh",
     "serve": "tsx scripts/serve.ts",
     "start": "node dist/index.js",
     "keys:check": "tsx scripts/keys-check.ts",
