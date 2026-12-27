@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-27 - check:complete honors a closed OPEN-WORK follow-up (spec version 39)
+
+spec-version: 39
+spec-sha256: bb68c8893eadef34dbb9961c3e90eee0900112a1418807e446578f5d2a94a446
+
+- **What changed.** `scripts/complete-check.ts` now reads the handoff entry's item id and skips its old `next` text when that item is marked done in `OPEN-WORK.json` with a none-like next. This closes the old baseline failure at `handoff/log/20261227T005424136Z-freebuff-freebuff-cloud-66ee75.md`: its optional read-only script follow-up is shut in the `merge-per-item-reads-into-shared-same-host-same-` OPEN-WORK row. A gated or open OPEN-WORK next does not suppress the check. Added assertions in `tests/complete-check.test.ts`; updated `docs/STRICT-STANDARD.md` and `AGENTS.md`.
+- **Checks and limits.** `npm run check:complete` exits 0; focused tests and the listed gates are recorded in the handoff note. No money moved, no key was read and no transaction was sent.
+
 ## 2026-12-27 - Backlog and link lessons applied to code and contracts (m375, spec version 39)
 
 spec-version: 39

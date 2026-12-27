@@ -204,18 +204,39 @@ function validateOpenWork(text: string, matcher: (text: string) => Gate | null):
   return { problems, checked };
 }
 
-export function parseHandoff(text: string): { at: string; done: string; next: string } | undefined {
-  const header = /^## (\S+) · agent: \S+ · device: \S+ · item: \S* · branch: \S+\s*$/m.exec(text);
+export function parseHandoff(text: string): { at: string; done: string; next: string; item: string } | undefined {
+  const header = /^## (\S+) · agent: \S+ · device: \S+ · item: (\S*) · branch: \S+\s*$/m.exec(text);
   if (header === null) return undefined;
   const done = /^- done: (.+)$/m.exec(text);
   if (done === null) return undefined;
   const next = /^- next: (.+)$/m.exec(text);
-  return { at: header[1] ?? '', done: done[1] ?? '', next: next?.[1] ?? '' };
+  return { at: header[1] ?? '', done: done[1] ?? '', next: next?.[1] ?? '', item: header[2] ?? '' };
+}
+
+/** Done OPEN-WORK item ids whose current next field closes the item. */
+function closedOpenWorkItems(text: string | undefined): Set<string> {
+  const closed = new Set<string>();
+  if (text === undefined) return closed;
+  try {
+    const parsed = JSON.parse(text) as { items?: unknown };
+    if (!Array.isArray(parsed.items)) return closed;
+    for (const raw of parsed.items) {
+      if (raw === null || typeof raw !== 'object') continue;
+      const item = raw as OpenWorkItem;
+      if (item.state !== 'done' || typeof item.id !== 'string' || typeof item.next !== 'string') continue;
+      if (noneLike(item.next)) closed.add(item.id);
+    }
+  } catch (error) {
+    // strict: OPEN-WORK parse failure is reported by validateOpenWork; no item is treated as closed here
+    void error;
+  }
+  return closed;
 }
 
 function validateHandoff(
   entries: readonly { file: string; text: string }[],
   matcher: (text: string) => Gate | null,
+  closedItems: ReadonlySet<string> = new Set<string>(),
 ): { problems: string[]; checked: number; legacy: number } {
   const problems: string[] = [];
   let checked = 0;
@@ -233,6 +254,8 @@ function validateHandoff(
       continue;
     }
     checked += 1;
+    // A later OPEN-WORK close supersedes the old follow-up text left in an immutable handoff entry.
+    if (parsed.item !== '' && closedItems.has(parsed.item)) continue;
     problems.push(...remainingProblems(`handoff/log/${entry.file} (done, next)`, parsed.next, matcher));
   }
   return { problems, checked, legacy };
@@ -394,7 +417,7 @@ export function validateCompleteness(
     doneRowsChecked = result.checked;
   }
 
-  const handoff = validateHandoff(input.handoffEntries, matcher);
+  const handoff = validateHandoff(input.handoffEntries, matcher, closedOpenWorkItems(input.openWorkText));
   problems.push(...handoff.problems);
 
   let changelogSectionsChecked = 0;

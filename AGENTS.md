@@ -705,7 +705,7 @@ by tests. The full table, rejected items and the 19-link read log are in
   Actions still fails with zero steps on the account billing lock; `forge` is
   still missing so the Foundry fork dry run is unexecuted. The old public topic
   still sits in byte-checked shared copies, cloud-brain and DB function; Chenzo
-  must rotate it and set the new host topic. Full verify is fixed except the old
-  `check:complete` handoff-log baseline. Red proofs 374 and 375 record the gate
-  and baked-topic proofs.
+  must rotate it and set the new host topic. Full verify is fixed; the old
+  `check:complete` handoff-log follow-up is superseded by its closed OPEN-WORK
+  item. Red proofs 374 and 375 record the gate and baked-topic proofs.
 

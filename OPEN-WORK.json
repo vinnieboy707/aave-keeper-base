@@ -5507,7 +5507,7 @@
       "title": "m377: end-to-end money blueprint, provider and edge-function expansion, consolidation",
       "state": "open",
       "opened": "2026-12-27T07:19:27Z",
-      "next": "Fix the live send-path gaps next: apply the ten fire guardrails to keeper/execute, correct bundleArmed ordering, refuse overBudget preflight, verify bytecode hash and direct-mode policy at signing, then run focused tests.",
+      "next": "Continue m377 Stage 0 send-path fixes: live keeper fire guardrails, bundleArmed ordering, overBudget refusal, bytecode hash and direct-mode signing guard.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -5518,14 +5518,18 @@
         {
           "at": "2026-12-27T07:30:42Z",
           "note": "freebuff: Added six m377 audit reports: end-to-end blueprint, provider map, edge-function map, dedup map, 26-row pre-gas audit and re-peel of all 19 posted links; linked them in INDEX, criticality, layout and vocabulary canon."
+        },
+        {
+          "at": "2026-12-27T07:45:46Z",
+          "note": "freebuff: Fixed check:complete for the old baseline handoff log: parseHandoff now reads the item id and validateHandoff skips old next text when OPEN-WORK marks that item done with a none-like next; added assertions, updated strictness reviewedDegradations to 130, docs/CHANGELOG, STRICT-STANDARD and AGENTS wording, and regenerated vocabulary canon."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/cd9fd79c715c9f699b43b82a",
-        "at": "2026-12-27T07:30:42Z",
-        "expires": "2026-12-27T11:30:42Z"
+        "at": "2026-12-27T07:45:46Z",
+        "expires": "2026-12-27T11:45:46Z"
       }
     }
   ]

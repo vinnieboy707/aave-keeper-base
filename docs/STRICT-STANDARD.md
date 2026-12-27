@@ -60,8 +60,10 @@ first. `npm run check:complete` (`scripts/complete-check.ts`) enforces this on
 `chenzo-money`, `chenzo-signature`, `chenzo-decision` or `live-fact`, or it must
 be done first. The check runs a canary on its own gate matcher every time; a
 matcher that accepts doable work or misses a gate fails with `complete-check
-weakened`. The rule text lives in the root [AGENTS.md](../AGENTS.md) and the
-handoff kit block.
+weakened`. A handoff done entry whose item is marked done in `OPEN-WORK.json`
+with a none-like next is treated as superseded history, so its old follow-up
+text does not fail the check. The rule text lives in the root
+[AGENTS.md](../AGENTS.md) and the handoff kit block.
 
 ## One command
 

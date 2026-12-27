@@ -131,6 +131,20 @@ describe('m353 completion claims with an open doable item fail', () => {
     const gated = validateCompleteness({ ...CLEAN, handoffEntries: [{ file: 'new.md', text: entry('2026-12-25T14:00:00Z', 'Chenzo signs the owner call') }] });
     assert.deepEqual(gated.problems, []);
 
+    const closed = JSON.stringify({ version: 1, items: [{ id: 'm-fake', state: 'done', next: 'None; the optional follow-up is closed without action' }] });
+    const superseded = validateCompleteness({
+      ...CLEAN,
+      openWorkText: closed,
+      handoffEntries: [{ file: 'new.md', text: entry('2026-12-25T14:00:00Z', 'Optional follow-up: Fix the docs and add a test') }],
+    });
+    assert.deepEqual(superseded.problems, [], 'a later none-like OPEN-WORK close supersedes old handoff next text');
+    const stillOpen = validateCompleteness({
+      ...CLEAN,
+      openWorkText: JSON.stringify({ version: 1, items: [{ id: 'm-fake', state: 'done', next: 'Chenzo signs the owner call' }] }),
+      handoffEntries: [{ file: 'new.md', text: entry('2026-12-25T14:00:00Z', 'Fix the docs and add a test') }],
+    });
+    assert.equal(stillOpen.problems.length, 1, 'a gated OPEN-WORK next does not supersede doable handoff text');
+
     const legacy = validateCompleteness({ ...CLEAN, handoffEntries: [{ file: 'old.md', text: entry('2026-12-19T16:00:00Z', 'Fix the docs') }] });
     assert.deepEqual(legacy.problems, []);
     assert.equal(legacy.handoffLegacy, 1);
