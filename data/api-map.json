@@ -4539,8 +4539,8 @@
     },
     {
       "path": "src/alerts.ts",
-      "sha256": "50099450e7d7a018b8f39d8c7063ea033d7f7ecd77a7975c71ec4ab95ec64014",
-      "lines": 447,
+      "sha256": "6efe92d81f109a577a6655704e843c9e3ca6fb07ddf356f1e049eb72fdb3193a",
+      "lines": 464,
       "imports": [
         {
           "local": "redactSecrets",
@@ -4552,7 +4552,7 @@
         {
           "module": "src/alerts.ts",
           "name": "alertChannelCount",
-          "line": 90,
+          "line": 92,
           "params": [
             {
               "name": "cfg",
@@ -4580,7 +4580,7 @@
         {
           "module": "src/alerts.ts",
           "name": "alertConfigFromEnv",
-          "line": 98,
+          "line": 100,
           "params": [
             {
               "name": "env",
@@ -4591,6 +4591,7 @@
           ],
           "returns": "AlertConfig",
           "returnKeys": [
+            "ntfyToken",
             "ntfyTopic",
             "ntfyUrl",
             "telegramChatId",
@@ -4607,6 +4608,7 @@
             "chain": []
           },
           "refusals": [
+            "ALERT_NTFY_TOKEN is set without ALERT_NTFY_URL and ALERT_NTFY_TOPIC; refusing to run with a half-configured alert channe",
             "ALERT_NTFY_URL and ALERT_NTFY_TOPIC must be set together; refusing to run with a half-configured alert channel",
             "TELEGRAM_BOT_TOKEN is set without TELEGRAM_CHAT_ID; refusing to run with a half-configured alert channel"
           ],
@@ -4625,7 +4627,7 @@
         {
           "module": "src/alerts.ts",
           "name": "redactUrl",
-          "line": 126,
+          "line": 140,
           "params": [
             {
               "name": "raw",
@@ -4651,7 +4653,7 @@
         {
           "module": "src/alerts.ts",
           "name": "isDiscordWebhook",
-          "line": 133,
+          "line": 147,
           "params": [
             {
               "name": "raw",
@@ -4679,7 +4681,7 @@
         {
           "module": "src/alerts.ts",
           "name": "sanitizeMeta",
-          "line": 148,
+          "line": 162,
           "params": [
             {
               "name": "meta",
@@ -4711,7 +4713,7 @@
         {
           "module": "src/alerts.ts",
           "name": "buildAlertText",
-          "line": 170,
+          "line": 184,
           "params": [
             {
               "name": "event",
@@ -4740,7 +4742,7 @@
         {
           "module": "src/alerts.ts",
           "name": "rankOpenAlerts",
-          "line": 197,
+          "line": 211,
           "params": [
             {
               "name": "alerts",
@@ -4767,7 +4769,7 @@
         {
           "module": "src/alerts.ts",
           "name": "sendDueAlerts",
-          "line": 311,
+          "line": 325,
           "params": [
             {
               "name": "cfg",
@@ -4804,7 +4806,7 @@
         {
           "module": "src/alerts.ts",
           "name": "sendAlert",
-          "line": 321,
+          "line": 335,
           "params": [
             {
               "name": "cfg",
@@ -4853,7 +4855,7 @@
         {
           "module": "src/alerts.ts",
           "name": "validateAlerts",
-          "line": 385,
+          "line": 402,
           "params": [
             {
               "name": "cfg",
@@ -4869,6 +4871,7 @@
             "fetch",
             "isDiscordWebhook",
             "json",
+            "maskTopic",
             "publishNtfy",
             "push",
             "redactSecrets",
@@ -30507,8 +30510,8 @@
     },
     {
       "path": "src/phone-command.ts",
-      "sha256": "9b1defc09359ddbfe26f17c798e644ab0e1558677159f65d1e87f429b07126e3",
-      "lines": 480,
+      "sha256": "9f38334a93b3a53c097811f8dfee2c4a6d269fab3874d1374c207bd078d0dc2c",
+      "lines": 484,
       "imports": [
         {
           "local": "chmodSync",
@@ -30576,18 +30579,13 @@
           "from": "viem/accounts"
         },
         {
-          "local": "FINISH_ALERT_NTFY_TOPIC",
-          "imported": "FINISH_ALERT_NTFY_TOPIC",
-          "from": "./finish-plan.mjs"
-        },
-        {
-          "local": "FINISH_ALERT_NTFY_URL",
-          "imported": "FINISH_ALERT_NTFY_URL",
-          "from": "./finish-plan.mjs"
-        },
-        {
           "local": "MIN_SIGNER_ETH_DEFAULT",
           "imported": "MIN_SIGNER_ETH_DEFAULT",
+          "from": "./finish-plan.mjs"
+        },
+        {
+          "local": "mainnetAlertEnv",
+          "imported": "mainnetAlertEnv",
           "from": "./finish-plan.mjs"
         },
         {
@@ -30605,7 +30603,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "ownerStepDryRun",
-          "line": 64,
+          "line": 62,
           "params": [
             {
               "name": "input",
@@ -30633,7 +30631,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "parseKeeperCommand",
-          "line": 75,
+          "line": 73,
           "params": [
             {
               "name": "argv",
@@ -30675,7 +30673,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "ownerConfigDir",
-          "line": 129,
+          "line": 127,
           "params": [
             {
               "name": "options",
@@ -30703,7 +30701,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "ownerKeystorePath",
-          "line": 137,
+          "line": 135,
           "params": [
             {
               "name": "options",
@@ -30733,7 +30731,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "keeperStartEnv",
-          "line": 142,
+          "line": 145,
           "params": [
             {
               "name": "base",
@@ -30751,7 +30749,9 @@
             "DRY_RUN"
           ],
           "complete": false,
-          "calls": [],
+          "calls": [
+            "mainnetAlertEnv"
+          ],
           "writes": {
             "files": [],
             "tables": [],
@@ -30766,7 +30766,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "signerFloorWei",
-          "line": 151,
+          "line": 155,
           "params": [
             {
               "name": "raw",
@@ -30797,7 +30797,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "parseLockPid",
-          "line": 160,
+          "line": 164,
           "params": [
             {
               "name": "text",
@@ -30827,7 +30827,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "isKeeperCommandLine",
-          "line": 166,
+          "line": 170,
           "params": [
             {
               "name": "cmdline",
@@ -30854,7 +30854,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "saveOwnerKeystore",
-          "line": 190,
+          "line": 194,
           "params": [
             {
               "name": "input",
@@ -30907,7 +30907,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "ownerCredentialPlan",
-          "line": 248,
+          "line": 252,
           "params": [
             {
               "name": "input",
@@ -30943,7 +30943,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "parseReadiness",
-          "line": 306,
+          "line": 310,
           "params": [
             {
               "name": "output",
@@ -30989,7 +30989,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "readinessRefusal",
-          "line": 369,
+          "line": 373,
           "params": [
             {
               "name": "readiness",
@@ -31019,7 +31019,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "runStartWithReadiness",
-          "line": 409,
+          "line": 413,
           "params": [
             {
               "name": "input",
@@ -31053,7 +31053,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "liveRefusal",
-          "line": 421,
+          "line": 425,
           "params": [
             {
               "name": "input",
@@ -31081,7 +31081,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "formatOperatorStatus",
-          "line": 445,
+          "line": 449,
           "params": [
             {
               "name": "input",
@@ -31110,7 +31110,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "lastLines",
-          "line": 474,
+          "line": 478,
           "params": [
             {
               "name": "text",
@@ -39790,6 +39790,7 @@
             "runner health: walletBalanceUsd must not be negative"
           ],
           "callers": [
+            "scripts/continuous-runner.ts",
             "src/continuous-runner.ts"
           ]
         }
@@ -51496,8 +51497,8 @@
     },
     {
       "path": "scripts/continuous-runner.ts",
-      "sha256": "799201643c63adc3a31d67c61236744acbb9be06779739c343bd310e7c110a61",
-      "lines": 173,
+      "sha256": "43cdc3b4d38ad46111b5b971575fc64434a204f8c9e44f76f0478812e2c15bd3",
+      "lines": 282,
       "imports": [
         {
           "local": "existsSync",
@@ -51512,6 +51513,11 @@
         {
           "local": "readFileSync",
           "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "unlinkSync",
+          "imported": "unlinkSync",
           "from": "node:fs"
         },
         {
@@ -51535,8 +51541,18 @@
           "from": "../src/continuous-runner.js"
         },
         {
+          "local": "ContinuousRunnerState",
+          "imported": "ContinuousRunnerState",
+          "from": "../src/continuous-runner.js"
+        },
+        {
           "local": "DeadReport",
           "imported": "DeadReport",
+          "from": "../src/continuous-runner.js"
+        },
+        {
+          "local": "RunnerInitialState",
+          "imported": "RunnerInitialState",
           "from": "../src/continuous-runner.js"
         },
         {
@@ -51545,13 +51561,13 @@
           "from": "../src/continuous-runner.js"
         },
         {
-          "local": "DoubleTapDryRun",
-          "imported": "DoubleTapDryRun",
-          "from": "../src/executor-double-tap.js"
+          "local": "evaluateRunnerHealth",
+          "imported": "evaluateRunnerHealth",
+          "from": "../src/runner-health.js"
         },
         {
-          "local": "DoubleTapReceipt",
-          "imported": "DoubleTapReceipt",
+          "local": "DoubleTapDryRun",
+          "imported": "DoubleTapDryRun",
           "from": "../src/executor-double-tap.js"
         },
         {
@@ -51588,11 +51604,6 @@
           "local": "webhookConfigFromEnv",
           "imported": "webhookConfigFromEnv",
           "from": "../src/webhook.js"
-        },
-        {
-          "local": "ContinuousRunnerState",
-          "imported": "ContinuousRunnerState",
-          "from": "../src/continuous-runner.js"
         }
       ],
       "functions": []
@@ -52943,7 +52954,7 @@
     },
     {
       "path": "scripts/executor-double-tap.ts",
-      "sha256": "5a8a13c6f93824ad8f4c3db3eb77b8ec4aa86132070e6ec99f47967ff27589d6",
+      "sha256": "ad965c119a83455d47fbf476f1cf6594e47d17396fe6c75eb89105f9b4ce8ad9",
       "lines": 128,
       "imports": [
         {

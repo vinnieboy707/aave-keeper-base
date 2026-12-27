@@ -140,9 +140,15 @@ test('check 7 alert configuration: zero channels and a config error both fail', 
   assert.match(broken.detail, /TELEGRAM_CHAT_ID/);
 });
 
-test('check 7 alert configuration passes on the baked mainnet preflight env used by gate:100 and status:mainnet', () => {
+test('check 7 alert configuration passes on the host mainnet preflight env used by gate:100 and status:mainnet', () => {
   const url = 'https://ethereum-rpc.publicnode.com';
-  const env = mainnetPreflightEnv({ CHAIN_ID: '8453', OWNER_ADDRESS: OTHER }, url);
+  const host = {
+    CHAIN_ID: '8453',
+    OWNER_ADDRESS: OTHER,
+    ALERT_NTFY_URL: 'https://example.invalid',
+    ALERT_NTFY_TOPIC: 'a-private-host-topic',
+  };
+  const env = mainnetPreflightEnv(host, url);
   assert.equal(env.CHAIN_ID, '1');
   assert.equal(env.RPC_URL, url);
   assert.equal(env.DRY_RUN, 'true');
@@ -150,19 +156,16 @@ test('check 7 alert configuration passes on the baked mainnet preflight env used
   assert.equal(env.OPERATOR_ADDRESS, OPERATOR);
   const row = alertConfigurationRow({ channels: alertChannelCount(alertConfigFromEnv(env)) });
   assert.equal(row.name, 'alert configuration');
-  assert.equal(row.ok, true, 'the baked mainnet preflight env must pass the alert configuration row');
+  assert.equal(row.ok, true, 'a host with its own alert channel must pass the alert configuration row');
   assert.equal(row.detail, '1 channel(s)');
-  const override = mainnetPreflightEnv(
-    { ALERT_NTFY_URL: 'https://example.invalid', ALERT_NTFY_TOPIC: 'a-different-topic' },
-    url,
-  );
-  const alert = alertConfigFromEnv(override);
-  assert.equal(alert.ntfyUrl, 'https://ntfy.sh');
-  assert.equal(alert.ntfyTopic, 'chenzo-keeper-7f3a91bd', 'the baked alert channel wins over the caller copy');
+  const alert = alertConfigFromEnv(env);
+  assert.equal(alert.ntfyUrl, 'https://example.invalid');
+  assert.equal(alert.ntfyTopic, 'a-private-host-topic', 'the host alert channel is passed through unchanged');
+  assert.throws(() => mainnetPreflightEnv({ ALERT_NTFY_URL: 'https://example.invalid' }, url), /ALERT_NTFY_TOPIC/);
   const gate = readFileSync('scripts/gate-100.mjs', 'utf8');
   const status = readFileSync('scripts/mainnet-status.mjs', 'utf8');
-  assert.match(gate, /mainnetPreflightEnv\(process\.env, rpcUrl\)/, 'gate:100 must run preflight with the baked mainnet env');
-  assert.match(status, /mainnetPreflightEnv\(process\.env, rpcUrl\)/, 'status:mainnet must run preflight with the baked mainnet env');
+  assert.match(gate, /mainnetPreflightEnv\(process\.env, rpcUrl\)/, 'gate:100 must run preflight with the mainnet env');
+  assert.match(status, /mainnetPreflightEnv\(process\.env, rpcUrl\)/, 'status:mainnet must run preflight with the mainnet env');
 });
 
 test('check 8 sanctions list: an empty list fails when screening is on and screening off passes', () => {

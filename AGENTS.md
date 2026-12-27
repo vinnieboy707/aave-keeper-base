@@ -393,7 +393,7 @@ These apps are connected in the agent account. A connected app is read-only unle
 | --- | --- | --- |
 | RPC endpoints | `src/chains.ts`, `src/rpc-pool.ts`, `docs/KEYS.md` | `tests/rpc-endpoints.test.ts`, `npm run rpc:check`; dRPC paid key is rejected, never build a check on it |
 | Cloudflare relay, Cloud Brain, Workers AI, KV and R2 | `docs/CLOUDFLARE.md`, `cloud-brain/`, `deploy/relay/` | `npm run test:relay`, `npm run brain:verify`; deploy only on Chenzo's word |
-| ntfy alerts | `docs/WEBHOOKS.md`, `src/webhook.ts`, topic `chenzo-keeper-7f3a91bd` | `npm run check:webhook-routing`; one message per event, no key in the body |
+| ntfy alerts | `docs/WEBHOOKS.md`, `src/webhook.ts`, host-private `ALERT_NTFY_TOPIC` | `npm run check:webhook-routing`; one message per event, no key in the body |
 | Oneinch read-only client | `src/oneinch.ts`, `docs/research/1inch-business-docs-2026-12-21.md`, `ONEINCH_API` | `tests/oneinch.test.ts`; paced at 1 request per second; the API layer marks the 1inch key dead; no allowance change without a measured edge |
 | Jupiter and Solana RPC | `src/solana.ts`, `docs/solana/README.md` | `tests/solana.test.ts`; keyless quote is not a fill; stale quotes refused |
 | Chainlink feeds | `src/mainnet-oracle.mjs`, `src/money-capabilities.ts` | `tests/mainnet-oracle.test.ts`; a failed read is FAILED, never zero; non-collateral UNKNOWN is info |
@@ -500,4 +500,51 @@ the health watch. Each part needs a proven heartbeat with a max age of 30000 ms.
 A stale or missing heartbeat fails loudly with the part name and the last seen
 PT time. Auto-restart supervisors, retries with backoff (5 retries, 250 ms) and
 the check itself must stay in place; removing one fails the gate.
+
+## Always-on 24/7 (m376)
+
+The keeper must stay up without a terminal, recover after a restart, and stop
+safely when it cannot pay for one more attempt. `npm run check:active-listening`
+enforces every rule in this section, together with the listener gate above.
+
+- **One runner per host and key.** `scripts/continuous-runner.ts` takes
+  `state/runner/runner.lock` and refuses to start while the holder pid is alive.
+  The lock is released on exit. A second process is a second nonce stream and a
+  second budget, so it is refused.
+- **Restart resumes the real state.** `state/runner/state.json` keeps the window
+  net, counters, backoffs, pair cooldowns, profit bar, size, host and swap pause.
+  A restart re-reads the wallet and gas file; a dead runner becomes alive again
+  only after a real top-up covers one more attempt. A malformed state file stops
+  the runner loudly and is never replaced with zero losses.
+- **Default is dry run.** `DRY_RUN` must be exactly `false` and a live sender must
+  exist. The current runner has no live sender, so a live request stops at
+  `no_sender` and signs nothing. Two fresh quotes must share one block, both fresh
+  nets must clear every fee term at or above the profit bar, and the exact dry run
+  must pass before any submit. A receipt must prove same-transaction repayment and
+  owner credit.
+- **Every negative result has a written response.** The revert taxonomy backs off
+  the route, cools the pair, raises the profit bar, halves size, switches host or
+  pauses swaps. An UNKNOWN flash-lender fee is always refused and never treated as
+  zero. See [docs/REVERT-TAXONOMY.md](docs/REVERT-TAXONOMY.md) and the 18-lender
+  charts in [docs/FLASH-LENDER-CHARTS.md](docs/FLASH-LENDER-CHARTS.md).
+- **Dead stops and reports once.** Dead means the wallet cannot pay gas for one
+  more attempt. The runner reports to Chenzo once and exits 3. A restart with the
+  same dead wallet keeps the last report and does not spam. A top-up refreshes the
+  health from live wallet numbers.
+- **Host supervision stays installed.** systemd `keeper.service` uses
+  `Restart=always`, `RestartSec=10` and no start-rate limit. Termux autostart
+  installs boot start and the supervisor under PM2; the supervisor restarts a
+  down keeper and stops with a loud death-loop report and alert after the restart
+  limit. Removing any of these fails `check:active-listening`.
+- **CI and fork findings (2026-12-27).** GitHub Actions cannot start a job while
+  the account billing lock is open; the run fails in seconds with zero steps. The
+  local `npm run verify` gate is the evidence until the owner clears the lock or a
+  self-hosted runner is live ([docs/CI.md](docs/CI.md)). `forge` is not installed in
+  the cloud workspace, so the Foundry fork dry run is still unexecuted; it needs
+  `forge` and `FORK_RPC_URL`, and no owner funds. The fixed DssFlash `initiator ==
+  address(this)` rule is pinned in the contract tests.
+- **Secrets never live in documents or files.** Keys stay in host environment
+  files, secret stores or project secrets. An alert topic is also private: each
+  host sets `ALERT_NTFY_URL` and `ALERT_NTFY_TOPIC`, with optional
+  `ALERT_NTFY_TOKEN`; nothing in the repository bakes a topic or token.
 

@@ -104,25 +104,25 @@
     "checks": [
       {
         "symbol": "UniversalLiquidatorBase._settleRoutePlan",
-        "line": 1320,
+        "line": 1319,
         "condition": "available < owed",
         "error": "NotProfitable(uint256 available, uint256 required)"
       },
       {
         "symbol": "UniversalLiquidatorBase._settleRoutePlan",
-        "line": 1310,
+        "line": 1309,
         "condition": "returned < q.minOut",
         "error": "NotProfitable(uint256 returned, uint256 required)"
       },
       {
         "symbol": "UniversalLiquidatorBase._settleRoutePlan",
-        "line": 1316,
+        "line": 1315,
         "condition": "returned < required",
         "error": "NotProfitable(uint256 returned, uint256 required)"
       },
       {
         "symbol": "UniversalLiquidatorBase._settleLiquidationPlan",
-        "line": 1359,
+        "line": 1358,
         "condition": "available < owed",
         "error": "RepayShortfall(uint256 available, uint256 required)"
       }

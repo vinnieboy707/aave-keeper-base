@@ -265,7 +265,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/rate-budget.test.ts` | test | Ten m368 rate budget rule guards: host table sources and no guessed limit, one planned schedule and radar cost, over budget refused, headroom refused, fallback before limit, limit error backoff and rate cut, failed host skipped, missing-limit refusal, real fetch 429 fallback and unlisted host refusal without printing the URL. | — | Each rule was proven red exit 1 then green exit 0 on 2026-12-26 20:48 UTC. |
 | `tests/self-maintain.test.ts` | test | Twelve self-maintain guards including five fault drills (kill keeper, break RPC host, remove report, fill rate budget, paused contract in fork snapshot), plus heartbeats, resume, restart backoff, maintenance fixes, report and status page headings and margins. | — | Fork drill uses a fork-state snapshot because no Foundry toolchain is installed here. |
 
-### Tier 3 — Operator tooling and guards (569)
+### Tier 3 — Operator tooling and guards (570)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -569,13 +569,14 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/accuracy.test.ts` | test | Pins the R8 ladder, the FAILED reading, the caps, the two-source money check and the send-once guard. | — | — |
 | `tests/activation-state.test.ts` | test | Pins atomic persistence, refusal of a damaged file and notice capping. | — | — |
 | `tests/activation.test.ts` | test | Pins the activation graph, isolation of failures and the gauges. | — | — |
-| `tests/active-listening.test.ts` | tooling | Active-listening gate tests | — | — |
+| `tests/active-listening.test.ts` | tooling | Active-listening and always-on 24/7 gate tests | — | — |
 | `tests/agent-boards.test.ts` | test | Pins the tiered agent board rules: three linked boards and overseers, missing link and overseer red cases, skipped approval red cases, the Tier 1 -> Tier 2 -> Tier 3 workflow, main VP-only refusal closure, CLI writes, and the gate red then green. | — | — |
 | `tests/agent-fleet.test.ts` | test | Offline guards for the agent fleet: eight agents and jobs, six queues open to all, written feedback requirement, stale queue failure, action-field refusal, report-only webhook receiver behavior and real config wiring. | — | Uses synthetic messages and fake HTTP requests; no live relay or background worker is exercised. |
 | `tests/agent-learning.test.ts` | test | Tests for the learning log and strategy lab scaffold. | — | — |
 | `tests/agent-learning.test.ts` | test | Tests for the learning log and strategy lab scaffold. | — | — |
 | `tests/agents-md-numbers.test.ts` | test | Pins every hard number in root AGENTS.md to the code constant and the latest measured gas read: the gas plus one cent floor, chain ids, contract and role addresses, deploy block and byte size, RPC order, event, rule, refusal, round, roll and landing counts, and the measured gas floor arithmetic. | — | — |
 | `tests/ai-register.test.ts` | test | Pins one AI-register row per AI component in the inventory with implementation, source, tool and status. | — | — |
+| `tests/alert-topic-env.test.ts` | tooling | Host alert topic and token isolation tests (R-SEC-5) | — | — |
 | `tests/alerts.test.ts` | test | Alert redaction, channel detection and text shape. | — | — |
 | `tests/allow-paths.test.ts` | test | One test per refusal in the allowlist step: wrong chain, key not the owner, key disagreeing with OWNER_ADDRESS, balance below the gas estimate, a reserve with no code or decimals, a Base-only symbol dropped, a fee tier with no pool, a two-hop path with one dead hop, the read back one short, that the script uses no hardcoded chain, and a fake-RPC proof that a failed path check exits 1 with no key read and no send while an empty failure list exits 0. | — | Offline: reserves, pools and balances are values, so it proves the decisions and not the live reads. |
 | `tests/api-clients.test.ts` | test | Pins the API client registry and provider capability records. | — | — |

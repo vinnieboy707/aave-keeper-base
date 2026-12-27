@@ -136,7 +136,8 @@ SWEEP_MS=60000
 OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a
 OPERATOR_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f
 ALERT_NTFY_URL=https://ntfy.sh
-ALERT_NTFY_TOPIC=chenzo-keeper-7f3a91bd
+ALERT_NTFY_TOPIC=<your private topic>
+ALERT_NTFY_TOKEN=<optional access token for a protected topic>
 ```
 
 `keeper start` always sets `DRY_RUN=true`. `keeper live` is the only command that

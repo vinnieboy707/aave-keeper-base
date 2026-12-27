@@ -17,14 +17,17 @@
  *   npm run continuous:runner -- --once --quotes q.json --dry-run d.json --wallet w.json
  *   npm run continuous:runner -- --quotes q.json --dry-run d.json --wallet w.json --poll-ms 12000
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import {
   initialRunnerState,
   runContinuousRunner,
   type ContinuousCycleOutcome,
+  type ContinuousRunnerState,
   type DeadReport,
+  type RunnerInitialState,
   type RunnerQuote,
 } from '../src/continuous-runner.js';
+import { evaluateRunnerHealth } from '../src/runner-health.js';
 import type { DoubleTapDryRun } from '../src/executor-double-tap.js';
 import {
   emptyOpportunityQueue,
@@ -33,10 +36,113 @@ import {
   type OpportunityQueue,
 } from '../src/opportunity-queue.js';
 import { createKeeperWebhook, notifyKeeper, webhookConfigFromEnv } from '../src/webhook.js';
-import type { ContinuousRunnerState } from '../src/continuous-runner.js';
-
 const QUEUE_FILE = 'state/radar/opportunity-queue.json';
 const STATE_FILE = 'state/runner/state.json';
+const LOCK_FILE = 'state/runner/runner.lock';
+
+function finiteNumber(value: unknown, name: string): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new Error(`${STATE_FILE} field ${name} is not a finite number`);
+  }
+  return value;
+}
+
+function numberRecord(value: unknown, name: string): Record<string, number> {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error(`${STATE_FILE} field ${name} is not an object`);
+  }
+  const out: Record<string, number> = {};
+  for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+    out[key] = finiteNumber(entry, `${name}.${key}`);
+  }
+  return out;
+}
+
+function restoreRunnerState(seed: RunnerInitialState): ContinuousRunnerState {
+  const base = initialRunnerState(seed);
+  if (!existsSync(STATE_FILE)) return base;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readFileSync(STATE_FILE, 'utf8'));
+  } catch (error) {
+    throw new Error(`${STATE_FILE} is not valid JSON: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error(`${STATE_FILE} must hold a runner state object`);
+  }
+  const raw = parsed as Partial<ContinuousRunnerState>;
+  if (raw.health !== 'alive' && raw.health !== 'hurting' && raw.health !== 'dead') {
+    throw new Error(`${STATE_FILE} health must be alive, hurting or dead`);
+  }
+  if (raw.lastReport !== null && raw.lastReport !== undefined && typeof raw.lastReport !== 'object') {
+    throw new Error(`${STATE_FILE} lastReport must be an object or null`);
+  }
+  const windowNetUsd = finiteNumber(raw.windowNetUsd, 'windowNetUsd');
+  const hurtingLossShare = finiteNumber(raw.hurtingLossShare, 'hurtingLossShare');
+  // Re-read the real wallet numbers on every start. A stored dead state is
+  // cleared once a top-up makes the wallet able to pay for one more attempt,
+  // and a still-dead wallet keeps its last report so Chenzo is not spammed.
+  const health = evaluateRunnerHealth({
+    windowNetUsd,
+    walletBalanceUsd: seed.walletBalanceUsd,
+    gasPerAttemptUsd: seed.gasPerAttemptUsd,
+    hurtingLossShare,
+  });
+  return {
+    ...base,
+    health: health.state,
+    windowNetUsd,
+    walletBalanceUsd: seed.walletBalanceUsd,
+    gasPerAttemptUsd: seed.gasPerAttemptUsd,
+    hurtingLossShare,
+    startedAtMs: finiteNumber(raw.startedAtMs, 'startedAtMs'),
+    attempts: finiteNumber(raw.attempts, 'attempts'),
+    successes: finiteNumber(raw.successes, 'successes'),
+    failures: finiteNumber(raw.failures, 'failures'),
+    consecutiveFailures: finiteNumber(raw.consecutiveFailures, 'consecutiveFailures'),
+    profitBarUsd: finiteNumber(raw.profitBarUsd, 'profitBarUsd'),
+    sizeMultiplier: finiteNumber(raw.sizeMultiplier, 'sizeMultiplier'),
+    hostIndex: finiteNumber(raw.hostIndex, 'hostIndex'),
+    swapsPaused: raw.swapsPaused === true,
+    routeBackoffUntilMs: numberRecord(raw.routeBackoffUntilMs, 'routeBackoffUntilMs'),
+    pairCooldownUntilMs: numberRecord(raw.pairCooldownUntilMs, 'pairCooldownUntilMs'),
+    lastCode: typeof raw.lastCode === 'string' ? raw.lastCode : null,
+    lastReport: health.state === 'dead' && raw.lastReport !== null && raw.lastReport !== undefined
+      ? raw.lastReport as DeadReport
+      : null,
+  };
+}
+
+function pidAlive(pid: number): boolean {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    // strict: EPERM means the process exists but belongs to another user; it is alive
+    return (error as NodeJS.ErrnoException).code === 'EPERM';
+  }
+}
+
+function acquireRunnerLock(): void {
+  mkdirSync('state/runner', { recursive: true });
+  if (existsSync(LOCK_FILE)) {
+    const held = Number(readFileSync(LOCK_FILE, 'utf8').trim().split(/\s+/)[0]);
+    if (Number.isInteger(held) && held > 0 && held !== process.pid && pidAlive(held)) {
+      throw new Error(`another continuous runner is alive (pid ${held}, lock ${LOCK_FILE}); refusing a second runner`);
+    }
+  }
+  writeFileSync(LOCK_FILE, `${process.pid}\n`);
+  process.once('exit', () => {
+    try {
+      if (existsSync(LOCK_FILE) && readFileSync(LOCK_FILE, 'utf8').trim().split(/\s+/)[0] === String(process.pid)) {
+        unlinkSync(LOCK_FILE);
+      }
+    } catch (error) {
+      console.error(`FAILED continuous:runner: could not release lock ${LOCK_FILE}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  });
+}
 
 function argValue(flag: string): string | undefined {
   const index = process.argv.indexOf(flag);
@@ -90,7 +196,11 @@ try {
 
 let initialState: ContinuousRunnerState;
 try {
-  initialState = initialRunnerState({
+  acquireRunnerLock();
+  if (!existsSync(STATE_FILE) && walletSeed.windowNetUsd !== undefined && !Number.isFinite(walletSeed.windowNetUsd)) {
+    throw new Error('wallet file windowNetUsd must be a finite number');
+  }
+  initialState = restoreRunnerState({
     walletBalanceUsd: walletSeed.walletBalanceUsd,
     gasPerAttemptUsd: walletSeed.gasPerAttemptUsd,
     windowNetUsd: walletSeed.windowNetUsd ?? 0,

@@ -13,7 +13,7 @@ America/Los_Angeles (PST, UTC-8) where useful.
 Machine: BOTH (same command on either)
 
 ```bash
-CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com DRY_RUN=true OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f ALERT_NTFY_URL=https://ntfy.sh ALERT_NTFY_TOPIC=chenzo-keeper-7f3a91bd npm run preflight
+CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com DRY_RUN=true OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f ALERT_NTFY_URL=https://ntfy.sh ALERT_NTFY_TOPIC=<private-topic> npm run preflight
 ```
 
 - Run: 2026-12-21 09:57 UTC (01:57 PST), Node v24.22.1, policy digest

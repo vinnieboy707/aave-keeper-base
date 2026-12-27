@@ -33,6 +33,11 @@
       "kind": "runtime"
     },
     {
+      "name": "ALERT_NTFY_TOKEN",
+      "required": false,
+      "kind": "setting"
+    },
+    {
       "name": "ALERT_NTFY_TOPIC",
       "required": false,
       "kind": "setting"

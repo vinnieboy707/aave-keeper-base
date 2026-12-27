@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import {
   ACTIVE_LISTENING_AUTO_RESTART,
@@ -55,5 +58,51 @@ describe('active listening gate', () => {
   it('the active-listening check passes on the current tree', () => {
     const result = spawnSync(process.execPath, ['scripts/active-listening-check.mjs'], { encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr || result.stdout);
+  });
+
+  it('the always-on gate fails when a restart, lock, dry-run, dead-report or death-loop rule is removed', () => {
+    const root = resolve('.');
+    const script = resolve('scripts/active-listening-check.mjs');
+    const files = [
+      'package.json',
+      'AGENTS.md',
+      'docs/ACTIVE-LISTENING.md',
+      'docs/FLASH-LENDER-CHARTS.md',
+      'docs/REVERT-TAXONOMY.md',
+      'src/active-listening.ts',
+      'src/continuous-runner.ts',
+      'src/runner-health.ts',
+      'scripts/continuous-runner.ts',
+      'deploy/systemd/keeper.service',
+      'deploy/termux/install-autostart.sh',
+      'deploy/termux/install-boot.sh',
+      'deploy/termux/keeper-supervisor.sh',
+    ];
+    const mutations: { file: string; token: string }[] = [
+      { file: 'deploy/systemd/keeper.service', token: 'Restart=always' },
+      { file: 'scripts/continuous-runner.ts', token: 'acquireRunnerLock' },
+      { file: 'scripts/continuous-runner.ts', token: "const allowSubmit = process.env.DRY_RUN === 'false'" },
+      { file: 'src/continuous-runner.ts', token: 'reportToChenzo' },
+      { file: 'deploy/termux/keeper-supervisor.sh', token: 'DEATH LOOP' },
+    ];
+    for (const mutation of mutations) {
+      const dir = mkdtempSync(join(tmpdir(), 'always-on-gate-'));
+      try {
+        for (const file of files) {
+          const to = join(dir, file);
+          mkdirSync(dirname(to), { recursive: true });
+          copyFileSync(join(root, file), to);
+        }
+        const target = join(dir, mutation.file);
+        const before = readFileSync(target, 'utf8');
+        assert.ok(before.includes(mutation.token), `${mutation.file} must contain ${mutation.token} before mutation`);
+        writeFileSync(target, before.split(mutation.token).join('REMOVED_BY_TEST'));
+        const result = spawnSync(process.execPath, [script, dir], { encoding: 'utf8' });
+        assert.equal(result.status, 1, `${mutation.file} without ${mutation.token} must fail the gate`);
+        assert.match(result.stderr, /check failed/);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    }
   });
 });

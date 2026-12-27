@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-27 - Always-on 24/7 enforcement, AGENTS findings and host alert channel security (m376, spec version 39)
+
+spec-version: 39
+spec-sha256: 897e35b862e18af58340c61fc93a034a930df56300855de19a74141a4197debc
+
+- **What changed.** Added the always-on 24/7 contract to `AGENTS.md` and `docs/ACTIVE-LISTENING.md`: one runner lock, state recovery across restarts, a live-wallet health refresh that clears a dead state only after a real top-up, systemd `Restart=always`, Termux PM2 boot and supervisor death-loop reporting, default dry run with no sender, and one dead report to Chenzo. Extended `scripts/active-listening-check.mjs` (`npm run check:active-listening`) to enforce those rules and added a five-mutation fixture test in `tests/active-listening.test.ts`. Hardened `scripts/continuous-runner.ts` with `state/runner/runner.lock` and validated `state/runner/state.json` recovery. Ported the R-SEC-5 host alert channel fix from stale PR #6: removed the baked public ntfy topic from `src/finish-plan.mjs`, `src/phone-command.ts` and docs, added `mainnetAlertEnv`, optional `ALERT_NTFY_TOKEN`, bearer-token ntfy delivery and masked topic checks, with `tests/alert-topic-env.test.ts`. Updated `docs/CI.md` with the 27 December 05:10 UTC billing-lock run, docs, env canon, stats (3,085 tests in 278 files), criticality and generated indexes; two new red proofs are rows 374 and 375.
+- **Checks and limits.** Focused tests pass; typecheck, `check:active-listening`, `check:docs`, `check:env-canon`, `check:stats`, `check:criticality`, `check:layout`, `check:known-errors` and generated-index sync recorded in the handoff note. GitHub Actions still cannot start jobs while the account billing lock is open; the owner must clear billing or start the self-hosted runner in `docs/CI.md`. `forge` is still absent, so the fork dry run was not run. The old public ntfy topic remains in git history and in shared copies; Chenzo must rotate to a private topic, set `ALERT_NTFY_TOPIC` (and optional token) on each host, and deploy the relay/Supabase function changes separately. No key was copied into any document, no live send was made and no money moved.
+
 ## 2026-12-27 - Continuous runner, flash lender charts, revert taxonomy and contract initiator fix (m373, spec version 39)
 
 spec-version: 39
