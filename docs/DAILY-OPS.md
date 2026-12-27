@@ -40,9 +40,18 @@ workspace), `--week-end YYYY-MM-DD` for `weekly:zip`, `--month YYYY-MM` for
   `state/attempts.jsonl`) since consolidation: attempts, wins, losses, net USD
   and break-even; checks audit log lines and malformed rows; reads the mainnet
   contract state and owner/operator ETH, WETH and USDC balances.
-- **`daily:ops`**: reads the three chain heads and gas prices, the mainnet
-  contract state, local audit log, ledger, and the `logs`, `state` and `reports`
-  directories.
+- **`daily:ops`**: reads RPC health and latency per chain (configured primary
+  and public fallback), the three chain heads and gas prices, the mainnet
+  contract state, keeper health from `state/keeper.lock` and
+  `state/keeper-heartbeat.json`, keeper log line counts, the operator nonce and
+  owner and operator ETH, WETH and USDC balances on Ethereum, Base and Arbitrum,
+  env-name-only secrets and keys presence, the sanctions list address count and
+  fetch time, today's missing-report guard, the Solomon error roll-up from
+  `public.error_log` (FAILED when Supabase is not configured), and a read-only
+  Borrow-log and LiquidationCall target scan on all three chains that reports
+  accounts at health 1.00 or below with debt split into first-time and partly
+  liquidated in the scanned window. It also reads the local audit log, ledger,
+  and the `logs`, `state` and `reports` directories.
 - **`daily:reconcile`**: verifies the ledger hash chain, reads owner and
   operator from the contract, reads gas-wallet ETH and all Aave reserve
   holdings for both custody wallets, and compares them to the keeper's books

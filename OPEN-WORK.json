@@ -4351,6 +4351,27 @@
       "proof": "reports/profit-scan-2026-12-27.md written with every number, source and PST read time; Supabase reads recorded FAILED not zero; no money moved"
     },
     {
+      "id": "daily-ops-for-2026-12-27-california-date",
+      "title": "Daily ops for 2026-12-27 (California date)",
+      "state": "done",
+      "opened": "2026-12-27T12:15:48Z",
+      "next": "Chenzo fixes the named failed checks: start the keeper so state/keeper.lock, heartbeat and logs exist; save SUPABASE_URL and a Supabase key as project secrets; run daily:audit and daily:reconcile for 2026-12-27; set BASE_RPC_URL to an https RPC URL.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-27T12:15:54Z",
+          "note": "freebuff: Claimed daily ops for 2026-12-27 Pacific to run the full scan and write the report."
+        },
+        {
+          "at": "2026-12-27T12:16:21Z",
+          "note": "freebuff: Extended daily:ops in scripts/daily-ops.ts to cover RPC health and latency, keeper health and log count, operator nonce, owner/operator ETH/WETH/USDC on mainnet, Base and Arbitrum, env-name-only secrets and keys, sanctions count, missing-report guard, Solomon error rollup and a read-only three-chain liquidatable target scan; wrote reports/daily-ops-2026-12-27.md (Result FAIL on four named checks) and updated docs/DAILY-OPS.md, docs/NAMES.md and CHANGELOG.md."
+        }
+      ],
+      "closed": "2026-12-27T12:16:21Z",
+      "proof": "reports/daily-ops-2026-12-27.md written at 2026-12-27 04:14 AM PST with every number, source and California read time; Result FAIL on keeper health, keeper log count, missing reports, solomon rollup; liquidatable accounts found 0 on mainnet, 0 on Base, 0 on Arbitrum; Supabase and keeper reads FAILED not zero; no money moved"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -5569,28 +5590,6 @@
         "branch": "freebuff/cd9fd79c715c9f699b43b82a",
         "at": "2026-12-27T08:13:17Z",
         "expires": "2026-12-27T12:13:17Z"
-      }
-    },
-    {
-      "id": "daily-ops-for-2026-12-27-california-date",
-      "title": "Daily ops for 2026-12-27 (California date)",
-      "state": "open",
-      "opened": "2026-12-27T12:15:48Z",
-      "next": "Extend daily:ops coverage, run it, write reports/daily-ops-2026-12-27.md, commit and push.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-27T12:15:54Z",
-          "note": "freebuff: Claimed daily ops for 2026-12-27 Pacific to run the full scan and write the report."
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
-        "at": "2026-12-27T12:15:54Z",
-        "expires": "2026-12-27T16:15:54Z"
       }
     }
   ]

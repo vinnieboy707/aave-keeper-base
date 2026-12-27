@@ -1,0 +1,8 @@
+## 2026-12-27T12:16:21Z · agent: freebuff · device: freebuff-cloud · item: daily-ops-for-2026-12-27-california-date · branch: freebuff/cd9fd79c715c9f699b43b82a
+
+- did: Extended daily:ops in scripts/daily-ops.ts to cover RPC health and latency, keeper health and log count, operator nonce, owner/operator ETH/WETH/USDC on mainnet, Base and Arbitrum, env-name-only secrets and keys, sanctions count, missing-report guard, Solomon error rollup and a read-only three-chain liquidatable target scan; wrote reports/daily-ops-2026-12-27.md (Result FAIL on four named checks) and updated docs/DAILY-OPS.md, docs/NAMES.md and CHANGELOG.md.
+- next: Chenzo fixes the named failed checks: start the keeper so state/keeper.lock, heartbeat and logs exist; save SUPABASE_URL and a Supabase key as project secrets; run daily:audit and daily:reconcile for 2026-12-27; set BASE_RPC_URL to an https RPC URL.
+- docs: CHANGELOG.md, docs/DAILY-OPS.md, docs/NAMES.md, reports/daily-ops-2026-12-27.md
+- verify: npm run typecheck exit 0; tests/daily-ops.test.ts 10 pass; check:docs, check:layout, check:criticality, check:swallowed-errors exit 0; npm run daily:ops -- --date 2026-12-27 exit 1 with the four named FAIL checks and a 10,653-byte report
+- done: reports/daily-ops-2026-12-27.md written at 2026-12-27 04:14 AM PST with every number, source and California read time; Result FAIL on keeper health, keeper log count, missing reports, solomon rollup; liquidatable accounts found 0 on mainnet, 0 on Base, 0 on Arbitrum; Supabase and keeper reads FAILED not zero; no money moved
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none

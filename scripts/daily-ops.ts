@@ -23,7 +23,9 @@ import {
   formatEther,
   formatUnits,
   http,
+  keccak256,
   parseAbi,
+  toBytes,
   type Address,
   type PublicClient,
 } from 'viem';
@@ -56,8 +58,24 @@ import {
 } from '../src/profit-track.js';
 import { readReserveHoldings } from '../src/holdings.js';
 import { compareBooks, custodyAddresses, DEFAULT_TOLERANCE, type BalanceLine } from '../src/reconcile.js';
+import { FINISH_OPERATOR, FINISH_OWNER } from '../src/finish-plan.mjs';
+import { readHeartbeat, heartbeatAgeMs, heartbeatPath } from '../src/heartbeat.js';
+import { isProcessAlive } from '../src/lock.js';
+import { DEFAULT_REPAIR_CONFIG } from '../src/self-repair.js';
+import { readErrorsSince } from '../src/error-log.mjs';
 
 const POOL_PREMIUM_ABI = parseAbi(['function FLASHLOAN_PREMIUM_TOTAL() view returns (uint128)']);
+const POOL_ACCOUNT_ABI = parseAbi([
+  'function getUserAccountData(address user) view returns (uint256 totalCollateralBase, uint256 totalDebtBase, uint256 availableBorrowsBase, uint256 currentLiquidationThreshold, uint256 ltv, uint256 healthFactor)',
+]);
+const BORROW_TOPIC = keccak256(toBytes('Borrow(address,address,address,uint256,uint8,uint256,uint16)'));
+const LIQUIDATION_TOPIC = keccak256(toBytes('LiquidationCall(address,address,address,uint256,uint256,address,bool)'));
+/** Borrow-log and LiquidationCall scan windows per chain (blocks) and chunk sizes; chunk sizes match config/scout-targets.json. */
+const LIQUIDATION_SCAN: Record<number, { blocks: number; chunk: number; window: string; logUrl: string }> = {
+  1: { blocks: 10_000, chunk: 10_000, window: 'about 1.4 days', logUrl: 'https://ethereum-rpc.publicnode.com' },
+  8453: { blocks: 86_400, chunk: 40_000, window: 'about 2 days', logUrl: 'https://base-rpc.publicnode.com' },
+  42161: { blocks: 15_000, chunk: 5_000, window: 'about 1 hour', logUrl: 'https://arb1.arbitrum.io/rpc' },
+};
 const V3_POOL_ABI = parseAbi([
   'function fee() view returns (uint24)',
   'function liquidity() view returns (uint128)',
@@ -438,25 +456,459 @@ async function runDailyProfitScan(root: string, checks: Checks, extra: string[])
   }
 }
 
+interface EndpointProbe {
+  url: string;
+  host: string;
+  role: 'primary' | 'fallback';
+  ok: boolean;
+  ms: number;
+  chainId?: number;
+  block?: bigint;
+  error?: string;
+}
+
+async function probeEndpoint(chainId: number, url: string, role: 'primary' | 'fallback'): Promise<EndpointProbe> {
+  const entry = chainEntry(chainId);
+  const client = createPublicClient({
+    chain: entry.viemChain,
+    transport: http(url, { timeout: 15_000, retryCount: 0 }),
+  }) as PublicClient;
+  const started = Date.now();
+  try {
+    const id = await client.getChainId();
+    const block = await client.getBlockNumber();
+    const ms = Date.now() - started;
+    if (id !== chainId) return { url, host: new URL(url).host, role, ok: false, ms, error: `chain ${id}, expected ${chainId}` };
+    return { url, host: new URL(url).host, role, ok: true, ms, chainId: id, block };
+  } catch (err) {
+    return { url, host: new URL(url).host, role, ok: false, ms: Date.now() - started, error: shortError(err) };
+  }
+}
+
+/** Working client per chain, chosen from the live probe result. */
+function clientForUrl(chainId: number, url: string): PublicClient {
+  const entry = chainEntry(chainId);
+  return createPublicClient({
+    chain: entry.viemChain,
+    transport: http(url, { timeout: 30_000, retryCount: 1 }),
+  }) as PublicClient;
+}
+
+/** Build one contract call per address and read account data through a Multicall3 batch. */
+async function readAccountHealth(
+  client: PublicClient,
+  pool: Address,
+  addresses: readonly Address[],
+  block: bigint,
+): Promise<{ rows: Map<string, { debtUsd: number; healthFactor: number }>; failed: string[] }> {
+  const rows = new Map<string, { debtUsd: number; healthFactor: number }>();
+  const failed: string[] = [];
+  for (let index = 0; index < addresses.length; index += 200) {
+    const batch = addresses.slice(index, index + 200);
+    const contracts = batch.map((address) => ({
+      address: pool,
+      abi: POOL_ACCOUNT_ABI,
+      functionName: 'getUserAccountData' as const,
+      args: [address] as const,
+    }));
+    try {
+      const results = await client.multicall({ contracts, allowFailure: true, blockNumber: block });
+      results.forEach((result, offset) => {
+        const address = batch[offset];
+        if (address === undefined) return;
+        if (result.status === 'success') {
+          const figures = result.result;
+          rows.set(address.toLowerCase(), {
+            debtUsd: Number(figures[1]) / 1e8,
+            healthFactor: figures[5] === 2n ** 256n - 1n ? Number.POSITIVE_INFINITY : Number(figures[5]) / 1e18,
+          });
+        } else {
+          failed.push(`${address}: ${shortError(result.error)}`);
+        }
+      });
+    } catch (err) {
+      for (const address of batch) failed.push(`${address}: ${shortError(err)}`);
+    }
+  }
+  return { rows, failed };
+}
+
+async function scanLiquidatableTargets(
+  chainId: number,
+  client: PublicClient,
+  checks: Checks,
+  extra: string[],
+): Promise<void> {
+  const entry = chainEntry(chainId);
+  const scan = LIQUIDATION_SCAN[chainId];
+  if (scan === undefined) throw new Error(`no liquidation scan window for chain ${chainId}`);
+  const head = await client.getBlockNumber();
+  const from = head > BigInt(scan.blocks) ? head - BigInt(scan.blocks) + 1n : 0n;
+  const borrowers = new Set<string>();
+  const liquidated = new Set<string>();
+  const logClient = clientForUrl(chainId, scan.logUrl);
+  let chunk = scan.chunk;
+  let logRead = false;
+  let lastLogError = '';
+  for (;;) {
+    const chunks: Array<{ from: bigint; to: bigint }> = [];
+    for (let cursor = from; cursor <= head; cursor += BigInt(chunk)) {
+      const to = cursor + BigInt(chunk) - 1n > head ? head : cursor + BigInt(chunk) - 1n;
+      chunks.push({ from: cursor, to });
+    }
+    try {
+      for (const range of chunks) {
+        const borrowLogs = await logClient.request({
+          method: 'eth_getLogs',
+          params: [{ address: entry.pool, fromBlock: `0x${range.from.toString(16)}`, toBlock: `0x${range.to.toString(16)}`, topics: [BORROW_TOPIC] }],
+        }) as Array<{ topics?: string[] }>;
+        for (const log of borrowLogs) {
+          const topic = log.topics?.[2];
+          if (typeof topic === 'string' && topic.length >= 66) borrowers.add(`0x${topic.slice(26)}`.toLowerCase());
+        }
+        const liqLogs = await logClient.request({
+          method: 'eth_getLogs',
+          params: [{ address: entry.pool, fromBlock: `0x${range.from.toString(16)}`, toBlock: `0x${range.to.toString(16)}`, topics: [LIQUIDATION_TOPIC] }],
+        }) as Array<{ topics?: string[] }>;
+        for (const log of liqLogs) {
+          const topic = log.topics?.[3];
+          if (typeof topic === 'string' && topic.length >= 66) liquidated.add(`0x${topic.slice(26)}`.toLowerCase());
+        }
+      }
+      logRead = true;
+      break;
+    } catch (err) {
+      lastLogError = shortError(err);
+      if (chunk <= 500) throw err;
+      chunk = Math.max(500, Math.floor(chunk / 2));
+    }
+  }
+  if (!logRead) throw new Error(`eth_getLogs failed on ${scan.logUrl}: ${lastLogError}`);
+  const addressList = [...borrowers].sort() as Address[];
+  const { rows, failed } = await readAccountHealth(client, entry.pool, addressList, head);
+  const below: Array<{ address: string; debtUsd: number; healthFactor: number; partlyLiquidated: boolean }> = [];
+  let debtTotal = 0;
+  for (const [address, row] of rows) {
+    if (row.debtUsd > 0 && row.healthFactor <= 1) {
+      const partly = liquidated.has(address);
+      below.push({ address, debtUsd: row.debtUsd, healthFactor: row.healthFactor, partlyLiquidated: partly });
+      debtTotal += row.debtUsd;
+    }
+  }
+  below.sort((a, b) => a.healthFactor - b.healthFactor);
+  const firstTime = below.filter((row) => !row.partlyLiquidated).length;
+  const partly = below.length - firstTime;
+  const readAt = dualTime(new Date()).losAngeles;
+  const detail = `${below.length} account(s) at health 1.00 or below with debt (first-time ${firstTime}, partly liquidated in window ${partly}); ${borrowers.size} borrower(s) from Borrow logs; window ${scan.window} blocks ${from.toString()}..${head.toString()}; block ${head.toString()}; failed reads ${failed.length}`;
+  if (failed.length > 0) checks.fail(`liquidatable ${entry.name}`, detail);
+  else checks.pass(`liquidatable ${entry.name}`, detail);
+  extra.push(
+    `${entry.name} liquidatable scan at block ${head.toString()} (read ${readAt}): ${detail}. Source: Aave V3 Pool ${entry.pool} Borrow and LiquidationCall logs on ${new URL(scan.logUrl).host} plus getUserAccountData on ${new URL(rpcUrl(chainId)).host}. A liquidation is counted as partly liquidated when a LiquidationCall log for it exists in the same window; accounts not seen there are first-time within the window. Total debt of below-line accounts $${debtTotal.toFixed(2)}.`,
+  );
+  for (const row of below.slice(0, 10)) {
+    extra.push(`- ${row.address.slice(0, 8)}…${row.address.slice(-6)} health ${row.healthFactor.toFixed(6)} debt $${row.debtUsd.toFixed(2)} ${row.partlyLiquidated ? 'partly liquidated' : 'first-time'} (block ${head.toString()}, read ${readAt})`);
+  }
+  if (below.length > 10) extra.push(`- ... ${below.length - 10} more below-line account(s) in the scanner output; full list not written by this read-only report.`);
+}
+
+function countSanctionedAddresses(root: string, checks: Checks, extra: string[]): void {
+  const file = join(root, 'data/sanctions.txt');
+  if (!existsSync(file)) {
+    checks.fail('sanctions refresh', `FAILED ${file} is absent`);
+    return;
+  }
+  const text = readFileSync(file, 'utf8');
+  const lines = text.split('\n');
+  const addresses = lines.filter((line) => /^0x[0-9a-fA-F]{40}$/.test(line.trim())).length;
+  const fetched = /^# fetched:\s*(.+)$/m.exec(text)?.[1]?.trim() ?? 'unknown';
+  const headerCount = /^# addresses:\s*(\d+)$/m.exec(text)?.[1];
+  const readAt = dualTime(new Date()).losAngeles;
+  if (addresses === 0) {
+    checks.fail('sanctions refresh', `FAILED ${file} holds 0 addresses`);
+    return;
+  }
+  checks.pass('sanctions refresh', `${addresses} address(es), header count ${headerCount ?? 'missing'}, fetched ${fetched}`);
+  extra.push(`Sanctions list: ${addresses} address(es) in data/sanctions.txt, header count ${headerCount ?? 'missing'}, fetched ${fetched} (source data/sanctions.txt, read ${readAt}).`);
+}
+
+function checkSecretsAndKeys(root: string, checks: Checks, extra: string[]): void {
+  const readAt = dualTime(new Date()).losAngeles;
+  const canonFile = join(root, 'data/env-canon.json');
+  let required: string[] = [];
+  if (existsSync(canonFile)) {
+    const parsed = JSON.parse(readFileSync(canonFile, 'utf8')) as { entries?: Array<{ name?: string; required?: boolean }> };
+    required = (parsed.entries ?? []).filter((entry) => entry.required === true && typeof entry.name === 'string').map((entry) => entry.name as string);
+  }
+  const requiredMissing = required.filter((name) => (process.env[name] ?? '').trim() === '');
+  const keyNames = [
+    'ETHERSCAN_API_KEY', 'PRIVATE_KEY', 'KEYSTORE_FILE', 'GITHUB_TOKEN', 'SUPABASE_URL', 'SUPABASE_SECRET_KEY',
+    'SUPABASE_SERVICE_ROLE_KEY', 'ONEINCH_API', 'UNISWAP_API_KEY', 'ALERT_NTFY_URL', 'ALERT_NTFY_TOPIC', 'ALERT_WEBHOOK_URL',
+    'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'OPENROUTER_API_KEY', 'GROQ_API_KEY', 'GEMINI_API_KEY', 'CLOUDFLARE_API_TOKEN',
+    'CLOUDFLARE_ACCOUNT_ID', 'COINMARKETCAP_API_KEY', 'CRYPTOCOMPARE_API_KEY', 'KEEPER_WEBHOOK_URL', 'KEEPER_WEBHOOK_TOKEN',
+    'BRAIN_TOKEN', 'SOL_RPC',
+  ];
+  const keysSet = keyNames.filter((name) => (process.env[name] ?? '').trim() !== '');
+  const keysMissing = keyNames.filter((name) => (process.env[name] ?? '').trim() === '');
+  if (!existsSync(canonFile)) {
+    checks.fail('secrets and keys', 'FAILED data/env-canon.json is absent; env names cannot be checked');
+    return;
+  }
+  checks.pass(
+    'secrets and keys',
+    `required env names set ${required.length - requiredMissing.length}/${required.length}; key names set ${keysSet.length}/${keyNames.length}; missing key names: ${keysMissing.join(', ')} (names only, no value read or printed)`,
+  );
+  extra.push(
+    `Secrets and keys check (read ${readAt}): data/env-canon.json lists ${required.length} required env names; set ${required.length - requiredMissing.length}, missing with no env value ${requiredMissing.length}${requiredMissing.length > 0 ? ` (${requiredMissing.join(', ')})` : ''}. Key env names SET: ${keysSet.join(', ') || 'none'}. Key env names MISSING: ${keysMissing.join(', ') || 'none'}. Presence only; no secret value was read, printed or changed.`,
+  );
+}
+
+async function checkSolomonRollup(checks: Checks, extra: string[]): Promise<void> {
+  const now = new Date();
+  const readAt = dualTime(now).losAngeles;
+  const since = new Date(now.getTime() - 24 * 3600 * 1000).toISOString();
+  const hasUrl = ['SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL'].some((name) => (process.env[name] ?? '').trim() !== '');
+  const hasKey = ['SUPABASE_SECRET_KEY', 'SERVICE_ROLE_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SERVICE_KEY', 'SUPABASE_KEY'].some((name) => (process.env[name] ?? '').trim() !== '');
+  if (!hasUrl || !hasKey) {
+    const reason = !hasUrl ? 'SUPABASE_URL is not set' : 'a Supabase key (SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY) is not set';
+    checks.fail('solomon error rollup', `FAILED ${reason}; public.error_log could not be read at ${readAt}`);
+    extra.push(`Solomon error roll-up: FAILED — ${reason}; public.error_log (fallback public.cell_log) was not read, so no error count is reported (read ${readAt}).`);
+    return;
+  }
+  try {
+    const read = await readErrorsSince(since, { env: process.env });
+    if (!read.ok) {
+      checks.fail('solomon error rollup', `FAILED ${read.reason}`);
+      extra.push(`Solomon error roll-up: FAILED — ${read.reason} (read ${readAt}).`);
+      return;
+    }
+    const bySeverity: Record<string, number> = {};
+    for (const row of read.rows) {
+      const severity = typeof row.severity === 'string' && row.severity !== '' ? row.severity : 'unknown';
+      bySeverity[severity] = (bySeverity[severity] ?? 0) + 1;
+    }
+    const summary = Object.entries(bySeverity).sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => `${k}=${v}`).join(', ');
+    checks.pass('solomon error rollup', `${read.rows.length} new error row(s) since ${since} from public.${read.table}${summary === '' ? '' : ` (${summary})`}`);
+    extra.push(`Solomon error roll-up: ${read.rows.length} new error row(s) in public.${read.table} since ${since}${summary === '' ? '' : ` (${summary})`}; read ${readAt}.`);
+  } catch (err) {
+    checks.fail('solomon error rollup', `FAILED ${shortError(err)}`);
+    extra.push(`Solomon error roll-up: FAILED — ${shortError(err)}; public.error_log could not be read at ${readAt}.`);
+  }
+}
+
+function checkMissingReports(root: string, checks: Checks, extra: string[]): void {
+  const now = new Date();
+  const readAt = dualTime(now).losAngeles;
+  const today = pacificDate(now.toISOString());
+  const expected: Array<[string, string]> = [
+    ['daily:audit', `reports/audit-${today}.md`],
+    ['daily:profit-scan', `reports/profit-scan-${today}.md`],
+    ['daily:ops', `reports/daily-ops-${today}.md`],
+    ['daily:reconcile', `reports/reconcile-${today}.md`],
+  ];
+  const missing: string[] = [];
+  const present: string[] = [];
+  for (const [kind, rel] of expected) {
+    const path = join(root, rel);
+    if (kind === 'daily:ops' && !existsSync(path)) {
+      present.push(`${kind} (${rel}, written by this run)`);
+      continue;
+    }
+    if (!existsSync(path)) missing.push(`${kind} (${rel})`);
+    else if (readFileSync(path, 'utf8').trim().length === 0) missing.push(`${kind} (${rel}, empty)`);
+    else present.push(`${kind} (${rel})`);
+  }
+  const detail = `Pacific date ${today}: present ${present.length}/${expected.length}${missing.length > 0 ? `; missing: ${missing.join(', ')}` : ''}`;
+  if (missing.length > 0) checks.fail('missing reports last 24h', detail);
+  else checks.pass('missing reports last 24h', detail);
+  extra.push(`Missing-report guard for ${today} (read ${readAt}): ${detail}. Expected daily reports from config/ops-schedule.json; daily:reconcile is due at 06:00 PST.`);
+}
+
 async function runDailyOps(root: string, checks: Checks, extra: string[]): Promise<void> {
+  const started = new Date();
+  const readAt = dualTime(started).losAngeles;
+  const workingClients = new Map<number, { client: PublicClient; host: string; block: bigint; gas: bigint }>();
+
+  // RPC health and latency per chain, then chain head and gas price.
   for (const chainId of [1, 8453, 42161]) {
     const entry = chainEntry(chainId);
-    const client = clientFor(chainId);
-    const id = await client.getChainId();
-    if (id !== chainId) throw new Error(`RPC for ${entry.name} answered chain ${id}, expected ${chainId}`);
-    const [block, gas] = await Promise.all([client.getBlockNumber(), client.getGasPrice()]);
-    checks.pass(`chain ${entry.name}`, `block ${block.toString()}, gas price ${gas.toString()} wei`);
-    extra.push(`${entry.name}: block ${block.toString()}, gas ${gas.toString()} wei.`);
+    const row = RPC_ENV[chainId];
+    if (row === undefined) continue;
+    const rawPrimary = (process.env[row.env] ?? '').trim();
+    const primary = usableHttp(rawPrimary);
+    const fallback = row.fallback;
+    const probes: EndpointProbe[] = [];
+    if (rawPrimary !== '' && primary === undefined) {
+      const scheme = URL.canParse(rawPrimary) ? new URL(rawPrimary).protocol : 'unparseable';
+      probes.push({ url: '', host: '(not shown)', role: 'primary', ok: false, ms: 0, error: `${row.env} is set but is not an http(s) URL (scheme ${scheme}); not probed for HTTP reads` });
+    }
+    if (primary !== undefined) probes.push(await probeEndpoint(chainId, primary, 'primary'));
+    if (fallback !== primary) probes.push(await probeEndpoint(chainId, fallback, 'fallback'));
+    const okProbe = probes.find((probe) => probe.ok);
+    const probeText = probes
+      .map((probe) => `${probe.role} ${probe.host} ${probe.ok ? `OK ${probe.ms} ms block ${String(probe.block)}` : `FAILED ${probe.ms} ms (${probe.error ?? 'unknown'})`}`)
+      .join('; ');
+    if (okProbe === undefined) {
+      checks.fail(`rpc ${entry.name}`, `all endpoints FAILED: ${probeText}`);
+      extra.push(`${entry.name} RPC health at ${readAt}: FAILED — ${probeText}.`);
+      continue;
+    }
+    checks.pass(`rpc ${entry.name}`, probeText);
+    extra.push(`${entry.name} RPC health at ${readAt}: ${probeText}; using ${okProbe.host}.`);
+    const client = clientForUrl(chainId, okProbe.url);
+    try {
+      const [block, gas] = await Promise.all([client.getBlockNumber(), client.getGasPrice()]);
+      checks.pass(`chain ${entry.name}`, `block ${block.toString()}, gas price ${gas.toString()} wei`);
+      extra.push(`${entry.name}: block ${block.toString()}, gas ${gas.toString()} wei at ${readAt} via ${okProbe.host}.`);
+      workingClients.set(chainId, { client, host: okProbe.host, block, gas });
+    } catch (err) {
+      checks.fail(`chain ${entry.name}`, `FAILED ${shortError(err)}`);
+    }
   }
-  const state = await readContractState(1, checks, 'ops');
-  extra.push(...state.lines);
+
+  // Keeper health and keeper log count.
+  try {
+    const lockFile = join(root, process.env.KEEPER_LOCK_FILE?.trim() || 'state/keeper.lock');
+    const hbFile = join(root, heartbeatPath(process.env));
+    const failures: string[] = [];
+    let lockPid: number | undefined;
+    if (!existsSync(lockFile)) {
+      failures.push(`keeper process state is UNKNOWN — ${lockFile} is missing`);
+    } else {
+      const pid = Number(readFileSync(lockFile, 'utf8').trim().split(/\s+/)[0]);
+      if (!Number.isInteger(pid) || pid <= 0) failures.push(`${lockFile} holds no positive pid`);
+      else if (!isProcessAlive(pid)) failures.push(`pid ${pid} from ${lockFile} is not alive`);
+      else lockPid = pid;
+    }
+    const beat = readHeartbeat(hbFile);
+    if (beat === undefined) {
+      failures.push(`${hbFile} is missing or not a valid heartbeat`);
+    } else {
+      const age = heartbeatAgeMs(beat, started.getTime());
+      if (lockPid !== undefined && beat.pid !== lockPid) failures.push(`heartbeat pid ${beat.pid} does not match lock pid ${lockPid}`);
+      if (age > DEFAULT_REPAIR_CONFIG.restartAfterMs) failures.push(`heartbeat age ${age} ms is above threshold ${DEFAULT_REPAIR_CONFIG.restartAfterMs} ms`);
+    }
+    if (failures.length === 0) {
+      const detail = `ALIVE — pid ${String(lockPid)}, heartbeat age ${String(beat === undefined ? 'unknown' : heartbeatAgeMs(beat, started.getTime()))} ms`;
+      checks.pass('keeper health', detail);
+      extra.push(`Keeper health (read ${readAt}): ${detail}. Sources: state/keeper.lock and ${heartbeatPath(process.env)}; threshold src/self-repair.ts DEFAULT_REPAIR_CONFIG.restartAfterMs.`);
+    } else {
+      checks.fail('keeper health', `FAILED ${failures.join('; ')}`);
+      extra.push(`Keeper health (read ${readAt}): FAILED — ${failures.join('; ')}. Sources: state/keeper.lock and ${heartbeatPath(process.env)}; threshold src/self-repair.ts DEFAULT_REPAIR_CONFIG.restartAfterMs (${DEFAULT_REPAIR_CONFIG.restartAfterMs} ms).`);
+    }
+  } catch (err) {
+    checks.fail('keeper health', `FAILED ${shortError(err)}`);
+    extra.push(`Keeper health (read ${readAt}): FAILED — ${shortError(err)}.`);
+  }
+  try {
+    const logFiles = ['logs/keeper-dry.log', 'logs/keeper-live.log'];
+    const found: string[] = [];
+    for (const rel of logFiles) {
+      const path = join(root, rel);
+      if (!existsSync(path)) continue;
+      const lines = readFileSync(path, 'utf8').split('\n').filter((line) => line.trim() !== '').length;
+      found.push(`${rel} ${lines} line(s)`);
+    }
+    if (found.length === 0) {
+      checks.fail('keeper log count', `FAILED logs/keeper-dry.log and logs/keeper-live.log are absent at ${readAt}`);
+      extra.push(`Keeper log count (read ${readAt}): FAILED — logs/keeper-dry.log and logs/keeper-live.log are absent; a missing file is not reported as zero lines.`);
+    } else {
+      checks.pass('keeper log count', found.join('; '));
+      extra.push(`Keeper log count (read ${readAt}): ${found.join('; ')}.`);
+    }
+  } catch (err) {
+    checks.fail('keeper log count', `FAILED ${shortError(err)}`);
+  }
+
+  // Mainnet contract state (existing check).
+  try {
+    const state = await readContractState(1, checks, 'ops');
+    extra.push(...state.lines);
+  } catch (err) {
+    checks.fail('ops contract', `FAILED ${shortError(err)}`);
+  }
+
+  // Nonce and gas in every wallet on each chain (owner and operator ETH, WETH, USDC).
+  for (const chainId of [1, 8453, 42161]) {
+    const entry = chainEntry(chainId);
+    const active = workingClients.get(chainId);
+    if (active === undefined) {
+      checks.fail(`wallet gas ${entry.name}`, 'FAILED no working RPC client');
+      checks.fail(`nonce ${entry.name}`, 'FAILED no working RPC client');
+      continue;
+    }
+    const { client, host, block } = active;
+    let owner: Address = FINISH_OWNER;
+    let operator: Address = FINISH_OPERATOR;
+    try {
+      if (entry.flashLiquidator.toLowerCase() !== '0x0000000000000000000000000000000000000000') {
+        const code = await client.getCode({ address: entry.flashLiquidator, blockNumber: block });
+        if (code !== undefined && code !== '0x') {
+          owner = await client.readContract({ address: entry.flashLiquidator, abi: flashLiquidatorAbi, functionName: 'owner', blockNumber: block }) as Address;
+          operator = await client.readContract({ address: entry.flashLiquidator, abi: flashLiquidatorAbi, functionName: 'operator', blockNumber: block }) as Address;
+        }
+      }
+    } catch (err) {
+      extra.push(`${entry.name} contract owner/operator read FAILED (${shortError(err)}); using named cold owner and operator constants from src/finish-plan.mjs.`);
+    }
+    try {
+      const [ownerEth, operatorEth, ownerWeth, operatorWeth, ownerUsdc, operatorUsdc, nonce] = await Promise.all([
+        client.getBalance({ address: owner, blockNumber: block }),
+        client.getBalance({ address: operator, blockNumber: block }),
+        client.readContract({ address: entry.weth, abi: ERC20_ABI, functionName: 'balanceOf', args: [owner], blockNumber: block }),
+        client.readContract({ address: entry.weth, abi: ERC20_ABI, functionName: 'balanceOf', args: [operator], blockNumber: block }),
+        client.readContract({ address: entry.usdc, abi: ERC20_ABI, functionName: 'balanceOf', args: [owner], blockNumber: block }),
+        client.readContract({ address: entry.usdc, abi: ERC20_ABI, functionName: 'balanceOf', args: [operator], blockNumber: block }),
+        client.getTransactionCount({ address: operator, blockNumber: block }),
+      ]);
+      const detail = `block ${block.toString()} via ${host}: owner ${owner} ETH ${formatEther(ownerEth)}, WETH ${formatEther(ownerWeth)}, USDC ${formatUnits(ownerUsdc, 6)}; operator ${operator} ETH ${formatEther(operatorEth)}, WETH ${formatEther(operatorWeth)}, USDC ${formatUnits(operatorUsdc, 6)}`;
+      checks.pass(`wallet gas ${entry.name}`, detail);
+      checks.pass(`nonce ${entry.name}`, `operator ${operator} nonce ${nonce.toString()} at block ${block.toString()}`);
+      extra.push(`${entry.name} wallets at block ${block.toString()} (read ${readAt}, ${host}): owner ETH ${formatEther(ownerEth)}, WETH ${formatEther(ownerWeth)}, USDC ${formatUnits(ownerUsdc, 6)}; operator ETH ${formatEther(operatorEth)}, WETH ${formatEther(operatorWeth)}, USDC ${formatUnits(operatorUsdc, 6)}. Operator nonce ${nonce.toString()}.`);
+    } catch (err) {
+      checks.fail(`wallet gas ${entry.name}`, `FAILED ${shortError(err)}`);
+      checks.fail(`nonce ${entry.name}`, `FAILED ${shortError(err)}`);
+      extra.push(`${entry.name} wallets/nonce (read ${readAt}): FAILED — ${shortError(err)}.`);
+    }
+  }
+
+  checkSecretsAndKeys(root, checks, extra);
+  countSanctionedAddresses(root, checks, extra);
+  checkMissingReports(root, checks, extra);
+  await checkSolomonRollup(checks, extra);
+
+  // Liquidatable target scan on all three chains.
+  for (const chainId of [1, 8453, 42161]) {
+    const entry = chainEntry(chainId);
+    const active = workingClients.get(chainId);
+    if (active === undefined) {
+      checks.fail(`liquidatable ${entry.name}`, 'FAILED no working RPC client');
+      continue;
+    }
+    try {
+      await scanLiquidatableTargets(chainId, active.client, checks, extra);
+    } catch (err) {
+      checks.fail(`liquidatable ${entry.name}`, `FAILED ${shortError(err)}`);
+      extra.push(`${entry.name} liquidatable scan (read ${readAt}): FAILED — ${shortError(err)}.`);
+    }
+  }
+  const sweepFile = join(root, 'data/discovery/aave-health-sweep-2026-12-25.json');
+  if (existsSync(sweepFile)) {
+    try {
+      const sweep = JSON.parse(readFileSync(sweepFile, 'utf8')) as { counts?: Record<string, unknown>; pinnedHead?: { block?: string; readAtPt?: string } };
+      extra.push(
+        `Mainnet full-history below-1.00 reference from data/discovery/aave-health-sweep-2026-12-25.json: belowOne ${String(sweep.counts?.belowOne)}, never liquidated ${String(sweep.counts?.belowOneNeverLiquidated)}, liquidated before ${String(sweep.counts?.belowOneLiquidatedBefore)}, debt USD ${String(sweep.counts?.belowOneDebtUsd)}; pinned block ${String(sweep.pinnedHead?.block)}, read ${String(sweep.pinnedHead?.readAtPt)}. This is a committed snapshot, not today's read.`,
+      );
+    } catch (err) {
+      extra.push(`Mainnet full-history reference file FAILED to parse: ${shortError(err)}.`);
+    }
+  }
+
   extra.push(...readLocalAudit(root, checks));
   extra.push(...readLocalLedger(root, checks));
   for (const rel of ['logs', 'state', 'reports']) {
     checks.pass(`directory ${rel}`, existsSync(join(root, rel)) ? 'present' : 'absent (created on first write)');
   }
-  const stamp = dualTime(new Date()).losAngeles;
-  checks.pass('ops clock', `read at ${stamp}`);
+  checks.pass('ops clock', `read at ${readAt}`);
 }
 
 async function runDailyReconcile(root: string, checks: Checks, extra: string[]): Promise<void> {
