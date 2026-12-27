@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 293 |
-| Exported functions | 1159 |
-| Calls mapped | 5728 |
-| Tested by a call | 1159 |
+| Exported functions | 1162 |
+| Calls mapped | 5734 |
+| Tested by a call | 1162 |
 | Untested | 0 |
 
 ## What the map records
@@ -1311,7 +1311,20 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `maxLiquidatableDebt` | 52 | `input: {
+| `decodeLiquidationProtocolFeeBps` | 44 | `configWord: bigint` | number (partial) | none | `Number`, `String`, `isFinite` | yes |
+| `netLiquidationBonus` | 61 | `input: {
+  liquidationBonusBps: number;
+  protocolFeeBps: number;
+}` | NetBonus · keys: `grossBonusBps`, `netBonusBps`, `netLiquidationBonusBps`, `protocolFeeBps` | none | `String`, `isInteger` | yes |
+| `dustRuleRefusal` | 89 | `input: {
+  debtBeforeUsd8: bigint;
+  debtCoveredUsd8: bigint;
+  collateralBeforeUsd8: bigint;
+  /** Liquidator collateral plus the protocol fee, as Aave compares it. */
+  collateralRemovedUsd8: bigint;
+  minLeftoverUsd8?: bigint;
+}` | DustVerdict · keys: `code`, `ok`, `reason`, `rule` | none | `String` | yes |
+| `maxLiquidatableDebt` | 136 | `input: {
   healthFactor: number;
   /** Debt in this reserve, in debt-asset units. */
   reserveDebt: bigint;
@@ -1321,7 +1334,7 @@
   /** Aave DEFAULT_LIQUIDATION_CLOSE_FACTOR, in bps (5000 on Base). */
   closeFactorBps: bigint;
 }` | bigint (partial) | none | `BigInt`, `Number`, `floor` | yes |
-| `sizeLiquidation` | 81 | `input: SizingInput` | Sizing · keys: `bonusBps`, `debtToCoverUsd8`, `seizedAmount`, `seizedUsd8` | none | `BigInt` | yes |
+| `sizeLiquidation` | 165 | `input: SizingInput` | Sizing · keys: `bonusBps`, `debtToCoverUsd8`, `seizedAmount`, `seizedUsd8` | none | `BigInt` | yes |
 
 ## `src/liquidation-score.ts`
 
@@ -1386,17 +1399,17 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `clearsProfitFloor` | 77 | `bonusBps: number`, `minProfitBps: number`, `costBps: inferred` (optional) | { ok: boolean; marginBps: number } · keys: `marginBps`, `ok` | none | `floor`, `max`, `min` | yes |
-| `floorDisagreement` | 101 | `keeperBps: number`, `contractBps: number` | string \| undefined (partial) | none | none | yes |
-| `liveProfitFloorRefusal` | 121 | `bps: number`, `dryRun: boolean` | string \| undefined (partial) | none | `String`, `isInteger` | yes |
-| `ticketFor` | 253 | `symbol: string`, `table: Record<string, number>` (optional) | { ok: true; usd: number } \| { ok: false; reason: string } · keys: `ok`, `reason`, `usd` | none | none | yes |
-| `rankByBonus` | 280 | `candidates: readonly T[]` | T[] (partial) | none | `sort` | yes |
-| `seizeFitsCollateral` | 298 | `input: {
+| `clearsProfitFloor` | 82 | `bonusBps: number`, `minProfitBps: number`, `costBps: inferred` (optional) | { ok: boolean; marginBps: number } · keys: `marginBps`, `ok` | none | `floor`, `max`, `min` | yes |
+| `floorDisagreement` | 106 | `keeperBps: number`, `contractBps: number` | string \| undefined (partial) | none | none | yes |
+| `liveProfitFloorRefusal` | 126 | `bps: number`, `dryRun: boolean` | string \| undefined (partial) | none | `String`, `isInteger` | yes |
+| `ticketFor` | 258 | `symbol: string`, `table: Record<string, number>` (optional) | { ok: true; usd: number } \| { ok: false; reason: string } · keys: `ok`, `reason`, `usd` | none | none | yes |
+| `rankByBonus` | 285 | `candidates: readonly T[]` | T[] (partial) | none | `sort` | yes |
+| `seizeFitsCollateral` | 303 | `input: {
   debtUsd: number;
   bonusBps: number;
   collateralUsd: number;
 }` | { ok: true } \| { ok: false; reason: string } · keys: `ok`, `reason` | none | `String`, `isFinite`, `round` | yes |
-| `refuseOversized` | 333 | `opp: Opportunity` | void (partial) | none | `round` | yes |
+| `refuseOversized` | 338 | `opp: Opportunity` | void (partial) | none | `round` | yes |
 
 ## `src/min-profit-bps.ts`
 

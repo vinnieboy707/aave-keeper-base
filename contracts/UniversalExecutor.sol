@@ -148,6 +148,8 @@ contract UniversalExecutor {
     event OperatorChanged(address indexed operator);
     event PausedChanged(bool paused);
     event Rescued(address indexed token, address indexed to, uint256 amount);
+    event MaxLoanChanged(address indexed asset, uint256 cap);
+    event V2FeeChanged(address indexed pair, uint16 bps);
 
     uint8 public constant PROVIDER_AAVE = 1;
     uint8 public constant PROVIDER_BALANCER = 2;
@@ -267,12 +269,14 @@ contract UniversalExecutor {
     function setMaxLoan(address asset, uint256 cap) external onlyOwner {
         if (asset == address(0)) revert ZeroAddress();
         maxLoan[asset] = cap;
+        emit MaxLoanChanged(asset, cap);
     }
 
     function setV2Fee(address pair, uint16 bps) external onlyOwner {
         if (bps == 0 || bps > 1_000) revert BadV2Fee(bps);
         if (pair.code.length == 0) revert ProviderHasNoCode(pair);
         v2FeeBps[pair] = bps;
+        emit V2FeeChanged(pair, bps);
     }
 
     function rescueToken(address token, address to, uint256 amount) external onlyOwner {

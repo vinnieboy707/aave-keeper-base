@@ -11,6 +11,7 @@ export const poolAbi = parseAbi([
   'function getUserAccountData(address user) view returns (uint256 totalCollateralBase, uint256 totalDebtBase, uint256 availableBorrowsBase, uint256 currentLiquidationThreshold, uint256 ltv, uint256 healthFactor)',
   'function liquidationCall(address collateralAsset, address debtAsset, address user, uint256 debtToCover, bool receiveAToken)',
   'function getReservesList() view returns (address[])',
+  'function getConfiguration(address asset) view returns (uint256)',
 ]);
 
 /** AaveProtocolDataProvider — per-user, per-reserve balances and risk config. */

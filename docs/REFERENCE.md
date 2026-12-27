@@ -1317,6 +1317,8 @@ Wrapped native token of this chain recorded by configureUniversal.
 | Event | Fires when | Fields |
 | --- | --- | --- |
 | `ActiveProviderChanged(address)` | An entry point bound the lender in flight before calling it; cleared when its callback opens the request. | provider (indexed) |
+| `AllowedPoolChanged(address,bool)` | setAllowedPool succeeded. It records the pool and the new allow state. | pool (indexed), allowed |
+| `AllowedV4PoolChanged(bytes32,bool)` | setAllowedV4Pool succeeded. It records the V4 pool key hash and the new allow state. | keyHash (indexed), allowed |
 | `CoinbaseBribeBpsChanged(uint16)` | The owner changed the WETH-profit coinbase bribe share; zero turns it off. | bps |
 | `CoinbaseBribePaid(address,uint256)` | A WETH liquidation settled and the configured share of profit was unwrapped and paid to block.coinbase. | coinbase (indexed), amount |
 | `Configured(address,address,address,address,uint24)` | configureUniversal recorded the per-chain settings. | morpho, poolManager, v3Factory, weth, swapFee |
@@ -1335,6 +1337,7 @@ Wrapped native token of this chain recorded by configureUniversal.
 | `RouteExecuted(uint8,address,uint256,uint256,uint256,uint256)` | A funding-and-swap route settled: the loan was repaid and the rest was sent to the owner. | provider (indexed), asset (indexed), borrowed, flashFee, returned, profit |
 | `SwapTargetAllowedChanged(address,bool)` | setSwapTarget runs. It records the contract and the new state. | target (indexed), allowed |
 | `TreasuryChanged(address)` | The owner set or cleared the optional profit treasury; zero means profit goes to the immutable owner. | treasury (indexed) |
+| `V2FeeChanged(address,uint16)` | setV2Fee succeeded. It records the V2 pair and the new fee in bps. | pair (indexed), bps |
 
 ## Numbers
 

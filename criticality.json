@@ -441,8 +441,8 @@
       "kind": "data",
       "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m356 adds 21 tests in 4 new files (death-loop 8, past-auto-heal 5, keeper-supervisor-death-loop 3, lender-chain-matrix 5) and 1 safe-list entry in tests/script-failure-gate.test.ts; m358 adds 21 tests in tests/dive-board.test.ts and 1 safe-list entry in tests/script-failure-gate.test.ts; m359 adds 8 tests (lender-chain-matrix 6, solana-liquidation 2): 2,890 tests in 258 files; m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json; m360 adds 3 tests in tests/docs-site.test.ts: 2,893 tests in 259 files. m363 adds 6 tests in tests/scout-targets.test.ts: 2,899 tests in 260 files. m363 daily ops adds 9 tests in tests/daily-ops.test.ts: 2,910 tests in 261 files; m364 adds 9 tests in tests/site.test.ts: 2,919 tests in 262 files; m366 adds 14 tests in tests/opportunity-radar.test.ts: 2,933 tests in 263 files; m368 adds 10 tests in tests/rate-budget.test.ts and 1 live telemetry test in tests/site.test.ts: 2,960 tests in 265 files. m369 adds 12 tests in tests/self-maintain.test.ts: 2,972 tests in 266 files. m370 adds 3 tests in tests/rate-budget.test.ts: 2,975 tests in 266 files. m371 adds 8 tests (tests/debt-money.test.ts 3, tests/price-hook.test.ts 4, tests/market.test.ts 1): 2,983 tests in 266 files. m372 adds 4 tests (tests/ledger.test.ts 1, tests/self-maintain.test.ts 2, tests/m339-strict-standard.test.ts 1): 2,987 tests in 266 files; m372 follow-up adds 18 tests in tests/dive-noise.test.ts, tests/price-ping.test.ts, tests/opportunity-queue.test.ts and tests/executor-double-tap.test.ts plus 1 noise-dive webhook test in tests/watch-near-alerts.test.ts: 3,051 tests in 273 files. m373 adds 27 tests in tests/continuous-runner.test.ts (11), tests/revert-taxonomy.test.ts (6), tests/runner-health.test.ts (4), tests/flash-lender-charts.test.ts (5) and tests/flash-lender-repayment-rules.test.ts (1), plus 1 flash-lender-charts safe-script test in tests/script-failure-gate.test.ts: 3,079 tests in 277 files.",
       "declares": {
-        "unit_tests": 3099,
-        "unit_files": 279
+        "unit_tests": 3107,
+        "unit_files": 280
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -6580,7 +6580,9 @@
       "role": "Arbitrage heartbeat pure rules: canonical eight-term arbitrage net, per-venue price observations, same-chain pair price comparison, all-route evaluation, unsigned FlashLiquidator.execute(Route) plans and the DRY_RUN/--confirm gate; never signs or sends and never reports a failed price as zero.",
       "harm": "A missing cost term, a cross-chain comparison, a zero for a failed read, or an unsigned plan announced as sent would invent profit or hide a loss.",
       "tested": "tests/arb-heartbeat.test.ts: eight-term net and dust rule, all-price comparison and failed reads, venue price extraction, profitable executable plan, quote-only refusal, cross-chain refusal, priority-fee erosion and vocabulary/definition consistency.",
-      "pins": ["tests/arb-heartbeat.test.ts"],
+      "pins": [
+        "tests/arb-heartbeat.test.ts"
+      ],
       "gaps": "The live probe runs in scripts/arb-heartbeat.ts; no live sender is wired and the deployed contracts are not ready for execute.",
       "pure": true
     },
@@ -6590,7 +6592,9 @@
       "kind": "script",
       "role": "Read-only arbitrage heartbeat CLI (npm run arb:heartbeat): probes every configured pair and venue on Ethereum, Base, Arbitrum and Solana, returns every price with source and Pacific read time, compares all same-chain pairs, prepares unsigned execute calldata for profitable executable routes, optionally writes state/arb-heartbeat/last.json, and refuses --send/--live without confirmation and a signer.",
       "harm": "A silent failed read, a wrong block or a quoted route announced as profitable or sent would turn a scan into a loss.",
-      "pins": ["src/arb-heartbeat.ts"],
+      "pins": [
+        "src/arb-heartbeat.ts"
+      ],
       "gaps": "Requires reachable HTTP RPC hosts and SOL_RPC; single-venue Ethereum pools are returned as SKIPPED because no second venue exists for comparison; no live sender is wired."
     },
     {
@@ -6599,7 +6603,9 @@
       "kind": "test",
       "role": "Offline guards for the arbitrage heartbeat: all eight required cost terms, dust profit, failed prices never zero, same-chain-only comparison, all-venue price extraction, unsigned plan selector/calldata/minOut, quote-only and cross-chain refusals, priority-fee erosion, send gate and vocabulary/glossary/definition consistency.",
       "gaps": "Uses deterministic fake prices and routes; no live network probe in the test suite.",
-      "pins": ["src/arb-heartbeat.ts"]
+      "pins": [
+        "src/arb-heartbeat.ts"
+      ]
     },
     {
       "path": "src/agent-fleet.ts",
@@ -6608,7 +6614,9 @@
       "role": "Pure agent fleet rules: validates eight agents, jobs, six queues open to every agent, feedback-required acknowledgements, append-only log records, stale-message digest, report-only webhook envelopes and refusal of action-shaped fields.",
       "harm": "A closed queue, an unread message treated as acknowledged, or an action field accepted into a report-only queue would create silence or an unintended money path.",
       "tested": "tests/agent-fleet.test.ts covers registry validation, wiring, post/ack rules, stale silence, malformed store refusal and action-field refusal.",
-      "pins": ["tests/agent-fleet.test.ts"],
+      "pins": [
+        "tests/agent-fleet.test.ts"
+      ],
       "gaps": "Pure rules only; live queue dispatch and deployed relay delivery are not run here.",
       "pure": true
     },
@@ -6618,7 +6626,9 @@
       "kind": "script",
       "role": "Agent fleet CLI (npm run agent:fleet): lists agents and queues, posts and lists messages, reads inboxes, records written-feedback acknowledgements, reports pending/stale queues and runs the read-only check gate.",
       "harm": "An invalid store or stale open message hidden behind exit 0 would leave the fleet silent or let a bad queue pass.",
-      "pins": ["src/agent-fleet.ts"],
+      "pins": [
+        "src/agent-fleet.ts"
+      ],
       "gaps": "The relay receiver is a reference module and live webhook delivery is not verified; no background dispatcher is deployed."
     },
     {
@@ -6628,7 +6638,9 @@
       "role": "Pure block heartbeat scheduler: per-chain cadence profiles with sources, stagger delays, off-chain compute budgets, one all-chain sweep per new block with coalescing and duplicate rejection, compute timing and same-chain multihop cycle candidate discovery.",
       "harm": "Missing a block trigger, double-running a sweep or calling an unquoted multihop candidate profitable would miss or invent opportunity.",
       "tested": "tests/block-heartbeat.test.ts covers cadence/stagger, budget red/green, duplicate/coalesced blocks, next-sweep handoff and cycle discovery from real pairs.",
-      "pins": ["tests/block-heartbeat.test.ts"],
+      "pins": [
+        "tests/block-heartbeat.test.ts"
+      ],
       "gaps": "Multihop candidates are not quoted per leg and no multileg plan is built; live block polling is not run here.",
       "pure": true
     },
@@ -6638,7 +6650,10 @@
       "kind": "test",
       "role": "Offline guards for the agent fleet: eight agents and jobs, six queues open to all, written feedback requirement, stale queue failure, action-field refusal, report-only webhook receiver behavior and real config wiring.",
       "gaps": "Uses synthetic messages and fake HTTP requests; no live relay or background worker is exercised.",
-      "pins": ["src/agent-fleet.ts", "deploy/relay/agent-webhook.js"]
+      "pins": [
+        "src/agent-fleet.ts",
+        "deploy/relay/agent-webhook.js"
+      ]
     },
     {
       "path": "tests/block-heartbeat.test.ts",
@@ -6646,7 +6661,9 @@
       "kind": "test",
       "role": "Offline guards for block cadence, staggering, off-chain budget, one-sweep gate with coalescing and duplicate rejection, and same-chain multihop cycle discovery.",
       "gaps": "Uses fake block observations and deterministic timing; no live RPC block watch is run in the suite.",
-      "pins": ["src/block-heartbeat.ts"]
+      "pins": [
+        "src/block-heartbeat.ts"
+      ]
     },
     {
       "path": "src/dive-noise.ts",
@@ -6655,7 +6672,10 @@
       "role": "Measured per-account dive rule: exact bigint health slopes, own-noise estimate from earlier slopes, fires only above 3x noise with four good samples.",
       "harm": "A guessed dive rule would alert on account noise or miss the start of a real dive.",
       "tested": "tests/dive-noise.test.ts pins the bigint slopes, 3x noise boundary, noisy vs calm account, history cap and bad-value refusal; tests/watch-near-alerts.test.ts proves the executor webhook fires only for the calm account.",
-      "pins": ["tests/dive-noise.test.ts", "tests/watch-near-alerts.test.ts"],
+      "pins": [
+        "tests/dive-noise.test.ts",
+        "tests/watch-near-alerts.test.ts"
+      ],
       "pure": true
     },
     {
@@ -6665,7 +6685,10 @@
       "role": "Per-block all-price Aave oracle ping: one getAssetsPrices call carries every asset, real block pace and extra-headroom host budget, shared price book for two-read comparison, and read-only JSON-RPC reader.",
       "harm": "A per-asset call or a pace above the host budget would break Base or Arbitrum rate budgets; a zero price would corrupt the double-tap comparison.",
       "tested": "tests/price-ping.test.ts pins one-call encoding, chain pace and budget, one eth_call live read, fail-closed decode and two-read adverse move detection.",
-      "pins": ["tests/price-ping.test.ts", "tests/executor-double-tap.test.ts"],
+      "pins": [
+        "tests/price-ping.test.ts",
+        "tests/executor-double-tap.test.ts"
+      ],
       "pure": true
     },
     {
@@ -6675,7 +6698,9 @@
       "role": "One tracked opportunity queue: venue and approved flash lender matching per chain, UNMATCHED rows kept with a reason, status history through done/failed, deduped radar alert ingestion.",
       "harm": "Dropping a mismatch or a failed item would hide an opportunity; matching the wrong venue or lender would send a route that cannot execute.",
       "tested": "tests/opportunity-queue.test.ts pins matched lifecycle, venue/lender mismatch retention, UNKNOWN fee trueNetReady false, dedupe and first price block recording.",
-      "pins": ["tests/opportunity-queue.test.ts"],
+      "pins": [
+        "tests/opportunity-queue.test.ts"
+      ],
       "pure": true
     },
     {
@@ -6685,7 +6710,9 @@
       "role": "Executor double tap: queue head, fresh all-price read, adverse-price refusal, net strictly above zero after all fees, exact-block dry run, guarded submit and receipt proof of flash repayment plus profit to the owner.",
       "harm": "A stale or adverse price or an unprofitable call submitted to the contract would lose the flash loan or owner funds; an unverified receipt would claim money arrived when it did not.",
       "tested": "tests/executor-double-tap.test.ts pins every named refusal, zero submit on adverse/unprofitable/reverted/default dry-run, owner receipt checks and tracked done status.",
-      "pins": ["tests/executor-double-tap.test.ts"],
+      "pins": [
+        "tests/executor-double-tap.test.ts"
+      ],
       "pure": true
     },
     {
@@ -6694,7 +6721,9 @@
       "kind": "script",
       "role": "Price ping CLI (npm run price:ping): prints each chain's real block time, host budget, extra headroom and planned calls per minute; --live makes one all-price read per Aave chain and updates the shared price book.",
       "harm": "A silent budget breach or zero on failed read would let the ping loop break a host limit or feed false prices to the executor.",
-      "pins": ["src/price-ping.ts"],
+      "pins": [
+        "src/price-ping.ts"
+      ],
       "gaps": "Live reads need reachable public RPC hosts; a scheduled block watcher is not deployed here."
     },
     {
@@ -6703,7 +6732,9 @@
       "kind": "script",
       "role": "Executor double-tap CLI (npm run executor:double-tap): reads the queue, price book, costs and dry-run files, re-reads fresh prices with --live and runs the guarded double tap with submit off unless DRY_RUN=false and a sender is configured.",
       "harm": "A script path that submits without the guards or owner receipt check would turn a dry run into an uncontrolled send.",
-      "pins": ["src/executor-double-tap.ts"],
+      "pins": [
+        "src/executor-double-tap.ts"
+      ],
       "gaps": "No live sender is configured in this build; submission stops at no_sender and needs the deploy, signer and route calldata decisions."
     },
     {
@@ -6712,7 +6743,9 @@
       "kind": "test",
       "role": "Offline guards for measured per-account dive noise, 3x threshold boundary, noisy vs calm accounts, history cap and bad-value refusal.",
       "gaps": "Uses synthetic health samples; the watch-near integration test covers the executor webhook path.",
-      "pins": ["src/dive-noise.ts"]
+      "pins": [
+        "src/dive-noise.ts"
+      ]
     },
     {
       "path": "tests/price-ping.test.ts",
@@ -6720,7 +6753,9 @@
       "kind": "test",
       "role": "Offline guards for one-call getAssetsPrices encoding, real chain pace and budget headroom, shared price book comparison, zero/missing refusal and mocked live read.",
       "gaps": "The live RPC read uses a mock fetch; no live host call is made in the test.",
-      "pins": ["src/price-ping.ts"]
+      "pins": [
+        "src/price-ping.ts"
+      ]
     },
     {
       "path": "tests/opportunity-queue.test.ts",
@@ -6728,7 +6763,9 @@
       "kind": "test",
       "role": "Offline guards for the shared opportunity queue: venue/lender match, unmatched retention, tracked history, UNKNOWN fee state, dedupe and first price block.",
       "gaps": "Uses the recorded catalog and synthetic alerts; live venue and lender reads are not made.",
-      "pins": ["src/opportunity-queue.ts"]
+      "pins": [
+        "src/opportunity-queue.ts"
+      ]
     },
     {
       "path": "tests/executor-double-tap.test.ts",
@@ -6736,7 +6773,9 @@
       "kind": "test",
       "role": "Offline guards for the executor double tap: net fee math, fresh price adverse check, dry-run block check, default dry-run no-submit, receipt repayment/profit/owner checks and failed read handling.",
       "gaps": "Uses injected price, cost, dry-run and receipt callbacks; no live transaction is signed or sent.",
-      "pins": ["src/executor-double-tap.ts"]
+      "pins": [
+        "src/executor-double-tap.ts"
+      ]
     },
     {
       "path": "src/fire-guardrails.ts",
@@ -6745,7 +6784,9 @@
       "role": "Ten fire guardrails: wallet floor, per-attempt and daily gas caps with the 150 USD operator ceiling, loss streak N=3 and pair blacklist, size bounded by measured pool depth and lender limit, two-block price freshness, allowlist and owner-only profit, Chenzo money gate, kill switch, alive/hurting/dead and loud failure records.",
       "harm": "A burning keeper without these rules could send above its gas ceiling or pool depth, fire on stale or disagreeing prices, pay a non-owner, move money without Chenzo or keep firing after a kill, and lose owner funds silently.",
       "tested": "tests/fire-guardrails.test.ts pins every rule and its trip; tests/continuous-runner.test.ts and tests/runner-health.test.ts pin the wiring; scripts/active-listening-check.mjs enforces the code tokens.",
-      "pins": ["tests/fire-guardrails.test.ts"],
+      "pins": [
+        "tests/fire-guardrails.test.ts"
+      ],
       "pure": true
     },
     {
@@ -6755,7 +6796,9 @@
       "role": "Always-on flash-loan cycle: next eligible queue item, two fresh quotes at one block, net after every fee term, exact dry run, guarded submit with receipt proof, revert-taxonomy action and dead report once.",
       "harm": "Submitting on one stale or unprofitable quote, skipping repayment proof, retrying a failing route immediately or continuing with a dead wallet would lose owner funds.",
       "tested": "tests/continuous-runner.test.ts pins default dry-run, two-quote positive requirement, fee-unknown refusal, failed dry-run response, real wallet loss, dead stop and one report, cooldown and multi-cycle loop.",
-      "pins": ["tests/continuous-runner.test.ts"],
+      "pins": [
+        "tests/continuous-runner.test.ts"
+      ],
       "pure": true
     },
     {
@@ -6765,7 +6808,9 @@
       "role": "Revert code taxonomy and written gas-saving response: back off route, cool pair N minutes, raise profit bar, halve size, switch host, pause swaps; UNKNOWN fee stays refused and never guessed zero.",
       "harm": "A missing or weak rule would let the runner repeat a failing call and lose gas twice, or guess an unknown fee as zero.",
       "tested": "tests/revert-taxonomy.test.ts pins every code, all six actions, UNKNOWN fee refusal, fee citations, raw revert classification and the written taxonomy page.",
-      "pins": ["tests/revert-taxonomy.test.ts"],
+      "pins": [
+        "tests/revert-taxonomy.test.ts"
+      ],
       "pure": true
     },
     {
@@ -6775,7 +6820,9 @@
       "role": "Alive, hurting and dead health from real window net, wallet balance and gas for one more attempt; dead stops and reports to Chenzo.",
       "harm": "A zero or failed read counted as healthy would keep a dead wallet attempting flash loans.",
       "tested": "tests/runner-health.test.ts pins alive, hurting, dead at zero or below gas, exact-gas boundary and invalid-number refusal.",
-      "pins": ["tests/runner-health.test.ts"],
+      "pins": [
+        "tests/runner-health.test.ts"
+      ],
       "pure": true
     },
     {
@@ -6785,7 +6832,9 @@
       "role": "Flash-lender chart validation and markdown rendering for 18 provider ids with lender-doc URL, California read time, canon claim, fee status and combine rule.",
       "harm": "A guessed fee, missing source or invented combination would make the chart unsafe to follow.",
       "tested": "tests/flash-lender-charts.test.ts pins all 18 rows, UNKNOWN fee refusal, combine not stated, mutation failures and generated doc equality.",
-      "pins": ["tests/flash-lender-charts.test.ts"],
+      "pins": [
+        "tests/flash-lender-charts.test.ts"
+      ],
       "pure": true
     },
     {
@@ -6794,7 +6843,9 @@
       "kind": "script",
       "role": "Continuous runner CLI (npm run continuous:runner): reads queue, two quotes, dry-run and wallet JSON, defaults to DRY_RUN with no sender and stops with a dead report.",
       "harm": "A script path that sends without guards or hides a dead wallet would turn a dry run into an uncontrolled send.",
-      "pins": ["src/continuous-runner.ts"],
+      "pins": [
+        "src/continuous-runner.ts"
+      ],
       "gaps": "No live sender is configured in this build; live fresh quotes and wallet reads need deployed adapters and Chenzo keys."
     },
     {
@@ -6803,7 +6854,9 @@
       "kind": "script",
       "role": "Flash-lender chart check CLI (npm run check:flash-charts): validates provider ids, contract constants, canon claims, URL/read time, fee status and generated page; --write regenerates the page.",
       "harm": "A drifted chart could claim an undocumented fee or combination.",
-      "pins": ["src/flash-lender-charts.ts"],
+      "pins": [
+        "src/flash-lender-charts.ts"
+      ],
       "gaps": "Vendor pages are not re-read over the network; rows cite recorded canon reads."
     },
     {
@@ -6821,7 +6874,20 @@
       "kind": "test",
       "role": "Ten fire guardrail cases plus continuous-runner integration: gas caps, loss streak and blacklist, size halve/restore, price freshness, allowlist, Chenzo gate, kill switch, health and failure records.",
       "gaps": "Offline injected quotes and callbacks; no live transaction is signed or sent and the Foundry fork dry run is not run here.",
-      "pins": ["src/fire-guardrails.ts"]
+      "pins": [
+        "src/fire-guardrails.ts"
+      ]
+    },
+    {
+      "path": "tests/backlog-lessons.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "m375 backlog and link contract rules: owner-gated admin setters emit events; no tx.origin or selfdestruct in src or contracts; no PriceOracleSentinel dependency.",
+      "gaps": "Static source and compile checks only; no deployed universal setter exists to call in a fork.",
+      "pins": [
+        "contracts/FlashLiquidator.sol",
+        "contracts/UniversalExecutor.sol"
+      ]
     },
     {
       "path": "tests/continuous-runner.test.ts",
@@ -6829,7 +6895,9 @@
       "kind": "test",
       "role": "Offline guards for the continuous runner: default dry-run, two fresh quotes, net after fees, UNKNOWN fee, dry-run failure, real loss, dead stop and report, cooldown and loop.",
       "gaps": "Uses injected quote, dry-run, wallet and submit callbacks; no live transaction is signed or sent.",
-      "pins": ["src/continuous-runner.ts"]
+      "pins": [
+        "src/continuous-runner.ts"
+      ]
     },
     {
       "path": "tests/revert-taxonomy.test.ts",
@@ -6837,7 +6905,9 @@
       "kind": "test",
       "role": "Offline guards for every revert code, all six actions, UNKNOWN fee refusal, fee citations and written page.",
       "gaps": "Maps raw error text by pattern; does not decode every Solidity custom error selector.",
-      "pins": ["src/revert-taxonomy.ts"]
+      "pins": [
+        "src/revert-taxonomy.ts"
+      ]
     },
     {
       "path": "tests/runner-health.test.ts",
@@ -6845,7 +6915,9 @@
       "kind": "test",
       "role": "Offline guards for alive, hurting and dead boundaries and invalid number refusal.",
       "gaps": "Uses injected wallet and gas numbers; live wallet reads are not made.",
-      "pins": ["src/runner-health.ts"]
+      "pins": [
+        "src/runner-health.ts"
+      ]
     },
     {
       "path": "tests/flash-lender-charts.test.ts",
@@ -6853,7 +6925,9 @@
       "kind": "test",
       "role": "Offline guards for the 18 chart rows, UNKNOWN fees, combine rule, source URL and read time, mutation failures, generated page and check command.",
       "gaps": "Uses recorded canon claims; vendor pages are not re-read over the network.",
-      "pins": ["src/flash-lender-charts.ts"]
+      "pins": [
+        "src/flash-lender-charts.ts"
+      ]
     }
   ]
 }

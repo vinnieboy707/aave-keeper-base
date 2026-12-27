@@ -23,7 +23,12 @@ import {
   FLASH_FEE_MAX_AGE_MS,
   readBalancerFlashFeeBps,
 } from './flash-fee.js';
-import { maxLiquidatableDebt } from './liquidation-math.js';
+import {
+  decodeLiquidationProtocolFeeBps,
+  dustRuleRefusal,
+  maxLiquidatableDebt,
+  netLiquidationBonus,
+} from './liquidation-math.js';
 import { DEFAULT_MIN_PROFIT_OVER_GAS_USD, profitFloorVerdict, requiredNetProfitUsd } from './profit-floor.js';
 import { readMulticall3, readOraclePrices, type MulticallCall, type MulticallRow } from './oracle-batch.js';
 import {
@@ -449,6 +454,12 @@ export class MarketReader {
   private flashFee?: { at: number; bps: number; source: 'measured' | 'assumed' };
   /** One log line per failure class, not per tick. */
   private readonly flashFeeLogged = new Set<string>();
+  /** Aave liquidation protocol fee per debt asset, in bps, with the time read. */
+  private readonly protocolFee = new Map<Address, { at: number; bps: number }>();
+  /** Pairs refused or unreadable on the protocol fee, said once per pair. */
+  private readonly protocolFeeLogged = new Set<string>();
+  /** Pairs refused by Aave's dust guard, said once per pair. */
+  private readonly dustLogged = new Set<string>();
   /** Measured exit depth per collateral asset, in USD, with the route's fee. */
   private readonly depth = new Map<Address, { at: number; usd: number; feeBps: number }>();
   /** Measured lender capacity per debt asset, in USD. */
@@ -983,6 +994,25 @@ export class MarketReader {
 
     this.gas = { at: Date.now(), priceWei, gasUsd, ethUsd };
     return { priceWei, gasUsd, gwei: Number(priceWei) / 1e9, ethUsd };
+  }
+
+  /**
+   * Aave's liquidation protocol fee for a reserve, decoded from the Pool
+   * configuration word. Read once per five minutes; a failed read is a refusal,
+   * never a zero fee.
+   */
+  private async liquidationProtocolFeeBps(asset: Address): Promise<number> {
+    const hit = this.protocolFee.get(asset);
+    if (hit !== undefined && Date.now() - hit.at < 300_000) return hit.bps;
+    const word = await this.client.readContract({
+      address: this.cfg.poolAddress,
+      abi: poolAbi,
+      functionName: 'getConfiguration',
+      args: [asset],
+    });
+    const bps = decodeLiquidationProtocolFeeBps(word);
+    this.protocolFee.set(asset, { at: Date.now(), bps });
+    return bps;
   }
 
   /** Fresh oracle prices for one watch check; never the 30 s cache. */
@@ -1536,7 +1566,23 @@ export class MarketReader {
         });
         const initialDebtToCover = this.capDebt(protocolMax, debtSide);
         if (initialDebtToCover === 0n) continue;
-        const bonusBps = Math.max(0, collateralSide.meta.liquidationBonusBps - 10_000);
+        let measuredProtocolFeeBps: number;
+        try {
+          measuredProtocolFeeBps = await this.liquidationProtocolFeeBps(debtSide.asset.address);
+        } catch (err) {
+          const pair = `${collateralSide.asset.symbol}->${debtSide.asset.symbol}`;
+          if (!this.protocolFeeLogged.has(pair)) {
+            this.protocolFeeLogged.add(pair);
+            log.warn(`${pair} skipped: cannot read the Aave liquidation protocol fee (${short(err)}); refusing to assume zero`);
+          }
+          continue;
+        }
+        const bonus = netLiquidationBonus({
+          liquidationBonusBps: 10_000 + Math.max(0, collateralSide.meta.liquidationBonusBps - 10_000),
+          protocolFeeBps: measuredProtocolFeeBps,
+        });
+        const grossBonusBps = bonus.grossBonusBps;
+        const bonusBps = bonus.netBonusBps;
 
         // The ticket is evidence, not a ceiling. It says this asset's exit was
         // measured safe at that size, so an asset without one is refused. The
@@ -1634,7 +1680,7 @@ export class MarketReader {
           const sliceCapUsd = sliceCapDebtUsd({
             symbol: collateralSide.asset.symbol,
             collateralPriceUsd: collateralSide.price,
-            bonusBps,
+            bonusBps: grossBonusBps,
             caps: this.sliceCaps,
           });
           const plannedUsd = Math.min(initialDebtUsd, depthCeilingUsd, sliceCapUsd, hardCapUsd, loanCapUsd);
@@ -1697,7 +1743,7 @@ export class MarketReader {
             );
           }
 
-          const grossBonusUsd = (debtToCoverUsd * bonusBps) / 10_000;
+          const grossBonusUsd = (debtToCoverUsd * grossBonusBps) / 10_000;
           const slippageUsd = (debtToCoverUsd * slippageBps) / 10_000;
           const gasCostUsd = gasUsd + l1FeeUsd;
           const netUsd = (debtToCoverUsd * sized.marginBps) / 10_000 - gasCostUsd;
@@ -1723,7 +1769,7 @@ export class MarketReader {
           // in silence: a liquidatable position that yields nothing needs a reason.
           const fit = seizeFitsCollateral({
             debtUsd: debtToCoverUsd,
-            bonusBps,
+            bonusBps: grossBonusBps,
             collateralUsd: collateralSide.collateralUsd,
           });
           if (!fit.ok) {
@@ -1731,6 +1777,30 @@ export class MarketReader {
             if (!this.noFitLogged.has(pair)) {
               this.noFitLogged.add(pair);
               log.info(`${pair} skipped: ${fit.reason}; Aave caps the seize, so the swap could not repay`);
+            }
+            return undefined;
+          }
+
+          // Aave V3.3+ dust guard: a partial close must leave both remaining
+          // reserve debt and remaining reserve collateral >= 1000e8 base units.
+          // The gross seized amount includes the protocol fee, as Aave compares it.
+          const base8 = (usd: number, floor: boolean): bigint => {
+            const scaled = usd * BASE_UNIT;
+            const safe = Number.isFinite(scaled) && scaled >= 0 ? scaled : 0;
+            return BigInt(floor ? Math.floor(safe) : Math.round(safe));
+          };
+          const collateralRemovedUsd = (debtToCoverUsd * (10_000 + grossBonusBps)) / 10_000;
+          const dust = dustRuleRefusal({
+            debtBeforeUsd8: base8(debtSide.debtUsd, true),
+            debtCoveredUsd8: base8(debtToCoverUsd, true),
+            collateralBeforeUsd8: base8(collateralSide.collateralUsd, true),
+            collateralRemovedUsd8: base8(collateralRemovedUsd, false),
+          });
+          if (!dust.ok) {
+            const pair = `${collateralSide.asset.symbol}->${debtSide.asset.symbol}`;
+            if (!this.dustLogged.has(pair)) {
+              this.dustLogged.add(pair);
+              log.info(`${pair} skipped: dust_leftover: ${dust.reason}`);
             }
             return undefined;
           }

@@ -1708,8 +1708,8 @@
     },
     {
       "path": "src/abi.ts",
-      "sha256": "a4483b42bf19e431f89b8d4de6902ea9b5f1dddd021ac986de5b98e6360ce449",
-      "lines": 141,
+      "sha256": "46f1132c2af0a349dd9bcfbfd9aa8254a6b91516f66f803cd02e795288826961",
+      "lines": 142,
       "imports": [
         {
           "local": "parseAbi",
@@ -24734,14 +24734,116 @@
     },
     {
       "path": "src/liquidation-math.ts",
-      "sha256": "ee36ad2f8c142118b57060cdf18e8ea94de5cf762261f154cae9fbce6cca90dd",
-      "lines": 99,
+      "sha256": "1acd2da4fa58a8c67510246c45d8e24220ead05178fe4510bd2b08b2dce91fa4",
+      "lines": 183,
       "imports": [],
       "functions": [
         {
           "module": "src/liquidation-math.ts",
+          "name": "decodeLiquidationProtocolFeeBps",
+          "line": 44,
+          "params": [
+            {
+              "name": "configWord",
+              "type": "bigint",
+              "optional": false
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "Number",
+            "String",
+            "isFinite"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "liquidationProtocolFee ${bps} bps is outside 0..10000; refusing to guess a fee",
+            "reserve configuration word must be non-negative, got ${String(configWord)}"
+          ],
+          "callers": [
+            "src/market.ts"
+          ]
+        },
+        {
+          "module": "src/liquidation-math.ts",
+          "name": "netLiquidationBonus",
+          "line": 61,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  liquidationBonusBps: number;\n  protocolFeeBps: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "NetBonus",
+          "returnKeys": [
+            "grossBonusBps",
+            "netBonusBps",
+            "netLiquidationBonusBps",
+            "protocolFeeBps"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "isInteger"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "liquidationBonusBps ${String(input.liquidationBonusBps)} must be an integer >= 10000",
+            "protocolFeeBps ${String(input.protocolFeeBps)} must be an integer in 0..10000"
+          ],
+          "callers": [
+            "src/market.ts"
+          ]
+        },
+        {
+          "module": "src/liquidation-math.ts",
+          "name": "dustRuleRefusal",
+          "line": 89,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  debtBeforeUsd8: bigint;\n  debtCoveredUsd8: bigint;\n  collateralBeforeUsd8: bigint;\n  /** Liquidator collateral plus the protocol fee, as Aave compares it. */\n  collateralRemovedUsd8: bigint;\n  minLeftoverUsd8?: bigint;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "DustVerdict",
+          "returnKeys": [
+            "code",
+            "ok",
+            "reason",
+            "rule"
+          ],
+          "complete": true,
+          "calls": [
+            "String"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "dust_leftover"
+          ],
+          "callers": [
+            "src/market.ts"
+          ]
+        },
+        {
+          "module": "src/liquidation-math.ts",
           "name": "maxLiquidatableDebt",
-          "line": 52,
+          "line": 136,
           "params": [
             {
               "name": "input",
@@ -24771,7 +24873,7 @@
         {
           "module": "src/liquidation-math.ts",
           "name": "sizeLiquidation",
-          "line": 81,
+          "line": 165,
           "params": [
             {
               "name": "input",
@@ -25651,8 +25753,8 @@
     },
     {
       "path": "src/market.ts",
-      "sha256": "6d7b7e4309e1f56502552c1050866ecd88cf56c07aeab49788df87d0897b4c4f",
-      "lines": 1830,
+      "sha256": "a15177d9730a29fe7cda439f5c5121a7ef8d141f093cd801f1ed9e6ca958a213",
+      "lines": 1900,
       "imports": [
         {
           "local": "decodeFunctionResult",
@@ -25785,8 +25887,23 @@
           "from": "./flash-fee.js"
         },
         {
+          "local": "decodeLiquidationProtocolFeeBps",
+          "imported": "decodeLiquidationProtocolFeeBps",
+          "from": "./liquidation-math.js"
+        },
+        {
+          "local": "dustRuleRefusal",
+          "imported": "dustRuleRefusal",
+          "from": "./liquidation-math.js"
+        },
+        {
           "local": "maxLiquidatableDebt",
           "imported": "maxLiquidatableDebt",
+          "from": "./liquidation-math.js"
+        },
+        {
+          "local": "netLiquidationBonus",
+          "imported": "netLiquidationBonus",
           "from": "./liquidation-math.js"
         },
         {
@@ -25929,7 +26046,7 @@
         {
           "module": "src/market.ts",
           "name": "clearsProfitFloor",
-          "line": 77,
+          "line": 82,
           "params": [
             {
               "name": "bonusBps",
@@ -25970,7 +26087,7 @@
         {
           "module": "src/market.ts",
           "name": "floorDisagreement",
-          "line": 101,
+          "line": 106,
           "params": [
             {
               "name": "keeperBps",
@@ -26000,7 +26117,7 @@
         {
           "module": "src/market.ts",
           "name": "liveProfitFloorRefusal",
-          "line": 121,
+          "line": 126,
           "params": [
             {
               "name": "bps",
@@ -26033,7 +26150,7 @@
         {
           "module": "src/market.ts",
           "name": "ticketFor",
-          "line": 253,
+          "line": 258,
           "params": [
             {
               "name": "symbol",
@@ -26066,7 +26183,7 @@
         {
           "module": "src/market.ts",
           "name": "rankByBonus",
-          "line": 280,
+          "line": 285,
           "params": [
             {
               "name": "candidates",
@@ -26093,7 +26210,7 @@
         {
           "module": "src/market.ts",
           "name": "seizeFitsCollateral",
-          "line": 298,
+          "line": 303,
           "params": [
             {
               "name": "input",
@@ -26123,7 +26240,7 @@
         {
           "module": "src/market.ts",
           "name": "refuseOversized",
-          "line": 333,
+          "line": 338,
           "params": [
             {
               "name": "opp",

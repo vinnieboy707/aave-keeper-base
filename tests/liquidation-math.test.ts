@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { maxLiquidatableDebt, sizeLiquidation } from '../src/liquidation-math.js';
+import {
+  decodeLiquidationProtocolFeeBps,
+  dustRuleRefusal,
+  maxLiquidatableDebt,
+  MIN_LEFTOVER_BASE_USD8,
+  netLiquidationBonus,
+  sizeLiquidation,
+} from '../src/liquidation-math.js';
 
 const USDC = { decimals: 6, price8: 100_000_000n }; // $1.00
 const WETH = { decimals: 18, price8: 155_208_000_000n }; // $1,552.08
@@ -180,4 +187,101 @@ test('a bonus below the debt value is rejected', () => {
       }),
     /must be >= 10000/,
   );
+});
+
+test('decodes Aave liquidationProtocolFee from bits 152..167 and nets it out of the bonus', () => {
+  // Live mainnet read at block 26720004 (2026-12-26 22:53 PST): WETH bonus
+  // 10500, protocol fee 2000; USDC bonus 10450, fee 2000; weETH 10700, fee 1000.
+  const wethWord = (10500n << 32n) | (2000n << 152n);
+  const usdcWord = (10450n << 32n) | (2000n << 152n);
+  const weethWord = (10700n << 32n) | (1000n << 152n);
+  assert.equal(decodeLiquidationProtocolFeeBps(wethWord), 2000);
+  assert.equal(decodeLiquidationProtocolFeeBps(usdcWord), 2000);
+  assert.equal(decodeLiquidationProtocolFeeBps(weethWord), 1000);
+  assert.deepEqual(netLiquidationBonus({ liquidationBonusBps: 10500, protocolFeeBps: 2000 }), {
+    grossBonusBps: 500,
+    protocolFeeBps: 2000,
+    netBonusBps: 400,
+    netLiquidationBonusBps: 10400,
+  });
+  assert.equal(netLiquidationBonus({ liquidationBonusBps: 10450, protocolFeeBps: 2000 }).netBonusBps, 360);
+  assert.equal(netLiquidationBonus({ liquidationBonusBps: 10700, protocolFeeBps: 1000 }).netBonusBps, 630);
+  assert.equal(netLiquidationBonus({ liquidationBonusBps: 10500, protocolFeeBps: 0 }).netBonusBps, 500);
+  assert.throws(() => decodeLiquidationProtocolFeeBps(10001n << 152n), /outside 0\.\.10000/);
+  assert.throws(() => decodeLiquidationProtocolFeeBps(-1n), /non-negative/);
+  assert.throws(() => netLiquidationBonus({ liquidationBonusBps: 9999, protocolFeeBps: 0 }), />= 10000/);
+});
+
+test('Aave dust guard refuses a partial close that leaves either side below 1000e8', () => {
+  const usd = (n: number) => BigInt(n) * 100_000_000n;
+  assert.equal(MIN_LEFTOVER_BASE_USD8, usd(1000));
+  // Repay $2,000 of a $4,000 reserve debt against $2,300 collateral with a 5%
+  // bonus (gross removed $2,100): debt left $2,000, collateral left $200 -> revert.
+  const dust = dustRuleRefusal({
+    debtBeforeUsd8: usd(4000),
+    debtCoveredUsd8: usd(2000),
+    collateralBeforeUsd8: usd(2300),
+    collateralRemovedUsd8: usd(2100),
+  });
+  assert.equal(dust.ok, false);
+  if (!dust.ok) {
+    assert.equal(dust.code, 'dust_leftover');
+    assert.equal(dust.rule, 'dust-rule');
+    assert.match(dust.reason, /both must be >= 100000000000/);
+  }
+  // The same partial close with $3,200 collateral leaves $1,100 on both sides: pass.
+  assert.deepEqual(
+    dustRuleRefusal({
+      debtBeforeUsd8: usd(4000),
+      debtCoveredUsd8: usd(2000),
+      collateralBeforeUsd8: usd(3200),
+      collateralRemovedUsd8: usd(2100),
+    }),
+    { ok: true },
+  );
+  // Closing the whole debt or the whole collateral is always allowed, even with dust left.
+  assert.deepEqual(
+    dustRuleRefusal({
+      debtBeforeUsd8: usd(4000),
+      debtCoveredUsd8: usd(4000),
+      collateralBeforeUsd8: usd(2300),
+      collateralRemovedUsd8: usd(200),
+    }),
+    { ok: true },
+  );
+  assert.deepEqual(
+    dustRuleRefusal({
+      debtBeforeUsd8: usd(4000),
+      debtCoveredUsd8: usd(200),
+      collateralBeforeUsd8: usd(2300),
+      collateralRemovedUsd8: usd(2300),
+    }),
+    { ok: true },
+  );
+  // Exactly 1000e8 is allowed; one base unit below refuses.
+  assert.deepEqual(
+    dustRuleRefusal({
+      debtBeforeUsd8: usd(3000),
+      debtCoveredUsd8: usd(2000),
+      collateralBeforeUsd8: usd(3100),
+      collateralRemovedUsd8: usd(2100),
+    }),
+    { ok: true },
+  );
+  assert.equal(
+    dustRuleRefusal({
+      debtBeforeUsd8: usd(3000),
+      debtCoveredUsd8: usd(2000),
+      collateralBeforeUsd8: usd(3100),
+      collateralRemovedUsd8: usd(2100) + 1n,
+    }).ok,
+    false,
+  );
+  assert.equal(dustRuleRefusal({
+    debtBeforeUsd8: usd(2000),
+    debtCoveredUsd8: usd(1000),
+    collateralBeforeUsd8: usd(2000),
+    collateralRemovedUsd8: usd(1000),
+    minLeftoverUsd8: 0n,
+  }).ok, false);
 });

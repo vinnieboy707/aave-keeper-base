@@ -1178,6 +1178,15 @@
       },
       "TreasuryChanged": {
         "when": "The owner set or cleared the optional profit treasury; zero means profit goes to the immutable owner."
+      },
+      "AllowedPoolChanged": {
+        "when": "setAllowedPool succeeded. It records the pool and the new allow state."
+      },
+      "AllowedV4PoolChanged": {
+        "when": "setAllowedV4Pool succeeded. It records the V4 pool key hash and the new allow state."
+      },
+      "V2FeeChanged": {
+        "when": "setV2Fee succeeded. It records the V2 pair and the new fee in bps."
       }
     },
     "abi": [
@@ -1686,6 +1695,44 @@
         "anonymous": false,
         "inputs": [
           {
+            "indexed": true,
+            "internalType": "address",
+            "name": "pool",
+            "type": "address"
+          },
+          {
+            "indexed": false,
+            "internalType": "bool",
+            "name": "allowed",
+            "type": "bool"
+          }
+        ],
+        "name": "AllowedPoolChanged",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "bytes32",
+            "name": "keyHash",
+            "type": "bytes32"
+          },
+          {
+            "indexed": false,
+            "internalType": "bool",
+            "name": "allowed",
+            "type": "bool"
+          }
+        ],
+        "name": "AllowedV4PoolChanged",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
             "indexed": false,
             "internalType": "uint16",
             "name": "bps",
@@ -2058,6 +2105,25 @@
           }
         ],
         "name": "TreasuryChanged",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "pair",
+            "type": "address"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint16",
+            "name": "bps",
+            "type": "uint16"
+          }
+        ],
+        "name": "V2FeeChanged",
         "type": "event"
       },
       {

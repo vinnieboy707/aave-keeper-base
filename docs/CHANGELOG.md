@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-27 - Backlog and link lessons applied to code and contracts (m375, spec version 39)
+
+spec-version: 39
+spec-sha256: bb68c8893eadef34dbb9961c3e90eee0900112a1418807e446578f5d2a94a446
+
+- **What changed.** Applied five verified backlog/link lessons: Aave `liquidationProtocolFee` read from `Pool.getConfiguration` and netted out of the bonus used for sizing and net; Aave V3.3+ dust guard refusing partial closes that leave either reserve debt or reserve collateral below `1000e8`; events on the owner-only setters in `contracts/FlashLiquidator.sol` (`AllowedPoolChanged`, `AllowedV4PoolChanged`, `V2FeeChanged`) and `contracts/UniversalExecutor.sol` (`V2FeeChanged`, `MaxLoanChanged`); static guards against `tx.origin`, `selfdestruct` and the removed `PriceOracleSentinel`. Live verification: Ethereum block 26720004 `getConfiguration` read 2026-12-26 22:53 PST (WETH fee 2000/net 400, USDC 2000/360, weETH 1000/630); 2,284-row real-block bucket replay at 22:56–22:58 PST; Base block 75822463 has no universal deployment, Ethereum block 26720043 legacy contract is 7,678 bytes. Added `docs/BACKLOG-LESSONS.md` with all 19 links (3 unreadable) and rejected items, added the rules to `AGENTS.md`, recorded the three new event meanings and refreshed the spec ABI, and added red proofs 386–390 with KE-386–390.
+- **Checks and limits.** Focused tests pass (67 in the touched market/math/contract files); `compile:contract` exit 0; red proofs each exit 1 and restored green exit 0. No money moved, no owner command ran, no contract deployed. GitHub Actions billing lock and missing `forge` remain external limits.
+
 ## 2026-12-27 - Fire guardrails enforced end to end (m374, spec version 39)
 
 spec-version: 39

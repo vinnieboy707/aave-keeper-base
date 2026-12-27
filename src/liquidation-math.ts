@@ -35,6 +35,90 @@ export interface Sizing {
 export const CLOSE_FACTOR_HF_THRESHOLD = 0.95;
 /** Aave V3: positions this small (either side, in base currency) may be taken whole. */
 export const SMALL_POSITION_USD = 2000;
+/** Aave V3 LiquidationLogic.MIN_LEFTOVER_BASE = 1000e8 base units, read 2026-12-26 22:55 PST. */
+export const MIN_LEFTOVER_BASE_USD8 = 1000n * 10n ** 8n;
+/** Bit offset of liquidationProtocolFee in the Aave V3 ReserveConfigurationMap word. */
+export const LIQUIDATION_PROTOCOL_FEE_SHIFT = 152n;
+
+/** Decode the liquidation protocol fee in bps from Pool.getConfiguration(asset). */
+export function decodeLiquidationProtocolFeeBps(configWord: bigint): number {
+  if (configWord < 0n) throw new Error(`reserve configuration word must be non-negative, got ${String(configWord)}`);
+  const bps = Number((configWord >> LIQUIDATION_PROTOCOL_FEE_SHIFT) & 0xffffn);
+  if (!Number.isFinite(bps) || bps < 0 || bps > 10_000) {
+    throw new Error(`liquidationProtocolFee ${bps} bps is outside 0..10000; refusing to guess a fee`);
+  }
+  return bps;
+}
+
+export interface NetBonus {
+  grossBonusBps: number;
+  protocolFeeBps: number;
+  netBonusBps: number;
+  netLiquidationBonusBps: number;
+}
+
+/** Deduct Aave's protocol fee share from the bonus; 5% bonus with 20% fee is 4% net. */
+export function netLiquidationBonus(input: {
+  liquidationBonusBps: number;
+  protocolFeeBps: number;
+}): NetBonus {
+  if (!Number.isInteger(input.liquidationBonusBps) || input.liquidationBonusBps < 10_000) {
+    throw new Error(`liquidationBonusBps ${String(input.liquidationBonusBps)} must be an integer >= 10000`);
+  }
+  if (!Number.isInteger(input.protocolFeeBps) || input.protocolFeeBps < 0 || input.protocolFeeBps > 10_000) {
+    throw new Error(`protocolFeeBps ${String(input.protocolFeeBps)} must be an integer in 0..10000`);
+  }
+  const grossBonusBps = input.liquidationBonusBps - 10_000;
+  const feeOnBonusBps = (grossBonusBps * input.protocolFeeBps) / 10_000;
+  const netBonusBps = grossBonusBps - feeOnBonusBps;
+  return {
+    grossBonusBps,
+    protocolFeeBps: input.protocolFeeBps,
+    netBonusBps,
+    netLiquidationBonusBps: 10_000 + netBonusBps,
+  };
+}
+
+export type DustVerdict = { ok: true } | { ok: false; code: 'dust_leftover'; rule: 'dust-rule'; reason: string };
+
+/**
+ * Aave V3.3+ dust guard: a partial liquidation must leave both the reserve's
+ * remaining debt and remaining collateral at or above MIN_LEFTOVER_BASE (1000e8).
+ * A full debt or full collateral close is always allowed.
+ */
+export function dustRuleRefusal(input: {
+  debtBeforeUsd8: bigint;
+  debtCoveredUsd8: bigint;
+  collateralBeforeUsd8: bigint;
+  /** Liquidator collateral plus the protocol fee, as Aave compares it. */
+  collateralRemovedUsd8: bigint;
+  minLeftoverUsd8?: bigint;
+}): DustVerdict {
+  const min = input.minLeftoverUsd8 ?? MIN_LEFTOVER_BASE_USD8;
+  if (min <= 0n) {
+    return { ok: false, code: 'dust_leftover', rule: 'dust-rule', reason: `minLeftoverUsd8 must be positive, got ${String(min)}` };
+  }
+  if (
+    input.debtBeforeUsd8 < 0n || input.debtCoveredUsd8 < 0n ||
+    input.collateralBeforeUsd8 < 0n || input.collateralRemovedUsd8 < 0n
+  ) {
+    return { ok: false, code: 'dust_leftover', rule: 'dust-rule', reason: 'dust inputs must be non-negative base-currency values' };
+  }
+  if (input.debtCoveredUsd8 >= input.debtBeforeUsd8 || input.collateralRemovedUsd8 >= input.collateralBeforeUsd8) {
+    return { ok: true };
+  }
+  const debtLeft = input.debtBeforeUsd8 - input.debtCoveredUsd8;
+  const collateralLeft = input.collateralBeforeUsd8 - input.collateralRemovedUsd8;
+  if (debtLeft < min || collateralLeft < min) {
+    return {
+      ok: false,
+      code: 'dust_leftover',
+      rule: 'dust-rule',
+      reason: `partial liquidation leaves debt ${String(debtLeft)} and collateral ${String(collateralLeft)} base8; both must be >= ${String(min)} or one side must close fully`,
+    };
+  }
+  return { ok: true };
+}
 
 /**
  * The largest amount Aave will actually liquidate for one reserve, which is not

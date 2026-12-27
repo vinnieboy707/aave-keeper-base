@@ -2,7 +2,7 @@
 
 One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md): the fault, the fix commit when the proof records one (otherwise "not recorded in TEST-RED-PROOFS row N"), the guarding test as "file :: test name", and the proof row it comes from. The ledger is checked by `npm run check:known-errors`: a row whose test does not exist in the repo is an orphan and fails, and a new fault row in TEST-RED-PROOFS.md with no ledger row fails. To add a fault, add its proof row and its ledger row together.
 
-385 rows, each naming an existing test.
+390 rows, each naming an existing test.
 
 | ID | Fault | Fix commit | Guarding test | Source |
 | --- | --- | --- | --- | --- |
@@ -391,3 +391,8 @@ One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PR
 | KE-383 | m374 rule 8 STOP kill switch removed: STOP does not trip the switch | not recorded in TEST-RED-PROOFS row 383 | `tests/fire-guardrails.test.ts :: rule 8 kill switch trips on STOP, host failure, rate limit, stale or missing heartbeat` | TEST-RED-PROOFS row 383 |
 | KE-384 | m374 rule 9 wallet gas floor removed from health: a wallet below one gas attempt is not dead | not recorded in TEST-RED-PROOFS row 384 | `tests/fire-guardrails.test.ts :: rule 9 alive, hurting and dead come from runner-health with hurting share 20% and dead report` | TEST-RED-PROOFS row 384 |
 | KE-385 | m374 rule 10 failure record rule removed: a failure record stops naming the rule it adds | not recorded in TEST-RED-PROOFS row 385 | `tests/fire-guardrails.test.ts :: rule 10 every refusal writes a failure record with the code, reason and rule it adds` | TEST-RED-PROOFS row 385 |
+| KE-386 | m375 protocol fee netting removed: protocol fee no longer deducted from the bonus | not recorded in TEST-RED-PROOFS row 386 | `tests/liquidation-math.test.ts :: decodes Aave liquidationProtocolFee from bits 152..167 and nets it out of the bonus` | TEST-RED-PROOFS row 386 |
+| KE-387 | m375 dust guard removed: partial close may leave the reserve below 1000e8 | not recorded in TEST-RED-PROOFS row 387 | `tests/liquidation-math.test.ts :: Aave dust guard refuses a partial close that leaves either side below 1000e8` | TEST-RED-PROOFS row 387 |
+| KE-388 | m375 admin setter event removed: setAllowedPool emits no event | not recorded in TEST-RED-PROOFS row 388 | `tests/backlog-lessons.test.ts :: every admin setter in the contracts is owner-gated and emits an event` | TEST-RED-PROOFS row 388 |
+| KE-389 | m375 dangerous primitive guard removed: tx.origin added to a contract | not recorded in TEST-RED-PROOFS row 389 | `tests/backlog-lessons.test.ts :: no contract or source file uses tx.origin or selfdestruct` | TEST-RED-PROOFS row 389 |
+| KE-390 | m375 sentinel guard removed: PriceOracleSentinel dependency added to source | not recorded in TEST-RED-PROOFS row 390 | `tests/backlog-lessons.test.ts :: does not depend on the removed PriceOracleSentinel (Aave V3.7)` | TEST-RED-PROOFS row 390 |

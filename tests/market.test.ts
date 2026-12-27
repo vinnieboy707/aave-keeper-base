@@ -47,6 +47,8 @@ interface Reserve {
   symbol: string;
   decimals: number;
   bonusBps: number;
+  /** Aave liquidation protocol fee in bps; defaults to 0 for older fixtures. */
+  protocolFeeBps?: number;
   /** Liquidation threshold in bps; defaults to 8000, so only a dead reserve says 0. */
   thresholdBps?: number;
   /** Active flag from getReserveConfigurationData; defaults to true. */
@@ -95,6 +97,7 @@ const innerAbi = parseAbi([
   'function getUserReserveData(address asset, address user) view returns (uint256 currentATokenBalance, uint256 currentStableDebt, uint256 currentVariableDebt, uint256 principalStableDebt, uint256 scaledVariableDebt, uint256 stableBorrowRate, uint256 liquidityRate, uint40 stableRateLastUpdated, bool usageAsCollateralEnabled)',
   'function symbol() view returns (string)',
   'function getUserAccountData(address user) view returns (uint256 totalCollateralBase, uint256 totalDebtBase, uint256 availableBorrowsBase, uint256 currentLiquidationThreshold, uint256 ltv, uint256 healthFactor)',
+  'function getConfiguration(address asset) view returns (uint256)',
 ]);
 
 function fake(script: Script) {
@@ -118,6 +121,8 @@ function fake(script: Script) {
       r.frozen ?? false,
     ] as const;
   const positionOf = (r: Reserve) => [r.collateral, 0n, r.debt, 0n, 0n, 0n, 0n, 0, true] as const;
+  const configWordOf = (r: Reserve): bigint =>
+    (BigInt(r.bonusBps) << 32n) | (BigInt(r.protocolFeeBps ?? 0) << 152n);
   const priceOf = (r: Reserve) => BigInt(Math.round(r.priceUsd * Number(USD_8)));
   const accountOf = () => {
     // Aave reports collateral and total debt in USD base units (8 decimals).
@@ -231,6 +236,11 @@ function fake(script: Script) {
         const r = byAsset.get(target ?? '');
         if (r === undefined) throw new Error(`unknown reserve ${target}`);
         return configOf(r);
+      }
+      if (fn === 'getConfiguration') {
+        const r = byAsset.get(target ?? '');
+        if (r === undefined) throw new Error(`unknown reserve ${target}`);
+        return configWordOf(r);
       }
       if (fn === 'symbol') return byAsset.get(target ?? '')?.symbol ?? '???';
       if (fn === 'getAssetPrice') {
@@ -1462,5 +1472,67 @@ describe('the collateral bonus rule', () => {
     assert.ok(opp !== undefined);
     assert.equal(opp.collateralAsset.symbol, 'cbETH', 'a frozen reserve must not be ranked even with a higher bonus');
     assert.equal(opp.bonusBps, 500);
+  });
+});
+
+describe('backlog lessons: protocol fee and dust rule', () => {
+  it('nets the Aave liquidation protocol fee out of the bonus used for sizing and net', async () => {
+    const base = {
+      healthFactor: 0.5,
+      reserves: [
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 100_000_000_000n },
+        { asset: WETH, symbol: 'cbETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 1_000_000_000_000_000_000_000n, debt: 0n },
+      ],
+    } as const;
+    const free = await marketReader(fake({ ...base, reserves: base.reserves.map((r) => ({ ...r })) }).client).assess(USER);
+    assert.ok(free !== undefined);
+    assert.equal(free.bonusBps, 500, 'no protocol fee: the full 500 bps bonus is used');
+    assert.ok(free.grossBonusUsd > 0, `gross bonus ${free.grossBonusUsd}`);
+
+    const { client, calls } = fake({
+      ...base,
+      reserves: base.reserves.map((r) => (r.symbol === 'USDC' ? { ...r, protocolFeeBps: 2000 } : { ...r })),
+    });
+    const charged = await marketReader(client).assess(USER);
+    assert.ok(charged !== undefined);
+    assert.ok(calls.includes('getConfiguration'), 'the fee must come from Pool.getConfiguration');
+    assert.equal(charged.bonusBps, 400, 'a 5% bonus with a 20% protocol fee is 4% net');
+    assert.ok(free.netUsd - charged.netUsd > 50, `fee must reduce net: ${charged.netUsd} vs ${free.netUsd}`);
+    assert.ok(charged.netUsd < free.netUsd, 'the net after the protocol fee cannot exceed the fee-free net');
+  });
+
+  it('refuses a pair when the protocol fee cannot be read instead of assuming zero', async () => {
+    const script = {
+      healthFactor: 0.5,
+      reserves: [
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 100_000_000_000n },
+        { asset: WETH, symbol: 'cbETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 1_000_000_000_000_000_000_000n, debt: 0n },
+      ],
+    };
+    const { client: good } = fake(script);
+    const brokenClient: KeeperClient = {
+      ...good,
+      readContract: async (args: { functionName: string }) => {
+        if (args.functionName === 'getConfiguration') throw new Error('configuration unreadable');
+        return (good.readContract as (a: unknown) => Promise<unknown>)(args);
+      },
+    } as KeeperClient;
+    assert.equal(await marketReader(brokenClient).assess(USER), undefined);
+  });
+
+  it('refuses a partial liquidation that would leave reserve collateral below 1000 base units', async () => {
+    const reserve = (collateral: bigint) => [
+      { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 4_000_000_000n },
+      { asset: WETH, symbol: 'cbETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral, debt: 0n },
+    ];
+    // $4,000 debt, $2,300 collateral, HF 0.96: 50% close repays $2,000 and
+    // removes $2,100, leaving only $200 of collateral (< 1000): MustNotLeaveDust.
+    const dust = await marketReader(fake({ healthFactor: 0.96, reserves: reserve(1_150_000_000_000_000_000n) }).client).assess(USER);
+    assert.equal(dust, undefined);
+
+    // $3,200 collateral leaves $1,100 of collateral and $2,000 of debt: allowed.
+    const clean = await marketReader(fake({ healthFactor: 0.96, reserves: reserve(1_600_000_000_000_000_000n) }).client).assess(USER);
+    assert.ok(clean !== undefined, 'a partial close that leaves >= 1000 on both sides must stay allowed');
+    assert.ok(clean.debtToCoverUsd <= 2000 && clean.debtToCoverUsd > 1900);
   });
 });

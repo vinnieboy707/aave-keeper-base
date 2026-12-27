@@ -634,6 +634,53 @@ record; zero silent catches or dropped promises. Source:
 Trip: `FAILED` line and JSONL record; no refusal hidden as zero or success.
 Test: `rule 10 ...` and `tests/strict-check.test.ts`.
 
+### Backlog and link rules (m375)
+
+These five rules were mined from the old-block backlogs and Chenzo's links,
+checked against live chain data or a local replay on real block data, and pinned
+by tests. The full table, rejected items and the 19-link read log are in
+[docs/BACKLOG-LESSONS.md](docs/BACKLOG-LESSONS.md).
+
+1. **Protocol fee comes out of the bonus.** Value: read Aave
+   `Pool.getConfiguration(asset)` and decode `liquidationProtocolFee` at bits
+   152..167; a 5% bonus with a 20% fee is 4% net. Source:
+   `docs/research/liquidation-lifecycle-2026-12-25.md` §6.5 (read 2026-12-25
+   11:39 PST), live `getConfiguration` read at Ethereum block 26720004 (2026-12-26
+   22:53 PST), 2,284-row bucket replay (2026-12-26 22:57 PST). Code:
+   `decodeLiquidationProtocolFeeBps`, `netLiquidationBonus` in
+   `src/liquidation-math.ts`, used by `src/market.ts`; unreadable fee refuses.
+   Trip: refuse the pair `protocol-fee`; never assume zero. Test: `decodes Aave
+   liquidationProtocolFee ...`.
+2. **Aave dust guard.** Value: a partial liquidation must leave both remaining
+   reserve debt and remaining reserve collateral at or above
+   `MIN_LEFTOVER_BASE = 1000e8`; a full debt or full collateral close is always
+   allowed. Source: `docs/research/liquidation-lifecycle-2026-12-25.md` §6.5
+   (read 2026-12-25 11:39 PST), m355 audit (read 2026-12-25 11:54 PST), 179-row
+   real-block replay (2026-12-26 22:57 PST). Code: `dustRuleRefusal` in
+   `src/liquidation-math.ts`, called by `src/market.ts`. Trip: refuse the pair
+   `dust_leftover`; never send a partial close that reverts `MustNotLeaveDust`.
+   Test: `Aave dust guard refuses ...`.
+3. **Owner actions are observable.** Value: every owner-only setter emits an
+   event. Source: m355 audit §9.4 (read 2026-12-25 11:54 PST); Solidity
+   introduction and ISDA smart contracts (read 2026-12-26 22:45 PST). Code:
+   `AllowedPoolChanged`, `AllowedV4PoolChanged`, `V2FeeChanged` in
+   `contracts/FlashLiquidator.sol`; `V2FeeChanged`, `MaxLoanChanged` in
+   `contracts/UniversalExecutor.sol`. Trip: static test fails if an event or
+   owner gate is missing. Test: `every admin setter ...`.
+4. **No dangerous primitives.** Value: no `tx.origin`, no `selfdestruct`; owner
+   setters stay owner-gated. Source: m355 audit §9.2/§9.4 (read 2026-12-25
+   11:54 PST); Solidity, IEEE and OpenZeppelin links (read 2026-12-26 22:45
+   PST). Code: static source scan in `tests/backlog-lessons.test.ts`. Trip: test
+   fails on either primitive. Test: `no contract or source file uses tx.origin or
+   selfdestruct`.
+5. **No removed oracle sentinel.** Value: Aave V3.7 removed
+   `PriceOracleSentinel`; read the oracle directly and keep zero sentinel
+   dependencies. Source: https://aave.com/docs/aave-v3/smart-contracts (read
+   2026-12-26 22:45 PST); lifecycle §6 (read 2026-12-25 11:39 PST). Code:
+   direct price batches in `src/market.ts` and `src/oracle-batch.ts`; static
+   guard in `tests/backlog-lessons.test.ts`. Trip: test fails on a sentinel
+   reference. Test: `does not depend on the removed PriceOracleSentinel ...`.
+
 ### Findings from the last three tasks (m373, m375, m376)
 
 - **m373 runner and flash lenders.** `scripts/continuous-runner.ts` holds one

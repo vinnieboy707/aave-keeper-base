@@ -455,6 +455,9 @@ abstract contract UniversalLiquidatorBase {
     event CoinbaseBribeBpsChanged(uint16 bps);
     event CoinbaseBribePaid(address indexed coinbase, uint256 amount);
     event LiquidationAttempt(address indexed user, uint256 attempt, uint256 amount);
+    event AllowedPoolChanged(address indexed pool, bool allowed);
+    event AllowedV4PoolChanged(bytes32 indexed keyHash, bool allowed);
+    event V2FeeChanged(address indexed pair, uint16 bps);
 
     // --- Constants ------------------------------------------------------------
     uint8 internal constant PROVIDER_AAVE = 1;
@@ -1892,12 +1895,14 @@ contract FlashLiquidator is UniversalLiquidatorBase {
         if (msg.sender != owner) revert NotOwner();
         if (pool_ == address(0)) revert ZeroAddress();
         allowedPool[pool_] = allowed;
+        emit AllowedPoolChanged(pool_, allowed);
     }
 
     /// @notice Owner-only: allow or revoke one Uniswap V4 pool key.
     function setAllowedV4Pool(bytes32 keyHash, bool allowed) external {
         if (msg.sender != owner) revert NotOwner();
         allowedV4Pool[keyHash] = allowed;
+        emit AllowedV4PoolChanged(keyHash, allowed);
     }
 
     /// @dev The hash a V4 leg is allowlisted by; fee 0 resolves to `swapFee`.
@@ -1913,6 +1918,7 @@ contract FlashLiquidator is UniversalLiquidatorBase {
         if (bps == 0 || bps > 1_000) revert BadV2Fee(bps);
         if (pair.code.length == 0) revert ProviderHasNoCode(pair);
         v2FeeBps[pair] = bps;
+        emit V2FeeChanged(pair, bps);
     }
 
     /// @notice Returns tokens stranded in this contract. Works while paused.
