@@ -176,6 +176,23 @@ Recorded 2026-12-26 20:48:34-36 UTC in `tests/rate-budget.test.ts`: each rule te
 | every host carries a vendor doc URL, read time and proof for any non-vendor row | docCheck removed from publicnode-eth: test fails, exit 1 (`/tmp/m370-red-proof.log`) | restored row: test passes, exit 0 (`/tmp/m370-green.log`) |
 | a vendor number changed without its doc citation is refused | sourceUrl removed from flashbots-relay: test fails, exit 1 (`/tmp/m370-red-citation.log`) | restored row: test passes, exit 0 (`/tmp/m370-green.log`) |
 
+## Read merging and call budget (m371)
+
+One call now carries every answer that can share a host, a block and a method. Every merged path has a size cap, pins one block per batch, falls back to the single calls when the aggregate fails or a row fails, and keeps a failed item FAILED (never zero).
+
+| Read path | Before | After | Cap and fallback |
+| --- | --- | --- | --- |
+| Reserve holdings (`src/holdings.ts`) | 3 calls per reserve: balanceOf, symbol, decimals | 1 Multicall3 call for up to 100 reserves, balance + symbol + decimals per reserve at one pinned block | `HOLDINGS_BATCH_RESERVES = 100`; failed aggregate falls back to one read per reserve; a failed balance is retried alone and throws if it fails again, never zero; failed metadata keeps the address label and 18 decimals |
+| Price hook holdings map (`src/price-hook.ts`, `src/keeper.ts`) | 1 call per account x reserve: 97 accounts x 15 reserves = 1,455 getUserReserveData calls at startup | Multicall3, up to 200 pairs per call (8 calls for the same 1,455 pairs) at one pinned block | `EXPOSURE_BATCH_PAIRS = 200`; failed aggregate falls back to single calls; a failed row is retried alone and stays FAILED if that fails, which refuses the partial map |
+| Keeper price sources (`src/keeper.ts`, `src/price-hook.ts`) | 1 getSourceOfAsset call per watched reserve | Multicall3, up to 200 assets per call at one pinned block | `PRICE_SOURCE_BATCH_ASSETS = 200`; failed aggregate or row falls back to the single getSourceOfAsset call; a failed asset is warned and left out, never reported as a feed |
+| Single-asset oracle price (`src/market.ts` `priceUsd`) | 1 getAssetPrice call for one reserve when the 30 s cache missed | 1 Multicall3 call for every reserve, cached for all of them; the next reserve price costs no call | target row failure retries one single-asset call; a second failure throws, never zero |
+
+Already merged before this change: keeper head read (accounts and oracle prices in one Multicall3), `readOraclePrices`, `accountDataBatch`, `reservePositions`, `reserveMetas`, 1inch spot prices (all token addresses in one URL), `watch:near` (Multicall3 batches of 400), `scripts/liquidation-watch.mjs` account data and per-account reserve data (multicall), `scripts/borrower-buckets-enrich.mjs` reserve and oracle reads (multicall).
+
+One-call-per-item reads that cannot share one call: a DEX quote is one pair at one size on one route, so ten sizes need ten quotes; the two methods in `scripts/crossing-watch.ts` are deliberately different methods (multicall and direct) for confirmation. One-off read-only operator scripts `scripts/liquidation-watch.mjs` (oracle prices and Chainlink feed rows), `scripts/universe.ts` (provider reserve loops) and `scripts/sweep.ts` (reserve balances) still walk lists item by item; they are command scripts, not keeper loops, and are the next candidates if wanted.
+
+Proof for m371 (2026-12-26, PST; commands run from the repo root): `npx tsc --noEmit` exit 0; `node --import tsx --test tests/market.test.ts tests/debt-money.test.ts tests/price-hook.test.ts tests/oracle-batch.test.ts` 93 pass, 0 fail, exit 0; extra suite `tests/watch-mainnet-output.test.ts`, `tests/keeper-webhook-wiring.test.ts`, `tests/m341-decisions.test.ts`, `tests/mainnet-oracle.test.ts` 40 pass, 0 fail, exit 0. Red proofs: a failed balance changed to skip as zero made the holdings test fail, exit 1 (`/tmp/m371-red-zero-balance.log`); a failed exposure changed to a zero exposure made the price-hook test fail, exit 1 (`/tmp/m371-red-zero-exposure.log`); both restored and the same tests passed, exit 0 (`/tmp/m371-green.log`). Two stale tests from earlier commits were updated with this change: `jobs/rate-budget/last.json` is allowlisted as the rate-budget job's own output, and the keeper webhook wiring count is 18.
+
 ## What needs Chenzo (key, money, decision or live outside fact)
 
 Every remaining item below needs Chenzo; nothing else is open in this task.

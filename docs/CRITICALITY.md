@@ -305,7 +305,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `data/radar/alerts-2026-12-26.jsonl` | data | Record of every alert the radar would have fired in the last 24 hours before the 2026-12-26 11:06 PST scan (1,260 records: 1,206 below-line, 47 near-line first-time, 7 oracle-vs-market gap) with delivery NOT_SENT_NO_DELIVERY_CHANNEL and the one thing to capture. | — | No alert was sent because alert delivery secrets are not set; backcast comes from committed reads at 2026-12-25 00:53-01:02 PST and 19:31:07 PST. |
 | `data/radar/near-misses-2026-12-26.jsonl` | data | Record of the 35 near misses in the last 24 hours (30 watchlist accounts between health 1.05 and 1.10, 5 oracle gaps below the first 5 bps level) so silence never reads as nothing there. | — | Only watchlist accounts and dive-board collateral gaps are represented; unwired chains and unquoted venues are listed in the snapshot as not wired or partial. |
 | `data/radar/snapshot-2026-12-26.json` | data | Opportunity radar snapshot read 2026-12-26 11:06:26 PST: chains, venues, explorers and RPC hosts with live probe results, 18 lender rows, liquidation lists and closest accounts, oracle gaps, 16 route cycles with true net by lender, 1,260 alerts, 35 near misses, out-of-reach list, needs-Chenzo list and cost. | — | Built from committed snapshots dated 2026-12-20 to 2026-12-25 plus 12 paced host probes; Base and Arbitrum full borrower discovery are FAILED/partial; alert delivery is not configured. |
-| `data/stats.json` | data | Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m356 adds 21 tests in 4 new files (death-loop 8, past-auto-heal 5, keeper-supervisor-death-loop 3, lender-chain-matrix 5) and 1 safe-list entry in tests/script-failure-gate.test.ts; m358 adds 21 tests in tests/dive-board.test.ts and 1 safe-list entry in tests/script-failure-gate.test.ts; m359 adds 8 tests (lender-chain-matrix 6, solana-liquidation 2): 2,890 tests in 258 files; m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json; m360 adds 3 tests in tests/docs-site.test.ts: 2,893 tests in 259 files. m363 adds 6 tests in tests/scout-targets.test.ts: 2,899 tests in 260 files. m363 daily ops adds 9 tests in tests/daily-ops.test.ts: 2,910 tests in 261 files; m364 adds 9 tests in tests/site.test.ts: 2,919 tests in 262 files; m366 adds 14 tests in tests/opportunity-radar.test.ts: 2,933 tests in 263 files; m368 adds 10 tests in tests/rate-budget.test.ts and 1 live telemetry test in tests/site.test.ts: 2,960 tests in 265 files. m369 adds 12 tests in tests/self-maintain.test.ts: 2,972 tests in 266 files. m370 adds 3 tests in tests/rate-budget.test.ts: 2,975 tests in 266 files. | — | The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json. |
+| `data/stats.json` | data | Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m356 adds 21 tests in 4 new files (death-loop 8, past-auto-heal 5, keeper-supervisor-death-loop 3, lender-chain-matrix 5) and 1 safe-list entry in tests/script-failure-gate.test.ts; m358 adds 21 tests in tests/dive-board.test.ts and 1 safe-list entry in tests/script-failure-gate.test.ts; m359 adds 8 tests (lender-chain-matrix 6, solana-liquidation 2): 2,890 tests in 258 files; m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json; m360 adds 3 tests in tests/docs-site.test.ts: 2,893 tests in 259 files. m363 adds 6 tests in tests/scout-targets.test.ts: 2,899 tests in 260 files. m363 daily ops adds 9 tests in tests/daily-ops.test.ts: 2,910 tests in 261 files; m364 adds 9 tests in tests/site.test.ts: 2,919 tests in 262 files; m366 adds 14 tests in tests/opportunity-radar.test.ts: 2,933 tests in 263 files; m368 adds 10 tests in tests/rate-budget.test.ts and 1 live telemetry test in tests/site.test.ts: 2,960 tests in 265 files. m369 adds 12 tests in tests/self-maintain.test.ts: 2,972 tests in 266 files. m370 adds 3 tests in tests/rate-budget.test.ts: 2,975 tests in 266 files. m371 adds 8 tests (tests/debt-money.test.ts 3, tests/price-hook.test.ts 4, tests/market.test.ts 1): 2,983 tests in 266 files. | — | The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json. |
 | `db/error_log_v1.sql` | schema | One error table schema: public.error_log with the shared public.cell_log fallback columns, RLS and service-role grants only. | — | — |
 | `db/public-fee-ledger.sql` | schema | The committed DDL for Supabase public.fee_ledger (project cgahfflzotplqsanetbb), read live on 17 December 2026: columns, constraints, indexes, sequence, RLS, the committed public.tg_notify_fee function and its notify_fee_ins trigger. | — | Rebuilds need db/public-notify-push.sql applied first, and the live trigger's notification still runs through pg_net to the shared ntfy topic. |
 | `db/public-notify-push.sql` | schema | The committed SQL for shared Honeycomb public.notify_push(text, text, text), read live on 17 December 2026: it posts the fee-ledger notification through net.http_post from pg_net and fails loudly when net.http_post is missing. | — | The committed function uses the shared ntfy topic; the real network delivery from Supabase is not exercised from this workspace. |
@@ -1020,6 +1020,8 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/gas-bid.ts` | 1 | → | `src/profit-floor.ts` | 0 | Tier 1 consumes money code |
 | `src/headstart.ts` | 3 | → | `src/timing.ts` | 3 | same tier |
 | `src/holdings.ts` | 2 | → | `src/balance-report.ts` | 2 | same tier |
+| `src/holdings.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
+| `src/holdings.ts` | 2 | → | `src/oracle-batch.ts` | 1 | Tier 2 consumes money code |
 | `src/hot-list.ts` | 1 | → | `src/health-exact.ts` | 1 | same tier |
 | `src/hub-instructions.ts` | 2 | → | `src/hub-loop.ts` | 2 | same tier |
 | `src/hub-instructions.ts` | 2 | → | `src/policy.ts` | 1 | Tier 2 consumes money code |
@@ -1162,10 +1164,12 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/prepared.ts` | 0 | → | `src/market.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/prepared.ts` | 0 | → | `src/policy.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/prepared.ts` | 0 | → | `src/profit-floor.ts` | 0 | same tier |
+| `src/price-hook.ts` | 2 | → | `src/abi.ts` | 0 | Tier 2 consumes money code |
 | `src/price-hook.ts` | 2 | → | `src/chain.ts` | 0 | Tier 2 consumes money code |
 | `src/price-hook.ts` | 2 | → | `src/limit.ts` | 2 | same tier |
 | `src/price-hook.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
 | `src/price-hook.ts` | 2 | → | `src/market.ts` | 1 | Tier 2 consumes money code |
+| `src/price-hook.ts` | 2 | → | `src/oracle-batch.ts` | 1 | Tier 2 consumes money code |
 | `src/price-hook.ts` | 2 | → | `src/oracle-feed.ts` | 2 | same tier |
 | `src/price-hook.ts` | 2 | → | `src/triggers.ts` | 1 | Tier 2 consumes money code |
 | `src/price-shock.ts` | 2 | → | `src/crossing-eta.ts` | 2 | same tier |
@@ -1228,9 +1232,9 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 
 | Module | Tier | Imported by | From Tier 0/1 |
 | --- | --- | --- | --- |
-| `src/logger.ts` | 1 | 21 | `src/allow-paths.ts`<br>`src/chain.ts`<br>`src/config.ts`<br>`src/execute.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/policy.ts`<br>`src/price-usd.ts` |
+| `src/logger.ts` | 1 | 22 | `src/allow-paths.ts`<br>`src/chain.ts`<br>`src/config.ts`<br>`src/execute.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/policy.ts`<br>`src/price-usd.ts` |
+| `src/abi.ts` | 0 | 15 | `src/bundle-preflight.ts`<br>`src/chains.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/payout.ts`<br>`src/pool-liquidity.ts`<br>`src/prepared.ts`<br>`src/triggers.ts` |
 | `src/chain.ts` | 0 | 15 | `src/bundle-preflight.ts`<br>`src/execute.ts`<br>`src/flash-fee.ts`<br>`src/flash.ts`<br>`src/l1-fee.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/prepared.ts`<br>`src/triggers.ts` |
-| `src/abi.ts` | 0 | 14 | `src/bundle-preflight.ts`<br>`src/chains.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/payout.ts`<br>`src/pool-liquidity.ts`<br>`src/prepared.ts`<br>`src/triggers.ts` |
 | `src/policy.ts` | 1 | 14 | `src/allow-paths.ts`<br>`src/arbitrage.ts`<br>`src/attempts.ts`<br>`src/caps.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts`<br>`src/replay.ts` |
 | `src/config.ts` | 1 | 12 | `src/chain.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts`<br>`src/signer.ts` |
 | `src/health-exact.ts` | 1 | 11 | `src/hot-list.ts`<br>`src/market.ts`<br>`src/triggers.ts` |
@@ -1250,6 +1254,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/competition.ts` | 2 | 3 | — |
 | `src/hot-list.ts` | 1 | 3 | `src/triggers.ts` |
 | `src/l1-fee.ts` | 1 | 3 | `src/execute.ts`<br>`src/market.ts` |
+| `src/oracle-batch.ts` | 1 | 3 | `src/market.ts` |
 | `src/price-usd.ts` | 1 | 3 | `src/market.ts` |
 | `src/replay.ts` | 1 | 3 | `src/replay-loop.ts` |
 | `src/roll.ts` | 2 | 3 | — |
@@ -1315,7 +1320,6 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/min-profit-bps.ts` | 0 | 1 | `src/config.ts` |
 | `src/money-alerts.ts` | 2 | 1 | — |
 | `src/notices.ts` | 2 | 1 | — |
-| `src/oracle-batch.ts` | 1 | 1 | `src/market.ts` |
 | `src/outcomes.ts` | 2 | 1 | — |
 | `src/overview.ts` | 3 | 1 | — |
 | `src/path-cache-file.ts` | 2 | 1 | — |

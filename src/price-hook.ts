@@ -22,13 +22,23 @@
  */
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { getAddress, isAddress, parseAbi, type Address } from 'viem';
+import {
+  decodeFunctionResult,
+  encodeFunctionData,
+  getAddress,
+  isAddress,
+  parseAbi,
+  type Address,
+  type Hex,
+} from 'viem';
+import { dataProviderAbi } from './abi.js';
 import type { AccountData, Opportunity } from './market.js';
 import { detectPriceMoves, type PricePoint } from './oracle-feed.js';
 import { looksRateLimited, WsHostPool } from './chain.js';
 import { socketUrlRefusal } from './triggers.js';
 import { usd } from './logger.js';
 import { mapLimit } from './limit.js';
+import { readMulticall3, type MulticallCall, type MulticallClient, type MulticallRow } from './oracle-batch.js';
 
 /** The mainnet watchlist the hook maps holdings from. Fixed, read only. */
 export const WATCHLIST_FILE = 'data/liquidation-scout/watchlist.json';
@@ -119,6 +129,191 @@ export interface ReserveExposure {
   usageAsCollateral: boolean;
 }
 
+/** Exposures per Multicall3 request; 201 reserve pairs stay below the 250-call sweep cap. */
+export const EXPOSURE_BATCH_PAIRS = 200;
+
+/** Oracle source reads per Multicall3 request. */
+export const PRICE_SOURCE_BATCH_ASSETS = 200;
+
+export interface ExposurePair {
+  asset: Address;
+  user: Address;
+}
+
+export type ExposureRead =
+  | { ok: true; exposure: ReserveExposure }
+  | { ok: false; reason: string };
+
+/** Stable key for one (asset, user) exposure row. */
+export function exposureKey(asset: Address, user: Address): string {
+  return `${asset.toLowerCase()}|${user.toLowerCase()}`;
+}
+
+/**
+ * One Multicall3 call per at most `EXPOSURE_BATCH_PAIRS` reserve pairs, at one
+ * pinned block on one host. A failed aggregate falls back to the individual
+ * reads; a failed row falls back alone and stays FAILED if that also fails.
+ * No failure ever becomes an empty exposure (which would look like zero debt).
+ */
+export async function readExposureBatch(input: {
+  pairs: readonly ExposurePair[];
+  dataProvider: Address;
+  call: (to: Address, data: Hex, blockNumber?: bigint) => Promise<Hex | undefined>;
+  readSingle: (asset: Address, user: Address, blockNumber?: bigint) => Promise<ReserveExposure>;
+  getBlockNumber?: () => Promise<bigint>;
+  log: { warn: (line: string) => void };
+  batchSize?: number;
+}): Promise<Map<string, ExposureRead>> {
+  const out = new Map<string, ExposureRead>();
+  if (input.pairs.length === 0) return out;
+  const batchSize = Math.max(1, input.batchSize ?? EXPOSURE_BATCH_PAIRS);
+  let blockNumber: bigint | undefined;
+  if (input.getBlockNumber !== undefined) {
+    try {
+      blockNumber = await input.getBlockNumber();
+    } catch (err) {
+      input.log.warn(
+        `price hook: block number read FAILED before batching (${firstLine(err)}); falling back to single reserve reads`,
+      );
+    }
+  }
+  const readAlone = async (pair: ExposurePair): Promise<ExposureRead> => {
+    try {
+      return { ok: true, exposure: await input.readSingle(pair.asset, pair.user, blockNumber) };
+    } catch (err) {
+      return { ok: false, reason: firstLine(err) };
+    }
+  };
+  const blockLabel = blockNumber === undefined ? 'latest' : blockNumber.toString();
+  for (let start = 0; start < input.pairs.length; start += batchSize) {
+    const chunk = input.pairs.slice(start, start + batchSize);
+    const calls: MulticallCall[] = chunk.map((pair) => ({
+      target: input.dataProvider,
+      allowFailure: true,
+      callData: encodeFunctionData({
+        abi: dataProviderAbi,
+        functionName: 'getUserReserveData',
+        args: [pair.asset, pair.user],
+      }),
+    }));
+    let rows: readonly MulticallRow[];
+    try {
+      rows = await readMulticall3({
+        client: { call: async (args) => ({ data: await input.call(args.to, args.data, args.blockNumber) }) },
+        calls,
+        ...(blockNumber === undefined ? {} : { blockNumber }),
+      });
+    } catch (err) {
+      input.log.warn(
+        `price hook: exposure multicall3 FAILED at block ${blockLabel} (${firstLine(err)}); ` +
+          `falling back to ${chunk.length} separate getUserReserveData call(s)`,
+      );
+      for (const pair of chunk) out.set(exposureKey(pair.asset, pair.user), await readAlone(pair));
+      continue;
+    }
+    for (const [index, pair] of chunk.entries()) {
+      const key = exposureKey(pair.asset, pair.user);
+      const row = rows[index];
+      if (row === undefined || !row.success) {
+        out.set(key, await readAlone(pair));
+        continue;
+      }
+      try {
+        const data = decodeFunctionResult({
+          abi: dataProviderAbi,
+          functionName: 'getUserReserveData',
+          data: row.returnData,
+        });
+        const [aToken, stableDebt, variableDebt, , , , , , usageAsCollateral] = data;
+        out.set(key, { ok: true, exposure: { aToken, stableDebt, variableDebt, usageAsCollateral } });
+      } catch (err) {
+        input.log.warn(
+          `price hook: exposure decode FAILED for ${pair.user} on ${pair.asset}: ${firstLine(err)}; reading it alone`,
+        );
+        out.set(key, await readAlone(pair));
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * Oracle price sources for many assets in one Multicall3 request per at most
+ * `PRICE_SOURCE_BATCH_ASSETS` assets, at one block. A failed aggregate or row
+ * falls back to the single `getSourceOfAsset` call; a failed asset is reported
+ * and left out, never reported as a working feed.
+ */
+export async function readPriceSourcesBatched(input: {
+  client: MulticallClient;
+  oracle: Address;
+  assets: readonly Address[];
+  blockNumber?: bigint;
+  fallback: (asset: Address, blockNumber?: bigint) => Promise<Address>;
+  log: { warn: (line: string) => void };
+  batchSize?: number;
+}): Promise<{ sources: Map<string, Address>; failed: Array<{ asset: Address; reason: string }> }> {
+  const sources = new Map<string, Address>();
+  const failed: Array<{ asset: Address; reason: string }> = [];
+  if (input.assets.length === 0) return { sources, failed };
+  const batchSize = Math.max(1, input.batchSize ?? PRICE_SOURCE_BATCH_ASSETS);
+  const blockLabel = input.blockNumber === undefined ? 'latest' : input.blockNumber.toString();
+  const readAlone = async (asset: Address): Promise<void> => {
+    try {
+      const source = await input.fallback(asset, input.blockNumber);
+      if (!/^0x0+$/.test(source)) sources.set(source.toLowerCase(), asset);
+    } catch (err) {
+      const reason = firstLine(err);
+      failed.push({ asset, reason });
+      input.log.warn(
+        `price hook: price source read FAILED for ${asset}: ${reason} — HTTP polling still reads its price`,
+      );
+    }
+  };
+  for (let start = 0; start < input.assets.length; start += batchSize) {
+    const chunk = input.assets.slice(start, start + batchSize);
+    const calls: MulticallCall[] = chunk.map((asset) => ({
+      target: input.oracle,
+      allowFailure: true,
+      callData: encodeFunctionData({ abi: priceSourceAbi, functionName: 'getSourceOfAsset', args: [asset] }),
+    }));
+    let rows: readonly MulticallRow[];
+    try {
+      rows = await readMulticall3({
+        client: input.client,
+        calls,
+        ...(input.blockNumber === undefined ? {} : { blockNumber: input.blockNumber }),
+      });
+    } catch (err) {
+      input.log.warn(
+        `price hook: price source multicall3 FAILED at block ${blockLabel} (${firstLine(err)}); ` +
+          `falling back to ${chunk.length} separate getSourceOfAsset call(s)`,
+      );
+      for (const asset of chunk) await readAlone(asset);
+      continue;
+    }
+    for (const [index, asset] of chunk.entries()) {
+      const row = rows[index];
+      if (row === undefined || !row.success) {
+        await readAlone(asset);
+        continue;
+      }
+      try {
+        const source = decodeFunctionResult({
+          abi: priceSourceAbi,
+          functionName: 'getSourceOfAsset',
+          data: row.returnData,
+        }) as Address;
+        if (/^0x0+$/.test(source)) continue;
+        sources.set(source.toLowerCase(), asset);
+      } catch (err) {
+        input.log.warn(`price hook: price source decode FAILED for ${asset}: ${firstLine(err)}; reading it alone`);
+        await readAlone(asset);
+      }
+    }
+  }
+  return { sources, failed };
+}
+
 /** True when the account has collateral switched on or any debt in the reserve. */
 function dependsOnReserve(input: ReserveExposure): boolean {
   return input.stableDebt + input.variableDebt > 0n || (input.usageAsCollateral && input.aToken > 0n);
@@ -157,28 +352,70 @@ export async function buildDependencies(input: {
   accounts: readonly Address[];
   reserves: readonly Address[];
   readExposure: (asset: Address, user: Address) => Promise<ReserveExposure>;
+  /** Optional batched exposure reader; when it fails, the individual reader takes over. */
+  readExposureBatch?: (pairs: readonly ExposurePair[]) => Promise<Map<string, ExposureRead>>;
   log: { warn: (line: string) => void };
   concurrency?: number;
 }): Promise<DependencyRead> {
   const dependencies = new Map<string, Address[]>();
   let failed = 0;
   const examples: string[] = [];
+  const noteFailure = (asset: Address, user: Address, message: string): void => {
+    failed += 1;
+    if (examples.length < 5) examples.push(`${user}/${asset}: ${message}`);
+    input.log.warn(
+      `price hook: reserve read FAILED for ${user} on ${asset}: ${message} — the hook is not armed on a partial map`,
+    );
+  };
+  const addDependency = (asset: Address, user: Address): void => {
+    const key = asset.toLowerCase();
+    const users = dependencies.get(key) ?? [];
+    users.push(user);
+    dependencies.set(key, users);
+  };
+
+  if (input.readExposureBatch !== undefined) {
+    const pairs: ExposurePair[] = [];
+    for (const user of input.accounts) for (const asset of input.reserves) pairs.push({ asset, user });
+    let batch: Map<string, ExposureRead> | undefined;
+    try {
+      batch = await input.readExposureBatch(pairs);
+    } catch (err) {
+      input.log.warn(
+        `price hook: batched holdings read FAILED (${firstLine(err)}); falling back to individual reserve reads`,
+      );
+    }
+    if (batch !== undefined) {
+      for (const pair of pairs) {
+        const result = batch.get(exposureKey(pair.asset, pair.user));
+        if (result === undefined) {
+          noteFailure(pair.asset, pair.user, 'the batch returned no exposure row');
+          continue;
+        }
+        if (!result.ok) {
+          noteFailure(pair.asset, pair.user, result.reason);
+          continue;
+        }
+        if (dependsOnReserve(result.exposure)) addDependency(pair.asset, pair.user);
+      }
+      if (failed > 0) {
+        return {
+          ok: false,
+          failed,
+          reason: `${failed} reserve read(s) FAILED while mapping watchlist holdings (${examples.join('; ')})`,
+        };
+      }
+      return { ok: true, dependencies };
+    }
+  }
+
   await mapLimit(input.accounts, Math.max(1, input.concurrency ?? 8), async (user) => {
     for (const asset of input.reserves) {
       try {
         const exposure = await input.readExposure(asset, user);
-        if (!dependsOnReserve(exposure)) continue;
-        const key = asset.toLowerCase();
-        const users = dependencies.get(key) ?? [];
-        users.push(user);
-        dependencies.set(key, users);
+        if (dependsOnReserve(exposure)) addDependency(asset, user);
       } catch (err) {
-        failed += 1;
-        const message = firstLine(err);
-        if (examples.length < 5) examples.push(`${user}/${asset}: ${message}`);
-        input.log.warn(
-          `price hook: reserve read FAILED for ${user} on ${asset}: ${message} — the hook is not armed on a partial map`,
-        );
+        noteFailure(asset, user, firstLine(err));
       }
     }
   });

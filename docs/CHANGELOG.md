@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-26 - Read merging: shared same-host same-block calls with fallback (m371, spec version 39)
+
+spec-version: 39
+spec-sha256: 897e35b862e18af58340c61fc93a034a930df56300855de19a74141a4197debc
+
+- **What changed.** Merged the remaining one-call-per-item runtime reads into shared Multicall3 calls on one host and one pinned block, each with a size cap and a single-call fallback that never turns a failed item into zero. `src/holdings.ts` now reads balanceOf, symbol and decimals for up to 100 reserves in one call instead of three calls per reserve; a failed balance is retried alone and throws if it fails again. `src/price-hook.ts` gained `readExposureBatch` (up to 200 reserve pairs per call; the 97-account x 15-reserve mainnet watchlist costs 8 calls instead of 1,455) and `readPriceSourcesBatched` (up to 200 assets per call). `src/keeper.ts` wires both into the price hook and oracle feed setup at one pinned block. `src/market.ts priceUsd` now asks the oracle for every reserve in one call and caches all prices, retrying the target asset alone if its row failed. `src/oracle-batch.ts` accepts a narrow MulticallClient so any read-only client can use the one multicall helper. Added 8 tests in `tests/debt-money.test.ts`, `tests/price-hook.test.ts` and `tests/market.test.ts`; docs section added to `docs/RATE-BUDGET.md` with the merged map, the size caps and the remaining one-off script reads.
+- **Checks and limits.** `npx tsc --noEmit` exit 0; `tests/market.test.ts`, `tests/debt-money.test.ts`, `tests/price-hook.test.ts`, `tests/oracle-batch.test.ts`: 93 pass, 0 fail, exit 0; red proofs exit 1 for a failed balance treated as zero and a failed exposure treated as zero, then green exit 0 after restore. No live probe was sent for this change; the on-chain batching paths were tested with local chain doubles. Extra suite (`watch-mainnet-output`, `keeper-webhook-wiring`, `m341-decisions`, `mainnet-oracle`): 40 pass, 0 fail, exit 0. Two stale tests from earlier commits were corrected: `jobs/rate-budget/last.json` is allowlisted as the rate-budget job's own output, and the keeper `notifyKeeper` wiring count is 18. One-off scripts `scripts/liquidation-watch.mjs` (oracle and Chainlink rows), `scripts/universe.ts` and `scripts/sweep.ts` still walk lists one item at a time, and DEX quotes remain one pair and size per quote; those are listed in `docs/RATE-BUDGET.md`.
+
 ## 2026-12-26 - Rate budget: 32 unlisted hosts checked against their own vendor docs (m370, spec version 39)
 
 spec-version: 39

@@ -97,6 +97,8 @@ import {
   loadAlertGuard,
   loadWatchlistFile,
   priceSourceAbi,
+  readExposureBatch,
+  readPriceSourcesBatched,
   saveAlertGuard,
   watchlistChainRefusal,
   type PriceSocket,
@@ -3613,19 +3615,37 @@ export async function runKeeper(
           log.warn(`price hook off: ${wrongChain} — the timer path and hot scan keep watching`);
         } else {
           const reserves = await reader.reserves();
+          const readExposure = async (asset: Address, user: Address, blockNumber?: bigint) => {
+            const data = await client.readContract({
+              address: cfg.dataProvider,
+              abi: dataProviderAbi,
+              functionName: 'getUserReserveData',
+              args: [asset, user],
+              ...(blockNumber === undefined ? {} : { blockNumber }),
+            });
+            const [aToken, stableDebt, variableDebt, , , , , , usageAsCollateral] = data;
+            return { aToken, stableDebt, variableDebt, usageAsCollateral };
+          };
           const mapped = await buildDependencies({
             accounts: loaded.watchlist.accounts,
             reserves,
-            readExposure: async (asset, user) => {
-              const data = await client.readContract({
-                address: cfg.dataProvider,
-                abi: dataProviderAbi,
-                functionName: 'getUserReserveData',
-                args: [asset, user],
-              });
-              const [aToken, stableDebt, variableDebt, , , , , , usageAsCollateral] = data;
-              return { aToken, stableDebt, variableDebt, usageAsCollateral };
-            },
+            readExposure: (asset, user) => readExposure(asset, user),
+            readExposureBatch: (pairs) =>
+              readExposureBatch({
+                pairs,
+                dataProvider: cfg.dataProvider,
+                call: async (to, data, blockNumber) => {
+                  const answer = await client.call({
+                    to,
+                    data,
+                    ...(blockNumber === undefined ? {} : { blockNumber }),
+                  });
+                  return answer.data;
+                },
+                readSingle: (asset, user, blockNumber) => readExposure(asset, user, blockNumber),
+                getBlockNumber: () => client.getBlockNumber(),
+                log: { warn: (line) => log.warn(line) },
+              }),
             log: { warn: (line) => log.warn(line) },
           });
           if (!mapped.ok) {
@@ -3637,25 +3657,32 @@ export async function runKeeper(
                 'price hook off: no watched account depends on a mapped reserve — the timer path and hot scan keep watching',
               );
             } else {
-              const sources = new Map<string, Address>();
-              for (const asset of watched) {
-                try {
-                  const source = await client.readContract({
+              let sourceBlock: bigint | undefined;
+              try {
+                sourceBlock = await client.getBlockNumber();
+              } catch (err) {
+                log.warn(
+                  `price hook: block number read FAILED before price source batch (${
+                    err instanceof Error ? err.message.split('\n')[0] : String(err)
+                  }) — reading price sources without a pinned block`,
+                );
+              }
+              const sourceBatch = await readPriceSourcesBatched({
+                client: { call: async (args) => ({ data: (await client.call(args)).data }) },
+                oracle: cfg.oracle,
+                assets: watched,
+                ...(sourceBlock === undefined ? {} : { blockNumber: sourceBlock }),
+                fallback: (asset, blockNumber) =>
+                  client.readContract({
                     address: cfg.oracle,
                     abi: priceSourceAbi,
                     functionName: 'getSourceOfAsset',
                     args: [asset],
-                  });
-                  if (/^0x0+$/.test(source)) continue;
-                  sources.set(source.toLowerCase(), asset);
-                } catch (err) {
-                  log.warn(
-                    `price hook: price source read FAILED for ${asset}: ${
-                      err instanceof Error ? err.message.split('\n')[0] : String(err)
-                    } — HTTP polling still reads its price`,
-                  );
-                }
-              }
+                    ...(blockNumber === undefined ? {} : { blockNumber }),
+                  }),
+                log: { warn: (line) => log.warn(line) },
+              });
+              const sources = sourceBatch.sources;
               const guard = loadAlertGuard(PRICE_ALERT_FILE, Date.now(), { warn: (line) => log.warn(line) });
               const hook = new PriceHook({
                 chainId: cfg.chainId,

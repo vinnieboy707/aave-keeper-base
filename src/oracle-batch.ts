@@ -52,6 +52,11 @@ export interface MulticallRow {
   returnData: Hex;
 }
 
+/** The narrow client shape a Multicall3 read needs, so any read-only client can use it. */
+export interface MulticallClient {
+  call(args: { to: Address; data: Hex; blockNumber?: bigint }): Promise<{ data?: Hex }>;
+}
+
 /**
  * One `eth_call` to Multicall3, with no hidden batching and no fallback.
  *
@@ -59,7 +64,7 @@ export interface MulticallRow {
  * row and what a failed row means. An empty call list costs no request.
  */
 export async function readMulticall3(input: {
-  client: KeeperClient;
+  client: MulticallClient;
   calls: readonly MulticallCall[];
   blockNumber?: bigint;
 }): Promise<readonly MulticallRow[]> {

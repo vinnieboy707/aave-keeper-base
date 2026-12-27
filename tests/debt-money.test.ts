@@ -8,14 +8,15 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { getAddress } from 'viem';
+import { decodeFunctionData, encodeFunctionResult, getAddress, parseAbi, type Address, type Hex } from 'viem';
 
 import { createClient, createWallet } from '../src/chain.js';
 import { loadConfig } from '../src/config.js';
 import { realClient, withOverrides } from './helpers/chain-double.js';
 import { fundingMode } from '../src/execute.js';
 import { runKeeper } from '../src/keeper.js';
-import { readReserveHoldings, type ContractReader } from '../src/holdings.js';
+import { HOLDINGS_BATCH_RESERVES, readReserveHoldings, type ContractReader } from '../src/holdings.js';
+import { MULTICALL3 } from '../src/oracle-batch.js';
 import { custodyAccount, ledgerEntries, type LedgerEntry } from '../src/ledger.js';
 import { readNativeBalances } from '../src/multichain.js';
 import { freshState, loadPolicy, policyDigest, recordSuccess } from '../src/policy.js';
@@ -199,6 +200,142 @@ describe('the reserve reader', () => {
     assert.equal(holdings.tokens[0]?.symbol, WETH.slice(0, 8));
     assert.equal(holdings.tokens[0]?.decimals, 18);
     assert.equal(holdings.tokens[0]?.amount, 5_000_000n);
+  });
+
+  const DAU = getAddress(`0x${'ee'.repeat(20)}`);
+  const aggregate3Abi = parseAbi([
+    'function aggregate3((address target, bool allowFailure, bytes callData)[] calls) payable returns ((bool success, bytes returnData)[] returnData)',
+  ]);
+  const erc20Abi = parseAbi([
+    'function balanceOf(address) view returns (uint256)',
+    'function symbol() view returns (string)',
+    'function decimals() view returns (uint8)',
+  ]);
+
+  function row(fn: 'balanceOf' | 'symbol' | 'decimals', value: bigint | string | number, ok = true): { success: boolean; returnData: Hex } {
+    return ok
+      ? { success: true, returnData: encodeFunctionResult({ abi: erc20Abi, functionName: fn, result: value }) }
+      : { success: false, returnData: '0x' };
+  }
+
+  it('reads every reserve in one pinned Multicall3 call and skips a zero balance', async () => {
+    const reserves = [USDC, WETH, DAU];
+    const balances: Record<string, bigint> = { [USDC]: 0n, [WETH]: 5_000_000n, [DAU]: 7n };
+    const symbols: Record<string, string> = { [WETH]: 'WETH', [DAU]: 'DAI' };
+    const decimals: Record<string, number> = { [WETH]: 6, [DAU]: 18 };
+    let multicalls = 0;
+    let singles = 0;
+    const client: ContractReader = {
+      async getBlockNumber() {
+        return 1234n;
+      },
+      async call(args) {
+        multicalls += 1;
+        assert.equal(args.to, MULTICALL3);
+        assert.equal(args.blockNumber, 1234n, 'the batch is pinned to the block read once');
+        const decoded = decodeFunctionData({ abi: aggregate3Abi, functionName: 'aggregate3', data: args.data });
+        const calls = decoded.args[0] as readonly { target: Address; callData: Hex }[];
+        assert.equal(calls.length, reserves.length * 3);
+        const rows = calls.map((call) => {
+          const inner = decodeFunctionData({ abi: erc20Abi, data: call.callData });
+          if (inner.functionName === 'balanceOf') return row('balanceOf', balances[call.target] ?? 0n);
+          if (inner.functionName === 'symbol') return row('symbol', symbols[call.target] ?? '?');
+          return row('decimals', decimals[call.target] ?? 18);
+        });
+        return { data: encodeFunctionResult({ abi: aggregate3Abi, functionName: 'aggregate3', result: rows }) };
+      },
+      async readContract(args) {
+        if (args.functionName === 'getReservesList') return reserves;
+        singles += 1;
+        throw new Error(`unexpected single call ${args.functionName}`);
+      },
+    };
+    const holdings = await readReserveHoldings(client, POOL, OWNER);
+    assert.equal(multicalls, 1, 'three reserves cost one request, not 45');
+    assert.equal(singles, 0, 'no item fell back when every batch row answered');
+    assert.equal(holdings.reserveCount, 3);
+    assert.deepEqual(holdings.tokens, [
+      { symbol: 'WETH', amount: 5_000_000n, decimals: 6 },
+      { symbol: 'DAI', amount: 7n, decimals: 18 },
+    ]);
+  });
+
+  it('falls back to single calls on a failed aggregate and never turns a failed balance into zero', async () => {
+    const reserves = [USDC, WETH];
+    let multicalls = 0;
+    let balanceReads = 0;
+    const client: ContractReader = {
+      async getBlockNumber() {
+        return 99n;
+      },
+      async call() {
+        multicalls += 1;
+        throw new Error('multicall refused');
+      },
+      async readContract(args) {
+        if (args.functionName === 'getReservesList') return reserves;
+        if (args.functionName === 'balanceOf') {
+          balanceReads += 1;
+          assert.equal(args.blockNumber, 99n, 'the fallback reads the same pinned block');
+          return args.address === USDC ? 0n : 5_000_000n;
+        }
+        if (args.functionName === 'symbol') return 'WETH';
+        if (args.functionName === 'decimals') return 6;
+        throw new Error(`unexpected call ${args.functionName}`);
+      },
+    };
+    const holdings = await readReserveHoldings(client, POOL, OWNER);
+    assert.equal(multicalls, 1);
+    assert.equal(balanceReads, 2, 'the failed aggregate fell back to one balance read per reserve');
+    assert.deepEqual(holdings.tokens, [{ symbol: 'WETH', amount: 5_000_000n, decimals: 6 }]);
+
+    const failedRow: ContractReader = {
+      async getBlockNumber() {
+        return 99n;
+      },
+      async call(args) {
+        const decoded = decodeFunctionData({ abi: aggregate3Abi, functionName: 'aggregate3', data: args.data });
+        const calls = decoded.args[0] as readonly { target: Address; callData: Hex }[];
+        assert.ok(calls.length > 0);
+        const rows = calls.map(() => ({ success: false, returnData: '0x' as Hex }));
+        return { data: encodeFunctionResult({ abi: aggregate3Abi, functionName: 'aggregate3', result: rows }) };
+      },
+      async readContract(args) {
+        if (args.functionName === 'getReservesList') return [USDC];
+        throw new Error('balance read refused');
+      },
+    };
+    await assert.rejects(readReserveHoldings(failedRow, POOL, OWNER), /balance read refused/, 'a failed balance is a failed read, never zero');
+  });
+
+  it('caps a large reserve list into chunks while keeping one pinned block', async () => {
+    const reserves = Array.from({ length: HOLDINGS_BATCH_RESERVES + 1 }, (_, i) => getAddress(`0x${(i + 1).toString(16).padStart(40, '0')}`));
+    const blocks: Array<bigint | undefined> = [];
+    const client: ContractReader = {
+      async getBlockNumber() {
+        return 777n;
+      },
+      async call(args) {
+        blocks.push(args.blockNumber);
+        const decoded = decodeFunctionData({ abi: aggregate3Abi, functionName: 'aggregate3', data: args.data });
+        const calls = decoded.args[0] as readonly { target: Address; callData: Hex }[];
+        const rows = calls.map((call) => {
+          const inner = decodeFunctionData({ abi: erc20Abi, data: call.callData });
+          if (inner.functionName === 'balanceOf') return row('balanceOf', 0n);
+          if (inner.functionName === 'symbol') return row('symbol', 'X');
+          return row('decimals', 18);
+        });
+        return { data: encodeFunctionResult({ abi: aggregate3Abi, functionName: 'aggregate3', result: rows }) };
+      },
+      async readContract(args) {
+        if (args.functionName === 'getReservesList') return reserves;
+        throw new Error(`unexpected call ${args.functionName}`);
+      },
+    };
+    const holdings = await readReserveHoldings(client, POOL, OWNER);
+    assert.equal(blocks.length, 2, '101 reserves split at the 100-reserve cap');
+    assert.deepEqual(blocks, [777n, 777n], 'both chunks use the same pinned block');
+    assert.equal(holdings.tokens.length, 0);
   });
 });
 

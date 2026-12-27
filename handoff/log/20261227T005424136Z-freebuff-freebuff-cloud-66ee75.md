@@ -1,0 +1,8 @@
+## 2026-12-27T00:54:24Z · agent: freebuff · device: freebuff-cloud · item: merge-per-item-reads-into-shared-same-host-same- · branch: freebuff/cd9fd79c715c9f699b43b82a
+
+- did: Merged per-item runtime reads into shared same-host same-block Multicall3 calls: holdings (balance+symbol+decimals, cap 100 reserves), price-hook exposure map (cap 200 pairs; 97x15 watchlist is 8 calls vs 1,455), keeper oracle price sources (cap 200 assets), and market.priceUsd (all reserves in one call, cached for all). Each has single-call fallback and keeps a failed item FAILED, never zero. Added 8 tests; updated stale notifyKeeper count and rate-budget output allowlist tests.
+- next: Optional follow-up: merge the one-off read-only script loops (scripts/liquidation-watch.mjs oracle/feed rows, scripts/universe.ts provider reads, scripts/sweep.ts reserve balances) the same way; DEX quotes stay per pair and size
+- docs: docs/RATE-BUDGET.md, docs/CHANGELOG.md, docs/CRITICALITY.md, docs/canon/vocabulary-2026-12-23.md
+- verify: tsc exit 0; targeted tests 93 pass and extra suite 40 pass exit 0; red proofs exit 1 for failed balance/exposure treated as zero, green exit 0; check:docs, check:canon, check:constants, check:index, check:spec, check:stats, check:definitions, check:workflows, check:known-errors, check:strict, check:criticality, check:rate-budget, check:complete, check:cited, check:vocabulary exit 0
+- done: Holdings, exposure map, price sources and priceUsd now share one batched call per host/block with caps 100/200/200 and fallback; 8 new tests prove batching, caps, fallback and failed item never zero; all listed gates green
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none

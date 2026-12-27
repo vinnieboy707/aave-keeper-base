@@ -9,7 +9,9 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import type { Address, Hex } from 'viem';
+import { decodeFunctionData, encodeFunctionResult, parseAbi, type Address, type Hex } from 'viem';
+import { dataProviderAbi } from '../src/abi.js';
+import { MULTICALL3 } from '../src/oracle-batch.js';
 import type { AccountData, Opportunity } from '../src/market.js';
 import { freshState, loadPolicy } from '../src/policy.js';
 import { act } from '../src/execute.js';
@@ -22,11 +24,14 @@ import {
   WATCHLIST_FILE,
   accountsDependingOn,
   buildDependencies,
+  exposureKey,
   formatOptimalRange,
   hookSendRefusal,
   loadAlertGuard,
   loadWatchlistFile,
   optimalRange,
+  readExposureBatch,
+  readPriceSourcesBatched,
   readWatchlist,
   saveAlertGuard,
   watchlistChainRefusal,
@@ -515,6 +520,212 @@ describe('the watchlist, the holdings map and the repeat file', () => {
       assert.match(failed.reason, /FAILED/);
     }
     assert.match(log.log.all(), /reserve read FAILED/);
+  });
+
+  const aggregate3Abi = parseAbi([
+    'function aggregate3((address target, bool allowFailure, bytes callData)[] calls) payable returns ((bool success, bytes returnData)[] returnData)',
+  ]);
+  const sourceAbi = parseAbi(['function getSourceOfAsset(address asset) view returns (address)']);
+  function aggregateCalls(data: Hex): readonly unknown[] {
+    const decoded = decodeFunctionData({ abi: aggregate3Abi, functionName: 'aggregate3', data });
+    return (decoded.args[0] as readonly unknown[] | undefined) ?? [];
+  }
+  function exposureResult(aToken: bigint, variableDebt: bigint, usageAsCollateral: boolean): Hex {
+    return encodeFunctionResult({
+      abi: dataProviderAbi,
+      functionName: 'getUserReserveData',
+      result: [aToken, 0n, variableDebt, 0n, 0n, 0n, 0n, 0n, usageAsCollateral],
+    });
+  }
+  function aggregateResult(rows: Array<{ success: boolean; returnData: Hex }>): Hex {
+    return encodeFunctionResult({ abi: aggregate3Abi, functionName: 'aggregate3', result: rows });
+  }
+
+  it('maps every account and reserve exposure in one pinned Multicall3 call', async () => {
+    let batchCalls = 0;
+    let singles = 0;
+    const warnings: string[] = [];
+    const mapped = await buildDependencies({
+      accounts: [USER, OTHER],
+      reserves: [ASSET_C, ASSET_D],
+      readExposure: async () => {
+        singles += 1;
+        return { aToken: 0n, stableDebt: 0n, variableDebt: 0n, usageAsCollateral: false };
+      },
+      readExposureBatch: (pairs) =>
+        readExposureBatch({
+          pairs,
+          dataProvider: CONTRACT,
+          getBlockNumber: async () => 55n,
+          call: async (to, data, blockNumber) => {
+            batchCalls += 1;
+            assert.equal(to, MULTICALL3);
+            assert.equal(blockNumber, 55n, 'the batch is pinned to one block');
+            const calls = aggregateCalls(data);
+            assert.equal(calls.length, 4, 'two accounts times two reserves ride one call');
+            const rows = calls.map((_, index) => ({
+              success: true,
+              returnData:
+                index === 0
+                  ? exposureResult(0n, 2n, false)
+                  : index === 3
+                    ? exposureResult(1n, 0n, true)
+                    : exposureResult(0n, 0n, false),
+            }));
+            return aggregateResult(rows);
+          },
+          readSingle: async () => {
+            singles += 1;
+            throw new Error('single reader must not be called when every row answers');
+          },
+          log: { warn: (line) => warnings.push(line) },
+        }),
+      log: { warn: (line) => warnings.push(line) },
+    });
+    assert.equal(mapped.ok, true);
+    if (!mapped.ok) return;
+    assert.equal(batchCalls, 1, 'four exposure reads cost one request');
+    assert.equal(singles, 0);
+    assert.deepEqual(warnings, []);
+    assert.deepEqual(accountsDependingOn(mapped.dependencies, [ASSET_C]), [USER]);
+    assert.deepEqual(accountsDependingOn(mapped.dependencies, [ASSET_D]), [OTHER]);
+  });
+
+  it('falls back on a failed row and keeps a failed exposure FAILED, never zero', async () => {
+    const warnings: string[] = [];
+    const results = await readExposureBatch({
+      pairs: [{ asset: ASSET_C, user: USER }],
+      dataProvider: CONTRACT,
+      getBlockNumber: async () => 9n,
+      call: async () => aggregateResult([{ success: false, returnData: '0x' }]),
+      readSingle: async () => {
+        throw new Error('single refused');
+      },
+      log: { warn: (line) => warnings.push(line) },
+    });
+    const failed = results.get(exposureKey(ASSET_C, USER));
+    assert.equal(failed?.ok, false, 'a failed row is a failed read');
+    if (failed !== undefined && !failed.ok) assert.match(failed.reason, /single refused/);
+
+    const mapped = await buildDependencies({
+      accounts: [USER],
+      reserves: [ASSET_C],
+      readExposure: async () => {
+        throw new Error('the batch result should be used');
+      },
+      readExposureBatch: async () => results,
+      log: { warn: (line) => warnings.push(line) },
+    });
+    assert.equal(mapped.ok, false, 'a failed exposure refuses the whole map, never reads as no holdings');
+    if (!mapped.ok) assert.equal(mapped.failed, 1);
+    assert.ok(warnings.some((line) => /reserve read FAILED/.test(line)));
+  });
+
+  it('caps exposure pairs per batch and falls back to single calls on a failed aggregate', async () => {
+    let calls = 0;
+    let singles = 0;
+    const blocks: Array<bigint | undefined> = [];
+    const warnings: string[] = [];
+    const pairs = [
+      { asset: ASSET_C, user: USER },
+      { asset: ASSET_D, user: USER },
+      { asset: ASSET_C, user: OTHER },
+    ];
+    const capped = await readExposureBatch({
+      pairs,
+      dataProvider: CONTRACT,
+      batchSize: 2,
+      getBlockNumber: async () => 12n,
+      call: async (to, data, blockNumber) => {
+        calls += 1;
+        assert.equal(to, MULTICALL3);
+        blocks.push(blockNumber);
+        const rows = aggregateCalls(data).map(() => ({ success: true, returnData: exposureResult(0n, 0n, false) }));
+        return aggregateResult(rows);
+      },
+      readSingle: async () => {
+        singles += 1;
+        throw new Error('no row failed');
+      },
+      log: { warn: (line) => warnings.push(line) },
+    });
+    assert.equal(calls, 2, 'three pairs split at the size cap of two');
+    assert.deepEqual(blocks, [12n, 12n], 'both batches use one pinned block');
+    assert.equal(singles, 0);
+    assert.ok([...capped.values()].every((result) => result.ok));
+
+    let aggregateTries = 0;
+    let fallbackReads = 0;
+    const fallback = await readExposureBatch({
+      pairs: pairs.slice(0, 2),
+      dataProvider: CONTRACT,
+      getBlockNumber: async () => 13n,
+      call: async () => {
+        aggregateTries += 1;
+        throw new Error('aggregate down');
+      },
+      readSingle: async () => {
+        fallbackReads += 1;
+        return { aToken: 1n, stableDebt: 0n, variableDebt: 0n, usageAsCollateral: true };
+      },
+      log: { warn: (line) => warnings.push(line) },
+    });
+    assert.equal(aggregateTries, 1);
+    assert.equal(fallbackReads, 2, 'the failed aggregate fell back to one read per pair');
+    assert.ok([...fallback.values()].every((result) => result.ok));
+    assert.ok(warnings.some((line) => /exposure multicall3 FAILED/.test(line)));
+  });
+
+  it('reads every oracle price source in one pinned call and falls back alone on a failed row', async () => {
+    let calls = 0;
+    let fallback = 0;
+    const warnings: string[] = [];
+    const result = await readPriceSourcesBatched({
+      client: {
+        call: async (args) => {
+          calls += 1;
+          assert.equal(args.blockNumber, 33n);
+          const bucket = aggregateCalls(args.data);
+          const rows = bucket.map((_, index) =>
+            index === 0
+              ? { success: true, returnData: encodeFunctionResult({ abi: sourceAbi, functionName: 'getSourceOfAsset', result: SOURCE }) }
+              : { success: false, returnData: '0x' as Hex },
+          );
+          return { data: aggregateResult(rows) };
+        },
+      },
+      oracle: CONTRACT,
+      assets: [ASSET_C, ASSET_D],
+      blockNumber: 33n,
+      fallback: async (asset) => {
+        fallback += 1;
+        if (asset === ASSET_D) return OTHER;
+        throw new Error('no source');
+      },
+      log: { warn: (line) => warnings.push(line) },
+    });
+    assert.equal(calls, 1, 'two sources cost one request');
+    assert.equal(fallback, 1, 'only the failed row was read alone');
+    assert.equal(result.sources.get(SOURCE.toLowerCase()), ASSET_C);
+    assert.equal(result.sources.get(OTHER.toLowerCase()), ASSET_D);
+    assert.equal(result.failed.length, 0);
+
+    const failed = await readPriceSourcesBatched({
+      client: {
+        call: async (args) =>
+          aggregateResult(aggregateCalls(args.data).map(() => ({ success: false, returnData: '0x' as Hex }))),
+      },
+      oracle: CONTRACT,
+      assets: [ASSET_C],
+      blockNumber: 34n,
+      fallback: async () => {
+        throw new Error('source refused');
+      },
+      log: { warn: (line) => warnings.push(line) },
+    });
+    assert.equal(failed.failed.length, 1);
+    assert.equal(failed.failed[0]?.asset, ASSET_C);
+    assert.ok(warnings.some((line) => /price source read FAILED/.test(line)));
   });
 
   it('suppresses a repeat across a restart and starts loud on a corrupt file', () => {

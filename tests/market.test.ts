@@ -361,6 +361,22 @@ describe('the price group', () => {
     );
   });
 
+  it('priceUsd asks for every reserve in one call, and the next reserve price is served from that cache', async () => {
+    const { client, calls } = fake({
+      healthFactor: 0.5,
+      reserves: [
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 1_000_000_000n },
+        { asset: WETH, symbol: 'cbETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 1_000_000_000_000_000_000n, debt: 0n },
+        { asset: '0x0000000000000000000000000000000000000011' as Address, symbol: 'WSTETH', decimals: 18, bonusBps: 10_600, priceUsd: 2_400, collateral: 0n, debt: 0n },
+      ],
+    });
+    const reader = marketReader(client);
+    assert.equal(await reader.priceUsd(WETH), 2_000);
+    assert.equal(await reader.priceUsd(USDC), 1, 'the second price came from the first call cache');
+    assert.equal(calls.filter((name) => name === 'aggregate3').length, 1, 'one Multicall3 call covered every reserve price');
+    assert.equal(calls.filter((name) => name === 'getAssetPrice').length, 0, 'no single-asset oracle call was made');
+  });
+
   it('skips the account for that block when one oracle price is zero or stale', async () => {
     const healthy = (
       priceZero: boolean,

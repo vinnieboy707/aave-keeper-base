@@ -25,6 +25,8 @@ import {
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 /** The gap monitor keeps its own state at jobs/gap-watch/last.json; it is not watch-mainnet output. */
 const GAP_WATCH_OUTPUT_PATH = 'jobs/gap-watch/last.json';
+/** The rate budget keeps its own record at jobs/rate-budget/last.json; it is not watch-mainnet output. */
+const RATE_BUDGET_OUTPUT_PATH = 'jobs/rate-budget/last.json';
 const SKIP_DIRS = new Set([
   '.git',
   'node_modules',
@@ -77,7 +79,7 @@ function lineAt(text: string, offset: number): number {
 function duplicateWatchOutputOffenders(root: string): string[] {
   const offenders: string[] = [];
   for (const rel of walk(root)) {
-    if (rel === WATCH_OUTPUT_PATH || rel === GAP_WATCH_OUTPUT_PATH) continue;
+    if (rel === WATCH_OUTPUT_PATH || rel === GAP_WATCH_OUTPUT_PATH || rel === RATE_BUDGET_OUTPUT_PATH) continue;
     const base = rel.split('/').pop() ?? '';
     if (
       base === 'last.json' ||

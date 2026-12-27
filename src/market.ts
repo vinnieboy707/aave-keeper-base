@@ -887,14 +887,52 @@ export class MarketReader {
       if (raw !== undefined) return Number(raw) / BASE_UNIT;
     }
 
+    // One call asks for every reserve price, not one call per item. The target
+    // asset is included if the cached reserve list does not name it. If the
+    // reserve list cannot be read, the target is still priced alone.
+    const assets: Address[] = [asset];
+    try {
+      const reserves = await this.reserves();
+      if (reserves.length > 0) {
+        const lower = asset.toLowerCase();
+        assets.splice(0, assets.length, ...reserves);
+        if (!reserves.some((reserve) => reserve.toLowerCase() === lower)) assets.push(asset);
+      }
+    } catch (err) {
+      log.warn(
+        `oracle reserve list FAILED (${err instanceof Error ? err.message.split('\n')[0] : String(err)}); ` +
+          `reading the ${asset} price alone`,
+      );
+    }
     const batch = await readOraclePrices({
       client: this.client,
       oracle: this.cfg.oracle,
-      assets: [asset],
+      assets,
     });
-    const raw = batch.prices.get(asset);
+    for (const failure of batch.failed) {
+      log.warn(`oracle price FAILED for ${failure.asset} (${failure.reason}); that reserve is excluded from the position`);
+    }
+    const at = Date.now();
+    this.priceBatch = { at, prices: batch.prices };
+    for (const [priced, raw] of batch.prices) {
+      this.prices.set(priced, { at, value: Number(raw) / BASE_UNIT });
+    }
+    let raw = batch.prices.get(asset);
     if (raw === undefined) {
-      throw new Error(`oracle price FAILED for ${asset}: ${batch.failed[0]?.reason ?? 'the oracle answered no price'}`);
+      // A failed row falls back to the single-asset call; a second failure
+      // still throws and is never a price of zero.
+      const single = await readOraclePrices({
+        client: this.client,
+        oracle: this.cfg.oracle,
+        assets: [asset],
+      });
+      raw = single.prices.get(asset);
+      if (raw === undefined) {
+        throw new Error(
+          `oracle price FAILED for ${asset}: ${single.failed[0]?.reason ?? 'the oracle answered no price'}`,
+        );
+      }
+      this.priceBatch.prices.set(asset, raw);
     }
     const value = Number(raw) / BASE_UNIT;
     this.prices.set(asset, { at: Date.now(), value });
