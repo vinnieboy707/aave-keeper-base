@@ -5303,6 +5303,28 @@
         "at": "2026-12-26T20:19:03Z",
         "expires": "2026-12-27T00:19:03Z"
       }
+    },
+    {
+      "id": "merge-per-item-reads-into-shared-same-host-same-",
+      "title": "Merge per-item reads into shared same-host same-block calls",
+      "state": "open",
+      "opened": "2026-12-27T00:33:39Z",
+      "next": "Map remaining per-item reads, merge the safe ones with a size cap and single-call fallback, and add tests",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-27T00:34:14Z",
+          "note": "freebuff: Claimed the work to merge per-item reads into shared same-host same-block calls"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
+        "at": "2026-12-27T00:34:14Z",
+        "expires": "2026-12-27T04:34:14Z"
+      }
     }
   ]
 }
