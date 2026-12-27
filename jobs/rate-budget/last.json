@@ -1,10 +1,10 @@
 {
   "schema": "rate-budget-live/v1",
-  "generatedAtUtc": "2026-12-26T22:49:53.417Z",
-  "generatedAtPt": "2026-12-26 14:49:53 PST",
+  "generatedAtUtc": "2026-12-27T00:25:05.927Z",
+  "generatedAtPt": "2026-12-26 16:25:05 PST",
   "activeHostId": null,
   "activeHost": null,
-  "totalSafeCallsPerHour": 246182,
+  "totalSafeCallsPerHour": 29203467,
   "hosts": [
     {
       "id": "base-drpc",
@@ -327,7 +327,7 @@
       "liveState": "OK live probe 2026-12-23; operator budget set because vendor publishes no numeric limit",
       "fallbacks": [],
       "sourceUrl": "https://www.publicnode.com/llms.txt",
-      "sourceReadAt": "2026-12-26 12:42:33 PST"
+      "sourceReadAt": "2026-12-26 16:12 PST"
     },
     {
       "id": "publicnode-base",
@@ -354,7 +354,7 @@
       "liveState": "OK live probe 2026-12-23; operator budget set because vendor publishes no numeric limit",
       "fallbacks": [],
       "sourceUrl": "https://www.publicnode.com/llms.txt",
-      "sourceReadAt": "2026-12-26 12:42:33 PST"
+      "sourceReadAt": "2026-12-26 16:12 PST"
     },
     {
       "id": "publicnode-arbitrum-one",
@@ -381,7 +381,7 @@
       "liveState": "OK live probe 2026-12-23; operator budget set because vendor publishes no numeric limit",
       "fallbacks": [],
       "sourceUrl": "https://www.publicnode.com/llms.txt",
-      "sourceReadAt": "2026-12-26 12:42:33 PST"
+      "sourceReadAt": "2026-12-26 16:12 PST"
     },
     {
       "id": "publicnode-arbitrum",
@@ -408,7 +408,7 @@
       "liveState": "OK live probe 2026-12-23; operator budget set because vendor publishes no numeric limit",
       "fallbacks": [],
       "sourceUrl": "https://www.publicnode.com/llms.txt",
-      "sourceReadAt": "2026-12-26 12:42:33 PST"
+      "sourceReadAt": "2026-12-26 16:12 PST"
     },
     {
       "id": "publicnode-optimism",
@@ -435,7 +435,7 @@
       "liveState": "OK live probe 2026-12-23; operator budget set because vendor publishes no numeric limit",
       "fallbacks": [],
       "sourceUrl": "https://www.publicnode.com/llms.txt",
-      "sourceReadAt": "2026-12-26 12:42:33 PST"
+      "sourceReadAt": "2026-12-26 16:12 PST"
     },
     {
       "id": "publicnode-polygon",
@@ -462,7 +462,7 @@
       "liveState": "OK live probe 2026-12-23; operator budget set because vendor publishes no numeric limit",
       "fallbacks": [],
       "sourceUrl": "https://www.publicnode.com/llms.txt",
-      "sourceReadAt": "2026-12-26 12:42:33 PST"
+      "sourceReadAt": "2026-12-26 16:12 PST"
     },
     {
       "id": "publicnode-bsc",
@@ -489,7 +489,7 @@
       "liveState": "OK live probe 2026-12-23; operator budget set because vendor publishes no numeric limit",
       "fallbacks": [],
       "sourceUrl": "https://www.publicnode.com/llms.txt",
-      "sourceReadAt": "2026-12-26 12:42:33 PST"
+      "sourceReadAt": "2026-12-26 16:12 PST"
     },
     {
       "id": "solana-mainnet",
@@ -574,7 +574,7 @@
       "liveState": "OK live probe 2026-12-23",
       "fallbacks": [],
       "sourceUrl": "https://docs.arbitrum.io/arbitrum-essentials/reference/node-providers",
-      "sourceReadAt": "2026-12-23"
+      "sourceReadAt": "2026-12-26 16:12 PST"
     },
     {
       "id": "official-base",
@@ -600,62 +600,62 @@
       "active": false,
       "liveState": "OK live probe 2026-12-23; returned HTTP 429 on 2026-12-23 in a separate read",
       "fallbacks": [],
-      "sourceUrl": "https://docs.base.org/chain/run-a-base-node",
-      "sourceReadAt": "2026-12-23"
+      "sourceUrl": "https://docs.base.org/get-started/connect-to-base.md",
+      "sourceReadAt": "2026-12-26 16:12 PST"
     },
     {
       "id": "1rpc-base",
       "host": "1rpc.io/base",
       "calledFor": "Base read-only fallback RPC",
-      "limit": 12,
-      "unit": "calls per minute (operator budget, not a vendor limit)",
-      "limitStatus": "OPERATOR_BUDGET",
-      "budgetPerMinute": 9,
+      "limit": 200,
+      "unit": "calls per day (default usage quota per user)",
+      "limitStatus": "OK",
+      "budgetPerMinute": 1,
       "plannedPerMinute": 0,
       "headroomPct": 20,
       "callCost": 1,
       "costUnit": "call",
       "callsMade": 0,
       "callsInWindow": 0,
-      "callsLeftWindow": 9,
+      "callsLeftWindow": 160,
       "callsInMinute": 0,
-      "callsLeftMinute": 9,
-      "timeToResetSeconds": 60,
+      "callsLeftMinute": 1,
+      "timeToResetSeconds": 86400,
       "minuteResetSeconds": 60,
       "rateMultiplier": 1,
       "state": "OK",
       "active": false,
       "liveState": "FAILED HTTP 403 live probe 2026-12-23",
       "fallbacks": [],
-      "sourceUrl": "https://1rpc.io/base",
-      "sourceReadAt": "2026-12-23"
+      "sourceUrl": "https://docs.1rpc.io/using-the-web3-api/errors",
+      "sourceReadAt": "2026-12-26 16:12 PST"
     },
     {
       "id": "1rpc-eth",
       "host": "1rpc.io/eth",
       "calledFor": "Ethereum read-only fallback RPC",
-      "limit": 12,
-      "unit": "calls per minute (operator budget, not a vendor limit)",
-      "limitStatus": "OPERATOR_BUDGET",
-      "budgetPerMinute": 9,
+      "limit": 200,
+      "unit": "calls per day (default usage quota per user)",
+      "limitStatus": "OK",
+      "budgetPerMinute": 1,
       "plannedPerMinute": 0,
       "headroomPct": 20,
       "callCost": 1,
       "costUnit": "call",
       "callsMade": 0,
       "callsInWindow": 0,
-      "callsLeftWindow": 9,
+      "callsLeftWindow": 160,
       "callsInMinute": 0,
-      "callsLeftMinute": 9,
-      "timeToResetSeconds": 60,
+      "callsLeftMinute": 1,
+      "timeToResetSeconds": 86400,
       "minuteResetSeconds": 60,
       "rateMultiplier": 1,
       "state": "OK",
       "active": false,
       "liveState": "FAILED HTTP 403 live probe 2026-12-23",
       "fallbacks": [],
-      "sourceUrl": "https://1rpc.io/eth",
-      "sourceReadAt": "2026-12-23"
+      "sourceUrl": "https://docs.1rpc.io/using-the-web3-api/errors",
+      "sourceReadAt": "2026-12-26 16:12 PST"
     },
     {
       "id": "meowrpc-base",
@@ -681,8 +681,8 @@
       "active": false,
       "liveState": "LIMIT ERROR HTTP 429 live probe 2026-12-23",
       "fallbacks": [],
-      "sourceUrl": "https://base.meowrpc.com",
-      "sourceReadAt": "2026-12-23"
+      "sourceUrl": "https://meowrpc.com/",
+      "sourceReadAt": "2026-12-26 16:12 PST"
     },
     {
       "id": "daybreak-base",
@@ -709,7 +709,7 @@
       "liveState": "OK live probe 2026-12-23",
       "fallbacks": [],
       "sourceUrl": "https://daybreak-rpc.network/",
-      "sourceReadAt": "2026-12-23"
+      "sourceReadAt": "2026-12-26 16:12 PST"
     },
     {
       "id": "blastapi-eth",
@@ -736,7 +736,7 @@
       "liveState": "OK live probe 2026-12-23",
       "fallbacks": [],
       "sourceUrl": "https://blastapi.io/",
-      "sourceReadAt": "2026-12-23"
+      "sourceReadAt": "2026-12-26 16:12 PST"
     },
     {
       "id": "cloudflare-eth",
@@ -763,26 +763,26 @@
       "liveState": "OK live probe 2026-12-23",
       "fallbacks": [],
       "sourceUrl": "https://developers.cloudflare.com/web3/ethereum-gateway/",
-      "sourceReadAt": "2026-12-23"
+      "sourceReadAt": "2026-12-26 16:12 PST"
     },
     {
       "id": "flashbots-relay",
       "host": "relay.flashbots.net",
       "calledFor": "Mainnet bundle submission relay (write path)",
-      "limit": 12,
-      "unit": "calls per minute (operator budget, not a vendor limit)",
-      "limitStatus": "OPERATOR_BUDGET",
-      "budgetPerMinute": 9,
+      "limit": 10000,
+      "unit": "requests per second per IP",
+      "limitStatus": "OK",
+      "budgetPerMinute": 480000,
       "plannedPerMinute": 0,
       "headroomPct": 20,
       "callCost": 1,
       "costUnit": "call",
       "callsMade": 0,
       "callsInWindow": 0,
-      "callsLeftWindow": 9,
+      "callsLeftWindow": 8000,
       "callsInMinute": 0,
-      "callsLeftMinute": 9,
-      "timeToResetSeconds": 60,
+      "callsLeftMinute": 480000,
+      "timeToResetSeconds": 1,
       "minuteResetSeconds": 60,
       "rateMultiplier": 1,
       "state": "OK",
@@ -790,34 +790,34 @@
       "liveState": "OK live probe 2026-12-23; write path, no send",
       "fallbacks": [],
       "sourceUrl": "https://docs.flashbots.net/flashbots-auction/advanced/rpc-endpoint",
-      "sourceReadAt": "2026-12-23"
+      "sourceReadAt": "2026-12-26 16:12 PST"
     },
     {
       "id": "titan-relay",
       "host": "rpc.titanbuilder.xyz",
       "calledFor": "Mainnet bundle submission relay (write path)",
-      "limit": 12,
-      "unit": "calls per minute (operator budget, not a vendor limit)",
-      "limitStatus": "OPERATOR_BUDGET",
-      "budgetPerMinute": 9,
+      "limit": 50,
+      "unit": "requests per second",
+      "limitStatus": "OK",
+      "budgetPerMinute": 2400,
       "plannedPerMinute": 0,
       "headroomPct": 20,
       "callCost": 1,
       "costUnit": "call",
       "callsMade": 0,
       "callsInWindow": 0,
-      "callsLeftWindow": 9,
+      "callsLeftWindow": 40,
       "callsInMinute": 0,
-      "callsLeftMinute": 9,
-      "timeToResetSeconds": 60,
+      "callsLeftMinute": 2400,
+      "timeToResetSeconds": 1,
       "minuteResetSeconds": 60,
       "rateMultiplier": 1,
       "state": "OK",
       "active": false,
       "liveState": "OK live probe 2026-12-23; write path, no send",
       "fallbacks": [],
-      "sourceUrl": "https://www.titanbuilder.xyz/",
-      "sourceReadAt": "2026-12-23"
+      "sourceUrl": "https://docs.titanbuilder.xyz/api.md",
+      "sourceReadAt": "2026-12-26 16:12 PST"
     },
     {
       "id": "alchemy-rpc",
@@ -899,7 +899,7 @@
       "liveState": "NOT CALLED: link or reference row, no request sent; recorded LINK ONLY",
       "fallbacks": [],
       "sourceUrl": "https://basescan.org/",
-      "sourceReadAt": "2026-12-23"
+      "sourceReadAt": "2026-12-26 16:12 PST"
     },
     {
       "id": "arbiscan-web",
@@ -926,7 +926,7 @@
       "liveState": "NOT CALLED: link or reference row, no request sent; recorded LINK ONLY",
       "fallbacks": [],
       "sourceUrl": "https://arbiscan.io/",
-      "sourceReadAt": "2026-12-23"
+      "sourceReadAt": "2026-12-26 16:12 PST"
     },
     {
       "id": "oneinch",
@@ -1097,10 +1097,10 @@
       "active": false,
       "liveState": "OFF: CRYPTOCOMPARE_API_KEY not set in this workspace",
       "fallbacks": [],
-      "sourceUrl": "https://developers.cryptocompare.com/documentation/data-api/introduction",
-      "sourceReadAt": "2026-12-23 15:42:47 PST",
+      "sourceUrl": "https://developers.coindesk.com/documentation/data-api/introduction",
+      "sourceReadAt": "2026-12-26 16:12 PST",
       "keyEnv": "CRYPTOCOMPARE_API_KEY",
-      "needsChenzo": "Chenzo: CRYPTOCOMPARE_API_KEY and the numeric Data API limit from the vendor"
+      "needsChenzo": "Chenzo: CRYPTOCOMPARE_API_KEY and a paid CoinDesk Data plan with its numeric rate limit (free tier retired 2026-05-21)"
     },
     {
       "id": "chainlink-directory",
@@ -1127,7 +1127,7 @@
       "liveState": "OK live probe 2026-12-23",
       "fallbacks": [],
       "sourceUrl": "https://reference-data-directory.vercel.app/feeds-mainnet.json",
-      "sourceReadAt": "2026-12-23"
+      "sourceReadAt": "2026-12-26 16:12 PST"
     },
     {
       "id": "balancer-api",
@@ -1153,8 +1153,9 @@
       "active": false,
       "liveState": "FAILED fetch failed live probe 2026-12-23",
       "fallbacks": [],
-      "sourceUrl": "https://docs.balancer.fi/",
-      "sourceReadAt": "2026-12-23"
+      "sourceUrl": "https://github.com/balancer/balancer-api/blob/master/README.md",
+      "sourceReadAt": "2026-12-26 16:12 PST",
+      "needsChenzo": "Chenzo: move Balancer reads to api-v3.balancer.fi or retire this deprecated host"
     },
     {
       "id": "supabase-rest",
@@ -1181,7 +1182,7 @@
       "liveState": "OFF: SUPABASE_URL and SUPABASE_SECRET_KEY not set in this workspace",
       "fallbacks": [],
       "sourceUrl": "https://supabase.com/docs/guides/api",
-      "sourceReadAt": "2026-12-23 15:35:59 PST",
+      "sourceReadAt": "2026-12-26 16:12 PST",
       "keyEnv": "SUPABASE_URL and SUPABASE_SECRET_KEY",
       "needsChenzo": "Chenzo: document the project Data API limit or accept a written budget decision; set the Supabase keys in the host environment"
     },
@@ -1218,20 +1219,20 @@
       "id": "cloudflare-api",
       "host": "api.cloudflare.com",
       "calledFor": "Cloudflare Workers, KV and AI API calls",
-      "limit": 12,
-      "unit": "calls per minute (operator budget, not a vendor limit)",
-      "limitStatus": "OPERATOR_BUDGET",
-      "budgetPerMinute": 9,
+      "limit": 1200,
+      "unit": "requests per 5 minutes per user",
+      "limitStatus": "OK",
+      "budgetPerMinute": 192,
       "plannedPerMinute": 0.04,
       "headroomPct": 20,
       "callCost": 1,
       "costUnit": "call",
       "callsMade": 0,
       "callsInWindow": 0,
-      "callsLeftWindow": 9,
+      "callsLeftWindow": 960,
       "callsInMinute": 0,
-      "callsLeftMinute": 9,
-      "timeToResetSeconds": 60,
+      "callsLeftMinute": 192,
+      "timeToResetSeconds": 300,
       "minuteResetSeconds": 60,
       "rateMultiplier": 1,
       "state": "OK",
@@ -1239,7 +1240,7 @@
       "liveState": "OFF: CLOUDFLARE_API_TOKEN not set in this workspace",
       "fallbacks": [],
       "sourceUrl": "https://developers.cloudflare.com/fundamentals/api/reference/limits/",
-      "sourceReadAt": "2026-12-23",
+      "sourceReadAt": "2026-12-26 16:12 PST",
       "keyEnv": "CLOUDFLARE_API_TOKEN",
       "needsChenzo": "Chenzo: CLOUDFLARE_API_TOKEN for Worker and KV operations"
     },
@@ -1247,20 +1248,20 @@
       "id": "workers-relay",
       "host": "honeycomb-relay.chronos707.workers.dev",
       "calledFor": "Cloudflare relay health and error routes",
-      "limit": 12,
-      "unit": "calls per minute (operator budget, not a vendor limit)",
-      "limitStatus": "OPERATOR_BUDGET",
-      "budgetPerMinute": 9,
+      "limit": 100000,
+      "unit": "requests per day (Workers Free plan; no general per-second limit)",
+      "limitStatus": "OK",
+      "budgetPerMinute": 55,
       "plannedPerMinute": 0,
       "headroomPct": 20,
       "callCost": 1,
       "costUnit": "call",
       "callsMade": 0,
       "callsInWindow": 0,
-      "callsLeftWindow": 9,
+      "callsLeftWindow": 80000,
       "callsInMinute": 0,
-      "callsLeftMinute": 9,
-      "timeToResetSeconds": 60,
+      "callsLeftMinute": 55,
+      "timeToResetSeconds": 86400,
       "minuteResetSeconds": 60,
       "rateMultiplier": 1,
       "state": "OK",
@@ -1268,7 +1269,7 @@
       "liveState": "REACHABLE: /keeper returned HTTP 401 live probe 2026-12-26; token not set",
       "fallbacks": [],
       "sourceUrl": "https://developers.cloudflare.com/workers/platform/limits/",
-      "sourceReadAt": "2026-12-23",
+      "sourceReadAt": "2026-12-26 16:12 PST",
       "keyEnv": "RELAY_KEEPER_TOKEN",
       "needsChenzo": "Chenzo: RELAY_KEEPER_TOKEN for the relay keeper route"
     },
@@ -1276,20 +1277,20 @@
       "id": "workers-cloud-brain",
       "host": "honeycomb-cloud-brain.chronos707.workers.dev",
       "calledFor": "Cloud Brain Worker status and API routes",
-      "limit": 12,
-      "unit": "calls per minute (operator budget, not a vendor limit)",
-      "limitStatus": "OPERATOR_BUDGET",
-      "budgetPerMinute": 9,
+      "limit": 100000,
+      "unit": "requests per day (Workers Free plan; no general per-second limit)",
+      "limitStatus": "OK",
+      "budgetPerMinute": 55,
       "plannedPerMinute": 0,
       "headroomPct": 20,
       "callCost": 1,
       "costUnit": "call",
       "callsMade": 0,
       "callsInWindow": 0,
-      "callsLeftWindow": 9,
+      "callsLeftWindow": 80000,
       "callsInMinute": 0,
-      "callsLeftMinute": 9,
-      "timeToResetSeconds": 60,
+      "callsLeftMinute": 55,
+      "timeToResetSeconds": 86400,
       "minuteResetSeconds": 60,
       "rateMultiplier": 1,
       "state": "OK",
@@ -1297,7 +1298,7 @@
       "liveState": "FAILED HTTP 404 /api/status live probe 2026-12-26",
       "fallbacks": [],
       "sourceUrl": "https://developers.cloudflare.com/workers/platform/limits/",
-      "sourceReadAt": "2026-12-23",
+      "sourceReadAt": "2026-12-26 16:12 PST",
       "keyEnv": "BRAIN_TOKEN",
       "needsChenzo": "Chenzo: BRAIN_TOKEN and a deployed Cloud Brain route"
     },
@@ -1360,9 +1361,9 @@
       "liveState": "OFF: GROQ_API_KEY not set in this workspace",
       "fallbacks": [],
       "sourceUrl": "https://console.groq.com/docs/rate-limits",
-      "sourceReadAt": "2026-12-23",
+      "sourceReadAt": "2026-12-26 16:12 PST",
       "keyEnv": "GROQ_API_KEY",
-      "needsChenzo": "Chenzo: GROQ_API_KEY and its documented limit if wanted"
+      "needsChenzo": "Chenzo: GROQ_API_KEY and choose a current model (llama-3.3-70b-versatile is Enterprise-only since 2026-08-16)"
     },
     {
       "id": "gemini",
@@ -1389,7 +1390,7 @@
       "liveState": "OFF: GEMINI_API_KEY not set in this workspace",
       "fallbacks": [],
       "sourceUrl": "https://ai.google.dev/gemini-api/docs/rate-limits",
-      "sourceReadAt": "2026-12-23",
+      "sourceReadAt": "2026-12-26 16:12 PST",
       "keyEnv": "GEMINI_API_KEY",
       "needsChenzo": "Chenzo: GEMINI_API_KEY and its documented limit if wanted"
     },
@@ -1418,7 +1419,7 @@
       "liveState": "OFF: OPENAI_API_KEY not set in this workspace",
       "fallbacks": [],
       "sourceUrl": "https://platform.openai.com/docs/guides/rate-limits",
-      "sourceReadAt": "2026-12-23",
+      "sourceReadAt": "2026-12-26 16:12 PST",
       "keyEnv": "OPENAI_API_KEY",
       "needsChenzo": "Chenzo: OPENAI_API_KEY if this provider is wanted"
     },
@@ -1426,20 +1427,20 @@
       "id": "pollinations",
       "host": "text.pollinations.ai",
       "calledFor": "Keyless model fallback provider 5",
-      "limit": 12,
-      "unit": "calls per minute (operator budget, not a vendor limit)",
-      "limitStatus": "OPERATOR_BUDGET",
-      "budgetPerMinute": 9,
+      "limit": 1,
+      "unit": "requests per 45 seconds per IP (anonymous free text)",
+      "limitStatus": "OK",
+      "budgetPerMinute": 1,
       "plannedPerMinute": 0.02,
       "headroomPct": 20,
       "callCost": 1,
       "costUnit": "call",
       "callsMade": 0,
       "callsInWindow": 0,
-      "callsLeftWindow": 9,
+      "callsLeftWindow": 1,
       "callsInMinute": 0,
-      "callsLeftMinute": 9,
-      "timeToResetSeconds": 60,
+      "callsLeftMinute": 1,
+      "timeToResetSeconds": 45,
       "minuteResetSeconds": 60,
       "rateMultiplier": 1,
       "state": "OK",
@@ -1447,7 +1448,7 @@
       "liveState": "OK live probe 2026-12-23 keyless",
       "fallbacks": [],
       "sourceUrl": "https://github.com/pollinations/pollinations/blob/master/APIDOCS.md",
-      "sourceReadAt": "2026-12-23"
+      "sourceReadAt": "2026-12-26 16:12 PST"
     },
     {
       "id": "telegram",
@@ -1484,9 +1485,9 @@
       "id": "ntfy",
       "host": "ntfy.sh",
       "calledFor": "Alert delivery to ntfy topic",
-      "limit": 12,
-      "unit": "calls per minute (operator budget, not a vendor limit)",
-      "limitStatus": "OPERATOR_BUDGET",
+      "limit": 1,
+      "unit": "request per 5 seconds per visitor (refill rate)",
+      "limitStatus": "OK",
       "budgetPerMinute": 9,
       "plannedPerMinute": 0.02,
       "headroomPct": 20,
@@ -1494,10 +1495,10 @@
       "costUnit": "call",
       "callsMade": 0,
       "callsInWindow": 0,
-      "callsLeftWindow": 9,
+      "callsLeftWindow": 1,
       "callsInMinute": 0,
       "callsLeftMinute": 9,
-      "timeToResetSeconds": 60,
+      "timeToResetSeconds": 5,
       "minuteResetSeconds": 60,
       "rateMultiplier": 1,
       "state": "OK",
@@ -1505,8 +1506,7 @@
       "liveState": "OK live probe 2026-12-23 keyless",
       "fallbacks": [],
       "sourceUrl": "https://docs.ntfy.sh/publish/",
-      "sourceReadAt": "2026-12-23",
-      "needsChenzo": "Chenzo: ntfy limit if alerts must be budgeted"
+      "sourceReadAt": "2026-12-26 16:12 PST"
     },
     {
       "id": "github-api",
@@ -1835,5 +1835,5 @@
       "skippedHosts": []
     }
   },
-  "writtenAtUtc": "2026-12-26T22:49:53.419Z"
+  "writtenAtUtc": "2026-12-27T00:25:05.929Z"
 }

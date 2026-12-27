@@ -10,6 +10,7 @@ import {
   RateBudgetController,
   RateBudgetRefusal,
   allowedCallsPerMinute,
+  allowedWindowCalls,
   loadRateBudgetConfig,
   radarScanCost,
   safeCallsPerHour,
@@ -87,7 +88,8 @@ test('the repository host table has a source and read time for every row and nev
       assert.equal(row.budgetPerMinute, 0, `${row.id}: a missing or not-called limit gets no budget`);
     } else {
       assert.ok(typeof row.limit === 'number' && row.limit > 0, `${row.id}: ${row.limitStatus} limit is numeric`);
-      assert.ok(row.budgetPerMinute <= allowedCallsPerMinute(row), `${row.id}: budget stays under the headroom cap`);
+      const cap = Math.max(allowedCallsPerMinute(row), allowedWindowCalls(row) >= 1 ? 1 : 0);
+      assert.ok(row.budgetPerMinute <= cap + 1e-9, `${row.id}: budget stays under the headroom cap`);
       if (row.limitStatus === 'OPERATOR_BUDGET') assert.match(row.limitNote, /operator/i, `${row.id}: an operator budget must be labelled as an operator budget`);
     }
   }
@@ -101,6 +103,76 @@ test('the repository host table has a source and read time for every row and nev
   assert.equal(config.hosts.filter((row) => row.limitStatus === 'FAILED').length, 0, 'no FAILED-limit row remains in the repo table');
   const g = config.hosts.find((row) => row.id === 'github-api');
   assert.ok((g?.limit ?? 0) > 0 && /hour/.test(g?.unit ?? ''), 'GitHub API has its documented per-hour limit');
+});
+
+test('every host carries a vendor doc URL, read time and proof for any non-vendor row', () => {
+  const config = loadRateBudgetConfig();
+  for (const row of config.hosts) {
+    assert.match(row.sourceUrl, /^https:\/\//, `${row.id} needs a vendor doc URL`);
+    assert.match(row.sourceReadAt, /^2026-\d\d-\d\d( \d\d:\d\d(:\d\d)? PST)?$/, `${row.id} needs a California read time`);
+    if (row.limitStatus === 'OPERATOR_BUDGET' || row.limitStatus === 'NOT_CALLED') {
+      assert.ok(Array.isArray(row.docCheck) && row.docCheck.length > 0, `${row.id}: ${row.limitStatus} needs at least one doc check entry`);
+      for (const entry of row.docCheck ?? []) {
+        assert.match(entry.url, /^https:\/\//, `${row.id}: doc check entry needs an https URL`);
+        assert.ok(entry.readAtPt.trim().length >= 10, `${row.id}: doc check entry needs a California read time`);
+        assert.ok(entry.says.trim().length >= 10, `${row.id}: doc check entry needs what the page says`);
+      }
+    }
+    if (row.limitStatus === 'OK' && row.id !== 'alchemy-rpc' && row.id !== 'etherscan-v2' && row.id !== 'oneinch' && row.id !== 'coinmarketcap' && row.id !== 'supabase-management' && row.id !== 'openrouter' && row.id !== 'github-api' && row.id !== 'alchemy-prices' && row.id !== 'uniswap-trading' && row.id !== 'jupiter-v1' && row.id !== 'jupiter-v2' && row.id !== 'solana-mainnet' && row.id !== 'solana-beta' && row.id !== 'telegram' && !/^(?:base|eth|arbitrum)-drpc$|^tenderly-|^flashbots-eth$|^blocktailor-eth$|^tatum-base$|^blockmachine-base$|^blockreq-base$/.test(row.id)) {
+      assert.ok(Array.isArray(row.docCheck) && row.docCheck.length > 0, `${row.id}: a newly documented vendor limit needs its doc check entry`);
+    }
+  }
+});
+
+test('a vendor number changed without its doc citation is refused', () => {
+  const config = loadRateBudgetConfig();
+  const flattened = structuredClone(config);
+  const row = flattened.hosts.find((entry) => entry.id === 'flashbots-relay');
+  assert.ok(row !== undefined);
+  row.limit = 9999;
+  row.sourceUrl = '';
+  const errors = validateRateBudgetConfig(flattened);
+  assert.ok(errors.some((error) => /flashbots-relay: limit source URL is missing/.test(error)), 'a changed vendor number with no doc URL must fail validation');
+  const noReadTime = structuredClone(config);
+  const row2 = noReadTime.hosts.find((entry) => entry.id === 'cloudflare-api');
+  assert.ok(row2 !== undefined);
+  row2.sourceReadAt = '';
+  assert.ok(validateRateBudgetConfig(noReadTime).some((error) => /cloudflare-api: limit source read time is missing/.test(error)));
+  const noProof = structuredClone(config);
+  const row3 = noProof.hosts.find((entry) => entry.id === 'publicnode-eth');
+  assert.ok(row3 !== undefined);
+  row3.docCheck = [];
+  assert.ok(validateRateBudgetConfig(noProof).some((error) => /publicnode-eth: OPERATOR_BUDGET row needs at least one doc check entry as proof/.test(error)));
+  assert.deepEqual(validateRateBudgetConfig(config), [], 'the real table passes');
+});
+
+test('the nine newly documented vendor limits use the vendor numbers with headroom', () => {
+  const config = loadRateBudgetConfig();
+  const limits: Record<string, { status: string; limit: number; unit: RegExp; budget: number; daily?: number }> = {
+    '1rpc-base': { status: 'OK', limit: 200, unit: /per day/i, budget: 1, daily: 200 },
+    '1rpc-eth': { status: 'OK', limit: 200, unit: /per day/i, budget: 1, daily: 200 },
+    'flashbots-relay': { status: 'OK', limit: 10000, unit: /per second/i, budget: 480000 },
+    'titan-relay': { status: 'OK', limit: 50, unit: /per second/i, budget: 2400 },
+    'workers-relay': { status: 'OK', limit: 100000, unit: /per day/i, budget: 55, daily: 100000 },
+    'workers-cloud-brain': { status: 'OK', limit: 100000, unit: /per day/i, budget: 55, daily: 100000 },
+    'cloudflare-api': { status: 'OK', limit: 1200, unit: /5 minutes/i, budget: 192 },
+    pollinations: { status: 'OK', limit: 1, unit: /45 seconds/i, budget: 1, daily: 100 },
+    ntfy: { status: 'OK', limit: 1, unit: /5 seconds/i, budget: 9, daily: 250 },
+  };
+  for (const [id, expected] of Object.entries(limits)) {
+    const row = config.hosts.find((entry) => entry.id === id);
+    assert.ok(row !== undefined, `${id} is in the table`);
+    assert.equal(row.limitStatus, expected.status, `${id} status`);
+    assert.equal(row.limit, expected.limit, `${id} vendor limit`);
+    assert.match(row.unit, expected.unit, `${id} unit`);
+    assert.equal(row.budgetPerMinute, expected.budget, `${id} budget`);
+    assert.equal(row.dailyLimit, expected.daily, `${id} daily limit`);
+    assert.doesNotMatch(row.unit, /operator budget/i, `${id} is a vendor number, not an operator budget`);
+  }
+  assert.equal(config.hosts.filter((row) => row.limitStatus === 'OPERATOR_BUDGET').length, 20);
+  assert.equal(config.hosts.filter((row) => row.limitStatus === 'NOT_CALLED').length, 2);
+  assert.equal(config.hosts.filter((row) => row.limitStatus === 'OK').length, 33);
+  assert.equal(config.hosts.filter((row) => row.limitStatus === 'FAILED').length, 0);
 });
 
 test('the one planned schedule adds up under every budget and shows radar calls before and after', () => {

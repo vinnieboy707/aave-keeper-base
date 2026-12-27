@@ -23,6 +23,13 @@ export interface RateQuota {
   costPerCall: number;
 }
 
+/** One vendor documentation check: the page looked at, the California read time and what it says. */
+export interface DocCheckEntry {
+  url: string;
+  readAtPt: string;
+  says: string;
+}
+
 export type LimitStatus = 'OK' | 'OPERATOR_BUDGET' | 'NOT_CALLED' | 'FAILED';
 
 export interface RateHost {
@@ -37,6 +44,7 @@ export interface RateHost {
   limitNote: string;
   sourceUrl: string;
   sourceReadAt: string;
+  docCheck?: DocCheckEntry[];
   headroomPct: number;
   budgetPerMinute: number;
   callCost: number;
@@ -271,6 +279,18 @@ export function validateRateBudgetConfig(config: RateBudgetConfig): string[] {
     if (typeof spec.calledFor !== 'string' || spec.calledFor.trim() === '') errors.push(`${label}: what it is called for is blank`);
     if (typeof spec.sourceUrl !== 'string' || !/^https?:\/\//.test(spec.sourceUrl)) errors.push(`${label}: limit source URL is missing`);
     if (typeof spec.sourceReadAt !== 'string' || spec.sourceReadAt.trim() === '') errors.push(`${label}: limit source read time is missing`);
+    if (Array.isArray(spec.docCheck)) {
+      for (const entry of spec.docCheck) {
+        if (typeof entry.url !== 'string' || !/^https?:\/\//.test(entry.url)) errors.push(`${label}: a doc check entry is missing its source URL`);
+        if (typeof entry.readAtPt !== 'string' || entry.readAtPt.trim() === '') errors.push(`${label}: a doc check entry is missing its California read time`);
+        if (typeof entry.says !== 'string' || entry.says.trim() === '') errors.push(`${label}: a doc check entry is missing what the page says`);
+      }
+    } else if (spec.docCheck !== undefined) {
+      errors.push(`${label}: docCheck must be a list when present`);
+    }
+    if ((spec.limitStatus === 'OPERATOR_BUDGET' || spec.limitStatus === 'NOT_CALLED') && (!Array.isArray(spec.docCheck) || spec.docCheck.length === 0)) {
+      errors.push(`${label}: ${spec.limitStatus} row needs at least one doc check entry as proof`);
+    }
     if (spec.limitStatus === 'FAILED') {
       if (spec.limit !== null) errors.push(`${label}: FAILED limit must be null, never guessed`);
       if (spec.budgetPerMinute !== 0) errors.push(`${label}: FAILED limit must have budget 0`);
@@ -288,7 +308,10 @@ export function validateRateBudgetConfig(config: RateBudgetConfig): string[] {
       if (!finitePositive(spec.budgetPerMinute)) errors.push(`${label}: budgetPerMinute must be positive`);
       else if (finitePositive(spec.limit) && finitePositive(spec.windowSeconds)) {
         const cap = allowedCallsPerMinute(spec);
-        if (spec.budgetPerMinute > cap + 1e-9) errors.push(`${label}: budgetPerMinute ${spec.budgetPerMinute} crosses the headroom cap ${cap}`);
+        // A long-window row (for example 200 calls per day) has a sub-1 per-minute cap;
+        // the window cap governs, so a positive integer minute throttle of 1 is allowed.
+        const effectiveCap = Math.max(cap, allowedWindowCalls(spec) >= 1 ? 1 : 0);
+        if (spec.budgetPerMinute > effectiveCap + 1e-9) errors.push(`${label}: budgetPerMinute ${spec.budgetPerMinute} crosses the headroom cap ${cap}`);
       }
       if (spec.dailyLimit !== undefined) {
         if (!finitePositive(spec.dailyLimit)) errors.push(`${label}: dailyLimit must be positive`);
@@ -334,6 +357,10 @@ export function validateRateBudgetConfig(config: RateBudgetConfig): string[] {
     if (!hasUsableLimit(spec)) continue;
     if (planned > spec.budgetPerMinute + 1e-9) {
       errors.push(`host ${spec.id}: scheduled ${planned.toFixed(4)} calls/min crosses our budget ${spec.budgetPerMinute}/min`);
+    }
+    const plannedWindow = planned * (spec.windowSeconds / 60);
+    if (plannedWindow > allowedWindowCalls(spec) + 1e-9) {
+      errors.push(`host ${spec.id}: scheduled ${plannedWindow.toFixed(4)} calls per ${spec.windowSeconds}s window crosses the window headroom cap ${allowedWindowCalls(spec)}`);
     }
     if (spec.dailyLimit !== undefined) {
       const allowedDay = spec.dailyLimit * (1 - spec.headroomPct / 100);

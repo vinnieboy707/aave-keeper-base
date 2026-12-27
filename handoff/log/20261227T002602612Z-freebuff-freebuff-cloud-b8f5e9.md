@@ -1,0 +1,8 @@
+## 2026-12-27T00:26:02Z · agent: freebuff · device: freebuff-cloud · item: complete-the-32-unlisted-rate-budget-hosts-from- · branch: freebuff/cd9fd79c715c9f699b43b82a
+
+- did: Checked all 29 OPERATOR_BUDGET and 2 NOT_CALLED rate-budget hosts against their own vendor docs at 2026-12-26 16:07-16:12 PST; 9 replaced with real vendor numeric limits (1rpc 200/day, Flashbots relay 10,000/s per IP, Titan relay 50/s, Workers Free 100,000/day x2, Cloudflare API 1,200 per 5 min, Pollinations 1/45s and 100/day, ntfy 1/5s refill and 250/day); 20 stay OPERATOR_BUDGET and 2 NOT_CALLED each with docCheck proof; added docCheck validation and scheduled-window headroom check; 3 tests; claims RB-1 to RB-33; stats unit count 2,975
+- next: Remaining items need Chenzo: keys for keyed providers; choose a current Groq model (Llama 3.3 70B is Enterprise-only); paid CoinDesk plan; move Balancer to api-v3.balancer.fi or retire; update 1rpc host names to public.1rpc.io or drop; the 20 operator-budget hosts publish no numeric limit
+- docs: docs/RATE-BUDGET.md, docs/CHANGELOG.md, docs/canon/claims.md, docs/CRITICALITY.md, docs/canon/vocabulary-2026-12-23.md
+- verify: tsc exit 0; check:rate-budget exit 0; rate-budget/site/radar/self-maintain tests 49 pass exit 0; check:docs, check:canon, check:constants, check:index, check:spec, check:stats, check:criticality, check:definitions, check:workflows, check:known-errors, check:strict, check:vocabulary exit 0
+- done: 55 hosts: 33 OK, 20 OPERATOR_BUDGET with docCheck proof, 2 NOT_CALLED with proof, 0 FAILED; red proofs exit 1 for missing proof and missing citation; all remaining items need Chenzo key or decision
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none
