@@ -8,6 +8,16 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-27 - repeat ping tracker and consecutive hit streak (spec version 41)
+
+spec-version: 41
+spec-sha256: 351a5c981a061bfb01e1ecd32707ee16f9f3cc7c89dd1054f6b68f62bd246eef
+
+- **Repeat ping built.** `src/arb-spray-ping.ts` and `scripts/arb-spray-ping.ts` (`npm run spray:ping`) track one real opportunity above the measured break-even gross gap for its size and mode and above zero net: stable id, chain, route, size, gross gap, net after fees and gas, block, first-seen time, every ping time and gap-closed time, each with source, California read time and sample count. The steady interval is the named constant `REPEAT_PING_INTERVAL_MS` (60 seconds); the first rate-limit error backs off for `REPEAT_PING_RATE_LIMIT_BACKOFF_MS` (300,000 ms) before one retry. The ping log is written under `data/` (`data/arb-spray-pings.json`) and one plain-words line per ping prints with California time. A failed read is `FAILED` with null numbers, never zero. Read-only: no key, no signer, no send, no `--confirm`.
+- **Consecutive hit streak built.** `src/arb-spray.ts` now reports `streak` on every run: `hitsInARow`, `hitsInStreak`, `totalPaidUsd` (worst-case gas plus L1 across the streak), `totalQuotedGasUsd`, `sampleCount`, source, California read time, and `endedBy` (`gap_closed`, `cap_reached`, `second_revert`, `not_started` or `other`). `scripts/arb-spray.ts` prints one `streak:` line; the existing stop rules (missed floor, cap, two reverts), fresh quote every attempt and signing gates are unchanged.
+- **Tests and proofs.** 8 new tests in `tests/arb-spray-ping.test.ts` and 6 in `tests/arb-spray-streak.test.ts` (14 total; 3,217 unit tests in 288 files). Each new test has its own red exit 1 then green exit 0 proof: rows 478–491 in `docs/TEST-RED-PROOFS.md` (491 guard proofs) and KE-478–KE-491 in `docs/KNOWN-ERRORS.md` (491 rows). Mutation restore is byte-identical with sha256 checked. No key read, no transaction sent, no gas funded, no paid service.
+- **Still needs Chenzo.** A live send still needs the new deployed mainnet contract address, `npm run spray:ready -- --chain ethereum --contract 0x<new>` returning READY, the operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` key in `PRIVATE_KEY`, gas on that operator, and Chenzo's yes on a shown transaction. A live repeat-ping run also needs a live opportunity above the measured break-even gap, which no chain showed at the last read.
+
 ## 2026-12-27 - spray measurement, front-runner readiness and 46 individual proofs (spec version 41)
 
 spec-version: 41

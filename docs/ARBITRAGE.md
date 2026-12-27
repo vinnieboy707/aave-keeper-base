@@ -398,3 +398,65 @@ A live send needs the updated `FlashLiquidator` deployed and ready, the operator
 `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` key in `PRIVATE_KEY` (the keeper
 key), gas on that operator, and Chenzo's yes on a shown transaction. None of
 those exist in this turn, so no live transaction was sent.
+
+### 10.5 Repeat ping tracker (2026-12-27)
+
+When a read-only scan finds a route whose gross gap is strictly above the
+measured break-even gap for its size and mode, and whose net after fees and gas
+is above zero, the tracker records one opportunity under a stable id
+(`opp-<chain>-<size>-<hash>`) with chain, route, size, gross gap, net after fees
+and gas, block, first-seen California and UTC time, every ping time, and the
+gap-closed time. It pings the same chain/route/size on the named steady interval
+`REPEAT_PING_INTERVAL_MS` (60,000 ms, `60 seconds`) until the net closes below
+break-even, then stops at that moment. `REPEAT_PING_RATE_LIMIT_BACKOFF_MS`
+(300,000 ms) backs off once at the first rate-limit error.
+
+The measured break-even gross-gap thresholds are constants with their source,
+read time in California time and sample count (from
+`data/arb-spray-measurement-2026-12-27.json`, read 2026-12-27 02:05 PM PST):
+
+| Size and mode | Break-even gross gap | bps | n | Source window |
+| --- | --- | --- | --- | --- |
+| $100 quote-only | $0.41767935 | 41.767935 | 3 | Base Slipstream->Uni500 |
+| $100 executable | $0.71448303 | 71.448303 | 6 | Ethereum Uni3000->500 |
+| $1,000 quote-only | $4.14044666 | 41.4044666 | 3 | Base Uni500->Slipstream |
+| $1,000 executable | $7.01215001 | 70.1215001 | 6 | Ethereum Uni3000->500 |
+
+`src/arb-spray-ping.ts` is pure (caller injects fresh sample, sleep and log
+writer); `scripts/arb-spray-ping.ts` (`npm run spray:ping`) reuses
+`arbOpportunitySource` and the shared `createEvmQuoteFn`, writes the durable
+ping log to `data/arb-spray-pings.json` and prints one plain-words line per ping
+with California time. A failed read is recorded as `FAILED` with null numbers
+and its reason, never zero; it stops with no gap-closed time. The CLI never
+signs, sends, reads an operator key or accepts `--confirm`/`--send`/`--live`.
+
+```bash
+npm run spray:ping -- --chain ethereum --size-usd 100
+```
+
+### 10.6 Consecutive hit streak report (2026-12-27)
+
+The spray runner still hits the same opportunity back to back with a fresh
+quote for every attempt and stops on a missed net floor, the policy or burst
+cap, or two reverts in a row, exactly as before. Its result and terminal output
+now report the streak: `hitsInARow` (highest consecutive hits),
+`hitsInStreak`, `currentHitsInARow`, `totalPaidUsd` (sum of worst-case gas plus
+L1 for every attempt in the streak, the same basis as the gas cap),
+`totalQuotedGasUsd`, `sampleCount` (attempts in the streak), and `endedBy`:
+`gap_closed` (missed floor), `cap_reached` (burst or policy cap),
+`second_revert`, `not_started` (no hit) or `other` (another loud stop). The
+report carries its source (`src/arb-spray.ts` fresh quotes), California read
+time and sample count. `scripts/arb-spray.ts` prints one `streak:` line with
+those fields.
+
+```bash
+npm run arb:spray -- --chain ethereum --size-usd 100 --burst 100
+```
+
+Rows 478–485 of `docs/TEST-RED-PROOFS.md` prove the 8 repeat-ping tests, and
+rows 486–491 prove the 6 consecutive-hit streak tests (14 new tests, 491 guard
+proofs and KE-478–KE-491 in `docs/KNOWN-ERRORS.md`). Each was broken, run red
+with exit 1, restored byte-identical (sha256 checked) and run green exit 0. No
+key was read, nothing was signed or sent, no gas was funded and no paid service
+was used. Rows 478–491 live in `docs/TEST-RED-PROOFS.md` (491 guard proofs) and
+the matching `KE-478`–`KE-491` rows are in `docs/KNOWN-ERRORS.md` (491 rows).

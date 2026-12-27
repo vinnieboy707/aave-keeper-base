@@ -148,9 +148,9 @@
   "tests": {
     "unit": {
       "dir": "tests",
-      "files": 286,
-      "declared": 3203,
-      "source": "npm run test; m377 adds 15 tests in 2 new files (tests/integrations.test.ts 8, tests/payout-report.test.ts 7) and the safe-script loop adds 2 tests; merged main m376 updates: 3,131 tests in 282 files; arb-spray adds 27 tests in tests/arb-spray.test.ts: 3,158 tests in 283 files; dashboard adds 26 tests in tests/terminal-dashboard.test.ts: 3,184 tests in 284 files; resumed spray adds 18 tests in tests/arb-spray-measure.test.ts (9) and tests/arb-spray-ready.test.ts (9) plus 1 attempt-log test in tests/arb-spray.test.ts: 3,203 tests in 286 files; check-stats counts registered tests"
+      "files": 288,
+      "declared": 3217,
+      "source": "npm run test; m377 adds 15 tests in 2 new files (tests/integrations.test.ts 8, tests/payout-report.test.ts 7) and the safe-script loop adds 2 tests; merged main m376 updates: 3,131 tests in 282 files; arb-spray adds 27 tests in tests/arb-spray.test.ts: 3,158 tests in 283 files; dashboard adds 26 tests in tests/terminal-dashboard.test.ts: 3,184 tests in 284 files; resumed spray adds 18 tests in tests/arb-spray-measure.test.ts (9) and tests/arb-spray-ready.test.ts (9) plus 1 attempt-log test in tests/arb-spray.test.ts: 3,203 tests in 286 files; repeat ping adds 8 tests in tests/arb-spray-ping.test.ts and consecutive hits add 6 tests in tests/arb-spray-streak.test.ts: 3,217 tests in 288 files; check-stats counts registered tests"
     },
     "brain": {
       "dir": "cloud-brain/test",

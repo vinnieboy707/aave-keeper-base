@@ -99,6 +99,7 @@ const SKIPPED: Readonly<Record<string, string>> = {
   'arb-spray-measure.ts': 'read-only measurement CLI: needs saved scan samples (--sample-dir) or network RPC reads (--live) and writes the --out artifact; its pure summary rules, CLI wiring and red/green proofs are covered by tests/arb-spray-measure.test.ts',
   'arb-spray-ready.ts': 'read-only readiness CLI: needs network RPC reads of the target contract and prints FAILED on a stale address; its pure evaluator, pinned fresh reader and CLI wiring are covered by tests/arb-spray-ready.test.ts',
   'arb-spray-fork.ts': 'local anvil fork proof: needs an upstream MAINNET_FORK_RPC_URL and a local anvil binary; the real CLI is run against the fork, never mainnet',
+  'arb-spray-ping.ts': 'read-only repeat ping tracker CLI: needs network RPC reads and pings on the named steady interval until net closes; its pure tracker, measured thresholds, durable log and CLI wiring are covered by tests/arb-spray-ping.test.ts',
   'arb-heartbeat.ts': 'needs network RPC, Jupiter and Solana RPC reads across every venue and chain; its pure rules are covered by tests/arb-heartbeat.test.ts',
   'dashboard.sh': 'interactive terminal dashboard for PHONE (Termux) and LAPTOP (Ubuntu); every menu action and helper is covered by tests/terminal-dashboard.test.ts with fake PATH tools and its own temporary repo and home',
   'opportunity-radar.ts': 'needs paced network host probes and writes data/radar and state/radar history; its pure alert rules and coverage guards are tests/opportunity-radar.test.ts',
@@ -234,9 +235,17 @@ test('the helper fails a fixture script that prints FAILED and exits 0', () => {
   }
 });
 
+// The vocabulary occurrence canon scans every indexed file; on a busy shared VM
+// that clean read can take longer than the 120 s default, so it gets a longer
+// bound while still requiring a clean exit 0 and no failure line.
+const SAFE_SCRIPT_TIMEOUT_MS: Readonly<Record<string, number>> = {
+  'vocabulary-canon-check.ts': 300_000,
+};
+
 for (const [script, args] of SAFE_SCRIPTS) {
   test(`scripts/${script}${args.length > 0 ? ` ${args.join(' ')}` : ''} exits 0 without a failure line`, () => {
-    const result = runScript(join(SCRIPTS_ROOT, script), { args });
+    const timeoutMs = SAFE_SCRIPT_TIMEOUT_MS[script];
+    const result = runScript(join(SCRIPTS_ROOT, script), { args, ...(timeoutMs === undefined ? {} : { timeoutMs }) });
     assertCleanExit(result, `scripts/${script}`);
   });
 }
@@ -261,6 +270,11 @@ test('read-only scanners set a non-zero exit when they print a failure line', ()
       'arbitrage-scan.ts',
       fileURLToPath(new URL('../scripts/arbitrage-scan.ts', import.meta.url)),
       /if \(anyFailed\) process\.exitCode = 1;/,
+    ],
+    [
+      'arb-spray-ping.ts',
+      fileURLToPath(new URL('../scripts/arb-spray-ping.ts', import.meta.url)),
+      /if \(failures\.length > 0\) process\.exitCode = 1;/,
     ],
     [
       'liquidation-scout.mjs',

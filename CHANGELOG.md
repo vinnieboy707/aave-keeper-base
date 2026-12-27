@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-27 - repeat ping tracker and consecutive hit streak
+
+- Added `src/arb-spray-ping.ts` and `scripts/arb-spray-ping.ts` (`npm run spray:ping`): read-only repeat ping of one opportunity above the measured break-even gap, named 60-second interval and 300,000 ms first-limit backoff, stable id and required fields, durable `data/arb-spray-pings.json` log, one California-time line per ping, FAILED never zero, stops when net closes below break-even.
+- Extended `src/arb-spray.ts` and `scripts/arb-spray.ts` with the consecutive-hit `streak` report: hits in a row, total paid (worst-case gas plus L1), quoted gas, sample count, source, California read time and ended-by gap closed, cap reached, second revert, not started or other; old stop rules unchanged.
+- Added 14 tests (3,217 unit tests in 288 files) with 14 red/green proofs (rows 478–491) and KE-478–KE-491; no key, no send, no gas funding.
+
 All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),

@@ -49,6 +49,7 @@ import {
 import {
   buildSprayRoute,
   formatSprayAttempt,
+  formatSprayStreak,
   measuredP95FromSweep,
   runArbSpray,
   sprayAttemptRecord,
@@ -587,6 +588,7 @@ async function main(): Promise<void> {
     `spray stop=${result.stop} attempts=${result.attempts} successes=${result.successes} reverts=${result.reverts} quotes=${result.quotes} waits=${result.waits} at ${result.atLosAngeles} (${result.atUtc})`,
   );
   console.log(`detail: ${result.detail}`);
+  console.log(formatSprayStreak(result));
   if (result.stop === 'send_blocked' && !gate.allowed) {
     console.log('NO SEND: the spray stopped at the signing gate; nothing was signed or sent');
     return;

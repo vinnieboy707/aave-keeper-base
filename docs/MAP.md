@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 304 |
-| Exported functions | 1187 |
-| Calls mapped | 5908 |
-| Tested by a call | 1187 |
+| Modules | 306 |
+| Exported functions | 1198 |
+| Calls mapped | 5950 |
+| Tested by a call | 1198 |
 | Untested | 0 |
 
 ## What the map records
@@ -410,6 +410,33 @@
 | `summarizeSprayMeasurements` | 208 | `samples: readonly ScannerChainReport[]`, `meta: { sampleFiles?: number; source?: string; generatedAtMs?: number }` (optional) | SprayMeasurementSummary · keys: `answer`, `bestNetUsd`, `bestRoute`, `failedRows`, `generatedAtLosAngeles`, `generatedAtUtc`, `readOnly`, `routeRows`, `routes`, `sampleFiles`, `source`, `sufficient`, `windowEndLosAngeles`, `windowEndUtc`, `windowStartLosAngeles`, `windowStartUtc` | none | `collectMeasurementRows`, `compareUtc`, `dualTime`, `filter`, `get`, `isExecutableDirection`, `isFinite`, `localeCompare`, `map`, `max`, `min`, `now`, `push`, `round`, `set`, `slice`, `sort`, `toFixed`, `values` | yes |
 | `formatSprayMeasurement` | 309 | `summary: SprayMeasurementSummary` | string[] (partial) | none | `join`, `push`, `toFixed` | yes |
 
+## `src/arb-spray-ping.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `pingModeForDirection` | 88 | `direction: string` | PingMode (partial) | none | `includes`, `toLowerCase` | yes |
+| `breakEvenThresholdFor` | 94 | `sizeUsd: number`, `mode: PingMode` | BreakEvenThreshold \| undefined (partial) | none | `find` | yes |
+| `aboveBreakEven` | 105 | `input: {
+  sizeUsd: number;
+  direction?: string;
+  route?: string;
+  grossGapUsd: number;
+  netUsd: number;
+}` | BreakEvenVerdict · keys: `ok`, `reason`, `threshold` | none | `breakEvenThresholdFor`, `isFinite`, `pingModeForDirection` | yes |
+| `opportunityId` | 217 | `chain: string`, `route: string`, `sizeUsd: number` | string (partial) | none | `charCodeAt`, `imul`, `padStart`, `toString` | yes |
+| `createPingLog` | 227 | none | PingLogFile · keys: `intervalLabel`, `intervalMs`, `logFile`, `opportunities`, `rateLimitBackoffMs`, `readOnly`, `version`, `what` | none | none | yes |
+| `upsertPingLog` | 241 | `log: PingLogFile`, `opportunity: TrackedOpportunity` | PingLogFile (partial) · keys: `opportunities` | none | `filter`, `localeCompare`, `sort` | yes |
+| `isRateLimitError` | 273 | `error: unknown` | boolean (partial) | none | `String`, `test` | yes |
+| `failedSample` | 279 | `input: {
+  reason: string;
+  source?: string;
+  readAtMs?: number;
+  sampleCount?: number;
+  rateLimited?: boolean;
+}` | OpportunitySampleFailed (partial) · keys: `ok`, `readAtLosAngeles`, `readAtUtc`, `reason`, `sampleCount`, `source` | none | `dualTime`, `now` | yes |
+| `formatOpportunityPing` | 299 | `id: string`, `ping: OpportunityPing`, `final: inferred` (optional) | string (partial) | none | `toFixed` | yes |
+| `trackArbSprayOpportunity` | 377 | `initial: OpportunitySampleOk`, `deps: TrackOpportunityDeps`, `existingLog: PingLogFile` (optional) | Promise<TrackOpportunityResult> (partial) · keys: `lines`, `log`, `opportunity`, `sleeps` | none | `String`, `aboveBreakEven`, `appendPing`, `createPingLog`, `doSleep`, `dualTime`, `failedSample`, `formatOpportunityPing`, `freshSample`, `isFinite`, `isRateLimitError`, `now`, `onLine`, `opportunityId`, `parse`, `pingFromSample`, `push`, `readFresh`, `round8`, `sleep`, `split`, `writeAndRecord` | yes |
+
 ## `src/arb-spray-ready.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
@@ -430,7 +457,8 @@
 | `buildSprayRoute` | 389 | `input: SprayRouteInput` | SprayRouteResult (partial) · keys: `contractMinOut`, `minOut`, `ok`, `reason`, `route` | none | `BigInt`, `String`, `buildArbExecuteRoute`, `ceilFlashFeeRaw`, `isFinite`, `round` | yes |
 | `sprayAttemptRecord` | 472 | `chain: SprayChain`, `edgeId: string`, `attempt: SprayAttempt` | SprayAttemptRecord · keys: `amountInUsd`, `atLosAngeles`, `atUtc`, `attempt`, `block`, `chain`, `edgeId`, `gasUsd`, `outcome`, `profitUsd`, `quoteId`, `worstCaseGasUsd` | none | none | yes |
 | `formatSprayAttempt` | 490 | `attempt: SprayAttempt` | string (partial) | none | `toUpperCase` | yes |
-| `runArbSpray` | 547 | `deps: SprayDeps` | Promise<SprayResult> (partial) · keys: `atLosAngeles`, `atUtc`, `attempts`, `burst`, `chain`, `detail`, `edgeId`, `quotes`, `reverts`, `sizeUsd`, `stop`, `successes`, `trail`, `waits` | none | `arbCapVerdict`, `arbFloorVerdict`, `dualTime`, `errorLine`, `finish`, `freshQuote`, `isFinite`, `now`, `push`, `readNow`, `send`, `setTimeout`, `sleep`, `sprayOptions`, `sprayPositionVerdict`, `state` | yes |
+| `formatSprayStreak` | 547 | `result: SprayResult` | string (partial) | none | none | yes |
+| `runArbSpray` | 598 | `deps: SprayDeps` | Promise<SprayResult> (partial) · keys: `atLosAngeles`, `atUtc`, `attempts`, `burst`, `chain`, `detail`, `edgeId`, `quotes`, `reverts`, `sizeUsd`, `stop`, `streak`, `successes`, `trail`, `waits` | none | `arbCapVerdict`, `arbFloorVerdict`, `dualTime`, `endedByFor`, `errorLine`, `finish`, `freshQuote`, `isFinite`, `now`, `push`, `readNow`, `round8`, `send`, `setTimeout`, `sleep`, `sprayOptions`, `sprayPositionVerdict`, `state` | yes |
 
 ## `src/arbitrage.ts`
 

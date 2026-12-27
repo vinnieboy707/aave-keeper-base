@@ -495,6 +495,32 @@ export function formatSprayAttempt(attempt: SprayAttempt): string {
   );
 }
 
+export type StreakEnd = 'gap_closed' | 'cap_reached' | 'second_revert' | 'not_started' | 'other';
+
+/** Explicit consecutive-hit streak report for one spray run. */
+export interface SprayStreak {
+  /** True once the first hit starts the streak. */
+  active: boolean;
+  /** Consecutive successful hits in the streak (the highest run reached). */
+  hitsInARow: number;
+  /** Total successful hits in the streak. */
+  hitsInStreak: number;
+  /** Consecutive hits at the moment the streak ended (zero after a revert or floor). */
+  currentHitsInARow: number;
+  /** Sum of worst-case gas plus L1 paid by every attempt in the streak. */
+  totalPaidUsd: number;
+  /** Sum of quoted gasUsd for every attempt in the streak. */
+  totalQuotedGasUsd: number;
+  /** Attempts in the streak, including reverts after the first hit. */
+  sampleCount: number;
+  endedBy: StreakEnd;
+  stop: SprayStop;
+  totalPaidBasis: string;
+  source: string;
+  readAtUtc: string;
+  readAtLosAngeles: string;
+}
+
 export interface SprayResult {
   chain: SprayChain;
   edgeId: string;
@@ -507,9 +533,34 @@ export interface SprayResult {
   waits: number;
   stop: SprayStop;
   detail: string;
+  streak: SprayStreak;
   atUtc: string;
   atLosAngeles: string;
   trail: SprayAttempt[];
+}
+
+function round8(value: number): number {
+  return Math.round(value * 1e8) / 1e8;
+}
+
+/** Plain-words streak report line with its source, California read time and sample count. */
+export function formatSprayStreak(result: SprayResult): string {
+  const streak = result.streak;
+  const ended =
+    streak.endedBy === 'gap_closed'
+      ? `gap closed (stop ${streak.stop})`
+      : streak.endedBy === 'cap_reached'
+        ? `cap reached (stop ${streak.stop})`
+        : streak.endedBy === 'second_revert'
+          ? `second revert (stop ${streak.stop})`
+          : streak.endedBy === 'not_started'
+            ? 'no hit, streak did not start'
+            : `ended on ${streak.stop}`;
+  return (
+    `streak: hits in a row ${streak.hitsInARow} · hits in streak ${streak.hitsInStreak} · ` +
+    `total paid $${streak.totalPaidUsd} across the streak (worst-case gas plus L1, quoted gas $${streak.totalQuotedGasUsd}) · ` +
+    `ended by ${ended} · source ${streak.source} · read ${streak.readAtLosAngeles} (${streak.readAtUtc}) · n=${streak.sampleCount}`
+  );
 }
 
 export interface SprayLatencyInput {
@@ -557,10 +608,40 @@ export async function runArbSpray(deps: SprayDeps): Promise<SprayResult> {
   let quotes = 0;
   let waits = 0;
   let spentGasUsd = 0;
+  let streakStarted = false;
+  let hitsInARow = 0;
+  let hitsInStreak = 0;
+  let currentHitsInARow = 0;
+  let totalPaidUsd = 0;
+  let totalQuotedGasUsd = 0;
+  let streakAttempts = 0;
   let lastQuoteId: string | undefined;
   const readNow = (): number => now();
+  const endedByFor = (stop: SprayStop): StreakEnd => {
+    if (!streakStarted) return 'not_started';
+    if (stop === 'floor') return 'gap_closed';
+    if (stop === 'burst_limit' || stop === 'cap') return 'cap_reached';
+    if (stop === 'two_reverts') return 'second_revert';
+    return 'other';
+  };
   const finish = (stop: SprayStop, detail: string): SprayResult => {
     const stamp = dualTime(readNow());
+    const endedBy = endedByFor(stop);
+    const streak: SprayStreak = {
+      active: streakStarted,
+      hitsInARow,
+      hitsInStreak,
+      currentHitsInARow,
+      totalPaidUsd: round8(totalPaidUsd),
+      totalQuotedGasUsd: round8(totalQuotedGasUsd),
+      sampleCount: streakAttempts,
+      endedBy,
+      stop,
+      totalPaidBasis: 'sum of worst-case gas plus L1 (gasUsd + l1FeeUsd) for every attempt in the streak, the same basis as the gas cap',
+      source: 'arb spray runner fresh quotes (src/arb-spray.ts); gasUsd and l1FeeUsd from each fresh leg quote',
+      readAtUtc: stamp.utc,
+      readAtLosAngeles: stamp.losAngeles,
+    };
     return {
       chain: deps.chain,
       edgeId: deps.edgeId,
@@ -573,6 +654,7 @@ export async function runArbSpray(deps: SprayDeps): Promise<SprayResult> {
       waits,
       stop,
       detail,
+      streak,
       atUtc: stamp.utc,
       atLosAngeles: stamp.losAngeles,
       trail,
@@ -682,6 +764,19 @@ export async function runArbSpray(deps: SprayDeps): Promise<SprayResult> {
       atLosAngeles: at.losAngeles,
     });
     spentGasUsd += fresh.worstCaseGasUsd;
+    if (streakStarted || outcome === 'success') {
+      streakStarted = true;
+      streakAttempts += 1;
+      totalPaidUsd += fresh.worstCaseGasUsd;
+      totalQuotedGasUsd += fresh.gasUsd;
+      if (outcome === 'success') {
+        hitsInStreak += 1;
+        currentHitsInARow += 1;
+        if (currentHitsInARow > hitsInARow) hitsInARow = currentHitsInARow;
+      } else {
+        currentHitsInARow = 0;
+      }
+    }
     if (outcome === 'success') {
       successes += 1;
       consecutiveReverts = 0;

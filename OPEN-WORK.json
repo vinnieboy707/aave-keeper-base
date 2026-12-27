@@ -4468,6 +4468,27 @@
       "proof": "Dashboard complete in cloud tests; only Chenzo-only install/sign-in steps remain: run the two one-line installers on the real phone and laptop, sign in to Tailscale, accept the Android VPN prompt, set the Termux SSH password and keep sshd on port 8022, and set DASH_REMOTE_* only if names differ."
     },
     {
+      "id": "build-repeat-ping-tracker-and-consecutive-hit-st",
+      "title": "Build repeat ping tracker and consecutive hit streak for the small spray",
+      "state": "done",
+      "opened": "2026-12-27T22:43:37Z",
+      "next": "Only Chenzo-gated live items remain: new deployed mainnet FlashLiquidator address, spray:ready READY, operator key in PRIVATE_KEY, gas on operator, a live opportunity above measured break-even, and Chenzo's yes on a shown live transaction.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-27T22:43:46Z",
+          "note": "freebuff: Claimed the repeat ping tracker and consecutive hit streak work item."
+        },
+        {
+          "at": "2026-12-27T23:26:37Z",
+          "note": "freebuff: Built the repeat ping tracker (src/arb-spray-ping.ts, scripts/arb-spray-ping.ts, npm run spray:ping) with measured break-even thresholds, stable id and required fields, named 60-second interval REPEAT_PING_INTERVAL_MS, named 300,000 ms first-limit backoff, durable data/arb-spray-pings.json log, California-time line per ping, FAILED never zero, stop when net closes below break-even; extended src/arb-spray.ts and scripts/arb-spray.ts with the consecutive-hit streak report (hits in a row, total paid worst-case gas plus L1, quoted gas, sample count, source, California read time, ended by gap closed/cap reached/second revert/not started/other)."
+        }
+      ],
+      "closed": "2026-12-27T23:26:37Z",
+      "proof": "14 tests red exit 1 then green exit 0 proven in rows 478-491 with byte-identical restore; full npm run verify exit 0; live read-only ping showed no live opportunity; no key read, no send, no gas funding."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -5686,28 +5707,6 @@
         "branch": "freebuff/cd9fd79c715c9f699b43b82a",
         "at": "2026-12-27T08:13:17Z",
         "expires": "2026-12-27T12:13:17Z"
-      }
-    },
-    {
-      "id": "build-repeat-ping-tracker-and-consecutive-hit-st",
-      "title": "Build repeat ping tracker and consecutive hit streak for the small spray",
-      "state": "open",
-      "opened": "2026-12-27T22:43:37Z",
-      "next": "Read scan and spray code, add named repeat interval, data/ ping log, streak totals and stop reason, tests red then green, verify and push.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-27T22:43:46Z",
-          "note": "freebuff: Claimed the repeat ping tracker and consecutive hit streak work item."
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
-        "at": "2026-12-27T22:43:46Z",
-        "expires": "2026-12-28T02:43:46Z"
       }
     }
   ]
