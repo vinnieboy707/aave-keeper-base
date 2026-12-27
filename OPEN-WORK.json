@@ -5687,6 +5687,28 @@
         "at": "2026-12-27T08:13:17Z",
         "expires": "2026-12-27T12:13:17Z"
       }
+    },
+    {
+      "id": "build-repeat-ping-tracker-and-consecutive-hit-st",
+      "title": "Build repeat ping tracker and consecutive hit streak for the small spray",
+      "state": "open",
+      "opened": "2026-12-27T22:43:37Z",
+      "next": "Read scan and spray code, add named repeat interval, data/ ping log, streak totals and stop reason, tests red then green, verify and push.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-27T22:43:46Z",
+          "note": "freebuff: Claimed the repeat ping tracker and consecutive hit streak work item."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
+        "at": "2026-12-27T22:43:46Z",
+        "expires": "2026-12-28T02:43:46Z"
+      }
     }
   ]
 }
