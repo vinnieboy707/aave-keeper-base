@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 293 |
-| Exported functions | 1162 |
-| Calls mapped | 5734 |
-| Tested by a call | 1162 |
+| Modules | 297 |
+| Exported functions | 1172 |
+| Calls mapped | 5795 |
+| Tested by a call | 1172 |
 | Untested | 0 |
 
 ## What the map records
@@ -1217,6 +1217,16 @@
 | `hubFromEnv` | 794 | `options: Omit<PublisherOptions, 'config' | 'key'>`, `env: NodeJS.ProcessEnv` (optional) | HubPublisher (partial) | none | `createHubPublisher`, `disabledHub`, `error`, `hubConfigFromEnv`, `hubModeFor`, `info`, `loadDeviceKey`, `slice`, `trim` | yes |
 | `withHub` | 818 | `webhook: KeeperWebhook`, `hub: HubPublisher` | KeeperWebhook · keys: `send` | none | `readKeeperEvent`, `record`, `send` | yes |
 
+## `src/integrations.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `envNamePresent` | 241 | `env: object | null | undefined`, `name: string` | boolean (partial) | none | `trim` | yes |
+| `envNameStatus` | 248 | `env: object | null | undefined`, `names: readonly string[]` | EnvNameStatus[] (partial) | none | `envNamePresent`, `map` | yes |
+| `requireEnvName` | 256 | `env: object | null | undefined`, `name: string`, `purpose: string` | string (partial) | none | `trim` | yes |
+| `githubReadFile` | 311 | `input: GithubReadInput` | Promise<GithubReadResult> (partial) · keys: `content`, `ok`, `path`, `reason`, `sha`, `source` | none | `String`, `doFetch`, `encodeURIComponent`, `formatPtTime`, `from`, `isArray`, `join`, `map`, `max`, `now`, `parse`, `replace`, `requireEnvName`, `scrubToken`, `slice`, `split`, `text`, `timeout`, `toISOString`, `toString`, `trim` | yes |
+| `integrationKeyReport` | 384 | `env: object | null | undefined` | IntegrationKeyReport[] (partial) | none | `envNameStatus`, `filter`, `map` | yes |
+
 ## `src/integrity.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
@@ -1697,6 +1707,16 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `enumerateCycles` | 23 | `edges: readonly Edge<T>[]`, `maxHops: number`, `limit: inferred` (optional) | Edge<T>[][] (partial) | none | `add`, `canonicalKey`, `delete`, `get`, `has`, `keys`, `pop`, `push`, `set`, `sort`, `values`, `walk` | yes |
 | `canonicalKey` | 65 | `cycle: readonly Edge<T>[]` | string (partial) | none | `join`, `map`, `slice` | yes |
+
+## `src/payout-report.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `buildPayoutRow` | 72 | `input: PayoutRowInput` | PayoutLedgerRow (partial) · keys: `proof`, `provenProfit` | none | `BigInt`, `balanceText`, `failedRead`, `stringify`, `test`, `toString`, `trim`, `verifyPayout` | yes |
+| `validatePayoutRow` | 127 | `raw: unknown` | { ok: true; row: PayoutLedgerRow } \| { ok: false; errors: string[] } · keys: `errors`, `ok`, `row` | none | `isRecord`, `push`, `test`, `text`, `trim` | yes |
+| `writePayoutRow` | 172 | `row: PayoutLedgerRow`, `file: string` (optional) | PayoutLedgerRow (partial) | none | `appendFileSync`, `dirname`, `join`, `mkdirSync`, `stringify`, `validatePayoutRow` | yes |
+| `readPayoutRows` | 181 | `file: string` (optional) | PayoutLedgerRow[] (partial) | none | `String`, `entries`, `existsSync`, `join`, `parse`, `push`, `readFileSync`, `split`, `trim`, `validatePayoutRow` | yes |
+| `formatPayoutReport` | 201 | `rows: readonly PayoutLedgerRow[]`, `readAtLosAngeles: string` | string (partial) | none | `filter`, `join`, `push` | yes |
 
 ## `src/payout.ts`
 
@@ -2684,11 +2704,11 @@
 | `noneLike` | 92 | `text: string` | boolean (partial) | none | `replace`, `test`, `toLowerCase`, `trim` | yes |
 | `gateWeakened` | 117 | `matcher: (text: string) => Gate | null` | string \| undefined (partial) | none | `matcher` | yes |
 | `remainingProblems` | 151 | `where: string`, `text: string`, `matcher: (text: string) => Gate | null` | string[] (partial) | none | `matcher`, `noneLike`, `trim` | yes |
-| `parseHandoff` | 207 | `text: string` | { at: string; done: string; next: string } \| undefined (partial) · keys: `at`, `done`, `next` | none | `exec` | yes |
-| `claimsComplete` | 242 | `text: string` | boolean (partial) | none | `replace`, `test` | yes |
-| `validateAuditDoc` | 299 | `file: string`, `text: string`, `matcher: (text: string) => Gate | null` | { problems: string[]; checked: boolean } · keys: `checked`, `problems` | none | `cellsOf`, `exec`, `filter`, `find`, `findIndex`, `includes`, `isSeparator`, `join`, `matcher`, `noneLike`, `push`, `replace`, `slice`, `split`, `test`, `toLowerCase`, `trim` | yes |
-| `validateCompleteness` | 367 | `input: CompletenessInput`, `matcher: (text: string) => Gate | null` (optional), `options: { handoffLegacy?: boolean }` (optional) | CompletenessSummary · keys: `auditDocsChecked`, `changelogSectionsChecked`, `doneRowsChecked`, `handoffChecked`, `handoffLegacy`, `problems` | none | `gateWeakened`, `includes`, `push`, `validateAuditDoc`, `validateChangelog`, `validateHandoff`, `validateOpenWork` | yes |
-| `validateRoot` | 430 | `root: string`, `matcher: (text: string) => Gate | null` (optional) | CompletenessSummary (partial) | none | `endsWith`, `existsSync`, `filter`, `join`, `map`, `readFileSync`, `readOptional`, `readdirSync`, `sort`, `validateCompleteness` | yes |
+| `parseHandoff` | 207 | `text: string` | { at: string; done: string; next: string; item: string } \| undefined (partial) · keys: `at`, `done`, `item`, `next` | none | `exec` | yes |
+| `claimsComplete` | 265 | `text: string` | boolean (partial) | none | `replace`, `test` | yes |
+| `validateAuditDoc` | 322 | `file: string`, `text: string`, `matcher: (text: string) => Gate | null` | { problems: string[]; checked: boolean } · keys: `checked`, `problems` | none | `cellsOf`, `exec`, `filter`, `find`, `findIndex`, `includes`, `isSeparator`, `join`, `matcher`, `noneLike`, `push`, `replace`, `slice`, `split`, `test`, `toLowerCase`, `trim` | yes |
+| `validateCompleteness` | 390 | `input: CompletenessInput`, `matcher: (text: string) => Gate | null` (optional), `options: { handoffLegacy?: boolean }` (optional) | CompletenessSummary · keys: `auditDocsChecked`, `changelogSectionsChecked`, `doneRowsChecked`, `handoffChecked`, `handoffLegacy`, `problems` | none | `closedOpenWorkItems`, `gateWeakened`, `includes`, `push`, `validateAuditDoc`, `validateChangelog`, `validateHandoff`, `validateOpenWork` | yes |
+| `validateRoot` | 453 | `root: string`, `matcher: (text: string) => Gate | null` (optional) | CompletenessSummary (partial) | none | `endsWith`, `existsSync`, `filter`, `join`, `map`, `readFileSync`, `readOptional`, `readdirSync`, `sort`, `validateCompleteness` | yes |
 
 ## `scripts/deploy-universal.ts`
 

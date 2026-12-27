@@ -439,10 +439,10 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m356 adds 21 tests in 4 new files (death-loop 8, past-auto-heal 5, keeper-supervisor-death-loop 3, lender-chain-matrix 5) and 1 safe-list entry in tests/script-failure-gate.test.ts; m358 adds 21 tests in tests/dive-board.test.ts and 1 safe-list entry in tests/script-failure-gate.test.ts; m359 adds 8 tests (lender-chain-matrix 6, solana-liquidation 2): 2,890 tests in 258 files; m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json; m360 adds 3 tests in tests/docs-site.test.ts: 2,893 tests in 259 files. m363 adds 6 tests in tests/scout-targets.test.ts: 2,899 tests in 260 files. m363 daily ops adds 9 tests in tests/daily-ops.test.ts: 2,910 tests in 261 files; m364 adds 9 tests in tests/site.test.ts: 2,919 tests in 262 files; m366 adds 14 tests in tests/opportunity-radar.test.ts: 2,933 tests in 263 files; m368 adds 10 tests in tests/rate-budget.test.ts and 1 live telemetry test in tests/site.test.ts: 2,960 tests in 265 files. m369 adds 12 tests in tests/self-maintain.test.ts: 2,972 tests in 266 files. m370 adds 3 tests in tests/rate-budget.test.ts: 2,975 tests in 266 files. m371 adds 8 tests (tests/debt-money.test.ts 3, tests/price-hook.test.ts 4, tests/market.test.ts 1): 2,983 tests in 266 files. m372 adds 4 tests (tests/ledger.test.ts 1, tests/self-maintain.test.ts 2, tests/m339-strict-standard.test.ts 1): 2,987 tests in 266 files; m372 follow-up adds 18 tests in tests/dive-noise.test.ts, tests/price-ping.test.ts, tests/opportunity-queue.test.ts and tests/executor-double-tap.test.ts plus 1 noise-dive webhook test in tests/watch-near-alerts.test.ts: 3,051 tests in 273 files. m373 adds 27 tests in tests/continuous-runner.test.ts (11), tests/revert-taxonomy.test.ts (6), tests/runner-health.test.ts (4), tests/flash-lender-charts.test.ts (5) and tests/flash-lender-repayment-rules.test.ts (1), plus 1 flash-lender-charts safe-script test in tests/script-failure-gate.test.ts: 3,079 tests in 277 files.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m356 adds 21 tests in 4 new files (death-loop 8, past-auto-heal 5, keeper-supervisor-death-loop 3, lender-chain-matrix 5) and 1 safe-list entry in tests/script-failure-gate.test.ts; m358 adds 21 tests in tests/dive-board.test.ts and 1 safe-list entry in tests/script-failure-gate.test.ts; m359 adds 8 tests (lender-chain-matrix 6, solana-liquidation 2): 2,890 tests in 258 files; m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json; m360 adds 3 tests in tests/docs-site.test.ts: 2,893 tests in 259 files. m363 adds 6 tests in tests/scout-targets.test.ts: 2,899 tests in 260 files. m363 daily ops adds 9 tests in tests/daily-ops.test.ts: 2,910 tests in 261 files; m364 adds 9 tests in tests/site.test.ts: 2,919 tests in 262 files; m366 adds 14 tests in tests/opportunity-radar.test.ts: 2,933 tests in 263 files; m368 adds 10 tests in tests/rate-budget.test.ts and 1 live telemetry test in tests/site.test.ts: 2,960 tests in 265 files. m369 adds 12 tests in tests/self-maintain.test.ts: 2,972 tests in 266 files. m370 adds 3 tests in tests/rate-budget.test.ts: 2,975 tests in 266 files. m371 adds 8 tests (tests/debt-money.test.ts 3, tests/price-hook.test.ts 4, tests/market.test.ts 1): 2,983 tests in 266 files. m372 adds 4 tests (tests/ledger.test.ts 1, tests/self-maintain.test.ts 2, tests/m339-strict-standard.test.ts 1): 2,987 tests in 266 files; m372 follow-up adds 18 tests in tests/dive-noise.test.ts, tests/price-ping.test.ts, tests/opportunity-queue.test.ts and tests/executor-double-tap.test.ts plus 1 noise-dive webhook test in tests/watch-near-alerts.test.ts: 3,051 tests in 273 files. m373 adds 27 tests in tests/continuous-runner.test.ts (11), tests/revert-taxonomy.test.ts (6), tests/runner-health.test.ts (4), tests/flash-lender-charts.test.ts (5) and tests/flash-lender-repayment-rules.test.ts (1), plus 1 flash-lender-charts safe-script test in tests/script-failure-gate.test.ts: 3,079 tests in 277 files. m377 updates the unit baseline to 3,124 tests in 282 files after 15 new tests in tests/integrations.test.ts and tests/payout-report.test.ts.",
       "declares": {
-        "unit_tests": 3107,
-        "unit_files": 280
+        "unit_tests": 3124,
+        "unit_files": 282
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -1543,7 +1543,7 @@
       "path": "scripts/strict-check.mjs",
       "tier": 3,
       "kind": "tooling",
-      "role": "Enforces strictness.json against the source inside npm run verify \u2014 catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
+      "role": "Enforces strictness.json against the source inside npm run verify — catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
     },
     {
       "path": "scripts/supabase-sync.ts",
@@ -2177,7 +2177,7 @@
       "tier": 2,
       "kind": "code",
       "role": "Reads every pool reserve balance for an address through getReservesList.",
-      "harm": "A funding report that hides tokens \u2014 the INC-001 class of error.",
+      "harm": "A funding report that hides tokens — the INC-001 class of error.",
       "gaps": "Needs an RPC; only its report side is covered, by the balance CLI test."
     },
     {
@@ -6969,6 +6969,61 @@
       "gaps": "Uses recorded canon claims; vendor pages are not re-read over the network.",
       "pins": [
         "src/flash-lender-charts.ts"
+      ]
+    },
+    {
+      "path": "scripts/integrations-status.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "m377 integrations:status: read-only table of every connected integration with exact env names marked PRESENT or ABSENT, never a value; signs and writes nothing.",
+      "harm": "A status command that prints a value or hides a missing key misleads the operator.",
+      "tested": "tests/integrations.test.ts pins src/integrations.ts; command named in docs/RUNBOOK.md.",
+      "gaps": "Reads the process environment names only; no live probes."
+    },
+    {
+      "path": "scripts/payout-report.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "m377 payout:report: read-only report of payout ledger rows (asset, fee, tx hash, owner balance before and after, proven profit); a missing ledger prints zero rows; a bad line exits 1.",
+      "harm": "A payout report that counts unproven profit or hides a bad row misleads the operator.",
+      "tested": "tests/payout-report.test.ts pins src/payout-report.ts; report formatter covered there.",
+      "gaps": "Reads the local ledger only; no chain read in the CLI."
+    },
+    {
+      "path": "src/integrations.ts",
+      "tier": 2,
+      "kind": "code",
+      "pure": true,
+      "role": "m377 connected-integration registry, env-name status by exact name only (never a value), loud requireEnvName refusal, and read-only GitHub file client with token scrubbing and FAILED reads.",
+      "harm": "A missing key reported ready, a printed secret, or a silent empty read would hide a broken integration.",
+      "tested": "tests/integrations.test.ts covers the registry, env names, refusal, GitHub decode, HTTP error scrub, network error and non-file body.",
+      "gaps": "GitHub client reads one file per call; agent-only apps have no runtime code."
+    },
+    {
+      "path": "src/payout-report.ts",
+      "tier": 0,
+      "kind": "code",
+      "role": "m377 payout ledger row and report: profit counts only when owner wallet balance before and after the send prove it arrived; failed reads are FAILED and never zero; append-only ledger with loud bad-line refusal.",
+      "harm": "Profit counted without an owner balance proof hides an unpaid payout and inflates the books.",
+      "tested": "tests/payout-report.test.ts covers PROVEN, unpaid owner, failed before/after read, missing event, bad hash, row validation, ledger append/read and report.",
+      "gaps": "No live receipt yet; the chain read that supplies the balances is outside this module."
+    },
+    {
+      "path": "tests/integrations.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "m377 integration registry, env-name status, loud refusal and GitHub read client tests.",
+      "pins": [
+        "src/integrations.ts"
+      ]
+    },
+    {
+      "path": "tests/payout-report.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "m377 payout ledger row, proof rule and payout report tests.",
+      "pins": [
+        "src/payout-report.ts"
       ]
     }
   ]

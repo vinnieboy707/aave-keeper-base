@@ -8,6 +8,17 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-27 - m377 connected integrations, payout proof and payout report (spec version 39)
+
+spec-version: 39
+spec-sha256: bb68c8893eadef34dbb9961c3e90eee0900112a1418807e446578f5d2a94a446
+
+- Added `src/integrations.ts`: registry of every connected integration plus Stripe and PayPal (not connected), env-name status by exact name only (PRESENT or ABSENT, never a value), a loud `requireEnvName` refusal naming the exact missing env name, and a read-only GitHub file client (`githubReadFile`) using `GITHUB_TOKEN` with token scrubbing and FAILED on any HTTP or network error. Tests: `tests/integrations.test.ts`.
+- Added `src/payout-report.ts` and `scripts/payout-report.ts` (`payout:report`): a payout ledger row and report where profit counts only when owner wallet balance before and after the send prove it arrived; a failed read is FAILED and profit is null, never zero. Tests: `tests/payout-report.test.ts`. No live receipt exists.
+- Added `scripts/integrations-status.ts` (`integrations:status`), `docs/INTEGRATIONS.md`, `docs/PAYOUT-REPORT.md` and 16 files under `docs/integrations/` with the official URL, HTTP status, SHA-256 and California read time on every claim; failed URLs are logged as FAILED with the reason.
+- Read at 2026-12-26 23:49 PST: `GITHUB_TOKEN` and `ETHERSCAN_API_KEY` are PRESENT; `ALCHEMY_API_KEY`, `GEMINI_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `UNISWAP_API_KEY` are ABSENT. No key value was printed, no money moved, no contract changed, no deploy ran.
+- `docs/INDEX.md` now states the real guard proof count, matching the `docs/TEST-RED-PROOFS.md` header.
+
 ## 2026-12-27 - check:complete honors a closed OPEN-WORK follow-up (spec version 39)
 
 spec-version: 39

@@ -5507,7 +5507,7 @@
       "title": "m377: end-to-end money blueprint, provider and edge-function expansion, consolidation",
       "state": "open",
       "opened": "2026-12-27T07:19:27Z",
-      "next": "Continue m377 Stage 0 send-path fixes: live keeper fire guardrails, bundleArmed ordering, overBudget refusal, bytecode hash and direct-mode signing guard.",
+      "next": "Chenzo: save SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (council gate), GEMINI_API_KEY and UNISWAP_API_KEY if wanted; load operator key on phone and give one specific live-send yes so a real receipt can produce a PROVEN payout row.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -5522,14 +5522,22 @@
         {
           "at": "2026-12-27T07:45:46Z",
           "note": "freebuff: Fixed check:complete for the old baseline handoff log: parseHandoff now reads the item id and validateHandoff skips old next text when OPEN-WORK marks that item done with a none-like next; added assertions, updated strictness reviewedDegradations to 130, docs/CHANGELOG, STRICT-STANDARD and AGENTS wording, and regenerated vocabulary canon."
+        },
+        {
+          "at": "2026-12-27T08:07:11.383Z",
+          "note": "freebuff: m377 connected integrations: added src/integrations.ts (15 connected integrations + Stripe/PayPal not connected, env names PRESENT/ABSENT by name only, loud refusal, read-only GitHub client), src/payout-report.ts + payout:report (profit counts only when owner balance before/after proves it), integrations:status, docs/INTEGRATIONS.md, docs/PAYOUT-REPORT.md and 16 docs/integrations pages with URL and PT read time; env read 2026-12-26 23:47 PST: GITHUB_TOKEN and ETHERSCAN_API_KEY PRESENT, ALCHEMY/GEMINI/SUPABASE/UNISWAP ABSENT; 15 new tests, 3 red-green proofs 391-393, KE-391-393; Foundry 1.11.0 installed; no money moved, no contract change, no deploy."
+        },
+        {
+          "at": "2026-12-27T08:07:18Z",
+          "note": "freebuff: Added connected-integration registry with env-name-only status and read-only GitHub client, payout proof ledger row and payout:report, integrations:status, docs/INTEGRATIONS.md, docs/PAYOUT-REPORT.md and 16 docs/integrations pages; 15 tests and red proofs 391-393."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
-        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
-        "at": "2026-12-27T07:45:46Z",
-        "expires": "2026-12-27T11:45:46Z"
+        "branch": "freebuff/780d37b7760d397ace379007",
+        "at": "2026-12-27T08:07:18Z",
+        "expires": "2026-12-27T12:07:18Z"
       }
     }
   ]

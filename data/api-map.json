@@ -5506,7 +5506,9 @@
           "refusals": [
             "etherscan v2"
           ],
-          "callers": []
+          "callers": [
+            "src/integrations.ts"
+          ]
         },
         {
           "module": "src/api-clients.ts",
@@ -5535,7 +5537,9 @@
           "refusals": [
             "etherscan source"
           ],
-          "callers": []
+          "callers": [
+            "src/integrations.ts"
+          ]
         },
         {
           "module": "src/api-clients.ts",
@@ -5564,7 +5568,9 @@
           "refusals": [
             "etherscan txlist"
           ],
-          "callers": []
+          "callers": [
+            "src/integrations.ts"
+          ]
         },
         {
           "module": "src/api-clients.ts",
@@ -5593,7 +5599,9 @@
           "refusals": [
             "etherscan logs"
           ],
-          "callers": []
+          "callers": [
+            "src/integrations.ts"
+          ]
         },
         {
           "module": "src/api-clients.ts",
@@ -5811,7 +5819,9 @@
           ],
           "callers": [
             "scripts/ai-status.ts",
+            "scripts/integrations-status.ts",
             "scripts/money-capabilities.ts",
+            "src/integrations.ts",
             "src/model-fallback.ts"
           ]
         },
@@ -10882,6 +10892,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/payout-report.ts",
             "scripts/profit-report.ts",
             "src/attempts.ts",
             "src/daily-ops.ts"
@@ -21620,6 +21631,201 @@
       "functions": []
     },
     {
+      "path": "src/integrations.ts",
+      "sha256": "f555e5466ea343dda5191065d8a6aae60dd184d4fd0a775374e2f652a18776b2",
+      "lines": 396,
+      "imports": [
+        {
+          "local": "formatPtTime",
+          "imported": "formatPtTime",
+          "from": "./api-routes.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/integrations.ts",
+          "name": "envNamePresent",
+          "line": 241,
+          "params": [
+            {
+              "name": "env",
+              "type": "object | null | undefined",
+              "optional": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "boolean",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/integrations.ts",
+          "name": "envNameStatus",
+          "line": 248,
+          "params": [
+            {
+              "name": "env",
+              "type": "object | null | undefined",
+              "optional": false
+            },
+            {
+              "name": "names",
+              "type": "readonly string[]",
+              "optional": false
+            }
+          ],
+          "returns": "EnvNameStatus[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "envNamePresent",
+            "map"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/integrations.ts",
+          "name": "requireEnvName",
+          "line": 256,
+          "params": [
+            {
+              "name": "env",
+              "type": "object | null | undefined",
+              "optional": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "purpose",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "INTEGRATION_REFUSED: ${name} is not set; ${purpose}. Set ${name} in Settings -> Project settings -> Secrets."
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/integrations.ts",
+          "name": "githubReadFile",
+          "line": 311,
+          "params": [
+            {
+              "name": "input",
+              "type": "GithubReadInput",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<GithubReadResult>",
+          "returnKeys": [
+            "content",
+            "ok",
+            "path",
+            "reason",
+            "sha",
+            "source"
+          ],
+          "complete": false,
+          "calls": [
+            "String",
+            "doFetch",
+            "encodeURIComponent",
+            "formatPtTime",
+            "from",
+            "isArray",
+            "join",
+            "map",
+            "max",
+            "now",
+            "parse",
+            "replace",
+            "requireEnvName",
+            "scrubToken",
+            "slice",
+            "split",
+            "text",
+            "timeout",
+            "toISOString",
+            "toString",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "INTEGRATION_REFUSED: GitHub read needs owner, repo and path"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/integrations.ts",
+          "name": "integrationKeyReport",
+          "line": 384,
+          "params": [
+            {
+              "name": "env",
+              "type": "object | null | undefined",
+              "optional": false
+            }
+          ],
+          "returns": "IntegrationKeyReport[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "envNameStatus",
+            "filter",
+            "map"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/integrations-status.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/integrity.ts",
       "sha256": "4fa96785cf1d4083e3c7dda38164635216652e5676d9fd051e8ddd2faf467f5d",
       "lines": 924,
@@ -22012,6 +22218,7 @@
             "scripts/guide.ts",
             "scripts/headstart.ts",
             "scripts/hub.ts",
+            "scripts/integrations-status.ts",
             "scripts/integrity.ts",
             "scripts/keeper-alive.ts",
             "scripts/keeper-command.ts",
@@ -22032,6 +22239,7 @@
             "scripts/ops-monitor.ts",
             "scripts/ops-self-maintain.ts",
             "scripts/path-scan.ts",
+            "scripts/payout-report.ts",
             "scripts/phone-live.ts",
             "scripts/policy-check.ts",
             "scripts/pool-scan.ts",
@@ -31054,6 +31262,235 @@
       ]
     },
     {
+      "path": "src/payout-report.ts",
+      "sha256": "f6c9c2338612227610937e2d37e524adf5a9ca8af413af743a1a032c1f67224a",
+      "lines": 226,
+      "imports": [
+        {
+          "local": "appendFileSync",
+          "imported": "appendFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        },
+        {
+          "local": "verifyPayout",
+          "imported": "verifyPayout",
+          "from": "./payout.js"
+        },
+        {
+          "local": "Payout",
+          "imported": "Payout",
+          "from": "./payout.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/payout-report.ts",
+          "name": "buildPayoutRow",
+          "line": 72,
+          "params": [
+            {
+              "name": "input",
+              "type": "PayoutRowInput",
+              "optional": false
+            }
+          ],
+          "returns": "PayoutLedgerRow",
+          "returnKeys": [
+            "proof",
+            "provenProfit"
+          ],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "balanceText",
+            "failedRead",
+            "stringify",
+            "test",
+            "toString",
+            "trim",
+            "verifyPayout"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "payout row refused: id is missing",
+            "payout row refused: ownerWallet must be a 20-byte hex address",
+            "payout row refused: readAtLosAngeles is missing",
+            "payout row refused: txHash must be a 32-byte hex hash, got ${JSON.stringify(input.txHash)}"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/payout-report.ts",
+          "name": "validatePayoutRow",
+          "line": 127,
+          "params": [
+            {
+              "name": "raw",
+              "type": "unknown",
+              "optional": false
+            }
+          ],
+          "returns": "{ ok: true; row: PayoutLedgerRow } | { ok: false; errors: string[] }",
+          "returnKeys": [
+            "errors",
+            "ok",
+            "row"
+          ],
+          "complete": true,
+          "calls": [
+            "isRecord",
+            "push",
+            "test",
+            "text",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/payout-report.ts",
+          "name": "writePayoutRow",
+          "line": 172,
+          "params": [
+            {
+              "name": "row",
+              "type": "PayoutLedgerRow",
+              "optional": false
+            },
+            {
+              "name": "file",
+              "type": "string",
+              "optional": true,
+              "default": "PAYOUT_LEDGER_PATH"
+            }
+          ],
+          "returns": "PayoutLedgerRow",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "appendFileSync",
+            "dirname",
+            "join",
+            "mkdirSync",
+            "stringify",
+            "validatePayoutRow"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "refusing to write an invalid payout row: ${check.errors.join('; ')}"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/payout-report.ts",
+          "name": "readPayoutRows",
+          "line": 181,
+          "params": [
+            {
+              "name": "file",
+              "type": "string",
+              "optional": true,
+              "default": "PAYOUT_LEDGER_PATH"
+            }
+          ],
+          "returns": "PayoutLedgerRow[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "entries",
+            "existsSync",
+            "join",
+            "parse",
+            "push",
+            "readFileSync",
+            "split",
+            "trim",
+            "validatePayoutRow"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "payout ledger ${file} line ${index + 1} is invalid: ${check.errors.join('; ')}",
+            "payout ledger ${file} line ${index + 1} is not JSON: ${error instanceof Error ? error.message : String(error)}"
+          ],
+          "callers": [
+            "scripts/payout-report.ts"
+          ]
+        },
+        {
+          "module": "src/payout-report.ts",
+          "name": "formatPayoutReport",
+          "line": 201,
+          "params": [
+            {
+              "name": "rows",
+              "type": "readonly PayoutLedgerRow[]",
+              "optional": false
+            },
+            {
+              "name": "readAtLosAngeles",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "filter",
+            "join",
+            "push"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/payout-report.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/payout.ts",
       "sha256": "550ae44912cc51995abac49442ea3c85104d03f90e635d2a969a996ebfc72325",
       "lines": 190,
@@ -31194,7 +31631,8 @@
           "refusals": [],
           "callers": [
             "src/keeper.ts",
-            "src/money-journey.ts"
+            "src/money-journey.ts",
+            "src/payout-report.ts"
           ]
         }
       ]
@@ -42470,6 +42908,7 @@
             "src/competition.ts",
             "src/direction.ts",
             "src/index.ts",
+            "src/integrations.ts",
             "src/lock.ts",
             "src/market.ts",
             "src/self-maintain.ts",
@@ -45254,6 +45693,7 @@
             "scripts/verify-contract.ts",
             "src/agent-fleet.ts",
             "src/env-canon.ts",
+            "src/integrations.ts",
             "src/loop.ts",
             "src/secrets.ts"
           ]
@@ -45706,6 +46146,7 @@
             "scripts/supabase-sync.ts",
             "src/fee-ledger.ts",
             "src/index.ts",
+            "src/integrations.ts",
             "src/site-telemetry.ts"
           ]
         },
@@ -51845,8 +52286,8 @@
     },
     {
       "path": "scripts/complete-check.ts",
-      "sha256": "222f145a686a26f0fb5d51cc421cf4b48868c178650d90c43c9c0b148ddf7b8c",
-      "lines": 477,
+      "sha256": "71078a6c8361e7678b8d6490aa8dc6bc20cd7b29c1633a49872a1b5ce547102f",
+      "lines": 500,
       "imports": [
         {
           "local": "existsSync",
@@ -52001,10 +52442,11 @@
               "optional": false
             }
           ],
-          "returns": "{ at: string; done: string; next: string } | undefined",
+          "returns": "{ at: string; done: string; next: string; item: string } | undefined",
           "returnKeys": [
             "at",
             "done",
+            "item",
             "next"
           ],
           "complete": false,
@@ -52024,7 +52466,7 @@
         {
           "module": "scripts/complete-check.ts",
           "name": "claimsComplete",
-          "line": 242,
+          "line": 265,
           "params": [
             {
               "name": "text",
@@ -52050,7 +52492,7 @@
         {
           "module": "scripts/complete-check.ts",
           "name": "validateAuditDoc",
-          "line": 299,
+          "line": 322,
           "params": [
             {
               "name": "file",
@@ -52104,7 +52546,7 @@
         {
           "module": "scripts/complete-check.ts",
           "name": "validateCompleteness",
-          "line": 367,
+          "line": 390,
           "params": [
             {
               "name": "input",
@@ -52135,6 +52577,7 @@
           ],
           "complete": true,
           "calls": [
+            "closedOpenWorkItems",
             "gateWeakened",
             "includes",
             "push",
@@ -52154,7 +52597,7 @@
         {
           "module": "scripts/complete-check.ts",
           "name": "validateRoot",
-          "line": 430,
+          "line": 453,
           "params": [
             {
               "name": "root",
@@ -55028,6 +55471,29 @@
       "functions": []
     },
     {
+      "path": "scripts/integrations-status.ts",
+      "sha256": "879f75b5c37b20154c6e4244c69827a1e3ea3782bb1c71ddcdf45d9d9267f194",
+      "lines": 35,
+      "imports": [
+        {
+          "local": "formatPtTime",
+          "imported": "formatPtTime",
+          "from": "../src/api-routes.js"
+        },
+        {
+          "local": "INTEGRATIONS",
+          "imported": "INTEGRATIONS",
+          "from": "../src/integrations.js"
+        },
+        {
+          "local": "integrationKeyReport",
+          "imported": "integrationKeyReport",
+          "from": "../src/integrations.js"
+        }
+      ],
+      "functions": []
+    },
+    {
       "path": "scripts/integrity.ts",
       "sha256": "de9d901e1e1f2a32d124a4ffa8cc01aae216e93077a3113dcdac6543dd73d348",
       "lines": 107,
@@ -57229,6 +57695,39 @@
           "local": "ScoutAddress",
           "imported": "ScoutAddress",
           "from": "../src/scout-targets.mjs"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/payout-report.ts",
+      "sha256": "b5685d1f07b698d55a5994d8d1ba0ff7674bf17f24064c17d6aa4f2e273362b6",
+      "lines": 48,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "resolve",
+          "imported": "resolve",
+          "from": "node:path"
+        },
+        {
+          "local": "losAngelesTime",
+          "imported": "losAngelesTime",
+          "from": "../src/clock.js"
+        },
+        {
+          "local": "formatPayoutReport",
+          "imported": "formatPayoutReport",
+          "from": "../src/payout-report.js"
+        },
+        {
+          "local": "readPayoutRows",
+          "imported": "readPayoutRows",
+          "from": "../src/payout-report.js"
         }
       ],
       "functions": []

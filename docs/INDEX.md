@@ -46,7 +46,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [FRONT-RUNNING.md](FRONT-RUNNING.md) | Normative | How to be first: the Arbitrum priority-fee bid and its five refusals, the 125 ms rounds, prepared calldata, and the measured latency with its phone finding |
 | [AUDIT-CLAIMS.md](AUDIT-CLAIMS.md) | Normative | The claim audit: every documented limit, refusal and count with its source, its action and the test that proves it, plus what could not be resolved |
 | [docs/AUDIT-RESOLUTION.md](AUDIT-RESOLUTION.md) | Normative | Every open finding from the canonical and five-properties audits with its status, the fix or owner needed, and the source line; AUDIT-CLAIMS.md has none left open |
-| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | 385 guard proofs: the break, the red test line, the restore and the green rerun |
+| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | 393 guard proofs: the break, the red test line, the restore and the green rerun |
 | [docs/RATE-BUDGET.md](RATE-BUDGET.md) | Normative | Shared rate budget for every host and API: one host table, mathematics, planned schedule, fallbacks, live record and red/green tests |
 | [docs/OPS-SELF-MAINTAIN.md](OPS-SELF-MAINTAIN.md) | Normative | Self-maintaining operations: job homes, heartbeats, fault ladder, known fixes, maintenance, daily report, incident log, status page and install lines |
 | [docs/INCIDENT-LOG.md](INCIDENT-LOG.md) | Normative | Incident log: every fault, cause, repair and California time, with any message to Chenzo |
@@ -303,7 +303,7 @@ Every Markdown file under `docs/` is listed here. `npm run check:index` fails wh
 | `STOP` (file) | Kill switch checked by the keeper | Delete only after the incident is understood |
 Ship copies of `logs/` off the host. The chain proves tampering inside a file; it
 cannot prove the file still exists.
-| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | 385 guard proofs: the break, the red test line, the restore and the green rerun |
+| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | 393 guard proofs: the break, the red test line, the restore and the green rerun |
 | [docs/STRICT-STANDARD.md](STRICT-STANDARD.md) | Normative | m339 strict standard end to end: env canon and boot validation, known-error ledger, profit tracking with a loss audit rule, and one `verify:strict` command that stops on the first regression |
 | [docs/KNOWN-ERRORS.md](KNOWN-ERRORS.md) | Normative | m339 known-error ledger: one row per past fault from TEST-RED-PROOFS with fault, fix commit, guarding test and source row, checked for orphans and uncovered faults by `npm run check:known-errors` |
 | [PROVIDER-AUDIT.md](PROVIDER-AUDIT.md) | Normative | The eleven flash-loan families in `RouteExecutor`: on Base or not, fee, repayment timing, callback auth, and every risk with severity |
@@ -360,3 +360,21 @@ cannot prove the file still exists.
 | [docs/DAILY-OPS.md](DAILY-OPS.md) | Normative | Daily, weekly and monthly read-only operations: seven commands, report paths, coverage, failure rules, weekly ZIP rules and cron install lines |
 | [docs/ops-schedule.md](ops-schedule.md) | Normative | One schedule file for reporting, audit, scan and self-healing jobs, with times, report paths, calendar naming, retention, backup path, build order and open gaps |
 | [docs/runbook/phone-lines-2026-12-21.md](runbook/phone-lines-2026-12-21.md) | Normative | Read-only check of the three phone lines with a source and a California read time on every row: exact npm lines, every env name in lookup order with code lines, the 0.005 ETH operator floor refusal, no key printed, the chain 1 operator balance read at block 26681625 at 14:03:33 PST, and the FAILED archive re-read of old block 26679309 |
+| [docs/INTEGRATIONS.md](INTEGRATIONS.md) | Normative | Connected integrations scan and wiring: env names PRESENT and ABSENT by name only, per-integration docs with official URL and California read time, codebase scan, gaps ranked by money impact, end-to-end loop, manual cash-out steps and the integration table |
+| [docs/PAYOUT-REPORT.md](PAYOUT-REPORT.md) | Normative | Payout proof and report: profit counts only when owner wallet balance before and after the send prove it arrived; row fields, commands and tests |
+| [docs/integrations/github.md](integrations/github.md) | Normative | GitHub integration: GITHUB_TOKEN PRESENT; read-only GitHub file client and loud FAILED reads |
+| [docs/integrations/gitlab.md](integrations/gitlab.md) | Normative | GitLab integration: connected agent app; GitLab REST API page read 2026-12-26 23:49:02 PST; no runtime key |
+| [docs/integrations/gmail.md](integrations/gmail.md) | Normative | Gmail integration: connected agent app; Gmail API page read 2026-12-26 23:49:07 PST; alerts stay in src/alerts.ts |
+| [docs/integrations/google-calendar.md](integrations/google-calendar.md) | Normative | Google Calendar integration: connected agent app; Calendar API page read 2026-12-26 23:49:03 PST; schedules stay local |
+| [docs/integrations/google-docs.md](integrations/google-docs.md) | Normative | Google Docs integration: connected agent app; guide URL FAILED HTTP 404, reference page read 2026-12-26 23:49:14 PST |
+| [docs/integrations/google-drive.md](integrations/google-drive.md) | Normative | Google Drive integration: connected agent app (googledrive_monont-penner); Drive API page read 2026-12-26 23:49:03 PST |
+| [docs/integrations/google-analytics.md](integrations/google-analytics.md) | Normative | Google Analytics integration: connected agent app; Analytics Data API page read 2026-12-26 23:49:06 PST |
+| [docs/integrations/google-super.md](integrations/google-super.md) | Normative | Google Super integration: connected agent app; Workspace landing page read 2026-12-26 23:49:05 PST; no product by that name found |
+| [docs/integrations/alchemy.md](integrations/alchemy.md) | Normative | Alchemy integration: connected, key dead from the 2026-12-23 2:23 PM PST live test; docs page read 2026-12-26 23:49:00 PST |
+| [docs/integrations/etherscan.md](integrations/etherscan.md) | Normative | Etherscan V2 integration: ETHERSCAN_API_KEY PRESENT; source, tx and log reads; docs page read 2026-12-26 23:49:07 PST |
+| [docs/integrations/gemini.md](integrations/gemini.md) | Normative | Gemini integration: connected, GEMINI_API_KEY ABSENT; loud refusal and optional model fallback; docs page read 2026-12-26 23:49:01 PST |
+| [docs/integrations/supabase.md](integrations/supabase.md) | Normative | Supabase integration: connected, SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY ABSENT; council approval and ledger; docs page read 2026-12-26 23:49:05 PST |
+| [docs/integrations/uniswap-api.md](integrations/uniswap-api.md) | Normative | Uniswap API integration: connected, UNISWAP_API_KEY ABSENT; read-only quote route; two FAILED 404 URLs and an HTTP 200 overview at 2026-12-26 23:49:26 PST |
+| [docs/integrations/anthropic.md](integrations/anthropic.md) | Normative | Anthropic Administrator integration: connected agent app; Admin API page read 2026-12-26 23:49:02 PST; no runtime key |
+| [docs/integrations/stripe.md](integrations/stripe.md) | Normative | Stripe integration: NOT connected; Stripe API page read 2026-12-26 23:49:06 PST; cash-out path only |
+| [docs/integrations/paypal.md](integrations/paypal.md) | Normative | PayPal integration: NOT connected; PayPal REST page read 2026-12-26 23:49:04 PST; cash-out path only |
