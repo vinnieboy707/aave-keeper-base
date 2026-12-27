@@ -5541,6 +5541,28 @@
         "at": "2026-12-27T08:13:17Z",
         "expires": "2026-12-27T12:13:17Z"
       }
+    },
+    {
+      "id": "daily-profit-scan-2026-12-27-pacific-profit-repo",
+      "title": "Daily profit scan 2026-12-27 (Pacific): profit report, Supabase counts, three-chain wallets, break-even",
+      "state": "open",
+      "opened": "2026-12-27T11:03:16Z",
+      "next": "Run profit:report, check:profit-track, Supabase reads and three-chain wallet reads, then write reports/profit-scan-2026-12-27.md.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-27T11:06:31Z",
+          "note": "freebuff: Claimed daily profit scan for 2026-12-27 (Pacific) before running read-only checks."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
+        "at": "2026-12-27T11:06:31Z",
+        "expires": "2026-12-27T15:06:31Z"
+      }
     }
   ]
 }
