@@ -5501,6 +5501,28 @@
         "at": "2026-12-27T05:41:19Z",
         "expires": "2026-12-27T09:41:19Z"
       }
+    },
+    {
+      "id": "m377-end-to-end-money-blueprint-provider-and-edg",
+      "title": "m377: end-to-end money blueprint, provider and edge-function expansion, consolidation",
+      "state": "open",
+      "opened": "2026-12-27T07:19:27Z",
+      "next": "Collect six subagent reports, write one blueprint and implement the safe verified pieces",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-27T07:19:38Z",
+          "note": "freebuff: Claimed m377 to map the full money path, providers, edge functions, duplicate code and pre-gas failures with parallel subagents"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
+        "at": "2026-12-27T07:19:38Z",
+        "expires": "2026-12-27T11:19:38Z"
+      }
     }
   ]
 }
