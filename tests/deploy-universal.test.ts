@@ -164,7 +164,7 @@ describe('deploy:universal plan (prepare only)', () => {
     assert.ok(data.startsWith(artifact.bytecode.slice(0, 200)), 'deploy data must start with the artifact bytecode');
     const plan = formatPlan(cfg, spec, artifact);
     assert.ok(plan.includes(`${data.length / 2 - 1} bytes`), 'the plan states the encoded initcode size');
-    assert.equal(artifact.bytecode.length, 2 + 48652 * 2, 'the artifact is the 48,652-byte universal creation code');
+    assert.equal(artifact.bytecode.length, 2 + 48886 * 2, 'the artifact is the 48,886-byte universal creation code');
   });
 });
 
@@ -187,7 +187,7 @@ describe('deploy:universal refuses a missing or wrong guard input', () => {
 
   it('refuses an artifact with a missing function the plan names', () => {
     const artifact = realArtifact();
-    for (const name of ['setMaxLoan', 'liquidateBatch', 'setTreasury', 'clearTreasury', 'setCoinbaseBribeBps']) {
+    for (const name of ['setMaxLoan', 'liquidateBatch', 'setCoinbaseBribeBps', 'setAllowedPool', 'setPathAllowed']) {
       const trimmed: Artifact = {
         abi: artifact.abi.filter((entry) => !(entry.type === 'function' && entry.name === name)),
         bytecode: artifact.bytecode,

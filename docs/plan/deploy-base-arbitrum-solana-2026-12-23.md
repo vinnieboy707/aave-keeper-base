@@ -63,7 +63,7 @@ is a placeholder on Arbitrum copied from the Ethereum floor
 
 | Chain | Build + tests | Fresh balance read | Dollar gas cost | Guard 6 | Unfinished items | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| Ethereum (1) | pass (see section 7) | 05:12:59 PST | $2.44 | PASS | 1inch swap leg and multi-router swap cascade are OPEN (section 6); batch entry, on-chain retry, WETH contract bribe and treasury role are built in the m352 source and ship only with the next deploy | **READY — waiting for Chenzo's yes on this exact amount** |
+| Ethereum (1) | pass (see section 7) | 05:12:59 PST | $2.44 | PASS | 1inch swap leg and multi-router swap cascade are OPEN (section 6); batch entry, on-chain retry, WETH contract bribe and owner/operator split are built; the treasury switch is removed and profit pays only the immutable owner | **READY — waiting for Chenzo's yes on this exact amount** |
 | Base (8453) | pass | 05:13:01 PST | $0.09 | PASS, thin margin ($0.015) | same feature list: 1inch and multi-router cascade OPEN; m352 additions deploy only with the next deploy | **READY — waiting for yes; re-read balance before send because the margin is thin** |
 | Arbitrum (42161) | pass | 05:13:03 PST | $0.31 + L1 fee UNKNOWN | **FAIL** (0.0048 < 0.005 ETH floor) | balance short; candidate fields `morpho` and `poolManager` unconfirmed (`npm run deploy:universal -- --chain arbitrum` refuses without `--accept-candidates`); provider 14 off; L1 data fee unread; same feature list: 1inch and multi-router cascade OPEN; m352 additions deploy only with the next deploy | **HELD OPEN** |
 | Solana | no program, no toolchain | wallet NOT READ | **UNKNOWN** | n/a | real venue path only partly proven (Kamino instruction page HTTP 410 FAILED) | **HELD OPEN** |
@@ -153,7 +153,7 @@ one universal source, so each row applies to every EVM chain.
 | Multi-router swap cascade (up to 6 routers) | **OPEN (not built)**; multi-leg V3/V4 route exists, no router cascade | research short-list item 5 |
 | Multiple flash-loan sources | **APPLIED** — `liquidateRoute` can be funded by the enabled provider ids (Ethereum 17, Base 10, Arbitrum 5); `liquidate` keeps the Balancer V2 path | `liquidateRoute`, `configureUniversal`, canon section 5 |
 | Per-call and global profit floor in the debt asset | **APPLIED** — per-call `minProfit` in `liquidateRoute`/`execute` plus global `minProfitBps` | `liquidateRoute`, `minProfitBps` |
-| Owner/executor/treasury role split | **CLOSED in m352** — owner/operator split kept; owner-only treasury recipient, zero clears to owner, applied to both settlement paths | `owner`, `operator`, `setTreasury`, `clearTreasury`, `_profitRecipient` |
+| Owner/executor role split | **CLOSED in m352; treasury switch removed 2026-12-27** — owner/operator split kept; profit now pays only the immutable owner, applied to both settlement paths | `owner`, `operator` (no treasury switch) |
 | Underlying collateral, not aToken | **APPLIED** — `liquidationCall(..., false)` | `_liquidateAndMeasure` |
 | Private orderflow and same-block entry | **APPLIED off-chain** — Flashbots/Titan bundle path in `src/bundle.ts` | keeper |
 

@@ -771,7 +771,8 @@ contract RouteExecutorProvidersTest {
             tickSpacing: 10,
             hooks: address(0),
             zeroForOne: true,
-            sqrtPriceLimitX96: 1
+            sqrtPriceLimitX96: 1,
+            minOut: 0
         });
         legs[1] = UniversalLiquidatorBase.Leg({
             kind: 2,
@@ -782,7 +783,8 @@ contract RouteExecutorProvidersTest {
             tickSpacing: 10,
             hooks: address(0),
             zeroForOne: true,
-            sqrtPriceLimitX96: 1
+            sqrtPriceLimitX96: 1,
+            minOut: 0
         });
     }
 
@@ -1128,7 +1130,8 @@ contract RouteExecutorProvidersTest {
             tickSpacing: 0,
             hooks: address(0),
             zeroForOne: false,
-            sqrtPriceLimitX96: 0
+            sqrtPriceLimitX96: 0,
+            minOut: 0
         });
         legs[1] = UniversalLiquidatorBase.Leg({
             kind: 1,
@@ -1139,7 +1142,8 @@ contract RouteExecutorProvidersTest {
             tickSpacing: 0,
             hooks: address(0),
             zeroForOne: false,
-            sqrtPriceLimitX96: 0
+            sqrtPriceLimitX96: 0,
+            minOut: 0
         });
 
         target.execute(
@@ -1230,7 +1234,8 @@ contract RouteExecutorProvidersTest {
             tickSpacing: 0,
             hooks: address(0),
             zeroForOne: false,
-            sqrtPriceLimitX96: 0
+            sqrtPriceLimitX96: 0,
+            minOut: 0
         });
         legs[1] = UniversalLiquidatorBase.Leg({
             kind: 1,
@@ -1241,7 +1246,8 @@ contract RouteExecutorProvidersTest {
             tickSpacing: 0,
             hooks: address(0),
             zeroForOne: false,
-            sqrtPriceLimitX96: 0
+            sqrtPriceLimitX96: 0,
+            minOut: 0
         });
         return UniversalLiquidatorBase.Route({
             provider: provider,

@@ -33,7 +33,7 @@ The plan tool signs nothing, sends nothing, calls no RPC, and reads no key.
 2. The artifact `contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator.{abi,bin}`
    exists, has the 7-input constructor `(owner_, operator_, vault_, pool_, router_,
    oracle_, minProfitBps_)`, the admin functions the plan names, and non-empty
-   bytecode (45,396 B creation code).
+   bytecode (48,886 B creation code).
 3. Candidate addresses (Arbitrum `morpho`, `poolManager`) are refused unless
    `--accept-candidates` is passed.
 4. `spec/keeper.spec.json` has the built swap paths.
@@ -60,10 +60,7 @@ bytecode. Before any deploy below, rebuild the artifact with
 - F3: `_floor` reads the oracle and decimals only when `minProfitUsd` is above 0.
 - F4: the Solo loan deposits and approves `amount + 2` wei for par rounding.
 
-Creation code is now 45,396 B after the m337 forge lint fix (45,367 B after the
-m344 health-factor pre-check, 45,042 B after m247); initcode with the seven
-constructor arguments is 45,620 B; `UniversalCallbacks`, deployed by the
-constructor, is 24,314 B. The deployed mainnet
+Creation code is now 48,886 B after the 2026-12-27 per-leg `minOut`, immutable-owner payout and forge lint fixes; initcode with the seven constructor arguments is 49,110 B (EIP-3860 limit 49,152 B, 42 B margin); `UniversalCallbacks`, deployed by the constructor, is 25,184 B creation / 24,403 B runtime (EIP-170 margin 173 B). The deployed mainnet
 `FlashLiquidator` and the old Arbitrum `RouteExecutor` stay untouched; the
 fixes ship only with this deploy. **A new deploy is required for them.**
 
@@ -81,12 +78,20 @@ true`.
 | `pool_` (Aave V3) | `0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2` | `0xA238Dd80C259a72e81d7e4664a9801593F98d1c5` | `0x794a61358D6845594F94dc1DB02A252b5b4814aD` |
 | `router_` (SwapRouter02) | `0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45` | `0x2626664c2603336E57B271c5C0b26F421741e481` | `0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45` |
 | `oracle_` (Aave oracle) | `0x54586bE62E3c3580375aE3723C145253060Ca0C2` | `0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156` | `0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7` |
-| `minProfitBps_` | 10 (live read at block 26,678,256, 2026-12-21; owner target 1 bps) | 10 (Base v4 live read at block 73,298,514, 2026-12-21; owner target 1 bps) | 10 copied from chain 1/spec, **UNREAD** until the universal deploy (the live RouteExecutor has no getter; owner target 1 bps) |
+| `minProfitBps_` | 1 (live read at block 26,709,586, 2026-12-25; config value 1 bps) | 10 (Base v4 live read at block 73,298,514, 2026-12-21; owner target 1 bps) | 10 copied from chain 1/spec, **UNREAD** until the universal deploy (the live RouteExecutor has no getter; owner target 1 bps) |
 
-Encoded initcode: 45,620 bytes (45,396 B creation code plus the ABI-encoded
-constructor arguments for Base). Before sending: re-run the chain reads for the
+Encoded initcode: 49,110 bytes (48,886 B creation code plus the ABI-encoded
+seven constructor arguments; EIP-3860 limit 49,152 B, 42 B margin). Before sending: re-run the chain reads for the
 config and confirm the block, addresses and caps are current; a setting read on
 2026-12-21 is not a promise about the deploy block.
+
+## Deploy attempt 2026-12-27 — stopped before send (no transaction)
+
+- **Fresh reads (2026-12-27 05:07:13 AM PST / 13:07:13Z).** Ethereum mainnet block 26,721,856 on `https://ethereum-rpc.publicnode.com` and block 26,721,857 on `https://mainnet.gateway.tenderly.co`. Operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` balance **6,881,669,985,099,840 wei = 0.00688166998509984 ETH** on both hosts; nonce 2; gas price 57,501,878 wei; base fee 57,501,376 wei (publicnode) / 51,647,807 wei (tenderly). Aave oracle WETH/USD 159,013,222,714 (8 decimals, **$1,590.13222714**) on both hosts.
+- **Cost.** Deploy data 49,110 bytes (48,886 B creation code + seven ABI arguments; EIP-3860 limit 49,152 B, 42 B margin). `eth_estimateGas` from the operator: **10,503,750 gas** on both hosts. At 53,983,232 wei/gas the expected cost is **0.00056702637312 ETH = $0.9016**; at the send cap `maxFeePerGas` 59,000,000 wei and gas limit 10,600,000 the maximum is **0.0006254 ETH = $0.9945**, below the $1.00 ceiling. The operator balance covers it.
+- **Blocker — wrong signing key.** `.env.local` holds `PRIVATE_KEY` for the **old operator** `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0`, balance **58,809,377,658,657 wei = 0.000058809377658657 ETH** (nonce 10) on both hosts, below the deploy cost. `DEPLOY_KEY` and `DEPLOYER_ADDRESS` are unset. No key for operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` is present, so the operator wallet cannot sign. No transaction was built, signed or sent; **no new contract address and no tx hash exist**. No wallet was funded.
+- **Deploy gate.** `npm run deploy:gate` also cannot pass in this workspace: `SUPABASE_URL` and the Supabase key are unset and `state/deploy-gate-stage.json` does not exist, so the `public.completed_stages` row cannot be verified. This gate was not bypassed.
+- **To finish.** Put the operator `0x7e0E…350f` private key in `.env.local` as `DEPLOY_KEY` (or fund a deployer named by `DEPLOYER_ADDRESS` with at least 0.0006254 ETH), set `SUPABASE_URL` and a Supabase key plus the completed-stage row so the gate passes, then run `CHAIN_ID=1 DEPLOY_MAX_USD=1 npm run deploy:contract -- --confirm`. Current source and artifact are unchanged since these reads.
 
 ## Step 1 — owner setup calls, in order
 
@@ -174,7 +179,7 @@ but targets the Base explorer form and ETHERSCAN_API_KEY; it is not changed here
    address, then run `npm run docs:gen`.
 2. Read back from the chain: `owner()` is the cold owner, `operator()` is the hot
    keeper, `minProfitBps()` is the current config/live value 10 (not a default;
-   owner target 1 bps; Arbitrum 10 is copied and unread before deploy), `paused()` is false, every `maxLoan[asset]` and
+   owner target 1 bps; Ethereum config value is 1, Base 10, Arbitrum 10 is copied and unread before deploy), `paused()` is false, every `maxLoan[asset]` and
    `maxGasPrice()` is the set value, `allowedPool`, `allowedV4Pool`,
    `allowedPath` and `swapTargetAllowed` read true for each value above, and
    `configureUniversal` cannot run again (`AlreadyConfigured`).

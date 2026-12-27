@@ -1,6 +1,6 @@
 # Errors — every revert reason, its cause and the fix
 
-> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 40, updated 2026-12-27). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
+> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 41, updated 2026-12-27). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
 
 Read this before a failed run. Each entry names the error exactly as the contract raises it, the condition that raises it, and the one action that resolves it. Reverts raised inside Aave, Uniswap or Balancer are not listed: they are the protocol's, and they keep the protocol's own message.
 
@@ -19,7 +19,6 @@ Read this before a failed run. Each entry names the error exactly as the contrac
 | `BadPrice()` | The Aave oracle returned 0 for the collateral or the debt asset while the floor was priced. | Skip that asset. A zero price is a broken feed, not a cheap token. |
 | `BadRoles()` | The constructor received the same address for owner_ and operator_. | Use two keys. One key in both roles means a stolen keeper key also owns the contract. |
 | `BadRoute()` | The Vault callback arrived with a different number of amounts or fees than one, or with amounts[0] different from the debtToCover this contract approved. | Treat it as a wiring bug: the contract refuses a loan it did not ask for. Check the flash-loan amount in the prepared payload. |
-| `BadTreasury()` | setTreasury was called with the zero address. | Pass a non-zero recipient or call clearTreasury. |
 | `BadV2Fee(uint16)` | A Uniswap V2 pair has no recorded fee, or the fee passed to the setter is 0 or above 1000 bps. | Have the owner call setV2Fee with the pair's real fee before planning a route through it. |
 | `BorrowerHealthy(address,uint256)` | Aave reports the borrower health factor at 1.00 or above (1e18 = 1.00); checked first in both liquidation entry points before pause, deadline, gas cap or loan. | Do not send; wait for the borrower health factor to fall below 1.00 before liquidating. |
 | `BribeFailed()` | Reserved for a failed native ETH transfer to block.coinbase; the current bribe uses a checked transfer. | Check the coinbase address and contract ETH balance. |

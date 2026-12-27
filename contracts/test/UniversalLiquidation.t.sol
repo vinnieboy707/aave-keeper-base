@@ -90,6 +90,12 @@ contract ULTRouter {
     uint256 public rateDen = 1;
     bytes public lastPath;
     uint24 public lastFee;
+    uint256 public lastAmountOutMinimum;
+    bool public skipsMinimum;
+
+    function setSkipsMinimum(bool value) external {
+        skipsMinimum = value;
+    }
 
     function setRate(uint256 num, uint256 den) external {
         rateNum = num;
@@ -123,9 +129,10 @@ contract ULTRouter {
         }
         lastPath = path;
         lastFee = fee;
+        lastAmountOutMinimum = p.amountOutMinimum;
         require(IULTok(tokenIn).transferFrom(msg.sender, address(this), p.amountIn), "pull failed");
         out = (p.amountIn * rateNum) / rateDen;
-        require(out >= p.amountOutMinimum, "Too little received");
+        if (!skipsMinimum) require(out >= p.amountOutMinimum, "Too little received");
         require(IULTok(tokenOut).transfer(p.recipient, out), "send failed");
     }
 }
@@ -448,10 +455,6 @@ contract ULTKeeper {
         f.liquidateBatch(rs);
     }
 
-    function callSetTreasury(FlashLiquidator f, address treasury) external {
-        f.setTreasury(treasury);
-    }
-
     function callSetCoinbaseBribeBps(FlashLiquidator f, uint16 bps) external {
         f.setCoinbaseBribeBps(bps);
     }
@@ -542,7 +545,8 @@ contract UniversalLiquidationTest {
             tickSpacing: 10,
             hooks: address(0),
             zeroForOne: false,
-            sqrtPriceLimitX96: 0
+            sqrtPriceLimitX96: 0,
+            minOut: 0
         });
     }
 
@@ -556,7 +560,8 @@ contract UniversalLiquidationTest {
             tickSpacing: 10,
             hooks: address(0),
             zeroForOne: false,
-            sqrtPriceLimitX96: 1
+            sqrtPriceLimitX96: 1,
+            minOut: 0
         });
     }
 
@@ -1340,34 +1345,85 @@ contract UniversalLiquidationTest {
         );
     }
 
-    function testTreasuryReceivesProfitAndClearRestoresOwner() public {
-        address treasury = address(0x7EA5);
-        flash.setTreasury(treasury);
-        assertEq(flash.treasury(), treasury, "treasury recorded");
+    /// There is no treasury switch: the old setTreasury/clearTreasury/treasury
+    /// selectors do not exist, and every unit of profit pays the immutable owner.
+    function testNoTreasurySwitchAndProfitAlwaysPaysImmutableOwner() public {
+        address attacker = address(0x7EA5);
+        (bool setOk,) = address(flash).call(abi.encodeWithSignature("setTreasury(address)", attacker));
+        require(!setOk, "setTreasury must not exist");
+        (bool clearOk,) = address(flash).call(abi.encodeWithSignature("clearTreasury()"));
+        require(!clearOk, "clearTreasury must not exist");
+        (bool getterOk,) = address(flash).call(abi.encodeWithSignature("treasury()"));
+        require(!getterOk, "treasury getter must not exist");
+
         uint256 ownerBefore = debt.balanceOf(address(this));
         _keeperLiquidate(_route(2, BORROW, _one(_v3(address(col), address(debt), 500))));
-        assertEq(debt.balanceOf(treasury), 0.5e18, "treasury receives liquidation profit");
-        assertEq(debt.balanceOf(address(this)), ownerBefore, "owner receives nothing while treasury set");
+        assertEq(debt.balanceOf(address(this)), ownerBefore + 0.5e18, "owner receives all liquidation profit");
+        assertEq(debt.balanceOf(attacker), 0, "no other recipient receives profit");
 
-        flash.clearTreasury();
-        assertEq(flash.treasury(), address(0), "treasury cleared");
-        _keeperLiquidate(_route(2, BORROW, _one(_v3(address(col), address(debt), 500))));
-        assertEq(debt.balanceOf(address(this)), ownerBefore + 0.5e18, "owner receives profit after clear");
+        col.mint(address(router), 100e18);
+        UniversalLiquidatorBase.Leg[] memory legs = new UniversalLiquidatorBase.Leg[](2);
+        legs[0] = _v3(address(debt), address(col), 500);
+        legs[1] = _v3(address(col), address(debt), 500);
+        UniversalLiquidatorBase.Route memory route = UniversalLiquidatorBase.Route({
+            provider: 2,
+            providerAddress: address(0),
+            asset: address(debt),
+            amount: BORROW,
+            minOut: 0,
+            minProfitUsd: 0,
+            deadline: block.timestamp + 300,
+            legs: legs
+        });
+        router.setRate(1, 1);
+        uint256 ownerBeforeRoute = debt.balanceOf(address(this));
+        keeper.execute(flash, route);
+        assertEq(debt.balanceOf(address(this)), ownerBeforeRoute, "route with zero surplus pays no one else");
+        assertEq(debt.balanceOf(attacker), 0, "route pays the owner only");
     }
 
-    function testTreasuryControlsAreOwnerOnlyAndRejectZero() public {
-        _keepRevert(
-            abi.encodeWithSelector(ULTKeeper.callSetTreasury.selector, flash, address(0x7EA5)),
-            UniversalLiquidatorBase.NotOwner.selector
+    /// V3 passes the leg floor to SwapRouter02 as amountOutMinimum. With a
+    /// router that enforces it, a short output reverts at the router; when a
+    /// router skips the check, the contract's own per-leg check still refuses.
+    function testV3LegMinOutIsPassedAndEnforced() public {
+        UniversalLiquidatorBase.Leg memory leg = _v3(address(col), address(debt), 500);
+        leg.minOut = 11e18; // swap returns 10.5 debt for 10.5 collateral at rate 1
+        bytes memory callData =
+            abi.encodeCall(FlashLiquidator.liquidateRoute, (_route(2, BORROW, _one(leg))));
+        (bool ok, bytes memory res) = address(flash).call(callData);
+        require(!ok, "short V3 output accepted");
+        require(
+            keccak256(res) == keccak256(abi.encodeWithSignature("Error(string)", "Too little received")),
+            "V3 router must see the leg minOut"
         );
+
+        router.setSkipsMinimum(true);
+        router.setRate(1, 1);
+        _expectRevert(callData, UniversalLiquidatorBase.NotProfitable.selector);
+
+        router.setSkipsMinimum(false);
+        leg.minOut = 10e18;
+        flash.liquidateRoute(_route(2, BORROW, _one(leg)));
+        assertEq(router.lastAmountOutMinimum(), 10e18, "amountOutMinimum equals leg.minOut");
+        assertEq(debt.balanceOf(address(this)), 0.5e18, "profit with the leg floor met");
+    }
+
+    /// V4 checks the measured swap output against the leg floor before taking
+    /// the output out of the PoolManager.
+    function testV4LegMinOutIsEnforced() public {
+        UniversalLiquidatorBase.Leg memory leg = _v4(address(col), address(debt), 500);
+        bytes32 keyHash = flash.v4KeyHash(leg);
+        flash.setAllowedV4Pool(keyHash, true);
+        manager.setRate(1, 1); // 10.5 collateral -> 10.5 debt
+        leg.minOut = 11e18;
         _expectRevert(
-            abi.encodeCall(FlashLiquidator.setTreasury, (address(0))),
-            UniversalLiquidatorBase.BadTreasury.selector
+            abi.encodeCall(FlashLiquidator.liquidateRoute, (_route(2, BORROW, _one(leg)))),
+            UniversalLiquidatorBase.NotProfitable.selector
         );
-        _keepRevert(
-            abi.encodeWithSelector(ULTKeeper.callSetCoinbaseBribeBps.selector, flash, 100),
-            UniversalLiquidatorBase.NotOwner.selector
-        );
+        leg.minOut = 10e18;
+        uint256 ownerBefore = debt.balanceOf(address(this));
+        flash.liquidateRoute(_route(2, BORROW, _one(leg)));
+        assertEq(debt.balanceOf(address(this)), ownerBefore + 0.5e18, "V4 leg pays owner when floor met");
     }
 
     function testCoinbaseBribePaidFromWethLiquidationProfit() public {

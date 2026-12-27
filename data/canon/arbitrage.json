@@ -104,25 +104,25 @@
     "checks": [
       {
         "symbol": "UniversalLiquidatorBase._settleRoutePlan",
-        "line": 1319,
+        "line": 1354,
         "condition": "available < owed",
         "error": "NotProfitable(uint256 available, uint256 required)"
       },
       {
         "symbol": "UniversalLiquidatorBase._settleRoutePlan",
-        "line": 1309,
+        "line": 1344,
         "condition": "returned < q.minOut",
         "error": "NotProfitable(uint256 returned, uint256 required)"
       },
       {
         "symbol": "UniversalLiquidatorBase._settleRoutePlan",
-        "line": 1315,
+        "line": 1350,
         "condition": "returned < required",
         "error": "NotProfitable(uint256 returned, uint256 required)"
       },
       {
         "symbol": "UniversalLiquidatorBase._settleLiquidationPlan",
-        "line": 1358,
+        "line": 1393,
         "condition": "available < owed",
         "error": "RepayShortfall(uint256 available, uint256 required)"
       }
@@ -132,7 +132,7 @@
       {
         "file": "contracts/test/UniversalLiquidation.t.sol",
         "name": "testSwapBelowPrincipalRefusedWithRepayShortfall",
-        "line": 762,
+        "line": 767,
         "proves": "A swap that cannot cover principal plus fee reverts with the named RepayShortfall selector."
       },
       {
@@ -150,7 +150,7 @@
       {
         "file": "contracts/test/UniversalLiquidation.t.sol",
         "name": "testRouteMinProfitIsASecondFloor",
-        "line": 773,
+        "line": 778,
         "proves": "The route profit floor is enforced inside the loan and reverts NotProfitable when the net is too thin."
       }
     ]

@@ -1,6 +1,6 @@
 # API reference — `FlashLiquidator`, addresses and limits
 
-> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 40, updated 2026-12-27). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
+> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 41, updated 2026-12-27). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
 
 The live contract is on Ethereum mainnet (chain id 1); the Base history (chain id 8453) is recorded below and Base is not live. Every signature below is read from the compiled artifact named in the spec; the descriptions are spec data.
 
@@ -221,21 +221,6 @@ See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each o
 
 **Emits:** `PendingChanged`, `Liquidated`, `RouteExecuted`
 
-### `clearTreasury()`
-
-Owner-only: clears the optional treasury so all later liquidation and route profit goes to the immutable owner again.
-
-- Signature: `clearTreasury()`
-- Mutability: nonpayable
-- Returns: nothing
-- Callable by: the owner
-
-**Reverts:** `NotOwner`
-
-See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each one.
-
-**Emits:** `TreasuryChanged`
-
 ### `coinbaseBribeBps()`
 
 Returns the owner-set share of WETH-denominated liquidation profit paid to block.coinbase, in basis points (0 = off, max 2000).
@@ -398,7 +383,7 @@ Emits RouteExecuted from the liquidator address; called by the callback module t
 
 Executes a funding-and-swap route: borrows the route asset from any enabled provider, runs up to four V3/V4 legs, repays the lender and sends the profit to the immutable owner.
 
-- Signature: `execute((uint8,address,address,uint256,uint256,uint256,uint256,(uint8,address,address,address,uint24,int24,address,bool,uint160)[]))`
+- Signature: `execute((uint8,address,address,uint256,uint256,uint256,uint256,(uint8,address,address,address,uint24,int24,address,bool,uint160,uint256)[]))`
 - Mutability: nonpayable
 - Returns: nothing
 - Callable by: the owner or the operator
@@ -482,7 +467,7 @@ See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each o
 
 Executes up to 16 liquidations in one transaction. Each route is validated and settled in order; one failed route reverts the whole batch.
 
-- Signature: `liquidateBatch((uint8,address,address,address,address,uint256,uint256,uint256,(uint8,address,address,address,uint24,int24,address,bool,uint160)[])[])`
+- Signature: `liquidateBatch((uint8,address,address,address,address,uint256,uint256,uint256,(uint8,address,address,address,uint24,int24,address,bool,uint160,uint256)[])[])`
 - Mutability: nonpayable
 - Returns: nothing
 - Callable by: the owner or the operator
@@ -501,7 +486,7 @@ See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each o
 
 Universal liquidation: borrows the debt asset through any enabled provider, calls Aave liquidationCall for the borrower, swaps the seized collateral back to the debt asset through V3 or V4 legs, repays the lender and sends the profit to the immutable owner.
 
-- Signature: `liquidateRoute((uint8,address,address,address,address,uint256,uint256,uint256,(uint8,address,address,address,uint24,int24,address,bool,uint160)[]))`
+- Signature: `liquidateRoute((uint8,address,address,address,address,uint256,uint256,uint256,(uint8,address,address,address,uint24,int24,address,bool,uint160,uint256)[]))`
 - Mutability: nonpayable
 - Returns: nothing
 - Callable by: the owner or the operator
@@ -1095,25 +1080,6 @@ See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each o
 
 **Emits:** `SwapTargetAllowedChanged`
 
-### `setTreasury(address treasury_)`
-
-Owner-only: sets a non-zero treasury recipient for liquidation and route profit. Zero is refused; use clearTreasury to restore the owner.
-
-- Signature: `setTreasury(address)`
-- Mutability: nonpayable
-- Returns: nothing
-- Callable by: the owner
-
-| Input | Type | Meaning |
-| --- | --- | --- |
-| `treasury_` | `address` | Profit recipient; zero is refused with BadTreasury. |
-
-**Reverts:** `NotOwner`, `BadTreasury`
-
-See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each one.
-
-**Emits:** `TreasuryChanged`
-
 ### `setV2Fee(address pair, uint16 bps)`
 
 Owner-only: records a V2 or Pancake V2 pair fee in basis points (1 to 1000).
@@ -1159,19 +1125,6 @@ Answers whether a contract may be called by the swap. The router is seeded allow
 | Input | Type | Meaning |
 | --- | --- | --- |
 | `arg0` | `address` | Contract the swap would call. The router is seeded allowed at deploy. |
-
-**Reverts:** none of its own
-
-**Emits:** nothing
-
-### `treasury()`
-
-Returns the optional profit treasury; zero means profit goes to the immutable owner.
-
-- Signature: `treasury()`
-- Mutability: view
-- Returns: address
-- Callable by: any caller (view)
 
 **Reverts:** none of its own
 
@@ -1273,14 +1226,14 @@ Uniswap V3 factory recorded by configureUniversal; every V3 leg pool must come f
 
 Returns the hash a V4 leg is allowlisted by; fee 0 resolves to swapFee first.
 
-- Signature: `v4KeyHash((uint8,address,address,address,uint24,int24,address,bool,uint160))`
+- Signature: `v4KeyHash((uint8,address,address,address,uint24,int24,address,bool,uint160,uint256))`
 - Mutability: view
 - Returns: bytes32
 - Callable by: anyone (view)
 
 | Input | Type | Meaning |
 | --- | --- | --- |
-| `leg` | `tuple(uint8,address,address,address,uint24,int24,address,bool,uint160)` | The V4 leg whose PoolKey is hashed. |
+| `leg` | `tuple(uint8,address,address,address,uint24,int24,address,bool,uint160,uint256)` | The V4 leg whose PoolKey is hashed. |
 
 **Reverts:** none of its own
 
@@ -1336,7 +1289,6 @@ Wrapped native token of this chain recorded by configureUniversal.
 | `Rescued(address,address,uint256)` | rescueToken moved a token out. | token (indexed), to (indexed), amount |
 | `RouteExecuted(uint8,address,uint256,uint256,uint256,uint256)` | A funding-and-swap route settled: the loan was repaid and the rest was sent to the owner. | provider (indexed), asset (indexed), borrowed, flashFee, returned, profit |
 | `SwapTargetAllowedChanged(address,bool)` | setSwapTarget runs. It records the contract and the new state. | target (indexed), allowed |
-| `TreasuryChanged(address)` | The owner set or cleared the optional profit treasury; zero means profit goes to the immutable owner. | treasury (indexed) |
 | `V2FeeChanged(address,uint16)` | setV2Fee succeeded. It records the V2 pair and the new fee in bps. | pair (indexed), bps |
 
 ## Numbers
@@ -1363,8 +1315,8 @@ Wrapped native token of this chain recorded by configureUniversal.
 | codeBytes | `7678, 7638, 7880, 7385` bytes (v4, v3, v2, v1) | eth_getCode on 2026-12-13 for v4, on 2026-12-11 for v3 and on 2026-12-10 for v2 and v1; the 24,576-byte limit is the EIP-170 ceiling |
 | allowedPaths | `16` paths | PathAllowedChanged on v4 from its deployment block 69,192,819 to latest on 2026-12-13: 16 events, 16 distinct keccak256(path) keys, every one true. The log is the measurement; v3 held 14. |
 | buildCodeBytes | `7678` bytes (runtime, current source at commit 30aec62) | solc 0.8.26 optimizer 200 on the v4 source at commit 30aec62: FlashLiquidator runtime is 7,678 bytes with keccak256 0xe2d1c0c3b0a82ba416cd785765f376ee3278f117dd33786990c8899ffabbe37c. Base v4 at block 69,192,819 is also 7,678 bytes but hashes to 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62, an older hash-only build, so equal size is not a source match. |
-| universalCodeBytes | `20110` bytes (FlashLiquidator runtime) | forge build after the m337 forge lint fix, solc 0.8.26 optimizer 200: FlashLiquidator runtime 20,110 B (margin 4,466 B under EIP-170); m344 was 20,081 B; m247 was 19,763 B |
-| callbackModuleCodeBytes | `23533` bytes (UniversalCallbacks runtime, deployed in the constructor) | forge build --sizes on 2026-12-21 after the m247 fixes: UniversalCallbacks runtime 23,533 B (margin 1,043 B under EIP-170); its bytecode is part of the FlashLiquidator init code |
+| universalCodeBytes | `22702` bytes (FlashLiquidator runtime) | forge build --sizes on 2026-12-27 after the per-leg minOut and immutable-owner payout changes, solc 0.8.26 optimizer 200: FlashLiquidator runtime 22,702 B (margin 1,874 B under EIP-170); m376 was 20,110 B |
+| callbackModuleCodeBytes | `24403` bytes (UniversalCallbacks runtime, deployed in the constructor) | forge build --sizes on 2026-12-27 after the per-leg minOut and immutable-owner payout changes: UniversalCallbacks runtime 24,403 B (margin 173 B under EIP-170); its bytecode is part of the FlashLiquidator init code |
 
 `minProfitBps` above is the value read on chain and recorded in the spec. At startup the keeper
 and preflight adopt the live value when `PROFIT_FLOOR_BPS` is unset; when it is set they refuse a mismatch.

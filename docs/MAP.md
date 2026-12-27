@@ -408,7 +408,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `arbPairForChain` | 195 | `chainId: number` | ArbPair \| undefined (partial) | none | `find` | yes |
 | `arbExecutablePairForChain` | 351 | `chainId: number` | ArbExecutablePair \| undefined (partial) | none | `find` | yes |
-| `buildArbExecuteRoute` | 409 | `input: {
+| `buildArbExecuteRoute` | 410 | `input: {
   pair: ArbPair;
   fromVenueId: string;
   amount: bigint;
@@ -416,22 +416,22 @@
   minProfitUsd?: bigint;
   deadline: bigint;
 }` | { ok: true; route: FlashLiquidatorRoute } \| { ok: false; reason: string } · keys: `ok`, `reason`, `route` | none | `executablePairRefusal`, `find`, `leg` | yes |
-| `encodeArbExecuteRoute` | 468 | `route: FlashLiquidatorRoute` | `0x${string}` (partial) | none | `encodeFunctionData` | yes |
-| `createEvmQuoteFn` | 546 | `env: EvmQuoteEnv` | ArbQuoteFn (partial) | none | `Number`, `String`, `dualTime`, `isArray`, `isFinite`, `max`, `now`, `quoteErrorReason`, `readContract`, `readPoolLiquidity`, `setTimeout`, `sleep`, `toString`, `zeroLiquidityRefusal` | yes |
-| `arbTokenToUsd` | 644 | `amount: bigint`, `decimals: number`, `priceUsd: number` | number (partial) | none | `Number`, `String`, `isFinite`, `round8`, `toString` | yes |
-| `computeArbNet` | 682 | `input: ArbNetInput` | ArbNetResult · keys: `flashFeeUsd`, `gapUsd`, `gasUsd`, `l1FeeUsd`, `netUsd`, `slippageUsd`, `swapFeeUsd` | none | `String`, `isFinite`, `round8` | yes |
-| `arbFloorVerdict` | 711 | `input: {
+| `encodeArbExecuteRoute` | 470 | `route: FlashLiquidatorRoute` | `0x${string}` (partial) | none | `encodeFunctionData` | yes |
+| `createEvmQuoteFn` | 548 | `env: EvmQuoteEnv` | ArbQuoteFn (partial) | none | `Number`, `String`, `dualTime`, `isArray`, `isFinite`, `max`, `now`, `quoteErrorReason`, `readContract`, `readPoolLiquidity`, `setTimeout`, `sleep`, `toString`, `zeroLiquidityRefusal` | yes |
+| `arbTokenToUsd` | 646 | `amount: bigint`, `decimals: number`, `priceUsd: number` | number (partial) | none | `Number`, `String`, `isFinite`, `round8`, `toString` | yes |
+| `computeArbNet` | 684 | `input: ArbNetInput` | ArbNetResult · keys: `flashFeeUsd`, `gapUsd`, `gasUsd`, `l1FeeUsd`, `netUsd`, `slippageUsd`, `swapFeeUsd` | none | `String`, `isFinite`, `round8` | yes |
+| `arbFloorVerdict` | 713 | `input: {
   netUsd: number;
   gasUsd: number;
   minProfitOverGasUsd?: number;
 }` | ProfitFloorVerdict (partial) | none | `profitFloorVerdict` | yes |
-| `arbCapVerdict` | 724 | `policy: Policy`, `spend: SpendProposal`, `state: PolicyState`, `override: inferred` (optional) | CapVerdict (partial) | none | `checkCaps` | yes |
-| `recordArbRevert` | 737 | `consecutiveReverts: number`, `outcome: 'success' | 'revert'` | ArbRevertResult · keys: `consecutiveReverts`, `reason`, `stop` | none | `String`, `isInteger` | yes |
-| `arbSendGate` | 758 | `input: { argv: readonly string[]; env: NodeJS.ProcessEnv }` | ArbSendGate · keys: `allowed`, `dryRun`, `reason` | none | `includes`, `ownerCallDryRun`, `toLowerCase`, `trim` | yes |
-| `evaluateArbDirection` | 820 | `input: ArbDirectionInput` | Promise<ArbDirectionResult> · keys: `chainId`, `direction`, `floor`, `floorUsd`, `gasUnits`, `leg`, `leg1`, `leg2`, `net`, `pair`, `quotes`, `readAtLosAngeles`, `readAtUtc`, `reason`, `status` | none | `BigInt`, `Number`, `arbFloorVerdict`, `arbTokenToUsd`, `computeArbNet`, `isFinite`, `quote`, `round8`, `safePositive`, `toString` | yes |
-| `arbOpportunitySource` | 966 | `input: ArbPairScanInput` | Promise<ArbPairScanResult> (partial) · keys: `chainId`, `pair`, `readAtLosAngeles`, `readAtUtc`, `readOnly`, `routes`, `source`, `status` | none | `dualTime`, `evaluateArbDirection`, `filter`, `now` | yes |
-| `arbReadOnlyGuard` | 1009 | none | string (partial) | none | none | yes |
-| `runArbReplay` | 1045 | `deps: ArbReplayDeps` | Promise<ArbReplayResult> (partial) · keys: `atLosAngeles`, `atUtc`, `attempts`, `detail`, `passes`, `reverts`, `stop` | none | `arbCapVerdict`, `arbFloorVerdict`, `dualTime`, `finish`, `freshQuote`, `recordArbRevert`, `send`, `state` | yes |
+| `arbCapVerdict` | 726 | `policy: Policy`, `spend: SpendProposal`, `state: PolicyState`, `override: inferred` (optional) | CapVerdict (partial) | none | `checkCaps` | yes |
+| `recordArbRevert` | 739 | `consecutiveReverts: number`, `outcome: 'success' | 'revert'` | ArbRevertResult · keys: `consecutiveReverts`, `reason`, `stop` | none | `String`, `isInteger` | yes |
+| `arbSendGate` | 760 | `input: { argv: readonly string[]; env: NodeJS.ProcessEnv }` | ArbSendGate · keys: `allowed`, `dryRun`, `reason` | none | `includes`, `ownerCallDryRun`, `toLowerCase`, `trim` | yes |
+| `evaluateArbDirection` | 822 | `input: ArbDirectionInput` | Promise<ArbDirectionResult> · keys: `chainId`, `direction`, `floor`, `floorUsd`, `gasUnits`, `leg`, `leg1`, `leg2`, `net`, `pair`, `quotes`, `readAtLosAngeles`, `readAtUtc`, `reason`, `status` | none | `BigInt`, `Number`, `arbFloorVerdict`, `arbTokenToUsd`, `computeArbNet`, `isFinite`, `quote`, `round8`, `safePositive`, `toString` | yes |
+| `arbOpportunitySource` | 968 | `input: ArbPairScanInput` | Promise<ArbPairScanResult> (partial) · keys: `chainId`, `pair`, `readAtLosAngeles`, `readAtUtc`, `readOnly`, `routes`, `source`, `status` | none | `dualTime`, `evaluateArbDirection`, `filter`, `now` | yes |
+| `arbReadOnlyGuard` | 1011 | none | string (partial) | none | none | yes |
+| `runArbReplay` | 1047 | `deps: ArbReplayDeps` | Promise<ArbReplayResult> (partial) · keys: `atLosAngeles`, `atUtc`, `attempts`, `detail`, `passes`, `reverts`, `stop` | none | `arbCapVerdict`, `arbFloorVerdict`, `dualTime`, `finish`, `freshQuote`, `recordArbRevert`, `send`, `state` | yes |
 
 ## `src/attempts.ts`
 
@@ -2186,10 +2186,10 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `encodeRoute` | 95 | `route: ExecutableRoute` | Hex (partial) | none | `encodeAbiParameters` | yes |
-| `encodeExecuteRoute` | 100 | `route: ExecutableRoute` | Hex (partial) | none | `encodeFunctionData` | yes |
-| `providerIdForKind` | 109 | `kind: FlashProviderKind` | number \| undefined (partial) | none | none | yes |
-| `singleLegRoute` | 150 | `input: SingleLegInput` | ExecutableRoute · keys: `amount`, `asset`, `deadline`, `legs`, `minOut`, `minProfitUsd`, `provider`, `providerAddress` | none | `providerIdForKind`, `round` | yes |
+| `encodeRoute` | 97 | `route: ExecutableRoute` | Hex (partial) | none | `encodeAbiParameters` | yes |
+| `encodeExecuteRoute` | 102 | `route: ExecutableRoute` | Hex (partial) | none | `encodeFunctionData` | yes |
+| `providerIdForKind` | 111 | `kind: FlashProviderKind` | number \| undefined (partial) | none | none | yes |
+| `singleLegRoute` | 152 | `input: SingleLegInput` | ExecutableRoute · keys: `amount`, `asset`, `deadline`, `legs`, `minOut`, `minProfitUsd`, `provider`, `providerAddress` | none | `providerIdForKind`, `round` | yes |
 
 ## `src/route-plan.ts`
 
@@ -2716,8 +2716,8 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `readArtifact` | 49 | `root: inferred` (optional) | Artifact \| undefined (partial) · keys: `abi`, `bytecode` | none | `existsSync`, `isArray`, `join`, `parse`, `readFileSync`, `replace`, `trim` | yes |
 | `constructorArgs` | 65 | `cfg: ChainConfig` | readonly [Address, Address, Address, Address, Address, Address, bigint] (partial) | none | `BigInt` | yes |
-| `planRefusals` | 98 | `file: string`, `cfg: ChainConfig | null`, `artifact: Artifact | null`, `spec: Spec`, `options: { acceptCandidates?: boolean }` (optional) | string[] (partial) | none | `constructorArgs`, `encodeDeployData`, `filter`, `find`, `has`, `isArray`, `join`, `map`, `push`, `stringify`, `test`, `validateChainConfig` | yes |
-| `formatPlan` | 156 | `cfg: ChainConfig`, `spec: Spec`, `artifact: Artifact` | string (partial) | none | `BigInt`, `constructorArgs`, `encodeDeployData`, `entries`, `filter`, `find`, `includes`, `join`, `keys`, `push`, `sort`, `toLocaleString` | yes |
+| `planRefusals` | 96 | `file: string`, `cfg: ChainConfig | null`, `artifact: Artifact | null`, `spec: Spec`, `options: { acceptCandidates?: boolean }` (optional) | string[] (partial) | none | `constructorArgs`, `encodeDeployData`, `filter`, `find`, `has`, `isArray`, `join`, `map`, `push`, `stringify`, `test`, `validateChainConfig` | yes |
+| `formatPlan` | 154 | `cfg: ChainConfig`, `spec: Spec`, `artifact: Artifact` | string (partial) | none | `BigInt`, `constructorArgs`, `encodeDeployData`, `entries`, `filter`, `find`, `includes`, `join`, `keys`, `push`, `sort`, `toLocaleString` | yes |
 
 ## `scripts/feed.ts`
 

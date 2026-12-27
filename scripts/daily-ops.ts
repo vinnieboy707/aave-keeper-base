@@ -64,6 +64,8 @@ import { isProcessAlive } from '../src/lock.js';
 import { DEFAULT_REPAIR_CONFIG } from '../src/self-repair.js';
 import { readErrorsSince } from '../src/error-log.mjs';
 
+const UNCLASSIFIED_SEVERITY = 'unknown';
+
 const POOL_PREMIUM_ABI = parseAbi(['function FLASHLOAN_PREMIUM_TOTAL() view returns (uint128)']);
 const POOL_ACCOUNT_ABI = parseAbi([
   'function getUserAccountData(address user) view returns (uint256 totalCollateralBase, uint256 totalDebtBase, uint256 availableBorrowsBase, uint256 currentLiquidationThreshold, uint256 ltv, uint256 healthFactor)',
@@ -532,6 +534,7 @@ async function readAccountHealth(
         }
       });
     } catch (err) {
+      // strict: per-address read failure is recorded in failed[] and returned to the caller
       for (const address of batch) failed.push(`${address}: ${shortError(err)}`);
     }
   }
@@ -688,7 +691,7 @@ async function checkSolomonRollup(checks: Checks, extra: string[]): Promise<void
     }
     const bySeverity: Record<string, number> = {};
     for (const row of read.rows) {
-      const severity = typeof row.severity === 'string' && row.severity !== '' ? row.severity : 'unknown';
+      const severity = typeof row.severity === 'string' && row.severity !== '' ? row.severity : UNCLASSIFIED_SEVERITY;
       bySeverity[severity] = (bySeverity[severity] ?? 0) + 1;
     }
     const summary = Object.entries(bySeverity).sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => `${k}=${v}`).join(', ');
@@ -853,6 +856,7 @@ async function runDailyOps(root: string, checks: Checks, extra: string[]): Promi
         }
       }
     } catch (err) {
+      // strict: owner/operator read failure is recorded in extra[] for the report
       extra.push(`${entry.name} contract owner/operator read FAILED (${shortError(err)}); using named cold owner and operator constants from src/finish-plan.mjs.`);
     }
     try {
@@ -904,6 +908,7 @@ async function runDailyOps(root: string, checks: Checks, extra: string[]): Promi
         `Mainnet full-history below-1.00 reference from data/discovery/aave-health-sweep-2026-12-25.json: belowOne ${String(sweep.counts?.belowOne)}, never liquidated ${String(sweep.counts?.belowOneNeverLiquidated)}, liquidated before ${String(sweep.counts?.belowOneLiquidatedBefore)}, debt USD ${String(sweep.counts?.belowOneDebtUsd)}; pinned block ${String(sweep.pinnedHead?.block)}, read ${String(sweep.pinnedHead?.readAtPt)}. This is a committed snapshot, not today's read.`,
       );
     } catch (err) {
+      // strict: reference file parse failure is recorded in extra[] for the report
       extra.push(`Mainnet full-history reference file FAILED to parse: ${shortError(err)}.`);
     }
   }

@@ -416,7 +416,6 @@ abstract contract UniversalLiquidatorBase {
     error BadBribeBps(uint16 bps);
     error BribeFailed();
     error TooManyLiquidations(uint256 count);
-    error BadTreasury();
 
     // --- Events ---------------------------------------------------------------
     /// @notice Emitted once per successful liquidation, after the profit is paid.
@@ -453,7 +452,6 @@ abstract contract UniversalLiquidatorBase {
     event Configured(address morpho, address poolManager, address v3Factory, address weth, uint24 swapFee);
     /// @notice A flash-loan provider was enabled or disabled for this chain.
     event ProviderEnabledChanged(uint8 indexed provider, bool enabled);
-    event TreasuryChanged(address indexed treasury);
     event CoinbaseBribeBpsChanged(uint16 bps);
     event CoinbaseBribePaid(address indexed coinbase, uint256 amount);
     event LiquidationAttempt(address indexed user, uint256 attempt, uint256 amount);
@@ -505,8 +503,8 @@ abstract contract UniversalLiquidatorBase {
     bytes32 internal constant V4_FLASH_TAG = keccak256("UniversalLiquidator.v4Flash");
 
     // --- Immutable wiring (constructor) ---------------------------------------
-    /// @notice Cold key: receives profit when no treasury is set and is the only
-    ///         address that can change settings. Immutable: it can never be transferred.
+    /// @notice Cold key: receives all profit and is the only address that can
+    ///         change settings. Immutable: it can never be transferred.
     address public immutable owner;
     /// @notice Aave V3 Pool (also the immutable provider id 1 and 12).
     IAavePoolRoute public immutable pool;
@@ -520,8 +518,6 @@ abstract contract UniversalLiquidatorBase {
     // --- Mutable state (init and owner settings) ------------------------------
     /// @notice Hot keeper key. May liquidate; can never move funds to itself.
     address public operator;
-    /// @notice Optional profit recipient. Zero sends profit to the immutable owner.
-    address public treasury;
     /// @notice Share of WETH-denominated liquidation profit paid to block.coinbase, in bps (max 2000).
     uint16 public coinbaseBribeBps;
     /// @notice Owner-controlled circuit breaker, checked before the loan and
@@ -591,6 +587,10 @@ abstract contract UniversalLiquidatorBase {
         address hooks;
         bool zeroForOne;
         uint160 sqrtPriceLimitX96;
+        /// @dev Minimum output of this leg in tokenOut units. V3 passes it to
+        ///      SwapRouter02 as amountOutMinimum; V4 checks the measured output
+        ///      in the callback and after the leg. Zero disables the leg bound.
+        uint256 minOut;
     }
 
     struct Route {
@@ -683,16 +683,11 @@ abstract contract UniversalLiquidatorBase {
         _;
     }
 
+
     modifier nonReentrant() {
         _enter();
         _;
         _exit();
-    }
-
-    /// @dev Profit goes to the treasury when the owner named one, otherwise to the immutable owner.
-    function _profitRecipient() internal view returns (address) {
-        address t = treasury;
-        return t == address(0) ? owner : t;
     }
 
     /// @dev Transient reentrancy lock (EIP-1153) for the outer entry points.
@@ -862,6 +857,25 @@ abstract contract UniversalLiquidatorBase {
         }
     }
 
+    /// @dev Pending coinbase bribe, withdrawn to ETH in settlement and paid by
+    ///      the keeper entry point after the lender callback returns.
+    function _setPendingBribe(uint256 value) internal {
+        assembly {
+            tstore(4, value)
+        }
+    }
+
+    function _payPendingBribe() internal onlyKeeper {
+        uint256 bribe;
+        assembly {
+            bribe := tload(4)
+            tstore(4, 0)
+        }
+        if (bribe == 0) return;
+        (bool paid,) = payable(block.coinbase).call{value: bribe}("");
+        if (!paid) revert BribeFailed();
+    }
+
     function _clearActiveProvider() internal {
         _activeProvider = address(0);
         emit ActiveProviderChanged(address(0));
@@ -889,6 +903,7 @@ abstract contract UniversalLiquidatorBase {
     function _increase(uint256 before, uint256 afterBalance) internal pure returns (uint256) {
         return afterBalance > before ? afterBalance - before : 0;
     }
+
 }
 
 /**
@@ -1315,7 +1330,9 @@ contract UniversalCallbacks is UniversalLiquidatorBase {
         // paid in; taking the remainder back zeroes the delta.
         if (amountIn > consumed) pm.take(leg.tokenIn, recipient, amountIn - consumed);
 
-        pm.take(leg.tokenOut, recipient, _toUint256(outDelta) & type(uint128).max);
+        uint256 outAmount = _toUint256(outDelta) & type(uint128).max;
+        if (outAmount < leg.minOut) revert NotProfitable(outAmount, leg.minOut);
+        pm.take(leg.tokenOut, recipient, outAmount);
         return "";
     }
 
@@ -1344,7 +1361,7 @@ contract UniversalCallbacks is UniversalLiquidatorBase {
             _transfer(q.asset, provider, owed);
         }
         uint256 profit = available - owed;
-        if (profit > 0) _transfer(q.asset, _profitRecipient(), profit);
+        if (profit > 0) _transfer(q.asset, owner, profit);
         IRouteEventSink(address(this)).emitRouteExecuted(q.provider, q.asset, borrowed, fee, returned, profit);
     }
 
@@ -1390,11 +1407,10 @@ contract UniversalCallbacks is UniversalLiquidatorBase {
                 profit -= bribe;
                 IFlashLiquidatorEvents(address(this)).emitCoinbaseBribePaid(block.coinbase, bribe);
                 IWethRoute(weth).withdraw(bribe);
-                (bool paid,) = payable(block.coinbase).call{value: bribe}("");
-                if (!paid) revert BribeFailed();
+                _setPendingBribe(bribe);
             }
         }
-        if (profit > 0) _transfer(q.asset, _profitRecipient(), profit);
+        if (profit > 0) _transfer(q.asset, owner, profit);
 
         IFlashLiquidatorEvents(address(this)).emitLiquidated(
             q.user, q.asset, q.collateralAsset, covered, seized, fee, profit
@@ -1500,7 +1516,9 @@ contract UniversalCallbacks is UniversalLiquidatorBase {
         }
         uint256 afterBalance = IERC20Route(leg.tokenOut).balanceOf(address(this));
         if (afterBalance <= before) revert BadLegs(index);
-        return afterBalance - before;
+        uint256 received = afterBalance - before;
+        if (received < leg.minOut) revert NotProfitable(received, leg.minOut);
+        return received;
     }
 
     function _swapV3(Leg memory leg, uint256 amountIn, uint256 deadline) private {
@@ -1513,7 +1531,7 @@ contract UniversalCallbacks is UniversalLiquidatorBase {
                 path: abi.encodePacked(leg.tokenIn, leg.fee, leg.tokenOut),
                 recipient: address(this),
                 amountIn: amountIn,
-                amountOutMinimum: 0
+                amountOutMinimum: leg.minOut
             }))
         );
         bytes[] memory results = router.multicall(deadline, calls);
@@ -1589,8 +1607,7 @@ contract UniversalCallbacks is UniversalLiquidatorBase {
  *         chain. It liquidates unhealthy Aave V3 positions and executes
  *         flash-loan swap routes through any of the eighteen wired lender
  *         families that exist on its chain, swaps through Uniswap V3 and V4
- *         legs, and sends every unit of profit to the profit recipient: the
- *         treasury when one is set, otherwise the immutable cold owner.
+ *         legs, and sends every unit of profit to the immutable cold owner.
  *
  * ## What is in this contract
  *
@@ -1731,6 +1748,7 @@ contract FlashLiquidator is UniversalLiquidatorBase {
         uint256[] memory amounts = new uint256[](1);
         amounts[0] = p.debtToCover;
         vault.flashLoan(address(this), tokens, amounts, data);
+        _payPendingBribe();
 
         // The callback consumes the binding. A Vault that returned without
         // calling back would otherwise leave a live hash behind.
@@ -1783,6 +1801,7 @@ contract FlashLiquidator is UniversalLiquidatorBase {
         IFlashLiquidatorEvents(address(this)).emitActiveProviderChanged(provider);
 
         _borrow(r.provider, r.providerAddress, r.debtAsset, r.debtToCover, data);
+        _payPendingBribe();
 
         // The callback cleared `_activeProvider`, so revoke against the provider
         // itself, not the cleared slot.
@@ -1818,6 +1837,7 @@ contract FlashLiquidator is UniversalLiquidatorBase {
         emit ActiveProviderChanged(provider);
 
         _borrow(route.provider, route.providerAddress, route.asset, route.amount, data);
+        _payPendingBribe();
 
         // Every puller has taken its allowance by now. The callback cleared
         // `_activeProvider`, so revoke against the provider itself.
@@ -1833,24 +1853,14 @@ contract FlashLiquidator is UniversalLiquidatorBase {
     /// @notice Sets the hot keeper key. Owner-only; zero revokes liquidation rights.
     function setOperator(address operator_) external {
         if (msg.sender != owner) revert NotOwner();
+        if (operator_ == address(0)) {
+            operator = address(0);
+            emit OperatorChanged(address(0));
+            return;
+        }
         if (operator_ == owner) revert BadRoles();
         operator = operator_;
         emit OperatorChanged(operator_);
-    }
-
-    /// @notice Owner-only: name a non-zero profit recipient.
-    function setTreasury(address treasury_) external {
-        if (msg.sender != owner) revert NotOwner();
-        if (treasury_ == address(0)) revert BadTreasury();
-        treasury = treasury_;
-        emit TreasuryChanged(treasury_);
-    }
-
-    /// @notice Owner-only: restore the immutable owner as profit recipient.
-    function clearTreasury() external {
-        if (msg.sender != owner) revert NotOwner();
-        treasury = address(0);
-        emit TreasuryChanged(address(0));
     }
 
     /// @notice Owner-only: share of WETH liquidation profit paid to block.coinbase, max 20%.

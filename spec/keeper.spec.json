@@ -1,6 +1,6 @@
 {
   "$comment": "THE SOURCE OF TRUTH. docs/REFERENCE.md and docs/ERRORS.md are generated from this file by scripts/docs-gen.mjs; do not edit them. An address, a number, a function, an error or an event that is not here does not belong in the docs. The ABI below is copied from the compiled artifact (npm run docs:gen -- --refresh), never retyped, and npm run check:spec fails when the two differ. Any edit here needs a dated entry in docs/CHANGELOG.md recording the new specVersion and the file's sha256.",
-  "specVersion": 40,
+  "specVersion": 41,
   "updated": "2026-12-27",
   "chain": {
     "name": "Base",
@@ -967,17 +967,6 @@
         "reverts": [],
         "emits": []
       },
-      "clearTreasury": {
-        "summary": "Owner-only: clears the optional treasury so all later liquidation and route profit goes to the immutable owner again.",
-        "caller": "the owner",
-        "inputs": {},
-        "reverts": [
-          "NotOwner"
-        ],
-        "emits": [
-          "TreasuryChanged"
-        ]
-      },
       "coinbaseBribeBps": {
         "summary": "Returns the owner-set share of WETH-denominated liquidation profit paid to block.coinbase, in basis points (0 = off, max 2000).",
         "caller": "any caller (view)",
@@ -1098,27 +1087,6 @@
         "emits": [
           "CoinbaseBribeBpsChanged"
         ]
-      },
-      "setTreasury": {
-        "summary": "Owner-only: sets a non-zero treasury recipient for liquidation and route profit. Zero is refused; use clearTreasury to restore the owner.",
-        "caller": "the owner",
-        "inputs": {
-          "treasury_": "Profit recipient; zero is refused with BadTreasury."
-        },
-        "reverts": [
-          "NotOwner",
-          "BadTreasury"
-        ],
-        "emits": [
-          "TreasuryChanged"
-        ]
-      },
-      "treasury": {
-        "summary": "Returns the optional profit treasury; zero means profit goes to the immutable owner.",
-        "caller": "any caller (view)",
-        "inputs": {},
-        "reverts": [],
-        "emits": []
       }
     },
     "events": {
@@ -1175,9 +1143,6 @@
       },
       "LiquidationAttempt": {
         "when": "An Aave liquidationCall attempt started, including retries scaled to 90% after a rejected attempt."
-      },
-      "TreasuryChanged": {
-        "when": "The owner set or cleared the optional profit treasury; zero means profit goes to the immutable owner."
       },
       "AllowedPoolChanged": {
         "when": "setAllowedPool succeeded. It records the pool and the new allow state."
@@ -1340,11 +1305,6 @@
       {
         "inputs": [],
         "name": "BadRoute",
-        "type": "error"
-      },
-      {
-        "inputs": [],
-        "name": "BadTreasury",
         "type": "error"
       },
       {
@@ -2105,19 +2065,6 @@
           {
             "indexed": true,
             "internalType": "address",
-            "name": "treasury",
-            "type": "address"
-          }
-        ],
-        "name": "TreasuryChanged",
-        "type": "event"
-      },
-      {
-        "anonymous": false,
-        "inputs": [
-          {
-            "indexed": true,
-            "internalType": "address",
             "name": "pair",
             "type": "address"
           },
@@ -2342,13 +2289,6 @@
           }
         ],
         "name": "callFunction",
-        "outputs": [],
-        "stateMutability": "nonpayable",
-        "type": "function"
-      },
-      {
-        "inputs": [],
-        "name": "clearTreasury",
         "outputs": [],
         "stateMutability": "nonpayable",
         "type": "function"
@@ -2644,6 +2584,11 @@
                     "internalType": "uint160",
                     "name": "sqrtPriceLimitX96",
                     "type": "uint160"
+                  },
+                  {
+                    "internalType": "uint256",
+                    "name": "minOut",
+                    "type": "uint256"
                   }
                 ],
                 "internalType": "struct UniversalLiquidatorBase.Leg[]",
@@ -2874,6 +2819,11 @@
                     "internalType": "uint160",
                     "name": "sqrtPriceLimitX96",
                     "type": "uint160"
+                  },
+                  {
+                    "internalType": "uint256",
+                    "name": "minOut",
+                    "type": "uint256"
                   }
                 ],
                 "internalType": "struct UniversalLiquidatorBase.Leg[]",
@@ -2981,6 +2931,11 @@
                     "internalType": "uint160",
                     "name": "sqrtPriceLimitX96",
                     "type": "uint160"
+                  },
+                  {
+                    "internalType": "uint256",
+                    "name": "minOut",
+                    "type": "uint256"
                   }
                 ],
                 "internalType": "struct UniversalLiquidatorBase.Leg[]",
@@ -3559,19 +3514,6 @@
         "inputs": [
           {
             "internalType": "address",
-            "name": "treasury_",
-            "type": "address"
-          }
-        ],
-        "name": "setTreasury",
-        "outputs": [],
-        "stateMutability": "nonpayable",
-        "type": "function"
-      },
-      {
-        "inputs": [
-          {
-            "internalType": "address",
             "name": "pair",
             "type": "address"
           },
@@ -3613,19 +3555,6 @@
             "internalType": "bool",
             "name": "",
             "type": "bool"
-          }
-        ],
-        "stateMutability": "view",
-        "type": "function"
-      },
-      {
-        "inputs": [],
-        "name": "treasury",
-        "outputs": [
-          {
-            "internalType": "address",
-            "name": "",
-            "type": "address"
           }
         ],
         "stateMutability": "view",
@@ -3781,6 +3710,11 @@
                 "internalType": "uint160",
                 "name": "sqrtPriceLimitX96",
                 "type": "uint160"
+              },
+              {
+                "internalType": "uint256",
+                "name": "minOut",
+                "type": "uint256"
               }
             ],
             "internalType": "struct UniversalLiquidatorBase.Leg",
@@ -3909,12 +3843,6 @@
       "signature": "BadRoute()",
       "cause": "The Vault callback arrived with a different number of amounts or fees than one, or with amounts[0] different from the debtToCover this contract approved.",
       "fix": "Treat it as a wiring bug: the contract refuses a loan it did not ask for. Check the flash-loan amount in the prepared payload."
-    },
-    {
-      "name": "BadTreasury",
-      "signature": "BadTreasury()",
-      "cause": "setTreasury was called with the zero address.",
-      "fix": "Pass a non-zero recipient or call clearTreasury."
     },
     {
       "name": "BadV2Fee",
@@ -4248,14 +4176,14 @@
       "source": "solc 0.8.26 optimizer 200 on the v4 source at commit 30aec62: FlashLiquidator runtime is 7,678 bytes with keccak256 0xe2d1c0c3b0a82ba416cd785765f376ee3278f117dd33786990c8899ffabbe37c. Base v4 at block 69,192,819 is also 7,678 bytes but hashes to 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62, an older hash-only build, so equal size is not a source match."
     },
     "universalCodeBytes": {
-      "value": 20110,
+      "value": 22702,
       "unit": "bytes (FlashLiquidator runtime)",
-      "source": "forge build after the m337 forge lint fix, solc 0.8.26 optimizer 200: FlashLiquidator runtime 20,110 B (margin 4,466 B under EIP-170); m344 was 20,081 B; m247 was 19,763 B"
+      "source": "forge build --sizes on 2026-12-27 after the per-leg minOut and immutable-owner payout changes, solc 0.8.26 optimizer 200: FlashLiquidator runtime 22,702 B (margin 1,874 B under EIP-170); m376 was 20,110 B"
     },
     "callbackModuleCodeBytes": {
-      "value": 23533,
+      "value": 24403,
       "unit": "bytes (UniversalCallbacks runtime, deployed in the constructor)",
-      "source": "forge build --sizes on 2026-12-21 after the m247 fixes: UniversalCallbacks runtime 23,533 B (margin 1,043 B under EIP-170); its bytecode is part of the FlashLiquidator init code"
+      "source": "forge build --sizes on 2026-12-27 after the per-leg minOut and immutable-owner payout changes: UniversalCallbacks runtime 24,403 B (margin 173 B under EIP-170); its bytecode is part of the FlashLiquidator init code"
     }
   },
   "swapPaths": [

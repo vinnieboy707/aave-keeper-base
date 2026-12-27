@@ -54,7 +54,7 @@ const OPERATOR = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f';
 const WETH = '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2';
 const USDC = '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48';
 const DAI = '0x6B175474E89094C44Da98b954EedeAC495271d0F';
-const FIXED_RUNTIME_HASH = '0x90ada1148d09fa07f4f5f8f9d557b0bd82ed4b90f6b709b100ed71cbd5cda402';
+const FIXED_RUNTIME_HASH = '0x07af55d47ae5cc46987175244369fa98572382c9aa97a5ac21675b50cf69e871';
 const LIVE_CODE_HASH = '0xd27317611a102d5648e88f5ec59dbea449801357da64578054a886452adcda47';
 
 const low = (value: unknown): string => String(value ?? '').toLowerCase();
@@ -457,12 +457,12 @@ test('contract connection: F1-F4 fixes are in the source and the fixed bytecode 
   assert.equal(fixed.deployedAddress, null, 'the fixed source must not be recorded as deployed');
   assert.equal(fixed.sameBytecodeAsLive, false, 'the fixed runtime must differ from the live legacy runtime');
   assert.equal(fixed.liveCodeBytes, 7678, 'live code size recorded in fixedVersion must be 7,678 bytes');
-  assert.equal(fixed.runtimeBytes, 22681, 'fixed runtime size must be 22,681 bytes');
+  assert.equal(fixed.runtimeBytes, 22702, 'fixed runtime size must be 22,702 bytes');
   same(fixed.liveCodeHash, LIVE_CODE_HASH, 'fixedVersion live code hash must equal the live code read');
   same(fixed.runtimeCodeHash, FIXED_RUNTIME_HASH, 'fixed runtime hash changed; rebuild and update this guard');
   same(fixed.liveCodeHash, read('live-flash-liquidator').codeHash, 'fixedVersion live hash must equal the code read');
   assert.notEqual(low(fixed.runtimeCodeHash), low(fixed.liveCodeHash), 'fixed and live bytecode must differ');
-  assert.equal(fixed.forgeCreationBytes, 48670, 'forge creation size must be 48,670 bytes');
+  assert.equal(fixed.forgeCreationBytes, 48886, 'forge creation size must be 48,886 bytes');
   assert.equal(fixed.abiFunctionCount, ABI.filter((item) => item.type === 'function').length, 'ABI function count must match the fixed artifact');
   const ctor = ABI.find((item) => item.type === 'constructor');
   assert.ok(ctor && ctor.inputs, 'ABI constructor must exist');

@@ -151,9 +151,9 @@ Profit formula on chain (per unit, in debt-asset units): `profit = available - (
 
 | Field | Detail |
 | --- | --- |
-| Step | `available` must be at least `owed = borrowed + fee` (`RepayShortfall` when not) and at least `owed + floor` (`NotProfitable` when not). The contract repays pullers by approving exactly `owed` (revoked after the outer call to zero) and non-pullers by transfer. Profit goes to the treasury if set, else the immutable owner. WETH profit with `coinbaseBribeBps` pays a bribe to `block.coinbase` (max 2,000 bps). The public `Liquidated` event is emitted. |
+| Step | `available` must be at least `owed = borrowed + fee` (`RepayShortfall` when not) and at least `owed + floor` (`NotProfitable` when not). The contract repays pullers by approving exactly `owed` (revoked after the outer call to zero) and non-pullers by transfer. Profit pays only the immutable cold owner; the treasury switch was removed on 2026-12-27. WETH profit with `coinbaseBribeBps` pays a bribe to `block.coinbase` (max 2,000 bps). The public `Liquidated` event is emitted. |
 | Contract / function | `_settleLiquidationPlan` (`:1339-1385`), `_pulls` (`:779-783`), `_approve`/`_transfer` (`:735-749`), `_profitRecipient` (`:691-695`). |
-| Caller | `FlashLiquidator`; lender pulls via `transferFrom` or receives transfer; owner/treasury receives ERC-20 transfer. |
+| Caller | `FlashLiquidator`; lender pulls via `transferFrom` or receives transfer; immutable owner receives the ERC-20 transfer. |
 | State change | Debt-asset balance returns to zero except dust; lender allowance zero; owner ERC-20 balance increases by `profit`. |
 | Event emitted | Contract `Liquidated(user, debtAsset, collateralAsset, debtCovered, collateralSeized, flashFee, profit)` (`:421-429`, emitted at `:1378-1380,1940-1952`); `CoinbaseBribePaid` when a bribe is paid; Aave/Lender `FlashLoan` repayment side effects. |
 | Gas cost | Not measured per step. Whole-attempt measured values as above (P01, P02, P03). Rolling the `Liquidated` event is read by `src/payout.ts` `findPayout`. |

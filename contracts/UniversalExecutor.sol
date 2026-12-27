@@ -635,6 +635,7 @@ contract UniversalExecutor {
         if (keccak256(data) != pending) revert NotPending();
         pending = bytes32(0);
         _activeProvider = address(0);
+        emit ActiveProviderChanged(address(0));
         if (paused) revert Paused();
         plan = abi.decode(data, (Plan));
     }

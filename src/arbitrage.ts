@@ -363,6 +363,7 @@ export interface FlashLiquidatorLeg {
   hooks: `0x${string}`;
   zeroForOne: false;
   sqrtPriceLimitX96: 0n;
+  minOut: bigint;
 }
 
 export interface FlashLiquidatorRoute {
@@ -377,7 +378,7 @@ export interface FlashLiquidatorRoute {
 }
 
 const FLASH_EXECUTE_ABI = parseAbi([
-  'function execute((uint8 provider,address providerAddress,address asset,uint256 amount,uint256 minOut,uint256 minProfitUsd,uint256 deadline,(uint8 kind,address tokenIn,address tokenOut,address pool,uint24 fee,int24 tickSpacing,address hooks,bool zeroForOne,uint160 sqrtPriceLimitX96)[] legs) route)',
+  'function execute((uint8 provider,address providerAddress,address asset,uint256 amount,uint256 minOut,uint256 minProfitUsd,uint256 deadline,(uint8 kind,address tokenIn,address tokenOut,address pool,uint24 fee,int24 tickSpacing,address hooks,bool zeroForOne,uint160 sqrtPriceLimitX96,uint256 minOut)[] legs) route)',
 ]);
 
 function executablePairRefusal(pair: ArbPair): string | undefined {
@@ -435,7 +436,7 @@ export function buildArbExecuteRoute(input: {
   } else {
     return { ok: false, reason: `venue ${input.fromVenueId} is not venueA or venueB of executable pair ${executable.id}` };
   }
-  const leg = (tokenIn: `0x${string}`, tokenOut: `0x${string}`, venue: ArbVenue): FlashLiquidatorLeg => ({
+  const leg = (tokenIn: `0x${string}`, tokenOut: `0x${string}`, venue: ArbVenue, minOut: bigint): FlashLiquidatorLeg => ({
     kind: 1,
     tokenIn,
     tokenOut,
@@ -445,6 +446,7 @@ export function buildArbExecuteRoute(input: {
     hooks: '0x0000000000000000000000000000000000000000',
     zeroForOne: false,
     sqrtPriceLimitX96: 0n,
+    minOut,
   });
   return {
     ok: true,
@@ -457,8 +459,8 @@ export function buildArbExecuteRoute(input: {
       minProfitUsd,
       deadline: input.deadline,
       legs: [
-        leg(executable.base, executable.quote, fromVenue),
-        leg(executable.quote, executable.base, toVenue),
+        leg(executable.base, executable.quote, fromVenue, 0n),
+        leg(executable.quote, executable.base, toVenue, input.minOut),
       ],
     },
   };

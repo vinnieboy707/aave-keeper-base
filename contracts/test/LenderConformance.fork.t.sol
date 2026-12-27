@@ -347,7 +347,8 @@ contract LenderConformanceForkTest {
             tickSpacing: 0,
             hooks: address(0),
             zeroForOne: true,
-            sqrtPriceLimitX96: 0
+            sqrtPriceLimitX96: 0,
+            minOut: 0
         });
         legs[1] = UniversalLiquidatorBase.Leg({
             kind: 1,
@@ -358,7 +359,8 @@ contract LenderConformanceForkTest {
             tickSpacing: 0,
             hooks: address(0),
             zeroForOne: true,
-            sqrtPriceLimitX96: 0
+            sqrtPriceLimitX96: 0,
+            minOut: 0
         });
     }
 

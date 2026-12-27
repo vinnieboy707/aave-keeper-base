@@ -351,12 +351,13 @@ test('winning attributes applied: multi-provider funding, per-call and global pr
   has(/function setOperator\(address operator_\)/, 'owner-set operator role');
   has(/modifier onlyKeeper\(\)/, 'executor (operator) gate');
   has(/try pool\.liquidationCall\(collateralAsset, debtAsset, user, amount, false\)/, 'underlying collateral with receiveAToken=false');
-  has(/if \(profit > 0\) _transfer\(q\.asset, _profitRecipient\(\), profit\);/, 'profit goes to treasury or owner');
+  has(/if \(profit > 0\) _transfer\(q\.asset, owner, profit\);/, 'profit goes only to the immutable owner');
+  assert.ok(!/setTreasury|clearTreasury|_profitRecipient|TreasuryChanged|BadTreasury|function treasury\(/i.test(contract), 'contract must have no treasury switch');
   has(/function configureUniversal\(ChainSettings calldata settings\)/, 'owner-only universal configuration');
 });
 
 test('winning attributes closed in m352: batch, retry, WETH bribe and treasury are built; router cascade stays OPEN', () => {
-  for (const feature of ['Many liquidations in one transaction', 'On-chain retry with 90% debt scaling', 'Coinbase bribe paid from liquidation profit', 'Owner/executor/treasury role split']) {
+  for (const feature of ['Many liquidations in one transaction', 'On-chain retry with 90% debt scaling', 'Coinbase bribe paid from liquidation profit', 'Owner/executor role split']) {
     const line = plan.split('\n').find((l) => l.includes(`| ${feature} |`));
     assert.ok(line, `plan must list ${feature}`);
     assert.match(line, /\*\*CLOSED in m352/, `${feature} must be marked CLOSED in m352 in the plan`);
@@ -367,7 +368,8 @@ test('winning attributes closed in m352: batch, retry, WETH bribe and treasury a
   assert.ok(/block\.coinbase/.test(contract), 'contract must keep the coinbase bribe path');
   assert.ok(/RETRY_SCALE/.test(contract), 'contract must keep the 90% retry path');
   assert.ok(/function liquidateBatch\(/.test(contract), 'contract must keep the batch entry');
-  assert.ok(/function setTreasury\(/.test(contract), 'contract must keep the treasury role');
+  assert.ok(!/function setTreasury\(/.test(contract), 'treasury switch must stay removed');
+  assert.ok(!/function clearTreasury\(/.test(contract), 'treasury clear must stay removed');
 });
 
 // --- Deploy plan and Solana plan --------------------------------------------

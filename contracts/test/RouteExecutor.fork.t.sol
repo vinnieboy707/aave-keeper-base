@@ -186,7 +186,8 @@ contract RouteExecutorForkTest {
             tickSpacing: 0,
             hooks: address(0),
             zeroForOne: false,
-            sqrtPriceLimitX96: 0
+            sqrtPriceLimitX96: 0,
+            minOut: 0
         });
     }
 
@@ -203,7 +204,8 @@ contract RouteExecutorForkTest {
             tickSpacing: tickSpacing,
             hooks: address(0),
             zeroForOne: zeroForOne,
-            sqrtPriceLimitX96: zeroForOne ? 4295128740 : MAX_SQRT_PRICE_MINUS_ONE
+            sqrtPriceLimitX96: zeroForOne ? 4295128740 : MAX_SQRT_PRICE_MINUS_ONE,
+            minOut: 0
         });
         executor.setAllowedV4Pool(executor.v4KeyHash(leg), true);
     }

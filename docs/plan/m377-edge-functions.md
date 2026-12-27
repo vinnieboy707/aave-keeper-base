@@ -92,7 +92,7 @@ contracts and tests only.
 | Object | Defined in | Caller | Side effect | Tests |
 | --- | --- | --- | --- | --- |
 | `public.terminal_claim(p_device text)` | `db/terminal_pickup_v1.sql` | `scripts/terminal-pickup.mjs` via PostgREST RPC | Atomically claims one queued `terminal_commands` row for a device | `tests/terminal-pickup.test.ts` (fake HTTP) |
-| `public.notify_push(text, text, text)` | `db/public-notify-push.sql` | `public.tg_notify_fee()` trigger | Calls `net.http_post` to `https://ntfy.sh` with a **hardcoded topic** `chenzo-keeper-7f3a91bd` | `tests/fee-ledger.test.ts` checks committed DDL/order |
+| `public.notify_push(text, text, text)` | `db/public-notify-push.sql` | `public.tg_notify_fee()` trigger | Calls `net.http_post` to `https://ntfy.sh` with a **hardcoded old public topic** (redacted; no topic is written in docs) | `tests/fee-ledger.test.ts` checks committed DDL/order |
 | `public.tg_notify_fee()` + trigger `notify_fee_ins` | `db/public-fee-ledger.sql` | Insert into `public.fee_ledger` | Sends a push per inserted fee row | `tests/fee-ledger.test.ts` |
 | `public.terminal_latest` view | `db/terminal_pickup_v1.sql` | service role reads | Joins latest output to each command row | `tests/terminal-pickup.test.ts` |
 | `public.brain_memory` table only | `cloud-brain/schema/brain_memory.sql` | Cloud Brain | Shared memory; no SQL function | `cloud-brain/test/05-memory.test.ts` |

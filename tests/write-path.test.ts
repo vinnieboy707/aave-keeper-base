@@ -170,7 +170,8 @@ describe('the contract health-factor pre-check', () => {
     assert.match(source, /error BorrowerHealthy\(address user, uint256 healthFactor\);/);
     assert.match(source, /function getUserAccountData\(address user\)/);
     assert.match(source, /address\(pool\)\.staticcall\(abi\.encodeCall\(IAavePoolRoute\.getUserAccountData, \(user\)\)\);/);
-    assert.match(source, /if \(!ok \|\| data\.length < 192\) revert BorrowerHealthy\(user, 0\);/);
+    assert.match(source, /error HealthReadFailed\(\);/);
+    assert.match(source, /if \(!ok \|\| data\.length < 192\) revert HealthReadFailed\(\);/);
     assert.match(source, /healthFactor := mload\(add\(data, 0xc0\)\)/);
     assert.match(source, /if \(healthFactor >= 1e18\) revert BorrowerHealthy\(user, healthFactor\);/);
 
@@ -187,8 +188,14 @@ describe('the contract health-factor pre-check', () => {
       'liquidate must check the health factor as its first statement',
     );
     assert.ok(
-      firstAfterRoute.startsWith('_requireLiquidatable(r.user);'),
-      'liquidateRoute must check the health factor as its first statement',
+      firstAfterRoute.startsWith('_liquidateRoute(r);'),
+      'liquidateRoute must delegate to _liquidateRoute',
+    );
+    const helper = source.slice(source.indexOf('function _liquidateRoute('), executeStart);
+    const firstAfterHelper = helper.slice(helper.indexOf('{') + 1).trimStart();
+    assert.ok(
+      firstAfterHelper.startsWith('_requireLiquidatable(r.user);'),
+      '_liquidateRoute must check the health factor as its first statement',
     );
     const safety = readFileSync('contracts/test/FlashLiquidator.t.sol', 'utf8');
     const universal = readFileSync('contracts/test/UniversalLiquidation.t.sol', 'utf8');

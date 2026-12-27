@@ -125,7 +125,8 @@ contract RouteExecutorProvidersForkTest {
             tickSpacing: 10,
             hooks: address(0),
             zeroForOne: true,
-            sqrtPriceLimitX96: 1
+            sqrtPriceLimitX96: 1,
+            minOut: 0
         });
     }
 

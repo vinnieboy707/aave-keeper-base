@@ -42,6 +42,7 @@ export interface ExecutableLeg {
   hooks: Address;
   zeroForOne: boolean;
   sqrtPriceLimitX96: bigint;
+  minOut: bigint;
 }
 
 export interface ExecutableRoute {
@@ -65,6 +66,7 @@ const LEG_COMPONENTS = [
   { name: 'hooks', type: 'address' },
   { name: 'zeroForOne', type: 'bool' },
   { name: 'sqrtPriceLimitX96', type: 'uint160' },
+  { name: 'minOut', type: 'uint256' },
 ] as const;
 
 export const ROUTE_TUPLE = {
@@ -175,6 +177,7 @@ export function singleLegRoute(input: SingleLegInput): ExecutableRoute {
         hooks: '0x0000000000000000000000000000000000000000',
         zeroForOne: false,
         sqrtPriceLimitX96: 0n,
+        minOut: input.minOut,
       },
     ],
   };

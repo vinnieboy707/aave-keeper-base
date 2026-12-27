@@ -276,7 +276,8 @@ describe('a crossing below 1.00 fires once', () => {
     const sends: Address[] = [];
     const send = async (opp: Opportunity): Promise<void> => {
       sends.push(opp.user);
-      await act(cfg, client, wallet, { policy: loadPolicy(), state: freshState(0) }, opp, true, bid);
+      // This case exercises the direct live send path; the default policy requires flash funding.
+      await act(cfg, client, wallet, { policy: { ...loadPolicy(), requireFlashFunding: false }, state: freshState(0) }, opp, true, bid);
     };
     const hook = new PriceHook({
       chainId: 1,

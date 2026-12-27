@@ -220,7 +220,8 @@ contract PropertiesTest {
             tickSpacing: 10,
             hooks: address(0),
             zeroForOne: true,
-            sqrtPriceLimitX96: 1
+            sqrtPriceLimitX96: 1,
+            minOut: 0
         });
         legs[1] = UniversalLiquidatorBase.Leg({
             kind: 2,
@@ -231,7 +232,8 @@ contract PropertiesTest {
             tickSpacing: 10,
             hooks: address(0),
             zeroForOne: true,
-            sqrtPriceLimitX96: 1
+            sqrtPriceLimitX96: 1,
+            minOut: 0
         });
         return UniversalLiquidatorBase.Route({
             provider: provider,
@@ -288,8 +290,8 @@ contract PropertiesTest {
         MockTokenProperties cash = new MockTokenProperties();
         cash.mint(address(lender), 10);
         UniversalLiquidatorBase.Leg[] memory legs = new UniversalLiquidatorBase.Leg[](2);
-        legs[0] = UniversalLiquidatorBase.Leg({ kind: 2, tokenIn: address(cash), tokenOut: address(other), pool: address(0), fee: 500, tickSpacing: 10, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 1 });
-        legs[1] = UniversalLiquidatorBase.Leg({ kind: 2, tokenIn: address(other), tokenOut: address(cash), pool: address(0), fee: 500, tickSpacing: 10, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 1 });
+        legs[0] = UniversalLiquidatorBase.Leg({ kind: 2, tokenIn: address(cash), tokenOut: address(other), pool: address(0), fee: 500, tickSpacing: 10, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 1, minOut: 0 });
+        legs[1] = UniversalLiquidatorBase.Leg({ kind: 2, tokenIn: address(other), tokenOut: address(cash), pool: address(0), fee: 500, tickSpacing: 10, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 1, minOut: 0 });
         UniversalLiquidatorBase.Route memory route = UniversalLiquidatorBase.Route({
             provider: COMPOUND,
             providerAddress: address(lender),
@@ -572,7 +574,8 @@ contract V4PartialFillTest {
             tickSpacing: 10,
             hooks: address(0),
             zeroForOne: address(asset) < address(mid),
-            sqrtPriceLimitX96: 1
+            sqrtPriceLimitX96: 1,
+            minOut: 0
         });
         legs[1] = UniversalLiquidatorBase.Leg({
             kind: 1,
@@ -583,7 +586,8 @@ contract V4PartialFillTest {
             tickSpacing: 0,
             hooks: address(0),
             zeroForOne: false,
-            sqrtPriceLimitX96: 0
+            sqrtPriceLimitX96: 0,
+            minOut: 0
         });
 
         UniversalLiquidatorBase.Route memory route = UniversalLiquidatorBase.Route({

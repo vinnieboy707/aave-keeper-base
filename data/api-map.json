@@ -1708,8 +1708,8 @@
     },
     {
       "path": "src/abi.ts",
-      "sha256": "46f1132c2af0a349dd9bcfbfd9aa8254a6b91516f66f803cd02e795288826961",
-      "lines": 142,
+      "sha256": "64a16ee74494f488dc7395c2cddb2da3f46439c43399d120008bf3896e7d742c",
+      "lines": 138,
       "imports": [
         {
           "local": "parseAbi",
@@ -3264,6 +3264,7 @@
             "scripts/arbitrage-scan.ts",
             "scripts/balance.ts",
             "scripts/chains-config-check.ts",
+            "scripts/daily-ops.ts",
             "scripts/db-sync.ts",
             "scripts/deploy-universal.ts",
             "scripts/executor.ts",
@@ -7108,8 +7109,8 @@
     },
     {
       "path": "src/arbitrage.ts",
-      "sha256": "77802608a4ae8f3614bc5918ddbcfa65773811327b540861019df7cc6e8eb918",
-      "lines": 1083,
+      "sha256": "40e77376be4491662f0d1571ff2ed6b8c7c14b59a5c57bc166b11392bfc648c2",
+      "lines": 1085,
       "imports": [
         {
           "local": "encodeFunctionData",
@@ -7250,7 +7251,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "buildArbExecuteRoute",
-          "line": 409,
+          "line": 410,
           "params": [
             {
               "name": "input",
@@ -7284,7 +7285,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "encodeArbExecuteRoute",
-          "line": 468,
+          "line": 470,
           "params": [
             {
               "name": "route",
@@ -7312,7 +7313,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "createEvmQuoteFn",
-          "line": 546,
+          "line": 548,
           "params": [
             {
               "name": "env",
@@ -7360,7 +7361,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbTokenToUsd",
-          "line": 644,
+          "line": 646,
           "params": [
             {
               "name": "amount",
@@ -7404,7 +7405,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "computeArbNet",
-          "line": 682,
+          "line": 684,
           "params": [
             {
               "name": "input",
@@ -7441,7 +7442,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbFloorVerdict",
-          "line": 711,
+          "line": 713,
           "params": [
             {
               "name": "input",
@@ -7466,7 +7467,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbCapVerdict",
-          "line": 724,
+          "line": 726,
           "params": [
             {
               "name": "policy",
@@ -7507,7 +7508,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "recordArbRevert",
-          "line": 737,
+          "line": 739,
           "params": [
             {
               "name": "consecutiveReverts",
@@ -7544,7 +7545,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbSendGate",
-          "line": 758,
+          "line": 760,
           "params": [
             {
               "name": "input",
@@ -7579,7 +7580,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "evaluateArbDirection",
-          "line": 820,
+          "line": 822,
           "params": [
             {
               "name": "input",
@@ -7631,7 +7632,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbOpportunitySource",
-          "line": 966,
+          "line": 968,
           "params": [
             {
               "name": "input",
@@ -7673,7 +7674,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbReadOnlyGuard",
-          "line": 1009,
+          "line": 1011,
           "params": [],
           "returns": "string",
           "returnKeys": [],
@@ -7692,7 +7693,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "runArbReplay",
-          "line": 1045,
+          "line": 1047,
           "params": [
             {
               "name": "deps",
@@ -13970,6 +13971,7 @@
           "callers": [
             "scripts/aave-health-sweep.ts",
             "scripts/aave-history-scan.ts",
+            "scripts/daily-ops.ts",
             "scripts/db-sync.ts",
             "scripts/deploy-gate.ts",
             "scripts/headstart.ts",
@@ -20185,6 +20187,7 @@
           "refusals": [],
           "callers": [
             "scripts/continuous-runner.ts",
+            "scripts/daily-ops.ts",
             "scripts/keeper-alive.ts",
             "scripts/repair.ts",
             "src/keeper.ts"
@@ -20257,6 +20260,7 @@
           "refusals": [],
           "callers": [
             "scripts/continuous-runner.ts",
+            "scripts/daily-ops.ts",
             "scripts/keeper-alive.ts",
             "scripts/repair.ts"
           ]
@@ -20291,6 +20295,7 @@
           "refusals": [],
           "callers": [
             "scripts/continuous-runner.ts",
+            "scripts/daily-ops.ts",
             "scripts/keeper-alive.ts",
             "src/fire-guardrails.ts"
           ]
@@ -25408,6 +25413,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/daily-ops.ts",
             "scripts/keeper-alive.ts",
             "scripts/keeper-command.ts",
             "scripts/repair.ts"
@@ -36943,7 +36949,7 @@
     },
     {
       "path": "src/readiness.ts",
-      "sha256": "48a5b678280509f227511f03e77754eaddcf609f933065d5ba05078137feaa2e",
+      "sha256": "eaa2c74244b6c211e8adb48f88ac28e9d2670ee80c569cc5a0453a9a3e2d5b96",
       "lines": 975,
       "imports": [
         {
@@ -40521,8 +40527,8 @@
     },
     {
       "path": "src/route-encode.ts",
-      "sha256": "e08817ea4aca6bb25cf2fdd3f5a6060e029ddf61d357d9c2060324d46c17be81",
-      "lines": 182,
+      "sha256": "171ce33d2e5d63d0ef685fe3e1e080f4b1fe4f9a4968171f9bc59e31d6a38787",
+      "lines": 185,
       "imports": [
         {
           "local": "encodeAbiParameters",
@@ -40554,7 +40560,7 @@
         {
           "module": "src/route-encode.ts",
           "name": "encodeRoute",
-          "line": 95,
+          "line": 97,
           "params": [
             {
               "name": "route",
@@ -40579,7 +40585,7 @@
         {
           "module": "src/route-encode.ts",
           "name": "encodeExecuteRoute",
-          "line": 100,
+          "line": 102,
           "params": [
             {
               "name": "route",
@@ -40606,7 +40612,7 @@
         {
           "module": "src/route-encode.ts",
           "name": "providerIdForKind",
-          "line": 109,
+          "line": 111,
           "params": [
             {
               "name": "kind",
@@ -40631,7 +40637,7 @@
         {
           "module": "src/route-encode.ts",
           "name": "singleLegRoute",
-          "line": 150,
+          "line": 152,
           "params": [
             {
               "name": "input",
@@ -53020,8 +53026,8 @@
     },
     {
       "path": "scripts/daily-ops.ts",
-      "sha256": "8d6ead4efe8ea941db136a68bb3aaf20d78a04adc155cda8664d8780b6db0baf",
-      "lines": 658,
+      "sha256": "5459806a2203d9f34248b3b6aedf3bd787522158060fd7789990a15a8ddf2e99",
+      "lines": 1120,
       "imports": [
         {
           "local": "existsSync",
@@ -53064,8 +53070,18 @@
           "from": "viem"
         },
         {
+          "local": "keccak256",
+          "imported": "keccak256",
+          "from": "viem"
+        },
+        {
           "local": "parseAbi",
           "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "toBytes",
+          "imported": "toBytes",
           "from": "viem"
         },
         {
@@ -53242,6 +53258,46 @@
           "local": "BalanceLine",
           "imported": "BalanceLine",
           "from": "../src/reconcile.js"
+        },
+        {
+          "local": "FINISH_OPERATOR",
+          "imported": "FINISH_OPERATOR",
+          "from": "../src/finish-plan.mjs"
+        },
+        {
+          "local": "FINISH_OWNER",
+          "imported": "FINISH_OWNER",
+          "from": "../src/finish-plan.mjs"
+        },
+        {
+          "local": "readHeartbeat",
+          "imported": "readHeartbeat",
+          "from": "../src/heartbeat.js"
+        },
+        {
+          "local": "heartbeatAgeMs",
+          "imported": "heartbeatAgeMs",
+          "from": "../src/heartbeat.js"
+        },
+        {
+          "local": "heartbeatPath",
+          "imported": "heartbeatPath",
+          "from": "../src/heartbeat.js"
+        },
+        {
+          "local": "isProcessAlive",
+          "imported": "isProcessAlive",
+          "from": "../src/lock.js"
+        },
+        {
+          "local": "DEFAULT_REPAIR_CONFIG",
+          "imported": "DEFAULT_REPAIR_CONFIG",
+          "from": "../src/self-repair.js"
+        },
+        {
+          "local": "readErrorsSince",
+          "imported": "readErrorsSince",
+          "from": "../src/error-log.mjs"
         }
       ],
       "functions": []
@@ -53608,8 +53664,8 @@
     },
     {
       "path": "scripts/deploy-universal.ts",
-      "sha256": "7f627910894829932eaa277019ec01dc22f5e08ed93182cf733511f49df80ef1",
-      "lines": 278,
+      "sha256": "e6f66aa31862107c9ad4acbd3721ed412d6352f75e997a9035e1263814fa7e4e",
+      "lines": 276,
       "imports": [
         {
           "local": "existsSync",
@@ -53745,7 +53801,7 @@
         {
           "module": "scripts/deploy-universal.ts",
           "name": "planRefusals",
-          "line": 98,
+          "line": 96,
           "params": [
             {
               "name": "file",
@@ -53802,7 +53858,7 @@
         {
           "module": "scripts/deploy-universal.ts",
           "name": "formatPlan",
-          "line": 156,
+          "line": 154,
           "params": [
             {
               "name": "cfg",

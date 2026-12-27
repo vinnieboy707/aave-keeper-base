@@ -13,6 +13,7 @@ interface RouteFixtureLeg {
   hooks: `0x${string}`;
   zeroForOne: boolean;
   sqrtPriceLimitX96: string;
+  minOut: string;
 }
 
 interface RouteFixture {
@@ -47,6 +48,7 @@ function routeFromFixture(): ExecutableRoute {
     legs: raw.legs.map((leg) => ({
       ...leg,
       sqrtPriceLimitX96: BigInt(leg.sqrtPriceLimitX96),
+      minOut: BigInt(leg.minOut),
     })),
   };
 }
@@ -55,7 +57,7 @@ test('the fixture route re-encodes to the bytes the contract test also checks', 
   const route = routeFromFixture();
   assert.equal(encodeRoute(route).toLowerCase(), fixture.routeAbi.toLowerCase());
   assert.equal(encodeExecuteRoute(route).toLowerCase(), fixture.data.toLowerCase());
-  assert.equal(fixture.data.slice(0, 10), '0x56781bb7', 'execute selector moved');
+  assert.equal(fixture.data.slice(0, 10), '0xd27c67b3', 'execute selector moved');
 });
 
 test('the fixture describes two legs across two fee tiers financed by Aave', () => {

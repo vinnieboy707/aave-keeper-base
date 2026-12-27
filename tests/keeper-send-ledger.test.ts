@@ -321,6 +321,8 @@ function scriptedClient(options: ScenarioOptions, state: ScriptedState): Scenari
       if (fn === 'operator') return OPERATOR;
       if (fn === 'allowedPath') return true;
       if (fn === 'minProfitBps') return options.minProfitBps ?? 500n;
+      // Aave Pool configuration word: liquidation protocol fee 1000 bps at bit 152.
+      if (fn === 'getConfiguration') return 1000n << 152n;
       if (fn === 'getProtocolFeesCollector') return zeroAddress;
       if (fn === 'getL1Fee') return options.l1FeeWei ?? 0n;
       if (fn === 'owner') {

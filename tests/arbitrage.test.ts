@@ -470,7 +470,7 @@ test('execute route builder builds a two-leg V3 cycle and refuses quote-only pai
   assert.match(calldata, /^0x[0-9a-f]+$/);
   const decoded = decodeFunctionData({
     abi: parseAbi([
-      'function execute((uint8 provider,address providerAddress,address asset,uint256 amount,uint256 minOut,uint256 minProfitUsd,uint256 deadline,(uint8 kind,address tokenIn,address tokenOut,address pool,uint24 fee,int24 tickSpacing,address hooks,bool zeroForOne,uint160 sqrtPriceLimitX96)[] legs) route)',
+      'function execute((uint8 provider,address providerAddress,address asset,uint256 amount,uint256 minOut,uint256 minProfitUsd,uint256 deadline,(uint8 kind,address tokenIn,address tokenOut,address pool,uint24 fee,int24 tickSpacing,address hooks,bool zeroForOne,uint160 sqrtPriceLimitX96,uint256 minOut)[] legs) route)',
     ]),
     data: calldata,
   });

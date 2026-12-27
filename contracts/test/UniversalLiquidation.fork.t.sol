@@ -130,7 +130,8 @@ contract UniversalLiquidationForkTest {
             tickSpacing: 10,
             hooks: address(0),
             zeroForOne: false,
-            sqrtPriceLimitX96: 0
+            sqrtPriceLimitX96: 0,
+            minOut: 0
         });
         UniversalLiquidatorBase.LiquidationRoute memory r = UniversalLiquidatorBase.LiquidationRoute({
             provider: 2,

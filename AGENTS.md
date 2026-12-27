@@ -218,94 +218,94 @@ without a row here is not integrated.
 
 | Feature | Owner files | Gate that proves it | Document |
 | --- | --- | --- | --- |
-| TypeScript strictness (3 configs) | `tsconfig.json`, `tsconfig.scripts.json`, `tsconfig.tests.json` | `npm run typecheck` inside verify | [docs/STRICT.md](docs/STRICT.md) |
-| JavaScript strict mode | ESM everywhere (`"type": "module"`); no directive needed | typecheck + tests | [docs/STRICT.md](docs/STRICT.md) |
-| Measurement timing and location | `src/timing.ts`, `scripts/headstart.ts` | `tests/timing.test.ts`, `check:strict` | [docs/TIMING.md](docs/TIMING.md) |
-| Device-only dashboard | `src/access.ts`, `src/dashboard.ts`, `scripts/serve.ts` | `tests/access.test.ts`, `tests/dashboard.test.ts` | [docs/SERVER.md](docs/SERVER.md) |
-| Documentation lint | `scripts/docs-check.mjs`, `scripts/command-line-check.mjs` | `npm run check:commands` and `npm run check:docs` inside verify | this file |
-| Advanced troubleshooting (five phases) | `docs/TROUBLESHOOTING.md` | `npm run check:docs`; the worked example is pinned by `tests/deploy-units.test.ts` | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) |
-| Layered secrets (env → user file → `.env` → defaults) | `src/secrets.ts`, `scripts/secrets.ts` | `tests/secrets.test.ts`, `npm run check:secrets` | [docs/KEYS.md](docs/KEYS.md) |
-| RPC failover and endpoint fitness | `src/config.ts`, `src/chain.ts` | `check:config`, `npm run status` | [docs/KEYS.md](docs/KEYS.md) |
-| RPC endpoint check: chain id plus a real log read on every default | `src/config.ts`, `src/chains.ts`, `scripts/rpc-check.ts` | `tests/rpc-endpoints.test.ts`, `npm run rpc:check` | [docs/KEYS.md](docs/KEYS.md) |
-| Self-maintaining operations and reporting: job homes, heartbeats, fault ladder, known fixes, maintenance, daily report, incident log and status page | `src/self-maintain.ts`, `scripts/ops-self-maintain.ts`, `scripts/period-reports.ts`, `schedules/2027-schedule.md` | `tests/self-maintain.test.ts`, `npm run check:self-maintain` | [docs/OPS-SELF-MAINTAIN.md](docs/OPS-SELF-MAINTAIN.md) |
-| Shared rate budget for every host and API: one table, headroom, fallback, limit-error backoff and live record | `config/rate-budget.json`, `src/rate-budget.ts`, `scripts/rate-budget.ts` | `tests/rate-budget.test.ts`, `tests/site.test.ts`, `npm run check:rate-budget` | [docs/RATE-BUDGET.md](docs/RATE-BUDGET.md) |
-| Contract artifact for the unit suite | `scripts/ensure-contract-artifact.mjs` | `npm run pretest` inside `npm test`, `tests/contract-artifact.test.ts` | this file |
-| Mainnet money-path rehearsal on a fork | `scripts/fork-mainnet.ts`, `scripts/test-fork.mjs` | `tests/fork-mainnet.test.ts`, `npm run fork:mainnet` | [docs/BUNDLE-SEND.md](docs/BUNDLE-SEND.md#the-fork-rehearsal) |
-| One batched oracle price read, with a loud fallback | `src/oracle-batch.ts`, `src/market.ts` | `tests/oracle-batch.test.ts`, `tests/market.test.ts` | [docs/KEYS.md](docs/KEYS.md#rpc-calls-per-hour) |
-| The tip shelf from one `eth_feeHistory` | `src/tip-shelf.ts`, `src/keeper.ts` | `tests/tip-shelf.test.ts` | [docs/KEYS.md](docs/KEYS.md#rpc-calls-per-hour) |
-| Head-start measurement and checkpoint | `src/headstart.ts`, `scripts/headstart.ts` | `tests/headstart-state.test.ts` | [docs/PROFIT-OPTIONS.md](docs/PROFIT-OPTIONS.md) |
-| Windowed event-feed backfill and blind-window reporting | `src/headstart.ts`, `scripts/headstart.ts`, `scripts/status.ts` | `tests/headstart-catchup.test.ts` | [docs/RUNBOOK-OPS.md](docs/RUNBOOK-OPS.md) |
-| Money policy and limits | `policy.json`, `src/policy.ts` | `policy:check`, policy tests | [docs/POLICY.md](docs/POLICY.md) |
-| Tip shelf and two-block landing | `src/tip-shelf.ts`, `src/landing.ts`, `src/keeper.ts` | `tests/tip-shelf.test.ts`, `tests/landing.test.ts`, `tests/limits.test.ts` | [docs/POLICY.md](docs/POLICY.md#the-tip-shelf-and-giving-up-after-two-blocks) |
-| Audit chain | `src/policy.ts`, `scripts/audit-verify.ts` | `audit:verify` | [docs/INCIDENTS.md](docs/INCIDENTS.md) |
-| The roll: a report every 100 executions | `src/roll.ts`, `scripts/report.ts`, `src/keeper.ts` | `tests/roll.test.ts`, `npm run report` | [docs/REPORTING.md](docs/REPORTING.md) |
-| Read-only 1inch client: classic quotes and spot prices on chains 1, 8453 and 42161, paced at 1 request per second, loud failures, exact env name `ONEINCH_API` | `src/oneinch.ts`, `scripts/oneinch.ts`, `scripts/import-secrets.mjs`, `.env.example` | `tests/oneinch.test.ts`, `tests/import-secrets.test.ts` | [docs/research/1inch-business-docs-2026-12-21.md](docs/research/1inch-business-docs-2026-12-21.md) |
-| Money handling: double-entry ledger, caps at the signing boundary, reconcile | `src/ledger.ts`, `src/caps.ts`, `src/reconcile.ts`, `src/prepared.ts` | `check:caps`, `ledger:verify`, `tests/ledger.test.ts` | [docs/MONEY-HANDLING-STANDARD.md](docs/MONEY-HANDLING-STANDARD.md) |
+| TypeScript strictness (3 configs) | `tsconfig.json` | `npm run typecheck` | [docs/STRICT.md](docs/STRICT.md) |
+| JavaScript strict mode | `"type": "module"` | typecheck + tests | [docs/STRICT.md](docs/STRICT.md) |
+| Measurement timing and location | `src/timing.ts` | `tests/timing.test.ts` | [docs/TIMING.md](docs/TIMING.md) |
+| Device-only dashboard | `src/access.ts` | `tests/access.test.ts` | [docs/SERVER.md](docs/SERVER.md) |
+| Documentation lint | `scripts/docs-check.mjs` | `npm run check:commands` | this file |
+| Advanced troubleshooting (five phases) | `docs/TROUBLESHOOTING.md` | `npm run check:docs` | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) |
+| Layered secrets (env → user file → `.env` → defaults) | `src/secrets.ts` | `tests/secrets.test.ts` | [docs/KEYS.md](docs/KEYS.md) |
+| RPC failover and endpoint fitness | `src/config.ts` | `check:config` | [docs/KEYS.md](docs/KEYS.md) |
+| RPC endpoint check: chain id plus a real log read on every default | `src/config.ts` | `tests/rpc-endpoints.test.ts` | [docs/KEYS.md](docs/KEYS.md) |
+| Self-maintaining operations and reporting: job homes, heartbeats, fault ladder, known fixes, maintenance, daily report, incident log and status page | `src/self-maintain.ts` | `tests/self-maintain.test.ts` | [docs/OPS-SELF-MAINTAIN.md](docs/OPS-SELF-MAINTAIN.md) |
+| Shared rate budget for every host and API: one table, headroom, fallback, limit-error backoff and live record | `config/rate-budget.json` | `tests/rate-budget.test.ts` | [docs/RATE-BUDGET.md](docs/RATE-BUDGET.md) |
+| Contract artifact for the unit suite | `scripts/ensure-contract-artifact.mjs` | `npm run pretest` | this file |
+| Mainnet money-path rehearsal on a fork | `scripts/fork-mainnet.ts` | `tests/fork-mainnet.test.ts` | [docs/BUNDLE-SEND.md](docs/BUNDLE-SEND.md#the-fork-rehearsal) |
+| One batched oracle price read, with a loud fallback | `src/oracle-batch.ts` | `tests/oracle-batch.test.ts` | [docs/KEYS.md](docs/KEYS.md#rpc-calls-per-hour) |
+| The tip shelf from one `eth_feeHistory` | `src/tip-shelf.ts` | `tests/tip-shelf.test.ts` | [docs/KEYS.md](docs/KEYS.md#rpc-calls-per-hour) |
+| Head-start measurement and checkpoint | `src/headstart.ts` | `tests/headstart-state.test.ts` | [docs/PROFIT-OPTIONS.md](docs/PROFIT-OPTIONS.md) |
+| Windowed event-feed backfill and blind-window reporting | `src/headstart.ts` | `tests/headstart-catchup.test.ts` | [docs/RUNBOOK-OPS.md](docs/RUNBOOK-OPS.md) |
+| Money policy and limits | `policy.json` | `policy:check` | [docs/POLICY.md](docs/POLICY.md) |
+| Tip shelf and two-block landing | `src/tip-shelf.ts` | `tests/tip-shelf.test.ts` | [docs/POLICY.md](docs/POLICY.md#the-tip-shelf-and-giving-up-after-two-blocks) |
+| Audit chain | `src/policy.ts` | `audit:verify` | [docs/INCIDENTS.md](docs/INCIDENTS.md) |
+| The roll: a report every 100 executions | `src/roll.ts` | `tests/roll.test.ts` | [docs/REPORTING.md](docs/REPORTING.md) |
+| Read-only 1inch client: classic quotes and spot prices on chains 1, 8453 and 42161, paced at 1 request per second, loud failures, exact env name `ONEINCH_API` | `src/oneinch.ts` | `tests/oneinch.test.ts` | [docs/research/1inch-business-docs-2026-12-21.md](docs/research/1inch-business-docs-2026-12-21.md) |
+| Money handling: double-entry ledger, caps at the signing boundary, reconcile | `src/ledger.ts` | `check:caps` | [docs/MONEY-HANDLING-STANDARD.md](docs/MONEY-HANDLING-STANDARD.md) |
 | Criticality and dependency law | `criticality.json` | `check:criticality` | [docs/CRITICALITY.md](docs/CRITICALITY.md) |
-| Deeper weETH/WETH 0.05% selector behind the off-by-default `WEETH_DEEPER_POOL` flag | `src/flash.ts`, `src/market.ts`, `src/config.ts`, `spec/keeper.spec.json` | `tests/flash.test.ts`, `tests/market.test.ts`, `tests/config-alias.test.ts` | [docs/profit/weeth-pool-selector-2026-12-19.md](docs/profit/weeth-pool-selector-2026-12-19.md) |
-| Shared event log and instruction feed | `src/loop.ts`, `scripts/loop.ts` | `tests/loop.test.ts` | [docs/LOOP.md](docs/LOOP.md) |
-| The project loop on the Chronos hub: signed events, heartbeat, halt and tune | `src/hub-loop.ts`, `src/hub-instructions.ts`, `scripts/hub.ts` | `tests/hub-loop.test.ts`, `tests/hub-ingest-fake.test.ts` | [docs/LOOP.md](docs/LOOP.md#the-hub) |
-| Dry-run executor: one plan, eight refusals | `src/executor.ts`, `data/executor-deployment.json` | `tests/executor.test.ts` | [docs/ERRORS.md](docs/ERRORS.md) |
-| RPC pool and live watch | `src/rpc-pool.ts`, `src/ws-watch.ts`, `scripts/watch.ts` | `tests/rpc-pool.test.ts`, `tests/ws-watch.test.ts` | [docs/KEYS.md](docs/KEYS.md) |
-| Self-repair: five rules, each with an off switch | `src/self-repair.ts`, `scripts/repair.ts`, `src/heartbeat.ts`, `src/swap-pause.ts` | `tests/self-repair.test.ts`, `tests/swap-pause.test.ts` | [docs/SELF-REPAIR.md](docs/SELF-REPAIR.md) |
-| Workflow gate: scripts exist, no hardcoded runner | `scripts/workflows-check.mjs` | `tests/workflows-check.test.ts`, `check:workflows` | [docs/CI.md](docs/CI.md) |
-| Doc constant vs code constant | `data/doc-claims.json`, `scripts/doc-constants-check.mjs` | `tests/doc-constants.test.ts`, `check:constants` | [docs/AUDIT-CLAIMS.md](docs/AUDIT-CLAIMS.md) |
-| Priority-fee bidding: the highest tip worth paying | `src/bidder.ts`, `scripts/bidder.ts` | `tests/bidder.test.ts`, `npm run bid` | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) |
+| Deeper weETH/WETH 0.05% selector behind the off-by-default `WEETH_DEEPER_POOL` flag | `src/flash.ts` | `tests/flash.test.ts` | [docs/profit/weeth-pool-selector-2026-12-19.md](docs/profit/weeth-pool-selector-2026-12-19.md) |
+| Shared event log and instruction feed | `src/loop.ts` | `tests/loop.test.ts` | [docs/LOOP.md](docs/LOOP.md) |
+| The project loop on the Chronos hub: signed events, heartbeat, halt and tune | `src/hub-loop.ts` | `tests/hub-loop.test.ts` | [docs/LOOP.md](docs/LOOP.md#the-hub) |
+| Dry-run executor: one plan, eight refusals | `src/executor.ts` | `tests/executor.test.ts` | [docs/ERRORS.md](docs/ERRORS.md) |
+| RPC pool and live watch | `src/rpc-pool.ts` | `tests/rpc-pool.test.ts` | [docs/KEYS.md](docs/KEYS.md) |
+| Self-repair: five rules, each with an off switch | `src/self-repair.ts` | `tests/self-repair.test.ts` | [docs/SELF-REPAIR.md](docs/SELF-REPAIR.md) |
+| Workflow gate: scripts exist, no hardcoded runner | `scripts/workflows-check.mjs` | `tests/workflows-check.test.ts` | [docs/CI.md](docs/CI.md) |
+| Doc constant vs code constant | `data/doc-claims.json` | `tests/doc-constants.test.ts` | [docs/AUDIT-CLAIMS.md](docs/AUDIT-CLAIMS.md) |
+| Priority-fee bidding: the highest tip worth paying | `src/bidder.ts` | `tests/bidder.test.ts` | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) |
 | Round awareness: 125 ms on Arbitrum, one block on Base | `src/rounds.ts` | `tests/rounds.test.ts` | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) |
-| Keeper webhook: eleven report-only events, dedupe, flood limit, no signing | `src/webhook.ts`, `deploy/relay/keeper-webhook.js` | `tests/webhook.test.ts`, `npm run test:relay` | [docs/WEBHOOKS.md](docs/WEBHOOKS.md) |
-| Price hook: optimal-range alert and automatic send path trigger on a price tick | `src/price-hook.ts`, `src/keeper.ts` | `tests/price-hook.test.ts` | [docs/PRICE-HOOK.md](docs/PRICE-HOOK.md) |
-| Push lane: one socket, five Pool events, heartbeat, backpressure, blind rule | `src/push-lane.ts`, `src/triggers.ts`, `src/keeper.ts` | `tests/push-lane.test.ts`, `check:criticality` | [docs/WEBHOOKS.md](docs/WEBHOOKS.md#push-not-poll) |
-| Send latency, measured per attempt | `src/latency.ts`, `scripts/latency.ts` | `tests/latency.test.ts`, `npm run latency` | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) |
+| Keeper webhook: eleven report-only events, dedupe, flood limit, no signing | `src/webhook.ts` | `tests/webhook.test.ts` | [docs/WEBHOOKS.md](docs/WEBHOOKS.md) |
+| Price hook: optimal-range alert and automatic send path trigger on a price tick | `src/price-hook.ts` | `tests/price-hook.test.ts` | [docs/PRICE-HOOK.md](docs/PRICE-HOOK.md) |
+| Push lane: one socket, five Pool events, heartbeat, backpressure, blind rule | `src/push-lane.ts` | `tests/push-lane.test.ts` | [docs/WEBHOOKS.md](docs/WEBHOOKS.md#push-not-poll) |
+| Send latency, measured per attempt | `src/latency.ts` | `tests/latency.test.ts` | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) |
 | Prepared calldata and its invalidations | `src/prepared-routes.ts` | `tests/prepared-routes.test.ts` | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) |
-| Phone `keeper` command: installer, status, start/stop, live gate, owner steps, keystore, logs | `scripts/keeper-command.ts`, `src/phone-command.ts`, `src/hidden-input.ts`, `deploy/termux/install.sh`, `deploy/termux/keeper-cli.sh` | `tests/keeper-command.test.ts`, `check:criticality` | [docs/TERMUX.md](docs/TERMUX.md) |
-| Phone one-paste finish command: checks, 0.005 ETH (MIN_SIGNER_ETH floor) funding target, owner pays only the actual send plus gas, key and webhook write, readiness rows, live start | `deploy/termux/finish-mainnet.sh`, `scripts/finish-mainnet.ts`, `src/phone-finish.ts` | `tests/finish-mainnet.test.ts`, `check:criticality` | [docs/PHONE-COMPLETE-STEPS.md](docs/PHONE-COMPLETE-STEPS.md) |
-| Machine tags, device report and Termux-only guards | `docs/TERMINALS.md`, `scripts/device-report.mjs`, `scripts/command-line-check.mjs`, `deploy/termux/*.sh` | `tests/terminals.test.ts`, `npm run check:commands` and `npm run check:docs` inside verify | [docs/TERMINALS.md](docs/TERMINALS.md) |
-| Terminal pickup box: one queued command per device, deny list, output rows and heartbeats | `scripts/terminal-pickup.mjs`, `db/terminal_pickup_v1.sql` | `tests/terminal-pickup.test.ts`, `check:criticality` | [docs/TERMINAL-PICKUP.md](docs/TERMINAL-PICKUP.md) |
-| Tiered agent boards: one linked store, three overseer roles, Tier 2 approval with a written reason, main VP closes refusals | `data/agent-boards.json`, `src/agent-boards.mjs`, `scripts/agent-board.mjs`, `scripts/check-agent-boards.mjs` | `tests/agent-boards.test.ts`, `npm run check:agent-boards` | [docs/AGENT-BOARDS.md](docs/AGENT-BOARDS.md) |
-| Worker agent fleet: eight agents with jobs, six queues all open to every agent, written feedback to close a message, append-only log, report-only `/agent` webhook receiver, per-block all-chain heartbeat gate and multihop candidates | `config/agent-fleet.json`, `src/agent-fleet.ts`, `scripts/agent-fleet.ts`, `deploy/relay/agent-webhook.js`, `src/block-heartbeat.ts`, `scripts/arb-heartbeat.ts` | `tests/agent-fleet.test.ts`, `tests/block-heartbeat.test.ts`, `npm run check:agent-fleet` | [docs/AGENT-FLEET.md](docs/AGENT-FLEET.md), [docs/research/block-heartbeat-2026-12-27.md](docs/research/block-heartbeat-2026-12-27.md) |
-| One error path and severity ladders: `public.error_log` (fallback `public.cell_log`), Solomon fix lessons and board posts, relay `GET /errors`, four ladders from `info` to `solomon_review` ending in `shared_lessons` and `known_issues` | `db/error_log_v1.sql`, `src/error-log.mjs`, `src/ladders.mjs`, `src/solomon.mjs`, `deploy/relay/errors-route.js`, `scripts/solomon.mjs`, `scripts/check-error-ladders.mjs` | `tests/error-ladders.test.ts`, `tests/errors-route.test.ts`, `npm run check:error-ladders` | [docs/ERROR-LADDERS.md](docs/ERROR-LADDERS.md) |
-| Reliquidation focus tracker: top 25 partly-liquidated Aave V3 accounts by debt USD x distance to health 1.00 already covered, second-method health check, below-gas rows not targets | `src/reliquidation-focus.ts`, `scripts/reliquidation-focus.ts` | `tests/reliquidation-focus.test.ts`, `npm run focus:reliquidation` | [docs/aave/RELIQUIDATION-FOCUS-2026-12-22.md](docs/aave/RELIQUIDATION-FOCUS-2026-12-22.md) |
-| Crossing watch: 30-day 1-hour fall rate (0.005 threshold) for the m286 focus 25, short list, NEAR LINE (health below 1.02, two agreeing reads only) stdout alert | `src/crossing-watch.ts`, `scripts/crossing-watch.ts` | `tests/crossing-watch.test.ts`, `npm run crossing:watch` | [docs/aave/CROSSING-RATE-2026-12-22.md](docs/aave/CROSSING-RATE-2026-12-22.md) |
+| Phone `keeper` command: installer, status, start/stop, live gate, owner steps, keystore, logs | `scripts/keeper-command.ts` | `tests/keeper-command.test.ts` | [docs/TERMUX.md](docs/TERMUX.md) |
+| Phone one-paste finish command: checks, 0.005 ETH (MIN_SIGNER_ETH floor) funding target, owner pays only the actual send plus gas, key and webhook write, readiness rows, live start | `deploy/termux/finish-mainnet.sh` | `tests/finish-mainnet.test.ts` | [docs/PHONE-COMPLETE-STEPS.md](docs/PHONE-COMPLETE-STEPS.md) |
+| Machine tags, device report and Termux-only guards | `docs/TERMINALS.md` | `tests/terminals.test.ts` | [docs/TERMINALS.md](docs/TERMINALS.md) |
+| Terminal pickup box: one queued command per device, deny list, output rows and heartbeats | `scripts/terminal-pickup.mjs` | `tests/terminal-pickup.test.ts` | [docs/TERMINAL-PICKUP.md](docs/TERMINAL-PICKUP.md) |
+| Tiered agent boards: one linked store, three overseer roles, Tier 2 approval with a written reason, main VP closes refusals | `data/agent-boards.json` | `tests/agent-boards.test.ts` | [docs/AGENT-BOARDS.md](docs/AGENT-BOARDS.md) |
+| Worker agent fleet: eight agents with jobs, six queues all open to every agent, written feedback to close a message, append-only log, report-only `/agent` webhook receiver, per-block all-chain heartbeat gate and multihop candidates | `config/agent-fleet.json` | `tests/agent-fleet.test.ts` | [docs/AGENT-FLEET.md](docs/AGENT-FLEET.md) |
+| One error path and severity ladders: `public.error_log` (fallback `public.cell_log`), Solomon fix lessons and board posts, relay `GET /errors`, four ladders from `info` to `solomon_review` ending in `shared_lessons` and `known_issues` | `db/error_log_v1.sql` | `tests/error-ladders.test.ts` | [docs/ERROR-LADDERS.md](docs/ERROR-LADDERS.md) |
+| Reliquidation focus tracker: top 25 partly-liquidated Aave V3 accounts by debt USD x distance to health 1.00 already covered, second-method health check, below-gas rows not targets | `src/reliquidation-focus.ts` | `tests/reliquidation-focus.test.ts` | [docs/aave/RELIQUIDATION-FOCUS-2026-12-22.md](docs/aave/RELIQUIDATION-FOCUS-2026-12-22.md) |
+| Crossing watch: 30-day 1-hour fall rate (0.005 threshold) for the m286 focus 25, short list, NEAR LINE (health below 1.02, two agreeing reads only) stdout alert | `src/crossing-watch.ts` | `tests/crossing-watch.test.ts` | [docs/aave/CROSSING-RATE-2026-12-22.md](docs/aave/CROSSING-RATE-2026-12-22.md) |
 
-| Universal contract and per-chain settings: one `FlashLiquidator` for chain 1, Base and Arbitrum with per-chain configs and a prepare-only deploy plan | `contracts/FlashLiquidator.sol`, `contracts/UniversalExecutor.sol`, `config/chains/ethereum.json`, `config/chains/base.json`, `config/chains/arbitrum.json`, `scripts/deploy-universal.ts` | `npm run check:contracts`, `npm run check:chains`, `tests/deploy-universal.test.ts` | [docs/UNIVERSAL-CONTRACT.md](docs/UNIVERSAL-CONTRACT.md) |
-| Universal contract completeness: atomic batch (max 16), 90% retry (4 tries), owner treasury, WETH-only Coinbase bribe (max 2,000 bps), safe receive, artifact guard | `contracts/FlashLiquidator.sol`, `contracts/test/UniversalLiquidation.t.sol`, `scripts/deploy-universal.ts`, `src/abi.ts` | `npm run test:contract`, `tests/deploy-universal.test.ts`, `tests/contract-connections.test.ts` | [docs/audit/m352-contract-completeness-2026-12-24.md](docs/audit/m352-contract-completeness-2026-12-24.md) |
-| Arbitrum completeness and Base deploy guard | `config/chains/arbitrum.json`, `scripts/deploy.ts`, `scripts/deploy-stage.ts`, `deploy/termux/deploy-base.sh` | `npm run check:chains`, `tests/chains.test.ts`, `tests/arbitrum-completeness.test.ts` | [docs/plan/deploy-base-arbitrum-solana-2026-12-23.md](docs/plan/deploy-base-arbitrum-solana-2026-12-23.md) |
-| Solana read-only scan and prepare-only liquidation interfaces | `src/solana.ts`, `src/solana-liquidation.ts`, `config/solana/liquidation.json`, `solana/program/src/lib.rs`, `solana/program/Cargo.toml`, `scripts/solana-scan.ts` | `tests/solana.test.ts`, `tests/solana-liquidation.test.ts`, `npm run check:chains` | [docs/solana/BUILD.md](docs/solana/BUILD.md) |
-| Root rule mapping and rule tests | `scripts/check-agent-rules.mjs`, `scripts/check-rule-tests.mjs`, `docs/skills/rule-tests.json` | `tests/check-agent-rules.test.ts`, `tests/check-rule-tests.test.ts`, `npm run check:agent-rules`, `npm run check:rule-tests` | [docs/STRICT-STANDARD.md](docs/STRICT-STANDARD.md) |
-| Root standards byte copies | `docs/standards/POLICIES.md`, `docs/standards/DEFINITIONS.md` | `tests/standards-hash.test.ts` | [docs/standards/POLICIES.md](docs/standards/POLICIES.md) |
-| Shared agent handoff: hooks, claim, one note per commit, wrapup, Claude final pass | `.agents/handoff.mjs`, `.agents/AGENTS-BLOCK.md`, `.claude/settings.json`, `.githooks/pre-commit`, `.githooks/pre-push`, `.githooks/commit-msg` | `.agents/test/handoff.test.mjs`, `node .agents/handoff.mjs wrapup --agent freebuff` | [handoff/README.md](handoff/README.md) |
-| Freebuff CLI project config and Cloud Brain MCP | `.agents/config.json`, `.agents/mcp.json`, `AGENTS.md` | `tests/freebuff-cli.test.ts` | [docs/FREEBUFF-CLI.md](docs/FREEBUFF-CLI.md) |
-| Cloud Brain Worker: MCP, draft model, routes and deploy guards | `cloud-brain/src/mcp.ts`, `cloud-brain/src/providers.ts`, `cloud-brain/src/gemini.ts`, `cloud-brain/src/deploy-check.ts`, `cloud-brain/scripts/deploy-check.ts` | `npm run brain:verify`, `npm run check:api-routes` | [cloud-brain/README.md](cloud-brain/README.md) |
-| Free model fallback router: OpenRouter, Groq, Gemini, Cloudflare Workers AI, keyless Pollinations last | `src/model-fallback.ts`, `scripts/model-providers.ts`, `scripts/model-fallback-check.ts`, `cloud-brain/src/gemini.ts` | `npm run check:model-fallback`, `tests/model-fallback.test.ts`, `npm run model:status` | [docs/audit/m327-model-fallback-2026-12-24.md](docs/audit/m327-model-fallback-2026-12-24.md) |
-| One API route layer: 13 APIs, 3 working keys and 10 dead names, price and model wiring | `src/api-routes.ts`, `scripts/api-routes.ts`, `scripts/api-routes-check.ts`, `src/price-usd.ts`, `cloud-brain/src/providers.ts` | `npm run check:api-routes`, `tests/api-routes.test.ts`, `npm run api:routes` | [docs/audit/m334-api-routes-2026-12-24.md](docs/audit/m334-api-routes-2026-12-24.md) |
-| Keyless money capabilities: scoring, oracle flags, routing and alerts | `src/liquidation-score.ts`, `src/mainnet-oracle.mjs`, `src/money-router.ts`, `src/money-alerts.ts`, `src/money-capabilities.ts`, `scripts/money-capabilities.ts` | `tests/liquidation-score.test.ts`, `tests/money-router.test.ts`, `tests/money-alerts.test.ts`, `tests/money-capabilities.test.ts`, `npm run money:capabilities` | [docs/audit/m335-integrated-money-capabilities-2026-12-24.md](docs/audit/m335-integrated-money-capabilities-2026-12-24.md) |
-| Money plan blocker register | `docs/plan/money-plan-2026-12-23.md`, `scripts/money-plan-check.mjs` | `tests/money-plan.test.ts`, `npm run check:money-plan` | [docs/plan/money-plan-2026-12-23.md](docs/plan/money-plan-2026-12-23.md) |
-| Documentation canon and citation checks | `docs/canon/00-index.md`, `scripts/canon-check.mjs`, `scripts/cited-check.mjs` | `tests/canon.test.ts`, `npm run check:canon`, `npm run check:cited` | [docs/canon/00-index.md](docs/canon/00-index.md) |
-| Flash-lender repayment canon and zero-warning Foundry build | `docs/canon/flash-lenders-2026-12-23.md`, `foundry.toml`, `tests/flash-lender-repayment-rules.test.ts` | `tests/flash-lender-repayment-rules.test.ts`, `npm run check:docs`, `forge build --sizes` | [docs/canon/flash-lenders-2026-12-23.md](docs/canon/flash-lenders-2026-12-23.md) |
-| Process-order gate | `scripts/process-order-check.mjs` | `tests/process-order.test.ts`, `npm run check:process-order` | [docs/audit/process-order-2026-12-23.md](docs/audit/process-order-2026-12-23.md) |
-| Close-approach health ladder for the watched mainnet accounts | `src/close-approach.ts`, `src/health-exact.ts`, `src/webhook.ts` | `tests/close-approach.test.ts`, `npm run check:webhook-routing` | [docs/CLOSE-APPROACH.md](docs/CLOSE-APPROACH.md) |
-| Resumable full-history Aave Borrow scan and persisted borrower list | `src/aave-history-scan.ts`, `scripts/aave-history-scan.ts`, `data/discovery/aave-history-borrowers-2026-12-23.txt.gz` | `tests/aave-history-scan.test.ts`, `npm run history:scan`, `npm run check:stats` | [docs/audit/aave-history-scan-2026-12-23.md](docs/audit/aave-history-scan-2026-12-23.md) |
-| Active-listening gate | `src/active-listening.ts`, `scripts/active-listening-check.mjs` | `tests/active-listening.test.ts`, `npm run check:active-listening` | [docs/audit/m326-findings.md](docs/audit/m326-findings.md) |
-| Stats gate: real and declared counts plus address provenance | `scripts/check-stats.mjs`, `data/stats.json`, `data/address-provenance.json` | `tests/check-stats.test.ts`, `npm run check:stats` | [docs/STRICT-STANDARD.md](docs/STRICT-STANDARD.md) |
-| Script failure and swallowed-error gates | `scripts/check-swallowed-errors.mjs` | `tests/script-failure-gate.test.ts`, `npm run check:swallowed-errors` | [docs/STRICT.md](docs/STRICT.md) |
-| Contract connections and proof register | `data/contract-connections-2026-12-23.json`, `scripts/contract-connections-read.mjs`, `scripts/proof-register-check.mjs` | `npm run audit:connections`, `npm run check:proof-register`, `tests/contract-connections.test.ts` | [docs/audit/CONTRACT-CONNECTIONS-2026-12-23.md](docs/audit/CONTRACT-CONNECTIONS-2026-12-23.md) |
+| Universal contract and per-chain settings: one `FlashLiquidator` for chain 1, Base and Arbitrum with per-chain configs and a prepare-only deploy plan | `contracts/FlashLiquidator.sol` | `npm run check:contracts` | [docs/UNIVERSAL-CONTRACT.md](docs/UNIVERSAL-CONTRACT.md) |
+| Universal contract completeness: atomic batch (max 16), 90% retry (4 tries), per-leg minOut floor, immutable owner payout, WETH-only Coinbase bribe (max 2,000 bps), safe receive, artifact guard | `contracts/FlashLiquidator.sol` | `npm run test:contract` | [docs/audit/m352-contract-completeness-2026-12-24.md](docs/audit/m352-contract-completeness-2026-12-24.md) |
+| Arbitrum completeness and Base deploy guard | `config/chains/arbitrum.json` | `npm run check:chains` | [docs/plan/deploy-base-arbitrum-solana-2026-12-23.md](docs/plan/deploy-base-arbitrum-solana-2026-12-23.md) |
+| Solana read-only scan and prepare-only liquidation interfaces | `src/solana.ts` | `tests/solana.test.ts` | [docs/solana/BUILD.md](docs/solana/BUILD.md) |
+| Root rule mapping and rule tests | `scripts/check-agent-rules.mjs` | `tests/check-agent-rules.test.ts` | [docs/STRICT-STANDARD.md](docs/STRICT-STANDARD.md) |
+| Root standards byte copies | `docs/standards/POLICIES.md` | `tests/standards-hash.test.ts` | [docs/standards/POLICIES.md](docs/standards/POLICIES.md) |
+| Shared agent handoff: hooks, claim, one note per commit, wrapup, Claude final pass | `.agents/handoff.mjs` | `.agents/test/handoff.test.mjs` | [handoff/README.md](handoff/README.md) |
+| Freebuff CLI project config and Cloud Brain MCP | `.agents/config.json` | `tests/freebuff-cli.test.ts` | [docs/FREEBUFF-CLI.md](docs/FREEBUFF-CLI.md) |
+| Cloud Brain Worker: MCP, draft model, routes and deploy guards | `cloud-brain/src/mcp.ts` | `npm run brain:verify` | [cloud-brain/README.md](cloud-brain/README.md) |
+| Free model fallback router: OpenRouter, Groq, Gemini, Cloudflare Workers AI, keyless Pollinations last | `src/model-fallback.ts` | `npm run check:model-fallback` | [docs/audit/m327-model-fallback-2026-12-24.md](docs/audit/m327-model-fallback-2026-12-24.md) |
+| One API route layer: 13 APIs, 3 working keys and 10 dead names, price and model wiring | `src/api-routes.ts` | `npm run check:api-routes` | [docs/audit/m334-api-routes-2026-12-24.md](docs/audit/m334-api-routes-2026-12-24.md) |
+| Keyless money capabilities: scoring, oracle flags, routing and alerts | `src/liquidation-score.ts` | `tests/liquidation-score.test.ts` | [docs/audit/m335-integrated-money-capabilities-2026-12-24.md](docs/audit/m335-integrated-money-capabilities-2026-12-24.md) |
+| Money plan blocker register | `docs/plan/money-plan-2026-12-23.md` | `tests/money-plan.test.ts` | [docs/plan/money-plan-2026-12-23.md](docs/plan/money-plan-2026-12-23.md) |
+| Documentation canon and citation checks | `docs/canon/00-index.md` | `tests/canon.test.ts` | [docs/canon/00-index.md](docs/canon/00-index.md) |
+| Flash-lender repayment canon and zero-warning Foundry build | `docs/canon/flash-lenders-2026-12-23.md` | `tests/flash-lender-repayment-rules.test.ts` | [docs/canon/flash-lenders-2026-12-23.md](docs/canon/flash-lenders-2026-12-23.md) |
+| Process-order gate | `scripts/process-order-check.mjs` | `tests/process-order.test.ts` | [docs/audit/process-order-2026-12-23.md](docs/audit/process-order-2026-12-23.md) |
+| Close-approach health ladder for the watched mainnet accounts | `src/close-approach.ts` | `tests/close-approach.test.ts` | [docs/CLOSE-APPROACH.md](docs/CLOSE-APPROACH.md) |
+| Resumable full-history Aave Borrow scan and persisted borrower list | `src/aave-history-scan.ts` | `tests/aave-history-scan.test.ts` | [docs/audit/aave-history-scan-2026-12-23.md](docs/audit/aave-history-scan-2026-12-23.md) |
+| Active-listening gate | `src/active-listening.ts` | `tests/active-listening.test.ts` | [docs/audit/m326-findings.md](docs/audit/m326-findings.md) |
+| Stats gate: real and declared counts plus address provenance | `scripts/check-stats.mjs` | `tests/check-stats.test.ts` | [docs/STRICT-STANDARD.md](docs/STRICT-STANDARD.md) |
+| Script failure and swallowed-error gates | `scripts/check-swallowed-errors.mjs` | `tests/script-failure-gate.test.ts` | [docs/STRICT.md](docs/STRICT.md) |
+| Contract connections and proof register | `data/contract-connections-2026-12-23.json` | `npm run audit:connections` | [docs/audit/CONTRACT-CONNECTIONS-2026-12-23.md](docs/audit/CONTRACT-CONNECTIONS-2026-12-23.md) |
 | Strict standard end to end: env canon, known errors, profit tracking and `verify:strict` | `data/env-canon.json`, `src/env-canon.ts`, `src/profit-track.ts`, `scripts/env-canon-check.ts`, `scripts/known-errors-check.ts`, `scripts/profit-track-check.ts`, `scripts/strict-standard-check.ts` | `npm run check:env-canon`, `npm run check:known-errors`, `npm run check:profit-track`, `npm run check:strict-standard`, `npm run verify:strict` | [docs/STRICT-STANDARD.md](docs/STRICT-STANDARD.md) |
-| Vocabulary canon | `src/vocabulary-canon.ts`, `scripts/vocabulary-canon-check.ts`, `docs/canon/vocabulary-2026-12-23.md` | `tests/vocabulary-canon.test.ts`, `npm run check:vocabulary` | [docs/canon/vocabulary-2026-12-23.md](docs/canon/vocabulary-2026-12-23.md) |
-| Definition workflow, schema and GitHub workflow registry | `docs/definitions-registry.json`, `scripts/definitions-check.mjs`, `docs/WORKFLOWS.md`, `docs/SCHEMAS.md`, `docs/PRODUCTS.md` | `tests/definitions-check.test.ts`, `npm run check:definitions` | [docs/WORKFLOWS.md](docs/WORKFLOWS.md) |
-| Mainnet weETH 0.05% allowlist owner-tx record | `src/mainnet-allowlist.ts`, `scripts/allow-paths.ts` | `tests/allow-paths.test.ts`, `npm run check:chains` | [docs/audit/m341-chenzo-yes-2026-12-24.md](docs/audit/m341-chenzo-yes-2026-12-24.md) |
-| Banking dashboard and read-only overview API | `src/overview.ts`, `src/dashboard.ts`, `scripts/serve.ts` | `tests/dashboard.test.ts`, `npm run check:docs` | [docs/SERVER.md](docs/SERVER.md) |
-| Mainnet Flashbots Protect write path, Arbitrum PGA fee rule and shared pre-send check | `src/write-path.ts`, `src/arb-priority.ts`, `src/bundle-preflight.ts`, `src/chain.ts` | `tests/write-path.test.ts`, `tests/arb-priority.test.ts`, `tests/bundle.test.ts` | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) |
-| Host and API latency sweep | `scripts/host-latency.mjs`, `data/host-latency-2026-12-23.json` | `tests/latency-rank.test.ts`, `npm run latency:hosts` | [docs/research/latency-2026-12-23.md](docs/research/latency-2026-12-23.md) |
-| Venue and flash-lender matrix | `scripts/venue-lender-matrix.ts` | `tests/venue-lender-matrix.test.ts`, `npm run discover:venues` | [docs/research/venue-lender-matrix-2026-12-23.md](docs/research/venue-lender-matrix-2026-12-23.md) |
-| Arbitrage definition and optimal-size argmax | `src/arbitrage.ts`, `src/arb-size.ts`, `scripts/arbitrage-scan.ts` | `tests/arbitrage.test.ts`, `tests/arb-size.test.ts`, `tests/arbitrage-definition.test.ts` | [docs/definitions/arbitrage.md](docs/definitions/arbitrage.md) |
-| Fatal handler, real-client test seam and reviewed degradations | `src/fatal.ts`, `tests/helpers/chain-double.ts`, `strictness.json`, `scripts/strict-check.mjs` | `tests/fatal.test.ts`, `tests/strict-check.test.ts`, `npm run check:strict` | [docs/STRICT.md](docs/STRICT.md) |
-| Root AI resource config, env status command and complete tool list | `config/ai-resources.json`, `scripts/ai-status.ts`, `AGENTS.md`, `.agents/config.json` | `tests/agents-md-numbers.test.ts`, `npm run ai:status`, `npm run check:model-fallback`, `npm run check:api-routes`, `npm run check:env-canon` | [AGENTS.md](AGENTS.md), [docs/FREEBUFF-CLI.md](docs/FREEBUFF-CLI.md) |
+| Vocabulary canon | `src/vocabulary-canon.ts` | `tests/vocabulary-canon.test.ts` | [docs/canon/vocabulary-2026-12-23.md](docs/canon/vocabulary-2026-12-23.md) |
+| Definition workflow, schema and GitHub workflow registry | `docs/definitions-registry.json` | `tests/definitions-check.test.ts` | [docs/WORKFLOWS.md](docs/WORKFLOWS.md) |
+| Mainnet weETH 0.05% allowlist owner-tx record | `src/mainnet-allowlist.ts` | `tests/allow-paths.test.ts` | [docs/audit/m341-chenzo-yes-2026-12-24.md](docs/audit/m341-chenzo-yes-2026-12-24.md) |
+| Banking dashboard and read-only overview API | `src/overview.ts` | `tests/dashboard.test.ts` | [docs/SERVER.md](docs/SERVER.md) |
+| Mainnet Flashbots Protect write path, Arbitrum PGA fee rule and shared pre-send check | `src/write-path.ts` | `tests/write-path.test.ts` | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) |
+| Host and API latency sweep | `scripts/host-latency.mjs` | `tests/latency-rank.test.ts` | [docs/research/latency-2026-12-23.md](docs/research/latency-2026-12-23.md) |
+| Venue and flash-lender matrix | `scripts/venue-lender-matrix.ts` | `tests/venue-lender-matrix.test.ts` | [docs/research/venue-lender-matrix-2026-12-23.md](docs/research/venue-lender-matrix-2026-12-23.md) |
+| Arbitrage definition and optimal-size argmax | `src/arbitrage.ts` | `tests/arbitrage.test.ts` | [docs/definitions/arbitrage.md](docs/definitions/arbitrage.md) |
+| Fatal handler, real-client test seam and reviewed degradations | `src/fatal.ts` | `tests/fatal.test.ts` | [docs/STRICT.md](docs/STRICT.md) |
+| Root AI resource config, env status command and complete tool list | `config/ai-resources.json` | `tests/agents-md-numbers.test.ts` | [AGENTS.md](AGENTS.md) |
 
 ## AI feature and resource register
 
-This section records every Freebuff agent feature and resource used in this repository and where each one is wired. A resource listed here does not give permission to send, post, deploy or spend: CHENZO's word is required for those acts (X4). No key value, token or account handle is stored in this file.
+Every Freebuff agent feature and resource used here, and where each one is wired. A listed resource does not give permission to send, post, deploy or spend: CHENZO's word is required (X4). No key value, token or account handle is stored in this file.
 
-The machine-readable root configuration is `config/ai-resources.json`. It names every agent tool, account skill, connected app and external resource, and the setup steps for missing keys; the model provider and API route registries stay in `src/model-fallback.ts` and `src/api-routes.ts`, and the config points at each by source file without repeating its ids or env names. `npm run check:model-fallback`, `npm run check:api-routes` and `npm run check:env-canon` prove the wiring; `npm run model:status` and `npm run api:routes` print live status and never print a key value. `npm run ai:status` reads the config, prints each env name it names as SET or MISSING, and never prints a value; `npm run ai:status -- --json` prints the same report as JSON. Save a key only in Freebuff Settings > Project settings > Secrets or `~/.config/aave-keeper/secrets.env`; see `docs/KEYS.md`. A missing key shows OFF, never READY.
+Root config: `config/ai-resources.json` (tools, skills, apps, external resources, setup steps; providers and routes stay in `src/model-fallback.ts` and `src/api-routes.ts`). Gates: `npm run check:model-fallback`, `npm run check:api-routes`, `npm run check:env-canon`; status: `npm run ai:status` (SET or MISSING, never a value; `-- --json` for JSON). Save keys only in Freebuff Settings > Project settings > Secrets or `~/.config/aave-keeper/secrets.env`; see `docs/KEYS.md`. A missing key shows OFF, never READY.
 
 ### Agent session features
 
@@ -551,88 +551,18 @@ enforces every rule in this section, together with the listener gate above.
 
 ## Fire guardrails (m374)
 
-Chenzo's order, 2026-12-26 20:19 PST: "once it's burning we want to protect it
-and keep it burning we need policies and parameters and rules to enforce this
-end to end". These ten rules live in one place here and in
-[docs/FIRE-GUARDRAILS.md](docs/FIRE-GUARDRAILS.md). Every value has a source and
-California read time; a missing number or failed read refuses. `npm run
-check:active-listening` enforces this section and the code tokens.
+Chenzo's order, 2026-12-26 20:19 PST: ten rules. Details and proofs: [docs/FIRE-GUARDRAILS.md](docs/FIRE-GUARDRAILS.md). `npm run check:active-listening` enforces the code tokens in `src/fire-guardrails.ts`.
 
-1. **Wallet floor.** Value: one live gas attempt, `walletBalanceUsd >=
-gasPerAttemptUsd`; live gas read, no fixed dollar floor (read 2026-12-26 22:10
-PST). Code: `src/runner-health.ts` `evaluateRunnerHealth`, `walletFloorRefusal`
-in `src/fire-guardrails.ts`, dead branch in `src/continuous-runner.ts`. Trip:
-state `dead`, no quote/dry run/submit, report to Chenzo once and stop. Test:
-`tests/runner-health.test.ts` and `rule 1 ...` in `tests/fire-guardrails.test.ts`.
-2. **Per-attempt and daily gas caps with operator ceiling.** Value: per attempt
-`min(maxGasUsd 300 USD, operator ceiling 150 USD, operator balance)`; daily
-`min(maxDailyGasUsd 1000 USD, operator ceiling 150 USD, operator balance)`.
-Source: `policy.json` `maxGasUsd` and `maxDailyGasUsd` (read 2026-12-21 PT);
-Chenzo order for the 150 USD operator hard ceiling (2026-12-26 20:19 PST),
-`OPERATOR_HARD_CEILING_USD = 150`. Code: `evaluateGasCaps` in `src/fire-guardrails.ts` and the runner before dry
-run/submit. Trip: refuse `gas_cap` or `daily_gas_cap`, no send, back off and
-halve size. Test: `rule 2 ...` and the continuous-runner refusal test.
-3. **Loss streak breaker and pair blacklist.** Value: `N=3` consecutive reverts
-on one route (`LOSS_STREAK_LIMIT = 3`, `policy.maxConsecutiveFailures` 3, read
-2026-12-21 PT); route goes
-cold for its existing rule backoff of 1 to 60 minutes and at least 1 minute
-(`src/revert-taxonomy.ts`, read 2026-12-26 22:10 PST); a second cold trip
-blacklists the pair until Chenzo clears it. Code: `applyLossStreak`,
-`clearLossStreak`, runner refusal path and `findEligible`. Trip: route cold,
-then pair blacklist; no quote or send for that pair. Test: `rule 3 ...` and
-the continuous-runner streak test.
-4. **Size discipline.** Value: `size <= min(poolDepthUsd * depthShareBps
-5000/10000, lenderLimitUsd) * sizeMultiplier`; halve to `0.5` while hurting;
-restore `2x` capped at `1` only after a measured winning receipt. Source:
-`src/config.ts` `depthShareBps` 5000 (measured-depth comment, 2026-12-10) and
-`src/revert-taxonomy.ts` `sizeFactor` 0.5. Code: `evaluateSize` and
-`restoreSizeAfterWin` in `src/fire-guardrails.ts`. Trip: refuse `size_limit`, no
-send; missing depth or lender limit refuses. Test: `rule 4 ...`.
-5. **Price freshness.** Value: two reads from different blocks, each read age
-`<= 4000 ms` (`PRICE_FRESH_MAX_AGE_MS = 4000`, `TIMING.maxObservationLagMs`,
-Base 200 ms block, `src/timing.ts`, read 2026-12-26 22:10 PST); net gap `<= 100 bps` (`policy.maxSlippageBps` 100,
-read 2026-12-21 PT); both nets clear every fee and the profit bar; stale or
-missing read time holds the pair for 5 minutes. Code:
-`evaluatePriceFreshness` and the runner quote path. Trip: refuse `stale_feed`
-or `quote_inconsistent`, pair on hold, no send. Test: `rule 5 ...`.
-6. **Allowlist and owner-only profit.** Value: `routeAllowed`, `lenderAllowed`,
-`lenderDocsIngested` and `forkDryRunPassed` all true, and `profitRecipient` equals
-the owner wallet; a new route stays blocked until lender docs are ingested and a
-fork dry run passes. Source: `contracts/FlashLiquidator.sol`,
-`src/allow-paths.ts`, `docs/ALLOW-PATHS-MAINNET.md`, `scripts/fork-mainnet.ts`
-(read 2026-12-26 22:10 PST). Code: `evaluateAllowlist` and receipt owner check.
-Trip: refuse `allowlist_refused`, no send, unknown flag refuses. Test:
-`rule 6 ...`.
-7. **Money moves stay Chenzo's.** Value: no owner command, contract change or
-spend without `--confirm`, `chenzoConfirmed=true`, `allowSubmit=true` and
-`DRY_RUN=false`; `--dry-run` always refuses. Source: Chenzo order 2026-12-26
-20:19 PST and existing `ownerCallDryRun` in `src/allow-paths.ts`. Code:
-`evaluateMoneyMove`, runner Chenzo gate, `scripts/continuous-runner.ts`
-`--confirm --chenzo-yes`. Trip: refuse `chenzo_gate`, no sign/send/change. Test:
-`rule 7 ...`.
-8. **Kill switch and host faults.** Value: STOP file, host failure, rate limit,
-heartbeat older than `30000 ms` (`KILL_HEARTBEAT_MAX_AGE_MS = 30_000`) or missing
-heartbeat trips the switch. Source:
-`src/policy.ts` `killSwitchEngaged` and `ACTIVE_LISTENING_MAX_AGE_MS` 30000 in
-`src/active-listening.ts` (read 2026-12-26 22:10 PST). Code:
-`evaluateKillSwitch`, runner every cycle and every loop pass, CLI STOP and
-heartbeat wiring. Trip: code `kill_switch`, stop firing at once, leave positions
-untouched, no send. Test: `rule 8 ...`.
-9. **Alive, hurting and dead.** Value: alive when window net is positive and
-loss share under 20%; hurting when net is not positive or loss share at or above
-20% while gas can be paid; dead when wallet `<= 0` or below gas for one attempt.
-Source: `src/runner-health.ts` `DEFAULT_HURTING_LOSS_SHARE` 0.2 (read 2026-12-26
-22:10 PST). Code: `evaluateRunnerHealth`, `refreshHealth`, `reportDeadIfNeeded`.
-Trip: dead stops and reports once; hurting halves size; alive restores size
-after a measured win. Test: `rule 9 ...` and `tests/continuous-runner.test.ts`.
-10. **No silent failure.** Value: every fault is logged `FAILED` and every
-failed attempt writes code, reason, rule, item, pair and time to a failure
-record; zero silent catches or dropped promises. Source:
-`scripts/strict-check.mjs` and `state/runner/failures.jsonl` writer in
-`scripts/continuous-runner.ts` (read 2026-12-26 22:10 PST). Code:
-`failureRecordFor`, `ruleForOutcome`, runner refusal and failed-submit paths.
-Trip: `FAILED` line and JSONL record; no refusal hidden as zero or success.
-Test: `rule 10 ...` and `tests/strict-check.test.ts`.
+1. **Wallet floor.** `walletBalanceUsd >= gasPerAttemptUsd` (live gas, no fixed dollar floor). Trip: dead, no send, report once. Test: `rule 1 ...`.
+2. **Per-attempt and daily gas caps.** `min(maxGasUsd 300 USD, OPERATOR_HARD_CEILING_USD = 150, operator balance)` per attempt and `min(maxDailyGasUsd 1000 USD, 150 USD, balance)` daily. Trip: refuse `gas_cap`/`daily_gas_cap`, back off, halve. Test: `rule 2 ...`.
+3. **Loss streak breaker and pair blacklist.** `LOSS_STREAK_LIMIT = 3`; route cold 1 to 60 minutes and at least 1 minute (`src/revert-taxonomy.ts`); second trip blacklists the pair until Chenzo clears it. Test: `rule 3 ...`.
+4. **Size discipline.** `size <= min(poolDepthUsd * depthShareBps 5000/10000, lenderLimitUsd) * sizeMultiplier`; halve to `0.5` while hurting; restore `1` only after a measured win. Trip: refuse `size_limit`. Test: `rule 4 ...`.
+5. **Price freshness.** Two reads from different blocks, age `<= PRICE_FRESH_MAX_AGE_MS = 4000` (`TIMING.maxObservationLagMs`, Base 200 ms block, `src/timing.ts`), net gap `<= policy.maxSlippageBps` 100, both nets clear fees and profit; stale holds 5 minutes. Trip: refuse `stale_feed`/`quote_inconsistent`. Test: `rule 5 ...`.
+6. **Allowlist and owner-only profit.** `routeAllowed`, `lenderAllowed`, `lenderDocsIngested` and `forkDryRunPassed` all true, and `profitRecipient` equals the owner wallet (`src/allow-paths.ts`, `scripts/fork-mainnet.ts`). Trip: refuse `allowlist_refused`. Test: `rule 6 ...`.
+7. **Money moves stay Chenzo's.** No owner command, contract change or spend without `--confirm`, `chenzoConfirmed=true`, `allowSubmit=true` and `DRY_RUN=false`; `--dry-run` always refuses (`evaluateMoneyMove`). Trip: refuse `chenzo_gate`. Test: `rule 7 ...`.
+8. **Kill switch and host faults.** STOP file, host failure, rate limit, or heartbeat older than `KILL_HEARTBEAT_MAX_AGE_MS = 30_000`/missing trips the switch (`src/policy.ts`, `src/active-listening.ts`). Trip: code `kill_switch`, stop firing, leave positions untouched, no send. Test: `rule 8 ...`.
+9. **Alive, hurting and dead.** Alive: net positive and loss share under 20%; hurting: net not positive or loss share at or above 20% while gas can be paid; dead: wallet `<= 0` or below gas for one attempt (`DEFAULT_HURTING_LOSS_SHARE` 0.2). Test: `rule 9 ...` and `tests/continuous-runner.test.ts`.
+10. **No silent failure.** Every fault logs `FAILED`; every failed attempt writes code, reason, rule, item, pair and time to `state/runner/failures.jsonl`; zero silent catches or dropped promises (`scripts/strict-check.mjs`). Test: `rule 10 ...` and `tests/strict-check.test.ts`.
 
 ### Backlog and link rules (m375)
 

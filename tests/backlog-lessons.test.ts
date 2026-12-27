@@ -86,9 +86,12 @@ describe('backlog and link contract rules', () => {
     const flash = readFileSync(join(ROOT, 'contracts/FlashLiquidator.sol'), 'utf8');
     assert.match(bodyOf(flash, 'setOperator'), /if \(operator_ == owner\) revert BadRoles\(\);/);
     const settle = flash.slice(flash.indexOf('function _settleLiquidationPlan'), flash.indexOf('function _settleLiquidationPlan') + 6000);
-    assert.match(settle, /\(bool paid,\) = payable\(block\.coinbase\)\.call\{value: bribe\}\(""\);/);
-    assert.match(settle, /if \(!paid\) revert BribeFailed\(\);/);
+    assert.match(settle, /_setPendingBribe\(bribe\);/);
     assert.ok(!settle.includes('.transfer(bribe)'));
+    const pay = bodyOf(flash, '_payPendingBribe');
+    assert.match(pay, /\(bool paid,\) = payable\(block\.coinbase\)\.call\{value: bribe\}\(""\);/);
+    assert.match(pay, /if \(!paid\) revert BribeFailed\(\);/);
+    assert.ok(!pay.includes('.transfer(bribe)'));
     const uni = readFileSync(join(ROOT, 'contracts/UniversalExecutor.sol'), 'utf8');
     assert.match(bodyOf(uni, 'setOperator'), /if \(operator_ == owner\) revert BadRoles\(\);/);
     const exec = bodyOf(uni, 'executePlan');
@@ -107,9 +110,9 @@ describe('backlog and link contract rules', () => {
     assert.match(flash, /function _setPendingFlash\(bytes32 value\) internal/);
     assert.match(bodyOf(flash, '_setPendingFlash'), /tstore\(3, value\)/);
     assert.match(bodyOf(flash, '_pendingFlashHash'), /tload\(3\)/);
-    assert.match(flash, /profit recipient: the\n \*         treasury when one is set, otherwise the immutable cold owner/);
+    assert.match(flash, /pays profit only\n \*      to the immutable cold owner/);
     const ownerDoc = flash.slice(flash.indexOf('@notice Cold key'), flash.indexOf('address public immutable owner'));
-    assert.match(ownerDoc, /receives profit when no treasury is set/);
+    assert.match(ownerDoc, /receives all profit/);
   });
 
   it('does not depend on the removed PriceOracleSentinel (Aave V3.7)', () => {

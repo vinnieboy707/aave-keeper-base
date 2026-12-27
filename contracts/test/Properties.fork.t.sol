@@ -197,8 +197,8 @@ contract PropertiesForkTest {
         _allowPool(first);
         _allowPool(second);
         legs = new UniversalLiquidatorBase.Leg[](2);
-        legs[0] = UniversalLiquidatorBase.Leg({ kind: 1, tokenIn: WETH, tokenOut: USDC, pool: first, fee: firstTier, tickSpacing: 0, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 0 });
-        legs[1] = UniversalLiquidatorBase.Leg({ kind: 1, tokenIn: USDC, tokenOut: WETH, pool: second, fee: secondTier, tickSpacing: 0, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 0 });
+        legs[0] = UniversalLiquidatorBase.Leg({ kind: 1, tokenIn: WETH, tokenOut: USDC, pool: first, fee: firstTier, tickSpacing: 0, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 0, minOut: 0 });
+        legs[1] = UniversalLiquidatorBase.Leg({ kind: 1, tokenIn: USDC, tokenOut: WETH, pool: second, fee: secondTier, tickSpacing: 0, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 0, minOut: 0 });
     }
 
     /// The owner is a contract, so an admin call goes through the forwarder.
