@@ -5633,6 +5633,28 @@
         "at": "2026-12-27T08:13:17Z",
         "expires": "2026-12-27T12:13:17Z"
       }
+    },
+    {
+      "id": "measure-arbitrage-and-build-a-confirmed-small-fl",
+      "title": "measure arbitrage and build a confirmed small flash-loan spray runner",
+      "state": "open",
+      "opened": "2026-12-27T19:35:10Z",
+      "next": "Measure fresh Base, Arbitrum and mainnet edges at 100 and 1000 USD, build the tested spray runner, prove a fork flash loan, run all gates, commit and push.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-27T19:35:27Z",
+          "note": "freebuff: Claimed the work item to measure fresh arbitrage and build a confirmed small flash-loan spray runner."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
+        "at": "2026-12-27T19:35:27Z",
+        "expires": "2026-12-27T23:35:27Z"
+      }
     }
   ]
 }
