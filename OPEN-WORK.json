@@ -5324,6 +5324,28 @@
         "at": "2026-12-26T20:19:03Z",
         "expires": "2026-12-27T00:19:03Z"
       }
+    },
+    {
+      "id": "fix-phone-ledger-open-chain-node-24-baseline-and",
+      "title": "Fix phone ledger-open chain, Node 24 baseline, and first-run heartbeat alerts (m370 phone fixes)",
+      "state": "open",
+      "opened": "2026-12-27T01:00:59Z",
+      "next": "Fix ledger-open chain and env mismatch test; then Node 24 baseline; then heartbeat first-window rule",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-27T01:01:09Z",
+          "note": "freebuff: Claimed the three phone fixes for ledger-open chain resolution, Node 24 baseline and first-run heartbeat silence"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
+        "at": "2026-12-27T01:01:09Z",
+        "expires": "2026-12-27T05:01:09Z"
+      }
     }
   ]
 }
