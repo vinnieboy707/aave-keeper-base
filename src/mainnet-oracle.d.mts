@@ -1,6 +1,35 @@
 export const CHAINLINK_REFERENCE_DIRECTORY: string;
 export const CHAINLINK_REFERENCE_READ_AT: string;
 export const CHAINLINK_DIRECTORY_READ_AT_PT: string;
+export const CHAINLINK_DIRECTORY_TIMEOUT_MS: number;
+
+export interface ChainlinkDirectoryIndexEntry {
+  address: string;
+  name: string;
+  heartbeatSeconds: number | null;
+  thresholdPercent: number | null;
+}
+
+export type ChainlinkDirectoryIndex = Readonly<Record<string, ChainlinkDirectoryIndexEntry>>;
+
+export interface ChainlinkDirectoryRead {
+  ok: boolean;
+  rows: readonly unknown[];
+  index: ChainlinkDirectoryIndex;
+  readAtUtc: string;
+  readAtPt: string;
+  source: string;
+  error: string | null;
+}
+
+export function indexChainlinkDirectory(directory: unknown): ChainlinkDirectoryIndex;
+
+export function readChainlinkDirectory(deps?: {
+  fetchImpl?: typeof fetch;
+  now?: () => Date;
+  timeoutMs?: number;
+  url?: string;
+}): Promise<ChainlinkDirectoryRead>;
 
 export interface HeartbeatEntry {
   seconds: number;

@@ -11,6 +11,93 @@ export const CHAINLINK_REFERENCE_DIRECTORY =
 export const CHAINLINK_REFERENCE_READ_AT = '2026-12-23T00:00:00Z';
 /** PT read time of the directory refresh that resolved the four feeds below (m335). */
 export const CHAINLINK_DIRECTORY_READ_AT_PT = '2026-12-24 06:48:19 PST';
+export const CHAINLINK_DIRECTORY_TIMEOUT_MS = 10_000;
+
+const PT_FORMAT = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/Los_Angeles',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23',
+  timeZoneName: 'short',
+});
+
+/** The instant in California time, for example `2026-12-27 01:30:00 PST`. */
+function ptTime(date) {
+  const parts = PT_FORMAT.formatToParts(date);
+  const get = (type) => parts.find((part) => part.type === type)?.value ?? '';
+  return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')}:${get('second')} ${get('timeZoneName')}`;
+}
+
+/**
+ * Index every feed in one Chainlink reference data directory list by lower-case
+ * feed address. One read of `feeds-mainnet.json` serves every feed lookup.
+ */
+export function indexChainlinkDirectory(directory) {
+  const index = {};
+  if (!Array.isArray(directory)) return index;
+  for (const entry of directory) {
+    if (entry === null || typeof entry !== 'object') continue;
+    const address = String(entry.proxyAddress ?? entry.feedAddress ?? '').toLowerCase();
+    if (!/^0x[0-9a-f]{40}$/.test(address)) continue;
+    const heartbeat = Number(entry.heartbeat);
+    const threshold = Number(entry.threshold);
+    index[address] = {
+      address,
+      name: String(entry.name ?? address),
+      heartbeatSeconds: Number.isFinite(heartbeat) && heartbeat > 0 ? heartbeat : null,
+      thresholdPercent: Number.isFinite(threshold) ? threshold : null,
+    };
+  }
+  return index;
+}
+
+/**
+ * One directory read for all Chainlink feeds. Fetches `feeds-mainnet.json` once
+ * and returns both the raw feed list and the address index, with the UTC and
+ * California read times. A failed read returns `ok: false` with the named
+ * reason and an empty index: feeds stay UNKNOWN, never guessed.
+ */
+export async function readChainlinkDirectory(deps = {}) {
+  const fetchImpl = deps.fetchImpl ?? fetch;
+  const now = deps.now ?? (() => new Date());
+  const timeoutMs = Math.max(100, deps.timeoutMs ?? CHAINLINK_DIRECTORY_TIMEOUT_MS);
+  const url = deps.url ?? CHAINLINK_REFERENCE_DIRECTORY;
+  const stamp = now();
+  const base = {
+    rows: [],
+    index: {},
+    readAtUtc: stamp.toISOString(),
+    readAtPt: ptTime(stamp),
+    source: url,
+  };
+  let response;
+  try {
+    response = await fetchImpl(url, {
+      headers: { accept: 'application/json' },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+  } catch (error) {
+    const detail = error instanceof Error ? error.message.split('\n')[0] ?? error.message : String(error);
+    return { ok: false, ...base, error: `request failed: ${detail}` };
+  }
+  if (!response.ok) {
+    return { ok: false, ...base, error: `HTTP ${response.status}` };
+  }
+  let body;
+  try {
+    body = await response.json();
+  } catch {
+    return { ok: false, ...base, error: 'the body was not JSON' };
+  }
+  if (!Array.isArray(body)) {
+    return { ok: false, ...base, error: 'the body was not a list of feeds' };
+  }
+  return { ok: true, ...base, rows: body, index: indexChainlinkDirectory(body), error: null };
+}
 
 /**
  * Sourced heartbeats and deviation thresholds, keyed by lower-case feed address.
@@ -46,10 +133,24 @@ export function heartbeatFor(feed) {
  * from the directory stays UNKNOWN; no heartbeat is guessed (m330 fix).
  */
 export function heartbeatFromDirectory(directory, feed, readAtPt = CHAINLINK_DIRECTORY_READ_AT_PT) {
+  const needle = String(feed ?? '').toLowerCase();
+  if (directory !== null && typeof directory === 'object' && !Array.isArray(directory)) {
+    const hit = directory[needle];
+    if (hit === undefined) {
+      return { seconds: null, thresholdPercent: null, source: 'UNKNOWN: feed absent from the Chainlink reference data directory' };
+    }
+    if (hit.heartbeatSeconds === null) {
+      return { seconds: null, thresholdPercent: null, source: 'UNKNOWN: directory row has no positive heartbeat' };
+    }
+    return {
+      seconds: hit.heartbeatSeconds,
+      thresholdPercent: hit.thresholdPercent,
+      source: `Chainlink reference data directory, ${String(hit.name ?? feed)}, read ${readAtPt}`,
+    };
+  }
   if (!Array.isArray(directory)) {
     return { seconds: null, thresholdPercent: null, source: 'UNKNOWN: directory not read' };
   }
-  const needle = String(feed ?? '').toLowerCase();
   const row = directory.find((entry) => {
     if (entry === null || typeof entry !== 'object') return false;
     const address = String(entry.proxyAddress ?? entry.feedAddress ?? '').toLowerCase();

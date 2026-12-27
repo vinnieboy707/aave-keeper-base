@@ -19,14 +19,18 @@ import {
   apiRouteSummary,
   apiRouteViolations,
   coinDeskErrorMessage,
+  coinDeskTickUrl,
   coinMarketCapErrorMessage,
+  coinMarketCapQuotesUrl,
   collectApiStatuses,
   formatApiRouteTable,
   formatPtTime,
   isPtTime,
   openRouterErrorMessage,
   parseCoinDeskEthUsd,
+  parseCoinDeskPrices,
   parseCoinMarketCapEthUsd,
+  parseCoinMarketCapPrices,
   parseOpenRouterReply,
   positivePrice,
   probeApi,
@@ -95,6 +99,39 @@ const healthyFetch = () =>
     }
     throw new Error(`unexpected url ${call.url}`);
   });
+
+test('all-token list URLs and parsers read every token from one list request shape', () => {
+  assert.equal(coinMarketCapQuotesUrl(['ETH']), COINMARKETCAP_URL);
+  assert.equal(
+    coinMarketCapQuotesUrl(['eth', 'BTC', 'link']),
+    'https://pro-api.coinmarketcap.com/v1/cryptocurrency/quotes/latest?symbol=ETH,BTC,LINK&convert=USD',
+  );
+  assert.equal(coinDeskTickUrl(['ETH-USD']), COINDESK_ETH_USD_URL);
+  assert.equal(
+    coinDeskTickUrl(['eth-usd', 'btc-usd']),
+    'https://data-api.coindesk.com/index/cc/v1/latest/tick?market=ccix&instruments=ETH-USD,BTC-USD',
+  );
+  assert.throws(() => coinMarketCapQuotesUrl([]), /at least one symbol/);
+  assert.throws(() => coinDeskTickUrl(['ETH USD']), /instrument/);
+  const cmc = parseCoinMarketCapPrices({
+    data: {
+      ETH: { symbol: 'ETH', quote: { USD: { price: 3210.5 } } },
+      BTC: { symbol: 'BTC', quote: { USD: { price: 95000 } } },
+      BAD: { symbol: 'BAD', quote: { USD: { price: 0 } } },
+      STR: { quote: { USD: { price: '5' } } },
+    },
+  });
+  assert.deepEqual(cmc, { ETH: 3210.5, BTC: 95000 });
+  const desk = parseCoinDeskPrices({
+    Data: {
+      'eth-usd': { VALUE: 2 },
+      'BTC-USD': { VALUE: 90000 },
+      'ZERO-USD': { VALUE: 0 },
+      'STR-USD': { VALUE: '2' },
+    },
+  });
+  assert.deepEqual(desk, { 'ETH-USD': 2, 'BTC-USD': 90000 });
+});
 
 test('the registry has the three working keys by exact env name and the ten dead APIs', () => {
   assert.equal(API_ROUTES.length, 13);

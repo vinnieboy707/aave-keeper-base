@@ -101,8 +101,8 @@ Values live in project secrets or Worker secrets, never in a file or a chat.
 | `GROQ_API_KEY` | Worker secret (set on the host) | Free model fallback router `src/model-fallback.ts`, second after OpenRouter, over `https://api.groq.com/openai/v1`; a missing key marks Groq OFF |
 | `GEMINI_API_KEY` | Worker secret | Free model fallback router `src/model-fallback.ts`, third after Groq, over the OpenAI-compatible `https://generativelanguage.googleapis.com/v1beta/openai/` endpoint; also required by the unchanged Cloud Brain deploy gate |
 | `CLOUDFLARE_ACCOUNT_ID` | Project secret (exact name for the model router) | Cloudflare Workers AI account id in `src/model-fallback.ts`, fourth provider; the Cloud Brain deploy checklist keeps its canonical spelling `CLOUDFLARE_ACC_ID` |
-| `COINMARKETCAP_API_KEY` | Worker secret (optional upload) | ETH/USD route `/api/price/coinmarketcap`; keeper ETH price, swap cost gas USD and arbitrage net; live-tested working 2026-12-23 2:23 PM PT |
-| `CRYPTOCOMPARE_API_KEY` | Worker secret (optional upload) | ETH/USD route `/api/price/cryptocompare` through the CoinDesk Data API (canon X01-4, X02-2; key in `x-api-key`, canon X02-4); the old Min API is deprecated since November 2023 and never called; live-tested working 2026-12-23 2:23 PM PT |
+| `COINMARKETCAP_API_KEY` | Worker secret (optional upload) | ETH/USD route `/api/price/coinmarketcap`; keeper ETH price, swap cost gas USD and arbitrage net; all-token list read `createTokenPrices` (`quotes/latest?symbol=ETH,BTC,...`, one request); live-tested working 2026-12-23 2:23 PM PT |
+| `CRYPTOCOMPARE_API_KEY` | Worker secret (optional upload) | ETH/USD route `/api/price/cryptocompare` through the CoinDesk Data API (canon X01-4, X02-2; key in `x-api-key`, canon X02-4); all-token list fallback `createTokenPrices` (`latest/tick?market=ccix&instruments=ETH-USD,BTC-USD,...`, one request); the old Min API is deprecated since November 2023 and never called; live-tested working 2026-12-23 2:23 PM PT |
 
 The ten dead or refused APIs are FAILED in the one route layer (`src/api-routes.ts`)
 and their keys are never read: the Etherscan key in the old key file (invalid),

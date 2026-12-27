@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
   CHAINLINK_HEARTBEATS,
   CHAINLINK_DIRECTORY_READ_AT_PT,
+  CHAINLINK_REFERENCE_DIRECTORY,
   heartbeatFor,
   heartbeatFromDirectory,
+  indexChainlinkDirectory,
+  readChainlinkDirectory,
   chainlinkAgeSeconds,
   chainlinkStale,
   chainlinkDeviationBps,
@@ -219,6 +223,91 @@ test('oracleFeedFlag turns STALE, DEVIATING, FAILED and UNKNOWN into plain flag 
   const ok = oracleFeedFlag({ feed: '0x5424384b256154046e9667ddfaaa5e550145215e', status: 'OK', ageSeconds: 60, deviationBps: 2, heartbeatSeconds: 3600 });
   assert.equal(ok.flag, 'OK');
   assert.equal(ok.fix, null);
+});
+
+test('one directory read resolves every Chainlink feed and one index serves all lookups', async () => {
+  const feeds = [
+    { proxyAddress: '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', name: 'AAA / USD', heartbeat: 120, threshold: 0.5 },
+    { proxyAddress: '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', name: 'BBB / USD', heartbeat: '3600', threshold: '1' },
+    { proxyAddress: '0xcccccccccccccccccccccccccccccccccccccccc', name: 'NO HB / USD', heartbeat: 0, threshold: 1 },
+  ];
+  const calls: string[] = [];
+  const read = await readChainlinkDirectory({
+    fetchImpl: async (url, init) => {
+      calls.push(String(url));
+      assert.equal(new Headers(init?.headers).get('accept'), 'application/json');
+      return new Response(JSON.stringify(feeds), { status: 200 });
+    },
+    now: () => new Date('2026-12-27T09:30:00.000Z'),
+  });
+  assert.equal(calls.length, 1, 'one directory read for all feeds');
+  assert.equal(calls[0], CHAINLINK_REFERENCE_DIRECTORY);
+  assert.equal(read.ok, true);
+  assert.equal(read.rows.length, 3);
+  assert.equal(read.readAtPt, '2026-12-27 01:30:00 PST');
+  assert.deepEqual(Object.keys(read.index).sort(), [
+    '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+    '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+    '0xcccccccccccccccccccccccccccccccccccccccc',
+  ]);
+  assert.equal(read.index['0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa']?.heartbeatSeconds, 120);
+  assert.equal(read.index['0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb']?.thresholdPercent, 1);
+  assert.equal(read.index['0xcccccccccccccccccccccccccccccccccccccccc']?.heartbeatSeconds, null);
+  const hb = heartbeatFromDirectory(read.index, '0xAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', read.readAtPt);
+  assert.equal(hb.seconds, 120);
+  assert.equal(hb.thresholdPercent, 0.5);
+  assert.match(hb.source, /AAA \/ USD/);
+  assert.match(hb.source, /2026-12-27 01:30:00 PST/);
+  const fromIndex = classifyFeed({
+    readOk: true,
+    updatedAt: 1n,
+    nowSeconds: 50,
+    feed: '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+    aavePrice8: 100000000n,
+    answer: 100000000n,
+    decimals: 8,
+    directory: read.index,
+    directoryReadAtPt: read.readAtPt,
+  });
+  assert.equal(fromIndex.status, 'OK');
+  assert.equal(fromIndex.heartbeatSeconds, 120);
+  const absent = heartbeatFromDirectory(read.index, '0xdddddddddddddddddddddddddddddddddddddddd', read.readAtPt);
+  assert.equal(absent.seconds, null);
+  assert.match(absent.source, /absent/);
+  assert.deepEqual(indexChainlinkDirectory([null, {}, { proxyAddress: 'not-an-address', heartbeat: 60 }]), {});
+});
+
+test('a failed Chainlink directory read is named and never guessed', async () => {
+  const http = await readChainlinkDirectory({
+    fetchImpl: async () => new Response('no', { status: 503 }),
+    now: () => new Date('2026-12-27T09:30:00.000Z'),
+  });
+  assert.equal(http.ok, false);
+  assert.match(http.error ?? '', /HTTP 503/);
+  assert.deepEqual(http.index, {});
+  assert.equal(heartbeatFromDirectory(http.index, '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa').seconds, null);
+  const thrown = await readChainlinkDirectory({
+    fetchImpl: async () => {
+      throw new Error('connect failed');
+    },
+  });
+  assert.equal(thrown.ok, false);
+  assert.match(thrown.error ?? '', /request failed: connect failed/);
+  const badJson = await readChainlinkDirectory({ fetchImpl: async () => new Response('not json', { status: 200 }) });
+  assert.equal(badJson.ok, false);
+  assert.match(badJson.error ?? '', /not JSON/);
+  const notList = await readChainlinkDirectory({
+    fetchImpl: async () => new Response(JSON.stringify({ a: 1 }), { status: 200 }),
+  });
+  assert.equal(notList.ok, false);
+  assert.match(notList.error ?? '', /not a list of feeds/);
+});
+
+test('liquidation-watch reads the Chainlink directory once and passes it to every feed classification', () => {
+  const source = readFileSync('scripts/liquidation-watch.mjs', 'utf8');
+  assert.equal((source.match(/readChainlinkDirectory\(/g) ?? []).length, 1);
+  assert.match(source, /directory: chainlinkDirectory\.index/);
+  assert.match(source, /directoryReadAtPt: chainlinkDirectory\.readAtPt/);
 });
 
 test('oracleFeedFlag marks UNKNOWN non-collateral feeds as UNKNOWN_NOT_COLLATERAL, not STALE or FAILED', () => {

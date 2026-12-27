@@ -15,6 +15,7 @@ import {
   ETH_PRICE_SOURCES,
   EthUsdUnavailable,
   createEthUsdPrice,
+  createTokenPrices,
   priceConfigFromEnv,
 } from '../src/price-usd.js';
 import { MarketReader } from '../src/market.js';
@@ -391,6 +392,125 @@ describe('the keeper refuses a send it cannot price', () => {
     const expected = (Number(1_000_000n) * Number(1_000_000n) * MARKET_CMC) / 1e18;
     assert.ok(Math.abs(gas.gasUsd - expected) < 1e-12, 'the cost is gas x price');
     assert.equal(market.ethUsdReading()?.source, 'coinmarketcap');
+  });
+});
+
+describe('all-token price reads', () => {
+  it('prices every requested token from one CoinMarketCap list request', async () => {
+    const { calls, fetchImpl } = stub(() =>
+      json({
+        data: {
+          ETH: { symbol: 'ETH', quote: { USD: { price: 3000 } } },
+          BTC: { symbol: 'BTC', quote: { USD: { price: 90000 } } },
+          LINK: { symbol: 'LINK', quote: { USD: { price: 15 } } },
+        },
+      }),
+    );
+    const { log, lines } = capture();
+    const reader = createTokenPrices({ coinmarketcapKey: CMC_KEY }, { fetchImpl, log });
+    const result = await reader.read(['eth', 'BTC', 'LINK']);
+    assert.equal(calls.length, 1, 'all tokens ride one list request');
+    assert.equal(
+      calls[0]?.url,
+      'https://pro-api.coinmarketcap.com/v1/cryptocurrency/quotes/latest?symbol=ETH,BTC,LINK&convert=USD',
+    );
+    assert.equal(calls[0]?.header, CMC_KEY);
+    assert.ok(!(calls[0]?.url ?? '').includes(CMC_KEY), 'the key is not in the list URL');
+    assert.equal(result.failed.length, 0);
+    assert.deepEqual(Object.keys(result.prices).sort(), ['BTC', 'ETH', 'LINK']);
+    assert.equal(result.prices.ETH?.usd, 3000);
+    assert.equal(result.prices.ETH?.source, 'coinmarketcap');
+    assert.equal(lines.length, 0, 'a good read is quiet');
+  });
+
+  it('asks the CoinDesk Data API once for the remaining tokens and keeps a missing token FAILED, never zero', async () => {
+    const { calls, fetchImpl } = stub((url) => {
+      if (url.startsWith('https://pro-api.coinmarketcap.com')) {
+        return json({ data: { ETH: { symbol: 'ETH', quote: { USD: { price: 3000 } } } } });
+      }
+      return json({ Data: { 'BTC-USD': { VALUE: 90000 }, 'LINK-USD': { VALUE: 0 } }, Err: {} });
+    });
+    const { log, lines } = capture();
+    const reader = createTokenPrices({ coinmarketcapKey: CMC_KEY, cryptocompareKey: CC_KEY }, { fetchImpl, log });
+    const result = await reader.read(['ETH', 'BTC', 'LINK']);
+    assert.equal(calls.length, 2, 'one list request per source');
+    assert.equal(
+      calls[1]?.url,
+      'https://data-api.coindesk.com/index/cc/v1/latest/tick?market=ccix&instruments=BTC-USD,LINK-USD',
+      'only the tokens CoinMarketCap did not price are asked for',
+    );
+    assert.equal(calls[1]?.xApiKey, CC_KEY);
+    assert.equal(result.prices.ETH?.source, 'coinmarketcap');
+    assert.equal(result.prices.BTC?.source, 'cryptocompare');
+    assert.equal(result.prices.BTC?.usd, 90000);
+    assert.equal(result.prices.LINK, undefined, 'a zero VALUE is not a price');
+    assert.deepEqual(result.failed.map((entry) => entry.symbol), ['LINK']);
+    assert.match(result.failed[0]?.detail ?? '', /coinmarketcap: the body carries no positive LINK price/);
+    assert.match(result.failed[0]?.detail ?? '', /cryptocompare: the body carries no positive LINK-USD price/);
+    assert.ok(lines.some((line) => line.includes('token prices: coinmarketcap: no positive price for BTC, LINK')));
+  });
+
+  it('uses the per-token cache and asks only for new missing symbols', async () => {
+    let now = 0;
+    const { calls, fetchImpl } = stub((url) => {
+      const data: Record<string, unknown> = {};
+      for (const symbol of ['ETH', 'BTC', 'LINK']) {
+        if (url.includes(symbol)) data[symbol] = { symbol, quote: { USD: { price: symbol === 'ETH' ? 1 : symbol === 'BTC' ? 2 : 3 } } };
+      }
+      return json({ data });
+    });
+    const { log } = capture();
+    const reader = createTokenPrices({ coinmarketcapKey: CMC_KEY }, { fetchImpl, log, now: () => now });
+    await reader.read(['ETH', 'BTC']);
+    assert.equal(calls.length, 1);
+    const second = await reader.read(['ETH', 'BTC', 'LINK']);
+    assert.equal(calls.length, 2, 'only the new symbol needs a request');
+    assert.equal(
+      calls[1]?.url,
+      'https://pro-api.coinmarketcap.com/v1/cryptocurrency/quotes/latest?symbol=LINK&convert=USD',
+    );
+    assert.equal(second.prices.ETH?.code, 'cached');
+    assert.equal(second.prices.BTC?.code, 'cached');
+    assert.equal(second.prices.LINK?.code, 'ok');
+    now += 61_000;
+    const third = await reader.read(['ETH', 'BTC', 'LINK']);
+    assert.equal(calls.length, 3, 'the cached values are past the window');
+    assert.equal(third.prices.ETH?.code, 'ok');
+  });
+
+  it('names both missing keys and makes no request when neither market key is set', async () => {
+    const { calls, fetchImpl } = stub(() => json({ error: 'unexpected' }, 500));
+    const { log, lines } = capture();
+    const reader = createTokenPrices({}, { fetchImpl, log });
+    const result = await reader.read(['ETH', 'BTC']);
+    assert.equal(calls.length, 0);
+    assert.deepEqual(result.prices, {});
+    assert.deepEqual(result.failed.map((entry) => entry.symbol), ['ETH', 'BTC']);
+    for (const entry of result.failed) {
+      assert.match(entry.detail, /coinmarketcap: no key \(set COINMARKETCAP_API_KEY/);
+      assert.match(entry.detail, /cryptocompare: no key \(set CRYPTOCOMPARE_API_KEY/);
+    }
+    assert.ok(lines.some((line) => line.startsWith('error') && line.includes('token prices unavailable')));
+    assert.ok(!lines.some((line) => line.startsWith('warn') && line.includes('no key')));
+  });
+
+  it('never leaks a key in a token price failure and rejects an empty or bad symbol list', async () => {
+    const { fetchImpl } = stub(() => {
+      throw new Error(
+        `failed ${CMC_KEY} and ${CC_KEY} at https://data-api.coindesk.com/index/cc/v1/latest/tick?market=ccix&instruments=ETH-USD&api_key=${CC_KEY}`,
+      );
+    });
+    const { log } = capture();
+    const reader = createTokenPrices({ coinmarketcapKey: CMC_KEY, cryptocompareKey: CC_KEY }, { fetchImpl, log });
+    const result = await reader.read(['ETH']);
+    const everything = JSON.stringify(result);
+    assert.equal(everything.includes(CMC_KEY), false);
+    assert.equal(everything.includes(CC_KEY), false);
+    assert.equal(result.failed.length, 1);
+    assert.match(result.failed[0]?.detail ?? '', /request failed/);
+    assert.equal(reader.keyCount(), 2);
+    await assert.rejects(() => reader.read([]), /at least one symbol/);
+    await assert.rejects(() => reader.read(['ETH USD']), /token symbol/);
   });
 });
 

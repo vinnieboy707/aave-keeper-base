@@ -201,6 +201,37 @@ describe('classic quote and spot price', () => {
     assert.equal(call.authorization, `Bearer ${KEY}`);
   });
 
+  it('reads all token prices from the single all-prices URL without a token list', async () => {
+    const a = '0xA0b86991c6218b36c1d19d4a2e9eb0ce3606eb48';
+    const b = '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2';
+    const { calls, fetchImpl } = fakeFetch(() => json({ [a.toLowerCase()]: '1500.25', [b.toLowerCase()]: '3200.5' }));
+    const client = createOneInchClient({ apiKey: KEY }, { fetchImpl });
+    const result = await client.allPrices({ chainId: 1 });
+    assert.equal(result.chainId, 1);
+    assert.equal(result.prices[a.toLowerCase()], 1500.25);
+    assert.equal(result.prices[b.toLowerCase()], 3200.5);
+    assert.equal(calls.length, 1, 'all token prices ride one request');
+    const call = calls[0];
+    assert.ok(call);
+    const url = new URL(call.url);
+    assert.equal(`${url.origin}${url.pathname}`, `${ONEINCH_BASE_URL}/price/v1.1/1`);
+    assert.equal(call.authorization, `Bearer ${KEY}`);
+    await assert.rejects(
+      client.allPrices({ chainId: 10 }),
+      (error: unknown) => error instanceof OneInchError && error.code === 'unsupported_chain',
+    );
+    const bad = createOneInchClient({ apiKey: KEY }, { fetchImpl: async () => json({ '0xaaa': '-1' }) });
+    await assert.rejects(
+      bad.allPrices({ chainId: 1 }),
+      (error: unknown) => error instanceof OneInchError && error.code === 'bad_body',
+    );
+    const empty = createOneInchClient({ apiKey: KEY }, { fetchImpl: async () => json({}) });
+    await assert.rejects(
+      empty.allPrices({ chainId: 1 }),
+      (error: unknown) => error instanceof OneInchError && error.code === 'bad_body',
+    );
+  });
+
   it('refuses bad input and bad response bodies loudly', async () => {
     const { calls, fetchImpl } = fakeFetch(() => json({ dstAmount: 'not-a-number' }));
     const client = createOneInchClient({ apiKey: KEY }, { fetchImpl });

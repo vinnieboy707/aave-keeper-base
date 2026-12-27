@@ -25,7 +25,7 @@ import { dirname, join } from 'node:path';
 import { createPublicClient, http, parseAbi } from 'viem';
 import { arbitrum, base, mainnet } from 'viem/chains';
 import { WATCH_OUTPUT_PATH, WATCH_OUTPUT_SCHEMA, writeWatchOutput } from '../src/watch-output.mjs';
-import { heldAssetsFromReserveData, classifyFeed } from '../src/mainnet-oracle.mjs';
+import { heldAssetsFromReserveData, classifyFeed, readChainlinkDirectory } from '../src/mainnet-oracle.mjs';
 import { assertScoutChain, evmScoutTargets, requireConfirmed } from '../src/scout-targets.mjs';
 
 function arg(name, fallback) {
@@ -214,6 +214,12 @@ for (const account of watchlist.accounts) {
   }
 }
 const uniqueAssets = [...new Set([...accountAssets.values()].flat().map((asset) => String(asset).toLowerCase()))];
+// One directory read serves every Chainlink feed row below. A failed read is
+// printed and leaves feeds without a static heartbeat UNKNOWN, never guessed.
+const chainlinkDirectory = await readChainlinkDirectory();
+if (!chainlinkDirectory.ok) {
+  console.error(`WARN Chainlink directory read FAILED: ${chainlinkDirectory.error} — feeds without a static heartbeat stay UNKNOWN`);
+}
 const oracleFeeds = [];
 for (const assetLower of uniqueAssets) {
   const asset = reserves.find((item) => String(item).toLowerCase() === assetLower) || assetLower;
@@ -275,6 +281,7 @@ for (const assetLower of uniqueAssets) {
     aavePrice8: aavePrice,
     answer,
     decimals: decimals === null ? 0 : decimals,
+    ...(chainlinkDirectory.ok ? { directory: chainlinkDirectory.index, directoryReadAtPt: chainlinkDirectory.readAtPt } : {}),
   });
   oracleFeeds.push({
     asset: String(asset),

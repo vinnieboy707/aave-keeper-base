@@ -109,9 +109,17 @@ export interface OneInchSpotPrices {
   prices: Record<string, number>;
 }
 
+export interface OneInchAllPrices {
+  chainId: number;
+  /** Every token address in one answer, mapped to a positive finite price in the chain's native currency. */
+  prices: Record<string, number>;
+}
+
 export interface OneInchClient {
   quote(params: OneInchQuoteParams): Promise<OneInchQuote>;
   spotPrices(params: OneInchSpotPriceParams): Promise<OneInchSpotPrices>;
+  /** GET /price/v1.1/{chainId}: every token price the endpoint lists, in one request. */
+  allPrices(params: { chainId: number }): Promise<OneInchAllPrices>;
 }
 
 export interface OneInchDeps {
@@ -306,5 +314,23 @@ export function createOneInchClient(config: OneInchConfig, deps: OneInchDeps = {
     return { chainId: params.chainId, prices };
   };
 
-  return { quote, spotPrices };
+  const allPrices: OneInchClient['allPrices'] = async (params) => {
+    requireChain(params.chainId);
+    const body = await getJson(`/price/v1.1/${String(params.chainId)}`);
+    const record = recordOf(body, 'spot price');
+    const prices: Record<string, number> = {};
+    for (const [token, value] of Object.entries(record)) {
+      const price = parsePositive(value);
+      if (price === undefined) {
+        throw new OneInchError('bad_body', `spot price for ${token} is missing or not a positive number`);
+      }
+      prices[token] = price;
+    }
+    if (Object.keys(prices).length === 0) {
+      throw new OneInchError('bad_body', 'all-prices response is empty');
+    }
+    return { chainId: params.chainId, prices };
+  };
+
+  return { quote, spotPrices, allPrices };
 }

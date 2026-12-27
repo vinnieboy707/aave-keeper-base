@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-27 - All-token price reads and one Chainlink directory read (m373, spec version 39)
+
+spec-version: 39
+spec-sha256: 897e35b862e18af58340c61fc93a034a930df56300855de19a74141a4197debc
+
+- **What changed.** Added all-token list reads where the endpoint accepts a list. `src/api-routes.ts` adds `coinMarketCapQuotesUrl(symbols)` for one `quotes/latest?symbol=ETH,BTC,...&convert=USD` request, `coinDeskTickUrl(instruments)` for one `latest/tick?market=ccix&instruments=ETH-USD,BTC-USD,...` request, and the parsers `parseCoinMarketCapPrices` and `parseCoinDeskPrices` that return every positive price in one body. `src/price-usd.ts` adds `createTokenPrices(...).read(symbols)`, which asks CoinMarketCap once for all requested symbols, asks the CoinDesk Data API once for the remaining symbols, caches each token for 60 s and returns a named failure for any unpriced token (never zero); the existing ETH/USD reader shares the same request and key-scrub path. `src/oneinch.ts` adds `allPrices({ chainId })` using the single `GET /price/v1.1/{chain}` all-prices URL. `src/mainnet-oracle.mjs` adds `indexChainlinkDirectory` and `readChainlinkDirectory`, one fetch of `feeds-mainnet.json` that indexes every feed by address with UTC and California read times; `scripts/liquidation-watch.mjs` makes that one directory read and passes the index to every `classifyFeed`, and a failed directory read is printed while feeds without a static heartbeat stay UNKNOWN. Added 10 tests in `tests/api-routes.test.ts`, `tests/price-usd.test.ts`, `tests/oneinch.test.ts` and `tests/mainnet-oracle.test.ts`; updated `docs/RATE-BUDGET.md`, `docs/KEYS.md`, `data/stats.json` and `criticality.json` unit count from 2,987 to 2,997.
+- **Checks and limits.** `npm run typecheck` exit 0; `node --import tsx --test tests/api-routes.test.ts tests/price-usd.test.ts tests/oneinch.test.ts tests/mainnet-oracle.test.ts` 65 pass, 0 fail, exit 0. Red proofs, each exit 1 then restored and green exit 0: a single-symbol list URL in place of the comma list failed the all-token test; the directory index trimmed to one feed failed the one-directory test. No live keyed API request was sent, so the list responses are proven against fake fetch and the documented endpoints only. No money path, key use, send or contract change was made.
+
 ## 2026-12-26 - Phone fixes: ledger chain routing, Node 24 baseline and first-window heartbeats (m372, spec version 39)
 
 spec-version: 39

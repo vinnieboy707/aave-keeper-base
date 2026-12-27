@@ -5061,14 +5061,72 @@
     },
     {
       "path": "src/api-routes.ts",
-      "sha256": "420dc3119d91301648cc4cfdd23bfff3763160426a952d1fcb829a1aca730ba4",
-      "lines": 768,
+      "sha256": "b21e919ef76f8c528106dc101b2dd134a45d715b116953e28439b115694240df",
+      "lines": 835,
       "imports": [],
       "functions": [
         {
           "module": "src/api-routes.ts",
+          "name": "coinMarketCapQuotesUrl",
+          "line": 64,
+          "params": [
+            {
+              "name": "symbols",
+              "type": "readonly string[]",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "join",
+            "map",
+            "tokenList"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/price-usd.ts"
+          ]
+        },
+        {
+          "module": "src/api-routes.ts",
+          "name": "coinDeskTickUrl",
+          "line": 75,
+          "params": [
+            {
+              "name": "instruments",
+              "type": "readonly string[]",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "join",
+            "map",
+            "tokenList"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/price-usd.ts"
+          ]
+        },
+        {
+          "module": "src/api-routes.ts",
           "name": "formatPtTime",
-          "line": 259,
+          "line": 301,
           "params": [
             {
               "name": "input",
@@ -5103,7 +5161,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "isPtTime",
-          "line": 271,
+          "line": 313,
           "params": [
             {
               "name": "text",
@@ -5131,7 +5189,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "readApiKey",
-          "line": 279,
+          "line": 321,
           "params": [
             {
               "name": "env",
@@ -5163,7 +5221,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "scrubKeyValues",
-          "line": 295,
+          "line": 337,
           "params": [
             {
               "name": "text",
@@ -5204,7 +5262,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "positivePrice",
-          "line": 310,
+          "line": 352,
           "params": [
             {
               "name": "value",
@@ -5230,8 +5288,39 @@
         },
         {
           "module": "src/api-routes.ts",
+          "name": "parseCoinMarketCapPrices",
+          "line": 369,
+          "params": [
+            {
+              "name": "body",
+              "type": "unknown",
+              "optional": false
+            }
+          ],
+          "returns": "Record<string, number>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "entries",
+            "positivePrice",
+            "recordOf",
+            "toUpperCase",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/price-usd.ts"
+          ]
+        },
+        {
+          "module": "src/api-routes.ts",
           "name": "parseCoinMarketCapEthUsd",
-          "line": 322,
+          "line": 384,
           "params": [
             {
               "name": "body",
@@ -5243,8 +5332,7 @@
           "returnKeys": [],
           "complete": false,
           "calls": [
-            "positivePrice",
-            "recordOf"
+            "parseCoinMarketCapPrices"
           ],
           "writes": {
             "files": [],
@@ -5260,7 +5348,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "coinMarketCapErrorMessage",
-          "line": 331,
+          "line": 389,
           "params": [
             {
               "name": "body",
@@ -5286,8 +5374,38 @@
         },
         {
           "module": "src/api-routes.ts",
+          "name": "parseCoinDeskPrices",
+          "line": 399,
+          "params": [
+            {
+              "name": "body",
+              "type": "unknown",
+              "optional": false
+            }
+          ],
+          "returns": "Record<string, number>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "entries",
+            "positivePrice",
+            "recordOf",
+            "toUpperCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/price-usd.ts"
+          ]
+        },
+        {
+          "module": "src/api-routes.ts",
           "name": "parseCoinDeskEthUsd",
-          "line": 337,
+          "line": 411,
           "params": [
             {
               "name": "body",
@@ -5299,11 +5417,7 @@
           "returnKeys": [],
           "complete": false,
           "calls": [
-            "entries",
-            "find",
-            "positivePrice",
-            "recordOf",
-            "toUpperCase"
+            "parseCoinDeskPrices"
           ],
           "writes": {
             "files": [],
@@ -5319,7 +5433,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "coinDeskErrorMessage",
-          "line": 349,
+          "line": 416,
           "params": [
             {
               "name": "body",
@@ -5346,7 +5460,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "parseOpenRouterReply",
-          "line": 355,
+          "line": 422,
           "params": [
             {
               "name": "body",
@@ -5373,7 +5487,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "openRouterErrorMessage",
-          "line": 364,
+          "line": 431,
           "params": [
             {
               "name": "body",
@@ -5398,7 +5512,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "probeApi",
-          "line": 600,
+          "line": 667,
           "params": [
             {
               "name": "id",
@@ -5440,7 +5554,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "collectApiStatuses",
-          "line": 619,
+          "line": 686,
           "params": [
             {
               "name": "env",
@@ -5476,7 +5590,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "apiRouteSummary",
-          "line": 635,
+          "line": 702,
           "params": [
             {
               "name": "rows",
@@ -5506,7 +5620,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "formatApiRouteTable",
-          "line": 655,
+          "line": 722,
           "params": [
             {
               "name": "rows",
@@ -5545,7 +5659,7 @@
         {
           "module": "src/api-routes.ts",
           "name": "apiRouteViolations",
-          "line": 688,
+          "line": 755,
           "params": [
             {
               "name": "rows",
@@ -25847,8 +25961,8 @@
     },
     {
       "path": "src/oneinch.ts",
-      "sha256": "d6f94b09aa81b9f12fcdecd3fb7f3bd4dadc189fe3e37cf9eb124416b922694b",
-      "lines": 311,
+      "sha256": "bad7aa0f5e26486d6a484c6df8bad547e4e11402f825d6b9285d005fb8649658",
+      "lines": 337,
       "imports": [
         {
           "local": "budgetedFetch",
@@ -25860,7 +25974,7 @@
         {
           "module": "src/oneinch.ts",
           "name": "oneInchConfigFromEnv",
-          "line": 127,
+          "line": 135,
           "params": [
             {
               "name": "env",
@@ -25892,7 +26006,7 @@
         {
           "module": "src/oneinch.ts",
           "name": "createOneInchClient",
-          "line": 175,
+          "line": 183,
           "params": [
             {
               "name": "config",
@@ -25908,6 +26022,7 @@
           ],
           "returns": "OneInchClient",
           "returnKeys": [
+            "allPrices",
             "amount",
             "chainId",
             "dst",
@@ -25930,6 +26045,7 @@
             "getJson",
             "join",
             "json",
+            "keys",
             "max",
             "now",
             "pace",
@@ -30020,7 +30136,8 @@
           "refusals": [],
           "callers": [
             "src/chain.ts",
-            "src/keeper.ts"
+            "src/keeper.ts",
+            "src/price-usd.ts"
           ]
         },
         {
@@ -32015,8 +32132,8 @@
     },
     {
       "path": "src/price-usd.ts",
-      "sha256": "c4de3df11bac9b34636097568b8880b253c83ab07a32babd479c99a157552c1a",
-      "lines": 355,
+      "sha256": "cb5d6411e33beacde7e5a8faaa7ff599951a3bfd14a19b9a4aeb290d5595c2c7",
+      "lines": 520,
       "imports": [
         {
           "local": "COINDESK_ETH_USD_URL",
@@ -32034,8 +32151,18 @@
           "from": "./api-routes.js"
         },
         {
+          "local": "coinDeskTickUrl",
+          "imported": "coinDeskTickUrl",
+          "from": "./api-routes.js"
+        },
+        {
           "local": "coinMarketCapErrorMessage",
           "imported": "coinMarketCapErrorMessage",
+          "from": "./api-routes.js"
+        },
+        {
+          "local": "coinMarketCapQuotesUrl",
+          "imported": "coinMarketCapQuotesUrl",
           "from": "./api-routes.js"
         },
         {
@@ -32044,8 +32171,18 @@
           "from": "./api-routes.js"
         },
         {
+          "local": "parseCoinDeskPrices",
+          "imported": "parseCoinDeskPrices",
+          "from": "./api-routes.js"
+        },
+        {
           "local": "parseCoinMarketCapEthUsd",
           "imported": "parseCoinMarketCapEthUsd",
+          "from": "./api-routes.js"
+        },
+        {
+          "local": "parseCoinMarketCapPrices",
+          "imported": "parseCoinMarketCapPrices",
           "from": "./api-routes.js"
         },
         {
@@ -32078,7 +32215,7 @@
         {
           "module": "src/price-usd.ts",
           "name": "priceConfigFromEnv",
-          "line": 125,
+          "line": 129,
           "params": [
             {
               "name": "env",
@@ -32112,7 +32249,7 @@
         {
           "module": "src/price-usd.ts",
           "name": "createEthUsdPrice",
-          "line": 137,
+          "line": 227,
           "params": [
             {
               "name": "config",
@@ -32128,7 +32265,6 @@
           ],
           "returns": "EthUsdPrice",
           "returnKeys": [
-            "body",
             "cached",
             "code",
             "detail",
@@ -32139,31 +32275,21 @@
           "complete": false,
           "calls": [
             "String",
-            "budgetedFetch",
             "coinDeskErrorMessage",
             "coinMarketCapErrorMessage",
-            "doFetch",
+            "createPriceTransport",
             "error",
-            "filter",
             "freshValue",
             "join",
-            "max",
             "now",
             "oracle",
-            "parse",
             "parseCoinDeskEthUsd",
             "parseCoinMarketCapEthUsd",
             "positivePrice",
             "push",
             "read",
-            "readBody",
-            "redactSecrets",
             "request",
             "scrub",
-            "slice",
-            "split",
-            "text",
-            "timeout",
             "warn"
           ],
           "writes": {
@@ -32186,6 +32312,62 @@
             "scripts/eyes-scan.ts",
             "src/market.ts"
           ]
+        },
+        {
+          "module": "src/price-usd.ts",
+          "name": "createTokenPrices",
+          "line": 429,
+          "params": [
+            {
+              "name": "config",
+              "type": "PriceUsdConfig",
+              "optional": false
+            },
+            {
+              "name": "deps",
+              "type": "PriceUsdDeps",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "TokenPriceReader",
+          "returnKeys": [
+            "cached",
+            "keyCount"
+          ],
+          "complete": false,
+          "calls": [
+            "String",
+            "coinDeskTickUrl",
+            "coinMarketCapQuotesUrl",
+            "createPriceTransport",
+            "error",
+            "get",
+            "join",
+            "map",
+            "normalizeTokenSymbols",
+            "now",
+            "parseCoinDeskPrices",
+            "parseCoinMarketCapPrices",
+            "push",
+            "recordFailure",
+            "request",
+            "scrub",
+            "set",
+            "toUpperCase",
+            "trim",
+            "warn"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "cached",
+            "ok"
+          ],
+          "callers": []
         }
       ]
     },

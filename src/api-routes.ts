@@ -35,6 +35,48 @@ export const COINMARKETCAP_URL =
 export const COINDESK_ETH_USD_URL =
   'https://data-api.coindesk.com/index/cc/v1/latest/tick?market=ccix&instruments=ETH-USD';
 
+const COINMARKETCAP_LIST_BASE = 'https://pro-api.coinmarketcap.com/v1/cryptocurrency/quotes/latest';
+const COINDESK_LIST_BASE = 'https://data-api.coindesk.com/index/cc/v1/latest/tick';
+
+function tokenList(items: readonly string[], label: string): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of items) {
+    const value = String(raw ?? '').trim().toUpperCase();
+    if (value === '') continue;
+    if (!/^[A-Z0-9._$-]+$/.test(value)) {
+      throw new Error(`${label} ${JSON.stringify(raw)} must contain only letters, digits, '.', '_', '$' or '-'`);
+    }
+    if (seen.has(value)) continue;
+    seen.add(value);
+    out.push(value);
+  }
+  if (out.length === 0) throw new Error(`${label} list must contain at least one symbol`);
+  return out;
+}
+
+/**
+ * One CoinMarketCap quotes/latest request for a symbol list. The endpoint
+ * accepts a comma-separated `symbol` list, so all requested tokens ride one
+ * call. For `['ETH']` this is the exact single-symbol URL already used by the
+ * ETH/USD reader.
+ */
+export function coinMarketCapQuotesUrl(symbols: readonly string[]): string {
+  const list = tokenList(symbols, 'CoinMarketCap symbol');
+  return `${COINMARKETCAP_LIST_BASE}?symbol=${list.map(encodeURIComponent).join(',')}&convert=USD`;
+}
+
+/**
+ * One CoinDesk Data API latest/tick request for an instrument list. The
+ * endpoint accepts a comma-separated `instruments` list, so all requested
+ * tokens ride one call. For `['ETH-USD']` this is the exact single-instrument
+ * URL already used by the ETH/USD reader.
+ */
+export function coinDeskTickUrl(instruments: readonly string[]): string {
+  const list = tokenList(instruments, 'CoinDesk instrument');
+  return `${COINDESK_LIST_BASE}?market=ccix&instruments=${list.map(encodeURIComponent).join(',')}`;
+}
+
 export const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
 export const OPENROUTER_DEFAULT_MODEL = 'google/gemini-2.0-flash-exp:free';
 
@@ -318,13 +360,29 @@ function recordOf(value: unknown): Record<string, unknown> | undefined {
     : undefined;
 }
 
+/**
+ * Every positive USD price in a CoinMarketCap quotes/latest body, keyed by
+ * upper-case symbol. Ledger symbols of the form `data.<SYMBOL>.quote.USD.price`
+ * all ride the same body; a zero, string or missing price is left out, never
+ * returned as a price.
+ */
+export function parseCoinMarketCapPrices(body: unknown): Record<string, number> {
+  const data = recordOf(recordOf(body)?.data);
+  const out: Record<string, number> = {};
+  if (data === undefined) return out;
+  for (const [key, entry] of Object.entries(data)) {
+    const record = recordOf(entry);
+    const listed = typeof record?.symbol === 'string' && record.symbol.trim() !== '' ? record.symbol.trim() : key;
+    const symbol = listed.toUpperCase();
+    const price = positivePrice(recordOf(recordOf(record?.quote)?.USD)?.price);
+    if (price !== undefined) out[symbol] = price;
+  }
+  return out;
+}
+
 /** `data.ETH.quote.USD.price` from a CoinMarketCap quotes/latest body. */
 export function parseCoinMarketCapEthUsd(body: unknown): number | undefined {
-  const data = recordOf(recordOf(body)?.data);
-  const eth = recordOf(data?.ETH);
-  const quote = recordOf(eth?.quote);
-  const usd = recordOf(quote?.USD);
-  return positivePrice(usd?.price);
+  return parseCoinMarketCapPrices(body).ETH;
 }
 
 /** `status.error_message` from a CoinMarketCap error body, when present. */
@@ -333,16 +391,25 @@ export function coinMarketCapErrorMessage(body: unknown): string | undefined {
   return typeof status?.error_message === 'string' ? status.error_message : undefined;
 }
 
+/**
+ * Every positive index VALUE in a CoinDesk Data API latest/tick body, keyed by
+ * upper-case instrument (for example `ETH-USD`). A zero, string or missing
+ * VALUE is left out, never returned as a price.
+ */
+export function parseCoinDeskPrices(body: unknown): Record<string, number> {
+  const data = recordOf(recordOf(body)?.Data);
+  const out: Record<string, number> = {};
+  if (data === undefined) return out;
+  for (const [key, entry] of Object.entries(data)) {
+    const price = positivePrice(recordOf(entry)?.VALUE);
+    if (price !== undefined) out[key.toUpperCase()] = price;
+  }
+  return out;
+}
+
 /** `Data['ETH-USD'].VALUE` from a CoinDesk Data API index latest tick body. */
 export function parseCoinDeskEthUsd(body: unknown): number | undefined {
-  const data = recordOf(recordOf(body)?.Data);
-  if (data === undefined) return undefined;
-  let entry: unknown = data['ETH-USD'];
-  if (entry === undefined) {
-    const hit = Object.entries(data).find(([key]) => key.toUpperCase() === 'ETH-USD');
-    entry = hit?.[1];
-  }
-  return positivePrice(recordOf(entry)?.VALUE);
+  return parseCoinDeskPrices(body)['ETH-USD'];
 }
 
 /** `Err.message` from a CoinDesk Data API error body, when present. */

@@ -295,7 +295,7 @@
         }
       ],
       "closed": "2026-12-19T15:24:15Z",
-      "proof": "Both m162 holes fixed; bare-key RPC and link-secret tests red in scratch copy /tmp/m166-redproof at 07:07:18 PST and R1 link test red at 07:07:58\u201307:07:59 PST with restored sha256; scratch green 16/16 at 07:09:08\u201307:09:10 PST; brain:verify 89 pass 26/26 rules; verify exit 0 on final tree; npm test 1844/1844 pass; no deploy, no key read, no transaction, no DB write"
+      "proof": "Both m162 holes fixed; bare-key RPC and link-secret tests red in scratch copy /tmp/m166-redproof at 07:07:18 PST and R1 link test red at 07:07:58–07:07:59 PST with restored sha256; scratch green 16/16 at 07:09:08–07:09:10 PST; brain:verify 89 pass 26/26 rules; verify exit 0 on final tree; npm test 1844/1844 pass; no deploy, no key read, no transaction, no DB write"
     },
     {
       "id": "m170-docs-index-cloud-brain-deploy-audit-links-a",
@@ -655,7 +655,7 @@
       "title": "m185: wire weETH/WETH 0.05% deeper-pool selector into keeper behind off-by-default flag with red/green proof",
       "state": "done",
       "opened": "2026-12-19T19:48:16Z",
-      "next": "Rebase on current origin/main and push; after the owner allows weETH \u2192 WETH, 0.05% on chain 1, Chenzo sets WEETH_DEEPER_POOL=true",
+      "next": "Rebase on current origin/main and push; after the owner allows weETH → WETH, 0.05% on chain 1, Chenzo sets WEETH_DEEPER_POOL=true",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -665,7 +665,7 @@
         },
         {
           "at": "2026-12-19T20:17:56Z",
-          "note": "freebuff: Added weETH \u2192 WETH, 0.05% to SWAP_PATHS behind WEETH_DEEPER_POOL default false; PathAllowlist per-account selector using the e6e67a3 rule with refusal when not allowed; MarketReader, keeper and execute use the chosen path; spec version 36; fake-chain flash/market/config/venues tests, red then green proof, docs and status page updated, canonical watch output refreshed read-only"
+          "note": "freebuff: Added weETH → WETH, 0.05% to SWAP_PATHS behind WEETH_DEEPER_POOL default false; PathAllowlist per-account selector using the e6e67a3 rule with refusal when not allowed; MarketReader, keeper and execute use the chosen path; spec version 36; fake-chain flash/market/config/venues tests, red then green proof, docs and status page updated, canonical watch output refreshed read-only"
         }
       ],
       "closed": "2026-12-19T20:17:56Z",
@@ -1647,7 +1647,7 @@
         },
         {
           "at": "2026-12-21T01:43:03Z",
-          "note": "freebuff: Follow-up cleanup on the same item: removed unused export and added strict markers in price-shock script, synced strictness baseline (testDoubles 31\u219233, reviewedDegradations 205\u2192207) and integrity map for the new module; corrected prior npm test claim"
+          "note": "freebuff: Follow-up cleanup on the same item: removed unused export and added strict markers in price-shock script, synced strictness baseline (testDoubles 31→33, reviewedDegradations 205→207) and integrity map for the new module; corrected prior npm test claim"
         }
       ],
       "closed": "2026-12-21T01:43:03Z",
@@ -2641,7 +2641,7 @@
       "progress": [
         {
           "at": "2026-12-22T16:16:18Z",
-          "note": "freebuff: Fixed formatOperatorStatus in src/phone-command.ts: a failed operator() read now prints 'rotation state unknown \u2014 operator() read FAILED' instead of 'NOT the operator yet'; added regression test in tests/keeper-command.test.ts; bumped data/stats.json unit declared 2346 -> 2347"
+          "note": "freebuff: Fixed formatOperatorStatus in src/phone-command.ts: a failed operator() read now prints 'rotation state unknown — operator() read FAILED' instead of 'NOT the operator yet'; added regression test in tests/keeper-command.test.ts; bumped data/stats.json unit declared 2346 -> 2347"
         },
         {
           "at": "2026-12-22T16:16:24Z",
@@ -3197,7 +3197,7 @@
         },
         {
           "at": "2026-12-23T13:37:46Z",
-          "note": "freebuff: Fixed the carried swap path pre-send guard bypass with sendSwapPathFor in src/flash.ts used by src/execute.ts and the src/keeper.ts arming path; closed the m311 measurement claim done with proof; added 3 tests and 3 red then green proofs; read Base block 74208168 live: deepest allowed path cbBTC \u2192 WETH 0.05% TVL $23,022,013.96, cheapest round trip wstETH \u2192 WETH 0.01% $0.7234 per $1,000; npm test 2515 pass 0 fail on the merged tree, lint exit 0, verify exit 0."
+          "note": "freebuff: Fixed the carried swap path pre-send guard bypass with sendSwapPathFor in src/flash.ts used by src/execute.ts and the src/keeper.ts arming path; closed the m311 measurement claim done with proof; added 3 tests and 3 red then green proofs; read Base block 74208168 live: deepest allowed path cbBTC → WETH 0.05% TVL $23,022,013.96, cheapest round trip wstETH → WETH 0.01% $0.7234 per $1,000; npm test 2515 pass 0 fail on the merged tree, lint exit 0, verify exit 0."
         },
         {
           "at": "2026-12-23T13:38:20Z",
@@ -3209,7 +3209,7 @@
         }
       ],
       "closed": "2026-12-23T13:38:20Z",
-      "proof": "Two faults fixed with three red then green proofs (docs/TEST-RED-PROOFS.md 252 guard proofs on the merged tree after concurrent commit 0580762): carried swap path guard bypass in execute.ts and keeper.ts fixed by sendSwapPathFor; m311 measurement claim closed done with proof; Base block 74208168 on base-rpc.publicnode.com read 05:20:09 PST: deepest allowed path cbBTC \u2192 WETH 0.05% pool 0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1 liquidity 543152805878339797 TVL $23,022,013.96; cheapest round trip wstETH \u2192 WETH 0.01% pool 0x20E068D76f9E90b90604500B84c7e19dCB923e7e: $0.2000 pool fees + $0.0218 price impact + $0.50 flash fee + $0.00165 gas = $0.7234 per $1,000; npm test 2515 pass 0 fail exit 0, npm run lint exit 0, npm run verify exit 0 on the merged tree; no money moved, no key read, no send"
+      "proof": "Two faults fixed with three red then green proofs (docs/TEST-RED-PROOFS.md 252 guard proofs on the merged tree after concurrent commit 0580762): carried swap path guard bypass in execute.ts and keeper.ts fixed by sendSwapPathFor; m311 measurement claim closed done with proof; Base block 74208168 on base-rpc.publicnode.com read 05:20:09 PST: deepest allowed path cbBTC → WETH 0.05% pool 0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1 liquidity 543152805878339797 TVL $23,022,013.96; cheapest round trip wstETH → WETH 0.01% pool 0x20E068D76f9E90b90604500B84c7e19dCB923e7e: $0.2000 pool fees + $0.0218 price impact + $0.50 flash fee + $0.00165 gas = $0.7234 per $1,000; npm test 2515 pass 0 fail exit 0, npm run lint exit 0, npm run verify exit 0 on the merged tree; no money moved, no key read, no send"
     },
     {
       "id": "m314-open-queue-exact-chenzo-copy-paste-lines-li",
@@ -4220,6 +4220,23 @@
       ],
       "closed": "2026-12-27T01:28:15Z",
       "proof": "All three phone faults fixed with red-then-green tests and plain docs: ledger:open opens chain 1 from config and names env key/value on mismatch; check:env-canon catches CHAIN_ID/FLASH_LIQUIDATOR cross-chain mismatch; Node baseline is 24 with host drift test; never-run jobs stay quiet for their first full window while stale runs alert."
+    },
+    {
+      "id": "all-token-price-reads-and-one-chainlink-director",
+      "title": "All-token price reads and one Chainlink directory read",
+      "state": "done",
+      "opened": "2026-12-27T02:00:40Z",
+      "next": "No code action remains. No live keyed API request was sent; set COINMARKETCAP_API_KEY and CRYPTOCOMPARE_API_KEY to live-check the list reads.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-27T02:13:04Z",
+          "note": "freebuff: Added all-token list price reads: coinMarketCapQuotesUrl/coinDeskTickUrl and parseCoinMarketCapPrices/parseCoinDeskPrices in src/api-routes.ts, createTokenPrices in src/price-usd.ts (one CoinMarketCap list request for all symbols, one CoinDesk Data API list request for the remainder, 60 s per-token cache, named failure never zero), 1inch allPrices in src/oneinch.ts (one all-prices URL); and one Chainlink directory read in src/mainnet-oracle.mjs (indexChainlinkDirectory, readChainlinkDirectory) wired once in scripts/liquidation-watch.mjs for every feed classification. Added 10 tests across tests/api-routes.test.ts, tests/price-usd.test.ts, tests/oneinch.test.ts and tests/mainnet-oracle.test.ts; updated docs/RATE-BUDGET.md, docs/KEYS.md, docs/CHANGELOG.md, data/stats.json, criticality.json and generated docs."
+        }
+      ],
+      "closed": "2026-12-27T02:13:04Z",
+      "proof": "All-token list price reads and one Chainlink directory read are implemented and tested; 10 new tests, red then green; no new integrity findings in changed files"
     },
     {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",

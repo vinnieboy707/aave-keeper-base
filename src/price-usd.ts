@@ -37,9 +37,13 @@ import {
   COINDESK_ETH_USD_URL,
   COINMARKETCAP_URL,
   coinDeskErrorMessage,
+  coinDeskTickUrl,
   coinMarketCapErrorMessage,
+  coinMarketCapQuotesUrl,
   parseCoinDeskEthUsd,
+  parseCoinDeskPrices,
   parseCoinMarketCapEthUsd,
+  parseCoinMarketCapPrices,
   positivePrice,
   readApiKey,
 } from './api-routes.js';
@@ -133,8 +137,19 @@ export function priceConfigFromEnv(env: NodeJS.ProcessEnv = process.env): {
 }
 
 type Attempt = { ok: true; usd: number } | { ok: false; code: EthPriceCode; detail: string };
+type RequestAnswer = { ok: true; body: unknown } | { ok: false; code: EthPriceCode; detail: string };
 
-export function createEthUsdPrice(config: PriceUsdConfig, deps: PriceUsdDeps = {}): EthUsdPrice {
+interface PriceTransport {
+  keys: string[];
+  now: () => number;
+  cacheMs: number;
+  scrub: (text: string) => string;
+  request: (url: string, init: RequestInit, label: string) => Promise<RequestAnswer>;
+  sink: PriceUsdLog;
+}
+
+/** The one request path, key scrub and cache window shared by ETH and token prices. */
+function createPriceTransport(config: PriceUsdConfig, deps: PriceUsdDeps): PriceTransport {
   const doFetch = deps.fetchImpl ?? ((url: string, init?: RequestInit) => budgetedFetch('price-eth-usd', url, init));
   const now = deps.now ?? (() => Date.now());
   const cacheMs = Math.max(1_000, config.cacheMs ?? DEFAULT_CACHE_MS);
@@ -158,17 +173,7 @@ export function createEthUsdPrice(config: PriceUsdConfig, deps: PriceUsdDeps = {
     return out.split('\n')[0] ?? '';
   };
 
-  let last: EthUsdReading | undefined;
-
-  function freshValue(): EthUsdReading | undefined {
-    if (last === undefined) return undefined;
-    return now() - last.at >= cacheMs ? undefined : last;
-  }
-
-  async function readBody(
-    response: Response,
-    label: string,
-  ): Promise<{ ok: true; body: unknown } | { ok: false; code: EthPriceCode; detail: string }> {
+  async function readBody(response: Response, label: string): Promise<RequestAnswer> {
     let text: string;
     try {
       text = await response.text();
@@ -183,11 +188,7 @@ export function createEthUsdPrice(config: PriceUsdConfig, deps: PriceUsdDeps = {
   }
 
   /** One request, with the two failures every source shares: no answer, bad status. */
-  async function request(
-    url: string,
-    init: RequestInit,
-    label: string,
-  ): Promise<{ ok: true; body: unknown } | { ok: false; code: EthPriceCode; detail: string }> {
+  async function request(url: string, init: RequestInit, label: string): Promise<RequestAnswer> {
     let response: Response;
     try {
       response = await doFetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
@@ -208,7 +209,7 @@ export function createEthUsdPrice(config: PriceUsdConfig, deps: PriceUsdDeps = {
       let body = '';
       try {
         body = scrub(await response.text());
-  } catch {
+      } catch {
         // strict: the error body is diagnostic only; the HTTP status refusal below is the recorded failure
       }
       return {
@@ -218,6 +219,18 @@ export function createEthUsdPrice(config: PriceUsdConfig, deps: PriceUsdDeps = {
       };
     }
     return readBody(response, label);
+  }
+
+  return { keys, now, cacheMs, scrub, request, sink };
+}
+
+export function createEthUsdPrice(config: PriceUsdConfig, deps: PriceUsdDeps = {}): EthUsdPrice {
+  const { keys, now, cacheMs, scrub, request, sink } = createPriceTransport(config, deps);
+  let last: EthUsdReading | undefined;
+
+  function freshValue(): EthUsdReading | undefined {
+    if (last === undefined) return undefined;
+    return now() - last.at >= cacheMs ? undefined : last;
   }
 
   async function fromCoinMarketCap(): Promise<Attempt> {
@@ -349,6 +362,158 @@ export function createEthUsdPrice(config: PriceUsdConfig, deps: PriceUsdDeps = {
       const detail = `every source failed (${failures.length}): ${failures.join('; ')}`;
       sink.error(`eth/usd unavailable: ${scrub(detail)}`);
       return { ok: false, code: 'unavailable', detail, failures };
+    },
+  };
+}
+
+export type TokenPriceSource = 'coinmarketcap' | 'cryptocompare';
+
+/** One token price in USD, with its source and the time it was read. */
+export interface TokenPriceReading {
+  usd: number;
+  source: TokenPriceSource;
+  at: number;
+  code: 'ok' | 'cached';
+}
+
+/** A requested token that no source priced. Never returned as zero. */
+export interface TokenPriceFailure {
+  symbol: string;
+  detail: string;
+}
+
+export interface TokenPricesResult {
+  /** Requested tokens with a positive price, keyed by upper-case symbol. */
+  prices: Record<string, TokenPriceReading>;
+  /** Requested tokens with no price, each with the named reason. */
+  failed: TokenPriceFailure[];
+}
+
+export interface TokenPriceReader {
+  /** All requested tokens from one list request per source; cache hits cost none. */
+  read: (symbols: readonly string[]) => Promise<TokenPricesResult>;
+  /** The fresh cached price for one symbol, or undefined. */
+  cached: (symbol: string) => TokenPriceReading | undefined;
+  /** How many keys this instance may send, so a test can prove none escapes. */
+  keyCount: () => number;
+}
+
+function normalizeTokenSymbols(symbols: readonly string[]): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of symbols) {
+    const value = String(raw ?? '').trim().toUpperCase();
+    if (value === '') continue;
+    if (!/^[A-Z0-9._$-]+$/.test(value)) {
+      throw new Error(`token symbol ${JSON.stringify(raw)} must contain only letters, digits, '.', '_', '$' or '-'`);
+    }
+    if (seen.has(value)) continue;
+    seen.add(value);
+    out.push(value);
+  }
+  if (out.length === 0) throw new Error('token prices need at least one symbol');
+  return out;
+}
+
+/**
+ * All-token USD prices from the two working market APIs.
+ *
+ * Both endpoints accept a list: CoinMarketCap takes `symbol=ETH,BTC,...` and
+ * the CoinDesk Data API takes `instruments=ETH-USD,BTC-USD,...`, so one
+ * request per source prices every requested token. CoinMarketCap is asked
+ * first; the CoinDesk Data API is asked for the symbols CoinMarketCap did not
+ * price, also as one list request. Every requested symbol ends with either a
+ * positive price and its source and read time, or a named failure. A missing
+ * key skips its source without a request, and a failed item is never zero.
+ */
+export function createTokenPrices(config: PriceUsdConfig, deps: PriceUsdDeps = {}): TokenPriceReader {
+  const { keys, now, cacheMs, scrub, request, sink } = createPriceTransport(config, deps);
+  const cache = new Map<string, TokenPriceReading>();
+
+  return {
+    keyCount: () => keys.length,
+    cached: (symbol: string): TokenPriceReading | undefined => {
+      const hit = cache.get(String(symbol).trim().toUpperCase());
+      if (hit === undefined) return undefined;
+      return now() - hit.at >= cacheMs ? undefined : { ...hit, code: 'cached' };
+    },
+
+    async read(symbols: readonly string[]): Promise<TokenPricesResult> {
+      const requested = normalizeTokenSymbols(symbols);
+      const prices: Record<string, TokenPriceReading> = {};
+      let missing: string[] = [];
+      for (const symbol of requested) {
+        const hit = cache.get(symbol);
+        if (hit !== undefined && now() - hit.at < cacheMs) prices[symbol] = { ...hit, code: 'cached' };
+        else missing.push(symbol);
+      }
+      const reasons = new Map<string, string[]>();
+      const recordFailure = (symbol: string, detail: string): void => {
+        const list = reasons.get(symbol) ?? [];
+        list.push(scrub(detail));
+        reasons.set(symbol, list);
+      };
+
+      for (const source of ['coinmarketcap', 'cryptocompare'] as const) {
+        if (missing.length === 0) break;
+        const key = source === 'coinmarketcap' ? config.coinmarketcapKey : config.cryptocompareKey;
+        const envName = source === 'coinmarketcap' ? 'COINMARKETCAP_API_KEY' : 'CRYPTOCOMPARE_API_KEY';
+        if (key === undefined || key === '') {
+          const detail = `${source}: no key (set ${envName} to use this source)`;
+          for (const symbol of missing) recordFailure(symbol, detail);
+          continue;
+        }
+        const url =
+          source === 'coinmarketcap'
+            ? coinMarketCapQuotesUrl(missing)
+            : coinDeskTickUrl(missing.map((symbol) => `${symbol}-USD`));
+        const answer = await request(
+          url,
+          {
+            headers:
+              source === 'coinmarketcap'
+                ? { 'X-CMC_PRO_API_KEY': key, accept: 'application/json' }
+                : { 'x-api-key': key, accept: 'application/json' },
+          },
+          source,
+        );
+        if (!answer.ok) {
+          const detail = source === 'cryptocompare' ? `${answer.detail} (${CRYPTOCOMPARE_CANON_NOTE})` : answer.detail;
+          sink.warn(`token prices: ${scrub(detail)}`);
+          for (const symbol of missing) recordFailure(symbol, detail);
+          continue;
+        }
+        const parsed = source === 'coinmarketcap' ? parseCoinMarketCapPrices(answer.body) : parseCoinDeskPrices(answer.body);
+        const stillMissing: string[] = [];
+        for (const symbol of missing) {
+          const lookup = source === 'coinmarketcap' ? symbol : `${symbol}-USD`;
+          const usd = parsed[lookup];
+          if (usd !== undefined) {
+            const reading: TokenPriceReading = { usd, source, at: now(), code: 'ok' };
+            cache.set(symbol, reading);
+            prices[symbol] = reading;
+          } else {
+            stillMissing.push(symbol);
+            recordFailure(symbol, `${source}: the body carries no positive ${lookup} price`);
+          }
+        }
+        if (stillMissing.length > 0) {
+          sink.warn(`token prices: ${source}: no positive price for ${stillMissing.join(', ')}`);
+        }
+        missing = stillMissing;
+      }
+
+      const failed: TokenPriceFailure[] = [];
+      for (const symbol of requested) {
+        if (prices[symbol] !== undefined) continue;
+        const detail = (reasons.get(symbol) ?? ['every source failed']).join('; ');
+        failed.push({ symbol, detail });
+      }
+      if (failed.length > 0) {
+        const detail = `every source failed (${failed.length}): ${failed.map((entry) => `${entry.symbol}: ${entry.detail}`).join('; ')}`;
+        sink.error(`token prices unavailable: ${scrub(detail)}`);
+      }
+      return { prices, failed };
     },
   };
 }

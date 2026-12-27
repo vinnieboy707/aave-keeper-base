@@ -427,7 +427,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `https://cgahfflzotplqsanetbb.supabase.co` | endpoint | https://cgahfflzotplqsanetbb.supabase.co | `scripts/terminal-pickup.mjs` | scripts/terminal-pickup.mjs |
 | `https://cgahfflzotplqsanetbb.supabase.co/rest/v1/` | endpoint | https://cgahfflzotplqsanetbb.supabase.co/rest/v1/ | `scripts/host-latency.mjs` | scripts/host-latency.mjs |
 | `https://cloudflare-eth.com` | endpoint | https://cloudflare-eth.com | `scripts/host-latency.mjs` | scripts/host-latency.mjs |
-| `https://data-api.coindesk.com/index/cc/v1/latest/tick` | endpoint | https://data-api.coindesk.com/index/cc/v1/latest/tick | `scripts/api-routes-check.ts` | scripts/api-routes-check.ts, scripts/host-latency.mjs |
+| `https://data-api.coindesk.com/index/cc/v1/latest/tick` | endpoint | https://data-api.coindesk.com/index/cc/v1/latest/tick | `src/api-routes.ts` | src/api-routes.ts, scripts/api-routes-check.ts, scripts/host-latency.mjs |
 | `https://data-api.coindesk.com/index/cc/v1/latest/tick?market=ccix&instruments=ETH-USD` | endpoint | https://data-api.coindesk.com/index/cc/v1/latest/tick?market=ccix&instruments=ETH-USD | `src/api-routes.ts` | src/api-routes.ts |
 | `https://daybreak-rpc.network/` | endpoint | https://daybreak-rpc.network/ | `src/chain.ts` | src/chain.ts |
 | `https://developer.pancakeswap.finance/contracts/v3/addresses` | endpoint | https://developer.pancakeswap.finance/contracts/v3/addresses | `scripts/venue-lender-matrix.ts` | scripts/venue-lender-matrix.ts |
@@ -472,7 +472,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `https://platform.openai.com/api-keys` | endpoint | https://platform.openai.com/api-keys | `src/playbooks.ts` | src/playbooks.ts |
 | `https://polygon-bor-rpc.publicnode.com` | endpoint | https://polygon-bor-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts, scripts/host-latency.mjs |
 | `https://pro-api.coinmarketcap.com/` | endpoint | https://pro-api.coinmarketcap.com/ | `scripts/api-routes-check.ts` | scripts/api-routes-check.ts |
-| `https://pro-api.coinmarketcap.com/v1/cryptocurrency/quotes/latest` | endpoint | https://pro-api.coinmarketcap.com/v1/cryptocurrency/quotes/latest | `scripts/host-latency.mjs` | scripts/host-latency.mjs |
+| `https://pro-api.coinmarketcap.com/v1/cryptocurrency/quotes/latest` | endpoint | https://pro-api.coinmarketcap.com/v1/cryptocurrency/quotes/latest | `src/api-routes.ts` | src/api-routes.ts, scripts/host-latency.mjs |
 | `https://pro-api.coinmarketcap.com/v1/cryptocurrency/quotes/latest?symbol=ETH&convert=USD` | endpoint | https://pro-api.coinmarketcap.com/v1/cryptocurrency/quotes/latest?symbol=ETH&convert=USD | `src/api-routes.ts` | src/api-routes.ts |
 | `https://publicnode.com/llms.txt` | endpoint | https://publicnode.com/llms.txt | `src/chain.ts` | src/chain.ts |
 | `https://raw.githubusercontent.com/0xB10C/ofac-sanctioned-digital-currency-addresses/lists/sanctioned_addresses_ETH.txt` | endpoint | https://raw.githubusercontent.com/0xB10C/ofac-sanctioned-digital-currency-addresses/lists/sanctioned_addresses_ETH.txt | `src/sanctions.ts` | src/sanctions.ts |

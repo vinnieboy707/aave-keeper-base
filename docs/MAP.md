@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 275 |
-| Exported functions | 1087 |
-| Calls mapped | 5357 |
-| Tested by a call | 1064 |
+| Exported functions | 1092 |
+| Calls mapped | 5378 |
+| Tested by a call | 1069 |
 | Untested | 23 |
 
 ## What the map records
@@ -319,22 +319,26 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `formatPtTime` | 259 | `input: Date | number | string` | string (partial) | none | `find`, `formatToParts`, `get`, `getTime`, `isFinite` | yes |
-| `isPtTime` | 271 | `text: string` | boolean (partial) | none | `test` | yes |
-| `readApiKey` | 279 | `env: object | null | undefined`, `name: WorkingApiEnvName` | string \| undefined (partial) | none | `trim` | yes |
-| `scrubKeyValues` | 295 | `text: string`, `env: object | null | undefined` | string (partial) | none | `String`, `filter`, `join`, `map`, `readApiKey`, `replace`, `sort`, `split` | yes |
-| `positivePrice` | 310 | `value: unknown` | number \| undefined (partial) | none | `isFinite` | yes |
-| `parseCoinMarketCapEthUsd` | 322 | `body: unknown` | number \| undefined (partial) | none | `positivePrice`, `recordOf` | yes |
-| `coinMarketCapErrorMessage` | 331 | `body: unknown` | string \| undefined (partial) | none | `recordOf` | yes |
-| `parseCoinDeskEthUsd` | 337 | `body: unknown` | number \| undefined (partial) | none | `entries`, `find`, `positivePrice`, `recordOf`, `toUpperCase` | yes |
-| `coinDeskErrorMessage` | 349 | `body: unknown` | string \| undefined (partial) | none | `recordOf` | yes |
-| `parseOpenRouterReply` | 355 | `body: unknown` | string \| undefined (partial) | none | `isArray`, `recordOf`, `trim` | yes |
-| `openRouterErrorMessage` | 364 | `body: unknown` | string \| undefined (partial) | none | `recordOf` | yes |
-| `probeApi` | 600 | `id: ApiId`, `env: object | null | undefined`, `deps: ApiProbeDeps` (optional) | Promise<ApiRouteRow> (partial) | none | `String`, `find`, `probeWorkingOrDead` | yes |
-| `collectApiStatuses` | 619 | `env: object | null | undefined`, `deps: ApiProbeDeps` (optional) | Promise<ApiRouteRow[]> (partial) | none | `probeWorkingOrDead`, `push` | yes |
-| `apiRouteSummary` | 635 | `rows: readonly ApiRouteRow[]` | ApiRouteSummary · keys: `failed`, `off`, `ready`, `total` | none | `filter` | yes |
-| `formatApiRouteTable` | 655 | `rows: readonly ApiRouteRow[]`, `options: { env?: object | null; now?: Date }` (optional) | string (partial) | none | `apiRouteSummary`, `formatPtTime`, `join`, `map`, `scrubKeyValues`, `tableCell` | yes |
-| `apiRouteViolations` | 688 | `rows: readonly ApiRouteRow[]`, `options: { env?: object | null; output?: string }` (optional) | string[] (partial) | none | `String`, `get`, `has`, `includes`, `isFinite`, `isPtTime`, `push`, `readApiKey`, `set`, `some`, `stringify`, `test`, `trim` | yes |
+| `coinMarketCapQuotesUrl` | 64 | `symbols: readonly string[]` | string (partial) | none | `join`, `map`, `tokenList` | yes |
+| `coinDeskTickUrl` | 75 | `instruments: readonly string[]` | string (partial) | none | `join`, `map`, `tokenList` | yes |
+| `formatPtTime` | 301 | `input: Date | number | string` | string (partial) | none | `find`, `formatToParts`, `get`, `getTime`, `isFinite` | yes |
+| `isPtTime` | 313 | `text: string` | boolean (partial) | none | `test` | yes |
+| `readApiKey` | 321 | `env: object | null | undefined`, `name: WorkingApiEnvName` | string \| undefined (partial) | none | `trim` | yes |
+| `scrubKeyValues` | 337 | `text: string`, `env: object | null | undefined` | string (partial) | none | `String`, `filter`, `join`, `map`, `readApiKey`, `replace`, `sort`, `split` | yes |
+| `positivePrice` | 352 | `value: unknown` | number \| undefined (partial) | none | `isFinite` | yes |
+| `parseCoinMarketCapPrices` | 369 | `body: unknown` | Record<string, number> (partial) | none | `entries`, `positivePrice`, `recordOf`, `toUpperCase`, `trim` | yes |
+| `parseCoinMarketCapEthUsd` | 384 | `body: unknown` | number \| undefined (partial) | none | `parseCoinMarketCapPrices` | yes |
+| `coinMarketCapErrorMessage` | 389 | `body: unknown` | string \| undefined (partial) | none | `recordOf` | yes |
+| `parseCoinDeskPrices` | 399 | `body: unknown` | Record<string, number> (partial) | none | `entries`, `positivePrice`, `recordOf`, `toUpperCase` | yes |
+| `parseCoinDeskEthUsd` | 411 | `body: unknown` | number \| undefined (partial) | none | `parseCoinDeskPrices` | yes |
+| `coinDeskErrorMessage` | 416 | `body: unknown` | string \| undefined (partial) | none | `recordOf` | yes |
+| `parseOpenRouterReply` | 422 | `body: unknown` | string \| undefined (partial) | none | `isArray`, `recordOf`, `trim` | yes |
+| `openRouterErrorMessage` | 431 | `body: unknown` | string \| undefined (partial) | none | `recordOf` | yes |
+| `probeApi` | 667 | `id: ApiId`, `env: object | null | undefined`, `deps: ApiProbeDeps` (optional) | Promise<ApiRouteRow> (partial) | none | `String`, `find`, `probeWorkingOrDead` | yes |
+| `collectApiStatuses` | 686 | `env: object | null | undefined`, `deps: ApiProbeDeps` (optional) | Promise<ApiRouteRow[]> (partial) | none | `probeWorkingOrDead`, `push` | yes |
+| `apiRouteSummary` | 702 | `rows: readonly ApiRouteRow[]` | ApiRouteSummary · keys: `failed`, `off`, `ready`, `total` | none | `filter` | yes |
+| `formatApiRouteTable` | 722 | `rows: readonly ApiRouteRow[]`, `options: { env?: object | null; now?: Date }` (optional) | string (partial) | none | `apiRouteSummary`, `formatPtTime`, `join`, `map`, `scrubKeyValues`, `tableCell` | yes |
+| `apiRouteViolations` | 755 | `rows: readonly ApiRouteRow[]`, `options: { env?: object | null; output?: string }` (optional) | string[] (partial) | none | `String`, `get`, `has`, `includes`, `isFinite`, `isPtTime`, `push`, `readApiKey`, `set`, `some`, `stringify`, `test`, `trim` | yes |
 
 ## `src/arb-priority.ts`
 
@@ -1395,8 +1399,8 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `oneInchConfigFromEnv` | 127 | `env: NodeJS.ProcessEnv` (optional) | OneInchConfig · keys: `apiKey` | none | `trim` | yes |
-| `createOneInchClient` | 175 | `config: OneInchConfig`, `deps: OneInchDeps` (optional) | OneInchClient (partial) · keys: `amount`, `chainId`, `dst`, `dstAmount`, `prices`, `quote`, `spotPrices`, `src` | none | `BigInt`, `String`, `abort`, `budgetedFetch`, `clearTimeout`, `doFetch`, `entries`, `get`, `getJson`, `join`, `json`, `max`, `now`, `pace`, `parsePositive`, `recordOf`, `replace`, `requireChain`, `scrub`, `set`, `setTimeout`, `sleep`, `slice`, `split`, `test`, `text`, `toLowerCase`, `toString`, `trim` | yes |
+| `oneInchConfigFromEnv` | 135 | `env: NodeJS.ProcessEnv` (optional) | OneInchConfig · keys: `apiKey` | none | `trim` | yes |
+| `createOneInchClient` | 183 | `config: OneInchConfig`, `deps: OneInchDeps` (optional) | OneInchClient (partial) · keys: `allPrices`, `amount`, `chainId`, `dst`, `dstAmount`, `prices`, `quote`, `spotPrices`, `src` | none | `BigInt`, `String`, `abort`, `budgetedFetch`, `clearTimeout`, `doFetch`, `entries`, `get`, `getJson`, `join`, `json`, `keys`, `max`, `now`, `pace`, `parsePositive`, `recordOf`, `replace`, `requireChain`, `scrub`, `set`, `setTimeout`, `sleep`, `slice`, `split`, `test`, `text`, `toLowerCase`, `toString`, `trim` | yes |
 
 ## `src/operator-rotation.ts`
 
@@ -1733,8 +1737,9 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `priceConfigFromEnv` | 125 | `env: NodeJS.ProcessEnv` (optional) | {   coinmarketcapKey?: string;   cryptocompareKey?: string; } · keys: `coinmarketcapKey`, `cryptocompareKey` | none | `readApiKey` | yes |
-| `createEthUsdPrice` | 137 | `config: PriceUsdConfig`, `deps: PriceUsdDeps` (optional) | EthUsdPrice (partial) · keys: `body`, `cached`, `code`, `detail`, `keyCount`, `ok`, `usd` | none | `String`, `budgetedFetch`, `coinDeskErrorMessage`, `coinMarketCapErrorMessage`, `doFetch`, `error`, `filter`, `freshValue`, `join`, `max`, `now`, `oracle`, `parse`, `parseCoinDeskEthUsd`, `parseCoinMarketCapEthUsd`, `positivePrice`, `push`, `read`, `readBody`, `redactSecrets`, `request`, `scrub`, `slice`, `split`, `text`, `timeout`, `warn` | yes |
+| `priceConfigFromEnv` | 129 | `env: NodeJS.ProcessEnv` (optional) | {   coinmarketcapKey?: string;   cryptocompareKey?: string; } · keys: `coinmarketcapKey`, `cryptocompareKey` | none | `readApiKey` | yes |
+| `createEthUsdPrice` | 227 | `config: PriceUsdConfig`, `deps: PriceUsdDeps` (optional) | EthUsdPrice (partial) · keys: `cached`, `code`, `detail`, `keyCount`, `ok`, `usd` | none | `String`, `coinDeskErrorMessage`, `coinMarketCapErrorMessage`, `createPriceTransport`, `error`, `freshValue`, `join`, `now`, `oracle`, `parseCoinDeskEthUsd`, `parseCoinMarketCapEthUsd`, `positivePrice`, `push`, `read`, `request`, `scrub`, `warn` | yes |
+| `createTokenPrices` | 429 | `config: PriceUsdConfig`, `deps: PriceUsdDeps` (optional) | TokenPriceReader (partial) · keys: `cached`, `keyCount` | none | `String`, `coinDeskTickUrl`, `coinMarketCapQuotesUrl`, `createPriceTransport`, `error`, `get`, `join`, `map`, `normalizeTokenSymbols`, `now`, `parseCoinDeskPrices`, `parseCoinMarketCapPrices`, `push`, `recordFailure`, `request`, `scrub`, `set`, `toUpperCase`, `trim`, `warn` | yes |
 
 ## `src/profit-floor.ts`
 
