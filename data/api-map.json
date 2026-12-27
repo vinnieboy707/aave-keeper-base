@@ -1814,6 +1814,7 @@
           "callers": [
             "scripts/aave-health-sweep.ts",
             "scripts/aave-history-scan.ts",
+            "scripts/agent-fleet.ts",
             "scripts/audit-seal.ts",
             "scripts/caps-check.ts",
             "scripts/policy-check.ts",
@@ -3285,6 +3286,7 @@
             "src/allow-paths.ts",
             "src/api-routes.ts",
             "src/arb-heartbeat.ts",
+            "src/block-heartbeat.ts",
             "src/borrowers.ts",
             "src/chain-paths.ts",
             "src/chain.ts",
@@ -3722,6 +3724,654 @@
           },
           "refusals": [],
           "callers": []
+        }
+      ]
+    },
+    {
+      "path": "src/agent-fleet.ts",
+      "sha256": "5b1d629296535cab50c118f923495fa420073a91283043f40e2f8797d8e53e5e",
+      "lines": 665,
+      "imports": [
+        {
+          "local": "dualTime",
+          "imported": "dualTime",
+          "from": "./clock.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/agent-fleet.ts",
+          "name": "validateAgentFleet",
+          "line": 226,
+          "params": [
+            {
+              "name": "config",
+              "type": "unknown",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "entries",
+            "includes",
+            "isArray",
+            "isObject",
+            "nonEmpty",
+            "push",
+            "sameSet",
+            "some",
+            "startsWith",
+            "stringList",
+            "test",
+            "unique",
+            "validIso"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/agent-fleet.ts"
+          ]
+        },
+        {
+          "module": "src/agent-fleet.ts",
+          "name": "validateAgentFleetWiring",
+          "line": 341,
+          "params": [
+            {
+              "name": "config",
+              "type": "AgentFleetConfig",
+              "optional": false
+            },
+            {
+              "name": "context",
+              "type": "{ scripts: readonly string[]; fileExists: (path: string) => boolean }",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "fileExists",
+            "has",
+            "push"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/agent-fleet.ts"
+          ]
+        },
+        {
+          "module": "src/agent-fleet.ts",
+          "name": "freshAgentFleetStore",
+          "line": 365,
+          "params": [],
+          "returns": "AgentFleetStore",
+          "returnKeys": [
+            "acks",
+            "messages",
+            "nextId",
+            "schema"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/agent-fleet.ts"
+          ]
+        },
+        {
+          "module": "src/agent-fleet.ts",
+          "name": "validateAgentFleetStore",
+          "line": 370,
+          "params": [
+            {
+              "name": "store",
+              "type": "unknown",
+              "optional": false
+            },
+            {
+              "name": "config",
+              "type": "AgentFleetConfig",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "actionFieldsIn",
+            "add",
+            "entries",
+            "every",
+            "find",
+            "has",
+            "includes",
+            "isArray",
+            "isInteger",
+            "isObject",
+            "map",
+            "nonEmpty",
+            "push",
+            "trim",
+            "validIso"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/agent-fleet.ts"
+          ]
+        },
+        {
+          "module": "src/agent-fleet.ts",
+          "name": "resolveRecipients",
+          "line": 428,
+          "params": [
+            {
+              "name": "config",
+              "type": "AgentFleetConfig",
+              "optional": false
+            },
+            {
+              "name": "to",
+              "type": "string | readonly string[]",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "includes",
+            "join",
+            "map",
+            "push"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "REFUSED message needs at least one recipient",
+            "REFUSED recipient ${item} is not a known agent; known agents: ${agents.join(', ')}"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/agent-fleet.ts",
+          "name": "appendAgentMessage",
+          "line": 445,
+          "params": [
+            {
+              "name": "store",
+              "type": "AgentFleetStore",
+              "optional": false
+            },
+            {
+              "name": "config",
+              "type": "AgentFleetConfig",
+              "optional": false
+            },
+            {
+              "name": "input",
+              "type": "AgentMessageInput",
+              "optional": false
+            },
+            {
+              "name": "nowMs",
+              "type": "number",
+              "optional": true,
+              "default": "Date.now()"
+            }
+          ],
+          "returns": "AgentMessage",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "actionFieldsIn",
+            "dualTime",
+            "find",
+            "includes",
+            "join",
+            "nonEmpty",
+            "now",
+            "padStart",
+            "push",
+            "resolveRecipients",
+            "some",
+            "stringify",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "REFUSED kind ${JSON.stringify(input.kind)} is not one of ${AGENT_MESSAGE_KINDS.join(', ')}",
+            "REFUSED message body is required",
+            "REFUSED message carries action field(s) ${actionFields.join(', ')}; the queue reports only and never signs, sends or app",
+            "REFUSED queue ${JSON.stringify(input.queue)} is not known",
+            "REFUSED queue ${queue.id} is not open to ${from}",
+            "REFUSED sender ${JSON.stringify(input.from)} is not a known agent"
+          ],
+          "callers": [
+            "scripts/agent-fleet.ts"
+          ]
+        },
+        {
+          "module": "src/agent-fleet.ts",
+          "name": "listQueue",
+          "line": 484,
+          "params": [
+            {
+              "name": "store",
+              "type": "AgentFleetStore",
+              "optional": false
+            },
+            {
+              "name": "config",
+              "type": "AgentFleetConfig",
+              "optional": false
+            },
+            {
+              "name": "queueId",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "{ from?: string; unreadFor?: string }",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "AgentMessageView[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "filter",
+            "includes",
+            "map",
+            "messageView",
+            "reverse",
+            "some",
+            "stringify"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "REFUSED agent filter ${JSON.stringify(options.unreadFor)} is not a known agent",
+            "REFUSED queue ${JSON.stringify(queueId)} is not known",
+            "REFUSED sender filter ${JSON.stringify(options.from)} is not a known agent"
+          ],
+          "callers": [
+            "scripts/agent-fleet.ts"
+          ]
+        },
+        {
+          "module": "src/agent-fleet.ts",
+          "name": "agentInbox",
+          "line": 506,
+          "params": [
+            {
+              "name": "store",
+              "type": "AgentFleetStore",
+              "optional": false
+            },
+            {
+              "name": "config",
+              "type": "AgentFleetConfig",
+              "optional": false
+            },
+            {
+              "name": "agentId",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "unreadOnly",
+              "type": "inferred",
+              "optional": true,
+              "default": "false"
+            }
+          ],
+          "returns": "AgentMessageView[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "filter",
+            "includes",
+            "map",
+            "messageView",
+            "reverse",
+            "some",
+            "stringify"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "REFUSED agent ${JSON.stringify(agentId)} is not known"
+          ],
+          "callers": [
+            "scripts/agent-fleet.ts"
+          ]
+        },
+        {
+          "module": "src/agent-fleet.ts",
+          "name": "messageView",
+          "line": 520,
+          "params": [
+            {
+              "name": "store",
+              "type": "AgentFleetStore",
+              "optional": false
+            },
+            {
+              "name": "message",
+              "type": "AgentMessage",
+              "optional": false
+            }
+          ],
+          "returns": "AgentMessageView",
+          "returnKeys": [
+            "ackedBy",
+            "message",
+            "pending",
+            "status"
+          ],
+          "complete": true,
+          "calls": [
+            "filter",
+            "includes",
+            "map"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/agent-fleet.ts",
+          "name": "ackAgentMessage",
+          "line": 528,
+          "params": [
+            {
+              "name": "store",
+              "type": "AgentFleetStore",
+              "optional": false
+            },
+            {
+              "name": "config",
+              "type": "AgentFleetConfig",
+              "optional": false
+            },
+            {
+              "name": "input",
+              "type": "{ messageId: string; agent: string; feedback: string; adjustment?: string }",
+              "optional": false
+            },
+            {
+              "name": "nowMs",
+              "type": "number",
+              "optional": true,
+              "default": "Date.now()"
+            }
+          ],
+          "returns": "AgentAck",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "actionFieldsIn",
+            "dualTime",
+            "find",
+            "includes",
+            "join",
+            "nonEmpty",
+            "now",
+            "push",
+            "some",
+            "stringify",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "REFUSED ${input.agent} already acknowledged ${message.id}",
+            "REFUSED acknowledgement carries action field(s) ${actionFields.join(', ')}",
+            "REFUSED agent ${JSON.stringify(input.agent)} is not known",
+            "REFUSED agent ${input.agent} is not a recipient of ${message.id}",
+            "REFUSED feedback must be at least ${AGENT_FEEDBACK_MIN_CHARS} characters: a read without feedback is silence",
+            "REFUSED message ${JSON.stringify(input.messageId)} does not exist"
+          ],
+          "callers": [
+            "scripts/agent-fleet.ts"
+          ]
+        },
+        {
+          "module": "src/agent-fleet.ts",
+          "name": "queueDigest",
+          "line": 563,
+          "params": [
+            {
+              "name": "store",
+              "type": "AgentFleetStore",
+              "optional": false
+            },
+            {
+              "name": "config",
+              "type": "AgentFleetConfig",
+              "optional": false
+            },
+            {
+              "name": "nowMs",
+              "type": "number",
+              "optional": true,
+              "default": "Date.now()"
+            },
+            {
+              "name": "maxAgeMs",
+              "type": "number",
+              "optional": true,
+              "default": "AGENT_UNREAD_MAX_AGE_MS"
+            }
+          ],
+          "returns": "AgentQueueDigest",
+          "returnKeys": [
+            "acknowledged",
+            "byAgent",
+            "byQueue",
+            "ok",
+            "open",
+            "stale",
+            "total"
+          ],
+          "complete": false,
+          "calls": [
+            "max",
+            "messageView",
+            "now",
+            "push",
+            "timeOf"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/agent-fleet.ts"
+          ]
+        },
+        {
+          "module": "src/agent-fleet.ts",
+          "name": "webhookRecipientsFor",
+          "line": 621,
+          "params": [
+            {
+              "name": "config",
+              "type": "AgentFleetConfig",
+              "optional": false
+            },
+            {
+              "name": "event",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find",
+            "stringify"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "REFUSED webhook event ${JSON.stringify(event)} is not in ${AGENT_FLEET_CONFIG_PATH}"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/agent-fleet.ts",
+          "name": "agentWebhookEnvelope",
+          "line": 628,
+          "params": [
+            {
+              "name": "message",
+              "type": "AgentMessage",
+              "optional": false
+            }
+          ],
+          "returns": "AgentWebhookEnvelope",
+          "returnKeys": [
+            "at",
+            "event",
+            "from",
+            "key",
+            "kind",
+            "messageId",
+            "queue",
+            "text",
+            "to"
+          ],
+          "complete": true,
+          "calls": [
+            "slice"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/agent-fleet.ts"
+          ]
+        },
+        {
+          "module": "src/agent-fleet.ts",
+          "name": "logLineFor",
+          "line": 644,
+          "params": [
+            {
+              "name": "kind",
+              "type": "'message' | 'ack'",
+              "optional": false
+            },
+            {
+              "name": "value",
+              "type": "AgentMessage | AgentAck",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "stringify"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/agent-fleet.ts"
+          ]
+        },
+        {
+          "module": "src/agent-fleet.ts",
+          "name": "formatAgentFleet",
+          "line": 649,
+          "params": [
+            {
+              "name": "config",
+              "type": "AgentFleetConfig",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "filter",
+            "includes",
+            "join",
+            "map",
+            "push"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/agent-fleet.ts"
+          ]
         }
       ]
     },
@@ -7662,6 +8312,193 @@
       ]
     },
     {
+      "path": "src/block-heartbeat.ts",
+      "sha256": "73e3fef82c860a4b387dc60785fd2349380411658e2a1d32442b603c4ac7b36d",
+      "lines": 343,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/block-heartbeat.ts",
+          "name": "nextPollDelayMs",
+          "line": 142,
+          "params": [
+            {
+              "name": "chain",
+              "type": "HeartbeatChain",
+              "optional": false
+            },
+            {
+              "name": "nowMs",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "lastPollMs",
+              "type": "number",
+              "optional": true
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "isChain",
+            "max"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "unknown heartbeat chain ${String(chain)}"
+          ],
+          "callers": [
+            "scripts/arb-heartbeat.ts"
+          ]
+        },
+        {
+          "module": "src/block-heartbeat.ts",
+          "name": "heartbeatBudgetMs",
+          "line": 150,
+          "params": [
+            {
+              "name": "chain",
+              "type": "HeartbeatChain",
+              "optional": false
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "isChain"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "unknown heartbeat chain ${String(chain)}"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/block-heartbeat.ts",
+          "name": "withinComputeBudget",
+          "line": 155,
+          "params": [
+            {
+              "name": "computeMs",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "triggerChain",
+              "type": "HeartbeatChain",
+              "optional": false
+            }
+          ],
+          "returns": "boolean",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "heartbeatBudgetMs",
+            "isFinite"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/block-heartbeat.ts",
+          "name": "discoverTokenCycles",
+          "line": 290,
+          "params": [
+            {
+              "name": "edges",
+              "type": "readonly TokenPairEdge[]",
+              "optional": false
+            },
+            {
+              "name": "minHops",
+              "type": "inferred",
+              "optional": true,
+              "default": "3"
+            },
+            {
+              "name": "maxHops",
+              "type": "inferred",
+              "optional": true,
+              "default": "4"
+            }
+          ],
+          "returns": "TokenCycle[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "add",
+            "entries",
+            "get",
+            "has",
+            "includes",
+            "join",
+            "localeCompare",
+            "max",
+            "min",
+            "push",
+            "set",
+            "sort",
+            "values",
+            "walk"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/arb-heartbeat.ts"
+          ]
+        },
+        {
+          "module": "src/block-heartbeat.ts",
+          "name": "formatTokenCycle",
+          "line": 340,
+          "params": [
+            {
+              "name": "cycle",
+              "type": "TokenCycle",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "join"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/arb-heartbeat.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/borrowers.ts",
       "sha256": "793cb357b73f2e62527e967e399ba0a738247a666a1a3b74d897d436bcd35f74",
       "lines": 427,
@@ -10079,6 +10916,7 @@
             "scripts/arbitrage-scan.ts",
             "scripts/daily-ops.ts",
             "scripts/eyes-scan.ts",
+            "src/agent-fleet.ts",
             "src/arbitrage.ts",
             "src/eyes.ts",
             "src/gap-watch.ts",
@@ -11127,6 +11965,7 @@
             "MIN_SIGNER_ETH must be greater than 0; a zero operator gas reserve is refused"
           ],
           "callers": [
+            "scripts/agent-fleet.ts",
             "scripts/allow-paths.ts",
             "scripts/balance.ts",
             "scripts/deploy.ts",
@@ -12689,6 +13528,7 @@
             "scripts/aave-health-sweep.ts",
             "scripts/aave-history-scan.ts",
             "scripts/activate.ts",
+            "scripts/agent-fleet.ts",
             "scripts/allow-paths.ts",
             "scripts/db-sync.ts",
             "scripts/finish-mainnet.ts",
@@ -12701,7 +13541,9 @@
             "src/aave-history-scan.ts",
             "src/abi.ts",
             "src/activation.ts",
+            "src/agent-fleet.ts",
             "src/allow-paths.ts",
+            "src/block-heartbeat.ts",
             "src/bundle-preflight.ts",
             "src/chain-paths.ts",
             "src/dashboard.ts",
@@ -20002,6 +20844,7 @@
             "src/arbitrage.ts",
             "src/attempts.ts",
             "src/balance-report.ts",
+            "src/block-heartbeat.ts",
             "src/borrowers.ts",
             "src/bundle-preflight.ts",
             "src/caps.ts",
@@ -41779,6 +42622,7 @@
             "missing_rpc"
           ],
           "callers": [
+            "scripts/arb-heartbeat.ts",
             "scripts/solana-scan.ts"
           ]
         },
@@ -41876,7 +42720,9 @@
             "network",
             "rpc_error"
           ],
-          "callers": []
+          "callers": [
+            "scripts/arb-heartbeat.ts"
+          ]
         },
         {
           "module": "src/solana.ts",
@@ -42349,6 +43195,7 @@
             "scripts/loops-check.ts",
             "scripts/spec-check.ts",
             "scripts/verify-contract.ts",
+            "src/agent-fleet.ts",
             "src/env-canon.ts",
             "src/loop.ts",
             "src/secrets.ts"
@@ -47415,6 +48262,154 @@
       "functions": []
     },
     {
+      "path": "scripts/agent-fleet.ts",
+      "sha256": "ec3a110b13af24a99761237a0775b82c0564b32c1bc0fe2cfc69616ee26a27ba",
+      "lines": 276,
+      "imports": [
+        {
+          "local": "appendFileSync",
+          "imported": "appendFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "renameSync",
+          "imported": "renameSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        },
+        {
+          "local": "resolve",
+          "imported": "resolve",
+          "from": "node:path"
+        },
+        {
+          "local": "fileURLToPath",
+          "imported": "fileURLToPath",
+          "from": "node:url"
+        },
+        {
+          "local": "AGENT_FLEET_CONFIG_PATH",
+          "imported": "AGENT_FLEET_CONFIG_PATH",
+          "from": "../src/agent-fleet.js"
+        },
+        {
+          "local": "AGENT_FLEET_LOG_PATH",
+          "imported": "AGENT_FLEET_LOG_PATH",
+          "from": "../src/agent-fleet.js"
+        },
+        {
+          "local": "AGENT_FLEET_STORE_PATH",
+          "imported": "AGENT_FLEET_STORE_PATH",
+          "from": "../src/agent-fleet.js"
+        },
+        {
+          "local": "ackAgentMessage",
+          "imported": "ackAgentMessage",
+          "from": "../src/agent-fleet.js"
+        },
+        {
+          "local": "agentInbox",
+          "imported": "agentInbox",
+          "from": "../src/agent-fleet.js"
+        },
+        {
+          "local": "agentWebhookEnvelope",
+          "imported": "agentWebhookEnvelope",
+          "from": "../src/agent-fleet.js"
+        },
+        {
+          "local": "appendAgentMessage",
+          "imported": "appendAgentMessage",
+          "from": "../src/agent-fleet.js"
+        },
+        {
+          "local": "formatAgentFleet",
+          "imported": "formatAgentFleet",
+          "from": "../src/agent-fleet.js"
+        },
+        {
+          "local": "freshAgentFleetStore",
+          "imported": "freshAgentFleetStore",
+          "from": "../src/agent-fleet.js"
+        },
+        {
+          "local": "listQueue",
+          "imported": "listQueue",
+          "from": "../src/agent-fleet.js"
+        },
+        {
+          "local": "logLineFor",
+          "imported": "logLineFor",
+          "from": "../src/agent-fleet.js"
+        },
+        {
+          "local": "queueDigest",
+          "imported": "queueDigest",
+          "from": "../src/agent-fleet.js"
+        },
+        {
+          "local": "validateAgentFleet",
+          "imported": "validateAgentFleet",
+          "from": "../src/agent-fleet.js"
+        },
+        {
+          "local": "validateAgentFleetStore",
+          "imported": "validateAgentFleetStore",
+          "from": "../src/agent-fleet.js"
+        },
+        {
+          "local": "validateAgentFleetWiring",
+          "imported": "validateAgentFleetWiring",
+          "from": "../src/agent-fleet.js"
+        },
+        {
+          "local": "AgentFleetConfig",
+          "imported": "AgentFleetConfig",
+          "from": "../src/agent-fleet.js"
+        },
+        {
+          "local": "AgentFleetStore",
+          "imported": "AgentFleetStore",
+          "from": "../src/agent-fleet.js"
+        },
+        {
+          "local": "AgentMessageKind",
+          "imported": "AgentMessageKind",
+          "from": "../src/agent-fleet.js"
+        },
+        {
+          "local": "AgentMessageView",
+          "imported": "AgentMessageView",
+          "from": "../src/agent-fleet.js"
+        }
+      ],
+      "functions": []
+    },
+    {
       "path": "scripts/ai-status.ts",
       "sha256": "9a350e146c7fb22b87e79ea1e2470728a6b12ddfd6944805d7c95d2941d5f168",
       "lines": 203,
@@ -47982,9 +48977,14 @@
     },
     {
       "path": "scripts/arb-heartbeat.ts",
-      "sha256": "bdd7e834875c6930a9345d0fc5bb0fe4f69ac21683e061da26afe55d92f494f8",
-      "lines": 412,
+      "sha256": "d7fa825651e4005a926a6840e119fbca81bf1b75d25bbc12bacb0bc50be673db",
+      "lines": 618,
       "imports": [
+        {
+          "local": "appendFileSync",
+          "imported": "appendFileSync",
+          "from": "node:fs"
+        },
         {
           "local": "mkdirSync",
           "imported": "mkdirSync",
@@ -48111,6 +49111,46 @@
           "from": "../src/eyes.js"
         },
         {
+          "local": "Gate",
+          "imported": "BlockHeartbeatGate",
+          "from": "../src/block-heartbeat.js"
+        },
+        {
+          "local": "CHAIN_BLOCK_PROFILES",
+          "imported": "CHAIN_BLOCK_PROFILES",
+          "from": "../src/block-heartbeat.js"
+        },
+        {
+          "local": "discoverTokenCycles",
+          "imported": "discoverTokenCycles",
+          "from": "../src/block-heartbeat.js"
+        },
+        {
+          "local": "formatTokenCycle",
+          "imported": "formatTokenCycle",
+          "from": "../src/block-heartbeat.js"
+        },
+        {
+          "local": "nextPollDelayMs",
+          "imported": "nextPollDelayMs",
+          "from": "../src/block-heartbeat.js"
+        },
+        {
+          "local": "HeartbeatChain",
+          "imported": "HeartbeatChain",
+          "from": "../src/block-heartbeat.js"
+        },
+        {
+          "local": "SweepPlan",
+          "imported": "SweepPlan",
+          "from": "../src/block-heartbeat.js"
+        },
+        {
+          "local": "TokenPairEdge",
+          "imported": "TokenPairEdge",
+          "from": "../src/block-heartbeat.js"
+        },
+        {
           "local": "readL1FeeUsd",
           "imported": "readL1FeeUsd",
           "from": "../src/l1-fee.js"
@@ -48138,6 +49178,16 @@
         {
           "local": "scanSolanaQuote",
           "imported": "scanSolanaQuote",
+          "from": "../src/solana.js"
+        },
+        {
+          "local": "solanaRpcCall",
+          "imported": "solanaRpcCall",
+          "from": "../src/solana.js"
+        },
+        {
+          "local": "solanaRpcConfig",
+          "imported": "solanaRpcConfig",
           "from": "../src/solana.js"
         }
       ],

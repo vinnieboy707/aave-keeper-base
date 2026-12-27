@@ -175,7 +175,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/tuning.ts` | code | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `tuning.test.ts` | A bound that is too wide is a judgement call the test cannot make. |
 | `src/v3-math.ts` | code | Exact Uniswap V3 exact-input quote from sqrtPriceX96 and in-range liquidity, with price limits and a path composer. | `v3-math.test.ts` | Assumes the trade stays inside the current tick range; crossing is refused, not modelled. |
 
-### Tier 2 — Runtime control (76)
+### Tier 2 — Runtime control (78)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -189,8 +189,10 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/accountability.ts` | code | Log accountability: known-issue merge with no mute or dedupe suppression, fix proof requirements, VP report listing every open issue, and failed reads reported as FAILED. | `accountability.test.ts` | — |
 | `src/accuracy.ts` | code | R8 accuracy and persistence: a read is a value with its source and read time or FAILED, the four-rung ladder inside the caps, two independent sources for a money number, and a send attempted once. | `accuracy.test.ts` | No existing read path calls it yet, and the 20 s and 40 s timeouts are passed to the call but not proven by a wait. |
 | `src/active-listening.ts` | runtime | Active-listening gate module: listener parts, heartbeats, max age, strict retries/backoff/auto-restart | — | — |
+| `src/agent-fleet.ts` | module | Pure agent fleet rules: validates eight agents, jobs, six queues open to every agent, feedback-required acknowledgements, append-only log records, stale-message digest, report-only webhook envelopes and refusal of action-shaped fields. | `agent-fleet.test.ts` | Pure rules only; live queue dispatch and deployed relay delivery are not run here. |
 | `src/alerts.ts` | code | Alert delivery, channel validation and key redaction. | `alerts.test.ts`<br>`redaction.test.ts` | Live delivery is only checked by keys:check, not by a test. |
 | `src/balance-report.ts` | code | Report contract for balances and funding diagnosis: status line, token lines and the no-ETH/tokens-only distinction. | `balance-report.test.ts` | None known. |
+| `src/block-heartbeat.ts` | module | Pure block heartbeat scheduler: per-chain cadence profiles with sources, stagger delays, off-chain compute budgets, one all-chain sweep per new block with coalescing and duplicate rejection, compute timing and same-chain multihop cycle candidate discovery. | `block-heartbeat.test.ts` | Multihop candidates are not quoted per leg and no multileg plan is built; live block polling is not run here. |
 | `src/borrowers.ts` | code | Rebuilds the borrower set from Borrow logs in 100-block mainnet chunks (40,000 on Base) with configured-host and measured public-host fallback, skips rpc.flashbots.net for log ranges, cools a host that answers 403 or 429 for 5 minutes after one concise line with no request body, splits ranges refused for size, and fails closed when every host refuses or is cooling. | `borrowers.test.ts`<br>`scout-targets.test.ts` | None known. |
 | `src/brain-heartbeat.ts` | code | Off-host keeper liveness writer for Cloud Brain: posts { at, state } to POST /_heartbeat with Authorization: Bearer BRAIN_TOKEN, throttled to BRAIN_HEARTBEAT_MS, non-blocking and non-throwing, with the token never in a URL or log. | `brain-heartbeat.test.ts` | No live POST to Cloud Brain runs in this workspace; the Worker route is proven by cloud-brain tests and the heartbeat client by a fake fetch. |
 | `src/close-approach.ts` | module | Close-approach health webhook ladder for the 97 watched mainnet Aave accounts: exact bigint thresholds 1.01, 1.005, 1.002, 1.001, 1.0005, 1.0001, then every 0.00001 down to 1.0000; raw 18-decimal health compared without rounding; one alert per downward crossing; re-arm only above threshold plus the 0.0001 margin; payload receiver chenzo with exact health, debt, block, America/Los_Angeles read time and threshold; delivery to the keeper phone webhook with error logs and retries. Also refuses duplicates (one fired flag per account and step), missing health, debt, block (must be at least 1) or read time, and failed or incomplete reads via closeApproachReadingFromRead and closeApproachPayloadFaults before any webhook call. | `close-approach.test.ts`<br>`audit-m307-m309.test.ts` | The guard state is in memory per keeper process; a restart re-arms all steps, so a step crossed while the keeper was down fires on the first read after restart. Delivery uses the shared keeper phone webhook and its hourly limit; a lost response after a successful send could be retried by the webhook layer, but the ladder itself never re-fires without a recovery above the reset margin. |
@@ -256,7 +258,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/rate-budget.test.ts` | test | Ten m368 rate budget rule guards: host table sources and no guessed limit, one planned schedule and radar cost, over budget refused, headroom refused, fallback before limit, limit error backoff and rate cut, failed host skipped, missing-limit refusal, real fetch 429 fallback and unlisted host refusal without printing the URL. | — | Each rule was proven red exit 1 then green exit 0 on 2026-12-26 20:48 UTC. |
 | `tests/self-maintain.test.ts` | test | Twelve self-maintain guards including five fault drills (kill keeper, break RPC host, remove report, fill rate budget, paused contract in fork snapshot), plus heartbeats, resume, restart backoff, maintenance fixes, report and status page headings and margins. | — | Fork drill uses a fork-state snapshot because no Foundry toolchain is installed here. |
 
-### Tier 3 — Operator tooling and guards (552)
+### Tier 3 — Operator tooling and guards (555)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -323,6 +325,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/activate.ts` | script | Executes the ramp: retries, playbooks, isolation and telemetry. | — | — |
 | `scripts/active-listening-check.mjs` | tooling | Active-listening gate check | — | — |
 | `scripts/agent-board.mjs` | tooling | The one writer for data/agent-boards.json: open, start (accepted), needs-help (exact question), escalate, decide (Tier 2 reviewer), act (main VP after approval) and close-refusal (main VP only). Validates before writing; no key, no network, no money path. | — | — |
+| `scripts/agent-fleet.ts` | script | Agent fleet CLI (npm run agent:fleet): lists agents and queues, posts and lists messages, reads inboxes, records written-feedback acknowledgements, reports pending/stale queues and runs the read-only check gate. | — | The relay receiver is a reference module and live webhook delivery is not verified; no background dispatcher is deployed. |
 | `scripts/AGENTS.md` | docs | The agent contract for scripts/: R1 and R3, with the files that sign, send, read a key or report keeper health. | — | — |
 | `scripts/ai-status.ts` | script | AI resource env status CLI (npm run ai:status): reads config/ai-resources.json, lists every env name the config names with the config entries that name it, prints SET or MISSING with a PT read time as a table or JSON, and never prints a value. Read-only; exits 1 only when the config cannot be read or holds an invalid or empty env list. | — | — |
 | `scripts/allow-paths.ts` | tooling | Owner-only step for Base or chain 1: picks the chain from CHAIN_ID, builds the chain's path list from the pool's own reserves and live Uniswap pools, refuses a token with no code, exits 1 before any key read or send when any path check failed, refuses a key that is not owner(), a failed or missing fee estimate, a failed balance read, a balance below the gas priced at maxFeePerGas, then sends setPathAllowed for each pending path with the pinned maxFeePerGas and maxPriorityFeePerGas and reads every path back. Prints the gas, the cost in ETH and USD, and each dropped path with its reason. | — | The sends need the owner key where it runs, and the key is never in the command. Re-run after any path is added to SWAP_PATHS. |
@@ -555,6 +558,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/activation.test.ts` | test | Pins the activation graph, isolation of failures and the gauges. | — | — |
 | `tests/active-listening.test.ts` | tooling | Active-listening gate tests | — | — |
 | `tests/agent-boards.test.ts` | test | Pins the tiered agent board rules: three linked boards and overseers, missing link and overseer red cases, skipped approval red cases, the Tier 1 -> Tier 2 -> Tier 3 workflow, main VP-only refusal closure, CLI writes, and the gate red then green. | — | — |
+| `tests/agent-fleet.test.ts` | test | Offline guards for the agent fleet: eight agents and jobs, six queues open to all, written feedback requirement, stale queue failure, action-field refusal, report-only webhook receiver behavior and real config wiring. | — | Uses synthetic messages and fake HTTP requests; no live relay or background worker is exercised. |
 | `tests/agent-learning.test.ts` | test | Tests for the learning log and strategy lab scaffold. | — | — |
 | `tests/agent-learning.test.ts` | test | Tests for the learning log and strategy lab scaffold. | — | — |
 | `tests/agents-md-numbers.test.ts` | test | Pins every hard number in root AGENTS.md to the code constant and the latest measured gas read: the gas plus one cent floor, chain ids, contract and role addresses, deploy block and byte size, RPC order, event, rule, refusal, round, roll and landing counts, and the measured gas floor arithmetic. | — | — |
@@ -575,6 +579,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/audit-open-faults.test.ts` | test | 16 guards for the 5 open rows of UNGUARDED-FAULTS, the 2 closed rows, the global missing-audit-path rule, one guard per open AUDIT-RESOLUTION row (M-1, M-2, M-3, L-3, I-1..I-4, P-A, P-D, F2, F3, F4, F5, F6, F7, V2-GAP), and an audit-doc coverage guard requiring a status row in the m308 report for every audit doc. | — | — |
 | `tests/balance-report.test.ts` | test | Balance report contract, including a spawned CLI that must fail. | — | — |
 | `tests/bidder.test.ts` | test | Pins the five refusals, the profit clamp, and the ceiling as a hard edge across six profit levels. | — | — |
+| `tests/block-heartbeat.test.ts` | test | Offline guards for block cadence, staggering, off-chain budget, one-sweep gate with coalescing and duplicate rejection, and same-chain multihop cycle discovery. | — | Uses fake block observations and deterministic timing; no live RPC block watch is run in the suite. |
 | `tests/borrower-buckets.test.ts` | test | Guards for the m343 borrower buckets: pure bucket, ETA, config decode and FAILED-not-zero checks plus the committed gz result counts, required row fields, UNKNOWN handling and score arithmetic. | — | — |
 | `tests/borrowers.test.ts` | test | Proves mainnet Borrow scans use 100-block chunks, fall back across hosts on refusal or rate limit with one concise host cooldown line, redact a keyed URL, cool a 403 or 429 host for five minutes with no request body logged, skip rpc.flashbots.net for log ranges, split size-refused ranges without dropping blocks, fail closed when every host refuses or is cooling and retry from the first unread block, keep reading every chunk after the borrower cap, and include the measured mainnet fallback hosts. | — | — |
 | `tests/brain-heartbeat.test.ts` | test | Offline tests for the Cloud Brain heartbeat writer: env name, URL and interval validation, authenticated request shape, throttle, coalescing, counted failures, token scrubbing and no money path. | — | — |
@@ -927,6 +932,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/aave-health-sweep.ts` | 2 | → | `src/health-exact.ts` | 1 | Tier 2 consumes money code |
 | `src/activation-state.ts` | 3 | → | `src/activation.ts` | 3 | same tier |
 | `src/activation-state.ts` | 3 | → | `src/notices.ts` | 2 | Tier 3 consumes money code |
+| `src/agent-fleet.ts` | 2 | → | `src/clock.ts` | 1 | Tier 2 consumes money code |
 | `src/alerts.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
 | `src/allow-paths.ts` | 1 | → | `src/logger.ts` | 1 | same tier |
 | `src/allow-paths.ts` | 1 | → | `src/policy.ts` | 1 | same tier |
@@ -1244,7 +1250,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/config.ts` | 1 | 12 | `src/chain.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts`<br>`src/signer.ts` |
 | `src/health-exact.ts` | 1 | 11 | `src/hot-list.ts`<br>`src/market.ts`<br>`src/triggers.ts` |
 | `src/profit-floor.ts` | 0 | 11 | `src/arbitrage.ts`<br>`src/attempts.ts`<br>`src/gas-bid.ts`<br>`src/market.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay.ts`<br>`src/sizing.ts` |
-| `src/clock.ts` | 1 | 9 | `src/arbitrage.ts`<br>`src/attempts.ts`<br>`src/logger.ts`<br>`src/replay-loop.ts` |
+| `src/clock.ts` | 1 | 10 | `src/arbitrage.ts`<br>`src/attempts.ts`<br>`src/logger.ts`<br>`src/replay-loop.ts` |
 | `src/chains.ts` | 1 | 8 | `src/chain.ts`<br>`src/config.ts`<br>`src/execute.ts` |
 | `src/market.ts` | 1 | 8 | `src/caps.ts`<br>`src/execute.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts` |
 | `src/rate-budget.ts` | 0 | 8 | `src/chain.ts`<br>`src/price-usd.ts` |

@@ -5379,6 +5379,28 @@
         "at": "2026-12-26T20:19:03Z",
         "expires": "2026-12-27T00:19:03Z"
       }
+    },
+    {
+      "id": "m375-agent-fleet-queues-webhook-map-and-per-bloc",
+      "title": "m375 agent fleet queues, webhook map and per-block heartbeat",
+      "state": "open",
+      "opened": "2026-12-27T04:11:32Z",
+      "next": "None; live relay deploy, live --watch-blocks run, multihop per-leg quote/plan and live signer remain gated on Chenzo key/deploy decision and live facts outside reach; pre-existing check:complete flag on old m371 handoff log remains due immutable log rule",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-27T04:15:33Z",
+          "note": "freebuff: Added the eight-agent worker fleet and six open shared queues with written-feedback acknowledgements, append-only log, stale-queue gate and report-only /agent webhook receiver; added the staggered per-block all-chain heartbeat gate, parallel probe loop, --watch-blocks mode, sweep log and multihop candidate discovery with research doc; wired config, tests, gates, vocabulary, criticality, stats and docs."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
+        "at": "2026-12-27T04:15:33Z",
+        "expires": "2026-12-27T08:15:33Z"
+      }
     }
   ]
 }

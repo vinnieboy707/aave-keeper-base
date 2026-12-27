@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 277 |
-| Exported functions | 1097 |
-| Calls mapped | 5425 |
-| Tested by a call | 1097 |
+| Modules | 280 |
+| Exported functions | 1117 |
+| Calls mapped | 5540 |
+| Tested by a call | 1117 |
 | Untested | 0 |
 
 ## What the map records
@@ -180,6 +180,26 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `checkActiveListening` | 64 | `heartbeats: readonly Heartbeat[]`, `nowMs: number`, `maxAgeMs: number` (optional) | ListeningResult · keys: `failures`, `ok` | none | `get`, `push`, `set` | yes |
 | `formatListeningFailure` | 87 | `failure: ListeningFailure` | string (partial) | none | none | yes |
+
+## `src/agent-fleet.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `validateAgentFleet` | 226 | `config: unknown` | string[] (partial) | none | `String`, `entries`, `includes`, `isArray`, `isObject`, `nonEmpty`, `push`, `sameSet`, `some`, `startsWith`, `stringList`, `test`, `unique`, `validIso` | yes |
+| `validateAgentFleetWiring` | 341 | `config: AgentFleetConfig`, `context: { scripts: readonly string[]; fileExists: (path: string) => boolean }` | string[] (partial) | none | `fileExists`, `has`, `push` | yes |
+| `freshAgentFleetStore` | 365 | none | AgentFleetStore · keys: `acks`, `messages`, `nextId`, `schema` | none | none | yes |
+| `validateAgentFleetStore` | 370 | `store: unknown`, `config: AgentFleetConfig` | string[] (partial) | none | `String`, `actionFieldsIn`, `add`, `entries`, `every`, `find`, `has`, `includes`, `isArray`, `isInteger`, `isObject`, `map`, `nonEmpty`, `push`, `trim`, `validIso` | yes |
+| `resolveRecipients` | 428 | `config: AgentFleetConfig`, `to: string | readonly string[]` | string[] (partial) | none | `includes`, `join`, `map`, `push` | yes |
+| `appendAgentMessage` | 445 | `store: AgentFleetStore`, `config: AgentFleetConfig`, `input: AgentMessageInput`, `nowMs: number` (optional) | AgentMessage (partial) | none | `String`, `actionFieldsIn`, `dualTime`, `find`, `includes`, `join`, `nonEmpty`, `now`, `padStart`, `push`, `resolveRecipients`, `some`, `stringify`, `trim` | yes |
+| `listQueue` | 484 | `store: AgentFleetStore`, `config: AgentFleetConfig`, `queueId: string`, `options: { from?: string; unreadFor?: string }` (optional) | AgentMessageView[] (partial) | none | `filter`, `includes`, `map`, `messageView`, `reverse`, `some`, `stringify` | yes |
+| `agentInbox` | 506 | `store: AgentFleetStore`, `config: AgentFleetConfig`, `agentId: string`, `unreadOnly: inferred` (optional) | AgentMessageView[] (partial) | none | `filter`, `includes`, `map`, `messageView`, `reverse`, `some`, `stringify` | yes |
+| `messageView` | 520 | `store: AgentFleetStore`, `message: AgentMessage` | AgentMessageView · keys: `ackedBy`, `message`, `pending`, `status` | none | `filter`, `includes`, `map` | yes |
+| `ackAgentMessage` | 528 | `store: AgentFleetStore`, `config: AgentFleetConfig`, `input: { messageId: string; agent: string; feedback: string; adjustment?: string }`, `nowMs: number` (optional) | AgentAck (partial) | none | `actionFieldsIn`, `dualTime`, `find`, `includes`, `join`, `nonEmpty`, `now`, `push`, `some`, `stringify`, `trim` | yes |
+| `queueDigest` | 563 | `store: AgentFleetStore`, `config: AgentFleetConfig`, `nowMs: number` (optional), `maxAgeMs: number` (optional) | AgentQueueDigest (partial) · keys: `acknowledged`, `byAgent`, `byQueue`, `ok`, `open`, `stale`, `total` | none | `max`, `messageView`, `now`, `push`, `timeOf` | yes |
+| `webhookRecipientsFor` | 621 | `config: AgentFleetConfig`, `event: string` | string[] (partial) | none | `find`, `stringify` | yes |
+| `agentWebhookEnvelope` | 628 | `message: AgentMessage` | AgentWebhookEnvelope · keys: `at`, `event`, `from`, `key`, `kind`, `messageId`, `queue`, `text`, `to` | none | `slice` | yes |
+| `logLineFor` | 644 | `kind: 'message' | 'ack'`, `value: AgentMessage | AgentAck` | string (partial) | none | `stringify` | yes |
+| `formatAgentFleet` | 649 | `config: AgentFleetConfig` | string (partial) | none | `filter`, `includes`, `join`, `map`, `push` | yes |
 
 ## `src/agent-learning.ts`
 
@@ -461,6 +481,16 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `highestWorthPayingWei` | 89 | `request: BidRequest` | bigint \| null (partial) | none | `BigInt`, `Number`, `floor`, `isFinite` | yes |
 | `computeBid` | 106 | `request: BidRequest` | BidOutcome (partial) · keys: `bid`, `ok` | none | `Number`, `gasUsd`, `highestWorthPayingWei`, `refuse` | yes |
+
+## `src/block-heartbeat.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `nextPollDelayMs` | 142 | `chain: HeartbeatChain`, `nowMs: number`, `lastPollMs: number` (optional) | number (partial) | none | `String`, `isChain`, `max` | yes |
+| `heartbeatBudgetMs` | 150 | `chain: HeartbeatChain` | number (partial) | none | `String`, `isChain` | yes |
+| `withinComputeBudget` | 155 | `computeMs: number`, `triggerChain: HeartbeatChain` | boolean (partial) | none | `heartbeatBudgetMs`, `isFinite` | yes |
+| `discoverTokenCycles` | 290 | `edges: readonly TokenPairEdge[]`, `minHops: inferred` (optional), `maxHops: inferred` (optional) | TokenCycle[] (partial) | none | `add`, `entries`, `get`, `has`, `includes`, `join`, `localeCompare`, `max`, `min`, `push`, `set`, `sort`, `values`, `walk` | yes |
+| `formatTokenCycle` | 340 | `cycle: TokenCycle` | string (partial) | none | `join` | yes |
 
 ## `src/borrowers.ts`
 

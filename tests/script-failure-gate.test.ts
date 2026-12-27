@@ -31,6 +31,7 @@ const SAFE_SCRIPTS: ReadonlyArray<readonly [string, readonly string[]]> = [
   ['check-runbook-sources.mjs', []],
   ['doc-scripts-check.mjs', []],
   ['check-agent-boards.mjs', []],
+  ['agent-fleet.ts', ['check']],
   ['check-error-ladders.mjs', []],
   ['check-swallowed-errors.mjs', []],
   ['proof-register-check.mjs', []],

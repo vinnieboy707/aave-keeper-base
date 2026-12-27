@@ -1,0 +1,188 @@
+{
+  "schema": "agent-fleet/1",
+  "updatedAt": "2026-12-27T00:00:00Z",
+  "owner": "chenzo",
+  "rule": "Every queue is open to every agent. Every message is kept. A message is closed only when each recipient has acknowledged it with written feedback. A message can report, ask or propose; it can never sign, send, approve or move money.",
+  "agents": [
+    {
+      "id": "scout",
+      "name": "Scout",
+      "job": "Find liquidatable borrowers, venue targets and price pairs on every chain and publish the readings it finds.",
+      "commands": ["scout:mainnet", "scout:base", "scout:arbitrum", "eyes:scan", "discover:venues"],
+      "documents": ["docs/LIQUIDATION-SCOUT.md", "docs/SCOUT-TARGETS.md"],
+      "tests": ["tests/scout-targets.test.ts", "tests/eyes.test.ts"],
+      "webhooks": ["agent.message", "block.heartbeat"]
+    },
+    {
+      "id": "heartbeat",
+      "name": "Heartbeat",
+      "job": "Run the all-chain, all-venue price probe when a block arrives, compare same-chain prices, find two-leg and multihop routes, and prepare unsigned plans for profitable routes.",
+      "commands": ["arb:heartbeat", "arb:scan"],
+      "documents": ["docs/ARBITRAGE.md", "docs/definitions/arbitrage.md"],
+      "tests": ["tests/arb-heartbeat.test.ts", "tests/block-heartbeat.test.ts"],
+      "webhooks": ["agent.message", "block.heartbeat", "arb.opportunity", "arb.failure"]
+    },
+    {
+      "id": "solomon",
+      "name": "Solomon",
+      "job": "Read failures, write fix lessons and known issues, and post the exact question or approval request to the agent boards.",
+      "commands": ["solomon", "check:error-ladders"],
+      "documents": ["docs/ERROR-LADDERS.md", "docs/KNOWN-ERRORS.md"],
+      "tests": ["tests/error-ladders.test.ts"],
+      "webhooks": ["agent.message", "arb.failure", "error.recorded"]
+    },
+    {
+      "id": "executor",
+      "name": "Executor",
+      "job": "Take a proven route, re-check every guard and gas term, prepare the unsigned contract call, and hand a live send only to the guarded signer path.",
+      "commands": ["executor", "arb:heartbeat", "check:contract-address"],
+      "documents": ["docs/UNIVERSAL-EXECUTOR.md", "docs/EXECUTOR-VERIFY.md"],
+      "tests": ["tests/executor.test.ts", "tests/arb-heartbeat.test.ts"],
+      "webhooks": ["agent.message", "block.heartbeat", "arb.opportunity"]
+    },
+    {
+      "id": "keeper",
+      "name": "Keeper",
+      "job": "Watch blocks, oracle prices, account health and liquidations, and use the guarded keeper path for every send.",
+      "commands": ["keeper", "once", "preflight"],
+      "documents": ["docs/PRICE-HOOK.md", "docs/RUNBOOK.md"],
+      "tests": ["tests/price-hook.test.ts", "tests/keeper-webhook-wiring.test.ts"],
+      "webhooks": ["agent.message", "block.heartbeat", "arb.opportunity"]
+    },
+    {
+      "id": "relay",
+      "name": "Relay",
+      "job": "Receive report-only webhooks, log each event, route it to every named agent queue and report a failed delivery loudly.",
+      "commands": ["agent:fleet", "test:relay", "check:webhook-routing"],
+      "documents": ["docs/WEBHOOKS.md", "docs/WEBHOOK-ROUTING.md"],
+      "tests": ["tests/agent-fleet.test.ts", "tests/webhook-routing.test.ts"],
+      "webhooks": ["agent.message", "queue.unread"]
+    },
+    {
+      "id": "accountant",
+      "name": "Accountant",
+      "job": "Keep the ledger, profit record, break-even and reports tied to real receipts and complete periods.",
+      "commands": ["profit:report", "reconcile", "daily:report"],
+      "documents": ["docs/REPORTING.md", "docs/OPS-SELF-MAINTAIN.md"],
+      "tests": ["tests/profit-floor.test.ts", "tests/min-profit-bps.test.ts"],
+      "webhooks": ["agent.message", "arb.opportunity"]
+    },
+    {
+      "id": "watchdog",
+      "name": "Watchdog",
+      "job": "Check listener heartbeats, unread queues, stale jobs and liveness, and raise a loud failure when a part is silent.",
+      "commands": ["check:active-listening", "check:self-maintain", "check:agent-fleet"],
+      "documents": ["docs/ACTIVE-LISTENING.md", "docs/OPS-SELF-MAINTAIN.md"],
+      "tests": ["tests/active-listening.test.ts", "tests/self-maintain.test.ts"],
+      "webhooks": ["agent.message", "block.heartbeat", "arb.failure", "queue.unread", "error.recorded"]
+    }
+  ],
+  "queues": [
+    {
+      "id": "work",
+      "name": "Shared work queue",
+      "purpose": "Tasks, claims, status, questions and answers for every agent.",
+      "openTo": ["scout", "heartbeat", "solomon", "executor", "keeper", "relay", "accountant", "watchdog"],
+      "feedbackRequired": true,
+      "log": "messages"
+    },
+    {
+      "id": "opportunities",
+      "name": "Opportunity queue",
+      "purpose": "Price discrepancies, two-leg and multihop routes, evidence and unsigned plans handed from heartbeat or scout to executor.",
+      "openTo": ["scout", "heartbeat", "solomon", "executor", "keeper", "relay", "accountant", "watchdog"],
+      "feedbackRequired": true,
+      "log": "messages"
+    },
+    {
+      "id": "alerts",
+      "name": "Alert queue",
+      "purpose": "Listener failures, stale jobs, downtime and delivery failures that need a named owner.",
+      "openTo": ["scout", "heartbeat", "solomon", "executor", "keeper", "relay", "accountant", "watchdog"],
+      "feedbackRequired": true,
+      "log": "messages"
+    },
+    {
+      "id": "errors",
+      "name": "Error and lesson queue",
+      "purpose": "Errors, causes, fix lessons and known issues read by Solomon and the watchdog.",
+      "openTo": ["scout", "heartbeat", "solomon", "executor", "keeper", "relay", "accountant", "watchdog"],
+      "feedbackRequired": true,
+      "log": "messages"
+    },
+    {
+      "id": "decisions",
+      "name": "Decision queue",
+      "purpose": "Approvals, refusals, owner decisions and written feedback that changes the next action.",
+      "openTo": ["scout", "heartbeat", "solomon", "executor", "keeper", "relay", "accountant", "watchdog"],
+      "feedbackRequired": true,
+      "log": "messages"
+    },
+    {
+      "id": "heartbeat",
+      "name": "Block heartbeat queue",
+      "purpose": "One record per block-triggered all-chain sweep: block numbers, all prices, comparisons, routes, plans, failures and compute time.",
+      "openTo": ["scout", "heartbeat", "solomon", "executor", "keeper", "relay", "accountant", "watchdog"],
+      "feedbackRequired": true,
+      "log": "messages"
+    }
+  ],
+  "logs": [
+    {
+      "id": "messages",
+      "path": "state/agent-fleet/events.jsonl",
+      "purpose": "Append-only JSONL record of every agent message and every acknowledgment with written feedback.",
+      "openTo": ["scout", "heartbeat", "solomon", "executor", "keeper", "relay", "accountant", "watchdog"]
+    }
+  ],
+  "webhooks": [
+    {
+      "event": "agent.message",
+      "sender": "relay",
+      "recipients": ["scout", "heartbeat", "solomon", "executor", "keeper", "relay", "accountant", "watchdog"],
+      "route": "/agent",
+      "receiverFile": "deploy/relay/agent-webhook.js",
+      "reportOnly": true
+    },
+    {
+      "event": "block.heartbeat",
+      "sender": "heartbeat",
+      "recipients": ["scout", "heartbeat", "executor", "keeper", "watchdog"],
+      "route": "/agent",
+      "receiverFile": "deploy/relay/agent-webhook.js",
+      "reportOnly": true
+    },
+    {
+      "event": "arb.opportunity",
+      "sender": "heartbeat",
+      "recipients": ["heartbeat", "executor", "keeper", "accountant"],
+      "route": "/agent",
+      "receiverFile": "deploy/relay/agent-webhook.js",
+      "reportOnly": true
+    },
+    {
+      "event": "arb.failure",
+      "sender": "heartbeat",
+      "recipients": ["heartbeat", "solomon", "watchdog"],
+      "route": "/agent",
+      "receiverFile": "deploy/relay/agent-webhook.js",
+      "reportOnly": true
+    },
+    {
+      "event": "queue.unread",
+      "sender": "watchdog",
+      "recipients": ["relay", "watchdog"],
+      "route": "/agent",
+      "receiverFile": "deploy/relay/agent-webhook.js",
+      "reportOnly": true
+    },
+    {
+      "event": "error.recorded",
+      "sender": "solomon",
+      "recipients": ["solomon", "watchdog"],
+      "route": "/agent",
+      "receiverFile": "deploy/relay/agent-webhook.js",
+      "reportOnly": true
+    }
+  ]
+}

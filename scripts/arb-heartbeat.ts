@@ -15,7 +15,7 @@
  * arbitrage. This script never signs or sends: --send/--live is refused unless
  * DRY_RUN=false and --confirm, and this build holds no live sender.
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createPublicClient, http, parseAbi, zeroAddress } from 'viem';
 import { arbitrum, base, mainnet } from 'viem/chains';
@@ -31,10 +31,20 @@ import {
   type VenuePriceProbe,
 } from '../src/arb-heartbeat.js';
 import { ETHEREUM_SINGLE_VENUES, EYES_EVM_PAIRS, type EyesChain } from '../src/eyes.js';
+import {
+  BlockHeartbeatGate as Gate,
+  CHAIN_BLOCK_PROFILES,
+  discoverTokenCycles,
+  formatTokenCycle,
+  nextPollDelayMs,
+  type HeartbeatChain,
+  type SweepPlan,
+  type TokenPairEdge,
+} from '../src/block-heartbeat.js';
 import { readL1FeeUsd, representativePayload } from '../src/l1-fee.js';
 import { createEthUsdPrice, priceConfigFromEnv } from '../src/price-usd.js';
 import { loadEnvLayers } from '../src/secrets.js';
-import { scanSolanaQuote } from '../src/solana.js';
+import { scanSolanaQuote, solanaRpcCall, solanaRpcConfig } from '../src/solana.js';
 
 const oracleAbi = parseAbi(['function getAssetPrice(address asset) view returns (uint256)']);
 const poolAbi = parseAbi(['function FLASHLOAN_PREMIUM_TOTAL() view returns (uint128)']);
@@ -301,43 +311,56 @@ function solanaPrices(scan: Awaited<ReturnType<typeof scanSolanaQuote>>): VenueP
   return rows;
 }
 
-async function main(): Promise<void> {
-  const argv = process.argv.slice(2);
-  const json = argv.includes('--json');
-  const write = argv.includes('--write');
-  const sendRequested = argv.includes('--send') || argv.includes('--live');
-  const sizeUsd = num(argValue(argv, '--size-usd'), 500, '--size-usd');
-  const sizeSol = num(argValue(argv, '--size-sol'), 1, '--size-sol');
-  const slippageBps = num(argValue(argv, '--slippage-bps'), 30, '--slippage-bps');
-  if (slippageBps > 10_000) throw new Error('--slippage-bps must be 0 to 10000');
-  const chainArgs = argValues(argv, '--chain');
-  const requested = chainArgs.length === 0 ? ['all'] : chainArgs.map((value) => value.toLowerCase());
-  const allowed = ['all', 'ethereum', 'base', 'arbitrum', 'solana'];
-  for (const chain of requested) {
-    if (!allowed.includes(chain)) throw new Error(`--chain must be one of ${allowed.join(', ')}, got ${chain}`);
-  }
-  const want = (chain: EyesChain): boolean => requested.includes('all') || requested.includes(chain);
-  loadEnvLayers();
+function configuredWant(requested: readonly string[]): (chain: EyesChain) => boolean {
+  return (chain: EyesChain): boolean => requested.includes('all') || requested.includes(chain);
+}
 
+function configuredPairs(want: (chain: EyesChain) => boolean): ArbPair[] {
   const pairByKey = new Map<string, ArbPair>();
   for (const pair of [...EYES_EVM_PAIRS, ...ARB_EXECUTABLE_PAIRS]) {
     if (!want(pair.chainName as EyesChain)) continue;
     pairByKey.set(`${pair.chainId}|${pair.id}|${pair.venueA.id}|${pair.venueB.id}`, pair);
   }
-  const pairs = [...pairByKey.values()];
+  return [...pairByKey.values()];
+}
+
+function allChainCycleCandidates(): ReturnType<typeof discoverTokenCycles> {
+  const edges: TokenPairEdge[] = [...EYES_EVM_PAIRS, ...ARB_EXECUTABLE_PAIRS].map((pair) => ({
+    pairId: pair.id,
+    chain: pair.chainName,
+    a: pair.baseSymbol,
+    b: pair.quoteSymbol,
+  }));
+  return discoverTokenCycles(edges);
+}
+
+interface ProbeCollection {
+  prices: VenuePriceProbe[];
+  routes: ArbHeartbeatRouteInput[];
+  skippedReads: VenuePriceProbe[];
+}
+
+async function collectProbes(
+  want: (chain: EyesChain) => boolean,
+  sizeUsd: number,
+  slippageBps: number,
+  sizeSol: number,
+): Promise<ProbeCollection> {
+  const pairs = configuredPairs(want);
   const prices: VenuePriceProbe[] = [];
   const routes: ArbHeartbeatRouteInput[] = [];
   const skippedReads: VenuePriceProbe[] = [];
   const stamp = dualTime(Date.now());
-
-  for (const pair of pairs) {
-    try {
-      const result = await probeEvmWithRetry(pair, sizeUsd, slippageBps);
-      prices.push(...result.prices);
-      routes.push(...result.routes);
-    } catch (error) {
-      console.error(`arbitrage heartbeat probe FAILED for ${pair.id}: ${firstLine(error)}`);
-      prices.push(...failedPairPrices(pair, `FAILED: ${firstLine(error)}`));
+  const settled = await Promise.allSettled(pairs.map(async (pair) => probeEvmWithRetry(pair, sizeUsd, slippageBps)));
+  for (const [index, outcome] of settled.entries()) {
+    const pair = pairs[index];
+    if (pair === undefined) continue;
+    if (outcome.status === 'fulfilled') {
+      prices.push(...outcome.value.prices);
+      routes.push(...outcome.value.routes);
+    } else {
+      console.error(`arbitrage heartbeat probe FAILED for ${pair.id}: ${firstLine(outcome.reason)}`);
+      prices.push(...failedPairPrices(pair, `FAILED: ${firstLine(outcome.reason)}`));
     }
   }
   if (want('ethereum')) {
@@ -386,15 +409,198 @@ async function main(): Promise<void> {
       });
     }
   }
-  prices.push(...skippedReads);
-  const report = buildArbHeartbeat({ prices, routes, argv, env: process.env });
+  return { prices, routes, skippedReads };
+}
+
+function reportEnvelope(report: ReturnType<typeof buildArbHeartbeat>, skippedSingleVenues: number) {
+  return {
+    ...report,
+    skippedSingleVenues,
+    multihopCandidates: allChainCycleCandidates().map((cycle) => ({
+      ...cycle,
+      status: 'CANDIDATE_NOT_PROVEN',
+      reason: 'needs a quote on every leg before it is a proven opportunity',
+      text: formatTokenCycle(cycle),
+    })),
+  };
+}
+
+async function watchBlocks(input: {
+  argv: readonly string[];
+  requested: string[];
+  want: (chain: EyesChain) => boolean;
+  sizeUsd: number;
+  slippageBps: number;
+  sizeSol: number;
+  write: boolean;
+  json: boolean;
+}): Promise<void> {
+  const gate = new Gate();
+  const timers: NodeJS.Timeout[] = [];
+  let stopping = false;
+  const maxSweepsRaw = argValue(input.argv, '--max-sweeps');
+  const maxSweeps = maxSweepsRaw === undefined ? Number.POSITIVE_INFINITY : num(maxSweepsRaw, Number.POSITIVE_INFINITY, '--max-sweeps');
+  let finishedSweeps = 0;
+
+  const chainRpc = (chain: HeartbeatChain): { chainId: number; rpcUrl: string } | undefined => {
+    if (chain === 'solana') return undefined;
+    const representative = EYES_EVM_PAIRS.find((pair) => pair.chainName === chain);
+    if (representative === undefined) return undefined;
+    return { chainId: representative.chainId, rpcUrl: rpcUrlFor(representative) };
+  };
+
+  const runSweep = async (plan: SweepPlan): Promise<void> => {
+    const started = Date.now();
+    let outcome: { ok: boolean; error?: string } = { ok: false, error: 'sweep did not finish' };
+    try {
+      const collected = await collectProbes(input.want, input.sizeUsd, input.slippageBps, input.sizeSol);
+      const report = buildArbHeartbeat({ prices: collected.prices, routes: collected.routes, argv: input.argv, env: process.env });
+      const envelope = {
+        schema: 'block-heartbeat-sweep/1',
+        sweepId: plan.sweepId,
+        triggerChain: plan.triggerChain,
+        triggerBlock: plan.triggerBlock,
+        heads: plan.heads,
+        budgetMs: plan.budgetMs,
+        computeMs: Date.now() - started,
+        report: reportEnvelope(report, collected.skippedReads.length),
+      };
+      const dir = join(process.cwd(), 'state', 'block-heartbeat');
+      mkdirSync(dir, { recursive: true });
+      appendFileSync(join(dir, 'sweeps.jsonl'), `${JSON.stringify(envelope)}\n`);
+      if (input.write) writeFileSync(join(dir, 'last.json'), `${JSON.stringify(envelope, null, 2)}\n`);
+      if (input.json) console.log(JSON.stringify(envelope));
+      else {
+        console.log(`block heartbeat ${plan.sweepId} trigger=${plan.triggerChain}:${plan.triggerBlock} heads=${plan.heads.map((head) => `${head.chain}:${head.block}`).join(',')}`);
+        console.log(formatArbHeartbeat(report));
+      }
+      outcome = report.exitCode === 0 ? { ok: true } : { ok: false, error: 'one or more heartbeat reads FAILED' };
+    } catch (error) {
+      outcome = { ok: false, error: `FAILED: ${firstLine(error)}` };
+      console.error(`block heartbeat sweep ${plan.sweepId} FAILED: ${firstLine(error)}`);
+    }
+    const finished = gate.finishSweep(Date.now(), outcome);
+    finishedSweeps += 1;
+    const computeMs = finished.result.computeMs;
+    const budgetNote = finished.result.withinBudget ? '' : ' OVER BUDGET';
+    console.error(`block heartbeat ${finished.result.sweepId} done ok=${String(finished.result.ok)} computeMs=${computeMs} budgetMs=${finished.result.budgetMs}${budgetNote}`);
+    if (stopping) return;
+    if (finished.next === undefined) {
+      if (finishedSweeps >= maxSweeps) shutdown(0);
+      return;
+    }
+    if (finishedSweeps >= maxSweeps) {
+      shutdown(0);
+      return;
+    }
+    void runSweep(finished.next).catch((error: unknown) => {
+      console.error(`block heartbeat sweep loop FAILED: ${firstLine(error)}`);
+      process.exitCode = 1;
+    });
+  };
+
+  const shutdown = (code: number): void => {
+    if (stopping) return;
+    stopping = true;
+    for (const timer of timers) clearTimeout(timer);
+    process.exitCode = code;
+  };
+  process.once('SIGINT', () => shutdown(0));
+  process.once('SIGTERM', () => shutdown(0));
+
+  const watched = input.requested.includes('all')
+    ? (Object.keys(CHAIN_BLOCK_PROFILES) as HeartbeatChain[])
+    : (input.requested as HeartbeatChain[]);
+  for (const chain of watched) {
+    const rpc = chainRpc(chain);
+    if (chain !== 'solana' && rpc === undefined) {
+      console.error(`block heartbeat FAILED: no configured pair for chain ${chain}; no block trigger on that chain`);
+      process.exitCode = 1;
+      continue;
+    }
+    const chainId = rpc?.chainId;
+    const client = chainId === undefined ? undefined : createPublicClient({
+      chain: chainFor(chainId),
+      transport: http(rpc?.rpcUrl ?? '', { timeout: 15_000, retryCount: 1 }),
+    });
+    const poll = async (): Promise<void> => {
+      if (stopping) return;
+      try {
+        let blockNumber: string;
+        if (chain === 'solana') {
+          const slot = await solanaRpcCall({ rpcUrl: solanaRpcConfig(process.env).rpcUrl, method: 'getSlot', params: [{ commitment: 'confirmed' }] });
+          if (typeof slot !== 'number' || !Number.isInteger(slot) || slot < 0) throw new Error(`Solana getSlot returned ${JSON.stringify(slot)}`);
+          blockNumber = String(slot);
+        } else {
+          if (client === undefined) throw new Error(`no client for ${chain}`);
+          blockNumber = (await client.getBlockNumber()).toString();
+        }
+        const accepted = gate.acceptBlock({ chain, blockNumber, observedAt: Date.now() });
+        if (accepted.sweep !== undefined) void runSweep(accepted.sweep).catch((error: unknown) => {
+          console.error(`block heartbeat sweep loop FAILED: ${firstLine(error)}`);
+          process.exitCode = 1;
+        });
+      } catch (error) {
+        console.error(`block heartbeat poll FAILED ${chain}: ${firstLine(error)}`);
+      }
+      if (!stopping) timers.push(setTimeout(() => {
+        poll().catch((error: unknown) => {
+          console.error(`block heartbeat poll loop FAILED ${chain}: ${firstLine(error)}`);
+          process.exitCode = 1;
+        });
+      }, nextPollDelayMs(chain, Date.now(), Date.now())));
+    };
+    timers.push(setTimeout(() => {
+      poll().catch((error: unknown) => {
+        console.error(`block heartbeat poll loop FAILED ${chain}: ${firstLine(error)}`);
+        process.exitCode = 1;
+      });
+    }, nextPollDelayMs(chain, Date.now())));
+  }
+  if (process.exitCode === 1) return;
+  process.stderr.write(`block heartbeat watch: ${watched.join(', ')} staggered; one all-chain sweep per new block; send refused (report-only)\n`);
+}
+
+async function main(): Promise<void> {
+  const argv = process.argv.slice(2);
+  const json = argv.includes('--json');
+  const write = argv.includes('--write');
+  const watch = argv.includes('--watch-blocks');
+  const sendRequested = argv.includes('--send') || argv.includes('--live');
+  const sizeUsd = num(argValue(argv, '--size-usd'), 500, '--size-usd');
+  const sizeSol = num(argValue(argv, '--size-sol'), 1, '--size-sol');
+  const slippageBps = num(argValue(argv, '--slippage-bps'), 30, '--slippage-bps');
+  if (slippageBps > 10_000) throw new Error('--slippage-bps must be 0 to 10000');
+  const chainArgs = argValues(argv, '--chain');
+  const requested = chainArgs.length === 0 ? ['all'] : chainArgs.map((value) => value.toLowerCase());
+  const allowed = ['all', 'ethereum', 'base', 'arbitrum', 'solana'];
+  for (const chain of requested) {
+    if (!allowed.includes(chain)) throw new Error(`--chain must be one of ${allowed.join(', ')}, got ${chain}`);
+  }
+  const want = configuredWant(requested);
+  loadEnvLayers();
+
+  if (watch) {
+    if (sendRequested) throw new Error('REFUSED --watch-blocks and --send/--live together: this build has no live signer and the heartbeat is report-only');
+    await watchBlocks({ argv, requested, want, sizeUsd, slippageBps, sizeSol, write, json });
+    return;
+  }
+
+  const collected = await collectProbes(want, sizeUsd, slippageBps, sizeSol);
+  const report = buildArbHeartbeat({ prices: collected.prices, routes: collected.routes, argv, env: process.env });
+  const envelope = reportEnvelope(report, collected.skippedReads.length);
   if (write) {
     const dir = join(process.cwd(), 'state', 'arb-heartbeat');
     mkdirSync(dir, { recursive: true });
-    writeFileSync(join(dir, 'last.json'), `${JSON.stringify({ ...report, skippedSingleVenues: skippedReads.length }, null, 2)}\n`);
+    writeFileSync(join(dir, 'last.json'), `${JSON.stringify(envelope, null, 2)}\n`);
   }
-  if (json) console.log(JSON.stringify({ ...report, skippedSingleVenues: skippedReads.length }, null, 2));
-  else console.log(formatArbHeartbeat(report));
+  if (json) console.log(JSON.stringify(envelope, null, 2));
+  else {
+    console.log(formatArbHeartbeat(report));
+    const cycles = envelope.multihopCandidates;
+    console.log(`multihop candidates: ${cycles.length} (candidates only; each needs a quote on every leg before it is a proven opportunity)`);
+    for (const cycle of cycles) console.log(`- ${cycle.text}`);
+  }
   if (sendRequested) {
     console.error(
       `arbitrage heartbeat send: refused: ${report.send.allowed ? 'no live signer is wired in this build; plans are unsigned, nothing signed or sent' : report.send.reason}`,

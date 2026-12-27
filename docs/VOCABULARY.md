@@ -100,6 +100,10 @@ banned column is refused by review, not by a parser; §6 says what is checked by
 | 63 | price heartbeat | `arbHeartbeat` | One all-venue, all-pair, all-chain price probe at a pinned block or slot that returns every price and compares every same-chain pair; a failed read is FAILED and never zero | `src/arb-heartbeat.ts` |
 | 64 | venue | `venue` | One quotable pool or aggregator on one chain with its quoter, pool address and measured fee, named by a stable `venueId` | `src/arbitrage.ts` |
 | 65 | executable route | `executableRoute` | A same-chain two-leg route whose both legs the canonical FlashLiquidator.execute(Route) accepts (same router and factory, both pools allowlisted); a quote-only pair is not an executable route | `contracts/FlashLiquidator.sol` |
+| 66 | block heartbeat candidate | `CANDIDATE_NOT_PROVEN` | A same-chain token cycle found from configured pairs that still needs a quote on every leg and an eight-term net above zero before it is an opportunity; it is a candidate only | `src/block-heartbeat.ts` |
+| 67 | insufficient venues | `INSUFFICIENT_VENUES` | Heartbeat route status for a pair with fewer than two quotable venues, so no price gap is computed and no profit is claimed | `src/arb-heartbeat.ts` |
+| 68 | profitable route | `PROFITABLE` | Heartbeat route status for a quoted route whose net after all eight required cost terms is strictly above zero; the plan stays unsigned | `src/arb-heartbeat.ts` |
+| 69 | agent fleet gate | `check:agent-fleet` | The read-only gate that validates the eight-agent fleet config, all-open queues, wiring, store and stale open messages | `scripts/agent-fleet.ts` |
 
 ---
 

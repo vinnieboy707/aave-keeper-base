@@ -53,7 +53,7 @@ function profitableRoute(overrides: Partial<ArbDirectionOk> = {}): ArbDirectionO
     }),
     net: { gapUsd: 10, swapFeeUsd: 2, flashFeeUsd: 0.5, gasUsd: 0.2, l1FeeUsd: 0.01, slippageUsd: 1.5, netUsd: 5.79 },
     floorUsd: 0,
-    floor: { ok: true, rule: 'net above zero', floorUsd: 0, netUsd: 5.79, gasCostUsd: 0.2 },
+    floor: { ok: true, floorUsd: 0 },
     gasUnits: '200000',
     ...overrides,
   };
@@ -204,7 +204,7 @@ test('venuePricesFromRouteScan returns every observed venue price and FAILED row
         leg2: quoteOk({ venueId: p.venueB.id, amountIn: '2000000000', amountOut: '1000000000000000000', feeBps: 30 }),
         net: { gapUsd: 0, swapFeeUsd: 0.3, flashFeeUsd: 0.05, gasUsd: 0.01, l1FeeUsd: 0, slippageUsd: 0.03, netUsd: -0.39 },
         floorUsd: 0,
-        floor: { ok: false, rule: 'net above zero', floorUsd: 0, netUsd: -0.39, gasCostUsd: 0.01 },
+        floor: { ok: false, rule: 'minProfitOverGasUsd', floorUsd: 0, reason: 'net is zero or below after gas and swap cost' },
         gasUnits: '200000',
       },
       {
