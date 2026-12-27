@@ -314,3 +314,25 @@ test('a fresh quote failure is FAILED, spends no gas and switches host', async (
   assert.equal(outcome.state.hostIndex, 1);
   assert.ok((outcome.state.routeBackoffUntilMs['route:base:weth-usdc'] ?? 0) > 1_000_000);
 });
+
+
+test('m376: fresh wallet read below one gas attempt refuses before submit even when cached state was high', async () => {
+  const ctx = deps({ allowSubmit: true });
+  ctx.deps.readWallet = () => 0.4;
+  const outcome = await runContinuousCycle(state({ walletBalanceUsd: 1000 }), ctx.deps, queueWith());
+  assert.equal(outcome.code, 'gas_cap');
+  assert.equal(ctx.calls.submit, 0, 'submit must not be called on the fresh wallet refusal');
+});
+
+test('m376: freshness is checked against the clock read after the awaited quotes', async () => {
+  const ctx = deps();
+  let nowCalls = 0;
+  ctx.deps.now = () => {
+    nowCalls += 1;
+    return nowCalls === 1 ? 1_000_000 : 1_005_000;
+  };
+  const outcome = await runContinuousCycle(state(), ctx.deps, queueWith());
+  assert.equal(outcome.code, 'stale_feed');
+  assert.equal(ctx.calls.dry, 0, 'a quote stale at the real check time never reaches dry run');
+  assert.equal(ctx.calls.submit, 0);
+});

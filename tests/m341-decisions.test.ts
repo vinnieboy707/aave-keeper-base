@@ -200,10 +200,11 @@ test('m341 bundle: keeper entry path gates on bundleEntryGate before any broadca
   const keeper = readFileSync(join(REPO, 'src/keeper.ts'), 'utf8');
   const gateIndex = keeper.indexOf('bundleEntryGate({');
   assert.ok(gateIndex > 0, 'the keeper calls bundleEntryGate');
-  assert.ok(keeper.indexOf("bundleArmed: prepared !== undefined") > gateIndex);
+  assert.ok(keeper.indexOf('bundleArmed: prepared !== undefined && armedUse.ok') > gateIndex);
+  assert.ok(keeper.indexOf('const verdict = armedStillValid(') < gateIndex, 'payload validity runs before the gate');
   assert.ok(keeper.indexOf('const rule = bundleGate.rule') > gateIndex);
   assert.ok(keeper.indexOf('return emitted;', gateIndex) > gateIndex);
-  assert.ok(keeper.indexOf('if (prepared !== undefined)') > gateIndex, 'the gate runs before the armed fast path');
+  assert.ok(keeper.indexOf('if (prepared !== undefined) {\n        if (armedUse.ok)') > gateIndex, 'the gate runs before the armed fast path');
   const bundleBranch = keeper.indexOf('const bundle = await sendBundle(prepared');
   assert.ok(bundleBranch > gateIndex, 'the bundle send is behind the gate');
 });

@@ -511,12 +511,12 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `bundlePreflight` | 100 | `input: PreflightInput` | Promise<PreflightRecord> (partial) · keys: `block`, `checks`, `code`, `ms`, `nonce`, `ok`, `overBudget`, `slowest` | none | `String`, `body`, `now`, `push`, `record`, `reduce`, `run`, `simulate`, `split`, `toLowerCase` | yes |
-| `keeperPreSendReads` | 226 | `client: KeeperClient` | PreSendReads · keys: `balance`, `chainId`, `code`, `nonce`, `operator` | none | `getBalance`, `getChainId`, `getCode`, `getTransactionCount`, `readContract` | yes |
-| `preSendPreflight` | 263 | `input: PreSendInput` | Promise<PreflightRecord> (partial) | none | `balance`, `bundlePreflight`, `code`, `nonce`, `operator`, `read`, `readOrUndefined` | yes |
-| `preSendGuard` | 302 | `input: PreSendInput` | Promise<PreflightRecord> (partial) | none | `preSendPreflight` | yes |
-| `preSendPreparedGuard` | 327 | `input: PreparedSendGuardInput` | Promise<PreflightRecord> (partial) | none | `preSendGuard`, `simulate` | yes |
-| `guardedSubmit` | 356 | `input: {
+| `bundlePreflight` | 101 | `input: PreflightInput` | Promise<PreflightRecord> (partial) · keys: `block`, `checks`, `code`, `ms`, `nonce`, `ok`, `overBudget`, `slowest` | none | `String`, `body`, `now`, `push`, `record`, `reduce`, `run`, `simulate`, `split`, `toLowerCase` | yes |
+| `keeperPreSendReads` | 227 | `client: KeeperClient` | PreSendReads · keys: `balance`, `chainId`, `code`, `nonce`, `operator` | none | `getBalance`, `getChainId`, `getCode`, `getTransactionCount`, `readContract` | yes |
+| `preSendPreflight` | 264 | `input: PreSendInput` | Promise<PreflightRecord> (partial) | none | `balance`, `bundlePreflight`, `code`, `nonce`, `operator`, `read`, `readOrUndefined` | yes |
+| `preSendGuard` | 303 | `input: PreSendInput` | Promise<PreflightRecord> (partial) | none | `preSendPreflight` | yes |
+| `preSendPreparedGuard` | 328 | `input: PreparedSendGuardInput` | Promise<PreflightRecord> (partial) | none | `preSendGuard`, `simulate` | yes |
+| `guardedSubmit` | 357 | `input: {
   preflight: () => Promise<PreflightRecord>;
   post: () => Promise<T>;
 }` | Promise<{ record: PreflightRecord; posted: false; answers?: undefined } \| { record: PreflightRecord; posted: true; answers: T }> · keys: `answers`, `posted`, `record` | none | `post`, `preflight` | yes |
@@ -707,7 +707,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `initialRunnerState` | 107 | `input: RunnerInitialState` | ContinuousRunnerState · keys: `attempts`, `consecutiveFailures`, `failures`, `gasDayUtc`, `gasPerAttemptUsd`, `gasUsdToday`, `health`, `hostIndex`, `hurtingLossShare`, `lastCode`, `lastReport`, `lossStreak`, `pairBlacklist`, `pairCooldownUntilMs`, `profitBarUsd`, `routeBackoffUntilMs`, `routeColdTrips`, `sizeMultiplier`, `startedAtMs`, `successes`, `swapsPaused`, `walletBalanceUsd`, `windowNetUsd` | none | `evaluateRunnerHealth`, `slice`, `toISOString` | yes |
 | `runContinuousCycle` | 329 | `initial: ContinuousRunnerState`, `deps: ContinuousRunnerDeps`, `queue: OpportunityQueue` | Promise<ContinuousCycleOutcome> (partial) · keys: `code`, `deadReport`, `health`, `item`, `netUsd`, `ok`, `queue`, `reason`, `state` | none | `String`, `advanceOpportunity`, `applyActionsList`, `applyLossStreak`, `attemptGasUsdOf`, `classifyRevert`, `clearLossStreak`, `dryRun`, `evaluateAllowlist`, `evaluateGasCaps`, `evaluatePriceFreshness`, `evaluateSize`, `failureRecordFor`, `findEligible`, `freshQuotes`, `killSwitchCheck`, `log`, `mapRefusal`, `markFailed`, `max`, `min`, `netAfterFees`, `now`, `onFailure`, `pairKeyOf`, `readWalletOrThrow`, `refreshHealth`, `refuse`, `reportDeadIfNeeded`, `restoreSizeAfterWin`, `rollGasDay`, `round`, `submit`, `verifySubmissionReceipt`, `walletFloorRefusal` | yes |
-| `runContinuousRunner` | 689 | `initial: { state: ContinuousRunnerState; queue: OpportunityQueue }`, `deps: ContinuousRunnerDeps`, `options: ContinuousRunnerOptions` (optional) | Promise<{ state: ContinuousRunnerState; queue: OpportunityQueue; cycles: ContinuousCycleOutcome[] }> · keys: `cycles`, `queue`, `state` | none | `onCycle`, `push`, `runContinuousCycle`, `setTimeout`, `wait` | yes |
+| `runContinuousRunner` | 720 | `initial: { state: ContinuousRunnerState; queue: OpportunityQueue }`, `deps: ContinuousRunnerDeps`, `options: ContinuousRunnerOptions` (optional) | Promise<{ state: ContinuousRunnerState; queue: OpportunityQueue; cycles: ContinuousCycleOutcome[] }> · keys: `cycles`, `queue`, `state` | none | `onCycle`, `push`, `runContinuousCycle`, `setTimeout`, `wait` | yes |
 
 ## `src/crossing-eta.ts`
 

@@ -29,6 +29,7 @@ export type PreflightCode =
   | 'operator'
   | 'nonce'
   | 'gas'
+  | 'budget'
   | 'simulate';
 
 export interface CheckTiming {
@@ -359,6 +360,19 @@ export async function guardedSubmit<T>(input: {
 }): Promise<{ record: PreflightRecord; posted: false; answers?: undefined } | { record: PreflightRecord; posted: true; answers: T }> {
   const record = await input.preflight();
   if (!record.ok) return { record, posted: false };
+  // A passing preflight that took longer than the 200 ms budget is still a
+  // refusal: the target block may already be gone. The post callback never runs.
+  if (record.overBudget) {
+    return {
+      record: {
+        ...record,
+        ok: false,
+        code: 'budget',
+        failed: `preflight took ${record.ms} ms, over the ${PREFLIGHT_BUDGET_MS} ms budget`,
+      },
+      posted: false,
+    };
+  }
   const answers = await input.post();
   return { record, posted: true, answers };
 }

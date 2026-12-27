@@ -1330,9 +1330,13 @@ contract UniversalLiquidationTest {
         pool.setRevertAbove(1);
         UniversalLiquidatorBase.LiquidationRoute memory r =
             _route(2, BORROW, _one(_v3(address(col), address(debt), 500)));
-        _keepRevert(
-            abi.encodeWithSelector(ULTKeeper.liquidateRoute.selector, flash, r),
-            UniversalLiquidatorBase.NothingSeized.selector
+        (bool ok, bytes memory res) = address(keeper).call(
+            abi.encodeWithSelector(ULTKeeper.liquidateRoute.selector, flash, r)
+        );
+        require(!ok, "four failed attempts must revert");
+        require(
+            keccak256(res) == keccak256(abi.encodeWithSignature("Error(string)", "TOO_MUCH_DEBT")),
+            "last Aave revert reason must bubble"
         );
     }
 

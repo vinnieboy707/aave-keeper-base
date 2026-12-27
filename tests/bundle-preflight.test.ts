@@ -284,3 +284,31 @@ describe('the bundle path composes the checks, not skips them', () => {
     assert.match(source, /preflightMs/);
   });
 });
+
+
+it('m376: a passing preflight over the 200 ms budget is refused and post never runs', async () => {
+  const clockRef = clock();
+  let posted = 0;
+  const result = await guardedSubmit({
+    preflight: async () =>
+      bundlePreflight(
+        input({
+          now: () => clockRef.now(),
+          simulate: async () => {
+            clockRef.advance(250);
+            return OK_RESULT;
+          },
+          contractCode: '0x6000',
+        }),
+      ),
+    post: async () => {
+      posted += 1;
+      return 'sent';
+    },
+  });
+  assert.equal(result.posted, false);
+  assert.equal(posted, 0, 'the relay post callback must not run after an over-budget preflight');
+  assert.equal(result.record.ok, false);
+  assert.equal(result.record.code, 'budget');
+  assert.match(result.record.failed ?? '', /over the 200 ms budget/);
+});

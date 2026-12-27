@@ -2424,14 +2424,36 @@ export async function runKeeper(
       // decided to act, and dropped rather than forced when it can no longer be
       // valid — a stale payload must not cost a reverted block.
       const prepared = armed?.user === best.user ? armed : undefined;
+      // Re-read the contract's allowlist and validate the payload before the
+      // bundle threshold gate: an unusable armed payload is not armed, so an
+      // entry above the threshold cannot pass the gate and fall back to act().
+      let armedUse: { ok: boolean } = { ok: false };
+      let armedDrop = '';
+      if (prepared !== undefined) {
+        const path = await armedPathAllowed(client, cfg, prepared);
+        const verdict = armedStillValid(
+          prepared,
+          {
+            healthFactor: best.healthFactor,
+            debtToCoverUsd: best.debtToCoverUsd,
+            pathAllowed: path.ok,
+          },
+          Date.now(),
+          cfg.armTtlMs,
+        );
+        if (!path.ok) armedDrop = path.reason;
+        else if (!verdict.ok) armedDrop = 'armed payload is no longer valid (expired, health recovered, debt changed or path revoked)';
+        if (armedDrop !== '') log.info(`pre-signed payload dropped: ${armedDrop}`);
+        armedUse = verdict;
+      }
       // m341 entry policy: an entry above the net threshold must use the
-      // same-block bundle. With BUNDLE_SEND off or no armed payload it is
-      // refused here, never sent by the plain path.
+      // same-block bundle. With BUNDLE_SEND off or no usable armed payload it
+      // is refused here, never sent by the plain path.
       const bundleGate = bundleEntryGate({
         netUsd: best.netUsd,
         thresholdUsd: cfg.bundleAboveNetUsd ?? policy.bundleAboveNetUsd,
         bundleSend: cfg.bundleSend,
-        bundleArmed: prepared !== undefined,
+        bundleArmed: prepared !== undefined && armedUse.ok,
       });
       if (!bundleGate.ok) {
         const rule = bundleGate.rule ?? 'bundleRequired';
@@ -2444,22 +2466,7 @@ export async function runKeeper(
         return emitted;
       }
       if (prepared !== undefined) {
-        // Re-read the contract's allowlist now, not only when the payload was
-        // built: an owner who revoked the path in between must cost no gas.
-        const path = await armedPathAllowed(client, cfg, prepared);
-        const verdict = armedStillValid(
-          prepared,
-          {
-            healthFactor: best.healthFactor,
-            debtToCoverUsd: best.debtToCoverUsd,
-            pathAllowed: path.ok,
-          },
-          Date.now(),
-          cfg.armTtlMs,
-        );
-        if (!path.ok) log.info(`pre-signed payload dropped: ${path.reason}`);
-
-        if (verdict.ok) {
+        if (armedUse.ok) {
           log.info('pre-signed send', {
             user: best.user,
             nonce: prepared.nonce,
@@ -2539,7 +2546,7 @@ export async function runKeeper(
             return undefined;
           });
         } else {
-          log.info(`pre-signed transaction unusable (${verdict.rule}): ${verdict.reason}`);
+          log.info(`pre-signed transaction unusable: ${armedDrop}`);
         }
         armed = undefined;
       }

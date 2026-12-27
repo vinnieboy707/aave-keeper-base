@@ -8781,8 +8781,8 @@
     },
     {
       "path": "src/bundle-preflight.ts",
-      "sha256": "4407fee2ab0f05d46f20888eca5d95cc5892f92c2364a34ed4d47055fa98d7ad",
-      "lines": 365,
+      "sha256": "1775a3d1e0265a9a614d71413fe23266f26ce61f20f6b30d2d925bb652aa0cd6",
+      "lines": 379,
       "imports": [
         {
           "local": "Address",
@@ -8809,7 +8809,7 @@
         {
           "module": "src/bundle-preflight.ts",
           "name": "bundlePreflight",
-          "line": 100,
+          "line": 101,
           "params": [
             {
               "name": "input",
@@ -8852,7 +8852,7 @@
         {
           "module": "src/bundle-preflight.ts",
           "name": "keeperPreSendReads",
-          "line": 226,
+          "line": 227,
           "params": [
             {
               "name": "client",
@@ -8890,7 +8890,7 @@
         {
           "module": "src/bundle-preflight.ts",
           "name": "preSendPreflight",
-          "line": 263,
+          "line": 264,
           "params": [
             {
               "name": "input",
@@ -8923,7 +8923,7 @@
         {
           "module": "src/bundle-preflight.ts",
           "name": "preSendGuard",
-          "line": 302,
+          "line": 303,
           "params": [
             {
               "name": "input",
@@ -8952,7 +8952,7 @@
         {
           "module": "src/bundle-preflight.ts",
           "name": "preSendPreparedGuard",
-          "line": 327,
+          "line": 328,
           "params": [
             {
               "name": "input",
@@ -8982,7 +8982,7 @@
         {
           "module": "src/bundle-preflight.ts",
           "name": "guardedSubmit",
-          "line": 356,
+          "line": 357,
           "params": [
             {
               "name": "input",
@@ -9006,7 +9006,9 @@
             "tables": [],
             "chain": []
           },
-          "refusals": [],
+          "refusals": [
+            "budget"
+          ],
           "callers": [
             "src/keeper.ts"
           ]
@@ -12014,8 +12016,8 @@
     },
     {
       "path": "src/continuous-runner.ts",
-      "sha256": "7808f919a3e178d3b0f3d1fba64428111e2a948b87e0a4109a6fec73a320f6db",
-      "lines": 714,
+      "sha256": "0448f22c44c96a7338b9a064e5dab7115edb4146002982cbc5463cc4584cb449",
+      "lines": 745,
       "imports": [
         {
           "local": "netAfterFees",
@@ -12294,7 +12296,7 @@
         {
           "module": "src/continuous-runner.ts",
           "name": "runContinuousRunner",
-          "line": 689,
+          "line": 720,
           "params": [
             {
               "name": "initial",
@@ -22871,8 +22873,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "18c4326a7688d9696ede1fba92b9cffaa6318755668f925b70b6a1d14974e3fb",
-      "lines": 4054,
+      "sha256": "2adc9b8b45cae10e3e188da5ce369063925cf3cb9a50c83fc5a9bace19fd70e5",
+      "lines": 4061,
       "imports": [
         {
           "local": "readFileSync",

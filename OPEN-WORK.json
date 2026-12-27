@@ -5524,7 +5524,7 @@
       "title": "Task m376 contract failure hardening and lowest gas per path",
       "state": "open",
       "opened": "2026-12-27T07:48:04Z",
-      "next": "Per-leg V3/V4 slippage bounds (C3), Aave revert-reason bubbling (C2), transient slot comment (C5), treasury NatSpec (C6), remaining fire-guardrail wiring; run forge contract tests and execution gas measurement where forge exists",
+      "next": "Chenzo decisions only: per-leg minOut ABI change to Leg struct; treasury ownership and NatSpec question",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -5535,6 +5535,10 @@
         {
           "at": "2026-12-27T08:00:55Z",
           "note": "freebuff: Hardened FlashLiquidator (HealthReadFailed, single health read on liquidateRoute, owner-as-operator refused, bribe call/BribeFailed) and UniversalExecutor (owner-as-operator refused, post-loan pending/activeProvider assertion, unspent borrowed added to repayment, profitFloorBps), and added direct-funding signing-boundary refusal in src/execute.ts with tests; 6 red/green mutations exit 1/0; compile and gates pass"
+        },
+        {
+          "at": "2026-12-27T08:13:17Z",
+          "note": "freebuff: Completed m376 follow-up: C2 revert bubbling, C5 transient flash slot, C6 treasury NatSpec; off-chain fresh-wallet/clock rechecks, armed validity before bundle gate, overBudget refusal; 6 red/green mutations; forge installed and 127 unit tests pass; mainnet fork dry run passes (597,718 gas); execution gas before/after recorded; gates pass"
         }
       ],
       "estimateMin": 240,
@@ -5542,8 +5546,8 @@
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/cd9fd79c715c9f699b43b82a",
-        "at": "2026-12-27T08:00:55Z",
-        "expires": "2026-12-27T12:00:55Z"
+        "at": "2026-12-27T08:13:17Z",
+        "expires": "2026-12-27T12:13:17Z"
       }
     }
   ]

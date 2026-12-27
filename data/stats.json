@@ -149,8 +149,8 @@
     "unit": {
       "dir": "tests",
       "files": 282,
-      "declared": 3127,
-      "source": "npm run test; m377 adds 15 tests in 2 new files (tests/integrations.test.ts 8, tests/payout-report.test.ts 7) and the safe-script loop adds 2 tests for integrations-status.ts and payout-report.ts; merged main m376 adds tests/execute.test.ts and tests/backlog-lessons.test.ts updates: 3,127 tests in 282 files; check-stats counts registered tests"
+      "declared": 3131,
+      "source": "npm run test; m377 adds 15 tests in 2 new files (tests/integrations.test.ts 8, tests/payout-report.test.ts 7) and the safe-script loop adds 2 tests; merged main m376 updates: 3,131 tests in 282 files; check-stats counts registered tests"
     },
     "brain": {
       "dir": "cloud-brain/test",

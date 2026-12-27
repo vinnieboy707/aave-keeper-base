@@ -466,7 +466,10 @@ export async function runContinuousCycle(
     log(`FAILED: cost term for ${item.id}: ${message}`);
     return refuse('costs_missing', `FAILED: cost term is missing or invalid: ${message}`);
   }
-  // Rule 5: two reads from different blocks, fresh and in agreement.
+  // Rule 5: two reads from different blocks, fresh and in agreement. Read the
+  // clock again here: the cycle-start time can be older than 4000 ms after the
+  // awaited quote reads, and a stale quote must refuse against the real now.
+  const freshNow = deps.now();
   const fresh = evaluatePriceFreshness({
     firstBlock: first.block,
     secondBlock: second.block,
@@ -474,7 +477,7 @@ export async function runContinuousCycle(
     secondReadAtMs: second.readAtMs,
     firstNetUsd: netFirst,
     secondNetUsd: netSecond,
-    nowMs,
+    nowMs: freshNow,
   });
   if (!fresh.ok) return refuse(fresh.code as RevertCode, fresh.reason, { advance: false });
 
@@ -554,6 +557,34 @@ export async function runContinuousCycle(
     return refuse('wallet_read_failed', `FAILED: wallet read before submit failed: ${message}`, { advance: false });
   }
   state = { ...state, walletBalanceUsd: walletBefore };
+
+  // Rule 1 and rule 2 again on the fresh wallet read: cached state can be
+  // higher than the wallet now. A wallet below one attempt, or above the gas
+  // caps with this fresh balance, refuses before submit is called.
+  const floorFresh = walletFloorRefusal({ walletBalanceUsd: walletBefore, gasPerAttemptUsd: state.gasPerAttemptUsd });
+  if (floorFresh !== undefined) {
+    return refuse('gas_cap', floorFresh.reason, { advance: false });
+  }
+  const gasFresh = evaluateGasCaps({ attemptGasUsd, gasUsdToday: state.gasUsdToday, walletBalanceUsd: walletBefore });
+  if (!gasFresh.ok) {
+    return refuse(gasFresh.code as RevertCode, gasFresh.reason, { advance: false });
+  }
+  checked = refreshHealth(state);
+  state = checked.state;
+  if (checked.health.state === 'dead') {
+    const dead = await reportDeadIfNeeded(state, checked.health, nowMs, 'gas_cap', deps);
+    return {
+      ok: false,
+      code: 'dead',
+      reason: checked.health.reason,
+      item,
+      netUsd,
+      health: checked.health,
+      deadReport: dead.report,
+      state: dead.state,
+      queue,
+    };
+  }
 
   const executing = advanceOpportunity(queue, item.id, 'executing', `dry run passed at block ${dry.blockNumber}; submitting net ${netUsd} USD`, nowMs);
   let workingQueue = executing.queue;
