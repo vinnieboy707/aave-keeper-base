@@ -5507,21 +5507,25 @@
       "title": "m377: end-to-end money blueprint, provider and edge-function expansion, consolidation",
       "state": "open",
       "opened": "2026-12-27T07:19:27Z",
-      "next": "Collect six subagent reports, write one blueprint and implement the safe verified pieces",
+      "next": "Fix the live send-path gaps next: apply the ten fire guardrails to keeper/execute, correct bundleArmed ordering, refuse overBudget preflight, verify bytecode hash and direct-mode policy at signing, then run focused tests.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-27T07:19:38Z",
           "note": "freebuff: Claimed m377 to map the full money path, providers, edge functions, duplicate code and pre-gas failures with parallel subagents"
+        },
+        {
+          "at": "2026-12-27T07:30:42Z",
+          "note": "freebuff: Added six m377 audit reports: end-to-end blueprint, provider map, edge-function map, dedup map, 26-row pre-gas audit and re-peel of all 19 posted links; linked them in INDEX, criticality, layout and vocabulary canon."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/cd9fd79c715c9f699b43b82a",
-        "at": "2026-12-27T07:19:38Z",
-        "expires": "2026-12-27T11:19:38Z"
+        "at": "2026-12-27T07:30:42Z",
+        "expires": "2026-12-27T11:30:42Z"
       }
     }
   ]

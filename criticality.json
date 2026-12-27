@@ -5868,6 +5868,48 @@
       "gaps": "Arbitrum is HELD OPEN (balance 0.0048 ETH below the 0.005 ETH floor, candidate morpho and poolManager unconfirmed, L1 data fee UNKNOWN); Solana is HELD OPEN; the 1inch swap leg, batch entry, on-chain retry, contract bribe, router cascade and treasury role are not implemented."
     },
     {
+      "path": "docs/plan/m377-end-to-end-blueprint.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "m377 end-to-end money blueprint: live facts at block 26720144, nine-stage map from detection to owner wallet, ranked fail-closed stages, pre-gas refusals and the six Chenzo inputs.",
+      "gaps": "No live send, deploy or first receipt; measured edge remains unproven; readiness stays FAIL 35/40."
+    },
+    {
+      "path": "docs/plan/m377-provider-map.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "m377 provider audit: exact env names, state, trust limit and ranked action per provider, with Cloudflare, 1inch and Cloud Brain auth findings.",
+      "gaps": "Only ETHERSCAN_API_KEY is set; Cloud Brain is not deployed; no provider was enabled or changed in m377."
+    },
+    {
+      "path": "docs/plan/m377-edge-functions.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "m377 edge-function map: Cloud Brain, relay, SQL runner and deployment surface with gaps and proposed report-only functions.",
+      "gaps": "No edge function was deployed; Cloudflare and Supabase credentials are missing; Cloud Brain documented URL returns 404."
+    },
+    {
+      "path": "docs/plan/m377-dedup-map.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "m377 duplicate and overlap map: sender paths, rule models, constants, deployment records and clients with merge order and harm assessment.",
+      "gaps": "Findings are documented only; no consolidation merge was applied in m377."
+    },
+    {
+      "path": "docs/plan/m377-pregas-failures.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "m377 pre-gas failure audit: 26 failure rows, guards, tests, remaining holes and exact fixes.",
+      "gaps": "Several holes remain open: live fire guardrails, bytecode hash, over-budget preflight, signing-boundary direct guard and no live continuous-runner sender."
+    },
+    {
+      "path": "docs/plan/m377-link-research.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "m377 re-peel of all 19 posted links with read status and protocol corrections for Aave V3.7, Uniswap V3, flash lenders, chain ordering and custody.",
+      "gaps": "Three links unreadable; one non-credible; Spark premium and live pool revision must be read on chain at send time."
+    },
+    {
       "path": "tests/flash-lender-repayment-rules.test.ts",
       "tier": 3,
       "kind": "test",
