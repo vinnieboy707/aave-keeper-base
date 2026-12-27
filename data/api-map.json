@@ -5020,7 +5020,8 @@
             "scripts/set-operator.ts",
             "scripts/sweep.ts",
             "scripts/universal-deploy.ts",
-            "src/arbitrage.ts"
+            "src/arbitrage.ts",
+            "src/fire-guardrails.ts"
           ]
         },
         {
@@ -12002,8 +12003,8 @@
     },
     {
       "path": "src/continuous-runner.ts",
-      "sha256": "db287ac90a4ed59c72221ab09c9652c2a3835c1f6b9e32c7d1a2e18126f5f52c",
-      "lines": 543,
+      "sha256": "7808f919a3e178d3b0f3d1fba64428111e2a948b87e0a4109a6fec73a320f6db",
+      "lines": 714,
       "imports": [
         {
           "local": "netAfterFees",
@@ -12031,6 +12032,56 @@
           "from": "./executor-double-tap.js"
         },
         {
+          "local": "applyLossStreak",
+          "imported": "applyLossStreak",
+          "from": "./fire-guardrails.js"
+        },
+        {
+          "local": "clearLossStreak",
+          "imported": "clearLossStreak",
+          "from": "./fire-guardrails.js"
+        },
+        {
+          "local": "evaluateAllowlist",
+          "imported": "evaluateAllowlist",
+          "from": "./fire-guardrails.js"
+        },
+        {
+          "local": "evaluateGasCaps",
+          "imported": "evaluateGasCaps",
+          "from": "./fire-guardrails.js"
+        },
+        {
+          "local": "evaluatePriceFreshness",
+          "imported": "evaluatePriceFreshness",
+          "from": "./fire-guardrails.js"
+        },
+        {
+          "local": "evaluateSize",
+          "imported": "evaluateSize",
+          "from": "./fire-guardrails.js"
+        },
+        {
+          "local": "failureRecordFor",
+          "imported": "failureRecordFor",
+          "from": "./fire-guardrails.js"
+        },
+        {
+          "local": "restoreSizeAfterWin",
+          "imported": "restoreSizeAfterWin",
+          "from": "./fire-guardrails.js"
+        },
+        {
+          "local": "walletFloorRefusal",
+          "imported": "walletFloorRefusal",
+          "from": "./fire-guardrails.js"
+        },
+        {
+          "local": "FailureRecord",
+          "imported": "FailureRecord",
+          "from": "./fire-guardrails.js"
+        },
+        {
           "local": "advanceOpportunity",
           "imported": "advanceOpportunity",
           "from": "./opportunity-queue.js"
@@ -12044,6 +12095,11 @@
           "local": "OpportunityQueueItem",
           "imported": "OpportunityQueueItem",
           "from": "./opportunity-queue.js"
+        },
+        {
+          "local": "killSwitchEngaged",
+          "imported": "killSwitchEngaged",
+          "from": "./policy.js"
         },
         {
           "local": "classifyRevert",
@@ -12090,7 +12146,7 @@
         {
           "module": "src/continuous-runner.ts",
           "name": "initialRunnerState",
-          "line": 77,
+          "line": 107,
           "params": [
             {
               "name": "input",
@@ -12103,15 +12159,20 @@
             "attempts",
             "consecutiveFailures",
             "failures",
+            "gasDayUtc",
             "gasPerAttemptUsd",
+            "gasUsdToday",
             "health",
             "hostIndex",
             "hurtingLossShare",
             "lastCode",
             "lastReport",
+            "lossStreak",
+            "pairBlacklist",
             "pairCooldownUntilMs",
             "profitBarUsd",
             "routeBackoffUntilMs",
+            "routeColdTrips",
             "sizeMultiplier",
             "startedAtMs",
             "successes",
@@ -12121,7 +12182,9 @@
           ],
           "complete": true,
           "calls": [
-            "evaluateRunnerHealth"
+            "evaluateRunnerHealth",
+            "slice",
+            "toISOString"
           ],
           "writes": {
             "files": [],
@@ -12136,7 +12199,7 @@
         {
           "module": "src/continuous-runner.ts",
           "name": "runContinuousCycle",
-          "line": 264,
+          "line": 329,
           "params": [
             {
               "name": "initial",
@@ -12171,10 +12234,19 @@
             "String",
             "advanceOpportunity",
             "applyActionsList",
+            "applyLossStreak",
+            "attemptGasUsdOf",
             "classifyRevert",
+            "clearLossStreak",
             "dryRun",
+            "evaluateAllowlist",
+            "evaluateGasCaps",
+            "evaluatePriceFreshness",
+            "evaluateSize",
+            "failureRecordFor",
             "findEligible",
             "freshQuotes",
+            "killSwitchCheck",
             "log",
             "mapRefusal",
             "markFailed",
@@ -12182,13 +12254,18 @@
             "min",
             "netAfterFees",
             "now",
+            "onFailure",
+            "pairKeyOf",
             "readWalletOrThrow",
             "refreshHealth",
             "refuse",
             "reportDeadIfNeeded",
+            "restoreSizeAfterWin",
+            "rollGasDay",
             "round",
             "submit",
-            "verifySubmissionReceipt"
+            "verifySubmissionReceipt",
+            "walletFloorRefusal"
           ],
           "writes": {
             "files": [],
@@ -12198,6 +12275,7 @@
           "refusals": [
             "dead",
             "dry_run_only",
+            "kill_switch",
             "submitted"
           ],
           "callers": []
@@ -12205,7 +12283,7 @@
         {
           "module": "src/continuous-runner.ts",
           "name": "runContinuousRunner",
-          "line": 518,
+          "line": 689,
           "params": [
             {
               "name": "initial",
@@ -15864,7 +15942,8 @@
             "submit_refused"
           ],
           "callers": [
-            "src/continuous-runner.ts"
+            "src/continuous-runner.ts",
+            "src/fire-guardrails.ts"
           ]
         },
         {
@@ -16749,6 +16828,495 @@
           "refusals": [],
           "callers": [
             "src/keeper.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/fire-guardrails.ts",
+      "sha256": "5b8996ef587c1fa5494dc5396559a334e2100fc08a6d79bf418a65d1038fd321",
+      "lines": 503,
+      "imports": [
+        {
+          "local": "ownerCallDryRun",
+          "imported": "ownerCallDryRun",
+          "from": "./allow-paths.js"
+        },
+        {
+          "local": "policyFor",
+          "imported": "policyFor",
+          "from": "./revert-taxonomy.js"
+        },
+        {
+          "local": "RevertCode",
+          "imported": "RevertCode",
+          "from": "./revert-taxonomy.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/fire-guardrails.ts",
+          "name": "fireRule",
+          "line": 156,
+          "params": [
+            {
+              "name": "id",
+              "type": "FireRuleId",
+              "optional": false
+            }
+          ],
+          "returns": "FireGuardrail",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "fire guardrails: unknown rule ${id}"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/fire-guardrails.ts",
+          "name": "walletFloorRefusal",
+          "line": 176,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ walletBalanceUsd: number; gasPerAttemptUsd: number }",
+              "optional": false
+            }
+          ],
+          "returns": "FireRefusal | undefined",
+          "returnKeys": [
+            "code",
+            "ok",
+            "reason",
+            "rule"
+          ],
+          "complete": false,
+          "calls": [
+            "filter",
+            "finitePositive",
+            "join"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "wallet_floor"
+          ],
+          "callers": [
+            "src/continuous-runner.ts"
+          ]
+        },
+        {
+          "module": "src/fire-guardrails.ts",
+          "name": "evaluateGasCaps",
+          "line": 207,
+          "params": [
+            {
+              "name": "input",
+              "type": "GasCapInput",
+              "optional": false
+            }
+          ],
+          "returns": "GasCapVerdict",
+          "returnKeys": [
+            "code",
+            "effectiveDailyUsd",
+            "effectivePerAttemptUsd",
+            "ok",
+            "reason",
+            "remainingDailyUsd",
+            "rule"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "finitePositive",
+            "isFinite",
+            "max",
+            "min"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "daily_gas_cap",
+            "gas_cap"
+          ],
+          "callers": [
+            "src/continuous-runner.ts"
+          ]
+        },
+        {
+          "module": "src/fire-guardrails.ts",
+          "name": "coldMsForCode",
+          "line": 254,
+          "params": [
+            {
+              "name": "code",
+              "type": "RevertCode",
+              "optional": false
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "max",
+            "policyFor"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/fire-guardrails.ts",
+          "name": "applyLossStreak",
+          "line": 258,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  state: LossStreakState;\n  routeId: string;\n  pairKey: string;\n  code: RevertCode;\n  nowMs: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "{ state: LossStreakState; hit: boolean; cold: boolean; blacklisted: boolean; reason: string }",
+          "returnKeys": [
+            "blacklisted",
+            "cold",
+            "hit",
+            "reason",
+            "state"
+          ],
+          "complete": true,
+          "calls": [
+            "coldMsForCode",
+            "max",
+            "round"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/continuous-runner.ts"
+          ]
+        },
+        {
+          "module": "src/fire-guardrails.ts",
+          "name": "clearLossStreak",
+          "line": 295,
+          "params": [
+            {
+              "name": "state",
+              "type": "LossStreakState",
+              "optional": false
+            },
+            {
+              "name": "routeId",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "LossStreakState",
+          "returnKeys": [
+            "lossStreak"
+          ],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/continuous-runner.ts"
+          ]
+        },
+        {
+          "module": "src/fire-guardrails.ts",
+          "name": "evaluateSize",
+          "line": 300,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  sizeUsd: number;\n  poolDepthUsd: number;\n  lenderLimitUsd: number;\n  sizeMultiplier: number;\n  health: 'alive' | 'hurting' | 'dead';\n  depthShareBps?: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "FireVerdict & { maxSizeUsd?: number; effectiveMultiplier?: number }",
+          "returnKeys": [
+            "code",
+            "effectiveMultiplier",
+            "maxSizeUsd",
+            "ok",
+            "reason",
+            "rule"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "finitePositive",
+            "isFinite",
+            "min",
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "size_limit"
+          ],
+          "callers": [
+            "src/continuous-runner.ts"
+          ]
+        },
+        {
+          "module": "src/fire-guardrails.ts",
+          "name": "restoreSizeAfterWin",
+          "line": 336,
+          "params": [
+            {
+              "name": "sizeMultiplier",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "isFinite",
+            "min"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/continuous-runner.ts"
+          ]
+        },
+        {
+          "module": "src/fire-guardrails.ts",
+          "name": "evaluatePriceFreshness",
+          "line": 354,
+          "params": [
+            {
+              "name": "input",
+              "type": "PriceFreshnessInput",
+              "optional": false
+            }
+          ],
+          "returns": "FireVerdict",
+          "returnKeys": [
+            "code",
+            "ok",
+            "reason",
+            "rule"
+          ],
+          "complete": true,
+          "calls": [
+            "abs",
+            "isFinite",
+            "max",
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "quote_inconsistent",
+            "stale_feed"
+          ],
+          "callers": [
+            "src/continuous-runner.ts"
+          ]
+        },
+        {
+          "module": "src/fire-guardrails.ts",
+          "name": "evaluateAllowlist",
+          "line": 393,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  routeAllowed: boolean | undefined;\n  lenderAllowed: boolean | undefined;\n  lenderDocsIngested: boolean | undefined;\n  forkDryRunPassed: boolean | undefined;\n  profitRecipient: string | undefined;\n  owner: string;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "FireVerdict",
+          "returnKeys": [
+            "code",
+            "ok",
+            "reason",
+            "rule"
+          ],
+          "complete": true,
+          "calls": [
+            "test",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "allowlist_refused"
+          ],
+          "callers": [
+            "src/continuous-runner.ts"
+          ]
+        },
+        {
+          "module": "src/fire-guardrails.ts",
+          "name": "evaluateMoneyMove",
+          "line": 415,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  argv: readonly string[];\n  env: NodeJS.ProcessEnv;\n  chenzoConfirmed: boolean;\n  allowSubmit: boolean;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "FireVerdict",
+          "returnKeys": [
+            "code",
+            "ok",
+            "reason",
+            "rule"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "includes",
+            "ownerCallDryRun",
+            "toLowerCase",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "chenzo_gate"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/fire-guardrails.ts",
+          "name": "evaluateKillSwitch",
+          "line": 433,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  stopFlag: boolean;\n  hostFailure?: string;\n  rateLimited?: boolean;\n  heartbeatAgeMs?: number;\n  maxHeartbeatAgeMs?: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "{ engaged: boolean; reason: string; rule: FireRuleId }",
+          "returnKeys": [
+            "engaged",
+            "reason",
+            "rule"
+          ],
+          "complete": true,
+          "calls": [
+            "isFinite",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/continuous-runner.ts"
+          ]
+        },
+        {
+          "module": "src/fire-guardrails.ts",
+          "name": "ruleForOutcome",
+          "line": 480,
+          "params": [
+            {
+              "name": "code",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "FireRuleId",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/fire-guardrails.ts",
+          "name": "failureRecordFor",
+          "line": 485,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  nowMs: number;\n  code: string;\n  reason: string;\n  item?: { id: string };\n  pairKey?: string;\n  health?: string;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "FailureRecord",
+          "returnKeys": [
+            "atMs",
+            "code",
+            "health",
+            "itemId",
+            "pairKey",
+            "reason",
+            "rule"
+          ],
+          "complete": true,
+          "calls": [
+            "ruleForOutcome"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/continuous-runner.ts"
           ]
         }
       ]
@@ -19602,6 +20170,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/continuous-runner.ts",
             "scripts/keeper-alive.ts",
             "scripts/repair.ts",
             "src/keeper.ts"
@@ -19673,6 +20242,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/continuous-runner.ts",
             "scripts/keeper-alive.ts",
             "scripts/repair.ts"
           ]
@@ -19706,7 +20276,9 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/keeper-alive.ts"
+            "scripts/continuous-runner.ts",
+            "scripts/keeper-alive.ts",
+            "src/fire-guardrails.ts"
           ]
         }
       ]
@@ -21535,6 +22107,7 @@
             "src/executor.ts",
             "src/fatal.ts",
             "src/fee-ledger.ts",
+            "src/fire-guardrails.ts",
             "src/first-send-rehearsal.ts",
             "src/flash-lender-charts.ts",
             "src/flash-universe.ts",
@@ -28384,6 +28957,7 @@
             "src/event-feed.ts",
             "src/executor-double-tap.ts",
             "src/eyes.ts",
+            "src/fire-guardrails.ts",
             "src/first-send-rehearsal.ts",
             "src/gas-bid.ts",
             "src/headstart.ts",
@@ -32248,6 +32822,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/continuous-runner.ts",
             "src/chain.ts",
             "src/keeper.ts",
             "src/price-usd.ts"
@@ -32421,8 +32996,11 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/continuous-runner.ts",
             "scripts/policy-check.ts",
             "scripts/preflight.ts",
+            "src/continuous-runner.ts",
+            "src/fire-guardrails.ts",
             "src/hub-instructions.ts",
             "src/keeper.ts"
           ]
@@ -38519,14 +39097,14 @@
     },
     {
       "path": "src/revert-taxonomy.ts",
-      "sha256": "b9645e1eee2bfd2f9ea246d0d7342308226f54d4c718de5d344f5cd79ee2564e",
-      "lines": 261,
+      "sha256": "d7e797f70db196d37a89b54b8aa4ac1aebc5c83deabe0e0482d722481d1dcb46",
+      "lines": 315,
       "imports": [],
       "functions": [
         {
           "module": "src/revert-taxonomy.ts",
           "name": "policyFor",
-          "line": 226,
+          "line": 280,
           "params": [
             {
               "name": "code",
@@ -38545,13 +39123,14 @@
           },
           "refusals": [],
           "callers": [
-            "src/continuous-runner.ts"
+            "src/continuous-runner.ts",
+            "src/fire-guardrails.ts"
           ]
         },
         {
           "module": "src/revert-taxonomy.ts",
           "name": "classifyRevert",
-          "line": 236,
+          "line": 290,
           "params": [
             {
               "name": "errorText",
@@ -38579,7 +39158,7 @@
         {
           "module": "src/revert-taxonomy.ts",
           "name": "actionsFor",
-          "line": 258,
+          "line": 312,
           "params": [
             {
               "name": "code",
@@ -39791,7 +40370,8 @@
           ],
           "callers": [
             "scripts/continuous-runner.ts",
-            "src/continuous-runner.ts"
+            "src/continuous-runner.ts",
+            "src/fire-guardrails.ts"
           ]
         }
       ]
@@ -40723,6 +41303,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/continuous-runner.ts",
             "scripts/ops-self-maintain.ts",
             "scripts/period-reports.ts",
             "src/heartbeat.ts",
@@ -51497,9 +52078,14 @@
     },
     {
       "path": "scripts/continuous-runner.ts",
-      "sha256": "43cdc3b4d38ad46111b5b971575fc64434a204f8c9e44f76f0478812e2c15bd3",
-      "lines": 282,
+      "sha256": "8f9c50331b741d290e45e31e30390aea15807bda4b2a5fed4bda3f65c5f08625",
+      "lines": 337,
       "imports": [
+        {
+          "local": "appendFileSync",
+          "imported": "appendFileSync",
+          "from": "node:fs"
+        },
         {
           "local": "existsSync",
           "imported": "existsSync",
@@ -51564,6 +52150,41 @@
           "local": "evaluateRunnerHealth",
           "imported": "evaluateRunnerHealth",
           "from": "../src/runner-health.js"
+        },
+        {
+          "local": "evaluateKillSwitch",
+          "imported": "evaluateKillSwitch",
+          "from": "../src/fire-guardrails.js"
+        },
+        {
+          "local": "FailureRecord",
+          "imported": "FailureRecord",
+          "from": "../src/fire-guardrails.js"
+        },
+        {
+          "local": "heartbeatAgeMs",
+          "imported": "heartbeatAgeMs",
+          "from": "../src/heartbeat.js"
+        },
+        {
+          "local": "heartbeatPath",
+          "imported": "heartbeatPath",
+          "from": "../src/heartbeat.js"
+        },
+        {
+          "local": "readHeartbeat",
+          "imported": "readHeartbeat",
+          "from": "../src/heartbeat.js"
+        },
+        {
+          "local": "writeHeartbeat",
+          "imported": "writeHeartbeat",
+          "from": "../src/heartbeat.js"
+        },
+        {
+          "local": "killSwitchEngaged",
+          "imported": "killSwitchEngaged",
+          "from": "../src/policy.js"
         },
         {
           "local": "DoubleTapDryRun",

@@ -101,6 +101,50 @@ for (const file of ['docs/FLASH-LENDER-CHARTS.md', 'docs/REVERT-TAXONOMY.md', 's
   if (!existsSync(join(ROOT, file))) failures.push(`${file} is missing (m373 runner and lender safety evidence)`);
 }
 
+// Fire guardrails (m374): ten rules, values with sources, code and loud failure.
+requireTokens('src/fire-guardrails.ts', [
+  'WALLET_FLOOR_GAS_ATTEMPTS',
+  'PER_ATTEMPT_GAS_CAP_USD = 300',
+  'DAILY_GAS_CAP_USD = 1000',
+  'OPERATOR_HARD_CEILING_USD = 150',
+  'LOSS_STREAK_LIMIT = 3',
+  'DEPTH_SHARE_BPS = 5000',
+  'SIZE_HALVE_FACTOR = 0.5',
+  'SIZE_RESTORE_FACTOR = 2',
+  'PRICE_FRESH_MAX_AGE_MS = 4000',
+  'PRICE_AGREEMENT_MAX_GAP_BPS = 100',
+  'KILL_HEARTBEAT_MAX_AGE_MS = 30_000',
+  'evaluateGasCaps',
+  'applyLossStreak',
+  'evaluateSize',
+  'evaluatePriceFreshness',
+  'evaluateAllowlist',
+  'evaluateMoneyMove',
+  'evaluateKillSwitch',
+  'failureRecordFor',
+  'ruleForOutcome',
+], 'fire guardrails');
+requireTokens('src/continuous-runner.ts', [
+  'evaluateGasCaps',
+  'applyLossStreak',
+  'evaluateSize',
+  'evaluatePriceFreshness',
+  'evaluateAllowlist',
+  'chenzoConfirmed',
+  "code: 'kill_switch'",
+  'deps.onFailure',
+], 'fire guardrails runner');
+requireTokens('scripts/continuous-runner.ts', [
+  'evaluateKillSwitch',
+  'FAILURES_FILE',
+  'chenzoConfirmed',
+  '--chenzo-yes',
+], 'fire guardrails CLI');
+requireTokens('AGENTS.md', ['Fire guardrails (m374)', 'OPERATOR_HARD_CEILING_USD', 'LOSS_STREAK_LIMIT', 'PRICE_FRESH_MAX_AGE_MS', 'KILL_HEARTBEAT_MAX_AGE_MS'], 'AGENTS.md');
+if (!existsSync(join(ROOT, 'docs', 'FIRE-GUARDRAILS.md'))) failures.push('docs/FIRE-GUARDRAILS.md is missing');
+requireTokens('docs/FIRE-GUARDRAILS.md', ['Fire guardrails', 'Wallet floor', 'Loss streak', 'Price freshness', 'Kill switch', 'No silent failure', 'Red and green proof'], 'fire guardrails documentation');
+requireTokens('docs/ACTIVE-LISTENING.md', ['FIRE-GUARDRAILS.md'], 'always-on documentation');
+
 if (failures.length > 0) {
   console.error(`active listening and always-on check failed: ${failures.length} problem(s)`);
   for (const f of failures) console.error(`  - ${f}`);

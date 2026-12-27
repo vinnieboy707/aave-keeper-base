@@ -27,8 +27,13 @@ safely when the wallet cannot pay for one more attempt.
   and refuses a second live runner. It saves health, counters, backoffs and
   cooldowns in `state/runner/state.json` and restores them on restart.
 - The runner defaults to `DRY_RUN`. Submit needs `DRY_RUN=false`, two fresh
-  quotes at one block, both fresh nets above the profit bar, an exact dry run and
-  a real sender. Receipt repayment and owner credit must verify.
+  quotes from different blocks within 4000 ms and 100 bps, both fresh nets above
+  the profit bar, an exact dry run, an allowed route/lender with ingested docs
+  and a passed fork dry run, Chenzo's yes, and a real sender. Receipt repayment
+  and owner credit must verify.
+- The ten fire guardrails (wallet floor, gas caps, loss streak, size discipline,
+  price freshness, allowlist, Chenzo money gate, kill switch, alive/hurting/dead
+  and loud failure records) are in [FIRE-GUARDRAILS.md](FIRE-GUARDRAILS.md).
 - A dead wallet reports to Chenzo once and exits 3. A restart with the same dead
   wallet keeps the last report; a real top-up makes it alive again.
 - Every negative result follows `docs/REVERT-TAXONOMY.md`; UNKNOWN flash fees

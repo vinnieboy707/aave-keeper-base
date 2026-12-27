@@ -518,10 +518,11 @@ enforces every rule in this section, together with the listener gate above.
   the runner loudly and is never replaced with zero losses.
 - **Default is dry run.** `DRY_RUN` must be exactly `false` and a live sender must
   exist. The current runner has no live sender, so a live request stops at
-  `no_sender` and signs nothing. Two fresh quotes must share one block, both fresh
-  nets must clear every fee term at or above the profit bar, and the exact dry run
-  must pass before any submit. A receipt must prove same-transaction repayment and
-  owner credit.
+  `no_sender` and signs nothing. Two fresh quotes must come from different blocks,
+  agree within 100 bps and be read within 4000 ms; both fresh nets must clear
+  every fee term at or above the profit bar, and the exact dry run must pass
+  before any submit. A receipt must prove same-transaction repayment and owner
+  credit.
 - **Every negative result has a written response.** The revert taxonomy backs off
   the route, cools the pair, raises the profit bar, halves size, switches host or
   pauses swaps. An UNKNOWN flash-lender fee is always refused and never treated as
@@ -547,4 +548,117 @@ enforces every rule in this section, together with the listener gate above.
   files, secret stores or project secrets. An alert topic is also private: each
   host sets `ALERT_NTFY_URL` and `ALERT_NTFY_TOPIC`, with optional
   `ALERT_NTFY_TOKEN`; nothing in the repository bakes a topic or token.
+
+## Fire guardrails (m374)
+
+Chenzo's order, 2026-12-26 20:19 PST: "once it's burning we want to protect it
+and keep it burning we need policies and parameters and rules to enforce this
+end to end". These ten rules live in one place here and in
+[docs/FIRE-GUARDRAILS.md](docs/FIRE-GUARDRAILS.md). Every value has a source and
+California read time; a missing number or failed read refuses. `npm run
+check:active-listening` enforces this section and the code tokens.
+
+1. **Wallet floor.** Value: one live gas attempt, `walletBalanceUsd >=
+gasPerAttemptUsd`; live gas read, no fixed dollar floor (read 2026-12-26 22:10
+PST). Code: `src/runner-health.ts` `evaluateRunnerHealth`, `walletFloorRefusal`
+in `src/fire-guardrails.ts`, dead branch in `src/continuous-runner.ts`. Trip:
+state `dead`, no quote/dry run/submit, report to Chenzo once and stop. Test:
+`tests/runner-health.test.ts` and `rule 1 ...` in `tests/fire-guardrails.test.ts`.
+2. **Per-attempt and daily gas caps with operator ceiling.** Value: per attempt
+`min(maxGasUsd 300 USD, operator ceiling 150 USD, operator balance)`; daily
+`min(maxDailyGasUsd 1000 USD, operator ceiling 150 USD, operator balance)`.
+Source: `policy.json` `maxGasUsd` and `maxDailyGasUsd` (read 2026-12-21 PT);
+Chenzo order for the 150 USD operator hard ceiling (2026-12-26 20:19 PST),
+`OPERATOR_HARD_CEILING_USD = 150`. Code: `evaluateGasCaps` in `src/fire-guardrails.ts` and the runner before dry
+run/submit. Trip: refuse `gas_cap` or `daily_gas_cap`, no send, back off and
+halve size. Test: `rule 2 ...` and the continuous-runner refusal test.
+3. **Loss streak breaker and pair blacklist.** Value: `N=3` consecutive reverts
+on one route (`LOSS_STREAK_LIMIT = 3`, `policy.maxConsecutiveFailures` 3, read
+2026-12-21 PT); route goes
+cold for its existing rule backoff of 1 to 60 minutes and at least 1 minute
+(`src/revert-taxonomy.ts`, read 2026-12-26 22:10 PST); a second cold trip
+blacklists the pair until Chenzo clears it. Code: `applyLossStreak`,
+`clearLossStreak`, runner refusal path and `findEligible`. Trip: route cold,
+then pair blacklist; no quote or send for that pair. Test: `rule 3 ...` and
+the continuous-runner streak test.
+4. **Size discipline.** Value: `size <= min(poolDepthUsd * depthShareBps
+5000/10000, lenderLimitUsd) * sizeMultiplier`; halve to `0.5` while hurting;
+restore `2x` capped at `1` only after a measured winning receipt. Source:
+`src/config.ts` `depthShareBps` 5000 (measured-depth comment, 2026-12-10) and
+`src/revert-taxonomy.ts` `sizeFactor` 0.5. Code: `evaluateSize` and
+`restoreSizeAfterWin` in `src/fire-guardrails.ts`. Trip: refuse `size_limit`, no
+send; missing depth or lender limit refuses. Test: `rule 4 ...`.
+5. **Price freshness.** Value: two reads from different blocks, each read age
+`<= 4000 ms` (`PRICE_FRESH_MAX_AGE_MS = 4000`, `TIMING.maxObservationLagMs`,
+Base 200 ms block, `src/timing.ts`, read 2026-12-26 22:10 PST); net gap `<= 100 bps` (`policy.maxSlippageBps` 100,
+read 2026-12-21 PT); both nets clear every fee and the profit bar; stale or
+missing read time holds the pair for 5 minutes. Code:
+`evaluatePriceFreshness` and the runner quote path. Trip: refuse `stale_feed`
+or `quote_inconsistent`, pair on hold, no send. Test: `rule 5 ...`.
+6. **Allowlist and owner-only profit.** Value: `routeAllowed`, `lenderAllowed`,
+`lenderDocsIngested` and `forkDryRunPassed` all true, and `profitRecipient` equals
+the owner wallet; a new route stays blocked until lender docs are ingested and a
+fork dry run passes. Source: `contracts/FlashLiquidator.sol`,
+`src/allow-paths.ts`, `docs/ALLOW-PATHS-MAINNET.md`, `scripts/fork-mainnet.ts`
+(read 2026-12-26 22:10 PST). Code: `evaluateAllowlist` and receipt owner check.
+Trip: refuse `allowlist_refused`, no send, unknown flag refuses. Test:
+`rule 6 ...`.
+7. **Money moves stay Chenzo's.** Value: no owner command, contract change or
+spend without `--confirm`, `chenzoConfirmed=true`, `allowSubmit=true` and
+`DRY_RUN=false`; `--dry-run` always refuses. Source: Chenzo order 2026-12-26
+20:19 PST and existing `ownerCallDryRun` in `src/allow-paths.ts`. Code:
+`evaluateMoneyMove`, runner Chenzo gate, `scripts/continuous-runner.ts`
+`--confirm --chenzo-yes`. Trip: refuse `chenzo_gate`, no sign/send/change. Test:
+`rule 7 ...`.
+8. **Kill switch and host faults.** Value: STOP file, host failure, rate limit,
+heartbeat older than `30000 ms` (`KILL_HEARTBEAT_MAX_AGE_MS = 30_000`) or missing
+heartbeat trips the switch. Source:
+`src/policy.ts` `killSwitchEngaged` and `ACTIVE_LISTENING_MAX_AGE_MS` 30000 in
+`src/active-listening.ts` (read 2026-12-26 22:10 PST). Code:
+`evaluateKillSwitch`, runner every cycle and every loop pass, CLI STOP and
+heartbeat wiring. Trip: code `kill_switch`, stop firing at once, leave positions
+untouched, no send. Test: `rule 8 ...`.
+9. **Alive, hurting and dead.** Value: alive when window net is positive and
+loss share under 20%; hurting when net is not positive or loss share at or above
+20% while gas can be paid; dead when wallet `<= 0` or below gas for one attempt.
+Source: `src/runner-health.ts` `DEFAULT_HURTING_LOSS_SHARE` 0.2 (read 2026-12-26
+22:10 PST). Code: `evaluateRunnerHealth`, `refreshHealth`, `reportDeadIfNeeded`.
+Trip: dead stops and reports once; hurting halves size; alive restores size
+after a measured win. Test: `rule 9 ...` and `tests/continuous-runner.test.ts`.
+10. **No silent failure.** Value: every fault is logged `FAILED` and every
+failed attempt writes code, reason, rule, item, pair and time to a failure
+record; zero silent catches or dropped promises. Source:
+`scripts/strict-check.mjs` and `state/runner/failures.jsonl` writer in
+`scripts/continuous-runner.ts` (read 2026-12-26 22:10 PST). Code:
+`failureRecordFor`, `ruleForOutcome`, runner refusal and failed-submit paths.
+Trip: `FAILED` line and JSONL record; no refusal hidden as zero or success.
+Test: `rule 10 ...` and `tests/strict-check.test.ts`.
+
+### Findings from the last three tasks (m373, m375, m376)
+
+- **m373 runner and flash lenders.** `scripts/continuous-runner.ts` holds one
+  `state/runner/runner.lock`, restores `state/runner/state.json`, stops dead once
+  and reports to Chenzo once. The 18-lender charts are in
+  [docs/FLASH-LENDER-CHARTS.md](docs/FLASH-LENDER-CHARTS.md); an UNKNOWN fee stays
+  refused. DssFlash and every ERC-3156 lender now require `initiator ==
+  address(this)`, pinned by `tests/flash-lender-repayment-rules.test.ts`. Red
+  proofs 366 to 373 and 27 tests record the m373 evidence.
+- **m375 fleet and block heartbeat.** The agent fleet has eight agents, six
+  queues open to every agent, feedback-required acknowledgements, an append-only
+  log and a report-only `/agent` webhook receiver (`config/agent-fleet.json`,
+  `src/agent-fleet.ts`, `deploy/relay/agent-webhook.js`). The all-chain per-block
+  heartbeat is in `src/block-heartbeat.ts` and `scripts/arb-heartbeat.ts`; the
+  measured block times and multihop candidates are in
+  [docs/research/block-heartbeat-2026-12-27.md](docs/research/block-heartbeat-2026-12-27.md).
+  Tests: `tests/agent-fleet.test.ts` and `tests/block-heartbeat.test.ts`.
+- **m376 always-on and security.** The always-on gate covers systemd/Termux
+  supervision, one runner lock, state resume, dry-run default, dead report and
+  the death loop. The alert channel is host-private: `ALERT_NTFY_URL`,
+  `ALERT_NTFY_TOPIC` and optional `ALERT_NTFY_TOKEN`, with no baked topic. GitHub
+  Actions still fails with zero steps on the account billing lock; `forge` is
+  still missing so the Foundry fork dry run is unexecuted. The old public topic
+  still sits in byte-checked shared copies, cloud-brain and DB function; Chenzo
+  must rotate it and set the new host topic. Full verify is fixed except the old
+  `check:complete` handoff-log baseline. Red proofs 374 and 375 record the gate
+  and baked-topic proofs.
 

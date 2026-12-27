@@ -101,7 +101,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/signer.ts` | code | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, the live operator-separation law, and the one-way v3 encryption used to save the owner keystore without the plain key. | `env-names.test.ts`<br>`keeper-command.test.ts`<br>`owner-key.test.ts`<br>`signer.test.ts` | Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital. |
 | `src/write-path.ts` | module | The mainnet write path (m344): one fixed Flashbots Protect Fast Mode endpoint, https://rpc.flashbots.net/fast?blockRange=2, with no canRevert and no hint=calldata; a URL validator that refuses every mutation; and a single-endpoint transport that fails loudly and never falls back to a public RPC. Reads never use it. | `write-path.test.ts` | No live Flashbots Protect send is made; the transport is tested against a fake fetch and source pins. |
 
-### Tier 1 — Money rules (75)
+### Tier 1 — Money rules (76)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -132,6 +132,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/event-feed.ts` | code | Per-pool subscription feed feeding the rolling book, with per-pool exponential reconnect, named stale/degraded states and a one-line health report. | `event-feed.test.ts` | The transport is injected; the viem subscription in scripts/feed.ts is exercised only against a live endpoint. |
 | `src/executor-double-tap.ts` | module | Executor double tap: queue head, fresh all-price read, adverse-price refusal, net strictly above zero after all fees, exact-block dry run, guarded submit and receipt proof of flash repayment plus profit to the owner. | `executor-double-tap.test.ts` | — |
 | `src/finish-plan.mjs` | code | The one shared mainnet finish plan: chain 1, contract, owner and operator constants, the baked mainnet alert channel, the 0.005 ETH target shared with the MIN_SIGNER_ETH default, the 21,000 transfer gas, the mainnetPreflightEnv used by gate:100 and status:mainnet so readiness reads the phone alert and role settings, and the planFunding arithmetic: sendWei first, zero gas and zero owner requirement when the operator already holds the target, and sendWei + 21,000 gas times the gas price otherwise with the exact owner shortfall and capped send. Imported by src/phone-finish.ts, src/phone-command.ts, scripts/mainnet-status.mjs and scripts/gate-100.mjs; plain ESM so node can load it without a TypeScript loader. | `mainnet-status.test.ts`<br>`phone-steps-fixes.test.ts` | Pure arithmetic only; the chain reads and gas price come from the caller. |
+| `src/fire-guardrails.ts` | module | Ten fire guardrails: wallet floor, per-attempt and daily gas caps with the 150 USD operator ceiling, loss streak N=3 and pair blacklist, size bounded by measured pool depth and lender limit, two-block price freshness, allowlist and owner-only profit, Chenzo money gate, kill switch, alive/hurting/dead and loud failure records. | `fire-guardrails.test.ts` | — |
 | `src/flash-fee.ts` | code | Reads Balancer's live flash fee: Vault getProtocolFeesCollector, then getFlashLoanFeePercentage in WAD, parsed to whole bps with every impossible value refused. | `flash-fee.test.ts` | The reading is cached for 5 minutes, so a governance change is priced within one cache window. |
 | `src/flash-universe.ts` | code | The flash-loan search space: providers, fees, every lendable asset with its available size, persistence, digest, and selection by size then fee with named rejections. | `flash-universe.test.ts` | The universe is only as fresh as its discovery block; no test compares it against a live chain. |
 | `src/flash.ts` | code | Uniswap V3 packed path encoding, the swap-path table and allowlist, and the per-account weETH/WETH deeper-pool selector; with a short liquidity cache. | `flash.test.ts`<br>`prepared.test.ts`<br>`zero-liquidity-guard.test.ts` | Live chain reads are not exercised; the selector and allowlist tests use fake chain reads. |
@@ -265,7 +266,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/rate-budget.test.ts` | test | Ten m368 rate budget rule guards: host table sources and no guessed limit, one planned schedule and radar cost, over budget refused, headroom refused, fallback before limit, limit error backoff and rate cut, failed host skipped, missing-limit refusal, real fetch 429 fallback and unlisted host refusal without printing the URL. | — | Each rule was proven red exit 1 then green exit 0 on 2026-12-26 20:48 UTC. |
 | `tests/self-maintain.test.ts` | test | Twelve self-maintain guards including five fault drills (kill keeper, break RPC host, remove report, fill rate budget, paused contract in fork snapshot), plus heartbeats, resume, restart backoff, maintenance fixes, report and status page headings and margins. | — | Fork drill uses a fork-state snapshot because no Foundry toolchain is installed here. |
 
-### Tier 3 — Operator tooling and guards (570)
+### Tier 3 — Operator tooling and guards (571)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -661,6 +662,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/fatal.test.ts` | test | Pins the fatal path: recording order, alert timeout, startup failures that do not halt, and a second-failure exit. | — | — |
 | `tests/fee-ledger.test.ts` | test | Pins the committed public.notify_push and public.fee_ledger SQL against the live catalog using PGlite, proves a missing notify function fails loudly, proves fee inserts fire the trigger through notify_push to net.http_post and store their rows, proves the keeper send path calls the automatic fee-ledger writer for a confirmed trade, and keeps the manual supabase sync as the idempotent retry. | — | — |
 | `tests/finish-mainnet.test.ts` | test | Proves the finish script rules: one-line documented command, shell wrapper syntax and refusals, dry-run read-only plan, wrong chain and address refusals, exact wei shortfall stop before prompts, missing RPC_URL env refusal, 0.005 ETH send cap, zero owner requirement when the operator already holds the target, actual send plus gas owner requirement, target/signer-floor sharing, secret env merge and redaction, live step order, readiness refusal and keeper live/status/log verification against fake dependencies, and a live refusal through deploy/termux/finish-mainnet.sh and scripts/finish-mainnet.ts for fake FAIL 35/40, missing readiness line and empty output with a positive exact PASS 40/40 control. | — | Offline: the real hidden TTY prompts and a live mainnet transaction are not run. |
+| `tests/fire-guardrails.test.ts` | test | Ten fire guardrail cases plus continuous-runner integration: gas caps, loss streak and blacklist, size halve/restore, price freshness, allowlist, Chenzo gate, kill switch, health and failure records. | — | Offline injected quotes and callbacks; no live transaction is signed or sent and the Foundry fork dry run is not run here. |
 | `tests/first-send-rehearsal.test.ts` | test | Proves the first-send rehearsal end to end with a fake fork: pins the live contract, owner, operator and chain; checks the banner, gas cost, bonus, floor and net on the pass path; breaks one field at a time in a scratch copy for every refusal code (FORK_RPC_UNSET, FORK_RPC_INVALID, FORK_BLOCK_INVALID, FORK_START_FAILED, FORK_NOT_LOCAL, READINESS_REFUSED, FORK_READ_FAILED, FORK_CHAIN_REFUSED, CONTRACT_MISSING, CONTRACT_STATE_REFUSED, NO_LIQUIDATABLE_ACCOUNT, NO_SWAP_PATH, PATH_NOT_ALLOWED, SIMULATION_REVERTED, LIQUIDATION_REVERTED, NO_LIQUIDATED_EVENT, OWNER_NOT_PAID, CONTRACT_BALANCE_NOT_EMPTY, PROFIT_NOT_POSITIVE, BONUS_NOT_POSITIVE, FLOOR_POLICY_REFUSED, NET_BELOW_FLOOR) and requires exit 1, no pass and no later stage; and spawns the script with MAINNET_FORK_RPC_URL deleted to prove FORK_RPC_UNSET on stdout/stderr with exit 1. | — | — |
 | `tests/flash-fee.test.ts` | test | The Balancer fee reader: WAD parsing, live reads, a zero collector, and every failure mode that must not become zero. | — | — |
 | `tests/flash-lender-charts.test.ts` | test | Offline guards for the 18 chart rows, UNKNOWN fees, combine rule, source URL and read time, mutation failures, generated page and check command. | — | Uses recorded canon claims; vendor pages are not re-read over the network. |
@@ -1007,7 +1009,9 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/config.ts` | 1 | → | `src/triggers.ts` | 1 | same tier |
 | `src/config.ts` | 1 | → | `src/tuning.ts` | 1 | same tier |
 | `src/continuous-runner.ts` | 1 | → | `src/executor-double-tap.ts` | 1 | same tier |
+| `src/continuous-runner.ts` | 1 | → | `src/fire-guardrails.ts` | 1 | same tier |
 | `src/continuous-runner.ts` | 1 | → | `src/opportunity-queue.ts` | 1 | same tier |
+| `src/continuous-runner.ts` | 1 | → | `src/policy.ts` | 1 | same tier |
 | `src/continuous-runner.ts` | 1 | → | `src/revert-taxonomy.ts` | 1 | same tier |
 | `src/continuous-runner.ts` | 1 | → | `src/runner-health.ts` | 1 | same tier |
 | `src/crossing-eta.ts` | 2 | → | `src/health-exact.ts` | 1 | Tier 2 consumes money code |
@@ -1046,6 +1050,8 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/fatal.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
 | `src/fee-ledger.ts` | 2 | → | `src/roll.ts` | 2 | same tier |
 | `src/fee-ledger.ts` | 2 | → | `src/supabase.ts` | 2 | same tier |
+| `src/fire-guardrails.ts` | 1 | → | `src/allow-paths.ts` | 1 | same tier |
+| `src/fire-guardrails.ts` | 1 | → | `src/revert-taxonomy.ts` | 1 | same tier |
 | `src/first-send-rehearsal.ts` | 3 | → | `src/finish-plan.mjs` | 1 | Tier 3 consumes money code |
 | `src/first-send-rehearsal.ts` | 3 | → | `src/phone-command.ts` | 1 | Tier 3 consumes money code |
 | `src/flash-fee.ts` | 1 | → | `src/chain.ts` | 0 | Tier 1 consumes money code |
@@ -1275,7 +1281,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/logger.ts` | 1 | 22 | `src/allow-paths.ts`<br>`src/chain.ts`<br>`src/config.ts`<br>`src/execute.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/policy.ts`<br>`src/price-usd.ts` |
 | `src/abi.ts` | 0 | 15 | `src/bundle-preflight.ts`<br>`src/chains.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/payout.ts`<br>`src/pool-liquidity.ts`<br>`src/prepared.ts`<br>`src/triggers.ts` |
 | `src/chain.ts` | 0 | 15 | `src/bundle-preflight.ts`<br>`src/execute.ts`<br>`src/flash-fee.ts`<br>`src/flash.ts`<br>`src/l1-fee.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/prepared.ts`<br>`src/triggers.ts` |
-| `src/policy.ts` | 1 | 14 | `src/allow-paths.ts`<br>`src/arbitrage.ts`<br>`src/attempts.ts`<br>`src/caps.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts`<br>`src/replay.ts` |
+| `src/policy.ts` | 1 | 15 | `src/allow-paths.ts`<br>`src/arbitrage.ts`<br>`src/attempts.ts`<br>`src/caps.ts`<br>`src/continuous-runner.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts`<br>`src/replay.ts` |
 | `src/config.ts` | 1 | 12 | `src/chain.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts`<br>`src/signer.ts` |
 | `src/health-exact.ts` | 1 | 11 | `src/hot-list.ts`<br>`src/market.ts`<br>`src/triggers.ts` |
 | `src/profit-floor.ts` | 0 | 11 | `src/arbitrage.ts`<br>`src/attempts.ts`<br>`src/gas-bid.ts`<br>`src/market.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay.ts`<br>`src/sizing.ts` |
@@ -1291,6 +1297,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/secrets.ts` | 1 | 4 | `src/config.ts`<br>`src/phone-command.ts`<br>`src/phone-finish.ts` |
 | `src/webhook.ts` | 2 | 4 | — |
 | `src/alerts.ts` | 2 | 3 | — |
+| `src/allow-paths.ts` | 1 | 3 | `src/arbitrage.ts`<br>`src/chain-paths.ts`<br>`src/fire-guardrails.ts` |
 | `src/competition.ts` | 2 | 3 | — |
 | `src/hot-list.ts` | 1 | 3 | `src/triggers.ts` |
 | `src/l1-fee.ts` | 1 | 3 | `src/execute.ts`<br>`src/market.ts` |
@@ -1304,7 +1311,6 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/tuning.ts` | 1 | 3 | `src/config.ts` |
 | `src/account-predictions.ts` | 2 | 2 | — |
 | `src/activation.ts` | 3 | 2 | — |
-| `src/allow-paths.ts` | 1 | 2 | `src/arbitrage.ts`<br>`src/chain-paths.ts` |
 | `src/api-routes.ts` | 1 | 2 | `src/price-usd.ts` |
 | `src/arbitrage.ts` | 1 | 2 | `src/arb-heartbeat.ts` |
 | `src/attempts.ts` | 1 | 2 | `src/execute.ts` |
@@ -1326,6 +1332,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/profit-track.ts` | 1 | 2 | `src/attempts.ts` |
 | `src/push-lane.ts` | 1 | 2 | `src/triggers.ts` |
 | `src/records.ts` | 2 | 2 | — |
+| `src/revert-taxonomy.ts` | 1 | 2 | `src/continuous-runner.ts`<br>`src/fire-guardrails.ts` |
 | `src/scout-targets.mjs` | 1 | 2 | — |
 | `src/signer.ts` | 0 | 2 | `src/phone-command.ts` |
 | `src/swap-pause.ts` | 1 | 2 | — |
@@ -1347,6 +1354,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/eyes.ts` | 2 | 1 | — |
 | `src/fatal.ts` | 2 | 1 | — |
 | `src/fee-ledger.ts` | 2 | 1 | — |
+| `src/fire-guardrails.ts` | 1 | 1 | `src/continuous-runner.ts` |
 | `src/flash-fee.ts` | 1 | 1 | `src/market.ts` |
 | `src/funding.ts` | 1 | 1 | — |
 | `src/heartbeat.ts` | 2 | 1 | — |
@@ -1373,7 +1381,6 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/price-ping.ts` | 1 | 1 | `src/executor-double-tap.ts` |
 | `src/reliquidation-focus.ts` | 2 | 1 | — |
 | `src/replay-loop.ts` | 1 | 1 | — |
-| `src/revert-taxonomy.ts` | 1 | 1 | `src/continuous-runner.ts` |
 | `src/rollback-lines.mjs` | 3 | 1 | — |
 | `src/rounds.ts` | 2 | 1 | — |
 | `src/route-encode.ts` | 1 | 1 | `src/route-plan.ts` |

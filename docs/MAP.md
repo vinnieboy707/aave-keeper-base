@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 292 |
-| Exported functions | 1145 |
-| Calls mapped | 5677 |
-| Tested by a call | 1145 |
+| Modules | 293 |
+| Exported functions | 1159 |
+| Calls mapped | 5728 |
+| Tested by a call | 1159 |
 | Untested | 0 |
 
 ## What the map records
@@ -705,9 +705,9 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `initialRunnerState` | 77 | `input: RunnerInitialState` | ContinuousRunnerState · keys: `attempts`, `consecutiveFailures`, `failures`, `gasPerAttemptUsd`, `health`, `hostIndex`, `hurtingLossShare`, `lastCode`, `lastReport`, `pairCooldownUntilMs`, `profitBarUsd`, `routeBackoffUntilMs`, `sizeMultiplier`, `startedAtMs`, `successes`, `swapsPaused`, `walletBalanceUsd`, `windowNetUsd` | none | `evaluateRunnerHealth` | yes |
-| `runContinuousCycle` | 264 | `initial: ContinuousRunnerState`, `deps: ContinuousRunnerDeps`, `queue: OpportunityQueue` | Promise<ContinuousCycleOutcome> (partial) · keys: `code`, `deadReport`, `health`, `item`, `netUsd`, `ok`, `queue`, `reason`, `state` | none | `String`, `advanceOpportunity`, `applyActionsList`, `classifyRevert`, `dryRun`, `findEligible`, `freshQuotes`, `log`, `mapRefusal`, `markFailed`, `max`, `min`, `netAfterFees`, `now`, `readWalletOrThrow`, `refreshHealth`, `refuse`, `reportDeadIfNeeded`, `round`, `submit`, `verifySubmissionReceipt` | yes |
-| `runContinuousRunner` | 518 | `initial: { state: ContinuousRunnerState; queue: OpportunityQueue }`, `deps: ContinuousRunnerDeps`, `options: ContinuousRunnerOptions` (optional) | Promise<{ state: ContinuousRunnerState; queue: OpportunityQueue; cycles: ContinuousCycleOutcome[] }> · keys: `cycles`, `queue`, `state` | none | `onCycle`, `push`, `runContinuousCycle`, `setTimeout`, `wait` | yes |
+| `initialRunnerState` | 107 | `input: RunnerInitialState` | ContinuousRunnerState · keys: `attempts`, `consecutiveFailures`, `failures`, `gasDayUtc`, `gasPerAttemptUsd`, `gasUsdToday`, `health`, `hostIndex`, `hurtingLossShare`, `lastCode`, `lastReport`, `lossStreak`, `pairBlacklist`, `pairCooldownUntilMs`, `profitBarUsd`, `routeBackoffUntilMs`, `routeColdTrips`, `sizeMultiplier`, `startedAtMs`, `successes`, `swapsPaused`, `walletBalanceUsd`, `windowNetUsd` | none | `evaluateRunnerHealth`, `slice`, `toISOString` | yes |
+| `runContinuousCycle` | 329 | `initial: ContinuousRunnerState`, `deps: ContinuousRunnerDeps`, `queue: OpportunityQueue` | Promise<ContinuousCycleOutcome> (partial) · keys: `code`, `deadReport`, `health`, `item`, `netUsd`, `ok`, `queue`, `reason`, `state` | none | `String`, `advanceOpportunity`, `applyActionsList`, `applyLossStreak`, `attemptGasUsdOf`, `classifyRevert`, `clearLossStreak`, `dryRun`, `evaluateAllowlist`, `evaluateGasCaps`, `evaluatePriceFreshness`, `evaluateSize`, `failureRecordFor`, `findEligible`, `freshQuotes`, `killSwitchCheck`, `log`, `mapRefusal`, `markFailed`, `max`, `min`, `netAfterFees`, `now`, `onFailure`, `pairKeyOf`, `readWalletOrThrow`, `refreshHealth`, `refuse`, `reportDeadIfNeeded`, `restoreSizeAfterWin`, `rollGasDay`, `round`, `submit`, `verifySubmissionReceipt`, `walletFloorRefusal` | yes |
+| `runContinuousRunner` | 689 | `initial: { state: ContinuousRunnerState; queue: OpportunityQueue }`, `deps: ContinuousRunnerDeps`, `options: ContinuousRunnerOptions` (optional) | Promise<{ state: ContinuousRunnerState; queue: OpportunityQueue; cycles: ContinuousCycleOutcome[] }> · keys: `cycles`, `queue`, `state` | none | `onCycle`, `push`, `runContinuousCycle`, `setTimeout`, `wait` | yes |
 
 ## `src/crossing-eta.ts`
 
@@ -933,6 +933,63 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `writeSendFeeLedger` | 51 | `send: RollSend`, `trade: RollTrade`, `options: SendFeeLedgerOptions` (optional) | Promise<SendFeeLedgerResult> · keys: `error`, `inserted`, `ok`, `rows` | none | `String`, `buildPublicFeeLedgerRowsForTrade`, `config`, `split`, `supabaseConfig`, `writePublicFeeLedger` | yes |
 | `writeAttemptFeeLedger` | 94 | `attempt: AttemptFeeLedgerInput`, `options: SendFeeLedgerOptions` (optional) | Promise<SendFeeLedgerResult> · keys: `error`, `inserted`, `ok`, `rows` | none | `String`, `buildPublicAttemptFeeLedgerRow`, `config`, `split`, `supabaseConfig`, `writePublicFeeLedger` | yes |
+
+## `src/fire-guardrails.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `fireRule` | 156 | `id: FireRuleId` | FireGuardrail (partial) | none | `find` | yes |
+| `walletFloorRefusal` | 176 | `input: { walletBalanceUsd: number; gasPerAttemptUsd: number }` | FireRefusal \| undefined (partial) · keys: `code`, `ok`, `reason`, `rule` | none | `filter`, `finitePositive`, `join` | yes |
+| `evaluateGasCaps` | 207 | `input: GasCapInput` | GasCapVerdict · keys: `code`, `effectiveDailyUsd`, `effectivePerAttemptUsd`, `ok`, `reason`, `remainingDailyUsd`, `rule` | none | `String`, `finitePositive`, `isFinite`, `max`, `min` | yes |
+| `coldMsForCode` | 254 | `code: RevertCode` | number (partial) | none | `max`, `policyFor` | yes |
+| `applyLossStreak` | 258 | `input: {
+  state: LossStreakState;
+  routeId: string;
+  pairKey: string;
+  code: RevertCode;
+  nowMs: number;
+}` | { state: LossStreakState; hit: boolean; cold: boolean; blacklisted: boolean; reason: string } · keys: `blacklisted`, `cold`, `hit`, `reason`, `state` | none | `coldMsForCode`, `max`, `round` | yes |
+| `clearLossStreak` | 295 | `state: LossStreakState`, `routeId: string` | LossStreakState (partial) · keys: `lossStreak` | none | none | yes |
+| `evaluateSize` | 300 | `input: {
+  sizeUsd: number;
+  poolDepthUsd: number;
+  lenderLimitUsd: number;
+  sizeMultiplier: number;
+  health: 'alive' | 'hurting' | 'dead';
+  depthShareBps?: number;
+}` | FireVerdict & { maxSizeUsd?: number; effectiveMultiplier?: number } · keys: `code`, `effectiveMultiplier`, `maxSizeUsd`, `ok`, `reason`, `rule` | none | `String`, `finitePositive`, `isFinite`, `min`, `toFixed` | yes |
+| `restoreSizeAfterWin` | 336 | `sizeMultiplier: number` | number (partial) | none | `isFinite`, `min` | yes |
+| `evaluatePriceFreshness` | 354 | `input: PriceFreshnessInput` | FireVerdict · keys: `code`, `ok`, `reason`, `rule` | none | `abs`, `isFinite`, `max`, `toFixed` | yes |
+| `evaluateAllowlist` | 393 | `input: {
+  routeAllowed: boolean | undefined;
+  lenderAllowed: boolean | undefined;
+  lenderDocsIngested: boolean | undefined;
+  forkDryRunPassed: boolean | undefined;
+  profitRecipient: string | undefined;
+  owner: string;
+}` | FireVerdict · keys: `code`, `ok`, `reason`, `rule` | none | `test`, `toLowerCase` | yes |
+| `evaluateMoneyMove` | 415 | `input: {
+  argv: readonly string[];
+  env: NodeJS.ProcessEnv;
+  chenzoConfirmed: boolean;
+  allowSubmit: boolean;
+}` | FireVerdict · keys: `code`, `ok`, `reason`, `rule` | none | `String`, `includes`, `ownerCallDryRun`, `toLowerCase`, `trim` | yes |
+| `evaluateKillSwitch` | 433 | `input: {
+  stopFlag: boolean;
+  hostFailure?: string;
+  rateLimited?: boolean;
+  heartbeatAgeMs?: number;
+  maxHeartbeatAgeMs?: number;
+}` | { engaged: boolean; reason: string; rule: FireRuleId } · keys: `engaged`, `reason`, `rule` | none | `isFinite`, `trim` | yes |
+| `ruleForOutcome` | 480 | `code: string` | FireRuleId (partial) | none | none | yes |
+| `failureRecordFor` | 485 | `input: {
+  nowMs: number;
+  code: string;
+  reason: string;
+  item?: { id: string };
+  pairKey?: string;
+  health?: string;
+}` | FailureRecord · keys: `atMs`, `code`, `health`, `itemId`, `pairKey`, `reason`, `rule` | none | `ruleForOutcome` | yes |
 
 ## `src/first-send-rehearsal.ts`
 
@@ -2060,9 +2117,9 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `policyFor` | 226 | `code: RevertCode` | RevertPolicy (partial) | none | none | yes |
-| `classifyRevert` | 236 | `errorText: string` | RevertCode (partial) | none | `test`, `toLowerCase` | yes |
-| `actionsFor` | 258 | `code: RevertCode` | RunnerAction[] (partial) | none | `map`, `policyFor` | yes |
+| `policyFor` | 280 | `code: RevertCode` | RevertPolicy (partial) | none | none | yes |
+| `classifyRevert` | 290 | `errorText: string` | RevertCode (partial) | none | `test`, `toLowerCase` | yes |
+| `actionsFor` | 312 | `code: RevertCode` | RunnerAction[] (partial) | none | `map`, `policyFor` | yes |
 
 ## `src/roll.ts`
 

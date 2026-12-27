@@ -40,7 +40,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [FRONT-RUNNING.md](FRONT-RUNNING.md) | Normative | How to be first: the Arbitrum priority-fee bid and its five refusals, the 125 ms rounds, prepared calldata, and the measured latency with its phone finding |
 | [AUDIT-CLAIMS.md](AUDIT-CLAIMS.md) | Normative | The claim audit: every documented limit, refusal and count with its source, its action and the test that proves it, plus what could not be resolved |
 | [docs/AUDIT-RESOLUTION.md](AUDIT-RESOLUTION.md) | Normative | Every open finding from the canonical and five-properties audits with its status, the fix or owner needed, and the source line; AUDIT-CLAIMS.md has none left open |
-| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | 375 guard proofs: the break, the red test line, the restore and the green rerun |
+| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | 385 guard proofs: the break, the red test line, the restore and the green rerun |
 | [docs/RATE-BUDGET.md](RATE-BUDGET.md) | Normative | Shared rate budget for every host and API: one host table, mathematics, planned schedule, fallbacks, live record and red/green tests |
 | [docs/OPS-SELF-MAINTAIN.md](OPS-SELF-MAINTAIN.md) | Normative | Self-maintaining operations: job homes, heartbeats, fault ladder, known fixes, maintenance, daily report, incident log, status page and install lines |
 | [docs/INCIDENT-LOG.md](INCIDENT-LOG.md) | Normative | Incident log: every fault, cause, repair and California time, with any message to Chenzo |
@@ -198,7 +198,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [EDGE-MEASUREMENT.md](EDGE-MEASUREMENT.md) | Normative | The reconciled three-day measurement: the tip shelf at 15 gwei, the latency-versus-gas split, cascade timing, and the log-completeness caveat that bounds it |
 | [MONEY-HANDLING-STANDARD.md](MONEY-HANDLING-STANDARD.md) | Normative | The money-handling standard, clause by clause: double entry, intent before send, reconciliation, retention, authorisation and incidents |
 | [docs/FLASH-LENDER-CHARTS.md](FLASH-LENDER-CHARTS.md) | Normative | Charts for all 18 flash provider ids: venues, accepted tokens or pairs, fee or UNKNOWN refusal, combine or nest rule, lender document URL and California read time; generated from `data/flash-lender-charts.json` and checked by `npm run check:flash-charts` |
-| [docs/REVERT-TAXONOMY.md](REVERT-TAXONOMY.md) | Normative | Written response to every negative result: 24 revert codes, gas-saving actions, lender fee and limit citations, UNKNOWN fee refused, and the alive, hurting and dead health rules |
+| [docs/REVERT-TAXONOMY.md](REVERT-TAXONOMY.md) | Normative | Written response to every negative result: 33 revert codes, gas-saving actions, lender fee and limit citations, UNKNOWN fee refused, and the alive, hurting and dead health rules |
 | [LIQUIDATION.md](LIQUIDATION.md) | Normative | One row per flash-lender and swap requirement: the vendor document and its link, the requirement, the code anchor, the named test, and every open item with its safe behaviour |
 | [flash-lender-conformance.md](flash-lender-conformance.md) | Normative | Every flash-lender rule the contract touches, the doc URL, the verdict, the line, and the test that proves it |
 | [CONFORMANCE.md](CONFORMANCE.md) | Normative | The 10 Dec 2026 conformance audit: every claim the code no longer met, the file and line, the fix, and the test that pins it |
@@ -297,7 +297,7 @@ Every Markdown file under `docs/` is listed here. `npm run check:index` fails wh
 | `STOP` (file) | Kill switch checked by the keeper | Delete only after the incident is understood |
 Ship copies of `logs/` off the host. The chain proves tampering inside a file; it
 cannot prove the file still exists.
-| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | 375 guard proofs: the break, the red test line, the restore and the green rerun |
+| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | 385 guard proofs: the break, the red test line, the restore and the green rerun |
 | [docs/STRICT-STANDARD.md](STRICT-STANDARD.md) | Normative | m339 strict standard end to end: env canon and boot validation, known-error ledger, profit tracking with a loss audit rule, and one `verify:strict` command that stops on the first regression |
 | [docs/KNOWN-ERRORS.md](KNOWN-ERRORS.md) | Normative | m339 known-error ledger: one row per past fault from TEST-RED-PROOFS with fault, fix commit, guarding test and source row, checked for orphans and uncovered faults by `npm run check:known-errors` |
 | [PROVIDER-AUDIT.md](PROVIDER-AUDIT.md) | Normative | The eleven flash-loan families in `RouteExecutor`: on Base or not, fee, repayment timing, callback auth, and every risk with severity |
@@ -345,6 +345,7 @@ cannot prove the file still exists.
 | [docs/PHONE-LINES.md](PHONE-LINES.md) | Normative | One phone line to stop the old keeper and start LIVE, plus one line per chain for UniversalExecutor deploy, verify and owner setup |
 | [docs/EXTERNAL-DOCS.md](EXTERNAL-DOCS.md) | Normative | Etherscan V2 docs read 2026-12-21 PT and provider status: NodeCloud, NodeCore, Render and Base stay FAILED until docs arrive |
 | [docs/CLOSE-APPROACH.md](CLOSE-APPROACH.md) | Normative | Close-approach health webhook ladder for the 97 watched mainnet Aave accounts: exact 18-decimal thresholds from 1.01 to 1.0000, reset margin 0.0001, Chenzo phone payload and loud retry; duplicate, missing-field and failed-read guards; live read at block 26693234, closest health 1.000828872894627867, next threshold 1.0005 |
+| [docs/FIRE-GUARDRAILS.md](FIRE-GUARDRAILS.md) | Normative | m374 fire guardrails: ten rules with name, value, source and California read time, enforcing code, trip action, red/green test, and refusal on missing numbers |
 | [docs/ACTIVE-LISTENING.md](ACTIVE-LISTENING.md) | Normative | Active-listening gate: every chain block and log watcher, webhook receiver, queue poller and health watch; heartbeat max age 30000 ms; strict retries, backoff and auto-restart |
 | [docs/WEBHOOK-ROUTING.md](WEBHOOK-ROUTING.md) | Normative | Webhook routing table: event, sender, agent to notify, route, receiver file |
 | [docs/EXECUTOR-VERIFY.md](EXECUTOR-VERIFY.md) | Normative | Executor end-to-end verification status per chain |

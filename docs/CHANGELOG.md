@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-27 - Fire guardrails enforced end to end (m374, spec version 39)
+
+spec-version: 39
+spec-sha256: 897e35b862e18af58340c61fc93a034a930df56300855de19a74141a4197debc
+
+- **What changed.** Added the ten fire guardrails in `src/fire-guardrails.ts`: wallet floor from live gas cost, per-attempt 300 USD and daily 1000 USD gas caps with Chenzo's 150 USD operator hard ceiling, loss streak N=3 with route cold time and pair blacklist, size bounded by measured pool depth share 5000 bps and lender limit with halving while hurting and restore only after a measured win, price freshness 4000 ms across different blocks and 100 bps agreement, allowlist with ingested lender docs and passed fork dry run plus owner-only profit, Chenzo money gate with `--confirm` and his yes and `DRY_RUN` honored, kill switch checked every loop and on host failure, rate limit or heartbeat gap above 30000 ms, alive/hurting/dead from `src/runner-health.ts` with the dead report, and loud failure records with code, reason and rule. Wired the evaluators into `src/continuous-runner.ts` and `scripts/continuous-runner.ts`, added nine revert codes in `src/revert-taxonomy.ts`, wrote the rules and the findings of m373, m375 and m376 into `AGENTS.md`, and added `docs/FIRE-GUARDRAILS.md`. Extended `scripts/active-listening-check.mjs` and its mutation test to enforce the guardrails. Added `tests/fire-guardrails.test.ts` (14 tests); red proofs 376 to 385 with KE-376 to KE-385.
+- **Checks and limits.** Focused tests pass; typecheck, `check:active-listening`, `check:docs`, `check:known-errors`, `check:proof-register`, `check:stats`, `check:index` and the generated-file sync are recorded in the handoff note. GitHub Actions still cannot start jobs while the account billing lock is open, and `forge` is still absent so the fork dry run is unexecuted. No live send was made, no owner command ran and no money moved.
+
 ## 2026-12-27 - Always-on 24/7 enforcement, AGENTS findings and host alert channel security (m376, spec version 39)
 
 spec-version: 39

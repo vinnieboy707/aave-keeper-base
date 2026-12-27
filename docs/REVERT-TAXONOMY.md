@@ -28,7 +28,7 @@ The full per-lender table is in [FLASH-LENDER-CHARTS.md](FLASH-LENDER-CHARTS.md)
 | `fee_unknown` | Back off the route 60 minutes; keep refusing | Never guesses a zero fee and never sends an unprovable net |
 | `costs_missing` | Back off the route 10 minutes; switch host | A missing or FAILED fee term is not replaced with zero |
 | `quotes_missing` | Switch host; back off the route 2 minutes | A failed quote read spends no gas and is not treated as zero |
-| `quote_inconsistent` | Cool the pair 3 minutes; back off the route 3 minutes; halve the size | The two fresh quotes disagree or sit at different blocks |
+| `quote_inconsistent` | Cool the pair 3 minutes; back off the route 3 minutes; halve the size | The two fresh quotes disagree by more than 100 bps |
 | `dry_run_failed` | Back off the route 10 minutes; halve the size | The exact call reverted in the dry run, so the send is skipped |
 | `stale_block` | Cool the pair 1 minute; back off the route 1 minute | The dry run block does not match the fresh quote block |
 | `not_matched` | Back off the route 30 minutes | Venue or lender is not matched in the recorded catalog |
@@ -47,6 +47,15 @@ The full per-lender table is in [FLASH-LENDER-CHARTS.md](FLASH-LENDER-CHARTS.md)
 | `invalid_route` | Back off the route 60 minutes | A contract route or selector refusal is not repeated unchanged |
 | `not_profitable_revert` | Raise the profit bar by 0.50 USD; cool the pair 5 minutes; back off the route 5 minutes | The contract refused profitability, so the bar rises before another try |
 | `unknown_revert` | Back off the route 30 minutes; halve the size | Unrecognized revert text is never retried immediately |
+| `gas_cap` | Back off the route 5 minutes; halve the size | Per-attempt gas is above policy 300 USD, the 150 USD operator ceiling or the wallet |
+| `daily_gas_cap` | Back off the route 60 minutes; pause swaps 60 minutes | Daily gas would exceed policy 1000 USD, the 150 USD operator ceiling or the wallet |
+| `loss_streak` | Back off the route 10 minutes; halve the size | Three reverts in a row on one route make it cold |
+| `pair_blacklisted` | Back off the route 60 minutes; pause swaps 60 minutes | A second cold trip blacklists the pair until Chenzo clears it |
+| `size_limit` | Back off the route 5 minutes; halve the size | Size is above pool depth share or lender limit, or the measured inputs are missing |
+| `stale_feed` | Cool the pair 5 minutes; back off the route 5 minutes | A price read is stale, has no read time or comes from the same block |
+| `allowlist_refused` | Back off the route 60 minutes | Route, lender, lender docs or fork dry run is not checked |
+| `chenzo_gate` | Back off the route 60 minutes | A money move needs `--confirm`, Chenzo yes and `DRY_RUN=false` |
+| `kill_switch` | Pause swaps 60 minutes; back off the route 60 minutes | STOP, host failure, rate limit or missing/stale heartbeat tripped the switch |
 
 ## Alive, hurting and dead
 

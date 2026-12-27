@@ -66,11 +66,24 @@ function state(overrides: Partial<ContinuousRunnerState> = {}): ContinuousRunner
   };
 }
 
-function quotes(first: DoubleTapCosts = COSTS, second: DoubleTapCosts = COSTS, block = '100'): RunnerQuote[] {
-  return [
-    { block, costs: first },
-    { block, costs: second },
-  ];
+function quote(block: string, costs: DoubleTapCosts): RunnerQuote {
+  return {
+    block,
+    readAtMs: 999_900,
+    costs,
+    routeAllowed: true,
+    lenderAllowed: true,
+    lenderDocsIngested: true,
+    forkDryRunPassed: true,
+    profitRecipient: OWNER,
+    sizeUsd: 1000,
+    poolDepthUsd: 100_000,
+    lenderLimitUsd: 50_000,
+  };
+}
+
+function quotes(first: DoubleTapCosts = COSTS, second: DoubleTapCosts = COSTS, block = '100', secondBlock = '101'): RunnerQuote[] {
+  return [quote(block, first), quote(secondBlock, second)];
 }
 
 function deps(overrides: Partial<ContinuousRunnerDeps> = {}): {
@@ -82,6 +95,7 @@ function deps(overrides: Partial<ContinuousRunnerDeps> = {}): {
   const calls = { fresh: 0, dry: 0, submit: 0, reports: [] as DeadReport[] };
   const base: ContinuousRunnerDeps = {
     owner: OWNER,
+    chenzoConfirmed: true,
     now: () => 1_000_000,
     freshQuotes: async () => {
       calls.fresh += 1;
@@ -258,22 +272,28 @@ test('a loop starting with a dead wallet stops before any quote or submit and re
   assert.equal(ctx.calls.reports.length, 0, 'initial dead state stops before the cycle; the dead report path is tested by the cycle transition');
 });
 
-test('the runner requires exactly two fresh quotes at one block and refuses an invalid cost term', async () => {
+test('the runner requires exactly two fresh quotes from different blocks and refuses an invalid cost term', async () => {
   const one = deps({ allowSubmit: true, freshQuotes: async () => quotes().slice(0, 1) });
   const short = await runContinuousCycle(state(), one.deps, queueWith());
   assert.equal(short.code, 'quote_inconsistent');
   assert.equal(one.calls.submit, 0);
 
-  const different = deps({
+  const same = deps({ allowSubmit: true, freshQuotes: async () => quotes(COSTS, COSTS, '100', '100') });
+  const sameBlock = await runContinuousCycle(state(), same.deps, queueWith());
+  assert.equal(sameBlock.code, 'stale_feed');
+  assert.equal(same.calls.submit, 0);
+
+  const stale = deps({
     allowSubmit: true,
-    freshQuotes: async () => [
-      { block: '100', costs: COSTS },
-      { block: '101', costs: COSTS },
-    ],
+    freshQuotes: async () => {
+      const qs = quotes();
+      qs[0] = { ...qs[0]!, readAtMs: 1_000_000 - 4001 };
+      return qs;
+    },
   });
-  const blocks = await runContinuousCycle(state(), different.deps, queueWith());
-  assert.equal(blocks.code, 'stale_block');
-  assert.equal(different.calls.submit, 0);
+  const staleOutcome = await runContinuousCycle(state(), stale.deps, queueWith());
+  assert.equal(staleOutcome.code, 'stale_feed');
+  assert.equal(stale.calls.submit, 0);
 
   const badCosts = deps({ allowSubmit: true, freshQuotes: async () => quotes({ ...COSTS, baseFeeUsd: Number.NaN }) });
   const costs = await runContinuousCycle(state(), badCosts.deps, queueWith());

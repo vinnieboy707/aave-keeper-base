@@ -31,7 +31,16 @@ export type RevertCode =
   | 'paused_contract'
   | 'invalid_route'
   | 'not_profitable_revert'
-  | 'unknown_revert';
+  | 'unknown_revert'
+  | 'gas_cap'
+  | 'daily_gas_cap'
+  | 'loss_streak'
+  | 'pair_blacklisted'
+  | 'size_limit'
+  | 'stale_feed'
+  | 'allowlist_refused'
+  | 'chenzo_gate'
+  | 'kill_switch';
 
 export type RunnerAction =
   | 'back_off_route'
@@ -220,6 +229,51 @@ export const REVERT_POLICIES: Readonly<Record<RevertCode, RevertPolicy>> = {
     'unknown_revert',
     [{ action: 'back_off_route', minutes: 30 }, { action: 'halve_size', minutes: 0 }],
     'the revert reason is unknown; halve size and back off for 30 minutes so the same call cannot lose gas twice',
+  ),
+  gas_cap: policy(
+    'gas_cap',
+    [{ action: 'back_off_route', minutes: 5 }, { action: 'halve_size', minutes: 0 }],
+    'per-attempt gas is above the effective cap (policy, operator ceiling or wallet); back off and halve size',
+  ),
+  daily_gas_cap: policy(
+    'daily_gas_cap',
+    [{ action: 'back_off_route', minutes: 60 }, { action: 'pause_swaps', minutes: 60 }],
+    'daily gas would exceed the effective cap; back off and pause swaps for an hour',
+  ),
+  loss_streak: policy(
+    'loss_streak',
+    [{ action: 'back_off_route', minutes: 10 }, { action: 'halve_size', minutes: 0 }],
+    'three reverts in a row on one route make it cold for the route rule cooldown; no quote or send while cold',
+  ),
+  pair_blacklisted: policy(
+    'pair_blacklisted',
+    [{ action: 'back_off_route', minutes: 60 }, { action: 'pause_swaps', minutes: 60 }],
+    'a second cold trip blacklists the pair until Chenzo clears it; no quote or send for that pair',
+  ),
+  size_limit: policy(
+    'size_limit',
+    [{ action: 'back_off_route', minutes: 5 }, { action: 'halve_size', minutes: 0 }],
+    'size is above real pool depth or the lender limit, or the measured inputs are missing; refuse and halve',
+  ),
+  stale_feed: policy(
+    'stale_feed',
+    [{ action: 'cool_pair', minutes: 5 }, { action: 'back_off_route', minutes: 5 }],
+    'a price read is stale, has no read time or is from the same block; put the pair on hold for 5 minutes',
+  ),
+  allowlist_refused: policy(
+    'allowlist_refused',
+    [{ action: 'back_off_route', minutes: 60 }],
+    'route, lender, lender docs or fork dry run is not checked; the new route stays blocked',
+  ),
+  chenzo_gate: policy(
+    'chenzo_gate',
+    [{ action: 'back_off_route', minutes: 60 }],
+    'a money move needs --confirm, Chenzo yes and DRY_RUN=false; no sign, send or contract change',
+  ),
+  kill_switch: policy(
+    'kill_switch',
+    [{ action: 'pause_swaps', minutes: 60 }, { action: 'back_off_route', minutes: 60 }],
+    'the kill switch tripped on STOP, host failure, rate limit or missing heartbeat; stop firing and leave positions untouched',
   ),
 };
 

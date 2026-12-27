@@ -67,10 +67,12 @@ describe('active listening gate', () => {
       'package.json',
       'AGENTS.md',
       'docs/ACTIVE-LISTENING.md',
+      'docs/FIRE-GUARDRAILS.md',
       'docs/FLASH-LENDER-CHARTS.md',
       'docs/REVERT-TAXONOMY.md',
       'src/active-listening.ts',
       'src/continuous-runner.ts',
+      'src/fire-guardrails.ts',
       'src/runner-health.ts',
       'scripts/continuous-runner.ts',
       'deploy/systemd/keeper.service',
@@ -84,6 +86,8 @@ describe('active listening gate', () => {
       { file: 'scripts/continuous-runner.ts', token: "const allowSubmit = process.env.DRY_RUN === 'false'" },
       { file: 'src/continuous-runner.ts', token: 'reportToChenzo' },
       { file: 'deploy/termux/keeper-supervisor.sh', token: 'DEATH LOOP' },
+      { file: 'src/fire-guardrails.ts', token: 'OPERATOR_HARD_CEILING_USD = 150' },
+      { file: 'AGENTS.md', token: 'Fire guardrails (m374)' },
     ];
     for (const mutation of mutations) {
       const dir = mkdtempSync(join(tmpdir(), 'always-on-gate-'));

@@ -17,7 +17,7 @@
  *   npm run continuous:runner -- --once --quotes q.json --dry-run d.json --wallet w.json
  *   npm run continuous:runner -- --quotes q.json --dry-run d.json --wallet w.json --poll-ms 12000
  */
-import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import {
   initialRunnerState,
   runContinuousRunner,
@@ -28,6 +28,9 @@ import {
   type RunnerQuote,
 } from '../src/continuous-runner.js';
 import { evaluateRunnerHealth } from '../src/runner-health.js';
+import { evaluateKillSwitch, type FailureRecord } from '../src/fire-guardrails.js';
+import { heartbeatAgeMs, heartbeatPath, readHeartbeat, writeHeartbeat } from '../src/heartbeat.js';
+import { killSwitchEngaged } from '../src/policy.js';
 import type { DoubleTapDryRun } from '../src/executor-double-tap.js';
 import {
   emptyOpportunityQueue,
@@ -39,6 +42,7 @@ import { createKeeperWebhook, notifyKeeper, webhookConfigFromEnv } from '../src/
 const QUEUE_FILE = 'state/radar/opportunity-queue.json';
 const STATE_FILE = 'state/runner/state.json';
 const LOCK_FILE = 'state/runner/runner.lock';
+const FAILURES_FILE = 'state/runner/failures.jsonl';
 
 function finiteNumber(value: unknown, name: string): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
@@ -54,6 +58,18 @@ function numberRecord(value: unknown, name: string): Record<string, number> {
   const out: Record<string, number> = {};
   for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
     out[key] = finiteNumber(entry, `${name}.${key}`);
+  }
+  return out;
+}
+
+function booleanRecord(value: unknown, name: string): Record<string, true> {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error(`${STATE_FILE} field ${name} is not an object`);
+  }
+  const out: Record<string, true> = {};
+  for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+    if (typeof entry !== 'boolean') throw new Error(`${STATE_FILE} field ${name}.${key} is not a boolean`);
+    if (entry) out[key] = true;
   }
   return out;
 }
@@ -88,7 +104,9 @@ function restoreRunnerState(seed: RunnerInitialState): ContinuousRunnerState {
     gasPerAttemptUsd: seed.gasPerAttemptUsd,
     hurtingLossShare,
   });
-  return {
+  const gasUsdToday = raw.gasUsdToday === undefined ? 0 : finiteNumber(raw.gasUsdToday, 'gasUsdToday');
+  if (gasUsdToday < 0) throw new Error(`${STATE_FILE} field gasUsdToday must not be negative`);
+  const returned: ContinuousRunnerState = {
     ...base,
     health: health.state,
     windowNetUsd,
@@ -104,6 +122,11 @@ function restoreRunnerState(seed: RunnerInitialState): ContinuousRunnerState {
     sizeMultiplier: finiteNumber(raw.sizeMultiplier, 'sizeMultiplier'),
     hostIndex: finiteNumber(raw.hostIndex, 'hostIndex'),
     swapsPaused: raw.swapsPaused === true,
+    gasDayUtc: typeof raw.gasDayUtc === 'string' ? raw.gasDayUtc : base.gasDayUtc,
+    gasUsdToday,
+    lossStreak: raw.lossStreak === undefined ? {} : numberRecord(raw.lossStreak, 'lossStreak'),
+    routeColdTrips: raw.routeColdTrips === undefined ? {} : numberRecord(raw.routeColdTrips, 'routeColdTrips'),
+    pairBlacklist: raw.pairBlacklist === undefined ? {} : booleanRecord(raw.pairBlacklist, 'pairBlacklist'),
     routeBackoffUntilMs: numberRecord(raw.routeBackoffUntilMs, 'routeBackoffUntilMs'),
     pairCooldownUntilMs: numberRecord(raw.pairCooldownUntilMs, 'pairCooldownUntilMs'),
     lastCode: typeof raw.lastCode === 'string' ? raw.lastCode : null,
@@ -111,6 +134,7 @@ function restoreRunnerState(seed: RunnerInitialState): ContinuousRunnerState {
       ? raw.lastReport as DeadReport
       : null,
   };
+  return returned;
 }
 
 function pidAlive(pid: number): boolean {
@@ -213,7 +237,28 @@ try {
 
 const webhook = createKeeperWebhook(webhookConfigFromEnv());
 const allowSubmit = process.env.DRY_RUN === 'false';
+const chenzoConfirmed = process.argv.includes('--confirm') && process.argv.includes('--chenzo-yes');
 const once = process.argv.includes('--once');
+let cyclePass = 0;
+
+function beat(): void {
+  writeHeartbeat(heartbeatPath(), { pid: process.pid, at: Date.now(), pass: cyclePass, dryRun: !allowSubmit });
+}
+
+function checkKillSwitch(): { engaged: boolean; reason: string } {
+  const beatNow = readHeartbeat(heartbeatPath());
+  return evaluateKillSwitch({
+    stopFlag: killSwitchEngaged(),
+    heartbeatAgeMs: beatNow === undefined ? undefined : heartbeatAgeMs(beatNow, Date.now()),
+  });
+}
+
+function recordFailure(record: FailureRecord): void {
+  mkdirSync('state/runner', { recursive: true });
+  appendFileSync(FAILURES_FILE, `${JSON.stringify(record)}\n`);
+}
+
+beat();
 
 function reportDead(report: DeadReport): void {
   console.log(`runner dead report to Chenzo: ${report.reason}; wallet ${report.walletBalanceUsd} USD, gas ${report.gasPerAttemptUsd} USD, window net ${report.windowNetUsd} USD, attempts ${report.attempts}`);
@@ -225,6 +270,8 @@ function reportDead(report: DeadReport): void {
 }
 
 function onCycle(outcome: ContinuousCycleOutcome): void {
+  cyclePass += 1;
+  beat();
   console.log(`continuous:runner ${outcome.code}: ${outcome.reason} (health ${outcome.health.state})`);
   if (outcome.item !== undefined) {
     console.log(`continuous:runner item ${outcome.item.id} status ${outcome.item.status} venue ${outcome.item.venue ?? 'none'} lender ${outcome.item.flashLender ?? 'none'}`);
@@ -241,6 +288,9 @@ const result = await runContinuousRunner(
     owner,
     // Default remains DRY_RUN; this build has no live sender.
     allowSubmit,
+    chenzoConfirmed,
+    killSwitch: checkKillSwitch,
+    onFailure: recordFailure,
     now: () => Date.now(),
     freshQuotes: async (): Promise<RunnerQuote[]> => {
       if (quotesFile === undefined) throw new Error('FAILED: --quotes is required for two fresh quote terms');
@@ -275,6 +325,10 @@ const last = result.cycles.at(-1);
 if (result.state.health === 'dead') {
   console.log(`continuous:runner stopped dead: ${last?.reason ?? result.state.lastReport?.reason ?? 'dead'}`);
   process.exit(3);
+}
+if (last?.code === 'kill_switch') {
+  console.log(`continuous:runner stopped by kill switch: ${last.reason}`);
+  process.exit(1);
 }
 if (once && last !== undefined && last.code !== 'dry_run_only' && last.code !== 'no_opportunity' && last.code !== 'cooldown') {
   process.exit(1);
