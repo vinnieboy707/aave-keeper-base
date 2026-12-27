@@ -453,6 +453,48 @@ export interface SprayAttempt {
   atLosAngeles: string;
 }
 
+/** One durable attempt record: result, profit, gas and the quote/block it used. */
+export interface SprayAttemptRecord {
+  chain: SprayChain;
+  edgeId: string;
+  attempt: number;
+  quoteId: string;
+  block: string;
+  amountInUsd: number;
+  outcome: 'success' | 'revert';
+  profitUsd: number;
+  gasUsd: number;
+  worstCaseGasUsd: number;
+  atUtc: string;
+  atLosAngeles: string;
+}
+
+export function sprayAttemptRecord(chain: SprayChain, edgeId: string, attempt: SprayAttempt): SprayAttemptRecord {
+  return {
+    chain,
+    edgeId,
+    attempt: attempt.attempt,
+    quoteId: attempt.quoteId,
+    block: attempt.block,
+    amountInUsd: attempt.amountInUsd,
+    outcome: attempt.outcome,
+    profitUsd: attempt.netUsd,
+    gasUsd: attempt.gasUsd,
+    worstCaseGasUsd: attempt.worstCaseGasUsd,
+    atUtc: attempt.atUtc,
+    atLosAngeles: attempt.atLosAngeles,
+  };
+}
+
+/** One human attempt log line with its result, profit and gas. */
+export function formatSprayAttempt(attempt: SprayAttempt): string {
+  return (
+    `attempt ${attempt.attempt}: ${attempt.outcome.toUpperCase()} quote ${attempt.quoteId} block ${attempt.block} ` +
+    `size $${attempt.amountInUsd} net $${attempt.netUsd} gas $${attempt.gasUsd} worst-case gas $${attempt.worstCaseGasUsd} ` +
+    `at ${attempt.atLosAngeles} (${attempt.atUtc})`
+  );
+}
+
 export interface SprayResult {
   chain: SprayChain;
   edgeId: string;

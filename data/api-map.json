@@ -7109,9 +7109,347 @@
       ]
     },
     {
+      "path": "src/arb-spray-measure.ts",
+      "sha256": "9ceb3a88453a72fd1f505089ef61df6399f9afe6d23771c13acd702c787e75eb",
+      "lines": 327,
+      "imports": [
+        {
+          "local": "dualTime",
+          "imported": "dualTime",
+          "from": "./clock.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/arb-spray-measure.ts",
+          "name": "collectMeasurementRows",
+          "line": 147,
+          "params": [
+            {
+              "name": "samples",
+              "type": "readonly ScannerChainReport[]",
+              "optional": false
+            }
+          ],
+          "returns": "{ rows: SampleRow[]; failedRows: FailedMeasurementRow[] }",
+          "returnKeys": [
+            "failedRows",
+            "rows"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "finite",
+            "isArray",
+            "isFinite",
+            "push",
+            "text",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "${chain} ${direction} has no net cost breakdown; FAILED read is not zero",
+            "${chain} sizeUsd must be positive, got ${sizeUsd}",
+            "no OK route rows in the samples; FAILED reads are not zero",
+            "sample for ${String(report.chain)} ${String(report.pair)} has no routes; FAILED read is not zero"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/arb-spray-measure.ts",
+          "name": "summarizeSprayMeasurements",
+          "line": 208,
+          "params": [
+            {
+              "name": "samples",
+              "type": "readonly ScannerChainReport[]",
+              "optional": false
+            },
+            {
+              "name": "meta",
+              "type": "{ sampleFiles?: number; source?: string; generatedAtMs?: number }",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "SprayMeasurementSummary",
+          "returnKeys": [
+            "answer",
+            "bestNetUsd",
+            "bestRoute",
+            "failedRows",
+            "generatedAtLosAngeles",
+            "generatedAtUtc",
+            "readOnly",
+            "routeRows",
+            "routes",
+            "sampleFiles",
+            "source",
+            "sufficient",
+            "windowEndLosAngeles",
+            "windowEndUtc",
+            "windowStartLosAngeles",
+            "windowStartUtc"
+          ],
+          "complete": true,
+          "calls": [
+            "collectMeasurementRows",
+            "compareUtc",
+            "dualTime",
+            "filter",
+            "get",
+            "isExecutableDirection",
+            "isFinite",
+            "localeCompare",
+            "map",
+            "max",
+            "min",
+            "now",
+            "push",
+            "round",
+            "set",
+            "slice",
+            "sort",
+            "toFixed",
+            "values"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "no route rows"
+          ],
+          "callers": [
+            "scripts/arb-spray-measure.ts"
+          ]
+        },
+        {
+          "module": "src/arb-spray-measure.ts",
+          "name": "formatSprayMeasurement",
+          "line": 309,
+          "params": [
+            {
+              "name": "summary",
+              "type": "SprayMeasurementSummary",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "join",
+            "push",
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/arb-spray-measure.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/arb-spray-ready.ts",
+      "sha256": "213e544333b0f1d339afdc8974d71e4105135fe608a8779df7de60b8ae594b07",
+      "lines": 390,
+      "imports": [
+        {
+          "local": "zeroAddress",
+          "imported": "zeroAddress",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "ArbExecutablePair",
+          "imported": "ArbExecutablePair",
+          "from": "./arbitrage.js"
+        },
+        {
+          "local": "dualTime",
+          "imported": "dualTime",
+          "from": "./clock.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/arb-spray-ready.ts",
+          "name": "expectedWiring",
+          "line": 131,
+          "params": [
+            {
+              "name": "pair",
+              "type": "ArbExecutablePair",
+              "optional": false
+            }
+          ],
+          "returns": "SprayExpectedWiring",
+          "returnKeys": [
+            "oracle",
+            "pool",
+            "poolA",
+            "poolB",
+            "router",
+            "v3Factory",
+            "weth"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/arb-spray-ready.ts",
+          "name": "evaluateSprayReadiness",
+          "line": 144,
+          "params": [
+            {
+              "name": "snapshot",
+              "type": "SprayReadinessSnapshot",
+              "optional": false
+            }
+          ],
+          "returns": "SprayReadinessResult",
+          "returnKeys": [
+            "ok",
+            "problems",
+            "ready",
+            "reason",
+            "stale"
+          ],
+          "complete": false,
+          "calls": [
+            "dualTime",
+            "isInteger",
+            "join",
+            "push",
+            "sameAddress"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/arb-spray-ready.ts",
+          "name": "readSprayReadiness",
+          "line": 239,
+          "params": [
+            {
+              "name": "reader",
+              "type": "SprayReadinessReader",
+              "optional": false
+            },
+            {
+              "name": "input",
+              "type": "SprayReadinessInput",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<SprayReadinessResult>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "Number",
+            "String",
+            "all",
+            "allowedPool",
+            "assetPrice",
+            "blockNumber",
+            "code",
+            "dualTime",
+            "evaluateSprayReadiness",
+            "expectedWiring",
+            "fail",
+            "firstLine",
+            "floor",
+            "gasPrice",
+            "isFinite",
+            "isInteger",
+            "max",
+            "maxGasPrice",
+            "maxLoan",
+            "minProfitBps",
+            "now",
+            "operator",
+            "oracle",
+            "owner",
+            "paused",
+            "pool",
+            "providerEnabled",
+            "round",
+            "router",
+            "v3Factory",
+            "weth"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/arb-spray-ready.ts"
+          ]
+        },
+        {
+          "module": "src/arb-spray-ready.ts",
+          "name": "formatSprayReadiness",
+          "line": 368,
+          "params": [
+            {
+              "name": "result",
+              "type": "SprayReadinessResult",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "push"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/arb-spray-ready.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/arb-spray.ts",
-      "sha256": "217aef015c6a1991a4b83a00f9e5dfcb0a27f104d740cdb5aacbb6a90ff568af",
-      "lines": 659,
+      "sha256": "bfa8e05499c82edf71c7404625afa80864bad8972204126c3ad4d9420f4a153c",
+      "lines": 701,
       "imports": [
         {
           "local": "arbCapVerdict",
@@ -7394,8 +7732,83 @@
         },
         {
           "module": "src/arb-spray.ts",
+          "name": "sprayAttemptRecord",
+          "line": 472,
+          "params": [
+            {
+              "name": "chain",
+              "type": "SprayChain",
+              "optional": false
+            },
+            {
+              "name": "edgeId",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "attempt",
+              "type": "SprayAttempt",
+              "optional": false
+            }
+          ],
+          "returns": "SprayAttemptRecord",
+          "returnKeys": [
+            "amountInUsd",
+            "atLosAngeles",
+            "atUtc",
+            "attempt",
+            "block",
+            "chain",
+            "edgeId",
+            "gasUsd",
+            "outcome",
+            "profitUsd",
+            "quoteId",
+            "worstCaseGasUsd"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/arb-spray.ts"
+          ]
+        },
+        {
+          "module": "src/arb-spray.ts",
+          "name": "formatSprayAttempt",
+          "line": 490,
+          "params": [
+            {
+              "name": "attempt",
+              "type": "SprayAttempt",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "toUpperCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/arb-spray.ts"
+          ]
+        },
+        {
+          "module": "src/arb-spray.ts",
           "name": "runArbSpray",
-          "line": 505,
+          "line": 547,
           "params": [
             {
               "name": "deps",
@@ -7590,6 +8003,7 @@
           "refusals": [],
           "callers": [
             "scripts/arb-spray-fork.ts",
+            "scripts/arb-spray-ready.ts",
             "scripts/arb-spray.ts",
             "scripts/arbitrage-scan.ts"
           ]
@@ -10735,6 +11149,7 @@
             "scripts/allow-paths.ts",
             "scripts/arb-heartbeat.ts",
             "scripts/arb-spray-fork.ts",
+            "scripts/arb-spray-ready.ts",
             "scripts/arb-spray.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/chains-config-check.ts",
@@ -11297,6 +11712,8 @@
             "scripts/daily-ops.ts",
             "scripts/eyes-scan.ts",
             "src/agent-fleet.ts",
+            "src/arb-spray-measure.ts",
+            "src/arb-spray-ready.ts",
             "src/arb-spray.ts",
             "src/arbitrage.ts",
             "src/eyes.ts",
@@ -19370,6 +19787,7 @@
             "scripts/records-export.ts",
             "scripts/replay.ts",
             "src/arb-heartbeat.ts",
+            "src/arb-spray-measure.ts",
             "src/arb-spray.ts",
             "src/arbitrage.ts",
             "src/attempts.ts",
@@ -22560,6 +22978,8 @@
             "scripts/api-routes.ts",
             "scripts/arb-heartbeat.ts",
             "scripts/arb-spray-fork.ts",
+            "scripts/arb-spray-measure.ts",
+            "scripts/arb-spray-ready.ts",
             "scripts/arb-spray.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/audit-seal.ts",
@@ -26023,6 +26443,8 @@
             "scripts/api-routes-check.ts",
             "scripts/arb-heartbeat.ts",
             "scripts/arb-spray-fork.ts",
+            "scripts/arb-spray-measure.ts",
+            "scripts/arb-spray-ready.ts",
             "scripts/arb-spray.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/bidder.ts",
@@ -26035,6 +26457,7 @@
             "scripts/replay.ts",
             "src/api-routes.ts",
             "src/arb-size.ts",
+            "src/arb-spray-measure.ts",
             "src/arbitrage.ts",
             "src/caps.ts",
             "src/continuous-runner.ts",
@@ -29646,6 +30069,8 @@
             "src/arb-heartbeat.ts",
             "src/arb-priority.ts",
             "src/arb-size.ts",
+            "src/arb-spray-measure.ts",
+            "src/arb-spray-ready.ts",
             "src/arb-spray.ts",
             "src/arbitrage.ts",
             "src/attempts.ts",
@@ -33020,6 +33445,8 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/arb-spray-measure.ts",
+            "scripts/arb-spray-ready.ts",
             "scripts/arb-spray.ts",
             "scripts/deploy-stage.ts",
             "scripts/deploy.ts",
@@ -33620,6 +34047,7 @@
             "scripts/telemetry.ts",
             "src/activation.ts",
             "src/arb-size.ts",
+            "src/arb-spray-ready.ts",
             "src/caps.ts",
             "src/competition.ts",
             "src/keeper.ts",
@@ -40505,6 +40933,7 @@
             "scripts/reliquidation-focus.ts",
             "scripts/report.ts",
             "src/arb-heartbeat.ts",
+            "src/arb-spray-measure.ts",
             "src/dashboard.ts",
             "src/eyes.ts",
             "src/keeper.ts",
@@ -41743,6 +42172,7 @@
             "scripts/api-routes-check.ts",
             "scripts/api-routes.ts",
             "scripts/arb-heartbeat.ts",
+            "scripts/arb-spray-ready.ts",
             "scripts/arb-spray.ts",
             "scripts/debt-loop.ts",
             "scripts/deploy-stage.ts",
@@ -52265,10 +52695,196 @@
       "functions": []
     },
     {
-      "path": "scripts/arb-spray.ts",
-      "sha256": "10c583325e692ba7754154b5754c460bc079a4bb0900641a97691fd4f243498a",
-      "lines": 595,
+      "path": "scripts/arb-spray-measure.ts",
+      "sha256": "b914fb90b9adc61ad02408b9f85261d6f745cbc24ddc9d6b66d63050a7b018cc",
+      "lines": 172,
       "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdtempSync",
+          "imported": "mkdtempSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readdirSync",
+          "imported": "readdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "rmSync",
+          "imported": "rmSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "tmpdir",
+          "imported": "tmpdir",
+          "from": "node:os"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "spawnSync",
+          "imported": "spawnSync",
+          "from": "node:child_process"
+        },
+        {
+          "local": "formatSprayMeasurement",
+          "imported": "formatSprayMeasurement",
+          "from": "../src/arb-spray-measure.js"
+        },
+        {
+          "local": "summarizeSprayMeasurements",
+          "imported": "summarizeSprayMeasurements",
+          "from": "../src/arb-spray-measure.js"
+        },
+        {
+          "local": "ScannerChainReport",
+          "imported": "ScannerChainReport",
+          "from": "../src/arb-spray-measure.js"
+        },
+        {
+          "local": "redactSecrets",
+          "imported": "redactSecrets",
+          "from": "../src/logger.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/arb-spray-ready.ts",
+      "sha256": "9ddcd397925728f4c4b5175ade066badd04f7c09e8efde7cd23d626439e70ccf",
+      "lines": 211,
+      "imports": [
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "arbitrum",
+          "imported": "arbitrum",
+          "from": "viem/chains"
+        },
+        {
+          "local": "base",
+          "imported": "base",
+          "from": "viem/chains"
+        },
+        {
+          "local": "mainnet",
+          "imported": "mainnet",
+          "from": "viem/chains"
+        },
+        {
+          "local": "arbExecutablePairForChain",
+          "imported": "arbExecutablePairForChain",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "ArbExecutablePair",
+          "imported": "ArbExecutablePair",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "flashLiquidatorAbi",
+          "imported": "flashLiquidatorAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "formatSprayReadiness",
+          "imported": "formatSprayReadiness",
+          "from": "../src/arb-spray-ready.js"
+        },
+        {
+          "local": "readSprayReadiness",
+          "imported": "readSprayReadiness",
+          "from": "../src/arb-spray-ready.js"
+        },
+        {
+          "local": "SprayReadinessReader",
+          "imported": "SprayReadinessReader",
+          "from": "../src/arb-spray-ready.js"
+        },
+        {
+          "local": "SprayReadyChain",
+          "imported": "SprayReadyChain",
+          "from": "../src/arb-spray-ready.js"
+        },
+        {
+          "local": "redactSecrets",
+          "imported": "redactSecrets",
+          "from": "../src/logger.js"
+        },
+        {
+          "local": "loadEnvLayers",
+          "imported": "loadEnvLayers",
+          "from": "../src/secrets.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/arb-spray.ts",
+      "sha256": "a84042f30875c6464625c57402dbcd08712bcddadd61b3a5bf443b68f217cc6a",
+      "lines": 603,
+      "imports": [
+        {
+          "local": "appendFileSync",
+          "imported": "appendFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
         {
           "local": "readFileSync",
           "imported": "readFileSync",
@@ -52400,6 +53016,11 @@
           "from": "../src/arb-spray.js"
         },
         {
+          "local": "formatSprayAttempt",
+          "imported": "formatSprayAttempt",
+          "from": "../src/arb-spray.js"
+        },
+        {
           "local": "measuredP95FromSweep",
           "imported": "measuredP95FromSweep",
           "from": "../src/arb-spray.js"
@@ -52407,6 +53028,11 @@
         {
           "local": "runArbSpray",
           "imported": "runArbSpray",
+          "from": "../src/arb-spray.js"
+        },
+        {
+          "local": "sprayAttemptRecord",
+          "imported": "sprayAttemptRecord",
           "from": "../src/arb-spray.js"
         },
         {

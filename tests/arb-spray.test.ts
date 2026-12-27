@@ -19,8 +19,10 @@ import {
   buildSprayRoute,
   ceilFlashFeeRaw,
   ETHEREUM_BLOCK_MS,
+  formatSprayAttempt,
   measuredP95FromSweep,
   runArbSpray,
+  sprayAttemptRecord,
   SPRAY_DEFAULT_BURST,
   SPRAY_DEFAULT_SIZE_USD,
   SPRAY_MAX_BURST,
@@ -599,6 +601,40 @@ test('route: minOut is the larger of the contract floor and quoted output less s
     slippageBps: 101,
   });
   assert.equal(badSlippage.ok, false);
+});
+
+test('attempt log: every attempt record and line carries result, profit and gas; the CLI appends each attempt to the log', () => {
+  const attempt = {
+    attempt: 1,
+    quoteId: 'q1',
+    block: '1001',
+    amountInUsd: 100,
+    netUsd: 0.5,
+    gasUsd: 0.02,
+    worstCaseGasUsd: 0.01,
+    outcome: 'success' as const,
+    atUtc: '2026-12-27T22:00:00.000Z',
+    atLosAngeles: '2026-12-27 02:00 PM PST',
+  };
+  const record = sprayAttemptRecord('ethereum', EDGE, attempt);
+  assert.equal(record.outcome, 'success');
+  assert.equal(record.profitUsd, 0.5);
+  assert.equal(record.gasUsd, 0.02);
+  assert.equal(record.worstCaseGasUsd, 0.01);
+  assert.equal(record.edgeId, EDGE);
+  assert.equal(record.atLosAngeles, '2026-12-27 02:00 PM PST');
+  const line = formatSprayAttempt(attempt);
+  assert.match(line, /attempt 1: SUCCESS/);
+  assert.match(line, /quote q1/);
+  assert.match(line, /net \$0\.5/);
+  assert.match(line, /gas \$0\.02/);
+  assert.match(line, /worst-case gas \$0\.01/);
+  const src = read('scripts/arb-spray.ts');
+  assert.ok(src.includes("const ATTEMPT_LOG_FILE = 'state/arb-spray/attempts.jsonl'"), 'the CLI must name its durable attempt log');
+  assert.ok(src.includes('console.log(formatSprayAttempt(attempt))'), 'every attempt must print result, profit and gas');
+  assert.ok(src.includes('appendFileSync(ATTEMPT_LOG_FILE'), 'every attempt must append to the durable log');
+  assert.ok(src.includes('JSON.stringify(sprayAttemptRecord(args.chain, edgeId, attempt))'), 'the durable record must carry result, profit and gas');
+  assert.ok(!src.includes('console.log(signer.privateKey'), 'the key must never be printed');
 });
 
 test('CLI wiring: gate, operator match, simulation, pinned fees, private mainnet transport and no printed key', () => {

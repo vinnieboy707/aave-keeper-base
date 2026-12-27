@@ -19,7 +19,7 @@
  * Nothing signs or sends in a dry run. A failed quote prints FAILED with its
  * reason; it is never zero. No key is printed.
  */
-import { readFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import {
   createPublicClient,
   createWalletClient,
@@ -48,8 +48,10 @@ import {
 } from '../src/arbitrage.js';
 import {
   buildSprayRoute,
+  formatSprayAttempt,
   measuredP95FromSweep,
   runArbSpray,
+  sprayAttemptRecord,
   sprayOptions,
   sprayPositionVerdict,
   SPRAY_DEFAULT_BURST,
@@ -71,6 +73,7 @@ import { mainnetWriteTransport } from '../src/write-path.js';
 import { flashLiquidatorAbi } from '../src/abi.js';
 
 const LATENCY_SWEEP_FILE = 'data/host-latency-2026-12-23.json';
+const ATTEMPT_LOG_FILE = 'state/arb-spray/attempts.jsonl';
 const PACE_MS = 250;
 const oracleAbi = parseAbi(['function getAssetPrice(address asset) view returns (uint256)']);
 const poolPremiumAbi = parseAbi(['function FLASHLOAN_PREMIUM_TOTAL() view returns (uint128)']);
@@ -571,9 +574,14 @@ async function main(): Promise<void> {
   });
 
   for (const attempt of result.trail) {
-    console.log(
-      `attempt ${attempt.attempt}: ${attempt.outcome.toUpperCase()} quote ${attempt.quoteId} block ${attempt.block} size $${attempt.amountInUsd} net $${attempt.netUsd} at ${attempt.atLosAngeles} (${attempt.atUtc})`,
-    );
+    console.log(formatSprayAttempt(attempt));
+    try {
+      mkdirSync('state/arb-spray', { recursive: true });
+      appendFileSync(ATTEMPT_LOG_FILE, `${JSON.stringify(sprayAttemptRecord(args.chain, edgeId, attempt))}\n`);
+    } catch (error) {
+      console.error(`FAILED could not write attempt log ${ATTEMPT_LOG_FILE}: ${firstLine(error)}`);
+      process.exitCode = 1;
+    }
   }
   console.log(
     `spray stop=${result.stop} attempts=${result.attempts} successes=${result.successes} reverts=${result.reverts} quotes=${result.quotes} waits=${result.waits} at ${result.atLosAngeles} (${result.atUtc})`,

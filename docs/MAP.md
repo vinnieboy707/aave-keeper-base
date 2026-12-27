@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 300 |
-| Exported functions | 1178 |
-| Calls mapped | 5839 |
-| Tested by a call | 1178 |
+| Modules | 304 |
+| Exported functions | 1187 |
+| Calls mapped | 5908 |
+| Tested by a call | 1187 |
 | Untested | 0 |
 
 ## What the map records
@@ -402,6 +402,23 @@
 | `sqrtPriceX96ForRawPrice` | 1006 | `rawPrice: number` | bigint (partial) | none | `BigInt`, `assertPositiveNumber`, `isFinite`, `round`, `sqrt` | yes |
 | `evaluateArbSizeAt` | 1014 | `input: ArbOptimalSizeInput`, `loanRaw: bigint` | ArbOptimalSizeOk \| ArbOptimalSizeFailed · keys: `bounds`, `capUsd`, `evaluations`, `flashFeeRaw`, `isArbitrage`, `leg1OutRaw`, `leg2OutRaw`, `loanRaw`, `loanUsd`, `netUsd`, `ok`, `reason`, `status`, `terms`, `verdict` | none | `Number`, `buildContext`, `evaluateAt`, `filter`, `isFinite`, `min`, `poolInputDepthRaw` | yes |
 
+## `src/arb-spray-measure.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `collectMeasurementRows` | 147 | `samples: readonly ScannerChainReport[]` | { rows: SampleRow[]; failedRows: FailedMeasurementRow[] } · keys: `failedRows`, `rows` | none | `String`, `finite`, `isArray`, `isFinite`, `push`, `text`, `trim` | yes |
+| `summarizeSprayMeasurements` | 208 | `samples: readonly ScannerChainReport[]`, `meta: { sampleFiles?: number; source?: string; generatedAtMs?: number }` (optional) | SprayMeasurementSummary · keys: `answer`, `bestNetUsd`, `bestRoute`, `failedRows`, `generatedAtLosAngeles`, `generatedAtUtc`, `readOnly`, `routeRows`, `routes`, `sampleFiles`, `source`, `sufficient`, `windowEndLosAngeles`, `windowEndUtc`, `windowStartLosAngeles`, `windowStartUtc` | none | `collectMeasurementRows`, `compareUtc`, `dualTime`, `filter`, `get`, `isExecutableDirection`, `isFinite`, `localeCompare`, `map`, `max`, `min`, `now`, `push`, `round`, `set`, `slice`, `sort`, `toFixed`, `values` | yes |
+| `formatSprayMeasurement` | 309 | `summary: SprayMeasurementSummary` | string[] (partial) | none | `join`, `push`, `toFixed` | yes |
+
+## `src/arb-spray-ready.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `expectedWiring` | 131 | `pair: ArbExecutablePair` | SprayExpectedWiring · keys: `oracle`, `pool`, `poolA`, `poolB`, `router`, `v3Factory`, `weth` | none | none | yes |
+| `evaluateSprayReadiness` | 144 | `snapshot: SprayReadinessSnapshot` | SprayReadinessResult (partial) · keys: `ok`, `problems`, `ready`, `reason`, `stale` | none | `dualTime`, `isInteger`, `join`, `push`, `sameAddress` | yes |
+| `readSprayReadiness` | 239 | `reader: SprayReadinessReader`, `input: SprayReadinessInput` | Promise<SprayReadinessResult> (partial) | none | `BigInt`, `Number`, `String`, `all`, `allowedPool`, `assetPrice`, `blockNumber`, `code`, `dualTime`, `evaluateSprayReadiness`, `expectedWiring`, `fail`, `firstLine`, `floor`, `gasPrice`, `isFinite`, `isInteger`, `max`, `maxGasPrice`, `maxLoan`, `minProfitBps`, `now`, `operator`, `oracle`, `owner`, `paused`, `pool`, `providerEnabled`, `round`, `router`, `v3Factory`, `weth` | yes |
+| `formatSprayReadiness` | 368 | `result: SprayReadinessResult` | string[] (partial) | none | `String`, `push` | yes |
+
 ## `src/arb-spray.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
@@ -411,7 +428,9 @@
 | `measuredP95FromSweep` | 334 | `sweep: HostLatencySweep`, `host: string` | MeasuredP95 \| undefined (partial) · keys: `n`, `p95Ms`, `readAtPt`, `source` | none | `canParse`, `find`, `isArray`, `isFinite`, `isInteger`, `toLowerCase`, `trim` | yes |
 | `ceilFlashFeeRaw` | 374 | `amount: bigint`, `flashFeeBps: number` | bigint (partial) | none | `BigInt`, `String`, `isFinite`, `round` | yes |
 | `buildSprayRoute` | 389 | `input: SprayRouteInput` | SprayRouteResult (partial) · keys: `contractMinOut`, `minOut`, `ok`, `reason`, `route` | none | `BigInt`, `String`, `buildArbExecuteRoute`, `ceilFlashFeeRaw`, `isFinite`, `round` | yes |
-| `runArbSpray` | 505 | `deps: SprayDeps` | Promise<SprayResult> (partial) · keys: `atLosAngeles`, `atUtc`, `attempts`, `burst`, `chain`, `detail`, `edgeId`, `quotes`, `reverts`, `sizeUsd`, `stop`, `successes`, `trail`, `waits` | none | `arbCapVerdict`, `arbFloorVerdict`, `dualTime`, `errorLine`, `finish`, `freshQuote`, `isFinite`, `now`, `push`, `readNow`, `send`, `setTimeout`, `sleep`, `sprayOptions`, `sprayPositionVerdict`, `state` | yes |
+| `sprayAttemptRecord` | 472 | `chain: SprayChain`, `edgeId: string`, `attempt: SprayAttempt` | SprayAttemptRecord · keys: `amountInUsd`, `atLosAngeles`, `atUtc`, `attempt`, `block`, `chain`, `edgeId`, `gasUsd`, `outcome`, `profitUsd`, `quoteId`, `worstCaseGasUsd` | none | none | yes |
+| `formatSprayAttempt` | 490 | `attempt: SprayAttempt` | string (partial) | none | `toUpperCase` | yes |
+| `runArbSpray` | 547 | `deps: SprayDeps` | Promise<SprayResult> (partial) · keys: `atLosAngeles`, `atUtc`, `attempts`, `burst`, `chain`, `detail`, `edgeId`, `quotes`, `reverts`, `sizeUsd`, `stop`, `successes`, `trail`, `waits` | none | `arbCapVerdict`, `arbFloorVerdict`, `dualTime`, `errorLine`, `finish`, `freshQuote`, `isFinite`, `now`, `push`, `readNow`, `send`, `setTimeout`, `sleep`, `sprayOptions`, `sprayPositionVerdict`, `state` | yes |
 
 ## `src/arbitrage.ts`
 

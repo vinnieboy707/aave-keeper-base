@@ -216,46 +216,74 @@ prices and routes only; no live network probe was run by the test suite.
 
 ### 10.1 Measured answer: no $100 or $1,000 flash loan pays
 
-Fresh blocks were read with the repo scanners on 2026-12-27. Every cost line is
-from the scanner; net is the scanner's `gap - swap - flash - gas - L1 - slippage`.
-The gap is already negative in every measured direction, so there is no gross
-spread to keep before any cost is applied. A failed read is shown as `FAILED`,
-never as zero.
+Re-measured fresh with the repo scanner on 2026-12-27 from **01:57:24.555Z to
+21:58:38.570Z** (`2026-12-27 01:57 PM PST` to `2026-12-27 01:58 PM PST`), 12
+read-only `npm run arb:scan -- --chain all --size-usd {100,1000} --json`
+samples: 3 quote-mode and 3 `--executable` samples per size across Base,
+Arbitrum One and Ethereum mainnet (72 route rows, 0 FAILED rows). Ethereum's
+only known pair is the executable Uniswap V3 500<->3000 route, so its row below
+combines n=6 across both modes; Base and Arbitrum quote-only rows n=3 and
+executable rows n=3. Source: `arb:scan`, public RPCs named per route in
+`data/arb-spray-measurement-2026-12-27.json` (`ethereum-rpc.publicnode.com`,
+`base-rpc.publicnode.com`, `arb1.arbitrum.io`), 30 bps slippage allowance, live
+flash premium 5 bps, gas and L1 read at each block. Summary generated
+`2026-12-27 02:05 PM PST` by `npm run spray:measure -- --sample-dir ... --out
+data/arb-spray-measurement-2026-12-27.json`. Every cost line is from the
+scanner; net is `gap - swap - flash - gas - L1 - slippage`. The gap is already
+negative in every measured direction, so there is no gross spread to keep
+before any cost is applied. A failed read is shown as `FAILED`, never zero.
 
-**Executable pair: Uniswap V3 WETH/USDC 500 <-> 3000**
+**Executable pair: Uniswap V3 WETH/USDC 500 <-> 3000 (best direction per chain)**
 
-| Chain | Size | Block | Read (California) | Best direction | Gap (gross) | Swap | Flash premium | Gas | L1 | Slippage | Net | Verdict |
-| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Ethereum mainnet | $100 | 26723803 | 2026-12-27 11:38 AM PST | 500->3000 | -$0.28981610 | $0.34946175 | $0.05000000 | $0.01297585 | $0 | $0.30000000 | **-$1.00225370** | DOES NOT CLEAR |
-| Ethereum mainnet | $1,000 | 26723805 | 2026-12-27 11:38 AM PST | 500->3000 | -$2.91630222 | $3.49457373 | $0.50000000 | $0.01320735 | $0 | $3.00000000 | **-$9.92408330** | DOES NOT CLEAR |
-| Base | $100 | 76049817 | 2026-12-27 11:38 AM PST | 3000->500 | -$0.30673921 | $0.34985545 | $0.05000000 | $0.00152641 | $0.00000074 | $0.30000000 | **-$1.00812181** | DOES NOT CLEAR |
-| Base | $1,000 | 76059718 | 2026-12-27 12:11 PM PST | 3000->500 | -$1.53730393 | $3.49939734 | $0.50000000 | $0.00161584 | $0.00000068 | $3.00000000 | **-$8.53831779** | DOES NOT CLEAR |
-| Arbitrum One | $100 | 537232057 | 2026-12-27 11:39 AM PST | 3000->500 | -$0.29002498 | $0.34984097 | $0.05000000 | $0.00640016 | $0 | $0.30000000 | **-$0.99626611** | DOES NOT CLEAR |
-| Arbitrum One | $1,000 | 537232070 | 2026-12-27 11:39 AM PST | 3000->500 | -$3.13649494 | $3.49830436 | $0.50000000 | $0.00671333 | $0 | $3.00000000 | **-$10.14151263** | DOES NOT CLEAR |
+| Chain | Size | n | Blocks (first..last) | Read (California) | Best direction | Gap (gross) | Swap | Flash premium | Gas | L1 | Slippage | Net (latest) | Best net | Verdict |
+| --- | --- | ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Ethereum mainnet | $100 | 6 | 26724494..26724496 | 2026-12-27 01:57 PM PST | 3000->500 | -$0.29438779 | $0.34987163 | $0.05000000 | $0.01461140 | $0 | $0.30000000 | -$1.00887082 | **-$0.96766467** | DOES NOT CLEAR |
+| Ethereum mainnet | $1,000 | 6 | 26724497..26724500 | 2026-12-27 01:58 PM PST | 3000->500 | -$3.00655055 | $3.49871445 | $0.50000000 | $0.01343556 | $0 | $3.00000000 | -$10.01870056 | **-$10.00587473** | DOES NOT CLEAR |
+| Base | $100 | 3 | 76091466..76091527 | 2026-12-27 01:57 PM PST | 3000->500 | -$0.33263469 | $0.34989344 | $0.05000000 | $0.00151417 | $0.00000083 | $0.30000000 | -$1.03404313 | **-$1.01121052** | DOES NOT CLEAR |
+| Base | $1,000 | 3 | 76091655..76091718 | 2026-12-27 01:58 PM PST | 3000->500 | -$3.38084159 | $3.49893365 | $0.50000000 | $0.00159673 | $0.00000086 | $3.00000000 | -$10.38137283 | **-$10.38136725** | DOES NOT CLEAR |
+| Arbitrum One | $100 | 3 | 537259135..537259180 | 2026-12-27 01:57 PM PST | 3000->500 | -$0.32993022 | $0.34988287 | $0.05000000 | $0.00609770 | $0 | $0.30000000 | -$1.03591079 | **-$1.02192991** | DOES NOT CLEAR |
+| Arbitrum One | $1,000 | 3 | 537259259..537259301 | 2026-12-27 01:58 PM PST | 3000->500 | -$3.54755906 | $3.49871846 | $0.50000000 | $0.00661714 | $0 | $3.00000000 | -$10.55289466 | **-$10.55289466** | DOES NOT CLEAR |
 
-The other direction on each row was also negative: mainnet $100 -$1.12296618,
-$1,000 -$11.13173449; Base $100 -$1.09623062, $1,000 -$12.61250633;
-Arbitrum $100 -$1.12065339, $1,000 -$11.38710161. The mainnet and Arbitrum
-optimal-size sub-read FAILED (`lender measured available liquidity is 0`); the
-Base $1,000 optimal-size sub-read FAILED on Tenderly (`Request exceeds defined
-limit.`). Those sub-reads are not reported as zero, and the quote rows above are
-the measured executable quotes and nets.
+The other executable direction was also negative on every chain: Ethereum $100
+-$1.12012318, $1,000 -$11.04441824; Base $100 -$1.06984783, $1,000
+-$10.73937573; Arbitrum $100 -$1.08154760, $1,000 -$10.99832708.
 
 **Quote-only venue pairs (candidates, not executable routes)**
 
-| Chain | Pair | Size | Block | Read (California) | Best net | Other direction | Verdict |
-| --- | --- | --- | --- | --- | ---: | ---: | --- |
-| Base | Uni500 <-> Slipstream | $100 | 76049541 | 2026-12-27 11:38 AM PST | **-$0.46770317** | -$0.50299692 | DOES NOT CLEAR |
-| Base | Uni500 <-> Slipstream | $1,000 | 76049714 | 2026-12-27 11:38 AM PST | **-$5.08856227** | -$5.38163249 | DOES NOT CLEAR |
-| Arbitrum One | Uni500 <-> Pancake500 | $100 | 537231639 | 2026-12-27 11:36 AM PST | **-$0.51347453** | -$0.53490619 | DOES NOT CLEAR |
-| Arbitrum One | Uni500 <-> Pancake500 | $1,000 | 537231769 | 2026-12-27 11:37 AM PST | **-$5.70122296** | -$5.91724209 | DOES NOT CLEAR |
+| Chain | Pair | Size | n | Blocks (first..last) | Read (California) | Best direction | Gap (gross) | Swap | Flash premium | Gas | L1 | Slippage | Net (latest) | Best net | Verdict |
+| --- | --- | --- | ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Base | Uni500 <-> Slipstream | $100 | 3 | 76091370..76091431 | 2026-12-27 01:57 PM PST | Slipstream->Uni500 | -$0.03090007 | $0.06462062 | $0.05000000 | $0.00305790 | $0.00000083 | $0.30000000 | -$0.44857942 | **-$0.44170276** | DOES NOT CLEAR |
+| Base | Uni500 <-> Slipstream | $1,000 | 3 | 76091562..76091624 | 2026-12-27 01:58 PM PST | Uni500->Slipstream | -$0.75137748 | $0.63801838 | $0.50000000 | $0.00242741 | $0.00000087 | $3.00000000 | -$4.89182414 | **-$4.89182414** | DOES NOT CLEAR |
+| Arbitrum One | Uni500 <-> Pancake500 | $100 | 3 | 537259079..537259112 | 2026-12-27 01:57 PM PST | Uni500->Pancake500 | -$0.10228035 | $0.05999595 | $0.05000000 | $0.00826255 | $0 | $0.30000000 | -$0.52053885 | **-$0.51380294** | DOES NOT CLEAR |
+| Arbitrum One | Uni500 <-> Pancake500 | $1,000 | 3 | 537259135..537259180 | 2026-12-27 01:58 PM PST | Pancake500->Uni500 | -$1.67848385 | $0.59965395 | $0.50000000 | $0.00842805 | $0 | $3.00000000 | -$5.78656585 | **-$5.78640646** | DOES NOT CLEAR |
 
-**Plain answer.** No. At $100 the best executable net was **-$0.99626611** on
-Arbitrum One block 537232057 (best quote-only pair -$0.46770317 on Base block
-76049541). At $1,000 the best executable net was **-$8.53831779** on Base block
-76059718 (best quote-only pair -$5.08856227 on Base block 76049714). The fire
-does not pay from this arbitrage now: every route loses money before gas and
-premium, and gas plus premium makes the loss larger. No live transaction was
+The other quote-only direction was also negative at every size: Base $100
+-$0.51772806, $1,000 -$4.92442782; Arbitrum $100 -$0.52832432, $1,000
+-$5.78986057. All 72 route rows, including both directions and each sample's
+block, read time and RPC host, are in `data/arb-spray-measurement-2026-12-27.json`.
+No row cleared. Every direction had a negative gross gap at both $100 and
+$1,000; gas, the 5 bps flash premium and the 30 bps slippage allowance make the
+loss larger.
+
+**Break-even gap needed to clear every cost (incl. 30 bps slippage allowance):**
+
+| Size | Mode | Required gross gap (USD) | Required gap (bps) | Latest gap measured | Gap must improve by |
+| --- | --- | ---: | ---: | ---: | ---: |
+| $100 | quote-only (Base Slipstream->Uni500) | **$0.41767935** | 41.77 bps | -$0.03090007 | $0.44857942 |
+| $100 | executable (Ethereum 3000->500) | **$0.71448303** | 71.45 bps | -$0.29438779 | $1.00887082 |
+| $1,000 | quote-only (Base Uni500->Slipstream) | **$4.14044666** | 41.40 bps | -$0.75137748 | $4.89182414 |
+| $1,000 | executable (Ethereum 3000->500) | **$7.01215001** | 70.12 bps | -$3.00655055 | $10.01870056 |
+
+**Plain answer.** No. At $100 the best net was **-$0.44170276** on Base
+Slipstream->Uni500 (n=3, 01:57 PM PST); the best executable net was
+**-$0.96766467** on Ethereum mainnet 3000->500 (n=6, 01:57–01:58 PM PST). At
+$1,000 the best net was **-$4.89182414** on Base Uni500->Slipstream (n=3, 01:58
+PM PST); the best executable net was **-$10.00587473** on Ethereum mainnet
+3000->500 (n=6, 01:58 PM PST). The fire cannot stay lit at $100 or $1,000 now:
+the gross gap must turn positive by more than **$0.417679** at $100 (quote-only)
+or **$0.714483** at $100 (executable), and by more than **$4.140447** at $1,000
+(quote-only) or **$7.012150** at $1,000 (executable), to pay swap fees, flash
+premium, gas, L1 fee and the 30 bps slippage allowance. No live transaction was
 sent.
 
 ### 10.2 What was built
@@ -273,7 +301,29 @@ sent.
   without `--confirm` and `DRY_RUN=false`. A live send also needs the shared send
   gate allowed, the keeper signer equal to `operator()`, contract readiness,
   simulation through `client.call`, pinned fees under the contract gas cap and
-  enough gas balance. The signer is resolved only after the gate allows.
+  enough gas balance. The signer is resolved only after the gate allows. Every
+  attempt prints and appends one durable record to
+  `state/arb-spray/attempts.jsonl`: chain, edge, attempt, quote id, block, size,
+  result (`success` or `revert`), profit (`netUsd`), gas, worst-case gas, UTC and
+  California time. A failed log write prints `FAILED` and exits 1.
+- Measurement summary: `src/arb-spray-measure.ts` and
+  `scripts/arb-spray-measure.ts` (`npm run spray:measure`). It reads saved
+  `arb:scan --json` samples or runs the read-only scanner with `--live`, then
+  writes `data/arb-spray-measurement-<date>.json` with n, the read window in
+  California and UTC time, blocks, RPC hosts, latest cost breakdown, best and
+  worst net, required gross gap, bps and how far the gap must improve. A FAILED
+  route stays FAILED with its reason; a malformed or missing cost refuses loud
+  and is never zero. No signer, no send, no `--confirm`.
+- Front-runner readiness: `src/arb-spray-ready.ts` and
+  `scripts/arb-spray-ready.ts` (`npm run spray:ready`). It reads the target
+  contract fresh at one pinned block and checks code present, owner and operator
+  nonzero and different, `minProfitBps <= 10,000`, gas cap set and at least the
+  block gas price, `maxLoan(WETH)` at least the oracle-sized $100 loan, not
+  paused, Aave provider 1 enabled, both executable pools allowed, and router,
+  V3 factory, WETH, Aave pool and oracle matching the chain pair. Missing code
+  or a failed canonical view (including a reverting `maxLoan`) is `FAILED stale
+  address ...` and exits 1. `--contract 0x...` lets Chenzo test the newly deployed
+  address without a code change. No key, no signer, no send.
 - Position check: `sprayPositionVerdict` uses the committed latency research
   `data/host-latency-2026-12-23.json` through `measuredP95FromSweep` and the
   round windows in `src/rounds.ts`: Base `next_block_front` 2,000 ms, Arbitrum
@@ -286,11 +336,14 @@ sent.
   provider 1, both pools, caps and gas, skews the pool with a 10,000 WETH sale,
   then runs the real CLI with `DRY_RUN=false --confirm --burst 2` against the
   local fork only. It uses random local owner/operator keys and prints no key.
-- Tests: `tests/arb-spray.test.ts`, 27 tests. Guarded policies each have a red
-  then green proof (red exit 1, green exit 0): floor, daily and trade caps, send
-  gate, fresh quote id, fresh quote age, changed edge, two reverts, position
-  check, route minOut floor, burst cap, burst option bound, and unknown latency
-  source (two guards). Rows are in `docs/TEST-RED-PROOFS.md` (405 guard proofs).
+- Tests: `tests/arb-spray.test.ts` (28 tests), `tests/arb-spray-measure.test.ts`
+  (9 tests) and `tests/arb-spray-ready.test.ts` (9 tests): 46 tests. Every one
+  has its own red-then-green proof (mutation, red exit 1 with the named test
+  failing, byte-identical restore with sha256 checked, green exit 0 with 1 pass,
+  0 fail). Rows 432–477 are in `docs/TEST-RED-PROOFS.md` (477 guard proofs) and
+  the matching `KE-432`–`KE-477` rows are in `docs/KNOWN-ERRORS.md` (477 rows).
+  Strict mode and typecheck pass; no key printed, no money moved, no paid
+  service.
 
 ### 10.3 Fork proof (local anvil only, no mainnet send)
 
@@ -312,13 +365,33 @@ completed in local fork transactions:
   Log: `/tmp/spray-fork-final.log`. Fork numbers come from a deliberately skewed
   local pool and are proof of mechanics only, not a live opportunity.
 
+### 10.4 Front-runner readiness (fresh chain read, 2026-12-27 02:05 PM PST)
+
+`npm run spray:ready -- --chain ethereum` read the configured mainnet address
+`0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` fresh at block **26724534**
+(2026-12-27 02:05 PM PST, `2026-12-27T22:05:23.701Z`,
+`ethereum-rpc.publicnode.com`). Code is present (7,678 bytes, the old build),
+but the canonical `maxLoan` view reverted. Verdict: **FAILED stale address**,
+exit 1. The Base config address `0xb157626af1AFC4438222895540Fad665D97C807d`
+is also the old build and Arbitrum is the zero placeholder, so none of the three
+configured addresses is ready. No new deploy address is in the repo or env in
+this turn; Chenzo is deploying on his own machine.
+
+The readiness command is ready to run the second Chenzo supplies the new
+address. It prints READY only when code answers every canonical view and all
+wiring matches; otherwise it prints every failed condition and exits 1.
+
+```bash
+npm run spray:ready -- --chain ethereum --contract 0x<new-contract>
+```
+
 **Exact one-line live fire (not run; blocked until Chenzo's key and a deployed
 ready contract exist).**
 
-Machine: BOTH (same command on either).
+Machine: BOTH (same command on either). Put the new address in `--contract`.
 
 ```bash
-DRY_RUN=false npm run arb:spray -- --chain ethereum --size-usd 100 --burst 100 --confirm
+DRY_RUN=false npm run arb:spray -- --chain ethereum --size-usd 100 --burst 100 --contract 0x<new-contract> --confirm
 ```
 
 A live send needs the updated `FlashLiquidator` deployed and ready, the operator

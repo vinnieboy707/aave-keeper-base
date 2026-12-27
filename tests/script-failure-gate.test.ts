@@ -96,6 +96,8 @@ const SKIPPED: Readonly<Record<string, string>> = {
   'allow-paths.ts': 'owner send path: network reads and a key path; exits 1 loudly on a path failure (m306)',
   'arbitrage-scan.ts': 'needs network RPC reads (finding m301 fixed separately)',
   'arb-spray.ts': 'spray runner CLI: needs network RPC reads and, for a live send, the operator key and a ready contract; policy rules are covered by tests/arb-spray.test.ts and the local fork proof is scripts/arb-spray-fork.ts',
+  'arb-spray-measure.ts': 'read-only measurement CLI: needs saved scan samples (--sample-dir) or network RPC reads (--live) and writes the --out artifact; its pure summary rules, CLI wiring and red/green proofs are covered by tests/arb-spray-measure.test.ts',
+  'arb-spray-ready.ts': 'read-only readiness CLI: needs network RPC reads of the target contract and prints FAILED on a stale address; its pure evaluator, pinned fresh reader and CLI wiring are covered by tests/arb-spray-ready.test.ts',
   'arb-spray-fork.ts': 'local anvil fork proof: needs an upstream MAINNET_FORK_RPC_URL and a local anvil binary; the real CLI is run against the fork, never mainnet',
   'arb-heartbeat.ts': 'needs network RPC, Jupiter and Solana RPC reads across every venue and chain; its pure rules are covered by tests/arb-heartbeat.test.ts',
   'dashboard.sh': 'interactive terminal dashboard for PHONE (Termux) and LAPTOP (Ubuntu); every menu action and helper is covered by tests/terminal-dashboard.test.ts with fake PATH tools and its own temporary repo and home',

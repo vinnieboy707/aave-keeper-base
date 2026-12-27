@@ -1,0 +1,797 @@
+{
+  "readOnly": true,
+  "source": "arb:scan --chain all --size-usd 100 and 1000 (quote and --executable modes), 3 samples each, 12 JSON reports; read-only public RPC endpoints named per route; blocks and read times per route",
+  "generatedAtUtc": "2026-12-27T22:05:22.444Z",
+  "generatedAtLosAngeles": "2026-12-27 02:05 PM PST",
+  "windowStartUtc": "2026-12-27T21:57:24.555Z",
+  "windowEndUtc": "2026-12-27T21:58:38.570Z",
+  "windowStartLosAngeles": "2026-12-27 01:57 PM PST",
+  "windowEndLosAngeles": "2026-12-27 01:58 PM PST",
+  "sampleFiles": 12,
+  "routeRows": 72,
+  "failedRows": [],
+  "routes": [
+    {
+      "chain": "base",
+      "pair": "base:WETH/USDC",
+      "direction": "base-aerodrome-slipstream-weth-usdc-ts100->base-uniswap-v3-weth-usdc-500",
+      "executable": false,
+      "sizeUsd": 100,
+      "n": 3,
+      "failed": 0,
+      "blocks": [
+        "76091370",
+        "76091401",
+        "76091431"
+      ],
+      "windowStartUtc": "2026-12-27T21:57:26.143Z",
+      "windowEndUtc": "2026-12-27T21:57:38.455Z",
+      "windowStartLosAngeles": "2026-12-27 01:57 PM PST",
+      "windowEndLosAngeles": "2026-12-27 01:57 PM PST",
+      "rpcHosts": [
+        "base-rpc.publicnode.com"
+      ],
+      "flashFeeBps": [
+        5
+      ],
+      "bestNetUsd": -0.44170276,
+      "worstNetUsd": -0.44857942,
+      "latestNetUsd": -0.44857942,
+      "latestGapUsd": -0.03090007,
+      "latestSwapFeeUsd": 0.06462062,
+      "latestFlashFeeUsd": 0.05,
+      "latestGasUsd": 0.0030579,
+      "latestL1FeeUsd": 8.3e-7,
+      "latestSlippageUsd": 0.3,
+      "requiredGapUsd": 0.41767935,
+      "gapImprovementNeededUsd": 0.44857942,
+      "requiredGapBps": 41.767935,
+      "clears": false
+    },
+    {
+      "chain": "arbitrum",
+      "pair": "arbitrum:WETH/USDC",
+      "direction": "arb-uniswap-v3-weth-usdc-500->arb-pancake-v3-weth-usdc-500",
+      "executable": false,
+      "sizeUsd": 100,
+      "n": 3,
+      "failed": 0,
+      "blocks": [
+        "537259079",
+        "537259097",
+        "537259112"
+      ],
+      "windowStartUtc": "2026-12-27T21:57:27.974Z",
+      "windowEndUtc": "2026-12-27T21:57:40.111Z",
+      "windowStartLosAngeles": "2026-12-27 01:57 PM PST",
+      "windowEndLosAngeles": "2026-12-27 01:57 PM PST",
+      "rpcHosts": [
+        "arb1.arbitrum.io"
+      ],
+      "flashFeeBps": [
+        5
+      ],
+      "bestNetUsd": -0.51380294,
+      "worstNetUsd": -0.52053885,
+      "latestNetUsd": -0.52053885,
+      "latestGapUsd": -0.10228035,
+      "latestSwapFeeUsd": 0.05999595,
+      "latestFlashFeeUsd": 0.05,
+      "latestGasUsd": 0.00826255,
+      "latestL1FeeUsd": 0,
+      "latestSlippageUsd": 0.3,
+      "requiredGapUsd": 0.4182585,
+      "gapImprovementNeededUsd": 0.52053885,
+      "requiredGapBps": 41.82585,
+      "clears": false
+    },
+    {
+      "chain": "base",
+      "pair": "base:WETH/USDC",
+      "direction": "base-uniswap-v3-weth-usdc-500->base-aerodrome-slipstream-weth-usdc-ts100",
+      "executable": false,
+      "sizeUsd": 100,
+      "n": 3,
+      "failed": 0,
+      "blocks": [
+        "76091370",
+        "76091401",
+        "76091431"
+      ],
+      "windowStartUtc": "2026-12-27T21:57:26.143Z",
+      "windowEndUtc": "2026-12-27T21:57:38.455Z",
+      "windowStartLosAngeles": "2026-12-27 01:57 PM PST",
+      "windowEndLosAngeles": "2026-12-27 01:57 PM PST",
+      "rpcHosts": [
+        "base-rpc.publicnode.com"
+      ],
+      "flashFeeBps": [
+        5
+      ],
+      "bestNetUsd": -0.51772806,
+      "worstNetUsd": -0.52260501,
+      "latestNetUsd": -0.51914974,
+      "latestGapUsd": -0.10202601,
+      "latestSwapFeeUsd": 0.06459575,
+      "latestFlashFeeUsd": 0.05,
+      "latestGasUsd": 0.00252715,
+      "latestL1FeeUsd": 8.3e-7,
+      "latestSlippageUsd": 0.3,
+      "requiredGapUsd": 0.41712373,
+      "gapImprovementNeededUsd": 0.51914974,
+      "requiredGapBps": 41.712373,
+      "clears": false
+    },
+    {
+      "chain": "arbitrum",
+      "pair": "arbitrum:WETH/USDC",
+      "direction": "arb-pancake-v3-weth-usdc-500->arb-uniswap-v3-weth-usdc-500",
+      "executable": false,
+      "sizeUsd": 100,
+      "n": 3,
+      "failed": 0,
+      "blocks": [
+        "537259079",
+        "537259097",
+        "537259112"
+      ],
+      "windowStartUtc": "2026-12-27T21:57:27.974Z",
+      "windowEndUtc": "2026-12-27T21:57:40.111Z",
+      "windowStartLosAngeles": "2026-12-27 01:57 PM PST",
+      "windowEndLosAngeles": "2026-12-27 01:57 PM PST",
+      "rpcHosts": [
+        "arb1.arbitrum.io"
+      ],
+      "flashFeeBps": [
+        5
+      ],
+      "bestNetUsd": -0.52832432,
+      "worstNetUsd": -0.53381485,
+      "latestNetUsd": -0.52832432,
+      "latestGapUsd": -0.11116625,
+      "latestSwapFeeUsd": 0.05997441,
+      "latestFlashFeeUsd": 0.05,
+      "latestGasUsd": 0.00718366,
+      "latestL1FeeUsd": 0,
+      "latestSlippageUsd": 0.3,
+      "requiredGapUsd": 0.41715807,
+      "gapImprovementNeededUsd": 0.52832432,
+      "requiredGapBps": 41.715807,
+      "clears": false
+    },
+    {
+      "chain": "ethereum",
+      "pair": "ethereum:WETH/USDC",
+      "direction": "ethereum-uniswap-v3-weth-usdc-3000->ethereum-uniswap-v3-weth-usdc-500",
+      "executable": true,
+      "sizeUsd": 100,
+      "n": 6,
+      "failed": 0,
+      "blocks": [
+        "26724494",
+        "26724495",
+        "26724496"
+      ],
+      "windowStartUtc": "2026-12-27T21:57:24.555Z",
+      "windowEndUtc": "2026-12-27T21:57:56.814Z",
+      "windowStartLosAngeles": "2026-12-27 01:57 PM PST",
+      "windowEndLosAngeles": "2026-12-27 01:57 PM PST",
+      "rpcHosts": [
+        "ethereum-rpc.publicnode.com"
+      ],
+      "flashFeeBps": [
+        5
+      ],
+      "bestNetUsd": -0.96766467,
+      "worstNetUsd": -1.00887082,
+      "latestNetUsd": -1.00887082,
+      "latestGapUsd": -0.29438779,
+      "latestSwapFeeUsd": 0.34987163,
+      "latestFlashFeeUsd": 0.05,
+      "latestGasUsd": 0.0146114,
+      "latestL1FeeUsd": 0,
+      "latestSlippageUsd": 0.3,
+      "requiredGapUsd": 0.71448303,
+      "gapImprovementNeededUsd": 1.00887082,
+      "requiredGapBps": 71.448303,
+      "clears": false
+    },
+    {
+      "chain": "base",
+      "pair": "base:WETH/USDC",
+      "direction": "base-uniswap-v3-weth-usdc-3000-exec->base-uniswap-v3-weth-usdc-500-exec",
+      "executable": true,
+      "sizeUsd": 100,
+      "n": 3,
+      "failed": 0,
+      "blocks": [
+        "76091466",
+        "76091496",
+        "76091527"
+      ],
+      "windowStartUtc": "2026-12-27T21:57:45.431Z",
+      "windowEndUtc": "2026-12-27T21:57:58.510Z",
+      "windowStartLosAngeles": "2026-12-27 01:57 PM PST",
+      "windowEndLosAngeles": "2026-12-27 01:57 PM PST",
+      "rpcHosts": [
+        "base-rpc.publicnode.com"
+      ],
+      "flashFeeBps": [
+        5
+      ],
+      "bestNetUsd": -1.01121052,
+      "worstNetUsd": -1.03404313,
+      "latestNetUsd": -1.03404313,
+      "latestGapUsd": -0.33263469,
+      "latestSwapFeeUsd": 0.34989344,
+      "latestFlashFeeUsd": 0.05,
+      "latestGasUsd": 0.00151417,
+      "latestL1FeeUsd": 8.3e-7,
+      "latestSlippageUsd": 0.3,
+      "requiredGapUsd": 0.70140844,
+      "gapImprovementNeededUsd": 1.03404313,
+      "requiredGapBps": 70.140844,
+      "clears": false
+    },
+    {
+      "chain": "arbitrum",
+      "pair": "arbitrum:WETH/USDC",
+      "direction": "arb-uniswap-v3-weth-usdc-3000-exec->arb-uniswap-v3-weth-usdc-500-exec",
+      "executable": true,
+      "sizeUsd": 100,
+      "n": 3,
+      "failed": 0,
+      "blocks": [
+        "537259135",
+        "537259156",
+        "537259180"
+      ],
+      "windowStartUtc": "2026-12-27T21:57:47.137Z",
+      "windowEndUtc": "2026-12-27T21:58:00.352Z",
+      "windowStartLosAngeles": "2026-12-27 01:57 PM PST",
+      "windowEndLosAngeles": "2026-12-27 01:58 PM PST",
+      "rpcHosts": [
+        "arb1.arbitrum.io"
+      ],
+      "flashFeeBps": [
+        5
+      ],
+      "bestNetUsd": -1.02192991,
+      "worstNetUsd": -1.03591079,
+      "latestNetUsd": -1.03591079,
+      "latestGapUsd": -0.32993022,
+      "latestSwapFeeUsd": 0.34988287,
+      "latestFlashFeeUsd": 0.05,
+      "latestGasUsd": 0.0060977,
+      "latestL1FeeUsd": 0,
+      "latestSlippageUsd": 0.3,
+      "requiredGapUsd": 0.70598057,
+      "gapImprovementNeededUsd": 1.03591079,
+      "requiredGapBps": 70.598057,
+      "clears": false
+    },
+    {
+      "chain": "base",
+      "pair": "base:WETH/USDC",
+      "direction": "base-uniswap-v3-weth-usdc-500-exec->base-uniswap-v3-weth-usdc-3000-exec",
+      "executable": true,
+      "sizeUsd": 100,
+      "n": 3,
+      "failed": 0,
+      "blocks": [
+        "76091466",
+        "76091496",
+        "76091527"
+      ],
+      "windowStartUtc": "2026-12-27T21:57:45.431Z",
+      "windowEndUtc": "2026-12-27T21:57:58.510Z",
+      "windowStartLosAngeles": "2026-12-27 01:57 PM PST",
+      "windowEndLosAngeles": "2026-12-27 01:57 PM PST",
+      "rpcHosts": [
+        "base-rpc.publicnode.com"
+      ],
+      "flashFeeBps": [
+        5
+      ],
+      "bestNetUsd": -1.06984783,
+      "worstNetUsd": -1.09259873,
+      "latestNetUsd": -1.06984783,
+      "latestGapUsd": -0.36827709,
+      "latestSwapFeeUsd": 0.35005593,
+      "latestFlashFeeUsd": 0.05,
+      "latestGasUsd": 0.00151398,
+      "latestL1FeeUsd": 8.3e-7,
+      "latestSlippageUsd": 0.3,
+      "requiredGapUsd": 0.70157074,
+      "gapImprovementNeededUsd": 1.06984783,
+      "requiredGapBps": 70.157074,
+      "clears": false
+    },
+    {
+      "chain": "arbitrum",
+      "pair": "arbitrum:WETH/USDC",
+      "direction": "arb-uniswap-v3-weth-usdc-500-exec->arb-uniswap-v3-weth-usdc-3000-exec",
+      "executable": true,
+      "sizeUsd": 100,
+      "n": 3,
+      "failed": 0,
+      "blocks": [
+        "537259135",
+        "537259156",
+        "537259180"
+      ],
+      "windowStartUtc": "2026-12-27T21:57:47.137Z",
+      "windowEndUtc": "2026-12-27T21:58:00.352Z",
+      "windowStartLosAngeles": "2026-12-27 01:57 PM PST",
+      "windowEndLosAngeles": "2026-12-27 01:58 PM PST",
+      "rpcHosts": [
+        "arb1.arbitrum.io"
+      ],
+      "flashFeeBps": [
+        5
+      ],
+      "bestNetUsd": -1.0815476,
+      "worstNetUsd": -1.09569372,
+      "latestNetUsd": -1.0815514,
+      "latestGapUsd": -0.37519219,
+      "latestSwapFeeUsd": 0.34998612,
+      "latestFlashFeeUsd": 0.05,
+      "latestGasUsd": 0.00637309,
+      "latestL1FeeUsd": 0,
+      "latestSlippageUsd": 0.3,
+      "requiredGapUsd": 0.70635921,
+      "gapImprovementNeededUsd": 1.0815514,
+      "requiredGapBps": 70.635921,
+      "clears": false
+    },
+    {
+      "chain": "ethereum",
+      "pair": "ethereum:WETH/USDC",
+      "direction": "ethereum-uniswap-v3-weth-usdc-500->ethereum-uniswap-v3-weth-usdc-3000",
+      "executable": true,
+      "sizeUsd": 100,
+      "n": 6,
+      "failed": 0,
+      "blocks": [
+        "26724494",
+        "26724495",
+        "26724496"
+      ],
+      "windowStartUtc": "2026-12-27T21:57:24.555Z",
+      "windowEndUtc": "2026-12-27T21:57:56.814Z",
+      "windowStartLosAngeles": "2026-12-27 01:57 PM PST",
+      "windowEndLosAngeles": "2026-12-27 01:57 PM PST",
+      "rpcHosts": [
+        "ethereum-rpc.publicnode.com"
+      ],
+      "flashFeeBps": [
+        5
+      ],
+      "bestNetUsd": -1.12012318,
+      "worstNetUsd": -1.16188961,
+      "latestNetUsd": -1.12012318,
+      "latestGapUsd": -0.4057028,
+      "latestSwapFeeUsd": 0.3498122,
+      "latestFlashFeeUsd": 0.05,
+      "latestGasUsd": 0.01460818,
+      "latestL1FeeUsd": 0,
+      "latestSlippageUsd": 0.3,
+      "requiredGapUsd": 0.71442038,
+      "gapImprovementNeededUsd": 1.12012318,
+      "requiredGapBps": 71.442038,
+      "clears": false
+    },
+    {
+      "chain": "base",
+      "pair": "base:WETH/USDC",
+      "direction": "base-uniswap-v3-weth-usdc-500->base-aerodrome-slipstream-weth-usdc-ts100",
+      "executable": false,
+      "sizeUsd": 1000,
+      "n": 3,
+      "failed": 0,
+      "blocks": [
+        "76091562",
+        "76091593",
+        "76091624"
+      ],
+      "windowStartUtc": "2026-12-27T21:58:04.623Z",
+      "windowEndUtc": "2026-12-27T21:58:16.974Z",
+      "windowStartLosAngeles": "2026-12-27 01:58 PM PST",
+      "windowEndLosAngeles": "2026-12-27 01:58 PM PST",
+      "rpcHosts": [
+        "base-rpc.publicnode.com"
+      ],
+      "flashFeeBps": [
+        5
+      ],
+      "bestNetUsd": -4.89182414,
+      "worstNetUsd": -5.10188548,
+      "latestNetUsd": -4.89182414,
+      "latestGapUsd": -0.75137748,
+      "latestSwapFeeUsd": 0.63801838,
+      "latestFlashFeeUsd": 0.5,
+      "latestGasUsd": 0.00242741,
+      "latestL1FeeUsd": 8.7e-7,
+      "latestSlippageUsd": 3,
+      "requiredGapUsd": 4.14044666,
+      "gapImprovementNeededUsd": 4.89182414,
+      "requiredGapBps": 41.4044666,
+      "clears": false
+    },
+    {
+      "chain": "base",
+      "pair": "base:WETH/USDC",
+      "direction": "base-aerodrome-slipstream-weth-usdc-ts100->base-uniswap-v3-weth-usdc-500",
+      "executable": false,
+      "sizeUsd": 1000,
+      "n": 3,
+      "failed": 0,
+      "blocks": [
+        "76091562",
+        "76091593",
+        "76091624"
+      ],
+      "windowStartUtc": "2026-12-27T21:58:04.623Z",
+      "windowEndUtc": "2026-12-27T21:58:16.974Z",
+      "windowStartLosAngeles": "2026-12-27 01:58 PM PST",
+      "windowEndLosAngeles": "2026-12-27 01:58 PM PST",
+      "rpcHosts": [
+        "base-rpc.publicnode.com"
+      ],
+      "flashFeeBps": [
+        5
+      ],
+      "bestNetUsd": -4.92442782,
+      "worstNetUsd": -5.03844139,
+      "latestNetUsd": -5.03844139,
+      "latestGapUsd": -0.8976824,
+      "latestSwapFeeUsd": 0.63817686,
+      "latestFlashFeeUsd": 0.5,
+      "latestGasUsd": 0.00258126,
+      "latestL1FeeUsd": 8.7e-7,
+      "latestSlippageUsd": 3,
+      "requiredGapUsd": 4.14075899,
+      "gapImprovementNeededUsd": 5.03844139,
+      "requiredGapBps": 41.4075899,
+      "clears": false
+    },
+    {
+      "chain": "arbitrum",
+      "pair": "arbitrum:WETH/USDC",
+      "direction": "arb-pancake-v3-weth-usdc-500->arb-uniswap-v3-weth-usdc-500",
+      "executable": false,
+      "sizeUsd": 1000,
+      "n": 3,
+      "failed": 0,
+      "blocks": [
+        "537259202",
+        "537259220",
+        "537259241"
+      ],
+      "windowStartUtc": "2026-12-27T21:58:06.356Z",
+      "windowEndUtc": "2026-12-27T21:58:18.813Z",
+      "windowStartLosAngeles": "2026-12-27 01:58 PM PST",
+      "windowEndLosAngeles": "2026-12-27 01:58 PM PST",
+      "rpcHosts": [
+        "arb1.arbitrum.io"
+      ],
+      "flashFeeBps": [
+        5
+      ],
+      "bestNetUsd": -5.78640646,
+      "worstNetUsd": -5.78656585,
+      "latestNetUsd": -5.78656585,
+      "latestGapUsd": -1.67848385,
+      "latestSwapFeeUsd": 0.59965395,
+      "latestFlashFeeUsd": 0.5,
+      "latestGasUsd": 0.00842805,
+      "latestL1FeeUsd": 0,
+      "latestSlippageUsd": 3,
+      "requiredGapUsd": 4.108082,
+      "gapImprovementNeededUsd": 5.78656585,
+      "requiredGapBps": 41.08082,
+      "clears": false
+    },
+    {
+      "chain": "arbitrum",
+      "pair": "arbitrum:WETH/USDC",
+      "direction": "arb-uniswap-v3-weth-usdc-500->arb-pancake-v3-weth-usdc-500",
+      "executable": false,
+      "sizeUsd": 1000,
+      "n": 3,
+      "failed": 0,
+      "blocks": [
+        "537259202",
+        "537259220",
+        "537259241"
+      ],
+      "windowStartUtc": "2026-12-27T21:58:06.356Z",
+      "windowEndUtc": "2026-12-27T21:58:18.813Z",
+      "windowStartLosAngeles": "2026-12-27 01:58 PM PST",
+      "windowEndLosAngeles": "2026-12-27 01:58 PM PST",
+      "rpcHosts": [
+        "arb1.arbitrum.io"
+      ],
+      "flashFeeBps": [
+        5
+      ],
+      "bestNetUsd": -5.78986057,
+      "worstNetUsd": -5.79001984,
+      "latestNetUsd": -5.79001984,
+      "latestGapUsd": -1.68156337,
+      "latestSwapFeeUsd": 0.59999336,
+      "latestFlashFeeUsd": 0.5,
+      "latestGasUsd": 0.00846311,
+      "latestL1FeeUsd": 0,
+      "latestSlippageUsd": 3,
+      "requiredGapUsd": 4.10845647,
+      "gapImprovementNeededUsd": 5.79001984,
+      "requiredGapBps": 41.0845647,
+      "clears": false
+    },
+    {
+      "chain": "ethereum",
+      "pair": "ethereum:WETH/USDC",
+      "direction": "ethereum-uniswap-v3-weth-usdc-3000->ethereum-uniswap-v3-weth-usdc-500",
+      "executable": true,
+      "sizeUsd": 1000,
+      "n": 6,
+      "failed": 0,
+      "blocks": [
+        "26724497",
+        "26724498",
+        "26724499",
+        "26724500"
+      ],
+      "windowStartUtc": "2026-12-27T21:58:03.026Z",
+      "windowEndUtc": "2026-12-27T21:58:34.081Z",
+      "windowStartLosAngeles": "2026-12-27 01:58 PM PST",
+      "windowEndLosAngeles": "2026-12-27 01:58 PM PST",
+      "rpcHosts": [
+        "ethereum-rpc.publicnode.com"
+      ],
+      "flashFeeBps": [
+        5
+      ],
+      "bestNetUsd": -10.00587473,
+      "worstNetUsd": -10.01920466,
+      "latestNetUsd": -10.01870056,
+      "latestGapUsd": -3.00655055,
+      "latestSwapFeeUsd": 3.49871445,
+      "latestFlashFeeUsd": 0.5,
+      "latestGasUsd": 0.01343556,
+      "latestL1FeeUsd": 0,
+      "latestSlippageUsd": 3,
+      "requiredGapUsd": 7.01215001,
+      "gapImprovementNeededUsd": 10.01870056,
+      "requiredGapBps": 70.1215001,
+      "clears": false
+    },
+    {
+      "chain": "base",
+      "pair": "base:WETH/USDC",
+      "direction": "base-uniswap-v3-weth-usdc-3000-exec->base-uniswap-v3-weth-usdc-500-exec",
+      "executable": true,
+      "sizeUsd": 1000,
+      "n": 3,
+      "failed": 0,
+      "blocks": [
+        "76091655",
+        "76091687",
+        "76091718"
+      ],
+      "windowStartUtc": "2026-12-27T21:58:23.287Z",
+      "windowEndUtc": "2026-12-27T21:58:36.767Z",
+      "windowStartLosAngeles": "2026-12-27 01:58 PM PST",
+      "windowEndLosAngeles": "2026-12-27 01:58 PM PST",
+      "rpcHosts": [
+        "base-rpc.publicnode.com"
+      ],
+      "flashFeeBps": [
+        5
+      ],
+      "bestNetUsd": -10.38136725,
+      "worstNetUsd": -10.38137283,
+      "latestNetUsd": -10.38137283,
+      "latestGapUsd": -3.38084159,
+      "latestSwapFeeUsd": 3.49893365,
+      "latestFlashFeeUsd": 0.5,
+      "latestGasUsd": 0.00159673,
+      "latestL1FeeUsd": 8.6e-7,
+      "latestSlippageUsd": 3,
+      "requiredGapUsd": 7.00053124,
+      "gapImprovementNeededUsd": 10.38137283,
+      "requiredGapBps": 70.0053124,
+      "clears": false
+    },
+    {
+      "chain": "arbitrum",
+      "pair": "arbitrum:WETH/USDC",
+      "direction": "arb-uniswap-v3-weth-usdc-3000-exec->arb-uniswap-v3-weth-usdc-500-exec",
+      "executable": true,
+      "sizeUsd": 1000,
+      "n": 3,
+      "failed": 0,
+      "blocks": [
+        "537259259",
+        "537259280",
+        "537259301"
+      ],
+      "windowStartUtc": "2026-12-27T21:58:25.045Z",
+      "windowEndUtc": "2026-12-27T21:58:38.570Z",
+      "windowStartLosAngeles": "2026-12-27 01:58 PM PST",
+      "windowEndLosAngeles": "2026-12-27 01:58 PM PST",
+      "rpcHosts": [
+        "arb1.arbitrum.io"
+      ],
+      "flashFeeBps": [
+        5
+      ],
+      "bestNetUsd": -10.55289466,
+      "worstNetUsd": -10.55295289,
+      "latestNetUsd": -10.55289466,
+      "latestGapUsd": -3.54755906,
+      "latestSwapFeeUsd": 3.49871846,
+      "latestFlashFeeUsd": 0.5,
+      "latestGasUsd": 0.00661714,
+      "latestL1FeeUsd": 0,
+      "latestSlippageUsd": 3,
+      "requiredGapUsd": 7.0053356,
+      "gapImprovementNeededUsd": 10.55289466,
+      "requiredGapBps": 70.053356,
+      "clears": false
+    },
+    {
+      "chain": "base",
+      "pair": "base:WETH/USDC",
+      "direction": "base-uniswap-v3-weth-usdc-500-exec->base-uniswap-v3-weth-usdc-3000-exec",
+      "executable": true,
+      "sizeUsd": 1000,
+      "n": 3,
+      "failed": 0,
+      "blocks": [
+        "76091655",
+        "76091687",
+        "76091718"
+      ],
+      "windowStartUtc": "2026-12-27T21:58:23.287Z",
+      "windowEndUtc": "2026-12-27T21:58:36.767Z",
+      "windowStartLosAngeles": "2026-12-27 01:58 PM PST",
+      "windowEndLosAngeles": "2026-12-27 01:58 PM PST",
+      "rpcHosts": [
+        "base-rpc.publicnode.com"
+      ],
+      "flashFeeBps": [
+        5
+      ],
+      "bestNetUsd": -10.73937573,
+      "worstNetUsd": -10.73938073,
+      "latestNetUsd": -10.73937573,
+      "latestGapUsd": -3.73737898,
+      "latestSwapFeeUsd": 3.5003996,
+      "latestFlashFeeUsd": 0.5,
+      "latestGasUsd": 0.00159629,
+      "latestL1FeeUsd": 8.6e-7,
+      "latestSlippageUsd": 3,
+      "requiredGapUsd": 7.00199675,
+      "gapImprovementNeededUsd": 10.73937573,
+      "requiredGapBps": 70.0199675,
+      "clears": false
+    },
+    {
+      "chain": "arbitrum",
+      "pair": "arbitrum:WETH/USDC",
+      "direction": "arb-uniswap-v3-weth-usdc-500-exec->arb-uniswap-v3-weth-usdc-3000-exec",
+      "executable": true,
+      "sizeUsd": 1000,
+      "n": 3,
+      "failed": 0,
+      "blocks": [
+        "537259259",
+        "537259280",
+        "537259301"
+      ],
+      "windowStartUtc": "2026-12-27T21:58:25.045Z",
+      "windowEndUtc": "2026-12-27T21:58:38.570Z",
+      "windowStartLosAngeles": "2026-12-27 01:58 PM PST",
+      "windowEndLosAngeles": "2026-12-27 01:58 PM PST",
+      "rpcHosts": [
+        "arb1.arbitrum.io"
+      ],
+      "flashFeeBps": [
+        5
+      ],
+      "bestNetUsd": -10.99832708,
+      "worstNetUsd": -10.9983853,
+      "latestNetUsd": -10.99832708,
+      "latestGapUsd": -3.99191092,
+      "latestSwapFeeUsd": 3.49980073,
+      "latestFlashFeeUsd": 0.5,
+      "latestGasUsd": 0.00661543,
+      "latestL1FeeUsd": 0,
+      "latestSlippageUsd": 3,
+      "requiredGapUsd": 7.00641616,
+      "gapImprovementNeededUsd": 10.99832708,
+      "requiredGapBps": 70.0641616,
+      "clears": false
+    },
+    {
+      "chain": "ethereum",
+      "pair": "ethereum:WETH/USDC",
+      "direction": "ethereum-uniswap-v3-weth-usdc-500->ethereum-uniswap-v3-weth-usdc-3000",
+      "executable": true,
+      "sizeUsd": 1000,
+      "n": 6,
+      "failed": 0,
+      "blocks": [
+        "26724497",
+        "26724498",
+        "26724499",
+        "26724500"
+      ],
+      "windowStartUtc": "2026-12-27T21:58:03.026Z",
+      "windowEndUtc": "2026-12-27T21:58:34.081Z",
+      "windowStartLosAngeles": "2026-12-27 01:58 PM PST",
+      "windowEndLosAngeles": "2026-12-27 01:58 PM PST",
+      "rpcHosts": [
+        "ethereum-rpc.publicnode.com"
+      ],
+      "flashFeeBps": [
+        5
+      ],
+      "bestNetUsd": -11.04441824,
+      "worstNetUsd": -11.0587924,
+      "latestNetUsd": -11.04441824,
+      "latestGapUsd": -4.03212252,
+      "latestSwapFeeUsd": 3.49820798,
+      "latestFlashFeeUsd": 0.5,
+      "latestGasUsd": 0.01408774,
+      "latestL1FeeUsd": 0,
+      "latestSlippageUsd": 3,
+      "requiredGapUsd": 7.01229572,
+      "gapImprovementNeededUsd": 11.04441824,
+      "requiredGapBps": 70.1229572,
+      "clears": false
+    }
+  ],
+  "bestNetUsd": -0.44170276,
+  "bestRoute": {
+    "chain": "base",
+    "pair": "base:WETH/USDC",
+    "direction": "base-aerodrome-slipstream-weth-usdc-ts100->base-uniswap-v3-weth-usdc-500",
+    "executable": false,
+    "sizeUsd": 100,
+    "n": 3,
+    "failed": 0,
+    "blocks": [
+      "76091370",
+      "76091401",
+      "76091431"
+    ],
+    "windowStartUtc": "2026-12-27T21:57:26.143Z",
+    "windowEndUtc": "2026-12-27T21:57:38.455Z",
+    "windowStartLosAngeles": "2026-12-27 01:57 PM PST",
+    "windowEndLosAngeles": "2026-12-27 01:57 PM PST",
+    "rpcHosts": [
+      "base-rpc.publicnode.com"
+    ],
+    "flashFeeBps": [
+      5
+    ],
+    "bestNetUsd": -0.44170276,
+    "worstNetUsd": -0.44857942,
+    "latestNetUsd": -0.44857942,
+    "latestGapUsd": -0.03090007,
+    "latestSwapFeeUsd": 0.06462062,
+    "latestFlashFeeUsd": 0.05,
+    "latestGasUsd": 0.0030579,
+    "latestL1FeeUsd": 8.3e-7,
+    "latestSlippageUsd": 0.3,
+    "requiredGapUsd": 0.41767935,
+    "gapImprovementNeededUsd": 0.44857942,
+    "requiredGapBps": 41.767935,
+    "clears": false
+  },
+  "sufficient": false,
+  "answer": "NO: not enough arbitrage to keep the fire lit; best net $-0.44170276 is zero or below on base base-aerodrome-slipstream-weth-usdc-ts100->base-uniswap-v3-weth-usdc-500 $100; n=3"
+}

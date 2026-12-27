@@ -439,10 +439,10 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m356 adds 21 tests in 4 new files (death-loop 8, past-auto-heal 5, keeper-supervisor-death-loop 3, lender-chain-matrix 5) and 1 safe-list entry in tests/script-failure-gate.test.ts; m358 adds 21 tests in tests/dive-board.test.ts and 1 safe-list entry in tests/script-failure-gate.test.ts; m359 adds 8 tests (lender-chain-matrix 6, solana-liquidation 2): 2,890 tests in 258 files; m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json; m360 adds 3 tests in tests/docs-site.test.ts: 2,893 tests in 259 files. m363 adds 6 tests in tests/scout-targets.test.ts: 2,899 tests in 260 files. m363 daily ops adds 9 tests in tests/daily-ops.test.ts: 2,910 tests in 261 files; m364 adds 9 tests in tests/site.test.ts: 2,919 tests in 262 files; m366 adds 14 tests in tests/opportunity-radar.test.ts: 2,933 tests in 263 files; m368 adds 10 tests in tests/rate-budget.test.ts and 1 live telemetry test in tests/site.test.ts: 2,960 tests in 265 files. m369 adds 12 tests in tests/self-maintain.test.ts: 2,972 tests in 266 files. m370 adds 3 tests in tests/rate-budget.test.ts: 2,975 tests in 266 files. m371 adds 8 tests (tests/debt-money.test.ts 3, tests/price-hook.test.ts 4, tests/market.test.ts 1): 2,983 tests in 266 files. m372 adds 4 tests (tests/ledger.test.ts 1, tests/self-maintain.test.ts 2, tests/m339-strict-standard.test.ts 1): 2,987 tests in 266 files; m372 follow-up adds 18 tests in tests/dive-noise.test.ts, tests/price-ping.test.ts, tests/opportunity-queue.test.ts and tests/executor-double-tap.test.ts plus 1 noise-dive webhook test in tests/watch-near-alerts.test.ts: 3,051 tests in 273 files. m373 adds 27 tests in tests/continuous-runner.test.ts (11), tests/revert-taxonomy.test.ts (6), tests/runner-health.test.ts (4), tests/flash-lender-charts.test.ts (5) and tests/flash-lender-repayment-rules.test.ts (1), plus 1 flash-lender-charts safe-script test in tests/script-failure-gate.test.ts: 3,079 tests in 277 files. m376 adds 3 tests (2 in tests/backlog-lessons.test.ts, 1 in tests/execute.test.ts): 3,110 unit tests in 280 files. m376 follow-up adds 4 tests: 3,114 unit tests in 280 files. m377 sets the unit baseline for the connected integrations and payout report tests and the merged m376 updates; arb-spray adds 27 tests in tests/arb-spray.test.ts: 3,158 tests in 283 files; dashboard adds 26 tests in tests/terminal-dashboard.test.ts: 3,184 tests in 284 files.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m356 adds 21 tests in 4 new files (death-loop 8, past-auto-heal 5, keeper-supervisor-death-loop 3, lender-chain-matrix 5) and 1 safe-list entry in tests/script-failure-gate.test.ts; m358 adds 21 tests in tests/dive-board.test.ts and 1 safe-list entry in tests/script-failure-gate.test.ts; m359 adds 8 tests (lender-chain-matrix 6, solana-liquidation 2): 2,890 tests in 258 files; m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json; m360 adds 3 tests in tests/docs-site.test.ts: 2,893 tests in 259 files. m363 adds 6 tests in tests/scout-targets.test.ts: 2,899 tests in 260 files. m363 daily ops adds 9 tests in tests/daily-ops.test.ts: 2,910 tests in 261 files; m364 adds 9 tests in tests/site.test.ts: 2,919 tests in 262 files; m366 adds 14 tests in tests/opportunity-radar.test.ts: 2,933 tests in 263 files; m368 adds 10 tests in tests/rate-budget.test.ts and 1 live telemetry test in tests/site.test.ts: 2,960 tests in 265 files. m369 adds 12 tests in tests/self-maintain.test.ts: 2,972 tests in 266 files. m370 adds 3 tests in tests/rate-budget.test.ts: 2,975 tests in 266 files. m371 adds 8 tests (tests/debt-money.test.ts 3, tests/price-hook.test.ts 4, tests/market.test.ts 1): 2,983 tests in 266 files. m372 adds 4 tests (tests/ledger.test.ts 1, tests/self-maintain.test.ts 2, tests/m339-strict-standard.test.ts 1): 2,987 tests in 266 files; m372 follow-up adds 18 tests in tests/dive-noise.test.ts, tests/price-ping.test.ts, tests/opportunity-queue.test.ts and tests/executor-double-tap.test.ts plus 1 noise-dive webhook test in tests/watch-near-alerts.test.ts: 3,051 tests in 273 files. m373 adds 27 tests in tests/continuous-runner.test.ts (11), tests/revert-taxonomy.test.ts (6), tests/runner-health.test.ts (4), tests/flash-lender-charts.test.ts (5) and tests/flash-lender-repayment-rules.test.ts (1), plus 1 flash-lender-charts safe-script test in tests/script-failure-gate.test.ts: 3,079 tests in 277 files. m376 adds 3 tests (2 in tests/backlog-lessons.test.ts, 1 in tests/execute.test.ts): 3,110 unit tests in 280 files. m376 follow-up adds 4 tests: 3,114 unit tests in 280 files. m377 sets the unit baseline for the connected integrations and payout report tests and the merged m376 updates; arb-spray adds 27 tests in tests/arb-spray.test.ts: 3,158 tests in 283 files; dashboard adds 26 tests in tests/terminal-dashboard.test.ts: 3,184 tests in 284 files; resumed spray adds 18 tests in tests/arb-spray-measure.test.ts (9) and tests/arb-spray-ready.test.ts (9) plus 1 attempt-log test in tests/arb-spray.test.ts: 3,203 tests in 286 files.",
       "declares": {
-        "unit_tests": 3184,
-        "unit_files": 284
+        "unit_tests": 3203,
+        "unit_files": 286
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -5034,7 +5034,7 @@
       "kind": "module",
       "role": "Small arbitrage spray policy: default $100 per attempt, burst up to 100 (hard maximum 100), fresh quote each attempt, same-opportunity repeat after success, stop on floor, policy caps, send gate, position refusal, stale/duplicate/changed-edge/failed quote, burst cap or two consecutive reverts; success resets the revert counter; position check measures p95 from data/host-latency-2026-12-23.json against src/rounds.ts windows plus the 40 ms sign budget; pure module, never signs or sends.",
       "harm": "A stale or duplicate quote, a bypassed floor or cap, a wrong position verdict, or a silent failed read could fire a losing burst or fire outside the block window.",
-      "tested": "tests/arb-spray.test.ts: 27 tests with red exit 1 and green exit 0 proofs for floor, daily/trade caps, send gate, fresh quote id, fresh quote age, changed edge, two reverts, position check, route minOut floor, burst cap, burst option bound and unknown latency/source.",
+      "tested": "tests/arb-spray.test.ts: 28 tests with red exit 1 and green exit 0 proofs for floor, daily/trade caps, send gate, fresh quote id, fresh quote age, changed edge, two reverts, position check, route minOut floor, burst cap, burst option bound and unknown latency/source, attempt log result/profit/gas and all 28 individually proven.",
       "gaps": "Live send is blocked: updated FlashLiquidator is not deployed and no operator key for 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f is in the environment; local fork mechanics proven only.",
       "pure": true
     },
@@ -5042,7 +5042,7 @@
       "path": "scripts/arb-spray.ts",
       "tier": 2,
       "kind": "script",
-      "role": "Spray CLI (npm run arb:spray): strict flags --chain, --size-usd, --burst, --slippage-bps, --rpc-url, --contract, --confirm and --dry-run; DRY_RUN=true by default; live send needs --confirm and DRY_RUN=false plus shared send gate, operator match, contract readiness, simulation, pinned fees and balance; fresh quote each attempt; resolves signer only after the gate allows; prints no key.",
+      "role": "Spray CLI (npm run arb:spray): strict flags --chain, --size-usd, --burst, --slippage-bps, --rpc-url, --contract, --confirm and --dry-run; DRY_RUN=true by default; live send needs --confirm and DRY_RUN=false plus shared send gate, operator match, contract readiness, simulation, pinned fees and balance; fresh quote each attempt; resolves signer only after the gate allows; prints no key; logs every attempt result, profit and gas to stdout and state/arb-spray/attempts.jsonl.",
       "harm": "A default live send, a bypassed send gate or a duplicated stale quote could spend gas or fire outside the position window.",
       "tested": "tests/arb-spray.test.ts covers the policy and docs pins; scripts/arb-spray-fork.ts runs the real CLI against a local anvil fork and proves two Aave flash loans complete while no live transaction is sent.",
       "gaps": "Exact live fire needs Chenzo's operator key, a deployed ready contract, operator gas and a yes on a shown transaction. No live transaction has been sent."
@@ -5058,7 +5058,7 @@
       "path": "tests/arb-spray.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Rule tests for src/arb-spray.ts: 27 tests covering defaults and burst bound, fresh quote id and age, floor and caps, send gate, position window p95 plus sign budget, changed edge, two-revert stop and success reset, route minOut floor, burst cap, failed quote and docs pins.",
+      "role": "Rule tests for src/arb-spray.ts: 28 tests covering defaults and burst bound, fresh quote id and age, floor and caps, send gate, position window p95 plus sign budget, changed edge, two-revert stop and success reset, route minOut floor, burst cap, failed quote, attempt log result/profit/gas and docs pins.",
       "pins": [
         "src/arb-spray.ts"
       ]
@@ -7084,6 +7084,69 @@
       "tier": 4,
       "kind": "doc",
       "role": "User guide for the universal terminal dashboard: screen, menu, file browser, shared folder, Tailscale SSH remote access, the two machine-labelled one-line installers, offline-safe shell startup, settings and what needs Chenzo."
+    },
+    {
+      "path": "src/arb-spray-measure.ts",
+      "tier": 2,
+      "kind": "module",
+      "role": "Small flash-loan spray measurement summary (spray:measure): validates raw arb:scan reports, groups by size/chain/pair/direction with n, California and UTC window, blocks, RPC hosts, latest cost breakdown, best/worst net, break-even gross gap and bps; FAILED routes and malformed reads refuse or stay FAILED, never zero; pure, never signs or sends.",
+      "harm": "A zeroed failed read, a missing slippage term or a mislabelled executable route could make a losing route look profitable or hide its cost.",
+      "tested": "tests/arb-spray-measure.test.ts: 9 tests with individual red exit 1 and green exit 0 proofs for grouping, labels, break-even sum, clears flag, FAILED rows, all-FAILED refusal, malformed refusal, formatting and CLI wiring.",
+      "gaps": "Read-only samples only; the live fire still needs a measured positive gap and Chenzo's yes.",
+      "pure": true
+    },
+    {
+      "path": "src/arb-spray-ready.ts",
+      "tier": 2,
+      "kind": "module",
+      "role": "Front-runner readiness for the small spray (spray:ready): reads the target contract fresh at one pinned block and checks code present, owner and operator nonzero and different, minProfitBps <= 10,000, gas cap set and at least block gas price, maxLoan(WETH) at least the oracle-sized $100 loan, not paused, Aave provider 1 enabled, both executable pools allowed, and router/factory/WETH/pool/oracle matching; missing code or a failed canonical view is FAILED stale address; pure evaluator plus injectable fresh reader, never signs or sends.",
+      "harm": "A stale or miswired contract could make the runner send to an old build or a contract that cannot execute the flash loan.",
+      "tested": "tests/arb-spray-ready.test.ts: 9 tests with individual red exit 1 and green exit 0 proofs for READY snapshot, stale code, reverting view, owner/operator, caps, pause/provider/pools, wiring, pinned block and oracle loan sizing, and CLI wiring.",
+      "gaps": "Needs the newly deployed ready mainnet address from Chenzo; the configured old address FAILED stale at block 26724534.",
+      "pure": true
+    },
+    {
+      "path": "scripts/arb-spray-measure.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only spray measurement CLI (npm run spray:measure): reads saved arb:scan --json samples with --sample-dir or runs the read-only scanner with --live, writes data/arb-spray-measurement-*.json and prints n, window, costs, best net and break-even; no signer, no send, no --confirm, no key.",
+      "harm": "A silent malformed read or an accidental send path could pollute the measurement or move money.",
+      "tested": "tests/arb-spray-measure.test.ts pins the summary module and CLI wiring (read-only, no signer/send/confirm, --out artifact).",
+      "gaps": "Live sampling depends on reachable public RPCs; no paid service."
+    },
+    {
+      "path": "scripts/arb-spray-ready.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only front-runner readiness CLI (npm run spray:ready): reads code, gas price, oracle price and canonical FlashLiquidator views fresh at one pinned block, accepts --chain and --contract, prints READY or every failed condition, labels missing code or failed views FAILED stale address and exits 1; no key, no signer, no send.",
+      "harm": "A stale address could be accepted as ready or a readiness check could accidentally load a signer.",
+      "tested": "tests/arb-spray-ready.test.ts pins the evaluator, fresh reader and CLI wiring (--contract, no signer/send/confirm). Live run on the configured old mainnet address exited 1 FAILED stale.",
+      "gaps": "Needs Chenzo's new mainnet contract address; live read depends on a public HTTPS RPC."
+    },
+    {
+      "path": "tests/arb-spray-measure.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Rule tests for src/arb-spray-measure.ts and scripts/arb-spray-measure.ts: 9 tests covering grouping, executable labels, break-even gap sum, clears flag, FAILED route preservation, all-FAILED refusal, malformed input refusal, formatting and read-only CLI wiring.",
+      "pins": [
+        "src/arb-spray-measure.ts"
+      ]
+    },
+    {
+      "path": "tests/arb-spray-ready.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Rule tests for src/arb-spray-ready.ts and scripts/arb-spray-ready.ts: 9 tests covering READY snapshot, missing/empty code, reverting view, owner/operator, caps, pause/provider/pools, wiring mismatches, pinned block and oracle loan sizing, and read-only CLI wiring.",
+      "pins": [
+        "src/arb-spray-ready.ts"
+      ]
+    },
+    {
+      "path": "data/arb-spray-measurement-2026-12-27.json",
+      "tier": 3,
+      "kind": "data",
+      "role": "Committed read-only spray measurement summary: 12 arb:scan samples at $100 and $1,000 across Ethereum, Base and Arbitrum One, window 2026-12-27 01:57-01:58 PM PST, 72 route rows, 0 FAILED; best nets, cost breakdowns, n, blocks, RPC hosts and break-even gaps.",
+      "gaps": "Point-in-time read from public RPCs; not a live quote and not a promise of future gaps."
     }
   ]
 }

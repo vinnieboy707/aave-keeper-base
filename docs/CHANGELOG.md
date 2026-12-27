@@ -8,6 +8,16 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-27 - spray measurement, front-runner readiness and 46 individual proofs (spec version 41)
+
+spec-version: 41
+spec-sha256: 351a5c981a061bfb01e1ecd32707ee16f9f3cc7c89dd1054f6b68f62bd246eef
+
+- **Fresh measured answer.** Twelve read-only `arb:scan --json` samples (3 quote-mode and 3 `--executable` per size on Ethereum, Base and Arbitrum One) at $100 and $1,000, window 2026-12-27 01:57:24.555Z–21:58:38.570Z (`01:57–01:58 PM PST`), 72 route rows, 0 FAILED rows, summary generated 02:05 PM PST. Best $100 net **-$0.44170276** (Base Slipstream->Uni500, n=3); best $100 executable **-$0.96766467** (Ethereum 3000->500, n=6); best $1,000 net **-$4.89182414** (Base Uni500->Slipstream, n=3); best $1,000 executable **-$10.00587473** (Ethereum 3000->500, n=6). Every gross gap was negative. To clear swap, flash, gas, L1 and 30 bps slippage the gross gap must exceed **$0.417679** (41.77 bps) at $100 quote-only or **$0.714483** (71.45 bps) executable, and **$4.140447** (41.40 bps) at $1,000 quote-only or **$7.012150** (70.12 bps) executable. The fire cannot stay lit now. Artifact: `data/arb-spray-measurement-2026-12-27.json`; tables and source in [ARBITRAGE.md](ARBITRAGE.md).
+- **What was added.** `src/arb-spray-measure.ts` and `scripts/arb-spray-measure.ts` (`npm run spray:measure`) summarise saved or live read-only scans with n, California and UTC window, blocks, RPC hosts, cost breakdown, best/worst net and break-even gap; FAILED routes and malformed reads refuse or stay FAILED, never zero. `src/arb-spray-ready.ts` and `scripts/arb-spray-ready.ts` (`npm run spray:ready`) read the target contract fresh at one pinned block and fail a missing code or reverting canonical view as `FAILED stale address`; the old configured mainnet address `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` read at block 26724534 on 2026-12-27 02:05 PM PST (7,678 bytes, `maxLoan` reverted) failed exit 1. `scripts/arb-spray.ts` now prints and appends every attempt's result, profit and gas to `state/arb-spray/attempts.jsonl`.
+- **Tests and proofs.** 28 runner tests, 9 measurement tests and 9 readiness tests (46 total) each have their own red-then-green proof: mutation, targeted test exit 1, byte-identical restore with sha256 checked, same test exit 0. `docs/TEST-RED-PROOFS.md` now records 477 guard proofs and `docs/KNOWN-ERRORS.md` 477 ledger rows. No key read, no signer, no transaction sent, no paid service.
+- **Still needs Chenzo.** A live send needs the new deployed mainnet contract address, `npm run spray:ready -- --chain ethereum --contract 0x<new>` to return READY, the operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` key in `PRIVATE_KEY`, gas on that operator, and Chenzo's yes on a shown transaction. None exists in this turn.
+
 ## 2026-12-27 - universal terminal dashboard (spec version 41)
 
 spec-version: 41
