@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { writeAttempt, type AttemptInput } from '../src/attempts.js';
 import {
   BootEnvError,
+  chainContractEnvProblem,
   envNamesReadInSource,
   loadEnvCanon,
   missingRequiredEnv,
@@ -109,6 +110,42 @@ test('env canon: boot validates before loadConfig and the canonical source is co
   const result = runScript('scripts/env-canon-check.ts', []);
   assert.equal(result.status, 0, `check:env-canon passes:\n${result.out}`);
   assert.match(result.out, /env-canon OK:/);
+});
+
+test('env canon: a CHAIN_ID and FLASH_LIQUIDATOR from different chains fails check:env-canon by name and value', () => {
+  const direct = chainContractEnvProblem({
+    CHAIN_ID: '8453',
+    FLASH_LIQUIDATOR: '0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa',
+  });
+  assert.match(direct ?? '', /FLASH_LIQUIDATOR 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa is the FlashLiquidator on ethereum \(chain 1\), but this process is configured for chain 8453/);
+  const fixture = join(dir, 'env-mismatch');
+  mkdirSync(join(fixture, 'data'), { recursive: true });
+  mkdirSync(join(fixture, 'docs'), { recursive: true });
+  symlinkSync(join(ROOT, 'src'), join(fixture, 'src'), 'dir');
+  symlinkSync(join(ROOT, 'scripts'), join(fixture, 'scripts'), 'dir');
+  symlinkSync(join(ROOT, '.env.example'), join(fixture, '.env.example'));
+  symlinkSync(join(ROOT, 'docs/KEYS.md'), join(fixture, 'docs/KEYS.md'));
+  symlinkSync(join(ROOT, 'data/env-canon.json'), join(fixture, 'data/env-canon.json'));
+  writeFileSync(join(fixture, '.env'), 'CHAIN_ID=8453\nFLASH_LIQUIDATOR=0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa\nDRY_RUN=true\n');
+  const childEnv = { ...process.env, CHAIN_ID: '', FLASH_LIQUIDATOR: '' };
+  const red = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/env-canon-check.ts', '--root', fixture], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    timeout: 120_000,
+    env: childEnv,
+  });
+  const redOut = `${red.stdout ?? ''}${red.stderr ?? ''}`;
+  assert.equal(red.status, 1, redOut);
+  assert.match(redOut, /FLASH_LIQUIDATOR 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa is the FlashLiquidator on ethereum \(chain 1\), but this process is configured for chain 8453/);
+  assert.match(redOut, /Set FLASH_LIQUIDATOR to 0xb157626af1AFC4438222895540Fad665D97C807d on base, or run with CHAIN_ID=1\./);
+  writeFileSync(join(fixture, '.env'), 'CHAIN_ID=1\nFLASH_LIQUIDATOR=0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa\nDRY_RUN=true\n');
+  const green = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/env-canon-check.ts', '--root', fixture], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    timeout: 120_000,
+    env: childEnv,
+  });
+  assert.equal(green.status, 0, `${green.stdout ?? ''}${green.stderr ?? ''}`);
 });
 
 test('env canon: an unknown env name read is reported', () => {

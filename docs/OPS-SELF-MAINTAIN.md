@@ -7,7 +7,7 @@ Read time: 2026-12-26 PT. This page is the operator guide for the self-maintain 
 Every scheduled job is listed in `schedules/2027-schedule.md` and in `src/self-maintain.ts` with its phone or repo home, cron line, output, and the Freebuff cloud wake that checks it from outside. The outside check starts a job when the phone heartbeat is missing, so a dead phone cannot stop a daily, weekly, monthly, quarterly or yearly report.
 
 - Each run writes its report and one heartbeat row in `state/heartbeats.jsonl` through `writeHeartbeat`.
-- A missing heartbeat past two cadences raises one plain line with the job name, the time since the last beat and the one step the system will try (`missingHeartbeats`).
+- A missing heartbeat past two cadences raises one plain line with the job name, the time since the last beat and the one step the system will try (`missingHeartbeats`). A job that has never run stays quiet until its first full window has passed since `state/jobs-started.json` recorded the roster's first observation; after that window it alerts like any other missing heartbeat. A job that ran and then went stale still alerts.
 - A job run is safe to repeat and resumes from its saved step: `beginJob` returns `fresh`, `resume` or `already_done` using `state/job-runs.json`; `advanceJob` saves the next step.
 - Jobs are safe to run twice because report writes are atomic and a same-day completed job returns `already_done` without repeating side effects.
 
@@ -32,7 +32,7 @@ Every automatic repair is reversible and local. No repair moves funds, changes a
 
 ## Continuous Maintenance and Fix-on-Find
 
-`runMaintenance` checks Node version against the baseline, dependencies against the lockfile, docs against code, presence of the guarding tests, ledger presence and lag, backup existence, and one restore test each calendar month. A missing backup or missing restore drill is fixed in the same run and recorded as fixed; a missing report is fixed by the repair rung. Anything code cannot fix (Node baseline drift, missing keys, ledger opening, host storage) is listed for Chenzo.
+`runMaintenance` checks Node version against the baseline major 24, dependencies against the lockfile, docs against code, presence of the guarding tests, ledger presence and lag, backup existence, and one restore test each calendar month. A missing backup or missing restore drill is fixed in the same run and recorded as fixed; a missing report is fixed by the repair rung. Anything code cannot fix (Node baseline drift, missing keys, ledger opening, host storage) is listed for Chenzo.
 
 `npm run check:self-maintain` validates job homes, npm scripts, required docs, status-page headings and margins offline. `npm run ops:self-maintain -- --run` runs maintenance, writes a heartbeat, the daily report and the status page. `npm run backup:run` writes a local backup copy and manifest. `npm run restore:drill` restores the latest backup into a scratch folder and records the passing result in `state/restore-drill.json`.
 
@@ -62,6 +62,6 @@ Freebuff cloud wake outside check: run `npm run ops:self-maintain -- --run` and 
 
 - Install the PHONE and LAPTOP lines on the real machines; the cloud workspace cannot reach Chenzo's phone or laptop.
 - Open the ledger with the live owner setup (`state/ledger.jsonl` is absent, so daily reconciliation reports FAILED).
-- Decide the Node baseline change from major 22 to the host's current Node 24; the check lists this for Chenzo rather than silently changing the baseline.
+- The Node baseline is major 24 (`NODE_BASELINE_MAJOR` in `src/self-maintain.ts`), matching the phone and CI. A host on another major fails the Node baseline test and lists the drift.
 - Configure the text delivery channel for short alerts (Telegram or ntfy has no documented numeric limit, so it is FAILED in the rate budget until Chenzo provides one).
 - A live Foundry fork is not installed here; the paused-contract drill uses a fork-state snapshot. Chenzo or the host must install Foundry for a live fork drill.

@@ -29,6 +29,38 @@ again writes the same shim, and `git pull` updates the command with the code. Th
 wrapper needs `node` and `node_modules/tsx` (run `pkg install -y git nodejs-lts`
 and `npm ci` once in the checkout).
 
+## Which chain the phone keeper runs and what `.env` must hold
+
+The phone keeper runs **Ethereum mainnet (chain 1)**. `keeper start` and
+`keeper live` bake `CHAIN_ID=1`, the mainnet RPC list and the mainnet contract
+`0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`. The Base deployment is separate
+(`deploy/termux/deploy-base.sh`); do not point the phone keeper at Base.
+
+The phone project `.env` must not hold a Base chain with the mainnet contract.
+Set the chain pair to one of these:
+
+```text
+CHAIN_ID=1
+FLASH_LIQUIDATOR=0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa
+```
+
+or keep only `CHAIN_ID=1` and remove `FLASH_LIQUIDATOR` (on chain 1 the keeper
+uses the mainnet contract from `src/chains.ts`). The RPC can stay unset to use
+the built-in Ethereum mainnet list, or set `RPC_URL=https://eth.drpc.org` (more
+hosts in `.env.example`). Do not set `BASE_RPC_URL` for the mainnet keeper.
+
+If `~/.config/aave-keeper/secrets.env` sets `FLASH_LIQUIDATOR`, it must also be
+`0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` and must not disagree with the
+project `.env`. A phone `.env` holding `CHAIN_ID=8453` with the mainnet contract
+is refused by `npm run check:env-canon`, `npm run ledger:open` and the keeper at
+startup, and the error names the exact `FLASH_LIQUIDATOR` value to set on Base or
+`CHAIN_ID=1` to switch to mainnet. Node baseline is major 24.
+
+`npm run ledger:open` reads the chain from config and resolves the FlashLiquidator
+for that chain from the table in `src/chains.ts`, so the same command opens the
+books on Ethereum mainnet (chain 1) or Base (chain 8453) when the `.env` pair
+matches that chain.
+
 | Command | What it does |
 | --- | --- |
 | `keeper help` | The full phone guide: every keeper command and daily check (`npm run ready`, `gate:100`, `replay`, `report`, `status:mainnet`, `verify`) with one-line plain words, hints for each situation, and the safety and color rules. |
@@ -210,11 +242,17 @@ angle brackets; the shell reads `<` as a redirect and prints
 `syntax error near unexpected token 'newline'`.
 
 ```text
-FLASH_LIQUIDATOR=0xb157626af1AFC4438222895540Fad665D97C807d
+CHAIN_ID=1
+FLASH_LIQUIDATOR=0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa
 PROFIT_FLOOR_BPS=1
-BASE_RPC_URL=https://your-drpc-endpoint
+RPC_URL=https://your-mainnet-rpc-endpoint
 ALERT_WEBHOOK_URL=https://your-webhook-url
 ```
+
+These are the phone keeper's Ethereum mainnet values. Leave `RPC_URL` unset to
+use the built-in mainnet list. Do not use `BASE_RPC_URL` or the Base contract
+`0xb157626af1AFC4438222895540Fad665D97C807d` with `CHAIN_ID=8453` for the phone
+keeper; that pair is refused by `npm run check:env-canon`.
 
 Telegram instead of a webhook: use `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`.
 Save with `Ctrl+O`, Enter, then `Ctrl+X`.
@@ -330,7 +368,9 @@ npm run once
 ## Deploy the Base FlashLiquidator from the phone
 
 The operator key already in `~/.config/aave-keeper/secrets.env` signs the Base
-(chain 8453) deploy; no key is copied anywhere. The line pulls the branch and
+(chain 8453) deploy; no key is copied anywhere. The matching Base chain pair is
+`CHAIN_ID=8453` and `FLASH_LIQUIDATOR=0xb157626af1AFC4438222895540Fad665D97C807d`
+(kept separate from the phone keeper's Ethereum mainnet pair above). The line pulls the branch and
 runs `deploy/termux/deploy-base.sh`, which refreshes
 `state/deploy-gate-stage.json` from the newest real `public.completed_stages`
 row, runs the deploy gate and sends only with `--confirm` and a cost at or below

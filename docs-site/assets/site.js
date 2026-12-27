@@ -1,5 +1,6 @@
 /* One small search + sidebar script for every docs page. No dependency. */
 (function () {
+  // eslint-disable-next-line strict -- classic browser asset served without type=module
   'use strict';
   var modal = document.querySelector('[data-search-modal]');
   var input = document.querySelector('[data-search-input]');

@@ -5,11 +5,11 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 261 |
-| Exported functions | 997 |
-| Calls mapped | 4722 |
-| Tested by a call | 997 |
-| Untested | 0 |
+| Modules | 275 |
+| Exported functions | 1087 |
+| Calls mapped | 5357 |
+| Tested by a call | 1064 |
+| Untested | 23 |
 
 ## What the map records
 
@@ -251,21 +251,21 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `oneInchQuote` | 63 | `input: {
+| `oneInchQuote` | 64 | `input: {
   chainId: number;
   src: string;
   dst: string;
   amount: bigint | string;
   apiKey: string;
   fetchImpl?: FetchLike;
-}` | Promise<OneInchQuote> · keys: `dstAmount`, `dstToken`, `raw`, `srcAmount`, `srcToken` | none | `String`, `authHeaders`, `readJson`, `requireKey`, `toString` | yes |
-| `oneInchSpotPrice` | 90 | `input: {
+}` | Promise<OneInchQuote> · keys: `dstAmount`, `dstToken`, `raw`, `srcAmount`, `srcToken` | none | `String`, `authHeaders`, `budgetedFetch`, `readJson`, `requireKey`, `toString` | yes |
+| `oneInchSpotPrice` | 91 | `input: {
   chainId: number;
   tokens: readonly string[];
   apiKey: string;
   fetchImpl?: FetchLike;
-}` | Promise<Record<string, string>> (partial) | none | `String`, `authHeaders`, `isArray`, `readJson`, `requireKey`, `stringify` | yes |
-| `oneInchSwap` | 125 | `input: {
+}` | Promise<Record<string, string>> (partial) | none | `String`, `authHeaders`, `budgetedFetch`, `isArray`, `readJson`, `requireKey`, `stringify` | yes |
+| `oneInchSwap` | 126 | `input: {
   chainId: number;
   src: string;
   dst: string;
@@ -274,15 +274,15 @@
   slippagePercent?: number;
   apiKey: string;
   fetchImpl?: FetchLike;
-}` | Promise<OneInchSwap> · keys: `data`, `raw`, `to`, `value` | none | `String`, `authHeaders`, `isFinite`, `readJson`, `requireKey`, `set`, `test`, `toString` | yes |
-| `etherscanV2` | 169 | `input: EtherscanV2Input` | Promise<T> (partial) | none | `String`, `entries`, `readJson`, `requireKey`, `set`, `slice`, `toString` | yes |
-| `etherscanSource` | 186 | `input: {
+}` | Promise<OneInchSwap> · keys: `data`, `raw`, `to`, `value` | none | `String`, `authHeaders`, `budgetedFetch`, `isFinite`, `readJson`, `requireKey`, `set`, `test`, `toString` | yes |
+| `etherscanV2` | 170 | `input: EtherscanV2Input` | Promise<T> (partial) | none | `String`, `budgetedFetch`, `entries`, `readJson`, `requireKey`, `set`, `slice`, `toString` | yes |
+| `etherscanSource` | 187 | `input: {
   chainId: number;
   address: string;
   apiKey: string;
   fetchImpl?: FetchLike;
 }` | Promise<{ sourceCode: string; contractName: string; compilerVersion: string; abi: string }[]> (partial) | none | `etherscanV2`, `isArray`, `map` | yes |
-| `etherscanTxList` | 211 | `input: {
+| `etherscanTxList` | 212 | `input: {
   chainId: number;
   address: string;
   startBlock?: number;
@@ -290,7 +290,7 @@
   apiKey: string;
   fetchImpl?: FetchLike;
 }` | Promise<unknown[]> (partial) | none | `String`, `etherscanV2`, `isArray` | yes |
-| `etherscanLogs` | 237 | `input: {
+| `etherscanLogs` | 238 | `input: {
   chainId: number;
   address: string;
   fromBlock: number;
@@ -299,21 +299,21 @@
   apiKey: string;
   fetchImpl?: FetchLike;
 }` | Promise<unknown[]> (partial) | none | `String`, `etherscanV2`, `isArray` | yes |
-| `jupiterQuote` | 272 | `input: {
+| `jupiterQuote` | 273 | `input: {
   inputMint: string;
   outputMint: string;
   amount: bigint | string;
   slippageBps: number;
   apiKey?: string;
   fetchImpl?: FetchLike;
-}` | Promise<JupiterQuote> · keys: `inAmount`, `inputMint`, `outAmount`, `outputMint`, `raw` | none | `BigInt`, `String`, `isInteger`, `readJson`, `test`, `toString`, `trim` | yes |
-| `readChainlinkFeed` | 343 | `input: {
+}` | Promise<JupiterQuote> · keys: `inAmount`, `inputMint`, `outAmount`, `outputMint`, `raw` | none | `BigInt`, `String`, `budgetedFetch`, `isInteger`, `readJson`, `test`, `toString`, `trim` | yes |
+| `readChainlinkFeed` | 344 | `input: {
   client: Pick<PublicClient, 'readContract'>;
   feed: Address;
   maxAgeSeconds: number;
   nowSeconds?: number;
 }` | Promise<ChainlinkRead> · keys: `answer`, `decimals`, `feed`, `maxAgeSeconds`, `now`, `roundId`, `stale`, `updatedAt` | none | `Number`, `all`, `floor`, `isFinite`, `now`, `readContract` | yes |
-| `chainlinkGapBps` | 373 | `link: ChainlinkRead`, `aavePrice8: bigint` | { gapBps: number; linkUsd8: bigint } · keys: `gapBps`, `linkUsd8` | none | `BigInt`, `Number` | yes |
+| `chainlinkGapBps` | 374 | `link: ChainlinkRead`, `aavePrice8: bigint` | { gapBps: number; linkUsd8: bigint } · keys: `gapBps`, `linkUsd8` | none | `BigInt`, `Number` | yes |
 
 ## `src/api-routes.ts`
 
@@ -366,21 +366,31 @@
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | `arbPairForChain` | 195 | `chainId: number` | ArbPair \| undefined (partial) | none | `find` | yes |
-| `createEvmQuoteFn` | 273 | `env: EvmQuoteEnv` | ArbQuoteFn (partial) | none | `Number`, `String`, `dualTime`, `isArray`, `isFinite`, `max`, `now`, `quoteErrorReason`, `readContract`, `readPoolLiquidity`, `setTimeout`, `sleep`, `toString`, `zeroLiquidityRefusal` | yes |
-| `arbTokenToUsd` | 371 | `amount: bigint`, `decimals: number`, `priceUsd: number` | number (partial) | none | `Number`, `String`, `isFinite`, `round8`, `toString` | yes |
-| `computeArbNet` | 409 | `input: ArbNetInput` | ArbNetResult · keys: `flashFeeUsd`, `gapUsd`, `gasUsd`, `l1FeeUsd`, `netUsd`, `slippageUsd`, `swapFeeUsd` | none | `String`, `isFinite`, `round8` | yes |
-| `arbFloorVerdict` | 438 | `input: {
+| `arbExecutablePairForChain` | 351 | `chainId: number` | ArbExecutablePair \| undefined (partial) | none | `find` | yes |
+| `buildArbExecuteRoute` | 409 | `input: {
+  pair: ArbPair;
+  fromVenueId: string;
+  amount: bigint;
+  minOut: bigint;
+  minProfitUsd?: bigint;
+  deadline: bigint;
+}` | { ok: true; route: FlashLiquidatorRoute } \| { ok: false; reason: string } · keys: `ok`, `reason`, `route` | none | `executablePairRefusal`, `find`, `leg` | yes |
+| `encodeArbExecuteRoute` | 468 | `route: FlashLiquidatorRoute` | `0x${string}` (partial) | none | `encodeFunctionData` | yes |
+| `createEvmQuoteFn` | 546 | `env: EvmQuoteEnv` | ArbQuoteFn (partial) | none | `Number`, `String`, `dualTime`, `isArray`, `isFinite`, `max`, `now`, `quoteErrorReason`, `readContract`, `readPoolLiquidity`, `setTimeout`, `sleep`, `toString`, `zeroLiquidityRefusal` | yes |
+| `arbTokenToUsd` | 644 | `amount: bigint`, `decimals: number`, `priceUsd: number` | number (partial) | none | `Number`, `String`, `isFinite`, `round8`, `toString` | yes |
+| `computeArbNet` | 682 | `input: ArbNetInput` | ArbNetResult · keys: `flashFeeUsd`, `gapUsd`, `gasUsd`, `l1FeeUsd`, `netUsd`, `slippageUsd`, `swapFeeUsd` | none | `String`, `isFinite`, `round8` | yes |
+| `arbFloorVerdict` | 711 | `input: {
   netUsd: number;
   gasUsd: number;
   minProfitOverGasUsd?: number;
 }` | ProfitFloorVerdict (partial) | none | `profitFloorVerdict` | yes |
-| `arbCapVerdict` | 451 | `policy: Policy`, `spend: SpendProposal`, `state: PolicyState`, `override: inferred` (optional) | CapVerdict (partial) | none | `checkCaps` | yes |
-| `recordArbRevert` | 464 | `consecutiveReverts: number`, `outcome: 'success' | 'revert'` | ArbRevertResult · keys: `consecutiveReverts`, `reason`, `stop` | none | `String`, `isInteger` | yes |
-| `arbSendGate` | 485 | `input: { argv: readonly string[]; env: NodeJS.ProcessEnv }` | ArbSendGate · keys: `allowed`, `dryRun`, `reason` | none | `includes`, `ownerCallDryRun`, `toLowerCase`, `trim` | yes |
-| `evaluateArbDirection` | 547 | `input: ArbDirectionInput` | Promise<ArbDirectionResult> · keys: `chainId`, `direction`, `floor`, `floorUsd`, `gasUnits`, `leg`, `leg1`, `leg2`, `net`, `pair`, `quotes`, `readAtLosAngeles`, `readAtUtc`, `reason`, `status` | none | `BigInt`, `Number`, `arbFloorVerdict`, `arbTokenToUsd`, `computeArbNet`, `isFinite`, `quote`, `round8`, `safePositive`, `toString` | yes |
-| `arbOpportunitySource` | 693 | `input: ArbPairScanInput` | Promise<ArbPairScanResult> (partial) · keys: `chainId`, `pair`, `readAtLosAngeles`, `readAtUtc`, `readOnly`, `routes`, `source`, `status` | none | `dualTime`, `evaluateArbDirection`, `filter`, `now` | yes |
-| `arbReadOnlyGuard` | 736 | none | string (partial) | none | none | yes |
-| `runArbReplay` | 772 | `deps: ArbReplayDeps` | Promise<ArbReplayResult> (partial) · keys: `atLosAngeles`, `atUtc`, `attempts`, `detail`, `passes`, `reverts`, `stop` | none | `arbCapVerdict`, `arbFloorVerdict`, `dualTime`, `finish`, `freshQuote`, `recordArbRevert`, `send`, `state` | yes |
+| `arbCapVerdict` | 724 | `policy: Policy`, `spend: SpendProposal`, `state: PolicyState`, `override: inferred` (optional) | CapVerdict (partial) | none | `checkCaps` | yes |
+| `recordArbRevert` | 737 | `consecutiveReverts: number`, `outcome: 'success' | 'revert'` | ArbRevertResult · keys: `consecutiveReverts`, `reason`, `stop` | none | `String`, `isInteger` | yes |
+| `arbSendGate` | 758 | `input: { argv: readonly string[]; env: NodeJS.ProcessEnv }` | ArbSendGate · keys: `allowed`, `dryRun`, `reason` | none | `includes`, `ownerCallDryRun`, `toLowerCase`, `trim` | yes |
+| `evaluateArbDirection` | 820 | `input: ArbDirectionInput` | Promise<ArbDirectionResult> · keys: `chainId`, `direction`, `floor`, `floorUsd`, `gasUnits`, `leg`, `leg1`, `leg2`, `net`, `pair`, `quotes`, `readAtLosAngeles`, `readAtUtc`, `reason`, `status` | none | `BigInt`, `Number`, `arbFloorVerdict`, `arbTokenToUsd`, `computeArbNet`, `isFinite`, `quote`, `round8`, `safePositive`, `toString` | yes |
+| `arbOpportunitySource` | 966 | `input: ArbPairScanInput` | Promise<ArbPairScanResult> (partial) · keys: `chainId`, `pair`, `readAtLosAngeles`, `readAtUtc`, `readOnly`, `routes`, `source`, `status` | none | `dualTime`, `evaluateArbDirection`, `filter`, `now` | yes |
+| `arbReadOnlyGuard` | 1009 | none | string (partial) | none | none | yes |
+| `runArbReplay` | 1045 | `deps: ArbReplayDeps` | Promise<ArbReplayResult> (partial) · keys: `atLosAngeles`, `atUtc`, `attempts`, `detail`, `passes`, `reverts`, `stop` | none | `arbCapVerdict`, `arbFloorVerdict`, `dualTime`, `finish`, `freshQuote`, `recordArbRevert`, `send`, `state` | yes |
 
 ## `src/attempts.ts`
 
@@ -435,8 +445,8 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `defaultBorrowChunkBlocks` | 59 | `chainId: number` | bigint (partial) | none | none | yes |
-| `borrowLogHostUrls` | 98 | `cfg: Pick<Config, 'chainId' | 'rpcUrls'>` | string[] (partial) | none | `add`, `has`, `hostLabel`, `push`, `trim` | yes |
+| `defaultBorrowChunkBlocks` | 79 | `chainId: number` | bigint (partial) | none | `BigInt`, `confirmedBorrowLog` | yes |
+| `borrowLogHostUrls` | 120 | `cfg: Pick<Config, 'chainId' | 'rpcUrls'>` | string[] (partial) | none | `add`, `fallbackHostsFor`, `has`, `hostLabel`, `push`, `trim` | yes |
 
 ## `src/brain-heartbeat.ts`
 
@@ -550,33 +560,33 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `socketSendBeforeOpen` | 34 | `err: unknown` | boolean (partial) | none | `test` | yes |
-| `prewarmRpcSocket` | 98 | `url: string | undefined`, `options: { timeoutMs?: number; open?: (target: string) => Promise<unknown> }` (optional) | Promise<WarmRpcResult> · keys: `error`, `ready` | none | `String`, `clearTimeout`, `getWebSocketRpcClient`, `open`, `race`, `reject`, `setTimeout`, `split`, `unref` | yes |
-| `rpcHostLabel` | 128 | `url: string` | string (partial) | none | `canParse` | yes |
-| `hostBudgetFor` | 298 | `url: string`, `overrides: Readonly<Record<string, Partial<HostBudget>>>` (optional) | HostBudget (partial) | none | `rpcHostLabel` | yes |
-| `looksRateLimited` | 1020 | `message: string` | boolean (partial) | none | `test` | yes |
-| `createClient` | 1029 | `cfg: Config`, `runtime: RpcRuntimeOptions` (optional) | inferred (partial) | none | `chainOf`, `createPublicClient`, `transport` | yes |
-| `createWriteTransport` | 1047 | `cfg: Config`, `timeout: inferred` (optional), `chain: Chain` (optional), `runtime: RpcRuntimeOptions` (optional) | Transport (partial) | none | `chainOf`, `mainnetWriteTransport`, `transport` | yes |
-| `createWallet` | 1057 | `cfg: Config`, `runtime: RpcRuntimeOptions` (optional) | inferred (partial) | none | `chainOf`, `createWalletClient`, `createWriteTransport`, `privateKeyToAccount` | yes |
-| `closeRpcSockets` | 1081 | `url: string | undefined`, `cache: { values(): Iterable<CachedSocketClient> }` (optional) | number (partial) | none | `close`, `values` | yes |
+| `socketSendBeforeOpen` | 41 | `err: unknown` | boolean (partial) | none | `test` | yes |
+| `prewarmRpcSocket` | 105 | `url: string | undefined`, `options: { timeoutMs?: number; open?: (target: string) => Promise<unknown> }` (optional) | Promise<WarmRpcResult> · keys: `error`, `ready` | none | `String`, `clearTimeout`, `getWebSocketRpcClient`, `open`, `race`, `reject`, `setTimeout`, `split`, `unref` | yes |
+| `rpcHostLabel` | 135 | `url: string` | string (partial) | none | `canParse` | yes |
+| `hostBudgetFor` | 305 | `url: string`, `overrides: Readonly<Record<string, Partial<HostBudget>>>` (optional) | HostBudget (partial) | none | `rpcHostLabel` | yes |
+| `looksRateLimited` | 1093 | `message: string` | boolean (partial) | none | `test` | yes |
+| `createClient` | 1102 | `cfg: Config`, `runtime: RpcRuntimeOptions` (optional) | inferred (partial) | none | `chainOf`, `createPublicClient`, `transport` | yes |
+| `createWriteTransport` | 1120 | `cfg: Config`, `timeout: inferred` (optional), `chain: Chain` (optional), `runtime: RpcRuntimeOptions` (optional) | Transport (partial) | none | `chainOf`, `mainnetWriteTransport`, `transport` | yes |
+| `createWallet` | 1130 | `cfg: Config`, `runtime: RpcRuntimeOptions` (optional) | inferred (partial) | none | `chainOf`, `createWalletClient`, `createWriteTransport`, `privateKeyToAccount` | yes |
+| `closeRpcSockets` | 1154 | `url: string | undefined`, `cache: { values(): Iterable<CachedSocketClient> }` (optional) | number (partial) | none | `close`, `values` | yes |
 
 ## `src/chains.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `solanaChainEntry` | 289 | none | NonEvmChainEntry (partial) | none | none | yes |
-| `chainEntries` | 305 | none | readonly ChainEntry[] (partial) | none | `assertChecksummedEntry` | yes |
-| `chainEntry` | 310 | `chainId: number` | ChainEntry (partial) | none | `assertChecksummedEntry`, `find`, `join`, `map` | yes |
-| `checksumRefusal` | 327 | `entry: ChainEntry` | string \| undefined (partial) | none | `getAddress`, `isAddress` | yes |
-| `assertChecksummedEntry` | 341 | `entry: ChainEntry` | void (partial) | none | `checksumRefusal` | yes |
-| `zeroEntryFields` | 346 | `entry: ChainEntry` | string[] (partial) | none | `filter`, `toLowerCase` | yes |
-| `deployEntryRefusal` | 355 | `entry: ChainEntry` | string \| undefined (partial) | none | `toLowerCase` | yes |
-| `chainIdRefusal` | 365 | `rpcChainId: number`, `requestedChainId: number` | string \| undefined (partial) | none | none | yes |
-| `deployerRefusal` | 378 | `signer: Address`, `deployerAddress: Address | undefined` | string \| undefined (partial) | none | `toLowerCase` | yes |
-| `contractSignerRefusal` | 397 | `signer: Address`, `code: Hex | undefined` | string \| undefined (partial) | none | none | yes |
-| `zeroAddressRefusal` | 403 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry` | string \| undefined (partial) | none | `filter`, `toLowerCase` | yes |
-| `constructorRefusal` | 416 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry`, `ownerAddress: Address | undefined`, `operatorAddress: Address | undefined`, `expectedBps: bigint` | string \| undefined (partial) | none | `String`, `toLowerCase` | yes |
-| `gasFloorRefusal` | 462 | `input: {
+| `solanaChainEntry` | 294 | none | NonEvmChainEntry (partial) | none | none | yes |
+| `chainEntries` | 310 | none | readonly ChainEntry[] (partial) | none | `assertChecksummedEntry` | yes |
+| `chainEntry` | 315 | `chainId: number` | ChainEntry (partial) | none | `assertChecksummedEntry`, `find`, `join`, `map` | yes |
+| `checksumRefusal` | 332 | `entry: ChainEntry` | string \| undefined (partial) | none | `getAddress`, `isAddress` | yes |
+| `assertChecksummedEntry` | 346 | `entry: ChainEntry` | void (partial) | none | `checksumRefusal` | yes |
+| `zeroEntryFields` | 351 | `entry: ChainEntry` | string[] (partial) | none | `filter`, `toLowerCase` | yes |
+| `deployEntryRefusal` | 360 | `entry: ChainEntry` | string \| undefined (partial) | none | `toLowerCase` | yes |
+| `chainIdRefusal` | 370 | `rpcChainId: number`, `requestedChainId: number` | string \| undefined (partial) | none | none | yes |
+| `deployerRefusal` | 383 | `signer: Address`, `deployerAddress: Address | undefined` | string \| undefined (partial) | none | `toLowerCase` | yes |
+| `contractSignerRefusal` | 402 | `signer: Address`, `code: Hex | undefined` | string \| undefined (partial) | none | none | yes |
+| `zeroAddressRefusal` | 408 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry` | string \| undefined (partial) | none | `filter`, `toLowerCase` | yes |
+| `constructorRefusal` | 421 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry`, `ownerAddress: Address | undefined`, `operatorAddress: Address | undefined`, `expectedBps: bigint` | string \| undefined (partial) | none | `String`, `toLowerCase` | yes |
+| `gasFloorRefusal` | 467 | `input: {
   signer: Address;
   signerBalanceWei: bigint;
   owner: Address;
@@ -585,16 +595,16 @@
   floorWei: bigint;
   chainName: string;
 }` | string \| undefined (partial) | none | `formatEth` | yes |
-| `contractChainRefusal` | 489 | `address: Address`, `chainId: number` | string \| undefined (partial) | none | `find`, `toLowerCase` | yes |
-| `operatorRefusal` | 514 | `input: {
+| `contractChainRefusal` | 494 | `address: Address`, `chainId: number` | string \| undefined (partial) | none | `find`, `toLowerCase` | yes |
+| `operatorRefusal` | 519 | `input: {
   signer: Address;
   /** `operator()` read from the contract, never the configured value. */
   contractOperator: Address;
   contract: Address;
   chainName: string;
 }` | string \| undefined (partial) | none | `toLowerCase` | yes |
-| `deployRefusals` | 556 | `input: DeployGuardInput` | string[] (partial) | none | `chainIdRefusal`, `constructorRefusal`, `contractSignerRefusal`, `deployEntryRefusal`, `deployerRefusal`, `gasFloorRefusal`, `push`, `zeroAddressRefusal` | yes |
-| `verifyChainEntry` | 601 | `client: PublicClient`, `entry: ChainEntry` | Promise<ChainCheck[]> (partial) | none | `Number`, `all`, `forEach`, `getChainId`, `getCode`, `map`, `readContract`, `same`, `some`, `toLowerCase` | yes |
+| `deployRefusals` | 561 | `input: DeployGuardInput` | string[] (partial) | none | `chainIdRefusal`, `constructorRefusal`, `contractSignerRefusal`, `deployEntryRefusal`, `deployerRefusal`, `gasFloorRefusal`, `push`, `zeroAddressRefusal` | yes |
+| `verifyChainEntry` | 606 | `client: PublicClient`, `entry: ChainEntry` | Promise<ChainCheck[]> (partial) | none | `Number`, `all`, `forEach`, `getChainId`, `getCode`, `map`, `readContract`, `same`, `some`, `toLowerCase` | yes |
 
 ## `src/clock.ts`
 
@@ -660,12 +670,42 @@
 | `buildCrossingWatch` | 490 | `accounts: readonly WatchAccountInput[]` | CrossingWatchResult · keys: `address`, `alert`, `biggestFall`, `counts`, `debtUsd`, `disagreement`, `expectedBonusUsd`, `fallWindows`, `healthNow`, `historyEndMs`, `historySamples`, `historyStartMs`, `nearLine`, `nominalBonusUsd`, `rank`, `ratePct`, `rateReason`, `rateStatus`, `readA`, `readB`, `rows`, `shortList`, `status`, `totalFallWindows`, `totalWindowsCounted`, `validHistorySamples`, `windowsCounted` | none | `crossingRate`, `expectedBonusUsd`, `filter`, `map`, `nearLineAlert`, `nominalBonusUsd`, `reduce`, `sort`, `verifyHealthReads` | yes |
 | `renderCrossingRateMarkdown` | 594 | `report: CrossingWatchReport` | string (partial) | none | `filter`, `fmtFall`, `fmtHealth`, `fmtRate`, `fmtUsd`, `join`, `map`, `push`, `readText`, `toFixed` | yes |
 
+## `src/daily-ops.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `pacificDate` | 27 | `input: Date | number | string` (optional) | string (partial) | none | `String`, `format`, `getTime`, `isFinite` | no |
+| `parseDateStamp` | 34 | `value: string` | { year: number; month: number; day: number } · keys: `day`, `month`, `year` | none | `Number`, `UTC`, `exec`, `getTime`, `getUTCDate`, `getUTCFullYear`, `getUTCMonth`, `isFinite`, `stringify`, `trim` | yes |
+| `addDays` | 60 | `stamp: string`, `days: number` | string (partial) | none | `UTC`, `parseDateStamp`, `stampFromUtcDate` | yes |
+| `dayOfWeek` | 67 | `stamp: string` | number (partial) | none | `UTC`, `getUTCDay`, `parseDateStamp` | yes |
+| `weekForDate` | 94 | `stamp: string` | WeekInfo · keys: `dates`, `label`, `monday`, `sunday`, `week`, `year` | none | `String`, `addDays`, `dayOfWeek`, `firstSundayOnOrAfterJan1`, `floor`, `from`, `padStart`, `parse`, `parseDateStamp`, `round` | yes |
+| `completedWeekForRunDate` | 111 | `runDate: string` | WeekInfo (partial) | none | `addDays`, `dayOfWeek`, `parseDateStamp`, `weekForDate` | yes |
+| `dailyReportRelativePath` | 117 | `kind: DailyReportKind`, `date: string` | string (partial) | none | `parseDateStamp` | yes |
+| `weeklyReportPaths` | 122 | `root: string`, `week: WeekInfo` | {   zip: string;   markdown: string;   markdownRel: string;   zipRel: string; } · keys: `markdown`, `markdownRel`, `zip`, `zipRel` | none | `join` | no |
+| `assertReportExists` | 134 | `path: string` | number (partial) | none | `existsSync`, `isFile`, `statSync` | yes |
+| `writeReportAtomic` | 142 | `root: string`, `relPath: string`, `content: string` | { path: string; bytes: number } · keys: `bytes`, `path` | none | `assertReportExists`, `dirname`, `join`, `mkdirSync`, `renameSync`, `trim`, `writeFileSync` | yes |
+| `collectWeeklyInputs` | 159 | `root: string`, `week: WeekInfo` | WeeklyInputs · keys: `missing`, `present` | none | `dailyReportRelativePath`, `existsSync`, `join`, `push`, `readFileSync` | yes |
+| `recordsCsvForWeek` | 186 | `root: string`, `week: WeekInfo` | { csv: string; rows: number; source: string } · keys: `csv`, `rows`, `source` | none | `existsSync`, `forEach`, `isArray`, `join`, `pacificDate`, `parse`, `push`, `readFileSync`, `renderCsv`, `split`, `trim` | yes |
+| `crc32` | 257 | `data: Buffer` | number (partial) | none | none | yes |
+| `buildZip` | 272 | `entries: readonly ZipEntry[]` | Buffer (partial) | none | `UTC`, `alloc`, `concat`, `crc32`, `dosDateTime`, `from`, `includes`, `push`, `reduce`, `startsWith`, `stringify`, `trim`, `writeUInt16LE`, `writeUInt32LE` | yes |
+| `renderWeeklyMarkdown` | 340 | `input: {
+  week: WeekInfo;
+  generatedAt: Date;
+  files: readonly WeeklyFileRow[];
+  missing: readonly { relPath: string; date: string; kind: string }[];
+  recordsRows: number;
+  recordsSource: string;
+  zipBytes?: number;
+}` | string (partial) | none | `join`, `losAngelesTime`, `push`, `reduce`, `toISOString` | no |
+| `createWeeklyArchive` | 378 | `root: string`, `week: WeekInfo`, `generatedAt: Date` (optional) | {   ok: true;   zipPath: string;   markdownPath: string;   files: WeeklyFileRow[];   zipBytes: number; } \| {   ok: false;   markdownPath: string;   missing: WeeklyInputs['missing'];   reason: string; } · keys: `files`, `markdownPath`, `missing`, `ok`, `reason`, `zipBytes`, `zipPath` | none | `assertReportExists`, `buildZip`, `byteLength`, `collectWeeklyInputs`, `dirname`, `existsSync`, `from`, `join`, `map`, `mkdirSync`, `recordsCsvForWeek`, `renameSync`, `renderWeeklyMarkdown`, `replace`, `rmSync`, `sort`, `weeklyReportPaths`, `writeFileSync`, `writeReportAtomic` | yes |
+| `auditRecordCount` | 453 | `text: string` | { records: number; skipped: number; duplicates: number } · keys: `duplicates`, `records`, `skipped` | none | `parseExecutions`, `split` | no |
+
 ## `src/dashboard.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `loginPage` | 620 | `message: string` | string (partial) | none | `HEAD`, `escapeHtml` | yes |
-| `dashboardPage` | 642 | none | string (partial) | none | `HEAD` | yes |
+| `loginPage` | 791 | `message: string` | string (partial) | none | `HEAD`, `escapeHtml` | yes |
+| `dashboardPage` | 814 | none | string (partial) | none | `HEAD` | yes |
 
 ## `src/db.ts`
 
@@ -752,11 +792,12 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `envNamesReadInSource` | 45 | `source: string` | string[] (partial) | none | `add`, `has`, `matchAll`, `sort` | yes |
-| `unknownEnvReads` | 58 | `files: readonly { file: string; text: string }[]`, `canon: EnvCanon` | { file: string; name: string }[] (partial) | none | `envNamesReadInSource`, `has`, `map`, `push` | yes |
-| `loadEnvCanon` | 73 | `cwd: string` (optional) | EnvCanon · keys: `entries`, `version` | none | `add`, `cwd`, `existsSync`, `has`, `isArray`, `join`, `parse`, `push`, `readFileSync`, `stringify`, `test` | yes |
-| `missingRequiredEnv` | 118 | `env: Record<string, string | undefined>`, `canon: EnvCanon` | string[] (partial) | none | `filter`, `isPlaceholderValue`, `map`, `trim` | yes |
-| `validateBootEnv` | 135 | `env: Record<string, string | undefined>`, `canon: EnvCanon` | void (partial) | none | `missingRequiredEnv` | yes |
+| `chainContractEnvProblem` | 53 | `env: Record<string, string | undefined>` | string \| undefined (partial) | none | `Number`, `String`, `chainEntries`, `contractChainRefusal`, `isAddress`, `isInteger`, `isPlaceholderValue`, `join`, `map`, `some`, `trim` | yes |
+| `envNamesReadInSource` | 72 | `source: string` | string[] (partial) | none | `add`, `has`, `matchAll`, `sort` | yes |
+| `unknownEnvReads` | 85 | `files: readonly { file: string; text: string }[]`, `canon: EnvCanon` | { file: string; name: string }[] (partial) | none | `envNamesReadInSource`, `has`, `map`, `push` | yes |
+| `loadEnvCanon` | 100 | `cwd: string` (optional) | EnvCanon · keys: `entries`, `version` | none | `add`, `cwd`, `existsSync`, `has`, `isArray`, `join`, `parse`, `push`, `readFileSync`, `stringify`, `test` | yes |
+| `missingRequiredEnv` | 145 | `env: Record<string, string | undefined>`, `canon: EnvCanon` | string[] (partial) | none | `filter`, `isPlaceholderValue`, `map`, `trim` | yes |
+| `validateBootEnv` | 162 | `env: Record<string, string | undefined>`, `canon: EnvCanon` | void (partial) | none | `missingRequiredEnv` | yes |
 
 ## `src/execute.ts`
 
@@ -998,7 +1039,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `readReserveHoldings` | 43 | `client: ContractReader`, `pool: Address`, `owner: Address` | Promise<ReserveHoldings> · keys: `reserveCount`, `tokens` | none | `Number`, `push`, `readContract`, `slice` | yes |
+| `readReserveHoldings` | 275 | `client: ContractReader`, `pool: Address`, `owner: Address` | Promise<ReserveHoldings> · keys: `reserveCount`, `tokens` | none | `bind`, `firstLine`, `getBlockNumber`, `push`, `readChunk`, `readContract`, `readIndividual`, `slice`, `toString`, `warn` | yes |
 
 ## `src/hot-list.ts`
 
@@ -1075,7 +1116,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `runKeeper` | 290 | `cfg: Config`, `client: KeeperClient`, `wallet: KeeperWallet | undefined`, `opts: RunOptions` | Promise<void> (partial) · keys: `aToken`, `accountsReadAt`, `attempt`, `extraGasWei`, `failed`, `found`, `hash`, `id`, `netReadAt`, `observed`, `spendGasUsd`, `stableDebt`, `usageAsCollateral`, `variableDebt` | `sendRawTransaction` | `BigInt`, `Number`, `String`, `abs`, `accountData`, `accountDataBatch`, `accountHealthContext`, `act`, `actOn`, `active`, `activeSwapPathLabels`, `add`, `alertChannelCount`, `alertConfigFromEnv`, `all`, `appendAudit`, `appendLedger`, `appendTrade`, `armNext`, `armedPathAllowed`, `armedStillValid`, `assess`, `attempt`, `attemptOutcome`, `authorizedLiquidation`, `baseFeeWei`, `beat`, `bidFor`, `blind`, `brainHeartbeatFromEnv`, `broadcast`, `buildAttemptContext`, `buildDependencies`, `buildKeeperMessage`, `buildWatchlistWebhookEntries`, `bundleBid`, `bundleBody`, `bundleCostWei`, `bundleEntryGate`, `bundleGas`, `bundleWindow`, `call`, `catch`, `chainEntry`, `charge`, `checkCaps`, `chooseReplayChain`, `claim`, `closeApproachReadingFromRead`, `collect`, `collectShelfFromHistory`, `computeFeeBid`, `confirm`, `contestTip`, `createInstructionHandler`, `createKeeperWebhook`, `custodyAccount`, `debug`, `delete`, `deliverCloseApproachAlerts`, `describe`, `desiredTipWei`, `directionKey`, `discard`, `doubleEntry`, `dualTime`, `emit`, `entries`, `error`, `escalatedShareBps`, `estimateGas`, `ethUsd`, `ethUsd8`, `evaluate`, `expire`, `expireStaleBids`, `fileAttemptLedger`, `fileFeeLedger`, `fileRefusedAttempt`, `filter`, `finally`, `findPayout`, `floorDisagreement`, `forget`, `freshPrices`, `freshness`, `fromList`, `fundingMode`, `gasPrice`, `gasUsd`, `get`, `getBalance`, `getBlock`, `getBlockNumber`, `getChainId`, `getCode`, `getFeeHistory`, `getTransactionCount`, `guardedSubmit`, `gweiToWei`, `has`, `head`, `heartbeatPath`, `holder`, `hook`, `hookSendRefusal`, `hotBlock`, `hotPass`, `hotRoute`, `hubFromEnv`, `includes`, `info`, `instructionPathsFromEnv`, `isFinite`, `isInteger`, `isOurFault`, `isSanctioned`, `job`, `join`, `keeperPreSendReads`, `keeperVersion`, `kickArm`, `kickSweep`, `killSwitchEngaged`, `landingVerdict`, `liquidateData`, `liquidateParams`, `live`, `liveProfitFloorRefusal`, `load`, `loadAlertGuard`, `loadDirections`, `loadPathCache`, `loadPolicy`, `loadSanctions`, `loadState`, `loadWatchlistFile`, `map`, `mapLimit`, `markQuote`, `max`, `min`, `minProfitUnits`, `missingWebhookWarning`, `multicall`, `note`, `notify`, `notifyKeeper`, `now`, `observe`, `observePrices`, `observedWei`, `onHealthReady`, `onHookRefusal`, `onPrices`, `onRefusal`, `parse`, `payeeAddress`, `paymentTx`, `payoutOutcome`, `persistAttempt`, `persistSuccessAttempt`, `policyDigest`, `poll`, `pollPrices`, `post`, `postBundleRelay`, `preSendPreflight`, `preSendPreparedGuard`, `predictFromWatch`, `predictionScoresByAddress`, `priceSocketFor`, `prices`, `propose`, `prune`, `pruneDirections`, `punishOrForgive`, `push`, `pushLive`, `rankByBonus`, `readAuditText`, `readChainPaths`, `readContract`, `readFileSync`, `readL1FeeUsd`, `readPoolLiquidity`, `readProfitFloor`, `readRollData`, `readSwapPause`, `readTokenSymbol`, `recordDirection`, `recordFailure`, `recordRaceLoss`, `recordReplayStop`, `recordSend`, `recordSuccess`, `reduce`, `refresh`, `refreshShelf`, `refuseOversized`, `release`, `remember`, `remove`, `replayFloor`, `replayPass`, `replayStopReasonFromGate`, `replayStopReasonFromRefusal`, `replayStopReasonFromVerdict`, `replayVerdict`, `reportWatchFailure`, `requiredNetProfitUsd`, `reserveInventory`, `reserves`, `reset`, `resolve`, `resolveFeeRecipient`, `reverted`, `round`, `routeKey`, `sanctionsDigest`, `saveAlertGuard`, `saveDirections`, `savePathCache`, `saveState`, `screen`, `section`, `seed`, `send`, `sendAlert`, `sendAndCharge`, `sendBundle`, `sendFromHook`, `sendRawTransaction`, `sendSwapPathFor`, `serializedWatch`, `set`, `setDirectionSource`, `setPathAllowlist`, `setProfitFloor`, `settle`, `shelfBidWei`, `shouldLog`, `signLiquidation`, `signTransaction`, `sleep`, `slice`, `some`, `split`, `start`, `stop`, `stopped`, `submitBundle`, `success`, `swapDeadline`, `swapPathCacheFile`, `swapsPaused`, `sweep`, `targetWei`, `test`, `then`, `tierForHealth`, `toFixed`, `toISOString`, `toLowerCase`, `toString`, `toUsd8Int`, `trim`, `unallowedRefusal`, `usd`, `values`, `verifyPayout`, `wait`, `waitForTransactionReceipt`, `wake`, `warn`, `warnHealth`, `watchNow`, `watchStatus`, `watchlistChainRefusal`, `webhookConfigFromEnv`, `weiToGwei`, `withHub`, `write`, `writeAttempt`, `writeAttemptFeeLedger`, `writeHeartbeat`, `writeSendFeeLedger`, `writeWatchReport` | yes |
+| `runKeeper` | 303 | `cfg: Config`, `client: KeeperClient`, `wallet: KeeperWallet | undefined`, `opts: RunOptions` | Promise<void> (partial) · keys: `aToken`, `accountsReadAt`, `attempt`, `extraGasWei`, `failed`, `found`, `hash`, `id`, `netReadAt`, `observed`, `spendGasUsd`, `stableDebt`, `usageAsCollateral`, `variableDebt` | `sendRawTransaction` | `BigInt`, `Number`, `String`, `abs`, `accountData`, `accountDataBatch`, `accountHealthContext`, `act`, `actOn`, `active`, `activeSwapPathLabels`, `add`, `alertChannelCount`, `alertConfigFromEnv`, `all`, `appendAudit`, `appendLedger`, `appendTrade`, `armNext`, `armedPathAllowed`, `armedStillValid`, `assess`, `attempt`, `attemptOutcome`, `authorizedLiquidation`, `baseFeeWei`, `beat`, `bidFor`, `blind`, `brainHeartbeatFromEnv`, `broadcast`, `buildAttemptContext`, `buildDependencies`, `buildKeeperMessage`, `buildWatchlistWebhookEntries`, `bundleBid`, `bundleBody`, `bundleCostWei`, `bundleEntryGate`, `bundleGas`, `bundleWindow`, `call`, `catch`, `chainEntry`, `charge`, `checkCaps`, `chooseReplayChain`, `claim`, `closeApproachReadingFromRead`, `collect`, `collectShelfFromHistory`, `computeFeeBid`, `confirm`, `contestTip`, `councilGate`, `createInstructionHandler`, `createKeeperWebhook`, `custodyAccount`, `debug`, `delete`, `deliverCloseApproachAlerts`, `describe`, `desiredTipWei`, `directionKey`, `discard`, `doubleEntry`, `dualTime`, `emit`, `entries`, `error`, `escalatedShareBps`, `estimateGas`, `ethUsd`, `ethUsd8`, `evaluate`, `expire`, `expireStaleBids`, `fileAttemptLedger`, `fileFeeLedger`, `fileRefusedAttempt`, `filter`, `finally`, `findPayout`, `floorDisagreement`, `forget`, `freshPrices`, `freshness`, `fromList`, `fundingMode`, `gasPrice`, `gasUsd`, `get`, `getBalance`, `getBlock`, `getBlockNumber`, `getChainId`, `getCode`, `getFeeHistory`, `getTransactionCount`, `guardedSubmit`, `gweiToWei`, `has`, `head`, `heartbeatPath`, `holder`, `hook`, `hookSendRefusal`, `hotBlock`, `hotPass`, `hotRoute`, `hubFromEnv`, `includes`, `info`, `instructionPathsFromEnv`, `isFinite`, `isInteger`, `isOurFault`, `isSanctioned`, `job`, `join`, `keeperPreSendReads`, `keeperVersion`, `kickArm`, `kickSweep`, `killSwitchEngaged`, `landingVerdict`, `liquidateData`, `liquidateParams`, `live`, `liveProfitFloorRefusal`, `load`, `loadAlertGuard`, `loadDirections`, `loadPathCache`, `loadPolicy`, `loadSanctions`, `loadState`, `loadWatchlistFile`, `map`, `mapLimit`, `markQuote`, `max`, `min`, `minProfitUnits`, `missingWebhookWarning`, `multicall`, `note`, `notify`, `notifyKeeper`, `now`, `observe`, `observePrices`, `observedWei`, `onHealthReady`, `onHookRefusal`, `onPrices`, `onRefusal`, `parse`, `payeeAddress`, `paymentTx`, `payoutOutcome`, `persistAttempt`, `persistSuccessAttempt`, `policyDigest`, `poll`, `pollPrices`, `post`, `postBundleRelay`, `preSendPreflight`, `preSendPreparedGuard`, `predictFromWatch`, `predictionScoresByAddress`, `priceSocketFor`, `prices`, `propose`, `prune`, `pruneDirections`, `punishOrForgive`, `push`, `pushLive`, `rankByBonus`, `readAuditText`, `readChainPaths`, `readContract`, `readExposure`, `readExposureBatch`, `readFileSync`, `readL1FeeUsd`, `readPoolLiquidity`, `readPriceSourcesBatched`, `readProfitFloor`, `readRollData`, `readSwapPause`, `readTokenSymbol`, `recordDirection`, `recordFailure`, `recordRaceLoss`, `recordReplayStop`, `recordSend`, `recordSuccess`, `reduce`, `refresh`, `refreshShelf`, `refuseOversized`, `release`, `remember`, `remove`, `replayFloor`, `replayPass`, `replayStopReasonFromGate`, `replayStopReasonFromRefusal`, `replayStopReasonFromVerdict`, `replayVerdict`, `reportWatchFailure`, `requiredNetProfitUsd`, `reserveInventory`, `reserves`, `reset`, `resolve`, `resolveFeeRecipient`, `reverted`, `round`, `routeKey`, `sanctionsDigest`, `saveAlertGuard`, `saveDirections`, `savePathCache`, `saveState`, `screen`, `section`, `seed`, `send`, `sendAlert`, `sendAndCharge`, `sendBundle`, `sendFromHook`, `sendRawTransaction`, `sendSwapPathFor`, `serializedWatch`, `set`, `setDirectionSource`, `setPathAllowlist`, `setProfitFloor`, `settle`, `shelfBidWei`, `shouldLog`, `signLiquidation`, `signTransaction`, `sleep`, `slice`, `some`, `split`, `start`, `stop`, `stopped`, `submitBundle`, `success`, `swapDeadline`, `swapPathCacheFile`, `swapsPaused`, `sweep`, `targetWei`, `test`, `then`, `tierForHealth`, `toFixed`, `toISOString`, `toLowerCase`, `toString`, `toUsd8Int`, `trim`, `unallowedRefusal`, `usd`, `values`, `verifyPayout`, `wait`, `waitForTransactionReceipt`, `wake`, `warn`, `warnHealth`, `watchNow`, `watchStatus`, `watchlistChainRefusal`, `webhookConfigFromEnv`, `weiToGwei`, `withHub`, `write`, `writeAttempt`, `writeAttemptFeeLedger`, `writeHeartbeat`, `writeSendFeeLedger`, `writeWatchReport` | yes |
 
 ## `src/l1-fee.ts`
 
@@ -1354,8 +1395,8 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `oneInchConfigFromEnv` | 125 | `env: NodeJS.ProcessEnv` (optional) | OneInchConfig · keys: `apiKey` | none | `trim` | yes |
-| `createOneInchClient` | 173 | `config: OneInchConfig`, `deps: OneInchDeps` (optional) | OneInchClient (partial) · keys: `amount`, `chainId`, `dst`, `dstAmount`, `prices`, `quote`, `spotPrices`, `src` | none | `BigInt`, `String`, `abort`, `clearTimeout`, `doFetch`, `entries`, `get`, `getJson`, `join`, `json`, `max`, `now`, `pace`, `parsePositive`, `recordOf`, `replace`, `requireChain`, `scrub`, `set`, `setTimeout`, `sleep`, `slice`, `split`, `test`, `text`, `toLowerCase`, `toString`, `trim` | yes |
+| `oneInchConfigFromEnv` | 127 | `env: NodeJS.ProcessEnv` (optional) | OneInchConfig · keys: `apiKey` | none | `trim` | yes |
+| `createOneInchClient` | 175 | `config: OneInchConfig`, `deps: OneInchDeps` (optional) | OneInchClient (partial) · keys: `amount`, `chainId`, `dst`, `dstAmount`, `prices`, `quote`, `spotPrices`, `src` | none | `BigInt`, `String`, `abort`, `budgetedFetch`, `clearTimeout`, `doFetch`, `entries`, `get`, `getJson`, `join`, `json`, `max`, `now`, `pace`, `parsePositive`, `recordOf`, `replace`, `requireChain`, `scrub`, `set`, `setTimeout`, `sleep`, `slice`, `split`, `test`, `text`, `toLowerCase`, `toString`, `trim` | yes |
 
 ## `src/operator-rotation.ts`
 
@@ -1364,6 +1405,22 @@
 | `rotationRefusals` | 37 | `input: RotationInput` | string[] (partial) | none | `push`, `toLowerCase` | yes |
 | `readbackRefusal` | 63 | `input: { readOperator: Address; expected: Address }` | string \| undefined (partial) | none | `toLowerCase` | yes |
 | `fundingNote` | 88 | `input: { balanceWei: bigint; attemptCostWei: bigint }` | FundingNote · keys: `attemptCostWei`, `attempts`, `balanceWei`, `short` | none | `Number` | yes |
+
+## `src/opportunity-radar.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `round` | 36 | `value: number`, `places: inferred` (optional) | number (partial) | none | `isFinite`, `round` | no |
+| `buildAlertText` | 52 | `alert: AlertCandidate` | string (partial) | none | `numbersLine` | yes |
+| `evaluateOracleGap` | 87 | `input: OracleGapInput` | OracleGapResult · keys: `absGapBps`, `alert`, `direction`, `gapBps`, `levelBps`, `readAtPt`, `reason`, `source`, `status` | none | `abs`, `buildAlertText`, `evaluateFailedRead`, `filter`, `isFinite`, `round`, `slice`, `sort` | yes |
+| `evaluateLiquidationAlert` | 160 | `input: LiquidationAlertInput` | AlertCandidate \| null (partial) | none | `buildAlertText`, `evaluateFailedRead`, `isFinite`, `round`, `slice`, `toLowerCase` | yes |
+| `evaluateRouteNetForLender` | 232 | `input: RouteNetInput` | RouteNetResult · keys: `alert`, `lenderFeeUsd`, `netUsd`, `reason`, `status` | none | `evaluateRouteAlert`, `isFinite`, `round` | yes |
+| `evaluateRouteAlert` | 280 | `input: RouteAlertInput` | AlertCandidate \| null (partial) | none | `buildAlertText`, `isFinite`, `round`, `slice`, `toFixed` | yes |
+| `evaluateFailedRead` | 352 | `input: FailedReadInput` | AlertCandidate (partial) | none | `buildAlertText`, `slice` | yes |
+| `dedupeAlerts` | 370 | `existing: readonly AlertCandidate[]`, `incoming: readonly AlertCandidate[]` | AlertCandidate[] (partial) | none | `add`, `has`, `map`, `push` | yes |
+| `computeTimeToLine` | 389 | `input: { healthStart: number | null; healthNow: number | null; windowHours: number }` | TimeToLineResult · keys: `etaHours`, `fallPerHour`, `reason`, `status` | none | `isFinite`, `max`, `round` | yes |
+| `countBorrowableLenders` | 412 | `rows: readonly RadarLenderRow[]` | number (partial) | none | `filter` | yes |
+| `summariseCoverage` | 422 | `rows: readonly CoverageRow[]` | { total: number; seen: number; notSeen: number; failed: number; partial: number } · keys: `failed`, `notSeen`, `partial`, `seen`, `total` | none | none | yes |
 
 ## `src/ops.ts`
 
@@ -1382,19 +1439,19 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `readMulticall3` | 61 | `input: {
-  client: KeeperClient;
+| `readMulticall3` | 66 | `input: {
+  client: MulticallClient;
   calls: readonly MulticallCall[];
   blockNumber?: bigint;
 }` | Promise<readonly MulticallRow[]> (partial) | none | `call`, `decodeFunctionResult`, `encodeFunctionData` | yes |
-| `readOraclePrices` | 99 | `input: {
+| `readOraclePrices` | 104 | `input: {
   client: KeeperClient;
   oracle: Address;
   assets: readonly Address[];
   /** The block the account was read at. Omitted means the newest block. */
   blockNumber?: bigint;
 }` | Promise<PriceBatch> · keys: `calls`, `failed`, `prices`, `source` | none | `decodeFunctionResult`, `encodeFunctionData`, `entries`, `map`, `push`, `readContract`, `readMulticall3`, `set`, `short`, `toString`, `warn` | yes |
-| `priceCallData` | 176 | `asset: Address` | Hex (partial) | none | `encodeFunctionData` | yes |
+| `priceCallData` | 181 | `asset: Address` | Hex (partial) | none | `encodeFunctionData` | yes |
 
 ## `src/oracle-feed.ts`
 
@@ -1620,18 +1677,39 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `readWatchlist` | 61 | `text: string` | WatchlistRead · keys: `ok`, `reason`, `watchlist` | none | `String`, `firstLine`, `getAddress`, `isAddress`, `isArray`, `isInteger`, `parse`, `push`, `toLowerCase` | yes |
-| `loadWatchlistFile` | 99 | `file: string` (optional) | WatchlistRead (partial) · keys: `ok`, `reason` | none | `firstLine`, `readFileSync`, `readWatchlist` | yes |
-| `watchlistChainRefusal` | 110 | `watchlist: Watchlist`, `chainId: number` | string \| undefined (partial) | none | none | yes |
-| `accountsDependingOn` | 128 | `dependencies: ReadonlyMap<string, readonly Address[]>`, `assets: readonly Address[]` | Address[] (partial) | none | `add`, `get`, `has`, `push`, `toLowerCase` | yes |
-| `buildDependencies` | 156 | `input: {
+| `readWatchlist` | 71 | `text: string` | WatchlistRead · keys: `ok`, `reason`, `watchlist` | none | `String`, `firstLine`, `getAddress`, `isAddress`, `isArray`, `isInteger`, `parse`, `push`, `toLowerCase` | yes |
+| `loadWatchlistFile` | 109 | `file: string` (optional) | WatchlistRead (partial) · keys: `ok`, `reason` | none | `firstLine`, `readFileSync`, `readWatchlist` | yes |
+| `watchlistChainRefusal` | 120 | `watchlist: Watchlist`, `chainId: number` | string \| undefined (partial) | none | none | yes |
+| `exposureKey` | 148 | `asset: Address`, `user: Address` | string (partial) | none | `toLowerCase` | yes |
+| `readExposureBatch` | 158 | `input: {
+  pairs: readonly ExposurePair[];
+  dataProvider: Address;
+  call: (to: Address, data: Hex, blockNumber?: bigint) => Promise<Hex | undefined>;
+  readSingle: (asset: Address, user: Address, blockNumber?: bigint) => Promise<ReserveExposure>;
+  getBlockNumber?: () => Promise<bigint>;
+  log: { warn: (line: string) => void };
+  batchSize?: number;
+}` | Promise<Map<string, ExposureRead>> (partial) · keys: `exposure`, `ok`, `reason` | none | `call`, `decodeFunctionResult`, `encodeFunctionData`, `entries`, `exposureKey`, `firstLine`, `getBlockNumber`, `map`, `max`, `readAlone`, `readMulticall3`, `readSingle`, `set`, `slice`, `toString`, `warn` | yes |
+| `readPriceSourcesBatched` | 246 | `input: {
+  client: MulticallClient;
+  oracle: Address;
+  assets: readonly Address[];
+  blockNumber?: bigint;
+  fallback: (asset: Address, blockNumber?: bigint) => Promise<Address>;
+  log: { warn: (line: string) => void };
+  batchSize?: number;
+}` | Promise<{ sources: Map<string, Address>; failed: Array<{ asset: Address; reason: string }> }> · keys: `failed`, `sources` | none | `decodeFunctionResult`, `encodeFunctionData`, `entries`, `fallback`, `firstLine`, `map`, `max`, `push`, `readAlone`, `readMulticall3`, `set`, `slice`, `test`, `toLowerCase`, `toString`, `warn` | yes |
+| `accountsDependingOn` | 323 | `dependencies: ReadonlyMap<string, readonly Address[]>`, `assets: readonly Address[]` | Address[] (partial) | none | `add`, `get`, `has`, `push`, `toLowerCase` | yes |
+| `buildDependencies` | 351 | `input: {
   accounts: readonly Address[];
   reserves: readonly Address[];
   readExposure: (asset: Address, user: Address) => Promise<ReserveExposure>;
+  /** Optional batched exposure reader; when it fails, the individual reader takes over. */
+  readExposureBatch?: (pairs: readonly ExposurePair[]) => Promise<Map<string, ExposureRead>>;
   log: { warn: (line: string) => void };
   concurrency?: number;
-}` | Promise<DependencyRead> · keys: `dependencies`, `failed`, `ok`, `reason` | none | `dependsOnReserve`, `firstLine`, `get`, `join`, `mapLimit`, `max`, `push`, `readExposure`, `set`, `toLowerCase`, `warn` | yes |
-| `formatOptimalRange` | 217 | `input: {
+}` | Promise<DependencyRead> · keys: `dependencies`, `failed`, `ok`, `reason` | none | `addDependency`, `dependsOnReserve`, `exposureKey`, `firstLine`, `get`, `join`, `mapLimit`, `max`, `noteFailure`, `push`, `readExposure`, `readExposureBatch`, `set`, `toLowerCase`, `warn` | yes |
+| `formatOptimalRange` | 454 | `input: {
   healthFactor: number;
   healthFactorExact?: string;
   debtUsd: number;
@@ -1639,10 +1717,10 @@
   floorUsd: number;
   floorBps: number;
 }` | string (partial) | none | `toFixed`, `usd` | yes |
-| `optimalRange` | 236 | `input: OptimalRangeInput` | OptimalRangeVerdict · keys: `inRange`, `line`, `reason` | none | `formatOptimalRange`, `toFixed`, `usd` | yes |
-| `loadAlertGuard` | 323 | `file: string`, `now: number`, `log: { warn: (line: string) => void }` | AlertRepeatGuard (partial) | none | `String`, `entries`, `existsSync`, `firstLine`, `isArray`, `isFinite`, `parse`, `readFileSync`, `record`, `warn` | yes |
-| `saveAlertGuard` | 360 | `file: string`, `guard: AlertRepeatGuard`, `log: { warn: (line: string) => void }` | boolean (partial) | none | `dirname`, `entries`, `firstLine`, `fromEntries`, `map`, `mkdirSync`, `renameSync`, `stringify`, `warn`, `writeFileSync` | yes |
-| `hookSendRefusal` | 985 | `input: HookSendGuardInput` | HookSendRefusal \| undefined (partial) · keys: `reason`, `rule` | none | `toLowerCase` | yes |
+| `optimalRange` | 473 | `input: OptimalRangeInput` | OptimalRangeVerdict · keys: `inRange`, `line`, `reason` | none | `formatOptimalRange`, `toFixed`, `usd` | yes |
+| `loadAlertGuard` | 560 | `file: string`, `now: number`, `log: { warn: (line: string) => void }` | AlertRepeatGuard (partial) | none | `String`, `entries`, `existsSync`, `firstLine`, `isArray`, `isFinite`, `parse`, `readFileSync`, `record`, `warn` | yes |
+| `saveAlertGuard` | 597 | `file: string`, `guard: AlertRepeatGuard`, `log: { warn: (line: string) => void }` | boolean (partial) | none | `dirname`, `entries`, `firstLine`, `fromEntries`, `map`, `mkdirSync`, `renameSync`, `stringify`, `warn`, `writeFileSync` | yes |
+| `hookSendRefusal` | 1222 | `input: HookSendGuardInput` | HookSendRefusal \| undefined (partial) · keys: `reason`, `rule` | none | `toLowerCase` | yes |
 
 ## `src/price-shock.ts`
 
@@ -1655,8 +1733,8 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `priceConfigFromEnv` | 124 | `env: NodeJS.ProcessEnv` (optional) | {   coinmarketcapKey?: string;   cryptocompareKey?: string; } · keys: `coinmarketcapKey`, `cryptocompareKey` | none | `readApiKey` | yes |
-| `createEthUsdPrice` | 136 | `config: PriceUsdConfig`, `deps: PriceUsdDeps` (optional) | EthUsdPrice (partial) · keys: `body`, `cached`, `code`, `detail`, `keyCount`, `ok`, `usd` | none | `String`, `coinDeskErrorMessage`, `coinMarketCapErrorMessage`, `doFetch`, `error`, `filter`, `freshValue`, `join`, `max`, `now`, `oracle`, `parse`, `parseCoinDeskEthUsd`, `parseCoinMarketCapEthUsd`, `positivePrice`, `push`, `read`, `readBody`, `redactSecrets`, `request`, `scrub`, `slice`, `split`, `text`, `timeout`, `warn` | yes |
+| `priceConfigFromEnv` | 125 | `env: NodeJS.ProcessEnv` (optional) | {   coinmarketcapKey?: string;   cryptocompareKey?: string; } · keys: `coinmarketcapKey`, `cryptocompareKey` | none | `readApiKey` | yes |
+| `createEthUsdPrice` | 137 | `config: PriceUsdConfig`, `deps: PriceUsdDeps` (optional) | EthUsdPrice (partial) · keys: `body`, `cached`, `code`, `detail`, `keyCount`, `ok`, `usd` | none | `String`, `budgetedFetch`, `coinDeskErrorMessage`, `coinMarketCapErrorMessage`, `doFetch`, `error`, `filter`, `freshValue`, `join`, `max`, `now`, `oracle`, `parse`, `parseCoinDeskEthUsd`, `parseCoinMarketCapEthUsd`, `positivePrice`, `push`, `read`, `readBody`, `redactSecrets`, `request`, `scrub`, `slice`, `split`, `text`, `timeout`, `warn` | yes |
 
 ## `src/profit-floor.ts`
 
@@ -1700,6 +1778,25 @@
   checked: number;
   liquidatable: number;
 }` | WatchStatus · keys: `line`, `status` | none | none | yes |
+
+## `src/rate-budget.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `loadRateBudgetConfig` | 210 | `root: string` (optional) | RateBudgetConfig (partial) | none | `cwd`, `existsSync`, `join`, `parse`, `readFileSync` | yes |
+| `hasUsableLimit` | 225 | `spec: RateHost` | boolean (partial) | none | none | no |
+| `allowedWindowCalls` | 240 | `spec: RateHost` | number (partial) | none | `floor`, `hasUsableLimit`, `isComputeLimit`, `max` | yes |
+| `allowedWindowUnits` | 251 | `spec: RateHost` | number (partial) | none | `floor`, `hasUsableLimit`, `isComputeLimit`, `max` | no |
+| `allowedCallsPerMinute` | 257 | `spec: RateHost` | number (partial) | none | `floor`, `hasUsableLimit`, `isComputeLimit`, `max` | yes |
+| `validateRateBudgetConfig` | 264 | `config: RateBudgetConfig` | string[] (partial) | none | `add`, `allowedCallsPerMinute`, `allowedWindowCalls`, `entries`, `find`, `finitePositive`, `get`, `has`, `hasUsableLimit`, `isArray`, `keys`, `max`, `nonNegative`, `push`, `schedulePerMinute`, `set`, `test`, `toFixed`, `trim` | yes |
+| `schedulePerMinute` | 384 | `config: RateBudgetConfig` | Record<string, number> (partial) | none | `entries`, `finitePositive` | yes |
+| `safeCallsPerHour` | 400 | `config: RateBudgetConfig` | number (partial) | none | `hasUsableLimit`, `min`, `round` | yes |
+| `radarScanCost` | 416 | `config: RateBudgetConfig` | RadarScanCost · keys: `after`, `before` | none | `entries`, `find`, `get`, `hasUsableLimit`, `map`, `push`, `reduce`, `values` | yes |
+| `sharedRateBudget` | 1016 | none | RateBudgetController (partial) | none | `loadRateBudgetConfig` | no |
+| `resetSharedRateBudget` | 1022 | none | void (partial) | none | none | no |
+| `budgetedFetch` | 1027 | `jobId: string`, `url: string`, `init: RequestInit` (optional) | Promise<Response> (partial) | none | `fetch`, `sharedRateBudget` | no |
+| `writeRateBudgetRecord` | 1032 | `root: string` (optional), `controller: RateBudgetController` (optional) | { state: string; job: string; telemetry: string } · keys: `job`, `state`, `telemetry` | none | `cwd`, `dirname`, `join`, `mkdirSync`, `reduce`, `renameSync`, `sharedRateBudget`, `snapshot`, `stringify`, `toISOString`, `writeFileSync` | no |
+| `readRateBudgetRecord` | 1063 | `root: string` (optional) | { ok: true; record: RateBudgetSnapshot; path: string; mtimeMs: number } \| { ok: false; reason: string } · keys: `mtimeMs`, `ok`, `path`, `reason`, `record` | none | `String`, `cwd`, `existsSync`, `filter`, `isArray`, `join`, `parse`, `readFileSync` | no |
 
 ## `src/readiness.ts`
 
@@ -1890,8 +1987,8 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `carriesKey` | 105 | `url: string` | boolean (partial) | none | `canParse`, `filter`, `some`, `split` | yes |
-| `hostOrder` | 139 | `env: NodeJS.ProcessEnv` (optional), `first: string` (optional) | HostEntry[] (partial) | none | `add`, `carriesKey`, `entry`, `filter`, `has`, `map`, `preferFirst`, `push`, `split`, `trim` | yes |
+| `carriesKey` | 107 | `url: string` | boolean (partial) | none | `canParse`, `filter`, `some`, `split` | yes |
+| `hostOrder` | 141 | `env: NodeJS.ProcessEnv` (optional), `first: string` (optional) | HostEntry[] (partial) | none | `add`, `carriesKey`, `entry`, `filter`, `has`, `map`, `preferFirst`, `push`, `split`, `trim` | yes |
 
 ## `src/sanctions.ts`
 
@@ -1918,6 +2015,39 @@
 | `mergeEnvText` | 279 | `targetText: string`, `incoming: readonly EnvEntry[]` | MergeResult (partial) · keys: `added`, `changed`, `text`, `unchanged` | none | `add`, `exec`, `filter`, `forEach`, `get`, `has`, `includes`, `indexOf`, `join`, `keyOf`, `push`, `replace`, `set`, `slice`, `split`, `startsWith`, `trim`, `unquote` | yes |
 | `fileSecretValues` | 339 | `name: string`, `options: LoadSecretsOptions` (optional) | FileSecretValue[] (partial) | none | `cwd`, `isPlaceholderValue`, `join`, `push`, `readEntries`, `userSecretsPath` | yes |
 | `importSecrets` | 374 | `options: { source: string; target?: string }` | ImportSummary (partial) · keys: `added`, `changed`, `target`, `unchanged` | none | `chmodSync`, `copyFileSync`, `dirname`, `existsSync`, `filter`, `isPlaceholderValue`, `mergeEnvText`, `mkdirSync`, `parseEnvText`, `readFileSync`, `renameSync`, `resolve`, `userSecretsPath`, `writeFileSync` | yes |
+
+## `src/self-maintain.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `nodeMajorOf` | 34 | `version: string` (optional) | number (partial) | none | `Number`, `String`, `isInteger`, `replace`, `split` | yes |
+| `nodeMajorDrift` | 40 | `version: string` (optional), `baseline: number` (optional) | string \| undefined (partial) | none | `nodeMajorOf` | yes |
+| `jobHomeLine` | 75 | `job: JobDefinition` | string (partial) | none | none | yes |
+| `loadJobHomes` | 79 | none | readonly JobDefinition[] (partial) | none | none | no |
+| `ptNow` | 83 | `now: number` | string (partial) | none | `find`, `formatToParts`, `pick` | no |
+| `writeHeartbeat` | 101 | `root: string`, `row: Omit<HeartbeatRow, 'atPt'>` | HeartbeatRow (partial) | none | `appendFileSync`, `dirname`, `join`, `mkdirSync`, `ptNow`, `stringify` | yes |
+| `readHeartbeats` | 109 | `root: string` | HeartbeatRow[] (partial) | none | `existsSync`, `join`, `parse`, `push`, `readFileSync`, `split`, `trim` | yes |
+| `readJobsStartedAt` | 126 | `root: string` | number \| undefined (partial) | none | `existsSync`, `isFinite`, `join`, `parse`, `readFileSync` | yes |
+| `jobsStartedAt` | 136 | `root: string`, `now: number` | number (partial) | none | `dirname`, `join`, `mkdirSync`, `ptNow`, `readJobsStartedAt`, `stringify`, `writeFileSync` | yes |
+| `missingHeartbeats` | 150 | `jobs: readonly JobDefinition[]`, `beats: readonly HeartbeatRow[]`, `now: number`, `options: { startedAt?: number }` (optional) | string[] (partial) | none | `filter`, `floor`, `max`, `ptNow`, `push`, `sort` | yes |
+| `beginJob` | 184 | `root: string`, `jobId: string`, `now: number`, `dayKey: string` | { kind: 'fresh' \| 'resume' \| 'already_done'; fromStep: number } · keys: `fromStep`, `kind` | none | `dirname`, `existsSync`, `join`, `mkdirSync`, `parse`, `readFileSync`, `stringify`, `writeFileSync` | yes |
+| `advanceJob` | 204 | `root: string`, `jobId: string`, `now: number`, `patch: Partial<JobRunState>` | void (partial) | none | `dirname`, `existsSync`, `join`, `mkdirSync`, `parse`, `readFileSync`, `stringify`, `writeFileSync` | yes |
+| `runFaultLadder` | 268 | `fault: FaultKind`, `now: number`, `steps: LadderSteps` | LadderOutcome (partial) · keys: `chenzoText`, `escalated`, `fault`, `fixed`, `logs`, `rungReached` | none | `escalate`, `fn`, `push`, `run` | yes |
+| `applyKnownFix` | 309 | `fault: FaultKind`, `ctx: RepairContext` | RungResult & { escalates: boolean; text: string } (partial) · keys: `detail`, `escalates`, `exitCode`, `ok`, `text` | none | `backup`, `dirname`, `find`, `hostOrder`, `isAvailable`, `join`, `mkdirSync`, `pause`, `ptNow`, `report`, `restart`, `runBackup`, `snapshot`, `stringify`, `writeFileSync` | yes |
+| `runMaintenance` | 372 | `root: string`, `now: number`, `facts: { nodeCurrent?: boolean; depsCurrent?: boolean; testsPass?: boolean; lagDays?: number }` (optional) | MaintenanceReport · keys: `checks`, `fixed`, `open` | none | `existsSync`, `join`, `nodeMajorDrift`, `parse`, `push`, `readFileSync`, `runBackup`, `runRestoreDrill`, `slice`, `toISOString` | yes |
+| `runBackup` | 421 | `root: string`, `now: number` | RungResult · keys: `detail`, `exitCode`, `ok` | none | `String`, `copyFileSync`, `existsSync`, `isFile`, `join`, `mkdirSync`, `ptNow`, `push`, `readdirSync`, `replace`, `statSync`, `stringify`, `writeFileSync` | yes |
+| `runRestoreDrill` | 451 | `root: string`, `now: number` | RungResult · keys: `detail`, `exitCode`, `ok` | none | `String`, `copyFileSync`, `existsSync`, `isArray`, `join`, `mkdirSync`, `parse`, `ptNow`, `readFileSync`, `replace`, `stringify`, `writeFileSync` | yes |
+| `reportPathFor` | 475 | `datePt: string` | string (partial) | none | none | no |
+| `buildDailyReport` | 490 | `input: DailyReportInput` | string (partial) | none | `join`, `list`, `map`, `ptNow` | yes |
+| `writeDailyReport` | 515 | `root: string`, `input: DailyReportInput` | string (partial) | none | `buildDailyReport`, `dirname`, `join`, `mkdirSync`, `reportPathFor`, `writeFileSync` | no |
+| `recordIncident` | 533 | `root: string`, `incident: Omit<IncidentRow, 'atPt'>` | IncidentRow (partial) | none | `appendFileSync`, `dirname`, `escape`, `existsSync`, `join`, `mkdirSync`, `ptNow`, `replace`, `round`, `stringify`, `writeFileSync` | yes |
+| `renderStatusPage` | 557 | `rows: readonly StatusJobRow[]`, `needsChenzo: readonly string[]`, `fixedToday: readonly string[]`, `now: number` | string (partial) | none | `bar`, `filter`, `join`, `map`, `max`, `min`, `ptNow`, `repeat` | yes |
+| `writeStatusPage` | 599 | `root: string`, `rows: readonly StatusJobRow[]`, `needsChenzo: readonly string[]`, `fixedToday: readonly string[]`, `now: number` | string (partial) | none | `dirname`, `join`, `mkdirSync`, `renderStatusPage`, `writeFileSync` | no |
+| `shortTextFor` | 607 | `events: { broke?: string; repaired?: string; earnedUsd?: number; needsChenzo?: string }` | string \| null (partial) | none | `toFixed` | yes |
+| `restartDecision` | 616 | `history: readonly number[]`, `now: number` | { allow: boolean; count: number; backoffMs: number; text: string } · keys: `allow`, `backoffMs`, `count`, `text` | none | `filter` | yes |
+| `nextBudgetHost` | 624 | `controller: RateBudgetController`, `jobId: string`, `currentHostId: string` (optional) | string \| null (partial) | none | `find`, `hostOrder`, `isAvailable` | no |
+| `fillBudgetAndCheck` | 630 | `controller: RateBudgetController`, `hostId: string`, `jobId: string` | { filled: number; refused: boolean; reason: string; nextHost: string \| null } · keys: `filled`, `nextHost`, `reason`, `refused` | none | `nextBudgetHost`, `recordSuccess`, `tryLease` | yes |
+| `drillController` | 642 | `order: readonly string[]`, `budgetPerMinute: number`, `now: () => number` | RateBudgetController (partial) | none | `map` | yes |
 
 ## `src/self-repair.ts`
 
@@ -1983,6 +2113,27 @@
   requireSeparation: boolean;
 }` | { ok: boolean; reason?: string } · keys: `ok`, `reason` | none | `same`, `toLowerCase` | yes |
 
+## `src/site-pages.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `renderMarkdown` | 237 | `markdown: string`, `sourceRel: string | undefined`, `docRoutes: Map<string, string>` (optional), `reportRoutes: Map<string, string>` (optional) | string (partial) | none | `escapeHtml`, `exec`, `flush`, `includes`, `join`, `map`, `push`, `redactSecrets`, `renderInline`, `replace`, `slice`, `split`, `splitCells`, `test`, `trim` | no |
+| `buildSite` | 963 | `options: BuildSiteOptions` (optional) | BuildSiteResult · keys: `dist`, `ok`, `pages` | none | `String`, `basename`, `buildDashboard`, `buildDocPage`, `buildDocsIndex`, `buildHome`, `buildOverview`, `buildReportPage`, `buildReportsIndex`, `cwd`, `docRouteMap`, `escapeHtml`, `existsSync`, `find`, `get`, `getTime`, `join`, `mkdirSync`, `pacificTime`, `push`, `readFileSync`, `readMtime`, `renderLayout`, `replace`, `reportKind`, `rmSync`, `set`, `sha256`, `slice`, `stringify`, `toLowerCase`, `walkFiles`, `writeFileSync`, `writePage` | yes |
+| `checkSite` | 1124 | `options: CheckSiteOptions` (optional) | CheckSiteResult · keys: `checkedLinks`, `checkedPages`, `failures`, `ok` | none | `String`, `add`, `cwd`, `decodeBasicEntities`, `docRouteMap`, `endsWith`, `exec`, `existsSync`, `get`, `has`, `htmlFiles`, `includes`, `isArray`, `isFile`, `join`, `map`, `normalize`, `parse`, `push`, `readFileSync`, `replace`, `sha256`, `split`, `startsWith`, `statSync`, `test`, `toLowerCase`, `trim`, `walkFiles`, `wordCount` | yes |
+| `loginPageHtml` | 1239 | `message: string` | string (partial) | none | `escapeHtml`, `htmlHeadMeta` | no |
+| `textPageHtml` | 1265 | `title: string`, `message: string` | string (partial) | none | `escapeHtml`, `htmlHeadMeta` | no |
+
+## `src/site-telemetry.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `pacificTime` | 98 | `input: Date | string | number` | string (partial) | none | `getTime`, `isNaN`, `ptParts` | yes |
+| `escapeHtml` | 105 | `value: string` | string (partial) | none | `replace` | no |
+| `nextCronRun` | 418 | `schedule: string`, `now: Date` | string (partial) | none | `floor`, `getTime`, `getUTCDate`, `getUTCDay`, `getUTCHours`, `getUTCMinutes`, `getUTCMonth`, `laOffsetMs`, `pacificTime`, `parseCronField`, `split`, `trim` | yes |
+| `nextRunFor` | 448 | `schedule: string`, `now: Date` | string (partial) | none | `Number`, `ceil`, `exec`, `getTime`, `includes`, `isInteger`, `laOffsetMs`, `nextCronRun`, `pacificTime`, `split`, `toLowerCase`, `trim` | yes |
+| `collectTelemetry` | 685 | `root: string`, `now: Date` (optional), `env: NodeJS.ProcessEnv` (optional) | Promise<SiteTelemetry> · keys: `generatedAtPt`, `generatedAtUtc`, `sections` | none | `Number`, `String`, `add`, `asNumber`, `asString`, `branchForItem`, `commitFilesByItem`, `existsSync`, `extractExitResults`, `failedRow`, `failedValue`, `fileMtime`, `filter`, `find`, `fmtEth`, `fmtUsd`, `get`, `gitOutput`, `has`, `includes`, `isArray`, `isInteger`, `isRecord`, `isoOrNull`, `jobResultFor`, `join`, `kill`, `map`, `match`, `newestMatching`, `nextRunFor`, `okValue`, `pacificTime`, `parseAuditLog`, `parseHandoff`, `parseInt`, `parseProfitScan`, `push`, `readJsonFile`, `readRateBudgetRecord`, `readSchedule`, `readTextFile`, `readWorkTitles`, `recentChats`, `recentGitCommits`, `reduce`, `reverse`, `set`, `shortText`, `slice`, `sort`, `statSync`, `stringify`, `supabaseRead`, `table`, `test`, `toFixed`, `toISOString`, `toLowerCase`, `trim` | yes |
+| `renderTelemetryHtml` | 1270 | `telemetry: SiteTelemetry` | string (partial) | none | `escapeHtml`, `join`, `map` | yes |
+
 ## `src/sizing.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
@@ -2013,14 +2164,14 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `solanaRpcConfig` | 70 | `env: NodeJS.ProcessEnv` (optional) | { rpcUrl: string } · keys: `rpcUrl` | none | `trim` | yes |
-| `jupiterOrderQuote` | 177 | `input: JupiterQuoteInput` | Promise<SolanaQuoteResult> (partial) · keys: `feeBps`, `inAmount`, `inputMint`, `legs`, `ok`, `outAmount`, `outputMint`, `priceImpactPct`, `readAtLosAngeles`, `readAtUtc`, `router`, `source`, `status` | none | `BigInt`, `String`, `doFetch`, `dualTime`, `fail`, `firstLine`, `isArray`, `isFinite`, `json`, `max`, `now`, `parseQuoteLegs`, `setTimeout`, `sleep`, `stringify`, `test`, `toString`, `trim` | yes |
-| `solanaRpcCall` | 270 | `input: SolanaRpcCallInput` | Promise<unknown> (partial) | none | `String`, `abort`, `clearTimeout`, `doFetch`, `firstLine`, `isArray`, `json`, `max`, `setTimeout`, `stringify` | yes |
-| `readSolanaContext` | 328 | `rpcUrl: string`, `deps: { fetchImpl?: typeof fetch }` (optional) | Promise<SolanaRpcContext> · keys: `genesisHash`, `health`, `prioritizationFees`, `readAtLosAngeles`, `readAtUtc`, `slot`, `source` | none | `String`, `dualTime`, `floor`, `hostOf`, `isArray`, `isFinite`, `isInteger`, `max`, `min`, `now`, `push`, `solanaRpcCall`, `sort`, `stringify` | yes |
-| `solanaNetworkFee` | 424 | `context: SolanaRpcContext` | SolanaNetworkFee · keys: `baseFeeLamports`, `bound`, `maxMicroLamportsPerCu`, `priorityFeeLamports`, `samples`, `slots`, `source`, `totalLamports` | none | `BigInt`, `toString` | yes |
-| `computeSolanaNet` | 482 | `input: SolanaNetInput` | SolanaNetResult · keys: `amountInUsd`, `gapUsd`, `leg1OutUsd`, `leg2OutUsd`, `netUsd`, `networkFeeUsd`, `slippageUsd` | none | `Number`, `String`, `isFinite`, `nonNegativeAtomic`, `positiveAtomic`, `round8` | yes |
-| `scanSolanaQuote` | 550 | `input: SolanaScanInput` | Promise<SolanaScanResult> (partial) · keys: `floor`, `floorCleared`, `floorUsd`, `net`, `networkFee`, `networkFeeUsd`, `quotes`, `readAtLosAngeles`, `readAtUtc`, `reason`, `rpc`, `solUsd`, `status`, `verdict` | none | `Number`, `String`, `computeSolanaNet`, `dualTime`, `failed`, `firstLine`, `isFinite`, `jupiterOrderQuote`, `now`, `profitFloorVerdict`, `readSolanaContext`, `round8`, `solanaNetworkFee`, `solanaRpcConfig`, `stamp`, `toString` | yes |
-| `describeSolanaLiquidationRefusal` | 656 | `code: string` | string (partial) | none | none | yes |
+| `solanaRpcConfig` | 73 | `env: NodeJS.ProcessEnv` (optional) | { rpcUrl: string } · keys: `rpcUrl` | none | `trim` | yes |
+| `jupiterOrderQuote` | 180 | `input: JupiterQuoteInput` | Promise<SolanaQuoteResult> (partial) · keys: `feeBps`, `inAmount`, `inputMint`, `legs`, `ok`, `outAmount`, `outputMint`, `priceImpactPct`, `readAtLosAngeles`, `readAtUtc`, `router`, `source`, `status` | none | `BigInt`, `String`, `doFetch`, `dualTime`, `fail`, `firstLine`, `isArray`, `isFinite`, `json`, `max`, `now`, `parseQuoteLegs`, `setTimeout`, `sleep`, `stringify`, `test`, `toString`, `trim` | yes |
+| `solanaRpcCall` | 273 | `input: SolanaRpcCallInput` | Promise<unknown> (partial) | none | `String`, `abort`, `clearTimeout`, `doFetch`, `firstLine`, `isArray`, `json`, `max`, `setTimeout`, `stringify` | yes |
+| `readSolanaContext` | 331 | `rpcUrl: string`, `deps: { fetchImpl?: typeof fetch }` (optional) | Promise<SolanaRpcContext> · keys: `genesisHash`, `health`, `prioritizationFees`, `readAtLosAngeles`, `readAtUtc`, `slot`, `source` | none | `String`, `dualTime`, `floor`, `hostOf`, `isArray`, `isFinite`, `isInteger`, `max`, `min`, `now`, `push`, `solanaRpcCall`, `sort`, `stringify` | yes |
+| `solanaNetworkFee` | 427 | `context: SolanaRpcContext` | SolanaNetworkFee · keys: `baseFeeLamports`, `bound`, `maxMicroLamportsPerCu`, `priorityFeeLamports`, `samples`, `slots`, `source`, `totalLamports` | none | `BigInt`, `toString` | yes |
+| `computeSolanaNet` | 485 | `input: SolanaNetInput` | SolanaNetResult · keys: `amountInUsd`, `gapUsd`, `leg1OutUsd`, `leg2OutUsd`, `netUsd`, `networkFeeUsd`, `slippageUsd` | none | `Number`, `String`, `isFinite`, `nonNegativeAtomic`, `positiveAtomic`, `round8` | yes |
+| `scanSolanaQuote` | 553 | `input: SolanaScanInput` | Promise<SolanaScanResult> (partial) · keys: `floor`, `floorCleared`, `floorUsd`, `net`, `networkFee`, `networkFeeUsd`, `quotes`, `readAtLosAngeles`, `readAtUtc`, `reason`, `rpc`, `solUsd`, `status`, `verdict` | none | `Number`, `String`, `computeSolanaNet`, `dualTime`, `failed`, `firstLine`, `isFinite`, `jupiterOrderQuote`, `now`, `profitFloorVerdict`, `readSolanaContext`, `round8`, `solanaNetworkFee`, `solanaRpcConfig`, `stamp`, `toString` | yes |
+| `describeSolanaLiquidationRefusal` | 659 | `code: string` | string (partial) | none | none | yes |
 
 ## `src/spec.ts`
 
@@ -2053,11 +2204,12 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `supabaseConfig` | 45 | `env: NodeJS.ProcessEnv` (optional) | SupabaseConfig · keys: `key`, `profile`, `url` | none | `join`, `trim` | yes |
-| `postRows` | 140 | `cfg: SupabaseConfig`, `table: string`, `rows: readonly object[]`, `options: PostOptions` (optional) | Promise<PostResult> · keys: `error`, `inserted`, `ok`, `status` | none | `String`, `doFetch`, `floor`, `headers`, `max`, `setTimeout`, `slice`, `split`, `stringify`, `summarise`, `test`, `text`, `timeout` | yes |
-| `writePublicFeeLedger` | 213 | `cfg: SupabaseConfig`, `rows: readonly FeeLedgerWriteRow[]`, `options: PostOptions` (optional) | Promise<PostResult> (partial) · keys: `inserted`, `ok`, `status` | none | `postRows` | yes |
-| `getRows` | 232 | `cfg: SupabaseConfig`, `path: string`, `options: { fetchImpl?: FetchLike }` (optional) | Promise<{ ok: true; rows: T[] } \| { ok: false; status: number; error: string }> (partial) · keys: `error`, `ok`, `status` | none | `doFetch`, `headers`, `isArray`, `parse`, `summarise`, `text`, `timeout` | yes |
-| `putObject` | 256 | `cfg: SupabaseConfig`, `bucket: string`, `objectName: string`, `body: string | Uint8Array`, `options: { fetchImpl?: FetchLike; upsert?: boolean }` (optional) | Promise<{ ok: boolean; status: number; error?: string }> · keys: `error`, `ok`, `status` | none | `String`, `doFetch`, `from`, `split`, `summarise`, `test`, `text`, `timeout`, `toString` | yes |
+| `supabaseConfig` | 46 | `env: NodeJS.ProcessEnv` (optional) | SupabaseConfig · keys: `key`, `profile`, `url` | none | `join`, `trim` | yes |
+| `postRows` | 143 | `cfg: SupabaseConfig`, `table: string`, `rows: readonly object[]`, `options: PostOptions` (optional) | Promise<PostResult> · keys: `error`, `inserted`, `ok`, `status` | none | `String`, `doFetch`, `floor`, `headers`, `max`, `setTimeout`, `slice`, `split`, `stringify`, `summarise`, `test`, `text`, `timeout` | yes |
+| `writePublicFeeLedger` | 216 | `cfg: SupabaseConfig`, `rows: readonly FeeLedgerWriteRow[]`, `options: PostOptions` (optional) | Promise<PostResult> (partial) · keys: `inserted`, `ok`, `status` | none | `postRows` | yes |
+| `getRows` | 235 | `cfg: SupabaseConfig`, `path: string`, `options: { fetchImpl?: FetchLike }` (optional) | Promise<{ ok: true; rows: T[] } \| { ok: false; status: number; error: string }> (partial) · keys: `error`, `ok`, `status` | none | `doFetch`, `headers`, `isArray`, `parse`, `summarise`, `text`, `timeout` | yes |
+| `readCouncilTradeApproval` | 291 | `cfg: SupabaseConfig`, `input: { chain: string; kind?: string; targetContract: string; fetchImpl?: FetchLike }` | Promise<CouncilTradeApproval> (partial) · keys: `changeHash`, `code`, `ok`, `proposalId`, `quorum`, `reason`, `targetContract`, `vote`, `yes` | none | `Number`, `String`, `checkCouncilVote`, `encodeURIComponent`, `find`, `flatMap`, `getRows`, `map`, `split`, `test`, `toLowerCase`, `trim` | yes |
+| `putObject` | 374 | `cfg: SupabaseConfig`, `bucket: string`, `objectName: string`, `body: string | Uint8Array`, `options: { fetchImpl?: FetchLike; upsert?: boolean }` (optional) | Promise<{ ok: boolean; status: number; error?: string }> · keys: `error`, `ok`, `status` | none | `String`, `doFetch`, `from`, `split`, `summarise`, `test`, `text`, `timeout`, `toString` | yes |
 
 ## `src/swap-pause.ts`
 
@@ -2260,8 +2412,9 @@
 | `scanFilesForTerms` | 334 | `files: readonly { path: string; text: string }[]`, `terms: readonly string[]` | Map<string, string[]> (partial) | none | `add`, `exec`, `get`, `has`, `includes`, `push`, `set`, `split`, `termRegex`, `test` | yes |
 | `extractUsedVocabulary` | 398 | `root: string`, `files: readonly { path: string; text: string }[]` | UsedVocabulary · keys: `glossaryLabels`, `inventoryRows`, `terms`, `vocabularyRows` | none | `endsWith`, `exec`, `forEach`, `get`, `isArray`, `keys`, `lineOfIndex`, `map`, `matchAll`, `parse`, `push`, `replaceAll`, `split`, `startsWith`, `tableCells`, `test`, `trim`, `walkSourceFiles` | yes |
 | `renderVocabularyCanon` | 554 | `terms: readonly VocabularyTerm[]`, `scan: ScannedRepo`, `occurrences: Map<string, string[]>` | string (partial) | none | `escapeCell`, `get`, `join`, `push` | yes |
-| `checkVocabularyCanon` | 610 | `root: string`, `options: { skipUsedTerms?: boolean }` (optional) | VocabularyCheckResult · keys: `filesScanned`, `headerMatches`, `occurrenceCount`, `ok`, `problems`, `skipped`, `staleTerms`, `termCount`, `undefinedTerms`, `unusedDefinitions` | none | `String`, `every`, `existsSync`, `extractUsedVocabulary`, `filter`, `get`, `has`, `includes`, `join`, `listRepoTextFiles`, `map`, `parseVocabularyCanon`, `push`, `readFileSync`, `scanFilesForTerms`, `slice`, `some`, `sort` | yes |
-| `regenerateVocabularyCanon` | 742 | `root: string` | { termCount: number; occurrenceCount: number; filesScanned: number; skipped: number } · keys: `filesScanned`, `occurrenceCount`, `skipped`, `termCount` | none | `existsSync`, `get`, `join`, `listRepoTextFiles`, `map`, `parseVocabularyCanon`, `readFileSync`, `renderVocabularyCanon`, `scanFilesForTerms`, `writeFileSync` | yes |
+| `checkCoreVocabularyDefinitions` | 615 | `root: string` | string[] (partial) | none | `add`, `existsSync`, `has`, `join`, `parse`, `push`, `readFileSync`, `replace`, `slice`, `split`, `startsWith`, `tableCells`, `test`, `trim` | no |
+| `checkVocabularyCanon` | 661 | `root: string`, `options: { skipUsedTerms?: boolean }` (optional) | VocabularyCheckResult · keys: `filesScanned`, `headerMatches`, `occurrenceCount`, `ok`, `problems`, `skipped`, `staleTerms`, `termCount`, `undefinedTerms`, `unusedDefinitions` | none | `String`, `checkCoreVocabularyDefinitions`, `every`, `existsSync`, `extractUsedVocabulary`, `filter`, `get`, `has`, `includes`, `join`, `listRepoTextFiles`, `map`, `parseVocabularyCanon`, `push`, `readFileSync`, `scanFilesForTerms`, `slice`, `some`, `sort` | yes |
+| `regenerateVocabularyCanon` | 795 | `root: string` | { termCount: number; occurrenceCount: number; filesScanned: number; skipped: number } · keys: `filesScanned`, `occurrenceCount`, `skipped`, `termCount` | none | `existsSync`, `get`, `join`, `listRepoTextFiles`, `map`, `parseVocabularyCanon`, `readFileSync`, `renderVocabularyCanon`, `scanFilesForTerms`, `writeFileSync` | yes |
 
 ## `src/watch-check.ts`
 
@@ -2422,3 +2575,26 @@
 A function with no test call is not done. The ledger records the ones that
 existed when the check was added; a new one fails `npm run integrity`.
 
+- `src/daily-ops.ts#pacificDate` (line 27)
+- `src/daily-ops.ts#weeklyReportPaths` (line 122)
+- `src/daily-ops.ts#renderWeeklyMarkdown` (line 340)
+- `src/daily-ops.ts#auditRecordCount` (line 453)
+- `src/opportunity-radar.ts#round` (line 36)
+- `src/rate-budget.ts#hasUsableLimit` (line 225)
+- `src/rate-budget.ts#allowedWindowUnits` (line 251)
+- `src/rate-budget.ts#sharedRateBudget` (line 1016)
+- `src/rate-budget.ts#resetSharedRateBudget` (line 1022)
+- `src/rate-budget.ts#budgetedFetch` (line 1027)
+- `src/rate-budget.ts#writeRateBudgetRecord` (line 1032)
+- `src/rate-budget.ts#readRateBudgetRecord` (line 1063)
+- `src/self-maintain.ts#loadJobHomes` (line 79)
+- `src/self-maintain.ts#ptNow` (line 83)
+- `src/self-maintain.ts#reportPathFor` (line 475)
+- `src/self-maintain.ts#writeDailyReport` (line 515)
+- `src/self-maintain.ts#writeStatusPage` (line 599)
+- `src/self-maintain.ts#nextBudgetHost` (line 624)
+- `src/site-pages.ts#renderMarkdown` (line 237)
+- `src/site-pages.ts#loginPageHtml` (line 1239)
+- `src/site-pages.ts#textPageHtml` (line 1265)
+- `src/site-telemetry.ts#escapeHtml` (line 105)
+- `src/vocabulary-canon.ts#checkCoreVocabularyDefinitions` (line 615)

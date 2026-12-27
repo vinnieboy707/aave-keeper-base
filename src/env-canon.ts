@@ -11,6 +11,8 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { isAddress } from 'viem';
+import { BASE_CHAIN_ID, chainEntries, contractChainRefusal } from './chains.js';
 import { isPlaceholderValue } from './secrets.js';
 
 export interface EnvCanonEntry {
@@ -40,6 +42,31 @@ const READ_PATTERNS: readonly RegExp[] = [
   /\benv\.([A-Z][A-Z0-9_]{2,})/g,
   /\benv\?\.([A-Z][A-Z0-9_]{2,})/g,
 ];
+
+/**
+ * Refuses a CHAIN_ID / FLASH_LIQUIDATOR pair that belongs to two different chains.
+ *
+ * The phone failure was `CHAIN_ID=8453` with the Ethereum mainnet contract, which
+ * is a real address on the wrong chain: nothing reverts until the first send.
+ * Returns the exact env key and value to set, or undefined when the pair is valid.
+ */
+export function chainContractEnvProblem(env: Record<string, string | undefined>): string | undefined {
+  const rawContract = env.FLASH_LIQUIDATOR?.trim();
+  if (rawContract === undefined || rawContract === '' || isPlaceholderValue(rawContract)) return undefined;
+  if (!isAddress(rawContract)) {
+    return 'FLASH_LIQUIDATOR is not a valid address; set FLASH_LIQUIDATOR to a 0x address or remove it.';
+  }
+  const rawChain = env.CHAIN_ID?.trim();
+  const chainId = rawChain === undefined || rawChain === '' ? BASE_CHAIN_ID : Number(rawChain);
+  if (!Number.isInteger(chainId) || chainId <= 0) {
+    return `CHAIN_ID is "${String(rawChain)}", which is not a chain id; set CHAIN_ID=1 (ethereum) or CHAIN_ID=8453 (base).`;
+  }
+  if (!chainEntries().some((entry) => entry.chainId === chainId)) {
+    const known = chainEntries().map((entry) => `${entry.chainId} (${entry.name})`).join(', ');
+    return `CHAIN_ID ${chainId} has no entry in src/chains.ts: known chains: ${known}.`;
+  }
+  return contractChainRefusal(rawContract, chainId);
+}
 
 /** Every env-style name a source file reads. */
 export function envNamesReadInSource(source: string): string[] {

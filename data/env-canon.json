@@ -28,6 +28,11 @@
       "kind": "setting"
     },
     {
+      "name": "ALCHEMY_API_KEY",
+      "required": false,
+      "kind": "runtime"
+    },
+    {
       "name": "ALERT_NTFY_TOPIC",
       "required": false,
       "kind": "setting"
@@ -356,6 +361,11 @@
       "name": "GEMINI_API_KEY",
       "required": false,
       "kind": "setting"
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "required": false,
+      "kind": "runtime"
     },
     {
       "name": "GROQ_API_KEY",

@@ -7,15 +7,11 @@
  * --json       print the full snapshot JSON
  * --probe      (default) send one governed probe to keyless OK-limit RPC hosts and to keyed hosts whose saved key exists
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
 import {
   loadRateBudgetConfig,
   validateRateBudgetConfig,
-  schedulePerMinute,
   safeCallsPerHour,
   radarScanCost,
-  RateBudgetController,
   hasUsableLimit,
   sharedRateBudget,
   writeRateBudgetRecord,
@@ -36,7 +32,6 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-const schedule = schedulePerMinute(config);
 const safeHour = safeCallsPerHour(config);
 const radar = radarScanCost(config);
 

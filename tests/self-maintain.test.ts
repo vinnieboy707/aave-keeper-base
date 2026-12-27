@@ -4,9 +4,10 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
-  JOB_HOMES, KNOWN_FIXES, applyKnownFix, beginJob, advanceJob, buildDailyReport, drillController,
-  fillBudgetAndCheck, jobHomeLine, missingHeartbeats, readHeartbeats, recordIncident, renderStatusPage,
-  restartDecision, runBackup, runFaultLadder, runMaintenance, runRestoreDrill, shortTextFor, writeHeartbeat,
+  JOB_HOMES, KNOWN_FIXES, NODE_BASELINE_MAJOR, applyKnownFix, beginJob, advanceJob, buildDailyReport, drillController,
+  fillBudgetAndCheck, jobHomeLine, jobsStartedAt, missingHeartbeats, nodeMajorDrift, nodeMajorOf, readHeartbeats, readJobsStartedAt,
+  recordIncident, renderStatusPage, restartDecision, runBackup, runFaultLadder, runMaintenance, runRestoreDrill,
+  shortTextFor, writeHeartbeat,
 } from '../src/self-maintain.js';
 
 function tempRoot(): string { return mkdtempSync(join(tmpdir(), 'self-maintain-')); }
@@ -30,13 +31,53 @@ test('a stale or missing heartbeat raises one plain alert line with since and th
   const root = tempRoot();
   try {
     const job = JOB_HOMES.find((item) => item.id === 'watch:15m')!;
-    const missing = missingHeartbeats([job], [], NOW);
+    const missing = missingHeartbeats([job], [], NOW, { startedAt: NOW - 31 * 60_000 });
     assert.equal(missing.length, 1);
     assert.match(missing[0]!, /MISSING HEARTBEAT: job watch:15m has no heartbeat/);
+    assert.match(missing[0]!, /first full window ended/);
     assert.match(missing[0]!, /the system will retry it, then run npm run ops:self-maintain/);
     writeHeartbeat(root, { jobId: job.id, at: NOW - 10 * 60_000, status: 'OK', exitCode: 0 });
     assert.equal(missingHeartbeats([job], readHeartbeats(root), NOW).length, 0, 'a fresh heartbeat raises no alert');
     assert.equal(missingHeartbeats([job], readHeartbeats(root), NOW + 6 * 3_600_000).length, 1, 'an old heartbeat alerts');
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('a job that never ran stays quiet until its first full window passes, and a stale run still alerts', () => {
+  const root = tempRoot();
+  try {
+    const job = JOB_HOMES.find((item) => item.id === 'watch:15m')!;
+    const startedAt = jobsStartedAt(root, NOW);
+    assert.equal(readJobsStartedAt(root), startedAt);
+    assert.equal(jobsStartedAt(root, NOW + 10 * 60_000), startedAt, 'the first observation is kept as the window start');
+    assert.equal(missingHeartbeats(JOB_HOMES, [], NOW, { startedAt }).length, 0, 'no job alerts on its first observation');
+    assert.equal(missingHeartbeats([job], [], NOW + 29 * 60_000, { startedAt }).length, 0, 'quiet inside the first full window');
+    const afterWindow = missingHeartbeats([job], [], NOW + 31 * 60_000, { startedAt });
+    assert.equal(afterWindow.length, 1, 'a never-run job alerts after its first full window');
+    assert.match(afterWindow[0]!, /no heartbeat has ever been written/);
+    const ran = [{ jobId: job.id, at: NOW, atPt: '2026-12-26 13:00:00 PT', status: 'OK' as const, exitCode: 0 }];
+    assert.equal(missingHeartbeats([job], ran, NOW + 10 * 60_000, { startedAt }).length, 0, 'a fresh run is quiet');
+    const stale = missingHeartbeats([job], ran, NOW + 31 * 60_000, { startedAt });
+    assert.equal(stale.length, 1, 'a job that ran then went stale still alerts');
+    assert.match(stale[0]!, /last heartbeat was/);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('the host Node major matches the 24 baseline and drift fails the check', () => {
+  assert.equal(NODE_BASELINE_MAJOR, 24);
+  assert.equal(
+    nodeMajorOf(process.versions.node),
+    NODE_BASELINE_MAJOR,
+    `host Node ${process.versions.node} major must match baseline major ${NODE_BASELINE_MAJOR}`,
+  );
+  assert.equal(nodeMajorDrift(process.versions.node), undefined);
+  assert.match(nodeMajorDrift('v22.24.0') ?? '', /Node v22\.24\.0 drifts from baseline major 24/);
+  const root = tempRoot();
+  try {
+    const report = runMaintenance(root, NOW, { depsCurrent: true, testsPass: true, lagDays: 0 });
+    const node = report.checks.find((check) => check.name === 'Node version matches the baseline');
+    assert.equal(node?.ok, true);
+    assert.equal(node?.detail, 'Node major is 24');
+    assert.equal(report.open.some((item) => /Node version drifts/.test(item)), false);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
@@ -57,7 +98,7 @@ test('fault drill kill the keeper: stale heartbeat is found, restarted and incid
   try {
     const job = JOB_HOMES.find((item) => item.id === 'watchdog:5m')!;
     writeHeartbeat(root, { jobId: 'keeper', at: NOW - 300_000, status: 'OK', exitCode: 0 });
-    const alerts = missingHeartbeats([job], readHeartbeats(root), NOW);
+    const alerts = missingHeartbeats([job], readHeartbeats(root), NOW, { startedAt: NOW - 3_600_000 });
     assert.equal(alerts.length, 1);
     const outcome = runFaultLadder('dead_process', NOW, {
       retry: () => ({ ok: false, exitCode: 1, detail: 'keeper still not answering' }),

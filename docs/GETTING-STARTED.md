@@ -26,19 +26,25 @@ only by you. Every value in both files starts commented out.
 
 ## 3. Put three values in the user file
 
-Open `~/.config/aave-keeper/secrets.env` and uncomment exactly three lines:
+Open `~/.config/aave-keeper/secrets.env` and uncomment exactly three lines for
+the Ethereum mainnet keeper (chain 1; the chain the phone keeper is meant to run):
 
 ```text
-FLASH_LIQUIDATOR=0xb157626af1AFC4438222895540Fad665D97C807d
+CHAIN_ID=1
+FLASH_LIQUIDATOR=0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa
 PROFIT_FLOOR_BPS=1
-BASE_RPC_URL=https://your-base-rpc-endpoint
 ```
 
-`0xb157626…807d` is the old live v4 contract; v3 `0xe6d017…0e2ee` and v2 `0x931aD…E083`
-are superseded and still unpaused. The repo default and owner target are 1 bps.
-Leave `PROFIT_FLOOR_BPS` unset and the keeper and preflight adopt the contract's
-live `minProfitBps`; set it to pin the value, and a mismatch refuses to start and
-names both numbers.
+`0xeD36Fb8…C0Fa` is the live Ethereum mainnet contract. On chain 1 you can also
+leave `FLASH_LIQUIDATOR` unset and the chain table supplies the same address; if
+you set it, `CHAIN_ID` and `FLASH_LIQUIDATOR` must belong to the same chain.
+The phone project `.env` must not hold `CHAIN_ID=8453` beside the mainnet
+contract; `npm run check:env-canon` refuses that pair and names the value to set.
+The Base deployment is separate (`0xb157626…807d` on chain 8453); v3
+`0xe6d017…0e2ee` and v2 `0x931aD…E083` are superseded and still unpaused. The
+repo default and owner target are 1 bps. Leave `PROFIT_FLOOR_BPS` unset and the
+keeper and preflight adopt the contract's live `minProfitBps`; set it to pin the
+value, and a mismatch refuses to start and names both numbers.
 
 ## 4. Prove the documentation matches the code
 

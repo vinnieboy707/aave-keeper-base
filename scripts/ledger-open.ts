@@ -11,10 +11,10 @@
  * It runs once. A second opening would restate history, which is the one thing an
  * append-only book must not do; corrections are new entries, not edits.
  */
-import { createPublicClient, formatEther, formatUnits, http, type Address } from 'viem';
+import { createPublicClient, formatEther, formatUnits, http, zeroAddress, type Address } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import { base } from 'viem/chains';
 import { flashLiquidatorAbi } from '../src/abi.js';
+import { chainEntry } from '../src/chains.js';
 import {
   EQUITY_ACCOUNT,
   appendLedger,
@@ -35,6 +35,22 @@ async function main(): Promise<void> {
     throw new Error('no keeper key: set PRIVATE_KEY or KEYSTORE_FILE so the address to open the books for is known');
   }
   const signer = privateKeyToAccount(cfg.privateKey).address;
+  const chain = chainEntry(cfg.chainId);
+  const recorded = chain.flashLiquidator;
+  const contract = cfg.flashLiquidator ?? recorded;
+  if (recorded === zeroAddress) {
+    throw new Error(
+      `refusing to open the books on ${chain.name} (chain ${chain.chainId}): src/chains.ts records no FlashLiquidator for this chain. ` +
+        `Set FLASH_LIQUIDATOR only after a deployment is recorded for ${chain.name} in src/chains.ts.`,
+    );
+  }
+  if (contract.toLowerCase() !== recorded.toLowerCase()) {
+    throw new Error(
+      `refusing to open the books on ${chain.name} (chain ${chain.chainId}): FLASH_LIQUIDATOR is ${contract}, ` +
+        `but the FlashLiquidator recorded for ${chain.name} in src/chains.ts is ${recorded}. ` +
+        `Set FLASH_LIQUIDATOR=${recorded} on ${chain.name}, or remove FLASH_LIQUIDATOR and run with CHAIN_ID=${chain.chainId}.`,
+    );
+  }
 
   const already = ledgerEntries().filter((entry) => entry.kind === 'opening');
   if (already.length > 0) {
@@ -44,21 +60,20 @@ async function main(): Promise<void> {
     );
   }
 
-  const client = createPublicClient({ chain: base, transport: http(cfg.rpcUrls[0], { retryCount: 2, timeout: 30_000 }) });
+  const client = createPublicClient({ chain: chain.viemChain, transport: http(cfg.rpcUrls[0], { retryCount: 2, timeout: 30_000 }) });
   const chainId = await client.getChainId();
-  if (chainId !== 8453) throw new Error(`refusing to read: RPC is chain ${chainId}, expected 8453`);
+  if (chainId !== cfg.chainId) {
+    throw new Error(`refusing to read: RPC is chain ${chainId}, expected ${cfg.chainId} (${chain.name})`);
+  }
 
   // The books cover two wallets: profit is paid by the contract to its owner,
   // gas is spent by the signer. Open both, or the first profit is an immediate
   // reconcile discrepancy. See `custodyAddresses()`.
-  const owner =
-    cfg.flashLiquidator === undefined
-      ? undefined
-      : ((await client.readContract({
-          address: cfg.flashLiquidator,
-          abi: flashLiquidatorAbi,
-          functionName: 'owner',
-        })) as Address);
+  const owner = (await client.readContract({
+    address: contract,
+    abi: flashLiquidatorAbi,
+    functionName: 'owner',
+  })) as Address;
   const addresses = custodyAddresses({ owner, signer });
   if (addresses === undefined) throw new Error('no signer address to open the books for');
 

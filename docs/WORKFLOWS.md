@@ -107,7 +107,7 @@ What this means:
 
 ### `verify.yml`
 
-Runs `npm run verify` on push and pull request on Node 22 with Foundry and
+Runs `npm run verify` on push and pull request on Node 24 with Foundry and
 actionlint installed at a pinned version. The job uses
 `vars.CI_RUNNER || 'ubuntu-latest'`, has a 60-minute timeout and read-only
 contents permission. Guard: `tests/workflows-check.test.ts`.

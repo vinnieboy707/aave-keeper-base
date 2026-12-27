@@ -233,7 +233,7 @@ describe('the reserve reader', () => {
         multicalls += 1;
         assert.equal(args.to, MULTICALL3);
         assert.equal(args.blockNumber, 1234n, 'the batch is pinned to the block read once');
-        const decoded = decodeFunctionData({ abi: aggregate3Abi, functionName: 'aggregate3', data: args.data });
+        const decoded = decodeFunctionData({ abi: aggregate3Abi, data: args.data });
         const calls = decoded.args[0] as readonly { target: Address; callData: Hex }[];
         assert.equal(calls.length, reserves.length * 3);
         const rows = calls.map((call) => {
@@ -294,7 +294,7 @@ describe('the reserve reader', () => {
         return 99n;
       },
       async call(args) {
-        const decoded = decodeFunctionData({ abi: aggregate3Abi, functionName: 'aggregate3', data: args.data });
+        const decoded = decodeFunctionData({ abi: aggregate3Abi, data: args.data });
         const calls = decoded.args[0] as readonly { target: Address; callData: Hex }[];
         assert.ok(calls.length > 0);
         const rows = calls.map(() => ({ success: false, returnData: '0x' as Hex }));
@@ -317,7 +317,7 @@ describe('the reserve reader', () => {
       },
       async call(args) {
         blocks.push(args.blockNumber);
-        const decoded = decodeFunctionData({ abi: aggregate3Abi, functionName: 'aggregate3', data: args.data });
+        const decoded = decodeFunctionData({ abi: aggregate3Abi, data: args.data });
         const calls = decoded.args[0] as readonly { target: Address; callData: Hex }[];
         const rows = calls.map((call) => {
           const inner = decodeFunctionData({ abi: erc20Abi, data: call.callData });

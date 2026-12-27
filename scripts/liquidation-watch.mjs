@@ -64,7 +64,6 @@ const DATA_PROVIDER = requireConfirmed(TARGETS.lending.dataProvider, 'lending.da
 const HOSTS = TARGETS.rpc.callHosts;
 const LEGACY = TARGETS.chain === 'ethereum';
 const SCOUT_COMMAND = `scout:${LEGACY ? 'mainnet' : TARGETS.chain}`;
-const WATCH_COMMAND = `watch:${LEGACY ? 'mainnet' : TARGETS.chain}`;
 const WATCHLIST = join('data', 'liquidation-scout', LEGACY ? 'watchlist.json' : `watchlist-${TARGETS.chain}.json`);
 const OUTPUT_PATH = LEGACY ? WATCH_OUTPUT_PATH : join('jobs', `watch-${TARGETS.chain}`, 'last.json');
 const OUTPUT_SCHEMA = LEGACY ? WATCH_OUTPUT_SCHEMA : `watch-${TARGETS.chain}/v1`;

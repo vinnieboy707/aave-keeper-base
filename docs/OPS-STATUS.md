@@ -46,6 +46,4 @@ Generated 2026-12-26 13:31:05 PT. This page is written by the self-maintain syst
 ## Open Items That Need Chenzo Today
 
 - Ledger is missing or unopened; Chenzo must run ledger:open or direct the opening entry.
-- Node 24.22.1 drifts from baseline major 22; Chenzo or the host decides the baseline change.
-- Node version drifts from baseline major 22; Chenzo or the host decides the baseline change.
 - Ledger is missing or out of step; opening the ledger or correcting it needs Chenzo.

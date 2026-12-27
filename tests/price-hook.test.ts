@@ -527,14 +527,14 @@ describe('the watchlist, the holdings map and the repeat file', () => {
   ]);
   const sourceAbi = parseAbi(['function getSourceOfAsset(address asset) view returns (address)']);
   function aggregateCalls(data: Hex): readonly unknown[] {
-    const decoded = decodeFunctionData({ abi: aggregate3Abi, functionName: 'aggregate3', data });
+    const decoded = decodeFunctionData({ abi: aggregate3Abi, data });
     return (decoded.args[0] as readonly unknown[] | undefined) ?? [];
   }
   function exposureResult(aToken: bigint, variableDebt: bigint, usageAsCollateral: boolean): Hex {
     return encodeFunctionResult({
       abi: dataProviderAbi,
       functionName: 'getUserReserveData',
-      result: [aToken, 0n, variableDebt, 0n, 0n, 0n, 0n, 0n, usageAsCollateral],
+      result: [aToken, 0n, variableDebt, 0n, 0n, 0n, 0n, 0, usageAsCollateral],
     });
   }
   function aggregateResult(rows: Array<{ success: boolean; returnData: Hex }>): Hex {
@@ -712,8 +712,9 @@ describe('the watchlist, the holdings map and the repeat file', () => {
 
     const failed = await readPriceSourcesBatched({
       client: {
-        call: async (args) =>
-          aggregateResult(aggregateCalls(args.data).map(() => ({ success: false, returnData: '0x' as Hex }))),
+        call: async (args) => ({
+          data: aggregateResult(aggregateCalls(args.data).map(() => ({ success: false, returnData: '0x' as Hex }))),
+        }),
       },
       oracle: CONTRACT,
       assets: [ASSET_C],

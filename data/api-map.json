@@ -1314,7 +1314,9 @@
             "log ${index} for blocks ${range.fromBlock}..${range.toBlock} is not an object",
             "log ${index} for blocks ${range.fromBlock}..${range.toBlock} is not from the Aave V3 Pool"
           ],
-          "callers": []
+          "callers": [
+            "scripts/opportunity-radar.ts"
+          ]
         },
         {
           "module": "src/aave-history-scan.ts",
@@ -1780,7 +1782,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/serve.ts"
+            "scripts/serve.ts",
+            "scripts/site-serve.ts"
           ]
         },
         {
@@ -1817,6 +1820,7 @@
             "scripts/preflight.ts",
             "scripts/sanctions-refresh.ts",
             "scripts/serve.ts",
+            "scripts/site-serve.ts",
             "scripts/supabase-sync.ts",
             "src/aave-health-sweep.ts",
             "src/aave-history-scan.ts",
@@ -1833,6 +1837,7 @@
             "src/prepared.ts",
             "src/readiness.ts",
             "src/sanctions.ts",
+            "src/site-pages.ts",
             "src/spec.ts",
             "src/timeline.ts"
           ]
@@ -1867,7 +1872,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/serve.ts"
+            "scripts/serve.ts",
+            "scripts/site-serve.ts"
           ]
         },
         {
@@ -1889,7 +1895,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/serve.ts"
+            "scripts/serve.ts",
+            "scripts/site-serve.ts"
           ]
         },
         {
@@ -1921,7 +1928,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/serve.ts"
+            "scripts/serve.ts",
+            "scripts/site-serve.ts"
           ]
         },
         {
@@ -1952,7 +1960,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/serve.ts"
+            "scripts/serve.ts",
+            "scripts/site-serve.ts"
           ]
         },
         {
@@ -1991,7 +2000,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/serve.ts"
+            "scripts/serve.ts",
+            "scripts/site-serve.ts"
           ]
         },
         {
@@ -2024,7 +2034,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/serve.ts"
+            "scripts/serve.ts",
+            "scripts/site-serve.ts"
           ]
         }
       ]
@@ -3248,6 +3259,7 @@
             "scripts/aave-history-scan.ts",
             "scripts/activate.ts",
             "scripts/allow-paths.ts",
+            "scripts/arbitrage-scan.ts",
             "scripts/balance.ts",
             "scripts/chains-config-check.ts",
             "scripts/db-sync.ts",
@@ -3257,6 +3269,7 @@
             "scripts/headstart.ts",
             "scripts/keeper-command.ts",
             "scripts/loops-check.ts",
+            "scripts/opportunity-radar.ts",
             "scripts/pool-scan.ts",
             "scripts/rehearse-first-send.ts",
             "scripts/rescue-tokens.ts",
@@ -4673,8 +4686,8 @@
     },
     {
       "path": "src/api-clients.ts",
-      "sha256": "a4d424a9148208e726dfc8f78e68af847af9b15bcc9644d3a22b7f34570a2f28",
-      "lines": 404,
+      "sha256": "01f0dd3f907137cd2291a8513c5325475db0f28981675436e7625df791c2a8db",
+      "lines": 405,
       "imports": [
         {
           "local": "Address",
@@ -4685,13 +4698,18 @@
           "local": "PublicClient",
           "imported": "PublicClient",
           "from": "viem"
+        },
+        {
+          "local": "budgetedFetch",
+          "imported": "budgetedFetch",
+          "from": "./rate-budget.js"
         }
       ],
       "functions": [
         {
           "module": "src/api-clients.ts",
           "name": "oneInchQuote",
-          "line": 63,
+          "line": 64,
           "params": [
             {
               "name": "input",
@@ -4711,6 +4729,7 @@
           "calls": [
             "String",
             "authHeaders",
+            "budgetedFetch",
             "readJson",
             "requireKey",
             "toString"
@@ -4728,7 +4747,7 @@
         {
           "module": "src/api-clients.ts",
           "name": "oneInchSpotPrice",
-          "line": 90,
+          "line": 91,
           "params": [
             {
               "name": "input",
@@ -4742,6 +4761,7 @@
           "calls": [
             "String",
             "authHeaders",
+            "budgetedFetch",
             "isArray",
             "readJson",
             "requireKey",
@@ -4760,7 +4780,7 @@
         {
           "module": "src/api-clients.ts",
           "name": "oneInchSwap",
-          "line": 125,
+          "line": 126,
           "params": [
             {
               "name": "input",
@@ -4779,6 +4799,7 @@
           "calls": [
             "String",
             "authHeaders",
+            "budgetedFetch",
             "isFinite",
             "readJson",
             "requireKey",
@@ -4799,7 +4820,7 @@
         {
           "module": "src/api-clients.ts",
           "name": "etherscanV2",
-          "line": 169,
+          "line": 170,
           "params": [
             {
               "name": "input",
@@ -4812,6 +4833,7 @@
           "complete": false,
           "calls": [
             "String",
+            "budgetedFetch",
             "entries",
             "readJson",
             "requireKey",
@@ -4832,7 +4854,7 @@
         {
           "module": "src/api-clients.ts",
           "name": "etherscanSource",
-          "line": 186,
+          "line": 187,
           "params": [
             {
               "name": "input",
@@ -4861,7 +4883,7 @@
         {
           "module": "src/api-clients.ts",
           "name": "etherscanTxList",
-          "line": 211,
+          "line": 212,
           "params": [
             {
               "name": "input",
@@ -4890,7 +4912,7 @@
         {
           "module": "src/api-clients.ts",
           "name": "etherscanLogs",
-          "line": 237,
+          "line": 238,
           "params": [
             {
               "name": "input",
@@ -4919,7 +4941,7 @@
         {
           "module": "src/api-clients.ts",
           "name": "jupiterQuote",
-          "line": 272,
+          "line": 273,
           "params": [
             {
               "name": "input",
@@ -4939,6 +4961,7 @@
           "calls": [
             "BigInt",
             "String",
+            "budgetedFetch",
             "isInteger",
             "readJson",
             "test",
@@ -4953,12 +4976,14 @@
           "refusals": [
             "jupiter quote"
           ],
-          "callers": []
+          "callers": [
+            "src/solana.ts"
+          ]
         },
         {
           "module": "src/api-clients.ts",
           "name": "readChainlinkFeed",
-          "line": 343,
+          "line": 344,
           "params": [
             {
               "name": "input",
@@ -4999,7 +5024,7 @@
         {
           "module": "src/api-clients.ts",
           "name": "chainlinkGapBps",
-          "line": 373,
+          "line": 374,
           "params": [
             {
               "name": "link",
@@ -5760,6 +5785,7 @@
             "arbitrage optimal size: loanRaw must be a non-negative bigint, got ${String(loanRaw)}"
           ],
           "callers": [
+            "scripts/arbitrage-scan.ts",
             "src/keeper.ts",
             "src/roll.ts"
           ]
@@ -6031,9 +6057,14 @@
     },
     {
       "path": "src/arbitrage.ts",
-      "sha256": "9f87867c884c709164f5b471e1a136369bd61e2b111ef947441ccde25ef3a6c4",
-      "lines": 810,
+      "sha256": "77802608a4ae8f3614bc5918ddbcfa65773811327b540861019df7cc6e8eb918",
+      "lines": 1083,
       "imports": [
+        {
+          "local": "encodeFunctionData",
+          "imported": "encodeFunctionData",
+          "from": "viem"
+        },
         {
           "local": "parseAbi",
           "imported": "parseAbi",
@@ -6140,8 +6171,95 @@
         },
         {
           "module": "src/arbitrage.ts",
+          "name": "arbExecutablePairForChain",
+          "line": 351,
+          "params": [
+            {
+              "name": "chainId",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "ArbExecutablePair | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/arbitrage-scan.ts"
+          ]
+        },
+        {
+          "module": "src/arbitrage.ts",
+          "name": "buildArbExecuteRoute",
+          "line": 409,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  pair: ArbPair;\n  fromVenueId: string;\n  amount: bigint;\n  minOut: bigint;\n  minProfitUsd?: bigint;\n  deadline: bigint;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "{ ok: true; route: FlashLiquidatorRoute } | { ok: false; reason: string }",
+          "returnKeys": [
+            "ok",
+            "reason",
+            "route"
+          ],
+          "complete": true,
+          "calls": [
+            "executablePairRefusal",
+            "find",
+            "leg"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/arbitrage-scan.ts"
+          ]
+        },
+        {
+          "module": "src/arbitrage.ts",
+          "name": "encodeArbExecuteRoute",
+          "line": 468,
+          "params": [
+            {
+              "name": "route",
+              "type": "FlashLiquidatorRoute",
+              "optional": false
+            }
+          ],
+          "returns": "`0x${string}`",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "encodeFunctionData"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/arbitrage-scan.ts"
+          ]
+        },
+        {
+          "module": "src/arbitrage.ts",
           "name": "createEvmQuoteFn",
-          "line": 273,
+          "line": 546,
           "params": [
             {
               "name": "env",
@@ -6188,7 +6306,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbTokenToUsd",
-          "line": 371,
+          "line": 644,
           "params": [
             {
               "name": "amount",
@@ -6230,7 +6348,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "computeArbNet",
-          "line": 409,
+          "line": 682,
           "params": [
             {
               "name": "input",
@@ -6267,7 +6385,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbFloorVerdict",
-          "line": 438,
+          "line": 711,
           "params": [
             {
               "name": "input",
@@ -6292,7 +6410,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbCapVerdict",
-          "line": 451,
+          "line": 724,
           "params": [
             {
               "name": "policy",
@@ -6333,7 +6451,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "recordArbRevert",
-          "line": 464,
+          "line": 737,
           "params": [
             {
               "name": "consecutiveReverts",
@@ -6370,7 +6488,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbSendGate",
-          "line": 485,
+          "line": 758,
           "params": [
             {
               "name": "input",
@@ -6404,7 +6522,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "evaluateArbDirection",
-          "line": 547,
+          "line": 820,
           "params": [
             {
               "name": "input",
@@ -6456,7 +6574,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbOpportunitySource",
-          "line": 693,
+          "line": 966,
           "params": [
             {
               "name": "input",
@@ -6497,7 +6615,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "arbReadOnlyGuard",
-          "line": 736,
+          "line": 1009,
           "params": [],
           "returns": "string",
           "returnKeys": [],
@@ -6516,7 +6634,7 @@
         {
           "module": "src/arbitrage.ts",
           "name": "runArbReplay",
-          "line": 772,
+          "line": 1045,
           "params": [
             {
               "name": "deps",
@@ -7152,8 +7270,8 @@
     },
     {
       "path": "src/borrowers.ts",
-      "sha256": "805f336bd8f2af4e76e7669bb4c6da420d19e36610657a870b4e8e31a54fa055",
-      "lines": 405,
+      "sha256": "793cb357b73f2e62527e967e399ba0a738247a666a1a3b74d897d436bcd35f74",
+      "lines": 427,
       "imports": [
         {
           "local": "createPublicClient",
@@ -7209,13 +7327,23 @@
           "local": "redactSecrets",
           "imported": "redactSecrets",
           "from": "./logger.js"
+        },
+        {
+          "local": "evmScoutTargets",
+          "imported": "evmScoutTargets",
+          "from": "./scout-targets.mjs"
+        },
+        {
+          "local": "ScoutBorrowLog",
+          "imported": "ScoutBorrowLog",
+          "from": "./scout-targets.mjs"
         }
       ],
       "functions": [
         {
           "module": "src/borrowers.ts",
           "name": "defaultBorrowChunkBlocks",
-          "line": 59,
+          "line": 79,
           "params": [
             {
               "name": "chainId",
@@ -7226,19 +7354,24 @@
           "returns": "bigint",
           "returnKeys": [],
           "complete": false,
-          "calls": [],
+          "calls": [
+            "BigInt",
+            "confirmedBorrowLog"
+          ],
           "writes": {
             "files": [],
             "tables": [],
             "chain": []
           },
-          "refusals": [],
+          "refusals": [
+            "FAILED-READ borrowLog chunkBlocks on chain ${chainId}"
+          ],
           "callers": []
         },
         {
           "module": "src/borrowers.ts",
           "name": "borrowLogHostUrls",
-          "line": 98,
+          "line": 120,
           "params": [
             {
               "name": "cfg",
@@ -7251,6 +7384,7 @@
           "complete": false,
           "calls": [
             "add",
+            "fallbackHostsFor",
             "has",
             "hostLabel",
             "push",
@@ -8391,8 +8525,8 @@
     },
     {
       "path": "src/chain.ts",
-      "sha256": "908f6bd7c49a558f325ee1a9250fe305b994424418574a5db8a230ce81641055",
-      "lines": 1094,
+      "sha256": "6fc85efe0efe31ec443c8e1512154aa0649717a080aadb84bf8c72fddd7aa3f9",
+      "lines": 1167,
       "imports": [
         {
           "local": "createPublicClient",
@@ -8508,13 +8642,38 @@
           "local": "mainnetWriteTransport",
           "imported": "mainnetWriteTransport",
           "from": "./write-path.js"
+        },
+        {
+          "local": "RateBudgetController",
+          "imported": "RateBudgetController",
+          "from": "./rate-budget.js"
+        },
+        {
+          "local": "loadRateBudgetConfig",
+          "imported": "loadRateBudgetConfig",
+          "from": "./rate-budget.js"
+        },
+        {
+          "local": "RateBudgetConfig",
+          "imported": "RateBudgetConfig",
+          "from": "./rate-budget.js"
+        },
+        {
+          "local": "RateBudgetLease",
+          "imported": "RateBudgetLease",
+          "from": "./rate-budget.js"
+        },
+        {
+          "local": "RateHost",
+          "imported": "RateHost",
+          "from": "./rate-budget.js"
         }
       ],
       "functions": [
         {
           "module": "src/chain.ts",
           "name": "socketSendBeforeOpen",
-          "line": 34,
+          "line": 41,
           "params": [
             {
               "name": "err",
@@ -8541,7 +8700,7 @@
         {
           "module": "src/chain.ts",
           "name": "prewarmRpcSocket",
-          "line": 98,
+          "line": 105,
           "params": [
             {
               "name": "url",
@@ -8585,7 +8744,7 @@
         {
           "module": "src/chain.ts",
           "name": "rpcHostLabel",
-          "line": 128,
+          "line": 135,
           "params": [
             {
               "name": "url",
@@ -8610,7 +8769,7 @@
         {
           "module": "src/chain.ts",
           "name": "hostBudgetFor",
-          "line": 298,
+          "line": 305,
           "params": [
             {
               "name": "url",
@@ -8640,7 +8799,7 @@
         {
           "module": "src/chain.ts",
           "name": "looksRateLimited",
-          "line": 1020,
+          "line": 1093,
           "params": [
             {
               "name": "message",
@@ -8668,7 +8827,7 @@
         {
           "module": "src/chain.ts",
           "name": "createClient",
-          "line": 1029,
+          "line": 1102,
           "params": [
             {
               "name": "cfg",
@@ -8704,7 +8863,7 @@
         {
           "module": "src/chain.ts",
           "name": "createWriteTransport",
-          "line": 1047,
+          "line": 1120,
           "params": [
             {
               "name": "cfg",
@@ -8749,7 +8908,7 @@
         {
           "module": "src/chain.ts",
           "name": "createWallet",
-          "line": 1057,
+          "line": 1130,
           "params": [
             {
               "name": "cfg",
@@ -8787,7 +8946,7 @@
         {
           "module": "src/chain.ts",
           "name": "closeRpcSockets",
-          "line": 1081,
+          "line": 1154,
           "params": [
             {
               "name": "url",
@@ -8822,8 +8981,8 @@
     },
     {
       "path": "src/chains.ts",
-      "sha256": "3009d5e509bee31aa2c657ecb1f7646fb700ef795c996668194fbcdfdeee85e6",
-      "lines": 770,
+      "sha256": "4998125f602d2d1d9737cf897688650357344c49be6ecca10ebeab8e7d8a994e",
+      "lines": 775,
       "imports": [
         {
           "local": "getAddress",
@@ -8900,7 +9059,7 @@
         {
           "module": "src/chains.ts",
           "name": "solanaChainEntry",
-          "line": 289,
+          "line": 294,
           "params": [],
           "returns": "NonEvmChainEntry",
           "returnKeys": [],
@@ -8917,7 +9076,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainEntries",
-          "line": 305,
+          "line": 310,
           "params": [],
           "returns": "readonly ChainEntry[]",
           "returnKeys": [],
@@ -8932,14 +9091,16 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/opportunity-radar.ts",
             "scripts/rpc-check.ts",
-            "scripts/verify-chains.ts"
+            "scripts/verify-chains.ts",
+            "src/env-canon.ts"
           ]
         },
         {
           "module": "src/chains.ts",
           "name": "chainEntry",
-          "line": 310,
+          "line": 315,
           "params": [
             {
               "name": "chainId",
@@ -8966,13 +9127,16 @@
           ],
           "callers": [
             "scripts/allow-paths.ts",
+            "scripts/arbitrage-scan.ts",
             "scripts/chains-config-check.ts",
+            "scripts/daily-ops.ts",
             "scripts/deploy-gate.ts",
             "scripts/deploy.ts",
             "scripts/finish-mainnet.ts",
             "scripts/fork-mainnet.ts",
             "scripts/keeper-command.ts",
             "scripts/keys-check.ts",
+            "scripts/ledger-open.ts",
             "scripts/measure-base-venues.ts",
             "scripts/preflight.ts",
             "scripts/rehearse-first-send.ts",
@@ -8997,7 +9161,7 @@
         {
           "module": "src/chains.ts",
           "name": "checksumRefusal",
-          "line": 327,
+          "line": 332,
           "params": [
             {
               "name": "entry",
@@ -9023,7 +9187,7 @@
         {
           "module": "src/chains.ts",
           "name": "assertChecksummedEntry",
-          "line": 341,
+          "line": 346,
           "params": [
             {
               "name": "entry",
@@ -9048,7 +9212,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroEntryFields",
-          "line": 346,
+          "line": 351,
           "params": [
             {
               "name": "entry",
@@ -9074,7 +9238,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployEntryRefusal",
-          "line": 355,
+          "line": 360,
           "params": [
             {
               "name": "entry",
@@ -9102,7 +9266,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainIdRefusal",
-          "line": 365,
+          "line": 370,
           "params": [
             {
               "name": "rpcChainId",
@@ -9132,7 +9296,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployerRefusal",
-          "line": 378,
+          "line": 383,
           "params": [
             {
               "name": "signer",
@@ -9164,7 +9328,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractSignerRefusal",
-          "line": 397,
+          "line": 402,
           "params": [
             {
               "name": "signer",
@@ -9194,7 +9358,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroAddressRefusal",
-          "line": 403,
+          "line": 408,
           "params": [
             {
               "name": "args",
@@ -9225,7 +9389,7 @@
         {
           "module": "src/chains.ts",
           "name": "constructorRefusal",
-          "line": 416,
+          "line": 421,
           "params": [
             {
               "name": "args",
@@ -9271,7 +9435,7 @@
         {
           "module": "src/chains.ts",
           "name": "gasFloorRefusal",
-          "line": 462,
+          "line": 467,
           "params": [
             {
               "name": "input",
@@ -9296,7 +9460,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractChainRefusal",
-          "line": 489,
+          "line": 494,
           "params": [
             {
               "name": "address",
@@ -9323,13 +9487,14 @@
           },
           "refusals": [],
           "callers": [
-            "src/config.ts"
+            "src/config.ts",
+            "src/env-canon.ts"
           ]
         },
         {
           "module": "src/chains.ts",
           "name": "operatorRefusal",
-          "line": 514,
+          "line": 519,
           "params": [
             {
               "name": "input",
@@ -9356,7 +9521,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployRefusals",
-          "line": 556,
+          "line": 561,
           "params": [
             {
               "name": "input",
@@ -9390,7 +9555,7 @@
         {
           "module": "src/chains.ts",
           "name": "verifyChainEntry",
-          "line": 601,
+          "line": 606,
           "params": [
             {
               "name": "client",
@@ -9482,7 +9647,8 @@
           "refusals": [],
           "callers": [
             "scripts/profit-report.ts",
-            "src/attempts.ts"
+            "src/attempts.ts",
+            "src/daily-ops.ts"
           ]
         },
         {
@@ -9516,6 +9682,7 @@
           "refusals": [],
           "callers": [
             "scripts/arbitrage-scan.ts",
+            "scripts/daily-ops.ts",
             "scripts/eyes-scan.ts",
             "src/arbitrage.ts",
             "src/eyes.ts",
@@ -10204,6 +10371,7 @@
             "scripts/ops-apply.ts",
             "scripts/ops-monitor.ts",
             "scripts/serve.ts",
+            "scripts/site-serve.ts",
             "scripts/supabase-sync.ts",
             "src/index.ts",
             "src/secrets.ts"
@@ -11167,15 +11335,716 @@
       ]
     },
     {
+      "path": "src/daily-ops.ts",
+      "sha256": "baff8995e257d3ba1dca046ece81fbf8f2b327d7208b58b9ea120adfcc0b0e85",
+      "lines": 457,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "renameSync",
+          "imported": "renameSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "rmSync",
+          "imported": "rmSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "statSync",
+          "imported": "statSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "losAngelesTime",
+          "imported": "losAngelesTime",
+          "from": "./clock.js"
+        },
+        {
+          "local": "parseExecutions",
+          "imported": "parseExecutions",
+          "from": "./records.js"
+        },
+        {
+          "local": "renderCsv",
+          "imported": "renderCsv",
+          "from": "./records.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/daily-ops.ts",
+          "name": "pacificDate",
+          "line": 27,
+          "params": [
+            {
+              "name": "input",
+              "type": "Date | number | string",
+              "optional": true,
+              "default": "new Date()"
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "format",
+            "getTime",
+            "isFinite"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "invalid date: ${String(input)}"
+          ],
+          "callers": [
+            "scripts/daily-ops.ts"
+          ]
+        },
+        {
+          "module": "src/daily-ops.ts",
+          "name": "parseDateStamp",
+          "line": 34,
+          "params": [
+            {
+              "name": "value",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "{ year: number; month: number; day: number }",
+          "returnKeys": [
+            "day",
+            "month",
+            "year"
+          ],
+          "complete": true,
+          "calls": [
+            "Number",
+            "UTC",
+            "exec",
+            "getTime",
+            "getUTCDate",
+            "getUTCFullYear",
+            "getUTCMonth",
+            "isFinite",
+            "stringify",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "date ${value} is not a real calendar date",
+            "date must be YYYY-MM-DD, got ${JSON.stringify(value)}"
+          ],
+          "callers": [
+            "scripts/daily-ops.ts"
+          ]
+        },
+        {
+          "module": "src/daily-ops.ts",
+          "name": "addDays",
+          "line": 60,
+          "params": [
+            {
+              "name": "stamp",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "days",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "UTC",
+            "parseDateStamp",
+            "stampFromUtcDate"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/daily-ops.ts",
+          "name": "dayOfWeek",
+          "line": 67,
+          "params": [
+            {
+              "name": "stamp",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "UTC",
+            "getUTCDay",
+            "parseDateStamp"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/daily-ops.ts"
+          ]
+        },
+        {
+          "module": "src/daily-ops.ts",
+          "name": "weekForDate",
+          "line": 94,
+          "params": [
+            {
+              "name": "stamp",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "WeekInfo",
+          "returnKeys": [
+            "dates",
+            "label",
+            "monday",
+            "sunday",
+            "week",
+            "year"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "addDays",
+            "dayOfWeek",
+            "firstSundayOnOrAfterJan1",
+            "floor",
+            "from",
+            "padStart",
+            "parse",
+            "parseDateStamp",
+            "round"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "week for ${stamp} is ${week}, outside 01 to 52"
+          ],
+          "callers": [
+            "scripts/daily-ops.ts"
+          ]
+        },
+        {
+          "module": "src/daily-ops.ts",
+          "name": "completedWeekForRunDate",
+          "line": 111,
+          "params": [
+            {
+              "name": "runDate",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "WeekInfo",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "addDays",
+            "dayOfWeek",
+            "parseDateStamp",
+            "weekForDate"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/daily-ops.ts"
+          ]
+        },
+        {
+          "module": "src/daily-ops.ts",
+          "name": "dailyReportRelativePath",
+          "line": 117,
+          "params": [
+            {
+              "name": "kind",
+              "type": "DailyReportKind",
+              "optional": false
+            },
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "parseDateStamp"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/daily-ops.ts"
+          ]
+        },
+        {
+          "module": "src/daily-ops.ts",
+          "name": "weeklyReportPaths",
+          "line": 122,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "week",
+              "type": "WeekInfo",
+              "optional": false
+            }
+          ],
+          "returns": "{\n  zip: string;\n  markdown: string;\n  markdownRel: string;\n  zipRel: string;\n}",
+          "returnKeys": [
+            "markdown",
+            "markdownRel",
+            "zip",
+            "zipRel"
+          ],
+          "complete": true,
+          "calls": [
+            "join"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/daily-ops.ts",
+          "name": "assertReportExists",
+          "line": 134,
+          "params": [
+            {
+              "name": "path",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "existsSync",
+            "isFile",
+            "statSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "report guard FAILED: ${path} does not exist",
+            "report guard FAILED: ${path} is not a non-empty file"
+          ],
+          "callers": [
+            "scripts/daily-ops.ts"
+          ]
+        },
+        {
+          "module": "src/daily-ops.ts",
+          "name": "writeReportAtomic",
+          "line": 142,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "relPath",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "content",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "{ path: string; bytes: number }",
+          "returnKeys": [
+            "bytes",
+            "path"
+          ],
+          "complete": true,
+          "calls": [
+            "assertReportExists",
+            "dirname",
+            "join",
+            "mkdirSync",
+            "renameSync",
+            "trim",
+            "writeFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "refusing to write an empty report to ${relPath}"
+          ],
+          "callers": [
+            "scripts/daily-ops.ts"
+          ]
+        },
+        {
+          "module": "src/daily-ops.ts",
+          "name": "collectWeeklyInputs",
+          "line": 159,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "week",
+              "type": "WeekInfo",
+              "optional": false
+            }
+          ],
+          "returns": "WeeklyInputs",
+          "returnKeys": [
+            "missing",
+            "present"
+          ],
+          "complete": true,
+          "calls": [
+            "dailyReportRelativePath",
+            "existsSync",
+            "join",
+            "push",
+            "readFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/daily-ops.ts"
+          ]
+        },
+        {
+          "module": "src/daily-ops.ts",
+          "name": "recordsCsvForWeek",
+          "line": 186,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "week",
+              "type": "WeekInfo",
+              "optional": false
+            }
+          ],
+          "returns": "{ csv: string; rows: number; source: string }",
+          "returnKeys": [
+            "csv",
+            "rows",
+            "source"
+          ],
+          "complete": true,
+          "calls": [
+            "existsSync",
+            "forEach",
+            "isArray",
+            "join",
+            "pacificDate",
+            "parse",
+            "push",
+            "readFileSync",
+            "renderCsv",
+            "split",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "logs/audit.jsonl has unreadable line(s) ${bad.join(', ')}"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/daily-ops.ts",
+          "name": "crc32",
+          "line": 257,
+          "params": [
+            {
+              "name": "data",
+              "type": "Buffer",
+              "optional": false
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/daily-ops.ts",
+          "name": "buildZip",
+          "line": 272,
+          "params": [
+            {
+              "name": "entries",
+              "type": "readonly ZipEntry[]",
+              "optional": false
+            }
+          ],
+          "returns": "Buffer",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "UTC",
+            "alloc",
+            "concat",
+            "crc32",
+            "dosDateTime",
+            "from",
+            "includes",
+            "push",
+            "reduce",
+            "startsWith",
+            "stringify",
+            "trim",
+            "writeUInt16LE",
+            "writeUInt32LE"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "ZIP has too many entries",
+            "refusing to build an empty ZIP archive",
+            "unsafe ZIP entry name ${JSON.stringify(entry.name)}"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/daily-ops.ts",
+          "name": "renderWeeklyMarkdown",
+          "line": 340,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  week: WeekInfo;\n  generatedAt: Date;\n  files: readonly WeeklyFileRow[];\n  missing: readonly { relPath: string; date: string; kind: string }[];\n  recordsRows: number;\n  recordsSource: string;\n  zipBytes?: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "join",
+            "losAngelesTime",
+            "push",
+            "reduce",
+            "toISOString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/daily-ops.ts",
+          "name": "createWeeklyArchive",
+          "line": 378,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "week",
+              "type": "WeekInfo",
+              "optional": false
+            },
+            {
+              "name": "generatedAt",
+              "type": "Date",
+              "optional": true,
+              "default": "new Date()"
+            }
+          ],
+          "returns": "{\n  ok: true;\n  zipPath: string;\n  markdownPath: string;\n  files: WeeklyFileRow[];\n  zipBytes: number;\n} | {\n  ok: false;\n  markdownPath: string;\n  missing: WeeklyInputs['missing'];\n  reason: string;\n}",
+          "returnKeys": [
+            "files",
+            "markdownPath",
+            "missing",
+            "ok",
+            "reason",
+            "zipBytes",
+            "zipPath"
+          ],
+          "complete": true,
+          "calls": [
+            "assertReportExists",
+            "buildZip",
+            "byteLength",
+            "collectWeeklyInputs",
+            "dirname",
+            "existsSync",
+            "from",
+            "join",
+            "map",
+            "mkdirSync",
+            "recordsCsvForWeek",
+            "renameSync",
+            "renderWeeklyMarkdown",
+            "replace",
+            "rmSync",
+            "sort",
+            "weeklyReportPaths",
+            "writeFileSync",
+            "writeReportAtomic"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/daily-ops.ts"
+          ]
+        },
+        {
+          "module": "src/daily-ops.ts",
+          "name": "auditRecordCount",
+          "line": 453,
+          "params": [
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "{ records: number; skipped: number; duplicates: number }",
+          "returnKeys": [
+            "duplicates",
+            "records",
+            "skipped"
+          ],
+          "complete": true,
+          "calls": [
+            "parseExecutions",
+            "split"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        }
+      ]
+    },
+    {
       "path": "src/dashboard.ts",
-      "sha256": "b905e7cf75a220c6d690e288de432da08a9b39485e0af3ab34f64628c460e66c",
-      "lines": 900,
+      "sha256": "cac43c19daef7d6fd621fbb49ea7623e1221b95c1ec9a28ed6660db08899d085",
+      "lines": 1075,
       "imports": [],
       "functions": [
         {
           "module": "src/dashboard.ts",
           "name": "loginPage",
-          "line": 620,
+          "line": 791,
           "params": [
             {
               "name": "message",
@@ -11203,7 +12072,7 @@
         {
           "module": "src/dashboard.ts",
           "name": "dashboardPage",
-          "line": 642,
+          "line": 814,
           "params": [],
           "returns": "string",
           "returnKeys": [],
@@ -11450,7 +12319,8 @@
             "src/overview.ts",
             "src/phone-finish.ts",
             "src/roll.ts",
-            "src/rounds.ts"
+            "src/rounds.ts",
+            "src/site-pages.ts"
           ]
         },
         {
@@ -11524,12 +12394,15 @@
             "scripts/price-shock.ts",
             "scripts/rehearse-first-send.ts",
             "scripts/serve.ts",
+            "scripts/site-serve.ts",
             "scripts/status.ts",
             "src/aave-health-sweep.ts",
             "src/aave-history-scan.ts",
             "src/borrowers.ts",
             "src/hidden-input.ts",
+            "src/holdings.ts",
             "src/market.ts",
+            "src/price-hook.ts",
             "src/supabase.ts",
             "src/timing.ts"
           ]
@@ -12528,7 +13401,9 @@
             "S3_NO_QUORUM",
             "S3_NO_VOTE"
           ],
-          "callers": []
+          "callers": [
+            "src/supabase.ts"
+          ]
         },
         {
           "module": "src/end-to-end.ts",
@@ -12606,8 +13481,8 @@
     },
     {
       "path": "src/env-canon.ts",
-      "sha256": "c51210f84b7e803801a5a3b68613da15b8e5f20fa7867dc16547fa829ef7bad4",
-      "lines": 142,
+      "sha256": "001c9daa6c7211650850fe18ce57f54fb00d0d3ef4e9f5bab4ec92e781cf2b43",
+      "lines": 169,
       "imports": [
         {
           "local": "existsSync",
@@ -12625,6 +13500,26 @@
           "from": "node:path"
         },
         {
+          "local": "isAddress",
+          "imported": "isAddress",
+          "from": "viem"
+        },
+        {
+          "local": "BASE_CHAIN_ID",
+          "imported": "BASE_CHAIN_ID",
+          "from": "./chains.js"
+        },
+        {
+          "local": "chainEntries",
+          "imported": "chainEntries",
+          "from": "./chains.js"
+        },
+        {
+          "local": "contractChainRefusal",
+          "imported": "contractChainRefusal",
+          "from": "./chains.js"
+        },
+        {
           "local": "isPlaceholderValue",
           "imported": "isPlaceholderValue",
           "from": "./secrets.js"
@@ -12633,8 +13528,45 @@
       "functions": [
         {
           "module": "src/env-canon.ts",
+          "name": "chainContractEnvProblem",
+          "line": 53,
+          "params": [
+            {
+              "name": "env",
+              "type": "Record<string, string | undefined>",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "Number",
+            "String",
+            "chainEntries",
+            "contractChainRefusal",
+            "isAddress",
+            "isInteger",
+            "isPlaceholderValue",
+            "join",
+            "map",
+            "some",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/env-canon-check.ts"
+          ]
+        },
+        {
+          "module": "src/env-canon.ts",
           "name": "envNamesReadInSource",
-          "line": 45,
+          "line": 72,
           "params": [
             {
               "name": "source",
@@ -12664,7 +13596,7 @@
         {
           "module": "src/env-canon.ts",
           "name": "unknownEnvReads",
-          "line": 58,
+          "line": 85,
           "params": [
             {
               "name": "files",
@@ -12699,7 +13631,7 @@
         {
           "module": "src/env-canon.ts",
           "name": "loadEnvCanon",
-          "line": 73,
+          "line": 100,
           "params": [
             {
               "name": "cwd",
@@ -12750,7 +13682,7 @@
         {
           "module": "src/env-canon.ts",
           "name": "missingRequiredEnv",
-          "line": 118,
+          "line": 145,
           "params": [
             {
               "name": "env",
@@ -12783,7 +13715,7 @@
         {
           "module": "src/env-canon.ts",
           "name": "validateBootEnv",
-          "line": 135,
+          "line": 162,
           "params": [
             {
               "name": "env",
@@ -15580,6 +16512,7 @@
           "callers": [
             "scripts/arbitrage-scan.ts",
             "scripts/caps-check.ts",
+            "scripts/daily-ops.ts",
             "scripts/fork-mainnet.ts",
             "scripts/live-analysis.ts",
             "scripts/make-a-trade.ts",
@@ -16610,6 +17543,7 @@
           "callers": [
             "scripts/aave-health-sweep.ts",
             "scripts/crossing-watch.ts",
+            "scripts/opportunity-radar.ts",
             "scripts/price-shock.ts",
             "scripts/reliquidation-focus.ts",
             "src/aave-health-sweep.ts",
@@ -16803,9 +17737,7 @@
             "chain": []
           },
           "refusals": [],
-          "callers": [
-            "src/keeper.ts"
-          ]
+          "callers": []
         },
         {
           "module": "src/heartbeat.ts",
@@ -16962,9 +17894,19 @@
     },
     {
       "path": "src/holdings.ts",
-      "sha256": "260b1fb99a16d4588b91e970f4faac2971cfa26f84da89b3c17511dea40fa727",
-      "lines": 79,
+      "sha256": "4a6db67978286e4223ab2b8b2c4b7afa7b5ffa02c24021726ec9f46416b421d9",
+      "lines": 312,
       "imports": [
+        {
+          "local": "decodeFunctionResult",
+          "imported": "decodeFunctionResult",
+          "from": "viem"
+        },
+        {
+          "local": "encodeFunctionData",
+          "imported": "encodeFunctionData",
+          "from": "viem"
+        },
         {
           "local": "parseAbi",
           "imported": "parseAbi",
@@ -16976,16 +17918,41 @@
           "from": "viem"
         },
         {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        },
+        {
           "local": "HoldingToken",
           "imported": "HoldingToken",
           "from": "./balance-report.js"
+        },
+        {
+          "local": "log",
+          "imported": "log",
+          "from": "./logger.js"
+        },
+        {
+          "local": "readMulticall3",
+          "imported": "readMulticall3",
+          "from": "./oracle-batch.js"
+        },
+        {
+          "local": "MulticallCall",
+          "imported": "MulticallCall",
+          "from": "./oracle-batch.js"
+        },
+        {
+          "local": "MulticallRow",
+          "imported": "MulticallRow",
+          "from": "./oracle-batch.js"
         }
       ],
       "functions": [
         {
           "module": "src/holdings.ts",
           "name": "readReserveHoldings",
-          "line": 43,
+          "line": 275,
           "params": [
             {
               "name": "client",
@@ -17010,10 +17977,16 @@
           ],
           "complete": true,
           "calls": [
-            "Number",
+            "bind",
+            "firstLine",
+            "getBlockNumber",
             "push",
+            "readChunk",
             "readContract",
-            "slice"
+            "readIndividual",
+            "slice",
+            "toString",
+            "warn"
           ],
           "writes": {
             "files": [],
@@ -17023,6 +17996,7 @@
           "refusals": [],
           "callers": [
             "scripts/balance.ts",
+            "scripts/daily-ops.ts",
             "scripts/ledger-open.ts",
             "scripts/preflight.ts",
             "scripts/reconcile.ts"
@@ -17935,8 +18909,8 @@
     },
     {
       "path": "src/index.ts",
-      "sha256": "2d069ea35b03e2b3d01e41535547b0885fc91f503d1c7dcc5c480b627fc0e53b",
-      "lines": 513,
+      "sha256": "6fe7ca331594d1784d2fcbd0839108614228b7e6b117bbea4262c6976cd468c7",
+      "lines": 531,
       "imports": [
         {
           "local": "appendFileSync",
@@ -18077,6 +19051,16 @@
           "local": "runKeeper",
           "imported": "runKeeper",
           "from": "./keeper.js"
+        },
+        {
+          "local": "readCouncilTradeApproval",
+          "imported": "readCouncilTradeApproval",
+          "from": "./supabase.js"
+        },
+        {
+          "local": "supabaseConfig",
+          "imported": "supabaseConfig",
+          "from": "./supabase.js"
         },
         {
           "local": "log",
@@ -18531,6 +19515,7 @@
             "scripts/chains-config-check.ts",
             "scripts/complete-check.ts",
             "scripts/crossing-watch.ts",
+            "scripts/daily-ops.ts",
             "scripts/db-migrate.ts",
             "scripts/db-sync.ts",
             "scripts/debt-loop.ts",
@@ -18564,8 +19549,10 @@
             "scripts/model-providers.ts",
             "scripts/money-capabilities.ts",
             "scripts/oneinch.ts",
+            "scripts/opportunity-radar.ts",
             "scripts/ops-apply.ts",
             "scripts/ops-monitor.ts",
+            "scripts/ops-self-maintain.ts",
             "scripts/path-scan.ts",
             "scripts/phone-live.ts",
             "scripts/policy-check.ts",
@@ -18573,6 +19560,7 @@
             "scripts/preflight.ts",
             "scripts/profit-report.ts",
             "scripts/profit-track-check.ts",
+            "scripts/rate-budget.ts",
             "scripts/reconcile.ts",
             "scripts/records-export.ts",
             "scripts/rehearse-first-send.ts",
@@ -18588,6 +19576,8 @@
             "scripts/serve.ts",
             "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts",
+            "scripts/site-check.ts",
+            "scripts/site-serve.ts",
             "scripts/solana-scan.ts",
             "scripts/spec-check.ts",
             "scripts/status.ts",
@@ -18623,6 +19613,7 @@
             "src/competition.ts",
             "src/config.ts",
             "src/crossing-watch.ts",
+            "src/daily-ops.ts",
             "src/dashboard.ts",
             "src/db.ts",
             "src/death-loop.ts",
@@ -18663,13 +19654,17 @@
             "src/posture.ts",
             "src/prepared-routes.ts",
             "src/price-hook.ts",
+            "src/rate-budget.ts",
             "src/readiness.ts",
             "src/reconcile.ts",
             "src/roll.ts",
             "src/rpc-pool.ts",
             "src/sanctions.ts",
             "src/secrets.ts",
+            "src/self-maintain.ts",
             "src/signer.ts",
+            "src/site-pages.ts",
+            "src/site-telemetry.ts",
             "src/sizing.ts",
             "src/spec.ts",
             "src/strategy-lab.ts",
@@ -19182,8 +20177,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "a59be90e07b9c8a3d111b849b66c21c19788d29cac276a98c3c3fb3a37c2f6cb",
-      "lines": 3981,
+      "sha256": "18c4326a7688d9696ede1fba92b9cffaa6318755668f925b70b6a1d14974e3fb",
+      "lines": 4054,
       "imports": [
         {
           "local": "readFileSync",
@@ -19711,6 +20706,16 @@
           "from": "./price-hook.js"
         },
         {
+          "local": "readExposureBatch",
+          "imported": "readExposureBatch",
+          "from": "./price-hook.js"
+        },
+        {
+          "local": "readPriceSourcesBatched",
+          "imported": "readPriceSourcesBatched",
+          "from": "./price-hook.js"
+        },
+        {
           "local": "saveAlertGuard",
           "imported": "saveAlertGuard",
           "from": "./price-hook.js"
@@ -20150,7 +21155,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 290,
+          "line": 303,
           "params": [
             {
               "name": "cfg",
@@ -20246,6 +21251,7 @@
             "computeFeeBid",
             "confirm",
             "contestTip",
+            "councilGate",
             "createInstructionHandler",
             "createKeeperWebhook",
             "custodyAccount",
@@ -20375,9 +21381,12 @@
             "readAuditText",
             "readChainPaths",
             "readContract",
+            "readExposure",
+            "readExposureBatch",
             "readFileSync",
             "readL1FeeUsd",
             "readPoolLiquidity",
+            "readPriceSourcesBatched",
             "readProfitFloor",
             "readRollData",
             "readSwapPause",
@@ -20490,6 +21499,7 @@
           },
           "refusals": [
             "${answer.relay} ${answer.status}${answer.error === undefined ? '' : ",
+            "S3_COUNCIL_READ_FAILED",
             "account read returned no row",
             "all ${watched.length} reserve prices failed to read",
             "bundle refused (${spend.rule}): ${spend.reason}",
@@ -21098,6 +22108,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/daily-ops.ts",
             "scripts/ledger-verify.ts",
             "scripts/reconcile.ts"
           ]
@@ -21174,6 +22185,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/daily-ops.ts",
             "scripts/ledger-verify.ts"
           ]
         }
@@ -21788,6 +22800,7 @@
             "scripts/gap-watch.ts",
             "scripts/headstart.ts",
             "scripts/model-fallback-check.ts",
+            "scripts/opportunity-radar.ts",
             "scripts/reliquidation-focus.ts",
             "scripts/venue-lender-matrix.ts",
             "src/accuracy.ts",
@@ -21799,7 +22812,9 @@
             "src/keeper.ts",
             "src/model-fallback.ts",
             "src/oneinch.ts",
+            "src/rate-budget.ts",
             "src/replay-loop.ts",
+            "src/self-maintain.ts",
             "src/solana.ts"
           ]
         },
@@ -21944,6 +22959,7 @@
             "src/keeper.ts",
             "src/logger.ts",
             "src/ops.ts",
+            "src/rate-budget.ts",
             "src/triggers.ts"
           ]
         },
@@ -22145,8 +23161,8 @@
     },
     {
       "path": "src/market.ts",
-      "sha256": "b9613c6adfef678bb416355afbc109c0a6924b326c1ddf66ba9235d2ac3a2156",
-      "lines": 1792,
+      "sha256": "6d7b7e4309e1f56502552c1050866ecd88cf56c07aeab49788df87d0897b4c4f",
+      "lines": 1830,
       "imports": [
         {
           "local": "decodeFunctionResult",
@@ -23710,7 +24726,7 @@
     },
     {
       "path": "src/money-journey.ts",
-      "sha256": "ff4329675e2354040997c066c9bf487cd8f36976b44457accc9806ab798e3a22",
+      "sha256": "afb4e7276bb7d825c9b33f1b21bbf2d5a9be984158959d593c1c5c6c7d3bb146",
       "lines": 110,
       "imports": [],
       "functions": [
@@ -24831,14 +25847,20 @@
     },
     {
       "path": "src/oneinch.ts",
-      "sha256": "0184601e697c12f6b8c57768c5d0bcb8d6d2d779d39876f63d25cc87c0d79530",
-      "lines": 309,
-      "imports": [],
+      "sha256": "d6f94b09aa81b9f12fcdecd3fb7f3bd4dadc189fe3e37cf9eb124416b922694b",
+      "lines": 311,
+      "imports": [
+        {
+          "local": "budgetedFetch",
+          "imported": "budgetedFetch",
+          "from": "./rate-budget.js"
+        }
+      ],
       "functions": [
         {
           "module": "src/oneinch.ts",
           "name": "oneInchConfigFromEnv",
-          "line": 125,
+          "line": 127,
           "params": [
             {
               "name": "env",
@@ -24870,7 +25892,7 @@
         {
           "module": "src/oneinch.ts",
           "name": "createOneInchClient",
-          "line": 173,
+          "line": 175,
           "params": [
             {
               "name": "config",
@@ -24900,6 +25922,7 @@
             "BigInt",
             "String",
             "abort",
+            "budgetedFetch",
             "clearTimeout",
             "doFetch",
             "entries",
@@ -25046,6 +26069,446 @@
           "refusals": [],
           "callers": [
             "scripts/set-operator.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/opportunity-radar.ts",
+      "sha256": "722f0ae643db279a0c84457fddde81c3e857a0022d6f728633323ea166514a8c",
+      "lines": 435,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/opportunity-radar.ts",
+          "name": "round",
+          "line": 36,
+          "params": [
+            {
+              "name": "value",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "places",
+              "type": "inferred",
+              "optional": true,
+              "default": "6"
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "isFinite",
+            "round"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/arbitrage-scan.ts",
+            "scripts/bidder.ts",
+            "scripts/crossing-watch.ts",
+            "scripts/daily-ops.ts",
+            "scripts/deploy-stage.ts",
+            "scripts/deploy.ts",
+            "scripts/eyes-scan.ts",
+            "scripts/fork-mainnet.ts",
+            "scripts/gap-watch.ts",
+            "scripts/headstart.ts",
+            "scripts/latency.ts",
+            "scripts/live-analysis.ts",
+            "scripts/make-a-trade.ts",
+            "scripts/opportunity-radar.ts",
+            "scripts/path-scan.ts",
+            "scripts/pool-scan.ts",
+            "scripts/replay.ts",
+            "scripts/solana-scan.ts",
+            "scripts/time-chain-paths.ts",
+            "scripts/universe.ts",
+            "scripts/venue-lender-matrix.ts",
+            "src/account-predictions.ts",
+            "src/activation-state.ts",
+            "src/activation.ts",
+            "src/api-clients.ts",
+            "src/arb-priority.ts",
+            "src/arb-size.ts",
+            "src/arbitrage.ts",
+            "src/attempts.ts",
+            "src/bidder.ts",
+            "src/borrowers.ts",
+            "src/brain-heartbeat.ts",
+            "src/bundle.ts",
+            "src/chain-paths.ts",
+            "src/chain.ts",
+            "src/config.ts",
+            "src/daily-ops.ts",
+            "src/dashboard.ts",
+            "src/deploy-gate.ts",
+            "src/direction.ts",
+            "src/dislocation.ts",
+            "src/event-feed.ts",
+            "src/eyes.ts",
+            "src/first-send-rehearsal.ts",
+            "src/gas-bid.ts",
+            "src/headstart.ts",
+            "src/hub-loop.ts",
+            "src/keeper.ts",
+            "src/l1-fee.ts",
+            "src/latency.ts",
+            "src/liquidation-score.ts",
+            "src/loan-source.ts",
+            "src/market.ts",
+            "src/model-fallback.ts",
+            "src/money-router.ts",
+            "src/notices.ts",
+            "src/oracle-batch.ts",
+            "src/oracle-feed.ts",
+            "src/overview.ts",
+            "src/path-cache-file.ts",
+            "src/pool-board.ts",
+            "src/prepared-routes.ts",
+            "src/prepared.ts",
+            "src/price-hook.ts",
+            "src/profit-track.ts",
+            "src/rate-budget.ts",
+            "src/reliquidation-focus.ts",
+            "src/roll.ts",
+            "src/rounds.ts",
+            "src/route-encode.ts",
+            "src/route-plan.ts",
+            "src/self-maintain.ts",
+            "src/signer.ts",
+            "src/sizing.ts",
+            "src/solana.ts",
+            "src/telemetry.ts",
+            "src/timing.ts",
+            "src/tip-shelf.ts"
+          ]
+        },
+        {
+          "module": "src/opportunity-radar.ts",
+          "name": "buildAlertText",
+          "line": 52,
+          "params": [
+            {
+              "name": "alert",
+              "type": "AlertCandidate",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "numbersLine"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/opportunity-radar.ts",
+            "src/alerts.ts"
+          ]
+        },
+        {
+          "module": "src/opportunity-radar.ts",
+          "name": "evaluateOracleGap",
+          "line": 87,
+          "params": [
+            {
+              "name": "input",
+              "type": "OracleGapInput",
+              "optional": false
+            }
+          ],
+          "returns": "OracleGapResult",
+          "returnKeys": [
+            "absGapBps",
+            "alert",
+            "direction",
+            "gapBps",
+            "levelBps",
+            "readAtPt",
+            "reason",
+            "source",
+            "status"
+          ],
+          "complete": true,
+          "calls": [
+            "abs",
+            "buildAlertText",
+            "evaluateFailedRead",
+            "filter",
+            "isFinite",
+            "round",
+            "slice",
+            "sort"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/opportunity-radar.ts"
+          ]
+        },
+        {
+          "module": "src/opportunity-radar.ts",
+          "name": "evaluateLiquidationAlert",
+          "line": 160,
+          "params": [
+            {
+              "name": "input",
+              "type": "LiquidationAlertInput",
+              "optional": false
+            }
+          ],
+          "returns": "AlertCandidate | null",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "buildAlertText",
+            "evaluateFailedRead",
+            "isFinite",
+            "round",
+            "slice",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/opportunity-radar.ts"
+          ]
+        },
+        {
+          "module": "src/opportunity-radar.ts",
+          "name": "evaluateRouteNetForLender",
+          "line": 232,
+          "params": [
+            {
+              "name": "input",
+              "type": "RouteNetInput",
+              "optional": false
+            }
+          ],
+          "returns": "RouteNetResult",
+          "returnKeys": [
+            "alert",
+            "lenderFeeUsd",
+            "netUsd",
+            "reason",
+            "status"
+          ],
+          "complete": true,
+          "calls": [
+            "evaluateRouteAlert",
+            "isFinite",
+            "round"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/opportunity-radar.ts"
+          ]
+        },
+        {
+          "module": "src/opportunity-radar.ts",
+          "name": "evaluateRouteAlert",
+          "line": 280,
+          "params": [
+            {
+              "name": "input",
+              "type": "RouteAlertInput",
+              "optional": false
+            }
+          ],
+          "returns": "AlertCandidate | null",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "buildAlertText",
+            "isFinite",
+            "round",
+            "slice",
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/opportunity-radar.ts",
+          "name": "evaluateFailedRead",
+          "line": 352,
+          "params": [
+            {
+              "name": "input",
+              "type": "FailedReadInput",
+              "optional": false
+            }
+          ],
+          "returns": "AlertCandidate",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "buildAlertText",
+            "slice"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/opportunity-radar.ts"
+          ]
+        },
+        {
+          "module": "src/opportunity-radar.ts",
+          "name": "dedupeAlerts",
+          "line": 370,
+          "params": [
+            {
+              "name": "existing",
+              "type": "readonly AlertCandidate[]",
+              "optional": false
+            },
+            {
+              "name": "incoming",
+              "type": "readonly AlertCandidate[]",
+              "optional": false
+            }
+          ],
+          "returns": "AlertCandidate[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "add",
+            "has",
+            "map",
+            "push"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/opportunity-radar.ts"
+          ]
+        },
+        {
+          "module": "src/opportunity-radar.ts",
+          "name": "computeTimeToLine",
+          "line": 389,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ healthStart: number | null; healthNow: number | null; windowHours: number }",
+              "optional": false
+            }
+          ],
+          "returns": "TimeToLineResult",
+          "returnKeys": [
+            "etaHours",
+            "fallPerHour",
+            "reason",
+            "status"
+          ],
+          "complete": true,
+          "calls": [
+            "isFinite",
+            "max",
+            "round"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/opportunity-radar.ts",
+          "name": "countBorrowableLenders",
+          "line": 412,
+          "params": [
+            {
+              "name": "rows",
+              "type": "readonly RadarLenderRow[]",
+              "optional": false
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "filter"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/opportunity-radar.ts"
+          ]
+        },
+        {
+          "module": "src/opportunity-radar.ts",
+          "name": "summariseCoverage",
+          "line": 422,
+          "params": [
+            {
+              "name": "rows",
+              "type": "readonly CoverageRow[]",
+              "optional": false
+            }
+          ],
+          "returns": "{ total: number; seen: number; notSeen: number; failed: number; partial: number }",
+          "returnKeys": [
+            "failed",
+            "notSeen",
+            "partial",
+            "seen",
+            "total"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/opportunity-radar.ts"
           ]
         }
       ]
@@ -25216,8 +26679,8 @@
     },
     {
       "path": "src/oracle-batch.ts",
-      "sha256": "4be32884b912ebd0b87176b30180922fdb9da378c66dfd79f97cc28b27df1ce6",
-      "lines": 179,
+      "sha256": "4ad9684ced9f8e1a50638822189184d9a254c1f433706f207c8b813c434f5db6",
+      "lines": 184,
       "imports": [
         {
           "local": "decodeFunctionResult",
@@ -25264,11 +26727,11 @@
         {
           "module": "src/oracle-batch.ts",
           "name": "readMulticall3",
-          "line": 61,
+          "line": 66,
           "params": [
             {
               "name": "input",
-              "type": "{\n  client: KeeperClient;\n  calls: readonly MulticallCall[];\n  blockNumber?: bigint;\n}",
+              "type": "{\n  client: MulticallClient;\n  calls: readonly MulticallCall[];\n  blockNumber?: bigint;\n}",
               "optional": false
             }
           ],
@@ -25289,13 +26752,15 @@
             "the multicall answered no data"
           ],
           "callers": [
-            "src/market.ts"
+            "src/holdings.ts",
+            "src/market.ts",
+            "src/price-hook.ts"
           ]
         },
         {
           "module": "src/oracle-batch.ts",
           "name": "readOraclePrices",
-          "line": 99,
+          "line": 104,
           "params": [
             {
               "name": "input",
@@ -25337,7 +26802,7 @@
         {
           "module": "src/oracle-batch.ts",
           "name": "priceCallData",
-          "line": 176,
+          "line": 181,
           "params": [
             {
               "name": "asset",
@@ -25464,9 +26929,7 @@
           "refusals": [
             "readAt is not a valid time"
           ],
-          "callers": [
-            "src/money-journey.ts"
-          ]
+          "callers": []
         },
         {
           "module": "src/outcome-logs.ts",
@@ -25926,7 +27389,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/serve.ts"
+            "scripts/serve.ts",
+            "src/site-pages.ts"
           ]
         }
       ]
@@ -26203,6 +27667,7 @@
           },
           "refusals": [],
           "callers": [
+            "src/site-pages.ts",
             "src/spec.ts"
           ]
         },
@@ -27833,6 +29298,7 @@
             "src/past-auto-heal.ts",
             "src/policy.ts",
             "src/price-usd.ts",
+            "src/site-pages.ts",
             "src/webhook.ts"
           ]
         },
@@ -28181,6 +29647,7 @@
           ],
           "callers": [
             "scripts/caps-check.ts",
+            "scripts/daily-ops.ts",
             "scripts/fork-mainnet.ts",
             "scripts/headstart.ts",
             "scripts/ops-monitor.ts",
@@ -28414,6 +29881,7 @@
             "src/keeper.ts",
             "src/market.ts",
             "src/money-journey.ts",
+            "src/rate-budget.ts",
             "src/timeline.ts"
           ]
         },
@@ -28486,8 +29954,11 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/rate-budget.ts",
             "src/chain.ts",
-            "src/keeper.ts"
+            "src/keeper.ts",
+            "src/rate-budget.ts",
+            "src/self-maintain.ts"
           ]
         },
         {
@@ -29777,8 +31248,8 @@
     },
     {
       "path": "src/price-hook.ts",
-      "sha256": "46488538e5ebd313824d86cd3f66aba3a99185abbd8a79f01ff09f19d8c99485",
-      "lines": 1025,
+      "sha256": "7c916dd7f290297cb260d7f4bbb3350697fc9bcc626b5ef9acea7091c6742e10",
+      "lines": 1262,
       "imports": [
         {
           "local": "existsSync",
@@ -29811,6 +31282,16 @@
           "from": "node:path"
         },
         {
+          "local": "decodeFunctionResult",
+          "imported": "decodeFunctionResult",
+          "from": "viem"
+        },
+        {
+          "local": "encodeFunctionData",
+          "imported": "encodeFunctionData",
+          "from": "viem"
+        },
+        {
           "local": "getAddress",
           "imported": "getAddress",
           "from": "viem"
@@ -29829,6 +31310,16 @@
           "local": "Address",
           "imported": "Address",
           "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        },
+        {
+          "local": "dataProviderAbi",
+          "imported": "dataProviderAbi",
+          "from": "./abi.js"
         },
         {
           "local": "AccountData",
@@ -29874,13 +31365,33 @@
           "local": "mapLimit",
           "imported": "mapLimit",
           "from": "./limit.js"
+        },
+        {
+          "local": "readMulticall3",
+          "imported": "readMulticall3",
+          "from": "./oracle-batch.js"
+        },
+        {
+          "local": "MulticallCall",
+          "imported": "MulticallCall",
+          "from": "./oracle-batch.js"
+        },
+        {
+          "local": "MulticallClient",
+          "imported": "MulticallClient",
+          "from": "./oracle-batch.js"
+        },
+        {
+          "local": "MulticallRow",
+          "imported": "MulticallRow",
+          "from": "./oracle-batch.js"
         }
       ],
       "functions": [
         {
           "module": "src/price-hook.ts",
           "name": "readWatchlist",
-          "line": 61,
+          "line": 71,
           "params": [
             {
               "name": "text",
@@ -29917,7 +31428,7 @@
         {
           "module": "src/price-hook.ts",
           "name": "loadWatchlistFile",
-          "line": 99,
+          "line": 109,
           "params": [
             {
               "name": "file",
@@ -29950,7 +31461,7 @@
         {
           "module": "src/price-hook.ts",
           "name": "watchlistChainRefusal",
-          "line": 110,
+          "line": 120,
           "params": [
             {
               "name": "watchlist",
@@ -29979,8 +31490,129 @@
         },
         {
           "module": "src/price-hook.ts",
+          "name": "exposureKey",
+          "line": 148,
+          "params": [
+            {
+              "name": "asset",
+              "type": "Address",
+              "optional": false
+            },
+            {
+              "name": "user",
+              "type": "Address",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/price-hook.ts",
+          "name": "readExposureBatch",
+          "line": 158,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  pairs: readonly ExposurePair[];\n  dataProvider: Address;\n  call: (to: Address, data: Hex, blockNumber?: bigint) => Promise<Hex | undefined>;\n  readSingle: (asset: Address, user: Address, blockNumber?: bigint) => Promise<ReserveExposure>;\n  getBlockNumber?: () => Promise<bigint>;\n  log: { warn: (line: string) => void };\n  batchSize?: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<Map<string, ExposureRead>>",
+          "returnKeys": [
+            "exposure",
+            "ok",
+            "reason"
+          ],
+          "complete": false,
+          "calls": [
+            "call",
+            "decodeFunctionResult",
+            "encodeFunctionData",
+            "entries",
+            "exposureKey",
+            "firstLine",
+            "getBlockNumber",
+            "map",
+            "max",
+            "readAlone",
+            "readMulticall3",
+            "readSingle",
+            "set",
+            "slice",
+            "toString",
+            "warn"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/price-hook.ts",
+          "name": "readPriceSourcesBatched",
+          "line": 246,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  client: MulticallClient;\n  oracle: Address;\n  assets: readonly Address[];\n  blockNumber?: bigint;\n  fallback: (asset: Address, blockNumber?: bigint) => Promise<Address>;\n  log: { warn: (line: string) => void };\n  batchSize?: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<{ sources: Map<string, Address>; failed: Array<{ asset: Address; reason: string }> }>",
+          "returnKeys": [
+            "failed",
+            "sources"
+          ],
+          "complete": true,
+          "calls": [
+            "decodeFunctionResult",
+            "encodeFunctionData",
+            "entries",
+            "fallback",
+            "firstLine",
+            "map",
+            "max",
+            "push",
+            "readAlone",
+            "readMulticall3",
+            "set",
+            "slice",
+            "test",
+            "toLowerCase",
+            "toString",
+            "warn"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/price-hook.ts",
           "name": "accountsDependingOn",
-          "line": 128,
+          "line": 323,
           "params": [
             {
               "name": "dependencies",
@@ -30014,11 +31646,11 @@
         {
           "module": "src/price-hook.ts",
           "name": "buildDependencies",
-          "line": 156,
+          "line": 351,
           "params": [
             {
               "name": "input",
-              "type": "{\n  accounts: readonly Address[];\n  reserves: readonly Address[];\n  readExposure: (asset: Address, user: Address) => Promise<ReserveExposure>;\n  log: { warn: (line: string) => void };\n  concurrency?: number;\n}",
+              "type": "{\n  accounts: readonly Address[];\n  reserves: readonly Address[];\n  readExposure: (asset: Address, user: Address) => Promise<ReserveExposure>;\n  /** Optional batched exposure reader; when it fails, the individual reader takes over. */\n  readExposureBatch?: (pairs: readonly ExposurePair[]) => Promise<Map<string, ExposureRead>>;\n  log: { warn: (line: string) => void };\n  concurrency?: number;\n}",
               "optional": false
             }
           ],
@@ -30031,14 +31663,18 @@
           ],
           "complete": true,
           "calls": [
+            "addDependency",
             "dependsOnReserve",
+            "exposureKey",
             "firstLine",
             "get",
             "join",
             "mapLimit",
             "max",
+            "noteFailure",
             "push",
             "readExposure",
+            "readExposureBatch",
             "set",
             "toLowerCase",
             "warn"
@@ -30056,7 +31692,7 @@
         {
           "module": "src/price-hook.ts",
           "name": "formatOptimalRange",
-          "line": 217,
+          "line": 454,
           "params": [
             {
               "name": "input",
@@ -30082,7 +31718,7 @@
         {
           "module": "src/price-hook.ts",
           "name": "optimalRange",
-          "line": 236,
+          "line": 473,
           "params": [
             {
               "name": "input",
@@ -30113,7 +31749,7 @@
         {
           "module": "src/price-hook.ts",
           "name": "loadAlertGuard",
-          "line": 323,
+          "line": 560,
           "params": [
             {
               "name": "file",
@@ -30159,7 +31795,7 @@
         {
           "module": "src/price-hook.ts",
           "name": "saveAlertGuard",
-          "line": 360,
+          "line": 597,
           "params": [
             {
               "name": "file",
@@ -30205,7 +31841,7 @@
         {
           "module": "src/price-hook.ts",
           "name": "hookSendRefusal",
-          "line": 985,
+          "line": 1222,
           "params": [
             {
               "name": "input",
@@ -30379,8 +32015,8 @@
     },
     {
       "path": "src/price-usd.ts",
-      "sha256": "a424f51812961be178ca086d4367afe098a256a209dad02ca4195d7737c2caa7",
-      "lines": 354,
+      "sha256": "c4de3df11bac9b34636097568b8880b253c83ab07a32babd479c99a157552c1a",
+      "lines": 355,
       "imports": [
         {
           "local": "COINDESK_ETH_USD_URL",
@@ -30431,13 +32067,18 @@
           "local": "redactSecrets",
           "imported": "redactSecrets",
           "from": "./logger.js"
+        },
+        {
+          "local": "budgetedFetch",
+          "imported": "budgetedFetch",
+          "from": "./rate-budget.js"
         }
       ],
       "functions": [
         {
           "module": "src/price-usd.ts",
           "name": "priceConfigFromEnv",
-          "line": 124,
+          "line": 125,
           "params": [
             {
               "name": "env",
@@ -30471,7 +32112,7 @@
         {
           "module": "src/price-usd.ts",
           "name": "createEthUsdPrice",
-          "line": 136,
+          "line": 137,
           "params": [
             {
               "name": "config",
@@ -30498,6 +32139,7 @@
           "complete": false,
           "calls": [
             "String",
+            "budgetedFetch",
             "coinDeskErrorMessage",
             "coinMarketCapErrorMessage",
             "doFetch",
@@ -30741,6 +32383,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/daily-ops.ts",
             "scripts/profit-report.ts",
             "src/attempts.ts",
             "src/overview.ts"
@@ -30879,6 +32522,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/daily-ops.ts",
             "scripts/profit-report.ts",
             "src/overview.ts"
           ]
@@ -30914,6 +32558,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/daily-ops.ts",
             "scripts/profit-report.ts",
             "scripts/profit-track-check.ts",
             "src/overview.ts"
@@ -30945,6 +32590,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/daily-ops.ts",
             "scripts/profit-report.ts",
             "src/overview.ts"
           ]
@@ -31123,6 +32769,505 @@
           "refusals": [],
           "callers": [
             "src/keeper.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/rate-budget.ts",
+      "sha256": "c06108c440af74bbfe742e21e856a9b630803aea635afdee8218f303bde50265",
+      "lines": 1079,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "renameSync",
+          "imported": "renameSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/rate-budget.ts",
+          "name": "loadRateBudgetConfig",
+          "line": 210,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": true,
+              "default": "process.cwd()"
+            }
+          ],
+          "returns": "RateBudgetConfig",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "cwd",
+            "existsSync",
+            "join",
+            "parse",
+            "readFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "rate budget config is missing: ${RATE_BUDGET_PATH}"
+          ],
+          "callers": [
+            "scripts/rate-budget.ts",
+            "src/chain.ts"
+          ]
+        },
+        {
+          "module": "src/rate-budget.ts",
+          "name": "hasUsableLimit",
+          "line": 225,
+          "params": [
+            {
+              "name": "spec",
+              "type": "RateHost",
+              "optional": false
+            }
+          ],
+          "returns": "boolean",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/opportunity-radar.ts",
+            "scripts/rate-budget.ts"
+          ]
+        },
+        {
+          "module": "src/rate-budget.ts",
+          "name": "allowedWindowCalls",
+          "line": 240,
+          "params": [
+            {
+              "name": "spec",
+              "type": "RateHost",
+              "optional": false
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "floor",
+            "hasUsableLimit",
+            "isComputeLimit",
+            "max"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/rate-budget.ts",
+          "name": "allowedWindowUnits",
+          "line": 251,
+          "params": [
+            {
+              "name": "spec",
+              "type": "RateHost",
+              "optional": false
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "floor",
+            "hasUsableLimit",
+            "isComputeLimit",
+            "max"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/rate-budget.ts",
+          "name": "allowedCallsPerMinute",
+          "line": 257,
+          "params": [
+            {
+              "name": "spec",
+              "type": "RateHost",
+              "optional": false
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "floor",
+            "hasUsableLimit",
+            "isComputeLimit",
+            "max"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/rate-budget.ts",
+          "name": "validateRateBudgetConfig",
+          "line": 264,
+          "params": [
+            {
+              "name": "config",
+              "type": "RateBudgetConfig",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "add",
+            "allowedCallsPerMinute",
+            "allowedWindowCalls",
+            "entries",
+            "find",
+            "finitePositive",
+            "get",
+            "has",
+            "hasUsableLimit",
+            "isArray",
+            "keys",
+            "max",
+            "nonNegative",
+            "push",
+            "schedulePerMinute",
+            "set",
+            "test",
+            "toFixed",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rate-budget.ts"
+          ]
+        },
+        {
+          "module": "src/rate-budget.ts",
+          "name": "schedulePerMinute",
+          "line": 384,
+          "params": [
+            {
+              "name": "config",
+              "type": "RateBudgetConfig",
+              "optional": false
+            }
+          ],
+          "returns": "Record<string, number>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "entries",
+            "finitePositive"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/rate-budget.ts",
+          "name": "safeCallsPerHour",
+          "line": 400,
+          "params": [
+            {
+              "name": "config",
+              "type": "RateBudgetConfig",
+              "optional": false
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "hasUsableLimit",
+            "min",
+            "round"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rate-budget.ts"
+          ]
+        },
+        {
+          "module": "src/rate-budget.ts",
+          "name": "radarScanCost",
+          "line": 416,
+          "params": [
+            {
+              "name": "config",
+              "type": "RateBudgetConfig",
+              "optional": false
+            }
+          ],
+          "returns": "RadarScanCost",
+          "returnKeys": [
+            "after",
+            "before"
+          ],
+          "complete": true,
+          "calls": [
+            "entries",
+            "find",
+            "get",
+            "hasUsableLimit",
+            "map",
+            "push",
+            "reduce",
+            "values"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rate-budget.ts"
+          ]
+        },
+        {
+          "module": "src/rate-budget.ts",
+          "name": "sharedRateBudget",
+          "line": 1016,
+          "params": [],
+          "returns": "RateBudgetController",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "loadRateBudgetConfig"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/opportunity-radar.ts",
+            "scripts/rate-budget.ts"
+          ]
+        },
+        {
+          "module": "src/rate-budget.ts",
+          "name": "resetSharedRateBudget",
+          "line": 1022,
+          "params": [],
+          "returns": "void",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/rate-budget.ts",
+          "name": "budgetedFetch",
+          "line": 1027,
+          "params": [
+            {
+              "name": "jobId",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "url",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "init",
+              "type": "RequestInit",
+              "optional": true
+            }
+          ],
+          "returns": "Promise<Response>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "fetch",
+            "sharedRateBudget"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/gap-watch.ts",
+            "scripts/opportunity-radar.ts",
+            "src/api-clients.ts",
+            "src/oneinch.ts",
+            "src/price-usd.ts",
+            "src/rpc-pool.ts",
+            "src/supabase.ts"
+          ]
+        },
+        {
+          "module": "src/rate-budget.ts",
+          "name": "writeRateBudgetRecord",
+          "line": 1032,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": true,
+              "default": "process.cwd()"
+            },
+            {
+              "name": "controller",
+              "type": "RateBudgetController",
+              "optional": true,
+              "default": "sharedRateBudget()"
+            }
+          ],
+          "returns": "{ state: string; job: string; telemetry: string }",
+          "returnKeys": [
+            "job",
+            "state",
+            "telemetry"
+          ],
+          "complete": true,
+          "calls": [
+            "cwd",
+            "dirname",
+            "join",
+            "mkdirSync",
+            "reduce",
+            "renameSync",
+            "sharedRateBudget",
+            "snapshot",
+            "stringify",
+            "toISOString",
+            "writeFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/opportunity-radar.ts",
+            "scripts/rate-budget.ts"
+          ]
+        },
+        {
+          "module": "src/rate-budget.ts",
+          "name": "readRateBudgetRecord",
+          "line": 1063,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": true,
+              "default": "process.cwd()"
+            }
+          ],
+          "returns": "{ ok: true; record: RateBudgetSnapshot; path: string; mtimeMs: number } | { ok: false; reason: string }",
+          "returnKeys": [
+            "mtimeMs",
+            "ok",
+            "path",
+            "reason",
+            "record"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "cwd",
+            "existsSync",
+            "filter",
+            "isArray",
+            "join",
+            "parse",
+            "readFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/site-telemetry.ts"
           ]
         }
       ]
@@ -32653,6 +34798,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/daily-ops.ts",
             "scripts/ledger-open.ts",
             "scripts/reconcile.ts"
           ]
@@ -32744,6 +34890,7 @@
             "tolerance.bps must be an integer between 0 and 10000, got ${String(tolerance.bps)}"
           ],
           "callers": [
+            "scripts/daily-ops.ts",
             "scripts/reconcile.ts"
           ]
         }
@@ -32792,7 +34939,8 @@
           "callers": [
             "scripts/db-sync.ts",
             "scripts/records-export.ts",
-            "scripts/supabase-sync.ts"
+            "scripts/supabase-sync.ts",
+            "src/daily-ops.ts"
           ]
         },
         {
@@ -32919,7 +35067,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/records-export.ts"
+            "scripts/records-export.ts",
+            "src/daily-ops.ts"
           ]
         },
         {
@@ -34220,6 +36369,7 @@
             "src/keeper.ts",
             "src/liquidation-score.ts",
             "src/readiness.ts",
+            "src/site-pages.ts",
             "src/telemetry.ts"
           ]
         },
@@ -34888,14 +37038,20 @@
     },
     {
       "path": "src/rpc-pool.ts",
-      "sha256": "018a7c1884952ff3b91ceb38095fec295563a0265ac48ddd527deee8a33fd1c7",
-      "lines": 363,
-      "imports": [],
+      "sha256": "322968078056c0112fd68e703d9e28f1d1943a36cd529215ac93c0947e33bc08",
+      "lines": 365,
+      "imports": [
+        {
+          "local": "budgetedFetch",
+          "imported": "budgetedFetch",
+          "from": "./rate-budget.js"
+        }
+      ],
       "functions": [
         {
           "module": "src/rpc-pool.ts",
           "name": "carriesKey",
-          "line": 105,
+          "line": 107,
           "params": [
             {
               "name": "url",
@@ -34923,7 +37079,7 @@
         {
           "module": "src/rpc-pool.ts",
           "name": "hostOrder",
-          "line": 139,
+          "line": 141,
           "params": [
             {
               "name": "env",
@@ -34958,7 +37114,10 @@
             "chain": []
           },
           "refusals": [],
-          "callers": []
+          "callers": [
+            "src/rate-budget.ts",
+            "src/self-maintain.ts"
+          ]
         }
       ]
     },
@@ -35258,6 +37417,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/env-canon-check.ts",
             "scripts/secrets-check.ts",
             "src/phone-finish.ts"
           ]
@@ -35652,6 +37812,1151 @@
       ]
     },
     {
+      "path": "src/self-maintain.ts",
+      "sha256": "1671a4e35d605cf118451e020fe1eddbdfe7f196482ba51098521bec2bb02314",
+      "lines": 652,
+      "imports": [
+        {
+          "local": "appendFileSync",
+          "imported": "appendFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "copyFileSync",
+          "imported": "copyFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readdirSync",
+          "imported": "readdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "statSync",
+          "imported": "statSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "RateBudgetController",
+          "imported": "RateBudgetController",
+          "from": "./rate-budget.js"
+        },
+        {
+          "local": "RateBudgetConfig",
+          "imported": "RateBudgetConfig",
+          "from": "./rate-budget.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/self-maintain.ts",
+          "name": "nodeMajorOf",
+          "line": 34,
+          "params": [
+            {
+              "name": "version",
+              "type": "string",
+              "optional": true,
+              "default": "process.versions.node"
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "Number",
+            "String",
+            "isInteger",
+            "replace",
+            "split"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/self-maintain.ts",
+          "name": "nodeMajorDrift",
+          "line": 40,
+          "params": [
+            {
+              "name": "version",
+              "type": "string",
+              "optional": true,
+              "default": "process.versions.node"
+            },
+            {
+              "name": "baseline",
+              "type": "number",
+              "optional": true,
+              "default": "NODE_BASELINE_MAJOR"
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "nodeMajorOf"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/ops-self-maintain.ts"
+          ]
+        },
+        {
+          "module": "src/self-maintain.ts",
+          "name": "jobHomeLine",
+          "line": 75,
+          "params": [
+            {
+              "name": "job",
+              "type": "JobDefinition",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/ops-self-maintain.ts"
+          ]
+        },
+        {
+          "module": "src/self-maintain.ts",
+          "name": "loadJobHomes",
+          "line": 79,
+          "params": [],
+          "returns": "readonly JobDefinition[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/self-maintain.ts",
+          "name": "ptNow",
+          "line": 83,
+          "params": [
+            {
+              "name": "now",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find",
+            "formatToParts",
+            "pick"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/ops-self-maintain.ts"
+          ]
+        },
+        {
+          "module": "src/self-maintain.ts",
+          "name": "writeHeartbeat",
+          "line": 101,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "row",
+              "type": "Omit<HeartbeatRow, 'atPt'>",
+              "optional": false
+            }
+          ],
+          "returns": "HeartbeatRow",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "appendFileSync",
+            "dirname",
+            "join",
+            "mkdirSync",
+            "ptNow",
+            "stringify"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/ops-self-maintain.ts",
+            "scripts/period-reports.ts",
+            "src/heartbeat.ts",
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/self-maintain.ts",
+          "name": "readHeartbeats",
+          "line": 109,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "HeartbeatRow[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "existsSync",
+            "join",
+            "parse",
+            "push",
+            "readFileSync",
+            "split",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/ops-self-maintain.ts"
+          ]
+        },
+        {
+          "module": "src/self-maintain.ts",
+          "name": "readJobsStartedAt",
+          "line": 126,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "number | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "existsSync",
+            "isFinite",
+            "join",
+            "parse",
+            "readFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "${JOBS_STARTED_PATH} has no numeric startedAt; refusing to guess when the heartbeat window started"
+          ],
+          "callers": [
+            "scripts/ops-self-maintain.ts"
+          ]
+        },
+        {
+          "module": "src/self-maintain.ts",
+          "name": "jobsStartedAt",
+          "line": 136,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "dirname",
+            "join",
+            "mkdirSync",
+            "ptNow",
+            "readJobsStartedAt",
+            "stringify",
+            "writeFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/ops-self-maintain.ts"
+          ]
+        },
+        {
+          "module": "src/self-maintain.ts",
+          "name": "missingHeartbeats",
+          "line": 150,
+          "params": [
+            {
+              "name": "jobs",
+              "type": "readonly JobDefinition[]",
+              "optional": false
+            },
+            {
+              "name": "beats",
+              "type": "readonly HeartbeatRow[]",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "{ startedAt?: number }",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "filter",
+            "floor",
+            "max",
+            "ptNow",
+            "push",
+            "sort"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/ops-self-maintain.ts"
+          ]
+        },
+        {
+          "module": "src/self-maintain.ts",
+          "name": "beginJob",
+          "line": 184,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "jobId",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "dayKey",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "{ kind: 'fresh' | 'resume' | 'already_done'; fromStep: number }",
+          "returnKeys": [
+            "fromStep",
+            "kind"
+          ],
+          "complete": true,
+          "calls": [
+            "dirname",
+            "existsSync",
+            "join",
+            "mkdirSync",
+            "parse",
+            "readFileSync",
+            "stringify",
+            "writeFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/ops-self-maintain.ts"
+          ]
+        },
+        {
+          "module": "src/self-maintain.ts",
+          "name": "advanceJob",
+          "line": 204,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "jobId",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "patch",
+              "type": "Partial<JobRunState>",
+              "optional": false
+            }
+          ],
+          "returns": "void",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "dirname",
+            "existsSync",
+            "join",
+            "mkdirSync",
+            "parse",
+            "readFileSync",
+            "stringify",
+            "writeFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/ops-self-maintain.ts"
+          ]
+        },
+        {
+          "module": "src/self-maintain.ts",
+          "name": "runFaultLadder",
+          "line": 268,
+          "params": [
+            {
+              "name": "fault",
+              "type": "FaultKind",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "steps",
+              "type": "LadderSteps",
+              "optional": false
+            }
+          ],
+          "returns": "LadderOutcome",
+          "returnKeys": [
+            "chenzoText",
+            "escalated",
+            "fault",
+            "fixed",
+            "logs",
+            "rungReached"
+          ],
+          "complete": false,
+          "calls": [
+            "escalate",
+            "fn",
+            "push",
+            "run"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/self-maintain.ts",
+          "name": "applyKnownFix",
+          "line": 309,
+          "params": [
+            {
+              "name": "fault",
+              "type": "FaultKind",
+              "optional": false
+            },
+            {
+              "name": "ctx",
+              "type": "RepairContext",
+              "optional": false
+            }
+          ],
+          "returns": "RungResult & { escalates: boolean; text: string }",
+          "returnKeys": [
+            "detail",
+            "escalates",
+            "exitCode",
+            "ok",
+            "text"
+          ],
+          "complete": false,
+          "calls": [
+            "backup",
+            "dirname",
+            "find",
+            "hostOrder",
+            "isAvailable",
+            "join",
+            "mkdirSync",
+            "pause",
+            "ptNow",
+            "report",
+            "restart",
+            "runBackup",
+            "snapshot",
+            "stringify",
+            "writeFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/self-maintain.ts",
+          "name": "runMaintenance",
+          "line": 372,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "facts",
+              "type": "{ nodeCurrent?: boolean; depsCurrent?: boolean; testsPass?: boolean; lagDays?: number }",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "MaintenanceReport",
+          "returnKeys": [
+            "checks",
+            "fixed",
+            "open"
+          ],
+          "complete": true,
+          "calls": [
+            "existsSync",
+            "join",
+            "nodeMajorDrift",
+            "parse",
+            "push",
+            "readFileSync",
+            "runBackup",
+            "runRestoreDrill",
+            "slice",
+            "toISOString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/ops-self-maintain.ts"
+          ]
+        },
+        {
+          "module": "src/self-maintain.ts",
+          "name": "runBackup",
+          "line": 421,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "RungResult",
+          "returnKeys": [
+            "detail",
+            "exitCode",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "copyFileSync",
+            "existsSync",
+            "isFile",
+            "join",
+            "mkdirSync",
+            "ptNow",
+            "push",
+            "readdirSync",
+            "replace",
+            "statSync",
+            "stringify",
+            "writeFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/ops-self-maintain.ts"
+          ]
+        },
+        {
+          "module": "src/self-maintain.ts",
+          "name": "runRestoreDrill",
+          "line": 451,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "RungResult",
+          "returnKeys": [
+            "detail",
+            "exitCode",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "copyFileSync",
+            "existsSync",
+            "isArray",
+            "join",
+            "mkdirSync",
+            "parse",
+            "ptNow",
+            "readFileSync",
+            "replace",
+            "stringify",
+            "writeFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/ops-self-maintain.ts"
+          ]
+        },
+        {
+          "module": "src/self-maintain.ts",
+          "name": "reportPathFor",
+          "line": 475,
+          "params": [
+            {
+              "name": "datePt",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/self-maintain.ts",
+          "name": "buildDailyReport",
+          "line": 490,
+          "params": [
+            {
+              "name": "input",
+              "type": "DailyReportInput",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "join",
+            "list",
+            "map",
+            "ptNow"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/self-maintain.ts",
+          "name": "writeDailyReport",
+          "line": 515,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "input",
+              "type": "DailyReportInput",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "buildDailyReport",
+            "dirname",
+            "join",
+            "mkdirSync",
+            "reportPathFor",
+            "writeFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/ops-self-maintain.ts"
+          ]
+        },
+        {
+          "module": "src/self-maintain.ts",
+          "name": "recordIncident",
+          "line": 533,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "incident",
+              "type": "Omit<IncidentRow, 'atPt'>",
+              "optional": false
+            }
+          ],
+          "returns": "IncidentRow",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "appendFileSync",
+            "dirname",
+            "escape",
+            "existsSync",
+            "join",
+            "mkdirSync",
+            "ptNow",
+            "replace",
+            "round",
+            "stringify",
+            "writeFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/ops-self-maintain.ts"
+          ]
+        },
+        {
+          "module": "src/self-maintain.ts",
+          "name": "renderStatusPage",
+          "line": 557,
+          "params": [
+            {
+              "name": "rows",
+              "type": "readonly StatusJobRow[]",
+              "optional": false
+            },
+            {
+              "name": "needsChenzo",
+              "type": "readonly string[]",
+              "optional": false
+            },
+            {
+              "name": "fixedToday",
+              "type": "readonly string[]",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "bar",
+            "filter",
+            "join",
+            "map",
+            "max",
+            "min",
+            "ptNow",
+            "repeat"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/self-maintain.ts",
+          "name": "writeStatusPage",
+          "line": 599,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "rows",
+              "type": "readonly StatusJobRow[]",
+              "optional": false
+            },
+            {
+              "name": "needsChenzo",
+              "type": "readonly string[]",
+              "optional": false
+            },
+            {
+              "name": "fixedToday",
+              "type": "readonly string[]",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "dirname",
+            "join",
+            "mkdirSync",
+            "renderStatusPage",
+            "writeFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/ops-self-maintain.ts"
+          ]
+        },
+        {
+          "module": "src/self-maintain.ts",
+          "name": "shortTextFor",
+          "line": 607,
+          "params": [
+            {
+              "name": "events",
+              "type": "{ broke?: string; repaired?: string; earnedUsd?: number; needsChenzo?: string }",
+              "optional": false
+            }
+          ],
+          "returns": "string | null",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/ops-self-maintain.ts"
+          ]
+        },
+        {
+          "module": "src/self-maintain.ts",
+          "name": "restartDecision",
+          "line": 616,
+          "params": [
+            {
+              "name": "history",
+              "type": "readonly number[]",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "{ allow: boolean; count: number; backoffMs: number; text: string }",
+          "returnKeys": [
+            "allow",
+            "backoffMs",
+            "count",
+            "text"
+          ],
+          "complete": true,
+          "calls": [
+            "filter"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/ops-self-maintain.ts",
+            "src/self-repair.ts"
+          ]
+        },
+        {
+          "module": "src/self-maintain.ts",
+          "name": "nextBudgetHost",
+          "line": 624,
+          "params": [
+            {
+              "name": "controller",
+              "type": "RateBudgetController",
+              "optional": false
+            },
+            {
+              "name": "jobId",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "currentHostId",
+              "type": "string",
+              "optional": true
+            }
+          ],
+          "returns": "string | null",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find",
+            "hostOrder",
+            "isAvailable"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/self-maintain.ts",
+          "name": "fillBudgetAndCheck",
+          "line": 630,
+          "params": [
+            {
+              "name": "controller",
+              "type": "RateBudgetController",
+              "optional": false
+            },
+            {
+              "name": "hostId",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "jobId",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "{ filled: number; refused: boolean; reason: string; nextHost: string | null }",
+          "returnKeys": [
+            "filled",
+            "nextHost",
+            "reason",
+            "refused"
+          ],
+          "complete": true,
+          "calls": [
+            "nextBudgetHost",
+            "recordSuccess",
+            "tryLease"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/self-maintain.ts",
+          "name": "drillController",
+          "line": 642,
+          "params": [
+            {
+              "name": "order",
+              "type": "readonly string[]",
+              "optional": false
+            },
+            {
+              "name": "budgetPerMinute",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "() => number",
+              "optional": false
+            }
+          ],
+          "returns": "RateBudgetController",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "map"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        }
+      ]
+    },
+    {
       "path": "src/self-repair.ts",
       "sha256": "c532b58c657c36fe9a39ecb277ce238a91405ef270e59f3faee89d0e918771d8",
       "lines": 663,
@@ -35793,6 +39098,7 @@
             "src/index.ts",
             "src/lock.ts",
             "src/market.ts",
+            "src/self-maintain.ts",
             "src/timeline.ts"
           ]
         },
@@ -36875,6 +40181,665 @@
       ]
     },
     {
+      "path": "src/site-pages.ts",
+      "sha256": "9287fb36aa237eaab364cc3dd32abe957c9370a2bf329d15f328facca26c3944",
+      "lines": 1284,
+      "imports": [
+        {
+          "local": "createHash",
+          "imported": "createHash",
+          "from": "node:crypto"
+        },
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readdirSync",
+          "imported": "readdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "rmSync",
+          "imported": "rmSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "statSync",
+          "imported": "statSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "posix",
+          "imported": "posix",
+          "from": "node:path"
+        },
+        {
+          "local": "buildOverview",
+          "imported": "buildOverview",
+          "from": "./overview.js"
+        },
+        {
+          "local": "BankOverview",
+          "imported": "BankOverview",
+          "from": "./overview.js"
+        },
+        {
+          "local": "escapeHtml",
+          "imported": "escapeHtml",
+          "from": "./site-telemetry.js"
+        },
+        {
+          "local": "pacificTime",
+          "imported": "pacificTime",
+          "from": "./site-telemetry.js"
+        },
+        {
+          "local": "SITE_REFRESH_SECONDS",
+          "imported": "SITE_REFRESH_SECONDS",
+          "from": "./site-telemetry.js"
+        },
+        {
+          "local": "SiteTelemetry",
+          "imported": "SiteTelemetry",
+          "from": "./site-telemetry.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/site-pages.ts",
+          "name": "renderMarkdown",
+          "line": 237,
+          "params": [
+            {
+              "name": "markdown",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "sourceRel",
+              "type": "string | undefined",
+              "optional": false
+            },
+            {
+              "name": "docRoutes",
+              "type": "Map<string, string>",
+              "optional": true,
+              "default": "new Map()"
+            },
+            {
+              "name": "reportRoutes",
+              "type": "Map<string, string>",
+              "optional": true,
+              "default": "new Map()"
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "escapeHtml",
+            "exec",
+            "flush",
+            "includes",
+            "join",
+            "map",
+            "push",
+            "redactSecrets",
+            "renderInline",
+            "replace",
+            "slice",
+            "split",
+            "splitCells",
+            "test",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/site-pages.ts",
+          "name": "buildSite",
+          "line": 963,
+          "params": [
+            {
+              "name": "options",
+              "type": "BuildSiteOptions",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "BuildSiteResult",
+          "returnKeys": [
+            "dist",
+            "ok",
+            "pages"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "basename",
+            "buildDashboard",
+            "buildDocPage",
+            "buildDocsIndex",
+            "buildHome",
+            "buildOverview",
+            "buildReportPage",
+            "buildReportsIndex",
+            "cwd",
+            "docRouteMap",
+            "escapeHtml",
+            "existsSync",
+            "find",
+            "get",
+            "getTime",
+            "join",
+            "mkdirSync",
+            "pacificTime",
+            "push",
+            "readFileSync",
+            "readMtime",
+            "renderLayout",
+            "replace",
+            "reportKind",
+            "rmSync",
+            "set",
+            "sha256",
+            "slice",
+            "stringify",
+            "toLowerCase",
+            "walkFiles",
+            "writeFileSync",
+            "writePage"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/site-build.ts"
+          ]
+        },
+        {
+          "module": "src/site-pages.ts",
+          "name": "checkSite",
+          "line": 1124,
+          "params": [
+            {
+              "name": "options",
+              "type": "CheckSiteOptions",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "CheckSiteResult",
+          "returnKeys": [
+            "checkedLinks",
+            "checkedPages",
+            "failures",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "add",
+            "cwd",
+            "decodeBasicEntities",
+            "docRouteMap",
+            "endsWith",
+            "exec",
+            "existsSync",
+            "get",
+            "has",
+            "htmlFiles",
+            "includes",
+            "isArray",
+            "isFile",
+            "join",
+            "map",
+            "normalize",
+            "parse",
+            "push",
+            "readFileSync",
+            "replace",
+            "sha256",
+            "split",
+            "startsWith",
+            "statSync",
+            "test",
+            "toLowerCase",
+            "trim",
+            "walkFiles",
+            "wordCount"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/site-check.ts"
+          ]
+        },
+        {
+          "module": "src/site-pages.ts",
+          "name": "loginPageHtml",
+          "line": 1239,
+          "params": [
+            {
+              "name": "message",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "escapeHtml",
+            "htmlHeadMeta"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/site-serve.ts"
+          ]
+        },
+        {
+          "module": "src/site-pages.ts",
+          "name": "textPageHtml",
+          "line": 1265,
+          "params": [
+            {
+              "name": "title",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "escapeHtml",
+            "htmlHeadMeta"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/site-serve.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/site-telemetry.ts",
+      "sha256": "d48323252ea5231af6509d1bac8ed0c5343edef606bb7a48bd5da37a0e3fbc68",
+      "lines": 1286,
+      "imports": [
+        {
+          "local": "execFileSync",
+          "imported": "execFileSync",
+          "from": "node:child_process"
+        },
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readdirSync",
+          "imported": "readdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "statSync",
+          "imported": "statSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "supabaseConfig",
+          "imported": "supabaseConfig",
+          "from": "./supabase.js"
+        },
+        {
+          "local": "readRateBudgetRecord",
+          "imported": "readRateBudgetRecord",
+          "from": "./rate-budget.js"
+        },
+        {
+          "local": "WATCH_OUTPUT_PATH",
+          "imported": "WATCH_OUTPUT_PATH",
+          "from": "./watch-output.mjs"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/site-telemetry.ts",
+          "name": "pacificTime",
+          "line": 98,
+          "params": [
+            {
+              "name": "input",
+              "type": "Date | string | number",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "getTime",
+            "isNaN",
+            "ptParts"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/money-journey.ts",
+            "src/outcome-logs.ts",
+            "src/site-pages.ts"
+          ]
+        },
+        {
+          "module": "src/site-telemetry.ts",
+          "name": "escapeHtml",
+          "line": 105,
+          "params": [
+            {
+              "name": "value",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "replace"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/dashboard.ts",
+            "src/site-pages.ts"
+          ]
+        },
+        {
+          "module": "src/site-telemetry.ts",
+          "name": "nextCronRun",
+          "line": 418,
+          "params": [
+            {
+              "name": "schedule",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "Date",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "floor",
+            "getTime",
+            "getUTCDate",
+            "getUTCDay",
+            "getUTCHours",
+            "getUTCMinutes",
+            "getUTCMonth",
+            "laOffsetMs",
+            "pacificTime",
+            "parseCronField",
+            "split",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/site-telemetry.ts",
+          "name": "nextRunFor",
+          "line": 448,
+          "params": [
+            {
+              "name": "schedule",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "Date",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "Number",
+            "ceil",
+            "exec",
+            "getTime",
+            "includes",
+            "isInteger",
+            "laOffsetMs",
+            "nextCronRun",
+            "pacificTime",
+            "split",
+            "toLowerCase",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/site-telemetry.ts",
+          "name": "collectTelemetry",
+          "line": 685,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "Date",
+              "optional": true,
+              "default": "new Date()"
+            },
+            {
+              "name": "env",
+              "type": "NodeJS.ProcessEnv",
+              "optional": true,
+              "default": "process.env"
+            }
+          ],
+          "returns": "Promise<SiteTelemetry>",
+          "returnKeys": [
+            "generatedAtPt",
+            "generatedAtUtc",
+            "sections"
+          ],
+          "complete": true,
+          "calls": [
+            "Number",
+            "String",
+            "add",
+            "asNumber",
+            "asString",
+            "branchForItem",
+            "commitFilesByItem",
+            "existsSync",
+            "extractExitResults",
+            "failedRow",
+            "failedValue",
+            "fileMtime",
+            "filter",
+            "find",
+            "fmtEth",
+            "fmtUsd",
+            "get",
+            "gitOutput",
+            "has",
+            "includes",
+            "isArray",
+            "isInteger",
+            "isRecord",
+            "isoOrNull",
+            "jobResultFor",
+            "join",
+            "kill",
+            "map",
+            "match",
+            "newestMatching",
+            "nextRunFor",
+            "okValue",
+            "pacificTime",
+            "parseAuditLog",
+            "parseHandoff",
+            "parseInt",
+            "parseProfitScan",
+            "push",
+            "readJsonFile",
+            "readRateBudgetRecord",
+            "readSchedule",
+            "readTextFile",
+            "readWorkTitles",
+            "recentChats",
+            "recentGitCommits",
+            "reduce",
+            "reverse",
+            "set",
+            "shortText",
+            "slice",
+            "sort",
+            "statSync",
+            "stringify",
+            "supabaseRead",
+            "table",
+            "test",
+            "toFixed",
+            "toISOString",
+            "toLowerCase",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/site-serve.ts"
+          ]
+        },
+        {
+          "module": "src/site-telemetry.ts",
+          "name": "renderTelemetryHtml",
+          "line": 1270,
+          "params": [
+            {
+              "name": "telemetry",
+              "type": "SiteTelemetry",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "escapeHtml",
+            "join",
+            "map"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/site-serve.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/sizing.ts",
       "sha256": "609d9761038f3d0b8df9dc1b56d029f02347ed89b7c7986ea57f8adc138bfff0",
       "lines": 286,
@@ -37275,8 +41240,8 @@
     },
     {
       "path": "src/solana.ts",
-      "sha256": "c736daa0be7ec7b0615c03f4f430efc1f5e20faee158f6410fcc6ad3f623b3ff",
-      "lines": 672,
+      "sha256": "03ab9562a2d0e1adcf136d71f53738b75025e33fcd6e0380431aa2460197f92a",
+      "lines": 675,
       "imports": [
         {
           "local": "dualTime",
@@ -37287,6 +41252,11 @@
           "local": "SOLANA_CHAIN",
           "imported": "SOLANA_CHAIN",
           "from": "./chains.js"
+        },
+        {
+          "local": "solanaScoutTargets",
+          "imported": "solanaScoutTargets",
+          "from": "./scout-targets.mjs"
         },
         {
           "local": "DEFAULT_MIN_PROFIT_OVER_GAS_USD",
@@ -37308,7 +41278,7 @@
         {
           "module": "src/solana.ts",
           "name": "solanaRpcConfig",
-          "line": 70,
+          "line": 73,
           "params": [
             {
               "name": "env",
@@ -37341,7 +41311,7 @@
         {
           "module": "src/solana.ts",
           "name": "jupiterOrderQuote",
-          "line": 177,
+          "line": 180,
           "params": [
             {
               "name": "input",
@@ -37399,7 +41369,7 @@
         {
           "module": "src/solana.ts",
           "name": "solanaRpcCall",
-          "line": 270,
+          "line": 273,
           "params": [
             {
               "name": "input",
@@ -37437,7 +41407,7 @@
         {
           "module": "src/solana.ts",
           "name": "readSolanaContext",
-          "line": 328,
+          "line": 331,
           "params": [
             {
               "name": "rpcUrl",
@@ -37492,7 +41462,7 @@
         {
           "module": "src/solana.ts",
           "name": "solanaNetworkFee",
-          "line": 424,
+          "line": 427,
           "params": [
             {
               "name": "context",
@@ -37527,7 +41497,7 @@
         {
           "module": "src/solana.ts",
           "name": "computeSolanaNet",
-          "line": 482,
+          "line": 485,
           "params": [
             {
               "name": "input",
@@ -37567,7 +41537,7 @@
         {
           "module": "src/solana.ts",
           "name": "scanSolanaQuote",
-          "line": 550,
+          "line": 553,
           "params": [
             {
               "name": "input",
@@ -37627,7 +41597,7 @@
         {
           "module": "src/solana.ts",
           "name": "describeSolanaLiquidationRefusal",
-          "line": 656,
+          "line": 659,
           "params": [
             {
               "name": "code",
@@ -38293,8 +42263,8 @@
     },
     {
       "path": "src/supabase.ts",
-      "sha256": "26fafca952b9d565569aed951e5c68705e8e025a4b391b7cc61fafec35cf57f9",
-      "lines": 287,
+      "sha256": "28a4e3787258c3cd29966ae044920a60fee6d8972e0bfb2e123c36bc56657a90",
+      "lines": 405,
       "imports": [
         {
           "local": "AttemptFeeLedgerRow",
@@ -38305,13 +42275,23 @@
           "local": "PublicFeeLedgerRow",
           "imported": "PublicFeeLedgerRow",
           "from": "./roll.js"
+        },
+        {
+          "local": "checkCouncilVote",
+          "imported": "checkCouncilVote",
+          "from": "./end-to-end.js"
+        },
+        {
+          "local": "budgetedFetch",
+          "imported": "budgetedFetch",
+          "from": "./rate-budget.js"
         }
       ],
       "functions": [
         {
           "module": "src/supabase.ts",
           "name": "supabaseConfig",
-          "line": 45,
+          "line": 46,
           "params": [
             {
               "name": "env",
@@ -38345,13 +42325,15 @@
           "callers": [
             "scripts/jobs.ts",
             "scripts/supabase-sync.ts",
-            "src/fee-ledger.ts"
+            "src/fee-ledger.ts",
+            "src/index.ts",
+            "src/site-telemetry.ts"
           ]
         },
         {
           "module": "src/supabase.ts",
           "name": "postRows",
-          "line": 140,
+          "line": 143,
           "params": [
             {
               "name": "cfg",
@@ -38414,7 +42396,7 @@
         {
           "module": "src/supabase.ts",
           "name": "writePublicFeeLedger",
-          "line": 213,
+          "line": 216,
           "params": [
             {
               "name": "cfg",
@@ -38460,7 +42442,7 @@
         {
           "module": "src/supabase.ts",
           "name": "getRows",
-          "line": 232,
+          "line": 235,
           "params": [
             {
               "name": "cfg",
@@ -38508,8 +42490,70 @@
         },
         {
           "module": "src/supabase.ts",
+          "name": "readCouncilTradeApproval",
+          "line": 291,
+          "params": [
+            {
+              "name": "cfg",
+              "type": "SupabaseConfig",
+              "optional": false
+            },
+            {
+              "name": "input",
+              "type": "{ chain: string; kind?: string; targetContract: string; fetchImpl?: FetchLike }",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<CouncilTradeApproval>",
+          "returnKeys": [
+            "changeHash",
+            "code",
+            "ok",
+            "proposalId",
+            "quorum",
+            "reason",
+            "targetContract",
+            "vote",
+            "yes"
+          ],
+          "complete": false,
+          "calls": [
+            "Number",
+            "String",
+            "checkCouncilVote",
+            "encodeURIComponent",
+            "find",
+            "flatMap",
+            "getRows",
+            "map",
+            "split",
+            "test",
+            "toLowerCase",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "S3_BAD_INPUT",
+            "S3_BAD_VOTE",
+            "S3_COUNCIL_READ_FAILED",
+            "S3_COUNCIL_STATE",
+            "S3_COUNCIL_TARGET_MISMATCH",
+            "S3_COUNCIL_VETO",
+            "S3_NO_COUNCIL_PROPOSAL"
+          ],
+          "callers": [
+            "src/index.ts",
+            "src/money-journey.ts"
+          ]
+        },
+        {
+          "module": "src/supabase.ts",
           "name": "putObject",
-          "line": 256,
+          "line": 374,
           "params": [
             {
               "name": "cfg",
@@ -41064,8 +45108,8 @@
     },
     {
       "path": "src/vocabulary-canon.ts",
-      "sha256": "f0cd13a7fb69b924f799234728febfa30c379d01aacce0a2ebd9c186860d0cc6",
-      "lines": 766,
+      "sha256": "84fb02b05708b7cca75f25b10a9782086bc0e0b1cf1e6305f3f6f24002ce9e97",
+      "lines": 819,
       "imports": [
         {
           "local": "execFileSync",
@@ -41378,8 +45422,46 @@
         },
         {
           "module": "src/vocabulary-canon.ts",
+          "name": "checkCoreVocabularyDefinitions",
+          "line": 615,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "add",
+            "existsSync",
+            "has",
+            "join",
+            "parse",
+            "push",
+            "readFileSync",
+            "replace",
+            "slice",
+            "split",
+            "startsWith",
+            "tableCells",
+            "test",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/vocabulary-canon.ts",
           "name": "checkVocabularyCanon",
-          "line": 610,
+          "line": 661,
           "params": [
             {
               "name": "root",
@@ -41408,6 +45490,7 @@
           "complete": true,
           "calls": [
             "String",
+            "checkCoreVocabularyDefinitions",
             "every",
             "existsSync",
             "extractUsedVocabulary",
@@ -41439,7 +45522,7 @@
         {
           "module": "src/vocabulary-canon.ts",
           "name": "regenerateVocabularyCanon",
-          "line": 742,
+          "line": 795,
           "params": [
             {
               "name": "root",
@@ -43424,8 +47507,8 @@
     },
     {
       "path": "scripts/arbitrage-scan.ts",
-      "sha256": "c9b2251a92c35fd56d7d8fe62622103d75a9dc0b32ed58faec0ce6b099e7cb95",
-      "lines": 454,
+      "sha256": "4a2752a164410526e6106bfcd49b78c87ec6fab925a73f8c0fb633436fc09178",
+      "lines": 587,
       "imports": [
         {
           "local": "createPublicClient",
@@ -43443,6 +47526,11 @@
           "from": "viem"
         },
         {
+          "local": "zeroAddress",
+          "imported": "zeroAddress",
+          "from": "viem"
+        },
+        {
           "local": "arbitrum",
           "imported": "arbitrum",
           "from": "viem/chains"
@@ -43453,8 +47541,23 @@
           "from": "viem/chains"
         },
         {
+          "local": "mainnet",
+          "imported": "mainnet",
+          "from": "viem/chains"
+        },
+        {
+          "local": "arbExecutablePairForChain",
+          "imported": "arbExecutablePairForChain",
+          "from": "../src/arbitrage.js"
+        },
+        {
           "local": "arbReadOnlyGuard",
           "imported": "arbReadOnlyGuard",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "ARB_EXECUTABLE_PAIRS",
+          "imported": "ARB_EXECUTABLE_PAIRS",
           "from": "../src/arbitrage.js"
         },
         {
@@ -43478,8 +47581,18 @@
           "from": "../src/arbitrage.js"
         },
         {
+          "local": "buildArbExecuteRoute",
+          "imported": "buildArbExecuteRoute",
+          "from": "../src/arbitrage.js"
+        },
+        {
           "local": "createEvmQuoteFn",
           "imported": "createEvmQuoteFn",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "encodeArbExecuteRoute",
+          "imported": "encodeArbExecuteRoute",
           "from": "../src/arbitrage.js"
         },
         {
@@ -43491,6 +47604,11 @@
           "local": "ArbVenue",
           "imported": "ArbVenue",
           "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
         },
         {
           "local": "dualTime",
@@ -44134,7 +48252,9 @@
             "chain": []
           },
           "refusals": [],
-          "callers": []
+          "callers": [
+            "src/site-telemetry.ts"
+          ]
         },
         {
           "module": "scripts/complete-check.ts",
@@ -44530,6 +48650,234 @@
           "local": "HealthRead",
           "imported": "HealthRead",
           "from": "../src/reliquidation-focus.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/daily-ops.ts",
+      "sha256": "8d6ead4efe8ea941db136a68bb3aaf20d78a04adc155cda8664d8780b6db0baf",
+      "lines": 658,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "resolve",
+          "imported": "resolve",
+          "from": "node:path"
+        },
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "formatEther",
+          "imported": "formatEther",
+          "from": "viem"
+        },
+        {
+          "local": "formatUnits",
+          "imported": "formatUnits",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "PublicClient",
+          "imported": "PublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "flashLiquidatorAbi",
+          "imported": "flashLiquidatorAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "oracleAbi",
+          "imported": "oracleAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "ARB_EXECUTABLE_PAIRS",
+          "imported": "ARB_EXECUTABLE_PAIRS",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "ChainEntry",
+          "imported": "ChainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "dualTime",
+          "imported": "dualTime",
+          "from": "../src/clock.js"
+        },
+        {
+          "local": "assertReportExists",
+          "imported": "assertReportExists",
+          "from": "../src/daily-ops.js"
+        },
+        {
+          "local": "collectWeeklyInputs",
+          "imported": "collectWeeklyInputs",
+          "from": "../src/daily-ops.js"
+        },
+        {
+          "local": "completedWeekForRunDate",
+          "imported": "completedWeekForRunDate",
+          "from": "../src/daily-ops.js"
+        },
+        {
+          "local": "createWeeklyArchive",
+          "imported": "createWeeklyArchive",
+          "from": "../src/daily-ops.js"
+        },
+        {
+          "local": "dailyReportRelativePath",
+          "imported": "dailyReportRelativePath",
+          "from": "../src/daily-ops.js"
+        },
+        {
+          "local": "dayOfWeek",
+          "imported": "dayOfWeek",
+          "from": "../src/daily-ops.js"
+        },
+        {
+          "local": "parseDateStamp",
+          "imported": "parseDateStamp",
+          "from": "../src/daily-ops.js"
+        },
+        {
+          "local": "pacificDate",
+          "imported": "pacificDate",
+          "from": "../src/daily-ops.js"
+        },
+        {
+          "local": "weekForDate",
+          "imported": "weekForDate",
+          "from": "../src/daily-ops.js"
+        },
+        {
+          "local": "writeReportAtomic",
+          "imported": "writeReportAtomic",
+          "from": "../src/daily-ops.js"
+        },
+        {
+          "local": "DailyReportKind",
+          "imported": "DailyReportKind",
+          "from": "../src/daily-ops.js"
+        },
+        {
+          "local": "CUSTODY_ACCOUNT",
+          "imported": "CUSTODY_ACCOUNT",
+          "from": "../src/ledger.js"
+        },
+        {
+          "local": "LEDGER_PATH",
+          "imported": "LEDGER_PATH",
+          "from": "../src/ledger.js"
+        },
+        {
+          "local": "ledgerBalances",
+          "imported": "ledgerBalances",
+          "from": "../src/ledger.js"
+        },
+        {
+          "local": "verifyLedger",
+          "imported": "verifyLedger",
+          "from": "../src/ledger.js"
+        },
+        {
+          "local": "loadPolicy",
+          "imported": "loadPolicy",
+          "from": "../src/policy.js"
+        },
+        {
+          "local": "parseJsonLines",
+          "imported": "parseJsonLines",
+          "from": "../src/profit-track.js"
+        },
+        {
+          "local": "profitRowFromAttempt",
+          "imported": "profitRowFromAttempt",
+          "from": "../src/profit-track.js"
+        },
+        {
+          "local": "rowsSinceConsolidation",
+          "imported": "rowsSinceConsolidation",
+          "from": "../src/profit-track.js"
+        },
+        {
+          "local": "summarizeProfit",
+          "imported": "summarizeProfit",
+          "from": "../src/profit-track.js"
+        },
+        {
+          "local": "AttemptProfitSource",
+          "imported": "AttemptProfitSource",
+          "from": "../src/profit-track.js"
+        },
+        {
+          "local": "ProfitLedgerRow",
+          "imported": "ProfitLedgerRow",
+          "from": "../src/profit-track.js"
+        },
+        {
+          "local": "readReserveHoldings",
+          "imported": "readReserveHoldings",
+          "from": "../src/holdings.js"
+        },
+        {
+          "local": "compareBooks",
+          "imported": "compareBooks",
+          "from": "../src/reconcile.js"
+        },
+        {
+          "local": "custodyAddresses",
+          "imported": "custodyAddresses",
+          "from": "../src/reconcile.js"
+        },
+        {
+          "local": "DEFAULT_TOLERANCE",
+          "imported": "DEFAULT_TOLERANCE",
+          "from": "../src/reconcile.js"
+        },
+        {
+          "local": "BalanceLine",
+          "imported": "BalanceLine",
+          "from": "../src/reconcile.js"
         }
       ],
       "functions": []
@@ -45358,8 +49706,8 @@
     },
     {
       "path": "scripts/env-canon-check.ts",
-      "sha256": "303ce2a7ca5d9ee5b6a3488a6e085b5c83ceeaa7f9cee326af5e7575788c9de7",
-      "lines": 88,
+      "sha256": "16c61b74d504cb0e91916a204389877073274fde60e8006b057fec2438cee37d",
+      "lines": 103,
       "imports": [
         {
           "local": "existsSync",
@@ -45390,6 +49738,16 @@
           "local": "documentedKeys",
           "imported": "documentedKeys",
           "from": "../src/secrets.js"
+        },
+        {
+          "local": "parseEnvText",
+          "imported": "parseEnvText",
+          "from": "../src/secrets.js"
+        },
+        {
+          "local": "chainContractEnvProblem",
+          "imported": "chainContractEnvProblem",
+          "from": "../src/env-canon.js"
         },
         {
           "local": "envNamesReadInSource",
@@ -46075,8 +50433,8 @@
     },
     {
       "path": "scripts/gap-watch.ts",
-      "sha256": "9683a427dc124bb229b8d5bb49b6bb4f01842ba089053ca2a1810cc425504122",
-      "lines": 295,
+      "sha256": "e5ee9696a8e6e28637aa69f4e6bc82527eb77a6694b3b137c4b80da991ceeece",
+      "lines": 296,
       "imports": [
         {
           "local": "appendFileSync",
@@ -46227,6 +50585,11 @@
           "local": "representativePayload",
           "imported": "representativePayload",
           "from": "../src/l1-fee.js"
+        },
+        {
+          "local": "budgetedFetch",
+          "imported": "budgetedFetch",
+          "from": "../src/rate-budget.js"
         }
       ],
       "functions": []
@@ -47229,7 +51592,8 @@
           "refusals": [],
           "callers": [
             "scripts/ops-monitor.ts",
-            "src/price-shock.ts"
+            "src/price-shock.ts",
+            "src/self-maintain.ts"
           ]
         },
         {
@@ -47434,8 +51798,8 @@
     },
     {
       "path": "scripts/ledger-open.ts",
-      "sha256": "372debba071b506fd1c749365521884dcef2588064db8766dada459d2181e639",
-      "lines": 126,
+      "sha256": "93183a12cd1e9778734c136d2588f67d8d49372155e14754213436440a3ae408",
+      "lines": 141,
       "imports": [
         {
           "local": "createPublicClient",
@@ -47458,6 +51822,11 @@
           "from": "viem"
         },
         {
+          "local": "zeroAddress",
+          "imported": "zeroAddress",
+          "from": "viem"
+        },
+        {
           "local": "Address",
           "imported": "Address",
           "from": "viem"
@@ -47468,14 +51837,14 @@
           "from": "viem/accounts"
         },
         {
-          "local": "base",
-          "imported": "base",
-          "from": "viem/chains"
-        },
-        {
           "local": "flashLiquidatorAbi",
           "imported": "flashLiquidatorAbi",
           "from": "../src/abi.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
         },
         {
           "local": "EQUITY_ACCOUNT",
@@ -47719,7 +52088,7 @@
     },
     {
       "path": "scripts/make-a-trade.ts",
-      "sha256": "70c2a355c6d603360db0e2a5679906e37ec9ee0fc38fda8caea9f542a8bb7999",
+      "sha256": "1d84fff22473881c931b0c9a47811c1784b061e3a880f63f32c9b8ec594a5a84",
       "lines": 494,
       "imports": [
         {
@@ -48236,6 +52605,124 @@
       "functions": []
     },
     {
+      "path": "scripts/opportunity-radar.ts",
+      "sha256": "8de0e4d1227865d3e0e13065e448c87b1d7420cd184d3153fd63cc997548ea54",
+      "lines": 707,
+      "imports": [
+        {
+          "local": "appendFileSync",
+          "imported": "appendFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        },
+        {
+          "local": "formatLosAngelesTime",
+          "imported": "formatLosAngelesTime",
+          "from": "../src/health-exact.js"
+        },
+        {
+          "local": "buildAlertText",
+          "imported": "buildAlertText",
+          "from": "../src/opportunity-radar.js"
+        },
+        {
+          "local": "countBorrowableLenders",
+          "imported": "countBorrowableLenders",
+          "from": "../src/opportunity-radar.js"
+        },
+        {
+          "local": "dedupeAlerts",
+          "imported": "dedupeAlerts",
+          "from": "../src/opportunity-radar.js"
+        },
+        {
+          "local": "evaluateFailedRead",
+          "imported": "evaluateFailedRead",
+          "from": "../src/opportunity-radar.js"
+        },
+        {
+          "local": "evaluateLiquidationAlert",
+          "imported": "evaluateLiquidationAlert",
+          "from": "../src/opportunity-radar.js"
+        },
+        {
+          "local": "evaluateOracleGap",
+          "imported": "evaluateOracleGap",
+          "from": "../src/opportunity-radar.js"
+        },
+        {
+          "local": "evaluateRouteNetForLender",
+          "imported": "evaluateRouteNetForLender",
+          "from": "../src/opportunity-radar.js"
+        },
+        {
+          "local": "summariseCoverage",
+          "imported": "summariseCoverage",
+          "from": "../src/opportunity-radar.js"
+        },
+        {
+          "local": "AlertCandidate",
+          "imported": "AlertCandidate",
+          "from": "../src/opportunity-radar.js"
+        },
+        {
+          "local": "RadarLenderRow",
+          "imported": "RadarLenderRow",
+          "from": "../src/opportunity-radar.js"
+        },
+        {
+          "local": "ReadStatus",
+          "imported": "ReadStatus",
+          "from": "../src/opportunity-radar.js"
+        },
+        {
+          "local": "budgetedFetch",
+          "imported": "budgetedFetch",
+          "from": "../src/rate-budget.js"
+        },
+        {
+          "local": "hasUsableLimit",
+          "imported": "hasUsableLimit",
+          "from": "../src/rate-budget.js"
+        },
+        {
+          "local": "sharedRateBudget",
+          "imported": "sharedRateBudget",
+          "from": "../src/rate-budget.js"
+        },
+        {
+          "local": "writeRateBudgetRecord",
+          "imported": "writeRateBudgetRecord",
+          "from": "../src/rate-budget.js"
+        }
+      ],
+      "functions": []
+    },
+    {
       "path": "scripts/ops-apply.ts",
       "sha256": "8d1cab4b2418a8b87d26f50fa573cd34afb4483ec54ffc8b8b9a23dd0e5169c3",
       "lines": 116,
@@ -48422,9 +52909,157 @@
       "functions": []
     },
     {
+      "path": "scripts/ops-self-maintain.ts",
+      "sha256": "ebdae75dc0f159093ccf50f69072d926f28d56e675bc592d46a5b7fd87e540ca",
+      "lines": 232,
+      "imports": [
+        {
+          "local": "spawnSync",
+          "imported": "spawnSync",
+          "from": "node:child_process"
+        },
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "resolve",
+          "imported": "resolve",
+          "from": "node:path"
+        },
+        {
+          "local": "JOB_HOMES",
+          "imported": "JOB_HOMES",
+          "from": "../src/self-maintain.js"
+        },
+        {
+          "local": "KNOWN_FIXES",
+          "imported": "KNOWN_FIXES",
+          "from": "../src/self-maintain.js"
+        },
+        {
+          "local": "beginJob",
+          "imported": "beginJob",
+          "from": "../src/self-maintain.js"
+        },
+        {
+          "local": "advanceJob",
+          "imported": "advanceJob",
+          "from": "../src/self-maintain.js"
+        },
+        {
+          "local": "ptNow",
+          "imported": "ptNow",
+          "from": "../src/self-maintain.js"
+        },
+        {
+          "local": "readHeartbeats",
+          "imported": "readHeartbeats",
+          "from": "../src/self-maintain.js"
+        },
+        {
+          "local": "missingHeartbeats",
+          "imported": "missingHeartbeats",
+          "from": "../src/self-maintain.js"
+        },
+        {
+          "local": "runMaintenance",
+          "imported": "runMaintenance",
+          "from": "../src/self-maintain.js"
+        },
+        {
+          "local": "runBackup",
+          "imported": "runBackup",
+          "from": "../src/self-maintain.js"
+        },
+        {
+          "local": "runRestoreDrill",
+          "imported": "runRestoreDrill",
+          "from": "../src/self-maintain.js"
+        },
+        {
+          "local": "recordIncident",
+          "imported": "recordIncident",
+          "from": "../src/self-maintain.js"
+        },
+        {
+          "local": "writeStatusPage",
+          "imported": "writeStatusPage",
+          "from": "../src/self-maintain.js"
+        },
+        {
+          "local": "writeDailyReport",
+          "imported": "writeDailyReport",
+          "from": "../src/self-maintain.js"
+        },
+        {
+          "local": "writeHeartbeat",
+          "imported": "writeHeartbeat",
+          "from": "../src/self-maintain.js"
+        },
+        {
+          "local": "restartDecision",
+          "imported": "restartDecision",
+          "from": "../src/self-maintain.js"
+        },
+        {
+          "local": "jobHomeLine",
+          "imported": "jobHomeLine",
+          "from": "../src/self-maintain.js"
+        },
+        {
+          "local": "shortTextFor",
+          "imported": "shortTextFor",
+          "from": "../src/self-maintain.js"
+        },
+        {
+          "local": "nodeMajorDrift",
+          "imported": "nodeMajorDrift",
+          "from": "../src/self-maintain.js"
+        },
+        {
+          "local": "readJobsStartedAt",
+          "imported": "readJobsStartedAt",
+          "from": "../src/self-maintain.js"
+        },
+        {
+          "local": "jobsStartedAt",
+          "imported": "jobsStartedAt",
+          "from": "../src/self-maintain.js"
+        },
+        {
+          "local": "StatusJobRow",
+          "imported": "StatusJobRow",
+          "from": "../src/self-maintain.js"
+        }
+      ],
+      "functions": []
+    },
+    {
       "path": "scripts/path-scan.ts",
-      "sha256": "2fd934128b184928b35526f92ae744518a66049a4b064d23021cb7451b2073fa",
-      "lines": 416,
+      "sha256": "353e1309fc4f5b64024604b454cc6129d03357e3daf7ed9e70b79883ac9b2e37",
+      "lines": 422,
       "imports": [
         {
           "local": "existsSync",
@@ -48505,6 +53140,59 @@
           "local": "V3PoolState",
           "imported": "V3PoolState",
           "from": "../src/v3-math.js"
+        },
+        {
+          "local": "evmScoutTargets",
+          "imported": "evmScoutTargets",
+          "from": "../src/scout-targets.mjs"
+        },
+        {
+          "local": "requireConfirmed",
+          "imported": "requireConfirmed",
+          "from": "../src/scout-targets.mjs"
+        },
+        {
+          "local": "ScoutAddress",
+          "imported": "ScoutAddress",
+          "from": "../src/scout-targets.mjs"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/period-reports.ts",
+      "sha256": "51cc32b8d296b52d86ddf93a41415c983f25f2edcf5142ea683d4285437b478d",
+      "lines": 58,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "resolve",
+          "imported": "resolve",
+          "from": "node:path"
+        },
+        {
+          "local": "writeHeartbeat",
+          "imported": "writeHeartbeat",
+          "from": "../src/self-maintain.js"
         }
       ],
       "functions": []
@@ -48728,8 +53416,8 @@
     },
     {
       "path": "scripts/pool-scan.ts",
-      "sha256": "e8e68e9c5904b4891662023de2d399bc3eff34a3d6c419e16d6d63133395eacb",
-      "lines": 593,
+      "sha256": "944e1bad733c4b997e999cfef99202985fe338efd0c763ce4017d447fbd07b47",
+      "lines": 598,
       "imports": [
         {
           "local": "existsSync",
@@ -48870,6 +53558,16 @@
           "local": "CostVerdict",
           "imported": "CostVerdict",
           "from": "../src/route-plan.js"
+        },
+        {
+          "local": "evmScoutTargets",
+          "imported": "evmScoutTargets",
+          "from": "../src/scout-targets.mjs"
+        },
+        {
+          "local": "requireConfirmed",
+          "imported": "requireConfirmed",
+          "from": "../src/scout-targets.mjs"
         }
       ],
       "functions": []
@@ -49497,6 +54195,54 @@
           "local": "ProfitLedgerRow",
           "imported": "ProfitLedgerRow",
           "from": "../src/profit-track.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/rate-budget.ts",
+      "sha256": "a5475b4aa90e523e0236f2fa98914b742a21b66c7c8286878a21e5258aa1d97e",
+      "lines": 175,
+      "imports": [
+        {
+          "local": "loadRateBudgetConfig",
+          "imported": "loadRateBudgetConfig",
+          "from": "../src/rate-budget.js"
+        },
+        {
+          "local": "validateRateBudgetConfig",
+          "imported": "validateRateBudgetConfig",
+          "from": "../src/rate-budget.js"
+        },
+        {
+          "local": "safeCallsPerHour",
+          "imported": "safeCallsPerHour",
+          "from": "../src/rate-budget.js"
+        },
+        {
+          "local": "radarScanCost",
+          "imported": "radarScanCost",
+          "from": "../src/rate-budget.js"
+        },
+        {
+          "local": "hasUsableLimit",
+          "imported": "hasUsableLimit",
+          "from": "../src/rate-budget.js"
+        },
+        {
+          "local": "sharedRateBudget",
+          "imported": "sharedRateBudget",
+          "from": "../src/rate-budget.js"
+        },
+        {
+          "local": "writeRateBudgetRecord",
+          "imported": "writeRateBudgetRecord",
+          "from": "../src/rate-budget.js"
+        },
+        {
+          "local": "RateHost",
+          "imported": "RateHost",
+          "from": "../src/rate-budget.js"
         }
       ],
       "functions": []
@@ -51347,6 +56093,170 @@
       "functions": []
     },
     {
+      "path": "scripts/site-build.ts",
+      "sha256": "554039c05f064accf5f4e5c1d591168d5981e2bf1a2748a32dca5352ab5946e2",
+      "lines": 13,
+      "imports": [
+        {
+          "local": "buildSite",
+          "imported": "buildSite",
+          "from": "../src/site-pages.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/site-check.ts",
+      "sha256": "2e70620734093b5e8f22062ec1286600470cd6e43e993e29ce156413a8a906ec",
+      "lines": 20,
+      "imports": [
+        {
+          "local": "checkSite",
+          "imported": "checkSite",
+          "from": "../src/site-pages.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/site-serve.ts",
+      "sha256": "8ca11f49fad6ac852ae11413a6bc68e5ebecf64b3384b4c59fa62a4679cb224d",
+      "lines": 324,
+      "imports": [
+        {
+          "local": "createServer",
+          "imported": "createServer",
+          "from": "node:http"
+        },
+        {
+          "local": "IncomingMessage",
+          "imported": "IncomingMessage",
+          "from": "node:http"
+        },
+        {
+          "local": "ServerResponse",
+          "imported": "ServerResponse",
+          "from": "node:http"
+        },
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "statSync",
+          "imported": "statSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "resolve",
+          "imported": "resolve",
+          "from": "node:path"
+        },
+        {
+          "local": "sep",
+          "imported": "sep",
+          "from": "node:path"
+        },
+        {
+          "local": "ACCESS",
+          "imported": "ACCESS",
+          "from": "../src/access.js"
+        },
+        {
+          "local": "AttemptLimiter",
+          "imported": "AttemptLimiter",
+          "from": "../src/access.js"
+        },
+        {
+          "local": "clearedCookie",
+          "imported": "clearedCookie",
+          "from": "../src/access.js"
+        },
+        {
+          "local": "digest",
+          "imported": "digest",
+          "from": "../src/access.js"
+        },
+        {
+          "local": "isPrivateBindHost",
+          "imported": "isPrivateBindHost",
+          "from": "../src/access.js"
+        },
+        {
+          "local": "newSessionId",
+          "imported": "newSessionId",
+          "from": "../src/access.js"
+        },
+        {
+          "local": "parseCookies",
+          "imported": "parseCookies",
+          "from": "../src/access.js"
+        },
+        {
+          "local": "parseDeviceTokens",
+          "imported": "parseDeviceTokens",
+          "from": "../src/access.js"
+        },
+        {
+          "local": "sessionCookie",
+          "imported": "sessionCookie",
+          "from": "../src/access.js"
+        },
+        {
+          "local": "tokenMatches",
+          "imported": "tokenMatches",
+          "from": "../src/access.js"
+        },
+        {
+          "local": "loadDotEnv",
+          "imported": "loadDotEnv",
+          "from": "../src/config.js"
+        },
+        {
+          "local": "log",
+          "imported": "log",
+          "from": "../src/logger.js"
+        },
+        {
+          "local": "loginPageHtml",
+          "imported": "loginPageHtml",
+          "from": "../src/site-pages.js"
+        },
+        {
+          "local": "textPageHtml",
+          "imported": "textPageHtml",
+          "from": "../src/site-pages.js"
+        },
+        {
+          "local": "collectTelemetry",
+          "imported": "collectTelemetry",
+          "from": "../src/site-telemetry.js"
+        },
+        {
+          "local": "renderTelemetryHtml",
+          "imported": "renderTelemetryHtml",
+          "from": "../src/site-telemetry.js"
+        },
+        {
+          "local": "SITE_REFRESH_SECONDS",
+          "imported": "SITE_REFRESH_SECONDS",
+          "from": "../src/site-telemetry.js"
+        }
+      ],
+      "functions": []
+    },
+    {
       "path": "scripts/solana-scan.ts",
       "sha256": "81a4e2a091d6a23826d2d339f04eaad63c4dd0de1da352355f70e360aff3a21d",
       "lines": 138,
@@ -52216,8 +57126,8 @@
     },
     {
       "path": "scripts/universe.ts",
-      "sha256": "090513e31866f9241f8bfe00ad3b659a8956a70bc2193a96863d7fb968e6fb2f",
-      "lines": 623,
+      "sha256": "8d320ae72b0279bbbf14976057bc84746174d3872749ff19982a06d47682361f",
+      "lines": 635,
       "imports": [
         {
           "local": "mkdirSync",
@@ -52308,6 +57218,21 @@
           "local": "FlashUniverse",
           "imported": "FlashUniverse",
           "from": "../src/flash-universe.js"
+        },
+        {
+          "local": "evmScoutTargets",
+          "imported": "evmScoutTargets",
+          "from": "../src/scout-targets.mjs"
+        },
+        {
+          "local": "requireConfirmed",
+          "imported": "requireConfirmed",
+          "from": "../src/scout-targets.mjs"
+        },
+        {
+          "local": "ScoutAddress",
+          "imported": "ScoutAddress",
+          "from": "../src/scout-targets.mjs"
         }
       ],
       "functions": []

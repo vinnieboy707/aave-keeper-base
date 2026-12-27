@@ -18,7 +18,8 @@ import {
   JOB_HOMES, KNOWN_FIXES, beginJob, advanceJob,
   ptNow, readHeartbeats, missingHeartbeats, runMaintenance, runBackup, runRestoreDrill,
   recordIncident, writeStatusPage, writeDailyReport, writeHeartbeat,
-  restartDecision, jobHomeLine, shortTextFor, type StatusJobRow,
+  restartDecision, jobHomeLine, shortTextFor, nodeMajorDrift, readJobsStartedAt, jobsStartedAt,
+  type StatusJobRow,
 } from '../src/self-maintain.js';
 
 function argValue(flag: string): string | undefined {
@@ -82,7 +83,8 @@ function checkAll(): number {
     }
   }
   const beats = readHeartbeats(root);
-  const missing = missingHeartbeats(JOB_HOMES, beats, now);
+  const startedAt = readJobsStartedAt(root) ?? now;
+  const missing = missingHeartbeats(JOB_HOMES, beats, now, { startedAt });
   if (args.has('--strict-heartbeat') && missing.length > 0) {
     for (const line of missing) errors.push(line);
   }
@@ -97,22 +99,25 @@ function checkAll(): number {
 
 function statusRows(beats = readHeartbeats(root), fixedToday: string[] = []): { rows: StatusJobRow[]; needsChenzo: string[] } {
   const jobsState = readJson<Record<string, { status?: string; dayKey?: string; updatedAt?: number }>>('state/job-runs.json', {});
+  const startedAt = readJobsStartedAt(root) ?? now;
   const rows: StatusJobRow[] = JOB_HOMES.map((job) => {
     const own = beats.filter((b) => b.jobId === job.id).sort((a, b) => b.at - a.at)[0];
     const state = jobsState[job.id];
     const windowMs = Math.max(job.cadenceMinutes * 2, 30) * 60_000;
     const ok = own !== undefined && now - own.at <= windowMs;
+    const firstWindowOpen = own === undefined && now - startedAt <= windowMs;
     return {
       job,
       lastRun: own === undefined ? 'no heartbeat recorded yet' : `${ptNow(own.at)} with exit ${own.exitCode}`,
       nextRun: own === undefined ? `now, every ${job.cadenceMinutes >= 1440 ? `${job.cadenceMinutes / 1440} day(s)` : `${job.cadenceMinutes} minute(s)`}` : ptNow(own.at + job.cadenceMinutes * 60_000),
-      health: ok ? 'OK' : 'FAILED: missing or stale heartbeat',
+      health: ok ? 'OK' : firstWindowOpen ? 'PENDING: first heartbeat window not finished' : 'FAILED: missing or stale heartbeat',
       lastRepair: state?.status === 'done' ? `last state ${state.dayKey ?? ''} done` : fixedToday[0] ?? 'no repair recorded today',
     };
   });
+  const drift = nodeMajorDrift();
   const needs = [
     ...(existsSync(join(root, 'state/ledger.jsonl')) ? [] : ['Ledger is missing or unopened; Chenzo must run ledger:open or direct the opening entry.']),
-    ...(process.versions.node.startsWith('22.') ? [] : [`Node ${process.versions.node} drifts from baseline major 22; Chenzo or the host decides the baseline change.`]),
+    ...(drift === undefined ? [] : [`${drift}; Chenzo or the host decides the baseline change.`]),
     ...(existsSync(join(root, 'state/swaps-paused.json')) ? ['A local swap pause flag is set in state/swaps-paused.json; Chenzo decides when to clear it after review.'] : []),
   ];
   return { rows, needsChenzo: needs };
@@ -136,7 +141,8 @@ if (args.has('--restore-drill')) {
 if (args.has('--daily-report')) {
   const maint = runMaintenance(root, now);
   const beats = readHeartbeats(root);
-  const missing = missingHeartbeats(JOB_HOMES, beats, now);
+  const startedAt = jobsStartedAt(root, now);
+  const missing = missingHeartbeats(JOB_HOMES, beats, now, { startedAt });
   const { rows, needsChenzo } = statusRows(beats, maint.fixed);
   const report = {
     datePt,
@@ -204,7 +210,8 @@ if (args.has('--run') || args.has('--job')) {
   advanceJob(root, job.id, now, { step: 2, status: 'done', exitCode: 0 });
   writeHeartbeat(root, { jobId: job.id, at: now, status: 'OK', exitCode: 0, output: job.output });
   const beats = readHeartbeats(root);
-  const missing = missingHeartbeats(JOB_HOMES, beats, now);
+  const startedAt = jobsStartedAt(root, now);
+  const missing = missingHeartbeats(JOB_HOMES, beats, now, { startedAt });
   const { rows, needsChenzo } = statusRows(beats, fixed);
   writeStatusPage(root, rows, [...needsChenzo, ...open], fixed, now);
   const report = writeDailyReport(root, {

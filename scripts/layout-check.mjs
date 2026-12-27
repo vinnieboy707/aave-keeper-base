@@ -63,6 +63,8 @@ const TOP_LEVEL = new Set([
   'incomplete-contract-pieces',
   // The canonical mainnet watch output lives at jobs/watch-mainnet/last.json.
   'jobs',
+  // The 2027 operations schedule and job-home calendar.
+  'schedules',
   'logs',
   // Ready-to-send past-auto-heal drafts (reports/lenders/), written by src/past-auto-heal.ts; never sent automatically.
   'reports',

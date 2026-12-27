@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-26 - Phone fixes: ledger chain routing, Node 24 baseline and first-window heartbeats (m372, spec version 39)
+
+spec-version: 39
+spec-sha256: 897e35b862e18af58340c61fc93a034a930df56300855de19a74141a4197debc
+
+- **What changed.** Fixed the three phone faults. `scripts/ledger-open.ts` now takes the chain from config, builds its client from that chain entry and opens Ethereum mainnet (chain 1) as well as Base; it resolves the FlashLiquidator for the chain from the `src/chains.ts` table and refuses a config that disagrees, naming `FLASH_LIQUIDATOR` and `CHAIN_ID`. `npm run check:env-canon` now also refuses a project `.env` or environment pair where `CHAIN_ID` and `FLASH_LIQUIDATOR` belong to different chains, printing the exact value to set. `docs/TERMUX.md` and `docs/GETTING-STARTED.md` state that the phone keeper runs Ethereum mainnet (chain 1) and what `.env` must hold. Moved the Node baseline from major 22 to major 24 in `src/self-maintain.ts` (`NODE_BASELINE_MAJOR`), `scripts/ops-self-maintain.ts`, `handoff/baseline.json`, CI workflows and docs; a test fails when the host Node major and baseline drift apart. `missingHeartbeats` now stays quiet for a job that has never run until its first full window has passed since `state/jobs-started.json` recorded the roster start; a job that ran and went stale still alerts. Added 4 tests in `tests/ledger.test.ts`, `tests/self-maintain.test.ts` and `tests/m339-strict-standard.test.ts`; added the two runtime env names (`ALCHEMY_API_KEY`, `GITHUB_TOKEN`) `scripts/rate-budget.ts` reads to `data/env-canon.json`; updated `data/stats.json` and `criticality.json` unit count from 2,983 to 2,987.
+- **Checks and limits.** Red proofs, all exit 1 then restored sha256 equal and green exit 0: ledger-open hardcoded Base chain, env-canon mismatch guard removed, Node baseline set to 22, and the never-run quiet branch removed. Focused suites (`tests/self-maintain.test.ts`, `tests/ledger.test.ts`, `tests/m339-strict-standard.test.ts`) 40 tests pass after restore; `npm run check:env-canon` exit 0 (211 entries, 362 files, 0 unknown names); `npm run ops:self-maintain -- --run` in a scratch root exits 0 with `0 heartbeat alerts` on the first run. No live RPC send, key use, money movement or contract change was made. The phone `.env` itself is on Chenzo's phone and cannot be edited from this workspace; it must be changed to `CHAIN_ID=1` with the mainnet contract (or remove `FLASH_LIQUIDATOR`) as `docs/TERMUX.md` now says.
+
 ## 2026-12-26 - Read merging: shared same-host same-block calls with fallback (m371, spec version 39)
 
 spec-version: 39

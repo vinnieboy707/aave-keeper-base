@@ -235,7 +235,7 @@ function searchModalHtml() {
 </div>`;
 }
 
-function shell({ product, title, description, body, currentPath, sidebar }) {
+function shell({ product, title, description, body, currentPath: _currentPath, sidebar }) {
   return `<!doctype html>
 <html lang="en">
 <head>

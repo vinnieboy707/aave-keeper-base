@@ -8,15 +8,16 @@
  *   1. a name documented in .env.example is not in data/env-canon.json;
  *   2. a canon entry is neither in .env.example nor in docs/KEYS.md;
  *   3. a required name is not documented in .env.example;
- *   4. any src/ or scripts/ file reads an env name the canon does not list.
+ *   4. any src/ or scripts/ file reads an env name the canon does not list;
+ *   5. CHAIN_ID and FLASH_LIQUIDATOR name two different chains in this project's .env or environment.
  *
  * Prints the canon count, the required count and every unknown name read.
  * Never prints a value.
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { documentedKeys } from '../src/secrets.js';
-import { envNamesReadInSource, loadEnvCanon, unknownEnvReads, ENV_CANON_PATH } from '../src/env-canon.js';
+import { documentedKeys, parseEnvText } from '../src/secrets.js';
+import { chainContractEnvProblem, envNamesReadInSource, loadEnvCanon, unknownEnvReads, ENV_CANON_PATH } from '../src/env-canon.js';
 
 function argRoot(): string {
   const index = process.argv.indexOf('--root');
@@ -73,6 +74,20 @@ for (const entry of canon.entries) {
 }
 const unknown = unknownEnvReads(files, canon);
 for (const hit of unknown) problems.push(`unknown env name read ${hit.name} in ${hit.file}`);
+
+// The phone kept CHAIN_ID=8453 beside the Ethereum mainnet contract, so every
+// live read pointed at a real contract on the wrong chain. Check the active
+// project .env and process environment here before a command starts.
+const activeEnv: Record<string, string | undefined> = {};
+const dotEnvPath = join(root, '.env');
+if (existsSync(dotEnvPath)) {
+  for (const entry of parseEnvText(readFileSync(dotEnvPath, 'utf8'))) activeEnv[entry.key] = entry.raw;
+}
+for (const [name, value] of Object.entries(process.env)) {
+  if (value !== undefined && value.trim() !== '') activeEnv[name] = value;
+}
+const chainProblem = chainContractEnvProblem(activeEnv);
+if (chainProblem !== undefined) problems.push(chainProblem);
 
 const requiredCount = canon.entries.filter((entry) => entry.required).length;
 if (problems.length > 0) {

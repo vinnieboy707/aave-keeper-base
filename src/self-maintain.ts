@@ -25,7 +25,22 @@ export interface JobDefinition {
 }
 
 export const HEARTBEAT_PATH = 'state/heartbeats.jsonl';
+export const JOBS_STARTED_PATH = 'state/jobs-started.json';
 export const JOB_RUNS_PATH = 'state/job-runs.json';
+
+/** The Node major the phone runs and the checks compare against. */
+export const NODE_BASELINE_MAJOR = 24;
+
+export function nodeMajorOf(version: string = process.versions.node): number {
+  const major = Number(String(version).replace(/^v/, '').split('.')[0]);
+  return Number.isInteger(major) ? major : Number.NaN;
+}
+
+/** One line when the host Node major and the baseline disagree; undefined when they match. */
+export function nodeMajorDrift(version: string = process.versions.node, baseline: number = NODE_BASELINE_MAJOR): string | undefined {
+  if (nodeMajorOf(version) === baseline) return undefined;
+  return `Node ${version} drifts from baseline major ${baseline}`;
+}
 export const INCIDENTS_PATH = 'state/incidents.jsonl';
 export const INCIDENT_DOC_PATH = 'docs/INCIDENT-LOG.md';
 export const STATUS_DOC_PATH = 'docs/OPS-STATUS.md';
@@ -107,17 +122,53 @@ export function readHeartbeats(root: string): HeartbeatRow[] {
   return out;
 }
 
-/** A heartbeat is stale after two cadences; one line says what is missing, since when and the one step. */
-export function missingHeartbeats(jobs: readonly JobDefinition[], beats: readonly HeartbeatRow[], now: number): string[] {
+/** First observation time of the job roster, persisted so a never-run job stays quiet for one full window. */
+export function readJobsStartedAt(root: string): number | undefined {
+  const path = join(root, JOBS_STARTED_PATH);
+  if (!existsSync(path)) return undefined;
+  const raw = JSON.parse(readFileSync(path, 'utf8')) as { startedAt?: unknown };
+  if (typeof raw.startedAt !== 'number' || !Number.isFinite(raw.startedAt)) {
+    throw new Error(`${JOBS_STARTED_PATH} has no numeric startedAt; refusing to guess when the heartbeat window started`);
+  }
+  return raw.startedAt;
+}
+
+export function jobsStartedAt(root: string, now: number): number {
+  const existing = readJobsStartedAt(root);
+  if (existing !== undefined) return existing;
+  const path = join(root, JOBS_STARTED_PATH);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, `${JSON.stringify({ startedAt: now, startedAtPt: ptNow(now) }, null, 2)}\n`, 'utf8');
+  return now;
+}
+
+/**
+ * A heartbeat is stale after two cadences; one line says what is missing, since when and the one step.
+ * A job that has never run stays quiet until its first full window has passed since
+ * `startedAt` (the roster's first observation), because no run could have happened yet.
+ */
+export function missingHeartbeats(
+  jobs: readonly JobDefinition[],
+  beats: readonly HeartbeatRow[],
+  now: number,
+  options: { startedAt?: number } = {},
+): string[] {
   const alerts: string[] = [];
   for (const job of jobs) {
     const own = beats.filter((b) => b.jobId === job.id).sort((a, b) => b.at - a.at);
     const last = own[0];
     const windowMs = Math.max(job.cadenceMinutes * 2, 30) * 60_000;
-    if (last !== undefined && now - last.at <= windowMs) continue;
+    if (last !== undefined) {
+      if (now - last.at <= windowMs) continue;
+    } else {
+      if (options.startedAt === undefined || now - options.startedAt <= windowMs) continue;
+    }
     const since = last === undefined ? 'no heartbeat has ever been written' : `last heartbeat was ${ptNow(last.at)}`;
     const ageMin = last === undefined ? 'never' : `${Math.floor((now - last.at) / 60_000)} minutes ago`;
-    alerts.push(`MISSING HEARTBEAT: job ${job.id} has no heartbeat for ${ageMin}; since ${since}; the system will retry it, then run ${job.command} from ${job.where}, then check from the Freebuff cloud wake.`);
+    const firstWindow = last === undefined && options.startedAt !== undefined
+      ? `; the first full window ended ${ptNow(options.startedAt + windowMs)}`
+      : '';
+    alerts.push(`MISSING HEARTBEAT: job ${job.id} has no heartbeat for ${ageMin}; since ${since}${firstWindow}; the system will retry it, then run ${job.command} from ${job.where}, then check from the Freebuff cloud wake.`);
   }
   return alerts;
 }
@@ -322,9 +373,10 @@ export function runMaintenance(root: string, now: number, facts: { nodeCurrent?:
   const checks: MaintenanceCheck[] = [];
   const open: string[] = [];
   const fixed: string[] = [];
-  const nodeOk = facts.nodeCurrent ?? (Number(process.versions.node.split('.')[0]) === 22);
-  checks.push({ name: 'Node version matches the baseline', ok: nodeOk, detail: nodeOk ? 'Node major is 22' : `Node ${process.versions.node} drifts from baseline major 22`, fixable: false });
-  if (!nodeOk) open.push('Node version drifts from baseline major 22; Chenzo or the host decides the baseline change.');
+  const drift = nodeMajorDrift();
+  const nodeOk = facts.nodeCurrent ?? drift === undefined;
+  checks.push({ name: 'Node version matches the baseline', ok: nodeOk, detail: nodeOk ? `Node major is ${NODE_BASELINE_MAJOR}` : drift ?? `Node ${process.versions.node} drifts from baseline major ${NODE_BASELINE_MAJOR}`, fixable: false });
+  if (!nodeOk) open.push(`Node version drifts from baseline major ${NODE_BASELINE_MAJOR}; Chenzo or the host decides the baseline change.`);
   const depsOk = facts.depsCurrent ?? existsSync(join(root, 'package-lock.json'));
   checks.push({ name: 'Dependencies match the lockfile', ok: depsOk, detail: depsOk ? 'package-lock.json exists' : 'package-lock.json is missing', fixable: false });
   if (!depsOk) open.push('Dependencies do not match the lockfile; run npm ci on the host (needs Chenzo host action).');
