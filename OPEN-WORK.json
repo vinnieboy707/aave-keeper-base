@@ -5437,6 +5437,28 @@
         "at": "2026-12-27T04:15:33Z",
         "expires": "2026-12-27T08:15:33Z"
       }
+    },
+    {
+      "id": "m376-always-on-24-7-enforcement-agents-findings-",
+      "title": "m376 always-on 24/7 enforcement, AGENTS findings and live security",
+      "state": "open",
+      "opened": "2026-12-27T05:12:14Z",
+      "next": "Add the 24/7 gate, runner lock and state resume, update AGENTS.md and port PR #6 alert security fixes.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-27T05:12:19Z",
+          "note": "freebuff: Claimed the m376 always-on 24/7 enforcement and live security work item."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
+        "at": "2026-12-27T05:12:19Z",
+        "expires": "2026-12-27T09:12:19Z"
+      }
     }
   ]
 }
