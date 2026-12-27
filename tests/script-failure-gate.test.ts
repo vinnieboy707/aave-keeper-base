@@ -60,6 +60,8 @@ const SAFE_SCRIPTS: ReadonlyArray<readonly [string, readonly string[]]> = [
   ['ledger-verify.ts', []],
   ['audit-verify.ts', []],
   ['integrity.ts', []],
+  ['integrations-status.ts', []],
+  ['payout-report.ts', []],
   ['timeline.ts', ['--check']],
   ['guide.ts', ['--status']],
   ['docs-gen.ts', ['--check']],

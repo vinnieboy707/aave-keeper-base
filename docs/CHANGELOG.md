@@ -28,6 +28,17 @@ spec-sha256: 5127835e0ca213119323191198b3b2b9f812c2d5aa7d91ba002c3624fae81e44
 - **Gas and size (measured, not executed).** `npm run compile:contract` exits 0. Static solc 0.8.26 bytecode at block 26720320 (read 2026-12-26 23:57:11 PST): FlashLiquidator runtime 22,818 -> 22,820 bytes, creation 48,789 -> 48,858; UniversalCallbacks runtime 24,202 -> 24,262, creation 24,974 -> 25,034; UniversalExecutor runtime 18,780 -> 19,468, creation 19,463 -> 20,179. No per-path execution gas was measured because `forge` and a funded fork are absent; the duplicate health read removed on `liquidateRoute` is one staticcall plus decode per route, but its execution gas is unmeasured.
 - **Still open.** Per-leg V3 `amountOutMinimum: 0` and V4 per-leg floor (C3), Aave revert-reason bubbling (C2), transient slot comment (C5), treasury NatSpec (C6), and the remaining off-chain fire-guardrail wiring are not in this change. `forge` is absent; no contract was deployed, no transaction signed, no money moved.
 
+## 2026-12-27 - m377 connected integrations, payout proof and payout report (spec version 39)
+
+spec-version: 39
+spec-sha256: bb68c8893eadef34dbb9961c3e90eee0900112a1418807e446578f5d2a94a446
+
+- Added `src/integrations.ts`: registry of every connected integration plus Stripe and PayPal (not connected), env-name status by exact name only (PRESENT or ABSENT, never a value), a loud `requireEnvName` refusal naming the exact missing env name, and a read-only GitHub file client (`githubReadFile`) using `GITHUB_TOKEN` with token scrubbing and FAILED on any HTTP or network error. Tests: `tests/integrations.test.ts`.
+- Added `src/payout-report.ts` and `scripts/payout-report.ts` (`payout:report`): a payout ledger row and report where profit counts only when owner wallet balance before and after the send prove it arrived; a failed read is FAILED and profit is null, never zero. Tests: `tests/payout-report.test.ts`. No live receipt exists.
+- Added `scripts/integrations-status.ts` (`integrations:status`), `docs/INTEGRATIONS.md`, `docs/PAYOUT-REPORT.md` and 16 files under `docs/integrations/` with the official URL, HTTP status, SHA-256 and California read time on every claim; failed URLs are logged as FAILED with the reason.
+- Read at 2026-12-26 23:49 PST: `GITHUB_TOKEN` and `ETHERSCAN_API_KEY` are PRESENT; `ALCHEMY_API_KEY`, `GEMINI_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `UNISWAP_API_KEY` are ABSENT. No key value was printed, no money moved, no contract changed, no deploy ran.
+- `docs/INDEX.md` now states the real guard proof count, matching the `docs/TEST-RED-PROOFS.md` header.
+
 ## 2026-12-27 - check:complete honors a closed OPEN-WORK follow-up (spec version 39)
 
 spec-version: 39

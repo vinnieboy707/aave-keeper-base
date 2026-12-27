@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
+import { decodeLiquidationProtocolFeeBps } from '../src/liquidation-math.js';
 
 const ROOT = process.cwd();
 
@@ -112,6 +113,7 @@ describe('backlog and link contract rules', () => {
   });
 
   it('does not depend on the removed PriceOracleSentinel (Aave V3.7)', () => {
+    assert.equal(decodeLiquidationProtocolFeeBps(2000n << 152n), 2000, 'the Aave V3.7 config decoder from src/liquidation-math.ts is live');
     const files = [...sourceFiles(join(ROOT, 'src')), ...sourceFiles(join(ROOT, 'contracts'))]
       .filter((file) => !file.includes(`${join('contracts', 'build')}`) && !file.includes(`${join('contracts', 'test')}`));
     const hits = files.filter((file) => /PriceOracleSentinel/.test(readFileSync(file, 'utf8')));

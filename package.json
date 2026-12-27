@@ -230,6 +230,8 @@
     "check:profit-track": "tsx scripts/profit-track-check.ts",
     "check:strict-standard": "tsx scripts/strict-standard-check.ts",
     "profit:report": "tsx scripts/profit-report.ts",
+    "payout:report": "tsx scripts/payout-report.ts",
+    "integrations:status": "tsx scripts/integrations-status.ts",
     "verify:strict": "npm run lint && npm run typecheck && npm run check:env-canon && npm run check:known-errors && npm run check:complete && npm run check:profit-track && npm test && npm run verify && npm run check:stats && npm run check:docs && npm run check:strict-standard",
     "check:vocabulary": "tsx scripts/vocabulary-canon-check.ts",
     "check:definitions": "node scripts/definitions-check.mjs",
