@@ -4330,6 +4330,27 @@
       "proof": "Live Pool.getConfiguration at Ethereum block 26720004 (2026-12-26 22:53 PST) and 2,284-row block-26698245 replay (22:56 PST); 67 focused tests pass; compile:contract exit 0; red proofs 386-390 each exit 1 and restored green exit 0; docs/TEST-RED-PROOFS.md and KE-386..390 match"
     },
     {
+      "id": "daily-profit-scan-2026-12-27-pacific-profit-repo",
+      "title": "Daily profit scan 2026-12-27 (Pacific): profit report, Supabase counts, three-chain wallets, break-even",
+      "state": "done",
+      "opened": "2026-12-27T11:03:16Z",
+      "next": "Chenzo saves SUPABASE_URL and a Supabase key as project secrets, then approves and funds the live sender path; keeper stays dry run and moves no money until then.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-27T11:06:31Z",
+          "note": "freebuff: Claimed daily profit scan for 2026-12-27 (Pacific) before running read-only checks."
+        },
+        {
+          "at": "2026-12-27T11:07:11Z",
+          "note": "freebuff: Wrote reports/profit-scan-2026-12-27.md: profit:report and check:profit-track pass with 0 attempts and no ledger; Supabase public.fee_ledger and public.chain_trade_intents reads FAILED with HTTP 401 (no Supabase key); mainnet, Base and Arbitrum owner/operator ETH/WETH/USDC reads recorded with blocks and PST times."
+        }
+      ],
+      "closed": "2026-12-27T11:07:11Z",
+      "proof": "reports/profit-scan-2026-12-27.md written with every number, source and PST read time; Supabase reads recorded FAILED not zero; no money moved"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -5540,28 +5561,6 @@
         "branch": "freebuff/cd9fd79c715c9f699b43b82a",
         "at": "2026-12-27T08:13:17Z",
         "expires": "2026-12-27T12:13:17Z"
-      }
-    },
-    {
-      "id": "daily-profit-scan-2026-12-27-pacific-profit-repo",
-      "title": "Daily profit scan 2026-12-27 (Pacific): profit report, Supabase counts, three-chain wallets, break-even",
-      "state": "open",
-      "opened": "2026-12-27T11:03:16Z",
-      "next": "Run profit:report, check:profit-track, Supabase reads and three-chain wallet reads, then write reports/profit-scan-2026-12-27.md.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-27T11:06:31Z",
-          "note": "freebuff: Claimed daily profit scan for 2026-12-27 (Pacific) before running read-only checks."
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
-        "at": "2026-12-27T11:06:31Z",
-        "expires": "2026-12-27T15:06:31Z"
       }
     }
   ]
