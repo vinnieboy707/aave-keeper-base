@@ -229,7 +229,8 @@ async function readContractState(
   const chainIdRead = await client.getChainId();
   if (chainIdRead !== chainId) throw new Error(`RPC for ${entry.name} answered chain ${chainIdRead}, expected ${chainId}`);
   const block = await client.getBlockNumber();
-  const lines: string[] = [`${label} ${entry.name} (chain ${chainId}): block ${block.toString()} via ${new URL(rpcUrl(chainId)).host}`];
+  const readAt = dualTime(new Date()).losAngeles;
+  const lines: string[] = [`${label} ${entry.name} (chain ${chainId}): block ${block.toString()} via ${new URL(rpcUrl(chainId)).host} (read ${readAt})`];
   const address = entry.flashLiquidator;
   if (address.toLowerCase() === '0x0000000000000000000000000000000000000000') {
     checks.fail(`${label} contract`, `${entry.name}: FlashLiquidator is the zero placeholder in src/chains.ts`);
@@ -349,6 +350,8 @@ async function reconcileChain(root: string, chainId: number, checks: Checks, lin
   const chainIdRead = await client.getChainId();
   if (chainIdRead !== chainId) throw new Error(`RPC for ${entry.name} answered chain ${chainIdRead}, expected ${chainId}`);
   const head = await client.getBlockNumber();
+  const readAt = dualTime(new Date()).losAngeles;
+  const host = new URL(rpcUrl(chainId)).host;
   const address = entry.flashLiquidator;
   if (address.toLowerCase() === '0x0000000000000000000000000000000000000000') {
     checks.fail(`reconcile ${entry.name}`, `no FlashLiquidator recorded (zero placeholder); cannot identify profit and gas wallets`);
@@ -397,8 +400,8 @@ async function reconcileChain(root: string, chainId: number, checks: Checks, lin
       return `${currency}: chain ${fmt(chainAmount)} books ${fmt(bookAmount)}`;
     });
   lines.push(
-    `${entry.name} reconcile at block ${head.toString()}: profit wallet ${addresses.profitAt}, gas wallet ${addresses.gasAt}, tolerance ${DEFAULT_TOLERANCE.bps} bps.`,
-    ...rowText.map((row) => `- ${row}`),
+    `${entry.name} reconcile at block ${head.toString()} (read ${readAt}, ${host}; source FlashLiquidator ${address} owner/operator and Aave V3 Pool ${entry.pool} reserve holdings): profit wallet ${addresses.profitAt}, gas wallet ${addresses.gasAt}, tolerance ${DEFAULT_TOLERANCE.bps} bps.`,
+    ...rowText.map((row) => `- ${row} (chain read at block ${head.toString()} via ${host}, read ${readAt}; books from ${LEDGER_PATH})`),
   );
   if (result.ok) {
     checks.pass(`reconcile ${entry.name}`, `${result.checked} currenc${result.checked === 1 ? 'y' : 'ies'} agree within tolerance at block ${head}`);
@@ -432,8 +435,10 @@ async function runDailyAudit(root: string, checks: Checks, extra: string[]): Pro
     if (id !== chainId) throw new Error(`RPC for ${entry.name} answered chain ${id}, expected ${chainId}`);
     const block = await client.getBlockNumber();
     const gas = await client.getGasPrice();
+    const readAt = dualTime(new Date()).losAngeles;
+    const host = new URL(rpcUrl(chainId)).host;
     checks.pass(`chain ${entry.name}`, `chain id ${id}, block ${block.toString()}, gas ${gas.toString()} wei`);
-    extra.push(`${entry.name}: block ${block.toString()}, gas price ${gas.toString()} wei.`);
+    extra.push(`${entry.name}: block ${block.toString()}, gas price ${gas.toString()} wei (read ${readAt} via ${host}).`);
   }
   const state = await readContractState(1, checks, 'audit');
   extra.push(...state.lines);

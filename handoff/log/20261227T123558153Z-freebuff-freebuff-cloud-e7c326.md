@@ -1,0 +1,8 @@
+## 2026-12-27T12:35:58Z · agent: freebuff · device: freebuff-cloud · item: fix-daily-ops-gap-audit-and-reconcile-reports-fo · branch: freebuff/cd9fd79c715c9f699b43b82a
+
+- did: Ran daily:audit and daily:reconcile for 2026-12-27 and wrote reports/audit-2026-12-27.md (PASS) and reports/reconcile-2026-12-27.md (FAIL: ETH missing-from-books on Ethereum and Base because state/ledger.jsonl is absent). Added source host and California read time to chain, contract and reconcile detail lines in scripts/daily-ops.ts, then reran daily:ops: missing-report guard now PASS 4/4; keeper health, keeper log count and solomon error rollup still FAIL.
+- next: Chenzo starts the keeper on the phone host and saves SUPABASE_URL and a Supabase key as project secrets; reconcile stays FAIL until Chenzo runs ledger:open.
+- docs: reports/audit-2026-12-27.md, reports/reconcile-2026-12-27.md, reports/daily-ops-2026-12-27.md
+- verify: npm run typecheck exit 0; tests/daily-ops.test.ts 10 pass; npm run daily:audit -- --date 2026-12-27 exit 0; npm run daily:reconcile -- --date 2026-12-27 exit 1 with ETH missing-from-books named; npm run daily:ops -- --date 2026-12-27 exit 1 with missing reports PASS 4/4; check:docs, check:layout, check:criticality, check:swallowed-errors exit 0
+- done: audit-2026-12-27.md and reconcile-2026-12-27.md exist with source, block and California read time for every number; daily:ops missing-report guard PASS 4/4; remaining FAIL checks are keeper health, keeper log count and solomon error rollup; failed reads named FAILED, no money moved, no secrets touched
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none

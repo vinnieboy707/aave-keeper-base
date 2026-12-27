@@ -4372,6 +4372,27 @@
       "proof": "reports/daily-ops-2026-12-27.md written at 2026-12-27 04:14 AM PST with every number, source and California read time; Result FAIL on keeper health, keeper log count, missing reports, solomon rollup; liquidatable accounts found 0 on mainnet, 0 on Base, 0 on Arbitrum; Supabase and keeper reads FAILED not zero; no money moved"
     },
     {
+      "id": "fix-daily-ops-gap-audit-and-reconcile-reports-fo",
+      "title": "Fix daily ops gap: audit and reconcile reports for 2026-12-27",
+      "state": "done",
+      "opened": "2026-12-27T12:33:11Z",
+      "next": "Chenzo starts the keeper on the phone host and saves SUPABASE_URL and a Supabase key as project secrets; reconcile stays FAIL until Chenzo runs ledger:open.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-27T12:33:16Z",
+          "note": "freebuff: Claimed the missing-report gap task."
+        },
+        {
+          "at": "2026-12-27T12:35:58Z",
+          "note": "freebuff: Ran daily:audit and daily:reconcile for 2026-12-27 and wrote reports/audit-2026-12-27.md (PASS) and reports/reconcile-2026-12-27.md (FAIL: ETH missing-from-books on Ethereum and Base because state/ledger.jsonl is absent). Added source host and California read time to chain, contract and reconcile detail lines in scripts/daily-ops.ts, then reran daily:ops: missing-report guard now PASS 4/4; keeper health, keeper log count and solomon error rollup still FAIL."
+        }
+      ],
+      "closed": "2026-12-27T12:35:58Z",
+      "proof": "audit-2026-12-27.md and reconcile-2026-12-27.md exist with source, block and California read time for every number; daily:ops missing-report guard PASS 4/4; remaining FAIL checks are keeper health, keeper log count and solomon error rollup; failed reads named FAILED, no money moved, no secrets touched"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -5590,28 +5611,6 @@
         "branch": "freebuff/cd9fd79c715c9f699b43b82a",
         "at": "2026-12-27T08:13:17Z",
         "expires": "2026-12-27T12:13:17Z"
-      }
-    },
-    {
-      "id": "fix-daily-ops-gap-audit-and-reconcile-reports-fo",
-      "title": "Fix daily ops gap: audit and reconcile reports for 2026-12-27",
-      "state": "open",
-      "opened": "2026-12-27T12:33:11Z",
-      "next": "Run daily:audit and daily:reconcile for 2026-12-27, then rerun daily:ops.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-27T12:33:16Z",
-          "note": "freebuff: Claimed the missing-report gap task."
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
-        "at": "2026-12-27T12:33:16Z",
-        "expires": "2026-12-27T16:33:16Z"
       }
     }
   ]
