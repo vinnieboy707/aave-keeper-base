@@ -8,6 +8,16 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-27 - m376 follow-up: C2, C5, C6, fire guardrail wiring, forge and fork (spec version 40)
+
+spec-version: 40
+spec-sha256: 5127835e0ca213119323191198b3b2b9f812c2d5aa7d91ba002c3624fae81e44
+
+- **What changed.** `contracts/FlashLiquidator.sol`: C2 bubbles the last Aave revert reason after four failed liquidation attempts (empty reason still `NothingSeized`); C5 moves the V4 flash one-shot binding from storage to transient slot 3 (`tstore`/`tload`, helpers `_setPendingFlash` / `_pendingFlashHash`); C6 corrects the contract NatSpec and owner docs to name the profit recipient (treasury when set, otherwise the immutable owner). `src/continuous-runner.ts`: re-checks the fresh wallet read with `walletFloorRefusal`, `evaluateGasCaps` and health before `submit`; reads the clock again before price freshness. `src/keeper.ts`: validates `armedStillValid` and `armedPathAllowed` before `bundleEntryGate`, so an unusable armed payload cannot bypass the bundle threshold and fall back to `act()`. `src/bundle-preflight.ts`: `guardedSubmit` refuses a passing preflight whose `overBudget` is true with code `budget` and does not call post.
+- **Red then green.** Six mutations each exited 1 and restored to 0: fresh wallet refusal, fresh clock, over-budget refusal, bundle gate armed validity, C2 revert bubbling (forge test), C5 transient slot (Node static test). Forge 1.11.0 installed; `forge test` exits 0 with 127 passed and 34 skipped fork tests. Mainnet fork via `fork:mainnet` exits 0: block 26720320 fork, full `liquidate` tx 597,718 gas, owner delta 6.491492485483663095 WETH, gate refusals pass; first try with the configured Arbitrum RPC answered 429 monthly capacity, so the public Ethereum RPC named in the script was used.
+- **Execution gas (forge, local EVM; chain block 26720388 read 2026-12-27 00:10:44 PST).** Before `050511bd` vs after: Balancer loan + V3 leg 546,238 -> 546,238; V4 leg 694,782 -> 694,782; retry 90% success 566,223 -> 566,331; four failed attempts 331,085 -> 331,822. The V4 flash transient-slot saving is not measured by a unit path; no funded fork borrow was run for it. Fork dry run measured 597,718 gas for the live old contract path.
+- **Still open for Chenzo.** Per-leg `minOut` ABI change to the `Leg` struct; treasury ownership and NatSpec decision.
+
 ## 2026-12-27 - Contract failure hardening and signing-boundary funding guard (m376, spec version 40)
 
 spec-version: 40

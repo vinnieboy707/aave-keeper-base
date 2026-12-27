@@ -505,8 +505,8 @@ abstract contract UniversalLiquidatorBase {
     bytes32 internal constant V4_FLASH_TAG = keccak256("UniversalLiquidator.v4Flash");
 
     // --- Immutable wiring (constructor) ---------------------------------------
-    /// @notice Cold key: receives every profit and is the only address that can
-    ///         change settings. Immutable: it can never be transferred.
+    /// @notice Cold key: receives profit when no treasury is set and is the only
+    ///         address that can change settings. Immutable: it can never be transferred.
     address public immutable owner;
     /// @notice Aave V3 Pool (also the immutable provider id 1 and 12).
     IAavePoolRoute public immutable pool;
@@ -568,9 +568,6 @@ abstract contract UniversalLiquidatorBase {
     /// @notice Most tx.gasprice allowed. Zero means not set, and calls are refused.
     uint256 public maxGasPrice;
 
-    /// @dev One-shot binding for a PoolManager swap-leg unlock lives in transient
-    ///      slot 1: it is only meaningful inside the current transaction.
-    bytes32 internal _pendingFlash;
 
     // --- Types ----------------------------------------------------------------
     struct Params {
@@ -838,6 +835,21 @@ abstract contract UniversalLiquidatorBase {
         }
     }
 
+    /// @dev One-shot binding for a V4 flash-accounting loan lives in transient
+    ///      slot 3: it is only meaningful inside the current transaction.
+    function _setPendingFlash(bytes32 value) internal {
+        assembly {
+            tstore(3, value)
+        }
+    }
+
+    /// @dev Reads the V4 flash binding from transient slot 3.
+    function _pendingFlashHash() internal view returns (bytes32 value) {
+        assembly {
+            value := tload(3)
+        }
+    }
+
     function _setPendingUnlock(bytes32 value) internal {
         assembly {
             tstore(1, value)
@@ -998,8 +1010,9 @@ contract UniversalCallbacks is UniversalLiquidatorBase {
             if (unlocked.length != 0) revert BadRoute();
         } else if (provider == PROVIDER_UNISWAP_V4) {
             bytes memory unlockData = abi.encode(V4_FLASH_TAG, data);
-            _pendingFlash = keccak256(unlockData);
-            emit FlashPendingChanged(_pendingFlash);
+            bytes32 pendingFlash = keccak256(unlockData);
+            _setPendingFlash(pendingFlash);
+            emit FlashPendingChanged(pendingFlash);
             bytes memory unlocked = IUniswapV4PoolManagerRoute(poolManager).unlock(unlockData);
             if (unlocked.length != 0) revert BadRoute();
         } else if (provider == PROVIDER_SOLO) {
@@ -1252,9 +1265,9 @@ contract UniversalCallbacks is UniversalLiquidatorBase {
         IUniswapV4PoolManagerRoute pm = IUniswapV4PoolManagerRoute(poolManager);
 
         if (data.length >= 32 && abi.decode(data[:32], (bytes32)) == V4_FLASH_TAG) {
-            if (keccak256(data) != _pendingFlash) revert NotPending();
-            _pendingFlash = bytes32(0);
-            emit FlashPendingChanged(_pendingFlash);
+            if (keccak256(data) != _pendingFlashHash()) revert NotPending();
+            _setPendingFlash(bytes32(0));
+            emit FlashPendingChanged(bytes32(0));
             (, bytes memory routeData) = abi.decode(data, (bytes32, bytes));
             Plan memory q = _open(routeData);
             if (q.provider != PROVIDER_UNISWAP_V4) revert NotProvider(msg.sender);
@@ -1416,8 +1429,15 @@ contract UniversalCallbacks is UniversalLiquidatorBase {
         try pool.liquidationCall(collateralAsset, debtAsset, user, amount, false) {
             covered = _decrease(debtBefore, IERC20Route(debtAsset).balanceOf(address(this)));
             seized = _increase(collateralBefore, IERC20Route(collateralAsset).balanceOf(address(this)));
-        } catch {
-            if (attempt >= MAX_LIQUIDATION_ATTEMPTS) revert NothingSeized();
+        } catch (bytes memory reason) {
+            if (attempt >= MAX_LIQUIDATION_ATTEMPTS) {
+                if (reason.length > 0) {
+                    assembly {
+                        revert(add(reason, 0x20), mload(reason))
+                    }
+                }
+                revert NothingSeized();
+            }
             uint256 scaled = (amount * RETRY_SCALE_NUM) / RETRY_SCALE_DEN;
             if (scaled == 0) revert NothingSeized();
             return _attemptLiquidation(collateralAsset, debtAsset, user, scaled, attempt + 1);
@@ -1569,7 +1589,8 @@ contract UniversalCallbacks is UniversalLiquidatorBase {
  *         chain. It liquidates unhealthy Aave V3 positions and executes
  *         flash-loan swap routes through any of the eighteen wired lender
  *         families that exist on its chain, swaps through Uniswap V3 and V4
- *         legs, and sends every unit of profit to the immutable cold owner.
+ *         legs, and sends every unit of profit to the profit recipient: the
+ *         treasury when one is set, otherwise the immutable cold owner.
  *
  * ## What is in this contract
  *

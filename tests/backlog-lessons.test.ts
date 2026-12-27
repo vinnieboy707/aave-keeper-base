@@ -97,6 +97,20 @@ describe('backlog and link contract rules', () => {
     assert.match(settleU, /profitFloorBps/);
   });
 
+  it('m376: C2 bubbles the last Aave reason, C5 uses transient flash slot, C6 names treasury profit', () => {
+    const flash = readFileSync(join(ROOT, 'contracts/FlashLiquidator.sol'), 'utf8');
+    const attempt = bodyOf(flash, '_attemptLiquidation');
+    assert.match(attempt, /catch \(bytes memory reason\)/);
+    assert.match(attempt, /revert\(add\(reason, 0x20\), mload\(reason\)\)/);
+    assert.ok(!flash.includes('bytes32 internal _pendingFlash;'), 'pending flash binding must not occupy a storage slot');
+    assert.match(flash, /function _setPendingFlash\(bytes32 value\) internal/);
+    assert.match(bodyOf(flash, '_setPendingFlash'), /tstore\(3, value\)/);
+    assert.match(bodyOf(flash, '_pendingFlashHash'), /tload\(3\)/);
+    assert.match(flash, /profit recipient: the\n \*         treasury when one is set, otherwise the immutable cold owner/);
+    const ownerDoc = flash.slice(flash.indexOf('@notice Cold key'), flash.indexOf('address public immutable owner'));
+    assert.match(ownerDoc, /receives profit when no treasury is set/);
+  });
+
   it('does not depend on the removed PriceOracleSentinel (Aave V3.7)', () => {
     const files = [...sourceFiles(join(ROOT, 'src')), ...sourceFiles(join(ROOT, 'contracts'))]
       .filter((file) => !file.includes(`${join('contracts', 'build')}`) && !file.includes(`${join('contracts', 'test')}`));
