@@ -5770,14 +5770,18 @@
         {
           "at": "2026-12-28T20:46:30Z",
           "note": "freebuff: Built the System 1 pipeline in src/system-one.ts: inbound price webhook validation, price source table with LIVE/NEEDS_KEY, all-pair/all-venue/all-lender two-direction fresh-quote scout that passes only positive net after gas/swap/flash fees, all eight per-lender executor requirement checks with loud reason codes, route/send/refusal/replay alerts with delivery status, and one pass with executable sender/receipt-proof/replay hooks. Added the read-only live runner scripts/system-one.ts (npm run system:one) using live Aave oracle prices on Ethereum, Base and Arbitrum, Chainlink ETH/USD, and live QuoterV2 venue quotes; it scanned 112 combinations with 0 positive routes and sent no alert because no channel is configured. Fixed the Ethereum USDC checksum in src/price-ping.ts and added the system-one-feed rate-budget job. 13 new tests went red then green and npm run verify passed."
+        },
+        {
+          "at": "2026-12-28T21:11:04Z",
+          "note": "freebuff: Resynced docs/canon/vocabulary-2026-12-23.md after the System 1 files became tracked, and defined the two new alert delivery status terms SENT and NOT_SENT_NO_DELIVERY_CHANNEL with their source; npm run check:vocabulary now passes 510 terms, 1955 files scanned, 0 orphans."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/29209f5aad7a95c4f6245b81",
-        "at": "2026-12-28T20:46:30Z",
-        "expires": "2026-12-29T00:46:30Z"
+        "at": "2026-12-28T21:11:04Z",
+        "expires": "2026-12-29T01:11:04Z"
       }
     },
     {
