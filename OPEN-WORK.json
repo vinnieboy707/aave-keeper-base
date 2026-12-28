@@ -5820,14 +5820,18 @@
         {
           "at": "2026-12-28T05:48:45Z",
           "note": "freebuff: Changed src/market.ts runtime lender ranking to read each lender's own live debt-asset capacity: Aave-style pools resolve the aToken with getReserveData(asset) then read balanceOf(aToken), every other lender reads balanceOf(source.address); cache keyed by source id and debt asset for 30s. Underfunded or unreadable lenders are refused with a one-time warning and never become unlimited or share the Balancer Vault. Loan choice uses per-source quotes and sizing caps on the chosen lender capacity. Added tests/market.test.ts lenderHeld fixture and a test proving the 0 bps Balancer Vault holding 1,000 USDC is rejected while Aave holding 60M wins at 5 bps, with red/green mutation proof."
+        },
+        {
+          "at": "2026-12-28T05:56:53Z",
+          "note": "freebuff: Resynced docs/canon/vocabulary-2026-12-23.md after the handoff entry and OPEN-WORK note changed scanned occurrence lines, so check:vocabulary passes on the committed tree."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/29209f5aad7a95c4f6245b81",
-        "at": "2026-12-28T05:48:45Z",
-        "expires": "2026-12-28T09:48:45Z"
+        "at": "2026-12-28T05:56:53Z",
+        "expires": "2026-12-28T09:56:53Z"
       }
     }
   ]
