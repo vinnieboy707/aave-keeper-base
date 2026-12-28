@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import type { Address, Hex } from 'viem';
 import { bundleCostWei } from '../src/bundle.js';
+import { lenderSourceFor } from '../src/loan-source.js';
 import {
   PREFLIGHT_BUDGET_MS,
   bundlePreflight,
@@ -239,6 +240,7 @@ describe('the shared pre-send check runs the fresh reads before every send', () 
     operator: async () => OPERATOR,
     nonce: async () => 7,
     balance: async () => 10n ** 18n,
+    lenderBalance: async () => 10n ** 30n,
   };
   const preSend = (overrides: Partial<PreSendInput> = {}): PreSendInput => ({
     expectedChainId: 1,
@@ -272,6 +274,34 @@ describe('the shared pre-send check runs the fresh reads before every send', () 
       ),
       /send refused \(simulate\): the signed call reverts: execution reverted: PathNotAllowed/,
     );
+  });
+
+  it('refuses lender_capacity when the chosen lender live balance falls below the trade size', async () => {
+    const source = lenderSourceFor(1, 'balancer-v2');
+    assert.ok(source !== undefined, 'balancer-v2 is a chain 1 lender');
+    const amount = 10n ** 18n;
+    let balanceReads = 0;
+    await assert.rejects(
+      preSendGuard(
+        preSend({
+          lender: {
+            source,
+            debtAsset: '0x4200000000000000000000000000000000000006' as Address,
+            debtAssetSymbol: 'WETH',
+            amount,
+          },
+          reads: {
+            ...reads,
+            lenderBalance: async () => {
+              balanceReads += 1;
+              return amount - 1n;
+            },
+          },
+        }),
+      ),
+      /send refused \(lender_capacity\): the chosen lender balancer-v2 holds 999999999999999999 WETH, below the 1000000000000000000 WETH this trade needs/,
+    );
+    assert.equal(balanceReads, 1, 'the chosen lender live balance is re-read once before signing');
   });
 });
 

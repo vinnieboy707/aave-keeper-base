@@ -10,9 +10,10 @@ import type { KeeperClient, KeeperWallet } from '../src/chain.js';
 import type { Config } from '../src/config.js';
 import { act, minProfitUnits, sendAndCharge } from '../src/execute.js';
 import { encodePath, pathHash } from '../src/flash.js';
+import { lenderSourceFor } from '../src/loan-source.js';
 import { freshState, loadPolicy, recordSend } from '../src/policy.js';
 import type { FeeBid } from '../src/gas-bid.js';
-import type { Opportunity } from '../src/market.js';
+import { readLenderLiveBalance, type Opportunity } from '../src/market.js';
 import { realClient, realWallet, testConfig, withOverrides } from './helpers/chain-double.js';
 
 /** A priced bid: a real send carries one, and a send without one is refused. */
@@ -47,6 +48,7 @@ function opportunity(overrides: Partial<Opportunity> = {}): Opportunity {
     netUsd: 140,
     walletBalance: 0n,
     affordable: false,
+    loanSource: 'balancer-v2',
     ...overrides,
   };
 }
@@ -140,6 +142,10 @@ interface FakeClientOptions {
   allowance?: bigint;
   l1FeeWei?: bigint;
   blockNumber?: number;
+  /** Live debt-asset balance the chosen lender returns on the pre-sign re-read. */
+  lenderHeld?: bigint;
+  /** Named events, in the order the client or wallet saw them. */
+  events?: string[];
 }
 
 /** One typed stand-in client; the cast lives here, not in a new test double. */
@@ -164,6 +170,10 @@ function fakeClient(options: FakeClientOptions = {}): KeeperClient {
       if (fn === 'getL1Fee') return options.l1FeeWei ?? 0n;
       if (fn === 'getPool') return '0x00000000000000000000000000000000000000ee' as Address;
       if (fn === 'liquidity') return 10n ** 18n;
+      if (fn === 'balanceOf') {
+        options.events?.push('balanceOf');
+        return options.lenderHeld ?? 10n ** 30n;
+      }
       throw new Error(`unscripted read ${fn}`);
     },
     simulateContract: async (args: {
@@ -181,6 +191,7 @@ function fakeClient(options: FakeClientOptions = {}): KeeperClient {
       },
     }),
     call: async () => {
+      options.events?.push('call');
       if (options.callFails === true) throw new Error('execution reverted: HealthFactorNotBelowThreshold()');
       return { data: '0x' as Hex };
     },
@@ -231,7 +242,14 @@ function rawReads(overrides: { chainId?: number; operator?: Address; nonce?: num
     operator: async () => overrides.operator ?? WALLET,
     nonce: async () => overrides.nonce ?? 7,
     balance: async () => overrides.balanceWei ?? 10n ** 18n,
+    lenderBalance: async () => 10n ** 30n,
   };
+}
+
+function balancerSource() {
+  const source = lenderSourceFor(1, 'balancer-v2');
+  if (source === undefined) throw new Error('no balancer-v2 source on chain 1');
+  return source;
 }
 
 async function rawPreparedSend(
@@ -248,6 +266,12 @@ async function rawPreparedSend(
     gasLimit: 1_000_000n,
     maxFeePerGas: 1_000_000n,
     reserveWei,
+    lender: {
+      source: balancerSource(),
+      debtAsset: opportunity().debtAsset.address,
+      debtAssetSymbol: opportunity().debtAsset.symbol,
+      amount: opportunity().debtToCover,
+    },
     simulate: () => simulate(),
     reads,
   });
@@ -333,6 +357,25 @@ test('the normal flash send runs the fresh pre-send guard before writeContract',
   assert.equal(writes, 1, 'a passing guard still reaches writeContract once');
 });
 
+test('the normal flash send refuses lender_capacity when the chosen lender live balance falls below the trade size', async () => {
+  const events: string[] = [];
+  let writes = 0;
+  const client = fakeClient({ lenderHeld: 10n ** 18n - 1n, events });
+  const wallet = fakeWallet(() => {
+    writes += 1;
+    events.push('writeContract');
+  });
+  await assert.rejects(
+    flashSend(client, wallet),
+    /send refused \(lender_capacity\): the chosen lender balancer-v2 holds 999999999999999999 WETH, below the 1000000000000000000 WETH this trade needs/,
+  );
+  assert.equal(writes, 0, 'nothing was signed or sent when the live lender balance was short');
+  const balanceAt = events.indexOf('balanceOf');
+  const callAt = events.indexOf('call');
+  assert.ok(balanceAt >= 0, 'the chosen lender balance was re-read');
+  assert.ok(callAt >= 0 && balanceAt > callAt, 'the lender balance is re-read after the fresh simulation, immediately before signing');
+});
+
 test('the normal flash send refuses a wrong chain id before writeContract', async () => {
   let writes = 0;
   const wallet = fakeWallet(() => {
@@ -382,13 +425,19 @@ test('the raw pre-signed send runs the fresh pre-send guard', async () => {
   await rawPreparedSend(rawReads());
 });
 
-test('keeperPreSendReads reads chain, code, operator, nonce and balance through the client', async () => {
+test('keeperPreSendReads reads chain, code, operator, nonce, balance and lender balance through the client', async () => {
   const reads = keeperPreSendReads(fakeClient({ operator: WALLET }));
   assert.equal(await reads.chainId(), 1);
   assert.equal(await reads.code(FLASH), '0x6000');
   assert.equal(await reads.operator(FLASH), WALLET);
   assert.equal(await reads.nonce(WALLET), 7);
   assert.equal(await reads.balance(WALLET), 10n ** 18n);
+  assert.equal(await reads.lenderBalance(balancerSource(), opportunity().debtAsset.address), 10n ** 30n);
+});
+
+test('readLenderLiveBalance reads the chosen lender own live balance without the quote cache', async () => {
+  const held = await readLenderLiveBalance(fakeClient({ lenderHeld: 123n }), balancerSource(), opportunity().debtAsset.address);
+  assert.equal(held, 123n);
 });
 
 test('the raw pre-signed send refuses a wrong chain id', async () => {

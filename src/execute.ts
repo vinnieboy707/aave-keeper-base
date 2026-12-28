@@ -5,7 +5,7 @@ import { encodeFunctionData, type Address, type Hex } from 'viem';
 import { erc20Abi, flashLiquidatorAbi, poolAbi } from './abi.js';
 import { buildAttemptContext, writeAttempt, type AttemptContext } from './attempts.js';
 import { requireCaps, type SigningAuthority } from './caps.js';
-import { keeperPreSendReads, preSendGuard } from './bundle-preflight.js';
+import { keeperPreSendReads, preSendGuard, type PreSendInput } from './bundle-preflight.js';
 import { ARBITRUM_CHAIN_ID } from './chains.js';
 import type { KeeperClient, KeeperWallet } from './chain.js';
 import type { Config } from './config.js';
@@ -17,6 +17,7 @@ import { L1_FEE_FALLBACK_USD, readL1FeeUsd, representativePayload } from './l1-f
 import { refuseOversized } from './market.js';
 import type { Opportunity } from './market.js';
 import { liquidateArgs, liquidateData, liquidateParams, swapDeadline } from './prepared.js';
+import { lenderSourceFor } from './loan-source.js';
 import { log, usd } from './logger.js';
 
 // The profit-floor maths moved next to the pre-signed path so both send paths
@@ -82,6 +83,22 @@ function requirePricedBid(bid: FeeBid | undefined): FeeBid {
     throw new Error('send refused (eth_usd_unavailable): the bid carries no ETH price');
   }
   return bid;
+}
+
+/** The chosen flash lender for the fresh pre-sign capacity check. */
+function lenderForSigning(cfg: Config, opp: Opportunity): NonNullable<PreSendInput['lender']> {
+  const source = lenderSourceFor(cfg.chainId, opp.loanSource);
+  if (source === undefined) {
+    throw new Error(
+      `send refused (lender_capacity): the opportunity names no known flash lender (${opp.loanSource ?? 'none'}) for chain ${cfg.chainId}`,
+    );
+  }
+  return {
+    source,
+    debtAsset: opp.debtAsset.address,
+    debtAssetSymbol: opp.debtAsset.symbol,
+    amount: opp.debtToCover,
+  };
 }
 
 /**
@@ -325,6 +342,7 @@ async function actFlash(
   );
 
   const nonce = await client.getTransactionCount({ address: wallet.account.address, blockTag: 'pending' });
+  const lender = lenderForSigning(cfg, opp);
   await preSendGuard({
     expectedChainId: cfg.chainId,
     contract: target,
@@ -333,6 +351,7 @@ async function actFlash(
     payloadNonce: nonce,
     gasCostWei: cfg.gasLimit * priced.maxFeePerGas,
     reserveWei: cfg.minSignerEthWei,
+    lender,
     simulate: async () => {
       const answer = await client.call({ account: wallet.account, to: target, data: liquidateData(params) });
       return answer.data ?? '0x';

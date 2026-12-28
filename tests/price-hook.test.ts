@@ -337,6 +337,7 @@ describe('a crossing below 1.00 fires once', () => {
         if (args.functionName === 'operator') return USER;
         if (args.functionName === 'getPool') return '0x7777777777777777777777777777777777777777' as Address;
         if (args.functionName === 'liquidity') return 10n ** 18n;
+        if (args.functionName === 'balanceOf') return 10n ** 30n;
         throw new Error(`unscripted read ${args.functionName}`);
       },
       simulateContract: async (args: { address?: Address; functionName?: string }) => {
@@ -375,7 +376,7 @@ describe('a crossing below 1.00 fires once', () => {
         assert.equal(user, priority);
         return { healthFactor: 0.999, debtUsd: 500_000 };
       },
-      quote: async () => opportunity({ user: priority, healthFactor: 0.999, affordable: true }),
+      quote: async () => opportunity({ user: priority, healthFactor: 0.999, affordable: true, loanSource: 'balancer-v2' }),
       floorUsd: () => 5,
       floorBps: () => 10,
       guard: new AlertRepeatGuard(),

@@ -5,6 +5,7 @@ import {
   AAVE_V3_PREMIUM_TOTAL,
   chooseLoanSource,
   describeLoanChoice,
+  lenderCapacityRefusal,
   liveLoanSources,
   loanFeeUsd,
   rankLoanSources,
@@ -153,4 +154,12 @@ test('a non-positive or NaN amount is refused before any comparison', () => {
     if (choice.ok) return;
     assert.equal(choice.reason, 'invalid-amount');
   }
+});
+
+test('a live lender balance below the trade size is refused with both raw amounts', () => {
+  assert.equal(lenderCapacityRefusal({ name: 'balancer-v2', symbol: 'WETH', held: 10n, amount: 10n }), undefined);
+  assert.match(
+    lenderCapacityRefusal({ name: 'balancer-v2', symbol: 'WETH', held: 9n, amount: 10n }) ?? '',
+    /the chosen lender balancer-v2 holds 9 WETH, below the 10 WETH this trade needs/,
+  );
 });

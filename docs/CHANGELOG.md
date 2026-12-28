@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-28 - send-time lender capacity re-read (spec version 41)
+
+spec-version: 41
+spec-sha256: 351a5c981a061bfb01e1ecd32707ee16f9f3cc7c89dd1054f6b68f62bd246eef
+
+- **Send-time lender re-read.** `src/market.ts` exports `readLenderLiveBalance`, an uncached read of the chosen lender's debt asset (Aave-style pools via `getReserveData` aToken and `balanceOf(aToken)`, other lenders via `balanceOf(source.address)`). `src/bundle-preflight.ts` adds check code `lender_capacity` after the fresh simulation; `src/execute.ts` supplies the chosen source and trade size so `preSendGuard` refuses before `writeContract` when the balance is below `debtToCover`. The raw pre-signed path, the bundle path and the arming path also re-read the balance before broadcast or signing. A missing or unknown chosen lender is refused, not skipped.
+- **Proof.** Added 1 test in `tests/execute.test.ts` proving a Balancer V2 balance of 999999999999999999 WETH is refused for a 1000000000000000000 WETH trade with `send refused (lender_capacity)`, after the fresh simulation and before `writeContract`; added 1 test in `tests/bundle-preflight.test.ts` for the shared guard; added direct tests for `readLenderLiveBalance` and `lenderCapacityRefusal`. Focused tests: 142 pass, 0 fail; full `npm test`: 3,237 pass, 0 fail, 0 skipped; stats gate: 3,237 registered unit tests. Red proof: disabling `lenderCapacityRefusal` makes all 3 capacity tests fail; restored. No key read, no signature, no send, no contract change.
+- **Docs and registers.** Updated `docs/plan/m377-pregas-failures.md` row 10, `docs/BUNDLE-SEND.md`, `data/stats.json`, `criticality.json`, `strictness.json` (`reviewedDegradations` 141 to 142 for the reviewed lender balance read-failure catch) and the generated registers.
+
 ## 2026-12-28 - per-lender runtime capacity ranking (spec version 41)
 
 spec-version: 41

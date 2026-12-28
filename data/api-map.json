@@ -10002,8 +10002,8 @@
     },
     {
       "path": "src/bundle-preflight.ts",
-      "sha256": "1775a3d1e0265a9a614d71413fe23266f26ce61f20f6b30d2d925bb652aa0cd6",
-      "lines": 379,
+      "sha256": "49cd4558ad8862b6cb373bac7883b15b08818266cfc2016829ee937045f61706",
+      "lines": 437,
       "imports": [
         {
           "local": "Address",
@@ -10024,13 +10024,28 @@
           "local": "KeeperClient",
           "imported": "KeeperClient",
           "from": "./chain.js"
+        },
+        {
+          "local": "lenderCapacityRefusal",
+          "imported": "lenderCapacityRefusal",
+          "from": "./loan-source.js"
+        },
+        {
+          "local": "LoanSource",
+          "imported": "LoanSource",
+          "from": "./loan-source.js"
+        },
+        {
+          "local": "readLenderLiveBalance",
+          "imported": "readLenderLiveBalance",
+          "from": "./market.js"
         }
       ],
       "functions": [
         {
           "module": "src/bundle-preflight.ts",
           "name": "bundlePreflight",
-          "line": 101,
+          "line": 114,
           "params": [
             {
               "name": "input",
@@ -10052,7 +10067,9 @@
           "complete": false,
           "calls": [
             "String",
+            "balance",
             "body",
+            "lenderCapacityRefusal",
             "now",
             "push",
             "record",
@@ -10073,7 +10090,7 @@
         {
           "module": "src/bundle-preflight.ts",
           "name": "keeperPreSendReads",
-          "line": 227,
+          "line": 262,
           "params": [
             {
               "name": "client",
@@ -10086,6 +10103,7 @@
             "balance",
             "chainId",
             "code",
+            "lenderBalance",
             "nonce",
             "operator"
           ],
@@ -10095,7 +10113,8 @@
             "getChainId",
             "getCode",
             "getTransactionCount",
-            "readContract"
+            "readContract",
+            "readLenderLiveBalance"
           ],
           "writes": {
             "files": [],
@@ -10111,7 +10130,7 @@
         {
           "module": "src/bundle-preflight.ts",
           "name": "preSendPreflight",
-          "line": 264,
+          "line": 307,
           "params": [
             {
               "name": "input",
@@ -10126,6 +10145,7 @@
             "balance",
             "bundlePreflight",
             "code",
+            "lenderBalance",
             "nonce",
             "operator",
             "read",
@@ -10144,7 +10164,7 @@
         {
           "module": "src/bundle-preflight.ts",
           "name": "preSendGuard",
-          "line": 303,
+          "line": 358,
           "params": [
             {
               "name": "input",
@@ -10173,7 +10193,7 @@
         {
           "module": "src/bundle-preflight.ts",
           "name": "preSendPreparedGuard",
-          "line": 328,
+          "line": 385,
           "params": [
             {
               "name": "input",
@@ -10203,7 +10223,7 @@
         {
           "module": "src/bundle-preflight.ts",
           "name": "guardedSubmit",
-          "line": 357,
+          "line": 415,
           "params": [
             {
               "name": "input",
@@ -16691,8 +16711,8 @@
     },
     {
       "path": "src/execute.ts",
-      "sha256": "123325823039411f43e7f45f3a3be6553095015cf5121f561be4124ba00f2061",
-      "lines": 543,
+      "sha256": "42f759fe2d6677c5935dc62e90fcaae3c2db5e4649a66ed2241f962e8ca2e117",
+      "lines": 562,
       "imports": [
         {
           "local": "encodeFunctionData",
@@ -16757,6 +16777,11 @@
         {
           "local": "preSendGuard",
           "imported": "preSendGuard",
+          "from": "./bundle-preflight.js"
+        },
+        {
+          "local": "PreSendInput",
+          "imported": "PreSendInput",
           "from": "./bundle-preflight.js"
         },
         {
@@ -16850,6 +16875,11 @@
           "from": "./prepared.js"
         },
         {
+          "local": "lenderSourceFor",
+          "imported": "lenderSourceFor",
+          "from": "./loan-source.js"
+        },
+        {
           "local": "log",
           "imported": "log",
           "from": "./logger.js"
@@ -16864,7 +16894,7 @@
         {
           "module": "src/execute.ts",
           "name": "fundingMode",
-          "line": 28,
+          "line": 29,
           "params": [
             {
               "name": "cfg",
@@ -16890,7 +16920,7 @@
         {
           "module": "src/execute.ts",
           "name": "sendAndCharge",
-          "line": 51,
+          "line": 52,
           "params": [
             {
               "name": "send",
@@ -16924,7 +16954,7 @@
         {
           "module": "src/execute.ts",
           "name": "act",
-          "line": 100,
+          "line": 117,
           "params": [
             {
               "name": "cfg",
@@ -24119,8 +24149,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "2adc9b8b45cae10e3e188da5ce369063925cf3cb9a50c83fc5a9bace19fd70e5",
-      "lines": 4061,
+      "sha256": "c09d6fc39f2c40c74a6c1a2d53ec3eb6d972a4029cf36af32da0196493734d65",
+      "lines": 4116,
       "imports": [
         {
           "local": "readFileSync",
@@ -24403,6 +24433,11 @@
           "from": "./bundle-preflight.js"
         },
         {
+          "local": "PreSendInput",
+          "imported": "PreSendInput",
+          "from": "./bundle-preflight.js"
+        },
+        {
           "local": "BUNDLE_PAYMENT_GAS",
           "imported": "BUNDLE_PAYMENT_GAS",
           "from": "./bundle.js"
@@ -24498,6 +24533,11 @@
           "from": "./market.js"
         },
         {
+          "local": "readLenderLiveBalance",
+          "imported": "readLenderLiveBalance",
+          "from": "./market.js"
+        },
+        {
           "local": "refuseOversized",
           "imported": "refuseOversized",
           "from": "./market.js"
@@ -24516,6 +24556,16 @@
           "local": "Opportunity",
           "imported": "Opportunity",
           "from": "./market.js"
+        },
+        {
+          "local": "lenderCapacityRefusal",
+          "imported": "lenderCapacityRefusal",
+          "from": "./loan-source.js"
+        },
+        {
+          "local": "lenderSourceFor",
+          "imported": "lenderSourceFor",
+          "from": "./loan-source.js"
         },
         {
           "local": "HotList",
@@ -25097,7 +25147,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 303,
+          "line": 305,
           "params": [
             {
               "name": "cfg",
@@ -25124,7 +25174,10 @@
           "returnKeys": [
             "aToken",
             "accountsReadAt",
+            "amount",
             "attempt",
+            "debtAsset",
+            "debtAssetSymbol",
             "extraGasWei",
             "failed",
             "found",
@@ -25132,6 +25185,7 @@
             "id",
             "netReadAt",
             "observed",
+            "source",
             "spendGasUsd",
             "stableDebt",
             "usageAsCollateral",
@@ -25265,6 +25319,9 @@
             "kickSweep",
             "killSwitchEngaged",
             "landingVerdict",
+            "lenderCapacityRefusal",
+            "lenderForGuard",
+            "lenderSourceFor",
             "liquidateData",
             "liquidateParams",
             "live",
@@ -25327,6 +25384,7 @@
             "readExposureBatch",
             "readFileSync",
             "readL1FeeUsd",
+            "readLenderLiveBalance",
             "readPoolLiquidity",
             "readPriceSourcesBatched",
             "readProfitFloor",
@@ -25445,6 +25503,7 @@
             "account read returned no row",
             "all ${watched.length} reserve prices failed to read",
             "bundle refused (${spend.rule}): ${spend.reason}",
+            "bundle refused (lender_capacity): the opportunity names no known flash lender (${opp.loanSource ?? 'none'}) for chain ${",
             "bundle refused before the relay (${guarded.record.code}): ${guarded.record.failed ?? 'unknown'}",
             "bundle refused: ${bid.reason}",
             "bundle refused: ${recipient.reason}",
@@ -25463,7 +25522,8 @@
             "refusing to start: ${builtPaths.failures.length} token(s) on ${pathEntry.name} could not be verified. ",
             "refusing to start: ${disagreement}",
             "refusing to start: ${zeroFloor}",
-            "scanned ${cfg.scanBlocks} blocks and found 0 borrowers, which cannot be true for a live lending pool"
+            "scanned ${cfg.scanBlocks} blocks and found 0 borrowers, which cannot be true for a live lending pool",
+            "send refused (lender_capacity): the opportunity names no known flash lender (${best.loanSource ?? 'none'}) for chain ${c"
           ],
           "callers": [
             "src/index.ts"
@@ -26584,8 +26644,8 @@
     },
     {
       "path": "src/loan-source.ts",
-      "sha256": "f9ea543062a40a730ea7990f717833f4c03f1f269c77a3ad49d5a72a30cb9b5a",
-      "lines": 265,
+      "sha256": "64efe113d68f548f87b1a643a407ec79908fee2aa44a599a1ddda7e541a6c656",
+      "lines": 285,
       "imports": [
         {
           "local": "Address",
@@ -26630,8 +26690,68 @@
         },
         {
           "module": "src/loan-source.ts",
+          "name": "lenderSourceFor",
+          "line": 161,
+          "params": [
+            {
+              "name": "chainId",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "chosen",
+              "type": "string | undefined",
+              "optional": false
+            }
+          ],
+          "returns": "LoanSource | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find",
+            "liveLoanSources"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/execute.ts",
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/loan-source.ts",
+          "name": "lenderCapacityRefusal",
+          "line": 170,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  name: string;\n  symbol: string;\n  held: bigint;\n  amount: bigint;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/bundle-preflight.ts",
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/loan-source.ts",
           "name": "loanFeeUsd",
-          "line": 166,
+          "line": 186,
           "params": [
             {
               "name": "source",
@@ -26661,7 +26781,7 @@
         {
           "module": "src/loan-source.ts",
           "name": "rankLoanSources",
-          "line": 181,
+          "line": 201,
           "params": [
             {
               "name": "input",
@@ -26695,7 +26815,7 @@
         {
           "module": "src/loan-source.ts",
           "name": "chooseLoanSource",
-          "line": 233,
+          "line": 253,
           "params": [
             {
               "name": "input",
@@ -26729,7 +26849,7 @@
         {
           "module": "src/loan-source.ts",
           "name": "describeLoanChoice",
-          "line": 255,
+          "line": 275,
           "params": [
             {
               "name": "choice",
@@ -27397,8 +27517,8 @@
     },
     {
       "path": "src/market.ts",
-      "sha256": "06388a897442e3e41ab8bdf07a59e125db7e82f92cb656b49e2b29687ab3703e",
-      "lines": 1944,
+      "sha256": "993cd6068e3a06bed2ef7887ab50bfcdc800a06ae5341ec06021bbd6d920f884",
+      "lines": 1960,
       "imports": [
         {
           "local": "decodeFunctionResult",
@@ -27793,8 +27913,52 @@
         },
         {
           "module": "src/market.ts",
+          "name": "readLenderLiveBalance",
+          "line": 180,
+          "params": [
+            {
+              "name": "client",
+              "type": "KeeperClient",
+              "optional": false
+            },
+            {
+              "name": "source",
+              "type": "LoanSource",
+              "optional": false
+            },
+            {
+              "name": "debtAsset",
+              "type": "Address",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<bigint>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "has",
+            "isArray",
+            "readContract",
+            "toLowerCase",
+            "values"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "getReserveData(${debtAsset}) on ${source.address} returned no aTokenAddress"
+          ],
+          "callers": [
+            "src/bundle-preflight.ts",
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/market.ts",
           "name": "ticketFor",
-          "line": 265,
+          "line": 309,
           "params": [
             {
               "name": "symbol",
@@ -27827,7 +27991,7 @@
         {
           "module": "src/market.ts",
           "name": "rankByBonus",
-          "line": 292,
+          "line": 336,
           "params": [
             {
               "name": "candidates",
@@ -27854,7 +28018,7 @@
         {
           "module": "src/market.ts",
           "name": "seizeFitsCollateral",
-          "line": 310,
+          "line": 354,
           "params": [
             {
               "name": "input",
@@ -27884,7 +28048,7 @@
         {
           "module": "src/market.ts",
           "name": "refuseOversized",
-          "line": 345,
+          "line": 389,
           "params": [
             {
               "name": "opp",

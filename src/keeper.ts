@@ -46,7 +46,7 @@ import {
   swapDeadline,
   type PreparedLiquidation,
 } from './prepared.js';
-import { guardedSubmit, keeperPreSendReads, preSendPreparedGuard, preSendPreflight } from './bundle-preflight.js';
+import { guardedSubmit, keeperPreSendReads, preSendPreparedGuard, preSendPreflight, type PreSendInput } from './bundle-preflight.js';
 import {
   BUNDLE_PAYMENT_GAS,
   BUNDLE_RELAYS,
@@ -69,11 +69,13 @@ import {
   floorDisagreement,
   liveProfitFloorRefusal,
   rankByBonus,
+  readLenderLiveBalance,
   refuseOversized,
   type AccountData,
   type AccountReadResult,
   type Opportunity,
 } from './market.js';
+import { lenderCapacityRefusal, lenderSourceFor } from './loan-source.js';
 import { HotList, type HotFreshness } from './hot-list.js';
 import {
   PathPlanCache,
@@ -491,6 +493,18 @@ export async function runKeeper(
   // Read at pricing time: a direction the record has proven never pays is not
   // priced at all, rather than priced and then skipped at the send.
   reader.setDirectionSource(() => directions);
+
+  /** The chosen flash lender for a send-time preflight, or undefined when none is known. */
+  const lenderForGuard = (opp: Opportunity): PreSendInput['lender'] => {
+    const source = lenderSourceFor(cfg.chainId, opp.loanSource);
+    if (source === undefined) return undefined;
+    return {
+      source,
+      debtAsset: opp.debtAsset.address,
+      debtAssetSymbol: opp.debtAsset.symbol,
+      amount: opp.debtToCover,
+    };
+  };
 
   /**
    * The on-chain swap-path allowlist, read before the first tick.
@@ -1908,6 +1922,12 @@ export async function runKeeper(
   ): Promise<{ hash: Hex; spendGasUsd: number; extraGasWei: bigint; attempt: AttemptContext }> => {
     const target = cfg.flashLiquidator;
     if (target === undefined) throw new Error('bundle send without FLASH_LIQUIDATOR');
+    const lender = lenderForGuard(opp);
+    if (lender === undefined) {
+      throw new Error(
+        `bundle refused (lender_capacity): the opportunity names no known flash lender (${opp.loanSource ?? 'none'}) for chain ${cfg.chainId}`,
+      );
+    }
     const parent = await client.getBlock({ blockTag: 'latest', includeTransactions: false }).catch((err: unknown) => {
       log.warn(
         `bundle: cannot read the parent block, nothing is sent: ${
@@ -1991,6 +2011,7 @@ export async function runKeeper(
           payloadNonce: prepared.nonce,
           gasCostWei: bundleCostWei({ bidWei: bid.bidWei, gasBid, maxFeePerGas: prepared.bid.maxFeePerGas }),
           reserveWei: cfg.minSignerEthWei,
+          lender,
           targetBlock,
           simulate: async () => {
             const answer = await client.call({
@@ -2487,6 +2508,12 @@ export async function runKeeper(
                   attempt: { ...bundle.attempt, l1FeeUsd: l1Usd },
                 };
               }
+              const lender = lenderForGuard(best);
+              if (lender === undefined) {
+                throw new Error(
+                  `send refused (lender_capacity): the opportunity names no known flash lender (${best.loanSource ?? 'none'}) for chain ${cfg.chainId}`,
+                );
+              }
               await preSendPreparedGuard({
                 expectedChainId: cfg.chainId,
                 contract: cfg.flashLiquidator,
@@ -2496,6 +2523,7 @@ export async function runKeeper(
                 gasLimit: cfg.gasLimit,
                 maxFeePerGas: prepared.bid.maxFeePerGas,
                 reserveWei: cfg.minSignerEthWei,
+                lender,
                 simulate: async (contract) => {
                   const answer = await client.call({
                     account: wallet.account,
@@ -3223,6 +3251,33 @@ export async function runKeeper(
     }
 
     const nonce = await client.getTransactionCount({ address: wallet.account.address, blockTag: 'pending' });
+    const lender = lenderForGuard(opp);
+    if (lender === undefined) {
+      log.warn(
+        `arming skipped (lender_capacity): the opportunity names no known flash lender (${opp.loanSource ?? 'none'}) for chain ${cfg.chainId}`,
+      );
+      return;
+    }
+    try {
+      const held = await readLenderLiveBalance(client, lender.source, lender.debtAsset);
+      const refusal = lenderCapacityRefusal({
+        name: lender.source.name,
+        symbol: lender.debtAssetSymbol,
+        held,
+        amount: lender.amount,
+      });
+      if (refusal !== undefined) {
+        log.warn(`arming skipped (lender_capacity): ${refusal}`);
+        return;
+      }
+    } catch (err) {
+      log.warn(
+        `arming skipped (lender_capacity): cannot read the ${lender.source.name} live balance of ${lender.debtAssetSymbol}: ${
+          err instanceof Error ? err.message.split('\n')[0] : String(err)
+        }`,
+      );
+      return;
+    }
     // The cap gate runs here, so a payload over the caps can never be armed.
     const prepared = await signLiquidation(
       wallet,

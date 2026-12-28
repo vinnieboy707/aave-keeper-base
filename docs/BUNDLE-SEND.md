@@ -57,15 +57,19 @@ The bundle path does not go through `act()`, so it runs the same shared fresh pr
 | Nonce | `nonce` | The signed nonce is not the next one the chain reports |
 | Gas | `gas` | The signer cannot pay the builder payment plus gas for both transactions |
 | Simulation | `simulate` | `eth_call` of the signed call reverts at the target block |
+| Lender capacity | `lender_capacity` | The chosen flash lender's live debt-asset balance is below the trade size when re-read after the simulation |
 
 The gas check covers the whole bundle cost: the builder payment value plus
 `(gasBid + 21,000) × maxFeePerGas` for the liquidation and the payment. A
 signer who can pay execution gas alone is refused.
 
-On the normal and raw pre-signed sends the same helper throws
+The lender-capacity check runs last, after the simulation, and re-reads only the
+chosen lender's own live debt-asset balance before signing or posting. On the
+normal and raw pre-signed sends the same helper throws
 `send refused (code): reason` before any signature is broadcast. The direct
-path skips only the operator check because direct funding has no operator role;
-live direct funding is refused by `policy.requireFlashFunding: true`.
+path skips the operator and lender-capacity checks because direct funding has no
+operator role and takes no flash loan; live direct funding is refused by
+`policy.requireFlashFunding: true`.
 
 Each refusal writes one `bundle` audit event with the code, the block, the nonce,
 the reason, the milliseconds of every check, the total, the slowest check, and

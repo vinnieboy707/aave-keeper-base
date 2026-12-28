@@ -169,6 +169,50 @@ function short(err: unknown): string {
   return message.split('\n')[0] ?? message;
 }
 
+/**
+ * Reads one lender's live balance of the debt asset, without the quote cache.
+ *
+ * Aave-style pools hold the liquidity in their aToken, so the reserve data
+ * resolves that address first; every other lender holds the asset itself. A
+ * failed read or a missing aToken throws, so the caller refuses the lender and
+ * never treats an unreadable balance as enough.
+ */
+export async function readLenderLiveBalance(
+  client: KeeperClient,
+  source: LoanSource,
+  debtAsset: Address,
+): Promise<bigint> {
+  let holder: Address = source.address;
+  if (AAVE_STYLE_LENDERS.has(source.id)) {
+    const reserve = await client.readContract({
+      address: source.address,
+      abi: reserveDataAbi,
+      functionName: 'getReserveData',
+      args: [debtAsset],
+    });
+    const decoded = reserve as unknown;
+    const named =
+      !Array.isArray(decoded) && decoded !== null && typeof decoded === 'object'
+        ? (decoded as { aTokenAddress?: Address }).aTokenAddress
+        : undefined;
+    const tuple = Array.isArray(decoded)
+      ? (decoded as readonly unknown[])
+      : Object.values(decoded as Record<string, unknown>);
+    const aToken = named ?? (tuple[8] as Address | undefined);
+    if (aToken === undefined || aToken.toLowerCase() === zeroAddress.toLowerCase()) {
+      throw new Error(`getReserveData(${debtAsset}) on ${source.address} returned no aTokenAddress`);
+    }
+    holder = aToken;
+  }
+  const held = await client.readContract({
+    address: debtAsset,
+    abi: erc20Abi,
+    functionName: 'balanceOf',
+    args: [holder],
+  });
+  return held;
+}
+
 export interface Opportunity {
   user: Address;
   healthFactor: number;
@@ -1352,35 +1396,7 @@ export class MarketReader {
     if (cached !== undefined && Date.now() - cached.at < 30_000) return cached.usd;
 
     try {
-      let holder: Address = source.address;
-      if (AAVE_STYLE_LENDERS.has(source.id)) {
-        const reserve = await this.client.readContract({
-          address: source.address,
-          abi: reserveDataAbi,
-          functionName: 'getReserveData',
-          args: [debtSide.asset.address],
-        });
-        const decoded = reserve as unknown;
-        const named =
-          !Array.isArray(decoded) && decoded !== null && typeof decoded === 'object'
-            ? (decoded as { aTokenAddress?: Address }).aTokenAddress
-            : undefined;
-        const tuple = Array.isArray(decoded)
-          ? (decoded as readonly unknown[])
-          : Object.values(decoded as Record<string, unknown>);
-        const aToken = named ?? (tuple[8] as Address | undefined);
-        if (aToken === undefined || aToken.toLowerCase() === zeroAddress.toLowerCase()) {
-          this.lender.set(key, { at: Date.now(), usd: 0 });
-          return 0;
-        }
-        holder = aToken;
-      }
-      const held = await this.client.readContract({
-        address: debtSide.asset.address,
-        abi: erc20Abi,
-        functionName: 'balanceOf',
-        args: [holder],
-      });
+      const held = await readLenderLiveBalance(this.client, source, debtSide.asset.address);
       const usd = toUsd(held, debtSide.meta.decimals, debtSide.price);
       this.lender.set(key, { at: Date.now(), usd });
       return usd;

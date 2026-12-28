@@ -157,6 +157,26 @@ export interface LoanCandidate {
   capacityUsd: number;
 }
 
+/** The chosen lender on a chain id, by its id or display name. */
+export function lenderSourceFor(chainId: number, chosen: string | undefined): LoanSource | undefined {
+  if (chosen === undefined || chosen === '' || chosen === 'none') return undefined;
+  const chain: ChainName | undefined =
+    chainId === 1 ? 'ethereum' : chainId === 8453 ? 'base' : chainId === 42161 ? 'arbitrum' : undefined;
+  if (chain === undefined) return undefined;
+  return liveLoanSources({ chain }).find((source) => source.id === chosen || source.name === chosen);
+}
+
+/** Why a live lender balance is below the trade size, or undefined when it covers the amount. */
+export function lenderCapacityRefusal(input: {
+  name: string;
+  symbol: string;
+  held: bigint;
+  amount: bigint;
+}): string | undefined {
+  if (input.held >= input.amount) return undefined;
+  return `the chosen lender ${input.name} holds ${input.held} ${input.symbol}, below the ${input.amount} ${input.symbol} this trade needs`;
+}
+
 export interface LoanRejection {
   name: string;
   reason: string;

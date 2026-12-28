@@ -4531,6 +4531,47 @@
       "proof": "Live scan exit 0 wrote data/venue-matrix-2026-12-28.json: 3 chains, 173 venue rows read (129 OK, 44 FAILED), 13 assets, 1017 pairs (758 tradable, 259 oracle), top 20 per size, 0 pairs clear zero net at 00/,000/0,000; best net -0.305912, -3.152318, -32.059901; red proof exit 1 with sha256 ac05d3887a57 restored byte-identical and green exit 0. No key read, no send, no money moved."
     },
     {
+      "id": "per-lender-runtime-lender-capacity",
+      "title": "per-lender runtime lender capacity",
+      "state": "done",
+      "opened": "2026-12-28T05:31:52Z",
+      "next": "No open code step for this item; the remaining send-time race (capacity can change between quote and send, covered by preSendGuard simulation) is still recorded in docs/plan/m377-pregas-failures.md row 10.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-28T05:31:57Z",
+          "note": "freebuff: Claim per-lender runtime lender capacity work item."
+        },
+        {
+          "at": "2026-12-28T05:48:14Z",
+          "note": "freebuff: Changed src/market.ts runtime lender ranking to read each lender's own live debt-asset capacity (Aave-style pools via getReserveData aToken then balanceOf(aToken); every other lender via balanceOf(source.address)), with a 30s cache keyed by source id and debt asset; unreadable or short lenders are refused (0, warning once) instead of unlimited/shared Balancer Vault. Chose loan by per-source quotes and capped sizing by chosen lender capacity. Added tests/market.test.ts fixture lenderHeld and test proving 0 bps Balancer holding 1,000 USDC is rejected for Aave holding 60M at 5 bps, with red/green mutation proof."
+        },
+        {
+          "at": "2026-12-28T05:48:26Z",
+          "note": "freebuff: Corrects the previous note's verify wording only: the full verify unit suite is 3233 tests, 3233 pass, 0 fail, 0 skipped."
+        },
+        {
+          "at": "2026-12-28T05:48:45Z",
+          "note": "freebuff: Changed src/market.ts runtime lender ranking to read each lender's own live debt-asset capacity: Aave-style pools resolve the aToken with getReserveData(asset) then read balanceOf(aToken), every other lender reads balanceOf(source.address); cache keyed by source id and debt asset for 30s. Underfunded or unreadable lenders are refused with a one-time warning and never become unlimited or share the Balancer Vault. Loan choice uses per-source quotes and sizing caps on the chosen lender capacity. Added tests/market.test.ts lenderHeld fixture and a test proving the 0 bps Balancer Vault holding 1,000 USDC is rejected while Aave holding 60M wins at 5 bps, with red/green mutation proof."
+        },
+        {
+          "at": "2026-12-28T05:56:53Z",
+          "note": "freebuff: Resynced docs/canon/vocabulary-2026-12-23.md after the handoff entry and OPEN-WORK note changed scanned occurrence lines, so check:vocabulary passes on the committed tree."
+        },
+        {
+          "at": "2026-12-28T18:05:34Z",
+          "note": "freebuff: Updated docs/plan/m377-pregas-failures.md row 10 to describe per-lender runtime capacity reads (Aave-style aToken via getReserveData then balanceOf, other lenders via balanceOf(source.address), 30 s cache, fail-closed 0 with warning) instead of the old shared Balancer Vault read, and named the underfunded-lender rejection test."
+        },
+        {
+          "at": "2026-12-28T18:32:46Z",
+          "note": "freebuff: Closed the send-time lender capacity race: added uncached readLenderLiveBalance in src/market.ts, lenderCapacityRefusal/lenderSourceFor in src/loan-source.ts, lender_capacity preflight after simulation in src/bundle-preflight.ts, and passed the chosen lender and trade size through src/execute.ts and src/keeper.ts so flash, raw pre-signed, bundle and arming paths re-read the chosen lender live balance before signing or broadcast and refuse lender_capacity when it is below debtToCover."
+        }
+      ],
+      "closed": "2026-12-28T18:32:46Z",
+      "proof": "Pre-sign and pre-broadcast lender_capacity re-read implemented and proven by tests/execute.test.ts, tests/bundle-preflight.test.ts and tests/loan-source.test.ts; residual risk is only balance loss between final read and block inclusion, which the on-chain flash loan refuses, recorded in m377 row 10"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -5794,48 +5835,6 @@
         "branch": "main",
         "at": "2026-12-28T04:36:51Z",
         "expires": "2026-12-28T08:36:52Z"
-      }
-    },
-    {
-      "id": "per-lender-runtime-lender-capacity",
-      "title": "per-lender runtime lender capacity",
-      "state": "open",
-      "opened": "2026-12-28T05:31:52Z",
-      "next": "No open code step for this item; the remaining send-time race (capacity can change between quote and send, covered by preSendGuard simulation) is still recorded in docs/plan/m377-pregas-failures.md row 10.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-28T05:31:57Z",
-          "note": "freebuff: Claim per-lender runtime lender capacity work item."
-        },
-        {
-          "at": "2026-12-28T05:48:14Z",
-          "note": "freebuff: Changed src/market.ts runtime lender ranking to read each lender's own live debt-asset capacity (Aave-style pools via getReserveData aToken then balanceOf(aToken); every other lender via balanceOf(source.address)), with a 30s cache keyed by source id and debt asset; unreadable or short lenders are refused (0, warning once) instead of unlimited/shared Balancer Vault. Chose loan by per-source quotes and capped sizing by chosen lender capacity. Added tests/market.test.ts fixture lenderHeld and test proving 0 bps Balancer holding 1,000 USDC is rejected for Aave holding 60M at 5 bps, with red/green mutation proof."
-        },
-        {
-          "at": "2026-12-28T05:48:26Z",
-          "note": "freebuff: Corrects the previous note's verify wording only: the full verify unit suite is 3233 tests, 3233 pass, 0 fail, 0 skipped."
-        },
-        {
-          "at": "2026-12-28T05:48:45Z",
-          "note": "freebuff: Changed src/market.ts runtime lender ranking to read each lender's own live debt-asset capacity: Aave-style pools resolve the aToken with getReserveData(asset) then read balanceOf(aToken), every other lender reads balanceOf(source.address); cache keyed by source id and debt asset for 30s. Underfunded or unreadable lenders are refused with a one-time warning and never become unlimited or share the Balancer Vault. Loan choice uses per-source quotes and sizing caps on the chosen lender capacity. Added tests/market.test.ts lenderHeld fixture and a test proving the 0 bps Balancer Vault holding 1,000 USDC is rejected while Aave holding 60M wins at 5 bps, with red/green mutation proof."
-        },
-        {
-          "at": "2026-12-28T05:56:53Z",
-          "note": "freebuff: Resynced docs/canon/vocabulary-2026-12-23.md after the handoff entry and OPEN-WORK note changed scanned occurrence lines, so check:vocabulary passes on the committed tree."
-        },
-        {
-          "at": "2026-12-28T18:05:34Z",
-          "note": "freebuff: Updated docs/plan/m377-pregas-failures.md row 10 to describe per-lender runtime capacity reads (Aave-style aToken via getReserveData then balanceOf, other lenders via balanceOf(source.address), 30 s cache, fail-closed 0 with warning) instead of the old shared Balancer Vault read, and named the underfunded-lender rejection test."
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/29209f5aad7a95c4f6245b81",
-        "at": "2026-12-28T18:05:34Z",
-        "expires": "2026-12-28T22:05:34Z"
       }
     }
   ]

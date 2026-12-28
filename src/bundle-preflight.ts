@@ -20,6 +20,8 @@
 import type { Address, Hex } from 'viem';
 import { flashLiquidatorAbi } from './abi.js';
 import type { KeeperClient } from './chain.js';
+import { lenderCapacityRefusal, type LoanSource } from './loan-source.js';
+import { readLenderLiveBalance } from './market.js';
 
 /** Every refusal the bundle path can produce before a post. */
 export type PreflightCode =
@@ -30,7 +32,8 @@ export type PreflightCode =
   | 'nonce'
   | 'gas'
   | 'budget'
-  | 'simulate';
+  | 'simulate'
+  | 'lender_capacity';
 
 export interface CheckTiming {
   code: PreflightCode;
@@ -88,6 +91,14 @@ export interface PreflightInput {
   targetBlock: number;
   /** `eth_call` of the signed transaction at the target block. */
   simulate: () => Promise<Hex>;
+  /** Chosen flash lender to re-read after simulation, immediately before signing or posting. */
+  lender?: {
+    name: string;
+    symbol: string;
+    debtAsset: Address;
+    amount: bigint;
+    balance: () => Promise<bigint>;
+  };
   /** The clock, in milliseconds. Defaults to the wall clock. */
   now?: () => number;
 }
@@ -95,8 +106,10 @@ export interface PreflightInput {
 /**
  * Runs every check and returns one record.
  *
- * Order: chain, contract, code, operator, nonce, gas, simulation. The cheap reads
- * come first so a wrong RPC or a wrong address never pays for an `eth_call`.
+ * Order: chain, contract, code, operator, nonce, gas, simulation, then the chosen
+ * lender capacity when one is supplied. The cheap reads come first so a wrong
+ * RPC or a wrong address never pays for an `eth_call`. The lender re-read is
+ * last so it is as close to the signature or relay post as the flow allows.
  */
 export async function bundlePreflight(input: PreflightInput): Promise<PreflightRecord> {
   const now = input.now ?? (() => performance.now());
@@ -211,6 +224,27 @@ export async function bundlePreflight(input: PreflightInput): Promise<PreflightR
   });
   if (failed !== undefined) return record('simulate', failed);
 
+  if (input.lender !== undefined) {
+    const lender = input.lender;
+    failed = await run('lender_capacity', async () => {
+      let held: bigint;
+      try {
+        held = await lender.balance();
+      } catch (err) {
+        // strict: the read failure is returned as the check failure, never treated as a balance
+        const message = err instanceof Error ? err.message.split('\n')[0] : String(err);
+        return `cannot read the chosen ${lender.name} live balance of ${lender.debtAsset}: ${message}`;
+      }
+      return lenderCapacityRefusal({
+        name: lender.name,
+        symbol: lender.symbol,
+        held,
+        amount: lender.amount,
+      });
+    });
+    if (failed !== undefined) return record('lender_capacity', failed);
+  }
+
   return record('ok');
 }
 
@@ -221,6 +255,7 @@ export interface PreSendReads {
   operator: (contract: Address) => Promise<Address>;
   nonce: (signer: Address) => Promise<number>;
   balance: (signer: Address) => Promise<bigint>;
+  lenderBalance: (source: LoanSource, debtAsset: Address) => Promise<bigint>;
 }
 
 /** Reads the shared pre-send checks from the keeper's chain client. */
@@ -232,6 +267,7 @@ export function keeperPreSendReads(client: KeeperClient): PreSendReads {
       client.readContract({ address: contract, abi: flashLiquidatorAbi, functionName: 'operator' }),
     nonce: (signer) => client.getTransactionCount({ address: signer, blockTag: 'pending' }),
     balance: (signer) => client.getBalance({ address: signer }),
+    lenderBalance: (source, debtAsset) => readLenderLiveBalance(client, source, debtAsset),
   };
 }
 
@@ -252,6 +288,13 @@ export interface PreSendInput {
   /** Block for the simulation; 0 when unknown. */
   targetBlock?: number;
   simulate: () => Promise<Hex>;
+  /** Chosen flash lender to re-read after simulation and before signing. Omit only for direct funding. */
+  lender?: {
+    source: LoanSource;
+    debtAsset: Address;
+    debtAssetSymbol: string;
+    amount: bigint;
+  };
   reads: PreSendReads;
   now?: () => number;
 }
@@ -279,6 +322,17 @@ export async function preSendPreflight(input: PreSendInput): Promise<PreflightRe
       : await readOrUndefined(() => input.reads.operator(operatorContract));
   const expectedNonce = await readOrUndefined(() => input.reads.nonce(input.signer));
   const ownerBalanceWei = await readOrUndefined(() => input.reads.balance(input.signer));
+  const lenderInput = input.lender;
+  const lender =
+    lenderInput === undefined
+      ? undefined
+      : {
+          name: lenderInput.source.name,
+          symbol: lenderInput.debtAssetSymbol,
+          debtAsset: lenderInput.debtAsset,
+          amount: lenderInput.amount,
+          balance: () => input.reads.lenderBalance(lenderInput.source, lenderInput.debtAsset),
+        };
   return bundlePreflight({
     expectedChainId: input.expectedChainId,
     rpcChainId,
@@ -295,6 +349,7 @@ export async function preSendPreflight(input: PreSendInput): Promise<PreflightRe
     reserveWei: input.reserveWei,
     targetBlock: input.targetBlock ?? 0,
     simulate: input.simulate,
+    ...(lender === undefined ? {} : { lender }),
     now: input.now,
   });
 }
@@ -319,6 +374,8 @@ export interface PreparedSendGuardInput {
   maxFeePerGas: bigint;
   /** Wei that must remain in the signer after the attempt (the operator reserve). */
   reserveWei?: bigint;
+  /** The chosen flash lender, re-read after simulation and before the raw broadcast. */
+  lender: NonNullable<PreSendInput['lender']>;
   simulate: (contract: Address) => Promise<Hex>;
   reads: PreSendReads;
   now?: () => number;
@@ -340,6 +397,7 @@ export async function preSendPreparedGuard(input: PreparedSendGuardInput): Promi
     payloadNonce: input.nonce,
     gasCostWei: (input.gasBid ?? input.gasLimit) * input.maxFeePerGas,
     reserveWei: input.reserveWei,
+    lender: input.lender,
     simulate: () => input.simulate(contract),
     reads: input.reads,
     now: input.now,
