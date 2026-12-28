@@ -5,9 +5,9 @@ m340 vocabulary canon. One list of every vocabulary term this repository uses: i
 ## Summary
 
 - Terms: 508
-- Files scanned: 1947
+- Files scanned: 1948
 - Files skipped: 3
-- Occurrence lines: 584433
+- Occurrence lines: 584479
 
 ## Terms
 
@@ -74897,7 +74897,8 @@ OPEN-WORK.json:5817
 OPEN-WORK.json:5821
 OPEN-WORK.json:5822
 OPEN-WORK.json:5825
-OPEN-WORK.json:5833
+OPEN-WORK.json:5829
+OPEN-WORK.json:5837
 READINESS.md:29
 READINESS.md:36
 READINESS.md:37
@@ -86356,6 +86357,7 @@ docs/plan/m377-pregas-failures.md:30
 docs/plan/m377-pregas-failures.md:34
 docs/plan/m377-pregas-failures.md:34
 docs/plan/m377-pregas-failures.md:35
+docs/plan/m377-pregas-failures.md:36
 docs/plan/m377-pregas-failures.md:36
 docs/plan/m377-pregas-failures.md:36
 docs/plan/m377-pregas-failures.md:37
@@ -179871,6 +179873,7 @@ handoff/log/20261227T002602612Z-freebuff-freebuff-cloud-b8f5e9.md:6
 handoff/log/20261227T005424136Z-freebuff-freebuff-cloud-66ee75.md:6
 handoff/log/20261227T012815924Z-freebuff-freebuff-cloud-368fc2.md:6
 handoff/log/20261227T050852390Z-freebuff-freebuff-cloud-aa45ac.md:6
+handoff/log/20261228T180534741Z-freebuff-freebuff-cloud-deda51.md:6
 package.json:29
 package.json:86
 scripts/process-order-check.mjs:114
@@ -179975,6 +179978,7 @@ handoff/log/20261226T195139304Z-freebuff-freebuff-cloud-e8d83a.md:6
 handoff/log/20261227T005424136Z-freebuff-freebuff-cloud-66ee75.md:6
 handoff/log/20261227T012815924Z-freebuff-freebuff-cloud-368fc2.md:6
 handoff/log/20261227T021304577Z-freebuff-freebuff-cloud-316497.md:6
+handoff/log/20261228T180534741Z-freebuff-freebuff-cloud-deda51.md:6
 package.json:29
 package.json:85
 ```
@@ -180069,6 +180073,7 @@ handoff/log/20261226T183055394Z-freebuff-freebuff-cloud-7a96e8.md:6
 handoff/log/20261226T210638586Z-freebuff-freebuff-cloud-c071b1.md:6
 handoff/log/20261226T213316410Z-freebuff-freebuff-cloud-9eaae4.md:6
 handoff/log/20261227T041533554Z-freebuff-freebuff-cloud-fadbd0.md:6
+handoff/log/20261228T180534741Z-freebuff-freebuff-cloud-deda51.md:6
 package.json:29
 package.json:51
 scripts/command-line-check.mjs:30
@@ -180972,6 +180977,7 @@ handoff/log/20261226T071448439Z-freebuff-freebuff-cloud-fcda41.md:6
 handoff/log/20261226T172944239Z-freebuff-freebuff-cloud-4ba706.md:5
 handoff/log/20261226T183055394Z-freebuff-freebuff-cloud-7a96e8.md:6
 handoff/log/20261226T195139304Z-freebuff-freebuff-cloud-e8d83a.md:6
+handoff/log/20261228T180534741Z-freebuff-freebuff-cloud-deda51.md:6
 package.json:29
 package.json:63
 scripts/doc-scripts-check.mjs:5
@@ -181713,6 +181719,7 @@ handoff/log/20261227T123558153Z-freebuff-freebuff-cloud-e7c326.md:6
 handoff/log/20261227T141147883Z-freebuff-freebuff-cloud-d70b67.md:6
 handoff/log/20261227T141304208Z-freebuff-freebuff-cloud-07e835.md:6
 handoff/log/20261228T020831141Z-freebuff-freebuff-cloud-d70ec4.md:6
+handoff/log/20261228T180534741Z-freebuff-freebuff-cloud-deda51.md:6
 package.json:29
 package.json:60
 package.json:168
@@ -182430,6 +182437,7 @@ handoff/log/20261227T073042952Z-freebuff-freebuff-cloud-6d136b.md:6
 handoff/log/20261227T074546379Z-freebuff-freebuff-cloud-2bd1c6.md:6
 handoff/log/20261227T080055925Z-freebuff-freebuff-cloud-b93c0d.md:6
 handoff/log/20261227T081317313Z-freebuff-freebuff-cloud-56f25b.md:6
+handoff/log/20261228T180534741Z-freebuff-freebuff-cloud-deda51.md:6
 package.json:29
 package.json:74
 scripts/posture.mjs:28
@@ -184486,6 +184494,7 @@ OPEN-WORK.json:4530
 OPEN-WORK.json:4549
 OPEN-WORK.json:4626
 OPEN-WORK.json:4656
+OPEN-WORK.json:5830
 READINESS.md:73
 READINESS.md:76
 RELEASING.md:21
@@ -184873,6 +184882,7 @@ handoff/log/20261225T051317694Z-freebuff-freebuff-cloud-8b0242.md:3
 handoff/log/20261225T150513780Z-freebuff-freebuff-cloud-1dfb74.md:3
 handoff/log/20261226T053224286Z-freebuff-freebuff-cloud-eec572.md:4
 handoff/log/20261227T232637833Z-freebuff-freebuff-cloud-658476.md:3
+handoff/log/20261228T180534741Z-freebuff-freebuff-cloud-deda51.md:3
 jobs/queue-progress.json:23
 jobs/queue-triage.json:52
 jobs/queue-triage.json:97
@@ -190026,6 +190036,7 @@ handoff/log/20261227T224346573Z-freebuff-freebuff-cloud-eac67b.md:4
 handoff/log/20261228T054845610Z-freebuff-freebuff-cloud-99daa6.md:4
 handoff/log/20261228T055653158Z-freebuff-freebuff-cloud-4bcf71.md:4
 handoff/log/20261228T055653158Z-freebuff-freebuff-cloud-4bcf71.md:5
+handoff/log/20261228T180534741Z-freebuff-freebuff-cloud-deda51.md:4
 jobs/queue-triage.json:53
 jobs/queue-triage.json:97
 jobs/queue-triage.json:106
@@ -206182,6 +206193,8 @@ docs/plan/m377-link-research.md:31
 docs/plan/m377-link-research.md:31
 docs/plan/m377-link-research.md:32
 docs/plan/m377-pregas-failures.md:15
+docs/plan/m377-pregas-failures.md:36
+docs/plan/m377-pregas-failures.md:36
 docs/plan/m377-pregas-failures.md:46
 docs/plan/m377-provider-map.md:20
 docs/plan/m377-provider-map.md:91
@@ -216133,7 +216146,7 @@ OPEN-WORK.json:5652
 OPEN-WORK.json:5748
 OPEN-WORK.json:5770
 OPEN-WORK.json:5793
-OPEN-WORK.json:5831
+OPEN-WORK.json:5835
 READINESS.md:114
 README.md:65
 README.md:79
@@ -217015,6 +217028,7 @@ handoff/log/20261228T052142493Z-freebuff-freebuff-cloud-503af8.md:1
 handoff/log/20261228T053157496Z-freebuff-freebuff-cloud-ead8b6.md:1
 handoff/log/20261228T054845610Z-freebuff-freebuff-cloud-99daa6.md:1
 handoff/log/20261228T055653158Z-freebuff-freebuff-cloud-4bcf71.md:1
+handoff/log/20261228T180534741Z-freebuff-freebuff-cloud-deda51.md:1
 package.json:196
 package.json:196
 scripts/AGENTS.md:18
@@ -233752,6 +233766,7 @@ OPEN-WORK.json:5516
 OPEN-WORK.json:5524
 OPEN-WORK.json:5647
 OPEN-WORK.json:5818
+OPEN-WORK.json:5830
 READINESS.md:56
 READINESS.md:57
 READINESS.md:58
@@ -235712,6 +235727,7 @@ handoff/log/20261228T005337899Z-freebuff-freebuff-cloud-6deafd.md:6
 handoff/log/20261228T005337899Z-freebuff-freebuff-cloud-6deafd.md:6
 handoff/log/20261228T054845610Z-freebuff-freebuff-cloud-99daa6.md:6
 handoff/log/20261228T054845610Z-freebuff-freebuff-cloud-99daa6.md:6
+handoff/log/20261228T180534741Z-freebuff-freebuff-cloud-deda51.md:3
 jobs/queue-triage.json:57
 jobs/queue-triage.json:480
 reports/lenders/dodo-pool-flash-fee-2026-12-25.md:16
@@ -322586,6 +322602,7 @@ handoff/log/20261227T213416801Z-freebuff-freebuff-cloud-230299.md:6
 handoff/log/20261227T223558Z-freebuff-freebuff-cloud-7f3c9a.md:6
 handoff/log/20261228T043104095Z-freebuff-vdizzle-185506.md:4
 handoff/log/20261228T055653158Z-freebuff-freebuff-cloud-4bcf71.md:6
+handoff/log/20261228T180534741Z-freebuff-freebuff-cloud-deda51.md:6
 package.json:11
 package.json:12
 package.json:13
@@ -341439,6 +341456,8 @@ OPEN-WORK.json:5822
 OPEN-WORK.json:5822
 OPEN-WORK.json:5822
 OPEN-WORK.json:5822
+OPEN-WORK.json:5830
+OPEN-WORK.json:5830
 README.md:417
 README.md:425
 README.md:425
@@ -343603,6 +343622,12 @@ docs/plan/m377-pregas-failures.md:35
 docs/plan/m377-pregas-failures.md:36
 docs/plan/m377-pregas-failures.md:36
 docs/plan/m377-pregas-failures.md:36
+docs/plan/m377-pregas-failures.md:36
+docs/plan/m377-pregas-failures.md:36
+docs/plan/m377-pregas-failures.md:36
+docs/plan/m377-pregas-failures.md:36
+docs/plan/m377-pregas-failures.md:36
+docs/plan/m377-pregas-failures.md:36
 docs/plan/m377-pregas-failures.md:40
 docs/plan/m377-pregas-failures.md:40
 docs/plan/money-plan-2026-12-23.md:288
@@ -343966,6 +343991,10 @@ handoff/log/20261228T054845610Z-freebuff-freebuff-cloud-99daa6.md:5
 handoff/log/20261228T054845610Z-freebuff-freebuff-cloud-99daa6.md:6
 handoff/log/20261228T055653158Z-freebuff-freebuff-cloud-4bcf71.md:1
 handoff/log/20261228T055653158Z-freebuff-freebuff-cloud-4bcf71.md:1
+handoff/log/20261228T180534741Z-freebuff-freebuff-cloud-deda51.md:1
+handoff/log/20261228T180534741Z-freebuff-freebuff-cloud-deda51.md:1
+handoff/log/20261228T180534741Z-freebuff-freebuff-cloud-deda51.md:3
+handoff/log/20261228T180534741Z-freebuff-freebuff-cloud-deda51.md:3
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:8
 incomplete-contract-pieces/audited-parallel-design/README.md:11
 package.json:81
@@ -386761,6 +386790,7 @@ OPEN-WORK.json:5818
 OPEN-WORK.json:5822
 OPEN-WORK.json:5826
 OPEN-WORK.json:5826
+OPEN-WORK.json:5830
 READINESS.md:80
 RELEASING.md:35
 RELEASING.md:45
@@ -387528,6 +387558,7 @@ handoff/log/20261225T000207367Z-freebuff-freebuff-cloud-d1a023.md:3
 handoff/log/20261225T111457030Z-freebuff-freebuff-cloud-10f09e.md:3
 handoff/log/20261228T055653158Z-freebuff-freebuff-cloud-4bcf71.md:3
 handoff/log/20261228T055653158Z-freebuff-freebuff-cloud-4bcf71.md:6
+handoff/log/20261228T180534741Z-freebuff-freebuff-cloud-deda51.md:5
 jobs/queue-progress.json:21
 jobs/queue-triage.json:49
 scripts/activate.ts:213
@@ -400931,6 +400962,7 @@ handoff/log/20261227T123558153Z-freebuff-freebuff-cloud-e7c326.md:4
 handoff/log/20261227T204413018Z-freebuff-freebuff-cloud-07da93.md:4
 handoff/log/20261228T054845610Z-freebuff-freebuff-cloud-99daa6.md:4
 handoff/log/20261228T055653158Z-freebuff-freebuff-cloud-4bcf71.md:4
+handoff/log/20261228T180534741Z-freebuff-freebuff-cloud-deda51.md:4
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:113
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:585
 jobs/queue-progress.json:12
@@ -433172,6 +433204,7 @@ OPEN-WORK.json:5548
 OPEN-WORK.json:5570
 OPEN-WORK.json:5711
 OPEN-WORK.json:5822
+OPEN-WORK.json:5830
 READINESS.md:7
 READINESS.md:77
 READINESS.md:101
@@ -435339,6 +435372,7 @@ docs/plan/m377-pregas-failures.md:34
 docs/plan/m377-pregas-failures.md:34
 docs/plan/m377-pregas-failures.md:34
 docs/plan/m377-pregas-failures.md:36
+docs/plan/m377-pregas-failures.md:36
 docs/plan/m377-pregas-failures.md:37
 docs/plan/m377-pregas-failures.md:37
 docs/plan/m377-pregas-failures.md:40
@@ -435642,6 +435676,7 @@ handoff/log/20261227T223558Z-freebuff-freebuff-cloud-7f3c9a.md:3
 handoff/log/20261228T020831141Z-freebuff-freebuff-cloud-d70ec4.md:3
 handoff/log/20261228T053157496Z-freebuff-freebuff-cloud-ead8b6.md:4
 handoff/log/20261228T054845610Z-freebuff-freebuff-cloud-99daa6.md:3
+handoff/log/20261228T180534741Z-freebuff-freebuff-cloud-deda51.md:3
 incomplete-contract-pieces/README.md:20
 jobs/rate-budget/last.json:12
 jobs/rate-budget/last.json:43
@@ -445227,6 +445262,7 @@ docs/plan/m377-end-to-end-blueprint.md:39
 docs/plan/m377-end-to-end-blueprint.md:79
 docs/plan/m377-end-to-end-blueprint.md:122
 docs/plan/m377-pregas-failures.md:28
+docs/plan/m377-pregas-failures.md:36
 docs/plan/m377-pregas-failures.md:47
 docs/plan/m377-pregas-failures.md:47
 docs/plan/m377-provider-map.md:29
@@ -446534,6 +446570,7 @@ docs/audit/refusal-guards-2026-12-21.md:124
 docs/audit/refusal-guards-2026-12-21.md:154
 docs/canon/00-index.md:169
 docs/plan/m377-end-to-end-blueprint.md:40
+docs/plan/m377-pregas-failures.md:36
 docs/plan/m377-provider-map.md:51
 docs/policies/REGISTER.md:20
 docs/policies/REGISTER.md:21
@@ -468765,6 +468802,8 @@ handoff/log/20261228T054845610Z-freebuff-freebuff-cloud-99daa6.md:4
 handoff/log/20261228T054845610Z-freebuff-freebuff-cloud-99daa6.md:6
 handoff/log/20261228T055653158Z-freebuff-freebuff-cloud-4bcf71.md:4
 handoff/log/20261228T055653158Z-freebuff-freebuff-cloud-4bcf71.md:4
+handoff/log/20261228T180534741Z-freebuff-freebuff-cloud-deda51.md:4
+handoff/log/20261228T180534741Z-freebuff-freebuff-cloud-deda51.md:4
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol:91
 jobs/dive-board/latest.md:3
 jobs/queue-triage.json:57
@@ -478304,6 +478343,7 @@ handoff/log/20261219T200628725Z-freebuff-freebuff-cloud-a586c3.md:7
 handoff/log/20261219T222334716Z-freebuff-freebuff-cloud-85d1a8.md:3
 handoff/log/20261228T054845610Z-freebuff-freebuff-cloud-99daa6.md:4
 handoff/log/20261228T055653158Z-freebuff-freebuff-cloud-4bcf71.md:4
+handoff/log/20261228T180534741Z-freebuff-freebuff-cloud-deda51.md:4
 scripts/arb-spray.ts:13
 scripts/arb-spray.ts:547
 scripts/arb-spray.ts:548
@@ -483054,6 +483094,7 @@ OPEN-WORK.json:5814
 OPEN-WORK.json:5822
 OPEN-WORK.json:5822
 OPEN-WORK.json:5822
+OPEN-WORK.json:5830
 READINESS.md:103
 READINESS.md:147
 README.md:417
@@ -490298,6 +490339,9 @@ docs/plan/m377-end-to-end-blueprint.md:52
 docs/plan/m377-end-to-end-blueprint.md:54
 docs/plan/m377-end-to-end-blueprint.md:66
 docs/plan/m377-link-research.md:17
+docs/plan/m377-pregas-failures.md:36
+docs/plan/m377-pregas-failures.md:36
+docs/plan/m377-pregas-failures.md:36
 docs/plan/m377-pregas-failures.md:46
 docs/plan/m377-provider-map.md:4
 docs/plan/m377-provider-map.md:39
@@ -490764,6 +490808,7 @@ handoff/log/20261228T054845610Z-freebuff-freebuff-cloud-99daa6.md:3
 handoff/log/20261228T054845610Z-freebuff-freebuff-cloud-99daa6.md:3
 handoff/log/20261228T054845610Z-freebuff-freebuff-cloud-99daa6.md:3
 handoff/log/20261228T054845610Z-freebuff-freebuff-cloud-99daa6.md:6
+handoff/log/20261228T180534741Z-freebuff-freebuff-cloud-deda51.md:3
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:89
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol:184
 jobs/dive-board/latest.json:4
@@ -571646,6 +571691,7 @@ handoff/log/20261227T141304208Z-freebuff-freebuff-cloud-07e835.md:6
 handoff/log/20261227T224049526Z-freebuff-freebuff-cloud-0572c8.md:3
 handoff/log/20261228T055653158Z-freebuff-freebuff-cloud-4bcf71.md:3
 handoff/log/20261228T055653158Z-freebuff-freebuff-cloud-4bcf71.md:6
+handoff/log/20261228T180534741Z-freebuff-freebuff-cloud-deda51.md:6
 package.json:29
 package.json:242
 scripts/vocabulary-canon-check.ts:4

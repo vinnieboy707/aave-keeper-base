@@ -5801,7 +5801,7 @@
       "title": "per-lender runtime lender capacity",
       "state": "open",
       "opened": "2026-12-28T05:31:52Z",
-      "next": "No open code step for this item; the remaining send-time race (capacity can change between quote and send, covered by preSendGuard simulation) stays in docs/plan/m377-pregas-failures.md row 10.",
+      "next": "No open code step for this item; the remaining send-time race (capacity can change between quote and send, covered by preSendGuard simulation) is still recorded in docs/plan/m377-pregas-failures.md row 10.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -5824,14 +5824,18 @@
         {
           "at": "2026-12-28T05:56:53Z",
           "note": "freebuff: Resynced docs/canon/vocabulary-2026-12-23.md after the handoff entry and OPEN-WORK note changed scanned occurrence lines, so check:vocabulary passes on the committed tree."
+        },
+        {
+          "at": "2026-12-28T18:05:34Z",
+          "note": "freebuff: Updated docs/plan/m377-pregas-failures.md row 10 to describe per-lender runtime capacity reads (Aave-style aToken via getReserveData then balanceOf, other lenders via balanceOf(source.address), 30 s cache, fail-closed 0 with warning) instead of the old shared Balancer Vault read, and named the underfunded-lender rejection test."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/29209f5aad7a95c4f6245b81",
-        "at": "2026-12-28T05:56:53Z",
-        "expires": "2026-12-28T09:56:53Z"
+        "at": "2026-12-28T18:05:34Z",
+        "expires": "2026-12-28T22:05:34Z"
       }
     }
   ]
