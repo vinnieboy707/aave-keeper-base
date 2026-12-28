@@ -1585,6 +1585,20 @@
       ]
     },
     {
+      "id": "system-one-feed",
+      "description": "System 1 read-only live pass: Aave oracle price pings, Chainlink ETH/USD, venue QuoterV2 reads and gas price on Ethereum, Base and Arbitrum",
+      "hosts": [
+        "eth-drpc",
+        "base-drpc",
+        "arbitrum-drpc"
+      ],
+      "callsPerMinute": {
+        "eth-drpc": 16,
+        "base-drpc": 16,
+        "arbitrum-drpc": 16
+      }
+    },
+    {
       "id": "price-eth-usd",
       "description": "ETH/USD price reads with CoinMarketCap, CoinDesk and the on-chain Aave oracle fallback",
       "hosts": [

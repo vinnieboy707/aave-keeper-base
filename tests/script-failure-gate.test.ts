@@ -217,6 +217,7 @@ const SKIPPED: Readonly<Record<string, string>> = {
   'watch-near-alerts.ts': 'needs network RPC reads and sends alerts',
   'watch-near.mjs': 'needs network RPC reads and writes output',
   'watch.ts': 'live websocket watch (long-running)',
+  'system-one.ts': 'read-only System 1 live pass needing network RPC and venue reads; pipeline logic is covered by tests/system-one.test.ts',
   'winning-contracts-scan.mjs': 'needs network RPC reads',
 };
 

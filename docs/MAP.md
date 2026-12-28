@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 310 |
-| Exported functions | 1213 |
-| Calls mapped | 6022 |
-| Tested by a call | 1213 |
+| Modules | 312 |
+| Exported functions | 1221 |
+| Calls mapped | 6103 |
+| Tested by a call | 1221 |
 | Untested | 0 |
 
 ## What the map records
@@ -2551,6 +2551,19 @@
   status: string;
   blockNumber: bigint;
 }` | void (partial) | none | none | yes |
+
+## `src/system-one.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `readPriceWebhook` | 144 | `raw: unknown` | PriceWebhookResult · keys: `code`, `detail`, `event`, `ok` | none | `BigInt`, `String`, `actionFieldsOf`, `includes`, `isArray`, `isFinite`, `isInteger`, `join`, `parse`, `push`, `stringify`, `test`, `toLowerCase`, `toString` | yes |
+| `buildPriceFeedStatus` | 216 | `input: PriceFeedStatusInput` | PriceFeedStatus · keys: `configuredCount`, `failedCount`, `liveCount`, `needsKeyCount`, `notWiredCount`, `readAt`, `rows` | none | `alertChannelCount`, `alertConfigFromEnv`, `count`, `entries`, `filter`, `localeCompare`, `priceConfigFromEnv`, `push`, `sort`, `split`, `supabaseConfig`, `webhookConfigFromEnv` | yes |
+| `scanAllRoutes` | 477 | `input: ScoutInput` | Promise<ScoutResult> · keys: `candidates`, `combinations`, `positive`, `rejected`, `trigger` | none | `String`, `entries`, `filter`, `finiteNumber`, `includes`, `isFinite`, `join`, `localeCompare`, `map`, `netAfterFees`, `parse`, `push`, `quote`, `routeLabel`, `sort`, `split`, `stringify`, `test`, `toFixed`, `trim` | yes |
+| `checkLenderRequirements` | 693 | `input: LenderRequirementInput` | LenderRequirementResult · keys: `checks`, `code`, `detail`, `ok` | none | `BigInt`, `String`, `add`, `find`, `finiteNumber`, `push`, `sameAddress`, `stringify`, `test`, `toLowerCase`, `trim` | yes |
+| `buildSystemOneAlert` | 823 | `input: BuildSystemOneAlertInput` | SystemOneAlert · keys: `atUtc`, `key`, `kind`, `level`, `message`, `meta` | none | `filter`, `join`, `slice`, `toLowerCase` | yes |
+| `deliverSystemOneAlerts` | 856 | `alerts: readonly SystemOneAlert[]`, `env: NodeJS.ProcessEnv` (optional), `sendImpl: AlertSender` (optional) | Promise<SystemOneAlertDelivery[]> (partial) | none | `String`, `alertChannelCount`, `alertConfigFromEnv`, `map`, `push`, `sendImpl`, `split` | yes |
+| `runSystemOnePass` | 937 | `input: SystemOnePassInput` | Promise<SystemOnePassResult> (partial) · keys: `alerts`, `candidates`, `chosen`, `code`, `positive`, `refusalCode`, `rejected`, `scanned`, `txHash` | none | `String`, `alert`, `buildSystemOneAlert`, `push`, `recordAlert`, `refused`, `requirement`, `runReplayLoop`, `scanAllRoutes`, `submit`, `toFixed`, `verifySubmissionReceipt` | yes |
+| `isSystemOneChain` | 1102 | `chain: string` | chain is SystemOneChain (partial) | none | `includes` | yes |
 
 ## `src/telemetry.ts`
 

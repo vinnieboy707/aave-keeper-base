@@ -5735,7 +5735,7 @@
       "title": "m377: end-to-end money blueprint, provider and edge-function expansion, consolidation",
       "state": "open",
       "opened": "2026-12-27T07:19:27Z",
-      "next": "Wire remaining m377 Stage 0 gaps: fire guardrails on live keeper path, contract paused/owner send-time reads, direct-mode policy guard in authorizedLiquidation, continuous-runner live sender. Also hash byte length in readiness/startup.",
+      "next": "Wire the live sender, receipt proof and replay into the runner behind the send gate (needs Chenzo's key and the send gate open); add the inbound price webhook route; alert delivery needs ALERT_WEBHOOK_URL, TELEGRAM_* or ALERT_NTFY_URL with ALERT_NTFY_TOPIC; price APIs need COINMARKETCAP_API_KEY or CRYPTOCOMPARE_API_KEY; Supabase relay needs SUPABASE_URL and SUPABASE_SECRET_KEY.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -5766,14 +5766,18 @@
         {
           "at": "2026-12-28T19:23:28Z",
           "note": "freebuff: Made runtime flash lenders chain-correct (MarketReader uses cfg.chainId and lenderChainFor; sourcesWith uses same chain) and added a pre-sign bytecode hash guard (flashLiquidatorCodeHash from recorded deployments; preSendPreflight refuses contract-code on mismatch on flash, raw and bundle paths)."
+        },
+        {
+          "at": "2026-12-28T20:46:30Z",
+          "note": "freebuff: Built the System 1 pipeline in src/system-one.ts: inbound price webhook validation, price source table with LIVE/NEEDS_KEY, all-pair/all-venue/all-lender two-direction fresh-quote scout that passes only positive net after gas/swap/flash fees, all eight per-lender executor requirement checks with loud reason codes, route/send/refusal/replay alerts with delivery status, and one pass with executable sender/receipt-proof/replay hooks. Added the read-only live runner scripts/system-one.ts (npm run system:one) using live Aave oracle prices on Ethereum, Base and Arbitrum, Chainlink ETH/USD, and live QuoterV2 venue quotes; it scanned 112 combinations with 0 positive routes and sent no alert because no channel is configured. Fixed the Ethereum USDC checksum in src/price-ping.ts and added the system-one-feed rate-budget job. 13 new tests went red then green and npm run verify passed."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/29209f5aad7a95c4f6245b81",
-        "at": "2026-12-28T19:23:28Z",
-        "expires": "2026-12-28T23:23:28Z"
+        "at": "2026-12-28T20:46:30Z",
+        "expires": "2026-12-29T00:46:30Z"
       }
     },
     {

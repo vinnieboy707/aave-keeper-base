@@ -208,3 +208,14 @@ chunks + 209 liquidation chunks in 8 minutes 36 seconds (2026-12-25 00:53:25 to
 need Chenzo's money. Requests are paced per host (400 ms live probe, 300 ms
 mainnet health, 500 ms base, 2,000 ms arbitrum) and every failed read is
 recorded as `FAILED`.
+
+
+## System 1 pipeline (price feeds -> scout -> executor -> replay -> alerts)
+
+- Library: `src/system-one.ts`; runner: `scripts/system-one.ts` (`npm run system:one`); tests: `tests/system-one.test.ts` (13 tests).
+- **Price feeds.** `buildPriceFeedStatus` records each source as LIVE, CONFIGURED, NEEDS_KEY, FAILED or NOT_WIRED: Aave V3 oracle all-price ping on Ethereum, Base and Arbitrum; Chainlink AggregatorV3 `latestRoundData` ETH/USD on Ethereum; venue QuoterV2 reads on the three executable WETH/USDC pairs; CoinMarketCap and CoinDesk price APIs (keys); Supabase relay (credentials); alert channels and keeper webhook; inbound price webhook validator (`readPriceWebhook`, no relay route wired).
+- **Scout.** `scanAllRoutes` walks every pair x venue x enabled lender on the chain, both directions, from the live loan-source list, and keeps only a fresh quote at the trigger block and time with a strictly positive net after gas, L1 fee, swap fees and the chosen lender's fee. Every failed combination keeps a named rejection (`stale_quote`, `quote_failed`, `costs_missing`, `net_not_positive`, `lender_fee_unknown`, `lender_not_on_chain`).
+- **Executor gate.** `checkLenderRequirements` checks live balance/capacity, fee, chain-correct pool, path allowlist, initiator, same-tx repayment, contract bytecode hash and owner payout. `runSystemOnePass` refuses loudly with the first failing reason code and never calls the sender.
+- **Replay and alerts.** `runSystemOnePass` verifies the receipt repaid the lender and paid owner `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`, alerts the send, then runs `runReplayLoop` with a fresh quote per pass until the gap closes, a cap is hit or two reverts happen. `deliverSystemOneAlerts` sends route/send/refusal/replay-stop alerts or reports `NOT_SENT_NO_DELIVERY_CHANNEL`.
+- **Live read-only pass 2026-12-28 12:16 PST.** LIVE: Aave oracle Ethereum block 26731147, Base 76493219, Arbitrum 537540233; Chainlink ETH/USD 1549.52781488 (age 841s); venue quotes Ethereum block 26731148, Base 76493259, Arbitrum 537540283. Scanned 112 combinations, 0 positive net, 0 errors. NEEDS_KEY: CoinMarketCap, CryptoCompare, Supabase, alert channels, keeper webhook. NOT_WIRED: inbound price webhook relay route. Alert delivery: NOT_SENT_NO_DELIVERY_CHANNEL.
+- **Remaining before a live send.** Code work not done in this read-only pass: wire a live sender into `runSystemOnePass.submit`, wire tx-receipt log proof, and wire replay into the runner. Chenzo inputs needed: open send gate with keeper key, alert channel key, price API keys (`COINMARKETCAP_API_KEY`, `CRYPTOCOMPARE_API_KEY`), Supabase relay credentials, and a positive live route.

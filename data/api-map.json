@@ -4575,7 +4575,8 @@
             "scripts/debt-loop.ts",
             "scripts/money-capabilities.ts",
             "scripts/preflight.ts",
-            "src/keeper.ts"
+            "src/keeper.ts",
+            "src/system-one.ts"
           ]
         },
         {
@@ -4622,7 +4623,8 @@
             "scripts/repair.ts",
             "src/index.ts",
             "src/keeper.ts",
-            "src/past-auto-heal.ts"
+            "src/past-auto-heal.ts",
+            "src/system-one.ts"
           ]
         },
         {
@@ -4850,7 +4852,8 @@
             "src/index.ts",
             "src/keeper.ts",
             "src/money-journey.ts",
-            "src/past-auto-heal.ts"
+            "src/past-auto-heal.ts",
+            "src/system-one.ts"
           ]
         },
         {
@@ -8564,7 +8567,8 @@
             "scripts/arb-spray.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/eyes-scan.ts",
-            "scripts/gap-watch.ts"
+            "scripts/gap-watch.ts",
+            "scripts/system-one.ts"
           ]
         },
         {
@@ -8888,6 +8892,7 @@
             "scripts/arbitrage-scan.ts",
             "scripts/eyes-scan.ts",
             "scripts/gap-watch.ts",
+            "scripts/system-one.ts",
             "src/arb-spray-ping.ts"
           ]
         },
@@ -12799,6 +12804,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/system-one.ts",
             "src/signer.ts"
           ]
         },
@@ -17135,7 +17141,8 @@
             "double tap: cost ${name} must be a finite non-negative number, got ${String(value)}"
           ],
           "callers": [
-            "src/continuous-runner.ts"
+            "src/continuous-runner.ts",
+            "src/system-one.ts"
           ]
         },
         {
@@ -17224,7 +17231,8 @@
           ],
           "callers": [
             "src/continuous-runner.ts",
-            "src/fire-guardrails.ts"
+            "src/fire-guardrails.ts",
+            "src/system-one.ts"
           ]
         },
         {
@@ -21301,6 +21309,7 @@
             "scripts/opportunity-radar.ts",
             "scripts/price-shock.ts",
             "scripts/reliquidation-focus.ts",
+            "scripts/system-one.ts",
             "src/aave-health-sweep.ts",
             "src/close-approach.ts",
             "src/crossing-eta.ts",
@@ -23553,6 +23562,7 @@
             "scripts/strict-standard-check.ts",
             "scripts/supabase-sync.ts",
             "scripts/sweep.ts",
+            "scripts/system-one.ts",
             "scripts/telemetry.ts",
             "scripts/timeline.ts",
             "scripts/universal-deploy.ts",
@@ -23647,6 +23657,7 @@
             "src/strategy-lab.ts",
             "src/supabase.ts",
             "src/swap-pause.ts",
+            "src/system-one.ts",
             "src/telemetry.ts",
             "src/timeline.ts",
             "src/tip-shelf.ts",
@@ -25594,6 +25605,7 @@
             "scripts/arbitrage-scan.ts",
             "scripts/eyes-scan.ts",
             "scripts/gap-watch.ts",
+            "scripts/system-one.ts",
             "src/execute.ts",
             "src/market.ts"
           ]
@@ -25665,6 +25677,7 @@
             "scripts/arbitrage-scan.ts",
             "scripts/eyes-scan.ts",
             "scripts/gap-watch.ts",
+            "scripts/system-one.ts",
             "src/execute.ts",
             "src/keeper.ts",
             "src/market.ts"
@@ -26691,6 +26704,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/system-one.ts",
             "src/market.ts"
           ]
         },
@@ -27239,6 +27253,7 @@
             "scripts/headstart.ts",
             "scripts/path-scan.ts",
             "scripts/replay.ts",
+            "scripts/system-one.ts",
             "src/api-routes.ts",
             "src/arb-size.ts",
             "src/arb-spray-measure.ts",
@@ -27259,7 +27274,8 @@
             "src/price-usd.ts",
             "src/revert-taxonomy.ts",
             "src/send-proof.ts",
-            "src/sizing.ts"
+            "src/sizing.ts",
+            "src/system-one.ts"
           ]
         }
       ]
@@ -36795,7 +36811,7 @@
     },
     {
       "path": "src/price-ping.ts",
-      "sha256": "a303962dfc653bda861b32bda0b5695dc067ba9ddedf1723d36ce5dd4a6dbfc2",
+      "sha256": "835cb10898adfbb5543ddb73323c0bfd50bff01f9944722698854dcc08d3896a",
       "lines": 380,
       "imports": [
         {
@@ -36988,7 +37004,8 @@
           ],
           "callers": [
             "scripts/executor-double-tap.ts",
-            "scripts/price-ping.ts"
+            "scripts/price-ping.ts",
+            "scripts/system-one.ts"
           ]
         },
         {
@@ -37284,7 +37301,8 @@
             "scripts/arb-heartbeat.ts",
             "scripts/arbitrage-scan.ts",
             "scripts/eyes-scan.ts",
-            "src/market.ts"
+            "src/market.ts",
+            "src/system-one.ts"
           ]
         },
         {
@@ -38341,6 +38359,7 @@
           "callers": [
             "scripts/opportunity-radar.ts",
             "scripts/rate-budget.ts",
+            "scripts/system-one.ts",
             "scripts/venue-matrix.ts"
           ]
         },
@@ -38452,7 +38471,8 @@
           "refusals": [],
           "callers": [
             "scripts/opportunity-radar.ts",
-            "scripts/rate-budget.ts"
+            "scripts/rate-budget.ts",
+            "scripts/system-one.ts"
           ]
         },
         {
@@ -40976,7 +40996,9 @@
             "chain": []
           },
           "refusals": [],
-          "callers": []
+          "callers": [
+            "src/system-one.ts"
+          ]
         }
       ]
     },
@@ -47717,7 +47739,8 @@
             "src/fee-ledger.ts",
             "src/index.ts",
             "src/integrations.ts",
-            "src/site-telemetry.ts"
+            "src/site-telemetry.ts",
+            "src/system-one.ts"
           ]
         },
         {
@@ -48306,6 +48329,487 @@
           ],
           "callers": [
             "scripts/sweep.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/system-one.ts",
+      "sha256": "096c49c7a93bf0fe53f8374e9828711fe29a236321bca381eea1d181bc7b8695",
+      "lines": 1108,
+      "imports": [
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "alertChannelCount",
+          "imported": "alertChannelCount",
+          "from": "./alerts.js"
+        },
+        {
+          "local": "alertConfigFromEnv",
+          "imported": "alertConfigFromEnv",
+          "from": "./alerts.js"
+        },
+        {
+          "local": "sendAlert",
+          "imported": "sendAlert",
+          "from": "./alerts.js"
+        },
+        {
+          "local": "AlertConfig",
+          "imported": "AlertConfig",
+          "from": "./alerts.js"
+        },
+        {
+          "local": "AlertEvent",
+          "imported": "AlertEvent",
+          "from": "./alerts.js"
+        },
+        {
+          "local": "AlertLevel",
+          "imported": "AlertLevel",
+          "from": "./alerts.js"
+        },
+        {
+          "local": "netAfterFees",
+          "imported": "netAfterFees",
+          "from": "./executor-double-tap.js"
+        },
+        {
+          "local": "verifySubmissionReceipt",
+          "imported": "verifySubmissionReceipt",
+          "from": "./executor-double-tap.js"
+        },
+        {
+          "local": "DoubleTapCosts",
+          "imported": "DoubleTapCosts",
+          "from": "./executor-double-tap.js"
+        },
+        {
+          "local": "DoubleTapReceipt",
+          "imported": "DoubleTapReceipt",
+          "from": "./executor-double-tap.js"
+        },
+        {
+          "local": "priceConfigFromEnv",
+          "imported": "priceConfigFromEnv",
+          "from": "./price-usd.js"
+        },
+        {
+          "local": "runReplayLoop",
+          "imported": "runReplayLoop",
+          "from": "./replay-loop.js"
+        },
+        {
+          "local": "FreshReplayQuote",
+          "imported": "FreshReplayQuote",
+          "from": "./replay-loop.js"
+        },
+        {
+          "local": "ReplayAttemptResult",
+          "imported": "ReplayAttemptResult",
+          "from": "./replay-loop.js"
+        },
+        {
+          "local": "ReplayLoopQuote",
+          "imported": "ReplayLoopQuote",
+          "from": "./replay-loop.js"
+        },
+        {
+          "local": "ReplayStopRecord",
+          "imported": "ReplayStopRecord",
+          "from": "./replay-loop.js"
+        },
+        {
+          "local": "HotRoute",
+          "imported": "HotRoute",
+          "from": "./replay.js"
+        },
+        {
+          "local": "Policy",
+          "imported": "Policy",
+          "from": "./policy.js"
+        },
+        {
+          "local": "PolicyState",
+          "imported": "PolicyState",
+          "from": "./policy.js"
+        },
+        {
+          "local": "supabaseConfig",
+          "imported": "supabaseConfig",
+          "from": "./supabase.js"
+        },
+        {
+          "local": "webhookConfigFromEnv",
+          "imported": "webhookConfigFromEnv",
+          "from": "./webhook.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/system-one.ts",
+          "name": "readPriceWebhook",
+          "line": 144,
+          "params": [
+            {
+              "name": "raw",
+              "type": "unknown",
+              "optional": false
+            }
+          ],
+          "returns": "PriceWebhookResult",
+          "returnKeys": [
+            "code",
+            "detail",
+            "event",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "BigInt",
+            "String",
+            "actionFieldsOf",
+            "includes",
+            "isArray",
+            "isFinite",
+            "isInteger",
+            "join",
+            "parse",
+            "push",
+            "stringify",
+            "test",
+            "toLowerCase",
+            "toString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "action_refused",
+            "bad_block",
+            "bad_chain",
+            "bad_prices",
+            "bad_source",
+            "bad_time",
+            "not_object",
+            "zero_price"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/system-one.ts",
+          "name": "buildPriceFeedStatus",
+          "line": 216,
+          "params": [
+            {
+              "name": "input",
+              "type": "PriceFeedStatusInput",
+              "optional": false
+            }
+          ],
+          "returns": "PriceFeedStatus",
+          "returnKeys": [
+            "configuredCount",
+            "failedCount",
+            "liveCount",
+            "needsKeyCount",
+            "notWiredCount",
+            "readAt",
+            "rows"
+          ],
+          "complete": true,
+          "calls": [
+            "alertChannelCount",
+            "alertConfigFromEnv",
+            "count",
+            "entries",
+            "filter",
+            "localeCompare",
+            "priceConfigFromEnv",
+            "push",
+            "sort",
+            "split",
+            "supabaseConfig",
+            "webhookConfigFromEnv"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/system-one.ts"
+          ]
+        },
+        {
+          "module": "src/system-one.ts",
+          "name": "scanAllRoutes",
+          "line": 477,
+          "params": [
+            {
+              "name": "input",
+              "type": "ScoutInput",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<ScoutResult>",
+          "returnKeys": [
+            "candidates",
+            "combinations",
+            "positive",
+            "rejected",
+            "trigger"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "entries",
+            "filter",
+            "finiteNumber",
+            "includes",
+            "isFinite",
+            "join",
+            "localeCompare",
+            "map",
+            "netAfterFees",
+            "parse",
+            "push",
+            "quote",
+            "routeLabel",
+            "sort",
+            "split",
+            "stringify",
+            "test",
+            "toFixed",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "costs_missing",
+            "lender_fee_unknown",
+            "lender_not_on_chain",
+            "net_not_positive",
+            "no_venues",
+            "quote_failed",
+            "stale_quote",
+            "system one scout: trigger block ${JSON.stringify(input.trigger.block)} is not a block number",
+            "system one scout: trigger readAtUtc ${JSON.stringify(input.trigger.readAtUtc)} is not a UTC ISO time"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/system-one.ts",
+          "name": "checkLenderRequirements",
+          "line": 693,
+          "params": [
+            {
+              "name": "input",
+              "type": "LenderRequirementInput",
+              "optional": false
+            }
+          ],
+          "returns": "LenderRequirementResult",
+          "returnKeys": [
+            "checks",
+            "code",
+            "detail",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "BigInt",
+            "String",
+            "add",
+            "find",
+            "finiteNumber",
+            "push",
+            "sameAddress",
+            "stringify",
+            "test",
+            "toLowerCase",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "ok"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/system-one.ts",
+          "name": "buildSystemOneAlert",
+          "line": 823,
+          "params": [
+            {
+              "name": "input",
+              "type": "BuildSystemOneAlertInput",
+              "optional": false
+            }
+          ],
+          "returns": "SystemOneAlert",
+          "returnKeys": [
+            "atUtc",
+            "key",
+            "kind",
+            "level",
+            "message",
+            "meta"
+          ],
+          "complete": true,
+          "calls": [
+            "filter",
+            "join",
+            "slice",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/system-one.ts"
+          ]
+        },
+        {
+          "module": "src/system-one.ts",
+          "name": "deliverSystemOneAlerts",
+          "line": 856,
+          "params": [
+            {
+              "name": "alerts",
+              "type": "readonly SystemOneAlert[]",
+              "optional": false
+            },
+            {
+              "name": "env",
+              "type": "NodeJS.ProcessEnv",
+              "optional": true,
+              "default": "process.env"
+            },
+            {
+              "name": "sendImpl",
+              "type": "AlertSender",
+              "optional": true,
+              "default": "sendAlert"
+            }
+          ],
+          "returns": "Promise<SystemOneAlertDelivery[]>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "alertChannelCount",
+            "alertConfigFromEnv",
+            "map",
+            "push",
+            "sendImpl",
+            "split"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/system-one.ts"
+          ]
+        },
+        {
+          "module": "src/system-one.ts",
+          "name": "runSystemOnePass",
+          "line": 937,
+          "params": [
+            {
+              "name": "input",
+              "type": "SystemOnePassInput",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<SystemOnePassResult>",
+          "returnKeys": [
+            "alerts",
+            "candidates",
+            "chosen",
+            "code",
+            "positive",
+            "refusalCode",
+            "rejected",
+            "scanned",
+            "txHash"
+          ],
+          "complete": false,
+          "calls": [
+            "String",
+            "alert",
+            "buildSystemOneAlert",
+            "push",
+            "recordAlert",
+            "refused",
+            "requirement",
+            "runReplayLoop",
+            "scanAllRoutes",
+            "submit",
+            "toFixed",
+            "verifySubmissionReceipt"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "completed",
+            "no_positive_route",
+            "refused",
+            "submitted"
+          ],
+          "callers": [
+            "scripts/system-one.ts"
+          ]
+        },
+        {
+          "module": "src/system-one.ts",
+          "name": "isSystemOneChain",
+          "line": 1102,
+          "params": [
+            {
+              "name": "chain",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "chain is SystemOneChain",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "includes"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/system-one.ts"
           ]
         }
       ]
@@ -50496,6 +51000,7 @@
             "scripts/pool-scan.ts",
             "scripts/replay.ts",
             "scripts/solana-scan.ts",
+            "scripts/system-one.ts",
             "scripts/time-chain-paths.ts",
             "scripts/universe.ts",
             "scripts/venue-lender-matrix.ts",
@@ -51830,7 +52335,8 @@
             "scripts/continuous-runner.ts",
             "scripts/preflight.ts",
             "src/close-approach.ts",
-            "src/keeper.ts"
+            "src/keeper.ts",
+            "src/system-one.ts"
           ]
         },
         {
@@ -64284,6 +64790,214 @@
           "local": "TokenBalance",
           "imported": "TokenBalance",
           "from": "../src/sweep.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/system-one.ts",
+      "sha256": "c3e90276e6fa63574821d48751b76a89d5bf54cca50566b7d2232fc7f9512209",
+      "lines": 430,
+      "imports": [
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "custom",
+          "imported": "custom",
+          "from": "viem"
+        },
+        {
+          "local": "decodeFunctionResult",
+          "imported": "decodeFunctionResult",
+          "from": "viem"
+        },
+        {
+          "local": "encodeFunctionData",
+          "imported": "encodeFunctionData",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        },
+        {
+          "local": "arbitrum",
+          "imported": "arbitrum",
+          "from": "viem/chains"
+        },
+        {
+          "local": "base",
+          "imported": "base",
+          "from": "viem/chains"
+        },
+        {
+          "local": "mainnet",
+          "imported": "mainnet",
+          "from": "viem/chains"
+        },
+        {
+          "local": "arbOpportunitySource",
+          "imported": "arbOpportunitySource",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "createEvmQuoteFn",
+          "imported": "createEvmQuoteFn",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "ARB_EXECUTABLE_PAIRS",
+          "imported": "ARB_EXECUTABLE_PAIRS",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "ArbDirectionResult",
+          "imported": "ArbDirectionResult",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "ArbPair",
+          "imported": "ArbPair",
+          "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "envFirst",
+          "imported": "envFirst",
+          "from": "../src/config.js"
+        },
+        {
+          "local": "KEEPER_KEY_NAMES",
+          "imported": "KEEPER_KEY_NAMES",
+          "from": "../src/config.js"
+        },
+        {
+          "local": "formatLosAngelesTime",
+          "imported": "formatLosAngelesTime",
+          "from": "../src/health-exact.js"
+        },
+        {
+          "local": "readL1FeeUsd",
+          "imported": "readL1FeeUsd",
+          "from": "../src/l1-fee.js"
+        },
+        {
+          "local": "representativePayload",
+          "imported": "representativePayload",
+          "from": "../src/l1-fee.js"
+        },
+        {
+          "local": "liveLoanSources",
+          "imported": "liveLoanSources",
+          "from": "../src/loan-source.js"
+        },
+        {
+          "local": "PRICE_PING_CHAINS",
+          "imported": "PRICE_PING_CHAINS",
+          "from": "../src/price-ping.js"
+        },
+        {
+          "local": "PRICE_PING_RPC_URLS",
+          "imported": "PRICE_PING_RPC_URLS",
+          "from": "../src/price-ping.js"
+        },
+        {
+          "local": "readChainPrices",
+          "imported": "readChainPrices",
+          "from": "../src/price-ping.js"
+        },
+        {
+          "local": "PricePingRead",
+          "imported": "PricePingRead",
+          "from": "../src/price-ping.js"
+        },
+        {
+          "local": "sharedRateBudget",
+          "imported": "sharedRateBudget",
+          "from": "../src/rate-budget.js"
+        },
+        {
+          "local": "writeRateBudgetRecord",
+          "imported": "writeRateBudgetRecord",
+          "from": "../src/rate-budget.js"
+        },
+        {
+          "local": "buildPriceFeedStatus",
+          "imported": "buildPriceFeedStatus",
+          "from": "../src/system-one.js"
+        },
+        {
+          "local": "buildSystemOneAlert",
+          "imported": "buildSystemOneAlert",
+          "from": "../src/system-one.js"
+        },
+        {
+          "local": "deliverSystemOneAlerts",
+          "imported": "deliverSystemOneAlerts",
+          "from": "../src/system-one.js"
+        },
+        {
+          "local": "isSystemOneChain",
+          "imported": "isSystemOneChain",
+          "from": "../src/system-one.js"
+        },
+        {
+          "local": "runSystemOnePass",
+          "imported": "runSystemOnePass",
+          "from": "../src/system-one.js"
+        },
+        {
+          "local": "SYSTEM_ONE_CHAINS",
+          "imported": "SYSTEM_ONE_CHAINS",
+          "from": "../src/system-one.js"
+        },
+        {
+          "local": "SYSTEM_ONE_OWNER",
+          "imported": "SYSTEM_ONE_OWNER",
+          "from": "../src/system-one.js"
+        },
+        {
+          "local": "LiveSourceRead",
+          "imported": "LiveSourceRead",
+          "from": "../src/system-one.js"
+        },
+        {
+          "local": "ScoutLender",
+          "imported": "ScoutLender",
+          "from": "../src/system-one.js"
+        },
+        {
+          "local": "ScoutPair",
+          "imported": "ScoutPair",
+          "from": "../src/system-one.js"
+        },
+        {
+          "local": "ScoutQuote",
+          "imported": "ScoutQuote",
+          "from": "../src/system-one.js"
+        },
+        {
+          "local": "ScoutRouteKey",
+          "imported": "ScoutRouteKey",
+          "from": "../src/system-one.js"
+        },
+        {
+          "local": "SystemOneAlert",
+          "imported": "SystemOneAlert",
+          "from": "../src/system-one.js"
         }
       ],
       "functions": []

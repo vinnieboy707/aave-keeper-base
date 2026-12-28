@@ -8,6 +8,17 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-28 - System 1 price feeds, all-combination scout, lender gate, replay and alerts (spec version 41)
+
+spec-version: 41
+spec-sha256: 351a5c981a061bfb01e1ecd32707ee16f9f3cc7c89dd1054f6b68f62bd246eef
+
+- **One pipeline module.** `src/system-one.ts` adds: `readPriceWebhook` (validates inbound price events, refuses action fields, zero prices, bad block/time); `buildPriceFeedStatus` (records every source as LIVE, CONFIGURED, NEEDS_KEY, FAILED or NOT_WIRED without printing a key value); `scanAllRoutes` (every pair x venue x enabled lender on the chain, both directions, fresh block/time quote only, strictly positive net after gas, swap and flash fees, named rejection per failed combination); `checkLenderRequirements` (live balance/capacity, fee, chain-correct pool, path allowlist, initiator, same-tx repayment, contract bytecode hash and owner payout, each with a loud reason code); `buildSystemOneAlert` and `deliverSystemOneAlerts` (route, send, refusal and replay-stop alerts with SENT, FAILED or NOT_SENT_NO_DELIVERY_CHANNEL); `runSystemOnePass` (scan, alert profitable routes, require every lender check, require the send gate, verify the receipt repaid and paid the owner, alert the send, then run the existing replay loop with a fresh quote on every pass until gap closes, cap or two reverts).
+- **Read-only live runner.** `scripts/system-one.ts` (`npm run system:one`) adds the `system-one-feed` rate-budget job (eth-drpc, base-drpc, arbitrum-drpc, 16 calls/min each, pinned per chain so the budget waits instead of falling back across chains). It reads live Aave oracle prices on Ethereum, Base and Arbitrum, Chainlink ETH/USD latestRoundData on Ethereum, and live QuoterV2 quotes on the three executable WETH/USDC pairs, then scans 112 combinations. Also fixed the Ethereum USDC asset address checksum in `src/price-ping.ts` that made the Ethereum all-price ping fail.
+- **Live result 2026-12-28 12:16 PST.** 3 Aave oracle reads LIVE (Ethereum block 26731147, Base 76493219, Arbitrum 537540233), Chainlink ETH/USD LIVE (1549.52781488, age 841s), 3 venue quote sets LIVE (Ethereum block 26731148, Base 76493259, Arbitrum 537540283), 112 combinations scanned, 0 positive net (112 `net_not_positive`, 56 `lender_not_on_chain`), 0 errors. Market API, Supabase and alert channels show NEEDS_KEY; inbound price webhook shows NOT_WIRED. Alert delivery was NOT_SENT_NO_DELIVERY_CHANNEL because no alert channel is configured. No key read, no signature, no deploy, no send.
+- **Proof.** Added 13 tests in `tests/system-one.test.ts`, red (module missing) then green (13 pass, 0 fail). Full checks were run with `npm run verify`; stats baseline updated to 3,255 tests in 291 files and `criticality.json` records the two new source files and the test.
+- **Remaining before a live send.** Live sender wiring into `runSystemOnePass.submit`, live tx-receipt proof wiring, replay wiring in the runner (code work, not done in this read-only pass), and Chenzo's key/money/decision items: keeper key with open send gate, price API keys (`COINMARKETCAP_API_KEY`, `CRYPTOCOMPARE_API_KEY`), Supabase webhook relay credentials, alert channel key, and a positive live route.
+
 ## 2026-12-28 - chain-correct lenders and bytecode identity guard (spec version 41)
 
 spec-version: 41
