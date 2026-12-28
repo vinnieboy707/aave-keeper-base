@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 306 |
-| Exported functions | 1199 |
-| Calls mapped | 5954 |
-| Tested by a call | 1199 |
+| Modules | 308 |
+| Exported functions | 1205 |
+| Calls mapped | 5981 |
+| Tested by a call | 1205 |
 | Untested | 0 |
 
 ## What the map records
@@ -2673,6 +2673,17 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `quoteV3` | 66 | `state: V3PoolState`, `amountIn: bigint`, `zeroForOne: boolean`, `sqrtPriceLimitX96: inferred` (optional) | V3Quote · keys: `amountOut`, `inRange`, `sqrtPriceAfterX96` | none | `BigInt`, `mulDiv`, `nextSqrtFromAmount0`, `nextSqrtFromAmount1` | yes |
 | `quotePath` | 99 | `hops: readonly { state: V3PoolState; zeroForOne: boolean; limit?: bigint }[]`, `amountIn: bigint` | { amountOut: bigint; ok: boolean; at: number } · keys: `amountOut`, `at`, `ok` | none | `quoteV3` | yes |
+
+## `src/venue-matrix.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `bridgeRouteFor` | 155 | `from: MatrixChain`, `to: MatrixChain` | BridgeRoute \| undefined (partial) | none | `find` | yes |
+| `round` | 286 | `value: number`, `decimals: inferred` (optional) | number (partial) | none | `round` | yes |
+| `computePairSize` | 308 | `input: PairCostInput` | PairSizeResult (partial) · keys: `bridgeMinutes`, `bridgeUsd`, `buyEffectivePriceUsd`, `clearsZero`, `executableGrossBps`, `executableGrossUsd`, `gasUsd`, `grossGapBps`, `grossGapUsd`, `impactBps`, `impactUsd`, `netBps`, `netUsd`, `poolFeeBps`, `poolFeeUsd`, `sellEffectivePriceUsd`, `sizeUsd`, `slippageBps`, `slippageUsd`, `status` | none | `Number`, `bridgeRouteFor`, `fail`, `get`, `isFinite`, `join`, `round`, `sizeQuoteFor` | yes |
+| `buildVenueMatrix` | 428 | `prices: readonly VenuePriceRow[]`, `chainCosts: readonly MatrixChainCost[]`, `options: BuildVenueMatrixOptions` | VenueMatrixBuild (partial) · keys: `assetCount`, `failedVenueCount`, `oracleGaps`, `oraclePairCount`, `pairCount`, `pairs`, `rankings`, `slippageBps`, `slippageSource`, `source`, `tradablePairCount`, `venueCount`, `window` | none | `String`, `computePairSize`, `filter`, `find`, `localeCompare`, `map`, `pairIdFor`, `push`, `round`, `slice`, `sort`, `toLowerCase` | yes |
+| `isRateLimitText` | 582 | `text: string` | boolean (partial) | none | `test` | yes |
+| `runWithRateLimitBackoff` | 600 | `op: () => Promise<T>`, `state: RateLimitBackoffState`, `sleep: (ms: number) => Promise<void>`, `backoffMs: number` (optional) | Promise<T> (partial) | none | `String`, `isRateLimitText`, `op`, `sleep` | yes |
 
 ## `src/venues-base.ts`
 

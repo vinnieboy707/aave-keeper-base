@@ -20259,7 +20259,8 @@
             "src/replay.ts",
             "src/roll.ts",
             "src/route-plan.ts",
-            "src/sizing.ts"
+            "src/sizing.ts",
+            "src/venue-matrix.ts"
           ]
         },
         {
@@ -23522,6 +23523,7 @@
             "scripts/universal-verify.ts",
             "scripts/universe.ts",
             "scripts/venue-lender-matrix.ts",
+            "scripts/venue-matrix.ts",
             "scripts/verify-chains.ts",
             "scripts/verify-contract.ts",
             "scripts/vocabulary-canon-check.ts",
@@ -23612,6 +23614,7 @@
             "src/telemetry.ts",
             "src/timeline.ts",
             "src/tip-shelf.ts",
+            "src/venue-matrix.ts",
             "src/vocabulary-canon.ts",
             "src/webhook.ts"
           ]
@@ -26852,6 +26855,7 @@
             "scripts/opportunity-radar.ts",
             "scripts/reliquidation-focus.ts",
             "scripts/venue-lender-matrix.ts",
+            "scripts/venue-matrix.ts",
             "src/accuracy.ts",
             "src/arb-spray-ping.ts",
             "src/arb-spray.ts",
@@ -26866,7 +26870,8 @@
             "src/rate-budget.ts",
             "src/replay-loop.ts",
             "src/self-maintain.ts",
-            "src/solana.ts"
+            "src/solana.ts",
+            "src/venue-matrix.ts"
           ]
         },
         {
@@ -30494,98 +30499,7 @@
             "chain": []
           },
           "refusals": [],
-          "callers": [
-            "scripts/arb-heartbeat.ts",
-            "scripts/arb-spray-ping.ts",
-            "scripts/arb-spray.ts",
-            "scripts/arbitrage-scan.ts",
-            "scripts/bidder.ts",
-            "scripts/crossing-watch.ts",
-            "scripts/daily-ops.ts",
-            "scripts/deploy-stage.ts",
-            "scripts/deploy.ts",
-            "scripts/eyes-scan.ts",
-            "scripts/fork-mainnet.ts",
-            "scripts/gap-watch.ts",
-            "scripts/headstart.ts",
-            "scripts/latency.ts",
-            "scripts/live-analysis.ts",
-            "scripts/make-a-trade.ts",
-            "scripts/opportunity-radar.ts",
-            "scripts/path-scan.ts",
-            "scripts/pool-scan.ts",
-            "scripts/replay.ts",
-            "scripts/solana-scan.ts",
-            "scripts/time-chain-paths.ts",
-            "scripts/universe.ts",
-            "scripts/venue-lender-matrix.ts",
-            "src/account-predictions.ts",
-            "src/activation-state.ts",
-            "src/activation.ts",
-            "src/api-clients.ts",
-            "src/arb-heartbeat.ts",
-            "src/arb-priority.ts",
-            "src/arb-size.ts",
-            "src/arb-spray-measure.ts",
-            "src/arb-spray-ping.ts",
-            "src/arb-spray-ready.ts",
-            "src/arb-spray.ts",
-            "src/arbitrage.ts",
-            "src/attempts.ts",
-            "src/bidder.ts",
-            "src/borrowers.ts",
-            "src/brain-heartbeat.ts",
-            "src/bundle.ts",
-            "src/chain-paths.ts",
-            "src/chain.ts",
-            "src/config.ts",
-            "src/continuous-runner.ts",
-            "src/daily-ops.ts",
-            "src/dashboard.ts",
-            "src/deploy-gate.ts",
-            "src/direction.ts",
-            "src/dislocation.ts",
-            "src/event-feed.ts",
-            "src/executor-double-tap.ts",
-            "src/eyes.ts",
-            "src/fire-guardrails.ts",
-            "src/first-send-rehearsal.ts",
-            "src/gas-bid.ts",
-            "src/headstart.ts",
-            "src/hub-loop.ts",
-            "src/keeper.ts",
-            "src/l1-fee.ts",
-            "src/latency.ts",
-            "src/liquidation-score.ts",
-            "src/loan-source.ts",
-            "src/market.ts",
-            "src/model-fallback.ts",
-            "src/money-router.ts",
-            "src/notices.ts",
-            "src/oracle-batch.ts",
-            "src/oracle-feed.ts",
-            "src/overview.ts",
-            "src/path-cache-file.ts",
-            "src/pool-board.ts",
-            "src/prepared-routes.ts",
-            "src/prepared.ts",
-            "src/price-hook.ts",
-            "src/price-ping.ts",
-            "src/profit-track.ts",
-            "src/rate-budget.ts",
-            "src/reliquidation-focus.ts",
-            "src/roll.ts",
-            "src/rounds.ts",
-            "src/route-encode.ts",
-            "src/route-plan.ts",
-            "src/self-maintain.ts",
-            "src/signer.ts",
-            "src/sizing.ts",
-            "src/solana.ts",
-            "src/telemetry.ts",
-            "src/timing.ts",
-            "src/tip-shelf.ts"
-          ]
+          "callers": []
         },
         {
           "module": "src/opportunity-radar.ts",
@@ -38054,7 +37968,8 @@
           "refusals": [],
           "callers": [
             "scripts/opportunity-radar.ts",
-            "scripts/rate-budget.ts"
+            "scripts/rate-budget.ts",
+            "scripts/venue-matrix.ts"
           ]
         },
         {
@@ -50117,6 +50032,357 @@
           "callers": [
             "scripts/path-scan.ts",
             "src/money-journey.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/venue-matrix.ts",
+      "sha256": "4039f4535aa234cd156d2c2ce4e059e261e5df2fee7ce12b53e313216a24e3c5",
+      "lines": 616,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/venue-matrix.ts",
+          "name": "bridgeRouteFor",
+          "line": 155,
+          "params": [
+            {
+              "name": "from",
+              "type": "MatrixChain",
+              "optional": false
+            },
+            {
+              "name": "to",
+              "type": "MatrixChain",
+              "optional": false
+            }
+          ],
+          "returns": "BridgeRoute | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/venue-matrix.ts",
+          "name": "round",
+          "line": 286,
+          "params": [
+            {
+              "name": "value",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "decimals",
+              "type": "inferred",
+              "optional": true,
+              "default": "6"
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "round"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/arb-heartbeat.ts",
+            "scripts/arb-spray-ping.ts",
+            "scripts/arb-spray.ts",
+            "scripts/arbitrage-scan.ts",
+            "scripts/bidder.ts",
+            "scripts/crossing-watch.ts",
+            "scripts/daily-ops.ts",
+            "scripts/deploy-stage.ts",
+            "scripts/deploy.ts",
+            "scripts/eyes-scan.ts",
+            "scripts/fork-mainnet.ts",
+            "scripts/gap-watch.ts",
+            "scripts/headstart.ts",
+            "scripts/latency.ts",
+            "scripts/live-analysis.ts",
+            "scripts/make-a-trade.ts",
+            "scripts/opportunity-radar.ts",
+            "scripts/path-scan.ts",
+            "scripts/pool-scan.ts",
+            "scripts/replay.ts",
+            "scripts/solana-scan.ts",
+            "scripts/time-chain-paths.ts",
+            "scripts/universe.ts",
+            "scripts/venue-lender-matrix.ts",
+            "scripts/venue-matrix.ts",
+            "src/account-predictions.ts",
+            "src/activation-state.ts",
+            "src/activation.ts",
+            "src/api-clients.ts",
+            "src/arb-heartbeat.ts",
+            "src/arb-priority.ts",
+            "src/arb-size.ts",
+            "src/arb-spray-measure.ts",
+            "src/arb-spray-ping.ts",
+            "src/arb-spray-ready.ts",
+            "src/arb-spray.ts",
+            "src/arbitrage.ts",
+            "src/attempts.ts",
+            "src/bidder.ts",
+            "src/borrowers.ts",
+            "src/brain-heartbeat.ts",
+            "src/bundle.ts",
+            "src/chain-paths.ts",
+            "src/chain.ts",
+            "src/config.ts",
+            "src/continuous-runner.ts",
+            "src/daily-ops.ts",
+            "src/dashboard.ts",
+            "src/deploy-gate.ts",
+            "src/direction.ts",
+            "src/dislocation.ts",
+            "src/event-feed.ts",
+            "src/executor-double-tap.ts",
+            "src/eyes.ts",
+            "src/fire-guardrails.ts",
+            "src/first-send-rehearsal.ts",
+            "src/gas-bid.ts",
+            "src/headstart.ts",
+            "src/hub-loop.ts",
+            "src/keeper.ts",
+            "src/l1-fee.ts",
+            "src/latency.ts",
+            "src/liquidation-score.ts",
+            "src/loan-source.ts",
+            "src/market.ts",
+            "src/model-fallback.ts",
+            "src/money-router.ts",
+            "src/notices.ts",
+            "src/opportunity-radar.ts",
+            "src/oracle-batch.ts",
+            "src/oracle-feed.ts",
+            "src/overview.ts",
+            "src/path-cache-file.ts",
+            "src/pool-board.ts",
+            "src/prepared-routes.ts",
+            "src/prepared.ts",
+            "src/price-hook.ts",
+            "src/price-ping.ts",
+            "src/profit-track.ts",
+            "src/rate-budget.ts",
+            "src/reliquidation-focus.ts",
+            "src/roll.ts",
+            "src/rounds.ts",
+            "src/route-encode.ts",
+            "src/route-plan.ts",
+            "src/self-maintain.ts",
+            "src/signer.ts",
+            "src/sizing.ts",
+            "src/solana.ts",
+            "src/telemetry.ts",
+            "src/timing.ts",
+            "src/tip-shelf.ts"
+          ]
+        },
+        {
+          "module": "src/venue-matrix.ts",
+          "name": "computePairSize",
+          "line": 308,
+          "params": [
+            {
+              "name": "input",
+              "type": "PairCostInput",
+              "optional": false
+            }
+          ],
+          "returns": "PairSizeResult",
+          "returnKeys": [
+            "bridgeMinutes",
+            "bridgeUsd",
+            "buyEffectivePriceUsd",
+            "clearsZero",
+            "executableGrossBps",
+            "executableGrossUsd",
+            "gasUsd",
+            "grossGapBps",
+            "grossGapUsd",
+            "impactBps",
+            "impactUsd",
+            "netBps",
+            "netUsd",
+            "poolFeeBps",
+            "poolFeeUsd",
+            "sellEffectivePriceUsd",
+            "sizeUsd",
+            "slippageBps",
+            "slippageUsd",
+            "status"
+          ],
+          "complete": false,
+          "calls": [
+            "Number",
+            "bridgeRouteFor",
+            "fail",
+            "get",
+            "isFinite",
+            "join",
+            "round",
+            "sizeQuoteFor"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/venue-matrix.ts",
+          "name": "buildVenueMatrix",
+          "line": 428,
+          "params": [
+            {
+              "name": "prices",
+              "type": "readonly VenuePriceRow[]",
+              "optional": false
+            },
+            {
+              "name": "chainCosts",
+              "type": "readonly MatrixChainCost[]",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "BuildVenueMatrixOptions",
+              "optional": false
+            }
+          ],
+          "returns": "VenueMatrixBuild",
+          "returnKeys": [
+            "assetCount",
+            "failedVenueCount",
+            "oracleGaps",
+            "oraclePairCount",
+            "pairCount",
+            "pairs",
+            "rankings",
+            "slippageBps",
+            "slippageSource",
+            "source",
+            "tradablePairCount",
+            "venueCount",
+            "window"
+          ],
+          "complete": false,
+          "calls": [
+            "String",
+            "computePairSize",
+            "filter",
+            "find",
+            "localeCompare",
+            "map",
+            "pairIdFor",
+            "push",
+            "round",
+            "slice",
+            "sort",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/venue-matrix.ts"
+          ]
+        },
+        {
+          "module": "src/venue-matrix.ts",
+          "name": "isRateLimitText",
+          "line": 582,
+          "params": [
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "boolean",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "test"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/aave-health-sweep.ts",
+            "scripts/venue-matrix.ts"
+          ]
+        },
+        {
+          "module": "src/venue-matrix.ts",
+          "name": "runWithRateLimitBackoff",
+          "line": 600,
+          "params": [
+            {
+              "name": "op",
+              "type": "() => Promise<T>",
+              "optional": false
+            },
+            {
+              "name": "state",
+              "type": "RateLimitBackoffState",
+              "optional": false
+            },
+            {
+              "name": "sleep",
+              "type": "(ms: number) => Promise<void>",
+              "optional": false
+            },
+            {
+              "name": "backoffMs",
+              "type": "number",
+              "optional": true,
+              "default": "VENUE_MATRIX_RATE_LIMIT_BACKOFF_MS"
+            }
+          ],
+          "returns": "Promise<T>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "isRateLimitText",
+            "op",
+            "sleep"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/venue-matrix.ts"
           ]
         }
       ]
@@ -64048,6 +64314,139 @@
           "local": "Abi",
           "imported": "Abi",
           "from": "viem"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/venue-matrix.ts",
+      "sha256": "532ba9667e4cdd636cfaa144f5e8ba9e00283915b44a4264cb6cc1bf943187b8",
+      "lines": 1065,
+      "imports": [
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        },
+        {
+          "local": "decodeFunctionResult",
+          "imported": "decodeFunctionResult",
+          "from": "viem"
+        },
+        {
+          "local": "encodeFunctionData",
+          "imported": "encodeFunctionData",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "Abi",
+          "imported": "Abi",
+          "from": "viem"
+        },
+        {
+          "local": "sharedRateBudget",
+          "imported": "sharedRateBudget",
+          "from": "../src/rate-budget.js"
+        },
+        {
+          "local": "buildVenueMatrix",
+          "imported": "buildVenueMatrix",
+          "from": "../src/venue-matrix.js"
+        },
+        {
+          "local": "isRateLimitText",
+          "imported": "isRateLimitText",
+          "from": "../src/venue-matrix.js"
+        },
+        {
+          "local": "MATRIX_BRIDGE_ROUTES",
+          "imported": "MATRIX_BRIDGE_ROUTES",
+          "from": "../src/venue-matrix.js"
+        },
+        {
+          "local": "round",
+          "imported": "round",
+          "from": "../src/venue-matrix.js"
+        },
+        {
+          "local": "runWithRateLimitBackoff",
+          "imported": "runWithRateLimitBackoff",
+          "from": "../src/venue-matrix.js"
+        },
+        {
+          "local": "VENUE_MATRIX_OUT_DEFAULT",
+          "imported": "VENUE_MATRIX_OUT_DEFAULT",
+          "from": "../src/venue-matrix.js"
+        },
+        {
+          "local": "VENUE_MATRIX_RATE_BUDGET_JOB",
+          "imported": "VENUE_MATRIX_RATE_BUDGET_JOB",
+          "from": "../src/venue-matrix.js"
+        },
+        {
+          "local": "VENUE_MATRIX_SIZES_USD",
+          "imported": "VENUE_MATRIX_SIZES_USD",
+          "from": "../src/venue-matrix.js"
+        },
+        {
+          "local": "VENUE_MATRIX_SOURCE",
+          "imported": "VENUE_MATRIX_SOURCE",
+          "from": "../src/venue-matrix.js"
+        },
+        {
+          "local": "VENUE_MATRIX_SLIPPAGE_BPS",
+          "imported": "VENUE_MATRIX_SLIPPAGE_BPS",
+          "from": "../src/venue-matrix.js"
+        },
+        {
+          "local": "VENUE_MATRIX_SLIPPAGE_SOURCE",
+          "imported": "VENUE_MATRIX_SLIPPAGE_SOURCE",
+          "from": "../src/venue-matrix.js"
+        },
+        {
+          "local": "MatrixChain",
+          "imported": "MatrixChain",
+          "from": "../src/venue-matrix.js"
+        },
+        {
+          "local": "MatrixChainCost",
+          "imported": "MatrixChainCost",
+          "from": "../src/venue-matrix.js"
+        },
+        {
+          "local": "MatrixWindow",
+          "imported": "MatrixWindow",
+          "from": "../src/venue-matrix.js"
+        },
+        {
+          "local": "VenueKind",
+          "imported": "VenueKind",
+          "from": "../src/venue-matrix.js"
+        },
+        {
+          "local": "VenuePriceRow",
+          "imported": "VenuePriceRow",
+          "from": "../src/venue-matrix.js"
+        },
+        {
+          "local": "VenueSizeQuote",
+          "imported": "VenueSizeQuote",
+          "from": "../src/venue-matrix.js"
         }
       ],
       "functions": []

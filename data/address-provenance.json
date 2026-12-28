@@ -190981,6 +190981,660 @@
       "pool",
       22142,
       "Uniswap V3 WETH/USDC 0.30% pool (Ethereum mainnet; eth_getCode at block 26715775, read 2026-12-26 08:31 PST)"
+    ],
+    "0xff970a61a04b1ca14834a43f5de4533ebddb5cc8": [
+      42161,
+      "token",
+      2092,
+      "Venue matrix read: Aave V3 reserve underlying USDC (USDC) on arbitrum; eth_getCode at block 537308020 on arbitrum-rpc.publicnode.com returned 2092 bytes, read 2026-12-27 17:56:59 PST"
+    ],
+    "0x72ab388e2e2f6facef59e3c3fa2c4e29011c2d38": [
+      8453,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.01% pool WETH/USDC on base; eth_getCode at block 76163219 on rpc-base.blockmachine.io returned 22962 bytes, read 2026-12-27 17:57:01 PST"
+    ],
+    "0xe9d76696f8a35e2e2520e3125875c3af23f1e69c": [
+      8453,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.25% pool WETH/USDC on base; eth_getCode at block 76163219 on base-rpc.publicnode.com returned 22962 bytes, read 2026-12-27 17:57:01 PST"
+    ],
+    "0x118efef7db0712f03e067122b8f89e7a4b79262f": [
+      8453,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 1% pool WETH/USDC on base; eth_getCode at block 76163219 on base.drpc.org returned 22962 bytes, read 2026-12-27 17:57:02 PST"
+    ],
+    "0xec70dcb4a1efa46b8f2d97c310c9c4790ba5ffa8": [
+      42161,
+      "token",
+      760,
+      "Venue matrix read: Aave V3 reserve underlying rETH (rETH) on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 760 bytes, read 2026-12-27 17:57:03 PST"
+    ],
+    "0xe0554a476a092703abdb3ef35c80e0d76d32939f": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.01% pool WETH/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:57:04 PST"
+    ],
+    "0x7cf803e8d82a50504180f417b8bc7a493c0a0503": [
+      42161,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.01% pool DAI/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 22142 bytes, read 2026-12-27 17:57:06 PST"
+    ],
+    "0xfdebedc97d56edd31abdcb887570546b257964f2": [
+      8453,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.05% pool cbETH/USDC on base; eth_getCode at block 76163219 on base-rpc.blockreq.com returned 22142 bytes, read 2026-12-27 17:57:07 PST"
+    ],
+    "0xa8e4c55d6daf4d768aeba2378c1ad94c112ef48a": [
+      8453,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.3% pool cbETH/USDC on base; eth_getCode at block 76163219 on base-rpc.blockreq.com returned 22142 bytes, read 2026-12-27 17:57:07 PST"
+    ],
+    "0xe65ef07833be37659919bbe7ec366a2ec889c884": [
+      8453,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 1% pool cbETH/USDC on base; eth_getCode at block 76163219 on base-rpc.blockreq.com returned 22142 bytes, read 2026-12-27 17:57:08 PST"
+    ],
+    "0x5b2c49f59e2fe626435bb2698b62908ee5563c42": [
+      8453,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.01% pool cbETH/USDC on base; eth_getCode at block 76163219 on base-rpc.blockreq.com returned 22962 bytes, read 2026-12-27 17:57:09 PST"
+    ],
+    "0x7bea39867e4169dbe237d55c8242a8f2fcdcc387": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 1% pool WETH/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:57:09 PST"
+    ],
+    "0xcb5efa901172c092fac066f3773ad0e022a87d72": [
+      8453,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.05% pool cbETH/USDC on base; eth_getCode at block 76163219 on base-rpc.blockreq.com returned 22962 bytes, read 2026-12-27 17:57:09 PST"
+    ],
+    "0x1445f32d1a74872ba41f3d8cf4022e9996120b31": [
+      1,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.01% pool WETH/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22962 bytes, read 2026-12-27 17:57:10 PST"
+    ],
+    "0x576bcf3e94890b2df7ebf38b0021b297bb81f4f6": [
+      8453,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.25% pool cbETH/USDC on base; eth_getCode at block 76163219 on base-rpc.blockreq.com returned 22962 bytes, read 2026-12-27 17:57:10 PST"
+    ],
+    "0x45837e65e4c44ca260ab40e6dc30ff1b466a00ca": [
+      8453,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.05% pool wstETH/USDC on base; eth_getCode at block 76163219 on base-rpc.blockreq.com returned 22142 bytes, read 2026-12-27 17:57:11 PST"
+    ],
+    "0x19ac5f80ec17497d0e585b953100e6d18c330040": [
+      1,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.25% pool WETH/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22962 bytes, read 2026-12-27 17:57:13 PST"
+    ],
+    "0xbaa22bc3b7d9ed30a3b1ddbc6446ac397a4c80a4": [
+      1,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 1% pool WETH/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22962 bytes, read 2026-12-27 17:57:15 PST"
+    ],
+    "0x4622df6fb2d9bee0dcdacf545acdb6a2b2f4f863": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.05% pool wstETH/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:57:18 PST"
+    ],
+    "0xbff936a43e6fe6f891789be66043bcc8effee938": [
+      42161,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 1% pool DAI/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 22142 bytes, read 2026-12-27 17:57:19 PST"
+    ],
+    "0x173821f6ad4c5324cd35753a9fd12d92f2eaab29": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.3% pool wstETH/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:57:21 PST"
+    ],
+    "0xd5d1f85e65ce58a4782852f4a845b1d6ca71f1a2": [
+      42161,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.01% pool DAI/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 22962 bytes, read 2026-12-27 17:57:24 PST"
+    ],
+    "0x026babd2ae9379525030fc2574e39bc156c10583": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.01% pool WBTC/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:57:24 PST"
+    ],
+    "0x9a772018fbd77fcd2d25657e5c547baff3fd7d16": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.05% pool WBTC/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:57:27 PST"
+    ],
+    "0xab43d9a705166e0ec0fe0fb0ab2147ab04c8f6f2": [
+      42161,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.05% pool DAI/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 22962 bytes, read 2026-12-27 17:57:28 PST"
+    ],
+    "0x99ac8ca7087fa4a2a1fb6357269965a2014abc35": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.3% pool WBTC/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:57:29 PST"
+    ],
+    "0x45fae8d0d2ace73544baab452f9020925afccc75": [
+      42161,
+      "pool",
+      22689,
+      "Venue matrix read: Camelot V3 pool pool DAI/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 22689 bytes, read 2026-12-27 17:57:31 PST"
+    ],
+    "0xcbfb0745b8489973bf7b334d54fdbd573df7ef3c": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 1% pool WBTC/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:57:31 PST"
+    ],
+    "0x712508685c7f4ac3de31427222269e872c72eb65": [
+      42161,
+      "pool",
+      9079,
+      "Venue matrix read: SushiSwap V2 pair DAI/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 9079 bytes, read 2026-12-27 17:57:32 PST"
+    ],
+    "0x15f5a316593ee05a4af7f38198c37fe4801abd65": [
+      42161,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.01% pool LINK/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 22142 bytes, read 2026-12-27 17:57:34 PST"
+    ],
+    "0xa9390ed03bf74a37655cda94ad8634416677f8cd": [
+      1,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.05% pool WBTC/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22962 bytes, read 2026-12-27 17:57:34 PST"
+    ],
+    "0x89f64019968f6f75db365d19593ccdf4b1198e0f": [
+      1,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.25% pool WBTC/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22962 bytes, read 2026-12-27 17:57:36 PST"
+    ],
+    "0xb93512252c91ca9c95c06abd083b0932be028fb9": [
+      1,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 1% pool WBTC/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22962 bytes, read 2026-12-27 17:57:38 PST"
+    ],
+    "0x5777d92f208679db4b9778590fa3cab3ac9e2168": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.01% pool DAI/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:57:39 PST"
+    ],
+    "0x6c6bc977e13df9b0de53b251522280bb72383700": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.05% pool DAI/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:57:41 PST"
+    ],
+    "0xa63b490aa077f541c9d64bfc1cc0db2a752157b5": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.3% pool DAI/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:57:44 PST"
+    ],
+    "0x6958686b6348c3d6d5f2dca3106a5c09c156873a": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 1% pool DAI/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:57:46 PST"
+    ],
+    "0xd9e497bd8f491fe163b42a62c296fb54caea74b7": [
+      1,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.01% pool DAI/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22962 bytes, read 2026-12-27 17:57:48 PST"
+    ],
+    "0xaaf5110db6e744ff70fb339de037b990a20bdace": [
+      1,
+      "pool",
+      9079,
+      "Venue matrix read: SushiSwap V2 pair DAI/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 9079 bytes, read 2026-12-27 17:57:51 PST"
+    ],
+    "0x22fe40544ac2b387f9a68c6c53b9a8e34e4dd40e": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.05% pool LINK/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:57:52 PST"
+    ],
+    "0xfad57d2039c21811c8f2b5d5b65308aa99d31559": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.3% pool LINK/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:57:53 PST"
+    ],
+    "0xd24b1542323096ccbf9cba3b13c5b9eb4a92c506": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 1% pool LINK/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:57:55 PST"
+    ],
+    "0x2101072e369761435a532a83369984ec3950aef2": [
+      1,
+      "pool",
+      9079,
+      "Venue matrix read: SushiSwap V2 pair LINK/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 9079 bytes, read 2026-12-27 17:57:57 PST"
+    ],
+    "0x0306a99c0cb0a98ebc5eb184b9e7d3b893f5dfed": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.01% pool AAVE/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:57:58 PST"
+    ],
+    "0x493035412520336ff4719d4cee527bea55eca844": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.05% pool AAVE/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:57:59 PST"
+    ],
+    "0x338a8064142b09d4776b1f5f082890d905b508eb": [
+      42161,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 1% pool LINK/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum-one-rpc.publicnode.com returned 22142 bytes, read 2026-12-27 17:57:59 PST"
+    ],
+    "0x1c47c98cf16afc0018b3c7675170d103da27717e": [
+      42161,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.05% pool LINK/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum-one-rpc.publicnode.com returned 22962 bytes, read 2026-12-27 17:57:59 PST"
+    ],
+    "0xdceaf5d0e5e0db9596a47c0c4120654e80b1d706": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.3% pool AAVE/USDC on ethereum; eth_getCode at block 26725683 on ethereum-rpc.publicnode.com returned 22142 bytes, read 2026-12-27 17:57:59 PST"
+    ],
+    "0x6a23ec7a203f546d7d62fa667a652ec55197ea6f": [
+      42161,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.25% pool LINK/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum-rpc.publicnode.com returned 22962 bytes, read 2026-12-27 17:57:59 PST"
+    ],
+    "0xa8e45fe78bcf372d8f0a8f6a25868e66088a1365": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 1% pool AAVE/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:58:00 PST"
+    ],
+    "0xc5c0d1ee9f75da4ff969104e6e7cadfb8e2aa584": [
+      42161,
+      "pool",
+      22689,
+      "Venue matrix read: Camelot V3 pool pool LINK/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 22689 bytes, read 2026-12-27 17:58:01 PST"
+    ],
+    "0x1af1c4dc4247b9498b1df5ac8d8d1040b5082a3d": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.05% pool cbETH/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:58:02 PST"
+    ],
+    "0xbd65e976bd6b0b59232144c7966e1065024b874c": [
+      42161,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.01% pool WBTC/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 22142 bytes, read 2026-12-27 17:58:03 PST"
+    ],
+    "0x0ed8721b9f1af5f0bea82d4407b56ef011dc7b33": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 1% pool cbETH/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:58:03 PST"
+    ],
+    "0x3416cf6c708da44db2624d63ea0aaef7113527c6": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.01% pool USDT/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:58:05 PST"
+    ],
+    "0x7858e59e0c01ea06df3af3d20ac7b0003275d4bf": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.05% pool USDT/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:58:07 PST"
+    ],
+    "0xee4cf3b78a74affa38c6a926282bcd8b5952818d": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.3% pool USDT/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:58:09 PST"
+    ],
+    "0xbb256c2f1b677e27118b0345fd2b3894d2e6d487": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 1% pool USDT/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:58:12 PST"
+    ],
+    "0x719826896832c9deaa868272f2dd55cf1e5ca3e7": [
+      42161,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 1% pool WBTC/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 22142 bytes, read 2026-12-27 17:58:14 PST"
+    ],
+    "0x04c8577958ccc170eb3d2cca76f9d51bc6e42d8f": [
+      1,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.01% pool USDT/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22962 bytes, read 2026-12-27 17:58:14 PST"
+    ],
+    "0xd11d01f1c74c4c5c758a3b2ae1df4160e24ae143": [
+      1,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 1% pool USDT/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22962 bytes, read 2026-12-27 17:58:17 PST"
+    ],
+    "0xd86a120a06255df8d4e2248ab04d4267e23adfaa": [
+      1,
+      "pool",
+      9079,
+      "Venue matrix read: SushiSwap V2 pair USDT/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 9079 bytes, read 2026-12-27 17:58:17 PST"
+    ],
+    "0x5a17cbf5f866bde11c28861a2742764fac0eba4b": [
+      42161,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.01% pool WBTC/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 22962 bytes, read 2026-12-27 17:58:18 PST"
+    ],
+    "0x79f2870d31fe80495581fb1d200ae8e0a084d258": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.3% pool rETH/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:58:19 PST"
+    ],
+    "0xe8bf7d7358a96fa870d3945bb37bfcc91a9041cc": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.01% pool UNI/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:58:21 PST"
+    ],
+    "0xab2044f105c43c25b1de3ee27504f0b889ce5953": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.05% pool UNI/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:58:22 PST"
+    ],
+    "0x843ac8dc6d34aeb07a56812b8b36429ee46bdd07": [
+      42161,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.05% pool WBTC/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 22962 bytes, read 2026-12-27 17:58:23 PST"
+    ],
+    "0xd0fc8ba7e267f2bc56044a7715a489d851dc6d78": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.3% pool UNI/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:58:23 PST"
+    ],
+    "0xe845469aae04f8823202b011a848cf199420b4c1": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 1% pool UNI/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:58:25 PST"
+    ],
+    "0xde51a09098cc7a06747675a2efcaa1d8b315292d": [
+      42161,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.25% pool WBTC/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 22962 bytes, read 2026-12-27 17:58:27 PST"
+    ],
+    "0x02be4f98fc9ee4f612a139d84494cbf6c6c7f97f": [
+      42161,
+      "pool",
+      22689,
+      "Venue matrix read: Camelot V3 pool pool WBTC/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 22689 bytes, read 2026-12-27 17:58:29 PST"
+    ],
+    "0x75e5b52dc1785e3d99c41d8136b12118b13c63ae": [
+      42161,
+      "pool",
+      9079,
+      "Venue matrix read: SushiSwap V2 pair WBTC/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 9079 bytes, read 2026-12-27 17:58:31 PST"
+    ],
+    "0xde250af8706ed45bfea849adc853d17e84dddb1f": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.01% pool cbBTC/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:58:31 PST"
+    ],
+    "0x6f38e884725a116c9c7fbf208e79fe8828a2595f": [
+      42161,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.01% pool WETH/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 22142 bytes, read 2026-12-27 17:58:33 PST"
+    ],
+    "0x83b89eb587b7a6742022009aac28ba701c15ec5e": [
+      1,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 1% pool cbBTC/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22142 bytes, read 2026-12-27 17:58:36 PST"
+    ],
+    "0x5fbbc3380dd9f7253aa10838dd641dac8242f817": [
+      1,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.05% pool cbBTC/USDC on ethereum; eth_getCode at block 26725683 on mainnet.gateway.tenderly.co returned 22962 bytes, read 2026-12-27 17:58:37 PST"
+    ],
+    "0x42fc852a750ba93d5bf772ecdc857e87a86403a9": [
+      42161,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 1% pool WETH/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum-one-rpc.publicnode.com returned 22142 bytes, read 2026-12-27 17:58:59 PST"
+    ],
+    "0xd9e2a1a61b6e61b275cec326465d417e52c1b95c": [
+      42161,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.05% pool WETH/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum-rpc.publicnode.com returned 22962 bytes, read 2026-12-27 17:59:00 PST"
+    ],
+    "0xb3d494d53aac707c469318f15cfd5d7857a61388": [
+      42161,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.25% pool WETH/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 22962 bytes, read 2026-12-27 17:59:05 PST"
+    ],
+    "0xbedb464ef776fe208e3f2b5c0bafbe7983ef49db": [
+      42161,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 1% pool WETH/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 22962 bytes, read 2026-12-27 17:59:09 PST"
+    ],
+    "0x57b85fef094e10b5eecdf350af688299e9553378": [
+      42161,
+      "pool",
+      9079,
+      "Venue matrix read: SushiSwap V2 pair WETH/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 9079 bytes, read 2026-12-27 17:59:15 PST"
+    ],
+    "0xd4ca40dffaccb389f87c34a84857e4ae77bee846": [
+      42161,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.01% pool AAVE/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 22142 bytes, read 2026-12-27 17:59:17 PST"
+    ],
+    "0x8f31cfceaeeb429126b2dae75d131a1195d2e163": [
+      42161,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.05% pool AAVE/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 22142 bytes, read 2026-12-27 17:59:19 PST"
+    ],
+    "0x3db70832f48f8c01ee041671f7bb1cfaa2677584": [
+      42161,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.3% pool AAVE/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 22142 bytes, read 2026-12-27 17:59:23 PST"
+    ],
+    "0x30dec55b51d7dadf1ac568809ea0bb079d435e85": [
+      42161,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 1% pool AAVE/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 22142 bytes, read 2026-12-27 17:59:28 PST"
+    ],
+    "0xea3b171f7a81db3371cb33e473196669efd489e9": [
+      42161,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.05% pool AAVE/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 22962 bytes, read 2026-12-27 17:59:30 PST"
+    ],
+    "0x1d8e05d99216e7636cd67e3f9ebbd8bb96a1788e": [
+      42161,
+      "pool",
+      9079,
+      "Venue matrix read: SushiSwap V2 pair AAVE/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 9079 bytes, read 2026-12-27 17:59:36 PST"
+    ],
+    "0x4c1fe148ff9bd6c936fa47ee518cc33829d918f7": [
+      42161,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.01% pool wstETH/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 22142 bytes, read 2026-12-27 17:59:38 PST"
+    ],
+    "0xd0c0d111d1c53b206a15fd8b53f6697b9ec432df": [
+      42161,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 1% pool wstETH/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum-rpc.publicnode.com returned 22142 bytes, read 2026-12-27 17:59:59 PST"
+    ],
+    "0xe1772ebf1f1a1f65cac6bbab0b9e3732848c59f2": [
+      42161,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.3% pool rETH/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 22142 bytes, read 2026-12-27 18:00:02 PST"
+    ],
+    "0x4174ee7eee684371705902cb2d8f79beb26dde94": [
+      42161,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 1% pool rETH/USDC on arbitrum; eth_getCode at block 537308020 on arbitrum.drpc.org returned 22142 bytes, read 2026-12-27 18:00:06 PST"
+    ],
+    "0x034c36a71d0edbc8a4adaba2b252764ce4801d44": [
+      8453,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 1% pool wstETH/USDC on base; eth_getCode at block 76163219 on base.drpc.org returned 22142 bytes, read 2026-12-27 18:02:10 PST"
+    ],
+    "0x57821eb8cff3640c47d70e6e708773b53c113b5c": [
+      8453,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.01% pool wstETH/USDC on base; eth_getCode at block 76163219 on base.drpc.org returned 22962 bytes, read 2026-12-27 18:02:11 PST"
+    ],
+    "0x18abab4e9470782bc8c7e5d020b54c5cc474e8a7": [
+      8453,
+      "pool",
+      45,
+      "Venue matrix read: Aerodrome Slipstream tickSpacing 100 pool wstETH/USDC on base; eth_getCode at block 76163219 on base-rpc.blockreq.com returned 45 bytes, read 2026-12-27 18:02:12 PST"
+    ],
+    "0x35c1281fa244f03d4b7e2c69a019ee5d099fb4ca": [
+      8453,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.01% pool weETH/USDC on base; eth_getCode at block 76163219 on base-rpc.blockreq.com returned 22142 bytes, read 2026-12-27 18:02:13 PST"
+    ],
+    "0x2cbe9598e25662ece3217bf3172d8f092ffbfcb9": [
+      8453,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.05% pool weETH/USDC on base; eth_getCode at block 76163219 on base-rpc.blockreq.com returned 22142 bytes, read 2026-12-27 18:02:13 PST"
+    ],
+    "0x4ac4b49da3d462e7b7c6f8cec10fea0f7b4ad36d": [
+      8453,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.3% pool weETH/USDC on base; eth_getCode at block 76163219 on base-rpc.blockreq.com returned 22142 bytes, read 2026-12-27 18:02:13 PST"
+    ],
+    "0xb94b22332abf5f89877a14cc88f2abc48c34b3df": [
+      8453,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.01% pool cbBTC/USDC on base; eth_getCode at block 76163219 on base-rpc.blockreq.com returned 22962 bytes, read 2026-12-27 18:02:19 PST"
+    ],
+    "0x26e263efdc91f0d3279e2ec2bd58a7ca5c2fce62": [
+      8453,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.05% pool cbBTC/USDC on base; eth_getCode at block 76163219 on base-rpc.blockreq.com returned 22962 bytes, read 2026-12-27 18:02:21 PST"
+    ],
+    "0x748bb91fc5f4200302d9a79185bc161260a1b461": [
+      8453,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.25% pool cbBTC/USDC on base; eth_getCode at block 76163219 on base-rpc.blockreq.com returned 22962 bytes, read 2026-12-27 18:02:24 PST"
+    ],
+    "0xbd65764c8eb1b8858d323066f488b73f6fe22dc9": [
+      8453,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 1% pool cbBTC/USDC on base; eth_getCode at block 76163219 on base-rpc.blockreq.com returned 22962 bytes, read 2026-12-27 18:02:26 PST"
+    ],
+    "0x91bcf207fd676943967c49f35685992654783dee": [
+      8453,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.05% pool AAVE/USDC on base; eth_getCode at block 76163219 on base-rpc.blockreq.com returned 22142 bytes, read 2026-12-27 18:02:36 PST"
+    ],
+    "0xc562998555779318b85284b7af71bebb2ada3461": [
+      8453,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 0.3% pool AAVE/USDC on base; eth_getCode at block 76163219 on base-rpc.blockreq.com returned 22142 bytes, read 2026-12-27 18:02:36 PST"
+    ],
+    "0xf8643d52bab7bedbd26ca59700692de65a6eee3a": [
+      8453,
+      "pool",
+      22142,
+      "Venue matrix read: Uniswap V3 1% pool AAVE/USDC on base; eth_getCode at block 76163219 on base-rpc.blockreq.com returned 22142 bytes, read 2026-12-27 18:02:39 PST"
+    ],
+    "0x2992763f13a1acf8fa6c635268dbe70af0c8fdbc": [
+      8453,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.05% pool AAVE/USDC on base; eth_getCode at block 76163219 on base-rpc.blockreq.com returned 22962 bytes, read 2026-12-27 18:02:41 PST"
+    ],
+    "0x43e1d7fd2a3b68f100ff1135830a3e92b881d83c": [
+      8453,
+      "pool",
+      22962,
+      "Venue matrix read: PancakeSwap V3 0.25% pool AAVE/USDC on base; eth_getCode at block 76163219 on base-rpc.blockreq.com returned 22962 bytes, read 2026-12-27 18:02:43 PST"
+    ],
+    "0xd3bfee2e038aaa0e6d77f8823941905e66f822fe": [
+      8453,
+      "pool",
+      45,
+      "Venue matrix read: Aerodrome Slipstream tickSpacing 1 pool AAVE/USDC on base; eth_getCode at block 76163219 on base-rpc.blockreq.com returned 45 bytes, read 2026-12-27 18:02:44 PST"
+    ],
+    "0x9dce7ccc7526edfa3d248aeddcec10df01f9c838": [
+      8453,
+      "pool",
+      45,
+      "Venue matrix read: Aerodrome Slipstream tickSpacing 100 pool AAVE/USDC on base; eth_getCode at block 76163219 on base-rpc.blockreq.com returned 45 bytes, read 2026-12-27 18:02:47 PST"
+    ],
+    "0x497ac4a096c7e467ba394a28020c926a330f19b2": [
+      8453,
+      "pool",
+      45,
+      "Venue matrix read: Aerodrome Slipstream tickSpacing 200 pool AAVE/USDC on base; eth_getCode at block 76163219 on base-rpc.blockreq.com returned 45 bytes, read 2026-12-27 18:02:48 PST"
     ]
   }
 }

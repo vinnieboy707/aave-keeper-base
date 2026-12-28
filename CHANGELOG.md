@@ -6,6 +6,11 @@
 - Added the first-rate-limit backoff rule to the initial scan (`runInitialScanWithRateLimitBackoff` in `src/arb-spray-ping.ts`): a rate-limit error prints FAILED (never zero), sleeps `REPEAT_PING_RATE_LIMIT_BACKOFF_MS` (300,000 ms) once and retries once; a second failure stops FAILED; one shared flag covers the whole initial scan.
 - Added 1 test (3,218 unit tests in 288 files) with red-then-green proof row 492 and KE-492; docs, criticality, stats and registers updated.
 
+## 2026-12-28 - same-asset venue matrix across Ethereum, Base and Arbitrum
+
+- Added `src/venue-matrix.ts`, `scripts/venue-matrix.ts` (`npm run matrix:venues`) and `tests/venue-matrix.test.ts` (7 tests; 3,225 unit tests in 289 files): read-only live scan of Aave V3 oracle, Uniswap V3 and PancakeSwap V3 fee tiers, Aerodrome Slipstream, Camelot V3 and SushiSwap V2 on Ethereum, Base and Arbitrum One for 13 assets, exact-in quotes both ways at $100, $1,000 and $10,000, executable net after 30 bps slippage, gas and Across bridge cost, top 20 per size, FAILED never zero. Live run wrote `data/venue-matrix-2026-12-28.json`: 129 venue rows OK, 44 FAILED, 1017 pairs (758 tradable), 0 pairs clear zero net at any size. Shared rate-budget job `venue-matrix` added; red-then-green proof row 493 and KE-493; docs in `docs/VENUE-MATRIX.md`.
+- No key read, no send, no money moved.
+
 ## 2026-12-27 - repeat ping tracker and consecutive hit streak
 
 - Added `src/arb-spray-ping.ts` and `scripts/arb-spray-ping.ts` (`npm run spray:ping`): read-only repeat ping of one opportunity above the measured break-even gap, named 60-second interval and 300,000 ms first-limit backoff, stable id and required fields, durable `data/arb-spray-pings.json` log, one California-time line per ping, FAILED never zero, stops when net closes below break-even.

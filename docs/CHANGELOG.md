@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-28 - same-asset venue matrix (spec version 41)
+
+spec-version: 41
+spec-sha256: 351a5c981a061bfb01e1ecd32707ee16f9f3cc7c89dd1054f6b68f62bd246eef
+
+- **Venue matrix built and run.** `src/venue-matrix.ts` pairs every same-asset row on different venues or chains, uses the live executable buy quote on the cheap venue and sell quote on the dear venue at $100, $1,000 and $10,000, and computes net = executable gross - 30 bps slippage - gas - Across bridge cost ($0.04, 4 min, source and read time cited). `scripts/venue-matrix.ts` (`npm run matrix:venues`) reads Aave V3 oracles, Uniswap V3 and PancakeSwap V3 fee tiers, Aerodrome Slipstream, Camelot V3 and SushiSwap V2 on Ethereum, Base and Arbitrum One, records unread venues with reasons, and writes `data/venue-matrix-2026-12-28.json`; read-only, refuses `--send`/`--confirm`/`--live`.
+- **Live result.** Window 2026-12-27 17:56:59 to 18:02:49 PST; 173 venue rows read, 129 OK and 44 FAILED; 1017 pairs (758 tradable, 259 oracle); 0 pairs clear zero net at $100 (n=757), $1,000 (n=757) or $10,000 (n=743); best nets -$0.305912, -$3.152318 and -$32.059901. 176 addresses read by `eth_getCode` added to `data/address-provenance.json`; 3 chains, no chain error.
+- **Tests, budget and registers.** Added 7 tests in `tests/venue-matrix.test.ts` (3,225 unit tests in 289 files), shared rate-budget job `venue-matrix` with 13 hosts, red proof row 493 / KE-493, `docs/VENUE-MATRIX.md`, RUNBOOK, INDEX and RATE-BUDGET caller entry. No key read, no transaction sent.
+
 ## 2026-12-28 - repeat ping initial scan uses shared rate budget (spec version 41)
 
 spec-version: 41

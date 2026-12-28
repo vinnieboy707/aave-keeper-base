@@ -1,0 +1,8 @@
+## 2026-12-28T02:08:31Z · agent: freebuff · device: freebuff-cloud · item: build-and-run-a-full-same-asset-venue-matrix-acr · branch: freebuff/cd9fd79c715c9f699b43b82a
+
+- did: Built src/venue-matrix.ts, scripts/venue-matrix.ts (npm run matrix:venues) and tests/venue-matrix.test.ts; ran the read-only live scan on Ethereum, Base and Arbitrum One and saved data/venue-matrix-2026-12-28.json; added 176 provenance reads, shared rate-budget job venue-matrix, docs/VENUE-MATRIX.md, red proof row 493 and KE-493
+- next: No further work for this item; remaining venue coverage (Uniswap V4, Curve, Balancer, 1inch) needs confirmed addresses or a key and stays in notRead until Chenzo supplies them.
+- docs: docs/VENUE-MATRIX.md, docs/RUNBOOK.md, docs/RATE-BUDGET.md, docs/INDEX.md, docs/TEST-RED-PROOFS.md, docs/KNOWN-ERRORS.md, CHANGELOG.md, docs/CHANGELOG.md, docs/CRITICALITY.md, docs/MAP.md, docs/NAMES.md, README.md
+- verify: npm run typecheck exit 0; node --import tsx --test tests/venue-matrix.test.ts exit 0 (7 tests); npm run check:stats exit 0; npm run check:criticality exit 0; npm run check:docs exit 0; npm run integrity exit 0
+- done: Live scan exit 0 wrote data/venue-matrix-2026-12-28.json: 3 chains, 173 venue rows read (129 OK, 44 FAILED), 13 assets, 1017 pairs (758 tradable, 259 oracle), top 20 per size, 0 pairs clear zero net at 00/,000/0,000; best net -0.305912, -3.152318, -32.059901; red proof exit 1 with sha256 ac05d3887a57 restored byte-identical and green exit 0. No key read, no send, no money moved.
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none

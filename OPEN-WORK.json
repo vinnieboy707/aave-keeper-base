@@ -4510,6 +4510,27 @@
       "proof": "1 new test red exit 1 then green exit 0 proven in row 492 with byte-identical restore; full npm run verify exit 0; initial scan now uses shared host rate budget and backs off once on first rate-limit error; no key read, no send, no gas funding."
     },
     {
+      "id": "build-and-run-a-full-same-asset-venue-matrix-acr",
+      "title": "Build and run a full same-asset venue matrix across venues and chains",
+      "state": "done",
+      "opened": "2026-12-28T01:19:00Z",
+      "next": "No further work for this item; remaining venue coverage (Uniswap V4, Curve, Balancer, 1inch) needs confirmed addresses or a key and stays in notRead until Chenzo supplies them.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-28T01:19:13Z",
+          "note": "freebuff: Claimed the same-asset venue matrix across venues and chains work item."
+        },
+        {
+          "at": "2026-12-28T02:08:31Z",
+          "note": "freebuff: Built src/venue-matrix.ts, scripts/venue-matrix.ts (npm run matrix:venues) and tests/venue-matrix.test.ts; ran the read-only live scan on Ethereum, Base and Arbitrum One and saved data/venue-matrix-2026-12-28.json; added 176 provenance reads, shared rate-budget job venue-matrix, docs/VENUE-MATRIX.md, red proof row 493 and KE-493"
+        }
+      ],
+      "closed": "2026-12-28T02:08:31Z",
+      "proof": "Live scan exit 0 wrote data/venue-matrix-2026-12-28.json: 3 chains, 173 venue rows read (129 OK, 44 FAILED), 13 assets, 1017 pairs (758 tradable, 259 oracle), top 20 per size, 0 pairs clear zero net at 00/,000/0,000; best net -0.305912, -3.152318, -32.059901; red proof exit 1 with sha256 ac05d3887a57 restored byte-identical and green exit 0. No key read, no send, no money moved."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -5728,28 +5749,6 @@
         "branch": "freebuff/cd9fd79c715c9f699b43b82a",
         "at": "2026-12-27T08:13:17Z",
         "expires": "2026-12-27T12:13:17Z"
-      }
-    },
-    {
-      "id": "build-and-run-a-full-same-asset-venue-matrix-acr",
-      "title": "Build and run a full same-asset venue matrix across venues and chains",
-      "state": "open",
-      "opened": "2026-12-28T01:19:00Z",
-      "next": "Build src/venue-matrix.ts and scripts/venue-matrix.ts, run the live read-only scan, save data/venue-matrix-2026-12-28.json, add a matrix builder test with red-green proof, update docs and registers, run verify and push.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-28T01:19:13Z",
-          "note": "freebuff: Claimed the same-asset venue matrix across venues and chains work item."
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
-        "at": "2026-12-28T01:19:13Z",
-        "expires": "2026-12-28T05:19:13Z"
       }
     }
   ]
