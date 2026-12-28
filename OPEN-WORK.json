@@ -5876,14 +5876,18 @@
         {
           "at": "2026-12-28T18:09:35Z",
           "note": "freebuff: Confirmed Arbitrum morpho 0x6c247b1F6182318877311737BaC0844bAa518F5e (docs.morpho.org addresses Arbitrum tab) and poolManager 0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32 (developers.uniswap.org v4 deployments and deployments.json) against official protocol docs at 2026-12-28 10:05 PST; fresh chain reads at blocks 537512492 and 537512497 returned 15,582 B and 24,009 B; cleared candidateFields, updated chain config, scout-targets registry, tests and docs"
+        },
+        {
+          "at": "2026-12-28T18:13:23Z",
+          "note": "freebuff: Fixed TypeScript optional source narrowing in tests/arbitrum-completeness.test.ts so typecheck passes"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-28T18:09:35Z",
-        "expires": "2026-12-28T22:09:35Z"
+        "at": "2026-12-28T18:13:23Z",
+        "expires": "2026-12-28T22:13:23Z"
       }
     }
   ]

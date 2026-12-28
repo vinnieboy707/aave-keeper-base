@@ -32,10 +32,10 @@ describe('Arbitrum One contract completeness', () => {
     assert.equal(cfg.name, 'arbitrum');
     assert.deepEqual(cfg.configureUniversal.providers, [1, 2, 4, 12, 13]);
     assert.deepEqual(cfg.configureUniversal.candidateFields, []);
-    assert.match(cfg.configureUniversal.morpho.source, /CONFIRMED 2026-12-28/);
-    assert.match(cfg.configureUniversal.morpho.source, /docs\.morpho\.org\/developers\/contracts\/addresses/);
-    assert.match(cfg.configureUniversal.poolManager.source, /CONFIRMED 2026-12-28/);
-    assert.match(cfg.configureUniversal.poolManager.source, /developers\.uniswap\.org\/docs\/protocols\/v4\/deployments/);
+    assert.match(cfg.configureUniversal.morpho.source ?? '', /CONFIRMED 2026-12-28/);
+    assert.match(cfg.configureUniversal.morpho.source ?? '', /docs\.morpho\.org\/developers\/contracts\/addresses/);
+    assert.match(cfg.configureUniversal.poolManager.source ?? '', /CONFIRMED 2026-12-28/);
+    assert.match(cfg.configureUniversal.poolManager.source ?? '', /developers\.uniswap\.org\/docs\/protocols\/v4\/deployments/);
     const enabled = cfg.configureUniversal.providerEvidence.filter((row) => row.enabled);
     assert.deepEqual(enabled.map((row) => row.id), [1, 2, 4, 12, 13]);
     for (const row of enabled) {
