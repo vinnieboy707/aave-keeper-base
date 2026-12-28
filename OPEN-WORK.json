@@ -5880,14 +5880,18 @@
         {
           "at": "2026-12-28T18:13:23Z",
           "note": "freebuff: Fixed TypeScript optional source narrowing in tests/arbitrum-completeness.test.ts so typecheck passes"
+        },
+        {
+          "at": "2026-12-28T18:22:13Z",
+          "note": "freebuff: Updated the two renamed guarding-test rows in docs/KNOWN-ERRORS.md (KE-312, KE-352), removed the casts through unknown in tests/scout-targets.test.ts to keep strict testDoubles at 0, and synced data/api-map.json and docs/MAP.md"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-28T18:13:23Z",
-        "expires": "2026-12-28T22:13:23Z"
+        "at": "2026-12-28T18:22:13Z",
+        "expires": "2026-12-28T22:22:13Z"
       }
     }
   ]

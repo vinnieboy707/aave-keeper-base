@@ -119,15 +119,16 @@ describe('scout target registry', () => {
       '0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32',
     );
 
-    // A FAILED-READ copy refuses a confirmed lookup by name and keeps its fix step.
-    const failed = structuredClone(v4) as unknown as Record<string, unknown>;
-    failed.status = 'FAILED-READ';
-    failed.address = null;
-    failed.reason = 'unconfirmed read';
-    failed.fix = 'read the vendor docs again';
-    failed.failedAtPt = '2026-12-28 10:05:02 PST';
+    // A FAILED-READ entry refuses a confirmed lookup by name and keeps its fix step.
+    const failed: ScoutAddress = {
+      address: null,
+      status: 'FAILED-READ',
+      reason: 'unconfirmed read',
+      fix: 'read the vendor docs again',
+      failedAtPt: '2026-12-28 10:05:02 PST',
+    };
     assert.throws(
-      () => requireConfirmed(failed as unknown as ScoutAddress, 'venues.uniswapV4PoolManager', 'arbitrum'),
+      () => requireConfirmed(failed, 'venues.uniswapV4PoolManager', 'arbitrum'),
       /FAILED-READ venues\.uniswapV4PoolManager on arbitrum: .*Fix: /,
     );
 

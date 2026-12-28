@@ -5,9 +5,9 @@ m340 vocabulary canon. One list of every vocabulary term this repository uses: i
 ## Summary
 
 - Terms: 508
-- Files scanned: 1954
+- Files scanned: 1955
 - Files skipped: 3
-- Occurrence lines: 585469
+- Occurrence lines: 585491
 
 ## Terms
 
@@ -2171,7 +2171,7 @@ tests/push-lane.test.ts:291
 tests/push-lane.test.ts:318
 tests/push-lane.test.ts:385
 tests/push-lane.test.ts:400
-tests/scout-targets.test.ts:190
+tests/scout-targets.test.ts:191
 tests/startup.test.ts:3
 tests/startup.test.ts:88
 ```
@@ -9606,13 +9606,13 @@ tests/scout-targets.test.ts:5
 tests/scout-targets.test.ts:80
 tests/scout-targets.test.ts:112
 tests/scout-targets.test.ts:122
-tests/scout-targets.test.ts:124
-tests/scout-targets.test.ts:131
-tests/scout-targets.test.ts:141
-tests/scout-targets.test.ts:145
+tests/scout-targets.test.ts:125
+tests/scout-targets.test.ts:132
+tests/scout-targets.test.ts:142
 tests/scout-targets.test.ts:146
-tests/scout-targets.test.ts:148
-tests/scout-targets.test.ts:155
+tests/scout-targets.test.ts:147
+tests/scout-targets.test.ts:149
+tests/scout-targets.test.ts:156
 tests/script-failure-gate.test.ts:4
 tests/script-failure-gate.test.ts:100
 tests/script-failure-gate.test.ts:108
@@ -75194,7 +75194,9 @@ OPEN-WORK.json:5877
 OPEN-WORK.json:5878
 OPEN-WORK.json:5878
 OPEN-WORK.json:5881
-OPEN-WORK.json:5889
+OPEN-WORK.json:5885
+OPEN-WORK.json:5886
+OPEN-WORK.json:5893
 READINESS.md:29
 READINESS.md:36
 READINESS.md:37
@@ -88328,6 +88330,7 @@ handoff/log/20261228T020831141Z-freebuff-freebuff-cloud-d70ec4.md:7
 handoff/log/20261228T054845610Z-freebuff-freebuff-cloud-99daa6.md:3
 handoff/log/20261228T180935938Z-freebuff-freebuff-cloud-994192.md:3
 handoff/log/20261228T180935938Z-freebuff-freebuff-cloud-994192.md:3
+handoff/log/20261228T182213712Z-freebuff-freebuff-cloud-98f576.md:3
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:139
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:375
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:670
@@ -179900,14 +179903,14 @@ tests/scout-targets.test.ts:106
 tests/scout-targets.test.ts:106
 tests/scout-targets.test.ts:107
 tests/scout-targets.test.ts:108
-tests/scout-targets.test.ts:158
-tests/scout-targets.test.ts:182
-tests/scout-targets.test.ts:184
-tests/scout-targets.test.ts:190
-tests/scout-targets.test.ts:190
-tests/scout-targets.test.ts:205
+tests/scout-targets.test.ts:159
+tests/scout-targets.test.ts:183
+tests/scout-targets.test.ts:185
+tests/scout-targets.test.ts:191
+tests/scout-targets.test.ts:191
 tests/scout-targets.test.ts:206
-tests/scout-targets.test.ts:215
+tests/scout-targets.test.ts:207
+tests/scout-targets.test.ts:216
 tests/script-failure-gate.test.ts:105
 tests/script-failure-gate.test.ts:112
 tests/script-failure-gate.test.ts:143
@@ -180396,6 +180399,7 @@ handoff/log/20261227T012815924Z-freebuff-freebuff-cloud-368fc2.md:6
 handoff/log/20261228T133512380Z-freebuff-freebuff-cloud-38ec43.md:6
 handoff/log/20261228T180935938Z-freebuff-freebuff-cloud-994192.md:6
 handoff/log/20261228T181323678Z-freebuff-freebuff-cloud-72814f.md:6
+handoff/log/20261228T182213712Z-freebuff-freebuff-cloud-98f576.md:6
 package.json:29
 package.json:82
 scripts/chains-config-check.ts:5
@@ -181394,6 +181398,7 @@ handoff/log/20261227T121621603Z-freebuff-freebuff-cloud-95a324.md:6
 handoff/log/20261227T123558153Z-freebuff-freebuff-cloud-e7c326.md:6
 handoff/log/20261228T020831141Z-freebuff-freebuff-cloud-d70ec4.md:6
 handoff/log/20261228T133512380Z-freebuff-freebuff-cloud-38ec43.md:6
+handoff/log/20261228T182213712Z-freebuff-freebuff-cloud-98f576.md:6
 package.json:29
 package.json:56
 src/flash.ts:271
@@ -182166,6 +182171,7 @@ handoff/log/20261228T093612360Z-freebuff-freebuff-cloud-54f7cf.md:6
 handoff/log/20261228T133512380Z-freebuff-freebuff-cloud-38ec43.md:6
 handoff/log/20261228T180935938Z-freebuff-freebuff-cloud-994192.md:6
 handoff/log/20261228T181323678Z-freebuff-freebuff-cloud-72814f.md:6
+handoff/log/20261228T182213712Z-freebuff-freebuff-cloud-98f576.md:6
 package.json:29
 package.json:60
 package.json:168
@@ -182964,6 +182970,7 @@ handoff/log/20261227T071519537Z-freebuff-freebuff-cloud-m375.md:6
 handoff/log/20261227T074546379Z-freebuff-freebuff-cloud-2bd1c6.md:6
 handoff/log/20261227T080055925Z-freebuff-freebuff-cloud-b93c0d.md:6
 handoff/log/20261227T081317313Z-freebuff-freebuff-cloud-56f25b.md:6
+handoff/log/20261228T182213712Z-freebuff-freebuff-cloud-98f576.md:6
 package.json:29
 package.json:234
 package.json:241
@@ -183792,6 +183799,7 @@ handoff/log/20261228T093612360Z-freebuff-freebuff-cloud-54f7cf.md:6
 handoff/log/20261228T133512380Z-freebuff-freebuff-cloud-38ec43.md:6
 handoff/log/20261228T180935938Z-freebuff-freebuff-cloud-994192.md:6
 handoff/log/20261228T181323678Z-freebuff-freebuff-cloud-72814f.md:6
+handoff/log/20261228T182213712Z-freebuff-freebuff-cloud-98f576.md:6
 package.json:29
 package.json:102
 reports/weekly-scan-2026-53.md:28
@@ -184148,6 +184156,7 @@ handoff/log/20261227T141147883Z-freebuff-freebuff-cloud-d70b67.md:6
 handoff/log/20261228T020831141Z-freebuff-freebuff-cloud-d70ec4.md:6
 handoff/log/20261228T093612360Z-freebuff-freebuff-cloud-54f7cf.md:6
 handoff/log/20261228T133512380Z-freebuff-freebuff-cloud-38ec43.md:6
+handoff/log/20261228T182213712Z-freebuff-freebuff-cloud-98f576.md:6
 package.json:29
 package.json:78
 package.json:241
@@ -184497,6 +184506,7 @@ handoff/log/20261227T080055925Z-freebuff-freebuff-cloud-b93c0d.md:6
 handoff/log/20261227T081317313Z-freebuff-freebuff-cloud-56f25b.md:6
 handoff/log/20261227T141147883Z-freebuff-freebuff-cloud-d70b67.md:6
 handoff/log/20261228T181323678Z-freebuff-freebuff-cloud-72814f.md:6
+handoff/log/20261228T182213712Z-freebuff-freebuff-cloud-98f576.md:6
 package.json:29
 package.json:157
 package.json:168
@@ -198200,7 +198210,9 @@ docs/KNOWN-ERRORS.md:67
 docs/KNOWN-ERRORS.md:71
 docs/KNOWN-ERRORS.md:76
 docs/KNOWN-ERRORS.md:131
+docs/KNOWN-ERRORS.md:320
 docs/KNOWN-ERRORS.md:358
+docs/KNOWN-ERRORS.md:360
 docs/KNOWN-ERRORS.md:360
 docs/KNOWN-ERRORS.md:360
 docs/LOG-ACCOUNTABILITY.md:15
@@ -198647,9 +198659,9 @@ tests/scout-targets.test.ts:106
 tests/scout-targets.test.ts:112
 tests/scout-targets.test.ts:112
 tests/scout-targets.test.ts:122
-tests/scout-targets.test.ts:134
-tests/scout-targets.test.ts:178
-tests/scout-targets.test.ts:205
+tests/scout-targets.test.ts:135
+tests/scout-targets.test.ts:179
+tests/scout-targets.test.ts:206
 tests/solana-liquidation.test.ts:42
 tests/sweep.test.ts:201
 tests/sweep.test.ts:201
@@ -216693,7 +216705,7 @@ OPEN-WORK.json:5770
 OPEN-WORK.json:5793
 OPEN-WORK.json:5831
 OPEN-WORK.json:5853
-OPEN-WORK.json:5887
+OPEN-WORK.json:5891
 READINESS.md:114
 README.md:65
 README.md:79
@@ -217580,6 +217592,7 @@ handoff/log/20261228T133512380Z-freebuff-freebuff-cloud-38ec43.md:1
 handoff/log/20261228T134136432Z-freebuff-freebuff-cloud-ada24a.md:1
 handoff/log/20261228T180935938Z-freebuff-freebuff-cloud-994192.md:1
 handoff/log/20261228T181323678Z-freebuff-freebuff-cloud-72814f.md:1
+handoff/log/20261228T182213712Z-freebuff-freebuff-cloud-98f576.md:1
 package.json:196
 package.json:196
 scripts/AGENTS.md:18
@@ -234089,8 +234102,8 @@ tests/replay-loop.test.ts:467
 tests/replay-loop.test.ts:475
 tests/replay-loop.test.ts:476
 tests/rollback-lines.test.ts:119
-tests/scout-targets.test.ts:194
-tests/scout-targets.test.ts:204
+tests/scout-targets.test.ts:195
+tests/scout-targets.test.ts:205
 tests/self-repair.test.ts:354
 tests/self-repair.test.ts:367
 tests/self-repair.test.ts:368
@@ -236292,6 +236305,7 @@ handoff/log/20261228T054845610Z-freebuff-freebuff-cloud-99daa6.md:6
 handoff/log/20261228T054845610Z-freebuff-freebuff-cloud-99daa6.md:6
 handoff/log/20261228T180935938Z-freebuff-freebuff-cloud-994192.md:6
 handoff/log/20261228T181323678Z-freebuff-freebuff-cloud-72814f.md:6
+handoff/log/20261228T182213712Z-freebuff-freebuff-cloud-98f576.md:6
 jobs/queue-triage.json:57
 jobs/queue-triage.json:480
 reports/lenders/dodo-pool-flash-fee-2026-12-25.md:16
@@ -237852,7 +237866,7 @@ tests/roll.test.ts:139
 tests/rpc-pool.test.ts:6
 tests/rule-gate.test.ts:2
 tests/scout-targets.test.ts:7
-tests/scout-targets.test.ts:178
+tests/scout-targets.test.ts:179
 tests/security-check.test.ts:48
 tests/self-maintain.test.ts:133
 tests/send-fees.test.ts:6
@@ -243165,12 +243179,7 @@ tests/roll.test.ts:284
 tests/roll.test.ts:286
 tests/rpc-sockets.test.ts:90
 tests/scout-targets.test.ts:123
-tests/scout-targets.test.ts:124
-tests/scout-targets.test.ts:125
-tests/scout-targets.test.ts:126
-tests/scout-targets.test.ts:127
-tests/scout-targets.test.ts:128
-tests/scout-targets.test.ts:130
+tests/scout-targets.test.ts:131
 tests/script-failure-gate.test.ts:226
 tests/script-failure-gate.test.ts:227
 tests/script-failure-gate.test.ts:230
@@ -320775,13 +320784,13 @@ tests/scout-targets.test.ts:77
 tests/scout-targets.test.ts:78
 tests/scout-targets.test.ts:79
 tests/scout-targets.test.ts:79
-tests/scout-targets.test.ts:152
-tests/scout-targets.test.ts:228
-tests/scout-targets.test.ts:231
-tests/scout-targets.test.ts:231
+tests/scout-targets.test.ts:153
+tests/scout-targets.test.ts:229
+tests/scout-targets.test.ts:232
 tests/scout-targets.test.ts:232
 tests/scout-targets.test.ts:233
-tests/scout-targets.test.ts:233
+tests/scout-targets.test.ts:234
+tests/scout-targets.test.ts:234
 tests/self-maintain.test.ts:17
 tests/self-maintain.test.ts:19
 tests/self-maintain.test.ts:20
@@ -333300,6 +333309,7 @@ handoff/log/20261228T133512380Z-freebuff-freebuff-cloud-38ec43.md:1
 handoff/log/20261228T134136432Z-freebuff-freebuff-cloud-ada24a.md:1
 handoff/log/20261228T180935938Z-freebuff-freebuff-cloud-994192.md:1
 handoff/log/20261228T181323678Z-freebuff-freebuff-cloud-72814f.md:1
+handoff/log/20261228T182213712Z-freebuff-freebuff-cloud-98f576.md:1
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:173
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol:82
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol:103
@@ -335987,8 +335997,8 @@ tests/rule-gate.test.ts:135
 tests/rule-gate.test.ts:141
 tests/rule-gate.test.ts:142
 tests/rule-gate.test.ts:148
-tests/scout-targets.test.ts:181
-tests/scout-targets.test.ts:190
+tests/scout-targets.test.ts:182
+tests/scout-targets.test.ts:191
 tests/script-failure-gate.test.ts:142
 tests/script-failure-gate.test.ts:142
 tests/script-failure-gate.test.ts:143
@@ -358604,7 +358614,7 @@ tests/runbook-lock.test.ts:48
 tests/sanctions.test.ts:49
 tests/scout-targets.test.ts:30
 tests/scout-targets.test.ts:35
-tests/scout-targets.test.ts:232
+tests/scout-targets.test.ts:233
 tests/script-failure-gate.test.ts:142
 tests/script-failure-gate.test.ts:260
 tests/script-failure-gate.test.ts:262
@@ -385997,8 +386007,8 @@ tests/sanctions.test.ts:58
 tests/scout-targets.test.ts:73
 tests/scout-targets.test.ts:107
 tests/scout-targets.test.ts:108
-tests/scout-targets.test.ts:158
-tests/scout-targets.test.ts:215
+tests/scout-targets.test.ts:159
+tests/scout-targets.test.ts:216
 tests/script-failure-gate.test.ts:7
 tests/script-failure-gate.test.ts:90
 tests/script-failure-gate.test.ts:109
@@ -387513,6 +387523,7 @@ OPEN-WORK.json:5870
 OPEN-WORK.json:5874
 OPEN-WORK.json:5878
 OPEN-WORK.json:5882
+OPEN-WORK.json:5886
 READINESS.md:80
 RELEASING.md:35
 RELEASING.md:45
@@ -399788,12 +399799,12 @@ tests/scout-targets.test.ts:38
 tests/scout-targets.test.ts:39
 tests/scout-targets.test.ts:66
 tests/scout-targets.test.ts:82
-tests/scout-targets.test.ts:137
-tests/scout-targets.test.ts:144
-tests/scout-targets.test.ts:151
-tests/scout-targets.test.ts:153
-tests/scout-targets.test.ts:170
-tests/scout-targets.test.ts:232
+tests/scout-targets.test.ts:138
+tests/scout-targets.test.ts:145
+tests/scout-targets.test.ts:152
+tests/scout-targets.test.ts:154
+tests/scout-targets.test.ts:171
+tests/scout-targets.test.ts:233
 tests/script-failure-gate.test.ts:265
 tests/secret-names.test.ts:13
 tests/self-maintain.test.ts:20
@@ -416161,6 +416172,7 @@ handoff/log/20261227T141304208Z-freebuff-freebuff-cloud-07e835.md:4
 handoff/log/20261227T204413018Z-freebuff-freebuff-cloud-07da93.md:3
 handoff/log/20261228T180935938Z-freebuff-freebuff-cloud-994192.md:4
 handoff/log/20261228T181323678Z-freebuff-freebuff-cloud-72814f.md:4
+handoff/log/20261228T182213712Z-freebuff-freebuff-cloud-98f576.md:4
 incomplete-contract-pieces/README.md:27
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:38
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:49
@@ -421755,6 +421767,7 @@ handoff/log/20261228T054845610Z-freebuff-freebuff-cloud-99daa6.md:6
 handoff/log/20261228T055653158Z-freebuff-freebuff-cloud-4bcf71.md:6
 handoff/log/20261228T180935938Z-freebuff-freebuff-cloud-994192.md:6
 handoff/log/20261228T181323678Z-freebuff-freebuff-cloud-72814f.md:6
+handoff/log/20261228T182213712Z-freebuff-freebuff-cloud-98f576.md:6
 jobs/queue-triage.json:120
 jobs/queue-triage.json:272
 jobs/queue-triage.json:408
@@ -424141,6 +424154,7 @@ handoff/log/20261227T080055925Z-freebuff-freebuff-cloud-b93c0d.md:3
 handoff/log/20261227T204413018Z-freebuff-freebuff-cloud-07da93.md:6
 handoff/log/20261228T180935938Z-freebuff-freebuff-cloud-994192.md:4
 handoff/log/20261228T181323678Z-freebuff-freebuff-cloud-72814f.md:4
+handoff/log/20261228T182213712Z-freebuff-freebuff-cloud-98f576.md:4
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol:123
 scripts/aave-health-sweep.ts:1128
 scripts/aave-health-sweep.ts:1285
@@ -431921,6 +431935,7 @@ handoff/log/20261228T054845610Z-freebuff-freebuff-cloud-99daa6.md:3
 handoff/log/20261228T133512380Z-freebuff-freebuff-cloud-38ec43.md:3
 handoff/log/20261228T180935938Z-freebuff-freebuff-cloud-994192.md:4
 handoff/log/20261228T181323678Z-freebuff-freebuff-cloud-72814f.md:4
+handoff/log/20261228T182213712Z-freebuff-freebuff-cloud-98f576.md:4
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:29
 jobs/queue-progress.json:23
 jobs/queue-triage.json:52
@@ -495929,8 +495944,8 @@ tests/replay-loop.test.ts:6
 tests/replay-loop.test.ts:434
 tests/replay.test.ts:196
 tests/rule-gate.test.ts:217
-tests/scout-targets.test.ts:175
-tests/scout-targets.test.ts:186
+tests/scout-targets.test.ts:176
+tests/scout-targets.test.ts:187
 tests/script-failure-gate.test.ts:100
 tests/self-maintain.test.ts:30
 tests/self-maintain.test.ts:45
@@ -518938,10 +518953,10 @@ tests/scout-targets.test.ts:80
 tests/scout-targets.test.ts:102
 tests/scout-targets.test.ts:109
 tests/scout-targets.test.ts:116
-tests/scout-targets.test.ts:124
-tests/scout-targets.test.ts:145
-tests/scout-targets.test.ts:177
+tests/scout-targets.test.ts:125
+tests/scout-targets.test.ts:146
 tests/scout-targets.test.ts:178
+tests/scout-targets.test.ts:179
 tests/script-failure-gate.test.ts:40
 tests/script-failure-gate.test.ts:63
 tests/script-failure-gate.test.ts:66
@@ -527249,6 +527264,7 @@ OPEN-WORK.json:5814
 OPEN-WORK.json:5822
 OPEN-WORK.json:5822
 OPEN-WORK.json:5882
+OPEN-WORK.json:5886
 READINESS.md:28
 READINESS.md:28
 READINESS.md:28
@@ -551410,6 +551426,7 @@ handoff/log/20261228T180935938Z-freebuff-freebuff-cloud-994192.md:6
 handoff/log/20261228T180935938Z-freebuff-freebuff-cloud-994192.md:6
 handoff/log/20261228T180935938Z-freebuff-freebuff-cloud-994192.md:6
 handoff/log/20261228T181323678Z-freebuff-freebuff-cloud-72814f.md:3
+handoff/log/20261228T182213712Z-freebuff-freebuff-cloud-98f576.md:3
 jobs/queue-triage.json:304
 jobs/queue-triage.json:304
 jobs/queue-triage.json:408
@@ -553659,13 +553676,13 @@ tests/rule-gate.test.ts:70
 tests/rule-gate.test.ts:73
 tests/runbook-lock.test.ts:6
 tests/runbook-lock.test.ts:8
-tests/scout-targets.test.ts:162
 tests/scout-targets.test.ts:163
 tests/scout-targets.test.ts:164
 tests/scout-targets.test.ts:165
 tests/scout-targets.test.ts:166
-tests/scout-targets.test.ts:185
-tests/scout-targets.test.ts:185
+tests/scout-targets.test.ts:167
+tests/scout-targets.test.ts:186
+tests/scout-targets.test.ts:186
 tests/script-failure-gate.test.ts:34
 tests/script-failure-gate.test.ts:43
 tests/script-failure-gate.test.ts:44
@@ -572778,6 +572795,7 @@ handoff/log/20261226T053224286Z-freebuff-freebuff-cloud-eec572.md:6
 handoff/log/20261227T050852390Z-freebuff-freebuff-cloud-aa45ac.md:6
 handoff/log/20261228T180935938Z-freebuff-freebuff-cloud-994192.md:6
 handoff/log/20261228T181323678Z-freebuff-freebuff-cloud-72814f.md:6
+handoff/log/20261228T182213712Z-freebuff-freebuff-cloud-98f576.md:6
 package.json:29
 package.json:80
 package.json:168
@@ -585519,6 +585537,7 @@ docs/INTEGRATIONS.md:153
 docs/KNOWN-ERRORS.md:286
 docs/KNOWN-ERRORS.md:287
 docs/KNOWN-ERRORS.md:289
+docs/KNOWN-ERRORS.md:320
 docs/KNOWN-ERRORS.md:363
 docs/KNOWN-ERRORS.md:363
 docs/KNOWN-ERRORS.md:501
@@ -586711,16 +586730,16 @@ tests/scout-targets.test.ts:81
 tests/scout-targets.test.ts:82
 tests/scout-targets.test.ts:82
 tests/scout-targets.test.ts:83
-tests/scout-targets.test.ts:148
-tests/scout-targets.test.ts:152
-tests/scout-targets.test.ts:152
-tests/scout-targets.test.ts:155
-tests/scout-targets.test.ts:222
-tests/scout-targets.test.ts:230
+tests/scout-targets.test.ts:149
+tests/scout-targets.test.ts:153
+tests/scout-targets.test.ts:153
+tests/scout-targets.test.ts:156
+tests/scout-targets.test.ts:223
 tests/scout-targets.test.ts:231
 tests/scout-targets.test.ts:232
 tests/scout-targets.test.ts:233
-tests/scout-targets.test.ts:233
+tests/scout-targets.test.ts:234
+tests/scout-targets.test.ts:234
 tests/script-failure-gate.test.ts:102
 tests/script-failure-gate.test.ts:102
 tests/script-failure-gate.test.ts:102
@@ -586880,6 +586899,7 @@ AGENTS.md:447
 AGENTS.md:447
 OPEN-WORK.json:4431
 OPEN-WORK.json:5440
+OPEN-WORK.json:5886
 config/agent-fleet.json:30
 criticality.json:6159
 criticality.json:6186
@@ -586988,6 +587008,8 @@ handoff/log/20261227T223558Z-freebuff-freebuff-cloud-7f3c9a.md:5
 handoff/log/20261227T232637833Z-freebuff-freebuff-cloud-658476.md:5
 handoff/log/20261228T005337899Z-freebuff-freebuff-cloud-6deafd.md:5
 handoff/log/20261228T020831141Z-freebuff-freebuff-cloud-d70ec4.md:5
+handoff/log/20261228T182213712Z-freebuff-freebuff-cloud-98f576.md:3
+handoff/log/20261228T182213712Z-freebuff-freebuff-cloud-98f576.md:5
 scripts/known-errors-check.ts:7
 scripts/known-errors-check.ts:137
 scripts/known-errors-check.ts:147
