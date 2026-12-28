@@ -16,15 +16,15 @@ full address to standard output on a run.
 | Item | Value |
 | --- | --- |
 | Pool | `0x87870B…4fA4E2` |
-| Window | 30 days, blocks 26408300..26624300 (216,001 blocks) |
-| Window dates | 2026-11-13T20:01:23.000Z to 2026-12-13T22:22:47.000Z |
+| Window | 30 days, blocks 26511828..26727828 (216,001 blocks) |
+| Window dates | 2026-11-28T06:07:59.000Z to 2026-12-28T09:08:11.000Z |
 | Log host | https://mainnet.gateway.tenderly.co |
-| Log requests | 3, largest accepted chunk 100,000 blocks |
-| Liquidation calls in the window | 7,071 |
-| Borrowers in the window | 3,886 |
-| Blocks with a liquidation | 956 |
+| Log requests | 578, largest accepted chunk 195 blocks |
+| Liquidation calls in the window | 6,254 |
+| Borrowers in the window | 3,609 |
+| Blocks with a liquidation | 846 |
 | Events in this table | 20 (the last 20) |
-| Events with a resolved crossing | 20 |
+| Events with a resolved crossing | 16 |
 | Events with any failed read | 0 |
 | Call host (state reads) | https://mainnet.gateway.tenderly.co, https://eth.drpc.org |
 
@@ -35,9 +35,584 @@ script starts at 100,000 blocks and halves on a refusal.
 
 | Log range | Host | Logs |
 | --- | --- | --- |
-| 26408300..26508299 | https://mainnet.gateway.tenderly.co | 953 |
-| 26508300..26608299 | https://mainnet.gateway.tenderly.co | 6114 |
-| 26608300..26624300 | https://mainnet.gateway.tenderly.co | 4 |
+| 26511828..26512608 | https://mainnet.gateway.tenderly.co | 0 |
+| 26512609..26513389 | https://mainnet.gateway.tenderly.co | 0 |
+| 26513390..26514170 | https://mainnet.gateway.tenderly.co | 2 |
+| 26514171..26514951 | https://mainnet.gateway.tenderly.co | 0 |
+| 26514952..26515732 | https://mainnet.gateway.tenderly.co | 0 |
+| 26515733..26516513 | https://mainnet.gateway.tenderly.co | 0 |
+| 26516514..26517294 | https://mainnet.gateway.tenderly.co | 0 |
+| 26517295..26518075 | https://mainnet.gateway.tenderly.co | 0 |
+| 26518076..26518856 | https://mainnet.gateway.tenderly.co | 0 |
+| 26518857..26519637 | https://mainnet.gateway.tenderly.co | 0 |
+| 26519638..26520418 | https://mainnet.gateway.tenderly.co | 8 |
+| 26520419..26521199 | https://mainnet.gateway.tenderly.co | 0 |
+| 26521200..26521980 | https://mainnet.gateway.tenderly.co | 0 |
+| 26521981..26522761 | https://mainnet.gateway.tenderly.co | 0 |
+| 26522762..26523542 | https://mainnet.gateway.tenderly.co | 0 |
+| 26523543..26524323 | https://mainnet.gateway.tenderly.co | 0 |
+| 26524324..26525104 | https://mainnet.gateway.tenderly.co | 0 |
+| 26525105..26525885 | https://mainnet.gateway.tenderly.co | 0 |
+| 26525886..26526275 | https://mainnet.gateway.tenderly.co | 0 |
+| 26526276..26526665 | https://mainnet.gateway.tenderly.co | 0 |
+| 26526666..26527055 | https://mainnet.gateway.tenderly.co | 0 |
+| 26527056..26527445 | https://mainnet.gateway.tenderly.co | 0 |
+| 26527446..26527835 | https://mainnet.gateway.tenderly.co | 5 |
+| 26527836..26528225 | https://mainnet.gateway.tenderly.co | 0 |
+| 26528226..26528615 | https://mainnet.gateway.tenderly.co | 0 |
+| 26528616..26529005 | https://mainnet.gateway.tenderly.co | 0 |
+| 26529006..26529395 | https://mainnet.gateway.tenderly.co | 0 |
+| 26529396..26529785 | https://mainnet.gateway.tenderly.co | 0 |
+| 26529786..26530175 | https://mainnet.gateway.tenderly.co | 0 |
+| 26530176..26530565 | https://mainnet.gateway.tenderly.co | 0 |
+| 26530566..26530955 | https://mainnet.gateway.tenderly.co | 0 |
+| 26530956..26531345 | https://mainnet.gateway.tenderly.co | 0 |
+| 26531346..26531735 | https://mainnet.gateway.tenderly.co | 0 |
+| 26531736..26532125 | https://mainnet.gateway.tenderly.co | 0 |
+| 26532126..26532515 | https://mainnet.gateway.tenderly.co | 0 |
+| 26532516..26532905 | https://mainnet.gateway.tenderly.co | 0 |
+| 26532906..26533295 | https://mainnet.gateway.tenderly.co | 0 |
+| 26533296..26533685 | https://mainnet.gateway.tenderly.co | 0 |
+| 26533686..26534075 | https://mainnet.gateway.tenderly.co | 0 |
+| 26534076..26534465 | https://mainnet.gateway.tenderly.co | 0 |
+| 26534466..26534855 | https://mainnet.gateway.tenderly.co | 0 |
+| 26534856..26535245 | https://mainnet.gateway.tenderly.co | 0 |
+| 26535246..26535635 | https://mainnet.gateway.tenderly.co | 0 |
+| 26535636..26536025 | https://mainnet.gateway.tenderly.co | 0 |
+| 26536026..26536415 | https://mainnet.gateway.tenderly.co | 0 |
+| 26536416..26536805 | https://mainnet.gateway.tenderly.co | 0 |
+| 26536806..26537195 | https://mainnet.gateway.tenderly.co | 0 |
+| 26537196..26537585 | https://mainnet.gateway.tenderly.co | 0 |
+| 26537586..26537975 | https://mainnet.gateway.tenderly.co | 0 |
+| 26537976..26538365 | https://mainnet.gateway.tenderly.co | 0 |
+| 26538366..26538755 | https://mainnet.gateway.tenderly.co | 1 |
+| 26538756..26539145 | https://mainnet.gateway.tenderly.co | 0 |
+| 26539146..26539535 | https://mainnet.gateway.tenderly.co | 1 |
+| 26539536..26539925 | https://mainnet.gateway.tenderly.co | 0 |
+| 26539926..26540315 | https://mainnet.gateway.tenderly.co | 0 |
+| 26540316..26540705 | https://mainnet.gateway.tenderly.co | 0 |
+| 26540706..26541095 | https://mainnet.gateway.tenderly.co | 0 |
+| 26541096..26541485 | https://mainnet.gateway.tenderly.co | 0 |
+| 26541486..26541875 | https://mainnet.gateway.tenderly.co | 0 |
+| 26541876..26542265 | https://mainnet.gateway.tenderly.co | 0 |
+| 26542266..26542655 | https://mainnet.gateway.tenderly.co | 0 |
+| 26542656..26543045 | https://mainnet.gateway.tenderly.co | 0 |
+| 26543046..26543435 | https://mainnet.gateway.tenderly.co | 0 |
+| 26543436..26543825 | https://mainnet.gateway.tenderly.co | 0 |
+| 26543826..26544215 | https://mainnet.gateway.tenderly.co | 0 |
+| 26544216..26544605 | https://mainnet.gateway.tenderly.co | 0 |
+| 26544606..26544995 | https://mainnet.gateway.tenderly.co | 0 |
+| 26544996..26545385 | https://mainnet.gateway.tenderly.co | 0 |
+| 26545386..26545775 | https://mainnet.gateway.tenderly.co | 2 |
+| 26545776..26546165 | https://mainnet.gateway.tenderly.co | 0 |
+| 26546166..26546555 | https://mainnet.gateway.tenderly.co | 0 |
+| 26546556..26546945 | https://mainnet.gateway.tenderly.co | 0 |
+| 26546946..26547335 | https://mainnet.gateway.tenderly.co | 0 |
+| 26547336..26547725 | https://mainnet.gateway.tenderly.co | 14 |
+| 26547726..26548115 | https://mainnet.gateway.tenderly.co | 16 |
+| 26548116..26548505 | https://mainnet.gateway.tenderly.co | 0 |
+| 26548506..26548895 | https://mainnet.gateway.tenderly.co | 348 |
+| 26548896..26549285 | https://mainnet.gateway.tenderly.co | 26 |
+| 26549286..26549675 | https://mainnet.gateway.tenderly.co | 318 |
+| 26549676..26550065 | https://mainnet.gateway.tenderly.co | 33 |
+| 26550066..26550455 | https://mainnet.gateway.tenderly.co | 0 |
+| 26550456..26550845 | https://mainnet.gateway.tenderly.co | 0 |
+| 26550846..26551235 | https://mainnet.gateway.tenderly.co | 0 |
+| 26551236..26551625 | https://mainnet.gateway.tenderly.co | 2 |
+| 26551626..26552015 | https://mainnet.gateway.tenderly.co | 1 |
+| 26552016..26552405 | https://mainnet.gateway.tenderly.co | 1 |
+| 26552406..26552795 | https://mainnet.gateway.tenderly.co | 1 |
+| 26552796..26553185 | https://mainnet.gateway.tenderly.co | 0 |
+| 26553186..26553575 | https://mainnet.gateway.tenderly.co | 0 |
+| 26553576..26553965 | https://mainnet.gateway.tenderly.co | 9 |
+| 26553966..26554355 | https://mainnet.gateway.tenderly.co | 6 |
+| 26554356..26554745 | https://mainnet.gateway.tenderly.co | 0 |
+| 26554746..26555135 | https://mainnet.gateway.tenderly.co | 3 |
+| 26555136..26555525 | https://mainnet.gateway.tenderly.co | 89 |
+| 26555526..26555915 | https://mainnet.gateway.tenderly.co | 9 |
+| 26555916..26556305 | https://mainnet.gateway.tenderly.co | 0 |
+| 26556306..26556695 | https://mainnet.gateway.tenderly.co | 0 |
+| 26556696..26557085 | https://mainnet.gateway.tenderly.co | 0 |
+| 26557086..26557475 | https://mainnet.gateway.tenderly.co | 0 |
+| 26557476..26557865 | https://mainnet.gateway.tenderly.co | 1 |
+| 26557866..26558255 | https://mainnet.gateway.tenderly.co | 0 |
+| 26558256..26558645 | https://mainnet.gateway.tenderly.co | 92 |
+| 26558646..26559035 | https://mainnet.gateway.tenderly.co | 117 |
+| 26559036..26559425 | https://mainnet.gateway.tenderly.co | 233 |
+| 26559426..26559815 | https://mainnet.gateway.tenderly.co | 11 |
+| 26559816..26560205 | https://mainnet.gateway.tenderly.co | 1587 |
+| 26560206..26560595 | https://mainnet.gateway.tenderly.co | 547 |
+| 26560596..26560985 | https://mainnet.gateway.tenderly.co | 558 |
+| 26560986..26561375 | https://mainnet.gateway.tenderly.co | 101 |
+| 26561376..26561765 | https://mainnet.gateway.tenderly.co | 22 |
+| 26561766..26562155 | https://mainnet.gateway.tenderly.co | 9 |
+| 26562156..26562545 | https://mainnet.gateway.tenderly.co | 3 |
+| 26562546..26562935 | https://mainnet.gateway.tenderly.co | 0 |
+| 26562936..26563325 | https://mainnet.gateway.tenderly.co | 25 |
+| 26563326..26563715 | https://mainnet.gateway.tenderly.co | 220 |
+| 26563716..26564105 | https://mainnet.gateway.tenderly.co | 817 |
+| 26564106..26564495 | https://mainnet.gateway.tenderly.co | 730 |
+| 26564496..26564885 | https://mainnet.gateway.tenderly.co | 21 |
+| 26564886..26565275 | https://mainnet.gateway.tenderly.co | 19 |
+| 26565276..26565665 | https://mainnet.gateway.tenderly.co | 6 |
+| 26565666..26566055 | https://mainnet.gateway.tenderly.co | 10 |
+| 26566056..26566445 | https://mainnet.gateway.tenderly.co | 5 |
+| 26566446..26566835 | https://mainnet.gateway.tenderly.co | 7 |
+| 26566836..26567225 | https://mainnet.gateway.tenderly.co | 3 |
+| 26567226..26567615 | https://mainnet.gateway.tenderly.co | 33 |
+| 26567616..26568005 | https://mainnet.gateway.tenderly.co | 0 |
+| 26568006..26568395 | https://mainnet.gateway.tenderly.co | 0 |
+| 26568396..26568785 | https://mainnet.gateway.tenderly.co | 0 |
+| 26568786..26569175 | https://mainnet.gateway.tenderly.co | 0 |
+| 26569176..26569565 | https://mainnet.gateway.tenderly.co | 0 |
+| 26569566..26569955 | https://mainnet.gateway.tenderly.co | 0 |
+| 26569956..26570345 | https://mainnet.gateway.tenderly.co | 0 |
+| 26570346..26570735 | https://mainnet.gateway.tenderly.co | 0 |
+| 26570736..26571125 | https://mainnet.gateway.tenderly.co | 1 |
+| 26571126..26571515 | https://mainnet.gateway.tenderly.co | 0 |
+| 26571516..26571905 | https://mainnet.gateway.tenderly.co | 0 |
+| 26571906..26572295 | https://mainnet.gateway.tenderly.co | 0 |
+| 26572296..26572685 | https://mainnet.gateway.tenderly.co | 0 |
+| 26572686..26573075 | https://mainnet.gateway.tenderly.co | 0 |
+| 26573076..26573465 | https://mainnet.gateway.tenderly.co | 0 |
+| 26573466..26573855 | https://mainnet.gateway.tenderly.co | 0 |
+| 26573856..26574245 | https://mainnet.gateway.tenderly.co | 0 |
+| 26574246..26574635 | https://mainnet.gateway.tenderly.co | 0 |
+| 26574636..26575025 | https://mainnet.gateway.tenderly.co | 0 |
+| 26575026..26575415 | https://mainnet.gateway.tenderly.co | 0 |
+| 26575416..26575805 | https://mainnet.gateway.tenderly.co | 0 |
+| 26575806..26576195 | https://mainnet.gateway.tenderly.co | 0 |
+| 26576196..26576585 | https://mainnet.gateway.tenderly.co | 0 |
+| 26576586..26576975 | https://mainnet.gateway.tenderly.co | 0 |
+| 26576976..26577365 | https://mainnet.gateway.tenderly.co | 0 |
+| 26577366..26577755 | https://mainnet.gateway.tenderly.co | 2 |
+| 26577756..26578145 | https://mainnet.gateway.tenderly.co | 0 |
+| 26578146..26578535 | https://mainnet.gateway.tenderly.co | 0 |
+| 26578536..26578925 | https://mainnet.gateway.tenderly.co | 0 |
+| 26578926..26579315 | https://mainnet.gateway.tenderly.co | 0 |
+| 26579316..26579705 | https://mainnet.gateway.tenderly.co | 0 |
+| 26579706..26580095 | https://mainnet.gateway.tenderly.co | 0 |
+| 26580096..26580485 | https://mainnet.gateway.tenderly.co | 0 |
+| 26580486..26580875 | https://mainnet.gateway.tenderly.co | 0 |
+| 26580876..26581265 | https://mainnet.gateway.tenderly.co | 0 |
+| 26581266..26581655 | https://mainnet.gateway.tenderly.co | 0 |
+| 26581656..26582045 | https://mainnet.gateway.tenderly.co | 0 |
+| 26582046..26582435 | https://mainnet.gateway.tenderly.co | 2 |
+| 26582436..26582825 | https://mainnet.gateway.tenderly.co | 0 |
+| 26582826..26583215 | https://mainnet.gateway.tenderly.co | 8 |
+| 26583216..26583605 | https://mainnet.gateway.tenderly.co | 0 |
+| 26583606..26583995 | https://mainnet.gateway.tenderly.co | 0 |
+| 26583996..26584385 | https://mainnet.gateway.tenderly.co | 0 |
+| 26584386..26584775 | https://mainnet.gateway.tenderly.co | 0 |
+| 26584776..26585165 | https://mainnet.gateway.tenderly.co | 0 |
+| 26585166..26585555 | https://mainnet.gateway.tenderly.co | 0 |
+| 26585556..26585945 | https://mainnet.gateway.tenderly.co | 0 |
+| 26585946..26586335 | https://mainnet.gateway.tenderly.co | 0 |
+| 26586336..26586725 | https://mainnet.gateway.tenderly.co | 0 |
+| 26586726..26587115 | https://mainnet.gateway.tenderly.co | 0 |
+| 26587116..26587505 | https://mainnet.gateway.tenderly.co | 0 |
+| 26587506..26587895 | https://mainnet.gateway.tenderly.co | 1 |
+| 26587896..26588285 | https://mainnet.gateway.tenderly.co | 0 |
+| 26588286..26588675 | https://mainnet.gateway.tenderly.co | 0 |
+| 26588676..26589065 | https://mainnet.gateway.tenderly.co | 0 |
+| 26589066..26589455 | https://mainnet.gateway.tenderly.co | 0 |
+| 26589456..26589845 | https://mainnet.gateway.tenderly.co | 0 |
+| 26589846..26590235 | https://mainnet.gateway.tenderly.co | 0 |
+| 26590236..26590625 | https://mainnet.gateway.tenderly.co | 2 |
+| 26590626..26591015 | https://mainnet.gateway.tenderly.co | 6 |
+| 26591016..26591405 | https://mainnet.gateway.tenderly.co | 3 |
+| 26591406..26591795 | https://mainnet.gateway.tenderly.co | 0 |
+| 26591796..26592185 | https://mainnet.gateway.tenderly.co | 0 |
+| 26592186..26592575 | https://mainnet.gateway.tenderly.co | 0 |
+| 26592576..26592965 | https://mainnet.gateway.tenderly.co | 0 |
+| 26592966..26593355 | https://mainnet.gateway.tenderly.co | 0 |
+| 26593356..26593745 | https://mainnet.gateway.tenderly.co | 0 |
+| 26593746..26594135 | https://mainnet.gateway.tenderly.co | 0 |
+| 26594136..26594525 | https://mainnet.gateway.tenderly.co | 0 |
+| 26594526..26594915 | https://mainnet.gateway.tenderly.co | 0 |
+| 26594916..26595305 | https://mainnet.gateway.tenderly.co | 0 |
+| 26595306..26595695 | https://mainnet.gateway.tenderly.co | 0 |
+| 26595696..26596085 | https://mainnet.gateway.tenderly.co | 0 |
+| 26596086..26596475 | https://mainnet.gateway.tenderly.co | 0 |
+| 26596476..26596865 | https://mainnet.gateway.tenderly.co | 5 |
+| 26596866..26597255 | https://mainnet.gateway.tenderly.co | 1 |
+| 26597256..26597645 | https://mainnet.gateway.tenderly.co | 0 |
+| 26597646..26598035 | https://mainnet.gateway.tenderly.co | 2 |
+| 26598036..26598425 | https://mainnet.gateway.tenderly.co | 0 |
+| 26598426..26598815 | https://mainnet.gateway.tenderly.co | 2 |
+| 26598816..26599205 | https://mainnet.gateway.tenderly.co | 0 |
+| 26599206..26599595 | https://mainnet.gateway.tenderly.co | 0 |
+| 26599596..26599985 | https://mainnet.gateway.tenderly.co | 0 |
+| 26599986..26600375 | https://mainnet.gateway.tenderly.co | 0 |
+| 26600376..26600765 | https://mainnet.gateway.tenderly.co | 0 |
+| 26600766..26601155 | https://mainnet.gateway.tenderly.co | 0 |
+| 26601156..26601545 | https://mainnet.gateway.tenderly.co | 0 |
+| 26601546..26601935 | https://mainnet.gateway.tenderly.co | 0 |
+| 26601936..26602325 | https://mainnet.gateway.tenderly.co | 0 |
+| 26602326..26602715 | https://mainnet.gateway.tenderly.co | 0 |
+| 26602716..26603105 | https://mainnet.gateway.tenderly.co | 0 |
+| 26603106..26603495 | https://mainnet.gateway.tenderly.co | 0 |
+| 26603496..26603885 | https://mainnet.gateway.tenderly.co | 0 |
+| 26603886..26604275 | https://mainnet.gateway.tenderly.co | 0 |
+| 26604276..26604665 | https://mainnet.gateway.tenderly.co | 2 |
+| 26604666..26605055 | https://mainnet.gateway.tenderly.co | 0 |
+| 26605056..26605445 | https://mainnet.gateway.tenderly.co | 0 |
+| 26605446..26605835 | https://mainnet.gateway.tenderly.co | 1 |
+| 26605836..26606225 | https://mainnet.gateway.tenderly.co | 0 |
+| 26606226..26606615 | https://mainnet.gateway.tenderly.co | 0 |
+| 26606616..26607005 | https://mainnet.gateway.tenderly.co | 0 |
+| 26607006..26607395 | https://mainnet.gateway.tenderly.co | 0 |
+| 26607396..26607785 | https://mainnet.gateway.tenderly.co | 4 |
+| 26607786..26608175 | https://mainnet.gateway.tenderly.co | 0 |
+| 26608176..26608565 | https://mainnet.gateway.tenderly.co | 0 |
+| 26608566..26608955 | https://mainnet.gateway.tenderly.co | 0 |
+| 26608956..26609345 | https://mainnet.gateway.tenderly.co | 1 |
+| 26609346..26609735 | https://mainnet.gateway.tenderly.co | 0 |
+| 26609736..26610125 | https://mainnet.gateway.tenderly.co | 1 |
+| 26610126..26610515 | https://mainnet.gateway.tenderly.co | 0 |
+| 26610516..26610905 | https://mainnet.gateway.tenderly.co | 0 |
+| 26610906..26611295 | https://mainnet.gateway.tenderly.co | 0 |
+| 26611296..26611685 | https://mainnet.gateway.tenderly.co | 0 |
+| 26611686..26612075 | https://mainnet.gateway.tenderly.co | 0 |
+| 26612076..26612465 | https://mainnet.gateway.tenderly.co | 0 |
+| 26612466..26612855 | https://mainnet.gateway.tenderly.co | 0 |
+| 26612856..26613245 | https://mainnet.gateway.tenderly.co | 0 |
+| 26613246..26613635 | https://mainnet.gateway.tenderly.co | 0 |
+| 26613636..26614025 | https://mainnet.gateway.tenderly.co | 0 |
+| 26614026..26614415 | https://mainnet.gateway.tenderly.co | 0 |
+| 26614416..26614805 | https://mainnet.gateway.tenderly.co | 0 |
+| 26614806..26615195 | https://mainnet.gateway.tenderly.co | 0 |
+| 26615196..26615585 | https://mainnet.gateway.tenderly.co | 0 |
+| 26615586..26615975 | https://mainnet.gateway.tenderly.co | 0 |
+| 26615976..26616365 | https://mainnet.gateway.tenderly.co | 0 |
+| 26616366..26616755 | https://mainnet.gateway.tenderly.co | 0 |
+| 26616756..26617145 | https://mainnet.gateway.tenderly.co | 0 |
+| 26617146..26617535 | https://mainnet.gateway.tenderly.co | 0 |
+| 26617536..26617925 | https://mainnet.gateway.tenderly.co | 0 |
+| 26617926..26618315 | https://mainnet.gateway.tenderly.co | 0 |
+| 26618316..26618705 | https://mainnet.gateway.tenderly.co | 0 |
+| 26618706..26619095 | https://mainnet.gateway.tenderly.co | 0 |
+| 26619096..26619485 | https://mainnet.gateway.tenderly.co | 0 |
+| 26619486..26619875 | https://mainnet.gateway.tenderly.co | 0 |
+| 26619876..26620265 | https://mainnet.gateway.tenderly.co | 0 |
+| 26620266..26620655 | https://mainnet.gateway.tenderly.co | 0 |
+| 26620656..26621045 | https://mainnet.gateway.tenderly.co | 0 |
+| 26621046..26621435 | https://mainnet.gateway.tenderly.co | 0 |
+| 26621436..26621825 | https://mainnet.gateway.tenderly.co | 0 |
+| 26621826..26622215 | https://mainnet.gateway.tenderly.co | 0 |
+| 26622216..26622605 | https://mainnet.gateway.tenderly.co | 1 |
+| 26622606..26622995 | https://mainnet.gateway.tenderly.co | 0 |
+| 26622996..26623385 | https://mainnet.gateway.tenderly.co | 0 |
+| 26623386..26623775 | https://mainnet.gateway.tenderly.co | 0 |
+| 26623776..26624165 | https://mainnet.gateway.tenderly.co | 1 |
+| 26624166..26624555 | https://mainnet.gateway.tenderly.co | 0 |
+| 26624556..26624945 | https://mainnet.gateway.tenderly.co | 0 |
+| 26624946..26625335 | https://mainnet.gateway.tenderly.co | 4 |
+| 26625336..26625725 | https://mainnet.gateway.tenderly.co | 2 |
+| 26625726..26626115 | https://mainnet.gateway.tenderly.co | 0 |
+| 26626116..26626505 | https://mainnet.gateway.tenderly.co | 0 |
+| 26626506..26626895 | https://mainnet.gateway.tenderly.co | 1 |
+| 26626896..26627285 | https://mainnet.gateway.tenderly.co | 0 |
+| 26627286..26627675 | https://mainnet.gateway.tenderly.co | 0 |
+| 26627676..26628065 | https://mainnet.gateway.tenderly.co | 0 |
+| 26628066..26628455 | https://mainnet.gateway.tenderly.co | 0 |
+| 26628456..26628845 | https://mainnet.gateway.tenderly.co | 0 |
+| 26628846..26629235 | https://mainnet.gateway.tenderly.co | 0 |
+| 26629236..26629625 | https://mainnet.gateway.tenderly.co | 0 |
+| 26629626..26630015 | https://mainnet.gateway.tenderly.co | 0 |
+| 26630016..26630405 | https://mainnet.gateway.tenderly.co | 0 |
+| 26630406..26630795 | https://mainnet.gateway.tenderly.co | 1 |
+| 26630796..26631185 | https://mainnet.gateway.tenderly.co | 0 |
+| 26631186..26631575 | https://mainnet.gateway.tenderly.co | 7 |
+| 26631576..26631965 | https://mainnet.gateway.tenderly.co | 23 |
+| 26631966..26632355 | https://mainnet.gateway.tenderly.co | 2 |
+| 26632356..26632745 | https://mainnet.gateway.tenderly.co | 0 |
+| 26632746..26633135 | https://mainnet.gateway.tenderly.co | 1 |
+| 26633136..26633525 | https://mainnet.gateway.tenderly.co | 5 |
+| 26633526..26633915 | https://mainnet.gateway.tenderly.co | 1 |
+| 26633916..26634305 | https://mainnet.gateway.tenderly.co | 9 |
+| 26634306..26634695 | https://mainnet.gateway.tenderly.co | 6 |
+| 26634696..26635085 | https://mainnet.gateway.tenderly.co | 0 |
+| 26635086..26635475 | https://mainnet.gateway.tenderly.co | 0 |
+| 26635476..26635865 | https://mainnet.gateway.tenderly.co | 0 |
+| 26635866..26636255 | https://mainnet.gateway.tenderly.co | 0 |
+| 26636256..26636645 | https://mainnet.gateway.tenderly.co | 0 |
+| 26636646..26637035 | https://mainnet.gateway.tenderly.co | 0 |
+| 26637036..26637425 | https://mainnet.gateway.tenderly.co | 0 |
+| 26637426..26637815 | https://mainnet.gateway.tenderly.co | 0 |
+| 26637816..26638205 | https://mainnet.gateway.tenderly.co | 0 |
+| 26638206..26638595 | https://mainnet.gateway.tenderly.co | 0 |
+| 26638596..26638985 | https://mainnet.gateway.tenderly.co | 0 |
+| 26638986..26639375 | https://mainnet.gateway.tenderly.co | 1 |
+| 26639376..26639765 | https://mainnet.gateway.tenderly.co | 0 |
+| 26639766..26640155 | https://mainnet.gateway.tenderly.co | 0 |
+| 26640156..26640545 | https://mainnet.gateway.tenderly.co | 4 |
+| 26640546..26640935 | https://mainnet.gateway.tenderly.co | 0 |
+| 26640936..26641325 | https://mainnet.gateway.tenderly.co | 0 |
+| 26641326..26641715 | https://mainnet.gateway.tenderly.co | 0 |
+| 26641716..26642105 | https://mainnet.gateway.tenderly.co | 7 |
+| 26642106..26642495 | https://mainnet.gateway.tenderly.co | 0 |
+| 26642496..26642885 | https://mainnet.gateway.tenderly.co | 0 |
+| 26642886..26643275 | https://mainnet.gateway.tenderly.co | 0 |
+| 26643276..26643665 | https://mainnet.gateway.tenderly.co | 8 |
+| 26643666..26644055 | https://mainnet.gateway.tenderly.co | 6 |
+| 26644056..26644445 | https://mainnet.gateway.tenderly.co | 5 |
+| 26644446..26644835 | https://mainnet.gateway.tenderly.co | 0 |
+| 26644836..26645225 | https://mainnet.gateway.tenderly.co | 0 |
+| 26645226..26645615 | https://mainnet.gateway.tenderly.co | 0 |
+| 26645616..26646005 | https://mainnet.gateway.tenderly.co | 1 |
+| 26646006..26646395 | https://mainnet.gateway.tenderly.co | 0 |
+| 26646396..26646785 | https://mainnet.gateway.tenderly.co | 1 |
+| 26646786..26647175 | https://mainnet.gateway.tenderly.co | 0 |
+| 26647176..26647565 | https://mainnet.gateway.tenderly.co | 0 |
+| 26647566..26647955 | https://mainnet.gateway.tenderly.co | 0 |
+| 26647956..26648345 | https://mainnet.gateway.tenderly.co | 0 |
+| 26648346..26648735 | https://mainnet.gateway.tenderly.co | 1 |
+| 26648736..26649125 | https://mainnet.gateway.tenderly.co | 0 |
+| 26649126..26649515 | https://mainnet.gateway.tenderly.co | 0 |
+| 26649516..26649905 | https://mainnet.gateway.tenderly.co | 0 |
+| 26649906..26650295 | https://mainnet.gateway.tenderly.co | 0 |
+| 26650296..26650685 | https://mainnet.gateway.tenderly.co | 0 |
+| 26650686..26651075 | https://mainnet.gateway.tenderly.co | 0 |
+| 26651076..26651465 | https://mainnet.gateway.tenderly.co | 0 |
+| 26651466..26651855 | https://mainnet.gateway.tenderly.co | 0 |
+| 26651856..26652245 | https://mainnet.gateway.tenderly.co | 0 |
+| 26652246..26652635 | https://mainnet.gateway.tenderly.co | 0 |
+| 26652636..26653025 | https://mainnet.gateway.tenderly.co | 0 |
+| 26653026..26653415 | https://mainnet.gateway.tenderly.co | 1 |
+| 26653416..26653805 | https://mainnet.gateway.tenderly.co | 1 |
+| 26653806..26654195 | https://mainnet.gateway.tenderly.co | 0 |
+| 26654196..26654585 | https://mainnet.gateway.tenderly.co | 4 |
+| 26654586..26654975 | https://mainnet.gateway.tenderly.co | 0 |
+| 26654976..26655365 | https://mainnet.gateway.tenderly.co | 0 |
+| 26655366..26655755 | https://mainnet.gateway.tenderly.co | 0 |
+| 26655756..26656145 | https://mainnet.gateway.tenderly.co | 0 |
+| 26656146..26656535 | https://mainnet.gateway.tenderly.co | 0 |
+| 26656536..26656925 | https://mainnet.gateway.tenderly.co | 0 |
+| 26656926..26657315 | https://mainnet.gateway.tenderly.co | 0 |
+| 26657316..26657705 | https://mainnet.gateway.tenderly.co | 0 |
+| 26657706..26658095 | https://mainnet.gateway.tenderly.co | 0 |
+| 26658096..26658485 | https://mainnet.gateway.tenderly.co | 0 |
+| 26658486..26658875 | https://mainnet.gateway.tenderly.co | 0 |
+| 26658876..26659265 | https://mainnet.gateway.tenderly.co | 0 |
+| 26659266..26659655 | https://mainnet.gateway.tenderly.co | 0 |
+| 26659656..26660045 | https://mainnet.gateway.tenderly.co | 0 |
+| 26660046..26660435 | https://mainnet.gateway.tenderly.co | 0 |
+| 26660436..26660825 | https://mainnet.gateway.tenderly.co | 0 |
+| 26660826..26661215 | https://mainnet.gateway.tenderly.co | 2 |
+| 26661216..26661605 | https://mainnet.gateway.tenderly.co | 0 |
+| 26661606..26661995 | https://mainnet.gateway.tenderly.co | 0 |
+| 26661996..26662385 | https://mainnet.gateway.tenderly.co | 0 |
+| 26662386..26662775 | https://mainnet.gateway.tenderly.co | 0 |
+| 26662776..26663165 | https://mainnet.gateway.tenderly.co | 0 |
+| 26663166..26663555 | https://mainnet.gateway.tenderly.co | 0 |
+| 26663556..26663945 | https://mainnet.gateway.tenderly.co | 0 |
+| 26663946..26664335 | https://mainnet.gateway.tenderly.co | 0 |
+| 26664336..26664725 | https://mainnet.gateway.tenderly.co | 0 |
+| 26664726..26665115 | https://mainnet.gateway.tenderly.co | 0 |
+| 26665116..26665505 | https://mainnet.gateway.tenderly.co | 0 |
+| 26665506..26665895 | https://mainnet.gateway.tenderly.co | 0 |
+| 26665896..26666285 | https://mainnet.gateway.tenderly.co | 0 |
+| 26666286..26666675 | https://mainnet.gateway.tenderly.co | 0 |
+| 26666676..26667065 | https://mainnet.gateway.tenderly.co | 0 |
+| 26667066..26667455 | https://mainnet.gateway.tenderly.co | 0 |
+| 26667456..26667845 | https://mainnet.gateway.tenderly.co | 0 |
+| 26667846..26668235 | https://mainnet.gateway.tenderly.co | 0 |
+| 26668236..26668625 | https://mainnet.gateway.tenderly.co | 0 |
+| 26668626..26669015 | https://mainnet.gateway.tenderly.co | 1 |
+| 26669016..26669405 | https://mainnet.gateway.tenderly.co | 0 |
+| 26669406..26669795 | https://mainnet.gateway.tenderly.co | 0 |
+| 26669796..26670185 | https://mainnet.gateway.tenderly.co | 0 |
+| 26670186..26670575 | https://mainnet.gateway.tenderly.co | 0 |
+| 26670576..26670965 | https://mainnet.gateway.tenderly.co | 0 |
+| 26670966..26671355 | https://mainnet.gateway.tenderly.co | 0 |
+| 26671356..26671745 | https://mainnet.gateway.tenderly.co | 0 |
+| 26671746..26672135 | https://mainnet.gateway.tenderly.co | 0 |
+| 26672136..26672525 | https://mainnet.gateway.tenderly.co | 0 |
+| 26672526..26672915 | https://mainnet.gateway.tenderly.co | 0 |
+| 26672916..26673305 | https://mainnet.gateway.tenderly.co | 0 |
+| 26673306..26673695 | https://mainnet.gateway.tenderly.co | 0 |
+| 26673696..26674085 | https://mainnet.gateway.tenderly.co | 0 |
+| 26674086..26674475 | https://mainnet.gateway.tenderly.co | 0 |
+| 26674476..26674865 | https://mainnet.gateway.tenderly.co | 0 |
+| 26674866..26675255 | https://mainnet.gateway.tenderly.co | 0 |
+| 26675256..26675645 | https://mainnet.gateway.tenderly.co | 1 |
+| 26675646..26676035 | https://mainnet.gateway.tenderly.co | 0 |
+| 26676036..26676425 | https://mainnet.gateway.tenderly.co | 0 |
+| 26676426..26676815 | https://mainnet.gateway.tenderly.co | 0 |
+| 26676816..26677205 | https://mainnet.gateway.tenderly.co | 0 |
+| 26677206..26677595 | https://mainnet.gateway.tenderly.co | 0 |
+| 26677596..26677985 | https://mainnet.gateway.tenderly.co | 1 |
+| 26677986..26678375 | https://mainnet.gateway.tenderly.co | 0 |
+| 26678376..26678765 | https://mainnet.gateway.tenderly.co | 1 |
+| 26678766..26679155 | https://mainnet.gateway.tenderly.co | 0 |
+| 26679156..26679545 | https://mainnet.gateway.tenderly.co | 1 |
+| 26679546..26679935 | https://mainnet.gateway.tenderly.co | 0 |
+| 26679936..26680325 | https://mainnet.gateway.tenderly.co | 0 |
+| 26680326..26680715 | https://mainnet.gateway.tenderly.co | 0 |
+| 26680716..26681105 | https://mainnet.gateway.tenderly.co | 0 |
+| 26681106..26681495 | https://mainnet.gateway.tenderly.co | 1 |
+| 26681496..26681885 | https://mainnet.gateway.tenderly.co | 0 |
+| 26681886..26682275 | https://mainnet.gateway.tenderly.co | 0 |
+| 26682276..26682665 | https://mainnet.gateway.tenderly.co | 1 |
+| 26682666..26683055 | https://mainnet.gateway.tenderly.co | 0 |
+| 26683056..26683445 | https://mainnet.gateway.tenderly.co | 0 |
+| 26683446..26683835 | https://mainnet.gateway.tenderly.co | 0 |
+| 26683836..26684225 | https://mainnet.gateway.tenderly.co | 0 |
+| 26684226..26684615 | https://mainnet.gateway.tenderly.co | 1 |
+| 26684616..26685005 | https://mainnet.gateway.tenderly.co | 0 |
+| 26685006..26685395 | https://mainnet.gateway.tenderly.co | 0 |
+| 26685396..26685785 | https://mainnet.gateway.tenderly.co | 0 |
+| 26685786..26686175 | https://mainnet.gateway.tenderly.co | 0 |
+| 26686176..26686565 | https://mainnet.gateway.tenderly.co | 0 |
+| 26686566..26686955 | https://mainnet.gateway.tenderly.co | 0 |
+| 26686956..26687345 | https://mainnet.gateway.tenderly.co | 1 |
+| 26687346..26687735 | https://mainnet.gateway.tenderly.co | 1 |
+| 26687736..26688125 | https://mainnet.gateway.tenderly.co | 0 |
+| 26688126..26688515 | https://mainnet.gateway.tenderly.co | 1 |
+| 26688516..26688905 | https://mainnet.gateway.tenderly.co | 0 |
+| 26688906..26689295 | https://mainnet.gateway.tenderly.co | 1 |
+| 26689296..26689685 | https://mainnet.gateway.tenderly.co | 0 |
+| 26689686..26690075 | https://mainnet.gateway.tenderly.co | 4 |
+| 26690076..26690465 | https://mainnet.gateway.tenderly.co | 0 |
+| 26690466..26690855 | https://mainnet.gateway.tenderly.co | 0 |
+| 26690856..26691245 | https://mainnet.gateway.tenderly.co | 1 |
+| 26691246..26691635 | https://mainnet.gateway.tenderly.co | 0 |
+| 26691636..26692025 | https://mainnet.gateway.tenderly.co | 0 |
+| 26692026..26692415 | https://mainnet.gateway.tenderly.co | 0 |
+| 26692416..26692805 | https://mainnet.gateway.tenderly.co | 0 |
+| 26692806..26693195 | https://mainnet.gateway.tenderly.co | 0 |
+| 26693196..26693585 | https://mainnet.gateway.tenderly.co | 2 |
+| 26693586..26693975 | https://mainnet.gateway.tenderly.co | 0 |
+| 26693976..26694365 | https://mainnet.gateway.tenderly.co | 0 |
+| 26694366..26694755 | https://mainnet.gateway.tenderly.co | 0 |
+| 26694756..26695145 | https://mainnet.gateway.tenderly.co | 0 |
+| 26695146..26695535 | https://mainnet.gateway.tenderly.co | 0 |
+| 26695536..26695925 | https://mainnet.gateway.tenderly.co | 0 |
+| 26695926..26696315 | https://mainnet.gateway.tenderly.co | 0 |
+| 26696316..26696705 | https://mainnet.gateway.tenderly.co | 1 |
+| 26696706..26697095 | https://mainnet.gateway.tenderly.co | 0 |
+| 26697096..26697485 | https://mainnet.gateway.tenderly.co | 0 |
+| 26697486..26697875 | https://mainnet.gateway.tenderly.co | 0 |
+| 26697876..26698265 | https://mainnet.gateway.tenderly.co | 0 |
+| 26698266..26698655 | https://mainnet.gateway.tenderly.co | 0 |
+| 26698656..26699045 | https://mainnet.gateway.tenderly.co | 0 |
+| 26699046..26699435 | https://mainnet.gateway.tenderly.co | 0 |
+| 26699436..26699825 | https://mainnet.gateway.tenderly.co | 0 |
+| 26699826..26700215 | https://mainnet.gateway.tenderly.co | 0 |
+| 26700216..26700605 | https://mainnet.gateway.tenderly.co | 0 |
+| 26700606..26700995 | https://mainnet.gateway.tenderly.co | 0 |
+| 26700996..26701385 | https://mainnet.gateway.tenderly.co | 2 |
+| 26701386..26701775 | https://mainnet.gateway.tenderly.co | 1 |
+| 26701776..26702165 | https://mainnet.gateway.tenderly.co | 0 |
+| 26702166..26702555 | https://mainnet.gateway.tenderly.co | 0 |
+| 26702556..26702945 | https://mainnet.gateway.tenderly.co | 0 |
+| 26702946..26703335 | https://mainnet.gateway.tenderly.co | 0 |
+| 26703336..26703725 | https://mainnet.gateway.tenderly.co | 1 |
+| 26703726..26704115 | https://mainnet.gateway.tenderly.co | 1 |
+| 26704116..26704505 | https://mainnet.gateway.tenderly.co | 0 |
+| 26704506..26704895 | https://mainnet.gateway.tenderly.co | 0 |
+| 26704896..26705285 | https://mainnet.gateway.tenderly.co | 0 |
+| 26705286..26705675 | https://mainnet.gateway.tenderly.co | 0 |
+| 26705676..26706065 | https://mainnet.gateway.tenderly.co | 0 |
+| 26706066..26706455 | https://mainnet.gateway.tenderly.co | 0 |
+| 26706456..26706845 | https://mainnet.gateway.tenderly.co | 1 |
+| 26706846..26707235 | https://mainnet.gateway.tenderly.co | 1 |
+| 26707236..26707625 | https://mainnet.gateway.tenderly.co | 0 |
+| 26707626..26708015 | https://mainnet.gateway.tenderly.co | 0 |
+| 26708016..26708405 | https://mainnet.gateway.tenderly.co | 0 |
+| 26708406..26708795 | https://mainnet.gateway.tenderly.co | 0 |
+| 26708796..26709185 | https://mainnet.gateway.tenderly.co | 0 |
+| 26709186..26709575 | https://mainnet.gateway.tenderly.co | 0 |
+| 26709576..26709965 | https://mainnet.gateway.tenderly.co | 0 |
+| 26709966..26710355 | https://mainnet.gateway.tenderly.co | 0 |
+| 26710356..26710745 | https://mainnet.gateway.tenderly.co | 0 |
+| 26710746..26711135 | https://mainnet.gateway.tenderly.co | 0 |
+| 26711136..26711525 | https://mainnet.gateway.tenderly.co | 0 |
+| 26711526..26711720 | https://mainnet.gateway.tenderly.co | 0 |
+| 26711721..26711915 | https://mainnet.gateway.tenderly.co | 0 |
+| 26711916..26712110 | https://mainnet.gateway.tenderly.co | 0 |
+| 26712111..26712305 | https://mainnet.gateway.tenderly.co | 0 |
+| 26712306..26712500 | https://mainnet.gateway.tenderly.co | 0 |
+| 26712501..26712695 | https://mainnet.gateway.tenderly.co | 0 |
+| 26712696..26712890 | https://mainnet.gateway.tenderly.co | 0 |
+| 26712891..26713085 | https://mainnet.gateway.tenderly.co | 0 |
+| 26713086..26713280 | https://mainnet.gateway.tenderly.co | 0 |
+| 26713281..26713475 | https://mainnet.gateway.tenderly.co | 0 |
+| 26713476..26713670 | https://mainnet.gateway.tenderly.co | 0 |
+| 26713671..26713865 | https://mainnet.gateway.tenderly.co | 0 |
+| 26713866..26714060 | https://mainnet.gateway.tenderly.co | 0 |
+| 26714061..26714255 | https://mainnet.gateway.tenderly.co | 0 |
+| 26714256..26714450 | https://mainnet.gateway.tenderly.co | 0 |
+| 26714451..26714645 | https://mainnet.gateway.tenderly.co | 0 |
+| 26714646..26714840 | https://mainnet.gateway.tenderly.co | 0 |
+| 26714841..26715035 | https://mainnet.gateway.tenderly.co | 0 |
+| 26715036..26715230 | https://mainnet.gateway.tenderly.co | 0 |
+| 26715231..26715425 | https://mainnet.gateway.tenderly.co | 0 |
+| 26715426..26715620 | https://mainnet.gateway.tenderly.co | 0 |
+| 26715621..26715815 | https://mainnet.gateway.tenderly.co | 0 |
+| 26715816..26716010 | https://mainnet.gateway.tenderly.co | 0 |
+| 26716011..26716205 | https://mainnet.gateway.tenderly.co | 0 |
+| 26716206..26716400 | https://mainnet.gateway.tenderly.co | 0 |
+| 26716401..26716595 | https://mainnet.gateway.tenderly.co | 0 |
+| 26716596..26716790 | https://mainnet.gateway.tenderly.co | 0 |
+| 26716791..26716985 | https://mainnet.gateway.tenderly.co | 0 |
+| 26716986..26717180 | https://mainnet.gateway.tenderly.co | 0 |
+| 26717181..26717375 | https://mainnet.gateway.tenderly.co | 0 |
+| 26717376..26717570 | https://mainnet.gateway.tenderly.co | 0 |
+| 26717571..26717765 | https://mainnet.gateway.tenderly.co | 0 |
+| 26717766..26717960 | https://mainnet.gateway.tenderly.co | 0 |
+| 26717961..26718155 | https://mainnet.gateway.tenderly.co | 0 |
+| 26718156..26718350 | https://mainnet.gateway.tenderly.co | 0 |
+| 26718351..26718545 | https://mainnet.gateway.tenderly.co | 0 |
+| 26718546..26718740 | https://mainnet.gateway.tenderly.co | 0 |
+| 26718741..26718935 | https://mainnet.gateway.tenderly.co | 0 |
+| 26718936..26719130 | https://mainnet.gateway.tenderly.co | 0 |
+| 26719131..26719325 | https://mainnet.gateway.tenderly.co | 0 |
+| 26719326..26719520 | https://mainnet.gateway.tenderly.co | 0 |
+| 26719521..26719715 | https://mainnet.gateway.tenderly.co | 0 |
+| 26719716..26719910 | https://mainnet.gateway.tenderly.co | 1 |
+| 26719911..26720105 | https://mainnet.gateway.tenderly.co | 0 |
+| 26720106..26720300 | https://mainnet.gateway.tenderly.co | 0 |
+| 26720301..26720495 | https://mainnet.gateway.tenderly.co | 0 |
+| 26720496..26720690 | https://mainnet.gateway.tenderly.co | 0 |
+| 26720691..26720885 | https://mainnet.gateway.tenderly.co | 0 |
+| 26720886..26721080 | https://mainnet.gateway.tenderly.co | 0 |
+| 26721081..26721275 | https://mainnet.gateway.tenderly.co | 0 |
+| 26721276..26721470 | https://mainnet.gateway.tenderly.co | 0 |
+| 26721471..26721665 | https://mainnet.gateway.tenderly.co | 1 |
+| 26721666..26721860 | https://mainnet.gateway.tenderly.co | 0 |
+| 26721861..26722055 | https://mainnet.gateway.tenderly.co | 0 |
+| 26722056..26722250 | https://mainnet.gateway.tenderly.co | 0 |
+| 26722251..26722445 | https://mainnet.gateway.tenderly.co | 0 |
+| 26722446..26722640 | https://mainnet.gateway.tenderly.co | 0 |
+| 26722641..26722835 | https://mainnet.gateway.tenderly.co | 0 |
+| 26722836..26723030 | https://mainnet.gateway.tenderly.co | 0 |
+| 26723031..26723225 | https://mainnet.gateway.tenderly.co | 0 |
+| 26723226..26723420 | https://mainnet.gateway.tenderly.co | 0 |
+| 26723421..26723615 | https://mainnet.gateway.tenderly.co | 0 |
+| 26723616..26723810 | https://mainnet.gateway.tenderly.co | 0 |
+| 26723811..26724005 | https://mainnet.gateway.tenderly.co | 0 |
+| 26724006..26724200 | https://mainnet.gateway.tenderly.co | 0 |
+| 26724201..26724395 | https://mainnet.gateway.tenderly.co | 0 |
+| 26724396..26724590 | https://mainnet.gateway.tenderly.co | 0 |
+| 26724591..26724785 | https://mainnet.gateway.tenderly.co | 0 |
+| 26724786..26724980 | https://mainnet.gateway.tenderly.co | 0 |
+| 26724981..26725175 | https://mainnet.gateway.tenderly.co | 0 |
+| 26725176..26725370 | https://mainnet.gateway.tenderly.co | 0 |
+| 26725371..26725565 | https://mainnet.gateway.tenderly.co | 1 |
+| 26725566..26725760 | https://mainnet.gateway.tenderly.co | 0 |
+| 26725761..26725955 | https://mainnet.gateway.tenderly.co | 0 |
+| 26725956..26726150 | https://mainnet.gateway.tenderly.co | 0 |
+| 26726151..26726345 | https://mainnet.gateway.tenderly.co | 0 |
+| 26726346..26726540 | https://mainnet.gateway.tenderly.co | 1 |
+| 26726541..26726735 | https://mainnet.gateway.tenderly.co | 0 |
+| 26726736..26726930 | https://mainnet.gateway.tenderly.co | 0 |
+| 26726931..26727125 | https://mainnet.gateway.tenderly.co | 0 |
+| 26727126..26727320 | https://mainnet.gateway.tenderly.co | 1 |
+| 26727321..26727515 | https://mainnet.gateway.tenderly.co | 0 |
+| 26727516..26727710 | https://mainnet.gateway.tenderly.co | 0 |
+| 26727711..26727828 | https://mainnet.gateway.tenderly.co | 0 |
 
 ## How the crossing block is found
 
@@ -58,51 +633,51 @@ bot. `FAILED` means every host refused the read; it is never written as zero.
 
 | # | Winner | Gas price (gwei) | Priority (gwei) | Gas used | Collateral | Debt | Repaid (debt units) | Repaid (USD) | Seized (collateral units) | Bonus (bps) | Bonus taken | Bonus (USD) | Tx |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `0x4d0e7d…17e9cf` | 0.366 | 0.060 | 6,844,900 | `0xc02aaa…756cc2` | `0xdac17f…831ec7` | 0.311253 | $0.31 | 0.000217 | 500 | 1.035e-5 | $0.02 | `0xd6c4376a85a7e02d7b1575253e100eba14f6c28b2fd877cef9e4497f496e118f` |
-| 2 | `0x4d0e7d…17e9cf` | 0.255 | 0.053 | 7,691,214 | `0xc02aaa…756cc2` | `0xdc035d…07384f` | 0.295343 | $0.30 | 0.000209 | 500 | 9.935e-6 | $0.01 | `0xb50a358aaa718bf8aecddb302357996678b1f39d61c2519c3347cd832c0ede8a` |
-| 3 | `0x4d0e7d…17e9cf` | 0.255 | 0.053 | 7,691,214 | `0xc02aaa…756cc2` | `0x40d16f…ae6c2f` | 0.208617 | $0.21 | 0.000147 | 500 | 7.018e-6 | $0.01 | `0xb50a358aaa718bf8aecddb302357996678b1f39d61c2519c3347cd832c0ede8a` |
-| 4 | `0x4d0e7d…17e9cf` | 0.255 | 0.053 | 7,691,214 | `0xc02aaa…756cc2` | `0xa0b869…06eb48` | 0.20801 | $0.21 | 0.000147 | 500 | 6.998e-6 | $0.01 | `0xb50a358aaa718bf8aecddb302357996678b1f39d61c2519c3347cd832c0ede8a` |
-| 5 | `0x124ae9…c36b30` | 0.135 | 0.001 | 457,298 | `0x6b1754…271d0f` | `0xdac17f…831ec7` | 2.351087 | $2.35 | 2.445671 | 500 | 0.116461 | $0.12 | `0xb9f0a30512126457ba08b6c8a6b8aeaefa23b90059bfee2670de869afa0c880e` |
-| 6 | `0x4d0e7d…17e9cf` | 0.077 | 0.011 | 5,198,560 | `0x2260fa…c2c599` | `0xa0b869…06eb48` | 0.128211 | $0.13 | 2.710e-6 | 500 | 1.200e-7 | $0.01 | `0xef8a70e89b5951223d6ea7d9300ec432b183af193866d69644f58af894b96761` |
-| 7 | `0x4d0e7d…17e9cf` | 0.077 | 0.011 | 5,198,560 | `0xcd5fe2…59b7ee` | `0xa0b869…06eb48` | 0.11823 | $0.12 | 7.651e-5 | 700 | 5.005e-6 | $0.01 | `0xef8a70e89b5951223d6ea7d9300ec432b183af193866d69644f58af894b96761` |
-| 8 | `0xe028d5…062287` | 0.073 | 0.000 | 1,198,285 | `0x2260fa…c2c599` | `0xa0b869…06eb48` | 140.303808 | $140.30 | 0.003026 | 500 | 0.000144 | $6.95 | `0xebd358ddcceca93b47a9f724869d8469187bce2ac7c2c300bb6e030ff9dcd4f9` |
-| 9 | `0xe028d5…062287` | 0.073 | 0.000 | 1,198,285 | `0x2260fa…c2c599` | `0xa0b869…06eb48` | 2,968.1825 | $2,968.18 | 0.064023 | 500 | 0.003049 | $147.00 | `0xebd358ddcceca93b47a9f724869d8469187bce2ac7c2c300bb6e030ff9dcd4f9` |
-| 10 | `0x00cf74…00c5ab` | 0.049 | 0.000 | 662,852 | `0xcbb7c0…ed33bf` | `0xf939e0…ac1b4e` | 0.723283 | $0.72 | 1.647e-5 | 750 | 1.140e-6 | $0.05 | `0xc5e85ade5eb44857f281f8eb1762806d6ab0bcc83e69432ab74682049947d705` |
-| 11 | `0x4d0e7d…17e9cf` | 0.054 | 0.002 | 4,328,010 | `0x2260fa…c2c599` | `0xc13919…18ac1c` | 0.723377 | $0.72 | 1.608e-5 | 500 | 7.600e-7 | $0.04 | `0x0cdec74fb8f434d9af675ec82381f9797e7e642cd8467dcc4ddf8934728239c7` |
-| 12 | `0x00cf74…00c5ab` | 2.653 | 2.581 | 516,981 | `0x2260fa…c2c599` | `0xa0b869…06eb48` | 49.368977 | $49.37 | 0.001108 | 500 | 5.277e-5 | $2.44 | `0x7019f05a146a59a1bbf9d57d73f4681c104e30dffe7e5defd22a6ea0a4c8d15f` |
-| 13 | `0xe028d5…062287` | 0.675 | 0.000 | 1,298,232 | `0xc02aaa…756cc2` | `0xa0b869…06eb48` | 53.514893 | $53.51 | 0.039192 | 500 | 0.001866 | $2.65 | `0x475f20cfcf8565e123bd3d6579feb488df5957e5a2c87039aaee3a82394969e0` |
-| 14 | `0xe028d5…062287` | 0.675 | 0.000 | 1,298,232 | `0xc02aaa…756cc2` | `0xa0b869…06eb48` | 4,502.701582 | $4,502.39 | 3.297555 | 500 | 0.157026 | $222.98 | `0x475f20cfcf8565e123bd3d6579feb488df5957e5a2c87039aaee3a82394969e0` |
-| 15 | `0xbaf9fb…36d193` | 0.831 | 0.000 | 583,090 | `0xc02aaa…756cc2` | `0xa0b869…06eb48` | 196.039527 | $196.03 | 0.14432 | 500 | 0.006872 | $9.71 | `0x571f6f816860cf375d7fb087026eb859863cd78e08ed288cee8c75af2af99e86` |
-| 16 | `0xbaf9fb…36d193` | 0.831 | 0.000 | 583,090 | `0xc02aaa…756cc2` | `0xa0b869…06eb48` | 2,496.445091 | $2,496.27 | 1.83783 | 500 | 0.087516 | $123.62 | `0x571f6f816860cf375d7fb087026eb859863cd78e08ed288cee8c75af2af99e86` |
-| 17 | `0x00cf74…00c5ab` | 0.065 | 0.003 | 496,433 | `0xdac17f…831ec7` | `0x4c9edd…1e68b3` | 1.279582 | $1.28 | 1.331404 | 450 | 0.057333 | $0.06 | `0xefd0f78eeead5f6416083386837bb5618f2ea23cae06c933864d9074254f2582` |
-| 18 | `0x00ae3b…5d5e03` | 0.544 | 0.382 | 496,487 | `0xdac17f…831ec7` | `0x4c9edd…1e68b3` | 10.271628 | $10.26 | 10.687628 | 450 | 0.460232 | $0.46 | `0x71759ba4535c06b089e4600d76b4c4ff0b2c7fab40ad719774a111beedb1394f` |
-| 19 | `0xae2fc4…1fae13` | 26.577 | 24.918 | 284,202 | `0xc02aaa…756cc2` | `0xc02aaa…756cc2` | 0.188828 | $278.35 | 0.196381 | 500 | 0.009351 | $13.79 | `0xaa002d7bb014a6351023ce12525ad30cf9afd361f75fe1c32b53758c2e102dc2` |
-| 20 | `0xb906a3…e0d737` | 19.639 | 19.580 | 388,153 | `0xc02aaa…756cc2` | `0xc02aaa…756cc2` | 0.18991 | $280.56 | 0.197507 | 500 | 0.009405 | $13.89 | `0x8f289d3ea0cd8d75a8dc6666e1902605fc6b6d06f69ab34cf23fee1d248b0841` |
+| 1 | `0xf5b304…13d02e` | 9.020 | 8.903 | 327,565 | `0xc02aaa…756cc2` | `0xc02aaa…756cc2` | 0.183265 | $280.00 | 0.190596 | 500 | 0.009076 | $13.87 | `0x4e9aa36aad2ecafeba1770646807ade78c6f02252daf9241c9756bf61ccc90c4` |
+| 2 | `0x4d0e7d…17e9cf` | 0.074 | 0.007 | 3,476,768 | `0xa0b869…06eb48` | `0xc02aaa…756cc2` | 0.000102 | $0.16 | 0.160944 | 450 | 0.00693 | $0.01 | `0x2c368b98c2cb9a4561425eb5926a36406131c1ad900cb24fd2a10f0e08b37ef6` |
+| 3 | `0xbc9720…9311d6` | 0.073 | 0.000 | 590,306 | `0x7f39c5…5e2ca0` | `0xc02aaa…756cc2` | 0.184231 | $280.00 | 0.154121 | 600 | 0.008724 | $16.61 | `0xdfb598f844edd802edf13e34f64b6a813dd4786f1be06fbff02492d928719158` |
+| 4 | `0xf5b304…13d02e` | 0.123 | 0.000 | 670,684 | `0x7f39c5…5e2ca0` | `0xc02aaa…756cc2` | 0.184231 | $277.70 | 0.154121 | 600 | 0.008724 | $16.47 | `0x98a83ae707b2f2829532edb1aa7861c0ff6ec4c8ebe1f105d70320f7f54a2ac2` |
+| 5 | `0xcafe12…2808e8` | 9.748 | 9.686 | 384,970 | `0xc02aaa…756cc2` | `0xc02aaa…756cc2` | 0.184473 | $280.00 | 0.191852 | 500 | 0.009136 | $13.87 | `0xcf66608b0b04c8b0bbea38a76e60fec17d446188075dc77f4ace53f67a005485` |
+| 6 | `0xb04429…08c486` | 9.150 | 8.903 | 356,894 | `0xc02aaa…756cc2` | `0xc02aaa…756cc2` | 0.184001 | $280.00 | 0.191361 | 500 | 0.009112 | $13.87 | `0xf5c55709732d5739d9f6940b195ad1995938c99bbfb91744f64673db50d683c6` |
+| 7 | `0xf5b304…13d02e` | 0.222 | 0.000 | 334,531 | `0xc02aaa…756cc2` | `0xc02aaa…756cc2` | 0.185924 | $280.00 | 0.193361 | 500 | 0.009208 | $13.87 | `0x174260067bf574cf6600cfbec72555145b0d0dbc9e92d407859eff6667375489` |
+| 8 | `0x4d0e7d…17e9cf` | 0.082 | 0.010 | 4,006,224 | `0xc02aaa…756cc2` | `0xdac17f…831ec7` | 0.098003 | $0.10 | 6.676e-5 | 500 | 3.179e-6 | $0.00 | `0x265e26948f804fd5bb30701fe148e68ea86fa7b32278e0b79df848e77acf7e37` |
+| 9 | `0x1236c9…1e830a` | 1.512 | 0.000 | 1,944,605 | `0xc02aaa…756cc2` | `0xdac17f…831ec7` | 144.350164 | $144.23 | 0.095094 | 500 | 0.004528 | $7.14 | `0xbe3c34fbd052562c652f76f9270b1de1b5ee72a7f84d45764ab2e90b8a39baa9` |
+| 10 | `0x1236c9…1e830a` | 1.512 | 0.000 | 1,944,605 | `0xc02aaa…756cc2` | `0xdac17f…831ec7` | 12,766.60039 | $12,755.85 | 8.410278 | 500 | 0.400489 | $631.72 | `0xbe3c34fbd052562c652f76f9270b1de1b5ee72a7f84d45764ab2e90b8a39baa9` |
+| 11 | `0x1fcc51…8d14d1` | 0.895 | 0.700 | 368,393 | `0xc02aaa…756cc2` | `0xc02aaa…756cc2` | 0.004807 | $7.58 | 0.004845 | 500 | 0.000231 | $0.36 | `0xcafa216ccf6bff1658513b6359bdbfa7d9a063e8dda736106b9d31c3702b93f3` |
+| 12 | `0xf5b304…13d02e` | 0.079 | 0.000 | 474,537 | `0xdac17f…831ec7` | `0xdac17f…831ec7` | 6.130811 | $6.13 | 6.379108 | 450 | 0.274698 | $0.27 | `0x5e1f74dd852b37623e591dcd8bca26837be1563940433634247c3c089a4d2cba` |
+| 13 | `0x4d0e7d…17e9cf` | 0.078 | 0.004 | 3,637,379 | `0x2260fa…c2c599` | `0xdac17f…831ec7` | 0.095817 | $0.10 | 2.000e-6 | 500 | 9.000e-8 | $0.00 | `0xd110ce10b1acef67ffebdaca52010863449dde1d339937c55dd82b8182ac4b2e` |
+| 14 | `0x61faeb…33b688` | 0.406 | 0.063 | 499,696 | `0xa0b869…06eb48` | `0xc02aaa…756cc2` | 0.005106 | $8.25 | 8.544468 | 450 | 0.367943 | $0.37 | `0x7603612b6e12532d5fcc08fc468fdf41cb2df3d75f9313cc04def77a54d41b21` |
+| 15 | `0xf1c4ce…557085` | 0.183 | 0.000 | 475,238 | `0xc02aaa…756cc2` | `0xa0b869…06eb48` | 49.229948 | $49.22 | 0.031873 | 500 | 0.001518 | $2.44 | `0xf8172725fb5f43efd512a62e2aef4e52c828e1de99295c2884c21a5a83ca377f` |
+| 16 | `0x25c9cb…a579ec` | 0.153 | 0.100 | 1,390,898 | `0x4c9edd…1e68b3` | `0x4c9edd…1e68b3` | 0.08212 | $0.08 | 0.088402 | 850 | 0.006925 | $0.01 | `0x83dad8dd883b4f7f4cbee5bd05bc4884337138d97fc0f6903c1cbfd2fa75af99` |
+| 17 | `0x06e2e4…b0aa94` | 15.458 | 15.413 | 699,899 | `0xdac17f…831ec7` | `0xdac17f…831ec7` | 468.853693 | $468.47 | 487.842267 | 450 | 21.007561 | $20.99 | `0x94932fceba2bb3701bccd83d807a80218ff11f6cda829059271948c89987c3db` |
+| 18 | `0x4d0e7d…17e9cf` | 0.046 | 0.004 | 2,262,378 | `0xc02aaa…756cc2` | `0x40d16f…ae6c2f` | 0.100348 | $0.10 | 6.637e-5 | 500 | 3.160e-6 | $0.00 | `0xa75e9a45d5d5224dff6fc3cb0f1a9cacd840a35169345c8e4f49e6bb3f8e3f92` |
+| 19 | `0x900011…d10c7e` | 0.073 | 0.000 | 737,184 | `0x2260fa…c2c599` | `0xdac17f…831ec7` | 43,387.688705 | $43,360.22 | 0.929923 | 500 | 0.044282 | $2,147.36 | `0xaa620bf79e883d9e0c5113cbb5b02a62bba914b06b8841e4457869200cfedcd1` |
+| 20 | `0x7d7633…b6cf74` | 5.127 | 5.050 | 965,240 | `0xc02aaa…756cc2` | `0xdac17f…831ec7` | 607.344114 | $606.96 | 0.411329 | 500 | 0.019587 | $30.06 | `0xd945c1adfe41ef585b2e8a9bc080d8b4ed1e409284b17cec1b6570dc754373a0` |
 
 ## The twenty events: the gap they had
 
 | # | Liquidation block | Crossing block | Gap (blocks) | Gap (seconds) | Health factor at N-1 | Method | Health-factor calls |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 26,596,580 | 26,559,191 | 37,389 | 450,780 | 0.981422665 | walk back, then binary search, verified on both sides | 35 |
-| 2 | 26,596,642 | 26,554,516 | 42,126 | 507,864 | 0.932345653 | walk back, then binary search, verified on both sides | 35 |
-| 3 | 26,596,642 | 26,559,166 | 37,476 | 451,824 | 0.962490287 | walk back, then binary search, verified on both sides | 35 |
-| 4 | 26,596,642 | 26,547,518 | 49,124 | 592,032 | 0.907566150 | walk back, then binary search, verified on both sides | 35 |
-| 5 | 26,597,049 | 26,597,024 | 25 | 300 | 0.999968513 | walk back, then binary search, verified on both sides | 13 |
-| 6 | 26,597,659 | 26,552,870 | 44,789 | 539,892 | 0.911903729 | walk back, then binary search, verified on both sides | 35 |
-| 7 | 26,597,659 | 26,548,457 | 49,202 | 592,968 | 0.940215430 | walk back, then binary search, verified on both sides | 35 |
-| 8 | 26,598,530 | 26,598,530 | 0 | 0 | 1.002836229 | pre-state at N-1 is above 1.00: the crossing and the win are in the same block | 1 |
-| 9 | 26,598,530 | 26,598,530 | 0 | 0 | 1.002836229 | pre-state at N-1 is above 1.00: the crossing and the win are in the same block | 1 |
-| 10 | 26,604,335 | 26,604,082 | 253 | 3,060 | 0.994710596 | walk back, then binary search, verified on both sides | 19 |
-| 11 | 26,604,337 | 26,602,868 | 1,469 | 17,772 | 0.989089966 | walk back, then binary search, verified on both sides | 25 |
-| 12 | 26,605,579 | 26,605,579 | 0 | 0 | 1.005030094 | pre-state at N-1 is above 1.00: the crossing and the win are in the same block | 1 |
-| 13 | 26,607,641 | 26,607,641 | 0 | 0 | 1.002432111 | pre-state at N-1 is above 1.00: the crossing and the win are in the same block | 1 |
-| 14 | 26,607,641 | 26,607,641 | 0 | 0 | 1.002432111 | pre-state at N-1 is above 1.00: the crossing and the win are in the same block | 1 |
-| 15 | 26,607,735 | 26,607,735 | 0 | 0 | 1.000649614 | pre-state at N-1 is above 1.00: the crossing and the win are in the same block | 1 |
-| 16 | 26,607,735 | 26,607,735 | 0 | 0 | 1.000649614 | pre-state at N-1 is above 1.00: the crossing and the win are in the same block | 1 |
-| 17 | 26,609,295 | 26,607,604 | 1,691 | 20,328 | 0.999973776 | walk back, then binary search, verified on both sides | 25 |
-| 18 | 26,609,977 | 26,609,977 | 0 | 0 | 1.000000016426959 | pre-state at N-1 is above 1.00: the crossing and the win are in the same block | 1 |
-| 19 | 26,622,428 | 26,622,428 | 0 | 0 | 1.000000000290278 | pre-state at N-1 is above 1.00: the crossing and the win are in the same block | 1 |
-| 20 | 26,623,823 | 26,623,823 | 0 | 0 | 1.000000000360711 | pre-state at N-1 is above 1.00: the crossing and the win are in the same block | 1 |
+| 1 | 26,689,719 | 26,689,719 | 0 | 0 | 1.000000000565714 | pre-state at N-1 is above 1.00: the crossing and the win are in the same block | 1 |
+| 2 | 26,689,872 | 26,688,170 | 1,702 | 20,544 | 0.976238570 | walk back, then binary search, verified on both sides | 25 |
+| 3 | 26,689,920 | 26,689,920 | 0 | 0 | 1.000000007307141 | pre-state at N-1 is above 1.00: the crossing and the win are in the same block | 1 |
+| 4 | 26,690,018 | 26,690,018 | 0 | 0 | 1.000000007326735 | pre-state at N-1 is above 1.00: the crossing and the win are in the same block | 1 |
+| 5 | 26,691,088 | 26,691,088 | 0 | 0 | 1.000000000574286 | pre-state at N-1 is above 1.00: the crossing and the win are in the same block | 1 |
+| 6 | 26,693,323 | 26,693,323 | 0 | 0 | 1.000000000275714 | pre-state at N-1 is above 1.00: the crossing and the win are in the same block | 1 |
+| 7 | 26,693,515 | 26,693,515 | 0 | 0 | 1.000000000584286 | pre-state at N-1 is above 1.00: the crossing and the win are in the same block | 1 |
+| 8 | 26,696,704 | not found | FAILED | FAILED | 0.876470739 | not found within 216000 blocks | 19 |
+| 9 | 26,701,074 | 26,701,074 | 0 | 0 | 1.005975909 | pre-state at N-1 is above 1.00: the crossing and the win are in the same block | 1 |
+| 10 | 26,701,074 | 26,701,074 | 0 | 0 | 1.005975909 | pre-state at N-1 is above 1.00: the crossing and the win are in the same block | 1 |
+| 11 | 26,701,669 | 26,701,669 | 0 | 0 | 1.000000000593481 | pre-state at N-1 is above 1.00: the crossing and the win are in the same block | 1 |
+| 12 | 26,703,707 | 26,703,707 | 0 | 0 | 1.000000148816867 | pre-state at N-1 is above 1.00: the crossing and the win are in the same block | 1 |
+| 13 | 26,704,052 | not found | FAILED | FAILED | 0.917812599 | not found within 216000 blocks | 19 |
+| 14 | 26,706,805 | 26,706,803 | 2 | 24 | 0.999219410 | walk back, then binary search, verified on both sides | 5 |
+| 15 | 26,706,961 | 26,706,961 | 0 | 0 | 1.000198292 | pre-state at N-1 is above 1.00: the crossing and the win are in the same block | 1 |
+| 16 | 26,719,882 | not found | FAILED | FAILED | 0.974461826 | not found within 216000 blocks | 19 |
+| 17 | 26,721,521 | 26,721,521 | 0 | 0 | 1.000000005048771 | pre-state at N-1 is above 1.00: the crossing and the win are in the same block | 1 |
+| 18 | 26,725,411 | not found | FAILED | FAILED | 0.948699395 | not found within 216000 blocks | 19 |
+| 19 | 26,726,379 | 26,726,379 | 0 | 0 | 1.001203432 | pre-state at N-1 is above 1.00: the crossing and the win are in the same block | 1 |
+| 20 | 26,727,247 | 26,727,247 | 0 | 0 | 1.001013575 | pre-state at N-1 is above 1.00: the crossing and the win are in the same block | 1 |
 
 ## Who wins
 
@@ -111,56 +686,61 @@ borrowers, and each of those is its own `LiquidationCall` event.
 
 | Winner | Events | Code at the address |
 | --- | --- | --- |
-| `0x4d0e7d…17e9cf` | 7 | no code: an operator wallet |
-| `0xe028d5…062287` | 4 | no code: an operator wallet |
-| `0x00cf74…00c5ab` | 3 | no code: an operator wallet |
-| `0xbaf9fb…36d193` | 2 | no code: an operator wallet |
-| `0x00ae3b…5d5e03` | 1 | no code: an operator wallet |
-| `0x124ae9…c36b30` | 1 | no code: an operator wallet |
-| `0xae2fc4…1fae13` | 1 | no code: an operator wallet |
-| `0xb906a3…e0d737` | 1 | no code: an operator wallet |
+| `0x4d0e7d…17e9cf` | 4 | no code: an operator wallet |
+| `0xf5b304…13d02e` | 4 | a contract |
+| `0x1236c9…1e830a` | 2 | no code: an operator wallet |
+| `0x06e2e4…b0aa94` | 1 | no code: an operator wallet |
+| `0x1fcc51…8d14d1` | 1 | no code: an operator wallet |
+| `0x25c9cb…a579ec` | 1 | no code: an operator wallet |
+| `0x61faeb…33b688` | 1 | no code: an operator wallet |
+| `0x7d7633…b6cf74` | 1 | no code: an operator wallet |
+| `0x900011…d10c7e` | 1 | no code: an operator wallet |
+| `0xb04429…08c486` | 1 | no code: an operator wallet |
+| `0xbc9720…9311d6` | 1 | no code: an operator wallet |
+| `0xcafe12…2808e8` | 1 | no code: an operator wallet |
+| `0xf1c4ce…557085` | 1 | no code: an operator wallet |
 
 ## The summary
 
 | Measure | Value |
 | --- | --- |
 | Events (n) | 20 |
-| Window | 30 days, blocks 26408300..26624300, 2026-11-13T20:01:23.000Z to 2026-12-13T22:22:47.000Z |
+| Window | 30 days, blocks 26511828..26727828, 2026-11-28T06:07:59.000Z to 2026-12-28T09:08:11.000Z |
 | Log host | https://mainnet.gateway.tenderly.co |
 | Call host | https://mainnet.gateway.tenderly.co, https://eth.drpc.org |
-| Different winners | 8 of 20 |
-| Different winning transactions | 14 of 20 |
-| Busiest winner | 0x4d0e7d…17e9cf, 7 of 20 (35 %) |
-| Median gap | 12.5 blocks |
-| Median gap (seconds) | 150 s |
+| Different winners | 13 of 20 |
+| Different winning transactions | 19 of 20 |
+| Busiest winner | 0x4d0e7d…17e9cf, 4 of 20 (20 %) |
+| Median gap | 0 blocks |
+| Median gap (seconds) | 0 s |
 | Fastest gap | 0 blocks |
-| Worst gap | 49202 blocks |
-| Won in the crossing block | 10 of 20 (50 %) |
-| Median priority fee | 0.007 gwei |
-| Median priority fee where it was paid at all | 0.053 gwei |
-| Events that paid no priority fee | 6 of 20 |
-| Highest priority fee | 24.918 gwei |
-| Median gas price | 0.255 gwei |
-| Median gas used | 1,198,285 |
-| Different borrowers | 16 of 20 |
+| Worst gap | 1702 blocks |
+| Won in the crossing block | 14 of 20 (70 %) |
+| Median priority fee | 0.005 gwei |
+| Median priority fee where it was paid at all | 0.400 gwei |
+| Events that paid no priority fee | 8 of 20 |
+| Highest priority fee | 15.413 gwei |
+| Median gas price | 0.202 gwei |
+| Median gas used | 685,291.5 |
+| Different borrowers | 14 of 20 |
 | Collateral received as aToken | 0 of 20 |
-| Median repaid | $6.31 |
-| Median bonus taken | $0.29 |
-| Total bonus taken, all 20 | $543.83 |
-| Dust events (repaid under $10.00) | 10 of 20 |
+| Median repaid | $210.96 |
+| Median bonus taken | $10.50 |
+| Total bonus taken, all 20 | $2,929.29 |
+| Dust events (repaid under $10.00) | 8 of 20 |
 | Median gap, events above $10.00 | 0 blocks |
 | Worst gap, events above $10.00 | 0 blocks |
-| Won in the crossing block, events above $10.00 | 10 of 10 |
+| Won in the crossing block, events above $10.00 | 12 of 12 |
 
 ## What the number means
 
-Across all 20 events the median position was liquidatable for **12.5 block(s)**
-before it was taken, and 10 of 20 were taken in the block the crossing happened.
-That median is pulled up by the 10 dust events, where the repayment is under $10.00
+Across all 20 events the median position was liquidatable for **0 block(s)**
+before it was taken, and 14 of 20 were taken in the block the crossing happened.
+That median is pulled up by the 8 dust events, where the repayment is under $10.00
 and no bot is racing at all: those sat for days, and they are the whole of the long tail here.
 
-For the 10 events that repaid at least $10.00, the median gap is
-**0 block(s)**: 10 of 10 were taken in the crossing block
+For the 12 events that repaid at least $10.00, the median gap is
+**0 block(s)**: 12 of 12 were taken in the crossing block
 itself, and the worst was 0 block(s). That is the bar. A position worth taking is taken in
 the same block as the price or index move that crossed it.
 

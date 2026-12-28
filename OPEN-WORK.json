@@ -5833,6 +5833,28 @@
         "at": "2026-12-28T05:56:53Z",
         "expires": "2026-12-28T09:56:53Z"
       }
+    },
+    {
+      "id": "weekly-scan-2026-53",
+      "title": "weekly-scan-2026-53",
+      "state": "open",
+      "opened": "2026-12-28T09:36:03Z",
+      "next": "Review the weekly scan FAIL: supply missing week-52 daily reports, add chain-aware Base/Arbitrum full-history runners, fix scout:arbitrum archive host and nearest guard, and choose a Google Drive backup account.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-28T09:36:12Z",
+          "note": "freebuff: Ran the weekly scan for ISO week 2026-53 on branch freebuff/e28858df085837b27b42784e rebased to origin/main 5879647b; wrote reports/weekly-scan-2026-53.md with live scanner results, lender fees, checks, provenance, backup and quota review."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-28T09:36:12Z",
+        "expires": "2026-12-28T13:36:12Z"
+      }
     }
   ]
 }
