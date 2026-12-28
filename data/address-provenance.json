@@ -191635,6 +191635,276 @@
       "pool",
       45,
       "Venue matrix read: Aerodrome Slipstream tickSpacing 200 pool AAVE/USDC on base; eth_getCode at block 76163219 on base-rpc.blockreq.com returned 45 bytes, read 2026-12-27 18:02:48 PST"
+    ],
+    "0x674e114dad81838d151d9beda2271228eeae0e8b": [
+      1,
+      "pool",
+      11293,
+      "ethereum lender Uniswap V2 pair instance from lender-pair scan block 26726528; eth_getCode at block 26726528 via ethereum-rpc.publicnode.com"
+    ],
+    "0x864a82890a8b657e32d10da2fd62cb393820e920": [
+      1,
+      "pool",
+      11293,
+      "ethereum lender Uniswap V2 pair instance from lender-pair scan block 26726528; eth_getCode at block 26726528 via ethereum-rpc.publicnode.com"
+    ],
+    "0x66506753053fdf372a05c705cf8b6b2c55d3a804": [
+      1,
+      "pool",
+      11293,
+      "ethereum lender Uniswap V2 pair instance from lender-pair scan block 26726528; eth_getCode at block 26726528 via ethereum-rpc.publicnode.com"
+    ],
+    "0xae461ca67b15dc8dc81ce7615e0320da1a9ab8d5": [
+      1,
+      "pool",
+      11293,
+      "ethereum lender Uniswap V2 pair instance from lender-pair scan block 26726528; eth_getCode at block 26726528 via ethereum-rpc.publicnode.com"
+    ],
+    "0xcadb608bd716ebe00c86311e71922334c4f225f2": [
+      1,
+      "pool",
+      11293,
+      "ethereum lender Uniswap V2 pair instance from lender-pair scan block 26726528; eth_getCode at block 26726528 via ethereum-rpc.publicnode.com"
+    ],
+    "0xd8c8a2b125527bf97c8e4845b25de7e964468f77": [
+      1,
+      "pool",
+      11293,
+      "ethereum lender Uniswap V2 pair instance from lender-pair scan block 26726528; eth_getCode at block 26726528 via ethereum-rpc.publicnode.com"
+    ],
+    "0xebfb684dd2b01e698ca6c14f10e4f289934a54d6": [
+      1,
+      "pool",
+      11293,
+      "ethereum lender Uniswap V2 pair instance from lender-pair scan block 26726528; eth_getCode at block 26726528 via ethereum-rpc.publicnode.com"
+    ],
+    "0x3041cbd36888becc7bbcbc0045e3b1f144466f5f": [
+      1,
+      "pool",
+      11293,
+      "ethereum lender Uniswap V2 pair instance from lender-pair scan block 26726528; eth_getCode at block 26726528 via ethereum-rpc.publicnode.com"
+    ],
+    "0x004375dff511095cc5a197a54140a24efef3a416": [
+      1,
+      "pool",
+      11293,
+      "ethereum lender Uniswap V2 pair instance from lender-pair scan block 26726528; eth_getCode at block 26726528 via ethereum-rpc.publicnode.com"
+    ],
+    "0xe5947c01fb3a4b6703f9416c29ff736285bfd403": [
+      8453,
+      "pool",
+      11293,
+      "base lender Uniswap V2 pair instance from lender-pair scan block 76214410; eth_getCode at block 76214410 via base.drpc.org"
+    ],
+    "0xcec60680894dffc387568d0e4d67c1c16958663d": [
+      8453,
+      "pool",
+      11293,
+      "base lender Uniswap V2 pair instance from lender-pair scan block 76214410; eth_getCode at block 76214410 via base.drpc.org"
+    ],
+    "0x412a35141dd2fbda680969baeaae6da40234ae92": [
+      8453,
+      "pool",
+      11293,
+      "base lender Uniswap V2 pair instance from lender-pair scan block 76214410; eth_getCode at block 76214410 via base.drpc.org"
+    ],
+    "0xc5accd3e4f6df1912498775807e0972b3ec43f29": [
+      8453,
+      "pool",
+      11293,
+      "base lender Uniswap V2 pair instance from lender-pair scan block 76214410; eth_getCode at block 76214410 via base.drpc.org"
+    ],
+    "0xbdc24dc777e7cab0c23cafaf4a5c904c3eed1ffb": [
+      8453,
+      "pool",
+      11293,
+      "base lender Uniswap V2 pair instance from lender-pair scan block 76214410; eth_getCode at block 76214410 via base.drpc.org"
+    ],
+    "0xa700b4eb416be35b2911fd5dee80678ff64ff6c9": [
+      1,
+      "contract",
+      2400,
+      "ethereum address named in lender-pair scan source; eth_getCode at block 26726528 via ethereum-rpc.publicnode.com; context: innet.fork.t.sol:138); aToken balanceOf from getReserveData(AAVE); IERC20(AAVE).balanceOf(0xa700b4eb416be35b2911fd5dee80678ff64ff6c9) on eth"
+    ],
+    "0x5c647ce0ae10658ec44fa4e11a51c96e94efd1dd": [
+      1,
+      "contract",
+      1909,
+      "ethereum address named in lender-pair scan source; eth_getCode at block 26726528 via ethereum-rpc.publicnode.com; context: net.fork.t.sol:138); aToken balanceOf from getReserveData(cbBTC); IERC20(cbBTC).balanceOf(0x5c647ce0ae10658ec44fa4e11a51c96e94efd1dd) on eth"
+    ],
+    "0x018008bfb33d285247a21d44e50697654f754e63": [
+      1,
+      "contract",
+      2400,
+      "ethereum address named in lender-pair scan source; eth_getCode at block 26726528 via ethereum-rpc.publicnode.com; context: Mainnet.fork.t.sol:138); aToken balanceOf from getReserveData(DAI); IERC20(DAI).balanceOf(0x018008bfb33d285247a21d44e50697654f754e63) on eth"
+    ],
+    "0xaa6e91c82942aeae040303bf96c15a6dbcb82ca0": [
+      1,
+      "contract",
+      1853,
+      "ethereum address named in lender-pair scan source; eth_getCode at block 26726528 via ethereum-rpc.publicnode.com; context: innet.fork.t.sol:138); aToken balanceOf from getReserveData(EURC); IERC20(EURC).balanceOf(0xaa6e91c82942aeae040303bf96c15a6dbcb82ca0) on eth"
+    ],
+    "0x5e8c8a7243651db1384c0ddfdbe39761e8e7e51a": [
+      1,
+      "contract",
+      2400,
+      "ethereum address named in lender-pair scan source; eth_getCode at block 26726528 via ethereum-rpc.publicnode.com; context: innet.fork.t.sol:138); aToken balanceOf from getReserveData(LINK); IERC20(LINK).balanceOf(0x5e8c8a7243651db1384c0ddfdbe39761e8e7e51a) on eth"
+    ],
+    "0x10ac93971cdb1f5c778144084242374473c350da": [
+      1,
+      "contract",
+      1909,
+      "ethereum address named in lender-pair scan source; eth_getCode at block 26726528 via ethereum-rpc.publicnode.com; context: innet.fork.t.sol:138); aToken balanceOf from getReserveData(tBTC); IERC20(tBTC).balanceOf(0x10ac93971cdb1f5c778144084242374473c350da) on eth"
+    ],
+    "0xf6d2224916ddfbbab6e6bd0d1b7034f4ae0cab18": [
+      1,
+      "contract",
+      2400,
+      "ethereum address named in lender-pair scan source; eth_getCode at block 26726528 via ethereum-rpc.publicnode.com; context: Mainnet.fork.t.sol:138); aToken balanceOf from getReserveData(UNI); IERC20(UNI).balanceOf(0xf6d2224916ddfbbab6e6bd0d1b7034f4ae0cab18) on eth"
+    ],
+    "0x23878914efe38d27c4d67ab83ed1b93a74d4086a": [
+      1,
+      "contract",
+      2400,
+      "ethereum address named in lender-pair scan source; eth_getCode at block 26726528 via ethereum-rpc.publicnode.com; context: innet.fork.t.sol:138); aToken balanceOf from getReserveData(USDT); IERC20(USDT).balanceOf(0x23878914efe38d27c4d67ab83ed1b93a74d4086a) on eth"
+    ],
+    "0x5ee5bf7ae06d1be5997a1a72006fe6c607ec6de8": [
+      1,
+      "contract",
+      2400,
+      "ethereum address named in lender-pair scan source; eth_getCode at block 26726528 via ethereum-rpc.publicnode.com; context: innet.fork.t.sol:138); aToken balanceOf from getReserveData(WBTC); IERC20(WBTC).balanceOf(0x5ee5bf7ae06d1be5997a1a72006fe6c607ec6de8) on eth"
+    ],
+    "0xb3973d459df38ae57797811f2a1fd061da1bc123": [
+      1,
+      "contract",
+      2400,
+      "ethereum address named in lender-pair scan source; eth_getCode at block 26726528 via ethereum-rpc.publicnode.com; context: net.fork.t.sol:149); aToken balanceOf from getReserveData(cbBTC); IERC20(cbBTC).balanceOf(0xb3973d459df38ae57797811f2a1fd061da1bc123) on eth"
+    ],
+    "0x4dedf26112b3ec8ec46e7e31ea5e123490b05b8b": [
+      1,
+      "contract",
+      2400,
+      "ethereum address named in lender-pair scan source; eth_getCode at block 26726528 via ethereum-rpc.publicnode.com; context: Mainnet.fork.t.sol:149); aToken balanceOf from getReserveData(DAI); IERC20(DAI).balanceOf(0x4dedf26112b3ec8ec46e7e31ea5e123490b05b8b) on eth"
+    ],
+    "0xce6ca9cdce00a2b0c0d1dac93894f4bd2c960567": [
+      1,
+      "contract",
+      2400,
+      "ethereum address named in lender-pair scan source; eth_getCode at block 26726528 via ethereum-rpc.publicnode.com; context: innet.fork.t.sol:149); aToken balanceOf from getReserveData(tBTC); IERC20(tBTC).balanceOf(0xce6ca9cdce00a2b0c0d1dac93894f4bd2c960567) on eth"
+    ],
+    "0xe7df13b8e3d6740fe17cbe928c7334243d86c92f": [
+      1,
+      "contract",
+      2400,
+      "ethereum address named in lender-pair scan source; eth_getCode at block 26726528 via ethereum-rpc.publicnode.com; context: innet.fork.t.sol:149); aToken balanceOf from getReserveData(USDT); IERC20(USDT).balanceOf(0xe7df13b8e3d6740fe17cbe928c7334243d86c92f) on eth"
+    ],
+    "0x4197ba364ae6698015ae5c1468f54087602715b2": [
+      1,
+      "contract",
+      2400,
+      "ethereum address named in lender-pair scan source; eth_getCode at block 26726528 via ethereum-rpc.publicnode.com; context: innet.fork.t.sol:149); aToken balanceOf from getReserveData(WBTC); IERC20(WBTC).balanceOf(0x4197ba364ae6698015ae5c1468f54087602715b2) on eth"
+    ],
+    "0x3cfd5c0d4acaa8faee335842e4f31159fc76b008": [
+      1,
+      "contract",
+      2400,
+      "ethereum address named in lender-pair scan source; eth_getCode at block 26726528 via ethereum-rpc.publicnode.com; context: net.fork.t.sol:149); aToken balanceOf from getReserveData(weETH); IERC20(weETH).balanceOf(0x3cfd5c0d4acaa8faee335842e4f31159fc76b008) on eth"
+    ],
+    "0x12b54025c112aa61face2cdb7118740875a566e9": [
+      1,
+      "contract",
+      2400,
+      "ethereum address named in lender-pair scan source; eth_getCode at block 26726528 via ethereum-rpc.publicnode.com; context: t.fork.t.sol:149); aToken balanceOf from getReserveData(wstETH); IERC20(wstETH).balanceOf(0x12b54025c112aa61face2cdb7118740875a566e9) on eth"
+    ],
+    "0x67eaf2bee4384a2f84da9eb8105c661c123736ba": [
+      8453,
+      "contract",
+      1853,
+      "base address named in lender-pair scan source; eth_getCode at block 76214410 via base.drpc.org; context: chains.ts:138 (pool)); aToken balanceOf from getReserveData(AAVE); IERC20(AAVE).balanceOf(0x67eaf2bee4384a2f84da9eb8105c661c123736ba) on bas"
+    ],
+    "0xbdb9300b7cde636d9cd4aff00f6f009ffbbc8ee6": [
+      8453,
+      "contract",
+      1909,
+      "base address named in lender-pair scan source; eth_getCode at block 76214410 via base.drpc.org; context: ains.ts:138 (pool)); aToken balanceOf from getReserveData(cbBTC); IERC20(cbBTC).balanceOf(0xbdb9300b7cde636d9cd4aff00f6f009ffbbc8ee6) on bas"
+    ],
+    "0xcf3d55c10db69f28fd1a75bd73f3d8a2d9c595ad": [
+      8453,
+      "contract",
+      1933,
+      "base address named in lender-pair scan source; eth_getCode at block 76214410 via base.drpc.org; context: ains.ts:138 (pool)); aToken balanceOf from getReserveData(cbETH); IERC20(cbETH).balanceOf(0xcf3d55c10db69f28fd1a75bd73f3d8a2d9c595ad) on bas"
+    ],
+    "0x90da57e0a6c0d166bf15764e03b83745dc90025b": [
+      8453,
+      "contract",
+      1853,
+      "base address named in lender-pair scan source; eth_getCode at block 76214410 via base.drpc.org; context: chains.ts:138 (pool)); aToken balanceOf from getReserveData(EURC); IERC20(EURC).balanceOf(0x90da57e0a6c0d166bf15764e03b83745dc90025b) on bas"
+    ],
+    "0xbcffb4b3beadc989bd1458740952af6ec8fbe431": [
+      8453,
+      "contract",
+      1863,
+      "base address named in lender-pair scan source; eth_getCode at block 76214410 via base.drpc.org; context: chains.ts:138 (pool)); aToken balanceOf from getReserveData(tBTC); IERC20(tBTC).balanceOf(0xbcffb4b3beadc989bd1458740952af6ec8fbe431) on bas"
+    ],
+    "0x0a1d576f3efef75b330424287a95a366e8281d54": [
+      8453,
+      "contract",
+      1933,
+      "base address named in lender-pair scan source; eth_getCode at block 76214410 via base.drpc.org; context: ains.ts:138 (pool)); aToken balanceOf from getReserveData(USDbC); IERC20(USDbC).balanceOf(0x0a1d576f3efef75b330424287a95a366e8281d54) on bas"
+    ],
+    "0x7c307e128efa31f540f2e2d976c995e0b65f51f6": [
+      8453,
+      "contract",
+      1933,
+      "base address named in lender-pair scan source; eth_getCode at block 76214410 via base.drpc.org; context: ains.ts:138 (pool)); aToken balanceOf from getReserveData(weETH); IERC20(weETH).balanceOf(0x7c307e128efa31f540f2e2d976c995e0b65f51f6) on bas"
+    ],
+    "0x99cbc45ea5bb7ef3a5bc08fb1b7e56bb2442ef0d": [
+      8453,
+      "contract",
+      1933,
+      "base address named in lender-pair scan source; eth_getCode at block 76214410 via base.drpc.org; context: ns.ts:138 (pool)); aToken balanceOf from getReserveData(wstETH); IERC20(wstETH).balanceOf(0x99cbc45ea5bb7ef3a5bc08fb1b7e56bb2442ef0d) on bas"
+    ],
+    "0xf329e36c7bf6e5e86ce2150875a84ce77f477375": [
+      42161,
+      "contract",
+      2400,
+      "arbitrum address named in lender-pair scan source; eth_getCode at block 537342895 via arb1.arbitrum.io; context: chains.ts:204 (pool)); aToken balanceOf from getReserveData(AAVE); IERC20(AAVE).balanceOf(0xf329e36c7bf6e5e86ce2150875a84ce77f477375) on arb"
+    ],
+    "0x82e64f49ed5ec1bc6e43dad4fc8af9bb3a2312ee": [
+      42161,
+      "contract",
+      2400,
+      "arbitrum address named in lender-pair scan source; eth_getCode at block 537342895 via arb1.arbitrum.io; context: c/chains.ts:204 (pool)); aToken balanceOf from getReserveData(DAI); IERC20(DAI).balanceOf(0x82e64f49ed5ec1bc6e43dad4fc8af9bb3a2312ee) on arb"
+    ],
+    "0x191c10aa4af7c30e871e70c95db0e4eb77237530": [
+      42161,
+      "contract",
+      2400,
+      "arbitrum address named in lender-pair scan source; eth_getCode at block 537342895 via arb1.arbitrum.io; context: chains.ts:204 (pool)); aToken balanceOf from getReserveData(LINK); IERC20(LINK).balanceOf(0x191c10aa4af7c30e871e70c95db0e4eb77237530) on arb"
+    ],
+    "0x8eb270e296023e9d92081fdf967ddd7878724424": [
+      42161,
+      "contract",
+      2015,
+      "arbitrum address named in lender-pair scan source; eth_getCode at block 537342895 via arb1.arbitrum.io; context: chains.ts:204 (pool)); aToken balanceOf from getReserveData(rETH); IERC20(rETH).balanceOf(0x8eb270e296023e9d92081fdf967ddd7878724424) on arb"
+    ],
+    "0x078f358208685046a11c85e8ad32895ded33a249": [
+      42161,
+      "contract",
+      2400,
+      "arbitrum address named in lender-pair scan source; eth_getCode at block 537342895 via arb1.arbitrum.io; context: chains.ts:204 (pool)); aToken balanceOf from getReserveData(WBTC); IERC20(WBTC).balanceOf(0x078f358208685046a11c85e8ad32895ded33a249) on arb"
+    ],
+    "0x8437d7c167dfb82ed4cb79cd44b7a32a1dd95c77": [
+      42161,
+      "contract",
+      2015,
+      "arbitrum address named in lender-pair scan source; eth_getCode at block 537342895 via arb1.arbitrum.io; context: ains.ts:204 (pool)); aToken balanceOf from getReserveData(weETH); IERC20(weETH).balanceOf(0x8437d7c167dfb82ed4cb79cd44b7a32a1dd95c77) on arb"
+    ],
+    "0x513c7e3a9c69ca3e22550ef58ac1c0088e918fff": [
+      42161,
+      "contract",
+      2400,
+      "arbitrum address named in lender-pair scan source; eth_getCode at block 537342895 via arb1.arbitrum.io; context: ns.ts:204 (pool)); aToken balanceOf from getReserveData(wstETH); IERC20(wstETH).balanceOf(0x513c7e3a9c69ca3e22550ef58ac1c0088e918fff) on arb"
     ]
   }
 }

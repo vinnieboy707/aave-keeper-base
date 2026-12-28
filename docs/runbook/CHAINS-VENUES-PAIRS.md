@@ -18,3 +18,5 @@ Sources: inventory `chains` (11), `venues` (64), `pairs` (61),
 | ParallelChain | MISSING |
 
 Pairs total: 61. Pair detail: `docs/PAIR-ALIGNMENT.md` and inventory JSON.
+
+Current three-chain scan (2026-12-27 20:49:51 PST): 47 pairs Ethereum, 41 Base, 36 Arbitrum, 248 pair-directions; see [docs/LENDER-PAIR-RULES.md](../LENDER-PAIR-RULES.md).

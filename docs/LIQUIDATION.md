@@ -33,6 +33,8 @@ V4 PoolManager, the V3 factory, WETH, the default fee tier and which provider id
 exist on that chain. A disabled or unconfigured provider is refused with
 `ProviderNotEnabled` before any loan. The per-chain values are in `config/chains/`.
 
+The keeper ranking in `src/loan-source.ts` now lists every wired lender with a known fee per chain: Ethereum 14, Base 9 and Arbitrum 5 (refused, non-lender and unknown-fee ids stay out). The live per-lender ranking and both-direction pair scan are in [docs/LENDER-PAIR-RULES.md](LENDER-PAIR-RULES.md) and `data/lender-pair-rules-2026-12-28.json` (generated 2026-12-27 20:49:51 PST by `npm run scan:lenders`).
+
 ## Which contract can use which lender
 
 The ids are `FlashLiquidator`'s provider ids, and they are also the ids in

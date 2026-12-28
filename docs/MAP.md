@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 308 |
-| Exported functions | 1205 |
-| Calls mapped | 5981 |
-| Tested by a call | 1205 |
+| Modules | 310 |
+| Exported functions | 1209 |
+| Calls mapped | 6005 |
+| Tested by a call | 1209 |
 | Untested | 0 |
 
 ## What the map records
@@ -1370,6 +1370,21 @@
 | `custodyBalance` | 321 | `currency: string`, `file: inferred` (optional) | bigint (partial) | none | `custodyAccount`, `get`, `ledgerBalances` | yes |
 | `verifyLedger` | 331 | `file: inferred` (optional) | LedgerCheck · keys: `lines`, `missing`, `ok`, `reason` | none | `String`, `add`, `entries`, `existsSync`, `has`, `ledgerDigest`, `parse`, `readFileSync`, `split`, `trim` | yes |
 
+## `src/lender-rules.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `findRule` | 175 | `data: LenderPairData`, `providerId: number` | LenderDocRule \| undefined (partial) | none | `find` | yes |
+| `validateLenderPairData` | 183 | `data: LenderPairData`, `contractText: string`, `chainConfigs: Record<ChainName, { configureUniversal?: { providers?: number[] } }>` | string[] (partial) | none | `Number`, `find`, `findRule`, `from`, `has`, `isArray`, `isFinite`, `matchAll`, `push`, `some`, `test`, `trim` | yes |
+| `rankLendersForDebt` | 290 | `input: {
+  chain: ChainName;
+  debtSymbol: string;
+  chainData: ChainLenderData;
+  notionalUsd: number;
+  venueFeeBps: number;
+}` | { candidates: DirectionCandidate[]; rejected: DirectionRejection[] } · keys: `candidates`, `rejected` | none | `filter`, `localeCompare`, `push`, `reduce`, `sort`, `splice`, `toLowerCase`, `tokAddr` | yes |
+| `scanPair` | 405 | `pair: PairRow`, `chainData: ChainLenderData`, `notionalUsd: number` | DirectionScan[] (partial) | none | `map`, `rankLendersForDebt` | yes |
+
 ## `src/limit.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
@@ -1415,21 +1430,22 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `liveLoanSources` | 60 | `input: {
+| `liveLoanSources` | 125 | `input: {
+  chain?: ChainName;
   aavePremiumBps?: number;
   /** The Vault's measured fee, from `src/flash-fee.ts`. Absent means not read. */
   balancerFlashFeeBps?: number;
-}` (optional) | LoanSource[] (partial) | none | `floor`, `isFinite` | yes |
-| `loanFeeUsd` | 105 | `source: LoanSource`, `amountUsd: number` | number (partial) | none | `isFinite` | yes |
-| `rankLoanSources` | 120 | `input: {
+}` (optional) | LoanSource[] (partial) | none | `floor`, `isFinite`, `map` | yes |
+| `loanFeeUsd` | 166 | `source: LoanSource`, `amountUsd: number` | number (partial) | none | `isFinite` | yes |
+| `rankLoanSources` | 181 | `input: {
   amountUsd: number;
   quotes: { source: LoanSource; capacityUsd: number }[];
 }` | { candidates: LoanCandidate[]; rejected: LoanRejection[] } (partial) · keys: `candidates`, `rejected` | none | `String`, `isFinite`, `loanFeeUsd`, `localeCompare`, `push`, `sort`, `usd0` | yes |
-| `chooseLoanSource` | 172 | `input: {
+| `chooseLoanSource` | 233 | `input: {
   amountUsd: number;
   quotes: { source: LoanSource; capacityUsd: number }[];
 }` | LoanChoice · keys: `candidate`, `ok`, `reason`, `rejected` | none | `isFinite`, `rankLoanSources`, `some` | yes |
-| `describeLoanChoice` | 194 | `choice: LoanChoice`, `amountUsd: number` | string (partial) | none | `usd`, `usd0` | yes |
+| `describeLoanChoice` | 255 | `choice: LoanChoice`, `amountUsd: number` | string (partial) | none | `usd`, `usd0` | yes |
 
 ## `src/lock.ts`
 

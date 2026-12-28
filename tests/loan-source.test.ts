@@ -62,34 +62,43 @@ test('a lender that cannot fill the amount is rejected with both numbers, and th
   assert.match(rejected?.detail ?? '', /\$40000/);
 });
 
-test('an unsupported lender is dropped by name, so the keeper never prices a branch the contract lacks', () => {
-  const [live, paid] = liveLoanSources();
-  assert.equal(live?.contractSupport, true);
-  assert.equal(paid?.contractSupport, false);
+test('every supported Base lender is live and an unsupported lender is dropped by name', () => {
+  const live = liveLoanSources();
+  assert.equal(live.length, 9);
+  assert.deepEqual(
+    live.map((source) => source.id),
+    ['aave-v3', 'balancer-v2', 'morpho-blue', 'uniswap-v3', 'euler-v2', 'uniswap-v2', 'aave-v3-batch', 'balancer-v3', 'uniswap-v4'],
+  );
+  assert.ok(live.every((source) => source.contractSupport));
+  // Refused/non-lender/unknown-fee providers never enter the ranking.
+  for (const absent of ['compound-v3', 'equalizer', 'solo-margin', 'dodo']) {
+    assert.ok(!live.some((source) => source.id === (absent as never)), absent);
+  }
+  const unsupported: LoanSource = { ...live[0]!, id: 'aave-v3', name: 'unsupported-test', contractSupport: false };
 
   const choice = chooseLoanSource({
     amountUsd: 40_000,
     quotes: [
-      { source: live!, capacityUsd: 1_000_000 },
-      { source: paid!, capacityUsd: 90_000_000 },
+      { source: live[0]!, capacityUsd: 1_000_000 },
+      { source: unsupported, capacityUsd: 90_000_000 },
     ],
   });
   assert.equal(choice.ok, true);
   if (!choice.ok) return;
-  // Balancer fills it, so the question does not arise. Now make it not fill.
+  // Aave fills it, so the question does not arise. Now make it not fill.
   const refused = chooseLoanSource({
     amountUsd: 40_000,
     quotes: [
-      { source: live!, capacityUsd: 1_000 },
-      { source: paid!, capacityUsd: 90_000_000 },
+      { source: live[0]!, capacityUsd: 1_000 },
+      { source: unsupported, capacityUsd: 90_000_000 },
     ],
   });
   assert.equal(refused.ok, false);
   if (refused.ok) return;
   assert.equal(refused.reason, 'no-supported-lender');
-  const aaveRejection = refused.rejected.find((entry) => entry.name === 'aave-v3');
+  const aaveRejection = refused.rejected.find((entry) => entry.name === 'unsupported-test');
   assert.equal(aaveRejection?.reason, 'no-contract-branch');
-  assert.match(aaveRejection?.detail ?? '', /cannot borrow from aave-v3/);
+  assert.match(aaveRejection?.detail ?? '', /cannot borrow from unsupported-test/);
 });
 
 test('the measured Aave premium moves the ranking instead of a constant overruling it', () => {

@@ -26140,6 +26140,170 @@
       ]
     },
     {
+      "path": "src/lender-rules.ts",
+      "sha256": "c2504cd02d79a0f9149581291e181486f422a1e302f562a28400177f6087681b",
+      "lines": 433,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/lender-rules.ts",
+          "name": "findRule",
+          "line": 175,
+          "params": [
+            {
+              "name": "data",
+              "type": "LenderPairData",
+              "optional": false
+            },
+            {
+              "name": "providerId",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "LenderDocRule | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/lender-rules.ts",
+          "name": "validateLenderPairData",
+          "line": 183,
+          "params": [
+            {
+              "name": "data",
+              "type": "LenderPairData",
+              "optional": false
+            },
+            {
+              "name": "contractText",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "chainConfigs",
+              "type": "Record<ChainName, { configureUniversal?: { providers?: number[] } }>",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "Number",
+            "find",
+            "findRule",
+            "from",
+            "has",
+            "isArray",
+            "isFinite",
+            "matchAll",
+            "push",
+            "some",
+            "test",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/lender-pair-scan.ts"
+          ]
+        },
+        {
+          "module": "src/lender-rules.ts",
+          "name": "rankLendersForDebt",
+          "line": 290,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  chain: ChainName;\n  debtSymbol: string;\n  chainData: ChainLenderData;\n  notionalUsd: number;\n  venueFeeBps: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "{ candidates: DirectionCandidate[]; rejected: DirectionRejection[] }",
+          "returnKeys": [
+            "candidates",
+            "rejected"
+          ],
+          "complete": true,
+          "calls": [
+            "filter",
+            "localeCompare",
+            "push",
+            "reduce",
+            "sort",
+            "splice",
+            "toLowerCase",
+            "tokAddr"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/loan-source.ts"
+          ]
+        },
+        {
+          "module": "src/lender-rules.ts",
+          "name": "scanPair",
+          "line": 405,
+          "params": [
+            {
+              "name": "pair",
+              "type": "PairRow",
+              "optional": false
+            },
+            {
+              "name": "chainData",
+              "type": "ChainLenderData",
+              "optional": false
+            },
+            {
+              "name": "notionalUsd",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "DirectionScan[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "map",
+            "rankLendersForDebt"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/eyes-scan.ts",
+            "scripts/gap-watch.ts",
+            "scripts/lender-pair-scan.ts",
+            "src/eyes.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/limit.ts",
       "sha256": "cfa6f28797ed492d88be2ee7d345193ada13e9b1827601f52370107f95339a12",
       "lines": 29,
@@ -26420,24 +26584,29 @@
     },
     {
       "path": "src/loan-source.ts",
-      "sha256": "99ce9f8d471de750a06d270c0b16e0434ea7f6e70bed2bd49f0ed137a1536d4b",
-      "lines": 204,
+      "sha256": "f9ea543062a40a730ea7990f717833f4c03f1f269c77a3ad49d5a72a30cb9b5a",
+      "lines": 265,
       "imports": [
         {
           "local": "Address",
           "imported": "Address",
           "from": "viem"
+        },
+        {
+          "local": "ChainName",
+          "imported": "ChainName",
+          "from": "./lender-rules.js"
         }
       ],
       "functions": [
         {
           "module": "src/loan-source.ts",
           "name": "liveLoanSources",
-          "line": 60,
+          "line": 125,
           "params": [
             {
               "name": "input",
-              "type": "{\n  aavePremiumBps?: number;\n  /** The Vault's measured fee, from `src/flash-fee.ts`. Absent means not read. */\n  balancerFlashFeeBps?: number;\n}",
+              "type": "{\n  chain?: ChainName;\n  aavePremiumBps?: number;\n  /** The Vault's measured fee, from `src/flash-fee.ts`. Absent means not read. */\n  balancerFlashFeeBps?: number;\n}",
               "optional": true
             }
           ],
@@ -26446,7 +26615,8 @@
           "complete": false,
           "calls": [
             "floor",
-            "isFinite"
+            "isFinite",
+            "map"
           ],
           "writes": {
             "files": [],
@@ -26461,7 +26631,7 @@
         {
           "module": "src/loan-source.ts",
           "name": "loanFeeUsd",
-          "line": 105,
+          "line": 166,
           "params": [
             {
               "name": "source",
@@ -26491,7 +26661,7 @@
         {
           "module": "src/loan-source.ts",
           "name": "rankLoanSources",
-          "line": 120,
+          "line": 181,
           "params": [
             {
               "name": "input",
@@ -26525,7 +26695,7 @@
         {
           "module": "src/loan-source.ts",
           "name": "chooseLoanSource",
-          "line": 172,
+          "line": 233,
           "params": [
             {
               "name": "input",
@@ -26559,7 +26729,7 @@
         {
           "module": "src/loan-source.ts",
           "name": "describeLoanChoice",
-          "line": 194,
+          "line": 255,
           "params": [
             {
               "name": "choice",
@@ -26851,6 +27021,7 @@
             "scripts/crossing-watch.ts",
             "scripts/gap-watch.ts",
             "scripts/headstart.ts",
+            "scripts/lender-pair-scan.ts",
             "scripts/model-fallback-check.ts",
             "scripts/opportunity-radar.ts",
             "scripts/reliquidation-focus.ts",
@@ -50116,6 +50287,7 @@
             "scripts/gap-watch.ts",
             "scripts/headstart.ts",
             "scripts/latency.ts",
+            "scripts/lender-pair-scan.ts",
             "scripts/live-analysis.ts",
             "scripts/make-a-trade.ts",
             "scripts/opportunity-radar.ts",
@@ -58848,6 +59020,109 @@
           "local": "verifyLedger",
           "imported": "verifyLedger",
           "from": "../src/ledger.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/lender-pair-scan.ts",
+      "sha256": "6ec3ae89767aaabfe7426d330eef7d9cb1b51756398c53fc129983a041f28f3c",
+      "lines": 1025,
+      "imports": [
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "decodeFunctionData",
+          "imported": "decodeFunctionData",
+          "from": "viem"
+        },
+        {
+          "local": "decodeFunctionResult",
+          "imported": "decodeFunctionResult",
+          "from": "viem"
+        },
+        {
+          "local": "encodeFunctionData",
+          "imported": "encodeFunctionData",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "Abi",
+          "imported": "Abi",
+          "from": "viem"
+        },
+        {
+          "local": "LENDER_CHAINS",
+          "imported": "LENDER_CHAINS",
+          "from": "../src/lender-rules.js"
+        },
+        {
+          "local": "scanPair",
+          "imported": "scanPair",
+          "from": "../src/lender-rules.js"
+        },
+        {
+          "local": "validateLenderPairData",
+          "imported": "validateLenderPairData",
+          "from": "../src/lender-rules.js"
+        },
+        {
+          "local": "ChainLenderData",
+          "imported": "ChainLenderData",
+          "from": "../src/lender-rules.js"
+        },
+        {
+          "local": "ChainName",
+          "imported": "ChainName",
+          "from": "../src/lender-rules.js"
+        },
+        {
+          "local": "LenderChainRow",
+          "imported": "LenderChainRow",
+          "from": "../src/lender-rules.js"
+        },
+        {
+          "local": "LenderDocRule",
+          "imported": "LenderDocRule",
+          "from": "../src/lender-rules.js"
+        },
+        {
+          "local": "LenderInstance",
+          "imported": "LenderInstance",
+          "from": "../src/lender-rules.js"
+        },
+        {
+          "local": "LenderPairData",
+          "imported": "LenderPairData",
+          "from": "../src/lender-rules.js"
+        },
+        {
+          "local": "PairRow",
+          "imported": "PairRow",
+          "from": "../src/lender-rules.js"
+        },
+        {
+          "local": "TokenCapacity",
+          "imported": "TokenCapacity",
+          "from": "../src/lender-rules.js"
+        },
+        {
+          "local": "WorkedExample",
+          "imported": "WorkedExample",
+          "from": "../src/lender-rules.js"
         }
       ],
       "functions": []

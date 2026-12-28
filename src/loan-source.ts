@@ -30,8 +30,23 @@
  * lender was chosen, at what fee, and why the others were not.
  */
 import type { Address } from 'viem';
+import type { ChainName } from './lender-rules.js';
 
-export type LoanSourceId = 'balancer-v2' | 'aave-v3';
+export type LoanSourceId =
+  | 'balancer-v2'
+  | 'aave-v3'
+  | 'morpho-blue'
+  | 'uniswap-v3'
+  | 'euler-v2'
+  | 'uniswap-v2'
+  | 'aave-v3-batch'
+  | 'balancer-v3'
+  | 'uniswap-v4'
+  | 'spark'
+  | 'dss-flash'
+  | 'pancake-v2'
+  | 'pancake-v3'
+  | 'fluid';
 
 export interface LoanSource {
   id: LoanSourceId;
@@ -50,44 +65,90 @@ export const AAVE_V3_POOL: Address = '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5
 /** `FLASHLOAN_PREMIUM_TOTAL` as the Aave pool reports it on Base: 5 = 5 bps. */
 export const AAVE_V3_PREMIUM_TOTAL = 5;
 
+interface SourceDef {
+  id: LoanSourceId;
+  name: string;
+  address: Address;
+  feeBps: number;
+}
+
 /**
- * The lenders the keeper may use, with the support the deployed contract really
- * has. Balancer is supported because v2 calls the Vault; Aave is not, because v2
- * has no Aave flash-loan callback. Marking it unsupported here is what makes the
- * fallback honest: the keeper can see the cheaper option, and can also see that
- * the contract cannot take it.
+ * Every lender the deployed contract can call on each chain, from the read-only
+ * scan in data/lender-pair-rules-2026-12-28.json. Refused providers (dYdX Solo
+ * id 10), non-lenders (Compound V3 id 5), unenabled providers and lenders with
+ * an unknown fee (DODO id 17) are absent: they are recorded there with a reason
+ * and never enter the ranking.
+ */
+const SOURCE_DEFS: Record<ChainName, SourceDef[]> = {
+  base: [
+    { id: 'aave-v3', name: 'aave-v3', address: '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5', feeBps: 5 },
+    { id: 'balancer-v2', name: 'balancer-v2', address: BALANCER_V2_VAULT, feeBps: 0 },
+    { id: 'morpho-blue', name: 'morpho-blue', address: '0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb', feeBps: 0 },
+    { id: 'uniswap-v3', name: 'uniswap-v3', address: '0xd0b53D9277642d899DF5C87A3966A349A798F224', feeBps: 5 },
+    { id: 'euler-v2', name: 'euler-v2', address: '0xC64FD6138f980a5587412dAC75E04363046aE32E', feeBps: 0 },
+    { id: 'uniswap-v2', name: 'uniswap-v2', address: '0x88A43bbDF9D098eEC7bCEda4e2494615dfD9bB9C', feeBps: 30 },
+    { id: 'aave-v3-batch', name: 'aave-v3-batch', address: '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5', feeBps: 5 },
+    { id: 'balancer-v3', name: 'balancer-v3', address: '0xbA1333333333a1BA1108E8412f11850A5C319bA9', feeBps: 0 },
+    { id: 'uniswap-v4', name: 'uniswap-v4', address: '0x498581fF718922c3f8e6A244956aF099B2652b2b', feeBps: 0 },
+  ],
+  ethereum: [
+    { id: 'aave-v3', name: 'aave-v3', address: '0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2', feeBps: 5 },
+    { id: 'balancer-v2', name: 'balancer-v2', address: BALANCER_V2_VAULT, feeBps: 0 },
+    { id: 'morpho-blue', name: 'morpho-blue', address: '0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb', feeBps: 0 },
+    { id: 'uniswap-v3', name: 'uniswap-v3', address: '0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640', feeBps: 5 },
+    { id: 'euler-v2', name: 'euler-v2', address: '0xD8b27CF359b7D15710a5BE299AF6e7Bf904984C2', feeBps: 0 },
+    { id: 'spark', name: 'spark', address: '0xC13e21B648A5Ee794902342038FF3aDAB66BE987', feeBps: 0 },
+    { id: 'uniswap-v2', name: 'uniswap-v2', address: '0xB4e16d0168e52d35CaCD2c6185b44281Ec28C9Dc', feeBps: 30 },
+    { id: 'dss-flash', name: 'dss-flash', address: '0x60744434d6339a6B27d73d9Eda62b6F66a0a04FA', feeBps: 0 },
+    { id: 'aave-v3-batch', name: 'aave-v3-batch', address: '0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2', feeBps: 5 },
+    { id: 'balancer-v3', name: 'balancer-v3', address: '0xbA1333333333a1BA1108E8412f11850A5C319bA9', feeBps: 0 },
+    { id: 'uniswap-v4', name: 'uniswap-v4', address: '0x000000000004444c5dc75cB358380D2e3dE08A90', feeBps: 0 },
+    { id: 'pancake-v2', name: 'pancake-v2', address: '0x2E8135bE71230c6B1B4045696d41C09Db0414226', feeBps: 25 },
+    { id: 'pancake-v3', name: 'pancake-v3', address: '0x1ac1A8FEaAEa1900C4166dEeed0C11cC10669D36', feeBps: 5 },
+    { id: 'fluid', name: 'fluid', address: '0x619Ad2D02dBeE6ebA3CDbDA3F98430410e892882', feeBps: 5 },
+  ],
+  arbitrum: [
+    { id: 'aave-v3', name: 'aave-v3', address: '0x794a61358D6845594F94dc1DB02A252b5b4814aD', feeBps: 5 },
+    { id: 'balancer-v2', name: 'balancer-v2', address: BALANCER_V2_VAULT, feeBps: 0 },
+    { id: 'uniswap-v3', name: 'uniswap-v3', address: '0xC6962004f452bE9203591991D15f6b388e09E8D0', feeBps: 5 },
+    { id: 'aave-v3-batch', name: 'aave-v3-batch', address: '0x794a61358D6845594F94dc1DB02A252b5b4814aD', feeBps: 5 },
+    { id: 'balancer-v3', name: 'balancer-v3', address: '0xbA1333333333a1BA1108E8412f11850A5C319bA9', feeBps: 0 },
+  ],
+};
+
+/**
+ * The lenders the keeper may use on a chain, with the support the deployed
+ * contract really has. Every entry has a contract path and a known or measured
+ * fee; rows that fail a lender rule are rejected with a reason by
+ * `rankLendersForDebt` in src/lender-rules.ts and never enter this list.
  */
 export function liveLoanSources(input?: {
+  chain?: ChainName;
   aavePremiumBps?: number;
   /** The Vault's measured fee, from `src/flash-fee.ts`. Absent means not read. */
   balancerFlashFeeBps?: number;
 }): LoanSource[] {
+  const chain = input?.chain ?? 'base';
   const premium = input?.aavePremiumBps;
   const balancer = input?.balancerFlashFeeBps;
-  return [
-    {
-      id: 'balancer-v2',
-      name: 'balancer-v2',
-      address: BALANCER_V2_VAULT,
-      // A measured 0 is a real answer, and so is a measured 5. Only an absent
-      // reading falls back to the documented free borrow, which is what the
-      // keeper did before it could read the collector.
-      feeBps: balancer !== undefined && Number.isFinite(balancer) && balancer >= 0 ? Math.floor(balancer) : 0,
-      contractSupport: true,
-    },
-    {
-      id: 'aave-v3',
-      name: 'aave-v3',
-      address: AAVE_V3_POOL,
-      // A measured 0 is a real answer (a pool can waive the premium), so only an
-      // absent or unusable reading falls back to the documented default.
-      feeBps:
-        premium !== undefined && Number.isFinite(premium) && premium >= 0
-          ? Math.floor(premium)
-          : AAVE_V3_PREMIUM_TOTAL,
-      contractSupport: false,
-    },
-  ];
+  const aaveFee =
+    premium !== undefined && Number.isFinite(premium) && premium >= 0
+      ? Math.floor(premium)
+      : AAVE_V3_PREMIUM_TOTAL;
+  const balancerFee =
+    balancer !== undefined && Number.isFinite(balancer) && balancer >= 0 ? Math.floor(balancer) : 0;
+  return SOURCE_DEFS[chain].map((def) => ({
+    id: def.id,
+    name: def.name,
+    address: def.address,
+    feeBps:
+      def.id === 'aave-v3-batch' || def.id === 'aave-v3'
+        ? aaveFee
+        : def.id === 'balancer-v2'
+          ? balancerFee
+          : def.feeBps,
+    contractSupport: true,
+  }));
 }
 
 export interface LoanCandidate {

@@ -667,11 +667,18 @@ describe('sizing from measured depth', () => {
       ...overrides,
     });
 
-    const feeReader = (client: KeeperClient, maxFlashFeeBps = 10): MarketReader =>
-      new MarketReader(client, cfg, undefined, 5_000_000, TEST_TICKETS, {
+    const feeReader = (client: KeeperClient, maxFlashFeeBps = 10): MarketReader => {
+      const reader = new MarketReader(client, cfg, undefined, 5_000_000, TEST_TICKETS, {
         measureFlashFee: true,
         maxFlashFeeBps,
       });
+      // The fee measurement tests price the measured Balancer fee in isolation:
+      // the other Base lenders have their own 0 bps fees and would otherwise win.
+      Object.defineProperty(reader, 'sourcesWith', {
+        value: (bps: number) => liveLoanSources({ balancerFlashFeeBps: bps }).filter((source) => source.id === 'balancer-v2'),
+      });
+      return reader;
+    };
 
     it('charges the fee the Vault reported, not the documented 0', async () => {
       const freeReader = feeReader(fake(deepScript({ flashFeeBps: 0 })).client);
@@ -732,9 +739,10 @@ describe('sizing from measured depth', () => {
     const freeOpp = await freeReader.assess(USER);
 
     // The same trade priced against a contract that can only borrow from Aave.
-    const paidSources = liveLoanSources().map((source) =>
-      source.id === 'balancer-v2' ? { ...source, contractSupport: false } : { ...source, contractSupport: true },
-    );
+    const paidSources = liveLoanSources().map((source) => ({
+      ...source,
+      contractSupport: source.id === 'aave-v3' || source.id === 'aave-v3-batch',
+    }));
     const paidReader = new MarketReader(paid.client, cfg, undefined, 5_000_000, TEST_TICKETS, {
       loanSources: paidSources,
     });

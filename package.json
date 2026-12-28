@@ -250,7 +250,8 @@
     "restore:drill": "tsx scripts/ops-self-maintain.ts --restore-drill",
     "quarterly:audit": "tsx scripts/period-reports.ts quarterly",
     "yearly:close": "tsx scripts/period-reports.ts yearly",
-    "matrix:venues": "tsx scripts/venue-matrix.ts"
+    "matrix:venues": "tsx scripts/venue-matrix.ts",
+    "scan:lenders": "tsx scripts/lender-pair-scan.ts"
   },
   "dependencies": {
     "pg": "^8.23.1",
