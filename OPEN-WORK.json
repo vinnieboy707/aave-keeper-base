@@ -5729,6 +5729,28 @@
         "at": "2026-12-27T08:13:17Z",
         "expires": "2026-12-27T12:13:17Z"
       }
+    },
+    {
+      "id": "build-and-run-a-full-same-asset-venue-matrix-acr",
+      "title": "Build and run a full same-asset venue matrix across venues and chains",
+      "state": "open",
+      "opened": "2026-12-28T01:19:00Z",
+      "next": "Build src/venue-matrix.ts and scripts/venue-matrix.ts, run the live read-only scan, save data/venue-matrix-2026-12-28.json, add a matrix builder test with red-green proof, update docs and registers, run verify and push.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-28T01:19:13Z",
+          "note": "freebuff: Claimed the same-asset venue matrix across venues and chains work item."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
+        "at": "2026-12-28T01:19:13Z",
+        "expires": "2026-12-28T05:19:13Z"
+      }
     }
   ]
 }
