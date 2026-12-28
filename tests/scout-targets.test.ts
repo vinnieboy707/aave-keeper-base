@@ -109,28 +109,40 @@ describe('scout target registry', () => {
     assert.equal(base.lending.pool.status, 'CONFIRMED');
   });
 
-  it('refuses an unconfirmed value used as confirmed or a FAILED-READ entry that carries a guessed address', () => {
+  it('holds the confirmed Arbitrum v4 PoolManager and refuses an unconfirmed value used as confirmed or a FAILED-READ entry that carries an address', () => {
     const registry = loadScoutTargets();
     const arbitrum = evmEntry(registry, 'arbitrum');
     const v4 = arbitrum.venues.uniswapV4PoolManager;
-    assert.equal(v4?.status, 'FAILED-READ');
+    assert.equal(v4?.status, 'CONFIRMED');
+    assert.equal(
+      (requireConfirmed(v4 as ScoutAddress, 'venues.uniswapV4PoolManager', 'arbitrum') as { address: string }).address,
+      '0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32',
+    );
+
+    // A FAILED-READ copy refuses a confirmed lookup by name and keeps its fix step.
+    const failed = structuredClone(v4) as unknown as Record<string, unknown>;
+    failed.status = 'FAILED-READ';
+    failed.address = null;
+    failed.reason = 'unconfirmed read';
+    failed.fix = 'read the vendor docs again';
+    failed.failedAtPt = '2026-12-28 10:05:02 PST';
     assert.throws(
-      () => requireConfirmed(v4 as ScoutAddress, 'venues.uniswapV4PoolManager', 'arbitrum'),
+      () => requireConfirmed(failed as unknown as ScoutAddress, 'venues.uniswapV4PoolManager', 'arbitrum'),
       /FAILED-READ venues\.uniswapV4PoolManager on arbitrum: .*Fix: /,
     );
 
-    // Flip the unconfirmed v4 entry to CONFIRMED while it still has no address.
+    // Flip a confirmed v4 entry to CONFIRMED with a broken address.
     const flipped = structuredClone(registry);
     const flippedV4 = evmEntry(flipped, 'arbitrum').venues.uniswapV4PoolManager;
     assert.ok(flippedV4 !== undefined);
-    flippedV4.status = 'CONFIRMED';
+    (flippedV4 as { address: string }).address = 'not-an-address';
     assert.throws(() => validateScoutTargets(flipped), /CONFIRMED address is not a valid address/);
 
-    // Keep FAILED-READ but put the candidate into the address field.
+    // Keep the address in a FAILED-READ entry.
     const guessed = structuredClone(registry);
     const guessedV4 = evmEntry(guessed, 'arbitrum').venues.uniswapV4PoolManager;
     assert.ok(guessedV4 !== undefined);
-    (guessedV4 as { address: string | null }).address = '0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32';
+    guessedV4.status = 'FAILED-READ';
     assert.throws(() => validateScoutTargets(guessed), /FAILED-READ address must be null, never a guess or a zero/);
 
     // A Solana FAILED-READ venue must keep programId null.

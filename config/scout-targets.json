@@ -563,12 +563,15 @@
           }
         },
         "uniswapV4PoolManager": {
-          "address": null,
-          "status": "FAILED-READ",
-          "reason": "candidate 0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32 has code 24,009 bytes at block 536800115 on arbitrum-one-rpc.publicnode.com, but it is a candidate from the live Arbitrum RouteExecutor constructor input and is not enabled in config/chains/arbitrum.json; no vendor doc read in this session confirms it as Arbitrum's canonical Uniswap v4 PoolManager",
-          "fix": "Read the Uniswap v4 deployment docs for Arbitrum One or a vendor executable read; if confirmed, set CONFIRMED with chain 42161, block, source and PST read time; until then the scout does not use Uniswap v4 on Arbitrum",
-          "failedAtPt": "2026-12-25 22:46:14 PST",
-          "candidateAddress": "0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32"
+          "address": "0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32",
+          "status": "CONFIRMED",
+          "evidence": {
+            "chainId": 42161,
+            "block": 537512492,
+            "method": "eth_getCode + vendor docs page check for Uniswap v4 deployments",
+            "source": "https://arb1.arbitrum.io/rpc eth_getCode returned 24,009 bytes at 0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32 at block 537512492 (corroborating https://arbitrum-one-rpc.publicnode.com block 537512497 also 24,009 bytes); https://developers.uniswap.org/docs/protocols/v4/deployments Arbitrum One 42161 lists PoolManager 0x360e68faccca8ca495c1b759fd9eee466db9fb32 and https://developers.uniswap.org/deployments.json id v4-poolmanager-arbitrum lists the same address",
+            "readAtPt": "2026-12-28 10:05:02 PST"
+          }
         },
         "balancerVault": {
           "address": "0xBA12222222228d8Ba445958a75a0704d566BF2C8",

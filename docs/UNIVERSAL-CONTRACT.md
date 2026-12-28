@@ -109,14 +109,14 @@ provider evidence rows, and the cap formula.
 | Aave oracle (`oracle`) | `0x54586bE62E3c3580375aE3723C145253060Ca0C2` | `0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156` | `0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7` |
 | Wrapped native (`weth`) | `0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2` | `0x4200000000000000000000000000000000000006` | `0x82aF49447D8a07e3bd95BD0d56f35241523fBab1` |
 | `swapFee` (configureUniversal) | 500 (0.05%) | 500 | 500 |
-| Morpho Blue | `0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb` | same | `0x6c247b1F6182318877311737BaC0844bAa518F5e` — **candidate**, confirm before deploy |
-| Uniswap V4 PoolManager | `0x000000000004444c5dc75cB358380D2e3dE08A90` | `0x498581fF718922c3f8e6A244956aF099B2652b2b` | `0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32` — **candidate**, confirm before deploy |
+| Morpho Blue | `0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb` | same | `0x6c247b1F6182318877311737BaC0844bAa518F5e` — confirmed 2026-12-28 against the official Morpho addresses page |
+| Uniswap V4 PoolManager | `0x000000000004444c5dc75cB358380D2e3dE08A90` | `0x498581fF718922c3f8e6A244956aF099B2652b2b` | `0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32` — confirmed 2026-12-28 against the official Uniswap v4 deployments page |
 | Uniswap V3 factory | `0x1F98431c8aD98523631AE4a59f267346ea31F984` | `0x33128a8fC17869897dcE68Ed026d694621f6FDfD` | `0x1F98431c8aD98523631AE4a59f267346ea31F984` |
 | WETH/USDC 0.05% pool (`setAllowedPool`) | `0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640` | `0xd0b53D9277642d899DF5C87A3966A349A798F224` | `0xC6962004f452bE9203591991D15f6b388e09E8D0` |
 | `maxGasPriceWei` | 50,000,000,000 (50 gwei) | same | same |
 | `maxLoan[WETH]` | 3,359,366,181,663,773,132,595 wei (about $5,000,000 at $1,488.376) | 3,348,593,849,993,210,660,336 wei (about $5,000,000 at $1,493.164) | 3,348,513,020,141,723,623,516 wei (about $5,000,000 at $1,493.200) |
 | `maxLoan[USDC]` | 5,000,700,098,013 units (about $5,000,000 at $0.99986) | 5,000,793,976,059 units (at $0.99984) | 5,000,555,761,767 units (at $0.99989) |
-| Enabled provider ids (`configureUniversal`) | 17: 1–8, 10–18 (id 9 Equalizer has no mainnet deployment) | 10: 1, 2, 3, 4, 5, 6, 8, 12, 13, 14 | 5: 1, 2, 4, 12, 13 (id 14 stays off until the PoolManager candidate is confirmed) |
+| Enabled provider ids (`configureUniversal`) | 17: 1–8, 10–18 (id 9 Equalizer has no mainnet deployment) | 10: 1, 2, 3, 4, 5, 6, 8, 12, 13, 14 | 5: 1, 2, 4, 12, 13 (ids 3 and 14 stay off; their venue addresses are confirmed, enabling them needs an Arbitrum fork proof and owner decision) |
 
 The cap values use the rule in `policy.json` (`maxDebtToCoverUsd` = 5,000,000)
 and the oracle price read at the same block: `value = floor(usdCap * 10^decimals *
@@ -128,19 +128,27 @@ name. Id 12 (Aave V3 batch) uses the same Pool as id 1. All 18 evidence rows wit
 the probed address and code size are in `config/chains/base.json`.
 
 Arbitrum notes: 13 (Balancer V3 Vault `0xbA1333333333a1BA1108E8412f11850A5C319bA9`,
-24,538 B) is verified on chain. The Morpho and V4 PoolManager candidates come from
-the constructor words of the live Arbitrum `RouteExecutor` deployment input
-(`docs/audit/contract-verify-plan-2026-12-20.md:142-143`) and answer the expected
-interfaces; they are candidates, not official address-book entries.
-`npm run deploy:universal -- --chain arbitrum` refuses until
-`--accept-candidates` is passed on purpose.
+24,538 B) is verified on chain. Morpho Blue
+`0x6c247b1F6182318877311737BaC0844bAa518F5e` and the Uniswap V4 PoolManager
+`0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32` were confirmed on 2026-12-28
+10:05 PST against official protocol docs: the Arbitrum tab of
+<https://docs.morpho.org/developers/contracts/addresses> lists Morpho
+`0x6c247…` (source `morpho-org/morpho-blue` v1.0.0), and
+<https://developers.uniswap.org/docs/protocols/v4/deployments> (Arbitrum One
+42161) and <https://developers.uniswap.org/deployments.json> (id
+`v4-poolmanager-arbitrum`) list PoolManager `0x360E…`. Fresh chain reads at
+block 537,512,492 on `arb1.arbitrum.io` and block 537,512,497 on
+`arbitrum-one-rpc.publicnode.com` returned 15,582 B and 24,009 B. `candidateFields`
+is empty, so `npm run deploy:universal -- --chain arbitrum` prints the plan
+without `--accept-candidates`. Providers 3 and 14 stay disabled; enabling them is
+a separate owner decision that needs an Arbitrum fork proof first.
 
 ## Config file shape
 
 Each file has: `schema` (`universal-liquidator-chain-config/1`), `chainId`, `name`,
 `readAtUtc`, `block`, `rpc`, `constructor` (owner, operator, vault, pool, router,
 oracle, `minProfitBps` 10), `configureUniversal` (morpho, poolManager, v3Factory,
-weth, usdc, `swapFee` 500, `candidateFields`, `providers`, and an 18-row
+weth, usdc, `swapFee` 500, `candidateFields` (empty on every chain today), `providers`, and an 18-row
 `providerEvidence` list with address, code size, read source and note),
 `limits` (`maxGasPriceWei`, `maxLoan` per asset with address, decimals, oracle
 price, USD cap, value and source), `swapPools`, and `notes`. Every non-zero value

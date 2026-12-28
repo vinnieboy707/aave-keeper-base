@@ -3,7 +3,7 @@
  *
  *   npm run deploy:universal                     plan for Ethereum mainnet (chain 1)
  *   npm run deploy:universal -- --chain base     plan for Base (chain 8453)
- *   npm run deploy:universal -- --chain arbitrum --accept-candidates
+ *   npm run deploy:universal -- --chain arbitrum   (morpho/poolManager confirmed 2026-12-28)
  *
  * This script signs nothing, sends nothing and calls no RPC. It reads the chain's
  * checked config from `config/chains/`, the compiler artifact and the spec, then
@@ -25,8 +25,9 @@
  * constructor. There is no `transferOwnership`.
  *
  * A guard input that is missing or wrong is a refusal, collected with every other
- * problem, exit 1. Candidate addresses (Arbitrum morpho and poolManager) are
- * refused until `--accept-candidates` is passed on purpose.
+ * problem, exit 1. Any address listed in configureUniversal.candidateFields (none
+ * today; Arbitrum morpho and poolManager were confirmed on 2026-12-28) is refused
+ * until `--accept-candidates` is passed on purpose.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-28 - Arbitrum Morpho Blue and V4 PoolManager addresses confirmed (spec version 41)
+
+spec-version: 41
+spec-sha256: 351a5c981a061bfb01e1ecd32707ee16f9f3cc7c89dd1054f6b68f62bd246eef
+
+- **Confirmed against official protocol docs.** The Arbitrum Morpho Blue address `0x6c247b1F6182318877311737BaC0844bAa518F5e` matches the Arbitrum tab of https://docs.morpho.org/developers/contracts/addresses (source `morpho-org/morpho-blue` v1.0.0). The Arbitrum Uniswap V4 PoolManager `0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32` matches https://developers.uniswap.org/docs/protocols/v4/deployments (Arbitrum One 42161) and https://developers.uniswap.org/deployments.json (id `v4-poolmanager-arbitrum`). Both pages read 2026-12-28 10:05 PST.
+- **Chain reads.** `arb1.arbitrum.io` block 537512492 and `arbitrum-one-rpc.publicnode.com` block 537512497 both return 15,582 bytes at the Morpho address and 24,009 bytes at the PoolManager address (read 2026-12-28 10:05:02 PST).
+- **Config and docs.** `config/chains/arbitrum.json` clears `candidateFields` and records the doc URL in both source strings; providers 3 and 14 keep their confirmed addresses in the evidence rows and stay disabled (no Arbitrum fork proof yet). `config/scout-targets.json` marks the Arbitrum v4 PoolManager CONFIRMED. Updated `docs/UNIVERSAL-CONTRACT.md`, `docs/UNIVERSAL-DEPLOY-PLAN.md`, `docs/ARBITRAGE.md` and `docs/SCOUT-TARGETS.md`. No key, no signature, no send, no contract change.
+
 ## 2026-12-28 - per-lender runtime capacity ranking (spec version 41)
 
 spec-version: 41

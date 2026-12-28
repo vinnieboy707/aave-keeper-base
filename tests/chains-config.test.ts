@@ -83,7 +83,7 @@ describe('config/chains files', () => {
     assert.equal(arb.constructor.pool.address, '0x794a61358D6845594F94dc1DB02A252b5b4814aD');
     assert.equal(arb.constructor.router.address, '0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45');
     assert.deepEqual(arb.configureUniversal.providers, [1, 2, 4, 12, 13]);
-    assert.deepEqual(arb.configureUniversal.candidateFields, ['morpho', 'poolManager']);
+    assert.deepEqual(arb.configureUniversal.candidateFields, []);
     assert.equal(arb.limits.maxLoan.WETH!.value, '3348513020141723623516');
     assert.equal(arb.limits.maxLoan.USDC!.value, '5000555761767');
   });
@@ -198,6 +198,7 @@ describe('the chain config gate refuses a bad input', () => {
     row.enabled = true;
     row.address = '0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32';
     row.codeBytes = 24009;
+    (row as { candidate?: boolean }).candidate = true;
     const lines = problems('arbitrum.json', cfg).join('\n');
     assert.match(lines, /provider id 14 is enabled but is only a candidate; confirm it first/);
   });

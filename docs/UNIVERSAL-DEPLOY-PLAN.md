@@ -18,9 +18,9 @@ a guard input is missing:
 
 - `npm run deploy:universal` — Ethereum mainnet (chain 1).
 - `npm run deploy:universal -- --chain base` — Base.
-- `npm run deploy:universal -- --chain arbitrum` — refuses until Morpho and the V4
-  PoolManager candidates are confirmed on chain and `--accept-candidates` is
-  passed on purpose.
+- `npm run deploy:universal -- --chain arbitrum` — Arbitrum One. The Morpho
+  Blue and V4 PoolManager addresses were confirmed against official docs on
+  2026-12-28, so no candidate refusal applies.
 
 The plan tool signs nothing, sends nothing, calls no RPC, and reads no key.
 
@@ -34,8 +34,9 @@ The plan tool signs nothing, sends nothing, calls no RPC, and reads no key.
    exists, has the 7-input constructor `(owner_, operator_, vault_, pool_, router_,
    oracle_, minProfitBps_)`, the admin functions the plan names, and non-empty
    bytecode (48,886 B creation code).
-3. Candidate addresses (Arbitrum `morpho`, `poolManager`) are refused unless
-   `--accept-candidates` is passed.
+3. Any field named in `configureUniversal.candidateFields` is refused unless
+   `--accept-candidates` is passed. No chain has a candidate field today;
+   Arbitrum `morpho` and `poolManager` were confirmed on 2026-12-28.
 4. `spec/keeper.spec.json` has the built swap paths.
 5. The seven constructor arguments encode against the artifact ABI.
 
@@ -119,15 +120,24 @@ and is owner-only. Until `configureUniversal` runs, `execute` and
 
 | Setting | Ethereum mainnet (1) | Base (8453) | Arbitrum One (42161) |
 | --- | --- | --- | --- |
-| `configureUniversal.morpho` | `0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb` | `0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb` | `0x6c247b1F6182318877311737BaC0844bAa518F5e` (candidate) |
-| `configureUniversal.poolManager` | `0x000000000004444c5dc75cB358380D2e3dE08A90` | `0x498581fF718922c3f8e6A244956aF099B2652b2b` | `0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32` (candidate) |
+| `configureUniversal.morpho` | `0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb` | `0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb` | `0x6c247b1F6182318877311737BaC0844bAa518F5e` (confirmed 2026-12-28) |
+| `configureUniversal.poolManager` | `0x000000000004444c5dc75cB358380D2e3dE08A90` | `0x498581fF718922c3f8e6A244956aF099B2652b2b` | `0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32` (confirmed 2026-12-28) |
 | `configureUniversal.v3Factory` | `0x1F98431c8aD98523631AE4a59f267346ea31F984` | `0x33128a8fC17869897dcE68Ed026d694621f6FDfD` | `0x1F98431c8aD98523631AE4a59f267346ea31F984` |
 | `configureUniversal.weth` | `0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2` | `0x4200000000000000000000000000000000000006` | `0x82aF49447D8a07e3bd95BD0d56f35241523fBab1` |
 | `configureUniversal.swapFee` | 500 | 500 | 500 |
-| `configureUniversal.providers` | 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18 (17 ids; 9 absent) | 1, 2, 3, 4, 5, 6, 8, 12, 13, 14 (10 ids) | 1, 2, 4, 12, 13 (5 ids; 14 off until poolManager is confirmed) |
+| `configureUniversal.providers` | 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18 (17 ids; 9 absent) | 1, 2, 3, 4, 5, 6, 8, 12, 13, 14 (10 ids) | 1, 2, 4, 12, 13 (5 ids; 3 and 14 stay off pending an Arbitrum fork proof and owner decision) |
 | `setMaxLoan(WETH, cap)` | `0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2`, `3359366181663773132595` | `0x4200000000000000000000000000000000000006`, `3348593849993210660336` | `0x82aF49447D8a07e3bd95BD0d56f35241523fBab1`, `3348513020141723623516` |
 | `setMaxLoan(USDC, cap)` | `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48`, `5000700098013` | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`, `5000793976059` | `0xaf88d065e77c8cC2239327C5EDb3A432268e5831`, `5000555761767` |
 | `setAllowedPool` | `0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640` (WETH/USDC 0.05%) and `0x8ad599c3A0ff1De082011EFDDc58f1908eb6e6D8` (WETH/USDC 0.30%) | `0xd0b53D9277642d899DF5C87A3966A349A798F224` (WETH/USDC 0.05%) and `0x6c561B446416E1A00E8E93E221854d6eA4171372` (WETH/USDC 0.30%) | `0xC6962004f452bE9203591991D15f6b388e09E8D0` (WETH/USDC 0.05%) and `0xc473e2aEE3441BF9240Be85eb122aBB059A3B57c` (WETH/USDC 0.30%); Uniswap pool values on this row are example address values from the deploy plan, not our address |
+
+Arbitrum venue confirmations (2026-12-28 10:05 PST): Morpho
+`0x6c247b1F6182318877311737BaC0844bAa518F5e` from
+<https://docs.morpho.org/developers/contracts/addresses> (Arbitrum tab);
+PoolManager `0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32` from
+<https://developers.uniswap.org/docs/protocols/v4/deployments> and
+<https://developers.uniswap.org/deployments.json> (`v4-poolmanager-arbitrum`).
+Chain reads at block 537,512,492 (`arb1.arbitrum.io`) and block 537,512,497
+(`arbitrum-one-rpc.publicnode.com`) returned 15,582 B and 24,009 B.
 
 Caps: USD cap 5,000,000 from `policy.json` at the oracle price read at the
 config block (`value = floor(usdCap * 10^decimals * 10^8 / oraclePrice8)`). The

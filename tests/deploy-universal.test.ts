@@ -133,19 +133,18 @@ describe('deploy:universal plan (prepare only)', () => {
     assert.match(stdout, /Chain: ethereum \(chain 1\)/);
   });
 
-  it('refuses the Arbitrum plan until its candidate addresses are accepted on purpose', () => {
-    const refused = runCli(['--chain', 'arbitrum']);
-    assert.equal(refused.status, 1);
-    assert.match(refused.stderr, /configureUniversal fields morpho, poolManager are candidates, not confirmed deployments/);
-    assert.match(refused.stderr, /--accept-candidates/);
-    assert.equal(refused.stdout, '', 'a refused plan prints no plan');
+  it('prints the Arbitrum plan directly now the venue addresses are confirmed', () => {
+    const direct = runCli(['--chain', 'arbitrum']);
+    assert.equal(direct.status, 0, direct.stderr);
+    assert.match(direct.stdout, /morpho\s+0x6c247b1F6182318877311737BaC0844bAa518F5e/);
+    assert.match(direct.stdout, /poolManager\s+0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32/);
+    assert.equal(direct.stdout.includes('CANDIDATE'), false, 'confirmed venue addresses are not candidates');
+    assert.match(direct.stdout, /providers\s+\[1, 2, 4, 12, 13\]/);
+    assert.match(direct.stdout, /setMaxLoan\(0x82aF49447D8a07e3bd95BD0d56f35241523fBab1, 3348513020141723623516\)/);
 
     const accepted = runCli(['--chain', 'arbitrum', '--accept-candidates']);
     assert.equal(accepted.status, 0, accepted.stderr);
-    assert.match(accepted.stdout, /morpho\s+0x6c247b1F6182318877311737BaC0844bAa518F5e\s+\[CANDIDATE/);
-    assert.match(accepted.stdout, /poolManager\s+0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32\s+\[CANDIDATE/);
     assert.match(accepted.stdout, /providers\s+\[1, 2, 4, 12, 13\]/);
-    assert.match(accepted.stdout, /setMaxLoan\(0x82aF49447D8a07e3bd95BD0d56f35241523fBab1, 3348513020141723623516\)/);
   });
 
   it('refuses an unknown chain name and a chain id that is not configured', () => {
@@ -252,9 +251,12 @@ describe('deploy:universal refuses a missing or wrong guard input', () => {
   it('prints no plan for a chain with candidate addresses unless they are accepted', () => {
     const cfg = load('arbitrum.json');
     const artifact = realArtifact();
-    assert.equal(planRefusals('arbitrum.json', cfg, artifact, spec, { acceptCandidates: true }).length, 0);
-    const refused = planRefusals('arbitrum.json', cfg, artifact, spec);
+    assert.equal(planRefusals('arbitrum.json', cfg, artifact, spec).length, 0, 'confirmed Arbitrum config has no candidates');
+    const withCandidate = structuredClone(cfg);
+    withCandidate.configureUniversal.candidateFields = ['morpho'];
+    const refused = planRefusals('arbitrum.json', withCandidate, artifact, spec);
     assert.equal(refused.length, 1);
-    assert.match(refused[0] ?? '', /morpho, poolManager are candidates/);
+    assert.match(refused[0] ?? '', /morpho are candidates/);
+    assert.equal(planRefusals('arbitrum.json', withCandidate, artifact, spec, { acceptCandidates: true }).length, 0);
   });
 });

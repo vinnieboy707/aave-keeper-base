@@ -331,15 +331,17 @@ test('venue Uniswap V3 swap router per chain: exactInput swap leg and router all
   }
 });
 
-test('venue Uniswap V4 PoolManager: unlock and exact-delta settlement, per-chain PoolManager and candidate flags', () => {
+test('venue Uniswap V4 PoolManager: unlock and exact-delta settlement, per-chain PoolManager and confirmed Arbitrum address', () => {
   has(/function unlockCallback\(bytes calldata data\) external returns \(bytes memory\)/, 'V4 callback');
   has(/pm\.sync\(q\.asset\)/, 'V4 sync');
   has(/pm\.settle\(\)/, 'V4 settle');
   assert.equal(eth.configureUniversal.poolManager.address, '0x000000000004444c5dc75cB358380D2e3dE08A90');
   assert.equal(base.configureUniversal.poolManager.address, '0x498581fF718922c3f8e6A244956aF099B2652b2b');
   assert.equal(arb.configureUniversal.poolManager.address, '0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32');
-  assert.deepEqual(arb.configureUniversal.candidateFields, ['morpho', 'poolManager'], 'Arbitrum candidates must stay flagged');
-  assert.equal(arb.configureUniversal.providers.includes(14), false, 'provider 14 off on Arbitrum until poolManager is confirmed');
+  assert.deepEqual(arb.configureUniversal.candidateFields, [], 'Arbitrum candidateFields is cleared after the 2026-12-28 confirmation');
+  assert.match(arb.configureUniversal.poolManager.source, /CONFIRMED 2026-12-28/);
+  assert.match(arb.configureUniversal.morpho.source, /CONFIRMED 2026-12-28/);
+  assert.equal(arb.configureUniversal.providers.includes(14), false, 'provider 14 stays disabled in the Arbitrum provider set');
   assert.equal(eth.configureUniversal.providers.includes(14), true);
   assert.equal(base.configureUniversal.providers.includes(14), true);
 });

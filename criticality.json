@@ -6310,7 +6310,7 @@
       "path": "tests/arbitrum-completeness.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Arbitrum One contract-layer completeness guard: five read providers, candidate morpho/poolManager fields, unchanged minProfitBps 10, prepare-only deploy plan refusals and accepted plan, and the forge Arbitrum same-transaction proof test pin.",
+      "role": "Arbitrum One contract-layer completeness guard: five read providers, morpho/poolManager addresses confirmed against official docs with candidateFields empty, unchanged minProfitBps 10, prepare-only deploy plan without a candidate refusal, and the forge Arbitrum same-transaction proof test pin.",
       "pins": [
         "scripts/deploy-universal.ts",
         "src/spec.ts"
