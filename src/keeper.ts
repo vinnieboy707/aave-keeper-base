@@ -2006,6 +2006,7 @@ export async function runKeeper(
         preSendPreflight({
           expectedChainId: cfg.chainId,
           contract: target,
+          ...(cfg.flashLiquidatorCodeHash === undefined ? {} : { expectedCodeHash: cfg.flashLiquidatorCodeHash }),
           operatorContract: target,
           signer: account.address,
           payloadNonce: prepared.nonce,
@@ -2517,6 +2518,7 @@ export async function runKeeper(
               await preSendPreparedGuard({
                 expectedChainId: cfg.chainId,
                 contract: cfg.flashLiquidator,
+                ...(cfg.flashLiquidatorCodeHash === undefined ? {} : { expectedCodeHash: cfg.flashLiquidatorCodeHash }),
                 signer: wallet.account.address,
                 nonce: prepared.nonce,
                 gasBid: prepared.gasBid,

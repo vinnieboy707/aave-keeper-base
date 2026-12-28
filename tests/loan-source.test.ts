@@ -6,6 +6,7 @@ import {
   chooseLoanSource,
   describeLoanChoice,
   lenderCapacityRefusal,
+  lenderChainFor,
   liveLoanSources,
   loanFeeUsd,
   rankLoanSources,
@@ -61,6 +62,21 @@ test('a lender that cannot fill the amount is rejected with both numbers, and th
   assert.equal(rejected?.reason, 'insufficient-capacity');
   assert.match(rejected?.detail ?? '', /\$8000/);
   assert.match(rejected?.detail ?? '', /\$40000/);
+});
+
+test('every chain gets its own live lender set, not the Base default', () => {
+  assert.equal(lenderChainFor(1), 'ethereum');
+  assert.equal(lenderChainFor(8453), 'base');
+  assert.equal(lenderChainFor(42161), 'arbitrum');
+  assert.equal(lenderChainFor(10), undefined);
+  const ethereum = liveLoanSources({ chain: 'ethereum' });
+  const arbitrum = liveLoanSources({ chain: 'arbitrum' });
+  assert.equal(ethereum.length, 14);
+  assert.equal(arbitrum.length, 5);
+  assert.equal(ethereum.find((source) => source.id === 'aave-v3')?.address, '0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2');
+  assert.equal(arbitrum.find((source) => source.id === 'aave-v3')?.address, '0x794a61358D6845594F94dc1DB02A252b5b4814aD');
+  assert.ok(ethereum.some((source) => source.id === 'spark'));
+  assert.ok(!ethereum.some((source) => source.id === 'euler-v2' && source.address === '0xC64FD6138f980a5587412dAC75E04363046aE32E'));
 });
 
 test('every supported Base lender is live and an unsupported lender is dropped by name', () => {

@@ -88,9 +88,17 @@ interface Script {
   flashFeeBroken?: boolean;
   /** The L1 data fee in wei the GasPriceOracle reports on Base. */
   l1FeeWei?: bigint;
+  /** Addresses of contract reads in order, when a test asserts the chain wiring. */
+  trace?: string[];
 }
 
 const AAVE_ATOKEN = '0x00000000000000000000000000000000000000a7' as Address;
+const SPARK_ATOKEN = '0x00000000000000000000000000000000000000a8' as Address;
+const ALL_LIVE_LENDERS = [
+  ...liveLoanSources({ chain: 'base' }),
+  ...liveLoanSources({ chain: 'ethereum' }),
+  ...liveLoanSources({ chain: 'arbitrum' }),
+];
 
 const multicall3Abi = parseAbi([
   'function aggregate3((address target, bool allowFailure, bytes callData)[] calls) payable returns ((bool success, bytes returnData)[] returnData)',
@@ -227,13 +235,16 @@ function fake(script: Script) {
     readContract: async (args: { address: Address; functionName: string; args?: readonly unknown[] }) => {
       const fn = args.functionName;
       calls.push(fn);
+      script.trace?.push(`${fn}:${args.address.toLowerCase()}`);
       if (fn === 'getReservesList') return script.reserves.map((r) => r.asset);
       if (fn === 'getUserAccountData') return accountOf();
       if (fn === 'getReserveData') {
         const asset = (args.args?.[0] as Address | undefined)?.toLowerCase();
         if (byAsset.get(asset ?? '') === undefined) throw new Error(`unknown reserve ${asset}`);
         if (broken(asset)) throw new Error('reserve unreadable');
-        return [0n, 0n, 0n, 0n, 0n, 0n, 0, 0, AAVE_ATOKEN, zeroAddress, zeroAddress, zeroAddress, 0n, 0n, 0n] as const;
+        const source = ALL_LIVE_LENDERS.find((entry) => entry.address.toLowerCase() === args.address.toLowerCase());
+        const aToken = source?.id === 'spark' ? SPARK_ATOKEN : AAVE_ATOKEN;
+        return [0n, 0n, 0n, 0n, 0n, 0n, 0, 0, aToken, zeroAddress, zeroAddress, zeroAddress, 0n, 0n, 0n] as const;
       }
       // `symbol` and `getAssetPrice` carry the asset as the call target; the
       // reserve-scoped reads pass it as the first argument.
@@ -294,10 +305,13 @@ function fake(script: Script) {
             (lenderScripted ? 0n : 10n ** 30n)
           );
         }
+        if (holder === SPARK_ATOKEN.toLowerCase()) {
+          return script.lenderHeld?.['spark'] ?? 0n;
+        }
         if (script.vaultHeld !== undefined && holder === BALANCER_V2_VAULT.toLowerCase()) {
           return script.vaultHeld;
         }
-        const lender = liveLoanSources().find(
+        const lender = ALL_LIVE_LENDERS.find(
           (source) =>
             source.address.toLowerCase() === holder &&
             source.id !== 'aave-v3' &&
@@ -813,6 +827,35 @@ describe('sizing from measured depth', () => {
     assert.ok(
       calls.filter((name) => name === 'balanceOf').length >= 3,
       `each lender capacity is a separate balanceOf read: ${calls.join(',')}`,
+    );
+  });
+
+  it('a chain 1 reader measures the mainnet lenders, never the Base pool address', async () => {
+    const trace: string[] = [];
+    const reserves: Reserve[] = [
+      { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 10_000_000_000_000n },
+      { asset: WETH, symbol: 'cbETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 10_000n * 10n ** 18n, debt: 0n },
+    ];
+    const { client } = fake({
+      healthFactor: 0.5,
+      reserves,
+      pool: PASS_POOL,
+      exitHeld: 6_251_370_000_000n,
+      vaultHeld: 60_000_000_000_000n,
+      lenderHeld: { 'aave-v3': 60_000_000_000_000n },
+      trace,
+    });
+    const reader = new MarketReader(client, cfg, undefined, 5_000_000, TEST_TICKETS);
+    reader.setPathAllowlist(allowlistFor(WETH_USDC_PATH));
+    const opp = await reader.assess(USER);
+    assert.ok(opp !== undefined, 'a mainnet lender prices the trade');
+    assert.ok(
+      trace.includes('getReserveData:0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2'),
+      'the mainnet Aave pool is read for capacity',
+    );
+    assert.ok(
+      !trace.includes('getReserveData:0xa238dd80c259a72e81d7e4664a9801593f98d1c5'),
+      'the Base Aave pool must never be read on chain 1',
     );
   });
 

@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 310 |
-| Exported functions | 1212 |
-| Calls mapped | 6020 |
-| Tested by a call | 1212 |
+| Exported functions | 1213 |
+| Calls mapped | 6022 |
+| Tested by a call | 1213 |
 | Untested | 0 |
 
 ## What the map records
@@ -570,12 +570,12 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `bundlePreflight` | 114 | `input: PreflightInput` | Promise<PreflightRecord> (partial) · keys: `block`, `checks`, `code`, `ms`, `nonce`, `ok`, `overBudget`, `slowest` | none | `String`, `balance`, `body`, `lenderCapacityRefusal`, `now`, `push`, `record`, `reduce`, `run`, `simulate`, `split`, `toLowerCase` | yes |
-| `keeperPreSendReads` | 262 | `client: KeeperClient` | PreSendReads · keys: `balance`, `chainId`, `code`, `lenderBalance`, `nonce`, `operator` | none | `getBalance`, `getChainId`, `getCode`, `getTransactionCount`, `readContract`, `readLenderLiveBalance` | yes |
-| `preSendPreflight` | 307 | `input: PreSendInput` | Promise<PreflightRecord> (partial) | none | `balance`, `bundlePreflight`, `code`, `lenderBalance`, `nonce`, `operator`, `read`, `readOrUndefined` | yes |
-| `preSendGuard` | 358 | `input: PreSendInput` | Promise<PreflightRecord> (partial) | none | `preSendPreflight` | yes |
-| `preSendPreparedGuard` | 385 | `input: PreparedSendGuardInput` | Promise<PreflightRecord> (partial) | none | `preSendGuard`, `simulate` | yes |
-| `guardedSubmit` | 415 | `input: {
+| `bundlePreflight` | 116 | `input: PreflightInput` | Promise<PreflightRecord> (partial) · keys: `block`, `checks`, `code`, `ms`, `nonce`, `ok`, `overBudget`, `slowest` | none | `String`, `balance`, `body`, `keccak256`, `lenderCapacityRefusal`, `now`, `push`, `record`, `reduce`, `run`, `simulate`, `split`, `toLowerCase` | yes |
+| `keeperPreSendReads` | 271 | `client: KeeperClient` | PreSendReads · keys: `balance`, `chainId`, `code`, `lenderBalance`, `nonce`, `operator` | none | `getBalance`, `getChainId`, `getCode`, `getTransactionCount`, `readContract`, `readLenderLiveBalance` | yes |
+| `preSendPreflight` | 318 | `input: PreSendInput` | Promise<PreflightRecord> (partial) | none | `balance`, `bundlePreflight`, `code`, `lenderBalance`, `nonce`, `operator`, `read`, `readOrUndefined` | yes |
+| `preSendGuard` | 370 | `input: PreSendInput` | Promise<PreflightRecord> (partial) | none | `preSendPreflight` | yes |
+| `preSendPreparedGuard` | 399 | `input: PreparedSendGuardInput` | Promise<PreflightRecord> (partial) | none | `preSendGuard`, `simulate` | yes |
+| `guardedSubmit` | 430 | `input: {
   preflight: () => Promise<PreflightRecord>;
   post: () => Promise<T>;
 }` | Promise<{ record: PreflightRecord; posted: false; answers?: undefined } \| { record: PreflightRecord; posted: true; answers: T }> · keys: `answers`, `posted`, `record` | none | `post`, `preflight` | yes |
@@ -684,19 +684,19 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `solanaChainEntry` | 294 | none | NonEvmChainEntry (partial) | none | none | yes |
-| `chainEntries` | 310 | none | readonly ChainEntry[] (partial) | none | `assertChecksummedEntry` | yes |
-| `chainEntry` | 315 | `chainId: number` | ChainEntry (partial) | none | `assertChecksummedEntry`, `find`, `join`, `map` | yes |
-| `checksumRefusal` | 332 | `entry: ChainEntry` | string \| undefined (partial) | none | `getAddress`, `isAddress` | yes |
-| `assertChecksummedEntry` | 346 | `entry: ChainEntry` | void (partial) | none | `checksumRefusal` | yes |
-| `zeroEntryFields` | 351 | `entry: ChainEntry` | string[] (partial) | none | `filter`, `toLowerCase` | yes |
-| `deployEntryRefusal` | 360 | `entry: ChainEntry` | string \| undefined (partial) | none | `toLowerCase` | yes |
-| `chainIdRefusal` | 370 | `rpcChainId: number`, `requestedChainId: number` | string \| undefined (partial) | none | none | yes |
-| `deployerRefusal` | 383 | `signer: Address`, `deployerAddress: Address | undefined` | string \| undefined (partial) | none | `toLowerCase` | yes |
-| `contractSignerRefusal` | 402 | `signer: Address`, `code: Hex | undefined` | string \| undefined (partial) | none | none | yes |
-| `zeroAddressRefusal` | 408 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry` | string \| undefined (partial) | none | `filter`, `toLowerCase` | yes |
-| `constructorRefusal` | 421 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry`, `ownerAddress: Address | undefined`, `operatorAddress: Address | undefined`, `expectedBps: bigint` | string \| undefined (partial) | none | `String`, `toLowerCase` | yes |
-| `gasFloorRefusal` | 467 | `input: {
+| `solanaChainEntry` | 300 | none | NonEvmChainEntry (partial) | none | none | yes |
+| `chainEntries` | 316 | none | readonly ChainEntry[] (partial) | none | `assertChecksummedEntry` | yes |
+| `chainEntry` | 321 | `chainId: number` | ChainEntry (partial) | none | `assertChecksummedEntry`, `find`, `join`, `map` | yes |
+| `checksumRefusal` | 338 | `entry: ChainEntry` | string \| undefined (partial) | none | `getAddress`, `isAddress` | yes |
+| `assertChecksummedEntry` | 352 | `entry: ChainEntry` | void (partial) | none | `checksumRefusal` | yes |
+| `zeroEntryFields` | 357 | `entry: ChainEntry` | string[] (partial) | none | `filter`, `toLowerCase` | yes |
+| `deployEntryRefusal` | 366 | `entry: ChainEntry` | string \| undefined (partial) | none | `toLowerCase` | yes |
+| `chainIdRefusal` | 376 | `rpcChainId: number`, `requestedChainId: number` | string \| undefined (partial) | none | none | yes |
+| `deployerRefusal` | 389 | `signer: Address`, `deployerAddress: Address | undefined` | string \| undefined (partial) | none | `toLowerCase` | yes |
+| `contractSignerRefusal` | 408 | `signer: Address`, `code: Hex | undefined` | string \| undefined (partial) | none | none | yes |
+| `zeroAddressRefusal` | 414 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry` | string \| undefined (partial) | none | `filter`, `toLowerCase` | yes |
+| `constructorRefusal` | 427 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry`, `ownerAddress: Address | undefined`, `operatorAddress: Address | undefined`, `expectedBps: bigint` | string \| undefined (partial) | none | `String`, `toLowerCase` | yes |
+| `gasFloorRefusal` | 473 | `input: {
   signer: Address;
   signerBalanceWei: bigint;
   owner: Address;
@@ -705,16 +705,16 @@
   floorWei: bigint;
   chainName: string;
 }` | string \| undefined (partial) | none | `formatEth` | yes |
-| `contractChainRefusal` | 494 | `address: Address`, `chainId: number` | string \| undefined (partial) | none | `find`, `toLowerCase` | yes |
-| `operatorRefusal` | 519 | `input: {
+| `contractChainRefusal` | 500 | `address: Address`, `chainId: number` | string \| undefined (partial) | none | `find`, `toLowerCase` | yes |
+| `operatorRefusal` | 525 | `input: {
   signer: Address;
   /** `operator()` read from the contract, never the configured value. */
   contractOperator: Address;
   contract: Address;
   chainName: string;
 }` | string \| undefined (partial) | none | `toLowerCase` | yes |
-| `deployRefusals` | 561 | `input: DeployGuardInput` | string[] (partial) | none | `chainIdRefusal`, `constructorRefusal`, `contractSignerRefusal`, `deployEntryRefusal`, `deployerRefusal`, `gasFloorRefusal`, `push`, `zeroAddressRefusal` | yes |
-| `verifyChainEntry` | 606 | `client: PublicClient`, `entry: ChainEntry` | Promise<ChainCheck[]> (partial) | none | `Number`, `all`, `forEach`, `getChainId`, `getCode`, `map`, `readContract`, `same`, `some`, `toLowerCase` | yes |
+| `deployRefusals` | 567 | `input: DeployGuardInput` | string[] (partial) | none | `chainIdRefusal`, `constructorRefusal`, `contractSignerRefusal`, `deployEntryRefusal`, `deployerRefusal`, `gasFloorRefusal`, `push`, `zeroAddressRefusal` | yes |
+| `verifyChainEntry` | 612 | `client: PublicClient`, `entry: ChainEntry` | Promise<ChainCheck[]> (partial) | none | `Number`, `all`, `forEach`, `getChainId`, `getCode`, `map`, `readContract`, `same`, `some`, `toLowerCase` | yes |
 
 ## `src/clock.ts`
 
@@ -745,20 +745,20 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `resolveEnvChoice` | 237 | `label: string`, `names: readonly string[]`, `env: NodeJS.ProcessEnv` (optional) | EnvChoice · keys: `ignored`, `name`, `value`, `warning` | none | `filter`, `isPlaceholderValue`, `join`, `map`, `slice`, `trim` | yes |
-| `envFirst` | 267 | `env: NodeJS.ProcessEnv`, `names: readonly string[]` | string \| undefined (partial) | none | `trim` | yes |
-| `resolveRpcEndpoints` | 315 | `chainId: number`, `entryRpcUrl: string`, `env: NodeJS.ProcessEnv` (optional) | RpcEndpoints · keys: `rpcSource`, `rpcUrls`, `warnings`, `wsRpcUrl`, `wsRpcUrls`, `wsSource` | none | `chooseRpcName`, `filter`, `includes`, `map`, `push`, `split`, `trim`, `wsTwinOf` | yes |
-| `loadDotEnv` | 378 | none | void (partial) | none | `loadEnvLayers` | yes |
-| `bundleAboveNetUsdFromEnv` | 405 | `source: NodeJS.ProcessEnv` (optional) | number (partial) | none | `Number`, `floor`, `isFinite`, `max`, `trim` | yes |
-| `ownerWalletFromEnv` | 435 | `env: NodeJS.ProcessEnv` (optional) | Address \| undefined (partial) | none | `envFirst`, `join`, `normalizeAddress` | yes |
-| `privateKeyFromEnv` | 450 | `raw: string | undefined`, `label: inferred` (optional) | Hex \| undefined (partial) | none | `replace`, `test`, `toLowerCase`, `trim` | yes |
-| `deployKeyFromEnv` | 473 | `env: NodeJS.ProcessEnv` (optional) | { privateKey: Hex; source: 'DEPLOY_KEY' \| 'PRIVATE_KEY' } \| undefined (partial) · keys: `privateKey`, `source` | none | `envFirst`, `join`, `privateKeyFromEnv` | yes |
-| `assessRoles` | 490 | `input: { owner?: Address; operator?: Address; signer?: Address }` | {   ok: boolean;   reason?: string; } · keys: `ok`, `reason` | none | `toLowerCase` | yes |
-| `assessDeployKeyResidue` | 523 | `input: { deployed: boolean; deployKeySet: boolean }` | {   ok: boolean;   detail: string; } · keys: `detail`, `ok` | none | none | yes |
-| `insecureSecretFiles` | 549 | `files: readonly string[]` (optional) | { file: string; mode: number }[] (partial) | none | `existsSync`, `push`, `statSync`, `userSecretsPath` | yes |
-| `resolveContractAddress` | 621 | `env: NodeJS.ProcessEnv` (optional), `options: { cwd?: string }` (optional) | ContractChoice · keys: `address`, `source` | none | `fileSecretValues`, `get`, `includes`, `isPlaceholderValue`, `join`, `map`, `normalizeAddress`, `push`, `secretLayer`, `set`, `toLowerCase`, `trim`, `values` | yes |
-| `defaultScanBlocks` | 696 | `chainId: number` | number (partial) | none | none | yes |
-| `loadConfig` | 700 | none | Config (partial) | none | `BigInt`, `Number`, `address`, `applyTuning`, `bool`, `bundleAboveNetUsdFromEnv`, `chainEntry`, `contractChainRefusal`, `defaultScanBlocks`, `envFirst`, `existsSync`, `feeTiers`, `floor`, `includes`, `join`, `loadDotEnv`, `max`, `min`, `num`, `optionalAddress`, `optionalStr`, `ownerWalletFromEnv`, `parse`, `parseEther`, `privateKeyFromEnv`, `profitFloorBpsFromEnv`, `readFileSync`, `requestedChainId`, `resolveContractAddress`, `resolveRpcEndpoints`, `str`, `test`, `toLowerCase`, `triggerFlags`, `trim`, `warn` | yes |
+| `resolveEnvChoice` | 239 | `label: string`, `names: readonly string[]`, `env: NodeJS.ProcessEnv` (optional) | EnvChoice · keys: `ignored`, `name`, `value`, `warning` | none | `filter`, `isPlaceholderValue`, `join`, `map`, `slice`, `trim` | yes |
+| `envFirst` | 269 | `env: NodeJS.ProcessEnv`, `names: readonly string[]` | string \| undefined (partial) | none | `trim` | yes |
+| `resolveRpcEndpoints` | 317 | `chainId: number`, `entryRpcUrl: string`, `env: NodeJS.ProcessEnv` (optional) | RpcEndpoints · keys: `rpcSource`, `rpcUrls`, `warnings`, `wsRpcUrl`, `wsRpcUrls`, `wsSource` | none | `chooseRpcName`, `filter`, `includes`, `map`, `push`, `split`, `trim`, `wsTwinOf` | yes |
+| `loadDotEnv` | 380 | none | void (partial) | none | `loadEnvLayers` | yes |
+| `bundleAboveNetUsdFromEnv` | 407 | `source: NodeJS.ProcessEnv` (optional) | number (partial) | none | `Number`, `floor`, `isFinite`, `max`, `trim` | yes |
+| `ownerWalletFromEnv` | 437 | `env: NodeJS.ProcessEnv` (optional) | Address \| undefined (partial) | none | `envFirst`, `join`, `normalizeAddress` | yes |
+| `privateKeyFromEnv` | 452 | `raw: string | undefined`, `label: inferred` (optional) | Hex \| undefined (partial) | none | `replace`, `test`, `toLowerCase`, `trim` | yes |
+| `deployKeyFromEnv` | 475 | `env: NodeJS.ProcessEnv` (optional) | { privateKey: Hex; source: 'DEPLOY_KEY' \| 'PRIVATE_KEY' } \| undefined (partial) · keys: `privateKey`, `source` | none | `envFirst`, `join`, `privateKeyFromEnv` | yes |
+| `assessRoles` | 492 | `input: { owner?: Address; operator?: Address; signer?: Address }` | {   ok: boolean;   reason?: string; } · keys: `ok`, `reason` | none | `toLowerCase` | yes |
+| `assessDeployKeyResidue` | 525 | `input: { deployed: boolean; deployKeySet: boolean }` | {   ok: boolean;   detail: string; } · keys: `detail`, `ok` | none | none | yes |
+| `insecureSecretFiles` | 551 | `files: readonly string[]` (optional) | { file: string; mode: number }[] (partial) | none | `existsSync`, `push`, `statSync`, `userSecretsPath` | yes |
+| `resolveContractAddress` | 623 | `env: NodeJS.ProcessEnv` (optional), `options: { cwd?: string }` (optional) | ContractChoice · keys: `address`, `source` | none | `fileSecretValues`, `get`, `includes`, `isPlaceholderValue`, `join`, `map`, `normalizeAddress`, `push`, `secretLayer`, `set`, `toLowerCase`, `trim`, `values` | yes |
+| `defaultScanBlocks` | 698 | `chainId: number` | number (partial) | none | none | yes |
+| `loadConfig` | 702 | none | Config (partial) | none | `BigInt`, `Number`, `address`, `applyTuning`, `bool`, `bundleAboveNetUsdFromEnv`, `chainEntry`, `contractChainRefusal`, `defaultScanBlocks`, `envFirst`, `existsSync`, `feeTiers`, `floor`, `includes`, `join`, `loadDotEnv`, `max`, `min`, `num`, `optionalAddress`, `optionalStr`, `ownerWalletFromEnv`, `parse`, `parseEther`, `privateKeyFromEnv`, `profitFloorBpsFromEnv`, `readFileSync`, `requestedChainId`, `resolveContractAddress`, `resolveRpcEndpoints`, `str`, `test`, `toLowerCase`, `triggerFlags`, `trim`, `warn` | yes |
 
 ## `src/continuous-runner.ts`
 
@@ -1436,23 +1436,24 @@
   /** The Vault's measured fee, from `src/flash-fee.ts`. Absent means not read. */
   balancerFlashFeeBps?: number;
 }` (optional) | LoanSource[] (partial) | none | `floor`, `isFinite`, `map` | yes |
-| `lenderSourceFor` | 161 | `chainId: number`, `chosen: string | undefined` | LoanSource \| undefined (partial) | none | `find`, `liveLoanSources` | yes |
-| `lenderCapacityRefusal` | 170 | `input: {
+| `lenderChainFor` | 161 | `chainId: number` | ChainName \| undefined (partial) | none | none | yes |
+| `lenderSourceFor` | 166 | `chainId: number`, `chosen: string | undefined` | LoanSource \| undefined (partial) | none | `find`, `lenderChainFor`, `liveLoanSources` | yes |
+| `lenderCapacityRefusal` | 174 | `input: {
   name: string;
   symbol: string;
   held: bigint;
   amount: bigint;
 }` | string \| undefined (partial) | none | none | yes |
-| `loanFeeUsd` | 186 | `source: LoanSource`, `amountUsd: number` | number (partial) | none | `isFinite` | yes |
-| `rankLoanSources` | 201 | `input: {
+| `loanFeeUsd` | 190 | `source: LoanSource`, `amountUsd: number` | number (partial) | none | `isFinite` | yes |
+| `rankLoanSources` | 205 | `input: {
   amountUsd: number;
   quotes: { source: LoanSource; capacityUsd: number }[];
 }` | { candidates: LoanCandidate[]; rejected: LoanRejection[] } (partial) · keys: `candidates`, `rejected` | none | `String`, `isFinite`, `loanFeeUsd`, `localeCompare`, `push`, `sort`, `usd0` | yes |
-| `chooseLoanSource` | 253 | `input: {
+| `chooseLoanSource` | 257 | `input: {
   amountUsd: number;
   quotes: { source: LoanSource; capacityUsd: number }[];
 }` | LoanChoice · keys: `candidate`, `ok`, `reason`, `rejected` | none | `isFinite`, `rankLoanSources`, `some` | yes |
-| `describeLoanChoice` | 275 | `choice: LoanChoice`, `amountUsd: number` | string (partial) | none | `usd`, `usd0` | yes |
+| `describeLoanChoice` | 279 | `choice: LoanChoice`, `amountUsd: number` | string (partial) | none | `usd`, `usd0` | yes |
 
 ## `src/lock.ts`
 
@@ -1491,18 +1492,18 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `clearsProfitFloor` | 89 | `bonusBps: number`, `minProfitBps: number`, `costBps: inferred` (optional) | { ok: boolean; marginBps: number } · keys: `marginBps`, `ok` | none | `floor`, `max`, `min` | yes |
-| `floorDisagreement` | 113 | `keeperBps: number`, `contractBps: number` | string \| undefined (partial) | none | none | yes |
-| `liveProfitFloorRefusal` | 133 | `bps: number`, `dryRun: boolean` | string \| undefined (partial) | none | `String`, `isInteger` | yes |
-| `readLenderLiveBalance` | 180 | `client: KeeperClient`, `source: LoanSource`, `debtAsset: Address` | Promise<bigint> (partial) | none | `has`, `isArray`, `readContract`, `toLowerCase`, `values` | yes |
-| `ticketFor` | 309 | `symbol: string`, `table: Record<string, number>` (optional) | { ok: true; usd: number } \| { ok: false; reason: string } · keys: `ok`, `reason`, `usd` | none | none | yes |
-| `rankByBonus` | 336 | `candidates: readonly T[]` | T[] (partial) | none | `sort` | yes |
-| `seizeFitsCollateral` | 354 | `input: {
+| `clearsProfitFloor` | 90 | `bonusBps: number`, `minProfitBps: number`, `costBps: inferred` (optional) | { ok: boolean; marginBps: number } · keys: `marginBps`, `ok` | none | `floor`, `max`, `min` | yes |
+| `floorDisagreement` | 114 | `keeperBps: number`, `contractBps: number` | string \| undefined (partial) | none | none | yes |
+| `liveProfitFloorRefusal` | 134 | `bps: number`, `dryRun: boolean` | string \| undefined (partial) | none | `String`, `isInteger` | yes |
+| `readLenderLiveBalance` | 181 | `client: KeeperClient`, `source: LoanSource`, `debtAsset: Address` | Promise<bigint> (partial) | none | `has`, `isArray`, `readContract`, `toLowerCase`, `values` | yes |
+| `ticketFor` | 310 | `symbol: string`, `table: Record<string, number>` (optional) | { ok: true; usd: number } \| { ok: false; reason: string } · keys: `ok`, `reason`, `usd` | none | none | yes |
+| `rankByBonus` | 337 | `candidates: readonly T[]` | T[] (partial) | none | `sort` | yes |
+| `seizeFitsCollateral` | 355 | `input: {
   debtUsd: number;
   bonusBps: number;
   collateralUsd: number;
 }` | { ok: true } \| { ok: false; reason: string } · keys: `ok`, `reason` | none | `String`, `isFinite`, `round` | yes |
-| `refuseOversized` | 389 | `opp: Opportunity` | void (partial) | none | `round` | yes |
+| `refuseOversized` | 390 | `opp: Opportunity` | void (partial) | none | `round` | yes |
 
 ## `src/min-profit-bps.ts`
 

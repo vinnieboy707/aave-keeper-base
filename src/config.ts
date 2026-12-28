@@ -38,6 +38,8 @@ export interface Config {
   oracle: Address;
   /** Set to a deployed FlashLiquidator to liquidate with borrowed capital. */
   flashLiquidator?: Address;
+  /** Expected runtime bytecode hash for that FlashLiquidator when the chain entry records one. */
+  flashLiquidatorCodeHash?: Hex;
   /**
    * Which layer supplied `flashLiquidator`: the environment (shell or PM2), the
    * user secrets file, or the project `.env`. Printed once at startup, so the
@@ -736,6 +738,15 @@ export function loadConfig(): Config {
     if (wrongChain !== undefined) throw new Error(wrongChain);
   }
 
+  const flashLiquidator =
+    contract.address ?? (chainId === ETHEREUM_CHAIN_ID ? entry.flashLiquidator : undefined);
+  const flashLiquidatorCodeHash =
+    flashLiquidator !== undefined &&
+    entry.flashLiquidatorCodeHash !== undefined &&
+    flashLiquidator.toLowerCase() === entry.flashLiquidator.toLowerCase()
+      ? entry.flashLiquidatorCodeHash
+      : undefined;
+
   const cfg: Config = {
     chainId,
     rpcUrls: rpc.rpcUrls,
@@ -751,8 +762,8 @@ export function loadConfig(): Config {
     // `verify:chains` read owner() and operator() from. Base keeps the older
     // behaviour, where an unset FLASH_LIQUIDATOR means direct funding and no
     // contract call, so an existing Base setup does not change under it.
-    flashLiquidator:
-      contract.address ?? (chainId === ETHEREUM_CHAIN_ID ? entry.flashLiquidator : undefined),
+    flashLiquidator,
+    flashLiquidatorCodeHash,
     flashLiquidatorSource:
       contract.source ?? (chainId === ETHEREUM_CHAIN_ID ? 'the chain entry in src/chains.ts' : undefined),
     operatorAddress: optionalAddress('OPERATOR_ADDRESS'),

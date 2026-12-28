@@ -8,6 +8,16 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-28 - chain-correct lenders and bytecode identity guard (spec version 41)
+
+spec-version: 41
+spec-sha256: 351a5c981a061bfb01e1ecd32707ee16f9f3cc7c89dd1054f6b68f62bd246eef
+
+- **All live flash lenders for the configured chain.** `src/loan-source.ts` exports `lenderChainFor(chainId)`; `src/market.ts` `MarketReader` now uses the chain from `cfg.chainId` instead of the Base default when it builds the lender list and when it prices the measured Balancer fee. On Ethereum mainnet the keeper therefore ranks the 14 supported mainnet lenders (including Spark, DssFlash, PancakeSwap and Fluid) and reads mainnet Aave, not the Base Aave pool address.
+- **Pre-sign bytecode identity.** `src/chains.ts` records `flashLiquidatorCodeHash` from the two deployment records; `src/config.ts` exposes it when the configured FlashLiquidator address matches the recorded deployment. `preSendPreflight` hashes `getCode()` with `keccak256` and refuses `contract-code` on mismatch; `execute.ts` and `keeper.ts` pass it on the flash, raw pre-signed and bundle paths. A different contract with a compatible `operator()` can no longer pass code presence.
+- **Proof.** Added 5 tests: chain lender sets and addresses (`tests/loan-source.test.ts`), a chain 1 reader never reading the Base Aave pool (`tests/market.test.ts`), code hash mismatch and match (`tests/bundle-preflight.test.ts`), and a flash send refusing the hash mismatch before `writeContract` (`tests/execute.test.ts`). Focused tests: 125 pass, 0 fail; `tsc --noEmit` passes; full `npm test`: 3,242 pass, 0 fail, 0 skipped. No key read, no signature, no send, no contract change.
+- **Docs and registers.** Updated `docs/plan/m377-pregas-failures.md` row 3, `docs/LENDER-PAIR-RULES.md`, `data/stats.json`, `criticality.json` and the generated registers. `strictness.json` `reviewedDegradations` stays 142; no new catch was added.
+
 ## 2026-12-28 - send-time lender capacity re-read (spec version 41)
 
 spec-version: 41

@@ -157,11 +157,15 @@ export interface LoanCandidate {
   capacityUsd: number;
 }
 
+/** The lender source chain for a numeric chain id, or undefined for an unknown chain. */
+export function lenderChainFor(chainId: number): ChainName | undefined {
+  return chainId === 1 ? 'ethereum' : chainId === 8453 ? 'base' : chainId === 42161 ? 'arbitrum' : undefined;
+}
+
 /** The chosen lender on a chain id, by its id or display name. */
 export function lenderSourceFor(chainId: number, chosen: string | undefined): LoanSource | undefined {
   if (chosen === undefined || chosen === '' || chosen === 'none') return undefined;
-  const chain: ChainName | undefined =
-    chainId === 1 ? 'ethereum' : chainId === 8453 ? 'base' : chainId === 42161 ? 'arbitrum' : undefined;
+  const chain = lenderChainFor(chainId);
   if (chain === undefined) return undefined;
   return liveLoanSources({ chain }).find((source) => source.id === chosen || source.name === chosen);
 }

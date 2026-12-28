@@ -10002,9 +10002,14 @@
     },
     {
       "path": "src/bundle-preflight.ts",
-      "sha256": "49cd4558ad8862b6cb373bac7883b15b08818266cfc2016829ee937045f61706",
-      "lines": 437,
+      "sha256": "2bc3509cf2a145ac8362482a992e961b2bcec3b03b5d2a003dfe6cf2953c76c0",
+      "lines": 452,
       "imports": [
+        {
+          "local": "keccak256",
+          "imported": "keccak256",
+          "from": "viem"
+        },
         {
           "local": "Address",
           "imported": "Address",
@@ -10045,7 +10050,7 @@
         {
           "module": "src/bundle-preflight.ts",
           "name": "bundlePreflight",
-          "line": 114,
+          "line": 116,
           "params": [
             {
               "name": "input",
@@ -10069,6 +10074,7 @@
             "String",
             "balance",
             "body",
+            "keccak256",
             "lenderCapacityRefusal",
             "now",
             "push",
@@ -10090,7 +10096,7 @@
         {
           "module": "src/bundle-preflight.ts",
           "name": "keeperPreSendReads",
-          "line": 262,
+          "line": 271,
           "params": [
             {
               "name": "client",
@@ -10130,7 +10136,7 @@
         {
           "module": "src/bundle-preflight.ts",
           "name": "preSendPreflight",
-          "line": 307,
+          "line": 318,
           "params": [
             {
               "name": "input",
@@ -10164,7 +10170,7 @@
         {
           "module": "src/bundle-preflight.ts",
           "name": "preSendGuard",
-          "line": 358,
+          "line": 370,
           "params": [
             {
               "name": "input",
@@ -10193,7 +10199,7 @@
         {
           "module": "src/bundle-preflight.ts",
           "name": "preSendPreparedGuard",
-          "line": 385,
+          "line": 399,
           "params": [
             {
               "name": "input",
@@ -10223,7 +10229,7 @@
         {
           "module": "src/bundle-preflight.ts",
           "name": "guardedSubmit",
-          "line": 415,
+          "line": 430,
           "params": [
             {
               "name": "input",
@@ -11469,8 +11475,8 @@
     },
     {
       "path": "src/chains.ts",
-      "sha256": "4998125f602d2d1d9737cf897688650357344c49be6ecca10ebeab8e7d8a994e",
-      "lines": 775,
+      "sha256": "dcd0daf45ce7959360545a600c71f334b5b8a4ae7a0ceecaa9b9433a7bc89a60",
+      "lines": 781,
       "imports": [
         {
           "local": "getAddress",
@@ -11547,7 +11553,7 @@
         {
           "module": "src/chains.ts",
           "name": "solanaChainEntry",
-          "line": 294,
+          "line": 300,
           "params": [],
           "returns": "NonEvmChainEntry",
           "returnKeys": [],
@@ -11564,7 +11570,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainEntries",
-          "line": 310,
+          "line": 316,
           "params": [],
           "returns": "readonly ChainEntry[]",
           "returnKeys": [],
@@ -11588,7 +11594,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainEntry",
-          "line": 315,
+          "line": 321,
           "params": [
             {
               "name": "chainId",
@@ -11653,7 +11659,7 @@
         {
           "module": "src/chains.ts",
           "name": "checksumRefusal",
-          "line": 332,
+          "line": 338,
           "params": [
             {
               "name": "entry",
@@ -11679,7 +11685,7 @@
         {
           "module": "src/chains.ts",
           "name": "assertChecksummedEntry",
-          "line": 346,
+          "line": 352,
           "params": [
             {
               "name": "entry",
@@ -11704,7 +11710,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroEntryFields",
-          "line": 351,
+          "line": 357,
           "params": [
             {
               "name": "entry",
@@ -11730,7 +11736,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployEntryRefusal",
-          "line": 360,
+          "line": 366,
           "params": [
             {
               "name": "entry",
@@ -11758,7 +11764,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainIdRefusal",
-          "line": 370,
+          "line": 376,
           "params": [
             {
               "name": "rpcChainId",
@@ -11788,7 +11794,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployerRefusal",
-          "line": 383,
+          "line": 389,
           "params": [
             {
               "name": "signer",
@@ -11820,7 +11826,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractSignerRefusal",
-          "line": 402,
+          "line": 408,
           "params": [
             {
               "name": "signer",
@@ -11850,7 +11856,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroAddressRefusal",
-          "line": 408,
+          "line": 414,
           "params": [
             {
               "name": "args",
@@ -11881,7 +11887,7 @@
         {
           "module": "src/chains.ts",
           "name": "constructorRefusal",
-          "line": 421,
+          "line": 427,
           "params": [
             {
               "name": "args",
@@ -11927,7 +11933,7 @@
         {
           "module": "src/chains.ts",
           "name": "gasFloorRefusal",
-          "line": 467,
+          "line": 473,
           "params": [
             {
               "name": "input",
@@ -11952,7 +11958,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractChainRefusal",
-          "line": 494,
+          "line": 500,
           "params": [
             {
               "name": "address",
@@ -11986,7 +11992,7 @@
         {
           "module": "src/chains.ts",
           "name": "operatorRefusal",
-          "line": 519,
+          "line": 525,
           "params": [
             {
               "name": "input",
@@ -12013,7 +12019,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployRefusals",
-          "line": 561,
+          "line": 567,
           "params": [
             {
               "name": "input",
@@ -12047,7 +12053,7 @@
         {
           "module": "src/chains.ts",
           "name": "verifyChainEntry",
-          "line": 606,
+          "line": 612,
           "params": [
             {
               "name": "client",
@@ -12594,8 +12600,8 @@
     },
     {
       "path": "src/config.ts",
-      "sha256": "6dfdda9ededdf99b66dcc761c0b45cbe02a2b18280551fca90d27e0e3f8fe268",
-      "lines": 885,
+      "sha256": "cd2fd781bbdc5ac374a4b77c1d08d09471974bdf6eaaf08ad41af6c0aa64d92c",
+      "lines": 896,
       "imports": [
         {
           "local": "existsSync",
@@ -12717,7 +12723,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveEnvChoice",
-          "line": 237,
+          "line": 239,
           "params": [
             {
               "name": "label",
@@ -12767,7 +12773,7 @@
         {
           "module": "src/config.ts",
           "name": "envFirst",
-          "line": 267,
+          "line": 269,
           "params": [
             {
               "name": "env",
@@ -12799,7 +12805,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveRpcEndpoints",
-          "line": 315,
+          "line": 317,
           "params": [
             {
               "name": "chainId",
@@ -12851,7 +12857,7 @@
         {
           "module": "src/config.ts",
           "name": "loadDotEnv",
-          "line": 378,
+          "line": 380,
           "params": [],
           "returns": "void",
           "returnKeys": [],
@@ -12881,7 +12887,7 @@
         {
           "module": "src/config.ts",
           "name": "bundleAboveNetUsdFromEnv",
-          "line": 405,
+          "line": 407,
           "params": [
             {
               "name": "source",
@@ -12913,7 +12919,7 @@
         {
           "module": "src/config.ts",
           "name": "ownerWalletFromEnv",
-          "line": 435,
+          "line": 437,
           "params": [
             {
               "name": "env",
@@ -12941,7 +12947,7 @@
         {
           "module": "src/config.ts",
           "name": "privateKeyFromEnv",
-          "line": 450,
+          "line": 452,
           "params": [
             {
               "name": "raw",
@@ -12985,7 +12991,7 @@
         {
           "module": "src/config.ts",
           "name": "deployKeyFromEnv",
-          "line": 473,
+          "line": 475,
           "params": [
             {
               "name": "env",
@@ -13016,7 +13022,7 @@
         {
           "module": "src/config.ts",
           "name": "assessRoles",
-          "line": 490,
+          "line": 492,
           "params": [
             {
               "name": "input",
@@ -13047,7 +13053,7 @@
         {
           "module": "src/config.ts",
           "name": "assessDeployKeyResidue",
-          "line": 523,
+          "line": 525,
           "params": [
             {
               "name": "input",
@@ -13075,7 +13081,7 @@
         {
           "module": "src/config.ts",
           "name": "insecureSecretFiles",
-          "line": 549,
+          "line": 551,
           "params": [
             {
               "name": "files",
@@ -13106,7 +13112,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveContractAddress",
-          "line": 621,
+          "line": 623,
           "params": [
             {
               "name": "env",
@@ -13155,7 +13161,7 @@
         {
           "module": "src/config.ts",
           "name": "defaultScanBlocks",
-          "line": 696,
+          "line": 698,
           "params": [
             {
               "name": "chainId",
@@ -13178,7 +13184,7 @@
         {
           "module": "src/config.ts",
           "name": "loadConfig",
-          "line": 700,
+          "line": 702,
           "params": [],
           "returns": "Config",
           "returnKeys": [],
@@ -16711,8 +16717,8 @@
     },
     {
       "path": "src/execute.ts",
-      "sha256": "42f759fe2d6677c5935dc62e90fcaae3c2db5e4649a66ed2241f962e8ca2e117",
-      "lines": 562,
+      "sha256": "f8315732c75b49d951921a93c6181777b9b934e46199f651bec187491b950ca5",
+      "lines": 563,
       "imports": [
         {
           "local": "encodeFunctionData",
@@ -24149,8 +24155,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "c09d6fc39f2c40c74a6c1a2d53ec3eb6d972a4029cf36af32da0196493734d65",
-      "lines": 4116,
+      "sha256": "12890115fbb5e76dd5303ea32b87e565424c9b7afd18029d7254b2be86510252",
+      "lines": 4118,
       "imports": [
         {
           "local": "readFileSync",
@@ -26644,8 +26650,8 @@
     },
     {
       "path": "src/loan-source.ts",
-      "sha256": "64efe113d68f548f87b1a643a407ec79908fee2aa44a599a1ddda7e541a6c656",
-      "lines": 285,
+      "sha256": "e12e8fc51955f329ccc6b28834bd33d181e1d2036d0a0a22e47e84e53ba5875d",
+      "lines": 289,
       "imports": [
         {
           "local": "Address",
@@ -26690,8 +26696,33 @@
         },
         {
           "module": "src/loan-source.ts",
-          "name": "lenderSourceFor",
+          "name": "lenderChainFor",
           "line": 161,
+          "params": [
+            {
+              "name": "chainId",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "ChainName | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/market.ts"
+          ]
+        },
+        {
+          "module": "src/loan-source.ts",
+          "name": "lenderSourceFor",
+          "line": 166,
           "params": [
             {
               "name": "chainId",
@@ -26709,6 +26740,7 @@
           "complete": false,
           "calls": [
             "find",
+            "lenderChainFor",
             "liveLoanSources"
           ],
           "writes": {
@@ -26725,7 +26757,7 @@
         {
           "module": "src/loan-source.ts",
           "name": "lenderCapacityRefusal",
-          "line": 170,
+          "line": 174,
           "params": [
             {
               "name": "input",
@@ -26751,7 +26783,7 @@
         {
           "module": "src/loan-source.ts",
           "name": "loanFeeUsd",
-          "line": 186,
+          "line": 190,
           "params": [
             {
               "name": "source",
@@ -26781,7 +26813,7 @@
         {
           "module": "src/loan-source.ts",
           "name": "rankLoanSources",
-          "line": 201,
+          "line": 205,
           "params": [
             {
               "name": "input",
@@ -26815,7 +26847,7 @@
         {
           "module": "src/loan-source.ts",
           "name": "chooseLoanSource",
-          "line": 253,
+          "line": 257,
           "params": [
             {
               "name": "input",
@@ -26849,7 +26881,7 @@
         {
           "module": "src/loan-source.ts",
           "name": "describeLoanChoice",
-          "line": 275,
+          "line": 279,
           "params": [
             {
               "name": "choice",
@@ -27517,8 +27549,8 @@
     },
     {
       "path": "src/market.ts",
-      "sha256": "993cd6068e3a06bed2ef7887ab50bfcdc800a06ae5341ec06021bbd6d920f884",
-      "lines": 1960,
+      "sha256": "a20c727b74d0fa7a9ac46df11f7b7659396602f98fee29a44755c844b280179a",
+      "lines": 1965,
       "imports": [
         {
           "local": "decodeFunctionResult",
@@ -27623,6 +27655,11 @@
         {
           "local": "describeLoanChoice",
           "imported": "describeLoanChoice",
+          "from": "./loan-source.js"
+        },
+        {
+          "local": "lenderChainFor",
+          "imported": "lenderChainFor",
           "from": "./loan-source.js"
         },
         {
@@ -27810,7 +27847,7 @@
         {
           "module": "src/market.ts",
           "name": "clearsProfitFloor",
-          "line": 89,
+          "line": 90,
           "params": [
             {
               "name": "bonusBps",
@@ -27851,7 +27888,7 @@
         {
           "module": "src/market.ts",
           "name": "floorDisagreement",
-          "line": 113,
+          "line": 114,
           "params": [
             {
               "name": "keeperBps",
@@ -27881,7 +27918,7 @@
         {
           "module": "src/market.ts",
           "name": "liveProfitFloorRefusal",
-          "line": 133,
+          "line": 134,
           "params": [
             {
               "name": "bps",
@@ -27914,7 +27951,7 @@
         {
           "module": "src/market.ts",
           "name": "readLenderLiveBalance",
-          "line": 180,
+          "line": 181,
           "params": [
             {
               "name": "client",
@@ -27958,7 +27995,7 @@
         {
           "module": "src/market.ts",
           "name": "ticketFor",
-          "line": 309,
+          "line": 310,
           "params": [
             {
               "name": "symbol",
@@ -27991,7 +28028,7 @@
         {
           "module": "src/market.ts",
           "name": "rankByBonus",
-          "line": 336,
+          "line": 337,
           "params": [
             {
               "name": "candidates",
@@ -28018,7 +28055,7 @@
         {
           "module": "src/market.ts",
           "name": "seizeFitsCollateral",
-          "line": 354,
+          "line": 355,
           "params": [
             {
               "name": "input",
@@ -28048,7 +28085,7 @@
         {
           "module": "src/market.ts",
           "name": "refuseOversized",
-          "line": 389,
+          "line": 390,
           "params": [
             {
               "name": "opp",

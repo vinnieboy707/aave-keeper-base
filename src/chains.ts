@@ -77,6 +77,8 @@ export interface ChainEntry {
   oracle: Address;
   /** The FlashLiquidator the keeper calls on this chain (FLASH_LIQUIDATOR). */
   flashLiquidator: Address;
+  /** Expected runtime bytecode hash for the recorded FlashLiquidator, when one exists. */
+  flashLiquidatorCodeHash?: Hex;
   /** Wrapped native token the router pays out in. */
   weth: Address;
   /** The debt asset the fork tests and the preflight use. */
@@ -147,6 +149,8 @@ const ENTRIES: readonly ChainEntry[] = [
     swapFactory: '0x33128a8fC17869897dcE68Ed026d694621f6FDfD',
     oracle: '0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156',
     flashLiquidator: '0xb157626af1AFC4438222895540Fad665D97C807d',
+    // data/executor-deployment.json, read 2026-12-28: 7,678 bytes at Base.
+    flashLiquidatorCodeHash: '0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62',
     weth: '0x4200000000000000000000000000000000000006',
     usdc: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
     // The deploy and verify path reads only, but one rule is simpler than two:
@@ -178,6 +182,8 @@ const ENTRIES: readonly ChainEntry[] = [
     // Deployed 2026-12-13 at block 26,624,213 from this tree, signed by the
     // phone operator; the cold owner owns it and it is not paused.
     flashLiquidator: '0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa',
+    // data/mainnet-deployment.json, read 2026-12-28: 7,678 bytes at block 69,192,819.
+    flashLiquidatorCodeHash: '0xd27317611a102d5648e88f5ec59dbea449801357da64578054a886452adcda47',
     weth: '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2',
     usdc: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',
     // Measured fastest healthy first, every host answering eth_getLogs. The

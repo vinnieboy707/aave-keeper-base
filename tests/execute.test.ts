@@ -229,8 +229,8 @@ function fakeConfig(values: Partial<Config> = {}): Config {
   });
 }
 
-async function flashSend(client: KeeperClient, wallet: KeeperWallet): Promise<void> {
-  const cfg = fakeConfig({ flashLiquidator: FLASH });
+async function flashSend(client: KeeperClient, wallet: KeeperWallet, overrides: Partial<Config> = {}): Promise<void> {
+  const cfg = fakeConfig({ flashLiquidator: FLASH, ...overrides });
   const authority: SigningAuthority = { policy, state: freshState(0) };
   await act(cfg, client, wallet, authority, opportunity({ affordable: true }), true, pricedBid());
 }
@@ -374,6 +374,18 @@ test('the normal flash send refuses lender_capacity when the chosen lender live 
   const callAt = events.indexOf('call');
   assert.ok(balanceAt >= 0, 'the chosen lender balance was re-read');
   assert.ok(callAt >= 0 && balanceAt > callAt, 'the lender balance is re-read after the fresh simulation, immediately before signing');
+});
+
+test('the normal flash send refuses a code hash mismatch before writeContract', async () => {
+  let writes = 0;
+  const wallet = fakeWallet(() => {
+    writes += 1;
+  });
+  await assert.rejects(
+    flashSend(fakeClient(), wallet, { flashLiquidatorCodeHash: `0x${'ab'.repeat(32)}` }),
+    /send refused \(contract-code\): the code at .* hashes to 0x[0-9a-f]{64}, expected 0xabab/,
+  );
+  assert.equal(writes, 0, 'nothing was signed or sent');
 });
 
 test('the normal flash send refuses a wrong chain id before writeContract', async () => {

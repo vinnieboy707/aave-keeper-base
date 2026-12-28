@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import type { Address, Hex } from 'viem';
+import { keccak256, type Address, type Hex } from 'viem';
 import { bundleCostWei } from '../src/bundle.js';
 import { lenderSourceFor } from '../src/loan-source.js';
 import {
@@ -90,6 +90,19 @@ describe('a refusal never contacts a relay', () => {
     const { record, posts } = await attempt(input({ contractCode: '0x' }));
     assert.equal(record.code, 'contract-code');
     assert.equal(posts, 0);
+  });
+
+  it('refuses code whose hash is not the expected deployment hash', async () => {
+    const { record, posts } = await attempt(input({ expectedCodeHash: `0x${'11'.repeat(32)}` }));
+    assert.equal(record.code, 'contract-code');
+    assert.match(record.failed ?? '', /hashes to 0x[0-9a-f]{64}, expected 0x1111/);
+    assert.equal(posts, 0);
+  });
+
+  it('passes the code check when the hash matches the expected deployment hash', async () => {
+    const { record, posts } = await attempt(input({ expectedCodeHash: keccak256('0x6000') }));
+    assert.equal(record.ok, true);
+    assert.equal(posts, 1);
   });
 
   it('refuses the wrong chain', async () => {

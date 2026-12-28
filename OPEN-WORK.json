@@ -5735,7 +5735,7 @@
       "title": "m377: end-to-end money blueprint, provider and edge-function expansion, consolidation",
       "state": "open",
       "opened": "2026-12-27T07:19:27Z",
-      "next": "Fix runtime lender selection per chain and add pre-sign code identity check with tests.",
+      "next": "Wire remaining m377 Stage 0 gaps: fire guardrails on live keeper path, contract paused/owner send-time reads, direct-mode policy guard in authorizedLiquidation, continuous-runner live sender. Also hash byte length in readiness/startup.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -5762,14 +5762,18 @@
         {
           "at": "2026-12-28T18:48:14Z",
           "note": "freebuff: Claimed m377 Stage 0 work to make runtime flash lenders chain-correct and harden the live send path."
+        },
+        {
+          "at": "2026-12-28T19:23:28Z",
+          "note": "freebuff: Made runtime flash lenders chain-correct (MarketReader uses cfg.chainId and lenderChainFor; sourcesWith uses same chain) and added a pre-sign bytecode hash guard (flashLiquidatorCodeHash from recorded deployments; preSendPreflight refuses contract-code on mismatch on flash, raw and bundle paths)."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/29209f5aad7a95c4f6245b81",
-        "at": "2026-12-28T18:48:14Z",
-        "expires": "2026-12-28T22:48:14Z"
+        "at": "2026-12-28T19:23:28Z",
+        "expires": "2026-12-28T23:23:28Z"
       }
     },
     {

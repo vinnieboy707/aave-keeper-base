@@ -17,7 +17,7 @@
  * Nothing here signs. The reads and the `eth_call` are injected, so the whole file
  * is testable offline and the measurement is real.
  */
-import type { Address, Hex } from 'viem';
+import { keccak256, type Address, type Hex } from 'viem';
 import { flashLiquidatorAbi } from './abi.js';
 import type { KeeperClient } from './chain.js';
 import { lenderCapacityRefusal, type LoanSource } from './loan-source.js';
@@ -73,6 +73,8 @@ export interface PreflightInput {
   payloadContract: Address;
   /** The code at the contract. `undefined` or `0x` is no contract. */
   contractCode?: Hex;
+  /** Expected runtime bytecode hash; a mismatch refuses as `contract-code`. */
+  expectedCodeHash?: Hex;
   /** The address the key signs as. */
   signer: Address;
   /** `operator()` read from the contract. Absent when that read failed. */
@@ -167,11 +169,18 @@ export async function bundlePreflight(input: PreflightInput): Promise<PreflightR
   );
   if (failed !== undefined) return record('contract', failed);
 
-  failed = await run('contract-code', () =>
-    input.contractCode === undefined || input.contractCode === '0x'
-      ? `there is no contract code at ${input.expectedContract}`
-      : undefined,
-  );
+  failed = await run('contract-code', () => {
+    if (input.contractCode === undefined || input.contractCode === '0x') {
+      return `there is no contract code at ${input.expectedContract}`;
+    }
+    if (input.expectedCodeHash !== undefined) {
+      const got = keccak256(input.contractCode);
+      if (got.toLowerCase() !== input.expectedCodeHash.toLowerCase()) {
+        return `the code at ${input.expectedContract} hashes to ${got}, expected ${input.expectedCodeHash}`;
+      }
+    }
+    return undefined;
+  });
   if (failed !== undefined) return record('contract-code', failed);
 
   if (input.requireOperator !== false) {
@@ -276,6 +285,8 @@ export interface PreSendInput {
   expectedChainId: number;
   /** The contract whose code must exist and, on the flash path, whose operator() must match. */
   contract: Address;
+  /** Expected runtime bytecode hash for the configured FlashLiquidator. */
+  expectedCodeHash?: Hex;
   /** The FlashLiquidator whose operator() is compared with the signer. Omit only for direct funding, where the Pool has no operator role. */
   operatorContract?: Address;
   signer: Address;
@@ -339,6 +350,7 @@ export async function preSendPreflight(input: PreSendInput): Promise<PreflightRe
     expectedContract: input.contract,
     payloadContract: input.contract,
     contractCode,
+    ...(input.expectedCodeHash === undefined ? {} : { expectedCodeHash: input.expectedCodeHash }),
     signer: input.signer,
     contractOperator,
     requireOperator: operatorContract !== undefined,
@@ -367,6 +379,8 @@ export interface PreparedSendGuardInput {
   expectedChainId: number;
   /** The configured FlashLiquidator; undefined refuses because the operator role is unproven. */
   contract: Address | undefined;
+  /** Expected runtime bytecode hash for the configured FlashLiquidator. */
+  expectedCodeHash?: Hex;
   signer: Address;
   nonce: number;
   gasBid: bigint | undefined;
@@ -392,6 +406,7 @@ export async function preSendPreparedGuard(input: PreparedSendGuardInput): Promi
   return preSendGuard({
     expectedChainId: input.expectedChainId,
     contract,
+    ...(input.expectedCodeHash === undefined ? {} : { expectedCodeHash: input.expectedCodeHash }),
     operatorContract: contract,
     signer: input.signer,
     payloadNonce: input.nonce,

@@ -88,7 +88,7 @@
         "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
         "codeBytes": 1933,
         "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z",
-        "note": "src/chains.ts:138 (pool)"
+        "note": "src/chains.ts:140 (pool)"
       },
       {
         "id": 2,
@@ -97,7 +97,7 @@
         "address": "0xBA12222222228d8Ba445958a75a0704d566BF2C8",
         "codeBytes": 24512,
         "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z",
-        "note": "src/chains.ts:140"
+        "note": "src/chains.ts:146"
       },
       {
         "id": 3,

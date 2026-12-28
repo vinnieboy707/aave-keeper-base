@@ -346,6 +346,7 @@ async function actFlash(
   await preSendGuard({
     expectedChainId: cfg.chainId,
     contract: target,
+    ...(cfg.flashLiquidatorCodeHash === undefined ? {} : { expectedCodeHash: cfg.flashLiquidatorCodeHash }),
     operatorContract: target,
     signer: wallet.account.address,
     payloadNonce: nonce,

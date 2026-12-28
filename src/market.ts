@@ -14,6 +14,7 @@ import {
 import {
   chooseLoanSource,
   describeLoanChoice,
+  lenderChainFor,
   liveLoanSources,
   type LoanSource,
 } from './loan-source.js';
@@ -557,7 +558,9 @@ export class MarketReader {
     const knobs = cfg as Config & Partial<{ autoMaxTradeUsd: number; depthShareBps: number }>;
     this.depthShareBps = sizing?.depthShareBps ?? knobs.depthShareBps ?? DEFAULT_DEPTH_SHARE_BPS;
     this.autoMaxTradeUsd = sizing?.autoMaxTradeUsd ?? knobs.autoMaxTradeUsd ?? DEFAULT_AUTO_MAX_TRADE_USD;
-    this.loanSources = sizing?.loanSources ?? liveLoanSources();
+    const lenderChain = lenderChainFor(cfg.chainId);
+    this.loanSources =
+      sizing?.loanSources ?? (lenderChain === undefined ? [] : liveLoanSources({ chain: lenderChain }));
     this.fixedSources = sizing?.loanSources !== undefined;
     this.measureFlashFee = sizing?.measureFlashFee === true;
     this.maxFlashFeeBps = sizing?.maxFlashFeeBps ?? DEFAULT_MAX_FLASH_FEE_BPS;
@@ -649,7 +652,9 @@ export class MarketReader {
     // An injected list is a caller's fixed world (analytics, tests) and is used
     // as given: re-pricing it here would silently override what it measured.
     if (!this.measureFlashFee || this.fixedSources) return this.loanSources;
-    const measured = liveLoanSources({ balancerFlashFeeBps: feeBps });
+    const chain = lenderChainFor(this.cfg.chainId);
+    if (chain === undefined) return this.loanSources;
+    const measured = liveLoanSources({ chain, balancerFlashFeeBps: feeBps });
     return this.loanSources.map((source) => measured.find((entry) => entry.id === source.id) ?? source);
   }
 
