@@ -1482,12 +1482,14 @@ contract UniversalLiquidationTest {
         FlashLiquidator af = new FlashLiquidator(
             address(this), address(keeper), address(vault), address(pool), address(router), address(oracle), 10
         );
-        uint8[] memory ids = new uint8[](5);
+        uint8[] memory ids = new uint8[](7);
         ids[0] = 1; // Aave V3 flashLoanSimple (Arbitrum pool)
         ids[1] = 2; // Balancer V2 Vault
         ids[2] = 4; // Uniswap V3 pool
         ids[3] = 12; // Aave V3 batch flashLoan
         ids[4] = 13; // Balancer V3 Vault
+        ids[5] = 3; // Morpho Blue (confirmed Arbitrum address, fork proved)
+        ids[6] = 14; // Uniswap V4 PoolManager (confirmed Arbitrum address, fork proved)
         af.configureUniversal(
             UniversalLiquidatorBase.ChainSettings({
                 morpho: address(0x3A0F0),
@@ -1503,7 +1505,8 @@ contract UniversalLiquidationTest {
         assertTrue(af.providerEnabled(4), "Arbitrum Uniswap V3 provider enabled");
         assertTrue(af.providerEnabled(12), "Arbitrum Aave batch provider enabled");
         assertTrue(af.providerEnabled(13), "Arbitrum Balancer V3 provider enabled");
-        assertTrue(!af.providerEnabled(14), "Arbitrum candidate provider 14 stays disabled");
+        assertTrue(af.providerEnabled(3), "Arbitrum Morpho Blue provider enabled");
+        assertTrue(af.providerEnabled(14), "Arbitrum Uniswap V4 PoolManager provider enabled");
 
         af.setMaxGasPrice(50 gwei);
         af.setMaxLoan(address(debt), 1_000e18);

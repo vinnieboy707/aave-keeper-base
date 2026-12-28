@@ -33,7 +33,7 @@ V4 PoolManager, the V3 factory, WETH, the default fee tier and which provider id
 exist on that chain. A disabled or unconfigured provider is refused with
 `ProviderNotEnabled` before any loan. The per-chain values are in `config/chains/`.
 
-The keeper ranking in `src/loan-source.ts` now lists every wired lender with a known fee per chain: Ethereum 14, Base 9 and Arbitrum 5 (refused, non-lender and unknown-fee ids stay out). Runtime capacity is per lender: `src/market.ts` reads each lender's own live balance of the debt asset (Aave-style pools through their aToken) and refuses an underfunded or unreadable lender instead of sharing one Balancer Vault number. The live per-lender ranking and both-direction pair scan are in [docs/LENDER-PAIR-RULES.md](LENDER-PAIR-RULES.md) and `data/lender-pair-rules-2026-12-28.json` (generated 2026-12-27 20:49:51 PST by `npm run scan:lenders`).
+The keeper ranking in `src/loan-source.ts` now lists every wired lender with a known fee per chain: Ethereum 14, Base 9 and Arbitrum 7 (refused, non-lender and unknown-fee ids stay out; Arbitrum adds Morpho Blue and Uniswap V4 PoolManager, enabled 2026-12-28 after the fork proofs). Runtime capacity is per lender: `src/market.ts` reads each lender's own live balance of the debt asset (Aave-style pools through their aToken) and refuses an underfunded or unreadable lender instead of sharing one Balancer Vault number. The live per-lender ranking and both-direction pair scan are in [docs/LENDER-PAIR-RULES.md](LENDER-PAIR-RULES.md) and `data/lender-pair-rules-2026-12-28.json` (generated 2026-12-27 20:49:51 PST by `npm run scan:lenders`).
 
 ## Which contract can use which lender
 

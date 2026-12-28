@@ -139,12 +139,12 @@ describe('deploy:universal plan (prepare only)', () => {
     assert.match(direct.stdout, /morpho\s+0x6c247b1F6182318877311737BaC0844bAa518F5e/);
     assert.match(direct.stdout, /poolManager\s+0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32/);
     assert.equal(direct.stdout.includes('CANDIDATE'), false, 'confirmed venue addresses are not candidates');
-    assert.match(direct.stdout, /providers\s+\[1, 2, 4, 12, 13\]/);
+    assert.match(direct.stdout, /providers\s+\[1, 2, 3, 4, 12, 13, 14\]/);
     assert.match(direct.stdout, /setMaxLoan\(0x82aF49447D8a07e3bd95BD0d56f35241523fBab1, 3348513020141723623516\)/);
 
     const accepted = runCli(['--chain', 'arbitrum', '--accept-candidates']);
     assert.equal(accepted.status, 0, accepted.stderr);
-    assert.match(accepted.stdout, /providers\s+\[1, 2, 4, 12, 13\]/);
+    assert.match(accepted.stdout, /providers\s+\[1, 2, 3, 4, 12, 13, 14\]/);
   });
 
   it('refuses an unknown chain name and a chain id that is not configured', () => {

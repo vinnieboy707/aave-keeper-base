@@ -274,7 +274,7 @@ test('canon repayment mapping matches _pulls for all 18 provider ids exactly', (
 for (const [name, cfg, providers, pool, oracle, router] of [
   ['Ethereum (1)', eth, [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18], '0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2', '0x54586bE62E3c3580375aE3723C145253060Ca0C2', '0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45'],
   ['Base (8453)', base, [1, 2, 3, 4, 5, 6, 8, 12, 13, 14], '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5', '0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156', '0x2626664c2603336E57B271c5C0b26F421741e481'],
-  ['Arbitrum (42161)', arb, [1, 2, 4, 12, 13], '0x794a61358D6845594F94dc1DB02A252b5b4814aD', '0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7', '0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45'],
+  ['Arbitrum (42161)', arb, [1, 2, 3, 4, 12, 13, 14], '0x794a61358D6845594F94dc1DB02A252b5b4814aD', '0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7', '0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45'],
 ] as const) {
   test(`chain config ${name}: Aave V3 pool and oracle, swap router, enabled lender set and constructor shape`, () => {
     assert.equal(cfg.constructor.pool.address, pool, 'Aave V3 pool address');
@@ -341,7 +341,8 @@ test('venue Uniswap V4 PoolManager: unlock and exact-delta settlement, per-chain
   assert.deepEqual(arb.configureUniversal.candidateFields, [], 'Arbitrum candidateFields is cleared after the 2026-12-28 confirmation');
   assert.match(arb.configureUniversal.poolManager.source, /CONFIRMED 2026-12-28/);
   assert.match(arb.configureUniversal.morpho.source, /CONFIRMED 2026-12-28/);
-  assert.equal(arb.configureUniversal.providers.includes(14), false, 'provider 14 stays disabled in the Arbitrum provider set');
+  assert.equal(arb.configureUniversal.providers.includes(14), true, 'provider 14 is enabled on Arbitrum after the 2026-12-28 fork proof');
+  assert.equal(arb.configureUniversal.providers.includes(3), true, 'provider 3 is enabled on Arbitrum after the 2026-12-28 fork proof');
   assert.equal(eth.configureUniversal.providers.includes(14), true);
   assert.equal(base.configureUniversal.providers.includes(14), true);
 });

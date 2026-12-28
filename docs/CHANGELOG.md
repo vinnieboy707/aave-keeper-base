@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-28 - Providers 3 and 14 enabled on Arbitrum; known-error ledger complete at 504 rows (spec version 41)
+
+spec-version: 41
+spec-sha256: 351a5c981a061bfb01e1ecd32707ee16f9f3cc7c89dd1054f6b68f62bd246eef
+
+- **Arbitrum fork proofs passed.** `contracts/test/UniversalLiquidationArbitrum.fork.t.sol` now has 3 tests: the Balancer V2 + V3 route, `testForkMorphoBlueArbitrumZeroAndPositive` (provider 3, `0x6c247b1F6182318877311737BaC0844bAa518F5e`) and `testForkUniswapV4ArbitrumZeroAndPositive` (provider 14, `0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32`). Both new tests took real WETH loans and settled zero and positive net on `arb1.arbitrum.io` on 2026-12-28; all 3 passed.
+- **Config and runtime.** `config/chains/arbitrum.json` enables providers 3 and 14 (`[1, 2, 3, 4, 12, 13, 14]`), with the fork proof added to each evidence source and note. `src/loan-source.ts` ranks Morpho Blue and Uniswap V4 PoolManager on Arbitrum (7 lenders). `data/lender-chain-matrix.json` rows P03 and P14 now list Arbitrum with the 2026-12-28 10:05:02 PST code read at block 537,512,492; `scripts/matrix-check.mjs --write` regenerated the coverage matrix table. Updated `tests/arbitrum-completeness.test.ts`, `tests/chains-config.test.ts`, `tests/deploy-universal.test.ts`, `tests/flash-lender-repayment-rules.test.ts`, `tests/lender-rules.test.ts`, `contracts/test/UniversalLiquidation.t.sol`, `docs/UNIVERSAL-CONTRACT.md`, `docs/UNIVERSAL-DEPLOY-PLAN.md`, `docs/LIQUIDATION.md`, `docs/SCOUT-TARGETS.md`, `docs/LENDER-PAIR-RULES.md` and `data/stats.json` (contracts 197 tests).
+- **Known-error ledger comprehensive.** [TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) is now 504 guard proofs: rows 494–504 record the 10 red proofs run on 2026-12-28 plus the red-before-fix fork fixture minOut proof; `testV4LegMinOutIsEnforced` and `testRefusesLiquidationWhenSelectorNotAllowed` were re-run red and green on 2026-12-28. [KNOWN-ERRORS.md](KNOWN-ERRORS.md) has matching rows KE-494–KE-504 (504 rows, 0 orphan); `docs/INDEX.md` updated. No key, no signature, no send, no contract change.
+
 ## 2026-12-28 - Arbitrum Morpho Blue and V4 PoolManager addresses confirmed (spec version 41)
 
 spec-version: 41

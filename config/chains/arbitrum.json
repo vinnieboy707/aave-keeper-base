@@ -71,9 +71,11 @@
     "providers": [
       1,
       2,
+      3,
       4,
       12,
-      13
+      13,
+      14
     ],
     "providerEvidence": [
       {
@@ -97,11 +99,11 @@
       {
         "id": 3,
         "family": "Morpho Blue",
-        "enabled": false,
+        "enabled": true,
         "address": "0x6c247b1F6182318877311737BaC0844bAa518F5e",
         "codeBytes": 15582,
-        "source": "CONFIRMED 2026-12-28 10:05 PST against https://docs.morpho.org/developers/contracts/addresses (Arbitrum tab); read: arb1.arbitrum.io block 537512492 (2026-12-28 10:05:02 PST) code 15,582 B; arbitrum-one-rpc.publicnode.com block 537512497 code 15,582 B",
-        "note": "address confirmed 2026-12-28; provider 3 stays disabled in the Arbitrum provider set (no Arbitrum fork proof for Morpho Blue yet)"
+        "source": "CONFIRMED 2026-12-28 10:05 PST against https://docs.morpho.org/developers/contracts/addresses (Arbitrum tab); read: arb1.arbitrum.io block 537512492 (2026-12-28 10:05:02 PST) code 15,582 B; arbitrum-one-rpc.publicnode.com block 537512497 code 15,582 B; fork proof testForkMorphoBlueArbitrumZeroAndPositive passed on arb1.arbitrum.io 2026-12-28",
+        "note": "address confirmed 2026-12-28 and enabled after the Arbitrum fork proof took a real Morpho Blue WETH loan and repaid it in the same transaction"
       },
       {
         "id": 4,
@@ -196,11 +198,11 @@
       {
         "id": 14,
         "family": "Uniswap V4 PoolManager",
-        "enabled": false,
+        "enabled": true,
         "address": "0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32",
         "codeBytes": 24009,
-        "source": "CONFIRMED 2026-12-28 10:05 PST against https://developers.uniswap.org/docs/protocols/v4/deployments and https://developers.uniswap.org/deployments.json (id v4-poolmanager-arbitrum); read: arb1.arbitrum.io block 537512492 (2026-12-28 10:05:02 PST) code 24,009 B; arbitrum-one-rpc.publicnode.com block 537512497 code 24,009 B",
-        "note": "address confirmed 2026-12-28; provider 14 stays disabled in the Arbitrum provider set (no Arbitrum fork proof for Uniswap V4 yet)"
+        "source": "CONFIRMED 2026-12-28 10:05 PST against https://developers.uniswap.org/docs/protocols/v4/deployments and https://developers.uniswap.org/deployments.json (id v4-poolmanager-arbitrum); read: arb1.arbitrum.io block 537512492 (2026-12-28 10:05:02 PST) code 24,009 B; arbitrum-one-rpc.publicnode.com block 537512497 code 24,009 B; fork proof testForkUniswapV4ArbitrumZeroAndPositive passed on arb1.arbitrum.io 2026-12-28",
+        "note": "address confirmed 2026-12-28 and enabled after the Arbitrum fork proof took a real Uniswap V4 PoolManager WETH loan and settled it to zero in the same transaction"
       },
       {
         "id": 15,
@@ -285,7 +287,7 @@
   "notes": [
     "Arbitrum One: 5 provider ids have verified code (1, 2, 4, 12, 13).",
     "candidateFields is empty: morpho (0x6c247b1F6182318877311737BaC0844bAa518F5e, 15,582 B) and poolManager (0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32, 24,009 B) were CONFIRMED on 2026-12-28 10:05 PST against the official protocol docs (Morpho addresses page https://docs.morpho.org/developers/contracts/addresses Arbitrum tab, source morpho-org/morpho-blue v1.0.0; Uniswap v4 deployments page https://developers.uniswap.org/docs/protocols/v4/deployments and https://developers.uniswap.org/deployments.json id v4-poolmanager-arbitrum). Fresh reads at block 537512492 on arb1.arbitrum.io and block 537512497 on arbitrum-one-rpc.publicnode.com both returned 15,582 B and 24,009 B. The deploy plan no longer refuses for candidates.",
-    "Providers 3 (Morpho Blue) and 14 (Uniswap V4 PoolManager) stay disabled in the Arbitrum provider set [1, 2, 4, 12, 13]; their addresses are confirmed and enabling them is a separate owner decision that needs an Arbitrum fork proof first. V4 legs stay refused until setAllowedV4Pool is called by the owner.",
+    "Providers 3 (Morpho Blue) and 14 (Uniswap V4 PoolManager) are enabled in the Arbitrum provider set [1, 2, 3, 4, 12, 13, 14] after the Arbitrum fork tests testForkMorphoBlueArbitrumZeroAndPositive and testForkUniswapV4ArbitrumZeroAndPositive passed on arb1.arbitrum.io on 2026-12-28 (real loans, zero and positive net). V4 legs stay refused until setAllowedV4Pool is called by the owner.",
     "The live Arbitrum RouteExecutor 0x31837899Aa8e17a5EF802A17e86149216545D076 is an older 4-argument contract (13,436 B) with no operator() or minProfitBps() getter; the universal contract replaces it at the next deploy.",
     "Allowed-path venue fee scan: data/arbitrum-venue-fees-2026-12-21.json covers Arbitrum at block 535448941, host arb1.arbitrum.io, read 2026-12-21 11:21:54 PST (5 hop rows, 4 unique pools, all fee() values match the labels; 10 hops dropped because cbETH, USDbC, cbBTC, EURC and tBTC/cbBTC are not Aave reserves on Arbitrum). data/ethereum-venue-fees-2026-12-21.json and data/base-venues.json cover the other chains. No allowed path was widened or narrowed.",
     "Arbitrum deploy floor 0.005 ETH (src/chains.ts minDeployerEthWei) is an explicit PLACEHOLDER, not an Arbitrum measurement: it is copied from the owner-approved Ethereum mainnet floor of 2026-12-13. To fill it: read an Arbitrum One deploy transaction gasUsed and its L1 data fee at a named block and host, record the value with the California read time, and get owner approval before replacing the 0.005 ETH value. Measured reference: the older Arbitrum RouteExecutor creation tx 0x393f3a92b97cfeeea8ae3f94897dda361eb91de6bf5d295ea4769ef42fe5ef67 at block 527701563 had gasUsed 3,017,767 at effectiveGasPrice 20,022,000 wei = 0.000060421730874 ETH execution fee, gasUsedForL1 0x1cd8 (7,384 gas); host arb1.arbitrum.io, read 2026-12-28 05:19 PST. The host's receipt does not return the L1 data fee field, so the full deploy cost is at least that execution fee. The 0.005 ETH floor stays a placeholder until owner approval replaces it."

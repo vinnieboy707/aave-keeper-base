@@ -116,7 +116,7 @@ provider evidence rows, and the cap formula.
 | `maxGasPriceWei` | 50,000,000,000 (50 gwei) | same | same |
 | `maxLoan[WETH]` | 3,359,366,181,663,773,132,595 wei (about $5,000,000 at $1,488.376) | 3,348,593,849,993,210,660,336 wei (about $5,000,000 at $1,493.164) | 3,348,513,020,141,723,623,516 wei (about $5,000,000 at $1,493.200) |
 | `maxLoan[USDC]` | 5,000,700,098,013 units (about $5,000,000 at $0.99986) | 5,000,793,976,059 units (at $0.99984) | 5,000,555,761,767 units (at $0.99989) |
-| Enabled provider ids (`configureUniversal`) | 17: 1–8, 10–18 (id 9 Equalizer has no mainnet deployment) | 10: 1, 2, 3, 4, 5, 6, 8, 12, 13, 14 | 5: 1, 2, 4, 12, 13 (ids 3 and 14 stay off; their venue addresses are confirmed, enabling them needs an Arbitrum fork proof and owner decision) |
+| Enabled provider ids (`configureUniversal`) | 17: 1–8, 10–18 (id 9 Equalizer has no mainnet deployment) | 10: 1, 2, 3, 4, 5, 6, 8, 12, 13, 14 | 7: 1, 2, 3, 4, 12, 13, 14 (ids 3 and 14 enabled 2026-12-28 after the Arbitrum fork proofs passed on `arb1.arbitrum.io`) |
 
 The cap values use the rule in `policy.json` (`maxDebtToCoverUsd` = 5,000,000)
 and the oracle price read at the same block: `value = floor(usdCap * 10^decimals *
@@ -140,8 +140,11 @@ Arbitrum notes: 13 (Balancer V3 Vault `0xbA1333333333a1BA1108E8412f11850A5C319bA
 block 537,512,492 on `arb1.arbitrum.io` and block 537,512,497 on
 `arbitrum-one-rpc.publicnode.com` returned 15,582 B and 24,009 B. `candidateFields`
 is empty, so `npm run deploy:universal -- --chain arbitrum` prints the plan
-without `--accept-candidates`. Providers 3 and 14 stay disabled; enabling them is
-a separate owner decision that needs an Arbitrum fork proof first.
+without `--accept-candidates`. Providers 3 (Morpho Blue) and 14 (Uniswap V4
+PoolManager) are enabled after the Arbitrum fork proofs
+`testForkMorphoBlueArbitrumZeroAndPositive` and
+`testForkUniswapV4ArbitrumZeroAndPositive` passed on `arb1.arbitrum.io` on
+2026-12-28. V4 swap legs still need the owner's `setAllowedV4Pool` call.
 
 ## Config file shape
 
@@ -210,10 +213,11 @@ None of that is built here. No Solana program, config file or test is claimed.
 - `contracts/test/UniversalLiquidation.fork.t.sol`: 1 mainnet fork test (real
   Balancer V2 flash loan, real Uniswap V3 swap via SwapRouter02, profit to the
   owner). Passed 2026-12-28 05:19 PST on `ethereum-rpc.publicnode.com`.
-- `contracts/test/UniversalLiquidationArbitrum.fork.t.sol`: 1 Arbitrum One fork
-  test of the same path on the Arbitrum Balancer V2 Vault, SwapRouter02 and
-  WETH/USDC 500 pool (`0xC696…8D0`). Passed 2026-12-28 05:23 PST on
-  `arb1.arbitrum.io`.
+- `contracts/test/UniversalLiquidationArbitrum.fork.t.sol`: 3 Arbitrum One fork
+  tests: the same path on the Arbitrum Balancer V2 Vault, SwapRouter02 and
+  WETH/USDC 500 pool (`0xC696…8D0`), plus real Morpho Blue (provider 3) and
+  Uniswap V4 PoolManager (provider 14) WETH loans settled at zero and positive
+  net. Passed 2026-12-28 on `arb1.arbitrum.io`.
 - `contracts/test/LenderConformanceMainnet.fork.t.sol`: 19 mainnet fork tests over
   the 18 provider ids (15 families complete real zero-profit and positive-profit
   loans; the id 5 Comet, id 9 Equalizer and id 10 Solo proofs are refusals).
@@ -229,7 +233,8 @@ None of that is built here. No Solana program, config file or test is claimed.
   `initiator == address(this)` for DssFlash too, matching the canonical contract.
 - Guard red proofs: the 12 rows in [TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) plus
   the 10 new red proofs and the one red-before-fix fork test recorded in the
-  claim-to-test table below (2026-12-28).
+  claim-to-test table below (2026-12-28); all 11 are also rows 494–504 of
+  TEST-RED-PROOFS and ledger rows KE-494–KE-504 of [KNOWN-ERRORS.md](KNOWN-ERRORS.md).
 - `scripts/chains-config-check.ts` (`npm run check:chains`): 24 tests in
   `tests/chains-config.test.ts` prove the gate passes the real files and refuses
   each bad input.

@@ -82,7 +82,7 @@ describe('config/chains files', () => {
     const arb = load('arbitrum.json');
     assert.equal(arb.constructor.pool.address, '0x794a61358D6845594F94dc1DB02A252b5b4814aD');
     assert.equal(arb.constructor.router.address, '0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45');
-    assert.deepEqual(arb.configureUniversal.providers, [1, 2, 4, 12, 13]);
+    assert.deepEqual(arb.configureUniversal.providers, [1, 2, 3, 4, 12, 13, 14]);
     assert.deepEqual(arb.configureUniversal.candidateFields, []);
     assert.equal(arb.limits.maxLoan.WETH!.value, '3348513020141723623516');
     assert.equal(arb.limits.maxLoan.USDC!.value, '5000555761767');
@@ -193,7 +193,6 @@ describe('the chain config gate refuses a bad input', () => {
 
   it('refuses a candidate provider that was switched on', () => {
     const cfg = load('arbitrum.json');
-    cfg.configureUniversal.providers = [1, 2, 4, 12, 13, 14];
     const row = cfg.configureUniversal.providerEvidence[13]!;
     row.enabled = true;
     row.address = '0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32';

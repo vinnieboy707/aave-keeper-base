@@ -53,18 +53,19 @@
       "providerId": 3,
       "chains": [
         "ethereum",
-        "base"
+        "base",
+        "arbitrum"
       ],
       "requirement": "The borrower must approve Morpho to pull back the borrowed amount; Morpho pulls the assets after onMorphoFlashLoan(assets, data) and a failed repayment reverts the whole transaction.",
       "quote": "must approve Morpho to pull back the borrowed amount",
       "url": "https://docs.morpho.org/learn/concepts/flashloans/",
       "readAtPt": "2026-12-24 05:06:44 PST",
       "codeRef": "contracts/FlashLiquidator.sol — onMorphoFlashLoan",
-      "policyRef": "policy.json maxFlashFeeBps=10; config/chains/ethereum.json configureUniversal.providers; config/chains/base.json configureUniversal.providers",
-      "feeValue": "0 bps: Morpho docs state \"`flashFee` is zero.\" (https://docs.morpho.org/developers/contracts/blue, read 2026-12-25 21:01 PST). Morpho Blue code is present at 0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb on Ethereum (15,623 B, block 26,712,302) and Base (15,623 B, block 75,354,381), read 2026-12-25 21:00:51 PST. Contract repays exactly assets and approves exactly that, then revokes.",
+      "policyRef": "policy.json maxFlashFeeBps=10; config/chains/ethereum.json configureUniversal.providers; config/chains/base.json configureUniversal.providers; config/chains/arbitrum.json configureUniversal.providers",
+      "feeValue": "0 bps: Morpho docs state \"`flashFee` is zero.\" (https://docs.morpho.org/developers/contracts/blue, read 2026-12-25 21:01 PST). Morpho Blue code is present at 0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb on Ethereum (15,623 B, block 26,712,302) and Base (15,623 B, block 75,354,381), read 2026-12-25 21:00:51 PST. Contract repays exactly assets and approves exactly that, then revokes. Morpho Blue code is present on Arbitrum at 0x6c247b1F6182318877311737BaC0844bAa518F5e (15,582 B, block 537,512,492, read 2026-12-28 10:05:02 PST); the Arbitrum fork proof testForkMorphoBlueArbitrumZeroAndPositive borrowed real WETH, repaid in the same transaction and settled zero and positive net on arb1.arbitrum.io 2026-12-28.",
       "status": "PASS",
       "testRef": "contracts/test/RouteExecutorProviders.t.sol :: testMorphoIsRepaidByAnAllowanceThatIsRevoked",
-      "note": "m355 gap lender. If Morpho ever charges a fee, the callback under-repays and Morpho reverts the transaction; no funds are at risk.",
+      "note": "m355 gap lender. If Morpho ever charges a fee, the callback under-repays and Morpho reverts the transaction; no funds are at risk. Enabled on Arbitrum after the 2026-12-28 fork proof.",
       "feeReads": [
         {
           "chain": "ethereum",
@@ -98,6 +99,23 @@
             "address": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
             "codeBytes": 15623,
             "readAtPt": "2026-12-25 21:00:51 PST"
+          }
+        },
+        {
+          "chain": "arbitrum",
+          "status": "OK",
+          "method": "doc-quote+eth_getCode",
+          "valueBps": 0,
+          "value": "0 bps (flashFee is zero)",
+          "sourceUrl": "https://docs.morpho.org/developers/contracts/blue",
+          "quote": "`flashFee` is zero.",
+          "readAtPt": "2026-12-28 10:05 PST",
+          "chainRead": {
+            "host": "arb1.arbitrum.io",
+            "block": 537512492,
+            "address": "0x6c247b1F6182318877311737BaC0844bAa518F5e",
+            "codeBytes": 15582,
+            "readAtPt": "2026-12-28 10:05:02 PST"
           }
         }
       ]
@@ -404,18 +422,19 @@
       "providerId": 14,
       "chains": [
         "ethereum",
-        "base"
+        "base",
+        "arbitrum"
       ],
       "requirement": "PoolManager.unlock calls unlockCallback on msg.sender; the borrower takes tokens and returns every currency delta to zero with sync, transfer and settle before unlock returns. No approval pull.",
       "quote": "all currency deltas must resolve to zero or the unlock reverts",
       "url": "https://developers.uniswap.org/docs/protocols/v4/concepts/flash-accounting",
       "readAtPt": "2026-12-24 05:06:50 PST",
       "codeRef": "contracts/FlashLiquidator.sol — unlockCallback",
-      "policyRef": "policy.json maxFlashFeeBps=10; config/chains/ethereum.json configureUniversal.providers; config/chains/base.json configureUniversal.providers",
-      "feeValue": "0 bps: Uniswap v4 flash accounting resolves every delta to zero with no loan fee; the OpenZeppelin Uniswap v4 Core Audit states \"One consequence of the flash accounting mechanism is free flash loans.\" (https://github.com/Uniswap/v4-core/blob/main/docs/security/audits/OpenZeppelin_audit_core.pdf, read 2026-12-25 21:01 PST). PoolManager code is present on Ethereum 0x000000000004444c5dc75cB358380D2e3dE08A90 (24,009 B, block 26,712,302) and Base 0x498581fF718922c3f8e6A244956aF099B2652b2b (24,009 B, block 75,354,381), read 2026-12-25 21:00:51 PST. Swap-leg LP fee is dynamic per pool 0% to 100% in 0.0001% steps (U04B-1, read 2026-12-23 15:36:25 PST); contract passes fee 0 on the loan.",
+      "policyRef": "policy.json maxFlashFeeBps=10; config/chains/ethereum.json configureUniversal.providers; config/chains/base.json configureUniversal.providers; config/chains/arbitrum.json configureUniversal.providers",
+      "feeValue": "0 bps: Uniswap v4 flash accounting resolves every delta to zero with no loan fee; the OpenZeppelin Uniswap v4 Core Audit states \"One consequence of the flash accounting mechanism is free flash loans.\" (https://github.com/Uniswap/v4-core/blob/main/docs/security/audits/OpenZeppelin_audit_core.pdf, read 2026-12-25 21:01 PST). PoolManager code is present on Ethereum 0x000000000004444c5dc75cB358380D2e3dE08A90 (24,009 B, block 26,712,302) and Base 0x498581fF718922c3f8e6A244956aF099B2652b2b (24,009 B, block 75,354,381), read 2026-12-25 21:00:51 PST. Swap-leg LP fee is dynamic per pool 0% to 100% in 0.0001% steps (U04B-1, read 2026-12-23 15:36:25 PST); contract passes fee 0 on the loan. PoolManager code is present on Arbitrum at 0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32 (24,009 B, block 537,512,492, read 2026-12-28 10:05:02 PST); the Arbitrum fork proof testForkUniswapV4ArbitrumZeroAndPositive took a real WETH loan through unlockCallback and settled every delta to zero and positive net on arb1.arbitrum.io 2026-12-28.",
       "status": "PASS",
       "testRef": "contracts/test/LenderConformanceMainnet.fork.t.sol :: testForkUniswapV4FlashZeroAndPositive",
-      "note": "m355 gap lender. Pool keys must be owner-allowlisted; Arbitrum PoolManager is a candidate field only, not enabled.",
+      "note": "m355 gap lender. Pool keys must be owner-allowlisted; enabled on Arbitrum after the 2026-12-28 fork proof, V4 swap legs still refused until setAllowedV4Pool is called by the owner.",
       "feeReads": [
         {
           "chain": "ethereum",
@@ -449,6 +468,23 @@
             "address": "0x498581fF718922c3f8e6A244956aF099B2652b2b",
             "codeBytes": 24009,
             "readAtPt": "2026-12-25 21:00:51 PST"
+          }
+        },
+        {
+          "chain": "arbitrum",
+          "status": "OK",
+          "method": "doc-quote+eth_getCode",
+          "valueBps": 0,
+          "value": "0 bps (free flash loans under flash accounting)",
+          "sourceUrl": "https://github.com/Uniswap/v4-core/blob/main/docs/security/audits/OpenZeppelin_audit_core.pdf",
+          "quote": "One consequence of the flash accounting mechanism is free flash loans.",
+          "readAtPt": "2026-12-28 10:05 PST",
+          "chainRead": {
+            "host": "arb1.arbitrum.io",
+            "block": 537512492,
+            "address": "0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32",
+            "codeBytes": 24009,
+            "readAtPt": "2026-12-28 10:05:02 PST"
           }
         }
       ]

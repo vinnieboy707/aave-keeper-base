@@ -89,7 +89,7 @@ Host read: `https://arbitrum-one-rpc.publicnode.com`.
 | WETH / USDC | `0x82aF49…3fBab1` / `0xaf88d0…8e5831` | CONFIRMED | token reads |
 | Uniswap V3 factory / router | `0x1F9843…1F984` / `0x68b346…65Fc45` | CONFIRMED | fee spacing; router WETH9 matches Arbitrum WETH |
 | Balancer V2 Vault | `0xBA1222…F2C8` | CONFIRMED | code and fee collector read |
-| Uniswap V4 PoolManager | `0x360E68…9FB32` | CONFIRMED | 24,009 bytes at block 537,512,492 (2026-12-28 10:05:02 PST); official Uniswap v4 deployments page and `deployments.json` list it for Arbitrum One; provider 14 not enabled in `config/chains/arbitrum.json` |
+| Uniswap V4 PoolManager | `0x360E68…9FB32` | CONFIRMED | 24,009 bytes at block 537,512,492 (2026-12-28 10:05:02 PST); official Uniswap v4 deployments page and `deployments.json` list it for Arbitrum One; provider 14 enabled in `config/chains/arbitrum.json` on 2026-12-28 after the Arbitrum fork proof |
 | Fee tiers | 100/500/3000/10000 | CONFIRMED | factory tick spacing 1/10/60/200 |
 | Borrow log window | start 5,000 / keeper 5,000 / min 100 blocks; hosts arb1, publicnode, publicnode | CONFIRMED | live Borrow-topic range test at head 536,801,009 on 2026-12-25 22:50:57 PST: `arb1.arbitrum.io/rpc` answered 5,000 blocks (9 logs); publicnode and drpc refused 500+ blocks |
 | Balancer pools API | `https://api.balancer.fi/pools/42161` | FAILED-READ | workspace request at 2026-12-25 22:51:56 PST returned no HTTP response |
@@ -99,7 +99,7 @@ into the Base default; the scout and watch had no Arbitrum path. Arbitrum now ha
 its own registry entry, `scout:arbitrum`, `watch:arbitrum`, its own watchlist and
 cache files, a 5,000-block window on `arb1.arbitrum.io/rpc` with 100-block
 halving, and the v4 PoolManager confirmed on 2026-12-28 against the official
-Uniswap deployments (provider 14 stays disabled in the chain config).
+Uniswap deployments (provider 14 enabled in the chain config on 2026-12-28 after the Arbitrum fork proof).
 
 ### Solana — genesis `5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d` (slot 486,103,370; read 2026-12-25 22:51:21 PST)
 

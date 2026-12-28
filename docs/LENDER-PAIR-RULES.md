@@ -110,6 +110,8 @@ Rejected rows (not silently dropped):
 
 Read at block 537342895 on `arb1.arbitrum.io`, 2026-12-27 20:49:34 PST. Enabled provider ids in `config/chains/arbitrum.json`: 1, 2, 4, 12, 13. Eligible live lenders: **5**; rejected rows with reasons: 13. Source: `data/lender-pair-rules-2026-12-28.json` chains.arbitrum.lenderRows.
 
+Note: this Arbitrum scan ran on 2026-12-27, before providers 3 (Morpho Blue) and 14 (Uniswap V4 PoolManager) were enabled in `config/chains/arbitrum.json` on 2026-12-28 after the Arbitrum fork proofs; the snapshot keeps the 5 eligible lenders that were enabled at scan time, while the live ranking in `src/loan-source.ts` now lists 7.
+
 | id | Lender | Live fee (bps) | Instances read | Eligible |
 | --- | --- | --- | --- | --- |
 | 1 | Aave V3 Pool (flashLoanSimple) | 5 | 1 | yes |

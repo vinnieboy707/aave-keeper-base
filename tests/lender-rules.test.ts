@@ -143,7 +143,7 @@ test('liveLoanSources wires every eligible lender for each chain and no rejected
   const expected: Record<ChainName, string[]> = {
     ethereum: ['aave-v3', 'balancer-v2', 'morpho-blue', 'uniswap-v3', 'euler-v2', 'spark', 'uniswap-v2', 'dss-flash', 'aave-v3-batch', 'balancer-v3', 'uniswap-v4', 'pancake-v2', 'pancake-v3', 'fluid'],
     base: ['aave-v3', 'balancer-v2', 'morpho-blue', 'uniswap-v3', 'euler-v2', 'uniswap-v2', 'aave-v3-batch', 'balancer-v3', 'uniswap-v4'],
-    arbitrum: ['aave-v3', 'balancer-v2', 'uniswap-v3', 'aave-v3-batch', 'balancer-v3'],
+    arbitrum: ['aave-v3', 'balancer-v2', 'morpho-blue', 'uniswap-v3', 'aave-v3-batch', 'balancer-v3', 'uniswap-v4'],
   };
   for (const chain of LENDER_CHAINS) {
     const sources = liveLoanSources({ chain });

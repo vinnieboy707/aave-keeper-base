@@ -1,0 +1,7 @@
+## 2026-12-28T18:45:12Z · agent: freebuff · device: freebuff-cloud · item: complete-the-keeper-contract-gap-scan-gates-depl · branch: freebuff/e28858df085837b27b42784e
+
+- did: Enabled Arbitrum providers 3 (Morpho Blue) and 14 (Uniswap V4 PoolManager) after two new Arbitrum fork proofs passed on arb1.arbitrum.io (real WETH loans, zero and positive net); config, chain matrix, loan-source ranking, tests and docs updated. Extended TEST-RED-PROOFS to 504 rows (new 2026-12-28 red proofs 494-504, two re-run red and green) and KNOWN-ERRORS to 504 matching rows with 0 orphans; INDEX and CHANGELOG updated.
+- next: Owner-gated deploy still blocked: DEPLOY_KEY for operator 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f, deployer/owner/operator env, gas under the $1 cap; V4 swap legs need owner setAllowedV4Pool.
+- docs: docs/UNIVERSAL-CONTRACT.md, docs/UNIVERSAL-DEPLOY-PLAN.md, docs/LIQUIDATION.md, docs/SCOUT-TARGETS.md, docs/LENDER-PAIR-RULES.md, docs/TEST-RED-PROOFS.md, docs/KNOWN-ERRORS.md, docs/INDEX.md, docs/CHANGELOG.md, docs/research/lender-chain-coverage-matrix-2026-12-25.md
+- verify: Arbitrum fork 3 passed; UniversalLiquidation 50 passed; 209 focused node tests passed; check:chains, check:matrix, check:known-errors, check:docs, check:spec, check:cited, check:canon, check:criticality, check:stats, check:liquidation, check:strict, check:vocabulary, check:env-canon, check:config, check:complete exit 0
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none

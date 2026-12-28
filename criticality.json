@@ -234,7 +234,7 @@
       "pins": [
         "contracts/FlashLiquidator.sol"
       ],
-      "role": "Arbitrum One fork proof for the universal contract: real Arbitrum Balancer V2 flash loan funds a mock Aave pool liquidation, the real Arbitrum Uniswap V3 USDC/WETH 0.05% pool swaps via SwapRouter02, and profit reaches the cold owner."
+      "role": "Arbitrum One fork proofs for the universal contract: real Arbitrum Balancer V2 flash loan funds a mock Aave pool liquidation, real Arbitrum Uniswap V3 USDC/WETH 0.05% pool swaps via SwapRouter02 with profit to the cold owner, plus real Morpho Blue (provider 3) and Uniswap V4 PoolManager (provider 14) WETH loans settled at zero and positive net."
     },
     {
       "path": "contracts/test/UniversalLiquidation.t.sol",
@@ -6310,7 +6310,7 @@
       "path": "tests/arbitrum-completeness.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Arbitrum One contract-layer completeness guard: five read providers, morpho/poolManager addresses confirmed against official docs with candidateFields empty, unchanged minProfitBps 10, prepare-only deploy plan without a candidate refusal, and the forge Arbitrum same-transaction proof test pin.",
+      "role": "Arbitrum One contract-layer completeness guard: seven read providers (3 and 14 enabled 2026-12-28 after fork proofs), morpho/poolManager addresses confirmed against official docs with candidateFields empty, unchanged minProfitBps 10, prepare-only deploy plan without a candidate refusal, and the forge Arbitrum same-transaction proof test pin.",
       "pins": [
         "scripts/deploy-universal.ts",
         "src/spec.ts"

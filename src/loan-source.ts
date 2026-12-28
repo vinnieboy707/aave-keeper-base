@@ -77,7 +77,9 @@ interface SourceDef {
  * scan in data/lender-pair-rules-2026-12-28.json. Refused providers (dYdX Solo
  * id 10), non-lenders (Compound V3 id 5), unenabled providers and lenders with
  * an unknown fee (DODO id 17) are absent: they are recorded there with a reason
- * and never enter the ranking.
+ * and never enter the ranking. Arbitrum includes Morpho Blue (provider 3) and
+ * Uniswap V4 PoolManager (provider 14), enabled 2026-12-28 after the Arbitrum
+ * fork proofs in contracts/test/UniversalLiquidationArbitrum.fork.t.sol.
  */
 const SOURCE_DEFS: Record<ChainName, SourceDef[]> = {
   base: [
@@ -110,9 +112,11 @@ const SOURCE_DEFS: Record<ChainName, SourceDef[]> = {
   arbitrum: [
     { id: 'aave-v3', name: 'aave-v3', address: '0x794a61358D6845594F94dc1DB02A252b5b4814aD', feeBps: 5 },
     { id: 'balancer-v2', name: 'balancer-v2', address: BALANCER_V2_VAULT, feeBps: 0 },
+    { id: 'morpho-blue', name: 'morpho-blue', address: '0x6c247b1F6182318877311737BaC0844bAa518F5e', feeBps: 0 },
     { id: 'uniswap-v3', name: 'uniswap-v3', address: '0xC6962004f452bE9203591991D15f6b388e09E8D0', feeBps: 5 },
     { id: 'aave-v3-batch', name: 'aave-v3-batch', address: '0x794a61358D6845594F94dc1DB02A252b5b4814aD', feeBps: 5 },
     { id: 'balancer-v3', name: 'balancer-v3', address: '0xbA1333333333a1BA1108E8412f11850A5C319bA9', feeBps: 0 },
+    { id: 'uniswap-v4', name: 'uniswap-v4', address: '0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32', feeBps: 0 },
   ],
 };
 
