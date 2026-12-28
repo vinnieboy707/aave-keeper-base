@@ -5772,6 +5772,29 @@
         "at": "2026-12-28T04:31:02Z",
         "expires": "2026-12-28T08:31:03Z"
       }
+    },
+    {
+      "id": "fix-16-failed-chainlink-adapter-feeds-and-oracle",
+      "title": "Fix 16 FAILED Chainlink adapter feeds and oracleStale check (n13-chainlink-feeds, n14-oracle-stale)",
+      "state": "open",
+      "opened": "2026-12-28T04:36:36Z",
+      "next": "Fix adapter unwrapping, secondaryProxyAddress directory indexing, fixed-price oracle handling and head-block timestamp pinning in src/mainnet-oracle.mjs and scripts/liquidation-watch.mjs, prove red then green, update docs and verify",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-28T04:36:51Z",
+          "note": "freebuff: Claim n13-chainlink-feeds and n14-oracle-stale on main from vdizzle"
+        }
+      ],
+      "estimateMin": 90,
+      "claim": {
+        "agent": "freebuff",
+        "device": "vdizzle",
+        "branch": "main",
+        "at": "2026-12-28T04:36:51Z",
+        "expires": "2026-12-28T08:36:52Z"
+      }
     }
   ]
 }
