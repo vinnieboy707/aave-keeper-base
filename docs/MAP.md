@@ -1484,17 +1484,17 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `clearsProfitFloor` | 82 | `bonusBps: number`, `minProfitBps: number`, `costBps: inferred` (optional) | { ok: boolean; marginBps: number } · keys: `marginBps`, `ok` | none | `floor`, `max`, `min` | yes |
-| `floorDisagreement` | 106 | `keeperBps: number`, `contractBps: number` | string \| undefined (partial) | none | none | yes |
-| `liveProfitFloorRefusal` | 126 | `bps: number`, `dryRun: boolean` | string \| undefined (partial) | none | `String`, `isInteger` | yes |
-| `ticketFor` | 258 | `symbol: string`, `table: Record<string, number>` (optional) | { ok: true; usd: number } \| { ok: false; reason: string } · keys: `ok`, `reason`, `usd` | none | none | yes |
-| `rankByBonus` | 285 | `candidates: readonly T[]` | T[] (partial) | none | `sort` | yes |
-| `seizeFitsCollateral` | 303 | `input: {
+| `clearsProfitFloor` | 89 | `bonusBps: number`, `minProfitBps: number`, `costBps: inferred` (optional) | { ok: boolean; marginBps: number } · keys: `marginBps`, `ok` | none | `floor`, `max`, `min` | yes |
+| `floorDisagreement` | 113 | `keeperBps: number`, `contractBps: number` | string \| undefined (partial) | none | none | yes |
+| `liveProfitFloorRefusal` | 133 | `bps: number`, `dryRun: boolean` | string \| undefined (partial) | none | `String`, `isInteger` | yes |
+| `ticketFor` | 265 | `symbol: string`, `table: Record<string, number>` (optional) | { ok: true; usd: number } \| { ok: false; reason: string } · keys: `ok`, `reason`, `usd` | none | none | yes |
+| `rankByBonus` | 292 | `candidates: readonly T[]` | T[] (partial) | none | `sort` | yes |
+| `seizeFitsCollateral` | 310 | `input: {
   debtUsd: number;
   bonusBps: number;
   collateralUsd: number;
 }` | { ok: true } \| { ok: false; reason: string } · keys: `ok`, `reason` | none | `String`, `isFinite`, `round` | yes |
-| `refuseOversized` | 338 | `opp: Opportunity` | void (partial) | none | `round` | yes |
+| `refuseOversized` | 345 | `opp: Opportunity` | void (partial) | none | `round` | yes |
 
 ## `src/min-profit-bps.ts`
 

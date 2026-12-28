@@ -76,6 +76,8 @@ interface Script {
   exitHeld?: bigint;
   /** What the Balancer Vault holds of the debt asset: the lender capacity. */
   vaultHeld?: bigint;
+  /** Per-lender live balances keyed by loan source id; the Aave aToken holds the aave-v3 liquidity. */
+  lenderHeld?: Record<string, bigint>;
   /** Per-fee pools for the route-choice tests: the pool and its debt-side balance. */
   poolsByFee?: { fee: number; pool: Address; exitHeld: bigint }[];
   /** Path hashes the fake contract answers `allowedPath` true for. */
@@ -87,6 +89,8 @@ interface Script {
   /** The L1 data fee in wei the GasPriceOracle reports on Base. */
   l1FeeWei?: bigint;
 }
+
+const AAVE_ATOKEN = '0x00000000000000000000000000000000000000a7' as Address;
 
 const multicall3Abi = parseAbi([
   'function aggregate3((address target, bool allowFailure, bytes callData)[] calls) payable returns ((bool success, bytes returnData)[] returnData)',
@@ -225,6 +229,12 @@ function fake(script: Script) {
       calls.push(fn);
       if (fn === 'getReservesList') return script.reserves.map((r) => r.asset);
       if (fn === 'getUserAccountData') return accountOf();
+      if (fn === 'getReserveData') {
+        const asset = (args.args?.[0] as Address | undefined)?.toLowerCase();
+        if (byAsset.get(asset ?? '') === undefined) throw new Error(`unknown reserve ${asset}`);
+        if (broken(asset)) throw new Error('reserve unreadable');
+        return [0n, 0n, 0n, 0n, 0n, 0n, 0, 0, AAVE_ATOKEN, zeroAddress, zeroAddress, zeroAddress, 0n, 0n, 0n] as const;
+      }
       // `symbol` and `getAssetPrice` carry the asset as the call target; the
       // reserve-scoped reads pass it as the first argument.
       const target = (
@@ -267,16 +277,37 @@ function fake(script: Script) {
       }
       if (fn === 'balanceOf') {
         // The holder decides the meaning: a pool's balance of the debt asset is
-        // the exit depth, the Vault's is what the lender can fill. An unscripted
-        // holder is a read this test did not ask for, and it must fail loudly.
+        // the exit depth, a lender's own address (or its aToken) is what that
+        // lender can fill. An unscripted holder is a read this test did not ask
+        // for, and it must fail loudly.
         const holder = (args.args?.[0] as Address | undefined)?.toLowerCase();
         const feePool = script.poolsByFee?.find((entry) => entry.pool.toLowerCase() === holder);
         if (feePool !== undefined) return feePool.exitHeld;
         if (script.pool !== undefined && holder === script.pool.toLowerCase()) {
           return script.exitHeld ?? 0n;
         }
+        const lenderScripted = script.lenderHeld !== undefined || script.vaultHeld !== undefined;
+        if (holder === AAVE_ATOKEN.toLowerCase()) {
+          return (
+            script.lenderHeld?.['aave-v3'] ??
+            script.lenderHeld?.['aave-v3-batch'] ??
+            (lenderScripted ? 0n : 10n ** 30n)
+          );
+        }
         if (script.vaultHeld !== undefined && holder === BALANCER_V2_VAULT.toLowerCase()) {
           return script.vaultHeld;
+        }
+        const lender = liveLoanSources().find(
+          (source) =>
+            source.address.toLowerCase() === holder &&
+            source.id !== 'aave-v3' &&
+            source.id !== 'aave-v3-batch',
+        );
+        if (lender !== undefined) {
+          return (
+            script.lenderHeld?.[lender.id] ??
+            (lender.id === 'balancer-v2' && !lenderScripted ? 10n ** 30n : 0n)
+          );
         }
         throw new Error(`balance holder not scripted: ${String(holder)}`);
       }
@@ -731,7 +762,7 @@ describe('sizing from measured depth', () => {
       reserves,
       pool: PASS_POOL,
       exitHeld: 6_251_370_000_000n,
-      vaultHeld: 60_000_000_000_000n,
+      lenderHeld: { 'aave-v3': 60_000_000_000_000n },
     });
 
     const freeReader = new MarketReader(free.client, cfg, undefined, 5_000_000, TEST_TICKETS);
@@ -754,6 +785,35 @@ describe('sizing from measured depth', () => {
     assert.equal(paidOpp.flashFeeBps, 5);
     const difference = freeOpp.netUsd - paidOpp.netUsd;
     assert.ok(Math.abs(difference - (paidOpp.debtToCoverUsd * 5) / 10_000) < 0.5, `difference ${difference}`);
+  });
+
+  it('rejects an underfunded lender using its own live balance and ranks the next funded lender', async () => {
+    const reserves: Reserve[] = [
+      { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 10_000_000_000_000n },
+      { asset: WETH, symbol: 'cbETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 10_000n * 10n ** 18n, debt: 0n },
+    ];
+    const { client, calls } = fake({
+      healthFactor: 0.5,
+      reserves,
+      pool: PASS_POOL,
+      exitHeld: 6_251_370_000_000n,
+      // Cheapest lender (0 bps) holds only 1,000 USDC; Aave (5 bps) holds 60M.
+      // The shared Vault number was large enough before, so this proves the
+      // ranking reads Balancer's own balance and rejects it for the shortfall.
+      lenderHeld: { 'balancer-v2': 1_000_000_000n, 'aave-v3': 60_000_000_000_000n },
+    });
+    const reader = new MarketReader(client, cfg, undefined, 5_000_000, TEST_TICKETS);
+    reader.setPathAllowlist(allowlistFor(WETH_USDC_PATH));
+    const opp = await reader.assess(USER);
+    assert.ok(opp !== undefined, 'the funded lender still prices the trade');
+    assert.equal(opp.loanSource, 'aave-v3', 'the underfunded 0 bps lender must not win');
+    assert.equal(opp.flashFeeBps, 5, 'the chosen lender fee is Aave 5 bps');
+    assert.ok((opp.loanLine ?? '').includes('aave-v3'), opp.loanLine);
+    assert.ok(calls.includes('getReserveData'), 'Aave capacity came from its aToken reserve read');
+    assert.ok(
+      calls.filter((name) => name === 'balanceOf').length >= 3,
+      `each lender capacity is a separate balanceOf read: ${calls.join(',')}`,
+    );
   });
 
   it('refuses an attempt above the measured depth or the hard cap, naming both numbers', () => {

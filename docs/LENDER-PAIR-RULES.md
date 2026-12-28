@@ -255,7 +255,7 @@ Rejected in this direction (with reason): 5:Compound V3 Comet (not-a-flash-lende
 
 ## Keeper ranking wiring and proof
 
-`src/loan-source.ts` `liveLoanSources({ chain })` returns every wired supportable lender with a known fee for Ethereum (14), Base (9) and Arbitrum (5), and never includes Compound V3 (id 5, not a lender), Equalizer (id 9, no deployment/enabled nowhere), dYdX Solo (id 10, refused by contract) or DODO (id 17, fee unknown). `src/lender-rules.ts` holds the rules, ranking and both-direction scan; `scripts/lender-pair-scan.ts` writes the JSON. Tests: `tests/lender-rules.test.ts`, `tests/loan-source.test.ts`, `tests/market.test.ts`.
+`src/loan-source.ts` `liveLoanSources({ chain })` returns every wired supportable lender with a known fee for Ethereum (14), Base (9) and Arbitrum (5), and never includes Compound V3 (id 5, not a lender), Equalizer (id 9, no deployment/enabled nowhere), dYdX Solo (id 10, refused by contract) or DODO (id 17, fee unknown). At runtime `src/market.ts` reads each lender's own live capacity of the debt asset: Aave-style pools through `getReserveData` and the aToken balance, every other lender through `balanceOf` on its own address. An unreadable or short balance refuses that lender with a warning and never becomes unlimited. `src/lender-rules.ts` holds the rules, ranking and both-direction scan; `scripts/lender-pair-scan.ts` writes the JSON. Tests: `tests/lender-rules.test.ts`, `tests/loan-source.test.ts`, `tests/market.test.ts`.
 
 Red/green proof, run 2026-12-27 PT with `node --import tsx --test --test-name-pattern=... tests/lender-rules.test.ts`:
 
@@ -269,7 +269,7 @@ The mutations were applied in memory to `src/lender-rules.ts`, the test was run,
 
 ## Remaining items
 
-- **Chenzo decision:** `src/market.ts` still quotes one shared lender capacity from the Balancer Vault for its runtime ranking; the scan reads each lender's live balance separately. Moving the runtime quote to per-lender balances is a code change that needs Chenzo's go-ahead.
+- **Done in runtime:** `src/market.ts` now reads each lender's own live balance of the debt asset (Aave-style pools through their aToken, every other lender through its own contract or pool address) for the runtime ranking. An underfunded or unreadable lender is refused and the ranking moves to the next funded lender; `tests/market.test.ts` proves a 0 bps lender holding only 1,000 USDC is rejected when Aave holds 60M.
 - **Chenzo decision / live fact:** DODO (id 17) has no fixed fee published; it stays rejected until a measured fee exists.
 - **Chenzo decision:** Fluid (id 18) and Balancer V3 on Base hold less than the $10000 scan notional; a smaller trade size could rank them.
 - **Chenzo key/money/signature:** none needed for this read-only scan; any move of these lenders into a live send needs the owner key and funds as before.

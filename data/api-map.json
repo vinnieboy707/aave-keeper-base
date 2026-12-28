@@ -27397,8 +27397,8 @@
     },
     {
       "path": "src/market.ts",
-      "sha256": "a15177d9730a29fe7cda439f5c5121a7ef8d141f093cd801f1ed9e6ca958a213",
-      "lines": 1900,
+      "sha256": "06388a897442e3e41ab8bdf07a59e125db7e82f92cb656b49e2b29687ab3703e",
+      "lines": 1944,
       "imports": [
         {
           "local": "decodeFunctionResult",
@@ -27413,6 +27413,11 @@
         {
           "local": "formatUnits",
           "imported": "formatUnits",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
           "from": "viem"
         },
         {
@@ -27489,11 +27494,6 @@
           "local": "PathAllowlist",
           "imported": "PathAllowlist",
           "from": "./flash.js"
-        },
-        {
-          "local": "BALANCER_V2_VAULT",
-          "imported": "BALANCER_V2_VAULT",
-          "from": "./loan-source.js"
         },
         {
           "local": "chooseLoanSource",
@@ -27690,7 +27690,7 @@
         {
           "module": "src/market.ts",
           "name": "clearsProfitFloor",
-          "line": 82,
+          "line": 89,
           "params": [
             {
               "name": "bonusBps",
@@ -27731,7 +27731,7 @@
         {
           "module": "src/market.ts",
           "name": "floorDisagreement",
-          "line": 106,
+          "line": 113,
           "params": [
             {
               "name": "keeperBps",
@@ -27761,7 +27761,7 @@
         {
           "module": "src/market.ts",
           "name": "liveProfitFloorRefusal",
-          "line": 126,
+          "line": 133,
           "params": [
             {
               "name": "bps",
@@ -27794,7 +27794,7 @@
         {
           "module": "src/market.ts",
           "name": "ticketFor",
-          "line": 258,
+          "line": 265,
           "params": [
             {
               "name": "symbol",
@@ -27827,7 +27827,7 @@
         {
           "module": "src/market.ts",
           "name": "rankByBonus",
-          "line": 285,
+          "line": 292,
           "params": [
             {
               "name": "candidates",
@@ -27854,7 +27854,7 @@
         {
           "module": "src/market.ts",
           "name": "seizeFitsCollateral",
-          "line": 303,
+          "line": 310,
           "params": [
             {
               "name": "input",
@@ -27884,7 +27884,7 @@
         {
           "module": "src/market.ts",
           "name": "refuseOversized",
-          "line": 338,
+          "line": 345,
           "params": [
             {
               "name": "opp",

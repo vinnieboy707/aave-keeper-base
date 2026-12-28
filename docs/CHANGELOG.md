@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-28 - per-lender runtime capacity ranking (spec version 41)
+
+spec-version: 41
+spec-sha256: 351a5c981a061bfb01e1ecd32707ee16f9f3cc7c89dd1054f6b68f62bd246eef
+
+- **Runtime ranking uses each lender's own live balance.** `src/market.ts` now reads the debt asset balance for every lender in the source list: Aave-style pools (ids 1, 12 and Spark 7) resolve the aToken with `getReserveData(asset)` and read `balanceOf(aToken)`; every other lender reads `balanceOf` on its own contract or pool address. A failed or short read refuses that lender with a warning and never becomes unlimited, so the shared Balancer Vault number is gone.
+- **Proof.** Added a test in `tests/market.test.ts` where the 0 bps Balancer Vault holds 1,000 USDC and Aave holds 60M: the ranking rejects the underfunded lender and selects Aave at 5 bps. Targeted tests: 67 pass, 0 fail. Mutation red/green proof: red exit 1, restored green exit 0. The fixture `lenderHeld` map is per lender, and the old `vaultHeld` field still works for existing tests.
+- **Docs and registers.** Updated `docs/LENDER-PAIR-RULES.md`, `docs/LIQUIDATION.md`, `criticality.json` and the generated registers. No key read, no signature, no send, no contract change.
+
 ## 2026-12-28 - same-asset venue matrix (spec version 41)
 
 spec-version: 41

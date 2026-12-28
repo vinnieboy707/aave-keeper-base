@@ -5801,21 +5801,33 @@
       "title": "per-lender runtime lender capacity",
       "state": "open",
       "opened": "2026-12-28T05:31:52Z",
-      "next": "Implement per-lender capacity reads in src/market.ts and prove underfunded lender rejection.",
+      "next": "No open code step for this item; the remaining send-time race (capacity can change between quote and send, covered by preSendGuard simulation) stays in docs/plan/m377-pregas-failures.md row 10.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-28T05:31:57Z",
           "note": "freebuff: Claim per-lender runtime lender capacity work item."
+        },
+        {
+          "at": "2026-12-28T05:48:14Z",
+          "note": "freebuff: Changed src/market.ts runtime lender ranking to read each lender's own live debt-asset capacity (Aave-style pools via getReserveData aToken then balanceOf(aToken); every other lender via balanceOf(source.address)), with a 30s cache keyed by source id and debt asset; unreadable or short lenders are refused (0, warning once) instead of unlimited/shared Balancer Vault. Chose loan by per-source quotes and capped sizing by chosen lender capacity. Added tests/market.test.ts fixture lenderHeld and test proving 0 bps Balancer holding 1,000 USDC is rejected for Aave holding 60M at 5 bps, with red/green mutation proof."
+        },
+        {
+          "at": "2026-12-28T05:48:26Z",
+          "note": "freebuff: Corrects the previous note's verify wording only: the full verify unit suite is 3233 tests, 3233 pass, 0 fail, 0 skipped."
+        },
+        {
+          "at": "2026-12-28T05:48:45Z",
+          "note": "freebuff: Changed src/market.ts runtime lender ranking to read each lender's own live debt-asset capacity: Aave-style pools resolve the aToken with getReserveData(asset) then read balanceOf(aToken), every other lender reads balanceOf(source.address); cache keyed by source id and debt asset for 30s. Underfunded or unreadable lenders are refused with a one-time warning and never become unlimited or share the Balancer Vault. Loan choice uses per-source quotes and sizing caps on the chosen lender capacity. Added tests/market.test.ts lenderHeld fixture and a test proving the 0 bps Balancer Vault holding 1,000 USDC is rejected while Aave holding 60M wins at 5 bps, with red/green mutation proof."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/29209f5aad7a95c4f6245b81",
-        "at": "2026-12-28T05:31:57Z",
-        "expires": "2026-12-28T09:31:57Z"
+        "at": "2026-12-28T05:48:45Z",
+        "expires": "2026-12-28T09:48:45Z"
       }
     }
   ]

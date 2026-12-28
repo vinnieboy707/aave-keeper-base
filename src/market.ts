@@ -1,7 +1,7 @@
 /**
  * market — keeper module. Its exported behavior is guarded by tests and by callers in src/.
  */
-import { decodeFunctionResult, encodeFunctionData, formatUnits, zeroAddress, type Address } from 'viem';
+import { decodeFunctionResult, encodeFunctionData, formatUnits, parseAbi, zeroAddress, type Address } from 'viem';
 import { dataProviderAbi, erc20Abi, poolAbi, uniswapFactoryAbi } from './abi.js';
 import { emptyBook, directionKey, rankDirections, type DirectionBook } from './direction.js';
 import {
@@ -12,7 +12,6 @@ import {
   type PathAllowlist,
 } from './flash.js';
 import {
-  BALANCER_V2_VAULT,
   chooseLoanSource,
   describeLoanChoice,
   liveLoanSources,
@@ -57,6 +56,14 @@ import {
 
 /** Aave prices in the pool base currency: USD with 8 decimals. */
 const BASE_UNIT = 1e8;
+
+/** Aave V3 Pool reserve view, used only to find the aToken that holds the liquidity. */
+const reserveDataAbi = parseAbi([
+  'function getReserveData(address asset) view returns ((uint256 configuration, uint128 liquidityIndex, uint128 currentLiquidityRate, uint128 variableBorrowIndex, uint128 currentVariableBorrowRate, uint128 currentStableBorrowRate, uint40 lastUpdateTimestamp, uint16 id, address aTokenAddress, address stableDebtTokenAddress, address variableDebtTokenAddress, address interestRateStrategyAddress, uint128 accruedToTreasury, uint128 unbacked, uint128 isolationModeTotalDebt))',
+]);
+
+/** Lenders whose loan liquidity sits in an aToken, not in the pool contract itself. */
+const AAVE_STYLE_LENDERS = new Set(['aave-v3', 'aave-v3-batch', 'spark']);
 /** Log positions this close to liquidation so drift is visible before it triggers. */
 const HF_LOG_THRESHOLD = 1.05;
 
@@ -462,8 +469,8 @@ export class MarketReader {
   private readonly dustLogged = new Set<string>();
   /** Measured exit depth per collateral asset, in USD, with the route's fee. */
   private readonly depth = new Map<Address, { at: number; usd: number; feeBps: number }>();
-  /** Measured lender capacity per debt asset, in USD. */
-  private readonly lender = new Map<Address, { at: number; usd: number }>();
+  /** Measured capacity per lender and debt asset, in USD. */
+  private readonly lender = new Map<string, { at: number; usd: number }>();
   /** Assets whose size decision has been logged, so a tick is not a flood. */
   private readonly sizeLogged = new Set<string>();
   /** Debt assets whose lender choice has been logged once. */
@@ -472,7 +479,7 @@ export class MarketReader {
   private readonly depthFailed = new Set<string>();
   /** Pairs with no route to measure, said once. */
   private readonly noRouteLogged = new Set<string>();
-  /** Debt assets whose vault balance is unreadable, said once. */
+  /** Lender and debt assets whose live balance is unreadable, said once. */
   private readonly lenderUnreadable = new Set<string>();
   /** The per-account deeper weETH/WETH selector flag; off by default. */
   private readonly weethDeeperPool: boolean;
@@ -1326,40 +1333,69 @@ export class MarketReader {
   }
 
   /**
-   * What the flash lender can fill right now, in USD of the debt asset.
+   * What one flash lender can fill right now, in USD of the debt asset.
    *
-   * The live v2 borrows from the Balancer Vault, so the Vault's own balance is
-   * the real ceiling. An unreadable balance is not "unlimited": the contract's
-   * flash loan fails at simulation, before anything is signed, so the keeper
-   * logs it once and lets the other limits decide.
+   * Each lender is measured against its own live holding of the debt asset: an
+   * Aave-style pool is read through its aToken (the pool contract does not hold
+   * the liquidity), every other lender through its own contract or pool
+   * balance. One lender's balance never speaks for another. An unreadable
+   * balance is not "unlimited": that lender is refused with a warning and the
+   * ranking moves to the next funded lender.
    */
   private async lenderCapacityUsd(
+    source: LoanSource,
     debtSide: { meta: { decimals: number }; price: number; asset: Asset },
   ): Promise<number> {
-    const cached = this.lender.get(debtSide.asset.address);
+    const debt = debtSide.asset.address.toLowerCase();
+    const key = `${source.id}:${debt}`;
+    const cached = this.lender.get(key);
     if (cached !== undefined && Date.now() - cached.at < 30_000) return cached.usd;
 
     try {
+      let holder: Address = source.address;
+      if (AAVE_STYLE_LENDERS.has(source.id)) {
+        const reserve = await this.client.readContract({
+          address: source.address,
+          abi: reserveDataAbi,
+          functionName: 'getReserveData',
+          args: [debtSide.asset.address],
+        });
+        const decoded = reserve as unknown;
+        const named =
+          !Array.isArray(decoded) && decoded !== null && typeof decoded === 'object'
+            ? (decoded as { aTokenAddress?: Address }).aTokenAddress
+            : undefined;
+        const tuple = Array.isArray(decoded)
+          ? (decoded as readonly unknown[])
+          : Object.values(decoded as Record<string, unknown>);
+        const aToken = named ?? (tuple[8] as Address | undefined);
+        if (aToken === undefined || aToken.toLowerCase() === zeroAddress.toLowerCase()) {
+          this.lender.set(key, { at: Date.now(), usd: 0 });
+          return 0;
+        }
+        holder = aToken;
+      }
       const held = await this.client.readContract({
         address: debtSide.asset.address,
         abi: erc20Abi,
         functionName: 'balanceOf',
-        args: [BALANCER_V2_VAULT],
+        args: [holder],
       });
       const usd = toUsd(held, debtSide.meta.decimals, debtSide.price);
-      this.lender.set(debtSide.asset.address, { at: Date.now(), usd });
+      this.lender.set(key, { at: Date.now(), usd });
       return usd;
     } catch (err) {
-      const id = debtSide.asset.symbol.toLowerCase();
+      const id = key;
       if (!this.lenderUnreadable.has(id)) {
         this.lenderUnreadable.add(id);
         log.warn(
-          `cannot read the Balancer Vault balance of ${debtSide.asset.symbol}, so no lender ceiling is applied: ${
+          `cannot read the ${source.name} balance of ${debtSide.asset.symbol}, so ${source.name} is refused for this asset until the read succeeds: ${
             err instanceof Error ? err.message.split('\n')[0] : String(err)
           }`,
         );
       }
-      return Number.POSITIVE_INFINITY;
+      this.lender.set(key, { at: Date.now(), usd: 0 });
+      return 0;
     }
   }
 
@@ -1613,12 +1649,20 @@ export class MarketReader {
           continue;
         }
         const sources = this.sourcesWith(measuredFlashFeeBps);
-        const lenderUsd = await this.lenderCapacityUsd(debtSide);
         const initialDebtUsd = toUsd(initialDebtToCover, debtSide.meta.decimals, debtSide.price);
-        const loan = chooseLoanSource({
-          amountUsd: initialDebtUsd,
-          quotes: sources.map((source) => ({ source, capacityUsd: lenderUsd })),
-        });
+        const quotes = await Promise.all(
+          sources.map(async (source) => ({
+            source,
+            capacityUsd: await this.lenderCapacityUsd(source, debtSide),
+          })),
+        );
+        const loan = chooseLoanSource({ amountUsd: initialDebtUsd, quotes });
+        // The chosen lender's own live capacity caps the size. When no lender
+        // fills the protocol maximum, the largest live capacity is the ceiling
+        // the sizer can still cut down to.
+        const lenderUsd = loan.ok
+          ? loan.candidate.capacityUsd
+          : Math.max(0, ...quotes.map((quote) => quote.capacityUsd));
         // The fee of the lender the keeper would use. Before a lender is chosen
         // (a size no vault can fill) the cheapest supported fee is the honest
         // number: it is what the trade would pay if it could be filled at all.
