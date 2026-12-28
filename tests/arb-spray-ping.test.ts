@@ -25,7 +25,9 @@ import {
   REPEAT_PING_INTERVAL_LABEL,
   REPEAT_PING_INTERVAL_MS,
   REPEAT_PING_LOG_FILE,
+  REPEAT_PING_RATE_BUDGET_JOB,
   REPEAT_PING_RATE_LIMIT_BACKOFF_MS,
+  runInitialScanWithRateLimitBackoff,
   trackArbSprayOpportunity,
   upsertPingLog,
   type OpportunitySample,
@@ -240,6 +242,82 @@ test('ping: backs off once at the first rate-limit error, records it FAILED, the
   assert.equal(result.opportunity.stopped, 'gap_closed');
   assert.match(runner.lines[1] ?? '', /429|Too Many Requests/);
   assert.equal(runner.logs.some((log) => log.opportunities[0]?.pings.some((ping) => ping.status === 'FAILED' && ping.netUsd === null)), true);
+});
+
+test('ping: the initial scan uses the shared host rate budget and backs off once on its first rate-limit error', async () => {
+  assert.equal(REPEAT_PING_RATE_BUDGET_JOB, 'spray-ping');
+  const limited = failedSample({ reason: 'HTTP 429 Too Many Requests', readAtMs: T0, rateLimited: true, source: 'base-rpc.publicnode.com' });
+  const calls: string[] = [];
+  const sleeps: number[] = [];
+  const lines: string[] = [];
+  const state = { backoffUsed: false };
+  const result = await runInitialScanWithRateLimitBackoff(
+    async () => {
+      calls.push('scan');
+      if (calls.length === 1) return { ok: false as const, sample: limited };
+      return { ok: true as const, value: 'rows' };
+    },
+    {
+      sleep: async (ms) => {
+        sleeps.push(ms);
+      },
+      onLine: (line) => {
+        lines.push(line);
+      },
+    },
+    state,
+  );
+  assert.equal(REPEAT_PING_RATE_LIMIT_BACKOFF_MS, 300_000);
+  assert.deepEqual(sleeps, [REPEAT_PING_RATE_LIMIT_BACKOFF_MS]);
+  assert.deepEqual(calls, ['scan', 'scan']);
+  assert.equal(result.step.ok, true);
+  assert.equal(result.backedOff, true);
+  assert.equal(state.backoffUsed, true);
+  assert.match(lines[0] ?? '', /rate limit/i);
+  assert.match(lines[0] ?? '', /FAILED/);
+  assert.match(lines[0] ?? '', /no zero was assumed/);
+  assert.match(lines[0] ?? '', /300000 ms/);
+
+  const retrySleeps: number[] = [];
+  const second = await runInitialScanWithRateLimitBackoff(
+    async () => ({ ok: false as const, sample: limited }),
+    {
+      sleep: async (ms) => {
+        retrySleeps.push(ms);
+      },
+    },
+    { backoffUsed: false },
+  );
+  assert.deepEqual(retrySleeps, [REPEAT_PING_RATE_LIMIT_BACKOFF_MS]);
+  assert.equal(second.step.ok, false);
+  if (!second.step.ok) {
+    assert.equal(second.step.sample.ok, false);
+  }
+
+  const laterSleeps: number[] = [];
+  const later = await runInitialScanWithRateLimitBackoff(
+    async () => ({ ok: false as const, sample: limited }),
+    {
+      sleep: async (ms) => {
+        laterSleeps.push(ms);
+      },
+    },
+    state,
+  );
+  assert.deepEqual(laterSleeps, []);
+  assert.equal(later.backedOff, false);
+
+  const script = read('scripts/arb-spray-ping.ts');
+  assert.match(script, /import \{ budgetedFetch \} from '\.\.\/src\/rate-budget\.js';/);
+  assert.match(script, /budgetedFetch\(REPEAT_PING_RATE_BUDGET_JOB, url, init\)/);
+  assert.match(script, /fetchFn: budgetedViemFetch as typeof fetch/);
+  assert.match(script, /runInitialScanWithRateLimitBackoff/);
+  const config = JSON.parse(read('config/rate-budget.json')) as { jobs: Array<{ id: string; hosts: string[] }> };
+  const job = config.jobs.find((row) => row.id === REPEAT_PING_RATE_BUDGET_JOB);
+  assert.ok(job !== undefined, 'config/rate-budget.json needs the spray-ping job');
+  for (const host of ['publicnode-eth', 'publicnode-base', 'official-arbitrum']) {
+    assert.equal(job.hosts.includes(host), true, `spray-ping job needs host ${host}`);
+  }
 });
 
 test('ping: the durable log under data/ upserts one tracked opportunity by id without duplicating it', () => {

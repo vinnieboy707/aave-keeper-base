@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 306 |
-| Exported functions | 1198 |
-| Calls mapped | 5950 |
-| Tested by a call | 1198 |
+| Exported functions | 1199 |
+| Calls mapped | 5954 |
+| Tested by a call | 1199 |
 | Untested | 0 |
 
 ## What the map records
@@ -414,28 +414,29 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `pingModeForDirection` | 88 | `direction: string` | PingMode (partial) | none | `includes`, `toLowerCase` | yes |
-| `breakEvenThresholdFor` | 94 | `sizeUsd: number`, `mode: PingMode` | BreakEvenThreshold \| undefined (partial) | none | `find` | yes |
-| `aboveBreakEven` | 105 | `input: {
+| `pingModeForDirection` | 93 | `direction: string` | PingMode (partial) | none | `includes`, `toLowerCase` | yes |
+| `breakEvenThresholdFor` | 99 | `sizeUsd: number`, `mode: PingMode` | BreakEvenThreshold \| undefined (partial) | none | `find` | yes |
+| `aboveBreakEven` | 110 | `input: {
   sizeUsd: number;
   direction?: string;
   route?: string;
   grossGapUsd: number;
   netUsd: number;
 }` | BreakEvenVerdict · keys: `ok`, `reason`, `threshold` | none | `breakEvenThresholdFor`, `isFinite`, `pingModeForDirection` | yes |
-| `opportunityId` | 217 | `chain: string`, `route: string`, `sizeUsd: number` | string (partial) | none | `charCodeAt`, `imul`, `padStart`, `toString` | yes |
-| `createPingLog` | 227 | none | PingLogFile · keys: `intervalLabel`, `intervalMs`, `logFile`, `opportunities`, `rateLimitBackoffMs`, `readOnly`, `version`, `what` | none | none | yes |
-| `upsertPingLog` | 241 | `log: PingLogFile`, `opportunity: TrackedOpportunity` | PingLogFile (partial) · keys: `opportunities` | none | `filter`, `localeCompare`, `sort` | yes |
-| `isRateLimitError` | 273 | `error: unknown` | boolean (partial) | none | `String`, `test` | yes |
-| `failedSample` | 279 | `input: {
+| `opportunityId` | 222 | `chain: string`, `route: string`, `sizeUsd: number` | string (partial) | none | `charCodeAt`, `imul`, `padStart`, `toString` | yes |
+| `createPingLog` | 232 | none | PingLogFile · keys: `intervalLabel`, `intervalMs`, `logFile`, `opportunities`, `rateLimitBackoffMs`, `readOnly`, `version`, `what` | none | none | yes |
+| `upsertPingLog` | 246 | `log: PingLogFile`, `opportunity: TrackedOpportunity` | PingLogFile (partial) · keys: `opportunities` | none | `filter`, `localeCompare`, `sort` | yes |
+| `isRateLimitError` | 278 | `error: unknown` | boolean (partial) | none | `String`, `test` | yes |
+| `failedSample` | 284 | `input: {
   reason: string;
   source?: string;
   readAtMs?: number;
   sampleCount?: number;
   rateLimited?: boolean;
 }` | OpportunitySampleFailed (partial) · keys: `ok`, `readAtLosAngeles`, `readAtUtc`, `reason`, `sampleCount`, `source` | none | `dualTime`, `now` | yes |
-| `formatOpportunityPing` | 299 | `id: string`, `ping: OpportunityPing`, `final: inferred` (optional) | string (partial) | none | `toFixed` | yes |
-| `trackArbSprayOpportunity` | 377 | `initial: OpportunitySampleOk`, `deps: TrackOpportunityDeps`, `existingLog: PingLogFile` (optional) | Promise<TrackOpportunityResult> (partial) · keys: `lines`, `log`, `opportunity`, `sleeps` | none | `String`, `aboveBreakEven`, `appendPing`, `createPingLog`, `doSleep`, `dualTime`, `failedSample`, `formatOpportunityPing`, `freshSample`, `isFinite`, `isRateLimitError`, `now`, `onLine`, `opportunityId`, `parse`, `pingFromSample`, `push`, `readFresh`, `round8`, `sleep`, `split`, `writeAndRecord` | yes |
+| `runInitialScanWithRateLimitBackoff` | 325 | `scan: () => Promise<InitialScanStep<T>>`, `deps: { sleep: (ms: number) => Promise<void>; onLine?: (line: string) => void }`, `state: InitialScanRateLimitState` (optional) | Promise<InitialScanRateLimitResult<T>> · keys: `backedOff`, `lines`, `sleeps`, `step` | none | `onLine`, `push`, `scan`, `sleep` | yes |
+| `formatOpportunityPing` | 351 | `id: string`, `ping: OpportunityPing`, `final: inferred` (optional) | string (partial) | none | `toFixed` | yes |
+| `trackArbSprayOpportunity` | 429 | `initial: OpportunitySampleOk`, `deps: TrackOpportunityDeps`, `existingLog: PingLogFile` (optional) | Promise<TrackOpportunityResult> (partial) · keys: `lines`, `log`, `opportunity`, `sleeps` | none | `String`, `aboveBreakEven`, `appendPing`, `createPingLog`, `doSleep`, `dualTime`, `failedSample`, `formatOpportunityPing`, `freshSample`, `isFinite`, `isRateLimitError`, `now`, `onLine`, `opportunityId`, `parse`, `pingFromSample`, `push`, `readFresh`, `round8`, `sleep`, `split`, `writeAndRecord` | yes |
 
 ## `src/arb-spray-ready.ts`
 

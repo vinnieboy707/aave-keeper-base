@@ -2,7 +2,7 @@
 
 One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md): the fault, the fix commit when the proof records one (otherwise "not recorded in TEST-RED-PROOFS row N"), the guarding test as "file :: test name", and the proof row it comes from. The ledger is checked by `npm run check:known-errors`: a row whose test does not exist in the repo is an orphan and fails, and a new fault row in TEST-RED-PROOFS.md with no ledger row fails. To add a fault, add its proof row and its ledger row together.
 
-491 rows, each naming an existing test.
+492 rows, each naming an existing test.
 
 | ID | Fault | Fix commit | Guarding test | Source |
 | --- | --- | --- | --- | --- |
@@ -497,3 +497,4 @@ One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PR
 | KE-489 | Streak not started guard broken: Reported a started streak after a pre-hit revert instead of not_started | not recorded in TEST-RED-PROOFS row 489 | `tests/arb-spray-streak.test.ts :: streak: a revert before any hit leaves the streak not started with zero paid, and a later missed floor still stops` | TEST-RED-PROOFS row 489 |
 | KE-490 | Streak failed quote guard broken: Stopped a failed fresh quote as floor instead of quote_failed | not recorded in TEST-RED-PROOFS row 490 | `tests/arb-spray-streak.test.ts :: streak: a failed fresh quote after a hit stops loud, keeps the hit count and never treats the failure as zero` | TEST-RED-PROOFS row 490 |
 | KE-491 | Streak cli line guard broken: Removed the CLI streak report line | not recorded in TEST-RED-PROOFS row 491 | `tests/arb-spray-streak.test.ts :: streak report and CLI wiring carry source, California read time, sample count and print the streak line` | TEST-RED-PROOFS row 491 |
+| KE-492 | Initial scan did not respect the shared host rate budget and did not back off on its first rate-limit error | not recorded in TEST-RED-PROOFS row 492 | `tests/arb-spray-ping.test.ts :: ping: the initial scan uses the shared host rate budget and backs off once on its first rate-limit error` | TEST-RED-PROOFS row 492 |

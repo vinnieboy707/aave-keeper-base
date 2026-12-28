@@ -9,9 +9,12 @@
  * summary line per ping with California time. It stops at the moment the net
  * closes below break-even.
  *
+ * Every RPC read asks the shared host rate budget first (budgetedFetch under
+ * job spray-ping). The first rate-limit error backs off for the named backoff
+ * before one retry, both during the initial scan and during tracked pings.
+ *
  * This script never signs, sends, reads an operator key or accepts --confirm.
- * A failed read prints FAILED with its reason and is never treated as zero. The
- * first rate-limit error backs off for the named backoff before one retry.
+ * A failed read prints FAILED with its reason and is never treated as zero.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -25,6 +28,7 @@ import {
 } from '../src/arbitrage.js';
 import { dualTime } from '../src/clock.js';
 import { readL1FeeUsd, representativePayload } from '../src/l1-fee.js';
+import { budgetedFetch } from '../src/rate-budget.js';
 import {
   aboveBreakEven,
   breakEvenThresholdFor,
@@ -34,7 +38,9 @@ import {
   REPEAT_PING_INTERVAL_LABEL,
   REPEAT_PING_INTERVAL_MS,
   REPEAT_PING_LOG_FILE,
+  REPEAT_PING_RATE_BUDGET_JOB,
   REPEAT_PING_SOURCE,
+  runInitialScanWithRateLimitBackoff,
   trackArbSprayOpportunity,
   type OpportunitySample,
   type OpportunitySampleOk,
@@ -58,6 +64,24 @@ interface Args {
 function firstLine(error: unknown): string {
   if (!(error instanceof Error)) return String(error);
   return error.message.split(/\r?\n/)[0] ?? error.name;
+}
+
+/** First line plus any HTTP status line, so a 429 shows its status in the FAILED reason. */
+function failureReason(error: unknown): string {
+  if (!(error instanceof Error)) return String(error);
+  const lines = error.message
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+  const head = lines[0] ?? error.name;
+  const status = lines.find((line) => line.startsWith('Status: '));
+  return status !== undefined && !head.includes(status) ? `${head} (${status})` : head;
+}
+
+/** viem fetch that always asks the shared host rate budget before a request. */
+function budgetedViemFetch(input: string | URL | Request, init?: RequestInit): Promise<Response> {
+  const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+  return budgetedFetch(REPEAT_PING_RATE_BUDGET_JOB, url, init);
 }
 
 function argValue(argv: readonly string[], flag: string): string | undefined {
@@ -145,7 +169,12 @@ async function scanChain(args: Args, chain: PingChain): Promise<ScanResult> {
   const rpcHost = new URL(rpcUrl).host;
   const client = createPublicClient({
     chain: viemChainOf(chain),
-    transport: http(rpcUrl, { timeout: 30_000, retryCount: 1 }),
+    // retryCount 0: the shared rate budget handles retries and host fallbacks, not viem.
+    transport: http(rpcUrl, {
+      timeout: 30_000,
+      retryCount: 0,
+      fetchFn: budgetedViemFetch as typeof fetch,
+    }),
   });
   try {
     const blockNumber = await client.getBlockNumber();
@@ -227,7 +256,7 @@ async function scanChain(args: Args, chain: PingChain): Promise<ScanResult> {
     }
     return { kind: 'candidates', rows, allRows: scan.routes.length };
   } catch (error) {
-    const reason = firstLine(error);
+    const reason = failureReason(error);
     return {
       kind: 'failed',
       sample: failedSample({
@@ -277,13 +306,26 @@ async function main(): Promise<void> {
     `size $${args.sizeUsd} · slippage ${args.slippageBps} bps · steady interval ${REPEAT_PING_INTERVAL_LABEL} (REPEAT_PING_INTERVAL_MS=${REPEAT_PING_INTERVAL_MS}) · ping log ${REPEAT_PING_LOG_FILE}`,
   );
   console.log('read-only: nothing is signed or sent, no operator key is read, no --confirm is accepted');
+  console.log(`every RPC read asks the shared host rate budget first (job ${REPEAT_PING_RATE_BUDGET_JOB}); first rate-limit error backs off once then retries once`);
 
   const rows: OpportunitySampleOk[] = [];
   const failures: OpportunitySample[] = [];
+  const initialBackoff: { backoffUsed: boolean } = { backoffUsed: false };
   for (const chain of chains) {
-    const scan = await scanChain(args, chain);
-    if (scan.kind === 'failed') failures.push(scan.sample);
-    else rows.push(...scan.rows);
+    const initialScan = await runInitialScanWithRateLimitBackoff(
+      async () => {
+        const scan = await scanChain(args, chain);
+        if (scan.kind === 'candidates') return { ok: true as const, value: scan };
+        return { ok: false as const, sample: scan.sample };
+      },
+      {
+        sleep: (ms) => new Promise<void>((resolve) => setTimeout(resolve, ms)),
+        onLine: (line) => console.log(line),
+      },
+      initialBackoff,
+    );
+    if (initialScan.step.ok) rows.push(...initialScan.step.value.rows);
+    else failures.push(initialScan.step.sample);
   }
   const above = rows.filter((row) => aboveBreakEven(row).ok);
   for (const failure of failures) {

@@ -4489,6 +4489,27 @@
       "proof": "14 tests red exit 1 then green exit 0 proven in rows 478-491 with byte-identical restore; full npm run verify exit 0; live read-only ping showed no live opportunity; no key read, no send, no gas funding."
     },
     {
+      "id": "make-repeat-ping-initial-scan-use-the-shared-hos",
+      "title": "Make repeat ping initial scan use the shared host rate budget and back off on first rate-limit",
+      "state": "done",
+      "opened": "2026-12-28T00:39:54Z",
+      "next": "Only Chenzo-gated live items remain: a live repeat-ping demonstration needs a route above the measured break-even gap (a live market fact; the last read showed none), and a live spray send still needs the new deployed mainnet FlashLiquidator address, PRIVATE_KEY operator key, gas on the operator, and Chenzo's yes on a shown transaction.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-28T00:40:04Z",
+          "note": "freebuff: Claimed the repeat ping initial-scan rate budget and first-limit backoff work item."
+        },
+        {
+          "at": "2026-12-28T00:53:37Z",
+          "note": "freebuff: Wired the repeat ping scanner's viem transport through budgetedFetch under shared rate-budget job spray-ping (config/rate-budget.json hosts publicnode-eth, eth-drpc, publicnode-base, base-drpc, official-arbitrum, arbitrum-drpc; retryCount 0 so the controller owns retries and fallbacks; unlisted --rpc-url host refused before any request); added runInitialScanWithRateLimitBackoff and REPEAT_PING_RATE_BUDGET_JOB in src/arb-spray-ping.ts so the initial scan prints FAILED (never zero), sleeps REPEAT_PING_RATE_LIMIT_BACKOFF_MS 300,000 ms once and retries once on its first rate-limit error with one shared flag across chains, and failureReason keeps the HTTP 429 status line; added 1 test with red exit 1 then green exit 0 proof row 492, KE-492, docs, criticality, stats, layout, integrity and vocabulary canon."
+        }
+      ],
+      "closed": "2026-12-28T00:53:37Z",
+      "proof": "1 new test red exit 1 then green exit 0 proven in row 492 with byte-identical restore; full npm run verify exit 0; initial scan now uses shared host rate budget and backs off once on first rate-limit error; no key read, no send, no gas funding."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -5707,28 +5728,6 @@
         "branch": "freebuff/cd9fd79c715c9f699b43b82a",
         "at": "2026-12-27T08:13:17Z",
         "expires": "2026-12-27T12:13:17Z"
-      }
-    },
-    {
-      "id": "make-repeat-ping-initial-scan-use-the-shared-hos",
-      "title": "Make repeat ping initial scan use the shared host rate budget and back off on first rate-limit",
-      "state": "open",
-      "opened": "2026-12-28T00:39:54Z",
-      "next": "Wire budgetedFetch through the spray:ping viem transport under job spray-ping, back off once on the first rate-limit error during the initial scan, prove red then green, update docs and registers, run full verify and push.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-28T00:40:04Z",
-          "note": "freebuff: Claimed the repeat ping initial-scan rate budget and first-limit backoff work item."
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/cd9fd79c715c9f699b43b82a",
-        "at": "2026-12-28T00:40:04Z",
-        "expires": "2026-12-28T04:40:04Z"
       }
     }
   ]

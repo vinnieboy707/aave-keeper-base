@@ -430,6 +430,17 @@ with California time. A failed read is recorded as `FAILED` with null numbers
 and its reason, never zero; it stops with no gap-closed time. The CLI never
 signs, sends, reads an operator key or accepts `--confirm`/`--send`/`--live`.
 
+Every RPC read in the scanner asks the shared host rate budget first through
+`budgetedFetch` under job `spray-ping` (`REPEAT_PING_RATE_BUDGET_JOB` in
+`config/rate-budget.json`, hosts `publicnode-eth`, `eth-drpc`,
+`publicnode-base`, `base-drpc`, `official-arbitrum`, `arbitrum-drpc`). The
+viem transport runs with `retryCount: 0`, so the budget controller owns retries
+and host fallbacks. The first rate-limit error during the initial scan also
+prints `FAILED` (never zero), backs off for the named
+`REPEAT_PING_RATE_LIMIT_BACKOFF_MS` (300,000 ms) once and retries that chain
+once; a second failure stops as `FAILED`. The same first-limit backoff rule
+holds across the whole initial scan and during tracked pings.
+
 ```bash
 npm run spray:ping -- --chain ethereum --size-usd 100
 ```
@@ -453,10 +464,12 @@ those fields.
 npm run arb:spray -- --chain ethereum --size-usd 100 --burst 100
 ```
 
-Rows 478–485 of `docs/TEST-RED-PROOFS.md` prove the 8 repeat-ping tests, and
-rows 486–491 prove the 6 consecutive-hit streak tests (14 new tests, 491 guard
-proofs and KE-478–KE-491 in `docs/KNOWN-ERRORS.md`). Each was broken, run red
-with exit 1, restored byte-identical (sha256 checked) and run green exit 0. No
-key was read, nothing was signed or sent, no gas was funded and no paid service
-was used. Rows 478–491 live in `docs/TEST-RED-PROOFS.md` (491 guard proofs) and
-the matching `KE-478`–`KE-491` rows are in `docs/KNOWN-ERRORS.md` (491 rows).
+Rows 478–485 of `docs/TEST-RED-PROOFS.md` prove the 8 repeat-ping tests,
+rows 486–491 prove the 6 consecutive-hit streak tests, and row 492 proves the
+initial-scan shared rate budget and first-rate-limit backoff test (15 tests,
+492 guard proofs and KE-478–KE-492 in `docs/KNOWN-ERRORS.md`). Each was broken,
+run red with exit 1, restored byte-identical (sha256 checked) and run green exit
+0. No key was read, nothing was signed or sent, no gas was funded and no paid
+service was used. Rows 478–492 live in `docs/TEST-RED-PROOFS.md` (492 guard
+proofs) and the matching `KE-478`–`KE-492` rows are in `docs/KNOWN-ERRORS.md`
+(492 rows).

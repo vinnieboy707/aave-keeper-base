@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-28 - repeat ping initial scan uses shared rate budget
+
+- Wired the read-only repeat ping scanner's viem transport through `budgetedFetch` under shared rate-budget job `spray-ping` (`config/rate-budget.json`), so every RPC read asks the shared host rate budget first and viem retries are owned by the controller (`retryCount: 0`).
+- Added the first-rate-limit backoff rule to the initial scan (`runInitialScanWithRateLimitBackoff` in `src/arb-spray-ping.ts`): a rate-limit error prints FAILED (never zero), sleeps `REPEAT_PING_RATE_LIMIT_BACKOFF_MS` (300,000 ms) once and retries once; a second failure stops FAILED; one shared flag covers the whole initial scan.
+- Added 1 test (3,218 unit tests in 288 files) with red-then-green proof row 492 and KE-492; docs, criticality, stats and registers updated.
+
 ## 2026-12-27 - repeat ping tracker and consecutive hit streak
 
 - Added `src/arb-spray-ping.ts` and `scripts/arb-spray-ping.ts` (`npm run spray:ping`): read-only repeat ping of one opportunity above the measured break-even gap, named 60-second interval and 300,000 ms first-limit backoff, stable id and required fields, durable `data/arb-spray-pings.json` log, one California-time line per ping, FAILED never zero, stops when net closes below break-even.

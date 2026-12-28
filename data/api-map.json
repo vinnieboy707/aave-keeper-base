@@ -7262,8 +7262,8 @@
     },
     {
       "path": "src/arb-spray-ping.ts",
-      "sha256": "ef6349314629b8cb41e3e2228ae3f8a639aaa63c057e9b9e254ca6e0a3f91985",
-      "lines": 490,
+      "sha256": "0c4aaed16a840d5f844586d210cd0ff6e88c0385f24b53f211c1fa8924515ba5",
+      "lines": 542,
       "imports": [
         {
           "local": "dualTime",
@@ -7275,7 +7275,7 @@
         {
           "module": "src/arb-spray-ping.ts",
           "name": "pingModeForDirection",
-          "line": 88,
+          "line": 93,
           "params": [
             {
               "name": "direction",
@@ -7301,7 +7301,7 @@
         {
           "module": "src/arb-spray-ping.ts",
           "name": "breakEvenThresholdFor",
-          "line": 94,
+          "line": 99,
           "params": [
             {
               "name": "sizeUsd",
@@ -7333,7 +7333,7 @@
         {
           "module": "src/arb-spray-ping.ts",
           "name": "aboveBreakEven",
-          "line": 105,
+          "line": 110,
           "params": [
             {
               "name": "input",
@@ -7366,7 +7366,7 @@
         {
           "module": "src/arb-spray-ping.ts",
           "name": "opportunityId",
-          "line": 217,
+          "line": 222,
           "params": [
             {
               "name": "chain",
@@ -7404,7 +7404,7 @@
         {
           "module": "src/arb-spray-ping.ts",
           "name": "createPingLog",
-          "line": 227,
+          "line": 232,
           "params": [],
           "returns": "PingLogFile",
           "returnKeys": [
@@ -7432,7 +7432,7 @@
         {
           "module": "src/arb-spray-ping.ts",
           "name": "upsertPingLog",
-          "line": 241,
+          "line": 246,
           "params": [
             {
               "name": "log",
@@ -7466,7 +7466,7 @@
         {
           "module": "src/arb-spray-ping.ts",
           "name": "isRateLimitError",
-          "line": 273,
+          "line": 278,
           "params": [
             {
               "name": "error",
@@ -7494,7 +7494,7 @@
         {
           "module": "src/arb-spray-ping.ts",
           "name": "failedSample",
-          "line": 279,
+          "line": 284,
           "params": [
             {
               "name": "input",
@@ -7528,8 +7528,54 @@
         },
         {
           "module": "src/arb-spray-ping.ts",
+          "name": "runInitialScanWithRateLimitBackoff",
+          "line": 325,
+          "params": [
+            {
+              "name": "scan",
+              "type": "() => Promise<InitialScanStep<T>>",
+              "optional": false
+            },
+            {
+              "name": "deps",
+              "type": "{ sleep: (ms: number) => Promise<void>; onLine?: (line: string) => void }",
+              "optional": false
+            },
+            {
+              "name": "state",
+              "type": "InitialScanRateLimitState",
+              "optional": true,
+              "default": "{ backoffUsed: false }"
+            }
+          ],
+          "returns": "Promise<InitialScanRateLimitResult<T>>",
+          "returnKeys": [
+            "backedOff",
+            "lines",
+            "sleeps",
+            "step"
+          ],
+          "complete": true,
+          "calls": [
+            "onLine",
+            "push",
+            "scan",
+            "sleep"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/arb-spray-ping.ts"
+          ]
+        },
+        {
+          "module": "src/arb-spray-ping.ts",
           "name": "formatOpportunityPing",
-          "line": 299,
+          "line": 351,
           "params": [
             {
               "name": "id",
@@ -7565,7 +7611,7 @@
         {
           "module": "src/arb-spray-ping.ts",
           "name": "trackArbSprayOpportunity",
-          "line": 377,
+          "line": 429,
           "params": [
             {
               "name": "initial",
@@ -38063,6 +38109,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/arb-spray-ping.ts",
             "scripts/gap-watch.ts",
             "scripts/opportunity-radar.ts",
             "src/api-clients.ts",
@@ -53191,8 +53238,8 @@
     },
     {
       "path": "scripts/arb-spray-ping.ts",
-      "sha256": "b396232f4f5e53dfd29a0471c064093eb7f06247f4af1d130f41192a3fe9a780",
-      "lines": 337,
+      "sha256": "69585ae122244d98ee5be217e5a7d263b844d755dba886267aa6495fa21b0412",
+      "lines": 379,
       "imports": [
         {
           "local": "existsSync",
@@ -53290,6 +53337,11 @@
           "from": "../src/l1-fee.js"
         },
         {
+          "local": "budgetedFetch",
+          "imported": "budgetedFetch",
+          "from": "../src/rate-budget.js"
+        },
+        {
           "local": "aboveBreakEven",
           "imported": "aboveBreakEven",
           "from": "../src/arb-spray-ping.js"
@@ -53330,8 +53382,18 @@
           "from": "../src/arb-spray-ping.js"
         },
         {
+          "local": "REPEAT_PING_RATE_BUDGET_JOB",
+          "imported": "REPEAT_PING_RATE_BUDGET_JOB",
+          "from": "../src/arb-spray-ping.js"
+        },
+        {
           "local": "REPEAT_PING_SOURCE",
           "imported": "REPEAT_PING_SOURCE",
+          "from": "../src/arb-spray-ping.js"
+        },
+        {
+          "local": "runInitialScanWithRateLimitBackoff",
+          "imported": "runInitialScanWithRateLimitBackoff",
           "from": "../src/arb-spray-ping.js"
         },
         {

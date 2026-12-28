@@ -1573,6 +1573,18 @@
       }
     },
     {
+      "id": "spray-ping",
+      "description": "Read-only repeat ping scanner scans and tracked pings over Ethereum, Base and Arbitrum RPC hosts",
+      "hosts": [
+        "publicnode-eth",
+        "eth-drpc",
+        "publicnode-base",
+        "base-drpc",
+        "official-arbitrum",
+        "arbitrum-drpc"
+      ]
+    },
+    {
       "id": "price-eth-usd",
       "description": "ETH/USD price reads with CoinMarketCap, CoinDesk and the on-chain Aave oracle fallback",
       "hosts": [

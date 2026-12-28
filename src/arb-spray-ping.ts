@@ -11,7 +11,10 @@
  * California read time and its sample count. A failed read is recorded as
  * FAILED with its reason and null numbers, never as zero. The first rate-limit
  * error backs off for the named backoff before one retry; a second failure
- * stops loudly as FAILED. The pure tracker never signs, sends or reads a key.
+ * stops loudly as FAILED. The initial scan uses the same first rate-limit
+ * backoff rule before any opportunity is tracked. Every RPC request asks the
+ * shared host rate budget first (`REPEAT_PING_RATE_BUDGET_JOB`). The pure
+ * tracker never signs, sends or reads a key.
  */
 import { dualTime } from './clock.js';
 
@@ -25,6 +28,8 @@ export const REPEAT_PING_RATE_LIMIT_BACKOFF_MS = 300_000;
 export const REPEAT_PING_LOG_FILE = 'data/arb-spray-pings.json';
 /** Default read-only scanner source named on every tracker number. */
 export const REPEAT_PING_SOURCE = 'arb:scan (arbOpportunitySource) read-only fresh quote';
+/** Shared rate-budget job id for the read-only scanner in config/rate-budget.json. */
+export const REPEAT_PING_RATE_BUDGET_JOB = 'spray-ping';
 
 export type PingMode = 'quote-only' | 'executable';
 
@@ -293,6 +298,53 @@ export function failedSample(input: {
     sampleCount: input.sampleCount ?? 1,
     ...(input.rateLimited === true ? { rateLimited: true } : {}),
   };
+}
+
+export type InitialScanStep<T> = { ok: true; value: T } | { ok: false; sample: OpportunitySample };
+
+export interface InitialScanRateLimitState {
+  /** Shared across the whole initial scan so only the first rate-limit error backs off. */
+  backoffUsed: boolean;
+}
+
+export interface InitialScanRateLimitResult<T> {
+  step: InitialScanStep<T>;
+  /** Sleeps made by this call (one 300,000 ms sleep after the first rate-limit error). */
+  sleeps: number[];
+  lines: string[];
+  /** True when this call used the one allowed first-rate-limit backoff. */
+  backedOff: boolean;
+}
+
+/**
+ * Run one initial scan step with the same first rate-limit rule as a tracked
+ * ping: the first rate-limit error prints FAILED (never zero), backs off for
+ * the named backoff once and retries once; a second failure returns FAILED.
+ * A shared state flag lets one initial scan back off only once across chains.
+ */
+export async function runInitialScanWithRateLimitBackoff<T>(
+  scan: () => Promise<InitialScanStep<T>>,
+  deps: { sleep: (ms: number) => Promise<void>; onLine?: (line: string) => void },
+  state: InitialScanRateLimitState = { backoffUsed: false },
+): Promise<InitialScanRateLimitResult<T>> {
+  const sleeps: number[] = [];
+  const lines: string[] = [];
+  let step = await scan();
+  let backedOff = false;
+  if (!step.ok && !step.sample.ok && step.sample.rateLimited === true && !state.backoffUsed) {
+    state.backoffUsed = true;
+    backedOff = true;
+    const line =
+      `Initial scan hit a rate limit: FAILED — ${step.sample.reason}; no zero was assumed; ` +
+      `read ${step.sample.readAtLosAngeles} (${step.sample.readAtUtc}) from ${step.sample.source} (n=${step.sample.sampleCount}); ` +
+      `backing off ${REPEAT_PING_RATE_LIMIT_BACKOFF_MS} ms before one retry.`;
+    lines.push(line);
+    deps.onLine?.(line);
+    sleeps.push(REPEAT_PING_RATE_LIMIT_BACKOFF_MS);
+    await deps.sleep(REPEAT_PING_RATE_LIMIT_BACKOFF_MS);
+    step = await scan();
+  }
+  return { step, sleeps, lines, backedOff };
 }
 
 /** Plain-words summary line for one ping, with the California time. */

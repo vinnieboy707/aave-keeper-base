@@ -46,7 +46,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [FRONT-RUNNING.md](FRONT-RUNNING.md) | Normative | How to be first: the Arbitrum priority-fee bid and its five refusals, the 125 ms rounds, prepared calldata, and the measured latency with its phone finding |
 | [AUDIT-CLAIMS.md](AUDIT-CLAIMS.md) | Normative | The claim audit: every documented limit, refusal and count with its source, its action and the test that proves it, plus what could not be resolved |
 | [docs/AUDIT-RESOLUTION.md](AUDIT-RESOLUTION.md) | Normative | Every open finding from the canonical and five-properties audits with its status, the fix or owner needed, and the source line; AUDIT-CLAIMS.md has none left open |
-| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | 491 guard proofs: the break, the red test line, the restore and the green rerun |
+| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | 492 guard proofs: the break, the red test line, the restore and the green rerun |
 | [docs/RATE-BUDGET.md](RATE-BUDGET.md) | Normative | Shared rate budget for every host and API: one host table, mathematics, planned schedule, fallbacks, live record and red/green tests |
 | [docs/OPS-SELF-MAINTAIN.md](OPS-SELF-MAINTAIN.md) | Normative | Self-maintaining operations: job homes, heartbeats, fault ladder, known fixes, maintenance, daily report, incident log, status page and install lines |
 | [docs/INCIDENT-LOG.md](INCIDENT-LOG.md) | Normative | Incident log: every fault, cause, repair and California time, with any message to Chenzo |
@@ -304,7 +304,7 @@ Every Markdown file under `docs/` is listed here. `npm run check:index` fails wh
 | `STOP` (file) | Kill switch checked by the keeper | Delete only after the incident is understood |
 Ship copies of `logs/` off the host. The chain proves tampering inside a file; it
 cannot prove the file still exists.
-| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | 491 guard proofs: the break, the red test line, the restore and the green rerun |
+| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | 492 guard proofs: the break, the red test line, the restore and the green rerun |
 | [docs/STRICT-STANDARD.md](STRICT-STANDARD.md) | Normative | m339 strict standard end to end: env canon and boot validation, known-error ledger, profit tracking with a loss audit rule, and one `verify:strict` command that stops on the first regression |
 | [docs/KNOWN-ERRORS.md](KNOWN-ERRORS.md) | Normative | m339 known-error ledger: one row per past fault from TEST-RED-PROOFS with fault, fix commit, guarding test and source row, checked for orphans and uncovered faults by `npm run check:known-errors` |
 | [PROVIDER-AUDIT.md](PROVIDER-AUDIT.md) | Normative | The eleven flash-loan families in `RouteExecutor`: on Base or not, fee, repayment timing, callback auth, and every risk with severity |

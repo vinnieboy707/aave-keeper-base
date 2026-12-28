@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-28 - repeat ping initial scan uses shared rate budget (spec version 41)
+
+spec-version: 41
+spec-sha256: 351a5c981a061bfb01e1ecd32707ee16f9f3cc7c89dd1054f6b68f62bd246eef
+
+- **Shared rate budget.** `scripts/arb-spray-ping.ts` now sends every viem RPC request through `budgetedFetch(REPEAT_PING_RATE_BUDGET_JOB, url, init)` with job `spray-ping` in `config/rate-budget.json` (hosts `publicnode-eth`, `eth-drpc`, `publicnode-base`, `base-drpc`, `official-arbitrum`, `arbitrum-drpc`) and `retryCount: 0` so the controller owns retries and fallbacks; an unlisted `--rpc-url` host is refused before any request.
+- **First-limit backoff in the initial scan.** `runInitialScanWithRateLimitBackoff` in `src/arb-spray-ping.ts` applies the same first-rate-limit rule to the initial scan as to tracked pings: one FAILED sample (null numbers, never zero), one `REPEAT_PING_RATE_LIMIT_BACKOFF_MS` (300,000 ms) sleep, one retry, then FAILED if the retry fails; a shared state flag backs off only once across the whole initial scan. `failureReason` keeps the HTTP status line so a 429 shows in the FAILED reason.
+- **Tests and proofs.** Added 1 test in `tests/arb-spray-ping.test.ts` (9 tests in the file; 3,218 unit tests in 288 files). Red proof exit 1 at 2026-12-27 04:42 PM PST with the backoff bypassed, restored byte-identical (sha256 `0c4aaed16a84`), green exit 0: row 492 in `docs/TEST-RED-PROOFS.md` (492 guard proofs) and KE-492 in `docs/KNOWN-ERRORS.md` (492 rows). No key read, no transaction sent, no gas funded, no paid service.
+
 ## 2026-12-27 - repeat ping tracker and consecutive hit streak (spec version 41)
 
 spec-version: 41
