@@ -5750,6 +5750,28 @@
         "at": "2026-12-27T08:13:17Z",
         "expires": "2026-12-27T12:13:17Z"
       }
+    },
+    {
+      "id": "n28-keeper-site-pages-joined-to-chronos-trading-",
+      "title": "n28 keeper site pages joined to Chronos trading sites",
+      "state": "open",
+      "opened": "2026-12-28T04:30:46Z",
+      "next": "Add docs/index.html and docs/system-map.html, link docs/onboarding.html, update src/site-pages.ts, scripts/site-serve.ts and docs-site with modern trading-app navigation and live read-only status cards, add red-green tests, run full verify and push",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-28T04:31:02Z",
+          "note": "freebuff: Claimed queue row n28-keeper-site-pages on vdizzle to join keeper web pages with Chronos trading sites and wire live read-only status cards"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "vdizzle",
+        "branch": "main",
+        "at": "2026-12-28T04:31:02Z",
+        "expires": "2026-12-28T08:31:03Z"
+      }
     }
   ]
 }
