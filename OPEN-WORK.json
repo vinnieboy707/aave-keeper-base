@@ -5774,14 +5774,18 @@
         {
           "at": "2026-12-28T21:11:04Z",
           "note": "freebuff: Resynced docs/canon/vocabulary-2026-12-23.md after the System 1 files became tracked, and defined the two new alert delivery status terms SENT and NOT_SENT_NO_DELIVERY_CHANNEL with their source; npm run check:vocabulary now passes 510 terms, 1955 files scanned, 0 orphans."
+        },
+        {
+          "at": "2026-12-28T21:24:57Z",
+          "note": "freebuff: Resynced the vocabulary canon after the second handoff entry changed OPEN-WORK.json and added its log file, so every committed occurrence matches the tracked tree and npm run check:vocabulary passes 0 orphans."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/29209f5aad7a95c4f6245b81",
-        "at": "2026-12-28T21:11:04Z",
-        "expires": "2026-12-29T01:11:04Z"
+        "at": "2026-12-28T21:24:57Z",
+        "expires": "2026-12-29T01:24:57Z"
       }
     },
     {
