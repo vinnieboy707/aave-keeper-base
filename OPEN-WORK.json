@@ -5735,7 +5735,7 @@
       "title": "m377: end-to-end money blueprint, provider and edge-function expansion, consolidation",
       "state": "open",
       "opened": "2026-12-27T07:19:27Z",
-      "next": "Continue m377 Stage 0 send-path fixes: live keeper fire guardrails, bundleArmed ordering, overBudget refusal, bytecode hash and direct-mode signing guard.",
+      "next": "Fix runtime lender selection per chain and add pre-sign code identity check with tests.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -5758,8 +5758,19 @@
         {
           "at": "2026-12-27T08:07:18Z",
           "note": "freebuff: Added connected-integration registry with env-name-only status and read-only GitHub client, payout proof ledger row and payout:report, integrations:status, docs/INTEGRATIONS.md, docs/PAYOUT-REPORT.md and 16 docs/integrations pages; 15 tests and red proofs 391-393."
+        },
+        {
+          "at": "2026-12-28T18:48:14Z",
+          "note": "freebuff: Claimed m377 Stage 0 work to make runtime flash lenders chain-correct and harden the live send path."
         }
-      ]
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/29209f5aad7a95c4f6245b81",
+        "at": "2026-12-28T18:48:14Z",
+        "expires": "2026-12-28T22:48:14Z"
+      }
     },
     {
       "id": "task-m376-contract-failure-hardening-and-lowest-",
