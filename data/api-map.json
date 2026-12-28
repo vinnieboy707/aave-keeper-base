@@ -26584,8 +26584,8 @@
     },
     {
       "path": "src/loan-source.ts",
-      "sha256": "f9ea543062a40a730ea7990f717833f4c03f1f269c77a3ad49d5a72a30cb9b5a",
-      "lines": 265,
+      "sha256": "599da89bf03a1897f629d6cfc699b3adbc5429c4b090d19310186e049ea9facb",
+      "lines": 269,
       "imports": [
         {
           "local": "Address",
@@ -26602,7 +26602,7 @@
         {
           "module": "src/loan-source.ts",
           "name": "liveLoanSources",
-          "line": 125,
+          "line": 129,
           "params": [
             {
               "name": "input",
@@ -26631,7 +26631,7 @@
         {
           "module": "src/loan-source.ts",
           "name": "loanFeeUsd",
-          "line": 166,
+          "line": 170,
           "params": [
             {
               "name": "source",
@@ -26661,7 +26661,7 @@
         {
           "module": "src/loan-source.ts",
           "name": "rankLoanSources",
-          "line": 181,
+          "line": 185,
           "params": [
             {
               "name": "input",
@@ -26695,7 +26695,7 @@
         {
           "module": "src/loan-source.ts",
           "name": "chooseLoanSource",
-          "line": 233,
+          "line": 237,
           "params": [
             {
               "name": "input",
@@ -26729,7 +26729,7 @@
         {
           "module": "src/loan-source.ts",
           "name": "describeLoanChoice",
-          "line": 255,
+          "line": 259,
           "params": [
             {
               "name": "choice",

@@ -5888,14 +5888,18 @@
         {
           "at": "2026-12-28T18:45:12Z",
           "note": "freebuff: Enabled Arbitrum providers 3 (Morpho Blue) and 14 (Uniswap V4 PoolManager) after two new Arbitrum fork proofs passed on arb1.arbitrum.io (real WETH loans, zero and positive net); config, chain matrix, loan-source ranking, tests and docs updated. Extended TEST-RED-PROOFS to 504 rows (new 2026-12-28 red proofs 494-504, two re-run red and green) and KNOWN-ERRORS to 504 matching rows with 0 orphans; INDEX and CHANGELOG updated."
+        },
+        {
+          "at": "2026-12-28T18:54:08Z",
+          "note": "freebuff: Resynced generated artifacts after the provider enablement and ledger change: npm run layout:sync updated docs/NAMES.md (src/loan-source.ts), npm run integrity:sync updated data/api-map.json and docs/MAP.md, vocabulary canon rewritten."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-28T18:45:12Z",
-        "expires": "2026-12-28T22:45:12Z"
+        "at": "2026-12-28T18:54:08Z",
+        "expires": "2026-12-28T22:54:08Z"
       }
     }
   ]
