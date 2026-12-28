@@ -5,9 +5,9 @@ m340 vocabulary canon. One list of every vocabulary term this repository uses: i
 ## Summary
 
 - Terms: 508
-- Files scanned: 1950
+- Files scanned: 1952
 - Files skipped: 3
-- Occurrence lines: 585268
+- Occurrence lines: 585335
 
 ## Terms
 
@@ -12560,6 +12560,10 @@ contracts/test/UniversalLiquidation.t.sol:1430
 contracts/test/UniversalLiquidation.t.sol:1469
 contracts/test/UniversalLiquidation.t.sol:1482
 contracts/test/UniversalLiquidation.t.sol:1482
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:16
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:16
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:98
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:98
 controls.json:450
 criticality.json:81
 criticality.json:86
@@ -72121,6 +72125,11 @@ contracts/test/UniversalLiquidation.t.sol:1205
 contracts/test/UniversalLiquidation.t.sol:1215
 contracts/test/UniversalLiquidation.t.sol:1217
 contracts/test/UniversalLiquidation.t.sol:1217
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:20
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:165
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:165
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:166
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:166
 criticality.json:2978
 data/contract-connections-2026-12-23.json:1974
 data/contract-connections-2026-12-23.json:1975
@@ -72602,7 +72611,6 @@ OPEN-WORK.json:3706
 OPEN-WORK.json:4197
 OPEN-WORK.json:4305
 OPEN-WORK.json:4769
-OPEN-WORK.json:5864
 READINESS.md:90
 README.md:417
 cloud-brain/scripts/mutation-check.mjs:55
@@ -75179,7 +75187,8 @@ OPEN-WORK.json:5833
 OPEN-WORK.json:5847
 OPEN-WORK.json:5855
 OPEN-WORK.json:5869
-OPEN-WORK.json:5877
+OPEN-WORK.json:5873
+OPEN-WORK.json:5881
 READINESS.md:29
 READINESS.md:36
 READINESS.md:37
@@ -94933,6 +94942,8 @@ contracts/test/UniversalLiquidation.t.sol:871
 contracts/test/UniversalLiquidation.t.sol:1234
 contracts/test/UniversalLiquidation.t.sol:1257
 contracts/test/UniversalLiquidation.t.sol:1375
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:92
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:148
 controls.json:747
 criticality.json:287
 criticality.json:295
@@ -165538,7 +165549,6 @@ OPEN-WORK.json:5621
 OPEN-WORK.json:5669
 OPEN-WORK.json:5742
 OPEN-WORK.json:5842
-OPEN-WORK.json:5864
 READINESS.md:7
 READINESS.md:15
 READINESS.md:15
@@ -165727,6 +165737,7 @@ contracts/test/UniversalExecutor.fork.t.sol:14
 contracts/test/UniversalExecutor.fork.t.sol:32
 contracts/test/UniversalLiquidation.fork.t.sol:98
 contracts/test/UniversalLiquidation.t.sol:728
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:102
 controls.json:7
 controls.json:27
 controls.json:387
@@ -185805,6 +185816,7 @@ OPEN-WORK.json:5637
 OPEN-WORK.json:5688
 OPEN-WORK.json:5703
 OPEN-WORK.json:5804
+OPEN-WORK.json:5864
 READINESS.md:23
 READINESS.md:25
 READINESS.md:54
@@ -186113,6 +186125,7 @@ contracts/test/UniversalExecutor.fork.t.sol:33
 contracts/test/UniversalExecutor.fork.t.sol:33
 contracts/test/UniversalLiquidation.fork.t.sol:70
 contracts/test/UniversalLiquidation.t.sol:464
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:72
 controls.json:422
 controls.json:423
 controls.json:423
@@ -190458,6 +190471,7 @@ handoff/log/20261227T224346573Z-freebuff-freebuff-cloud-eac67b.md:4
 handoff/log/20261228T054845610Z-freebuff-freebuff-cloud-99daa6.md:4
 handoff/log/20261228T055653158Z-freebuff-freebuff-cloud-4bcf71.md:4
 handoff/log/20261228T055653158Z-freebuff-freebuff-cloud-4bcf71.md:5
+handoff/log/20261228T134136432Z-freebuff-freebuff-cloud-ada24a.md:4
 jobs/queue-triage.json:53
 jobs/queue-triage.json:97
 jobs/queue-triage.json:106
@@ -192852,6 +192866,10 @@ contracts/test/UniversalLiquidation.t.sol:740
 contracts/test/UniversalLiquidation.t.sol:1224
 contracts/test/UniversalLiquidation.t.sol:1390
 contracts/test/UniversalLiquidation.t.sol:1417
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:5
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:33
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:63
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:166
 controls.json:143
 controls.json:275
 controls.json:733
@@ -200417,6 +200435,11 @@ contracts/test/UniversalLiquidation.t.sol:1518
 contracts/test/UniversalLiquidation.t.sol:1518
 contracts/test/UniversalLiquidation.t.sol:1519
 contracts/test/UniversalLiquidation.t.sol:1520
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:6
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:32
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:62
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:124
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:165
 controls.json:215
 controls.json:263
 controls.json:733
@@ -208183,6 +208206,10 @@ contracts/test/UniversalLiquidation.t.sol:579
 contracts/test/UniversalLiquidation.t.sol:579
 contracts/test/UniversalLiquidation.t.sol:869
 contracts/test/UniversalLiquidation.t.sol:1232
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:59
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:62
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:66
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:146
 criticality.json:99
 data/api-map.json:9024
 data/api-map.json:35725
@@ -216602,7 +216629,7 @@ OPEN-WORK.json:5770
 OPEN-WORK.json:5793
 OPEN-WORK.json:5831
 OPEN-WORK.json:5853
-OPEN-WORK.json:5875
+OPEN-WORK.json:5879
 READINESS.md:114
 README.md:65
 README.md:79
@@ -217486,6 +217513,7 @@ handoff/log/20261228T054845610Z-freebuff-freebuff-cloud-99daa6.md:1
 handoff/log/20261228T055653158Z-freebuff-freebuff-cloud-4bcf71.md:1
 handoff/log/20261228T093612360Z-freebuff-freebuff-cloud-54f7cf.md:1
 handoff/log/20261228T133512380Z-freebuff-freebuff-cloud-38ec43.md:1
+handoff/log/20261228T134136432Z-freebuff-freebuff-cloud-ada24a.md:1
 package.json:196
 package.json:196
 scripts/AGENTS.md:18
@@ -252241,6 +252269,8 @@ contracts/test/UniversalLiquidation.fork.t.sol:50
 contracts/test/UniversalLiquidation.t.sol:214
 contracts/test/UniversalLiquidation.t.sol:221
 contracts/test/UniversalLiquidation.t.sol:229
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:41
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:52
 criticality.json:5302
 data/api-map.json:200
 data/api-map.json:245
@@ -333189,6 +333219,7 @@ handoff/log/20261228T043104095Z-freebuff-vdizzle-185506.md:3
 handoff/log/20261228T043104095Z-freebuff-vdizzle-185506.md:3
 handoff/log/20261228T052142493Z-freebuff-freebuff-cloud-503af8.md:3
 handoff/log/20261228T133512380Z-freebuff-freebuff-cloud-38ec43.md:1
+handoff/log/20261228T134136432Z-freebuff-freebuff-cloud-ada24a.md:1
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:173
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol:82
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol:103
@@ -336587,6 +336618,7 @@ contracts/test/RouteExecutorProviders.t.sol:1241
 contracts/test/UniversalLiquidation.fork.t.sol:125
 contracts/test/UniversalLiquidation.t.sol:540
 contracts/test/UniversalLiquidation.t.sol:555
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:129
 criticality.json:44
 criticality.json:50
 criticality.json:56
@@ -345461,6 +345493,8 @@ contracts/test/UniversalLiquidation.fork.t.sol:31
 contracts/test/UniversalLiquidation.fork.t.sol:53
 contracts/test/UniversalLiquidation.t.sol:194
 contracts/test/UniversalLiquidation.t.sol:250
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:33
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:55
 data/codebase-inventory-2026-12-21.json:10296
 data/codebase-inventory-2026-12-21.json:10791
 data/codebase-inventory-2026-12-21.json:12974
@@ -363969,6 +364003,7 @@ OPEN-WORK.json:5548
 OPEN-WORK.json:5576
 OPEN-WORK.json:5715
 OPEN-WORK.json:5870
+OPEN-WORK.json:5874
 READINESS.md:68
 READINESS.md:77
 RELEASING.md:45
@@ -364588,6 +364623,10 @@ contracts/test/UniversalLiquidation.t.sol:1430
 contracts/test/UniversalLiquidation.t.sol:1433
 contracts/test/UniversalLiquidation.t.sol:1482
 contracts/test/UniversalLiquidation.t.sol:1485
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:97
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:98
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:101
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:127
 criticality.json:436
 criticality.json:451
 criticality.json:451
@@ -365828,6 +365867,7 @@ handoff/log/20261227T232637833Z-freebuff-freebuff-cloud-658476.md:6
 handoff/log/20261228T005337899Z-freebuff-freebuff-cloud-6deafd.md:4
 handoff/log/20261228T005337899Z-freebuff-freebuff-cloud-6deafd.md:7
 handoff/log/20261228T133512380Z-freebuff-freebuff-cloud-38ec43.md:3
+handoff/log/20261228T134136432Z-freebuff-freebuff-cloud-ada24a.md:3
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:30
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:129
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:194
@@ -371068,6 +371108,7 @@ OPEN-WORK.json:5528
 OPEN-WORK.json:5715
 OPEN-WORK.json:5715
 OPEN-WORK.json:5715
+OPEN-WORK.json:5864
 OPEN-WORK.json:5870
 READINESS.md:11
 READINESS.md:23
@@ -371538,6 +371579,8 @@ contracts/test/UniversalLiquidation.t.sol:1348
 contracts/test/UniversalLiquidation.t.sol:1362
 contracts/test/UniversalLiquidation.t.sol:1381
 contracts/test/UniversalLiquidation.t.sol:1477
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:121
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:158
 controls.json:12
 controls.json:422
 controls.json:639
@@ -381574,6 +381617,7 @@ handoff/log/20261228T020831141Z-freebuff-freebuff-cloud-d70ec4.md:7
 handoff/log/20261228T054845610Z-freebuff-freebuff-cloud-99daa6.md:6
 handoff/log/20261228T054845610Z-freebuff-freebuff-cloud-99daa6.md:6
 handoff/log/20261228T133512380Z-freebuff-freebuff-cloud-38ec43.md:3
+handoff/log/20261228T134136432Z-freebuff-freebuff-cloud-ada24a.md:4
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:14
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:112
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:112
@@ -387383,6 +387427,7 @@ OPEN-WORK.json:5826
 OPEN-WORK.json:5826
 OPEN-WORK.json:5848
 OPEN-WORK.json:5870
+OPEN-WORK.json:5874
 READINESS.md:80
 RELEASING.md:35
 RELEASING.md:45
@@ -402260,7 +402305,6 @@ OPEN-WORK.json:5157
 OPEN-WORK.json:5548
 OPEN-WORK.json:5738
 OPEN-WORK.json:5738
-OPEN-WORK.json:5864
 READINESS.md:23
 READINESS.md:23
 READINESS.md:25
@@ -412139,6 +412183,8 @@ contracts/test/UniversalLiquidation.t.sol:1426
 contracts/test/UniversalLiquidation.t.sol:1463
 contracts/test/UniversalLiquidation.t.sol:1478
 contracts/test/UniversalLiquidation.t.sol:1519
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:8
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:158
 controls.json:215
 controls.json:299
 controls.json:377
@@ -423748,6 +423794,8 @@ contracts/test/UniversalLiquidation.fork.t.sol:157
 contracts/test/UniversalLiquidation.fork.t.sol:157
 contracts/test/UniversalLiquidation.t.sol:642
 contracts/test/UniversalLiquidation.t.sol:642
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:161
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:161
 criticality.json:831
 criticality.json:1841
 criticality.json:2040
@@ -430473,6 +430521,7 @@ contracts/test/LenderConformanceMainnet.fork.t.sol:289
 contracts/test/LenderConformanceMainnet.fork.t.sol:336
 contracts/test/UniversalExecutor.fork.t.sol:12
 contracts/test/UniversalLiquidation.fork.t.sol:4
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:4
 controls.json:621
 criticality.json:51
 criticality.json:99
@@ -438006,6 +438055,9 @@ contracts/test/UniversalLiquidation.fork.t.sol:160
 contracts/test/UniversalLiquidation.t.sol:255
 contracts/test/UniversalLiquidation.t.sol:264
 contracts/test/UniversalLiquidation.t.sol:639
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:60
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:67
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:164
 data/discovery/winning-contracts-2026-12-21-busy.json:8547
 data/discovery/winning-contracts-2026-12-21-busy.json:8547
 data/discovery/winning-contracts-2026-12-21-busy.json:16952
@@ -447669,6 +447721,11 @@ contracts/test/UniversalLiquidation.fork.t.sol:115
 contracts/test/UniversalLiquidation.fork.t.sol:116
 contracts/test/UniversalLiquidation.fork.t.sol:117
 contracts/test/UniversalLiquidation.fork.t.sol:118
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:118
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:119
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:120
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:121
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:122
 criticality.json:379
 criticality.json:850
 criticality.json:927
@@ -465831,6 +465888,12 @@ contracts/test/UniversalLiquidation.t.sol:217
 contracts/test/UniversalLiquidation.t.sol:260
 contracts/test/UniversalLiquidation.t.sol:661
 contracts/test/UniversalLiquidation.t.sol:673
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:5
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:33
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:35
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:44
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:63
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:124
 criticality.json:350
 criticality.json:357
 criticality.json:1689
@@ -466513,7 +466576,6 @@ OPEN-WORK.json:5615
 OPEN-WORK.json:5697
 OPEN-WORK.json:5804
 OPEN-WORK.json:5804
-OPEN-WORK.json:5864
 READINESS.md:25
 READINESS.md:59
 READINESS.md:100
@@ -466624,6 +466686,7 @@ contracts/test/RouteExecutorProviders.t.sol:312
 contracts/test/UniversalLiquidation.fork.t.sol:61
 contracts/test/UniversalLiquidation.t.sol:136
 contracts/test/UniversalLiquidation.t.sol:260
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:63
 controls.json:747
 criticality.json:8
 criticality.json:812
@@ -479242,6 +479305,7 @@ contracts/test/FeeReads.fork.t.sol:15
 contracts/test/LenderConformance.fork.t.sol:13
 contracts/test/RouteExecutorProviders.fork.t.sol:14
 contracts/test/UniversalLiquidation.fork.t.sol:13
+contracts/test/UniversalLiquidationArbitrum.fork.t.sol:14
 criticality.json:888
 criticality.json:1042
 criticality.json:1767
@@ -572406,6 +572470,7 @@ OPEN-WORK.json:4052
 OPEN-WORK.json:4443
 OPEN-WORK.json:5490
 OPEN-WORK.json:5826
+OPEN-WORK.json:5874
 criticality.json:6231
 criticality.json:6247
 docs/CHANGELOG.md:330
@@ -572471,6 +572536,8 @@ handoff/log/20261227T224049526Z-freebuff-freebuff-cloud-0572c8.md:3
 handoff/log/20261228T055653158Z-freebuff-freebuff-cloud-4bcf71.md:3
 handoff/log/20261228T055653158Z-freebuff-freebuff-cloud-4bcf71.md:6
 handoff/log/20261228T133512380Z-freebuff-freebuff-cloud-38ec43.md:6
+handoff/log/20261228T134136432Z-freebuff-freebuff-cloud-ada24a.md:3
+handoff/log/20261228T134136432Z-freebuff-freebuff-cloud-ada24a.md:6
 package.json:29
 package.json:242
 scripts/vocabulary-canon-check.ts:4

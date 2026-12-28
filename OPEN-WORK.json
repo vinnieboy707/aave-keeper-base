@@ -5861,21 +5861,25 @@
       "title": "complete the keeper contract: gap scan, gates, deploy, proof",
       "state": "open",
       "opened": "2026-12-28T13:15:20Z",
-      "next": "Chenzo only: set DEPLOY_KEY for funded operator 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f with gas cost under $1, then run deploy on chain 1, Base, Arbitrum; confirm Arbitrum morpho/poolManager candidates; send mainnet weETH 0.05% allowlist tx",
+      "next": "Same Chenzo-only deploy blockers; no code change",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-28T13:35:12Z",
           "note": "freebuff: Closed no-key contract gaps: UniversalExecutor DssFlash initiator rule and its red proof test; Arbitrum FlashLiquidator fork suite; test-fork runner covers Base, mainnet, Arbitrum; fixed stale RouteExecutor fixture leg minOut; docs synced to live minProfitBps 1, second compiled contract inventory, claim-to-test table with 10 new red proofs, Arbitrum measured deploy floor reference and deploy blocker record"
+        },
+        {
+          "at": "2026-12-28T13:41:36Z",
+          "note": "freebuff: Resynced vocabulary canon after the new Arbitrum fork test became tracked (files scanned 1951), keeping check:vocabulary green"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-28T13:35:12Z",
-        "expires": "2026-12-28T17:35:12Z"
+        "at": "2026-12-28T13:41:36Z",
+        "expires": "2026-12-28T17:41:36Z"
       }
     }
   ]
