@@ -166,9 +166,9 @@
     },
     "contracts": {
       "dir": "contracts/test",
-      "files": 16,
-      "declared": 194,
-      "source": "bash scripts/test-contract.sh (contracts/test: forge test; m377 replaces the two treasury tests with one immutable-owner test and adds the V3/V4 per-leg minOut tests, 194 total)"
+      "files": 17,
+      "declared": 195,
+      "source": "bash scripts/test-contract.sh (contracts/test: forge test; 2026-12-28 adds UniversalLiquidationArbitrum.fork.t.sol with 1 test, 195 total; earlier m377 replaced the two treasury tests with one immutable-owner test and added the V3/V4 per-leg minOut tests)"
     },
     "audit": {
       "dir": "tests-audit",

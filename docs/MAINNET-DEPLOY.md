@@ -34,7 +34,7 @@ here only to say that.
 | --- | --- |
 | Chain entry for chain 1 (`src/chains.ts`) | Ready; every address read on chain |
 | Chain-aware deploy with six guards | Ready; each guard has a test and a mutation |
-| Mainnet fork liquidation | **Not run on this tree**: the fork suite covers Base; the chain entry above is what a mainnet fork test would use |
+| Mainnet fork liquidation | **Run and passed** on the universal contract: `contracts/test/UniversalLiquidation.fork.t.sol` 1 test (real Balancer V2 loan, real SwapRouter02 V3 swap, profit to owner) and `contracts/test/LenderConformanceMainnet.fork.t.sol` 19 tests, host `ethereum-rpc.publicnode.com`, read 2026-12-28 05:19 PST. The live 7,678-byte contract is not replaced until the deploy runs |
 | Deployer key and funding | **Ready**: `0.00672103` ETH against a `0.005` ETH floor, approved by the owner on 2026-12-13 |
 | Owner key | Not on this host, and not needed for the deploy |
 | Keeper on chain 1 | **Dry run verified on 2026-12-16** (231 passes before the Supply/price fixes; 18 passes at 13:12Z on the fixed code, no sends); live not yet run; preflight is `FAIL 39/40` with only `keeper funded` failing |
@@ -364,3 +364,23 @@ suite that cannot run reports FAILED with the reason; a skip is not a pass.
   deploy.
 - Run a mainnet keeper with a key that is not the contract's `operator()`, or with
   a `FLASH_LIQUIDATOR` copied from the other chain.
+
+## Deploy attempt, 2026-12-28 (blocked before any transaction was built)
+
+Read time: 2026-12-28 05:25 PST, chain 1 block 26,729,121 on
+`ethereum-rpc.publicnode.com` and `mainnet.gateway.tenderly.co`.
+
+| Gate / item | Fresh read | Result |
+| --- | --- | --- |
+| Env signing key | The key in `PRIVATE_KEY` derives `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0` (address read only, 2026-12-28 05:10 PST) | **BLOCKED**: it is not the operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` |
+| Deploy signer env | `DEPLOY_KEY`, `DEPLOYER_ADDRESS`, `OWNER_ADDRESS`, `OPERATOR_ADDRESS` are unset | **BLOCKED**: `scripts/deploy.ts` and `scripts/deploy-universal.ts` use the deploy signer (`DEPLOY_KEY`) and refuse the hot keeper key; the owner and operator constructor values come from config |
+| Operator balance | `0.00688166998509984` ETH at block 26,729,121 on both hosts | Below a deploy: the measured deploy gas 1,176,570 at the fresh 101.87 gwei gas price costs about `0.1198` ETH (about `$179` at the recorded ETH price), above the `$1` ceiling and above the operator balance |
+| Gas price | `101,868,905` wei (101.87 gwei) on both hosts | Above the policy 50 gwei ceiling; the deploy cost is over `$1` |
+| Owner and operator constructor values | `config/chains/ethereum.json`: owner `0xbdf5…407a`, operator `0x7e0E…350f` | Match the task; the deploy key cannot sign for the operator |
+| Transactions | None | No transaction was built, signed or sent; the `$150` stays untouched |
+
+The deploy is blocked by two env items only: the env key is the old operator
+`0xB2B3…13A0`, not the operator `0x7e0E…350f`, and the deploy signer variables
+are not set. Both are Chenzo's key and secrets decision. After they are set, the
+operator balance must also cover the live gas cost under `$1` or the deploy
+refuses on the balance check. Nothing was worked around.

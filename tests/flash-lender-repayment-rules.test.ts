@@ -172,6 +172,14 @@ test('ERC-3156 onFlashLoan requires initiator == address(this) for Comet, Equali
   const body = contract.slice(start, contract.indexOf('function onFlashLoan(bytes calldata data)', start));
   assert.match(body, /if \(initiator != address\(this\)\) revert NotPending\(\);/, 'all ERC-3156 lenders must pass this contract as initiator');
   assert.doesNotMatch(body, /p != PROVIDER_DSS_FLASH && initiator/, 'DssFlash must not be exempt from the initiator check');
+  // The retired UniversalExecutor carries the same ERC-3156 callback; it must
+  // not exempt DssFlash either.
+  const executor = readFileSync('contracts/UniversalExecutor.sol', 'utf8');
+  const uStart = executor.indexOf('function onFlashLoan(address initiator, address token, uint256 amount, uint256 fee, bytes calldata data)');
+  assert.ok(uStart >= 0, 'UniversalExecutor ERC-3156 onFlashLoan callback must exist');
+  const uBody = executor.slice(uStart, executor.indexOf('function onFlashLoan(bytes calldata data)', uStart));
+  assert.match(uBody, /if \(initiator != address\(this\)\) revert NotPending\(\);/, 'UniversalExecutor ERC-3156 lenders must pass this contract as initiator');
+  assert.doesNotMatch(uBody, /p != PROVIDER_DSS_FLASH && initiator/, 'UniversalExecutor must not exempt DssFlash from the initiator check');
 });
 
 test('Balancer V3 Vault (id 13): onBalancerV3FlashLoan and settle repayment match the cited rule', () => {

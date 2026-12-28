@@ -43,11 +43,11 @@
   "configureUniversal": {
     "morpho": {
       "address": "0x6c247b1F6182318877311737BaC0844bAa518F5e",
-      "source": "candidate from the live Arbitrum RouteExecutor constructor input; read code 15,582 B at block 535337098 (2026-12-21T10:48:02Z); confirm before deploy"
+      "source": "candidate from the live Arbitrum RouteExecutor constructor input; read code 15,582 B at block 535337098 (2026-12-21T10:48:02Z); read again at block 537450286 via arb1.arbitrum.io 2026-12-28 05:18 PST: code 15,582 B, owner() 0xFd358f49678bd408FBCe0cF6bb9DFA5857d5d9b2 (interface answer); candidate status unchanged pending Chenzo confirmation"
     },
     "poolManager": {
       "address": "0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32",
-      "source": "candidate from the live Arbitrum RouteExecutor constructor input; read code 24,009 B at block 535337098 (2026-12-21T10:48:02Z); confirm before deploy"
+      "source": "candidate from the live Arbitrum RouteExecutor constructor input; read code 24,009 B at block 535337098 (2026-12-21T10:48:02Z); read again at block 537450286 via arb1.arbitrum.io 2026-12-28 05:18 PST: code 24,009 B, owner() 0x2BAD8182C09F50c8318d769245beA52C32Be46CD (interface answer); candidate status unchanged pending Chenzo confirmation"
     },
     "v3Factory": {
       "address": "0x1F98431c8aD98523631AE4a59f267346ea31F984",
@@ -292,6 +292,6 @@
     "Provider 14 (Uniswap V4 PoolManager) stays disabled until poolManager is confirmed; V4 legs stay refused until setAllowedV4Pool is called by the owner.",
     "The live Arbitrum RouteExecutor 0x31837899Aa8e17a5EF802A17e86149216545D076 is an older 4-argument contract (13,436 B) with no operator() or minProfitBps() getter; the universal contract replaces it at the next deploy.",
     "Allowed-path venue fee scan: data/arbitrum-venue-fees-2026-12-21.json covers Arbitrum at block 535448941, host arb1.arbitrum.io, read 2026-12-21 11:21:54 PST (5 hop rows, 4 unique pools, all fee() values match the labels; 10 hops dropped because cbETH, USDbC, cbBTC, EURC and tBTC/cbBTC are not Aave reserves on Arbitrum). data/ethereum-venue-fees-2026-12-21.json and data/base-venues.json cover the other chains. No allowed path was widened or narrowed.",
-    "Arbitrum deploy floor 0.005 ETH (src/chains.ts minDeployerEthWei) is an explicit PLACEHOLDER, not an Arbitrum measurement: it is copied from the owner-approved Ethereum mainnet floor of 2026-12-13. To fill it: read an Arbitrum One deploy transaction gasUsed and its L1 data fee at a named block and host, record the value with the California read time, and get owner approval before replacing the 0.005 ETH value."
+    "Arbitrum deploy floor 0.005 ETH (src/chains.ts minDeployerEthWei) is an explicit PLACEHOLDER, not an Arbitrum measurement: it is copied from the owner-approved Ethereum mainnet floor of 2026-12-13. To fill it: read an Arbitrum One deploy transaction gasUsed and its L1 data fee at a named block and host, record the value with the California read time, and get owner approval before replacing the 0.005 ETH value. Measured reference: the older Arbitrum RouteExecutor creation tx 0x393f3a92b97cfeeea8ae3f94897dda361eb91de6bf5d295ea4769ef42fe5ef67 at block 527701563 had gasUsed 3,017,767 at effectiveGasPrice 20,022,000 wei = 0.000060421730874 ETH execution fee, gasUsedForL1 0x1cd8 (7,384 gas); host arb1.arbitrum.io, read 2026-12-28 05:19 PST. The host's receipt does not return the L1 data fee field, so the full deploy cost is at least that execution fee. The 0.005 ETH floor stays a placeholder until owner approval replaces it."
   ]
 }

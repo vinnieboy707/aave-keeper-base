@@ -429,7 +429,9 @@ contract RouteExecutorForkTest {
 
         UniversalLiquidatorBase.Leg[] memory legs = new UniversalLiquidatorBase.Leg[](2);
         legs[0] = _v3(WETH, USDC, 500);
+        legs[0].minOut = 2_700_000_000;
         legs[1] = _v3(USDC, WETH, 100);
+        legs[1].minOut = 0.98 ether;
         UniversalLiquidatorBase.Route memory route = _route(1, WETH, 1 ether, legs);
         route.deadline = 1_800_000_000;
         route.minOut = 0.99 ether;

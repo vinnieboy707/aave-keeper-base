@@ -1,7 +1,10 @@
 # Incomplete contract pieces
 
-**Nothing in this directory is deployed, built, tested or imported.** The only
-deployable Solidity file in this repository is `contracts/FlashLiquidator.sol`;
+**Nothing in this directory is deployed, built, tested or imported.** The
+canonical deployable Solidity file in this repository is
+`contracts/FlashLiquidator.sol`. One older compiled contract sits beside it:
+`contracts/UniversalExecutor.sol`, deployed by `npm run universal:deploy` and
+documented in [../docs/UNIVERSAL-EXECUTOR.md](../docs/UNIVERSAL-EXECUTOR.md);
 `contracts/test/` holds test doubles; everything else lives here.
 
 A second file that plausibly deploys is how the wrong one gets audited — a copy

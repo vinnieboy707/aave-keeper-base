@@ -463,7 +463,9 @@ contract UniversalExecutor {
         if (p != PROVIDER_COMPOUND && p != PROVIDER_EQUALIZER && p != PROVIDER_DSS_FLASH) {
             revert NotProvider(msg.sender);
         }
-        if (p != PROVIDER_DSS_FLASH && initiator != address(this)) revert NotPending();
+        // Every ERC-3156 lender, DssFlash included, must pass this contract as
+        // the initiator (the m373 rule the canonical contract also enforces).
+        if (initiator != address(this)) revert NotPending();
         if (token != plan.asset || amount != plan.amount) revert BadRoute();
         _settle(plan, amount, fee);
         return keccak256("ERC3156FlashBorrower.onFlashLoan");

@@ -35,6 +35,9 @@ describe('the mainnet fork rehearsal', () => {
     assert.match(harness, /MAINNET_FORK_RPC_URL/);
     assert.match(harness, /FORK_RPC_URL/);
     assert.match(harness, /SKIPPED: neither FORK_RPC_URL nor MAINNET_FORK_RPC_URL is set/);
+    assert.match(harness, /ARBITRUM_FORK_RPC_URL/);
+    assert.match(harness, /UniversalLiquidationArbitrum\.fork\.t\.sol/);
+    assert.match(harness, /LenderConformanceMainnet\.fork\.t\.sol/);
   });
 
   it('targets the contract the chain entry names, with the ABI the keeper signs', () => {

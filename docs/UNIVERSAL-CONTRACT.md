@@ -75,8 +75,9 @@ source tree is this commit.
 
 | Path | Kind | Size | What it does | Live? |
 | --- | --- | --- | --- | --- |
-| `contracts/FlashLiquidator.sol` | canonical source, one file | 98,968 bytes; `FlashLiquidator` runtime 22,702 B, `UniversalCallbacks` runtime 24,403 B | Universal liquidator, route executor and callback module. The only deployable contract. | **No** — not deployed on any chain. This is the source the deploy plan deploys. |
-| `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` (Ethereum mainnet, source in `docs/verification/flash-liquidator.standard-input.json`) | deployed contract | 7,678 B runtime | The live mainnet `FlashLiquidator` from an older 7,678-byte source (Balancer V2 path only, no caps, no gas cap, no `liquidateRoute`). | **Yes — the only live keeper contract.** Owner `0xbdf5…407a`, operator `0x7e0E…350f`, `minProfitBps` 10, not paused. |
+| `contracts/FlashLiquidator.sol` | canonical source, one file | 98,968 bytes; `FlashLiquidator` runtime 22,702 B, `UniversalCallbacks` runtime 24,403 B | Universal liquidator, route executor and callback module. The canonical deployable contract. | **No** — not deployed on any chain. This is the source the deploy plan deploys. |
+| `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` (Ethereum mainnet, source in `docs/verification/flash-liquidator.standard-input.json`) | deployed contract | 7,678 B runtime | The live mainnet `FlashLiquidator` from an older 7,678-byte source (Balancer V2 path only, no caps, no gas cap, no `liquidateRoute`). | **Yes — the only live keeper contract.** Owner `0xbdf5…407a`, operator `0x7e0E…350f`, `minProfitBps` 1 (live read 2026-12-25 11:54 PST at block 26,709,586, `docs/LIQUIDATION.md`), not paused. |
+| `contracts/UniversalExecutor.sol` | second compiled contract, prepared | 28,322 bytes; `UniversalExecutor` runtime 19,509 B, creation 20,220 B (EIP-170 margin 5,067 B), `forge build --sizes` 2026-12-28 05:22 PST | The older one-call executor: `executePlan` (Aave liquidation plus up to 6 V3 legs, providers 1 to 11, Solo refused), owner lender registry, (target, selector) allowlist, per-asset caps, profit to immutable owner. Deployed by `npm run universal:deploy`, documented in [UNIVERSAL-EXECUTOR.md](UNIVERSAL-EXECUTOR.md). | **No** — not deployed on any chain. |
 | `0xb157626af1AFC4438222895540Fad665D97C807d` (Base, recorded in `data/executor-deployment.json`) | deployed contract | 7,678 B runtime | An older hash-only Base v4 build, not proved to match this tree's source. | **No** — history. Base is not live. |
 | `0x31837899Aa8e17a5EF802A17e86149216545D076` (Arbitrum One) | deployed contract | 13,436 B runtime | The older 4-argument Arbitrum `RouteExecutor`. No `operator()` or `minProfitBps()` getter (both reads revert). Not wired to the keeper's send path. | **Yes, deployed; replaced at the next deploy.** Owner `0xbdf5…407a`, not paused. |
 | `docs/verification/flash-liquidator.standard-input.json` + `docs/verification/check-source.mjs` | stored verification input and its checker | old live source, 7,678 B compiled | The standard-json that verifies the live mainnet source; the checker reports that the on-disk source has moved on. | Reference for the live mainnet contract. |
@@ -200,13 +201,27 @@ None of that is built here. No Solana program, config file or test is claimed.
   settings validation, callback authentication, and the size margin.
 - `contracts/test/UniversalLiquidation.fork.t.sol`: 1 mainnet fork test (real
   Balancer V2 flash loan, real Uniswap V3 swap via SwapRouter02, profit to the
-  owner).
+  owner). Passed 2026-12-28 05:19 PST on `ethereum-rpc.publicnode.com`.
+- `contracts/test/UniversalLiquidationArbitrum.fork.t.sol`: 1 Arbitrum One fork
+  test of the same path on the Arbitrum Balancer V2 Vault, SwapRouter02 and
+  WETH/USDC 500 pool (`0xC696…8D0`). Passed 2026-12-28 05:23 PST on
+  `arb1.arbitrum.io`.
 - `contracts/test/LenderConformanceMainnet.fork.t.sol`: 19 mainnet fork tests over
   the 18 provider ids (15 families complete real zero-profit and positive-profit
   loans; the id 5 Comet, id 9 Equalizer and id 10 Solo proofs are refusals).
-- Guard red proofs: 12 mutations of the universal guards each turned their test
-  red and were restored green; the rows are in
-  [TEST-RED-PROOFS.md](TEST-RED-PROOFS.md).
+  Passed 2026-12-28 05:15 PST on `ethereum-rpc.publicnode.com`.
+- Base fork suites (`contracts/test/*.fork.t.sol`, excluding the mainnet and
+  Arbitrum files): 43 tests passed 2026-12-28 05:20 PST on
+  `base.gateway.tenderly.co` after the route fixture test was fixed (it had not
+  set the per-leg `minOut` values the fixture requires; red before the fix at
+  block 76,366,899, green after).
+- `contracts/test/UniversalExecutor.t.sol`: 3 local tests passed;
+  `UniversalExecutor.fork.t.sol`: 3 fork tests passed on mainnet, Base and
+  Arbitrum 2026-12-28 05:21 PST. Its ERC-3156 callback now requires
+  `initiator == address(this)` for DssFlash too, matching the canonical contract.
+- Guard red proofs: the 12 rows in [TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) plus
+  the 10 new red proofs and the one red-before-fix fork test recorded in the
+  claim-to-test table below (2026-12-28).
 - `scripts/chains-config-check.ts` (`npm run check:chains`): 24 tests in
   `tests/chains-config.test.ts` prove the gate passes the real files and refuses
   each bad input.
@@ -217,3 +232,44 @@ None of that is built here. No Solana program, config file or test is claimed.
   `FOUNDRY_TEST=tests-audit forge test`, the mainnet fork suites, `npm run
   check:liquidation`, `npm run check:chains`, `npm run check:spec`, `npm run
   verify`. Outcomes are recorded in `docs/CHANGELOG.md` for this change.
+
+## Claim-to-test table (2026-12-28)
+
+Each claimed behaviour or guard in the two contracts, the test that proves it,
+and the mutation that turns that test red. Rows marked **red 2026-12-28** were
+run in this workspace on 2026-12-28 between 05:20 and 05:24 PST: the source was
+mutated, the named test exited 1, the source was restored byte-identical (SHA-256
+prefix checked), and the same test exited 0. Earlier rows cite the matching
+entry in [TEST-RED-PROOFS.md](TEST-RED-PROOFS.md).
+
+| Claimed behaviour or guard | Code | Proving test | Red proof |
+| --- | --- | --- | --- |
+| Profit goes only to the immutable owner | `_settleLiquidationPlan`, `_settleRoutePlan` | `testNoTreasurySwitchAndProfitAlwaysPaysImmutableOwner`, `testLiquidateRouteAaveLoanV3LegPaysOwner` | TEST-RED-PROOFS 21 Dec (pay `q.user` instead of `owner`) |
+| Entry points are keeper-only and admin is owner-only | `onlyKeeper`, `if (msg.sender != owner)` | `testStrangerCannotLiquidate`, `testOperatorCannotAdmin`, `testConfigureIsOwnerOnlyAndOnce` | **red 2026-12-28**: `configureUniversal` once-gate removed -> `[FAIL: call was accepted]`; restored, 1 passed |
+| Profit floor in bps of covered debt | `_profitFloor` | `testBpsFloorRefusesThinProfit` | TEST-RED-PROOFS 21 Dec (floor returned 0) |
+| Caller absolute floor on a liquidation route | `_settleLiquidationPlan` | `testRouteMinProfitIsASecondFloor` | TEST-RED-PROOFS 21 Dec (floor override deleted) |
+| Repay shortfall is refused by name | `_settleLiquidationPlan` | `testSwapBelowPrincipalRefusedWithRepayShortfall` | TEST-RED-PROOFS 21 Dec (shortfall check deleted) |
+| Per-asset trade cap must be set and is enforced | `liquidateRoute`, `execute`, `liquidate` | `testCapUnsetRefused`, `testAboveTradeCapRefused` | TEST-RED-PROOFS 21 Dec (`AboveTradeCap` check deleted) |
+| Gas-price cap must be set and is enforced | `_checkGas` | `testGasCapUnsetAndAboveRefused` | TEST-RED-PROOFS 21 Dec (`_checkGas` deleted from `liquidateRoute`) |
+| Deadline checked at the door and before the swap | `liquidateRoute`, `_settleLiquidationPlan`, `_swapPackedPath` | `testDeadlineExpiredRefused` | TEST-RED-PROOFS 21 Dec (deadline checks removed) |
+| Pause stops every entry and callback | `liquidate*`, `execute`, `_open` | `testPauseBlocksEveryEntryPoint` | TEST-RED-PROOFS 21 Dec (pause removed at door and callback) |
+| Reentrancy lock on every entry | `nonReentrant` | `testReentrancyLockedDuringCallback` | TEST-RED-PROOFS 21 Dec (`nonReentrant` removed from `liquidateRoute`) |
+| Unconfigured or disabled provider is refused | `_validateProvider` | `testUnconfiguredContractRefusesRoutes`, `testDisabledProviderRefused`, `testUnknownProviderRefused` | TEST-RED-PROOFS 21 Dec (provider-enabled gate deleted) |
+| V4 leg key must be allowlisted | `_validateLeg` | `testV4LegRefusedWhenKeyNotAllowed` | TEST-RED-PROOFS 21 Dec (`allowedV4Pool` check disabled) |
+| V4 leg with a hook is refused | `_validateLeg` | `testV4LegRefusedWithHook` | **red 2026-12-28**: hooks check disabled -> `[FAIL: refused for the wrong reason]`; restored, 1 passed |
+| V3 pool must come from the v3 factory | `_validateLeg` | `testFactoryMismatchRefused` | **red 2026-12-28**: `getPool` comparison disabled -> `[FAIL: refused for the wrong reason]`; restored, 1 passed |
+| V3 pool must be owner-allowlisted | `_validateLeg` | `testPoolNotAllowedRefused` | TEST-RED-PROOFS 21 Dec (`allowedV4Pool`; pool allowlist covered by `testPoolNotAllowedRefused`) |
+| Provider must hold enough of the asset | `_checkProviderSize` | `testProviderSizeIsChecked` | **red 2026-12-28**: `amount > available` check disabled -> `[FAIL: wrong error]`; restored, 1 passed |
+| A healthy borrower is refused before any loan | `_requireLiquidatable`, `_liquidateRoute` | `testHealthyBorrowerRejectedFirstInLiquidateRoute` | **red 2026-12-28**: `healthFactor >= 1e18` changed to `false` -> `[FAIL: refused for the wrong reason]`; restored, 1 passed |
+| Per-leg `minOut` reaches the V3 router | `_swapV3` | `testV3LegMinOutIsPassedAndEnforced` | **red 2026-12-28**: `amountOutMinimum: leg.minOut` -> `0` -> `[FAIL: V3 router must see the leg minOut]`; restored, 1 passed |
+| Per-leg `minOut` is enforced on a V4 leg | `unlockCallback`, `_runLeg` | `testV4LegMinOutIsEnforced` | **red 2026-12-28**: both minOut checks disabled -> `[FAIL: call was accepted]`; restored, 1 passed |
+| Liquidation asks for the underlying, not the aToken | `_liquidateAndMeasure` | `testLiquidationAsksForTheUnderlyingNotTheAToken` | TEST-RED-PROOFS 21 Dec (`false` changed to `true`) |
+| Atomic batch up to 16 liquidations | `liquidateBatch`, `_liquidateBatch` | `testLiquidateBatchTwoRoutesPaysOwnerTwice`, `testLiquidateBatchIsAtomicOnSecondRouteFailure`, `testLiquidateBatchRefusesEmptyAndOversize` | TEST-RED-PROOFS 24 Dec (`_liquidateRoute` call removed) |
+| 90% retry up to four attempts | `_attemptLiquidation` | `testLiquidationRetriesWithNinetyPercentWhenPoolRejectsFullDebt`, `testLiquidationStopsAfterFourFailedAttempts` | TEST-RED-PROOFS 24 Dec (scale 8/10) |
+| WETH Coinbase bribe, owner-only, max 2,000 bps | `setCoinbaseBribeBps`, `_settleLiquidationPlan`, `_payPendingBribe` | `testCoinbaseBribePaidFromWethLiquidationProfit`, `testCoinbaseBribeCappedAndIgnoredForNonWethProfit` | TEST-RED-PROOFS 24 Dec (asset comparison flipped); **red 2026-12-28**: cap check disabled -> `[FAIL: call was accepted]`; restored, 1 passed |
+| DssFlash and all ERC-3156 lenders require `initiator == address(this)` | `onFlashLoan` (both contracts) | `ERC-3156 onFlashLoan requires initiator == address(this) ...` in `tests/flash-lender-repayment-rules.test.ts` | TEST-RED-PROOFS 27 Dec for the canonical contract; **red 2026-12-28**: UniversalExecutor DssFlash exemption restored -> `✖ ERC-3156 onFlashLoan requires ...` exit 1; restored, `pass 1` |
+| Every admin setter is owner-gated and emits an event | all setters in both contracts | `every admin setter in the contracts is owner-gated and emits an event` | TEST-RED-PROOFS 26 Dec (event removed) |
+| No `tx.origin` or `selfdestruct` | both contracts and `src/` | `no contract or source file uses tx.origin or selfdestruct` | TEST-RED-PROOFS 26 Dec (primitive added) |
+| UniversalExecutor gates every external call by (target, selector) | `setAllowedCall`, `_call` | `testRefusesLiquidationWhenSelectorNotAllowed` | **red 2026-12-28**: `setAllowedCall` always stores `true` -> `[FAIL: selector not allowed must revert]`; restored, 1 passed |
+| UniversalExecutor owns one plan per transaction and closes the loan binding | `executePlan`, `_consume` | `testLiquidationAndSwapInOneCall`, `testAutoChoiceUsesRegistry` | Unit tests plus static pin in `tests/backlog-lessons.test.ts` (`pending`/`_activeProvider` clear is asserted) |
+| SwapRouter02 packed path encoding matches the shared fixture | `src/route-encode.ts`, `contracts/FlashLiquidator.sol` | `testForkFixtureMatchesPlannerEncoding`, `the fixture route re-encodes to the bytes the contract test also checks` | Fork test was red before the fix on 2026-12-28 (legs lacked the fixture `minOut` values) and green after; the fixture rows are in `fixtures/route.json` |

@@ -81,7 +81,8 @@ the funded deploy key and the owner key.
   lender and its 5 bps fee.
 
 `contracts/test/UniversalExecutor.fork.t.sol` is the read-only fork proof for the
-same source. It ran green on 2026-12-21 with public RPC endpoints:
+same source. It ran green on 2026-12-28 05:21 PST with public RPC endpoints
+(3 passed):
 
 | Chain | Fork env | Result |
 | --- | --- | --- |
@@ -95,6 +96,9 @@ Run the fork proof with:
 export PATH="$HOME/.foundry/bin:$PATH" && forge test --match-path contracts/test/UniversalExecutor.fork.t.sol
 ```
 
+The ERC-3156 `onFlashLoan` callback requires `initiator == address(this)` for
+Comet, Equalizer and DssFlash, the same rule as `FlashLiquidator`; its red proof
+is in the claim-to-test table in [UNIVERSAL-CONTRACT.md](UNIVERSAL-CONTRACT.md).
 Without a fork RPC variable the three fork cases skip with a loud skip, never a
 pass. The local mock suite runs without a network:
 

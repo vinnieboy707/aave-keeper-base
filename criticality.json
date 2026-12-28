@@ -228,6 +228,15 @@
       "role": "Mainnet fork proof for the universal contract: real Balancer V2 flash loan funds a mock Aave pool liquidation, the real Uniswap V3 USDC/WETH 0.05% pool swaps via SwapRouter02, and profit reaches the cold owner."
     },
     {
+      "path": "contracts/test/UniversalLiquidationArbitrum.fork.t.sol",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "contracts/FlashLiquidator.sol"
+      ],
+      "role": "Arbitrum One fork proof for the universal contract: real Arbitrum Balancer V2 flash loan funds a mock Aave pool liquidation, the real Arbitrum Uniswap V3 USDC/WETH 0.05% pool swaps via SwapRouter02, and profit reaches the cold owner."
+    },
+    {
       "path": "contracts/test/UniversalLiquidation.t.sol",
       "tier": 3,
       "kind": "test",
