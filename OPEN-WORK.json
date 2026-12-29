@@ -5869,7 +5869,7 @@
       "title": "Complete arbitrage scout radar across venues, lenders, explorers and chains (2026-12-29)",
       "state": "open",
       "opened": "2026-12-29T01:28:20Z",
-      "next": "Run verify and wrapup; report remaining items that need Chenzo key/money/signature/decision or live facts.",
+      "next": "Re-run verify clean and wrapup.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -5880,6 +5880,10 @@
         {
           "at": "2026-12-29T01:48:09Z",
           "note": "freebuff: Added scout radar registry and validator (4 chains, venues incl. all matrix notRead venues with official docs+PST read times, 18 flash lenders with gaps 13/17/18 and no V4 flash id, Etherscan V2 single key, all-combination both-direction plan with Solana no-flash-lender blocker), docs/research/arbitrage-scout-docs-2026-12-29.md, scripts/scout-radar.ts + scout:radar script + rate-budget job, report-only /price relay webhook and tests, and System 1 send gate (SHADOW closed default, sends:false) + createSystemOneSender wiring with tests and red proofs 494-496."
+        },
+        {
+          "at": "2026-12-29T02:19:30Z",
+          "note": "freebuff: Fixed verify failures: docs/INDEX.md proof count 493 to 496; m325 relay dispatcher expected routes now includes /price."
         }
       ],
       "estimateMin": 480,
@@ -5887,8 +5891,8 @@
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/29209f5aad7a95c4f6245b81",
-        "at": "2026-12-29T01:48:09Z",
-        "expires": "2026-12-29T05:48:09Z"
+        "at": "2026-12-29T02:19:30Z",
+        "expires": "2026-12-29T06:19:30Z"
       }
     }
   ]
