@@ -5946,21 +5946,25 @@
       "title": "Cross-chain batch 2/3 ingest, Hummingbot send gate precheck and per-chain playbooks",
       "state": "open",
       "opened": "2026-12-29T07:11:40Z",
-      "next": "Push branch and main, run full verify and wrapup, then report all remaining key/money/signature/decision/live-fact items.",
+      "next": "Push fix, rerun full verify and wrapup, report remaining items.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-29T07:12:27Z",
           "note": "freebuff: Ingested batch 2/3 sources: 13 sources, 111 claims, 6 failed docs (SpreadScan DEX source down); ACM POMACS sameWorkAs arXiv 2501.17335; Torres dataset free HTTP 200 5,905,114 bytes/3,199 records with Allium NEEDS_KEY gap; THORChain 40%-50% cascade and slip with FAILED fee; KuCoin cost lines and $500/$1,000 minimum; Hummingbot pre-check on every route with SHADOW send gate closed; SpreadScan shape with 8-chain gas table (FAILED empty while DEX down); 1.5-block/96.5% scan cadence. Added src/arbitrage-playbooks.ts and docs/CHAIN-PLAYBOOKS.md for Ethereum/Base/Arbitrum/Solana/Optimism with metrics, FAILED gaps, Bitquery 81%, Dagstuhl 73%, Flashbots Base 15 gwei/about 2,000 deals/day, small-bot edges and Base backrun NO/BELOW_LIQUIDATIONS. Proofs 502-516/KE-502-516; 10 new tests; live scout:radar exit 0 errors [] sends:false 12 tested 2 priced 0 passed best net -$2.41817416."
+        },
+        {
+          "at": "2026-12-29T07:22:07Z",
+          "note": "freebuff: Fixed verify typecheck errors in tests/arbitrage-playbooks.test.ts: removed unused SPREADSCAN_LIVE_STATUS import and narrowed spreadDown.reason; tsconfig.tests typecheck exit 0 and 22 tests exit 0."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/29209f5aad7a95c4f6245b81",
-        "at": "2026-12-29T07:12:27Z",
-        "expires": "2026-12-29T11:12:27Z"
+        "at": "2026-12-29T07:22:07Z",
+        "expires": "2026-12-29T11:22:07Z"
       }
     }
   ]

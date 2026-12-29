@@ -22,7 +22,6 @@ import {
   OPPORTUNITY_LIFETIME_BLOCKS,
   SPREADSCAN_COLUMNS,
   SPREADSCAN_GAS_BY_CHAIN,
-  SPREADSCAN_LIVE_STATUS,
   THORCHAIN_FEE_NOTE,
   THORCHAIN_INFINITE_DRAIN_SHARE,
   THORCHAIN_REBALANCE_HIGH,
@@ -136,8 +135,9 @@ test('cross-chain batch 2/3: 13 sources, 6 failed docs, hard numbers and ACM tre
   const spreadDown = CROSS_CHAIN_FAILED_DOC_READS.find((doc) => doc.id === 'spreadscan-dex-source-down');
   assert.ok(spreadDown);
   assert.equal(spreadDown?.status, 'FAILED');
-  assert.match(spreadDown?.reason ?? '', /^FAILED: DEX source was temporarily unavailable/);
-  assert.ok(spreadDown?.reason.includes('No data yet'));
+  const spreadReason = spreadDown?.reason ?? '';
+  assert.match(spreadReason, /^FAILED: DEX source was temporarily unavailable/);
+  assert.ok(spreadReason.includes('No data yet'));
   assert.equal(CROSS_CHAIN_DATASET_CHECK.free, true);
   assert.equal(CROSS_CHAIN_DATASET_CHECK.httpStatus, 200);
   assert.equal(CROSS_CHAIN_DATASET_CHECK.bytes, 5905114);
