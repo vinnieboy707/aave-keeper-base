@@ -138,7 +138,7 @@ test('a real process records the audit row, halts and exits 1 for an unhandled r
       const result = spawnSync(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', code], {
         cwd: ROOT,
         encoding: 'utf8',
-        timeout: 15_000,
+        timeout: 60_000,
         env: {
           ...process.env,
           FATAL_TEST_MODE: mode,

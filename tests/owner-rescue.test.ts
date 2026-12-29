@@ -364,21 +364,25 @@ async function runRescue(args: readonly string[], options: RescueMockOptions = {
   const port = (server.address() as AddressInfo).port;
   const root = mkdtempSync(join(tmpdir(), 'rescue-tokens-'));
   try {
+    const childEnv: NodeJS.ProcessEnv = {
+      ...process.env,
+      DRY_RUN: 'false',
+      CHAIN_ID: '1',
+      RPC_URL: `http://127.0.0.1:${port}`,
+      OWNER_KEY: options.ownerKey ?? OWNER_KEY,
+      OWNER_ADDRESS: OWNER,
+      AUDIT_LOG: join(root, 'audit.jsonl'),
+      OWNER_GAS_CEILING_USD: '1000',
+      HOME: root,
+      XDG_CONFIG_HOME: root,
+      ...options.env,
+    };
+    delete childEnv.PRIVATE_KEY;
+    delete childEnv.OPERATER_OF_KEEPER_PRIVATE_KEY;
+    delete childEnv.KEYSTORE_FILE;
     const child = spawn(process.execPath, ['--import', 'tsx', resolve('scripts/rescue-tokens.ts'), ...args], {
       cwd: process.cwd(),
-      env: {
-        ...process.env,
-        DRY_RUN: 'false',
-        CHAIN_ID: '1',
-        RPC_URL: `http://127.0.0.1:${port}`,
-        OWNER_KEY: options.ownerKey ?? OWNER_KEY,
-        OWNER_ADDRESS: OWNER,
-        AUDIT_LOG: join(root, 'audit.jsonl'),
-        OWNER_GAS_CEILING_USD: '1000',
-        HOME: root,
-        XDG_CONFIG_HOME: root,
-        ...options.env,
-      },
+      env: childEnv,
     });
     let stdout = '';
     let stderr = '';

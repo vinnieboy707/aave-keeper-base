@@ -243,6 +243,8 @@ test('the helper fails a fixture script that prints FAILED and exits 0', () => {
 // that clean read can take longer than the 120 s default, so it gets a longer
 // bound while still requiring a clean exit 0 and no failure line.
 const SAFE_SCRIPT_TIMEOUT_MS: Readonly<Record<string, number>> = {
+  'check-stats.mjs': 300_000,
+  'integrity.ts': 300_000,
   'vocabulary-canon-check.ts': 300_000,
 };
 

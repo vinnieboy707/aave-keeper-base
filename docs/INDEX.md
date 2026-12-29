@@ -46,7 +46,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [FRONT-RUNNING.md](FRONT-RUNNING.md) | Normative | How to be first: the Arbitrum priority-fee bid and its five refusals, the 125 ms rounds, prepared calldata, and the measured latency with its phone finding |
 | [AUDIT-CLAIMS.md](AUDIT-CLAIMS.md) | Normative | The claim audit: every documented limit, refusal and count with its source, its action and the test that proves it, plus what could not be resolved |
 | [docs/AUDIT-RESOLUTION.md](AUDIT-RESOLUTION.md) | Normative | Every open finding from the canonical and five-properties audits with its status, the fix or owner needed, and the source line; AUDIT-CLAIMS.md has none left open |
-| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | 500 guard proofs: the break, the red test line, the restore and the green rerun |
+| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | 501 guard proofs: the break, the red test line, the restore and the green rerun |
 | [docs/RATE-BUDGET.md](RATE-BUDGET.md) | Normative | Shared rate budget for every host and API: one host table, mathematics, planned schedule, fallbacks, live record and red/green tests |
 | [docs/VENUE-MATRIX.md](VENUE-MATRIX.md) | Normative | Same-asset venue matrix across Ethereum, Base and Arbitrum: read-only venue prices at $100/$1,000/$10,000, executed buy and sell quotas, fees, impact, gas, bridge, slippage, net, top 20 per size and the data file under `data/` |
 | [docs/OPS-SELF-MAINTAIN.md](OPS-SELF-MAINTAIN.md) | Normative | Self-maintaining operations: job homes, heartbeats, fault ladder, known fixes, maintenance, daily report, incident log, status page and install lines |

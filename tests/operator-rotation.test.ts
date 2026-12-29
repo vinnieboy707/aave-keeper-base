@@ -170,21 +170,25 @@ async function runSetOperator(args: readonly string[], mock: SetOperatorMock = {
   const port = (server.address() as AddressInfo).port;
   const root = mkdtempSync(join(tmpdir(), 'set-operator-'));
   try {
+    const childEnv: NodeJS.ProcessEnv = {
+      ...process.env,
+      CHAIN_ID: '1',
+      RPC_URL: `http://127.0.0.1:${port}`,
+      OWNER_KEY,
+      OWNER_ADDRESS: OWNER,
+      DRY_RUN: 'false',
+      AUDIT_LOG: join(root, 'audit.jsonl'),
+      OWNER_GAS_CEILING_USD: '1000',
+      HOME: root,
+      XDG_CONFIG_HOME: root,
+      ...mock.env,
+    };
+    delete childEnv.PRIVATE_KEY;
+    delete childEnv.OPERATER_OF_KEEPER_PRIVATE_KEY;
+    delete childEnv.KEYSTORE_FILE;
     const child = spawn(process.execPath, ['--import', 'tsx', resolve('scripts/set-operator.ts'), ...args], {
       cwd: process.cwd(),
-      env: {
-        ...process.env,
-        CHAIN_ID: '1',
-        RPC_URL: `http://127.0.0.1:${port}`,
-        OWNER_KEY,
-        OWNER_ADDRESS: OWNER,
-        DRY_RUN: 'false',
-        AUDIT_LOG: join(root, 'audit.jsonl'),
-        OWNER_GAS_CEILING_USD: '1000',
-        HOME: root,
-        XDG_CONFIG_HOME: root,
-        ...mock.env,
-      },
+      env: childEnv,
     });
     let stdout = '';
     let stderr = '';

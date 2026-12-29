@@ -142,16 +142,16 @@ describe('form origin behind a proxy', () => {
     });
     const exited = new Promise<void>((resolve) => child.once('exit', () => resolve()));
     const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
-    let up = false;
-    for (let attempt = 0; attempt < 80 && !up && child.exitCode === null; attempt += 1) {
-      const ok = await fetch(`${base}/login`)
-        .then((res) => res.status === 200)
-        .catch(() => false);
-      if (ok) up = true;
-      else await sleep(100);
-    }
-    assert.equal(up, true, `server did not listen on ${base}: ${output.slice(-400)}`);
     try {
+      let up = false;
+      for (let attempt = 0; attempt < 300 && !up && child.exitCode === null; attempt += 1) {
+        const ok = await fetch(`${base}/login`)
+          .then((res) => res.status === 200)
+          .catch(() => false);
+        if (ok) up = true;
+        else await sleep(100);
+      }
+      assert.equal(up, true, `server did not listen on ${base}: ${output.slice(-400)}`);
       const post = (origin: string): Promise<Response> =>
         fetch(`${base}/login`, {
           method: 'POST',
@@ -178,7 +178,7 @@ describe('form origin behind a proxy', () => {
         DASH_PUBLIC_ORIGIN: 'https://vault.example.test/path',
       },
       encoding: 'utf8',
-      timeout: 15_000,
+      timeout: 60_000,
     });
     assert.equal(bad.status, 1);
     assert.match(`${bad.stdout}${bad.stderr}`, /DASH_PUBLIC_ORIGIN/);

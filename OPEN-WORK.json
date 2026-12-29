@@ -5919,6 +5919,27 @@
         "at": "2026-12-29T02:41:29Z",
         "expires": "2026-12-29T06:41:29Z"
       }
+    },
+    {
+      "id": "n12-merged-main-tests-fix-all-failing-tests-on-m",
+      "title": "n12-merged-main-tests: fix all failing tests on main",
+      "state": "done",
+      "opened": "2026-12-29T00:55:46Z",
+      "next": "none",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-29T00:55:50Z",
+          "note": "freebuff: Claimed n12-merged-main-tests after recording 27/3255 baseline unit failures across clean main 8aa5f1f4"
+        },
+        {
+          "at": "2026-12-29T02:07:52Z",
+          "note": "freebuff: Fixed all 27 baseline unit test failures on main (3255 -> 3256 pass, 0 fail): owner scripts requireOperatorKey:false, host secrets.env isolation, serve.ts try/finally cleanup, vocabulary-canon linear scan, loaded-host timeouts"
+        }
+      ],
+      "closed": "2026-12-29T02:07:52Z",
+      "proof": "3256/3256 unit tests pass (0 fail, 0 cancelled, 0 skipped) down from 27/3255 failing on baseline 8aa5f1f4; all 66 npm run verify checks exit 0; red/green proof KE-494 recorded"
     }
   ]
 }

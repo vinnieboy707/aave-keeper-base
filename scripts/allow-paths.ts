@@ -73,7 +73,7 @@ const ALLOWLIST_ABI = parseAbi([
 const CHECK_ONLY = process.argv.includes('--check');
 
 async function main(): Promise<void> {
-  const cfg = loadConfig();
+  const cfg = loadConfig({ requireOperatorKey: false });
   const DRY_RUN = ownerCallDryRun({ argv: process.argv, env: process.env });
   if (cfg.flashLiquidator === undefined) {
     throw new Error(

@@ -12616,8 +12616,8 @@
     },
     {
       "path": "src/config.ts",
-      "sha256": "cd2fd781bbdc5ac374a4b77c1d08d09471974bdf6eaaf08ad41af6c0aa64d92c",
-      "lines": 896,
+      "sha256": "c7ddef030752774597099e50241c24863ce8de70e35d866e71662a9e77732343",
+      "lines": 899,
       "imports": [
         {
           "local": "existsSync",
@@ -13203,7 +13203,14 @@
           "module": "src/config.ts",
           "name": "loadConfig",
           "line": 702,
-          "params": [],
+          "params": [
+            {
+              "name": "options",
+              "type": "{ requireOperatorKey?: boolean }",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
           "returns": "Config",
           "returnKeys": [],
           "complete": false,
@@ -52188,8 +52195,8 @@
     },
     {
       "path": "src/vocabulary-canon.ts",
-      "sha256": "84fb02b05708b7cca75f25b10a9782086bc0e0b1cf1e6305f3f6f24002ce9e97",
-      "lines": 819,
+      "sha256": "2a4e7df77b8629c1c234c28b66f7c2631704510faa6f805bdb553dd4c7909d07",
+      "lines": 825,
       "imports": [
         {
           "local": "execFileSync",
@@ -52465,7 +52472,7 @@
         {
           "module": "src/vocabulary-canon.ts",
           "name": "renderVocabularyCanon",
-          "line": 554,
+          "line": 558,
           "params": [
             {
               "name": "terms",
@@ -52503,7 +52510,7 @@
         {
           "module": "src/vocabulary-canon.ts",
           "name": "checkCoreVocabularyDefinitions",
-          "line": 615,
+          "line": 619,
           "params": [
             {
               "name": "root",
@@ -52541,7 +52548,7 @@
         {
           "module": "src/vocabulary-canon.ts",
           "name": "checkVocabularyCanon",
-          "line": 661,
+          "line": 665,
           "params": [
             {
               "name": "root",
@@ -52602,7 +52609,7 @@
         {
           "module": "src/vocabulary-canon.ts",
           "name": "regenerateVocabularyCanon",
-          "line": 795,
+          "line": 801,
           "params": [
             {
               "name": "root",
@@ -54463,7 +54470,7 @@
     },
     {
       "path": "scripts/allow-paths.ts",
-      "sha256": "8db19f42239d36fadadf23f02d20e79ec401054b28d4a5e71a962cf1370585d8",
+      "sha256": "4925cb3391105bc679c2b7bdd3e421c751e34fa68102d1154a6ca09b01d05542",
       "lines": 304,
       "imports": [
         {
@@ -64153,7 +64160,7 @@
     },
     {
       "path": "scripts/rescue-tokens.ts",
-      "sha256": "d415c89ef44ee2907fa50b686f793b7473d444c794683ef0bd83cec9a7d6277f",
+      "sha256": "244704ae3ac3321129d667ba491c12911611ffca8627b7bfa5d698509a5852a1",
       "lines": 249,
       "imports": [
         {
@@ -64914,7 +64921,7 @@
     },
     {
       "path": "scripts/set-min-profit-bps.ts",
-      "sha256": "208c8ae4c8a3caa29413c2cdd647da879eacec31c2df404095f266f7f9dec1d8",
+      "sha256": "cccb13d0a1061141a12fcf2f82bd1d8e8863060036c4fa515e37523e24db3d31",
       "lines": 229,
       "imports": [
         {
@@ -65087,7 +65094,7 @@
     },
     {
       "path": "scripts/set-operator.ts",
-      "sha256": "5ae6c00fdbab08a7d1d2533d185a6cac6efb7928ba4c8c5b51bffe9cf5944047",
+      "sha256": "7d58f6a73d72dc89a635720b4888d8988f8ddd08676ef8ed14aa7405a31c4c72",
       "lines": 211,
       "imports": [
         {

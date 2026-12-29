@@ -541,9 +541,13 @@ export function extractUsedVocabulary(root: string, files: readonly { path: stri
   }
 
   for (const file of files) {
-    for (const match of file.text.matchAll(/\b(?:PST|PDT|PT|UTC)\b/g)) {
-      const term = match[0];
-      terms.push({ term, category: 'pt-time', where: `${file.path}:${lineOfIndex(file.text, match.index ?? 0)}` });
+    const lines = file.text.split('\n');
+    for (let index = 0; index < lines.length; index += 1) {
+      const line = lines[index] ?? '';
+      for (const match of line.matchAll(/\b(?:PST|PDT|PT|UTC)\b/g)) {
+        const term = match[0];
+        terms.push({ term, category: 'pt-time', where: `${file.path}:${index + 1}` });
+      }
     }
   }
 
@@ -701,8 +705,10 @@ export function checkVocabularyCanon(root: string, options?: { skipUsedTerms?: b
       recorded.length === actual.length && recorded.every((place, index) => place === actual[index]);
     if (!same) {
       staleTerms.push(term.term);
-      const missing = actual.filter((place) => !recorded.includes(place));
-      const extra = recorded.filter((place) => !actual.includes(place));
+      const recordedSet = new Set(recorded);
+      const actualSet = new Set(actual);
+      const missing = actual.filter((place) => !recordedSet.has(place));
+      const extra = recorded.filter((place) => !actualSet.has(place));
       const sampleMissing = missing.slice(0, 3).join(', ');
       const sampleExtra = extra.slice(0, 3).join(', ');
       problems.push(

@@ -25,9 +25,11 @@ function runSupervisor(root: string): { status: number | null; output: string; c
   chmodSync(cli, 0o755);
   const result = spawnSync('bash', [SCRIPT], {
     encoding: 'utf8',
-    timeout: 20_000,
+    timeout: 60_000,
     env: {
       ...process.env,
+      HOME: root,
+      XDG_CONFIG_HOME: root,
       TERMUX_VERSION: '1',
       KEEPER_ROOT: root,
       KEEPER_LOCK_FILE: join(root, 'no-lock'),

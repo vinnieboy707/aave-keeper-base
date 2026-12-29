@@ -51,7 +51,7 @@ import { gasCostAtMaxFee, pinnedSendFields, readBalanceLoudly, readPinnedFees } 
 import { resolveOwnerSigner } from '../src/signer.js';
 
 async function main(): Promise<void> {
-  const cfg = loadConfig();
+  const cfg = loadConfig({ requireOperatorKey: false });
   if (cfg.chainId !== MIN_PROFIT_BPS_CHAIN_ID) {
     throw new Error(
       `refusing to sign: set:min-profit-bps requires CHAIN_ID=${MIN_PROFIT_BPS_CHAIN_ID}; got ${cfg.chainId}. Nothing was signed.`,

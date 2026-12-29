@@ -248,6 +248,8 @@ async function createGateHarness(options: GateHarnessOptions = {}) {
     const env: NodeJS.ProcessEnv = {
       ...process.env,
       PATH: `${dir}${delimiter}${process.env.PATH ?? ''}`,
+      HOME: dir,
+      XDG_CONFIG_HOME: dir,
       CHAIN_ID: '1',
       RPC_URL: `http://127.0.0.1:${String(port)}`,
       SUPABASE_URL: `http://127.0.0.1:${String(port)}`,
