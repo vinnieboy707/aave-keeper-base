@@ -364,9 +364,9 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `classifyBacklogTrade` | 280 | `trade: ObservedTrade` | BacklogGapFlag[] (partial) | none | `includes`, `push`, `some`, `startsWith` | yes |
-| `scannerCanSeeTrade` | 295 | `trade: ObservedTrade` | boolean (partial) | none | `classifyBacklogTrade` | yes |
-| `validateBacklogGaps` | 300 | none | string[] (partial) | none | `classifyBacklogTrade`, `includes`, `push`, `scannerCanSeeTrade`, `some`, `test` | yes |
+| `classifyBacklogTrade` | 283 | `trade: ObservedTrade` | BacklogGapFlag[] (partial) | none | `includes`, `push`, `some`, `startsWith` | yes |
+| `scannerCanSeeTrade` | 298 | `trade: ObservedTrade` | boolean (partial) | none | `classifyBacklogTrade` | yes |
+| `validateBacklogGaps` | 303 | none | string[] (partial) | none | `classifyBacklogTrade`, `includes`, `push`, `scannerCanSeeTrade`, `some`, `test` | yes |
 
 ## `src/arb-heartbeat.ts`
 

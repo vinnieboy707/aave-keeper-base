@@ -6384,14 +6384,14 @@
     },
     {
       "path": "src/arb-backlog-gaps.ts",
-      "sha256": "d04774b6fc8c611961af61083abed1136c2eee550659f2dd4d1f4df9772c1fd1",
-      "lines": 333,
+      "sha256": "5c6fedcfd41180ada119592813ad56741744bd670b281368e8d49e9f6262eea6",
+      "lines": 336,
       "imports": [],
       "functions": [
         {
           "module": "src/arb-backlog-gaps.ts",
           "name": "classifyBacklogTrade",
-          "line": 280,
+          "line": 283,
           "params": [
             {
               "name": "trade",
@@ -6419,7 +6419,7 @@
         {
           "module": "src/arb-backlog-gaps.ts",
           "name": "scannerCanSeeTrade",
-          "line": 295,
+          "line": 298,
           "params": [
             {
               "name": "trade",
@@ -6444,7 +6444,7 @@
         {
           "module": "src/arb-backlog-gaps.ts",
           "name": "validateBacklogGaps",
-          "line": 300,
+          "line": 303,
           "params": [],
           "returns": "string[]",
           "returnKeys": [],

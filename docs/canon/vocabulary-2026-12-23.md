@@ -5,9 +5,9 @@ m340 vocabulary canon. One list of every vocabulary term this repository uses: i
 ## Summary
 
 - Terms: 516
-- Files scanned: 1994
+- Files scanned: 1995
 - Files skipped: 3
-- Occurrence lines: 599131
+- Occurrence lines: 599135
 
 ## Terms
 
@@ -223732,6 +223732,7 @@ handoff/log/20261229T074223627Z-freebuff-freebuff-cloud-f46609.md:1
 handoff/log/20261229T075139544Z-freebuff-freebuff-cloud-731170.md:1
 handoff/log/20261229T091640630Z-freebuff-freebuff-cloud-6928e5.md:1
 handoff/log/20261229T092704022Z-freebuff-freebuff-cloud-2f7dfb.md:1
+handoff/log/20261229T093350907Z-freebuff-freebuff-cloud-6912b0.md:1
 package.json:196
 package.json:196
 scripts/AGENTS.md:18
@@ -348882,6 +348883,7 @@ handoff/log/20261227T141147883Z-freebuff-freebuff-cloud-d70b67.md:7
 handoff/log/20261229T021930149Z-freebuff-freebuff-cloud-b786be.md:6
 handoff/log/20261229T061019177Z-freebuff-freebuff-cloud-7af28c.md:3
 handoff/log/20261229T092704022Z-freebuff-freebuff-cloud-2f7dfb.md:4
+handoff/log/20261229T093350907Z-freebuff-freebuff-cloud-6912b0.md:4
 jobs/rate-budget/last.json:1163
 jobs/rate-budget/last.json:1821
 package.json:29
@@ -410649,6 +410651,7 @@ handoff/log/20261228T212457734Z-freebuff-freebuff-cloud-1716e7.md:4
 handoff/log/20261229T014810042Z-freebuff-freebuff-cloud-ed09b1.md:6
 handoff/log/20261229T021930149Z-freebuff-freebuff-cloud-b786be.md:6
 handoff/log/20261229T092704022Z-freebuff-freebuff-cloud-2f7dfb.md:4
+handoff/log/20261229T093350907Z-freebuff-freebuff-cloud-6912b0.md:4
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:113
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:585
 jobs/queue-progress.json:12
@@ -598886,6 +598889,7 @@ handoff/log/20261228T204630872Z-freebuff-freebuff-cloud-4ca6eb.md:3
 handoff/log/20261229T012827117Z-freebuff-freebuff-cloud-577bd6.md:4
 handoff/log/20261229T091640630Z-freebuff-freebuff-cloud-6928e5.md:4
 handoff/log/20261229T092704022Z-freebuff-freebuff-cloud-2f7dfb.md:3
+handoff/log/20261229T093350907Z-freebuff-freebuff-cloud-6912b0.md:3
 jobs/gap-watch/samples.jsonl:9
 jobs/gap-watch/samples.jsonl:10
 jobs/gap-watch/samples.jsonl:11
