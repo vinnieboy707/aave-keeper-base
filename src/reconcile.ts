@@ -45,6 +45,29 @@ export function custodyAddresses(input: { owner?: Address; signer?: Address }): 
   return { profitAt, gasAt: signer, same: profitAt.toLowerCase() === signer.toLowerCase() };
 }
 
+/**
+ * Turns an RPC setting into a URL an HTTP JSON-RPC client can read.
+ *
+ * `ws://` and `wss://` become `https://` with the same host, path and query;
+ * `http://` and `https://` are returned as given. A missing or unsupported
+ * value throws an error that names the setting and never prints the value,
+ * because a keyed endpoint URL can carry a secret in its path or query.
+ */
+export function httpRpcUrl(raw: string | undefined, name = 'BASE_RPC_URL'): string {
+  const value = raw?.trim() ?? '';
+  if (value === '') throw new Error(`${name} is not set: reconcile needs an HTTP or WebSocket RPC URL`);
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    throw new Error(`${name} is not a valid URL (value not printed)`);
+  }
+  const scheme = parsed.protocol.toLowerCase();
+  if (scheme === 'ws:' || scheme === 'wss:') return `https://${value.slice(value.indexOf('//') + 2)}`;
+  if (scheme === 'http:' || scheme === 'https:') return value;
+  throw new Error(`${name} must be an HTTP or WebSocket URL; got scheme ${scheme} (value not printed)`);
+}
+
 export interface BalanceLine {
   currency: string;
   /** Base units of the currency (wei, 6-decimal units, …). */

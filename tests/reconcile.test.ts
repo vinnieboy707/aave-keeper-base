@@ -6,6 +6,7 @@ import {
   compareBooks,
   custodyAddresses,
   DEFAULT_TOLERANCE,
+  httpRpcUrl,
   type BalanceLine,
 } from '../src/reconcile.js';
 
@@ -92,4 +93,14 @@ test('no signer means there is nothing to reconcile, not a guess', () => {
 test('the same address in different casing is still the same wallet', () => {
   const addresses = custodyAddresses({ owner: OWNER, signer: OWNER.toUpperCase().replace('0X', '0x') as Address });
   assert.equal(addresses?.same, true);
+});
+
+test('reconcile turns a ws or wss RPC URL into an https read URL, keeps http(s) as is, and refuses a missing one by name', () => {
+  assert.equal(httpRpcUrl('wss://example.invalid/base?key=abc', 'BASE_RPC_URL'), 'https://example.invalid/base?key=abc');
+  assert.equal(httpRpcUrl('ws://example.invalid/rpc', 'BASE_RPC_URL'), 'https://example.invalid/rpc');
+  assert.equal(httpRpcUrl('https://example.invalid/rpc', 'BASE_RPC_URL'), 'https://example.invalid/rpc');
+  assert.equal(httpRpcUrl('http://127.0.0.1:8545', 'BASE_RPC_URL'), 'http://127.0.0.1:8545');
+  assert.throws(() => httpRpcUrl('', 'BASE_RPC_URL'), /BASE_RPC_URL is not set/);
+  assert.throws(() => httpRpcUrl(undefined, 'ETHEREUM_RPC_URL'), /ETHEREUM_RPC_URL is not set/);
+  assert.throws(() => httpRpcUrl('ftp://example.invalid/rpc', 'BASE_RPC_URL'), /BASE_RPC_URL must be an HTTP or WebSocket URL/);
 });

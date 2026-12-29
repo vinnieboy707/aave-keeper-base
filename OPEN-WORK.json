@@ -4573,6 +4573,23 @@
       "proof": "reports/reconcile-2026-12-29.md has exit code 1 for npm run reconcile, every balance twice from two hosts with block and PST time, 9 missing-from-books gaps named with amount, wallet, chain, expected, actual, source and PST time; Supabase public.fee_ledger 0 rows confirmed twice; audit chain 102 lines all refusal; no money moved, no secrets touched"
     },
     {
+      "id": "fix-reconcile-ws-rpc-url",
+      "title": "fix-reconcile-ws-rpc-url",
+      "state": "done",
+      "opened": "2026-12-29T14:31:54Z",
+      "next": "Chenzo supplies a valid Base HTTP RPC key or endpoint for BASE_RPC_URL; then npm run reconcile can read the chain, and opening state/ledger.jsonl closes the missing-from-books gaps",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-29T14:55:01Z",
+          "note": "freebuff: Made scripts/reconcile.ts convert ws/wss RPC URLs to https before the HTTP JSON-RPC call via httpRpcUrl in src/reconcile.ts, keep http(s) URLs as given, and refuse a missing URL by name without printing the value; added 1 test with red exit 1 then green exit 0, updated stats, criticality, names, integrity map, red-proof and known-errors rows, changelog and money-handling doc; reran npm run reconcile (exit 1: converted endpoint returned HTTP 401 Invalid JWT token, FAILED read) and ran full npm run verify (exit 0)"
+        }
+      ],
+      "closed": "2026-12-29T14:55:01Z",
+      "proof": "httpRpcUrl converts ws:// and wss:// to https:// and keeps http(s):// as is; test feeds wss and https and checks missing value throws a named error; red exit 1 proven before code, green exit 0 after; full npm run verify exit 0; no money moved, no key read or changed"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

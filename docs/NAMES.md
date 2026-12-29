@@ -164,7 +164,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `cfg.profitFloorBps` | config field | number | `src/config.ts` | src/keeper.ts, scripts/preflight.ts |
 | `cfg.profitFloorFromEnv` | config field | boolean | `src/config.ts` | src/keeper.ts, scripts/preflight.ts |
 | `cfg.refreshMs` | config field | number | `src/config.ts` | src/keeper.ts |
-| `cfg.rpcSource` | config field | string | `src/config.ts` | config only |
+| `cfg.rpcSource` | config field | string | `src/config.ts` | scripts/reconcile.ts |
 | `cfg.rpcUrls` | config field | string[] | `src/config.ts` | src/borrowers.ts, src/chain.ts, scripts/allow-paths.ts, scripts/balance.ts, scripts/deploy.ts, scripts/headstart.ts, scripts/keys-check.ts, scripts/ledger-open.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/reconcile.ts, scripts/records-export.ts, scripts/replay.ts, scripts/report.ts, scripts/rescue-tokens.ts, scripts/set-min-profit-bps.ts, scripts/set-operator.ts, scripts/sweep.ts, scripts/time-chain-paths.ts, scripts/verify-contract.ts |
 | `cfg.sanctionsFile` | config field | string | `src/config.ts` | src/keeper.ts, scripts/preflight.ts, scripts/sanctions-refresh.ts |
 | `cfg.scanBlocks` | config field | bigint | `src/config.ts` | src/keeper.ts, scripts/headstart.ts |

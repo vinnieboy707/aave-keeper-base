@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 315 |
-| Exported functions | 1219 |
-| Calls mapped | 6046 |
-| Tested by a call | 1219 |
+| Exported functions | 1220 |
+| Calls mapped | 6050 |
+| Tested by a call | 1220 |
 | Untested | 0 |
 
 ## What the map records
@@ -2221,8 +2221,9 @@
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | `custodyAddresses` | 41 | `input: { owner?: Address; signer?: Address }` | CustodyAddresses \| undefined (partial) · keys: `gasAt`, `profitAt`, `same` | none | `toLowerCase` | yes |
-| `allowanceFor` | 87 | `chainAmount: bigint`, `decimals: number`, `tolerance: Tolerance` | bigint (partial) | none | `BigInt`, `abs`, `max` | yes |
-| `compareBooks` | 111 | `books: readonly BalanceLine[]`, `chain: readonly BalanceLine[]`, `tolerance: Tolerance` (optional) | ReconcileResult · keys: `checked`, `discrepancies`, `ok` | none | `String`, `abs`, `allowanceFor`, `get`, `index`, `isInteger`, `keys`, `push`, `sort`, `toString` | yes |
+| `httpRpcUrl` | 56 | `raw: string | undefined`, `name: inferred` (optional) | string (partial) | none | `indexOf`, `slice`, `toLowerCase`, `trim` | yes |
+| `allowanceFor` | 110 | `chainAmount: bigint`, `decimals: number`, `tolerance: Tolerance` | bigint (partial) | none | `BigInt`, `abs`, `max` | yes |
+| `compareBooks` | 134 | `books: readonly BalanceLine[]`, `chain: readonly BalanceLine[]`, `tolerance: Tolerance` (optional) | ReconcileResult · keys: `checked`, `discrepancies`, `ok` | none | `String`, `abs`, `allowanceFor`, `get`, `index`, `isInteger`, `keys`, `push`, `sort`, `toString` | yes |
 
 ## `src/records.ts`
 

@@ -187,7 +187,7 @@ missing movement.
 
 | Enforced in code | Tested | Manual |
 | --- | --- | --- |
-| `src/reconcile.ts` — `compareBooks`, `allowanceFor`, `custodyAddresses`; `scripts/reconcile.ts` | `tests/reconcile.test.ts` (tolerance, dust floor, each discrepancy kind, the payee/gas split) | **Manual:** running it. It is not on a timer, and the daily cadence CASS 7.15.15R describes is an operator obligation here, not a cron job in this tree. |
+| `src/reconcile.ts` — `compareBooks`, `allowanceFor`, `custodyAddresses`, `httpRpcUrl`; `scripts/reconcile.ts` | `tests/reconcile.test.ts` (tolerance, dust floor, each discrepancy kind, the payee/gas split, ws/wss to https RPC URL and missing URL refusal) | **Manual:** running it. It is not on a timer, and the daily cadence CASS 7.15.15R describes is an operator obligation here, not a cron job in this tree. |
 
 ## Requirement 4 — Retention and immutability
 

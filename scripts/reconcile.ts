@@ -28,7 +28,7 @@ import { flashLiquidatorAbi } from '../src/abi.js';
 import { loadConfig } from '../src/config.js';
 import { readReserveHoldings } from '../src/holdings.js';
 import { CUSTODY_ACCOUNT, LEDGER_PATH, ledgerBalances } from '../src/ledger.js';
-import { compareBooks, custodyAddresses, DEFAULT_TOLERANCE, type BalanceLine } from '../src/reconcile.js';
+import { compareBooks, custodyAddresses, DEFAULT_TOLERANCE, httpRpcUrl, type BalanceLine } from '../src/reconcile.js';
 import { attachKeeperSigner } from '../src/signer.js';
 
 async function main(): Promise<void> {
@@ -39,7 +39,9 @@ async function main(): Promise<void> {
   }
   const signer = privateKeyToAccount(cfg.privateKey).address;
 
-  const client = createPublicClient({ chain: base, transport: http(cfg.rpcUrls[0], { retryCount: 2, timeout: 30_000 }) });
+  const rpcName = cfg.rpcSource === undefined || cfg.rpcSource === 'default' ? 'BASE_RPC_URL' : cfg.rpcSource;
+  const rpcUrl = httpRpcUrl(cfg.rpcUrls[0], rpcName);
+  const client = createPublicClient({ chain: base, transport: http(rpcUrl, { retryCount: 2, timeout: 30_000 }) });
   const chainId = await client.getChainId();
   if (chainId !== 8453) throw new Error(`refusing to read: RPC is chain ${chainId}, expected 8453`);
 

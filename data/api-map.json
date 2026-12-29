@@ -40270,8 +40270,8 @@
     },
     {
       "path": "src/reconcile.ts",
-      "sha256": "39ebba5914fbbcd3af4a0d54d6da7abd6bf11c0524f949bb0b55212d5800044e",
-      "lines": 163,
+      "sha256": "0f6b8fa463fe550cfbca4e2698ab1ba0086ad3a0ce155416662c676eba4e3167",
+      "lines": 186,
       "imports": [
         {
           "local": "Address",
@@ -40315,8 +40315,48 @@
         },
         {
           "module": "src/reconcile.ts",
+          "name": "httpRpcUrl",
+          "line": 56,
+          "params": [
+            {
+              "name": "raw",
+              "type": "string | undefined",
+              "optional": false
+            },
+            {
+              "name": "name",
+              "type": "inferred",
+              "optional": true,
+              "default": "'BASE_RPC_URL'"
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "indexOf",
+            "slice",
+            "toLowerCase",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "${name} is not a valid URL (value not printed)",
+            "${name} is not set: reconcile needs an HTTP or WebSocket RPC URL",
+            "${name} must be an HTTP or WebSocket URL; got scheme ${scheme} (value not printed)"
+          ],
+          "callers": [
+            "scripts/reconcile.ts"
+          ]
+        },
+        {
+          "module": "src/reconcile.ts",
           "name": "allowanceFor",
-          "line": 87,
+          "line": 110,
           "params": [
             {
               "name": "chainAmount",
@@ -40353,7 +40393,7 @@
         {
           "module": "src/reconcile.ts",
           "name": "compareBooks",
-          "line": 111,
+          "line": 134,
           "params": [
             {
               "name": "books",
@@ -62119,8 +62159,8 @@
     },
     {
       "path": "scripts/reconcile.ts",
-      "sha256": "f19de5d1bf00421140a4cfda1a1f452d47cd7a7eb528ccdc0a00ae495fa3386f",
-      "lines": 131,
+      "sha256": "eac8f970865545b8bc7dcb4ec252af2092f1274ac25c20f9219e8b16f314f7c0",
+      "lines": 133,
       "imports": [
         {
           "local": "createPublicClient",
@@ -62200,6 +62240,11 @@
         {
           "local": "DEFAULT_TOLERANCE",
           "imported": "DEFAULT_TOLERANCE",
+          "from": "../src/reconcile.js"
+        },
+        {
+          "local": "httpRpcUrl",
+          "imported": "httpRpcUrl",
           "from": "../src/reconcile.js"
         },
         {
