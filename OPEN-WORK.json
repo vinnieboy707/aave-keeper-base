@@ -4556,6 +4556,23 @@
       "proof": "reports/profit-scan-2026-12-29.md written with every number, source and PST read time; Supabase reads succeeded and confirmed twice; balances confirmed by two RPC roads each; vocabulary canon resynced after the final handoff entry; no money moved"
     },
     {
+      "id": "daily-reconcile-2026-12-29-pacific",
+      "title": "daily-reconcile-2026-12-29-pacific",
+      "state": "done",
+      "opened": "2026-12-29T14:05:45Z",
+      "next": "Chenzo decides whether to open state/ledger.jsonl with opening custody balances to close the 9 gaps; no code change needed",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-29T14:07:05Z",
+          "note": "freebuff: Ran the 2026-12-29 PT daily reconciliation: npm run reconcile exited 1 (WebSocket BASE_RPC_URL through HTTP transport); daily:reconcile exited 1 with ETH missing-from-books on Ethereum and Base; read every keeper wallet on mainnet, Base and Arbitrum for ETH, USDC and WETH twice on two hosts; checked absent ledger, 102-line audit chain and Supabase fee_ledger (0 rows twice); wrote reports/reconcile-2026-12-29.md with 9 missing-from-books gaps"
+        }
+      ],
+      "closed": "2026-12-29T14:07:05Z",
+      "proof": "reports/reconcile-2026-12-29.md has exit code 1 for npm run reconcile, every balance twice from two hosts with block and PST time, 9 missing-from-books gaps named with amount, wallet, chain, expected, actual, source and PST time; Supabase public.fee_ledger 0 rows confirmed twice; audit chain 102 lines all refusal; no money moved, no secrets touched"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
