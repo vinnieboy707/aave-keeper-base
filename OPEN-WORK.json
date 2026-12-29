@@ -5861,7 +5861,7 @@
       "title": "complete the keeper contract: gap scan, gates, deploy, proof",
       "state": "open",
       "opened": "2026-12-28T13:15:20Z",
-      "next": "Wait for Chenzo's go for the held deploy after a fresh deploy gate and cost read; winner public docs and top unverified sources remain FAILED",
+      "next": "Wait for Chenzo's go for the held deploy after a fresh deploy gate and cost read",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -5912,14 +5912,18 @@
         {
           "at": "2026-12-29T09:17:29Z",
           "note": "freebuff: Read measured winners and verified source on mainnet, Base and Arbitrum, wrote docs/research/winner-fine-print-2026-12-29.md, copied zero-first approval and post-bribe floor rules into FlashLiquidator with red-then-green guards; no deploy, key, sign or send"
+        },
+        {
+          "at": "2026-12-29T09:29:49Z",
+          "note": "freebuff: Resync vocabulary canon now that the new research, test and prior uncommitted files are tracked by the commit"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-29T09:17:29Z",
-        "expires": "2026-12-29T13:17:29Z"
+        "at": "2026-12-29T09:29:49Z",
+        "expires": "2026-12-29T13:29:49Z"
       }
     }
   ]
