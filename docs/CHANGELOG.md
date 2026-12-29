@@ -8,6 +8,18 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-29 - Arbitrage scout radar, inbound price webhook and System 1 submission wiring (spec version 41)
+
+spec-version: 41
+spec-sha256: 351a5c981a061bfb01e1ecd32707ee16f9f3cc7c89dd1054f6b68f62bd246eef
+
+- **Scout radar registry and plan.** Added `src/scout-radar.ts` with the four scanner chains (Ethereum, Base, Arbitrum, Solana), every venue with its own official docs URL and PST read time (Uniswap V4, Curve, Balancer V2, 1inch, Aerodrome V2, Base SushiSwap, Camelot V2, Optimism Velodrome and the Solana venues), all 18 flash lender ids with fee, max-loan rule, chains and the kept gaps for 13/17/18, the recorded no-Uniswap-V4-flash-id gap, Etherscan V2 with the single `ETHERSCAN_API_KEY` and the other APIs, a hard validator, and the all-combination pair x venue x lender x both-directions plan with named blockers including `no_solana_flash_lender`.
+- **Docs and runner.** Added `docs/research/arbitrage-scout-docs-2026-12-29.md`, linked in `docs/INDEX.md`; added the read-only live script `scripts/scout-radar.ts` (`npm run scout:radar`), the `scout-radar` rate-budget job, RUNBOOK entry and script-failure gate skip reason.
+- **Inbound price webhook.** Added report-only `deploy/relay/price-webhook.js` at POST `/price` with bearer `RELAY_KEEPER_TOKEN`, refusing action fields, zero prices, malformed source/chain/block/time/prices and returning the accepted event; wired into `relayStatus` routes and `relayFetch`; added `deploy/relay/price-webhook.test.mjs` and updated `test:relay`; the System 1 price feed table now reports the webhook CONFIGURED.
+- **System 1 submission wiring.** Added `systemOneSendGate` (stays SHADOW, closed by default, opens only with `allowOpen:true`, `DRY_RUN=false`, `--confirm-send` and a keeper key env name; never prints a key) and `createSystemOneSender` (gate check first, `buildArbExecuteRoute` + `encodeArbExecuteRoute` calldata, injected send and receipt proof). `scripts/system-one.ts` passes the sender into `runSystemOnePass` with the gate closed and reports `sends:false`, `submitConfigured:true`.
+- **Proofs.** Added 13 tests in `tests/scout-radar.test.ts` (6) and `tests/system-one-wiring.test.ts` (7). Red then green exit codes: unknown lender fee set to zero exit 1 then 0; send gate default open exit 1 then 0; price webhook action refusal removed exit 1 then 0. Recorded red proof rows 494-496 with KE-494 to KE-496. Stats baseline is 3,268 unit tests in 293 files and 23 relay tests in 2 files.
+- **Limits.** Read-only for money: no key read, no signature, no send, no contract change, no deploy. Remaining items need Chenzo or an outside live fact: send gate open with a key, alert channel, `SOL_RPC`, price keys, Supabase credentials, live pool keys/routes, a Solana flash lender decision and a live positive route.
+
 ## 2026-12-28 - System 1 price feeds, all-combination scout, lender gate, replay and alerts (spec version 41)
 
 spec-version: 41

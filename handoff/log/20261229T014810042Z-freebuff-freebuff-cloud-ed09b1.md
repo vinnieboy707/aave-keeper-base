@@ -1,0 +1,7 @@
+## 2026-12-29T01:48:09Z · agent: freebuff · device: freebuff-cloud · item: complete-arbitrage-scout-radar-across-venues-len · branch: freebuff/29209f5aad7a95c4f6245b81
+
+- did: Added scout radar registry and validator (4 chains, venues incl. all matrix notRead venues with official docs+PST read times, 18 flash lenders with gaps 13/17/18 and no V4 flash id, Etherscan V2 single key, all-combination both-direction plan with Solana no-flash-lender blocker), docs/research/arbitrage-scout-docs-2026-12-29.md, scripts/scout-radar.ts + scout:radar script + rate-budget job, report-only /price relay webhook and tests, and System 1 send gate (SHADOW closed default, sends:false) + createSystemOneSender wiring with tests and red proofs 494-496.
+- next: Run verify and wrapup; report remaining items that need Chenzo key/money/signature/decision or live facts.
+- docs: docs/research/arbitrage-scout-docs-2026-12-29.md docs/CHANGELOG.md docs/RUNBOOK.md docs/INDEX.md docs/TEST-RED-PROOFS.md docs/KNOWN-ERRORS.md
+- verify: tests/scout-radar.test.ts 6 pass; tests/system-one-wiring.test.ts 7 pass; tests/system-one.test.ts 13 pass; test:relay 23 pass; tsc main 0 and scripts 0; check:stats 0; check:strict 0; check:criticality 0; check:rate-budget 0; check:docs 0; check:index 0; check:known-errors 0; red proofs exit 1 then 0 for unknown fee zero, gate default open and webhook action refusal.
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none

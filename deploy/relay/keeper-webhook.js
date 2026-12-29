@@ -18,6 +18,7 @@
  */
 
 import { ERRORS_PATH, errorsRoute } from "./errors-route.js";
+import { PRICE_PATH, priceWebhook } from "./price-webhook.js";
 
 /** The route this handler answers. */
 export const KEEPER_PATH = "/keeper";
@@ -260,7 +261,7 @@ export const STATUS_PATH = "/status";
 
 export function relayStatus(req) {
   if (req.method !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
-  return json({ ok: true, service: "keeper-relay", route: STATUS_PATH, readOnly: true, routes: [KEEPER_PATH, STATUS_PATH, ERRORS_PATH] });
+  return json({ ok: true, service: "keeper-relay", route: STATUS_PATH, readOnly: true, routes: [KEEPER_PATH, STATUS_PATH, ERRORS_PATH, PRICE_PATH] });
 }
 
 /**
@@ -273,5 +274,6 @@ export async function relayFetch(req, env, deps) {
   if (path === KEEPER_PATH) return keeperWebhook(req, env, deps);
   if (path === STATUS_PATH) return relayStatus(req);
   if (path === ERRORS_PATH) return errorsRoute(req, env ?? {}, deps ?? {});
+  if (path === PRICE_PATH) return priceWebhook(req, env ?? {});
   return json({ ok: false, error: "not found" }, 404);
 }

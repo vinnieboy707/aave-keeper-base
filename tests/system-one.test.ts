@@ -162,7 +162,7 @@ test('price feed status records live sources and which sources need a key withou
   assert.equal(byId.get('price-api:coinmarketcap')?.status, 'CONFIGURED');
   assert.equal(byId.get('price-api:cryptocompare')?.status, 'NEEDS_KEY');
   assert.equal(byId.get('supabase-relay')?.status, 'CONFIGURED');
-  assert.equal(byId.get('price-webhook')?.status, 'NOT_WIRED');
+  assert.equal(byId.get('price-webhook')?.status, 'CONFIGURED');
   const text = JSON.stringify(report);
   assert.equal(text.includes('super-secret-value-1234'), false);
   assert.equal(text.includes('another-secret-value-5678'), false);

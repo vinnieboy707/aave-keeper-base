@@ -1,7 +1,7 @@
 {
   "schema": "rate-budget-live/v1",
-  "generatedAtUtc": "2026-12-28T20:31:21.135Z",
-  "generatedAtPt": "2026-12-28 12:31:21 PST",
+  "generatedAtUtc": "2026-12-29T01:54:43.226Z",
+  "generatedAtPt": "2026-12-28 17:54:43 PST",
   "activeHostId": "arbitrum-drpc",
   "activeHost": "arbitrum.drpc.org",
   "totalSafeCallsPerHour": 29203467,
@@ -14,19 +14,19 @@
       "unit": "calls per second",
       "limitStatus": "OK",
       "budgetPerMinute": 92,
-      "plannedPerMinute": 68.0667,
+      "plannedPerMinute": 84.0667,
       "headroomPct": 20,
       "callCost": 10,
       "costUnit": "compute unit",
-      "callsMade": 17,
+      "callsMade": 1,
       "callsInWindow": 0,
       "callsLeftWindow": 2,
-      "callsInMinute": 17,
-      "callsLeftMinute": 75,
+      "callsInMinute": 1,
+      "callsLeftMinute": 45,
       "timeToResetSeconds": 1,
-      "minuteResetSeconds": 41,
-      "rateMultiplier": 1,
-      "state": "OK",
+      "minuteResetSeconds": 53,
+      "rateMultiplier": 0.5,
+      "state": "COOLDOWN",
       "active": false,
       "liveState": "OK live probe 2026-12-23 03:54 PST",
       "fallbacks": [
@@ -45,19 +45,19 @@
       "unit": "calls per second",
       "limitStatus": "OK",
       "budgetPerMinute": 92,
-      "plannedPerMinute": 68.0667,
+      "plannedPerMinute": 84.0667,
       "headroomPct": 20,
       "callCost": 10,
       "costUnit": "compute unit",
-      "callsMade": 18,
+      "callsMade": 5,
       "callsInWindow": 0,
       "callsLeftWindow": 2,
-      "callsInMinute": 18,
-      "callsLeftMinute": 74,
+      "callsInMinute": 5,
+      "callsLeftMinute": 41,
       "timeToResetSeconds": 1,
-      "minuteResetSeconds": 41,
-      "rateMultiplier": 1,
-      "state": "OK",
+      "minuteResetSeconds": 53,
+      "rateMultiplier": 0.5,
+      "state": "COOLDOWN",
       "active": false,
       "liveState": "OK live probe 2026-12-23",
       "fallbacks": [
@@ -76,7 +76,7 @@
       "unit": "calls per second",
       "limitStatus": "OK",
       "budgetPerMinute": 92,
-      "plannedPerMinute": 26,
+      "plannedPerMinute": 42,
       "headroomPct": 20,
       "callCost": 10,
       "costUnit": "compute unit",
@@ -86,7 +86,7 @@
       "callsInMinute": 16,
       "callsLeftMinute": 76,
       "timeToResetSeconds": 1,
-      "minuteResetSeconds": 41,
+      "minuteResetSeconds": 53,
       "rateMultiplier": 1,
       "state": "OK",
       "active": true,
@@ -994,7 +994,7 @@
       "unit": "calls per minute (keyless)",
       "limitStatus": "OK",
       "budgetPerMinute": 24,
-      "plannedPerMinute": 10,
+      "plannedPerMinute": 15,
       "headroomPct": 20,
       "callCost": 1,
       "costUnit": "call",
@@ -1831,141 +1831,88 @@
         "blockreq-base",
         "official-base"
       ]
+    },
+    {
+      "id": "scout-radar",
+      "description": "Scout radar read-only live pass: Aave oracle pings, QuoterV2 reads and gas price on Ethereum, Base, Arbitrum and one keyless Jupiter quote on Solana",
+      "hosts": [
+        "eth-drpc",
+        "base-drpc",
+        "arbitrum-drpc",
+        "jupiter-v1"
+      ]
     }
   ],
   "events": [
     {
-      "at": 1798489862106,
+      "at": 1798509276192,
+      "kind": "rate-limit",
+      "hostId": "base-drpc",
+      "jobId": "system-one-feed",
+      "message": "RATE LIMIT: host=base-drpc job=system-one-feed status=429 backed off 300000ms; rate cut to 50% (46/min); next host=tenderly-base; detail=HTTP 429 rate limit"
+    },
+    {
+      "at": 1798509276254,
       "kind": "wait",
       "hostId": "eth-drpc",
       "jobId": "system-one-feed",
-      "message": "RATE WAIT: job=system-one-feed wait=692ms; no host is available yet"
+      "message": "RATE WAIT: job=system-one-feed wait=763ms; no host is available yet"
     },
     {
-      "at": 1798489862834,
+      "at": 1798509277049,
       "kind": "wait",
       "hostId": "eth-drpc",
       "jobId": "system-one-feed",
-      "message": "RATE WAIT: job=system-one-feed wait=964ms; no host is available yet"
+      "message": "RATE WAIT: job=system-one-feed wait=968ms; no host is available yet"
     },
     {
-      "at": 1798489863831,
-      "kind": "wait",
+      "at": 1798509278031,
+      "kind": "rate-limit",
       "hostId": "eth-drpc",
       "jobId": "system-one-feed",
-      "message": "RATE WAIT: job=system-one-feed wait=967ms; no host is available yet"
+      "message": "RATE LIMIT: host=eth-drpc job=system-one-feed status=429 backed off 300000ms; rate cut to 50% (46/min); next host=tenderly-eth; detail=HTTP 429 rate limit"
     },
     {
-      "at": 1798489864828,
+      "at": 1798509278081,
       "kind": "wait",
-      "hostId": "eth-drpc",
+      "hostId": "arbitrum-drpc",
       "jobId": "system-one-feed",
-      "message": "RATE WAIT: job=system-one-feed wait=970ms; no host is available yet"
+      "message": "RATE WAIT: job=system-one-feed wait=112ms; no host is available yet"
     },
     {
-      "at": 1798489865833,
+      "at": 1798509278228,
       "kind": "wait",
-      "hostId": "eth-drpc",
+      "hostId": "arbitrum-drpc",
       "jobId": "system-one-feed",
       "message": "RATE WAIT: job=system-one-feed wait=965ms; no host is available yet"
     },
     {
-      "at": 1798489866831,
-      "kind": "wait",
-      "hostId": "eth-drpc",
-      "jobId": "system-one-feed",
-      "message": "RATE WAIT: job=system-one-feed wait=967ms; no host is available yet"
-    },
-    {
-      "at": 1798489867829,
-      "kind": "wait",
-      "hostId": "eth-drpc",
-      "jobId": "system-one-feed",
-      "message": "RATE WAIT: job=system-one-feed wait=969ms; no host is available yet"
-    },
-    {
-      "at": 1798489868825,
-      "kind": "wait",
-      "hostId": "eth-drpc",
-      "jobId": "system-one-feed",
-      "message": "RATE WAIT: job=system-one-feed wait=973ms; no host is available yet"
-    },
-    {
-      "at": 1798489870089,
-      "kind": "wait",
-      "hostId": "base-drpc",
-      "jobId": "system-one-feed",
-      "message": "RATE WAIT: job=system-one-feed wait=807ms; no host is available yet"
-    },
-    {
-      "at": 1798489870963,
-      "kind": "wait",
-      "hostId": "base-drpc",
-      "jobId": "system-one-feed",
-      "message": "RATE WAIT: job=system-one-feed wait=933ms; no host is available yet"
-    },
-    {
-      "at": 1798489871968,
-      "kind": "wait",
-      "hostId": "base-drpc",
-      "jobId": "system-one-feed",
-      "message": "RATE WAIT: job=system-one-feed wait=928ms; no host is available yet"
-    },
-    {
-      "at": 1798489872964,
-      "kind": "wait",
-      "hostId": "base-drpc",
-      "jobId": "system-one-feed",
-      "message": "RATE WAIT: job=system-one-feed wait=932ms; no host is available yet"
-    },
-    {
-      "at": 1798489873963,
-      "kind": "wait",
-      "hostId": "base-drpc",
-      "jobId": "system-one-feed",
-      "message": "RATE WAIT: job=system-one-feed wait=933ms; no host is available yet"
-    },
-    {
-      "at": 1798489874958,
-      "kind": "wait",
-      "hostId": "base-drpc",
-      "jobId": "system-one-feed",
-      "message": "RATE WAIT: job=system-one-feed wait=938ms; no host is available yet"
-    },
-    {
-      "at": 1798489876130,
+      "at": 1798509279233,
       "kind": "wait",
       "hostId": "arbitrum-drpc",
       "jobId": "system-one-feed",
-      "message": "RATE WAIT: job=system-one-feed wait=920ms; no host is available yet"
+      "message": "RATE WAIT: job=system-one-feed wait=960ms; no host is available yet"
     },
     {
-      "at": 1798489877131,
+      "at": 1798509280230,
       "kind": "wait",
       "hostId": "arbitrum-drpc",
       "jobId": "system-one-feed",
-      "message": "RATE WAIT: job=system-one-feed wait=919ms; no host is available yet"
+      "message": "RATE WAIT: job=system-one-feed wait=963ms; no host is available yet"
     },
     {
-      "at": 1798489878140,
+      "at": 1798509281237,
       "kind": "wait",
       "hostId": "arbitrum-drpc",
       "jobId": "system-one-feed",
-      "message": "RATE WAIT: job=system-one-feed wait=910ms; no host is available yet"
+      "message": "RATE WAIT: job=system-one-feed wait=956ms; no host is available yet"
     },
     {
-      "at": 1798489879130,
+      "at": 1798509282236,
       "kind": "wait",
       "hostId": "arbitrum-drpc",
       "jobId": "system-one-feed",
-      "message": "RATE WAIT: job=system-one-feed wait=920ms; no host is available yet"
-    },
-    {
-      "at": 1798489880132,
-      "kind": "wait",
-      "hostId": "arbitrum-drpc",
-      "jobId": "system-one-feed",
-      "message": "RATE WAIT: job=system-one-feed wait=918ms; no host is available yet"
+      "message": "RATE WAIT: job=system-one-feed wait=957ms; no host is available yet"
     }
   ],
   "radarScan": {
@@ -2010,5 +1957,5 @@
       "skippedHosts": []
     }
   },
-  "writtenAtUtc": "2026-12-28T20:31:21.136Z"
+  "writtenAtUtc": "2026-12-29T01:54:43.227Z"
 }

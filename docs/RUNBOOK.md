@@ -873,4 +873,5 @@ owner setup and test proof.
 ## Lender-pair scan
 
 - `npm run system:one` runs the read-only System 1 pass: live Aave oracle prices on Ethereum, Base and Arbitrum, Chainlink ETH/USD, live QuoterV2 venue quotes, all-combination pair/venue/lender/direction scout, per-lender executor requirements and alerts; it never signs or sends. See [RADAR.md](RADAR.md).
+- `npm run scout:radar` runs the read-only scout radar live pass: validates every venue, flash lender (18 ids), explorer/API doc row and chain, prints the all-combination plan for Ethereum, Base, Arbitrum and Solana in both directions, takes fresh QuoterV2 and Jupiter quotes, and reports only positive net candidates with the send gate closed and `sends:false`. See [docs/research/arbitrage-scout-docs-2026-12-29.md](research/arbitrage-scout-docs-2026-12-29.md).
 `npm run scan:lenders` runs the read-only lender and pair scan for Ethereum, Base and Arbitrum and rewrites `data/lender-pair-rules-2026-12-28.json`; see [docs/LENDER-PAIR-RULES.md](LENDER-PAIR-RULES.md). No key, send or contract change is used.

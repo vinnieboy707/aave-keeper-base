@@ -1822,6 +1822,22 @@
         "blockreq-base",
         "official-base"
       ]
+    },
+    {
+      "id": "scout-radar",
+      "description": "Scout radar read-only live pass: Aave oracle pings, QuoterV2 reads and gas price on Ethereum, Base, Arbitrum and one keyless Jupiter quote on Solana",
+      "hosts": [
+        "eth-drpc",
+        "base-drpc",
+        "arbitrum-drpc",
+        "jupiter-v1"
+      ],
+      "callsPerMinute": {
+        "eth-drpc": 16,
+        "base-drpc": 16,
+        "arbitrum-drpc": 16,
+        "jupiter-v1": 5
+      }
     }
   ],
   "radarBefore": {

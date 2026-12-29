@@ -34,11 +34,15 @@ import { sharedRateBudget, writeRateBudgetRecord } from '../src/rate-budget.js';
 import {
   buildPriceFeedStatus,
   buildSystemOneAlert,
+  createSystemOneSender,
   deliverSystemOneAlerts,
   isSystemOneChain,
   runSystemOnePass,
   SYSTEM_ONE_CHAINS,
+  SYSTEM_ONE_MODE,
   SYSTEM_ONE_OWNER,
+  SYSTEM_ONE_SENDS,
+  systemOneSendGate,
   type LiveSourceRead,
   type ScoutLender,
   type ScoutPair,
@@ -126,6 +130,27 @@ async function main(): Promise<void> {
   const readAtUtc = new Date(startedMs).toISOString();
   const readAtPt = formatLosAngelesTime(new Date(startedMs));
   const errors: string[] = [];
+  const sendGateState = systemOneSendGate({ env: process.env, argv: process.argv });
+  const submitToExecutor = createSystemOneSender({
+    gate: () => sendGateState,
+    owner: SYSTEM_ONE_OWNER,
+    contract: () => undefined,
+    amount: () => 0n,
+    minOut: () => 0n,
+    deadline: () => BigInt(Math.floor(Date.now() / 1000) + 60),
+    sendTransaction: async () => {
+      throw new Error('SHADOW: no signer in the read-only runner');
+    },
+    readReceipt: async () => ({
+      ok: false,
+      owner: '',
+      profitRecipient: '',
+      repayAmountRaw: '0',
+      requiredRepayRaw: '0',
+      profitRaw: '0',
+      error: 'SHADOW: no receipt read in the read-only runner',
+    }),
+  });
 
   const aave: Record<string, LiveSourceRead> = {};
   const aaveReads: Partial<Record<(typeof SYSTEM_ONE_CHAINS)[number], PricePingRead>> = {};
@@ -319,8 +344,9 @@ async function main(): Promise<void> {
     chainlink,
     venue: { chains: [...SYSTEM_ONE_CHAINS], read: venueStatus },
     inboundWebhook: {
-      configured: false,
-      detail: 'no inbound price webhook route is configured; the relay has no /price route',
+      configured: true,
+      detail:
+        'POST /price route on the relay (deploy/relay/price-webhook.js), report-only, bearer RELAY_KEEPER_TOKEN; a valid event is validated by readPriceWebhook and nothing is sent or written',
     },
   });
 
@@ -348,9 +374,10 @@ async function main(): Promise<void> {
         checks: [],
       }),
       sendGate: {
-        open: false,
-        reason: 'read-only runner: DRY_RUN default and no submit sender; execution stops before any send',
+        open: sendGateState.open,
+        reason: sendGateState.reason,
       },
+      submit: submitToExecutor,
       now: () => Date.now(),
     });
     scanTotals.combinations += result.scanned;
@@ -405,10 +432,14 @@ async function main(): Promise<void> {
       deliveries,
     },
     execution: {
-      gateOpen: false,
-      reason: 'read-only runner: DRY_RUN default and no submit sender; no transaction is built or sent',
+      gateOpen: sendGateState.open,
+      mode: SYSTEM_ONE_MODE,
+      sends: SYSTEM_ONE_SENDS,
+      reason: sendGateState.reason,
       keeperKeyPresent,
-      submitConfigured: false,
+      dryRunFalse: sendGateState.dryRunFalse,
+      confirmed: sendGateState.confirmed,
+      submitConfigured: true,
       replayConfigured: false,
     },
     errors,

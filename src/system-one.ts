@@ -24,6 +24,8 @@
  *    cap is hit or two reverts happen.
  */
 import type { Address } from 'viem';
+import { ARB_EXECUTABLE_PAIRS, buildArbExecuteRoute, encodeArbExecuteRoute } from './arbitrage.js';
+import { envFirst, KEEPER_KEY_NAMES } from './config.js';
 import { alertChannelCount, alertConfigFromEnv, sendAlert, type AlertConfig, type AlertEvent, type AlertLevel } from './alerts.js';
 import { netAfterFees, verifySubmissionReceipt, type DoubleTapCosts, type DoubleTapReceipt } from './executor-double-tap.js';
 import { priceConfigFromEnv } from './price-usd.js';
@@ -294,8 +296,9 @@ export function buildPriceFeedStatus(input: PriceFeedStatusInput): PriceFeedStat
   });
 
   const inbound = input.inboundWebhook ?? {
-    configured: false,
-    detail: 'no inbound price webhook route is configured; the relay has no /price route',
+    configured: true,
+    detail:
+      'POST /price route on the relay (deploy/relay/price-webhook.js), report-only, bearer RELAY_KEEPER_TOKEN; a valid event is validated by readPriceWebhook and nothing is sent or written',
   };
   rows.push({
     id: 'price-webhook',
@@ -1105,3 +1108,134 @@ export function isSystemOneChain(chain: string): chain is SystemOneChain {
 
 /** The owner address every System 1 profit must reach. */
 export const SYSTEM_ONE_OWNER: Address = '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a';
+
+/** System 1 stays SHADOW: the send gate is closed by default and sends is false. */
+export const SYSTEM_ONE_MODE = 'SHADOW' as const;
+export const SYSTEM_ONE_SENDS = false;
+export const SYSTEM_ONE_CONFIRM_FLAG = '--confirm-send';
+
+export interface SystemOneSendGate {
+  open: boolean;
+  mode: 'SHADOW' | 'LIVE';
+  sends: boolean;
+  reason: string;
+  keeperKeyPresent: boolean;
+  dryRunFalse: boolean;
+  confirmed: boolean;
+}
+
+/**
+ * The System 1 send gate. It is closed by default and stays closed unless the
+ * caller passes allowOpen:true (a deliberate opt-in), DRY_RUN is exactly
+ * 'false', the confirm flag is on argv, and a keeper key env name is set.
+ * It never reads or prints a key value. SHADOW returns sends:false always.
+ */
+export function systemOneSendGate(input: {
+  env: NodeJS.ProcessEnv;
+  argv?: readonly string[];
+  allowOpen?: boolean;
+}): SystemOneSendGate {
+  const keeperKeyPresent = envFirst(input.env, KEEPER_KEY_NAMES) !== undefined;
+  const dryRunFalse = input.env.DRY_RUN === 'false';
+  const confirmed = (input.argv ?? []).includes(SYSTEM_ONE_CONFIRM_FLAG);
+  if (input.allowOpen !== true) {
+    return {
+      open: false,
+      mode: SYSTEM_ONE_MODE,
+      sends: false,
+      reason: `SHADOW: ${SYSTEM_ONE_MODE} keeps the send gate closed; sends:${SYSTEM_ONE_SENDS}`,
+      keeperKeyPresent,
+      dryRunFalse,
+      confirmed,
+    };
+  }
+  if (!dryRunFalse) {
+    return { open: false, mode: SYSTEM_ONE_MODE, sends: false, reason: 'send gate closed: DRY_RUN must be exactly false', keeperKeyPresent, dryRunFalse, confirmed };
+  }
+  if (!confirmed) {
+    return {
+      open: false,
+      mode: SYSTEM_ONE_MODE,
+      sends: false,
+      reason: `send gate closed: pass ${SYSTEM_ONE_CONFIRM_FLAG} to confirm`,
+      keeperKeyPresent,
+      dryRunFalse,
+      confirmed,
+    };
+  }
+  if (!keeperKeyPresent) {
+    return {
+      open: false,
+      mode: SYSTEM_ONE_MODE,
+      sends: false,
+      reason: `send gate closed: no keeper key is set (${KEEPER_KEY_NAMES.join(' or ')})`,
+      keeperKeyPresent,
+      dryRunFalse,
+      confirmed,
+    };
+  }
+  return { open: true, mode: 'LIVE', sends: true, reason: 'send gate open: DRY_RUN=false, confirm flag and keeper key present', keeperKeyPresent, dryRunFalse, confirmed };
+}
+
+export interface SystemOneExecuteCall {
+  chainId: number;
+  to: Address;
+  data: `0x${string}`;
+  provider: number;
+}
+
+export interface SystemOneSenderDeps {
+  gate: () => SystemOneSendGate;
+  owner: string;
+  contract: (candidate: ScoutCandidate) => Address | undefined;
+  amount: (candidate: ScoutCandidate) => bigint;
+  minOut: (candidate: ScoutCandidate) => bigint;
+  minProfitUsd?: (candidate: ScoutCandidate) => bigint | undefined;
+  deadline: (candidate: ScoutCandidate) => bigint;
+  sendTransaction: (call: SystemOneExecuteCall) => Promise<{ txHash: string }>;
+  readReceipt: (txHash: string, candidate: ScoutCandidate) => Promise<DoubleTapReceipt>;
+}
+
+/**
+ * Wires a profitable scout candidate to the FlashLiquidator executor: checks
+ * the gate first (refuses closed with no call), builds the two-leg route with
+ * buildArbExecuteRoute, encodes FlashLiquidator.execute with
+ * encodeArbExecuteRoute, sends through the injected sender, reads the receipt
+ * and returns it for owner/repay/profit proof. The default gate is closed, so
+ * the sender refuses before any transaction is built or sent.
+ */
+export function createSystemOneSender(deps: SystemOneSenderDeps): (candidate: ScoutCandidate) => Promise<DoubleTapReceipt> {
+  return async (candidate) => {
+    const gate = deps.gate();
+    if (!gate.open || !gate.sends) throw new Error(`send gate closed: ${gate.reason}`);
+    const pair = ARB_EXECUTABLE_PAIRS.find(
+      (entry) => entry.id === candidate.route.pairId && entry.chainId === candidate.route.chainId,
+    );
+    if (pair === undefined) {
+      throw new Error(`no executable pair ${candidate.route.pairId} on chain ${candidate.route.chainId}`);
+    }
+    const fromVenueId = candidate.route.venue;
+    if (fromVenueId !== pair.venueA.id && fromVenueId !== pair.venueB.id) {
+      throw new Error(`venue ${fromVenueId} is not venueA or venueB of executable pair ${pair.id}`);
+    }
+    const contract = deps.contract(candidate);
+    if (contract === undefined) throw new Error(`no FlashLiquidator contract is configured for chain ${candidate.route.chainId}`);
+    const minProfitUsd = deps.minProfitUsd?.(candidate);
+    const built = buildArbExecuteRoute({
+      pair,
+      fromVenueId,
+      amount: deps.amount(candidate),
+      minOut: deps.minOut(candidate),
+      deadline: deps.deadline(candidate),
+      ...(minProfitUsd === undefined ? {} : { minProfitUsd }),
+    });
+    if (!built.ok) throw new Error(`route refused: ${built.reason}`);
+    const data = encodeArbExecuteRoute(built.route);
+    const sent = await deps.sendTransaction({ chainId: pair.chainId, to: contract, data, provider: built.route.provider });
+    if (typeof sent.txHash !== 'string' || !/^0x[0-9a-fA-F]{64}$/.test(sent.txHash)) {
+      throw new Error(`sender returned no transaction hash: ${JSON.stringify(sent.txHash ?? null)}`);
+    }
+    const receipt = await deps.readReceipt(sent.txHash, candidate);
+    return { ...receipt, owner: receipt.owner === '' ? deps.owner : receipt.owner };
+  };
+}
