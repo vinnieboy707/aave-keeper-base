@@ -4572,6 +4572,27 @@
       "proof": "Pre-sign and pre-broadcast lender_capacity re-read implemented and proven by tests/execute.test.ts, tests/bundle-preflight.test.ts and tests/loan-source.test.ts; residual risk is only balance loss between final read and block inclusion, which the on-chain flash loan refuses, recorded in m377 row 10"
     },
     {
+      "id": "cross-chain-arbitrage-pricing-in-scout-radar",
+      "title": "Cross-chain arbitrage pricing in scout radar",
+      "state": "done",
+      "opened": "2026-12-29T05:03:36Z",
+      "next": "Chenzo sets ZEROEX_API_KEY and ACROSS_API_KEY in project secrets and decides whether to fund inventory on each chain; a second same-asset Solana/EVM live price leg is the outside live fact for Solana routes; no code work remains",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-29T05:04:03Z",
+          "note": "freebuff: Claimed cross-chain arbitrage pricing work from Chenzo's four sources"
+        },
+        {
+          "at": "2026-12-29T06:05:25Z",
+          "note": "freebuff: Ingested the four cross-chain sources into docs/research/cross-chain-arbitrage-2026-12-29.md with URL and PST read time, 36 hard-number claims and 5 FAILED auxiliary reads; added src/cross-chain-radar.ts with the Chainflip breakeven formula, 1.5x shot gate, 12 directed routes, FAILED-never-zero costs and inventory-vs-bridge comparison; added src/cross-chain-bridges.ts for 0x (ZEROEX_API_KEY), Across (ACROSS_API_KEY) and keyless Chainflip quotes; wired scripts/scout-radar.ts crossChain section and fixed keyless Jupiter v2 host; live scan 2026-12-28 21:25:32 PST: 12 tested, 2 priced, 0 passed, best net -2.25559287, 36 gap rows; added 12 tests with proofs 497-500 and KE-497..500"
+        }
+      ],
+      "closed": "2026-12-29T06:05:25Z",
+      "proof": "Live scan 2026-12-28 21:25:32 PST exit 0: 12 routes tested, 2 priced, 0 shots, best net -2.25559287 USD; 36 gap rows; verify exit 0; red/green proof rows 497-500 exit 1 then 0; 12 tests pass 12 in 294 files/3280 tests; no key read or printed, no signature, no send; remaining items need only Chenzo key/money/decision/signature or outside live fact"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -5897,28 +5918,6 @@
         "branch": "freebuff/29209f5aad7a95c4f6245b81",
         "at": "2026-12-29T02:41:29Z",
         "expires": "2026-12-29T06:41:29Z"
-      }
-    },
-    {
-      "id": "cross-chain-arbitrage-pricing-in-scout-radar",
-      "title": "Cross-chain arbitrage pricing in scout radar",
-      "state": "open",
-      "opened": "2026-12-29T05:03:36Z",
-      "next": "Ingest the four sources and add breakeven pricing, bridge clients and live scan",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-29T05:04:03Z",
-          "note": "freebuff: Claimed cross-chain arbitrage pricing work from Chenzo's four sources"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/29209f5aad7a95c4f6245b81",
-        "at": "2026-12-29T05:04:03Z",
-        "expires": "2026-12-29T09:04:03Z"
       }
     }
   ]

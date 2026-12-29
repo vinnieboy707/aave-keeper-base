@@ -1454,6 +1454,88 @@
       "fallbacks": [],
       "keyEnv": "ALCHEMY_API_KEY",
       "needsChenzo": "Chenzo: working Alchemy key if Prices API is wanted"
+    },
+    {
+      "id": "chainflip-swap",
+      "host": "chainflip-swap.chainflip.io",
+      "calledFor": "Chainflip keyless swap backend quote API in src/cross-chain-bridges.ts",
+      "kind": "quote",
+      "limit": 12,
+      "unit": "calls per minute (operator budget, not a vendor limit)",
+      "windowSeconds": 60,
+      "limitStatus": "OPERATOR_BUDGET",
+      "limitNote": "Chainflip docs and the official SDK consts.ts give the keyless backend URL https://chainflip-swap.chainflip.io/ and publish no numeric quote rate limit. Operator budget set 2026-12-28: 12 calls per minute max at 20% headroom; this is an operator self-budget, not a vendor number. Doc check: yes.",
+      "sourceUrl": "https://chainflip.io/blog/cross-chain-arbitrage-profitable-route-pricing-guide",
+      "sourceReadAt": "2026-12-28 20:56 PST",
+      "headroomPct": 20,
+      "budgetPerMinute": 9,
+      "callCost": 1,
+      "costUnit": "call",
+      "liveState": "OK live probe 2026-12-28 21:00 PST: keyless GET /v2/quote returned 200 for ETH and USDC routes; Base returned 400 and SOL cross-chain returned 400",
+      "fallbacks": [],
+      "docCheck": [
+        {
+          "url": "https://chainflip.io/blog/cross-chain-arbitrage-profitable-route-pricing-guide",
+          "readAtPt": "2026-12-28 20:56 PST",
+          "says": "Chainflip pricing guide states a flat 0.10% swap fee and publishes no numeric quote API rate limit; the keyless quote endpoint came from the official SDK source and responded live."
+        }
+      ]
+    },
+    {
+      "id": "zeroex-crosschain",
+      "host": "api.0x.org",
+      "calledFor": "0x Cross-Chain API quotes and status in src/cross-chain-bridges.ts",
+      "kind": "quote",
+      "limit": 5,
+      "unit": "requests per second (about, free tier)",
+      "windowSeconds": 1,
+      "limitStatus": "OK",
+      "limitNote": "0x docs rate-limits page read 2026-12-28 21:04 PST: free tier about 5 requests per second shared across endpoints; 20% headroom gives 4 per second so 240 per minute.",
+      "sourceUrl": "https://docs.0x.org/docs/developer-resources/rate-limits.md",
+      "sourceReadAt": "2026-12-28 21:04 PST",
+      "headroomPct": 20,
+      "budgetPerMinute": 240,
+      "callCost": 1,
+      "costUnit": "call",
+      "liveState": "NEEDS_KEY: ZEROEX_API_KEY absent 2026-12-28 21:05 PST; no request sent",
+      "fallbacks": [],
+      "keyEnv": "ZEROEX_API_KEY",
+      "needsChenzo": "Chenzo: 0x API key enables 0x Cross-Chain quotes and /status; wired and waiting",
+      "docCheck": [
+        {
+          "url": "https://docs.0x.org/docs/developer-resources/rate-limits.md",
+          "readAtPt": "2026-12-28 21:04 PST",
+          "says": "0x docs rate-limits page: free tier is about 5 requests per second shared across endpoints; 20% headroom gives 4 per second so 240 per minute."
+        }
+      ]
+    },
+    {
+      "id": "across-api",
+      "host": "api.across.to",
+      "calledFor": "Across /v1/quotes in src/cross-chain-bridges.ts",
+      "kind": "quote",
+      "limit": 20,
+      "unit": "calls per minute (operator budget, not a vendor limit)",
+      "windowSeconds": 60,
+      "limitStatus": "OPERATOR_BUDGET",
+      "limitNote": "Across docs document POST /v1/quotes with a Bearer key and HTTP 429 rate limiting but publish no numeric per-client limit. Operator budget set 2026-12-28: 20 calls per minute max at 20% headroom; this is an operator self-budget, not a vendor number. Doc check: yes.",
+      "sourceUrl": "https://docs.across.to/quickstart",
+      "sourceReadAt": "2026-12-28 20:59 PST",
+      "headroomPct": 20,
+      "budgetPerMinute": 16,
+      "callCost": 1,
+      "costUnit": "call",
+      "liveState": "NEEDS_KEY: ACROSS_API_KEY absent 2026-12-28 21:05 PST; no request sent",
+      "fallbacks": [],
+      "keyEnv": "ACROSS_API_KEY",
+      "needsChenzo": "Chenzo: Across API key enables /v1/quotes; wired and waiting",
+      "docCheck": [
+        {
+          "url": "https://docs.across.to/quickstart",
+          "readAtPt": "2026-12-28 20:59 PST",
+          "says": "Across quickstart documents POST /v1/quotes with a Bearer API key and HTTP 429 rate limiting; no numeric per-client limit is published."
+        }
+      ]
     }
   ],
   "jobs": [
@@ -1825,18 +1907,26 @@
     },
     {
       "id": "scout-radar",
-      "description": "Scout radar read-only live pass: Aave oracle pings, QuoterV2 reads and gas price on Ethereum, Base, Arbitrum and one keyless Jupiter quote on Solana",
+      "description": "Scout radar read-only live pass: Aave oracle pings, QuoterV2 reads and gas price on Ethereum, Base, Arbitrum, one keyless Jupiter quote on Solana, and cross-chain pricing with 12 directed routes across Chainflip, 0x Cross-Chain API and Across",
       "hosts": [
         "eth-drpc",
         "base-drpc",
         "arbitrum-drpc",
-        "jupiter-v1"
+        "jupiter-v1",
+        "chainflip-swap",
+        "zeroex-crosschain",
+        "across-api",
+        "jupiter-v2"
       ],
       "callsPerMinute": {
         "eth-drpc": 16,
         "base-drpc": 16,
         "arbitrum-drpc": 16,
-        "jupiter-v1": 5
+        "jupiter-v1": 5,
+        "chainflip-swap": 6,
+        "zeroex-crosschain": 12,
+        "across-api": 12,
+        "jupiter-v2": 5
       }
     }
   ],

@@ -13616,6 +13616,518 @@
       ]
     },
     {
+      "path": "src/cross-chain-bridges.ts",
+      "sha256": "cf6b4796c1b4a5e92ac8cce922b3d669b92976a891295f3fbeb0082274c2753c",
+      "lines": 583,
+      "imports": [
+        {
+          "local": "CROSS_CHAIN_CHAIN_IDS",
+          "imported": "CROSS_CHAIN_CHAIN_IDS",
+          "from": "./cross-chain-radar.js"
+        },
+        {
+          "local": "CROSS_CHAIN_CHAINFLIP_NAMES",
+          "imported": "CROSS_CHAIN_CHAINFLIP_NAMES",
+          "from": "./cross-chain-radar.js"
+        },
+        {
+          "local": "CrossChain",
+          "imported": "CrossChain",
+          "from": "./cross-chain-radar.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/cross-chain-bridges.ts",
+          "name": "zeroExKeyPresent",
+          "line": 117,
+          "params": [
+            {
+              "name": "env",
+              "type": "NodeJS.ProcessEnv",
+              "optional": false
+            }
+          ],
+          "returns": "boolean",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "keyFromEnv"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/scout-radar.ts"
+          ]
+        },
+        {
+          "module": "src/cross-chain-bridges.ts",
+          "name": "zeroExCrossChainQuote",
+          "line": 127,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  env: NodeJS.ProcessEnv;\n  request: ZeroExQuoteRequest;\n  fetchImpl: BridgeFetch;\n  now?: () => number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<ZeroExResult>",
+          "returnKeys": [
+            "bridge",
+            "bridgeNativeFee",
+            "bridgeProvider",
+            "buyAmount",
+            "code",
+            "estimatedTimeSeconds",
+            "integratorFee",
+            "minBuyAmount",
+            "ok",
+            "providerAppFee",
+            "quoteId",
+            "readAtUtc",
+            "reason",
+            "sellAmount",
+            "totalNetworkFeeRaw",
+            "zeroExFee"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "asRecord",
+            "errorFromBody",
+            "feeRow",
+            "fetchImpl",
+            "firstLine",
+            "isArray",
+            "keyFromEnv",
+            "now",
+            "numberField",
+            "parse",
+            "stringify",
+            "test",
+            "text",
+            "textField",
+            "timeout",
+            "toISOString",
+            "toString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "FAILED",
+            "NEEDS_KEY"
+          ],
+          "callers": [
+            "scripts/scout-radar.ts"
+          ]
+        },
+        {
+          "module": "src/cross-chain-bridges.ts",
+          "name": "zeroExCrossChainStatus",
+          "line": 226,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  env: NodeJS.ProcessEnv;\n  originChain: CrossChain;\n  originTxHash: string;\n  quoteId?: string;\n  fetchImpl: BridgeFetch;\n  now?: () => number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<ZeroExStatusResult>",
+          "returnKeys": [
+            "bridge",
+            "bridgeProvider",
+            "code",
+            "ok",
+            "readAtUtc",
+            "reason",
+            "status",
+            "transactions",
+            "zid"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "asRecord",
+            "errorFromBody",
+            "fetchImpl",
+            "firstLine",
+            "isArray",
+            "keyFromEnv",
+            "now",
+            "parse",
+            "set",
+            "test",
+            "text",
+            "textField",
+            "timeout",
+            "toISOString",
+            "toString",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "FAILED",
+            "NEEDS_KEY"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/cross-chain-bridges.ts",
+          "name": "acrossKeyPresent",
+          "line": 324,
+          "params": [
+            {
+              "name": "env",
+              "type": "NodeJS.ProcessEnv",
+              "optional": false
+            }
+          ],
+          "returns": "boolean",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "keyFromEnv"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/scout-radar.ts"
+          ]
+        },
+        {
+          "module": "src/cross-chain-bridges.ts",
+          "name": "acrossQuote",
+          "line": 350,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  env: NodeJS.ProcessEnv;\n  request: AcrossQuoteRequest;\n  fetchImpl: BridgeFetch;\n  now?: () => number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<AcrossResult>",
+          "returnKeys": [
+            "bridge",
+            "code",
+            "destinationAmount",
+            "destinationMinAmount",
+            "expectedFillTimeMs",
+            "expiresAt",
+            "gasEstimates",
+            "ok",
+            "orderId",
+            "readAtUtc",
+            "reason",
+            "totalFeeAmount",
+            "totalFeeUsd",
+            "transferFeeAmount"
+          ],
+          "complete": true,
+          "calls": [
+            "acrossGas",
+            "asRecord",
+            "chainIdFor",
+            "errorFromBody",
+            "fetchImpl",
+            "firstLine",
+            "keyFromEnv",
+            "now",
+            "numberField",
+            "parse",
+            "stringify",
+            "test",
+            "text",
+            "textField",
+            "timeout",
+            "toISOString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "FAILED",
+            "NEEDS_KEY"
+          ],
+          "callers": [
+            "scripts/scout-radar.ts"
+          ]
+        },
+        {
+          "module": "src/cross-chain-bridges.ts",
+          "name": "chainflipQuote",
+          "line": 485,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  from: CrossChain;\n  to: CrossChain;\n  asset: ChainflipAsset;\n  amountRaw: string;\n  fetchImpl: BridgeFetch;\n  now?: () => number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<ChainflipResult>",
+          "returnKeys": [
+            "bridge",
+            "code",
+            "egressAmount",
+            "estimatedDurationSeconds",
+            "feeRaw",
+            "includedFees",
+            "livePriceRiskBps",
+            "lowLiquidityWarning",
+            "ok",
+            "readAtUtc",
+            "reason",
+            "recommendedSlippageTolerancePercent",
+            "type"
+          ],
+          "complete": true,
+          "calls": [
+            "BigInt",
+            "asRecord",
+            "chainflipSupports",
+            "errorFromBody",
+            "fetchImpl",
+            "filter",
+            "find",
+            "firstLine",
+            "isArray",
+            "map",
+            "now",
+            "numberField",
+            "parse",
+            "push",
+            "stringify",
+            "test",
+            "text",
+            "textField",
+            "timeout",
+            "toISOString",
+            "toString",
+            "toUpperCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "FAILED"
+          ],
+          "callers": [
+            "scripts/scout-radar.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/cross-chain-radar.ts",
+      "sha256": "f5c3f9a0f40d02b0b6ec128b2c8f397cb59b579706fee2f3c895f5022fa51f3b",
+      "lines": 906,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/cross-chain-radar.ts",
+          "name": "crossChainDirectedPairs",
+          "line": 307,
+          "params": [
+            {
+              "name": "chains",
+              "type": "readonly CrossChain[]",
+              "optional": true,
+              "default": "CROSS_CHAIN_CHAINS"
+            }
+          ],
+          "returns": "{ from: CrossChain; to: CrossChain; key: string }[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "push"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/scout-radar.ts"
+          ]
+        },
+        {
+          "module": "src/cross-chain-radar.ts",
+          "name": "priceCrossChainRoute",
+          "line": 365,
+          "params": [
+            {
+              "name": "input",
+              "type": "CrossChainCosts",
+              "optional": false
+            }
+          ],
+          "returns": "CrossChainPriceResult",
+          "returnKeys": [
+            "ok",
+            "pricing",
+            "reason"
+          ],
+          "complete": true,
+          "calls": [
+            "filter",
+            "finite",
+            "join",
+            "map",
+            "round"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/cross-chain-radar.ts",
+          "name": "compareCrossChainExecution",
+          "line": 455,
+          "params": [
+            {
+              "name": "input",
+              "type": "CrossChainExecutionInput",
+              "optional": false
+            }
+          ],
+          "returns": "CrossChainExecutionComparison",
+          "returnKeys": [
+            "faster",
+            "fits",
+            "inventoryNeed",
+            "reason"
+          ],
+          "complete": true,
+          "calls": [
+            "finite",
+            "round"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/cross-chain-radar.ts",
+          "name": "buildCrossChainRouteReport",
+          "line": 602,
+          "params": [
+            {
+              "name": "input",
+              "type": "CrossChainRouteInput",
+              "optional": false
+            }
+          ],
+          "returns": "CrossChainRouteReport",
+          "returnKeys": [
+            "best",
+            "executionNote",
+            "gaps",
+            "passed",
+            "priced",
+            "readAtPt",
+            "routes",
+            "routesTested",
+            "sizeUsd"
+          ],
+          "complete": true,
+          "calls": [
+            "commonAsset",
+            "compareCrossChainExecution",
+            "crossChainDirectedPairs",
+            "fail",
+            "filter",
+            "finite",
+            "get",
+            "join",
+            "map",
+            "priceCrossChainRoute",
+            "push",
+            "round",
+            "sort"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/scout-radar.ts"
+          ]
+        },
+        {
+          "module": "src/cross-chain-radar.ts",
+          "name": "validateCrossChainRegistry",
+          "line": 805,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  sources?: readonly CrossChainSource[];\n  failedDocs?: readonly CrossChainSource[];\n  claims?: readonly CrossChainClaim[];\n  bridges?: readonly CrossChainBridge[];\n}",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "CrossChainRegistryValidation",
+          "returnKeys": [
+            "counts",
+            "ok",
+            "problems"
+          ],
+          "complete": true,
+          "calls": [
+            "add",
+            "crossChainDirectedPairs",
+            "find",
+            "has",
+            "includes",
+            "join",
+            "map",
+            "push",
+            "startsWith",
+            "stringify",
+            "test",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/scout-radar.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/crossing-eta.ts",
       "sha256": "fe60390411130c3058dcad384e1903072aa2574ee9216143899dd1729d6daa8f",
       "lines": 418,
@@ -20292,6 +20804,7 @@
             "scripts/profit-report.ts",
             "scripts/records-export.ts",
             "scripts/replay.ts",
+            "scripts/scout-radar.ts",
             "src/arb-heartbeat.ts",
             "src/arb-spray-measure.ts",
             "src/arb-spray.ts",
@@ -20299,6 +20812,7 @@
             "src/attempts.ts",
             "src/bidder.ts",
             "src/caps.ts",
+            "src/cross-chain-radar.ts",
             "src/end-to-end.ts",
             "src/execute.ts",
             "src/eyes.ts",
@@ -44692,6 +45206,7 @@
             "src/arbitrage.ts",
             "src/balance-report.ts",
             "src/competition.ts",
+            "src/cross-chain-radar.ts",
             "src/direction.ts",
             "src/index.ts",
             "src/integrations.ts",
@@ -50189,6 +50704,7 @@
             "scripts/venue-lender-matrix.ts",
             "src/bundle.ts",
             "src/config.ts",
+            "src/cross-chain-radar.ts",
             "src/dashboard.ts",
             "src/direction.ts",
             "src/gas-bid.ts",
@@ -51342,6 +51858,7 @@
             "src/chain.ts",
             "src/config.ts",
             "src/continuous-runner.ts",
+            "src/cross-chain-radar.ts",
             "src/daily-ops.ts",
             "src/dashboard.ts",
             "src/deploy-gate.ts",
@@ -63895,8 +64412,8 @@
     },
     {
       "path": "scripts/scout-radar.ts",
-      "sha256": "88e0ff3d7d0faaeb6e0636cfd1821c94f108b01d4efe8d6fbd75a8b2ee34eea8",
-      "lines": 371,
+      "sha256": "93f5c414386f9b21fcfafab20e8c6c6c9cfbb5c7e151e9b18afa5ccf8e41d276",
+      "lines": 635,
       "imports": [
         {
           "local": "createPublicClient",
@@ -63987,6 +64504,106 @@
           "local": "writeRateBudgetRecord",
           "imported": "writeRateBudgetRecord",
           "from": "../src/rate-budget.js"
+        },
+        {
+          "local": "ACROSS_ENV",
+          "imported": "ACROSS_ENV",
+          "from": "../src/cross-chain-bridges.js"
+        },
+        {
+          "local": "ZEROEX_ENV",
+          "imported": "ZEROEX_ENV",
+          "from": "../src/cross-chain-bridges.js"
+        },
+        {
+          "local": "acrossKeyPresent",
+          "imported": "acrossKeyPresent",
+          "from": "../src/cross-chain-bridges.js"
+        },
+        {
+          "local": "acrossQuote",
+          "imported": "acrossQuote",
+          "from": "../src/cross-chain-bridges.js"
+        },
+        {
+          "local": "chainflipQuote",
+          "imported": "chainflipQuote",
+          "from": "../src/cross-chain-bridges.js"
+        },
+        {
+          "local": "zeroExCrossChainQuote",
+          "imported": "zeroExCrossChainQuote",
+          "from": "../src/cross-chain-bridges.js"
+        },
+        {
+          "local": "zeroExKeyPresent",
+          "imported": "zeroExKeyPresent",
+          "from": "../src/cross-chain-bridges.js"
+        },
+        {
+          "local": "ChainflipAsset",
+          "imported": "ChainflipAsset",
+          "from": "../src/cross-chain-bridges.js"
+        },
+        {
+          "local": "CROSS_CHAIN_BRIDGES",
+          "imported": "CROSS_CHAIN_BRIDGES",
+          "from": "../src/cross-chain-radar.js"
+        },
+        {
+          "local": "CROSS_CHAIN_CLAIMS",
+          "imported": "CROSS_CHAIN_CLAIMS",
+          "from": "../src/cross-chain-radar.js"
+        },
+        {
+          "local": "CROSS_CHAIN_FAILED_DOC_READS",
+          "imported": "CROSS_CHAIN_FAILED_DOC_READS",
+          "from": "../src/cross-chain-radar.js"
+        },
+        {
+          "local": "CROSS_CHAIN_SLIPPAGE_BPS",
+          "imported": "CROSS_CHAIN_SLIPPAGE_BPS",
+          "from": "../src/cross-chain-radar.js"
+        },
+        {
+          "local": "CROSS_CHAIN_SOURCES",
+          "imported": "CROSS_CHAIN_SOURCES",
+          "from": "../src/cross-chain-radar.js"
+        },
+        {
+          "local": "buildCrossChainRouteReport",
+          "imported": "buildCrossChainRouteReport",
+          "from": "../src/cross-chain-radar.js"
+        },
+        {
+          "local": "crossChainDirectedPairs",
+          "imported": "crossChainDirectedPairs",
+          "from": "../src/cross-chain-radar.js"
+        },
+        {
+          "local": "validateCrossChainRegistry",
+          "imported": "validateCrossChainRegistry",
+          "from": "../src/cross-chain-radar.js"
+        },
+        {
+          "local": "CrossChain",
+          "imported": "CrossChain",
+          "from": "../src/cross-chain-radar.js"
+        },
+        {
+          "local": "CrossChainBridgeId",
+          "imported": "CrossChainBridgeId",
+          "from": "../src/cross-chain-radar.js"
+        },
+        {
+          "local": "CrossChainBridgeQuoteRow",
+          "imported": "CrossChainBridgeQuoteRow",
+          "from": "../src/cross-chain-radar.js"
+        },
+        {
+          "local": "CrossChainPriceRead",
+          "imported": "CrossChainPriceRead",
+          "from": "../src/cross-chain-radar.js"
         },
         {
           "local": "SCOUT_APIS",

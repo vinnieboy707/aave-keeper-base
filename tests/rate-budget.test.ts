@@ -179,9 +179,9 @@ test('the nine newly documented vendor limits use the vendor numbers with headro
     assert.equal(row.dailyLimit, expected.daily, `${id} daily limit`);
     assert.doesNotMatch(row.unit, /operator budget/i, `${id} is a vendor number, not an operator budget`);
   }
-  assert.equal(config.hosts.filter((row) => row.limitStatus === 'OPERATOR_BUDGET').length, 20);
+  assert.equal(config.hosts.filter((row) => row.limitStatus === 'OPERATOR_BUDGET').length, 22);
   assert.equal(config.hosts.filter((row) => row.limitStatus === 'NOT_CALLED').length, 2);
-  assert.equal(config.hosts.filter((row) => row.limitStatus === 'OK').length, 33);
+  assert.equal(config.hosts.filter((row) => row.limitStatus === 'OK').length, 34);
   assert.equal(config.hosts.filter((row) => row.limitStatus === 'FAILED').length, 0);
 });
 

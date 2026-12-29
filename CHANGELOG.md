@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-29 - cross-chain arbitrage pricing in the scout radar
+
+- Added `src/cross-chain-radar.ts`: four sources with URL and PST read time, five FAILED auxiliary reads with reasons, 36 hard-number claims, bridge registry for 0x Cross-Chain API (ZEROEX_API_KEY), Across (ACROSS_API_KEY) and keyless Chainflip quotes, 12 directed routes across Ethereum, Base, Arbitrum and Solana, the Chainflip breakeven formula, the 1.5x shot gate, FAILED-never-zero cost validation, and inventory-vs-bridge execution comparison naming the Chenzo funds-on-each-chain decision.
+- Added `src/cross-chain-bridges.ts`: read-only 0x quote/status, Across quote and Chainflip quote clients with exact docs shapes, key-safe messages, NEEDS_KEY with no network call when a key is absent, and no invented fee.
+- Wired `scripts/scout-radar.ts` to report the 12-route cross-chain scan with fresh live reads and add cross-chain items to `remainingForLive`; corrected the keyless Solana quote host to Jupiter v2 `api.jup.ag` (live verified).
+- Live scan 2026-12-28 21:25:32 PST: 12 routes tested, 2 priced (ethereum->arbitrum net -$2.72625932; arbitrum->ethereum net -$2.25559287, best), 0 passed shots, 36 gap rows; 0x and Across NEEDS_KEY, Base no live bridge quote, Solana routes FAILED with no common same-asset price pair; Chainflip live fees 8.00/9.19 bps ETH and 12.02-15.45 bps USDC with 108.75-174.3 s times. No route called profitable. No key printed, no signature, no send.
+- Added `docs/research/cross-chain-arbitrage-2026-12-29.md`, rate-budget hosts `chainflip-swap`, `zeroex-crosschain`, `across-api`, env canon and .env.example names, 12 tests in `tests/cross-chain-radar.test.ts`, red/green proof rows 505-508 and KE-497 to KE-500. Stats baseline 3,280 unit tests in 294 files.
+
 ## 2026-12-29 - arbitrage scout radar, /price webhook and System 1 submission wiring
 
 - Added `src/scout-radar.ts` and `tests/scout-radar.test.ts` (6 tests): four scanner chains (Ethereum, Base, Arbitrum, Solana), every venue with official docs URL and PST read time including all 2026-12-28 venue matrix notRead venues, all 18 flash lender ids with fee/max-loan/chains and gaps 13/17/18, the recorded no-Uniswap-V4-flash-id gap, Etherscan V2 single `ETHERSCAN_API_KEY`, a hard validator, and the all-combination pair x venue x lender x both-directions plan with named blockers (including `no_solana_flash_lender`).

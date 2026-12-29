@@ -1,10 +1,10 @@
 {
   "schema": "rate-budget-live/v1",
-  "generatedAtUtc": "2026-12-29T01:54:43.226Z",
-  "generatedAtPt": "2026-12-28 17:54:43 PST",
-  "activeHostId": "arbitrum-drpc",
-  "activeHost": "arbitrum.drpc.org",
-  "totalSafeCallsPerHour": 29203467,
+  "generatedAtUtc": "2026-12-29T05:25:56.401Z",
+  "generatedAtPt": "2026-12-28 21:25:56 PST",
+  "activeHostId": "chainflip-swap",
+  "activeHost": "chainflip-swap.chainflip.io",
+  "totalSafeCallsPerHour": 29219367,
   "hosts": [
     {
       "id": "base-drpc",
@@ -18,15 +18,15 @@
       "headroomPct": 20,
       "callCost": 10,
       "costUnit": "compute unit",
-      "callsMade": 1,
+      "callsMade": 17,
       "callsInWindow": 0,
       "callsLeftWindow": 2,
-      "callsInMinute": 1,
-      "callsLeftMinute": 45,
-      "timeToResetSeconds": 1,
-      "minuteResetSeconds": 53,
-      "rateMultiplier": 0.5,
-      "state": "COOLDOWN",
+      "callsInMinute": 17,
+      "callsLeftMinute": 75,
+      "timeToResetSeconds": 0,
+      "minuteResetSeconds": 43,
+      "rateMultiplier": 1,
+      "state": "OK",
       "active": false,
       "liveState": "OK live probe 2026-12-23 03:54 PST",
       "fallbacks": [
@@ -49,15 +49,15 @@
       "headroomPct": 20,
       "callCost": 10,
       "costUnit": "compute unit",
-      "callsMade": 5,
+      "callsMade": 16,
       "callsInWindow": 0,
       "callsLeftWindow": 2,
-      "callsInMinute": 5,
-      "callsLeftMinute": 41,
-      "timeToResetSeconds": 1,
-      "minuteResetSeconds": 53,
-      "rateMultiplier": 0.5,
-      "state": "COOLDOWN",
+      "callsInMinute": 16,
+      "callsLeftMinute": 76,
+      "timeToResetSeconds": 0,
+      "minuteResetSeconds": 36,
+      "rateMultiplier": 1,
+      "state": "OK",
       "active": false,
       "liveState": "OK live probe 2026-12-23",
       "fallbacks": [
@@ -81,15 +81,15 @@
       "callCost": 10,
       "costUnit": "compute unit",
       "callsMade": 16,
-      "callsInWindow": 2,
-      "callsLeftWindow": 0,
+      "callsInWindow": 0,
+      "callsLeftWindow": 2,
       "callsInMinute": 16,
       "callsLeftMinute": 76,
-      "timeToResetSeconds": 1,
-      "minuteResetSeconds": 53,
+      "timeToResetSeconds": 0,
+      "minuteResetSeconds": 51,
       "rateMultiplier": 1,
       "state": "OK",
-      "active": true,
+      "active": false,
       "liveState": "FAILED eth_getLogs HTTP 403 2026-12-23; eth_call reads in live use",
       "fallbacks": [
         "tenderly-eth"
@@ -1021,17 +1021,17 @@
       "unit": "calls per minute (keyless)",
       "limitStatus": "OK",
       "budgetPerMinute": 24,
-      "plannedPerMinute": 10,
+      "plannedPerMinute": 15,
       "headroomPct": 20,
       "callCost": 1,
       "costUnit": "call",
-      "callsMade": 0,
-      "callsInWindow": 0,
-      "callsLeftWindow": 24,
-      "callsInMinute": 0,
-      "callsLeftMinute": 24,
-      "timeToResetSeconds": 60,
-      "minuteResetSeconds": 60,
+      "callsMade": 1,
+      "callsInWindow": 1,
+      "callsLeftWindow": 23,
+      "callsInMinute": 1,
+      "callsLeftMinute": 23,
+      "timeToResetSeconds": 58,
+      "minuteResetSeconds": 58,
       "rateMultiplier": 1,
       "state": "OK",
       "active": false,
@@ -1564,6 +1564,91 @@
       "sourceReadAt": "2026-12-23 15:36:28 PST",
       "keyEnv": "ALCHEMY_API_KEY",
       "needsChenzo": "Chenzo: working Alchemy key if Prices API is wanted"
+    },
+    {
+      "id": "chainflip-swap",
+      "host": "chainflip-swap.chainflip.io",
+      "calledFor": "Chainflip keyless swap backend quote API in src/cross-chain-bridges.ts",
+      "limit": 12,
+      "unit": "calls per minute (operator budget, not a vendor limit)",
+      "limitStatus": "OPERATOR_BUDGET",
+      "budgetPerMinute": 9,
+      "plannedPerMinute": 6,
+      "headroomPct": 20,
+      "callCost": 1,
+      "costUnit": "call",
+      "callsMade": 6,
+      "callsInWindow": 6,
+      "callsLeftWindow": 3,
+      "callsInMinute": 6,
+      "callsLeftMinute": 3,
+      "timeToResetSeconds": 58,
+      "minuteResetSeconds": 58,
+      "rateMultiplier": 1,
+      "state": "OK",
+      "active": true,
+      "liveState": "OK live probe 2026-12-28 21:00 PST: keyless GET /v2/quote returned 200 for ETH and USDC routes; Base returned 400 and SOL cross-chain returned 400",
+      "fallbacks": [],
+      "sourceUrl": "https://chainflip.io/blog/cross-chain-arbitrage-profitable-route-pricing-guide",
+      "sourceReadAt": "2026-12-28 20:56 PST"
+    },
+    {
+      "id": "zeroex-crosschain",
+      "host": "api.0x.org",
+      "calledFor": "0x Cross-Chain API quotes and status in src/cross-chain-bridges.ts",
+      "limit": 5,
+      "unit": "requests per second (about, free tier)",
+      "limitStatus": "OK",
+      "budgetPerMinute": 240,
+      "plannedPerMinute": 12,
+      "headroomPct": 20,
+      "callCost": 1,
+      "costUnit": "call",
+      "callsMade": 0,
+      "callsInWindow": 0,
+      "callsLeftWindow": 4,
+      "callsInMinute": 0,
+      "callsLeftMinute": 240,
+      "timeToResetSeconds": 1,
+      "minuteResetSeconds": 60,
+      "rateMultiplier": 1,
+      "state": "OK",
+      "active": false,
+      "liveState": "NEEDS_KEY: ZEROEX_API_KEY absent 2026-12-28 21:05 PST; no request sent",
+      "fallbacks": [],
+      "sourceUrl": "https://docs.0x.org/docs/developer-resources/rate-limits.md",
+      "sourceReadAt": "2026-12-28 21:04 PST",
+      "keyEnv": "ZEROEX_API_KEY",
+      "needsChenzo": "Chenzo: 0x API key enables 0x Cross-Chain quotes and /status; wired and waiting"
+    },
+    {
+      "id": "across-api",
+      "host": "api.across.to",
+      "calledFor": "Across /v1/quotes in src/cross-chain-bridges.ts",
+      "limit": 20,
+      "unit": "calls per minute (operator budget, not a vendor limit)",
+      "limitStatus": "OPERATOR_BUDGET",
+      "budgetPerMinute": 16,
+      "plannedPerMinute": 12,
+      "headroomPct": 20,
+      "callCost": 1,
+      "costUnit": "call",
+      "callsMade": 0,
+      "callsInWindow": 0,
+      "callsLeftWindow": 16,
+      "callsInMinute": 0,
+      "callsLeftMinute": 16,
+      "timeToResetSeconds": 60,
+      "minuteResetSeconds": 60,
+      "rateMultiplier": 1,
+      "state": "OK",
+      "active": false,
+      "liveState": "NEEDS_KEY: ACROSS_API_KEY absent 2026-12-28 21:05 PST; no request sent",
+      "fallbacks": [],
+      "sourceUrl": "https://docs.across.to/quickstart",
+      "sourceReadAt": "2026-12-28 20:59 PST",
+      "keyEnv": "ACROSS_API_KEY",
+      "needsChenzo": "Chenzo: Across API key enables /v1/quotes; wired and waiting"
     }
   ],
   "jobs": [
@@ -1834,85 +1919,194 @@
     },
     {
       "id": "scout-radar",
-      "description": "Scout radar read-only live pass: Aave oracle pings, QuoterV2 reads and gas price on Ethereum, Base, Arbitrum and one keyless Jupiter quote on Solana",
+      "description": "Scout radar read-only live pass: Aave oracle pings, QuoterV2 reads and gas price on Ethereum, Base, Arbitrum, one keyless Jupiter quote on Solana, and cross-chain pricing with 12 directed routes across Chainflip, 0x Cross-Chain API and Across",
       "hosts": [
         "eth-drpc",
         "base-drpc",
         "arbitrum-drpc",
-        "jupiter-v1"
+        "jupiter-v1",
+        "chainflip-swap",
+        "zeroex-crosschain",
+        "across-api",
+        "jupiter-v2"
       ]
     }
   ],
   "events": [
     {
-      "at": 1798509276192,
-      "kind": "rate-limit",
+      "at": 1798521932622,
+      "kind": "wait",
+      "hostId": "eth-drpc",
+      "jobId": "scout-radar",
+      "message": "RATE WAIT: job=scout-radar wait=888ms; no host is available yet"
+    },
+    {
+      "at": 1798521933548,
+      "kind": "wait",
+      "hostId": "eth-drpc",
+      "jobId": "scout-radar",
+      "message": "RATE WAIT: job=scout-radar wait=962ms; no host is available yet"
+    },
+    {
+      "at": 1798521934547,
+      "kind": "wait",
+      "hostId": "eth-drpc",
+      "jobId": "scout-radar",
+      "message": "RATE WAIT: job=scout-radar wait=963ms; no host is available yet"
+    },
+    {
+      "at": 1798521935550,
+      "kind": "wait",
+      "hostId": "eth-drpc",
+      "jobId": "scout-radar",
+      "message": "RATE WAIT: job=scout-radar wait=960ms; no host is available yet"
+    },
+    {
+      "at": 1798521936547,
+      "kind": "wait",
+      "hostId": "eth-drpc",
+      "jobId": "scout-radar",
+      "message": "RATE WAIT: job=scout-radar wait=963ms; no host is available yet"
+    },
+    {
+      "at": 1798521937549,
+      "kind": "wait",
+      "hostId": "eth-drpc",
+      "jobId": "scout-radar",
+      "message": "RATE WAIT: job=scout-radar wait=961ms; no host is available yet"
+    },
+    {
+      "at": 1798521938550,
+      "kind": "wait",
+      "hostId": "eth-drpc",
+      "jobId": "scout-radar",
+      "message": "RATE WAIT: job=scout-radar wait=960ms; no host is available yet"
+    },
+    {
+      "at": 1798521939509,
+      "kind": "wait",
+      "hostId": "eth-drpc",
+      "jobId": "scout-radar",
+      "message": "RATE WAIT: job=scout-radar wait=1ms; no host is available yet"
+    },
+    {
+      "at": 1798521939611,
+      "kind": "wait",
       "hostId": "base-drpc",
-      "jobId": "system-one-feed",
-      "message": "RATE LIMIT: host=base-drpc job=system-one-feed status=429 backed off 300000ms; rate cut to 50% (46/min); next host=tenderly-base; detail=HTTP 429 rate limit"
+      "jobId": "scout-radar",
+      "message": "RATE WAIT: job=scout-radar wait=934ms; no host is available yet"
     },
     {
-      "at": 1798509276254,
+      "at": 1798521940661,
       "kind": "wait",
-      "hostId": "eth-drpc",
-      "jobId": "system-one-feed",
-      "message": "RATE WAIT: job=system-one-feed wait=763ms; no host is available yet"
+      "hostId": "base-drpc",
+      "jobId": "scout-radar",
+      "message": "RATE WAIT: job=scout-radar wait=884ms; no host is available yet"
     },
     {
-      "at": 1798509277049,
+      "at": 1798521941601,
       "kind": "wait",
-      "hostId": "eth-drpc",
-      "jobId": "system-one-feed",
-      "message": "RATE WAIT: job=system-one-feed wait=968ms; no host is available yet"
+      "hostId": "base-drpc",
+      "jobId": "scout-radar",
+      "message": "RATE WAIT: job=scout-radar wait=944ms; no host is available yet"
     },
     {
-      "at": 1798509278031,
-      "kind": "rate-limit",
-      "hostId": "eth-drpc",
-      "jobId": "system-one-feed",
-      "message": "RATE LIMIT: host=eth-drpc job=system-one-feed status=429 backed off 300000ms; rate cut to 50% (46/min); next host=tenderly-eth; detail=HTTP 429 rate limit"
+      "at": 1798521942578,
+      "kind": "wait",
+      "hostId": "base-drpc",
+      "jobId": "scout-radar",
+      "message": "RATE WAIT: job=scout-radar wait=967ms; no host is available yet"
     },
     {
-      "at": 1798509278081,
+      "at": 1798521943594,
+      "kind": "wait",
+      "hostId": "base-drpc",
+      "jobId": "scout-radar",
+      "message": "RATE WAIT: job=scout-radar wait=951ms; no host is available yet"
+    },
+    {
+      "at": 1798521944600,
+      "kind": "wait",
+      "hostId": "base-drpc",
+      "jobId": "scout-radar",
+      "message": "RATE WAIT: job=scout-radar wait=945ms; no host is available yet"
+    },
+    {
+      "at": 1798521945544,
+      "kind": "wait",
+      "hostId": "base-drpc",
+      "jobId": "scout-radar",
+      "message": "RATE WAIT: job=scout-radar wait=1ms; no host is available yet"
+    },
+    {
+      "at": 1798521945584,
+      "kind": "wait",
+      "hostId": "base-drpc",
+      "jobId": "scout-radar",
+      "message": "RATE WAIT: job=scout-radar wait=961ms; no host is available yet"
+    },
+    {
+      "at": 1798521946584,
+      "kind": "wait",
+      "hostId": "base-drpc",
+      "jobId": "scout-radar",
+      "message": "RATE WAIT: job=scout-radar wait=961ms; no host is available yet"
+    },
+    {
+      "at": 1798521947544,
+      "kind": "wait",
+      "hostId": "base-drpc",
+      "jobId": "scout-radar",
+      "message": "RATE WAIT: job=scout-radar wait=1ms; no host is available yet"
+    },
+    {
+      "at": 1798521947616,
       "kind": "wait",
       "hostId": "arbitrum-drpc",
-      "jobId": "system-one-feed",
-      "message": "RATE WAIT: job=system-one-feed wait=112ms; no host is available yet"
+      "jobId": "scout-radar",
+      "message": "RATE WAIT: job=scout-radar wait=949ms; no host is available yet"
     },
     {
-      "at": 1798509278228,
+      "at": 1798521948594,
       "kind": "wait",
       "hostId": "arbitrum-drpc",
-      "jobId": "system-one-feed",
-      "message": "RATE WAIT: job=system-one-feed wait=965ms; no host is available yet"
+      "jobId": "scout-radar",
+      "message": "RATE WAIT: job=scout-radar wait=971ms; no host is available yet"
     },
     {
-      "at": 1798509279233,
+      "at": 1798521949596,
       "kind": "wait",
       "hostId": "arbitrum-drpc",
-      "jobId": "system-one-feed",
-      "message": "RATE WAIT: job=system-one-feed wait=960ms; no host is available yet"
+      "jobId": "scout-radar",
+      "message": "RATE WAIT: job=scout-radar wait=969ms; no host is available yet"
     },
     {
-      "at": 1798509280230,
+      "at": 1798521950599,
       "kind": "wait",
       "hostId": "arbitrum-drpc",
-      "jobId": "system-one-feed",
-      "message": "RATE WAIT: job=system-one-feed wait=963ms; no host is available yet"
+      "jobId": "scout-radar",
+      "message": "RATE WAIT: job=scout-radar wait=966ms; no host is available yet"
     },
     {
-      "at": 1798509281237,
+      "at": 1798521951597,
       "kind": "wait",
       "hostId": "arbitrum-drpc",
-      "jobId": "system-one-feed",
-      "message": "RATE WAIT: job=system-one-feed wait=956ms; no host is available yet"
+      "jobId": "scout-radar",
+      "message": "RATE WAIT: job=scout-radar wait=968ms; no host is available yet"
     },
     {
-      "at": 1798509282236,
+      "at": 1798521952598,
       "kind": "wait",
       "hostId": "arbitrum-drpc",
-      "jobId": "system-one-feed",
-      "message": "RATE WAIT: job=system-one-feed wait=957ms; no host is available yet"
+      "jobId": "scout-radar",
+      "message": "RATE WAIT: job=scout-radar wait=967ms; no host is available yet"
+    },
+    {
+      "at": 1798521953598,
+      "kind": "wait",
+      "hostId": "arbitrum-drpc",
+      "jobId": "scout-radar",
+      "message": "RATE WAIT: job=scout-radar wait=967ms; no host is available yet"
     }
   ],
   "radarScan": {
@@ -1957,5 +2151,5 @@
       "skippedHosts": []
     }
   },
-  "writtenAtUtc": "2026-12-29T01:54:43.227Z"
+  "writtenAtUtc": "2026-12-29T05:25:56.403Z"
 }

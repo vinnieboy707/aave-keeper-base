@@ -3,6 +3,11 @@
   "source": ".env.example plus env names read by src/ and scripts/",
   "entries": [
     {
+      "name": "ACROSS_API_KEY",
+      "required": false,
+      "kind": "setting"
+    },
+    {
       "name": "ACTIONLINT_BIN",
       "required": false,
       "kind": "runtime"
@@ -1136,6 +1141,11 @@
       "name": "XDG_CURRENT_DESKTOP",
       "required": false,
       "kind": "runtime"
+    },
+    {
+      "name": "ZEROEX_API_KEY",
+      "required": false,
+      "kind": "setting"
     }
   ]
 }

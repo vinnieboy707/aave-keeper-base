@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-29 - Cross-chain arbitrage pricing and live 12-route scan in the scout radar (spec version 41)
+
+spec-version: 41
+spec-sha256: 351a5c981a061bfb01e1ecd32707ee16f9f3cc7c89dd1054f6b68f62bd246eef
+
+- **Sources and claims.** Ingested the four cross-chain sources (Chainflip route-pricing guide, 0x Cross-Chain API introduction, arXiv 2501.17335, Emergent Mind) into `docs/research/cross-chain-arbitrage-2026-12-29.md` with URL and PST read time; recorded 36 hard-number claims in `CROSS_CHAIN_CLAIMS` and five auxiliary 404 pages as FAILED with reasons.
+- **Pricing and gates.** Added `src/cross-chain-radar.ts`: breakeven = bridge fee bps + DEX fee bps + slippage bps + (gas both chains + fixed bridge fee)/size * 10,000; net subtracts every cost; shot requires net > 0 and gross spread >= 1.5x breakeven; missing or negative cost returns FAILED, never zero. Checks both directions on every chain pair (12 directed routes) and compares inventory vs bridge execution from measured bridge time and live price risk, naming the Chenzo funds-on-each-chain decision.
+- **Bridge wiring.** Added `src/cross-chain-bridges.ts` with 0x Cross-Chain quote/status (header `0x-api-key`, `ZEROEX_API_KEY`), Across `POST /v1/quotes` (Bearer, `ACROSS_API_KEY`, Solana unsupported per docs) and keyless Chainflip `GET /v2/quote` (Base unsupported, SOL listed on Solana only). Missing key returns NEEDS_KEY with no network call; key values never appear in results or reasons.
+- **Live scan 2026-12-28 21:25:32 PST.** `npm run scout:radar` exit 0, errors [], sends:false: Ethereum, Base and Arbitrum quote sets LIVE and Jupiter v2 LIVE; 12 routes tested, 2 priced, 0 passed, best net -$2.25559287 (arbitrum->ethereum, chainflip); ethereum->arbitrum net -$2.72625932; 36 gap rows; both priced routes fit INVENTORY with 162.13 s / 114.65 s bridge time against 9 s inventory median and negative margins; 0x/Across NEEDS_KEY, Base no live quote, Solana no common price pair. No route called profitable.
+- **Proofs.** Added 12 tests in `tests/cross-chain-radar.test.ts`; red/green proof rows 505-508 and KE-497 to KE-500 cover breakeven gas term, 1.5x shot gate, 0x missing-key guard and live price risk in execution comparison. Stats baseline 3,280 unit tests in 294 files. No key read, no signature, no send.
+- **Remaining items.** Chenzo key: `ZEROEX_API_KEY`, `ACROSS_API_KEY`. Chenzo money: inventory funds on each chain. Chenzo signature: real bridging. Chenzo decision: Solana flash lender. Outside live fact: second same-asset Solana/EVM price leg, a positive live route, V4 PoolKey, Curve/Balancer routes, Base/Camelot/BaseSwap facts, `SOL_RPC`. No money moved.
+
 Dated entries for the contract, the keeper and its documentation. One rule: every
 entry names its evidence — a commit, a block, a transaction — so a reader can
 check the date instead of trusting it. Log lines and attempt records report UTC and the same moment in America/Los_Angeles.

@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 314 |
-| Exported functions | 1227 |
-| Calls mapped | 6141 |
-| Tested by a call | 1227 |
+| Modules | 316 |
+| Exported functions | 1238 |
+| Calls mapped | 6249 |
+| Tested by a call | 1238 |
 | Untested | 0 |
 
 ## What the map records
@@ -767,6 +767,56 @@
 | `initialRunnerState` | 107 | `input: RunnerInitialState` | ContinuousRunnerState · keys: `attempts`, `consecutiveFailures`, `failures`, `gasDayUtc`, `gasPerAttemptUsd`, `gasUsdToday`, `health`, `hostIndex`, `hurtingLossShare`, `lastCode`, `lastReport`, `lossStreak`, `pairBlacklist`, `pairCooldownUntilMs`, `profitBarUsd`, `routeBackoffUntilMs`, `routeColdTrips`, `sizeMultiplier`, `startedAtMs`, `successes`, `swapsPaused`, `walletBalanceUsd`, `windowNetUsd` | none | `evaluateRunnerHealth`, `slice`, `toISOString` | yes |
 | `runContinuousCycle` | 329 | `initial: ContinuousRunnerState`, `deps: ContinuousRunnerDeps`, `queue: OpportunityQueue` | Promise<ContinuousCycleOutcome> (partial) · keys: `code`, `deadReport`, `health`, `item`, `netUsd`, `ok`, `queue`, `reason`, `state` | none | `String`, `advanceOpportunity`, `applyActionsList`, `applyLossStreak`, `attemptGasUsdOf`, `classifyRevert`, `clearLossStreak`, `dryRun`, `evaluateAllowlist`, `evaluateGasCaps`, `evaluatePriceFreshness`, `evaluateSize`, `failureRecordFor`, `findEligible`, `freshQuotes`, `killSwitchCheck`, `log`, `mapRefusal`, `markFailed`, `max`, `min`, `netAfterFees`, `now`, `onFailure`, `pairKeyOf`, `readWalletOrThrow`, `refreshHealth`, `refuse`, `reportDeadIfNeeded`, `restoreSizeAfterWin`, `rollGasDay`, `round`, `submit`, `verifySubmissionReceipt`, `walletFloorRefusal` | yes |
 | `runContinuousRunner` | 720 | `initial: { state: ContinuousRunnerState; queue: OpportunityQueue }`, `deps: ContinuousRunnerDeps`, `options: ContinuousRunnerOptions` (optional) | Promise<{ state: ContinuousRunnerState; queue: OpportunityQueue; cycles: ContinuousCycleOutcome[] }> · keys: `cycles`, `queue`, `state` | none | `onCycle`, `push`, `runContinuousCycle`, `setTimeout`, `wait` | yes |
+
+## `src/cross-chain-bridges.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `zeroExKeyPresent` | 117 | `env: NodeJS.ProcessEnv` | boolean (partial) | none | `keyFromEnv` | yes |
+| `zeroExCrossChainQuote` | 127 | `input: {
+  env: NodeJS.ProcessEnv;
+  request: ZeroExQuoteRequest;
+  fetchImpl: BridgeFetch;
+  now?: () => number;
+}` | Promise<ZeroExResult> · keys: `bridge`, `bridgeNativeFee`, `bridgeProvider`, `buyAmount`, `code`, `estimatedTimeSeconds`, `integratorFee`, `minBuyAmount`, `ok`, `providerAppFee`, `quoteId`, `readAtUtc`, `reason`, `sellAmount`, `totalNetworkFeeRaw`, `zeroExFee` | none | `String`, `asRecord`, `errorFromBody`, `feeRow`, `fetchImpl`, `firstLine`, `isArray`, `keyFromEnv`, `now`, `numberField`, `parse`, `stringify`, `test`, `text`, `textField`, `timeout`, `toISOString`, `toString` | yes |
+| `zeroExCrossChainStatus` | 226 | `input: {
+  env: NodeJS.ProcessEnv;
+  originChain: CrossChain;
+  originTxHash: string;
+  quoteId?: string;
+  fetchImpl: BridgeFetch;
+  now?: () => number;
+}` | Promise<ZeroExStatusResult> · keys: `bridge`, `bridgeProvider`, `code`, `ok`, `readAtUtc`, `reason`, `status`, `transactions`, `zid` | none | `String`, `asRecord`, `errorFromBody`, `fetchImpl`, `firstLine`, `isArray`, `keyFromEnv`, `now`, `parse`, `set`, `test`, `text`, `textField`, `timeout`, `toISOString`, `toString`, `trim` | yes |
+| `acrossKeyPresent` | 324 | `env: NodeJS.ProcessEnv` | boolean (partial) | none | `keyFromEnv` | yes |
+| `acrossQuote` | 350 | `input: {
+  env: NodeJS.ProcessEnv;
+  request: AcrossQuoteRequest;
+  fetchImpl: BridgeFetch;
+  now?: () => number;
+}` | Promise<AcrossResult> · keys: `bridge`, `code`, `destinationAmount`, `destinationMinAmount`, `expectedFillTimeMs`, `expiresAt`, `gasEstimates`, `ok`, `orderId`, `readAtUtc`, `reason`, `totalFeeAmount`, `totalFeeUsd`, `transferFeeAmount` | none | `acrossGas`, `asRecord`, `chainIdFor`, `errorFromBody`, `fetchImpl`, `firstLine`, `keyFromEnv`, `now`, `numberField`, `parse`, `stringify`, `test`, `text`, `textField`, `timeout`, `toISOString` | yes |
+| `chainflipQuote` | 485 | `input: {
+  from: CrossChain;
+  to: CrossChain;
+  asset: ChainflipAsset;
+  amountRaw: string;
+  fetchImpl: BridgeFetch;
+  now?: () => number;
+}` | Promise<ChainflipResult> · keys: `bridge`, `code`, `egressAmount`, `estimatedDurationSeconds`, `feeRaw`, `includedFees`, `livePriceRiskBps`, `lowLiquidityWarning`, `ok`, `readAtUtc`, `reason`, `recommendedSlippageTolerancePercent`, `type` | none | `BigInt`, `asRecord`, `chainflipSupports`, `errorFromBody`, `fetchImpl`, `filter`, `find`, `firstLine`, `isArray`, `map`, `now`, `numberField`, `parse`, `push`, `stringify`, `test`, `text`, `textField`, `timeout`, `toISOString`, `toString`, `toUpperCase` | yes |
+
+## `src/cross-chain-radar.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `crossChainDirectedPairs` | 307 | `chains: readonly CrossChain[]` (optional) | { from: CrossChain; to: CrossChain; key: string }[] (partial) | none | `push` | yes |
+| `priceCrossChainRoute` | 365 | `input: CrossChainCosts` | CrossChainPriceResult · keys: `ok`, `pricing`, `reason` | none | `filter`, `finite`, `join`, `map`, `round` | yes |
+| `compareCrossChainExecution` | 455 | `input: CrossChainExecutionInput` | CrossChainExecutionComparison · keys: `faster`, `fits`, `inventoryNeed`, `reason` | none | `finite`, `round` | yes |
+| `buildCrossChainRouteReport` | 602 | `input: CrossChainRouteInput` | CrossChainRouteReport · keys: `best`, `executionNote`, `gaps`, `passed`, `priced`, `readAtPt`, `routes`, `routesTested`, `sizeUsd` | none | `commonAsset`, `compareCrossChainExecution`, `crossChainDirectedPairs`, `fail`, `filter`, `finite`, `get`, `join`, `map`, `priceCrossChainRoute`, `push`, `round`, `sort` | yes |
+| `validateCrossChainRegistry` | 805 | `input: {
+  sources?: readonly CrossChainSource[];
+  failedDocs?: readonly CrossChainSource[];
+  claims?: readonly CrossChainClaim[];
+  bridges?: readonly CrossChainBridge[];
+}` (optional) | CrossChainRegistryValidation · keys: `counts`, `ok`, `problems` | none | `add`, `crossChainDirectedPairs`, `find`, `has`, `includes`, `join`, `map`, `push`, `startsWith`, `stringify`, `test`, `trim` | yes |
 
 ## `src/crossing-eta.ts`
 
