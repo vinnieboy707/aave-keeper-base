@@ -4542,10 +4542,14 @@
         {
           "at": "2026-12-29T11:06:14Z",
           "note": "freebuff: Wrote reports/profit-scan-2026-12-29.md: profit:report and check:profit-track exit 0 with 0 attempts and no ledger; Supabase public.fee_ledger 0 rows and public.chain_trade_intents 1 proposed row (cbBTC>cbZEC, 45.00 USD) via SUPABASE_SERVICE_PRIVATE; mainnet, Base and Arbitrum owner/operator native and USDC reads confirmed by two RPC roads each."
+        },
+        {
+          "at": "2026-12-29T11:17:25Z",
+          "note": "freebuff: Resynced vocabulary canon to include the new report, OPEN-WORK item and handoff entry; check:vocabulary exits 0 with 0 orphans"
         }
       ],
-      "closed": "2026-12-29T11:06:14Z",
-      "proof": "reports/profit-scan-2026-12-29.md written with every number, source and PST read time; Supabase reads succeeded and confirmed twice; balances confirmed by two RPC roads each; no money moved"
+      "closed": "2026-12-29T11:17:25Z",
+      "proof": "reports/profit-scan-2026-12-29.md written with every number, source and PST read time; Supabase reads succeeded and confirmed twice; balances confirmed by two RPC roads each; vocabulary canon resynced; no money moved"
     },
     {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
