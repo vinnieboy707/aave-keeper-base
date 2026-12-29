@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 316 |
-| Exported functions | 1238 |
-| Calls mapped | 6249 |
-| Tested by a call | 1238 |
+| Modules | 317 |
+| Exported functions | 1245 |
+| Calls mapped | 6285 |
+| Tested by a call | 1245 |
 | Untested | 0 |
 
 ## What the map records
@@ -461,6 +461,13 @@
 | `formatSprayStreak` | 547 | `result: SprayResult` | string (partial) | none | none | yes |
 | `runArbSpray` | 598 | `deps: SprayDeps` | Promise<SprayResult> (partial) · keys: `atLosAngeles`, `atUtc`, `attempts`, `burst`, `chain`, `detail`, `edgeId`, `quotes`, `reverts`, `sizeUsd`, `stop`, `streak`, `successes`, `trail`, `waits` | none | `arbCapVerdict`, `arbFloorVerdict`, `dualTime`, `endedByFor`, `errorLine`, `finish`, `freshQuote`, `isFinite`, `now`, `push`, `readNow`, `round8`, `send`, `setTimeout`, `sleep`, `sprayOptions`, `sprayPositionVerdict`, `state` | yes |
 
+## `src/arbitrage-playbooks.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `canBaseBackrun` | 298 | `input: { seesPendingSwap: boolean; landsNextBlock: boolean }` | {   can: boolean;   rank: BaseBackrunRank;   reason: string; } · keys: `can`, `rank`, `reason` | none | `filter`, `join` | yes |
+| `validateArbitragePlaybooks` | 321 | none | ArbitragePlaybookValidation · keys: `counts`, `ok`, `problems` | none | `add`, `canBaseBackrun`, `find`, `has`, `includes`, `isFinite`, `push`, `some`, `startsWith`, `test` | yes |
+
 ## `src/arbitrage.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
@@ -807,11 +814,22 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `crossChainDirectedPairs` | 307 | `chains: readonly CrossChain[]` (optional) | { from: CrossChain; to: CrossChain; key: string }[] (partial) | none | `push` | yes |
-| `priceCrossChainRoute` | 365 | `input: CrossChainCosts` | CrossChainPriceResult · keys: `ok`, `pricing`, `reason` | none | `filter`, `finite`, `join`, `map`, `round` | yes |
-| `compareCrossChainExecution` | 455 | `input: CrossChainExecutionInput` | CrossChainExecutionComparison · keys: `faster`, `fits`, `inventoryNeed`, `reason` | none | `finite`, `round` | yes |
-| `buildCrossChainRouteReport` | 602 | `input: CrossChainRouteInput` | CrossChainRouteReport · keys: `best`, `executionNote`, `gaps`, `passed`, `priced`, `readAtPt`, `routes`, `routesTested`, `sizeUsd` | none | `commonAsset`, `compareCrossChainExecution`, `crossChainDirectedPairs`, `fail`, `filter`, `finite`, `get`, `join`, `map`, `priceCrossChainRoute`, `push`, `round`, `sort` | yes |
-| `validateCrossChainRegistry` | 805 | `input: {
+| `crossChainDirectedPairs` | 494 | `chains: readonly CrossChain[]` (optional) | { from: CrossChain; to: CrossChain; key: string }[] (partial) | none | `push` | yes |
+| `priceCrossChainRoute` | 564 | `input: CrossChainCosts` | CrossChainPriceResult · keys: `ok`, `pricing`, `reason` | none | `filter`, `finite`, `join`, `map`, `round`, `toLocaleString` | yes |
+| `compareCrossChainExecution` | 675 | `input: CrossChainExecutionInput` | CrossChainExecutionComparison · keys: `faster`, `fits`, `inventoryNeed`, `reason` | none | `finite`, `round` | yes |
+| `hummingbotPrecheck` | 743 | `input: HummingbotPrecheckInput` | HummingbotPrecheck (partial) · keys: `netBps`, `ok`, `reason` | none | `String`, `finite`, `round` | yes |
+| `thorChainSlip` | 806 | `beforePriceUsd: number`, `afterPriceUsd: number`, `externalPriceUsd: number` | ThorChainResult<ThorChainSlip> · keys: `ok`, `reason`, `value` | none | `String`, `abs`, `finite`, `round` | yes |
+| `thorChainCascade` | 842 | `input: {
+  poolPriceUsd: number;
+  externalPriceUsd: number;
+  fractionOfImbalance?: number;
+  steps?: number;
+  feeBps?: number | null;
+}` | ThorChainResult<ThorChainCascade> (partial) · keys: `ok`, `reason`, `value` | none | `String`, `finite`, `isInteger`, `push`, `round`, `thorChainSlip` | yes |
+| `buildSpreadScanTable` | 960 | `input: { dexSourceAvailable?: boolean; rows?: readonly SpreadScanRow[] }` (optional) | SpreadScanTable (partial) · keys: `reason`, `rows`, `status` | none | `finite`, `forEach`, `join`, `map`, `push`, `trim` | yes |
+| `scanCadenceForChain` | 1021 | `chain: string`, `blockSeconds: number | null | undefined` | ScanCadence · keys: `blockSeconds`, `chain`, `emptyBlockSharePct`, `lifetimeBlocks`, `lifetimeSeconds`, `maxPollSeconds`, `reason`, `recommendedPollSeconds`, `status` | none | `String`, `finite`, `round` | yes |
+| `buildCrossChainRouteReport` | 1174 | `input: CrossChainRouteInput` | CrossChainRouteReport · keys: `best`, `executionNote`, `gaps`, `passed`, `priced`, `readAtPt`, `routes`, `routesTested`, `sendGate`, `sizeUsd` | none | `commonAsset`, `compareCrossChainExecution`, `crossChainDirectedPairs`, `fail`, `filter`, `finite`, `get`, `hummingbotPrecheck`, `join`, `map`, `priceCrossChainRoute`, `push`, `round`, `sort` | yes |
+| `validateCrossChainRegistry` | 1418 | `input: {
   sources?: readonly CrossChainSource[];
   failedDocs?: readonly CrossChainSource[];
   claims?: readonly CrossChainClaim[];

@@ -5946,7 +5946,7 @@
       "title": "Cross-chain batch 2/3 ingest, Hummingbot send gate precheck and per-chain playbooks",
       "state": "open",
       "opened": "2026-12-29T07:11:40Z",
-      "next": "Push fix, rerun full verify and wrapup, report remaining items.",
+      "next": "Commit, push, rerun verify and wrapup, report remaining items.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -5957,14 +5957,18 @@
         {
           "at": "2026-12-29T07:22:07Z",
           "note": "freebuff: Fixed verify typecheck errors in tests/arbitrage-playbooks.test.ts: removed unused SPREADSCAN_LIVE_STATUS import and narrowed spreadDown.reason; tsconfig.tests typecheck exit 0 and 22 tests exit 0."
+        },
+        {
+          "at": "2026-12-29T07:42:23Z",
+          "note": "freebuff: Fixed verify failures: docs/INDEX.md proof count updated to 516, ran integrity:sync to refresh data/api-map.json and docs/MAP.md for the new playbook module, then resynced vocabulary canon to include the new handoff logs and test edits."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/29209f5aad7a95c4f6245b81",
-        "at": "2026-12-29T07:22:07Z",
-        "expires": "2026-12-29T11:22:07Z"
+        "at": "2026-12-29T07:42:23Z",
+        "expires": "2026-12-29T11:42:23Z"
       }
     }
   ]

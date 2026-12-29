@@ -3562,6 +3562,7 @@
           "callers": [
             "scripts/profit-report.ts",
             "scripts/repair.ts",
+            "src/arbitrage-playbooks.ts",
             "src/hidden-input.ts",
             "src/logger.ts",
             "src/phone-finish.ts",
@@ -8314,6 +8315,111 @@
           "refusals": [],
           "callers": [
             "scripts/arb-spray.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/arbitrage-playbooks.ts",
+      "sha256": "39b2d03e07979ea2ca6adcc14fef3d1faf7814ed4c1f0eea61ff42bbcea38d6b",
+      "lines": 388,
+      "imports": [
+        {
+          "local": "SCOUT_FLASH_LENDERS",
+          "imported": "SCOUT_FLASH_LENDERS",
+          "from": "./scout-radar.js"
+        },
+        {
+          "local": "SCOUT_VENUES",
+          "imported": "SCOUT_VENUES",
+          "from": "./scout-radar.js"
+        },
+        {
+          "local": "SOLANA_NO_FLASH_LENDER",
+          "imported": "SOLANA_NO_FLASH_LENDER",
+          "from": "./scout-radar.js"
+        },
+        {
+          "local": "KUCOIN_MIN_SIZE_USD_HIGH",
+          "imported": "KUCOIN_MIN_SIZE_USD_HIGH",
+          "from": "./cross-chain-radar.js"
+        },
+        {
+          "local": "KUCOIN_MIN_SIZE_USD_LOW",
+          "imported": "KUCOIN_MIN_SIZE_USD_LOW",
+          "from": "./cross-chain-radar.js"
+        },
+        {
+          "local": "KUCOIN_MINIMUM_NOTE",
+          "imported": "KUCOIN_MINIMUM_NOTE",
+          "from": "./cross-chain-radar.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/arbitrage-playbooks.ts",
+          "name": "canBaseBackrun",
+          "line": 298,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ seesPendingSwap: boolean; landsNextBlock: boolean }",
+              "optional": false
+            }
+          ],
+          "returns": "{\n  can: boolean;\n  rank: BaseBackrunRank;\n  reason: string;\n}",
+          "returnKeys": [
+            "can",
+            "rank",
+            "reason"
+          ],
+          "complete": true,
+          "calls": [
+            "filter",
+            "join"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/scout-radar.ts"
+          ]
+        },
+        {
+          "module": "src/arbitrage-playbooks.ts",
+          "name": "validateArbitragePlaybooks",
+          "line": 321,
+          "params": [],
+          "returns": "ArbitragePlaybookValidation",
+          "returnKeys": [
+            "counts",
+            "ok",
+            "problems"
+          ],
+          "complete": true,
+          "calls": [
+            "add",
+            "canBaseBackrun",
+            "find",
+            "has",
+            "includes",
+            "isFinite",
+            "push",
+            "some",
+            "startsWith",
+            "test"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/scout-radar.ts"
           ]
         }
       ]
@@ -13944,14 +14050,14 @@
     },
     {
       "path": "src/cross-chain-radar.ts",
-      "sha256": "f5c3f9a0f40d02b0b6ec128b2c8f397cb59b579706fee2f3c895f5022fa51f3b",
-      "lines": 906,
+      "sha256": "740de6d5b01f172d19b76292d1375a11a642e00b6c0fd46c7b5f7cef59b37556",
+      "lines": 1550,
       "imports": [],
       "functions": [
         {
           "module": "src/cross-chain-radar.ts",
           "name": "crossChainDirectedPairs",
-          "line": 307,
+          "line": 494,
           "params": [
             {
               "name": "chains",
@@ -13979,7 +14085,7 @@
         {
           "module": "src/cross-chain-radar.ts",
           "name": "priceCrossChainRoute",
-          "line": 365,
+          "line": 564,
           "params": [
             {
               "name": "input",
@@ -13999,7 +14105,8 @@
             "finite",
             "join",
             "map",
-            "round"
+            "round",
+            "toLocaleString"
           ],
           "writes": {
             "files": [],
@@ -14012,7 +14119,7 @@
         {
           "module": "src/cross-chain-radar.ts",
           "name": "compareCrossChainExecution",
-          "line": 455,
+          "line": 675,
           "params": [
             {
               "name": "input",
@@ -14042,8 +14149,196 @@
         },
         {
           "module": "src/cross-chain-radar.ts",
+          "name": "hummingbotPrecheck",
+          "line": 743,
+          "params": [
+            {
+              "name": "input",
+              "type": "HummingbotPrecheckInput",
+              "optional": false
+            }
+          ],
+          "returns": "HummingbotPrecheck",
+          "returnKeys": [
+            "netBps",
+            "ok",
+            "reason"
+          ],
+          "complete": false,
+          "calls": [
+            "String",
+            "finite",
+            "round"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/cross-chain-radar.ts",
+          "name": "thorChainSlip",
+          "line": 806,
+          "params": [
+            {
+              "name": "beforePriceUsd",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "afterPriceUsd",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "externalPriceUsd",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "ThorChainResult<ThorChainSlip>",
+          "returnKeys": [
+            "ok",
+            "reason",
+            "value"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "abs",
+            "finite",
+            "round"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/cross-chain-radar.ts",
+          "name": "thorChainCascade",
+          "line": 842,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  poolPriceUsd: number;\n  externalPriceUsd: number;\n  fractionOfImbalance?: number;\n  steps?: number;\n  feeBps?: number | null;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "ThorChainResult<ThorChainCascade>",
+          "returnKeys": [
+            "ok",
+            "reason",
+            "value"
+          ],
+          "complete": false,
+          "calls": [
+            "String",
+            "finite",
+            "isInteger",
+            "push",
+            "round",
+            "thorChainSlip"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/cross-chain-radar.ts",
+          "name": "buildSpreadScanTable",
+          "line": 960,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ dexSourceAvailable?: boolean; rows?: readonly SpreadScanRow[] }",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "SpreadScanTable",
+          "returnKeys": [
+            "reason",
+            "rows",
+            "status"
+          ],
+          "complete": false,
+          "calls": [
+            "finite",
+            "forEach",
+            "join",
+            "map",
+            "push",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/scout-radar.ts"
+          ]
+        },
+        {
+          "module": "src/cross-chain-radar.ts",
+          "name": "scanCadenceForChain",
+          "line": 1021,
+          "params": [
+            {
+              "name": "chain",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "blockSeconds",
+              "type": "number | null | undefined",
+              "optional": false
+            }
+          ],
+          "returns": "ScanCadence",
+          "returnKeys": [
+            "blockSeconds",
+            "chain",
+            "emptyBlockSharePct",
+            "lifetimeBlocks",
+            "lifetimeSeconds",
+            "maxPollSeconds",
+            "reason",
+            "recommendedPollSeconds",
+            "status"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "finite",
+            "round"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/scout-radar.ts"
+          ]
+        },
+        {
+          "module": "src/cross-chain-radar.ts",
           "name": "buildCrossChainRouteReport",
-          "line": 602,
+          "line": 1174,
           "params": [
             {
               "name": "input",
@@ -14061,6 +14356,7 @@
             "readAtPt",
             "routes",
             "routesTested",
+            "sendGate",
             "sizeUsd"
           ],
           "complete": true,
@@ -14072,6 +14368,7 @@
             "filter",
             "finite",
             "get",
+            "hummingbotPrecheck",
             "join",
             "map",
             "priceCrossChainRoute",
@@ -14092,7 +14389,7 @@
         {
           "module": "src/cross-chain-radar.ts",
           "name": "validateCrossChainRegistry",
-          "line": 805,
+          "line": 1418,
           "params": [
             {
               "name": "input",
@@ -15673,6 +15970,7 @@
             "scripts/fork-mainnet.ts",
             "scripts/jobs.ts",
             "scripts/report.ts",
+            "scripts/scout-radar.ts",
             "scripts/supabase-sync.ts",
             "scripts/verify-contract.ts",
             "src/aave-health-sweep.ts",
@@ -15681,6 +15979,7 @@
             "src/activation.ts",
             "src/agent-fleet.ts",
             "src/allow-paths.ts",
+            "src/arbitrage-playbooks.ts",
             "src/block-heartbeat.ts",
             "src/bundle-preflight.ts",
             "src/chain-paths.ts",
@@ -27796,6 +28095,7 @@
             "src/api-routes.ts",
             "src/arb-size.ts",
             "src/arb-spray-measure.ts",
+            "src/arbitrage-playbooks.ts",
             "src/arbitrage.ts",
             "src/caps.ts",
             "src/continuous-runner.ts",
@@ -34886,8 +35186,10 @@
             "scripts/activate.ts",
             "scripts/guide.ts",
             "scripts/loops-check.ts",
+            "scripts/scout-radar.ts",
             "scripts/timeline.ts",
             "src/activation.ts",
+            "src/arbitrage-playbooks.ts",
             "src/notices.ts",
             "src/timeline.ts"
           ]
@@ -50709,6 +51011,7 @@
             "scripts/replay.ts",
             "scripts/time-chain-paths.ts",
             "scripts/venue-lender-matrix.ts",
+            "src/arbitrage-playbooks.ts",
             "src/bundle.ts",
             "src/config.ts",
             "src/cross-chain-radar.ts",
@@ -64419,8 +64722,8 @@
     },
     {
       "path": "scripts/scout-radar.ts",
-      "sha256": "93f5c414386f9b21fcfafab20e8c6c6c9cfbb5c7e151e9b18afa5ccf8e41d276",
-      "lines": 635,
+      "sha256": "9c42d323a526ad22223e3330a99f74fdb52e70923f0b59ee8c967f0123367af0",
+      "lines": 673,
       "imports": [
         {
           "local": "createPublicClient",
@@ -64563,6 +64866,11 @@
           "from": "../src/cross-chain-radar.js"
         },
         {
+          "local": "CROSS_CHAIN_DATASET_CHECK",
+          "imported": "CROSS_CHAIN_DATASET_CHECK",
+          "from": "../src/cross-chain-radar.js"
+        },
+        {
           "local": "CROSS_CHAIN_FAILED_DOC_READS",
           "imported": "CROSS_CHAIN_FAILED_DOC_READS",
           "from": "../src/cross-chain-radar.js"
@@ -64578,13 +64886,28 @@
           "from": "../src/cross-chain-radar.js"
         },
         {
+          "local": "THORCHAIN_FEE_NOTE",
+          "imported": "THORCHAIN_FEE_NOTE",
+          "from": "../src/cross-chain-radar.js"
+        },
+        {
           "local": "buildCrossChainRouteReport",
           "imported": "buildCrossChainRouteReport",
           "from": "../src/cross-chain-radar.js"
         },
         {
+          "local": "buildSpreadScanTable",
+          "imported": "buildSpreadScanTable",
+          "from": "../src/cross-chain-radar.js"
+        },
+        {
           "local": "crossChainDirectedPairs",
           "imported": "crossChainDirectedPairs",
+          "from": "../src/cross-chain-radar.js"
+        },
+        {
+          "local": "scanCadenceForChain",
+          "imported": "scanCadenceForChain",
           "from": "../src/cross-chain-radar.js"
         },
         {
@@ -64611,6 +64934,36 @@
           "local": "CrossChainPriceRead",
           "imported": "CrossChainPriceRead",
           "from": "../src/cross-chain-radar.js"
+        },
+        {
+          "local": "BASE_BACKRUN_MEASUREMENT",
+          "imported": "BASE_BACKRUN_MEASUREMENT",
+          "from": "../src/arbitrage-playbooks.js"
+        },
+        {
+          "local": "BOTTLENECK_SOURCES",
+          "imported": "BOTTLENECK_SOURCES",
+          "from": "../src/arbitrage-playbooks.js"
+        },
+        {
+          "local": "CHAIN_PLAYBOOKS",
+          "imported": "CHAIN_PLAYBOOKS",
+          "from": "../src/arbitrage-playbooks.js"
+        },
+        {
+          "local": "SMALL_BOT_EDGES",
+          "imported": "SMALL_BOT_EDGES",
+          "from": "../src/arbitrage-playbooks.js"
+        },
+        {
+          "local": "canBaseBackrun",
+          "imported": "canBaseBackrun",
+          "from": "../src/arbitrage-playbooks.js"
+        },
+        {
+          "local": "validateArbitragePlaybooks",
+          "imported": "validateArbitragePlaybooks",
+          "from": "../src/arbitrage-playbooks.js"
         },
         {
           "local": "SCOUT_APIS",
