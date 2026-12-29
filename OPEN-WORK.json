@@ -4531,6 +4531,23 @@
       "proof": "Live scan exit 0 wrote data/venue-matrix-2026-12-28.json: 3 chains, 173 venue rows read (129 OK, 44 FAILED), 13 assets, 1017 pairs (758 tradable, 259 oracle), top 20 per size, 0 pairs clear zero net at 00/,000/0,000; best net -0.305912, -3.152318, -32.059901; red proof exit 1 with sha256 ac05d3887a57 restored byte-identical and green exit 0. No key read, no send, no money moved."
     },
     {
+      "id": "daily-profit-scan-2026-12-29-pacific",
+      "title": "Daily profit scan 2026-12-29 (Pacific)",
+      "state": "done",
+      "opened": "2026-12-29T11:04:00Z",
+      "next": "Chenzo funds the mainnet operator to the 0.005 ETH floor and approves the live sender and held deploy; keeper stays dry run and moves no money until then.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-29T11:06:14Z",
+          "note": "freebuff: Wrote reports/profit-scan-2026-12-29.md: profit:report and check:profit-track exit 0 with 0 attempts and no ledger; Supabase public.fee_ledger 0 rows and public.chain_trade_intents 1 proposed row (cbBTC>cbZEC, 45.00 USD) via SUPABASE_SERVICE_PRIVATE; mainnet, Base and Arbitrum owner/operator native and USDC reads confirmed by two RPC roads each."
+        }
+      ],
+      "closed": "2026-12-29T11:06:14Z",
+      "proof": "reports/profit-scan-2026-12-29.md written with every number, source and PST read time; Supabase reads succeeded and confirmed twice; balances confirmed by two RPC roads each; no money moved"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
