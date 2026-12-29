@@ -19,6 +19,7 @@ import { log, setDebug } from './logger.js';
 import { appendAudit, loadPolicy, loadState, saveState } from './policy.js';
 import { assessLiveSigner, attachKeeperSigner } from './signer.js';
 import { predictFromWatch, type PredictionConfig } from './account-predictions.js';
+import { HOT_NINETEEN_ACCOUNTS } from './every-block-watch.js';
 import { HotList, Poke } from './hot-list.js';
 import { readAccountsAtHead, TriggerRunner, type HealthReading, type TriggerSocket } from './triggers.js';
 
@@ -280,6 +281,7 @@ async function main(): Promise<void> {
     flags: cfg.triggers,
     users: () => hotBook.users(Date.now(), { armTtlMs: cfg.armTtlMs, sweepMs: cfg.sweepMs }),
     priorityUsers: () => PRIORITY_ACCOUNTS,
+    everyBlockUsers: () => HOT_NINETEEN_ACCOUNTS,
     currentBlock: () => client.getBlockNumber(),
     hot: hotBook,
     onHealth: onHealthRead,

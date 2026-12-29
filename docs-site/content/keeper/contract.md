@@ -4,7 +4,7 @@ The only deployable contract is `contracts/FlashLiquidator.sol` (Tier 0). Everyt
 
 The universal contract merged the old route executor into one source:
 
-- `FlashLiquidator` is the front door: constructor, `configureUniversal`, three entry points, admin setters, pause, rescue, reentrancy lock, gas cap and caps. Size is 22,702 B against the 24,576 B EIP-170 limit; initcode is 48,886 B (measured with `forge build --sizes`, solc 0.8.26, optimizer 200 runs).
+- `FlashLiquidator` is the front door: constructor, `configureUniversal`, three entry points, admin setters, pause, rescue, reentrancy lock, gas cap and caps. Size is 22,591 B against the 24,576 B EIP-170 limit; initcode is 48,674 B (measured with `forge build --sizes`, solc 0.8.26, optimizer 200 runs).
 - `UniversalCallbacks` is a delegatecall module deployed by the constructor. It holds the 18-way loan dispatcher, 17 provider callbacks and the V4 unlock callback. It is 24,403 B, leaving 173 B of margin. It is not a second deployable contract.
 - `UniversalLiquidatorBase` is abstract and has no own runtime.
 

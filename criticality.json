@@ -448,10 +448,10 @@
       "path": "data/stats.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m356 adds 21 tests in 4 new files (death-loop 8, past-auto-heal 5, keeper-supervisor-death-loop 3, lender-chain-matrix 5) and 1 safe-list entry in tests/script-failure-gate.test.ts; m358 adds 21 tests in tests/dive-board.test.ts and 1 safe-list entry in tests/script-failure-gate.test.ts; m359 adds 8 tests (lender-chain-matrix 6, solana-liquidation 2): 2,890 tests in 258 files; m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json; m360 adds 3 tests in tests/docs-site.test.ts: 2,893 tests in 259 files. m363 adds 6 tests in tests/scout-targets.test.ts: 2,899 tests in 260 files. m363 daily ops adds 9 tests in tests/daily-ops.test.ts: 2,910 tests in 261 files; m364 adds 9 tests in tests/site.test.ts: 2,919 tests in 262 files; m366 adds 14 tests in tests/opportunity-radar.test.ts: 2,933 tests in 263 files; m368 adds 10 tests in tests/rate-budget.test.ts and 1 live telemetry test in tests/site.test.ts: 2,960 tests in 265 files. m369 adds 12 tests in tests/self-maintain.test.ts: 2,972 tests in 266 files. m370 adds 3 tests in tests/rate-budget.test.ts: 2,975 tests in 266 files. m371 adds 8 tests (tests/debt-money.test.ts 3, tests/price-hook.test.ts 4, tests/market.test.ts 1): 2,983 tests in 266 files. m372 adds 4 tests (tests/ledger.test.ts 1, tests/self-maintain.test.ts 2, tests/m339-strict-standard.test.ts 1): 2,987 tests in 266 files; m372 follow-up adds 18 tests in tests/dive-noise.test.ts, tests/price-ping.test.ts, tests/opportunity-queue.test.ts and tests/executor-double-tap.test.ts plus 1 noise-dive webhook test in tests/watch-near-alerts.test.ts: 3,051 tests in 273 files. m373 adds 27 tests in tests/continuous-runner.test.ts (11), tests/revert-taxonomy.test.ts (6), tests/runner-health.test.ts (4), tests/flash-lender-charts.test.ts (5) and tests/flash-lender-repayment-rules.test.ts (1), plus 1 flash-lender-charts safe-script test in tests/script-failure-gate.test.ts: 3,079 tests in 277 files. m376 adds 3 tests (2 in tests/backlog-lessons.test.ts, 1 in tests/execute.test.ts): 3,110 unit tests in 280 files. m376 follow-up adds 4 tests: 3,114 unit tests in 280 files. m377 sets the unit baseline for the connected integrations and payout report tests and the merged m376 updates; arb-spray adds 27 tests in tests/arb-spray.test.ts: 3,158 tests in 283 files; dashboard adds 26 tests in tests/terminal-dashboard.test.ts: 3,184 tests in 284 files; resumed spray adds 18 tests in tests/arb-spray-measure.test.ts (9) and tests/arb-spray-ready.test.ts (9) plus 1 attempt-log test in tests/arb-spray.test.ts: 3,217 tests in 288 files (repeat ping 8 tests in tests/arb-spray-ping.test.ts, consecutive hit streak 6 tests in tests/arb-spray-streak.test.ts); initial-scan rate budget backoff adds 1 test in tests/arb-spray-ping.test.ts: 3,218 tests in 288 files; venue matrix adds 7 tests in tests/venue-matrix.test.ts: 3,225 tests in 289 files. m378 adds 7 tests in tests/lender-rules.test.ts: 3,232 tests in 290 files; contract gap scan adds 6 tests in tests/verification-universal-source.test.ts: 3,239 tests in 291 files.",
+      "role": "Committed baseline for the stats gate (npm run check:stats). Holds fourteen stored figures with value, n, window, source pointer and bound (eight gas/fee figures, the four m264 arbitrage live quote nets and the two 2026-12-23 Aave history scan totals); baseline test file and test counts for unit, brain, relay, contracts and audit suites (unit 2,820 tests in 252 files after the m322 follow-up adds 10 tests in tests/aave-health-sweep.test.ts, the true registered count that equals a real npm test pass count); m356 adds 21 tests in 4 new files (death-loop 8, past-auto-heal 5, keeper-supervisor-death-loop 3, lender-chain-matrix 5) and 1 safe-list entry in tests/script-failure-gate.test.ts; m358 adds 21 tests in tests/dive-board.test.ts and 1 safe-list entry in tests/script-failure-gate.test.ts; m359 adds 8 tests (lender-chain-matrix 6, solana-liquidation 2): 2,890 tests in 258 files; m335 adds 45 tests in 4 new files and 4 tests in tests/mainnet-oracle.test.ts; declares the unit test count and file count so the gate fails loudly when this entry and data/stats.json disagree; two contract address records (Base 8453 in data/executor-deployment.json, mainnet 1 in data/mainnet-deployment.json) with chain id, block, read time and code hash; and the gate that requires every reference-doc and data address in data/address-provenance.json; m360 adds 3 tests in tests/docs-site.test.ts: 2,893 tests in 259 files. m363 adds 6 tests in tests/scout-targets.test.ts: 2,899 tests in 260 files. m363 daily ops adds 9 tests in tests/daily-ops.test.ts: 2,910 tests in 261 files; m364 adds 9 tests in tests/site.test.ts: 2,919 tests in 262 files; m366 adds 14 tests in tests/opportunity-radar.test.ts: 2,933 tests in 263 files; m368 adds 10 tests in tests/rate-budget.test.ts and 1 live telemetry test in tests/site.test.ts: 2,960 tests in 265 files. m369 adds 12 tests in tests/self-maintain.test.ts: 2,972 tests in 266 files. m370 adds 3 tests in tests/rate-budget.test.ts: 2,975 tests in 266 files. m371 adds 8 tests (tests/debt-money.test.ts 3, tests/price-hook.test.ts 4, tests/market.test.ts 1): 2,983 tests in 266 files. m372 adds 4 tests (tests/ledger.test.ts 1, tests/self-maintain.test.ts 2, tests/m339-strict-standard.test.ts 1): 2,987 tests in 266 files; m372 follow-up adds 18 tests in tests/dive-noise.test.ts, tests/price-ping.test.ts, tests/opportunity-queue.test.ts and tests/executor-double-tap.test.ts plus 1 noise-dive webhook test in tests/watch-near-alerts.test.ts: 3,051 tests in 273 files. m373 adds 27 tests in tests/continuous-runner.test.ts (11), tests/revert-taxonomy.test.ts (6), tests/runner-health.test.ts (4), tests/flash-lender-charts.test.ts (5) and tests/flash-lender-repayment-rules.test.ts (1), plus 1 flash-lender-charts safe-script test in tests/script-failure-gate.test.ts: 3,079 tests in 277 files. m376 adds 3 tests (2 in tests/backlog-lessons.test.ts, 1 in tests/execute.test.ts): 3,110 unit tests in 280 files. m376 follow-up adds 4 tests: 3,114 unit tests in 280 files. m377 sets the unit baseline for the connected integrations and payout report tests and the merged m376 updates; arb-spray adds 27 tests in tests/arb-spray.test.ts: 3,158 tests in 283 files; dashboard adds 26 tests in tests/terminal-dashboard.test.ts: 3,184 tests in 284 files; resumed spray adds 18 tests in tests/arb-spray-measure.test.ts (9) and tests/arb-spray-ready.test.ts (9) plus 1 attempt-log test in tests/arb-spray.test.ts: 3,217 tests in 288 files (repeat ping 8 tests in tests/arb-spray-ping.test.ts, consecutive hit streak 6 tests in tests/arb-spray-streak.test.ts); initial-scan rate budget backoff adds 1 test in tests/arb-spray-ping.test.ts: 3,218 tests in 288 files; venue matrix adds 7 tests in tests/venue-matrix.test.ts: 3,225 tests in 289 files. m378 adds 7 tests in tests/lender-rules.test.ts: 3,232 tests in 290 files; contract gap scan adds 6 tests in tests/verification-universal-source.test.ts: 3,239 tests in 291 files; m379 race path adds 24 tests in tests/every-block-watch.test.ts (5), tests/crossing-ready.test.ts (3), tests/fork-crossing-delay.test.ts (2), tests/private-submission.test.ts (7), tests/opportunity-ranking.test.ts (5) and tests/bottlenecks-doc.test.ts (2): 3,263 tests in 297 files; one additional every-block wiring guard: 3,264 tests in 297 files.",
       "declares": {
-        "unit_tests": 3239,
-        "unit_files": 291
+        "unit_tests": 3268,
+        "unit_files": 298
       },
       "gaps": "The unit count is the real registered test count, re-counted on every stats run with test bodies stubbed, so loop-generated tests are included; the brain, relay, contract and audit suites are still static declarations. The gate fails on any fall, any untracked new test, any lowered stored count and any disagreement with criticality.json."
     },
@@ -1552,7 +1552,7 @@
       "path": "scripts/strict-check.mjs",
       "tier": 3,
       "kind": "tooling",
-      "role": "Enforces strictness.json against the source inside npm run verify — catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
+      "role": "Enforces strictness.json against the source inside npm run verify \u2014 catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
     },
     {
       "path": "scripts/supabase-sync.ts",
@@ -2186,7 +2186,7 @@
       "tier": 2,
       "kind": "code",
       "role": "Reads every pool reserve balance for an address through getReservesList.",
-      "harm": "A funding report that hides tokens — the INC-001 class of error.",
+      "harm": "A funding report that hides tokens \u2014 the INC-001 class of error.",
       "gaps": "Needs an RPC; only its report side is covered, by the balance CLI test."
     },
     {
@@ -7278,6 +7278,135 @@
       "tier": 4,
       "kind": "doc",
       "role": "Lender rules, live lender counts, pair counts per chain/venue/lender and the worked WETH/USDC example with sources and California read times."
+    },
+    {
+      "path": "src/every-block-watch.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Every-block watch on the 19 hot mainnet accounts: fixed snapshot of block 26734379, fresh health read per block, host retry on a failed read, and FAILED recorded without readings or zero.",
+      "harm": "A skipped block, a stale reading reused for a later block, or a failed host read shown as zero instead of FAILED.",
+      "tested": "tests/every-block-watch.test.ts and tests/bottlenecks-doc.test.ts: snapshot validation, per-block reads, host failover, FAILED record, and no 15-minute timer.",
+      "gaps": "The live snapshot is one block; a fresh read is required at watch time. The keeper reads the same 19 accounts on every head through everyBlockUsers."
+    },
+    {
+      "path": "src/crossing-ready.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Pre-built liquidation calldata and optional pre-signed EIP-1559 tx, same-block CrossingReadyEngine, latency summary and sameBlockReadyViolation block-delay refusal.",
+      "harm": "Calldata or signature rebuilt after the crossing, readiness in a later block than the crossing, or a one-block delay accepted.",
+      "tested": "tests/crossing-ready.test.ts and tests/fork-crossing-delay.test.ts: signed fields, same-block ready record, latency measurement, fallback calldata and local fork block-delay refusal.",
+      "gaps": "A live Anvil/forge fork run is an outside live fact because forge/anvil is not installed here; the local deterministic fork model is used."
+    },
+    {
+      "path": "src/private-submission.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Private submission planning: PRIVATE_SUBMISSION off by default, protect via the fixed Flashbots Protect URL, bundle via Flashbots/Titan with BUILDER_TIP_SHARE_BPS default 0 and cap 2000 bps, and a required payment tx for a positive share.",
+      "harm": "Private submission on by default, a non-zero default tip, an invalid mode or share accepted, or a configured tip silently dropped when payment is missing.",
+      "tested": "tests/private-submission.test.ts: defaults, both modes, exact tip share, cap refusal, missing payment refusal, env canon entries and no sign/send code.",
+      "gaps": "Planning only; the live signer and relay send remain gated by Chenzo key, money and signature."
+    },
+    {
+      "path": "src/opportunity-ranking.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Pure gas-saving ranking: skips Arbitrum without a measured fresh and large gap; ranks mainnet liquidations ahead of mainnet tip-war arbitrage and keeps net descending inside a tier.",
+      "harm": "Gas spent on dead Arbitrum ground or mainnet tip-war arbitrage ranked ahead of a mainnet liquidation.",
+      "tested": "tests/opportunity-ranking.test.ts: missing, stale and small Arbitrum gaps skipped, fresh large gap ranked, mainnet liquidation before larger arbitrage, and no send/sign code.",
+      "gaps": "Thresholds are conservative defaults; live gap inputs must be measured fresh at ranking time."
+    },
+    {
+      "path": "scripts/every-block-watch.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only every-block watch CLI (npm run watch:every-block): reads the current head or a block range or --watch loop for the 19 hot mainnet accounts, retries another RPC host on failure, prints FAILED on all-host failure, and never signs or sends.",
+      "harm": "A read-only watch that skips blocks, hides failed reads, or adds a send path.",
+      "tested": "tests/every-block-watch.test.ts covers the same module rules; tests/script-failure-gate.test.ts lists the network CLI with its reason.",
+      "gaps": "Needs live network RPC reads; no key or send."
+    },
+    {
+      "path": "tests/every-block-watch.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Guards the hot-19 snapshot and every-block watch: block-by-block fresh reads, host failover on failure, FAILED with no zero reading, and no 15-minute timer.",
+      "pins": [
+        "src/every-block-watch.ts"
+      ]
+    },
+    {
+      "path": "tests/crossing-ready.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Guards pre-built calldata, pre-signed tx fields, same-block readiness, measured latency and block-delay rejection.",
+      "pins": [
+        "src/crossing-ready.ts"
+      ]
+    },
+    {
+      "path": "tests/fork-crossing-delay.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Local deterministic fork model that fails if a block causes a delay in producing the ready liquidation tx.",
+      "pins": [
+        "src/crossing-ready.ts"
+      ]
+    },
+    {
+      "path": "tests/private-submission.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Guards private submission off by default, protect/bundle modes, configurable off-by-default builder tip, missing payment refusal, env canon and no sign/send code.",
+      "pins": [
+        "src/private-submission.ts"
+      ]
+    },
+    {
+      "path": "tests/opportunity-ranking.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Guards Arbitrum measured-gap skipping and mainnet liquidation preference over tip-war arbitrage.",
+      "pins": [
+        "src/opportunity-ranking.ts"
+      ]
+    },
+    {
+      "path": "tests/bottlenecks-doc.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Guards the measured bottleneck list, source and PT read times, the named read-only exploit without key/money/signature, and the INDEX link.",
+      "pins": [
+        "src/every-block-watch.ts"
+      ]
+    },
+    {
+      "path": "data/liquidation-scout/hot-19-2026-12-28.json",
+      "tier": 4,
+      "kind": "data",
+      "role": "Fixed 19 hot mainnet accounts at block 26734379 read 2026-12-28 23:15:56 PST via Multicall3: health factor <= 1.02, top debt $3,488,169.16 at health 1.000889.",
+      "gaps": "A photograph of block 26734379; interest and prices move it every block, so the watch reads fresh health each block."
+    },
+    {
+      "path": "docs/BOTTLENECKS-2026-12-29.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "Measured bottleneck list with source and PT read time and the read-only exploit available today without Chenzo key, money or signature, plus red/green guards and remaining gates.",
+      "gaps": "External competitor facts are from the 2026-12-28 21:24 PT measured-facts brief; live profit capture remains gated."
+    },
+    {
+      "path": "docs/research/winner-fine-print-2026-12-29.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "Winner fine print research: measured selection on Ethereum mainnet, Base and Arbitrum One, verified source and license per contract, plain-word fine-print tables, FAILED unverified rows, gap list against FlashLiquidator, two adopted rules, rejected copy items and remaining gates.",
+      "gaps": "Public docs pages were not read; top winners are unverified; Base and Arbitrum arbitrage counts cover one day, not 30 days; profit per swap is FAILED."
+    },
+    {
+      "path": "tests/research-fine-print.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Guards the two adopted winner rules (zero-first token approval and post-bribe profit floor) and the fine-print report facts, short addresses and remaining gates.",
+      "pins": [
+        "contracts/FlashLiquidator.sol"
+      ]
     }
   ]
 }

@@ -665,7 +665,7 @@ test('flash liquidator configured fails for zero from env or config and passes a
   assert.match(realRow.detail, /0xb157626af1AFC4438222895540Fad665D97C807d \(from the environment/);
 });
 
-test('the deploy workflow chain check refuses chain 42161 until a real deployed contract is recorded', () => {
+test('the deploy check lets the first Arbitrum deploy past the zero placeholder and still refuses without a deploy key', () => {
   const home = mkdtempSync(join(tmpdir(), 'keeper-deploy-arb-'));
   const result = spawnSync(process.execPath, ['--import', TSX_LOADER, 'scripts/deploy.ts'], {
     cwd: ROOT,
@@ -674,14 +674,13 @@ test('the deploy workflow chain check refuses chain 42161 until a real deployed 
     timeout: 60_000,
   });
   const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`;
-  assert.notEqual(result.status, 0, 'the deploy gate must refuse chain 42161 with the zero placeholder');
-  assert.match(output, /deploy failed: refusing to deploy on arbitrum: no real deployed FlashLiquidator is recorded/);
-  assert.match(output, /zero placeholder 0x0000000000000000000000000000000000000000/);
-  assert.equal(
-    output.includes('no deploy key'),
-    false,
-    'the chain refusal must fire before the signer-key check',
+  assert.notEqual(result.status, 0, 'with no deploy key the deploy must still refuse');
+  assert.doesNotMatch(
+    output,
+    /refusing to deploy on arbitrum: no real deployed FlashLiquidator is recorded|zero placeholder/,
+    'the first Arbitrum deploy must pass the entry guard',
   );
+  assert.match(output, /deploy failed: no deploy key/, 'the next guard, the missing deploy key, must fire');
   const workflow = readFileSync('.github/workflows/deploy.yml', 'utf8');
   assert.match(workflow, /npm run deploy:contract/, 'the deploy workflow must run the gate that holds this check');
 });

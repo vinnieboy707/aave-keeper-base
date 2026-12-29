@@ -26,8 +26,8 @@ const ARTIFACT = 'contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator.
 const DOC = 'docs/verification/ETHERSCAN.md';
 const CONTRACT_KEY = `${SOURCE}:FlashLiquidator`;
 const EXPECTED_COMPILER = '0.8.26+commit.8a97fa7a';
-const CREATION_BYTES = 48886;
-const RUNTIME_BYTES = 22702;
+const CREATION_BYTES = 48674;
+const RUNTIME_BYTES = 22591;
 const ABI_ENTRIES = 141;
 const ABI_FUNCTIONS = 68;
 const ABI_EVENTS = 21;
@@ -158,7 +158,7 @@ function main() {
   }
 
   const initcodeBytes = creationBytes + argsHex.length / 2;
-  if (initcodeBytes !== 49110) throw new Error(`initcode with arguments is ${initcodeBytes} bytes, expected 49,110`);
+  if (initcodeBytes !== 48898) throw new Error(`initcode with arguments is ${initcodeBytes} bytes, expected 48,898`);
   if (initcodeBytes > 49152) throw new Error(`initcode ${initcodeBytes} exceeds the EIP-3860 limit 49,152`);
 
   console.log('SOURCE INPUT READY (NOT DEPLOYED)');

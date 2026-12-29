@@ -353,12 +353,19 @@ export function zeroEntryFields(entry: ChainEntry): string[] {
 }
 
 /**
- * Guard 10: a chain entry with the zero FlashLiquidator placeholder is not
- * deployable yet. The deploy workflow must refuse it until a real deployed
- * contract is recorded in the entry; nothing is built and nothing is signed.
+ * Guard 10: the deploy entry check. A zero FlashLiquidator placeholder is
+ * allowed only for the first real deploy on Arbitrum One, whose entry has no
+ * recorded FlashLiquidator yet; the deploy creates it and the real address is
+ * recorded after the receipt. Every other chain with the zero placeholder
+ * refuses, and a recorded address is still never the zero address: the
+ * constructor zero guard, readiness and verifyChainEntry keep refusing it.
+ * This is only the entry check: the deploy still requires --confirm, honours
+ * DRY_RUN, and reads fresh gas, the dollar ceiling and the signer floor before
+ * any signature.
  */
 export function deployEntryRefusal(entry: ChainEntry): string | undefined {
   if (entry.flashLiquidator.toLowerCase() !== zeroAddress) return undefined;
+  if (entry.chainId === ARBITRUM_CHAIN_ID) return undefined;
   return (
     `refusing to deploy on ${entry.name}: no real deployed FlashLiquidator is recorded — the chain entry holds ` +
     `the zero placeholder ${zeroAddress}. Deploy the contract and record the real address in src/chains.ts before ` +

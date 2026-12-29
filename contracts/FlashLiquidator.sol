@@ -729,10 +729,26 @@ abstract contract UniversalLiquidatorBase {
         return value;
     }
 
+    /// @dev Zero-first approval: the loop sets the allowance to 0, then to the
+    ///      requested amount (one pass when the amount is 0). Some tokens such as
+    ///      USDT refuse a non-zero change, so the clear comes first. Adopted from
+    ///      the verified winner FlashLiquidatorV8 `_safeApprove` rule, rewritten
+    ///      as a compact raw call to keep the deploy initcode under EIP-3860.
     function _approve(address token, address spender, uint256 amount) internal {
-        (bool ok, bytes memory data) =
-            token.call(abi.encodeWithSignature("approve(address,uint256)", spender, amount));
-        if (!ok || (data.length != 0 && !abi.decode(data, (bool)))) revert ApproveFailed();
+        for (uint256 v = 0; ; v = amount) {
+            bool bad;
+            assembly {
+                let ptr := mload(0x40)
+                mstore(ptr, 0x095ea7b300000000000000000000000000000000000000000000000000000000)
+                mstore(add(ptr, 4), spender)
+                mstore(add(ptr, 36), v)
+                let ok := call(gas(), token, 0, ptr, 68, ptr, 32)
+                let got := returndatasize()
+                if or(iszero(ok), and(gt(got, 31), iszero(mload(ptr)))) { bad := 1 }
+            }
+            if (bad) revert ApproveFailed();
+            if (v == amount) break;
+        }
     }
 
     function _transfer(address token, address to, uint256 amount) internal {
@@ -1376,9 +1392,9 @@ contract UniversalCallbacks is UniversalLiquidatorBase {
 
         uint256 owed = borrowed + fee;
         uint256 available;
+        uint256 floor = _profitFloor(covered);
+        if (q.kind == KIND_LIQUIDATION && q.minProfit > floor) floor = q.minProfit;
         {
-            uint256 floor = _profitFloor(covered);
-            if (q.kind == KIND_LIQUIDATION && q.minProfit > floor) floor = q.minProfit;
             uint256 required = owed + floor;
             // Aave can cover less than requested (close factor). The part it did
             // not pull is still here and counts towards the repayment.
@@ -1410,6 +1426,10 @@ contract UniversalCallbacks is UniversalLiquidatorBase {
                 _setPendingBribe(bribe);
             }
         }
+        // The builder tip is paid out of profit and may never eat the floor.
+        // Adopted from verified winner FlashLiquidatorV8: re-check net profit
+        // after the bribe, not only before it.
+        if (profit < floor) revert NotProfitable(owed + profit, owed + floor);
         if (profit > 0) _transfer(q.asset, owner, profit);
 
         IFlashLiquidatorEvents(address(this)).emitLiquidated(

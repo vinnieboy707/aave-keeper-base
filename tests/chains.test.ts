@@ -482,15 +482,56 @@ describe('deploy guards', () => {
     assert.equal(zeroAddressRefusal(args, mainnet), undefined);
   });
 
-  it('refuses a chain whose FlashLiquidator is still the zero placeholder', () => {
+  it('allows a first deploy on Arbitrum with the zero placeholder and refuses a zero placeholder elsewhere', () => {
     const arbitrum = chainEntry(ARBITRUM_CHAIN_ID);
-    const refusal = deployEntryRefusal(arbitrum) ?? '';
-    assert.match(refusal, /refusing to deploy on arbitrum: no real deployed FlashLiquidator is recorded/);
-    assert.match(refusal, /zero placeholder 0x0000000000000000000000000000000000000000/);
+    // A first real deploy on Arbitrum is allowed while its entry still holds the
+    // explicit zero placeholder; the deploy script records the new address and
+    // readiness keeps reporting the placeholder as a loud FAIL until then.
+    assert.equal(deployEntryRefusal(arbitrum), undefined, 'the first Arbitrum deploy must pass the entry guard');
     assert.equal(deployEntryRefusal(mainnet), undefined);
     assert.equal(deployEntryRefusal({ ...arbitrum, flashLiquidator: MAINNET_VAULT }), undefined);
-    const refusals = deployRefusals({ ...ready, entry: arbitrum });
-    assert.ok(refusals.some((line) => line.includes('zero placeholder')), refusals.join('\n'));
+
+    // Anything that is not the approved first Arbitrum deploy still refuses:
+    // the zero placeholder on another chain is not a deploy target.
+    const base = chainEntry(BASE_CHAIN_ID);
+    const zeroOnEthereum = deployEntryRefusal({ ...mainnet, flashLiquidator: zeroAddress }) ?? '';
+    assert.match(zeroOnEthereum, /refusing to deploy on ethereum: no real deployed FlashLiquidator is recorded/);
+    assert.match(zeroOnEthereum, /zero placeholder 0x0000000000000000000000000000000000000000/);
+    const zeroOnBase = deployEntryRefusal({ ...base, flashLiquidator: zeroAddress }) ?? '';
+    assert.match(zeroOnBase, /refusing to deploy on base: no real deployed FlashLiquidator is recorded/);
+    assert.match(zeroOnBase, /zero placeholder 0x0000000000000000000000000000000000000000/);
+
+    // A recorded address must never be the zero address: the constructor zero
+    // guard still refuses a zero argument on the Arbitrum first deploy.
+    const arbitrumArgs = [OWNER, OPERATOR, arbitrum.balancerVault, arbitrum.pool, arbitrum.swapRouter, arbitrum.oracle, BPS] as const;
+    assert.equal(zeroAddressRefusal(arbitrumArgs, arbitrum), undefined);
+    assert.match(
+      zeroAddressRefusal([OWNER, OPERATOR, arbitrum.balancerVault, zeroAddress, arbitrum.swapRouter, arbitrum.oracle, BPS], arbitrum) ?? '',
+      /zero address/,
+    );
+
+    // The first Arbitrum deploy still runs every other guard: ready passes and a
+    // short signer is refused, exactly as on the other chains.
+    assert.deepEqual(
+      deployRefusals({
+        ...ready,
+        requestedChainId: ARBITRUM_CHAIN_ID,
+        rpcChainId: ARBITRUM_CHAIN_ID,
+        entry: arbitrum,
+        constructorArgs: arbitrumArgs,
+        signerBalanceWei: arbitrum.minDeployerEthWei,
+      }),
+      [],
+    );
+    const shortArbitrum = deployRefusals({
+      ...ready,
+      requestedChainId: ARBITRUM_CHAIN_ID,
+      rpcChainId: ARBITRUM_CHAIN_ID,
+      entry: arbitrum,
+      constructorArgs: arbitrumArgs,
+      signerBalanceWei: 0n,
+    });
+    assert.ok(shortArbitrum.some((line) => /the signing wallet 0x7e0E/.test(line)), shortArbitrum.join('\n'));
   });
 
   it('refuses constructor arguments from another chain', () => {

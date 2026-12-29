@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 310 |
-| Exported functions | 1209 |
-| Calls mapped | 6005 |
-| Tested by a call | 1209 |
+| Modules | 315 |
+| Exported functions | 1219 |
+| Calls mapped | 6046 |
+| Tested by a call | 1219 |
 | Untested | 0 |
 
 ## What the map records
@@ -690,13 +690,13 @@
 | `checksumRefusal` | 332 | `entry: ChainEntry` | string \| undefined (partial) | none | `getAddress`, `isAddress` | yes |
 | `assertChecksummedEntry` | 346 | `entry: ChainEntry` | void (partial) | none | `checksumRefusal` | yes |
 | `zeroEntryFields` | 351 | `entry: ChainEntry` | string[] (partial) | none | `filter`, `toLowerCase` | yes |
-| `deployEntryRefusal` | 360 | `entry: ChainEntry` | string \| undefined (partial) | none | `toLowerCase` | yes |
-| `chainIdRefusal` | 370 | `rpcChainId: number`, `requestedChainId: number` | string \| undefined (partial) | none | none | yes |
-| `deployerRefusal` | 383 | `signer: Address`, `deployerAddress: Address | undefined` | string \| undefined (partial) | none | `toLowerCase` | yes |
-| `contractSignerRefusal` | 402 | `signer: Address`, `code: Hex | undefined` | string \| undefined (partial) | none | none | yes |
-| `zeroAddressRefusal` | 408 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry` | string \| undefined (partial) | none | `filter`, `toLowerCase` | yes |
-| `constructorRefusal` | 421 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry`, `ownerAddress: Address | undefined`, `operatorAddress: Address | undefined`, `expectedBps: bigint` | string \| undefined (partial) | none | `String`, `toLowerCase` | yes |
-| `gasFloorRefusal` | 467 | `input: {
+| `deployEntryRefusal` | 366 | `entry: ChainEntry` | string \| undefined (partial) | none | `toLowerCase` | yes |
+| `chainIdRefusal` | 377 | `rpcChainId: number`, `requestedChainId: number` | string \| undefined (partial) | none | none | yes |
+| `deployerRefusal` | 390 | `signer: Address`, `deployerAddress: Address | undefined` | string \| undefined (partial) | none | `toLowerCase` | yes |
+| `contractSignerRefusal` | 409 | `signer: Address`, `code: Hex | undefined` | string \| undefined (partial) | none | none | yes |
+| `zeroAddressRefusal` | 415 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry` | string \| undefined (partial) | none | `filter`, `toLowerCase` | yes |
+| `constructorRefusal` | 428 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry`, `ownerAddress: Address | undefined`, `operatorAddress: Address | undefined`, `expectedBps: bigint` | string \| undefined (partial) | none | `String`, `toLowerCase` | yes |
+| `gasFloorRefusal` | 474 | `input: {
   signer: Address;
   signerBalanceWei: bigint;
   owner: Address;
@@ -705,16 +705,16 @@
   floorWei: bigint;
   chainName: string;
 }` | string \| undefined (partial) | none | `formatEth` | yes |
-| `contractChainRefusal` | 494 | `address: Address`, `chainId: number` | string \| undefined (partial) | none | `find`, `toLowerCase` | yes |
-| `operatorRefusal` | 519 | `input: {
+| `contractChainRefusal` | 501 | `address: Address`, `chainId: number` | string \| undefined (partial) | none | `find`, `toLowerCase` | yes |
+| `operatorRefusal` | 526 | `input: {
   signer: Address;
   /** `operator()` read from the contract, never the configured value. */
   contractOperator: Address;
   contract: Address;
   chainName: string;
 }` | string \| undefined (partial) | none | `toLowerCase` | yes |
-| `deployRefusals` | 561 | `input: DeployGuardInput` | string[] (partial) | none | `chainIdRefusal`, `constructorRefusal`, `contractSignerRefusal`, `deployEntryRefusal`, `deployerRefusal`, `gasFloorRefusal`, `push`, `zeroAddressRefusal` | yes |
-| `verifyChainEntry` | 606 | `client: PublicClient`, `entry: ChainEntry` | Promise<ChainCheck[]> (partial) | none | `Number`, `all`, `forEach`, `getChainId`, `getCode`, `map`, `readContract`, `same`, `some`, `toLowerCase` | yes |
+| `deployRefusals` | 568 | `input: DeployGuardInput` | string[] (partial) | none | `chainIdRefusal`, `constructorRefusal`, `contractSignerRefusal`, `deployEntryRefusal`, `deployerRefusal`, `gasFloorRefusal`, `push`, `zeroAddressRefusal` | yes |
+| `verifyChainEntry` | 613 | `client: PublicClient`, `entry: ChainEntry` | Promise<ChainCheck[]> (partial) | none | `Number`, `all`, `forEach`, `getChainId`, `getCode`, `map`, `readContract`, `same`, `some`, `toLowerCase` | yes |
 
 ## `src/clock.ts`
 
@@ -774,6 +774,28 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `parseHealth18` | 138 | `value: unknown`, `label: inferred` (optional) | bigint (partial) | none | `BigInt`, `padEnd`, `split`, `stringify`, `test`, `trim` | yes |
 | `calculateCrossingEtas` | 175 | `watchNear: WatchNearInputRead`, `current: CurrentReadFile`, `options: { startFile?: string; endFile?: string }` (optional) | CrossingEtaResult (partial) · keys: `address`, `assumption`, `bigAccounts`, `bonusUsd`, `counts`, `debtUsd`, `etaClockTimeLA`, `etaHours`, `fallPerHour`, `healthChange`, `healthNow`, `healthStart`, `lowConfidence`, `note`, `prefix`, `readOnly`, `rows`, `schema`, `sources`, `status`, `thresholds`, `top25`, `top5Bonus`, `windowHours`, `windowMinutes`, `windowMs` | none | `BigInt`, `Number`, `String`, `add`, `filter`, `find`, `formatLosAngelesTime`, `formatScaled`, `get`, `has`, `isArray`, `localeCompare`, `lower`, `map`, `parseHealth18`, `parseRaw`, `parseTime`, `push`, `replace`, `set`, `slice`, `sort`, `startsWith`, `test`, `toISOString`, `toLowerCase` | yes |
+
+## `src/crossing-ready.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `prepareCrossingLiquidation` | 36 | `input: PreparedCrossingInput` | PreparedCrossing · keys: `account`, `calldata`, `contract`, `deadline`, `debtToCover`, `swapPathHash` | none | `keccak256`, `liquidateData` | yes |
+| `signPreparedCrossing` | 66 | `input: {
+  prepared: PreparedCrossing;
+  account: LocalAccount;
+  nonce: number;
+  chainId: number;
+  gas: bigint;
+  maxFeePerGas: bigint;
+  maxPriorityFeePerGas: bigint;
+}` | Promise<SignedCrossing> · keys: `account`, `chainId`, `digest`, `from`, `nonce`, `serialized` | none | `keccak256`, `signTransaction` | yes |
+| `measureReadyLatency` | 191 | `records: readonly ReadyRecord[]` | LatencySummary · keys: `maxMs`, `medianMs`, `minMs`, `n`, `p95Ms` | none | `ceil`, `floor`, `map`, `max`, `min`, `sort` | yes |
+| `sameBlockReadyViolation` | 211 | `input: {
+  crossingBlock: number;
+  readyBlock: number;
+  latencyMs: number;
+  maxLatencyMs?: number;
+}` | string \| null (partial) | none | `String`, `isFinite` | yes |
 
 ## `src/crossing-watch.ts`
 
@@ -923,6 +945,18 @@
 | `loadEnvCanon` | 100 | `cwd: string` (optional) | EnvCanon · keys: `entries`, `version` | none | `add`, `cwd`, `existsSync`, `has`, `isArray`, `join`, `parse`, `push`, `readFileSync`, `stringify`, `test` | yes |
 | `missingRequiredEnv` | 145 | `env: Record<string, string | undefined>`, `canon: EnvCanon` | string[] (partial) | none | `filter`, `isPlaceholderValue`, `map`, `trim` | yes |
 | `validateBootEnv` | 162 | `env: Record<string, string | undefined>`, `canon: EnvCanon` | void (partial) | none | `missingRequiredEnv` | yes |
+
+## `src/every-block-watch.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `hotNineteenFromJson` | 68 | `raw: unknown` | HotNineteenSnapshot · keys: `accounts`, `block`, `chainId` | none | `String`, `add`, `has`, `isArray`, `push`, `test`, `toLowerCase` | yes |
+| `readHotHealthAtBlock` | 180 | `input: {
+  block: number;
+  accounts: readonly Address[];
+  hosts: readonly BlockHealthHost[];
+  now?: () => number;
+}` | Promise<BlockReadResult> (partial) · keys: `attempts`, `block`, `error`, `host`, `ms`, `readings`, `status` | none | `firstLine`, `map`, `now`, `push`, `read`, `toLowerCase`, `validateReadings` | yes |
 
 ## `src/execute.ts`
 
@@ -1678,6 +1712,13 @@
 | `countBorrowableLenders` | 412 | `rows: readonly RadarLenderRow[]` | number (partial) | none | `filter` | yes |
 | `summariseCoverage` | 422 | `rows: readonly CoverageRow[]` | { total: number; seen: number; notSeen: number; failed: number; partial: number } · keys: `failed`, `notSeen`, `partial`, `seen`, `total` | none | none | yes |
 
+## `src/opportunity-ranking.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `arbitrumGapVerdict` | 73 | `gap: MeasuredGap | undefined`, `cfg: RankingConfig`, `nowMs: number` | ArbitrumGapVerdict · keys: `ok`, `reason`, `rule` | none | `isFinite` | yes |
+| `rankOpportunities` | 125 | `candidates: readonly OpportunityCandidate[]`, `options: { nowMs: number; config?: Partial<RankingConfig> }` | RankingResult · keys: `counts`, `ranked`, `skipped` | none | `arbitrumGapVerdict`, `localeCompare`, `push`, `sort`, `tierFor` | yes |
+
 ## `src/ops.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
@@ -2017,6 +2058,21 @@
 | `priceConfigFromEnv` | 129 | `env: NodeJS.ProcessEnv` (optional) | {   coinmarketcapKey?: string;   cryptocompareKey?: string; } · keys: `coinmarketcapKey`, `cryptocompareKey` | none | `readApiKey` | yes |
 | `createEthUsdPrice` | 227 | `config: PriceUsdConfig`, `deps: PriceUsdDeps` (optional) | EthUsdPrice (partial) · keys: `cached`, `code`, `detail`, `keyCount`, `ok`, `usd` | none | `String`, `coinDeskErrorMessage`, `coinMarketCapErrorMessage`, `createPriceTransport`, `error`, `freshValue`, `join`, `now`, `oracle`, `parseCoinDeskEthUsd`, `parseCoinMarketCapEthUsd`, `positivePrice`, `push`, `read`, `request`, `scrub`, `warn` | yes |
 | `createTokenPrices` | 429 | `config: PriceUsdConfig`, `deps: PriceUsdDeps` (optional) | TokenPriceReader (partial) · keys: `cached`, `keyCount` | none | `String`, `coinDeskTickUrl`, `coinMarketCapQuotesUrl`, `createPriceTransport`, `error`, `get`, `join`, `map`, `normalizeTokenSymbols`, `now`, `parseCoinDeskPrices`, `parseCoinMarketCapPrices`, `push`, `recordFailure`, `request`, `scrub`, `set`, `toUpperCase`, `trim`, `warn` | yes |
+
+## `src/private-submission.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `privateSubmissionConfigFromEnv` | 41 | `env: NodeJS.ProcessEnv` (optional) | PrivateSubmissionConfig · keys: `builderTipShareBps`, `enabled`, `maxBidWei`, `mode` | none | `Number`, `isInteger`, `parseBool`, `toLowerCase`, `trim` | yes |
+| `planPrivateSubmission` | 79 | `input: {
+  cfg: PrivateSubmissionConfig;
+  targetBlock: number;
+  signedLiquidationTxs: readonly Hex[];
+  signedPaymentTx?: Hex;
+  netProfitUsd: number;
+  ethUsd: number;
+  floorUsd: number;
+}` | PrivateSubmissionPlan · keys: `body`, `builderTipUsd`, `builderTipWei`, `endpoint`, `mode`, `ok`, `reason`, `relays`, `rule`, `tipEnabled`, `txs` | none | `String`, `assertMainnetWriteUrl`, `bundleBid`, `bundleBody` | yes |
 
 ## `src/profit-floor.ts`
 

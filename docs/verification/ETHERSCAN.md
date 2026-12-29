@@ -9,7 +9,7 @@ and no API key was used, read or stored.**
 
 ## Universal build for the next deploy
 
-Prepared 2026-12-29 for `contracts/FlashLiquidator.sol` (2,269 lines, 98,968
+Prepared 2026-12-29 for `contracts/FlashLiquidator.sol` (2,289 lines, 100,035
 bytes). No address exists yet: the deploy prints `FLASH_LIQUIDATOR=<address>`.
 The compiler is solc `v0.8.26+commit.8a97fa7a`; optimizer enabled, `200` runs;
 EVM version `cancun`.
@@ -25,9 +25,9 @@ EVM version `cancun`.
 | Licence | MIT (`licenseType` `3`) |
 | Standard JSON input | [flash-liquidator-universal.standard-input.json](flash-liquidator-universal.standard-input.json) |
 | Keyless check | [check-universal-source.mjs](check-universal-source.mjs) |
-| Creation bytecode | `48,886` bytes, keccak256 `0x45812da59217af8836a174db1a0880d475d889e1fad4b804c929f966a64794dc` |
-| Runtime bytecode (unfilled immutables) | `22,702` bytes, keccak256 `0x07af55d47ae5cc46987175244369fa98572382c9aa97a5ac21675b50cf69e871` |
-| Initcode with constructor arguments | `49,110` bytes (EIP-3860 limit `49,152` B, `42` B margin) |
+| Creation bytecode | `48,674` bytes, keccak256 `0x8efce156d75e3253d975b8f8bba2d21756a809d5b21120e809e12c98b073c66c` |
+| Runtime bytecode (unfilled immutables) | `22,591` bytes, keccak256 `0x23b0d867e5c2a8df5716f4663ae853089b48b8dec22ed5334119c5d20ccb11d8` |
+| Initcode with constructor arguments | `48,898` bytes (EIP-3860 limit `49,152` B, `254` B margin) |
 | Compile result | `0` errors, `1` warning: solc `2394`, the transient-storage advisory for the EIP-1153 reentrancy lock |
 
 The compile result is what the pinned local `solc` `0.8.26` package reports on
@@ -90,7 +90,7 @@ It uses no key, calls no RPC, sends nothing and writes nothing. It proves the
 input source equals `contracts/FlashLiquidator.sol` byte-for-byte, the compiler
 settings, `0` errors with only the transient-storage warning `2394`, compiled
 creation bytecode equals `contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator.bin`
-(`48,886` bytes), runtime `22,702` bytes, ABI `141` entries (`68` functions,
+(`48,674` bytes), runtime `22,591` bytes, ABI `141` entries (`68` functions,
 `21` events, `50` errors), and the seven mainnet constructor arguments with
 `minProfitBps` `1` match the hex above and round-trip. It prints
 `SOURCE INPUT READY (NOT DEPLOYED)` and exits `0`; any mismatch prints

@@ -8,6 +8,16 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-29 - winner fine-print research and two copied contract rules (spec version 41)
+
+spec-version: 41
+spec-sha256: cfaa5e7d9acf46e0f702f65fedaf32c588e091766f1bb5ec56e403ecef11f451
+
+- **Research report.** `docs/research/winner-fine-print-2026-12-29.md` records measured winners on Ethereum mainnet, Base and Arbitrum One, the source host and PT read time, SPDX licenses, FAILED unverified rows, a plain-word fine-print table per public-source contract, gaps against `FlashLiquidator`, the two copied rules and the rejected items. Mainnet used the existing busy-window winner ranking and a one-day Uniswap V3 WETH/USDC sender sample; Base and Arbitrum liquidations cover 30 days and their swap counts cover one day because the 30-day log read hit the time limit. Profit per swap is FAILED.
+- **Copied rules.** `contracts/FlashLiquidator.sol`: zero-first token approval in `_approve` (a compact two-pass loop, from verified `FlashLiquidatorV8`) and a post-bribe floor check in `_settleLiquidationPlan`. Source size is now 2,289 lines / 100,035 bytes; creation 48,674 B, runtime 22,591 B, initcode 48,898 B (254 B below EIP-3860); ABI unchanged at 141/68/21/50. No deploy, no key, no sign, no send.
+- **Guards.** `tests/research-fine-print.test.ts` (4 tests) fails when either copied rule is removed: red run exit 1 with 2 failed tests, green run exit 0 with 4 passed. Unit baseline is 3,268 tests in 298 files; `criticality.json` has 891 entries.
+- **Docs aligned.** Universal build sizes, hashes, initcode margin, docs-site page and dist, contract connections evidence, deploy plan, reference and Etherscan material updated to the new bytecode. The earlier 10,503,750 deploy gas was measured on the previous 49,110-byte build; the new build is smaller and the deploy gate still needs a fresh estimate. Public docs pages for the winner contracts were not read and are marked FAILED.
+
 ## 2026-12-29 - contract gap scan, universal verification pack, deploy held (spec version 41)
 
 spec-version: 41

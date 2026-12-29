@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 - winner fine-print research and two copied contract rules
+
+- Added `docs/research/winner-fine-print-2026-12-29.md`: measured mainnet, Base and Arbitrum winners, verified source and license, PT read times, FAILED unverified rows, fine-print tables, gaps and rejected copy items.
+- Copied two rules from verified `FlashLiquidatorV8` into `contracts/FlashLiquidator.sol`: zero-first token approval (compact loop) and a floor re-check after the builder tip. New source is 48,674 B creation / 22,591 B runtime / 48,898 B initcode, under EIP-3860. New guard `tests/research-fine-print.test.ts` (4 tests) red exit 1 then green exit 0. Stats: 3,268 unit tests in 298 files. No key, no sign, no send, no deploy.
+
 ## 2026-12-29 - contract gap scan, universal verification pack, deploy held
 
 - Added the universal-build Standard JSON input and keyless checker (`docs/verification/flash-liquidator-universal.standard-input.json`, `docs/verification/check-universal-source.mjs`) and the new-build Etherscan steps with `minProfitBps` 1 constructor arguments; nothing was submitted and no key was read.

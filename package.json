@@ -112,6 +112,7 @@
     "scout:base": "node scripts/liquidation-scout.mjs --chain base",
     "scout:arbitrum": "node scripts/liquidation-scout.mjs --chain arbitrum",
     "watch:mainnet": "node scripts/liquidation-watch.mjs",
+    "watch:every-block": "tsx scripts/every-block-watch.ts",
     "watch:base": "node scripts/liquidation-watch.mjs --chain base",
     "watch:arbitrum": "node scripts/liquidation-watch.mjs --chain arbitrum",
     "dive:board": "node scripts/dive-board.mjs",

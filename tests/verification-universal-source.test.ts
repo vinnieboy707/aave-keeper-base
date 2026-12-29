@@ -61,8 +61,8 @@ test('universal verification pack: keyless checker passes and proves the artifac
   const output = `${run.stdout ?? ''}${run.stderr ?? ''}`;
   assert.equal(run.status, 0, `check-universal-source.mjs must exit 0:\n${output}`);
   assert.match(output, /SOURCE INPUT READY \(NOT DEPLOYED\)/);
-  assert.match(output, /creation bytes\s+: 48886 \(equals contracts\/build\/contracts_FlashLiquidator_sol_FlashLiquidator\.bin\)/);
-  assert.match(output, /runtime bytes\s+: 22702/);
+  assert.match(output, /creation bytes\s+: 48674 \(equals contracts\/build\/contracts_FlashLiquidator_sol_FlashLiquidator\.bin\)/);
+  assert.match(output, /runtime bytes\s+: 22591/);
   assert.match(output, /optimizer enabled 200 runs, evmVersion cancun, 0 errors, 1 allowed transient-storage warning\(s\)/);
   assert.match(output, /minProfitBps = .*1/);
   const typedNames: string[] = flashLiquidatorAbi
@@ -71,7 +71,7 @@ test('universal verification pack: keyless checker passes and proves the artifac
   for (const name of ['liquidate', 'liquidateRoute', 'execute', 'configureUniversal']) {
     assert.ok(typedNames.includes(name), `the typed keeper ABI must keep ${name}`);
   }
-  assert.ok(output.includes('args hex length : 448 chars (224 bytes), initcode 49110 bytes'));
+  assert.ok(output.includes('args hex length : 448 chars (224 bytes), initcode 48898 bytes'));
   assert.ok(output.includes(MAINNET_ARGS_HEX), 'checker output must carry the current mainnet args hex');
 });
 
@@ -139,12 +139,12 @@ test('UNIVERSAL-CONTRACT.md lists all contract test files and matches the Univer
 
 test('docs-site contract page and built dist state the current FlashLiquidator and UniversalCallbacks sizes', () => {
   const content = read('docs-site/content/keeper/contract.md');
-  assert.ok(content.includes('Size is 22,702 B against the 24,576 B EIP-170 limit'), 'docs-site contract page must state runtime 22,702 B');
+  assert.ok(content.includes('Size is 22,591 B against the 24,576 B EIP-170 limit'), 'docs-site contract page must state runtime 22,591 B');
   assert.ok(content.includes('It is 24,403 B, leaving 173 B of margin.'), 'docs-site contract page must state UniversalCallbacks 24,403 B / 173 B margin');
   assert.equal(content.includes('22,681'), false, 'docs-site contract page must not keep the stale 22,681 B runtime');
   assert.equal(content.includes('24,220'), false, 'docs-site contract page must not keep the stale 24,220 B runtime');
   const dist = read('docs-site/dist/keeper/contract/index.html');
-  assert.ok(dist.includes('22,702 B'), 'docs-site dist contract page must be rebuilt with 22,702 B');
+  assert.ok(dist.includes('22,591 B'), 'docs-site dist contract page must be rebuilt with 22,591 B');
   assert.ok(dist.includes('24,403 B'), 'docs-site dist contract page must be rebuilt with 24,403 B');
 });
 

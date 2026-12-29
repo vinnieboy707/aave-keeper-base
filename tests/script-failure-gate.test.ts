@@ -127,6 +127,7 @@ const SKIPPED: Readonly<Record<string, string>> = {
   'empty-check.mjs': 'runs the unit test suite (nested test runner)',
   'ensure-contract-artifact.mjs': 'compiles the contract and writes contracts/build',
   'executor.ts': 'needs network RPC reads and the signing boundary',
+  'every-block-watch.ts': 'read-only network RPC watch across mainnet hosts for the 19 hot accounts; its pure host-retry, FAILED and hot-19 validation rules are covered by tests/every-block-watch.test.ts',
   'eyes-scan.ts': 'needs network RPC reads',
   'feed.ts': 'live websocket watch (long-running)',
   'finish-mainnet.ts': 'money path: writes secrets and funds the operator',

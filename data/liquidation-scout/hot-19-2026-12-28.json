@@ -1,0 +1,42 @@
+{
+  "schema": "hot-nineteen-snapshot/v1",
+  "what": "The 19 hot Ethereum mainnet Aave V3 accounts at health factor <= 1.02, read fresh at one block via Multicall3 getUserAccountData. This is the fixed every-block watch set.",
+  "chain": {
+    "id": 1,
+    "name": "ethereum"
+  },
+  "block": "26734379",
+  "read_at_pst": "2026-12-28 23:15:56 PST",
+  "read_at_utc": "2026-12-29T07:15:56Z",
+  "host": "https://ethereum-rpc.publicnode.com",
+  "pool": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+  "source": "data/liquidation-scout/watchlist.json (97 accounts), live read-only Multicall3 at block 26734379; 97 read, 19 with health factor <= 1.02, top debt $3,488,169.16 at health 1.000889",
+  "summary": {
+    "accounts_read": 97,
+    "hot_count": 19,
+    "criterion": "healthFactor <= 1.02",
+    "top_debt_usd": 3488169.16,
+    "top_health_factor": 1.000889
+  },
+  "accounts": [
+    { "address": "0xe83f596297dc4ebbd97e7e17843716103cddbdf6", "healthFactor": 1.0008889589826502, "debtUsd": 3488169.15571526 },
+    { "address": "0x47f6604c7e2a5ae066b9272dfd693dac5ca65292", "healthFactor": 1.0008906444330656, "debtUsd": 1767422.89589204 },
+    { "address": "0x6ddb8eac7ad4f906d6de85a2faa9018eeeb9cadc", "healthFactor": 1.0009298645897897, "debtUsd": 1571525.54929895 },
+    { "address": "0x25d84ad48ec789cf91b2d0b288cdbbd1a9819191", "healthFactor": 1.0009509406131143, "debtUsd": 1789770.90073132 },
+    { "address": "0x35cc2deae6c2f9f36ab9c3715e86c1733f5d8804", "healthFactor": 1.0009543802332694, "debtUsd": 1721279.40921385 },
+    { "address": "0xafbf278e06d2269aba2a4898afbab2ecb2584924", "healthFactor": 1.0009579193541616, "debtUsd": 1279473.62228508 },
+    { "address": "0x4998ff53c34e25495c21652be7ce63b0e40b0995", "healthFactor": 1.0009601020448091, "debtUsd": 1639197.50137691 },
+    { "address": "0xd37505ca07d60a1d0e7a129efb245bb693034e89", "healthFactor": 1.0009968477092084, "debtUsd": 1910197.14800425 },
+    { "address": "0x1b5799899fce13c8ea3e22f1d825dbd22f3f7881", "healthFactor": 1.001032260674221, "debtUsd": 4012726.01978467 },
+    { "address": "0x91cfacede08eceb5c809baf8c8062bd7cc7f0faa", "healthFactor": 1.0012526767308039, "debtUsd": 1001182.08110824 },
+    { "address": "0xb9ab2491935fba03920cd66c206aa98a25c501f2", "healthFactor": 1.0013302265962885, "debtUsd": 235596.5492003 },
+    { "address": "0x1a557354c5b8d7df38ea914209e416dc7065b158", "healthFactor": 1.001479183721243, "debtUsd": 1866135.07532616 },
+    { "address": "0xe264b8fc58aede758399adb3859418bc598cf8ee", "healthFactor": 1.0015586010443207, "debtUsd": 786502.80258903 },
+    { "address": "0x525fa73b7ae1d048aeeb339fab32f5e6f79e47f2", "healthFactor": 1.0016843250313063, "debtUsd": 245388.7968075 },
+    { "address": "0xba482cae263659b3226c919b9229a27c76217d7d", "healthFactor": 1.0021418317539992, "debtUsd": 298893.62550824 },
+    { "address": "0x68e7e72938db36a5cbbca7b52c71dbbaadfb8264", "healthFactor": 1.010121586502977, "debtUsd": 11561914.98601808 },
+    { "address": "0xe37ef305844d71d67b75b2c364b70a802fec9e5d", "healthFactor": 1.0104948465165462, "debtUsd": 5093939.22043876 },
+    { "address": "0x2de2ee9153e603a5ca98d6fbfde23e00a44a4a12", "healthFactor": 1.0126881683916602, "debtUsd": 8797286.513732 },
+    { "address": "0xbc812f5b591decb7289ca6d6dd569977bceea9e7", "healthFactor": 1.0152287812283032, "debtUsd": 4172706.38318469 }
+  ]
+}

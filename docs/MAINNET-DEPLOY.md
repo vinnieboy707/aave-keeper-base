@@ -164,7 +164,7 @@ that test to fail.
 
 Measured 2026-12-27 with `eth_estimateGas` against mainnet at block 26,721,856,
 with the seven constructor arguments from `config/chains/ethereum.json`
-(`minProfitBps` 1) and the 48,886-byte artifact:
+(`minProfitBps` 1) and the then-current 48,886-byte artifact (now 48,674 B after the 2026-12-29 rule copy; the old estimate is a conservative bound and the deploy gate still takes a fresh read):
 
 | Quantity | Value |
 | --- | --- |
@@ -177,8 +177,8 @@ with the seven constructor arguments from `config/chains/ethereum.json`
 | 2026-12-28 17:22 PST preflight | max fee 0.0996–0.1229 gwei, cost 0.0010–0.0013 ETH ≈ $1.63–$2.02 |
 
 USD uses the 2026-12-27 Aave oracle WETH price, $1,590.13, read the same day.
-The initcode with the seven constructor arguments is 49,110 bytes (EIP-3860
-limit 49,152 B, 42 B margin).
+The initcode with the seven constructor arguments is 48,898 bytes (EIP-3860
+limit 49,152 B, 254 B margin).
 
 ### Legacy 7,678-byte build (historical, 2026-12-13)
 
@@ -409,7 +409,7 @@ chosen `DEPLOY_MAX_USD` ceiling. Nothing was worked around.
 
 ## Deploy attempt, 2026-12-28 17:22 PST — held before send
 
-Chain 1 preflight with the current 48,886-byte artifact and the seven mainnet
+Chain 1 preflight with the then-current 48,886-byte artifact (now 48,674 B) and the seven mainnet
 constructor arguments (`minProfitBps` 1). The deploy gate passed 5/5 with the
 project secrets and the recorded completed-stage row.
 

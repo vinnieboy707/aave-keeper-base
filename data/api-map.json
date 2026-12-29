@@ -1827,6 +1827,7 @@
             "src/aave-history-scan.ts",
             "src/activation.ts",
             "src/bundle.ts",
+            "src/crossing-ready.ts",
             "src/db.ts",
             "src/executor.ts",
             "src/flash-universe.ts",
@@ -3306,6 +3307,7 @@
             "src/phone-command.ts",
             "src/phone-finish.ts",
             "src/price-ping.ts",
+            "src/private-submission.ts",
             "src/rpc-pool.ts",
             "src/signer.ts",
             "src/solana-liquidation.ts",
@@ -10417,7 +10419,8 @@
           },
           "refusals": [],
           "callers": [
-            "src/keeper.ts"
+            "src/keeper.ts",
+            "src/private-submission.ts"
           ]
         },
         {
@@ -10513,7 +10516,8 @@
           },
           "refusals": [],
           "callers": [
-            "src/keeper.ts"
+            "src/keeper.ts",
+            "src/private-submission.ts"
           ]
         },
         {
@@ -11449,8 +11453,8 @@
     },
     {
       "path": "src/chains.ts",
-      "sha256": "4998125f602d2d1d9737cf897688650357344c49be6ecca10ebeab8e7d8a994e",
-      "lines": 775,
+      "sha256": "607553873c0c6011fa519a3b8b3e39dcdc8101e6a3d04355a5cce214804bd5d0",
+      "lines": 782,
       "imports": [
         {
           "local": "getAddress",
@@ -11604,6 +11608,7 @@
             "scripts/daily-ops.ts",
             "scripts/deploy-gate.ts",
             "scripts/deploy.ts",
+            "scripts/every-block-watch.ts",
             "scripts/finish-mainnet.ts",
             "scripts/fork-mainnet.ts",
             "scripts/keeper-command.ts",
@@ -11710,7 +11715,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployEntryRefusal",
-          "line": 360,
+          "line": 366,
           "params": [
             {
               "name": "entry",
@@ -11738,7 +11743,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainIdRefusal",
-          "line": 370,
+          "line": 377,
           "params": [
             {
               "name": "rpcChainId",
@@ -11768,7 +11773,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployerRefusal",
-          "line": 383,
+          "line": 390,
           "params": [
             {
               "name": "signer",
@@ -11800,7 +11805,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractSignerRefusal",
-          "line": 402,
+          "line": 409,
           "params": [
             {
               "name": "signer",
@@ -11830,7 +11835,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroAddressRefusal",
-          "line": 408,
+          "line": 415,
           "params": [
             {
               "name": "args",
@@ -11861,7 +11866,7 @@
         {
           "module": "src/chains.ts",
           "name": "constructorRefusal",
-          "line": 421,
+          "line": 428,
           "params": [
             {
               "name": "args",
@@ -11907,7 +11912,7 @@
         {
           "module": "src/chains.ts",
           "name": "gasFloorRefusal",
-          "line": 467,
+          "line": 474,
           "params": [
             {
               "name": "input",
@@ -11932,7 +11937,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractChainRefusal",
-          "line": 494,
+          "line": 501,
           "params": [
             {
               "name": "address",
@@ -11966,7 +11971,7 @@
         {
           "module": "src/chains.ts",
           "name": "operatorRefusal",
-          "line": 519,
+          "line": 526,
           "params": [
             {
               "name": "input",
@@ -11993,7 +11998,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployRefusals",
-          "line": 561,
+          "line": 568,
           "params": [
             {
               "name": "input",
@@ -12027,7 +12032,7 @@
         {
           "module": "src/chains.ts",
           "name": "verifyChainEntry",
-          "line": 606,
+          "line": 613,
           "params": [
             {
               "name": "client",
@@ -13731,6 +13736,173 @@
           "callers": [
             "scripts/crossing-eta.ts"
           ]
+        }
+      ]
+    },
+    {
+      "path": "src/crossing-ready.ts",
+      "sha256": "c5e246a32909b7892d4af7bc530219c4e0418f7e619be300a1337daa29bd03ec",
+      "lines": 229,
+      "imports": [
+        {
+          "local": "keccak256",
+          "imported": "keccak256",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        },
+        {
+          "local": "LocalAccount",
+          "imported": "LocalAccount",
+          "from": "viem/accounts"
+        },
+        {
+          "local": "liquidateData",
+          "imported": "liquidateData",
+          "from": "./prepared.js"
+        },
+        {
+          "local": "LiquidateParams",
+          "imported": "LiquidateParams",
+          "from": "./prepared.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/crossing-ready.ts",
+          "name": "prepareCrossingLiquidation",
+          "line": 36,
+          "params": [
+            {
+              "name": "input",
+              "type": "PreparedCrossingInput",
+              "optional": false
+            }
+          ],
+          "returns": "PreparedCrossing",
+          "returnKeys": [
+            "account",
+            "calldata",
+            "contract",
+            "deadline",
+            "debtToCover",
+            "swapPathHash"
+          ],
+          "complete": true,
+          "calls": [
+            "keccak256",
+            "liquidateData"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/crossing-ready.ts",
+          "name": "signPreparedCrossing",
+          "line": 66,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  prepared: PreparedCrossing;\n  account: LocalAccount;\n  nonce: number;\n  chainId: number;\n  gas: bigint;\n  maxFeePerGas: bigint;\n  maxPriorityFeePerGas: bigint;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<SignedCrossing>",
+          "returnKeys": [
+            "account",
+            "chainId",
+            "digest",
+            "from",
+            "nonce",
+            "serialized"
+          ],
+          "complete": true,
+          "calls": [
+            "keccak256",
+            "signTransaction"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/crossing-ready.ts",
+          "name": "measureReadyLatency",
+          "line": 191,
+          "params": [
+            {
+              "name": "records",
+              "type": "readonly ReadyRecord[]",
+              "optional": false
+            }
+          ],
+          "returns": "LatencySummary",
+          "returnKeys": [
+            "maxMs",
+            "medianMs",
+            "minMs",
+            "n",
+            "p95Ms"
+          ],
+          "complete": true,
+          "calls": [
+            "ceil",
+            "floor",
+            "map",
+            "max",
+            "min",
+            "sort"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/crossing-ready.ts",
+          "name": "sameBlockReadyViolation",
+          "line": 211,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  crossingBlock: number;\n  readyBlock: number;\n  latencyMs: number;\n  maxLatencyMs?: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "string | null",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "isFinite"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
         }
       ]
     },
@@ -16688,6 +16860,103 @@
         }
       ],
       "functions": []
+    },
+    {
+      "path": "src/every-block-watch.ts",
+      "sha256": "da0594672305f000382ebab5b0e2700778cc8753217905d111af4314748240b2",
+      "lines": 271,
+      "imports": [
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/every-block-watch.ts",
+          "name": "hotNineteenFromJson",
+          "line": 68,
+          "params": [
+            {
+              "name": "raw",
+              "type": "unknown",
+              "optional": false
+            }
+          ],
+          "returns": "HotNineteenSnapshot",
+          "returnKeys": [
+            "accounts",
+            "block",
+            "chainId"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "add",
+            "has",
+            "isArray",
+            "push",
+            "test",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "duplicate hot-19 account ${address}",
+            "hot-19 account address is not a 20-byte hex address: ${String(entry.address)}",
+            "hot-19 account row must be an object",
+            "hot-19 snapshot accounts must be an array",
+            "hot-19 snapshot block must be ${HOT_NINETEEN_BLOCK}, got ${String(record.block)}",
+            "hot-19 snapshot must be an object",
+            "hot-19 snapshot must be chain id 1 (Ethereum mainnet)",
+            "hot-19 snapshot must hold 19 accounts, got ${record.accounts.length}"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/every-block-watch.ts",
+          "name": "readHotHealthAtBlock",
+          "line": 180,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  block: number;\n  accounts: readonly Address[];\n  hosts: readonly BlockHealthHost[];\n  now?: () => number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<BlockReadResult>",
+          "returnKeys": [
+            "attempts",
+            "block",
+            "error",
+            "host",
+            "ms",
+            "readings",
+            "status"
+          ],
+          "complete": false,
+          "calls": [
+            "firstLine",
+            "map",
+            "now",
+            "push",
+            "read",
+            "toLowerCase",
+            "validateReadings"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        }
+      ]
     },
     {
       "path": "src/execute.ts",
@@ -21079,6 +21348,7 @@
           "refusals": [],
           "callers": [
             "scripts/aave-health-sweep.ts",
+            "scripts/every-block-watch.ts",
             "src/aave-health-sweep.ts",
             "src/close-approach.ts",
             "src/crossing-eta.ts",
@@ -22635,8 +22905,8 @@
     },
     {
       "path": "src/index.ts",
-      "sha256": "6fe7ca331594d1784d2fcbd0839108614228b7e6b117bbea4262c6976cd468c7",
-      "lines": 531,
+      "sha256": "0880b131dd3a6a2826892cf3297776d1c178fae87b2314a0b9d30f3d80df7418",
+      "lines": 533,
       "imports": [
         {
           "local": "appendFileSync",
@@ -22837,6 +23107,11 @@
           "local": "PredictionConfig",
           "imported": "PredictionConfig",
           "from": "./account-predictions.js"
+        },
+        {
+          "local": "HOT_NINETEEN_ACCOUNTS",
+          "imported": "HOT_NINETEEN_ACCOUNTS",
+          "from": "./every-block-watch.js"
         },
         {
           "local": "HotList",
@@ -23453,6 +23728,7 @@
             "scripts/deploy.ts",
             "scripts/docs-gen.ts",
             "scripts/env-canon-check.ts",
+            "scripts/every-block-watch.ts",
             "scripts/executor-double-tap.ts",
             "scripts/executor.ts",
             "scripts/eyes-scan.ts",
@@ -27033,6 +27309,7 @@
             "src/arbitrage.ts",
             "src/chain.ts",
             "src/close-approach.ts",
+            "src/crossing-ready.ts",
             "src/gap-watch.ts",
             "src/hot-list.ts",
             "src/keeper.ts",
@@ -30992,6 +31269,91 @@
           "callers": [
             "scripts/opportunity-radar.ts"
           ]
+        }
+      ]
+    },
+    {
+      "path": "src/opportunity-ranking.ts",
+      "sha256": "5de42c84bcd59c7613aa1de7b72f530cda5fa61819d2d298f0e65dcbac42b1d2",
+      "lines": 163,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/opportunity-ranking.ts",
+          "name": "arbitrumGapVerdict",
+          "line": 73,
+          "params": [
+            {
+              "name": "gap",
+              "type": "MeasuredGap | undefined",
+              "optional": false
+            },
+            {
+              "name": "cfg",
+              "type": "RankingConfig",
+              "optional": false
+            },
+            {
+              "name": "nowMs",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "ArbitrumGapVerdict",
+          "returnKeys": [
+            "ok",
+            "reason",
+            "rule"
+          ],
+          "complete": true,
+          "calls": [
+            "isFinite"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/opportunity-ranking.ts",
+          "name": "rankOpportunities",
+          "line": 125,
+          "params": [
+            {
+              "name": "candidates",
+              "type": "readonly OpportunityCandidate[]",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "{ nowMs: number; config?: Partial<RankingConfig> }",
+              "optional": false
+            }
+          ],
+          "returns": "RankingResult",
+          "returnKeys": [
+            "counts",
+            "ranked",
+            "skipped"
+          ],
+          "complete": true,
+          "calls": [
+            "arbitrumGapVerdict",
+            "localeCompare",
+            "push",
+            "sort",
+            "tierFor"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
         }
       ]
     },
@@ -35789,6 +36151,7 @@
           },
           "refusals": [],
           "callers": [
+            "src/crossing-ready.ts",
             "src/execute.ts",
             "src/keeper.ts"
           ]
@@ -37208,6 +37571,128 @@
             "cached",
             "ok"
           ],
+          "callers": []
+        }
+      ]
+    },
+    {
+      "path": "src/private-submission.ts",
+      "sha256": "40698b5d579791efe21dc11d4e3f283f97f792df5cd196fd399da7541174edfc",
+      "lines": 150,
+      "imports": [
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        },
+        {
+          "local": "BUNDLE_MAX_BID_WEI",
+          "imported": "BUNDLE_MAX_BID_WEI",
+          "from": "./bundle.js"
+        },
+        {
+          "local": "BUNDLE_RELAYS",
+          "imported": "BUNDLE_RELAYS",
+          "from": "./bundle.js"
+        },
+        {
+          "local": "bundleBid",
+          "imported": "bundleBid",
+          "from": "./bundle.js"
+        },
+        {
+          "local": "bundleBody",
+          "imported": "bundleBody",
+          "from": "./bundle.js"
+        },
+        {
+          "local": "MAINNET_WRITE_URL",
+          "imported": "MAINNET_WRITE_URL",
+          "from": "./write-path.js"
+        },
+        {
+          "local": "assertMainnetWriteUrl",
+          "imported": "assertMainnetWriteUrl",
+          "from": "./write-path.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/private-submission.ts",
+          "name": "privateSubmissionConfigFromEnv",
+          "line": 41,
+          "params": [
+            {
+              "name": "env",
+              "type": "NodeJS.ProcessEnv",
+              "optional": true,
+              "default": "process.env"
+            }
+          ],
+          "returns": "PrivateSubmissionConfig",
+          "returnKeys": [
+            "builderTipShareBps",
+            "enabled",
+            "maxBidWei",
+            "mode"
+          ],
+          "complete": true,
+          "calls": [
+            "Number",
+            "isInteger",
+            "parseBool",
+            "toLowerCase",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "BUILDER_TIP_SHARE_BPS must be an integer from 0 to ${MAX_BUILDER_TIP_SHARE_BPS}, got \"${env.BUILDER_TIP_SHARE_BPS ?? ''}",
+            "PRIVATE_SUBMISSION_MODE must be protect or bundle, got \"${env.PRIVATE_SUBMISSION_MODE ?? ''}\""
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/private-submission.ts",
+          "name": "planPrivateSubmission",
+          "line": 79,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  cfg: PrivateSubmissionConfig;\n  targetBlock: number;\n  signedLiquidationTxs: readonly Hex[];\n  signedPaymentTx?: Hex;\n  netProfitUsd: number;\n  ethUsd: number;\n  floorUsd: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "PrivateSubmissionPlan",
+          "returnKeys": [
+            "body",
+            "builderTipUsd",
+            "builderTipWei",
+            "endpoint",
+            "mode",
+            "ok",
+            "reason",
+            "relays",
+            "rule",
+            "tipEnabled",
+            "txs"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "assertMainnetWriteUrl",
+            "bundleBid",
+            "bundleBody"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
           "callers": []
         }
       ]
@@ -49544,8 +50029,8 @@
     },
     {
       "path": "src/triggers.ts",
-      "sha256": "d8d3c298aee716c7cfcdf9a3bb60fa19aec4b27337b9cd634154e91a0acdbd66",
-      "lines": 1204,
+      "sha256": "a7974bb06a74c10a10678b8097ca995399143a40c48f5f2e0f8187e2ddf9a62b",
+      "lines": 1207,
       "imports": [
         {
           "local": "oracleAbi",
@@ -49756,7 +50241,9 @@
             "chain": []
           },
           "refusals": [],
-          "callers": []
+          "callers": [
+            "scripts/every-block-watch.ts"
+          ]
         },
         {
           "module": "src/triggers.ts",
@@ -49785,7 +50272,9 @@
             "chain": []
           },
           "refusals": [],
-          "callers": []
+          "callers": [
+            "scripts/every-block-watch.ts"
+          ]
         },
         {
           "module": "src/triggers.ts",
@@ -51866,7 +52355,9 @@
             "mainnet write refused: ${problem}",
             "mainnet write refused: write URL must equal ${MAINNET_WRITE_URL}: ${rawUrl}"
           ],
-          "callers": []
+          "callers": [
+            "src/private-submission.ts"
+          ]
         },
         {
           "module": "src/write-path.ts",
@@ -56701,6 +57192,79 @@
           "local": "ENV_CANON_PATH",
           "imported": "ENV_CANON_PATH",
           "from": "../src/env-canon.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/every-block-watch.ts",
+      "sha256": "268ebaecdd58d5cef09a2a112e0e280e545ffb34fae69de3ba6ef0f7fea2b18e",
+      "lines": 199,
+      "imports": [
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "mainnet",
+          "imported": "mainnet",
+          "from": "viem/chains"
+        },
+        {
+          "local": "poolAbi",
+          "imported": "poolAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "EveryBlockWatcher",
+          "imported": "EveryBlockWatcher",
+          "from": "../src/every-block-watch.js"
+        },
+        {
+          "local": "HOT_NINETEEN_ACCOUNTS",
+          "imported": "HOT_NINETEEN_ACCOUNTS",
+          "from": "../src/every-block-watch.js"
+        },
+        {
+          "local": "BlockHealthHost",
+          "imported": "BlockHealthHost",
+          "from": "../src/every-block-watch.js"
+        },
+        {
+          "local": "HostHealthReading",
+          "imported": "HostHealthReading",
+          "from": "../src/every-block-watch.js"
+        },
+        {
+          "local": "formatScaled",
+          "imported": "formatScaled",
+          "from": "../src/health-exact.js"
+        },
+        {
+          "local": "decodeHealthFactors",
+          "imported": "decodeHealthFactors",
+          "from": "../src/triggers.js"
+        },
+        {
+          "local": "headMulticall",
+          "imported": "headMulticall",
+          "from": "../src/triggers.js"
         }
       ],
       "functions": []

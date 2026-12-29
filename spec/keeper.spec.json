@@ -4176,9 +4176,9 @@
       "source": "solc 0.8.26 optimizer 200 on the v4 source at commit 30aec62: FlashLiquidator runtime is 7,678 bytes with keccak256 0xe2d1c0c3b0a82ba416cd785765f376ee3278f117dd33786990c8899ffabbe37c. Base v4 at block 69,192,819 is also 7,678 bytes but hashes to 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62, an older hash-only build, so equal size is not a source match."
     },
     "universalCodeBytes": {
-      "value": 22702,
+      "value": 22591,
       "unit": "bytes (FlashLiquidator runtime)",
-      "source": "forge build --sizes on 2026-12-27 after the per-leg minOut and immutable-owner payout changes, solc 0.8.26 optimizer 200: FlashLiquidator runtime 22,702 B (margin 1,874 B under EIP-170); m376 was 20,110 B"
+      "source": "solc 0.8.26 optimizer 200 on 2026-12-29 after the zero-first approval and post-bribe floor rules: FlashLiquidator runtime 22,591 B (margin 1,985 B under EIP-170), creation 48,674 B; m376 was 20,110 B"
     },
     "callbackModuleCodeBytes": {
       "value": 24403,

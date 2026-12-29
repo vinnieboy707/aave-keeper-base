@@ -514,6 +514,8 @@ export interface TriggerRunnerOptions {
   users: () => readonly Address[];
   /** Accounts read first on every head, before the normal hot-list users. */
   priorityUsers?: () => readonly Address[];
+  /** Accounts read fresh on every head alongside the priority and hot users (the 19 hot mainnet accounts). */
+  everyBlockUsers?: () => readonly Address[];
   /** Current chain head for the startup priority check, before any head arrives. */
   currentBlock?: () => Promise<bigint>;
   accountDataAbi: Abi;
@@ -1065,8 +1067,9 @@ export class TriggerRunner {
     const seenAt = this.timers.now();
     const block = parseInt(BigInt(head.number).toString(), 10);
     const priority = this.options.priorityUsers?.() ?? [];
+    const everyBlock = this.options.everyBlockUsers?.() ?? [];
     const seen = new Set<string>();
-    const users = [...priority, ...this.options.users()].filter((user) => {
+    const users = [...priority, ...everyBlock, ...this.options.users()].filter((user) => {
       const key = user.toLowerCase();
       if (seen.has(key)) return false;
       seen.add(key);

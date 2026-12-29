@@ -35,7 +35,7 @@ The plan tool signs nothing, sends nothing, calls no RPC, and reads no key.
 2. The artifact `contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator.{abi,bin}`
    exists, has the 7-input constructor `(owner_, operator_, vault_, pool_, router_,
    oracle_, minProfitBps_)`, the admin functions the plan names, and non-empty
-   bytecode (48,886 B creation code).
+   bytecode (48,674 B creation code).
 3. Any field named in `configureUniversal.candidateFields` is refused unless
    `--accept-candidates` is passed. No chain has a candidate field today;
    Arbitrum `morpho` and `poolManager` were confirmed on 2026-12-28.
@@ -63,7 +63,7 @@ bytecode. Before any deploy below, rebuild the artifact with
 - F3: `_floor` reads the oracle and decimals only when `minProfitUsd` is above 0.
 - F4: the Solo loan deposits and approves `amount + 2` wei for par rounding.
 
-Creation code is now 48,886 B after the 2026-12-27 per-leg `minOut`, immutable-owner payout and forge lint fixes; initcode with the seven constructor arguments is 49,110 B (EIP-3860 limit 49,152 B, 42 B margin); `UniversalCallbacks`, deployed by the constructor, is 25,184 B creation / 24,403 B runtime (EIP-170 margin 173 B). The deployed mainnet
+Creation code is now 48,674 B after the 2026-12-29 zero-first approval and post-bribe floor rules; initcode with the seven constructor arguments is 48,898 B (EIP-3860 limit 49,152 B, 254 B margin); `UniversalCallbacks`, deployed by the constructor, is 25,184 B creation / 24,403 B runtime (EIP-170 margin 173 B). The deployed mainnet
 `FlashLiquidator` and the old Arbitrum `RouteExecutor` stay untouched; the fixes ship only with this deploy. **A new deploy is required for them.**
 
 The verification material for this build is in
@@ -74,7 +74,7 @@ byte-for-byte, solc 0.8.26, optimizer 200, cancun), the seven constructor
 arguments with `minProfitBps` 1 on Ethereum, and the keyless checker
 `node docs/verification/check-universal-source.mjs` (run after
 `npm run compile:contract`). It proves the compiled creation code equals the
-48,886-byte artifact before any deploy.
+48,674-byte artifact before any deploy.
 
 The same contract bytecode is valid on every EVM chain. The constructor takes
 seven arguments; `owner` is immutable and is the cold owner, so there is no
@@ -92,15 +92,15 @@ true`.
 | `oracle_` (Aave oracle) | `0x54586bE62E3c3580375aE3723C145253060Ca0C2` | `0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156` | `0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7` |
 | `minProfitBps_` | 1 (live read at block 26,709,586, 2026-12-25; config value 1 bps) | 10 (Base v4 live read at block 73,298,514, 2026-12-21; owner target 1 bps) | 10 copied from chain 1/spec, **UNREAD** until the universal deploy (the live RouteExecutor has no getter; owner target 1 bps) |
 
-Encoded initcode: 49,110 bytes (48,886 B creation code plus the ABI-encoded
-seven constructor arguments; EIP-3860 limit 49,152 B, 42 B margin). Before sending: re-run the chain reads for the
+Encoded initcode: 48,898 bytes (48,674 B creation code plus the ABI-encoded
+seven constructor arguments; EIP-3860 limit 49,152 B, 254 B margin). Before sending: re-run the chain reads for the
 config and confirm the block, addresses and caps are current; a setting read on
 2026-12-21 is not a promise about the deploy block.
 
 ## Deploy attempt 2026-12-27 — stopped before send (no transaction)
 
 - **Fresh reads (2026-12-27 05:07:13 AM PST / 13:07:13Z).** Ethereum mainnet block 26,721,856 on `https://ethereum-rpc.publicnode.com` and block 26,721,857 on `https://mainnet.gateway.tenderly.co`. Operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` balance **6,881,669,985,099,840 wei = 0.00688166998509984 ETH** on both hosts; nonce 2; gas price 57,501,878 wei; base fee 57,501,376 wei (publicnode) / 51,647,807 wei (tenderly). Aave oracle WETH/USD 159,013,222,714 (8 decimals, **$1,590.13222714**) on both hosts.
-- **Cost.** Deploy data 49,110 bytes (48,886 B creation code + seven ABI arguments; EIP-3860 limit 49,152 B, 42 B margin). `eth_estimateGas` from the operator: **10,503,750 gas** on both hosts. At 53,983,232 wei/gas the expected cost is **0.00056702637312 ETH = $0.9016**; at the send cap `maxFeePerGas` 59,000,000 wei and gas limit 10,600,000 the maximum is **0.0006254 ETH = $0.9945**, below the $1.00 ceiling. The operator balance covers it.
+- **Cost.** Deploy data 48,898 bytes (48,674 B creation code + seven ABI arguments; EIP-3860 limit 49,152 B, 254 B margin). The earlier estimate was measured on the previous 49,110-byte build: `eth_estimateGas` from the operator was **10,503,750 gas** on both hosts; take a fresh estimate at deploy. At 53,983,232 wei/gas the expected cost is **0.00056702637312 ETH = $0.9016**; at the send cap `maxFeePerGas` 59,000,000 wei and gas limit 10,600,000 the maximum is **0.0006254 ETH = $0.9945**, below the $1.00 ceiling. The operator balance covers it.
 - **Blocker — wrong signing key.** `.env.local` holds `PRIVATE_KEY` for the **old operator** `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0`, balance **58,809,377,658,657 wei = 0.000058809377658657 ETH** (nonce 10) on both hosts, below the deploy cost. `DEPLOY_KEY` and `DEPLOYER_ADDRESS` are unset. No key for operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` is present, so the operator wallet cannot sign. No transaction was built, signed or sent; **no new contract address and no tx hash exist**. No wallet was funded.
 - **Deploy gate.** `npm run deploy:gate` also cannot pass in this workspace: `SUPABASE_URL` and the Supabase key are unset and `state/deploy-gate-stage.json` does not exist, so the `public.completed_stages` row cannot be verified. This gate was not bypassed.
 - **To finish.** Put the operator `0x7e0E…350f` private key in `.env.local` as `DEPLOY_KEY` (or fund a deployer named by `DEPLOYER_ADDRESS` with at least 0.0006254 ETH), set `SUPABASE_URL` and a Supabase key plus the completed-stage row so the gate passes, then run `CHAIN_ID=1 DEPLOY_MAX_USD=1 npm run deploy:contract -- --confirm`. Current source and artifact are unchanged since these reads.

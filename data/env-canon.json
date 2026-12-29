@@ -148,6 +148,11 @@
       "kind": "runtime"
     },
     {
+      "name": "BUILDER_TIP_SHARE_BPS",
+      "required": false,
+      "kind": "setting"
+    },
+    {
       "name": "BUNDLE_ABOVE_NET_USD",
       "required": false,
       "kind": "setting"
@@ -759,6 +764,16 @@
     },
     {
       "name": "PRIVATE_KEY",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "PRIVATE_SUBMISSION",
+      "required": false,
+      "kind": "setting"
+    },
+    {
+      "name": "PRIVATE_SUBMISSION_MODE",
       "required": false,
       "kind": "setting"
     },
