@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29 - contract gap scan, universal verification pack, deploy held
+
+- Added the universal-build Standard JSON input and keyless checker (`docs/verification/flash-liquidator-universal.standard-input.json`, `docs/verification/check-universal-source.mjs`) and the new-build Etherscan steps with `minProfitBps` 1 constructor arguments; nothing was submitted and no key was read.
+- Aligned contract docs with current bytecode (22,702 B runtime / 48,886 B creation), the 17 contract test files, `UniversalExecutor` sizes, docs-site sizes, push paths and the held mainnet deploy gas 10,503,750 versus the legacy 1,176,570 estimate; recorded red proofs 505-509 and KE-505-KE-509; stats/criticality at 3,239 tests in 291 files.
+- No contract source change, no deploy sent and no completed_stages row inserted. Deploy remains held by Chenzo's order to complete the contract first.
+
 ## 2026-12-28 - repeat ping initial scan uses shared rate budget
 
 - Wired the read-only repeat ping scanner's viem transport through `budgetedFetch` under shared rate-budget job `spray-ping` (`config/rate-budget.json`), so every RPC read asks the shared host rate budget first and viem retries are owned by the controller (`retryCount: 0`).

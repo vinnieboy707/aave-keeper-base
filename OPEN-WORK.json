@@ -5904,14 +5904,18 @@
         {
           "at": "2026-12-29T02:13:25Z",
           "note": "freebuff: Closed no-key contract gap scan: added universal-build Standard JSON input and keyless checker, updated ETHERSCAN.md with minProfitBps 1 args and exact curl/forge steps, aligned UNIVERSAL-CONTRACT.md test inventory (17 files) and UniversalExecutor sizes, contracts/AGENTS.md, docs-site contract page and dist, UNIVERSAL-EXECUTOR V4 note, UNIVERSAL-DEPLOY-PLAN links, MAINNET-DEPLOY current deploy gas 10,503,750 vs legacy 1,176,570 and the held 2026-12-28 17:22 PST attempt, stats/criticality 3,239 tests in 291 files, 5 new red-proof rows 505-509 and KE-505-KE-509; no contract source change, no deploy, no key, no completed_stages row"
+        },
+        {
+          "at": "2026-12-29T02:29:51Z",
+          "note": "freebuff: Recorded the root CHANGELOG entry for the contract gap scan, universal verification pack, held deploy, red proofs 505-509 and stats/criticality counts; resynced vocabulary canon after the new verification files became tracked"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-29T02:13:25Z",
-        "expires": "2026-12-29T06:13:25Z"
+        "at": "2026-12-29T02:29:51Z",
+        "expires": "2026-12-29T06:29:51Z"
       }
     }
   ]
