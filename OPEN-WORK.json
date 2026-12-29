@@ -4546,10 +4546,14 @@
         {
           "at": "2026-12-29T11:17:25Z",
           "note": "freebuff: Resynced vocabulary canon to include the new report, OPEN-WORK item and handoff entry; check:vocabulary exits 0 with 0 orphans"
+        },
+        {
+          "at": "2026-12-29T11:26:36Z",
+          "note": "freebuff: Resynced vocabulary canon after the second handoff entry and OPEN-WORK update; check:vocabulary exits 0 with 0 orphans"
         }
       ],
-      "closed": "2026-12-29T11:17:25Z",
-      "proof": "reports/profit-scan-2026-12-29.md written with every number, source and PST read time; Supabase reads succeeded and confirmed twice; balances confirmed by two RPC roads each; vocabulary canon resynced; no money moved"
+      "closed": "2026-12-29T11:26:36Z",
+      "proof": "reports/profit-scan-2026-12-29.md written with every number, source and PST read time; Supabase reads succeeded and confirmed twice; balances confirmed by two RPC roads each; vocabulary canon resynced after the final handoff entry; no money moved"
     },
     {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
