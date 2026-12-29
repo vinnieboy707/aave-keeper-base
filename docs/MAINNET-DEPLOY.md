@@ -35,10 +35,10 @@ here only to say that.
 | Chain entry for chain 1 (`src/chains.ts`) | Ready; every address read on chain |
 | Chain-aware deploy with six guards | Ready; each guard has a test and a mutation |
 | Mainnet fork liquidation | **Run and passed** on the universal contract: `contracts/test/UniversalLiquidation.fork.t.sol` 1 test (real Balancer V2 loan, real SwapRouter02 V3 swap, profit to owner) and `contracts/test/LenderConformanceMainnet.fork.t.sol` 19 tests, host `ethereum-rpc.publicnode.com`, read 2026-12-28 05:19 PST. The live 7,678-byte contract is not replaced until the deploy runs |
-| Deployer key and funding | **Ready**: `0.00672103` ETH against a `0.005` ETH floor, approved by the owner on 2026-12-13 |
+| Deployer key and funding | **Ready**: `0.00688166998509984` ETH against a `0.005` ETH floor (chain read 2026-12-27 05:07 PST; the owner approved the floor on 2026-12-13) |
 | Owner key | Not on this host, and not needed for the deploy |
 | Keeper on chain 1 | **Dry run verified on 2026-12-16** (231 passes before the Supply/price fixes; 18 passes at 13:12Z on the fixed code, no sends); live not yet run; preflight is `FAIL 39/40` with only `keeper funded` failing |
-| Source verification on mainnet | **Ready to submit**: the Standard JSON input, seven constructor arguments, the Etherscan verify command with an API key placeholder and the keyless check are in [docs/verification/ETHERSCAN.md](verification/ETHERSCAN.md). Nothing has been submitted and no key was used |
+| Source verification on mainnet | **Ready to submit**: two packs in [docs/verification/ETHERSCAN.md](verification/ETHERSCAN.md) — the live 7,678-byte contract (old args, `minProfitBps` 10) and the new universal build (`flash-liquidator-universal.standard-input.json`, args with `minProfitBps` 1, keyless `check-universal-source.mjs`, exact curl and forge steps). Nothing has been submitted and no key was used |
 
 The deploy is done and the keeper has run a dry pass on chain 1: 231 passes on
 2026-12-16, no sends, and 18 more at 13:12Z on the fixed code with a clean
@@ -160,50 +160,71 @@ that test to fail.
 
 ## Gas estimate
 
-Measured 2026-12-13 with `eth_estimateGas` against mainnet at block 26,623,749,
-with the seven constructor arguments above and this tree's compiled bytecode:
+### Current universal bytecode (next deploy)
+
+Measured 2026-12-27 with `eth_estimateGas` against mainnet at block 26,721,856,
+with the seven constructor arguments from `config/chains/ethereum.json`
+(`minProfitBps` 1) and the 48,886-byte artifact:
 
 | Quantity | Value |
 | --- | --- |
-| Deploy gas (measured) | 1,176,570 |
+| Deploy gas (current universal bytecode, measured 2026-12-27) | 10,503,750 |
+| Gas price used for the estimate | 53,983,232 wei (0.0540 gwei) |
+| Expected cost at that gas price | 0.00056702637312 ETH ≈ $0.9016 |
+| Send cap used in the 2026-12-27 preflight | `maxFeePerGas` 59,000,000 wei, gas limit 10,600,000, maximum 0.0006254 ETH ≈ $0.9945 |
+| Chain floor enforced by the deploy | 0.005 ETH |
+| Deployer balance | 0.00688166998509984 ETH, which clears the floor |
+| 2026-12-28 17:22 PST preflight | max fee 0.0996–0.1229 gwei, cost 0.0010–0.0013 ETH ≈ $1.63–$2.02 |
+
+USD uses the 2026-12-27 Aave oracle WETH price, $1,590.13, read the same day.
+The initcode with the seven constructor arguments is 49,110 bytes (EIP-3860
+limit 49,152 B, 42 B margin).
+
+### Legacy 7,678-byte build (historical, 2026-12-13)
+
+Measured 2026-12-13 with `eth_estimateGas` against mainnet at block 26,623,749,
+with the seven constructor arguments of the older 7,678-byte build:
+
+| Quantity | Value |
+| --- | --- |
+| Deploy gas (legacy 7,678-byte build, measured 2026-12-13) | 1,176,570 |
 | Gas price used for the estimate | 0.0778 gwei |
 | Cost at that gas price | 0.000091537146 ETH ≈ 0.13 USD |
 | Twice the cost (the buffer) | 0.000183074292 ETH |
 | Chain floor enforced by the deploy | 0.005 ETH |
-| Deployer balance | 0.00672103 ETH, which clears the floor |
+| Deployer balance | 0.00672103 ETH, which cleared the floor |
 
-USD uses the Aave oracle WETH price, 1,474.38 USD, read the same day. The floor
-covers a fee spike of about 55x (at least 50x) at this gas amount.
+USD used the Aave oracle WETH price, 1,474.38 USD, read that day. The floor
+covered a fee spike of about 55x (at least 50x) at that older gas amount.
 
 ## The gas floor decision
 
 The chain-1 floor was `0.01` ETH. It is `0.005` ETH, and **the owner approved
-that cut on 2026-12-13**. The measurement above is the whole argument:
+that cut on 2026-12-13**. The original decision used the legacy 7,678-byte
+measurement:
 
 | Fact | Value |
 | --- | --- |
-| The deploy costs | 0.000091537146 ETH at 0.0778 gwei |
-| Twice the cost, the buffer the guard also requires | 0.000183074292 ETH |
-| The floor now | 0.005 ETH, about 55 times the measured cost |
-| The floor before | 0.01 ETH, about 109 times the measured cost |
-| The phone holds | 0.00672103 ETH, so it clears the floor |
-| Gas price at which twice the cost reaches 0.005 ETH | about 2.1 gwei |
-| Gas price at which twice the cost reaches the phone's balance | about 2.8 gwei |
+| Legacy deploy cost | 0.000091537146 ETH at 0.0778 gwei |
+| Twice the legacy cost, the buffer the guard also requires | 0.000183074292 ETH |
+| The floor now | 0.005 ETH, about 55 times (at least 50x) the legacy measured cost |
+| The floor before | 0.01 ETH, about 109 times the legacy measured cost |
+| The phone holds | 0.00688166998509984 ETH (2026-12-27 read), so it clears the floor |
 
-The floor answers one question: can this wallet pay for the deploy, with room for
-a fee spike. It is a gas budget, not a safety line. At 0.005 ETH the answer is
-yes, with about 55 times (at least 50x) the measured cost in reserve. At 0.01 ETH it refused a
-wallet that can pay today, and the top up that would fix it is another mainnet
-transaction with its own fee and its own key handling.
+No floor change was made in this task. For the current universal bytecode
+(10,503,750 gas) the expected cost on 2026-12-27 was 0.000567 ETH, so the same
+0.005 ETH floor is about 8.8x that expected cost, and about 4.0x the 0.00126 ETH
+cost at the 0.12 gwei end of the 2026-12-28 preflight. The deploy guard still
+refuses unless the signing wallet holds twice the current deploy cost or 0.005
+ETH, whichever is larger. A different buffer is the owner's decision.
 
 The deploy refuses the wallet below twice the deploy cost even when that is more
-than the floor, so a fee spike is still caught: above about 2.1 gwei the cost
-rule takes over, and above about 2.8 gwei the phone no longer has enough.
-Top up then; do not lower the floor.
+than the floor, so a fee spike is still caught. Top up if the balance falls under
+the required floor; do not lower the floor without a new owner decision.
 
 `tests/chains.test.ts` pins the value at 0.005 ETH and asserts that it covers at
-least 50 times the measured deploy cost. A later edit to the number fails that
-test, so the change has to be taken as a new decision by the owner.
+least 50 times the legacy measured deploy cost. A later edit to the number fails
+that test, so the change has to be taken as a new decision by the owner.
 
 ## What the deploy leaves behind
 
@@ -374,13 +395,35 @@ Read time: 2026-12-28 05:25 PST, chain 1 block 26,729,121 on
 | --- | --- | --- |
 | Env signing key | The key in `PRIVATE_KEY` derives `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0` (address read only, 2026-12-28 05:10 PST) | **BLOCKED**: it is not the operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` |
 | Deploy signer env | `DEPLOY_KEY`, `DEPLOYER_ADDRESS`, `OWNER_ADDRESS`, `OPERATOR_ADDRESS` are unset | **BLOCKED**: `scripts/deploy.ts` and `scripts/deploy-universal.ts` use the deploy signer (`DEPLOY_KEY`) and refuse the hot keeper key; the owner and operator constructor values come from config |
-| Operator balance | `0.00688166998509984` ETH at block 26,729,121 on both hosts | Below a deploy: the measured deploy gas 1,176,570 at the fresh 101.87 gwei gas price costs about `0.1198` ETH (about `$179` at the recorded ETH price), above the `$1` ceiling and above the operator balance |
+| Operator balance | `0.00688166998509984` ETH at block 26,729,121 on both hosts | Below a deploy: the measured deploy gas 10,503,750 (current universal bytecode) at the fresh 101.87 gwei gas price costs about `1.070` ETH (about `$1,700` at the 2026-12-27 Aave oracle WETH price of `$1,590.13`), above the `$1` ceiling and above the operator balance |
 | Gas price | `101,868,905` wei (101.87 gwei) on both hosts | Above the policy 50 gwei ceiling; the deploy cost is over `$1` |
 | Owner and operator constructor values | `config/chains/ethereum.json`: owner `0xbdf5…407a`, operator `0x7e0E…350f` | Match the task; the deploy key cannot sign for the operator |
 | Transactions | None | No transaction was built, signed or sent; the `$150` stays untouched |
 
-The deploy is blocked by two env items only: the env key is the old operator
-`0xB2B3…13A0`, not the operator `0x7e0E…350f`, and the deploy signer variables
-are not set. Both are Chenzo's key and secrets decision. After they are set, the
-operator balance must also cover the live gas cost under `$1` or the deploy
-refuses on the balance check. Nothing was worked around.
+The deploy is blocked at that time by two env items: the env key was the old
+operator `0xB2B3…13A0`, not the operator `0x7e0E…350f`, and the deploy signer
+variables were not set. Both are Chenzo's key and secrets decision. After they
+were set, the 2026-12-28 evening attempt below reached the gate; the deploy
+guard still requires the wallet balance floor and a fresh cost read under the
+chosen `DEPLOY_MAX_USD` ceiling. Nothing was worked around.
+
+## Deploy attempt, 2026-12-28 17:22 PST — held before send
+
+Chain 1 preflight with the current 48,886-byte artifact and the seven mainnet
+constructor arguments (`minProfitBps` 1). The deploy gate passed 5/5 with the
+project secrets and the recorded completed-stage row.
+
+| Gate / item | Fresh read | Result |
+| --- | --- | --- |
+| Deploy gas | `eth_estimateGas`: `10,503,750` for the 48,886-byte creation code plus 224 argument bytes (49,110 B initcode) | Expected cost 0.0010–0.0013 ETH ≈ $1.63–$2.02 at max fee 0.0996–0.1229 gwei |
+| Wallet floor | Operator `0x7e0E…350f` balance `0.00688166998509984` ETH; required 0.005 ETH | Clears the floor |
+| Cost guard | High end `$2.0211` against the recorded `DEPLOY_MAX_USD=2` | Refused once on cost; the owner had approved a ceiling up to `$2.10` |
+| Owner order | Chenzo stopped the turn to complete the contract before deploying | **HELD** before send |
+| Transaction | None built, signed or sent | No transaction was built, signed or sent from this task; no contract address, no tx hash and no new completed_stages row |
+
+The held command (ready, do not run until the contract work is complete and the
+owner gives the go):
+
+```bash
+SUPABASE_SERVICE_KEY="$SUPABASE_SERVICE_PRIVATE" CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com DEPLOY_MAX_USD=2.10 npm run deploy:contract -- --confirm
+```

@@ -4,7 +4,9 @@ The deploy and owner setup plan for the universal `contracts/FlashLiquidator.sol
 on Ethereum mainnet (chain 1), Base (8453) and Arbitrum One (42161). **This is a
 plan only. Nothing was deployed, signed or sent for it; the live contracts named
 in [UNIVERSAL-CONTRACT.md](UNIVERSAL-CONTRACT.md) stay as they are until the owner
-runs these steps.**
+runs these steps.** The deploy is held by Chenzo's 2026-12-28 order to complete
+the contract work first: do not send any deploy until the contract work is
+complete and the owner gives the go.
 
 **Names (m247 check):** this plan uses only real names: the contract is
 `FlashLiquidator` (no `UniversalExecutor`); the provider switch is
@@ -62,8 +64,17 @@ bytecode. Before any deploy below, rebuild the artifact with
 - F4: the Solo loan deposits and approves `amount + 2` wei for par rounding.
 
 Creation code is now 48,886 B after the 2026-12-27 per-leg `minOut`, immutable-owner payout and forge lint fixes; initcode with the seven constructor arguments is 49,110 B (EIP-3860 limit 49,152 B, 42 B margin); `UniversalCallbacks`, deployed by the constructor, is 25,184 B creation / 24,403 B runtime (EIP-170 margin 173 B). The deployed mainnet
-`FlashLiquidator` and the old Arbitrum `RouteExecutor` stay untouched; the
-fixes ship only with this deploy. **A new deploy is required for them.**
+`FlashLiquidator` and the old Arbitrum `RouteExecutor` stay untouched; the fixes ship only with this deploy. **A new deploy is required for them.**
+
+The verification material for this build is in
+[docs/verification/ETHERSCAN.md](verification/ETHERSCAN.md) (section "Universal build for the next deploy"):
+the Standard JSON input
+`docs/verification/flash-liquidator-universal.standard-input.json` (source
+byte-for-byte, solc 0.8.26, optimizer 200, cancun), the seven constructor
+arguments with `minProfitBps` 1 on Ethereum, and the keyless checker
+`node docs/verification/check-universal-source.mjs` (run after
+`npm run compile:contract`). It proves the compiled creation code equals the
+48,886-byte artifact before any deploy.
 
 The same contract bytecode is valid on every EVM chain. The constructor takes
 seven arguments; `owner` is immutable and is the cold owner, so there is no
@@ -176,11 +187,16 @@ Recorded but not allowed on v4 and not in the 16: `weETH → WETH, 0.05%`
 Publish the source for the chain's explorer (Etherscan V2): solc 0.8.26, optimizer
 enabled, 200 runs, file `contracts/FlashLiquidator.sol` (it contains both
 `FlashLiquidator` and the constructor-deployed `UniversalCallbacks`), with the
-ABI-encoded constructor arguments for that chain. Foundry route:
-`forge verify-contract --chain <chainId> <address> contracts/FlashLiquidator.sol:FlashLiquidator --constructor-args <encoded>`.
-Read the deployed code back and compare its keccak256 with the compiled artifact
-before recording the address. `npm run verify:contract -- --address 0x...` exists
-but targets the Base explorer form and ETHERSCAN_API_KEY; it is not changed here.
+ABI-encoded constructor arguments for that chain. The new-build Standard JSON
+input, the seven mainnet constructor arguments, the compiler settings and the
+exact Etherscan V2 curl and `forge verify-contract --chain 1` commands are in
+[docs/verification/ETHERSCAN.md](verification/ETHERSCAN.md) (section
+"Universal build for the next deploy"). Before submitting, run the keyless check `npm run compile:contract && node
+docs/verification/check-universal-source.mjs` and confirm `SOURCE INPUT READY
+(NOT DEPLOYED)`. Read the deployed code back and compare its keccak256 with the
+compiled artifact before recording the address. `npm run verify:contract --
+--address 0x...` exists but targets the Base explorer form and ETHERSCAN_API_KEY;
+it is not changed here.
 
 ## Step 3 — record the address and re-run readiness
 
@@ -188,8 +204,9 @@ but targets the Base explorer form and ETHERSCAN_API_KEY; it is not changed here
    update `spec/keeper.spec.json` deployments and the docs that name the live
    address, then run `npm run docs:gen`.
 2. Read back from the chain: `owner()` is the cold owner, `operator()` is the hot
-   keeper, `minProfitBps()` is the current config/live value 10 (not a default;
-   owner target 1 bps; Ethereum config value is 1, Base 10, Arbitrum 10 is copied and unread before deploy), `paused()` is false, every `maxLoan[asset]` and
+   keeper,    `minProfitBps()` is the constructor value from the chain config (Ethereum 1,
+   Base 10, Arbitrum 10 is copied and unread before deploy; owner target 1 bps),
+   `paused()` is false, every `maxLoan[asset]` and
    `maxGasPrice()` is the set value, `allowedPool`, `allowedV4Pool`,
    `allowedPath` and `swapTargetAllowed` read true for each value above, and
    `configureUniversal` cannot run again (`AlreadyConfigured`).

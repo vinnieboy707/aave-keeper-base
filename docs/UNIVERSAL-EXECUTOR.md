@@ -109,7 +109,8 @@ export PATH="$HOME/.foundry/bin:$PATH" && forge test --match-path contracts/test
 ## Limits
 
 - The contract is prepared and tested on forks; it is not deployed.
-- Only Uniswap V3 swap legs are compiled into this contract. Uniswap V4 remains
-  quote-only in the keeper universe until a V4 flash provider is proven.
+- Only Uniswap V3 swap legs are compiled into this contract. Uniswap V4 is wired
+  as a flash-loan provider (id 14) on the canonical `FlashLiquidator` with unit
+  and fork proofs, but it is not a swap leg in this contract.
 - The fork proof deploys the contract on the fork and checks registry choice
   against live Aave reserves. It does not execute a real liquidation on a fork.

@@ -1,12 +1,109 @@
-# Etherscan source verification for the mainnet FlashLiquidator
+# Etherscan source verification for the FlashLiquidator
 
 [← docs map](../INDEX.md)
 
-This page holds the exact material to submit the source of the live Ethereum
-mainnet contract to Etherscan. **Nothing has been submitted and no API key was
-used, read or stored.**
+This page holds the exact material for two Ethereum mainnet builds: the
+universal build prepared for the next deploy (not deployed, no address yet) and
+the live 7,678-byte build deployed on 2026-12-13. **Nothing has been submitted
+and no API key was used, read or stored.**
 
-## Contract and compiler
+## Universal build for the next deploy
+
+Prepared 2026-12-29 for `contracts/FlashLiquidator.sol` (2,269 lines, 98,968
+bytes). No address exists yet: the deploy prints `FLASH_LIQUIDATOR=<address>`.
+The compiler is solc `v0.8.26+commit.8a97fa7a`; optimizer enabled, `200` runs;
+EVM version `cancun`.
+
+| Item | Value |
+| --- | --- |
+| Contract name | `contracts/FlashLiquidator.sol:FlashLiquidator` |
+| Chain | Ethereum mainnet, chain id `1` |
+| Source | `contracts/FlashLiquidator.sol` |
+| Compiler | `v0.8.26+commit.8a97fa7a` |
+| Optimizer | enabled, `200` runs |
+| EVM version | `cancun` |
+| Licence | MIT (`licenseType` `3`) |
+| Standard JSON input | [flash-liquidator-universal.standard-input.json](flash-liquidator-universal.standard-input.json) |
+| Keyless check | [check-universal-source.mjs](check-universal-source.mjs) |
+| Creation bytecode | `48,886` bytes, keccak256 `0x45812da59217af8836a174db1a0880d475d889e1fad4b804c929f966a64794dc` |
+| Runtime bytecode (unfilled immutables) | `22,702` bytes, keccak256 `0x07af55d47ae5cc46987175244369fa98572382c9aa97a5ac21675b50cf69e871` |
+| Initcode with constructor arguments | `49,110` bytes (EIP-3860 limit `49,152` B, `42` B margin) |
+| Compile result | `0` errors, `1` warning: solc `2394`, the transient-storage advisory for the EIP-1153 reentrancy lock |
+
+The compile result is what the pinned local `solc` `0.8.26` package reports on
+2026-12-29. Etherscan uses the same compiler; the warning is an advisory and
+does not block source verification.
+
+### Constructor arguments, in order
+
+Seven arguments, ABI-encoded as 224 bytes (448 hex characters), from
+`config/chains/ethereum.json` (live `minProfitBps` read 1 on 2026-12-25):
+
+| # | Type | Name | Value |
+| --- | --- | --- | --- |
+| 1 | `address` | `owner` | `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` |
+| 2 | `address` | `operator` | `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` |
+| 3 | `address` | `vault` | `0xBA12222222228d8Ba445958a75a0704d566BF2C8` |
+| 4 | `address` | `pool` | `0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2` |
+| 5 | `address` | `router` | `0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45` |
+| 6 | `address` | `oracle` | `0x54586bE62E3c3580375Ae3723C145253060Ca0C2` |
+| 7 | `uint256` | `minProfitBps` | `1` |
+
+ABI-encoded constructor arguments:
+
+```text
+000000000000000000000000bdf5cc5f73e81e5be2d495f04bac1a864372407a0000000000000000000000007e0e77002ddb8482707086f9e3d97c8f9cd1350f000000000000000000000000ba12222222228d8ba445958a75a0704d566bf2c800000000000000000000000087870bca3f3fd6335c3f4ce8392d69350b4fa4e200000000000000000000000068b3465833fb72a70ecdf485e0e4c7bd8665fc4500000000000000000000000054586be62e3c3580375ae3723c145253060ca0c20000000000000000000000000000000000000000000000000000000000000001
+```
+
+### Verify steps
+
+Run these only after the deploy sends and only with an Etherscan key. The new
+address is unknown until the deploy transaction prints `FLASH_LIQUIDATOR`.
+Replace `YOUR_ETHERSCAN_API_KEY` with an Etherscan V2 key and keep the key out of
+files and the shell history. Nothing has been submitted by this preparation;
+no address and no verification guid exist.
+
+Etherscan V2 curl, with `FLASH_LIQUIDATOR` exported from the deploy output:
+
+```bash
+export FLASH_LIQUIDATOR=<address printed as FLASH_LIQUIDATOR by the deploy>
+curl -sS -X POST 'https://api.etherscan.io/v2/api?chainid=1&module=contract&action=verifysourcecode' --data-urlencode 'apikey=YOUR_ETHERSCAN_API_KEY' --data-urlencode 'codeformat=solidity-standard-json-input' --data-urlencode "contractaddress=$FLASH_LIQUIDATOR" --data-urlencode 'contractname=contracts/FlashLiquidator.sol:FlashLiquidator' --data-urlencode 'compilerversion=v0.8.26+commit.8a97fa7a' --data-urlencode 'licenseType=3' --data-urlencode 'sourceCode@docs/verification/flash-liquidator-universal.standard-input.json' --data-urlencode 'constructorArguments=000000000000000000000000bdf5cc5f73e81e5be2d495f04bac1a864372407a0000000000000000000000007e0e77002ddb8482707086f9e3d97c8f9cd1350f000000000000000000000000ba12222222228d8ba445958a75a0704d566bf2c800000000000000000000000087870bca3f3fd6335c3f4ce8392d69350b4fa4e200000000000000000000000068b3465833fb72a70ecdf485e0e4c7bd8665fc4500000000000000000000000054586be62e3c3580375ae3723c145253060ca0c20000000000000000000000000000000000000000000000000000000000000001' --data-urlencode 'constructorArguements=000000000000000000000000bdf5cc5f73e81e5be2d495f04bac1a864372407a0000000000000000000000007e0e77002ddb8482707086f9e3d97c8f9cd1350f000000000000000000000000ba12222222228d8ba445958a75a0704d566bf2c800000000000000000000000087870bca3f3fd6335c3f4ce8392d69350b4fa4e200000000000000000000000068b3465833fb72a70ecdf485e0e4c7bd8665fc4500000000000000000000000054586be62e3c3580375ae3723c145253060ca0c20000000000000000000000000000000000000000000000000000000000000001'
+```
+
+Foundry alternative with the same inputs:
+
+```bash
+forge verify-contract --chain 1 --constructor-args 0x000000000000000000000000bdf5cc5f73e81e5be2d495f04bac1a864372407a0000000000000000000000007e0e77002ddb8482707086f9e3d97c8f9cd1350f000000000000000000000000ba12222222228d8ba445958a75a0704d566bf2c800000000000000000000000087870bca3f3fd6335c3f4ce8392d69350b4fa4e200000000000000000000000068b3465833fb72a70ecdf485e0e4c7bd8665fc4500000000000000000000000054586be62e3c3580375ae3723c145253060ca0c20000000000000000000000000000000000000000000000000000000000000001 $FLASH_LIQUIDATOR contracts/FlashLiquidator.sol:FlashLiquidator --verifier etherscan --etherscan-api-key YOUR_ETHERSCAN_API_KEY
+```
+
+A successful reply carries `"status":"1"` and a `guid`.
+
+### Keyless check before and after the deploy
+
+One line from the repository root after `npm ci`:
+
+```bash
+npm run compile:contract && node docs/verification/check-universal-source.mjs
+```
+
+It uses no key, calls no RPC, sends nothing and writes nothing. It proves the
+input source equals `contracts/FlashLiquidator.sol` byte-for-byte, the compiler
+settings, `0` errors with only the transient-storage warning `2394`, compiled
+creation bytecode equals `contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator.bin`
+(`48,886` bytes), runtime `22,702` bytes, ABI `141` entries (`68` functions,
+`21` events, `50` errors), and the seven mainnet constructor arguments with
+`minProfitBps` `1` match the hex above and round-trip. It prints
+`SOURCE INPUT READY (NOT DEPLOYED)` and exits `0`; any mismatch prints
+`SOURCE INPUT CHECK FAILED` and exits `1`. The older
+`docs/verification/check-source.mjs` remains the proof for the live 7,678-byte
+contract only.
+
+## Live mainnet build (7,678 bytes, deployed 2026-12-13)
+
+This section holds the exact material to submit the source of the live Ethereum
+mainnet contract to Etherscan.
+
+### Contract and compiler
 
 | Item | Value |
 | --- | --- |
@@ -22,10 +119,10 @@ used, read or stored.**
 | Keyless check | [check-source.mjs](check-source.mjs) |
 
 The compiler version and optimizer settings match `foundry.toml` and the pinned
-`solc` package in `package.json`. The Standard JSON input contains the current
-`contracts/FlashLiquidator.sol` byte-for-byte and compiles with `0` errors and
-`0` warnings. The compiler and source check were read on 2026-12-19 at
-02:54:21 PST (10:54:21 UTC) with the local `solc` 0.8.26 package.
+`solc` package in `package.json`. This Standard JSON input contains the older
+7,678-byte source byte-for-byte and compiles with `0` errors and `0` warnings.
+The compiler and source check were read on 2026-12-19 at 02:54:21 PST
+(10:54:21 UTC) with the local `solc` 0.8.26 package.
 
 ## Constructor arguments, in order
 
@@ -47,7 +144,7 @@ ABI-encoded constructor arguments:
 000000000000000000000000bdf5cc5f73e81e5be2d495f04bac1a864372407a0000000000000000000000007e0e77002ddb8482707086f9e3d97c8f9cd1350f000000000000000000000000ba12222222228d8ba445958a75a0704d566bf2c800000000000000000000000087870bca3f3fd6335c3f4ce8392d69350b4fa4e200000000000000000000000068b3465833fb72a70ecdf485e0e4c7bd8665fc4500000000000000000000000054586be62e3c3580375ae3723c145253060ca0c2000000000000000000000000000000000000000000000000000000000000000a
 ```
 
-## Etherscan verify command
+### Etherscan verify command
 
 Run this from the repository root. Replace `YOUR_ETHERSCAN_API_KEY` with an
 Etherscan API key and keep the key out of files and the shell history. This

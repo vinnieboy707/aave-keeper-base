@@ -7,15 +7,15 @@ calls `operator()`, `owner()`, `minProfitBps`, `maxLoan`, `setPathAllowed`,
 Only `contracts/FlashLiquidator.sol` is deployable. `contracts/test/` and
 `incomplete-contract-pieces/` are reference only. Never build or deploy them.
 
-## Contract map (2026-12-21)
+## Contract map (2026-12-29)
 
 - `contracts/FlashLiquidator.sol` is the one universal source. It holds
   `UniversalLiquidatorBase` (abstract: storage, guards, settlement, leg
   validation, errors, events), `FlashLiquidator` (the deployable front door) and
   `UniversalCallbacks` (deployed by the `FlashLiquidator` constructor and called
   by `delegatecall`; a direct call reverts `NotSelf`). `UniversalCallbacks` is
-  separate for one reason only: EIP-170. Its runtime is 23,516 B of the 24,576 B
-  limit and `FlashLiquidator` is 19,747 B; one contract cannot hold both. The
+  separate for one reason only: EIP-170. Its runtime is 24,403 B of the 24,576 B
+  limit and `FlashLiquidator` is 22,702 B; one contract cannot hold both. The
   names `RouteExecutorBase`, `RouteCallbacks` and `RouteExecutor` are retired.
   See `docs/UNIVERSAL-CONTRACT.md`.
 - Three entry points, all `nonReentrant onlyKeeper`, paused, deadline, gas cap and

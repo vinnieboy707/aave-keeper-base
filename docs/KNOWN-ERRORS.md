@@ -2,7 +2,7 @@
 
 One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md): the fault, the fix commit when the proof records one (otherwise "not recorded in TEST-RED-PROOFS row N"), the guarding test as "file :: test name", and the proof row it comes from. The ledger is checked by `npm run check:known-errors`: a row whose test does not exist in the repo is an orphan and fails, and a new fault row in TEST-RED-PROOFS.md with no ledger row fails. To add a fault, add its proof row and its ledger row together.
 
-504 rows, each naming an existing test.
+509 rows, each naming an existing test.
 
 | ID | Fault | Fix commit | Guarding test | Source |
 | --- | --- | --- | --- | --- |
@@ -510,3 +510,8 @@ One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PR
 | KE-502 | UniversalExecutor ERC-3156 onFlashLoan accepted initiator != address(this) (DssFlash exemption) | 6731b306 | `tests/flash-lender-repayment-rules.test.ts :: ERC-3156 onFlashLoan requires initiator == address(this) for Comet, Equalizer and DssFlash (m373 gap fix)` | TEST-RED-PROOFS row 502 |
 | KE-503 | UniversalExecutor setAllowedCall always stored true (call allowlist bypass) | not recorded in TEST-RED-PROOFS row 503 | `contracts/test/UniversalExecutor.t.sol :: testRefusesLiquidationWhenSelectorNotAllowed` | TEST-RED-PROOFS row 503 |
 | KE-504 | Fork fixture route legs lacked the planner minOut values | not recorded in TEST-RED-PROOFS row 504 | `tests/route-encode.test.ts :: the fixture route re-encodes to the bytes the contract test also checks` | TEST-RED-PROOFS row 504 |
+| KE-505 | Universal Standard JSON input optimizer runs drifted from 200 (new-build verification material) | not recorded in TEST-RED-PROOFS row 505 | `tests/verification-universal-source.test.ts :: universal verification pack: keyless checker passes and proves the artifact and mainnet args` | TEST-RED-PROOFS row 505 |
+| KE-506 | ETHERSCAN.md universal-build section showed minProfitBps 10 instead of the new build value 1 | not recorded in TEST-RED-PROOFS row 506 | `tests/verification-universal-source.test.ts :: ETHERSCAN.md universal-build section holds the new standard input, minProfitBps 1 args and exact verify step` | TEST-RED-PROOFS row 506 |
+| KE-507 | UNIVERSAL-CONTRACT.md inventory kept the stale UniversalExecutor size 28,322 instead of 28,454 bytes | not recorded in TEST-RED-PROOFS row 507 | `tests/verification-universal-source.test.ts :: UNIVERSAL-CONTRACT.md lists all contract test files and matches the UniversalExecutor sizes` | TEST-RED-PROOFS row 507 |
+| KE-508 | docs-site contract page kept the stale FlashLiquidator runtime 22,681 instead of 22,702 B | not recorded in TEST-RED-PROOFS row 508 | `tests/verification-universal-source.test.ts :: docs-site contract page and built dist state the current FlashLiquidator and UniversalCallbacks sizes` | TEST-RED-PROOFS row 508 |
+| KE-509 | MAINNET-DEPLOY.md presented the legacy 1,176,570 gas as the current universal deploy gas instead of 10,503,750 | not recorded in TEST-RED-PROOFS row 509 | `tests/verification-universal-source.test.ts :: MAINNET-DEPLOY.md records the current universal deploy gas and labels the legacy 7,678-byte estimate` | TEST-RED-PROOFS row 509 |
