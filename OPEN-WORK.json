@@ -4572,6 +4572,27 @@
       "proof": "Pre-sign and pre-broadcast lender_capacity re-read implemented and proven by tests/execute.test.ts, tests/bundle-preflight.test.ts and tests/loan-source.test.ts; residual risk is only balance loss between final read and block inclusion, which the on-chain flash loan refuses, recorded in m377 row 10"
     },
     {
+      "id": "n12-merged-main-tests-fix-all-failing-tests-on-m",
+      "title": "n12-merged-main-tests: fix all failing tests on main",
+      "state": "done",
+      "opened": "2026-12-29T00:55:46Z",
+      "next": "none",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-29T00:55:50Z",
+          "note": "freebuff: Claimed n12-merged-main-tests after recording 27/3255 baseline unit failures across clean main 8aa5f1f4"
+        },
+        {
+          "at": "2026-12-29T02:07:52Z",
+          "note": "freebuff: Fixed all 27 baseline unit test failures on main (3255 -> 3256 pass, 0 fail): owner scripts requireOperatorKey:false, host secrets.env isolation, serve.ts try/finally cleanup, vocabulary-canon linear scan, loaded-host timeouts"
+        }
+      ],
+      "closed": "2026-12-29T02:07:52Z",
+      "proof": "3256/3256 unit tests pass (0 fail, 0 cancelled, 0 skipped) down from 27/3255 failing on baseline 8aa5f1f4; all 66 npm run verify checks exit 0; red/green proof KE-494 recorded"
+    },
+    {
       "id": "cross-chain-arbitrage-pricing-in-scout-radar",
       "title": "Cross-chain arbitrage pricing in scout radar",
       "state": "done",
@@ -5921,25 +5942,26 @@
       }
     },
     {
-      "id": "n12-merged-main-tests-fix-all-failing-tests-on-m",
-      "title": "n12-merged-main-tests: fix all failing tests on main",
-      "state": "done",
-      "opened": "2026-12-29T00:55:46Z",
-      "next": "none",
+      "id": "cross-chain-batch-2-3-ingest-hummingbot-send-gat",
+      "title": "Cross-chain batch 2/3 ingest, Hummingbot send gate precheck and per-chain playbooks",
+      "state": "open",
+      "opened": "2026-12-29T07:11:40Z",
+      "next": "Push branch and main, run full verify and wrapup, then report all remaining key/money/signature/decision/live-fact items.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
-          "at": "2026-12-29T00:55:50Z",
-          "note": "freebuff: Claimed n12-merged-main-tests after recording 27/3255 baseline unit failures across clean main 8aa5f1f4"
-        },
-        {
-          "at": "2026-12-29T02:07:52Z",
-          "note": "freebuff: Fixed all 27 baseline unit test failures on main (3255 -> 3256 pass, 0 fail): owner scripts requireOperatorKey:false, host secrets.env isolation, serve.ts try/finally cleanup, vocabulary-canon linear scan, loaded-host timeouts"
+          "at": "2026-12-29T07:12:27Z",
+          "note": "freebuff: Ingested batch 2/3 sources: 13 sources, 111 claims, 6 failed docs (SpreadScan DEX source down); ACM POMACS sameWorkAs arXiv 2501.17335; Torres dataset free HTTP 200 5,905,114 bytes/3,199 records with Allium NEEDS_KEY gap; THORChain 40%-50% cascade and slip with FAILED fee; KuCoin cost lines and $500/$1,000 minimum; Hummingbot pre-check on every route with SHADOW send gate closed; SpreadScan shape with 8-chain gas table (FAILED empty while DEX down); 1.5-block/96.5% scan cadence. Added src/arbitrage-playbooks.ts and docs/CHAIN-PLAYBOOKS.md for Ethereum/Base/Arbitrum/Solana/Optimism with metrics, FAILED gaps, Bitquery 81%, Dagstuhl 73%, Flashbots Base 15 gwei/about 2,000 deals/day, small-bot edges and Base backrun NO/BELOW_LIQUIDATIONS. Proofs 502-516/KE-502-516; 10 new tests; live scout:radar exit 0 errors [] sends:false 12 tested 2 priced 0 passed best net -$2.41817416."
         }
       ],
-      "closed": "2026-12-29T02:07:52Z",
-      "proof": "3256/3256 unit tests pass (0 fail, 0 cancelled, 0 skipped) down from 27/3255 failing on baseline 8aa5f1f4; all 66 npm run verify checks exit 0; red/green proof KE-494 recorded"
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/29209f5aad7a95c4f6245b81",
+        "at": "2026-12-29T07:12:27Z",
+        "expires": "2026-12-29T11:12:27Z"
+      }
     }
   ]
 }

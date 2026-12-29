@@ -46,19 +46,33 @@ import {
 
 const KEY = 'test-secret-value-never-print-0123456789';
 
-test('cross-chain radar: four sources, failed doc reads, hard-number claims and registry validate', () => {
+test('cross-chain radar: 13 sources, failed doc reads, hard-number claims and registry validate', () => {
   const result = validateCrossChainRegistry();
   assert.deepEqual(result.problems, []);
   assert.equal(result.ok, true);
   assert.deepEqual([...CROSS_CHAIN_CHAINS], ['ethereum', 'base', 'arbitrum', 'solana']);
-  assert.equal(result.counts.sources, 4);
-  assert.equal(result.counts.failedDocs, 5);
-  assert.ok(result.counts.claims >= 30);
+  assert.equal(result.counts.sources, 13);
+  assert.equal(result.counts.failedDocs, 6);
+  assert.ok(result.counts.claims >= 100);
   assert.equal(result.counts.bridges, 3);
   assert.equal(result.counts.directedRoutes, 12);
   assert.deepEqual(
     CROSS_CHAIN_SOURCES.map((source) => source.id),
-    ['chainflip-pricing', '0x-cross-chain-api', 'arxiv-2501-17335', 'emergentmind-cross-chain'],
+    [
+      'chainflip-pricing',
+      '0x-cross-chain-api',
+      'arxiv-2501-17335',
+      'emergentmind-cross-chain',
+      'thorchain-arbitrageurs',
+      'dexanalytics-cross-chain-tldr',
+      'kucoin-cross-chain-arbitrage',
+      'acm-pomacs-3771566',
+      'genesis-arbitrage-education',
+      'binance-square-arbitrage-ways',
+      'spreadscan-cex-dex',
+      'hummingbot-arbitrage-executor',
+      'arxiv-2507-08302',
+    ],
   );
   for (const source of CROSS_CHAIN_SOURCES) {
     assert.equal(source.status, 'READ');
@@ -260,9 +274,9 @@ test('cross-chain radar: validator fails loud on a missing claim, wrong env name
 
 function sampleReads(): CrossChainPriceRead[] {
   return [
-    { chain: 'ethereum', asset: 'WETH', referencePriceUsd: 3000, buyPriceUsd: 3001, sellPriceUsd: 2999, dexFeeBps: 5, gasUsd: 1, readAtUtc: '2026-12-29T05:00:00.000Z', detail: 'live test read' },
-    { chain: 'base', asset: 'WETH', referencePriceUsd: 3000, buyPriceUsd: 3001, sellPriceUsd: 2999, dexFeeBps: 5, gasUsd: 0.1, readAtUtc: '2026-12-29T05:00:00.000Z', detail: 'live test read' },
-    { chain: 'arbitrum', asset: 'WETH', referencePriceUsd: 3040.5, buyPriceUsd: 3041.5, sellPriceUsd: 3039.5, dexFeeBps: 5, gasUsd: 1, readAtUtc: '2026-12-29T05:00:00.000Z', detail: 'live test read' },
+    { chain: 'ethereum', asset: 'WETH', referencePriceUsd: 3000, buyPriceUsd: 3001, sellPriceUsd: 2999, dexFeeBps: 5, gasUsd: 1, buyVenueBalanceUsd: 10000, sellVenueBalanceUsd: 10000, readAtUtc: '2026-12-29T05:00:00.000Z', detail: 'live test read' },
+    { chain: 'base', asset: 'WETH', referencePriceUsd: 3000, buyPriceUsd: 3001, sellPriceUsd: 2999, dexFeeBps: 5, gasUsd: 0.1, buyVenueBalanceUsd: 10000, sellVenueBalanceUsd: 10000, readAtUtc: '2026-12-29T05:00:00.000Z', detail: 'live test read' },
+    { chain: 'arbitrum', asset: 'WETH', referencePriceUsd: 3040.5, buyPriceUsd: 3041.5, sellPriceUsd: 3039.5, dexFeeBps: 5, gasUsd: 1, buyVenueBalanceUsd: 10000, sellVenueBalanceUsd: 10000, readAtUtc: '2026-12-29T05:00:00.000Z', detail: 'live test read' },
     { chain: 'solana', asset: null, referencePriceUsd: null, buyPriceUsd: null, sellPriceUsd: null, dexFeeBps: null, gasUsd: null, readAtUtc: '2026-12-29T05:00:00.000Z', detail: 'SOL/USDC only on Solana' },
   ];
 }
@@ -323,6 +337,11 @@ test('cross-chain radar: route report prices both directions, names bridge gaps,
   assert.equal(forward?.netUsd, 2.5475);
   assert.equal(forward?.multipleOfBreakeven, 1.6062);
   assert.equal(forward?.shot, true);
+  assert.equal(forward?.precheck.ok, true);
+  assert.equal(forward?.sendGate.open, false);
+  assert.equal(forward?.sendGate.sends, false);
+  assert.equal(report.sendGate.open, false);
+  assert.equal(report.sendGate.sends, false);
   assert.equal(forward?.execution?.fits, 'INVENTORY');
   assert.ok((forward?.execution?.inventoryNeed ?? '').includes('funds sitting on each chain'));
   const reverse = report.routes.find((route) => route.key === 'arbitrum->ethereum');
@@ -722,6 +741,10 @@ test('cross-chain radar: scout radar script wires the registry, all three bridge
     'ZEROEX_API_KEY',
     'ACROSS_API_KEY',
     'funds sitting on each chain',
+    'validateArbitragePlaybooks',
+    'buildSpreadScanTable',
+    'scanCadenceForChain',
+    'BASE_BACKRUN_MEASUREMENT',
   ]) {
     assert.ok(script.includes(token), `scripts/scout-radar.ts must include ${token}`);
   }

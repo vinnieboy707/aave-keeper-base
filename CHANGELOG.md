@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-29 - cross-chain batch 2/3 sources, Hummingbot pre-check and per-chain playbooks
+
+- Extended `src/cross-chain-radar.ts` to 13 sources with URL and 2026-12-28 PST read times, 111 hard-number claims and 6 FAILED docs; added THORChain 40%-50% cascade/slip math with FAILED fee, KuCoin cost lines and $500/$1,000 minimum, ACM `sameWorkAs` arXiv 2501.17335, Torres free dataset record with Allium NEEDS_KEY gap, Hummingbot pre-check on every route with closed SHADOW send gate, SpreadScan shape and gas table with DEX source down (FAILED, no invented rows), and 1.5-block/96.5%-empty scan cadence.
+- Added `src/arbitrage-playbooks.ts` and `docs/CHAIN-PLAYBOOKS.md`: five per-chain playbooks grounded in each chain's own venues and lenders, measured best nets, FAILED gaps, three bottleneck studies (Bitquery 81%, Dagstuhl 73%, Flashbots Base 15 gwei/about 2,000 deals/day), three small-bot edges and the Base backrun answer (NO, BELOW_LIQUIDATIONS).
+- Wired `scripts/scout-radar.ts` to validate and print playbooks, SpreadScan FAILED table, cadence and backrun; added future CEX-DEX and funding-rate items to `remainingForLive`. No CEX-DEX/funding-rate execution code; no money moved, no signature, no send.
+- Added `docs/research/cross-chain-arbitrage-batch2-3-2026-12-29.md`, 10 tests in `tests/arbitrage-playbooks.test.ts`, proof rows 502-516 and KE-502-KE-516. Stats 3,291 unit tests in 295 files.
+
 ## 2026-12-29 - cross-chain arbitrage pricing in the scout radar
 
 - Added `src/cross-chain-radar.ts`: four sources with URL and PST read time, five FAILED auxiliary reads with reasons, 36 hard-number claims, bridge registry for 0x Cross-Chain API (ZEROEX_API_KEY), Across (ACROSS_API_KEY) and keyless Chainflip quotes, 12 directed routes across Ethereum, Base, Arbitrum and Solana, the Chainflip breakeven formula, the 1.5x shot gate, FAILED-never-zero cost validation, and inventory-vs-bridge execution comparison naming the Chenzo funds-on-each-chain decision.

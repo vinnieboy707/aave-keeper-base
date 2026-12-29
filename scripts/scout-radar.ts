@@ -35,17 +35,29 @@ import {
 import {
   CROSS_CHAIN_BRIDGES,
   CROSS_CHAIN_CLAIMS,
+  CROSS_CHAIN_DATASET_CHECK,
   CROSS_CHAIN_FAILED_DOC_READS,
   CROSS_CHAIN_SLIPPAGE_BPS,
   CROSS_CHAIN_SOURCES,
+  THORCHAIN_FEE_NOTE,
   buildCrossChainRouteReport,
+  buildSpreadScanTable,
   crossChainDirectedPairs,
+  scanCadenceForChain,
   validateCrossChainRegistry,
   type CrossChain,
   type CrossChainBridgeId,
   type CrossChainBridgeQuoteRow,
   type CrossChainPriceRead,
 } from '../src/cross-chain-radar.js';
+import {
+  BASE_BACKRUN_MEASUREMENT,
+  BOTTLENECK_SOURCES,
+  CHAIN_PLAYBOOKS,
+  SMALL_BOT_EDGES,
+  canBaseBackrun,
+  validateArbitragePlaybooks,
+} from '../src/arbitrage-playbooks.js';
 import {
   SCOUT_APIS,
   SCOUT_SCAN_CHAINS,
@@ -342,6 +354,8 @@ async function main(): Promise<void> {
 
   const crossChainRegistry = validateCrossChainRegistry();
   if (!crossChainRegistry.ok) errors.push(`cross-chain registry: ${crossChainRegistry.problems.join('; ')}`);
+  const playbookRegistry = validateArbitragePlaybooks();
+  if (!playbookRegistry.ok) errors.push(`arbitrage playbooks: ${playbookRegistry.problems.join('; ')}`);
   const crossChainReads: CrossChainPriceRead[] = [];
   const crossChainBridgeQuotes: CrossChainBridgeQuoteRow[] = [];
   const bridgeFetch = (hostId: string): typeof fetch => async (input, init) => {
@@ -597,6 +611,26 @@ async function main(): Promise<void> {
       reads: crossChainReads,
       bridgeQuotes: crossChainBridgeQuotes,
       scan: crossChainReport,
+      dataset: CROSS_CHAIN_DATASET_CHECK,
+      spreadScan: buildSpreadScanTable(),
+      cadence: [
+        { chain: 'ethereum', blockSeconds: 12 },
+        { chain: 'base', blockSeconds: 2 },
+        { chain: 'arbitrum', blockSeconds: 0.25 },
+        { chain: 'solana', blockSeconds: 0.4 },
+      ].map((row) => scanCadenceForChain(row.chain, row.blockSeconds)),
+      thorChainFeeNote: THORCHAIN_FEE_NOTE,
+      sends: false,
+    },
+    playbooks: {
+      registry: playbookRegistry,
+      chains: CHAIN_PLAYBOOKS,
+      bottlenecks: BOTTLENECK_SOURCES,
+      smallBotEdges: SMALL_BOT_EDGES,
+      baseBackrun: {
+        ...BASE_BACKRUN_MEASUREMENT,
+        verdict: canBaseBackrun({ seesPendingSwap: false, landsNextBlock: false }),
+      },
       sends: false,
     },
     scout: {
@@ -625,6 +659,10 @@ async function main(): Promise<void> {
       'cross-chain Across API key: set ACROSS_API_KEY in project secrets for Across /v1/quotes (wired, NEEDS_KEY now)',
       'cross-chain Solana price leg: a second same-asset SOL or USDC reference price on an EVM chain is a live fact not in the repo; Solana chain pairs are FAILED until it exists',
       'inventory-based execution needs funds sitting on each chain; that is a Chenzo money decision and is not done by the radar',
+      'future Chenzo items outside EVM flash loans: CEX-DEX price gaps and funding-rate gaps (decision and scope)',
+      'Torres raw dataset pipeline needs an Allium key; precomputed GitHub results are free and parsed',
+      'playbook live facts: V4 PoolKey, Curve/Balancer ids, Camelot V2 fee, Aerodrome V2 pairs, Base SushiSwap factory, BaseSwap fee',
+      'Base backrun is BELOW_LIQUIDATIONS: no pending swap feed or Flashblocks listener in the stack',
     ],
   };
   console.log(JSON.stringify(report, null, 2));

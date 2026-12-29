@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-29 - Cross-chain batch 2/3 sources, send gate precheck and per-chain playbooks (spec version 41)
+
+spec-version: 41
+spec-sha256: 351a5c981a061bfb01e1ecd32707ee16f9f3cc7c89dd1054f6b68f62bd246eef
+
+- **Batch 2 and 3 sources.** Extended `CROSS_CHAIN_SOURCES` from 4 to 13 with URL and 2026-12-28 PST read times; `CROSS_CHAIN_CLAIMS` from 36 to 111 hard numbers; `CROSS_CHAIN_FAILED_DOC_READS` from 5 to 6 by adding SpreadScan DEX source down. ACM POMACS 10.1145/3771566 carries `sameWorkAs: arxiv-2501-17335` and the validator enforces it.
+- **Applied checks.** Added THORChain slip/cascade math (40%-50% imbalance per trade, average-of-before-and-after realized price, fee FAILED and never profitable); KuCoin cost lines, $500 minimum and $1,000 recommended minimum in `priceCrossChainRoute`; Hummingbot pre-check (valid pair, balances on both venues, net above 40 bps) on every route with a closed SHADOW send gate (`open:false`, `sends:false`); SpreadScan table shape with 8-chain gas table and FAILED empty rows while its DEX source is down; 1.5-block lifetime and 96.5%-empty-block scan cadence rule; Torres dataset free HTTP 200 record (5,905,114 bytes, 3,199 records) with the Allium NEEDS_KEY gap.
+- **Per-chain playbooks.** Added `src/arbitrage-playbooks.ts` and `docs/CHAIN-PLAYBOOKS.md` for Ethereum, Base, Arbitrum, Solana and Optimism Velodrome grounded in each chain's own venues, lenders and measured nets. Bottlenecks: Bitquery 81% to builders (12 Dec 2026), Dagstuhl 73% top-3 CEX-DEX (2025), Flashbots Base 15 gwei priority and about 2,000 deals/day with 0-3 reverts (3 Nov 2026). Small-bot edges: quiet pools, small gaps under $10, low-priority Base trades.
+- **Base backrun answer.** NO: the stack cannot see a pending Base swap and land in the next block; ranked BELOW_LIQUIDATIONS. No CEX-DEX or funding-rate execution code added; both listed as future Chenzo items outside EVM flash loans.
+- **Proofs.** Added 10 tests in `tests/arbitrage-playbooks.test.ts`; red/green proof rows 502-516 and KE-502 to KE-516 (all red exit 1, restored byte-identical, green exit 0). Stats 3,291 unit tests in 295 files.
+- **Remaining items.** key: `ZEROEX_API_KEY`, `ACROSS_API_KEY`, `SOL_RPC`, Allium key. money: inventory on each chain. signature: real bridging/sending. decision: Solana flash lender/options, CEX-DEX and funding-rate scope, Optimism addition, send-gate opening. outside live fact: second SOL/EVM price leg, positive live net route, V4 PoolKey/Curve/Balancer ids/Base SushiSwap/Aerodrome V2/Camelot V2/BaseSwap fee, THORChain live fee/pool inputs. No money moved.
+
 ## 2026-12-29 - Cross-chain arbitrage pricing and live 12-route scan in the scout radar (spec version 41)
 
 spec-version: 41
