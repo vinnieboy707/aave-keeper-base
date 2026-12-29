@@ -5869,7 +5869,7 @@
       "title": "Complete arbitrage scout radar across venues, lenders, explorers and chains (2026-12-29)",
       "state": "open",
       "opened": "2026-12-29T01:28:20Z",
-      "next": "Re-run verify clean and wrapup.",
+      "next": "Push and rerun wrapup until ALL CHECKS PASS; report remaining Chenzo items.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -5884,6 +5884,10 @@
         {
           "at": "2026-12-29T02:19:30Z",
           "note": "freebuff: Fixed verify failures: docs/INDEX.md proof count 493 to 496; m325 relay dispatcher expected routes now includes /price."
+        },
+        {
+          "at": "2026-12-29T02:41:29Z",
+          "note": "freebuff: Added root CHANGELOG.md entry so the wrapup changelog check passes."
         }
       ],
       "estimateMin": 480,
@@ -5891,8 +5895,8 @@
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/29209f5aad7a95c4f6245b81",
-        "at": "2026-12-29T02:19:30Z",
-        "expires": "2026-12-29T06:19:30Z"
+        "at": "2026-12-29T02:41:29Z",
+        "expires": "2026-12-29T06:41:29Z"
       }
     }
   ]

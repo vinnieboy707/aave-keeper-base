@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-29 - arbitrage scout radar, /price webhook and System 1 submission wiring
+
+- Added `src/scout-radar.ts` and `tests/scout-radar.test.ts` (6 tests): four scanner chains (Ethereum, Base, Arbitrum, Solana), every venue with official docs URL and PST read time including all 2026-12-28 venue matrix notRead venues, all 18 flash lender ids with fee/max-loan/chains and gaps 13/17/18, the recorded no-Uniswap-V4-flash-id gap, Etherscan V2 single `ETHERSCAN_API_KEY`, a hard validator, and the all-combination pair x venue x lender x both-directions plan with named blockers (including `no_solana_flash_lender`).
+- Added `docs/research/arbitrage-scout-docs-2026-12-29.md`, `scripts/scout-radar.ts` (`npm run scout:radar`), the `scout-radar` rate-budget job, RUNBOOK/INDEX entries and script-failure gate skip reason. Live run: 950 planned combinations, 288 scanned, 108 eligible plan rows... 3 EVM quote sets LIVE, Solana Jupiter LIVE, 0 positive routes, 0 errors, send gate closed `sends:false`.
+- Added report-only `deploy/relay/price-webhook.js` at POST `/price` with bearer `RELAY_KEEPER_TOKEN`, refusing action fields, zero prices and malformed events; wired into relay status routes and `relayFetch`; added 8 tests in `deploy/relay/price-webhook.test.mjs`; System 1 price feed row reports the webhook CONFIGURED.
+- Added `systemOneSendGate` (closed by default, SHADOW, `sends:false`; opens only with `allowOpen:true`, `DRY_RUN=false`, `--confirm-send` and a keeper key env name; never prints a key) and `createSystemOneSender` (builds `buildArbExecuteRoute` + `encodeArbExecuteRoute` calldata, injected send and receipt) with 7 tests in `tests/system-one-wiring.test.ts`; `scripts/system-one.ts` wires the sender with the gate closed.
+- Red/green proofs 494-496 and KE-494 to KE-496: unknown lender fee set to zero exit 1 then 0; send gate default open exit 1 then 0; price webhook action refusal removed exit 1 then 0. Stats baseline 3,268 unit tests in 293 files, 23 relay tests in 2 files. No key read, no signature, no send, no deploy.
+
 ## 2026-12-28 - repeat ping initial scan uses shared rate budget
 
 - Wired the read-only repeat ping scanner's viem transport through `budgetedFetch` under shared rate-budget job `spray-ping` (`config/rate-budget.json`), so every RPC read asks the shared host rate budget first and viem retries are owned by the controller (`retryCount: 0`).
