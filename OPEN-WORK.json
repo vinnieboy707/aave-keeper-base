@@ -4643,6 +4643,23 @@
       "proof": "Full npm run verify (env -u OPERATOR_ADDRESS) exit 0 at 2026-12-29 07:47 UTC; targeted 22 tests in tests/cross-chain-radar.test.ts and tests/arbitrage-playbooks.test.ts exit 0; live scout:radar exit 0 errors [] sends:false 12 tested 2 priced 0 passed best net -2.41817416; red/green proofs 502-516 and KE-502-516 all red exit 1 restored byte-identical green exit 0; check:stats/known-errors/index/criticality/layout/docs/complete/rate-budget/vocabulary exit 0; pushed branch and main at 5af01e7."
     },
     {
+      "id": "backlogged-arbitrage-winners-gap-analysis-and-sc",
+      "title": "Backlogged arbitrage winners gap analysis and scanner flags",
+      "state": "done",
+      "opened": "2026-12-29T09:16:32Z",
+      "next": "Chenzo decisions on widening routes and the seven unknown venue facts; key for CEX/order-flow data; no money or signature needed for reads",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-29T09:16:40Z",
+          "note": "freebuff: Added backlogged winner research report and 35-row JSON from 1,000-block windows on Ethereum, Base and Arbitrum; added src/arb-backlog-gaps.ts gap flags/coverage, scanner wiring, 8 tests, proofs 517-520, provenance reads and doc updates"
+        }
+      ],
+      "closed": "2026-12-29T09:16:40Z",
+      "proof": "35 Ethereum closed-cycle winners decoded with tx hashes and summary; scanner sees 0 of 35; gap flags and red/green proofs 517-520; full verify exit 0; report and data committed"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

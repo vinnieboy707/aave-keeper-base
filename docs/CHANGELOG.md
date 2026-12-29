@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-29 - Backlogged arbitrage winners and scanner gap flags
+
+spec-version: 41
+spec-sha256: 351a5c981a061bfb01e1ecd32707ee16f9f3cc7c89dd1054f6b68f62bd246eef
+
+- **What changed.** Added [docs/research/backlogged-arb-winners-2026-12-29.md](research/backlogged-arb-winners-2026-12-29.md), `data/arb-backlog-winners-2026-12-29.json` (35 decoded Ethereum winner rows with tx hashes, pools, venues, fees, gas/priority, size, profit, backrun references and summaries), `src/arb-backlog-gaps.ts` (scanner coverage, nine gap flags, classifier, ten embedded real winner samples, confirmed venues and seven FAILED factories) and `tests/arb-backlog-gaps.test.ts` (8 tests). Wired the validator and backlog summary line into `scripts/arbitrage-scan.ts`; no send path, no key, no money, no signature; gate stays SHADOW, open:false, sends:false.
+- **Read windows.** Ethereum 26,733,715-26,734,714 via `eth.drpc.org`, Base 76,707,864-76,708,863 via `base.drpc.org`, Arbitrum 537,688,410-537,689,409 via `arb1.arbitrum.io/rpc`, all read 2026-12-29 00:15:46 PST; valuation from Aave V3 oracle 00:29:18 PST; metadata 00:23-00:28 PST. Host refusals recorded: publicnode topic-only logs -32701 and archive eth_getCode 403, dRPC 100-block log/batch limits, Tenderly 429, publicnode Arbitrum receipts 403.
+- **Result.** 35 Ethereum closed-cycle winners, total net $18,777.20, median net $3.95, median size $56.48; 31 backruns (13 two-pool, 18 multi-hop), 2 two-pool no observed trigger, 2 multi-hop no observed trigger; 0 Base/Arbitrum verified winners with positive rows FAILED/unverified; 0 Aave V3 liquidations. Scanner sees 0 of 35: 34 pair gap, 29 non-Uniswap V3, 19 fee outside 500/3000, 20 multi-hop, 15 unconfirmed venue. Backrun signal source is UNKNOWN from on-chain data; sandwich/CEX-DEX/across-chain are FAILED-NOT-MEASURED.
+- **Proofs and provenance.** Red/green proofs rows 517-520 and KE-517 to KE-520 (each red exit 1, restored byte-identical sha256 `d04774b6...`, green exit 0); 191 evidence addresses added to `data/address-provenance.json` with eth_getCode at pinned block 26,734,908, read 2026-12-29 00:54:32 PST. Stats 3,299 unit tests in 296 files. Full `env -u OPERATOR_ADDRESS npm run verify` exit 0 at 2026-12-29 09:15 UTC; stats gate 3,299==3,299 tests and 296==296 files.
+- **Remaining items.** key/decision: seven unconfirmed factory/venue ids and fees, Uniswap V4 PoolKey, Curve/Balancer pool ids/coins, CEX price source and key, pending/private order-flow stream. money/signature: any execution, inventory or across-chain funding. decision: widen route registry to confirmed Uniswap V2/SushiSwap V2 and extra V3 fee tiers/pairs, separate-tx sandwich detector, scope. outside live fact: separate-tx sandwich counts, CEX-DEX, across-chain, non-Aave liquidations. No money moved.
+
 ## 2026-12-29 - Cross-chain batch 2/3 sources, send gate precheck and per-chain playbooks (spec version 41)
 
 spec-version: 41

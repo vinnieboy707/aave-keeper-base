@@ -16,6 +16,7 @@
 import { createPublicClient, http, parseAbi, zeroAddress } from 'viem';
 import { arbitrum, base, mainnet } from 'viem/chains';
 import { arbExecutablePairForChain, arbReadOnlyGuard, ARB_EXECUTABLE_PAIRS, ARB_PAIRS, arbOpportunitySource, arbPairForChain, arbSendGate, buildArbExecuteRoute, createEvmQuoteFn, encodeArbExecuteRoute, type ArbPair, type ArbVenue } from '../src/arbitrage.js';
+import { BACKLOG_SUMMARY, validateBacklogGaps } from '../src/arb-backlog-gaps.js';
 import { chainEntry } from '../src/chains.js';
 import { dualTime } from '../src/clock.js';
 import { readL1FeeUsd, representativePayload } from '../src/l1-fee.js';
@@ -64,6 +65,8 @@ async function main(): Promise<void> {
   const sizeUsd = num(argValue(argv, '--size-usd'), 500, '--size-usd');
   const slippageBps = num(argValue(argv, '--slippage-bps'), 30, '--slippage-bps');
   const maxPasses = Math.floor(num(argValue(argv, '--max-passes'), 3, '--max-passes'));
+  const backlogProblems = validateBacklogGaps();
+  if (backlogProblems.length > 0) throw new Error(`arbitrage backlog gap rules are broken: ${backlogProblems.join('; ')}`);
 
   if (argv.includes('--send') || argv.includes('--live')) {
     const gate = arbSendGate({ argv, env: process.env });
@@ -578,6 +581,7 @@ async function main(): Promise<void> {
     }
   }
   console.log(`\narbitrage scan read-only: nothing signed, nothing sent. quote pairs: ${ARB_PAIRS.map((p) => p.id).join(', ')}; executable pairs: ${ARB_EXECUTABLE_PAIRS.map((p) => p.id).join(', ')}`);
+  console.log(`backlog gap rules: ${BACKLOG_SUMMARY.scannerSees} of ${BACKLOG_SUMMARY.n} recent winners visible; flags cover pair, venue, fee tier, 3+ pools, backrun and unconfirmed venue; data data/arb-backlog-winners-2026-12-29.json`);
 }
 
 main().catch((err: unknown) => {

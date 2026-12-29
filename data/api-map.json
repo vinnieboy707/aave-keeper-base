@@ -6383,6 +6383,93 @@
       ]
     },
     {
+      "path": "src/arb-backlog-gaps.ts",
+      "sha256": "d04774b6fc8c611961af61083abed1136c2eee550659f2dd4d1f4df9772c1fd1",
+      "lines": 333,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/arb-backlog-gaps.ts",
+          "name": "classifyBacklogTrade",
+          "line": 280,
+          "params": [
+            {
+              "name": "trade",
+              "type": "ObservedTrade",
+              "optional": false
+            }
+          ],
+          "returns": "BacklogGapFlag[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "includes",
+            "push",
+            "some",
+            "startsWith"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/arb-backlog-gaps.ts",
+          "name": "scannerCanSeeTrade",
+          "line": 295,
+          "params": [
+            {
+              "name": "trade",
+              "type": "ObservedTrade",
+              "optional": false
+            }
+          ],
+          "returns": "boolean",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "classifyBacklogTrade"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/arb-backlog-gaps.ts",
+          "name": "validateBacklogGaps",
+          "line": 300,
+          "params": [],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "classifyBacklogTrade",
+            "includes",
+            "push",
+            "scannerCanSeeTrade",
+            "some",
+            "test"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/arbitrage-scan.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/arb-heartbeat.ts",
       "sha256": "d30fb739ec2a6c78b1492ca5b74a7e44ae03ab52bd0d5c45dea5c57ee642c3a2",
       "lines": 738,
@@ -42545,6 +42632,7 @@
             "scripts/ops-monitor.ts",
             "scripts/reliquidation-focus.ts",
             "scripts/report.ts",
+            "src/arb-backlog-gaps.ts",
             "src/arb-heartbeat.ts",
             "src/arb-spray-measure.ts",
             "src/dashboard.ts",
@@ -51011,6 +51099,7 @@
             "scripts/replay.ts",
             "scripts/time-chain-paths.ts",
             "scripts/venue-lender-matrix.ts",
+            "src/arb-backlog-gaps.ts",
             "src/arbitrage-playbooks.ts",
             "src/bundle.ts",
             "src/config.ts",
@@ -56085,8 +56174,8 @@
     },
     {
       "path": "scripts/arbitrage-scan.ts",
-      "sha256": "4a2752a164410526e6106bfcd49b78c87ec6fab925a73f8c0fb633436fc09178",
-      "lines": 587,
+      "sha256": "55d78ac50f9ecb719f2d764543d23633cbeafae78bc5303e445ac550912966fd",
+      "lines": 591,
       "imports": [
         {
           "local": "createPublicClient",
@@ -56182,6 +56271,16 @@
           "local": "ArbVenue",
           "imported": "ArbVenue",
           "from": "../src/arbitrage.js"
+        },
+        {
+          "local": "BACKLOG_SUMMARY",
+          "imported": "BACKLOG_SUMMARY",
+          "from": "../src/arb-backlog-gaps.js"
+        },
+        {
+          "local": "validateBacklogGaps",
+          "imported": "validateBacklogGaps",
+          "from": "../src/arb-backlog-gaps.js"
         },
         {
           "local": "chainEntry",

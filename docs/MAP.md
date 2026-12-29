@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 317 |
-| Exported functions | 1245 |
-| Calls mapped | 6285 |
-| Tested by a call | 1245 |
+| Modules | 318 |
+| Exported functions | 1248 |
+| Calls mapped | 6296 |
+| Tested by a call | 1248 |
 | Untested | 0 |
 
 ## What the map records
@@ -359,6 +359,14 @@
 | `apiRouteSummary` | 702 | `rows: readonly ApiRouteRow[]` | ApiRouteSummary · keys: `failed`, `off`, `ready`, `total` | none | `filter` | yes |
 | `formatApiRouteTable` | 722 | `rows: readonly ApiRouteRow[]`, `options: { env?: object | null; now?: Date }` (optional) | string (partial) | none | `apiRouteSummary`, `formatPtTime`, `join`, `map`, `scrubKeyValues`, `tableCell` | yes |
 | `apiRouteViolations` | 755 | `rows: readonly ApiRouteRow[]`, `options: { env?: object | null; output?: string }` (optional) | string[] (partial) | none | `String`, `get`, `has`, `includes`, `isFinite`, `isPtTime`, `push`, `readApiKey`, `set`, `some`, `stringify`, `test`, `trim` | yes |
+
+## `src/arb-backlog-gaps.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `classifyBacklogTrade` | 280 | `trade: ObservedTrade` | BacklogGapFlag[] (partial) | none | `includes`, `push`, `some`, `startsWith` | yes |
+| `scannerCanSeeTrade` | 295 | `trade: ObservedTrade` | boolean (partial) | none | `classifyBacklogTrade` | yes |
+| `validateBacklogGaps` | 300 | none | string[] (partial) | none | `classifyBacklogTrade`, `includes`, `push`, `scannerCanSeeTrade`, `some`, `test` | yes |
 
 ## `src/arb-heartbeat.ts`
 

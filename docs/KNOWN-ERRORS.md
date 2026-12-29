@@ -2,7 +2,7 @@
 
 One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md): the fault, the fix commit when the proof records one (otherwise "not recorded in TEST-RED-PROOFS row N"), the guarding test as "file :: test name", and the proof row it comes from. The ledger is checked by `npm run check:known-errors`: a row whose test does not exist in the repo is an orphan and fails, and a new fault row in TEST-RED-PROOFS.md with no ledger row fails. To add a fault, add its proof row and its ledger row together.
 
-516 rows, each naming an existing test.
+520 rows, each naming an existing test.
 
 | ID | Fault | Fix commit | Guarding test | Source |
 | --- | --- | --- | --- | --- |
@@ -522,3 +522,7 @@ One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PR
 | KE-514 | Playbook gap lost its FAILED prefix and validator did not reject it | not recorded in TEST-RED-PROOFS row 514 | `tests/arbitrage-playbooks.test.ts :: arbitrage playbooks: five grounded chains, KuCoin minimum, measured nets, FAILED gaps and Solana/Optimism limits` | TEST-RED-PROOFS row 514 |
 | KE-515 | Bitquery bottleneck share did not record 81% to builders | not recorded in TEST-RED-PROOFS row 515 | `tests/arbitrage-playbooks.test.ts :: arbitrage bottlenecks and small-bot edges: 81% to builders, 73% top-3 CEX-DEX, 15 gwei Base priority and three named edges` | TEST-RED-PROOFS row 515 |
 | KE-516 | Base backrun verdict allowed CANDIDATE without pending swap visibility | not recorded in TEST-RED-PROOFS row 516 | `tests/arbitrage-playbooks.test.ts :: Base backrun: stack cannot see a pending swap, verdict says NO and ranks below liquidations` | TEST-RED-PROOFS row 516 |
+| KE-517 | Backlog winner summary count for non-WETH/USDC pairs was checked with a stale value | not recorded in TEST-RED-PROOFS row 517 | `tests/arb-backlog-gaps.test.ts :: keeps the evidence counts, group split and canonical flags` | TEST-RED-PROOFS row 517 |
+| KE-518 | Backlog classifier dropped the backrun flag | not recorded in TEST-RED-PROOFS row 518 | `tests/arb-backlog-gaps.test.ts :: separates a plain two-pool non-V3 trade from a backrun and from a three-pool route` | TEST-RED-PROOFS row 518 |
+| KE-519 | Backlog classifier missed three-pool routes when the threshold was raised | not recorded in TEST-RED-PROOFS row 519 | `tests/arb-backlog-gaps.test.ts :: separates a plain two-pool non-V3 trade from a backrun and from a three-pool route` | TEST-RED-PROOFS row 519 |
+| KE-520 | Backlog classifier accepted fee tiers outside 500/3000 | not recorded in TEST-RED-PROOFS row 520 | `tests/arb-backlog-gaps.test.ts :: lets the scanner see a synthetic covered two-pool WETH/USDC Uniswap V3 500/3000 trade` | TEST-RED-PROOFS row 520 |

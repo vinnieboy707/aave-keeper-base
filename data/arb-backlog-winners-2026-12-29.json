@@ -1,0 +1,2780 @@
+{
+ "schema": "arb-backlog-winners/1",
+ "title": "Recent closed-cycle arbitrage winners observed on Ethereum mainnet, Base and Arbitrum One",
+ "readAtUtc": "2026-12-29T08:15:46Z",
+ "readAtPt": "2026-12-29 00:15-00:29 PST",
+ "windows": {
+  "ethereum": {
+   "from": 26733715,
+   "to": 26734714,
+   "host": "https://eth.drpc.org",
+   "readAtUtc": "2026-12-29T08:15:46Z",
+   "logs": 58256,
+   "candidates": 7984,
+   "receipts": 7984,
+   "verifiedWinners": 35
+  },
+  "base": {
+   "from": 76707864,
+   "to": 76708863,
+   "host": "https://base.drpc.org",
+   "readAtUtc": "2026-12-29T08:15:46Z",
+   "logs": 6222,
+   "candidates": 497,
+   "receipts": 497,
+   "verifiedWinners": 0,
+   "note": "11 positive rows not closed cycles (V4/unknown events); FAILED"
+  },
+  "arbitrum": {
+   "from": 537688410,
+   "to": 537689409,
+   "host": "https://arb1.arbitrum.io/rpc",
+   "readAtUtc": "2026-12-29T08:15:46Z",
+   "logs": 1103,
+   "candidates": 36,
+   "receipts": 36,
+   "verifiedWinners": 0,
+   "note": "one positive row was a user swap with native ETH input; FAILED"
+  }
+ },
+ "valuation": {
+  "source": "Aave V3 oracle getAssetPrice",
+  "readAtPt": "2026-12-29 00:29:18 PST",
+  "blocks": {
+   "ethereum": 26734782,
+   "base": 76712915,
+   "arbitrum": 537692350
+  },
+  "wethUsd": {
+   "ethereum": 1552.06,
+   "base": 1556.11921795,
+   "arbitrum": 1557.74
+  }
+ },
+ "summary": {
+  "n": 35,
+  "totalProfitUsd": 18777.2,
+  "medianProfitUsd": 3.95,
+  "medianSizeUsd": 56.48,
+  "scannerSees": 0,
+  "nonUniswapV3": 29,
+  "nonWethUsdcPair": 34,
+  "non500or3000Fee": 19,
+  "multiHop3Plus": 20,
+  "unknownVenue": 15,
+  "backrun": 31,
+  "noObservedTrigger": 4,
+  "sandwich": 0,
+  "cexDex": null,
+  "acrossChains": null,
+  "liquidationsAaveV3": 0
+ },
+ "groups": {
+  "backrun": {
+   "count": 31,
+   "totalProfitUsd": 18763.15,
+   "medianProfitUsd": 3.95,
+   "medianSizeUsd": 63.57,
+   "twoPool": 13,
+   "multiHop": 18
+  },
+  "two-pool": {
+   "count": 2,
+   "totalProfitUsd": 8.62,
+   "medianProfitUsd": 6.13,
+   "medianSizeUsd": 12.45,
+   "twoPool": 2,
+   "multiHop": 0
+  },
+  "multi-hop (3+ pools)": {
+   "count": 2,
+   "totalProfitUsd": 5.43,
+   "medianProfitUsd": 4.42,
+   "medianSizeUsd": 70.32,
+   "twoPool": 0,
+   "multiHop": 2
+  }
+ },
+ "rows": [
+  {
+   "chain": "ethereum",
+   "block": 26734651,
+   "tx": "0xf96486b907ae18422131ff4b2d1ad8fc84a03077bfbe115489e5f6de6acb4302",
+   "from": "0x97a4d38ce0a9077cc38abe0f8d97778545287305",
+   "to": "0x97a4d38ce0a9077cc38abe0f8d97778545287305",
+   "winner": "0x97a4d38ce0a9077cc38abe0f8d97778545287305",
+   "winnerShort": "0x97a4..7305",
+   "profitNetUsd": 17732.57,
+   "profitExGasUsd": 17732.69,
+   "tradeSizeUsd": 2825.88,
+   "volumeUsd": 2833.2,
+   "gasUsed": 1096044,
+   "gasPriceGwei": 0.0688,
+   "priorityFeeGwei": 0,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "multi-hop (3+ pools)",
+   "poolsCount": 8,
+   "poolDetails": [
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0x9813037e/WETH",
+     "kind": "v2",
+     "pool": "0xf7d31825946e7fd99ef07212d34b9dad84c396b7",
+     "poolKey": "v2:0xf7d31825946e7fd99ef07212d34b9dad84c396b7"
+    },
+    {
+     "venue": "FAILED venue id",
+     "confirmed": false,
+     "feeTier": 10000,
+     "factory": "0xd9ce49caf7299daf18fffcb2b84a44fd33412509",
+     "pair": "0x9813037e/WETH",
+     "kind": "v3",
+     "pool": "0xafcf371240db12466cf9a36754607f64df1bba59",
+     "poolKey": "v3:0xafcf371240db12466cf9a36754607f64df1bba59"
+    },
+    {
+     "venue": "FAILED venue id",
+     "confirmed": false,
+     "feeTier": 3000,
+     "factory": "0xd9ce49caf7299daf18fffcb2b84a44fd33412509",
+     "pair": "0x9813037e/WETH",
+     "kind": "v3",
+     "pool": "0x1cb63ca0f6bf03acd85c2d1167cb141af074af22",
+     "poolKey": "v3:0x1cb63ca0f6bf03acd85c2d1167cb141af074af22"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 10000,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "0x9813037e/WETH",
+     "kind": "v3",
+     "pool": "0x3be033b60bc4aa789368954595332fab143987ec",
+     "poolKey": "v3:0x3be033b60bc4aa789368954595332fab143987ec"
+    },
+    {
+     "venue": "FAILED venue id",
+     "confirmed": false,
+     "feeTier": null,
+     "factory": "0x115934131916c8b277dd010ee02de363c09d037c",
+     "pair": "0x9813037e/WETH",
+     "kind": "v2",
+     "pool": "0xefb47fcfcad4f96c83d4ca676842fb03ef20a477",
+     "poolKey": "v2:0xefb47fcfcad4f96c83d4ca676842fb03ef20a477"
+    },
+    {
+     "venue": "Uniswap V4",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": null,
+     "pair": "FAILED (V4 PoolKey not decoded)",
+     "poolKey": "v4:0x000000000004444c5dc75cb358380d2e3de08a90:0x00b9edc1583bf6ef09ff3a09f6c23ecb57fd7d0bb75625717ec81eed181e22d7"
+    },
+    {
+     "venue": "FAILED venue id",
+     "confirmed": false,
+     "feeTier": null,
+     "factory": "0x115934131916c8b277dd010ee02de363c09d037c",
+     "pair": "0x9813037e/USDC",
+     "kind": "v2",
+     "pool": "0x29e05b93c2074592727cdc954b202e58c1a6b059",
+     "poolKey": "v2:0x29e05b93c2074592727cdc954b202e58c1a6b059"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 100,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "USDC/WETH",
+     "kind": "v3",
+     "pool": "0xe0554a476a092703abdb3ef35c80e0d76d32939f",
+     "poolKey": "v3:0xe0554a476a092703abdb3ef35c80e0d76d32939f"
+    }
+   ],
+   "venues": [
+    "Uniswap V2",
+    "FAILED venue id",
+    "Uniswap V3",
+    "Uniswap V4"
+   ],
+   "pairs": [
+    "0x9813037e/WETH",
+    "FAILED (V4 PoolKey not decoded)",
+    "0x9813037e/USDC",
+    "USDC/WETH"
+   ],
+   "feeTiers": [
+    10000,
+    3000,
+    100
+   ],
+   "feeGap": true,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": true,
+   "backrun": {
+    "priorTx": "0xea7d010c112502a80e65bb514a721d481c9a572a7bfa41eb1d1f36c036c0531c",
+    "priorBlock": 26734651,
+    "sameBlock": true,
+    "priorIsWinner": false,
+    "pool": "v2:0xf7d31825946e7fd99ef07212d34b9dad84c396b7"
+   },
+   "status": "VERIFIED_PARTIAL",
+   "decodedSwaps": 8,
+   "undecodedSwaps": 1
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734238,
+   "tx": "0xde5c2df8a7196ec9daf866a8cceda65d61e33e703cc1c2b03716ee6b5e1184e3",
+   "from": "0x4d35872fffb9e4e07b85fe3527cef6132536ffed",
+   "to": "0xe45572dff1865af5f12208b09ce7506847f628bd",
+   "winner": "0xe45572dff1865af5f12208b09ce7506847f628bd",
+   "winnerShort": "0xe455..28bd",
+   "profitNetUsd": 794.42,
+   "profitExGasUsd": 794.76,
+   "tradeSizeUsd": 786.68,
+   "volumeUsd": 806.94,
+   "gasUsed": 3696005,
+   "gasPriceGwei": 0.0603,
+   "priorityFeeGwei": 0.01,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "multi-hop (3+ pools)",
+   "poolsCount": 5,
+   "poolDetails": [
+    {
+     "venue": "FAILED venue id",
+     "confirmed": false,
+     "feeTier": 222,
+     "factory": "0xf4fd2e6c5b60c5b365cd1b96dd6245e6d60414c2",
+     "pair": "USDC/WETH",
+     "kind": "v3",
+     "pool": "0xd661623947ef2ead12d577b47021c167d163b0c5",
+     "poolKey": "v3:0xd661623947ef2ead12d577b47021c167d163b0c5"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 3000,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "0x28a062b8/USDC",
+     "kind": "v3",
+     "pool": "0x1a42b5054efa7e41aaa0ad3ca197f53de0994168",
+     "poolKey": "v3:0x1a42b5054efa7e41aaa0ad3ca197f53de0994168"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 3000,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "0x28a062b8/USDT",
+     "kind": "v3",
+     "pool": "0xe529e6c353b6f71f6cacb4f6e2f7435eba7bc7a1",
+     "poolKey": "v3:0xe529e6c353b6f71f6cacb4f6e2f7435eba7bc7a1"
+    },
+    {
+     "venue": "FAILED venue id",
+     "confirmed": false,
+     "feeTier": 203,
+     "factory": "0xf4fd2e6c5b60c5b365cd1b96dd6245e6d60414c2",
+     "pair": "WETH/USDT",
+     "kind": "v3",
+     "pool": "0xba9abfdfb7c28e232d853d85c619e4248971aa31",
+     "poolKey": "v3:0xba9abfdfb7c28e232d853d85c619e4248971aa31"
+    },
+    {
+     "venue": "Uniswap V4",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": null,
+     "pair": "FAILED (V4 PoolKey not decoded)",
+     "poolKey": "v4:0x000000000004444c5dc75cb358380d2e3de08a90:0xdce6394339af00981949f5f3baf27e3610c76326a700af57e4b3e3ae4977f78d"
+    }
+   ],
+   "venues": [
+    "FAILED venue id",
+    "Uniswap V3",
+    "Uniswap V4"
+   ],
+   "pairs": [
+    "USDC/WETH",
+    "0x28a062b8/USDC",
+    "0x28a062b8/USDT",
+    "WETH/USDT",
+    "FAILED (V4 PoolKey not decoded)"
+   ],
+   "feeTiers": [
+    222,
+    3000,
+    203
+   ],
+   "feeGap": true,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": true,
+   "backrun": {
+    "priorTx": "0x0f06a368dd53e4957c3bfaa5c5fb317773dc27aea40518ed134dfc807151b05f",
+    "priorBlock": 26734238,
+    "sameBlock": true,
+    "priorIsWinner": false,
+    "pool": "v3:0x1a42b5054efa7e41aaa0ad3ca197f53de0994168"
+   },
+   "status": "VERIFIED_PARTIAL",
+   "decodedSwaps": 7,
+   "undecodedSwaps": 1
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734150,
+   "tx": "0xb45b3e379629297f95b8efe371abed31f67ff8e5cd921b8611abe5ac4b65213e",
+   "from": "0x5d1c00b0c10d2a4cf4c0ecaf091ee6d4f4f70c4a",
+   "to": "0x187d4cae0a8470c9a7e783daea7b4ae0bf8238e8",
+   "winner": "0x132bc4ea9e5282889fdcfe7bc7a91ea901a686d6",
+   "winnerShort": "0x132b..86d6",
+   "profitNetUsd": 71.08,
+   "profitExGasUsd": 71.24,
+   "tradeSizeUsd": 839.26,
+   "volumeUsd": 2697.62,
+   "gasUsed": 1416052,
+   "gasPriceGwei": 0.0748,
+   "priorityFeeGwei": 0,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "multi-hop (3+ pools)",
+   "poolsCount": 5,
+   "poolDetails": [
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0xa9d54f37/WETH",
+     "kind": "v2",
+     "pool": "0x132bc4ea9e5282889fdcfe7bc7a91ea901a686d6",
+     "poolKey": "v2:0x132bc4ea9e5282889fdcfe7bc7a91ea901a686d6"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 100,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "0xa9d54f37/WETH",
+     "kind": "v3",
+     "pool": "0x404eca5bde66219346c0334b89c7dcb5d9314196",
+     "poolKey": "v3:0x404eca5bde66219346c0334b89c7dcb5d9314196"
+    },
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0xa9d54f37/USDT",
+     "kind": "v2",
+     "pool": "0x2345f02b6654fe58f70758009dcd116388d5105e",
+     "poolKey": "v2:0x2345f02b6654fe58f70758009dcd116388d5105e"
+    },
+    {
+     "venue": "FAILED venue id",
+     "confirmed": false,
+     "feeTier": 203,
+     "factory": "0xf4fd2e6c5b60c5b365cd1b96dd6245e6d60414c2",
+     "pair": "WETH/USDT",
+     "kind": "v3",
+     "pool": "0xba9abfdfb7c28e232d853d85c619e4248971aa31",
+     "poolKey": "v3:0xba9abfdfb7c28e232d853d85c619e4248971aa31"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 100,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "0xa9d54f37/USDT",
+     "kind": "v3",
+     "pool": "0xe545e099b4a71f7181965a385709bc0d97d2d0fc",
+     "poolKey": "v3:0xe545e099b4a71f7181965a385709bc0d97d2d0fc"
+    }
+   ],
+   "venues": [
+    "Uniswap V2",
+    "Uniswap V3",
+    "FAILED venue id"
+   ],
+   "pairs": [
+    "0xa9d54f37/WETH",
+    "0xa9d54f37/USDT",
+    "WETH/USDT"
+   ],
+   "feeTiers": [
+    100,
+    203
+   ],
+   "feeGap": true,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": true,
+   "backrun": {
+    "priorTx": "0xf6ece6629eac247550e82fa3178454b56ac61a33ac299636fc5bc536bbb033aa",
+    "priorBlock": 26734150,
+    "sameBlock": true,
+    "priorIsWinner": false,
+    "pool": "v2:0x132bc4ea9e5282889fdcfe7bc7a91ea901a686d6"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 8,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734160,
+   "tx": "0xe349664ab3c882e9cc085e1d77159407709aca2953dfc9e53dd17b5db60e742b",
+   "from": "0x5d1c00b0c10d2a4cf4c0ecaf091ee6d4f4f70c4a",
+   "to": "0x187d4cae0a8470c9a7e783daea7b4ae0bf8238e8",
+   "winner": "0x9c5999653f44672336c2ef0a0008587fa8b9957e",
+   "winnerShort": "0x9c59..957e",
+   "profitNetUsd": 24.04,
+   "profitExGasUsd": 24.08,
+   "tradeSizeUsd": 265.89,
+   "volumeUsd": 502.71,
+   "gasUsed": 399226,
+   "gasPriceGwei": 0.0703,
+   "priorityFeeGwei": 0,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "multi-hop (3+ pools)",
+   "poolsCount": 3,
+   "poolDetails": [
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0x0e29e5ab/WETH",
+     "kind": "v2",
+     "pool": "0x9c5999653f44672336c2ef0a0008587fa8b9957e",
+     "poolKey": "v2:0x9c5999653f44672336c2ef0a0008587fa8b9957e"
+    },
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0x0e29e5ab/?",
+     "kind": "v2",
+     "pool": "0xb8b84ce0cade916988bd129eafd7934ade5fa6a9",
+     "poolKey": "v2:0xb8b84ce0cade916988bd129eafd7934ade5fa6a9"
+    },
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "?/WETH",
+     "kind": "v2",
+     "pool": "0xc2adda861f89bbb333c90c492cb837741916a225",
+     "poolKey": "v2:0xc2adda861f89bbb333c90c492cb837741916a225"
+    }
+   ],
+   "venues": [
+    "Uniswap V2"
+   ],
+   "pairs": [
+    "0x0e29e5ab/WETH",
+    "0x0e29e5ab/?",
+    "?/WETH"
+   ],
+   "feeTiers": [],
+   "feeGap": false,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": false,
+   "backrun": {
+    "priorTx": "0x4bbdb44d2181ad1a261813aa5e7a4329bddc5420225f9a88e3b325b23544a416",
+    "priorBlock": 26734160,
+    "sameBlock": true,
+    "priorIsWinner": false,
+    "pool": "v2:0x9c5999653f44672336c2ef0a0008587fa8b9957e"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 3,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734176,
+   "tx": "0x4b3b91a77591708f65d8a10f2cc72b8ebae3562636e5b4b4f1ee4784d7f86344",
+   "from": "0xa521b671efc6adde080ca410b83e66053150cb87",
+   "to": "0x94ac26e6f46ef757b5c1a055a6830e575cbe8a9e",
+   "winner": "0x1069cea8fa5e8a081536adecd62a7347d325e977",
+   "winnerShort": "0x1069..e977",
+   "profitNetUsd": 19.1,
+   "profitExGasUsd": 19.23,
+   "tradeSizeUsd": 173.12,
+   "volumeUsd": 319.46,
+   "gasUsed": 1011890,
+   "gasPriceGwei": 0.0815,
+   "priorityFeeGwei": 0,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "multi-hop (3+ pools)",
+   "poolsCount": 3,
+   "poolDetails": [
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0x4f640f25/WETH",
+     "kind": "v2",
+     "pool": "0x1069cea8fa5e8a081536adecd62a7347d325e977",
+     "poolKey": "v2:0x1069cea8fa5e8a081536adecd62a7347d325e977"
+    },
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0x4f640f25/USDC",
+     "kind": "v2",
+     "pool": "0x7948548e3bf65a435413c05e818c61b3e673ae63",
+     "poolKey": "v2:0x7948548e3bf65a435413c05e818c61b3e673ae63"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 500,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "USDC/WETH",
+     "kind": "v3",
+     "pool": "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640",
+     "poolKey": "v3:0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640"
+    }
+   ],
+   "venues": [
+    "Uniswap V2",
+    "Uniswap V3"
+   ],
+   "pairs": [
+    "0x4f640f25/WETH",
+    "0x4f640f25/USDC",
+    "USDC/WETH"
+   ],
+   "feeTiers": [
+    500
+   ],
+   "feeGap": false,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": false,
+   "backrun": {
+    "priorTx": "0x835eaef740b0586c41256abdfb946565dcb32acd26834f1980ff0b0ddb068858",
+    "priorBlock": 26734176,
+    "sameBlock": true,
+    "priorIsWinner": false,
+    "pool": "v2:0x1069cea8fa5e8a081536adecd62a7347d325e977"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 3,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734175,
+   "tx": "0xfeb138800766d263c44b14aaf09e5a50c31638ff0059a5505b206e30ad2c9b1d",
+   "from": "0xd9bcb149a5e297294c62d593f1ef16c3fddb9b87",
+   "to": "0x65f3443e12982a7180c46a20671ff07f7035629f",
+   "winner": "0x13028e6b95520ad16898396667d1e52cb5e550ac",
+   "winnerShort": "0x1302..50ac",
+   "profitNetUsd": 17.11,
+   "profitExGasUsd": 17.14,
+   "tradeSizeUsd": 494.37,
+   "volumeUsd": 494.37,
+   "gasUsed": 199062,
+   "gasPriceGwei": 0.0832,
+   "priorityFeeGwei": 0.0006,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "two-pool",
+   "poolsCount": 2,
+   "poolDetails": [
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0xb0415d55/WETH",
+     "kind": "v2",
+     "pool": "0x13028e6b95520ad16898396667d1e52cb5e550ac",
+     "poolKey": "v2:0x13028e6b95520ad16898396667d1e52cb5e550ac"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 3000,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "0xb0415d55/WETH",
+     "kind": "v3",
+     "pool": "0xa27e955148d6cf916f01a5a9649133465e9c7a28",
+     "poolKey": "v3:0xa27e955148d6cf916f01a5a9649133465e9c7a28"
+    }
+   ],
+   "venues": [
+    "Uniswap V2",
+    "Uniswap V3"
+   ],
+   "pairs": [
+    "0xb0415d55/WETH"
+   ],
+   "feeTiers": [
+    3000
+   ],
+   "feeGap": false,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": false,
+   "backrun": {
+    "priorTx": "0xaa450209644a7a5f2b3f77d7e3c3a0bbe270946f0357395575efef75fc5fe84d",
+    "priorBlock": 26734175,
+    "sameBlock": true,
+    "priorIsWinner": false,
+    "pool": "v2:0x13028e6b95520ad16898396667d1e52cb5e550ac"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 2,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734427,
+   "tx": "0xbc18bf94ad8354328d915da3505aa6a697bc5e52e1289cc5f3cdbbb0bd24a086",
+   "from": "0x8ea6e7e7b9bedf3716c1479e58824b5a1fd5328f",
+   "to": "0x79767fbd96db5bbdf092506b5a0ecefae1848e4c",
+   "winner": "0x79767fbd96db5bbdf092506b5a0ecefae1848e4c",
+   "winnerShort": "0x7976..8e4c",
+   "profitNetUsd": 11.5,
+   "profitExGasUsd": 12.65,
+   "tradeSizeUsd": 14.84,
+   "volumeUsd": 16.87,
+   "gasUsed": 6456641,
+   "gasPriceGwei": 0.1145,
+   "priorityFeeGwei": 0,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "multi-hop (3+ pools)",
+   "poolsCount": 3,
+   "poolDetails": [
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0x08d32b0d/WETH",
+     "kind": "v2",
+     "pool": "0x3986289adced5fef2cd10a7c55ba07c3ef87fb94",
+     "poolKey": "v2:0x3986289adced5fef2cd10a7c55ba07c3ef87fb94"
+    },
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0x08d32b0d/USDT",
+     "kind": "v2",
+     "pool": "0x797304ec4dcc108227cc0ea760453c043fa9af3e",
+     "poolKey": "v2:0x797304ec4dcc108227cc0ea760453c043fa9af3e"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 500,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "WETH/USDT",
+     "kind": "v3",
+     "pool": "0x11b815efb8f581194ae79006d24e0d814b7697f6",
+     "poolKey": "v3:0x11b815efb8f581194ae79006d24e0d814b7697f6"
+    }
+   ],
+   "venues": [
+    "Uniswap V2",
+    "Uniswap V3"
+   ],
+   "pairs": [
+    "0x08d32b0d/WETH",
+    "0x08d32b0d/USDT",
+    "WETH/USDT"
+   ],
+   "feeTiers": [
+    500
+   ],
+   "feeGap": false,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": false,
+   "backrun": {
+    "priorTx": "0xe0204747a9d2a92d583b9571909a8d87c2597f4f38619fa4dc07e73cfbe50e27",
+    "priorBlock": 26734427,
+    "sameBlock": true,
+    "priorIsWinner": false,
+    "pool": "v2:0x3986289adced5fef2cd10a7c55ba07c3ef87fb94"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 3,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734427,
+   "tx": "0x66713ab5f4a43fa17f5b9c9580418f5b1142343a36dcfe463a68b9cbdab68fdd",
+   "from": "0x7b0c8ff6dbe7f42113b8e77b5fe0e33a9017bf39",
+   "to": "0x7b0c8ff6dbe7f42113b8e77b5fe0e33a9017bf39",
+   "winner": "0x7b0c8ff6dbe7f42113b8e77b5fe0e33a9017bf39",
+   "winnerShort": "0x7b0c..bf39",
+   "profitNetUsd": 11.41,
+   "profitExGasUsd": 11.44,
+   "tradeSizeUsd": 5.02,
+   "volumeUsd": 9.99,
+   "gasUsed": 205572,
+   "gasPriceGwei": 0.1145,
+   "priorityFeeGwei": 0,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "multi-hop (3+ pools)",
+   "poolsCount": 3,
+   "poolDetails": [
+    {
+     "venue": "FAILED venue id",
+     "confirmed": false,
+     "feeTier": null,
+     "factory": "0xa7028337d3da1f04d638cc3b4dd09411486b49ea",
+     "pair": "WETH/USDT",
+     "kind": "v2",
+     "pool": "0x504393f35e3cf04977845e183841d8e4ec0ef6b3",
+     "poolKey": "v2:0x504393f35e3cf04977845e183841d8e4ec0ef6b3"
+    },
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0x08d32b0d/USDT",
+     "kind": "v2",
+     "pool": "0x797304ec4dcc108227cc0ea760453c043fa9af3e",
+     "poolKey": "v2:0x797304ec4dcc108227cc0ea760453c043fa9af3e"
+    },
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0x08d32b0d/WETH",
+     "kind": "v2",
+     "pool": "0x3986289adced5fef2cd10a7c55ba07c3ef87fb94",
+     "poolKey": "v2:0x3986289adced5fef2cd10a7c55ba07c3ef87fb94"
+    }
+   ],
+   "venues": [
+    "FAILED venue id",
+    "Uniswap V2"
+   ],
+   "pairs": [
+    "WETH/USDT",
+    "0x08d32b0d/USDT",
+    "0x08d32b0d/WETH"
+   ],
+   "feeTiers": [],
+   "feeGap": false,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": true,
+   "backrun": {
+    "priorTx": "0xac5a1198c32e6a7623b4010bc02e5251698355b9fe6cf841679bc87c88d8dda3",
+    "priorBlock": 26734427,
+    "sameBlock": true,
+    "priorIsWinner": false,
+    "pool": "v2:0x3986289adced5fef2cd10a7c55ba07c3ef87fb94"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 3,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26733946,
+   "tx": "0x17d08b55138c00ee20c5292bbe6ec2985af7678248cdf2f2d49cd5b1ba5d2d0f",
+   "from": "0x000000002aa6b2c548e79e9a2fd00c94b12a0b05",
+   "to": "0xfd4f5a7b79459bf34aec395fdb3608a7aaedd9aa",
+   "winner": "0xae196bf7e335470f9ca6cf40e0bbdb83acaaf5b6",
+   "winnerShort": "0xae19..f5b6",
+   "profitNetUsd": 11.26,
+   "profitExGasUsd": 11.29,
+   "tradeSizeUsd": 128.01,
+   "volumeUsd": 128.01,
+   "gasUsed": 352361,
+   "gasPriceGwei": 0.0709,
+   "priorityFeeGwei": null,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "multi-hop (3+ pools)",
+   "poolsCount": 3,
+   "poolDetails": [
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 100,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "0x57232820/WETH",
+     "kind": "v3",
+     "pool": "0xae196bf7e335470f9ca6cf40e0bbdb83acaaf5b6",
+     "poolKey": "v3:0xae196bf7e335470f9ca6cf40e0bbdb83acaaf5b6"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 100,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "0x507096e1/0x57232820",
+     "kind": "v3",
+     "pool": "0x93bc1b2e90778d65b99b4525e9750cdb60b5b460",
+     "poolKey": "v3:0x93bc1b2e90778d65b99b4525e9750cdb60b5b460"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 100,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "0x507096e1/WETH",
+     "kind": "v3",
+     "pool": "0xffb03c763e0bf0ea8162aec83950c5d216a99f6a",
+     "poolKey": "v3:0xffb03c763e0bf0ea8162aec83950c5d216a99f6a"
+    }
+   ],
+   "venues": [
+    "Uniswap V3"
+   ],
+   "pairs": [
+    "0x57232820/WETH",
+    "0x507096e1/0x57232820",
+    "0x507096e1/WETH"
+   ],
+   "feeTiers": [
+    100
+   ],
+   "feeGap": true,
+   "venueGap": false,
+   "pairGap": true,
+   "unknownVenue": false,
+   "backrun": {
+    "priorTx": "0x689a833175479f522478e7e85cd2ae8124ff3f1bbef0bfa912f113b70dc1193b",
+    "priorBlock": 26733946,
+    "sameBlock": true,
+    "priorIsWinner": false,
+    "pool": "v3:0xae196bf7e335470f9ca6cf40e0bbdb83acaaf5b6"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 3,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734165,
+   "tx": "0xc9341b65795c57b04270d62540a49538c952462275255f9732c6d67cf2f13e88",
+   "from": "0x59300e63665d832216f7a1aaa381e8a312d36cb2",
+   "to": "0x9295dceaffe31db39db3ea0d51ab939bbb94928f",
+   "winner": "0xb473c2606f7ac371518b13d2d097c34c38ca33d5",
+   "winnerShort": "0xb473..33d5",
+   "profitNetUsd": 10.68,
+   "profitExGasUsd": 10.71,
+   "tradeSizeUsd": 129.36,
+   "volumeUsd": 256.98,
+   "gasUsed": 223038,
+   "gasPriceGwei": 0.0715,
+   "priorityFeeGwei": 0,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "multi-hop (3+ pools)",
+   "poolsCount": 3,
+   "poolDetails": [
+    {
+     "venue": "SushiSwap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0xc0aee478e3658e2610c5f7a4a2e1777ce9e4f2ac",
+     "pair": "0x1c992231/USDC",
+     "kind": "v2",
+     "pool": "0xb473c2606f7ac371518b13d2d097c34c38ca33d5",
+     "poolKey": "v2:0xb473c2606f7ac371518b13d2d097c34c38ca33d5"
+    },
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0x1c992231/WETH",
+     "kind": "v2",
+     "pool": "0x4e9e73c0170f09e709573127c4ab02e57b868178",
+     "poolKey": "v2:0x4e9e73c0170f09e709573127c4ab02e57b868178"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 100,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "USDC/WETH",
+     "kind": "v3",
+     "pool": "0xe0554a476a092703abdb3ef35c80e0d76d32939f",
+     "poolKey": "v3:0xe0554a476a092703abdb3ef35c80e0d76d32939f"
+    }
+   ],
+   "venues": [
+    "SushiSwap V2",
+    "Uniswap V2",
+    "Uniswap V3"
+   ],
+   "pairs": [
+    "0x1c992231/USDC",
+    "0x1c992231/WETH",
+    "USDC/WETH"
+   ],
+   "feeTiers": [
+    100
+   ],
+   "feeGap": true,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": false,
+   "backrun": {
+    "priorTx": "0xbbdcccc53468a4bc91103b1ef9f030e529d391e12fac1f30be94164076e30590",
+    "priorBlock": 26734164,
+    "sameBlock": false,
+    "priorIsWinner": false,
+    "pool": "v2:0xb473c2606f7ac371518b13d2d097c34c38ca33d5"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 3,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734427,
+   "tx": "0x423af3034692a4d801d30d4259b5198c22768a10093edc6f639b87367682bda2",
+   "from": "0x67676767549ed66ab0fa78a7480b579cc4c74954",
+   "to": "0xe1c0ad7b62f2c7e1d547b2810c1b6695d4ca97d5",
+   "winner": "0xe1c0ad7b62f2c7e1d547b2810c1b6695d4ca97d5",
+   "winnerShort": "0xe1c0..97d5",
+   "profitNetUsd": 10.4,
+   "profitExGasUsd": 10.45,
+   "tradeSizeUsd": 0.87,
+   "volumeUsd": 1.74,
+   "gasUsed": 271921,
+   "gasPriceGwei": 0.1145,
+   "priorityFeeGwei": 0,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "multi-hop (3+ pools)",
+   "poolsCount": 3,
+   "poolDetails": [
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 500,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "WETH/USDT",
+     "kind": "v3",
+     "pool": "0x11b815efb8f581194ae79006d24e0d814b7697f6",
+     "poolKey": "v3:0x11b815efb8f581194ae79006d24e0d814b7697f6"
+    },
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0x08d32b0d/USDT",
+     "kind": "v2",
+     "pool": "0x797304ec4dcc108227cc0ea760453c043fa9af3e",
+     "poolKey": "v2:0x797304ec4dcc108227cc0ea760453c043fa9af3e"
+    },
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0x08d32b0d/WETH",
+     "kind": "v2",
+     "pool": "0x3986289adced5fef2cd10a7c55ba07c3ef87fb94",
+     "poolKey": "v2:0x3986289adced5fef2cd10a7c55ba07c3ef87fb94"
+    }
+   ],
+   "venues": [
+    "Uniswap V3",
+    "Uniswap V2"
+   ],
+   "pairs": [
+    "WETH/USDT",
+    "0x08d32b0d/USDT",
+    "0x08d32b0d/WETH"
+   ],
+   "feeTiers": [
+    500
+   ],
+   "feeGap": false,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": false,
+   "backrun": {
+    "priorTx": "0xbc18bf94ad8354328d915da3505aa6a697bc5e52e1289cc5f3cdbbb0bd24a086",
+    "priorBlock": 26734427,
+    "sameBlock": true,
+    "priorIsWinner": true,
+    "pool": "v3:0x11b815efb8f581194ae79006d24e0d814b7697f6"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 3,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734683,
+   "tx": "0x202bef017267ccde6e56cc72c5beeb6a86dde923dc9a9bb1a5f28d9d750d8f1b",
+   "from": "0xbd0851796e40f66f7ce2658d797d6d67309787c5",
+   "to": "0xf0a6637eeeee3b2b53768c117113e7b72e44da1b",
+   "winner": "0x95ac9634d22c9ad9c4bf2c928d03b67a4ccea47e",
+   "winnerShort": "0x95ac..a47e",
+   "profitNetUsd": 10.2,
+   "profitExGasUsd": 24.89,
+   "tradeSizeUsd": 67.37,
+   "volumeUsd": 67.37,
+   "gasUsed": 199007,
+   "gasPriceGwei": 47.5692,
+   "priorityFeeGwei": 47.4171,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "multi-hop (3+ pools)",
+   "poolsCount": 3,
+   "poolDetails": [
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0x616254b3/WETH",
+     "kind": "v2",
+     "pool": "0x95ac9634d22c9ad9c4bf2c928d03b67a4ccea47e",
+     "poolKey": "v2:0x95ac9634d22c9ad9c4bf2c928d03b67a4ccea47e"
+    },
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0x616254b3/0xb29dc170",
+     "kind": "v2",
+     "pool": "0x5437bd71a64a80d9532677701c7bbf913667c127",
+     "poolKey": "v2:0x5437bd71a64a80d9532677701c7bbf913667c127"
+    },
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0xb29dc170/WETH",
+     "kind": "v2",
+     "pool": "0x205eca9671aa698aa7c0d0af1cf6a2633b53b0c7",
+     "poolKey": "v2:0x205eca9671aa698aa7c0d0af1cf6a2633b53b0c7"
+    }
+   ],
+   "venues": [
+    "Uniswap V2"
+   ],
+   "pairs": [
+    "0x616254b3/WETH",
+    "0x616254b3/0xb29dc170",
+    "0xb29dc170/WETH"
+   ],
+   "feeTiers": [],
+   "feeGap": false,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": false,
+   "backrun": {
+    "priorTx": "0x37c149aed6401ebfc93bcf7d975167d7318842a6fba7d9d88034c362c1371068",
+    "priorBlock": 26734682,
+    "sameBlock": false,
+    "priorIsWinner": false,
+    "pool": "v2:0x95ac9634d22c9ad9c4bf2c928d03b67a4ccea47e"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 3,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734165,
+   "tx": "0xe9d340056c8fdfe277e560029e440f92e43bb6569894d7eed46bf5a58b4af736",
+   "from": "0x893b4496dd4f365bc4c5ad0bb93ec1107cb3786f",
+   "to": "0x227d2c67d59cdf124df87edc62c2595da186239e",
+   "winner": "0xeb3a6b351a2afd44c67ecc207b7e1c3922c3d45b",
+   "winnerShort": "0xeb3a..d45b",
+   "profitNetUsd": 8.93,
+   "profitExGasUsd": 8.95,
+   "tradeSizeUsd": 18.74,
+   "volumeUsd": 18.74,
+   "gasUsed": 178070,
+   "gasPriceGwei": 0.0715,
+   "priorityFeeGwei": 0,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "two-pool",
+   "poolsCount": 2,
+   "poolDetails": [
+    {
+     "venue": "FAILED venue id",
+     "confirmed": false,
+     "feeTier": 3000,
+     "factory": "0x1dfd36964e21a2eb633991f0b95b4241c20e1db3",
+     "pair": "0x957c7fa1/WETH",
+     "kind": "v3",
+     "pool": "0xeb3a6b351a2afd44c67ecc207b7e1c3922c3d45b",
+     "poolKey": "v3:0xeb3a6b351a2afd44c67ecc207b7e1c3922c3d45b"
+    },
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0x957c7fa1/WETH",
+     "kind": "v2",
+     "pool": "0xb37361ebebfe7e0f0d98300f0a8ae777daa1cc12",
+     "poolKey": "v2:0xb37361ebebfe7e0f0d98300f0a8ae777daa1cc12"
+    }
+   ],
+   "venues": [
+    "FAILED venue id",
+    "Uniswap V2"
+   ],
+   "pairs": [
+    "0x957c7fa1/WETH"
+   ],
+   "feeTiers": [
+    3000
+   ],
+   "feeGap": false,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": true,
+   "backrun": {
+    "priorTx": "0x5853955dab9720299ad977cefa0d93d493c58e3df4beae1def0d27615400f7b9",
+    "priorBlock": 26734165,
+    "sameBlock": true,
+    "priorIsWinner": false,
+    "pool": "v2:0xb37361ebebfe7e0f0d98300f0a8ae777daa1cc12"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 2,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734165,
+   "tx": "0x8127e5f3e7c24c42e644be0a78bde2d33bbec649dc1c5edcd96703129f9bfab4",
+   "from": "0x0b57ab88ab7792a73ccac8e472d3920a39681839",
+   "to": "0x500a7735d35bde9a5c6c8e8a7ace7fbf2094c403",
+   "winner": "0x500a7735d35bde9a5c6c8e8a7ace7fbf2094c403",
+   "winnerShort": "0x500a..c403",
+   "profitNetUsd": 6.13,
+   "profitExGasUsd": 6.15,
+   "tradeSizeUsd": 5.38,
+   "volumeUsd": 5.38,
+   "gasUsed": 169755,
+   "gasPriceGwei": 0.0715,
+   "priorityFeeGwei": 0,
+   "profitToken": "WETH",
+   "group": "two-pool",
+   "structure": "two-pool",
+   "poolsCount": 2,
+   "poolDetails": [
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0x957c7fa1/WETH",
+     "kind": "v2",
+     "pool": "0xb37361ebebfe7e0f0d98300f0a8ae777daa1cc12",
+     "poolKey": "v2:0xb37361ebebfe7e0f0d98300f0a8ae777daa1cc12"
+    },
+    {
+     "venue": "FAILED venue id",
+     "confirmed": false,
+     "feeTier": 3000,
+     "factory": "0x1dfd36964e21a2eb633991f0b95b4241c20e1db3",
+     "pair": "0x957c7fa1/WETH",
+     "kind": "v3",
+     "pool": "0xeb3a6b351a2afd44c67ecc207b7e1c3922c3d45b",
+     "poolKey": "v3:0xeb3a6b351a2afd44c67ecc207b7e1c3922c3d45b"
+    }
+   ],
+   "venues": [
+    "Uniswap V2",
+    "FAILED venue id"
+   ],
+   "pairs": [
+    "0x957c7fa1/WETH"
+   ],
+   "feeTiers": [
+    3000
+   ],
+   "feeGap": false,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": true,
+   "backrun": null,
+   "status": "VERIFIED",
+   "decodedSwaps": 2,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734427,
+   "tx": "0x504cd95e2ca9f633f0f024b9920c59b22faa7e9eb48b2b2610e2fbaec22aa0fc",
+   "from": "0xc91d8f544898cd9c9d38fdd477b7930710e3f830",
+   "to": "0xe1c0ad7b62f2c7e1d547b2810c1b6695d4ca97d5",
+   "winner": "0xe1c0ad7b62f2c7e1d547b2810c1b6695d4ca97d5",
+   "winnerShort": "0xe1c0..97d5",
+   "profitNetUsd": 4.42,
+   "profitExGasUsd": 4.68,
+   "tradeSizeUsd": 0.87,
+   "volumeUsd": 1.74,
+   "gasUsed": 1454087,
+   "gasPriceGwei": 0.1145,
+   "priorityFeeGwei": 0,
+   "profitToken": "WETH",
+   "group": "multi-hop (3+ pools)",
+   "structure": "multi-hop (3+ pools)",
+   "poolsCount": 3,
+   "poolDetails": [
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 500,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "WETH/USDT",
+     "kind": "v3",
+     "pool": "0x11b815efb8f581194ae79006d24e0d814b7697f6",
+     "poolKey": "v3:0x11b815efb8f581194ae79006d24e0d814b7697f6"
+    },
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0x08d32b0d/USDT",
+     "kind": "v2",
+     "pool": "0x797304ec4dcc108227cc0ea760453c043fa9af3e",
+     "poolKey": "v2:0x797304ec4dcc108227cc0ea760453c043fa9af3e"
+    },
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0x08d32b0d/WETH",
+     "kind": "v2",
+     "pool": "0x3986289adced5fef2cd10a7c55ba07c3ef87fb94",
+     "poolKey": "v2:0x3986289adced5fef2cd10a7c55ba07c3ef87fb94"
+    }
+   ],
+   "venues": [
+    "Uniswap V3",
+    "Uniswap V2"
+   ],
+   "pairs": [
+    "WETH/USDT",
+    "0x08d32b0d/USDT",
+    "0x08d32b0d/WETH"
+   ],
+   "feeTiers": [
+    500
+   ],
+   "feeGap": false,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": false,
+   "backrun": null,
+   "status": "VERIFIED",
+   "decodedSwaps": 3,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734428,
+   "tx": "0x03489d994c460242436be1ae33223d920ced4abae3e02cd2acac5da8b549f81a",
+   "from": "0xdf8adfe10d4a4d9f0fc4d3e377a6e8d5730eb40c",
+   "to": "0x06cff7088619c7178f5e14f0b119458d08d2f5ef",
+   "winner": "0x126057c719542b9c370c60f568b1abb0517e3052",
+   "winnerShort": "0x1260..3052",
+   "profitNetUsd": 4.37,
+   "profitExGasUsd": 4.42,
+   "tradeSizeUsd": 51.52,
+   "volumeUsd": 98.08,
+   "gasUsed": 257768,
+   "gasPriceGwei": 0.1164,
+   "priorityFeeGwei": 0,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "multi-hop (3+ pools)",
+   "poolsCount": 3,
+   "poolDetails": [
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 10000,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "0x5cf04716/WETH",
+     "kind": "v3",
+     "pool": "0x126057c719542b9c370c60f568b1abb0517e3052",
+     "poolKey": "v3:0x126057c719542b9c370c60f568b1abb0517e3052"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 3000,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "0x5cf04716/USDT",
+     "kind": "v3",
+     "pool": "0xf743ace0dd18b26ef95988486315dd7a39b07035",
+     "poolKey": "v3:0xf743ace0dd18b26ef95988486315dd7a39b07035"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 100,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "WETH/USDT",
+     "kind": "v3",
+     "pool": "0xc7bbec68d12a0d1830360f8ec58fa599ba1b0e9b",
+     "poolKey": "v3:0xc7bbec68d12a0d1830360f8ec58fa599ba1b0e9b"
+    }
+   ],
+   "venues": [
+    "Uniswap V3"
+   ],
+   "pairs": [
+    "0x5cf04716/WETH",
+    "0x5cf04716/USDT",
+    "WETH/USDT"
+   ],
+   "feeTiers": [
+    10000,
+    3000,
+    100
+   ],
+   "feeGap": true,
+   "venueGap": false,
+   "pairGap": true,
+   "unknownVenue": false,
+   "backrun": {
+    "priorTx": "0x43e16094010c02117c9635c8d18938057e4764dae0c3557fc2950b99e5aa7d13",
+    "priorBlock": 26734428,
+    "sameBlock": true,
+    "priorIsWinner": false,
+    "pool": "v3:0x126057c719542b9c370c60f568b1abb0517e3052"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 3,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734291,
+   "tx": "0xda44ef694f35f545c4169d3f17d8f1a7660a1beedfdf28d6d06c5c614254f6af",
+   "from": "0xa18fd8b6ff7091b15f9bc1c3876e6529a0f8e7aa",
+   "to": "0x12eae402fa25b6b656c65fdff06990f29298449b",
+   "winner": "0xe0554a476a092703abdb3ef35c80e0d76d32939f",
+   "winnerShort": "0xe055..939f",
+   "profitNetUsd": 3.98,
+   "profitExGasUsd": 4,
+   "tradeSizeUsd": 1289.83,
+   "volumeUsd": 3848.33,
+   "gasUsed": 319223,
+   "gasPriceGwei": 0.05,
+   "priorityFeeGwei": 0,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "multi-hop (3+ pools)",
+   "poolsCount": 3,
+   "poolDetails": [
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 100,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "DAI/USDC",
+     "kind": "v3",
+     "pool": "0x5777d92f208679db4b9778590fa3cab3ac9e2168",
+     "poolKey": "v3:0x5777d92f208679db4b9778590fa3cab3ac9e2168"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 100,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "USDC/WETH",
+     "kind": "v3",
+     "pool": "0xe0554a476a092703abdb3ef35c80e0d76d32939f",
+     "poolKey": "v3:0xe0554a476a092703abdb3ef35c80e0d76d32939f"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 500,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "DAI/WETH",
+     "kind": "v3",
+     "pool": "0x60594a405d53811d3bc4766596efd80fd545a270",
+     "poolKey": "v3:0x60594a405d53811d3bc4766596efd80fd545a270"
+    }
+   ],
+   "venues": [
+    "Uniswap V3"
+   ],
+   "pairs": [
+    "DAI/USDC",
+    "USDC/WETH",
+    "DAI/WETH"
+   ],
+   "feeTiers": [
+    100,
+    500
+   ],
+   "feeGap": true,
+   "venueGap": false,
+   "pairGap": true,
+   "unknownVenue": false,
+   "backrun": {
+    "priorTx": "0xe9fbf69492ef861bbd944edd8759056bd5cc88e91e8f6729343404ed01b495b9",
+    "priorBlock": 26734291,
+    "sameBlock": true,
+    "priorIsWinner": false,
+    "pool": "v3:0x60594a405d53811d3bc4766596efd80fd545a270"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 3,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734017,
+   "tx": "0xaf4bfe1076a6d065abbf746b8a48a06e29aeb99dce9dee24ba912e3c38f0f03c",
+   "from": "0x000000002aa6b2c548e79e9a2fd00c94b12a0b05",
+   "to": "0xfd4f5a7b79459bf34aec395fdb3608a7aaedd9aa",
+   "winner": "0xe629f40752e4f77e6925febdce24efd2af46516a",
+   "winnerShort": "0xe629..516a",
+   "profitNetUsd": 3.95,
+   "profitExGasUsd": 3.98,
+   "tradeSizeUsd": 102.34,
+   "volumeUsd": 102.34,
+   "gasUsed": 210330,
+   "gasPriceGwei": 0.0889,
+   "priorityFeeGwei": null,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "two-pool",
+   "poolsCount": 2,
+   "poolDetails": [
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 3000,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "0x1487bd70/WETH",
+     "kind": "v3",
+     "pool": "0xe629f40752e4f77e6925febdce24efd2af46516a",
+     "poolKey": "v3:0xe629f40752e4f77e6925febdce24efd2af46516a"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 10000,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "0x1487bd70/WETH",
+     "kind": "v3",
+     "pool": "0xe950877d5e89417e6083f6c973dbf4682eae8f2a",
+     "poolKey": "v3:0xe950877d5e89417e6083f6c973dbf4682eae8f2a"
+    }
+   ],
+   "venues": [
+    "Uniswap V3"
+   ],
+   "pairs": [
+    "0x1487bd70/WETH"
+   ],
+   "feeTiers": [
+    3000,
+    10000
+   ],
+   "feeGap": true,
+   "venueGap": false,
+   "pairGap": true,
+   "unknownVenue": false,
+   "backrun": {
+    "priorTx": "0x24cfc154a3f17d391eac39a5ce5e5cdd106d38297ee0aa7b72f08dd0295ae1e7",
+    "priorBlock": 26734017,
+    "sameBlock": true,
+    "priorIsWinner": false,
+    "pool": "v3:0xe950877d5e89417e6083f6c973dbf4682eae8f2a"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 2,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26733986,
+   "tx": "0x9d536181c65cd0ddc929d806222f8067ac81a63af1998c5f75143e09293b11c9",
+   "from": "0x08fedeec7e6eae0482ad723b45427ffd8fce1c46",
+   "to": "0x314c7571192bcbe7945d5b2eaa0b5937fe0b58db",
+   "winner": "0xd8ae4ec44cf18ab1063786f827f2fbaa6b7f84ef",
+   "winnerShort": "0xd8ae..84ef",
+   "profitNetUsd": 2.64,
+   "profitExGasUsd": 2.69,
+   "tradeSizeUsd": 173.4,
+   "volumeUsd": 173.4,
+   "gasUsed": 412977,
+   "gasPriceGwei": 0.0703,
+   "priorityFeeGwei": 0,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "multi-hop (3+ pools)",
+   "poolsCount": 4,
+   "poolDetails": [
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 10000,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "0x5c47902c/0xd645250e",
+     "kind": "v3",
+     "pool": "0x34add241d1ddc0baa5d7a17f75fd3820247c8ac2",
+     "poolKey": "v3:0x34add241d1ddc0baa5d7a17f75fd3820247c8ac2"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 10000,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "0x5c47902c/0xf19308f9",
+     "kind": "v3",
+     "pool": "0x99f60479da6a49d55eba34893958cdaacc710ee9",
+     "poolKey": "v3:0x99f60479da6a49d55eba34893958cdaacc710ee9"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 10000,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "WETH/0xf19308f9",
+     "kind": "v3",
+     "pool": "0xc45a81bc23a64ea556ab4cdf08a86b61cdceea8b",
+     "poolKey": "v3:0xc45a81bc23a64ea556ab4cdf08a86b61cdceea8b"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 10000,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "WETH/0xd645250e",
+     "kind": "v3",
+     "pool": "0xd8ae4ec44cf18ab1063786f827f2fbaa6b7f84ef",
+     "poolKey": "v3:0xd8ae4ec44cf18ab1063786f827f2fbaa6b7f84ef"
+    }
+   ],
+   "venues": [
+    "Uniswap V3"
+   ],
+   "pairs": [
+    "0x5c47902c/0xd645250e",
+    "0x5c47902c/0xf19308f9",
+    "WETH/0xf19308f9",
+    "WETH/0xd645250e"
+   ],
+   "feeTiers": [
+    10000
+   ],
+   "feeGap": true,
+   "venueGap": false,
+   "pairGap": true,
+   "unknownVenue": false,
+   "backrun": {
+    "priorTx": "0xc7d43e156f2316a0563da057d74b25cd05052d1febf5caa0a33ace50df4a928b",
+    "priorBlock": 26733986,
+    "sameBlock": true,
+    "priorIsWinner": false,
+    "pool": "v3:0xd8ae4ec44cf18ab1063786f827f2fbaa6b7f84ef"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 4,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734041,
+   "tx": "0xdf0bab0216ad29e7d0dd22f9cb1838940238e98284e6ab2fa7556f149339f6b0",
+   "from": "0x000000000121d39fc0e48f7aa4fa1fbb819c377c",
+   "to": "0xfd4f5a7b79459bf34aec395fdb3608a7aaedd9aa",
+   "winner": "0xa061a44fab4e15d89ceebbbbf722145ea25ef2de",
+   "winnerShort": "0xa061..f2de",
+   "profitNetUsd": 2.53,
+   "profitExGasUsd": 2.58,
+   "tradeSizeUsd": 56.48,
+   "volumeUsd": 56.48,
+   "gasUsed": 286593,
+   "gasPriceGwei": 0.1028,
+   "priorityFeeGwei": null,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "multi-hop (3+ pools)",
+   "poolsCount": 3,
+   "poolDetails": [
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0x32b77729/WETH",
+     "kind": "v2",
+     "pool": "0xa061a44fab4e15d89ceebbbbf722145ea25ef2de",
+     "poolKey": "v2:0xa061a44fab4e15d89ceebbbbf722145ea25ef2de"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 10000,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "0x1487bd70/0x32b77729",
+     "kind": "v3",
+     "pool": "0x08db4b26085b3990a07993a6c37d00dd448e34de",
+     "poolKey": "v3:0x08db4b26085b3990a07993a6c37d00dd448e34de"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 10000,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "0x1487bd70/WETH",
+     "kind": "v3",
+     "pool": "0xe950877d5e89417e6083f6c973dbf4682eae8f2a",
+     "poolKey": "v3:0xe950877d5e89417e6083f6c973dbf4682eae8f2a"
+    }
+   ],
+   "venues": [
+    "Uniswap V2",
+    "Uniswap V3"
+   ],
+   "pairs": [
+    "0x32b77729/WETH",
+    "0x1487bd70/0x32b77729",
+    "0x1487bd70/WETH"
+   ],
+   "feeTiers": [
+    10000
+   ],
+   "feeGap": true,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": false,
+   "backrun": {
+    "priorTx": "0x02f0968f6788accbd5e580e102780b086ef17fd251645acae699d3329b7b96a7",
+    "priorBlock": 26734041,
+    "sameBlock": true,
+    "priorIsWinner": false,
+    "pool": "v3:0xe950877d5e89417e6083f6c973dbf4682eae8f2a"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 3,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734166,
+   "tx": "0x98347be6e8805186f1fac5f565c339be7d8d8285bc1d08c0cae7bb36008ee686",
+   "from": "0xe8fd6ef4b81737d3ed9a1a51f5690ae7ff8cabe7",
+   "to": "0x4032f6b5f1ec40d5ecefcdc1519933fb22acd331",
+   "winner": "0xeb3a6b351a2afd44c67ecc207b7e1c3922c3d45b",
+   "winnerShort": "0xeb3a..d45b",
+   "profitNetUsd": 2.49,
+   "profitExGasUsd": 2.51,
+   "tradeSizeUsd": 12.45,
+   "volumeUsd": 12.45,
+   "gasUsed": 153804,
+   "gasPriceGwei": 0.0804,
+   "priorityFeeGwei": 0,
+   "profitToken": "WETH",
+   "group": "two-pool",
+   "structure": "two-pool",
+   "poolsCount": 2,
+   "poolDetails": [
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0x957c7fa1/WETH",
+     "kind": "v2",
+     "pool": "0xb37361ebebfe7e0f0d98300f0a8ae777daa1cc12",
+     "poolKey": "v2:0xb37361ebebfe7e0f0d98300f0a8ae777daa1cc12"
+    },
+    {
+     "venue": "FAILED venue id",
+     "confirmed": false,
+     "feeTier": 3000,
+     "factory": "0x1dfd36964e21a2eb633991f0b95b4241c20e1db3",
+     "pair": "0x957c7fa1/WETH",
+     "kind": "v3",
+     "pool": "0xeb3a6b351a2afd44c67ecc207b7e1c3922c3d45b",
+     "poolKey": "v3:0xeb3a6b351a2afd44c67ecc207b7e1c3922c3d45b"
+    }
+   ],
+   "venues": [
+    "Uniswap V2",
+    "FAILED venue id"
+   ],
+   "pairs": [
+    "0x957c7fa1/WETH"
+   ],
+   "feeTiers": [
+    3000
+   ],
+   "feeGap": false,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": true,
+   "backrun": null,
+   "status": "VERIFIED",
+   "decodedSwaps": 2,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734657,
+   "tx": "0xd83612f4886fd0a155e1edb84aa47f7b906367232d23c1d6793ba56d75133246",
+   "from": "0x00000000fd3a7b3fa5bcfa843c648714b11e089b",
+   "to": "0x00000000fd3a7b3fa5bcfa843c648714b11e089b",
+   "winner": "0xb27de0ba2abfbfdf15667a939f041b52118af5ba",
+   "winnerShort": "0xb27d..f5ba",
+   "profitNetUsd": 2.36,
+   "profitExGasUsd": 2.4,
+   "tradeSizeUsd": 73.19,
+   "volumeUsd": 73.19,
+   "gasUsed": 303468,
+   "gasPriceGwei": 0.0754,
+   "priorityFeeGwei": 0,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "two-pool",
+   "poolsCount": 2,
+   "poolDetails": [
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0x8400d94a/WETH",
+     "kind": "v2",
+     "pool": "0xb27de0ba2abfbfdf15667a939f041b52118af5ba",
+     "poolKey": "v2:0xb27de0ba2abfbfdf15667a939f041b52118af5ba"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 10000,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "0x8400d94a/WETH",
+     "kind": "v3",
+     "pool": "0xf9d29c7c0691ca27f076828b4c1de6f6b14c0bda",
+     "poolKey": "v3:0xf9d29c7c0691ca27f076828b4c1de6f6b14c0bda"
+    }
+   ],
+   "venues": [
+    "Uniswap V2",
+    "Uniswap V3"
+   ],
+   "pairs": [
+    "0x8400d94a/WETH"
+   ],
+   "feeTiers": [
+    10000
+   ],
+   "feeGap": true,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": false,
+   "backrun": {
+    "priorTx": "0x5052e34bc6ae0397dc645b7c50771db88b0cb8804afcc6cba5ad4db6912bb085",
+    "priorBlock": 26734657,
+    "sameBlock": true,
+    "priorIsWinner": false,
+    "pool": "v2:0xb27de0ba2abfbfdf15667a939f041b52118af5ba"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 2,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734324,
+   "tx": "0xd27ae1f832ead19dce2633de03545bbd6da5f1bcfe3b82e8bcafefb1a913cefa",
+   "from": "0x603455085d7c9ee173ff1f7773d18d1b95af562e",
+   "to": "0x9080b5691b8a5086e48f865e304cb9c884111b44",
+   "winner": "0x75382c52b6f90b3f8014bfcadac2386513f1e3bc",
+   "winnerShort": "0x7538..e3bc",
+   "profitNetUsd": 2.03,
+   "profitExGasUsd": 2.04,
+   "tradeSizeUsd": 63.57,
+   "volumeUsd": 63.57,
+   "gasUsed": 150352,
+   "gasPriceGwei": 0.0466,
+   "priorityFeeGwei": 0,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "two-pool",
+   "poolsCount": 2,
+   "poolDetails": [
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0x607f4c5b/WETH",
+     "kind": "v2",
+     "pool": "0x6d57a53a45343187905aad6ad8ed532d105697c1",
+     "poolKey": "v2:0x6d57a53a45343187905aad6ad8ed532d105697c1"
+    },
+    {
+     "venue": "SushiSwap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0xc0aee478e3658e2610c5f7a4a2e1777ce9e4f2ac",
+     "pair": "0x607f4c5b/WETH",
+     "kind": "v2",
+     "pool": "0x75382c52b6f90b3f8014bfcadac2386513f1e3bc",
+     "poolKey": "v2:0x75382c52b6f90b3f8014bfcadac2386513f1e3bc"
+    }
+   ],
+   "venues": [
+    "Uniswap V2",
+    "SushiSwap V2"
+   ],
+   "pairs": [
+    "0x607f4c5b/WETH"
+   ],
+   "feeTiers": [],
+   "feeGap": false,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": false,
+   "backrun": {
+    "priorTx": "0x390dfd656538f301a484d0e61dd483011e11160b57f2ffa47165f1c52b57e16b",
+    "priorBlock": 26734324,
+    "sameBlock": true,
+    "priorIsWinner": false,
+    "pool": "v2:0x75382c52b6f90b3f8014bfcadac2386513f1e3bc"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 2,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734059,
+   "tx": "0x23180fba2dd8e622b853594ef11fa30b8662ff0db9a1a84a72c7a0f456200a07",
+   "from": "0x912a5b3842290bd6e4e4334712934d8a10a60000",
+   "to": "0xe81d844caedc6256a139f5b475e16d921e80c9b0",
+   "winner": "0xd735fb18366867cb00e8c03075fecfc74dcaa480",
+   "winnerShort": "0xd735..a480",
+   "profitNetUsd": 1.09,
+   "profitExGasUsd": 1.13,
+   "tradeSizeUsd": 5.27,
+   "volumeUsd": 5.27,
+   "gasUsed": 318657,
+   "gasPriceGwei": 0.0865,
+   "priorityFeeGwei": 0,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "two-pool",
+   "poolsCount": 2,
+   "poolDetails": [
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "WETH/0xfccd6fbc",
+     "kind": "v2",
+     "pool": "0xd735fb18366867cb00e8c03075fecfc74dcaa480",
+     "poolKey": "v2:0xd735fb18366867cb00e8c03075fecfc74dcaa480"
+    },
+    {
+     "venue": "FAILED venue id",
+     "confirmed": false,
+     "feeTier": 5000,
+     "factory": "0x44b7fbd4d87149efa5347c451e74b9fd18e89c55",
+     "pair": "WETH/0xfccd6fbc",
+     "kind": "v3",
+     "pool": "0xd0a0fe9487059ac2f29443490d38d4e073e2d515",
+     "poolKey": "v3:0xd0a0fe9487059ac2f29443490d38d4e073e2d515"
+    }
+   ],
+   "venues": [
+    "Uniswap V2",
+    "FAILED venue id"
+   ],
+   "pairs": [
+    "WETH/0xfccd6fbc"
+   ],
+   "feeTiers": [
+    5000
+   ],
+   "feeGap": true,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": true,
+   "backrun": {
+    "priorTx": "0x43b67bc6cf9814a44e4713c608bb516f637112afb5e87f05413d6dffb6482851",
+    "priorBlock": 26734059,
+    "sameBlock": true,
+    "priorIsWinner": false,
+    "pool": "v2:0xd735fb18366867cb00e8c03075fecfc74dcaa480"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 2,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734690,
+   "tx": "0xf171d91ea0d23e97ccc0b09174de70f2bcd13742f69915249634537c34ed1bcb",
+   "from": "0x777cc339592d1949af3fd355f8df408472171e21",
+   "to": "0x9fc77f4251840037858a78fc29cd0a79d062d438",
+   "winner": "0xa9eae009fca124eb19092f55120fe6ba2cd2f1b5",
+   "winnerShort": "0xa9ea..f1b5",
+   "profitNetUsd": 1.03,
+   "profitExGasUsd": 1.14,
+   "tradeSizeUsd": 12.56,
+   "volumeUsd": 24.04,
+   "gasUsed": 576824,
+   "gasPriceGwei": 0.1248,
+   "priorityFeeGwei": 0,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "multi-hop (3+ pools)",
+   "poolsCount": 5,
+   "poolDetails": [
+    {
+     "venue": "FAILED venue id",
+     "confirmed": false,
+     "feeTier": null,
+     "factory": "0x5aef44edfc5a7edd30826c724ea12d7be15bdc30",
+     "pair": "0x00da8466/WETH",
+     "kind": "v2",
+     "pool": "0xa9eae009fca124eb19092f55120fe6ba2cd2f1b5",
+     "poolKey": "v2:0xa9eae009fca124eb19092f55120fe6ba2cd2f1b5"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 3000,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "0x00da8466/0xc8bd181a",
+     "kind": "v3",
+     "pool": "0x0cd35a4e57f487eeba67739f05c513041e0cc2de",
+     "poolKey": "v3:0x0cd35a4e57f487eeba67739f05c513041e0cc2de"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 3000,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "0xa19f5264/0xc8bd181a",
+     "kind": "v3",
+     "pool": "0x214e13c449160f1eb33fddf2a2bcf13a575e8508",
+     "poolKey": "v3:0x214e13c449160f1eb33fddf2a2bcf13a575e8508"
+    },
+    {
+     "venue": "FAILED venue id",
+     "confirmed": false,
+     "feeTier": null,
+     "factory": "0x5aef44edfc5a7edd30826c724ea12d7be15bdc30",
+     "pair": "USDC/0xa19f5264",
+     "kind": "v2",
+     "pool": "0x3e30fbdf2b486a0d6ac62df0ac96afb7867d2984",
+     "poolKey": "v2:0x3e30fbdf2b486a0d6ac62df0ac96afb7867d2984"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 100,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "USDC/WETH",
+     "kind": "v3",
+     "pool": "0xe0554a476a092703abdb3ef35c80e0d76d32939f",
+     "poolKey": "v3:0xe0554a476a092703abdb3ef35c80e0d76d32939f"
+    }
+   ],
+   "venues": [
+    "FAILED venue id",
+    "Uniswap V3"
+   ],
+   "pairs": [
+    "0x00da8466/WETH",
+    "0x00da8466/0xc8bd181a",
+    "0xa19f5264/0xc8bd181a",
+    "USDC/0xa19f5264",
+    "USDC/WETH"
+   ],
+   "feeTiers": [
+    3000,
+    100
+   ],
+   "feeGap": true,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": true,
+   "backrun": {
+    "priorTx": "0x31256d769af5f3dcfbfff19a878b213aa415103cc458cd4e40f53eb764acf1b9",
+    "priorBlock": 26734690,
+    "sameBlock": true,
+    "priorIsWinner": false,
+    "pool": "v2:0x3e30fbdf2b486a0d6ac62df0ac96afb7867d2984"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 5,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734185,
+   "tx": "0x5d44708e2a0d38e86232d642f0e8a655c23d7c2ef3d5825908054e79ed32eca6",
+   "from": "0xd21daceb28b1e1702c4f0b4341f3b8cbe0296d06",
+   "to": "0xb7e330c280fadcbb60d87eb0aaecf003017177c8",
+   "winner": "0xeb3a6b351a2afd44c67ecc207b7e1c3922c3d45b",
+   "winnerShort": "0xeb3a..d45b",
+   "profitNetUsd": 1.03,
+   "profitExGasUsd": 1.05,
+   "tradeSizeUsd": 10.15,
+   "volumeUsd": 10.15,
+   "gasUsed": 225626,
+   "gasPriceGwei": 0.0828,
+   "priorityFeeGwei": 0.01,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "two-pool",
+   "poolsCount": 2,
+   "poolDetails": [
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0x957c7fa1/WETH",
+     "kind": "v2",
+     "pool": "0xb37361ebebfe7e0f0d98300f0a8ae777daa1cc12",
+     "poolKey": "v2:0xb37361ebebfe7e0f0d98300f0a8ae777daa1cc12"
+    },
+    {
+     "venue": "FAILED venue id",
+     "confirmed": false,
+     "feeTier": 3000,
+     "factory": "0x1dfd36964e21a2eb633991f0b95b4241c20e1db3",
+     "pair": "0x957c7fa1/WETH",
+     "kind": "v3",
+     "pool": "0xeb3a6b351a2afd44c67ecc207b7e1c3922c3d45b",
+     "poolKey": "v3:0xeb3a6b351a2afd44c67ecc207b7e1c3922c3d45b"
+    }
+   ],
+   "venues": [
+    "Uniswap V2",
+    "FAILED venue id"
+   ],
+   "pairs": [
+    "0x957c7fa1/WETH"
+   ],
+   "feeTiers": [
+    3000
+   ],
+   "feeGap": false,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": true,
+   "backrun": {
+    "priorTx": "0xf024adbe89c7ac1aa05aef67a1d399c5b47494cc13ea0e4593f1f0c77a1296b3",
+    "priorBlock": 26734185,
+    "sameBlock": true,
+    "priorIsWinner": false,
+    "pool": "v3:0xeb3a6b351a2afd44c67ecc207b7e1c3922c3d45b"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 2,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26733899,
+   "tx": "0x22d27559f4be2af200df5eab868c049b982cc0cf61b1b71af5e670f457cfed27",
+   "from": "0xcb9e133c129d2737d6d14f46bf89624bb2eff3f5",
+   "to": "0xcb9e133c129d2737d6d14f46bf89624bb2eff3f5",
+   "winner": "0xc965bc2cf23d54ccf41a7d3af10572580e9b8078",
+   "winnerShort": "0xc965..8078",
+   "profitNetUsd": 1.01,
+   "profitExGasUsd": 1.03,
+   "tradeSizeUsd": 70.32,
+   "volumeUsd": 139.28,
+   "gasUsed": 278274,
+   "gasPriceGwei": 0.0497,
+   "priorityFeeGwei": 0,
+   "profitToken": "WETH",
+   "group": "multi-hop (3+ pools)",
+   "structure": "multi-hop (3+ pools)",
+   "poolsCount": 3,
+   "poolDetails": [
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 100,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "USDC/WETH",
+     "kind": "v3",
+     "pool": "0xe0554a476a092703abdb3ef35c80e0d76d32939f",
+     "poolKey": "v3:0xe0554a476a092703abdb3ef35c80e0d76d32939f"
+    },
+    {
+     "venue": "SushiSwap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0xc0aee478e3658e2610c5f7a4a2e1777ce9e4f2ac",
+     "pair": "0x84ca8bc7/USDC",
+     "kind": "v2",
+     "pool": "0xc965bc2cf23d54ccf41a7d3af10572580e9b8078",
+     "poolKey": "v2:0xc965bc2cf23d54ccf41a7d3af10572580e9b8078"
+    },
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0x84ca8bc7/WETH",
+     "kind": "v2",
+     "pool": "0x4dc02e1bb2ec1ce4c50c351e6e06505e7b1dce8d",
+     "poolKey": "v2:0x4dc02e1bb2ec1ce4c50c351e6e06505e7b1dce8d"
+    }
+   ],
+   "venues": [
+    "Uniswap V3",
+    "SushiSwap V2",
+    "Uniswap V2"
+   ],
+   "pairs": [
+    "USDC/WETH",
+    "0x84ca8bc7/USDC",
+    "0x84ca8bc7/WETH"
+   ],
+   "feeTiers": [
+    100
+   ],
+   "feeGap": true,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": false,
+   "backrun": null,
+   "status": "VERIFIED",
+   "decodedSwaps": 3,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734074,
+   "tx": "0x3db1bc33ab4adb492873c6c609da682ca9153e6c8e885ad6fc9cdaab87ce0b03",
+   "from": "0x0dee049fd37b1cad665d864fbbaf4a33159c7e03",
+   "to": "0xb7e330c280fadcbb60d87eb0aaecf003017177c8",
+   "winner": "0xd735fb18366867cb00e8c03075fecfc74dcaa480",
+   "winnerShort": "0xd735..a480",
+   "profitNetUsd": 0.97,
+   "profitExGasUsd": 1.01,
+   "tradeSizeUsd": 4.72,
+   "volumeUsd": 4.72,
+   "gasUsed": 366780,
+   "gasPriceGwei": 0.0725,
+   "priorityFeeGwei": null,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "two-pool",
+   "poolsCount": 2,
+   "poolDetails": [
+    {
+     "venue": "FAILED venue id",
+     "confirmed": false,
+     "feeTier": 5000,
+     "factory": "0x44b7fbd4d87149efa5347c451e74b9fd18e89c55",
+     "pair": "WETH/0xfccd6fbc",
+     "kind": "v3",
+     "pool": "0xd0a0fe9487059ac2f29443490d38d4e073e2d515",
+     "poolKey": "v3:0xd0a0fe9487059ac2f29443490d38d4e073e2d515"
+    },
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "WETH/0xfccd6fbc",
+     "kind": "v2",
+     "pool": "0xd735fb18366867cb00e8c03075fecfc74dcaa480",
+     "poolKey": "v2:0xd735fb18366867cb00e8c03075fecfc74dcaa480"
+    }
+   ],
+   "venues": [
+    "FAILED venue id",
+    "Uniswap V2"
+   ],
+   "pairs": [
+    "WETH/0xfccd6fbc"
+   ],
+   "feeTiers": [
+    5000
+   ],
+   "feeGap": true,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": true,
+   "backrun": {
+    "priorTx": "0x761fb8ffd93fc479919e609333973f2369436fe0644ef56e64c92871841df577",
+    "priorBlock": 26734074,
+    "sameBlock": true,
+    "priorIsWinner": false,
+    "pool": "v2:0xd735fb18366867cb00e8c03075fecfc74dcaa480"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 2,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734428,
+   "tx": "0xe042022f1b7327ef575d9596fd23acd3b69cd31fee028a2000146369f92f8d3f",
+   "from": "0x6cb4d7b26352f5166b0b0f96e10d771f4805fbf3",
+   "to": "0x05208eb95846a6c32f4e9e89a137ee5317f3e52c",
+   "winner": "0x797304ec4dcc108227cc0ea760453c043fa9af3e",
+   "winnerShort": "0x7973..af3e",
+   "profitNetUsd": 0.82,
+   "profitExGasUsd": 0.87,
+   "tradeSizeUsd": 2.65,
+   "volumeUsd": 5.27,
+   "gasUsed": 241198,
+   "gasPriceGwei": 0.1164,
+   "priorityFeeGwei": null,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "multi-hop (3+ pools)",
+   "poolsCount": 3,
+   "poolDetails": [
+    {
+     "venue": "FAILED venue id",
+     "confirmed": false,
+     "feeTier": null,
+     "factory": "0xa7028337d3da1f04d638cc3b4dd09411486b49ea",
+     "pair": "WETH/USDT",
+     "kind": "v2",
+     "pool": "0x504393f35e3cf04977845e183841d8e4ec0ef6b3",
+     "poolKey": "v2:0x504393f35e3cf04977845e183841d8e4ec0ef6b3"
+    },
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0x08d32b0d/USDT",
+     "kind": "v2",
+     "pool": "0x797304ec4dcc108227cc0ea760453c043fa9af3e",
+     "poolKey": "v2:0x797304ec4dcc108227cc0ea760453c043fa9af3e"
+    },
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0x08d32b0d/WETH",
+     "kind": "v2",
+     "pool": "0x3986289adced5fef2cd10a7c55ba07c3ef87fb94",
+     "poolKey": "v2:0x3986289adced5fef2cd10a7c55ba07c3ef87fb94"
+    }
+   ],
+   "venues": [
+    "FAILED venue id",
+    "Uniswap V2"
+   ],
+   "pairs": [
+    "WETH/USDT",
+    "0x08d32b0d/USDT",
+    "0x08d32b0d/WETH"
+   ],
+   "feeTiers": [],
+   "feeGap": false,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": true,
+   "backrun": {
+    "priorTx": "0x1f3d77295d70c02a547799e575d136fa385fccce332363b708b022682fb91843",
+    "priorBlock": 26734428,
+    "sameBlock": true,
+    "priorIsWinner": false,
+    "pool": "v2:0x3986289adced5fef2cd10a7c55ba07c3ef87fb94"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 3,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734524,
+   "tx": "0x4c6d3e1832d4e5f2d990027e74d2afe23dd69bff5589ed778146c32401144d84",
+   "from": "0x0dbf45f18dde890416c3b76d570b0a17e0938f1c",
+   "to": "0x9feee387eaaf1b32300ef0a2ecfaa15864f53ce7",
+   "winner": "0x913f64a61b6ed70f658d23bbc84665d07be79aac",
+   "winnerShort": "0x913f..9aac",
+   "profitNetUsd": 0.67,
+   "profitExGasUsd": 0.68,
+   "tradeSizeUsd": 7.95,
+   "volumeUsd": 7.95,
+   "gasUsed": 193540,
+   "gasPriceGwei": 0.0483,
+   "priorityFeeGwei": null,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "two-pool",
+   "poolsCount": 2,
+   "poolDetails": [
+    {
+     "venue": "SushiSwap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0xc0aee478e3658e2610c5f7a4a2e1777ce9e4f2ac",
+     "pair": "0x14169461/WETH",
+     "kind": "v2",
+     "pool": "0x913f64a61b6ed70f658d23bbc84665d07be79aac",
+     "poolKey": "v2:0x913f64a61b6ed70f658d23bbc84665d07be79aac"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 3000,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "0x14169461/WETH",
+     "kind": "v3",
+     "pool": "0xf661f70d79baeca13ecb9663cdce341b451432b5",
+     "poolKey": "v3:0xf661f70d79baeca13ecb9663cdce341b451432b5"
+    }
+   ],
+   "venues": [
+    "SushiSwap V2",
+    "Uniswap V3"
+   ],
+   "pairs": [
+    "0x14169461/WETH"
+   ],
+   "feeTiers": [
+    3000
+   ],
+   "feeGap": false,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": false,
+   "backrun": {
+    "priorTx": "0xfefe0f7b5b3f1996d1864f8ae1c7c26456310ff4ee07e3cf44a7edbf8ee98262",
+    "priorBlock": 26734524,
+    "sameBlock": true,
+    "priorIsWinner": false,
+    "pool": "v3:0xf661f70d79baeca13ecb9663cdce341b451432b5"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 2,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734657,
+   "tx": "0xdd5895b79055902a5de5c6f3a4ce853f165c5ff0fb7b38abf835ef44a0381fca",
+   "from": "0xbc97202312c9fdba229d0d797b216591cb9311d6",
+   "to": "0xc61996dddfc5763a774244ea3e660bf3d8c19d51",
+   "winner": "0xc61996dddfc5763a774244ea3e660bf3d8c19d51",
+   "winnerShort": "0xc619..9d51",
+   "profitNetUsd": 0.66,
+   "profitExGasUsd": 0.71,
+   "tradeSizeUsd": 1339.22,
+   "volumeUsd": 2678.05,
+   "gasUsed": 384425,
+   "gasPriceGwei": 0.0754,
+   "priorityFeeGwei": null,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "two-pool",
+   "poolsCount": 2,
+   "poolDetails": [
+    {
+     "venue": "FAILED venue id",
+     "confirmed": false,
+     "feeTier": 222,
+     "factory": "0xf4fd2e6c5b60c5b365cd1b96dd6245e6d60414c2",
+     "pair": "USDC/WETH",
+     "kind": "v3",
+     "pool": "0xd661623947ef2ead12d577b47021c167d163b0c5",
+     "poolKey": "v3:0xd661623947ef2ead12d577b47021c167d163b0c5"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 100,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "USDC/WETH",
+     "kind": "v3",
+     "pool": "0xe0554a476a092703abdb3ef35c80e0d76d32939f",
+     "poolKey": "v3:0xe0554a476a092703abdb3ef35c80e0d76d32939f"
+    }
+   ],
+   "venues": [
+    "FAILED venue id",
+    "Uniswap V3"
+   ],
+   "pairs": [
+    "USDC/WETH"
+   ],
+   "feeTiers": [
+    222,
+    100
+   ],
+   "feeGap": true,
+   "venueGap": true,
+   "pairGap": false,
+   "unknownVenue": true,
+   "backrun": {
+    "priorTx": "0x38128f93f1c20ae063b44daad79343d4fa877fbb4597f3b6a2160991d1b7d9a6",
+    "priorBlock": 26734657,
+    "sameBlock": true,
+    "priorIsWinner": false,
+    "pool": "v3:0xe0554a476a092703abdb3ef35c80e0d76d32939f"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 2,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734166,
+   "tx": "0x6de9fd9f35e50b1e382e3ded4b69128e0bdd136b6e6904ac162b4930200cb697",
+   "from": "0xdc90071f76077f379872576a25df2d4f090a07bb",
+   "to": "0xcf3dd667e24dccfac5256383db5b65c3d32756bb",
+   "winner": "0xeb3a6b351a2afd44c67ecc207b7e1c3922c3d45b",
+   "winnerShort": "0xeb3a..d45b",
+   "profitNetUsd": 0.65,
+   "profitExGasUsd": 0.68,
+   "tradeSizeUsd": 5.39,
+   "volumeUsd": 5.39,
+   "gasUsed": 259328,
+   "gasPriceGwei": 0.0804,
+   "priorityFeeGwei": null,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "two-pool",
+   "poolsCount": 2,
+   "poolDetails": [
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0x957c7fa1/WETH",
+     "kind": "v2",
+     "pool": "0xb37361ebebfe7e0f0d98300f0a8ae777daa1cc12",
+     "poolKey": "v2:0xb37361ebebfe7e0f0d98300f0a8ae777daa1cc12"
+    },
+    {
+     "venue": "FAILED venue id",
+     "confirmed": false,
+     "feeTier": 3000,
+     "factory": "0x1dfd36964e21a2eb633991f0b95b4241c20e1db3",
+     "pair": "0x957c7fa1/WETH",
+     "kind": "v3",
+     "pool": "0xeb3a6b351a2afd44c67ecc207b7e1c3922c3d45b",
+     "poolKey": "v3:0xeb3a6b351a2afd44c67ecc207b7e1c3922c3d45b"
+    }
+   ],
+   "venues": [
+    "Uniswap V2",
+    "FAILED venue id"
+   ],
+   "pairs": [
+    "0x957c7fa1/WETH"
+   ],
+   "feeTiers": [
+    3000
+   ],
+   "feeGap": false,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": true,
+   "backrun": {
+    "priorTx": "0xdc1cc4f195a13011311eb502d8b12a7c95cb8c74fa56f54f245c8f56a87d4513",
+    "priorBlock": 26734166,
+    "sameBlock": true,
+    "priorIsWinner": false,
+    "pool": "v2:0xb37361ebebfe7e0f0d98300f0a8ae777daa1cc12"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 2,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734024,
+   "tx": "0x213d59e42d5242060be3986d93e7f922c3ae6b39db8431ad9d30f032faf7b7f9",
+   "from": "0x5485bd3c085760b7b473e59cdde7facc1a8ca70b",
+   "to": "0xc719c5ca5256e9e9b913d71f5e20c7807db17b4f",
+   "winner": "0xd0a0fe9487059ac2f29443490d38d4e073e2d515",
+   "winnerShort": "0xd0a0..d515",
+   "profitNetUsd": 0.58,
+   "profitExGasUsd": 0.64,
+   "tradeSizeUsd": 4.73,
+   "volumeUsd": 4.73,
+   "gasUsed": 342957,
+   "gasPriceGwei": 0.1177,
+   "priorityFeeGwei": null,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "two-pool",
+   "poolsCount": 2,
+   "poolDetails": [
+    {
+     "venue": "FAILED venue id",
+     "confirmed": false,
+     "feeTier": 5000,
+     "factory": "0x44b7fbd4d87149efa5347c451e74b9fd18e89c55",
+     "pair": "WETH/0xfccd6fbc",
+     "kind": "v3",
+     "pool": "0xd0a0fe9487059ac2f29443490d38d4e073e2d515",
+     "poolKey": "v3:0xd0a0fe9487059ac2f29443490d38d4e073e2d515"
+    },
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "WETH/0xfccd6fbc",
+     "kind": "v2",
+     "pool": "0xd735fb18366867cb00e8c03075fecfc74dcaa480",
+     "poolKey": "v2:0xd735fb18366867cb00e8c03075fecfc74dcaa480"
+    }
+   ],
+   "venues": [
+    "FAILED venue id",
+    "Uniswap V2"
+   ],
+   "pairs": [
+    "WETH/0xfccd6fbc"
+   ],
+   "feeTiers": [
+    5000
+   ],
+   "feeGap": true,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": true,
+   "backrun": {
+    "priorTx": "0x4c160358560183bfe77af313a53b231d7446c74fe6069608e69469d760661beb",
+    "priorBlock": 26734024,
+    "sameBlock": true,
+    "priorIsWinner": false,
+    "pool": "v2:0xd735fb18366867cb00e8c03075fecfc74dcaa480"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 2,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26734150,
+   "tx": "0xd82ad420b1534ae0fd37d50e71122722ba00df5abb00316cc986408f18a21548",
+   "from": "0x8a8a774253957b44d3c41b9b320985ac2beea02a",
+   "to": "0xce0559414fcc8ec41fbfa57ceb753afd2977a8f1",
+   "winner": "0x404eca5bde66219346c0334b89c7dcb5d9314196",
+   "winnerShort": "0x404e..4196",
+   "profitNetUsd": 0.55,
+   "profitExGasUsd": 0.58,
+   "tradeSizeUsd": 66.7,
+   "volumeUsd": 66.7,
+   "gasUsed": 207792,
+   "gasPriceGwei": 0.0749,
+   "priorityFeeGwei": null,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "two-pool",
+   "poolsCount": 2,
+   "poolDetails": [
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 100,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "0xa9d54f37/WETH",
+     "kind": "v3",
+     "pool": "0x404eca5bde66219346c0334b89c7dcb5d9314196",
+     "poolKey": "v3:0x404eca5bde66219346c0334b89c7dcb5d9314196"
+    },
+    {
+     "venue": "Uniswap V2",
+     "confirmed": true,
+     "feeTier": null,
+     "factory": "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f",
+     "pair": "0xa9d54f37/WETH",
+     "kind": "v2",
+     "pool": "0x132bc4ea9e5282889fdcfe7bc7a91ea901a686d6",
+     "poolKey": "v2:0x132bc4ea9e5282889fdcfe7bc7a91ea901a686d6"
+    }
+   ],
+   "venues": [
+    "Uniswap V3",
+    "Uniswap V2"
+   ],
+   "pairs": [
+    "0xa9d54f37/WETH"
+   ],
+   "feeTiers": [
+    100
+   ],
+   "feeGap": true,
+   "venueGap": true,
+   "pairGap": true,
+   "unknownVenue": false,
+   "backrun": {
+    "priorTx": "0xb45b3e379629297f95b8efe371abed31f67ff8e5cd921b8611abe5ac4b65213e",
+    "priorBlock": 26734150,
+    "sameBlock": true,
+    "priorIsWinner": true,
+    "pool": "v3:0x404eca5bde66219346c0334b89c7dcb5d9314196"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 2,
+   "undecodedSwaps": 0
+  },
+  {
+   "chain": "ethereum",
+   "block": 26733946,
+   "tx": "0xe69df65c965684de662cbe2114ce2c98bbb66b9b61e08a756860bddaaafafbe3",
+   "from": "0xe664e327d1dc710c6520d73e6ddb6aaaa44e0a3b",
+   "to": "0x3e7c87e953ce78c2ee4b7ea7b09452b43c293679",
+   "winner": "0xae196bf7e335470f9ca6cf40e0bbdb83acaaf5b6",
+   "winnerShort": "0xae19..f5b6",
+   "profitNetUsd": 0.54,
+   "profitExGasUsd": 0.62,
+   "tradeSizeUsd": 36.13,
+   "volumeUsd": 62.83,
+   "gasUsed": 740335,
+   "gasPriceGwei": 0.0699,
+   "priorityFeeGwei": null,
+   "profitToken": "WETH",
+   "group": "backrun",
+   "structure": "multi-hop (3+ pools)",
+   "poolsCount": 6,
+   "poolDetails": [
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 10000,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "0x57232820/WETH",
+     "kind": "v3",
+     "pool": "0x2f994ec4e1ad77aded3a244cb423fc6fd08dbcb6",
+     "poolKey": "v3:0x2f994ec4e1ad77aded3a244cb423fc6fd08dbcb6"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 100,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "0x57232820/WETH",
+     "kind": "v3",
+     "pool": "0xae196bf7e335470f9ca6cf40e0bbdb83acaaf5b6",
+     "poolKey": "v3:0xae196bf7e335470f9ca6cf40e0bbdb83acaaf5b6"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 100,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "0x507096e1/0x57232820",
+     "kind": "v3",
+     "pool": "0x93bc1b2e90778d65b99b4525e9750cdb60b5b460",
+     "poolKey": "v3:0x93bc1b2e90778d65b99b4525e9750cdb60b5b460"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 10000,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "0x57232820/USDT",
+     "kind": "v3",
+     "pool": "0x933c263b8a4202b7a7b52219957b08558778fd35",
+     "poolKey": "v3:0x933c263b8a4202b7a7b52219957b08558778fd35"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 100,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "WETH/USDT",
+     "kind": "v3",
+     "pool": "0xc7bbec68d12a0d1830360f8ec58fa599ba1b0e9b",
+     "poolKey": "v3:0xc7bbec68d12a0d1830360f8ec58fa599ba1b0e9b"
+    },
+    {
+     "venue": "Uniswap V3",
+     "confirmed": true,
+     "feeTier": 100,
+     "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "pair": "0x507096e1/USDT",
+     "kind": "v3",
+     "pool": "0xd261c7d7bb1ad639a6d7d7432ce02c865e270457",
+     "poolKey": "v3:0xd261c7d7bb1ad639a6d7d7432ce02c865e270457"
+    }
+   ],
+   "venues": [
+    "Uniswap V3"
+   ],
+   "pairs": [
+    "0x57232820/WETH",
+    "0x507096e1/0x57232820",
+    "0x57232820/USDT",
+    "WETH/USDT",
+    "0x507096e1/USDT"
+   ],
+   "feeTiers": [
+    10000,
+    100
+   ],
+   "feeGap": true,
+   "venueGap": false,
+   "pairGap": true,
+   "unknownVenue": false,
+   "backrun": {
+    "priorTx": "0x860d0d648eeb9f38de99d6606ec2369748442506befea1d820e25ad760f3d9b5",
+    "priorBlock": 26733946,
+    "sameBlock": true,
+    "priorIsWinner": false,
+    "pool": "v3:0x93bc1b2e90778d65b99b4525e9750cdb60b5b460"
+   },
+   "status": "VERIFIED",
+   "decodedSwaps": 6,
+   "undecodedSwaps": 0
+  }
+ ]
+}
