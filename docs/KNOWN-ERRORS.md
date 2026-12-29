@@ -2,7 +2,7 @@
 
 One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md): the fault, the fix commit when the proof records one (otherwise "not recorded in TEST-RED-PROOFS row N"), the guarding test as "file :: test name", and the proof row it comes from. The ledger is checked by `npm run check:known-errors`: a row whose test does not exist in the repo is an orphan and fails, and a new fault row in TEST-RED-PROOFS.md with no ledger row fails. To add a fault, add its proof row and its ledger row together.
 
-493 rows, each naming an existing test.
+494 rows, each naming an existing test.
 
 | ID | Fault | Fix commit | Guarding test | Source |
 | --- | --- | --- | --- | --- |
@@ -499,3 +499,4 @@ One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PR
 | KE-491 | Streak cli line guard broken: Removed the CLI streak report line | not recorded in TEST-RED-PROOFS row 491 | `tests/arb-spray-streak.test.ts :: streak report and CLI wiring carry source, California read time, sample count and print the streak line` | TEST-RED-PROOFS row 491 |
 | KE-492 | Initial scan did not respect the shared host rate budget and did not back off on its first rate-limit error | not recorded in TEST-RED-PROOFS row 492 | `tests/arb-spray-ping.test.ts :: ping: the initial scan uses the shared host rate budget and backs off once on its first rate-limit error` | TEST-RED-PROOFS row 492 |
 | KE-493 | Venue matrix executable net guard (spot price gap used instead of executable buy and sell size quotes for net) | not recorded in TEST-RED-PROOFS row 493 | `tests/venue-matrix.test.ts :: matrix: gross gap minus fees, impact, slippage, gas and bridge gives the exact net at each size` | TEST-RED-PROOFS row 493 |
+| KE-494 | Owner-only scripts (`set-operator`, `rescue-tokens`, `set-min-profit-bps`, `allow-paths`) demanded an operator `PRIVATE_KEY` when `DRY_RUN=false` | not recorded in TEST-RED-PROOFS row 494 | `tests/min-profit-bps.test.ts :: runs with DRY_RUN=false and no operator key when OWNER_KEY is supplied` | TEST-RED-PROOFS row 494 |

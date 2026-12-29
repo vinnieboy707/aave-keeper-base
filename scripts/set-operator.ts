@@ -55,7 +55,7 @@ function addressFlag(argv: readonly string[]): string | undefined {
 }
 
 async function main(): Promise<void> {
-  const cfg = loadConfig();
+  const cfg = loadConfig({ requireOperatorKey: false });
   if (cfg.flashLiquidator === undefined) {
     throw new Error('FLASH_LIQUIDATOR is not set and the chain entry names no contract. Nothing was signed.');
   }

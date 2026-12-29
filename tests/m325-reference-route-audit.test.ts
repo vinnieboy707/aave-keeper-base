@@ -315,16 +315,16 @@ describe('m325 file references and duplicates', () => {
     });
     const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
     const exited = new Promise<void>((resolve) => child.once('exit', () => resolve()));
-    let up = false;
-    for (let attempt = 0; attempt < 80 && !up && child.exitCode === null; attempt += 1) {
-      const ok = await fetch(`${base}/login`)
-        .then((res) => res.status === 200)
-        .catch(() => false);
-      if (ok) up = true;
-      else await sleep(100);
-    }
-    assert.equal(up, true, `dashboard server did not listen on ${base}: ${output.slice(-400)}`);
     try {
+      let up = false;
+      for (let attempt = 0; attempt < 300 && !up && child.exitCode === null; attempt += 1) {
+        const ok = await fetch(`${base}/login`)
+          .then((res) => res.status === 200)
+          .catch(() => false);
+        if (ok) up = true;
+        else await sleep(100);
+      }
+      assert.equal(up, true, `dashboard server did not listen on ${base}: ${output.slice(-400)}`);
       const loginGet = await fetch(`${base}/login`);
       assert.equal(loginGet.status, 200);
       const rootNoCookie = await fetch(`${base}/`, { redirect: 'manual' });

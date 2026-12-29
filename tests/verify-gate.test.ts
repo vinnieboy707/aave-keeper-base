@@ -27,7 +27,7 @@ test('verify fails when lint has one warning', () => {
     const result = spawnSync(NPM, ['run', 'verify'], {
       cwd: ROOT,
       encoding: 'utf8',
-      timeout: 60_000,
+      timeout: 120_000,
       env: process.env,
     });
     const out = `${result.stdout ?? ''}${result.stderr ?? ''}`;

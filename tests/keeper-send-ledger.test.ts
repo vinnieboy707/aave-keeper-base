@@ -457,12 +457,24 @@ function resetScenario(options: ScenarioOptions): void {
   if (options.supabase === 'missing-url') {
     setEnv('SUPABASE_URL', undefined);
     setEnv('SUPABASE_SERVICE_KEY', undefined);
+    setEnv('SUPABASE_SECRET_KEY', undefined);
+    setEnv('SERVICE_ROLE_KEY', undefined);
+    setEnv('SUPABASE_SERVICE_ROLE_KEY', undefined);
+    setEnv('SUPABASE_KEY', undefined);
   } else if (options.supabase === 'missing-key') {
     setEnv('SUPABASE_URL', SUPABASE_URL);
     setEnv('SUPABASE_SERVICE_KEY', undefined);
+    setEnv('SUPABASE_SECRET_KEY', undefined);
+    setEnv('SERVICE_ROLE_KEY', undefined);
+    setEnv('SUPABASE_SERVICE_ROLE_KEY', undefined);
+    setEnv('SUPABASE_KEY', undefined);
   } else {
     setEnv('SUPABASE_URL', SUPABASE_URL);
     setEnv('SUPABASE_SERVICE_KEY', 'fake-service-key');
+    setEnv('SUPABASE_SECRET_KEY', undefined);
+    setEnv('SERVICE_ROLE_KEY', undefined);
+    setEnv('SUPABASE_SERVICE_ROLE_KEY', undefined);
+    setEnv('SUPABASE_KEY', undefined);
   }
 }
 
@@ -503,6 +515,8 @@ before(async () => {
   policy.maxGasUsd = 1_000;
   writeFileSync(join(workDir, 'policy.json'), `${JSON.stringify(policy, null, 2)}\n`);
 
+  setEnv('HOME', workDir);
+  setEnv('XDG_CONFIG_HOME', workDir);
   setEnv('POLICY_FILE', join(workDir, 'policy.json'));
   setEnv('POLICY_STATE_FILE', join(workDir, 'state/policy-state.json'));
   setEnv('AUDIT_LOG', join(workDir, 'logs/audit.jsonl'));
@@ -525,6 +539,7 @@ before(async () => {
   setEnv('SUPABASE_URL', SUPABASE_URL);
   setEnv('SUPABASE_SERVICE_KEY', 'fake-service-key');
   setEnv('SUPABASE_SERVICE_ROLE_KEY', undefined);
+  setEnv('SERVICE_ROLE_KEY', undefined);
   setEnv('SUPABASE_KEY', undefined);
   setEnv('SUPABASE_SECRET_KEY', undefined);
   setEnv('NEXT_PUBLIC_SUPABASE_URL', undefined);

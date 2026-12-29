@@ -4572,6 +4572,27 @@
       "proof": "Pre-sign and pre-broadcast lender_capacity re-read implemented and proven by tests/execute.test.ts, tests/bundle-preflight.test.ts and tests/loan-source.test.ts; residual risk is only balance loss between final read and block inclusion, which the on-chain flash loan refuses, recorded in m377 row 10"
     },
     {
+      "id": "n12-merged-main-tests-fix-all-failing-tests-on-m",
+      "title": "n12-merged-main-tests: fix all failing tests on main",
+      "state": "done",
+      "opened": "2026-12-29T00:55:46Z",
+      "next": "none",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-29T00:55:50Z",
+          "note": "freebuff: Claimed n12-merged-main-tests after recording 27/3255 baseline unit failures across clean main 8aa5f1f4"
+        },
+        {
+          "at": "2026-12-29T02:07:52Z",
+          "note": "freebuff: Fixed all 27 baseline unit test failures on main (3255 -> 3256 pass, 0 fail): owner scripts requireOperatorKey:false, host secrets.env isolation, serve.ts try/finally cleanup, vocabulary-canon linear scan, loaded-host timeouts"
+        }
+      ],
+      "closed": "2026-12-29T02:07:52Z",
+      "proof": "3256/3256 unit tests pass (0 fail, 0 cancelled, 0 skipped) down from 27/3255 failing on baseline 8aa5f1f4; all 66 npm run verify checks exit 0; red/green proof KE-494 recorded"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -5862,28 +5883,6 @@
         "branch": "main",
         "at": "2026-12-28T04:36:51Z",
         "expires": "2026-12-28T08:36:52Z"
-      }
-    },
-    {
-      "id": "n12-merged-main-tests-fix-all-failing-tests-on-m",
-      "title": "n12-merged-main-tests: fix all failing tests on main",
-      "state": "open",
-      "opened": "2026-12-29T00:55:46Z",
-      "next": "Apply small targeted fixes with red/green proofs and pass full npm run verify",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-29T00:55:50Z",
-          "note": "freebuff: Claimed n12-merged-main-tests after recording 27/3255 baseline unit failures across clean main 8aa5f1f4"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "vdizzle",
-        "branch": "main",
-        "at": "2026-12-29T00:55:50Z",
-        "expires": "2026-12-29T04:55:51Z"
       }
     }
   ]

@@ -93,6 +93,7 @@ describe('runKeeper refuses to start', () => {
       TELEGRAM_CHAT_ID: process.env.TELEGRAM_CHAT_ID,
       KEEPER_WEBHOOK_URL: process.env.KEEPER_WEBHOOK_URL,
       KEEPER_WEBHOOK_TOKEN: process.env.KEEPER_WEBHOOK_TOKEN,
+      RELAY_KEEPER_TOKEN: process.env.RELAY_KEEPER_TOKEN,
       ALERT_NTFY_URL: process.env.ALERT_NTFY_URL,
       ALERT_NTFY_TOPIC: process.env.ALERT_NTFY_TOPIC,
     };
@@ -107,6 +108,7 @@ describe('runKeeper refuses to start', () => {
         'TELEGRAM_CHAT_ID',
         'KEEPER_WEBHOOK_URL',
         'KEEPER_WEBHOOK_TOKEN',
+        'RELAY_KEEPER_TOKEN',
         'ALERT_NTFY_URL',
         'ALERT_NTFY_TOPIC',
       ] as const) {
@@ -128,6 +130,7 @@ describe('runKeeper refuses to start', () => {
         'TELEGRAM_CHAT_ID',
         'KEEPER_WEBHOOK_URL',
         'KEEPER_WEBHOOK_TOKEN',
+        'RELAY_KEEPER_TOKEN',
         'ALERT_NTFY_URL',
         'ALERT_NTFY_TOPIC',
       ] as const) {

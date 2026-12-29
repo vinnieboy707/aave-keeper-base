@@ -699,8 +699,9 @@ export function defaultScanBlocks(chainId: number): number {
   return chainId === ETHEREUM_CHAIN_ID ? 5_000 : 432_000;
 }
 
-export function loadConfig(): Config {
+export function loadConfig(options: { requireOperatorKey?: boolean } = {}): Config {
   loadDotEnv();
+  const requireOperatorKey = options.requireOperatorKey !== false;
 
   // The chain decides every address default, so it is resolved before anything
   // that names an address. An unknown id refuses here with the chains that exist.
@@ -712,9 +713,11 @@ export function loadConfig(): Config {
   if (minSignerEthWei <= 0n) {
     throw new Error('MIN_SIGNER_ETH must be greater than 0; a zero operator gas reserve is refused');
   }
-  const privateKey = privateKeyFromEnv(envFirst(process.env, KEEPER_KEY_NAMES), KEEPER_KEY_NAMES.join(' or '));
-  const keystoreFile = optionalStr('KEYSTORE_FILE');
-  if (!dryRun && privateKey === undefined && keystoreFile === undefined) {
+  const privateKey = requireOperatorKey
+    ? privateKeyFromEnv(envFirst(process.env, KEEPER_KEY_NAMES), KEEPER_KEY_NAMES.join(' or '))
+    : undefined;
+  const keystoreFile = requireOperatorKey ? optionalStr('KEYSTORE_FILE') : undefined;
+  if (requireOperatorKey && !dryRun && privateKey === undefined && keystoreFile === undefined) {
     throw new Error(
       'DRY_RUN=false requires PRIVATE_KEY (or OPERATER_OF_KEEPER_PRIVATE_KEY) or KEYSTORE_FILE. Run dry first, then add a funded keeper key ' +
         '(a keystore is preferred: it is encrypted at rest and stays owner-only).',

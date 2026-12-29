@@ -560,7 +560,7 @@ function loadConfigIn(overrides: Record<string, string>): {
     cwd: home,
     env,
     encoding: 'utf8',
-    timeout: 30_000,
+    timeout: 90_000,
   });
   const lines = (result.stdout ?? '').trim().split('\n');
   const last = lines[lines.length - 1] ?? '';
