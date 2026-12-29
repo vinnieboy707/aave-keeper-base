@@ -240,7 +240,8 @@ export const OBSERVED_CONFIRMED_VENUES = [
     poolsObserved: 31,
     pairsObserved: 27,
     feeTiersObserved: [100, 500, 3000, 10000],
-    status: 'CONFIRMED',
+    venueConfirmed: true,
+    feeRead: true,
   },
   {
     chain: 'ethereum',
@@ -249,7 +250,8 @@ export const OBSERVED_CONFIRMED_VENUES = [
     poolsObserved: 21,
     pairsObserved: 21,
     feeTiersObserved: [],
-    status: 'CONFIRMED_FACTORY_FEE_FAILED',
+    venueConfirmed: true,
+    feeRead: false,
   },
   {
     chain: 'ethereum',
@@ -258,7 +260,8 @@ export const OBSERVED_CONFIRMED_VENUES = [
     poolsObserved: 4,
     pairsObserved: 4,
     feeTiersObserved: [],
-    status: 'CONFIRMED_FACTORY_FEE_FAILED',
+    venueConfirmed: true,
+    feeRead: false,
   },
 ] as const;
 
