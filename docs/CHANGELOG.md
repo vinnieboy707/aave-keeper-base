@@ -8,6 +8,13 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-29 - ledger test isolated from live deploy env (spec version 41)
+
+spec-version: 41
+spec-sha256: 351a5c981a061bfb01e1ecd32707ee16f9f3cc7c89dd1054f6b68f62bd246eef
+
+- **Test isolation.** `tests/ledger.test.ts` spawned `scripts/ledger-open.ts` with the whole live process environment and its own fake keeper key, so a real `OPERATOR_ADDRESS` secret made the child refuse the mismatched signer and `npm run verify` exited 1. The child env now drops the deployment and owner names (`OPERATOR_ADDRESS`, `OWNER_ADDRESS`, `DEPLOYER_ADDRESS`, `DEPLOY_KEY`, keystore and owner key names) before applying the fixture. Targeted run 16 pass, 0 fail; `tsc -p tsconfig.tests.json` exit 0. No key, no signature, no send, no contract change.
+
 ## 2026-12-28 - Providers 3 and 14 enabled on Arbitrum; known-error ledger complete at 504 rows (spec version 41)
 
 spec-version: 41

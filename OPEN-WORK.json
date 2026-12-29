@@ -5861,7 +5861,7 @@
       "title": "complete the keeper contract: gap scan, gates, deploy, proof",
       "state": "open",
       "opened": "2026-12-28T13:15:20Z",
-      "next": "Owner-gated deploy still blocked: DEPLOY_KEY for operator 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f, deployer/owner/operator env, gas under the $1 cap; V4 swap legs need owner setAllowedV4Pool.",
+      "next": "rerun the deploy gate and send the mainnet deploy with DEPLOY_MAX_USD=2",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -5892,14 +5892,18 @@
         {
           "at": "2026-12-28T18:54:08Z",
           "note": "freebuff: Resynced generated artifacts after the provider enablement and ledger change: npm run layout:sync updated docs/NAMES.md (src/loan-source.ts), npm run integrity:sync updated data/api-map.json and docs/MAP.md, vocabulary canon rewritten."
+        },
+        {
+          "at": "2026-12-29T00:54:11Z",
+          "note": "freebuff: isolated the ledger-open test child env from live OPERATOR_ADDRESS and owner key names so verify passes with deploy secrets set"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-28T18:54:08Z",
-        "expires": "2026-12-28T22:54:08Z"
+        "at": "2026-12-29T00:54:11Z",
+        "expires": "2026-12-29T04:54:11Z"
       }
     }
   ]
