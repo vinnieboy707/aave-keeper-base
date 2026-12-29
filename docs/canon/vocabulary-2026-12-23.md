@@ -5,9 +5,9 @@ m340 vocabulary canon. One list of every vocabulary term this repository uses: i
 ## Summary
 
 - Terms: 508
-- Files scanned: 1986
+- Files scanned: 1988
 - Files skipped: 3
-- Occurrence lines: 589708
+- Occurrence lines: 589990
 
 ## Terms
 
@@ -3920,6 +3920,9 @@ reports/profit-scan-2026-12-27.md:5
 reports/reconcile-2026-12-27.md:5
 reports/reconcile-2026-12-27.md:12
 reports/reconcile-2026-12-27.md:13
+reports/reconcile-2026-12-29.md:13
+reports/reconcile-2026-12-29.md:13
+reports/reconcile-2026-12-29.md:13
 reports/weekly-scan-2026-53.md:6
 reports/weekly-scan-2026-53.md:13
 reports/weekly-scan-2026-53.md:35
@@ -7271,6 +7274,7 @@ reports/profit-scan-2026-12-27.md:79
 reports/profit-scan-2026-12-29.md:5
 reports/profit-scan-2026-12-29.md:16
 reports/profit-scan-2026-12-29.md:42
+reports/reconcile-2026-12-29.md:12
 reports/weekly-scan-2026-53.md:16
 reports/weekly-scan-2026-53.md:17
 reports/weekly-scan-2026-53.md:19
@@ -13976,6 +13980,10 @@ reports/profit-scan-2026-12-29.md:97
 reports/reconcile-2026-12-27.md:18
 reports/reconcile-2026-12-27.md:20
 reports/reconcile-2026-12-27.md:22
+reports/reconcile-2026-12-29.md:26
+reports/reconcile-2026-12-29.md:71
+reports/reconcile-2026-12-29.md:103
+reports/reconcile-2026-12-29.md:115
 scripts/allow-paths.ts:2
 scripts/arb-heartbeat.ts:4
 scripts/arb-spray-fork.ts:7
@@ -20758,6 +20766,7 @@ handoff/log/20261228T043104095Z-freebuff-vdizzle-185506.md:5
 handoff/log/20261228T043652419Z-freebuff-vdizzle-eb48d5.md:5
 reports/daily-ops-2026-12-27.md:55
 reports/profit-scan-2026-12-29.md:83
+reports/reconcile-2026-12-29.md:113
 scripts/deploy.ts:322
 scripts/keeper-command.ts:211
 scripts/keeper-command.ts:504
@@ -28065,6 +28074,7 @@ reports/daily-ops-2026-12-27.md:42
 reports/daily-ops-2026-12-27.md:44
 reports/daily-ops-2026-12-27.md:46
 reports/profit-scan-2026-12-27.md:5
+reports/reconcile-2026-12-29.md:20
 reports/weekly-scan-2026-53.md:218
 scripts/active-listening-check.mjs:153
 scripts/agent-fleet.ts:7
@@ -30074,6 +30084,9 @@ reports/profit-scan-2026-12-29.md:16
 reports/profit-scan-2026-12-29.md:17
 reports/profit-scan-2026-12-29.md:18
 reports/reconcile-2026-12-27.md:11
+reports/reconcile-2026-12-29.md:13
+reports/reconcile-2026-12-29.md:20
+reports/reconcile-2026-12-29.md:21
 reports/weekly-scan-2026-53.md:14
 reports/weekly-scan-2026-53.md:15
 reports/weekly-scan-2026-53.md:18
@@ -61870,6 +61883,42 @@ reports/reconcile-2026-12-27.md:18
 reports/reconcile-2026-12-27.md:19
 reports/reconcile-2026-12-27.md:20
 reports/reconcile-2026-12-27.md:21
+reports/reconcile-2026-12-29.md:4
+reports/reconcile-2026-12-29.md:10
+reports/reconcile-2026-12-29.md:12
+reports/reconcile-2026-12-29.md:13
+reports/reconcile-2026-12-29.md:17
+reports/reconcile-2026-12-29.md:19
+reports/reconcile-2026-12-29.md:20
+reports/reconcile-2026-12-29.md:20
+reports/reconcile-2026-12-29.md:20
+reports/reconcile-2026-12-29.md:21
+reports/reconcile-2026-12-29.md:21
+reports/reconcile-2026-12-29.md:21
+reports/reconcile-2026-12-29.md:21
+reports/reconcile-2026-12-29.md:22
+reports/reconcile-2026-12-29.md:26
+reports/reconcile-2026-12-29.md:26
+reports/reconcile-2026-12-29.md:30
+reports/reconcile-2026-12-29.md:36
+reports/reconcile-2026-12-29.md:37
+reports/reconcile-2026-12-29.md:52
+reports/reconcile-2026-12-29.md:53
+reports/reconcile-2026-12-29.md:68
+reports/reconcile-2026-12-29.md:69
+reports/reconcile-2026-12-29.md:86
+reports/reconcile-2026-12-29.md:86
+reports/reconcile-2026-12-29.md:88
+reports/reconcile-2026-12-29.md:90
+reports/reconcile-2026-12-29.md:91
+reports/reconcile-2026-12-29.md:92
+reports/reconcile-2026-12-29.md:93
+reports/reconcile-2026-12-29.md:94
+reports/reconcile-2026-12-29.md:95
+reports/reconcile-2026-12-29.md:96
+reports/reconcile-2026-12-29.md:97
+reports/reconcile-2026-12-29.md:98
+reports/reconcile-2026-12-29.md:113
 reports/weekly-scan-2026-53.md:3
 reports/weekly-scan-2026-53.md:5
 reports/weekly-scan-2026-53.md:39
@@ -64030,6 +64079,7 @@ reports/daily-ops-2026-12-27.md:57
 reports/profit-scan-2026-12-27.md:3
 reports/profit-scan-2026-12-29.md:3
 reports/reconcile-2026-12-27.md:3
+reports/reconcile-2026-12-29.md:3
 schedules/2027-schedule.md:7
 schedules/2027-schedule.md:29
 scripts/aave-health-sweep.ts:10
@@ -64640,6 +64690,8 @@ handoff/log/20261221T193537283Z-freebuff-freebuff-cloud-0f6726.md:5
 handoff/log/20261221T193537283Z-freebuff-freebuff-cloud-0f6726.md:5
 reports/profit-scan-2026-12-27.md:85
 reports/profit-scan-2026-12-29.md:83
+reports/reconcile-2026-12-29.md:113
+reports/reconcile-2026-12-29.md:114
 scripts/gate-100.mjs:225
 scripts/keeper-command.ts:269
 scripts/keeper-command.ts:271
@@ -88750,6 +88802,7 @@ handoff/log/20261228T054845610Z-freebuff-freebuff-cloud-99daa6.md:3
 handoff/log/20261228T180935938Z-freebuff-freebuff-cloud-994192.md:3
 handoff/log/20261228T180935938Z-freebuff-freebuff-cloud-994192.md:3
 handoff/log/20261228T182213712Z-freebuff-freebuff-cloud-98f576.md:3
+handoff/log/20261229T141533187Z-freebuff-freebuff-cloud-4b497f.md:3
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:139
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:375
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:670
@@ -88903,6 +88956,25 @@ reports/reconcile-2026-12-27.md:18
 reports/reconcile-2026-12-27.md:19
 reports/reconcile-2026-12-27.md:20
 reports/reconcile-2026-12-27.md:21
+reports/reconcile-2026-12-29.md:13
+reports/reconcile-2026-12-29.md:13
+reports/reconcile-2026-12-29.md:21
+reports/reconcile-2026-12-29.md:21
+reports/reconcile-2026-12-29.md:26
+reports/reconcile-2026-12-29.md:26
+reports/reconcile-2026-12-29.md:36
+reports/reconcile-2026-12-29.md:37
+reports/reconcile-2026-12-29.md:39
+reports/reconcile-2026-12-29.md:52
+reports/reconcile-2026-12-29.md:53
+reports/reconcile-2026-12-29.md:55
+reports/reconcile-2026-12-29.md:68
+reports/reconcile-2026-12-29.md:69
+reports/reconcile-2026-12-29.md:71
+reports/reconcile-2026-12-29.md:86
+reports/reconcile-2026-12-29.md:103
+reports/reconcile-2026-12-29.md:103
+reports/reconcile-2026-12-29.md:103
 reports/weekly-scan-2026-53.md:4
 reports/weekly-scan-2026-53.md:28
 reports/weekly-scan-2026-53.md:39
@@ -93292,6 +93364,8 @@ reports/profit-scan-2026-12-29.md:13
 reports/profit-scan-2026-12-29.md:13
 reports/profit-scan-2026-12-29.md:24
 reports/profit-scan-2026-12-29.md:27
+reports/reconcile-2026-12-29.md:20
+reports/reconcile-2026-12-29.md:117
 reports/weekly-scan-2026-53.md:132
 scripts/aave-health-sweep.ts:219
 scripts/aave-health-sweep.ts:222
@@ -94455,6 +94529,10 @@ docs/runbook/VOCABULARY.md:34
 docs/verification/readiness-gate-proof-2026-12-19.md:95
 handoff/log/20261229T140705066Z-freebuff-freebuff-cloud-cf7e03.md:3
 handoff/log/20261229T140705066Z-freebuff-freebuff-cloud-cf7e03.md:7
+reports/reconcile-2026-12-29.md:15
+reports/reconcile-2026-12-29.md:20
+reports/reconcile-2026-12-29.md:86
+reports/reconcile-2026-12-29.md:117
 scripts/audit-verify.ts:31
 scripts/audit-verify.ts:36
 scripts/audit-verify.ts:40
@@ -130047,6 +130125,14 @@ reports/reconcile-2026-12-27.md:18
 reports/reconcile-2026-12-27.md:19
 reports/reconcile-2026-12-27.md:20
 reports/reconcile-2026-12-27.md:21
+reports/reconcile-2026-12-29.md:13
+reports/reconcile-2026-12-29.md:13
+reports/reconcile-2026-12-29.md:36
+reports/reconcile-2026-12-29.md:37
+reports/reconcile-2026-12-29.md:52
+reports/reconcile-2026-12-29.md:53
+reports/reconcile-2026-12-29.md:68
+reports/reconcile-2026-12-29.md:69
 reports/weekly-scan-2026-53.md:18
 reports/weekly-scan-2026-53.md:24
 reports/weekly-scan-2026-53.md:52
@@ -177135,6 +177221,21 @@ reports/reconcile-2026-12-27.md:19
 reports/reconcile-2026-12-27.md:19
 reports/reconcile-2026-12-27.md:21
 reports/reconcile-2026-12-27.md:21
+reports/reconcile-2026-12-29.md:15
+reports/reconcile-2026-12-29.md:20
+reports/reconcile-2026-12-29.md:20
+reports/reconcile-2026-12-29.md:20
+reports/reconcile-2026-12-29.md:22
+reports/reconcile-2026-12-29.md:34
+reports/reconcile-2026-12-29.md:50
+reports/reconcile-2026-12-29.md:66
+reports/reconcile-2026-12-29.md:82
+reports/reconcile-2026-12-29.md:82
+reports/reconcile-2026-12-29.md:86
+reports/reconcile-2026-12-29.md:86
+reports/reconcile-2026-12-29.md:105
+reports/reconcile-2026-12-29.md:114
+reports/reconcile-2026-12-29.md:117
 reports/weekly-scan-2026-53.md:31
 reports/weekly-scan-2026-53.md:100
 reports/weekly-scan-2026-53.md:110
@@ -191586,6 +191687,10 @@ reports/profit-scan-2026-12-27.md:52
 reports/profit-scan-2026-12-27.md:61
 reports/profit-scan-2026-12-29.md:49
 reports/profit-scan-2026-12-29.md:58
+reports/reconcile-2026-12-29.md:10
+reports/reconcile-2026-12-29.md:39
+reports/reconcile-2026-12-29.md:55
+reports/reconcile-2026-12-29.md:112
 reports/weekly-scan-2026-53.md:197
 scripts/AGENTS.md:13
 scripts/aave-health-sweep.ts:275
@@ -198289,6 +198394,9 @@ package-lock.json:2016
 package.json:51
 package.json:192
 package.json:192
+reports/reconcile-2026-12-29.md:12
+reports/reconcile-2026-12-29.md:103
+reports/reconcile-2026-12-29.md:112
 reports/weekly-scan-2026-53.md:39
 reports/weekly-scan-2026-53.md:201
 scripts/AGENTS.md:20
@@ -199566,6 +199674,7 @@ reports/profit-scan-2026-12-29.md:25
 reports/profit-scan-2026-12-29.md:42
 reports/profit-scan-2026-12-29.md:51
 reports/profit-scan-2026-12-29.md:60
+reports/reconcile-2026-12-29.md:82
 reports/weekly-scan-2026-53.md:21
 reports/weekly-scan-2026-53.md:231
 scripts/arb-heartbeat.ts:531
@@ -200063,6 +200172,9 @@ handoff/log/20261229T021325579Z-freebuff-freebuff-cloud-d868e6.md:5
 reports/profit-scan-2026-12-29.md:14
 reports/profit-scan-2026-12-29.md:35
 reports/profit-scan-2026-12-29.md:36
+reports/reconcile-2026-12-29.md:21
+reports/reconcile-2026-12-29.md:21
+reports/reconcile-2026-12-29.md:22
 scripts/aave-health-sweep.ts:245
 scripts/aave-history-scan.ts:188
 scripts/api-routes-check.ts:148
@@ -218795,6 +218907,7 @@ handoff/log/20261229T110614861Z-freebuff-freebuff-cloud-7de23d.md:1
 handoff/log/20261229T111725482Z-freebuff-freebuff-cloud-3844d3.md:1
 handoff/log/20261229T112636728Z-freebuff-freebuff-cloud-ea2d2f.md:1
 handoff/log/20261229T140705066Z-freebuff-freebuff-cloud-cf7e03.md:1
+handoff/log/20261229T141533187Z-freebuff-freebuff-cloud-4b497f.md:1
 package.json:197
 package.json:197
 scripts/AGENTS.md:18
@@ -223221,6 +223334,7 @@ incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:7
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol:113
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol:281
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol:428
+reports/reconcile-2026-12-29.md:86
 reports/weekly-scan-2026-53.md:174
 scripts/borrower-buckets-score.mjs:432
 scripts/borrower-buckets-score.mjs:772
@@ -233833,6 +233947,8 @@ reports/profit-scan-2026-12-29.md:22
 reports/profit-scan-2026-12-29.md:35
 reports/profit-scan-2026-12-29.md:76
 reports/profit-scan-2026-12-29.md:98
+reports/reconcile-2026-12-29.md:71
+reports/reconcile-2026-12-29.md:117
 reports/weekly-scan-2026-53.md:16
 reports/weekly-scan-2026-53.md:17
 reports/weekly-scan-2026-53.md:33
@@ -234779,6 +234895,11 @@ handoff/log/20261224T153714483Z-freebuff-freebuff-cloud-29b62b.md:3
 handoff/log/20261227T141147883Z-freebuff-freebuff-cloud-d70b67.md:7
 handoff/log/20261229T140705066Z-freebuff-freebuff-cloud-cf7e03.md:7
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol:96
+reports/reconcile-2026-12-29.md:20
+reports/reconcile-2026-12-29.md:22
+reports/reconcile-2026-12-29.md:86
+reports/reconcile-2026-12-29.md:88
+reports/reconcile-2026-12-29.md:100
 reports/weekly-scan-2026-53.md:208
 scripts/aave-health-sweep.ts:521
 scripts/aave-health-sweep.ts:523
@@ -235529,6 +235650,7 @@ docs/audit/evidence/m187-m178-npm-test.txt:1665
 docs/audit/m172-agents-md-number-drift-2026-12-19.md:76
 docs/research/README-2026-12-20.md:41
 docs/skills/R1-money-safe-coding.md:23
+reports/reconcile-2026-12-29.md:86
 src/readiness.ts:91
 tests/config-alias.test.ts:419
 tests/contract-connections.test.ts:359
@@ -242363,6 +242485,10 @@ reports/profit-scan-2026-12-27.md:54
 reports/profit-scan-2026-12-29.md:13
 reports/profit-scan-2026-12-29.md:16
 reports/profit-scan-2026-12-29.md:24
+reports/reconcile-2026-12-29.md:12
+reports/reconcile-2026-12-29.md:12
+reports/reconcile-2026-12-29.md:12
+reports/reconcile-2026-12-29.md:12
 reports/weekly-scan-2026-53.md:15
 reports/weekly-scan-2026-53.md:17
 reports/weekly-scan-2026-53.md:20
@@ -247834,6 +247960,7 @@ reports/daily-ops-2026-12-27.md:58
 reports/profit-scan-2026-12-27.md:5
 reports/profit-scan-2026-12-27.md:18
 reports/profit-scan-2026-12-27.md:18
+reports/reconcile-2026-12-29.md:112
 reports/weekly-scan-2026-53.md:96
 scripts/aave-health-sweep.ts:181
 scripts/aave-health-sweep.ts:184
@@ -253033,6 +253160,8 @@ incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol:96
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol:159
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol:200
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol:213
+reports/reconcile-2026-12-29.md:20
+reports/reconcile-2026-12-29.md:20
 reports/weekly-scan-2026-53.md:64
 reports/weekly-scan-2026-53.md:77
 reports/weekly-scan-2026-53.md:182
@@ -318376,6 +318505,7 @@ reports/lenders/morpho-blue-flash-fee-2026-12-25.md:20
 reports/lenders/uniswap-v4-flash-fee-2026-12-25.md:7
 reports/lenders/uniswap-v4-flash-fee-2026-12-25.md:16
 reports/profit-scan-2026-12-29.md:14
+reports/reconcile-2026-12-29.md:21
 reports/weekly-scan-2026-53.md:150
 reports/weekly-scan-2026-53.md:157
 reports/weekly-scan-2026-53.md:197
@@ -322722,6 +322852,7 @@ docs/research/block-heartbeat-2026-12-27.md:43
 docs/standards/POLICIES.md:100
 handoff/log/20261221T014303254Z-freebuff-freebuff-cloud-b017fd.md:7
 handoff/log/20261224T083808630Z-freebuff-freebuff-cloud-e1eb40.md:7
+handoff/log/20261229T141533187Z-freebuff-freebuff-cloud-4b497f.md:3
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:779
 reports/weekly-scan-2026-53.md:39
 scripts/import-secrets.mjs:254
@@ -335139,6 +335270,7 @@ reports/profit-scan-2026-12-27.md:80
 reports/profit-scan-2026-12-27.md:85
 reports/profit-scan-2026-12-29.md:73
 reports/profit-scan-2026-12-29.md:75
+reports/reconcile-2026-12-29.md:104
 schedules/2027-schedule.md:3
 schedules/2027-schedule.md:25
 schedules/2027-schedule.md:25
@@ -343438,6 +343570,7 @@ handoff/log/20261229T110614861Z-freebuff-freebuff-cloud-7de23d.md:3
 handoff/log/20261229T140705066Z-freebuff-freebuff-cloud-cf7e03.md:3
 handoff/log/20261229T140705066Z-freebuff-freebuff-cloud-cf7e03.md:4
 handoff/log/20261229T140705066Z-freebuff-freebuff-cloud-cf7e03.md:6
+handoff/log/20261229T141533187Z-freebuff-freebuff-cloud-4b497f.md:4
 jobs/rate-budget/last.json:1163
 jobs/rate-budget/last.json:1715
 package.json:29
@@ -343462,6 +343595,16 @@ reports/reconcile-2026-12-27.md:11
 reports/reconcile-2026-12-27.md:11
 reports/reconcile-2026-12-27.md:19
 reports/reconcile-2026-12-27.md:21
+reports/reconcile-2026-12-29.md:13
+reports/reconcile-2026-12-29.md:13
+reports/reconcile-2026-12-29.md:15
+reports/reconcile-2026-12-29.md:19
+reports/reconcile-2026-12-29.md:19
+reports/reconcile-2026-12-29.md:19
+reports/reconcile-2026-12-29.md:30
+reports/reconcile-2026-12-29.md:86
+reports/reconcile-2026-12-29.md:104
+reports/reconcile-2026-12-29.md:111
 reports/weekly-scan-2026-53.md:43
 schedules/2027-schedule.md:12
 scripts/criticality-check.mjs:3
@@ -358912,6 +359055,19 @@ reports/daily-ops-2026-12-27.md:55
 reports/profit-scan-2026-12-27.md:16
 reports/reconcile-2026-12-27.md:12
 reports/reconcile-2026-12-27.md:13
+reports/reconcile-2026-12-29.md:13
+reports/reconcile-2026-12-29.md:13
+reports/reconcile-2026-12-29.md:90
+reports/reconcile-2026-12-29.md:91
+reports/reconcile-2026-12-29.md:92
+reports/reconcile-2026-12-29.md:93
+reports/reconcile-2026-12-29.md:94
+reports/reconcile-2026-12-29.md:95
+reports/reconcile-2026-12-29.md:96
+reports/reconcile-2026-12-29.md:97
+reports/reconcile-2026-12-29.md:98
+reports/reconcile-2026-12-29.md:104
+reports/reconcile-2026-12-29.md:111
 reports/weekly-scan-2026-53.md:233
 reports/weekly-scan-2026-53.md:239
 schedules/2027-schedule.md:9
@@ -384379,6 +384535,16 @@ reports/profit-scan-2026-12-29.md:75
 reports/profit-scan-2026-12-29.md:76
 reports/profit-scan-2026-12-29.md:98
 reports/reconcile-2026-12-27.md:22
+reports/reconcile-2026-12-29.md:5
+reports/reconcile-2026-12-29.md:19
+reports/reconcile-2026-12-29.md:20
+reports/reconcile-2026-12-29.md:21
+reports/reconcile-2026-12-29.md:30
+reports/reconcile-2026-12-29.md:71
+reports/reconcile-2026-12-29.md:86
+reports/reconcile-2026-12-29.md:100
+reports/reconcile-2026-12-29.md:117
+reports/reconcile-2026-12-29.md:117
 reports/weekly-scan-2026-53.md:7
 reports/weekly-scan-2026-53.md:7
 reports/weekly-scan-2026-53.md:7
@@ -404285,6 +404451,7 @@ reports/profit-scan-2026-12-27.md:81
 reports/profit-scan-2026-12-29.md:74
 reports/profit-scan-2026-12-29.md:76
 reports/profit-scan-2026-12-29.md:77
+reports/reconcile-2026-12-29.md:111
 scripts/agent-board.mjs:5
 scripts/agent-board.mjs:118
 scripts/agent-board.mjs:118
@@ -408056,6 +408223,29 @@ reports/profit-scan-2026-12-29.md:83
 reports/profit-scan-2026-12-29.md:93
 reports/reconcile-2026-12-27.md:18
 reports/reconcile-2026-12-27.md:20
+reports/reconcile-2026-12-29.md:13
+reports/reconcile-2026-12-29.md:13
+reports/reconcile-2026-12-29.md:26
+reports/reconcile-2026-12-29.md:26
+reports/reconcile-2026-12-29.md:46
+reports/reconcile-2026-12-29.md:47
+reports/reconcile-2026-12-29.md:48
+reports/reconcile-2026-12-29.md:62
+reports/reconcile-2026-12-29.md:63
+reports/reconcile-2026-12-29.md:64
+reports/reconcile-2026-12-29.md:71
+reports/reconcile-2026-12-29.md:78
+reports/reconcile-2026-12-29.md:79
+reports/reconcile-2026-12-29.md:80
+reports/reconcile-2026-12-29.md:90
+reports/reconcile-2026-12-29.md:92
+reports/reconcile-2026-12-29.md:94
+reports/reconcile-2026-12-29.md:97
+reports/reconcile-2026-12-29.md:100
+reports/reconcile-2026-12-29.md:100
+reports/reconcile-2026-12-29.md:100
+reports/reconcile-2026-12-29.md:103
+reports/reconcile-2026-12-29.md:113
 reports/weekly-scan-2026-53.md:218
 reports/weekly-scan-2026-53.md:222
 reports/weekly-scan-2026-53.md:222
@@ -409856,6 +410046,7 @@ docs/skills/rule-tests.json:86
 handoff/log/20261221T110327099Z-freebuff-freebuff-cloud-721cb9.md:4
 handoff/log/20261221T120223574Z-freebuff-freebuff-cloud-6b7210.md:5
 handoff/log/20261221T124030862Z-freebuff-freebuff-cloud-9fe854.md:5
+reports/reconcile-2026-12-29.md:19
 scripts/activate.ts:316
 scripts/activate.ts:319
 scripts/activate.ts:320
@@ -418988,6 +419179,29 @@ reports/profit-scan-2026-12-29.md:85
 reports/profit-scan-2026-12-29.md:95
 reports/reconcile-2026-12-27.md:18
 reports/reconcile-2026-12-27.md:20
+reports/reconcile-2026-12-29.md:26
+reports/reconcile-2026-12-29.md:26
+reports/reconcile-2026-12-29.md:39
+reports/reconcile-2026-12-29.md:43
+reports/reconcile-2026-12-29.md:44
+reports/reconcile-2026-12-29.md:45
+reports/reconcile-2026-12-29.md:55
+reports/reconcile-2026-12-29.md:59
+reports/reconcile-2026-12-29.md:60
+reports/reconcile-2026-12-29.md:61
+reports/reconcile-2026-12-29.md:71
+reports/reconcile-2026-12-29.md:75
+reports/reconcile-2026-12-29.md:76
+reports/reconcile-2026-12-29.md:77
+reports/reconcile-2026-12-29.md:91
+reports/reconcile-2026-12-29.md:93
+reports/reconcile-2026-12-29.md:95
+reports/reconcile-2026-12-29.md:96
+reports/reconcile-2026-12-29.md:98
+reports/reconcile-2026-12-29.md:100
+reports/reconcile-2026-12-29.md:100
+reports/reconcile-2026-12-29.md:103
+reports/reconcile-2026-12-29.md:103
 reports/weekly-scan-2026-53.md:23
 reports/weekly-scan-2026-53.md:158
 scripts/AGENTS.md:35
@@ -431383,6 +431597,7 @@ docs/plan/m377-link-research.md:5
 docs/research/block-heartbeat-2026-12-27.md:51
 docs/research/ops-schedule-research-2026-12-26.md:80
 handoff/log/20261227T073042952Z-freebuff-freebuff-cloud-6d136b.md:3
+reports/reconcile-2026-12-29.md:19
 scripts/agent-fleet.ts:192
 scripts/ledger-verify.ts:41
 scripts/ledger-verify.ts:43
@@ -432740,6 +432955,8 @@ reports/profit-scan-2026-12-27.md:16
 reports/profit-scan-2026-12-27.md:85
 reports/profit-scan-2026-12-29.md:14
 reports/profit-scan-2026-12-29.md:15
+reports/reconcile-2026-12-29.md:21
+reports/reconcile-2026-12-29.md:22
 scripts/env-canon-check.ts:12
 scripts/env-canon-check.ts:80
 scripts/finish-mainnet.ts:205
@@ -435224,6 +435441,11 @@ reports/profit-scan-2026-12-29.md:74
 reports/profit-scan-2026-12-29.md:86
 reports/profit-scan-2026-12-29.md:86
 reports/profit-scan-2026-12-29.md:96
+reports/reconcile-2026-12-29.md:22
+reports/reconcile-2026-12-29.md:22
+reports/reconcile-2026-12-29.md:22
+reports/reconcile-2026-12-29.md:116
+reports/reconcile-2026-12-29.md:116
 scripts/ops-apply.ts:2
 scripts/ops-apply.ts:54
 scripts/ops-apply.ts:54
@@ -435833,6 +436055,9 @@ reports/profit-scan-2026-12-29.md:14
 reports/profit-scan-2026-12-29.md:25
 reports/profit-scan-2026-12-29.md:35
 reports/profit-scan-2026-12-29.md:69
+reports/reconcile-2026-12-29.md:21
+reports/reconcile-2026-12-29.md:86
+reports/reconcile-2026-12-29.md:117
 scripts/process-order-check.mjs:248
 scripts/supabase-sync.ts:16
 src/fee-ledger.ts:2
@@ -439468,6 +439693,8 @@ reports/profit-scan-2026-12-29.md:42
 reports/profit-scan-2026-12-29.md:51
 reports/profit-scan-2026-12-29.md:60
 reports/profit-scan-2026-12-29.md:76
+reports/reconcile-2026-12-29.md:82
+reports/reconcile-2026-12-29.md:103
 reports/weekly-scan-2026-53.md:17
 reports/weekly-scan-2026-53.md:20
 reports/weekly-scan-2026-53.md:78
@@ -447589,6 +447816,7 @@ handoff/log/20261229T140705066Z-freebuff-freebuff-cloud-cf7e03.md:6
 handoff/log/20261229T140705066Z-freebuff-freebuff-cloud-cf7e03.md:6
 handoff/log/20261229T140705066Z-freebuff-freebuff-cloud-cf7e03.md:7
 handoff/log/20261229T140705066Z-freebuff-freebuff-cloud-cf7e03.md:7
+handoff/log/20261229T141533187Z-freebuff-freebuff-cloud-4b497f.md:3
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol:145
 package.json:163
 package.json:163
@@ -447601,6 +447829,18 @@ reports/reconcile-2026-12-27.md:12
 reports/reconcile-2026-12-27.md:13
 reports/reconcile-2026-12-27.md:18
 reports/reconcile-2026-12-27.md:20
+reports/reconcile-2026-12-29.md:12
+reports/reconcile-2026-12-29.md:12
+reports/reconcile-2026-12-29.md:12
+reports/reconcile-2026-12-29.md:12
+reports/reconcile-2026-12-29.md:13
+reports/reconcile-2026-12-29.md:13
+reports/reconcile-2026-12-29.md:13
+reports/reconcile-2026-12-29.md:86
+reports/reconcile-2026-12-29.md:103
+reports/reconcile-2026-12-29.md:112
+reports/reconcile-2026-12-29.md:112
+reports/reconcile-2026-12-29.md:114
 reports/weekly-scan-2026-53.md:239
 schedules/2027-schedule.md:12
 schedules/2027-schedule.md:12
@@ -451584,6 +451824,7 @@ docs/verification/flash-liquidator.standard-input.json:5
 handoff/log/20261227T005424136Z-freebuff-freebuff-cloud-66ee75.md:4
 reports/reconcile-2026-12-27.md:18
 reports/reconcile-2026-12-27.md:20
+reports/reconcile-2026-12-29.md:103
 scripts/aave-health-sweep.ts:210
 scripts/allow-paths.ts:14
 scripts/allow-paths.ts:16
@@ -459402,6 +459643,7 @@ reports/lenders/fluid-instadapp-flash-fee-2026-12-25.md:32
 reports/profit-scan-2026-12-29.md:15
 reports/profit-scan-2026-12-29.md:15
 reports/profit-scan-2026-12-29.md:36
+reports/reconcile-2026-12-29.md:22
 reports/weekly-scan-2026-53.md:157
 scripts/ai-status.ts:10
 scripts/api-routes-check.ts:2
@@ -466179,6 +466421,7 @@ reports/lenders/morpho-blue-flash-fee-2026-12-25.md:30
 reports/lenders/uniswap-v4-flash-fee-2026-12-25.md:25
 reports/lenders/uniswap-v4-flash-fee-2026-12-25.md:30
 reports/profit-scan-2026-12-27.md:27
+reports/reconcile-2026-12-29.md:103
 reports/weekly-scan-2026-53.md:25
 reports/weekly-scan-2026-53.md:26
 reports/weekly-scan-2026-53.md:156
@@ -473105,6 +473348,8 @@ reports/lenders/uniswap-v4-flash-fee-2026-12-25.md:3
 reports/profit-scan-2026-12-27.md:85
 reports/profit-scan-2026-12-29.md:83
 reports/profit-scan-2026-12-29.md:93
+reports/reconcile-2026-12-29.md:105
+reports/reconcile-2026-12-29.md:113
 scripts/AGENTS.md:8
 scripts/AGENTS.md:40
 scripts/agent-board.mjs:17
@@ -475224,6 +475469,10 @@ reports/profit-scan-2026-12-29.md:69
 reports/profit-scan-2026-12-29.md:74
 reports/profit-scan-2026-12-29.md:101
 reports/reconcile-2026-12-27.md:24
+reports/reconcile-2026-12-29.md:6
+reports/reconcile-2026-12-29.md:20
+reports/reconcile-2026-12-29.md:117
+reports/reconcile-2026-12-29.md:119
 reports/weekly-scan-2026-53.md:7
 reports/weekly-scan-2026-53.md:217
 scripts/aave-health-sweep.ts:21
@@ -480531,6 +480780,8 @@ handoff/log/20261228T054845610Z-freebuff-freebuff-cloud-99daa6.md:6
 reports/lenders/morpho-blue-flash-fee-2026-12-25.md:25
 reports/profit-scan-2026-12-29.md:85
 reports/profit-scan-2026-12-29.md:95
+reports/reconcile-2026-12-29.md:105
+reports/reconcile-2026-12-29.md:114
 scripts/aave-health-sweep.ts:562
 scripts/aave-history-scan.ts:327
 scripts/arb-spray.ts:126
@@ -483612,6 +483863,7 @@ handoff/log/20261229T021325579Z-freebuff-freebuff-cloud-d868e6.md:6
 handoff/log/20261229T021325579Z-freebuff-freebuff-cloud-d868e6.md:6
 handoff/log/20261229T091729275Z-freebuff-freebuff-cloud-049267.md:6
 reports/reconcile-2026-12-27.md:22
+reports/reconcile-2026-12-29.md:13
 reports/weekly-scan-2026-53.md:217
 scripts/balance.ts:95
 scripts/check-error-ladders.mjs:11
@@ -502472,6 +502724,7 @@ handoff/log/20261227T121621603Z-freebuff-freebuff-cloud-95a324.md:4
 handoff/log/20261227T123558153Z-freebuff-freebuff-cloud-e7c326.md:3
 handoff/log/20261227T223558Z-freebuff-freebuff-cloud-7f3c9a.md:3
 handoff/log/20261229T140705066Z-freebuff-freebuff-cloud-cf7e03.md:4
+handoff/log/20261229T141533187Z-freebuff-freebuff-cloud-4b497f.md:4
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:325
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:497
 jobs/queue-progress.json:4
@@ -502658,6 +502911,15 @@ reports/profit-scan-2026-12-29.md:96
 reports/reconcile-2026-12-27.md:11
 reports/reconcile-2026-12-27.md:19
 reports/reconcile-2026-12-27.md:21
+reports/reconcile-2026-12-29.md:13
+reports/reconcile-2026-12-29.md:19
+reports/reconcile-2026-12-29.md:19
+reports/reconcile-2026-12-29.md:22
+reports/reconcile-2026-12-29.md:22
+reports/reconcile-2026-12-29.md:71
+reports/reconcile-2026-12-29.md:86
+reports/reconcile-2026-12-29.md:111
+reports/reconcile-2026-12-29.md:116
 reports/weekly-scan-2026-53.md:19
 reports/weekly-scan-2026-53.md:43
 reports/weekly-scan-2026-53.md:43
@@ -529663,6 +529925,7 @@ docs/audit/m226-fee-ledger-write-2026-12-20.md:83
 docs/audit/m233-attempt-ledger-wiring-2026-12-20.md:235
 docs/standards/DEFINITIONS.md:50
 reports/profit-scan-2026-12-29.md:15
+reports/reconcile-2026-12-29.md:22
 src/roll.ts:362
 src/roll.ts:418
 src/roll.ts:456
@@ -555394,6 +555657,7 @@ handoff/log/20261228T181323678Z-freebuff-freebuff-cloud-72814f.md:3
 handoff/log/20261228T182213712Z-freebuff-freebuff-cloud-98f576.md:3
 handoff/log/20261228T185408432Z-freebuff-freebuff-cloud-3633ed.md:3
 handoff/log/20261229T005411193Z-freebuff-freebuff-cloud-8e2a0f.md:6
+handoff/log/20261229T141533187Z-freebuff-freebuff-cloud-4b497f.md:5
 jobs/queue-triage.json:304
 jobs/queue-triage.json:304
 jobs/queue-triage.json:408
@@ -555573,6 +555837,12 @@ reports/profit-scan-2026-12-29.md:17
 reports/profit-scan-2026-12-29.md:18
 reports/profit-scan-2026-12-29.md:26
 reports/profit-scan-2026-12-29.md:60
+reports/reconcile-2026-12-29.md:12
+reports/reconcile-2026-12-29.md:12
+reports/reconcile-2026-12-29.md:13
+reports/reconcile-2026-12-29.md:30
+reports/reconcile-2026-12-29.md:71
+reports/reconcile-2026-12-29.md:86
 reports/weekly-scan-2026-53.md:39
 reports/weekly-scan-2026-53.md:60
 reports/weekly-scan-2026-53.md:73
@@ -560702,6 +560972,17 @@ reports/profit-scan-2026-12-27.md:32
 reports/profit-scan-2026-12-29.md:14
 reports/profit-scan-2026-12-29.md:31
 reports/profit-scan-2026-12-29.md:95
+reports/reconcile-2026-12-29.md:6
+reports/reconcile-2026-12-29.md:21
+reports/reconcile-2026-12-29.md:32
+reports/reconcile-2026-12-29.md:41
+reports/reconcile-2026-12-29.md:57
+reports/reconcile-2026-12-29.md:73
+reports/reconcile-2026-12-29.md:86
+reports/reconcile-2026-12-29.md:86
+reports/reconcile-2026-12-29.md:86
+reports/reconcile-2026-12-29.md:86
+reports/reconcile-2026-12-29.md:114
 reports/weekly-scan-2026-53.md:7
 reports/weekly-scan-2026-53.md:123
 reports/weekly-scan-2026-53.md:213
@@ -572179,6 +572460,7 @@ incomplete-contract-pieces/audited-parallel-design/README.md:17
 jobs/queue-progress.json:2
 jobs/queue-triage.json:3
 jobs/queue-triage.json:364
+reports/reconcile-2026-12-29.md:105
 scripts/aave-health-sweep.ts:472
 scripts/aave-health-sweep.ts:473
 scripts/aave-health-sweep.ts:477
