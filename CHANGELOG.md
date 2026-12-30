@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29 - one-time mainnet gas send tool (operator to owner)
+
+- Added `scripts/send-mainnet-gas.ts` (`CHAIN_ID=1 npm run send:mainnet-gas -- --confirm`) and its pure guards in `src/mainnet-gas.ts`: sends exactly 0.0008 ETH on Ethereum mainnet from the keeper operator wallet `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` to the cold owner wallet `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`; reads the key only from `OPERATER_OF_KEEPER_PRIVATE_KEY` in the environment or `$HOME/.config/aave-keeper/secrets.env`; never prints the key or an RPC URL; refuses any chain but 1 (config and RPC), any other recipient, any value but 0.0008 ETH, a total above the 0.001 ETH cap and a short operator balance; dry run prints nonce, chain, gas price, value, estimated fee and operator and owner balances before and after; sends only with `--confirm` and `DRY_RUN` not true.
+- Added `tests/send-mainnet-gas.test.ts` (12 tests): red exit 1 then green exit 0 for the chain, recipient, cap, missing `--confirm` and `DRY_RUN` guards; the mocked good-chain send moves exactly 0.0008 ETH to the owner. Added the send-fees guard for the new script; stats 3,312 unit tests in 297 files. No transaction was sent; the key and the real run remain on the phone.
+- `tests/ledger.test.ts` now drops live deployment and owner names from the `ledger-open` child environment, so a real `OPERATOR_ADDRESS` in the shell no longer makes the fixture keeper key fail its role check during `npm run verify`.
+
 ## 2026-12-29 - cross-chain batch 2/3 sources, Hummingbot pre-check and per-chain playbooks
 
 - Extended `src/cross-chain-radar.ts` to 13 sources with URL and 2026-12-28 PST read times, 111 hard-number claims and 6 FAILED docs; added THORChain 40%-50% cascade/slip math with FAILED fee, KuCoin cost lines and $500/$1,000 minimum, ACM `sameWorkAs` arXiv 2501.17335, Torres free dataset record with Allium NEEDS_KEY gap, Hummingbot pre-check on every route with closed SHADOW send gate, SpreadScan shape and gas table with DEX source down (FAILED, no invented rows), and 1.5-block/96.5%-empty scan cadence.

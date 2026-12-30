@@ -268,12 +268,31 @@ test('ledger:open takes the chain from config and resolves the mainnet contract 
   await new Promise<void>((resolveListen) => server.listen(0, '127.0.0.1', resolveListen));
   const port = (server.address() as AddressInfo).port;
   const key = `0x${'0'.repeat(63)}1` as const;
+  // Deployment and owner names in the live environment must not change this
+  // test: the child uses its own fake keeper key and must resolve its roles
+  // from the fixture, not from a real OPERATOR_ADDRESS or owner key.
+  const baseEnv: NodeJS.ProcessEnv = { ...process.env };
+  for (const name of [
+    'OPERATOR_ADDRESS',
+    'OWNER_ADDRESS',
+    'DEPLOYER_ADDRESS',
+    'DEPLOY_KEY',
+    'KEYSTORE_FILE',
+    'KEYSTORE_PASSWORD',
+    'KEYSTORE_PASSWORD_FILE',
+    'OWNER_KEY',
+    'OWNER_KEYSTORE_FILE',
+    'OWNER_KEYSTORE_PASSWORD',
+    'OWNER_KEYSTORE_PASSWORD_FILE',
+  ]) {
+    delete baseEnv[name];
+  }
   const run = (cwd: string, extraEnv: Record<string, string>): Promise<{ status: number | null; stdout: string; stderr: string }> => {
     const tsxLoader = pathToFileURL(resolve('node_modules/tsx/dist/loader.mjs')).href;
     const child = spawn(process.execPath, ['--import', tsxLoader, resolve('scripts/ledger-open.ts')], {
       cwd,
       env: {
-        ...process.env,
+        ...baseEnv,
         HOME: cwd,
         XDG_CONFIG_HOME: join(cwd, 'xdg'),
         DRY_RUN: 'true',

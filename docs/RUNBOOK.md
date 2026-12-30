@@ -525,6 +525,27 @@ checksum, prints the plan and gas cost before sending, and reads `minProfitBps()
 back as 1 after the receipt. Without `--confirm` it is a dry run and sends
 nothing. No owner transaction has been sent yet.
 
+## Move gas from the operator to the owner (mainnet only)
+
+A one-time transfer of exactly `0.0008` ETH on chain 1 from the keeper operator
+wallet `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` to the cold owner wallet
+`0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`, to pay for the mainnet owner setup
+calls:
+
+```bash
+CHAIN_ID=1 npm run send:mainnet-gas
+CHAIN_ID=1 npm run send:mainnet-gas -- --confirm
+```
+
+The key comes only from `OPERATER_OF_KEEPER_PRIVATE_KEY` in the environment or
+`$HOME/.config/aave-keeper/secrets.env`; it is never printed, and no RPC URL is
+printed. The script requires chain 1 on the config and on the RPC, refuses any
+recipient but the owner address, any value but `0.0008` ETH, a total cost above
+`0.001` ETH, and an operator balance below the total. Without `--confirm` or
+with `DRY_RUN=true` it reads and prints the nonce, chain, gas price, value,
+estimated fee and the operator and owner balances before and after, and sends
+nothing. The phone source file is mode 600 and holds the operator key.
+
 ## Top up the signer
 
 The floor is `MIN_SIGNER_ETH` (default `0.005`). One full-limit send measured
@@ -760,7 +781,7 @@ The docs gate requires every `package.json` script name to appear in this runboo
 `fork:mainnet`, `guide`, `headstart:go`, `integrity:sync`, `keeper:alive`, `keeper:command`, `layout:sync`,
 `latency:hosts`, `ledger:open`, `ledger:verify`, `lint`, `make:trade`, `measure:base-venues`, `model:status`, `money:capabilities`, `policy:check`, `pools`, `pretest`,
 `reconcile`, `replay`, `repair`, `rescue:tokens`, `rpc:check`, `sanctions:refresh`, `scout:mainnet`, `scout:base`, `scout:arbitrum`, `deploy:gate`, `deploy:stage`, `deploy:contract`,
-`secrets:import`, `set:min-profit-bps`, `set:operator`, `solomon`, `status:page`, `supabase:check`, `supabase:sync`, `terminal:pickup`, `test:audit`,
+`secrets:import`, `send:mainnet-gas`, `set:min-profit-bps`, `set:operator`, `solomon`, `status:page`, `supabase:check`, `supabase:sync`, `terminal:pickup`, `test:audit`,
 `test:balance`, `test:contract`, `test:empty`, `test:mutation`, `test:red`, `test:relay`,
 `time:chain-paths`, `typecheck`, `universe`, `verify:chains`, `watch`, `watch:mainnet`, `watch:base`, `watch:arbitrum`.
 

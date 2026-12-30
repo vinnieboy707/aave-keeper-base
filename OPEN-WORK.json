@@ -4660,6 +4660,23 @@
       "proof": "35 Ethereum closed-cycle winners decoded with tx hashes and summary; scanner sees 0 of 35; gap flags and red/green proofs 517-520; full verify exit 0; report and data committed"
     },
     {
+      "id": "send-0-0008-eth-from-mainnet-operator-to-owner",
+      "title": "send 0.0008 ETH from mainnet operator to owner",
+      "state": "done",
+      "opened": "2026-12-30T08:08:11Z",
+      "next": "Chenzo runs on the phone: cd \"$HOME/aave-keeper-base\" && git pull --ff-only && DRY_RUN=true CHAIN_ID=1 npm run send:mainnet-gas && DRY_RUN=false CHAIN_ID=1 npm run send:mainnet-gas -- --confirm; then confirm the receipt and the owner balance on chain. The cloud has no operator key and sent no transaction.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-30T08:08:30Z",
+          "note": "freebuff: Added scripts/send-mainnet-gas.ts and src/mainnet-gas.ts to send exactly 0.0008 ETH on mainnet from the operator wallet to the cold owner, with hard guards (chain 1 on config and RPC, fixed owner recipient, fixed amount, 0.001 ETH total cap, operator balance), key only from OPERATER_OF_KEEPER_PRIVATE_KEY in env or ~/.config/aave-keeper/secrets.env, no key or RPC URL printed, dry run by default and send only with --confirm and DRY_RUN not true. Added tests/send-mainnet-gas.test.ts (12 tests) with red exit 1 then green exit 0 proofs for the chain, recipient, cap, missing --confirm and DRY_RUN guards; added send-fees and allow-paths broadcast guards for the new script; isolated tests/ledger.test.ts from live deploy env so verify exits 0."
+        }
+      ],
+      "closed": "2026-12-30T08:08:30Z",
+      "proof": "Tool, guards and tests landed; red proofs exit 1 for each guard and green exit 0; npm run verify exit 0; no transaction sent from the cloud."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

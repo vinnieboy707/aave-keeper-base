@@ -191,6 +191,7 @@ const SKIPPED: Readonly<Record<string, string>> = {
   'docs-site-build.mjs': 'builds docs-site/dist; covered by tests/docs-site.test.ts',
   'docs-site-check.mjs': 'builds and checks docs-site/dist; covered by tests/docs-site.test.ts',
   'period-reports.ts': 'writes quarterly or yearly report files and needs a mode argument',
+  'send-mainnet-gas.ts': 'operator send (money path): one fixed 0.0008 ETH transfer to the owner; the guards and a mocked send are covered by tests/send-mainnet-gas.test.ts',
   'set-min-profit-bps.ts': 'owner send (money path)',
   'set-operator.ts': 'owner send (money path)',
   'solana-scan.ts': 'needs Solana network RPC reads',

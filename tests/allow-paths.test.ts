@@ -174,6 +174,7 @@ describe('owner scripts refuse until confirmed and write a refusal audit row (F9
 
   it('every script that can broadcast writes a refusal audit row in its catch', () => {
     for (const [file, name] of [
+      ['scripts/send-mainnet-gas.ts', 'send-mainnet-gas'],
       ['scripts/set-min-profit-bps.ts', 'set-min-profit-bps'],
       ['scripts/set-operator.ts', 'set-operator'],
       ['scripts/allow-paths.ts', 'allow-paths'],

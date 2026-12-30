@@ -3277,6 +3277,7 @@
             "scripts/rehearse-first-send.ts",
             "scripts/rescue-tokens.ts",
             "scripts/scout-radar.ts",
+            "scripts/send-mainnet-gas.ts",
             "scripts/set-min-profit-bps.ts",
             "scripts/supabase-sync.ts",
             "scripts/sweep.ts",
@@ -5023,6 +5024,7 @@
             "scripts/allow-paths.ts",
             "scripts/deploy.ts",
             "scripts/rescue-tokens.ts",
+            "scripts/send-mainnet-gas.ts",
             "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts",
             "scripts/sweep.ts",
@@ -5072,6 +5074,7 @@
             "scripts/deploy.ts",
             "scripts/finish-mainnet.ts",
             "scripts/rescue-tokens.ts",
+            "scripts/send-mainnet-gas.ts",
             "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts",
             "scripts/sweep.ts"
@@ -11850,6 +11853,7 @@
             "scripts/repair.ts",
             "scripts/rescue-tokens.ts",
             "scripts/rpc-check.ts",
+            "scripts/send-mainnet-gas.ts",
             "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts",
             "scripts/status.ts",
@@ -13008,6 +13012,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/send-mainnet-gas.ts",
             "scripts/system-one.ts",
             "src/signer.ts",
             "src/system-one.ts"
@@ -13194,6 +13199,7 @@
             "scripts/finish-mainnet.ts",
             "scripts/keeper-command.ts",
             "scripts/rescue-tokens.ts",
+            "scripts/send-mainnet-gas.ts",
             "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts",
             "src/signer.ts"
@@ -13474,6 +13480,7 @@
             "scripts/report.ts",
             "scripts/rescue-tokens.ts",
             "scripts/sanctions-refresh.ts",
+            "scripts/send-mainnet-gas.ts",
             "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts",
             "scripts/status.ts",
@@ -16058,6 +16065,7 @@
             "scripts/jobs.ts",
             "scripts/report.ts",
             "scripts/scout-radar.ts",
+            "scripts/send-mainnet-gas.ts",
             "scripts/supabase-sync.ts",
             "scripts/verify-contract.ts",
             "src/aave-health-sweep.ts",
@@ -24472,6 +24480,7 @@
             "scripts/scout-radar.ts",
             "scripts/secrets-check.ts",
             "scripts/secrets.ts",
+            "scripts/send-mainnet-gas.ts",
             "scripts/serve.ts",
             "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts",
@@ -28487,6 +28496,60 @@
           },
           "refusals": [],
           "callers": []
+        }
+      ]
+    },
+    {
+      "path": "src/mainnet-gas.ts",
+      "sha256": "d2ba87cc11f0ca51015ef842cea5f08421ae4a22d3c7317147b96c06e7fe379e",
+      "lines": 90,
+      "imports": [
+        {
+          "local": "getAddress",
+          "imported": "getAddress",
+          "from": "viem"
+        },
+        {
+          "local": "parseEther",
+          "imported": "parseEther",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/mainnet-gas.ts",
+          "name": "mainnetGasTransferRefusals",
+          "line": 44,
+          "params": [
+            {
+              "name": "input",
+              "type": "MainnetGasTransfer",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "includes",
+            "push",
+            "some",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/send-mainnet-gas.ts"
+          ]
         }
       ]
     },
@@ -45680,6 +45743,7 @@
             "scripts/arb-spray.ts",
             "scripts/deploy.ts",
             "scripts/rescue-tokens.ts",
+            "scripts/send-mainnet-gas.ts",
             "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts"
           ]
@@ -45741,6 +45805,7 @@
             "scripts/arb-spray.ts",
             "scripts/deploy.ts",
             "scripts/rescue-tokens.ts",
+            "scripts/send-mainnet-gas.ts",
             "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts"
           ]
@@ -45776,6 +45841,7 @@
             "scripts/allow-paths.ts",
             "scripts/deploy.ts",
             "scripts/rescue-tokens.ts",
+            "scripts/send-mainnet-gas.ts",
             "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts"
           ]
@@ -45805,6 +45871,7 @@
             "scripts/allow-paths.ts",
             "scripts/deploy.ts",
             "scripts/rescue-tokens.ts",
+            "scripts/send-mainnet-gas.ts",
             "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts"
           ]
@@ -65249,6 +65316,114 @@
           "local": "userSecretsPath",
           "imported": "userSecretsPath",
           "from": "../src/secrets.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/send-mainnet-gas.ts",
+      "sha256": "5870bc69881d624a53442d8e1211bfc3b1724db95437f865bbbc6664e4fe78f0",
+      "lines": 156,
+      "imports": [
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "createWalletClient",
+          "imported": "createWalletClient",
+          "from": "viem"
+        },
+        {
+          "local": "formatEther",
+          "imported": "formatEther",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "privateKeyToAccount",
+          "imported": "privateKeyToAccount",
+          "from": "viem/accounts"
+        },
+        {
+          "local": "ownerCallDryRun",
+          "imported": "ownerCallDryRun",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "recordScriptRefusal",
+          "imported": "recordScriptRefusal",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "envFirst",
+          "imported": "envFirst",
+          "from": "../src/config.js"
+        },
+        {
+          "local": "loadConfig",
+          "imported": "loadConfig",
+          "from": "../src/config.js"
+        },
+        {
+          "local": "privateKeyFromEnv",
+          "imported": "privateKeyFromEnv",
+          "from": "../src/config.js"
+        },
+        {
+          "local": "MAINNET_GAS_AMOUNT_WEI",
+          "imported": "MAINNET_GAS_AMOUNT_WEI",
+          "from": "../src/mainnet-gas.js"
+        },
+        {
+          "local": "MAINNET_GAS_CHAIN_ID",
+          "imported": "MAINNET_GAS_CHAIN_ID",
+          "from": "../src/mainnet-gas.js"
+        },
+        {
+          "local": "MAINNET_GAS_MAX_TOTAL_WEI",
+          "imported": "MAINNET_GAS_MAX_TOTAL_WEI",
+          "from": "../src/mainnet-gas.js"
+        },
+        {
+          "local": "MAINNET_GAS_OWNER",
+          "imported": "MAINNET_GAS_OWNER",
+          "from": "../src/mainnet-gas.js"
+        },
+        {
+          "local": "mainnetGasTransferRefusals",
+          "imported": "mainnetGasTransferRefusals",
+          "from": "../src/mainnet-gas.js"
+        },
+        {
+          "local": "gasCostAtMaxFee",
+          "imported": "gasCostAtMaxFee",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "pinnedSendFields",
+          "imported": "pinnedSendFields",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "readBalanceLoudly",
+          "imported": "readBalanceLoudly",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "readPinnedFees",
+          "imported": "readPinnedFees",
+          "from": "../src/send-fees.js"
         }
       ],
       "functions": []

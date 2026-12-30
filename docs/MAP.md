@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 318 |
-| Exported functions | 1248 |
-| Calls mapped | 6296 |
-| Tested by a call | 1248 |
+| Modules | 320 |
+| Exported functions | 1249 |
+| Calls mapped | 6300 |
+| Tested by a call | 1249 |
 | Untested | 0 |
 
 ## What the map records
@@ -1563,6 +1563,12 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `weethWeth005Path` | 39 | none | Hex (partial) | none | `concat`, `numberToHex`, `toLowerCase` | yes |
 | `prepareMainnetWeeth005AllowTx` | 47 | none | MainnetAllowlistTx · keys: `args`, `calldata`, `chainId`, `functionName`, `pathBytes`, `pathHash`, `selector`, `target` | none | `encodeFunctionData`, `keccak256`, `slice`, `weethWeth005Path` | yes |
+
+## `src/mainnet-gas.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `mainnetGasTransferRefusals` | 44 | `input: MainnetGasTransfer` | string[] (partial) | none | `includes`, `push`, `some`, `toLowerCase` | yes |
 
 ## `src/market.ts`
 

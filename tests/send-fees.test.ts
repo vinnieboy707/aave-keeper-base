@@ -81,6 +81,7 @@ describe('a missing fee or balance refuses loudly, never as zero', () => {
 
 describe('each owner and deploy script pins the fee on the send', () => {
   const scripts = [
+    { file: 'scripts/send-mainnet-gas.ts', send: 'sendTransaction' },
     { file: 'scripts/set-operator.ts', send: 'writeContract' },
     { file: 'scripts/allow-paths.ts', send: 'writeContract' },
     { file: 'scripts/deploy.ts', send: 'deployContract' },
