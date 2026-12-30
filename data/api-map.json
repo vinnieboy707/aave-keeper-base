@@ -8773,8 +8773,7 @@
             "scripts/arbitrage-scan.ts",
             "scripts/eyes-scan.ts",
             "scripts/gap-watch.ts",
-            "scripts/scout-radar.ts",
-            "scripts/system-one.ts"
+            "scripts/scout-radar.ts"
           ]
         },
         {
@@ -9099,7 +9098,6 @@
             "scripts/eyes-scan.ts",
             "scripts/gap-watch.ts",
             "scripts/scout-radar.ts",
-            "scripts/system-one.ts",
             "src/arb-spray-ping.ts"
           ]
         },
@@ -12411,6 +12409,7 @@
             "src/keeper.ts",
             "src/logger.ts",
             "src/replay-loop.ts",
+            "src/scout-radar.ts",
             "src/solana.ts"
           ]
         }
@@ -21231,6 +21230,7 @@
             "src/replay.ts",
             "src/roll.ts",
             "src/route-plan.ts",
+            "src/scout-radar.ts",
             "src/sizing.ts",
             "src/venue-matrix.ts"
           ]
@@ -27662,7 +27662,6 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/system-one.ts",
             "src/market.ts"
           ]
         },
@@ -41837,8 +41836,8 @@
     },
     {
       "path": "src/replay-loop.ts",
-      "sha256": "c9d09de9f675fd30be048734fb8b5d79f0bbc27cb7fc477d5394765bfdb2cd58",
-      "lines": 351,
+      "sha256": "7deee95537170fb28a99ec54fa1ba82e37baac1f47c34159336c41315d3e5396",
+      "lines": 376,
       "imports": [
         {
           "local": "dualTime",
@@ -41895,7 +41894,7 @@
         {
           "module": "src/replay-loop.ts",
           "name": "replayStopReasonFromVerdict",
-          "line": 130,
+          "line": 138,
           "params": [
             {
               "name": "rule",
@@ -41927,7 +41926,7 @@
         {
           "module": "src/replay-loop.ts",
           "name": "replayStopReasonFromRefusal",
-          "line": 147,
+          "line": 155,
           "params": [
             {
               "name": "rule",
@@ -41959,7 +41958,7 @@
         {
           "module": "src/replay-loop.ts",
           "name": "replayStopReasonFromPolicy",
-          "line": 160,
+          "line": 168,
           "params": [
             {
               "name": "rule",
@@ -41989,7 +41988,7 @@
         {
           "module": "src/replay-loop.ts",
           "name": "replayStopReasonFromGate",
-          "line": 174,
+          "line": 182,
           "params": [
             {
               "name": "rule",
@@ -42022,7 +42021,7 @@
         {
           "module": "src/replay-loop.ts",
           "name": "runReplayLoop",
-          "line": 202,
+          "line": 210,
           "params": [
             {
               "name": "deps",
@@ -43749,9 +43748,34 @@
     },
     {
       "path": "src/scout-radar.ts",
-      "sha256": "9681c3f9541beed696d2f8e69a476d6973e6e500fbe4b23a4d4f7ffb6264af22",
-      "lines": 593,
+      "sha256": "3be2901f7300efab03f722f4706c9e032fca18f234bb709cca36518bdd82709a",
+      "lines": 1196,
       "imports": [
+        {
+          "local": "decodeFunctionResult",
+          "imported": "decodeFunctionResult",
+          "from": "viem"
+        },
+        {
+          "local": "encodeFunctionData",
+          "imported": "encodeFunctionData",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        },
+        {
+          "local": "dualTime",
+          "imported": "dualTime",
+          "from": "./clock.js"
+        },
         {
           "local": "ScoutLender",
           "imported": "ScoutLender",
@@ -43761,13 +43785,18 @@
           "local": "ScoutPair",
           "imported": "ScoutPair",
           "from": "./system-one.js"
+        },
+        {
+          "local": "ScoutQuote",
+          "imported": "ScoutQuote",
+          "from": "./system-one.js"
         }
       ],
       "functions": [
         {
           "module": "src/scout-radar.ts",
           "name": "validateScoutRegistry",
-          "line": 399,
+          "line": 401,
           "params": [
             {
               "name": "venues",
@@ -43825,7 +43854,7 @@
         {
           "module": "src/scout-radar.ts",
           "name": "scoutLenderRows",
-          "line": 484,
+          "line": 486,
           "params": [
             {
               "name": "lenders",
@@ -43847,13 +43876,14 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/scout-radar.ts"
+            "scripts/scout-radar.ts",
+            "scripts/system-one.ts"
           ]
         },
         {
           "module": "src/scout-radar.ts",
           "name": "buildScoutPlan",
-          "line": 535,
+          "line": 537,
           "params": [
             {
               "name": "pairs",
@@ -43896,7 +43926,7 @@
         {
           "module": "src/scout-radar.ts",
           "name": "unquotedVenueGaps",
-          "line": 588,
+          "line": 590,
           "params": [
             {
               "name": "venues",
@@ -43918,6 +43948,173 @@
             "chain": []
           },
           "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/scout-radar.ts",
+          "name": "scoutLaneByVenueKey",
+          "line": 757,
+          "params": [
+            {
+              "name": "venueKey",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "ScoutVenueLane | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/scout-radar.ts",
+            "scripts/system-one.ts"
+          ]
+        },
+        {
+          "module": "src/scout-radar.ts",
+          "name": "scoutMarketPairs",
+          "line": 762,
+          "params": [
+            {
+              "name": "chain",
+              "type": "ScoutEvmChain",
+              "optional": true
+            }
+          ],
+          "returns": "ScoutPair[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "filter",
+            "map"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/scout-radar.ts",
+            "scripts/system-one.ts"
+          ]
+        },
+        {
+          "module": "src/scout-radar.ts",
+          "name": "buildScoutQuote",
+          "line": 993,
+          "params": [
+            {
+              "name": "terms",
+              "type": "ScoutQuoteTerms",
+              "optional": false
+            }
+          ],
+          "returns": "ScoutQuote",
+          "returnKeys": [
+            "ok"
+          ],
+          "complete": false,
+          "calls": [
+            "String",
+            "isFinite",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "scout quote ${name} must be a finite non-negative number, got ${String(value)}",
+            "scout quote needs a quoteId, UTC readAtUtc and block"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/scout-radar.ts",
+          "name": "quoteScoutDirection",
+          "line": 1030,
+          "params": [
+            {
+              "name": "input",
+              "type": "ScoutDirectionQuoteInput",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<ScoutQuote>",
+          "returnKeys": [
+            "ok",
+            "reason"
+          ],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "Number",
+            "String",
+            "buildScoutQuote",
+            "errLine",
+            "floor",
+            "isFinite",
+            "quoteScoutSwap",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/scout-radar.ts",
+            "scripts/system-one.ts"
+          ]
+        },
+        {
+          "module": "src/scout-radar.ts",
+          "name": "pingLiveOpportunity",
+          "line": 1121,
+          "params": [
+            {
+              "name": "deps",
+              "type": "ScoutPingDeps",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<ScoutPingStopRecord>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "dualTime",
+            "errLine",
+            "isFinite",
+            "now",
+            "onPing",
+            "onStop",
+            "quote",
+            "stop",
+            "toFixed",
+            "wait"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "ping backoff must be positive, got ${String(backoffMs)}",
+            "ping floorUsd must be a finite non-negative number, got ${String(floorUsd)}",
+            "ping interval must be positive, got ${String(intervalMs)}"
+          ],
           "callers": []
         }
       ]
@@ -50085,7 +50282,6 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/scout-radar.ts",
             "scripts/system-one.ts"
           ]
         },
@@ -52432,6 +52628,7 @@
             "src/rounds.ts",
             "src/route-encode.ts",
             "src/route-plan.ts",
+            "src/scout-radar.ts",
             "src/self-maintain.ts",
             "src/signer.ts",
             "src/sizing.ts",
@@ -64956,8 +65153,8 @@
     },
     {
       "path": "scripts/scout-radar.ts",
-      "sha256": "9c42d323a526ad22223e3330a99f74fdb52e70923f0b59ee8c967f0123367af0",
-      "lines": 673,
+      "sha256": "19e4bfa2b67d89a3720279572a129538b97443cca088f194c5fcb18176eee1b3",
+      "lines": 710,
       "imports": [
         {
           "local": "createPublicClient",
@@ -64967,6 +65164,11 @@
         {
           "local": "custom",
           "imported": "custom",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
           "from": "viem"
         },
         {
@@ -65205,6 +65407,11 @@
           "from": "../src/scout-radar.js"
         },
         {
+          "local": "SCOUT_MARKETS",
+          "imported": "SCOUT_MARKETS",
+          "from": "../src/scout-radar.js"
+        },
+        {
           "local": "SCOUT_SCAN_CHAINS",
           "imported": "SCOUT_SCAN_CHAINS",
           "from": "../src/scout-radar.js"
@@ -65212,6 +65419,11 @@
         {
           "local": "SCOUT_VENUES",
           "imported": "SCOUT_VENUES",
+          "from": "../src/scout-radar.js"
+        },
+        {
+          "local": "SCOUT_VENUE_LANES",
+          "imported": "SCOUT_VENUE_LANES",
           "from": "../src/scout-radar.js"
         },
         {
@@ -65230,13 +65442,38 @@
           "from": "../src/scout-radar.js"
         },
         {
+          "local": "quoteScoutDirection",
+          "imported": "quoteScoutDirection",
+          "from": "../src/scout-radar.js"
+        },
+        {
+          "local": "scoutLaneByVenueKey",
+          "imported": "scoutLaneByVenueKey",
+          "from": "../src/scout-radar.js"
+        },
+        {
           "local": "scoutLenderRows",
           "imported": "scoutLenderRows",
           "from": "../src/scout-radar.js"
         },
         {
+          "local": "scoutMarketPairs",
+          "imported": "scoutMarketPairs",
+          "from": "../src/scout-radar.js"
+        },
+        {
           "local": "validateScoutRegistry",
           "imported": "validateScoutRegistry",
+          "from": "../src/scout-radar.js"
+        },
+        {
+          "local": "ScoutPoolRef",
+          "imported": "ScoutPoolRef",
+          "from": "../src/scout-radar.js"
+        },
+        {
+          "local": "ScoutReadCall",
+          "imported": "ScoutReadCall",
           "from": "../src/scout-radar.js"
         },
         {
@@ -65258,11 +65495,6 @@
           "local": "USDC_MINT",
           "imported": "USDC_MINT",
           "from": "../src/solana.js"
-        },
-        {
-          "local": "isSystemOneChain",
-          "imported": "isSystemOneChain",
-          "from": "../src/system-one.js"
         },
         {
           "local": "runSystemOnePass",
@@ -66629,8 +66861,8 @@
     },
     {
       "path": "scripts/system-one.ts",
-      "sha256": "8a5fdf14dec977f1de9fef71fed3f7cfe49fb3353c26f2112b520cd100eecd7a",
-      "lines": 461,
+      "sha256": "f261219d0c5b23fd210a9c0e62f19b469f82e08ff3e5ef3f9867298a3448de41",
+      "lines": 466,
       "imports": [
         {
           "local": "createPublicClient",
@@ -66683,28 +66915,8 @@
           "from": "viem/chains"
         },
         {
-          "local": "arbOpportunitySource",
-          "imported": "arbOpportunitySource",
-          "from": "../src/arbitrage.js"
-        },
-        {
-          "local": "createEvmQuoteFn",
-          "imported": "createEvmQuoteFn",
-          "from": "../src/arbitrage.js"
-        },
-        {
           "local": "ARB_EXECUTABLE_PAIRS",
           "imported": "ARB_EXECUTABLE_PAIRS",
-          "from": "../src/arbitrage.js"
-        },
-        {
-          "local": "ArbDirectionResult",
-          "imported": "ArbDirectionResult",
-          "from": "../src/arbitrage.js"
-        },
-        {
-          "local": "ArbPair",
-          "imported": "ArbPair",
           "from": "../src/arbitrage.js"
         },
         {
@@ -66733,9 +66945,44 @@
           "from": "../src/l1-fee.js"
         },
         {
-          "local": "liveLoanSources",
-          "imported": "liveLoanSources",
-          "from": "../src/loan-source.js"
+          "local": "SCOUT_MARKETS",
+          "imported": "SCOUT_MARKETS",
+          "from": "../src/scout-radar.js"
+        },
+        {
+          "local": "SCOUT_VENUE_LANES",
+          "imported": "SCOUT_VENUE_LANES",
+          "from": "../src/scout-radar.js"
+        },
+        {
+          "local": "quoteScoutDirection",
+          "imported": "quoteScoutDirection",
+          "from": "../src/scout-radar.js"
+        },
+        {
+          "local": "scoutLaneByVenueKey",
+          "imported": "scoutLaneByVenueKey",
+          "from": "../src/scout-radar.js"
+        },
+        {
+          "local": "scoutLenderRows",
+          "imported": "scoutLenderRows",
+          "from": "../src/scout-radar.js"
+        },
+        {
+          "local": "scoutMarketPairs",
+          "imported": "scoutMarketPairs",
+          "from": "../src/scout-radar.js"
+        },
+        {
+          "local": "ScoutPoolRef",
+          "imported": "ScoutPoolRef",
+          "from": "../src/scout-radar.js"
+        },
+        {
+          "local": "ScoutReadCall",
+          "imported": "ScoutReadCall",
+          "from": "../src/scout-radar.js"
         },
         {
           "local": "PRICE_PING_CHAINS",

@@ -15,7 +15,7 @@
  *
  *   npm run scout:radar
  */
-import { createPublicClient, custom } from 'viem';
+import { createPublicClient, custom, type Hex } from 'viem';
 import { arbitrum, base, mainnet } from 'viem/chains';
 import { ARB_EXECUTABLE_PAIRS, arbOpportunitySource, createEvmQuoteFn, type ArbDirectionResult, type ArbPair } from '../src/arbitrage.js';
 import { formatLosAngelesTime } from '../src/health-exact.js';
@@ -60,17 +60,23 @@ import {
 } from '../src/arbitrage-playbooks.js';
 import {
   SCOUT_APIS,
+  SCOUT_MARKETS,
   SCOUT_SCAN_CHAINS,
   SCOUT_VENUES,
+  SCOUT_VENUE_LANES,
   SOLANA_NO_FLASH_LENDER,
   UNISWAP_V4_FLASH_ID_GAP,
   buildScoutPlan,
+  quoteScoutDirection,
+  scoutLaneByVenueKey,
   scoutLenderRows,
+  scoutMarketPairs,
   validateScoutRegistry,
+  type ScoutPoolRef,
+  type ScoutReadCall,
 } from '../src/scout-radar.js';
 import { jupiterOrderQuote, LAMPORTS_PER_SOL, SOL_MINT, USDC_MINT } from '../src/solana.js';
 import {
-  isSystemOneChain,
   runSystemOnePass,
   SYSTEM_ONE_OWNER,
   type LiveSourceRead,
@@ -103,6 +109,7 @@ interface ChainScanState {
   blockNumber: bigint;
   host: string;
   routes: ArbDirectionResult[];
+  pricesUsd: Record<string, number>;
 }
 
 function firstLine(err: unknown): string {
@@ -174,19 +181,7 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  const pairs: ScoutPair[] = [];
-  for (const pair of ARB_EXECUTABLE_PAIRS) {
-    if (!isSystemOneChain(pair.chainName)) continue;
-    const chain = pair.chainName;
-    pairs.push({
-      id: pair.id,
-      chain,
-      chainId: pair.chainId,
-      tokenA: pair.base,
-      tokenB: pair.quote,
-      venues: SCOUT_VENUES.filter((venue) => venue.chain === chain && venue.quoteStatus !== 'OUTSIDE_SCANNER').map((venue) => venue.id),
-    });
-  }
+  const pairs: ScoutPair[] = scoutMarketPairs();
   pairs.push({
     id: 'solana:SOL/USDC',
     chain: 'solana',
@@ -250,6 +245,10 @@ async function main(): Promise<void> {
               baseUsd,
               pair.chainId,
             );
+      const pricesUsd: Record<string, number> = {};
+      for (const [tokenAddress, raw] of Object.entries(priceRead.prices)) {
+        pricesUsd[tokenAddress.toLowerCase()] = /^\d+$/.test(raw) ? Number(BigInt(raw)) / 1e8 : Number.NaN;
+      }
       chainStates.set(chain, {
         chain,
         pair: pair as ArbPair,
@@ -262,6 +261,7 @@ async function main(): Promise<void> {
         blockNumber,
         host: new URL(url).host,
         routes: [],
+        pricesUsd,
       });
       const scan = await arbOpportunitySource({
         pair: pair as ArbPair,
@@ -290,38 +290,73 @@ async function main(): Promise<void> {
         readAtUtc,
         readAtPt,
       });
-      const directions = ['A->B', 'B->A'] as const;
-      for (let index = 0; index < directions.length; index += 1) {
-        const direction = directions[index];
-        const route = routes[index];
-        if (direction === undefined) continue;
-        const key = `${chain}:${pair.id}:${direction}`;
-        if (route === undefined) {
-          scanQuoteByKey.set(key, { ok: false, reason: `no live quote cycle for ${direction}` });
-        } else if (route.status === 'FAILED') {
-          scanQuoteByKey.set(key, { ok: false, reason: route.reason });
-        } else {
-          scanQuoteByKey.set(key, {
-            ok: true,
-            quoteId: `scout:${chain}:${blockNumber.toString()}:${route.direction}`,
-            readAtUtc: route.leg2.readAtUtc,
-            block: blockNumber.toString(),
-            grossOutputUsd: amountInUsd + route.net.netUsd,
-            inputUsd: amountInUsd,
-            swapFeeLeg1Usd: 0,
-            swapFeeLeg2Usd: 0,
-            l2L1DataFeeUsd: 0,
-            baseFeeUsd: 0,
-            priorityFeeBidUsd: 0,
-          });
-        }
-      }
-      scanTriggers.push({ chain, block: blockNumber.toString(), readAtUtc: new Date().toISOString(), maxQuoteAgeMs: 120_000 });
     } catch (error) {
       const reason = firstLine(error);
       venueQuotes.push({ chain, status: 'FAILED', detail: reason, readAtUtc, readAtPt });
       errors.push(`venue ${chain}: ${reason}`);
     }
+  }
+
+  for (const chain of ['ethereum', 'base', 'arbitrum'] as const) {
+    const state = chainStates.get(chain);
+    if (state === undefined) continue;
+    const scanStarted = Date.now();
+    const blockTag = `0x${state.blockNumber.toString(16)}`;
+    const call: ScoutReadCall = async (to, data) => {
+      const result = await rpcCall(chain, 'eth_call', [{ to, data }, blockTag]);
+      if (typeof result !== 'string') throw new Error(`eth_call to ${to} returned a non-string answer`);
+      return result as Hex;
+    };
+    const cache = new Map<string, ScoutPoolRef | null>();
+    const markets = SCOUT_MARKETS.filter((entry) => entry.chain === chain);
+    const lanes = SCOUT_VENUE_LANES[chain];
+    const ethUsd = state.pricesUsd[state.pair.base.toLowerCase()] ?? state.baseUsd;
+    let ok = 0;
+    let failed = 0;
+    let firstFail: string | undefined;
+    let quoteSeq = 0;
+    for (const entry of markets) {
+      for (const lane of lanes) {
+        for (const direction of ['A->B', 'B->A'] as const) {
+          quoteSeq += 1;
+          const quote = await quoteScoutDirection({
+            market: entry,
+            lane,
+            direction,
+            pricesUsd: state.pricesUsd,
+            sizeUsd: SIZE_USD,
+            block: state.blockNumber.toString(),
+            gasPriceWei: state.gasPriceWei,
+            ethUsd,
+            l1FeeUsd: state.l1FeeUsd,
+            readAtUtc: new Date().toISOString(),
+            quoteSeq,
+            call,
+            cache,
+          });
+          scanQuoteByKey.set(`${chain}:${entry.id}:${lane.id}:${direction}`, quote);
+          if (quote.ok) ok += 1;
+          else {
+            failed += 1;
+            firstFail ??= `${entry.id} ${lane.id} ${direction}: ${quote.reason ?? 'unknown'}`;
+          }
+        }
+      }
+    }
+    venueQuotes.push({
+      chain,
+      status: ok > 0 ? 'LIVE' : 'FAILED',
+      detail: `${ok}/${ok + failed} fresh direction quotes across ${markets.length} pairs x ${lanes.length} venue keys x 2 directions at block ${state.blockNumber} (${state.host})${firstFail === undefined ? '' : `; first failure: ${firstFail}`}`,
+      readAtUtc: new Date().toISOString(),
+      readAtPt: formatLosAngelesTime(new Date()),
+    });
+    if (ok === 0) errors.push(`venue ${chain}: all ${ok + failed} fresh direction quotes FAILED: ${firstFail ?? 'unknown'}`);
+    scanTriggers.push({
+      chain,
+      block: state.blockNumber.toString(),
+      readAtUtc: new Date().toISOString(),
+      maxQuoteAgeMs: Math.max(120_000, Date.now() - scanStarted + 5_000),
+    });
   }
 
   let solanaQuote: Record<string, unknown>;
@@ -543,13 +578,15 @@ async function main(): Promise<void> {
       pairs: pairs.filter((entry) => entry.chain === trigger.chain),
       lenders,
       quote: (route) => {
-        const venue = SCOUT_VENUES.find((item) => item.id === route.venue);
+        const lane = scoutLaneByVenueKey(route.venue);
+        if (lane === undefined) return { ok: false, reason: `venue ${route.venue} is not a wired venue lane` };
+        const venue = SCOUT_VENUES.find((item) => item.id === lane.venueId);
         if (venue === undefined) return { ok: false, reason: `venue ${route.venue} is not in the scout registry` };
         if (!quotedVenueIds.has(venue.id)) {
           return { ok: false, reason: `venue ${venue.id} is documented_not_quoted: ${venue.note}` };
         }
         const pairId = route.pairId;
-        const mapped = scanQuoteByKey.get(`${route.chain}:${pairId}:${route.direction}`);
+        const mapped = scanQuoteByKey.get(`${route.chain}:${pairId}:${route.venue}:${route.direction}`);
         return mapped ?? { ok: false, reason: `no fresh quote mapped for ${route.chain}:${pairId}:${route.venue}:${route.direction}` };
       },
       maxQuoteAgeMs: trigger.maxQuoteAgeMs,

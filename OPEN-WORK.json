@@ -4593,6 +4593,40 @@
       "proof": "3256/3256 unit tests pass (0 fail, 0 cancelled, 0 skipped) down from 27/3255 failing on baseline 8aa5f1f4; all 66 npm run verify checks exit 0; red/green proof KE-494 recorded"
     },
     {
+      "id": "complete-arbitrage-scout-radar-across-venues-len",
+      "title": "Complete arbitrage scout radar across venues, lenders, explorers and chains (2026-12-29)",
+      "state": "done",
+      "opened": "2026-12-29T01:28:20Z",
+      "next": "Push to main and run wrapup until ALL CHECKS PASS; report remaining Chenzo key/money/signature/decision/live-fact items.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-29T01:28:27Z",
+          "note": "freebuff: Claimed the arbitrage scout radar completion item."
+        },
+        {
+          "at": "2026-12-29T01:48:09Z",
+          "note": "freebuff: Added scout radar registry and validator (4 chains, venues incl. all matrix notRead venues with official docs+PST read times, 18 flash lenders with gaps 13/17/18 and no V4 flash id, Etherscan V2 single key, all-combination both-direction plan with Solana no-flash-lender blocker), docs/research/arbitrage-scout-docs-2026-12-29.md, scripts/scout-radar.ts + scout:radar script + rate-budget job, report-only /price relay webhook and tests, and System 1 send gate (SHADOW closed default, sends:false) + createSystemOneSender wiring with tests and red proofs 494-496."
+        },
+        {
+          "at": "2026-12-29T02:19:30Z",
+          "note": "freebuff: Fixed verify failures: docs/INDEX.md proof count 493 to 496; m325 relay dispatcher expected routes now includes /price."
+        },
+        {
+          "at": "2026-12-29T02:41:29Z",
+          "note": "freebuff: Added root CHANGELOG.md entry so the wrapup changelog check passes."
+        },
+        {
+          "at": "2026-12-30T08:44:53Z",
+          "note": "freebuff: Scout radar now quotes every confirmed EVM pair x venue/fee lane x both directions with real cost terms, scans every wired flash lender, passes profitable routes to the existing executor path, pings live opportunities at a steady interval and counts replay consecutive hits; added red/green proofs 521-524."
+        }
+      ],
+      "estimateMin": 480,
+      "closed": "2026-12-30T08:44:53Z",
+      "proof": "Tests: 10 scout-radar tests and 16 replay-loop tests pass; red/green rows 521-524 recorded; verify exit 0."
+    },
+    {
       "id": "cross-chain-arbitrage-pricing-in-scout-radar",
       "title": "Cross-chain arbitrage pricing in scout radar",
       "state": "done",
@@ -5967,41 +6001,6 @@
         "branch": "main",
         "at": "2026-12-28T04:36:51Z",
         "expires": "2026-12-28T08:36:52Z"
-      }
-    },
-    {
-      "id": "complete-arbitrage-scout-radar-across-venues-len",
-      "title": "Complete arbitrage scout radar across venues, lenders, explorers and chains (2026-12-29)",
-      "state": "open",
-      "opened": "2026-12-29T01:28:20Z",
-      "next": "Push and rerun wrapup until ALL CHECKS PASS; report remaining Chenzo items.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-29T01:28:27Z",
-          "note": "freebuff: Claimed the arbitrage scout radar completion item."
-        },
-        {
-          "at": "2026-12-29T01:48:09Z",
-          "note": "freebuff: Added scout radar registry and validator (4 chains, venues incl. all matrix notRead venues with official docs+PST read times, 18 flash lenders with gaps 13/17/18 and no V4 flash id, Etherscan V2 single key, all-combination both-direction plan with Solana no-flash-lender blocker), docs/research/arbitrage-scout-docs-2026-12-29.md, scripts/scout-radar.ts + scout:radar script + rate-budget job, report-only /price relay webhook and tests, and System 1 send gate (SHADOW closed default, sends:false) + createSystemOneSender wiring with tests and red proofs 494-496."
-        },
-        {
-          "at": "2026-12-29T02:19:30Z",
-          "note": "freebuff: Fixed verify failures: docs/INDEX.md proof count 493 to 496; m325 relay dispatcher expected routes now includes /price."
-        },
-        {
-          "at": "2026-12-29T02:41:29Z",
-          "note": "freebuff: Added root CHANGELOG.md entry so the wrapup changelog check passes."
-        }
-      ],
-      "estimateMin": 480,
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/29209f5aad7a95c4f6245b81",
-        "at": "2026-12-29T02:41:29Z",
-        "expires": "2026-12-29T06:41:29Z"
       }
     }
   ]

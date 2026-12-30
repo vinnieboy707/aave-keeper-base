@@ -60,6 +60,10 @@ export interface ReplayStopRecord {
   netUsd?: number;
   netBps?: number;
   quoteId?: string;
+  /** Successful attempts in a row when the loop stopped. A revert or failed attempt resets it to 0. */
+  consecutiveHits: number;
+  /** Successful attempts in total when the loop stopped. */
+  totalHits: number;
   /** UTC ISO time the loop stopped. */
   atUtc: string;
   /** Same moment in America/Los_Angeles. */
@@ -103,6 +107,10 @@ export interface ReplayLoopAttempt {
   route: HotRoute;
   quote: ReplayLoopQuote;
   result: ReplayAttemptResult;
+  /** Successful attempts in a row after this attempt; 0 after a revert or failure. */
+  consecutiveHits: number;
+  /** Successful attempts in total after this attempt. */
+  totalHits: number;
   atUtc: string;
   atLosAngeles: string;
 }
@@ -207,6 +215,8 @@ export async function runReplayLoop(deps: ReplayLoopDeps): Promise<ReplayStopRec
   let loop = 0;
   let previousQuoteId: string | undefined;
   let previousQuoteAt: number | undefined;
+  let consecutiveHits = 0;
+  let totalHits = 0;
 
   const stop = (
     reason: ReplayStopReason,
@@ -225,6 +235,8 @@ export async function runReplayLoop(deps: ReplayLoopDeps): Promise<ReplayStopRec
       loop: loopNumber,
       reason,
       detail,
+      consecutiveHits,
+      totalHits,
       atUtc: stamp.utc,
       atLosAngeles: stamp.losAngeles,
       ...(quote === undefined
@@ -297,18 +309,31 @@ export async function runReplayLoop(deps: ReplayLoopDeps): Promise<ReplayStopRec
     }
 
     const result = await deps.send(quote);
+    const hit =
+      result.kind === 'success' &&
+      typeof result.netUsd === 'number' &&
+      Number.isFinite(result.netUsd) &&
+      result.netUsd > 0;
+    if (hit) {
+      consecutiveHits += 1;
+      totalHits += 1;
+    } else {
+      consecutiveHits = 0;
+    }
     const stamp = dualTime(now());
     deps.onAttempt?.({
       loop,
       route,
       quote,
       result,
+      consecutiveHits,
+      totalHits,
       atUtc: stamp.utc,
       atLosAngeles: stamp.losAngeles,
     });
 
     if (result.kind === 'success') {
-      if (typeof result.netUsd !== 'number' || !Number.isFinite(result.netUsd) || result.netUsd <= 0) {
+      if (!hit) {
         return stop(
           'attempt_failed',
           `attempt reported success with net USD ${String(result.netUsd)}; a zero or losing attempt is FAILED`,

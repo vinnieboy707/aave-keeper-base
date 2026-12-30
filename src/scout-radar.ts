@@ -25,7 +25,9 @@
  * 6. the combination plan: every pair x venue x flash lender x direction on
  *    every chain, with the blocker code for each combination that cannot run.
  */
-import type { ScoutLender, ScoutPair } from './system-one.js';
+import { decodeFunctionResult, encodeFunctionData, parseAbi, type Hex } from 'viem';
+import { dualTime } from './clock.js';
+import type { ScoutLender, ScoutPair, ScoutQuote } from './system-one.js';
 
 /** The chains inside the one scanner, in priority order. */
 export const SCOUT_SCAN_CHAINS = ['ethereum', 'base', 'arbitrum', 'solana'] as const;
@@ -589,4 +591,605 @@ export function unquotedVenueGaps(venues: readonly ScoutVenue[] = SCOUT_VENUES):
   return venues
     .filter((item) => item.quoteStatus !== 'QUOTED_IN_CODE')
     .map((item) => ({ id: item.id, chain: item.chain, why: item.note }));
+}
+
+// ---------------------------------------------------------------------------
+// Complete market catalog: every confirmed pair x every confirmed venue/fee
+// tier per chain. Addresses and fee tiers match data/venue-matrix-2026-12-28.json
+// and scripts/venue-matrix.ts. Both directions are quoted for every lane.
+// ---------------------------------------------------------------------------
+export type ScoutEvmChain = 'ethereum' | 'base' | 'arbitrum';
+
+export interface ScoutMarket {
+  id: string;
+  chain: ScoutEvmChain;
+  chainId: number;
+  tokenA: `0x${string}`;
+  tokenASymbol: string;
+  tokenADecimals: number;
+  tokenB: `0x${string}`;
+  tokenBSymbol: string;
+  tokenBDecimals: number;
+}
+
+export type ScoutLaneKind = 'uniswap-v3' | 'pancake-v3' | 'aerodrome-slipstream' | 'camelot-v3' | 'sushi-v2';
+
+export interface ScoutVenueLane {
+  /** Unique venue key including the fee tier or tick spacing. */
+  id: string;
+  /** Registry venue family id in SCOUT_VENUES. */
+  venueId: string;
+  chain: ScoutEvmChain;
+  kind: ScoutLaneKind;
+  factory: `0x${string}`;
+  quoter?: `0x${string}`;
+  /** Fee tier (hundredths of a bp) for V3 factories, tickSpacing for Slipstream, 0 otherwise. */
+  key: number;
+  /** Known LP fee in bps; null means read pool.fee() live (Slipstream, Camelot). */
+  feeBps: number | null;
+}
+
+const USDC_BY_CHAIN: Record<ScoutEvmChain, { chainId: number; token: `0x${string}` }> = {
+  ethereum: { chainId: 1, token: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48' },
+  base: { chainId: 8453, token: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913' },
+  arbitrum: { chainId: 42161, token: '0xaf88d065e77c8cc2239327c5edb3a432268e5831' },
+};
+
+function market(chain: ScoutEvmChain, symbol: string, token: `0x${string}`, decimals: number): ScoutMarket {
+  const usdc = USDC_BY_CHAIN[chain];
+  return {
+    id: `${chain}:${symbol}/USDC`,
+    chain,
+    chainId: usdc.chainId,
+    tokenA: token,
+    tokenASymbol: symbol,
+    tokenADecimals: decimals,
+    tokenB: usdc.token,
+    tokenBSymbol: 'USDC',
+    tokenBDecimals: 6,
+  };
+}
+
+/** Every pair the venue matrix confirmed against USDC on Ethereum, Base and Arbitrum. */
+export const SCOUT_MARKETS: readonly ScoutMarket[] = [
+  market('ethereum', 'WETH', '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2', 18),
+  market('ethereum', 'wstETH', '0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0', 18),
+  market('ethereum', 'WBTC', '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599', 8),
+  market('ethereum', 'DAI', '0x6b175474e89094c44da98b954eedeac495271d0f', 18),
+  market('ethereum', 'LINK', '0x514910771af9ca656af840dff83e8264ecf986ca', 18),
+  market('ethereum', 'AAVE', '0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9', 18),
+  market('ethereum', 'cbETH', '0xbe9895146f7af43049ca1c1ae358b0541ea49704', 18),
+  market('ethereum', 'USDT', '0xdac17f958d2ee523a2206206994597c13d831ec7', 6),
+  market('ethereum', 'rETH', '0xae78736cd615f374d3085123a210448e74fc6393', 18),
+  market('ethereum', 'UNI', '0x1f9840a85d5af5bf1d1762f925bdaddc4201f984', 18),
+  market('ethereum', 'cbBTC', '0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf', 8),
+  market('base', 'WETH', '0x4200000000000000000000000000000000000006', 18),
+  market('base', 'cbETH', '0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec22', 18),
+  market('base', 'wstETH', '0xc1cba3fcea344f92d9239c08c0568f6f2f0ee452', 18),
+  market('base', 'weETH', '0x04c0599ae5a44757c0af6f9ec3b93da8976c150a', 18),
+  market('base', 'cbBTC', '0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf', 8),
+  market('base', 'AAVE', '0x63706e401c06ac8513145b7687a14804d17f814b', 18),
+  market('arbitrum', 'DAI', '0xda10009cbd5d07dd0cecc66161fc93d7c9000da1', 18),
+  market('arbitrum', 'LINK', '0xf97f4df75117a78c1a5a0dbb814af92458539fb4', 18),
+  market('arbitrum', 'WBTC', '0x2f2a2543b76a4166549f7aab2e75bef0aefc5b0f', 8),
+  market('arbitrum', 'WETH', '0x82af49447d8a07e3bd95bd0d56f35241523fbab1', 18),
+  market('arbitrum', 'AAVE', '0xba5ddd1f9d7f570dc94a51479a000e3bce967196', 18),
+  market('arbitrum', 'wstETH', '0x5979d7b546e38e414f7e9822514be443a4800529', 18),
+  market('arbitrum', 'rETH', '0xec70dcb4a1efa46b8f2d97c310c9c4790ba5ffa8', 18),
+  market('arbitrum', 'weETH', '0x35751007a407ca6feffe80b3cb397736d2cf4dbe', 18),
+];
+
+const UNI_ETH_FACTORY = '0x1F98431c8aD98523631AE4a59f267346ea31F984' as const;
+const UNI_QUOTER = '0x61fFE014bA17989E743c5F6cB21bF9697530B21e' as const;
+const UNI_BASE_FACTORY = '0x33128a8fC17869897dcE68Ed026d694621f6FDfD' as const;
+const UNI_BASE_QUOTER = '0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a' as const;
+const PANCAKE_FACTORY = '0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865' as const;
+const PANCAKE_QUOTER = '0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997' as const;
+const SLIPSTREAM_FACTORY = '0x5e7BB104d84c7CB9B682AaC2F3d509f5F406809A' as const;
+const SLIPSTREAM_QUOTER = '0x254cF9E1E6e233aa1AC962CB9B05b2cfeAaE15b0' as const;
+const CAMELOT_FACTORY = '0x1a3c9B1d2F0529D97f2afC5136Cc23e58f1FD35B' as const;
+const CAMELOT_QUOTER = '0x0Fc73040b26E9bC8514fA028D998E73A254Fa76E' as const;
+const SUSHI_ETH_FACTORY = '0xC0AEe478e3658e2610c5F7A4A2E1777cE9e4f2Ac' as const;
+const SUSHI_ARB_FACTORY = '0xc35DADB65012eC5796536bD9864eD8773aBc74C4' as const;
+
+function uniLanes(chain: ScoutEvmChain, venueId: string, factory: `0x${string}`, quoter: `0x${string}`): ScoutVenueLane[] {
+  return [100, 500, 3000, 10000].map((fee) => ({
+    id: `${venueId}:${fee}`,
+    venueId,
+    chain,
+    kind: 'uniswap-v3' as const,
+    factory,
+    quoter,
+    key: fee,
+    feeBps: fee / 100,
+  }));
+}
+
+function pancakeLanes(chain: ScoutEvmChain, venueId: string): ScoutVenueLane[] {
+  return [100, 500, 2500, 10000].map((fee) => ({
+    id: `${venueId}:${fee}`,
+    venueId,
+    chain,
+    kind: 'pancake-v3' as const,
+    factory: PANCAKE_FACTORY,
+    quoter: PANCAKE_QUOTER,
+    key: fee,
+    feeBps: fee / 100,
+  }));
+}
+
+/** Every confirmed venue and fee tier or tick spacing on each chain. */
+export const SCOUT_VENUE_LANES: Record<ScoutEvmChain, readonly ScoutVenueLane[]> = {
+  ethereum: [
+    ...uniLanes('ethereum', 'ethereum-uniswap-v3', UNI_ETH_FACTORY, UNI_QUOTER),
+    ...pancakeLanes('ethereum', 'ethereum-pancakeswap-v3'),
+    { id: 'ethereum-sushiswap:0', venueId: 'ethereum-sushiswap', chain: 'ethereum', kind: 'sushi-v2', factory: SUSHI_ETH_FACTORY, key: 0, feeBps: 30 },
+  ],
+  base: [
+    ...uniLanes('base', 'base-uniswap-v3', UNI_BASE_FACTORY, UNI_BASE_QUOTER),
+    ...pancakeLanes('base', 'base-pancakeswap-v3'),
+    ...[1, 50, 100, 200, 2000].map((tick) => ({
+      id: `base-aerodrome-slipstream:${tick}`,
+      venueId: 'base-aerodrome-slipstream',
+      chain: 'base' as const,
+      kind: 'aerodrome-slipstream' as const,
+      factory: SLIPSTREAM_FACTORY,
+      quoter: SLIPSTREAM_QUOTER,
+      key: tick,
+      feeBps: null,
+    })),
+  ],
+  arbitrum: [
+    ...uniLanes('arbitrum', 'arbitrum-uniswap-v3', UNI_ETH_FACTORY, UNI_QUOTER),
+    ...pancakeLanes('arbitrum', 'arbitrum-pancakeswap-v3'),
+    { id: 'arbitrum-camelot-v3:0', venueId: 'arbitrum-camelot-v3', chain: 'arbitrum', kind: 'camelot-v3', factory: CAMELOT_FACTORY, quoter: CAMELOT_QUOTER, key: 0, feeBps: null },
+    { id: 'arbitrum-sushiswap:0', venueId: 'arbitrum-sushiswap', chain: 'arbitrum', kind: 'sushi-v2', factory: SUSHI_ARB_FACTORY, key: 0, feeBps: 30 },
+  ],
+};
+
+/** Every venue lane across the three EVM chains. */
+export const SCOUT_ALL_VENUE_LANES: readonly ScoutVenueLane[] = [
+  ...SCOUT_VENUE_LANES.ethereum,
+  ...SCOUT_VENUE_LANES.base,
+  ...SCOUT_VENUE_LANES.arbitrum,
+];
+
+export function scoutLaneByVenueKey(venueKey: string): ScoutVenueLane | undefined {
+  return SCOUT_ALL_VENUE_LANES.find((lane) => lane.id === venueKey);
+}
+
+/** Builds one ScoutPair per confirmed market with every venue lane on its chain. */
+export function scoutMarketPairs(chain?: ScoutEvmChain): ScoutPair[] {
+  return SCOUT_MARKETS.filter((entry) => chain === undefined || entry.chain === chain).map((entry) => ({
+    id: entry.id,
+    chain: entry.chain,
+    chainId: entry.chainId,
+    tokenA: entry.tokenA,
+    tokenB: entry.tokenB,
+    venues: SCOUT_VENUE_LANES[entry.chain].map((lane) => lane.id),
+  }));
+}
+
+// ---------------------------------------------------------------------------
+// Fresh per-venue quoting. Every scan makes new calls at one pinned block.
+// ---------------------------------------------------------------------------
+export type ScoutReadCall = (to: `0x${string}`, data: Hex) => Promise<Hex>;
+
+const ABI_GET_POOL_FEE = parseAbi(['function getPool(address tokenA, address tokenB, uint24 fee) view returns (address)']);
+const ABI_GET_POOL_TICK = parseAbi(['function getPool(address tokenA, address tokenB, int24 tickSpacing) view returns (address)']);
+const ABI_POOL_BY_PAIR = parseAbi(['function poolByPair(address tokenA, address tokenB) view returns (address)']);
+const ABI_GET_PAIR = parseAbi(['function getPair(address tokenA, address tokenB) view returns (address)']);
+const ABI_V2_PAIR = parseAbi([
+  'function token0() view returns (address)',
+  'function getReserves() view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast)',
+]);
+const ABI_POOL_FEE = parseAbi(['function fee() view returns (uint24)']);
+const ABI_QUOTER_V2 = parseAbi([
+  'function quoteExactInputSingle((address tokenIn,address tokenOut,uint256 amountIn,uint24 fee,uint160 sqrtPriceLimitX96) params) returns (uint256 amountOut,uint160 sqrtPriceX96After,uint32 initializedTicksCrossed,uint256 gasEstimate)',
+]);
+const ABI_SLIP_QUOTER = parseAbi([
+  'function quoteExactInputSingle((address tokenIn,address tokenOut,uint256 amountIn,int24 tickSpacing,uint160 sqrtPriceLimitX96) params) returns (uint256 amountOut,uint160 sqrtPriceX96After,uint32 initializedTicksCrossed,uint256 gasEstimate)',
+]);
+const ABI_ALGEBRA_QUOTER = parseAbi([
+  'function quoteExactInputSingle(address tokenIn, address tokenOut, uint256 amountIn, uint160 limitSqrtPrice) view returns (uint256 amountOut, uint16 fee)',
+]);
+
+export interface ScoutPoolRef {
+  pool: `0x${string}`;
+  feeBps: number;
+}
+
+export type ScoutSwapQuote =
+  | { ok: true; amountOut: bigint; feeBps: number; gasUnits: bigint; pool: `0x${string}` }
+  | { ok: false; reason: string };
+
+const ZERO_ADDRESS = /^0x0{40}$/i;
+const V2_FIXED_GAS_UNITS = 250_000n;
+
+function errLine(error: unknown): string {
+  return error instanceof Error ? error.message.split('\n')[0] ?? error.name : String(error);
+}
+
+async function callHex(call: ScoutReadCall, to: `0x${string}`, data: Hex): Promise<Hex> {
+  const result = await call(to, data);
+  if (typeof result !== 'string' || !/^0x[0-9a-fA-F]*$/.test(result)) {
+    throw new Error(`eth_call to ${to} returned a non-hex answer`);
+  }
+  return result as Hex;
+}
+
+async function resolveScoutPool(
+  market: ScoutMarket,
+  lane: ScoutVenueLane,
+  call: ScoutReadCall,
+  cache?: Map<string, ScoutPoolRef | null>,
+): Promise<ScoutPoolRef | null> {
+  const key = `${market.chain}:${market.id}:${lane.id}`;
+  if (cache?.has(key)) return cache.get(key) ?? null;
+  let pool: `0x${string}`;
+  try {
+    if (lane.kind === 'uniswap-v3' || lane.kind === 'pancake-v3') {
+      pool = decodeFunctionResult({
+        abi: ABI_GET_POOL_FEE,
+        functionName: 'getPool',
+        data: await callHex(call, lane.factory, encodeFunctionData({ abi: ABI_GET_POOL_FEE, functionName: 'getPool', args: [market.tokenA, market.tokenB, lane.key] })),
+      }) as `0x${string}`;
+    } else if (lane.kind === 'aerodrome-slipstream') {
+      pool = decodeFunctionResult({
+        abi: ABI_GET_POOL_TICK,
+        functionName: 'getPool',
+        data: await callHex(call, lane.factory, encodeFunctionData({ abi: ABI_GET_POOL_TICK, functionName: 'getPool', args: [market.tokenA, market.tokenB, lane.key] })),
+      }) as `0x${string}`;
+    } else if (lane.kind === 'camelot-v3') {
+      pool = decodeFunctionResult({
+        abi: ABI_POOL_BY_PAIR,
+        functionName: 'poolByPair',
+        data: await callHex(call, lane.factory, encodeFunctionData({ abi: ABI_POOL_BY_PAIR, functionName: 'poolByPair', args: [market.tokenA, market.tokenB] })),
+      }) as `0x${string}`;
+    } else {
+      pool = decodeFunctionResult({
+        abi: ABI_GET_PAIR,
+        functionName: 'getPair',
+        data: await callHex(call, lane.factory, encodeFunctionData({ abi: ABI_GET_PAIR, functionName: 'getPair', args: [market.tokenA, market.tokenB] })),
+      }) as `0x${string}`;
+    }
+  } catch (error) {
+    throw new Error(`pool lookup FAILED for ${market.id} on ${lane.id}: ${errLine(error)}`);
+  }
+  if (ZERO_ADDRESS.test(pool)) {
+    cache?.set(key, null);
+    return null;
+  }
+  let feeBps = lane.feeBps;
+  if (feeBps === null) {
+    try {
+      const raw = decodeFunctionResult({
+        abi: ABI_POOL_FEE,
+        functionName: 'fee',
+        data: await callHex(call, pool, encodeFunctionData({ abi: ABI_POOL_FEE, functionName: 'fee' })),
+      }) as number;
+      feeBps = Number(raw) / 100;
+    } catch (error) {
+      throw new Error(`pool.fee() FAILED for ${market.id} on ${lane.id} pool ${pool}: ${errLine(error)}`);
+    }
+  }
+  if (!Number.isFinite(feeBps) || feeBps < 0 || feeBps >= 10_000) {
+    throw new Error(`pool fee ${String(feeBps)} bps is outside 0..10000 for ${market.id} on ${lane.id}`);
+  }
+  const ref: ScoutPoolRef = { pool, feeBps };
+  cache?.set(key, ref);
+  return ref;
+}
+
+/** Fresh quote for one swap leg through one venue lane at the pinned block. */
+async function quoteScoutSwap(args: {
+  market: ScoutMarket;
+  lane: ScoutVenueLane;
+  tokenIn: `0x${string}`;
+  tokenOut: `0x${string}`;
+  amountIn: bigint;
+  call: ScoutReadCall;
+  cache?: Map<string, ScoutPoolRef | null>;
+}): Promise<ScoutSwapQuote> {
+  const { market, lane, tokenIn, tokenOut, amountIn, call, cache } = args;
+  if (amountIn <= 0n) return { ok: false, reason: 'amountIn is not positive' };
+  try {
+    const ref = await resolveScoutPool(market, lane, call, cache);
+    if (ref === null) return { ok: false, reason: `no pool for ${market.id} on ${lane.id}` };
+    if (lane.kind === 'sushi-v2') {
+      const token0 = decodeFunctionResult({
+        abi: ABI_V2_PAIR,
+        functionName: 'token0',
+        data: await callHex(call, ref.pool, encodeFunctionData({ abi: ABI_V2_PAIR, functionName: 'token0' })),
+      }) as `0x${string}`;
+      const reserves = decodeFunctionResult({
+        abi: ABI_V2_PAIR,
+        functionName: 'getReserves',
+        data: await callHex(call, ref.pool, encodeFunctionData({ abi: ABI_V2_PAIR, functionName: 'getReserves' })),
+      }) as readonly [bigint, bigint, number];
+      const tokenInIs0 = token0.toLowerCase() === tokenIn.toLowerCase();
+      const reserveIn = tokenInIs0 ? reserves[0] : reserves[1];
+      const reserveOut = tokenInIs0 ? reserves[1] : reserves[0];
+      if (reserveIn <= 0n || reserveOut <= 0n) return { ok: false, reason: `Sushi pair ${ref.pool} has zero reserve` };
+      const amountOut = (reserveOut * 997n * amountIn) / (reserveIn * 1000n + 997n * amountIn);
+      if (amountOut <= 0n) return { ok: false, reason: `Sushi quote returned zero out for ${market.id} on ${lane.id}` };
+      return { ok: true, amountOut, feeBps: ref.feeBps, gasUnits: V2_FIXED_GAS_UNITS, pool: ref.pool };
+    }
+    if (lane.quoter === undefined) return { ok: false, reason: `lane ${lane.id} has no quoter address` };
+    let amountOut: bigint;
+    let gasUnits: bigint;
+    if (lane.kind === 'uniswap-v3' || lane.kind === 'pancake-v3') {
+      const decoded = decodeFunctionResult({
+        abi: ABI_QUOTER_V2,
+        functionName: 'quoteExactInputSingle',
+        data: await callHex(
+          call,
+          lane.quoter,
+          encodeFunctionData({
+            abi: ABI_QUOTER_V2,
+            functionName: 'quoteExactInputSingle',
+            args: [{ tokenIn, tokenOut, amountIn, fee: lane.key, sqrtPriceLimitX96: 0n }],
+          }),
+        ),
+      }) as readonly [bigint, bigint, number, bigint];
+      amountOut = decoded[0];
+      gasUnits = decoded[3];
+    } else if (lane.kind === 'aerodrome-slipstream') {
+      const decoded = decodeFunctionResult({
+        abi: ABI_SLIP_QUOTER,
+        functionName: 'quoteExactInputSingle',
+        data: await callHex(
+          call,
+          lane.quoter,
+          encodeFunctionData({
+            abi: ABI_SLIP_QUOTER,
+            functionName: 'quoteExactInputSingle',
+            args: [{ tokenIn, tokenOut, amountIn, tickSpacing: lane.key, sqrtPriceLimitX96: 0n }],
+          }),
+        ),
+      }) as readonly [bigint, bigint, number, bigint];
+      amountOut = decoded[0];
+      gasUnits = decoded[3];
+    } else {
+      const decoded = decodeFunctionResult({
+        abi: ABI_ALGEBRA_QUOTER,
+        functionName: 'quoteExactInputSingle',
+        data: await callHex(
+          call,
+          lane.quoter,
+          encodeFunctionData({
+            abi: ABI_ALGEBRA_QUOTER,
+            functionName: 'quoteExactInputSingle',
+            args: [tokenIn, tokenOut, amountIn, 0n],
+          }),
+        ),
+      }) as readonly [bigint, number];
+      amountOut = decoded[0];
+      gasUnits = V2_FIXED_GAS_UNITS;
+    }
+    if (amountOut <= 0n) return { ok: false, reason: `quoter returned zero out for ${market.id} on ${lane.id}` };
+    if (gasUnits <= 0n) return { ok: false, reason: `quoter returned zero gas estimate for ${market.id} on ${lane.id}` };
+    return { ok: true, amountOut, feeBps: ref.feeBps, gasUnits, pool: ref.pool };
+  } catch (error) {
+    return { ok: false, reason: errLine(error) };
+  }
+}
+
+/** Input for buildScoutQuote. Every cost term is required and must be finite. */
+export interface ScoutQuoteTerms {
+  quoteId: string;
+  readAtUtc: string;
+  block: string;
+  grossOutputUsd: number;
+  inputUsd: number;
+  swapFeeLeg1Usd: number;
+  swapFeeLeg2Usd: number;
+  l2L1DataFeeUsd: number;
+  baseFeeUsd: number;
+  priorityFeeBidUsd: number;
+}
+
+/** Builds a ScoutQuote with every cost term filled in; a missing or negative term throws loud. */
+export function buildScoutQuote(terms: ScoutQuoteTerms): ScoutQuote {
+  if (terms.quoteId.trim() === '' || terms.readAtUtc.trim() === '' || terms.block.trim() === '') {
+    throw new Error('scout quote needs a quoteId, UTC readAtUtc and block');
+  }
+  const numeric: [string, number][] = [
+    ['grossOutputUsd', terms.grossOutputUsd],
+    ['inputUsd', terms.inputUsd],
+    ['swapFeeLeg1Usd', terms.swapFeeLeg1Usd],
+    ['swapFeeLeg2Usd', terms.swapFeeLeg2Usd],
+    ['l2L1DataFeeUsd', terms.l2L1DataFeeUsd],
+    ['baseFeeUsd', terms.baseFeeUsd],
+    ['priorityFeeBidUsd', terms.priorityFeeBidUsd],
+  ];
+  for (const [name, value] of numeric) {
+    if (!Number.isFinite(value) || value < 0) throw new Error(`scout quote ${name} must be a finite non-negative number, got ${String(value)}`);
+  }
+  return { ok: true, ...terms };
+}
+
+export interface ScoutDirectionQuoteInput {
+  market: ScoutMarket;
+  lane: ScoutVenueLane;
+  direction: 'A->B' | 'B->A';
+  /** Aave oracle USD price by lower-case token address. */
+  pricesUsd: Record<string, number>;
+  sizeUsd: number;
+  block: string;
+  gasPriceWei: bigint;
+  ethUsd: number;
+  l1FeeUsd: number;
+  readAtUtc: string;
+  quoteSeq: number;
+  call: ScoutReadCall;
+  cache?: Map<string, ScoutPoolRef | null>;
+}
+
+/** Quotes one full two-leg round trip (A->B then B->A, or B->A then A->B) fresh. */
+export async function quoteScoutDirection(input: ScoutDirectionQuoteInput): Promise<ScoutQuote> {
+  const { market, lane, direction, pricesUsd, sizeUsd, block, gasPriceWei, ethUsd, l1FeeUsd, readAtUtc, quoteSeq, call, cache } = input;
+  try {
+    if (!Number.isFinite(sizeUsd) || sizeUsd <= 0) return { ok: false, reason: `sizeUsd ${String(sizeUsd)} is not positive` };
+    if (!Number.isFinite(ethUsd) || ethUsd <= 0) return { ok: false, reason: `ethUsd ${String(ethUsd)} is not positive` };
+    if (!Number.isFinite(l1FeeUsd) || l1FeeUsd < 0) return { ok: false, reason: `l1FeeUsd ${String(l1FeeUsd)} is not a finite non-negative number` };
+    const firstIsA = direction === 'A->B';
+    const tokenIn = firstIsA ? market.tokenA : market.tokenB;
+    const tokenOut = firstIsA ? market.tokenB : market.tokenA;
+    const decIn = firstIsA ? market.tokenADecimals : market.tokenBDecimals;
+    const decOut = firstIsA ? market.tokenBDecimals : market.tokenADecimals;
+    const priceIn = pricesUsd[tokenIn.toLowerCase()];
+    const priceOut = pricesUsd[tokenOut.toLowerCase()];
+    if (priceIn === undefined || !Number.isFinite(priceIn) || priceIn <= 0) return { ok: false, reason: `no Aave oracle price for ${tokenIn}` };
+    if (priceOut === undefined || !Number.isFinite(priceOut) || priceOut <= 0) return { ok: false, reason: `no Aave oracle price for ${tokenOut}` };
+    const amountIn = BigInt(Math.floor((sizeUsd / priceIn) * 10 ** decIn));
+    if (amountIn <= 0n) return { ok: false, reason: 'size is too small to buy one input unit' };
+    const inputUsd = (Number(amountIn) / 10 ** decIn) * priceIn;
+    const leg1 = await quoteScoutSwap({ market, lane, tokenIn, tokenOut, amountIn, call, ...(cache === undefined ? {} : { cache }) });
+    if (!leg1.ok) return { ok: false, reason: `leg1: ${leg1.reason}` };
+    const leg2 = await quoteScoutSwap({ market, lane, tokenIn: tokenOut, tokenOut: tokenIn, amountIn: leg1.amountOut, call, ...(cache === undefined ? {} : { cache }) });
+    if (!leg2.ok) return { ok: false, reason: `leg2: ${leg2.reason}` };
+    const leg1OutUsd = (Number(leg1.amountOut) / 10 ** decOut) * priceOut;
+    const leg2OutUsd = (Number(leg2.amountOut) / 10 ** decIn) * priceIn;
+    const gasUnits = leg1.gasUnits + leg2.gasUnits;
+    const gasUsd = (Number(gasUnits) * Number(gasPriceWei) / 1e18) * ethUsd;
+    if (!Number.isFinite(gasUsd) || gasUsd < 0) return { ok: false, reason: `gas cost ${String(gasUsd)} is not a finite non-negative number` };
+    const swapFeeLeg1Usd = (inputUsd * leg1.feeBps) / 10_000;
+    const swapFeeLeg2Usd = (leg1OutUsd * leg2.feeBps) / 10_000;
+    return buildScoutQuote({
+      quoteId: `scout:${market.chain}:${block}:${lane.id}:${market.id}:${direction}:${quoteSeq}`,
+      readAtUtc,
+      block,
+      grossOutputUsd: leg2OutUsd,
+      inputUsd,
+      swapFeeLeg1Usd,
+      swapFeeLeg2Usd,
+      l2L1DataFeeUsd: l1FeeUsd,
+      baseFeeUsd: gasUsd,
+      priorityFeeBidUsd: 0,
+    });
+  } catch (error) {
+    return { ok: false, reason: errLine(error) };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Repeat behaviour: ping a live opportunity at a steady interval until the
+// gap closes. Back off once on the first rate-limit error, never twice.
+// ---------------------------------------------------------------------------
+export const SCOUT_PING_INTERVAL_MS = 60_000;
+export const SCOUT_PING_BACKOFF_MS = 300_000;
+
+export type ScoutPingQuote =
+  | { ok: true; netUsd: number; quoteId: string; readAtUtc: string; block: string }
+  | { ok: false; reason: string; rateLimited?: boolean };
+
+export type ScoutPingStopReason = 'gap_closed' | 'profit_floor' | 'quote_failed' | 'rate_limited' | 'max_pings' | 'stopped';
+
+export interface ScoutPingStopRecord {
+  reason: ScoutPingStopReason;
+  detail: string;
+  pings: number;
+  backoffs: number;
+  lastNetUsd?: number;
+  lastQuoteId?: string;
+  atUtc: string;
+  atLosAngeles: string;
+}
+
+export interface ScoutPingPing {
+  ping: number;
+  netUsd: number;
+  quoteId: string;
+  atUtc: string;
+  atLosAngeles: string;
+}
+
+export interface ScoutPingDeps {
+  quote: () => Promise<ScoutPingQuote> | ScoutPingQuote;
+  wait?: (ms: number) => Promise<void>;
+  now?: () => number;
+  floorUsd?: number;
+  intervalMs?: number;
+  backoffMs?: number;
+  maxPings?: number;
+  onPing?: (ping: ScoutPingPing) => void;
+  onStop?: (record: ScoutPingStopRecord) => void;
+}
+
+/** Pings a live opportunity at a steady interval until the gap closes. */
+export async function pingLiveOpportunity(deps: ScoutPingDeps): Promise<ScoutPingStopRecord> {
+  const wait = deps.wait ?? (async () => undefined);
+  const now = deps.now ?? (() => Date.now());
+  const intervalMs = deps.intervalMs ?? SCOUT_PING_INTERVAL_MS;
+  const backoffMs = deps.backoffMs ?? SCOUT_PING_BACKOFF_MS;
+  const floorUsd = deps.floorUsd ?? 0;
+  if (!Number.isFinite(intervalMs) || intervalMs <= 0) throw new Error(`ping interval must be positive, got ${String(intervalMs)}`);
+  if (!Number.isFinite(backoffMs) || backoffMs <= 0) throw new Error(`ping backoff must be positive, got ${String(backoffMs)}`);
+  if (!Number.isFinite(floorUsd) || floorUsd < 0) throw new Error(`ping floorUsd must be a finite non-negative number, got ${String(floorUsd)}`);
+  let pings = 0;
+  let backoffs = 0;
+  let lastNetUsd: number | undefined;
+  let lastQuoteId: string | undefined;
+
+  const stop = (reason: ScoutPingStopReason, detail: string): ScoutPingStopRecord => {
+    const stamp = dualTime(now());
+    const record: ScoutPingStopRecord = {
+      reason,
+      detail,
+      pings,
+      backoffs,
+      atUtc: stamp.utc,
+      atLosAngeles: stamp.losAngeles,
+      ...(lastNetUsd === undefined ? {} : { lastNetUsd }),
+      ...(lastQuoteId === undefined ? {} : { lastQuoteId }),
+    };
+    deps.onStop?.(record);
+    return record;
+  };
+
+  for (;;) {
+    if (deps.maxPings !== undefined && pings >= deps.maxPings) {
+      return stop('max_pings', `stopped at the ${deps.maxPings} ping cap`);
+    }
+    let quote: ScoutPingQuote;
+    try {
+      quote = await deps.quote();
+    } catch (error) {
+      quote = { ok: false, reason: errLine(error) };
+    }
+    if (!quote.ok) {
+      if (quote.rateLimited === true && backoffs === 0) {
+        backoffs += 1;
+        await wait(backoffMs);
+        continue;
+      }
+      if (quote.rateLimited === true) {
+        return stop('rate_limited', `rate limited again after one ${backoffMs} ms backoff: ${quote.reason}`);
+      }
+      return stop('quote_failed', quote.reason);
+    }
+    if (!Number.isFinite(quote.netUsd)) {
+      return stop('quote_failed', `fresh quote netUsd ${String(quote.netUsd)} is not finite`);
+    }
+    lastNetUsd = quote.netUsd;
+    lastQuoteId = quote.quoteId;
+    if (quote.netUsd <= floorUsd) {
+      const reason: ScoutPingStopReason = floorUsd > 0 ? 'profit_floor' : 'gap_closed';
+      return stop(reason, `net $${quote.netUsd.toFixed(6)} is at or below floor $${floorUsd}; the gap is closed`);
+    }
+    pings += 1;
+    const stamp = dualTime(now());
+    deps.onPing?.({
+      ping: pings,
+      netUsd: quote.netUsd,
+      quoteId: quote.quoteId,
+      atUtc: stamp.utc,
+      atLosAngeles: stamp.losAngeles,
+    });
+    if (deps.maxPings !== undefined && pings >= deps.maxPings) {
+      return stop('max_pings', `stopped at the ${deps.maxPings} ping cap`);
+    }
+    await wait(intervalMs);
+  }
 }

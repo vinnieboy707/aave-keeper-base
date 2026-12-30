@@ -558,3 +558,50 @@ test('stop reason mapping names each floor, cap, reserve and revert rule', () =>
   assert.equal(replayStopReasonFromGate('feeBudget', 'operator reserve short'), 'reserve');
   assert.equal(replayStopReasonFromGate('profitFloor', 'no profit'), 'policy_floor');
 });
+
+test('the loop counts consecutive hits back to back, resets the streak on a revert and stops when the profit floor is missed', async () => {
+  const results: ReplayAttemptResult[] = [
+    { kind: 'success', netUsd: 35 },
+    { kind: 'success', netUsd: 34 },
+    { kind: 'revert', reason: 'reverted once' },
+    { kind: 'success', netUsd: 33 },
+    { kind: 'success', netUsd: 32 },
+  ];
+  let sent = 0;
+  const { deps, attempts, sends } = makeDeps(
+    (loop) =>
+      loop <= 5
+        ? { ok: true, quote: quote(loop) }
+        : { ok: true, quote: quote(loop, { netUsd: 0, worstCaseGasUsd: 0 }) },
+    () => results[sent++] ?? { kind: 'success', netUsd: 30 },
+    { policy: policy({ minProfitOverGasUsd: 0 }), maxAttempts: 10 },
+  );
+  const stop = await runReplayLoop(deps);
+  assert.equal(stop.reason, 'policy_floor');
+  assert.equal(sends.length, 5);
+  assert.equal(attempts.length, 5);
+  assert.deepEqual(attempts.map((attempt) => attempt.consecutiveHits), [1, 2, 0, 1, 2]);
+  assert.deepEqual(attempts.map((attempt) => attempt.totalHits), [1, 2, 2, 3, 4]);
+  assert.equal(stop.consecutiveHits, 2);
+  assert.equal(stop.totalHits, 4);
+
+  const twice = makeDeps(
+    (loop) => ({ ok: true, quote: quote(loop) }),
+    () => ({ kind: 'revert', reason: 'reverted' }),
+  );
+  const revertStop = await runReplayLoop(twice.deps);
+  assert.equal(revertStop.reason, 'two_reverts');
+  assert.equal(revertStop.consecutiveHits, 0);
+  assert.equal(revertStop.totalHits, 0);
+  assert.deepEqual(twice.attempts.map((attempt) => attempt.consecutiveHits), [0, 0]);
+
+  const capped = makeDeps(
+    (loop) => ({ ok: true, quote: quote(loop) }),
+    () => ({ kind: 'success', netUsd: 35 }),
+    { maxAttempts: 2 },
+  );
+  const capStop = await runReplayLoop(capped.deps);
+  assert.equal(capStop.reason, 'attempt_limit');
+  assert.equal(capStop.consecutiveHits, 2);
+  assert.equal(capStop.totalHits, 2);
+});

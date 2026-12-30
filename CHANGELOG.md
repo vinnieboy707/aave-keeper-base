@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30 - scout radar full market catalog, venue/fee coverage, real cost terms, ping and replay hits
+
+- Added the complete confirmed EVM market catalog in `src/scout-radar.ts`: 25 pairs (Ethereum 11, Base 6, Arbitrum 8) with 34 venue/fee lanes (Ethereum 9, Base 13, Arbitrum 10), both directions, every wired flash lender in the plan and scan. Added fresh per-venue two-leg quoting at one pinned block (`quoteScoutDirection`, `quoteScoutSwap`), `buildScoutQuote` requiring every cost term, and `pingLiveOpportunity` with steady 60 s repeat, one 300 s backoff on the first rate-limit error and stops for gap closed, missed floor, quote failure or cap.
+- Wired `scripts/scout-radar.ts` and `scripts/system-one.ts` to quote every pair x venue lane x direction with real swap fee, L1 and gas terms, quote map keys that include the venue lane, all 18 lenders considered, and no zero-filled cost fields. `src/replay-loop.ts` now counts consecutive and total hits on every attempt and stop record, resetting on a revert or failure while keeping floor, cap and two-revert stops.
+- Added 4 tests in `tests/scout-radar.test.ts` and 1 in `tests/replay-loop.test.ts`; red/green proof rows 521-524 and KE-521 to KE-524. Stats 3,321 unit tests in 297 files. No key read or printed, no signature, no send.
+
 ## 2026-12-29 - one-time mainnet gas send tool (operator to owner)
 
 - Added `scripts/send-mainnet-gas.ts` (`CHAIN_ID=1 npm run send:mainnet-gas -- --confirm`) and its pure guards in `src/mainnet-gas.ts`: sends exactly 0.0008 ETH on Ethereum mainnet from the keeper operator wallet `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` to the cold owner wallet `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`; reads the key only from `OPERATER_OF_KEEPER_PRIVATE_KEY` in the environment or `$HOME/.config/aave-keeper/secrets.env`; never prints the key or an RPC URL; refuses any chain but 1 (config and RPC), any other recipient, any value but 0.0008 ETH, a total above the 0.001 ETH cap and a short operator balance; dry run prints nonce, chain, gas price, value, estimated fee and operator and owner balances before and after; sends only with `--confirm` and `DRY_RUN` not true.

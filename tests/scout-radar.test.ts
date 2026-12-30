@@ -11,18 +11,30 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { encodeFunctionResult, parseAbi, type Hex } from 'viem';
+import { netAfterFees } from '../src/executor-double-tap.js';
 import {
   SCOUT_APIS,
   SCOUT_FAILED_DOC_READS,
   SCOUT_FLASH_LENDERS,
+  SCOUT_MARKETS,
+  SCOUT_PING_BACKOFF_MS,
+  SCOUT_PING_INTERVAL_MS,
   SCOUT_SCAN_CHAINS,
   SCOUT_VENUES,
+  SCOUT_VENUE_LANES,
   SOLANA_NO_FLASH_LENDER,
   UNISWAP_V4_FLASH_ID_GAP,
   buildScoutPlan,
+  buildScoutQuote,
+  pingLiveOpportunity,
+  quoteScoutDirection,
   scoutLenderRows,
+  scoutLaneByVenueKey,
+  scoutMarketPairs,
   unquotedVenueGaps,
   validateScoutRegistry,
+  type ScoutPingQuote,
   type ScoutVenue,
 } from '../src/scout-radar.js';
 import type { ScoutLender, ScoutPair } from '../src/system-one.js';
@@ -213,4 +225,234 @@ test('scout radar: the plan keeps a loss one way as the opposite direction row a
   assert.equal(offChain.length, 2);
   assert.equal(offChain.every((row) => row.blocker === 'lender_not_on_chain'), true);
   assert.equal(plan.blockers.length, 4);
+});
+
+test('scout radar: every confirmed venue matrix pair, venue and fee tier is wired into the market catalog and both directions of the plan', () => {
+  const matrix = JSON.parse(readFileSync(new URL('../data/venue-matrix-2026-12-28.json', import.meta.url), 'utf8')) as {
+    venues: { chain: string; venueKind: string; feeBps: number | null; status: string; asset: string; token: string; quoteToken: string }[];
+  };
+  const okRows = matrix.venues.filter((row) => row.status === 'OK' && row.venueKind !== 'aave-oracle');
+  assert.ok(okRows.length >= 100);
+  for (const row of okRows) {
+    const chain = row.chain as 'ethereum' | 'base' | 'arbitrum';
+    const pair = SCOUT_MARKETS.find((entry) => entry.chain === chain && entry.tokenA.toLowerCase() === row.token.toLowerCase());
+    assert.ok(pair, `missing market for ${row.chain} ${row.asset}/USDC`);
+    assert.equal(pair.tokenB.toLowerCase(), row.quoteToken.toLowerCase());
+    const lanes = SCOUT_VENUE_LANES[chain].filter((lane) => lane.kind === row.venueKind);
+    assert.ok(lanes.length > 0, `missing venue kind ${row.venueKind} on ${chain}`);
+    if (row.venueKind === 'uniswap-v3' || row.venueKind === 'pancake-v3') {
+      assert.ok(lanes.some((lane) => lane.feeBps === row.feeBps), `missing ${row.venueKind} fee ${String(row.feeBps)} on ${chain}`);
+    }
+  }
+  for (const chain of ['ethereum', 'base', 'arbitrum'] as const) {
+    const lanes = SCOUT_VENUE_LANES[chain];
+    const pairs = scoutMarketPairs(chain);
+    assert.ok(pairs.length > 0);
+    const plan = buildScoutPlan(pairs, scoutLenderRows());
+    const laneKeys = new Set(plan.rows.filter((row) => row.chain === chain).map((row) => row.venue));
+    for (const lane of lanes) assert.ok(laneKeys.has(lane.id), `plan missing lane ${lane.id}`);
+    for (const pair of pairs) {
+      for (const lane of lanes) {
+        const rows = plan.rows.filter((row) => row.chain === chain && row.pairId === pair.id && row.venue === lane.id);
+        assert.ok(rows.some((row) => row.direction === 'A->B'), `missing A->B for ${pair.id} ${lane.id}`);
+        assert.ok(rows.some((row) => row.direction === 'B->A'), `missing B->A for ${pair.id} ${lane.id}`);
+      }
+    }
+  }
+  assert.equal(SCOUT_VENUE_LANES.ethereum.length, 9);
+  assert.equal(SCOUT_VENUE_LANES.base.length, 13);
+  assert.equal(SCOUT_VENUE_LANES.arbitrum.length, 10);
+  assert.equal(SCOUT_MARKETS.length, 25);
+  assert.ok(scoutLaneByVenueKey('base-aerodrome-slipstream:100'));
+  assert.equal(scoutLaneByVenueKey('base-aerodrome-v2:0'), undefined);
+});
+
+test('scout radar: a quote carries real swap fee and gas terms and net is gap minus pool fees, flash fee and gas', () => {
+  const quote = buildScoutQuote({
+    quoteId: 'q-1',
+    readAtUtc: '2026-12-30T00:00:00.000Z',
+    block: '100',
+    grossOutputUsd: 1005,
+    inputUsd: 1000,
+    swapFeeLeg1Usd: 0.5,
+    swapFeeLeg2Usd: 0.4,
+    l2L1DataFeeUsd: 0.1,
+    baseFeeUsd: 1.2,
+    priorityFeeBidUsd: 0,
+  });
+  assert.equal(quote.ok, true);
+  const flashFeeUsd = (1000 * 5) / 10_000;
+  const net = netAfterFees({
+    grossOutputUsd: quote.grossOutputUsd as number,
+    inputUsd: quote.inputUsd as number,
+    flashLenderFeeUsd: flashFeeUsd,
+    swapFeeLeg1Usd: quote.swapFeeLeg1Usd as number,
+    swapFeeLeg2Usd: quote.swapFeeLeg2Usd as number,
+    l2L1DataFeeUsd: quote.l2L1DataFeeUsd as number,
+    baseFeeUsd: quote.baseFeeUsd as number,
+    priorityFeeBidUsd: quote.priorityFeeBidUsd as number,
+  });
+  assert.ok(Math.abs(net.netUsd - (5 - 0.5 - 0.4 - 0.1 - 1.2 - 0.5)) < 1e-9);
+  assert.throws(() => buildScoutQuote({
+    quoteId: 'q-2',
+    readAtUtc: '2026-12-30T00:00:00.000Z',
+    block: '100',
+    grossOutputUsd: 1005,
+    inputUsd: 1000,
+    swapFeeLeg1Usd: Number.NaN,
+    swapFeeLeg2Usd: 0.4,
+    l2L1DataFeeUsd: 0,
+    baseFeeUsd: 1,
+    priorityFeeBidUsd: 0,
+  }), /swapFeeLeg1Usd must be a finite non-negative number/);
+  assert.throws(() => buildScoutQuote({
+    quoteId: '',
+    readAtUtc: '2026-12-30T00:00:00.000Z',
+    block: '100',
+    grossOutputUsd: 1000,
+    inputUsd: 1000,
+    swapFeeLeg1Usd: 0,
+    swapFeeLeg2Usd: 0,
+    l2L1DataFeeUsd: 0,
+    baseFeeUsd: 0,
+    priorityFeeBidUsd: 0,
+  }), /quoteId/);
+});
+
+test('scout radar: the live quote engine quotes both directions on a venue lane with nonzero swap fees, gas and L1 terms and a fresh quote id each scan', async () => {
+  const market = SCOUT_MARKETS.find((entry) => entry.chain === 'ethereum' && entry.tokenASymbol === 'WETH');
+  assert.ok(market);
+  const lane = SCOUT_VENUE_LANES.ethereum.find((entry) => entry.kind === 'sushi-v2');
+  assert.ok(lane);
+  const pair = '0x00000000000000000000000000000000000000f1' as const;
+  const abi = parseAbi([
+    'function getPair(address tokenA, address tokenB) view returns (address)',
+    'function token0() view returns (address)',
+    'function getReserves() view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast)',
+  ]);
+  const call = async (to: `0x${string}`, data: Hex): Promise<Hex> => {
+    if (to.toLowerCase() === lane.factory.toLowerCase()) {
+      return encodeFunctionResult({ abi, functionName: 'getPair', result: pair });
+    }
+    if (to.toLowerCase() === pair.toLowerCase()) {
+      const selector = data.slice(0, 10);
+      if (selector === '0x0dfe1681') return encodeFunctionResult({ abi, functionName: 'token0', result: market.tokenA });
+      if (selector === '0x0902f1ac') {
+        return encodeFunctionResult({ abi, functionName: 'getReserves', result: [1_000_000n * 10n ** 18n, 3_000_000n * 10n ** 6n, 0] });
+      }
+    }
+    throw new Error(`unexpected call to ${to} data ${data.slice(0, 10)}`);
+  };
+  const base = {
+    market,
+    lane,
+    pricesUsd: { [market.tokenA.toLowerCase()]: 3000, [market.tokenB.toLowerCase()]: 1 },
+    sizeUsd: 500,
+    block: '100',
+    gasPriceWei: 10_000_000_000n,
+    ethUsd: 3000,
+    l1FeeUsd: 0.1,
+    readAtUtc: '2026-12-30T00:00:00.000Z',
+    call,
+  };
+  const ab = await quoteScoutDirection({ ...base, direction: 'A->B', quoteSeq: 1 });
+  const ba = await quoteScoutDirection({ ...base, direction: 'B->A', quoteSeq: 1 });
+  const fresh = await quoteScoutDirection({ ...base, direction: 'A->B', quoteSeq: 2 });
+  assert.equal(ab.ok, true);
+  assert.equal(ba.ok, true);
+  assert.equal(fresh.ok, true);
+  assert.match(ab.quoteId ?? '', /ethereum-sushiswap:0:ethereum:WETH\/USDC:A->B:1$/);
+  assert.match(ba.quoteId ?? '', /B->A:1$/);
+  assert.notEqual(ab.quoteId, fresh.quoteId);
+  assert.equal(ab.block, '100');
+  assert.ok((ab.swapFeeLeg1Usd ?? 0) > 0);
+  assert.ok((ab.swapFeeLeg2Usd ?? 0) > 0);
+  assert.ok((ab.baseFeeUsd ?? 0) > 0);
+  assert.equal(ab.l2L1DataFeeUsd, 0.1);
+  assert.ok((ab.grossOutputUsd ?? 0) < (ab.inputUsd ?? 0), 'a round trip through one pool loses fees and must quote less output than input');
+  const net = netAfterFees({
+    grossOutputUsd: ab.grossOutputUsd as number,
+    inputUsd: ab.inputUsd as number,
+    flashLenderFeeUsd: ((ab.inputUsd as number) * 5) / 10_000,
+    swapFeeLeg1Usd: ab.swapFeeLeg1Usd as number,
+    swapFeeLeg2Usd: ab.swapFeeLeg2Usd as number,
+    l2L1DataFeeUsd: ab.l2L1DataFeeUsd as number,
+    baseFeeUsd: ab.baseFeeUsd as number,
+    priorityFeeBidUsd: ab.priorityFeeBidUsd as number,
+  });
+  const gap = (ab.grossOutputUsd as number) - (ab.inputUsd as number);
+  const expected = gap - (ab.swapFeeLeg1Usd as number) - (ab.swapFeeLeg2Usd as number) - ((ab.inputUsd as number) * 5) / 10_000 - 0.1 - (ab.baseFeeUsd as number);
+  assert.ok(Math.abs(net.netUsd - expected) < 1e-6);
+  assert.ok(net.netUsd < 0);
+});
+
+test('scout radar: ping repeats a live opportunity at a steady interval, backs off once on a rate limit and stops when the gap closes or the floor is missed', async () => {
+  const waits: number[] = [];
+  const pings: number[] = [];
+  const quotes: ScoutPingQuote[] = [
+    { ok: true, netUsd: 3.5, quoteId: 'q-1', readAtUtc: '2026-12-30T00:00:00.000Z', block: '100' },
+    { ok: false, reason: 'HTTP 429', rateLimited: true },
+    { ok: true, netUsd: 2.5, quoteId: 'q-2', readAtUtc: '2026-12-30T00:06:00.000Z', block: '101' },
+    { ok: true, netUsd: 1.5, quoteId: 'q-3', readAtUtc: '2026-12-30T00:07:00.000Z', block: '102' },
+    { ok: true, netUsd: 0, quoteId: 'q-4', readAtUtc: '2026-12-30T00:08:00.000Z', block: '103' },
+  ];
+  let index = 0;
+  const stops: string[] = [];
+  const stop = await pingLiveOpportunity({
+    quote: () => quotes[index++] ?? { ok: false, reason: 'ran out of quotes' },
+    wait: async (ms) => {
+      waits.push(ms);
+    },
+    now: () => Date.parse('2026-12-30T00:10:00.000Z'),
+    onPing: (ping) => pings.push(ping.ping),
+    onStop: (record) => stops.push(record.reason),
+  });
+  assert.equal(stop.reason, 'gap_closed');
+  assert.equal(stop.pings, 3);
+  assert.equal(stop.backoffs, 1);
+  assert.deepEqual(pings, [1, 2, 3]);
+  assert.deepEqual(waits, [SCOUT_PING_INTERVAL_MS, SCOUT_PING_BACKOFF_MS, SCOUT_PING_INTERVAL_MS, SCOUT_PING_INTERVAL_MS]);
+  assert.equal(stops.length, 1);
+  assert.equal(stop.lastNetUsd, 0);
+  assert.equal(stop.lastQuoteId, 'q-4');
+
+  const floorWait: number[] = [];
+  let floorIndex = 0;
+  const floorQuotes: ScoutPingQuote[] = [
+    { ok: true, netUsd: 2, quoteId: 'f-1', readAtUtc: '2026-12-30T00:00:00.000Z', block: '100' },
+    { ok: true, netUsd: 0.4, quoteId: 'f-2', readAtUtc: '2026-12-30T00:01:00.000Z', block: '101' },
+  ];
+  const floorStop = await pingLiveOpportunity({
+    quote: () => floorQuotes[floorIndex++] ?? { ok: false, reason: 'out' },
+    wait: async (ms) => {
+      floorWait.push(ms);
+    },
+    floorUsd: 0.5,
+  });
+  assert.equal(floorStop.reason, 'profit_floor');
+  assert.notEqual(floorStop.reason, 'gap_closed');
+  assert.deepEqual(floorWait, [SCOUT_PING_INTERVAL_MS]);
+
+  const rateWaits: number[] = [];
+  const rateStop = await pingLiveOpportunity({
+    quote: () => ({ ok: false, reason: 'HTTP 429 twice', rateLimited: true }),
+    wait: async (ms) => {
+      rateWaits.push(ms);
+    },
+  });
+  assert.equal(rateStop.reason, 'rate_limited');
+  assert.equal(rateStop.backoffs, 1);
+  assert.deepEqual(rateWaits, [SCOUT_PING_BACKOFF_MS], 'only one rate-limit backoff, never a retry loop');
+
+  const cappedWaits: number[] = [];
+  const capped = await pingLiveOpportunity({
+    quote: () => ({ ok: true, netUsd: 1, quoteId: 'c', readAtUtc: '2026-12-30T00:00:00.000Z', block: '1' }),
+    wait: async (ms) => {
+      cappedWaits.push(ms);
+    },
+    maxPings: 2,
+  });
+  assert.equal(capped.reason, 'max_pings');
+  assert.equal(capped.pings, 2);
+  assert.deepEqual(cappedWaits, [SCOUT_PING_INTERVAL_MS]);
 });

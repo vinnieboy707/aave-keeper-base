@@ -940,7 +940,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `site:check` | npm script | tsx scripts/site-check.ts | `package.json` | manual |
 | `site:serve` | npm script | tsx scripts/site-serve.ts | `package.json` | manual |
 | `sizing.ts` | module | Sizes one trade from measured exit depth, the measured ticket floor, the hard cap and the lender's capacity, and names the binding limit when it refuses. | `src/sizing.ts` | sizing.test.ts, m341-decisions.test.ts |
-| `SLIPPAGE_BPS` | env | 30 | `.env.example` | src/config.ts, src/cross-chain-radar.ts, src/market.ts, scripts/scout-radar.ts, scripts/system-one.ts |
+| `SLIPPAGE_BPS` | env | 30 | `.env.example` | src/config.ts, src/cross-chain-radar.ts, src/market.ts, scripts/scout-radar.ts |
 | `SOL_RPC` | env | (empty; set at runtime) | `.env.example` | src/arbitrage-playbooks.ts, src/chains.ts, src/eyes.ts, src/scout-radar.ts, src/solana.ts, scripts/daily-ops.ts, scripts/import-secrets.mjs, scripts/scout-radar.ts, scripts/solana-scan.ts, scripts/venue-lender-matrix.ts |
 | `SOL_WSS` | env | (empty; set at runtime) | `.env.example` | scripts/import-secrets.mjs |
 | `sol:scan` | npm script | tsx scripts/solana-scan.ts | `package.json` | manual |

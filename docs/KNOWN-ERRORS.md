@@ -2,7 +2,7 @@
 
 One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md): the fault, the fix commit when the proof records one (otherwise "not recorded in TEST-RED-PROOFS row N"), the guarding test as "file :: test name", and the proof row it comes from. The ledger is checked by `npm run check:known-errors`: a row whose test does not exist in the repo is an orphan and fails, and a new fault row in TEST-RED-PROOFS.md with no ledger row fails. To add a fault, add its proof row and its ledger row together.
 
-520 rows, each naming an existing test.
+524 rows, each naming an existing test.
 
 | ID | Fault | Fix commit | Guarding test | Source |
 | --- | --- | --- | --- | --- |
@@ -526,3 +526,7 @@ One row per past fault already recorded in [docs/TEST-RED-PROOFS.md](TEST-RED-PR
 | KE-518 | Backlog classifier dropped the backrun flag | not recorded in TEST-RED-PROOFS row 518 | `tests/arb-backlog-gaps.test.ts :: separates a plain two-pool non-V3 trade from a backrun and from a three-pool route` | TEST-RED-PROOFS row 518 |
 | KE-519 | Backlog classifier missed three-pool routes when the threshold was raised | not recorded in TEST-RED-PROOFS row 519 | `tests/arb-backlog-gaps.test.ts :: separates a plain two-pool non-V3 trade from a backrun and from a three-pool route` | TEST-RED-PROOFS row 519 |
 | KE-520 | Backlog classifier accepted fee tiers outside 500/3000 | not recorded in TEST-RED-PROOFS row 520 | `tests/arb-backlog-gaps.test.ts :: lets the scanner see a synthetic covered two-pool WETH/USDC Uniswap V3 500/3000 trade` | TEST-RED-PROOFS row 520 |
+| KE-521 | Scout radar venue lane catalog dropped a fee tier | not recorded in TEST-RED-PROOFS row 521 | `tests/scout-radar.test.ts :: scout radar: every confirmed venue matrix pair, venue and fee tier is wired into the market catalog and both directions of the plan` | TEST-RED-PROOFS row 521 |
+| KE-522 | Scout radar quote returned zero swap fee terms | not recorded in TEST-RED-PROOFS row 522 | `tests/scout-radar.test.ts :: scout radar: the live quote engine quotes both directions on a venue lane with nonzero swap fees, gas and L1 terms and a fresh quote id each scan` | TEST-RED-PROOFS row 522 |
+| KE-523 | Scout radar live ping stopped repeating | not recorded in TEST-RED-PROOFS row 523 | `tests/scout-radar.test.ts :: scout radar: ping repeats a live opportunity at a steady interval, backs off once on a rate limit and stops when the gap closes or the floor is missed` | TEST-RED-PROOFS row 523 |
+| KE-524 | Replay loop stopped counting consecutive hits | not recorded in TEST-RED-PROOFS row 524 | `tests/replay-loop.test.ts :: the loop counts consecutive hits back to back, resets the streak on a revert and stops when the profit floor is missed` | TEST-RED-PROOFS row 524 |

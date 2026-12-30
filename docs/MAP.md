@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 320 |
-| Exported functions | 1250 |
-| Calls mapped | 6305 |
-| Tested by a call | 1250 |
+| Exported functions | 1255 |
+| Calls mapped | 6331 |
+| Tested by a call | 1255 |
 | Untested | 0 |
 
 ## What the map records
@@ -2291,11 +2291,11 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `replayStopReasonFromVerdict` | 130 | `rule: string`, `reason: string` | ReplayStopReason (partial) | none | `includes` | yes |
-| `replayStopReasonFromRefusal` | 147 | `rule: string`, `reason: string` | ReplayStopReason (partial) | none | `test` | yes |
-| `replayStopReasonFromPolicy` | 160 | `rule: string`, `reason: string` | ReplayStopReason (partial) | none | `trim` | yes |
-| `replayStopReasonFromGate` | 174 | `rule: string`, `reason: string` | ReplayStopReason (partial) | none | `replayStopReasonFromPolicy`, `replayStopReasonFromRefusal` | yes |
-| `runReplayLoop` | 202 | `deps: ReplayLoopDeps` | Promise<ReplayStopRecord> (partial) | none | `String`, `dualTime`, `freshQuote`, `isFinite`, `max`, `now`, `onAttempt`, `onStop`, `parse`, `replayStopReasonFromVerdict`, `replayVerdict`, `send`, `state`, `stop`, `stringify`, `test`, `trim`, `wait` | yes |
+| `replayStopReasonFromVerdict` | 138 | `rule: string`, `reason: string` | ReplayStopReason (partial) | none | `includes` | yes |
+| `replayStopReasonFromRefusal` | 155 | `rule: string`, `reason: string` | ReplayStopReason (partial) | none | `test` | yes |
+| `replayStopReasonFromPolicy` | 168 | `rule: string`, `reason: string` | ReplayStopReason (partial) | none | `trim` | yes |
+| `replayStopReasonFromGate` | 182 | `rule: string`, `reason: string` | ReplayStopReason (partial) | none | `replayStopReasonFromPolicy`, `replayStopReasonFromRefusal` | yes |
+| `runReplayLoop` | 210 | `deps: ReplayLoopDeps` | Promise<ReplayStopRecord> (partial) | none | `String`, `dualTime`, `freshQuote`, `isFinite`, `max`, `now`, `onAttempt`, `onStop`, `parse`, `replayStopReasonFromVerdict`, `replayVerdict`, `send`, `state`, `stop`, `stringify`, `test`, `trim`, `wait` | yes |
 
 ## `src/replay.ts`
 
@@ -2391,10 +2391,15 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `validateScoutRegistry` | 399 | `venues: readonly ScoutVenue[]` (optional), `lenders: readonly ScoutFlashLender[]` (optional), `apis: readonly ScoutApiSource[]` (optional) | ScoutRegistryValidation · keys: `counts`, `ok`, `problems` | none | `add`, `filter`, `find`, `from`, `has`, `includes`, `isFinite`, `map`, `push`, `some`, `sort`, `startsWith`, `stringify`, `test`, `trim` | yes |
-| `scoutLenderRows` | 484 | `lenders: readonly ScoutFlashLender[]` (optional) | ScoutLender[] (partial) | none | `map` | yes |
-| `buildScoutPlan` | 535 | `pairs: readonly ScoutPair[]`, `lenders: readonly ScoutLender[]` | ScoutPlan · keys: `blockers`, `byChain`, `eligible`, `rows`, `total` | none | `filter`, `includes`, `isFinite`, `push` | yes |
-| `unquotedVenueGaps` | 588 | `venues: readonly ScoutVenue[]` (optional) | { id: string; chain: string; why: string }[] (partial) | none | `filter`, `map` | yes |
+| `validateScoutRegistry` | 401 | `venues: readonly ScoutVenue[]` (optional), `lenders: readonly ScoutFlashLender[]` (optional), `apis: readonly ScoutApiSource[]` (optional) | ScoutRegistryValidation · keys: `counts`, `ok`, `problems` | none | `add`, `filter`, `find`, `from`, `has`, `includes`, `isFinite`, `map`, `push`, `some`, `sort`, `startsWith`, `stringify`, `test`, `trim` | yes |
+| `scoutLenderRows` | 486 | `lenders: readonly ScoutFlashLender[]` (optional) | ScoutLender[] (partial) | none | `map` | yes |
+| `buildScoutPlan` | 537 | `pairs: readonly ScoutPair[]`, `lenders: readonly ScoutLender[]` | ScoutPlan · keys: `blockers`, `byChain`, `eligible`, `rows`, `total` | none | `filter`, `includes`, `isFinite`, `push` | yes |
+| `unquotedVenueGaps` | 590 | `venues: readonly ScoutVenue[]` (optional) | { id: string; chain: string; why: string }[] (partial) | none | `filter`, `map` | yes |
+| `scoutLaneByVenueKey` | 757 | `venueKey: string` | ScoutVenueLane \| undefined (partial) | none | `find` | yes |
+| `scoutMarketPairs` | 762 | `chain: ScoutEvmChain` (optional) | ScoutPair[] (partial) | none | `filter`, `map` | yes |
+| `buildScoutQuote` | 993 | `terms: ScoutQuoteTerms` | ScoutQuote (partial) · keys: `ok` | none | `String`, `isFinite`, `trim` | yes |
+| `quoteScoutDirection` | 1030 | `input: ScoutDirectionQuoteInput` | Promise<ScoutQuote> (partial) · keys: `ok`, `reason` | none | `BigInt`, `Number`, `String`, `buildScoutQuote`, `errLine`, `floor`, `isFinite`, `quoteScoutSwap`, `toLowerCase` | yes |
+| `pingLiveOpportunity` | 1121 | `deps: ScoutPingDeps` | Promise<ScoutPingStopRecord> (partial) | none | `String`, `dualTime`, `errLine`, `isFinite`, `now`, `onPing`, `onStop`, `quote`, `stop`, `toFixed`, `wait` | yes |
 
 ## `src/secrets.ts`
 

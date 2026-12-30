@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-30 - Scout radar full pair x venue x fee x lender scan, real cost terms, ping and replay hits
+
+spec-version: 41
+spec-sha256: 351a5c981a061bfb01e1ecd32707ee16f9f3cc7c89dd1054f6b68f62bd246eef
+
+- **What changed.** Added the complete EVM market catalog in `src/scout-radar.ts`: 25 confirmed pairs (11 Ethereum, 6 Base, 8 Arbitrum) x 34 venue lanes (9 Ethereum, 13 Base, 10 Arbitrum: Uniswap V3 100/500/3000/10000, PancakeSwap V3 100/500/2500/10000, Base Slipstream tick spacings 1/50/100/200/2000, Arbitrum Camelot V3 and SushiSwap V2, Ethereum SushiSwap V2) x both directions. Added `quoteScoutDirection`/`quoteScoutSwap` for fresh per-venue two-leg quotes at one pinned block, `buildScoutQuote` that requires every cost term (gross output, input, both swap fee legs, L1 fee, gas base fee, priority bid), `scoutMarketPairs`, and `pingLiveOpportunity` (steady 60 s ping, one 300 s backoff on the first rate-limit error, stop on gap closed, missed floor, quote failure, cap). `scripts/scout-radar.ts` and `scripts/system-one.ts` now quote every pair x venue lane x both directions with real fee/gas terms (no zero-filled costs), scan every wired flash lender, and map quotes by venue key. `src/replay-loop.ts` now records `consecutiveHits` and `totalHits` on every attempt and stop record, resets on reverts or failures, and still stops on floor, caps or two reverts.
+- **Proofs.** Red/green proof rows 521-524 and KE-521 to KE-524 (each red exit 1, restored, green exit 0): catalog lane break, zero swap fee term, ping repeat stop, replay hit counter. Stats 3,321 unit tests in 297 files.
+- **Remaining items.** key/signature/money: open send gate and live sender/receipt in the runner, every key-gated source (price API, alert channel, Supabase, SOL_RPC, 1inch), any transaction. decision: widen execution contracts beyond WETH/USDC Uniswap V3 500/3000, backrun/order-flow scope. outside live fact: unconfirmed venue pool keys (Uniswap V4, Curve, Balancer V2, Aerodrome V2, Camelot V2, BaseSwap, Base SushiSwap), positive live route after costs. No key read or printed, no signature, no send.
+
 ## 2026-12-29 - Backlogged arbitrage winners and scanner gap flags
 
 spec-version: 41

@@ -1319,6 +1319,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/route-plan.ts` | 1 | → | `src/pool-board.ts` | 1 | same tier |
 | `src/route-plan.ts` | 1 | → | `src/route-encode.ts` | 1 | same tier |
 | `src/rpc-pool.ts` | 2 | → | `src/rate-budget.ts` | 0 | Tier 2 consumes money code |
+| `src/scout-radar.ts` | 2 | → | `src/clock.ts` | 1 | Tier 2 consumes money code |
 | `src/scout-radar.ts` | 2 | → | `src/system-one.ts` | 2 | same tier |
 | `src/self-maintain.ts` | 2 | → | `src/rate-budget.ts` | 0 | Tier 2 consumes money code |
 | `src/self-repair.ts` | 2 | → | `src/death-loop.ts` | 1 | Tier 2 consumes money code |
@@ -1372,7 +1373,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/policy.ts` | 1 | 17 | `src/allow-paths.ts`<br>`src/arbitrage.ts`<br>`src/attempts.ts`<br>`src/caps.ts`<br>`src/continuous-runner.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts`<br>`src/replay.ts` |
 | `src/abi.ts` | 0 | 15 | `src/bundle-preflight.ts`<br>`src/chains.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/payout.ts`<br>`src/pool-liquidity.ts`<br>`src/prepared.ts`<br>`src/triggers.ts` |
 | `src/chain.ts` | 0 | 15 | `src/bundle-preflight.ts`<br>`src/execute.ts`<br>`src/flash-fee.ts`<br>`src/flash.ts`<br>`src/l1-fee.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/prepared.ts`<br>`src/triggers.ts` |
-| `src/clock.ts` | 1 | 14 | `src/arbitrage.ts`<br>`src/attempts.ts`<br>`src/logger.ts`<br>`src/replay-loop.ts` |
+| `src/clock.ts` | 1 | 15 | `src/arbitrage.ts`<br>`src/attempts.ts`<br>`src/logger.ts`<br>`src/replay-loop.ts` |
 | `src/config.ts` | 1 | 13 | `src/chain.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts`<br>`src/signer.ts` |
 | `src/health-exact.ts` | 1 | 11 | `src/hot-list.ts`<br>`src/market.ts`<br>`src/triggers.ts` |
 | `src/profit-floor.ts` | 0 | 11 | `src/arbitrage.ts`<br>`src/attempts.ts`<br>`src/gas-bid.ts`<br>`src/market.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay.ts`<br>`src/sizing.ts` |
