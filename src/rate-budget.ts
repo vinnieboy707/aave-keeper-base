@@ -553,7 +553,7 @@ export class RateBudgetController {
   /** The row for a host name or URL, when one exists. */
   hostIdFor(urlOrHost: string): string | undefined {
     let host = urlOrHost.toLowerCase();
-    if (/^https?:\/\//.test(host)) {
+    if (/^[a-z][a-z0-9+.-]*:\/\//.test(host)) {
       try {
         host = new URL(urlOrHost).host.toLowerCase();
       } catch {

@@ -406,3 +406,12 @@ test('limit helpers, the shared controller and the live record stay consistent a
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('websocket RPC URLs map to the same host row as http', () => {
+  const cfg = fixture([host({ id: 'eth-drpc', host: 'eth.drpc.org' })], [{ id: 'job', description: 'ws fixture', hosts: ['eth-drpc'] }]);
+  const controller = new RateBudgetController(cfg, { now: () => NOW, sleep: async () => undefined });
+  assert.equal(controller.hostIdFor('https://eth.drpc.org'), 'eth-drpc');
+  assert.equal(controller.hostIdFor('wss://eth.drpc.org/'), 'eth-drpc');
+  assert.equal(controller.hostIdFor('wss://eth.drpc.org'), 'eth-drpc');
+  assert.equal(controller.hostIdFor('ws://eth.drpc.org'), 'eth-drpc');
+});

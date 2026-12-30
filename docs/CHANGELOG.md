@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-30 - websocket RPC URLs map to the shared rate-budget host row
+
+spec-version: 41
+spec-sha256: 351a5c981a061bfb01e1ecd32707ee16f9f3cc7c89dd1054f6b68f62bd246eef
+
+- **What changed.** `RateBudgetController.hostIdFor()` in `src/rate-budget.ts` now parses any URL scheme (`^[a-z][a-z0-9+.-]*://`), so a websocket URL such as `wss://eth.drpc.org/` maps to the same host id (`eth-drpc`) as `https://eth.drpc.org`. This clears the keeper startup refusal `every RPC host is in cooldown ... is not in the rate table`.
+- **Proofs.** Added one regression test in `tests/rate-budget.test.ts` (`websocket RPC URLs map to the same host row as http`); stats 3,325 unit tests in 297 files. No money moved, no key read, no send.
+
 ## 2026-12-30 - Scout radar full pair x venue x fee x lender scan, real cost terms, ping and replay hits
 
 spec-version: 41

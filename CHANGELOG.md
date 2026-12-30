@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-30 - websocket RPC URLs map to the shared rate-budget host row
+
+- Fixed the startup refusal `every RPC host is in cooldown ... is not in the rate table`: `RateBudgetController.hostIdFor()` in `src/rate-budget.ts` now parses any URL scheme (`^[a-z][a-z0-9+.-]*://`), so a websocket URL such as `wss://eth.drpc.org/` maps to the same host id (`eth-drpc`) as `https://eth.drpc.org`.
+- Added one regression test in `tests/rate-budget.test.ts` (`websocket RPC URLs map to the same host row as http`); stats 3,325 unit tests in 297 files. No other behaviour changed. No money moved, no key read, no send.
+
 ## 2026-12-30 - scout radar full market catalog, venue/fee coverage, real cost terms, ping and replay hits
 
 - Added the complete confirmed EVM market catalog in `src/scout-radar.ts`: 25 pairs (Ethereum 11, Base 6, Arbitrum 8) with 34 venue/fee lanes (Ethereum 9, Base 13, Arbitrum 10), both directions, every wired flash lender in the plan and scan. Added fresh per-venue two-leg quoting at one pinned block (`quoteScoutDirection`, `quoteScoutSwap`), `buildScoutQuote` requiring every cost term, and `pingLiveOpportunity` with steady 60 s repeat, one 300 s backoff on the first rate-limit error and stops for gap closed, missed floor, quote failure or cap.
