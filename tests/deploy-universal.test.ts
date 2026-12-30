@@ -77,7 +77,7 @@ describe('deploy:universal plan (prepare only)', () => {
     assert.match(stdout, /FlashLiquidator\(owner, operator, vault, pool, router, oracle, minProfitBps\)/);
     assert.match(stdout, /owner\s+0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a/);
     assert.match(stdout, /pool\s+\(Aave V3\)\s+0xA238Dd80C259a72e81d7e4664a9801593F98d1c5/);
-    assert.match(stdout, /minProfitBps\s+10/);
+    assert.match(stdout, /minProfitBps\s+1\b/);
 
     const configureAt = stdout.indexOf('1. configureUniversal(');
     const gasAt = stdout.indexOf('2. setMaxGasPrice(50000000000)');

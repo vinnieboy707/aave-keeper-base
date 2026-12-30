@@ -40,17 +40,26 @@ describe('live start and owner plans', () => {
     }
   });
 
-  it('owner plan refuses missing key and excludes calls UniversalExecutor does not have', () => {
+  it('owner plan prints only real FlashLiquidator setup calls and refuses sends', () => {
     const refused = buildOwnerPlan({ CHAIN_ID: '1' });
     assert.equal(refused.ok, false);
     assert.match(refused.ok ? '' : refused.reason, /REFUSED owner setup: missing OWNER_ADDRESS/);
     assert.equal(buildOwnerPlan({}, 999).ok, false);
-    const env = { CHAIN_ID: '42161', OWNER_ADDRESS: 'o', OPERATOR_ADDRESS: 'p', OWNER_PRIVATE_KEY: 'k', UNIVERSAL_EXECUTOR_ADDRESS: 'e', UNIVERSAL_LENDER: 'l', UNIVERSAL_MAX_LOAN_ASSET: 'a', UNIVERSAL_MAX_LOAN_CAP: '1', UNIVERSAL_ALLOWED_TARGET: 't', UNIVERSAL_ALLOWED_SELECTOR: '0x12345678', UNIVERSAL_PROVIDER: '1', UNIVERSAL_LENDER_FEE_BPS: '5' };
+    const env = {
+      CHAIN_ID: '42161',
+      OWNER_ADDRESS: '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a',
+      OPERATOR_ADDRESS: '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f',
+    };
     const plan = buildOwnerPlan(env, 42161);
     assert.equal(plan.ok, true);
     if (!plan.ok) return;
-    assert.deepEqual(plan.calls.map((c: [string, string[]]) => c[0]), ['setLender', 'setAllowedCall', 'setMaxLoan']);
-    assert.match(plan.note, /setPathAllowed and transferOwnership do not exist/);
+    const names = plan.calls.map((c: [string, string[]]) => c[0]);
+    for (const name of ['configureUniversal', 'setMaxGasPrice', 'setMaxLoan', 'setSwapTarget', 'setAllowedPool', 'setPathAllowed', 'setOperator']) {
+      assert.ok(names.includes(name), `owner plan must include ${name}`);
+    }
+    assert.equal(names.includes('setLender'), false, 'universal FlashLiquidator has no setLender');
+    assert.equal(names.includes('setAllowedCall'), false, 'universal FlashLiquidator has no setAllowedCall');
+    assert.match(plan.note, /no setLender, setAllowedCall or transferOwnership/);
     assert.equal(ownerSetupDryRun([], {}), true, 'no --confirm is a dry run');
     assert.equal(ownerSetupDryRun(['--confirm'], {}), false, '--confirm with no dry env sends');
     assert.equal(ownerSetupDryRun(['--confirm'], { DRY_RUN: 'true' }), true, 'DRY_RUN=true wins over --confirm');

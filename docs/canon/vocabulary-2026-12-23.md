@@ -5,9 +5,9 @@ m340 vocabulary canon. One list of every vocabulary term this repository uses: i
 ## Summary
 
 - Terms: 516
-- Files scanned: 2013
+- Files scanned: 2015
 - Files skipped: 3
-- Occurrence lines: 601491
+- Occurrence lines: 601571
 
 ## Terms
 
@@ -968,6 +968,7 @@ tests/contract-connections.test.ts:466
 tests/contract-connections.test.ts:466
 tests/contract-connections.test.ts:467
 tests/contract-connections.test.ts:468
+tests/deploy-followups.test.ts:29
 tests/deploy-universal.test.ts:196
 tests/fork-mainnet.test.ts:40
 tests/fork-mainnet.test.ts:47
@@ -2493,6 +2494,16 @@ tests/debt-money.test.ts:71
 tests/debt-money.test.ts:72
 tests/debt-money.test.ts:78
 tests/debt-money.test.ts:79
+tests/deploy-followups.test.ts:54
+tests/deploy-followups.test.ts:61
+tests/deploy-followups.test.ts:61
+tests/deploy-followups.test.ts:69
+tests/deploy-followups.test.ts:70
+tests/deploy-followups.test.ts:71
+tests/deploy-followups.test.ts:76
+tests/deploy-followups.test.ts:77
+tests/deploy-followups.test.ts:78
+tests/deploy-followups.test.ts:132
 tests/deploy-gate.test.ts:140
 tests/deploy-gate.test.ts:242
 tests/deploy-gate.test.ts:245
@@ -3167,6 +3178,7 @@ tests/config-private-key.test.ts:214
 tests/config-private-key.test.ts:217
 tests/config-private-key.test.ts:218
 tests/core-refusal-guards.test.ts:26
+tests/deploy-followups.test.ts:146
 tests/doc-constants.test.ts:559
 tests/doc-constants.test.ts:795
 tests/executor-double-tap.test.ts:197
@@ -78947,7 +78959,8 @@ OPEN-WORK.json:6016
 OPEN-WORK.json:6024
 OPEN-WORK.json:6038
 OPEN-WORK.json:6042
-OPEN-WORK.json:6050
+OPEN-WORK.json:6046
+OPEN-WORK.json:6054
 READINESS.md:29
 READINESS.md:36
 READINESS.md:37
@@ -170269,6 +170282,8 @@ OPEN-WORK.json:5949
 OPEN-WORK.json:6039
 OPEN-WORK.json:6039
 OPEN-WORK.json:6043
+OPEN-WORK.json:6047
+OPEN-WORK.json:6047
 READINESS.md:7
 READINESS.md:15
 READINESS.md:15
@@ -181288,6 +181303,8 @@ handoff/log/20261230T080830112Z-freebuff-freebuff-cloud-0dfc5f.md:4
 handoff/log/20261230T120117804Z-freebuff-freebuff-cloud-84dea7.md:3
 handoff/log/20261230T120117804Z-freebuff-freebuff-cloud-84dea7.md:3
 handoff/log/20261230T120132563Z-freebuff-freebuff-cloud-a72bd4.md:3
+handoff/log/20261230T120146690Z-freebuff-freebuff-cloud-c60db0.md:3
+handoff/log/20261230T120146690Z-freebuff-freebuff-cloud-c60db0.md:3
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:628
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol:17
 jobs/dive-board/latest.json:5
@@ -185218,6 +185235,17 @@ tests/debt-money.test.ts:112
 tests/debt-money.test.ts:346
 tests/debt-reads.test.ts:7
 tests/debt.test.ts:28
+tests/deploy-followups.test.ts:4
+tests/deploy-followups.test.ts:5
+tests/deploy-followups.test.ts:6
+tests/deploy-followups.test.ts:6
+tests/deploy-followups.test.ts:53
+tests/deploy-followups.test.ts:54
+tests/deploy-followups.test.ts:65
+tests/deploy-followups.test.ts:71
+tests/deploy-followups.test.ts:75
+tests/deploy-followups.test.ts:84
+tests/deploy-followups.test.ts:85
 tests/deploy-gate.test.ts:131
 tests/deploy-gate.test.ts:242
 tests/deploy-roles.test.ts:44
@@ -198239,6 +198267,7 @@ tests/debt-money.test.ts:375
 tests/debt-money.test.ts:386
 tests/debt.test.ts:237
 tests/debt.test.ts:244
+tests/deploy-followups.test.ts:109
 tests/deploy-gate.test.ts:95
 tests/deploy-gate.test.ts:233
 tests/deploy-gate.test.ts:323
@@ -204020,6 +204049,8 @@ tests/crossing-watch.test.ts:715
 tests/crossing-watch.test.ts:716
 tests/crossing-watch.test.ts:719
 tests/crossing-watch.test.ts:722
+tests/deploy-followups.test.ts:5
+tests/deploy-followups.test.ts:71
 tests/deploy-gate.test.ts:53
 tests/deploy-gate.test.ts:118
 tests/deploy-gate.test.ts:126
@@ -205669,6 +205700,7 @@ tests/cross-chain-radar.test.ts:683
 tests/cross-chain-radar.test.ts:717
 tests/cross-chain-radar.test.ts:722
 tests/debt-loop.test.ts:243
+tests/deploy-followups.test.ts:105
 tests/deploy-gate.test.ts:209
 tests/deploy-gate.test.ts:229
 tests/deploy-universal.test.ts:5
@@ -223390,7 +223422,7 @@ OPEN-WORK.json:5955
 OPEN-WORK.json:5977
 OPEN-WORK.json:6000
 OPEN-WORK.json:6022
-OPEN-WORK.json:6048
+OPEN-WORK.json:6052
 READINESS.md:114
 README.md:66
 README.md:80
@@ -224310,6 +224342,7 @@ handoff/log/20261230T090227177Z-freebuff-freebuff-cloud-767f54.md:1
 handoff/log/20261230T100543622Z-freebuff-freebuff-cloud-e01ad2.md:1
 handoff/log/20261230T120117804Z-freebuff-freebuff-cloud-84dea7.md:1
 handoff/log/20261230T120132563Z-freebuff-freebuff-cloud-a72bd4.md:1
+handoff/log/20261230T120146690Z-freebuff-freebuff-cloud-c60db0.md:1
 package.json:197
 package.json:197
 scripts/AGENTS.md:18
@@ -228186,6 +228219,7 @@ tests/chains.test.ts:893
 tests/continuous-runner.test.ts:127
 tests/continuous-runner.test.ts:186
 tests/continuous-runner.test.ts:336
+tests/deploy-followups.test.ts:72
 tests/execute.test.ts:114
 tests/execute.test.ts:490
 tests/execute.test.ts:498
@@ -235651,6 +235685,7 @@ tests/debt-money.test.ts:346
 tests/debt-money.test.ts:353
 tests/debt-money.test.ts:354
 tests/debt.test.ts:93
+tests/deploy-followups.test.ts:109
 tests/deploy-gate.test.ts:233
 tests/deploy-gate.test.ts:467
 tests/dive-board.test.ts:77
@@ -327769,6 +327804,16 @@ tests/debt.test.ts:102
 tests/definitions-check.test.ts:40
 tests/definitions-check.test.ts:40
 tests/definitions-check.test.ts:50
+tests/deploy-followups.test.ts:53
+tests/deploy-followups.test.ts:54
+tests/deploy-followups.test.ts:55
+tests/deploy-followups.test.ts:61
+tests/deploy-followups.test.ts:61
+tests/deploy-followups.test.ts:98
+tests/deploy-followups.test.ts:109
+tests/deploy-followups.test.ts:109
+tests/deploy-followups.test.ts:110
+tests/deploy-followups.test.ts:110
 tests/deploy-gate.test.ts:42
 tests/deploy-gate.test.ts:61
 tests/deploy-gate.test.ts:61
@@ -341266,6 +341311,7 @@ handoff/log/20261230T100543622Z-freebuff-freebuff-cloud-e01ad2.md:4
 handoff/log/20261230T120117804Z-freebuff-freebuff-cloud-84dea7.md:1
 handoff/log/20261230T120117804Z-freebuff-freebuff-cloud-84dea7.md:5
 handoff/log/20261230T120132563Z-freebuff-freebuff-cloud-a72bd4.md:1
+handoff/log/20261230T120146690Z-freebuff-freebuff-cloud-c60db0.md:1
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:173
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol:82
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol:103
@@ -378658,6 +378704,9 @@ tests/decisions.test.ts:51
 tests/decisions.test.ts:62
 tests/decisions.test.ts:83
 tests/definitions-check.test.ts:18
+tests/deploy-followups.test.ts:121
+tests/deploy-followups.test.ts:122
+tests/deploy-followups.test.ts:155
 tests/deploy-gate.test.ts:206
 tests/deploy-gate.test.ts:239
 tests/deploy-gate.test.ts:265
@@ -394757,6 +394806,8 @@ tests/definitions-check.test.ts:100
 tests/definitions-check.test.ts:135
 tests/definitions-check.test.ts:142
 tests/definitions-check.test.ts:148
+tests/deploy-followups.test.ts:72
+tests/deploy-followups.test.ts:109
 tests/deploy-gate.test.ts:112
 tests/deploy-gate.test.ts:118
 tests/deploy-gate.test.ts:126
@@ -397069,6 +397120,7 @@ OPEN-WORK.json:6017
 OPEN-WORK.json:6017
 OPEN-WORK.json:6039
 OPEN-WORK.json:6043
+OPEN-WORK.json:6047
 READINESS.md:80
 RELEASING.md:35
 RELEASING.md:45
@@ -407181,6 +407233,13 @@ tests/debt.test.ts:247
 tests/decisions.test.ts:89
 tests/decisions.test.ts:90
 tests/definitions-check.test.ts:165
+tests/deploy-followups.test.ts:61
+tests/deploy-followups.test.ts:69
+tests/deploy-followups.test.ts:70
+tests/deploy-followups.test.ts:76
+tests/deploy-followups.test.ts:77
+tests/deploy-followups.test.ts:78
+tests/deploy-followups.test.ts:157
 tests/deploy-gate.test.ts:32
 tests/deploy-gate.test.ts:88
 tests/deploy-gate.test.ts:94
@@ -422295,6 +422354,7 @@ OPEN-WORK.json:5968
 OPEN-WORK.json:5990
 OPEN-WORK.json:6013
 OPEN-WORK.json:6035
+OPEN-WORK.json:6047
 READINESS.md:23
 READINESS.md:23
 READINESS.md:53
@@ -426674,6 +426734,7 @@ handoff/log/20261230T080830112Z-freebuff-freebuff-cloud-0dfc5f.md:3
 handoff/log/20261230T080830112Z-freebuff-freebuff-cloud-0dfc5f.md:4
 handoff/log/20261230T083738016Z-freebuff-freebuff-cloud-752441.md:3
 handoff/log/20261230T083738016Z-freebuff-freebuff-cloud-752441.md:3
+handoff/log/20261230T120146690Z-freebuff-freebuff-cloud-c60db0.md:3
 incomplete-contract-pieces/README.md:24
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:38
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:49
@@ -448235,6 +448296,7 @@ tests/debt.test.ts:107
 tests/debt.test.ts:200
 tests/debt.test.ts:210
 tests/decisions.test.ts:17
+tests/deploy-followups.test.ts:82
 tests/deploy-gate.test.ts:9
 tests/deploy-universal.test.ts:52
 tests/deploy-universal.test.ts:172
@@ -460960,6 +461022,7 @@ src/triggers.ts:502
 tests/allow-paths.test.ts:529
 tests/db-schema.test.ts:114
 tests/db-schema.test.ts:115
+tests/deploy-followups.test.ts:6
 tests/keeper-webhook-wiring.test.ts:127
 tests/notices.test.ts:40
 tests/notices.test.ts:69
@@ -482417,6 +482480,7 @@ tests/crossing-watch.test.ts:671
 tests/crossing-watch.test.ts:727
 tests/debt-loop.test.ts:266
 tests/debt-reads.test.ts:128
+tests/deploy-followups.test.ts:156
 tests/deploy-gate.test.ts:55
 tests/deploy-gate.test.ts:55
 tests/deploy-gate.test.ts:56
@@ -490917,6 +490981,9 @@ tests/config-private-key.test.ts:170
 tests/config-private-key.test.ts:180
 tests/config-private-key.test.ts:184
 tests/core-refusal-guards.test.ts:3
+tests/deploy-followups.test.ts:27
+tests/deploy-followups.test.ts:143
+tests/deploy-followups.test.ts:145
 tests/doc-constants.test.ts:418
 tests/doc-constants.test.ts:797
 tests/doc-constants.test.ts:797
@@ -508217,6 +508284,8 @@ tests/debt-loop.test.ts:146
 tests/debt-loop.test.ts:147
 tests/debt-loop.test.ts:148
 tests/debt-loop.test.ts:149
+tests/deploy-followups.test.ts:5
+tests/deploy-followups.test.ts:158
 tests/deploy-gate.test.ts:131
 tests/deploy-gate.test.ts:135
 tests/deploy-gate.test.ts:136
@@ -530653,6 +530722,8 @@ tests/definitions-check.test.ts:141
 tests/definitions-check.test.ts:147
 tests/definitions-check.test.ts:156
 tests/definitions-check.test.ts:161
+tests/deploy-followups.test.ts:155
+tests/deploy-followups.test.ts:156
 tests/deploy-gate.test.ts:241
 tests/deploy-gate.test.ts:274
 tests/deploy-gate.test.ts:274
@@ -567181,6 +567252,12 @@ tests/definitions-check.test.ts:39
 tests/definitions-check.test.ts:53
 tests/definitions-check.test.ts:61
 tests/definitions-check.test.ts:69
+tests/deploy-followups.test.ts:5
+tests/deploy-followups.test.ts:22
+tests/deploy-followups.test.ts:23
+tests/deploy-followups.test.ts:75
+tests/deploy-followups.test.ts:82
+tests/deploy-followups.test.ts:127
 tests/deploy-gate.test.ts:55
 tests/deploy-gate.test.ts:106
 tests/deploy-gate.test.ts:112
@@ -578970,6 +579047,9 @@ tests/debt-loop.test.ts:258
 tests/debt-reads.test.ts:22
 tests/debt.test.ts:46
 tests/definitions-check.test.ts:20
+tests/deploy-followups.test.ts:90
+tests/deploy-followups.test.ts:121
+tests/deploy-followups.test.ts:122
 tests/deploy-gate.test.ts:239
 tests/dislocation.test.ts:14
 tests/execute.test.ts:210

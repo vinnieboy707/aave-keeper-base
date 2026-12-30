@@ -75,10 +75,10 @@ source tree is this commit.
 
 | Path | Kind | Size | What it does | Live? |
 | --- | --- | --- | --- | --- |
-| `contracts/FlashLiquidator.sol` | canonical source, one file | 98,968 bytes; `FlashLiquidator` runtime 22,702 B, `UniversalCallbacks` runtime 24,403 B | Universal liquidator, route executor and callback module. The only deployable contract. | **No** — not deployed on any chain. This is the source the deploy plan deploys. |
-| `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` (Ethereum mainnet, source in `docs/verification/flash-liquidator.standard-input.json`) | deployed contract | 7,678 B runtime | The live mainnet `FlashLiquidator` from an older 7,678-byte source (Balancer V2 path only, no caps, no gas cap, no `liquidateRoute`). | **Yes — the only live keeper contract.** Owner `0xbdf5…407a`, operator `0x7e0E…350f`, `minProfitBps` 10, not paused. |
-| `0xb157626af1AFC4438222895540Fad665D97C807d` (Base, recorded in `data/executor-deployment.json`) | deployed contract | 7,678 B runtime | An older hash-only Base v4 build, not proved to match this tree's source. | **No** — history. Base is not live. |
-| `0x31837899Aa8e17a5EF802A17e86149216545D076` (Arbitrum One) | deployed contract | 13,436 B runtime | The older 4-argument Arbitrum `RouteExecutor`. No `operator()` or `minProfitBps()` getter (both reads revert). Not wired to the keeper's send path. | **Yes, deployed; replaced at the next deploy.** Owner `0xbdf5…407a`, not paused. |
+| `contracts/FlashLiquidator.sol` | canonical source, one file | 98,968 bytes; `FlashLiquidator` runtime 22,702 B, `UniversalCallbacks` runtime 24,403 B | Universal liquidator, route executor and callback module. The only deployable contract. | **Yes on Base and Arbitrum; not on mainnet** — the 22,702-byte runtime is live at Base `0x112099031934f552A4e97c25E7F1746b02e89d91` and Arbitrum `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` (fresh read 2026-12-30 03:20:37 PST at blocks 77,196,308 and 538,034,518). The Ethereum mainnet `0xeD36Fb8…C0Fa` is still the older 7,678-byte build. |
+| `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` (Ethereum mainnet, source in `docs/verification/flash-liquidator.standard-input.json`) | deployed contract | 7,678 B runtime | The live mainnet `FlashLiquidator` from an older 7,678-byte source (Balancer V2 path only, no caps, no gas cap, no `liquidateRoute`). | **Yes — the mainnet live keeper contract.** Owner `0xbdf5…407a`, operator `0x7e0E…350f`, `minProfitBps` 1, not paused; fresh read 2026-12-30 03:20:37 PST at block 26,742,780, code hash `0xd27317611a102d5648e88f5ec59dbea449801357da64578054a886452adcda47`. |
+| `0x112099031934f552A4e97c25E7F1746b02e89d91` (Base) | deployed contract | 22,702 B runtime | The live Base universal `FlashLiquidator` from this tree's source. | **Yes — live.** Code hash `0x7fbf97feeaa78c82279b442e783d89d050fcd7b232551959a48ff65b847f725c`, owner `0xbdf5…407a`, operator `0x7e0E…350f`, `minProfitBps` 1, not paused; fresh read 2026-12-30 03:20:37 PST at block 77,196,308 on `base-rpc.publicnode.com`. The old Base `0xb157626af1AFC4438222895540Fad665D97C807d` (7,678 B) is history. |
+| `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` (Arbitrum One) | deployed contract | 22,702 B runtime | The live Arbitrum universal `FlashLiquidator`; same address as chain 1 with a different code hash. | **Yes — live.** Code hash `0xf44f099e913b3453b1ef3e83542684c4c107dbbb61cc898a2e04d63d3bf36815`, owner `0xbdf5…407a`, operator `0x7e0E…350f`, `minProfitBps` 1, not paused; fresh read 2026-12-30 03:20:37 PST at block 538,034,518 on `arb1.arbitrum.io`. The old Arbitrum `RouteExecutor` `0x31837899Aa8e17a5EF802A17e86149216545D076` (13,436 B) is history. |
 | `docs/verification/flash-liquidator.standard-input.json` + `docs/verification/check-source.mjs` | stored verification input and its checker | old live source, 7,678 B compiled | The standard-json that verifies the live mainnet source; the checker reports that the on-disk source has moved on. | Reference for the live mainnet contract. |
 | `contracts/test/FlashLiquidator.t.sol`, `FlashLiquidator.fork.t.sol`, `Properties.t.sol`, `Properties.fork.t.sol`, `CloseFactor.fork.t.sol`, `FeeReads.fork.t.sol`, `PairQuotes.fork.t.sol`, `LenderConformance.fork.t.sol`, `LenderConformanceMainnet.fork.t.sol`, `RouteExecutor.fork.t.sol`, `RouteExecutorProviders.t.sol`, `RouteExecutorProviders.fork.t.sol`, `UniversalLiquidation.t.sol`, `UniversalLiquidation.fork.t.sol` | 14 test files | test code only | Test doubles (mock vault, pool, router, V4 PoolManager) and suites for the canonical contract. `UniversalLiquidation.t.sol` is the 50-test universal suite; `UniversalLiquidation.fork.t.sol` is the mainnet fork proof. | Never deployed. |
 | `tests-audit/FlashLiquidator.audit.t.sol` | audit test suite | test code only | Adversarial suite for the quarantined parallel design below. Built only with `FOUNDRY_TEST=tests-audit`. | Never deployed. |
@@ -95,7 +95,9 @@ The contract is the same on every chain. The values below come from
 `config/chains/`; each value there carries its source, block, RPC and read time.
 The gate `npm run check:chains` checks the files offline against `src/chains.ts`
 and the spec, including EIP-55 checksums, the cold owner and hot operator, the
-provider evidence rows, and the cap formula.
+provider evidence rows, and the cap formula. The live contract rows above were
+freshly read on 2026-12-30 03:20:37 PST at Ethereum block 26,742,780, Base block
+77,196,308 and Arbitrum block 538,034,518.
 
 | Setting | Ethereum mainnet (1) | Base (8453) | Arbitrum One (42161) |
 | --- | --- | --- | --- |
@@ -108,8 +110,8 @@ provider evidence rows, and the cap formula.
 | Aave oracle (`oracle`) | `0x54586bE62E3c3580375aE3723C145253060Ca0C2` | `0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156` | `0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7` |
 | Wrapped native (`weth`) | `0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2` | `0x4200000000000000000000000000000000000006` | `0x82aF49447D8a07e3bd95BD0d56f35241523fBab1` |
 | `swapFee` (configureUniversal) | 500 (0.05%) | 500 | 500 |
-| Morpho Blue | `0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb` | same | `0x6c247b1F6182318877311737BaC0844bAa518F5e` — **candidate**, confirm before deploy |
-| Uniswap V4 PoolManager | `0x000000000004444c5dc75cB358380D2e3dE08A90` | `0x498581fF718922c3f8e6A244956aF099B2652b2b` | `0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32` — **candidate**, confirm before deploy |
+| Morpho Blue | `0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb` | same | `0x6c247b1F6182318877311737BaC0844bAa518F5e` — **candidate, still unaccepted** pending Chenzo's decision; the live Arbitrum contract is already deployed at `0xeD36Fb8…C0Fa` |
+| Uniswap V4 PoolManager | `0x000000000004444c5dc75cB358380D2e3dE08A90` | `0x498581fF718922c3f8e6A244956aF099B2652b2b` | `0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32` — **candidate, still unaccepted** pending Chenzo's decision; provider 14 stays off |
 | Uniswap V3 factory | `0x1F98431c8aD98523631AE4a59f267346ea31F984` | `0x33128a8fC17869897dcE68Ed026d694621f6FDfD` | `0x1F98431c8aD98523631AE4a59f267346ea31F984` |
 | WETH/USDC 0.05% pool (`setAllowedPool`) | `0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640` | `0xd0b53D9277642d899DF5C87A3966A349A798F224` | `0xC6962004f452bE9203591991D15f6b388e09E8D0` |
 | `maxGasPriceWei` | 50,000,000,000 (50 gwei) | same | same |
@@ -127,18 +129,22 @@ name. Id 12 (Aave V3 batch) uses the same Pool as id 1. All 18 evidence rows wit
 the probed address and code size are in `config/chains/base.json`.
 
 Arbitrum notes: 13 (Balancer V3 Vault `0xbA1333333333a1BA1108E8412f11850A5C319bA9`,
-24,538 B) is verified on chain. The Morpho and V4 PoolManager candidates come from
-the constructor words of the live Arbitrum `RouteExecutor` deployment input
-(`docs/audit/contract-verify-plan-2026-12-20.md:142-143`) and answer the expected
-interfaces; they are candidates, not official address-book entries.
-`npm run deploy:universal -- --chain arbitrum` refuses until
+24,538 B) is verified on chain. The live Arbitrum universal `FlashLiquidator`
+`0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` reads 22,702 bytes, code hash
+`0xf44f099e913b3453b1ef3e83542684c4c107dbbb61cc898a2e04d63d3bf36815`, `minProfitBps` 1,
+operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`, not paused, at block 538,034,518
+(2026-12-30 03:20:37 PST); the older `RouteExecutor` `0x31837899…D076` is history. The
+Morpho and V4 PoolManager candidates come from the older Arbitrum `RouteExecutor`
+deployment input (`docs/audit/contract-verify-plan-2026-12-20.md:142-143`) and answer
+the expected interfaces; they remain candidates, not accepted settings, pending
+Chenzo's decision. `npm run deploy:universal -- --chain arbitrum` refuses until
 `--accept-candidates` is passed on purpose.
 
 ## Config file shape
 
 Each file has: `schema` (`universal-liquidator-chain-config/1`), `chainId`, `name`,
 `readAtUtc`, `block`, `rpc`, `constructor` (owner, operator, vault, pool, router,
-oracle, `minProfitBps` 10), `configureUniversal` (morpho, poolManager, v3Factory,
+oracle, `minProfitBps` 1), `configureUniversal` (morpho, poolManager, v3Factory,
 weth, usdc, `swapFee` 500, `candidateFields`, `providers`, and an 18-row
 `providerEvidence` list with address, code size, read source and note),
 `limits` (`maxGasPriceWei`, `maxLoan` per asset with address, decimals, oracle

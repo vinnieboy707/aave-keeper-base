@@ -10,7 +10,9 @@ runs these steps.**
 `FlashLiquidator` (no `UniversalExecutor`); the provider switch is
 `setProviderEnabled(uint8 providerId, bool enabled)` (no `setLender`;
 `configureUniversal` enables the listed ids once at setup); the call allow-lists
-are `setSwapTarget` and `setAllowedPool` (no `setAllowedCall`).
+are `setSwapTarget` and `setAllowedPool` (no `setAllowedCall`). The old
+`scripts/universal-owner-setup.mjs` is plan-only now and prints these real calls;
+it never calls `setLender` or `setAllowedCall`.
 
 Run the offline plan first; it prints every value below from
 `config/chains/<chain>.json`, the compiler artifact and the spec, and refuses when
@@ -20,7 +22,9 @@ a guard input is missing:
 - `npm run deploy:universal -- --chain base` — Base.
 - `npm run deploy:universal -- --chain arbitrum` — refuses until Morpho and the V4
   PoolManager candidates are confirmed on chain and `--accept-candidates` is
-  passed on purpose.
+  passed on purpose. The live Arbitrum contract `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`
+  was read at block 538,034,518 on 2026-12-30 03:20:37 PST (22,702 bytes, `minProfitBps` 1);
+  the config candidates stay unaccepted pending Chenzo's decision.
 
 The plan tool signs nothing, sends nothing, calls no RPC, and reads no key.
 
@@ -35,7 +39,10 @@ The plan tool signs nothing, sends nothing, calls no RPC, and reads no key.
    oracle_, minProfitBps_)`, the admin functions the plan names, and non-empty
    bytecode (48,886 B creation code).
 3. Candidate addresses (Arbitrum `morpho`, `poolManager`) are refused unless
-   `--accept-candidates` is passed.
+   `--accept-candidates` is passed. The live Arbitrum `FlashLiquidator`
+   `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` reads 22,702 bytes at block 538,034,518
+   (2026-12-30 03:20:37 PST); the candidate settings remain unaccepted and refused
+   pending Chenzo's decision.
 4. `spec/keeper.spec.json` has the built swap paths.
 5. The seven constructor arguments encode against the artifact ABI.
 
@@ -60,9 +67,7 @@ bytecode. Before any deploy below, rebuild the artifact with
 - F3: `_floor` reads the oracle and decimals only when `minProfitUsd` is above 0.
 - F4: the Solo loan deposits and approves `amount + 2` wei for par rounding.
 
-Creation code is now 48,886 B after the 2026-12-27 per-leg `minOut`, immutable-owner payout and forge lint fixes; initcode with the seven constructor arguments is 49,110 B (EIP-3860 limit 49,152 B, 42 B margin); `UniversalCallbacks`, deployed by the constructor, is 25,184 B creation / 24,403 B runtime (EIP-170 margin 173 B). The deployed mainnet
-`FlashLiquidator` and the old Arbitrum `RouteExecutor` stay untouched; the
-fixes ship only with this deploy. **A new deploy is required for them.**
+Creation code is now 48,886 B after the 2026-12-27 per-leg `minOut`, immutable-owner payout and forge lint fixes; initcode with the seven constructor arguments is 49,110 B (EIP-3860 limit 49,152 B, 42 B margin); `UniversalCallbacks`, deployed by the constructor, is 25,184 B creation / 24,403 B runtime (EIP-170 margin 173 B). Fresh read 2026-12-30 03:20:37 PST: the Base `FlashLiquidator` `0x112099031934f552A4e97c25E7F1746b02e89d91` (block 77,196,308, code hash `0x7fbf97feeaa78c82279b442e783d89d050fcd7b232551959a48ff65b847f725c`) and the Arbitrum `FlashLiquidator` `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` (block 538,034,518, code hash `0xf44f099e913b3453b1ef3e83542684c4c107dbbb61cc898a2e04d63d3bf36815`) both run the 22,702-byte universal runtime. The Ethereum mainnet `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` is still the old 7,678-byte build (same fresh read, block 26,742,780, code hash `0xd27317611a102d5648e88f5ec59dbea449801357da64578054a886452adcda47`) and stays untouched; the old Arbitrum `RouteExecutor` `0x31837899Aa8e17a5EF802A17e86149216545D076` is history. **A new deploy is required for the fixes in this source on Ethereum mainnet.**
 
 The same contract bytecode is valid on every EVM chain. The constructor takes
 seven arguments; `owner` is immutable and is the cold owner, so there is no
@@ -78,7 +83,7 @@ true`.
 | `pool_` (Aave V3) | `0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2` | `0xA238Dd80C259a72e81d7e4664a9801593F98d1c5` | `0x794a61358D6845594F94dc1DB02A252b5b4814aD` |
 | `router_` (SwapRouter02) | `0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45` | `0x2626664c2603336E57B271c5C0b26F421741e481` | `0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45` |
 | `oracle_` (Aave oracle) | `0x54586bE62E3c3580375aE3723C145253060Ca0C2` | `0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156` | `0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7` |
-| `minProfitBps_` | 1 (live read at block 26,709,586, 2026-12-25; config value 1 bps) | 10 (Base v4 live read at block 73,298,514, 2026-12-21; owner target 1 bps) | 10 copied from chain 1/spec, **UNREAD** until the universal deploy (the live RouteExecutor has no getter; owner target 1 bps) |
+| `minProfitBps_` | 1 (live read 2026-12-30 03:20:37 PST at block 26,742,780, code `0xd273…`; config value 1 bps) | 1 (live read 2026-12-30 03:20:37 PST at block 77,196,308, code `0x7fbf…`; config value 1 bps; owner target 1 bps) | 1 (live read 2026-12-30 03:20:37 PST at block 538,034,518, code `0xf44f…`; config value 1 bps; owner target 1 bps) |
 
 Encoded initcode: 49,110 bytes (48,886 B creation code plus the ABI-encoded
 seven constructor arguments; EIP-3860 limit 49,152 B, 42 B margin). Before sending: re-run the chain reads for the
@@ -178,14 +183,15 @@ but targets the Base explorer form and ETHERSCAN_API_KEY; it is not changed here
    update `spec/keeper.spec.json` deployments and the docs that name the live
    address, then run `npm run docs:gen`.
 2. Read back from the chain: `owner()` is the cold owner, `operator()` is the hot
-   keeper, `minProfitBps()` is the current config/live value 10 (not a default;
-   owner target 1 bps; Ethereum config value is 1, Base 10, Arbitrum 10 is copied and unread before deploy), `paused()` is false, every `maxLoan[asset]` and
-   `maxGasPrice()` is the set value, `allowedPool`, `allowedV4Pool`,
-   `allowedPath` and `swapTargetAllowed` read true for each value above, and
-   `configureUniversal` cannot run again (`AlreadyConfigured`).
-3. Re-run readiness: `npm run ready` (compile, `check:config`, `keys:check`,
-   `preflight`). A chain with no live `flashLiquidator` entry (Arbitrum today, Base
-   after the record moves) reads as a placeholder until step 1 is done.
+   keeper, `minProfitBps()` is the current config/live value 1 on all three chains
+   (fresh live reads 2026-12-30 03:20:37 PST: Ethereum block 26,742,780, Base block
+   77,196,308, Arbitrum block 538,034,518; owner target 1 bps), `paused()` is false,
+   every `maxLoan[asset]` and `maxGasPrice()` is the set value, `allowedPool`,
+   `allowedV4Pool`, `allowedPath` and `swapTargetAllowed` read true for each value
+   above, and `configureUniversal` cannot run again (`AlreadyConfigured`).
+3. Re-run readiness: `CHAIN_ID=<id> npm run ready` (compile, `check:config`,
+   `keys:check`, `preflight`). A chain with no live `flashLiquidator` entry reads as
+   a placeholder until step 1 is done.
 
 ## What this plan does not do
 

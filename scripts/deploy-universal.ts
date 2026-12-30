@@ -210,9 +210,13 @@ export function formatPlan(cfg: ChainConfig, spec: Spec, artifact: Artifact): st
   for (const path of refusedPaths) {
     push(`       NOT in the 16: ${path.label}   keccak256 ${path.hash}   (recorded allowed: false on v4; do not allow unless the owner decides to)`);
   }
-  push('       The bytes in the spec are the Base paths. On chain 1 the same labels resolve to chain-1 words from the Aave');
-  push('       reserve list and the V3 factory: run `CHAIN_ID=1 npm run allow:paths -- --dry-run` to read, verify and price them,');
-  push('       then the owner sends them; on Base the bytes above are used as they are.');
+  if (cfg.chainId === 8453) {
+    push('       The bytes above are the Base paths; on Base they are used as they are.');
+  } else {
+    push(`       The bytes in the spec are the Base paths. On chain ${cfg.chainId} the same labels resolve to chain-${cfg.chainId} words from the Aave`);
+    push(`       reserve list and the V3 factory: run \`CHAIN_ID=${cfg.chainId} npm run allow:paths -- --dry-run\` to read, verify and price them,`);
+    push('       then the owner sends them.');
+  }
   push(`  8. setOperator(${c.operator})   — already the constructor value; confirm it reads back`);
   push('  Optional owner control (defaults need no call): coinbaseBribeBps = 0 (off, max 2000 = 20% of WETH');
   push('  liquidation profit); liquidateBatch accepts up to 16 routes. Profit pays only the immutable owner.');
@@ -225,7 +229,7 @@ export function formatPlan(cfg: ChainConfig, spec: Spec, artifact: Artifact): st
   push();
   push('Step 3 — record and re-run readiness:');
   push(`  Put the deployed address in src/chains.ts chain ${cfg.chainId} (flashLiquidator), then run:`);
-  push('    npm run ready        (compile, check:config, keys:check, preflight)');
+  push(`    CHAIN_ID=${cfg.chainId} npm run ready        (compile, check:config, keys:check, preflight)`);
   push('  Read back from the chain: configureUniversal ran, every cap is set, every path and pool is allowed,');
   push('  operator() is the hot keeper, owner() is the cold owner, paused() is false.');
   push();

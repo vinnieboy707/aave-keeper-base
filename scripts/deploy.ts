@@ -179,18 +179,14 @@ async function main(): Promise<void> {
   const operatorAddress = cfg.operatorAddress;
 
   // RPC endpoints belong to the chain being deployed to. For Base, keep the
-  // keeper's own list (and its failover); for any other chain, RPC_URL wins and
-  // the chain entry is the fallback, so a Base endpoint cannot be reused by
-  // accident and answers as chain 8453 — which guard 1 then refuses.
+  // keeper's own list (and its failover); for any other chain, use the RPC list
+  // loadConfig already resolved for that chain (RPC_URL / RPC_URLS, else the
+  // chain entry). BASE_RPC_URL is never consulted off Base, so a stale Base
+  // endpoint cannot answer as chain 8453 and fail guard 1 by accident.
   const rpcUrls =
     chainId === BASE_CHAIN_ID
       ? cfg.rpcUrls
-      : [
-          process.env.RPC_URL?.split(',')[0]?.trim() ??
-            process.env.BASE_RPC_URL?.split(',')[0]?.trim() ??
-            entry.rpcUrl.split(',')[0] ??
-            '',
-        ].filter((url) => url !== '');
+      : [cfg.rpcUrls[0] ?? entry.rpcUrl.split(',')[0]?.trim() ?? ''].filter((url) => url !== '');
   const firstUrl = rpcUrls[0];
   if (firstUrl === undefined) throw new Error('no RPC endpoint: set RPC_URL for this chain');
 
@@ -453,6 +449,10 @@ async function main(): Promise<void> {
       'enabled providers), setMaxGasPrice, setMaxLoan per asset, setSwapTarget for router and PoolManager, setAllowedPool / ' +
       'setAllowedV4Pool, and setPathAllowed for each built mainnet path. See docs/UNIVERSAL-DEPLOY-PLAN.md and `npm run deploy:universal`.',
   );
+  console.log(`next: CHAIN_ID=${cfg.chainId} npm run ready`);
+  if (chainId !== BASE_CHAIN_ID) {
+    console.log(`CHAIN_ID=${cfg.chainId} npm run allow:paths -- --dry-run`);
+  }
   console.log(
     `\nremove the deploy key from this host now (DEPLOY_KEY / DEPLOY_KEYSTORE_*): it signed one transaction ` +
       'and is not needed again. The owner key was never here.',

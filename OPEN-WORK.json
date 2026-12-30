@@ -6030,7 +6030,7 @@
       "title": "Apply the 11 audit fixes from aave-keeper-base main c471b8a",
       "state": "open",
       "opened": "2026-12-30T11:48:57Z",
-      "next": "Finish deploy commits, run npm run verify and push main.",
+      "next": "Sync gate artifacts, run npm run verify and push main.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -6041,14 +6041,18 @@
         {
           "at": "2026-12-30T12:01:32Z",
           "note": "freebuff: Map unlisted websocket hosts to router-<chain>; map path-style hosts in hostIdFor; refuse non-http(s) RPC URLs case-insensitively; redact ws/wss URLs in logs; make feed/watch use socketUrlRefusal and fall back to polling. Model: Freebuff (Buffy)."
+        },
+        {
+          "at": "2026-12-30T12:01:46Z",
+          "note": "freebuff: Make deploy scripts use the target chain's own RPC and chain-aware follow-ups; make universal-owner-setup plan-only with real universal calls; update universal deploy docs and tests. Model: Freebuff (Buffy)."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "main",
-        "at": "2026-12-30T12:01:32Z",
-        "expires": "2026-12-30T16:01:32Z"
+        "at": "2026-12-30T12:01:46Z",
+        "expires": "2026-12-30T16:01:46Z"
       }
     }
   ]
