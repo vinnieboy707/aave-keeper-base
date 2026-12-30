@@ -112,6 +112,18 @@ describe('redactSecrets', () => {
     assert.equal(redactSecrets('https://api.telegram.org/bot123456:ABC-def_ghi/getMe'), 'https://api.telegram.org/bot***/getMe');
   });
 
+  it('strips a key carried in a wss URL', () => {
+    assert.equal(
+      redactSecrets('wss://base-mainnet.g.alchemy.com/v2/abcdefghijklmnop123456'),
+      'wss://base-mainnet.g.alchemy.com/v2/***',
+    );
+    assert.equal(
+      redactSecrets('wss://rpc.example/abcdefghijklmnopqrstuvwxyz0123456789'),
+      'wss://rpc.example/***',
+    );
+    assert.equal(redactSecrets('wss://example.quiknode.pro/abc123/'), 'https://*.quiknode.pro/***');
+  });
+
   it('is applied to the message and to metadata before output', () => {
     log.error('rpc down: https://base-mainnet.g.alchemy.com/v2/abcdefghijklmnop123456');
     log.warn('delivery', { webhook: 'https://discord.com/api/webhooks/42/abcdefghijklmnopqrstuvwx' });

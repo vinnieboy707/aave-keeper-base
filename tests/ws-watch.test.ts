@@ -219,6 +219,20 @@ test('a poll tick runs the same pass, and the hit carries poll', async () => {
   watch.stop();
 });
 
+test('a non-websocket socket URL is refused and the poller carries the watch', async () => {
+  const { clock, sockets, passes, logs, watch } = harness('https://example.invalid');
+  watch.start();
+  assert.equal(sockets.length, 0, 'no socket is built for an https URL');
+  assert.ok(
+    logs.some((line) => /is not a websocket scheme/.test(line)),
+    'the refusal is logged with its cause',
+  );
+  clock.advance(15_000);
+  await flush();
+  assert.equal(passes[0]?.transport, 'poll');
+  watch.stop();
+});
+
 test('a watch with no socket URL says so once and still polls', async () => {
   const { clock, sockets, logs, passes, watch } = harness(undefined);
   watch.start();

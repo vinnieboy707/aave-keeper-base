@@ -17,6 +17,8 @@
  * it has no key, no signer and no send.
  */
 
+import { socketUrlRefusal } from './triggers.js';
+
 export type Transport = 'ws' | 'poll';
 
 /** What a pass found. The transport is the point of the record. */
@@ -112,6 +114,7 @@ const SUBSCRIBE = JSON.stringify({
 
 export class LiveWatch {
   private readonly url: string | undefined;
+  private readonly socketRefusal: string | undefined;
   private readonly connect: (url: string) => Socket;
   private readonly pass: (transport: Transport, head?: string) => Promise<WatchHit | undefined>;
   private readonly pollMs: number;
@@ -134,6 +137,7 @@ export class LiveWatch {
 
   constructor(options: WatchOptions) {
     this.url = options.url;
+    this.socketRefusal = socketUrlRefusal(options.url);
     this.connect = options.connect;
     this.pass = options.pass;
     this.pollMs = options.pollMs ?? 15_000;
@@ -165,6 +169,10 @@ export class LiveWatch {
       this.log('watch: no socket URL; polling only');
       return;
     }
+    if (this.socketRefusal !== undefined) {
+      this.log(`watch: ${this.socketRefusal}`);
+      return;
+    }
     this.open();
   }
 
@@ -183,7 +191,7 @@ export class LiveWatch {
   }
 
   private open(): void {
-    if (this.stopped || this.url === undefined) return;
+    if (this.stopped || this.url === undefined || this.socketRefusal !== undefined) return;
     let socket: Socket;
     try {
       socket = this.connect(this.url);

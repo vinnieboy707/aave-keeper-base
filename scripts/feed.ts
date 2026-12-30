@@ -14,6 +14,7 @@
  * Read-only: it subscribes, prints, and exits. Nothing is signed or sent.
  */
 import { existsSync, readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { createPublicClient, http, parseAbi, parseAbiItem, webSocket, type Address } from 'viem';
 import { base } from 'viem/chains';
 import { EventFeed, type FeedPool } from '../src/event-feed.js';
@@ -54,6 +55,18 @@ function isPublicEndpoint(raw: string): boolean {
   return PUBLIC_HOSTS.some((known) => host === known || host.endsWith(`.${known}`));
 }
 
+/** Parse the scheme case-insensitively so WSS:// is a websocket, not an HTTP endpoint. */
+export function feedTransportKind(rpc: string): 'ws' | 'http' {
+  let protocol = '';
+  try {
+    protocol = new URL(rpc).protocol.toLowerCase();
+  } catch {
+    // strict: an unparseable URL falls through to the HTTP transport, which then fails on the host
+    protocol = '';
+  }
+  return protocol === 'ws:' || protocol === 'wss:' ? 'ws' : 'http';
+}
+
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const once = args.includes('--once');
@@ -82,7 +95,7 @@ async function main(): Promise<void> {
   );
   if (selected.length === 0) throw new Error(`no pool in ${BOARD_PATH} diverges by ${DIVERGENCE_BPS} bps or more`);
 
-  const transport = rpc.startsWith('ws') ? webSocket(rpc) : http(rpc, { timeout: 30_000, retryCount: 2 });
+  const transport = feedTransportKind(rpc) === 'ws' ? webSocket(rpc) : http(rpc, { timeout: 30_000, retryCount: 2 });
   const client = createPublicClient({ chain: base, transport });
 
   const pools: FeedPool[] = [];
@@ -156,7 +169,9 @@ async function main(): Promise<void> {
   process.on('SIGTERM', shutdown);
 }
 
-void main().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : String(error));
-  process.exit(1);
-});
+if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  void main().catch((error: unknown) => {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  });
+}

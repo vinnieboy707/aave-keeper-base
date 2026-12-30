@@ -5,9 +5,9 @@ m340 vocabulary canon. One list of every vocabulary term this repository uses: i
 ## Summary
 
 - Terms: 516
-- Files scanned: 2010
+- Files scanned: 2013
 - Files skipped: 3
-- Occurrence lines: 601438
+- Occurrence lines: 601491
 
 ## Terms
 
@@ -29041,6 +29041,8 @@ tests/rate-budget.test.ts:168
 tests/rate-budget.test.ts:169
 tests/rate-budget.test.ts:170
 tests/rate-budget.test.ts:184
+tests/rpc-scheme-fixes.test.ts:16
+tests/rpc-scheme-fixes.test.ts:24
 tests/scout-radar.test.ts:234
 tests/security-check.test.ts:61
 tests/security-check.test.ts:67
@@ -63115,6 +63117,7 @@ tests/replay-loop.test.ts:274
 tests/replay-loop.test.ts:286
 tests/replay-loop.test.ts:287
 tests/replay-loop.test.ts:517
+tests/rpc-scheme-fixes.test.ts:19
 tests/scout-radar.test.ts:93
 tests/scout-radar.test.ts:163
 tests/scout-targets.test.ts:40
@@ -78943,7 +78946,8 @@ OPEN-WORK.json:6002
 OPEN-WORK.json:6016
 OPEN-WORK.json:6024
 OPEN-WORK.json:6038
-OPEN-WORK.json:6046
+OPEN-WORK.json:6042
+OPEN-WORK.json:6050
 READINESS.md:29
 READINESS.md:36
 READINESS.md:37
@@ -170264,6 +170268,7 @@ OPEN-WORK.json:5907
 OPEN-WORK.json:5949
 OPEN-WORK.json:6039
 OPEN-WORK.json:6039
+OPEN-WORK.json:6043
 READINESS.md:7
 READINESS.md:15
 READINESS.md:15
@@ -181282,6 +181287,7 @@ handoff/log/20261230T080830112Z-freebuff-freebuff-cloud-0dfc5f.md:3
 handoff/log/20261230T080830112Z-freebuff-freebuff-cloud-0dfc5f.md:4
 handoff/log/20261230T120117804Z-freebuff-freebuff-cloud-84dea7.md:3
 handoff/log/20261230T120117804Z-freebuff-freebuff-cloud-84dea7.md:3
+handoff/log/20261230T120132563Z-freebuff-freebuff-cloud-a72bd4.md:3
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:628
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol:17
 jobs/dive-board/latest.json:5
@@ -185751,6 +185757,7 @@ tests/rpc-endpoints.test.ts:8
 tests/rpc-endpoints.test.ts:91
 tests/rpc-endpoints.test.ts:94
 tests/rpc-endpoints.test.ts:118
+tests/rpc-scheme-fixes.test.ts:3
 tests/rpc-sockets.test.ts:22
 tests/rpc-sockets.test.ts:128
 tests/rpc-sockets.test.ts:128
@@ -198617,6 +198624,7 @@ tests/revert-taxonomy.test.ts:72
 tests/rpc-endpoints.test.ts:3
 tests/rpc-pool.test.ts:61
 tests/rpc-pool.test.ts:63
+tests/rpc-scheme-fixes.test.ts:126
 tests/rpc-sockets.test.ts:174
 tests/rule-gate.test.ts:2
 tests/scout-radar.test.ts:194
@@ -223382,7 +223390,7 @@ OPEN-WORK.json:5955
 OPEN-WORK.json:5977
 OPEN-WORK.json:6000
 OPEN-WORK.json:6022
-OPEN-WORK.json:6044
+OPEN-WORK.json:6048
 READINESS.md:114
 README.md:66
 README.md:80
@@ -224301,6 +224309,7 @@ handoff/log/20261230T085334290Z-freebuff-freebuff-cloud-5d59ea.md:1
 handoff/log/20261230T090227177Z-freebuff-freebuff-cloud-767f54.md:1
 handoff/log/20261230T100543622Z-freebuff-freebuff-cloud-e01ad2.md:1
 handoff/log/20261230T120117804Z-freebuff-freebuff-cloud-84dea7.md:1
+handoff/log/20261230T120132563Z-freebuff-freebuff-cloud-a72bd4.md:1
 package.json:197
 package.json:197
 scripts/AGENTS.md:18
@@ -236152,6 +236161,13 @@ tests/rpc-pool.test.ts:281
 tests/rpc-pool.test.ts:282
 tests/rpc-pool.test.ts:283
 tests/rpc-pool.test.ts:284
+tests/rpc-scheme-fixes.test.ts:112
+tests/rpc-scheme-fixes.test.ts:124
+tests/rpc-scheme-fixes.test.ts:125
+tests/rpc-scheme-fixes.test.ts:126
+tests/rpc-scheme-fixes.test.ts:127
+tests/rpc-scheme-fixes.test.ts:128
+tests/rpc-scheme-fixes.test.ts:146
 tests/rpc-sockets.test.ts:111
 tests/rpc-sockets.test.ts:117
 tests/rpc-sockets.test.ts:130
@@ -253932,6 +253948,8 @@ tests/rate-budget.test.ts:327
 tests/rate-budget.test.ts:328
 tests/rate-budget.test.ts:338
 tests/readiness-gates.test.ts:371
+tests/rpc-scheme-fixes.test.ts:133
+tests/rpc-scheme-fixes.test.ts:153
 tests/rpc-sockets.test.ts:130
 tests/script-failure-gate.test.ts:44
 tests/script-failure-gate.test.ts:111
@@ -328505,6 +328523,13 @@ tests/rpc-endpoints.test.ts:8
 tests/rpc-pool.test.ts:33
 tests/rpc-pool.test.ts:59
 tests/rpc-pool.test.ts:63
+tests/rpc-scheme-fixes.test.ts:9
+tests/rpc-scheme-fixes.test.ts:42
+tests/rpc-scheme-fixes.test.ts:72
+tests/rpc-scheme-fixes.test.ts:100
+tests/rpc-scheme-fixes.test.ts:114
+tests/rpc-scheme-fixes.test.ts:136
+tests/rpc-scheme-fixes.test.ts:137
 tests/rpc-sockets.test.ts:73
 tests/rpc-sockets.test.ts:166
 tests/rpc-sockets.test.ts:167
@@ -341240,6 +341265,7 @@ handoff/log/20261230T090227177Z-freebuff-freebuff-cloud-767f54.md:4
 handoff/log/20261230T100543622Z-freebuff-freebuff-cloud-e01ad2.md:4
 handoff/log/20261230T120117804Z-freebuff-freebuff-cloud-84dea7.md:1
 handoff/log/20261230T120117804Z-freebuff-freebuff-cloud-84dea7.md:5
+handoff/log/20261230T120132563Z-freebuff-freebuff-cloud-a72bd4.md:1
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol:173
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol:82
 incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol:103
@@ -348001,6 +348027,9 @@ tests/rpc-pool.test.ts:127
 tests/rpc-pool.test.ts:196
 tests/rpc-pool.test.ts:217
 tests/rpc-pool.test.ts:240
+tests/rpc-scheme-fixes.test.ts:12
+tests/rpc-scheme-fixes.test.ts:53
+tests/rpc-scheme-fixes.test.ts:78
 tests/rpc-sockets.test.ts:356
 tests/scout-radar.test.ts:241
 tests/scout-radar.test.ts:242
@@ -379349,6 +379378,16 @@ tests/rpc-pool.test.ts:264
 tests/rpc-pool.test.ts:268
 tests/rpc-pool.test.ts:274
 tests/rpc-pool.test.ts:276
+tests/rpc-scheme-fixes.test.ts:49
+tests/rpc-scheme-fixes.test.ts:74
+tests/rpc-scheme-fixes.test.ts:92
+tests/rpc-scheme-fixes.test.ts:101
+tests/rpc-scheme-fixes.test.ts:105
+tests/rpc-scheme-fixes.test.ts:115
+tests/rpc-scheme-fixes.test.ts:121
+tests/rpc-scheme-fixes.test.ts:141
+tests/rpc-scheme-fixes.test.ts:146
+tests/rpc-scheme-fixes.test.ts:147
 tests/rpc-sockets.test.ts:30
 tests/rpc-sockets.test.ts:43
 tests/rpc-sockets.test.ts:70
@@ -395440,6 +395479,8 @@ tests/rpc-pool.test.ts:225
 tests/rpc-pool.test.ts:244
 tests/rpc-pool.test.ts:256
 tests/rpc-pool.test.ts:266
+tests/rpc-scheme-fixes.test.ts:72
+tests/rpc-scheme-fixes.test.ts:130
 tests/rpc-sockets.test.ts:41
 tests/rpc-sockets.test.ts:48
 tests/rpc-sockets.test.ts:118
@@ -397027,6 +397068,7 @@ OPEN-WORK.json:5994
 OPEN-WORK.json:6017
 OPEN-WORK.json:6017
 OPEN-WORK.json:6039
+OPEN-WORK.json:6043
 READINESS.md:80
 RELEASING.md:35
 RELEASING.md:45
@@ -409814,6 +409856,11 @@ tests/rpc-pool.test.ts:188
 tests/rpc-pool.test.ts:209
 tests/rpc-pool.test.ts:234
 tests/rpc-pool.test.ts:281
+tests/rpc-scheme-fixes.test.ts:69
+tests/rpc-scheme-fixes.test.ts:88
+tests/rpc-scheme-fixes.test.ts:105
+tests/rpc-scheme-fixes.test.ts:147
+tests/rpc-scheme-fixes.test.ts:151
 tests/rpc-sockets.test.ts:54
 tests/rpc-sockets.test.ts:90
 tests/rpc-sockets.test.ts:124
@@ -448379,6 +448426,7 @@ tests/rpc-endpoints.test.ts:91
 tests/rpc-endpoints.test.ts:97
 tests/rpc-endpoints.test.ts:130
 tests/rpc-endpoints.test.ts:134
+tests/rpc-scheme-fixes.test.ts:11
 tests/rule-gate.test.ts:4
 tests/script-failure-gate.test.ts:87
 tests/script-failure-gate.test.ts:88
@@ -531667,6 +531715,11 @@ tests/rpc-pool.test.ts:58
 tests/rpc-pool.test.ts:61
 tests/rpc-pool.test.ts:62
 tests/rpc-pool.test.ts:233
+tests/rpc-scheme-fixes.test.ts:105
+tests/rpc-scheme-fixes.test.ts:108
+tests/rpc-scheme-fixes.test.ts:146
+tests/rpc-scheme-fixes.test.ts:147
+tests/rpc-scheme-fixes.test.ts:150
 tests/rpc-sockets.test.ts:74
 tests/rpc-sockets.test.ts:168
 tests/rpc-sockets.test.ts:173

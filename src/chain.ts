@@ -630,7 +630,7 @@ export class RpcHostRouter {
           attempted.add(state.key);
           continue;
         }
-        const hostId = this.rateBudget.hostIdFor(host.url) ?? state.key;
+        const hostId = this.rateBudget.hostIdFor(host.url) ?? `router-${state.key}`;
         const reserved = this.rateBudget.tryLease(hostId, 'rpc-router');
         if (reserved.ok) {
           remaining = true;

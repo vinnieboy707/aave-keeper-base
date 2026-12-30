@@ -13,7 +13,9 @@
  * `poll`) so the socket's worth can be measured. Nothing is signed or sent.
  */
 import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { RpcPool } from '../src/rpc-pool.js';
+import { socketUrlRefusal } from '../src/triggers.js';
 import { LiveWatch, type Socket, type Transport, type WatchHit } from '../src/ws-watch.js';
 
 const RECORD_PATH = 'data/executor-deployment.json';
@@ -31,6 +33,15 @@ const WS_URL =
   process.env.BASE_WS_RPC_URL?.trim() ||
   process.env.WS_RPC_URL?.trim() ||
   undefined;
+
+/** A non-websocket env URL is refused and becomes a poller, never a socket retry loop. */
+export function watchSocketUrl(raw: string | undefined): { url: string | undefined; refusal: string | undefined } {
+  const candidate = raw?.trim() || undefined;
+  if (candidate === undefined) return { url: undefined, refusal: undefined };
+  const refusal = socketUrlRefusal(candidate);
+  if (refusal !== undefined) return { url: undefined, refusal };
+  return { url: candidate, refusal: undefined };
+}
 
 function hostOf(url: string): string {
   try {
@@ -67,11 +78,13 @@ async function main(): Promise<void> {
   });
   const heads: Record<Transport, number> = { ws: 0, poll: 0 };
 
+  const socket = watchSocketUrl(WS_URL);
   console.log('watch: read-only; nothing is signed and nothing is sent');
+  if (socket.refusal !== undefined) console.log(`watch: ${socket.refusal}`);
   console.log(
-    WS_URL === undefined
+    socket.url === undefined
       ? 'watch: no socket URL (BASE_WS_URL, BASE_WS_RPC_URL, WS_RPC_URL); polling only'
-      : `watch: socket host ${hostOf(WS_URL)}`,
+      : `watch: socket host ${hostOf(socket.url)}`,
   );
   console.log(`watch: RPC order ${pool.hosts.map((host) => `${host.name} (logs ${host.logs})`).join(' -> ')}`);
 
@@ -95,7 +108,7 @@ async function main(): Promise<void> {
   };
 
   const watch = new LiveWatch({
-    url: WS_URL,
+    url: socket.url,
     connect,
     pass,
     pollMs: 5_000,
@@ -114,7 +127,9 @@ async function main(): Promise<void> {
   }
 }
 
-main().catch((err: unknown) => {
-  console.error(`watch: stopped: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
-  process.exitCode = 1;
-});
+if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((err: unknown) => {
+    console.error(`watch: stopped: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+    process.exitCode = 1;
+  });
+}

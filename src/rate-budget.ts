@@ -112,7 +112,7 @@ export interface RateBudgetLease {
 }
 
 export class RateBudgetRefusal extends Error {
-  readonly code: 'unknown_job' | 'unlisted_host' | 'all_hosts_unavailable' | 'wait_too_long';
+  readonly code: 'unknown_job' | 'unlisted_host' | 'unsupported_scheme' | 'all_hosts_unavailable' | 'wait_too_long';
   readonly details: string[];
   constructor(code: RateBudgetRefusal['code'], message: string, details: readonly string[] = []) {
     super(message);
@@ -552,16 +552,24 @@ export class RateBudgetController {
 
   /** The row for a host name or URL, when one exists. */
   hostIdFor(urlOrHost: string): string | undefined {
-    let host = urlOrHost.toLowerCase();
-    if (/^[a-z][a-z0-9+.-]*:\/\//.test(host)) {
+    const raw = urlOrHost.trim().toLowerCase();
+    if (/^[a-z][a-z0-9+.-]*:\/\//.test(raw)) {
+      let parsed: URL;
       try {
-        host = new URL(urlOrHost).host.toLowerCase();
+        parsed = new URL(urlOrHost);
       } catch {
         // strict: unparseable URL has no row; caller gets the unlisted-host refusal
         return undefined;
       }
+      const host = parsed.host.toLowerCase();
+      const path = parsed.pathname.replace(/\/+$/, '').toLowerCase();
+      if (path !== '') {
+        const withPath = this.byHost.get(`${host}${path}`);
+        if (withPath !== undefined) return withPath;
+      }
+      return this.byHost.get(host);
     }
-    return this.byHost.get(host);
+    return this.byHost.get(raw.replace(/\/+$/, ''));
   }
 
   hostSpec(hostId: string): RateHost | undefined {
@@ -875,6 +883,12 @@ export class RateBudgetController {
     init?: RequestInit,
     options: { fetchImpl?: typeof fetch; hostIds?: readonly string[]; maxAttempts?: number } = {},
   ): Promise<Response> {
+    const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(url.trim())?.[1]?.toLowerCase();
+    if (scheme !== 'http' && scheme !== 'https') {
+      const message = `rate budget REFUSED: job=${jobId} scheme ${scheme ?? 'none'} is not http(s); a websocket URL cannot be fetched; no request was sent`;
+      this.emit('refused', 'scheme', jobId, message, this.now());
+      throw new RateBudgetRefusal('unsupported_scheme', message);
+    }
     const matched = this.hostIdFor(url);
     if (matched === undefined) {
       this.emit('refused', 'unlisted', jobId, `rate budget REFUSED: job=${jobId} host is not in ${RATE_BUDGET_PATH}; URL not printed`, this.now());
@@ -900,7 +914,7 @@ export class RateBudgetController {
       if (leaseSpec === undefined) throw new RateBudgetRefusal('unlisted_host', `rate budget REFUSED: ${lease.hostId} is unknown`);
       let target = url;
       if (lease.hostId !== matched) {
-        if (/^https?:\/\//.test(url) && leaseSpec.kind === 'rpc') {
+        if (/^https?:\/\//i.test(url) && leaseSpec.kind === 'rpc') {
           const parsed = new URL(url);
           target = `${parsed.protocol}//${leaseSpec.host}${parsed.pathname}${parsed.search}`;
         } else {
