@@ -4711,6 +4711,27 @@
       "proof": "Tool, guards and tests landed; red proofs exit 1 for each guard and green exit 0; npm run verify exit 0; no transaction sent from the cloud."
     },
     {
+      "id": "fix-websocket-rpc-host-mapping-in-the-shared-rat",
+      "title": "Fix websocket RPC host mapping in the shared rate budget",
+      "state": "done",
+      "opened": "2026-12-30T10:01:10Z",
+      "next": "None for repo work; restarting the phone keeper with WS_RPC_URL=wss://eth.drpc.org remains a live check for Chenzo.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-30T10:05:43Z",
+          "note": "freebuff: RateBudgetController.hostIdFor() now parses any URL scheme so websocket RPC URLs (wss://eth.drpc.org/) map to the same host row as http; added the websocket regression test, docs note, changelog and stats 3,325 tests in 297 files."
+        },
+        {
+          "at": "2026-12-30T12:30:32Z",
+          "note": "freebuff: Closed stale claim: branch freebuff/e28858df085837b27b42784e points at c471b8aa, already an ancestor of main; git diff main...branch is empty; websocket host mapping is in src/rate-budget.ts hostIdFor with tests/rate-budget.test.ts and tests/rpc-scheme-fixes.test.ts. Model: Freebuff (Buffy)."
+        }
+      ],
+      "closed": "2026-12-30T12:30:32Z",
+      "proof": "Work already on main in c471b8aa; branch adds no commits and no files versus main; targeted websocket host-mapping tests pass."
+    },
+    {
       "id": "apply-the-11-audit-fixes-from-aave-keeper-base-m",
       "title": "Apply the 11 audit fixes from aave-keeper-base main c471b8a",
       "state": "done",
@@ -6034,28 +6055,6 @@
         "branch": "main",
         "at": "2026-12-28T04:36:51Z",
         "expires": "2026-12-28T08:36:52Z"
-      }
-    },
-    {
-      "id": "fix-websocket-rpc-host-mapping-in-the-shared-rat",
-      "title": "Fix websocket RPC host mapping in the shared rate budget",
-      "state": "open",
-      "opened": "2026-12-30T10:01:10Z",
-      "next": "Push to main and run the full gate; then Chenzo restarts the phone keeper with WS_RPC_URL=wss://eth.drpc.org and confirms startup clears the rate-table error.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-30T10:05:43Z",
-          "note": "freebuff: RateBudgetController.hostIdFor() now parses any URL scheme so websocket RPC URLs (wss://eth.drpc.org/) map to the same host row as http; added the websocket regression test, docs note, changelog and stats 3,325 tests in 297 files."
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-30T10:05:43Z",
-        "expires": "2026-12-30T14:05:43Z"
       }
     }
   ]
