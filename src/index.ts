@@ -5,7 +5,7 @@ import { appendFileSync } from 'node:fs';
 import type { Address } from 'viem';
 import { flashLiquidatorAbi, poolAbi } from './abi.js';
 import { alertConfigFromEnv, sendAlert } from './alerts.js';
-import { chainEntry, ETHEREUM_CHAIN_ID, operatorRefusal } from './chains.js';
+import { chainEntry, operatorRefusal } from './chains.js';
 import { loadConfig, loadDotEnv } from './config.js';
 import { loadEnvCanon, validateBootEnv } from './env-canon.js';
 import { closeRpcSockets, createClient, createWallet, prewarmRpcSocket } from './chain.js';
@@ -139,18 +139,15 @@ async function main(): Promise<void> {
 
   const wallet = cfg.dryRun ? (cfg.privateKey === undefined ? undefined : createWallet(cfg)) : createWallet(cfg);
 
-  // On Ethereum mainnet the keeper signs with a key that must be the contract's
-  // operator(). That role is read from the contract here, before the first pass:
-  // OPERATOR_ADDRESS is an opinion, the chain is the fact, and a keeper that is
-  // not the operator pays gas for transactions that always revert.
-  if (chainId === ETHEREUM_CHAIN_ID) {
-    if (cfg.flashLiquidator === undefined) {
-      throw new Error('refusing to start on ethereum mainnet: FLASH_LIQUIDATOR is not set and the chain entry names no contract');
-    }
+  // Whenever a contract is configured the keeper signs with a key that must be
+  // that contract's operator(). The role is read from the contract here, before
+  // the first pass: OPERATOR_ADDRESS is an opinion, the chain is the fact, and a
+  // keeper that is not the operator pays gas for transactions that always revert.
+  if (cfg.flashLiquidator !== undefined) {
     const signingAddress = signer?.address ?? wallet?.account.address;
     if (signingAddress === undefined) {
       throw new Error(
-        'refusing to start on ethereum mainnet: no keeper key. Set KEYSTORE_FILE (+ KEYSTORE_PASSWORD_FILE) or PRIVATE_KEY (or OPERATER_OF_KEEPER_PRIVATE_KEY) to the operator key; ' +
+        `refusing to start on ${entry.name}: no keeper key. Set KEYSTORE_FILE (+ KEYSTORE_PASSWORD_FILE) or PRIVATE_KEY (or OPERATER_OF_KEEPER_PRIVATE_KEY) to the operator key; ` +
           'every other key is refused before a transaction is built.',
       );
     }
@@ -163,7 +160,7 @@ async function main(): Promise<void> {
       });
     } catch (err) {
       throw new Error(
-        `refusing to start on ethereum mainnet: operator() could not be read from ${cfg.flashLiquidator} ` +
+        `refusing to start on ${entry.name}: operator() could not be read from ${cfg.flashLiquidator} ` +
           `(${err instanceof Error ? err.message.split('\n')[0] : String(err)}), so the key cannot be proven to be the operator`,
       );
     }

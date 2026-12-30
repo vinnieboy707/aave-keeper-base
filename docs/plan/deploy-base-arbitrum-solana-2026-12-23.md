@@ -17,8 +17,8 @@ that fails a check is held and reported OPEN.
 | Artifact | `contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator.{abi,bin}` (built by `npm run compile:contract`) |
 | Per-chain difference | `config/chains/ethereum.json`, `config/chains/base.json`, `config/chains/arbitrum.json` (constructor args and `configureUniversal`); **no copy of the contract file** |
 | Sizes (solc 0.8.26, optimizer 200) | runtime **20,110 B** (margin 4,466 B under EIP-170); forge creation **45,396 B**; solcjs creation **45,396 B**; initcode with 7 constructor args **45,620 B**; `UniversalCallbacks` runtime 23,533 B / creation 24,314 B |
-| Live contract being replaced | Ethereum `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` (old Balancer-only FlashLiquidator); Base `0xb157626af1AFC4438222895540Fad665D97C807d` (old v4 FlashLiquidator); Arbitrum `0x31837899Aa8e17a5EF802A17e86149216545D076` (old 4-argument RouteExecutor) |
-| Predicted new address at the read-time nonce | Ethereum (nonce 2): `0x8bEFc8c4D7CA5AA69bd2FB766d4A9ac2DD308724`; Base (nonce 1): `0x112099031934f552A4e97c25E7F1746b02e89d91`; Arbitrum (nonce 0): `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` (predicted, not final: any earlier transaction from the deployer on that chain changes the nonce and the address; the real address is recorded from the receipt) |
+| Live contract being replaced | Ethereum `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` (old 7,678 B Balancer-only FlashLiquidator; still live, fresh read 2026-12-30 03:20:37 PST at block 26,742,780); Base is now the live universal `0x112099031934f552A4e97c25E7F1746b02e89d91` (22,702 B, fresh read 2026-12-30 03:20:37 PST at block 77,196,308; old `0xb157626af1AFC4438222895540Fad665D97C807d` is history); Arbitrum is now the live universal `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` (22,702 B, fresh read 2026-12-30 03:20:37 PST at block 538,034,518; old `0x31837899Aa8e17a5EF802A17e86149216545D076` RouteExecutor is history) |
+| Predicted new address at the read-time nonce | Ethereum (nonce 2): `0x8bEFc8c4D7CA5AA69bd2FB766d4A9ac2DD308724` (still a prediction; no mainnet deploy has happened); Base (nonce 1): `0x112099031934f552A4e97c25E7F1746b02e89d91` (now the live Base address read on chain); Arbitrum (nonce 0): `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` (now the live Arbitrum address read on chain; same address as chain 1, different code hash) |
 
 ## 2. Wallet and key names
 
@@ -65,7 +65,7 @@ is a placeholder on Arbitrum copied from the Ethereum floor
 | --- | --- | --- | --- | --- | --- | --- |
 | Ethereum (1) | pass (see section 7) | 05:12:59 PST | $2.44 | PASS | 1inch swap leg and multi-router swap cascade are OPEN (section 6); batch entry, on-chain retry, WETH contract bribe and owner/operator split are built; the treasury switch is removed and profit pays only the immutable owner | **READY — waiting for Chenzo's yes on this exact amount** |
 | Base (8453) | pass | 05:13:01 PST | $0.09 | PASS, thin margin ($0.015) | same feature list: 1inch and multi-router cascade OPEN; m352 additions deploy only with the next deploy | **READY — waiting for yes; re-read balance before send because the margin is thin** |
-| Arbitrum (42161) | pass | 05:13:03 PST | $0.31 + L1 fee UNKNOWN | **FAIL** (0.0048 < 0.005 ETH floor) | balance short; candidate fields `morpho` and `poolManager` unconfirmed (`npm run deploy:universal -- --chain arbitrum` refuses without `--accept-candidates`); provider 14 off; L1 data fee unread; same feature list: 1inch and multi-router cascade OPEN; m352 additions deploy only with the next deploy | **HELD OPEN** |
+| Arbitrum (42161) | pass | 05:13:03 PST | $0.31 + L1 fee UNKNOWN | **FAIL** (0.0048 < 0.005 ETH floor) | balance short; candidate fields `morpho` and `poolManager` unconfirmed (`npm run deploy:universal -- --chain arbitrum` refuses without `--accept-candidates`); provider 14 off; L1 data fee unread; same feature list: 1inch and multi-router cascade OPEN; m352 additions deploy only with the next deploy; live Arbitrum FlashLiquidator `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` fresh read 2026-12-30 03:20:37 PST at block 538,034,518: 22,702 B, code hash `0xf44f099e913b3453b1ef3e83542684c4c107dbbb61cc898a2e04d63d3bf36815`, `minProfitBps` 1, operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` | **HELD OPEN** |
 | Solana | no program, no toolchain | wallet NOT READ | **UNKNOWN** | n/a | real venue path only partly proven (Kamino instruction page HTTP 410 FAILED) | **HELD OPEN** |
 
 ## 5. Exact deploy commands
@@ -118,13 +118,23 @@ npm run deploy:universal -- --chain arbitrum   # refuses today: candidate fields
 npm run deploy:contract -- --confirm           # script guard 6 refuses today: balance 0.0048 < 0.005 ETH floor
 ```
 
+Fresh read 2026-12-30 03:20:37 PST at Arbitrum block 538,034,518 on
+`arb1.arbitrum.io`: the live Arbitrum `FlashLiquidator`
+`0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` is 22,702 bytes, code hash
+`0xf44f099e913b3453b1ef3e83542684c4c107dbbb61cc898a2e04d63d3bf36815`, `minProfitBps` 1,
+operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`, owner
+`0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`, not paused. The chain stays HELD
+OPEN: the deployer balance read, candidate acceptance and L1 data fee are still
+open items, and no candidate is accepted here.
+
 Release conditions for Arbitrum: (a) the deployer balance is topped up above
 the floor and a fresh read is taken with PT time; (b) `morpho`
 `0x6c247b1F6182318877311737BaC0844bAa518F5e` and `poolManager`
 `0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32` are confirmed on chain (or
 `--accept-candidates` is passed on purpose and provider 14 stays off); (c) the
 arbitrum L1 data fee is read or accepted as UNKNOWN; (d) Chenzo's yes on the new
-exact amount.
+exact amount; (e) the recorded live address stays `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`
+(22,702 bytes, fresh read 2026-12-30 03:20:37 PST at block 538,034,518).
 
 ### Owner setup after each deploy
 
@@ -230,9 +240,13 @@ Base:
 > ($7.84), floor 0.005 ETH; read 2026-12-24 05:13:01 PST, block 74,638,033.
 > I accept the OPEN items listed for this chain and confirm the deploy only.
 
-Arbitrum: **no yes applies today — the chain is HELD OPEN.** When the balance is
-topped up, the candidates are confirmed and a fresh read exists, the yes text is
-the same shape with the new block, gas, cost and balance.
+Arbitrum: **no yes applies today — the chain is HELD OPEN.** Fresh read
+2026-12-30 03:20:37 PST at block 538,034,518: the live `FlashLiquidator`
+`0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` is 22,702 bytes, code hash
+`0xf44f099e913b3453b1ef3e83542684c4c107dbbb61cc898a2e04d63d3bf36815`, `minProfitBps` 1,
+operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`. The balance top-up, candidate
+confirmation and L1 fee decision remain open; when they are done and a fresh read
+exists, the yes text is the same shape with the new block, gas, cost and balance.
 
 Solana: **no yes applies today — OPEN, no program exists.**
 

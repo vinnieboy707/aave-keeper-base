@@ -1,6 +1,6 @@
 # API reference — `FlashLiquidator`, addresses and limits
 
-> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 41, updated 2026-12-27). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
+> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 42, updated 2026-12-30). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
 
 The live contract is on Ethereum mainnet (chain id 1); the Base history (chain id 8453) is recorded below and Base is not live. Every signature below is read from the compiled artifact named in the spec; the descriptions are spec data.
 
@@ -8,7 +8,7 @@ The live contract is on Ethereum mainnet (chain id 1); the Base history (chain i
 
 | Role | Address | State | Chain | First seen (UTC), or the file that names it | Block |
 | --- | --- | --- | --- | --- | --- |
-| v4 — Base (not live) | `0xb157626af1AFC4438222895540Fad665D97C807d` | Base is not live; mainnet contract `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` deployed; readiness FAIL 35/40 | 8453 | 2026-12-11T22:42:19Z | 69192819 |
+| v4 — Base live (universal) | `0x112099031934f552A4e97c25E7F1746b02e89d91` | live on chain 8453; read at block 77,185,216 (2026-12-30T10:43:38Z); mainnet and Arbitrum record FlashLiquidator `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` | 8453 | 2026-12-30T10:43:38Z | 77185216 |
 | mainnet — live | `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` | live on chain 1; readiness FAIL 35/40 (2026-12-17) | 1 | 2026-12-13 | 26624213 |
 | v3 — superseded | `0xe6d017c30898077a86fd299ed09e27a48070e2ee` | superseded by v4, still unpaused | 8453 | 2026-12-11 | 68916874 |
 | v2 — superseded | `0x931aD295eB52c2FBA8d54119849B07A2BC01E083` | superseded by v3, still unpaused | 8453 | 2026-12-10T05:09:52Z | 68445086 |
@@ -22,7 +22,7 @@ The live contract is on Ethereum mainnet (chain id 1); the Base history (chain i
 | WETH | `0x4200000000000000000000000000000000000006` | external | 8453 | src/config.ts DEFAULTS.weth | — |
 | USDC | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` | external | 8453 | src/flash.ts and tests/flash.test.ts, native USDC on Base | — |
 
-The active contract is the deployed Ethereum mainnet FlashLiquidator 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa, deployed 2026-12-13 at block 26,624,213; readiness is FAIL 35/40 on 2026-12-17, so no live send has happened. Base is not live; its v4 deployment 0xb157626af1AFC4438222895540Fad665D97C807d is kept as an older hash-only build. Read on Base at block 71,913,681 (2026-12-18T05:51:51Z): v4 is 7,678 bytes with keccak256(code) 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62, which matches data/executor-deployment.json; the current source at commit 30aec62 (contracts/FlashLiquidator.sol last changed in d50f872, 2026-12-11T09:05:33Z) compiles with solc 0.8.26 optimizer 200 to 7,678 bytes with keccak256 0xe2d1c0c3b0a82ba416cd785765f376ee3278f117dd33786990c8899ffabbe37c, so v4 is an older hash-only build and its source is not proved against this tree. Earlier Base deployments were read at the same block: v3 7,638 bytes, v2 7,880 bytes with keccak256 0x56b94b1c611c3eb14f8f99ac4878eac3275cbe3a90c3004f9c46560de3b0e336 and no committed source matches it among the 11 commits at 30aec62 (d50f872 back to b45ba7b), so Base v2 source is unverified; v1 7,385 bytes. `npm run verify:contract -- --address 0x…` re-reads the code and compares it with the source; that needs an RPC and is not part of the offline check.
+The active contract on Ethereum mainnet (chain 1) is FlashLiquidator 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa, deployed 2026-12-13 at block 26,624,213; readiness is FAIL 35/40 on 2026-12-17, so no live mainnet send has happened. Base (chain 8453) has the live universal FlashLiquidator 0x112099031934f552A4e97c25E7F1746b02e89d91, read on base-rpc.publicnode.com at block 77,185,216 (2026-12-30T10:43:38Z; 02:43:38 PST): 22,702 bytes, keccak256(code) 0x7fbf97feeaa78c82279b442e783d89d050fcd7b232551959a48ff65b847f725c, owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a, operator 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f, minProfitBps 1; the same address is live on Arbitrum One at block 538,026,482 with keccak256 0xf44f099e913b3453b1ef3e83542684c4c107dbbb61cc898a2e04d63d3bf36815. The older Base v4 contract 0xb157626af1AFC4438222895540Fad665D97C807d (7,678 bytes, keccak256 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62) and the superseded Base v3, v2 and v1 contracts are history. `npm run verify:contract -- --address 0x…` re-reads the code and compares it with the source; that needs an RPC and is not part of the offline check.
 
 ## Constructor
 

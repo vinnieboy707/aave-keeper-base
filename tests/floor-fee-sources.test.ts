@@ -211,21 +211,22 @@ test('M1/M2 bundle gas scan, measured bound, floor and payment gas keep source, 
   assert.ok(config.includes('2026-12-21 11:24:47 PST'));
 });
 
-test('M3/M4/M5 minProfitBps sources name the chain read and never call 10 the default rule', () => {
+test('M3/M4/M5 minProfitBps sources name the live chain read of 1 bps and never call 10 the default rule', () => {
   const base = readJson<{ constructor: { minProfitBps: number; minProfitBpsSource: string } }>('config/chains/base.json');
-  assert.equal(base.constructor.minProfitBps, 10);
-  assert.ok(base.constructor.minProfitBpsSource.includes('0xb157626af1AFC4438222895540Fad665D97C807d'));
-  assert.ok(base.constructor.minProfitBpsSource.includes('block 73298514'));
-  assert.ok(base.constructor.minProfitBpsSource.includes('2026-12-21T10:47:58Z'));
-  assert.ok(base.constructor.minProfitBpsSource.includes('owner target is 1 bps'));
+  assert.equal(base.constructor.minProfitBps, 1);
+  assert.ok(base.constructor.minProfitBpsSource.includes('0x112099031934f552A4e97c25E7F1746b02e89d91'));
+  assert.ok(base.constructor.minProfitBpsSource.includes('block 77185216'));
+  assert.ok(base.constructor.minProfitBpsSource.includes('2026-12-30T10:43:38Z'));
+  assert.ok(base.constructor.minProfitBpsSource.includes('returned 1'));
   assert.equal(base.constructor.minProfitBpsSource.includes('live v4 contract on chain 1'), false);
 
   const arbitrum = readJson<{ constructor: { minProfitBps: number; minProfitBpsSource: string } }>('config/chains/arbitrum.json');
-  assert.equal(arbitrum.constructor.minProfitBps, 10);
-  assert.ok(arbitrum.constructor.minProfitBpsSource.includes('copied'));
-  assert.ok(arbitrum.constructor.minProfitBpsSource.includes('UNREAD'));
-  assert.ok(arbitrum.constructor.minProfitBpsSource.includes('0x31837899Aa8e17a5EF802A17e86149216545D076'));
-  assert.ok(arbitrum.constructor.minProfitBpsSource.includes('no minProfitBps() getter'));
+  assert.equal(arbitrum.constructor.minProfitBps, 1);
+  assert.ok(arbitrum.constructor.minProfitBpsSource.includes('0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa'));
+  assert.ok(arbitrum.constructor.minProfitBpsSource.includes('block 538026482'));
+  assert.ok(arbitrum.constructor.minProfitBpsSource.includes('2026-12-30T10:43:38Z'));
+  assert.ok(arbitrum.constructor.minProfitBpsSource.includes('returned 1'));
+  assert.equal(arbitrum.constructor.minProfitBpsSource.includes('UNREAD'), false);
 
   const deploy = read('scripts/deploy-universal.ts');
   assert.ok(deploy.includes('current config/live value; owner target 1 bps'));
@@ -233,12 +234,6 @@ test('M3/M4/M5 minProfitBps sources name the chain read and never call 10 the de
   const check = read('scripts/chains-config-check.ts');
   assert.ok(check.includes('current deploy value (owner target 1 bps)'));
   assert.equal(check.includes('10 bps default rule'), false);
-
-  const plan = read('docs/UNIVERSAL-DEPLOY-PLAN.md');
-  assert.ok(plan.includes('owner target 1 bps'));
-  assert.ok(plan.includes('UNREAD'));
-  assert.ok(plan.includes('copied from chain 1/spec'));
-  assert.equal(plan.includes('`minProfitBps()` is 10,'), false);
 });
 
 test('M6 PancakeSwap V2 25 bps cites the page that states the fixed 0.25% fee, read 2026-12-21', () => {
@@ -650,15 +645,14 @@ test('AGENTS.md source register carries every new value with source, block/windo
     '30 bps is an operator assumption',
     '26,680,818',
     '535,448,941',
-    '73,298,514',
-    '535,337,098',
+    '77,185,216',
+    '538,026,482',
     '26,623,749',
     '2026-12-21 11:24:47 PST',
     '2026-12-21 11:24:46 PST',
     '2026-12-21 11:21:53 PST',
     '2026-12-21 11:21:54 PST',
-    '2026-12-21 02:47:58 PST',
-    '2026-12-21 02:48:02 PST',
+    '2026-12-30 02:43:38 PST',
     '2026-12-07',
     '2026-12-13',
     'https://docs.pancakeswap.finance/trade/pancakeswap-exchange/trade',

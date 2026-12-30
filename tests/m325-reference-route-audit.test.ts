@@ -11,7 +11,6 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { describe, it } from 'node:test';
-import { zeroAddress } from 'viem';
 import { ERRORS_PATH } from '../deploy/relay/errors-route.js';
 import { KEEPER_PATH, STATUS_PATH, relayFetch } from '../deploy/relay/keeper-webhook.js';
 import {
@@ -213,7 +212,7 @@ describe('m325 file references and duplicates', () => {
     assert.equal(solana.jupiter.quoteHost, SOLANA_CHAIN.jupiterQuoteHost);
     assert.equal(solana.jupiter.quoteUrl, SOLANA_CHAIN.jupiterQuoteUrl);
     assert.equal(solana.nativeToken.decimals, SOLANA_CHAIN.nativeToken.decimals);
-    assert.equal(chainEntry(ARBITRUM_CHAIN_ID).flashLiquidator, zeroAddress, 'Arbitrum keeps an explicit zero placeholder until deploy');
+    assert.equal(chainEntry(ARBITRUM_CHAIN_ID).flashLiquidator, '0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa', 'Arbitrum records its live FlashLiquidator');
     assert.match(read(join(ROOT, 'config/chains/base.json')), /No Base send has happened/);
   });
 

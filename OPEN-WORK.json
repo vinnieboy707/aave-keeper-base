@@ -6024,6 +6024,28 @@
         "at": "2026-12-30T10:05:43Z",
         "expires": "2026-12-30T14:05:43Z"
       }
+    },
+    {
+      "id": "apply-the-11-audit-fixes-from-aave-keeper-base-m",
+      "title": "Apply the 11 audit fixes from aave-keeper-base main c471b8a",
+      "state": "open",
+      "opened": "2026-12-30T11:48:57Z",
+      "next": "Finish the audit fix commits, run npm run verify and push main.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-30T12:01:17Z",
+          "note": "freebuff: Use live Base 0x1120...9d91, Arbitrum 0xeD36...C0Fa and chain-entry contracts from config; require operator proof on every configured chain; set minProfitBps 1 on Base and Arbitrum with 1 bps fallbacks; update spec v42, records, docs and tests. Model: Freebuff (Buffy)."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-30T12:01:17Z",
+        "expires": "2026-12-30T16:01:17Z"
+      }
     }
   ]
 }

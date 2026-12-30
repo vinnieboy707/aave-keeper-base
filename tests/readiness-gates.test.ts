@@ -387,8 +387,8 @@ test('docs/READINESS.md unset-contract claim matches the chain 1 fallback and th
   assert.match(doc, /marks nine rows SKIPPED/, 'the no-contract claim must say nine skipped rows');
   assert.match(doc, /so the count is 40/, 'the page must state the mainnet count is 40');
   assert.ok(
-    config.includes('chainId === ETHEREUM_CHAIN_ID ? entry.flashLiquidator : undefined'),
-    'chain 1 with FLASH_LIQUIDATOR unset must use the chain entry contract',
+    config.includes('entry.flashLiquidator.toLowerCase() === zeroAddress ? undefined : entry.flashLiquidator'),
+    'a non-zero chain entry contract must be used when FLASH_LIQUIDATOR is unset',
   );
 
   const unsetStart = preflight.indexOf('if (readinessContract === undefined) {');
@@ -588,7 +588,13 @@ test('Arbitrum readiness lists the zero placeholder contract row as a loud FAIL,
   const home = mkdtempSync(join(tmpdir(), 'keeper-readiness-arb-'));
   const result = spawnSync(process.execPath, ['--import', TSX_LOADER, 'scripts/preflight.ts'], {
     cwd: ROOT,
-    env: { ...cleanEnv(home), CHAIN_ID: '42161', RPC_URL: 'http://127.0.0.1:1', DRY_RUN: 'true' },
+    env: {
+      ...cleanEnv(home),
+      CHAIN_ID: '42161',
+      FLASH_LIQUIDATOR: '0x0000000000000000000000000000000000000000',
+      RPC_URL: 'http://127.0.0.1:1',
+      DRY_RUN: 'true',
+    },
     encoding: 'utf8',
     timeout: 60_000,
   });
@@ -612,7 +618,7 @@ test('Arbitrum readiness lists the zero placeholder contract row as a loud FAIL,
 
 test('flash liquidator configured fails for zero from env or config and passes a real non-zero address', () => {
   const ZERO = '0x0000000000000000000000000000000000000000';
-  const REAL = '0xb157626af1AFC4438222895540Fad665D97C807d';
+  const REAL = '0x112099031934f552A4e97c25E7F1746b02e89d91';
 
   // env zero: loadConfig must keep the zero address from the environment, and
   // flashLiquidatorRow must report it as a loud FAIL with the source named.
@@ -629,31 +635,37 @@ test('flash liquidator configured fails for zero from env or config and passes a
   assert.equal('skipped' in envRow, false, 'the zero env row must not be skipped');
   assert.match(envRow.detail, /zero placeholder 0x0000000000000000000000000000000000000000 \(from the environment/);
 
-  // config zero: the Arbitrum chain entry holds the zero placeholder, and
-  // preflight must report the configured row as a loud FAIL with that source.
+  // config zero: the row rule refuses a zero value even when a chain-entry
+  // source is named, and preflight reports it as a loud FAIL.
   const arbitrum = chainEntry(ARBITRUM_CHAIN_ID);
-  assert.equal(arbitrum.flashLiquidator.toLowerCase(), ZERO);
-  const configRow = flashLiquidatorRow(arbitrum.flashLiquidator, 'the chain entry in src/chains.ts');
+  assert.notEqual(arbitrum.flashLiquidator.toLowerCase(), ZERO, 'Arbitrum now records its live contract');
+  const configRow = flashLiquidatorRow(ZERO, 'the chain entry in src/chains.ts');
   assert.equal(configRow.ok, false, 'a zero FLASH_LIQUIDATOR from config must fail, not pass');
   assert.match(configRow.detail, /zero placeholder 0x0000000000000000000000000000000000000000 \(from the chain entry in src\/chains\.ts\)/);
   const home = mkdtempSync(join(tmpdir(), 'keeper-readiness-zero-'));
   const result = spawnSync(process.execPath, ['--import', TSX_LOADER, 'scripts/preflight.ts'], {
     cwd: ROOT,
-    env: { ...cleanEnv(home), CHAIN_ID: '42161', RPC_URL: 'http://127.0.0.1:1', DRY_RUN: 'true' },
+    env: {
+      ...cleanEnv(home),
+      CHAIN_ID: '42161',
+      FLASH_LIQUIDATOR: ZERO,
+      RPC_URL: 'http://127.0.0.1:1',
+      DRY_RUN: 'true',
+    },
     encoding: 'utf8',
     timeout: 60_000,
   });
   const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`;
   const configLine = output.split('\n').find((line) => /^FAIL\s+flash liquidator configured\b/.test(line));
-  assert.ok(configLine !== undefined, `the chain-entry zero must fail the configured row:\n${output}`);
+  assert.ok(configLine !== undefined, `the zero contract must fail the configured row:\n${output}`);
   assert.match(
     configLine,
-    /zero placeholder 0x0000000000000000000000000000000000000000 \(from the chain entry in src\/chains\.ts\)/,
+    /zero placeholder 0x0000000000000000000000000000000000000000 \(from the environment/,
   );
   assert.equal(
     output.split('\n').some((line) => /^(?:PASS|SKIP)\s+flash liquidator configured\b/.test(line)),
     false,
-    'the configured row must not pass or skip when the chain entry holds zero',
+    'the configured row must not pass or skip when the contract is the zero placeholder',
   );
 
   // real non-zero: a set address passes and names the source.
@@ -662,10 +674,10 @@ test('flash liquidator configured fails for zero from env or config and passes a
   assert.equal(String(real.cfg?.flashLiquidator).toLowerCase(), REAL.toLowerCase());
   const realRow = flashLiquidatorRow(String(real.cfg?.flashLiquidator), String(real.cfg?.flashLiquidatorSource));
   assert.equal(realRow.ok, true, 'a real non-zero address must pass');
-  assert.match(realRow.detail, /0xb157626af1AFC4438222895540Fad665D97C807d \(from the environment/);
+  assert.match(realRow.detail, /0x112099031934f552A4e97c25E7F1746b02e89d91 \(from the environment/);
 });
 
-test('the deploy workflow chain check refuses chain 42161 until a real deployed contract is recorded', () => {
+test('the deploy workflow no longer refuses chain 42161 on the zero placeholder and reaches the signer-key check', () => {
   const home = mkdtempSync(join(tmpdir(), 'keeper-deploy-arb-'));
   const result = spawnSync(process.execPath, ['--import', TSX_LOADER, 'scripts/deploy.ts'], {
     cwd: ROOT,
@@ -674,14 +686,9 @@ test('the deploy workflow chain check refuses chain 42161 until a real deployed 
     timeout: 60_000,
   });
   const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`;
-  assert.notEqual(result.status, 0, 'the deploy gate must refuse chain 42161 with the zero placeholder');
-  assert.match(output, /deploy failed: refusing to deploy on arbitrum: no real deployed FlashLiquidator is recorded/);
-  assert.match(output, /zero placeholder 0x0000000000000000000000000000000000000000/);
-  assert.equal(
-    output.includes('no deploy key'),
-    false,
-    'the chain refusal must fire before the signer-key check',
-  );
+  assert.notEqual(result.status, 0, 'the deploy gate still needs a deploy key');
+  assert.equal(output.includes('no real deployed FlashLiquidator is recorded'), false);
+  assert.match(output, /no deploy key/);
   const workflow = readFileSync('.github/workflows/deploy.yml', 'utf8');
   assert.match(workflow, /npm run deploy:contract/, 'the deploy workflow must run the gate that holds this check');
 });
@@ -695,12 +702,23 @@ test('an unknown chain id is refused with the known chains named', () => {
   );
 });
 
-test('FLASH_LIQUIDATOR is configured from env when set, unset on Base, and the chain entry on mainnet', () => {
+test('FLASH_LIQUIDATOR is configured from env when set and from the non-zero chain entry on every chain', () => {
   const baseUnset = loadConfigIn({ CHAIN_ID: '8453' });
   assert.equal(baseUnset.status, 0, `base unset failed: ${baseUnset.stderr}`);
-  assert.equal(baseUnset.cfg?.flashLiquidator, null, 'Base with FLASH_LIQUIDATOR unset has no contract');
-  assert.equal(baseUnset.cfg?.flashLiquidatorSource, null);
-  const baseAddress = '0xb157626af1AFC4438222895540Fad665D97C807d';
+  assert.equal(
+    String(baseUnset.cfg?.flashLiquidator).toLowerCase(),
+    '0x112099031934f552a4e97c25e7f1746b02e89d91',
+    'Base with FLASH_LIQUIDATOR unset must use the chain entry contract',
+  );
+  assert.equal(baseUnset.cfg?.flashLiquidatorSource, 'the chain entry in src/chains.ts');
+  const arbitrumUnset = loadConfigIn({ CHAIN_ID: '42161' });
+  assert.equal(arbitrumUnset.status, 0, `arbitrum unset failed: ${arbitrumUnset.stderr}`);
+  assert.equal(
+    String(arbitrumUnset.cfg?.flashLiquidator).toLowerCase(),
+    '0xed36fb8eb38804bf3e9685aeec9190e36bdec0fa',
+    'chain 42161 with FLASH_LIQUIDATOR unset must use the chain entry contract',
+  );
+  const baseAddress = '0x112099031934f552A4e97c25E7F1746b02e89d91';
   const baseSet = loadConfigIn({ CHAIN_ID: '8453', FLASH_LIQUIDATOR: baseAddress });
   assert.equal(baseSet.status, 0, `base set failed: ${baseSet.stderr}`);
   assert.equal(String(baseSet.cfg?.flashLiquidator).toLowerCase(), baseAddress.toLowerCase());
@@ -719,6 +737,10 @@ test('FLASH_LIQUIDATOR is configured from env when set, unset on Base, and the c
     preflight,
     /flashLiquidatorRow\(readinessContract, readinessSource\)/,
     'preflight must build the flash liquidator row from the pure rule and the resolved readiness contract',
+  );
+  assert.ok(
+    preflight.includes('const readinessContract = cfg.flashLiquidator ?? entry.flashLiquidator;'),
+    'preflight must read the non-zero chain-entry contract on any chain',
   );
   assert.match(
     preflight,
@@ -837,7 +859,7 @@ test('the WEBHOOKS auth wording matches src/webhook.ts and names the right env v
   }
 });
 
-test('the stale Base live claims state the mainnet contract, 35/40 readiness and Base not live', () => {
+test('the deployed-contract claims state the live mainnet and Base contracts and the mainnet 35/40 readiness', () => {
   const docs = new Map([
     ['docs/LIQUIDATION.md', readFileSync('docs/LIQUIDATION.md', 'utf8')],
     ['docs/MAINNET-GO-NO-GO.md', readFileSync('docs/MAINNET-GO-NO-GO.md', 'utf8')],
@@ -846,14 +868,20 @@ test('the stale Base live claims state the mainnet contract, 35/40 readiness and
   for (const [file, text] of docs) {
     assert.ok(text.includes('0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa'), `${file} must name the deployed mainnet contract`);
     assert.ok(text.includes('35/40'), `${file} must state the 35/40 readiness`);
-    assert.ok(text.includes('Base is not live'), `${file} must state Base is not live`);
     assert.equal(text.includes('## The live contract, as read from Base'), false, `${file} must not call Base the live contract`);
   }
+  assert.ok((docs.get('docs/MAINNET-GO-NO-GO.md') ?? '').includes('Base is not live'), 'the dated go/no-go record keeps Base is not live');
+  for (const file of ['docs/LIQUIDATION.md', 'docs/REFERENCE.md']) {
+    assert.ok(
+      (docs.get(file) ?? '').includes('0x112099031934f552A4e97c25E7F1746b02e89d91'),
+      `${file} must name the live Base universal contract`,
+    );
+  }
   const reference = docs.get('docs/REFERENCE.md') ?? '';
-  assert.equal(reference.includes('| v4 — live |'), false, 'REFERENCE must not label the Base v4 contract live');
+  assert.equal(reference.includes('| v4 — live |'), false, 'REFERENCE must not use the old v4 live label');
   assert.match(
     reference,
-    /^\| v4 — Base \(not live\) \|.*Base is not live.*mainnet contract.*35\/40/m,
-    'REFERENCE line 11 must state mainnet deployed, 35/40 and Base not live',
+    /^\| v4 — Base live \(universal\) \|.*0x112099031934f552A4e97c25E7F1746b02e89d91.*\| 8453 \|/m,
+    'REFERENCE must state the live Base universal contract on chain 8453',
   );
 });

@@ -129,7 +129,7 @@ test('root AGENTS.md hard numbers match the code and the latest measured gas rea
   assert.equal(mainnetContract, chainEntry(ETHEREUM_CHAIN_ID).flashLiquidator);
   assert.equal(mainnetContract, FINISH_CONTRACT);
   assert.equal(mainnetContract, MIN_PROFIT_BPS_CONTRACT);
-  const baseContract = capture(/older Base v4 contract `(0x[0-9a-fA-F]{40})`/, agents, 'the Base v4 contract')[1] ?? '';
+  const baseContract = capture(/The Base contract `(0x[0-9a-fA-F]{40})`/, agents, 'the Base contract')[1] ?? '';
   assert.equal(baseContract, chainEntry(BASE_CHAIN_ID).flashLiquidator);
   assert.equal(baseContract, LIVE_FLASH_LIQUIDATOR);
   assert.equal(baseContract, deployment.contract);
@@ -149,7 +149,8 @@ test('root AGENTS.md hard numbers match the code and the latest measured gas rea
   const bytesBps = capture(/([\d,]+) bytes, unpaused and `minProfitBps` (\d+)/, agents, 'the bytecode size and minProfitBps');
   assert.equal(Number((bytesBps[1] ?? '').replace(/,/g, '')), spec.deployments.mainnet.codeBytes);
   assert.equal(Number(bytesBps[2]), spec.deployments.mainnet.floorBps);
-  assert.equal(spec.deployments.mainnet.codeBytes, deployment.codeBytes);
+  assert.equal(spec.deployments.mainnet.codeBytes, 7678, 'mainnet live code stays 7,678 bytes');
+  assert.equal(deployment.codeBytes, 22702, 'Base live universal code is 22,702 bytes');
   assert.equal(spec.deployments.mainnet.address, mainnetContract);
   assert.ok(spec.deployments.mainnet.note.includes('unpaused'), 'the mainnet spec record must say unpaused');
 

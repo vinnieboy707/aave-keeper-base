@@ -89,7 +89,7 @@ test('contract connection: chain id is 1 in the evidence, the config and the cha
   assert.equal(low(mainnet.flashLiquidator), low(LIVE), 'chainEntry(1).flashLiquidator must be the live mainnet address');
   const chains = text('src/chains.ts');
   assert.match(chains, /flashLiquidator: '0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa'/, 'chain 1 entry must hold the live mainnet address');
-  assert.match(chains, /flashLiquidator: '0xb157626af1AFC4438222895540Fad665D97C807d'/, 'Base 8453 entry must stay the Base v4 address');
+  assert.match(chains, /flashLiquidator: '0x112099031934f552A4e97c25E7F1746b02e89d91'/, 'Base 8453 entry must hold the live Base universal address');
   for (const entry of EV.reads) {
     assert.equal(entry.block, EV.block, `read ${entry.id} was taken at block ${entry.block}, not the pinned block ${EV.block}`);
     assert.equal(entry.blockHash, EV.blockHash, `read ${entry.id} has a block hash that differs from the pinned block hash`);

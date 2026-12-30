@@ -12,12 +12,18 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { getAddress } from 'viem';
+import { BASE_CHAIN_ID, chainEntry } from '../src/chains.js';
 import { LIVE_FLASH_LIQUIDATOR } from '../src/config.js';
 
 const RECORD = 'data/executor-deployment.json';
 
 test('the address the config exports is the deployment record, checksummed', () => {
-  const record = JSON.parse(readFileSync(RECORD, 'utf8')) as { chainId?: number; contract?: string };
+  const record = JSON.parse(readFileSync(RECORD, 'utf8')) as {
+    chainId?: number;
+    contract?: string;
+    codeHash?: string;
+    codeBytes?: number;
+  };
 
   assert.equal(record.chainId, 8453, 'the deployment record must be Base');
   assert.equal(typeof record.contract, 'string', 'the deployment record must name a contract');
@@ -35,4 +41,9 @@ test('the address the config exports is the deployment record, checksummed', () 
   // or mixed-case copy does not, and neither does a hand-typed one.
   assert.equal(getAddress(recorded), recorded, `${recorded} in ${RECORD} is not checksummed`);
   assert.equal(getAddress(LIVE_FLASH_LIQUIDATOR), LIVE_FLASH_LIQUIDATOR, 'the exported address is not checksummed');
+  const baseEntry = chainEntry(BASE_CHAIN_ID);
+  assert.equal(baseEntry.flashLiquidator, LIVE_FLASH_LIQUIDATOR, 'the Base chain entry must be the same address');
+  assert.equal(record.codeHash, baseEntry.flashLiquidatorCodeHash, 'the record code hash must match the Base chain entry');
+  assert.equal(baseEntry.flashLiquidatorCodeHash, '0x7fbf97feeaa78c82279b442e783d89d050fcd7b232551959a48ff65b847f725c');
+  assert.equal(record.codeBytes, 22702, 'the live Base contract is 22,702 bytes');
 });

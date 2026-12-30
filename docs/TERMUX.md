@@ -252,7 +252,7 @@ ALERT_WEBHOOK_URL=https://your-webhook-url
 
 These are the phone keeper's Ethereum mainnet values. Leave `RPC_URL` unset to
 use the built-in mainnet list. Do not use `BASE_RPC_URL` or the Base contract
-`0xb157626af1AFC4438222895540Fad665D97C807d` with `CHAIN_ID=8453` for the phone
+`0x112099031934f552A4e97c25E7F1746b02e89d91` with `CHAIN_ID=8453` for the phone
 keeper; that pair is refused by `npm run check:env-canon`.
 
 Telegram instead of a webhook: use `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`.
@@ -292,7 +292,7 @@ Machine: PHONE (Termux)
 cd "$HOME/.config/aave-keeper" && read -rsp "Supabase secret key (hidden): " SBKEY && echo && (umask 077; { grep -vE '^(SUPABASE_URL|SUPABASE_SECRET_KEY|SUPABASE_SERVICE_ROLE_KEY)=' secrets.env 2>/dev/null || true; echo "SUPABASE_URL=https://cgahfflzotplqsanetbb.supabase.co"; echo "SUPABASE_SECRET_KEY=$SBKEY"; echo "SUPABASE_SERVICE_ROLE_KEY=$SBKEY"; } > secrets.env.tmp) && chmod 600 secrets.env.tmp && mv secrets.env.tmp secrets.env && unset SBKEY && cd "$HOME/aave-keeper-base" && keeper stop && if [ "$(cat state/keeper-mode 2>/dev/null)" = live ]; then keeper live; else keeper start; fi
 ```
 
-`0xb157626…807d` is v4, the live contract; v3 `0xe6d017…0e2ee` and v2
+The live Base universal contract is `0x112099…9d91`; the old v4 `0xb157626…807d`, v3 `0xe6d017…0e2ee` and v2
 `0x931aD…E083` are superseded and still unpaused. The addresses come from
 `spec/keeper.spec.json`, and [docs/REFERENCE.md](REFERENCE.md) lists all of them.
 Each still answers to `owner` and `operator`, which is why the keeper refuses to
@@ -370,7 +370,7 @@ npm run once
 
 The operator key already in `~/.config/aave-keeper/secrets.env` signs the Base
 (chain 8453) deploy; no key is copied anywhere. The matching Base chain pair is
-`CHAIN_ID=8453` and `FLASH_LIQUIDATOR=0xb157626af1AFC4438222895540Fad665D97C807d`
+`CHAIN_ID=8453` and `FLASH_LIQUIDATOR=0x112099031934f552A4e97c25E7F1746b02e89d91`
 (kept separate from the phone keeper's Ethereum mainnet pair above). The line pulls the branch and
 runs `deploy/termux/deploy-base.sh`, which refreshes
 `state/deploy-gate-stage.json` from the newest real `public.completed_stages`

@@ -94,7 +94,7 @@ describe('config/chains files', () => {
       assert.equal(cfg.constructor.owner, COLD_OWNER);
       assert.equal(cfg.constructor.operator, HOT_OPERATOR);
       assert.notEqual(cfg.constructor.owner, cfg.constructor.operator);
-      assert.equal(cfg.constructor.minProfitBps, file === 'ethereum.json' ? 1 : 10);
+      assert.equal(cfg.constructor.minProfitBps, 1, `${file} minProfitBps must be the live 1 bps`);
     }
   });
 
@@ -148,7 +148,7 @@ describe('the chain config gate refuses a bad input', () => {
     assert.match(lines, /constructor\.operator .* is not the spec operator/);
   });
 
-  it('refuses a profit floor other than the 10 bps current deploy value', () => {
+  it('refuses a profit floor other than the 1 bps current deploy value', () => {
     const cfg = load('ethereum.json');
     cfg.constructor.minProfitBps = 500;
     assert.ok(problems('ethereum.json', cfg).some((line) => line.includes('expected the 1 bps current deploy value (owner target 1 bps)')));

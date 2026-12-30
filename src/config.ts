@@ -2,7 +2,7 @@
  * config — keeper module. Its exported behavior is guarded by tests and by callers in src/.
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { getAddress, isAddress, parseEther, type Address, type Hex } from 'viem';
+import { getAddress, isAddress, parseEther, zeroAddress, type Address, type Hex } from 'viem';
 import { BASE_CHAIN_ID, chainEntry, contractChainRefusal, ETHEREUM_CHAIN_ID } from './chains.js';
 import { MIN_SIGNER_ETH_DEFAULT } from './finish-plan.mjs';
 import { log } from './logger.js';
@@ -203,7 +203,7 @@ const DEFAULTS = {
  * that record and refuses when this constant names anything else, so a wrong
  * contract is a red test and not a comment someone skims.
  */
-export const LIVE_FLASH_LIQUIDATOR: Address = getAddress('0xb157626af1afc4438222895540fad665d97c807d');
+export const LIVE_FLASH_LIQUIDATOR: Address = getAddress('0x112099031934f552A4e97c25E7F1746b02e89d91');
 
 export interface EnvChoice {
   /** The variable that won. Undefined when none of the accepted names was set. */
@@ -742,7 +742,7 @@ export function loadConfig(options: { requireOperatorKey?: boolean } = {}): Conf
   }
 
   const flashLiquidator =
-    contract.address ?? (chainId === ETHEREUM_CHAIN_ID ? entry.flashLiquidator : undefined);
+    contract.address ?? (entry.flashLiquidator.toLowerCase() === zeroAddress ? undefined : entry.flashLiquidator);
   const flashLiquidatorCodeHash =
     flashLiquidator !== undefined &&
     entry.flashLiquidatorCodeHash !== undefined &&
@@ -760,15 +760,17 @@ export function loadConfig(options: { requireOperatorKey?: boolean } = {}): Conf
     poolAddress: address('POOL_ADDRESS', entry.pool),
     dataProvider: address('DATA_PROVIDER', entry.dataProvider),
     oracle: address('ORACLE', entry.oracle),
-    // Chain 1 has one deployment and the keeper must call it, so the chain entry
-    // supplies the address when the environment is silent: it is the contract
-    // `verify:chains` read owner() and operator() from. Base keeps the older
-    // behaviour, where an unset FLASH_LIQUIDATOR means direct funding and no
-    // contract call, so an existing Base setup does not change under it.
+    // Every chain whose entry records a non-zero FlashLiquidator supplies the
+    // address when the environment is silent: it is the contract `verify:chains`
+    // read owner() and operator() from. A zero placeholder means direct funding
+    // and no contract call until a real deployment is recorded.
     flashLiquidator,
     flashLiquidatorCodeHash,
     flashLiquidatorSource:
-      contract.source ?? (chainId === ETHEREUM_CHAIN_ID ? 'the chain entry in src/chains.ts' : undefined),
+      contract.source ??
+      (flashLiquidator !== undefined && flashLiquidator.toLowerCase() === entry.flashLiquidator.toLowerCase()
+        ? 'the chain entry in src/chains.ts'
+        : undefined),
     operatorAddress: optionalAddress('OPERATOR_ADDRESS'),
     ownerAddress: ownerWalletFromEnv(),
     deployerAddress: optionalAddress('DEPLOYER_ADDRESS'),

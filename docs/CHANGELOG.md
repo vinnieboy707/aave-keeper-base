@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-30 - Audit fixes: live Base and Arbitrum contracts, profit floor, RPC router and deploy guards (spec version 42)
+
+spec-version: 42
+spec-sha256: d2c24abb75bfdb21e58c9be7184da0f9e4987a123a2bac43ff908cb8ec906b4d
+
+- **Contracts and config.** Recorded the live Base universal FlashLiquidator `0x112099031934f552A4e97c25E7F1746b02e89d91` (22,702 bytes, code hash `0x7fbf97feeaa78c82279b442e783d89d050fcd7b232551959a48ff65b847f725c`) and the live Arbitrum FlashLiquidator `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` (22,702 bytes, code hash `0xf44f099e913b3453b1ef3e83542684c4c107dbbb61cc898a2e04d63d3bf36815`) in `src/chains.ts`, `src/config.ts`, the deployment records, the spec and docs. `contractChainRefusal` now allows an address when the requested chain also lists it. `minProfitBps` is 1 on Base and Arbitrum.
+- **Startup and RPC.** The startup `operator()` proof runs on any chain with `FLASH_LIQUIDATOR` set. The RPC router maps unlisted websocket hosts to their `router-<host>` row, `hostIdFor` matches path-bearing rows (`1rpc.io/base`, `1rpc.io/eth`), `fetch` refuses non-http(s) schemes, and websocket URLs are redacted and scheme-checked before opening a socket. Deploy scripts use the chain's own RPC and print chain-specific follow-ups.
+- **Proofs.** Red then green tests added for each fix. No money moved, no key read, no send, no deploy.
+
 ## 2026-12-30 - websocket RPC URLs map to the shared rate-budget host row
 
 spec-version: 41

@@ -39,8 +39,8 @@ const ROOT = process.cwd();
 /** This file has to hold the string it looks for. It is the one file skipped. */
 const SELF = 'scripts/contract-address-check.mjs';
 const OLD = '0xe6d017c30898077a86fd299ed09e27a48070e2ee';
-const LIVE = '0xb157626af1afc4438222895540fad665d97c807d';
-const LIVE_CHECKSUM = '0xb157626af1AFC4438222895540Fad665D97C807d';
+const LIVE = '0x112099031934f552a4e97c25e7f1746b02e89d91';
+const LIVE_CHECKSUM = '0x112099031934f552A4e97c25E7F1746b02e89d91';
 const RECORD = 'data/executor-deployment.json';
 
 /** Where a wrong address is a wrong treasury, a wrong send, or a wrong command. */

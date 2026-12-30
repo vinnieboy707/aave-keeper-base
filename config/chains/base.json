@@ -37,8 +37,8 @@
       "usdcPrice8": "99984123",
       "source": "read: base.drpc.org at block 73298514 2026-12-21T10:47:58Z"
     },
-    "minProfitBps": 10,
-    "minProfitBpsSource": "live Base v4 FlashLiquidator 0xb157626af1AFC4438222895540Fad665D97C807d minProfitBps() read at block 73298514 (2026-12-21T10:47:58Z) returned 10; read again 2026-12-21; owner target is 1 bps (docs/POLICY.md)"
+    "minProfitBps": 1,
+    "minProfitBpsSource": "live Base universal FlashLiquidator 0x112099031934f552A4e97c25E7F1746b02e89d91 minProfitBps() read at block 77185216 (2026-12-30T10:43:38Z; 02:43:38 PST) returned 1; owner target 1 bps met (docs/POLICY.md)"
   },
   "configureUniversal": {
     "morpho": {
@@ -290,7 +290,7 @@
   "notes": [
     "Base: 10 of the 18 provider ids have code (1, 2, 3, 4, 5, 6, 8, 12, 13, 14). Spark (7), dYdX Solo (10) and Maker DssFlash (11) read 0 bytes at the probed mainnet addresses; ids 9 and 15 to 18 have no Base address this tree can name.",
     "configureUniversal needs non-zero morpho, poolManager, v3Factory and weth; on Base all four values are the verified Base deployments.",
-    "The old Base v4 FlashLiquidator 0xb157626af1AFC4438222895540Fad665D97C807d is history, not live. No Base send has happened.",
+    "The live Base universal FlashLiquidator 0x112099031934f552A4e97c25E7F1746b02e89d91 was read at block 77185216 on base-rpc.publicnode.com (2026-12-30 02:43:38 PST): 22,702 bytes, code hash 0x7fbf97feeaa78c82279b442e783d89d050fcd7b232551959a48ff65b847f725c, minProfitBps 1, operator 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f. The old Base v4 FlashLiquidator 0xb157626af1AFC4438222895540Fad665D97C807d is history. No Base send has happened.",
     "Allowed-path venue fee scan: data/ethereum-venue-fees-2026-12-21.json covers Ethereum at block 26680818, host ethereum-rpc.publicnode.com, read 2026-12-21 11:21:53 PST (14 hop rows, 13 unique pools, all fee() values match the labels; USDbC/WETH dropped because USDbC is not an Aave reserve on Ethereum); data/arbitrum-venue-fees-2026-12-21.json covers Arbitrum at block 535448941, host arb1.arbitrum.io, read 2026-12-21 11:21:54 PST (5 hop rows, 4 unique pools, all fee() values match the labels; 10 hops dropped because cbETH, USDbC, cbBTC, EURC and tBTC/cbBTC are not Aave reserves on Arbitrum). Base allowed-path fees remain in data/base-venues.json. No allowed path was widened or narrowed."
   ]
 }

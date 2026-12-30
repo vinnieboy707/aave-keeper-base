@@ -148,9 +148,11 @@ const ENTRIES: readonly ChainEntry[] = [
     swapRouter: '0x2626664c2603336E57B271c5C0b26F421741e481',
     swapFactory: '0x33128a8fC17869897dcE68Ed026d694621f6FDfD',
     oracle: '0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156',
-    flashLiquidator: '0xb157626af1AFC4438222895540Fad665D97C807d',
-    // data/executor-deployment.json, read 2026-12-28: 7,678 bytes at Base.
-    flashLiquidatorCodeHash: '0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62',
+    flashLiquidator: '0x112099031934f552A4e97c25E7F1746b02e89d91',
+    // Live read 2026-12-30 02:43:38 PST at Base block 77,185,216 via
+    // base-rpc.publicnode.com: 22,702 bytes, minProfitBps 1, operator
+    // 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f. data/executor-deployment.json.
+    flashLiquidatorCodeHash: '0x7fbf97feeaa78c82279b442e783d89d050fcd7b232551959a48ff65b847f725c',
     weth: '0x4200000000000000000000000000000000000006',
     usdc: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
     // The deploy and verify path reads only, but one rule is simpler than two:
@@ -218,10 +220,12 @@ const ENTRIES: readonly ChainEntry[] = [
     swapFactory: '0x1F98431c8aD98523631AE4a59f267346ea31F984',
     // AaveOracle, read 2026-12-17 16:24 UTC from the Aave address book above.
     oracle: '0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7',
-    // No FlashLiquidator is deployed on Arbitrum One yet (no deploy in this
-    // change). Zero is the explicit placeholder; verifyChainEntry refuses it
-    // until a real deployment is recorded.
-    flashLiquidator: zeroAddress,
+    // Live read 2026-12-30 02:43:38 PST at Arbitrum block 538,026,482 via
+    // arb1.arbitrum.io: 22,702 bytes, minProfitBps 1, operator
+    // 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f. Same address as chain 1; both
+    // chain entries list it.
+    flashLiquidator: '0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa',
+    flashLiquidatorCodeHash: '0xf44f099e913b3453b1ef3e83542684c4c107dbbb61cc898a2e04d63d3bf36815',
     // WETH, read 2026-12-17 16:24 UTC from the Aave address book above and
     // https://docs.arbitrum.io/arbitrum-essentials/reference/contract-addresses
     weth: '0x82aF49447D8a07e3bd95BD0d56f35241523fBab1',
@@ -498,12 +502,15 @@ export function gasFloorRefusal(input: {
  * chain entries, so the refusal can name both chains instead of guessing.
  */
 export function contractChainRefusal(address: Address, chainId: number): string | undefined {
-  const owner = ENTRIES.find(
+  const owners = ENTRIES.filter(
     (entry) =>
       entry.flashLiquidator.toLowerCase() !== zeroAddress &&
       entry.flashLiquidator.toLowerCase() === address.toLowerCase(),
   );
-  if (owner === undefined || owner.chainId === chainId) return undefined;
+  // An address listed on the requested chain too is allowed there. Only an
+  // address that belongs solely to another chain is refused.
+  if (owners.length === 0 || owners.some((entry) => entry.chainId === chainId)) return undefined;
+  const owner = owners[0] as ChainEntry;
   const current = ENTRIES.find((entry) => entry.chainId === chainId);
   const wanted = current === undefined ? `the contract on chain ${chainId}` : `${current.flashLiquidator} on ${current.name}`;
   return (

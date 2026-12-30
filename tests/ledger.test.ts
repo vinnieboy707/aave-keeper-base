@@ -336,7 +336,7 @@ test('ledger:open takes the chain from config and resolves the mainnet contract 
     assert.equal(mismatch.status, 1, mismatch.stdout + mismatch.stderr);
     const text = mismatch.stdout + mismatch.stderr;
     assert.match(text, /FLASH_LIQUIDATOR 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa is the FlashLiquidator on ethereum \(chain 1\), but this process is configured for chain 8453/);
-    assert.match(text, /Set FLASH_LIQUIDATOR to 0xb157626af1AFC4438222895540Fad665D97C807d on base, or run with CHAIN_ID=1\./);
+    assert.match(text, /Set FLASH_LIQUIDATOR to 0x112099031934f552A4e97c25E7F1746b02e89d91 on base, or run with CHAIN_ID=1\./);
   } finally {
     server.close();
     rmSync(goodRoot, { recursive: true, force: true });

@@ -37,8 +37,8 @@
       "usdcPrice8": "99988886",
       "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z"
     },
-    "minProfitBps": 10,
-    "minProfitBpsSource": "copied from chain 1/spec deployments.v4.floorBps as 10; UNREAD on Arbitrum: the live RouteExecutor 0x31837899Aa8e17a5EF802A17e86149216545D076 has no minProfitBps() getter and returned no data; owner target is 1 bps (docs/POLICY.md); read again after the universal deploy"
+    "minProfitBps": 1,
+    "minProfitBpsSource": "live Arbitrum FlashLiquidator 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa minProfitBps() read at block 538026482 on arb1.arbitrum.io (2026-12-30T10:43:38Z; 02:43:38 PST) returned 1; owner target 1 bps met (docs/POLICY.md)"
   },
   "configureUniversal": {
     "morpho": {
@@ -86,7 +86,7 @@
         "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
         "codeBytes": 2400,
         "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z",
-        "note": "src/chains.ts:210 (pool)"
+        "note": "src/chains.ts:212 (pool)"
       },
       {
         "id": 2,
@@ -95,7 +95,7 @@
         "address": "0xBA12222222228d8Ba445958a75a0704d566BF2C8",
         "codeBytes": 24512,
         "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z",
-        "note": "src/chains.ts:214 (balancerVault)"
+        "note": "src/chains.ts:216 (balancerVault)"
       },
       {
         "id": 3,
@@ -113,7 +113,7 @@
         "address": "0xC6962004f452bE9203591991D15f6b388e09E8D0",
         "codeBytes": 22142,
         "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z",
-        "note": "factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 per src/chains.ts:218 (swapFactory); getPool(WETH,USDC,500) read below"
+        "note": "factory 0x1F98431c8aD98523631AE4a59f267346ea31F984 per src/chains.ts:220 (swapFactory); getPool(WETH,USDC,500) read below"
       },
       {
         "id": 5,
@@ -185,7 +185,7 @@
         "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
         "codeBytes": 2400,
         "source": "read: arb1.arbitrum.io at block 535337098 2026-12-21T10:48:02Z",
-        "note": "src/chains.ts:210 (pool)"
+        "note": "src/chains.ts:212 (pool)"
       },
       {
         "id": 13,
@@ -290,7 +290,7 @@
     "Arbitrum One: 5 provider ids have verified code (1, 2, 4, 12, 13).",
     "candidateFields: morpho (0x6c247b1F6182318877311737BaC0844bAa518F5e, 15,582 B) and poolManager (0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32, 24,009 B) come from the four constructor words of the live Arbitrum RouteExecutor deployment input (docs/audit/contract-verify-plan-2026-12-20.md:141-142). They answer the expected interfaces but are candidates, not official address-book entries: confirm them before a deploy.",
     "Provider 14 (Uniswap V4 PoolManager) stays disabled until poolManager is confirmed; V4 legs stay refused until setAllowedV4Pool is called by the owner.",
-    "The live Arbitrum RouteExecutor 0x31837899Aa8e17a5EF802A17e86149216545D076 is an older 4-argument contract (13,436 B) with no operator() or minProfitBps() getter; the universal contract replaces it at the next deploy.",
+    "The live Arbitrum FlashLiquidator is 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa, read at block 538026482 on arb1.arbitrum.io (2026-12-30 02:43:38 PST): 22,702 bytes, code hash 0xf44f099e913b3453b1ef3e83542684c4c107dbbb61cc898a2e04d63d3bf36815, minProfitBps 1, operator 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f; same address as chain 1. The older Arbitrum RouteExecutor 0x31837899Aa8e17a5EF802A17e86149216545D076 (13,436 B, no operator() or minProfitBps() getter) is history.",
     "Allowed-path venue fee scan: data/arbitrum-venue-fees-2026-12-21.json covers Arbitrum at block 535448941, host arb1.arbitrum.io, read 2026-12-21 11:21:54 PST (5 hop rows, 4 unique pools, all fee() values match the labels; 10 hops dropped because cbETH, USDbC, cbBTC, EURC and tBTC/cbBTC are not Aave reserves on Arbitrum). data/ethereum-venue-fees-2026-12-21.json and data/base-venues.json cover the other chains. No allowed path was widened or narrowed.",
     "Arbitrum deploy floor 0.005 ETH (src/chains.ts minDeployerEthWei) is an explicit PLACEHOLDER, not an Arbitrum measurement: it is copied from the owner-approved Ethereum mainnet floor of 2026-12-13. To fill it: read an Arbitrum One deploy transaction gasUsed and its L1 data fee at a named block and host, record the value with the California read time, and get owner approval before replacing the 0.005 ETH value."
   ]

@@ -574,6 +574,7 @@ before(async () => {
     dataProvider: ENTRY.dataProvider,
     oracle: ENTRY.oracle,
     flashLiquidator: ENTRY.flashLiquidator,
+    flashLiquidatorCodeHash: undefined,
     flashLiquidatorSource: 'test chain entry',
     swapRouter: ENTRY.swapRouter,
     swapFactory: ENTRY.swapFactory,

@@ -382,7 +382,8 @@ async function main(): Promise<void> {
       }
     }
 
-    const contractMinProfitBps = chainId === 1 ? 1n : 10n;
+    // Live minProfitBps is 1 bps on all three chains (read 2026-12-30).
+    const contractMinProfitBps = 1n;
     const flashFeeRaw = (amountIn * BigInt(Math.round(flashFeeBps * 1_000_000)) + 9999_999_999n) / 10_000_000_000n;
     const contractFloor = (amountIn * contractMinProfitBps) / 10_000n;
     const contractMinOut = amountIn + flashFeeRaw + contractFloor;

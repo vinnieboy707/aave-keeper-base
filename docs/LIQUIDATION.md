@@ -78,19 +78,24 @@ An unlisted provider address is refused by name (`testForkEveryProviderRefusesAn
 The Base notes above are history; `docs/PROVIDER-AUDIT.md` and
 `docs/audit/lender-expansion-audit-2026-12-21.md` record the current read.
 
-## The deployed contracts: mainnet deployed (35/40 readiness), Base not live
+## The deployed contracts: mainnet deployed (35/40 readiness), Base universal contract live
 
-The active contract is the deployed Ethereum mainnet FlashLiquidator
+The active contract on Ethereum mainnet is FlashLiquidator
 `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` at block 26,624,213. Readiness is
-`FAIL 35/40` on 2026-12-17, so no live send has happened. The Base v4 contract
-below is **Base is not live**; it is kept as history.
+`FAIL 35/40` on 2026-12-17, so no live mainnet send has happened. Base (chain 8453)
+has the live universal FlashLiquidator `0x112099031934f552A4e97c25E7F1746b02e89d91`,
+read at block 77,185,216 (2026-12-30 02:43:38 PST): 22,702 bytes, code hash
+`0x7fbf97feeaa78c82279b442e783d89d050fcd7b232551959a48ff65b847f725c`,
+`minProfitBps` 1, owner the cold owner, operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`.
+No Base send has happened. The older Base v4 contract below is history.
 
-The Base reads were taken on 2026-12-13 with `eth_getCode` and `eth_call` through
+The old Base reads were taken on 2026-12-13 with `eth_getCode` and `eth_call` through
 `https://base-rpc.publicnode.com`, and the block that first holds its code.
 
 | Read | Value |
 | --- | --- |
-| Address (Base v4, not live) | `0xb157626af1AFC4438222895540Fad665D97C807d` |
+| Address (Base universal, live) | `0x112099031934f552A4e97c25E7F1746b02e89d91` |
+| Address (Base v4, history) | `0xb157626af1AFC4438222895540Fad665D97C807d` |
 | Deployed | block 69,192,819, transaction `0xdeeb20be86804988d16790f11cd956bd6ba38d1b94cce98db5beba581ec6efd4`, sent by the cold owner |
 | Runtime code | 7,678 bytes, **older hash-only build**: `keccak256(code)` is `0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62`, the `codeHash` in `data/executor-deployment.json`; the source at commit `30aec62` compiles to 7,678 bytes with `keccak256` `0xe2d1c0c3b0a82ba416cd785765f376ee3278f117dd33786990c8899ffabbe37c`, so this is not a source match (read 2026-12-18 at block 71,913,681) |
 | `owner()` | `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` |

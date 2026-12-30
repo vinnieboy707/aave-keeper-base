@@ -268,7 +268,7 @@ test('heartbeat returns all prices, compares all pairs, builds unsigned plans fo
   assert.equal(plan.to, '0x00000000000000000000000000000000000000aA');
   assert.equal(plan.selector, '0x' + (plan.calldata ?? '').slice(2, 10));
   assert.match(plan.calldata ?? '', /^0x[0-9a-f]+$/);
-  assert.equal(plan.minOut, (1_000_000_000_000_000_000n + 500_000_000_000_000n + 1_000_000_000_000_000n).toString());
+  assert.equal(plan.minOut, (1_000_000_000_000_000_000n + 500_000_000_000_000n + 100_000_000_000_000n).toString());
   assert.equal(report.send.allowed, false, 'no --confirm means no send gate');
   assert.equal(report.send.dryRun, false);
   assert.equal(report.send.sent.length, 0);
@@ -355,6 +355,73 @@ test('heartbeat refuses cross-chain routes, negative net after every cost, prior
   assert.equal(failed.comparisons[0]?.status, 'INSUFFICIENT_VENUES');
   assert.equal(failed.prices[1]?.priceQuotePerBase, undefined);
   assert.match(formatArbHeartbeat(failed), /FAILED/);
+});
+
+test('heartbeat uses the live 1 bps floor on Base and Arbitrum, allowing net between 1 and 10 bps', () => {
+  for (const chainId of [8453, 42161] as const) {
+    const p = arbExecutablePairForChain(chainId);
+    assert.ok(p, `no executable pair for chain ${chainId}`);
+    const amountIn = 1_000_000_000_000_000_000n;
+    // Gross return is +9 bps on the loan. The contract floor is loan + 5 bps
+    // flash fee + minProfitBps: 1.0006 at the live 1 bps (passes) and 1.0015 at
+    // the old 10 bps fallback (would refuse).
+    const leg2Out = 1_000_900_000_000_000_000n;
+    const route: ArbDirectionOk = {
+      status: 'OK',
+      chainId,
+      pair: p.id,
+      direction: `${p.venueA.id}->${p.venueB.id}`,
+      leg1: quoteOk({
+        chainId,
+        venueId: p.venueA.id,
+        amountIn: amountIn.toString(),
+        amountOut: '2000000000',
+        tokenIn: p.base,
+        tokenOut: p.quote,
+        feeBps: 0,
+      }),
+      leg2: quoteOk({
+        chainId,
+        venueId: p.venueB.id,
+        amountIn: '2000000000',
+        amountOut: leg2Out.toString(),
+        tokenIn: p.quote,
+        tokenOut: p.base,
+        feeBps: 0,
+      }),
+      net: { gapUsd: 1.8, swapFeeUsd: 0, flashFeeUsd: 0.5, gasUsd: 0, l1FeeUsd: 0, slippageUsd: 0, netUsd: 1.3 },
+      floorUsd: 0,
+      floor: { ok: true, floorUsd: 0 },
+      gasUnits: '200000',
+    };
+    const report = buildArbHeartbeat({
+      prices: [
+        priceRow({ chain: p.chainName, chainId, pairId: p.id, venueId: p.venueA.id, priceQuotePerBase: 2000 }),
+        priceRow({ chain: p.chainName, chainId, pairId: p.id, venueId: p.venueB.id, priceQuotePerBase: 2020 }),
+      ],
+      routes: [
+        {
+          pair: p,
+          route,
+          prices: { baseUsd: 2000, quoteUsd: 1 },
+          amountIn,
+          amountInUsd: 2000,
+          flashFeeBps: 5,
+          contractAddress: '0x00000000000000000000000000000000000000aA',
+          deadline: 1_800_000_000n,
+        },
+      ],
+    });
+    assert.equal(report.plans.length, 1);
+    const plan = report.plans[0];
+    assert.ok(plan !== undefined);
+    assert.equal(plan.prepared, true, `${p.chainName} net between 1 and 10 bps must be allowed`);
+    assert.equal(plan.contractMinProfitBps, '1');
+    assert.equal(plan.minOut, '1000600000000000000', 'minOut is loan + 5 bps fee + 1 bps floor');
+  }
+  const scanSource = readFileSync(join(ROOT, 'scripts/arbitrage-scan.ts'), 'utf8');
+  assert.equal(scanSource.includes('chainId === 1 ? 1n : 10n'), false, 'arbitrage-scan must not fall back to 10 bps');
+  assert.match(scanSource, /const contractMinProfitBps = 1n;/);
 });
 
 test('the arbitrage vocabulary and glossary define the term and the code points to the same definition', () => {

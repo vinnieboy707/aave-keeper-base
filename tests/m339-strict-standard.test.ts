@@ -137,7 +137,7 @@ test('env canon: a CHAIN_ID and FLASH_LIQUIDATOR from different chains fails che
   const redOut = `${red.stdout ?? ''}${red.stderr ?? ''}`;
   assert.equal(red.status, 1, redOut);
   assert.match(redOut, /FLASH_LIQUIDATOR 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa is the FlashLiquidator on ethereum \(chain 1\), but this process is configured for chain 8453/);
-  assert.match(redOut, /Set FLASH_LIQUIDATOR to 0xb157626af1AFC4438222895540Fad665D97C807d on base, or run with CHAIN_ID=1\./);
+  assert.match(redOut, /Set FLASH_LIQUIDATOR to 0x112099031934f552A4e97c25E7F1746b02e89d91 on base, or run with CHAIN_ID=1\./);
   writeFileSync(join(fixture, '.env'), 'CHAIN_ID=1\nFLASH_LIQUIDATOR=0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa\nDRY_RUN=true\n');
   const green = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/env-canon-check.ts', '--root', fixture], {
     cwd: ROOT,

@@ -220,8 +220,8 @@ describe('chain entries', () => {
     assert.equal(baseEntry.weth, '0x4200000000000000000000000000000000000006');
     assert.equal(baseEntry.dataProvider, '0x0F43731EB8d45A581f4a36DD74F5f358bc90C73A');
     assert.equal(baseEntry.swapFactory, '0x33128a8fC17869897dcE68Ed026d694621f6FDfD');
-    // The live v4 contract: the deploy record, the spec and this entry agree.
-    assert.equal(baseEntry.flashLiquidator, '0xb157626af1AFC4438222895540Fad665D97C807d');
+    // The live Base universal contract: the deploy record, the spec and this entry agree.
+    assert.equal(baseEntry.flashLiquidator, '0x112099031934f552A4e97c25E7F1746b02e89d91');
   });
 
   it('resolves Arbitrum One on chain 42161 with its official addresses', () => {
@@ -236,8 +236,9 @@ describe('chain entries', () => {
     assert.equal(arbitrum.balancerVault, MAINNET_VAULT);
     assert.equal(arbitrum.swapRouter, MAINNET_ROUTER);
     assert.equal(arbitrum.swapFactory, '0x1F98431c8aD98523631AE4a59f267346ea31F984');
-    assert.equal(arbitrum.flashLiquidator, zeroAddress, 'no FlashLiquidator is deployed on Arbitrum One yet');
-    assert.deepEqual(zeroEntryFields(arbitrum), ['flashLiquidator']);
+    assert.equal(arbitrum.flashLiquidator, '0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa');
+    assert.equal(arbitrum.flashLiquidatorCodeHash, '0xf44f099e913b3453b1ef3e83542684c4c107dbbb61cc898a2e04d63d3bf36815');
+    assert.deepEqual(zeroEntryFields(arbitrum), []);
   });
 
   it('verifies every address in every chain entry is EIP-55 checksummed', () => {
@@ -306,8 +307,18 @@ describe('keeper guards', () => {
   it("routes the contract per chain and refuses the other chain's", () => {
     const mainnet = chainEntry(ETHEREUM_CHAIN_ID);
     const baseEntry = chainEntry(BASE_CHAIN_ID);
+    const arbitrum = chainEntry(ARBITRUM_CHAIN_ID);
     assert.equal(contractChainRefusal(mainnet.flashLiquidator, ETHEREUM_CHAIN_ID), undefined);
     assert.equal(contractChainRefusal(baseEntry.flashLiquidator, BASE_CHAIN_ID), undefined);
+    // The same address is live on chain 1 and Arbitrum One: both chains list it.
+    assert.equal(mainnet.flashLiquidator.toLowerCase(), arbitrum.flashLiquidator.toLowerCase());
+    assert.equal(contractChainRefusal(mainnet.flashLiquidator, ARBITRUM_CHAIN_ID), undefined);
+
+    // An address that belongs only to another chain is still refused on 42161.
+    const baseOnArbitrum = contractChainRefusal(baseEntry.flashLiquidator, ARBITRUM_CHAIN_ID) ?? '';
+    assert.match(baseOnArbitrum, /is the FlashLiquidator on base \(chain 8453\)/);
+    assert.match(baseOnArbitrum, /configured for chain 42161/);
+    assert.match(baseOnArbitrum, new RegExp(arbitrum.flashLiquidator));
 
     const baseProcess = contractChainRefusal(mainnet.flashLiquidator, BASE_CHAIN_ID) ?? '';
     assert.match(baseProcess, /is the FlashLiquidator on ethereum \(chain 1\)/);
@@ -484,12 +495,14 @@ describe('deploy guards', () => {
 
   it('refuses a chain whose FlashLiquidator is still the zero placeholder', () => {
     const arbitrum = chainEntry(ARBITRUM_CHAIN_ID);
-    const refusal = deployEntryRefusal(arbitrum) ?? '';
+    assert.equal(deployEntryRefusal(arbitrum), undefined, 'Arbitrum now records its live contract');
+    assert.equal(deployEntryRefusal(mainnet), undefined);
+    const zeroArb = { ...arbitrum, flashLiquidator: zeroAddress };
+    const refusal = deployEntryRefusal(zeroArb) ?? '';
     assert.match(refusal, /refusing to deploy on arbitrum: no real deployed FlashLiquidator is recorded/);
     assert.match(refusal, /zero placeholder 0x0000000000000000000000000000000000000000/);
-    assert.equal(deployEntryRefusal(mainnet), undefined);
     assert.equal(deployEntryRefusal({ ...arbitrum, flashLiquidator: MAINNET_VAULT }), undefined);
-    const refusals = deployRefusals({ ...ready, entry: arbitrum });
+    const refusals = deployRefusals({ ...ready, entry: zeroArb });
     assert.ok(refusals.some((line) => line.includes('zero placeholder')), refusals.join('\n'));
   });
 

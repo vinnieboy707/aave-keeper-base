@@ -597,7 +597,8 @@ export function buildArbHeartbeat(input: {
         });
         continue;
       }
-      const minProfitBps = item.contractMinProfitBps ?? (pair.chainId === 1 ? 1n : 10n);
+      // Live minProfitBps is 1 bps on all three chains (read 2026-12-30).
+      const minProfitBps = item.contractMinProfitBps ?? 1n;
       const minOut = item.amountIn + ceilFlashFee(item.amountIn, item.flashFeeBps) + (item.amountIn * minProfitBps) / 10_000n;
       if (leg2Out < minOut) {
         plans.push({

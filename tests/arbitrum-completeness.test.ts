@@ -43,7 +43,7 @@ describe('Arbitrum One contract completeness', () => {
     assert.equal(disabled14?.enabled, false);
     assert.equal((cfg.configureUniversal.morpho.address ?? '').length, 42);
     assert.equal((cfg.configureUniversal.poolManager.address ?? '').length, 42);
-    assert.equal(cfg.constructor.minProfitBps, 10, 'minProfitBps is unchanged; 1 bps needs Chenzo signature');
+    assert.equal(cfg.constructor.minProfitBps, 1, 'live Arbitrum minProfitBps is 1 bps');
   });
 
   it('refuses the deploy plan without --accept-candidates and prints all five providers when accepted', () => {
@@ -55,13 +55,13 @@ describe('Arbitrum One contract completeness', () => {
 
     const args = constructorArgs(cfg);
     assert.equal(args[3], cfg.constructor.pool.address);
-    assert.equal(args[6], 10n);
+    assert.equal(args[6], 1n);
     const plan = formatPlan(cfg, spec, artifact);
     assert.match(plan, /Chain: arbitrum \(chain 42161\)/);
     assert.match(plan, /providers\s+\[1, 2, 4, 12, 13\]/);
     assert.match(plan, /morpho\s+0x6c247b1F6182318877311737BaC0844bAa518F5e\s+\[CANDIDATE/);
     assert.match(plan, /poolManager\s+0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32\s+\[CANDIDATE/);
-    assert.match(plan, /minProfitBps\s+10/);
+    assert.match(plan, /minProfitBps\s+1\b/);
   });
 
   it('pins the Arbitrum same-transaction repayment proof test in the forge suite', () => {

@@ -521,7 +521,7 @@ test('check 31 contract code present: missing code fails and bytecode passes', (
 
 test('check 31 contract code present: Arbitrum zero placeholder fails loudly and is not skipped', () => {
   const arbitrum = chainEntry(ARBITRUM_CHAIN_ID);
-  const row = contractCodePresentRow(undefined, arbitrum.flashLiquidator, arbitrum.name);
+  const row = contractCodePresentRow(undefined, '0x0000000000000000000000000000000000000000', arbitrum.name);
   assert.equal(row.name, 'contract code present');
   assert.equal(row.ok, false);
   assert.equal('skipped' in row, false, 'the row must not be marked skipped');

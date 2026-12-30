@@ -36,7 +36,7 @@ for (const { path, sha256 } of STANDARDS) {
 const ADDRESS_GATE = fileURLToPath(new URL('../scripts/contract-address-check.mjs', import.meta.url));
 // Split so this guard's own fixture does not carry the banned address as one literal.
 const OLD = ['0xe6d017c30898077a', '86fd299ed09e27a4', '8070e2ee'].join('');
-const LIVE = '0xb157626af1AFC4438222895540Fad665D97C807d';
+const LIVE = '0x112099031934f552A4e97c25E7F1746b02e89d91';
 
 function addressFixture(standardsCopy: string, badDoc: string): string {
   const dir = mkdtempSync(join(tmpdir(), 'standards-address-'));
