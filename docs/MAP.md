@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 320 |
-| Exported functions | 1255 |
-| Calls mapped | 6331 |
-| Tested by a call | 1255 |
+| Exported functions | 1257 |
+| Calls mapped | 6336 |
+| Tested by a call | 1257 |
 | Untested | 0 |
 
 ## What the map records
@@ -383,7 +383,7 @@
   env?: NodeJS.ProcessEnv;
   deadlineSeconds?: number;
 }` | ArbHeartbeatReport · keys: `candidates`, `chains`, `comparisons`, `definition`, `evaluatedRoutes`, `exitCode`, `failedPrices`, `kind`, `plans`, `prices`, `readAtLosAngeles`, `readAtUtc`, `readOnly`, `send`, `status`, `verdict` | none | `BigInt`, `String`, `arbSendGate`, `arbTokenToUsd`, `buildArbExecuteRoute`, `canonicalArbNet`, `ceilFlashFee`, `compareVenuePrices`, `encodeArbExecuteRoute`, `filter`, `find`, `floor`, `get`, `has`, `isFinite`, `map`, `now`, `parsePositive`, `push`, `round8`, `set`, `slice`, `sort`, `stampFor`, `toFixed`, `toString` | yes |
-| `formatArbHeartbeat` | 690 | `report: ArbHeartbeatReport` | string (partial) | none | `filter`, `join`, `push`, `toFixed` | yes |
+| `formatArbHeartbeat` | 691 | `report: ArbHeartbeatReport` | string (partial) | none | `filter`, `join`, `push`, `toFixed` | yes |
 
 ## `src/arb-priority.ts`
 
@@ -699,19 +699,19 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `solanaChainEntry` | 300 | none | NonEvmChainEntry (partial) | none | none | yes |
-| `chainEntries` | 316 | none | readonly ChainEntry[] (partial) | none | `assertChecksummedEntry` | yes |
-| `chainEntry` | 321 | `chainId: number` | ChainEntry (partial) | none | `assertChecksummedEntry`, `find`, `join`, `map` | yes |
-| `checksumRefusal` | 338 | `entry: ChainEntry` | string \| undefined (partial) | none | `getAddress`, `isAddress` | yes |
-| `assertChecksummedEntry` | 352 | `entry: ChainEntry` | void (partial) | none | `checksumRefusal` | yes |
-| `zeroEntryFields` | 357 | `entry: ChainEntry` | string[] (partial) | none | `filter`, `toLowerCase` | yes |
-| `deployEntryRefusal` | 366 | `entry: ChainEntry` | string \| undefined (partial) | none | `toLowerCase` | yes |
-| `chainIdRefusal` | 376 | `rpcChainId: number`, `requestedChainId: number` | string \| undefined (partial) | none | none | yes |
-| `deployerRefusal` | 389 | `signer: Address`, `deployerAddress: Address | undefined` | string \| undefined (partial) | none | `toLowerCase` | yes |
-| `contractSignerRefusal` | 408 | `signer: Address`, `code: Hex | undefined` | string \| undefined (partial) | none | none | yes |
-| `zeroAddressRefusal` | 414 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry` | string \| undefined (partial) | none | `filter`, `toLowerCase` | yes |
-| `constructorRefusal` | 427 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry`, `ownerAddress: Address | undefined`, `operatorAddress: Address | undefined`, `expectedBps: bigint` | string \| undefined (partial) | none | `String`, `toLowerCase` | yes |
-| `gasFloorRefusal` | 473 | `input: {
+| `solanaChainEntry` | 304 | none | NonEvmChainEntry (partial) | none | none | yes |
+| `chainEntries` | 320 | none | readonly ChainEntry[] (partial) | none | `assertChecksummedEntry` | yes |
+| `chainEntry` | 325 | `chainId: number` | ChainEntry (partial) | none | `assertChecksummedEntry`, `find`, `join`, `map` | yes |
+| `checksumRefusal` | 342 | `entry: ChainEntry` | string \| undefined (partial) | none | `getAddress`, `isAddress` | yes |
+| `assertChecksummedEntry` | 356 | `entry: ChainEntry` | void (partial) | none | `checksumRefusal` | yes |
+| `zeroEntryFields` | 361 | `entry: ChainEntry` | string[] (partial) | none | `filter`, `toLowerCase` | yes |
+| `deployEntryRefusal` | 370 | `entry: ChainEntry` | string \| undefined (partial) | none | `toLowerCase` | yes |
+| `chainIdRefusal` | 380 | `rpcChainId: number`, `requestedChainId: number` | string \| undefined (partial) | none | none | yes |
+| `deployerRefusal` | 393 | `signer: Address`, `deployerAddress: Address | undefined` | string \| undefined (partial) | none | `toLowerCase` | yes |
+| `contractSignerRefusal` | 412 | `signer: Address`, `code: Hex | undefined` | string \| undefined (partial) | none | none | yes |
+| `zeroAddressRefusal` | 418 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry` | string \| undefined (partial) | none | `filter`, `toLowerCase` | yes |
+| `constructorRefusal` | 431 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry`, `ownerAddress: Address | undefined`, `operatorAddress: Address | undefined`, `expectedBps: bigint` | string \| undefined (partial) | none | `String`, `toLowerCase` | yes |
+| `gasFloorRefusal` | 477 | `input: {
   signer: Address;
   signerBalanceWei: bigint;
   owner: Address;
@@ -720,16 +720,16 @@
   floorWei: bigint;
   chainName: string;
 }` | string \| undefined (partial) | none | `formatEth` | yes |
-| `contractChainRefusal` | 500 | `address: Address`, `chainId: number` | string \| undefined (partial) | none | `find`, `toLowerCase` | yes |
-| `operatorRefusal` | 525 | `input: {
+| `contractChainRefusal` | 504 | `address: Address`, `chainId: number` | string \| undefined (partial) | none | `filter`, `find`, `some`, `toLowerCase` | yes |
+| `operatorRefusal` | 532 | `input: {
   signer: Address;
   /** `operator()` read from the contract, never the configured value. */
   contractOperator: Address;
   contract: Address;
   chainName: string;
 }` | string \| undefined (partial) | none | `toLowerCase` | yes |
-| `deployRefusals` | 567 | `input: DeployGuardInput` | string[] (partial) | none | `chainIdRefusal`, `constructorRefusal`, `contractSignerRefusal`, `deployEntryRefusal`, `deployerRefusal`, `gasFloorRefusal`, `push`, `zeroAddressRefusal` | yes |
-| `verifyChainEntry` | 612 | `client: PublicClient`, `entry: ChainEntry` | Promise<ChainCheck[]> (partial) | none | `Number`, `all`, `forEach`, `getChainId`, `getCode`, `map`, `readContract`, `same`, `some`, `toLowerCase` | yes |
+| `deployRefusals` | 574 | `input: DeployGuardInput` | string[] (partial) | none | `chainIdRefusal`, `constructorRefusal`, `contractSignerRefusal`, `deployEntryRefusal`, `deployerRefusal`, `gasFloorRefusal`, `push`, `zeroAddressRefusal` | yes |
+| `verifyChainEntry` | 619 | `client: PublicClient`, `entry: ChainEntry` | Promise<ChainCheck[]> (partial) | none | `Number`, `all`, `forEach`, `getChainId`, `getCode`, `map`, `readContract`, `same`, `some`, `toLowerCase` | yes |
 
 ## `src/clock.ts`
 
@@ -2166,11 +2166,11 @@
 | `schedulePerMinute` | 384 | `config: RateBudgetConfig` | Record<string, number> (partial) | none | `entries`, `finitePositive` | yes |
 | `safeCallsPerHour` | 400 | `config: RateBudgetConfig` | number (partial) | none | `hasUsableLimit`, `min`, `round` | yes |
 | `radarScanCost` | 416 | `config: RateBudgetConfig` | RadarScanCost · keys: `after`, `before` | none | `entries`, `find`, `get`, `hasUsableLimit`, `map`, `push`, `reduce`, `values` | yes |
-| `sharedRateBudget` | 1016 | none | RateBudgetController (partial) | none | `loadRateBudgetConfig` | yes |
-| `resetSharedRateBudget` | 1022 | none | void (partial) | none | none | yes |
-| `budgetedFetch` | 1027 | `jobId: string`, `url: string`, `init: RequestInit` (optional) | Promise<Response> (partial) | none | `fetch`, `sharedRateBudget` | yes |
-| `writeRateBudgetRecord` | 1032 | `root: string` (optional), `controller: RateBudgetController` (optional) | { state: string; job: string; telemetry: string } · keys: `job`, `state`, `telemetry` | none | `cwd`, `dirname`, `join`, `mkdirSync`, `reduce`, `renameSync`, `sharedRateBudget`, `snapshot`, `stringify`, `toISOString`, `writeFileSync` | yes |
-| `readRateBudgetRecord` | 1063 | `root: string` (optional) | { ok: true; record: RateBudgetSnapshot; path: string; mtimeMs: number } \| { ok: false; reason: string } · keys: `mtimeMs`, `ok`, `path`, `reason`, `record` | none | `String`, `cwd`, `existsSync`, `filter`, `isArray`, `join`, `parse`, `readFileSync` | yes |
+| `sharedRateBudget` | 1030 | none | RateBudgetController (partial) | none | `loadRateBudgetConfig` | yes |
+| `resetSharedRateBudget` | 1036 | none | void (partial) | none | none | yes |
+| `budgetedFetch` | 1041 | `jobId: string`, `url: string`, `init: RequestInit` (optional) | Promise<Response> (partial) | none | `fetch`, `sharedRateBudget` | yes |
+| `writeRateBudgetRecord` | 1046 | `root: string` (optional), `controller: RateBudgetController` (optional) | { state: string; job: string; telemetry: string } · keys: `job`, `state`, `telemetry` | none | `cwd`, `dirname`, `join`, `mkdirSync`, `reduce`, `renameSync`, `sharedRateBudget`, `snapshot`, `stringify`, `toISOString`, `writeFileSync` | yes |
+| `readRateBudgetRecord` | 1077 | `root: string` (optional) | { ok: true; record: RateBudgetSnapshot; path: string; mtimeMs: number } \| { ok: false; reason: string } · keys: `mtimeMs`, `ok`, `path`, `reason`, `record` | none | `String`, `cwd`, `existsSync`, `filter`, `isArray`, `join`, `parse`, `readFileSync` | yes |
 
 ## `src/readiness.ts`
 
@@ -2934,7 +2934,8 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `redactUrl` | 38 | `raw: string` | string (partial) | none | `canParse`, `keys`, `set`, `test`, `toString` | yes |
+| `redactUrl` | 39 | `raw: string` | string (partial) | none | `canParse`, `keys`, `set`, `test`, `toString` | yes |
+| `feedTransportKind` | 59 | `rpc: string` | 'ws' \| 'http' (partial) | none | `toLowerCase` | yes |
 
 ## `scripts/keeper-alive.ts`
 
@@ -3001,6 +3002,12 @@
   compiler: string;
   override?: string | undefined;
 }` | Promise<Submission> · keys: `chainid`, `endpoint`, `reply` | none | `buildSubmitRequest`, `isPaidPlanRefusal`, `submitSource` | yes |
+
+## `scripts/watch.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `watchSocketUrl` | 38 | `raw: string | undefined` | { url: string \| undefined; refusal: string \| undefined } · keys: `refusal`, `url` | none | `socketUrlRefusal`, `trim` | yes |
 
 ## Untested, by name
 

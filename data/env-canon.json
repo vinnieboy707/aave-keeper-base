@@ -1048,46 +1048,6 @@
       "kind": "setting"
     },
     {
-      "name": "UNIVERSAL_ALLOWED_SELECTOR",
-      "required": false,
-      "kind": "runtime"
-    },
-    {
-      "name": "UNIVERSAL_ALLOWED_TARGET",
-      "required": false,
-      "kind": "runtime"
-    },
-    {
-      "name": "UNIVERSAL_EXECUTOR_ADDRESS",
-      "required": false,
-      "kind": "runtime"
-    },
-    {
-      "name": "UNIVERSAL_LENDER",
-      "required": false,
-      "kind": "runtime"
-    },
-    {
-      "name": "UNIVERSAL_LENDER_FEE_BPS",
-      "required": false,
-      "kind": "runtime"
-    },
-    {
-      "name": "UNIVERSAL_MAX_LOAN_ASSET",
-      "required": false,
-      "kind": "runtime"
-    },
-    {
-      "name": "UNIVERSAL_MAX_LOAN_CAP",
-      "required": false,
-      "kind": "runtime"
-    },
-    {
-      "name": "UNIVERSAL_PROVIDER",
-      "required": false,
-      "kind": "runtime"
-    },
-    {
       "name": "USER",
       "required": false,
       "kind": "runtime"

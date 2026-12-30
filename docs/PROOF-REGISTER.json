@@ -370,7 +370,7 @@
         "file": "AGENTS.md",
         "line": 112
       },
-      "quote": "`spec/keeper.spec.json` still record the Base v4 contract, and `README.md` names it",
+      "quote": "`spec/keeper.spec.json` record the live Base universal contract",
       "link": "AGENTS.md#four-facts-never-to-get-wrong",
       "test": "scripts/contracts-check.mjs"
     },

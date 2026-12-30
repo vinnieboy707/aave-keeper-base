@@ -6474,8 +6474,8 @@
     },
     {
       "path": "src/arb-heartbeat.ts",
-      "sha256": "d30fb739ec2a6c78b1492ca5b74a7e44ae03ab52bd0d5c45dea5c57ee642c3a2",
-      "lines": 738,
+      "sha256": "f01c9b0675883a8aad3bc9033651cf4d1e8515ec07c0b2234b2be0ab0917acc8",
+      "lines": 739,
       "imports": [
         {
           "local": "ARB_EXECUTABLE_PAIRS",
@@ -6713,7 +6713,7 @@
         {
           "module": "src/arb-heartbeat.ts",
           "name": "formatArbHeartbeat",
-          "line": 690,
+          "line": 691,
           "params": [
             {
               "name": "report",
@@ -11229,7 +11229,7 @@
     },
     {
       "path": "src/chain.ts",
-      "sha256": "bda09ac80a2653d3ae7c7c0906458938ba052329758c6d17ab3c785f18542ec0",
+      "sha256": "f5ea6668fcda29679f818dc76f9883bba8537d8af63f6c1a402563b91ef5d23a",
       "lines": 1171,
       "imports": [
         {
@@ -11685,8 +11685,8 @@
     },
     {
       "path": "src/chains.ts",
-      "sha256": "dcd0daf45ce7959360545a600c71f334b5b8a4ae7a0ceecaa9b9433a7bc89a60",
-      "lines": 781,
+      "sha256": "9116e942bd62e9d5ac7d0cbc0bc97b02c8a19d911788c27cd56708afcc18b8a3",
+      "lines": 788,
       "imports": [
         {
           "local": "getAddress",
@@ -11763,7 +11763,7 @@
         {
           "module": "src/chains.ts",
           "name": "solanaChainEntry",
-          "line": 300,
+          "line": 304,
           "params": [],
           "returns": "NonEvmChainEntry",
           "returnKeys": [],
@@ -11780,7 +11780,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainEntries",
-          "line": 316,
+          "line": 320,
           "params": [],
           "returns": "readonly ChainEntry[]",
           "returnKeys": [],
@@ -11804,7 +11804,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainEntry",
-          "line": 321,
+          "line": 325,
           "params": [
             {
               "name": "chainId",
@@ -11870,7 +11870,7 @@
         {
           "module": "src/chains.ts",
           "name": "checksumRefusal",
-          "line": 338,
+          "line": 342,
           "params": [
             {
               "name": "entry",
@@ -11896,7 +11896,7 @@
         {
           "module": "src/chains.ts",
           "name": "assertChecksummedEntry",
-          "line": 352,
+          "line": 356,
           "params": [
             {
               "name": "entry",
@@ -11921,7 +11921,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroEntryFields",
-          "line": 357,
+          "line": 361,
           "params": [
             {
               "name": "entry",
@@ -11947,7 +11947,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployEntryRefusal",
-          "line": 366,
+          "line": 370,
           "params": [
             {
               "name": "entry",
@@ -11975,7 +11975,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainIdRefusal",
-          "line": 376,
+          "line": 380,
           "params": [
             {
               "name": "rpcChainId",
@@ -12005,7 +12005,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployerRefusal",
-          "line": 389,
+          "line": 393,
           "params": [
             {
               "name": "signer",
@@ -12037,7 +12037,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractSignerRefusal",
-          "line": 408,
+          "line": 412,
           "params": [
             {
               "name": "signer",
@@ -12067,7 +12067,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroAddressRefusal",
-          "line": 414,
+          "line": 418,
           "params": [
             {
               "name": "args",
@@ -12098,7 +12098,7 @@
         {
           "module": "src/chains.ts",
           "name": "constructorRefusal",
-          "line": 427,
+          "line": 431,
           "params": [
             {
               "name": "args",
@@ -12144,7 +12144,7 @@
         {
           "module": "src/chains.ts",
           "name": "gasFloorRefusal",
-          "line": 473,
+          "line": 477,
           "params": [
             {
               "name": "input",
@@ -12169,7 +12169,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractChainRefusal",
-          "line": 500,
+          "line": 504,
           "params": [
             {
               "name": "address",
@@ -12186,7 +12186,9 @@
           "returnKeys": [],
           "complete": false,
           "calls": [
+            "filter",
             "find",
+            "some",
             "toLowerCase"
           ],
           "writes": {
@@ -12203,7 +12205,7 @@
         {
           "module": "src/chains.ts",
           "name": "operatorRefusal",
-          "line": 525,
+          "line": 532,
           "params": [
             {
               "name": "input",
@@ -12230,7 +12232,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployRefusals",
-          "line": 567,
+          "line": 574,
           "params": [
             {
               "name": "input",
@@ -12264,7 +12266,7 @@
         {
           "module": "src/chains.ts",
           "name": "verifyChainEntry",
-          "line": 612,
+          "line": 619,
           "params": [
             {
               "name": "client",
@@ -12813,8 +12815,8 @@
     },
     {
       "path": "src/config.ts",
-      "sha256": "c7ddef030752774597099e50241c24863ce8de70e35d866e71662a9e77732343",
-      "lines": 899,
+      "sha256": "189ca2dd6e88cb22ba3042e1cd6a10d4b3d0515223ae3d12eabacb8e2ac76de2",
+      "lines": 901,
       "imports": [
         {
           "local": "existsSync",
@@ -12844,6 +12846,11 @@
         {
           "local": "parseEther",
           "imported": "parseEther",
+          "from": "viem"
+        },
+        {
+          "local": "zeroAddress",
+          "imported": "zeroAddress",
           "from": "viem"
         },
         {
@@ -23609,8 +23616,8 @@
     },
     {
       "path": "src/index.ts",
-      "sha256": "6fe7ca331594d1784d2fcbd0839108614228b7e6b117bbea4262c6976cd468c7",
-      "lines": 531,
+      "sha256": "0ad567d74701e351d68c1227bd1f6e204e8298f14f354caf8b28e9fccd10f261",
+      "lines": 528,
       "imports": [
         {
           "local": "appendFileSync",
@@ -23645,11 +23652,6 @@
         {
           "local": "chainEntry",
           "imported": "chainEntry",
-          "from": "./chains.js"
-        },
-        {
-          "local": "ETHEREUM_CHAIN_ID",
-          "imported": "ETHEREUM_CHAIN_ID",
           "from": "./chains.js"
         },
         {
@@ -28032,7 +28034,7 @@
     },
     {
       "path": "src/logger.ts",
-      "sha256": "dd05ce0ce13ddd11ff1b01e75213f061db29cefd25dad872287080d3346be16f",
+      "sha256": "3805f8bf39b24dbee51ad8797b539e4bde8b4f2cd5edaf879cbdc3894fe5e601",
       "lines": 121,
       "imports": [
         {
@@ -39077,8 +39079,8 @@
     },
     {
       "path": "src/rate-budget.ts",
-      "sha256": "ead7edcb1a27d08bbc8be9c96e4b33b1f86c7fd82da83026dd904a1743807f08",
-      "lines": 1079,
+      "sha256": "46282ebbf1f66ffbc3754c55a4a208189387c5c595fe4867659fad8cb2330190",
+      "lines": 1093,
       "imports": [
         {
           "local": "existsSync",
@@ -39402,7 +39404,7 @@
         {
           "module": "src/rate-budget.ts",
           "name": "sharedRateBudget",
-          "line": 1016,
+          "line": 1030,
           "params": [],
           "returns": "RateBudgetController",
           "returnKeys": [],
@@ -39427,7 +39429,7 @@
         {
           "module": "src/rate-budget.ts",
           "name": "resetSharedRateBudget",
-          "line": 1022,
+          "line": 1036,
           "params": [],
           "returns": "void",
           "returnKeys": [],
@@ -39444,7 +39446,7 @@
         {
           "module": "src/rate-budget.ts",
           "name": "budgetedFetch",
-          "line": 1027,
+          "line": 1041,
           "params": [
             {
               "name": "jobId",
@@ -39489,7 +39491,7 @@
         {
           "module": "src/rate-budget.ts",
           "name": "writeRateBudgetRecord",
-          "line": 1032,
+          "line": 1046,
           "params": [
             {
               "name": "root",
@@ -39540,7 +39542,7 @@
         {
           "module": "src/rate-budget.ts",
           "name": "readRateBudgetRecord",
-          "line": 1063,
+          "line": 1077,
           "params": [
             {
               "name": "root",
@@ -51957,7 +51959,9 @@
           },
           "refusals": [],
           "callers": [
-            "src/price-hook.ts"
+            "scripts/watch.ts",
+            "src/price-hook.ts",
+            "src/ws-watch.ts"
           ]
         },
         {
@@ -54178,9 +54182,15 @@
     },
     {
       "path": "src/ws-watch.ts",
-      "sha256": "6114950952fee535389624a09c7a5dab77b2edee636de2fbbe157c1548aeadf5",
-      "lines": 262,
-      "imports": [],
+      "sha256": "485af97112af7c609b1a7aea9230e04b7f7375a76fa271913824e505dc572269",
+      "lines": 270,
+      "imports": [
+        {
+          "local": "socketUrlRefusal",
+          "imported": "socketUrlRefusal",
+          "from": "./triggers.js"
+        }
+      ],
       "functions": []
     },
     {
@@ -56506,8 +56516,8 @@
     },
     {
       "path": "scripts/arbitrage-scan.ts",
-      "sha256": "55d78ac50f9ecb719f2d764543d23633cbeafae78bc5303e445ac550912966fd",
-      "lines": 591,
+      "sha256": "6faff27820ed86d016cf1c12ead6fa8998b2a0c1f1f2e9b1ed4b6daa525db798",
+      "lines": 592,
       "imports": [
         {
           "local": "createPublicClient",
@@ -56859,7 +56869,7 @@
     },
     {
       "path": "scripts/chains-config-check.ts",
-      "sha256": "134fdb5ca7ba45fb3d7555f870cc5668f346c1dd6ed471958f69d0faa0cf0db1",
+      "sha256": "15600ae6b6378241a45250f5d8fe31e64388a9458c3ff9cb8da33a9aa15d0c20",
       "lines": 385,
       "imports": [
         {
@@ -58458,8 +58468,8 @@
     },
     {
       "path": "scripts/deploy-universal.ts",
-      "sha256": "e6f66aa31862107c9ad4acbd3721ed412d6352f75e997a9035e1263814fa7e4e",
-      "lines": 276,
+      "sha256": "311e98c3cb436fff281e01a59bdadd90efd533fb93887d2a65cb3941f57ac299",
+      "lines": 280,
       "imports": [
         {
           "local": "existsSync",
@@ -58699,7 +58709,7 @@
     },
     {
       "path": "scripts/deploy.ts",
-      "sha256": "df6eaeacaea9e6f3a8df06007ad6e0ba43de8ae0574b3e1a5bc8b9338b15791e",
+      "sha256": "ad9d129ef78535b774fc528006f55940a2d159a06c7a5ddaf538cad68707b08b",
       "lines": 466,
       "imports": [
         {
@@ -59297,8 +59307,8 @@
     },
     {
       "path": "scripts/feed.ts",
-      "sha256": "909a8fcf9f9ea184917ce260f1842e29674a30e0aec802ecf57ee6ba40c3c101",
-      "lines": 163,
+      "sha256": "2f0bc0ba0d87520099382b28abf3b3c94ca2b3ecb0fd73144b4f8d17f0687ea4",
+      "lines": 178,
       "imports": [
         {
           "local": "existsSync",
@@ -59309,6 +59319,11 @@
           "local": "readFileSync",
           "imported": "readFileSync",
           "from": "node:fs"
+        },
+        {
+          "local": "pathToFileURL",
+          "imported": "pathToFileURL",
+          "from": "node:url"
         },
         {
           "local": "createPublicClient",
@@ -59365,7 +59380,7 @@
         {
           "module": "scripts/feed.ts",
           "name": "redactUrl",
-          "line": 38,
+          "line": 39,
           "params": [
             {
               "name": "raw",
@@ -59394,6 +59409,31 @@
             "scripts/status.ts",
             "src/alerts.ts"
           ]
+        },
+        {
+          "module": "scripts/feed.ts",
+          "name": "feedTransportKind",
+          "line": 59,
+          "params": [
+            {
+              "name": "rpc",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "'ws' | 'http'",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
         }
       ]
     },
@@ -63103,8 +63143,8 @@
     },
     {
       "path": "scripts/preflight.ts",
-      "sha256": "3c963ca1c8175292d845e88b57b488af1a60fa24706c81cd85f8eb23c19605a2",
-      "lines": 646,
+      "sha256": "693377ca4c78a09ef7486ac72a84af4065cc04c4e22478645f9bc65b7f2adab7",
+      "lines": 645,
       "imports": [
         {
           "local": "existsSync",
@@ -68131,8 +68171,8 @@
     },
     {
       "path": "scripts/watch.ts",
-      "sha256": "ce4bc5eba8143b0877a16f9e92397278168bcf7337e06796903140def49e6875",
-      "lines": 121,
+      "sha256": "29495fa0c601dae837bc0366b7a58672ca909adebe5a782e23f988f02c95263e",
+      "lines": 136,
       "imports": [
         {
           "local": "readFileSync",
@@ -68140,9 +68180,19 @@
           "from": "node:fs"
         },
         {
+          "local": "pathToFileURL",
+          "imported": "pathToFileURL",
+          "from": "node:url"
+        },
+        {
           "local": "RpcPool",
           "imported": "RpcPool",
           "from": "../src/rpc-pool.js"
+        },
+        {
+          "local": "socketUrlRefusal",
+          "imported": "socketUrlRefusal",
+          "from": "../src/triggers.js"
         },
         {
           "local": "LiveWatch",
@@ -68165,7 +68215,37 @@
           "from": "../src/ws-watch.js"
         }
       ],
-      "functions": []
+      "functions": [
+        {
+          "module": "scripts/watch.ts",
+          "name": "watchSocketUrl",
+          "line": 38,
+          "params": [
+            {
+              "name": "raw",
+              "type": "string | undefined",
+              "optional": false
+            }
+          ],
+          "returns": "{ url: string | undefined; refusal: string | undefined }",
+          "returnKeys": [
+            "refusal",
+            "url"
+          ],
+          "complete": true,
+          "calls": [
+            "socketUrlRefusal",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        }
+      ]
     }
   ]
 }
