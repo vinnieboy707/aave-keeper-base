@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aave Health Feed API docs</title>
+<meta name="description" content="How to call the Aave Health Feed API: keys, plans, endpoints, every response field, error codes and real examples.">
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #ffffff; color: #17212b; font: 17px/1.65 Georgia, "Times New Roman", serif; }
+  main { max-width: 780px; margin: 0 auto; padding: 72px 9vw 112px; }
+  h1 { font-size: 2.15rem; line-height: 1.2; margin: 0 0 20px; letter-spacing: -0.01em; }
+  h2 { font-size: 1.35rem; line-height: 1.3; margin: 52px 0 12px; }
+  p, li { margin: 0 0 14px; }
+  ul, ol { padding-left: 22px; margin: 0 0 16px; }
+  a { color: #0b5394; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.86em; }
+  code { background: #f2f4f7; padding: 1px 5px; border-radius: 3px; }
+  pre { background: #f6f8fa; border: 1px solid #dde3ea; border-radius: 6px; padding: 14px 16px; overflow-x: auto; line-height: 1.5; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 18px; font-size: 0.94em; }
+  th, td { text-align: left; border-bottom: 1px solid #dde3ea; padding: 8px 10px 8px 0; vertical-align: top; }
+  .lead { font-size: 1.12rem; color: #33414f; }
+  .note { background: #fbf8ef; border-left: 3px solid #c9a227; padding: 12px 16px; margin: 18px 0; }
+  footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid #dde3ea; font-size: 0.92rem; color: #50606f; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Aave health feed API docs</h1>
+  <p class="lead">Base URL: <code>https://aave-health-api.chronos707.workers.dev</code>. All responses are JSON. All numbers are exact decimal strings, so no precision is lost.</p>
+  <p>On API.market, call the product URL shown on the listing and send your API.market key. Calls through API.market are metered and limited by API.market plans. The endpoints below are the same endpoints API.market proxies to.</p>
+
+  <h2>Authentication and daily limits</h2>
+  <p>Send your key in the <code>X-API-Key</code> header. The <code>Authorization: Bearer YOUR_KEY</code> header also works.</p>
+  <table>
+    <tr><th>Plan</th><th>Daily limit</th><th>How to get a key</th></tr>
+    <tr><td>Free</td><td>100 calls a day</td><td><code>POST /v1/keys/free</code>. No card. The key is shown once.</td></tr>
+    <tr><td>Paid</td><td>10,000 calls a day</td><td>$29 a month through API.market, or a direct paid key issued after payment is confirmed.</td></tr>
+    <tr><td>All traffic</td><td>100,000 metered calls a day</td><td>Hard edge cap for the whole Worker. Past it every call is refused with 503.</td></tr>
+  </table>
+  <p>The day is a UTC calendar day. Limits reset at 00:00 UTC (16:00 Pacific Standard Time in winter). Every metered response carries <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code>, <code>X-RateLimit-Reset</code> (Unix seconds) and <code>X-RateLimit-Day</code>.</p>
+
+  <h2>Read the live health feed</h2>
+  <p><code>GET /v1/health</code> returns every watched account that has debt, lowest health factor first, read at one pinned block. It costs one call from your daily limit. A successful read is cached for 12 seconds, about one block; a cache hit still counts as one call.</p>
+  <pre>curl -H "X-API-Key: YOUR_KEY" https://aave-health-api.chronos707.workers.dev/v1/health</pre>
+  <p>Real response, shortened to two accounts (read on December 30, 2026, California time):</p>
+  <pre id="example-feed">{
+  "data": {
+    "schema": "aave-health-feed/v1",
+    "source": {
+      "chain": "ethereum",
+      "chainId": 1,
+      "pool": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+      "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+      "watchlist": {
+        "size": 97,
+        "builtAtBlock": "26645822",
+        "builtAt": "2026-12-16T22:17:41.288Z",
+        "builtAtCalifornia": "2026-12-16 14:17:41 PST",
+        "rule": {
+          "minDebtUsd": 100000,
+          "maxHealthFactor": 1.1
+        },
+        "copiedFrom": "vinnieboy707/aave-keeper-base main data/liquidation-scout/watchlist.json"
+      }
+    },
+    "block": "26741955",
+    "rpcHost": "https://ethereum-rpc.publicnode.com",
+    "readAt": "2026-12-30T08:35:00.946Z",
+    "readAtCalifornia": "2026-12-30 00:35:00 PST",
+    "counts": {
+      "watchlistSize": 97,
+      "withDebt": 83,
+      "zeroDebt": 14,
+      "belowOne": 0,
+      "hot": 19,
+      "failed": 0
+    },
+    "accounts": [
+      {
+        "address": "0xe83f596297dc4ebbd97e7e17843716103cddbdf6",
+        "healthFactor": "1.000901835499468135",
+        "healthFactorRaw": "1000901835499468135",
+        "totalDebtUsd": "3500362.80592771",
+        "totalCollateralUsd": "3687915.32354433",
+        "liquidationThresholdBps": 9500,
+        "liquidationBonusBps": 10500,
+        "bonusUsd": "175018.1402963855",
+        "belowOne": false,
+        "hot": true
+      },
+      {
+        "address": "0x47f6604c7e2a5ae066b9272dfd693dac5ca65292",
+        "healthFactor": "1.000903520971569505",
+        "healthFactorRaw": "1000903520971569505",
+        "totalDebtUsd": "1773601.30513996",
+        "totalCollateralUsd": "1868635.56959406",
+        "liquidationThresholdBps": 9500,
+        "liquidationBonusBps": 10500,
+        "bonusUsd": "88680.0652569980",
+        "belowOne": false,
+        "hot": true
+      }
+    ],
+    "zeroDebtAddresses": [
+      "0x08fc17a6a79c74cc6b59868fc503f4f228454e8f",
+      "0x19647b0e6f6e3776378dac18047148d324472e02",
+      "0x3b15cec2d922ab0ef74688bcc1056461049f89cb",
+      "0x42715ba91deda3c692b9f540cee2fbb4dae78bbb",
+      "0x638e292d2d0d3e996829fdd97f3e68f134ac83c7",
+      "0x6466834820f88435e6781775b9efff3f4809ce2c",
+      "0x64ad0b57da8c2f95d874423dbbed88ab9db3cd44",
+      "0x6554874f13f5e953aee06ff38b501cf233e8f438",
+      "0x996114e5557423ae0bb6ea7755fb6f11a88fef07",
+      "0x9deff269b22849889cae9a965769f576a1e72d27",
+      "0x9ff679ef5e663a223c5ef07fd191e9e7eda90de5",
+      "0xb49e0ca065e4bb2fef4c3eb98dc658094d4b0492",
+      "0xb6cbe8b123392ef6aa72897bb85bd6515d2e8db7",
+      "0xe2d6048b90c127f6e9eeacba729bcedfac497a88"
+    ]
+  },
+  "usage": {
+    "plan": "free",
+    "keyId": "key_828b4c7650ed",
+    "callsToday": 1,
+    "dailyLimit": 100,
+    "remaining": 99,
+    "day": "2026-12-30",
+    "dayTimeZone": "UTC",
+    "globalCallsToday": 1,
+    "globalDailyCap": 100000,
+    "resetsAt": "2026-12-31T00:00:00.000Z"
+  }
+}</pre>
+
+  <h2>Read one watched account</h2>
+  <p><code>GET /v1/health/{address}</code> returns one account from the 97-account watchlist. Case does not matter. An address outside the watchlist returns 404 and costs no call. A valid account with no debt returns <code>hasDebt: false</code> and <code>healthFactor: null</code>.</p>
+  <pre>curl -H "X-API-Key: YOUR_KEY" https://aave-health-api.chronos707.workers.dev/v1/health/0x19647b0e6f6e3776378dac18047148d324472e02</pre>
+
+  <h2>Get a free API key</h2>
+  <p>Send an empty POST. The key is returned once and stored only as a SHA-256 hash. It is limited to 100 calls a day.</p>
+  <pre>curl -X POST https://aave-health-api.chronos707.workers.dev/v1/keys/free</pre>
+  <pre>{
+  "data": {
+    "id": "key_0123456789ab",
+    "key": "ahk_...",
+    "plan": "free",
+    "dailyLimit": 100,
+    "warning": "This key is shown once. Save it now. It cannot be read back."
+  }
+}</pre>
+
+  <h2>Check your daily usage</h2>
+  <p><code>GET /v1/usage</code> needs a valid key and costs no call.</p>
+  <pre>curl -H "X-API-Key: YOUR_KEY" https://aave-health-api.chronos707.workers.dev/v1/usage</pre>
+  <pre>{
+  "data": {
+    "plan": "free",
+    "keyId": "key_0123456789ab",
+    "day": "2026-12-30",
+    "dayTimeZone": "UTC",
+    "callsToday": 3,
+    "dailyLimit": 100,
+    "remaining": 97,
+    "globalCallsToday": 3,
+    "globalDailyCap": 100000,
+    "resetsAt": "2026-12-31T00:00:00.000Z",
+    "resetsAtCalifornia": "2026-12-30 16:00:00 PST"
+  }
+}</pre>
+
+  <h2>Every response field explained</h2>
+  <table>
+    <tr><th>Field</th><th>Plain meaning</th></tr>
+    <tr><td><code>schema</code></td><td>Version label of the feed format: <code>aave-health-feed/v1</code>.</td></tr>
+    <tr><td><code>source.chain</code>, <code>source.chainId</code></td><td>The chain read: Ethereum mainnet, chain id 1.</td></tr>
+    <tr><td><code>source.pool</code></td><td>The Aave V3 Pool contract the health numbers come from.</td></tr>
+    <tr><td><code>source.multicall3</code></td><td>The Multicall3 contract that batches all account reads into one call.</td></tr>
+    <tr><td><code>source.watchlist</code></td><td>Watchlist size, the block and time it was built, the rule, and where it was copied from.</td></tr>
+    <tr><td><code>block</code></td><td>The Ethereum block number the health numbers were read at.</td></tr>
+    <tr><td><code>rpcHost</code></td><td>The public RPC host that answered this read.</td></tr>
+    <tr><td><code>readAt</code></td><td>When the API read the data, in UTC.</td></tr>
+    <tr><td><code>readAtCalifornia</code></td><td>The same time in California, for example <code>2026-12-29 16:05:07 PST</code>.</td></tr>
+    <tr><td><code>counts.watchlistSize</code></td><td>How many accounts are in the watchlist: 97.</td></tr>
+    <tr><td><code>counts.withDebt</code></td><td>How many watched accounts have debt right now. Only these appear in <code>accounts</code>.</td></tr>
+    <tr><td><code>counts.zeroDebt</code></td><td>How many watched accounts have no debt right now. Their addresses are in <code>zeroDebtAddresses</code>.</td></tr>
+    <tr><td><code>counts.belowOne</code></td><td>How many accounts have debt and a health factor below 1.00.</td></tr>
+    <tr><td><code>counts.hot</code></td><td>How many accounts have debt and a health factor at or below 1.02.</td></tr>
+    <tr><td><code>counts.failed</code></td><td>Failed account reads. Always 0 in a 200 response; a failed read returns 503 instead.</td></tr>
+    <tr><td><code>accounts[].address</code></td><td>The borrower address from the watchlist.</td></tr>
+    <tr><td><code>accounts[].healthFactor</code></td><td>Health factor with all 18 decimals. Below 1.000000000000000000 means the position can be liquidated.</td></tr>
+    <tr><td><code>accounts[].healthFactorRaw</code></td><td>The same health factor as a whole number with 18 implied decimals.</td></tr>
+    <tr><td><code>accounts[].totalDebtUsd</code></td><td>Total debt in US dollars, 8 decimals, as the Aave Pool returns it.</td></tr>
+    <tr><td><code>accounts[].totalCollateralUsd</code></td><td>Total collateral in US dollars, 8 decimals, as the Aave Pool returns it.</td></tr>
+    <tr><td><code>accounts[].liquidationThresholdBps</code></td><td>Weighted liquidation threshold in basis points. 9500 means 95.00%.</td></tr>
+    <tr><td><code>accounts[].liquidationBonusBps</code></td><td>Nominal bonus in basis points used by the watch. 10500 means a 5.00% bonus.</td></tr>
+    <tr><td><code>accounts[].bonusUsd</code></td><td>Nominal bonus in US dollars, 10 decimals: debt times 0.05, exact.</td></tr>
+    <tr><td><code>accounts[].belowOne</code></td><td>True when health is strictly below 1.00 and debt is above zero.</td></tr>
+    <tr><td><code>accounts[].hot</code></td><td>True when health is at or below 1.02 and debt is above zero.</td></tr>
+    <tr><td><code>usage.plan</code></td><td>Your plan: <code>free</code>, <code>paid</code> or <code>marketplace</code>.</td></tr>
+    <tr><td><code>usage.callsToday</code></td><td>Metered calls your key made since 00:00 UTC, including this call.</td></tr>
+    <tr><td><code>usage.dailyLimit</code></td><td>Your key's daily call limit.</td></tr>
+    <tr><td><code>usage.remaining</code></td><td>Calls left today on your key.</td></tr>
+    <tr><td><code>usage.globalCallsToday</code></td><td>All metered calls served today across every key.</td></tr>
+    <tr><td><code>usage.globalDailyCap</code></td><td>The hard daily cap for the whole Worker: 100,000 calls.</td></tr>
+    <tr><td><code>usage.resetsAt</code></td><td>UTC time when the daily counters reset.</td></tr>
+  </table>
+
+  <h2>Error codes and fixes</h2>
+  <table>
+    <tr><th>HTTP</th><th>Code</th><th>What to do</th></tr>
+    <tr><td>400</td><td><code>INVALID_ADDRESS</code></td><td>Use 0x plus 40 hex digits.</td></tr>
+    <tr><td>401</td><td><code>MISSING_API_KEY</code></td><td>Add the <code>X-API-Key</code> header.</td></tr>
+    <tr><td>401</td><td><code>INVALID_API_KEY</code></td><td>Check the key. Keys are shown once when issued.</td></tr>
+    <tr><td>401</td><td><code>KEY_REVOKED</code></td><td>The key was turned off. Get a new key.</td></tr>
+    <tr><td>404</td><td><code>ACCOUNT_NOT_IN_WATCHLIST</code></td><td>The address is not one of the 97 watched accounts. Use <code>GET /v1/health</code>.</td></tr>
+    <tr><td>429</td><td><code>PLAN_DAILY_LIMIT</code></td><td>Your key reached its daily limit. Wait for 00:00 UTC or upgrade.</td></tr>
+    <tr><td>503</td><td><code>GLOBAL_DAILY_CAP</code></td><td>The 100,000-call daily cap for the whole Worker is reached. Try after 00:00 UTC.</td></tr>
+    <tr><td>503</td><td><code>UPSTREAM_READ_FAILED</code></td><td>All RPC hosts failed, or one account read failed. No numbers were returned. Retry shortly.</td></tr>
+    <tr><td>503</td><td><code>UPSTREAM_DECODE_FAILED</code></td><td>The chain answer was malformed. No numbers were returned. Retry shortly.</td></tr>
+    <tr><td>503</td><td><code>METERING_UNAVAILABLE</code></td><td>The usage store could not count the call, so the call was refused. Retry shortly.</td></tr>
+  </table>
+  <p>Every error body has the shape <code>{"error":{"code":"...","message":"..."}}</code> with plain words. Errors never return partial, zero or stale numbers.</p>
+
+  <h2>Cache and freshness rules</h2>
+  <p>A successful live read is cached at the edge for 12 seconds, about one Ethereum block. Cache hits carry <code>X-Cache: HIT</code> and the original <code>readAt</code>, <code>readAtCalifornia</code> and <code>block</code>. Health changes with every block, so no longer cache is safe for a live feed. Failed reads are never cached.</p>
+
+  <h2>Paid plan and marketplace</h2>
+  <p>The paid plan is $29 a month for a 10,000-call daily limit. On API.market the plan includes 300,000 calls a month (10,000 a day for a 30-day month). API.market checks the buyer key, counts calls and enforces the monthly plan quota. Call the API.market product URL in the form <code>https://prod.api.market/api/v1/YOUR_STORE_SLUG/aave-health-feed/v1/health</code> and send the header <code>x-api-market-key: YOUR_API_MARKET_KEY</code>; the exact URL is shown in your API.market dashboard.</p>
+  <p>The Worker enforces the daily edge limits: 100 calls a day per free direct key, 10,000 calls a day per paid direct key, and 100,000 metered calls a day across all traffic. A direct paid key is issued after payment is confirmed.</p>
+
+  <h2>Terms and data limits</h2>
+  <div class="note">Market data only, not financial advice. Health is a point-in-time read at one block and does not predict future health. The bonus is the nominal 5% watch bonus, not a per-collateral quote. The feed covers Ethereum mainnet only; Base and Arbitrum One had 0 qualifying accounts at the December 20, 2026 scan. A failed read is refused, never reported as zero.</div>
+
+  <footer>
+    <p>Aave Health Feed. See the <a href="/">overview page</a> and the <a href="/openapi.json">OpenAPI file</a>.</p>
+  </footer>
+</main>
+</body>
+</html>
