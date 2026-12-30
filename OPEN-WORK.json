@@ -4711,6 +4711,39 @@
       "proof": "Tool, guards and tests landed; red proofs exit 1 for each guard and green exit 0; npm run verify exit 0; no transaction sent from the cloud."
     },
     {
+      "id": "apply-the-11-audit-fixes-from-aave-keeper-base-m",
+      "title": "Apply the 11 audit fixes from aave-keeper-base main c471b8a",
+      "state": "done",
+      "opened": "2026-12-30T11:48:57Z",
+      "next": "None for this item; remaining owner/operator funding, contract replacement and live candidate decisions need Chenzo.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-30T12:01:17Z",
+          "note": "freebuff: Use live Base 0x1120...9d91, Arbitrum 0xeD36...C0Fa and chain-entry contracts from config; require operator proof on every configured chain; set minProfitBps 1 on Base and Arbitrum with 1 bps fallbacks; update spec v42, records, docs and tests. Model: Freebuff (Buffy)."
+        },
+        {
+          "at": "2026-12-30T12:01:32Z",
+          "note": "freebuff: Map unlisted websocket hosts to router-<chain>; map path-style hosts in hostIdFor; refuse non-http(s) RPC URLs case-insensitively; redact ws/wss URLs in logs; make feed/watch use socketUrlRefusal and fall back to polling. Model: Freebuff (Buffy)."
+        },
+        {
+          "at": "2026-12-30T12:01:46Z",
+          "note": "freebuff: Make deploy scripts use the target chain's own RPC and chain-aware follow-ups; make universal-owner-setup plan-only with real universal calls; update universal deploy docs and tests. Model: Freebuff (Buffy)."
+        },
+        {
+          "at": "2026-12-30T12:02:04Z",
+          "note": "freebuff: Sync stats (3,344 tests in 301 files), criticality pins, API map, layout names, PROOF-REGISTER, strictness and vocabulary canon after the audit fixes. Model: Freebuff (Buffy)."
+        },
+        {
+          "at": "2026-12-30T12:28:26Z",
+          "note": "freebuff: Closed the 11 audit fixes on main: chain entries/contracts (1-4), 1 bps floor (5), RPC websocket/host/scheme/redaction fixes (6-9), deploy RPC and universal owner plan (10-11), docs/spec v42 and synced gates. Model: Freebuff (Buffy)."
+        }
+      ],
+      "closed": "2026-12-30T12:28:26Z",
+      "proof": "All 11 fixes implemented with red/green tests; npm run verify exit 0; 4 commits pushed to main."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -6023,40 +6056,6 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-30T10:05:43Z",
         "expires": "2026-12-30T14:05:43Z"
-      }
-    },
-    {
-      "id": "apply-the-11-audit-fixes-from-aave-keeper-base-m",
-      "title": "Apply the 11 audit fixes from aave-keeper-base main c471b8a",
-      "state": "open",
-      "opened": "2026-12-30T11:48:57Z",
-      "next": "Run npm run verify, push main and report remaining Chenzo-only items.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-30T12:01:17Z",
-          "note": "freebuff: Use live Base 0x1120...9d91, Arbitrum 0xeD36...C0Fa and chain-entry contracts from config; require operator proof on every configured chain; set minProfitBps 1 on Base and Arbitrum with 1 bps fallbacks; update spec v42, records, docs and tests. Model: Freebuff (Buffy)."
-        },
-        {
-          "at": "2026-12-30T12:01:32Z",
-          "note": "freebuff: Map unlisted websocket hosts to router-<chain>; map path-style hosts in hostIdFor; refuse non-http(s) RPC URLs case-insensitively; redact ws/wss URLs in logs; make feed/watch use socketUrlRefusal and fall back to polling. Model: Freebuff (Buffy)."
-        },
-        {
-          "at": "2026-12-30T12:01:46Z",
-          "note": "freebuff: Make deploy scripts use the target chain's own RPC and chain-aware follow-ups; make universal-owner-setup plan-only with real universal calls; update universal deploy docs and tests. Model: Freebuff (Buffy)."
-        },
-        {
-          "at": "2026-12-30T12:02:04Z",
-          "note": "freebuff: Sync stats (3,344 tests in 301 files), criticality pins, API map, layout names, PROOF-REGISTER, strictness and vocabulary canon after the audit fixes. Model: Freebuff (Buffy)."
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-30T12:02:04Z",
-        "expires": "2026-12-30T16:02:04Z"
       }
     }
   ]
