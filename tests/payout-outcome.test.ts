@@ -43,6 +43,12 @@ const zeroCover = () => verifyPayout({ ...base, payout: { ...payout, debtCovered
 /** No event at all: the receipt does not describe the transaction we sent. */
 const structural = () => verifyPayout({ ...base, payout: undefined });
 const clean = () => verifyPayout({ ...base, payout });
+const wrongOwner = () => verifyPayout({
+  ...base,
+  payout,
+  payee: '0x0000000000000000000000000000000000000009' as Address,
+  expectedOwner: '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a' as Address,
+});
 
 test('a shortfall alerts but is not an execution fault', () => {
   const verdict = shortfall();
@@ -103,4 +109,13 @@ test('a profit below the signed floor is a shortfall, not a fault', () => {
 
 test('a verified payout needs no action', () => {
   assert.deepEqual(payoutOutcome(clean()), { alert: false, fault: false, failed: [] });
+});
+
+test('a payee that is not the configured owner is a structural fault', () => {
+  const verdict = wrongOwner();
+  assert.equal(verdict.ok, false);
+  const outcome = payoutOutcome(verdict);
+  assert.equal(outcome.alert, true);
+  assert.equal(outcome.fault, true);
+  assert.deepEqual(outcome.failed, ['ownerIsExpected']);
 });

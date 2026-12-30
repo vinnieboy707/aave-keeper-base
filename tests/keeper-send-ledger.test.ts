@@ -444,6 +444,7 @@ function resetScenario(options: ScenarioOptions): void {
     'state/swap-paths.json',
     'state/watch-check.json',
     'state/attempts.jsonl',
+    'state/payout-ledger.jsonl',
   ]) {
     rmSync(join(workDir, file), { force: true });
   }
@@ -572,6 +573,7 @@ before(async () => {
     swapFactory: ENTRY.swapFactory,
     weth: ENTRY.weth,
     dryRun: false,
+    ownerAddress: OWNER,
     profitFloorFromEnv: false,
     profitFloorBps: 500,
     priorityFeeGwei: 1,

@@ -33,7 +33,8 @@ import {
   weiToGwei,
   type FeeBid,
 } from './gas-bid.js';
-import { findPayout, payoutOutcome, verifyPayout } from './payout.js';
+import { bookedProfit, findPayout, payoutOutcome, verifyPayout } from './payout.js';
+import { buildPayoutRow, writePayoutRow } from './payout-report.js';
 import { requiredNetProfitUsd } from './profit-floor.js';
 import { loadSanctions, sanctionsDigest } from './sanctions.js';
 import {
@@ -189,7 +190,7 @@ import {
   replayStopReasonFromVerdict,
   type ReplayStopReason,
 } from './replay-loop.js';
-import { dualTime } from './clock.js';
+import { dualTime, losAngelesTime } from './clock.js';
 import {
   GAS_ACCOUNT,
   INCOME_ACCOUNT,
@@ -1736,25 +1737,35 @@ export async function runKeeper(
             entry.block <= receipt.blockNumber,
         )
         .reduce((sum, entry) => sum + entry.profit, 0n);
-      // The same address the pre-send snapshot came from. If it cannot be read the
-      // delta is zero, which reports as a shortfall (an alert), not as a fault.
+      // The same address the pre-send snapshot came from. A failed read is
+      // FAILED with its reason, never silently reused as the before balance.
       const payee = await payeeAddress();
-      const balanceAfter =
-        payee === undefined
-          ? balanceBefore
-          : await client
-              .readContract({
-                address: opp.debtAsset.address,
-                abi: erc20Abi,
-                functionName: 'balanceOf',
-                args: [payee],
-              })
-              .catch((err: unknown) => {
-                log.warn(
-                  `could not read the payout balance: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`,
-                );
-                return balanceBefore;
-              });
+      let balanceAfter = balanceBefore;
+      let afterRead:
+        | { ok: true; amount: string; source: string }
+        | { ok: false; reason: string };
+      if (payee === undefined) {
+        afterRead = { ok: false, reason: 'contract owner could not be read after the receipt' };
+      } else {
+        try {
+          const value = await client.readContract({
+            address: opp.debtAsset.address,
+            abi: erc20Abi,
+            functionName: 'balanceOf',
+            args: [payee],
+          });
+          balanceAfter = value;
+          afterRead = {
+            ok: true,
+            amount: value.toString(),
+            source: 'eth_call balanceOf(owner) after receipt',
+          };
+        } catch (err: unknown) {
+          const reason = err instanceof Error ? err.message.split('\n')[0] ?? String(err) : String(err);
+          log.warn(`could not read the payout balance: ${reason}`);
+          afterRead = { ok: false, reason };
+        }
+      }
 
       const verdict = verifyPayout({
         payout,
@@ -1764,15 +1775,53 @@ export async function runKeeper(
         balanceAfter,
         otherProfit,
         maxFlashFeeBps: policy.maxFlashFeeBps,
+        ...(payee === undefined ? {} : { payee }),
+        ...(cfg.ownerAddress === undefined ? {} : { expectedOwner: cfg.ownerAddress }),
       });
       const outcome = payoutOutcome(verdict);
+      const booked = bookedProfit(payout, verdict);
       payoutVerified = verdict.ok;
-      payoutProfit = payout?.profit;
+      // Profit counts only after the owner-wallet delta proves the gain is his.
+      // An unverified receipt books no profit, so reports cannot count it.
+      payoutProfit = verdict.ok && payout !== undefined ? booked : undefined;
       payoutCollateral = payout?.collateralSeized;
       payoutFlashFee = payout?.flashFee;
-      // The transaction succeeded, so the movement is a fact whether or not the
-      // payout verified. The verdict is an audit judgement, not a posting rule.
-      post('posted', receipt, payoutProfit ?? 0n);
+      post('posted', receipt, booked);
+
+      const payoutOwner = payee ?? cfg.ownerAddress;
+      if (payoutOwner === undefined) {
+        const reason = 'payout ledger row not written: owner wallet address is unknown';
+        log.error(reason);
+        appendAudit({ event: 'payout_row_failed', txHash: hash, error: reason });
+        notify('error', 'payout ledger row failed', { hash, error: reason });
+      } else {
+        try {
+          const row = buildPayoutRow({
+            id,
+            txHash: hash,
+            ownerWallet: payoutOwner,
+            payout,
+            requestedDebt: opp.debtToCover,
+            minProfit: minProfitUnits(policy, opp),
+            maxFlashFeeBps: policy.maxFlashFeeBps,
+            balanceBefore: {
+              ok: true,
+              amount: balanceBefore.toString(),
+              source: 'eth_call balanceOf(owner) before send',
+            },
+            balanceAfter: afterRead,
+            otherProfit,
+            ...(cfg.ownerAddress === undefined ? {} : { expectedOwner: cfg.ownerAddress }),
+            readAtLosAngeles: losAngelesTime(new Date()),
+          });
+          writePayoutRow(row);
+        } catch (err: unknown) {
+          const reason = err instanceof Error ? err.message.split('\n')[0] ?? String(err) : String(err);
+          log.error(`payout ledger row FAILED for ${hash}: ${reason}`);
+          appendAudit({ event: 'payout_row_failed', txHash: hash, error: reason });
+          notify('error', 'payout ledger row failed', { hash, error: reason });
+        }
+      }
 
       appendAudit({
         event: 'payout',
@@ -1781,6 +1830,7 @@ export async function runKeeper(
         verified: verdict.ok,
         reason: verdict.reason ?? null,
         profit: payout === undefined ? null : payout.profit.toString(),
+        bookedProfit: booked.toString(),
         flashFee: payout === undefined ? null : payout.flashFee.toString(),
         debtCovered: payout === undefined ? null : payout.debtCovered.toString(),
         checks: verdict.checks,

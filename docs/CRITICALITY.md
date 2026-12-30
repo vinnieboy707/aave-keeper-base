@@ -1208,6 +1208,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/keeper.ts` | 2 | → | `src/oracle-feed.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/outcomes.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/path-cache-file.ts` | 2 | same tier |
+| `src/keeper.ts` | 2 | → | `src/payout-report.ts` | 0 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/payout.ts` | 0 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/policy.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/pool-liquidity.ts` | 1 | Tier 2 consumes money code |
@@ -1468,6 +1469,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/outcomes.ts` | 2 | 1 | — |
 | `src/overview.ts` | 3 | 1 | — |
 | `src/path-cache-file.ts` | 2 | 1 | — |
+| `src/payout-report.ts` | 0 | 1 | — |
 | `src/playbooks.ts` | 3 | 1 | — |
 | `src/pool-board.ts` | 1 | 1 | `src/route-plan.ts` |
 | `src/price-hook.ts` | 2 | 1 | — |

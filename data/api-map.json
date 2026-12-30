@@ -12360,7 +12360,8 @@
             "scripts/payout-report.ts",
             "scripts/profit-report.ts",
             "src/attempts.ts",
-            "src/daily-ops.ts"
+            "src/daily-ops.ts",
+            "src/keeper.ts"
           ]
         },
         {
@@ -25097,8 +25098,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "12890115fbb5e76dd5303ea32b87e565424c9b7afd18029d7254b2be86510252",
-      "lines": 4118,
+      "sha256": "2b0dc38a55f736be4652c561a8651988c6a64eb1704ca2ac3de778f656b23476",
+      "lines": 4168,
       "imports": [
         {
           "local": "readFileSync",
@@ -25291,6 +25292,11 @@
           "from": "./gas-bid.js"
         },
         {
+          "local": "bookedProfit",
+          "imported": "bookedProfit",
+          "from": "./payout.js"
+        },
+        {
           "local": "findPayout",
           "imported": "findPayout",
           "from": "./payout.js"
@@ -25304,6 +25310,16 @@
           "local": "verifyPayout",
           "imported": "verifyPayout",
           "from": "./payout.js"
+        },
+        {
+          "local": "buildPayoutRow",
+          "imported": "buildPayoutRow",
+          "from": "./payout-report.js"
+        },
+        {
+          "local": "writePayoutRow",
+          "imported": "writePayoutRow",
+          "from": "./payout-report.js"
         },
         {
           "local": "requiredNetProfitUsd",
@@ -26066,6 +26082,11 @@
           "from": "./clock.js"
         },
         {
+          "local": "losAngelesTime",
+          "imported": "losAngelesTime",
+          "from": "./clock.js"
+        },
+        {
           "local": "GAS_ACCOUNT",
           "imported": "GAS_ACCOUNT",
           "from": "./ledger.js"
@@ -26095,7 +26116,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 305,
+          "line": 306,
           "params": [
             {
               "name": "cfg",
@@ -26170,11 +26191,13 @@
             "beat",
             "bidFor",
             "blind",
+            "bookedProfit",
             "brainHeartbeatFromEnv",
             "broadcast",
             "buildAttemptContext",
             "buildDependencies",
             "buildKeeperMessage",
+            "buildPayoutRow",
             "buildWatchlistWebhookEntries",
             "bundleBid",
             "bundleBody",
@@ -26282,6 +26305,7 @@
             "loadSanctions",
             "loadState",
             "loadWatchlistFile",
+            "losAngelesTime",
             "map",
             "mapLimit",
             "markQuote",
@@ -26435,6 +26459,7 @@
             "writeAttempt",
             "writeAttemptFeeLedger",
             "writeHeartbeat",
+            "writePayoutRow",
             "writeSendFeeLedger",
             "writeWatchReport"
           ],
@@ -30184,7 +30209,7 @@
     },
     {
       "path": "src/money-journey.ts",
-      "sha256": "afb4e7276bb7d825c9b33f1b21bbf2d5a9be984158959d593c1c5c6c7d3bb146",
+      "sha256": "d5d4ff9ec31b28a493ebd332860c41545a9946048c155899ee3667e64b8f1ca1",
       "lines": 110,
       "imports": [],
       "functions": [
@@ -33821,8 +33846,8 @@
     },
     {
       "path": "src/payout-report.ts",
-      "sha256": "f6c9c2338612227610937e2d37e524adf5a9ca8af413af743a1a032c1f67224a",
-      "lines": 226,
+      "sha256": "fd46fb23348176ad37aee24efab38ab1ecc6dfcbc7cdf3cceed98ab16539bae1",
+      "lines": 231,
       "imports": [
         {
           "local": "appendFileSync",
@@ -33850,6 +33875,11 @@
           "from": "node:path"
         },
         {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
           "local": "verifyPayout",
           "imported": "verifyPayout",
           "from": "./payout.js"
@@ -33864,7 +33894,7 @@
         {
           "module": "src/payout-report.ts",
           "name": "buildPayoutRow",
-          "line": 72,
+          "line": 75,
           "params": [
             {
               "name": "input",
@@ -33899,12 +33929,15 @@
             "payout row refused: readAtLosAngeles is missing",
             "payout row refused: txHash must be a 32-byte hex hash, got ${JSON.stringify(input.txHash)}"
           ],
-          "callers": []
+          "callers": [
+            "src/keeper.ts",
+            "src/money-journey.ts"
+          ]
         },
         {
           "module": "src/payout-report.ts",
           "name": "validatePayoutRow",
-          "line": 127,
+          "line": 132,
           "params": [
             {
               "name": "raw",
@@ -33937,7 +33970,7 @@
         {
           "module": "src/payout-report.ts",
           "name": "writePayoutRow",
-          "line": 172,
+          "line": 177,
           "params": [
             {
               "name": "row",
@@ -33970,12 +34003,15 @@
           "refusals": [
             "refusing to write an invalid payout row: ${check.errors.join('; ')}"
           ],
-          "callers": []
+          "callers": [
+            "src/keeper.ts",
+            "src/money-journey.ts"
+          ]
         },
         {
           "module": "src/payout-report.ts",
           "name": "readPayoutRows",
-          "line": 181,
+          "line": 186,
           "params": [
             {
               "name": "file",
@@ -34015,7 +34051,7 @@
         {
           "module": "src/payout-report.ts",
           "name": "formatPayoutReport",
-          "line": 201,
+          "line": 206,
           "params": [
             {
               "name": "rows",
@@ -34050,8 +34086,8 @@
     },
     {
       "path": "src/payout.ts",
-      "sha256": "550ae44912cc51995abac49442ea3c85104d03f90e635d2a969a996ebfc72325",
-      "lines": 190,
+      "sha256": "f1421594f9e318ebaf1e92ab2c6ed4091e82c2c5009261323bdbf5fd661d4832",
+      "lines": 214,
       "imports": [
         {
           "local": "decodeEventLog",
@@ -34124,7 +34160,7 @@
         {
           "module": "src/payout.ts",
           "name": "payoutOutcome",
-          "line": 126,
+          "line": 130,
           "params": [
             {
               "name": "verdict",
@@ -34158,7 +34194,7 @@
         {
           "module": "src/payout.ts",
           "name": "verifyPayout",
-          "line": 133,
+          "line": 137,
           "params": [
             {
               "name": "input",
@@ -34179,6 +34215,7 @@
             "floor",
             "max",
             "push",
+            "toLowerCase",
             "toString"
           ],
           "writes": {
@@ -34191,6 +34228,37 @@
             "src/keeper.ts",
             "src/money-journey.ts",
             "src/payout-report.ts"
+          ]
+        },
+        {
+          "module": "src/payout.ts",
+          "name": "bookedProfit",
+          "line": 210,
+          "params": [
+            {
+              "name": "payout",
+              "type": "Payout | undefined",
+              "optional": false
+            },
+            {
+              "name": "verdict",
+              "type": "PayoutVerdict",
+              "optional": false
+            }
+          ],
+          "returns": "bigint",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts",
+            "src/money-journey.ts"
           ]
         }
       ]

@@ -12,6 +12,7 @@
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
+import type { Address } from 'viem';
 import { verifyPayout, type Payout } from './payout.js';
 
 export const PAYOUT_LEDGER_PATH = 'state/payout-ledger.jsonl';
@@ -33,6 +34,8 @@ export interface PayoutRowInput {
   readonly balanceBefore: WalletBalanceRead;
   readonly balanceAfter: WalletBalanceRead;
   readonly otherProfit?: bigint;
+  /** Configured owner address, when known; a different ownerWallet fails the row. */
+  readonly expectedOwner?: string;
   readonly readAtLosAngeles: string;
 }
 
@@ -110,6 +113,8 @@ export function buildPayoutRow(input: PayoutRowInput): PayoutLedgerRow {
     balanceAfter: BigInt(input.balanceAfter.amount),
     ...(input.otherProfit === undefined ? {} : { otherProfit: input.otherProfit }),
     maxFlashFeeBps: input.maxFlashFeeBps,
+    payee: input.ownerWallet as Address,
+    ...(input.expectedOwner === undefined ? {} : { expectedOwner: input.expectedOwner as Address }),
   });
   if (!verdict.ok) return failedRead(base, verdict.reason ?? 'payout verification failed');
   return {

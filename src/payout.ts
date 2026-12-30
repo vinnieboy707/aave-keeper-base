@@ -94,6 +94,10 @@ export interface VerifyPayoutInput {
   /** Profit from other confirmed transactions included in the same balance delta. */
   otherProfit?: bigint;
   maxFlashFeeBps: number;
+  /** The address whose balance was read, when the caller knows it. */
+  payee?: Address;
+  /** The owner address the operator configured, when it is known. */
+  expectedOwner?: Address;
 }
 
 /**
@@ -144,6 +148,16 @@ export function verifyPayout(input: VerifyPayoutInput): PayoutVerdict {
     return { ok: false, checks, reason: 'no Liquidated event in the receipt' };
   }
 
+  if (input.expectedOwner !== undefined) {
+    const expected = input.expectedOwner.toLowerCase();
+    const matches = input.payee !== undefined && input.payee.toLowerCase() === expected;
+    checks.push({
+      name: 'ownerIsExpected',
+      ok: matches,
+      detail: `payee ${input.payee ?? 'missing'} vs expected owner ${expected}`,
+    });
+  }
+
   checks.push({
     name: 'debtCovered',
     ok: payout.debtCovered > 0n,
@@ -186,4 +200,14 @@ export function verifyPayout(input: VerifyPayoutInput): PayoutVerdict {
   return failed === undefined
     ? { ok: true, checks }
     : { ok: false, checks, reason: `${failed.name}: ${failed.detail}` };
+}
+
+/**
+ * The profit the books may count. Profit counts only after the before-and-after
+ * read of the owner wallet proves the gain is the owner's: a failed verdict, or
+ * a receipt with no payout event, books zero.
+ */
+export function bookedProfit(payout: Payout | undefined, verdict: PayoutVerdict): bigint {
+  if (!verdict.ok || payout === undefined) return 0n;
+  return payout.profit;
 }

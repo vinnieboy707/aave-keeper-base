@@ -294,16 +294,14 @@ unresolved, `actOn` will not send and `armNext` will not sign for that borrower.
 
 ## Profit, gas and sweeping
 
-`liquidate` forwards profit to `owner` in the **debt asset**, so the keeper EOA
-accumulates ERC-20s (USDC, WETH, cbBTC, …) while its ETH pays for gas. With
-`owner` set to the keeper itself, the two balances are separate concerns:
-
-- **ETH** is the gas budget. Never sweep it to zero, or the keeper cannot bid.
-- **Tokens** are realised profit. They sit idle until moved.
-
-`npm run sweep` prints every non-zero reserve balance plus the ETH above a gas
-reserve (default 0.005, `SWEEP_KEEP_ETH` or `--keep`), and sends nothing without
-`--confirm`:
+`liquidate` forwards profit to the contract's immutable `owner` in the **debt
+asset**. On the live contract the owner is the cold wallet `0xbdf5…407a`, not the
+keeper signer, so profit lands in the owner wallet directly while the keeper EOA's
+ETH pays for gas. `npm run sweep` acts on the keeper signer's wallet only: it
+prints every non-zero reserve balance there plus the ETH above a gas reserve
+(default 0.005, `SWEEP_KEEP_ETH` or `--keep`), and sends nothing without
+`--confirm`. It is not the owner-wallet cash-out; that step is done by hand by
+the owner (see [PAYOUT-PROCESS.md](PAYOUT-PROCESS.md)).
 
 ```bash
 npm run sweep -- --to 0xYourWallet                # preview
@@ -450,10 +448,16 @@ before broadcasting, and on the receipt:
 4. checks the profit is at least the policy floor the keeper expected;
 5. checks the owner's balance grew by at least the reported profit.
 
-Each check is written to the audit trail as a `payout` line. With
-`requirePayoutVerification` on, any failed check counts as an execution fault:
-`maxConsecutiveFailures` of them halt the keeper. A send is refused outright if
-the pre-send balance cannot be read, because it could not be reconciled later.
+Each check is written to the audit trail as a `payout` line. A **structural**
+failure (no event, more debt covered than requested, a fee above the cap, or a
+payee that is not the configured owner) counts as an execution fault:
+`maxConsecutiveFailures` of them halt the keeper. A **shortfall** (`paidToOwner`
+or `profitAboveMin`) alerts and never halts, because the transaction is already
+final and halting only forfeits the next win. Profit is booked only when the
+verdict is ok; an unverified receipt books no profit. A send is refused outright
+if the pre-send balance cannot be read, because it could not be reconciled later.
+Every flash receipt also appends one row to `state/payout-ledger.jsonl`; read it
+with `npm run payout:report` (see [PAYOUT-PROCESS.md](PAYOUT-PROCESS.md)).
 
 ## Pre-send check
 

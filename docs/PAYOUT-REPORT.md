@@ -2,8 +2,9 @@
 
 [Back to docs map](INDEX.md)
 
-Read time: 2026-12-26 23:52 PST. Added by task m377. No money moved and no live
-receipt exists.
+Read time: 2026-12-26 23:52 PST. Updated 2026-12-30 12:03 AM PST. Added by task
+m377. The keeper confirm path now appends one row per flash receipt. No money
+moved and no live receipt exists.
 
 ## What it does
 
@@ -13,10 +14,12 @@ after the receipt, then prints a report. The proof rule is strict: profit counts
 only when both balance reads succeeded and `verifyPayout` in `src/payout.ts`
 passes every check (event present, debt covered, not over requested, flash fee
 within the cap, profit at or above the floor, owner increase covers the event
-profit).
+profit, and the payee matches the configured expected owner when one is known).
 
 - A failed balance read is `FAILED: <reason>` in the row, `proof` is `FAILED`, `provenProfit` is `null` and never zero.
 - A receipt with no `Liquidated` event is `FAILED` with no asset, no fee and no profit.
+- An `ownerWallet` different from `expectedOwner` fails `ownerIsExpected` and is `FAILED`.
+- `src/keeper.ts` `confirm` builds and appends the row to `state/payout-ledger.jsonl` after the receipt. A failed write logs an error, writes a `payout_row_failed` audit line and alerts.
 - A malformed tx hash or owner wallet address is refused with a thrown error before any row is built.
 - The ledger is append-only JSONL at `state/payout-ledger.jsonl`. A bad line throws with its line number and reason.
 
@@ -47,8 +50,9 @@ profit).
 ## Tests and proof
 
 `tests/payout-report.test.ts` covers: PROVEN row from a decoded event and balance
-reads; unpaid owner balance is FAILED; failed before or after read is FAILED and
-never zero; missing event is FAILED; malformed tx hash or wallet refused; row
+reads; unpaid owner balance is FAILED; owner mismatch is FAILED; failed before or
+after read is FAILED and never zero; missing event is FAILED; malformed tx hash
+or wallet refused; row
 validation refuses a counted FAILED row; ledger append, read, report formatting
 and bad-line refusal. Red then green proof is in
 [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) and

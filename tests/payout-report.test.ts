@@ -56,6 +56,13 @@ const base = {
   readAtLosAngeles: '2026-12-26 23:50:00 PST',
 };
 
+test('payout row refuses an owner wallet that does not match the configured owner', () => {
+  const row = buildPayoutRow({ ...base, expectedOwner: '0x0000000000000000000000000000000000000009' });
+  assert.equal(row.proof, 'FAILED');
+  assert.equal(row.provenProfit, null);
+  assert.match(row.reason ?? '', /ownerIsExpected/);
+});
+
 test('builds a PROVEN payout row from a decoded Liquidated event and owner balance reads', () => {
   const found = findPayout([log(50n, 1n)], CONTRACT, USER);
   assert.ok(found !== undefined);

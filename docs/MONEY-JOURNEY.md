@@ -62,10 +62,11 @@ PARTIAL because the live success log table is not applied yet.
 
 Profit counts only after this pass: read the owner balance before and after,
 confirm the owner received the profit, write the fee ledger row, subtract gas and
-record the explorer link. `verifyPayout` checks the payout event and
-`writeSendFeeLedger` writes `public.fee_ledger`. The owner balance before and
-after read is NOT BUILT, so status is PARTIAL. Until this passes the amount is
-expected, not counted profit.
+record the explorer link. `verifyPayout` checks the payout event and the owner
+delta, `buildPayoutRow`/`writePayoutRow` write `state/payout-ledger.jsonl`, and
+`writeSendFeeLedger` writes `public.fee_ledger`. Status stays PARTIAL until a
+live receipt and a `PROVEN` row exist. Until this passes the amount is expected,
+not counted profit.
 
 ## S7 log and learn
 

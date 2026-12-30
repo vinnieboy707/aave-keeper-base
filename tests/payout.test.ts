@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { encodeAbiParameters, keccak256, padHex, toBytes, type Address, type Hex } from 'viem';
-import { findPayout, verifyPayout, type Payout } from '../src/payout.js';
+import { bookedProfit, findPayout, verifyPayout, type Payout } from '../src/payout.js';
 
 const CONTRACT = '0xBA12222222228d8Ba445958a75a0704d566BF2C8' as Address;
 const USER = '0x10dB61129e4F3D173Ad9212295C73B6940493b24' as Address;
@@ -122,4 +122,23 @@ test('accepts Aave capping the covered debt below the request', () => {
     balanceAfter: 55n,
   });
   assert.equal(verdict.ok, true, verdict.ok ? '' : verdict.reason);
+});
+
+test('refuses a payout when the payee is not the configured expected owner', () => {
+  const expectedOwner = '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a' as Address;
+  const wrongPayee = '0x0000000000000000000000000000000000000009' as Address;
+  const ok = verifyPayout({ ...base, payout, payee: expectedOwner, expectedOwner });
+  assert.equal(ok.ok, true, ok.ok ? '' : ok.reason);
+  const mismatch = verifyPayout({ ...base, payout, payee: wrongPayee, expectedOwner });
+  assert.equal(mismatch.ok, false);
+  assert.match(mismatch.reason ?? '', /ownerIsExpected/);
+  const missing = verifyPayout({ ...base, payout, expectedOwner });
+  assert.equal(missing.ok, false);
+  assert.match(missing.reason ?? '', /ownerIsExpected/);
+});
+
+test('booked profit is zero unless the payout verdict proves the owner received it', () => {
+  assert.equal(bookedProfit(payout, verifyPayout({ ...base, payout })), 50n);
+  assert.equal(bookedProfit(payout, verifyPayout({ ...base, payout, balanceAfter: 10n })), 0n);
+  assert.equal(bookedProfit(undefined, verifyPayout({ ...base, payout: undefined })), 0n);
 });

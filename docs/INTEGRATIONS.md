@@ -132,7 +132,7 @@ Scanned `src/`, `scripts/`, `cloud-brain/`, `deploy/relay/` and `docs/` at
 | Guarded send | `src/keeper.ts`, `src/execute.ts`, `src/bundle-preflight.ts`, `scripts/continuous-runner.ts` | Existing; live signer key and alert channel are outside this workspace; no send was made |
 | Same-tx repayment | `src/payout.ts` (`verifyPayout`: `event`, `debtCovered`, `notOverRequested`, `flashFee`), `src/flash.ts` | Existing; proven offline by tests, no live receipt exists |
 | Profit paid to owner wallet | `src/payout.ts` (`paidToOwner` check), `src/keeper.ts` balance snapshot | Existing; owner balance before and after are read on the send path |
-| Payout proof and ledger row | `src/payout-report.ts` (`buildPayoutRow`, `writePayoutRow`, `readPayoutRows`) | **New in this task**; profit is `null` and proof `FAILED` unless both owner balance reads and every payout check pass |
+| Payout proof and ledger row | `src/payout-report.ts` (`buildPayoutRow`, `writePayoutRow`, `readPayoutRows`) | **Wired in this task**; `src/keeper.ts` `confirm` writes one row per flash receipt; profit is `null` and proof `FAILED` unless both owner balance reads and every payout check pass |
 | Payout report | `scripts/payout-report.ts` (`payout:report`) | **New in this task**; prints asset, fee, tx hash, before and after balance, proven profit and read time |
 | Manual cash-out | steps below | Needs Chenzo; no code touches a bank, exchange or payment provider |
 
