@@ -32,6 +32,7 @@ import { Poke } from '../src/hot-list.js';
 import type { KeeperClient, KeeperWallet } from '../src/chain.js';
 import type { Config } from '../src/config.js';
 import type { LiquidateParams } from '../src/prepared.js';
+import { readPayoutRows } from '../src/payout-report.js';
 import type { AttemptFeeLedgerRow, PublicFeeLedgerRow } from '../src/roll.js';
 import { realClient, realWallet, withOverrides } from './helpers/chain-double.js';
 
@@ -174,6 +175,10 @@ interface ScenarioOptions {
   feeWriteFails?: boolean;
   /** Contract minProfitBps read; defaults to the live 500 bps fixture. */
   minProfitBps?: bigint;
+  /** Contract owner() read; defaults to the owner the configured address pins. */
+  contractOwner?: Address;
+  /** Owner balance credit for a confirmed profit; defaults to the full profit. */
+  ownerDelta?: (profit: bigint) => bigint;
 }
 
 interface ScriptedState {
@@ -201,6 +206,7 @@ interface Scenario {
 
 function scriptedClient(options: ScenarioOptions, state: ScriptedState): Scenario {
   const twoUser = options.secondUser;
+  const contractOwner = options.contractOwner ?? OWNER;
   if (twoUser !== undefined) {
     state.liquidatedByUser ??= new Map();
     state.hashToParams ??= new Map();
@@ -327,12 +333,12 @@ function scriptedClient(options: ScenarioOptions, state: ScriptedState): Scenari
       if (fn === 'getL1Fee') return options.l1FeeWei ?? 0n;
       if (fn === 'owner') {
         if (options.ownerReadFails === true) throw new Error('owner rpc down');
-        return OWNER;
+        return contractOwner;
       }
       if (fn === 'decimals') return 18;
       if (fn === 'balanceOf') {
         const holder = (args.args?.[0] as Address | undefined)?.toLowerCase();
-        if (holder === OWNER.toLowerCase()) {
+        if (holder === contractOwner.toLowerCase()) {
           if (twoUser !== undefined && state.bReceiptReturned === true && state.bBalanceRead !== true) {
             state.bBalanceRead = true;
             state.resolveBBalanceRead?.();
@@ -378,7 +384,7 @@ function scriptedClient(options: ScenarioOptions, state: ScriptedState): Scenari
       const collateralSeized = (debtCovered * 10_500n) / 10_000n;
       if (twoUser === undefined) {
         state.payoutProfit = profit;
-        state.ownerBalance += profit;
+        state.ownerBalance += options.ownerDelta === undefined ? profit : options.ownerDelta(profit);
         state.liquidated = true;
       } else {
         if (params.user.toLowerCase() === twoUser.toLowerCase()) {
@@ -1189,4 +1195,79 @@ test('a retry of the same transaction hash does not duplicate a fee-ledger row',
   assert.equal(feeTable.size, 2, 'the unique (tx_hash, kind) key leaves one gas row and one flash-loan-fee row');
   const kinds = [...feeTable.values()].map((row) => `${row.tx_hash}:${row.kind}`).sort();
   assert.deepEqual(kinds, [`${TX_HASH}:flash_loan_fee`, `${TX_HASH}:gas`]);
+});
+
+
+function payoutRows() {
+  return readPayoutRows(join(workDir, 'state/payout-ledger.jsonl'));
+}
+
+test('a verified flash receipt writes a PROVEN payout ledger row', async () => {
+  const options: ScenarioOptions = { receipt: 'success' };
+  resetScenario(options);
+  const state: ScriptedState = { payoutProfit: 0n, ownerBalance: 0n, liquidated: false, txHash: TX_HASH };
+  const scenario = scriptedClient(options, state);
+  await runKeeper(baseCfg, scenario.client, scenario.wallet, { once: true });
+  await waitFor(() => payoutRows().length === 1, 'the payout ledger row');
+
+  const rows = payoutRows();
+  assert.equal(rows.length, 1, 'one flash receipt writes one payout row');
+  const row = rows[0];
+  assert.ok(row !== undefined);
+  assert.equal(row.proof, 'PROVEN');
+  assert.equal(row.ownerWallet, OWNER);
+  assert.equal(row.txHash, TX_HASH);
+  assert.equal(row.asset, state.params?.debtAsset);
+  assert.equal(row.provenProfit, state.payoutProfit.toString());
+  assert.ok(state.payoutProfit > 0n, 'the fixture profit must be positive');
+  assert.equal(row.balanceBefore, '0');
+  assert.equal(row.balanceAfter, state.payoutProfit.toString());
+  assert.equal(row.reason, undefined);
+});
+
+test('an owner mismatch writes a FAILED payout row with no counted profit', async () => {
+  const wrongOwner = '0x00000000000000000000000000000000000000ee' as Address;
+  const options: ScenarioOptions = { receipt: 'success', contractOwner: wrongOwner };
+  resetScenario(options);
+  const state: ScriptedState = { payoutProfit: 0n, ownerBalance: 0n, liquidated: false, txHash: TX_HASH };
+  const scenario = scriptedClient(options, state);
+  await runKeeper(baseCfg, scenario.client, scenario.wallet, { once: true });
+  await waitFor(() => payoutRows().length === 1, 'the failed payout ledger row');
+
+  const rows = payoutRows();
+  assert.equal(rows.length, 1);
+  const row = rows[0];
+  assert.ok(row !== undefined);
+  assert.equal(row.proof, 'FAILED');
+  assert.equal(row.provenProfit, null);
+  assert.equal(row.ownerWallet, wrongOwner);
+  assert.match(row.reason ?? '', /ownerIsExpected/);
+  const payout = auditEvents().find((event) => event.event === 'payout');
+  assert.ok(payout !== undefined, 'the payout audit line is written');
+  assert.equal(payout.verified, false);
+  assert.equal(payout.bookedProfit, '0');
+});
+
+test('a balance shortfall writes a FAILED payout row with no counted profit', async () => {
+  const options: ScenarioOptions = { receipt: 'success', ownerDelta: () => 0n };
+  resetScenario(options);
+  const state: ScriptedState = { payoutProfit: 0n, ownerBalance: 0n, liquidated: false, txHash: TX_HASH };
+  const scenario = scriptedClient(options, state);
+  await runKeeper(baseCfg, scenario.client, scenario.wallet, { once: true });
+  await waitFor(() => payoutRows().length === 1, 'the failed payout ledger row');
+
+  const rows = payoutRows();
+  assert.equal(rows.length, 1);
+  const row = rows[0];
+  assert.ok(row !== undefined);
+  assert.equal(row.proof, 'FAILED');
+  assert.equal(row.provenProfit, null);
+  assert.equal(row.ownerWallet, OWNER);
+  assert.match(row.reason ?? '', /paidToOwner/);
+  assert.equal(row.balanceBefore, '0');
+  assert.equal(row.balanceAfter, '0');
+  const payout = auditEvents().find((event) => event.event === 'payout');
+  assert.ok(payout !== undefined, 'the payout audit line is written');
+  assert.equal(payout.verified, false);
+  assert.equal(payout.bookedProfit, '0');
 });
