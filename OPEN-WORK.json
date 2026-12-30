@@ -4765,6 +4765,23 @@
       "proof": "All 11 fixes implemented with red/green tests; npm run verify exit 0; 4 commits pushed to main."
     },
     {
+      "id": "daily-reconcile-2026-12-30-pacific-three-chain-w",
+      "title": "Daily reconcile 2026-12-30 (Pacific): three-chain wallet reconciliation report",
+      "state": "done",
+      "opened": "2026-12-30T14:10:04Z",
+      "next": "Chenzo opens the ledger (npm run ledger:open) to record the pre-existing gas and token balances, then re-runs reconcile; the cloud holds no ledger and moved no money",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-30T14:10:17Z",
+          "note": "freebuff: Ran the 2026-12-30 (Pacific) read-only reconciliation and wrote reports/reconcile-2026-12-30.md: 6 wallet-chain pairs (owner and operator on ethereum, base, arbitrum) read at pinned blocks with first-host success, compared with state/ledger.jsonl (absent), logs/audit.jsonl (115 hash-linked refusals) and public.fee_ledger (HTTP 200, 0 rows); 10 missing-from-books gaps named with amount, wallet, chain, expected, actual, source and California read time; no failed reads, no money moved, no secrets touched."
+        }
+      ],
+      "closed": "2026-12-30T14:10:17Z",
+      "proof": "reports/reconcile-2026-12-30.md names all 6 wallets, 10 gaps with amount, wallet, chain, expected, actual, source and California read time; failed reads none; read-only"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
