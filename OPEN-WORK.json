@@ -6225,21 +6225,25 @@
       "title": "AGENTS.md conformance check, coverage map, check:all and missing export/policy tests",
       "state": "open",
       "opened": "2026-12-31T23:18:15Z",
-      "next": "Parent: sync docs/skills/CLOUD-RESOURCES.md across the six sibling repos, then rerun npm run check:all",
+      "next": "Parent: sync docs/skills/CLOUD-RESOURCES.md across siblings after parallel edits, then rerun npm run check:all",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-31T23:18:16Z",
           "note": "freebuff: Added scripts/conformance-check.mjs enforcing 55 AGENTS.md rules, docs/COVERAGE_MAP.md with every export/entry point/workflow/schema/service mapped, check:conformance and check:all (verify:strict + check:purposes + check:conformance), tests for ABI/db/ops exports, MCP entry, policy source/meaning and conformance red/green proofs; synced purposes index, vocab canon, criticality, api-map and stats"
+        },
+        {
+          "at": "2026-12-31T23:27:52Z",
+          "note": "freebuff: Regenerated docs/COVERAGE_MAP.md on the merged tree (2839 rows, 2678 exports, 0 gaps, 257 entry points, all 55 rule rows) and synced vocabulary canon after the purpose gate merge"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
-        "branch": "HEAD",
-        "at": "2026-12-31T23:18:16Z",
-        "expires": "2027-01-01T03:18:16Z"
+        "branch": "main",
+        "at": "2026-12-31T23:27:52Z",
+        "expires": "2027-01-01T03:27:52Z"
       }
     }
   ]
