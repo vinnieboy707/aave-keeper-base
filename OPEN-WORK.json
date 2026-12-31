@@ -4782,6 +4782,31 @@
       "proof": "reports/reconcile-2026-12-30.md names all 6 wallets, 10 gaps with amount, wallet, chain, expected, actual, source and California read time; failed reads none; read-only"
     },
     {
+      "id": "pin-keeper-payout-snapshot-to-one-block",
+      "title": "pin keeper payout snapshot to one block",
+      "state": "done",
+      "opened": "2026-12-31T01:46:10Z",
+      "next": "None for repo work on row 25; remaining blockers need Chenzo or a live fact: fund the operator above the 0.005 ETH reserve or change the reserve rule, set ALERT_NTFY_URL/ALERT_NTFY_TOPIC, use a canonical Supabase service key and pass a council trade proposal, install the operator key on the phone, and find a live liquidatable borrower.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-31T01:46:22Z",
+          "note": "freebuff: Claimed m377 pre-gas row 25: pin the pre-send payout balance read to the snapshot block and refuse a failed block read."
+        },
+        {
+          "at": "2026-12-31T01:48:45Z",
+          "note": "freebuff: Fixed m377 pre-gas row 25 in src/keeper.ts: pre-send owner balanceOf is pinned to snapshotBlock and a failed snapshot block read refuses the send with no zero or stale-head fallback; 2 red-then-green tests in tests/keeper-send-ledger.test.ts; m377 row closed, stats/criticality/changelog synced."
+        },
+        {
+          "at": "2026-12-31T02:11:48Z",
+          "note": "freebuff: Pinned the keeper pre-send owner balanceOf read to snapshotBlock and made a failed snapshot block read refuse the send with a balance refusal and no zero or stale-head fallback; added 2 red-then-green tests in tests/keeper-send-ledger.test.ts, updated the pinned notifyKeeper call count to 19 in tests/keeper-webhook-wiring.test.ts, closed m377 pre-gas row 25, and synced stats, criticality, integrity map, vocabulary canon and changelog."
+        }
+      ],
+      "closed": "2026-12-31T02:11:48Z",
+      "proof": "m377 row 25 closed; 2 new tests red then green; commit and push"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -6116,28 +6141,6 @@
         "branch": "freebuff/e28858df085837b27b42784e",
         "at": "2026-12-31T01:44:14Z",
         "expires": "2026-12-31T05:44:14Z"
-      }
-    },
-    {
-      "id": "pin-keeper-payout-snapshot-to-one-block",
-      "title": "pin keeper payout snapshot to one block",
-      "state": "open",
-      "opened": "2026-12-31T01:46:10Z",
-      "next": "Implement in src/keeper.ts, add red/green tests, sync docs/stats/criticality, push.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-31T01:46:22Z",
-          "note": "freebuff: Claimed m377 pre-gas row 25: pin the pre-send payout balance read to the snapshot block and refuse a failed block read."
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/e28858df085837b27b42784e",
-        "at": "2026-12-31T01:46:22Z",
-        "expires": "2026-12-31T05:46:22Z"
       }
     }
   ]

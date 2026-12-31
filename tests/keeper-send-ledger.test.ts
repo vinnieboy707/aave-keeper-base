@@ -165,6 +165,8 @@ interface ScenarioOptions {
   supabase?: 'set' | 'missing-url' | 'missing-key';
   ownerReadFails?: boolean;
   balanceReadFails?: boolean;
+  /** Records every readContract call with the block number it was pinned to. */
+  readCalls?: { functionName: string; blockNumber?: bigint; args?: readonly unknown[] }[];
   operatorBalanceWei?: bigint;
   chainId?: number;
   l1FeeWei?: bigint;
@@ -315,8 +317,20 @@ function scriptedClient(options: ScenarioOptions, state: ScriptedState): Scenari
       });
       return { data: encodeFunctionResult({ abi: multicall3Abi, functionName: 'aggregate3', result: rows }) };
     },
-    readContract: async (args: { address: Address; functionName: string; args?: readonly unknown[] }) => {
+    readContract: async (args: {
+      address: Address;
+      functionName: string;
+      args?: readonly unknown[];
+      blockNumber?: bigint;
+    }) => {
       const fn = args.functionName;
+      if (options.readCalls !== undefined) {
+        options.readCalls.push({
+          functionName: fn,
+          ...(args.blockNumber === undefined ? {} : { blockNumber: args.blockNumber }),
+          ...(args.args === undefined ? {} : { args: args.args }),
+        });
+      }
       if (fn === 'getReservesList') return [WETH, CBETH];
       if (fn === 'getUserAccountData') return account(args.args?.[0] as Address);
       if (fn === 'symbol') {
@@ -1271,4 +1285,37 @@ test('a balance shortfall writes a FAILED payout row with no counted profit', as
   assert.ok(payout !== undefined, 'the payout audit line is written');
   assert.equal(payout.verified, false);
   assert.equal(payout.bookedProfit, '0');
+});
+
+test('the pre-send payout snapshot pins the owner balance read to the snapshot block', async () => {
+  const readCalls: { functionName: string; blockNumber?: bigint; args?: readonly unknown[] }[] = [];
+  const options: ScenarioOptions = { receipt: 'success', readCalls };
+  resetScenario(options);
+  const state: ScriptedState = { payoutProfit: 0n, ownerBalance: 0n, liquidated: false, txHash: TX_HASH };
+  const scenario = scriptedClient(options, state);
+  await runKeeper(baseCfg, scenario.client, scenario.wallet, { once: true });
+  await waitFor(() => payoutRows().length === 1, 'the payout row after the send');
+
+  const ownerReads = readCalls.filter(
+    (call) =>
+      call.functionName === 'balanceOf' &&
+      String(call.args?.[0] ?? '').toLowerCase() === OWNER.toLowerCase(),
+  );
+  assert.ok(ownerReads.length >= 1, 'the keeper reads the owner balance for the payout snapshot');
+  assert.equal(ownerReads[0]?.blockNumber, 100n, 'the pre-send owner balance read is pinned to snapshotBlock');
+});
+
+test('a failed payout snapshot block read refuses the send with no zero or stale-head fallback', () => {
+  const keeper = readFileSync(join(REPO, 'src/keeper.ts'), 'utf8');
+  const start = keeper.indexOf('// The snapshot block and the before-balance read must name one block');
+  const end = keeper.indexOf('if (balanceBefore === undefined) return emitted;', start);
+  assert.ok(start > 0 && end > start, 'the payout snapshot block section is found');
+  const snapshot = keeper.slice(start, end);
+  assert.ok(
+    snapshot.includes('cannot read the block for the payout snapshot, refusing to send'),
+    'a failed snapshot block read refuses the send loudly',
+  );
+  assert.ok(!snapshot.includes('reader.headBlockNumber'), 'the snapshot must not fall back to a stale head');
+  assert.ok(!snapshot.includes('return 0n;'), 'the snapshot must not fall back to block zero');
+  assert.ok(snapshot.includes('blockNumber: snapshotBlock'), 'the before balance read is pinned to the snapshot block');
 });

@@ -1,0 +1,8 @@
+## 2026-12-31T02:11:48Z · agent: freebuff · device: freebuff-cloud · item: pin-keeper-payout-snapshot-to-one-block · branch: freebuff/e28858df085837b27b42784e
+
+- did: Pinned the keeper pre-send owner balanceOf read to snapshotBlock and made a failed snapshot block read refuse the send with a balance refusal and no zero or stale-head fallback; added 2 red-then-green tests in tests/keeper-send-ledger.test.ts, updated the pinned notifyKeeper call count to 19 in tests/keeper-webhook-wiring.test.ts, closed m377 pre-gas row 25, and synced stats, criticality, integrity map, vocabulary canon and changelog.
+- next: None for repo work on row 25; remaining blockers need Chenzo or a live fact: fund the operator above the 0.005 ETH reserve or change the reserve rule, set ALERT_NTFY_URL/ALERT_NTFY_TOPIC, use a canonical Supabase service key and pass a council trade proposal, install the operator key on the phone, and find a live liquidatable borrower.
+- docs: docs/plan/m377-pregas-failures.md row 25, docs/CHANGELOG.md, docs/CRITICALITY.md, docs/MAP.md, docs/canon/vocabulary-2026-12-23.md, data/stats.json, criticality.json, OPEN-WORK.json
+- verify: RED tests/keeper-send-ledger.test.ts exit 1 at 2026-12-30 17:47:50 PST (2 fail); GREEN exit 0 (23 pass); typecheck exit 0; check:stats exit 0 (3347 tests, 301 files); check:criticality exit 0; integrity exit 0; check:vocabulary exit 0; npm test 3347 pass 0 fail 0 skipped; verify chain without test:contract and test:audit exit 0 (forge not installed)
+- done: m377 row 25 closed; 2 new tests red then green; commit and push
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none
