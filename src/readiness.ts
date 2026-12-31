@@ -269,6 +269,17 @@ export function operatorEstimateRow(operator: string, estimate: RevertOutcome): 
   }
   if (kind === 'contract') {
     const selector = (estimate.data ?? '').slice(0, 10).toLowerCase();
+    if (selector === LIQUIDATOR_ERRORS.BorrowerHealthy) {
+      // The universal FlashLiquidator checks the probe borrower's health before
+      // the pool call. The probe borrower is the operator address, which has no
+      // debt, so the contract answers BorrowerHealthy after onlyKeeper and the
+      // encoding pass. That proves the operator reaches liquidate.
+      return {
+        name,
+        ok: true,
+        detail: `the contract's health gate refused the healthy probe borrower with BorrowerHealthy (${why}) — the operator reaches liquidate`,
+      };
+    }
     const errorName =
       Object.entries(LIQUIDATOR_ERRORS).find(([, value]) => value === selector)?.[0] ?? 'a contract error';
     return {

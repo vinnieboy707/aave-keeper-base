@@ -612,6 +612,23 @@ test('check 35 liquidate estimateGas from the operator: success and a protocol r
   }
 });
 
+test('check 35 liquidate estimateGas from the operator: the universal contract BorrowerHealthy health gate passes', () => {
+  // The universal FlashLiquidator (Base 0x1120…9d91, Arbitrum 0xed36…0fa) reads
+  // the probe borrower's health before calling the pool. The preflight probe
+  // uses the operator address as the borrower, which has no debt, so the
+  // contract answers BorrowerHealthy. That revert comes after onlyKeeper and
+  // the encoding, so it proves the operator reaches liquidate, like a protocol
+  // revert on the older v4 mainnet contract.
+  const healthy = operatorEstimateRow(OPERATOR, {
+    ok: false,
+    data: errorSelector('BorrowerHealthy(address,uint256)'),
+    message: 'execution reverted',
+  });
+  assert.equal(healthy.ok, true, 'BorrowerHealthy from the healthy probe borrower must pass the row');
+  assert.match(healthy.detail, /BorrowerHealthy/);
+  assert.match(healthy.detail, /operator reaches liquidate/);
+});
+
 test('check 36 a stranger is refused by liquidate: only a NotOperator revert passes', () => {
   const refused = strangerRefusalRow(OTHER, { ok: false, data: errorSelector('NotOperator()'), message: 'reverted' });
   assert.equal(refused.name, 'a stranger is refused by liquidate');
