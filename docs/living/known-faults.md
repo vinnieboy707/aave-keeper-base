@@ -1,9 +1,9 @@
-<!-- living-doc: doc=known-faults edition=745d66928089 commit=597f84d0 date=2026-12-31 -->
+<!-- living-doc: doc=known-faults edition=745d66928089 commit=111032b0 date=2026-12-31 -->
 # Known faults and runbook index
 
 Purpose: List every known fault from docs/KNOWN-ERRORS.md with its guarding test and the runbook section index from docs/RUNBOOK.md.
 
-Edition: commit 597f84d0 | date 2026-12-31 | edition 745d66928089
+Edition: commit 111032b0 | date 2026-12-31 | edition 745d66928089
 
 Source: [docs/KNOWN-ERRORS.md](../KNOWN-ERRORS.md) (524 rows) and [docs/RUNBOOK.md](../RUNBOOK.md).
 

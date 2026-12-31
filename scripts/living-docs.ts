@@ -436,7 +436,7 @@ export function collectTruth(root: string): Truth {
   // File map.
   const allFiles = walk(root, '.')
     .map((f) => f.replace(/^\.\//, ''))
-    .filter((f) => !f.startsWith(`${LIVING_DIR}/`));
+    .filter((f) => !f.startsWith(`${LIVING_DIR}/`) && !f.startsWith('handoff/log/'));
   const dirCounts = new Map<string, number>();
   for (const file of allFiles) {
     const top = file.includes('/') ? file.split('/')[0] ?? '.' : '.';

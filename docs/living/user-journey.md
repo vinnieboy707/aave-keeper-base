@@ -1,9 +1,9 @@
-<!-- living-doc: doc=user-journey edition=8cb4a9f7a8a6 commit=597f84d0 date=2026-12-31 -->
+<!-- living-doc: doc=user-journey edition=8cb4a9f7a8a6 commit=111032b0 date=2026-12-31 -->
 # User journey — owner, operator, buyer and developer paths end to end
 
 Purpose: Show the owner, operator, buyer and developer paths end to end with the real files and commands that carry each step.
 
-Edition: commit 597f84d0 | date 2026-12-31 | edition 8cb4a9f7a8a6
+Edition: commit 111032b0 | date 2026-12-31 | edition 8cb4a9f7a8a6
 
 ## Owner path (cold wallet)
 

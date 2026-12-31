@@ -1,9 +1,9 @@
-<!-- living-doc: doc=env-variables edition=afcbf974bbe3 commit=597f84d0 date=2026-12-31 -->
+<!-- living-doc: doc=env-variables edition=afcbf974bbe3 commit=111032b0 date=2026-12-31 -->
 # Environment variables — name, required flag, default and where read
 
 Purpose: List each environment variable name, whether it is required, its documented default and where it is read, from env canon and source scan.
 
-Edition: commit 597f84d0 | date 2026-12-31 | edition afcbf974bbe3
+Edition: commit 111032b0 | date 2026-12-31 | edition afcbf974bbe3
 
 Names: 221. Required: 9. Optional: 212. Source of truth: `data/env-canon.json`; defaults shown are active assignments in `.env.example` only.
 

@@ -1,9 +1,9 @@
-<!-- living-doc: doc=maps edition=c033a4e74698 commit=597f84d0 date=2026-12-31 -->
+<!-- living-doc: doc=maps edition=7ebbc4dac489 commit=111032b0 date=2026-12-31 -->
 # Maps — system map, file map and data flow map
 
 Purpose: Show the system components, the file areas with counts and the data flow from detection to payout, mirror and alert.
 
-Edition: commit 597f84d0 | date 2026-12-31 | edition c033a4e74698
+Edition: commit 111032b0 | date 2026-12-31 | edition 7ebbc4dac489
 
 ## System map
 
@@ -43,7 +43,7 @@ Counts of files per top-level area (excluding .git, node_modules, dist and build
 | `docs` | 370 |
 | `docs-site` | 56 |
 | `fixtures` | 16 |
-| `handoff` | 620 |
+| `handoff` | 2 |
 | `incomplete-contract-pieces` | 4 |
 | `jobs` | 8 |
 | `reports` | 13 |

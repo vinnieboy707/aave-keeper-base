@@ -1,9 +1,9 @@
-<!-- living-doc: doc=policies edition=bca8cfcc1237 commit=597f84d0 date=2026-12-31 -->
+<!-- living-doc: doc=policies edition=bca8cfcc1237 commit=111032b0 date=2026-12-31 -->
 # Policies — every limit and control
 
 Purpose: List every key and value in policy.json and every control row from controls.json so the safety rules are visible in one place.
 
-Edition: commit 597f84d0 | date 2026-12-31 | edition bca8cfcc1237
+Edition: commit 111032b0 | date 2026-12-31 | edition bca8cfcc1237
 
 ## policy.json
 

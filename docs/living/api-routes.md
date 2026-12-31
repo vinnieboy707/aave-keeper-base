@@ -1,9 +1,9 @@
-<!-- living-doc: doc=api-routes edition=38ff8ede2a99 commit=597f84d0 date=2026-12-31 -->
+<!-- living-doc: doc=api-routes edition=38ff8ede2a99 commit=111032b0 date=2026-12-31 -->
 # API routes — every internal and external route with caller location
 
 Purpose: List every internal HTTP route and every external API route with its caller file location, from the route handlers and API registry.
 
-Edition: commit 597f84d0 | date 2026-12-31 | edition 38ff8ede2a99
+Edition: commit 111032b0 | date 2026-12-31 | edition 38ff8ede2a99
 
 ## Internal HTTP routes
 

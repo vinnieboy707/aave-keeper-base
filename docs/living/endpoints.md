@@ -1,9 +1,9 @@
-<!-- living-doc: doc=endpoints edition=aba7169c78f8 commit=597f84d0 date=2026-12-31 -->
+<!-- living-doc: doc=endpoints edition=aba7169c78f8 commit=111032b0 date=2026-12-31 -->
 # Endpoints — HTTP routes, methods, auth and response shapes
 
 Purpose: List every HTTP route in the Cloud Brain Worker, relay and dashboard with its method, auth and response shape.
 
-Edition: commit 597f84d0 | date 2026-12-31 | edition aba7169c78f8
+Edition: commit 111032b0 | date 2026-12-31 | edition aba7169c78f8
 
 Response shapes are read from the handler source. All JSON errors in the Cloud Brain and relay carry a named error code; the Worker refuses unknown paths with HTTP 404 `NOT_FOUND`.
 

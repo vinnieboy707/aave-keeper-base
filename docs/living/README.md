@@ -1,9 +1,9 @@
-<!-- living-doc: doc=README edition=5b68d9b19bc3 commit=597f84d0 date=2026-12-31 -->
+<!-- living-doc: doc=README edition=5b68d9b19bc3 commit=111032b0 date=2026-12-31 -->
 # Living documentation set
 
 Purpose: One canonical place for the living docs, how to regenerate them and how the drift check fails on stale content.
 
-Edition: commit 597f84d0 | date 2026-12-31 | edition 5b68d9b19bc3
+Edition: commit 111032b0 | date 2026-12-31 | edition 5b68d9b19bc3
 
 ## What this set is
 

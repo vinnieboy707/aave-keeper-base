@@ -1,9 +1,9 @@
-<!-- living-doc: doc=env-secrets edition=416f8828a4f3 commit=597f84d0 date=2026-12-31 -->
+<!-- living-doc: doc=env-secrets edition=416f8828a4f3 commit=111032b0 date=2026-12-31 -->
 # Environment secrets — names only and the store that holds each
 
 Purpose: List every secret-like environment variable name and the store that holds it, with no secret values.
 
-Edition: commit 597f84d0 | date 2026-12-31 | edition 416f8828a4f3
+Edition: commit 111032b0 | date 2026-12-31 | edition 416f8828a4f3
 
 This page lists secret names only. It never contains a secret value, and the generator never reads `.env`.
 

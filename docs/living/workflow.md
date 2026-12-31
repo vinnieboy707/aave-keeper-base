@@ -1,9 +1,9 @@
-<!-- living-doc: doc=workflow edition=d2e54f4cec20 commit=597f84d0 date=2026-12-31 -->
+<!-- living-doc: doc=workflow edition=d2e54f4cec20 commit=111032b0 date=2026-12-31 -->
 # Workflow — jobs, schedules, triggers and order
 
 Purpose: List every job, its schedule or trigger, its command and its order from the real schedule and Worker config.
 
-Edition: commit 597f84d0 | date 2026-12-31 | edition d2e54f4cec20
+Edition: commit 111032b0 | date 2026-12-31 | edition d2e54f4cec20
 
 Jobs are listed with their order, schedule or trigger, command and output. Order is the order in `config/ops-schedule.json` and the runtime entry order from `package.json` and the Worker.
 

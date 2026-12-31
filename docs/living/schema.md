@@ -1,9 +1,9 @@
-<!-- living-doc: doc=schema edition=cce6d331ada8 commit=597f84d0 date=2026-12-31 -->
+<!-- living-doc: doc=schema edition=cce6d331ada8 commit=111032b0 date=2026-12-31 -->
 # Schema — tables, columns, triggers, migrations and version
 
 Purpose: List every SQL table, column, view, trigger, index, owning script and the schema version derived from the real SQL files.
 
-Edition: commit 597f84d0 | date 2026-12-31 | edition cce6d331ada8
+Edition: commit 111032b0 | date 2026-12-31 | edition cce6d331ada8
 
 Schema version: package version 0.3.0, keeper schema digest b7506dc79818 (first 12 hex of SHA-256 of `db/schema.sql`), Cloud Brain Durable Object migration tag `v1` in `cloud-brain/wrangler.toml`.
 
