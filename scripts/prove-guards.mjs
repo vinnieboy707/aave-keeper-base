@@ -48,6 +48,22 @@ const guards = [
     command: ["npm", "run", "check:docs"],
     expectRed: /FAIL src\/pages\/home\.html: <h2> "Start calling" has 2 words/,
   },
+  {
+    name: "G6 apis.json: the profile baseURL must match openapi.json servers[0].url",
+    file: "apis.json",
+    find: '      "baseURL": "https://aave-health-api.chronos707.workers.dev",',
+    replace: '      "baseURL": "https://wrong.example",',
+    command: ["npm", "run", "check:docs"],
+    expectRed: /FAIL apis\.json: baseURL must match openapi\.json servers\[0\]\.url/,
+  },
+  {
+    name: "G7 listing sites: docs/LISTING-SITES.md must name all six links",
+    file: "docs/LISTING-SITES.md",
+    find: "| 6 | https://publicapis.dev/ |",
+    replace: "| 6 | (link removed) |",
+    command: ["npm", "run", "check:docs"],
+    expectRed: /FAIL docs\/LISTING-SITES\.md: missing link https:\/\/publicapis\.dev\//,
+  },
 ];
 
 function run(command) {

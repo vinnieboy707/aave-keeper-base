@@ -13,7 +13,7 @@ Latest local live proof through the Worker with real chain data (2026-12-30 00:4
 - `GET /v1/usage`: the calling key's usage and limits for the UTC day.
 - `POST /v1/keys/free`: self-serve free key, 100 calls a day.
 - `POST /admin/keys`, `POST /admin/keys/{id}/revoke`, `GET /admin/usage`: admin routes protected by `ADMIN_TOKEN`; used to issue a paid key after payment is confirmed.
-- `GET /`, `GET /docs`, `GET /openapi.json`, `GET /healthz`: info page, API docs page, OpenAPI spec, health check.
+- `GET /`, `GET /docs`, `GET /openapi.json`, `GET /apis.json`, `GET /healthz`: info page, API docs page, OpenAPI spec, APIs.json profile, health check.
 
 ## Plans and caps
 
@@ -51,9 +51,9 @@ npx wrangler dev --var ADMIN_TOKEN:local-admin --var MARKETPLACE_KEY:local-marke
 - `src/pages/`: info page and API docs page.
 - `src/data/watchlist.json`: 97-account watchlist copied from `aave-keeper-base` main.
 - `migrations/0001_init.sql`: D1 schema.
-- `openapi.json`: API.market import spec.
-- `listing/`: API.market listing content and secondary RapidAPI content.
-- `docs/`: marketplace research, payout route, deploy steps, remaining items.
+- `openapi.json`: API.market import spec. `apis.json`: APIs.json profile served at `/apis.json` for directories such as APIs.io.
+- `listing/`: one file per place: `api-market.md`, `rapidapi.md`, `publicapis.md`, `apis-io.md`, `qveris.md`, `shibui.md`, `roic.md`; logo in `listing/assets/`.
+- `docs/`: marketplace research, `LISTING-SITES.md` (the six links and verdicts with read times), payout route, deploy steps, remaining items.
 - `test/`, `scripts/`: unit tests, end-to-end guard checks, docs checks.
 
 ## Sources

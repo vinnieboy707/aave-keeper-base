@@ -208,12 +208,103 @@ if (research !== "") {
 
 // 8. No secret-shaped strings in pages, listings or docs.
 const secretPattern = /(ahk_[A-Za-z0-9_-]{40,}|service_role|SUPABASE_SERVICE|eyJhbGciOi)/;
-for (const file of [...pageFiles, "listing/api-market.md", "listing/rapidapi.md", "docs/MARKETPLACE-RESEARCH.md", "docs/PAYOUT.md", "docs/DEPLOY.md", "docs/REMAINING.md", "README.md"]) {
+for (const file of [...pageFiles, "listing/api-market.md", "listing/rapidapi.md", "listing/publicapis.md", "listing/apis-io.md", "listing/qveris.md", "listing/shibui.md", "listing/roic.md", "docs/MARKETPLACE-RESEARCH.md", "docs/LISTING-SITES.md", "docs/PAYOUT.md", "docs/DEPLOY.md", "docs/REMAINING.md", "README.md"]) {
   const text = read(file);
   if (text === "") continue;
   if (secretPattern.test(text)) fail(`${file}: contains a secret-shaped string`);
 }
 ok("no secret-shaped strings in pages, listings or docs");
+
+// 9. One listing file per place, each with a source link and a California read time.
+const placeFiles = {
+  "listing/api-market.md": ["api.market/seller", "Submission status", "listing/assets/logo.png"],
+  "listing/publicapis.md": ["marcelscruz/public-apis", "Custom domain required", "Custom domain", "`apiKey`", "## Exact entry", "Finance"],
+  "listing/apis-io.md": ["apis.io/add", "api-search/inbox", "apis.json"],
+  "listing/qveris.md": ["support@qveris.ai", "## Email draft"],
+  "listing/shibui.md": ["cannot list", "No submission route exists"],
+  "listing/roic.md": ["cannot list", "No submission route exists"],
+};
+let placeProblems = 0;
+for (const [file, needles] of Object.entries(placeFiles)) {
+  const text = read(file);
+  if (text === "") {
+    placeProblems += 1;
+    continue;
+  }
+  if (!text.includes("PST")) {
+    fail(`${file}: missing California read time (PST)`);
+    placeProblems += 1;
+  }
+  if (!/https:\/\//.test(text)) {
+    fail(`${file}: missing source link`);
+    placeProblems += 1;
+  }
+  for (const needle of needles) {
+    if (!text.includes(needle)) {
+      fail(`${file}: missing required text \"${needle}\"`);
+      placeProblems += 1;
+    }
+  }
+}
+if (placeProblems === 0) ok(`listing/: ${Object.keys(placeFiles).length} place files each cite a source URL and a PST read time`);
+
+// 10. The six-link research page names all six links with California read times.
+const sites = read("docs/LISTING-SITES.md");
+if (sites !== "") {
+  let missing = 0;
+  for (const url of [
+    "https://qveris.ai/guides/free-earnings-api",
+    "https://shibui.finance/guide-financial-data-api",
+    "https://api.market/",
+    "https://apis.io/apis/revenue-io/revenue-io-api/",
+    "https://www.roic.ai/api",
+    "https://publicapis.dev/",
+  ]) {
+    if (!sites.includes(url)) {
+      fail(`docs/LISTING-SITES.md: missing link ${url}`);
+      missing += 1;
+    }
+  }
+  if (!sites.includes("PST")) {
+    fail("docs/LISTING-SITES.md: missing California read time (PST)");
+    missing += 1;
+  }
+  if (missing === 0) ok("docs/LISTING-SITES.md: all six links are named with PST read times");
+}
+
+// 11. The apis.json profile is valid JSON and matches the OpenAPI host.
+const apisProfile = read("apis.json");
+if (apisProfile !== "") {
+  try {
+    const profile = JSON.parse(apisProfile);
+    const spec = JSON.parse(specText === "" ? "{}" : specText);
+    const api = profile.apis?.[0];
+    const props = Array.isArray(api?.properties) ? api.properties : [];
+    const hostOk = typeof api?.baseURL === "string" && api.baseURL === spec?.servers?.[0]?.url;
+    const openapiOk = props.some((p) => p?.type === "OpenAPI" && typeof p?.url === "string" && p.url === `${api.baseURL}/openapi.json`);
+    const docsOk = props.some((p) => p?.type === "Documentation" && typeof p?.url === "string" && p.url === `${api.baseURL}/docs`);
+    if (typeof profile.name !== "string" || profile.name.length === 0) fail("apis.json: name is missing");
+    if (!hostOk) fail("apis.json: baseURL must match openapi.json servers[0].url");
+    if (!openapiOk) fail("apis.json: OpenAPI property must point at /openapi.json on the baseURL");
+    if (!docsOk) fail("apis.json: Documentation property must point at /docs on the baseURL");
+    if (hostOk && openapiOk && docsOk) ok("apis.json: valid profile with OpenAPI and docs links on the OpenAPI host");
+  } catch (error) {
+    fail(`apis.json: invalid JSON (${error instanceof Error ? error.message : "parse error"})`);
+  }
+}
+
+// 12. Logo assets exist for the marketplaces and directories.
+const svgLogo = read("listing/assets/logo.svg");
+if (svgLogo !== "" && !svgLogo.includes("<svg")) fail("listing/assets/logo.svg: not an SVG file");
+if (svgLogo.includes("<svg")) ok("listing/assets/logo.svg: present");
+if (!existsSync(join(ROOT, "listing/assets/logo.png"))) {
+  fail("listing/assets/logo.png: file is missing");
+} else {
+  const png = readFileSync(join(ROOT, "listing/assets/logo.png"));
+  const isPng = png.length > 1000 && png[0] === 0x89 && png[1] === 0x50 && png[2] === 0x4e && png[3] === 0x47;
+  if (!isPng) fail("listing/assets/logo.png: not a PNG file or too small");
+  else ok(`listing/assets/logo.png: valid PNG, ${png.length} bytes`);
+}
 
 for (const line of passes) console.log(`PASS ${line}`);
 for (const line of problems) console.log(`FAIL ${line}`);

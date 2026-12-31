@@ -69,6 +69,18 @@ The response shows the key once. It is limited to 10,000 calls a day at the edge
 
 - See usage for the day: `curl -H "X-Admin-Token: YOUR_ADMIN_TOKEN" "https://aave-health-api.chronos707.workers.dev/admin/usage?day=2026-12-31"`.
 
+## Step 6: Submit to the directories after the Worker is live
+
+Read `docs/LISTING-SITES.md` first. The six links Chenzo sent, the verdict for each, and the read times are there. In order:
+
+1. **API.market** (marketplace, needs his login): follow Step 4. Upload `listing/assets/logo.png` (512x512) in store appearance. Content is in `listing/api-market.md`.
+2. **APIs.io** (directory, free): open the GitHub issue from `listing/apis-io.md` (no email needed), or use the form at https://apis.io/add (his email). The Worker serves `/apis.json` and `/openapi.json` for the pipeline to read.
+3. **publicapis.dev** (directory, free): needs the Worker on a custom domain, because the repo rejects shared subdomains such as `*.workers.dev` (https://github.com/marcelscruz/public-apis/blob/main/CONTRIBUTING.md, read 2026-12-30 16:59 PST). Then open the PR from `listing/publicapis.md`.
+4. **QVeris** (directory with paid call gateway): no self-serve form found. Send the email draft in `listing/qveris.md` from his own email.
+5. **Shibui Finance** and **ROIC AI**: data vendors, cannot list us. See `listing/shibui.md` and `listing/roic.md`.
+
+The Worker also serves `GET /apis.json`, the machine-readable APIs.json profile, next to `/openapi.json`. If the deployed hostname or a custom domain differs from `https://aave-health-api.chronos707.workers.dev`, update `openapi.json`, `apis.json`, the API Source base URL and the examples before submitting.
+
 ## Operational facts
 
 - Day boundary: UTC midnight for Worker, D1 and KV limits (Cloudflare docs, read 2026-12-30 00:22 PST).
