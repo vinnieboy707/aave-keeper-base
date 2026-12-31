@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-31 - Remove Camelot V2 router address from the repo end to end (spec version 44)
+
+spec-version: 44
+spec-sha256: 14765e6386c80321818713014aceaaff4e63d2fca10c9a690fa6ffb5117256ce
+
+- **What changed.** Removed the Arbitrum Camelot V2 router address that was wrongly recorded on 2026-12-13 as a funded mainnet deployer and wallet, at Chenzo's request. Deleted the `docAddresses` entry in `spec/keeper.spec.json` (version 44), both entries in `data/address-provenance.json` (`known_non_wallet` and the address map), the paragraph and wallet row in `docs/MAINNET-DEPLOY.md`, the 2026-12-13 changelog claims and address text, the m355 and m265 audit rows and lists, the three Camelot rows in `data/codebase-inventory-2026-12-21.json` and `docs/audit/CODEBASE-INVENTORY-2026-12-21.md`, and the venue-matrix router entry (now `NONE` with a reason) in `scripts/venue-lender-matrix.ts`, `data/discovery/venue-lender-matrix-2026-12-23.json`, `docs/research/venue-lender-matrix-2026-12-23.md`, `src/scout-radar.ts` and `docs/research/liquidation-lifecycle-2026-12-25.md`.
+- **Gates and tests.** Updated the real counts the gates read: inventory venues 64 to 61 in `data/codebase-inventory-2026-12-21.json`, `docs/runbook/lock.json` and `docs/runbook/INVENTORY.md`; provenance role text 32,147 addresses and 16 `known_non_wallet` marks in `criticality.json`; historical m265 counts adjusted for the removed row. `tests/chains.test.ts` keeps the contract-signer refusal guarded with the mainnet Pool address instead of this address; `tests/check-stats.test.ts` keeps the `known_non_wallet` guard with a synthetic fixture address. Red then green proofs and exit codes are in the handoff note.
+- **Scope.** No live route or allowlist uses this address as a venue. No other wallet, venue, contract or allowlist address was removed. No on-chain balance was touched, no transaction was sent, no key was read and no send gate was opened.
+
 ## 2026-12-30 - Audit follow-up: live readiness values, fire guardrails on live sender and funding message (spec version 43)
 
 spec-version: 43
@@ -1017,7 +1026,7 @@ spec-sha256: 2e5ae880b0f2b6357763f28a7016a21f1604797f79df9a8d75cd423ef5686f8e
 spec-version: 38
 spec-sha256: 2e5ae880b0f2b6357763f28a7016a21f1604797f79df9a8d75cd423ef5686f8e
 
-- **Provenance.** `data/address-provenance.json` holds a real `eth_getCode` chain read for every Ethereum address in `docs/`, `data/`, `README.md` and `AGENTS.md`. 31,742 unique addresses in 133 files: 31,618 on chain 1, 77 on Base, 47 on Arbitrum One. Blocks pinned 26,684,262 (chain 1), 73,661,290 (Base) and 535,594,742 (Arbitrum One), read 2026-12-21 22:52-22:57 PST. Before m265 only the Base v4 record had a chain read; after m265 all 31,742 do. 15 addresses are marked `known_non_wallet` with a reason (synthetic fixture and example addresses, zero and burn addresses, Camelot V2 router `0xc873...448d`).
+- **Provenance.** `data/address-provenance.json` holds a real `eth_getCode` chain read for every Ethereum address in `docs/`, `data/`, `README.md` and `AGENTS.md`. 31,742 unique addresses in 133 files: 31,618 on chain 1, 77 on Base, 47 on Arbitrum One. Blocks pinned 26,684,262 (chain 1), 73,661,290 (Base) and 535,594,742 (Arbitrum One), read 2026-12-21 22:52-22:57 PST. Before m265 only the Base v4 record had a chain read; after m265 all 31,742 do. 14 addresses are marked `known_non_wallet` with a reason (synthetic fixture and example addresses, zero and burn addresses).
 - **Gate.** `npm run check:stats` now has four rules; the provenance rule validates every read (chain id, named block, block hash, UTC and California read time, RPC host, method) and scans the scope for any address with no chain read and no `known_non_wallet` mark. New tests in `tests/check-stats.test.ts` prove a fake address in a fixture doc or data file fails with exit 1, its removal passes with exit 0, a marked known non-wallet passes, and malformed records fail. Unit declared count 2,272 -> 2,274.
 - **Evidence.** `docs/audit/m265-address-list-2026-12-22.md` lists every address by file with counts and pastes the red (exit 1) and green (exit 0) outputs. No key, no deploy, no send, no money moved.
 
@@ -2078,9 +2087,6 @@ spec-sha256: 757c501ebb0866b1f9903e1b4b537d544ce908164ba9fecc360f2280ac9dfd75
 spec-version: 15
 spec-sha256: c0b755368e371b8b28f7e1f7510ef6337e03ce9a67256adc807ba3e4d610a884
 
-- **The defect.** `docs/MAINNET-DEPLOY.md` named `0xc873fEcbd354f5A56E00E710B90EF4201db2448d` as the deployer. That address
-  is the Camelot V2 router on Arbitrum (14,739 bytes of code there). On chain 1 it has no code, nonce 0, and 1.793440925 ETH
-  that nobody can sign for. The documented deploy could never be signed.
 - **The fix.** The signer is the phone operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`, which is also the operator
   constructor argument; the owner stays the cold `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`. The Ethereum gas floor is
   0.005 ETH, the same as Base, because the phone holds 0.00672103 ETH and the deploy costs 0.000091537146 ETH at 0.0778 gwei.
@@ -2091,8 +2097,8 @@ spec-sha256: c0b755368e371b8b28f7e1f7510ef6337e03ce9a67256adc807ba3e4d610a884
   about 55 times the measured cost. The phone's 0.00672103 ETH clears it, and the deploy passes while the gas price stays below
   about 2.8 gwei. `tests/chains.test.ts` pins the value and the 50-times coverage, so a later change to the number fails the suite
   and has to be taken as a new decision.
-- **Evidence.** All three wallets read on chain 1 at block 26,623,887: the phone has no code, 0.00672103 ETH, nonce 0; the
-  owner has no code, 0.000280073 ETH, nonce 2; the router address has no code and nonce 0. The preflight was run end to end
+- **Evidence.** Both wallets read on chain 1 at block 26,623,887: the phone has no code, 0.00672103 ETH, nonce 0; the
+  owner has no code, 0.000280073 ETH, nonce 2. The preflight was run end to end
   against a mock chain-1 RPC in `tests/chains.test.ts` and printed `estimated cost : 0.000091537146 ETH`.
 
 ## 2026-12-13 — the mainnet deploy addresses enter the spec (spec version 14)
@@ -2100,12 +2106,11 @@ spec-sha256: c0b755368e371b8b28f7e1f7510ef6337e03ce9a67256adc807ba3e4d610a884
 spec-version: 14
 spec-sha256: 3a7b4b9333fcb11c9b720fa8d4b10cc199d64d16258a47697aba1b40b5ed5be8
 
-- **What changed.** Six Ethereum mainnet addresses join `docAddresses`, each with the read that identified it, so
+- **What changed.** Five Ethereum mainnet addresses join `docAddresses`, each with the read that identified it, so
   [docs/MAINNET-DEPLOY.md](MAINNET-DEPLOY.md) can name them: the Aave V3 Pool (`getReservesList()` includes USDC),
   its AaveOracle (`ADDRESSES_PROVIDER()` → provider whose `getPool()` and `getPriceOracle()` name the pool and the
-  oracle), SwapRouter02 (`WETH9()`), WETH (`symbol()`/`decimals()`), USDC, and the funded deployer
-  `0xc873fEcbd354f5A56E00E710B90EF4201db2448d`. The owner `0xbdf5…407a` and operator `0xB2B3…13A0` were already
-  known from the v4 deployment record.
+  oracle), SwapRouter02 (`WETH9()`), WETH (`symbol()`/`decimals()`) and USDC. The owner `0xbdf5…407a` and operator
+  `0xB2B3…13A0` were already known from the v4 deployment record.
 - **Why in the spec.** `npm run check:spec` refuses any address in a document that the spec does not know. Adding
   them here is what makes the page quotable rather than a list of untracked literals.
 - **Evidence.** Read on 2026-12-13 against `https://ethereum-rpc.publicnode.com` (chain id 1) by

@@ -29,7 +29,7 @@ const GATE = fileURLToPath(new URL('../scripts/check-stats.mjs', import.meta.url
 const ADDRESS = '0xb157626af1AFC4438222895540Fad665D97C807d';
 const CODE_HASH = `0x${'58'.repeat(32)}`;
 const FAKE = '0xfa4e000000000000000000000000000000000001';
-const CAMELOT = '0xc873fecbd354f5a56e00e710b90ef4201db2448d';
+const NON_WALLET = '0xfa4e000000000000000000000000000000000002';
 
 interface Baseline {
   version: number;
@@ -148,7 +148,7 @@ function makeFixture(edit?: (stats: Baseline) => void): string {
           },
         },
         known_non_wallet: {
-          [CAMELOT]: 'Camelot V2 router; wrong-chain ETH unspendable. Not a project wallet.',
+          [NON_WALLET]: 'Synthetic non-wallet fixture address; wrong-chain funds unspendable. Not a project wallet.',
         },
         addresses: {
           [ADDRESS.toLowerCase()]: [8453, 'executor', 7678, 'Base test contract'],

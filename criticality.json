@@ -5154,7 +5154,7 @@
       "path": "data/address-provenance.json",
       "tier": 3,
       "kind": "data",
-      "role": "Committed m265 address provenance for npm run check:stats. Every one of the 31,796 addresses found in docs/, data/, README.md and AGENTS.md maps to [chain_id, kind, code_bytes, what] from a real eth_getCode read at a pinned block on chain 1 (26,684,262), Base (73,661,290) or Arbitrum One (535,594,742), read 2026-12-21 22:52-22:57 PST with the RPC host and method; reads holds chain id, block hash, block time, UTC and California read time, host and method; known_non_wallet holds 15 synthetic/example/non-wallet marks with a reason.",
+      "role": "Committed m265 address provenance for npm run check:stats. Every one of the 32,147 addresses found in docs/, data/, README.md and AGENTS.md maps to [chain_id, kind, code_bytes, what] from a real eth_getCode read at a pinned block on chain 1 (26,684,262), Base (73,661,290) or Arbitrum One (535,594,742), read 2026-12-21 22:52-22:57 PST with the RPC host and method; reads holds chain id, block hash, block time, UTC and California read time, host and method; known_non_wallet holds 16 synthetic/example/non-wallet marks with a reason.",
       "gaps": "One pinned block per chain; eth_getCode proves code presence and length, not verified source; bulk scan addresses are wallet or contract from code presence and tagged from the scan file that names them."
     },
     {

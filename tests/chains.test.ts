@@ -78,11 +78,6 @@ const OPERATOR = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f' as Address;
  * Read on chain 1 on 2026-12-13: no code, 0.00672103 ETH, nonce 0.
  */
 const DEPLOYER = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f' as Address;
-/**
- * The Camelot V2 router on Arbitrum. It holds 1.79 ETH on chain 1 and has no
- * private key, so it can never sign: the docs named it as a deployer once.
- */
-const ROUTER_NOT_A_WALLET = '0xc873fEcbd354f5A56E00E710B90EF4201db2448d' as Address;
 const BPS = 1n;
 
 interface FakeOptions {
@@ -473,10 +468,9 @@ describe('deploy guards', () => {
   });
 
   it('refuses a signing address that is a contract', () => {
-    // A contract address has code and no private key. This is the mistake that
-    // cost a day: the docs named a router as the deployer.
+    // A contract address has code and no private key, so it can never sign.
     assert.match(
-      contractSignerRefusal(ROUTER_NOT_A_WALLET, '0x6080604052') ?? '',
+      contractSignerRefusal(MAINNET_POOL, '0x6080604052') ?? '',
       /has 5 bytes of code on this chain.*can never sign/,
     );
     // viem reports an account with no code as `undefined`, and a raw empty

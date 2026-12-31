@@ -4837,6 +4837,23 @@
       "proof": "Merge completed with no conflicts; full npm run verify must exit 0 on the merge result before push; remaining items need only Chenzo key, money, signature, decision or outside live fact"
     },
     {
+      "id": "remove-camelot-v2-router-address-from-repo-end-t",
+      "title": "Remove Camelot V2 router address from repo end to end",
+      "state": "done",
+      "opened": "2026-12-31T05:37:49Z",
+      "next": "None; remaining items need only Chenzo key, money, signature, decision or outside live fact",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-31T05:58:44Z",
+          "note": "freebuff: Removed the Arbitrum Camelot V2 router address wrongly recorded as a mainnet deployer and wallet from spec docAddresses (version 44), address provenance, MAINNET-DEPLOY, changelog history, m355 and m265 audits, codebase inventory (3 Camelot rows, venues 64 to 61), venue matrix (router status NONE with reason), scout radar and liquidation research; updated tests/chains.test.ts and tests/check-stats.test.ts to keep the contract-signer and known_non_wallet guards without this address; resynced criticality, integrity map and vocabulary canon"
+        }
+      ],
+      "closed": "2026-12-31T05:58:44Z",
+      "proof": "Exact address grep 0 matches; focused tests 80 pass exit 0; red/green proofs exit 1 then 0 for chains signer and check-stats known_non_wallet; full npm run verify exit 0"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

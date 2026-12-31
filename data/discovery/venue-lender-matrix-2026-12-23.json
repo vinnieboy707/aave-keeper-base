@@ -3285,11 +3285,12 @@
       "version": "Camelot V2 (constant product, directional fees)",
       "family": "evm",
       "router": {
-        "status": "READ_ON_CHAIN",
-        "address": "0xc873fEcbd354f5A56E00E710B90EF4201db2448d",
-        "codeBytes": 14739,
+        "status": "NONE",
+        "address": null,
+        "codeBytes": null,
         "readAtPt": "2026-12-24 03:54:41 PST",
-        "host": "arb1.arbitrum.io"
+        "host": "arb1.arbitrum.io",
+        "reason": "Router address removed from this repo on 2026-12-31 at Chenzo request; Camelot V2 is in no live route or allowlist"
       },
       "factory": {
         "status": "READ_ON_CHAIN",

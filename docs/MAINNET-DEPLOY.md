@@ -22,12 +22,6 @@ pre-rotation operator was `0xB2B3…13A0`. The hot key must match `operator()`.
 The owner is a separate cold wallet. The key that pays gas owns nothing, and the
 owner's key never has to exist on the deploy host.
 
-`0xc873fEcbd354f5A56E00E710B90EF4201db2448d` is **not** a deployer: it is the
-Camelot V2 router on Arbitrum (14,739 bytes of code there), it has no code and no
-nonce on chain 1, and the 1.79 ETH it holds on chain 1 is a wrong-chain deposit
-that nobody can sign for. An earlier draft of this page named it. It is named
-here only to say that.
-
 ## What is ready, and what is not
 
 | Item | State |
@@ -70,13 +64,12 @@ Read on 2026-12-13 with `npm run verify:chains -- ethereum`, against
 A wrong address throws instead of passing. Re-run the check with
 `npm run verify:chains -- ethereum`.
 
-The three wallets, read on chain 1 at block 26,623,887:
+The two wallets, read on chain 1 at block 26,623,887:
 
 | Wallet | Code on chain 1 | ETH | Nonce |
 | --- | --- | --- | --- |
 | Deployer / operator `0x7e0E…350f` | none | 0.00672103 | 0 |
 | Owner `0xbdf5…407a` | none | 0.000280073 | 2 |
-| `0xc873…448d` (the router) | none | 1.793440925 | 0 |
 
 ## The exact command
 

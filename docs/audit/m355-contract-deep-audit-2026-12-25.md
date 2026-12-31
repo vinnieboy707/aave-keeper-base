@@ -53,7 +53,6 @@ Read at 2026-12-25 11:40:37 PST (19:40:37 UTC), blocks: Ethereum 26,709,516; Bas
 | Operator | `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` | 0 / 6,881,669,985,099,840 / 2 | 0 / 5,009,860,812,694,344 / 1 | 0 / 4,800,000,000,000,000 / 0 |
 | Executor | `0xf98C2648D480DfBe80F79c97Ac2ce476C20B6362` | 0 / 0 / 0 | 0 / 720,915,486,099 / 2 | 0 / 5,000,000,000,000,000 / 2 |
 | Spare | `0xc21d8Dd14FE393c3CDEbE3B81F76D1A0aC51f6Bf` | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
-| Camelot V2 router (not Chenzo's) | `0xc873fEcbd354f5A56E00E710B90EF4201db2448d` | 0 / 1,793,440,924,854,188,815 / 0 | 0 / 102,563,091,456,735,129 / 0 | 14,739 / 0 / 1 |
 
 ### 3.1 Finding: the cold owner address carries EIP-7702 delegation on Arbitrum
 
@@ -465,7 +464,6 @@ All errors lines 110-134: `NotOwner`, `NotOperator`, `Paused`, `ZeroAddress`, `B
 | Profit recipient | Live mainnet/Base: immutable owner only | Current universal source adds mutable `treasury`; docs still say "only immutable owner" | Current source and docs disagree; fix docs or remove treasury (needs Chenzo decision). |
 | `minProfitBps` NatSpec | Live mainnet source comments say collateral oracle value; code uses covered debt | Some docs still repeat collateral wording | Code wins; comment stale. |
 | Base `fl-v2` name | No deployed contract named `fl-v2`; Base v2 `0x931a…E083` is the v2 deployment | Repo `fl-v2` is a separate public repo with `dist/fl-v2.zip` | Name is ambiguous; recorded explicitly. |
-| Camelot V2 router `0xc873…448d` | 14,739 bytes code on Arbitrum, 0 bytes on Ethereum/Base | Spec lists it under `docAddresses` as a known address, not a role | Not Chenzo's per task; it is a router contract on Arbitrum only. |
 
 ## 12. Proposed contract changes (not applied; require Chenzo's approval)
 

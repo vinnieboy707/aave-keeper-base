@@ -10,7 +10,7 @@ Read date: 2026-12-21 PT. Source: `data/codebase-inventory-2026-12-21.json`.
 | apiCapabilities | 69 |
 | connections | 39 |
 | chains | 11 |
-| venues | 64 |
+| venues | 61 |
 | pairs | 61 |
 | keeperTokens | 26 |
 

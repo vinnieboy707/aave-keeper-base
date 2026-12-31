@@ -7,10 +7,10 @@ Read-only provenance pass by Freebuff for Chenzo (m265). No transaction was sign
 ## 1. Counts
 
 - Scope: every Ethereum address (`0x` + 40 hex characters) in every file under `docs/` and `data/`, plus `README.md` and `AGENTS.md`. The read table `data/address-provenance.json` is skipped when scanning, and this page is appended after the count so the count is the scope before this page.
-- Unique addresses: **31,742** in **133 files** (103,837 occurrences across those files; the per-file unique counts sum to 60,074 because an address can appear in more than one file). Every address is listed under its file(s) in section 5.
+- Unique addresses: **31,741** in **133 files** (103,837 occurrences across those files; the per-file unique counts sum to 60,074 because an address can appear in more than one file). Every address is listed under its file(s) in section 5.
 - Before m265, `npm run check:stats` held a chain read for **1** address only: the Base v4 FlashLiquidator `0xb157626af1AFC4438222895540Fad665D97C807d` in `data/stats.json` (m258 limit).
-- After m265, **31,742** addresses have a chain read in `data/address-provenance.json`: 31,618 on chain 1 (Ethereum mainnet), 77 on chain 8453 (Base), 47 on chain 42161 (Arbitrum One).
-- 15 addresses are also marked in `known_non_wallet` with a reason (synthetic fixture addresses, the zero/burn/example addresses and the Camelot V2 router).
+- After m265, **31,741** addresses have a chain read in `data/address-provenance.json`: 31,618 on chain 1 (Ethereum mainnet), 77 on chain 8453 (Base), 47 on chain 42161 (Arbitrum One).
+- 14 addresses are also marked in `known_non_wallet` with a reason (synthetic fixture addresses, the zero/burn/example addresses).
 
 | Kind | Addresses | Meaning |
 | --- | ---: | --- |
@@ -27,7 +27,7 @@ Read-only provenance pass by Freebuff for Chenzo (m265). No transaction was sign
 | delegated-wallet | 3 | EOA with 23-byte EIP-7702 delegation code |
 | oracle | 3 | Price oracle |
 | pool-manager | 3 | Uniswap V4 PoolManager |
-| router | 3 | DEX router |
+| router | 2 | DEX router |
 | a-token | 2 | Aave aToken contract |
 | debt-token | 2 | Aave variable debt token |
 | proxy | 2 | Proxy contract |
@@ -42,7 +42,6 @@ Read-only provenance pass by Freebuff for Chenzo (m265). No transaction was sign
 
 | Address | Reason |
 | --- | --- |
-| `0xc873fecbd354f5a56e00e710b90ef4201db2448d` | Camelot V2 router on Arbitrum One; ETH sent to it on another chain is unspendable. Not a project contract or wallet. |
 | `0x0000000000000000000000000000000000000000` | Zero address; not a wallet or contract. |
 | `0x0000000000000000000000000000000000000001` | Example / precompile-style address used in docs; no code at the read block. |
 | `0x00000000000000000000000000000000000000a1` | Synthetic RPC-error probe address in a Cloud Brain audit fixture; no code at the read block. |
@@ -66,7 +65,7 @@ Every address has one real `eth_getCode` call at a named pinned block. `code_byt
 | ---: | --- | ---: | --- | --- | --- | --- | --- | --- | ---: |
 | 1 | Ethereum mainnet | 26684262 | `0xcb08250630415808944abd32e0a5c94f741835d9238cd44e9b4172965710dea1` | 2026-12-22T06:51:59.000Z | 2026-12-22T06:52:05.030Z | 2026-12-21 22:52:05 PST | eth-mainnet.public.blastapi.io (fallback: eth.rpc.blxrbdn.com) | eth_getCode at the pinned block | 31,618 |
 | 8453 | Base | 73661290 | `0x0e8061521420f254744aa478d5750a3e8e61eed67029f78e2c2c9a1eb1c31b29` | 2026-12-22T06:57:13.000Z | 2026-12-22T06:57:13.298Z | 2026-12-21 22:57:13 PST | base-rpc.publicnode.com | eth_getCode at the pinned block | 77 |
-| 42161 | Arbitrum One | 535594742 | `0x60ea7d416e6175456f95ea95bb3b095d1a3aaa97ae8470188c4ed5d325cd3f4f` | 2026-12-22T06:57:13.000Z | 2026-12-22T06:57:13.801Z | 2026-12-21 22:57:13 PST | arbitrum-one-rpc.publicnode.com | eth_getCode at the pinned block | 47 |
+| 42161 | Arbitrum One | 535594742 | `0x60ea7d416e6175456f95ea95bb3b095d1a3aaa97ae8470188c4ed5d325cd3f4f` | 2026-12-22T06:57:13.000Z | 2026-12-22T06:57:13.801Z | 2026-12-21 22:57:13 PST | arbitrum-one-rpc.publicnode.com | eth_getCode at the pinned block | 46 |
 
 Limits of this read: one pinned block per chain; `eth_getCode` proves code presence and byte length at that block, not source verification; a proxy and its implementation are separate addresses when both appear in the scope; bulk scan addresses are classified as wallet or contract from this read and tagged from the scan file that names them. Reads were made on 2026-12-21 22:52-22:57 PST (2026-12-22 06:52-06:57 UTC) at the blocks above. RPC hosts are public endpoints; no API key is stored in the data file.
 
@@ -279,7 +278,7 @@ Each file lists every unique Ethereum address found in it (31,742 unique address
 
 0x31837899aa8e17a5ef802a17e86149216545d076 0xed36fb8eb38804bf3e9685aeec9190e36bdec0fa 0x420000000000000000000000000000000000000f 0xb157626af1afc4438222895540fad665d97c807d 0xe6d017c30898077a86fd299ed09e27a48070e2ee 0x931ad295eb52c2fba8d54119849b07a2bc01e083 0x33128a8fc17869897dce68ed026d694621f6fdfd 0x2626664c2603336e57b271c5c0b26f421741e481
 0x3d4e44eb1374240ce5f1b871ab261cd16335b76a 0xd0b53d9277642d899df5c87a3966a349a798f224 0x1f98431c8ad98523631ae4a59f267346ea31f984 0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45 0x61ffe014ba17989e743c5f6cb21bf9697530b21e 0x202a6012894ae5c288ea824cbc8a9bfb26a49b93 0x8909dc15e40173ff4699343b6eb8132c65e18ec6 0x88a43bbdf9d098eec7bceda4e2494615dfd9bb9c
-0x498581ff718922c3f8e6a244956af099b2652b2b 0xa3c0c9b65bad0b08107aa264b0f3db444b867a71 0xba12222222228d8ba445958a75a0704d566bf2c8 0xce88686553686da562ce7cea497ce749da109f9f 0xba1333333333a1ba1108e8412f11850a5c319ba9 0xc873fecbd354f5a56e00e710b90ef4201db2448d 0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2 0x54586be62e3c3580375ae3723c145253060ca0c2
+0x498581ff718922c3f8e6a244956af099b2652b2b 0xa3c0c9b65bad0b08107aa264b0f3db444b867a71 0xba12222222228d8ba445958a75a0704d566bf2c8 0xce88686553686da562ce7cea497ce749da109f9f 0xba1333333333a1ba1108e8412f11850a5c319ba9 0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2 0x54586be62e3c3580375ae3723c145253060ca0c2
 0x0a16f2fcc0d44fae41cc54e079281d84a363becd 0x2f39d218133afab8f2b819b1066c7e434ad94e9e 0xa238dd80c259a72e81d7e4664a9801593f98d1c5 0x2cc0fc26ed4563a5ce5e8bdcfe1a2878676ae156 0x2d8a3c5677189723c4cb8873cfc9c8976fdf38ac 0x794a61358d6845594f94dc1db02a252b5b4814ad 0xb56c2f0b653b2e0b10c9b928c8580ac5df02c7c7 0x243aa95cac2a25651eda86e80bee66114413c43b
 0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb 0xc64fd6138f980a5587412dac75e04363046ae32e 0xffaabc0bfbcec0355129e7653c6f1923ec533b66 0xc13e21b648a5ee794902342038ff3adab66be987 0x60744434d6339a6b27d73d9eda62b6f66a0a04fa 0x1e0447b19bb6ecfdae1e4ae1694b0c3659614e4e 0x9c4ec768c28520b50860ea7a15bd7213a9ff58bf 0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca
 0x420dd381b31aef6683db6b902084cb0ffece40da 0x9c38b55f9a9aba91bbcedeb12bf4428f47a6a0b8 0x5e7bb104d84c7cb9b682aac2f3d509f5f406809a 0x254cf9e1e6e233aa1ac962cb9b05b2cfeaae15b0 0x4f5905e36ac07ee1f01ffb939aa7f212a58d5cdf 0x4e962bb3889bf030368f56810a9c96b83cb3e778 0x4200000000000000000000000000000000000006 0x833589fcd6edb6e08f4c7c32d4f71b54bda02913
@@ -7383,7 +7382,7 @@ Each file lists every unique Ethereum address found in it (31,742 unique address
 
 0x31837899aa8e17a5ef802a17e86149216545d076 0xed36fb8eb38804bf3e9685aeec9190e36bdec0fa 0x420000000000000000000000000000000000000f 0xb157626af1afc4438222895540fad665d97c807d 0x931ad295eb52c2fba8d54119849b07a2bc01e083 0x33128a8fc17869897dce68ed026d694621f6fdfd 0x2626664c2603336e57b271c5c0b26f421741e481 0x3d4e44eb1374240ce5f1b871ab261cd16335b76a
 0xd0b53d9277642d899df5c87a3966a349a798f224 0x1f98431c8ad98523631ae4a59f267346ea31f984 0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45 0x61ffe014ba17989e743c5f6cb21bf9697530b21e 0x202a6012894ae5c288ea824cbc8a9bfb26a49b93 0x8909dc15e40173ff4699343b6eb8132c65e18ec6 0x88a43bbdf9d098eec7bceda4e2494615dfd9bb9c 0x498581ff718922c3f8e6a244956af099b2652b2b
-0xa3c0c9b65bad0b08107aa264b0f3db444b867a71 0xba12222222228d8ba445958a75a0704d566bf2c8 0xce88686553686da562ce7cea497ce749da109f9f 0xba1333333333a1ba1108e8412f11850a5c319ba9 0xc873fecbd354f5a56e00e710b90ef4201db2448d 0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2 0x54586be62e3c3580375ae3723c145253060ca0c2 0x0a16f2fcc0d44fae41cc54e079281d84a363becd
+0xa3c0c9b65bad0b08107aa264b0f3db444b867a71 0xba12222222228d8ba445958a75a0704d566bf2c8 0xce88686553686da562ce7cea497ce749da109f9f 0xba1333333333a1ba1108e8412f11850a5c319ba9 0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2 0x54586be62e3c3580375ae3723c145253060ca0c2 0x0a16f2fcc0d44fae41cc54e079281d84a363becd
 0x2f39d218133afab8f2b819b1066c7e434ad94e9e 0xa238dd80c259a72e81d7e4664a9801593f98d1c5 0x2cc0fc26ed4563a5ce5e8bdcfe1a2878676ae156 0x2d8a3c5677189723c4cb8873cfc9c8976fdf38ac 0x794a61358d6845594f94dc1db02a252b5b4814ad 0xb56c2f0b653b2e0b10c9b928c8580ac5df02c7c7 0x243aa95cac2a25651eda86e80bee66114413c43b 0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb
 0xc64fd6138f980a5587412dac75e04363046ae32e 0xffaabc0bfbcec0355129e7653c6f1923ec533b66 0xc13e21b648a5ee794902342038ff3adab66be987 0x60744434d6339a6b27d73d9eda62b6f66a0a04fa 0x1e0447b19bb6ecfdae1e4ae1694b0c3659614e4e 0x9c4ec768c28520b50860ea7a15bd7213a9ff58bf 0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca 0x420dd381b31aef6683db6b902084cb0ffece40da
 0x9c38b55f9a9aba91bbcedeb12bf4428f47a6a0b8 0x5e7bb104d84c7cb9b682aac2f3d509f5f406809a 0x254cf9e1e6e233aa1ac962cb9b05b2cfeaae15b0 0x4f5905e36ac07ee1f01ffb939aa7f212a58d5cdf 0x4e962bb3889bf030368f56810a9c96b83cb3e778 0x4200000000000000000000000000000000000006 0x833589fcd6edb6e08f4c7c32d4f71b54bda02913 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
@@ -7962,7 +7961,7 @@ Each file lists every unique Ethereum address found in it (31,742 unique address
 
 0xbdf5cc5f73e81e5be2d495f04bac1a864372407a 0xed36fb8eb38804bf3e9685aeec9190e36bdec0fa 0xb157626af1afc4438222895540fad665d97c807d 0x31837899aa8e17a5ef802a17e86149216545d076 0xb2b33e9464c060af8e6b95eaf77fe3954e7e13a0 0x7e0e77002ddb8482707086f9e3d97c8f9cd1350f 0x000000000000000000000000000000000000dead 0x794a61358d6845594f94dc1db02a252b5b4814ad
 0x243aa95cac2a25651eda86e80bee66114413c43b 0xb56c2f0b653b2e0b10c9b928c8580ac5df02c7c7 0x82af49447d8a07e3bd95bd0d56f35241523fbab1 0xaf88d065e77c8cc2239327c5edb3a432268e5831 0xba12222222228d8ba445958a75a0704d566bf2c8 0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45 0x1f98431c8ad98523631ae4a59f267346ea31f984 0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2
-0x2f39d218133afab8f2b819b1066c7e434ad94e9e 0x54586be62e3c3580375ae3723c145253060ca0c2 0xc873fecbd354f5a56e00e710b90ef4201db2448d 0xe6d017c30898077a86fd299ed09e27a48070e2ee 0x720651de0fe574916fe9846004f3ad7f7e7d4ac4 0x7f321498a801a191a93c840750ed637149ddf8d0 0x30a9a9654804f1e5b3291a86e83eded7cf281618 0xc64fd6138f980a5587412dac75e04363046ae32e
+0x2f39d218133afab8f2b819b1066c7e434ad94e9e 0x54586be62e3c3580375ae3723c145253060ca0c2 0xe6d017c30898077a86fd299ed09e27a48070e2ee 0x720651de0fe574916fe9846004f3ad7f7e7d4ac4 0x7f321498a801a191a93c840750ed637149ddf8d0 0x30a9a9654804f1e5b3291a86e83eded7cf281618 0xc64fd6138f980a5587412dac75e04363046ae32e
 0xffaabc0bfbcec0355129e7653c6f1923ec533b66 0x931ad295eb52c2fba8d54119849b07a2bc01e083 0x1d8030e69e9f356e1c747d00c70371989d835f12
 
 ### `docs/CONFORMANCE.md` — 2 unique addresses (2 occurrences)
@@ -7999,7 +7998,7 @@ Each file lists every unique Ethereum address found in it (31,742 unique address
 
 ### `docs/MAINNET-DEPLOY.md` — 15 unique addresses (31 occurrences)
 
-0x7e0e77002ddb8482707086f9e3d97c8f9cd1350f 0xbdf5cc5f73e81e5be2d495f04bac1a864372407a 0xc873fecbd354f5a56e00e710b90ef4201db2448d 0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2 0x2f39d218133afab8f2b819b1066c7e434ad94e9e 0x0a16f2fcc0d44fae41cc54e079281d84a363becd 0x54586be62e3c3580375ae3723c145253060ca0c2 0xba12222222228d8ba445958a75a0704d566bf2c8
+0x7e0e77002ddb8482707086f9e3d97c8f9cd1350f 0xbdf5cc5f73e81e5be2d495f04bac1a864372407a 0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2 0x2f39d218133afab8f2b819b1066c7e434ad94e9e 0x0a16f2fcc0d44fae41cc54e079281d84a363becd 0x54586be62e3c3580375ae3723c145253060ca0c2 0xba12222222228d8ba445958a75a0704d566bf2c8
 0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2 0x1f98431c8ad98523631ae4a59f267346ea31f984 0xed36fb8eb38804bf3e9685aeec9190e36bdec0fa 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48 0xb157626af1afc4438222895540fad665d97c807d 0xb2b33e9464c060af8e6b95eaf77fe3954e7e13a0
 
 ### `docs/MAINNET-GO-NO-GO.md` — 4 unique addresses (4 occurrences)

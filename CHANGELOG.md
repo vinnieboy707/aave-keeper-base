@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-31 - remove the wrongly recorded Camelot V2 router address end to end
+
+- Removed the Arbitrum Camelot V2 router address, wrongly recorded on 2026-12-13 as a funded mainnet deployer and wallet, from the spec (`docAddresses`, version 44), address provenance, deploy doc, changelog history, m355 and m265 audits, codebase inventory (three Camelot rows), venue matrix and scout radar. The venue matrix keeps Camelot V2 with router status `NONE` and a reason. No live route or allowlist uses this address as a venue; no other real address was removed.
+- Updated the gates with real replacement counts (inventory venues 61, provenance role 32,147 addresses and 16 non-wallet marks), and kept the not-a-deployer rule guarded in `tests/chains.test.ts` and the `known_non_wallet` rule in `tests/check-stats.test.ts` without this address. No on-chain balance touched, no transaction sent, no key read.
+
 ## 2026-12-30 - audit follow-up: live readiness values, fire guardrails on live sender and funding message
 
 - G7: replaced stale readiness and contract claims with the live 2026-12-30 5:43-5:45 PM PST reads (mainnet 7,678 bytes, Base and Arbitrum 22,702 bytes, `minProfitBps` 1 on all three, all unpaused) in `READINESS.md`, `docs/MAINNET-GO-NO-GO.md`, `spec/keeper.spec.json` (version 43), `docs/UNIVERSAL-CONTRACT.md`, `docs/policies/REGISTER.md`, `docs/phone-finish.html`, and updated the pins in `tests/readiness-gates.test.ts` and `tests/doc-constants.test.ts`.

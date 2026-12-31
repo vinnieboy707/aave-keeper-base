@@ -1,6 +1,6 @@
 # API reference — `FlashLiquidator`, addresses and limits
 
-> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 43, updated 2026-12-30). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
+> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 44, updated 2026-12-31). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
 
 The live contract on Ethereum mainnet (chain id 1) is 7,678 bytes, unpaused and minProfitBps 1; the live universal contracts on Base (chain id 8453) and Arbitrum One (chain id 42161) are 22,702 bytes, unpaused and minProfitBps 1 (live reads 2026-12-30 5:43 PM PST). Every signature below is read from the compiled artifact named in the spec; the descriptions are spec data.
 

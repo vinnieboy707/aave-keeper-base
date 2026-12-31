@@ -12414,21 +12414,21 @@
         }
       },
       "venues": {
-        "total": 64,
+        "total": 61,
         "byChain": {
           "Base (8453)": {
             "READY": 7,
             "NAMED ONLY": 10,
-            "MISSING": 4
+            "MISSING": 3
           },
           "Ethereum mainnet (1)": {
             "READY": 3,
             "NAMED ONLY": 13,
-            "MISSING": 5
+            "MISSING": 4
           },
           "Arbitrum One (42161)": {
             "READY": 1,
-            "NAMED ONLY": 10,
+            "NAMED ONLY": 9,
             "MISSING": 10
           },
           "Solana": {
@@ -12439,8 +12439,8 @@
         },
         "byStatus": {
           "READY": 11,
-          "NAMED ONLY": 34,
-          "MISSING": 19
+          "NAMED ONLY": 33,
+          "MISSING": 17
         }
       },
       "pairs": {
@@ -13843,39 +13843,6 @@
       "status": "MISSING",
       "evidence": "No Balancer V3 address or mention for Arbitrum in src/, data/ or docs/ (grep V3 Arbitrum = 0).",
       "source": "grep Balancer V3 Arbitrum = 0"
-    },
-    {
-      "id": "venue-022",
-      "venue": "Camelot",
-      "chain": "Arbitrum One (42161)",
-      "kind": "DEX / router",
-      "address": "V2 router 0xc873fEcbd354f5A56E00E710B90EF4201db2448d",
-      "swapPathAllowed": "NO — not in any allowlist",
-      "status": "NAMED ONLY",
-      "evidence": "spec/keeper.spec.json:1634 and docs/CHANGELOG.md:943 name the Arbitrum router only to say it is not a deployer; no code call or swap path.",
-      "source": "spec/keeper.spec.json:1634; docs/CHANGELOG.md:943"
-    },
-    {
-      "id": "venue-023",
-      "venue": "Camelot",
-      "chain": "Ethereum mainnet (1)",
-      "kind": "DEX / router",
-      "address": "NOT RECORDED (same address has no code on chain 1)",
-      "swapPathAllowed": "NO",
-      "status": "MISSING",
-      "evidence": "spec/keeper.spec.json:1634 says the Arbitrum router has no code, nonce 0 on chain 1; named there only to exclude it as a deployer; no Ethereum Camelot use.",
-      "source": "spec/keeper.spec.json:1634"
-    },
-    {
-      "id": "venue-024",
-      "venue": "Camelot",
-      "chain": "Base (8453)",
-      "kind": "DEX / router",
-      "address": "NOT RECORDED",
-      "swapPathAllowed": "NO",
-      "status": "MISSING",
-      "evidence": "No Camelot mention for Base in src/, contracts/, data/ or docs/ (grep only spec:1634 Arbitrum and CHANGELOG).",
-      "source": "grep Camelot = 3 files, none Base"
     },
     {
       "id": "venue-025",

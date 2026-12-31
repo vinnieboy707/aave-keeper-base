@@ -193,7 +193,7 @@ Profit formula on chain (per unit, in debt-asset units): `profit = available - (
 ### 4.3 Arbitrum One (42161)
 
 - Live contract: old RouteExecutor `0x31837899Aa8e17a5EF802A17e86149216545D076` with a 4-argument constructor, no `operator()` getter and no `minProfitBps()` getter (read reverted at block 535,337,098, 2026-12-21 02:48:02 PST). The active repo target is the universal FlashLiquidator with provider ids 1,2,4,12,13.
-- Path: Pool `0x794a61358D6845594F94dc1DB02A252b5b4814aD`; SwapRouter02 `0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45`; Balancer Vault `0xBA1222...BF2C8`. The Camelot V2 router `0xc873fEcbd354f5A56E00E710B90EF4201db2448d` is NOT this project's contract and is not an allowed swap target in the config read here.
+- Path: Pool `0x794a61358D6845594F94dc1DB02A252b5b4814aD`; SwapRouter02 `0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45`; Balancer Vault `0xBA1222...BF2C8`.
 - Gas: Arbitrum priority gas auction model; the keeper has a shared Arbitrum priority rule (`src/arb-priority.ts`, `tests/arb-priority.test.ts`). No Arbitrum liquidation receipt sample exists in the data read here; that is a gap, not zero.
 - Gaps: `minProfitBps` unread on Arbitrum; Morpho and PoolManager addresses in `config/chains/arbitrum.json` are marked candidate fields from the old constructor and must be confirmed before deploy.
 

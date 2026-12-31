@@ -1043,7 +1043,7 @@ const VENUE_SPECS: VenueSpec[] = [
   },
   {
     id: 'arbitrum-camelot-v2', chain: 'arbitrum', name: 'Camelot V2', version: 'Camelot V2 (constant product, directional fees)',
-    router: '0xc873fEcbd354f5A56E00E710B90EF4201db2448d', factory: '0x6EcCab422D763aC031210895C81787E87B43A652',
+    routerNone: 'Router address removed from this repo on 2026-12-31 at Chenzo request; Camelot V2 is in no live route or allowlist', factory: '0x6EcCab422D763aC031210895C81787E87B43A652',
     lookup: { kind: 'getPair', to: '0x6EcCab422D763aC031210895C81787E87B43A652', args: [TOKENS.arbitrum.weth, TOKENS.arbitrum.usdc], role: 'WETH/USDC pair (factory.getPair)' },
     feeTiers: 'V2 directional fee per pair; numeric fee not read (no fee() read issued): UNKNOWN; not quoted',
     quoteMethod: 'Router getAmountsOut / getAmountsIn on the WETH/USDC pair; not quoted here',

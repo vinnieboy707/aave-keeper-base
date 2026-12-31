@@ -1117,7 +1117,7 @@ New counts:
 - **API capabilities:** 69 rows — NOT USED 9, INTEGRATED 54, NAMED ONLY 6
 - **Connections:** 39 rows — READY 14, NOT CONNECTED 22, FAILED 3
 - **Chains:** 11 rows — NEEDS UPGRADE 3, MISSING 8
-- **Venues:** 64 rows — READY 11, NAMED ONLY 34, MISSING 19
+- **Venues:** 61 rows — READY 11, NAMED ONLY 33, MISSING 17
 - **Pairs:** 35 rows — READY 31, MISSING 1, PENDING 2, NOT RECORDED 1
 - **Keeper token rows:** 26
 
@@ -1295,9 +1295,6 @@ Status rule: **READY** means the venue is wired in code and its address is recor
 | venue-019 | Balancer V3 | Ethereum mainnet (1) | DEX / Vault / flash lender pattern | NOT RECORDED | NO — no V3 branch | NAMED ONLY | Docs only: docs/flash-lenders-2026-12-20.md:59,102 and docs/audit/contract-audit-2026-12-20.md:152-155 say no V3 callback or branch; no address in repo. | docs/flash-lenders-2026-12-20.md:59,102; docs/audit/contract-audit-2026-12-20.md:152-155 |
 | venue-020 | Balancer V3 | Base (8453) | DEX / Vault / flash lender pattern | Probe address 0xbA1333333333a1BA1108E8412f11850A5C319bA9 | NO — no V3 branch | NAMED ONLY | scripts/universe.ts:68 probes the Vault address; no V3 flash callback or branch (docs/audit/contract-audit-2026-12-20.md:152-155); not an allowed swap path. | scripts/universe.ts:68; docs/audit/contract-audit-2026-12-20.md:152-155 |
 | venue-021 | Balancer V3 | Arbitrum One (42161) | DEX / Vault | NOT RECORDED | NOT RECORDED | MISSING | No Balancer V3 address or mention for Arbitrum in src/, data/ or docs/ (grep V3 Arbitrum = 0). | grep Balancer V3 Arbitrum = 0 |
-| venue-022 | Camelot | Arbitrum One (42161) | DEX / router | V2 router 0xc873fEcbd354f5A56E00E710B90EF4201db2448d | NO — not in any allowlist | NAMED ONLY | spec/keeper.spec.json:1634 and docs/CHANGELOG.md:943 name the Arbitrum router only to say it is not a deployer; no code call or swap path. | spec/keeper.spec.json:1634; docs/CHANGELOG.md:943 |
-| venue-023 | Camelot | Ethereum mainnet (1) | DEX / router | NOT RECORDED (same address has no code on chain 1) | NO | MISSING | spec/keeper.spec.json:1634 says the Arbitrum router has no code, nonce 0 on chain 1; named there only to exclude it as a deployer; no Ethereum Camelot use. | spec/keeper.spec.json:1634 |
-| venue-024 | Camelot | Base (8453) | DEX / router | NOT RECORDED | NO | MISSING | No Camelot mention for Base in src/, contracts/, data/ or docs/ (grep only spec:1634 Arbitrum and CHANGELOG). | grep Camelot = 3 files, none Base |
 | venue-025 | DODO | Ethereum mainnet (1) | DEX / flash lender research | NOT RECORDED | NO — not in any allowlist | NAMED ONLY | Named only in research docs/flash-lenders-2026-12-20.md:66,102 and inventory gap; official doc fetch FAILED (HTTP 404, line 131); no code, env or address in repo. | docs/flash-lenders-2026-12-20.md:66,102,131 |
 | venue-026 | DODO | Base (8453) | DEX / flash lender research | NOT RECORDED | NO — not in any allowlist | NAMED ONLY | Named only in research docs/flash-lenders-2026-12-20.md:66,102 and inventory gap; official doc fetch FAILED (HTTP 404, line 131); no code, env or address in repo. | docs/flash-lenders-2026-12-20.md:66,102,131 |
 | venue-027 | DODO | Arbitrum One (42161) | DEX / flash lender research | NOT RECORDED | NO — not in any allowlist | NAMED ONLY | Named only in research docs/flash-lenders-2026-12-20.md:66,102 and inventory gap; official doc fetch FAILED (HTTP 404, line 131); no code, env or address in repo. | docs/flash-lenders-2026-12-20.md:66,102,131 |

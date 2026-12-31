@@ -1,7 +1,7 @@
 {
   "$comment": "THE SOURCE OF TRUTH. docs/REFERENCE.md and docs/ERRORS.md are generated from this file by scripts/docs-gen.mjs; do not edit them. An address, a number, a function, an error or an event that is not here does not belong in the docs. The ABI below is copied from the compiled artifact (npm run docs:gen -- --refresh), never retyped, and npm run check:spec fails when the two differ. Any edit here needs a dated entry in docs/CHANGELOG.md recording the new specVersion and the file's sha256.",
-  "specVersion": 43,
-  "updated": "2026-12-30",
+  "specVersion": 44,
+  "updated": "2026-12-31",
   "chain": {
     "name": "Base",
     "id": 8453,
@@ -4579,10 +4579,6 @@
     {
       "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
       "why": "USDC on Ethereum mainnet: symbol() = USDC, decimals() = 6, read on 2026-12-13. It is the reserve the mainnet pool check looks for."
-    },
-    {
-      "address": "0xc873fEcbd354f5A56E00E710B90EF4201db2448d",
-      "why": "The Camelot V2 router on Arbitrum (14,739 bytes of code there), named in docs/MAINNET-DEPLOY.md only to say it is not a deployer. On chain 1 it has no code, nonce 0, and 1.793440925 ETH that nobody can sign for. Read on 2026-12-13 at block 26,623,887."
     },
     {
       "address": "0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f",
