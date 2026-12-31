@@ -97,7 +97,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
-| `controls.json` | data | The control register: every policy key, key-safety rule and gate mapped to its enforcing anchor, its evidence and its failure outcome. | — | The register proves a control is wired and pinned; it cannot prove the test exercises every edge of the rule. |
+| `controls.json` | data | The control register: every policy key, key-safety rule and gate mapped to its enforcing anchor, its evidence and its failure outcome. | `power48.test.ts` | The register proves a control is wired and pinned; it cannot prove the test exercises every edge of the rule. |
 | `data/sanctions.txt` | data | Committed OFAC ETH address list used by the fail-closed screen. | — | Staleness is not enforced: there is no maximum-age check on the list. |
 | `policy.json` | data | The deployed risk parameters: limits, budget, gas ceilings, allowlists and the flash requirement. | — | The digest is printed but not pinned to a release tag. |
 | `src/config.ts` | code | Loads .env, validates and bounds every parameter, normalizes PRIVATE_KEY, detects world-readable secret files, and exposes the typed Config. | `config-private-key.test.ts`<br>`prepared.test.ts` | Numeric bounds for gas limit, slippage and poll intervals have no per-field tests. |
@@ -129,7 +129,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/records.ts` | code | Turns the audit trail into filing rows: parses executed lines, computes USD in 8-decimal integers, renders CSV without dropping a row. | `records-export.test.ts` | Cost-basis lots are not computed; USD is the oracle at the execution block, not a realised sale price. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-#### Tier 3 — Operator tooling and guards (61)
+#### Tier 3 — Operator tooling and guards (65)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -149,6 +149,8 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/config-keys-check.mjs` | tooling | Fails when code reads a cfg field the Config interface does not declare. | — | — |
 | `scripts/controls-check.mjs` | tooling | Enforces controls.json: anchors still exist, evidence exists and imports its module for Tier 0/1, every policy and strictness key is covered, every documented env var is read, and the table is fresh. | — | — |
 | `scripts/criticality-check.mjs` | tooling | Enforces this ledger and regenerates the tier inventory and connection matrix in docs/CRITICALITY.md. | — | — |
+| `scripts/dashboard-build.mjs` | tooling | Renders docs/dashboard/snapshot.json into the self-contained mobile page docs/dashboard/index.html: top line, single next action, priority board, jobs, grants, property leads, funding options and sources. | `dashboard.test.ts` | — |
+| `scripts/dashboard-refresh.mjs` | tooling | Reads live state from GitHub, Supabase, the Chronos Console telemetry endpoint, the API checkout page and public RPCs, stamps each read in California time, records a failed read as FAILED, and writes docs/dashboard/snapshot.json. Never signs or writes to a service. | `dashboard.test.ts` | — |
 | `scripts/deploy.ts` | tooling | Deploys FlashLiquidator, verifies owner/operator/wiring on chain, hands liquidation rights to OPERATOR_ADDRESS, and refuses to report a paused or miswired deployment. | — | — |
 | `scripts/empty-check.mjs` | tooling | Fails on any zero-byte file in the repo. | — | — |
 | `scripts/etherscan-docs.ts` | tooling | Ingests Etherscan documentation into docs/etherscan/. | — | — |
@@ -174,6 +176,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/balance-report.test.ts` | test | Balance report contract, including a spawned CLI that must fail. | — | — |
 | `tests/compliance.test.ts` | test | Fails if a permanent switch is turned off or the staging document stops naming it. | — | — |
 | `tests/config-private-key.test.ts` | test | PRIVATE_KEY normalization and the DRY_RUN gate. | — | — |
+| `tests/dashboard.test.ts` | test | Fails when a dashboard row loses its named source, its California read time or its priority, when the top line stops reporting real money in and the next action, when a failed read is shown as zero, or when the page or snapshot leaks a key-shaped secret. | — | — |
 | `tests/decisions.test.ts` | test | Decision throttle windows and audit volume. | — | — |
 | `tests/execute.test.ts` | test | Funding mode and send/charge semantics. | — | — |
 | `tests/fatal.test.ts` | test | Pins the fatal path: recording order, alert timeout, startup failures that do not halt, and a second-failure exit. | — | — |
@@ -188,6 +191,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/outcomes.test.ts` | test | Which failures count as ours. | — | — |
 | `tests/payout.test.ts` | test | Payout event decoding and verification rules. | — | — |
 | `tests/policy.test.ts` | test | Every money rule, the breaker, the budget and the shipped policy. | — | — |
+| `tests/power48.test.ts` | test | Fails when the 48-law doctrine loses a law, a rule, a guardrail, an application or a check, or stops being cited by the glossary, the policy and control D-04. | — | — |
 | `tests/prepared.test.ts` | test | Pre-signed calldata, signature recovery and TTL invalidation. | — | — |
 | `tests/records-export.test.ts` | test | Pins the export parsing, exact USD math, CSV shape and LiquidationCall decoding. | — | — |
 | `tests/sanctions.test.ts` | test | OFAC list parsing, fail-closed behaviour and the digest. | — | — |

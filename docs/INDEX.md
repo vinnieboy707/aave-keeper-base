@@ -22,6 +22,8 @@ and error text, it is never authority for our rules, and it goes stale.
 | [CONTROLS.md](CONTROLS.md) | Normative | Every automated control, the code anchor that enforces it, its evidence, and its failure outcome |
 | [READINESS.md](READINESS.md) | Normative | The destination, the definition of done, the tiered checklist and the open items |
 | [GLOSSARY.md](GLOSSARY.md) | Normative | Terms used across the code and docs, so "health factor" means one thing |
+| [doctrine/POWER_48.md](doctrine/POWER_48.md) | Normative | The 48 Laws of Power as lawful operating doctrine, one rule, guardrail, application and check per law |
+| [dashboard/index.html](dashboard/index.html) | Normative record | The phone dashboard: every project, where it stands, the next action, and the named source and California read time per row |
 | [policy.json](../policy.json) | Normative data | The exact limits enforced at runtime; its digest is printed by every gate |
 | [api/](api/README.md) | Reference | Ingested Aave, Balancer, Base and Uniswap documentation |
 | [etherscan/](etherscan/INDEX.md) | Reference | Ingested Etherscan documentation and API pages |
@@ -42,6 +44,7 @@ consulted at runtime by any code path.
 | Path | What it is | Retention |
 | --- | --- | --- |
 | `logs/audit.jsonl` | Hash-chained decision and outcome trail | Keep; verify with `npm run audit:verify` |
+| `docs/dashboard/snapshot.json` | The last live dashboard read, with per-source read times and failures | Rebuild with `npm run dashboard:refresh && npm run dashboard:build` |
 | `logs/audit.jsonl.legacy-*` | Pre-chain logs sealed by digest | Keep byte-for-byte; never edit |
 | `state/policy-state.json` | Daily budget, breaker and cooldown state | Needed across restarts |
 | `STOP` (file) | Kill switch checked by the keeper | Delete only after the incident is understood |

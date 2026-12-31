@@ -371,3 +371,26 @@ from the keeper's own address.
 - The pre-signed path has never been broadcast on mainnet: its calldata, chain
   id, nonce, fees and signer are decoded and recovered in tests, but no node has
   accepted one of these raw transactions yet.
+
+## Power doctrine in the money rules
+
+The 48 Laws of Power are adopted as lawful operating strategy in
+[doctrine/POWER_48.md](doctrine/POWER_48.md). The boundary in that file — no
+deception of counterparties, no breaking contracts, securities or tax law, no fake
+claims to buyers or lenders, no harm to third parties — sits above every law and
+every rule here. Where a law maps to an existing money rule, the mapping is fixed:
+
+| Law | Money rule it binds | Where it is enforced |
+| --- | --- | --- |
+| 3, 16 | Strategy, keys and unexecuted trade intent stay private; alerts redact secrets | `src/prepared.ts`, `src/alerts.ts`, `docs/KEYS.md` |
+| 5, 9, 46 | A payout counts only after the receipt and the owner balance confirm it; limits and gaps are stated honestly | `src/payout.ts`, `src/policy.ts`, `docs/SECURITY.md` |
+| 15, 26, 42 | Custody is split so a hot key cannot redirect funds; a defect is closed at the root | `contracts/FlashLiquidator.sol`, `src/signer.ts`, `docs/INCIDENTS.md` |
+| 23, 28, 29, 35, 47 | Concentrate on the measured edge, act inside policy, plan the exit, honour timing and stop at the cap | `policy.json`, `src/gas-bid.ts`, `src/policy.ts` |
+| 31, 40 | Default-deny allowlists; the full flash fee, gas, slippage and tax cost are counted before a trade | `policy.json` (`allowedDebtAssets`, `allowedCollateralAssets`, `maxFlashFeeBps`), `src/policy.ts` |
+| 18, 20, 48 | No single RPC, channel, venue or machine is load-bearing; live state is re-read before a claim | `src/chain.ts`, `src/multichain.ts`, `src/holdings.ts` |
+| 10, 19 | Counterparties are screened and address, chain and signer are verified before commitment | `src/sanctions.ts`, `src/signer.ts`, `scripts/deploy.ts` |
+
+The `D-04` control in `controls.json` pins this doctrine to this repository;
+`tests/power48.test.ts` fails if the doctrine file loses a law or this section stops
+citing it, and `tests/dashboard.test.ts` fails if the dashboard loses a source or a
+California read time.

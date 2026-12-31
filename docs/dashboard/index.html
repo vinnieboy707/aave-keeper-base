@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Chenzo command deck</title>
+<style>
+:root{--bg:#0b0f14;--card:#121821;--line:#1f2a36;--text:#e8eef5;--dim:#8b9aab;--hot:#ff5d5d;--warn:#ffb020;--ok:#37d67a;--cool:#5ab6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:0 0 48px}
+header{padding:18px 14px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(11,15,20,.96);backdrop-filter:blur(8px);z-index:5}
+h1{font-size:19px;margin:0 0 2px}
+h2{font-size:17px;margin:0}
+h3{font-size:16px;margin:0;flex:1;line-height:1.25}
+.stamp{color:var(--dim);font-size:12px}
+main{padding:12px 12px 0;max-width:860px;margin:0 auto}
+.hero{display:grid;gap:10px;margin:12px 0 14px}
+.money{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.money .label{color:var(--dim);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.money .big{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:2px 0}
+.money .big.bad{color:var(--warn)}
+.money .note{color:var(--dim);font-size:12px}
+.next-action{background:linear-gradient(135deg,#12211a,#121821);border:1px solid #214a33;border-radius:14px;padding:14px}
+.next-action .kicker{color:var(--ok);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.next-action .action{font-size:20px;font-weight:750;margin:4px 0}
+.next-action .due{color:var(--warn);font-weight:650}
+.next-action p{margin:6px 0;color:#c7d3df;font-size:13px}
+.next-action .meta{font-size:11px;color:var(--dim)}
+.filters{display:flex;gap:8px;margin:8px 0 2px;flex-wrap:wrap}
+.filters button{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.filters button.on{border-color:var(--cool);color:var(--cool)}
+section{margin:22px 0 0}
+.sec-head{margin:0 0 8px}
+.sec-head p{margin:2px 0 0;color:var(--dim);font-size:12px}
+.cards{display:grid;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--cool);border-radius:12px;padding:12px}
+.card.p0{border-left-color:var(--hot)}
+.card.p1{border-left-color:var(--warn)}
+.card.p2{border-left-color:var(--dim)}
+.card-head{display:flex;align-items:flex-start;gap:8px}
+.badge{font-size:10px;font-weight:800;border-radius:6px;padding:3px 6px;flex:none;margin-top:2px}
+.badge.p0{background:rgba(255,93,93,.16);color:var(--hot)}
+.badge.p1{background:rgba(255,176,32,.15);color:var(--warn)}
+.badge.p2{background:rgba(139,154,171,.16);color:var(--dim)}
+.tag{font-size:10px;border:1px solid var(--line);color:var(--dim);border-radius:5px;padding:2px 5px;flex:none;margin-top:2px}
+.priority-label{margin:4px 0 0;color:var(--dim);font-size:11px}
+.due{margin:6px 0 0;color:var(--warn);font-weight:700;font-size:13px}
+.state{margin:8px 0 0;padding-left:18px;color:#c7d3df;font-size:13px}
+.state li{margin:2px 0}
+.missing{margin:8px 0 0;background:#1d1710;border:1px solid #4b3a1c;border-radius:8px;padding:8px;font-size:13px;color:#ffd894}
+.missing span,.next span,.meta span{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:700;margin-bottom:2px}
+.next{margin:8px 0 0;background:#0e1a13;border:1px solid #1f4431;border-radius:8px;padding:8px;font-size:13px;color:#c9f5dc}
+.meta{margin:8px 0 0;font-size:11px;color:var(--dim);line-height:1.5;word-break:break-word}
+.small{font-size:11px;color:var(--dim)}
+.fail{color:var(--hot);font-weight:700}
+.zero{color:var(--ok);font-weight:700}
+.banner{background:#2a1212;border:1px solid #6b2323;color:#ffc9c9;border-radius:10px;padding:10px;margin:12px 0;font-size:13px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:11px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px}
+.addr{word-break:break-all;color:var(--dim)}
+footer{max-width:860px;margin:22px auto 0;padding:0 12px;color:var(--dim);font-size:12px}
+.hidden{display:none}
+.quick{display:grid;gap:6px}
+.quick a{color:var(--cool);text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Chenzo command deck</h1>
+  <div class="stamp">Read Dec 31, 2026, 12:51:10 PM PST (California time) · 2026-12-31T20:51:10.118Z UTC · every row names its source and read time</div>
+</header>
+<main>
+  
+  <div class="hero">
+    <div class="money">
+      <div class="label">Real money in so far</div>
+      <div class="big ">$0.00</div>
+      <div class="note">Verified: every money table read returned 0 rows. No revenue row exists in any money table read. A proposed trade intent is not money; an unverified position is not money.</div>
+      <div class="meta"><span>Source</span>Supabase cgahfflzotplqsanetbb money tables (fee_ledger, chain_trades, money_ledger, income_ledger, income_totals, revenue_entries, payouts, executions, chain_fills, success_log, fee_summary, approvals)<br><span>Read</span>Dec 31, 2026, 12:51:01 PM PST (California time)</div>
+    </div>
+    <div class="next-action">
+      <div class="kicker">Single next action most likely to earn</div>
+      <div class="action">Finish and submit the NLnet grant application</div>
+      <div class="due">Due 2027-01-03 · 3 day(s) left</div>
+      <p>Nearest hard deadline (3 days from this read). It needs no gas and no wallet key, and Chenzo says his goal is funding. The missing answers or fields are not recorded in any source read: first write them down, then submit.</p>
+      <div class="meta"><span>Source</span>Chenzo brief, 2026-12-31; NLnet due date declared by Chenzo. No live source read records the application (GitHub API, Supabase, Chronos Console, Gmail searched).<br><span>Read</span>Dec 31, 2026, 12:51:10 PM PST (California time)</div>
+    </div>
+  </div>
+
+  <div class="filters" role="group" aria-label="Filter by priority">
+    <button class="on" data-filter="all">All (29)</button>
+    <button data-filter="0">P0 (10)</button>
+    <button data-filter="1">P1 (10)</button>
+    <button data-filter="2">P2 (9)</button>
+  </div>
+  <section id="priority-board">
+    <div class="sec-head"><h2>Do first: every P0</h2><p>Anything blocking 24/7 operation or earning, ranked first across all lists.</p></div>
+    <div class="cards"><article class="card p0" data-priority="0" data-kind="Project" data-source="GitHub API (vinnieboy707/aave-keeper-base README, READINESS.md, OPEN-WORK.json, docs/MAINNET-GO-NO-GO.md) · Supabase loop_health, queue_rows q17, memory_records · public RPC eth_getCode/eth_getBalance" data-read-pt="Dec 31, 2026, 12:51:01 PM PST">
+  <div class="card-head">
+    <span class="badge p0">P0</span>
+    <h3>aave-keeper-base / chronos keeper</h3>
+    
+  </div>
+  <p class="priority-label">P0 — blocks 24/7 operation or earning</p>
+  
+  
+  <ul class="state"><li>GitHub: public, pushed Dec 31, 2026, 12:47:26 PM PST, latest 962a872 &quot;chore(ops): add 2026-12-31 three-chain reconcile report&quot;, 0 open issues.</li><li>Chain: Ethereum mainnet FlashLiquidator code on chain (7678 bytes); Base UniversalExecutor code on chain (22702 bytes); Arbitrum: 0x1120… no code, 0xeD36… code on chain (22702 bytes). The 2026-12-30 GO/NO-GO doc says 0x1120… is live on Arbitrum, but the live read returns no code at 0x1120… there.</li><li>Wallets: owner 0.000226121147801572 ETH on Ethereum / 0.000252325025834744 ETH on Base; operator 0xB2B3 0.000058809377658657 ETH on Ethereum; operator 0x7e0E 0.005 ETH on Ethereum / 0.004947156663854734 ETH on Base.</li><li>Loop: loop_health keeper state &quot;quiet&quot;, last heartbeat none; q17 keeper watchdog state &quot;queued&quot;.</li><li>Readiness doc (remote, generated 2026-12-19): score 47 / 100; OPEN-WORK 79 of 302 items open. GO/NO-GO doc (updated 2026-12-30): NO-GO for funding a 24/7 live keeper today.</li></ul>
+  <div class="next"><span>Next</span>Set one alert channel. Top up the operator to the 0.005 ETH floor where short. Then run the phone finish-mainnet sequence recorded in Supabase q17 and keep the keeper live.</div>
+  <div class="meta"><span>Source</span>GitHub API (vinnieboy707/aave-keeper-base README, READINESS.md, OPEN-WORK.json, docs/MAINNET-GO-NO-GO.md) · Supabase loop_health, queue_rows q17, memory_records · public RPC eth_getCode/eth_getBalance<br><span>Read</span>Dec 31, 2026, 12:51:01 PM PST (California time)</div>
+</article>
+<article class="card p0" data-priority="0" data-kind="Project" data-source="GitHub API (vinnieboy707/chronos-api-product README, app/capabilities/registry.json, app/checkout.html) · checkout page HTTP read · Supabase secret_gaps, money tables · Chenzo brief, 2026-12-31" data-read-pt="Dec 31, 2026, 12:51:01 PM PST">
+  <div class="card-head">
+    <span class="badge p0">P0</span>
+    <h3>chronos-api-product (paid public-records API)</h3>
+    <span class="tag">declared</span>
+  </div>
+  <p class="priority-label">P0 — blocks 24/7 operation or earning</p>
+  
+  
+  <ul class="state"><li>GitHub: private, pushed Dec 27, 2026, 03:09:10 AM PST, latest bf61fe2 &quot;feat: complete capability metadata, discovery routes, and sync gist&quot;, 0 open issues.</li><li>Declared price: $29/month (Chenzo brief, 2026-12-31). The price string $29 is not in the chronos-api-product files read. The repo README lists USDC billing with MIN_USDC_AMOUNT=10.0 and a public checkout URL.</li><li>Checkout: https://little-harborbird-367.fly.dev/checkout returned HTTP 200; README checkout link https://little-harborbird-367.fly.dev/checkout.</li><li>Cloudflare token: secret_gaps lists CLOUDFLARE_API_TOKEN (state &quot;declared&quot;); Chenzo says the product is not yet deployed with the Cloudflare token.</li><li>Revenue rows: fee_ledger 0, money_ledger 0.</li></ul>
+  <div class="next"><span>Next</span>Set CLOUDFLARE_API_TOKEN in the deployment environment, deploy the API, and confirm the first paid API key at the listed price.</div>
+  <div class="meta"><span>Source</span>GitHub API (vinnieboy707/chronos-api-product README, app/capabilities/registry.json, app/checkout.html) · checkout page HTTP read · Supabase secret_gaps, money tables · Chenzo brief, 2026-12-31<br><span>Read</span>Dec 31, 2026, 12:51:01 PM PST (California time)</div>
+</article>
+<article class="card p0" data-priority="0" data-kind="Project" data-source="GitHub API (vinnieboy707/chronos-console README) · Chronos Console telemetry (https://vinnieboy707.github.io/chronos-docs/app/api/telemetry) · Supabase mainnet_progress, reports, loop_health" data-read-pt="Dec 31, 2026, 12:51:01 PM PST">
+  <div class="card-head">
+    <span class="badge p0">P0</span>
+    <h3>chronos-console</h3>
+    
+  </div>
+  <p class="priority-label">P0 — blocks 24/7 operation or earning</p>
+  
+  
+  <ul class="state"><li>GitHub: public, pushed Dec 30, 2026, 02:18:00 AM PST, latest 74c3dec &quot;chore(handoff): close URL scheme host lookup and alert channel parity item&quot;, 15 open issues.</li><li>README status: the contract is **deployed on Arbitrum One but inert** — an older build than the sealed</li><li>Chronos Console telemetry (data stamped 2026-12-27T19:31:10.000Z): readiness 6 pass · 0 fail · 1 not run; executor check: not run (CHRONOS_EXECUTOR_ADDRESS is not set). Engine mode SHADOW; cloud heartbeat 2026-12-27T19:31:00.942Z pass 18; scan block 531066595 with 0 approved of 460 routes.</li><li>Supabase mainnet_progress: 0/8 steps done. Step 2: In Termux: chronos mainnet  → type YES at the deploy step (about 0.01 ETH of gas from your owner wallet) Step 4: give 0xf98C2648D480DfBe80F79c97Ac2ce476C20B6362 a key that can sign: chronos executor import (on this phone) or cloud/gcp-setup.sh (Cloud KMS)</li><li>Supabase reports (latest): Engine silent: chronos-engine@localhost-H8S8 (no heartbeat for 19 min) at Dec 31, 2026, 12:05:00 PM PST; then Engine back: chronos-engine@vdizzle (silent for 70 min) at Dec 31, 2026, 11:00:00 AM PST.</li><li>Loop: loop_health chronos state &quot;ok&quot;, last heartbeat Dec 31, 2026, 12:51:01 PM PST.</li></ul>
+  <div class="next"><span>Next</span>Register the executor (set CHRONOS_EXECUTOR_ADDRESS and give the executor a signing key) and deploy contract v2 from the owner wallet (~0.01 ETH of gas per mainnet_progress step 2), then rerun chronos verify-real until the real checks pass.</div>
+  <div class="meta"><span>Source</span>GitHub API (vinnieboy707/chronos-console README) · Chronos Console telemetry (https://vinnieboy707.github.io/chronos-docs/app/api/telemetry) · Supabase mainnet_progress, reports, loop_health<br><span>Read</span>Dec 31, 2026, 12:51:01 PM PST (California time)</div>
+</article>
+<article class="card p0" data-priority="0" data-kind="Job application" data-source="Chenzo brief, 2026-12-31 · Gmail vinnieboy707@gmail.com search · GitHub API, Supabase and Chronos Console reads (no application record found)" data-read-pt="Dec 31, 2026, 12:51:10 PM PST">
+  <div class="card-head">
+    <span class="badge p0">P0</span>
+    <h3>ClickHouse Senior Console Core API Engineer</h3>
+    <span class="tag">declared</span>
+  </div>
+  <p class="priority-label">P0 — blocks earning</p>
+  
+  <div class="missing"><span>Fields still missing</span>Not recorded in any source read. The field names are not in GitHub, Supabase, the Chronos Console or Gmail, so this dashboard does not invent them.</div>
+  <ul class="state"><li>Status: An application exists per the Chenzo brief. No application record was found in GitHub, Supabase, the Chronos Console or Gmail.</li><li>Gmail search in this session: 0 messages matched the job titles or &quot;job application&quot;.</li></ul>
+  <div class="next"><span>Next</span>Send the missing field names, complete the form, and submit the application.</div>
+  <div class="meta"><span>Source</span>Chenzo brief, 2026-12-31 · Gmail vinnieboy707@gmail.com search · GitHub API, Supabase and Chronos Console reads (no application record found)<br><span>Read</span>Dec 31, 2026, 12:51:10 PM PST (California time)</div>
+</article>
+<article class="card p0" data-priority="0" data-kind="Funding" data-source="Chenzo brief, 2026-12-31 · Gmail search (0 grant messages) · GitHub API, Supabase, Chronos Console (no grant record found)" data-read-pt="Dec 31, 2026, 12:51:10 PM PST">
+  <div class="card-head">
+    <span class="badge p0">P0</span>
+    <h3>Grants: NLnet due 2027-01-03 plus 6 unnamed</h3>
+    <span class="tag">declared</span>
+  </div>
+  <p class="priority-label">P0 — nearest deadline</p>
+  
+  
+  <ul class="state"><li>7 grants declared by Chenzo; only NLnet has a name and a due date (2027-01-03, 3 day(s) away).</li><li>No grant amount is recorded in any source read. Submission state is not recorded in any source read.</li></ul>
+  <div class="next"><span>Next</span>Submit the NLnet application before 2027-01-03; send the other 6 names and deadlines.</div>
+  <div class="meta"><span>Source</span>Chenzo brief, 2026-12-31 · Gmail search (0 grant messages) · GitHub API, Supabase, Chronos Console (no grant record found)<br><span>Read</span>Dec 31, 2026, 12:51:10 PM PST (California time)</div>
+</article>
+<article class="card p0" data-priority="0" data-kind="Funding" data-source="Chenzo brief, 2026-12-31 · Gmail search · GitHub API, Supabase, Chronos Console (no application record found)" data-read-pt="Dec 31, 2026, 12:51:10 PM PST">
+  <div class="card-head">
+    <span class="badge p0">P0</span>
+    <h3>Job income: 3 applications</h3>
+    <span class="tag">declared</span>
+  </div>
+  <p class="priority-label">P0 — blocks earning</p>
+  
+  
+  <ul class="state"><li>Applications declared: Supabase API Engineer; ClickHouse Senior Console Core API Engineer; Resend Backend Engineer Trust and Safety.</li><li>Missing fields and pay are not recorded in any source read; Gmail has no application message.</li></ul>
+  <div class="next"><span>Next</span>Send the missing field names, finish the forms and submit all three applications.</div>
+  <div class="meta"><span>Source</span>Chenzo brief, 2026-12-31 · Gmail search · GitHub API, Supabase, Chronos Console (no application record found)<br><span>Read</span>Dec 31, 2026, 12:51:10 PM PST (California time)</div>
+</article>
+<article class="card p0" data-priority="0" data-kind="Grant" data-source="Chenzo brief, 2026-12-31 · Gmail vinnieboy707@gmail.com search · GitHub API and Supabase reads (no grant record found)" data-read-pt="Dec 31, 2026, 12:51:10 PM PST">
+  <div class="card-head">
+    <span class="badge p0">P0</span>
+    <h3>NLnet</h3>
+    <span class="tag">declared</span>
+  </div>
+  <p class="priority-label">P0 — deadline blocks funding</p>
+  <p class="due">Due 2027-01-03 · 3 day(s) left</p>
+  
+  <ul class="state"><li>Status: Due 2027-01-03 per the Chenzo brief. Submission state is not recorded in any source read.</li><li>Due date 2027-01-03 is 3 day(s) from this read.</li><li>Gmail search for &quot;NLnet&quot;: 0 messages.</li></ul>
+  <div class="next"><span>Next</span>Write down the missing answers and fields, then submit the NLnet application before 2027-01-03.</div>
+  <div class="meta"><span>Source</span>Chenzo brief, 2026-12-31 · Gmail vinnieboy707@gmail.com search · GitHub API and Supabase reads (no grant record found)<br><span>Read</span>Dec 31, 2026, 12:51:10 PM PST (California time)</div>
+</article>
+<article class="card p0" data-priority="0" data-kind="Funding" data-source="Chenzo brief, 2026-12-31 · GitHub API chronos-api-product · checkout page HTTP read · Supabase money tables, secret_gaps" data-read-pt="Dec 31, 2026, 12:51:01 PM PST">
+  <div class="card-head">
+    <span class="badge p0">P0</span>
+    <h3>Paid API at $29/month (declared)</h3>
+    <span class="tag">declared</span>
+  </div>
+  <p class="priority-label">P0 — blocks earning</p>
+  
+  
+  <ul class="state"><li>Price $29/month is declared; The price string $29 is not in the chronos-api-product files read. The repo README lists USDC billing with MIN_USDC_AMOUNT=10.0 and a public checkout URL.</li><li>Checkout page: HTTP 200. Revenue tables: fee_ledger 0 rows.</li></ul>
+  <div class="next"><span>Next</span>Set CLOUDFLARE_API_TOKEN, deploy the product, and confirm the first paid key.</div>
+  <div class="meta"><span>Source</span>Chenzo brief, 2026-12-31 · GitHub API chronos-api-product · checkout page HTTP read · Supabase money tables, secret_gaps<br><span>Read</span>Dec 31, 2026, 12:51:01 PM PST (California time)</div>
+</article>
+<article class="card p0" data-priority="0" data-kind="Job application" data-source="Chenzo brief, 2026-12-31 · Gmail vinnieboy707@gmail.com search · GitHub API, Supabase and Chronos Console reads (no application record found)" data-read-pt="Dec 31, 2026, 12:51:10 PM PST">
+  <div class="card-head">
+    <span class="badge p0">P0</span>
+    <h3>Resend Backend Engineer Trust and Safety</h3>
+    <span class="tag">declared</span>
+  </div>
+  <p class="priority-label">P0 — blocks earning</p>
+  
+  <div class="missing"><span>Fields still missing</span>Not recorded in any source read. The field names are not in GitHub, Supabase, the Chronos Console or Gmail, so this dashboard does not invent them.</div>
+  <ul class="state"><li>Status: An application exists per the Chenzo brief. No application record was found in GitHub, Supabase, the Chronos Console or Gmail.</li><li>Gmail search in this session: 0 messages matched the job titles or &quot;job application&quot;.</li></ul>
+  <div class="next"><span>Next</span>Send the missing field names, complete the form, and submit the application.</div>
+  <div class="meta"><span>Source</span>Chenzo brief, 2026-12-31 · Gmail vinnieboy707@gmail.com search · GitHub API, Supabase and Chronos Console reads (no application record found)<br><span>Read</span>Dec 31, 2026, 12:51:10 PM PST (California time)</div>
+</article>
+<article class="card p0" data-priority="0" data-kind="Job application" data-source="Chenzo brief, 2026-12-31 · Gmail vinnieboy707@gmail.com search · GitHub API, Supabase and Chronos Console reads (no application record found)" data-read-pt="Dec 31, 2026, 12:51:10 PM PST">
+  <div class="card-head">
+    <span class="badge p0">P0</span>
+    <h3>Supabase API Engineer</h3>
+    <span class="tag">declared</span>
+  </div>
+  <p class="priority-label">P0 — blocks earning</p>
+  
+  <div class="missing"><span>Fields still missing</span>Not recorded in any source read. The field names are not in GitHub, Supabase, the Chronos Console or Gmail, so this dashboard does not invent them.</div>
+  <ul class="state"><li>Status: An application exists per the Chenzo brief. No application record was found in GitHub, Supabase, the Chronos Console or Gmail.</li><li>Gmail search in this session: 0 messages matched the job titles or &quot;job application&quot;.</li></ul>
+  <div class="next"><span>Next</span>Send the missing field names, complete the form, and submit the application.</div>
+  <div class="meta"><span>Source</span>Chenzo brief, 2026-12-31 · Gmail vinnieboy707@gmail.com search · GitHub API, Supabase and Chronos Console reads (no application record found)<br><span>Read</span>Dec 31, 2026, 12:51:10 PM PST (California time)</div>
+</article></div>
+  </section>
+
+  <section id="projects">
+  <div class="sec-head"><h2>Projects</h2><p>Every project, where it stands, and what it needs next. Sorted by priority.</p></div>
+  <div class="cards"><article class="card p0" data-priority="0" data-kind="project" data-source="GitHub API (vinnieboy707/aave-keeper-base README, READINESS.md, OPEN-WORK.json, docs/MAINNET-GO-NO-GO.md) · Supabase loop_health, queue_rows q17, memory_records · public RPC eth_getCode/eth_getBalance" data-read-pt="Dec 31, 2026, 12:51:01 PM PST">
+  <div class="card-head">
+    <span class="badge p0">P0</span>
+    <h3>aave-keeper-base / chronos keeper</h3>
+    
+  </div>
+  <p class="priority-label">P0 — blocks 24/7 operation or earning</p>
+  
+  
+  <ul class="state"><li>GitHub: public, pushed Dec 31, 2026, 12:47:26 PM PST, latest 962a872 &quot;chore(ops): add 2026-12-31 three-chain reconcile report&quot;, 0 open issues.</li><li>Chain: Ethereum mainnet FlashLiquidator code on chain (7678 bytes); Base UniversalExecutor code on chain (22702 bytes); Arbitrum: 0x1120… no code, 0xeD36… code on chain (22702 bytes). The 2026-12-30 GO/NO-GO doc says 0x1120… is live on Arbitrum, but the live read returns no code at 0x1120… there.</li><li>Wallets: owner 0.000226121147801572 ETH on Ethereum / 0.000252325025834744 ETH on Base; operator 0xB2B3 0.000058809377658657 ETH on Ethereum; operator 0x7e0E 0.005 ETH on Ethereum / 0.004947156663854734 ETH on Base.</li><li>Loop: loop_health keeper state &quot;quiet&quot;, last heartbeat none; q17 keeper watchdog state &quot;queued&quot;.</li><li>Readiness doc (remote, generated 2026-12-19): score 47 / 100; OPEN-WORK 79 of 302 items open. GO/NO-GO doc (updated 2026-12-30): NO-GO for funding a 24/7 live keeper today.</li></ul>
+  <div class="next"><span>Next</span>Set one alert channel. Top up the operator to the 0.005 ETH floor where short. Then run the phone finish-mainnet sequence recorded in Supabase q17 and keep the keeper live.</div>
+  <div class="meta"><span>Source</span>GitHub API (vinnieboy707/aave-keeper-base README, READINESS.md, OPEN-WORK.json, docs/MAINNET-GO-NO-GO.md) · Supabase loop_health, queue_rows q17, memory_records · public RPC eth_getCode/eth_getBalance<br><span>Read</span>Dec 31, 2026, 12:51:01 PM PST (California time)</div>
+</article>
+<article class="card p0" data-priority="0" data-kind="project" data-source="GitHub API (vinnieboy707/chronos-api-product README, app/capabilities/registry.json, app/checkout.html) · checkout page HTTP read · Supabase secret_gaps, money tables · Chenzo brief, 2026-12-31" data-read-pt="Dec 31, 2026, 12:51:01 PM PST">
+  <div class="card-head">
+    <span class="badge p0">P0</span>
+    <h3>chronos-api-product (paid public-records API)</h3>
+    <span class="tag">declared</span>
+  </div>
+  <p class="priority-label">P0 — blocks 24/7 operation or earning</p>
+  
+  
+  <ul class="state"><li>GitHub: private, pushed Dec 27, 2026, 03:09:10 AM PST, latest bf61fe2 &quot;feat: complete capability metadata, discovery routes, and sync gist&quot;, 0 open issues.</li><li>Declared price: $29/month (Chenzo brief, 2026-12-31). The price string $29 is not in the chronos-api-product files read. The repo README lists USDC billing with MIN_USDC_AMOUNT=10.0 and a public checkout URL.</li><li>Checkout: https://little-harborbird-367.fly.dev/checkout returned HTTP 200; README checkout link https://little-harborbird-367.fly.dev/checkout.</li><li>Cloudflare token: secret_gaps lists CLOUDFLARE_API_TOKEN (state &quot;declared&quot;); Chenzo says the product is not yet deployed with the Cloudflare token.</li><li>Revenue rows: fee_ledger 0, money_ledger 0.</li></ul>
+  <div class="next"><span>Next</span>Set CLOUDFLARE_API_TOKEN in the deployment environment, deploy the API, and confirm the first paid API key at the listed price.</div>
+  <div class="meta"><span>Source</span>GitHub API (vinnieboy707/chronos-api-product README, app/capabilities/registry.json, app/checkout.html) · checkout page HTTP read · Supabase secret_gaps, money tables · Chenzo brief, 2026-12-31<br><span>Read</span>Dec 31, 2026, 12:51:01 PM PST (California time)</div>
+</article>
+<article class="card p0" data-priority="0" data-kind="project" data-source="GitHub API (vinnieboy707/chronos-console README) · Chronos Console telemetry (https://vinnieboy707.github.io/chronos-docs/app/api/telemetry) · Supabase mainnet_progress, reports, loop_health" data-read-pt="Dec 31, 2026, 12:51:01 PM PST">
+  <div class="card-head">
+    <span class="badge p0">P0</span>
+    <h3>chronos-console</h3>
+    
+  </div>
+  <p class="priority-label">P0 — blocks 24/7 operation or earning</p>
+  
+  
+  <ul class="state"><li>GitHub: public, pushed Dec 30, 2026, 02:18:00 AM PST, latest 74c3dec &quot;chore(handoff): close URL scheme host lookup and alert channel parity item&quot;, 15 open issues.</li><li>README status: the contract is **deployed on Arbitrum One but inert** — an older build than the sealed</li><li>Chronos Console telemetry (data stamped 2026-12-27T19:31:10.000Z): readiness 6 pass · 0 fail · 1 not run; executor check: not run (CHRONOS_EXECUTOR_ADDRESS is not set). Engine mode SHADOW; cloud heartbeat 2026-12-27T19:31:00.942Z pass 18; scan block 531066595 with 0 approved of 460 routes.</li><li>Supabase mainnet_progress: 0/8 steps done. Step 2: In Termux: chronos mainnet  → type YES at the deploy step (about 0.01 ETH of gas from your owner wallet) Step 4: give 0xf98C2648D480DfBe80F79c97Ac2ce476C20B6362 a key that can sign: chronos executor import (on this phone) or cloud/gcp-setup.sh (Cloud KMS)</li><li>Supabase reports (latest): Engine silent: chronos-engine@localhost-H8S8 (no heartbeat for 19 min) at Dec 31, 2026, 12:05:00 PM PST; then Engine back: chronos-engine@vdizzle (silent for 70 min) at Dec 31, 2026, 11:00:00 AM PST.</li><li>Loop: loop_health chronos state &quot;ok&quot;, last heartbeat Dec 31, 2026, 12:51:01 PM PST.</li></ul>
+  <div class="next"><span>Next</span>Register the executor (set CHRONOS_EXECUTOR_ADDRESS and give the executor a signing key) and deploy contract v2 from the owner wallet (~0.01 ETH of gas per mainnet_progress step 2), then rerun chronos verify-real until the real checks pass.</div>
+  <div class="meta"><span>Source</span>GitHub API (vinnieboy707/chronos-console README) · Chronos Console telemetry (https://vinnieboy707.github.io/chronos-docs/app/api/telemetry) · Supabase mainnet_progress, reports, loop_health<br><span>Read</span>Dec 31, 2026, 12:51:01 PM PST (California time)</div>
+</article>
+<article class="card p1" data-priority="1" data-kind="project" data-source="GitHub API (vinnieboy707/honeycomb) · Supabase shared_project_registry, loop_health, reports" data-read-pt="Dec 31, 2026, 12:51:01 PM PST">
+  <div class="card-head">
+    <span class="badge p1">P1</span>
+    <h3>honeycomb</h3>
+    
+  </div>
+  <p class="priority-label">P1 — slows earning</p>
+  
+  
+  <ul class="state"><li>GitHub: public, pushed Dec 18, 2026, 08:56:31 PM PST, latest 03765d7 &quot;Merge pull request #4 from vinnieboy707/claude/kit-1.1.0&quot;, 1 open issues.</li><li>shared_project_registry: PARTIAL. loop_health: state &quot;quiet&quot;, last heartbeat Dec 12, 2026, 05:52:48 AM PST, open instructions 1.</li><li>Latest critical report: Loop: honeycomb is quiet, restart asked.</li></ul>
+  <div class="next"><span>Next</span>Restart the honeycomb loop on vdizzle and clear its open instruction; loop_health and the 18:50 UTC alert say it is quiet.</div>
+  <div class="meta"><span>Source</span>GitHub API (vinnieboy707/honeycomb) · Supabase shared_project_registry, loop_health, reports<br><span>Read</span>Dec 31, 2026, 12:51:01 PM PST (California time)</div>
+</article>
+<article class="card p1" data-priority="1" data-kind="project" data-source="GitHub API (vinnieboy707/honeycomb-research) · Supabase shared_project_registry, loop_health" data-read-pt="Dec 31, 2026, 12:51:01 PM PST">
+  <div class="card-head">
+    <span class="badge p1">P1</span>
+    <h3>honeycomb-research</h3>
+    
+  </div>
+  <p class="priority-label">P1 — slows earning</p>
+  
+  
+  <ul class="state"><li>GitHub: public, pushed Dec 18, 2026, 08:48:46 PM PST, latest 8459398 &quot;Merge pull request #4 from vinnieboy707/claude/kit-1.1.0&quot;, 1 open issues.</li><li>shared_project_registry: NOT BUILT. loop_health research: state &quot;quiet&quot;, last event none, open instructions 0.</li></ul>
+  <div class="next"><span>Next</span>Start the research loop and make it write a heartbeat; loop_health shows state quiet with no last event.</div>
+  <div class="meta"><span>Source</span>GitHub API (vinnieboy707/honeycomb-research) · Supabase shared_project_registry, loop_health<br><span>Read</span>Dec 31, 2026, 12:51:01 PM PST (California time)</div>
+</article>
+<article class="card p1" data-priority="1" data-kind="project" data-source="GitHub API (vinnieboy707/property-leads lookup) · Supabase shared_project_registry, queue_rows q27, loop_projects, loop_health" data-read-pt="Dec 31, 2026, 12:51:01 PM PST">
+  <div class="card-head">
+    <span class="badge p1">P1</span>
+    <h3>property leads</h3>
+    
+  </div>
+  <p class="priority-label">P1 — slows earning</p>
+  
+  
+  <ul class="state"><li>GitHub repo vinnieboy707/property-leads: not found (HTTP 404).</li><li>shared_project_registry: NOT BUILT.</li><li>Supabase queue row q27 &quot;Fix: property repo GitHub remote&quot; state &quot;queued&quot;: [B-repos] Fix property repo GitHub remote | Pass: property repo has a working GitHub remote and push proof; blocked because no local property repo or property GitHub repo exists in reachable account; Chenzo needs to give path or org/private repo name</li><li>loop_projects cascade: enabled; loop_health cascade state &quot;unwatched&quot;, last event none.</li></ul>
+  <div class="next"><span>Next</span>Answer q27: give the property repo path or the private repo name so it can have a working GitHub remote; then start the cascade parcel-lead loop.</div>
+  <div class="meta"><span>Source</span>GitHub API (vinnieboy707/property-leads lookup) · Supabase shared_project_registry, queue_rows q27, loop_projects, loop_health<br><span>Read</span>Dec 31, 2026, 12:51:01 PM PST (California time)</div>
+</article>
+<article class="card p1" data-priority="1" data-kind="project" data-source="GitHub API (vinnieboy707/secretary-app README, docs/ARCHITECTURE.md)" data-read-pt="Dec 31, 2026, 12:51:01 PM PST">
+  <div class="card-head">
+    <span class="badge p1">P1</span>
+    <h3>secretary-app</h3>
+    
+  </div>
+  <p class="priority-label">P1 — slows earning</p>
+  
+  
+  <ul class="state"><li>GitHub: private, pushed Dec 20, 2026, 04:14:17 AM PST, latest 721b6c9 &quot;Secretary web app: guided onboarding, loops, calendar feed, encrypted vault and form filling, submissions, ledger&quot;, 0 open issues.</li><li>README: private hosted secretary for bills, trials, grants, money and paperwork; it tracks grants and applications. Setup needs Supabase migration 0001_secretary_core.sql, an allowlisted sign-in address and Vercel deploy. No live deploy check was found in the sources read.</li></ul>
+  <div class="next"><span>Next</span>Apply the Supabase migration and allowlist the sign-in address, deploy it, and load the 7 grants and 3 applications so their missing fields have one home.</div>
+  <div class="meta"><span>Source</span>GitHub API (vinnieboy707/secretary-app README, docs/ARCHITECTURE.md)<br><span>Read</span>Dec 31, 2026, 12:51:01 PM PST (California time)</div>
+</article>
+<article class="card p2" data-priority="2" data-kind="project" data-source="GitHub API (vinnieboy707/chronos-arb-contracts README)" data-read-pt="Dec 31, 2026, 12:51:01 PM PST">
+  <div class="card-head">
+    <span class="badge p2">P2</span>
+    <h3>chronos-arb-contracts</h3>
+    
+  </div>
+  <p class="priority-label">P2 — the rest</p>
+  
+  
+  <ul class="state"><li>GitHub: private, pushed Dec 19, 2026, 09:29:36 AM PST, latest 5add953 &quot;Merge pull request #3 from vinnieboy707/claude/v4-audit-fixes&quot;, 0 open issues.</li><li>README: ChronosFlashArbV4 is the canonical Arbitrum One flash-loan arbitrage executor; deploy scripts and Foundry tests live here. No live contract address was read for this row.</li></ul>
+  <div class="next"><span>Next</span>Confirm the executor address the chronos-console deploy uses matches the canonical ChronosFlashArbV4 artifact and verify its source on Arbiscan.</div>
+  <div class="meta"><span>Source</span>GitHub API (vinnieboy707/chronos-arb-contracts README)<br><span>Read</span>Dec 31, 2026, 12:51:01 PM PST (California time)</div>
+</article>
+<article class="card p2" data-priority="2" data-kind="project" data-source="GitHub API (vinnieboy707/chronos-console-v2, vinnieboy707/chronos-console)" data-read-pt="Dec 31, 2026, 12:51:01 PM PST">
+  <div class="card-head">
+    <span class="badge p2">P2</span>
+    <h3>chronos-console-v2</h3>
+    
+  </div>
+  <p class="priority-label">P2 — the rest</p>
+  
+  
+  <ul class="state"><li>GitHub: private, pushed Dec 30, 2026, 02:18:02 AM PST, latest 74c3dec &quot;chore(handoff): close URL scheme host lookup and alert channel parity item&quot;, 0 open issues.</li><li>Latest commit matches chronos-console: yes (74c3dec).</li></ul>
+  <div class="next"><span>Next</span>Keep this clean copy at the same HEAD as chronos-console, or mark it as the single source and archive the other.</div>
+  <div class="meta"><span>Source</span>GitHub API (vinnieboy707/chronos-console-v2, vinnieboy707/chronos-console)<br><span>Read</span>Dec 31, 2026, 12:51:01 PM PST (California time)</div>
+</article>
+<article class="card p2" data-priority="2" data-kind="project" data-source="GitHub API (vinnieboy707/command-board README, OPEN-WORK.json)" data-read-pt="Dec 31, 2026, 12:51:01 PM PST">
+  <div class="card-head">
+    <span class="badge p2">P2</span>
+    <h3>command-board</h3>
+    
+  </div>
+  <p class="priority-label">P2 — the rest</p>
+  
+  
+  <ul class="state"><li>GitHub: public, pushed Dec 18, 2026, 08:48:57 PM PST, latest 8b3359b &quot;Merge pull request #4 from vinnieboy707/claude/kit-1.1.0&quot;, 1 open issues.</li><li>OPEN-WORK.json: 41 of 42 items open; first: Final pass: loop-health suite lets mutants of loop-health.js survive.</li></ul>
+  <div class="next"><span>Next</span>Close the open READINESS items in command-board (CSP, RLS confirmation, lockfile, licence, live-page tests) and confirm it reads live loop_health.</div>
+  <div class="meta"><span>Source</span>GitHub API (vinnieboy707/command-board README, OPEN-WORK.json)<br><span>Read</span>Dec 31, 2026, 12:51:01 PM PST (California time)</div>
+</article>
+<article class="card p2" data-priority="2" data-kind="project" data-source="GitHub API (vinnieboy707/honeycomb-cells) · Supabase shared_project_registry, loop_health" data-read-pt="Dec 31, 2026, 12:51:01 PM PST">
+  <div class="card-head">
+    <span class="badge p2">P2</span>
+    <h3>honeycomb-cells</h3>
+    
+  </div>
+  <p class="priority-label">P2 — the rest</p>
+  
+  
+  <ul class="state"><li>GitHub: private, pushed Dec 18, 2026, 02:20:46 AM PST, latest 2219007 &quot;Add docs/ONE-TREE.md contract for honeycomb-cells main&quot;, 0 open issues.</li><li>No README.md at the repo root.</li><li>shared_project_registry: not in shared_project_registry; loop_health row: none.</li></ul>
+  <div class="next"><span>Next</span>Add a README and status, and register honeycomb-cells in shared_project_registry so its state is visible.</div>
+  <div class="meta"><span>Source</span>GitHub API (vinnieboy707/honeycomb-cells) · Supabase shared_project_registry, loop_health<br><span>Read</span>Dec 31, 2026, 12:51:01 PM PST (California time)</div>
+</article>
+<article class="card p2" data-priority="2" data-kind="project" data-source="GitHub API (vinnieboy707/honeycomb-mcp-server README) · Supabase shared_project_registry" data-read-pt="Dec 31, 2026, 12:51:01 PM PST">
+  <div class="card-head">
+    <span class="badge p2">P2</span>
+    <h3>honeycomb-mcp-server</h3>
+    
+  </div>
+  <p class="priority-label">P2 — the rest</p>
+  
+  
+  <ul class="state"><li>GitHub: public, pushed Dec 30, 2026, 03:30:24 PM PST, latest ef84796 &quot;feat(docs): widen env name canon repo-wide and add drift scan (m338)&quot;, 2 open issues.</li><li>README says it installs on vdizzle under systemd, serves /health on 8080 and 8081, and advertises version 22.0.0-real-execution. No live probe of vdizzle was made from this host.</li><li>shared_project_registry: not in shared_project_registry.</li></ul>
+  <div class="next"><span>Next</span>Confirm the MCP server answers /health on vdizzle port 8080 and record the result.</div>
+  <div class="meta"><span>Source</span>GitHub API (vinnieboy707/honeycomb-mcp-server README) · Supabase shared_project_registry<br><span>Read</span>Dec 31, 2026, 12:51:01 PM PST (California time)</div>
+</article>
+<article class="card p2" data-priority="2" data-kind="project" data-source="GitHub API (vinnieboy707/Hydra-termux README)" data-read-pt="Dec 31, 2026, 12:51:01 PM PST">
+  <div class="card-head">
+    <span class="badge p2">P2</span>
+    <h3>hydra-termux (GitHub: Hydra-termux)</h3>
+    
+  </div>
+  <p class="priority-label">P2 — the rest</p>
+  
+  
+  <ul class="state"><li>GitHub: public, pushed Dec 18, 2026, 04:13:36 AM PST, latest 82c9ad7 &quot;Merge pull request #49 from vinnieboy707/dependabot/npm_and_yarn/versions/v2.0.0-2026-10-23-vault/mansion/ip-address-10.7.7&quot;, 2 open issues.</li><li>README heading: &quot;◆ Chronos console&quot;.</li></ul>
+  <div class="next"><span>Next</span>Replace the copied README with the real Hydra-termux instructions and current state.</div>
+  <div class="meta"><span>Source</span>GitHub API (vinnieboy707/Hydra-termux README)<br><span>Read</span>Dec 31, 2026, 12:51:01 PM PST (California time)</div>
+</article>
+<article class="card p2" data-priority="2" data-kind="project" data-source="GitHub API (vinnieboy707/sidequests README, sidequests.md)" data-read-pt="Dec 31, 2026, 12:51:01 PM PST">
+  <div class="card-head">
+    <span class="badge p2">P2</span>
+    <h3>sidequests</h3>
+    
+  </div>
+  <p class="priority-label">P2 — the rest</p>
+  
+  
+  <ul class="state"><li>GitHub: private, pushed Dec 27, 2026, 12:09:30 AM PST, latest 4edf6d5 &quot;park: 00:09&quot;, 0 open issues.</li><li>sidequests.md: 2 unchecked item(s) from 2026-12-27 (sync tests).</li></ul>
+  <div class="next"><span>Next</span>Finish or remove the open sidequests in sidequests.md.</div>
+  <div class="meta"><span>Source</span>GitHub API (vinnieboy707/sidequests README, sidequests.md)<br><span>Read</span>Dec 31, 2026, 12:51:01 PM PST (California time)</div>
+</article></div>
+</section>
+  <section id="jobs">
+  <div class="sec-head"><h2>Job applications</h2><p>Three applications. Fields still missing are shown; nothing is invented when no source records them.</p></div>
+  <div class="cards"><article class="card p0" data-priority="0" data-kind="job" data-source="Chenzo brief, 2026-12-31 · Gmail vinnieboy707@gmail.com search · GitHub API, Supabase and Chronos Console reads (no application record found)" data-read-pt="Dec 31, 2026, 12:51:10 PM PST">
+  <div class="card-head">
+    <span class="badge p0">P0</span>
+    <h3>ClickHouse Senior Console Core API Engineer</h3>
+    <span class="tag">declared</span>
+  </div>
+  <p class="priority-label">P0 — blocks earning</p>
+  
+  <div class="missing"><span>Fields still missing</span>Not recorded in any source read. The field names are not in GitHub, Supabase, the Chronos Console or Gmail, so this dashboard does not invent them.</div>
+  <ul class="state"><li>Status: An application exists per the Chenzo brief. No application record was found in GitHub, Supabase, the Chronos Console or Gmail.</li><li>Gmail search in this session: 0 messages matched the job titles or &quot;job application&quot;.</li></ul>
+  <div class="next"><span>Next</span>Send the missing field names, complete the form, and submit the application.</div>
+  <div class="meta"><span>Source</span>Chenzo brief, 2026-12-31 · Gmail vinnieboy707@gmail.com search · GitHub API, Supabase and Chronos Console reads (no application record found)<br><span>Read</span>Dec 31, 2026, 12:51:10 PM PST (California time)</div>
+</article>
+<article class="card p0" data-priority="0" data-kind="job" data-source="Chenzo brief, 2026-12-31 · Gmail vinnieboy707@gmail.com search · GitHub API, Supabase and Chronos Console reads (no application record found)" data-read-pt="Dec 31, 2026, 12:51:10 PM PST">
+  <div class="card-head">
+    <span class="badge p0">P0</span>
+    <h3>Resend Backend Engineer Trust and Safety</h3>
+    <span class="tag">declared</span>
+  </div>
+  <p class="priority-label">P0 — blocks earning</p>
+  
+  <div class="missing"><span>Fields still missing</span>Not recorded in any source read. The field names are not in GitHub, Supabase, the Chronos Console or Gmail, so this dashboard does not invent them.</div>
+  <ul class="state"><li>Status: An application exists per the Chenzo brief. No application record was found in GitHub, Supabase, the Chronos Console or Gmail.</li><li>Gmail search in this session: 0 messages matched the job titles or &quot;job application&quot;.</li></ul>
+  <div class="next"><span>Next</span>Send the missing field names, complete the form, and submit the application.</div>
+  <div class="meta"><span>Source</span>Chenzo brief, 2026-12-31 · Gmail vinnieboy707@gmail.com search · GitHub API, Supabase and Chronos Console reads (no application record found)<br><span>Read</span>Dec 31, 2026, 12:51:10 PM PST (California time)</div>
+</article>
+<article class="card p0" data-priority="0" data-kind="job" data-source="Chenzo brief, 2026-12-31 · Gmail vinnieboy707@gmail.com search · GitHub API, Supabase and Chronos Console reads (no application record found)" data-read-pt="Dec 31, 2026, 12:51:10 PM PST">
+  <div class="card-head">
+    <span class="badge p0">P0</span>
+    <h3>Supabase API Engineer</h3>
+    <span class="tag">declared</span>
+  </div>
+  <p class="priority-label">P0 — blocks earning</p>
+  
+  <div class="missing"><span>Fields still missing</span>Not recorded in any source read. The field names are not in GitHub, Supabase, the Chronos Console or Gmail, so this dashboard does not invent them.</div>
+  <ul class="state"><li>Status: An application exists per the Chenzo brief. No application record was found in GitHub, Supabase, the Chronos Console or Gmail.</li><li>Gmail search in this session: 0 messages matched the job titles or &quot;job application&quot;.</li></ul>
+  <div class="next"><span>Next</span>Send the missing field names, complete the form, and submit the application.</div>
+  <div class="meta"><span>Source</span>Chenzo brief, 2026-12-31 · Gmail vinnieboy707@gmail.com search · GitHub API, Supabase and Chronos Console reads (no application record found)<br><span>Read</span>Dec 31, 2026, 12:51:10 PM PST (California time)</div>
+</article></div>
+</section>
+  <section id="grants">
+  <div class="sec-head"><h2>Grants</h2><p>7 grants declared. NLnet has the nearest deadline.</p></div>
+  <div class="cards"><article class="card p0" data-priority="0" data-kind="grant" data-source="Chenzo brief, 2026-12-31 · Gmail vinnieboy707@gmail.com search · GitHub API and Supabase reads (no grant record found)" data-read-pt="Dec 31, 2026, 12:51:10 PM PST">
+  <div class="card-head">
+    <span class="badge p0">P0</span>
+    <h3>NLnet</h3>
+    <span class="tag">declared</span>
+  </div>
+  <p class="priority-label">P0 — deadline blocks funding</p>
+  <p class="due">Due 2027-01-03 · 3 day(s) left</p>
+  
+  <ul class="state"><li>Status: Due 2027-01-03 per the Chenzo brief. Submission state is not recorded in any source read.</li><li>Due date 2027-01-03 is 3 day(s) from this read.</li><li>Gmail search for &quot;NLnet&quot;: 0 messages.</li></ul>
+  <div class="next"><span>Next</span>Write down the missing answers and fields, then submit the NLnet application before 2027-01-03.</div>
+  <div class="meta"><span>Source</span>Chenzo brief, 2026-12-31 · Gmail vinnieboy707@gmail.com search · GitHub API and Supabase reads (no grant record found)<br><span>Read</span>Dec 31, 2026, 12:51:10 PM PST (California time)</div>
+</article>
+<article class="card p1" data-priority="1" data-kind="grant" data-source="Chenzo brief, 2026-12-31 · no live record found in GitHub API, Supabase, Chronos Console or Gmail" data-read-pt="Dec 31, 2026, 12:51:10 PM PST">
+  <div class="card-head">
+    <span class="badge p1">P1</span>
+    <h3>Other 6 grants (names not recorded)</h3>
+    <span class="tag">declared</span>
+  </div>
+  <p class="priority-label">P1 — slows funding</p>
+  
+  
+  <ul class="state"><li>The other 6 grant names, deadlines, amounts and statuses are not recorded in any source read (GitHub, Supabase, Chronos Console, Gmail).</li></ul>
+  <div class="next"><span>Next</span>Send the other 6 grant names, deadlines and missing fields so each row can be ranked and tracked.</div>
+  <div class="meta"><span>Source</span>Chenzo brief, 2026-12-31 · no live record found in GitHub API, Supabase, Chronos Console or Gmail<br><span>Read</span>Dec 31, 2026, 12:51:10 PM PST (California time)</div>
+</article></div>
+</section>
+  <section id="leads">
+  <div class="sec-head"><h2>Real estate lead pipeline</h2><p>Property leads and the parcel-lead loop.</p></div>
+  <div class="cards"><article class="card p1" data-priority="1" data-kind="lead" data-source="Supabase loop_projects, loop_health" data-read-pt="Dec 31, 2026, 12:51:01 PM PST">
+  <div class="card-head">
+    <span class="badge p1">P1</span>
+    <h3>Cascade parcel leads loop</h3>
+    
+  </div>
+  <p class="priority-label">P1 — slows earning</p>
+  
+  
+  <ul class="state"><li>loop_projects cascade: Cascade parcel leads (lead batches, parcel matches, title defects) (enabled true).</li><li>loop_health cascade: state &quot;unwatched&quot;, last event none, open instructions 0.</li></ul>
+  <div class="next"><span>Next</span>Start the cascade loop on a device and record one lead batch event; loop_health shows unwatched with no event.</div>
+  <div class="meta"><span>Source</span>Supabase loop_projects, loop_health<br><span>Read</span>Dec 31, 2026, 12:51:01 PM PST (California time)</div>
+</article>
+<article class="card p1" data-priority="1" data-kind="lead" data-source="GitHub API (vinnieboy707/chronos-api-product README) · Supabase shared_project_registry · Chenzo brief, 2026-12-31" data-read-pt="Dec 31, 2026, 12:51:01 PM PST">
+  <div class="card-head">
+    <span class="badge p1">P1</span>
+    <h3>Parcel records in chronos-api-product</h3>
+    <span class="tag">declared</span>
+  </div>
+  <p class="priority-label">P1 — slows earning</p>
+  
+  
+  <ul class="state"><li>README: Chronos Unified Public Records API (chronos-api-product); serves county parcel/book records (Mendocino, Sonoma, Lake) with read-only endpoints.</li><li>shared_project_registry for property leads: NOT BUILT. No lead count is recorded in any source read.</li></ul>
+  <div class="next"><span>Next</span>After the API deploys, measure real parcel requests with a named source; no lead count exists yet.</div>
+  <div class="meta"><span>Source</span>GitHub API (vinnieboy707/chronos-api-product README) · Supabase shared_project_registry · Chenzo brief, 2026-12-31<br><span>Read</span>Dec 31, 2026, 12:51:01 PM PST (California time)</div>
+</article>
+<article class="card p1" data-priority="1" data-kind="lead" data-source="Supabase shared_project_registry, queue_rows q27 · GitHub API property-leads lookup · Chenzo brief, 2026-12-31" data-read-pt="Dec 31, 2026, 12:51:01 PM PST">
+  <div class="card-head">
+    <span class="badge p1">P1</span>
+    <h3>Property leads intake (property leads)</h3>
+    <span class="tag">declared</span>
+  </div>
+  <p class="priority-label">P1 — slows earning</p>
+  
+  
+  <ul class="state"><li>shared_project_registry: NOT BUILT.</li><li>Queue q27 state &quot;queued&quot;: [B-repos] Fix property repo GitHub remote | Pass: property repo has a working GitHub remote and push proof; blocked because no local property repo or property GitHub repo exists in reachable account; Chenzo needs to give path or org/private repo name</li><li>GitHub repo vinnieboy707/property-leads: not found (HTTP 404).</li></ul>
+  <div class="next"><span>Next</span>Chenzo says he has the way to find cheap real estate. shared_project_registry lists &#39;property leads&#39; as NOT BUILT, and Supabase queue row q27 is queued because no local property repo and no property GitHub repo were found in the vinnieboy707 account. Answer q27 with the repo path or private repo name.</div>
+  <div class="meta"><span>Source</span>Supabase shared_project_registry, queue_rows q27 · GitHub API property-leads lookup · Chenzo brief, 2026-12-31<br><span>Read</span>Dec 31, 2026, 12:51:01 PM PST (California time)</div>
+</article>
+<article class="card p2" data-priority="2" data-kind="lead" data-source="GitHub API (vinnieboy707/FHA-Housing-Simplified- README)" data-read-pt="Dec 31, 2026, 12:51:01 PM PST">
+  <div class="card-head">
+    <span class="badge p2">P2</span>
+    <h3>FHA-Housing-Simplified- (related repo)</h3>
+    
+  </div>
+  <p class="priority-label">P2 — the rest</p>
+  
+  
+  <ul class="state"><li>GitHub: private, pushed Dec 07, 2026, 05:15:51 AM PST, latest 781cb43 &quot;Merge pull request #2 from vinnieboy707/copilot/improve-appraisal-logging-efficiency&quot;, 0 open issues.</li><li>README: FHA/USDA loan application platform with property search across real-estate APIs. Not listed in shared_project_registry.</li></ul>
+  <div class="next"><span>Next</span>Decide whether this feeds the property-lead pipeline; if yes, register it and connect a lead source.</div>
+  <div class="meta"><span>Source</span>GitHub API (vinnieboy707/FHA-Housing-Simplified- README)<br><span>Read</span>Dec 31, 2026, 12:51:01 PM PST (California time)</div>
+</article>
+<article class="card p2" data-priority="2" data-kind="lead" data-source="GitHub API (vinnieboy707/God-s-eye README)" data-read-pt="Dec 31, 2026, 12:51:01 PM PST">
+  <div class="card-head">
+    <span class="badge p2">P2</span>
+    <h3>God&#39;s-eye (related repo)</h3>
+    
+  </div>
+  <p class="priority-label">P2 — the rest</p>
+  
+  
+  <ul class="state"><li>GitHub: private, pushed Dec 07, 2026, 05:16:25 AM PST, latest 904b309 &quot;Merge pull request #3 from vinnieboy707/copilot/implement-live-feeds&quot;, 0 open issues.</li><li>README: mapping app with property boundaries, ownership and title history plus live public feeds. Not listed in shared_project_registry.</li></ul>
+  <div class="next"><span>Next</span>Decide whether this feeds the property-lead pipeline; if yes, register it and connect a lead source.</div>
+  <div class="meta"><span>Source</span>GitHub API (vinnieboy707/God-s-eye README)<br><span>Read</span>Dec 31, 2026, 12:51:01 PM PST (California time)</div>
+</article></div>
+</section>
+  <section id="funding">
+  <div class="sec-head"><h2>Funding options</h2><p>Every path to funding found in the sources. No option shows money received.</p></div>
+  <div class="cards"><article class="card p0" data-priority="0" data-kind="funding" data-source="Chenzo brief, 2026-12-31 · Gmail search (0 grant messages) · GitHub API, Supabase, Chronos Console (no grant record found)" data-read-pt="Dec 31, 2026, 12:51:10 PM PST">
+  <div class="card-head">
+    <span class="badge p0">P0</span>
+    <h3>Grants: NLnet due 2027-01-03 plus 6 unnamed</h3>
+    <span class="tag">declared</span>
+  </div>
+  <p class="priority-label">P0 — nearest deadline</p>
+  
+  
+  <ul class="state"><li>7 grants declared by Chenzo; only NLnet has a name and a due date (2027-01-03, 3 day(s) away).</li><li>No grant amount is recorded in any source read. Submission state is not recorded in any source read.</li></ul>
+  <div class="next"><span>Next</span>Submit the NLnet application before 2027-01-03; send the other 6 names and deadlines.</div>
+  <div class="meta"><span>Source</span>Chenzo brief, 2026-12-31 · Gmail search (0 grant messages) · GitHub API, Supabase, Chronos Console (no grant record found)<br><span>Read</span>Dec 31, 2026, 12:51:10 PM PST (California time)</div>
+</article>
+<article class="card p0" data-priority="0" data-kind="funding" data-source="Chenzo brief, 2026-12-31 · Gmail search · GitHub API, Supabase, Chronos Console (no application record found)" data-read-pt="Dec 31, 2026, 12:51:10 PM PST">
+  <div class="card-head">
+    <span class="badge p0">P0</span>
+    <h3>Job income: 3 applications</h3>
+    <span class="tag">declared</span>
+  </div>
+  <p class="priority-label">P0 — blocks earning</p>
+  
+  
+  <ul class="state"><li>Applications declared: Supabase API Engineer; ClickHouse Senior Console Core API Engineer; Resend Backend Engineer Trust and Safety.</li><li>Missing fields and pay are not recorded in any source read; Gmail has no application message.</li></ul>
+  <div class="next"><span>Next</span>Send the missing field names, finish the forms and submit all three applications.</div>
+  <div class="meta"><span>Source</span>Chenzo brief, 2026-12-31 · Gmail search · GitHub API, Supabase, Chronos Console (no application record found)<br><span>Read</span>Dec 31, 2026, 12:51:10 PM PST (California time)</div>
+</article>
+<article class="card p0" data-priority="0" data-kind="funding" data-source="Chenzo brief, 2026-12-31 · GitHub API chronos-api-product · checkout page HTTP read · Supabase money tables, secret_gaps" data-read-pt="Dec 31, 2026, 12:51:01 PM PST">
+  <div class="card-head">
+    <span class="badge p0">P0</span>
+    <h3>Paid API at $29/month (declared)</h3>
+    <span class="tag">declared</span>
+  </div>
+  <p class="priority-label">P0 — blocks earning</p>
+  
+  
+  <ul class="state"><li>Price $29/month is declared; The price string $29 is not in the chronos-api-product files read. The repo README lists USDC billing with MIN_USDC_AMOUNT=10.0 and a public checkout URL.</li><li>Checkout page: HTTP 200. Revenue tables: fee_ledger 0 rows.</li></ul>
+  <div class="next"><span>Next</span>Set CLOUDFLARE_API_TOKEN, deploy the product, and confirm the first paid key.</div>
+  <div class="meta"><span>Source</span>Chenzo brief, 2026-12-31 · GitHub API chronos-api-product · checkout page HTTP read · Supabase money tables, secret_gaps<br><span>Read</span>Dec 31, 2026, 12:51:01 PM PST (California time)</div>
+</article>
+<article class="card p1" data-priority="1" data-kind="funding" data-source="Supabase shared_project_registry, queue_rows q27, loop_health · GitHub API property-leads lookup" data-read-pt="Dec 31, 2026, 12:51:01 PM PST">
+  <div class="card-head">
+    <span class="badge p1">P1</span>
+    <h3>Property leads and parcel data</h3>
+    
+  </div>
+  <p class="priority-label">P1 — pipeline not built</p>
+  
+  
+  <ul class="state"><li>shared_project_registry property leads: NOT BUILT; loop_health cascade: &quot;unwatched&quot; with last event none.</li><li>No lead count and no revenue are recorded in any source read.</li></ul>
+  <div class="next"><span>Next</span>Answer q27, start the cascade loop, and record the first real lead batch with a named source.</div>
+  <div class="meta"><span>Source</span>Supabase shared_project_registry, queue_rows q27, loop_health · GitHub API property-leads lookup<br><span>Read</span>Dec 31, 2026, 12:51:01 PM PST (California time)</div>
+</article>
+<article class="card p1" data-priority="1" data-kind="funding" data-source="Supabase money tables, loop_health, reports, chain_trade_intents, chain_positions · Chronos Console telemetry · public RPC" data-read-pt="Dec 31, 2026, 12:51:01 PM PST">
+  <div class="card-head">
+    <span class="badge p1">P1</span>
+    <h3>Trading profit: aave-keeper-base and chronos-console</h3>
+    
+  </div>
+  <p class="priority-label">P1 — needs gas and a live loop</p>
+  
+  
+  <ul class="state"><li>Real money in: $0.00 across 12 money tables (verified).</li><li>Keeper loop: state &quot;quiet&quot;, last heartbeat none. Chronos: engine mode SHADOW, latest report &quot;Engine silent: chronos-engine@localhost-H8S8 (no heartbeat for 19 min)&quot;.</li><li>Proposed intent: cbBTC&gt;cbZEC $45 state &quot;proposed&quot; since Dec 12, 2026, 03:41:23 AM PST (not money). Unverified position: cbZEC cost_basis_usd 45 verified=false.</li></ul>
+  <div class="next"><span>Next</span>Make the keeper live (alert channel, operator gas floor, phone finish-mainnet) and keep Chronos in a loop until one route clears its floor; then count only receipts.</div>
+  <div class="meta"><span>Source</span>Supabase money tables, loop_health, reports, chain_trade_intents, chain_positions · Chronos Console telemetry · public RPC<br><span>Read</span>Dec 31, 2026, 12:51:01 PM PST (California time)</div>
+</article></div>
+</section>
+
+  <section id="money">
+    <div class="sec-head"><h2>Money, wallets and contracts</h2><p>Live reads. A failed read says FAILED.</p></div>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Money table (Supabase cgahfflzotplqsanetbb)</th><th>Rows</th></tr></thead>
+        <tbody><tr><td><code>fee_ledger</code></td><td class="zero">0</td></tr><tr><td><code>chain_trades</code></td><td class="zero">0</td></tr><tr><td><code>money_ledger</code></td><td class="zero">0</td></tr><tr><td><code>income_ledger</code></td><td class="zero">0</td></tr><tr><td><code>income_totals</code></td><td class="zero">0</td></tr><tr><td><code>revenue_entries</code></td><td class="zero">0</td></tr><tr><td><code>payouts</code></td><td class="zero">0</td></tr><tr><td><code>executions</code></td><td class="zero">0</td></tr><tr><td><code>chain_fills</code></td><td class="zero">0</td></tr><tr><td><code>success_log</code></td><td class="zero">0</td></tr><tr><td><code>fee_summary</code></td><td class="zero">0</td></tr><tr><td><code>approvals</code></td><td class="zero">0</td></tr></tbody>
+      </table>
+    </div>
+    <div class="panel" style="margin-top:10px">
+      <table>
+        <thead><tr><th>Wallet</th><th>Ethereum</th><th>Base</th><th>Arbitrum</th></tr></thead>
+        <tbody><tr><td>Owner (cold)<br><code class="addr">0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a</code><br><span class="small">owner() on the FlashLiquidator contracts</span></td><td class="">0.000226121147801572 ETH</td><td class="">0.000252325025834744 ETH</td><td class="">0.000085934331587949 ETH</td></tr><tr><td>Operator 0xB2B3 (earlier)<br><code class="addr">0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0</code><br><span class="small">operator listed in Supabase memory record 5, read 2026-12-16</span></td><td class="">0.000058809377658657 ETH</td><td class="">0.000049900480397857 ETH</td><td class="">0.000007045373475119 ETH</td></tr><tr><td>Operator 0x7e0E (documented 2026-12-30)<br><code class="addr">0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f</code><br><span class="small">operator in docs/MAINNET-GO-NO-GO.md, read 2026-12-30 5:43 PM PST</span></td><td class="">0.005 ETH</td><td class="">0.004947156663854734 ETH</td><td class="">0.006591062895006516 ETH</td></tr></tbody>
+      </table>
+    </div>
+    <div class="panel" style="margin-top:10px">
+      <table>
+        <thead><tr><th>Contract</th><th>Chain</th><th>Code read</th></tr></thead>
+        <tbody><tr><td>FlashLiquidator (Ethereum mainnet)<br><code class="addr">0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa</code></td><td>ethereum</td><td class="">7678 bytes</td></tr><tr><td>UniversalExecutor (Base)<br><code class="addr">0x112099031934f552A4e97c25E7F1746b02e89d91</code></td><td>base</td><td class="">22702 bytes</td></tr><tr><td>UniversalExecutor address from the GO/NO-GO doc (Arbitrum One)<br><code class="addr">0x112099031934f552A4e97c25E7F1746b02e89d91</code></td><td>arbitrum</td><td class="">NO CODE</td></tr><tr><td>FlashLiquidator address (Arbitrum One)<br><code class="addr">0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa</code></td><td>arbitrum</td><td class="">22702 bytes</td></tr></tbody>
+      </table>
+    </div>
+    <div class="panel" style="margin-top:10px">
+      <p class="small">Another wallet note: the owner and operator roles are read from the docs and Supabase memory, not from an on-chain operator() call in this build.</p>
+      <p class="small">Proposed trade intent (not money): cbBTC&gt;cbZEC · $45 · state "proposed" since 12/12/2026, 3:41:23 AM PT</p>
+      <p class="small">Unverified position (not money): cbZEC · cost basis $45 · verified=false</p>
+    </div>
+  </section>
+
+  <section id="ops">
+    <div class="sec-head"><h2>Loops and recent reports</h2><p>Supabase loop_health and latest reports.</p></div>
+    <div class="panel">
+      <table><thead><tr><th>Loop</th><th>State</th><th>Last heartbeat (PT)</th><th>Open instructions</th></tr></thead><tbody><tr><td>cascade</td><td class="">unwatched</td><td>none</td><td>0</td></tr><tr><td>chronos</td><td class="zero">ok</td><td>12/31/2026, 12:51:01 PM PT</td><td>0</td></tr><tr><td>honeycomb</td><td class="">quiet</td><td>12/12/2026, 5:52:48 AM PT</td><td>1</td></tr><tr><td>keeper</td><td class="">quiet</td><td>none</td><td>0</td></tr><tr><td>portal</td><td class="">unwatched</td><td>none</td><td>0</td></tr><tr><td>relay</td><td class="">quiet</td><td>12/12/2026, 5:53:56 AM PT</td><td>1</td></tr><tr><td>research</td><td class="">quiet</td><td>none</td><td>0</td></tr></tbody></table>
+    </div>
+    <div class="panel" style="margin-top:10px">
+      <table><thead><tr><th>Time (PT)</th><th>Kind</th><th>Report</th></tr></thead><tbody><tr><td>12/31/2026, 12:05:00 PM PT</td><td><span class="fail">critical</span></td><td>Engine silent: chronos-engine@localhost-H8S8 (no heartbeat for 19 min)</td></tr><tr><td>12/31/2026, 11:00:00 AM PT</td><td>alert</td><td>Engine back: chronos-engine@vdizzle (silent for 70 min)</td></tr><tr><td>12/31/2026, 10:50:00 AM PT</td><td><span class="fail">critical</span></td><td>Loop: relay is quiet, restart asked</td></tr><tr><td>12/31/2026, 10:50:00 AM PT</td><td><span class="fail">critical</span></td><td>Loop: honeycomb is quiet, restart asked</td></tr><tr><td>12/31/2026, 10:50:00 AM PT</td><td>alert</td><td>Engine back: chronos-engine@localhost-H8S8 (silent for 195 min)</td></tr><tr><td>12/31/2026, 9:50:00 AM PT</td><td><span class="fail">critical</span></td><td>Engine silent: chronos-engine@vdizzle (no heartbeat for 20 min)</td></tr></tbody></table>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="sec-head"><h2>Sources and read times</h2><p>Every live source used for this page. Read time is in California time (PST/PDT) and UTC.</p></div>
+    <div class="panel">
+      <table><thead><tr><th>Source</th><th>Status</th><th>Read time</th><th>Detail</th></tr></thead><tbody><tr><td>GitHub API (vinnieboy707 repos, READMEs, OPEN-WORK, READINESS)<br><span class="small">https://api.github.com</span></td><td class="zero">ok</td><td>Dec 31, 2026, 12:51:01 PM PST PT<br><span class="small">2026-12-31T20:51:01.447Z</span></td><td>15 repos read, plus property-leads lookup</td></tr><tr><td>Supabase cgahfflzotplqsanetbb (money tables, loop_health, registry, queue_rows, secret_gaps, memory_records, reports)<br><span class="small">https://cgahfflzotplqsanetbb.supabase.co</span></td><td class="zero">ok</td><td>Dec 31, 2026, 12:51:01 PM PST PT<br><span class="small">2026-12-31T20:51:01.503Z</span></td><td>12 money tables counted</td></tr><tr><td>Chronos Console telemetry (chronos-docs Pages app)<br><span class="small">https://vinnieboy707.github.io/chronos-docs/app/api/telemetry</span></td><td class="zero">ok</td><td>Dec 31, 2026, 12:51:01 PM PST PT<br><span class="small">2026-12-31T20:51:01.505Z</span></td><td>readiness + heartbeat</td></tr><tr><td>chronos-api-product checkout page<br><span class="small">https://little-harborbird-367.fly.dev/checkout</span></td><td class="zero">ok</td><td>Dec 31, 2026, 12:51:01 PM PST PT<br><span class="small">2026-12-31T20:51:01.506Z</span></td><td>HTTP 200</td></tr><tr><td>Public RPCs (Ethereum, Base, Arbitrum One via publicnode)<br><span class="small">https://ethereum-rpc.publicnode.com</span></td><td class="zero">ok</td><td>Dec 31, 2026, 12:51:01 PM PST PT<br><span class="small">2026-12-31T20:51:01.507Z</span></td><td>eth_getBalance and eth_getCode</td></tr><tr><td>Gmail vinnieboy707@gmail.com (manual search in this session)<br><span class="small">https://mail.google.com</span></td><td class="zero">ok</td><td>Dec 31, 2026, 12:51:10 PM PST PT<br><span class="small">2026-12-31T20:51:10.118Z</span></td><td>Searched NLnet, job titles, job application and grant application: 0 application or grant messages found</td></tr><tr><td>Chenzo brief, 2026-12-31</td><td class="zero">ok</td><td>Dec 31, 2026, 12:51:10 PM PST PT<br><span class="small">2026-12-31T20:51:10.118Z</span></td><td>Declared facts from Chenzo; labelled as declared, never as a live read</td></tr></tbody></table>
+    </div>
+  </section>
+</main>
+<footer>
+  <p>Rebuild the live snapshot with <code>npm run dashboard:refresh && npm run dashboard:build</code>. It needs <code>GITHUB_TOKEN</code>, <code>SUPABASE_URL</code> and <code>SUPABASE_SERVICE_PRIVATE</code> in the environment. It signs nothing.</p>
+  <p>Doctrine: <a href="../doctrine/POWER_48.md" style="color:var(--cool)">docs/doctrine/POWER_48.md</a>. Nothing here is a promise of profit; a proposed trade and an unverified position are not money.</p>
+</footer>
+<script>
+(function(){
+  var buttons = document.querySelectorAll('.filters button');
+  function apply(f){
+    document.querySelectorAll('article.card').forEach(function(c){
+      c.classList.toggle('hidden', f !== 'all' && c.getAttribute('data-priority') !== f);
+    });
+    buttons.forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-filter') === f); });
+  }
+  buttons.forEach(function(b){ b.addEventListener('click', function(){ apply(b.getAttribute('data-filter')); }); });
+})();
+</script>
+</body>
+</html>

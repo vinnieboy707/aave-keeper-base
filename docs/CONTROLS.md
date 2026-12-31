@@ -19,7 +19,7 @@ The table below is generated. Do not hand-edit it; `npm run controls:sync`
 rewrites it, and the gate fails on drift.
 
 <!-- controls:start -->
-**52 controls · T0 9 · T1 17 · T2 13 · T3 9 · T4 4 · policy keys 24/24 · env vars 49 referenced · strictness keys 15 enforced**
+**54 controls · T0 9 · T1 17 · T2 13 · T3 9 · T4 6 · policy keys 24/24 · env vars 49 referenced · strictness keys 15 enforced**
 
 | ID | Tier | Control | Enforced in | Evidence | On failure |
 | --- | --- | --- | --- | --- | --- |
@@ -74,6 +74,8 @@ rewrites it, and the gate fails on drift.
 | D-01 | T4 | Every start line records the policy digest, so an audit line names the rules in force. | `src/policy.ts` — `policyDigest` | `tests/policy.test.ts` | record |
 | D-02 | T4 | Readiness is written as a definition of done with a proof per row. | `docs/READINESS.md` — `Definition of done` | `npm run ready` | record |
 | D-03 | T4 | The sanctions list has a digest recorded at startup, tying a run to the list it screened. | `src/sanctions.ts` — `sanctionsDigest` | `tests/sanctions.test.ts` | record |
+| D-04 | T4 | The 48 Laws of Power are kept as a lawful operating doctrine, each with a rule, guardrail, application and check, and each cited by the vocabulary and policy. | `docs/doctrine/POWER_48.md` — `The lawful boundary` | `tests/power48.test.ts` | record |
+| D-05 | T4 | The dashboard reads live state, names the source and California read time of every row, and shows a failed read as FAILED, never as zero. | `scripts/dashboard-refresh.mjs` — `A failed read is recorded as FAILED` | `tests/dashboard.test.ts` | record |
 | R-04 | T4 | Every audit line is hash-linked and a broken chain is reported at the first break. | `src/policy.ts` — `verifyAuditChain` | `tests/audit-chain.test.ts` | refuse-start |
 
 <!-- controls:end -->

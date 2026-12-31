@@ -47,7 +47,12 @@
     "test:fork": "node scripts/test-fork.mjs",
     "check:strict": "node scripts/strict-check.mjs",
     "check:controls": "node scripts/controls-check.mjs",
-    "controls:sync": "node scripts/controls-check.mjs --write"
+    "controls:sync": "node scripts/controls-check.mjs --write",
+    "dashboard:refresh": "node scripts/dashboard-refresh.mjs",
+    "dashboard:build": "node scripts/dashboard-build.mjs",
+    "dashboard": "npm run dashboard:refresh && npm run dashboard:build",
+    "test:power48": "node --import tsx --test tests/power48.test.ts",
+    "test:dashboard": "node --import tsx --test tests/dashboard.test.ts"
   },
   "dependencies": {
     "viem": "^2.21.45"

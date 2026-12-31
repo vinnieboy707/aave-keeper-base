@@ -519,6 +519,24 @@
       "enforcedIn": "src/sanctions.ts:sanctionsDigest",
       "evidence": "tests/sanctions.test.ts",
       "onFailure": "record"
+    },
+    {
+      "id": "D-04",
+      "trait": "record",
+      "tier": 4,
+      "statement": "The 48 Laws of Power are kept as a lawful operating doctrine, each with a rule, guardrail, application and check, and each cited by the vocabulary and policy.",
+      "enforcedIn": "docs/doctrine/POWER_48.md:The lawful boundary",
+      "evidence": "tests/power48.test.ts",
+      "onFailure": "record"
+    },
+    {
+      "id": "D-05",
+      "trait": "record",
+      "tier": 4,
+      "statement": "The dashboard reads live state, names the source and California read time of every row, and shows a failed read as FAILED, never as zero.",
+      "enforcedIn": "scripts/dashboard-refresh.mjs:A failed read is recorded as FAILED",
+      "evidence": "tests/dashboard.test.ts",
+      "onFailure": "record"
     }
   ]
 }

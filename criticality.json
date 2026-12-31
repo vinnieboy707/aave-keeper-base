@@ -821,6 +821,42 @@
       "tier": 3,
       "kind": "tooling",
       "role": "Enforces controls.json: anchors still exist, evidence exists and imports its module for Tier 0/1, every policy and strictness key is covered, every documented env var is read, and the table is fresh."
+    },
+    {
+      "path": "scripts/dashboard-refresh.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Reads live state from GitHub, Supabase, the Chronos Console telemetry endpoint, the API checkout page and public RPCs, stamps each read in California time, records a failed read as FAILED, and writes docs/dashboard/snapshot.json. Never signs or writes to a service."
+    },
+    {
+      "path": "scripts/dashboard-build.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Renders docs/dashboard/snapshot.json into the self-contained mobile page docs/dashboard/index.html: top line, single next action, priority board, jobs, grants, property leads, funding options and sources."
+    },
+    {
+      "path": "tests/power48.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Fails when the 48-law doctrine loses a law, a rule, a guardrail, an application or a check, or stops being cited by the glossary, the policy and control D-04.",
+      "pins": [
+        "docs/doctrine/POWER_48.md",
+        "docs/GLOSSARY.md",
+        "docs/POLICY.md",
+        "controls.json"
+      ]
+    },
+    {
+      "path": "tests/dashboard.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Fails when a dashboard row loses its named source, its California read time or its priority, when the top line stops reporting real money in and the next action, when a failed read is shown as zero, or when the page or snapshot leaks a key-shaped secret.",
+      "pins": [
+        "docs/dashboard/snapshot.json",
+        "docs/dashboard/index.html",
+        "scripts/dashboard-refresh.mjs",
+        "scripts/dashboard-build.mjs"
+      ]
     }
   ]
 }
