@@ -7,6 +7,20 @@ must be true. If code and a document disagree, one of them is a bug.
 | Document | Kind | What it answers |
 | --- | --- | --- |
 | [SECURITY.md](SECURITY.md) | Normative | Threat-to-control matrix, evidence per control, and the honest "not covered" list |
+| [docs/living/README.md](living/README.md) | Living | Canonical living-docs set: purpose, how to run, `npm run living:gen` to regenerate all and `npm run living:check` to fail on drift, stale edition marker or missing purpose line |
+| [docs/living/schema.md](living/schema.md) | Living | Tables, columns, views, triggers, indexes, migrations and schema version read from `db/*.sql` and `cloud-brain/schema/brain_memory.sql` |
+| [docs/living/workflow.md](living/workflow.md) | Living | Every job, schedule, trigger and its order from `config/ops-schedule.json`, systemd timers, Worker crons, workflows and trigger flags |
+| [docs/living/user-journey.md](living/user-journey.md) | Living | Owner, operator, buyer and developer paths end to end with the real files and commands |
+| [docs/living/endpoints.md](living/endpoints.md) | Living | HTTP routes, methods, auth and response shapes for the Cloud Brain Worker, relay and dashboard |
+| [docs/living/webhooks.md](living/webhooks.md) | Living | Each webhook sender, receiver, event, payload and who it alerts |
+| [docs/living/api-routes.md](living/api-routes.md) | Living | Every internal and external API route with caller file location |
+| [docs/living/env-variables.md](living/env-variables.md) | Living | Each env name, required or optional, default and where read from `data/env-canon.json` and source scan |
+| [docs/living/env-secrets.md](living/env-secrets.md) | Living | Secret names only, never values, and the store that holds each |
+| [docs/living/maps.md](living/maps.md) | Living | System map, file map with area counts and data flow map |
+| [docs/living/changelog.md](living/changelog.md) | Living | Latest dated entries from `docs/CHANGELOG.md` |
+| [docs/living/glossary.md](living/glossary.md) | Living | Defined terms and definitions from `docs/GLOSSARY.md` |
+| [docs/living/policies.md](living/policies.md) | Living | Every key and value in `policy.json` and every control in `controls.json` |
+| [docs/living/known-faults.md](living/known-faults.md) | Living | Known faults from `docs/KNOWN-ERRORS.md` with guarding tests and the runbook section index |
 | [POLICY.md](POLICY.md) | Normative | Every money rule, the measured gas floor, and the one-command deploy gate |
 | [docs/canon/00-index.md](canon/00-index.md) | Normative | Money-route documentation canon: 102 URLs attempted, 88 OK and 14 FAILED with reasons (87 m332 pages, 4 m354 Solana pages N01-N04, and 11 m355 gas, fee and live-read pages N05-N15), per-page URLs, PT read times, SHA-256 digests and links to all 12 protocol/API files, claims, policies and failed pages |
 | [docs/canon/flash-lenders-2026-12-23.md](canon/flash-lenders-2026-12-23.md) | Normative | m337 flash-lender repayment canon: 18 provider ids (17 distinct families, 11 families with a readable repayment rule, 3 partial, 3 left out) with fee in bps, approval pull or transfer, callback name and signature, receiver rule, chains and cap, every rule with URL, SHA-256 and PT read time, and the contract mapping |

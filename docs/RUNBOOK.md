@@ -119,6 +119,10 @@ rm STOP                            # only after the incident is understood
 One keeper per key. Two processes with the same key race each other, waste gas,
 and make the audit trail ambiguous.
 
+## Living docs
+
+`docs/living/` is the canonical living-docs set. Run `npm run living:gen` after any code or config change to rewrite all 14 docs and refresh the commit, date and edition header. Run `npm run living:check` (also part of `npm run verify` as `check:living`) to fail on drift, a stale edition marker, a missing purpose line or a missing doc.
+
 ## Keeper webhook
 
 Set these together, or neither. The keeper reports events to the relay route.
