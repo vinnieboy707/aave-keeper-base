@@ -1,0 +1,66 @@
+{
+  "status": "DRAFTS - do not send until Chenzo approves this exact text",
+  "from_note": "Set FROM_EMAIL to a sender on a domain verified in Resend before sending.",
+  "emails": [
+    {
+      "id": "kors",
+      "to": "a@kors.vc",
+      "subject": "Aave V3 mainnet health feed for KORS",
+      "body": "Hi Antony and team,\n\nI am Chenzo. I run aave-keeper-base, an Aave keeper project, and I built a small paid API that returns live Aave V3 account health.\n\nEach call reads one pinned Ethereum block and returns health factor, total debt, total collateral, liquidation threshold and the nominal 5% liquidation bonus for 97 mainnet accounts with at least $100k debt. A failed read returns 503, never a stale or zero number.\n\nI saw KORS runs its own liquidations, including Aave V3 on Ethereum mainnet. This feed is point-in-time, not block-speed, so it may fit as a cross-check.\n\nThe free tier is 100 calls a day, no card. The paid plan is $29 a month for up to 300,000 calls a month (10,000 a day).\n\nDocs and a free key: https://aave-health-api.chronos707.workers.dev/\n\nWould a free test key be useful?\n\nChenzo"
+    },
+    {
+      "id": "defisaver",
+      "to": "contact@defisaver.com",
+      "subject": "Aave V3 health data for liquidation protection checks",
+      "body": "Hi DeFi Saver team,\n\nI am Chenzo. I run aave-keeper-base, an Aave keeper project, and I built a small paid API that returns live Aave V3 account health.\n\nEach call reads one pinned Ethereum block and returns health factor, total debt, total collateral, liquidation threshold and the nominal 5% liquidation bonus for 97 mainnet accounts with at least $100k debt. A failed read returns 503, never a stale or zero number.\n\nI saw DeFi Saver automates Aave v3 liquidation protection. Health checks near the threshold need a reliable second source, and this feed covers mainnet accounts above $100k debt. It is point-in-time, not a streaming feed.\n\nThe free tier is 100 calls a day, no card. The paid plan is $29 a month for up to 300,000 calls a month (10,000 a day).\n\nDocs and a free key: https://aave-health-api.chronos707.workers.dev/\n\nWould a test key help your team check it?\n\nChenzo"
+    },
+    {
+      "id": "paladinfi",
+      "to": "support@paladinfi.com",
+      "subject": "Aave V3 mainnet health feed for PaladinFi",
+      "body": "Hi PaladinFi team,\n\nI am Chenzo. I run aave-keeper-base, an Aave keeper project, and I built a small paid API that returns live Aave V3 account health.\n\nEach call reads one pinned Ethereum block and returns health factor, total debt, total collateral, liquidation threshold and the nominal 5% liquidation bonus for 97 mainnet accounts with at least $100k debt. A failed read returns 503, never a stale or zero number.\n\nI saw PaladinFi sends Aave V3 health alerts across 7 chains. This feed covers Ethereum mainnet only, so it may fit as a second source for mainnet accounts.\n\nThe free tier is 100 calls a day, no card. The paid plan is $29 a month for up to 300,000 calls a month (10,000 a day).\n\nDocs and a free key: https://aave-health-api.chronos707.workers.dev/\n\nWould a free test key be useful?\n\nChenzo"
+    },
+    {
+      "id": "cryprice",
+      "to": "support@cryprice.dev",
+      "subject": "Aave V3 mainnet watchlist feed for CryPrice",
+      "body": "Hi CryPrice team,\n\nI am Chenzo. I run aave-keeper-base, an Aave keeper project, and I built a small paid API that returns live Aave V3 account health.\n\nEach call reads one pinned Ethereum block and returns health factor, total debt, total collateral, liquidation threshold and the nominal 5% liquidation bonus for 97 mainnet accounts with at least $100k debt. A failed read returns 503, never a stale or zero number.\n\nI saw CryPrice shows Aave V3 health factor and liquidation proximity in a read-only dashboard. This feed is mainnet-only and returns a whole watchlist in one call, so it may fit as a second source for those accounts.\n\nThe free tier is 100 calls a day, no card. The paid plan is $29 a month for up to 300,000 calls a month (10,000 a day).\n\nDocs and a free key: https://aave-health-api.chronos707.workers.dev/\n\nWould a test key help you compare it with your current reads?\n\nChenzo"
+    },
+    {
+      "id": "inrange",
+      "to": "support@inrange.ai",
+      "subject": "Aave V3 mainnet health feed for InRange dashboards",
+      "body": "Hi InRange team,\n\nI am Chenzo. I run aave-keeper-base, an Aave keeper project, and I built a small paid API that returns live Aave V3 account health.\n\nEach call reads one pinned Ethereum block and returns health factor, total debt, total collateral, liquidation threshold and the nominal 5% liquidation bonus for 97 mainnet accounts with at least $100k debt. A failed read returns 503, never a stale or zero number.\n\nI saw InRange builds Aave health dashboards and risk alerts for funds. This feed is a small mainnet watchlist, not a full portfolio service, so it may fit as an extra data source.\n\nThe free tier is 100 calls a day, no card. The paid plan is $29 a month for up to 300,000 calls a month (10,000 a day).\n\nDocs and a free key: https://aave-health-api.chronos707.workers.dev/\n\nWould a test key help your team see if it fits?\n\nChenzo"
+    },
+    {
+      "id": "defi-monitor",
+      "to": "contact@defi-monitor.com",
+      "subject": "Aave V3 mainnet health feed for DeFi Monitor",
+      "body": "Hi DeFi Monitor team,\n\nI am Chenzo. I run aave-keeper-base, an Aave keeper project, and I built a small paid API that returns live Aave V3 account health.\n\nEach call reads one pinned Ethereum block and returns health factor, total debt, total collateral, liquidation threshold and the nominal 5% liquidation bonus for 97 mainnet accounts with at least $100k debt. A failed read returns 503, never a stale or zero number.\n\nI saw DeFi Monitor tracks Aave V3 health factor alerts and a live liquidation feed. This feed gives a pinned-block snapshot of 97 mainnet accounts in one call, so it may fit as another check alongside your alerts.\n\nThe free tier is 100 calls a day, no card. The paid plan is $29 a month for up to 300,000 calls a month (10,000 a day).\n\nDocs and a free key: https://aave-health-api.chronos707.workers.dev/\n\nWould a free test key be useful?\n\nChenzo"
+    },
+    {
+      "id": "veynt",
+      "to": "veyntapp@gmail.com",
+      "subject": "Aave V3 mainnet health feed for Veynt",
+      "body": "Hi Veynt team,\n\nI am Chenzo. I run aave-keeper-base, an Aave keeper project, and I built a small paid API that returns live Aave V3 account health.\n\nEach call reads one pinned Ethereum block and returns health factor, total debt, total collateral, liquidation threshold and the nominal 5% liquidation bonus for 97 mainnet accounts with at least $100k debt. A failed read returns 503, never a stale or zero number.\n\nI saw Veynt alerts borrowers when Aave, Spark or Morpho positions get close to liquidation. This feed covers Ethereum mainnet Aave V3 only, so it may fit as a second check for those accounts.\n\nThe free tier is 100 calls a day, no card. The paid plan is $29 a month for up to 300,000 calls a month (10,000 a day).\n\nDocs and a free key: https://aave-health-api.chronos707.workers.dev/\n\nWould a test key help you compare it with your own reads?\n\nChenzo"
+    },
+    {
+      "id": "blockanalitica",
+      "to": "info@blockanalitica.com",
+      "subject": "Aave V3 mainnet watchlist data for Block Analitica",
+      "body": "Hi Block Analitica team,\n\nI am Chenzo. I run aave-keeper-base, an Aave keeper project, and I built a small paid API that returns live Aave V3 account health.\n\nEach call reads one pinned Ethereum block and returns health factor, total debt, total collateral, liquidation threshold and the nominal 5% liquidation bonus for 97 mainnet accounts with at least $100k debt. A failed read returns 503, never a stale or zero number.\n\nI saw Block Analitica builds DeFi risk dashboards and lists Aave among the protocols it covers. This feed is a narrow 97-account mainnet watchlist, not a full risk suite, so it may fit as a supplementary data input.\n\nThe free tier is 100 calls a day, no card. The paid plan is $29 a month for up to 300,000 calls a month (10,000 a day).\n\nDocs and a free key: https://aave-health-api.chronos707.workers.dev/\n\nWould a test key help your team check whether it fits?\n\nChenzo"
+    },
+    {
+      "id": "chainscore",
+      "to": "hello@chainscorelabs.com",
+      "subject": "Aave V3 health feed for Chainscore liquidation bots",
+      "body": "Hi Chainscore Labs team,\n\nI am Chenzo. I run aave-keeper-base, an Aave keeper project, and I built a small paid API that returns live Aave V3 account health.\n\nEach call reads one pinned Ethereum block and returns health factor, total debt, total collateral, liquidation threshold and the nominal 5% liquidation bonus for 97 mainnet accounts with at least $100k debt. A failed read returns 503, never a stale or zero number.\n\nI saw Chainscore Labs builds Aave V3 liquidation bots with real-time health factor monitors. This feed is a point-in-time snapshot, not a streaming source, so it may fit for backstops, client demos or cross-checks.\n\nThe free tier is 100 calls a day, no card. The paid plan is $29 a month for up to 300,000 calls a month (10,000 a day).\n\nDocs and a free key: https://aave-health-api.chronos707.workers.dev/\n\nWould a free test key be useful for a client build?\n\nChenzo"
+    },
+    {
+      "id": "builtdirty",
+      "to": "contact@builtdirty.com",
+      "subject": "Aave V3 mainnet health feed for Built Dirty",
+      "body": "Hi Built Dirty team,\n\nI am Chenzo. I run aave-keeper-base, an Aave keeper project, and I built a small paid API that returns live Aave V3 account health.\n\nEach call reads one pinned Ethereum block and returns health factor, total debt, total collateral, liquidation threshold and the nominal 5% liquidation bonus for 97 mainnet accounts with at least $100k debt. A failed read returns 503, never a stale or zero number.\n\nI saw Built Dirty runs a live Aave V3 liquidator and publishes a free health factor monitor. This feed is mainnet-only and returns a pinned-block watchlist, so it may fit as a second check for your bots or playbook readers.\n\nThe free tier is 100 calls a day, no card. The paid plan is $29 a month for up to 300,000 calls a month (10,000 a day).\n\nDocs and a free key: https://aave-health-api.chronos707.workers.dev/\n\nWould a test key help you see if it fits?\n\nChenzo"
+    }
+  ]
+}

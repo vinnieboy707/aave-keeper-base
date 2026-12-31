@@ -1,0 +1,796 @@
+{
+  "updated": "2026-12-31",
+  "note": "One row per grant, job application, outreach email, funding item and form. Source of truth for scripts/check-applications-tracker.mjs. Nothing here is submitted. Submitting needs Chenzo's explicit yes.",
+  "items": [
+    {
+      "id": "nlnet",
+      "name": "NLnet — Restack / CodeSupply call (NGI Zero)",
+      "kind": "grant",
+      "link": "https://nlnet.nl/propose",
+      "deadline": "2027-01-03 12:00 CET (03:00 PST)",
+      "deadline_group": "urgent",
+      "status": "drafted",
+      "owner": "Chenzo (submit) + Buffy (draft text)",
+      "submitter": "none yet — Chenzo must submit himself (email token validation)",
+      "location": "applications/drafts/nlnet.md",
+      "existing_draft": "none found",
+      "score_fit": "1/5",
+      "score_complete": "0/5 before audit, 4/5 after draft",
+      "requirements": [
+        "Fund: Restack or CodeSupply. NGI Zero Commons Fund closed 1 June 2026.",
+        "Deadline: 3 Jan 2027 12:00 noon CET = 11:00 UTC = 03:00 PST. Validate email with token-request@nlnet.nl first.",
+        "Eligibility: anyone, but Restack needs a European dimension: 60% of the grant goes to team members from Horizon Europe-eligible countries. US is not eligible unless the project is exceptional.",
+        "R&D must be the primary objective. AI-related projects are out of scope for Restack (unless GenAI already used by >1M people). Pure maintenance is not eligible.",
+        "Output must be published under an OSI-approved open-source license.",
+        "Fields and limits: fund; title; website/repos; summary <=1000 chars; request EUR 5,000–50,000 + budget breakdown <=4000 chars; comparison with other projects <=4000; technical challenges <=4000; ecosystem <=2000; background <=2000; other funding <=1000.",
+        "AI disclosure: say if generative AI wrote the proposal, name the model and purpose, paste prompts (<=8000 chars). Proposals must be by humans.",
+        "Rate cap EUR 65/hour. Default duration 12 months. No required attachments (max 50 MB)."
+      ],
+      "gaps": [
+        "No draft existed anywhere.",
+        "Paid Aave Health Feed is not open source, so it cannot be the deliverable as-is.",
+        "US proposer fails the Restack European-dimension rule unless exceptional.",
+        "AI-built code and AI-written proposal must be disclosed. This is a real risk, not a formality."
+      ],
+      "needs_chenzo": ["which fund (Restack or CodeSupply)", "Project website/repo URL", "budget and hours at <=EUR 65/h", "AI disclosure answers", "phone with country code", "country of residence"],
+      "research": "applications/research/nlnet.md",
+      "draft": "applications/drafts/nlnet.md"
+    },
+    {
+      "id": "16vc",
+      "name": "16VC Founder Grants 2027",
+      "kind": "grant",
+      "link": "https://tally.so/r/gbMxkl",
+      "deadline": "2027-01-04 (provisional, no closing time or time zone published)",
+      "deadline_group": "urgent",
+      "status": "drafted",
+      "owner": "Chenzo (submit) + Buffy (draft text)",
+      "submitter": "none yet — Chenzo must submit the Tally form",
+      "location": "applications/drafts/16vc.md",
+      "existing_draft": "none found",
+      "score_fit": "4/5",
+      "score_complete": "0/5 before audit, 4/5 after draft",
+      "requirements": [
+        "Non-dilutive cash grant up to USD 10,000 (tiers 1k / 2.5k / 5k / 7.5k / 10k) plus up to USD 100,000 in startup credits. No fee, no equity.",
+        "Deadline 4 Jan 2027, provisional. 16VC may close early. No closing hour or time zone is published, so send before 1 Jan 2027.",
+        "Open to early-stage tech founders worldwide. No company/LLC required at application time; a legal entity is needed before payment.",
+        "Form fields: full name, email, country, city, LinkedIn URL, X URL, solo/co-founder, role; startup name, website, socials, problem, product, customers, stage, legal entity status, time committed, biggest challenge, amount requested, minimum amount, USD budget breakdown, 90-day milestones, why 16VC, 90-day progress update, accuracy confirmation.",
+        "No word limits or document uploads published."
+      ],
+      "gaps": [
+        "No draft existed anywhere.",
+        "Needs Chenzo's LinkedIn URL, X URL and city.",
+        "Amount and budget are a choice for Chenzo; draft proposes USD 5,000 with real cost lines only."
+      ],
+      "needs_chenzo": ["LinkedIn URL", "X/Twitter URL", "city", "amount requested and minimum amount", "registered entity status (is Good Vibe Ice LLC active?)"],
+      "research": "applications/research/16vc.md",
+      "draft": "applications/drafts/16vc.md"
+    },
+    {
+      "id": "sengo",
+      "name": "Sengo Sprint Grant",
+      "kind": "grant",
+      "link": "https://app.bysengo.com/grant",
+      "deadline": "2027-01-31 23:59 US Central Time",
+      "deadline_group": "later",
+      "status": "drafted",
+      "owner": "Chenzo (submit) + Buffy (draft text)",
+      "submitter": "none yet — Chenzo must submit",
+      "location": "applications/drafts/sengo.md",
+      "existing_draft": "none found",
+      "score_fit": "3/5",
+      "score_complete": "0/5 before audit, 4/5 after draft",
+      "requirements": [
+        "USD 1,000 non-dilutive grant, free to apply. USD 3,000 only for paid Sengo Founder members (USD 30/month).",
+        "Deadline 31 Jan 2027 23:59 Central Time. Winners announced 25 Feb 2027.",
+        "Founders at any stage. Geographic and entity filters for this round are not published; check the eligibility step in the form.",
+        "Questions: your details; describe the business, stage, why you started, the problem, the sprint/milestone, how the money is used, and the biggest funding barrier. No documents required."
+      ],
+      "gaps": [
+        "No draft existed anywhere.",
+        "The $3,000 tier needs a paid membership; that is Chenzo's choice.",
+        "Geographic eligibility is not published; a US founder may be filtered at the form."
+      ],
+      "needs_chenzo": ["whether to apply for the free $1,000 only or join the $30/month membership", "email for the application"],
+      "research": "applications/research/sengo.md",
+      "draft": "applications/drafts/sengo.md"
+    },
+    {
+      "id": "nsf-sbir",
+      "name": "NSF SBIR/STTR (NSF 26-510)",
+      "kind": "grant",
+      "link": "https://seedfund.nsf.gov/",
+      "deadline": "2027-03-04 17:00 submitting organization's local time (full proposal); Project Pitch required first",
+      "deadline_group": "later",
+      "status": "drafted",
+      "owner": "Chenzo (entity, SAM.gov, submit) + Buffy (Project Pitch text)",
+      "submitter": "none yet — requires a US for-profit small business with a SAM.gov UEI",
+      "location": "applications/drafts/nsf-sbir.md",
+      "existing_draft": "none found",
+      "score_fit": "2/5",
+      "score_complete": "0/5 before audit, 3/5 after draft (blocked on entity)",
+      "requirements": [
+        "Deadline: full proposal 4 Mar 2027, 5:00 p.m. submitting organization's local time. A Project Pitch is required first and invites to the next two deadlines.",
+        "Eligibility: US for-profit small business with fewer than 500 employees, at least 51% owned and controlled by US citizens or permanent residents; individuals cannot apply. Needs a SAM.gov UEI before the Pitch, plus Research.gov and SBA company registry.",
+        "Project Pitch questions and limits: Technology Innovation <=3,500 characters; Technical Objectives and Challenges <=3,500; Market Opportunity <=1,750; Company and Team <=1,750. One pending Pitch per company; max 3 per project.",
+        "Warning: a Federal Register notice of 17 Dec 2026 proposes nine questions of 250–500 words (3,000 total) before the 4 Mar 2027 cycle. Re-check the page before drafting.",
+        "Award: Phase I up to USD 305,000; Phase II up to USD 1,250,000. Full proposal includes a 15-page Project Description, budget and justification, biosketches."
+      ],
+      "gaps": [
+        "No draft existed anywhere.",
+        "Blocked: no verified US LLC, no UEI, no SBA registration.",
+        "Fit is weak: the work is trading and API infrastructure, not NSF deep-tech research. Draft frames the real-time fail-closed Aave risk engine as the research core and says so plainly."
+      ],
+      "needs_chenzo": ["US for-profit entity status and ownership percentages", "SAM.gov UEI", "whether to spend the effort on a weak-fit federal grant"],
+      "research": "applications/research/nsf-sbir.md",
+      "draft": "applications/drafts/nsf-sbir.md"
+    },
+    {
+      "id": "ca-step",
+      "name": "California STEP Export Voucher, Round 2",
+      "kind": "grant",
+      "link": "https://step.business.ca.gov/",
+      "deadline": "2027-03-12 (Round 2 runs 14 Dec 2026 to 12 Mar 2027; closing time and time zone not published)",
+      "deadline_group": "later",
+      "status": "drafted",
+      "owner": "Chenzo (entity, submit) + Buffy (draft narrative)",
+      "submitter": "none yet — Chenzo must apply through step.business.ca.gov",
+      "location": "applications/drafts/ca-step.md",
+      "existing_draft": "none found",
+      "score_fit": "3/5",
+      "score_complete": "0/5 before audit, 3/5 after draft (blocked on entity)",
+      "requirements": [
+        "Reimbursement of up to 75% of pre-approved export promotion costs, min USD 500 and max USD 10,000 per federal fiscal year.",
+        "Round 2: 14 Dec 2026 to 12 Mar 2027; supported activities 1 Jan to 31 Mar 2027. Closing time and time zone not published; assume Pacific and send early.",
+        "Eligibility: for-profit, US-organized, significant California operations, in business at least 1 year, small under SBA size standards, registered and in good standing with the California Secretary of State. One award per controlled group.",
+        "Activities must be export promotion: trade shows or missions, website globalization/e-commerce, marketing materials, compliance testing, IP (capped USD 2,500). Travel and payroll excluded.",
+        "Application: online form with entity details, CA SOS number, NAICS, employees, receipts, proposed activities with itemized expenses (up to 5 per activity), export readiness answers; uploads: signed SBA Self-Representation Form, signed Grant Agreement, business license if sole proprietor, quotes for website/marketing work."
+      ],
+      "gaps": [
+        "No draft existed anywhere.",
+        "Blocked: needs a California-registered for-profit entity in business at least 1 year, CA SOS number, NAICS code, receipts.",
+        "An API business with no overseas customers may fail the export-readiness screen."
+      ],
+      "needs_chenzo": ["CA LLC status, CA SOS entity number, date formed", "employee count and annual receipts", "whether he has or wants overseas customers", "proposed activity and quotes"],
+      "research": "applications/research/ca-step.md",
+      "draft": "applications/drafts/ca-step.md"
+    },
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare for Startups (credits)",
+      "kind": "grant",
+      "link": "https://www.cloudflare.com/lp/startups",
+      "deadline": "rolling (no cohort; reviewed in order received)",
+      "deadline_group": "rolling",
+      "status": "drafted",
+      "owner": "Chenzo (submit) + Buffy (draft answers)",
+      "submitter": "none yet — Chenzo must apply from a business email",
+      "location": "applications/drafts/cloudflare.md",
+      "existing_draft": "none found",
+      "score_fit": "3/5",
+      "score_complete": "0/5 before audit, 3/5 after draft (blocked on business email)",
+      "requirements": [
+        "Tiers: Tier 3 USD 10k (bootstrapped, under USD 1M raised); Tier 2 USD 100k and Tier 1 USD 350k need an affiliated partner and funding.",
+        "Must meet all: founded within 10 years; for-profit; actively building a technology product; public website Cloudflare can verify; active on LinkedIn, X or GitHub; never approved before; business email matching the website domain (personal email is rejected); Cloudflare account with a valid payment method.",
+        "Not eligible: personal blogs, portfolios, hobby projects, non-profits, consultancies/resellers.",
+        "Credits cover Workers, Durable Objects, KV, D1, Queues, R2, Vectorize. Workers AI is excluded from credits since 1 Dec 2026.",
+        "Rolling review. One application per startup. Form asks for business email, funding stage, website and partner details."
+      ],
+      "gaps": [
+        "No draft existed anywhere.",
+        "Blocked: no business email on a domain Chenzo owns (Gmail is rejected). The API runs on workers.dev, which is a Cloudflare subdomain, not a domain he owns.",
+        "Needs a payment method on file; the bootstrapped tier needs no funding."
+      ],
+      "needs_chenzo": ["buy a domain and a business email on it (e.g. chenzo@<domain>)", "confirm no prior Cloudflare startup approval", "Cloudflare account with payment method"],
+      "research": "applications/research/cloudflare.md",
+      "draft": "applications/drafts/cloudflare.md"
+    },
+    {
+      "id": "exa",
+      "name": "Exa for Startups (credits)",
+      "kind": "grant",
+      "link": "https://exa.ai/startups",
+      "deadline": "rolling (most checks finish in minutes)",
+      "deadline_group": "rolling",
+      "status": "drafted",
+      "owner": "Chenzo (submit) + Buffy (draft answers)",
+      "submitter": "none yet — Chenzo must apply signed in to his Exa account",
+      "location": "applications/drafts/exa.md",
+      "existing_draft": "none found",
+      "score_fit": "2/5",
+      "score_complete": "0/5 before audit, 3/5 after draft",
+      "requirements": [
+        "USD 2,500 in credits on approval (expire 6 months) plus 1:1 match on reloads up to USD 5,000 within 12 months.",
+        "Eligibility: pre-seed to Series A startups building with AI and new to Exa paid plans. Bootstrapped and not-yet-raised founders can apply. One plan per company.",
+        "Rolling; most applications checked automatically within minutes.",
+        "Form: how you are backed; name; Exa account; company name; company website; what you are building with Exa; optional partner code; terms acceptance.",
+        "Separate tracks: students USD 100; open-source program with cash plus monthly credits."
+      ],
+      "gaps": [
+        "No draft existed anywhere.",
+        "Fit is weak: no current product uses Exa search. A true answer would say so. Do not apply just for credits if it is not true.",
+        "Needs Chenzo's Exa account and a company website (workers.dev URL or own domain)."
+      ],
+      "needs_chenzo": ["does any current project actually use Exa search? if no, skip", "company website URL", "Exa account"],
+      "research": "applications/research/exa.md",
+      "draft": "applications/drafts/exa.md"
+    },
+    {
+      "id": "supabase-api",
+      "name": "Supabase — API Engineer (Remote, AMER)",
+      "kind": "job",
+      "link": "https://jobs.ashbyhq.com/supabase/620bcab3-787c-4ffe-bd37-5d45e209925e",
+      "deadline": "rolling (posted 15 Dec 2026; max 3 applications per 60 days)",
+      "deadline_group": "rolling",
+      "status": "drafted",
+      "owner": "Chenzo (submit) + Buffy (draft answers)",
+      "submitter": "none yet — Chenzo must submit the Ashby form",
+      "location": "applications/drafts/job-supabase-api.md",
+      "existing_draft": "resume only (Google Drive, Vincent_Hernandez_Resume.pdf, 4 May 2026, with [Email] [Phone] [LinkedIn] [GitHub] placeholders)",
+      "score_fit": "2/5",
+      "score_complete": "1/5 before audit, 3/5 after draft",
+      "requirements": [
+        "Live posting: Supabase careers -> Ashby, posted 15 Dec 2026. Engineering / Control Plane, full-time, Remote AMER. Pay not stated.",
+        "Requirements: 5+ years backend API development; strong TypeScript/Node.js (Nest.js, Express, Vitest, Zod); API design (versioning, pagination, error handling); PostgreSQL; CI/CD, Docker. OAuth/JWT/rate limiting is a plus.",
+        "Application fields: name, email, resume upload, passport country, country of residence, work authorization Yes/No, visa sponsorship Yes/No, over 18, X/GitHub/LinkedIn, two written answers (async/remote experience; open-source contributions), where you heard about the role.",
+        "Limit: up to 3 applications in 60 days."
+      ],
+      "gaps": [
+        "Resume has placeholders for phone, LinkedIn and GitHub, and no dates or measurable results.",
+        "Resume shows one role (2024–present) and independent study, so the 5+ years requirement is not evidenced. Do not claim years Chenzo cannot show.",
+        "Two short written answers did not exist."
+      ],
+      "needs_chenzo": ["work authorization answer", "visa sponsorship answer", "passport country", "country of residence", "phone", "LinkedIn URL", "GitHub URL", "real employment dates and years of API work", "final resume PDF"],
+      "research": "applications/research/job-supabase-api.md",
+      "draft": "applications/drafts/job-supabase-api.md"
+    },
+    {
+      "id": "clickhouse-console-api",
+      "name": "ClickHouse — Sr. Software Engineer, Console Core API (USD 175K–230K)",
+      "kind": "job",
+      "link": "https://jobs.ashbyhq.com/clickhouse/c324f19f-67d6-43ca-97ba-4a76a98a809a",
+      "deadline": "rolling (posted 28 Dec 2026)",
+      "deadline_group": "rolling",
+      "status": "drafted",
+      "owner": "Chenzo (submit) + Buffy (draft cover text)",
+      "submitter": "none yet — Chenzo must submit the Ashby form and give AI consent",
+      "location": "applications/drafts/job-clickhouse-console-api.md",
+      "existing_draft": "resume only (same resume as above)",
+      "score_fit": "2/5",
+      "score_complete": "1/5 before audit, 3/5 after draft",
+      "requirements": [
+        "Live title is 'Sr. Software Engineer - Console Core API' (posted 28 Dec 2026). Pay USD 175K–230K. Remote, restricted to US, France, Germany, Ireland, Italy, Portugal, Spain, Sweden, UK.",
+        "Requirements: 6+ years backend engineering on large distributed systems under high traffic; strong TypeScript/Node.js; large public APIs (OpenAPI contracts, versioning, compatibility); production operations (databases, caches, queues, tracing, metrics, SLOs); uses AI coding tools well and honestly.",
+        "Application fields: resume upload, name, email, LinkedIn/personal website/GitHub URL, your location, visa sponsorship Yes/No, AI consent Yes/No ('I am consenting to the use of AI for evaluating my candidacy'), voluntary US EEO.",
+        "Privacy notice: https://clickhouse.com/legal/applicant-privacy-notice"
+      ],
+      "gaps": [
+        "Same resume gap: no 6+ years evidenced.",
+        "AI consent is a personal choice and must be answered by Chenzo.",
+        "Needs location, sponsorship answer and LinkedIn/website/GitHub URL."
+      ],
+      "needs_chenzo": ["AI consent Yes/No", "visa sponsorship Yes/No", "your location", "LinkedIn/website/GitHub URL", "final resume PDF"],
+      "research": "applications/research/job-clickhouse-console-api.md",
+      "draft": "applications/drafts/job-clickhouse-console-api.md"
+    },
+    {
+      "id": "resend-trust-safety",
+      "name": "Resend — Backend Engineer, Trust and Safety (USD 165K–220K)",
+      "kind": "job",
+      "link": "https://jobs.ashbyhq.com/resend/7da26fc5-1958-43f2-97dd-7df9a8256119",
+      "deadline": "rolling (posted 30 Dec 2026)",
+      "deadline_group": "rolling",
+      "status": "drafted",
+      "owner": "Chenzo (submit) + Buffy (draft written answers)",
+      "submitter": "none yet — Chenzo must submit the Ashby form",
+      "location": "applications/drafts/job-resend-trust-safety.md",
+      "existing_draft": "resume only (same resume as above)",
+      "score_fit": "3/5",
+      "score_complete": "1/5 before audit, 3/5 after draft",
+      "requirements": [
+        "Americas posting (posted 30 Dec 2026): USD 165,000–220,000. Remote, based in the Americas or European time zones. On-call rotation.",
+        "Requirements: 8+ years software engineering with substantial production backend operations; led technical direction; queues/async/distributed systems; fail-safe design with false positives treated as bugs; AWS, CDK, Datadog; API and relational data design; Postgres and Redis in production; fluent English; overlap with Americas hours.",
+        "Application fields: name, email, resume upload; two required written answers ('Why do you want to join Resend?' and the anti-abuse metrics/case question); 'Are you in an Americas time zone?' Yes/No; country of residence; LinkedIn (required); GitHub; X; other; how you heard about us.",
+        "No visa question on the form."
+      ],
+      "gaps": [
+        "Same resume gap: 8+ years not evidenced.",
+        "LinkedIn is required on the form and the resume has a placeholder.",
+        "Two written answers did not exist; the case question is drafted now."
+      ],
+      "needs_chenzo": ["LinkAmerica time zone answer Yes/No", "country of residence", "LinkedIn URL", "GitHub URL", "final resume PDF", "real years of production backend work"],
+      "research": "applications/research/job-resend-trust-safety.md",
+      "draft": "applications/drafts/job-resend-trust-safety.md"
+    },
+    {
+      "id": "kors",
+      "name": "Outreach: KORS (a@kors.vc)",
+      "kind": "outreach",
+      "link": "https://kors.vc/",
+      "deadline": "rolling (draft not sent; buyer page read 2026-12-31 13:19 PST)",
+      "deadline_group": "rolling",
+      "status": "drafted",
+      "owner": "Chenzo (approve and send) + Buffy (draft text)",
+      "submitter": "none yet — needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
+      "location": "applications/drafts/outreach-10-emails.md",
+      "existing_draft": "sales/emails.md #1 and sales/emails.json (138 words)",
+      "score_fit": "4/5",
+      "score_complete": "4/5 before audit, 5/5 after refinement",
+      "requirements": [
+        "Purpose: get a paid API buyer to try a free test key for Aave Health Feed.",
+        "Must state only verified product facts: 97 mainnet accounts with at least $100k debt; one pinned block; 503 on failed read; free 100 calls/day; $29/month for up to 300,000 calls; link https://aave-health-api.chronos707.workers.dev/.",
+        "Must name the fit and the honest caveat for this buyer: KORS needs block-speed data; this feed is point-in-time.",
+        "CAN-SPAM: no false headers, honest subject, identify the sender, include a valid postal address and an opt-out line.",
+        "One link per email; plain text; no hype; no guessed addresses."
+      ],
+      "gaps": [
+        "No opt-out line and no postal address (CAN-SPAM).",
+        "No sender identification beyond the first name.",
+        "No date or source for the claim about KORS beyond the buyer page."
+      ],
+      "needs_chenzo": ["postal address for the email footer", "approve exact text", "sender address on a verified domain (FROM_EMAIL)", "RESEND_API_KEY"],
+      "research": "applications/research/outreach-10-emails.md",
+      "draft": "applications/drafts/outreach-10-emails.md"
+    },
+    {
+      "id": "defisaver",
+      "name": "Outreach: DeFi Saver (contact@defisaver.com)",
+      "kind": "outreach",
+      "link": "https://defisaver.com/",
+      "deadline": "rolling (draft not sent)",
+      "deadline_group": "rolling",
+      "status": "drafted",
+      "owner": "Chenzo (approve and send) + Buffy (draft text)",
+      "submitter": "none yet — needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
+      "location": "applications/drafts/outreach-10-emails.md",
+      "existing_draft": "sales/emails.md #2 and sales/emails.json (149 words)",
+      "score_fit": "4/5",
+      "score_complete": "4/5 before audit, 5/5 after refinement",
+      "requirements": [
+        "Purpose: offer a second health-check source for liquidation protection automation.",
+        "Only verified product facts and the honest caveat: point-in-time, Ethereum mainnet only.",
+        "One link; plain text; no guess about how their product works beyond the public page.",
+        "CAN-SPAM: sender identity, postal address, opt-out line."
+      ],
+      "gaps": [
+        "No opt-out line and no postal address.",
+        "No sender identification beyond the first name."
+      ],
+      "needs_chenzo": ["postal address for the email footer", "approve exact text", "sender address on a verified domain", "RESEND_API_KEY"],
+      "research": "applications/research/outreach-10-emails.md",
+      "draft": "applications/drafts/outreach-10-emails.md"
+    },
+    {
+      "id": "paladinfi",
+      "name": "Outreach: PaladinFi (support@paladinfi.com)",
+      "kind": "outreach",
+      "link": "https://alerts.paladinfi.com/",
+      "deadline": "rolling (draft not sent)",
+      "deadline_group": "rolling",
+      "status": "drafted",
+      "owner": "Chenzo (approve and send) + Buffy (draft text)",
+      "submitter": "none yet — needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
+      "location": "applications/drafts/outreach-10-emails.md",
+      "existing_draft": "sales/emails.md #3 and sales/emails.json (139 words)",
+      "score_fit": "4/5",
+      "score_complete": "4/5 before audit, 5/5 after refinement",
+      "requirements": [
+        "Purpose: offer a mainnet second source to a 7-chain alert service.",
+        "Only verified product facts and the honest caveat: mainnet only, point-in-time.",
+        "One link; plain text; no hype.",
+        "CAN-SPAM: sender identity, postal address, opt-out line."
+      ],
+      "gaps": [
+        "No opt-out line and no postal address.",
+        "No sender identification beyond the first name."
+      ],
+      "needs_chenzo": ["postal address for the email footer", "approve exact text", "sender address on a verified domain", "RESEND_API_KEY"],
+      "research": "applications/research/outreach-10-emails.md",
+      "draft": "applications/drafts/outreach-10-emails.md"
+    },
+    {
+      "id": "cryprice",
+      "name": "Outreach: CryPrice (support@cryprice.dev)",
+      "kind": "outreach",
+      "link": "https://cryprice.dev/",
+      "deadline": "rolling (draft not sent)",
+      "deadline_group": "rolling",
+      "status": "drafted",
+      "owner": "Chenzo (approve and send) + Buffy (draft text)",
+      "submitter": "none yet — needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
+      "location": "applications/drafts/outreach-10-emails.md",
+      "existing_draft": "sales/emails.md #4 and sales/emails.json (154 words)",
+      "score_fit": "4/5",
+      "score_complete": "4/5 before audit, 5/5 after refinement",
+      "requirements": [
+        "Purpose: offer a batch watchlist feed to cut RPC reads for a read-only dashboard.",
+        "Only verified product facts and the honest caveat: mainnet only, point-in-time.",
+        "One link; plain text; no hype.",
+        "CAN-SPAM: sender identity, postal address, opt-out line."
+      ],
+      "gaps": [
+        "No opt-out line and no postal address.",
+        "No sender identification beyond the first name."
+      ],
+      "needs_chenzo": ["postal address for the email footer", "approve exact text", "sender address on a verified domain", "RESEND_API_KEY"],
+      "research": "applications/research/outreach-10-emails.md",
+      "draft": "applications/drafts/outreach-10-emails.md"
+    },
+    {
+      "id": "inrange",
+      "name": "Outreach: InRange (support@inrange.ai)",
+      "kind": "outreach",
+      "link": "https://inrange.ai/",
+      "deadline": "rolling (draft not sent)",
+      "deadline_group": "rolling",
+      "status": "drafted",
+      "owner": "Chenzo (approve and send) + Buffy (draft text)",
+      "submitter": "none yet — needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
+      "location": "applications/drafts/outreach-10-emails.md",
+      "existing_draft": "sales/emails.md #5 and sales/emails.json (148 words)",
+      "score_fit": "4/5",
+      "score_complete": "4/5 before audit, 5/5 after refinement",
+      "requirements": [
+        "Purpose: offer an extra data source for fund risk dashboards.",
+        "Only verified product facts and the honest caveat: narrow 97-account watchlist, not a full portfolio service.",
+        "One link; plain text; no hype.",
+        "CAN-SPAM: sender identity, postal address, opt-out line."
+      ],
+      "gaps": [
+        "No opt-out line and no postal address.",
+        "No sender identification beyond the first name."
+      ],
+      "needs_chenzo": ["postal address for the email footer", "approve exact text", "sender address on a verified domain", "RESEND_API_KEY"],
+      "research": "applications/research/outreach-10-emails.md",
+      "draft": "applications/drafts/outreach-10-emails.md"
+    },
+    {
+      "id": "defi-monitor",
+      "name": "Outreach: DeFi Monitor (contact@defi-monitor.com)",
+      "kind": "outreach",
+      "link": "https://defi-monitor.com/",
+      "deadline": "rolling (draft not sent)",
+      "deadline_group": "rolling",
+      "status": "drafted",
+      "owner": "Chenzo (approve and send) + Buffy (draft text)",
+      "submitter": "none yet — needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
+      "location": "applications/drafts/outreach-10-emails.md",
+      "existing_draft": "sales/emails.md #6 and sales/emails.json (150 words)",
+      "score_fit": "4/5",
+      "score_complete": "4/5 before audit, 5/5 after refinement",
+      "requirements": [
+        "Purpose: offer a second source or backstop for a live liquidation feed.",
+        "Only verified product facts and the honest caveat: mainnet only, point-in-time.",
+        "One link; plain text; no hype.",
+        "CAN-SPAM: sender identity, postal address, opt-out line."
+      ],
+      "gaps": [
+        "No opt-out line and no postal address.",
+        "No sender identification beyond the first name."
+      ],
+      "needs_chenzo": ["postal address for the email footer", "approve exact text", "sender address on a verified domain", "RESEND_API_KEY"],
+      "research": "applications/research/outreach-10-emails.md",
+      "draft": "applications/drafts/outreach-10-emails.md"
+    },
+    {
+      "id": "veynt",
+      "name": "Outreach: Veynt (veyntapp@gmail.com)",
+      "kind": "outreach",
+      "link": "https://veynt.app/",
+      "deadline": "rolling (draft not sent)",
+      "deadline_group": "rolling",
+      "status": "drafted",
+      "owner": "Chenzo (approve and send) + Buffy (draft text)",
+      "submitter": "none yet — needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
+      "location": "applications/drafts/outreach-10-emails.md",
+      "existing_draft": "sales/emails.md #7 and sales/emails.json (150 words)",
+      "score_fit": "4/5",
+      "score_complete": "4/5 before audit, 5/5 after refinement",
+      "requirements": [
+        "Purpose: offer a mainnet Aave V3 second check to an Aave/Spark/Morpho alert app.",
+        "Only verified product facts and the honest caveat: covers Aave V3 mainnet only.",
+        "One link; plain text; no hype.",
+        "CAN-SPAM: sender identity, postal address, opt-out line."
+      ],
+      "gaps": [
+        "No opt-out line and no postal address.",
+        "No sender identification beyond the first name."
+      ],
+      "needs_chenzo": ["postal address for the email footer", "approve exact text", "sender address on a verified domain", "RESEND_API_KEY"],
+      "research": "applications/research/outreach-10-emails.md",
+      "draft": "applications/drafts/outreach-10-emails.md"
+    },
+    {
+      "id": "blockanalitica",
+      "name": "Outreach: Block Analitica (info@blockanalitica.com)",
+      "kind": "outreach",
+      "link": "https://blockanalitica.com/",
+      "deadline": "rolling (draft not sent)",
+      "deadline_group": "rolling",
+      "status": "drafted",
+      "owner": "Chenzo (approve and send) + Buffy (draft text)",
+      "submitter": "none yet — needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
+      "location": "applications/drafts/outreach-10-emails.md",
+      "existing_draft": "sales/emails.md #8 and sales/emails.json (154 words)",
+      "score_fit": "4/5",
+      "score_complete": "4/5 before audit, 5/5 after refinement",
+      "requirements": [
+        "Purpose: offer a supplementary data input to a DeFi risk dashboard team.",
+        "Only verified product facts and the honest caveat: narrow 97-account watchlist, not a full risk suite.",
+        "One link; plain text; no hype.",
+        "CAN-SPAM: sender identity, postal address, opt-out line."
+      ],
+      "gaps": [
+        "No opt-out line and no postal address.",
+        "No sender identification beyond the first name."
+      ],
+      "needs_chenzo": ["postal address for the email footer", "approve exact text", "sender address on a verified domain", "RESEND_API_KEY"],
+      "research": "applications/research/outreach-10-emails.md",
+      "draft": "applications/drafts/outreach-10-emails.md"
+    },
+    {
+      "id": "chainscore",
+      "name": "Outreach: Chainscore Labs (hello@chainscorelabs.com)",
+      "kind": "outreach",
+      "link": "https://chainscorelabs.com/",
+      "deadline": "rolling (draft not sent)",
+      "deadline_group": "rolling",
+      "status": "drafted",
+      "owner": "Chenzo (approve and send) + Buffy (draft text)",
+      "submitter": "none yet — needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
+      "location": "applications/drafts/outreach-10-emails.md",
+      "existing_draft": "sales/emails.md #9 and sales/emails.json (150 words)",
+      "score_fit": "4/5",
+      "score_complete": "4/5 before audit, 5/5 after refinement",
+      "requirements": [
+        "Purpose: offer a feed for liquidation-bot client builds, demos or backstops.",
+        "Only verified product facts and the honest caveat: point-in-time snapshot, not streaming.",
+        "One link; plain text; no hype.",
+        "CAN-SPAM: sender identity, postal address, opt-out line."
+      ],
+      "gaps": [
+        "No opt-out line and no postal address.",
+        "No sender identification beyond the first name."
+      ],
+      "needs_chenzo": ["postal address for the email footer", "approve exact text", "sender address on a verified domain", "RESEND_API_KEY"],
+      "research": "applications/research/outreach-10-emails.md",
+      "draft": "applications/drafts/outreach-10-emails.md"
+    },
+    {
+      "id": "builtdirty",
+      "name": "Outreach: Built Dirty (contact@builtdirty.com)",
+      "kind": "outreach",
+      "link": "https://www.builtdirty.com/code",
+      "deadline": "rolling (draft not sent)",
+      "deadline_group": "rolling",
+      "status": "drafted",
+      "owner": "Chenzo (approve and send) + Buffy (draft text)",
+      "submitter": "none yet — needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
+      "location": "applications/drafts/outreach-10-emails.md",
+      "existing_draft": "sales/emails.md #10 and sales/emails.json (155 words)",
+      "score_fit": "4/5",
+      "score_complete": "4/5 before audit, 5/5 after refinement",
+      "requirements": [
+        "Purpose: offer a second check for a live Aave V3 liquidator and bot playbook.",
+        "Only verified product facts and the honest caveat: mainnet only; their live bot is on Base/Optimism.",
+        "One link; plain text; no hype.",
+        "CAN-SPAM: sender identity, postal address, opt-out line."
+      ],
+      "gaps": [
+        "No opt-out line and no postal address.",
+        "No sender identification beyond the first name."
+      ],
+      "needs_chenzo": ["postal address for the email footer", "approve exact text", "sender address on a verified domain", "RESEND_API_KEY"],
+      "research": "applications/research/outreach-10-emails.md",
+      "draft": "applications/drafts/outreach-10-emails.md"
+    },
+    {
+      "id": "qveris",
+      "name": "Outreach: QVeris provider listing request (support@qveris.ai)",
+      "kind": "outreach",
+      "link": "https://qveris.ai/help",
+      "deadline": "rolling (Gmail draft r7579188951878475990, created 2026-12-30 20:17 PST, not sent)",
+      "deadline_group": "rolling",
+      "status": "drafted",
+      "owner": "Chenzo (approve and send from Gmail) + Buffy (draft text)",
+      "submitter": "none yet — draft is in Gmail, unsent",
+      "location": "applications/drafts/qveris.md",
+      "existing_draft": "Gmail draft r7579188951878475990 to support@qveris.ai, subject 'Provider listing request: Aave Health Feed API'",
+      "score_fit": "4/5",
+      "score_complete": "3/5 before audit, 5/5 after refinement",
+      "requirements": [
+        "QVeris has no public provider signup or submission form. support@qveris.ai is the only published address for integration questions (1–2 business day reply).",
+        "Provider profile pages show a 'Claim / correct' link, and the toolkit supports private/org/public service visibility. Ask which route to use.",
+        "Not public: intake requirements, who sets the per-call price, provider revenue share, payout schedule, KYC. Ask explicitly.",
+        "Lead with: API name, base URL, OpenAPI link, auth model, test endpoint, docs, description, category, proposed price.",
+        "Product facts must stay exactly as verified (97 accounts, mainnet only, pinned block, 100 calls/day free, $29/month for 300,000 calls)."
+      ],
+      "gaps": [
+        "Draft does not mention redistribution/caching/AI-invocation rights, which QVeris checks before listing.",
+        "Draft has no proposed per-call price and no category.",
+        "Draft does not ask about the 'Claim / correct' route or private/org listing.",
+        "Draft says 'sold on API.market' — keep only if the listing is live; mark it as a question for Chenzo."
+      ],
+      "needs_chenzo": ["approve exact text", "confirm the API.market paid listing is live", "proposed price per call or 'QVeris sets it'", "whether the listing may be public"],
+      "research": "applications/research/qveris.md",
+      "draft": "applications/drafts/qveris.md"
+    },
+    {
+      "id": "shield-funding",
+      "name": "Shield Funding application (Sebastian Lenis)",
+      "kind": "funding",
+      "link": "Gmail thread 'SHIELD FUNDING APPLICATION' (Dec 14 & 16 2026)",
+      "deadline": "rolling — lender follow-up; no posted date",
+      "deadline_group": "rolling",
+      "status": "awaiting info",
+      "owner": "Chenzo",
+      "submitter": "Chenzo (application already sent by him; replies received Dec 14 & 16 2026)",
+      "location": "Google Drive 'Real Loan Opportunities & Spam Audit' (2026-12-18)",
+      "existing_draft": "no inquiry draft exists",
+      "score_fit": "2/5",
+      "score_complete": "1/5",
+      "requirements": [
+        "Confirm application status in writing.",
+        "Get exact APR, origination fee, repayment schedule and total cost before accepting any terms.",
+        "Confirm whether funding needs a hard credit pull and whether a personal guarantee is required.",
+        "Do not accept terms until APR and fees are in writing.",
+        "Business capital — confirm which legal entity and EIN the application names."
+      ],
+      "gaps": [
+        "No terms on file: APR, fees, hard-pull status unknown.",
+        "No entity named in the record.",
+        "No follow-up draft exists."
+      ],
+      "needs_chenzo": ["confirm the entity/EIN used", "confirm he wants a draft inquiry asking for APR, fees, hard pull and guarantee"],
+      "research": "applications/research/property-funding.md",
+      "draft": "applications/drafts/property-funding-inquiries.md"
+    },
+    {
+      "id": "cashbackloans",
+      "name": "CashBackLoans application follow-up (4 messages)",
+      "kind": "funding",
+      "link": "Gmail thread 'Loan Application Follow Up' (Dec 15–17 2026)",
+      "deadline": "rolling — lender asked for more info to finish review",
+      "deadline_group": "rolling",
+      "status": "awaiting info",
+      "owner": "Chenzo",
+      "submitter": "Chenzo (application already sent by him; lender replies Dec 15–17 2026)",
+      "location": "Google Drive 'Real Loan Opportunities & Spam Audit' (2026-12-18)",
+      "existing_draft": "no inquiry draft exists",
+      "score_fit": "2/5",
+      "score_complete": "1/5",
+      "requirements": [
+        "List exactly what information the lender asked for before sending anything more.",
+        "Verify APR and fees before submitting additional personal data.",
+        "Confirm whether a hard credit pull will occur.",
+        "Personal loan — check the licensing of the lender before sharing documents.",
+        "Never send SSN, bank login or ID by email."
+      ],
+      "gaps": [
+        "The requested information list is not recorded anywhere.",
+        "APR, fees and hard-pull status unknown.",
+        "No draft exists."
+      ],
+      "needs_chenzo": ["what the lender asked for", "whether to continue or stop this application"],
+      "research": "applications/research/property-funding.md",
+      "draft": "applications/drafts/property-funding-inquiries.md"
+    },
+    {
+      "id": "businessloans-com",
+      "name": "BusinessLoans.com funding options inquiry (Megan Turner & Jason C. McGrath)",
+      "kind": "funding",
+      "link": "Gmail thread 'Funding options' (Dec 14 & 17 2026)",
+      "deadline": "rolling — no hard credit pull noted",
+      "deadline_group": "rolling",
+      "status": "awaiting info",
+      "owner": "Chenzo",
+      "submitter": "Chenzo (inquiry already sent by him; replies Dec 14 & 17 2026)",
+      "location": "Google Drive 'Real Loan Opportunities & Spam Audit' (2026-12-18)",
+      "existing_draft": "no inquiry draft exists",
+      "score_fit": "2/5",
+      "score_complete": "1/5",
+      "requirements": [
+        "Ask for the offer in writing: amount, APR, origination fee, term, payment schedule.",
+        "Confirm the soft-pull claim in writing and that no hard pull happens without consent.",
+        "Do not sign anything before comparing with the other three lenders.",
+        "Confirm who the lender is (broker or direct lender) and the licence."
+      ],
+      "gaps": [
+        "No terms or quotes are recorded.",
+        "No draft exists."
+      ],
+      "needs_chenzo": ["whether to continue", "which entity and revenue figures may be shared"],
+      "research": "applications/research/property-funding.md",
+      "draft": "applications/drafts/property-funding-inquiries.md"
+    },
+    {
+      "id": "lendingtree",
+      "name": "LendingTree business funding — 'Good Vibe Ice LLC' (up to USD 1,000,000)",
+      "kind": "funding",
+      "link": "Gmail thread (Dec 15 2026)",
+      "deadline": "rolling — marketplace offers; no posted date",
+      "deadline_group": "rolling",
+      "status": "awaiting info",
+      "owner": "Chenzo",
+      "submitter": "Chenzo (request already made by him; Dec 15 2026)",
+      "location": "Google Drive 'Real Loan Opportunities & Spam Audit' (2026-12-18)",
+      "existing_draft": "no inquiry draft exists",
+      "score_fit": "2/5",
+      "score_complete": "1/5",
+      "requirements": [
+        "Confirm the exact legal name and state of the entity (Good Vibe Ice LLC) and that it is in good standing.",
+        "Review each marketplace offer: amount, APR, factor rate, fees, guarantees, hard-pull consent.",
+        "Confirm the LLC documentation the lender needs before uploading anything.",
+        "Compare all offers against the actual capital need, not the headline USD 1,000,000."
+      ],
+      "gaps": [
+        "LLC status unverified. The name appears only in a LendingTree email.",
+        "No offer terms recorded.",
+        "No draft exists."
+      ],
+      "needs_chenzo": ["is Good Vibe Ice LLC active and the entity to use?", "state of formation and EIN", "the real amount needed"],
+      "research": "applications/research/property-funding.md",
+      "draft": "applications/drafts/property-funding-inquiries.md"
+    },
+    {
+      "id": "property-funding-audit",
+      "name": "Property funding document: 'Real Loan Opportunities & Spam Audit' (Drive, 2026-12-18)",
+      "kind": "doc",
+      "link": "https://docs.google.com/document/d/1mIXEofvi0EqPi7A-wUKB1Rt-2D5HJiLefmgJ_5ndVOM/edit",
+      "deadline": "rolling (living document; review after each lender reply)",
+      "deadline_group": "rolling",
+      "status": "drafted",
+      "owner": "Chenzo",
+      "submitter": "not a submission — internal audit document",
+      "location": "Google Drive document id 1mIXEofvi0EqPi7A-wUKB1Rt-2D5HJiLefmgJ_5ndVOM (PDF copy id 1Dn7OHU0j9goraV_CZdC7yGU7zu1ksbGI)",
+      "existing_draft": "Drive doc (read 2026-12-31)",
+      "score_fit": "3/5",
+      "score_complete": "3/5",
+      "requirements": [
+        "Record each lender thread: provider, date, category, next action, and the terms (APR, fees, hard pull, guarantee).",
+        "Separate real applications from spam and promos; do not label an inquiry as an application.",
+        "Never share SSN, bank logins or ID by email.",
+        "Verify debt-collection notices in writing (FDCPA) before paying (Unifin/Verizon $528.46).",
+        "Track accepted offers with due date, APR and payoff horizon."
+      ],
+      "gaps": [
+        "No terms, amounts or deadlines recorded for any of the four lenders.",
+        "Lists Shield Funding and CashBackLoans as 'application' and BusinessLoans/LendingTree as inquiry, but no written evidence is attached.",
+        "No lender identity or licence check.",
+        "Recommends sharing personal data before terms are in writing — order should be reversed."
+      ],
+      "needs_chenzo": ["confirm the four threads' current status", "approve sending the inquiry drafts"],
+      "research": "applications/research/property-funding.md",
+      "draft": "applications/drafts/property-funding-inquiries.md"
+    },
+    {
+      "id": "car-lease-quote",
+      "name": "Car lease quote request — Thurston Auto Plaza (Gmail draft)",
+      "kind": "form",
+      "link": "https://mail.google.com/mail/u/0/#drafts?compose=r-5482902356849401380",
+      "deadline": "rolling (Gmail draft r-5482902356849401380, created 2026-12-20 20:01 PST, not sent, no recipient set)",
+      "deadline_group": "rolling",
+      "status": "drafted",
+      "owner": "Chenzo",
+      "submitter": "none yet — unsent Gmail draft with no To address",
+      "location": "Gmail draft r-5482902356849401380",
+      "existing_draft": "Gmail draft: 'Quote request: 2026 Civic Sport, stock 2226121, $0 due at signing lease'",
+      "score_fit": "4/5",
+      "score_complete": "4/5",
+      "requirements": [
+        "Ask for an itemized quote: monthly payment with tax, total due at signing, term, annual mileage, dealer add-ons, doc and acquisition fees.",
+        "Name the exact vehicle (stock number and VIN).",
+        "State the target: $0 down / $0 due at signing.",
+        "Include a recipient address (currently empty) and a reply request."
+      ],
+      "gaps": [
+        "No recipient (To) set — cannot send.",
+        "Interior/exterior and trim should be confirmed against stock 2226121 before sending.",
+        "Not a grant/job item; text left unchanged."
+      ],
+      "needs_chenzo": ["dealer email address", "confirm still interested"],
+      "research": "applications/research/car-lease-quote.md",
+      "draft": "Gmail draft r-5482902356849401380 (unchanged)"
+    }
+  ]
+}
