@@ -1,0 +1,36 @@
+{
+  "schema": "living-runbook-lock-v1",
+  "commit": "78bf7e67",
+  "date": "2026-12-31",
+  "datePt": "2026-12-31 15:18:12 PST",
+  "buildLock": "d90a3c153b63",
+  "codeDigest": "d90a3c153b63adfa0443a377288cf84e7a15565372b26ca4034462a3b89790eb",
+  "edition": "7060e71d7e77",
+  "sections": [
+    "README",
+    "schema",
+    "workflow",
+    "endpoints",
+    "webhooks",
+    "api-routes",
+    "env-variables",
+    "env-secrets",
+    "maps",
+    "user-journey",
+    "changelog",
+    "glossary",
+    "policies",
+    "known-faults",
+    "runbook",
+    "resources",
+    "lineage",
+    "index"
+  ],
+  "fileCount": 1436,
+  "resourceCount": 48,
+  "mirror": {
+    "table": "public.shared_runbook",
+    "project": "aave-keeper-base",
+    "version": "living-v1"
+  }
+}

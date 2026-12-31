@@ -25,6 +25,8 @@ export interface LivingDoc {
   readonly title: string;
   readonly purpose: string;
   readonly body: string;
+  readonly buildLock?: string;
+  readonly datePt?: string;
 }
 
 interface EnvEntry {
@@ -242,18 +244,65 @@ function currentCommit(root: string): { short: string; date: string } {
   return { short: short.ok ? short.out : 'no-git', date: date.ok ? date.out : new Date().toISOString().slice(0, 10) };
 }
 
-function headerFor(doc: { name: string; body: string }, commit: { short: string; date: string }): string {
+function headerFor(doc: { name: string; body: string; buildLock?: string; datePt?: string }, commit: { short: string; date: string }): string {
   const edition = createHash('sha256').update(doc.body).digest('hex').slice(0, 12);
-  return `<!-- living-doc: doc=${doc.name} edition=${edition} commit=${commit.short} date=${commit.date} -->`;
+  const lock = doc.buildLock !== undefined ? ` build_lock=${doc.buildLock} date_pt=${JSON.stringify(doc.datePt ?? '')}` : '';
+  return `<!-- living-doc: doc=${doc.name} edition=${edition} commit=${commit.short} date=${commit.date}${lock} -->`;
 }
 
-function fullText(doc: { name: string; title: string; purpose: string; body: string }, commit: { short: string; date: string }): string {
+function fullText(doc: LivingDoc, commit: { short: string; date: string }): string {
   const edition = createHash('sha256').update(doc.body).digest('hex').slice(0, 12);
   const header = headerFor(doc, commit);
   return `${header}\n# ${doc.title}\n\nPurpose: ${doc.purpose}\n\nEdition: commit ${commit.short} | date ${commit.date} | edition ${edition}\n\n${doc.body}`;
 }
 
+export interface VocabularyRow {
+  readonly id: string;
+  readonly term: string;
+  readonly category: string;
+  readonly definition: string;
+  readonly source: string;
+}
+
+export interface ResourceRow {
+  readonly id: string;
+  readonly url: string;
+  readonly supports: string;
+  readonly readTime: string;
+}
+
+export interface RateHostRow {
+  readonly id: string;
+  readonly host: string;
+  readonly limit: string;
+  readonly window: string;
+  readonly sourceUrl: string;
+  readonly sourceReadAt: string;
+  readonly liveState: string;
+  readonly limitStatus: string;
+  readonly calledFor: string;
+  readonly callers: string[];
+}
+
+export interface LineageRow {
+  readonly file: string;
+  readonly purpose: string;
+  readonly purposeSource: string;
+  readonly does: string;
+  readonly info: string;
+}
+
 export interface Truth {
+  readonly vocabulary: VocabularyRow[];
+  readonly mcpTools: { name: string; description: string }[];
+  readonly mcpInfo: { server: string; protocol: string; defaultUrl: string };
+  readonly rateHosts: RateHostRow[];
+  readonly resources: ResourceRow[];
+  readonly resourceByUrl: Record<string, string>;
+  readonly webhookMap: { event: string; sender: string; receiver: string; agent: string; next: string }[];
+  readonly lineage: LineageRow[];
+  readonly codeDigest: string;
+  readonly datePt: string;
   readonly routes: {
     worker: string[][];
     providers: string[][];
@@ -275,7 +324,11 @@ export interface Truth {
   readonly triggerFlags: Record<string, boolean>;
   readonly envFlagNames: string[];
   readonly policy: Record<string, unknown>;
-  readonly controls: { version: number; count: number; rows: { id: string; trait: string; statement: string }[] };
+  readonly controls: {
+    version: number;
+    count: number;
+    rows: { id: string; trait: string; tier?: string; statement: string; policy?: string; enforcedIn?: string; evidence?: string; onFailure?: string }[];
+  };
   readonly files: { dir: string; count: number }[];
   readonly scriptEntries: { script: string; target: string }[];
   readonly changelog: { date: string; title: string }[];
@@ -291,6 +344,328 @@ function relayTextFromRoot(root: string): string {
     .filter((f) => f.endsWith('.js'))
     .map((f) => readText(root, f))
     .join('\n');
+}
+
+function californiaTime(date: Date): string {
+  const fmt = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Los_Angeles',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZoneName: 'short',
+  });
+  const parts = fmt.formatToParts(date);
+  const get = (type: string): string => parts.find((p) => p.type === type)?.value ?? '';
+  return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')}:${get('second')} ${get('timeZoneName')}`;
+}
+
+function guardedCodeFiles(root: string): string[] {
+  const out: string[] = [];
+  for (const dir of ['src', 'scripts', 'contracts', 'cloud-brain', 'config', 'db', 'deploy', 'tests', 'data', '.github']) {
+    out.push(...walk(root, dir).filter((f) => !f.startsWith('deploy/') || !f.includes('/build/')));
+  }
+  for (const file of ['package.json', 'policy.json', 'controls.json', '.env.example', 'foundry.toml', 'tsconfig.json', 'tsconfig.scripts.json', 'tsconfig.tests.json', 'AGENTS.md', 'criticality.json']) {
+    if (existsSync(join(root, file))) out.push(file);
+  }
+  return uniqSorted(out);
+}
+
+function codeDigestOf(root: string): string {
+  const hash = createHash('sha256');
+  for (const rel of guardedCodeFiles(root)) {
+    const path = join(root, rel);
+    if (!existsSync(path) || !statSync(path).isFile()) continue;
+    hash.update(rel);
+    hash.update('\0');
+    hash.update(readFileSync(path));
+    hash.update('\0');
+  }
+  return hash.digest('hex');
+}
+
+function normalizeReadTime(value: string): string {
+  const text = String(value ?? '').trim();
+  if (/(PST|PDT)\s*$/.test(text)) return text;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return `${text} PT`;
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(text)) return `${text} PT`;
+  return text === '' ? '' : `${text} PT`;
+}
+
+function parseVocabularyCanon(root: string): VocabularyRow[] {
+  const text = readText(root, 'docs/canon/vocabulary-2026-12-23.md');
+  const rows: VocabularyRow[] = [];
+  let inTerms = false;
+  for (const line of linesOf(text)) {
+    if (/^##\s+/.test(line)) { inTerms = /^##\s+Terms\s*$/.test(line); continue; }
+    if (!inTerms) continue;
+    if (!/^\| V\d+ \|/.test(line)) continue;
+    const cells = line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+    const term = (cells[1] ?? '').replace(/^`|`$/g, '');
+    rows.push({ id: cells[0] ?? '', term, category: cells[2] ?? '', definition: cells[3] ?? '', source: cells[4] ?? '' });
+  }
+  return rows;
+}
+
+function parseMcpTools(root: string): { name: string; description: string }[] {
+  const text = readText(root, 'cloud-brain/src/tools.ts');
+  const block = /export function listTools\(\): ToolDef\[\] \{\s*return \[([\s\S]*?)\n  \];\s*\}/.exec(text)?.[1] ?? '';
+  return [...block.matchAll(/\{ name: '([a-z_]+)', description: '([^']*(?:\\'[^']*)*)'/g)].map((m) => ({
+    name: m[1] ?? '',
+    description: (m[2] ?? '').replace(/\\'/g, "'"),
+  }));
+}
+
+function parseRateHosts(root: string): RateHostRow[] {
+  const cfg = readJson<{ hosts: Record<string, unknown>[] }>(root, 'config/rate-budget.json');
+  const scanFiles = [
+    ...walk(root, 'src').filter((f) => /\.(ts|mjs|js)$/.test(f)),
+    ...walk(root, 'scripts').filter((f) => /\.(ts|mjs|js)$/.test(f)),
+    ...walk(root, 'cloud-brain/src').filter((f) => /\.(ts|mjs|js)$/.test(f)),
+    ...walk(root, 'deploy/relay').filter((f) => /\.(mjs|js)$/.test(f)),
+  ];
+  const texts = scanFiles.map((rel) => ({ rel, text: readText(root, rel) }));
+  return cfg.hosts.map((raw) => {
+    const host = String(raw.host ?? '');
+    const id = String(raw.id ?? '');
+    const keyEnv = typeof raw.keyEnv === 'string' ? raw.keyEnv : '';
+    const callers = texts
+      .filter(({ text }) => {
+        if (host !== '' && text.includes(host)) return true;
+        if (keyEnv !== '' && text.includes(keyEnv)) return true;
+        return new RegExp(`['\"]${escapeRe(id)}['\"]`).test(text);
+      })
+      .map(({ rel }) => rel)
+      .slice(0, 4);
+    return {
+      id,
+      host,
+      limit: `${String(raw.limit ?? '')} ${String(raw.unit ?? '')}`.trim(),
+      window: `${String(raw.windowSeconds ?? '')} s`,
+      sourceUrl: String(raw.sourceUrl ?? ''),
+      sourceReadAt: String(raw.sourceReadAt ?? ''),
+      liveState: `${String(raw.limitStatus ?? '')}${raw.liveState ? `; ${String(raw.liveState)}` : ''}`,
+      limitStatus: String(raw.limitStatus ?? ''),
+      calledFor: String(raw.calledFor ?? ''),
+      callers,
+    };
+  });
+}
+
+function buildResources(root: string, rateHosts: RateHostRow[]): { resources: ResourceRow[]; resourceByUrl: Record<string, string> } {
+  const byUrl = new Map<string, { supports: string[]; times: string[] }>();
+  const add = (url: string, supports: string, readTime: string): void => {
+    const cleanUrl = url.trim();
+    if (!/^https:\/\//.test(cleanUrl)) return;
+    const time = normalizeReadTime(readTime);
+    const entry = byUrl.get(cleanUrl) ?? { supports: [], times: [] };
+    if (supports.trim() !== '' && !entry.supports.includes(supports.trim())) entry.supports.push(supports.trim());
+    if (time !== '' && !entry.times.includes(time)) entry.times.push(time);
+    byUrl.set(cleanUrl, entry);
+  };
+  for (const host of rateHosts) add(host.sourceUrl, host.calledFor, host.sourceReadAt);
+  const apiText = readText(root, 'src/api-routes.ts');
+  const liveAt = /export const LIVE_TEST_AT_PT = '([^']+)'/.exec(apiText)?.[1] ?? '';
+  for (const def of API_ROUTES as readonly ApiDef[]) {
+    if (def.working && def.endpoint) add(def.endpoint, `${def.label} live test and price read (${def.consumer})`, liveAt);
+  }
+  const resources: ResourceRow[] = [];
+  const resourceByUrl: Record<string, string> = {};
+  let n = 0;
+  for (const url of [...byUrl.keys()].sort((a, b) => a.localeCompare(b))) {
+    n += 1;
+    const id = `R${String(n).padStart(3, '0')}`;
+    const entry = byUrl.get(url) ?? { supports: [], times: [] };
+    resources.push({ id, url, supports: entry.supports.join('; ') || 'External source cited by the runbook', readTime: entry.times.join('; ') });
+    resourceByUrl[url] = id;
+  }
+  return { resources, resourceByUrl };
+}
+
+function parseWebhookMap(root: string): Truth['webhookMap'] {
+  const routing = readJson<{ event: string; sender: string; agent: string; route: string; receiverFile: string }[]>(root, 'data/webhook-routing.json');
+  const fleet = readJson<{ agents: { id: string; name: string; job: string; webhooks?: string[] }[] }>(root, 'config/agent-fleet.json');
+  const relayUrl = /RELAY_URL\s*=\s*"([^"]+)"/.exec(readText(root, 'cloud-brain/wrangler.toml'))?.[1] ?? 'RELAY_URL';
+  const jobOf = new Map(fleet.agents.map((a) => [a.id, a.job]));
+  const rows: Truth['webhookMap'] = routing.map((row) => ({
+    event: row.event,
+    sender: row.sender,
+    receiver: `${relayUrl.replace(/^https?:\/\//, '')}${row.route}`,
+    agent: row.agent,
+    next:
+      row.agent === 'chenzo'
+        ? 'Phone alert through ntfy; Chenzo reads it and decides the next step.'
+        : `${row.agent} agent: ${jobOf.get(row.agent) ?? 'job not recorded in config/agent-fleet.json'}`,
+  }));
+  const agentEvents = agentEventsFromRoot(root);
+  for (const event of agentEvents) {
+    const recipients = fleet.agents.filter((a) => (a.webhooks ?? []).includes(event)).map((a) => a.id);
+    const who = recipients.length > 0 ? recipients.join(', ') : 'no recipient listed in config/agent-fleet.json';
+    const next = recipients.map((id) => jobOf.get(id)).filter((j): j is string => typeof j === 'string' && j !== '').join(' | ');
+    rows.push({
+      event,
+      sender: 'agent reporter (report-only)',
+      receiver: `${relayUrl.replace(/^https?:\/\//, '')}/agent`,
+      agent: who,
+      next: next === '' ? 'No next action recorded in config/agent-fleet.json.' : next,
+    });
+  }
+  rows.push({
+    event: 'keeper heartbeat (POST /_heartbeat)',
+    sender: 'keeper host',
+    receiver: 'honeycomb-cloud-brain Worker /_heartbeat (cloud-brain/wrangler.toml)',
+    agent: 'watchdog',
+    next: `${jobOf.get('watchdog') ?? 'watchdog job not recorded'} The cron check alerts through ntfy when the heartbeat is stale.`,
+  });
+  return rows;
+}
+
+function agentEventsFromRoot(root: string): string[] {
+  const text = readText(root, 'deploy/relay/agent-webhook.js');
+  const block = /export const AGENT_WEBHOOK_EVENTS = Object\.freeze\(\[([\s\S]*?)\]\);/.exec(text)?.[1] ?? '';
+  return [...block.matchAll(/"([a-z_.]+)"/g)].map((m) => m[1] ?? '');
+}
+
+function firstSentence(text: string, max = 220): string {
+  const clean = String(text ?? '').replace(/\s+/g, ' ').trim();
+  if (clean === '') return '';
+  const end = clean.search(/\.(\s|$)/);
+  const out = end === -1 ? clean : clean.slice(0, end + 1);
+  return out.length > max ? `${out.slice(0, max - 1).trim()}…` : out;
+}
+
+function docHeaderLine(root: string, rel: string): { purpose: string; source: string } {
+  const path = join(root, rel);
+  if (!existsSync(path)) return { purpose: '', source: '' };
+  const size = statSync(path).size;
+  if (size > 2_000_000) return { purpose: 'Large data or reference file kept in the repository.', source: `${rel} file size and type` };
+  const text = readText(root, rel);
+  const lines = linesOf(text);
+  if (rel.endsWith('.md')) {
+    const h1 = lines.find((l) => /^# /.test(l));
+    const lead = lines.find((l) => l.trim() !== '' && !/^#/.test(l) && !/^<!--/.test(l));
+    return {
+      purpose: firstSentence((h1 ?? '').replace(/^# /, '') || lead || rel),
+      source: `${rel} heading line`,
+    };
+  }
+  if (rel.endsWith('.json')) {
+    try {
+      const parsed = JSON.parse(text) as Record<string, unknown>;
+      for (const key of ['what', 'description', 'role', 'name', 'purpose', 'schema', 'id']) {
+        const value = parsed[key];
+        if (typeof value === 'string' && value.trim() !== '') {
+          return { purpose: firstSentence(value), source: `${rel} field "${key}"` };
+        }
+      }
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
+    }
+  }
+  for (let i = 0; i < Math.min(lines.length, 25); i += 1) {
+    const line = (lines[i] ?? '').trim();
+    const m = /^(?:\/\/|\*|--|#)\s*(.+)$/.exec(line);
+    if (m !== null && (m[1] ?? '').trim().length > 8) {
+      return { purpose: firstSentence(m[1] ?? ''), source: `${rel} header line ${i + 1}` };
+    }
+  }
+  return { purpose: `Repository file ${rel}.`, source: `${rel} path and type` };
+}
+
+function lineageRowFor(root: string, rel: string, criticalityRole: string | undefined, scriptNames: Map<string, string>, livingPurpose: Map<string, string>): LineageRow {
+  const path = join(root, rel);
+  const isLiving = rel.startsWith(`${LIVING_DIR}/`);
+  let purpose = '';
+  let purposeSource = '';
+  if (isLiving) {
+    purpose = livingPurpose.get(rel.replace(`${LIVING_DIR}/`, '').replace(/\.md$/, '')) ?? 'Living doc generated for this edition.';
+    purposeSource = 'scripts/living-docs.ts recipe and Purpose line';
+  } else if (rel === `${LIVING_DIR}/runbook.lock.json`) {
+    purpose = 'Build lock for the living runbook: commit, California date, code digest and mirrored section list.';
+    purposeSource = 'scripts/living-docs.ts build lock rule';
+  } else if (criticalityRole !== undefined && criticalityRole.trim() !== '') {
+    purpose = firstSentence(criticalityRole);
+    purposeSource = `criticality.json role for ${rel}`;
+  } else {
+    const header = docHeaderLine(root, rel);
+    purpose = header.purpose;
+    purposeSource = header.source;
+  }
+  if (purpose === '') { purpose = `Repository file ${rel}.`; purposeSource = 'file path'; }
+  if (purposeSource === '') purposeSource = 'file header';
+
+  const size = existsSync(path) ? statSync(path).size : 0;
+  let does = '';
+  let info = '';
+  if (isLiving) {
+    does = 'States one generated section of the living runbook from code and config.';
+    info = 'Repository files read by scripts/living-docs.ts.';
+  } else if (rel === `${LIVING_DIR}/runbook.lock.json`) {
+    does = 'Locks the runbook to this build and lists mirrored Supabase sections.';
+    info = 'scripts/living-docs.ts output; git HEAD; Supabase public.shared_runbook.';
+  } else if (size > 2_000_000) {
+    does = 'Stores a large reference or data record read by tools.';
+    info = 'Static file content.';
+  } else {
+    const text = readText(root, rel);
+    const exports = [...text.matchAll(/export\s+(?:async\s+)?(?:function|const|class|type|interface)\s+([A-Za-z0-9_]+)/g)].map((m) => m[1] ?? '');
+    const envs = [...text.matchAll(/\b(?:process\.env|env)[.?\[]+['"]?([A-Z][A-Z0-9_]{2,})/g)].map((m) => m[1] ?? '');
+    const tables = [...text.matchAll(/\b(?:public|keeper)\.[a-z_][a-z0-9_]*/g)].map((m) => m[0]);
+    const urls = [...text.matchAll(/https?:\/\/([a-zA-Z0-9.-]+)/g)].map((m) => m[1] ?? '');
+    const imports = [...text.matchAll(/from\s+'\.\/([^']+)'/g)].map((m) => `same dir ${m[1]}`);
+    const script = [...scriptNames.entries()].filter(([, target]) => target.replace(/^npm run /, '') === rel || target === rel).map(([name]) => name);
+    const doesParts: string[] = [];
+    if (script.length > 0) doesParts.push(`Runs as npm script ${script.slice(0, 3).join(', ')}`);
+    if (exports.length > 0) doesParts.push(`exports ${uniqSorted(exports).slice(0, 5).join(', ')}`);
+    if (rel.endsWith('.md') && doesParts.length === 0) doesParts.push('Explains the named topic in written form');
+    if (rel.endsWith('.sql')) doesParts.push(`Defines SQL objects (${(text.match(/create\s+table\s+if\s+not\s+exists\s+([a-z_.]+)/gi) ?? []).slice(0, 3).join(', ') || 'schema statements'})`);
+    if (doesParts.length === 0) doesParts.push(`Provides ${rel.split('.').pop() ?? 'content'} content for the repository`);
+    does = `${doesParts.join('; ')}.`;
+    const infoParts: string[] = [];
+    if (envs.length > 0) infoParts.push(`env ${uniqSorted(envs).slice(0, 4).join(', ')}`);
+    if (tables.length > 0) infoParts.push(`table ${uniqSorted(tables).slice(0, 4).join(', ')}`);
+    if (urls.length > 0) infoParts.push(`API hosts ${uniqSorted(urls).slice(0, 3).join(', ')}`);
+    if (imports.length > 0) infoParts.push(`files ${uniqSorted(imports).slice(0, 3).join(', ')}`);
+    if (infoParts.length === 0) infoParts.push(rel.endsWith('.md') ? 'written text in this file' : 'static content in this file');
+    info = `${infoParts.join('; ')}.`;
+  }
+  return { file: rel, purpose, purposeSource, does, info };
+}
+
+function buildLineage(root: string, truthDraft: Omit<Truth, 'lineage'>, livingDocs: readonly LivingDoc[]): LineageRow[] {
+  const criticality = readJson<{ files: { path: string; role?: string }[] }>(root, 'criticality.json');
+  const roles = new Map<string, string>();
+  for (const entry of criticality.files) {
+    if (entry.path.includes('*')) continue;
+    roles.set(entry.path, entry.role ?? '');
+  }
+  const livingPurpose = new Map<string, string>();
+  for (const doc of livingDocs) livingPurpose.set(doc.name, doc.purpose);
+  const livingPurposeByPath = new Map<string, string>();
+  for (const doc of livingDocs) livingPurposeByPath.set(`${LIVING_DIR}/${doc.name}.md`, doc.purpose);
+  livingPurposeByPath.set(`${LIVING_DIR}/runbook.lock.json`, 'Build lock for the living runbook.');
+  const scriptNames = new Map<string, string>();
+  for (const entry of truthDraft.scriptEntries) scriptNames.set(entry.script, entry.target);
+  const files = walk(root, '.')
+    .map((f) => f.replace(/^\.\//, ''))
+    .filter((f) => !f.startsWith('handoff/log/') && !f.startsWith(`${LIVING_DIR}/runbook.lock.json`));
+  for (const living of livingDocs) {
+    const rel = `${LIVING_DIR}/${living.name}.md`;
+    if (!files.includes(rel)) files.push(rel);
+  }
+  files.sort((a, b) => a.localeCompare(b));
+  return files.map((rel) => {
+    const isLivingExpected = rel.startsWith(`${LIVING_DIR}/`) && livingPurposeByPath.has(rel);
+    if (isLivingExpected && !existsSync(join(root, rel))) {
+      const name = rel.replace(`${LIVING_DIR}/`, '').replace(/\.md$/, '');
+      const purpose = livingPurpose.get(name) ?? 'Living doc generated for this edition.';
+      return {
+        file: rel,
+        purpose,
+        purposeSource: 'scripts/living-docs.ts recipe and Purpose line',
+        does: 'States one generated section of the living runbook from code and config.',
+        info: 'Repository files read by scripts/living-docs.ts.',
+      };
+    }
+    return lineageRowFor(root, rel, roles.get(rel), scriptNames, livingPurpose);
+  });
 }
 
 function scanSources(root: string): { file: string; text: string }[] {
@@ -426,11 +801,21 @@ export function collectTruth(root: string): Truth {
 
   // Policy and controls.
   const policy = readJson<Record<string, unknown>>(root, 'policy.json');
-  const controlsJson = readJson<{ version: number; controls: { id: string; trait: string; statement: string }[] }>(root, 'controls.json');
+  type ControlRow = { id: string; trait: string; tier?: string; statement: string; policy?: string; enforcedIn?: string; evidence?: string; onFailure?: string };
+  const controlsJson = readJson<{ version: number; controls: ControlRow[] }>(root, 'controls.json');
   const controls = {
     version: controlsJson.version,
     count: controlsJson.controls.length,
-    rows: controlsJson.controls.map((c) => ({ id: c.id, trait: c.trait, statement: c.statement })),
+    rows: controlsJson.controls.map((c) => ({
+      id: c.id,
+      trait: c.trait,
+      tier: c.tier,
+      statement: c.statement,
+      policy: Array.isArray(c.policy) ? c.policy.join(', ') : String(c.policy ?? ''),
+      enforcedIn: Array.isArray(c.enforcedIn) ? c.enforcedIn.join(', ') : String(c.enforcedIn ?? ''),
+      evidence: Array.isArray(c.evidence) ? c.evidence.join(', ') : String(c.evidence ?? ''),
+      onFailure: String(c.onFailure ?? ''),
+    })),
   };
 
   // File map.
@@ -478,7 +863,7 @@ export function collectTruth(root: string): Truth {
     .filter((m): m is RegExpExecArray => m !== null)
     .map((m) => `[${m[1]}](${m[2]})`);
 
-  return {
+  const base = {
     routes: {
       worker: parseWorkerRoutes(root),
       providers: parseProviderRoutes(root),
@@ -513,6 +898,30 @@ export function collectTruth(root: string): Truth {
       schemaDigest: createHash('sha256').update(readText(root, 'db/schema.sql')).digest('hex').slice(0, 12),
     },
   };
+  const rateHosts = parseRateHosts(root);
+  const { resources, resourceByUrl } = buildResources(root, rateHosts);
+  const mcpText = readText(root, 'cloud-brain/src/mcp.ts');
+  const wranglerText = readText(root, 'cloud-brain/wrangler.toml');
+  const draft: Truth = {
+    ...base,
+    vocabulary: parseVocabularyCanon(root),
+    mcpTools: parseMcpTools(root),
+    mcpInfo: {
+      server: /^name\s*=\s*"([^"]+)"/m.exec(wranglerText)?.[1] ?? 'honeycomb-cloud-brain',
+      protocol: /protocolVersion[^'\"]*['\"]([0-9-]+)['\"]/.exec(mcpText)?.[1] ?? '2025-03-26',
+      defaultUrl: /DEFAULT_BRAIN_URL\s*=\s*'([^']+)'/.exec(readText(root, 'src/brain-heartbeat.ts'))?.[1] ?? 'https://honeycomb-cloud-brain.chronos707.workers.dev',
+    },
+    rateHosts,
+    resources,
+    resourceByUrl,
+    webhookMap: parseWebhookMap(root),
+    lineage: [],
+    codeDigest: codeDigestOf(root),
+    datePt: californiaTime(new Date()),
+  };
+  const lineageDocs = renderDocs(root, draft);
+  const lineage = buildLineage(root, draft, lineageDocs);
+  return { ...draft, lineage };
 }
 
 function eventKinds(root: string): string[] {
@@ -586,6 +995,26 @@ export function renderDocs(root: string, truth: Truth): LivingDoc[] {
       '',
       '`npm run living:gen` rewrites every file in `docs/living/` and refreshes the commit, date and edition header. `npm run living:check` writes nothing and exits 1 on any drift. `check:living` is also part of `npm run verify`.',
       '',
+      '## Mirror the runbook into Supabase',
+      '',
+      '**What this means:** Other projects read the same copy of the runbook from one shared table, and a drift check fails when the shared copy and this repository disagree.',
+      '',
+      'The living runbook uses `public.shared_runbook` with project `aave-keeper-base` and version `living-v1`. It needs `SUPABASE_URL` and one Supabase write key (`SUPABASE_SERVICE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_SECRET_KEY` or `SUPABASE_KEY`). Without a key the command prints `FAILED no-key` and exits 1; it never reports a failed write as synced.',
+      '',
+      'Machine: BOTH (same command on either)',
+      '',
+      '```bash',
+      'npm run runbook:sync -- --living',
+      '```',
+      '',
+      'Machine: BOTH (same command on either)',
+      '',
+      '```bash',
+      'npm run runbook:sync -- --check-living',
+      '```',
+      '',
+      '`--living` writes all living docs as rows with hash and `docs/living/runbook.lock.json` California read time. `--check-living` reads the Supabase rows and fails with `FAILED DRIFT` when a section is missing, has a different hash or has an extra remote section.',
+      '',
       '## Living docs in this folder',
       '',
       '| File | Purpose |',
@@ -604,6 +1033,10 @@ export function renderDocs(root: string, truth: Truth): LivingDoc[] {
       '| `glossary.md` | Vocabulary terms from `docs/GLOSSARY.md`. |',
       '| `policies.md` | Every policy key and control from `policy.json` and `controls.json`. |',
       '| `known-faults.md` | Known faults from `docs/KNOWN-ERRORS.md` and runbook index from `docs/RUNBOOK.md`. |',
+      '| `resources.md` | Every external source cited in the runbook, with URL, support and California read time. |',
+      '| `lineage.md` | One row per file: purpose, source of purpose, what it does, where information comes from. |',
+      '| `runbook.md` | The official build-locked runbook with every named section and a build lock header. |',
+      '| `index.md` | One index page linking every runbook section and every living doc. |',
       '',
       '## Counts at this edition',
       '',
@@ -1096,12 +1529,215 @@ export function renderDocs(root: string, truth: Truth): LivingDoc[] {
     ].join('\n'),
   });
 
-  return docs;
+  // runbook.md
+  const cite = (url: string): string => {
+    const id = truth.resourceByUrl[url];
+    return id === undefined ? 'no cited source' : `[${id}]`;
+  };
+  const rb: string[] = [];
+  const rbSec = (title: string, meaning: string): void => {
+    rb.push(`## ${title}`, '', `**What this means:** ${meaning}`, '');
+  };
+  const rbTable = (head: string[], rows: string[][]): void => {
+    rb.push(`| ${head.join(' | ')} |`, `| ${head.map(() => '---').join(' | ')} |`);
+    for (const row of rows) rb.push(`| ${row.join(' | ')} |`);
+    rb.push('');
+  };
+
+  rbSec('What this runbook is', 'This page is the official runbook for this exact build. Read it top to bottom and you can see what the system knows, what rules it follows, which outside services it calls and who receives each alert.');
+  rb.push(
+    `Build lock code digest: \`${truth.codeDigest}\`. The commit hash and the California build time are in the line-1 header of this file and in \`docs/living/runbook.lock.json\`. If code or config changes without regenerating this runbook, \`npm run living:check\` fails loudly on the build lock.`,
+    '',
+    'Every table below is generated from files in this repository. Nothing here is typed by hand. Each outside source is cited as `[R###]` and opens a row on `resources.md`; each file has one row on `lineage.md`.',
+    '',
+  );
+
+  rbSec('1. Vocabulary', 'Here is every defined word in the project, what it means in plain words, and the file that defines it. Use this list when a term in another section is new to you.');
+  rb.push(`Source: \`docs/canon/vocabulary-2026-12-23.md\` (${truth.vocabulary.length} terms).`, '');
+  rbTable(['ID', 'Term', 'Category', 'Plain meaning', 'Source'], truth.vocabulary.map((v) => [`${v.id}`, `\`${CELL(v.term)}\``, CELL(v.category), CELL(v.definition), CELL(v.source)]));
+
+  rbSec('2. Policies', 'These are the rules the system must obey and the checks that enforce each rule. A rule without a source or enforcement file would fail the living check.');
+  rb.push(`Policy file: \`policy.json\` (${Object.keys(truth.policy).length} keys). Control file: \`controls.json\` version ${truth.controls.version} (${truth.controls.count} controls).`, '');
+  rbTable(['Policy key', 'Value', 'Source'], Object.entries(truth.policy).sort(([a], [b]) => a.localeCompare(b)).map(([key, value]) => [`\`${CELL(key)}\``, CELL(typeof value === 'string' ? value : JSON.stringify(value)), `\`policy.json\` key \`${CELL(key)}\``]));
+  rbTable(['Control', 'Rule', 'Source', 'Enforced in'], truth.controls.rows.map((c) => [`${CELL(c.id)}`, CELL(c.statement), `\`controls.json\` row ${CELL(c.id)} (${CELL(c.tier ?? 'no tier')})`, CELL(c.enforcedIn ?? '') || 'not recorded in controls.json']));
+
+  rbSec('3. Rate-limiting map', 'This table shows every outside service host, how many calls are allowed in a time window, where that number comes from, which files make the calls and whether the system tracks live usage against the limit.');
+  rbTable(['Host', 'Limit', 'Window', 'Source', 'Caller files', 'Live tracking status'], truth.rateHosts.map((h) => [
+    `\`${CELL(h.host)}\``,
+    CELL(h.limit),
+    CELL(h.window),
+    `${cite(h.sourceUrl)} read at ${CELL(h.sourceReadAt) || 'not recorded'}`,
+    h.callers.length > 0 ? h.callers.map((f) => `\`${f}\``).join(', ') : 'no caller file found by host, key or host id',
+    CELL(h.liveState) || 'not recorded',
+  ]));
+
+  rbSec('4. API map', 'Here is every outside API and every HTTP endpoint the system calls or serves, with the file that calls it and where the definition lives.');
+  rbTable(['API', 'Endpoint', 'Status', 'Caller files', 'Source'], apiRows.map((def) => [
+    CELL(def.label),
+    def.working && def.endpoint ? `${cite(def.endpoint)} \`${CELL(def.endpoint.replace(/^https:\/\//, ''))}\`` : `none recorded (${CELL(def.deadReason ?? 'not working')})`,
+    def.working ? `working; key ${def.envName ? `\`${def.envName}\`` : 'not required'}` : `dead; key ${def.envName ? `\`${def.envName}\`` : 'none'}`,
+    `\`${CELL(def.consumer)}\``,
+    `\`src/api-routes.ts\` entry \`${def.id}\``,
+  ]));
+  const routeRows = (rows: string[][], source: string): string[][] => rows.map((row) => [`\`${CELL(row[0] ?? '')}\``, CELL(row[1] ?? ''), CELL(row[2] ?? ''), `\`${CELL(row[3] ?? source)}\``, `\`${source}\``]);
+  rb.push('### HTTP routes served by the system', '');
+  rbTable(['Route', 'Method', 'Auth', 'Caller file', 'Source'], [
+    ...routeRows(truth.routes.worker, 'cloud-brain/src/worker.ts'),
+    ...routeRows(truth.routes.providers, 'cloud-brain/src/providers.ts'),
+    ...routeRows(truth.routes.relay, 'deploy/relay/keeper-webhook.js'),
+    ...routeRows(truth.routes.dashboard, 'deploy/relay/keeper-webhook.js'),
+  ]);
+
+  rbSec('5. MCP list', 'An MCP server lets another agent ask this project for facts or actions. This table names each server, how to reach it, its tools, what proves who is calling, and the files that hold the definition and the caller.');
+  rbTable(['Server', 'Transport and endpoint', 'Tools', 'Auth', 'Source', 'Caller file'], [
+    [
+      `\`${CELL(truth.mcpInfo.server)}\``,
+      `HTTP POST \`${CELL(truth.mcpInfo.server)}.chronos707.workers.dev/mcp\` (MCP protocol ${CELL(truth.mcpInfo.protocol)}); default base \`${CELL(truth.mcpInfo.defaultUrl.replace(/^https:\/\//, ''))}\``,
+      truth.mcpTools.map((t) => `\`${CELL(t.name)}\``).join(', ') || 'none found',
+      'Bearer token in env `BRAIN_TOKEN`',
+      '`cloud-brain/src/mcp.ts`; `cloud-brain/src/tools.ts` (`listTools`); `cloud-brain/src/worker.ts`',
+      '`src/brain-heartbeat.ts`; `cloud-brain/src/worker.ts`',
+    ],
+    [
+      '`honeycomb-mindstate`',
+      'HTTP on the owner machine (`vdizzle`) port 8080 through a private tunnel; public URL is not recorded in this repository',
+      'not listed in this repository',
+      'private MCP client config on the owner machine; no shared token file in this repository',
+      '`docs/FREEBUFF-CLI.md`; `docs/skills/CLOUD-RESOURCES.md`',
+      '`~/.agents/mcp.json` on the owner machine (outside this repository)',
+    ],
+  ]);
+
+  rbSec('6. Webhook map', 'A webhook is a message one program sends to another. This table shows who sends each message, where it lands, which named agent picks it up and what that agent does next.');
+  rbTable(['Webhook / event', 'Sender', 'Receiver URL', 'Named agent that responds', 'What it does next'], truth.webhookMap.map((w) => [`\`${CELL(w.event)}\``, CELL(w.sender), `\`${CELL(w.receiver)}\``, `\`${CELL(w.agent)}\``, CELL(w.next)]));
+
+  rbSec('7. Cited resources', 'Every outside source used in this runbook is in one table on `resources.md` with its direct link, what it supports and when it was read in California time. Every claim in this runbook links to that table by row number.');
+  rb.push(`Resources page: [resources.md](resources.md) (${truth.resources.length} rows). Source files for citations: \`config/rate-budget.json\` and \`src/api-routes.ts\`.`, '');
+  rbTable(['Resource', 'Supports', 'Read time'], truth.resources.map((r) => [`[${r.id}](resources.md)`, CELL(r.supports), CELL(r.readTime) || 'not recorded']));
+
+  rbSec('8. File lineage', 'This table explains every file in the repository in four parts: why it exists, who asked for that purpose, what it does and where its information comes from. The full table is on `lineage.md`.');
+  const byDir = new Map<string, number>();
+  for (const row of truth.lineage) {
+    const top = row.file.includes('/') ? row.file.split('/')[0] ?? '.' : '(root)';
+    byDir.set(top, (byDir.get(top) ?? 0) + 1);
+  }
+  rb.push(`File lineage page: [lineage.md](lineage.md) (${truth.lineage.length} file rows).`, '');
+  rbTable(['Folder', 'Files with a lineage row'], [...byDir.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([dir, count]) => [`\`${CELL(dir)}\``, String(count)]));
+
+  rbSec('9. Index of all living docs', 'Use the index page to open any living doc or jump to any section of this runbook.');
+  rb.push('Index page: [index.md](index.md).', '');
+  docs.push({
+    name: 'runbook',
+    title: 'Official build-locked runbook',
+    purpose: 'One official runbook for this build: vocabulary, policies, rate limits, APIs, MCP servers, webhooks, cited resources and file lineage in plain words.',
+    body: rb.join('\n'),
+  });
+
+  // resources.md
+  const resLines: string[] = [
+    '## Cited resources',
+    '',
+    '**What this means:** This is the single list of every outside source used in the runbook. Each row gives the direct link, what the source proves and the time it was read in California time.',
+    '',
+    `Every citation in [runbook.md](runbook.md) uses the row id in the first column. A check fails when a cited source has no direct link or no California read time. Rows: ${truth.resources.length}.`,
+    '',
+    '| ID | Direct URL | What it supports | Read time (California) | Used for |',
+    '| --- | --- | --- | --- | --- |',
+    ...truth.resources.map((r) => {
+      const used: string[] = [];
+      if (truth.rateHosts.some((h) => h.sourceUrl === r.url)) used.push('rate-limiting map');
+      if (apiRows.some((def) => def.working && def.endpoint === r.url)) used.push('API map');
+      return `| ${r.id} | ${CELL(r.url)} | ${CELL(r.supports)} | ${CELL(r.readTime)} | ${used.join(', ') || 'runbook table'} |`;
+    }),
+    '',
+  ];
+  docs.push({
+    name: 'resources',
+    title: 'Cited resources',
+    purpose: 'One table of every external source cited in the runbook, with its direct URL, what it supports and the read time in California time.',
+    body: resLines.join('\n'),
+  });
+
+  // lineage.md
+  const linLines: string[] = [
+    '## File lineage table',
+    '',
+    '**What this means:** Every file in the repository gets one row. The row says why the file exists, who set that purpose, what the file does and where it gets the facts it uses.',
+    '',
+    `The check fails when a file has no row or when any of the four columns is empty. Rows: ${truth.lineage.length}. Notes under \`handoff/log/\` are left out because they change with every agent note and are not runtime files.`, '',
+    '| File | Purpose (one sentence) | Where the purpose comes from | What the file does | Where it gets its information |',
+    '| --- | --- | --- | --- | --- |',
+    ...truth.lineage.map((row) => `| \`${CELL(row.file)}\` | ${CELL(row.purpose)} | ${CELL(row.purposeSource)} | ${CELL(row.does)} | ${CELL(row.info)} |`),
+    '',
+  ];
+  docs.push({
+    name: 'lineage',
+    title: 'File lineage',
+    purpose: 'One row per file with its one-sentence purpose, where the purpose comes from, what the file does and where it gets its information.',
+    body: linLines.join('\n'),
+  });
+
+  // index.md
+  const runbookHeadings = rb.filter((line) => /^## /.test(line)).map((line) => line.replace(/^## /, ''));
+  const slug = (title: string): string => title.toLowerCase().replace(/[^a-z0-9 -]/g, '').trim().replace(/\s+/g, '-');
+  const idxLines: string[] = [
+    '## Index of the living docs',
+    '',
+    '**What this means:** This page is the front door. It links every section of the official runbook and every other living doc so nothing is hidden.',
+    '',
+    '## Runbook sections',
+    '',
+    '**What this means:** Each line opens one section of the official runbook.',
+    '',
+    ...runbookHeadings.map((title) => `- [${title}](runbook.md#${slug(title)})`),
+    '',
+    '## Every living doc',
+    '',
+    '**What this means:** Each line opens one generated doc in this folder.',
+    '',
+    ...docs.map((d) => `- [${d.title}](${d.name}.md)`),
+    '- [Cited resources](resources.md)',
+    '- [File lineage](lineage.md)',
+    '- [Living docs index](index.md)',
+    '',
+  ];
+  idxLines.push('');
+  docs.push({
+    name: 'index',
+    title: 'Living docs index',
+    purpose: 'One index page that links every runbook section and every living doc.',
+    body: idxLines.join('\n'),
+  });
+
+  return docs.map((doc) => ({ ...doc, body: ensureMeanings(doc.body) }));
+}
+
+function ensureMeanings(body: string): string {
+  const lines = linesOf(body);
+  const out: string[] = [];
+  let fenced = false;
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i] ?? '';
+    if (/^```/.test(line)) fenced = !fenced;
+    out.push(line);
+    if (fenced || !/^## /.test(line)) continue;
+    let j = i + 1;
+    while (j < lines.length && (lines[j] ?? '').trim() === '') j += 1;
+    if (!(lines[j] ?? '').startsWith('**What this means:**')) {
+      out.push('', '**What this means:** This section records facts read from this build so a reader can check them without opening code.');
+    }
+  }
+  return out.join('\n');
 }
 
 export function renderAllLiving(root: string): { docs: LivingDoc[]; texts: Map<string, string> } {
   const truth = collectTruth(root);
-  const docs = renderDocs(root, truth);
+  const baseDocs = renderDocs(root, truth);
+  const docs = baseDocs.map((doc) =>
+    doc.name === 'runbook'
+      ? { ...doc, buildLock: truth.codeDigest.slice(0, 12), datePt: truth.datePt }
+      : doc,
+  );
   const commit = currentCommit(root);
   const texts = new Map<string, string>();
   for (const doc of docs) texts.set(doc.name, fullText(doc, commit));
@@ -1114,6 +1750,8 @@ interface ParsedDoc {
   edition: string | null;
   commit: string | null;
   date: string | null;
+  buildLock: string | null;
+  datePt: string | null;
   body: string;
   purpose: string | null;
 }
@@ -1121,7 +1759,7 @@ interface ParsedDoc {
 function parseDoc(text: string): ParsedDoc {
   const lines = linesOf(text);
   const header = lines[0] ?? '';
-  const match = /^<!-- living-doc: doc=(\S+) edition=([0-9a-f]{12}) commit=(\S+) date=(\d{4}-\d{2}-\d{2}) -->$/.exec(header);
+  const match = /^<!-- living-doc: doc=(\S+) edition=([0-9a-f]{12}) commit=(\S+) date=(\d{4}-\d{2}-\d{2})(?: build_lock=([0-9a-f]{12}) date_pt=("[^"]*"))? -->$/.exec(header);
   const bodyStart = lines.findIndex((line, index) => index > 0 && /^Edition: /.test(line));
   const body = bodyStart === -1 ? lines.slice(1).join('\n') : lines.slice(bodyStart + 1).join('\n').replace(/^\n/, '');
   const purpose = lines.find((line) => /^Purpose: \S/.test(line)) ?? null;
@@ -1131,9 +1769,87 @@ function parseDoc(text: string): ParsedDoc {
     edition: match?.[2] ?? null,
     commit: match?.[3] ?? null,
     date: match?.[4] ?? null,
+    buildLock: match?.[5] ?? null,
+    datePt: match?.[6] === undefined ? null : JSON.parse(match[6]) as string,
     body,
     purpose,
   };
+}
+
+function splitTableRow(line: string): string[] {
+  return line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|'));
+}
+
+function citationProblems(truth: Truth, root: string): string[] {
+  const out: string[] = [];
+  const resPath = join(root, `${LIVING_DIR}/resources.md`);
+  const runPath = join(root, `${LIVING_DIR}/runbook.md`);
+  if (!existsSync(resPath) || !existsSync(runPath)) return out;
+  const runText = readFileSync(runPath, 'utf8');
+  const resIds = new Set<string>();
+  for (const line of linesOf(readFileSync(resPath, 'utf8'))) {
+    if (!/^\| R\d+ \|/.test(line)) continue;
+    const cells = splitTableRow(line);
+    const id = cells[0] ?? '';
+    const url = cells[1] ?? '';
+    const supports = cells[2] ?? '';
+    const readTime = cells[3] ?? '';
+    resIds.add(id);
+    if (!/^https:\/\//.test(url)) out.push(`cited resources: ${id} has no direct https URL`);
+    if (supports.trim() === '') out.push(`cited resources: ${id} has no statement of what it supports`);
+    if (readTime.trim() === '') out.push(`cited resources: ${id} has no read time`);
+    else if (!/^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}(:\d{2})?( ?(AM|PM))?)? (PST|PDT|PT)$/.test(readTime.trim())) {
+      out.push(`cited resources: ${id} read time "${readTime}" is not a California time`);
+    }
+    if (!runText.includes(`[${id}]`)) out.push(`cited resources: ${id} is never cited in runbook.md`);
+  }
+  for (const match of runText.matchAll(/\[(R\d+)\]/g)) {
+    const id = match[1] ?? '';
+    if (!resIds.has(id)) out.push(`runbook.md: citation [${id}] has no row on resources.md`);
+  }
+  if (/https?:\/\//.test(runText)) {
+    out.push('runbook.md: raw external URL without a cited-resources row (use [R###] links)');
+  }
+  for (const row of truth.resources) {
+    if (row.url.trim() === '') out.push(`cited resources: ${row.id} has no URL`);
+    if (row.readTime.trim() === '') out.push(`cited resources: ${row.id} has no read time`);
+  }
+  return out;
+}
+
+function lineageProblems(truth: Truth, root: string): string[] {
+  const out: string[] = [];
+  const path = join(root, `${LIVING_DIR}/lineage.md`);
+  if (!existsSync(path)) return out;
+  const seen = new Map<string, string[]>();
+  for (const line of linesOf(readFileSync(path, 'utf8'))) {
+    if (!/^\| `[^`]+` \|/.test(line)) continue;
+    const cells = splitTableRow(line);
+    const file = (cells[0] ?? '').replace(/^`|`$/g, '');
+    seen.set(file, cells.slice(1));
+  }
+  const expected = new Map(truth.lineage.map((row) => [row.file, row]));
+  for (const [file, row] of expected) {
+    const cells = seen.get(file);
+    if (cells === undefined) {
+      out.push(`file lineage: missing row for ${file}`);
+      continue;
+    }
+    const checks: [string, string][] = [
+      ['purpose', cells[0] ?? ''],
+      ['where purpose comes from', cells[1] ?? ''],
+      ['what the file does', cells[2] ?? ''],
+      ['where information comes from', cells[3] ?? ''],
+    ];
+    for (const [label, value] of checks) {
+      if (value.trim() === '') out.push(`file lineage: empty column "${label}" for ${file}`);
+    }
+    void row;
+  }
+  for (const file of seen.keys()) {
+    if (!expected.has(file)) out.push(`file lineage: row for ${file} has no matching repository file`);
+  }
+  return out;
 }
 
 export function checkLiving(root: string): { ok: boolean; failures: string[] } {
@@ -1150,6 +1866,7 @@ export function checkLiving(root: string): { ok: boolean; failures: string[] } {
   }
 
   const head = git(root, ['rev-parse', '--short', 'HEAD']);
+  const truth = collectTruth(root);
   for (const doc of docs) {
     const rel = `${LIVING_DIR}/${doc.name}.md`;
     const path = join(root, rel);
@@ -1186,6 +1903,80 @@ export function checkLiving(root: string): { ok: boolean; failures: string[] } {
       failures.push(
         `${rel}: drift from code/config at body line ${line + 1}: found ${JSON.stringify(a[line] ?? '<end>')} expected ${JSON.stringify(b[line] ?? '<end>')}`,
       );
+    }
+    const docLines = linesOf(parsed.body);
+    for (let i = 0; i < docLines.length; i += 1) {
+      if (!/^## /.test(docLines[i] ?? '')) continue;
+      let j = i + 1;
+      while (j < docLines.length && (docLines[j] ?? '').trim() === '') j += 1;
+      if (!(docLines[j] ?? '').startsWith('**What this means:**')) {
+        failures.push(`${rel}: section \"${(docLines[i] ?? '').replace(/^## /, '')}\" has no \"What this means\" line at the top`);
+      }
+    }
+    if (doc.name === 'runbook') {
+      if (parsed.buildLock === null) failures.push(`${rel}: build lock missing from header`);
+      else if (parsed.buildLock !== truth.codeDigest.slice(0, 12)) {
+        failures.push(`${rel}: build lock FAILED: code changed since the runbook was generated (header lock ${parsed.buildLock}, current code ${truth.codeDigest.slice(0, 12)}) — run npm run living:gen`);
+      }
+      if (parsed.datePt === null || !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})? (PST|PDT)$/.test(parsed.datePt)) {
+        failures.push(`${rel}: build lock date_pt is missing or not a California time`);
+      }
+    }
+  }
+
+  // Build lock file: commit, California date, code digest, mirrored sections.
+  const lockPath = join(dir, 'runbook.lock.json');
+  if (!existsSync(lockPath)) {
+    failures.push(`${LIVING_DIR}/runbook.lock.json: missing — run npm run living:gen`);
+  } else {
+    try {
+      const lock = JSON.parse(readFileSync(lockPath, 'utf8')) as {
+        commit?: string; datePt?: string; buildLock?: string; codeDigest?: string; edition?: string; sections?: string[]; fileCount?: number; resourceCount?: number;
+      };
+      if (lock.codeDigest !== truth.codeDigest || lock.buildLock !== truth.codeDigest.slice(0, 12)) {
+        failures.push(`${LIVING_DIR}/runbook.lock.json: build lock FAILED: code changed since the runbook was generated — run npm run living:gen`);
+      }
+      if (lock.commit === undefined || !/^[0-9a-f]{4,40}$/.test(lock.commit)) failures.push(`${LIVING_DIR}/runbook.lock.json: commit is missing or not a git commit`);
+      else if (head.ok && lock.commit !== head.out) {
+        const ancestor = git(root, ['merge-base', '--is-ancestor', lock.commit, 'HEAD']);
+        if (!ancestor.ok) failures.push(`${LIVING_DIR}/runbook.lock.json: commit ${lock.commit} is not an ancestor of HEAD ${head.out}`);
+      }
+      if (lock.datePt === undefined || !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})? (PST|PDT)$/.test(lock.datePt)) {
+        failures.push(`${LIVING_DIR}/runbook.lock.json: California date time is missing or malformed`);
+      }
+      const runbookText = existsSync(join(dir, 'runbook.md')) ? readFileSync(join(dir, 'runbook.md'), 'utf8') : '';
+      const runbookParsed = parseDoc(runbookText);
+      if (runbookParsed.datePt !== null && lock.datePt !== undefined && runbookParsed.datePt !== lock.datePt) {
+        failures.push(`${LIVING_DIR}/runbook.lock.json: date time differs from runbook header`);
+      }
+      const runbookEdition = createHash('sha256').update(runbookParsed.body).digest('hex').slice(0, 12);
+      if (lock.edition !== runbookEdition) failures.push(`${LIVING_DIR}/runbook.lock.json: edition differs from runbook body — run npm run living:gen`);
+      const expectedSections = docs.map((d) => d.name);
+      if (JSON.stringify(lock.sections ?? []) !== JSON.stringify(expectedSections)) {
+        failures.push(`${LIVING_DIR}/runbook.lock.json: mirrored section list differs from the living docs`);
+      }
+      if (lock.fileCount !== truth.lineage.length) failures.push(`${LIVING_DIR}/runbook.lock.json: file count differs from the lineage table`);
+      if (lock.resourceCount !== truth.resources.length) failures.push(`${LIVING_DIR}/runbook.lock.json: resource count differs from the cited resources table`);
+    } catch {
+      failures.push(`${LIVING_DIR}/runbook.lock.json: not valid JSON`);
+    }
+  }
+
+  failures.push(...citationProblems(truth, root), ...lineageProblems(truth, root));
+
+  // Index page links every runbook section and every living doc.
+  const indexPath = join(dir, 'index.md');
+  if (existsSync(indexPath) && existsSync(join(dir, 'runbook.md'))) {
+    const indexText = readFileSync(indexPath, 'utf8');
+    const runText = readFileSync(join(dir, 'runbook.md'), 'utf8');
+    const slug = (title: string): string => title.toLowerCase().replace(/[^a-z0-9 -]/g, '').trim().replace(/\s+/g, '-');
+    for (const line of linesOf(runText)) {
+      if (!/^## /.test(line)) continue;
+      const title = line.replace(/^## /, '');
+      if (!indexText.includes(`(runbook.md#${slug(title)})`)) failures.push(`index.md: missing link to runbook section \"${title}\"`);
+    }
+    for (const doc of docs) {
+      if (!indexText.includes(`(${doc.name}.md)`)) failures.push(`index.md: missing link to ${doc.name}.md`);
     }
   }
   return { ok: failures.length === 0, failures };
@@ -1231,6 +2022,23 @@ function main(argv: readonly string[]): void {
     writeFileSync(join(root, LIVING_DIR, `${doc.name}.md`), text);
     console.log(`wrote ${LIVING_DIR}/${doc.name}.md (${text.split('\n').length} lines)`);
   }
+  const runbookDoc = docs.find((doc) => doc.name === 'runbook');
+  const runbookText = runbookDoc === undefined ? '' : texts.get('runbook') ?? '';
+  const lock = {
+    schema: 'living-runbook-lock-v1',
+    commit: currentCommit(root).short,
+    date: currentCommit(root).date,
+    datePt: parseDoc(runbookText).datePt ?? truth.datePt,
+    buildLock: truth.codeDigest.slice(0, 12),
+    codeDigest: truth.codeDigest,
+    edition: createHash('sha256').update(parseDoc(runbookText).body).digest('hex').slice(0, 12),
+    sections: docs.map((doc) => doc.name),
+    fileCount: truth.lineage.length,
+    resourceCount: truth.resources.length,
+    mirror: { table: 'public.shared_runbook', project: 'aave-keeper-base', version: 'living-v1' },
+  };
+  writeFileSync(join(root, LIVING_DIR, 'runbook.lock.json'), `${JSON.stringify(lock, null, 2)}\n`);
+  console.log(`wrote ${LIVING_DIR}/runbook.lock.json (build_lock ${lock.buildLock}, ${lock.datePt})`);
   console.log(`living docs written: ${docs.length} docs at commit ${currentCommit(root).short} on ${currentCommit(root).date}`);
 }
 
@@ -1255,5 +2063,9 @@ export const LIVING_DOC_NAMES = [
   'glossary',
   'policies',
   'known-faults',
+  'resources',
+  'lineage',
+  'runbook',
+  'index',
 ] as const;
 

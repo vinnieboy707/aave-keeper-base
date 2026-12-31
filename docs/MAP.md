@@ -5,11 +5,11 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 320 |
-| Exported functions | 1258 |
-| Calls mapped | 6350 |
-| Tested by a call | 1258 |
-| Untested | 0 |
+| Modules | 321 |
+| Exported functions | 1262 |
+| Calls mapped | 6484 |
+| Tested by a call | 1260 |
+| Untested | 2 |
 
 ## What the map records
 
@@ -2954,6 +2954,15 @@
 | `hasTestTitle` | 86 | `source: string`, `title: string` | boolean (partial) | none | `includes`, `replace` | yes |
 | `validateKnownErrors` | 97 | `input: ValidationInput` | { problems: string[]; orphans: string[] } · keys: `orphans`, `problems` | none | `Number`, `String`, `add`, `exec`, `fail`, `has`, `hasTestTitle`, `isInteger`, `push`, `readFile`, `trim` | yes |
 
+## `scripts/living-docs.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `collectTruth` | 682 | `root: string` | Truth (partial) · keys: `lineage`, `name`, `required`, `script`, `stores`, `target` | none | `String`, `add`, `arrayOf`, `buildLineage`, `buildResources`, `californiaTime`, `codeDigestOf`, `createHash`, `digest`, `endsWith`, `entries`, `escapeRe`, `exec`, `existsSync`, `filter`, `find`, `get`, `has`, `includes`, `isArray`, `isFile`, `join`, `linesOf`, `localeCompare`, `map`, `matchAll`, `parseDashboardRoutes`, `parseEnvExample`, `parseGithubWorkflows`, `parseMcpTools`, `parseProviderRoutes`, `parseRateHosts`, `parseRelayRoutes`, `parseSchemaFile`, `parseSystemd`, `parseVocabularyCanon`, `parseWebhookMap`, `parseWorkerRoutes`, `push`, `readFileSync`, `readJson`, `readText`, `relayTextFromRoot`, `renderDocs`, `replace`, `scanSources`, `set`, `slice`, `sort`, `split`, `startsWith`, `statSync`, `test`, `trim`, `uniqSorted`, `update`, `walk` | yes |
+| `renderDocs` | 957 | `root: string`, `truth: Truth` | LivingDoc[] (partial) | none | `CELL`, `String`, `agentEvents`, `cite`, `ensureMeanings`, `entries`, `eventKinds`, `filter`, `get`, `includes`, `isArray`, `join`, `keys`, `localeCompare`, `loudKinds`, `map`, `pop`, `priceSources`, `push`, `rbSec`, `rbTable`, `readJson`, `readText`, `relayEventKinds`, `replace`, `routeRows`, `set`, `slice`, `slug`, `some`, `sort`, `split`, `stringify`, `test`, `toLowerCase`, `toUpperCase`, `trim`, `walk` | no |
+| `renderAllLiving` | 1733 | `root: string` | { docs: LivingDoc[]; texts: Map<string, string> } · keys: `docs`, `texts` | none | `collectTruth`, `currentCommit`, `fullText`, `map`, `renderDocs`, `set`, `slice` | yes |
+| `checkLiving` | 1855 | `root: string` | { ok: boolean; failures: string[] } · keys: `failures`, `ok` | none | `citationProblems`, `collectTruth`, `createHash`, `digest`, `endsWith`, `existsSync`, `get`, `git`, `has`, `includes`, `join`, `lineageProblems`, `linesOf`, `map`, `max`, `parse`, `parseDoc`, `push`, `readFileSync`, `readdirSync`, `renderAllLiving`, `replace`, `slice`, `slug`, `some`, `sort`, `startsWith`, `stringify`, `test`, `toLowerCase`, `trim`, `update` | no |
+
 ## `scripts/phone-live.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
@@ -3015,3 +3024,5 @@
 A function with no test call is not done. The ledger records the ones that
 existed when the check was added; a new one fails `npm run integrity`.
 
+- `scripts/living-docs.ts#renderDocs` (line 957)
+- `scripts/living-docs.ts#checkLiving` (line 1855)

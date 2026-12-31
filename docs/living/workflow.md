@@ -1,13 +1,15 @@
-<!-- living-doc: doc=workflow edition=d2e54f4cec20 commit=111032b0 date=2026-12-31 -->
+<!-- living-doc: doc=workflow edition=cfd698f4a4ad commit=78bf7e67 date=2026-12-31 -->
 # Workflow — jobs, schedules, triggers and order
 
 Purpose: List every job, its schedule or trigger, its command and its order from the real schedule and Worker config.
 
-Edition: commit 111032b0 | date 2026-12-31 | edition d2e54f4cec20
+Edition: commit 78bf7e67 | date 2026-12-31 | edition cfd698f4a4ad
 
 Jobs are listed with their order, schedule or trigger, command and output. Order is the order in `config/ops-schedule.json` and the runtime entry order from `package.json` and the Worker.
 
 ## Runtime entry points
+
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
 
 | Script | Command | Target |
 | --- | --- | --- |
@@ -22,6 +24,8 @@ Jobs are listed with their order, schedule or trigger, command and output. Order
 | `start` | `node dist/index.js` | `(inline command)` |
 
 ## Scheduled ops jobs (in order)
+
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
 
 | Order | Job | Command | Schedule | Readable | Output | Depends on |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -41,6 +45,8 @@ Jobs are listed with their order, schedule or trigger, command and output. Order
 
 ## systemd timers
 
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
+
 | Timer | Schedule | Service | ExecStart |
 | --- | --- | --- | --- |
 | `deploy/systemd/aave-keeper-crossing-watch.timer` | `hourly` | `aave-keeper-crossing-watch.service` | `/bin/sh -c 'npm run crossing:watch -- --append-history'` |
@@ -48,6 +54,8 @@ Jobs are listed with their order, schedule or trigger, command and output. Order
 | `deploy/systemd/keeper-review.timer` | `2min, 5min` | `keeper-review.service` | `/usr/bin/env npm run --silent review:idle -- --once` |
 
 ## Cloud Brain Worker crons
+
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
 
 Declared in `cloud-brain/wrangler.toml` and routed in `cloud-brain/src/cron.ts`.
 
@@ -61,6 +69,8 @@ All declared crons in wrangler.toml: `*/5 * * * *`, `*/15 * * * *`, `7 * * * *`.
 
 ## GitHub Actions workflows
 
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
+
 | File | Name | Triggers | Jobs |
 | --- | --- | --- | --- |
 | `.github/workflows/deploy.yml` | deploy | workflow_dispatch | deploy |
@@ -68,6 +78,8 @@ All declared crons in wrangler.toml: `*/5 * * * *`, `*/15 * * * *`, `7 * * * *`.
 | `.github/workflows/verify.yml` | verify | pull_request, push | verify |
 
 ## Keeper head triggers
+
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
 
 Defined in `src/triggers.ts`. Each flag is read from env; default is from `DEFAULT_TRIGGER_FLAGS`.
 

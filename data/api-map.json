@@ -1817,6 +1817,7 @@
             "scripts/agent-fleet.ts",
             "scripts/audit-seal.ts",
             "scripts/caps-check.ts",
+            "scripts/living-docs.ts",
             "scripts/policy-check.ts",
             "scripts/preflight.ts",
             "scripts/sanctions-refresh.ts",
@@ -3271,6 +3272,7 @@
             "scripts/guide.ts",
             "scripts/headstart.ts",
             "scripts/keeper-command.ts",
+            "scripts/living-docs.ts",
             "scripts/loops-check.ts",
             "scripts/opportunity-radar.ts",
             "scripts/pool-scan.ts",
@@ -3561,6 +3563,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/living-docs.ts",
             "scripts/profit-report.ts",
             "scripts/repair.ts",
             "src/arbitrage-playbooks.ts",
@@ -17494,7 +17497,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/env-canon-check.ts"
+            "scripts/env-canon-check.ts",
+            "scripts/living-docs.ts"
           ]
         },
         {
@@ -24498,6 +24502,7 @@
             "scripts/latency.ts",
             "scripts/ledger-open.ts",
             "scripts/ledger-verify.ts",
+            "scripts/living-docs.ts",
             "scripts/loop.ts",
             "scripts/loops-check.ts",
             "scripts/make-a-trade.ts",
@@ -33460,6 +33465,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/living-docs.ts",
             "src/site-pages.ts",
             "src/spec.ts"
           ]
@@ -52072,6 +52078,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/living-docs.ts",
             "src/config.ts"
           ]
         },
@@ -53085,6 +53092,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/living-docs.ts",
             "scripts/vocabulary-canon-check.ts"
           ]
         },
@@ -53979,6 +53987,7 @@
           ],
           "callers": [
             "scripts/continuous-runner.ts",
+            "scripts/living-docs.ts",
             "scripts/preflight.ts",
             "src/close-approach.ts",
             "src/keeper.ts",
@@ -54104,6 +54113,7 @@
           "refusals": [],
           "callers": [
             "scripts/continuous-runner.ts",
+            "scripts/living-docs.ts",
             "src/keeper.ts",
             "src/watch-near-alerts.ts"
           ]
@@ -54142,6 +54152,7 @@
           "refusals": [],
           "callers": [
             "scripts/continuous-runner.ts",
+            "scripts/living-docs.ts",
             "src/keeper.ts"
           ]
         }
@@ -61610,6 +61621,318 @@
       "functions": []
     },
     {
+      "path": "scripts/living-docs.ts",
+      "sha256": "a45965a613ebc61e1ae2579b66a8e9568b1953e98ec281a0902b93f815a6aad7",
+      "lines": 2072,
+      "imports": [
+        {
+          "local": "createHash",
+          "imported": "createHash",
+          "from": "node:crypto"
+        },
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readdirSync",
+          "imported": "readdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "statSync",
+          "imported": "statSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "resolve",
+          "imported": "resolve",
+          "from": "node:path"
+        },
+        {
+          "local": "spawnSync",
+          "imported": "spawnSync",
+          "from": "node:child_process"
+        },
+        {
+          "local": "API_ROUTES",
+          "imported": "API_ROUTES",
+          "from": "../src/api-routes.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "scripts/living-docs.ts",
+          "name": "collectTruth",
+          "line": 682,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "Truth",
+          "returnKeys": [
+            "lineage",
+            "name",
+            "required",
+            "script",
+            "stores",
+            "target"
+          ],
+          "complete": false,
+          "calls": [
+            "String",
+            "add",
+            "arrayOf",
+            "buildLineage",
+            "buildResources",
+            "californiaTime",
+            "codeDigestOf",
+            "createHash",
+            "digest",
+            "endsWith",
+            "entries",
+            "escapeRe",
+            "exec",
+            "existsSync",
+            "filter",
+            "find",
+            "get",
+            "has",
+            "includes",
+            "isArray",
+            "isFile",
+            "join",
+            "linesOf",
+            "localeCompare",
+            "map",
+            "matchAll",
+            "parseDashboardRoutes",
+            "parseEnvExample",
+            "parseGithubWorkflows",
+            "parseMcpTools",
+            "parseProviderRoutes",
+            "parseRateHosts",
+            "parseRelayRoutes",
+            "parseSchemaFile",
+            "parseSystemd",
+            "parseVocabularyCanon",
+            "parseWebhookMap",
+            "parseWorkerRoutes",
+            "push",
+            "readFileSync",
+            "readJson",
+            "readText",
+            "relayTextFromRoot",
+            "renderDocs",
+            "replace",
+            "scanSources",
+            "set",
+            "slice",
+            "sort",
+            "split",
+            "startsWith",
+            "statSync",
+            "test",
+            "trim",
+            "uniqSorted",
+            "update",
+            "walk"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "scripts/living-docs.ts",
+          "name": "renderDocs",
+          "line": 957,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "truth",
+              "type": "Truth",
+              "optional": false
+            }
+          ],
+          "returns": "LivingDoc[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "CELL",
+            "String",
+            "agentEvents",
+            "cite",
+            "ensureMeanings",
+            "entries",
+            "eventKinds",
+            "filter",
+            "get",
+            "includes",
+            "isArray",
+            "join",
+            "keys",
+            "localeCompare",
+            "loudKinds",
+            "map",
+            "pop",
+            "priceSources",
+            "push",
+            "rbSec",
+            "rbTable",
+            "readJson",
+            "readText",
+            "relayEventKinds",
+            "replace",
+            "routeRows",
+            "set",
+            "slice",
+            "slug",
+            "some",
+            "sort",
+            "split",
+            "stringify",
+            "test",
+            "toLowerCase",
+            "toUpperCase",
+            "trim",
+            "walk"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "scripts/living-docs.ts",
+          "name": "renderAllLiving",
+          "line": 1733,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "{ docs: LivingDoc[]; texts: Map<string, string> }",
+          "returnKeys": [
+            "docs",
+            "texts"
+          ],
+          "complete": true,
+          "calls": [
+            "collectTruth",
+            "currentCommit",
+            "fullText",
+            "map",
+            "renderDocs",
+            "set",
+            "slice"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "scripts/living-docs.ts",
+          "name": "checkLiving",
+          "line": 1855,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "{ ok: boolean; failures: string[] }",
+          "returnKeys": [
+            "failures",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "citationProblems",
+            "collectTruth",
+            "createHash",
+            "digest",
+            "endsWith",
+            "existsSync",
+            "get",
+            "git",
+            "has",
+            "includes",
+            "join",
+            "lineageProblems",
+            "linesOf",
+            "map",
+            "max",
+            "parse",
+            "parseDoc",
+            "push",
+            "readFileSync",
+            "readdirSync",
+            "renderAllLiving",
+            "replace",
+            "slice",
+            "slug",
+            "some",
+            "sort",
+            "startsWith",
+            "stringify",
+            "test",
+            "toLowerCase",
+            "trim",
+            "update"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        }
+      ]
+    },
+    {
       "path": "scripts/loop.ts",
       "sha256": "2b5e561dbc5567c2661aadaa6f79023bafb05760697a651075873b3fa666fe3f",
       "lines": 98,
@@ -61644,8 +61967,8 @@
     },
     {
       "path": "scripts/loops-check.ts",
-      "sha256": "279045a614f5a58b84e554b4107116ec286f582910bbc2b1685e4bfb3fc58c47",
-      "lines": 178,
+      "sha256": "d7b739c3365090303e8b5e528945b3188f2405b177efad7b7106c0445e257c28",
+      "lines": 180,
       "imports": [
         {
           "local": "existsSync",

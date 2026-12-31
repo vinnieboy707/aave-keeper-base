@@ -1,13 +1,15 @@
-<!-- living-doc: doc=endpoints edition=aba7169c78f8 commit=111032b0 date=2026-12-31 -->
+<!-- living-doc: doc=endpoints edition=dd8dabd66fd1 commit=78bf7e67 date=2026-12-31 -->
 # Endpoints — HTTP routes, methods, auth and response shapes
 
 Purpose: List every HTTP route in the Cloud Brain Worker, relay and dashboard with its method, auth and response shape.
 
-Edition: commit 111032b0 | date 2026-12-31 | edition aba7169c78f8
+Edition: commit 78bf7e67 | date 2026-12-31 | edition dd8dabd66fd1
 
 Response shapes are read from the handler source. All JSON errors in the Cloud Brain and relay carry a named error code; the Worker refuses unknown paths with HTTP 404 `NOT_FOUND`.
 
 ## Cloud Brain Worker routes (`cloud-brain/src/worker.ts`)
+
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
 
 | Route | Method | Auth | Caller |
 | --- | --- | --- | --- |
@@ -25,6 +27,8 @@ Response shapes: `/` and `/status` return HTML status page; `/api/status` return
 
 ## Cloud Brain provider routes (`cloud-brain/src/providers.ts`)
 
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
+
 | Route | Method | Auth | Caller |
 | --- | --- | --- | --- |
 | `/api/providers` | GET | none | `cloud-brain/src/providers.ts` |
@@ -38,6 +42,8 @@ Response shapes: `/` and `/status` return HTML status page; `/api/status` return
 
 ## Relay routes (`deploy/relay/`)
 
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
+
 | Route | Method | Auth | Caller | In relayFetch dispatch |
 | --- | --- | --- | --- | --- |
 | `/keeper` | POST | Bearer RELAY_KEEPER_TOKEN | `deploy/relay/keeper-webhook.js` | yes |
@@ -49,6 +55,8 @@ Response shapes: `/` and `/status` return HTML status page; `/api/status` return
 Response shapes: `/keeper` returns {ok, deduped, pushed, event, text, ts, count, limit} or {ok:false, error} with 400/401/405/429/502/503; `/status` returns {ok, service, route, readOnly, routes}; `/errors` returns rows from `public.error_log` (fallback `public.cell_log`) or {ok:false, error}; `/price` returns {ok, route, event} or refusal; `/agent` returns accepted recipients or refusal, report-only.
 
 ## Dashboard routes (`scripts/serve.ts`)
+
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
 
 | Route | Method | Auth | Caller |
 | --- | --- | --- | --- |

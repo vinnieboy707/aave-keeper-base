@@ -1,15 +1,17 @@
-<!-- living-doc: doc=schema edition=cce6d331ada8 commit=111032b0 date=2026-12-31 -->
+<!-- living-doc: doc=schema edition=037123b8b846 commit=78bf7e67 date=2026-12-31 -->
 # Schema — tables, columns, triggers, migrations and version
 
 Purpose: List every SQL table, column, view, trigger, index, owning script and the schema version derived from the real SQL files.
 
-Edition: commit 111032b0 | date 2026-12-31 | edition cce6d331ada8
+Edition: commit 78bf7e67 | date 2026-12-31 | edition 037123b8b846
 
 Schema version: package version 0.3.0, keeper schema digest b7506dc79818 (first 12 hex of SHA-256 of `db/schema.sql`), Cloud Brain Durable Object migration tag `v1` in `cloud-brain/wrangler.toml`.
 
 The keeper never opens a database connection for a decision. `db/schema.sql` is a mirror written by `scripts/db-sync.ts` after the local audit chain verifies; `npm run db:migrate` applies `db/schema.sql` (dry run by default, `-- --confirm` applies it in one transaction).
 
 ## Tables and columns
+
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
 
 | File | Table | Columns |
 | --- | --- | --- |
@@ -42,6 +44,8 @@ The keeper never opens a database connection for a decision. `db/schema.sql` is 
 
 ## Views, triggers and indexes
 
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
+
 | File | Views | Triggers | Indexes |
 | --- | --- | --- | --- |
 | `db/error_log_v1.sql` | — | — | error_log_signature_idx, error_log_status_idx, error_log_ts_idx |
@@ -56,6 +60,8 @@ The keeper never opens a database connection for a decision. `db/schema.sql` is 
 | `cloud-brain/schema/brain_memory.sql` | — | — | brain_memory_kind_created_idx |
 
 ## Migrations and owning scripts
+
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
 
 | SQL file | Tables | Scripts that reference this file |
 | --- | --- | --- |

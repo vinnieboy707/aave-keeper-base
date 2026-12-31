@@ -1,11 +1,13 @@
-<!-- living-doc: doc=policies edition=bca8cfcc1237 commit=111032b0 date=2026-12-31 -->
+<!-- living-doc: doc=policies edition=552cb541cf30 commit=78bf7e67 date=2026-12-31 -->
 # Policies — every limit and control
 
 Purpose: List every key and value in policy.json and every control row from controls.json so the safety rules are visible in one place.
 
-Edition: commit 111032b0 | date 2026-12-31 | edition bca8cfcc1237
+Edition: commit 78bf7e67 | date 2026-12-31 | edition 552cb541cf30
 
 ## policy.json
+
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
 
 | Key | Value |
 | --- | --- |
@@ -39,6 +41,8 @@ Edition: commit 111032b0 | date 2026-12-31 | edition bca8cfcc1237
 | `bundleAboveNetUsd` | `1000` |
 
 ## controls.json
+
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
 
 Version 1; 70 controls. Source: [controls.json](../../controls.json).
 

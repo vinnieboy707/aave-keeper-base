@@ -1,11 +1,13 @@
-<!-- living-doc: doc=api-routes edition=38ff8ede2a99 commit=111032b0 date=2026-12-31 -->
+<!-- living-doc: doc=api-routes edition=2a210ceed92b commit=78bf7e67 date=2026-12-31 -->
 # API routes — every internal and external route with caller location
 
 Purpose: List every internal HTTP route and every external API route with its caller file location, from the route handlers and API registry.
 
-Edition: commit 111032b0 | date 2026-12-31 | edition 38ff8ede2a99
+Edition: commit 78bf7e67 | date 2026-12-31 | edition 2a210ceed92b
 
 ## Internal HTTP routes
+
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
 
 | System | Route | Method | Caller file |
 | --- | --- | --- | --- |
@@ -42,6 +44,8 @@ Edition: commit 111032b0 | date 2026-12-31 | edition 38ff8ede2a99
 
 ## External API routes (`src/api-routes.ts` registry)
 
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
+
 | Id | Label | Status | Route | Endpoint | Env name | Consumer / caller |
 | --- | --- | --- | --- | --- | --- | --- |
 | `openrouter` | OpenRouter | working | `/api/model/fallback` | https://openrouter.ai/api/v1/chat/completions | OPENROUTER_API_KEY | cloud-brain/src/gemini.ts draftPatch fallback writer (m327) |
@@ -59,6 +63,8 @@ Edition: commit 111032b0 | date 2026-12-31 | edition 38ff8ede2a99
 | `messari` | Messari | dead: dead: refused in the live test 2026-12-23 2:23 PM PT. | `none` | none | none | none |
 
 ## Other outbound network calls named in code
+
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
 
 | Service | URL / target | Caller file |
 | --- | --- | --- |

@@ -1,11 +1,13 @@
-<!-- living-doc: doc=webhooks edition=69e142c710f3 commit=111032b0 date=2026-12-31 -->
+<!-- living-doc: doc=webhooks edition=2652eac5fce2 commit=78bf7e67 date=2026-12-31 -->
 # Webhooks — senders, receivers, events, payloads and who it alerts
 
 Purpose: List each webhook sender, receiver, event name, payload shape and who gets alerted, read from the keeper, relay and Cloud Brain code.
 
-Edition: commit 111032b0 | date 2026-12-31 | edition 69e142c710f3
+Edition: commit 78bf7e67 | date 2026-12-31 | edition 2652eac5fce2
 
 ## Keeper to relay (`POST /keeper`)
+
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
 
 - Sender: `src/webhook.ts` on the keeper host (`notifyKeeper`, `createKeeperWebhook`, `webhookConfigFromEnv`).
 - Receiver: relay Worker route `/keeper` in `deploy/relay/keeper-webhook.js`.
@@ -33,6 +35,8 @@ Edition: commit 111032b0 | date 2026-12-31 | edition 69e142c710f3
 
 ## Relay inbound webhooks
 
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
+
 | Route | Sender / purpose | Events | Payload | Alerts |
 | --- | --- | --- | --- | --- |
 | `POST /keeper` | keeper (`src/webhook.ts`) to phone | see event table above | `{event, text, key}` plus harmless detail fields | ntfy push to `NTFY_TOPIC` |
@@ -42,6 +46,8 @@ Edition: commit 111032b0 | date 2026-12-31 | edition 69e142c710f3
 | `GET /status` | health check | none | `{ok, service, route, readOnly, routes}` | none |
 
 ## Cloud Brain alerts and heartbeat webhook
+
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
 
 - Cloud Brain outbound alerts: `cloud-brain/src/alerts.ts` (`sendNtfy`) posts to `${NTFY_URL}/${NTFY_TOPIC}`. Defaults: `https://ntfy.sh` and topic from `cloud-brain/wrangler.toml` (`NTFY_TOPIC`). A failed POST is FAILED or REFUSED loudly.
 - Keeper heartbeat receiver: `POST /_heartbeat` in `cloud-brain/src/worker.ts` (auth `Bearer BRAIN_TOKEN`) writes the keeper heartbeat to KV; cron checks it every 5 minutes and alerts through ntfy when stale (dead-man alert within 10 minutes).

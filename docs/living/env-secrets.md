@@ -1,13 +1,15 @@
-<!-- living-doc: doc=env-secrets edition=416f8828a4f3 commit=111032b0 date=2026-12-31 -->
+<!-- living-doc: doc=env-secrets edition=c4953c122658 commit=78bf7e67 date=2026-12-31 -->
 # Environment secrets — names only and the store that holds each
 
 Purpose: List every secret-like environment variable name and the store that holds it, with no secret values.
 
-Edition: commit 111032b0 | date 2026-12-31 | edition 416f8828a4f3
+Edition: commit 78bf7e67 | date 2026-12-31 | edition c4953c122658
 
 This page lists secret names only. It never contains a secret value, and the generator never reads `.env`.
 
 ## Secret stores
+
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
 
 | Store | What it holds | Source |
 | --- | --- | --- |
@@ -22,6 +24,8 @@ This page lists secret names only. It never contains a secret value, and the gen
 Precedence: real environment > user secrets file > project `.env` > `.env.example` defaults. A missing required name stops boot with its name.
 
 ## Secret names (46)
+
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
 
 | Name | Required | Store(s) holding it |
 | --- | --- | --- |

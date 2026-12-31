@@ -21,6 +21,10 @@ must be true. If code and a document disagree, one of them is a bug.
 | [docs/living/glossary.md](living/glossary.md) | Living | Defined terms and definitions from `docs/GLOSSARY.md` |
 | [docs/living/policies.md](living/policies.md) | Living | Every key and value in `policy.json` and every control in `controls.json` |
 | [docs/living/known-faults.md](living/known-faults.md) | Living | Known faults from `docs/KNOWN-ERRORS.md` with guarding tests and the runbook section index |
+| [docs/living/resources.md](living/resources.md) | Living | Every external source cited in the runbook with direct URL, what it supports and California read time |
+| [docs/living/lineage.md](living/lineage.md) | Living | One row per file: purpose, where the purpose comes from, what the file does and where it gets its information |
+| [docs/living/runbook.md](living/runbook.md) | Living | Official build-locked runbook: vocabulary, policies, rate limits, APIs, MCP, webhooks, resources and lineage |
+| [docs/living/index.md](living/index.md) | Living | One index page linking every runbook section and every living doc |
 | [POLICY.md](POLICY.md) | Normative | Every money rule, the measured gas floor, and the one-command deploy gate |
 | [docs/canon/00-index.md](canon/00-index.md) | Normative | Money-route documentation canon: 102 URLs attempted, 88 OK and 14 FAILED with reasons (87 m332 pages, 4 m354 Solana pages N01-N04, and 11 m355 gas, fee and live-read pages N05-N15), per-page URLs, PT read times, SHA-256 digests and links to all 12 protocol/API files, claims, policies and failed pages |
 | [docs/canon/flash-lenders-2026-12-23.md](canon/flash-lenders-2026-12-23.md) | Normative | m337 flash-lender repayment canon: 18 provider ids (17 distinct families, 11 families with a readable repayment rule, 3 partial, 3 left out) with fee in bps, approval pull or transfer, callback name and signature, receiver rule, chains and cap, every rule with URL, SHA-256 and PT read time, and the contract mapping |

@@ -80,6 +80,7 @@ const SAFE_SCRIPTS: ReadonlyArray<readonly [string, readonly string[]]> = [
   ['profit-track-check.ts', []],
   ['strict-standard-check.ts', []],
   ['profit-report.ts', []],
+  ['living-docs.ts', ['--check']],
 ];
 
 /** Every other script in scripts/, with the reason it is not run in a test. */

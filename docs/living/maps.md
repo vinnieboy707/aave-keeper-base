@@ -1,11 +1,13 @@
-<!-- living-doc: doc=maps edition=7ebbc4dac489 commit=111032b0 date=2026-12-31 -->
+<!-- living-doc: doc=maps edition=5528e9a5f76d commit=78bf7e67 date=2026-12-31 -->
 # Maps — system map, file map and data flow map
 
 Purpose: Show the system components, the file areas with counts and the data flow from detection to payout, mirror and alert.
 
-Edition: commit 111032b0 | date 2026-12-31 | edition 7ebbc4dac489
+Edition: commit 78bf7e67 | date 2026-12-31 | edition 5528e9a5f76d
 
 ## System map
+
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
 
 ```text
 chain RPC + websocket heads
@@ -23,11 +25,13 @@ chain RPC + websocket heads
 
 ## File map
 
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
+
 Counts of files per top-level area (excluding .git, node_modules, dist and build):
 
 | Area | Files |
 | --- | --- |
-| `.` | 21 |
+| `.` | 22 |
 | `.agents` | 5 |
 | `.claude` | 1 |
 | `.eslint` | 4 |
@@ -314,6 +318,8 @@ Script entry points from `package.json` (script -> first code target in its comm
 Living docs: `docs/living/README.md`, `docs/living/schema.md`, `docs/living/workflow.md`, `docs/living/user-journey.md`, `docs/living/endpoints.md`, `docs/living/webhooks.md`, `docs/living/api-routes.md`, `docs/living/env-variables.md`, `docs/living/env-secrets.md`, `docs/living/maps.md`, `docs/living/changelog.md`, `docs/living/glossary.md`, `docs/living/policies.md`, `docs/living/known-faults.md`.
 
 ## Data flow map
+
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
 
 | Stage | Code files | Input | Output |
 | --- | --- | --- | --- |

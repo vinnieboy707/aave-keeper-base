@@ -1,11 +1,13 @@
-<!-- living-doc: doc=user-journey edition=8cb4a9f7a8a6 commit=111032b0 date=2026-12-31 -->
+<!-- living-doc: doc=user-journey edition=6a3562673d25 commit=78bf7e67 date=2026-12-31 -->
 # User journey — owner, operator, buyer and developer paths end to end
 
 Purpose: Show the owner, operator, buyer and developer paths end to end with the real files and commands that carry each step.
 
-Edition: commit 111032b0 | date 2026-12-31 | edition 8cb4a9f7a8a6
+Edition: commit 78bf7e67 | date 2026-12-31 | edition 6a3562673d25
 
 ## Owner path (cold wallet)
+
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
 
 | Step | What the owner does | Code / command |
 | --- | --- | --- |
@@ -15,6 +17,8 @@ Edition: commit 111032b0 | date 2026-12-31 | edition 8cb4a9f7a8a6
 | 4 | Reads readiness and status. | `npm run ready`, `npm run status` |
 
 ## Operator path (hot wallet on the phone)
+
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
 
 | Step | What the operator does | Code / command |
 | --- | --- | --- |
@@ -26,6 +30,8 @@ Edition: commit 111032b0 | date 2026-12-31 | edition 8cb4a9f7a8a6
 
 ## Buyer / borrower view
 
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
+
 | Step | What happens to a borrower | Code / command |
 | --- | --- | --- |
 | 1 | Borrower deposits collateral and borrows on Aave V3. | Aave pool (external) |
@@ -35,6 +41,8 @@ Edition: commit 111032b0 | date 2026-12-31 | edition 8cb4a9f7a8a6
 | 5 | Result is recorded in the audit chain and mirrored; the buyer can see the transaction on chain. | `logs/audit.jsonl`, `scripts/db-sync.ts`, `src/records.ts` |
 
 ## Developer path
+
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
 
 | Step | What the developer does | Code / command |
 | --- | --- | --- |

@@ -1,9 +1,9 @@
-<!-- living-doc: doc=changelog edition=2a3be171b91c commit=111032b0 date=2026-12-31 -->
+<!-- living-doc: doc=changelog edition=2a3be171b91c commit=78bf7e67 date=2026-12-31 -->
 # Changelog summary
 
 Purpose: Show the latest dated entries from docs/CHANGELOG.md with the date and title, newest first.
 
-Edition: commit 111032b0 | date 2026-12-31 | edition 2a3be171b91c
+Edition: commit 78bf7e67 | date 2026-12-31 | edition 2a3be171b91c
 
 Full changelog: [docs/CHANGELOG.md](../CHANGELOG.md) (243 dated sections).
 

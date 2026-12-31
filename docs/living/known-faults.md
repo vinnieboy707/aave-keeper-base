@@ -1,13 +1,15 @@
-<!-- living-doc: doc=known-faults edition=745d66928089 commit=111032b0 date=2026-12-31 -->
+<!-- living-doc: doc=known-faults edition=0d75f123be3b commit=78bf7e67 date=2026-12-31 -->
 # Known faults and runbook index
 
 Purpose: List every known fault from docs/KNOWN-ERRORS.md with its guarding test and the runbook section index from docs/RUNBOOK.md.
 
-Edition: commit 111032b0 | date 2026-12-31 | edition 745d66928089
+Edition: commit 78bf7e67 | date 2026-12-31 | edition 0d75f123be3b
 
 Source: [docs/KNOWN-ERRORS.md](../KNOWN-ERRORS.md) (524 rows) and [docs/RUNBOOK.md](../RUNBOOK.md).
 
 ## Runbook sections
+
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
 
 - Roles
 - Before every session
@@ -62,6 +64,8 @@ Source: [docs/KNOWN-ERRORS.md](../KNOWN-ERRORS.md) (524 rows) and [docs/RUNBOOK.
 - Lender-pair scan
 
 ## Known faults
+
+**What this means:** This section records facts read from this build so a reader can check them without opening code.
 
 | ID | Fault | Fix commit | Guarding test |
 | --- | --- | --- | --- |

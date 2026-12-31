@@ -1,9 +1,9 @@
-<!-- living-doc: doc=glossary edition=78e2c12e88a8 commit=111032b0 date=2026-12-31 -->
+<!-- living-doc: doc=glossary edition=78e2c12e88a8 commit=78bf7e67 date=2026-12-31 -->
 # Glossary and vocabulary
 
 Purpose: List every defined term from docs/GLOSSARY.md with its short definition so code, docs and reports share one vocabulary.
 
-Edition: commit 111032b0 | date 2026-12-31 | edition 78e2c12e88a8
+Edition: commit 78bf7e67 | date 2026-12-31 | edition 78e2c12e88a8
 
 Full vocabulary: [docs/GLOSSARY.md](../GLOSSARY.md) (87 defined terms in this extract).
 

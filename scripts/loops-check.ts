@@ -115,7 +115,9 @@ const SCRIPT_GATES = new Set([
   'runbook-lock.test.ts',
   'secret-names.test.ts',
   'user-journey.test.ts',
-  'vocabulary.test.ts',]);
+  'vocabulary.test.ts',
+  // Subject is the living-docs generator and drift check gate; no src/ module.
+  'living-docs.test.ts',]);
 const testFiles = list('tests', /\.test\.ts$/);
 for (const file of testFiles) {
   if (CONTRACT_MIRRORS.has(file) || SCRIPT_GATES.has(file)) continue;
