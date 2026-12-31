@@ -1,0 +1,43 @@
+{
+  "aid": "chronos707-aave-health",
+  "name": "Chronos707 Aave Health Feed",
+  "description": "Live Aave V3 account health for a 97-account Ethereum mainnet watchlist: health factor, total debt, total collateral, liquidation threshold and nominal liquidation bonus, read at one pinned block.",
+  "url": "https://aave-health-api.chronos707.workers.dev/",
+  "type": "Index",
+  "image": "https://aave-health-api.chronos707.workers.dev/",
+  "specificationVersion": "0.19",
+  "apis": [
+    {
+      "aid": "aave-health-feed",
+      "name": "Aave Health Feed",
+      "description": "Returns live Aave V3 account health for a fixed 97-account Ethereum mainnet watchlist. Every read is pinned to one block and fails loudly on an upstream error. Free tier: 100 calls a day. Paid: $29 a month for up to 300,000 calls a month.",
+      "humanURL": "https://aave-health-api.chronos707.workers.dev/docs",
+      "baseURL": "https://aave-health-api.chronos707.workers.dev",
+      "tags": ["aave", "defi", "ethereum", "risk", "liquidation", "health-factor"],
+      "properties": [
+        {
+          "type": "OpenAPI",
+          "url": "https://aave-health-api.chronos707.workers.dev/openapi.json"
+        },
+        {
+          "type": "Documentation",
+          "url": "https://aave-health-api.chronos707.workers.dev/docs"
+        },
+        {
+          "type": "Pricing",
+          "url": "https://aave-health-api.chronos707.workers.dev/"
+        }
+      ]
+    }
+  ],
+  "common": [
+    {
+      "type": "Website",
+      "url": "https://aave-health-api.chronos707.workers.dev/"
+    },
+    {
+      "type": "TermsOfService",
+      "url": "https://aave-health-api.chronos707.workers.dev/docs"
+    }
+  ]
+}
