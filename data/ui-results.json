@@ -1,0 +1,54 @@
+{
+  "results": [
+    {
+      "name": "RentCast",
+      "caller": "callers/property.js#rentcast",
+      "provider": "rentcast",
+      "ok": false,
+      "code": "KEY_MISSING",
+      "message": "Key missing: RENTCAST_API_KEY",
+      "key": "RENTCAST_API_KEY",
+      "data": null,
+      "source_url": null,
+      "http_status": null,
+      "read_time": "2026-12-31T22:41:07.435Z",
+      "read_time_pt": "2026-12-31 14:41:07 PST/PDT",
+      "duration_ms": 0
+    },
+    {
+      "name": "Whitepages Pro API",
+      "caller": "callers/people.js#whitepagesPro",
+      "provider": "whitepagesPro",
+      "ok": false,
+      "code": "BLOCKED_BY_TERMS",
+      "message": "Whitepages terms forbid resale: \"rent, lease, lend, sell or sublicense the Content or Services\".",
+      "key": null,
+      "data": null,
+      "source_url": null,
+      "http_status": null,
+      "read_time": "2026-12-31T22:41:07.304Z",
+      "read_time_pt": "2026-12-31 14:41:07 PST/PDT",
+      "duration_ms": 3
+    },
+    {
+      "name": "Etherscan API v2 (existing account)",
+      "caller": "callers/accounts.js#etherscan",
+      "provider": "etherscan",
+      "ok": true,
+      "code": "OK",
+      "summary": "Etherscan Ethereum block read: 26753304",
+      "message": "",
+      "data": {
+        "jsonrpc": "2.0",
+        "blockNumber": 26753304,
+        "result": "0x1983918"
+      },
+      "source_url": "https://api.etherscan.io/v2/api?chainid=1&module=proxy&action=eth_blockNumber",
+      "http_status": 200,
+      "read_time": "2026-12-31T22:41:06.859Z",
+      "read_time_pt": "2026-12-31 14:41:06 PST/PDT",
+      "duration_ms": 389
+    }
+  ],
+  "updated_at": "2026-12-31T22:41:07.435Z"
+}

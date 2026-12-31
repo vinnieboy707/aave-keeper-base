@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data API Catalog &mdash; Workspace</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <p class="eyebrow">Chenzo &middot; one catalog, one workspace</p>
+      <h1>Data API Catalog</h1>
+      <p class="sub">People search, skip trace, property and deeds, public records, vehicle and open data. Each row shows price, rate limit, resale rights, key status, caller file and a one-click test.</p>
+      <p class="rule"><strong>Rule:</strong> property work uses free public records first. Paid APIs only for deed history on vetted leads. Nothing is bought or signed up here.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="stats" class="stats" aria-label="Catalog counts"></section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Missing keys and decisions</h2>
+        <p class="muted" id="keys-note"></p>
+      </div>
+      <div id="keys" class="keys"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Catalog</h2>
+        <div class="controls">
+          <input id="search" type="search" placeholder="Search provider, category, return..." aria-label="Search catalog">
+          <select id="status-filter" aria-label="Filter by status">
+            <option value="">All statuses</option>
+            <option value="live">Live</option>
+            <option value="key_missing">Key missing</option>
+            <option value="blocked_by_terms">Blocked by terms</option>
+            <option value="needs_contract">Needs contract</option>
+            <option value="needs_review">Needs review</option>
+            <option value="unavailable">Unavailable</option>
+          </select>
+          <select id="category-filter" aria-label="Filter by category">
+            <option value="">All categories</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="catalog">
+          <thead>
+            <tr>
+              <th>Provider</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Cost per call</th>
+              <th>Rate limit</th>
+              <th>Resale</th>
+              <th>Key</th>
+              <th>Caller file</th>
+              <th>Test</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p id="foot-note">Loading catalog...</p>
+  </footer>
+  <script src="/app.js"></script>
+</body>
+</html>
