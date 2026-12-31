@@ -75,8 +75,8 @@ const guards = [
   {
     name: "G9 apis.json pricing: the profile must state the paid price and free tier",
     file: "apis.json",
-    find: '"description": "Free: 100 calls a day via POST /v1/keys/free. Paid: $29 a month for a 10,000-call daily limit;',
-    replace: '"description": "Free: 100 calls a day via POST /v1/keys/free. Paid: a monthly fee for a 10,000-call daily limit;',
+    find: '"description": "Purpose: live Aave borrower health and liquidation bonus feed across mainnet, Base and Arbitrum, 100 free calls per day, $29/month for 300,000 units. Free: 100 calls a day via POST /v1/keys/free. Paid: $29 a month for 300,000 units',
+    replace: '"description": "Purpose: live Aave borrower health and liquidation bonus feed across mainnet, Base and Arbitrum, 100 free calls per day, a monthly price for 300,000 units. Free: 100 calls a day via POST /v1/keys/free. Paid: a monthly fee for 300,000 units',
     command: ["npm", "run", "check:docs"],
     expectRed: /FAIL apis\.json: Pricing property must state \$29 a month and the free 100 calls a day/,
   },
