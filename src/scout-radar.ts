@@ -27,6 +27,7 @@
  */
 import { decodeFunctionResult, encodeFunctionData, parseAbi, type Hex } from 'viem';
 import { dualTime } from './clock.js';
+import { PRICE_PING_CHAINS } from './price-ping.js';
 import type { ScoutLender, ScoutPair, ScoutQuote } from './system-one.js';
 
 /** The chains inside the one scanner, in priority order. */
@@ -678,6 +679,108 @@ export const SCOUT_MARKETS: readonly ScoutMarket[] = [
   market('arbitrum', 'rETH', '0xec70dcb4a1efa46b8f2d97c310c9c4790ba5ffa8', 18),
   market('arbitrum', 'weETH', '0x35751007a407ca6feffe80b3cb397736d2cf4dbe', 18),
 ];
+
+/**
+ * Ordered read-only RPC hosts per EVM chain: the primary drpc host first, then
+ * chain-correct fallbacks. The base fallback keeps the /public/base path and
+ * the Arbitrum list never uses an Ethereum host, so a 429 or a cooldown on one
+ * host moves the read to another host on the same chain instead of failing the
+ * whole quote set. Host IDs match config/rate-budget.json.
+ */
+export interface ScoutRpcHost {
+  hostId: string;
+  url: string;
+}
+
+export const SCOUT_CHAIN_RPC_HOSTS: Readonly<Record<ScoutEvmChain, readonly ScoutRpcHost[]>> = {
+  ethereum: [
+    { hostId: 'eth-drpc', url: 'https://eth.drpc.org' },
+    { hostId: 'tenderly-eth', url: 'https://mainnet.gateway.tenderly.co' },
+    { hostId: 'publicnode-eth', url: 'https://ethereum-rpc.publicnode.com' },
+    { hostId: 'flashbots-eth', url: 'https://rpc.flashbots.net' },
+    { hostId: 'blocktailor-eth', url: 'https://eth.blocktailor.com' },
+  ],
+  base: [
+    { hostId: 'base-drpc', url: 'https://base.drpc.org' },
+    { hostId: 'tenderly-base', url: 'https://gateway.tenderly.co/public/base' },
+    { hostId: 'publicnode-base', url: 'https://base-rpc.publicnode.com' },
+    { hostId: 'blockreq-base', url: 'https://base-rpc.blockreq.com' },
+    { hostId: 'blockmachine-base', url: 'https://rpc-base.blockmachine.io' },
+  ],
+  arbitrum: [
+    { hostId: 'arbitrum-drpc', url: 'https://arbitrum.drpc.org' },
+    { hostId: 'publicnode-arbitrum-one', url: 'https://arbitrum-one-rpc.publicnode.com' },
+    { hostId: 'publicnode-arbitrum', url: 'https://arbitrum-rpc.publicnode.com' },
+    { hostId: 'official-arbitrum', url: 'https://arb1.arbitrum.io/rpc' },
+  ],
+};
+
+export type ScoutRpcFailoverResult<T> =
+  | { ok: true; value: T; hostId: string; url: string; attempts: number; failures: readonly string[] }
+  | { ok: false; attempts: number; failures: readonly string[] };
+
+/** Tries each host in order and returns the first answer; every failed host is named. */
+export async function scoutRpcWithHostFailover<T>(
+  hosts: readonly ScoutRpcHost[],
+  call: (host: ScoutRpcHost) => Promise<T>,
+): Promise<ScoutRpcFailoverResult<T>> {
+  if (hosts.length === 0) throw new Error('scout rpc: refusing an empty host list');
+  const failures: string[] = [];
+  for (let index = 0; index < hosts.length; index += 1) {
+    const host = hosts[index];
+    if (host === undefined) continue;
+    try {
+      const value = await call(host);
+      return { ok: true, value, hostId: host.hostId, url: host.url, attempts: index + 1, failures };
+    } catch (error) {
+      const reason = error instanceof Error ? (error.message.split('\n')[0] ?? error.name) : String(error);
+      failures.push(`${host.hostId}: ${reason}`);
+    }
+  }
+  return { ok: false, attempts: hosts.length, failures };
+}
+
+export interface ScoutOraclePriceRequest {
+  oracle: `0x${string}`;
+  assets: readonly `0x${string}`[];
+}
+
+/** Every token on every market of one chain, asked once from that chain's Aave oracle. */
+export function scoutOraclePriceAssets(chain: ScoutEvmChain): ScoutOraclePriceRequest {
+  const config = PRICE_PING_CHAINS[chain];
+  if (config === undefined || !/^0x[0-9a-fA-F]{40}$/.test(config.oracle)) throw new Error(`scout radar: chain ${chain} has no Aave oracle address`);
+  const seen = new Set<string>();
+  const assets: `0x${string}`[] = [];
+  for (const market of SCOUT_MARKETS) {
+    if (market.chain !== chain) continue;
+    for (const token of [market.tokenA, market.tokenB]) {
+      if (!/^0x[0-9a-fA-F]{40}$/.test(token)) throw new Error(`scout radar: market ${market.id} token ${token} is not a 20-byte address`);
+      const key = token.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      assets.push(key as `0x${string}`);
+    }
+  }
+  if (assets.length === 0) throw new Error(`scout radar: chain ${chain} has no market tokens`);
+  return { oracle: config.oracle as `0x${string}`, assets };
+}
+
+/** Turns one getAssetsPrices answer into a USD price map keyed by lower-case token address. */
+export function parseScoutOraclePrices(request: ScoutOraclePriceRequest, rawPrices: readonly string[]): Record<string, number> {
+  if (rawPrices.length !== request.assets.length) {
+    throw new Error(`scout radar: Aave oracle returned ${rawPrices.length} price(s) for ${request.assets.length} asset(s)`);
+  }
+  const prices: Record<string, number> = {};
+  for (let index = 0; index < request.assets.length; index += 1) {
+    const asset = request.assets[index];
+    const raw = rawPrices[index];
+    if (asset === undefined || raw === undefined || !/^\d+$/.test(raw)) throw new Error(`scout radar: Aave oracle price for ${String(asset)} is not a uint256 string`);
+    const price = Number(BigInt(raw)) / 1e8;
+    if (!Number.isFinite(price) || price <= 0) throw new Error(`scout radar: Aave oracle returned a zero price for ${asset}`);
+    prices[asset.toLowerCase()] = price;
+  }
+  return prices;
+}
 
 const UNI_ETH_FACTORY = '0x1F98431c8aD98523631AE4a59f267346ea31F984' as const;
 const UNI_QUOTER = '0x61fFE014bA17989E743c5F6cB21bF9697530B21e' as const;

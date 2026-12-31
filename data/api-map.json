@@ -37978,7 +37978,9 @@
             "price ping: oracle ${oracle} is not a 20-byte address",
             "price ping: refusing an empty asset list; one call must return all prices"
           ],
-          "callers": []
+          "callers": [
+            "scripts/scout-radar.ts"
+          ]
         },
         {
           "module": "src/price-ping.ts",
@@ -38015,7 +38017,9 @@
             "price ping: oracle returned ${decoded.length} price(s) for ${assetCount} asset(s); FAILED",
             "price ping: oracle returned a zero price; FAILED"
           ],
-          "callers": []
+          "callers": [
+            "scripts/scout-radar.ts"
+          ]
         },
         {
           "module": "src/price-ping.ts",
@@ -43750,8 +43754,8 @@
     },
     {
       "path": "src/scout-radar.ts",
-      "sha256": "3be2901f7300efab03f722f4706c9e032fca18f234bb709cca36518bdd82709a",
-      "lines": 1196,
+      "sha256": "b2d0ef9a6e074f6285dbf5545c7d3bb43cfb953c75059bca6646bcc89bc5a915",
+      "lines": 1299,
       "imports": [
         {
           "local": "decodeFunctionResult",
@@ -43779,6 +43783,11 @@
           "from": "./clock.js"
         },
         {
+          "local": "PRICE_PING_CHAINS",
+          "imported": "PRICE_PING_CHAINS",
+          "from": "./price-ping.js"
+        },
+        {
           "local": "ScoutLender",
           "imported": "ScoutLender",
           "from": "./system-one.js"
@@ -43798,7 +43807,7 @@
         {
           "module": "src/scout-radar.ts",
           "name": "validateScoutRegistry",
-          "line": 401,
+          "line": 402,
           "params": [
             {
               "name": "venues",
@@ -43856,7 +43865,7 @@
         {
           "module": "src/scout-radar.ts",
           "name": "scoutLenderRows",
-          "line": 486,
+          "line": 487,
           "params": [
             {
               "name": "lenders",
@@ -43885,7 +43894,7 @@
         {
           "module": "src/scout-radar.ts",
           "name": "buildScoutPlan",
-          "line": 537,
+          "line": 538,
           "params": [
             {
               "name": "pairs",
@@ -43928,7 +43937,7 @@
         {
           "module": "src/scout-radar.ts",
           "name": "unquotedVenueGaps",
-          "line": 590,
+          "line": 591,
           "params": [
             {
               "name": "venues",
@@ -43954,8 +43963,131 @@
         },
         {
           "module": "src/scout-radar.ts",
+          "name": "scoutRpcWithHostFailover",
+          "line": 723,
+          "params": [
+            {
+              "name": "hosts",
+              "type": "readonly ScoutRpcHost[]",
+              "optional": false
+            },
+            {
+              "name": "call",
+              "type": "(host: ScoutRpcHost) => Promise<T>",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<ScoutRpcFailoverResult<T>>",
+          "returnKeys": [
+            "attempts",
+            "failures",
+            "hostId",
+            "ok",
+            "url",
+            "value"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "call",
+            "push",
+            "split"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "scout rpc: refusing an empty host list"
+          ],
+          "callers": [
+            "scripts/scout-radar.ts"
+          ]
+        },
+        {
+          "module": "src/scout-radar.ts",
+          "name": "scoutOraclePriceAssets",
+          "line": 749,
+          "params": [
+            {
+              "name": "chain",
+              "type": "ScoutEvmChain",
+              "optional": false
+            }
+          ],
+          "returns": "ScoutOraclePriceRequest",
+          "returnKeys": [
+            "assets",
+            "oracle"
+          ],
+          "complete": true,
+          "calls": [
+            "add",
+            "has",
+            "push",
+            "test",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "scout radar: chain ${chain} has no Aave oracle address",
+            "scout radar: chain ${chain} has no market tokens",
+            "scout radar: market ${market.id} token ${token} is not a 20-byte address"
+          ],
+          "callers": [
+            "scripts/scout-radar.ts"
+          ]
+        },
+        {
+          "module": "src/scout-radar.ts",
+          "name": "parseScoutOraclePrices",
+          "line": 769,
+          "params": [
+            {
+              "name": "request",
+              "type": "ScoutOraclePriceRequest",
+              "optional": false
+            },
+            {
+              "name": "rawPrices",
+              "type": "readonly string[]",
+              "optional": false
+            }
+          ],
+          "returns": "Record<string, number>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "Number",
+            "String",
+            "isFinite",
+            "test",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "scout radar: Aave oracle price for ${String(asset)} is not a uint256 string",
+            "scout radar: Aave oracle returned ${rawPrices.length} price(s) for ${request.assets.length} asset(s)",
+            "scout radar: Aave oracle returned a zero price for ${asset}"
+          ],
+          "callers": [
+            "scripts/scout-radar.ts"
+          ]
+        },
+        {
+          "module": "src/scout-radar.ts",
           "name": "scoutLaneByVenueKey",
-          "line": 757,
+          "line": 860,
           "params": [
             {
               "name": "venueKey",
@@ -43983,7 +44115,7 @@
         {
           "module": "src/scout-radar.ts",
           "name": "scoutMarketPairs",
-          "line": 762,
+          "line": 865,
           "params": [
             {
               "name": "chain",
@@ -44012,7 +44144,7 @@
         {
           "module": "src/scout-radar.ts",
           "name": "buildScoutQuote",
-          "line": 993,
+          "line": 1096,
           "params": [
             {
               "name": "terms",
@@ -44044,7 +44176,7 @@
         {
           "module": "src/scout-radar.ts",
           "name": "quoteScoutDirection",
-          "line": 1030,
+          "line": 1133,
           "params": [
             {
               "name": "input",
@@ -44083,7 +44215,7 @@
         {
           "module": "src/scout-radar.ts",
           "name": "pingLiveOpportunity",
-          "line": 1121,
+          "line": 1224,
           "params": [
             {
               "name": "deps",
@@ -65193,8 +65325,8 @@
     },
     {
       "path": "scripts/scout-radar.ts",
-      "sha256": "19e4bfa2b67d89a3720279572a129538b97443cca088f194c5fcb18176eee1b3",
-      "lines": 710,
+      "sha256": "00f50fd6dd0c9d5e4a601ea785cb1735dc0a00072fd6d42515de366f48d7f461",
+      "lines": 767,
       "imports": [
         {
           "local": "createPublicClient",
@@ -65272,8 +65404,13 @@
           "from": "../src/price-ping.js"
         },
         {
-          "local": "PRICE_PING_RPC_URLS",
-          "imported": "PRICE_PING_RPC_URLS",
+          "local": "decodeAssetsPrices",
+          "imported": "decodeAssetsPrices",
+          "from": "../src/price-ping.js"
+        },
+        {
+          "local": "encodeGetAssetsPrices",
+          "imported": "encodeGetAssetsPrices",
           "from": "../src/price-ping.js"
         },
         {
@@ -65447,6 +65584,11 @@
           "from": "../src/scout-radar.js"
         },
         {
+          "local": "SCOUT_CHAIN_RPC_HOSTS",
+          "imported": "SCOUT_CHAIN_RPC_HOSTS",
+          "from": "../src/scout-radar.js"
+        },
+        {
           "local": "SCOUT_MARKETS",
           "imported": "SCOUT_MARKETS",
           "from": "../src/scout-radar.js"
@@ -65482,6 +65624,11 @@
           "from": "../src/scout-radar.js"
         },
         {
+          "local": "parseScoutOraclePrices",
+          "imported": "parseScoutOraclePrices",
+          "from": "../src/scout-radar.js"
+        },
+        {
           "local": "quoteScoutDirection",
           "imported": "quoteScoutDirection",
           "from": "../src/scout-radar.js"
@@ -65502,6 +65649,16 @@
           "from": "../src/scout-radar.js"
         },
         {
+          "local": "scoutOraclePriceAssets",
+          "imported": "scoutOraclePriceAssets",
+          "from": "../src/scout-radar.js"
+        },
+        {
+          "local": "scoutRpcWithHostFailover",
+          "imported": "scoutRpcWithHostFailover",
+          "from": "../src/scout-radar.js"
+        },
+        {
           "local": "validateScoutRegistry",
           "imported": "validateScoutRegistry",
           "from": "../src/scout-radar.js"
@@ -65514,6 +65671,11 @@
         {
           "local": "ScoutReadCall",
           "imported": "ScoutReadCall",
+          "from": "../src/scout-radar.js"
+        },
+        {
+          "local": "ScoutRpcHost",
+          "imported": "ScoutRpcHost",
           "from": "../src/scout-radar.js"
         },
         {

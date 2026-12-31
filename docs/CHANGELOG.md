@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-30 - Fresh all-route profit scan: full-market oracle prices, chain RPC host failover, zero positive routes (spec version 42)
+
+spec-version: 42
+spec-sha256: d2c24abb75bfdb21e58c9be7184da0f9e4987a123a2bac43ff908cb8ec906b4d
+
+- **What changed.** Added [docs/research/all-route-profit-scan-2026-12-30.md](research/all-route-profit-scan-2026-12-30.md). In `src/scout-radar.ts`: `scoutOraclePriceAssets` and `parseScoutOraclePrices` read every market token price from one Aave oracle `getAssetsPrices` call, and `SCOUT_CHAIN_RPC_HOSTS` with `scoutRpcWithHostFailover` gives each chain its own host list and fails over on HTTP error, timeout and rate-budget refusal. `scripts/scout-radar.ts` uses both and adds hosts, hostFailures, nonPositiveCount, bestNonPositive and rejectionSamples to the report. Added 2 tests in `tests/scout-radar.test.ts` (12 in that file), red/green proof rows 525-526 and KE-525/KE-526. Stats 3,349 unit tests in 301 files (2 tests in tests/scout-radar.test.ts here; 2 keeper payout snapshot tests in the preceding commit on this branch). No contract change, no signer key read, no send, gate SHADOW closed, `sends:false`.
+- **Read times.** Scout radar 2026-12-30 17:49:26-17:58:06 PST: Ethereum block 26,747,094, Base 77,456,984, Arbitrum 538,221,184. Executable two-venue routes 18:05:16-18:05:20 PST: blocks 26,747,169, 77,461,705, 538,224,602. Dive board 18:06:50 PST: block 26,747,178.
+- **Result.** 3,514 plan combinations, 1,098 priced non-positive lender combinations, **0 positive, 0 candidates**; best -$0.246510 (Base WETH/USDC PancakeSwap V3 100). Executable two-venue routes 6/6 negative, best -$4.97166309 (Ethereum 3000 -> 500). Cross-chain 12 routes, 2 priced, 0 passed, best -$0.70282081 (arbitrum->ethereum). Watchlist 97 accounts, 0 below health 1.00, min HF 1.000909648. Host failures recorded: eth-drpc 429, base-drpc 429, arbitrum-drpc HTTP 400 unknown state, publicnode Arbitrum 403 archive token.
+- **Remaining items.** Chenzo key: Arbitrum pinned-block coverage needs a publicnode/Tenderly/dRPC archive key; 0x and Across routes need `ZEROEX_API_KEY` and `ACROSS_API_KEY`. Chenzo decision: operator budget above 9 calls/min on `official-arbitrum` or accept limited Arbitrum coverage; pick a Solana flash lender. Chenzo money/signature: first live send needs signer key, gas money, owner signature path and a deployed ready contract. Live fact: fresh full 91,750-account health sweep and Base/Arbitrum borrower discovery not run; no positive net after gas and fees in today's reads, so no shot. No money moved, no key printed.
+
 ## 2026-12-30 - Audit fixes: live Base and Arbitrum contracts, profit floor, RPC router and deploy guards (spec version 42)
 
 spec-version: 42

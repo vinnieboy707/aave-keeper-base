@@ -20,7 +20,7 @@ import { arbitrum, base, mainnet } from 'viem/chains';
 import { ARB_EXECUTABLE_PAIRS, arbOpportunitySource, createEvmQuoteFn, type ArbDirectionResult, type ArbPair } from '../src/arbitrage.js';
 import { formatLosAngelesTime } from '../src/health-exact.js';
 import { readL1FeeUsd, representativePayload } from '../src/l1-fee.js';
-import { PRICE_PING_CHAINS, PRICE_PING_RPC_URLS, readChainPrices } from '../src/price-ping.js';
+import { PRICE_PING_CHAINS, decodeAssetsPrices, encodeGetAssetsPrices, readChainPrices } from '../src/price-ping.js';
 import { sharedRateBudget, writeRateBudgetRecord } from '../src/rate-budget.js';
 import {
   ACROSS_ENV,
@@ -60,6 +60,7 @@ import {
 } from '../src/arbitrage-playbooks.js';
 import {
   SCOUT_APIS,
+  SCOUT_CHAIN_RPC_HOSTS,
   SCOUT_MARKETS,
   SCOUT_SCAN_CHAINS,
   SCOUT_VENUES,
@@ -67,13 +68,17 @@ import {
   SOLANA_NO_FLASH_LENDER,
   UNISWAP_V4_FLASH_ID_GAP,
   buildScoutPlan,
+  parseScoutOraclePrices,
   quoteScoutDirection,
   scoutLaneByVenueKey,
   scoutLenderRows,
   scoutMarketPairs,
+  scoutOraclePriceAssets,
+  scoutRpcWithHostFailover,
   validateScoutRegistry,
   type ScoutPoolRef,
   type ScoutReadCall,
+  type ScoutRpcHost,
 } from '../src/scout-radar.js';
 import { jupiterOrderQuote, LAMPORTS_PER_SOL, SOL_MINT, USDC_MINT } from '../src/solana.js';
 import {
@@ -89,12 +94,6 @@ import {
 const JOB = 'scout-radar';
 const SIZE_USD = 500;
 const SLIPPAGE_BPS = 30;
-const HOST_BY_CHAIN: Record<'ethereum' | 'base' | 'arbitrum', string> = {
-  ethereum: 'eth-drpc',
-  base: 'base-drpc',
-  arbitrum: 'arbitrum-drpc',
-};
-
 type EvmChain = 'ethereum' | 'base' | 'arbitrum';
 
 interface ChainScanState {
@@ -116,37 +115,69 @@ function firstLine(err: unknown): string {
   return err instanceof Error ? (err.message.split('\n')[0] ?? err.name) : String(err);
 }
 
-function chainUrl(chain: 'ethereum' | 'base' | 'arbitrum'): string {
-  const url = PRICE_PING_RPC_URLS[chain];
-  if (url === undefined) throw new Error(`no RPC URL for ${chain}`);
-  return url;
+const hostCursor: Record<EvmChain, number> = { ethereum: 0, base: 0, arbitrum: 0 };
+const hostsUsed: Record<EvmChain, Map<string, number>> = { ethereum: new Map(), base: new Map(), arbitrum: new Map() };
+const hostFailures: Record<EvmChain, string[]> = { ethereum: [], base: [], arbitrum: [] };
+
+/** Hosts in failover order, starting at the last host that answered. */
+function orderedHosts(chain: EvmChain): ScoutRpcHost[] {
+  const hosts = SCOUT_CHAIN_RPC_HOSTS[chain];
+  const start = hostCursor[chain] % hosts.length;
+  return [...hosts.slice(start), ...hosts.slice(0, start)];
 }
 
-async function rpcCall(chain: 'ethereum' | 'base' | 'arbitrum', method: string, params: unknown[]): Promise<unknown> {
-  const url = chainUrl(chain);
-  const response = await sharedRateBudget().fetch(
-    JOB,
-    url,
-    {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-      signal: AbortSignal.timeout(15_000),
-    },
-    { hostIds: [HOST_BY_CHAIN[chain]] },
-  );
-  if (!response.ok) throw new Error(`${method} HTTP ${response.status} at ${new URL(url).host}`);
-  const body = (await response.json()) as { result?: unknown; error?: { message?: string } };
-  if (body.error !== undefined) throw new Error(`${method}: ${body.error.message ?? 'RPC error'} at ${new URL(url).host}`);
-  if (body.result === undefined) throw new Error(`${method}: no result at ${new URL(url).host}`);
-  return body.result;
+function noteHost(chain: EvmChain, hostId: string, failures: readonly string[]): void {
+  const hosts = SCOUT_CHAIN_RPC_HOSTS[chain];
+  const index = hosts.findIndex((host) => host.hostId === hostId);
+  if (index >= 0) hostCursor[chain] = index;
+  hostsUsed[chain].set(hostId, (hostsUsed[chain].get(hostId) ?? 0) + 1);
+  for (const failure of failures) if (!hostFailures[chain].includes(failure)) hostFailures[chain].push(failure);
 }
 
-function chainFetch(chain: 'ethereum' | 'base' | 'arbitrum'): typeof fetch {
-  const hostIds = [HOST_BY_CHAIN[chain]];
-  return async (input, init) => {
-    const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
-    return sharedRateBudget().fetch(JOB, url, init, { hostIds });
+function activeHost(chain: EvmChain): ScoutRpcHost {
+  const hosts = SCOUT_CHAIN_RPC_HOSTS[chain];
+  return hosts[hostCursor[chain] % hosts.length] ?? hosts[0]!;
+}
+
+function hostSummary(chain: EvmChain): string {
+  const used = [...hostsUsed[chain].entries()].map(([id, count]) => `${id}x${count}`).join(', ');
+  return used === '' ? 'no host used' : used;
+}
+
+async function rpcCall(chain: EvmChain, method: string, params: unknown[]): Promise<unknown> {
+  const attempt = await scoutRpcWithHostFailover(orderedHosts(chain), async (host) => {
+    const response = await sharedRateBudget().fetch(
+      JOB,
+      host.url,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+        signal: AbortSignal.timeout(15_000),
+      },
+      { hostIds: [host.hostId] },
+    );
+    if (!response.ok) throw new Error(`${method} HTTP ${response.status} at ${new URL(host.url).host}`);
+    const body = (await response.json()) as { result?: unknown; error?: { message?: string } };
+    if (body.error !== undefined) throw new Error(`${method}: ${body.error.message ?? 'RPC error'} at ${new URL(host.url).host}`);
+    if (body.result === undefined) throw new Error(`${method}: no result at ${new URL(host.url).host}`);
+    return body.result;
+  });
+  if (!attempt.ok) throw new Error(`${method} FAILED on every ${chain} host: ${attempt.failures.join('; ')}`);
+  noteHost(chain, attempt.hostId, attempt.failures);
+  return attempt.value;
+}
+
+function chainFetch(chain: EvmChain): typeof fetch {
+  return async (_input, init) => {
+    const attempt = await scoutRpcWithHostFailover(orderedHosts(chain), async (host) => {
+      const response = await sharedRateBudget().fetch(JOB, host.url, init, { hostIds: [host.hostId] });
+      if (!response.ok) throw new Error(`HTTP ${response.status} at ${new URL(host.url).host}`);
+      return response;
+    });
+    if (!attempt.ok) throw new Error(`${chain} fetch FAILED on every host: ${attempt.failures.join('; ')}`);
+    noteHost(chain, attempt.hostId, attempt.failures);
+    return attempt.value;
   };
 }
 
@@ -208,7 +239,6 @@ async function main(): Promise<void> {
       continue;
     }
     try {
-      const url = chainUrl(chain);
       const priceRead = await readChainPrices({ config: PRICE_PING_CHAINS[chain], fetchImpl: chainFetch(chain) });
       const baseRawText = priceRead.prices[pair.base.toLowerCase()];
       const quoteRawText = priceRead.prices[pair.quote.toLowerCase()];
@@ -223,7 +253,13 @@ async function main(): Promise<void> {
       const blockNumber = BigInt(blockHex);
       const gasPriceWei = BigInt(gasHex);
       const client = budgetedClient(chain);
-      const quote = createEvmQuoteFn({ client, rpcHost: new URL(url).host, blockNumber, paceMs: 0 });
+      const quoteHost = new URL(activeHost(chain).url).host;
+      const quote = createEvmQuoteFn({ client, rpcHost: quoteHost, blockNumber, paceMs: 0 });
+      const oracleRequest = scoutOraclePriceAssets(chain);
+      const oracleCall = encodeGetAssetsPrices(oracleRequest.assets, oracleRequest.oracle);
+      const oracleRaw = await rpcCall(chain, 'eth_call', [{ to: oracleCall.to, data: oracleCall.data }, `0x${blockNumber.toString(16)}`]);
+      if (typeof oracleRaw !== 'string') throw new Error('Aave oracle getAssetsPrices answer is not hex data');
+      const oraclePrices = parseScoutOraclePrices(oracleRequest, decodeAssetsPrices(oracleRaw, oracleRequest.assets.length));
       const amountIn = (BigInt(Math.round(SIZE_USD * 1e8)) * 10n ** BigInt(pair.baseDecimals)) / baseRaw;
       if (amountIn <= 0n) throw new Error('size is too small to buy one base unit');
       const amountInUsd = (Number(amountIn) / 10 ** pair.baseDecimals) * baseUsd;
@@ -245,9 +281,10 @@ async function main(): Promise<void> {
               baseUsd,
               pair.chainId,
             );
-      const pricesUsd: Record<string, number> = {};
+      const pricesUsd: Record<string, number> = { ...oraclePrices };
       for (const [tokenAddress, raw] of Object.entries(priceRead.prices)) {
-        pricesUsd[tokenAddress.toLowerCase()] = /^\d+$/.test(raw) ? Number(BigInt(raw)) / 1e8 : Number.NaN;
+        const key = tokenAddress.toLowerCase();
+        if (pricesUsd[key] === undefined) pricesUsd[key] = /^\d+$/.test(raw) ? Number(BigInt(raw)) / 1e8 : Number.NaN;
       }
       chainStates.set(chain, {
         chain,
@@ -259,7 +296,7 @@ async function main(): Promise<void> {
         l1FeeUsd: l1.usd,
         quote,
         blockNumber,
-        host: new URL(url).host,
+        host: hostSummary(chain),
         routes: [],
         pricesUsd,
       });
@@ -284,9 +321,10 @@ async function main(): Promise<void> {
         chain,
         status: okCount > 0 ? 'LIVE' : 'FAILED',
         detail:
-          okCount > 0
-            ? `${okCount}/2 fresh quote cycle(s) on ${pair.id} at block ${blockNumber} (${new URL(url).host}); l1 fee: ${l1.source === 'measured' ? `measured $${l1.usd}` : `fallback $${l1.usd}`}`
-            : `both quote cycles FAILED: ${firstFail?.status === 'FAILED' ? firstFail.reason : 'unknown'}`,
+          (okCount > 0
+            ? `${okCount}/2 fresh quote cycle(s) on ${pair.id} at block ${blockNumber} (hosts: ${hostSummary(chain)}); l1 fee: ${l1.source === 'measured' ? `measured $${l1.usd}` : `fallback $${l1.usd}`}`
+            : `both quote cycles FAILED: ${firstFail?.status === 'FAILED' ? firstFail.reason : 'unknown'}`) +
+          `${hostFailures[chain].length === 0 ? '' : `; host failures: ${hostFailures[chain].join(' | ')}`}`,
         readAtUtc,
         readAtPt,
       });
@@ -346,7 +384,7 @@ async function main(): Promise<void> {
     venueQuotes.push({
       chain,
       status: ok > 0 ? 'LIVE' : 'FAILED',
-      detail: `${ok}/${ok + failed} fresh direction quotes across ${markets.length} pairs x ${lanes.length} venue keys x 2 directions at block ${state.blockNumber} (${state.host})${firstFail === undefined ? '' : `; first failure: ${firstFail}`}`,
+      detail: `${ok}/${ok + failed} fresh direction quotes across ${markets.length} pairs x ${lanes.length} venue keys x 2 directions at block ${state.blockNumber} (hosts: ${hostSummary(chain)})${hostFailures[chain].length === 0 ? '' : `; host failures: ${hostFailures[chain].join(' | ')}`}${firstFail === undefined ? '' : `; first failure: ${firstFail}`}`,
       readAtUtc: new Date().toISOString(),
       readAtPt: formatLosAngelesTime(new Date()),
     });
@@ -455,7 +493,7 @@ async function main(): Promise<void> {
         dexFeeBps: buyLeg.feeBps,
         gasUsd,
         readAtUtc: buyLeg.readAtUtc,
-        detail: `live QuoterV2 WETH/USDC at block ${state.blockNumber} (${state.host}); buy ${buyLeg.venueId} fee ${buyLeg.feeBps} bps, sell ${sellLeg.venueId} fee ${sellLeg.feeBps} bps; reference from Aave oracle WETH/USD ${state.baseUsd} and USDC/USD ${state.quoteUsd}; gas ${gasUnitsText ?? 'missing'} units plus L1 $${state.l1FeeUsd}`,
+        detail: `live QuoterV2 WETH/USDC at block ${state.blockNumber} (hosts: ${state.host}); buy ${buyLeg.venueId} fee ${buyLeg.feeBps} bps, sell ${sellLeg.venueId} fee ${sellLeg.feeBps} bps; reference from Aave oracle WETH/USD ${state.baseUsd} and USDC/USD ${state.quoteUsd}; gas ${gasUnitsText ?? 'missing'} units plus L1 $${state.l1FeeUsd}`,
       });
     } catch (error) {
       const reason = firstLine(error);
@@ -569,6 +607,8 @@ async function main(): Promise<void> {
 
   const scanTotals = { combinations: 0, positive: 0 };
   const rejectionCodes: Record<string, number> = {};
+  const rejectionSamples: { route: string; code: string; reason: string }[] = [];
+  const nonPositive: { route: string; netUsd: number; reason: string }[] = [];
   const candidates: { route: ScoutRouteKey; netUsd: number; key: string; quoteId: string; block: string }[] = [];
   const alerts: SystemOneAlert[] = [];
 
@@ -603,7 +643,15 @@ async function main(): Promise<void> {
     });
     scanTotals.combinations += result.scanned;
     scanTotals.positive += result.positive;
-    for (const rejection of result.rejected) rejectionCodes[rejection.code] = (rejectionCodes[rejection.code] ?? 0) + 1;
+    for (const rejection of result.rejected) {
+      rejectionCodes[rejection.code] = (rejectionCodes[rejection.code] ?? 0) + 1;
+      if (rejectionSamples.length < 25) rejectionSamples.push({ route: rejection.route, code: rejection.code, reason: rejection.reason });
+      if (rejection.code === 'net_not_positive') {
+        const match = /net \$(-?\d+(?:\.\d+)?)/.exec(rejection.reason);
+        const netUsd = match?.[1] === undefined ? Number.NaN : Number(match[1]);
+        if (Number.isFinite(netUsd)) nonPositive.push({ route: rejection.route, netUsd, reason: rejection.reason });
+      }
+    }
     for (const candidate of result.candidates) {
       candidates.push({ route: candidate.route, netUsd: candidate.netUsd, key: candidate.key, quoteId: candidate.quoteId, block: candidate.block });
     }
@@ -677,6 +725,15 @@ async function main(): Promise<void> {
       positive: scanTotals.positive,
       candidates: candidates.slice(0, 20),
       rejectionCodes,
+      hosts: { ethereum: hostSummary('ethereum'), base: hostSummary('base'), arbitrum: hostSummary('arbitrum') },
+      hostFailures: {
+        ethereum: hostFailures.ethereum,
+        base: hostFailures.base,
+        arbitrum: hostFailures.arbitrum,
+      },
+      nonPositiveCount: nonPositive.length,
+      bestNonPositive: nonPositive.sort((a, b) => b.netUsd - a.netUsd || a.route.localeCompare(b.route)).slice(0, 25),
+      rejectionSamples,
     },
     execution: {
       gateOpen: false,

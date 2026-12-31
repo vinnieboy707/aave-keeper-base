@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 320 |
-| Exported functions | 1257 |
-| Calls mapped | 6336 |
-| Tested by a call | 1257 |
+| Exported functions | 1260 |
+| Calls mapped | 6351 |
+| Tested by a call | 1260 |
 | Untested | 0 |
 
 ## What the map records
@@ -2391,15 +2391,18 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `validateScoutRegistry` | 401 | `venues: readonly ScoutVenue[]` (optional), `lenders: readonly ScoutFlashLender[]` (optional), `apis: readonly ScoutApiSource[]` (optional) | ScoutRegistryValidation · keys: `counts`, `ok`, `problems` | none | `add`, `filter`, `find`, `from`, `has`, `includes`, `isFinite`, `map`, `push`, `some`, `sort`, `startsWith`, `stringify`, `test`, `trim` | yes |
-| `scoutLenderRows` | 486 | `lenders: readonly ScoutFlashLender[]` (optional) | ScoutLender[] (partial) | none | `map` | yes |
-| `buildScoutPlan` | 537 | `pairs: readonly ScoutPair[]`, `lenders: readonly ScoutLender[]` | ScoutPlan · keys: `blockers`, `byChain`, `eligible`, `rows`, `total` | none | `filter`, `includes`, `isFinite`, `push` | yes |
-| `unquotedVenueGaps` | 590 | `venues: readonly ScoutVenue[]` (optional) | { id: string; chain: string; why: string }[] (partial) | none | `filter`, `map` | yes |
-| `scoutLaneByVenueKey` | 757 | `venueKey: string` | ScoutVenueLane \| undefined (partial) | none | `find` | yes |
-| `scoutMarketPairs` | 762 | `chain: ScoutEvmChain` (optional) | ScoutPair[] (partial) | none | `filter`, `map` | yes |
-| `buildScoutQuote` | 993 | `terms: ScoutQuoteTerms` | ScoutQuote (partial) · keys: `ok` | none | `String`, `isFinite`, `trim` | yes |
-| `quoteScoutDirection` | 1030 | `input: ScoutDirectionQuoteInput` | Promise<ScoutQuote> (partial) · keys: `ok`, `reason` | none | `BigInt`, `Number`, `String`, `buildScoutQuote`, `errLine`, `floor`, `isFinite`, `quoteScoutSwap`, `toLowerCase` | yes |
-| `pingLiveOpportunity` | 1121 | `deps: ScoutPingDeps` | Promise<ScoutPingStopRecord> (partial) | none | `String`, `dualTime`, `errLine`, `isFinite`, `now`, `onPing`, `onStop`, `quote`, `stop`, `toFixed`, `wait` | yes |
+| `validateScoutRegistry` | 402 | `venues: readonly ScoutVenue[]` (optional), `lenders: readonly ScoutFlashLender[]` (optional), `apis: readonly ScoutApiSource[]` (optional) | ScoutRegistryValidation · keys: `counts`, `ok`, `problems` | none | `add`, `filter`, `find`, `from`, `has`, `includes`, `isFinite`, `map`, `push`, `some`, `sort`, `startsWith`, `stringify`, `test`, `trim` | yes |
+| `scoutLenderRows` | 487 | `lenders: readonly ScoutFlashLender[]` (optional) | ScoutLender[] (partial) | none | `map` | yes |
+| `buildScoutPlan` | 538 | `pairs: readonly ScoutPair[]`, `lenders: readonly ScoutLender[]` | ScoutPlan · keys: `blockers`, `byChain`, `eligible`, `rows`, `total` | none | `filter`, `includes`, `isFinite`, `push` | yes |
+| `unquotedVenueGaps` | 591 | `venues: readonly ScoutVenue[]` (optional) | { id: string; chain: string; why: string }[] (partial) | none | `filter`, `map` | yes |
+| `scoutRpcWithHostFailover` | 723 | `hosts: readonly ScoutRpcHost[]`, `call: (host: ScoutRpcHost) => Promise<T>` | Promise<ScoutRpcFailoverResult<T>> · keys: `attempts`, `failures`, `hostId`, `ok`, `url`, `value` | none | `String`, `call`, `push`, `split` | yes |
+| `scoutOraclePriceAssets` | 749 | `chain: ScoutEvmChain` | ScoutOraclePriceRequest · keys: `assets`, `oracle` | none | `add`, `has`, `push`, `test`, `toLowerCase` | yes |
+| `parseScoutOraclePrices` | 769 | `request: ScoutOraclePriceRequest`, `rawPrices: readonly string[]` | Record<string, number> (partial) | none | `BigInt`, `Number`, `String`, `isFinite`, `test`, `toLowerCase` | yes |
+| `scoutLaneByVenueKey` | 860 | `venueKey: string` | ScoutVenueLane \| undefined (partial) | none | `find` | yes |
+| `scoutMarketPairs` | 865 | `chain: ScoutEvmChain` (optional) | ScoutPair[] (partial) | none | `filter`, `map` | yes |
+| `buildScoutQuote` | 1096 | `terms: ScoutQuoteTerms` | ScoutQuote (partial) · keys: `ok` | none | `String`, `isFinite`, `trim` | yes |
+| `quoteScoutDirection` | 1133 | `input: ScoutDirectionQuoteInput` | Promise<ScoutQuote> (partial) · keys: `ok`, `reason` | none | `BigInt`, `Number`, `String`, `buildScoutQuote`, `errLine`, `floor`, `isFinite`, `quoteScoutSwap`, `toLowerCase` | yes |
+| `pingLiveOpportunity` | 1224 | `deps: ScoutPingDeps` | Promise<ScoutPingStopRecord> (partial) | none | `String`, `dualTime`, `errLine`, `isFinite`, `now`, `onPing`, `onStop`, `quote`, `stop`, `toFixed`, `wait` | yes |
 
 ## `src/secrets.ts`
 
