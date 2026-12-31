@@ -4799,6 +4799,23 @@
       "proof": "Audit report committed with exact file, line and read-time evidence; no key value printed, no send or contract change"
     },
     {
+      "id": "reconcile-shared-ledger-and-cloudflare-relay-doc",
+      "title": "Reconcile shared ledger and Cloudflare relay docs and drift check with live state",
+      "state": "done",
+      "opened": "2026-12-31T01:58:32Z",
+      "next": "None for repo work; remaining live items need only Chenzo key or decision: apply cloud-brain/schema/brain_memory.sql in Supabase (Chenzo key), deploy relay Worker with CLOUDFLARE_API_TOKEN so /errors /price /agent leave 404 (Chenzo key), decide loop_projects alignment between keeper and block_recovery (Chenzo decision), seed shared_project_registry/shared_rules and relay device heartbeats (Chenzo key)",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-31T02:26:30Z",
+          "note": "freebuff: Added reconcileLedgerAndRelay drift checker and 6 red-then-green tests in src/shared-ledger.ts and tests/shared-ledger.test.ts; updated docs/SHARED-LEDGER.md, docs-site/content/keeper/shared-ledger.md, docs-site/content/honeycomb/relay-worker.md, docs-site/content.mjs, docs/CHANGELOG.md, data/stats.json, criticality.json, docs/CRITICALITY.md, data/api-map.json, docs/MAP.md, and docs/canon/vocabulary-2026-12-23.md to match the 2026-12-30 17:46-17:53 PST live Supabase and Cloudflare relay state"
+        }
+      ],
+      "closed": "2026-12-31T02:26:30Z",
+      "proof": "Shared ledger and Cloudflare relay drift check added and proven red (exit 1) then green (exit 0); repo and docs-site updated to match live 2026-12-30 17:46-17:53 PST Supabase and relay state; all gates green with zero warnings; no money moved, no contract changed, no secret read or printed"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

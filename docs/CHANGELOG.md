@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-30 - Reconcile shared ledger and Cloudflare relay docs and drift checks with live state (spec version 42)
+
+spec-version: 42
+spec-sha256: d2c24abb75bfdb21e58c9be7184da0f9e4987a123a2bac43ff908cb8ec906b4d
+
+- **What changed.** Added `reconcileLedgerAndRelay`, `RELAY_EXPECTED_ROUTES`, `LOOP_WRITER_PROJECT`, and `LOOP_MONITORED_KEEPER_PROJECT` to `src/shared-ledger.ts` to detect missing shared tables, unreadable empty snapshots, `public.loop_projects` (`keeper`) vs `public.project_events` (`block_recovery`) project-name drift, undeployed 404 relay routes, unauthenticated 200 route leaks, failed relay probes, unseeded learning tables, and quiet relay devices. Updated `docs/SHARED-LEDGER.md`, `docs-site/content/keeper/shared-ledger.md`, `docs-site/content/honeycomb/relay-worker.md`, and `docs-site/content.mjs` from the stale 2026-12-17/2026-12-21 claims to the live state read on 2026-12-30 17:46-17:53 PST (7 of 8 `SHARED_TABLES` applied in `cgahfflzotplqsanetbb`, `public.brain_memory` missing, `block_recovery` vs `keeper` drift in `loop_health`, relay `/health` 200 and `/keeper`, `/keeper/history`, `/notes` live at 401 while `/errors`, `/price`, `/agent` remain 404).
+- **Proofs.** Added 6 drift tests in `tests/shared-ledger.test.ts` (proven RED exit 1 before code change, GREEN exit 0 after: 10 pass, 0 fail); stats updated to 3,351 unit tests in 301 files. No money moved, no contract changed, no secret read or printed.
+- **Remaining items.** Chenzo key/decision: apply `cloud-brain/schema/brain_memory.sql` in Supabase `cgahfflzotplqsanetbb`, deploy the updated relay Worker with `CLOUDFLARE_API_TOKEN` so `/errors`, `/price`, `/agent` leave 404, decide whether `public.loop_projects` tracks `block_recovery` or keeper migrates to `keeper`, seed `shared_project_registry`/`shared_rules`, and register active relay device heartbeats.
+
 ## 2026-12-30 - Audit fixes: live Base and Arbitrum contracts, profit floor, RPC router and deploy guards (spec version 42)
 
 spec-version: 42

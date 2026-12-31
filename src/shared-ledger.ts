@@ -26,10 +26,81 @@ export const PROJECT_LEDGER: readonly ProjectLedger[] = [
 
 export const SHARED_TABLES = ['project_events', 'brain_memory', 'shared_runbook', 'shared_project_registry', 'shared_lessons', 'shared_rules', 'shared_indicators', 'shared_rule_citations'] as const;
 
+/** Project name written by `src/loop.ts` into `public.project_events`. */
+export const LOOP_WRITER_PROJECT = 'block_recovery';
+
+/** Project name registered for the keeper in `public.loop_projects`. */
+export const LOOP_MONITORED_KEEPER_PROJECT = 'keeper';
+
+export type DriftKind =
+  | 'snapshot-unreadable'
+  | 'missing-table'
+  | 'loop-project-mismatch'
+  | 'undeployed-route'
+  | 'unauthenticated-exposure'
+  | 'probe-failed'
+  | 'unseeded-table'
+  | 'quiet-relay-devices';
+
+export interface RelayRouteSpec {
+  readonly method: 'GET' | 'POST';
+  readonly path: string;
+  readonly expectedUnauthStatus: 200 | 401;
+}
+
+export interface RelayRouteProbe {
+  readonly method: 'GET' | 'POST';
+  readonly path: string;
+  readonly status: number;
+}
+
+export interface WorkspaceLiveSnapshot {
+  readonly readAtPt: string;
+  readonly source: string;
+  readonly existingPublicTables: readonly string[];
+  readonly loopProjects: readonly string[];
+  readonly eventProjects: readonly string[];
+  readonly relayProbes: readonly RelayRouteProbe[];
+  readonly tableRowCounts?: Readonly<Record<string, number>>;
+  readonly relayDevicesQuiet?: number;
+}
+
+export interface WorkspaceDriftFinding {
+  readonly kind: DriftKind;
+  readonly target: string;
+  readonly detail: string;
+  readonly readAtPt: string;
+  readonly source: string;
+}
+
+/** Expected unauthenticated HTTP status for each Cloudflare relay route. */
+export const RELAY_EXPECTED_ROUTES: readonly RelayRouteSpec[] = [
+  { method: 'GET', path: '/health', expectedUnauthStatus: 200 },
+  { method: 'GET', path: '/keeper', expectedUnauthStatus: 401 },
+  { method: 'POST', path: '/keeper', expectedUnauthStatus: 401 },
+  { method: 'GET', path: '/keeper/history', expectedUnauthStatus: 401 },
+  { method: 'GET', path: '/notes', expectedUnauthStatus: 401 },
+  { method: 'GET', path: '/errors', expectedUnauthStatus: 401 },
+  { method: 'GET', path: '/price', expectedUnauthStatus: 401 },
+  { method: 'POST', path: '/price', expectedUnauthStatus: 401 },
+  { method: 'GET', path: '/agent', expectedUnauthStatus: 401 },
+  { method: 'POST', path: '/agent', expectedUnauthStatus: 401 },
+];
+
+const SEEDED_LEARNING_TABLES = ['shared_project_registry', 'shared_rules'] as const;
+
 function req(label: string, value: string): string {
   const text = value.trim();
   if (text === '') throw new Error(`${label} is required and must not be empty`);
   return text;
+}
+
+function reqPacificTime(value: string): string {
+  const clean = req('readAtPt', value);
+  if (!/PT$/.test(clean) && !/-08:00|-07:00|PST|PDT/.test(clean)) {
+    throw new Error('readAtPt must be a Pacific time');
+  }
+  return clean;
 }
 
 /** Contract check: every write has a reader and every read has a writer. */
@@ -85,4 +156,88 @@ export function citeRules(project: string, rules: readonly SharedRule[], readAtP
   if (rules.length === 0) return { ok: false, reason: `FAILED ${project}: no shared rule read before acting` };
   if (readAtPt.trim() === '' || actionRef.trim() === '') return { ok: false, reason: `FAILED ${project}: citation needs read time and action ref` };
   return { ok: true, citations: rules.map((rule) => ({ project, ruleKey: rule.ruleKey, readAtPt, actionRef })) };
+}
+
+/**
+ * Reconciles a live Supabase and Cloudflare relay snapshot against the repo's
+ * declared shared tables, loop project wiring, and expected relay routes.
+ *
+ * Read-only and pure: never reads secrets, never treats an empty/unreadable
+ * table list or failed HTTP probe as zero drift, and requires a Pacific read time.
+ */
+export function reconcileLedgerAndRelay(
+  snapshot: WorkspaceLiveSnapshot,
+  expectedTables: readonly string[] = SHARED_TABLES,
+  expectedRoutes: readonly RelayRouteSpec[] = RELAY_EXPECTED_ROUTES,
+): WorkspaceDriftFinding[] {
+  const readAtPt = reqPacificTime(snapshot.readAtPt);
+  const source = req('source', snapshot.source);
+  const findings: WorkspaceDriftFinding[] = [];
+  const add = (kind: DriftKind, target: string, detail: string): void => {
+    findings.push({ kind, target, detail, readAtPt, source });
+  };
+
+  const liveTables = new Set(snapshot.existingPublicTables);
+  if (liveTables.size === 0) {
+    add('snapshot-unreadable', 'public.tables', 'FAILED: no public tables read from Supabase; a failed read is never zero drift');
+  } else {
+    for (const table of expectedTables) {
+      if (!liveTables.has(table)) {
+        add('missing-table', `public.${table}`, `public.${table} is declared in SHARED_TABLES but missing from live Supabase`);
+      }
+    }
+  }
+
+  const monitored = new Set(snapshot.loopProjects);
+  const writers = new Set(snapshot.eventProjects);
+  if (
+    writers.has(LOOP_WRITER_PROJECT) &&
+    monitored.has(LOOP_MONITORED_KEEPER_PROJECT) &&
+    !monitored.has(LOOP_WRITER_PROJECT) &&
+    !writers.has(LOOP_MONITORED_KEEPER_PROJECT)
+  ) {
+    add(
+      'loop-project-mismatch',
+      'public.loop_projects',
+      `public.loop_projects monitors ${LOOP_MONITORED_KEEPER_PROJECT} (0 event rows) while keeper writes project_events under ${LOOP_WRITER_PROJECT}`,
+    );
+  }
+
+  const probesByRoute = new Map<string, RelayRouteProbe>();
+  for (const probe of snapshot.relayProbes) {
+    probesByRoute.set(`${probe.method} ${probe.path}`, probe);
+  }
+  for (const route of expectedRoutes) {
+    const key = `${route.method} ${route.path}`;
+    const probe = probesByRoute.get(key);
+    if (probe === undefined) {
+      add('probe-failed', key, `FAILED: no live relay probe recorded for ${key}`);
+      continue;
+    }
+    if (probe.status === 404) {
+      add('undeployed-route', key, `${key} answered HTTP 404 on the live relay (expected HTTP ${route.expectedUnauthStatus})`);
+    } else if (route.expectedUnauthStatus === 401 && probe.status >= 200 && probe.status < 300) {
+      add('unauthenticated-exposure', key, `${key} answered HTTP ${probe.status} without a token (expected HTTP 401)`);
+    } else if (probe.status !== route.expectedUnauthStatus) {
+      add('probe-failed', key, `FAILED: ${key} answered HTTP ${probe.status} (expected HTTP ${route.expectedUnauthStatus})`);
+    }
+  }
+
+  if (snapshot.tableRowCounts !== undefined) {
+    for (const table of SEEDED_LEARNING_TABLES) {
+      if (liveTables.has(table) && snapshot.tableRowCounts[table] === 0) {
+        add('unseeded-table', `public.${table}`, `public.${table} exists in live Supabase with 0 rows`);
+      }
+    }
+  }
+
+  if (snapshot.relayDevicesQuiet !== undefined && snapshot.relayDevicesQuiet > 0) {
+    add(
+      'quiet-relay-devices',
+      'public.relay_devices',
+      `${snapshot.relayDevicesQuiet} active relay device(s) have last_seen IS NULL`,
+    );
+  }
+
+  return findings;
 }
