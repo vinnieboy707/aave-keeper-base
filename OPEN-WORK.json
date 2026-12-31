@@ -295,7 +295,7 @@
         }
       ],
       "closed": "2026-12-19T15:24:15Z",
-      "proof": "Both m162 holes fixed; bare-key RPC and link-secret tests red in scratch copy /tmp/m166-redproof at 07:07:18 PST and R1 link test red at 07:07:58\u201307:07:59 PST with restored sha256; scratch green 16/16 at 07:09:08\u201307:09:10 PST; brain:verify 89 pass 26/26 rules; verify exit 0 on final tree; npm test 1844/1844 pass; no deploy, no key read, no transaction, no DB write"
+      "proof": "Both m162 holes fixed; bare-key RPC and link-secret tests red in scratch copy /tmp/m166-redproof at 07:07:18 PST and R1 link test red at 07:07:58–07:07:59 PST with restored sha256; scratch green 16/16 at 07:09:08–07:09:10 PST; brain:verify 89 pass 26/26 rules; verify exit 0 on final tree; npm test 1844/1844 pass; no deploy, no key read, no transaction, no DB write"
     },
     {
       "id": "m170-docs-index-cloud-brain-deploy-audit-links-a",
@@ -655,7 +655,7 @@
       "title": "m185: wire weETH/WETH 0.05% deeper-pool selector into keeper behind off-by-default flag with red/green proof",
       "state": "done",
       "opened": "2026-12-19T19:48:16Z",
-      "next": "Rebase on current origin/main and push; after the owner allows weETH \u2192 WETH, 0.05% on chain 1, Chenzo sets WEETH_DEEPER_POOL=true",
+      "next": "Rebase on current origin/main and push; after the owner allows weETH → WETH, 0.05% on chain 1, Chenzo sets WEETH_DEEPER_POOL=true",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -665,7 +665,7 @@
         },
         {
           "at": "2026-12-19T20:17:56Z",
-          "note": "freebuff: Added weETH \u2192 WETH, 0.05% to SWAP_PATHS behind WEETH_DEEPER_POOL default false; PathAllowlist per-account selector using the e6e67a3 rule with refusal when not allowed; MarketReader, keeper and execute use the chosen path; spec version 36; fake-chain flash/market/config/venues tests, red then green proof, docs and status page updated, canonical watch output refreshed read-only"
+          "note": "freebuff: Added weETH → WETH, 0.05% to SWAP_PATHS behind WEETH_DEEPER_POOL default false; PathAllowlist per-account selector using the e6e67a3 rule with refusal when not allowed; MarketReader, keeper and execute use the chosen path; spec version 36; fake-chain flash/market/config/venues tests, red then green proof, docs and status page updated, canonical watch output refreshed read-only"
         }
       ],
       "closed": "2026-12-19T20:17:56Z",
@@ -1647,7 +1647,7 @@
         },
         {
           "at": "2026-12-21T01:43:03Z",
-          "note": "freebuff: Follow-up cleanup on the same item: removed unused export and added strict markers in price-shock script, synced strictness baseline (testDoubles 31\u219233, reviewedDegradations 205\u2192207) and integrity map for the new module; corrected prior npm test claim"
+          "note": "freebuff: Follow-up cleanup on the same item: removed unused export and added strict markers in price-shock script, synced strictness baseline (testDoubles 31→33, reviewedDegradations 205→207) and integrity map for the new module; corrected prior npm test claim"
         }
       ],
       "closed": "2026-12-21T01:43:03Z",
@@ -2641,7 +2641,7 @@
       "progress": [
         {
           "at": "2026-12-22T16:16:18Z",
-          "note": "freebuff: Fixed formatOperatorStatus in src/phone-command.ts: a failed operator() read now prints 'rotation state unknown \u2014 operator() read FAILED' instead of 'NOT the operator yet'; added regression test in tests/keeper-command.test.ts; bumped data/stats.json unit declared 2346 -> 2347"
+          "note": "freebuff: Fixed formatOperatorStatus in src/phone-command.ts: a failed operator() read now prints 'rotation state unknown — operator() read FAILED' instead of 'NOT the operator yet'; added regression test in tests/keeper-command.test.ts; bumped data/stats.json unit declared 2346 -> 2347"
         },
         {
           "at": "2026-12-22T16:16:24Z",
@@ -3197,7 +3197,7 @@
         },
         {
           "at": "2026-12-23T13:37:46Z",
-          "note": "freebuff: Fixed the carried swap path pre-send guard bypass with sendSwapPathFor in src/flash.ts used by src/execute.ts and the src/keeper.ts arming path; closed the m311 measurement claim done with proof; added 3 tests and 3 red then green proofs; read Base block 74208168 live: deepest allowed path cbBTC \u2192 WETH 0.05% TVL $23,022,013.96, cheapest round trip wstETH \u2192 WETH 0.01% $0.7234 per $1,000; npm test 2515 pass 0 fail on the merged tree, lint exit 0, verify exit 0."
+          "note": "freebuff: Fixed the carried swap path pre-send guard bypass with sendSwapPathFor in src/flash.ts used by src/execute.ts and the src/keeper.ts arming path; closed the m311 measurement claim done with proof; added 3 tests and 3 red then green proofs; read Base block 74208168 live: deepest allowed path cbBTC → WETH 0.05% TVL $23,022,013.96, cheapest round trip wstETH → WETH 0.01% $0.7234 per $1,000; npm test 2515 pass 0 fail on the merged tree, lint exit 0, verify exit 0."
         },
         {
           "at": "2026-12-23T13:38:20Z",
@@ -3209,7 +3209,7 @@
         }
       ],
       "closed": "2026-12-23T13:38:20Z",
-      "proof": "Two faults fixed with three red then green proofs (docs/TEST-RED-PROOFS.md 252 guard proofs on the merged tree after concurrent commit 0580762): carried swap path guard bypass in execute.ts and keeper.ts fixed by sendSwapPathFor; m311 measurement claim closed done with proof; Base block 74208168 on base-rpc.publicnode.com read 05:20:09 PST: deepest allowed path cbBTC \u2192 WETH 0.05% pool 0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1 liquidity 543152805878339797 TVL $23,022,013.96; cheapest round trip wstETH \u2192 WETH 0.01% pool 0x20E068D76f9E90b90604500B84c7e19dCB923e7e: $0.2000 pool fees + $0.0218 price impact + $0.50 flash fee + $0.00165 gas = $0.7234 per $1,000; npm test 2515 pass 0 fail exit 0, npm run lint exit 0, npm run verify exit 0 on the merged tree; no money moved, no key read, no send"
+      "proof": "Two faults fixed with three red then green proofs (docs/TEST-RED-PROOFS.md 252 guard proofs on the merged tree after concurrent commit 0580762): carried swap path guard bypass in execute.ts and keeper.ts fixed by sendSwapPathFor; m311 measurement claim closed done with proof; Base block 74208168 on base-rpc.publicnode.com read 05:20:09 PST: deepest allowed path cbBTC → WETH 0.05% pool 0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1 liquidity 543152805878339797 TVL $23,022,013.96; cheapest round trip wstETH → WETH 0.01% pool 0x20E068D76f9E90b90604500B84c7e19dCB923e7e: $0.2000 pool fees + $0.0218 price impact + $0.50 flash fee + $0.00165 gas = $0.7234 per $1,000; npm test 2515 pass 0 fail exit 0, npm run lint exit 0, npm run verify exit 0 on the merged tree; no money moved, no key read, no send"
     },
     {
       "id": "m314-open-queue-exact-chenzo-copy-paste-lines-li",
@@ -4782,6 +4782,31 @@
       "proof": "reports/reconcile-2026-12-30.md names all 6 wallets, 10 gaps with amount, wallet, chain, expected, actual, source and California read time; failed reads none; read-only"
     },
     {
+      "id": "profit-fresh-all-route-scan-with-full-oracle-pri",
+      "title": "PROFIT: fresh all-route scan with full oracle prices and RPC host failover",
+      "state": "done",
+      "opened": "2026-12-31T01:44:03Z",
+      "next": "None for this bite; remaining items are gated as in the prior note (Chenzo key, decision, money/signature, live fact).",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-31T01:44:14Z",
+          "note": "freebuff: Claimed the profit fresh all-route scan item: fix scout radar oracle price coverage and RPC host failover, rerun fresh all-chain scan, record net results and audit."
+        },
+        {
+          "at": "2026-12-31T02:41:15Z",
+          "note": "freebuff: Fixed two scout radar faults (full-market Aave oracle prices in src/scout-radar.ts; chain-correct RPC host failover via SCOUT_CHAIN_RPC_HOSTS and scoutRpcWithHostFailover), added 2 tests in tests/scout-radar.test.ts (12 in file), red/green proof rows 525-526 and KE-525/KE-526, and wrote docs/research/all-route-profit-scan-2026-12-30.md. Fresh read-only scans 2026-12-30 17:49-18:06 PST: 3,514 plan combinations, 1,098 priced non-positive lender combinations, 0 positive, best -$0.246510 (Base WETH/USDC PancakeSwap V3 100); 6 executable two-venue routes all negative, best -$4.97166309 (Ethereum 3000 -> 500); 12 cross-chain routes, 2 priced, 0 passed, best -$0.70282081 (arbitrum->ethereum); 97-account watchlist, 0 below health 1.00, min HF 1.000909648. Host failures recorded: eth-drpc 429, base-drpc 429, arbitrum-drpc HTTP 400 unknown state, publicnode Arbitrum 403 archive token."
+        },
+        {
+          "at": "2026-12-31T02:51:22Z",
+          "note": "freebuff: Rebased the scout radar fix commit onto origin branch head c15191c8 (keeper payout snapshot commit by the parallel session) and merged the shared files: OPEN-WORK item closed, data/stats.json and criticality.json 3,349 unit tests in 301 files (3,345 base + 2 keeper tests + 2 scout radar tests), regenerated docs/CRITICALITY.md, docs/MAP.md, data/api-map.json, docs/NAMES.md and docs/canon/vocabulary-2026-12-23.md."
+        }
+      ],
+      "closed": "2026-12-31T02:41:15Z",
+      "proof": "Proof: proofs 525-526 red exit 1 restored green exit 0 (sha256 b2d0ef9a6e074f6285dbf5545c7d3bb43cfb953c75059bca6646bcc89bc5a915); fresh scan 0 positive of 1,098 priced lender combinations; executable two-venue 6/6 negative; cross-chain 2 priced 0 passed; watchlist 0 below 1.00; npm run verify exit 0. Remaining each gated: Chenzo key (Arbitrum archive RPC; ZEROEX_API_KEY and ACROSS_API_KEY), Chenzo decision (operator budget above 9 calls/min on official-arbitrum; Solana flash lender), Chenzo money/signature (any live send with signer key, gas money, owner signature and deployed contract), live fact (fresh full 91,750-account health sweep and Base/Arbitrum borrower discovery). No money moved, no key read or printed, no send, no contract change."
+    },
+    {
       "id": "pin-keeper-payout-snapshot-to-one-block",
       "title": "pin keeper payout snapshot to one block",
       "state": "done",
@@ -6124,27 +6149,6 @@
         "at": "2026-12-31T01:15:26Z",
         "expires": "2026-12-31T05:15:26Z"
       }
-    },
-    {
-      "id": "profit-fresh-all-route-scan-with-full-oracle-pri",
-      "title": "PROFIT: fresh all-route scan with full oracle prices and RPC host failover",
-      "state": "done",
-      "opened": "2026-12-31T01:44:03Z",
-      "next": "Remaining: Chenzo key for Arbitrum archive RPC (publicnode/Tenderly/dRPC) and for ZEROEX_API_KEY and ACROSS_API_KEY; Chenzo decision on operator budget above 9 calls/min on official-arbitrum and a Solana flash lender; Chenzo money/signature for any live send; live fact for a fresh full 91,750-account health sweep and Base/Arbitrum borrower discovery. No positive net after gas and fees in today fresh reads means no shot.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-31T01:44:14Z",
-          "note": "freebuff: Claimed the profit fresh all-route scan item: fix scout radar oracle price coverage and RPC host failover, rerun fresh all-chain scan, record net results and audit."
-        },
-        {
-          "at": "2026-12-31T02:41:15Z",
-          "note": "freebuff: Fixed two scout radar faults (full-market Aave oracle prices in src/scout-radar.ts; chain-correct RPC host failover via SCOUT_CHAIN_RPC_HOSTS and scoutRpcWithHostFailover), added 2 tests in tests/scout-radar.test.ts (12 in file), red/green proof rows 525-526 and KE-525/KE-526, and wrote docs/research/all-route-profit-scan-2026-12-30.md. Fresh read-only scans 2026-12-30 17:49-18:06 PST: 3,514 plan combinations, 1,098 priced non-positive lender combinations, 0 positive, best -$0.246510 (Base WETH/USDC PancakeSwap V3 100); 6 executable two-venue routes all negative, best -$4.97166309 (Ethereum 3000 -> 500); 12 cross-chain routes, 2 priced, 0 passed, best -$0.70282081 (arbitrum->ethereum); 97-account watchlist, 0 below health 1.00, min HF 1.000909648. Host failures recorded: eth-drpc 429, base-drpc 429, arbitrum-drpc HTTP 400 unknown state, publicnode Arbitrum 403 archive token."
-        }
-      ],
-      "closed": "2026-12-31T02:41:15Z",
-      "proof": "Proof: proofs 525-526 red exit 1 restored green exit 0 (sha256 b2d0ef9a6e074f6285dbf5545c7d3bb43cfb953c75059bca6646bcc89bc5a915); fresh scan 0 positive of 1,098 priced lender combinations; executable two-venue 6/6 negative; cross-chain 2 priced 0 passed; watchlist 0 below 1.00; npm run verify exit 0. Remaining each gated: Chenzo key (Arbitrum archive RPC; ZEROEX_API_KEY and ACROSS_API_KEY), Chenzo decision (operator budget above 9 calls/min on official-arbitrum; Solana flash lender), Chenzo money/signature (any live send with signer key, gas money, owner signature and deployed contract), live fact (fresh full 91,750-account health sweep and Base/Arbitrum borrower discovery). No money moved, no key read or printed, no send, no contract change."
     }
   ]
 }
