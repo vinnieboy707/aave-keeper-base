@@ -239,7 +239,7 @@ export function renderReference(spec: Spec): string {
     header(
       'API reference — `FlashLiquidator`, addresses and limits',
       spec,
-      'The live contract is on Ethereum mainnet (chain id 1); the Base history (chain id 8453) is recorded below and Base is not live. ' +
+      'The live contract on Ethereum mainnet (chain id 1) is 7,678 bytes, unpaused and minProfitBps 1; the live universal contracts on Base (chain id 8453) and Arbitrum One (chain id 42161) are 22,702 bytes, unpaused and minProfitBps 1 (live reads 2026-12-30 5:43 PM PST). ' +
         'Every signature below is read from the compiled artifact named in the spec; the descriptions are spec data.',
     ),
   ];

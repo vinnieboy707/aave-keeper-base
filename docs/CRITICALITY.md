@@ -1194,6 +1194,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/keeper.ts` | 2 | → | `src/direction.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/execute.ts` | 0 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/fee-ledger.ts` | 2 | same tier |
+| `src/keeper.ts` | 2 | → | `src/fire-guardrails.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/flash.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/gas-bid.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/health-exact.ts` | 1 | Tier 2 consumes money code |
@@ -1418,6 +1419,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/direction.ts` | 1 | 2 | `src/market.ts` |
 | `src/execute.ts` | 0 | 2 | — |
 | `src/executor-double-tap.ts` | 1 | 2 | `src/continuous-runner.ts` |
+| `src/fire-guardrails.ts` | 1 | 2 | `src/continuous-runner.ts` |
 | `src/flash-universe.ts` | 1 | 2 | `src/route-encode.ts`<br>`src/route-plan.ts` |
 | `src/hub-loop.ts` | 2 | 2 | — |
 | `src/limit.ts` | 2 | 2 | — |
@@ -1455,7 +1457,6 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/eyes.ts` | 2 | 1 | — |
 | `src/fatal.ts` | 2 | 1 | — |
 | `src/fee-ledger.ts` | 2 | 1 | — |
-| `src/fire-guardrails.ts` | 1 | 1 | `src/continuous-runner.ts` |
 | `src/flash-fee.ts` | 1 | 1 | `src/market.ts` |
 | `src/funding.ts` | 1 | 1 | — |
 | `src/heartbeat.ts` | 2 | 1 | — |

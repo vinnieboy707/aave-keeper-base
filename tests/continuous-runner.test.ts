@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
   initialRunnerState,
@@ -123,6 +125,18 @@ function deps(overrides: Partial<ContinuousRunnerDeps> = {}): {
     },
   };
 }
+
+test('the CLI refuses a live request before any cycle because it has no submit sender', () => {
+  const result = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/continuous-runner.ts', '--once'], {
+    encoding: 'utf8',
+    cwd: process.cwd(),
+    env: { ...process.env, OWNER_WALLET: OWNER, DRY_RUN: 'false' },
+  });
+  assert.equal(result.status, 2, 'DRY_RUN=false must exit 2');
+  assert.match(result.stderr, /no live sender/, 'the refusal names the missing live sender');
+  const source = readFileSync('scripts/continuous-runner.ts', 'utf8');
+  assert.equal(source.includes('submit: undefined'), false, 'the CLI must not wire submit as a hardcoded undefined');
+});
 
 test('default is dry-run: two fresh quotes and dry run pass but submit is never called', async () => {
   const ctx = deps();

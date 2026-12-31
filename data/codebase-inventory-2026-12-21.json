@@ -10363,7 +10363,7 @@
       "paths": [
         "contracts/FlashLiquidator.sol; spec/keeper.spec.json"
       ],
-      "what": "On-chain minimum profit floor in basis points of the debt the Pool repaid. Mainnet contract reads 10 bps; owner target is 1 bps via setMinProfitBps(1).",
+      "what": "On-chain minimum profit floor in basis points of the debt the Pool repaid. Live contracts read 1 bps on Ethereum, Base and Arbitrum (live reads 2026-12-30 5:43 PM PST); owner target is 1 bps via setMinProfitBps(1).",
       "status": "READY",
       "evidence": "defined in contracts/FlashLiquidator.sol; spec/keeper.spec.json",
       "gapOrFix": "",
@@ -10815,7 +10815,7 @@
     {
       "term": "minProfitBps",
       "evidence": "contracts/FlashLiquidator.sol; spec/keeper.spec.json",
-      "plainMeaning": "On-chain minimum profit floor in basis points of the debt the Pool repaid. Mainnet contract reads 10 bps; owner target is 1 bps via setMinProfitBps(1)."
+      "plainMeaning": "On-chain minimum profit floor in basis points of the debt the Pool repaid. Live contracts read 1 bps on Ethereum, Base and Arbitrum (live reads 2026-12-30 5:43 PM PST); owner target is 1 bps via setMinProfitBps(1)."
     },
     {
       "term": "minProfitOverGasUsd (profit floor)",

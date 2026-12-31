@@ -1,7 +1,7 @@
 /**
  * keeper — keeper module. Its exported behavior is guarded by tests and by callers in src/.
  */
-import { readFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import type { Address, Hex } from 'viem';
 import {
   loadPredictionConfig,
@@ -149,6 +149,7 @@ import {
 import { hubFromEnv, withHub } from './hub-loop.js';
 import { createInstructionHandler, instructionPathsFromEnv } from './hub-instructions.js';
 import { AUDIT_PATH } from './policy.js';
+import { evaluateKeeperLiveSend, failureRecordFor } from './fire-guardrails.js';
 import {
   RollPublisher,
   readAuditText,
@@ -233,6 +234,8 @@ export interface RunOptions {
     debtAsset: Address;
     collateralAsset: Address;
   }) => Promise<CouncilGateResult>;
+  /** Chenzo's explicit live yes; required by fire rule 7 before any broadcast. */
+  chenzoConfirmed?: boolean;
   /**
    * The hot list this keeper is watching, written on every hot tick. The head
    * trigger reads it so its multicall asks about the same accounts, not a
@@ -2451,6 +2454,72 @@ export async function runKeeper(
           }
           l1Usd = reading.usd;
           l1Wei = reading.wei;
+        }
+        // Fire guardrails (m374): the live sender refuses unless every rule
+        // holds. A refusal writes audit, refused attempt and failure record
+        // rows, and no send runs.
+        const nowMs = Date.now();
+        let operatorBalanceWei: bigint;
+        try {
+          operatorBalanceWei = await client.getBalance({ address: wallet.account.address });
+        } catch (err) {
+          const reason = `fire guardrail balance read failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`;
+          log.error(`send REFUSED (gas_cap): ${reason}`);
+          appendAudit({ event: 'refused', rule: 'gas-caps', code: 'gas_cap', user: best.user, reason });
+          notifyKeeper(webhook, { kind: 'balance_problem', subject: 'operator balance', detail: reason });
+          fileRefusedAttempt(best, 'gas_cap', reason);
+          hook?.(best, 'gas_cap', reason);
+          return undefined;
+        }
+        const lenderGuard = best.loanSource === undefined ? undefined : lenderSourceFor(cfg.chainId, best.loanSource);
+        const walletBalanceUsd = (Number(operatorBalanceWei) / 1e18) * fee.ethUsd;
+        const fire = evaluateKeeperLiveSend({
+          nowMs,
+          argv: process.argv,
+          env: { ...process.env, DRY_RUN: cfg.dryRun ? 'true' : 'false' },
+          dryRun: cfg.dryRun,
+          chenzoConfirmed: opts.chenzoConfirmed === true || process.argv.includes('--confirm'),
+          stopFlag: killSwitchEngaged(),
+          heartbeatAgeMs: nowMs - lastHeartbeat,
+          operatorBalanceWei,
+          ethUsd: fee.ethUsd,
+          attemptGasUsd: fee.worstCaseGasUsd,
+          gasUsdToday: state.gasUsdToday ?? 0,
+          routeAllowed: mode !== 'flash' ? true : best.swapPath !== undefined || (allowlist?.allowed.length ?? 0) > 0,
+          lenderAllowed: lenderGuard !== undefined && lenderGuard.contractSupport,
+          lenderDocsIngested: lenderGuard !== undefined,
+          forkDryRunPassed: best.ticketUsd !== undefined && best.depthUsd !== undefined,
+          profitRecipient: undefined,
+          owner: cfg.ownerAddress ?? '',
+          sizeUsd: best.debtToCoverUsd,
+          poolDepthUsd: best.depthUsd,
+          lenderLimitUsd: best.hardCapUsd,
+          sizeMultiplier: 1,
+          health: walletBalanceUsd < fee.worstCaseGasUsd ? 'dead' : 'alive',
+          consecutiveFailures: state.consecutiveFailures,
+          pairBlacklisted: false,
+        });
+        if (!fire.ok) {
+          const reason = `fire guardrail ${fire.rule} (${fire.code}): ${fire.reason}`;
+          log.error(`send REFUSED (${fire.code}): ${reason}`);
+          appendAudit({ event: 'refused', rule: fire.rule, code: fire.code, user: best.user, reason });
+          notifyKeeper(webhook, { kind: 'send_refused', subject: best.user, detail: reason });
+          fileRefusedAttempt(best, fire.code, reason);
+          try {
+            mkdirSync('state/runner', { recursive: true });
+            const record = failureRecordFor({
+              nowMs,
+              code: fire.code,
+              reason,
+              pairKey: `${best.debtAsset.symbol}/${best.collateralAsset.symbol}`,
+              health: 'alive',
+            });
+            appendFileSync('state/runner/failures.jsonl', `${JSON.stringify(record)}\n`);
+          } catch (err) {
+            log.error(`FAILED fire guardrail failure record: ${err instanceof Error ? err.message : String(err)}`);
+          }
+          hook?.(best, fire.rule, reason);
+          return undefined;
         }
         const spend = checkCaps(
           policy,

@@ -41,7 +41,7 @@ All three entry points are `nonReentrant`, `onlyKeeper`, refuse while `paused`,
 check the deadline, the gas cap and the per-asset `maxLoan` cap before any loan,
 and pay profit only to the immutable cold owner
 `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`. `rescueToken` and `rescueETH` work
-while paused. The constructor `minProfitBps` setting (1 bps on Ethereum, 10 on Base and Arbitrum, owner target 1 bps) and lenient lender acceptance are unchanged.
+while paused. The constructor `minProfitBps` setting is 1 bps on Ethereum, Base and Arbitrum (live reads 2026-12-30 5:43 PM PST at blocks 26,747,065, 77,455,269 and 538,219,903; owner target 1 bps) and lenient lender acceptance are unchanged.
 
 ## What stays separate and why
 

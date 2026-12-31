@@ -557,6 +557,7 @@ before(async () => {
   setEnv('RPC_URL', undefined);
 
   process.chdir(workDir);
+  if (!process.argv.includes('--confirm')) process.argv.push('--confirm');
   loadConfig = (await import('../src/config.js')).loadConfig;
   runKeeper = (await import('../src/keeper.js')).runKeeper;
 
@@ -584,7 +585,7 @@ before(async () => {
     profitFloorFromEnv: false,
     profitFloorBps: 500,
     priorityFeeGwei: 1,
-    gasLimit: 2_500_000n,
+    gasLimit: 500_000n,
     slippageBps: 30,
     closeFactorBps: 5_000n,
     scanBlocks: 10n,

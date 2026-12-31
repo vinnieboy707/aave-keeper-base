@@ -859,7 +859,7 @@ test('the WEBHOOKS auth wording matches src/webhook.ts and names the right env v
   }
 });
 
-test('the deployed-contract claims state the live mainnet and Base contracts and the mainnet 35/40 readiness', () => {
+test('the deployed-contract claims state the live mainnet, Base and Arbitrum contracts and live reads', () => {
   const docs = new Map([
     ['docs/LIQUIDATION.md', readFileSync('docs/LIQUIDATION.md', 'utf8')],
     ['docs/MAINNET-GO-NO-GO.md', readFileSync('docs/MAINNET-GO-NO-GO.md', 'utf8')],
@@ -867,10 +867,19 @@ test('the deployed-contract claims state the live mainnet and Base contracts and
   ]);
   for (const [file, text] of docs) {
     assert.ok(text.includes('0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa'), `${file} must name the deployed mainnet contract`);
-    assert.ok(text.includes('35/40'), `${file} must state the 35/40 readiness`);
     assert.equal(text.includes('## The live contract, as read from Base'), false, `${file} must not call Base the live contract`);
   }
-  assert.ok((docs.get('docs/MAINNET-GO-NO-GO.md') ?? '').includes('Base is not live'), 'the dated go/no-go record keeps Base is not live');
+  assert.ok((docs.get('docs/LIQUIDATION.md') ?? '').includes('35/40'), 'docs/LIQUIDATION.md keeps the dated 35/40 record');
+  const go = docs.get('docs/MAINNET-GO-NO-GO.md') ?? '';
+  assert.equal(go.includes('Base is not live'), false, 'the go/no-go record must not say Base is not live');
+  for (const needle of ['7,678 bytes', '22,702 bytes', 'minProfitBps = 1', '26,747,065', '77,455,269', '538,219,903', 'unpaused']) {
+    assert.ok(go.includes(needle), `docs/MAINNET-GO-NO-GO.md must state the live read "${needle}"`);
+  }
+  const referenceLive = docs.get('docs/REFERENCE.md') ?? '';
+  for (const needle of ['7,678 bytes', '22,702 bytes', 'unpaused']) {
+    assert.ok(referenceLive.includes(needle), `docs/REFERENCE.md must state the live read "${needle}"`);
+  }
+  assert.ok(referenceLive.includes('minProfitBps 1'), 'docs/REFERENCE.md must state the live minProfitBps 1');
   for (const file of ['docs/LIQUIDATION.md', 'docs/REFERENCE.md']) {
     assert.ok(
       (docs.get(file) ?? '').includes('0x112099031934f552A4e97c25E7F1746b02e89d91'),

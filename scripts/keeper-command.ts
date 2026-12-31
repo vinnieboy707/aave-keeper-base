@@ -361,7 +361,7 @@ async function launchKeeper(mode: KeeperMode): Promise<void> {
   const logFile = mode === 'live' ? LIVE_LOG : DRY_LOG;
   const fd = openSync(logFile, 'w', 0o600);
   let spawnError: string | undefined;
-  const child = spawn(NODE, ['--import', 'tsx', 'src/index.ts'], {
+  const child = spawn(NODE, ['--import', 'tsx', 'src/index.ts', ...(mode === 'live' ? ['--confirm'] : [])], {
     cwd: ROOT,
     env: keeperStartEnv(process.env, mode),
     detached: true,

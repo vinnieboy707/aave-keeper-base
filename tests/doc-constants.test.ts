@@ -767,7 +767,8 @@ test('phone finish docs and page match the readiness and finish code constants',
   );
   assert.ok(doc.includes(expectedRows.join(', ')), 'the doc snapshot must list the same five failing rows');
   assert.ok(page.includes(expectedRows.join(', ')), 'the page status box must list the same five failing rows');
-  assert.ok(page.includes('FAIL 35/40'), 'the page status box must show the current readiness count');
+  assert.ok(page.includes('FAIL 39/40'), 'the page status box must show the current live readiness count');
+  assert.equal(page.includes('FAIL 35/40 at 23:08:47 UTC on 2026-12-18'), false, 'the page status box must not keep the 2026-12-18 readiness snapshot');
 
   const dryBlock = /### What you should see today[\s\S]*?```text\n([\s\S]*?)\n```/.exec(doc)?.[1] ?? '';
   assert.ok(dryBlock.length > 0, 'docs/PHONE-COMPLETE-STEPS.md must have a dry-run sample block');

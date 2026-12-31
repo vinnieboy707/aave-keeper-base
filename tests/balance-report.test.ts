@@ -111,6 +111,21 @@ test('more than three tokens are counted, not silently dropped', () => {
 test('a signer below the floor but holding ETH is told to top up', () => {
   const note = describeFundingFailure({ balanceWei: 1_000_000_000_000_000n, nonce: 3, requiredWei: FLOOR, tokens: [] });
   assert.match(note, /holds 0\.001 ETH, below the 0\.005 ETH floor/);
+  assert.match(note, /can pay for about 1 normal send; top up to the 0\.005 ETH floor/);
+  assert.doesNotMatch(note, /cannot pay for a normal send/);
+});
+
+test('a balance above the attempt cost but below the floor reports the real number of sends it pays for', () => {
+  const note = describeFundingFailure({ balanceWei: 4_947_156_663_854_734n, nonce: 3, requiredWei: FLOOR, tokens: [] });
+  assert.match(note, /holds 0\.004947156663854734 ETH, below the 0\.005 ETH floor/);
+  assert.match(note, /can pay for about 6 normal sends; top up to the 0\.005 ETH floor/);
+  assert.doesNotMatch(note, /cannot pay for a normal send/);
+});
+
+test('a balance below one attempt cost still says it cannot pay for a normal send', () => {
+  const note = describeFundingFailure({ balanceWei: 500_000_000_000_000n, nonce: 3, requiredWei: FLOOR, tokens: [] });
+  assert.match(note, /holds 0\.0005 ETH, below the 0\.005 ETH floor/);
+  assert.match(note, /cannot pay for a normal send/);
 });
 
 test('a funded signer has no failure text', () => {
