@@ -4837,6 +4837,23 @@
       "proof": "Merge completed with no conflicts; full npm run verify must exit 0 on the merge result before push; remaining items need only Chenzo key, money, signature, decision or outside live fact"
     },
     {
+      "id": "daily-reconcile-2026-12-31-pacific-three-chain-w",
+      "title": "Daily reconcile 2026-12-31 Pacific three-chain wallet reconcile",
+      "state": "done",
+      "opened": "2026-12-31T14:04:59Z",
+      "next": "Chenzo opens the ledger (npm run ledger:open) to record pre-existing gas/token balances, then reruns reconcile",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-31T14:06:57Z",
+          "note": "freebuff: Wrote read-only 2026-12-31 three-chain reconcile report: all 6 wallet-chain balances read at pinned blocks, ledger absent, audit chain 115 refusal lines verified, fee_ledger 0 rows; 10 missing-from-books gaps"
+        }
+      ],
+      "closed": "2026-12-31T14:06:57Z",
+      "proof": "reports/reconcile-2026-12-31.md written with 10 named gaps, each with amount, wallet, chain, expected, actual, source and California read time; no money moved, no secret read"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
