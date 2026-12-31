@@ -19,6 +19,17 @@ Read live on 2026-12-30 between 16:56 and 17:17 PST (California time). Every fac
 - **API.market:** not submitted. Needs Chenzo's login; content is ready in `listing/api-market.md`, OpenAPI in `openapi.json`, logo in `listing/assets/logo.png`.
 - **Shibui Finance** and **ROIC AI:** data vendors; cannot list us. See `listing/shibui.md` and `listing/roic.md`.
 
+## Extra no-login directories found on the second pass (read 2026-12-30 17:16 to 17:25 PST)
+
+| Place | Link read | What it is | Route and cost | Status |
+| --- | --- | --- | --- | --- |
+| public-apis/public-apis | https://github.com/public-apis/public-apis | The original curated list of free APIs on GitHub (Finance section, about 143 rows) | Pull request to `master`, free. Needs a free tier, docs, HTTPS; description 100 characters or fewer; PR title `Add Api-name API` | PR #11302 opened 17:23 PST at https://github.com/public-apis/public-apis/pull/11302 |
+| public-api-lists/public-api-lists | https://github.com/public-api-lists/public-api-lists | Curated GitHub list of 730+ public APIs with a search site and JSON API | Pull request to `master`, free. 5-column Finance table, alphabetical, no ending punctuation, CI checks format | PR #1339 opened 17:24 PST at https://github.com/public-api-lists/public-api-lists/pull/1339 |
+| APIs.guru | https://apis.guru/add-api/ | Directory of OpenAPI definitions ("Wikipedia for Web APIs"). It reads a stable definition URL, does not host, does not bill | Web form that files a GitHub issue in APIs-guru/openapi-directory with Format, Official, Url, Name, Category, Logo, free | Issue #5802 opened 17:24 PST at https://github.com/APIs-guru/openapi-directory/issues/5802 |
+| publicapis.lol | https://publicapis.lol/submit (search result) | Mirror of public-apis/public-apis with daily sync | No separate form; a merged public-apis PR appears after the next sync | Nothing to submit |
+
+Details, exact rows and PR text are in `listing/public-apis-org.md`, `listing/public-api-lists.md` and `listing/apis-guru.md`.
+
 ## Note on the publicapis.dev custom-domain rule
 
 `CONTRIBUTING.md` (read 2026-12-30 16:59 PST) says a custom domain is required and shared subdomains such as `pages.dev` and similar are not accepted. The live `README.md` at read time 2026-12-30 17:16 PST lists many entries on `vercel.app`, `netlify.app` and `herokuapp.com`, so the rule is not enforced strictly. PR #2844 uses `https://aave-health-api.chronos707.workers.dev`. A maintainer may still ask for a custom domain.

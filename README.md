@@ -54,7 +54,7 @@ npx wrangler dev --var ADMIN_TOKEN:local-admin --var MARKETPLACE_KEY:local-marke
 - `src/data/watchlist.json`: 97-account watchlist copied from `aave-keeper-base` main.
 - `migrations/0001_init.sql`: D1 schema.
 - `openapi.json`: API.market import spec. `apis.json`: APIs.json profile served at `/apis.json` for directories such as APIs.io.
-- `listing/`: one file per place: `api-market.md`, `rapidapi.md`, `publicapis.md`, `apis-io.md`, `qveris.md`, `shibui.md`, `roic.md`; logo in `listing/assets/`.
+- `listing/`: one file per place: `api-market.md`, `rapidapi.md`, `publicapis.md`, `apis-io.md`, `qveris.md`, `shibui.md`, `roic.md`, `public-apis-org.md`, `public-api-lists.md`, `apis-guru.md`; logo in `listing/assets/`.
 - `docs/`: marketplace research, `LISTING-SITES.md` (the six links and verdicts with read times), payout route, deploy steps, remaining items.
 - `test/`, `scripts/`: unit tests, end-to-end guard checks, docs checks.
 

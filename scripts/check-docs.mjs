@@ -208,7 +208,7 @@ if (research !== "") {
 
 // 8. No secret-shaped strings in pages, listings or docs.
 const secretPattern = /(ahk_[A-Za-z0-9_-]{40,}|service_role|SUPABASE_SERVICE|eyJhbGciOi)/;
-for (const file of [...pageFiles, "listing/api-market.md", "listing/rapidapi.md", "listing/publicapis.md", "listing/apis-io.md", "listing/qveris.md", "listing/shibui.md", "listing/roic.md", "docs/MARKETPLACE-RESEARCH.md", "docs/LISTING-SITES.md", "docs/PAYOUT.md", "docs/DEPLOY.md", "docs/REMAINING.md", "README.md"]) {
+for (const file of [...pageFiles, "listing/api-market.md", "listing/rapidapi.md", "listing/publicapis.md", "listing/apis-io.md", "listing/qveris.md", "listing/shibui.md", "listing/roic.md", "listing/public-apis-org.md", "listing/public-api-lists.md", "listing/apis-guru.md", "docs/MARKETPLACE-RESEARCH.md", "docs/LISTING-SITES.md", "docs/PAYOUT.md", "docs/DEPLOY.md", "docs/REMAINING.md", "README.md"]) {
   const text = read(file);
   if (text === "") continue;
   if (secretPattern.test(text)) fail(`${file}: contains a secret-shaped string`);
@@ -223,6 +223,9 @@ const placeFiles = {
   "listing/qveris.md": ["support@qveris.ai", "## Email draft"],
   "listing/shibui.md": ["cannot list", "No submission route exists"],
   "listing/roic.md": ["cannot list", "No submission route exists"],
+  "listing/public-apis-org.md": ["public-apis/public-apis", "pull/11302", "`apiKey`", "## Exact row submitted"],
+  "listing/public-api-lists.md": ["public-api-lists/public-api-lists", "pull/1339", "`apiKey`", "## Exact row submitted"],
+  "listing/apis-guru.md": ["APIs-guru/openapi-directory", "issues/5802", "**Official**: true", "## Exact issue posted"],
 };
 let placeProblems = 0;
 for (const [file, needles] of Object.entries(placeFiles)) {
