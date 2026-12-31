@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30 - reconcile shared ledger and Cloudflare relay docs and drift checks with live state
+
+- Added `reconcileLedgerAndRelay`, `RELAY_EXPECTED_ROUTES`, `LOOP_WRITER_PROJECT`, and `LOOP_MONITORED_KEEPER_PROJECT` in `src/shared-ledger.ts` to detect missing shared tables, unreadable empty snapshots, `public.loop_projects` (`keeper`) vs `public.project_events` (`block_recovery`) project-name drift, undeployed 404 relay routes, unauthenticated 200 route leaks, failed relay probes, unseeded learning tables, and quiet relay devices.
+- Updated `docs/SHARED-LEDGER.md`, `docs-site/content/keeper/shared-ledger.md`, `docs-site/content/honeycomb/relay-worker.md`, and `docs-site/content.mjs` from stale 2026-12-17/2026-12-21 claims to the live state read on 2026-12-30 17:46-17:53 PST (7 of 8 `SHARED_TABLES` applied in `cgahfflzotplqsanetbb`, `public.brain_memory` missing, `block_recovery` vs `keeper` drift in `loop_health`, relay `/health` 200 and `/keeper`, `/keeper/history`, `/notes` live at 401 while `/errors`, `/price`, `/agent` remain 404).
+- Added 6 drift tests in `tests/shared-ledger.test.ts` (proven RED exit 1 then GREEN exit 0: 10 pass, 0 fail); synced stats (3,351 unit tests in 301 files), criticality, integrity map, and vocabulary canon. No money moved, no contract changed, no secret read or printed.
+
 ## 2026-12-30 - websocket RPC URLs map to the shared rate-budget host row
 
 - Fixed the startup refusal `every RPC host is in cooldown ... is not in the rate table`: `RateBudgetController.hostIdFor()` in `src/rate-budget.ts` now parses any URL scheme (`^[a-z][a-z0-9+.-]*://`), so a websocket URL such as `wss://eth.drpc.org/` maps to the same host id (`eth-drpc`) as `https://eth.drpc.org`.
