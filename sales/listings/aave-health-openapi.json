@@ -1,0 +1,328 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Aave Health Feed",
+    "version": "1.0.0",
+    "description": "Live Aave V3 account health and nominal liquidation bonus for the 97-account Ethereum mainnet watchlist. Every call returns exact fixed-point values read at one pinned block."
+  },
+  "servers": [
+    {
+      "url": "https://aave-health-api.chronos707.workers.dev",
+      "description": "Production Worker. Replace the host if the Worker is deployed under another name or subdomain."
+    }
+  ],
+  "security": [
+    {
+      "ApiKeyAuth": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "API.market buyer key at the marketplace gateway, or a direct key from POST /v1/keys/free (100 calls/day) or an admin-issued paid key (10,000 calls/day)."
+      }
+    },
+    "schemas": {
+      "AccountHealth": {
+        "type": "object",
+        "required": [
+          "address",
+          "healthFactor",
+          "healthFactorRaw",
+          "totalDebtUsd",
+          "totalCollateralUsd",
+          "liquidationThresholdBps",
+          "liquidationBonusBps",
+          "bonusUsd",
+          "belowOne",
+          "hot"
+        ],
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "Borrower address on Ethereum mainnet."
+          },
+          "healthFactor": {
+            "type": "string",
+            "description": "Exact health factor with 18 decimals. Below 1.000000000000000000 means the position can be liquidated."
+          },
+          "healthFactorRaw": {
+            "type": "string",
+            "description": "The same health factor as an integer with 18 implied decimals."
+          },
+          "totalDebtUsd": {
+            "type": "string",
+            "description": "Debt in US dollars with 8 decimals, as returned by the Aave Pool."
+          },
+          "totalCollateralUsd": {
+            "type": "string",
+            "description": "Collateral in US dollars with 8 decimals, as returned by the Aave Pool."
+          },
+          "liquidationThresholdBps": {
+            "type": "integer",
+            "description": "Weighted liquidation threshold in basis points (9500 means 95.00%)."
+          },
+          "liquidationBonusBps": {
+            "type": "integer",
+            "description": "Nominal bonus in basis points used by the watch. 10500 means a 5.00% bonus."
+          },
+          "bonusUsd": {
+            "type": "string",
+            "description": "Nominal bonus in US dollars with 10 decimals: totalDebtUsd multiplied by 0.05, exact."
+          },
+          "belowOne": {
+            "type": "boolean",
+            "description": "True when the health factor is strictly below 1.00 and the account has debt."
+          },
+          "hot": {
+            "type": "boolean",
+            "description": "True when the health factor is at or below 1.02 and the account has debt."
+          }
+        }
+      },
+      "Usage": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "type": "string",
+            "enum": [
+              "free",
+              "paid",
+              "marketplace"
+            ]
+          },
+          "callsToday": {
+            "type": "integer",
+            "description": "Metered calls made by this key since 00:00 UTC."
+          },
+          "dailyLimit": {
+            "type": "integer"
+          },
+          "remaining": {
+            "type": "integer"
+          },
+          "day": {
+            "type": "string",
+            "description": "UTC day, YYYY-MM-DD."
+          },
+          "globalCallsToday": {
+            "type": "integer"
+          },
+          "globalDailyCap": {
+            "type": "integer"
+          },
+          "resetsAt": {
+            "type": "string",
+            "description": "ISO time of the next 00:00 UTC reset."
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Stable error code, for example MISSING_API_KEY or PLAN_DAILY_LIMIT."
+              },
+              "message": {
+                "type": "string",
+                "description": "Plain-word explanation."
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "operationId": "getHealthFeed",
+        "summary": "Read the full live watchlist feed",
+        "description": "Returns every watched account that has debt, lowest health factor first, read live at one pinned Ethereum block. Cached for 12 seconds at the edge. Costs one call from your daily limit.",
+        "responses": {
+          "200": {
+            "description": "Live feed plus your usage for the day.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "schema": {
+                          "type": "string",
+                          "const": "aave-health-feed/v1"
+                        },
+                        "block": {
+                          "type": "string"
+                        },
+                        "readAt": {
+                          "type": "string"
+                        },
+                        "readAtCalifornia": {
+                          "type": "string"
+                        },
+                        "counts": {
+                          "type": "object"
+                        },
+                        "accounts": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/AccountHealth"
+                          }
+                        },
+                        "zeroDebtAddresses": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "usage": {
+                      "$ref": "#/components/schemas/Usage"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Daily key limit reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Global daily edge cap reached, metering store unavailable, or live read failed. No stale or zero numbers are returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/health/{address}": {
+      "get": {
+        "operationId": "getAccountHealth",
+        "summary": "Read one watched account",
+        "description": "Returns one account from the 97-account watchlist, read live at one pinned Ethereum block. Costs one call from your daily limit. An address outside the watchlist returns 404 and costs no call.",
+        "parameters": [
+          {
+            "name": "address",
+            "in": "path",
+            "required": true,
+            "description": "Ethereum address in the watchlist, 0x plus 40 hex digits. Case does not matter.",
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-fA-F]{40}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Live account health plus your usage for the day.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AccountHealth"
+                    },
+                    "usage": {
+                      "$ref": "#/components/schemas/Usage"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Address is not a valid 20-byte hex address.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Address is not in the watchlist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Daily key limit reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Global daily edge cap reached, metering store unavailable, or live read failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
