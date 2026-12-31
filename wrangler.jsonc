@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "aave-health-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-30",
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 0.05 }
+  },
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": false }],
+  "vars": {
+    "GLOBAL_DAILY_CAP": "100000",
+    "FREE_DAILY_LIMIT": "100",
+    "PAID_DAILY_LIMIT": "10000",
+    "CACHE_TTL_SECONDS": "12",
+    "RPC_HOSTS": "https://ethereum-rpc.publicnode.com,https://mainnet.gateway.tenderly.co,https://eth.drpc.org"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "aave-health-api",
+      "database_id": "472d999d-3d86-4289-bca0-384945ae283f",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

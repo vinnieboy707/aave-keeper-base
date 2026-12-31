@@ -1,0 +1,30 @@
+{
+  "name": "aave-health-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Paid API for live Aave V3 account health and nominal liquidation bonus on the watchlist.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings=0",
+    "test": "vitest run",
+    "test:e2e": "node scripts/e2e.mjs",
+    "prove:guards": "node scripts/prove-guards.mjs",
+    "check:docs": "node scripts/check-docs.mjs",
+    "verify": "npm run check:docs && npm run typecheck && npm run lint && npm run test && npm run test:e2e",
+    "db:migrate:local": "wrangler d1 migrations apply aave-health-api --local",
+    "db:migrate:remote": "wrangler d1 migrations apply aave-health-api --remote",
+    "types": "wrangler types"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "eslint": "^9.39.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.50.0",
+    "viem": "^2.43.3",
+    "vitest": "^4.0.15",
+    "wrangler": "^4.53.0"
+  }
+}
