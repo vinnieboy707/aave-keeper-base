@@ -116,7 +116,11 @@ const SCRIPT_GATES = new Set([
   'runbook-lock.test.ts',
   'secret-names.test.ts',
   'user-journey.test.ts',
-  'vocabulary.test.ts',]);
+  'vocabulary.test.ts',
+  // Subject is the AGENTS.md conformance check script; no src/ module.
+  'conformance-check.test.ts',
+  // Subject is the policy register and vocabulary docs; no src/ module.
+  'policy-source-meaning.test.ts',]);
 const testFiles = list('tests', /\.test\.ts$/);
 for (const file of testFiles) {
   if (CONTRACT_MIRRORS.has(file) || SCRIPT_GATES.has(file)) continue;

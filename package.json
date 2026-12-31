@@ -262,7 +262,9 @@
     "dashboard:build": "node scripts/dashboard-build.mjs",
     "dashboard": "npm run dashboard:refresh && npm run dashboard:build",
     "test:power48": "node --import tsx --test tests/power48.test.ts",
-    "test:command-deck": "node --import tsx --test tests/command-deck.test.ts"
+    "test:command-deck": "node --import tsx --test tests/command-deck.test.ts",
+    "check:conformance": "node scripts/conformance-check.mjs",
+    "check:all": "npm run verify:strict && npm run check:purposes && npm run check:conformance"
   },
   "dependencies": {
     "pg": "^8.23.1",

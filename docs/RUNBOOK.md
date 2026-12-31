@@ -366,6 +366,7 @@ this host to protect, because there is no owner key here at all.
 
 ```bash
 # 1. Build and prove
+npm run check:all                   # verify:strict followed by the AGENTS.md conformance check
 npm run verify                     # includes the contract suite
 npm run check:stats                # stored figures and test counts stay at or above their source
 npm run audit:connections          # read-only chain read of every contract connection; writes data/contract-connections-<date>.json; exit 1 on a failed read
@@ -897,3 +898,5 @@ owner setup and test proof.
 - `npm run system:one` runs the read-only System 1 pass: live Aave oracle prices on Ethereum, Base and Arbitrum, Chainlink ETH/USD, live QuoterV2 venue quotes, all-combination pair/venue/lender/direction scout, per-lender executor requirements and alerts; it never signs or sends. See [RADAR.md](RADAR.md).
 - `npm run scout:radar` runs the read-only scout radar live pass: validates every venue, flash lender (18 ids), explorer/API doc row and chain, prints the all-combination plan for Ethereum, Base, Arbitrum and Solana in both directions, takes fresh QuoterV2 and Jupiter quotes, runs the cross-chain section (12 directed routes across Chainflip, 0x Cross-Chain API and Across with the breakeven formula, 1.5x shot gate and inventory-vs-bridge comparison), and reports only positive net candidates with the send gate closed and `sends:false`. Cross-chain keys `ZEROEX_API_KEY` and `ACROSS_API_KEY` are NEEDS_KEY when absent; see [docs/research/cross-chain-arbitrage-2026-12-29.md](research/cross-chain-arbitrage-2026-12-29.md).
 `npm run scan:lenders` runs the read-only lender and pair scan for Ethereum, Base and Arbitrum and rewrites `data/lender-pair-rules-2026-12-28.json`; see [docs/LENDER-PAIR-RULES.md](LENDER-PAIR-RULES.md). No key, send or contract change is used.
+
+- `npm run check:conformance` reads AGENTS.md and fails listing each broken rule ID.

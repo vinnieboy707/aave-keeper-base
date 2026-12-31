@@ -4,7 +4,7 @@
 
 Repository purpose: Autonomous Aave V3 liquidation keeper with flash-loan funding, policy enforcement, dry-run by default, and on-chain payout to the cold owner.
 
-Counts: 2044 active, 0 unused (archived), 6 orphaned, 0 duplicate, 0 missing; 0 external.
+Counts: 2051 active, 0 unused (archived), 6 orphaned, 0 duplicate, 0 missing; 0 external.
 
 Status key: active = referenced and used; unused = dead and archived under archive/; orphaned = defined here with no caller or reader; duplicate = copy of another file or repo; missing = expected but absent.
 
@@ -86,6 +86,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `cloud-brain/test/14-env-names.test.ts` | Chenzo's exact secret names in the Cloud Brain. | active | used: referenced by the repository. |
 | `cloud-brain/test/14-providers.test.ts` | 14 providers.test module or file in aave-keeper-base. | active | used: referenced by the repository. |
 | `cloud-brain/test/15-api-routes.test.ts` | 15 api routes.test module or file in aave-keeper-base. | active | used: referenced by the repository. |
+| `cloud-brain/test/16-mcp-entry.test.ts` | 16-mcp-entry.test.ts — covers cloud-brain/src/mcp.ts exports: PROTOCOL_VERSION,. | active | used: referenced by the repository. |
 | `cloud-brain/test/helpers.ts` | Helpers module or file in aave-keeper-base. | active | used: referenced by the repository. |
 | `cloud-brain/tsconfig.json` | JSON data or configuration for tsconfig in aave-keeper-base. | active | used: referenced by the repository. |
 | `cloud-brain/wrangler.toml` | Honeycomb Cloud Brain — sibling Worker to honeycomb-relay. | active | used: referenced by the repository. |
@@ -292,6 +293,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `docs/COMPLIANCE.md` | Documents Compliance staging. | active | used: referenced by the repository. |
 | `docs/CONFORMANCE.md` | Documents Conformance audit — keeper versus the standards it claims, 10 December 2026. | active | used: referenced by the repository. |
 | `docs/CONTROLS.md` | Documents Controls, and the gate that keeps them true. | active | used: referenced by the repository. |
+| `docs/COVERAGE_MAP.md` | Documents COVERAGE_MAP — aave-keeper-base. | active | used: referenced by the repository. |
 | `docs/CRITICALITY.md` | Documents Code criticality ledger. | active | used: referenced by the repository. |
 | `docs/DAILY-OPS.md` | Documents Daily, weekly and monthly operations. | active | used: referenced by the repository. |
 | `docs/DASHBOARD.md` | Documents Universal terminal dashboard. | active | used: referenced by the repository. |
@@ -1281,6 +1283,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `handoff/log/20261231T140657193Z-freebuff-freebuff-cloud-464784.md` | Markdown document 20261231 T140657193 Z freebuff freebuff cloud 464784 for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20261231T211937590Z-freebuff-freebuff-cloud-fd0134.md` | Markdown document 20261231 T211937590 Z freebuff freebuff cloud fd0134 for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20261231T222919586Z-freebuff-freebuff-cloud-5639bf.md` | Markdown document 20261231 T222919586 Z freebuff freebuff cloud 5639bf for aave-keeper-base. | active | used: referenced by the repository. |
+| `handoff/log/20261231T225803250Z-freebuff-freebuff-cloud-ae5e32.md` | Markdown document 20261231 T225803250 Z freebuff freebuff cloud ae5e32 for aave-keeper-base. | active | used: referenced by the repository. |
 | `incomplete-contract-pieces/README.md` | Directory overview for incomplete-contract-pieces. | active | used: referenced by the repository. |
 | `incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol` | Solidity source Flash Liquidator.audit.t for aave-keeper-base. | active | used: referenced by the repository. |
 | `incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol` | Solidity source Flash Liquidator for aave-keeper-base. | active | used: referenced by the repository. |
@@ -1353,6 +1356,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `scripts/competition.mjs` | Operator script that runs competition for aave-keeper-base. | active | used: referenced by the repository. |
 | `scripts/complete-check.ts` | Operator script that runs complete check for aave-keeper-base. | active | used: referenced by the repository. |
 | `scripts/config-keys-check.mjs` | Operator script that runs config keys check for aave-keeper-base. | active | used: referenced by the repository. |
+| `scripts/conformance-check.mjs` | Operator script that runs conformance check for aave-keeper-base. | active | used: referenced by the repository. |
 | `scripts/continuous-runner.ts` | Operator script that runs continuous runner for aave-keeper-base. | active | used: referenced by the repository. |
 | `scripts/contract-address-check.mjs` | Operator script that runs contract address check for aave-keeper-base. | active | used: referenced by the repository. |
 | `scripts/contract-connections-read.mjs` | Operator script that runs contract connections read for aave-keeper-base. | active | used: referenced by the repository. |
@@ -1750,6 +1754,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `tests-red/failing.test.ts` | Test file that checks failing.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/aave-health-sweep.test.ts` | Test file that checks aave health sweep.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/aave-history-scan.test.ts` | Test file that checks aave history scan.test for aave-keeper-base. | active | used: referenced by the repository. |
+| `tests/abi-db-ops-exports.test.ts` | Test file that checks abi db ops exports.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/access.test.ts` | Test file that checks access.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/account-predictions.test.ts` | Test file that checks account predictions.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/accountability.test.ts` | Test file that checks accountability.test for aave-keeper-base. | active | used: referenced by the repository. |
@@ -1813,6 +1818,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `tests/compliance.test.ts` | Test file that checks compliance.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/config-alias.test.ts` | Test file that checks config alias.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/config-private-key.test.ts` | Test file that checks config private key.test for aave-keeper-base. | active | used: referenced by the repository. |
+| `tests/conformance-check.test.ts` | Test file that checks conformance check.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/continuous-runner.test.ts` | Test file that checks continuous runner.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/contract-address.test.ts` | Test file that checks contract address.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/contract-artifact.test.ts` | Test file that checks contract artifact.test for aave-keeper-base. | active | used: referenced by the repository. |
@@ -1956,6 +1962,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `tests/phone-live-tonight.test.ts` | Test file that checks phone live tonight.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/phone-steps-fixes.test.ts` | Test file that checks phone steps fixes.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/playbooks.test.ts` | Test file that checks playbooks.test for aave-keeper-base. | active | used: referenced by the repository. |
+| `tests/policy-source-meaning.test.ts` | Test file that checks policy source meaning.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/policy.test.ts` | Test file that checks policy.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/pool-board.test.ts` | Test file that checks pool board.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/pool-book.test.ts` | Test file that checks pool book.test for aave-keeper-base. | active | used: referenced by the repository. |

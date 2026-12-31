@@ -393,3 +393,4 @@ cannot prove the file still exists.
 | [docs/CHAIN-PLAYBOOKS.md](CHAIN-PLAYBOOKS.md) | Normative | Per-chain playbooks for Ethereum, Base, Arbitrum, Solana and Optimism: profit types, own-chain venues and lenders, minimum size, measured best net, FAILED gaps, bottleneck facts, small-bot edges and Base backrun measurement |
 | [docs/FILE_PURPOSES.md](FILE_PURPOSES.md) | Normative | Generated index of every file in this repository with one-sentence purpose and status, plus verdicts for archived, duplicate, orphaned, missing and external files |
 | [docs/EXTERNAL-ASSETS.md](EXTERNAL-ASSETS.md) | Reference | Supabase project cgahfflzotplqsanetbb and Google Drive assets with counts, verdicts and the items that need Chenzo |
+| [docs/COVERAGE_MAP.md](COVERAGE_MAP.md) | Normative | Coverage map: every exported symbol, workflow, schema, service and entry point with its covering test or GAP, and AGENTS.md rule status |
