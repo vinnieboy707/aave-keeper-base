@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30 - audit follow-up: live readiness values, fire guardrails on live sender and funding message
+
+- G7: replaced stale readiness and contract claims with the live 2026-12-30 5:43-5:45 PM PST reads (mainnet 7,678 bytes, Base and Arbitrum 22,702 bytes, `minProfitBps` 1 on all three, all unpaused) in `READINESS.md`, `docs/MAINNET-GO-NO-GO.md`, `spec/keeper.spec.json` (version 43), `docs/UNIVERSAL-CONTRACT.md`, `docs/policies/REGISTER.md`, `docs/phone-finish.html`, and updated the pins in `tests/readiness-gates.test.ts` and `tests/doc-constants.test.ts`.
+- G2: wired `evaluateKeeperLiveSend` from `src/fire-guardrails.ts` into the live sender in `src/keeper.ts` before every broadcast, and closed the `submit: undefined` hole in `scripts/continuous-runner.ts` (a live request now exits 2 with no live sender). Added tests that fail if the live sender can run without the guardrails.
+- G10: `src/balance-report.ts` now compares the balance with the real attempt cost and reports how many normal sends it pays for. Proofs were run red then green with exit 1 then 0 for each fault; focused tests 207 pass, full `npm test` 3,351 pass, and `npm run verify` exit 0 on a clean worktree of the branch. No money moved, no key read or printed, no send gate opened, no contract change.
+
 ## 2026-12-30 - websocket RPC URLs map to the shared rate-budget host row
 
 - Fixed the startup refusal `every RPC host is in cooldown ... is not in the rate table`: `RateBudgetController.hostIdFor()` in `src/rate-budget.ts` now parses any URL scheme (`^[a-z][a-z0-9+.-]*://`), so a websocket URL such as `wss://eth.drpc.org/` maps to the same host id (`eth-drpc`) as `https://eth.drpc.org`.

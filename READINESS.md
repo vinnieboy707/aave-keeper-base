@@ -2,6 +2,7 @@
 
 Generated 2026-12-19T04:31:26Z by Claude (claude-cloud) on commit 7eabc2312df73af3c5d3b060d829baeb29e80524.
 Every result below carries the time it was checked.
+Live chain state refreshed 2026-12-30 5:43-5:45 PM PST (2026-12-31 01:43-01:45Z): mainnet 7,678 bytes, Base and Arbitrum 22,702 bytes, `minProfitBps` 1 on all three, all unpaused; see `docs/audit/fleet-audit-2026-12-30-first-live-liquidation.md`.
 
 This page is the list of every task between today and 100 out of 100: mainnet ready, production ready, enterprise
 grade, hardened. It does not replace `docs/READINESS.md` (the nine-row definition of done and the last chain reads) or
@@ -10,7 +11,7 @@ grade, hardened. It does not replace `docs/READINESS.md` (the nine-row definitio
 How it was checked: every command ran on claude-cloud, Node v22.24.0, in a scratch worktree of the commit above, inside
 a network namespace with no outside network (`unshare -n`), so nothing could reach an RPC, the relay, Supabase or any
 paid service. No key or `.env` value was read, nothing was signed, sent, deployed or written to a database. Chain
-state quoted below is the last read recorded in `docs/READINESS.md` (2026-12-17); it was not re-read tonight.
+state quoted in the score rows below is the live read of 2026-12-30 5:43-5:45 PM PST.
 
 Which chain: the README (`README.md`, "What is this?") says the active path is **Ethereum mainnet, chain 1**, with the
 contract `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`; Base (chain 8453) is the older path whose V4 contract is
@@ -20,9 +21,9 @@ superseded. The repository name and some documents still say Base (task R-DOC-4)
 
 | Area | Score | Evidence (checked) |
 | --- | --- | --- |
-| Security and keys | 11 / 20 | Owner-only admin and the operator/owner split hold in `contracts/FlashLiquidator.sol` (read 04:28Z); `check:security` and `check:secrets` exit 0 (04:29:58Z). Against: single-EOA owner, no independent audit, no fuzzing, the signer key resolves to the old operator (`docs/READINESS.md`, 2026-12-17), the repository is **public** with private vulnerability reporting **off** and the alert topic name in code (04:31:23Z). |
+| Security and keys | 11 / 20 | Owner-only admin and the operator/owner split hold in `contracts/FlashLiquidator.sol` (read 04:28Z); `check:security` and `check:secrets` exit 0 (04:29:58Z). Against: single-EOA owner, no independent audit, no fuzzing, the repository is **public** with private vulnerability reporting **off** and the alert topic name in code (04:31:23Z). |
 | Correctness and tests | 10 / 20 | Typecheck and lint exit 0 (04:29:22Z, 04:29:40Z); all four planted money-path bugs go red in their own test files (04:29:00Z–04:29:01Z). Against: the unit suite is red (2, 17, 17 cancelled in three runs, 04:27:32Z–04:27:43Z), one relay mutant survives, the Foundry suites run nowhere, 119 of 696 public functions say nothing (04:24:58Z), coverage unmeasured. |
-| Mainnet / contracts | 5 / 15 | Contract deployed, unpaused, roles split (`docs/READINESS.md`, read 2026-12-17). Against: readiness `FAIL 35/40`, keeper DOWN, operator short 0.118 ETH of the worst-case send, on-chain `minProfitBps` 10 vs target 1, funding verdict NO-GO (`docs/MAINNET-GO-NO-GO.md`), no proven live liquidation, two contract comments differ from the code (Function check). |
+| Mainnet / contracts | 5 / 15 | Contract deployed, unpaused, roles split. Live reads 2026-12-30 5:43-5:45 PM PST: mainnet 7,678 bytes, Base and Arbitrum 22,702 bytes, `minProfitBps` 1 on all three, all unpaused; signer key loads as the operator on all three (5:45 PM PST). Against: readiness `FAIL 39/40` mainnet and Arbitrum and `FAIL 38/40` Base (alert channel on all three; Base operator short `0.000052843336145266` ETH of the 0.005 ETH floor), keeper DOWN, funding verdict NO-GO (`docs/MAINNET-GO-NO-GO.md`), no proven live liquidation, two contract comments differ from the code (Function check). |
 | Operations and reliability | 7 / 15 | systemd units, Termux supervisor, single-instance lock, fatal handler with halt file, runbooks, rollback and incident pages exist (listed 04:30Z). Against: keeper DOWN, one machine (phone), no backup/restore procedure for `state/` and the audit chain, crash and 7-day rows unproven. |
 | Release and CI | 3 / 10 | CI workflow exists (`.github/workflows/verify.yml`). Against: every CI run fails to start, "account is locked due to a billing issue" (runs of 04:22Z, read 04:28Z); `release-check 0.0.0 --no-gates` fails 7 rows (04:24:59Z); no tag; final pass not passing. |
 | Observability | 6 / 10 | Alerts (ntfy, Discord, webhook), heartbeat, dashboard, telemetry and a hash-chained audit log exist (`src/alerts.ts`, `src/heartbeat.ts`, `src/policy.ts:616`). Against: keeper webhook pair not set (2026-12-17), alert row 7 unproven, no off-host dead-man alert proven. |
@@ -99,9 +100,9 @@ by id, not repeated as new items.
 
 - [ ] **R-MAIN-1** Fund the operator `0x7e0E…350f` to at least the 0.125 ETH worst-case send · why: readiness fails "keeper funded" · verify: `npm run ready` row PASS · owner: Chenzo · checked 2026-12-19T04:31Z: last read 0.00688 ETH, short 0.118 ETH (2026-12-17)
 - [ ] **R-MAIN-2** Configure roles and authorise the keeper so readiness reads 40/40 · why: live mode is blocked at `FAIL 35/40` · verify: `npm run ready` prints `READINESS: PASS 40/40` · owner: Chenzo · checked 2026-12-19T04:31Z: FAIL 35/40 (2026-12-17)
-- [ ] **R-MAIN-3** Send `setMinProfitBps(1)` from the cold owner · why: on-chain floor is 10 bps against the target of 1 (`AGENTS.md`) · verify: `minProfitBps()` reads 1 in `npm run status:mainnet` · owner: Chenzo · checked 2026-12-19T04:31Z: 10 (2026-12-17)
+- [x] **R-MAIN-3** Send `setMinProfitBps(1)` from the cold owner · why: on-chain floor is 10 bps against the target of 1 (`AGENTS.md`) · verify: `minProfitBps()` reads 1 in `npm run status:mainnet` · owner: Chenzo · checked 2026-12-30 5:43 PM PST: live `minProfitBps()` is 1 on Ethereum (block 26,747,065), Base (block 77,455,269) and Arbitrum (block 538,219,903); no owner send needed
 - [ ] **R-MAIN-4** Publish the verified source for `0xeD36…0Fa` (`npm run verify:contract`, needs an explorer API key) · why: definition-of-done row 4 · verify: the explorer shows "verified" and the artifact hash matches · owner: Chenzo · checked 2026-12-19T04:31Z: `docs/STANDARDS.md` says Partial
-- [ ] **R-MAIN-5** Re-read the contract state (code hash, owner, operator, paused, `minProfitBps`, balances) on a workspace allowed to use an RPC and refresh `docs/READINESS.md` · why: tonight's numbers are two days old by rule (no RPC here) · verify: `npm run status:mainnet` output committed with its time · owner: Freebuff · checked 2026-12-19T04:31Z: last read 2026-12-17
+- [x] **R-MAIN-5** Re-read the contract state (code hash, owner, operator, paused, `minProfitBps`, balances) on a workspace allowed to use an RPC and refresh `docs/READINESS.md` · why: tonight's numbers are two days old by rule (no RPC here) · verify: `npm run status:mainnet` output committed with its time · owner: Freebuff · checked 2026-12-30 5:43-5:45 PM PST: live reads recorded in `docs/audit/fleet-audit-2026-12-30-first-live-liquidation.md`; mainnet 7,678 bytes, Base and Arbitrum 22,702 bytes, `minProfitBps` 1, all unpaused
 - [ ] **R-MAIN-6** Write the finality policy for chain 1 (confirmations before a payout counts as settled) and enforce it in the keeper · why: `docs/STANDARDS.md` still describes Base L2 finality; a reorg after a recorded payout is unmodelled · verify: a test proves the payout is recorded only after N confirmations · owner: Claude · checked 2026-12-19T04:31Z: open
 - [ ] **R-MAIN-7** Tag the deployed commit and record it beside the address · why: no release tag or deployed commit hash · verify: `git tag` lists it and `docs/READINESS.md` rows 3–4 name it · owner: Claude · checked 2026-12-19T04:30Z: no tags
 - [ ] **R-MAIN-8** Turn the funding verdict to GO (`docs/MAINNET-GO-NO-GO.md`, dated 2026-12-10, NO-GO) with today's opportunity data · why: definition of finished requires GO · verify: the page reads GO with a dated measurement · owner: Chenzo · checked 2026-12-19T04:31Z: NO-GO

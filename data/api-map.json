@@ -9499,8 +9499,8 @@
     },
     {
       "path": "src/balance-report.ts",
-      "sha256": "498ed7514c5e03736212b380365cfb37e62c23644bb7f1e1e028575f431c8520",
-      "lines": 127,
+      "sha256": "06158e8644b7b9c74c7aa15ae0daaaef15247511a570af55ad1eb7cfa0c6420d",
+      "lines": 131,
       "imports": [
         {
           "local": "formatEther",
@@ -9623,7 +9623,7 @@
         {
           "module": "src/balance-report.ts",
           "name": "formatSummaryLine",
-          "line": 116,
+          "line": 120,
           "params": [
             {
               "name": "input",
@@ -9652,7 +9652,7 @@
         {
           "module": "src/balance-report.ts",
           "name": "formatTokenLine",
-          "line": 124,
+          "line": 128,
           "params": [
             {
               "name": "input",
@@ -19055,8 +19055,8 @@
     },
     {
       "path": "src/fire-guardrails.ts",
-      "sha256": "5b8996ef587c1fa5494dc5396559a334e2100fc08a6d79bf418a65d1038fd321",
-      "lines": 503,
+      "sha256": "2db0f39754077e906cff5850f251ca279792bd66a6525a45ec89d9e9368f53f3",
+      "lines": 595,
       "imports": [
         {
           "local": "ownerCallDryRun",
@@ -19537,7 +19537,55 @@
           },
           "refusals": [],
           "callers": [
-            "src/continuous-runner.ts"
+            "src/continuous-runner.ts",
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/fire-guardrails.ts",
+          "name": "evaluateKeeperLiveSend",
+          "line": 537,
+          "params": [
+            {
+              "name": "input",
+              "type": "KeeperLiveSendInput",
+              "optional": false
+            }
+          ],
+          "returns": "FireVerdict",
+          "returnKeys": [
+            "code",
+            "ok",
+            "reason",
+            "rule"
+          ],
+          "complete": false,
+          "calls": [
+            "Number",
+            "String",
+            "evaluateAllowlist",
+            "evaluateGasCaps",
+            "evaluateKillSwitch",
+            "evaluateMoneyMove",
+            "evaluateSize",
+            "isFinite",
+            "walletFloorRefusal"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "dead",
+            "gas_cap",
+            "kill_switch",
+            "loss_streak",
+            "pair_blacklisted",
+            "size_limit"
+          ],
+          "callers": [
+            "src/keeper.ts"
           ]
         }
       ]
@@ -22511,7 +22559,8 @@
             "scripts/continuous-runner.ts",
             "scripts/daily-ops.ts",
             "scripts/keeper-alive.ts",
-            "src/fire-guardrails.ts"
+            "src/fire-guardrails.ts",
+            "src/keeper.ts"
           ]
         }
       ]
@@ -23616,8 +23665,8 @@
     },
     {
       "path": "src/index.ts",
-      "sha256": "0ad567d74701e351d68c1227bd1f6e204e8298f14f354caf8b28e9fccd10f261",
-      "lines": 528,
+      "sha256": "0544ac1a652567e198cc582fd71f7b543cde6b5857ce74e4687959ff1fa69fb6",
+      "lines": 529,
       "imports": [
         {
           "local": "appendFileSync",
@@ -25100,9 +25149,19 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "2b0dc38a55f736be4652c561a8651988c6a64eb1704ca2ac3de778f656b23476",
-      "lines": 4168,
+      "sha256": "3b15150d596c1340e119a4537c9010cb2db9e8b190e89975fa14ff660672608c",
+      "lines": 4237,
       "imports": [
+        {
+          "local": "appendFileSync",
+          "imported": "appendFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
         {
           "local": "readFileSync",
           "imported": "readFileSync",
@@ -25879,6 +25938,16 @@
           "from": "./policy.js"
         },
         {
+          "local": "evaluateKeeperLiveSend",
+          "imported": "evaluateKeeperLiveSend",
+          "from": "./fire-guardrails.js"
+        },
+        {
+          "local": "failureRecordFor",
+          "imported": "failureRecordFor",
+          "from": "./fire-guardrails.js"
+        },
+        {
           "local": "RollPublisher",
           "imported": "RollPublisher",
           "from": "./roll.js"
@@ -26118,7 +26187,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 306,
+          "line": 309,
           "params": [
             {
               "name": "cfg",
@@ -26180,6 +26249,7 @@
             "alertConfigFromEnv",
             "all",
             "appendAudit",
+            "appendFileSync",
             "appendLedger",
             "appendTrade",
             "armNext",
@@ -26241,8 +26311,10 @@
             "ethUsd",
             "ethUsd8",
             "evaluate",
+            "evaluateKeeperLiveSend",
             "expire",
             "expireStaleBids",
+            "failureRecordFor",
             "fileAttemptLedger",
             "fileFeeLedger",
             "fileRefusedAttempt",
@@ -26315,6 +26387,7 @@
             "min",
             "minProfitUnits",
             "missingWebhookWarning",
+            "mkdirSync",
             "multicall",
             "note",
             "notify",
@@ -26426,6 +26499,7 @@
             "start",
             "stop",
             "stopped",
+            "stringify",
             "submitBundle",
             "success",
             "swapDeadline",
@@ -26466,7 +26540,10 @@
             "writeWatchReport"
           ],
           "writes": {
-            "files": [],
+            "files": [
+              "state/runner",
+              "state/runner/failures.jsonl"
+            ],
             "tables": [],
             "chain": [
               "sendRawTransaction"
@@ -26489,6 +26566,7 @@
             "bundle: parent block unreadable",
             "cannot build the borrower index, refusing to run blind: ${message}",
             "cannot read the profit floor from ${cfg.flashLiquidator}: ${message} — ",
+            "gas_cap",
             "halted after ${state.consecutiveFailures} consecutive failures: ${state.haltReason ?? 'unknown'}",
             "kill switch present (STOP file); refusing to continue",
             "live mode needs an alert channel: set ALERT_WEBHOOK_URL, or TELEGRAM_BOT_TOKEN with TELEGRAM_CHAT_ID, ",
@@ -48477,7 +48555,7 @@
     },
     {
       "path": "src/spec.ts",
-      "sha256": "cfb4b421ac3f98257614f5dae0b6adfce092bd169e55ce826d4075e42105cc43",
+      "sha256": "f70ccb4edbffa87b5f69fab8820b0834dbd370a78ba50582be97aa7f4e5b896c",
       "lines": 703,
       "imports": [
         {
@@ -57451,8 +57529,8 @@
     },
     {
       "path": "scripts/continuous-runner.ts",
-      "sha256": "8f9c50331b741d290e45e31e30390aea15807bda4b2a5fed4bda3f65c5f08625",
-      "lines": 337,
+      "sha256": "dd20b8047be4b93326ba403d51a39a4256898388027a00b0b71f4dd82413aa1c",
+      "lines": 340,
       "imports": [
         {
           "local": "appendFileSync",
@@ -60555,7 +60633,7 @@
     },
     {
       "path": "scripts/keeper-command.ts",
-      "sha256": "506bd5509ec1032d33606f5d2381b7498dade130ad57c9857661343330f9d6f5",
+      "sha256": "89f71067feb7ac9208845b3b8d4ffcb253afe9d5191a9948536029ca581ffdab",
       "lines": 736,
       "imports": [
         {

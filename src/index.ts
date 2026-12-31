@@ -430,6 +430,7 @@ async function main(): Promise<void> {
     await runKeeper(cfg, client, wallet, {
       once: argv.has('--once'),
       signal: controller.signal,
+      chenzoConfirmed: argv.has('--confirm'),
       hotBook,
       poke,
       // The loop's timers are gated on this, so the socket pays for the pass and

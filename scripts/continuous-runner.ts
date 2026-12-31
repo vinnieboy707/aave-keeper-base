@@ -4,9 +4,8 @@
  *
  * Default is DRY_RUN with no sender. Each cycle reads the opportunity queue,
  * takes the next eligible item, reads two fresh quote files at one block, dry
- * runs the exact call and submits only when both fresh nets clear every fee
- * term, DRY_RUN=false and a sender exists. This build has no live sender, so a
- * live attempt stops at no_sender and never signs.
+ * runs the exact call and refuses any live request at startup. This build has
+ * no live sender, so DRY_RUN=false exits 2 before a cycle and never signs.
  *
  * Inputs are JSON files so the offline path is reproducible:
  *   --quotes   two quotes: [{ "block": "...", "costs": { ...DoubleTapCosts } }, ...]
@@ -190,6 +189,13 @@ if (!/^0x[0-9a-fA-F]{40}$/.test(owner)) {
   process.exit(2);
 }
 
+const allowSubmit = process.env.DRY_RUN === 'false';
+const chenzoConfirmed = process.argv.includes('--confirm') && process.argv.includes('--chenzo-yes');
+if (allowSubmit) {
+  console.error('FAILED continuous:runner: this build has no live sender; DRY_RUN must stay true (no submit sender is configured)');
+  process.exit(2);
+}
+
 const quotesFile = argValue('--quotes');
 const dryRunFile = argValue('--dry-run');
 const walletFile = argValue('--wallet');
@@ -236,8 +242,6 @@ try {
 }
 
 const webhook = createKeeperWebhook(webhookConfigFromEnv());
-const allowSubmit = process.env.DRY_RUN === 'false';
-const chenzoConfirmed = process.argv.includes('--confirm') && process.argv.includes('--chenzo-yes');
 const once = process.argv.includes('--once');
 let cyclePass = 0;
 
@@ -302,7 +306,6 @@ const result = await runContinuousRunner(
       if (dryRunFile === undefined) throw new Error('FAILED: --dry-run is required for the exact dry run');
       return readJson<DoubleTapDryRun>(dryRunFile);
     },
-    submit: undefined,
     readWallet: () => {
       const current = readJson<WalletFile>(walletFile);
       if (!Number.isFinite(current.walletBalanceUsd) || current.walletBalanceUsd < 0) {

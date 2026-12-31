@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
   FIRE_GUARDRAILS,
@@ -7,6 +8,7 @@ import {
   coldMsForCode,
   evaluateAllowlist,
   evaluateGasCaps,
+  evaluateKeeperLiveSend,
   evaluateKillSwitch,
   evaluateMoneyMove,
   evaluatePriceFreshness,
@@ -16,6 +18,7 @@ import {
   restoreSizeAfterWin,
   ruleForOutcome,
   walletFloorRefusal,
+  type KeeperLiveSendInput,
   type LossStreakState,
 } from '../src/fire-guardrails.js';
 import { evaluateRunnerHealth } from '../src/runner-health.js';
@@ -393,4 +396,74 @@ test('continuous runner makes a route cold after three reverts and blacklists it
   assert.equal(state.pairBlacklist['base:WETH/USDC'], true);
   const blocked = await runContinuousCycle(state, ctx.deps, queue);
   assert.equal(blocked.code, 'pair_blacklisted');
+});
+
+const liveBase: KeeperLiveSendInput = {
+  nowMs: 1_000_000,
+  argv: ['node', 'src/index.ts', '--confirm'],
+  env: { DRY_RUN: 'false' },
+  dryRun: false,
+  chenzoConfirmed: true,
+  stopFlag: false,
+  heartbeatAgeMs: 100,
+  operatorBalanceWei: 10n * 10n ** 18n,
+  ethUsd: 3000,
+  attemptGasUsd: 5,
+  gasUsdToday: 0,
+  routeAllowed: true,
+  lenderAllowed: true,
+  lenderDocsIngested: true,
+  forkDryRunPassed: true,
+  profitRecipient: OWNER,
+  owner: OWNER,
+  sizeUsd: 1000,
+  poolDepthUsd: 100_000,
+  lenderLimitUsd: 5000,
+  sizeMultiplier: 1,
+  health: 'alive',
+  consecutiveFailures: 0,
+  pairBlacklisted: false,
+};
+
+test('keeper live send passes only when every fire rule holds', () => {
+  assert.deepEqual(evaluateKeeperLiveSend(liveBase), { ok: true });
+});
+
+test('keeper live send refuses closed on every fire guardrail trip or missing proof', () => {
+  const cases: Array<{ name: string; overrides: Partial<KeeperLiveSendInput>; code: string }> = [
+    { name: 'kill switch STOP file', overrides: { stopFlag: true }, code: 'kill_switch' },
+    { name: 'heartbeat missing', overrides: { heartbeatAgeMs: undefined }, code: 'kill_switch' },
+    { name: 'heartbeat stale', overrides: { heartbeatAgeMs: 30_001 }, code: 'kill_switch' },
+    { name: 'dry run cannot send', overrides: { dryRun: true }, code: 'chenzo_gate' },
+    { name: 'Chenzo yes missing', overrides: { chenzoConfirmed: false }, code: 'chenzo_gate' },
+    { name: 'DRY_RUN env not false', overrides: { env: { DRY_RUN: 'true' } }, code: 'chenzo_gate' },
+    { name: 'wallet below one gas attempt', overrides: { operatorBalanceWei: 1n }, code: 'wallet_floor' },
+    { name: 'per-attempt gas cap', overrides: { attemptGasUsd: 200 }, code: 'gas_cap' },
+    { name: 'daily gas cap', overrides: { gasUsdToday: 140, attemptGasUsd: 20 }, code: 'daily_gas_cap' },
+    { name: 'route not allowlisted', overrides: { routeAllowed: false }, code: 'allowlist_refused' },
+    { name: 'lender docs missing', overrides: { lenderDocsIngested: false }, code: 'allowlist_refused' },
+    { name: 'fork dry run missing', overrides: { forkDryRunPassed: false }, code: 'allowlist_refused' },
+    { name: 'dead wallet', overrides: { health: 'dead' }, code: 'dead' },
+    { name: 'loss streak limit', overrides: { consecutiveFailures: 3 }, code: 'loss_streak' },
+    { name: 'pair blacklisted', overrides: { pairBlacklisted: true }, code: 'pair_blacklisted' },
+    { name: 'pool depth missing', overrides: { poolDepthUsd: undefined }, code: 'size_limit' },
+    { name: 'size above measured cap', overrides: { sizeUsd: 1_000_000 }, code: 'size_limit' },
+  ];
+  for (const entry of cases) {
+    const verdict = evaluateKeeperLiveSend({ ...liveBase, ...entry.overrides });
+    assert.equal(verdict.ok, false, entry.name);
+    assert.equal((verdict as { code: string }).code, entry.code, entry.name);
+  }
+});
+
+test('the keeper live sender calls the fire guardrail gate before every broadcast path', () => {
+  const source = readFileSync('src/keeper.ts', 'utf8');
+  const gate = source.indexOf('evaluateKeeperLiveSend(');
+  assert.ok(gate >= 0, 'src/keeper.ts must call evaluateKeeperLiveSend');
+  assert.ok(source.includes('if (!fire.ok)'), 'a fire refusal must stop the send');
+  for (const token of ['sendAndCharge(() =>', 'wallet.sendRawTransaction(', 'sendBundle(prepared, best']) {
+    const at = source.indexOf(token);
+    assert.ok(at >= 0, `src/keeper.ts must keep the live send path ${token}`);
+    assert.ok(gate < at, `evaluateKeeperLiveSend must run before ${token}`);
+  }
 });

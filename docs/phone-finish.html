@@ -183,7 +183,7 @@
     <h2>Load the operator key for 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f</h2>
     <div class="status" role="status">
       <span class="label">Status today</span>
-      <p>FAIL 35/40 at 23:08:47 UTC on 2026-12-18 with no signer key loaded. Failing rows: signer key, keeper funded, signer is the contract operator, keeper authorised, owner separated from keeper. Loading this key clears all five because the operator balance 6881669985099840 wei (0.00688166998509984 ETH) is above the 0.005 ETH MIN_SIGNER_ETH floor. Proof: <code>cd "$HOME/aave-keeper-base" && keeper status</code>.</p>
+      <p>Recorded 2026-12-18: FAIL 35/40 at 23:08:47 UTC with no signer key loaded. Failing rows: signer key, keeper funded, signer is the contract operator, keeper authorised, owner separated from keeper. Loading this key clears all five because the operator balance 6881669985099840 wei (0.00688166998509984 ETH) is above the 0.005 ETH MIN_SIGNER_ETH floor. Live re-read 2026-12-30 5:45 PM PST: FAIL 39/40 (alert channel only); the signer key loads as the contract operator 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f on all three chains. Proof: <code>cd "$HOME/aave-keeper-base" && keeper status</code>.</p>
     </div>
     <details>
       <summary>How</summary>

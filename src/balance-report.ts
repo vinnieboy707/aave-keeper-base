@@ -109,6 +109,10 @@ export function describeFundingFailure(input: {
     return `no ETH at all — only reserve tokens (${shown}${more}), and tokens cannot pay gas; send Base ETH to the signer (one full-limit send costs ~${cost} ETH)`;
   }
 
+  const sends = input.balanceWei / MEASURED_SEND_COST_WEI;
+  if (sends >= 1n) {
+    return `holds ${formatEther(input.balanceWei)} ETH, below the ${formatEther(input.requiredWei)} ETH floor — one full-limit send costs ~${cost} ETH, so this balance can pay for about ${sends} normal send${sends === 1n ? '' : 's'}; top up to the ${formatEther(input.requiredWei)} ETH floor`;
+  }
   return `holds ${formatEther(input.balanceWei)} ETH, below the ${formatEther(input.requiredWei)} ETH floor — one full-limit send costs ~${cost} ETH, so this balance cannot pay for a normal send`;
 }
 

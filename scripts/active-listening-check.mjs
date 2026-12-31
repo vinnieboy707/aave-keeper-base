@@ -66,7 +66,7 @@ requireTokens('scripts/continuous-runner.ts', [
   'restoreRunnerState',
   'acquireRunnerLock',
   "const allowSubmit = process.env.DRY_RUN === 'false'",
-  'submit: undefined',
+  'this build has no live sender',
   'reportDead',
   'process.exit(3)',
 ], 'continuous runner CLI');

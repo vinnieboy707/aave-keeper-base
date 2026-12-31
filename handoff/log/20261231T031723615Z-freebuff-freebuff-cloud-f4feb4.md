@@ -1,0 +1,8 @@
+## 2026-12-31T03:17:23Z · agent: freebuff · device: freebuff-cloud · item: fleet-audit-follow-up-g7-live-readiness-values-g · branch: freebuff/g7-g2-g10-audit-fixes-20261230
+
+- did: Replaced stale readiness and contract claims with live 2026-12-30 5:43-5:45 PM PST reads (mainnet 7,678 bytes, Base and Arbitrum 22,702 bytes, minProfitBps 1, all unpaused) in READINESS.md, docs/MAINNET-GO-NO-GO.md, spec/keeper.spec.json (version 43), docs/UNIVERSAL-CONTRACT.md, docs/policies/REGISTER.md, docs/phone-finish.html and regenerated REFERENCE/ERRORS; wired fire guardrails into the live keeper sender and removed the submit: undefined runner hole; fixed the funding message to compare with the real attempt cost; updated test pins and proofs
+- next: Commit and push branch freebuff/g7-g2-g10-audit-fixes-20261230, then run focused tests, full npm test and npm run verify on a clean worktree; remaining items need only Chenzo key, money, signature, decision or outside live fact
+- docs: READINESS.md, docs/MAINNET-GO-NO-GO.md, spec/keeper.spec.json, docs/UNIVERSAL-CONTRACT.md, docs/policies/REGISTER.md, docs/phone-finish.html, docs/CHANGELOG.md, docs/REFERENCE.md, docs/ERRORS.md
+- verify: focused tests 135 pass, exit 0; red proofs exit 1 then green exit 0 (G10, G2 keeper, G2 runner, G7 go/no-go, G7 phone); check:spec/docs/stats/complete/strict/integrity/vocabulary/layout/known-errors/active-listening exit 0
+- done: G7 docs and pins match live reads; G2 live sender calls evaluateKeeperLiveSend before every broadcast and runner exits 2 on DRY_RUN=false; G10 message states real sends; 3,351 unit tests; no key read, no send, no contract change
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none

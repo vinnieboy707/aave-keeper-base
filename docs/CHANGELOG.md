@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-30 - Audit follow-up: live readiness values, fire guardrails on live sender and funding message (spec version 43)
+
+spec-version: 43
+spec-sha256: 9dc31c1a842104bac7218851df46c336b0be6a057a1b5af1bf51a0909993a26b
+
+- **Live reads replace stale claims (G7).** Updated `READINESS.md`, `docs/MAINNET-GO-NO-GO.md`, `spec/keeper.spec.json`, `docs/UNIVERSAL-CONTRACT.md`, `docs/policies/REGISTER.md`, `docs/phone-finish.html`, and the test pins in `tests/readiness-gates.test.ts` and `tests/doc-constants.test.ts` with the live reads of 2026-12-30 5:43-5:45 PM PST: mainnet 7,678 bytes, Base and Arbitrum 22,702 bytes, `minProfitBps` 1 on all three, all unpaused; preflight on the audit host FAIL 39/40 mainnet and Arbitrum, FAIL 38/40 Base (alert channel on all three; Base operator short `0.000052843336145266` ETH). Regenerated `docs/REFERENCE.md` and `docs/ERRORS.md` from spec version 43. The G6 integrity and vocabulary files were not changed.
+- **Fire guardrails on the live sender (G2).** `src/keeper.ts` now calls `evaluateKeeperLiveSend` from `src/fire-guardrails.ts` before every live broadcast (armed and simulated paths): kill switch and heartbeat, Chenzo money gate, wallet floor, per-attempt and daily gas caps, allowlist, dead/hurting state, loss streak and size discipline; a refusal writes an audit row, a refused attempt and a failure record, and no send runs. `scripts/continuous-runner.ts` no longer wires `submit: undefined`: a live request (`DRY_RUN=false`) exits 2 at startup with a loud `FAILED ... no live sender` line. Added tests that fail if the live sender runs without the guardrails or if the CLI wires an undefined submit.
+- **Funding message (G10).** `src/balance-report.ts` now compares the balance with the measured attempt cost: a balance above that cost says how many normal sends it pays for and to top up to the floor; a balance below one attempt cost still says it cannot pay for a normal send. Tests cover 0.001 ETH, 0.004947156663854734 ETH (6 sends) and 0.0005 ETH.
+- **Proofs.** Focused and full suites run on a clean worktree of this branch; exit codes are in the handoff note. No money moved, no key read or printed, no send gate opened, no contract change.
+
 ## 2026-12-30 - Audit fixes: live Base and Arbitrum contracts, profit floor, RPC router and deploy guards (spec version 42)
 
 spec-version: 42

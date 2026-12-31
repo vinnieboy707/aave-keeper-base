@@ -2,12 +2,27 @@
 
 **NO-GO for funding a 24/7 live keeper today.** The code is ready to run and the
 contract is correct on chain; the money case is not there yet. The numbers below
-are read from Base, not estimated.
+are read from Base, not estimated. This page keeps the 10 December 2026 verdict;
+the live contract state was re-read on 2026-12-30 at 5:43-5:45 PM PST and is
+recorded here.
 
 The deployed mainnet contract is **`0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`**
-(deployed 2026-12-13 at block 26,624,213 from the source in this tree). Readiness
-is `FAIL 35/40` on 2026-12-17, so no live send has happened. **Base is not live**;
-its history contract v4 `0xb157626af1AFC4438222895540Fad665D97C807d` is 7,678 bytes,
+(deployed 2026-12-13 at block 26,624,213 from the source in this tree). Live read
+2026-12-30 5:43 PM PST at block 26,747,065: 7,678 bytes, unpaused,
+`minProfitBps = 1`, owner `0xbdf5…407a`, operator `0x7e0E…350f`. Readiness on the
+audit host is `FAIL 39/40` (alert channel only) on 2026-12-30 5:45 PM PST, so no
+live send has happened.
+
+Base and Arbitrum One are live with the universal contract
+`0x112099031934f552A4e97c25E7F1746b02e89d91`: Base read at block 77,455,269 and
+Arbitrum One at block 538,219,903, both 2026-12-30 5:43 PM PST, 22,702 bytes,
+unpaused, `minProfitBps = 1`, owner `0xbdf5…407a`, operator `0x7e0E…350f`.
+Readiness on the audit host: Base `FAIL 38/40` (alert channel and operator short
+`0.000052843336145266` ETH of the 0.005 ETH floor), Arbitrum One `FAIL 39/40`
+(alert channel only), 2026-12-30 5:45 PM PST.
+
+The older Base history: its v4 contract
+`0xb157626af1AFC4438222895540Fad665D97C807d` is 7,678 bytes,
 unpaused, `minProfitBps = 1` (m355 live read 2026-12-25 11:54 PST), owner `0xbdf5…407a`, operator `0x7e0E…350f` (chain
 read 13 Dec 2026; deployed 11 Dec 2026 at block 69,192,819 from the source in this
 tree). It superseded v3 `0xe6d017c30898077a86fd299ed09e27a48070e2ee`
@@ -24,7 +39,7 @@ about the *floor* is re-stated for the live contract in the note under the table
 | Chain | 8453 | `eth_chainId` on `base-rpc.publicnode.com` |
 | Base fee / gas price | 0.005 / 0.006 gwei | `eth_getBlockByNumber`, `eth_gasPrice` |
 | ETH price | $1,483.71 | Aave oracle `getAssetPrice(WETH)` |
-| Contract code | v4: 7,678 bytes, unpaused, floor **1 bps of debt repaid** (m355 live read 2026-12-25 11:54 PST; earlier reads 10; v3: 7,638 bytes, 10 bps, unpaused; v2: 7,880 bytes, 10 bps, unpaused; v1: 7,385 bytes, 500 bps of seized value, unpaused) | `eth_getCode`, `paused()`, `minProfitBps()` |
+| Contract code | Mainnet 7,678 bytes; Base and Arbitrum universal 22,702 bytes; all unpaused, floor **1 bps of debt repaid** (live reads 2026-12-30 5:43 PM PST at Ethereum block 26,747,065, Base block 77,455,269 and Arbitrum block 538,219,903; earlier reads 10; Base v4 history: 7,678 bytes, 1 bps, unpaused; v3: 7,638 bytes, 10 bps, unpaused; v2: 7,880 bytes, 10 bps, unpaused; v1: 7,385 bytes, 500 bps of seized value, unpaused) | `eth_getCode`, `paused()`, `minProfitBps()` |
 | Owner | `0xbdf5…407a`, 0.00494 ETH ($7.33) | `getBalance` |
 | Operator of the live contract | `0x7e0E…350f` | `operator()` |
 | Operator of v3 and v2 | `0xB2B3…13A0`, 0.01153 ETH ($17.11) | `getBalance` |

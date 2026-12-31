@@ -500,3 +500,95 @@ export function failureRecordFor(input: {
     health: input.health,
   };
 }
+
+/** Every fact the keeper's live sender must prove before a broadcast. */
+export interface KeeperLiveSendInput {
+  nowMs: number;
+  argv: readonly string[];
+  env: NodeJS.ProcessEnv;
+  dryRun: boolean;
+  chenzoConfirmed: boolean;
+  stopFlag: boolean;
+  heartbeatAgeMs: number | undefined;
+  operatorBalanceWei: bigint;
+  ethUsd: number;
+  attemptGasUsd: number;
+  gasUsdToday: number;
+  routeAllowed: boolean | undefined;
+  lenderAllowed: boolean | undefined;
+  lenderDocsIngested: boolean | undefined;
+  forkDryRunPassed: boolean | undefined;
+  profitRecipient: string | undefined;
+  owner: string;
+  sizeUsd: number;
+  poolDepthUsd: number | undefined;
+  lenderLimitUsd: number | undefined;
+  sizeMultiplier: number;
+  health: 'alive' | 'hurting' | 'dead';
+  consecutiveFailures: number;
+  pairBlacklisted: boolean;
+}
+
+/**
+ * The one live-sender gate: every fire rule the keeper can prove refuses
+ * closed before a broadcast. A missing number, a failed read or a tripped rule
+ * returns a refusal; there is no pass by omission.
+ */
+export function evaluateKeeperLiveSend(input: KeeperLiveSendInput): FireVerdict {
+  const kill = evaluateKillSwitch({ stopFlag: input.stopFlag, heartbeatAgeMs: input.heartbeatAgeMs });
+  if (kill.engaged) return { ok: false, code: 'kill_switch', rule: 'kill-switch', reason: kill.reason };
+  const money = evaluateMoneyMove({
+    argv: input.argv,
+    env: input.env,
+    chenzoConfirmed: input.chenzoConfirmed,
+    allowSubmit: input.dryRun === false,
+  });
+  if (!money.ok) return money;
+  if (!Number.isFinite(input.ethUsd) || input.ethUsd <= 0) {
+    return { ok: false, code: 'gas_cap', rule: 'gas-caps', reason: `ETH/USD price must be finite and positive, got ${String(input.ethUsd)}` };
+  }
+  const walletBalanceUsd = (Number(input.operatorBalanceWei) / 1e18) * input.ethUsd;
+  const floor = walletFloorRefusal({ walletBalanceUsd, gasPerAttemptUsd: input.attemptGasUsd });
+  if (floor !== undefined) return floor;
+  const caps = evaluateGasCaps({
+    attemptGasUsd: input.attemptGasUsd,
+    gasUsdToday: input.gasUsdToday,
+    walletBalanceUsd,
+  });
+  if (!caps.ok) return caps;
+  const allow = evaluateAllowlist({
+    routeAllowed: input.routeAllowed,
+    lenderAllowed: input.lenderAllowed,
+    lenderDocsIngested: input.lenderDocsIngested,
+    forkDryRunPassed: input.forkDryRunPassed,
+    profitRecipient: input.profitRecipient,
+    owner: input.owner,
+  });
+  if (!allow.ok) return allow;
+  if (input.health === 'dead') {
+    return { ok: false, code: 'dead', rule: 'runner-health', reason: 'wallet cannot pay gas for one more attempt' };
+  }
+  if (input.pairBlacklisted) {
+    return { ok: false, code: 'pair_blacklisted', rule: 'loss-streak', reason: 'pair is blacklisted until Chenzo clears it' };
+  }
+  if (input.consecutiveFailures >= LOSS_STREAK_LIMIT) {
+    return {
+      ok: false,
+      code: 'loss_streak',
+      rule: 'loss-streak',
+      reason: `${input.consecutiveFailures} consecutive failures reached the limit ${LOSS_STREAK_LIMIT}`,
+    };
+  }
+  if (input.poolDepthUsd === undefined || input.lenderLimitUsd === undefined) {
+    return { ok: false, code: 'size_limit', rule: 'size-discipline', reason: 'pool depth or lender limit is missing; size stays refused' };
+  }
+  const size = evaluateSize({
+    sizeUsd: input.sizeUsd,
+    poolDepthUsd: input.poolDepthUsd,
+    lenderLimitUsd: input.lenderLimitUsd,
+    sizeMultiplier: input.sizeMultiplier,
+    health: input.health,
+  });
+  if (!size.ok) return size;
+  return { ok: true };
+}
