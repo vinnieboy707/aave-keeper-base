@@ -1,3 +1,4 @@
+// PURPOSE: Exact integer sizing for a liquidation, independent of the keeper's float.
 /**
  * Exact integer sizing for a liquidation, independent of the keeper's float
  * estimates. Used by the replay tool to price historical positions.

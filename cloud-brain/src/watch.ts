@@ -1,3 +1,4 @@
+// PURPOSE: Watch snapshot reader and read-only money status reader.
 /**
  * Watch snapshot reader and read-only money status reader.
  *

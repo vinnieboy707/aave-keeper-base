@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs set min profit bps for aave-keeper-base.
 /**
  * Lowers the live mainnet FlashLiquidator profit floor to 1 bps.
  *

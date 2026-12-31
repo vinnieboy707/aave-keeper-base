@@ -1,3 +1,4 @@
+// PURPOSE: Dry-run strategy lab. This module never sends money.
 // Dry-run strategy lab. This module never sends money.
 // It holds candidate strategies and ranks them by measured value.
 

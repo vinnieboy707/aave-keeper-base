@@ -1,3 +1,4 @@
+// PURPOSE: The roll: a report every 100 executions the keeper actually sent.
 /**
  * The roll: a report every 100 executions the keeper actually sent.
  *

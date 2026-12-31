@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs universal owner setup for aave-keeper-base.
 /**
  * Plan-only owner setup for the universal FlashLiquidator (`contracts/FlashLiquidator.sol`).
  *

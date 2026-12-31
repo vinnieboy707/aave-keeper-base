@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# PURPOSE: Installs the boot script, wake lock, keeper supervisor and PM2 save/resurrect.
 # Installs the boot script, wake lock, keeper supervisor and PM2 save/resurrect.
 # The paste-ready one-line caller is in docs/TERMUX.md.
 set -euo pipefail

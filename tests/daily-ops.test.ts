@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks daily ops.test for aave-keeper-base.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';

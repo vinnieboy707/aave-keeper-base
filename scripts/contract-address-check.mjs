@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs contract address check for aave-keeper-base.
 /**
  * One contract address in the money path and in the instructions.
  *

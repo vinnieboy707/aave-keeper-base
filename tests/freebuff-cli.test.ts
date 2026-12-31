@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks freebuff cli.test for aave-keeper-base.
 /**
  * Freebuff CLI readiness guards.
  *

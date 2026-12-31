@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks owner rescue.test for aave-keeper-base.
 /**
  * The owner rescue script's guards, one test each.
  *

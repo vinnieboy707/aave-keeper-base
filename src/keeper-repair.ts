@@ -1,3 +1,4 @@
+// PURPOSE: Self-repair actions in this module: restart a down keeper, choose the next.
 /**
  * Self-repair actions in this module: restart a down keeper, choose the next
  * RPC host after two failures, pause swaps when sends are unsafe, prune old

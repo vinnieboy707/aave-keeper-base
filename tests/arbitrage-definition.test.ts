@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks arbitrage definition.test for aave-keeper-base.
 /**
  * Pins the m347 arbitrage definition.
  *

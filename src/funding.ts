@@ -1,3 +1,4 @@
+// PURPOSE: Funding arithmetic for deployment and for the keeper's gas budget.
 /**
  * Funding arithmetic for deployment and for the keeper's gas budget.
  *

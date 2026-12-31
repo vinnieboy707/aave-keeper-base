@@ -1,3 +1,4 @@
+// PURPOSE: Log accountability: known-issue tracker and VP reports.
 /**
  * Log accountability: known-issue tracker and VP reports.
  *

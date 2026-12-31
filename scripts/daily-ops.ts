@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs daily ops for aave-keeper-base.
 /**
  * Scheduled read-only operations commands:
  *

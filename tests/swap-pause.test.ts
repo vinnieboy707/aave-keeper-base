@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks swap pause.test for aave-keeper-base.
 /**
  * The swap pause, at the boundary the keeper consults.
  *

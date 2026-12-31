@@ -1,3 +1,4 @@
+// PURPOSE: The swap path build, kept on disk between processes.
 /**
  * The swap path build, kept on disk between processes.
  *

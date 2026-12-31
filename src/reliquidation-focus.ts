@@ -1,3 +1,4 @@
+// PURPOSE: Profit-first focus tracker for partly-liquidated Aave V3 Ethereum accounts.
 /**
  * Profit-first focus tracker for partly-liquidated Aave V3 Ethereum accounts
  * that still sit above health 1.00 after their last liquidation.

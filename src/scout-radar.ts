@@ -1,3 +1,4 @@
+// PURPOSE: Arbitrage scout radar registry: every chain, swap venue, flash lender and.
 /**
  * Arbitrage scout radar registry: every chain, swap venue, flash lender and
  * explorer the finder covers, each backed by its own official document read

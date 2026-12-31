@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks mainnet status.test for aave-keeper-base.
 /**
  * The read-only mainnet status command.
  *

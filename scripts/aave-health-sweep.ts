@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs aave health sweep for aave-keeper-base.
 /**
  * Read-only resumable Aave V3 Ethereum mainnet health sweep runner.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks fatal.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { EventEmitter } from 'node:events';

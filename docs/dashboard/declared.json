@@ -1,0 +1,47 @@
+{
+  "source": "Chenzo brief, 2026-12-31",
+  "note": "Declared facts are kept separate from live reads. The dashboard never turns a declared fact into a measured one.",
+  "jobs": [
+    {
+      "id": "job-supabase",
+      "role": "Supabase API Engineer",
+      "status": "An application exists per the Chenzo brief. No application record was found in GitHub, Supabase, the Chronos Console or Gmail.",
+      "missingFields": "Not recorded in any source read. The field names are not in GitHub, Supabase, the Chronos Console or Gmail, so this dashboard does not invent them.",
+      "next": "Send the missing field names, complete the form, and submit the application."
+    },
+    {
+      "id": "job-clickhouse",
+      "role": "ClickHouse Senior Console Core API Engineer",
+      "status": "An application exists per the Chenzo brief. No application record was found in GitHub, Supabase, the Chronos Console or Gmail.",
+      "missingFields": "Not recorded in any source read. The field names are not in GitHub, Supabase, the Chronos Console or Gmail, so this dashboard does not invent them.",
+      "next": "Send the missing field names, complete the form, and submit the application."
+    },
+    {
+      "id": "job-resend",
+      "role": "Resend Backend Engineer Trust and Safety",
+      "status": "An application exists per the Chenzo brief. No application record was found in GitHub, Supabase, the Chronos Console or Gmail.",
+      "missingFields": "Not recorded in any source read. The field names are not in GitHub, Supabase, the Chronos Console or Gmail, so this dashboard does not invent them.",
+      "next": "Send the missing field names, complete the form, and submit the application."
+    }
+  ],
+  "grants": {
+    "total": 7,
+    "named": [
+      {
+        "id": "grant-nlnet",
+        "name": "NLnet",
+        "due": "2027-01-03",
+        "status": "Due 2027-01-03 per the Chenzo brief. Submission state is not recorded in any source read.",
+        "next": "Write down the missing answers and fields, then submit the NLnet application before 2027-01-03."
+      }
+    ],
+    "otherNote": "The other 6 grant names, deadlines, amounts and statuses are not recorded in any source read (GitHub, Supabase, Chronos Console, Gmail)."
+  },
+  "propertyLeadNote": "Chenzo says he has the way to find cheap real estate. shared_project_registry lists 'property leads' as NOT BUILT, and Supabase queue row q27 is queued because no local property repo and no property GitHub repo were found in the vinnieboy707 account.",
+  "fundingNote": "No funding amount, investor term, loan term or grant amount is recorded in any source read. The options below are the paths present in the sources; none shows money received.",
+  "apiPrice": {
+    "price": "$29/month",
+    "source": "Chenzo brief, 2026-12-31",
+    "verification": "The price string $29 is not in the chronos-api-product files read. The repo README lists USDC billing with MIN_USDC_AMOUNT=10.0 and a public checkout URL."
+  }
+}

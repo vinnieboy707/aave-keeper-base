@@ -1,3 +1,4 @@
+# PURPOSE: Systemd unit keeper-headstart.service for aave-keeper-base.
 [Unit]
 Description=Aave keeper head-start measurement (72 h, restart resumes the clock)
 # Host-specific: the same path as WorkingDirectory=.

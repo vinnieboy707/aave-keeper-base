@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs doc constants check for aave-keeper-base.
 /**
  * Doc constants: a number in a page and the number in the code are one fact.
  *

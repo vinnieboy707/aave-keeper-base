@@ -1,3 +1,4 @@
+-- PURPOSE: Success log and money ledger for Supabase project cgahfflzotplqsanetbb.
 -- Success log and money ledger for Supabase project cgahfflzotplqsanetbb.
 -- Add-only migration. Run in the Supabase SQL editor before writers post rows.
 

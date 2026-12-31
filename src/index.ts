@@ -1,3 +1,4 @@
+// PURPOSE: Index — keeper module. Its exported behavior is guarded by tests and by callers in src/.
 /**
  * index — keeper module. Its exported behavior is guarded by tests and by callers in src/.
  */

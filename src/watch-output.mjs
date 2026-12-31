@@ -1,3 +1,4 @@
+// PURPOSE: The single path and shape of the mainnet watch output.
 /**
  * The single path and shape of the mainnet watch output.
  *

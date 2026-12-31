@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks doc scripts.test for aave-keeper-base.
 /**
  * Doc script reference gate tests (m255).
  *

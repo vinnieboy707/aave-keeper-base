@@ -1,3 +1,4 @@
+// PURPOSE: Which lender pays for the debt asset, priced rather than assumed.
 /**
  * Which lender pays for the debt asset, priced rather than assumed.
  *

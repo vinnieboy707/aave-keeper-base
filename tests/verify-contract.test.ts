@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks verify contract.test for aave-keeper-base.
 /**
  * The verification submit request and its constructor arguments.
  *

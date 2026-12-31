@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs posture for aave-keeper-base.
 /**
  * Posture drift monitor. Runs every gate, computes the score, records the peak
  * in state/posture.json and refuses (exit 1) on any drop below the peak.

@@ -1,3 +1,4 @@
+// PURPOSE: 05 memory.test module or file in aave-keeper-base.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { assertWritableTable, BrainRefusal, canonicalJson, createSupabaseMemory, dedupeKey, LocalMemory, MEMORY_TABLE, MONEY_TABLES } from '../src/memory.js';

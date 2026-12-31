@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks death loop.test for aave-keeper-base.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RpcBudgetError, RpcDeathLoopError, RpcHostRouter, WsHostPool } from '../src/chain.js';

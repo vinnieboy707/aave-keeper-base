@@ -1,3 +1,4 @@
+// PURPOSE: End-to-end money proof gates: S3 council vote check and S6 owner balance.
 /**
  * End-to-end money proof gates: S3 council vote check and S6 owner balance
  * before and after read. A failed read is FAILED. Profit counts only when the

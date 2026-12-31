@@ -1,3 +1,4 @@
+// PURPOSE: Scaffold for a learning log. This module does not move money.
 // Scaffold for a learning log. This module does not move money.
 // It records ideas, results and reasons in a simple JSON shape.
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs strict check for aave-keeper-base.
 /**
  * Strict mode, as a machine check rather than a promise.
  *

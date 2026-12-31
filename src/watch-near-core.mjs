@@ -1,3 +1,4 @@
+// PURPOSE: Pure rules for the near-line watch (`scripts/watch-near.mjs`).
 /**
  * Pure rules for the near-line watch (`scripts/watch-near.mjs`).
  *

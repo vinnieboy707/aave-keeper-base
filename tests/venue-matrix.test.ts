@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks venue matrix.test for aave-keeper-base.
 /**
  * Same-asset venue matrix builder (src/venue-matrix.ts), its read-only CLI
  * wiring and the saved data/venue-matrix-2026-12-28.json file.

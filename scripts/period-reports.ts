@@ -1,4 +1,5 @@
 #!/usr/bin/env tsx
+// PURPOSE: Operator script that runs period reports for aave-keeper-base.
 /**
  * Quarterly audit and yearly close (m369). Both fail closed when an inner report
  * is missing and write the report path named in config/ops-schedule.json.

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks arb spray measure.test for aave-keeper-base.
 /**
  * Small flash-loan spray measurement summary (src/arb-spray-measure.ts) and
  * its read-only CLI wiring. Every test guards one rule: grouping with n and the

@@ -1,3 +1,4 @@
+// PURPOSE: One static website build and one guard for the aave-keeper-base keeper site (m364).
 /**
  * One static website build and one guard for the aave-keeper-base keeper site (m364).
  *

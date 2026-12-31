@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs liquidation watch for aave-keeper-base.
 /**
  * watch:mainnet — the few accounts that could actually pay.
  *

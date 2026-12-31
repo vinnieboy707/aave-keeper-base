@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks terminals.test for aave-keeper-base.
 /**
  * Machine labels, device report and Termux-only guards.
  *

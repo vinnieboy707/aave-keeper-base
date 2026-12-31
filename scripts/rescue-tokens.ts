@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs rescue tokens for aave-keeper-base.
 /**
  * Rescues ERC-20 balances stranded in the deployed FlashLiquidator to the cold
  * owner wallet.

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs check stats for aave-keeper-base.
 /**
  * Stats gate: stored figures keep their four fields, tests do not drift from
  * their stored counts, the stored contract address keeps its chain read, and

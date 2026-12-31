@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks clock.test for aave-keeper-base.
 /**
  * Dual time: UTC and the same moment in America/Los_Angeles.
  *

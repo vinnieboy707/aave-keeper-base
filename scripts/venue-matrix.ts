@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs venue matrix for aave-keeper-base.
 /**
  * Same-asset venue matrix across venues and chains (npm run matrix:venues).
  *

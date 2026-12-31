@@ -1,3 +1,4 @@
+// PURPOSE: 02 gemini.test module or file in aave-keeper-base.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { assertPatchAllowed, draftPatch, parseDraftFiles, PROTECTED_PATHS } from '../src/gemini.js';

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks price shock.test for aave-keeper-base.
 /**
  * Price-shock guards: a failed price read stays failed (never zero), health is
  * compared in bigint (never float), the percent-fall formula includes the debt

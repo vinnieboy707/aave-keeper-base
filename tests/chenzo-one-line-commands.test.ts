@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks chenzo one line commands.test for aave-keeper-base.
 /**
  * Guard for the 7 single-line commands in
  * docs/audit/open-queue-chenzo-lines-2026-12-23.md (m320).

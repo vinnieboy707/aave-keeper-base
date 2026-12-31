@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs phone sql for aave-keeper-base.
 /**
  * PHONE line 1: apply the four SQL files to Supabase project cgahfflzotplqsanetbb
  * through the Management API. Needs SUPABASE_ACCESS_TOKEN. A missing name or a

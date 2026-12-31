@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks latency.test for aave-keeper-base.
 /**
  * Latency: one sample per send attempt, and the two tails that matter.
  *

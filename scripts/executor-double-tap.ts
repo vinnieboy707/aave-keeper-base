@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs executor double tap for aave-keeper-base.
 /**
  * executor:double-tap — guarded dry-run of the opportunity queue head.
  *

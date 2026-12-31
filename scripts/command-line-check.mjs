@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs command line check for aave-keeper-base.
 /**
  * Phone command-line lint: every fenced command block in the docs is one line
  * that Chenzo can paste into Termux.

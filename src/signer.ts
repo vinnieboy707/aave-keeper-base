@@ -1,3 +1,4 @@
+// PURPOSE: Signer resolution: one place that decides which key signs, and how it is read.
 /**
  * Signer resolution: one place that decides which key signs, and how it is read.
  *

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs stop old keeper for aave-keeper-base.
 /**
  * Stops any old keeper before a live start: pm2 keeper apps, pid files
  * (state/keeper.lock, state/keeper.pid) and raw keeper processes in this repo.

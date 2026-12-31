@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks docs site.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

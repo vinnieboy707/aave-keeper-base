@@ -1,3 +1,4 @@
+# PURPOSE: Honeycomb Cloud Brain — sibling Worker to honeycomb-relay.
 # Honeycomb Cloud Brain — sibling Worker to honeycomb-relay.
 # Secrets (never in this file), names exact from Chenzo's document:
 # ONEINCH_API, UNISWAP_API_KEY, NODECLOUD_STAT_API, NODECLOUD_KEYS_API,

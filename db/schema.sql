@@ -1,3 +1,4 @@
+-- PURPOSE: Keeper records mirror (Postgres / Supabase).
 -- Keeper records mirror (Postgres / Supabase).
 --
 -- This schema is a mirror, never a dependency of a decision. The authority is

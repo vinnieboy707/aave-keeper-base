@@ -19,7 +19,7 @@ The table below is generated. Do not hand-edit it; `npm run controls:sync`
 rewrites it, and the gate fails on drift.
 
 <!-- controls:start -->
-**70 controls · T0 15 · T1 22 · T2 14 · T3 12 · T4 7 · policy keys 28/28 · env vars 147 referenced · strictness keys 20 enforced**
+**72 controls · T0 15 · T1 22 · T2 14 · T3 12 · T4 9 · policy keys 28/28 · env vars 147 referenced · strictness keys 20 enforced**
 
 | ID | Tier | Control | Enforced in | Evidence | On failure |
 | --- | --- | --- | --- | --- | --- |
@@ -89,6 +89,8 @@ rewrites it, and the gate fails on drift.
 | D-01 | T4 | Every start line records the policy digest, so an audit line names the rules in force. | `src/policy.ts` — `policyDigest` | `tests/policy.test.ts` | record |
 | D-02 | T4 | Readiness is written as a definition of done with a proof per row. | `docs/READINESS.md` — `Definition of done` | `npm run ready` | record |
 | D-03 | T4 | The sanctions list has a digest recorded at startup, tying a run to the list it screened. | `src/sanctions.ts` — `sanctionsDigest` | `tests/sanctions.test.ts` | record |
+| D-04 | T4 | The 48 Laws of Power are kept as a lawful operating doctrine, each with a rule, guardrail, application and check, and each cited by the vocabulary and policy. | `docs/doctrine/POWER_48.md` — `The lawful boundary` | `tests/power48.test.ts` | record |
+| D-05 | T4 | The dashboard reads live state, names the source and California read time of every row, and shows a failed read as FAILED, never as zero. | `scripts/dashboard-refresh.mjs` — `A failed read is recorded as FAILED` | `tests/command-deck.test.ts` | record |
 | LEDGER-APPEND | T4 | The ledger is append-only and hash-chained; an edited, deleted or reordered line fails verification by line number. | `src/ledger.ts` — `export function verifyLedger` | `npm run ledger:verify` | exit-nonzero |
 | LEDGER-ORDER | T4 | Every movement is written as an intent before it is sent and as an outcome, with the transaction hash, after; an outcome without an intent is refused. | `src/ledger.ts` — `outcome ${draft.id} has no intent` | `tests/ledger.test.ts` | refuse |
 | R-04 | T4 | Every audit line is hash-linked and a broken chain is reported at the first break. | `src/policy.ts` — `verifyAuditChain` | `tests/audit-chain.test.ts` | refuse-start |

@@ -1,3 +1,4 @@
+// PURPOSE: Reserve holdings for one address, read from the Aave pool itself.
 /**
  * Reserve holdings for one address, read from the Aave pool itself.
  *
@@ -98,7 +99,7 @@ async function readOneReserve(
       }),
     );
     // strict: metadata is display-only; a failed call keeps the address label and 18 decimals so the balance is still reported (INC-001)
-  } catch {
+  } catch { /* strict: best-effort cleanup; failure is intentionally ignored (reviewed 2026-12-31) */ 
     /* keep the address label and 18 decimals rather than hide a balance */
   }
   return { symbol, amount, decimals };

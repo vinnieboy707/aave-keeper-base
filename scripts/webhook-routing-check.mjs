@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs webhook routing check for aave-keeper-base.
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 

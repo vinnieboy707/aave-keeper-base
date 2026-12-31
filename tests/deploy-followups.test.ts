@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks deploy followups.test for aave-keeper-base.
 /**
  * Deploy follow-up commands and off-Base RPC selection.
  *

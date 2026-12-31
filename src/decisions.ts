@@ -1,3 +1,4 @@
+// PURPOSE: Decisions — keeper module. Its exported behavior is guarded by tests and by callers in src/.
 /**
  * decisions — keeper module. Its exported behavior is guarded by tests and by callers in src/.
  */

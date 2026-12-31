@@ -1,3 +1,4 @@
+// PURPOSE: The books: an append-only, double-entry ledger of everything that moves.
 /**
  * The books: an append-only, double-entry ledger of everything that moves.
  *

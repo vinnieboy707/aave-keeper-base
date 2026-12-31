@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks scout radar.test for aave-keeper-base.
 /**
  * Guard for the arbitrage scout radar registry.
  *

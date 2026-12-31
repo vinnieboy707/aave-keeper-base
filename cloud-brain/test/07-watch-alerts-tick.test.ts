@@ -1,3 +1,4 @@
+// PURPOSE: 07 watch alerts tick.test module or file in aave-keeper-base.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEFAULT_NTFY_TOPIC, sendNtfy } from '../src/alerts.js';

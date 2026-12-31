@@ -1,3 +1,4 @@
+// PURPOSE: Active-listening gate.
 /**
  * Active-listening gate.
  *

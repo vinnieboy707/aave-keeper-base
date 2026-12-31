@@ -1,3 +1,4 @@
+// PURPOSE: Relay route for new errors since a timestamp.
 /**
  * Relay route for new errors since a timestamp.
  *

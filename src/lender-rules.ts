@@ -1,3 +1,4 @@
+// PURPOSE: Lender rules, pair rows and the rule-filtered scan over both directions.
 /**
  * Lender rules, pair rows and the rule-filtered scan over both directions.
  *

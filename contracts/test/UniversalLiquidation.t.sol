@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+// PURPOSE: Solidity source Universal Liquidation.t for aave-keeper-base.
 pragma solidity ^0.8.24;
 
 // Unit tests for the universal `liquidateRoute` entry point: an Aave

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks event feed.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { EventFeed, type DecodedSwap, type FeedHandlers, type FeedPool } from '../src/event-feed.js';

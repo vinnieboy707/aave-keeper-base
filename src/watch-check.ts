@@ -1,3 +1,4 @@
+// PURPOSE: One watch check, with every reported number read fresh.
 /**
  * One watch check, with every reported number read fresh.
  *

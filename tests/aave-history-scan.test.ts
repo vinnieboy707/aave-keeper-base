@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks aave history scan.test for aave-keeper-base.
 /**
  * Guards for the resumable Aave V3 Ethereum mainnet Borrow-log history scan.
  *

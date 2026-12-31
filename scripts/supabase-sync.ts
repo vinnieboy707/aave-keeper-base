@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs supabase sync for aave-keeper-base.
 /**
  * Mirrors the keeper's audit chain into Supabase over its REST endpoints.
  *

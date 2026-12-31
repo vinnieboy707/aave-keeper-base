@@ -1,3 +1,4 @@
+// PURPOSE: The one place a secret is found, and the one order the layers are tried.
 /**
  * The one place a secret is found, and the one order the layers are tried.
  *

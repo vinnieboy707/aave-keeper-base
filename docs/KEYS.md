@@ -94,6 +94,7 @@ Values live in project secrets or Worker secrets, never in a file or a chat.
 | `NEXT_PUBLIC_SUPABASE_URL` | Project secret | Root keeper alias |
 | `SUPABASE_SECRET_KEY` | Worker secret alias | Shared memory |
 | `SUPABASE_SERVICE_ROLE_KEY` | Worker secret | Shared `brain_memory` writes |
+| `SUPABASE_SERVICE_PRIVATE` | Project secret | Live dashboard refresh read (`scripts/dashboard-refresh.mjs`) |
 | `SUPABASE_SERVICE_KEY` | Worker secret alias | Shared memory |
 | `SUPABASE_KEY` | Worker secret alias | Shared memory |
 | `SUPABASE_KEEPER_SCHEMA` | Project secret | Root keeper schema |

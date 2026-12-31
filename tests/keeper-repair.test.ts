@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks keeper repair.test for aave-keeper-base.
 /**
  * Self-repair actions: restart the keeper when it is down, switch RPC after two
  * failures, pause swaps when sends are unsafe, and prune old log lines.

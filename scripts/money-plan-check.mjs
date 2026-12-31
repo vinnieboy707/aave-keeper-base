@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs money plan check for aave-keeper-base.
 /**
  * Money plan blocker check: every blocker row in
  * docs/plan/money-plan-2026-12-23.md must name a source that resolves on disk

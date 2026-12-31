@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs keeper command for aave-keeper-base.
 /**
  * The phone keeper command: one short entry point for the mainnet keeper.
  *

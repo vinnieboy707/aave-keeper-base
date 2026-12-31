@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs price shock for aave-keeper-base.
 /**
  * price:shock — read-only collateral price shock calculation.
  *

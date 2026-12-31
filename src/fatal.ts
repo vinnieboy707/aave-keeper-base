@@ -1,3 +1,4 @@
+// PURPOSE: Fatal — keeper module. Its exported behavior is guarded by tests and by callers in src/.
 /**
  * fatal — keeper module. Its exported behavior is guarded by tests and by callers in src/.
  */

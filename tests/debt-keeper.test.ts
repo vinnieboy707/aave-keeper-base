@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks debt keeper.test for aave-keeper-base.
 /**
  * The keeper's own start-up decisions, proven with a stub and no chain.
  *

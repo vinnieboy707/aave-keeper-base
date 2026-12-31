@@ -1,3 +1,4 @@
+// PURPOSE: Cloudflare Worker entry: /mcp (token auth), /status live page, /api/status,.
 /**
  * Cloudflare Worker entry: /mcp (token auth), /status live page, /api/status,
  * /fix-report, and cron self-wake every 15 minutes via the Durable Object.

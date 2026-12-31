@@ -1,3 +1,4 @@
+// PURPOSE: Shared types for the Honeycomb Cloud Brain.
 /**
  * Shared types for the Honeycomb Cloud Brain.
  *

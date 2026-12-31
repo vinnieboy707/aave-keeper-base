@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks audit m307 m309.test for aave-keeper-base.
 /**
  * Guard for the m307 close-approach ladder and the m309 table-writer comments
  * (m310 audit).

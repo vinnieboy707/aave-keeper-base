@@ -1,3 +1,4 @@
+// PURPOSE: One per-chain registry of the places the opportunity scouts read.
 /**
  * One per-chain registry of the places the opportunity scouts read.
  *

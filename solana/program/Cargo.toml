@@ -1,3 +1,4 @@
+# PURPOSE: Cargo module or file in aave-keeper-base.
 [package]
 name = "aave-keeper-solana-liquidator"
 version = "0.1.0"

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks liquidation score.test for aave-keeper-base.
 /**
  * Liquidation target scoring (m335, m330 section 12).
  *

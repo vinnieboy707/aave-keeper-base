@@ -1,3 +1,4 @@
+// PURPOSE: Shared Supabase memory table `brain_memory` (ref cgahfflzotplqsanetbb).
 /**
  * Shared Supabase memory table `brain_memory` (ref cgahfflzotplqsanetbb).
  *

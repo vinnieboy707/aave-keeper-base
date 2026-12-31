@@ -1,3 +1,4 @@
+// PURPOSE: The dashboard pages, as pure strings (m342 banking front end).
 /**
  * The dashboard pages, as pure strings (m342 banking front end).
  *

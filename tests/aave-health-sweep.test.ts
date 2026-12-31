@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks aave health sweep.test for aave-keeper-base.
 /**
  * Guards for the resumable Aave V3 Ethereum mainnet health sweep and
  * LiquidationCall history scan.

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs proof register check for aave-keeper-base.
 /**
  * Proof register check. Fails on a row with no source, a dead local link or
  * line, a quote that no longer matches the source line, a missing test, or a

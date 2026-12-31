@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs loops check for aave-keeper-base.
 /**
  * The loop gate: nothing in this repository may sit outside a loop.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks history indicators.test for aave-keeper-base.
 /**
  * Tests for scripts/history-indicators.mjs. A missing value must stay null and
  * render NOT MEASURED; it must never be shown as zero.

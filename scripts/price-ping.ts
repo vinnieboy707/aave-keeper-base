@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs price ping for aave-keeper-base.
 /**
  * price:ping — one all-price Aave oracle call per chain per planned block.
  *

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs terminal pickup for aave-keeper-base.
 /**
  * Terminal pickup box for the laptop and the phone.
  *

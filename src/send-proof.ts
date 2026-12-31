@@ -1,3 +1,4 @@
+// PURPOSE: The send proof record: every send must prove its value in the shared ledger.
 /**
  * The send proof record: every send must prove its value in the shared ledger.
  *

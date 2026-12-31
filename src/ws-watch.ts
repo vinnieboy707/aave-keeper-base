@@ -1,3 +1,4 @@
+// PURPOSE: The live watch: new heads over a socket, and a poller underneath that never.
 /**
  * The live watch: new heads over a socket, and a poller underneath that never
  * stops.

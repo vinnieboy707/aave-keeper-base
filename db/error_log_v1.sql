@@ -1,3 +1,4 @@
+-- PURPOSE: One error path for Supabase project cgahfflzotplqsanetbb. Add-only.
 -- One error path for Supabase project cgahfflzotplqsanetbb. Add-only.
 -- Every project writes error rows to public.error_log with this one schema.
 -- Where public.error_log does not exist, the shared public.cell_log table uses

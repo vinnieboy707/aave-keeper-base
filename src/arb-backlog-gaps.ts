@@ -1,3 +1,4 @@
+// PURPOSE: Backlogged arbitrage gaps seen in recent winning trades.
 /**
  * Backlogged arbitrage gaps seen in recent winning trades.
  *

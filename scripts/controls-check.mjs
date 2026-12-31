@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs controls check for aave-keeper-base.
 /**
  * The control register, enforced.
  *

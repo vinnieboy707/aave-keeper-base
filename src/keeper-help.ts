@@ -1,3 +1,4 @@
+// PURPOSE: The phone keeper's guide: commands, daily checks, hints and the guided menu.
 /**
  * The phone keeper's guide: commands, daily checks, hints and the guided menu.
  *

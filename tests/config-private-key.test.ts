@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks config private key.test for aave-keeper-base.
 /**
  * PRIVATE_KEY format rules.
  *

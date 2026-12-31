@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs rpc check for aave-keeper-base.
 /**
  * Probes every default RPC endpoint the keeper and the deploy can fall back to.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Ntfy alerts through the existing topic. A missing topic or a failed POST is.
 /**
  * ntfy alerts through the existing topic. A missing topic or a failed POST is
  * REFUSED/FAILED loudly and never reported as sent.

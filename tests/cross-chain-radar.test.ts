@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks cross chain radar.test for aave-keeper-base.
 /**
  * Guards for cross-chain arbitrage pricing in the scout radar.
  *

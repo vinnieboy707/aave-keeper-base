@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks logger.test for aave-keeper-base.
 /**
  * Logger: the line shape every audit and incident report reads back.
  *

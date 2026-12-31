@@ -1,3 +1,4 @@
+// PURPOSE: Measured Base venue coverage, read from `data/base-venues.json`.
 /**
  * Measured Base venue coverage, read from `data/base-venues.json`.
  *

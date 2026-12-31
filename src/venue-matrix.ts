@@ -1,3 +1,4 @@
+// PURPOSE: Same-asset venue matrix across venues and chains (read-only math).
 /**
  * Same-asset venue matrix across venues and chains (read-only math).
  *

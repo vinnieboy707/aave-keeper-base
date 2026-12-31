@@ -1,3 +1,4 @@
+// PURPOSE: Death-loop detection for every auto-healing system.
 /**
  * Death-loop detection for every auto-healing system.
  *

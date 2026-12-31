@@ -1,3 +1,4 @@
+// PURPOSE: Guard rails for the one-time mainnet gas transfer from the operator wallet.
 /**
  * Guard rails for the one-time mainnet gas transfer from the operator wallet
  * to the cold owner wallet.

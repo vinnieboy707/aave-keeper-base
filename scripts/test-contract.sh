@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# PURPOSE: Operator script that runs test contract for aave-keeper-base.
 # Runs the Solidity suites. Forge is installed by foundryup, not npm.
 #
 # Two suites, two runs:

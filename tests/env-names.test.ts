@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks env names.test for aave-keeper-base.
 /**
  * Chenzo's exact secret names are the primary names the code reads.
  *

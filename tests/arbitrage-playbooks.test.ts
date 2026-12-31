@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks arbitrage playbooks.test for aave-keeper-base.
 /**
  * Guards for cross-chain batch 2/3 ingest, THORChain rebalancing math, KuCoin
  * cost lines and minimum size, SpreadScan shape, scan cadence, Hummingbot

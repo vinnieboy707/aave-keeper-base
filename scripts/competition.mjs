@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs competition for aave-keeper-base.
 /**
  * The competition bar, Aave V3, Ethereum mainnet. Read-only.
  *

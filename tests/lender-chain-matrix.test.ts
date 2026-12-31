@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks lender chain matrix.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';

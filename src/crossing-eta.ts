@@ -1,3 +1,4 @@
+// PURPOSE: Read-only crossing ETA calculation for the near-line account set.
 /**
  * Read-only crossing ETA calculation for the near-line account set.
  *

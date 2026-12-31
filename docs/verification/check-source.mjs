@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Keyless proof that the committed Standard JSON input compiles to the live.
 /**
  * Keyless proof that the committed Standard JSON input compiles to the live
  * FlashLiquidator on Ethereum mainnet (chain id 1).

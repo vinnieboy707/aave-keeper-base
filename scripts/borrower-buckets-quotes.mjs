@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs borrower buckets quotes for aave-keeper-base.
 /**
  * borrower-buckets:quotes — read-only Uniswap V3 depth reads at block B1 for
  * the bucket A/B/C accounts and the reserve oracle mid gaps.

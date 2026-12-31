@@ -1,3 +1,4 @@
+// PURPOSE: Execute — keeper module. Its exported behavior is guarded by tests and by callers in src/.
 /**
  * execute — keeper module. Its exported behavior is guarded by tests and by callers in src/.
  */

@@ -1,3 +1,4 @@
+// PURPOSE: Eslintrc module or file in aave-keeper-base.
 "use strict";
 // Strict preset for every active .js/.mjs/.cjs file. The package is ESM, so
 // .js and .mjs parse as modules; .cjs parses as a classic script and must say

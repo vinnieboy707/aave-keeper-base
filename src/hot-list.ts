@@ -1,3 +1,4 @@
+// PURPOSE: Hot-list — keeper module. Its exported behavior is guarded by tests and by callers in src/.
 /**
  * hot-list — keeper module. Its exported behavior is guarded by tests and by callers in src/.
  */

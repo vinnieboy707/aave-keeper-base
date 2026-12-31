@@ -1,3 +1,4 @@
+// PURPOSE: No floating promise module or file in aave-keeper-base.
 "use strict";
 // Local strict-preset rule: unawaited promise chains and async IIFEs as bare
 // statements are floating promises.

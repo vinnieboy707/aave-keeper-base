@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks m328 doc sweep.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';

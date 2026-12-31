@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs audit seal for aave-keeper-base.
 /**
  * Seals an audit log that predates the hash chain.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks hot list.test for aave-keeper-base.
 /**
  * The hot list the triggers write and the keeper reads: one owner, a timestamp
  * per entry, a block per entry, a rival that won, and an old entry that is not

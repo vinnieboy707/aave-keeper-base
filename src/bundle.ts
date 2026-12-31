@@ -1,3 +1,4 @@
+// PURPOSE: The pre-signed bundle send path.
 /**
  * The pre-signed bundle send path.
  *

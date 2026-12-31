@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs secrets check for aave-keeper-base.
 /**
  * The layer gate.
  *

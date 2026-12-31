@@ -1,3 +1,4 @@
+// PURPOSE: Opportunity radar core: pure alert rules and summaries.
 /**
  * Opportunity radar core: pure alert rules and summaries.
  *

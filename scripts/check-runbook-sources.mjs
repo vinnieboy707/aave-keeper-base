@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs check runbook sources for aave-keeper-base.
 /**
  * Runbook source check for docs/runbook/phone-lines-2026-12-21.md.
  *

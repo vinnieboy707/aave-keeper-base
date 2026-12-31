@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs arb spray ping for aave-keeper-base.
 /**
  * Repeat ping tracker CLI (npm run spray:ping), read-only.
  *

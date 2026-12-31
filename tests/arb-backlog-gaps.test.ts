@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks arb backlog gaps.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

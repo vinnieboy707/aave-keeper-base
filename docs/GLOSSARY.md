@@ -530,3 +530,28 @@ failure*, because simulated inputs cannot certify a system that spends real mone
 websocket streams, historical replay as evidence, and digital-twin fidelity claims.
 Each is a legitimate *test* technique and an illegitimate *production* input. A
 system certified on synthetic data has certified its fixtures, not its money path.
+
+---
+
+## 7. Power doctrine vocabulary (lawful operating strategy)
+
+These terms carry the 48 Laws of Power into the codebase as lawful business
+strategy. The full doctrine, with one rule, one guardrail, one application and one
+check per law, is [doctrine/POWER_48.md](doctrine/POWER_48.md). Every term below is
+bounded by the lawful boundary in that file: no deception of counterparties, no
+breaking contracts, securities or tax law, no fake claims to buyers or lenders, and
+no harm to third parties.
+
+| Term | Meaning here | Anchor in this repo |
+| --- | --- | --- |
+| Lawful boundary | The six rules above every power law; it wins when a law could be read as manipulation | `docs/doctrine/POWER_48.md` — "The lawful boundary" |
+| Conceal intentions | Keep keys, strategy and unexecuted trade intent private; never lie about a material fact | `src/prepared.ts`, `src/alerts.ts`, `docs/KEYS.md` (Law 3) |
+| Option control | Default-deny allowlists and caps; counterparts keep real choices and a clear exit | `policy.json`, `src/policy.ts` (Law 31) |
+| Concentration of force | One measured edge, one best route, one next action at a time; never past a cap | `src/gas-bid.ts`, `src/market.ts` (Law 23) |
+| Timing window | Act inside the reachable block and before a real deadline; wait when gas is over the ceiling | `src/gas-bid.ts`, `src/prepared.ts` (Law 35) |
+| Endgame | The written definition of done and exit, including the stop and the payout path | `docs/READINESS.md`, `policy.json` (Law 29) |
+| Spotless reputation | Only receipts and tests prove a result; a failed read is FAILED, never zero | `src/payout.ts`, `src/policy.ts` audit chain (Laws 5, 9, 46) |
+| Boldness inside policy | Act decisively when the gate passes; refuse outside it | `src/execute.ts`, `src/prepared.ts` (Law 28) |
+| Formlessness | No single venue, channel, RPC or machine is a hardcoded dependency | `src/chain.ts`, `src/multichain.ts`, `src/holdings.ts` (Laws 18, 48) |
+| Root-cause closure | Fix the defect and revoke the exposure; never target a person | `docs/INCIDENTS.md`, `contracts/FlashLiquidator.sol` (Laws 15, 42) |
+| Cost of a free lunch | Every grant, free tier and flash fee is priced with its strings and full cost | `policy.json`, `docs/POLICY.md` (Law 40) |

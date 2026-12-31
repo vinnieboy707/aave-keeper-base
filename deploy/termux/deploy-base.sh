@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# PURPOSE: The one-line phone Base deploy: contracts/FlashLiquidator.sol on chain 8453.
 # The one-line phone Base deploy: contracts/FlashLiquidator.sol on chain 8453.
 #
 #   cd "$HOME/aave-keeper-base" && bash deploy/termux/deploy-base.sh

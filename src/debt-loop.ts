@@ -1,3 +1,4 @@
+// PURPOSE: Six-link debt loop check.
 /**
  * Six-link debt loop check.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Timing and location policy for the head-start measurement.
 /**
  * Timing and location policy for the head-start measurement.
  *

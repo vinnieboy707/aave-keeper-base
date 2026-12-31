@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks db schema.test for aave-keeper-base.
 /**
  * The mirror schema, executed rather than described.
  *

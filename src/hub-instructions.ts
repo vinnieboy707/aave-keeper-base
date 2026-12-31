@@ -1,3 +1,4 @@
+// PURPOSE: What the keeper does with an instruction the hub sends it: `halt` and `tune`,.
 /**
  * What the keeper does with an instruction the hub sends it: `halt` and `tune`,
  * each through the path that already existed for it, and nothing else.

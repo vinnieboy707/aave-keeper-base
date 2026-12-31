@@ -1,3 +1,4 @@
+// PURPOSE: Minimal MCP JSON-RPC over HTTP (POST /mcp).
 /**
  * Minimal MCP JSON-RPC over HTTP (POST /mcp).
  * Supports initialize, notifications/initialized, ping, tools/list, tools/call.

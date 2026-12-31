@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# PURPOSE: Operator script that runs test audit verify for aave-keeper-base.
 # Pins audit-verify's exit contract: a missing log is empty by default, a
 # failure when the caller says a trail should be there, and a broken chain never
 # exits 0.

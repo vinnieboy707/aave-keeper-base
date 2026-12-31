@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks chain double for aave-keeper-base.
 /**
  * Typed test seams for the chain client and wallet.
  *

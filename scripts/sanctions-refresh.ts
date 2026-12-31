@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs sanctions refresh for aave-keeper-base.
 /**
  * Refreshes data/sanctions.txt from the OFAC designated-address list.
  *

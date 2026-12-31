@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs universe for aave-keeper-base.
 /**
  * Discovers the flash-loan universe on Base, on chain, and writes it down.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: The activation state file.
 /**
  * The activation state file.
  *

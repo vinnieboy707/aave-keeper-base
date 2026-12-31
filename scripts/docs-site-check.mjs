@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs docs site check for aave-keeper-base.
 /**
  * Check the one docs site. Builds it first, then proves structure and truth
  * links:

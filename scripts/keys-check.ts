@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs keys check for aave-keeper-base.
 /**
  * Validates every key the keeper can use, without printing any of them.
  *

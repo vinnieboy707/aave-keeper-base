@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs continuous runner for aave-keeper-base.
 /**
  * continuous:runner — the always-on flash-loan runner CLI.
  *

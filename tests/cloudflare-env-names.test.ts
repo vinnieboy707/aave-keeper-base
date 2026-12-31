@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks cloudflare env names.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync, existsSync } from 'node:fs';

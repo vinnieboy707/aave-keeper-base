@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs check swallowed errors for aave-keeper-base.
 /**
  * Swallowed-error check. Fails on an empty catch, a catch that only returns a
  * silent fallback (return, return undefined/null/false, continue, break), or a

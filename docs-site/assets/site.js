@@ -1,3 +1,4 @@
+// PURPOSE: One small search + sidebar script for every docs page. No dependency.
 /* One small search + sidebar script for every docs page. No dependency. */
 (function () {
   // eslint-disable-next-line strict -- classic browser asset served without type=module

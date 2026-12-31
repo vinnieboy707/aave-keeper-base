@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs arbitrage scan for aave-keeper-base.
 /**
  * Read-only arbitrage scan: quote two venues for the same pair at one block
  * and print the gap, every cost and the net, with the source and California

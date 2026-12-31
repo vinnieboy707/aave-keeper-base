@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs layout check for aave-keeper-base.
 /**
  * Repository organization gate.
  *

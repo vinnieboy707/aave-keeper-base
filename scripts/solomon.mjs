@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs solomon for aave-keeper-base.
 /**
  * Solomon pass: read every new error row, write a fix lesson to
  * public.shared_lessons, fill public.known_issues.solomon_feedback_ref and post

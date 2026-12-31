@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs device report for aave-keeper-base.
 /**
  * Device report: one command, no arguments, reads real state and prints a block.
  *

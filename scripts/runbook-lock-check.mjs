@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs runbook lock check for aave-keeper-base.
 /**
  * Runbook v1.0 lock check. Fails when a section is missing, a locked count or
  * token drifts from code/config/inventory, a passed gate is removed, or a

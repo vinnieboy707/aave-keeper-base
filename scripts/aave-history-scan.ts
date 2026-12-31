@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs aave history scan for aave-keeper-base.
 /**
  * Resumable Aave V3 Ethereum mainnet Borrow-log history scan runner.
  *

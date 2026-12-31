@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks doc constants.test for aave-keeper-base.
 /**
  * The doc-constant guard, proven both ways on fixtures.
  *

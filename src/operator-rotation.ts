@@ -1,3 +1,4 @@
+// PURPOSE: Rotating the operator role on the FlashLiquidator.
 /**
  * Rotating the operator role on the FlashLiquidator.
  *

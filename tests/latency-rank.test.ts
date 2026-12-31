@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks latency rank.test for aave-keeper-base.
 /**
  * The read provider order and failover rule, proven against the 23 Dec 2026
  * host-latency sweep and the real read router.

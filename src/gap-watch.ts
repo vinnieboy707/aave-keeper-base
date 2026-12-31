@@ -1,3 +1,4 @@
+// PURPOSE: Pure rules for the read-only gap monitor (`scripts/gap-watch.ts`).
 /**
  * Pure rules for the read-only gap monitor (`scripts/gap-watch.ts`).
  *

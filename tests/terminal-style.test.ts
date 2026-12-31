@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks terminal style.test for aave-keeper-base.
 /**
  * Terminal styling: color only on a clean TTY, aligned PT-time output, plain
  * text when piped, and secret redaction before display.

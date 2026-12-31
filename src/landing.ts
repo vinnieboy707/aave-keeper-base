@@ -1,3 +1,4 @@
+// PURPOSE: How long a bid is allowed to sit before it is treated as a loss.
 /**
  * How long a bid is allowed to sit before it is treated as a loss.
  *

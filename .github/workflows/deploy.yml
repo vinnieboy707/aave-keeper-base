@@ -1,3 +1,4 @@
+# PURPOSE: GitHub Actions workflow that runs deploy.
 name: deploy
 
 # A deployment must not depend on one operator's machine or an open chat

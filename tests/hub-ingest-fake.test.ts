@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks hub ingest fake.test for aave-keeper-base.
 /**
  * The real signing and HTTP code of `src/hub-loop.ts` against a local stand-in
  * for the Chronos hub that VERIFIES every call the way the hub does.

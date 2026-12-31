@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs db sync for aave-keeper-base.
 /**
  * Copies the hash-chained audit log into the Postgres mirror.
  *

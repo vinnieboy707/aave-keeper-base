@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks verify gate.test for aave-keeper-base.
 /**
  * Verify gate proof.
  *

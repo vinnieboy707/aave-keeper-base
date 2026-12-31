@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs agent board for aave-keeper-base.
 /**
  * The one writer for the tiered agent boards.
  *

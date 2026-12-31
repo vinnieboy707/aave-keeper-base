@@ -1,3 +1,4 @@
+// PURPOSE: Health 0.90 => close factor 1; debt 1000; 5% bonus = 50; 50 - 2 - 1 = 47.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { detectMissedProfit, rankShadow, shadowForSnapshot, shadowProfit, shadowTotalUsd } from '../src/shadow.js';

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs system one for aave-keeper-base.
 /**
  * System 1 read-only live pass.
  *

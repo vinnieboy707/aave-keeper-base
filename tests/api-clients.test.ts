@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks api clients.test for aave-keeper-base.
 /**
  * Offline proof for the API clients. Every fetch is a double: no network call
  * is made and no key value is printed.

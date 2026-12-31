@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks keeper help.test for aave-keeper-base.
 /**
  * The phone keeper help and guide: every command, one-line summaries, the
  * situation hints, and the guided menu in color and plain modes.

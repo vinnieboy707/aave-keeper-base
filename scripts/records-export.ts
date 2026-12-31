@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs records export for aave-keeper-base.
 /**
  * Records export: joins every `executed` audit line to its on-chain liquidation
  * and the Aave oracle price at that block, and writes a CSV a filing can use.

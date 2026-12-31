@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs dive board for aave-keeper-base.
 /**
  * dive:board — fast dive board for mainnet Aave V3 liquidations.
  *

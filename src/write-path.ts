@@ -1,3 +1,4 @@
+// PURPOSE: The mainnet write path.
 /**
  * The mainnet write path.
  *

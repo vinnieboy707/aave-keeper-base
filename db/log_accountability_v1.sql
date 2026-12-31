@@ -1,3 +1,4 @@
+-- PURPOSE: Log accountability tables for Supabase project cgahfflzotplqsanetbb.
 -- Log accountability tables for Supabase project cgahfflzotplqsanetbb.
 -- Run this SQL in the Supabase SQL editor before the writer can post rows.
 -- This is an add-only migration. It does not mute, delete or hide any row.

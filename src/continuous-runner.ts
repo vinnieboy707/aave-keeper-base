@@ -1,3 +1,4 @@
+// PURPOSE: The continuous flash-loan runner.
 /**
  * The continuous flash-loan runner.
  *

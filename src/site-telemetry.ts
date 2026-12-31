@@ -1,3 +1,4 @@
+// PURPOSE: Live telemetry collector for the read-only keeper website (m364).
 /**
  * Live telemetry collector for the read-only keeper website (m364).
  *

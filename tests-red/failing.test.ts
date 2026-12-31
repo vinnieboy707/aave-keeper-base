@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks failing.test for aave-keeper-base.
 /**
  * This test is deliberately wrong and lives outside tests/.
  *

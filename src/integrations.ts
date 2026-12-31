@@ -1,3 +1,4 @@
+// PURPOSE: Connected-integration registry and keyless read client (m377).
 /**
  * Connected-integration registry and keyless read client (m377).
  *

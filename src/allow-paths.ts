@@ -1,3 +1,4 @@
+// PURPOSE: The owner step that allows the keeper's swap paths, made chain-aware.
 /**
  * The owner step that allows the keeper's swap paths, made chain-aware.
  *

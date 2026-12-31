@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks core refusal guards.test for aave-keeper-base.
 /**
  * Core refusal guards from the m244 audit, F1-F7: zero margin, zero floor,
  * missing signer, loud armed refusal, the operator reserve, bundle cap spend

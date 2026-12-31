@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs watch near for aave-keeper-base.
 /**
  * watch:near — read-only crossing watch for the near-line Aave V3 Ethereum set.
  *

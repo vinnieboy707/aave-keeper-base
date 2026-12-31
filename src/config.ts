@@ -1,3 +1,4 @@
+// PURPOSE: Config — keeper module. Its exported behavior is guarded by tests and by callers in src/.
 /**
  * config — keeper module. Its exported behavior is guarded by tests and by callers in src/.
  */

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs docs check for aave-keeper-base.
 /**
  * Documentation lint: the parts of a doc that a program can prove.
  *

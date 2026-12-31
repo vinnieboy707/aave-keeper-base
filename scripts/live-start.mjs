@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs live start for aave-keeper-base.
 /**
  * Live start: stop any old keeper, then start LIVE on Ethereum mainnet RPC and
  * run keeper:alive. A missing secret is refused by name. --dry-run prints the

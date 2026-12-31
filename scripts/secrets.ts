@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs secrets for aave-keeper-base.
 /**
  * Two commands, one resolver.
  *

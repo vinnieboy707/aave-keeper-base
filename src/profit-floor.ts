@@ -1,3 +1,4 @@
+// PURPOSE: The dollar profit floor is gone above the zero line (m321, Chenzo, 2026-12-23).
 /**
  * The dollar profit floor is gone above the zero line (m321, Chenzo, 2026-12-23).
  *

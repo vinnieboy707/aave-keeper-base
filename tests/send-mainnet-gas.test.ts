@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks send mainnet gas.test for aave-keeper-base.
 /**
  * Guard proofs for the one-time mainnet gas transfer from the operator wallet
  * to the cold owner wallet.

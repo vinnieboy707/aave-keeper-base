@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs watch dive for aave-keeper-base.
 /**
  * watch:dive — run the mainnet dive board every minute and write marks.
  *

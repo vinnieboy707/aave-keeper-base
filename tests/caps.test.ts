@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks caps.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { authorizedLiquidation, CapRefusal, checkCaps, requireCaps } from '../src/caps.js';

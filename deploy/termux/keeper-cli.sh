@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# PURPOSE: The phone keeper command runner. Invoked by the keeper shim on PATH.
 # The phone keeper command runner. Invoked by the keeper shim on PATH.
 set -euo pipefail
 

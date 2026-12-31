@@ -1,3 +1,4 @@
+// PURPOSE: The role half of a deployment, as rules rather than as prose in a script.
 /**
  * The role half of a deployment, as rules rather than as prose in a script.
  *

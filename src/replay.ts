@@ -1,3 +1,4 @@
+// PURPOSE: Replaying a route that has just won.
 /**
  * Replaying a route that has just won.
  *

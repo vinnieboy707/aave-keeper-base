@@ -1,3 +1,4 @@
+// PURPOSE: Device-only access policy for the read-only dashboard.
 /**
  * Device-only access policy for the read-only dashboard.
  *

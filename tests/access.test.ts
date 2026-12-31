@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks access.test for aave-keeper-base.
 /**
  * Device-only access: a dashboard with no token is an open dashboard.
  */

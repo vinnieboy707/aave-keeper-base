@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks audit open faults.test for aave-keeper-base.
 /**
  * Guards for open audit faults and open items (m308).
  *

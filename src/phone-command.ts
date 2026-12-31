@@ -1,3 +1,4 @@
+// PURPOSE: The phone keeper command's rules, kept out of the shell and the terminal loop.
 /**
  * The phone keeper command's rules, kept out of the shell and the terminal loop
  * so each one has a test that can fail.

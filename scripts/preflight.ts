@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs preflight for aave-keeper-base.
 /**
  * Deployment readiness. Reads, checks and prints; never signs or sends.
  *

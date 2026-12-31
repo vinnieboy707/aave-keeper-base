@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs site serve for aave-keeper-base.
 /**
  * Read-only local server for the keeper website.
  *

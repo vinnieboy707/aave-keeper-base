@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs allow paths for aave-keeper-base.
 /**
  * Allows every swap path the keeper can build on the deployed FlashLiquidator,
  * on Base or on Ethereum mainnet.

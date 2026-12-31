@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs liquidation check for aave-keeper-base.
 /**
  * The liquidation document, enforced.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks keeper webhook wiring.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';

@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs bidder for aave-keeper-base.
 /**
  * The bid, printed. No chain, no signature, no send.
  *

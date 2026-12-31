@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks header claims.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';

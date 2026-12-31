@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks money alerts.test for aave-keeper-base.
 /**
  * Money alerts (m335): route READY, oracle flags, price and price API alerts,
  * plus the repeat gate (dedupe, re-alert after the window, escalation).

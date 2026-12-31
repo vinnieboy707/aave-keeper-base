@@ -6193,6 +6193,32 @@
         "at": "2026-12-31T02:07:31Z",
         "expires": "2026-12-31T06:07:31Z"
       }
+    },
+    {
+      "id": "file-purposes-and-cleanup",
+      "title": "file purposes and cleanup",
+      "state": "open",
+      "opened": "2026-12-31T21:19:31Z",
+      "next": "Chenzo decides the duplicate repos (chronos-console-v2, Hydra-termux), Drive access and secret rotation for aave-keeper-secrets.env, the missing parcel databases for chronos-api-product, paid API pricing/key, and the Drive backup/legal/DELETE dispositions in docs/EXTERNAL-ASSETS.md.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-31T21:19:37Z",
+          "note": "freebuff: merge dashboard branch, resolve conflicts, add doctrine and dashboard entries to registers"
+        },
+        {
+          "at": "2026-12-31T22:29:19Z",
+          "note": "freebuff: Inventoried every file across 16 repos, added PURPOSE headers and generated docs/FILE_PURPOSES.md indexes, archived or wired lost and unused files, added missing purpose tests and AGENTS.md policy gates, and documented external Supabase and Drive assets with verdicts and required owner decisions."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/d3c9167eee4bb78b088d7c10",
+        "at": "2026-12-31T22:29:19Z",
+        "expires": "2027-01-01T02:29:19Z"
+      }
     }
   ]
 }

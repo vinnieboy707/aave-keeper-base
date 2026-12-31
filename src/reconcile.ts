@@ -1,3 +1,4 @@
+// PURPOSE: Reconciliation: do the books and the chain say the same thing?.
 /**
  * Reconciliation: do the books and the chain say the same thing?
  *

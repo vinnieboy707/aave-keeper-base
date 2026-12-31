@@ -1,3 +1,4 @@
+// PURPOSE: Price webhook.test module or file in aave-keeper-base.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { PRICE_PATH, priceWebhook, readPriceBody } from './price-webhook.js';

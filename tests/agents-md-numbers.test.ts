@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks agents md numbers.test for aave-keeper-base.
 /**
  * Root AGENTS.md number drift guard.
  *

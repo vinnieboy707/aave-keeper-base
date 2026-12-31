@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks multichain.test for aave-keeper-base.
 /**
  * The failure this module exists to prevent: a Base-only read reported as "no
  * ETH at all" while the operator held funds on Arbitrum and Ethereum.

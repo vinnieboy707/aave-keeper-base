@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs repair for aave-keeper-base.
 /**
  * Self-repair, run by an operator or a timer: measure the keeper's own health,
  * decide with `src/self-repair.ts`, and either print what it would do (the

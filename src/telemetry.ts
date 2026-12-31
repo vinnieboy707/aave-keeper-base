@@ -1,3 +1,4 @@
+// PURPOSE: Telemetry: which key did the work, how long it took, and whether it worked.
 /**
  * Telemetry: which key did the work, how long it took, and whether it worked.
  *

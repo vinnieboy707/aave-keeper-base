@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+// PURPOSE: Solidity source Lender Conformance.fork.t for aave-keeper-base.
 pragma solidity ^0.8.24;
 
 import { FlashLiquidator, UniversalLiquidatorBase } from "../FlashLiquidator.sol";

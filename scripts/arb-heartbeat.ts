@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs arb heartbeat for aave-keeper-base.
 /**
  * Arbitrage heartbeat: probe every configured venue and pair on every chain,
  * return every price, compare every same-chain pair, and prepare an unsigned

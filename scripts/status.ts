@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs status for aave-keeper-base.
 /**
  * One command to answer "what is going on?" without knowing any variable names.
  *

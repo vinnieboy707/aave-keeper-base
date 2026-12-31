@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks hidden prompt refusal.test for aave-keeper-base.
 /**
  * The hidden prompt refuses a malformed fake key on a real pseudo-terminal,
  * exits 1, and never prints the typed value.

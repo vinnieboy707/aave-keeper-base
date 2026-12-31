@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs runbook sync for aave-keeper-base.
 /**
  * Mirrors docs/runbook/*.md into public.shared_runbook. Needs SUPABASE_URL and
  * one key from SUPABASE_SERVICE_KEY, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_SECRET_KEY

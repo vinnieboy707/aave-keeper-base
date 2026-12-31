@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks backlog lessons.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

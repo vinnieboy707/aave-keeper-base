@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks accuracy.test for aave-keeper-base.
 /**
  * R8 accuracy and persistence: the tests that can fail.
  *

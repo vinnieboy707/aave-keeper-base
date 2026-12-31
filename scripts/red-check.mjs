@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs red check for aave-keeper-base.
 /**
  * Failing must be an option: run a test that is deliberately wrong and require
  * the runner to report it as a failure. If it exits 0, verification is broken

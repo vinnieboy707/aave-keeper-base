@@ -1,3 +1,4 @@
+// PURPOSE: The read-only snapshot behind the banking-style dashboard (m342).
 /**
  * The read-only snapshot behind the banking-style dashboard (m342).
  *

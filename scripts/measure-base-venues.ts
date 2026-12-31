@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs measure base venues for aave-keeper-base.
 /**
  * Measures Base venue coverage for the keeper: Aave V3 reserves and their
  * liquidation bonus, plus every Uniswap V3 pool on the keeper's SWAP_PATHS

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks loops check.test for aave-keeper-base.
 /**
  * The loop gate's package.json script path check.
  *

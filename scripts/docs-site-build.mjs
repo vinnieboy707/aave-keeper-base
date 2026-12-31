@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs docs site build for aave-keeper-base.
 /**
  * One static docs site for aave-keeper-base, Chronos-Console and Honeycomb.
  *

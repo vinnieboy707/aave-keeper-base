@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks check rule tests.test for aave-keeper-base.
 /**
  * check-rule-tests.mjs refusal path proof.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks chains.test for aave-keeper-base.
 /**
  * Chain entries, the five deploy guards, and the address verification.
  *

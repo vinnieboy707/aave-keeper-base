@@ -1,3 +1,4 @@
+// PURPOSE: One shared rate budget for every host the repository calls.
 /**
  * One shared rate budget for every host the repository calls.
  *

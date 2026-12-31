@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs time chain paths for aave-keeper-base.
 /**
  * Times the chain-path build against the configured RPC. Read-only, signs nothing.
  *

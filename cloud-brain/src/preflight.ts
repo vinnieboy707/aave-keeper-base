@@ -1,3 +1,4 @@
+// PURPOSE: Read-only preflight for the Honeycomb Cloud Brain deploy.
 /**
  * Read-only preflight for the Honeycomb Cloud Brain deploy.
  *

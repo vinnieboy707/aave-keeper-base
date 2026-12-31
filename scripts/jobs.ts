@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs jobs for aave-keeper-base.
 /**
  * Scheduled jobs: accountability pass and profit report every 100 sent trades.
  * A missing secret or failed read returns FAILED, never zero. See docs/SCHEDULING.md.

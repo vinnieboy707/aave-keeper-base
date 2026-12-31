@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+// PURPOSE: Solidity source Pair Quotes.fork.t for aave-keeper-base.
 // The six pools quoted here are allowlist rows in '../spec/keeper.spec.json'
 // (`swapPaths`, allowed: true). If a row changes, this table changes with it: the
 // test is the evidence that the specification's allowed paths pay for a bonus.

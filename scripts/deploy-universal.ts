@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs deploy universal for aave-keeper-base.
 /**
  * The prepare-only deploy plan for the universal `FlashLiquidator`.
  *

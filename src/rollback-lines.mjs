@@ -1,3 +1,4 @@
+// PURPOSE: Pure parser for docs/ROLLBACK.md.
 /**
  * Pure parser for docs/ROLLBACK.md.
  *

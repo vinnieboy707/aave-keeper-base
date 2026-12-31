@@ -1,3 +1,4 @@
+// PURPOSE: Public status page: queue, predictions, shadow profit, last fixes,.
 /**
  * Public status page: queue, predictions, shadow profit, last fixes,
  * rate-limit status. Shows FAILED wherever a read failed; never a fake zero.

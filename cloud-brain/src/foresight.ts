@@ -1,3 +1,4 @@
+// PURPOSE: Foresight engine.
 /**
  * Foresight engine.
  *

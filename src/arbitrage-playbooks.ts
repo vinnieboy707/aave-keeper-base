@@ -1,3 +1,4 @@
+// PURPOSE: Per-chain arbitrage playbooks, bottleneck facts, small-bot edges and the.
 /**
  * Per-chain arbitrage playbooks, bottleneck facts, small-bot edges and the
  * Base backrun measurement.

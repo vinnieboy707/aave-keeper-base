@@ -1,3 +1,4 @@
+// PURPOSE: ETH in dollars, from a market, with its source and the time it was read.
 /**
  * ETH in dollars, from a market, with its source and the time it was read.
  *

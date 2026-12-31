@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks definitions check.test for aave-keeper-base.
 /**
  * Definition workflow gate tests.
  *

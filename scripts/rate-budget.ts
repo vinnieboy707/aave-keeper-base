@@ -1,4 +1,5 @@
 #!/usr/bin/env tsx
+// PURPOSE: Operator script that runs rate budget for aave-keeper-base.
 /**
  * Shared rate budget command (m368).
  *

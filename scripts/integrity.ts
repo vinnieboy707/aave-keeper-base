@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs integrity for aave-keeper-base.
 /**
  * The integrity command: one mechanism, one table, one exit code.
  *

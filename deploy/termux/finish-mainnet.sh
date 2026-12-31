@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# PURPOSE: One-line phone command: check the mainnet keeper and finish its four steps.
 # One-line phone command: check the mainnet keeper and finish its four steps.
 #
 #   DRY_RUN=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh

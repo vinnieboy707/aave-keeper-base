@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs borrower buckets scan for aave-keeper-base.
 /**
  * borrower-buckets:scan — read-only Aave V3 mainnet health read for the 91,750
  * committed borrowers at two pinned blocks about one hour apart.

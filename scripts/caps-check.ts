@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs caps check for aave-keeper-base.
 /**
  * The cap gate, proved offline.
  *

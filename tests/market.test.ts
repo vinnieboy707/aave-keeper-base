@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks market.test for aave-keeper-base.
 /**
  * MarketReader: the read path that turns pool state into a priced opportunity.
  *

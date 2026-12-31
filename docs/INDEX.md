@@ -194,6 +194,8 @@ must be true. If code and a document disagree, one of them is a bug.
 | [COMPETITION.md](COMPETITION.md) | Normative | What winning a contested liquidation costs, when to stop chasing, and what this system still cannot do |
 | [docs/VOCABULARY.md](VOCABULARY.md) | Normative | The index of the words that carry money, state or evidence: one definition each, the words shared with Chronos, and the words it must not redefine |
 | [GLOSSARY.md](GLOSSARY.md) | Normative | Terms used across the code and docs, so "health factor" means one thing |
+| [doctrine/POWER_48.md](doctrine/POWER_48.md) | Normative | The 48 Laws of Power as lawful operating doctrine, one rule, guardrail, application and check per law |
+| [dashboard/index.html](dashboard/index.html) | Normative record | The phone dashboard: every project, where it stands, the next action, and the named source and California read time per row |
 | [AUDIT-2026-12-06.md](AUDIT-2026-12-06.md) | Normative | The first-party audit: every finding, its fix, the accepted risks, and the funding verdict |
 | [AUDIT-CANONICAL-537f581.md](AUDIT-CANONICAL-537f581.md) | Normative | The attacker's audit of the contract that ships at 537f581: the eight questions answered, the findings, and what must change before real money |
 | [PROFIT-OPTIONS.md](PROFIT-OPTIONS.md) | Normative | Three profit tracks measured on Base, ranked, with the recommendation |
@@ -300,6 +302,7 @@ Every Markdown file under `docs/` is listed here. `npm run check:index` fails wh
 ## Runtime records (not documentation)
 | Path | What it is | Retention |
 | `logs/audit.jsonl` | Hash-chained decision and outcome trail | Keep; verify with `npm run audit:verify` |
+| `docs/dashboard/snapshot.json` | The last live dashboard read, with per-source read times and failures | Rebuild with `npm run dashboard:refresh && npm run dashboard:build` |
 | `logs/audit.jsonl.legacy-*` | Pre-chain logs sealed by digest | Keep byte-for-byte; never edit |
 | `state/policy-state.json` | Daily budget, breaker and cooldown state | Needed across restarts |
 | `state/ledger.jsonl` | Append-only double-entry books over the keeper's own funds | Keep; five years, shipped off the host. Verify with `npm run ledger:verify`, compare with the chain using `npm run reconcile` |
@@ -388,3 +391,5 @@ cannot prove the file still exists.
 | [docs/research/cross-chain-arbitrage-2026-12-29.md](research/cross-chain-arbitrage-2026-12-29.md) | Research | Cross-chain arbitrage sources (Chainflip pricing, 0x Cross-Chain API, arXiv 2501.17335, Emergent Mind), 36 hard-number claims with URL and PST read time, five FAILED auxiliary pages with reasons, breakeven formula and 1.5x shot gate, 0x/Across/Chainflip wiring, live 12-route scan, inventory vs bridge comparison and remaining Chenzo/live-fact items |
 | [docs/research/cross-chain-arbitrage-batch2-3-2026-12-29.md](research/cross-chain-arbitrage-batch2-3-2026-12-29.md) | Research | Cross-chain batch 2/3: THORChain 40–50% rebalancing and slip math, Torres dataset free download/parse with Allium gap, KuCoin cost lines and $500/$1,000 minimum, ACM as same work as arXiv 2501.17335, Genesis, Binance Square, SpreadScan shape with DEX source down, Hummingbot pre-check, arXiv 2507.08302 cadence, bottlenecks, small-bot edges and Base backrun answer (BELOW_LIQUIDATIONS) |
 | [docs/CHAIN-PLAYBOOKS.md](CHAIN-PLAYBOOKS.md) | Normative | Per-chain playbooks for Ethereum, Base, Arbitrum, Solana and Optimism: profit types, own-chain venues and lenders, minimum size, measured best net, FAILED gaps, bottleneck facts, small-bot edges and Base backrun measurement |
+| [docs/FILE_PURPOSES.md](FILE_PURPOSES.md) | Normative | Generated index of every file in this repository with one-sentence purpose and status, plus verdicts for archived, duplicate, orphaned, missing and external files |
+| [docs/EXTERNAL-ASSETS.md](EXTERNAL-ASSETS.md) | Reference | Supabase project cgahfflzotplqsanetbb and Google Drive assets with counts, verdicts and the items that need Chenzo |

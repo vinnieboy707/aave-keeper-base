@@ -1,3 +1,4 @@
+// PURPOSE: Automatic public.fee_ledger write for one confirmed keeper trade.
 /**
  * Automatic public.fee_ledger write for one confirmed keeper trade.
  *

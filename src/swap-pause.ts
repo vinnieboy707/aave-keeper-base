@@ -1,3 +1,4 @@
+// PURPOSE: The local swap pause: one file, read as a refusal.
 /**
  * The local swap pause: one file, read as a refusal.
  *

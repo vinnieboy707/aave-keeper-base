@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks arb spray ping.test for aave-keeper-base.
 /**
  * Repeat ping tracker (src/arb-spray-ping.ts) and its read-only CLI wiring.
  *

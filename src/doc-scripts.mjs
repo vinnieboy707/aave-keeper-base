@@ -1,3 +1,4 @@
+// PURPOSE: Doc script reference rules (m255).
 /**
  * Doc script reference rules (m255).
  *

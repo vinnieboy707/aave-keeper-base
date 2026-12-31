@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks self repair.test for aave-keeper-base.
 /**
  * Self-repair: one test per rule for the action firing, and one per reason it
  * must not.

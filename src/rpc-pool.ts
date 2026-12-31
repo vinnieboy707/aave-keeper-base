@@ -1,3 +1,4 @@
+// PURPOSE: One RPC client for every read: one request at a time, a host order, and the.
 /**
  * One RPC client for every read: one request at a time, a host order, and the
  * host that answered remembered on the result.

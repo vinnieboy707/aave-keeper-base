@@ -1,3 +1,4 @@
+// PURPOSE: Activation: the ordered ramp from a green tree to a live keeper.
 /**
  * Activation: the ordered ramp from a green tree to a live keeper.
  *

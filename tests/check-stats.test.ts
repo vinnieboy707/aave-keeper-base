@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks check stats.test for aave-keeper-base.
 /**
  * The stats gate guard.
  *

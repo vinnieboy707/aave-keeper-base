@@ -1,3 +1,4 @@
+// PURPOSE: The bidder: how much priority fee a single trade may pay to be first.
 /**
  * The bidder: how much priority fee a single trade may pay to be first.
  *

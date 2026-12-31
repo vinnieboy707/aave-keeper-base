@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs borrower buckets enrich for aave-keeper-base.
 /**
  * borrower-buckets:enrich — read-only Aave V3 mainnet enrichment at the scan
  * current block B1 for the 91,750 committed borrowers.

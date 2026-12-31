@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks agent fleet.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, it } from 'node:test';

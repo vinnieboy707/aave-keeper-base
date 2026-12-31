@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs index check for aave-keeper-base.
 /**
  * docs/INDEX.md coverage check: the part of the documentation map a program can prove.
  *

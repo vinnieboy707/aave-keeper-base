@@ -1,3 +1,4 @@
+// PURPOSE: One builder for the swap paths, for every chain.
 /**
  * One builder for the swap paths, for every chain.
  *

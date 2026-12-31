@@ -1,3 +1,4 @@
+// PURPOSE: Agent fleet: every agent, every job, six open queues, one append-only log and.
 /**
  * Agent fleet: every agent, every job, six open queues, one append-only log and
  * report-only webhooks. This module owns the pure rules and never touches the

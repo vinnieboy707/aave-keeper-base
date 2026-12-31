@@ -1,3 +1,4 @@
+// PURPOSE: Revert-reason taxonomy and the written response to every negative result.
 /**
  * Revert-reason taxonomy and the written response to every negative result.
  *

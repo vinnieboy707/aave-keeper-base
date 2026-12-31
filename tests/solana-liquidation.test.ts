@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks solana liquidation.test for aave-keeper-base.
 /**
  * Solana liquidation interfaces, readiness blockers and the same-transaction
  * repayment proof. These tests are prepare-only: no key, no wallet and no

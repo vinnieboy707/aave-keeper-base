@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks hub loop.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { chmodSync, mkdtempSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';

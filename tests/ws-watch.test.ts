@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks ws watch.test for aave-keeper-base.
 /**
  * The watch, on a fake socket and a fake clock.
  *

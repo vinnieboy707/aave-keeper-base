@@ -1,3 +1,4 @@
+-- PURPOSE: Terminal pickup box v1 (Supabase project cgahfflzotplqsanetbb).
 -- Terminal pickup box v1 (Supabase project cgahfflzotplqsanetbb).
 --
 -- Buffy queues one command for a named device in public.terminal_commands.

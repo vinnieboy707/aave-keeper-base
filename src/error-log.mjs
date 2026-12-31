@@ -1,3 +1,4 @@
+// PURPOSE: One error path for every project.
 /**
  * One error path for every project.
  *

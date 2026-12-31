@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks crossing eta.test for aave-keeper-base.
 /**
  * Crossing ETA guards: the join must keep every account, a non-falling account
  * must never get an ETA, health must be compared in exact bigint (not float),

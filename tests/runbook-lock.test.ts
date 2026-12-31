@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks runbook lock.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

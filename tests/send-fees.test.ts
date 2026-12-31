@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks send fees.test for aave-keeper-base.
 /**
  * The owner and deploy scripts price the fee once and send at that same fee.
  *

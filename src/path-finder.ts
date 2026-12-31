@@ -1,3 +1,4 @@
+// PURPOSE: Every simple cycle in the swap graph, up to a hop cap.
 /**
  * Every simple cycle in the swap graph, up to a hop cap.
  *

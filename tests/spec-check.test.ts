@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks spec check.test for aave-keeper-base.
 /**
  * The drift gate, proved both ways.
  *

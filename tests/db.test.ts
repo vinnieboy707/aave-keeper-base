@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks db.test for aave-keeper-base.
 /**
  * The records mirror's rules, without a database.
  *

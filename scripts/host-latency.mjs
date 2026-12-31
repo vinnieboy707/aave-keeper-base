@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs host latency for aave-keeper-base.
 /**
  * m345 host latency sweep: a read-only speed test of every RPC host and API
  * provider this repository lists or calls.

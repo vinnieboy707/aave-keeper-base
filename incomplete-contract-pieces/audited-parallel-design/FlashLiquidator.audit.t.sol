@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+// PURPOSE: Solidity source Flash Liquidator.audit.t for aave-keeper-base.
 // ---------------------------------------------------------------------------
 // NOT THE CANONICAL CONTRACT — this suite pins the quarantined file next to it.
 // Reference only: it is not compiled and not run, because foundry's test path is

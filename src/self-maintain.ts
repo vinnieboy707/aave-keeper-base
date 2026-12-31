@@ -1,3 +1,4 @@
+// PURPOSE: Self-maintaining operations (m369).
 /**
  * Self-maintaining operations (m369).
  *

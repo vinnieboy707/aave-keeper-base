@@ -1,3 +1,4 @@
+// PURPOSE: Keeper webhook.d module or file in aave-keeper-base.
 export declare const KEEPER_PATH: string;
 export declare const STATUS_PATH: string;
 export declare const MAX_TEXT: number;

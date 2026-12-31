@@ -1,3 +1,4 @@
+// PURPOSE: The pure half of `scripts/preflight.ts`.
 /**
  * The pure half of `scripts/preflight.ts`.
  *

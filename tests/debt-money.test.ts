@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks debt money.test for aave-keeper-base.
 /**
  * The money-path helpers that had no test call: the ledger accounts and the ledger file, the policy digest and the
  * success counter, the funding mode, the reserve reader, the native balance reader, the wallet refusal and one

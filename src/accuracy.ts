@@ -1,3 +1,4 @@
+// PURPOSE: Accuracy.ts — R8 accuracy and persistence, in one place.
 /**
  * accuracy.ts — R8 accuracy and persistence, in one place.
  *

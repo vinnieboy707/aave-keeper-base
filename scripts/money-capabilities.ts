@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs money capabilities for aave-keeper-base.
 /**
  * Money capabilities status (m335, read-only).
  *

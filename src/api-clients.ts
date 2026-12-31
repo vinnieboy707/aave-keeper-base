@@ -1,3 +1,4 @@
+// PURPOSE: Read-only API clients for the external services named in the 2026-12-21.
 /**
  * Read-only API clients for the external services named in the 2026-12-21
  * inventory. Every function takes an injectable fetch so tests never call the

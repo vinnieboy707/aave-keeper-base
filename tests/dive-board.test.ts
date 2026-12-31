@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks dive board.test for aave-keeper-base.
 /**
  * Dive board guards: exact bigint trigger math, eMode collateral bitmap
  * thresholds, token decimals, market price ordering, zero-debt listing,

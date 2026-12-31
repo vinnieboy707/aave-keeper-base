@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks reliquidation focus.test for aave-keeper-base.
 /**
  * m286 reliquidation focus tracker: offline tests for src/reliquidation-focus.ts.
  *

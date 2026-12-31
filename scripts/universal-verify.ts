@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs universal verify for aave-keeper-base.
 /**
  * Verifies the deployed UniversalExecutor source on Etherscan V2 through
  * `forge verify-contract`. Read-only: it sends only the verify request.

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks rule gate.test for aave-keeper-base.
 /**
  * The rules with a code path behind them, proved by a test that can fail.
  *

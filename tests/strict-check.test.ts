@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks strict check.test for aave-keeper-base.
 /**
  * The strict-mode gate, proven both ways on fixtures.
  *

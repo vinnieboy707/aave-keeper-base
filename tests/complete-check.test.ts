@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks complete check.test for aave-keeper-base.
 /**
  * m353 completeness check: a done claim fails while it lists an open item that
  * needs no Chenzo key, money, signature or decision and no live fact outside

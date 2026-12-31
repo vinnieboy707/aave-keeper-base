@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks readiness checks.test for aave-keeper-base.
 /**
  * Direct tests for every one of the 40 named readiness checks.
  *

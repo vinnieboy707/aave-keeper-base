@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks alert topic env.test for aave-keeper-base.
 /**
  * R-SEC-5 (2026-12-19): the ntfy alert channel comes from the host's environment, never from the repository.
  *

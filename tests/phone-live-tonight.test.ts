@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks phone live tonight.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks v3 math.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { quotePath, quoteV3, type V3PoolState } from '../src/v3-math.js';

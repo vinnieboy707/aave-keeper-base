@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs gap watch for aave-keeper-base.
 /**
  * The gap monitor: read-only eyes rows on a fixed interval.
  *

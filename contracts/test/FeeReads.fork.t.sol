@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+// PURPOSE: Solidity source Fee Reads.fork.t for aave-keeper-base.
 pragma solidity ^0.8.24;
 
 /// The two live reads the keeper's fee pricing depends on, against Base itself.

@@ -1,3 +1,4 @@
+// PURPOSE: Durable Object send lock: only one send decision may run at a time.
 /**
  * Durable Object send lock: only one send decision may run at a time.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks arb priority.test for aave-keeper-base.
 /**
  * Arbitrum One's Priority Gas Auction fee rule: a plain EIP-1559 type 2
  * priority fee that is configurable and strictly below the expected net profit

@@ -1,3 +1,4 @@
+// PURPOSE: One shared severity vocabulary for the error, success, money and decision ladders.
 /**
  * One shared severity vocabulary for the error, success, money and decision ladders.
  *

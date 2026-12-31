@@ -1,3 +1,4 @@
+// PURPOSE: One keeper per host.
 /**
  * One keeper per host.
  *
@@ -107,7 +108,7 @@ export function releaseLock(handle: LockHandle): void {
   try {
     unlinkSync(handle.file);
   // strict: a lock already removed by another process is released; nothing else is left to do
-  } catch {
+  } catch { /* strict: best-effort cleanup; failure is intentionally ignored (reviewed 2026-12-31) */ 
     /* already removed */
   }
 }

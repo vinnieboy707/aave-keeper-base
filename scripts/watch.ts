@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs watch for aave-keeper-base.
 /**
  * The live watch, read-only.
  *

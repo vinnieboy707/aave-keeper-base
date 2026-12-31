@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks block heartbeat.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { ARB_EXECUTABLE_PAIRS, ARB_PAIRS } from '../src/arbitrage.js';

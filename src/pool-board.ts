@@ -1,3 +1,4 @@
+// PURPOSE: Which pools are worth competing in, ranked by how little competition they see.
 /**
  * Which pools are worth competing in, ranked by how little competition they see.
  *

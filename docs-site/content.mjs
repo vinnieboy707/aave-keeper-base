@@ -1,3 +1,4 @@
+// PURPOSE: All three products, one structure.
 /**
  * All three products, one structure.
  *

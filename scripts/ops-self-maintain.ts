@@ -1,4 +1,5 @@
 #!/usr/bin/env tsx
+// PURPOSE: Operator script that runs ops self maintain for aave-keeper-base.
 /**
  * Self-maintaining operations command (m369).
  *

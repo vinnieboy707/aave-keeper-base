@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks arb size.test for aave-keeper-base.
 /**
  * Pins the optimal-size argmax from section 6 of the arbitrage definition.
  *

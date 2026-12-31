@@ -1,3 +1,4 @@
+// PURPOSE: Supabase over its HTTP endpoints, without the SDK.
 /**
  * Supabase over its HTTP endpoints, without the SDK.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks arb heartbeat.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

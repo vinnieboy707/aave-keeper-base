@@ -1,3 +1,4 @@
+// PURPOSE: Chain — keeper module. Its exported behavior is guarded by tests and by callers in src/.
 /**
  * chain — keeper module. Its exported behavior is guarded by tests and by callers in src/.
  */

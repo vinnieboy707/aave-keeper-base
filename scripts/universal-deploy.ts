@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs universal deploy for aave-keeper-base.
 /**
  * Deploys contracts/UniversalExecutor.sol to Ethereum mainnet (1), Base (8453)
  * or Arbitrum One (42161). Preflight by default; --confirm sends one deploy.

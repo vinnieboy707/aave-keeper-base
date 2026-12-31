@@ -1,3 +1,4 @@
+// PURPOSE: The keeper's outbound webhook: one JSON event to the relay, one short phone.
 /**
  * The keeper's outbound webhook: one JSON event to the relay, one short phone
  * message out of it.

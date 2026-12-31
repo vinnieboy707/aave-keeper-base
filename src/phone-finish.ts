@@ -1,3 +1,4 @@
+// PURPOSE: Rules for the one-paste phone command that finishes the mainnet keeper.
 /**
  * Rules for the one-paste phone command that finishes the mainnet keeper.
  *

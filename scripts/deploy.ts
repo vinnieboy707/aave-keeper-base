@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs deploy for aave-keeper-base.
 /**
  * Deploys the universal contracts/FlashLiquidator.sol to Base mainnet or Ethereum mainnet.
  *

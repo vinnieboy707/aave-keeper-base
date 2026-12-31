@@ -1,3 +1,4 @@
+# PURPOSE: Systemd unit aave-keeper-jobs.timer for aave-keeper-base.
 [Unit]
 Description=Run aave-keeper-base accountability pass and profit report every 15 minutes
 [Timer]

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs scout radar for aave-keeper-base.
 /**
  * Arbitrage scout radar live pass (read-only).
  *

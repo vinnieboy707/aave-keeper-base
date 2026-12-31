@@ -1,3 +1,4 @@
+// PURPOSE: MCP tool registry for the brain. Every tool returns JSON with source and.
 /**
  * MCP tool registry for the brain. Every tool returns JSON with source and
  * readAt. Refusals carry a code and a loud message.

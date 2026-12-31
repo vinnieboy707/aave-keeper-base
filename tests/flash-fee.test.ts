@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks flash fee.test for aave-keeper-base.
 /**
  * The Balancer flash fee, read instead of assumed.
  *

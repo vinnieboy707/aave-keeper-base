@@ -1,3 +1,4 @@
+// PURPOSE: Arbitrum One's write fee rule.
 /**
  * Arbitrum One's write fee rule.
  *

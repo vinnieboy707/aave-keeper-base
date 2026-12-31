@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks executor double tap.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {

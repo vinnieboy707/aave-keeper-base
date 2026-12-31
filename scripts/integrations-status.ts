@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs integrations status for aave-keeper-base.
 /**
  * Connected-integrations status (m377).
  *

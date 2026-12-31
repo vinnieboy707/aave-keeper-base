@@ -1,3 +1,4 @@
+// PURPOSE: Solana at the read-only stage: chain entry, SOL_RPC requirement, a keyless.
 /**
  * Solana at the read-only stage: chain entry, SOL_RPC requirement, a keyless
  * Jupiter Swap V2 quote, a live Solana RPC context read, the network fee rule,

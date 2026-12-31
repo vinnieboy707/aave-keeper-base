@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs canon check for aave-keeper-base.
 /**
  * Canon coverage check: every policy.json key and every covered protocol/API
  * code value must have a row in docs/canon/policies.md whose value matches the

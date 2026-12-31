@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs rehearse first send for aave-keeper-base.
 /**
  * First-send rehearsal on a local Ethereum mainnet fork.
  *

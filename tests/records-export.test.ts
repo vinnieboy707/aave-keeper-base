@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks records export.test for aave-keeper-base.
 /**
  * The export is what a filing is built from, so the tests pin the two ways it
  * could lie: dropping a row, and rounding money through a float.

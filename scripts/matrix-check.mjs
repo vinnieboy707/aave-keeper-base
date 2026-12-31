@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs matrix check for aave-keeper-base.
 /**
  * Lender and chain coverage matrix, enforced.
  *

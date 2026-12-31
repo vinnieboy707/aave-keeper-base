@@ -1,3 +1,4 @@
+// PURPOSE: Shadow profit ledger.
 /**
  * Shadow profit ledger.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs config keys check for aave-keeper-base.
 /**
  * Fails when code reads a config field that the Config interface does not have.
  *

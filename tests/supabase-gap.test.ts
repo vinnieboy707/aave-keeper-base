@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks supabase gap.test for aave-keeper-base.
 /**
  * Supabase gap survey guard (2026-12-20).
  *

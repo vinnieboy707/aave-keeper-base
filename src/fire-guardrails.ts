@@ -1,3 +1,4 @@
+// PURPOSE: Fire guardrails: the ten rules that protect a burning keeper and keep it.
 /**
  * Fire guardrails: the ten rules that protect a burning keeper and keep it
  * burning. Every rule has one name, one parameter with its source and California

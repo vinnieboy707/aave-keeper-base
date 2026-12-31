@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks m257 audit closure.test for aave-keeper-base.
 /**
  * m257 closure of m251 audit rows M2, M3, M20, M24, M30, M34, M37, M38, M40 and M41.
  *

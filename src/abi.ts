@@ -1,3 +1,4 @@
+// PURPOSE: Abi — keeper module. Its exported behavior is guarded by tests and by callers in src/.
 /**
  * abi — keeper module. Its exported behavior is guarded by tests and by callers in src/.
  */

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks site.test for aave-keeper-base.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync, mkdirSync } from 'node:fs';

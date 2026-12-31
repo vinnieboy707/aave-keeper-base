@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks replay loop.test for aave-keeper-base.
 /**
  * Continuous replay loop: repeat the winning trade while it still pays.
  *

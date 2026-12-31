@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks roll.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';

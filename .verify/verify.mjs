@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Strict lint step for the repository: ESLint strict preset plus the.
 // Strict lint step for the repository: ESLint strict preset plus the
 // no-silent-failure rules, with warnings counted as failures.
 import { spawnSync } from "node:child_process";

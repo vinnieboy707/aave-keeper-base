@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs watch near alerts for aave-keeper-base.
 /**
  * watch:near:alerts — turn the latest clean watch-near read into executor webhooks.
  *

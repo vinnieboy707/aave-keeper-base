@@ -1,3 +1,4 @@
+// PURPOSE: Fee pinning for the owner and deploy scripts.
 /**
  * Fee pinning for the owner and deploy scripts.
  *

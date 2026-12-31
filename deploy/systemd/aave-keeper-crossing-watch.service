@@ -1,3 +1,4 @@
+# PURPOSE: Systemd unit aave-keeper-crossing-watch.service for aave-keeper-base.
 [Unit]
 Description=aave-keeper-base crossing watch hourly sample append
 [Service]

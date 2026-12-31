@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks import secrets.test for aave-keeper-base.
 /**
  * Bulk secret import from one document.
  *

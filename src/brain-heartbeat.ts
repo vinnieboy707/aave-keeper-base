@@ -1,3 +1,4 @@
+// PURPOSE: Off-host keeper heartbeat to the Honeycomb Cloud Brain Worker.
 /**
  * Off-host keeper heartbeat to the Honeycomb Cloud Brain Worker.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks scout targets.test for aave-keeper-base.
 /**
  * Guard tests for the per-chain scout target registry (config/scout-targets.json).
  *

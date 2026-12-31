@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs verify contract for aave-keeper-base.
 /**
  * Publishes the FlashLiquidator source to Basescan (Etherscan V2, chain 8453).
  *

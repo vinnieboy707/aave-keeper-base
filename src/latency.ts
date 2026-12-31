@@ -1,3 +1,4 @@
+// PURPOSE: The latency of a send, as a number rather than an adjective.
 /**
  * The latency of a send, as a number rather than an adjective.
  *

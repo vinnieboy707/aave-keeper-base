@@ -1,3 +1,4 @@
+// PURPOSE: Routes prepared before the block arrives, and the exact checks that throw them away.
 /**
  * Routes prepared before the block arrives, and the exact checks that throw them away.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Exact health-factor thresholds and webhook payloads.
 /**
  * Exact health-factor thresholds and webhook payloads.
  *

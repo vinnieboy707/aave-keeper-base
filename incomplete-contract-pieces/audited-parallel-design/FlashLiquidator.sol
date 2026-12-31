@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+// PURPOSE: Solidity source Flash Liquidator for aave-keeper-base.
 // ---------------------------------------------------------------------------
 // NOT THE CANONICAL CONTRACT. Reference only: nothing here builds, tests or
 // deploys this file (foundry compiles `contracts/`, solcjs compiles the

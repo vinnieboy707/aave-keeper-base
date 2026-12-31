@@ -1,3 +1,4 @@
+// PURPOSE: Executor double tap.
 /**
  * Executor double tap.
  *

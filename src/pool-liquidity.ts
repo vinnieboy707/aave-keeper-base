@@ -1,3 +1,4 @@
+// PURPOSE: Zero-liquidity pool guard.
 /**
  * Zero-liquidity pool guard.
  *

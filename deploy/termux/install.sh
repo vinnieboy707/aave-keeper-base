@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# PURPOSE: Installs the `keeper` command on PATH for this checkout.
 # Installs the `keeper` command on PATH for this checkout.
 #
 #   bash "$HOME/aave-keeper-base/deploy/termux/install.sh"

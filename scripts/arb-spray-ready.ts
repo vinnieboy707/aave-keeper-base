@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs arb spray ready for aave-keeper-base.
 /**
  * Front-runner readiness check for the small flash-loan spray runner
  * (npm run spray:ready).

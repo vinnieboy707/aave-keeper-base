@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks standards hash.test for aave-keeper-base.
 /**
  * The standards-copy guard.
  *

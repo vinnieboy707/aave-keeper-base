@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs ensure contract artifact for aave-keeper-base.
 /**
  * Make the contract artifact before the unit suite runs.
  *

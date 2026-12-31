@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks m339 strict standard.test for aave-keeper-base.
 /**
  * m339 strict standard: env canon boot validation, known-error ledger, profit
  * tracking and the one strict verify command. Every test reaches the guard

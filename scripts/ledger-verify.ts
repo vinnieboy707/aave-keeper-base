@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs ledger verify for aave-keeper-base.
 /**
  * Reads the books and proves they are the ones that were written.
  *

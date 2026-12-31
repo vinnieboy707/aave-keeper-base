@@ -1,3 +1,4 @@
+// PURPOSE: Errors route.d module or file in aave-keeper-base.
 export declare const ERRORS_PATH: string;
 export interface ErrorsRouteEnv {
   RELAY_TOKEN?: string;

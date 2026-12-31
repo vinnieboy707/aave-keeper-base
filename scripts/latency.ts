@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs latency for aave-keeper-base.
 /**
  * The latency measurement: numbers, not adjectives.
  *

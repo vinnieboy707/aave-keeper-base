@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+// PURPOSE: Solidity source Flash Liquidator.audit.t for aave-keeper-base.
 pragma solidity ^0.8.24;
 
 // Audit suite for the contract that ships: contracts/FlashLiquidator.sol at

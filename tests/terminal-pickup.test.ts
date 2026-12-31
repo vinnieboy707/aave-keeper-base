@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks terminal pickup.test for aave-keeper-base.
 /**
  * Terminal pickup box tests (m216).
  *

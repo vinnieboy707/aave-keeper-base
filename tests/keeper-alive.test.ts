@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks keeper alive.test for aave-keeper-base.
 /**
  * The read-only keeper alive check.
  *

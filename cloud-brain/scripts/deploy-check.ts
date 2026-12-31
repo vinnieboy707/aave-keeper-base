@@ -1,3 +1,4 @@
+// PURPOSE: Pre-deploy check for the Honeycomb Cloud Brain.
 /**
  * Pre-deploy check for the Honeycomb Cloud Brain.
  *

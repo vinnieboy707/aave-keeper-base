@@ -1,3 +1,4 @@
+-- PURPOSE: Committed DDL for Supabase `public.fee_ledger` (project cgahfflzotplqsanetbb).
 -- Committed DDL for Supabase `public.fee_ledger` (project cgahfflzotplqsanetbb).
 --
 -- Read from the live database on 17 December 2026 with read-only catalog

@@ -1,3 +1,4 @@
+// PURPOSE: The only operational knobs an authorized adjustment may change.
 /**
  * The only operational knobs an authorized adjustment may change.
  *

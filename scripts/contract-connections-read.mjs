@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs contract connections read for aave-keeper-base.
 /**
  * Read-only chain audit of every contract connection of the universal
  * FlashLiquidator on Ethereum mainnet (m308).

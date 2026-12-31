@@ -1,3 +1,4 @@
+// PURPOSE: Small flash-loan spray measurement summary.
 /**
  * Small flash-loan spray measurement summary.
  *

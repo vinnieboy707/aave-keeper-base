@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs spec check for aave-keeper-base.
 /**
  * The drift gate: the spec, the artifact, the generated docs and the changelog agree.
  *

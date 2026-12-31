@@ -1,3 +1,4 @@
+// PURPOSE: EIP-1559 fee bidding for a single liquidation.
 /**
  * EIP-1559 fee bidding for a single liquidation.
  *

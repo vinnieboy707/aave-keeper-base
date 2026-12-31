@@ -1,3 +1,4 @@
+// PURPOSE: Pure parts of the balance report: target parsing, the status word and the.
 /**
  * Pure parts of the balance report: target parsing, the status word and the
  * output lines.

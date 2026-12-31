@@ -1,3 +1,4 @@
+// PURPOSE: Borrowers — keeper module. Its exported behavior is guarded by tests and by callers in src/.
 /**
  * borrowers — keeper module. Its exported behavior is guarded by tests and by callers in src/.
  */

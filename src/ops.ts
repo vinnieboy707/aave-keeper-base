@@ -1,3 +1,4 @@
+// PURPOSE: Operations analysis: deterministic findings, and the only shape a proposal.
 /**
  * Operations analysis: deterministic findings, and the only shape a proposal
  * may take.

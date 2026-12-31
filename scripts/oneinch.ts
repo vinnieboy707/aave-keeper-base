@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs oneinch for aave-keeper-base.
 /**
  * Read-only 1inch check: one Classic Swap quote or one Spot Price read.
  *

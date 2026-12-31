@@ -1,3 +1,4 @@
+// PURPOSE: Brain engine: Durable Object state + shared memory + cron work.
 /**
  * Brain engine: Durable Object state + shared memory + cron work.
  */

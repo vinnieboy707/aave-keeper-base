@@ -1,3 +1,4 @@
+// PURPOSE: The contest policy: what we are willing to pay to win a liquidation, and when.
 /**
  * The contest policy: what we are willing to pay to win a liquidation, and when
  * we stop paying.

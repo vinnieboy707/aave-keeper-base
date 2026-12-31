@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks lock.test for aave-keeper-base.
 /**
  * The single-instance lock: two keepers must never sign against one key.
  *

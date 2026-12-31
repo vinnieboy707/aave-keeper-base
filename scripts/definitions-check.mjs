@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs definitions check for aave-keeper-base.
 /**
  * Definition workflow, schema and GitHub workflow coverage gate.
  *

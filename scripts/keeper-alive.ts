@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs keeper alive for aave-keeper-base.
 /**
  * Read-only keeper liveness check for the phone.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs complete check for aave-keeper-base.
 /**
  * Completeness check (m353).
  *

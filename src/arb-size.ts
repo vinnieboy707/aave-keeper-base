@@ -1,3 +1,4 @@
+// PURPOSE: Optimal arbitrage size: the argmax from section 6 of the arbitrage definition.
 /**
  * Optimal arbitrage size: the argmax from section 6 of the arbitrage definition
  * (`docs/definitions/arbitrage.md`, machine data `data/canon/arbitrage.json`).

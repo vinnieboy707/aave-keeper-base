@@ -1,3 +1,4 @@
+// PURPOSE: Every oracle price in one `eth_call`, with a loud way back.
 /**
  * Every oracle price in one `eth_call`, with a loud way back.
  *

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# PURPOSE: Keeps the keeper alive: check state/keeper.lock and restart when the keeper.
 # Keeps the keeper alive: check state/keeper.lock and restart when the keeper
 # pid is absent. The state/keeper-mode marker keeps a live keeper live.
 #

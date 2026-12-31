@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks watch mainnet output.test for aave-keeper-base.
 /**
  * Mainnet watch output drift guard.
  *

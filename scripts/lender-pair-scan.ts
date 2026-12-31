@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs lender pair scan for aave-keeper-base.
 /**
  * Read-only lender and pair scan for Ethereum, Base and Arbitrum.
  *

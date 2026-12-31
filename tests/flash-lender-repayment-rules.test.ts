@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks flash lender repayment rules.test for aave-keeper-base.
 /**
  * Pins the m337 flash-lender repayment canon to the universal contract, the
  * chain configs and the deploy plan.

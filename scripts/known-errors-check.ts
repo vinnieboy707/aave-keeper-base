@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs known errors check for aave-keeper-base.
 /**
  * Known-error ledger check (m339).
  *

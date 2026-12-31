@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs set operator for aave-keeper-base.
 /**
  * Rotates the operator role on the deployed FlashLiquidator.
  *

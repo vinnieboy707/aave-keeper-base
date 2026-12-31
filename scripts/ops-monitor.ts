@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs ops monitor for aave-keeper-base.
 /**
  * Monitoring over the mirror.
  *

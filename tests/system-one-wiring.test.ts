@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks system one wiring.test for aave-keeper-base.
 /**
  * Guard for the System 1 live submission wiring.
  *

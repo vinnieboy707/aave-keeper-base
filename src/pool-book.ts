@@ -1,3 +1,4 @@
+// PURPOSE: A rolling book per pool, updated from the swap stream instead of re-scanned.
 /**
  * A rolling book per pool, updated from the swap stream instead of re-scanned.
  *

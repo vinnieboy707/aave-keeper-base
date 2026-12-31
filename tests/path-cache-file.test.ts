@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks path cache file.test for aave-keeper-base.
 /**
  * The path build on disk, between processes.
  *

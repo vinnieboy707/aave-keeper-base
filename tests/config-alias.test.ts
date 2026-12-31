@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks config alias.test for aave-keeper-base.
 /**
  * Every accepted spelling of a setting, and which one wins.
  *

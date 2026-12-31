@@ -1,3 +1,4 @@
+// PURPOSE: Alert delivery. Keys are read from the environment and never logged.
 /**
  * Alert delivery. Keys are read from the environment and never logged:
  * only the host of a webhook and the bot username are ever reported.

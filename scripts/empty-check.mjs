@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs empty check for aave-keeper-base.
 /**
  * Fails when a tracked source file has zero bytes.
  *

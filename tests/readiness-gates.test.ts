@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks readiness gates.test for aave-keeper-base.
 /**
  * The gates in `src/readiness.ts` that decide what preflight is allowed to say.
  *

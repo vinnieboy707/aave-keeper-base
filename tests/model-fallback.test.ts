@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks model fallback.test for aave-keeper-base.
 /**
  * The free model fallback router: five providers over OpenAI-compatible
  * endpoints in the fixed order OpenRouter -> Groq -> Gemini -> Cloudflare ->

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks rounds.test for aave-keeper-base.
 /**
  * Round awareness: 125 ms rounds on Arbitrum, one block on Base, and no
  * signature survives a boundary.

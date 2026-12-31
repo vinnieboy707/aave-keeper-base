@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks keeper supervisor death loop.test for aave-keeper-base.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

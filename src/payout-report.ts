@@ -1,3 +1,4 @@
+// PURPOSE: Payout ledger row, payout proof and payout report (m377).
 /**
  * Payout ledger row, payout proof and payout report (m377).
  *

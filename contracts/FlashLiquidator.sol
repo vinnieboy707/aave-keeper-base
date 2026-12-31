@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+// PURPOSE: Solidity source Flash Liquidator for aave-keeper-base.
 pragma solidity ^0.8.24;
 
 /// Minimal interfaces — no external dependencies, so this compiles standalone.

@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs model fallback check for aave-keeper-base.
 /**
  * Offline check for the free model fallback router. No real key and no network
  * are used: every scenario runs with fake env values and a stub fetch.

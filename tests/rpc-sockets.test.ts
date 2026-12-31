@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks rpc sockets.test for aave-keeper-base.
 /**
  * A stopped keeper must end its process and release its lock.
  *

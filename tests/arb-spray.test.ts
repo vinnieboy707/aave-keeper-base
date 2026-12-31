@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks arb spray.test for aave-keeper-base.
 /**
  * Rapid small flash-loan spray runner policies (src/arb-spray.ts).
  *

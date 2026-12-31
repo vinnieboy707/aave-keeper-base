@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks chains config.test for aave-keeper-base.
 /**
  * The per-chain universal contract settings, proved both ways.
  *

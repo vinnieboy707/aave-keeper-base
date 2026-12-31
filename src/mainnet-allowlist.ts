@@ -1,3 +1,4 @@
+// PURPOSE: Mainnet allowlist approval record for the weETH/WETH 0.05% pool (m341).
 /**
  * Mainnet allowlist approval record for the weETH/WETH 0.05% pool (m341).
  *

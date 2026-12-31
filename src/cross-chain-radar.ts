@@ -1,3 +1,4 @@
+// PURPOSE: Cross-chain arbitrage pricing for the scout radar (read-only math).
 /**
  * Cross-chain arbitrage pricing for the scout radar (read-only math).
  *

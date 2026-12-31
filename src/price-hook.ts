@@ -1,3 +1,4 @@
+// PURPOSE: The price hook: an oracle price tick that puts a watchlist account into the.
 /**
  * The price hook: an oracle price tick that puts a watchlist account into the
  * optimal liquidation range alerts once and hands the account to the keeper's

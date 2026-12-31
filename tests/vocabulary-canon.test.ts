@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks vocabulary canon.test for aave-keeper-base.
 /**
  * Vocabulary canon tests (m340).
  *

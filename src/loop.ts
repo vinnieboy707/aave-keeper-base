@@ -1,3 +1,4 @@
+// PURPOSE: The loop: one shared event log, one shared instruction feed.
 /**
  * The loop: one shared event log, one shared instruction feed.
  *

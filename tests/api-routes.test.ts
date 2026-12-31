@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks api routes.test for aave-keeper-base.
 /**
  * The one API route layer: three working keys by exact env name, ten dead
  * APIs that can never be READY, READY/OFF/FAILED with a PT read time, and no

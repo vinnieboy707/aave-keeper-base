@@ -1,3 +1,4 @@
+// PURPOSE: Read-only resumable Aave V3 Ethereum mainnet health sweep and.
 /**
  * Read-only resumable Aave V3 Ethereum mainnet health sweep and
  * LiquidationCall history scan.

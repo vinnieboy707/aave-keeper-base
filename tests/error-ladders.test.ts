@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks error ladders.test for aave-keeper-base.
 /**
  * m260: one error path, Solomon, the four ladders and the error-ladder gate.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: The four triggers that make the keeper act on a head instead of polling late.
 /**
  * The four triggers that make the keeper act on a head instead of polling late.
  *

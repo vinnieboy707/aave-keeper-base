@@ -1,3 +1,4 @@
+// PURPOSE: One place that decides which Postgres a tool talks to.
 /**
  * One place that decides which Postgres a tool talks to.
  *

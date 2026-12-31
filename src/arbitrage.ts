@@ -1,3 +1,4 @@
+// PURPOSE: Arbitrage: the second opportunity source, beside liquidations.
 /**
  * Arbitrage: the second opportunity source, beside liquidations.
  *

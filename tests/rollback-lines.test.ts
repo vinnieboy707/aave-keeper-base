@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks rollback lines.test for aave-keeper-base.
 /**
  * Every deploy path needs one exact rollback command in docs/ROLLBACK.md.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks headstart.test for aave-keeper-base.
 /**
  * Head-start rules: who is watched, and how a liquidation is graded.
  *

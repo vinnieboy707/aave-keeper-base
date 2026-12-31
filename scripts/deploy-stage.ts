@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs deploy stage for aave-keeper-base.
 /**
  * Writes state/deploy-gate-stage.json from a real public.completed_stages row.
  *

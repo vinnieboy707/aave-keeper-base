@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs gate 100 for aave-keeper-base.
 /**
  * The 100/100 mainnet and safety gate.
  *

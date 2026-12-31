@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs crossing eta for aave-keeper-base.
 /**
  * crossing:eta — read-only linear crossing ETA calculation and report writer.
  *

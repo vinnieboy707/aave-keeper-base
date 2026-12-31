@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs live analysis for aave-keeper-base.
 /**
  * Live profitability analysis against Base mainnet. Read-only: no signing.
  *

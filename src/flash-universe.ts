@@ -1,3 +1,4 @@
+// PURPOSE: The flash-loan search space, discovered rather than assumed.
 /**
  * The flash-loan search space, discovered rather than assumed.
  *

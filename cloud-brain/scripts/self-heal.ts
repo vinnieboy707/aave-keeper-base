@@ -1,3 +1,4 @@
+// PURPOSE: Self-healing fixer CLI: clone a repo, reproduce the failing check, draft a.
 /**
  * Self-healing fixer CLI: clone a repo, reproduce the failing check, draft a
  * patch with the fallback model, prove the check red then green, commit to a

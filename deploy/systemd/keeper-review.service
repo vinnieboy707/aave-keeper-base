@@ -1,3 +1,4 @@
+# PURPOSE: Systemd unit keeper-review.service for aave-keeper-base.
 [Unit]
 Description=Keeper idle review (one read-only gate pass)
 # Host-specific: the same path as WorkingDirectory=.

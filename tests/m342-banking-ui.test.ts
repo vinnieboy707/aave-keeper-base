@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks m342 banking ui.test for aave-keeper-base.
 /**
  * m342 banking-style front end tests.
  *

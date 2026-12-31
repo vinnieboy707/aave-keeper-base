@@ -1,3 +1,4 @@
+# PURPOSE: Systemd unit keeper-dashboard.service for aave-keeper-base.
 [Unit]
 Description=Aave keeper read-only dashboard (device token required, private bind only)
 # Host-specific: the same path as WorkingDirectory=.

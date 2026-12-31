@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs headstart go for aave-keeper-base.
 /**
  * The 72-hour head-start measurement as one command.
  *

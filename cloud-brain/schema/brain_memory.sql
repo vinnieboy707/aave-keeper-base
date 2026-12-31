@@ -1,3 +1,4 @@
+-- PURPOSE: Honeycomb Cloud Brain shared memory (Supabase project cgahfflzotplqsanetbb).
 -- Honeycomb Cloud Brain shared memory (Supabase project cgahfflzotplqsanetbb).
 -- One table for decisions, predictions, outcomes and lessons. De-duplicated by
 -- dedupe_key. The brain never writes money tables.

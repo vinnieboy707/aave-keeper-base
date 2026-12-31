@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs flash lender charts for aave-keeper-base.
 /**
  * Flash-lender chart check.
  *

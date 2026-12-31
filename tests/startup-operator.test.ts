@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks startup operator.test for aave-keeper-base.
 /**
  * Startup operator() proof on every chain with a deployed contract.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks debt loop.test for aave-keeper-base.
 /**
  * Six-link debt loop check: all six links pass only on complete evidence, and
  * each broken link fails the check and raises one alert.

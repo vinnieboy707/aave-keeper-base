@@ -1,3 +1,4 @@
+// PURPOSE: Pure rules for the tiered agent boards.
 /**
  * Pure rules for the tiered agent boards.
  *

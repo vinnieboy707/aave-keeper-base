@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs workflows check for aave-keeper-base.
 /**
  * Workflow lint: a broken workflow must fail the gate, not fail to start.
  *

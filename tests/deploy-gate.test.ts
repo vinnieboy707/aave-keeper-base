@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks deploy gate.test for aave-keeper-base.
 /**
  * The one deploy process gate.
  *

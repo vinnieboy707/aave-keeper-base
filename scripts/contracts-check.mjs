@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs contracts check for aave-keeper-base.
 /**
  * One canonical contract.
  *

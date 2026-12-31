@@ -1,3 +1,4 @@
+// PURPOSE: Keeper heartbeat checks in Workers KV.
 /**
  * Keeper heartbeat checks in Workers KV.
  *

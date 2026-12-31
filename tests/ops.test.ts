@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks ops.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { MONITORED_TABLES, findings, parseProposals, proposalPrompt, unmonitoredTables, type MonitorInput } from '../src/ops.js';

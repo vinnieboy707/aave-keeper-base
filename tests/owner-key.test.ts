@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks owner key.test for aave-keeper-base.
 /**
  * The owner key rule: an owner-only action uses a key that can do it, and never
  * an operator key.

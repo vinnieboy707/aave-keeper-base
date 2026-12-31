@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs ai status for aave-keeper-base.
 /**
  * Read the root AI resource config (config/ai-resources.json) and report which
  * env names it lists are set, without printing any value.

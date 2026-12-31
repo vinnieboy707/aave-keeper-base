@@ -1,3 +1,4 @@
+// PURPOSE: Redaction helpers for Cloud Brain output.
 /**
  * Redaction helpers for Cloud Brain output.
  *

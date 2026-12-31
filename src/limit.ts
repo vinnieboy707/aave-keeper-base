@@ -1,3 +1,4 @@
+// PURPOSE: Bounded concurrency, in one place.
 /**
  * Bounded concurrency, in one place.
  *

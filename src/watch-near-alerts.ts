@@ -1,3 +1,4 @@
+// PURPOSE: Near-line webhook alerts for every account in data/liquidation-scout/watch-near.json.
 /**
  * Near-line webhook alerts for every account in data/liquidation-scout/watch-near.json.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks arbitrum completeness.test for aave-keeper-base.
 /**
  * Arbitrum One contract-layer completeness guard: config, five enabled
  * providers, candidate venue fields held for Chenzo, and the prepare-only

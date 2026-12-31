@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks contract address.test for aave-keeper-base.
 /**
  * One contract address, and the record it answers to.
  *

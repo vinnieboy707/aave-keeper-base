@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs policy check for aave-keeper-base.
 /** Prints the policy that would actually be enforced, plus persisted state. */
 import { killSwitchEngaged, loadPolicy, loadState, policyDigest } from '../src/policy.js';
 

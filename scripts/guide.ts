@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs guide for aave-keeper-base.
 /**
  * The guided activation.
  *

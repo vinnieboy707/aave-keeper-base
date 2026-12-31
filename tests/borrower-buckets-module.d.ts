@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks borrower buckets module.d for aave-keeper-base.
 declare module '*/borrower-buckets-lib.mjs' {
   export const EXPECTED_DIGEST: string;
   export const HEALTH_ONE_RAW: bigint;

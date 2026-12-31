@@ -1,3 +1,4 @@
+// PURPOSE: Money policies M1 to M10 and lender ranking rules.
 /**
  * Money policies M1 to M10 and lender ranking rules.
  *

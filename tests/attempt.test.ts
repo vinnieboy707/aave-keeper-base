@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks attempt.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

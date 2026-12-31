@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks secrets.test for aave-keeper-base.
 /**
  * The layered secrets resolver.
  *

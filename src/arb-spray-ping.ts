@@ -1,3 +1,4 @@
+// PURPOSE: Repeat ping tracker for a real small-spray opportunity (read-only).
 /**
  * Repeat ping tracker for a real small-spray opportunity (read-only).
  *

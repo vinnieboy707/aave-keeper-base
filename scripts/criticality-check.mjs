@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs criticality check for aave-keeper-base.
 /**
  * Criticality ledger checks.
  *

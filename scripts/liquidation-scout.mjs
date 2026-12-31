@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs liquidation scout for aave-keeper-base.
 /**
  * Aave V3 liquidation scout, Ethereum mainnet. Read-only.
  *

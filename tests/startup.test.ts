@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks startup.test for aave-keeper-base.
 /**
  * The two things that stopped a chain-1 start on the phone: a socket that opened
  * and closed every second, and a Base-sized Borrow-log window on mainnet.

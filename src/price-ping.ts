@@ -1,3 +1,4 @@
+// PURPOSE: Per-block all-price pings from the Aave oracle.
 /**
  * Per-block all-price pings from the Aave oracle.
  *

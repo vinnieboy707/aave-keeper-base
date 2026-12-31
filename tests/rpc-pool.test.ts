@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks rpc pool.test for aave-keeper-base.
 /**
  * The pool's four laws, proven without a network.
  *

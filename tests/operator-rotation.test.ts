@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks operator rotation.test for aave-keeper-base.
 /**
  * The operator rotation's guards, one test each.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Daily, weekly and monthly operations: date rules, report paths, report.
 /**
  * Daily, weekly and monthly operations: date rules, report paths, report
  * existence guards, weekly ZIP archives and weekly records exports.

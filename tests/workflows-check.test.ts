@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks workflows check.test for aave-keeper-base.
 /**
  * The workflow gate, proven both ways on fixtures.
  *

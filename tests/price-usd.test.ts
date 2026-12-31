@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks price usd.test for aave-keeper-base.
 /**
  * ETH in dollars: the order, the cache, the refusals, and the keys that must
  * never leave.

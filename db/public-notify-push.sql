@@ -1,3 +1,4 @@
+-- PURPOSE: Committed SQL for the shared Honeycomb function `public.notify_push(text, text, text)`.
 -- Committed SQL for the shared Honeycomb function `public.notify_push(text, text, text)`.
 --
 -- Read from the live Supabase project cgahfflzotplqsanetbb on 17 December 2026.

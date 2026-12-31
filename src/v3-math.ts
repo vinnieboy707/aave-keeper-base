@@ -1,3 +1,4 @@
+// PURPOSE: Exact Uniswap V3 output for an exact-input swap inside one tick range.
 /**
  * Exact Uniswap V3 output for an exact-input swap inside one tick range.
  *

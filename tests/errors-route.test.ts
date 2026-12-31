@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks errors route.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';

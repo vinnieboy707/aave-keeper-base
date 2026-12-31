@@ -1,3 +1,4 @@
+// PURPOSE: Flash — keeper module. Its exported behavior is guarded by tests and by callers in src/.
 /**
  * flash — keeper module. Its exported behavior is guarded by tests and by callers in src/.
  */

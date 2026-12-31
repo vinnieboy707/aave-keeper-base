@@ -1,3 +1,4 @@
+// PURPOSE: Bearer token auth for /mcp. Refuses loudly: a missing Worker secret is a.
 /**
  * Bearer token auth for /mcp. Refuses loudly: a missing Worker secret is a
  * 503 with BRAIN_TOKEN_MISSING, a missing or wrong token is a 401.

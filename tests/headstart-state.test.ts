@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks headstart state.test for aave-keeper-base.
 /**
  * Resume rules for the head-start measurement.
  *

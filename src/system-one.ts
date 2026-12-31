@@ -1,3 +1,4 @@
+// PURPOSE: System 1: the one pipeline from price feeds to a repeated flash-loan trade.
 /**
  * System 1: the one pipeline from price feeds to a repeated flash-loan trade.
  *

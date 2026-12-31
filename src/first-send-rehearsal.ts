@@ -1,3 +1,4 @@
+// PURPOSE: Rules for the first-send rehearsal: one simulated liquidation on a local.
 /**
  * Rules for the first-send rehearsal: one simulated liquidation on a local
  * Ethereum mainnet fork, against the live FlashLiquidator.

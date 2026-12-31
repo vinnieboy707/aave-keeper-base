@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks agent boards.test for aave-keeper-base.
 /**
  * Tiered agent board tests (m259).
  *

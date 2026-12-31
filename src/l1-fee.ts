@@ -1,3 +1,4 @@
+// PURPOSE: Base's L1 data fee, priced into the gas budget.
 /**
  * Base's L1 data fee, priced into the gas budget.
  *

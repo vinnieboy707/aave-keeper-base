@@ -1,3 +1,4 @@
+// PURPOSE: Records export: turning the audit trail into something a filing can use.
 /**
  * Records export: turning the audit trail into something a filing can use.
  *

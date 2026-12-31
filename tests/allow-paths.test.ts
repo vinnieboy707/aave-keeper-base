@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks allow paths.test for aave-keeper-base.
 /**
  * The allowlist step's refusals, one test each.
  *

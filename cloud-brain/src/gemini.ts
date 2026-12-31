@@ -1,3 +1,4 @@
+// PURPOSE: Rate-limit fallback writer.
 /**
  * Rate-limit fallback writer.
  *

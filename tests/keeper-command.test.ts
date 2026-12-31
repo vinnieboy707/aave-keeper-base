@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks keeper command.test for aave-keeper-base.
 /**
  * The phone keeper command's rules, one refusal or field per test.
  *

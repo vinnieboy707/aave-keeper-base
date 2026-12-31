@@ -1,3 +1,4 @@
+// PURPOSE: No swallowed promise module or file in aave-keeper-base.
 "use strict";
 // Local strict-preset rule: a .catch handler that discards the rejection
 // without passing a handled fallback is a swallowed promise.

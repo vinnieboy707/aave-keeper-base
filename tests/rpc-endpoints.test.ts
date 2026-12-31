@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks rpc endpoints.test for aave-keeper-base.
 /**
  * The RPC endpoint rule: a default list holds only hosts that can serve
  * eth_getLogs, and the measured order is the order in the code.

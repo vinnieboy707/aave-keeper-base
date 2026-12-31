@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks history indicators module.d for aave-keeper-base.
 declare module '*/history-indicators.mjs' {
   export type IndicatorRow = {
     key: string;

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks self maintain.test for aave-keeper-base.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';

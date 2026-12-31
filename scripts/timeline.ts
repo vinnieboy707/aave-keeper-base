@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs timeline for aave-keeper-base.
 /**
  * Prints the timeline, and checks it.
  *

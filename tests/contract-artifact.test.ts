@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks contract artifact.test for aave-keeper-base.
 /**
  * The pretest step that makes `npm test` true on a clean clone.
  *

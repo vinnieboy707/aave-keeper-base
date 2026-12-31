@@ -1,3 +1,4 @@
+// PURPOSE: Success log and money ledger.
 /**
  * Success log and money ledger.
  *

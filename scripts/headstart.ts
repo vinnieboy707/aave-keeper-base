@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs headstart for aave-keeper-base.
 /**
  * Head-start measurement — the 72-hour test in docs/PROFIT-OPTIONS.md.
  *

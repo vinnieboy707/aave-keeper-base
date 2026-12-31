@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks rate budget.test for aave-keeper-base.
 /**
  * Rules for the one shared rate budget: over budget refused, headroom crossed
  * refused, fallback taken before the limit, a limit error backs off and cuts

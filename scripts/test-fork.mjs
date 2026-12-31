@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs test fork for aave-keeper-base.
 /**
  * Runs the live fork suites.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks venues base.test for aave-keeper-base.
 /**
  * Base venue coverage is a measurement only when n, window, source, UTC time,
  * live liquidity, a quote per pool and every keeper path are present.

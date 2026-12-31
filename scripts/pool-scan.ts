@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs pool scan for aave-keeper-base.
 /**
  * Stratified scan of the Uniswap V3 pools the keeper could sell into.
  *

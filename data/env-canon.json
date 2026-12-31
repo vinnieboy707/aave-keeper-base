@@ -948,6 +948,11 @@
       "kind": "setting"
     },
     {
+      "name": "SUPABASE_SERVICE_PRIVATE",
+      "required": false,
+      "kind": "setting"
+    },
+    {
       "name": "SUPABASE_SERVICE_ROLE_KEY",
       "required": false,
       "kind": "setting"

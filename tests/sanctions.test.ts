@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks sanctions.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

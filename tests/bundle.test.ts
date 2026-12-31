@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks bundle.test for aave-keeper-base.
 /**
  * The bundle send path's guards, one test each.
  *

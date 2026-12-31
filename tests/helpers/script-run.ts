@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks script run for aave-keeper-base.
 /**
  * Script runner for the no-silent-failure gate.
  *

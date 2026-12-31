@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks deploy universal.test for aave-keeper-base.
 /**
  * The prepare-only deploy plan for the universal contract.
  *

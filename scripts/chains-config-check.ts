@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs chains config check for aave-keeper-base.
 /**
  * Gate: the per-chain universal contract settings are complete, sourced, and agree
  * with the keeper's chain entries and the spec.

@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs profit report for aave-keeper-base.
 /**
  * Profit tracking report (m339).
  *

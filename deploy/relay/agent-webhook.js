@@ -1,3 +1,4 @@
+// PURPOSE: Report-only agent webhook receiver.
 /**
  * Report-only agent webhook receiver.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks brain heartbeat.test for aave-keeper-base.
 /**
  * Off-host keeper heartbeat to Cloud Brain.
  *

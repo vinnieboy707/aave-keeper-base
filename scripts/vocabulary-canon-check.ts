@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs vocabulary canon check for aave-keeper-base.
 /**
  * Vocabulary canon check (m340).
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Posture drift monitor: re-check every gate and keep a peak score.
 /**
  * Posture drift monitor: re-check every gate and keep a peak score.
  *

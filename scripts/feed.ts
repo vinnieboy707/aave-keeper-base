@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs feed for aave-keeper-base.
 /**
  * Streams swaps for the pools the ranking surfaced, instead of scanning them.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks supabase.test for aave-keeper-base.
 /**
  * Supabase over HTTP, tested without a network.
  *

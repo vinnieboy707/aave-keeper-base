@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks integrity.test for aave-keeper-base.
 /**
  * The integrity mechanism's own tests.
  *

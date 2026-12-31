@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks redaction.test for aave-keeper-base.
 /**
  * Credentials out of every sink a keeper writes to.
  *

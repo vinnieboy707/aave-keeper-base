@@ -1,3 +1,4 @@
+// PURPOSE: The keeper's own heartbeat, written by the keeper and read by self-repair.
 /**
  * The keeper's own heartbeat, written by the keeper and read by self-repair.
  *

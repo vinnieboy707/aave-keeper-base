@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks arb spray ready.test for aave-keeper-base.
 /**
  * Front-runner readiness (src/arb-spray-ready.ts) and its read-only CLI.
  * Every test guards one rule: a full fresh snapshot READY, missing code or a

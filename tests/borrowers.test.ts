@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks borrowers.test for aave-keeper-base.
 /**
  * Borrower log discovery on mainnet: 100-block chunks, host fallback on
  * refusal or rate limit, a per-host cooldown for 403/429, concise logs with no

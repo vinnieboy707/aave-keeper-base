@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks payout report.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

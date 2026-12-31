@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs model providers for aave-keeper-base.
 /**
  * Print the model provider status table: OpenRouter, Groq, Google Gemini,
  * Cloudflare Workers AI and Pollinations Classic API in the fixed fallback

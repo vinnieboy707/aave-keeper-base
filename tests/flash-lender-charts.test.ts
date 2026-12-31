@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks flash lender charts.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';

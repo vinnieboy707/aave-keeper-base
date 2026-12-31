@@ -1,3 +1,4 @@
+// PURPOSE: Per-account dive rule measured against the account's own noise.
 /**
  * Per-account dive rule measured against the account's own noise.
  *

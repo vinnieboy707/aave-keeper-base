@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs borrower buckets lib for aave-keeper-base.
 /**
  * Shared read-only helpers for the borrower-buckets scripts: loading the scan
  * and enrichment checkpoints, decoding reserve configuration words, building

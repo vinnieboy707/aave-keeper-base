@@ -1,3 +1,4 @@
+# PURPOSE: GitHub Actions workflow that runs verify.
 name: verify
 
 on:

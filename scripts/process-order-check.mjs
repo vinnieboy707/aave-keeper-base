@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs process order check for aave-keeper-base.
 /**
  * Process order gate: a step that depends on another step must be scheduled
  * after it. It reads the files the run actually uses and fails when a

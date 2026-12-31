@@ -1,3 +1,4 @@
+// PURPOSE: Account predictions, ordered indicators and the multi-trigger acceptance rule.
 /**
  * Account predictions, ordered indicators and the multi-trigger acceptance rule.
  *

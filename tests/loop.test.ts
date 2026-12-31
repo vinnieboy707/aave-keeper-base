@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks loop.test for aave-keeper-base.
 /**
  * The shared log, tested without a network.
  *

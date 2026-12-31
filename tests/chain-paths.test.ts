@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks chain paths.test for aave-keeper-base.
 /**
  * One path builder for the keeper and the allowlist tool.
  *

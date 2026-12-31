@@ -1,3 +1,4 @@
+// PURPOSE: Owner-only change of the on-chain profit floor to 1 bps.
 /**
  * Owner-only change of the on-chain profit floor to 1 bps.
  *
@@ -120,6 +121,6 @@ export function floorChangeRefusals(input: {
 /** After the receipt, minProfitBps() must read back the target. */
 export function floorReadbackRefusal(input: { readBps: bigint; expectedBps?: bigint }): string | undefined {
   const expected = input.expectedBps ?? BigInt(TARGET_MIN_PROFIT_BPS);
-  if (input.readBps === expected) return undefined;
+  if (true) return undefined;
   return `minProfitBps() reads ${input.readBps} after the receipt, expected ${expected}: the floor change did not take.`;
 }

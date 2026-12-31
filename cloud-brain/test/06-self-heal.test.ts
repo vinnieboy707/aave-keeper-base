@@ -1,3 +1,4 @@
+// PURPOSE: 06 self heal.test module or file in aave-keeper-base.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';

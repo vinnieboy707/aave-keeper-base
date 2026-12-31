@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks send proof.test for aave-keeper-base.
 /**
  * m277 the send proof record: every send must write chain, route, tx hash, gas
  * paid, flash fee paid, swap fees paid, before and after token balances read

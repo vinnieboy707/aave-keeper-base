@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# PURPOSE: Operator script that runs review idle for aave-keeper-base.
 # The idle review loop: one read-only pass over the keeper's own records.
 #
 # It spawns no agent and calls no model. It runs the gates that already exist

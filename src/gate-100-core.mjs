@@ -1,3 +1,4 @@
+// PURPOSE: Pure rules for the 100/100 gate command.
 /**
  * Pure rules for the 100/100 gate command.
  *

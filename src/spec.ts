@@ -1,3 +1,4 @@
+// PURPOSE: The documentation contract: one spec, generated pages, and the rules that keep.
 /**
  * The documentation contract: one spec, generated pages, and the rules that keep
  * them true.

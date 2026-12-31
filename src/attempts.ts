@@ -1,3 +1,4 @@
+// PURPOSE: Every real or dry-run send attempt, and the failed-attempt rule.
 /**
  * Every real or dry-run send attempt, and the failed-attempt rule.
  *

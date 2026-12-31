@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs history indicators for aave-keeper-base.
 /**
  * history-indicators — turns the saved history-scan data files into the
  * public.chain_indicators row shape: key, samples, wins, win_pct, revert_pct,

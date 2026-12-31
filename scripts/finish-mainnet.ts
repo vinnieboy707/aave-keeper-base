@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs finish mainnet for aave-keeper-base.
 /**
  * The real wiring for the one-paste phone finish command.
  *

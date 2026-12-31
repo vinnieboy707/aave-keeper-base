@@ -1,3 +1,4 @@
+// PURPOSE: Loud reporting when a fault is past what auto-healing can fix.
 /**
  * Loud reporting when a fault is past what auto-healing can fix.
  *

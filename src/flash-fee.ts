@@ -1,3 +1,4 @@
+// PURPOSE: Balancer's flash-loan fee, read rather than assumed.
 /**
  * Balancer's flash-loan fee, read rather than assumed.
  *

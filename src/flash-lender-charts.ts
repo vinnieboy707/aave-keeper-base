@@ -1,3 +1,4 @@
+// PURPOSE: Flash-lender charts: one row for each provider id 1..18, with the venues and.
 /**
  * Flash-lender charts: one row for each provider id 1..18, with the venues and
  * tokens or pairs the lender accepts, the fee, the combine or nest rule, and

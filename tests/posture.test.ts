@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks posture.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { evaluatePosture, initialState, refuseIfLower, scoreGates, SELF_REPAIR_LADDER } from '../src/posture.js';

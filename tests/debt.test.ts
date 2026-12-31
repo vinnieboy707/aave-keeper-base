@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks debt.test for aave-keeper-base.
 /**
  * The debt test: functions the integrity check found with no test call.
  *

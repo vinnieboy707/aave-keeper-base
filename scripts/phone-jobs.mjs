@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs phone jobs for aave-keeper-base.
 /**
  * PHONE line 2: sync the runbook, then run the accountability and profit-report
  * jobs once. A missing URL or key name prints FAILED and stops before any job.

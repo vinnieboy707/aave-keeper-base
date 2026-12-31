@@ -1,3 +1,4 @@
+// PURPOSE: The records mirror: the local audit chain, mapped to relational rows.
 /**
  * The records mirror: the local audit chain, mapped to relational rows.
  *

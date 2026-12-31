@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks fork mainnet.test for aave-keeper-base.
 /**
  * The mainnet fork rehearsal's own gate: it must refuse to look like a pass.
  *

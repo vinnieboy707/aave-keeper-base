@@ -1,3 +1,4 @@
+// PURPOSE: Oracle-feed — keeper module. Its exported behavior is guarded by tests and by callers in src/.
 /**
  * oracle-feed — keeper module. Its exported behavior is guarded by tests and by callers in src/.
  */

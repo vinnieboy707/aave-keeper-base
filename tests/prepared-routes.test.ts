@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks prepared routes.test for aave-keeper-base.
 /**
  * Prepared routes: ready before the block, thrown away the moment a fact moves.
  *

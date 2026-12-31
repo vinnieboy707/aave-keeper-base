@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks landing.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { LANDING_BLOCK_LIMIT, autoReplaceVerdict, landingVerdict } from '../src/landing.js';

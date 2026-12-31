@@ -1,3 +1,4 @@
+// PURPOSE: Spend caps, enforced where a transaction is built rather than only where it.
 /**
  * Spend caps, enforced where a transaction is built rather than only where it
  * is chosen.

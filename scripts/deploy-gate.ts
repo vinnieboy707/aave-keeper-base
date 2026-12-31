@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs deploy gate for aave-keeper-base.
 /**
  * The one deploy process gate.
  *

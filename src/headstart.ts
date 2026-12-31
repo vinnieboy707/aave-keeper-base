@@ -1,3 +1,4 @@
+// PURPOSE: The head-start measurement: its rules and its checkpoint.
 /**
  * The head-start measurement: its rules and its checkpoint.
  *

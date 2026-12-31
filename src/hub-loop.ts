@@ -1,3 +1,4 @@
+// PURPOSE: The keeper joins the project loop: its events, signed by its own device key,.
 /**
  * The keeper joins the project loop: its events, signed by its own device key,
  * into the Chronos hub's `ingest` function, and its instructions read back from

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks sizing.test for aave-keeper-base.
 /**
  * Sizing: the ticket is a floor, the smallest measured limit is the size.
  *

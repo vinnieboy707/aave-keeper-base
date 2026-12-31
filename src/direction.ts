@@ -1,3 +1,4 @@
+// PURPOSE: Which way round a liquidation actually pays.
 /**
  * Which way round a liquidation actually pays.
  *

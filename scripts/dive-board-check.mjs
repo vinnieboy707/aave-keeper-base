@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs dive board check for aave-keeper-base.
 /**
  * dive:board offline gate — no network, no key, no files written.
  *

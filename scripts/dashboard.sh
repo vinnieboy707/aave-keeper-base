@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# PURPOSE: Operator script that runs dashboard for aave-keeper-base.
 # Universal terminal dashboard for Chenzo, on PHONE (Termux) and LAPTOP (Ubuntu bash).
 #
 # One screen, one menu, real read-only actions, a file browser, a shared folder

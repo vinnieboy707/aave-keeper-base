@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks eyes.test for aave-keeper-base.
 /**
  * m277 the eyes: one read-only cross-chain gap scanner for Ethereum mainnet,
  * Base, Arbitrum and Solana. The tests are offline: the live EVM quote engine

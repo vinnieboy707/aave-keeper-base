@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs doc scripts check for aave-keeper-base.
 /**
  * Doc script reference gate (m255).
  *

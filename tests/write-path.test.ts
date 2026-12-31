@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks write path.test for aave-keeper-base.
 /**
  * Mainnet write path: one Flashbots Protect endpoint, fixed URL, no fallback.
  *

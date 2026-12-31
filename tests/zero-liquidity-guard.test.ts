@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks zero liquidity guard.test for aave-keeper-base.
 /**
  * Zero-liquidity pool guard.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs strict standard check for aave-keeper-base.
 /**
  * Strict-standard gate (m339).
  *

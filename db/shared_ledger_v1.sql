@@ -1,3 +1,4 @@
+-- PURPOSE: Shared ledger for Supabase project cgahfflzotplqsanetbb. Add-only.
 -- Shared ledger for Supabase project cgahfflzotplqsanetbb. Add-only.
 -- Run in the Supabase SQL editor before live writes. No dedupe and no mute.
 

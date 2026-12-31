@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks audit chain.test for aave-keeper-base.
 /**
  * The audit trail is evidence, so the test has to show it can be caught lying.
  *

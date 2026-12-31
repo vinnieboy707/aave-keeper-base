@@ -1,3 +1,4 @@
+// PURPOSE: Is a gap a dislocation, or is it just what this pair does?.
 /**
  * Is a gap a dislocation, or is it just what this pair does?
  *

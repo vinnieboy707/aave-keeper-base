@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs fleet check for aave-keeper-base.
 /**
  * The fleet-limits check.
  *

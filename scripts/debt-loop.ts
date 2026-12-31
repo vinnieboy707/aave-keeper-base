@@ -1,4 +1,5 @@
 #!/usr/bin/env tsx
+// PURPOSE: Operator script that runs debt loop for aave-keeper-base.
 /**
  * Runs the six-link debt loop check on one confirmed liquidation's evidence and
  * alerts on any break.

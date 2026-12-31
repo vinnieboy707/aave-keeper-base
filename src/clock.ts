@@ -1,3 +1,4 @@
+// PURPOSE: Dual time: UTC and the same moment in America/Los_Angeles.
 /**
  * Dual time: UTC and the same moment in America/Los_Angeles.
  *

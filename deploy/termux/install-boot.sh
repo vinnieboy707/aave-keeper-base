@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# PURPOSE: Writes ~/.termux/boot/start-keeper.sh so Termux:Boot starts the keeper on boot.
 # Writes ~/.termux/boot/start-keeper.sh so Termux:Boot starts the keeper on boot.
 # This bite only writes the boot script; it does not start the keeper.
 set -euo pipefail

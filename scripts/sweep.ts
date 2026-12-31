@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs sweep for aave-keeper-base.
 /**
  * Sweeps accumulated profit from the keeper EOA to your own address.
  *

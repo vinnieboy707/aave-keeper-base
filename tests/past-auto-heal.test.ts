@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks past auto heal.test for aave-keeper-base.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';

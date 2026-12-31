@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs docs gen for aave-keeper-base.
 /**
  * Generates the API reference and the error list from the one spec file.
  *

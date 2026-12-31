@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs ledger open for aave-keeper-base.
 /**
  * Opens the books: records what the keeper actually holds, with a counterparty.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks end to end.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { checkCouncilVote, proveOwnerProfit, readOwnerBalanceBeforeAndAfter } from '../src/end-to-end.js';

@@ -1,3 +1,4 @@
+// PURPOSE: A per-pool swap feed for the pools the ranking surfaced, instead of a scan.
 /**
  * A per-pool swap feed for the pools the ranking surfaced, instead of a scan.
  *

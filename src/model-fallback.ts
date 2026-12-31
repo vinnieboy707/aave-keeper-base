@@ -1,3 +1,4 @@
+// PURPOSE: One model client for the free providers, over their OpenAI-compatible.
 /**
  * One model client for the free providers, over their OpenAI-compatible
  * endpoints, in one fixed fallback order:

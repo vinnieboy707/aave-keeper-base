@@ -1,3 +1,4 @@
+// PURPOSE: Read-only collateral price-shock calculation for the largest near-line accounts.
 /**
  * Read-only collateral price-shock calculation for the largest near-line accounts.
  *

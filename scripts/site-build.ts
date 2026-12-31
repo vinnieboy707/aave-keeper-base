@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs site build for aave-keeper-base.
 /**
  * Build the one keeper website into dist/site.
  *

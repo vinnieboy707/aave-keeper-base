@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs queue floor check for aave-keeper-base.
 /**
  * Read-only queue pass-text floor check.
  *

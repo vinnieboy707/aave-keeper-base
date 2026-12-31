@@ -1,3 +1,4 @@
+// PURPOSE: The mainnet finish constants and the owner funding arithmetic.
 /**
  * The mainnet finish constants and the owner funding arithmetic.
  *

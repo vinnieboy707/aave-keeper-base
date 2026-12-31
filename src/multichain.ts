@@ -1,3 +1,4 @@
+// PURPOSE: Native balances across the chains an operator might have funded.
 /**
  * Native balances across the chains an operator might have funded.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: The whole-system map and the checks that read it.
 /**
  * The whole-system map and the checks that read it.
  *

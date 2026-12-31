@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs telemetry for aave-keeper-base.
 /**
  * The live telemetry board.
  *

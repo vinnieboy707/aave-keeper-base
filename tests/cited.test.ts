@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks cited.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import '../src/active-listening.js';
 import { spawnSync } from 'node:child_process';

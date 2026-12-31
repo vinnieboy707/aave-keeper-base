@@ -1,3 +1,4 @@
+// PURPOSE: Block heartbeat scheduler.
 /**
  * Block heartbeat scheduler.
  *

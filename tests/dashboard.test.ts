@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks dashboard.test for aave-keeper-base.
 /**
  * Pages are data: no external resources, no device capture, no write action.
  *

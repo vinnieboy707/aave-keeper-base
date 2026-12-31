@@ -1,3 +1,4 @@
+// PURPOSE: The shelf: what inclusion actually costs on this chain, read rather than.
 /**
  * The shelf: what inclusion actually costs on this chain, read rather than
  * assumed.

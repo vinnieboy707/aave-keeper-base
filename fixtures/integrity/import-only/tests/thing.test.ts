@@ -1,3 +1,4 @@
+// PURPOSE: Thing.test module or file in aave-keeper-base.
 import { it } from 'node:test';
 
 import { measure } from '../src/thing.js';

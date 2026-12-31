@@ -1,3 +1,4 @@
+-- PURPOSE: Shared runbook mirror for Supabase project cgahfflzotplqsanetbb.
 -- Shared runbook mirror for Supabase project cgahfflzotplqsanetbb.
 -- Add-only migration. Run in the Supabase SQL editor before `npm run runbook:sync`.
 

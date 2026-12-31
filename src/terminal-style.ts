@@ -1,3 +1,4 @@
+// PURPOSE: Terminal colour and layout for the phone keeper.
 /**
  * Terminal colour and layout for the phone keeper.
  *

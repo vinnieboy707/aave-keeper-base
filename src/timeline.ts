@@ -1,3 +1,4 @@
+// PURPOSE: The timeline, as data.
 /**
  * The timeline, as data.
  *

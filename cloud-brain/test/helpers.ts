@@ -1,3 +1,4 @@
+// PURPOSE: Helpers module or file in aave-keeper-base.
 import type { KvNamespace, Storage, WatchSnapshot } from '../src/types.js';
 
 export class FakeKv implements KvNamespace {

@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs db migrate for aave-keeper-base.
 /**
  * Applies db/schema.sql to DATABASE_URL.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Solana liquidation interfaces and the same-transaction repayment proof model.
 /**
  * Solana liquidation interfaces and the same-transaction repayment proof model.
  *

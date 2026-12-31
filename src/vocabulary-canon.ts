@@ -1,3 +1,4 @@
+// PURPOSE: Vocabulary canon (m340): one list of the terms this repository uses, each.
 /**
  * Vocabulary canon (m340): one list of the terms this repository uses, each
  * with its exact definition, its source, and every line where it occurs.

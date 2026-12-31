@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks controls check.test for aave-keeper-base.
 /**
  * controls-check env corpus fixture (m253, closes M45).
  *

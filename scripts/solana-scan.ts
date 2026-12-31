@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs solana scan for aave-keeper-base.
 /**
  * Read-only Solana SOL/USDC scan.
  *

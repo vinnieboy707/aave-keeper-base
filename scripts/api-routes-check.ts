@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs api routes check for aave-keeper-base.
 /**
  * Offline check for the API route layer. No real key and no network are used:
  * every scenario runs with fake env values and a stub fetch.

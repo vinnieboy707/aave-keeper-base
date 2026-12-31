@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks watch near.test for aave-keeper-base.
 /**
  * Near-line watch guards: the committed near set must keep every Table 2 and
  * Table 3 account once, the alert rule must stay strictly below 1.00 and at

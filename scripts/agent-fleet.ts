@@ -1,4 +1,5 @@
 #!/usr/bin/env tsx
+// PURPOSE: Operator script that runs agent fleet for aave-keeper-base.
 /**
  * Agent fleet CLI: list the agents, list the open queues, post a message, read
  * an inbox or queue, acknowledge with written feedback, and check the wiring.

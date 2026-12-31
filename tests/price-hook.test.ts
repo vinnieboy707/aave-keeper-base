@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks price hook.test for aave-keeper-base.
 /**
  * The price hook: one alert per crossing, a loud 12 h hold, a loud fallback to
  * polling when the socket dies, FAILED reads that are never zero, and a send

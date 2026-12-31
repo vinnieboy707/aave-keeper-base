@@ -1,3 +1,4 @@
+// PURPOSE: Profit tracking (m339): one ledger row per attempt with chain, route, size,.
 /**
  * Profit tracking (m339): one ledger row per attempt with chain, route, size,
  * expected net, fees, gas, actual net and Pacific time, plus the failed-attempt

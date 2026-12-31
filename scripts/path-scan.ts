@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs path scan for aave-keeper-base.
 /**
  * Every path, priced locally, until one pays.
  *

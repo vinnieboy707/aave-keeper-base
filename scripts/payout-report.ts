@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs payout report for aave-keeper-base.
 /**
  * Payout report (m377).
  *

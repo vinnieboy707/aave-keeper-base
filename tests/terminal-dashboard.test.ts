@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks terminal dashboard.test for aave-keeper-base.
 /**
  * Universal terminal dashboard tests.
  *

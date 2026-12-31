@@ -1,3 +1,4 @@
+// PURPOSE: Pure rules for the mainnet Aave V3 dive board (`scripts/dive-board.mjs`) and.
 /**
  * Pure rules for the mainnet Aave V3 dive board (`scripts/dive-board.mjs`) and
  * its watcher (`scripts/watch-dive.mjs`).

@@ -1,3 +1,4 @@
+// PURPOSE: How big a liquidation should be, from measurements rather than a table.
 /**
  * How big a liquidation should be, from measurements rather than a table.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs eyes scan for aave-keeper-base.
 /**
  * The eyes: one read-only cross-chain gap scanner.
  *

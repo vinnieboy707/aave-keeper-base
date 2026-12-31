@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs check error ladders for aave-keeper-base.
 /**
  * Error and ladder gate.
  *

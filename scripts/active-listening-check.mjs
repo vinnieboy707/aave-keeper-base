@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs active listening check for aave-keeper-base.
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 

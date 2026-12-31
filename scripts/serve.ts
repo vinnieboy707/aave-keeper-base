@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs serve for aave-keeper-base.
 /**
  * The read-only dashboard server: watch the measurement from your own devices.
  *

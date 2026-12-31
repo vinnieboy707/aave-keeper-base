@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs site check for aave-keeper-base.
 /**
  * Guard the built keeper website without rebuilding it.
  *

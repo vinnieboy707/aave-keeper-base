@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks phone steps fixes.test for aave-keeper-base.
 /**
  * Phone steps audit fixes (2026-12-19).
  *

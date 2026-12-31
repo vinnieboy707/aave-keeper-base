@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# PURPOSE: Operator script that runs test review idle for aave-keeper-base.
 # Pins the review loop's contract: its arguments, the gates it runs, and the
 # status a timer depends on.
 #

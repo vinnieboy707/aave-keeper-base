@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs fork mainnet for aave-keeper-base.
 /**
  * The mainnet money-path rehearsal, on a fork, against the deployed contract.
  *

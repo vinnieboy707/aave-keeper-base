@@ -1,3 +1,4 @@
+// PURPOSE: Integrated money capabilities (m335): the read-only manifest, the report.
 /**
  * Integrated money capabilities (m335): the read-only manifest, the report
  * builder and the OPEN register for work that needs money, a key or a

@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs env canon check for aave-keeper-base.
 /**
  * Env canon check (m339).
  *

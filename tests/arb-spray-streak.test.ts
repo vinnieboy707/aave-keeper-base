@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks arb spray streak.test for aave-keeper-base.
 /**
  * Consecutive-hit streak report in the spray runner (src/arb-spray.ts).
  *

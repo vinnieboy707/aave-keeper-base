@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs audit verify for aave-keeper-base.
 /**
  * Verifies the hash-chained audit trail.
  *

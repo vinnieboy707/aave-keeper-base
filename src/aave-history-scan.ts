@@ -1,3 +1,4 @@
+// PURPOSE: Resumable Aave V3 Ethereum mainnet Borrow-log history scan.
 /**
  * Resumable Aave V3 Ethereum mainnet Borrow-log history scan.
  *

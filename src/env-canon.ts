@@ -1,3 +1,4 @@
+// PURPOSE: Environment canon and boot validation (m339).
 /**
  * Environment canon and boot validation (m339).
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Arbitrage heartbeat: probe every configured venue and pair on every chain,.
 /**
  * Arbitrage heartbeat: probe every configured venue and pair on every chain,
  * return every price, compare every same-chain pair across venues, and build

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks solana.test for aave-keeper-base.
 /**
  * Read-only Solana stage: chain entry, SOL_RPC config, Jupiter v2 quote, RPC
  * context, network fee, net and floor. Every test is offline: fetch is a fake.

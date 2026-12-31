@@ -1,3 +1,4 @@
+# PURPOSE: GitHub Actions workflow that runs self heal.
 name: Self-heal fixer
 
 on:

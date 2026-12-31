@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks oracle batch.test for aave-keeper-base.
 /**
  * The batched oracle read: one call, the same prices, and a loud way back.
  *

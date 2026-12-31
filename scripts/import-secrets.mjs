@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs import secrets for aave-keeper-base.
 /**
  * Load many secret keys from one text document into the user env files.
  *

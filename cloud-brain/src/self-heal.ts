@@ -1,3 +1,4 @@
+// PURPOSE: Self-healing fixer core.
 /**
  * Self-healing fixer core.
  *

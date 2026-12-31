@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks finish mainnet.test for aave-keeper-base.
 /**
  * The one-paste finish command: dry run, wrong chain, wrong address, short
  * owner balance, missing env, send cap, secret env merge, redaction, live step

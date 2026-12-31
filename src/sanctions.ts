@@ -1,3 +1,4 @@
+// PURPOSE: OFAC screening for the borrower side of a liquidation.
 /**
  * OFAC screening for the borrower side of a liquidation.
  *

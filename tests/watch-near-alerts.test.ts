@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks watch near alerts.test for aave-keeper-base.
 /**
  * Near-line webhook alert guards. They pin the exact bigint 0.002 ladder,
  * full-precision health payloads, once-per-crossing dedupe, exact speed math,

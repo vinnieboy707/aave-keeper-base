@@ -1,3 +1,4 @@
+// PURPOSE: GitHub reads and workflow dispatch. A missing GITHUB_TOKEN is a loud refusal.
 /**
  * GitHub reads and workflow dispatch. A missing GITHUB_TOKEN is a loud refusal.
  */

@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks arbitrage.test for aave-keeper-base.
 /**
  * m264: arbitrage opportunity source, beside liquidations.
  *

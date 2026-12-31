@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks first send rehearsal.test for aave-keeper-base.
 /**
  * The first-send rehearsal: one simulated liquidation on a local mainnet fork.
  *

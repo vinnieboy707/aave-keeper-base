@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs balance for aave-keeper-base.
 /**
  * Balance check without Etherscan.
  *

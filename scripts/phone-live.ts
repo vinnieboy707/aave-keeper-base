@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs phone live for aave-keeper-base.
 /**
  * PHONE line 3: check secrets by name, print the operator ETH balance, refuse
  * loudly below 0.005 ETH, stop any old keeper, start LIVE on mainnet and prove

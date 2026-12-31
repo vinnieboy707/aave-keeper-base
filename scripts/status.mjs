@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs status for aave-keeper-base.
 /**
  * One-page status for Chenzo, generated from repository files.
  *

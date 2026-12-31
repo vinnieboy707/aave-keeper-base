@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks tuning.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { TUNABLES, applyTuning, checkTuning, isTunable } from '../src/tuning.js';

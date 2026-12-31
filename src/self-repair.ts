@@ -1,3 +1,4 @@
+// PURPOSE: Self-repair: the keeper's own health, as five rules.
 /**
  * Self-repair: the keeper's own health, as five rules.
  *

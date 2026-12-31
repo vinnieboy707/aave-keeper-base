@@ -1,3 +1,4 @@
+// PURPOSE: The eyes: one read-only cross-chain gap scanner for every venue the repo.
 /**
  * The eyes: one read-only cross-chain gap scanner for every venue the repo
  * already knows on Ethereum mainnet, Base, Arbitrum and Solana.

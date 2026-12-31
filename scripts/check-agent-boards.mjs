@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs check agent boards for aave-keeper-base.
 /**
  * Tiered agent board gate.
  *

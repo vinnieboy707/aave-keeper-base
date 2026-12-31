@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs hub for aave-keeper-base.
 /**
  * The keeper's device on the Chronos hub, from the operator's side.
  *

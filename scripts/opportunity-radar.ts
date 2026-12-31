@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs opportunity radar for aave-keeper-base.
 /**
  * Opportunity radar runner (read-only).
  *

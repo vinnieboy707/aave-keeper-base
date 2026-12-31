@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs executor for aave-keeper-base.
 /**
  * The executor, dry-run only: one command that builds a transaction, proves it
  * against Base through the RPC pool, and writes a plan. It has no key, no wallet

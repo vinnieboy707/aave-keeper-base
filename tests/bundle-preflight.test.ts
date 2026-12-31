@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks bundle preflight.test for aave-keeper-base.
 /**
  * The bundle path's pre-post checks, one test each.
  *

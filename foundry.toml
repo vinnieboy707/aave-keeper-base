@@ -1,3 +1,4 @@
+# PURPOSE: Foundry module or file in aave-keeper-base.
 [profile.default]
 src = "contracts"
 test = "contracts/test"

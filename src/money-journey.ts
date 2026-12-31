@@ -1,3 +1,4 @@
+// PURPOSE: Money journey stages: one path for a dollar from discovery to a booked profit.
 /**
  * Money journey stages: one path for a dollar from discovery to a booked profit.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Pure rules for the one deploy process gate.
 /**
  * Pure rules for the one deploy process gate.
  *

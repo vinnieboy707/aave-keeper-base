@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs winning contracts scan for aave-keeper-base.
 /**
  * Read-only Aave V3 Ethereum mainnet winning-liquidator scan.
  *

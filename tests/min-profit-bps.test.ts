@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks min profit bps.test for aave-keeper-base.
 /**
  * The owner step that lowers the contract profit floor to 1 bps.
  *

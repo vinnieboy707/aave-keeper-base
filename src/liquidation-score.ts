@@ -1,3 +1,4 @@
+// PURPOSE: Liquidation target scoring (m335), from the m330 weighted model.
 /**
  * Liquidation target scoring (m335), from the m330 weighted model.
  *

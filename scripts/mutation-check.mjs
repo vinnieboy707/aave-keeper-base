@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs mutation check for aave-keeper-base.
 /**
  * Proves the tests can fail.
  *

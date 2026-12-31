@@ -1,3 +1,4 @@
+// PURPOSE: Proves the cloud-brain rule tests fail when each rule is broken.
 /**
  * Proves the cloud-brain rule tests fail when each rule is broken.
  *

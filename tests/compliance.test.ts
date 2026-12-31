@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks compliance.test for aave-keeper-base.
 /**
  * docs/COMPLIANCE.md says three controls are permanent. This makes that claim
  * machine-checked: the switches must be on, and the document must still name

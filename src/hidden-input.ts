@@ -1,3 +1,4 @@
+// PURPOSE: Hidden input for secret values that must survive a Termux paste.
 /**
  * Hidden input for secret values that must survive a Termux paste.
  *

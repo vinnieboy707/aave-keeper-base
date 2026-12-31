@@ -1,3 +1,4 @@
+// PURPOSE: Solomon: read every new error row, write a fix lesson, link known_issues and.
 /**
  * Solomon: read every new error row, write a fix lesson, link known_issues and
  * post to the agent boards.

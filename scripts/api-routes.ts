@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs api routes for aave-keeper-base.
 /**
  * Print the API route table: each API as READY, OFF (key missing) or FAILED
  * with its last PT read time. It reads keys only from env by exact name through

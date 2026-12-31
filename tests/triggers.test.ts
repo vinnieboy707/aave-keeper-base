@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks triggers.test for aave-keeper-base.
 /**
  * The four head triggers, and the four laws they must keep.
  *

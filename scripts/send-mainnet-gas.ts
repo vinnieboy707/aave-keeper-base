@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs send mainnet gas for aave-keeper-base.
 /**
  * Sends exactly 0.0008 ETH on Ethereum mainnet from the keeper operator wallet
  * to the cold owner wallet, to pay for the mainnet owner setup calls.

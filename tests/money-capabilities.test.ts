@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks money capabilities.test for aave-keeper-base.
 /**
  * Money capabilities report (m335): the integrated capability manifest, the
  * OPEN register with exact steps and costs, watch-to-oracle flags, price API

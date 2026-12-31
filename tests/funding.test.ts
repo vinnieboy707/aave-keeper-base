@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks funding.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { assessFunding, bufferedCost, deployRequirement, requiredBalance } from '../src/funding.js';

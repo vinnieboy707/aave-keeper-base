@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks limits.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { checkCaps } from '../src/caps.js';

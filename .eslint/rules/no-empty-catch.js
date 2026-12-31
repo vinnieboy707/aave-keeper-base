@@ -1,3 +1,4 @@
+// PURPOSE: No empty catch module or file in aave-keeper-base.
 "use strict";
 // Local strict-preset rule: an empty catch block swallows the failure.
 module.exports = {

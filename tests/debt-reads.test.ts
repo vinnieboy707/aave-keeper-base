@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks debt reads.test for aave-keeper-base.
 /**
  * The read-side debt: the functions the integrity check found with no test call that read a file, a
  * folder, the environment or a record, plus the two formatters that sit on the operator's screen.

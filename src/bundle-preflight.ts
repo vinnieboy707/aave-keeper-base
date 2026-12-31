@@ -1,3 +1,4 @@
+// PURPOSE: The checks that must pass before a bundle reaches a relay.
 /**
  * The checks that must pass before a bundle reaches a relay.
  *

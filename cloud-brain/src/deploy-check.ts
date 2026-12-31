@@ -1,3 +1,4 @@
+// PURPOSE: Pure checks for the checked Cloud Brain deploy.
 /**
  * Pure checks for the checked Cloud Brain deploy.
  *

@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs verify chains for aave-keeper-base.
 /**
  * Proves every address in every chain entry by reading the contract that should
  * be there. Reads only: no key, no signature, no transaction.

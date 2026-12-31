@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs security check for aave-keeper-base.
 /**
  * Security hygiene that has to hold before every run. Offline and read-only:
  *

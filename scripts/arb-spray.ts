@@ -1,3 +1,4 @@
+// PURPOSE: Operator script that runs arb spray for aave-keeper-base.
 /**
  * Rapid small flash-loan spray runner (npm run arb:spray).
  *

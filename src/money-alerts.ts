@@ -1,3 +1,4 @@
+// PURPOSE: Money alerts (m335): one builder for READY routes, oracle flags, the price.
 /**
  * Money alerts (m335): one builder for READY routes, oracle flags, the price
  * feed and the working price APIs, plus an in-process gate that dedupes for a

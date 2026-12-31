@@ -1,3 +1,4 @@
+// PURPOSE: The push lane: one socket, the Aave Pool's five events, and the rule that a.
 /**
  * The push lane: one socket, the Aave Pool's five events, and the rule that a
  * dead socket is never read as "no opportunities".

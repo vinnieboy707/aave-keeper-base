@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs borrower buckets score for aave-keeper-base.
 /**
  * borrower-buckets:score — sort the 91,750 committed Ethereum mainnet Aave V3
  * borrowers into buckets A, B, C and D and score A/B/C from the 11 weighted

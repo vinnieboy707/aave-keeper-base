@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks contract connections.test for aave-keeper-base.
 /**
  * Contract connection guards (m308).
  *

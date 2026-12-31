@@ -1,3 +1,4 @@
+// PURPOSE: Which ordering round a send belongs to, and whether a signed transaction may.
 /**
  * Which ordering round a send belongs to, and whether a signed transaction may
  * still be used.

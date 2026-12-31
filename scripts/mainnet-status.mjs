@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// PURPOSE: Operator script that runs mainnet status for aave-keeper-base.
 /**
  * Read-only status for the Ethereum mainnet finish path.
  *

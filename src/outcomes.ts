@@ -1,3 +1,4 @@
+// PURPOSE: Outcomes — keeper module. Its exported behavior is guarded by tests and by callers in src/.
 /**
  * outcomes — keeper module. Its exported behavior is guarded by tests and by callers in src/.
  */

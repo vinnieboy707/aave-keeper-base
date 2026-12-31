@@ -48,6 +48,9 @@
     "telemetry": "tsx scripts/telemetry.ts",
     "guide": "tsx scripts/guide.ts",
     "check:agent-rules": "node scripts/check-agent-rules.mjs",
+    "check:agents-rules": "python3 scripts/agents_rules.py --check",
+    "check:purposes": "python3 scripts/file_purposes.py --check",
+    "purposes": "python3 scripts/file_purposes.py --write",
     "check:commands": "node scripts/command-line-check.mjs",
     "check:rule-tests": "node scripts/check-rule-tests.mjs",
     "check:config": "node scripts/config-keys-check.mjs",
@@ -254,7 +257,12 @@
     "matrix:venues": "tsx scripts/venue-matrix.ts",
     "scan:lenders": "tsx scripts/lender-pair-scan.ts",
     "system:one": "tsx scripts/system-one.ts",
-    "scout:radar": "tsx scripts/scout-radar.ts"
+    "scout:radar": "tsx scripts/scout-radar.ts",
+    "dashboard:refresh": "node scripts/dashboard-refresh.mjs",
+    "dashboard:build": "node scripts/dashboard-build.mjs",
+    "dashboard": "npm run dashboard:refresh && npm run dashboard:build",
+    "test:power48": "node --import tsx --test tests/power48.test.ts",
+    "test:command-deck": "node --import tsx --test tests/command-deck.test.ts"
   },
   "dependencies": {
     "pg": "^8.23.1",

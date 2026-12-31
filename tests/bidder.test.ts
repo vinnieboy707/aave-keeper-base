@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks bidder.test for aave-keeper-base.
 /**
  * The bidder: every refusal by name, and the ceiling as a hard edge.
  *

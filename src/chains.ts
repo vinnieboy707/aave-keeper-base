@@ -1,3 +1,4 @@
+// PURPOSE: Chain entries, and the ten refusals that stand between a signature and a.
 /**
  * Chain entries, and the ten refusals that stand between a signature and a
  * mistake.

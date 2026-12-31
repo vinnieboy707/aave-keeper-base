@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks runner health.test for aave-keeper-base.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEFAULT_HURTING_LOSS_SHARE, evaluateRunnerHealth } from '../src/runner-health.js';

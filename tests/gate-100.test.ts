@@ -1,3 +1,4 @@
+// PURPOSE: Test file that checks gate 100.test for aave-keeper-base.
 /**
  * The 100/100 gate command.
  *
