@@ -6095,6 +6095,28 @@
         "at": "2026-12-31T01:15:26Z",
         "expires": "2026-12-31T05:15:26Z"
       }
+    },
+    {
+      "id": "profit-fresh-all-route-scan-with-full-oracle-pri",
+      "title": "PROFIT: fresh all-route scan with full oracle prices and RPC host failover",
+      "state": "open",
+      "opened": "2026-12-31T01:44:03Z",
+      "next": "Implement the price and host failover fixes with red/green tests and rerun npm run scout:radar",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-31T01:44:14Z",
+          "note": "freebuff: Claimed the profit fresh all-route scan item: fix scout radar oracle price coverage and RPC host failover, rerun fresh all-chain scan, record net results and audit."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-31T01:44:14Z",
+        "expires": "2026-12-31T05:44:14Z"
+      }
     }
   ]
 }
