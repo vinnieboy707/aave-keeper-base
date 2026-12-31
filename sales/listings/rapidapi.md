@@ -2,6 +2,8 @@
 
 Status: prepared, not submitted. Needs Chenzo's RapidAPI login. Listing is free; RapidAPI keeps a flat 25% of payments made through the Hub (since 15 Nov 2025) and pays providers by PayPal only, at the end of the month after the charge.
 
+Pricing and docs page: https://vinnieboy707.github.io/chronos-docs/aave-health/
+
 ## Facts checked live (2026-12-31)
 
 - Provider dashboard: https://rapidapi.com/provider (Studio: https://rapidapi.com/studio)
@@ -52,6 +54,7 @@ Limits: 100 calls a day per free key, 10,000 a day per paid key, 100,000 metered
 
 Scope: Ethereum mainnet only. Base and Arbitrum One had 0 qualifying accounts at the December 20, 2026 scan. This is market data, not financial advice. Health is a point-in-time read at one block and does not predict future health. The bonus is the nominal 5% watch bonus, not a per-collateral quote.
 
+Pricing and docs: https://vinnieboy707.github.io/chronos-docs/aave-health/
 Docs: https://aave-health-api.chronos707.workers.dev/docs
 
 ## Plans

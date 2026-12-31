@@ -2,6 +2,8 @@
 
 Status: prepared, not submitted. Needs Chenzo's Postman account/team. Listing is free. Postman does not bill callers, so there is no marketplace fee and no revenue share; buyers pay through API.market or a direct key.
 
+Pricing and docs page: https://vinnieboy707.github.io/chronos-docs/aave-health/
+
 ## Facts checked live (2026-12-31)
 
 - Network: https://www.postman.com/explore
@@ -38,4 +40,5 @@ Auth: `X-API-Key: {{apiKey}}`. Errors: 400 `INVALID_ADDRESS`, 401 `MISSING_API_K
 Scope: Ethereum mainnet only; Base and Arbitrum One had 0 qualifying accounts at the December 20, 2026 scan. Market data only, not financial advice. Health is a point-in-time read at one block and does not predict future health. The bonus is the nominal 5% watch bonus, not a per-collateral quote.
 
 Website: https://aave-health-api.chronos707.workers.dev/
+Pricing and docs: https://vinnieboy707.github.io/chronos-docs/aave-health/
 Docs: https://aave-health-api.chronos707.workers.dev/docs

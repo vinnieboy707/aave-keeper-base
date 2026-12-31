@@ -2,6 +2,10 @@
 
 Product: https://aave-health-api.chronos707.workers.dev/ — $29/month for up to 300,000 calls a month (10,000 a day), free tier 100 calls a day. Product page updated facts: 97 accounts on Ethereum mainnet only; Base and Arbitrum One had 0 qualifying accounts at the December 20, 2026 scan.
 
+Pricing and docs page: https://vinnieboy707.github.io/chronos-docs/aave-health/ (live, 200 on 2026-12-31 at 13:42 PST).
+
+Posted and waiting pages: `pages-submitted.md`. Product Hunt and community steps: `community-posts.md`.
+
 ## What is in this folder
 
 - `listings/` — ready listing packs for RapidAPI, Zyla API Hub, APIs.io, Postman API Network and APITracker, plus a local copy of the OpenAPI file. Nothing was submitted; each needs Chenzo's login or identity.

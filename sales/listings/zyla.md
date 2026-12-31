@@ -2,6 +2,8 @@
 
 Status: prepared, not submitted. Needs Chenzo's Zyla login and email verification. Listing is free. Zyla keeps 20% of subscription revenue and pays the provider 80% (tiered by uptime; processing and refunds are deducted first, and a 2% payout-gateway fee applies).
 
+Pricing and docs page: https://vinnieboy707.github.io/chronos-docs/aave-health/ (do not put URLs in the Zyla listing text; use this page for buyers outside Zyla).
+
 ## Facts checked live (2026-12-31)
 
 - Register: https://zylalabs.com/register?type=dev (free; email verification; GitHub sign-in also offered)

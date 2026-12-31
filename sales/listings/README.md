@@ -1,8 +1,9 @@
 # Aave Health Feed: marketplace listing pack
 
-Status on 2026-12-31 (California time): prepared, not submitted. Every marketplace below needs Chenzo's login or identity. No fee was paid and no billing details were entered.
+Status on 2026-12-31 (California time): the marketplace listings below are prepared, not submitted. Every marketplace below needs Chenzo's login or identity. No fee was paid and no billing details were entered. The free public directory PRs already opened are tracked in `../pages-submitted.md`.
 
 Product page: https://aave-health-api.chronos707.workers.dev/
+Pricing and docs page: https://vinnieboy707.github.io/chronos-docs/aave-health/
 Docs: https://aave-health-api.chronos707.workers.dev/docs
 OpenAPI: https://aave-health-api.chronos707.workers.dev/openapi.json (local copy: `aave-health-openapi.json`)
 Existing listing: https://api.market/store/chronos707 (org APIStoreID `cmyavkdjh01d2vu12rjn3zejl`, In Review, revenue $0.00)

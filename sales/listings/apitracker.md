@@ -2,6 +2,8 @@
 
 Status: prepared, not submitted. Basic listings are free and need no account or GitHub login. APITracker reviews every request for accuracy.
 
+Pricing and docs page: https://vinnieboy707.github.io/chronos-docs/aave-health/
+
 ## Facts checked live (2026-12-31)
 
 - Submit: https://apitracker.io/submit
@@ -12,6 +14,7 @@ Status: prepared, not submitted. Basic listings are free and need no account or 
 - Listing type: API
 - Name: `Aave Health Feed`
 - Website: `https://aave-health-api.chronos707.workers.dev/`
+- Pricing and docs: `https://vinnieboy707.github.io/chronos-docs/aave-health/`
 - Docs: `https://aave-health-api.chronos707.workers.dev/docs`
 - OpenAPI / repo: `https://aave-health-api.chronos707.workers.dev/openapi.json`
 - Description (20–2,000 characters):

@@ -2,6 +2,8 @@
 
 Status: prepared, not submitted. Listing is free and there is no subscription. APIs.io says a person reads every submission. No account is needed to submit; the form asks for a company name and email, so Chenzo must submit it.
 
+Pricing and docs page: https://vinnieboy707.github.io/chronos-docs/aave-health/
+
 ## Facts checked live (2026-12-31)
 
 - Pricing: https://apis.io/pricing — "Searching the catalog is free. So is listing your API. There is no subscription."
@@ -36,6 +38,7 @@ Long description:
 
 Links to give:
 - Product: https://aave-health-api.chronos707.workers.dev/
+- Pricing and docs: https://vinnieboy707.github.io/chronos-docs/aave-health/
 - Docs: https://aave-health-api.chronos707.workers.dev/docs
 - OpenAPI: https://aave-health-api.chronos707.workers.dev/openapi.json
 - Free key: `POST https://aave-health-api.chronos707.workers.dev/v1/keys/free` (no card, 100 calls a day)
