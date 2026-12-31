@@ -1,0 +1,28 @@
+{
+  "aid": "aave-health-feed",
+  "name": "Aave Health Feed",
+  "description": "Live Aave V3 account health factor, debt, collateral and nominal liquidation bonus for a 97-account Ethereum mainnet watchlist, read from the Aave V3 Pool at one pinned block.",
+  "url": "https://github.com/vinnieboy707/aave-keeper-base",
+  "specificationVersion": "0.18",
+  "created": "2026-12-30",
+  "modified": "2026-12-30",
+  "tags": ["Finance", "DeFi", "Ethereum", "Aave", "Liquidation", "Market Data"],
+  "apis": [
+    {
+      "aid": "aave-health-feed:v1",
+      "name": "Aave Health Feed",
+      "description": "Two GET endpoints: the full live watchlist feed and one watched account. Send a key in the X-API-Key header, or call through the API.market gateway with x-api-market-key.",
+      "humanURL": "https://aave-health-api.chronos707.workers.dev/",
+      "baseURL": "https://aave-health-api.chronos707.workers.dev",
+      "tags": ["Finance", "DeFi", "Ethereum", "Aave", "Liquidation", "Market Data"],
+      "properties": [
+        { "type": "Documentation", "url": "https://aave-health-api.chronos707.workers.dev/docs" },
+        { "type": "OpenAPI", "url": "https://aave-health-api.chronos707.workers.dev/openapi.json" },
+        { "type": "Status", "url": "https://aave-health-api.chronos707.workers.dev/healthz" }
+      ]
+    }
+  ],
+  "common": [
+    { "type": "Authentication", "url": "https://aave-health-api.chronos707.workers.dev/docs" }
+  ]
+}

@@ -26,6 +26,7 @@ import {
 import { meterCall, MeteringError, readDayUsage } from "./metering";
 import docsHtml from "./pages/docs.html";
 import homeHtml from "./pages/home.html";
+import apisProfile from "../apis.json";
 import openapi from "../openapi.json";
 import { FEED_SOURCE, WATCHLIST_ADDRESSES, WATCHLIST_BY_ADDRESS } from "./watchlist";
 
@@ -472,6 +473,9 @@ async function route(request: Request, env: AppEnv, ctx: ExecutionContext): Prom
   if (method === "GET" && (path === "/docs" || path === "/docs/")) return htmlResponse(200, docsHtml);
   if (method === "GET" && path === "/openapi.json") {
     return jsonResponse(200, openapi, { "Cache-Control": "public, max-age=300" });
+  }
+  if (method === "GET" && path === "/apis.json") {
+    return jsonResponse(200, apisProfile, { "Cache-Control": "public, max-age=300" });
   }
   if (method === "GET" && path === "/healthz") {
     return jsonResponse(200, { ok: true, service: "aave-health-api", time: new Date().toISOString() });

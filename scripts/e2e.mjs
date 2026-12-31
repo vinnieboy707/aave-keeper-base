@@ -227,6 +227,15 @@ try {
   check("docs page returns 200", docs.status === 200 && docs.text.includes("aave-health-feed/v1"));
   const spec = await call(base, "/openapi.json");
   check("openapi returns 200 with both paths", spec.status === 200 && Boolean(spec.json?.paths?.["/v1/health"]) && Boolean(spec.json?.paths?.["/v1/health/{address}"]));
+  const apisJson = await call(base, "/apis.json");
+  check(
+    "apis.json profile returns 200 with OpenAPI and docs links",
+    apisJson.status === 200 &&
+      apisJson.json?.name === "Aave Health Feed" &&
+      Array.isArray(apisJson.json?.apis?.[0]?.properties) &&
+      apisJson.json.apis[0].properties.some((p) => p?.type === "OpenAPI" && String(p?.url).endsWith("/openapi.json")) &&
+      apisJson.json.apis[0].properties.some((p) => p?.type === "Documentation" && String(p?.url).endsWith("/docs")),
+  );
   const healthz = await call(base, "/healthz");
   check("healthz returns 200", healthz.status === 200 && healthz.json?.ok === true);
 
