@@ -20,7 +20,7 @@
     {
       "binding": "DB",
       "database_name": "aave-health-api",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "472d999d-3d86-4289-bca0-384945ae283f",
       "migrations_dir": "migrations"
     }
   ]
