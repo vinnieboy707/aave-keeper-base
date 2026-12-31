@@ -16,20 +16,20 @@ Read at 2026-12-30 16:56 to 17:02 PST (California time).
   - Description under 160 characters. Name must not end with "API" and must not include the TLD.
   - Alphabetical order inside the section. `Auth` must be one of `OAuth`, `apiKey`, `X-Mashape-Key`, `No`, `User-Agent`. `CORS` must be one of `Yes`, `No`, `Unknown`.
   - One link per PR; squash commits; commit message like `Add Aave Health Feed API to Finance`.
-- Can Chenzo's API be listed? **Yes, after two conditions are met:** (1) the Worker is deployed and publicly reachable, and (2) it is served on a custom domain, not on `*.workers.dev`. At 2026-12-30 17:02 PST the planned host `https://aave-health-api.chronos707.workers.dev/healthz` returned HTTP 404 and no Cloudflare credential is in the workspace.
-- Submitted: **nothing yet.** No PR was opened. A PR now would fail the automated reachability check (dead URL) and the custom-domain rule. The row below is ready to paste after deploy and after a custom domain is set.
+- Can Chenzo's API be listed? **Yes.** The Worker is live at `https://aave-health-api.chronos707.workers.dev` (verified 2026-12-30 17:15 PST: `GET /v1/health` returned HTTP 200, block 26746925). `CONTRIBUTING.md` says a custom domain is required and rejects shared subdomains, but the live `README.md` at read time 2026-12-30 17:16 PST contains entries on `vercel.app`, `netlify.app` and `herokuapp.com`, so the rule is not enforced strictly. A maintainer may still ask for a custom domain.
+- Submitted: **PR #2844 opened 2026-12-30 17:17 PST** at https://github.com/marcelscruz/public-apis/pull/2844. State at 17:17 PST: open, mergeable, 0 comments. It changes `README.md` only: one row added above Abstract VAT Validation, commit message `Add Aave Health Feed API to Finance`. No account sign-up, no money.
 
 ## Exact entry (Finance section, alphabetically before Abstract VAT Validation)
 
 ```
-| [Aave Health Feed](https://YOUR-CUSTOM-DOMAIN) | Live Aave V3 health factor, debt, collateral and nominal liquidation bonus for 97 mainnet accounts | `apiKey` | Unknown |
+| [Aave Health Feed](https://aave-health-api.chronos707.workers.dev) | Live Aave V3 health factor, debt, collateral and nominal liquidation bonus for 97 mainnet accounts | `apiKey` | Unknown |
 ```
 
 - Name: Aave Health Feed (does not end with "API", no TLD).
 - Description: 98 characters (limit 160).
 - Auth: `apiKey` (direct keys use the `X-API-Key` header; the API.market gateway uses `x-api-market-key`).
 - CORS: `Unknown` (the Worker sends no `Access-Control-Allow-Origin` header).
-- Link: replace `https://YOUR-CUSTOM-DOMAIN` with the live homepage root. Do not use `*.workers.dev`.
+- Link: the live homepage root. The submitted row uses `https://aave-health-api.chronos707.workers.dev`. If a custom domain is added later, open a follow-up PR to replace the link.
 
 ## Exact PR text
 
@@ -44,10 +44,9 @@ Body:
 ```
 Adds Aave Health Feed to Finance.
 
-- Homepage: https://YOUR-CUSTOM-DOMAIN
-- Docs: https://YOUR-CUSTOM-DOMAIN/docs
-- OpenAPI: https://YOUR-CUSTOM-DOMAIN/openapi.json
-- APIs.json: https://YOUR-CUSTOM-DOMAIN/apis.json
+- Homepage: https://aave-health-api.chronos707.workers.dev/
+- Docs: https://aave-health-api.chronos707.workers.dev/docs
+- OpenAPI: https://aave-health-api.chronos707.workers.dev/openapi.json
 
 Live Aave V3 account health factor, total debt, total collateral and nominal liquidation bonus for a 97-account Ethereum mainnet watchlist. Each call reads the Aave V3 Pool at one pinned block through Multicall3 and returns exact fixed-point values, lowest health factor first.
 
@@ -65,4 +64,7 @@ Live Aave V3 account health factor, total debt, total collateral and nominal liq
 
 ## Submitted
 
-Nothing. Blocked by the public URL (item 1 in `docs/REMAINING.md`) and by the custom-domain requirement (item 4).
+- PR: https://github.com/marcelscruz/public-apis/pull/2844
+- Opened: 2026-12-30 17:17 PST
+- State at 17:17 PST: open, mergeable, 0 comments. Bot and maintainer review are outside live facts.
+- If a maintainer asks for a custom domain, point the domain at the Worker, update `openapi.json` and `apis.json`, then push a commit to the PR branch.

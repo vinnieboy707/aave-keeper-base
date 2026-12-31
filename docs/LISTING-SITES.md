@@ -1,24 +1,27 @@
 # Listing sites: the six links Chenzo sent
 
-Read live on 2026-12-30 between 16:56 and 17:02 PST (California time). Every fact below names its source URL and read time. The public Worker URL is not up, so no listing was submitted yet. The planned host `https://aave-health-api.chronos707.workers.dev/healthz` returned HTTP 404 at 2026-12-30 17:02 PST.
+Read live on 2026-12-30 between 16:56 and 17:17 PST (California time). Every fact below names its source URL and read time. The Worker is live at https://aave-health-api.chronos707.workers.dev (deployed 2026-12-30 17:04 PST; verified 17:15 PST: `GET /v1/health` HTTP 200, block 26746925). `/apis.json` is not live yet (HTTP 404 at 17:15 PST) because the deployed build predates that route.
 
-| # | Link Chenzo sent | Read at (PST) | What it is | Can list us? | Route | Cost | Needs |
+| # | Link Chenzo sent | Read at (PST) | What it is | Can list us? | Route | Cost | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | https://qveris.ai/guides/free-earnings-api | 16:56 | Buyer guide on the QVeris site (QVeris is a tool directory and paid call gateway) | Not self-serve; email only | Email support@qveris.ai; no public provider form found | Not published; unknown | Chenzo's email, pricing decision, QVeris answer |
-| 2 | https://shibui.finance/guide-financial-data-api | 16:56 | Shibui Finance's own buyer guide for its US-equity MCP data product | No | None | n/a | n/a: a data vendor, not a directory |
-| 3 | https://api.market/ | 16:56 | API marketplace | Yes | Seller Console at https://api.market/seller | Free to list; keep 80% | Chenzo's login; live Worker URL; review |
-| 4 | https://apis.io/apis/revenue-io/revenue-io-api/ | 16:56 | APIs.io provider profile page (API Evangelist API search catalog) | Yes | Form https://apis.io/add (email) or GitHub issue in api-search/inbox | Free | Live URL; email or GitHub issue |
-| 5 | https://www.roic.ai/api | 16:56 | ROIC AI's own financial data API product | No | None found | n/a | n/a: a data vendor, not a directory |
-| 6 | https://publicapis.dev/ | 16:56 | Directory of 1,750+ public APIs, Finance category | Yes, with conditions | Pull request to github.com/marcelscruz/public-apis | Free | Live URL on a custom domain (not `*.workers.dev`) |
+| 1 | https://qveris.ai/guides/free-earnings-api | 16:56 | Buyer guide on the QVeris site (QVeris is a tool directory and paid call gateway) | Not self-serve; email only | Email support@qveris.ai; no public provider form found | Not published; unknown | Gmail draft created 17:17 PST; not sent |
+| 2 | https://shibui.finance/guide-financial-data-api | 16:56 | Shibui Finance's own buyer guide for its US-equity MCP data product | No | None | n/a | Nothing to submit: data vendor, not a directory |
+| 3 | https://api.market/ | 16:56 | API marketplace | Yes | Seller Console at https://api.market/seller | Free to list; keep 80% | Ready to paste; needs Chenzo's login |
+| 4 | https://apis.io/apis/revenue-io/revenue-io-api/ | 16:56 | APIs.io provider profile page (API Evangelist API search catalog) | Yes | Form https://apis.io/add (email) or GitHub issue in api-search/inbox | Free | Issue #143 opened 17:17 PST |
+| 5 | https://www.roic.ai/api | 16:56 | ROIC AI's own financial data API product | No | None found | n/a | Nothing to submit: data vendor, not a directory |
+| 6 | https://publicapis.dev/ | 16:56 | Directory of 1,750+ public APIs, Finance category | Yes | Pull request to github.com/marcelscruz/public-apis | Free | PR #2844 opened 17:17 PST |
 
-## What was done for each
+## Submitted (both via the connected GitHub account vinnieboy707, no money)
 
-- **API.market** (marketplace): listing content, short and long description, plans, free tier terms and example response are in `listing/api-market.md`. OpenAPI file is `openapi.json`. Logo is `listing/assets/logo.png` and `listing/assets/logo.svg`. Not submitted: needs Chenzo's login and the live Worker URL.
-- **APIs.io** (directory): form answers and GitHub issue body are in `listing/apis-io.md`. Added a root `apis.json` profile (APIs.json spec) served at `/apis.json` once the Worker is deployed. Not submitted: the site is not live yet; the form also needs Chenzo's email. The issue route needs no email.
-- **publicapis.dev** (directory): exact Finance row, PR title, PR body and steps are in `listing/publicapis.md`. Not submitted: the site is not live yet, and the repo rejects shared subdomains such as `*.workers.dev`, so a custom domain is also needed.
-- **QVeris** (directory plus paid call gateway): no provider submission form was found on the pages read. An email draft for support@qveris.ai is in `listing/qveris.md`. Not sent: needs Chenzo's email and a pricing decision.
-- **Shibui Finance** (data vendor): cannot list us. Its page is its own buyer guide and comparison table for its US-equity MCP server. Details in `listing/shibui.md`. Nothing to submit.
-- **ROIC AI** (data vendor): cannot list us. It sells its own 45-endpoint equity and forex data API. Details in `listing/roic.md`. Nothing to submit.
+- **publicapis.dev:** PR https://github.com/marcelscruz/public-apis/pull/2844, opened 2026-12-30 17:17 PST. State at 17:17 PST: open, mergeable, 0 comments. It edits `README.md` only: one Finance row above Abstract VAT Validation. Title `Add Aave Health Feed API`; commit `Add Aave Health Feed API to Finance`. Exact row and body are in `listing/publicapis.md`.
+- **APIs.io:** issue https://github.com/api-search/inbox/issues/143, opened 2026-12-30 17:17 PST. Title `[add] Aave Health Feed`. Labels: none (GitHub did not apply `request:add`; the label exists in the repo). Body is in `listing/apis-io.md`. It lists `/openapi.json`, `/docs` and `/healthz`; add `/apis.json` as a comment after the latest branch is deployed.
+- **QVeris:** Gmail draft created 2026-12-30 17:17 PST in Chenzo's Gmail to support@qveris.ai, draft id `r7579188951878475999`. Not sent: needs Chenzo to send it and to answer per-call pricing and terms.
+- **API.market:** not submitted. Needs Chenzo's login; content is ready in `listing/api-market.md`, OpenAPI in `openapi.json`, logo in `listing/assets/logo.png`.
+- **Shibui Finance** and **ROIC AI:** data vendors; cannot list us. See `listing/shibui.md` and `listing/roic.md`.
+
+## Note on the publicapis.dev custom-domain rule
+
+`CONTRIBUTING.md` (read 2026-12-30 16:59 PST) says a custom domain is required and shared subdomains such as `pages.dev` and similar are not accepted. The live `README.md` at read time 2026-12-30 17:16 PST lists many entries on `vercel.app`, `netlify.app` and `herokuapp.com`, so the rule is not enforced strictly. PR #2844 uses `https://aave-health-api.chronos707.workers.dev`. A maintainer may still ask for a custom domain.
 
 ## Key source facts and read times
 

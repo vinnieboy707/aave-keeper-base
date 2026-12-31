@@ -2,7 +2,9 @@
 
 A paid API for live Aave V3 account health and nominal liquidation bonus on the 97-account Ethereum mainnet watchlist. Built to run on the Cloudflare Workers Free plan and the D1 Free tier, sold on API.market.
 
-Status: code, docs, listing content and checks are complete. **Not deployed yet**: no Cloudflare credential is in this workspace, so the public URL is not up. Remaining steps are in `docs/REMAINING.md`.
+Status: **live** at https://aave-health-api.chronos707.workers.dev (deployed 2026-12-30 17:04 PST). D1 database `aave-health-api` id `472d999d-3d86-4289-bca0-384945ae283f` is in `wrangler.jsonc`. Remaining steps (API.market seller login, QVeris email, redeploy for `/apis.json`) are in `docs/REMAINING.md`.
+
+Live proof (2026-12-30 17:15:43 PST, block 26746925, https://ethereum-rpc.publicnode.com): `GET /v1/health` HTTP 200, 97 watched, 81 with debt, 16 zero debt, 18 hot, 0 below 1.00. GET `/apis.json` is not live yet (HTTP 404 at 17:15 PST); the latest branch must be redeployed to serve it.
 
 Latest local live proof through the Worker with real chain data (2026-12-30 00:47:34 PST, block 26742016, https://ethereum-rpc.publicnode.com): 97 watched, 83 with debt, 14 zero debt, 19 hot, 0 below 1.00; the next call was a cache hit and answered in 0.025 s.
 

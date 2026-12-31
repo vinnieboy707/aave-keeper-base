@@ -12,9 +12,31 @@ Read at 2026-12-30 16:56 to 17:02 PST (California time).
 - Cost: $0. "Listing, correcting, and rescoring are free" (https://apis.io/support, read 2026-12-30 17:00 PST).
 - Requirements: a publicly reachable website, APIs.json or docs URL that the pipeline can read. Publishing an OpenAPI, `llms.txt`, MCP manifest or agent card helps. A person builds an APIs.json profile under github.com/api-evangelist and it flows into the catalog on the next build (https://apis.io/about, https://apis.io/support, read 2026-12-30 17:00 PST). Publishing our own `apis.json` on our domain is recommended and is prepared: `apis.json` in the repo is served at `/apis.json` once the Worker is deployed.
 - Can Chenzo's API be listed? **Yes, after the Worker is deployed.** At 2026-12-30 17:02 PST the planned host returned HTTP 404, so there is nothing to discover yet.
-- Submitted: **nothing yet.** The GitHub issue route needs no email and can be opened from the connected GitHub account as soon as the Worker is live. The form needs Chenzo's email.
+- Submitted: **GitHub issue #143 opened 2026-12-30 17:17 PST** at https://github.com/api-search/inbox/issues/143. Title `[add] Aave Health Feed`. The label `request:add` was not applied by GitHub (labels list at 17:17 PST shows `request:add` exists, but the new issue has no labels). The `/apis.json` route is not live yet (HTTP 404 at 17:15 PST), so the issue lists the OpenAPI, docs and status URLs only. Add a comment with `https://aave-health-api.chronos707.workers.dev/apis.json` after the latest branch is deployed.
 
-## Form answers (https://apis.io/add)
+## GitLab/GitHub issue posted (issue #143)
+
+URL: https://github.com/api-search/inbox/issues/143
+
+Title: `[add] Aave Health Feed`
+
+Body:
+
+```
+### API or documentation URL
+
+https://aave-health-api.chronos707.workers.dev/
+
+### Machine-readable artifacts
+
+- OpenAPI: https://aave-health-api.chronos707.workers.dev/openapi.json
+- Docs: https://aave-health-api.chronos707.workers.dev/docs
+- Status: https://aave-health-api.chronos707.workers.dev/healthz
+
+Live Aave V3 account health factor, total debt, total collateral and nominal liquidation bonus for a 97-account Ethereum mainnet watchlist, read from the Aave V3 Pool at one pinned block. Endpoints: GET /v1/health and GET /v1/health/{address}. Auth: API key in the X-API-Key header. Free key: POST /v1/keys/free (100 calls a day). Paid: $29 a month for 300,000 calls a month via API.market. Live proof 2026-12-30 17:15:43 PST, block 26746925: HTTP 200, 97 watched, 81 with debt, 18 hot.
+```
+
+## Form answers (https://apis.io/add) — not submitted, needs Chenzo's email
 
 - API or company name: `Aave Health Feed`
 - Your email: (Chenzo's own email)
@@ -49,4 +71,6 @@ Live Aave V3 account health factor, debt, collateral and nominal liquidation bon
 
 ## Submitted
 
-Nothing. Blocked by the public URL (item 1 in `docs/REMAINING.md`). The issue route is free and needs no email.
+- GitHub issue: https://github.com/api-search/inbox/issues/143 (opened 2026-12-30 17:17 PST).
+- Form: not submitted. It needs Chenzo's email and is optional once the issue is filed.
+- Review, listing and timing are outside live facts.

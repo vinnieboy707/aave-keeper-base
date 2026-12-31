@@ -1,6 +1,6 @@
 # Deploy the Worker and publish the listing
 
-Nothing in this file was run by the agent. Cloudflare deploy credentials were not in the workspace, so the public URL is not up yet. Everything below needs Chenzo's Cloudflare key and API.market login.
+Status: the Worker is **live** at https://aave-health-api.chronos707.workers.dev. It was deployed on 2026-12-30 17:04 PST from Chenzo's signed-in Cloudflare account (browser deploy). D1 database `aave-health-api` id `472d999d-3d86-4289-bca0-384945ae283f` is in `wrangler.jsonc`; the migration is applied remote; `ADMIN_TOKEN` and `MARKETPLACE_KEY` are set as Worker secrets. Live proof at 2026-12-30 17:15:43 PST: `GET /v1/health` HTTP 200, block 26746925, 97 watched, 81 with debt, 18 hot. `/apis.json` returns 404 until the latest branch is redeployed (`npx wrangler deploy`). Steps 1 and 2 below are kept for a rebuild or a custom domain. Step 4 and the API.market login are still open.
 
 ## What is already built and checked
 

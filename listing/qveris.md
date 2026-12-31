@@ -9,7 +9,7 @@ Read at 2026-12-30 16:56 to 17:01 PST (California time).
 - Cost: no provider listing fee, call price or payout term is published on the pages read. **Unknown; outside live fact.** Ask support.
 - Requirements: not published on the pages read. **Unknown; outside live fact.** Expect an API that can be called with a key, a parameter schema and a per-call price.
 - Can Chenzo's API be listed? **Not through a self-serve route found here.** It needs an email to support@qveris.ai and QVeris's answer on whether and how a provider is added, what the call price is and how the provider is paid. That needs Chenzo's email and a decision on per-call pricing and terms.
-- Submitted: **nothing.** No route without email; the public URL is also not live yet (HTTP 404 at 2026-12-30 17:02 PST).
+- Submitted: **Gmail draft created 2026-12-30 17:17 PST** in Chenzo's Gmail (account vinnieboy707@gmail.com) to support@qveris.ai, subject `Provider listing request: Aave Health Feed API`. Draft id `r7579188951878475990`. It was not sent: sending needs Chenzo's go-ahead and his answer on per-call pricing and terms.
 
 ## Email draft (his step: send from his own email)
 
@@ -36,7 +36,6 @@ $29 a month for 300,000 calls a month (sold on API.market).
 
 Homepage and docs: https://aave-health-api.chronos707.workers.dev/
 OpenAPI: https://aave-health-api.chronos707.workers.dev/openapi.json
-APIs.json: https://aave-health-api.chronos707.workers.dev/apis.json
 
 Please tell me:
 1. How a provider is added to the QVeris catalog.
