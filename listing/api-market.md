@@ -2,6 +2,17 @@
 
 Paste the fields below into the API.market Seller Console when creating the product. Read the current seller requirements first: https://docs.api.market/seller-docs/submitting-for-review.md (read 2026-12-30 00:25 PST).
 
+## Submission status
+
+Read again at 2026-12-30 16:56 to 17:01 PST: https://api.market/ and https://api.market/seller (16:56 PST), https://docs.api.market/seller-docs/submitting-for-review.md, api-seller-console.md, adding-store-details.md and importing-an-api-source.md (17:01 PST).
+
+- Type: marketplace (buyer billing, keys, metering, payouts).
+- Route: sign in at https://api.market/seller, create an organization, import `openapi.json` as an API Source, create the product, add plans, then Send for Review. Needs Chenzo's login.
+- Cost: free to list, no monthly platform fee. Platform fee up to 20%; seller keeps 80% (https://api.market/seller, read 2026-12-30 16:56 PST).
+- Requirements: an OpenAPI file (YAML or JSON), the backend base URL, backend authentication details (API Key header `X-API-Key` with the `MARKETPLACE_KEY` secret), product title and subtitle (under 160 characters), a detailed description with examples and cURLs, categories, at least one pricing plan, and a product that answers correctly through the API.market proxy. Store appearance takes a logo (use `listing/assets/logo.png`, 512x512) and a short store description; store name and slug are each at most 16 characters. Review takes 1 to 3 business days.
+- Logo: `listing/assets/logo.png` (512x512 PNG) and `listing/assets/logo.svg`.
+- Submitted: **nothing.** Needs Chenzo's login and the deployed Worker URL (the planned host returned HTTP 404 at 2026-12-30 17:02 PST). Everything is ready to paste.
+
 ## Title
 
 Aave Health Feed: Live Account Health and Bonus
