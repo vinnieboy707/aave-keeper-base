@@ -396,3 +396,5 @@ cd "$HOME/aave-keeper-base" && git pull --ff-only && npm ci && set -a && . "$HOM
 - `docs/audit/m355-contract-deep-audit-2026-12-25.md` — m355 deep contract audit of repo source and live deployments; status: applied as records and proposals only (no contract change; findings C1-C13 and U1-U6 need Chenzo approval and a new deploy)
 
 - `docs/audit/signal-to-money-components-2026-12-26.md` — m367 read-only signal-to-money component audit; status: record only (no contract change, no send; open components stay gated on Chenzo or live facts)
+
+- `docs/audit/fleet-audit-2026-12-30-first-live-liquidation.md` — fleet read-only audit of what blocks the first paying live liquidation; status: record only (no contract change, no send; gaps stay gated on Chenzo or live facts)
