@@ -1,5 +1,11 @@
 # Aave liquidation keeper — plain-language guide / Guía en palabras simples del guardián de liquidaciones de Aave
 
+> **Purpose (plain words):** This is an automatic helper called a keeper. It watches loans on Aave (Ethereum mainnet and Base). When a borrower's loan falls below the safe line, it repays part of the loan and takes the small liquidation bonus, but only when the profit is bigger than all costs and every safety rule allows it.
+>
+> **Status, verified 2026-12-31:** **PARTIAL.** Passing: `npm run brain:typecheck` exit 0, `npm run brain:test` 142/142 exit 0, `npm run test:relay` 23/23 exit 0. Failing: the full `npm test` suite fails `check-agent-rules` because `docs/skills/CLOUD-RESOURCES.md` in this repo differs from 5 sibling repos, and the full suite did not finish inside the 280 s check window.
+> **Needs:** sync the shared skill doc across sibling repos, then rerun `npm test`. The live keeper runs on Chenzo's phone (Base contract `0x112099031934f552A4e97c25E7F1746b02e89d91`); it cannot be verified from a fresh clone.
+> **USB page:** https://vinnieboy707.github.io/chronos-docs/usb/out/INDEX.html
+
 This page explains the project twice: first in English, then in Spanish. You do
 not need to know how to code to read it.
 
