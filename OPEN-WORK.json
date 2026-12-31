@@ -6117,6 +6117,28 @@
         "at": "2026-12-31T01:44:14Z",
         "expires": "2026-12-31T05:44:14Z"
       }
+    },
+    {
+      "id": "pin-keeper-payout-snapshot-to-one-block",
+      "title": "pin keeper payout snapshot to one block",
+      "state": "open",
+      "opened": "2026-12-31T01:46:10Z",
+      "next": "Implement in src/keeper.ts, add red/green tests, sync docs/stats/criticality, push.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-31T01:46:22Z",
+          "note": "freebuff: Claimed m377 pre-gas row 25: pin the pre-send payout balance read to the snapshot block and refuse a failed block read."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2026-12-31T01:46:22Z",
+        "expires": "2026-12-31T05:46:22Z"
+      }
     }
   ]
 }
