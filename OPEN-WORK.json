@@ -6112,6 +6112,32 @@
         "at": "2026-12-31T01:15:26Z",
         "expires": "2026-12-31T05:15:26Z"
       }
+    },
+    {
+      "id": "repair-verify-gate-resync-map-and-vocabulary-can",
+      "title": "Repair verify gate resync map and vocabulary canon",
+      "state": "open",
+      "opened": "2026-12-31T01:58:31Z",
+      "next": "Merge branch freebuff/e288-verify-gate-resync-20261230 into main, then rerun npm run verify on main",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-31T01:58:40Z",
+          "note": "freebuff: Resynced data/api-map.json and docs/MAP.md (stale after 9f5c3dd2 added 11 lines to src/readiness.ts) and regenerated docs/canon/vocabulary-2026-12-23.md after 9f5c3dd2 and cacc3fe0"
+        },
+        {
+          "at": "2026-12-31T02:07:31Z",
+          "note": "freebuff: Added the m308 status row for docs/audit/fleet-audit-2026-12-30-first-live-liquidation.md (added by cacc3fe0) and refreshed the vocabulary canon; npm test was 3345 tests, 3344 pass, 1 fail on that missing row"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e288-verify-gate-resync-20261230",
+        "at": "2026-12-31T02:07:31Z",
+        "expires": "2026-12-31T06:07:31Z"
+      }
     }
   ]
 }
