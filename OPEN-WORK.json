@@ -4810,10 +4810,14 @@
         {
           "at": "2026-12-31T03:17:23Z",
           "note": "freebuff: Replaced stale readiness and contract claims with live 2026-12-30 5:43-5:45 PM PST reads (mainnet 7,678 bytes, Base and Arbitrum 22,702 bytes, minProfitBps 1, all unpaused) in READINESS.md, docs/MAINNET-GO-NO-GO.md, spec/keeper.spec.json (version 43), docs/UNIVERSAL-CONTRACT.md, docs/policies/REGISTER.md, docs/phone-finish.html and regenerated REFERENCE/ERRORS; wired fire guardrails into the live keeper sender and removed the submit: undefined runner hole; fixed the funding message to compare with the real attempt cost; updated test pins and proofs"
+        },
+        {
+          "at": "2026-12-31T03:32:54Z",
+          "note": "freebuff: Added root CHANGELOG.md entry for the G7/G2/G10 audit follow-up"
         }
       ],
-      "closed": "2026-12-31T03:17:23Z",
-      "proof": "G7 docs and pins match live reads; G2 live sender calls evaluateKeeperLiveSend before every broadcast and runner exits 2 on DRY_RUN=false; G10 message states real sends; 3,351 unit tests; no key read, no send, no contract change"
+      "closed": "2026-12-31T03:32:54Z",
+      "proof": "Root CHANGELOG entry added; vocabulary canon resynced; check:vocabulary exit 0"
     },
     {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
