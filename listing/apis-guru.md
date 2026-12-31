@@ -34,5 +34,5 @@ The logo link points at the chat branch. It returns HTTP 200 (checked 2026-12-30
 ## Submitted
 
 - Issue: https://github.com/APIs-guru/openapi-directory/issues/5802
-- Opened: 2026-12-30 17:24 PST.
+- Opened: 2026-12-30 17:24 PST. State at 2026-12-30 22:02 PST: open, 0 comments, no labels. Logo URL returns HTTP 200 at 22:02 PST.
 - The repo has 4,309 open issues and the last push was 2026-04-20, so listing time is an outside live fact.

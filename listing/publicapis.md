@@ -66,5 +66,5 @@ Live Aave V3 account health factor, total debt, total collateral and nominal liq
 
 - PR: https://github.com/marcelscruz/public-apis/pull/2844
 - Opened: 2026-12-30 17:17 PST
-- State at 17:17 PST: open, mergeable, 0 comments. Bot and maintainer review are outside live facts.
+- State at 2026-12-30 22:02 PST: open, mergeable `clean`, 0 comments. Bot and maintainer review are outside live facts.
 - If a maintainer asks for a custom domain, point the domain at the Worker, update `openapi.json` and `apis.json`, then push a commit to the PR branch.

@@ -24,6 +24,7 @@ import {
   type Plan,
 } from "./keys";
 import { meterCall, MeteringError, readDayUsage } from "./metering";
+import capabilitiesHtml from "./pages/capabilities.html";
 import docsHtml from "./pages/docs.html";
 import homeHtml from "./pages/home.html";
 import apisProfile from "../apis.json";
@@ -471,6 +472,7 @@ async function route(request: Request, env: AppEnv, ctx: ExecutionContext): Prom
 
   if (method === "GET" && path === "/") return htmlResponse(200, homeHtml);
   if (method === "GET" && (path === "/docs" || path === "/docs/")) return htmlResponse(200, docsHtml);
+  if (method === "GET" && path === "/capabilities") return htmlResponse(200, capabilitiesHtml);
   if (method === "GET" && path === "/openapi.json") {
     return jsonResponse(200, openapi, { "Cache-Control": "public, max-age=300" });
   }

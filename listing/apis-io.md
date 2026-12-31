@@ -71,6 +71,6 @@ Live Aave V3 account health factor, debt, collateral and nominal liquidation bon
 
 ## Submitted
 
-- GitHub issue: https://github.com/api-search/inbox/issues/143 (opened 2026-12-30 17:17 PST).
+- GitHub issue: https://github.com/api-search/inbox/issues/143 (opened 2026-12-30 17:17 PST; open, 0 comments, no labels at 2026-12-30 22:02 PST). The capability page and `/apis.json` are on this branch; comment both URLs on the issue after redeploy.
 - Form: not submitted. It needs Chenzo's email and is optional once the issue is filed.
 - Review, listing and timing are outside live facts.

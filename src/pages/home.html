@@ -45,7 +45,7 @@
   </ul>
 
   <h2>Free plan and paid plan</h2>
-  <p>Every new key starts free: 100 calls a day. Get one with <code>POST /v1/keys/free</code> (no card, no sign-up). The paid plan is $29 a month for a 10,000-call daily limit, sold through API.market. The Worker enforces the daily limit at the edge: free keys stop at 100 calls a day, paid keys stop at 10,000 calls a day, and all traffic together stops at 100,000 metered calls a day. Limits reset at 00:00 UTC.</p>
+  <p>Every new key starts free: 100 calls a day. Get one with <code>POST /v1/keys/free</code> (no card, no sign-up). The paid plan is $29 a month for a 10,000-call daily limit (300,000 calls a month), sold through API.market. The Worker enforces the daily limit at the edge: free keys stop at 100 calls a day, paid keys stop at 10,000 calls a day, and all traffic together stops at 100,000 metered calls a day. Limits reset at 00:00 UTC.</p>
 
   <h2>Where the data comes from</h2>
   <p>Each live read calls the Aave V3 Pool on Ethereum mainnet through Multicall3, using <code>getUserAccountData</code> for every account in the watchlist. The read is pinned to one block and tried on three public RPC hosts in order. If every host fails, the API returns a 503 error and no numbers. It never returns zero, a default or an old value as if it were fresh. Successful reads are cached at the edge for 12 seconds, about one Ethereum block.</p>
@@ -55,13 +55,13 @@
 
 curl -H "X-API-Key: YOUR_KEY" \
   https://aave-health-api.chronos707.workers.dev/v1/health</pre>
-  <p>Read the <a href="/docs">API docs</a> for every field, the single-account endpoint, usage checks and error codes. The OpenAPI file is at <a href="/openapi.json">/openapi.json</a>.</p>
+  <p>Read the <a href="/docs">API docs</a> for every field, the single-account endpoint, usage checks and error codes. The <a href="/capabilities">capabilities page</a> shows the pricing, update cadence and a real sample response read live. Machine-readable files are at <a href="/openapi.json">/openapi.json</a> and <a href="/apis.json">/apis.json</a>.</p>
 
   <h2>Limits of this feed</h2>
   <div class="note">This is market data, not financial advice. Health is a point-in-time read at one block and does not predict future health. The bonus is the nominal 5% figure used by the watch, not a per-collateral quote. The feed covers Ethereum mainnet only.</div>
 
   <footer>
-    <p>Aave Health Feed. Data source: Aave V3 Pool on Ethereum mainnet. See <a href="/docs">docs</a> and <a href="/openapi.json">OpenAPI</a>.</p>
+    <p>Aave Health Feed. Data source: Aave V3 Pool on Ethereum mainnet. See <a href="/docs">docs</a>, <a href="/capabilities">capabilities</a> and <a href="/openapi.json">OpenAPI</a>.</p>
   </footer>
 </main>
 </body>

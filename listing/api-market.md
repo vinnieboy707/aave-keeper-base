@@ -11,8 +11,16 @@ Read again at 2026-12-30 16:56 to 17:01 PST: https://api.market/ and https://api
 - Cost: free to list, no monthly platform fee. Platform fee up to 20%; seller keeps 80% (https://api.market/seller, read 2026-12-30 16:56 PST).
 - Requirements: an OpenAPI file (YAML or JSON), the backend base URL, backend authentication details (API Key header `X-API-Key` with the `MARKETPLACE_KEY` secret), product title and subtitle (under 160 characters), a detailed description with examples and cURLs, categories, at least one pricing plan, and a product that answers correctly through the API.market proxy. Store appearance takes a logo (use `listing/assets/logo.png`, 512x512) and a short store description; store name and slug are each at most 16 characters. Review takes 1 to 3 business days.
 - Logo: `listing/assets/logo.png` (512x512 PNG) and `listing/assets/logo.svg`.
-- Worker URL: live at https://aave-health-api.chronos707.workers.dev since 2026-12-30 17:04 PST (verified 17:15 PST: `/v1/health` HTTP 200, block 26746925).
-- Submitted: **nothing yet.** Needs Chenzo's login in the Seller Console. Everything is ready to paste.
+- Worker URL: live at https://aave-health-api.chronos707.workers.dev since 2026-12-30 17:04 PST (verified 2026-12-30 22:02:54 PST: `/v1/health` HTTP 200, block 26748350, 97 watched, 81 with debt, 16 zero debt, 18 hot, 0 below 1.00, 0 failed).
+- Capability page for the listing: https://aave-health-api.chronos707.workers.dev/capabilities (added on this branch; HTTP 404 on the live host until redeploy).
+- Product status at 2026-12-30 21:30 PST: product `aave-health-feed` created, **In Review**, checklist 3/3. Store setup 4/5; payout details are the last store step and only Chenzo can supply them (https://api.market/seller/chronos707/payout-details). Store page https://api.market/store/chronos707 returns HTTP 200 and shows the store description; it lists no products yet while the product is in review (checked 2026-12-30 22:01 PST).
+- Submitted: product and plans sent for review by Chenzo before 2026-12-30 21:30 PST. Review takes 1 to 3 business days.
+
+## Capability page (paste when the product or store can be edited)
+
+Public capability page: `https://aave-health-api.chronos707.workers.dev/capabilities`
+
+It states what the feed returns, the 97-account watchlist, every field, the update cadence (12-second edge cache, about one block), pricing ($29 a month for a 10,000-call daily limit, 300,000 calls a month; free 100 calls a day) and one real sample response read live at 2026-12-30 22:02:54 PST. Add this URL to the product description or store links after it is live.
 
 ## Title
 

@@ -48,4 +48,4 @@ Auth: `apiKey` in the X-API-Key header. HTTPS: Yes. CORS: Unknown. Description: 
 
 - PR: https://github.com/public-apis/public-apis/pull/11302
 - Opened: 2026-12-30 17:23 PST from fork `vinnieboy707/public-apis-1`, branch `add-aave-health-feed`.
-- State at 17:23 PST: open, link-check status pending, 0 comments. Bot and maintainer review are outside live facts.
+- State at 2026-12-30 22:02 PST: open, mergeable `unstable`, 0 comments. Two workflow runs (`Tests of validate package`, `Tests of push & pull`) are `action_required`, so CI waits on maintainer approval. Bot and maintainer review are outside live facts.

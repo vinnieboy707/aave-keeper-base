@@ -225,16 +225,35 @@ try {
   check("info page returns 200", home.status === 200 && home.text.includes("Live Aave health data feed"));
   const docs = await call(base, "/docs");
   check("docs page returns 200", docs.status === 200 && docs.text.includes("aave-health-feed/v1"));
+  const capabilities = await call(base, "/capabilities");
+  const capProps = capabilities.text;
+  check(
+    "capabilities page returns 200 with pricing, cadence and the live sample",
+    capabilities.status === 200 &&
+      capProps.includes('id="pricing"') &&
+      capProps.includes('id="sample"') &&
+      capProps.includes("$29 a month") &&
+      capProps.includes("100 calls a day") &&
+      capProps.includes("12 seconds") &&
+      capProps.includes("2026-12-30 22:02:54 PST") &&
+      capProps.includes('id="capability-sample"'),
+  );
   const spec = await call(base, "/openapi.json");
   check("openapi returns 200 with both paths", spec.status === 200 && Boolean(spec.json?.paths?.["/v1/health"]) && Boolean(spec.json?.paths?.["/v1/health/{address}"]));
   const apisJson = await call(base, "/apis.json");
+  const apiProps = Array.isArray(apisJson.json?.apis?.[0]?.properties) ? apisJson.json.apis[0].properties : [];
+  const hasProp = (type) => apiProps.some((p) => p?.type === type && typeof p?.description === "string" && p.description.length > 0);
   check(
-    "apis.json profile returns 200 with OpenAPI and docs links",
+    "apis.json profile returns 200 with endpoint, auth, pricing, samples and docs",
     apisJson.status === 200 &&
       apisJson.json?.name === "Aave Health Feed" &&
-      Array.isArray(apisJson.json?.apis?.[0]?.properties) &&
-      apisJson.json.apis[0].properties.some((p) => p?.type === "OpenAPI" && String(p?.url).endsWith("/openapi.json")) &&
-      apisJson.json.apis[0].properties.some((p) => p?.type === "Documentation" && String(p?.url).endsWith("/docs")),
+      apiProps.some((p) => p?.type === "OpenAPI" && String(p?.url).endsWith("/openapi.json")) &&
+      apiProps.some((p) => p?.type === "Documentation" && String(p?.url).endsWith("/docs")) &&
+      apiProps.some((p) => p?.type === "Capabilities" && String(p?.url).endsWith("/capabilities")) &&
+      hasProp("Authentication") &&
+      hasProp("Pricing") &&
+      hasProp("SampleRequest") &&
+      hasProp("SampleResponse"),
   );
   const healthz = await call(base, "/healthz");
   check("healthz returns 200", healthz.status === 200 && healthz.json?.ok === true);

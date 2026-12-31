@@ -1,10 +1,10 @@
 # Deploy the Worker and publish the listing
 
-Status: the Worker is **live** at https://aave-health-api.chronos707.workers.dev. It was deployed on 2026-12-30 17:04 PST from Chenzo's signed-in Cloudflare account (browser deploy). D1 database `aave-health-api` id `472d999d-3d86-4289-bca0-384945ae283f` is in `wrangler.jsonc`; the migration is applied remote; `ADMIN_TOKEN` and `MARKETPLACE_KEY` are set as Worker secrets. Live proof at 2026-12-30 17:15:43 PST: `GET /v1/health` HTTP 200, block 26746925, 97 watched, 81 with debt, 18 hot. `/apis.json` returns 404 until the latest branch is redeployed (`npx wrangler deploy`). Steps 1 and 2 below are kept for a rebuild or a custom domain. Step 4 and the API.market login are still open.
+Status: the Worker is **live** at https://aave-health-api.chronos707.workers.dev. It was deployed on 2026-12-30 17:04 PST from Chenzo's signed-in Cloudflare account (browser deploy). D1 database `aave-health-api` id `472d999d-3d86-4289-bca0-384945ae283f` is in `wrangler.jsonc`; the migration is applied remote; `ADMIN_TOKEN` and `MARKETPLACE_KEY` are set as Worker secrets. Live proof at 2026-12-30 22:02:54 PST: `GET /v1/health` HTTP 200, block 26748350, 97 watched, 81 with debt, 16 zero debt, 18 hot, 0 below 1.00. API.market product `aave-health-feed` is In Review (checklist 3/3); store setup is 4/5 and payout details are the last store step. This branch adds `/capabilities` and a full `/apis.json`; both return 404 until this branch is redeployed (`npx wrangler deploy`). Steps 1 and 2 below are kept for a rebuild or a custom domain.
 
 ## What is already built and checked
 
-- Worker source in `src/`, strict TypeScript, lint clean, 29 unit tests pass, 38 end-to-end guard checks pass against local wrangler dev and local D1 (`npm run verify`).
+- Worker source in `src/`, strict TypeScript, lint clean, 29 unit tests pass, end-to-end guard checks pass against local wrangler dev and local D1 (`npm run verify`), including `/capabilities` and the full `/apis.json` profile.
 - D1 schema in `migrations/0001_init.sql`: `api_keys` and `usage_day`.
 - OpenAPI file `openapi.json` for API.market import.
 - Listing content `listing/api-market.md`; payout steps `docs/PAYOUT.md`; research `docs/MARKETPLACE-RESEARCH.md`.
@@ -79,7 +79,7 @@ Read `docs/LISTING-SITES.md` first. The six links Chenzo sent, the verdict for e
 4. **QVeris** (directory with paid call gateway): no self-serve form found. Send the email draft in `listing/qveris.md` from his own email.
 5. **Shibui Finance** and **ROIC AI**: data vendors, cannot list us. See `listing/shibui.md` and `listing/roic.md`.
 
-The Worker also serves `GET /apis.json`, the machine-readable APIs.json profile, next to `/openapi.json`. If the deployed hostname or a custom domain differs from `https://aave-health-api.chronos707.workers.dev`, update `openapi.json`, `apis.json`, the API Source base URL and the examples before submitting.
+The Worker also serves `GET /apis.json`, the machine-readable APIs.json profile (name, description, endpoint, auth, pricing, sample request and sample response), next to `/openapi.json` and the public capability page `GET /capabilities`. If the deployed hostname or a custom domain differs from `https://aave-health-api.chronos707.workers.dev`, update `openapi.json`, `apis.json`, the API Source base URL and the examples before submitting.
 
 ## Operational facts
 

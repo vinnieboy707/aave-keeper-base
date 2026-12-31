@@ -64,6 +64,22 @@ const guards = [
     command: ["npm", "run", "check:docs"],
     expectRed: /FAIL docs\/LISTING-SITES\.md: missing link https:\/\/publicapis\.dev\//,
   },
+  {
+    name: "G8 capabilities sample: the capability page sample must cite the real California read time",
+    file: "src/pages/capabilities.html",
+    find: '"readAtCalifornia": "2026-12-30 22:02:54 PST"',
+    replace: '"readAtCalifornia": "2026-12-30 22:02:54 UTC"',
+    command: ["npm", "run", "check:docs"],
+    expectRed: /FAIL src\/pages\/capabilities\.html: sample response JSON does not match the live read/,
+  },
+  {
+    name: "G9 apis.json pricing: the profile must state the paid price and free tier",
+    file: "apis.json",
+    find: '"description": "Free: 100 calls a day via POST /v1/keys/free. Paid: $29 a month for a 10,000-call daily limit;',
+    replace: '"description": "Free: 100 calls a day via POST /v1/keys/free. Paid: a monthly fee for a 10,000-call daily limit;',
+    command: ["npm", "run", "check:docs"],
+    expectRed: /FAIL apis\.json: Pricing property must state \$29 a month and the free 100 calls a day/,
+  },
 ];
 
 function run(command) {

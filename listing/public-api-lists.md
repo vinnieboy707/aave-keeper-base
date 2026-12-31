@@ -46,4 +46,4 @@ Auth: `apiKey`. HTTPS: Yes. CORS: Unknown. Description has no ending punctuation
 
 - PR: https://github.com/public-api-lists/public-api-lists/pull/1339
 - Opened: 2026-12-30 17:24 PST from fork `vinnieboy707/public-api-lists`, branch `add-aave-health-feed`.
-- State at 17:24 PST: open, CI pending, 0 comments. Review is outside live facts.
+- State at 2026-12-30 22:02 PST: open, mergeable `blocked`, 0 comments. Three workflow runs (`Auto Label PR`, `Validate PR`, `Check New Links`) ended `startup_failure` (GitHub Actions did not start; not a content failure). Review is outside live facts.

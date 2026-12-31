@@ -32,7 +32,7 @@ function decodeEntities(text) {
 }
 
 // 1. Public pages: every heading is a full phrase of four or five words.
-const pageFiles = ["src/pages/home.html", "src/pages/docs.html"];
+const pageFiles = ["src/pages/home.html", "src/pages/docs.html", "src/pages/capabilities.html"];
 for (const file of pageFiles) {
   const html = read(file);
   if (html === "") continue;
@@ -141,6 +141,57 @@ if (docsHtml !== "") {
   if (["100 calls a day", "10,000 calls a day", "100,000", "x-api-market-key", "prod.api.market"].every((needle) => docsPlain.includes(needle))) {
     ok("src/pages/docs.html: plan limits and marketplace call details are stated");
   }
+}
+
+// 4b. Capabilities page carries the listing facts and a real live sample.
+const capHtml = read("src/pages/capabilities.html");
+if (capHtml !== "") {
+  const capPlain = decodeEntities(capHtml.replace(/<[^>]+>/g, " "));
+  const needed = ["97", "100 calls a day", "$29 a month", "10,000 calls a day", "300,000 calls a month", "12 seconds", "2026-12-30 22:02:54 PST", "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2"];
+  let capMissing = 0;
+  for (const needle of needed) {
+    if (!capPlain.includes(needle)) {
+      fail(`src/pages/capabilities.html: missing required statement \"${needle}\"`);
+      capMissing += 1;
+    }
+  }
+  for (const anchor of ['id="pricing"', 'id="sample"']) {
+    if (!capHtml.includes(anchor)) {
+      fail(`src/pages/capabilities.html: missing anchor ${anchor}`);
+      capMissing += 1;
+    }
+  }
+  const capMatch = /<pre id="capability-sample">([\s\S]*?)<\/pre>/.exec(capHtml);
+  if (capMatch === null) {
+    fail("src/pages/capabilities.html: the real sample response block is missing");
+    capMissing += 1;
+  } else {
+    try {
+      const sample = JSON.parse(decodeEntities(capMatch[1]));
+      const data = sample.data;
+      const usage = sample.usage;
+      const checks = [
+        data?.schema === "aave-health-feed/v1",
+        data?.block === "26748350",
+        data?.rpcHost === "https://mainnet.gateway.tenderly.co",
+        data?.counts?.watchlistSize === 97,
+        data?.counts?.withDebt === 81,
+        data?.counts?.zeroDebt === 16,
+        data?.counts?.hot === 18,
+        Array.isArray(data?.accounts) && data.accounts.length === 2,
+        data?.accounts?.[0]?.healthFactor === "1.000912728895206783",
+        data?.accounts?.[0]?.bonusUsd === "183066.2120080245",
+        Array.isArray(data?.zeroDebtAddresses) && data.zeroDebtAddresses.length === 16,
+        typeof data?.readAtCalifornia === "string" && data.readAtCalifornia === "2026-12-30 22:02:54 PST",
+        usage?.dailyLimit === 100 && usage?.plan === "free",
+      ];
+      if (checks.every(Boolean)) ok("src/pages/capabilities.html: real live sample parses and matches the read at 2026-12-30 22:02:54 PST");
+      else fail("src/pages/capabilities.html: sample response JSON does not match the live read of 2026-12-30 22:02:54 PST");
+    } catch (error) {
+      fail(`src/pages/capabilities.html: sample response is not valid JSON (${error instanceof Error ? error.message : "parse error"})`);
+    }
+  }
+  if (capMissing === 0) ok("src/pages/capabilities.html: account count, fields, cadence, pricing and live sample are stated with anchors");
 }
 
 // 5. OpenAPI spec is valid JSON and exposes both endpoints.
@@ -286,11 +337,25 @@ if (apisProfile !== "") {
     const hostOk = typeof api?.baseURL === "string" && api.baseURL === spec?.servers?.[0]?.url;
     const openapiOk = props.some((p) => p?.type === "OpenAPI" && typeof p?.url === "string" && p.url === `${api.baseURL}/openapi.json`);
     const docsOk = props.some((p) => p?.type === "Documentation" && typeof p?.url === "string" && p.url === `${api.baseURL}/docs`);
+    const propOf = (type) => props.find((p) => p?.type === type);
+    const capsOk = propOf("Capabilities")?.url === `${api.baseURL}/capabilities`;
+    const authOk = typeof propOf("Authentication")?.description === "string" && propOf("Authentication").description.includes("X-API-Key");
+    const pricingOk = typeof propOf("Pricing")?.description === "string" && propOf("Pricing").description.includes("$29") && propOf("Pricing").description.includes("100 calls a day");
+    const sampleReqOk = typeof propOf("SampleRequest")?.description === "string" && propOf("SampleRequest").description.includes("curl") && propOf("SampleRequest").description.includes("/v1/health");
+    const sampleResOk = typeof propOf("SampleResponse")?.description === "string" && propOf("SampleResponse").description.includes("2026-12-30 22:02:54 PST") && propOf("SampleResponse").description.includes("26748350");
+    const commonHas = (type) => Array.isArray(profile.common) && profile.common.some((p) => p?.type === type && typeof p?.url === "string");
     if (typeof profile.name !== "string" || profile.name.length === 0) fail("apis.json: name is missing");
+    if (typeof profile.description !== "string" || !profile.description.includes("$29") || !profile.description.includes("100 calls a day")) fail("apis.json: description must state the free and paid pricing");
     if (!hostOk) fail("apis.json: baseURL must match openapi.json servers[0].url");
     if (!openapiOk) fail("apis.json: OpenAPI property must point at /openapi.json on the baseURL");
     if (!docsOk) fail("apis.json: Documentation property must point at /docs on the baseURL");
-    if (hostOk && openapiOk && docsOk) ok("apis.json: valid profile with OpenAPI and docs links on the OpenAPI host");
+    if (!capsOk) fail("apis.json: Capabilities property must point at /capabilities on the baseURL");
+    if (!authOk) fail("apis.json: Authentication property must state the X-API-Key header");
+    if (!pricingOk) fail("apis.json: Pricing property must state $29 a month and the free 100 calls a day");
+    if (!sampleReqOk) fail("apis.json: SampleRequest property must include a curl request to /v1/health");
+    if (!sampleResOk) fail("apis.json: SampleResponse property must cite the live read at 2026-12-30 22:02:54 PST and block 26748350");
+    if (!commonHas("Authentication") || !commonHas("Pricing") || !commonHas("Capabilities")) fail("apis.json: common must carry Authentication, Pricing and Capabilities links");
+    if (hostOk && openapiOk && docsOk && capsOk && authOk && pricingOk && sampleReqOk && sampleResOk) ok("apis.json: valid profile with endpoint, auth, pricing, sample request, sample response, capabilities and docs links");
   } catch (error) {
     fail(`apis.json: invalid JSON (${error instanceof Error ? error.message : "parse error"})`);
   }
