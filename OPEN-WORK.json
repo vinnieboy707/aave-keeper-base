@@ -4782,6 +4782,23 @@
       "proof": "reports/reconcile-2026-12-30.md names all 6 wallets, 10 gaps with amount, wallet, chain, expected, actual, source and California read time; failed reads none; read-only"
     },
     {
+      "id": "fleet-audit-what-blocks-the-first-paying-live-li",
+      "title": "Fleet audit: what blocks the first paying live liquidation (2026-12-30)",
+      "state": "done",
+      "opened": "2026-12-31T01:53:35Z",
+      "next": "Fleet: resync integrity and vocabulary canon to clear the 3 failing unit tests, update stale READINESS/GO-NO-GO/spec/REGISTER claims and their test pins, wire the ten fire guardrails into the live send path, fix src/balance-report.ts:112. Chenzo: set alert env, top up Base operator 0.00005284 ETH, use an accepted Supabase key name and pass a council trade proposal, choose chain/contract, open the send gate, and wait for a positive live route.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-31T01:53:45Z",
+          "note": "freebuff: Read-only fleet audit of origin/main 9f5c3dd2: direct chain reads on Ethereum/Base/Arbitrum, three-chain preflight, unit tests and gate checks, stale readiness and contract claims, fire-guardrail and council-gate gaps, System 1 send gate, Base operator shortfall, and the Chenzo-only list"
+        }
+      ],
+      "closed": "2026-12-31T01:53:45Z",
+      "proof": "Audit report committed with exact file, line and read-time evidence; no key value printed, no send or contract change"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
