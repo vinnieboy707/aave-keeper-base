@@ -28,6 +28,7 @@
 <body>
 <main>
   <h1>Aave health feed API docs</h1>
+  <p class="lead"><strong>Purpose:</strong> live Aave borrower health and liquidation bonus feed across mainnet, Base and Arbitrum, 100 free calls per day, $29/month for 300,000 units. The current live watchlist holds 97 Ethereum mainnet accounts; Base and Arbitrum One had 0 qualifying accounts at the December 20, 2026 scan. Full plans are on the <a href="/pricing">pricing page</a>.</p>
   <p class="lead">Base URL: <code>https://aave-health-api.chronos707.workers.dev</code>. All responses are JSON. All numbers are exact decimal strings, so no precision is lost.</p>
   <p>On API.market, call the product URL shown on the listing and send your API.market key. Calls through API.market are metered and limited by API.market plans. The endpoints below are the same endpoints API.market proxies to.</p>
 
@@ -238,7 +239,7 @@
   <div class="note">Market data only, not financial advice. Health is a point-in-time read at one block and does not predict future health. The bonus is the nominal 5% watch bonus, not a per-collateral quote. The feed covers Ethereum mainnet only; Base and Arbitrum One had 0 qualifying accounts at the December 20, 2026 scan. A failed read is refused, never reported as zero.</div>
 
   <footer>
-    <p>Aave Health Feed. See the <a href="/">overview page</a>, the <a href="/capabilities">capabilities page</a> and the <a href="/openapi.json">OpenAPI file</a>.</p>
+    <p>Aave Health Feed. See the <a href="/">overview page</a>, the <a href="/pricing">pricing page</a>, the <a href="/capabilities">capabilities page</a> and the <a href="/openapi.json">OpenAPI file</a>.</p>
   </footer>
 </main>
 </body>

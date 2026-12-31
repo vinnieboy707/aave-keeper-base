@@ -255,8 +255,20 @@ try {
       hasProp("SampleRequest") &&
       hasProp("SampleResponse"),
   );
+  const pricing = await call(base, "/pricing");
+  check(
+    "pricing page returns 200 with the purpose statement and plans",
+    pricing.status === 200 &&
+      pricing.text.includes('id="purpose"') &&
+      pricing.text.includes("live Aave borrower health and liquidation bonus feed across mainnet, Base and Arbitrum, 100 free calls per day, $29/month for 300,000 units") &&
+      pricing.text.includes("$29 a month") &&
+      pricing.text.includes("300,000 units") &&
+      pricing.text.includes("100 calls a day"),
+  );
   const healthz = await call(base, "/healthz");
   check("healthz returns 200", healthz.status === 200 && healthz.json?.ok === true);
+  const health = await call(base, "/health");
+  check("health returns 200 for monitoring", health.status === 200 && health.json?.ok === true && health.json?.service === "aave-health-api");
 
   // G1: auth guard.
   const noKey = await call(base, "/v1/health");
@@ -338,6 +350,43 @@ try {
   check("admin usage lists key A, key C and marketplace calls", au?.keys?.some((row) => row.id === keyAId && row.calls === 2) && au?.marketplaceGatewayCalls === 1);
   const adminNoToken = await call(base, "/admin/usage");
   check("admin usage refuses a missing token 401", adminNoToken.status === 401);
+
+  // Usage and revenue tracker: calls by plan, money starts at $0.00.
+  const utcDay = new Date().toISOString().slice(0, 10);
+  const revenueBefore = await call(base, `/admin/revenue?day=${utcDay}`, { headers: { "X-Admin-Token": ADMIN } });
+  const rev0 = revenueBefore.json?.data;
+  check(
+    "admin revenue reports calls by plan and starts at $0.00",
+    revenueBefore.status === 200 &&
+      rev0?.totals?.calls === GLOBAL_CAP &&
+      rev0?.totals?.freeCalls === 3 &&
+      rev0?.totals?.paidCalls === 1 &&
+      rev0?.totals?.marketplaceCalls === 1 &&
+      rev0?.totals?.revenueUsd === "0.00" &&
+      rev0?.totals?.sales === 0,
+    JSON.stringify(rev0?.totals),
+  );
+  const revenueNoToken = await call(base, "/admin/revenue");
+  check("admin revenue refuses a missing token 401", revenueNoToken.status === 401);
+  const badSale = await call(base, "/admin/revenue", {
+    method: "POST",
+    headers: { "X-Admin-Token": ADMIN, "Content-Type": "application/json" },
+    body: JSON.stringify({ source: "api.market", amountUsd: "29.005" }),
+  });
+  check("admin revenue rejects a bad amount 400", badSale.status === 400 && badSale.json?.error?.code === "INVALID_SALE");
+  const sale = await call(base, "/admin/revenue", {
+    method: "POST",
+    headers: { "X-Admin-Token": ADMIN, "Content-Type": "application/json" },
+    body: JSON.stringify({ day: utcDay, source: "api.market", amountUsd: "29.00", note: "e2e sale" }),
+  });
+  check("admin revenue records one confirmed sale", sale.status === 201 && sale.json?.data?.amountUsd === "29.00" && sale.json?.data?.source === "api.market");
+  const revenueAfter = await call(base, `/admin/revenue?day=${utcDay}`, { headers: { "X-Admin-Token": ADMIN } });
+  const rev1 = revenueAfter.json?.data;
+  check(
+    "admin revenue shows the recorded dollars once",
+    revenueAfter.status === 200 && rev1?.totals?.revenueUsd === "29.00" && rev1?.totals?.sales === 1 && rev1?.revenueEntries?.length === 1,
+    JSON.stringify(rev1?.totals),
+  );
 
   // G4: upstream failure is refused, never zero or stale.
   const failing = await startWorker({

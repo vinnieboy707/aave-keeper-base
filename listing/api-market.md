@@ -16,11 +16,15 @@ Read again at 2026-12-30 16:56 to 17:01 PST: https://api.market/ and https://api
 - Product status at 2026-12-31 00:41 PST: no public change. The seller console state still needs Chenzo's login, so **In Review** (checklist 3/3, read 2026-12-30 21:30 PST) and store setup 4/5 are the last recorded console facts. Public reads at 2026-12-31 00:41 PST: https://api.market/store/chronos707 returns HTTP 200 and shows the store description "Chronos707 builds paid data APIs for on-chain markets..." with an empty `hasOfferCatalog` (`itemListElement: []`) and the text "No APIs available in this store yet." No product page is public: https://api.market/store/chronos707/aave-health-feed, https://api.market/apis/aave-health-feed, https://api.market/api/aave-health-feed and https://api.market/product/aave-health-feed all return HTTP 404. https://api.market/search?q=Aave+Health+Feed returns HTTP 200 but lists no product (only the query text). The gateway https://prod.api.market/api/v1/chronos707/aave-health-feed/v1/health returns HTTP 400 `No x-api-market-key or x-magicapi-key defined in headers` with no buyer key, so the proxy route is wired. Payout details are still the last store step and only Chenzo can supply them (https://api.market/seller/chronos707/payout-details).
 - Submitted: product and plans sent for review by Chenzo before 2026-12-30 21:30 PST. Review takes 1 to 3 business days.
 
-## Capability page (paste when the product or store can be edited)
+## Capability and pricing pages (paste when the product or store can be edited)
 
 Public capability page: `https://aave-health-api.chronos707.workers.dev/capabilities`
 
-It states what the feed returns, the 97-account watchlist, every field, the update cadence (12-second edge cache, about one block), pricing ($29 a month for a 10,000-call daily limit, 300,000 calls a month; free 100 calls a day) and one real sample response read live at 2026-12-30 22:02:54 PST. Add this URL to the product description or store links after it is live.
+Public pricing and docs page: `https://aave-health-api.chronos707.workers.dev/pricing`
+
+Purpose statement for the listing: **Live Aave borrower health and liquidation bonus feed across mainnet, Base and Arbitrum, 100 free calls per day, $29/month for 300,000 units.**
+
+The capability page states what the feed returns, the 97-account watchlist, every field, the update cadence (12-second edge cache, about one block), pricing ($29 a month for 300,000 units, about a 10,000-call daily limit; free 100 calls a day) and one real sample response read live at 2026-12-30 22:02:54 PST. The pricing page states the purpose, every plan, the limits and how to buy. Add both URLs to the product description or store links after they are live. Health status is at `https://aave-health-api.chronos707.workers.dev/health`.
 
 ## Title
 
@@ -39,9 +43,11 @@ Live Aave V3 health factor, debt, collateral and nominal liquidation bonus for a
 
 ## Long description
 
+**Purpose: live Aave borrower health and liquidation bonus feed across mainnet, Base and Arbitrum, 100 free calls per day, $29/month for 300,000 units.**
+
 **Live Aave V3 account health for the Ethereum mainnet watchlist.**
 
-Aave Health Feed returns live health numbers for a fixed 97-account Ethereum mainnet watchlist. Every response is read from the Aave V3 Pool at one pinned block. Nothing is simulated and nothing is stale.
+Aave Health Feed returns live health numbers for a fixed 97-account Ethereum mainnet watchlist. Every response is read from the Aave V3 Pool at one pinned block. Nothing is simulated and nothing is stale. The December 20, 2026 Base and Arbitrum One scan found 0 qualifying accounts, so the live feed currently serves Ethereum mainnet accounts only.
 
 Each account carries:
 
@@ -186,6 +192,8 @@ As written in the long description under "Example response".
 
 ## Review checklist
 
+- Purpose statement is shown at the top of the description, the home page, the docs page, the pricing page and the capability page.
+- Listing links `/pricing`, `/docs`, `/capabilities` and `/health`; these return 200 after the latest branch is deployed.
 - Title clearly says what the API does.
 - Subtitle is 126 characters, under 160.
 - Description is detailed and includes cURL and an example response.

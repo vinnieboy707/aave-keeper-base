@@ -24,9 +24,11 @@ import {
   type Plan,
 } from "./keys";
 import { meterCall, MeteringError, readDayUsage } from "./metering";
+import { readRevenueReport, recordSale, RevenueError } from "./revenue";
 import capabilitiesHtml from "./pages/capabilities.html";
 import docsHtml from "./pages/docs.html";
 import homeHtml from "./pages/home.html";
+import pricingHtml from "./pages/pricing.html";
 import apisProfile from "../apis.json";
 import openapi from "../openapi.json";
 import { FEED_SOURCE, WATCHLIST_ADDRESSES, WATCHLIST_BY_ADDRESS } from "./watchlist";
@@ -461,6 +463,32 @@ async function handleAdmin(
       },
     });
   }
+  if (path === "/admin/revenue" && method === "GET") {
+    const today = utcDay(now);
+    const dayParam = url.searchParams.get("day");
+    const from = url.searchParams.get("from") ?? dayParam ?? today;
+    const to = url.searchParams.get("to") ?? dayParam ?? today;
+    try {
+      const report = await readRevenueReport(env.DB, from, to);
+      return jsonResponse(200, { data: report });
+    } catch (error) {
+      if (error instanceof RevenueError) throw new ApiError(400, "INVALID_REVENUE_QUERY", error.message);
+      throw error;
+    }
+  }
+  if (path === "/admin/revenue" && method === "POST") {
+    const body = await readJsonBody(request, 2048);
+    try {
+      const sale = await recordSale(env.DB, body, now);
+      return jsonResponse(201, {
+        data: sale,
+        note: "Sale recorded in the revenue ledger. This does not charge any buyer or change any plan.",
+      });
+    } catch (error) {
+      if (error instanceof RevenueError) throw new ApiError(400, "INVALID_SALE", error.message);
+      throw error;
+    }
+  }
   throw new ApiError(404, "NOT_FOUND", "No admin route matches this path and method.");
 }
 
@@ -473,13 +501,14 @@ async function route(request: Request, env: AppEnv, ctx: ExecutionContext): Prom
   if (method === "GET" && path === "/") return htmlResponse(200, homeHtml);
   if (method === "GET" && (path === "/docs" || path === "/docs/")) return htmlResponse(200, docsHtml);
   if (method === "GET" && path === "/capabilities") return htmlResponse(200, capabilitiesHtml);
+  if (method === "GET" && path === "/pricing") return htmlResponse(200, pricingHtml);
   if (method === "GET" && path === "/openapi.json") {
     return jsonResponse(200, openapi, { "Cache-Control": "public, max-age=300" });
   }
   if (method === "GET" && path === "/apis.json") {
     return jsonResponse(200, apisProfile, { "Cache-Control": "public, max-age=300" });
   }
-  if (method === "GET" && path === "/healthz") {
+  if (method === "GET" && (path === "/health" || path === "/healthz")) {
     return jsonResponse(200, { ok: true, service: "aave-health-api", time: new Date().toISOString() });
   }
 
@@ -534,7 +563,7 @@ async function route(request: Request, env: AppEnv, ctx: ExecutionContext): Prom
       { "Cache-Control": "no-store" },
     );
   }
-  if (path === "/admin/keys" || path.startsWith("/admin/keys/") || path === "/admin/usage") {
+  if (path === "/admin/keys" || path.startsWith("/admin/keys/") || path === "/admin/usage" || path === "/admin/revenue") {
     return handleAdmin(request, env, config, now, path, url);
   }
   throw new ApiError(404, "NOT_FOUND", "No route matches this path. See /docs for the API reference.");

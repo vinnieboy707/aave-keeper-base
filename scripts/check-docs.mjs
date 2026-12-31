@@ -32,7 +32,7 @@ function decodeEntities(text) {
 }
 
 // 1. Public pages: every heading is a full phrase of four or five words.
-const pageFiles = ["src/pages/home.html", "src/pages/docs.html", "src/pages/capabilities.html"];
+const pageFiles = ["src/pages/home.html", "src/pages/docs.html", "src/pages/capabilities.html", "src/pages/pricing.html"];
 for (const file of pageFiles) {
   const html = read(file);
   if (html === "") continue;
@@ -194,6 +194,45 @@ if (capHtml !== "") {
   if (capMissing === 0) ok("src/pages/capabilities.html: account count, fields, cadence, pricing and live sample are stated with anchors");
 }
 
+// 4c. Pricing page states the purpose, plans and limits, and links to the docs.
+const pricingHtml = read("src/pages/pricing.html");
+if (pricingHtml !== "") {
+  const pricingPlain = decodeEntities(pricingHtml.replace(/<[^>]+>/g, " "));
+  const needed = [
+    "Purpose:",
+    "live Aave borrower health and liquidation bonus feed across mainnet, Base and Arbitrum, 100 free calls per day, $29/month for 300,000 units",
+    "100 calls a day",
+    "$29 a month",
+    "300,000 units",
+    "100,000 metered calls a day",
+    "/docs",
+    "/pricing",
+    "/health",
+  ];
+  let pricingMissing = 0;
+  for (const needle of needed) {
+    if (!pricingPlain.includes(needle)) {
+      fail(`src/pages/pricing.html: missing required statement \"${needle}\"`);
+      pricingMissing += 1;
+    }
+  }
+  if (!pricingHtml.includes('id="purpose"')) {
+    fail("src/pages/pricing.html: missing purpose anchor");
+    pricingMissing += 1;
+  }
+  if (pricingMissing === 0) ok("src/pages/pricing.html: purpose statement, plans, limits and docs links are present");
+}
+for (const file of ["src/pages/home.html", "src/pages/capabilities.html"]) {
+  const html = read(file);
+  if (html === "" || !html.includes("live Aave borrower health and liquidation bonus feed across mainnet, Base and Arbitrum, 100 free calls per day, $29/month for 300,000 units")) {
+    fail(`${file}: missing the purpose statement`);
+  } else if (!html.includes('href="/pricing"')) {
+    fail(`${file}: missing a link to /pricing`);
+  } else {
+    ok(`${file}: purpose statement is shown and links to /pricing`);
+  }
+}
+
 // 5. OpenAPI spec is valid JSON and exposes both endpoints.
 const specText = read("openapi.json");
 if (specText !== "") {
@@ -234,7 +273,7 @@ if (rapid !== "" && !rapid.includes("25%")) fail("listing/rapidapi.md: must name
 if (rapid !== "") ok("listing/rapidapi.md: secondary listing content is present");
 
 // 7. Required research, payout, deploy and remaining-items documents exist and cite sources.
-for (const file of ["docs/MARKETPLACE-RESEARCH.md", "docs/PAYOUT.md", "docs/DEPLOY.md", "docs/REMAINING.md", "README.md"]) {
+for (const file of ["docs/MARKETPLACE-RESEARCH.md", "docs/PAYOUT.md", "docs/DEPLOY.md", "docs/REMAINING.md", "docs/REVENUE.md", "README.md"]) {
   const text = read(file);
   if (text === "") continue;
   if (!/https:\/\//.test(text)) fail(`${file}: no source link found`);
@@ -259,7 +298,7 @@ if (research !== "") {
 
 // 8. No secret-shaped strings in pages, listings or docs.
 const secretPattern = /(ahk_[A-Za-z0-9_-]{40,}|service_role|SUPABASE_SERVICE|eyJhbGciOi)/;
-for (const file of [...pageFiles, "listing/api-market.md", "listing/rapidapi.md", "listing/publicapis.md", "listing/apis-io.md", "listing/qveris.md", "listing/shibui.md", "listing/roic.md", "listing/public-apis-org.md", "listing/public-api-lists.md", "listing/apis-guru.md", "docs/MARKETPLACE-RESEARCH.md", "docs/LISTING-SITES.md", "docs/PAYOUT.md", "docs/DEPLOY.md", "docs/REMAINING.md", "README.md"]) {
+for (const file of [...pageFiles, "listing/api-market.md", "listing/rapidapi.md", "listing/publicapis.md", "listing/apis-io.md", "listing/qveris.md", "listing/shibui.md", "listing/roic.md", "listing/public-apis-org.md", "listing/public-api-lists.md", "listing/apis-guru.md", "docs/MARKETPLACE-RESEARCH.md", "docs/LISTING-SITES.md", "docs/PAYOUT.md", "docs/DEPLOY.md", "docs/REMAINING.md", "docs/REVENUE.md", "README.md"]) {
   const text = read(file);
   if (text === "") continue;
   if (secretPattern.test(text)) fail(`${file}: contains a secret-shaped string`);
@@ -339,6 +378,8 @@ if (apisProfile !== "") {
     const docsOk = props.some((p) => p?.type === "Documentation" && typeof p?.url === "string" && p.url === `${api.baseURL}/docs`);
     const propOf = (type) => props.find((p) => p?.type === type);
     const capsOk = propOf("Capabilities")?.url === `${api.baseURL}/capabilities`;
+    const pricingUrlOk = propOf("Pricing")?.url === `${api.baseURL}/pricing`;
+    const statusOk = propOf("Status")?.url === `${api.baseURL}/health`;
     const authOk = typeof propOf("Authentication")?.description === "string" && propOf("Authentication").description.includes("X-API-Key");
     const pricingOk = typeof propOf("Pricing")?.description === "string" && propOf("Pricing").description.includes("$29") && propOf("Pricing").description.includes("100 calls a day");
     const sampleReqOk = typeof propOf("SampleRequest")?.description === "string" && propOf("SampleRequest").description.includes("curl") && propOf("SampleRequest").description.includes("/v1/health");
@@ -350,12 +391,14 @@ if (apisProfile !== "") {
     if (!openapiOk) fail("apis.json: OpenAPI property must point at /openapi.json on the baseURL");
     if (!docsOk) fail("apis.json: Documentation property must point at /docs on the baseURL");
     if (!capsOk) fail("apis.json: Capabilities property must point at /capabilities on the baseURL");
+    if (!pricingUrlOk) fail("apis.json: Pricing property must point at /pricing on the baseURL");
+    if (!statusOk) fail("apis.json: Status property must point at /health on the baseURL");
     if (!authOk) fail("apis.json: Authentication property must state the X-API-Key header");
     if (!pricingOk) fail("apis.json: Pricing property must state $29 a month and the free 100 calls a day");
     if (!sampleReqOk) fail("apis.json: SampleRequest property must include a curl request to /v1/health");
     if (!sampleResOk) fail("apis.json: SampleResponse property must cite the live read at 2026-12-30 22:02:54 PST and block 26748350");
     if (!commonHas("Authentication") || !commonHas("Pricing") || !commonHas("Capabilities")) fail("apis.json: common must carry Authentication, Pricing and Capabilities links");
-    if (hostOk && openapiOk && docsOk && capsOk && authOk && pricingOk && sampleReqOk && sampleResOk) ok("apis.json: valid profile with endpoint, auth, pricing, sample request, sample response, capabilities and docs links");
+    if (hostOk && openapiOk && docsOk && capsOk && pricingUrlOk && statusOk && authOk && pricingOk && sampleReqOk && sampleResOk) ok("apis.json: valid profile with endpoint, auth, pricing, sample request, sample response, capabilities, pricing page and health links");
   } catch (error) {
     fail(`apis.json: invalid JSON (${error instanceof Error ? error.message : "parse error"})`);
   }

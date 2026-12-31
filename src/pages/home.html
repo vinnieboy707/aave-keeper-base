@@ -28,6 +28,7 @@
 <body>
 <main>
   <h1>Live Aave health data feed</h1>
+  <p class="lead"><strong>Purpose:</strong> live Aave borrower health and liquidation bonus feed across mainnet, Base and Arbitrum, 100 free calls per day, $29/month for 300,000 units.</p>
   <p class="lead">A paid API that returns live Aave V3 account health for a fixed 97-account Ethereum mainnet watchlist. Each call reads the chain at one pinned block and returns exact values: health factor, debt, collateral, liquidation threshold and the nominal liquidation bonus.</p>
 
   <h2>What this feed covers</h2>
@@ -55,13 +56,13 @@
 
 curl -H "X-API-Key: YOUR_KEY" \
   https://aave-health-api.chronos707.workers.dev/v1/health</pre>
-  <p>Read the <a href="/docs">API docs</a> for every field, the single-account endpoint, usage checks and error codes. The <a href="/capabilities">capabilities page</a> shows the pricing, update cadence and a real sample response read live. Machine-readable files are at <a href="/openapi.json">/openapi.json</a> and <a href="/apis.json">/apis.json</a>.</p>
+  <p>Read the <a href="/docs">API docs</a> for every field, the single-account endpoint, usage checks and error codes. The <a href="/pricing">pricing page</a> states the plans and the purpose of the feed. The <a href="/capabilities">capabilities page</a> shows the pricing, update cadence and a real sample response read live. Machine-readable files are at <a href="/openapi.json">/openapi.json</a> and <a href="/apis.json">/apis.json</a>. Monitoring is at <a href="/health">/health</a>.</p>
 
   <h2>Limits of this feed</h2>
   <div class="note">This is market data, not financial advice. Health is a point-in-time read at one block and does not predict future health. The bonus is the nominal 5% figure used by the watch, not a per-collateral quote. The feed covers Ethereum mainnet only.</div>
 
   <footer>
-    <p>Aave Health Feed. Data source: Aave V3 Pool on Ethereum mainnet. See <a href="/docs">docs</a>, <a href="/capabilities">capabilities</a> and <a href="/openapi.json">OpenAPI</a>.</p>
+    <p>Aave Health Feed. Data source: Aave V3 Pool on Ethereum mainnet. See <a href="/docs">docs</a>, <a href="/pricing">pricing</a>, <a href="/capabilities">capabilities</a> and <a href="/openapi.json">OpenAPI</a>.</p>
   </footer>
 </main>
 </body>

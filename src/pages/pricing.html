@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aave Health Feed: pricing and free plan</title>
+<meta name="description" content="Pricing for the Aave Health Feed API: live Aave borrower health and liquidation bonus feed across mainnet, Base and Arbitrum, 100 free calls per day, $29/month for 300,000 units.">
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #ffffff; color: #17212b; font: 17px/1.65 Georgia, "Times New Roman", serif; }
+  main { max-width: 780px; margin: 0 auto; padding: 72px 9vw 112px; }
+  h1 { font-size: 2.15rem; line-height: 1.2; margin: 0 0 20px; letter-spacing: -0.01em; }
+  h2 { font-size: 1.35rem; line-height: 1.3; margin: 52px 0 12px; }
+  p, li { margin: 0 0 14px; }
+  ul, ol { padding-left: 22px; margin: 0 0 16px; }
+  a { color: #0b5394; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.86em; }
+  code { background: #f2f4f7; padding: 1px 5px; border-radius: 3px; }
+  pre { background: #f6f8fa; border: 1px solid #dde3ea; border-radius: 6px; padding: 14px 16px; overflow-x: auto; line-height: 1.5; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 18px; font-size: 0.94em; }
+  th, td { text-align: left; border-bottom: 1px solid #dde3ea; padding: 8px 10px 8px 0; vertical-align: top; }
+  .lead { font-size: 1.12rem; color: #33414f; }
+  .purpose { background: #f2f7fc; border-left: 4px solid #0b5394; padding: 16px 20px; margin: 0 0 24px; font-size: 1.16rem; color: #17212b; }
+  .note { background: #fbf8ef; border-left: 3px solid #c9a227; padding: 12px 16px; margin: 18px 0; }
+  footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid #dde3ea; font-size: 0.92rem; color: #50606f; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Aave health feed pricing</h1>
+  <p class="purpose" id="purpose"><strong>Purpose:</strong> live Aave borrower health and liquidation bonus feed across mainnet, Base and Arbitrum, 100 free calls per day, $29/month for 300,000 units.</p>
+  <p class="lead">Every call returns exact health factor, debt, collateral, liquidation threshold and nominal liquidation bonus for a fixed watchlist, read from the Aave V3 Pool at one pinned block.</p>
+
+  <h2>Coverage today and limits</h2>
+  <p>The live watchlist holds 97 borrower accounts on Ethereum mainnet. The watch rule is debt of at least $100,000 and a health factor at or below 1.10 at the last scan. The count was 95 at the December 20, 2026 scan, which covered Base and Arbitrum One and found 0 qualifying accounts on each, and 97 after the mainnet addition. So the api currently serves Ethereum mainnet accounts; Base and Arbitrum One have no qualifying accounts to serve yet.</p>
+
+  <h2>Plans and call limits</h2>
+  <table>
+    <tr><th>Plan</th><th>Price</th><th>Calls included</th><th>How to get it</th></tr>
+    <tr><td>Free</td><td>$0</td><td>100 calls a day</td><td><code>POST /v1/keys/free</code>. No card, no sign-up. The key is shown once.</td></tr>
+    <tr><td>Pro</td><td>$29 a month</td><td>300,000 units a month (about 10,000 calls a day)</td><td>Subscribe on API.market, product <code>aave-health-feed</code>. When the units run out, calls stop. No overage charge.</td></tr>
+    <tr><td>API.market free trial</td><td>$0</td><td>700 calls in 7 days</td><td>One trial per customer on API.market. Calls stop when the 700 calls run out.</td></tr>
+    <tr><td>All traffic</td><td>Included</td><td>100,000 metered calls a day</td><td>Hard edge cap for the whole Worker. Past the cap every call is refused with HTTP 503 until 00:00 UTC.</td></tr>
+  </table>
+  <p>Daily limits count one UTC calendar day and reset at 00:00 UTC. A cache hit still counts as one call. An address outside the watchlist returns HTTP 404 and costs no call.</p>
+
+  <h2>How to buy paid access</h2>
+  <ol>
+    <li>Open the product page on <a href="https://api.market/store/chronos707">API.market store chronos707</a>. The product is <code>aave-health-feed</code>.</li>
+    <li>Pick the Pro plan: $29 a month for 300,000 units. API.market handles the payment, the buyer key and the plan quota.</li>
+    <li>Call the product URL with your API.market key in the <code>x-api-market-key</code> header. API.market proxies the call to this Worker.</li>
+  </ol>
+  <pre>curl "https://prod.api.market/api/v1/chronos707/aave-health-feed/v1/health" \
+  -H "x-api-market-key: YOUR_API_MARKET_KEY"</pre>
+  <p>A direct paid key is issued only after payment is confirmed, with a 10,000-call daily limit at the edge. Ask through the store contact or the <a href="/docs">docs page</a>.</p>
+
+  <h2>Start with a free key</h2>
+  <pre>curl -X POST https://aave-health-api.chronos707.workers.dev/v1/keys/free
+
+curl -H "X-API-Key: YOUR_KEY" \
+  https://aave-health-api.chronos707.workers.dev/v1/health</pre>
+  <p>Check your remaining calls with <code>GET /v1/usage</code>. It costs no call.</p>
+
+  <h2>Read the API docs</h2>
+  <p>The <a href="/docs">API docs page</a> (<code>/docs</code>) explains every response field, every error code, the single-account endpoint and the 12-second edge cache. This page lives at <code>/pricing</code>. The <a href="/capabilities">capabilities page</a> shows a real live sample response. Machine-readable files are at <a href="/openapi.json">/openapi.json</a> and <a href="/apis.json">/apis.json</a>. Health monitoring is at <a href="/health">/health</a>.</p>
+
+  <h2>Limits of this feed</h2>
+  <div class="note">This is market data, not financial advice. Health is a point-in-time read at one block and does not predict future health. The bonus is the nominal 5% figure used by the watch, not a per-collateral quote. The bonus is the same for every account and depends on the watched debt only.</div>
+
+  <footer>
+    <p>Aave Health Feed. See <a href="/">overview</a>, <a href="/docs">docs</a>, <a href="/capabilities">capabilities</a>, <a href="/pricing">pricing</a> and <a href="/openapi.json">OpenAPI</a>.</p>
+  </footer>
+</main>
+</body>
+</html>

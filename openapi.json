@@ -3,7 +3,7 @@
   "info": {
     "title": "Aave Health Feed",
     "version": "1.0.0",
-    "description": "Live Aave V3 account health and nominal liquidation bonus for the 97-account Ethereum mainnet watchlist. Every call returns exact fixed-point values read at one pinned block. Auth: X-API-Key header (or x-api-market-key through the API.market gateway). Free key: POST /v1/keys/free, 100 calls a day. Paid: $29 a month for a 10,000-call daily limit (300,000 calls a month) on API.market. Capabilities, pricing and a live sample: https://aave-health-api.chronos707.workers.dev/capabilities"
+    "description": "Purpose: live Aave borrower health and liquidation bonus feed across mainnet, Base and Arbitrum, 100 free calls per day, $29/month for 300,000 units. Live Aave V3 account health and nominal liquidation bonus for the 97-account Ethereum mainnet watchlist. Every call returns exact fixed-point values read at one pinned block. Auth: X-API-Key header (or x-api-market-key through the API.market gateway). Free key: POST /v1/keys/free, 100 calls a day. Paid: $29 a month for 300,000 units (about a 10,000-call daily limit) on API.market. Pricing page: https://aave-health-api.chronos707.workers.dev/pricing. Docs: https://aave-health-api.chronos707.workers.dev/docs. Capabilities and a live sample: https://aave-health-api.chronos707.workers.dev/capabilities"
   },
   "servers": [
     {
