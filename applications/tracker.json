@@ -4,7 +4,7 @@
   "items": [
     {
       "id": "nlnet",
-      "name": "NLnet \u2014 Restack / CodeSupply call (NGI Zero)",
+      "name": "NLnet — Restack / CodeSupply call (NGI Zero)",
       "kind": "grant",
       "link": "https://nlnet.nl/propose",
       "deadline": "2027-01-03 12:00 CET (03:00 PST)",
@@ -22,7 +22,7 @@
         "Eligibility: anyone, but Restack needs a European dimension: 60% of the grant goes to team members from Horizon Europe-eligible countries. US is not eligible unless the project is exceptional.",
         "R&D must be the primary objective. AI-related projects are out of scope for Restack (unless GenAI already used by >1M people). Pure maintenance is not eligible.",
         "Output must be published under an OSI-approved open-source license.",
-        "Fields and limits: fund; title; website/repos; summary <=1000 chars; request EUR 5,000\u201350,000 + budget breakdown <=4000 chars; comparison with other projects <=4000; technical challenges <=4000; ecosystem <=2000; background <=2000; other funding <=1000.",
+        "Fields and limits: fund; title; website/repos; summary <=1000 chars; request EUR 5,000–50,000 + budget breakdown <=4000 chars; comparison with other projects <=4000; technical challenges <=4000; ecosystem <=2000; background <=2000; other funding <=1000.",
         "AI disclosure: say if generative AI wrote the proposal, name the model and purpose, paste prompts (<=8000 chars). Proposals must be by humans.",
         "Rate cap EUR 65/hour. Default duration 12 months. No required attachments (max 50 MB)."
       ],
@@ -127,7 +127,7 @@
         "Deadline: full proposal 4 Mar 2027, 5:00 p.m. submitting organization's local time. A Project Pitch is required first and invites to the next two deadlines.",
         "Eligibility: US for-profit small business with fewer than 500 employees, at least 51% owned and controlled by US citizens or permanent residents; individuals cannot apply. Needs a SAM.gov UEI before the Pitch, plus Research.gov and SBA company registry.",
         "Project Pitch questions and limits: Technology Innovation <=3,500 characters; Technical Objectives and Challenges <=3,500; Market Opportunity <=1,750; Company and Team <=1,750. One pending Pitch per company; max 3 per project.",
-        "Warning: a Federal Register notice of 17 Dec 2026 proposes nine questions of 250\u2013500 words (3,000 total) before the 4 Mar 2027 cycle. Re-check the page before drafting.",
+        "Warning: a Federal Register notice of 17 Dec 2026 proposes nine questions of 250–500 words (3,000 total) before the 4 Mar 2027 cycle. Re-check the page before drafting.",
         "Award: Phase I up to USD 305,000; Phase II up to USD 1,250,000. Full proposal includes a 15-page Project Description, budget and justification, biosketches."
       ],
       "gaps": [
@@ -252,7 +252,7 @@
     },
     {
       "id": "supabase-api",
-      "name": "Supabase \u2014 API Engineer (Remote, AMER)",
+      "name": "Supabase — API Engineer (Remote, AMER)",
       "kind": "job",
       "link": "https://jobs.ashbyhq.com/supabase/620bcab3-787c-4ffe-bd37-5d45e209925e",
       "deadline": "rolling (posted 15 Dec 2026; max 3 applications per 60 days)",
@@ -272,7 +272,7 @@
       ],
       "gaps": [
         "Resume has placeholders for phone, LinkedIn and GitHub, and no dates or measurable results.",
-        "Resume shows one role (2024\u2013present) and independent study, so the 5+ years requirement is not evidenced. Do not claim years Chenzo cannot show.",
+        "Resume shows one role (2024–present) and independent study, so the 5+ years requirement is not evidenced. Do not claim years Chenzo cannot show.",
         "Two short written answers did not exist.",
         "Not sent on 2026-12-31: blocked on work authorization, visa sponsorship and passport country."
       ],
@@ -288,11 +288,12 @@
         "final resume PDF"
       ],
       "research": "applications/research/job-supabase-api.md",
-      "draft": "applications/drafts/job-supabase-api.md"
+      "draft": "applications/drafts/job-supabase-api.md; resume applications/resume/Vincent_Edward_Hernandez_Jr_Resume_Supabase_2027-01-01.pdf",
+      "resume": "applications/resume/Vincent_Edward_Hernandez_Jr_Resume_Supabase_2027-01-01.pdf"
     },
     {
       "id": "clickhouse-console-api",
-      "name": "ClickHouse \u2014 Sr. Software Engineer, Console Core API (USD 175K\u2013230K)",
+      "name": "ClickHouse — Sr. Software Engineer, Console Core API (USD 175K–230K)",
       "kind": "job",
       "link": "https://jobs.ashbyhq.com/clickhouse/c324f19f-67d6-43ca-97ba-4a76a98a809a",
       "deadline": "rolling (posted 28 Dec 2026)",
@@ -300,12 +301,12 @@
       "status": "drafted",
       "owner": "Chenzo (submit) + Buffy (draft cover text)",
       "submitter": "Not sent. Live Ashby form checked 2027-01-01: Your Location, sponsorship Yes/No and AI consent Yes/No are marked required (*), so the form does not accept an application without them. The URL field (LinkedIn, website or GitHub) is optional.",
-      "location": "applications/drafts/job-clickhouse-console-api.md; interview kit applications/interview-kit/clickhouse-console-api/",
+      "location": "applications/drafts/job-clickhouse-console-api.md; interview kit applications/interview-kit/clickhouse-console-api/; resume applications/resume/Vincent_Edward_Hernandez_Jr_Resume_ClickHouse_2027-01-01.pdf",
       "existing_draft": "resume only (same resume as above)",
       "score_fit": "2/5",
       "score_complete": "1/5 before audit, 3/5 after draft",
       "requirements": [
-        "Live title is 'Sr. Software Engineer - Console Core API' (posted 28 Dec 2026). Pay USD 175K\u2013230K. Remote, restricted to US, France, Germany, Ireland, Italy, Portugal, Spain, Sweden, UK.",
+        "Live title is 'Sr. Software Engineer - Console Core API' (posted 28 Dec 2026). Pay USD 175K–230K. Remote, restricted to US, France, Germany, Ireland, Italy, Portugal, Spain, Sweden, UK.",
         "Requirements: 6+ years backend engineering on large distributed systems under high traffic; strong TypeScript/Node.js; large public APIs (OpenAPI contracts, versioning, compatibility); production operations (databases, caches, queues, tracing, metrics, SLOs); uses AI coding tools well and honestly.",
         "Application fields (Ashby form checked live 2027-01-01): resume file*, name*, email*, Your Location*, sponsorship Yes/No*, AI consent Yes/No* ('I am consenting to the use of AI for evaluating my candidacy'); LinkedIn/website/GitHub URL is optional; US EEO is voluntary.",
         "Official interview process (clickhouse.com/careers, read 2027-01-01): apply, recruiter intro call, hiring manager, team, leadership, offer with reference check. No official coding test published.",
@@ -327,12 +328,13 @@
         "whether he has been invited to an interview"
       ],
       "research": "applications/research/job-clickhouse-console-api.md",
-      "draft": "applications/drafts/job-clickhouse-console-api.md;",
-      "interview_kit": "applications/interview-kit/clickhouse-console-api/README.md"
+      "draft": "applications/drafts/job-clickhouse-console-api.md; resume applications/resume/Vincent_Edward_Hernandez_Jr_Resume_ClickHouse_2027-01-01.pdf",
+      "interview_kit": "applications/interview-kit/clickhouse-console-api/README.md",
+      "resume": "applications/resume/Vincent_Edward_Hernandez_Jr_Resume_ClickHouse_2027-01-01.pdf"
     },
     {
       "id": "resend-trust-safety",
-      "name": "Resend \u2014 Backend Engineer, Trust and Safety (USD 165K\u2013220K)",
+      "name": "Resend — Backend Engineer, Trust and Safety (USD 165K–220K)",
       "kind": "job",
       "link": "https://jobs.ashbyhq.com/resend/7da26fc5-1958-43f2-97dd-7df9a8256119",
       "deadline": "rolling (posted 30 Dec 2026)",
@@ -345,7 +347,7 @@
       "score_fit": "3/5",
       "score_complete": "1/5 before audit, 3/5 after draft",
       "requirements": [
-        "Americas posting (posted 30 Dec 2026): USD 165,000\u2013220,000. Remote, based in the Americas or European time zones. On-call rotation.",
+        "Americas posting (posted 30 Dec 2026): USD 165,000–220,000. Remote, based in the Americas or European time zones. On-call rotation.",
         "Requirements: 8+ years software engineering with substantial production backend operations; led technical direction; queues/async/distributed systems; fail-safe design with false positives treated as bugs; AWS, CDK, Datadog; API and relational data design; Postgres and Redis in production; fluent English; overlap with Americas hours.",
         "Application fields: name, email, resume upload; two required written answers ('Why do you want to join Resend?' and the anti-abuse metrics/case question); 'Are you in an Americas time zone?' Yes/No; country of residence; LinkedIn (required); GitHub; X; other; how you heard about us.",
         "No visa question on the form."
@@ -365,7 +367,8 @@
         "real years of production backend work"
       ],
       "research": "applications/research/job-resend-trust-safety.md",
-      "draft": "applications/drafts/job-resend-trust-safety.md"
+      "draft": "applications/drafts/job-resend-trust-safety.md; resume applications/resume/Vincent_Edward_Hernandez_Jr_Resume_Resend_2027-01-01.pdf",
+      "resume": "applications/resume/Vincent_Edward_Hernandez_Jr_Resume_Resend_2027-01-01.pdf"
     },
     {
       "id": "kors",
@@ -376,7 +379,7 @@
       "deadline_group": "rolling",
       "status": "drafted",
       "owner": "Chenzo (approve and send) + Buffy (draft text)",
-      "submitter": "none yet \u2014 needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
+      "submitter": "none yet — needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
       "location": "applications/drafts/outreach-10-emails.md",
       "existing_draft": "sales/emails.md #1 and sales/emails.json (138 words)",
       "score_fit": "4/5",
@@ -410,7 +413,7 @@
       "deadline_group": "rolling",
       "status": "drafted",
       "owner": "Chenzo (approve and send) + Buffy (draft text)",
-      "submitter": "none yet \u2014 needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
+      "submitter": "none yet — needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
       "location": "applications/drafts/outreach-10-emails.md",
       "existing_draft": "sales/emails.md #2 and sales/emails.json (149 words)",
       "score_fit": "4/5",
@@ -442,7 +445,7 @@
       "deadline_group": "rolling",
       "status": "drafted",
       "owner": "Chenzo (approve and send) + Buffy (draft text)",
-      "submitter": "none yet \u2014 needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
+      "submitter": "none yet — needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
       "location": "applications/drafts/outreach-10-emails.md",
       "existing_draft": "sales/emails.md #3 and sales/emails.json (139 words)",
       "score_fit": "4/5",
@@ -474,7 +477,7 @@
       "deadline_group": "rolling",
       "status": "drafted",
       "owner": "Chenzo (approve and send) + Buffy (draft text)",
-      "submitter": "none yet \u2014 needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
+      "submitter": "none yet — needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
       "location": "applications/drafts/outreach-10-emails.md",
       "existing_draft": "sales/emails.md #4 and sales/emails.json (154 words)",
       "score_fit": "4/5",
@@ -506,7 +509,7 @@
       "deadline_group": "rolling",
       "status": "drafted",
       "owner": "Chenzo (approve and send) + Buffy (draft text)",
-      "submitter": "none yet \u2014 needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
+      "submitter": "none yet — needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
       "location": "applications/drafts/outreach-10-emails.md",
       "existing_draft": "sales/emails.md #5 and sales/emails.json (148 words)",
       "score_fit": "4/5",
@@ -538,7 +541,7 @@
       "deadline_group": "rolling",
       "status": "drafted",
       "owner": "Chenzo (approve and send) + Buffy (draft text)",
-      "submitter": "none yet \u2014 needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
+      "submitter": "none yet — needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
       "location": "applications/drafts/outreach-10-emails.md",
       "existing_draft": "sales/emails.md #6 and sales/emails.json (150 words)",
       "score_fit": "4/5",
@@ -570,7 +573,7 @@
       "deadline_group": "rolling",
       "status": "drafted",
       "owner": "Chenzo (approve and send) + Buffy (draft text)",
-      "submitter": "none yet \u2014 needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
+      "submitter": "none yet — needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
       "location": "applications/drafts/outreach-10-emails.md",
       "existing_draft": "sales/emails.md #7 and sales/emails.json (150 words)",
       "score_fit": "4/5",
@@ -602,7 +605,7 @@
       "deadline_group": "rolling",
       "status": "drafted",
       "owner": "Chenzo (approve and send) + Buffy (draft text)",
-      "submitter": "none yet \u2014 needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
+      "submitter": "none yet — needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
       "location": "applications/drafts/outreach-10-emails.md",
       "existing_draft": "sales/emails.md #8 and sales/emails.json (154 words)",
       "score_fit": "4/5",
@@ -634,7 +637,7 @@
       "deadline_group": "rolling",
       "status": "drafted",
       "owner": "Chenzo (approve and send) + Buffy (draft text)",
-      "submitter": "none yet \u2014 needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
+      "submitter": "none yet — needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
       "location": "applications/drafts/outreach-10-emails.md",
       "existing_draft": "sales/emails.md #9 and sales/emails.json (150 words)",
       "score_fit": "4/5",
@@ -666,7 +669,7 @@
       "deadline_group": "rolling",
       "status": "drafted",
       "owner": "Chenzo (approve and send) + Buffy (draft text)",
-      "submitter": "none yet \u2014 needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
+      "submitter": "none yet — needs Chenzo's yes on exact text, plus RESEND_API_KEY and FROM_EMAIL",
       "location": "applications/drafts/outreach-10-emails.md",
       "existing_draft": "sales/emails.md #10 and sales/emails.json (155 words)",
       "score_fit": "4/5",
@@ -704,7 +707,7 @@
       "score_fit": "4/5",
       "score_complete": "3/5 before audit, 5/5 after refinement",
       "requirements": [
-        "QVeris has no public provider signup or submission form. support@qveris.ai is the only published address for integration questions (1\u20132 business day reply).",
+        "QVeris has no public provider signup or submission form. support@qveris.ai is the only published address for integration questions (1–2 business day reply).",
         "Provider profile pages show a 'Claim / correct' link, and the toolkit supports private/org/public service visibility. Ask which route to use.",
         "Not public: intake requirements, who sets the per-call price, provider revenue share, payout schedule, KYC. Ask explicitly.",
         "Lead with: API name, base URL, OpenAPI link, auth model, test endpoint, docs, description, category, proposed price.",
@@ -725,7 +728,7 @@
       "name": "Shield Funding application (Sebastian Lenis)",
       "kind": "funding",
       "link": "Gmail thread 'SHIELD FUNDING APPLICATION' (Dec 14 & 16 2026)",
-      "deadline": "rolling \u2014 lender follow-up; no posted date",
+      "deadline": "rolling — lender follow-up; no posted date",
       "deadline_group": "rolling",
       "status": "submitted",
       "owner": "Chenzo",
@@ -739,7 +742,7 @@
         "Get exact APR, origination fee, repayment schedule and total cost before accepting any terms.",
         "Confirm whether funding needs a hard credit pull and whether a personal guarantee is required.",
         "Do not accept terms until APR and fees are in writing.",
-        "Business capital \u2014 confirm which legal entity and EIN the application names."
+        "Business capital — confirm which legal entity and EIN the application names."
       ],
       "gaps": [
         "Sent. Audit finding: the thread shows no completed application; the text asks for written terms before completing it.",
@@ -756,12 +759,12 @@
       "id": "cashbackloans",
       "name": "CashBackLoans application follow-up (4 messages)",
       "kind": "funding",
-      "link": "Gmail thread 'Loan Application Follow Up' (Dec 15\u201317 2026)",
-      "deadline": "rolling \u2014 lender asked for more info to finish review",
+      "link": "Gmail thread 'Loan Application Follow Up' (Dec 15–17 2026)",
+      "deadline": "rolling — lender asked for more info to finish review",
       "deadline_group": "rolling",
       "status": "awaiting info",
       "owner": "Chenzo",
-      "submitter": "Chenzo (application already sent by him; lender replies Dec 15\u201317 2026)",
+      "submitter": "Chenzo (application already sent by him; lender replies Dec 15–17 2026)",
       "location": "Google Drive 'Real Loan Opportunities & Spam Audit' (2026-12-18)",
       "existing_draft": "no inquiry draft exists",
       "score_fit": "2/5",
@@ -770,7 +773,7 @@
         "List exactly what information the lender asked for before sending anything more.",
         "Verify APR and fees before submitting additional personal data.",
         "Confirm whether a hard credit pull will occur.",
-        "Personal loan \u2014 check the licensing of the lender before sharing documents.",
+        "Personal loan — check the licensing of the lender before sharing documents.",
         "Never send SSN, bank login or ID by email."
       ],
       "gaps": [
@@ -790,7 +793,7 @@
       "name": "BusinessLoans.com funding options inquiry (Megan Turner & Jason C. McGrath)",
       "kind": "funding",
       "link": "Gmail thread 'Funding options' (Dec 14 & 17 2026)",
-      "deadline": "rolling \u2014 no hard credit pull noted",
+      "deadline": "rolling — no hard credit pull noted",
       "deadline_group": "rolling",
       "status": "submitted",
       "owner": "Chenzo",
@@ -818,10 +821,10 @@
     },
     {
       "id": "lendingtree",
-      "name": "LendingTree business funding \u2014 'Good Vibe Ice LLC' (up to USD 1,000,000)",
+      "name": "LendingTree business funding — 'Good Vibe Ice LLC' (up to USD 1,000,000)",
       "kind": "funding",
       "link": "Gmail thread (Dec 15 2026)",
-      "deadline": "rolling \u2014 marketplace offers; no posted date",
+      "deadline": "rolling — marketplace offers; no posted date",
       "deadline_group": "rolling",
       "status": "drafted",
       "owner": "Chenzo",
@@ -857,7 +860,7 @@
       "deadline_group": "rolling",
       "status": "drafted",
       "owner": "Chenzo",
-      "submitter": "not a submission \u2014 internal audit document",
+      "submitter": "not a submission — internal audit document",
       "location": "Google Drive document id 1mIXEofvi0EqPi7A-wUKB1Rt-2D5HJiLefmgJ_5ndVOM (PDF copy id 1Dn7OHU0j9goraV_CZdC7yGU7zu1ksbGI)",
       "existing_draft": "Drive doc (read 2026-12-31)",
       "score_fit": "3/5",
@@ -873,7 +876,7 @@
         "No terms, amounts or deadlines recorded for any of the four lenders.",
         "Lists Shield Funding and CashBackLoans as 'application' and BusinessLoans/LendingTree as inquiry, but no written evidence is attached.",
         "No lender identity or licence check.",
-        "Recommends sharing personal data before terms are in writing \u2014 order should be reversed."
+        "Recommends sharing personal data before terms are in writing — order should be reversed."
       ],
       "needs_chenzo": [
         "confirm the four threads' current status",
@@ -884,14 +887,14 @@
     },
     {
       "id": "car-lease-quote",
-      "name": "Car lease quote request \u2014 Thurston Auto Plaza (Gmail draft)",
+      "name": "Car lease quote request — Thurston Auto Plaza (Gmail draft)",
       "kind": "form",
       "link": "https://mail.google.com/mail/u/0/#drafts?compose=r-5482902356849401380",
       "deadline": "rolling (Gmail draft r-5482902356849401380, created 2026-12-20 20:01 PST, not sent, no recipient set)",
       "deadline_group": "rolling",
       "status": "drafted",
       "owner": "Chenzo",
-      "submitter": "none yet \u2014 unsent Gmail draft with no To address",
+      "submitter": "none yet — unsent Gmail draft with no To address",
       "location": "Gmail draft r-5482902356849401380",
       "existing_draft": "Gmail draft: 'Quote request: 2026 Civic Sport, stock 2226121, $0 due at signing lease'",
       "score_fit": "4/5",
@@ -903,7 +906,7 @@
         "Include a recipient address (currently empty) and a reply request."
       ],
       "gaps": [
-        "No recipient (To) set \u2014 cannot send.",
+        "No recipient (To) set — cannot send.",
         "Interior/exterior and trim should be confirmed against stock 2226121 before sending.",
         "Not a grant/job item; text left unchanged."
       ],

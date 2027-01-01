@@ -4,6 +4,8 @@ Status: DRAFTED, not submitted. Apply at https://jobs.ashbyhq.com/supabase/620bc
 
 Fit: 2/5. Weak on the stated bar: the posting asks for 5+ years of backend API development and the resume shows one role (2024–present) and independent study. Do not claim years Chenzo cannot show. Send only if he is comfortable being screened out on years.
 
+Resume to upload: applications/resume/Vincent_Edward_Hernandez_Jr_Resume_Supabase_2027-01-01.pdf (tailored to this role).
+
 ## Form fields (fill from Chenzo's own data)
 - Name: Vincent Edward Hernandez (Chenzo)
 - Email: vinnieboy707@gmail.com

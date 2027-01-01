@@ -7,7 +7,7 @@ Fit: 3/5. Better fit than the other two on the written case answer, still weak o
 ## Form fields (filled on 2026-12-31)
 - Name: Vincent Edward Hernandez (Chenzo)
 - Email: vinnieboy707@gmail.com
-- Resume upload: applications/resume/Vincent_Edward_Hernandez_Jr_Resume_2026-12-31.pdf (placeholders filled with the facts Chenzo gave; the 2024–Present role kept as in the May 2026 resume)
+- Resume upload (retry): applications/resume/Vincent_Edward_Hernandez_Jr_Resume_Resend_2027-01-01.pdf (tailored to this role; use on the next submit attempt)
 - Are you in an Americas time zone? Yes (Ukiah, California, Pacific Time)
 - What country are you based in? United States
 - LinkedIn (required): https://www.linkedin.com/in/vincent-hernandez-200870459

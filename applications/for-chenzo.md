@@ -7,6 +7,11 @@
 - BusinessLoans.com — sent to Megan Turner and Jason McGrath at their Reply-To addresses (15:47 PST). Asks for written terms.
 - Sent from Chenzo's connected Gmail because RESEND_API_KEY was not in the environment. Full text in `applications/sent-log.md`.
 
+## Ready for you (no answer needed)
+- Tailored resumes added for ClickHouse, Supabase and Resend at `applications/resume/Vincent_Edward_Hernandez_Jr_Resume_<ClickHouse|Supabase|Resend>_2027-01-01.pdf`. Use these instead of the general resume when you submit.
+- A generic interview kit template is at `applications/interview-kit/_template/`. Copy it for any future role.
+- ClickHouse re-checked on 2027-01-01 (second pass): no invitation in Gmail, the Ashby form still marks Location, sponsorship Yes/No and AI consent Yes/No as required, and the official seven-step process on clickhouse.com/careers is unchanged. Nothing was sent.
+
 ## The short list — answers only Chenzo can give
 1. **Work authorization (US) and visa sponsorship** — Supabase asks both Yes/No. ClickHouse asks sponsorship Yes/No.
 2. **Passport country** — Supabase asks.

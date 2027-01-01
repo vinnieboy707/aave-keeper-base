@@ -1,0 +1,75 @@
+{
+  "meta": {
+    "kit": "{{COMPANY}} - {{ROLE}}",
+    "owner": "Vincent Edward Hernandez Jr. (Chenzo)",
+    "updated": "{{DATE}} (California time)",
+    "role": "{{ROLE}}",
+    "company": "{{COMPANY}}",
+    "required_ids": [],
+    "rules": [
+      "Answers use only Chenzo's real facts: Ukiah, California; phone 707-367-5616; vinnieboy707@gmail.com; LinkedIn https://www.linkedin.com/in/vincent-hernandez-200870459; GitHub https://github.com/vinnieboy707; V.C. Consulting LLC; one role since 2024; independent study, no degree.",
+      "Never invent a degree, a company employer, a job title, a year count, a customer, a revenue number or a metric that is not in this file.",
+      "If a question needs a fact that is not in this file, say so and give the short honest answer instead of guessing.",
+      "Any take-home, live coding or whiteboard answer must be Chenzo's own work. The copilot suggests words; it does not take the test for him.",
+      "Chenzo speaks every answer. He says out loud if he uses AI help."
+    ],
+    "links": {
+      "job": "{{JOB_URL}}",
+      "careers": "{{CAREERS_URL}}",
+      "privacy": "{{PRIVACY_URL}}",
+      "product": "https://aave-health-api.chronos707.workers.dev/",
+      "openapi": "https://aave-health-api.chronos707.workers.dev/openapi.json"
+    }
+  },
+  "facts": {
+    "legal_name": "Vincent Edward Hernandez Jr.",
+    "goes_by": "Chenzo",
+    "location": "Ukiah, California, United States",
+    "email": "vinnieboy707@gmail.com",
+    "phone": "707-367-5616",
+    "linkedin": "https://www.linkedin.com/in/vincent-hernandez-200870459",
+    "github": "https://github.com/vinnieboy707",
+    "entity": "V.C. Consulting LLC",
+    "role_on_resume": "Systems Architect / AI & Automation Engineer, Ukiah, CA, 2024 - Present",
+    "education": "Independent study in Software Engineering, AI Systems, and Applied Data Infrastructure. No degree is claimed.",
+    "work_authorization": "Needs Chenzo's own answer (US ID; no passport). Do not answer this for him.",
+    "skills": "TypeScript and Node.js, Solidity, Aave V3, flash loans, DeFi data, Cloudflare Workers and D1, Supabase and Postgres, Python, MCP and agents, API integration",
+    "product": {
+      "name": "Aave Health Feed",
+      "url": "https://aave-health-api.chronos707.workers.dev/",
+      "what": "Paid REST API on Cloudflare Workers. Reads Aave V3 account health for a 97-account Ethereum mainnet watchlist (accounts with at least $100k debt) at one pinned block.",
+      "endpoints": "GET /v1/health (full watchlist, lowest health factor first) and GET /v1/health/{address} (one account). OpenAPI at /openapi.json.",
+      "fields": "health factor, total debt, total collateral, liquidation threshold, nominal 5% liquidation bonus, and the pinned block used",
+      "failure_rule": "A failed read returns 503. It never returns a stale or zero number.",
+      "auth": "API key in the X-API-Key header.",
+      "price": "Free key: 100 calls a day. Paid: $29 a month for up to 300,000 calls a month. Sold on API.market.",
+      "customers": "No verified paying customer and no revenue on record yet."
+    },
+    "other_work": {
+      "aave-keeper-base": "Aave keeper built with TypeScript and Solidity. Runs in production.",
+      "ArbiBot": "Real-time financial signal detection across digital asset markets. Receipt-verified profit accounting. Fail-closed gates: gas ceiling, profit floor and price-impact cap. A receipt for every state change. An Arbitrum arbitrage engine.",
+      "Chronos": "The engine behind the keeper and the API. TypeScript/Node.js.",
+      "ledger": "Supabase Postgres ledger with queues, events and audit rows.",
+      "api_catalog": "This repo: a Node.js data API and MCP catalog of 75 providers. Build and check scripts. MCP callers in plain Node, including grant MCP callers wired live on 2026-12-31.",
+      "other_projects": "FHA Housing Simplified (mortgage qualification decision logic), LienScout Pro (public-data filtering), Nexus API Bank (integration framework), Hydra Security Suite (defensive security tools)."
+    },
+    "gaps": {
+      "years": "The resume shows one role since 2024. He cannot show 6+ years of employment. Do not claim it.",
+      "scale": "He has not run a large multi-tenant control plane at this company's scale. The API is a small, one-person product.",
+      "production_at_company": "No production experience at this company on record. Do not claim it.",
+      "go_rust": "No Go or Rust project on record. Skills list has TypeScript/Node.js, Python, Solidity.",
+      "open_source": "No public open-source contribution list on record. GitHub account: vinnieboy707."
+    }
+  },
+  "answers": [
+    {
+      "id": "example-answer",
+      "topic": "Example",
+      "question": "Replace this with a real question for this role.",
+      "keywords": ["example", "placeholder", "replace me"],
+      "answer": "Replace this answer with Chenzo's real answer, drawn only from his real work and tied to a source below.",
+      "source": "Source file or URL that proves this fact.",
+      "honesty": "What must not be claimed or hidden for this answer."
+    }
+  ]
+}

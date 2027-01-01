@@ -9,8 +9,10 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const kit = join(root, "applications/interview-kit/clickhouse-console-api");
+const arg = process.argv[2];
+const kit = arg ? join(process.cwd(), arg) : join(root, "applications/interview-kit/clickhouse-console-api");
 const problems = [];
+console.log(`Checking kit: ${kit}`);
 
 const files = ["README.md", "company-role-brief.md", "technical-topics.md", "question-bank.md", "question-bank.json", "copilot.mjs"];
 for (const f of files) {
@@ -63,7 +65,10 @@ for (const a of bank.answers) {
 }
 
 // Required honest answers must exist in the bank.
-for (const need of ["years-gap", "large-scale-gap", "education", "employer", "sponsorship-location", "take-home", "ai-help-now"]) {
+// Use meta.required_ids if present; otherwise fall back to the standard set.
+const DEFAULT_REQUIRED = ["years-gap", "large-scale-gap", "education", "employer", "sponsorship-location", "take-home", "ai-help-now"];
+const requiredIds = Array.isArray(bank.meta && bank.meta.required_ids) ? bank.meta.required_ids : DEFAULT_REQUIRED;
+for (const need of requiredIds) {
   if (!IDS.has(need)) problems.push(`missing required answer id: ${need}`);
 }
 

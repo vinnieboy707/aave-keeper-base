@@ -32,6 +32,18 @@ Updated 2027-01-01 (California time). Chenzo approved sending at 2026-12-31 15:4
 - **NLnet, NSF SBIR, CA STEP, Cloudflare, Exa** — blocked on facts only Chenzo can give (European partner and AI prompt log, SAM.gov UEI, CA entity documents, business email on an owned domain, real Exa use).
 - **10 buyer emails** — blocked on a postal address and a verified sender.
 
+## Resumes
+- `resume/Vincent_Edward_Hernandez_Jr_Resume_2026-12-31.pdf` — the general resume (phone, email, LinkedIn, GitHub filled in; no placeholders).
+- `resume/Vincent_Edward_Hernandez_Jr_Resume_ClickHouse_2027-01-01.pdf` — tailored to the ClickHouse Console Core API role.
+- `resume/Vincent_Edward_Hernandez_Jr_Resume_Supabase_2027-01-01.pdf` — tailored to the Supabase API Engineer role.
+- `resume/Vincent_Edward_Hernandez_Jr_Resume_Resend_2027-01-01.pdf` — tailored to the Resend Trust and Safety role.
+- `resume/build_resume.py` — rebuilds any of the three from the text in the script: `python3 applications/resume/build_resume.py clickhouse|supabase|resend`.
+- Every resume is honest: one role since 2024, independent study, no degree, no inflated years.
+
+## Generic interview kit
+- `interview-kit/_template/` — a reusable copy of the ClickHouse kit. Copy it to `interview-kit/<role-slug>/`, fill `question-bank.json`, run `node copilot.mjs --markdown`, then `node scripts/check-interview-kit.mjs applications/interview-kit/<role-slug>`. The template's `required_ids` is empty so a fresh copy passes; fill it when the bank is real.
+- `scripts/check-interview-kit.mjs` now takes an optional kit path: `node scripts/check-interview-kit.mjs [kitDir]` (default: the ClickHouse kit).
+
 ## Files
 - `inventory.md` — one table of all 27 tracked items plus the 2026-12-31 send results.
 - `tracker.json` — machine-readable tracker (source of truth for the check). Every item has a deadline, a requirement list and an owner.

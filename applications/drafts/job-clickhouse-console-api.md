@@ -6,7 +6,7 @@ Privacy notice: https://clickhouse.com/legal/applicant-privacy-notice
 Fit: 2/5. Weak on the stated bar: 6+ years backend engineering on large distributed systems under high traffic. The resume shows one role since 2024. Do not claim years Chenzo cannot show.
 
 ## Form fields (fill from Chenzo's own data)
-- Resume upload: ________ (fix phone, LinkedIn, GitHub placeholders in the Drive PDF first)
+- Resume upload: applications/resume/Vincent_Edward_Hernandez_Jr_Resume_ClickHouse_2027-01-01.pdf (tailored to this role; phone, email, LinkedIn and GitHub filled in; no placeholders)
 - Name: Vincent Edward Hernandez (Chenzo)
 - Email: vinnieboy707@gmail.com
 - LinkedIn profile, personal website, or GitHub URL: ________ (GitHub https://github.com/vinnieboy707 is available; LinkedIn/website from Chenzo)

@@ -149,3 +149,13 @@ Vincent Hernandez
 ## Environment errors
 - `RESEND_API_KEY`: not set. Resend was not used. Gmail integration was used for the three emails above.
 - GrantSonar MCP first search call at 15:45 PST returned `{"error": "Search temporarily unavailable"}`. Later calls returned empty results for specific queries; the broad query "business" at 15:59 PST returned 5 records (see `applications/research/grant-portals-mcp.md`).
+
+## 2027-01-01 second pass — ClickHouse recheck and system additions (California time)
+
+- Re-checked ClickHouse again: Gmail search `from:clickhouse.com OR from:ashbyhq.com` returned 0 messages. No interview invitation.
+- Re-read https://clickhouse.com/careers: the seven-step process (Apply, recruiter intro call, hiring manager, team, leadership, offer with reference check, welcome aboard) is unchanged. No coding test is published.
+- Re-read the Ashby job post: required fields unchanged (Name, Email, Resume, Your Location, sponsorship Yes/No, AI consent Yes/No); LinkedIn/website/GitHub URL optional; US EEO voluntary. Pay USD 175K–230K. Nothing was sent.
+- Added tailored resumes for ClickHouse, Supabase and Resend at `applications/resume/`.
+- Added a generic interview kit template at `applications/interview-kit/_template/`.
+- Made `scripts/check-interview-kit.mjs` accept an optional kit path.
+- No send was made in this pass.

@@ -52,6 +52,15 @@ Sources checked fresh: this repo and its branches, /mnt/archil/buffy/work (does 
 | 26 | "Real Loan Opportunities & Spam Audit" document | doc | Drive id 1mIXEofvi0EqPi7A-wUKB1Rt-2D5HJiLefmgJ_5ndVOM | rolling | drafted | Google Drive | not a submission |
 | 27 | Car lease quote request — Thurston Auto Plaza | form | Gmail draft r-5482902356849401380 | rolling | drafted, no recipient | Gmail draft | none |
 
+## Tailored resumes (added 2027-01-01)
+- `applications/resume/Vincent_Edward_Hernandez_Jr_Resume_ClickHouse_2027-01-01.pdf` — tailored to the ClickHouse Console Core API role.
+- `applications/resume/Vincent_Edward_Hernandez_Jr_Resume_Supabase_2027-01-01.pdf` — tailored to the Supabase API Engineer role.
+- `applications/resume/Vincent_Edward_Hernandez_Jr_Resume_Resend_2027-01-01.pdf` — tailored to the Resend Trust and Safety role.
+- Rebuild any of them with `python3 applications/resume/build_resume.py clickhouse|supabase|resend`.
+
+## Generic interview kit (added 2027-01-01)
+- `applications/interview-kit/_template/` — reusable kit for any future role. Copy, fill `question-bank.json`, run `node copilot.mjs --markdown`, then `node scripts/check-interview-kit.mjs applications/interview-kit/<role-slug>`.
+
 ## Out of scope but seen
 - 23 Dec 2026 email to exparte@mendocino.courts.ca.gov: written opposition to a TRO request, sent by Chenzo. A legal filing, not a grant/job/outreach item. Not audited here.
 - Chronos daily reports to vinnieboy707@gmail.com: automated internal reports.
