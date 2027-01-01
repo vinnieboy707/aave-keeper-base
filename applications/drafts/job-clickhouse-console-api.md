@@ -1,6 +1,6 @@
 # ClickHouse — Sr. Software Engineer, Console Core API — draft application
 
-Status: DRAFTED, not submitted. Apply at https://jobs.ashbyhq.com/clickhouse/c324f19f-67d6-43ca-97ba-4a76a98a809a (Ashby). Posted 28 Dec 2026. Pay USD 175K–230K. Remote: US, France, Germany, Ireland, Italy, Portugal, Spain, Sweden, UK.
+Status: DRAFTED, NOT SUBMITTED (confirmed again 2027-01-01: the live Ashby form marks Location, sponsorship Yes/No and AI consent Yes/No as required `*`; the URL field is optional; no interview invitation found in Gmail). Interview kit: `applications/interview-kit/clickhouse-console-api/`. Apply at https://jobs.ashbyhq.com/clickhouse/c324f19f-67d6-43ca-97ba-4a76a98a809a (Ashby). Posted 28 Dec 2026. Pay USD 175K–230K. Remote: US, France, Germany, Ireland, Italy, Portugal, Spain, Sweden, UK.
 Privacy notice: https://clickhouse.com/legal/applicant-privacy-notice
 
 Fit: 2/5. Weak on the stated bar: 6+ years backend engineering on large distributed systems under high traffic. The resume shows one role since 2024. Do not claim years Chenzo cannot show.
@@ -10,9 +10,9 @@ Fit: 2/5. Weak on the stated bar: 6+ years backend engineering on large distribu
 - Name: Vincent Edward Hernandez (Chenzo)
 - Email: vinnieboy707@gmail.com
 - LinkedIn profile, personal website, or GitHub URL: ________ (GitHub https://github.com/vinnieboy707 is available; LinkedIn/website from Chenzo)
-- Your Location: Ukiah, California, United States
-- Do you require sponsorship by an employer for your right to work in your current location? ________ (Chenzo, yes/no — he is in the US and the role allows US)
-- AI consent: "By selecting Yes, I am consenting to the use of AI for evaluating my candidacy." ________ (Chenzo's personal choice, yes or no)
+- Your Location: Ukiah, California, United States (ready)
+- Do you require sponsorship by an employer for your right to work in your current location? ________ (REQUIRED field; Chenzo, yes/no — he is in the US and the role allows US)
+- AI consent: "By selecting Yes, I am consenting to the use of AI for evaluating my candidacy." ________ (REQUIRED field; Chenzo's personal choice, yes or no)
 - Voluntary US EEO (gender, race, veteran status): Chenzo may decline each.
 
 ## Short cover text (paste in the application notes if there is a box)

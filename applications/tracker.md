@@ -1,6 +1,6 @@
 # Tracker — grants, jobs, outreach, funding and forms
 
-Generated from `applications/tracker.json` on 2026-12-31 after the sends (see `applications/sent-log.md`). Check: `node scripts/check-applications-tracker.mjs`.
+Generated from `applications/tracker.json` on 2026-12-31 after the sends, updated 2027-01-01 (ClickHouse form fields re-checked; interview kit added). See `applications/sent-log.md`. Check: `node scripts/check-applications-tracker.mjs`.
 
 Status: submitted=4, drafted=21, awaiting info=2
 
@@ -14,7 +14,7 @@ Status: submitted=4, drafted=21, awaiting info=2
 | 6 | [Cloudflare for Startups (credits)](https://www.cloudflare.com/lp/startups) | grant | rolling (no cohort; reviewed in order received) | drafted | Chenzo (submit) + Buffy (draft answers) | applications/drafts/cloudflare.md | 3/5 | 0/5 before audit, 3/5 after draft (blocked on business email) |
 | 7 | [Exa for Startups (credits)](https://exa.ai/startups) | grant | rolling (most checks finish in minutes) | drafted | Chenzo (submit) + Buffy (draft answers) | applications/drafts/exa.md | 2/5 | 0/5 before audit, 3/5 after draft |
 | 8 | [Supabase — API Engineer (Remote, AMER)](https://jobs.ashbyhq.com/supabase/620bcab3-787c-4ffe-bd37-5d45e209925e) | job | rolling (posted 15 Dec 2026; max 3 applications per 60 days) | drafted | Chenzo (submit) + Buffy (draft answers) | applications/drafts/job-supabase-api.md | 2/5 | 1/5 before audit, 3/5 after draft |
-| 9 | [ClickHouse — Sr. Software Engineer, Console Core API (USD 175K–230K)](https://jobs.ashbyhq.com/clickhouse/c324f19f-67d6-43ca-97ba-4a76a98a809a) | job | rolling (posted 28 Dec 2026) | drafted | Chenzo (submit) + Buffy (draft cover text) | applications/drafts/job-clickhouse-console-api.md | 2/5 | 1/5 before audit, 3/5 after draft |
+| 9 | [ClickHouse — Sr. Software Engineer, Console Core API (USD 175K–230K)](https://jobs.ashbyhq.com/clickhouse/c324f19f-67d6-43ca-97ba-4a76a98a809a) | job | rolling (posted 28 Dec 2026) | drafted | Chenzo (submit) + Buffy (draft cover text) | applications/drafts/job-clickhouse-console-api.md; interview kit applications/interview-kit/clickhouse-console-api/README.md | 2/5 | 1/5 before audit, 3/5 after draft (blocked on required sponsorship + AI consent fields, re-checked 2027-01-01) |
 | 10 | [Resend — Backend Engineer, Trust and Safety (USD 165K–220K)](https://jobs.ashbyhq.com/resend/7da26fc5-1958-43f2-97dd-7df9a8256119) | job | rolling (posted 30 Dec 2026) | drafted | Chenzo (submit) + Buffy (draft written answers) | applications/drafts/job-resend-trust-safety.md; resume applications/resume/Vincent_Edward_Hernandez_Jr_Resume_2026-12-31.pdf | 3/5 | 1/5 before audit, 3/5 after draft |
 | 11 | [Outreach: KORS (a@kors.vc)](https://kors.vc/) | outreach | rolling (draft not sent; buyer page read 2026-12-31 13:19 PST) | drafted | Chenzo (approve and send) + Buffy (draft text) | applications/drafts/outreach-10-emails.md | 4/5 | 4/5 before audit, 5/5 after refinement |
 | 12 | [Outreach: DeFi Saver (contact@defisaver.com)](https://defisaver.com/) | outreach | rolling (draft not sent) | drafted | Chenzo (approve and send) + Buffy (draft text) | applications/drafts/outreach-10-emails.md | 4/5 | 4/5 before audit, 5/5 after refinement |

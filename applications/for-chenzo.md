@@ -10,7 +10,8 @@
 ## The short list — answers only Chenzo can give
 1. **Work authorization (US) and visa sponsorship** — Supabase asks both Yes/No. ClickHouse asks sponsorship Yes/No.
 2. **Passport country** — Supabase asks.
-3. **ClickHouse AI consent** — "I consent to the use of AI for evaluating my candidacy" Yes/No.
+3. **ClickHouse AI consent and sponsorship** — both were confirmed required on the live Ashby form (marked `*`) on 2027-01-01; the form does not accept the application without them. AI consent: "I consent to the use of AI for evaluating my candidacy" Yes/No. Sponsorship: "Do you require sponsorship by an employer for your right to work in your current location?" Yes/No. Location and resume are ready (Ukiah, California; the rebuilt resume).
+   - **Interview status:** no invitation from ClickHouse or Ashby was found in Gmail on 2027-01-01, and the application is not sent. Tell me if you have been invited to an interview. The interview kit is at `applications/interview-kit/clickhouse-console-api/README.md`. An AI cannot do the interview for you; it can only suggest your own real answers while you speak.
 4. **Sengo 1–5 question** — "How would you rank your exposure to investing and fundraising growing up? 1 is none, 5 is a lot." Free $1,000 tier only; no $30/month membership was bought.
 5. **Postal address for the 10 buyer emails** — CAN-SPAM needs a real physical address in the footer. Also needed: `RESEND_API_KEY` and a sender address on a domain verified in Resend (or say to send from Gmail with the real address).
 6. **Which LLC is active** — V.C. Consulting LLC (given) or Good Vibe Ice LLC (named in the LendingTree email)? Needed for lenders, 16VC follow-up, NSF SBIR, CA STEP, Cloudflare.

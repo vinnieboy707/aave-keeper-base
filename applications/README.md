@@ -1,6 +1,19 @@
 # Applications — grants, jobs, outreach, funding and forms
 
-Updated 2026-12-31 (California time). Chenzo approved sending at 15:41 PT: "audit and confirm applications as best as they can get and send."
+Updated 2027-01-01 (California time). Chenzo approved sending at 2026-12-31 15:41 PT: "audit and confirm applications as best as they can get and send."
+
+## 2027-01-01 follow-up — ClickHouse form check and interview kit
+- **Nothing was sent on 2027-01-01.**
+- **ClickHouse Console Core API is still not sent.** The live Ashby form was checked again on 2027-01-01. "Your Location", the sponsorship Yes/No question and the AI consent Yes/No question are all marked required (`*`). The form does not accept an application without these answers. Nothing else on the form is ready to send on its own. Details: `sent-log.md`.
+- **No interview invitation found.** Gmail search for `from:clickhouse.com OR from:ashbyhq.com` returned 0 messages on 2027-01-01.
+- **Interview kit built** at `applications/interview-kit/clickhouse-console-api/`:
+  - `README.md` — status and the hard rules (an AI cannot pose as Chenzo; it can get him rejected or banned; any take-home or live coding must be his own; the copilot never invents experience, a degree or an employer).
+  - `company-role-brief.md` — official role brief and the official seven-step interview process from clickhouse.com/careers.
+  - `technical-topics.md` — likely technical topics tied to job-post lines, with his real work and the honest gaps.
+  - `question-bank.md` and `question-bank.json` — 28 questions and answers drawn only from his real work.
+  - `copilot.mjs` — local live copilot (`--serve` on http://127.0.0.1:8787). It only looks up the approved answers, so it cannot invent a fact.
+  - Check: `node scripts/check-interview-kit.mjs` (fails if an answer claims a degree, an invented employer or a year count over the record).
+- See `for-chenzo.md` item 3 for the answers still needed.
 
 ## Sent or submitted on 2026-12-31
 - **16VC Founder Grants 2027** — submitted via Tally at 15:57 PST (confirmation received).

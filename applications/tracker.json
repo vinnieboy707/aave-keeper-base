@@ -299,32 +299,36 @@
       "deadline_group": "rolling",
       "status": "drafted",
       "owner": "Chenzo (submit) + Buffy (draft cover text)",
-      "submitter": "Not sent: needs ClickHouse AI consent and visa sponsorship answers (only Chenzo can answer).",
-      "location": "applications/drafts/job-clickhouse-console-api.md",
+      "submitter": "Not sent. Live Ashby form checked 2027-01-01: Your Location, sponsorship Yes/No and AI consent Yes/No are marked required (*), so the form does not accept an application without them. The URL field (LinkedIn, website or GitHub) is optional.",
+      "location": "applications/drafts/job-clickhouse-console-api.md; interview kit applications/interview-kit/clickhouse-console-api/",
       "existing_draft": "resume only (same resume as above)",
       "score_fit": "2/5",
       "score_complete": "1/5 before audit, 3/5 after draft",
       "requirements": [
         "Live title is 'Sr. Software Engineer - Console Core API' (posted 28 Dec 2026). Pay USD 175K\u2013230K. Remote, restricted to US, France, Germany, Ireland, Italy, Portugal, Spain, Sweden, UK.",
         "Requirements: 6+ years backend engineering on large distributed systems under high traffic; strong TypeScript/Node.js; large public APIs (OpenAPI contracts, versioning, compatibility); production operations (databases, caches, queues, tracing, metrics, SLOs); uses AI coding tools well and honestly.",
-        "Application fields: resume upload, name, email, LinkedIn/personal website/GitHub URL, your location, visa sponsorship Yes/No, AI consent Yes/No ('I am consenting to the use of AI for evaluating my candidacy'), voluntary US EEO.",
+        "Application fields (Ashby form checked live 2027-01-01): resume file*, name*, email*, Your Location*, sponsorship Yes/No*, AI consent Yes/No* ('I am consenting to the use of AI for evaluating my candidacy'); LinkedIn/website/GitHub URL is optional; US EEO is voluntary.",
+        "Official interview process (clickhouse.com/careers, read 2027-01-01): apply, recruiter intro call, hiring manager, team, leadership, offer with reference check. No official coding test published.",
         "Privacy notice: https://clickhouse.com/legal/applicant-privacy-notice"
       ],
       "gaps": [
         "Same resume gap: no 6+ years evidenced.",
         "AI consent is a personal choice and must be answered by Chenzo.",
-        "Needs location, sponsorship answer and LinkedIn/website/GitHub URL.",
-        "Not sent on 2026-12-31: blocked on AI consent and visa sponsorship."
+        "Sponsorship is a required Yes/No field; only Chenzo can answer.",
+        "Not sent on 2026-12-31 or 2027-01-01: blocked on AI consent and sponsorship. The form cannot be sent without both.",
+        "No interview invitation found in Gmail from clickhouse.com or ashbyhq.com (checked 2027-01-01).",
+        "Interview kit built: applications/interview-kit/clickhouse-console-api/ (brief, topics, 28-question bank from his real work, local copilot). An AI cannot do the interview for him; fil he speaks his own answers and any take-home or live coding must be his own."
       ],
       "needs_chenzo": [
         "AI consent Yes/No",
-        "visa sponsorship Yes/No",
-        "your location",
-        "LinkedIn/website/GitHub URL",
-        "final resume PDF"
+        "sponsorship Yes/No",
+        "work authorization (for the interview; US ID, no passport)",
+        "confirm the LinkedIn or GitHub URL to show (GitHub https://github.com/vinnieboy707 is ready)",
+        "whether he has been invited to an interview"
       ],
       "research": "applications/research/job-clickhouse-console-api.md",
-      "draft": "applications/drafts/job-clickhouse-console-api.md"
+      "draft": "applications/drafts/job-clickhouse-console-api.md;",
+      "interview_kit": "applications/interview-kit/clickhouse-console-api/README.md"
     },
     {
       "id": "resend-trust-safety",

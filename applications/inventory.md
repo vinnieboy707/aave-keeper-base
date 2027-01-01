@@ -87,5 +87,10 @@ Exact text for each send: `applications/sent-log.md`. Transport: connected Gmail
 | LendingTree follow-up | Not sent | Only a no-reply address (noreplycc@lendingtree.com). |
 | Car lease quote | Not sent | No dealer recipient address. |
 
+### 2027-01-01 follow-up (California time)
+- **Sent: nothing.** ClickHouse Ashby form re-checked live on 2027-01-01: Your Location, sponsorship Yes/No and AI consent Yes/No are required (`*`); the form cannot be sent without them. Not submitted.
+- **Interview invitation:** none found in Gmail from clickhouse.com or ashbyhq.com.
+- **Interview kit added:** `applications/interview-kit/clickhouse-console-api/` (brief, technical topics, 28-answer question bank from real work, local copilot, check `scripts/check-interview-kit.mjs`).
+
 ### Grant portal wiring
 - GrantSonar MCP (`https://grantsonar.com/api/mcp`) and GrantSights MCP (`https://mcp.grantsights.com/mcp`) were called live and added to `catalog/providers.json` (75 providers). Results: `applications/research/grant-portals-mcp.md`. Catalog check passes.

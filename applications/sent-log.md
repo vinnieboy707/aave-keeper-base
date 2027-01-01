@@ -122,6 +122,12 @@ Vincent Hernandez
   - How heard: Other
   - All four confirmation boxes checked.
 
+## 2027-01-01 follow-up (California time) — nothing sent
+
+- **ClickHouse — Sr. Software Engineer, Console Core API: NOT SENT.** The live Ashby form was checked on 2027-01-01. The fields "Your Location", "Do you require sponsorship by an employer for your right to work in your current location?" and "By selecting Yes, I am consenting to the use of AI for evaluating my candidacy." each carry a required `*`. The form cannot be sent without them. The URL field (LinkedIn, personal website or GitHub) is optional. No application was submitted.
+- **No interview invitation found.** Gmail search on 2027-01-01 for `from:clickhouse.com OR from:ashbyhq.com` returned 0 messages.
+- **Interview kit built** at `applications/interview-kit/clickhouse-console-api/` (company and role brief from the official job post and clickhouse.com/careers, technical topics, 28-question bank from his real work, local copilot `copilot.mjs`). Written rule in the kit: an AI cannot pose as Chenzo on the call; posing as him can get him rejected or banned; any take-home or live coding must be his own; the copilot never invents experience, a degree or an employer.
+
 ## Failed or not sent (recorded loudly)
 
 | Item | Result | Reason / evidence |
