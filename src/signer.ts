@@ -23,7 +23,7 @@ import { createDecipheriv, pbkdf2Sync, scryptSync, timingSafeEqual } from 'node:
 import { lstatSync, readFileSync } from 'node:fs';
 import { keccak256, type Address, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import { privateKeyFromEnv, type Config } from './config.js';
+import { envFirst, KEEPER_KEY_NAMES, privateKeyFromEnv, type Config } from './config.js';
 
 export type SignerRole = 'keeper' | 'deploy';
 export type SignerSource = 'PRIVATE_KEY' | 'KEYSTORE' | 'DEPLOY_KEY' | 'DEPLOY_KEYSTORE';
@@ -83,7 +83,10 @@ export function signerPlan(role: SignerRole, env: NodeJS.ProcessEnv = process.en
           passwordFile: 'DEPLOY_KEYSTORE_PASSWORD_FILE',
         } as const);
 
-  const rawKey = privateKeyFromEnv(nonEmpty(env, rawName), rawName);
+  const rawKey = privateKeyFromEnv(
+    role === 'keeper' ? envFirst(env, KEEPER_KEY_NAMES) : nonEmpty(env, rawName),
+    rawName,
+  );
   const keystoreFile = nonEmpty(env, fileNames.file);
 
   // Two sources is not a preference, it is an ambiguity: which key actually

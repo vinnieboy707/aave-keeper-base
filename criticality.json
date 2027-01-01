@@ -821,6 +821,32 @@
       "tier": 3,
       "kind": "tooling",
       "role": "Enforces controls.json: anchors still exist, evidence exists and imports its module for Tier 0/1, every policy and strictness key is covered, every documented env var is read, and the table is fresh."
+    },
+    {
+      "path": "scripts/audit-repair.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Seals a broken audit chain whole and starts a new chain anchored by the broken file's SHA-256. Never edits or deletes an old line.",
+      "harm": "None directly: it sends nothing and holds no key. A repair that deleted evidence would make an audit trail untrustworthy."
+    },
+    {
+      "path": "tests/audit-repair.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins repair of a chain broken at sequence 1568: old bytes preserved, digest anchored, new chain verifies.",
+      "pins": [
+        "src/policy.ts"
+      ]
+    },
+    {
+      "path": "tests/key-resolution.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins phone operator key precedence, secrets file layers, and Base RPC selection.",
+      "pins": [
+        "src/config.ts",
+        "src/signer.ts"
+      ]
     }
   ]
 }

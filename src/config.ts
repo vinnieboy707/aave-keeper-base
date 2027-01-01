@@ -1,4 +1,6 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { getAddress, isAddress, parseEther, type Address, type Hex } from 'viem';
 
 export interface Config {
@@ -89,24 +91,67 @@ const DEFAULTS = {
   weth: '0x4200000000000000000000000000000000000006',
 } as const;
 
-/** Minimal .env loader so the bot runs without a dotenv dependency. */
-function loadDotEnv(file = '.env'): void {
-  if (!existsSync(file)) return;
-  for (const rawLine of readFileSync(file, 'utf8').split(/\r?\n/)) {
-    const line = rawLine.trim();
-    if (line === '' || line.startsWith('#')) continue;
-    const eq = line.indexOf('=');
-    if (eq < 1) continue;
-    const key = line.slice(0, eq).trim();
-    if (process.env[key] !== undefined) continue;
-    let value = line.slice(eq + 1).trim();
-    if (value.length >= 2) {
-      const first = value[0];
-      const last = value[value.length - 1];
-      if ((first === '"' && last === '"') || (first === "'" && last === "'")) value = value.slice(1, -1);
-    }
-    process.env[key] = value;
+/** Chenzo's phone-only operator key name is primary; PRIVATE_KEY stays a fallback. */
+export const KEEPER_KEY_NAMES = ['OPERATER_OF_KEEPER_PRIVATE_KEY', 'PRIVATE_KEY'] as const;
+
+/** First non-empty, non-whitespace value from the accepted names. */
+export function envFirst(env: NodeJS.ProcessEnv, names: readonly string[]): string | undefined {
+  for (const name of names) {
+    const value = env[name]?.trim();
+    if (value !== undefined && value !== '') return value;
   }
+  return undefined;
+}
+
+/** The shared user secrets file outside every checkout. */
+export function userSecretsPath(home = homedir()): string {
+  return join(home, '.config', 'aave-keeper', 'secrets.env');
+}
+
+export interface LoadEnvOptions {
+  cwd?: string;
+  home?: string;
+  env?: NodeJS.ProcessEnv;
+}
+
+/**
+ * Fills unset variables from the files the phone writes: `.env.local`, then
+ * `~/.config/aave-keeper/secrets.env`, then the project `.env`.
+ *
+ * A value already present in the real environment always wins, so a project
+ * secret or shell export is never overwritten by an older file. A closer file
+ * wins because the loader only fills names that are still empty.
+ */
+export function loadEnvLayers(options: LoadEnvOptions = {}): void {
+  const env = options.env ?? process.env;
+  const cwd = options.cwd ?? process.cwd();
+  const home = options.home ?? homedir();
+  const files = [join(cwd, '.env.local'), userSecretsPath(home), join(cwd, '.env')];
+  for (const file of files) {
+    if (!existsSync(file)) continue;
+    for (const rawLine of readFileSync(file, 'utf8').split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (line === '' || line.startsWith('#')) continue;
+      const eq = line.indexOf('=');
+      if (eq < 1) continue;
+      const key = line.slice(0, eq).trim();
+      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) continue;
+      const existing = env[key]?.trim();
+      if (existing !== undefined && existing !== '') continue;
+      let value = line.slice(eq + 1).trim();
+      if (value.length >= 2) {
+        const first = value[0];
+        const last = value[value.length - 1];
+        if ((first === '"' && last === '"') || (first === "'" && last === "'")) value = value.slice(1, -1);
+      }
+      if (value === '') continue;
+      env[key] = value;
+    }
+  }
+}
+
+function loadDotEnv(): void {
+  loadEnvLayers();
 }
 
 function str(name: string, fallback: string): string {
@@ -186,7 +231,7 @@ export function deployKeyFromEnv(
 ): { privateKey: Hex; source: 'DEPLOY_KEY' | 'PRIVATE_KEY' } | undefined {
   const dedicated = privateKeyFromEnv(env.DEPLOY_KEY, 'DEPLOY_KEY');
   if (dedicated !== undefined) return { privateKey: dedicated, source: 'DEPLOY_KEY' };
-  const keeper = privateKeyFromEnv(env.PRIVATE_KEY);
+  const keeper = privateKeyFromEnv(envFirst(env, KEEPER_KEY_NAMES), KEEPER_KEY_NAMES.join(' or '));
   return keeper === undefined ? undefined : { privateKey: keeper, source: 'PRIVATE_KEY' };
 }
 
@@ -255,7 +300,7 @@ export function assessDeployKeyResidue(input: { deployed: boolean; deployKeySet:
  * a secret from must be owner-only; the callers treat a hit as a hard failure,
  * not a warning.
  */
-export function insecureSecretFiles(files: readonly string[] = ['.env', '.env.local']): { file: string; mode: number }[] {
+export function insecureSecretFiles(files: readonly string[] = ['.env', '.env.local', userSecretsPath()]): { file: string; mode: number }[] {
   const out: { file: string; mode: number }[] = [];
   for (const file of files) {
     if (!existsSync(file)) continue;
@@ -285,17 +330,20 @@ export function loadConfig(): Config {
   loadDotEnv();
 
   const dryRun = !['0', 'false', 'no', 'off'].includes(str('DRY_RUN', 'true').toLowerCase());
-  const privateKey = privateKeyFromEnv(process.env.PRIVATE_KEY);
+  const privateKey = privateKeyFromEnv(envFirst(process.env, KEEPER_KEY_NAMES), KEEPER_KEY_NAMES.join(' or '));
   const keystoreFile = optionalStr('KEYSTORE_FILE');
   if (!dryRun && privateKey === undefined && keystoreFile === undefined) {
     throw new Error(
-      'DRY_RUN=false requires PRIVATE_KEY or KEYSTORE_FILE. Run dry first, then add a funded keeper key ' +
+      'DRY_RUN=false requires PRIVATE_KEY (or OPERATER_OF_KEEPER_PRIVATE_KEY) or KEYSTORE_FILE. Run dry first, then add a funded keeper key ' +
         '(a keystore is preferred: it is encrypted at rest and stays owner-only).',
     );
   }
 
+  // This repo is Base mainnet only. BASE_RPC_URL is the Base-specific name and
+  // wins over a shared RPC_URL that other chains reuse.
+  const rpcRaw = str('BASE_RPC_URL', str('RPC_URL', DEFAULTS.rpcUrl));
   const cfg: Config = {
-    rpcUrls: str('RPC_URL', DEFAULTS.rpcUrl)
+    rpcUrls: rpcRaw
       .split(',')
       .map((url) => url.trim())
       .filter((url) => url !== ''),
@@ -352,7 +400,7 @@ export function loadConfig(): Config {
     debug: bool('DEBUG', false),
   };
 
-  if (cfg.rpcUrls.length === 0) throw new Error('RPC_URL must contain at least one endpoint');
+  if (cfg.rpcUrls.length === 0) throw new Error('BASE_RPC_URL (or RPC_URL) must contain at least one endpoint');
 
   return cfg;
 }

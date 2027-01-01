@@ -69,7 +69,7 @@ async function checkSigner(): Promise<void> {
   // cfg.privateKey is normalized by loadConfig (raw) or attachKeeperSigner
   // (keystore), so both forms are checked the same way from here on.
   if (cfg.privateKey === undefined) {
-    record('signer', 'skip', 'no KEYSTORE_FILE or PRIVATE_KEY (dry run only)');
+    record('signer', 'skip', 'no KEYSTORE_FILE, OPERATER_OF_KEEPER_PRIVATE_KEY or PRIVATE_KEY (dry run only)');
     return;
   }
   try {
@@ -100,11 +100,15 @@ function checkDeployKey(): void {
     return;
   }
   if (key === undefined) {
-    record('deploy key', 'skip', 'no deploy key configured');
+    record('deploy key', 'skip', 'no DEPLOY_KEY or DEPLOY_KEYSTORE_FILE configured (owner signature missing)');
     return;
   }
   if (key.source === 'PRIVATE_KEY' || key.source === 'KEYSTORE') {
-    record('deploy key', 'skip', `not set (deploy falls back to ${key.source})`);
+    record(
+      'deploy key',
+      'skip',
+      `no DEPLOY_KEY or DEPLOY_KEYSTORE_FILE configured; deploy would fall back to the keeper ${key.source} (${key.address}), not the owner`,
+    );
     return;
   }
   const expected = cfg.ownerAddress;
@@ -166,9 +170,10 @@ async function checkContract(): Promise<void> {
 }
 
 async function checkExplorer(): Promise<void> {
+  const name = process.env.BASESCAN_API_KEY !== undefined && process.env.BASESCAN_API_KEY !== '' ? 'BASESCAN_API_KEY' : 'ETHERSCAN_API_KEY';
   const key = process.env.BASESCAN_API_KEY ?? process.env.ETHERSCAN_API_KEY;
   if (key === undefined || key === '') {
-    record('BASESCAN_API_KEY', 'skip', 'not set (contract verification unavailable)');
+    record('ETHERSCAN_API_KEY', 'skip', 'BASESCAN_API_KEY and ETHERSCAN_API_KEY not set (contract verification unavailable)');
     return;
   }
   const api = process.env.VERIFY_API_URL ?? 'https://api.etherscan.io/v2/api';
@@ -196,7 +201,7 @@ async function checkExplorer(): Promise<void> {
     const detail = `${payload.message ?? `HTTP ${response.status}`}: ${String(payload.result ?? '').slice(0, 160)}`;
     const help = payload.agent_help?.message;
     record(
-      'BASESCAN_API_KEY',
+      name,
       ok ? 'ok' : 'fail',
       ok
         ? `accepted by ${new URL(api).host} for chain 8453`

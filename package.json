@@ -34,6 +34,7 @@
     "layout:sync": "node scripts/layout-check.mjs --write",
     "audit:verify": "tsx scripts/audit-verify.ts",
     "audit:seal": "tsx scripts/audit-seal.ts",
+    "audit:repair": "tsx scripts/audit-repair.ts",
     "criticality:sync": "node scripts/criticality-check.mjs --write",
     "policy:check": "tsx scripts/policy-check.ts",
     "analyze:live": "tsx scripts/live-analysis.ts",

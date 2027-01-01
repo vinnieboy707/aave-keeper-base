@@ -9,8 +9,9 @@
  * keeper key is refused outright, because it would permanently make the hot key
  * the owner and undo the operator split.
  */
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { createPublicClient, createWalletClient, encodeDeployData, formatEther, http, type Abi, type Hex } from 'viem';
+import { createPublicClient, createWalletClient, encodeDeployData, formatEther, getAddress, http, type Abi, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { base } from 'viem/chains';
 import { flashLiquidatorAbi } from '../src/abi.js';
@@ -37,17 +38,8 @@ async function main(): Promise<void> {
   }
 
   const account = privateKeyToAccount(signerKey.privateKey);
-
-  // The deployer becomes the immutable owner. Deploying from the keeper key
-  // would permanently make the hot key the owner, which is the exact failure
-  // the operator role exists to prevent — so it is refused before any RPC call.
-  if (cfg.ownerAddress !== undefined && account.address.toLowerCase() !== cfg.ownerAddress.toLowerCase()) {
-    throw new Error(
-      `refusing to deploy: the signer ${account.address} is not the configured owner ${cfg.ownerAddress}. ` +
-        'The deployer becomes the immutable owner, so this must be signed with the cold owner key. ' +
-        'Run the keeper with the operator key instead.',
-    );
-  }
+  const ownerMismatch =
+    cfg.ownerAddress !== undefined && account.address.toLowerCase() !== cfg.ownerAddress.toLowerCase();
 
   const transport = http(cfg.rpcUrls[0], { retryCount: 2, timeout: 30_000 });
   const client = createPublicClient({ chain: base, transport });
@@ -62,14 +54,19 @@ async function main(): Promise<void> {
   const args = [BALANCER_VAULT, cfg.poolAddress, cfg.swapRouter] as const;
   const data = encodeDeployData({ abi, bytecode, args });
 
-  const [gas, gasPrice, balance] = await Promise.all([
+  const [gas, gasPrice, balance, ownerBalance] = await Promise.all([
     client.estimateGas({ account, data }),
     client.getGasPrice(),
     client.getBalance({ address: account.address }),
+    cfg.ownerAddress === undefined ? Promise.resolve(undefined) : client.getBalance({ address: cfg.ownerAddress }),
   ]);
   const cost = gas * gasPrice;
+  const artifactHash = createHash('sha256')
+    .update(readFileSync(`${ARTIFACT}.bin`))
+    .digest('hex');
 
   console.log('--- FlashLiquidator deploy preflight ---');
+  console.log('chain id        :', chainId);
   console.log('deployer        :', account.address);
   console.log(
     'key source      :',
@@ -81,12 +78,32 @@ async function main(): Promise<void> {
           ? 'KEYSTORE_FILE (keeper keystore — only valid if it is the owner)'
           : 'PRIVATE_KEY (keeper key — only valid if it is the owner)',
   );
-  console.log('balance         :', `${formatEther(balance)} ETH`);
-  console.log('constructor     :', { vault: BALANCER_VAULT, pool: cfg.poolAddress, router: cfg.swapRouter });
+  console.log('configured owner:', cfg.ownerAddress ?? '(unset)');
+  if (ownerBalance !== undefined) console.log('owner balance   :', `${formatEther(ownerBalance)} ETH`);
+  console.log('deployer balance:', `${formatEther(balance)} ETH`);
+  console.log('constructor     :', {
+    vault: getAddress(BALANCER_VAULT),
+    pool: getAddress(cfg.poolAddress),
+    router: getAddress(cfg.swapRouter),
+  });
+  console.log('operator        :', cfg.operatorAddress ?? '(unset)');
   console.log('gas estimate    :', gas.toString());
   console.log('gas price       :', `${Number(gasPrice) / 1e9} gwei`);
   console.log('estimated cost  :', `${formatEther(cost)} ETH`);
   console.log('bytecode bytes  :', (bytecode.length - 2) / 2);
+  console.log('bytecode sha256 :', artifactHash);
+
+  // The deployer becomes the immutable owner. Deploying from the keeper key
+  // would permanently make the hot key the owner. The preflight above still
+  // prints chain id, checksums and cost so the owner step is ready; the send
+  // itself stays refused until the cold owner key signs.
+  if (ownerMismatch) {
+    throw new Error(
+      `refusing to deploy: the signer ${account.address} is not the configured owner ${cfg.ownerAddress}. ` +
+        'The deployer becomes the immutable owner, so this must be signed with the cold owner key. ' +
+        'No transaction was sent. Set DEPLOY_KEY or DEPLOY_KEYSTORE_FILE to the owner key, then re-run with -- --confirm.',
+    );
+  }
 
   // When the deployer is also the keeper, the deploy must leave the keeper floor
   // behind. A separated cold owner never sends liquidations, so it only needs the
