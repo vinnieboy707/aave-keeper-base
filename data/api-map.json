@@ -1815,6 +1815,7 @@
             "scripts/aave-health-sweep.ts",
             "scripts/aave-history-scan.ts",
             "scripts/agent-fleet.ts",
+            "scripts/audit-repair.ts",
             "scripts/audit-seal.ts",
             "scripts/caps-check.ts",
             "scripts/policy-check.ts",
@@ -24459,6 +24460,7 @@
             "scripts/arb-spray-ready.ts",
             "scripts/arb-spray.ts",
             "scripts/arbitrage-scan.ts",
+            "scripts/audit-repair.ts",
             "scripts/audit-seal.ts",
             "scripts/audit-verify.ts",
             "scripts/balance.ts",
@@ -35559,8 +35561,8 @@
     },
     {
       "path": "src/policy.ts",
-      "sha256": "22c2dfa145aba9259fca1525a8a712e78ea796c13fe8933bd6d00ddc0f0095d1",
-      "lines": 686,
+      "sha256": "ef05be72ef5d179f8ce0b6ea625d29f693bd89481cf2e994bbf8eee15e0cfa5e",
+      "lines": 722,
       "imports": [
         {
           "local": "createHash",
@@ -36198,8 +36200,53 @@
         },
         {
           "module": "src/policy.ts",
+          "name": "repairAuditChain",
+          "line": 648,
+          "params": [
+            {
+              "name": "file",
+              "type": "inferred",
+              "optional": true,
+              "default": "AUDIT_PATH"
+            }
+          ],
+          "returns": "{ moved: string; digest: string; lines: number; reason: string } | undefined",
+          "returnKeys": [
+            "digest",
+            "lines",
+            "moved",
+            "reason"
+          ],
+          "complete": false,
+          "calls": [
+            "appendAudit",
+            "createHash",
+            "digest",
+            "existsSync",
+            "filter",
+            "readFileSync",
+            "renameSync",
+            "replace",
+            "split",
+            "toISOString",
+            "trim",
+            "update",
+            "verifyAuditChain"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/audit-repair.ts"
+          ]
+        },
+        {
+          "module": "src/policy.ts",
           "name": "verifyAuditChain",
-          "line": 641,
+          "line": 677,
           "params": [
             {
               "name": "file",
@@ -36233,6 +36280,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/audit-repair.ts",
             "scripts/audit-verify.ts",
             "scripts/db-sync.ts",
             "scripts/preflight.ts",
@@ -36242,7 +36290,7 @@
         {
           "module": "src/policy.ts",
           "name": "killSwitchEngaged",
-          "line": 683,
+          "line": 719,
           "params": [
             {
               "name": "file",
@@ -56763,6 +56811,24 @@
           "local": "ArbPoolDepth",
           "imported": "ArbPoolDepth",
           "from": "../src/arb-size.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/audit-repair.ts",
+      "sha256": "175c016d0fa08413797fc99c53e55b06097c56e32c0d327d708c46190cdba55d",
+      "lines": 38,
+      "imports": [
+        {
+          "local": "repairAuditChain",
+          "imported": "repairAuditChain",
+          "from": "../src/policy.js"
+        },
+        {
+          "local": "verifyAuditChain",
+          "imported": "verifyAuditChain",
+          "from": "../src/policy.js"
         }
       ],
       "functions": []

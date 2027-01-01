@@ -6266,6 +6266,10 @@
         {
           "at": "2027-01-01T02:41:52Z",
           "note": "freebuff: Restore audit:repair for a broken 1,568-line chain, make the Termux boot script find ~/akk, and correct universal-contract deploy state docs"
+        },
+        {
+          "at": "2027-01-01T02:49:28Z",
+          "note": "freebuff: Sync integrity map and vocabulary canon after adding audit:repair and the 1,568-line repair test"
         }
       ],
       "estimateMin": 120,
@@ -6273,8 +6277,8 @@
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/2e101883ce68d824e4f50db3",
-        "at": "2027-01-01T02:41:52Z",
-        "expires": "2027-01-01T06:41:52Z"
+        "at": "2027-01-01T02:49:28Z",
+        "expires": "2027-01-01T06:49:28Z"
       }
     }
   ]

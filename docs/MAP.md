@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 320 |
-| Exported functions | 1258 |
-| Calls mapped | 6350 |
-| Tested by a call | 1258 |
+| Modules | 321 |
+| Exported functions | 1259 |
+| Calls mapped | 6363 |
+| Tested by a call | 1259 |
 | Untested | 0 |
 
 ## What the map records
@@ -1963,8 +1963,9 @@
 | `recordFailure` | 487 | `policy: Policy`, `state: PolicyState` | PolicyState (partial) · keys: `consecutiveFailures`, `haltReason`, `halted` | none | none | yes |
 | `appendAudit` | 586 | `event: Record<string, unknown>`, `file: inferred` (optional), `ts: inferred` (optional) | void (partial) | none | `appendFileSync`, `auditDigest`, `auditHead`, `dirname`, `mkdirSync`, `redactEvent`, `stringify`, `toISOString` | yes |
 | `sealLegacyAudit` | 610 | `file: inferred` (optional) | { moved: string; digest: string; lines: number } \| undefined (partial) · keys: `digest`, `lines`, `moved` | none | `String`, `appendAudit`, `createHash`, `digest`, `existsSync`, `filter`, `parse`, `readFileSync`, `renameSync`, `replace`, `split`, `toISOString`, `trim`, `update`, `warn` | yes |
-| `verifyAuditChain` | 641 | `file: inferred` (optional) | AuditCheck · keys: `lines`, `missing`, `ok`, `reason` | none | `String`, `auditDigest`, `entries`, `existsSync`, `parse`, `readFileSync`, `split`, `trim` | yes |
-| `killSwitchEngaged` | 683 | `file: inferred` (optional) | boolean (partial) | none | `existsSync` | yes |
+| `repairAuditChain` | 648 | `file: inferred` (optional) | { moved: string; digest: string; lines: number; reason: string } \| undefined (partial) · keys: `digest`, `lines`, `moved`, `reason` | none | `appendAudit`, `createHash`, `digest`, `existsSync`, `filter`, `readFileSync`, `renameSync`, `replace`, `split`, `toISOString`, `trim`, `update`, `verifyAuditChain` | yes |
+| `verifyAuditChain` | 677 | `file: inferred` (optional) | AuditCheck · keys: `lines`, `missing`, `ok`, `reason` | none | `String`, `auditDigest`, `entries`, `existsSync`, `parse`, `readFileSync`, `split`, `trim` | yes |
+| `killSwitchEngaged` | 719 | `file: inferred` (optional) | boolean (partial) | none | `existsSync` | yes |
 
 ## `src/pool-board.ts`
 
