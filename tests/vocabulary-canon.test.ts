@@ -52,7 +52,8 @@ function buildFixture(): { dir: string; canon: string } {
     dir,
     'docs/VOCABULARY.md',
     '# VOCABULARY\n\n| # | Word | Canonical form | Definition | Anchor |\n| --- | --- | --- | --- | --- |\n' +
-      '| 1 | alpha | `alpha` | The first test term. | `src/a.ts` |\n',
+      '| 1 | alpha | `alpha` | The first test term. | `src/a.ts` |\n' +
+      '| 2 | complete | `complete` | A project, component or item is complete only when its full check was run on the current code, exited 0, and showed every test passed, strict lint clean, strict TypeScript clean and strict Python clean (each where the project uses that language or tool); a check that was not run, was skipped, or did not exit 0 means not complete, and a code change after the check makes the claim out of date until the check is run again. | `src/a.ts` |\n',
   );
   put(dir, 'docs/GLOSSARY.md', '# Glossary\n\n**Alpha** — The first test term.\n');
   put(
@@ -79,13 +80,14 @@ function buildFixture(): { dir: string; canon: string } {
   put(
     dir,
     'src/a.ts',
-    `export const alpha = 1;\n${logLine}\n${stateLine}\n${eventLine}\n${errorLine}\n${timeLine}\n// alpha open BAD_CODE\n`,
+    `export const alpha = 1;\n${logLine}\n${stateLine}\n${eventLine}\n${errorLine}\n${timeLine}\n// alpha open BAD_CODE complete\n`,
   );
   put(dir, 'package.json', `${JSON.stringify({ scripts: { 'check:demo': 'node scripts/demo.mjs' } }, null, 2)}\n`);
   // The canon is created before the scan so the scanner skips it like the real tree.
   put(dir, VOCABULARY_CANON_PATH, '# placeholder\n');
   const terms = [
     { term: 'alpha', category: 'shared-vocabulary', definition: 'The first test term.', source: 'docs/VOCABULARY.md row 1; docs/GLOSSARY.md "Alpha"; data/codebase-inventory-2026-12-21.json vocabulary[0]' },
+    { term: 'complete', category: 'shared-vocabulary', definition: 'A project, component or item is complete only when its full check was run on the current code, exited 0, and showed every test passed, strict lint clean, strict TypeScript clean and strict Python clean (each where the project uses that language or tool); a check that was not run, was skipped, or did not exit 0 means not complete, and a code change after the check makes the claim out of date until the check is run again.', source: 'docs/VOCABULARY.md row 2' },
     { term: 'info', category: 'log-level', definition: 'Normal information log level.', source: 'src/a.ts log literal' },
     { term: 'open', category: 'status-value', definition: 'Status value: the item is open.', source: 'db/t.sql check; src/a.ts literal' },
     { term: 'closed', category: 'status-value', definition: 'Status value: the item is closed.', source: 'db/t.sql check' },
@@ -113,16 +115,16 @@ describe('vocabulary canon check', () => {
     try {
       const result = runCheck(dir);
       assert.equal(result.status, 0, result.stderr || result.stdout);
-      assert.match(result.stdout, /vocabulary OK: 13 terms, \d+ files scanned, 1 skipped, \d+ occurrence lines, 0 orphans/);
+      assert.match(result.stdout, /vocabulary OK: 14 terms, \d+ files scanned, 1 skipped, \d+ occurrence lines, 0 orphans/);
       const parsed = parseVocabularyCanon(canon);
-      assert.equal(parsed.terms.length, 13, 'the parser reads every term row');
+      assert.equal(parsed.terms.length, 14, 'the parser reads every term row');
       assert.ok(termRegex('alpha').test('export const alpha = 1;'), 'the word-boundary regex matches a whole token');
       assert.ok(listRepoPaths(dir).includes('src/a.ts'), 'the repo walk lists tracked files');
       const scanned = listRepoTextFiles(dir);
       const used = extractUsedVocabulary(dir, scanned.files);
       assert.ok(used.terms.some((item) => item.term === 'alpha'), 'extraction finds the vocabulary row');
       assert.equal(checkVocabularyCanon(dir).ok, true, 'the module check agrees with the CLI');
-      assert.equal(regenerateVocabularyCanon(dir).termCount, 13, 'regeneration keeps every term');
+      assert.equal(regenerateVocabularyCanon(dir).termCount, 14, 'regeneration keeps every term');
       assert.equal(runCheck(dir).status, 0, 'the canon is still green after regeneration');
     } finally {
       rmSync(dir, { recursive: true, force: true });
@@ -139,12 +141,12 @@ describe('vocabulary canon check', () => {
       writeFileSync(source, `${before}${probe}\n`);
       const red = runCheck(dir);
       assert.equal(red.status, 1, red.stdout || red.stderr);
-      assert.match(red.stderr, /vocabulary FAILED: 13 terms.*undefined=1/);
+      assert.match(red.stderr, /vocabulary FAILED: 14 terms.*undefined=1/);
       assert.match(red.stderr, /ORPHAN undefined term "trace" used as log-level at src\/a\.ts:/);
       writeFileSync(source, before);
       const green = runCheck(dir);
       assert.equal(green.status, 0, green.stderr || green.stdout);
-      assert.match(green.stdout, /vocabulary OK: 13 terms/);
+      assert.match(green.stdout, /vocabulary OK: 14 terms/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -233,13 +235,18 @@ describe('core vocabulary definitions', () => {
     try {
       put(dir, 'package.json', JSON.stringify({ scripts: { 'check:vocab': 'x' } }));
       put(dir, 'src/a.ts', 'export const alpha = 1;\n');
-      const good = '# VOCABULARY\n\n| # | Word | Canonical form | Definition | Anchor |\n| --- | --- | --- | --- | --- |\n| 1 | alpha | `alpha` | First term. | `src/a.ts` |\n';
+      const good = '# VOCABULARY\n\n| # | Word | Canonical form | Definition | Anchor |\n| --- | --- | --- | --- | --- |\n| 1 | alpha | `alpha` | First term. | `src/a.ts` |\n| 2 | complete | `complete` | A project, component or item is complete only when its full check was run on the current code, exited 0, and showed every test passed, strict lint clean, strict TypeScript clean and strict Python clean (each where the project uses that language or tool); a check that was not run, was skipped, or did not exit 0 means not complete, and a code change after the check makes the claim out of date until the check is run again. | `src/a.ts` |\n';
       put(dir, 'docs/VOCABULARY.md', good);
       assert.deepEqual(checkCoreVocabularyDefinitions(dir), []);
       put(dir, 'docs/VOCABULARY.md', good.replace('First term.', ''));
       assert.ok(checkCoreVocabularyDefinitions(dir).some((line) => /definition is empty/.test(line)));
       put(dir, 'docs/VOCABULARY.md', `${good}| 2 | alpha | \`alpha\` | Again. | \`src/a.ts\` |\n`);
       assert.ok(checkCoreVocabularyDefinitions(dir).some((line) => /listed twice/.test(line)));
+      put(dir, 'docs/VOCABULARY.md', good.replace(/^\| 2 \| complete .*$/m, ''));
+      assert.ok(checkCoreVocabularyDefinitions(dir).some((line) => /term "complete": the strict definition is missing/.test(line)));
+      put(dir, 'docs/VOCABULARY.md', good.replace('strict Python clean', 'the rest'));
+      assert.ok(checkCoreVocabularyDefinitions(dir).some((line) => /term "complete": definition does not state strict Python/.test(line)));
+      put(dir, 'docs/VOCABULARY.md', good);
       put(dir, 'docs/VOCABULARY.md', good.replace('src/a.ts', 'src/missing.ts'));
       assert.ok(checkCoreVocabularyDefinitions(dir).some((line) => /does not exist/.test(line)));
     } finally {

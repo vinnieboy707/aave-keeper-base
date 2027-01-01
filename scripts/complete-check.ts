@@ -27,7 +27,10 @@
  *   5. completion reports under docs/audit/*.md (title or file name names
  *      completeness): every row or bullet in a still-open/remaining section
  *      must carry a gate; a Needs column, when present, must be one of the
- *      five gate codes or say none with no item.
+ *      five gate codes or say none with no item;
+ *   6. done OPEN-WORK.json rows closed at or after STRICT_CHECK_SINCE: the
+ *      proof must state exit 0, every test passed, strict lint clean, strict
+ *      TypeScript clean and strict Python clean. Older rows are legacy history.
  *
  * The gate matcher runs a canary on every run. If it accepts a doable item or
  * misses a gated one, the check fails with "weakened", so a weakened check
@@ -37,7 +40,36 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 export const RULE_TEXT =
-  "A thing is complete only when it is as complete as it can get. Nothing is left that can be done to finish it. If anything can still be completed, it is not complete. Before you write complete, done or finished, list every remaining item and show for each one that it needs only Chenzo's key, money, signature, decision or a live fact outside reach. Do every item that does not need those first.";
+  "A thing is complete only when nothing can still be done, its full check ran on the current code and exited 0, and every test passed with strict lint, strict TypeScript and strict Python clean (each where used); a skipped, failed or stale check means not complete. Before you write complete, done or finished, list each remaining item and show it needs only Chenzo's key, money, signature, decision or a live fact outside reach; do every other item first.";
+
+/** A done OPEN-WORK row closed at or after this UTC time must carry the strict check proof. */
+export const STRICT_CHECK_SINCE = '2027-01-01T00:00:00Z';
+
+/** Every clause the proof of a completion claim must show. */
+export const STRICT_PROOF_CLAUSES: ReadonlyArray<readonly [string, RegExp]> = [
+  ['exit 0', /\bexit(?:ed)?(?:\s+code)?\s*(?:is\s+|of\s+|:\s*)?0\b/i],
+  ['every test passed', /\b(?:every|all(?:\s+\d+)?)\s+tests?\b[^.;\n]{0,60}\b(?:pass(?:ed|es)?|ok|green)\b|\b\d+\s*(?:\/\s*\d+\s*)?(?:tests?\s+)?pass(?:ed|es)?\b/i],
+  ['strict lint', /\b(?:strict\s+lint|(?:eslint|lint|ruff|flake8)\b[^.;\n]{0,60}\b(?:pass(?:ed|es)?|clean|ok|exit(?:ed)?\s+0|0 warnings?))\b/i],
+  ['strict TypeScript', /\b(?:strict\s+typescript|(?:typecheck|type[ -]?check|tsc)\b[^.;\n]{0,60}\b(?:pass(?:ed|es)?|clean|ok|exit(?:ed)?\s+0|0 errors?))\b/i],
+  ['strict Python', /\b(?:strict\s+python|python3?\s+-X\s+dev[^\n]{0,80}-W\s+error)\b/i],
+];
+
+const STRICT_PROOF_CANARY = 'npm run verify exit 0: all tests passed, strict lint clean, strict TypeScript clean, strict Python clean';
+const STRICT_PROOF_WEAK = 'done; it runs';
+
+/** Returns the clauses a completion proof does not show; empty means the proof is complete. */
+export function strictProofProblems(text: string | undefined): string[] {
+  if (typeof text !== 'string' || text.trim() === '') {
+    return ['proof is empty; it must state exit 0, every test passed, strict lint clean, strict TypeScript clean and strict Python clean'];
+  }
+  return STRICT_PROOF_CLAUSES.filter(([, pattern]) => !pattern.test(text)).map(([name]) => `proof does not show ${name}`);
+}
+
+function strictProofWeakened(): string | undefined {
+  if (strictProofProblems(STRICT_PROOF_CANARY).length > 0) return 'strict proof matcher rejected a complete proof';
+  if (strictProofProblems(STRICT_PROOF_WEAK).length === 0) return 'strict proof matcher accepted a weak proof';
+  return undefined;
+}
 
 /** The rule applies to handoff entries written at or after this UTC time. */
 export const RULE_SINCE = '2026-12-25T13:00:00Z';
@@ -159,6 +191,8 @@ export function remainingProblems(where: string, text: string, matcher: (text: s
 interface OpenWorkItem {
   id?: unknown;
   state?: unknown;
+  closed?: unknown;
+  proof?: unknown;
   next?: unknown;
   remaining?: unknown;
 }
@@ -181,6 +215,11 @@ function validateOpenWork(text: string, matcher: (text: string) => Gate | null):
     checked += 1;
     const id = typeof item.id === 'string' ? item.id : '<item with no id>';
     const where = `OPEN-WORK.json item ${id} (done)`;
+    const closedAt = typeof item.closed === 'string' ? parseTime(item.closed) : Number.NaN;
+    if (!Number.isNaN(closedAt) && closedAt >= parseTime(STRICT_CHECK_SINCE)) {
+      const proof = typeof item.proof === 'string' ? item.proof : undefined;
+      for (const problem of strictProofProblems(proof)) problems.push(`${where} proof (strict complete rule): ${problem}`);
+    }
     if (typeof item.next === 'string') problems.push(...remainingProblems(`${where} next`, item.next, matcher));
     if (Array.isArray(item.remaining)) {
       for (const entry of item.remaining) {
@@ -397,6 +436,17 @@ export function validateCompleteness(
   if (weakened !== undefined) {
     return {
       problems: [`complete-check weakened: ${weakened}. A doable open item must not pass.`],
+      doneRowsChecked: 0,
+      handoffChecked: 0,
+      handoffLegacy: 0,
+      changelogSectionsChecked: 0,
+      auditDocsChecked: 0,
+    };
+  }
+  const proofWeakened = strictProofWeakened();
+  if (proofWeakened !== undefined) {
+    return {
+      problems: [`complete-check weakened: ${proofWeakened}`],
       doneRowsChecked: 0,
       handoffChecked: 0,
       handoffLegacy: 0,

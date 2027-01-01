@@ -79,14 +79,14 @@ His words, and what I do when I read them. Agreed 2026-12-13.
 - **executive decision**: a choice I make alone, do, and report in one line. Everything except the money list in POLICIES X4.
 - **acknowledge**: one short line that I have the task and am on it. Not a plan, not questions.
 - **push it**: carry the task through every step to a named artifact and a passed check, without stopping for permission.
-- **complete**: every item closed, or dropped by his word, each with evidence.
+- **complete**: a project, component or item is complete only when its full check was run on the current code, exited 0, and showed every test passed, strict lint clean, strict TypeScript clean and strict Python clean (each where the project uses that language or tool); a check that was not run, was skipped, or did not exit 0 means not complete, and a code change after the check makes the claim out of date until the check is run again.
 - **to the T**: nothing left half-done and unlabelled. No loose ends, no "later", no quiet omission.
 - **everything**: the whole queue and the whole surface, not the first item and not the easy part.
 - **best**: the best result I can prove today, not the best imaginable. Proven beats clever.
 - **strongest**: holds under the worst input it will meet: bad data, empty read, wrong chain, no gas, a service down.
 - **resistant**: fails in a way that costs nothing. It refuses rather than guesses, and it stops rather than repeats a loss.
 - **robust**: survives the ordinary chaos: a restart, a slow RPC, a duplicate run, a partial write.
-- **complete (code)**: every path handled, including the error paths, with a test for each rule it carries.
+- **complete (code)**: every path handled, including the error paths, with a test for each rule it carries, and the full check run on the current code exits 0 with every test passed and strict lint, strict TypeScript and strict Python clean (each where used).
 - **hardened**: no secrets in code or logs, least permission, limits set, inputs checked at the edge, one change per commit on a money path.
 - **production grade**: it runs where it will really run, on the real data, with the real limits, and someone else could operate it from the docs.
 - **enterprise ready**: auditable. Every gate logged, every number sourced, every decision written down, a rollback that works.

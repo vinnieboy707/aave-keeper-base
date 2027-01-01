@@ -555,3 +555,9 @@ no harm to third parties.
 | Formlessness | No single venue, channel, RPC or machine is a hardcoded dependency | `src/chain.ts`, `src/multichain.ts`, `src/holdings.ts` (Laws 18, 48) |
 | Root-cause closure | Fix the defect and revoke the exposure; never target a person | `docs/INCIDENTS.md`, `contracts/FlashLiquidator.sol` (Laws 15, 42) |
 | Cost of a free lunch | Every grant, free tier and flash fee is priced with its strings and full cost | `policy.json`, `docs/POLICY.md` (Law 40) |
+
+---
+
+## 7. Status and Evidence Words
+
+**Complete** — A project, component or item is complete only when its full check was run on the current code, exited 0, and showed every test passed, strict lint clean, strict TypeScript clean and strict Python clean (each where the project uses that language or tool); a check that was not run, was skipped, or did not exit 0 means not complete, and a code change after the check makes the claim out of date until the check is run again.

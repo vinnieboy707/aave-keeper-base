@@ -48,9 +48,11 @@ a missing ledger prints zero attempts, never a failed read.
 
 ## Completeness (m353)
 
-A thing is complete only when it is as complete as it can get. Nothing is left
-that can be done to finish it. If anything can still be completed, it is not
-complete. Before you write complete, done or finished, list every remaining item
+A thing is complete only when nothing can still be done, its full check ran on
+the current code and exited 0, and every test passed with strict lint, strict
+TypeScript and strict Python clean (each where used); a skipped, failed or
+stale check means not complete. Before you write complete, done or finished,
+list each remaining item
 and show for each one that it needs only Chenzo's key, money, signature,
 decision or a live fact outside reach. Do every item that does not need those
 first. `npm run check:complete` (`scripts/complete-check.ts`) enforces this on
@@ -62,8 +64,16 @@ be done first. The check runs a canary on its own gate matcher every time; a
 matcher that accepts doable work or misses a gate fails with `complete-check
 weakened`. A handoff done entry whose item is marked done in `OPEN-WORK.json`
 with a none-like next is treated as superseded history, so its old follow-up
-text does not fail the check. The rule text lives in the root
-[AGENTS.md](../AGENTS.md) and the handoff kit block.
+text does not fail the check. Complete also means its full check was run on
+the current code, exited 0, and showed every test passed, strict lint clean,
+strict TypeScript clean and strict Python clean (each where the project uses
+that language or tool); a check that was not run, was skipped, or did not exit 0
+means not complete, and a code change after the check makes the claim out of
+date until the check is run again. `npm run check:complete` refuses a done
+`OPEN-WORK.json` row closed at or after `2027-01-01T00:00:00Z` whose `proof`
+does not show that result, and `npm run check:vocabulary` refuses a
+`docs/VOCABULARY.md` `complete` definition that drops any clause. The rule text
+lives in the root [AGENTS.md](../AGENTS.md) and the handoff kit block.
 
 ## One command
 

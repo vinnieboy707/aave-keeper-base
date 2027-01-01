@@ -23,6 +23,8 @@ import {
   remainingProblems,
   RULE_SINCE,
   RULE_TEXT,
+  STRICT_CHECK_SINCE,
+  strictProofProblems,
   validateAuditDoc,
   validateCompleteness,
   validateRoot,
@@ -228,5 +230,32 @@ describe('m353 completion claims with an open doable item fail', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('strict complete proof rule', () => {
+  const fullProof =
+    'npm run verify exit 0: all tests passed (3,386), strict lint clean, strict TypeScript clean, strict Python clean';
+  const closedAt = '2027-01-01T01:00:00Z';
+
+  it('accepts the full proof and names each missing clause', () => {
+    assert.deepEqual(strictProofProblems(fullProof), []);
+    const missing = strictProofProblems('npm run verify exit 0').join('\n');
+    for (const clause of ['every test passed', 'strict lint', 'strict TypeScript', 'strict Python']) {
+      assert.match(missing, new RegExp(clause));
+    }
+    assert.match(strictProofProblems(undefined).join('\n'), /proof is empty/);
+    assert.ok(Date.parse(closedAt) >= Date.parse(STRICT_CHECK_SINCE));
+  });
+
+  it('refuses a done OPEN-WORK row closed after the cutoff with a weak proof, and accepts the full proof', () => {
+    const row = (closed: string, proof: string): string =>
+      JSON.stringify({ version: 1, items: [{ id: 'm1', state: 'done', next: 'none', closed, proof }] });
+    const bad = validateCompleteness({ ...CLEAN, openWorkText: row(closedAt, 'done; it runs') });
+    assert.ok(bad.problems.some((line) => /OPEN-WORK\.json item m1 \(done\) proof \(strict complete rule\): proof does not show exit 0/.test(line)), bad.problems.join('\n'));
+    const good = validateCompleteness({ ...CLEAN, openWorkText: row(closedAt, fullProof) });
+    assert.deepEqual(good.problems, []);
+    const legacy = validateCompleteness({ ...CLEAN, openWorkText: row('2026-12-31T23:59:59Z', 'x') });
+    assert.deepEqual(legacy.problems, [], 'rows closed before the strict cutoff are legacy history');
   });
 });

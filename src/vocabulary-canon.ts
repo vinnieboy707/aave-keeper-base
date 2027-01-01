@@ -38,6 +38,15 @@ export const VOCABULARY_CATEGORIES = [
 
 export type VocabularyCategory = (typeof VOCABULARY_CATEGORIES)[number];
 
+/** Clauses the strict definition of "complete" must carry; enforced by check:vocabulary. */
+export const COMPLETE_DEFINITION_CLAUSES: readonly { name: string; pattern: RegExp }[] = [
+  { name: 'exit 0', pattern: /\bexited?\s+0\b/i },
+  { name: 'every test passed', pattern: /\b(?:every|all)\s+tests?\s+(?:pass(?:ed|es)?|ok|green)\b/i },
+  { name: 'strict lint', pattern: /\bstrict\s+lint\b/i },
+  { name: 'strict TypeScript', pattern: /\bstrict\s+typescript\b/i },
+  { name: 'strict Python', pattern: /\bstrict\s+python\b/i },
+];
+
 export interface VocabularyTerm {
   id: string;
   term: string;
@@ -624,6 +633,7 @@ export function checkCoreVocabularyDefinitions(root: string): string[] {
   const text = readFileSync(path, 'utf8');
   const seen = new Set<string>();
   let rows = 0;
+  let completeDefinition: string | undefined;
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { scripts?: Record<string, string> };
   const pkgScripts = pkg.scripts ?? {};
   for (const line of text.split('\n')) {
@@ -642,6 +652,7 @@ export function checkCoreVocabularyDefinitions(root: string): string[] {
     if (anchor === '') problems.push(`ORPHAN core vocabulary term "${word || `row ${id}`}": anchor is empty`);
     if (word !== '' && seen.has(word)) problems.push(`ORPHAN core vocabulary term "${word}": listed twice`);
     seen.add(word);
+    if (word === 'complete') completeDefinition = definition;
     if (anchor.startsWith('npm run ')) {
       const script = anchor.slice('npm run '.length).trim().split(/\s+/)[0] ?? '';
       if (script === '' || pkgScripts[script] === undefined) {
@@ -659,6 +670,15 @@ export function checkCoreVocabularyDefinitions(root: string): string[] {
     }
   }
   if (rows === 0) problems.push('docs/VOCABULARY.md lists no numbered core vocabulary rows');
+  if (completeDefinition === undefined) {
+    problems.push('ORPHAN core vocabulary term "complete": the strict definition is missing');
+  } else {
+    for (const clause of COMPLETE_DEFINITION_CLAUSES) {
+      if (!clause.pattern.test(completeDefinition)) {
+        problems.push(`ORPHAN core vocabulary term "complete": definition does not state ${clause.name}`);
+      }
+    }
+  }
   return problems;
 }
 

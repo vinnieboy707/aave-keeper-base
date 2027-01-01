@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 321 |
-| Exported functions | 1259 |
-| Calls mapped | 6363 |
-| Tested by a call | 1259 |
+| Exported functions | 1260 |
+| Calls mapped | 6368 |
+| Tested by a call | 1260 |
 | Untested | 0 |
 
 ## What the map records
@@ -2839,16 +2839,16 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `parseVocabularyCanon` | 133 | `markdown: string` | ParsedCanon · keys: `header`, `problems`, `skipped`, `terms` | none | `Number`, `add`, `exec`, `find`, `get`, `has`, `includes`, `push`, `replace`, `set`, `split`, `startsWith`, `tableCells`, `test`, `toLowerCase`, `trim` | yes |
-| `termRegex` | 252 | `term: string` | RegExp (partial) | none | `replace`, `test` | yes |
-| `listRepoPaths` | 260 | `root: string` | string[] (partial) | none | `execFileSync`, `existsSync`, `filter`, `has`, `includes`, `isDirectory`, `isFile`, `join`, `push`, `readdirSync`, `sort`, `split`, `walk` | yes |
-| `listRepoTextFiles` | 306 | `root: string` | ScannedRepo · keys: `files`, `skipped` | none | `includes`, `join`, `listRepoPaths`, `push`, `readFileSync`, `toString` | yes |
-| `scanFilesForTerms` | 335 | `files: readonly { path: string; text: string }[]`, `terms: readonly string[]` | Map<string, string[]> (partial) | none | `add`, `exec`, `get`, `has`, `includes`, `push`, `set`, `split`, `termRegex`, `test` | yes |
-| `extractUsedVocabulary` | 399 | `root: string`, `files: readonly { path: string; text: string }[]` | UsedVocabulary · keys: `glossaryLabels`, `inventoryRows`, `terms`, `vocabularyRows` | none | `endsWith`, `exec`, `forEach`, `get`, `isArray`, `keys`, `lineOfIndex`, `map`, `matchAll`, `parse`, `push`, `replaceAll`, `split`, `startsWith`, `tableCells`, `test`, `trim`, `walkSourceFiles` | yes |
-| `renderVocabularyCanon` | 559 | `terms: readonly VocabularyTerm[]`, `scan: ScannedRepo`, `occurrences: Map<string, string[]>` | string (partial) | none | `escapeCell`, `get`, `join`, `push` | yes |
-| `checkCoreVocabularyDefinitions` | 620 | `root: string` | string[] (partial) | none | `add`, `existsSync`, `has`, `join`, `parse`, `push`, `readFileSync`, `replace`, `slice`, `split`, `startsWith`, `tableCells`, `test`, `trim` | yes |
-| `checkVocabularyCanon` | 666 | `root: string`, `options: { skipUsedTerms?: boolean }` (optional) | VocabularyCheckResult · keys: `filesScanned`, `headerMatches`, `occurrenceCount`, `ok`, `problems`, `skipped`, `staleTerms`, `termCount`, `undefinedTerms`, `unusedDefinitions` | none | `String`, `checkCoreVocabularyDefinitions`, `every`, `existsSync`, `extractUsedVocabulary`, `filter`, `get`, `has`, `includes`, `join`, `listRepoTextFiles`, `map`, `parseVocabularyCanon`, `push`, `readFileSync`, `scanFilesForTerms`, `slice`, `some`, `sort` | yes |
-| `regenerateVocabularyCanon` | 802 | `root: string` | { termCount: number; occurrenceCount: number; filesScanned: number; skipped: number } · keys: `filesScanned`, `occurrenceCount`, `skipped`, `termCount` | none | `existsSync`, `get`, `join`, `listRepoTextFiles`, `map`, `parseVocabularyCanon`, `readFileSync`, `renderVocabularyCanon`, `scanFilesForTerms`, `writeFileSync` | yes |
+| `parseVocabularyCanon` | 142 | `markdown: string` | ParsedCanon · keys: `header`, `problems`, `skipped`, `terms` | none | `Number`, `add`, `exec`, `find`, `get`, `has`, `includes`, `push`, `replace`, `set`, `split`, `startsWith`, `tableCells`, `test`, `toLowerCase`, `trim` | yes |
+| `termRegex` | 261 | `term: string` | RegExp (partial) | none | `replace`, `test` | yes |
+| `listRepoPaths` | 269 | `root: string` | string[] (partial) | none | `execFileSync`, `existsSync`, `filter`, `has`, `includes`, `isDirectory`, `isFile`, `join`, `push`, `readdirSync`, `sort`, `split`, `walk` | yes |
+| `listRepoTextFiles` | 315 | `root: string` | ScannedRepo · keys: `files`, `skipped` | none | `includes`, `join`, `listRepoPaths`, `push`, `readFileSync`, `toString` | yes |
+| `scanFilesForTerms` | 344 | `files: readonly { path: string; text: string }[]`, `terms: readonly string[]` | Map<string, string[]> (partial) | none | `add`, `exec`, `get`, `has`, `includes`, `push`, `set`, `split`, `termRegex`, `test` | yes |
+| `extractUsedVocabulary` | 408 | `root: string`, `files: readonly { path: string; text: string }[]` | UsedVocabulary · keys: `glossaryLabels`, `inventoryRows`, `terms`, `vocabularyRows` | none | `endsWith`, `exec`, `forEach`, `get`, `isArray`, `keys`, `lineOfIndex`, `map`, `matchAll`, `parse`, `push`, `replaceAll`, `split`, `startsWith`, `tableCells`, `test`, `trim`, `walkSourceFiles` | yes |
+| `renderVocabularyCanon` | 568 | `terms: readonly VocabularyTerm[]`, `scan: ScannedRepo`, `occurrences: Map<string, string[]>` | string (partial) | none | `escapeCell`, `get`, `join`, `push` | yes |
+| `checkCoreVocabularyDefinitions` | 629 | `root: string` | string[] (partial) | none | `add`, `existsSync`, `has`, `join`, `parse`, `push`, `readFileSync`, `replace`, `slice`, `split`, `startsWith`, `tableCells`, `test`, `trim` | yes |
+| `checkVocabularyCanon` | 686 | `root: string`, `options: { skipUsedTerms?: boolean }` (optional) | VocabularyCheckResult · keys: `filesScanned`, `headerMatches`, `occurrenceCount`, `ok`, `problems`, `skipped`, `staleTerms`, `termCount`, `undefinedTerms`, `unusedDefinitions` | none | `String`, `checkCoreVocabularyDefinitions`, `every`, `existsSync`, `extractUsedVocabulary`, `filter`, `get`, `has`, `includes`, `join`, `listRepoTextFiles`, `map`, `parseVocabularyCanon`, `push`, `readFileSync`, `scanFilesForTerms`, `slice`, `some`, `sort` | yes |
+| `regenerateVocabularyCanon` | 822 | `root: string` | { termCount: number; occurrenceCount: number; filesScanned: number; skipped: number } · keys: `filesScanned`, `occurrenceCount`, `skipped`, `termCount` | none | `existsSync`, `get`, `join`, `listRepoTextFiles`, `map`, `parseVocabularyCanon`, `readFileSync`, `renderVocabularyCanon`, `scanFilesForTerms`, `writeFileSync` | yes |
 
 ## `src/watch-check.ts`
 
@@ -2913,15 +2913,16 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `gateFor` | 79 | `text: string` | Gate \| null (partial) | none | `test` | yes |
-| `noneLike` | 93 | `text: string` | boolean (partial) | none | `replace`, `test`, `toLowerCase`, `trim` | yes |
-| `gateWeakened` | 118 | `matcher: (text: string) => Gate | null` | string \| undefined (partial) | none | `matcher` | yes |
-| `remainingProblems` | 152 | `where: string`, `text: string`, `matcher: (text: string) => Gate | null` | string[] (partial) | none | `matcher`, `noneLike`, `trim` | yes |
-| `parseHandoff` | 208 | `text: string` | { at: string; done: string; next: string; item: string } \| undefined (partial) · keys: `at`, `done`, `item`, `next` | none | `exec` | yes |
-| `claimsComplete` | 266 | `text: string` | boolean (partial) | none | `replace`, `test` | yes |
-| `validateAuditDoc` | 323 | `file: string`, `text: string`, `matcher: (text: string) => Gate | null` | { problems: string[]; checked: boolean } · keys: `checked`, `problems` | none | `cellsOf`, `exec`, `filter`, `find`, `findIndex`, `includes`, `isSeparator`, `join`, `matcher`, `noneLike`, `push`, `replace`, `slice`, `split`, `test`, `toLowerCase`, `trim` | yes |
-| `validateCompleteness` | 391 | `input: CompletenessInput`, `matcher: (text: string) => Gate | null` (optional), `options: { handoffLegacy?: boolean }` (optional) | CompletenessSummary · keys: `auditDocsChecked`, `changelogSectionsChecked`, `doneRowsChecked`, `handoffChecked`, `handoffLegacy`, `problems` | none | `closedOpenWorkItems`, `gateWeakened`, `includes`, `push`, `validateAuditDoc`, `validateChangelog`, `validateHandoff`, `validateOpenWork` | yes |
-| `validateRoot` | 454 | `root: string`, `matcher: (text: string) => Gate | null` (optional) | CompletenessSummary (partial) | none | `endsWith`, `existsSync`, `filter`, `join`, `map`, `readFileSync`, `readOptional`, `readdirSync`, `sort`, `validateCompleteness` | yes |
+| `strictProofProblems` | 61 | `text: string | undefined` | string[] (partial) | none | `filter`, `map`, `test`, `trim` | yes |
+| `gateFor` | 111 | `text: string` | Gate \| null (partial) | none | `test` | yes |
+| `noneLike` | 125 | `text: string` | boolean (partial) | none | `replace`, `test`, `toLowerCase`, `trim` | yes |
+| `gateWeakened` | 150 | `matcher: (text: string) => Gate | null` | string \| undefined (partial) | none | `matcher` | yes |
+| `remainingProblems` | 184 | `where: string`, `text: string`, `matcher: (text: string) => Gate | null` | string[] (partial) | none | `matcher`, `noneLike`, `trim` | yes |
+| `parseHandoff` | 247 | `text: string` | { at: string; done: string; next: string; item: string } \| undefined (partial) · keys: `at`, `done`, `item`, `next` | none | `exec` | yes |
+| `claimsComplete` | 305 | `text: string` | boolean (partial) | none | `replace`, `test` | yes |
+| `validateAuditDoc` | 362 | `file: string`, `text: string`, `matcher: (text: string) => Gate | null` | { problems: string[]; checked: boolean } · keys: `checked`, `problems` | none | `cellsOf`, `exec`, `filter`, `find`, `findIndex`, `includes`, `isSeparator`, `join`, `matcher`, `noneLike`, `push`, `replace`, `slice`, `split`, `test`, `toLowerCase`, `trim` | yes |
+| `validateCompleteness` | 430 | `input: CompletenessInput`, `matcher: (text: string) => Gate | null` (optional), `options: { handoffLegacy?: boolean }` (optional) | CompletenessSummary · keys: `auditDocsChecked`, `changelogSectionsChecked`, `doneRowsChecked`, `handoffChecked`, `handoffLegacy`, `problems` | none | `closedOpenWorkItems`, `gateWeakened`, `includes`, `push`, `strictProofWeakened`, `validateAuditDoc`, `validateChangelog`, `validateHandoff`, `validateOpenWork` | yes |
+| `validateRoot` | 504 | `root: string`, `matcher: (text: string) => Gate | null` (optional) | CompletenessSummary (partial) | none | `endsWith`, `existsSync`, `filter`, `join`, `map`, `readFileSync`, `readOptional`, `readdirSync`, `sort`, `validateCompleteness` | yes |
 
 ## `scripts/deploy-universal.ts`
 

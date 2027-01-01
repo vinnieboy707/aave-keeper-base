@@ -60,3 +60,12 @@ test('every starred term in a policy or standard doc is defined in VOCABULARY.md
   }
   assert.deepEqual(missing, [], `starred terms without a plain meaning: ${missing.join('; ')}`);
 });
+
+test('docs/standards/DEFINITIONS.md defines complete with the strict check clauses', () => {
+  const definitions = readFileSync(fileURLToPath(new URL('../docs/standards/DEFINITIONS.md', import.meta.url)), 'utf8');
+  const line = definitions.split('\n').find((l) => l.startsWith('- **complete**: ')) ?? '';
+  for (const clause of ['exited 0', 'every test passed', 'strict lint clean', 'strict TypeScript clean', 'strict Python clean']) {
+    assert.ok(line.includes(clause), `DEFINITIONS.md complete line must state ${clause}`);
+  }
+  assert.match(definitions, /^- \*\*complete \(code\)\*\*: .*exits 0.*strict lint.*strict TypeScript.*strict Python/m);
+});

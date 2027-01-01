@@ -22,7 +22,7 @@ const STANDARDS = [
   },
   {
     path: '../docs/standards/DEFINITIONS.md',
-    sha256: 'ea6cfca8a6f09ccc105134e9dc7291d79a2826731829bd3b77434fb451540675',
+    sha256: 'd5ae2432dee6476f4427f28e4628792c750f94b26c63d249464359efc29b4f4b',
   },
 ] as const;
 

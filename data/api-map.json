@@ -53051,8 +53051,8 @@
     },
     {
       "path": "src/vocabulary-canon.ts",
-      "sha256": "41840d9a8a584be7a61d1b0ce818ee321c08f4b2efca9d3261872a1a98b1bdd9",
-      "lines": 826,
+      "sha256": "808be8714565c00fa3f6562ff509c68091b2adc5afc97eeeb4c4d311978c1de1",
+      "lines": 846,
       "imports": [
         {
           "local": "execFileSync",
@@ -53094,7 +53094,7 @@
         {
           "module": "src/vocabulary-canon.ts",
           "name": "parseVocabularyCanon",
-          "line": 133,
+          "line": 142,
           "params": [
             {
               "name": "markdown",
@@ -53141,7 +53141,7 @@
         {
           "module": "src/vocabulary-canon.ts",
           "name": "termRegex",
-          "line": 252,
+          "line": 261,
           "params": [
             {
               "name": "term",
@@ -53167,7 +53167,7 @@
         {
           "module": "src/vocabulary-canon.ts",
           "name": "listRepoPaths",
-          "line": 260,
+          "line": 269,
           "params": [
             {
               "name": "root",
@@ -53204,7 +53204,7 @@
         {
           "module": "src/vocabulary-canon.ts",
           "name": "listRepoTextFiles",
-          "line": 306,
+          "line": 315,
           "params": [
             {
               "name": "root",
@@ -53237,7 +53237,7 @@
         {
           "module": "src/vocabulary-canon.ts",
           "name": "scanFilesForTerms",
-          "line": 335,
+          "line": 344,
           "params": [
             {
               "name": "files",
@@ -53276,7 +53276,7 @@
         {
           "module": "src/vocabulary-canon.ts",
           "name": "extractUsedVocabulary",
-          "line": 399,
+          "line": 408,
           "params": [
             {
               "name": "root",
@@ -53328,7 +53328,7 @@
         {
           "module": "src/vocabulary-canon.ts",
           "name": "renderVocabularyCanon",
-          "line": 559,
+          "line": 568,
           "params": [
             {
               "name": "terms",
@@ -53366,7 +53366,7 @@
         {
           "module": "src/vocabulary-canon.ts",
           "name": "checkCoreVocabularyDefinitions",
-          "line": 620,
+          "line": 629,
           "params": [
             {
               "name": "root",
@@ -53404,7 +53404,7 @@
         {
           "module": "src/vocabulary-canon.ts",
           "name": "checkVocabularyCanon",
-          "line": 666,
+          "line": 686,
           "params": [
             {
               "name": "root",
@@ -53465,7 +53465,7 @@
         {
           "module": "src/vocabulary-canon.ts",
           "name": "regenerateVocabularyCanon",
-          "line": 802,
+          "line": 822,
           "params": [
             {
               "name": "root",
@@ -57245,8 +57245,8 @@
     },
     {
       "path": "scripts/complete-check.ts",
-      "sha256": "c38b8762ac405a1a2b169f5f9677d3509b3fa81159945b45af7bb3a5f6af18c5",
-      "lines": 501,
+      "sha256": "8c0b8705fa181e0a7a7f3e298b7df2baac22a775b1d5e1ab01b864f3394ecec9",
+      "lines": 551,
       "imports": [
         {
           "local": "existsSync",
@@ -57277,8 +57277,36 @@
       "functions": [
         {
           "module": "scripts/complete-check.ts",
+          "name": "strictProofProblems",
+          "line": 61,
+          "params": [
+            {
+              "name": "text",
+              "type": "string | undefined",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "filter",
+            "map",
+            "test",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "scripts/complete-check.ts",
           "name": "gateFor",
-          "line": 79,
+          "line": 111,
           "params": [
             {
               "name": "text",
@@ -57303,7 +57331,7 @@
         {
           "module": "scripts/complete-check.ts",
           "name": "noneLike",
-          "line": 93,
+          "line": 125,
           "params": [
             {
               "name": "text",
@@ -57331,7 +57359,7 @@
         {
           "module": "scripts/complete-check.ts",
           "name": "gateWeakened",
-          "line": 118,
+          "line": 150,
           "params": [
             {
               "name": "matcher",
@@ -57356,7 +57384,7 @@
         {
           "module": "scripts/complete-check.ts",
           "name": "remainingProblems",
-          "line": 152,
+          "line": 184,
           "params": [
             {
               "name": "where",
@@ -57393,7 +57421,7 @@
         {
           "module": "scripts/complete-check.ts",
           "name": "parseHandoff",
-          "line": 208,
+          "line": 247,
           "params": [
             {
               "name": "text",
@@ -57425,7 +57453,7 @@
         {
           "module": "scripts/complete-check.ts",
           "name": "claimsComplete",
-          "line": 266,
+          "line": 305,
           "params": [
             {
               "name": "text",
@@ -57451,7 +57479,7 @@
         {
           "module": "scripts/complete-check.ts",
           "name": "validateAuditDoc",
-          "line": 323,
+          "line": 362,
           "params": [
             {
               "name": "file",
@@ -57505,7 +57533,7 @@
         {
           "module": "scripts/complete-check.ts",
           "name": "validateCompleteness",
-          "line": 391,
+          "line": 430,
           "params": [
             {
               "name": "input",
@@ -57540,6 +57568,7 @@
             "gateWeakened",
             "includes",
             "push",
+            "strictProofWeakened",
             "validateAuditDoc",
             "validateChangelog",
             "validateHandoff",
@@ -57556,7 +57585,7 @@
         {
           "module": "scripts/complete-check.ts",
           "name": "validateRoot",
-          "line": 454,
+          "line": 504,
           "params": [
             {
               "name": "root",
