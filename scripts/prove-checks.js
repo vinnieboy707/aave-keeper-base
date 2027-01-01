@@ -51,6 +51,19 @@ const red3 = r3.status === 1 && /UNKNOWN/.test(r3.out) && /rate_limit_source/.te
 console.log(`RED 3 (undocumented UNKNOWN limit): exit=${r3.status} expected=1 -> ${red3 ? 'OK' : 'BAD'}`);
 if (!red3) { bad++; console.log(r3.out); }
 
+// Red case 4: a key-missing resale-allowed provider has no recorded key time.
+const noKeySpeed = JSON.parse(JSON.stringify(base));
+const missingKeyRow = noKeySpeed.providers.find((p) => p.status === 'key_missing' && p.resale === 'ALLOWED');
+missingKeyRow.key_speed = '';
+missingKeyRow.key_speed_source = '';
+missingKeyRow.key_speed_read_time = '';
+const noKeySpeedFile = path.join(tmpDir, 'no-key-speed.json');
+fs.writeFileSync(noKeySpeedFile, JSON.stringify(noKeySpeed));
+const r4 = runCheck(noKeySpeedFile);
+const red4 = r4.status === 1 && /key_speed/.test(r4.out);
+console.log(`RED 4 (missing key speed): exit=${r4.status} expected=1 -> ${red4 ? 'OK' : 'BAD'}`);
+if (!red4) { bad++; console.log(r4.out); }
+
 // Green: the real catalog must pass.
 const g = runCheck(REAL);
 const green = g.status === 0;

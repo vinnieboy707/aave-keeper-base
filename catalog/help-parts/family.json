@@ -1,0 +1,55 @@
+[
+  {
+    "id": "calworks-child-care",
+    "name": "CalWORKs Child Care",
+    "category": "Family & Students",
+    "status": "open",
+    "status_note": "Active. Stage Three is not an entitlement and has income limits (85% of state median income).",
+    "summary": "Help paying for child care with a provider of your choice for children through age 12, or up to age 21 with exceptional needs. Voucher value depends on the provider.",
+    "who": "Current or former CalWORKs families who are working or in welfare-to-work, and Cal-Learn pregnant or parenting teens.",
+    "apply": "Contact your county welfare office for Stage One, or a local Alternative Payment Program for Stages Two and Three.",
+    "url": "https://www.cdss.ca.gov/inforesources/calworks-child-care/program-eligibility",
+    "tags": ["child care", "calworks", "families"],
+    "read_time": "2026-12-31T19:30:00-08:00"
+  },
+  {
+    "id": "head-start",
+    "name": "Head Start and Early Head Start",
+    "category": "Family & Students",
+    "status": "open",
+    "status_note": "Ongoing federal program with local providers.",
+    "summary": "Free early education, health, nutrition, and family support for children from birth to age 5. No fixed dollar amount is published.",
+    "who": "Families at or below federal poverty guidelines, or children in foster care, experiencing homelessness, or whose family gets TANF, SSI, or SNAP. Some programs allow extra income slots.",
+    "apply": "Find a local program through the Head Start Center Locator or call 866-763-6481, then apply through the local program.",
+    "url": "https://headstart.gov/about-us/article/head-start-faqs",
+    "phone": "866-763-6481",
+    "tags": ["child care", "preschool", "early head start"],
+    "read_time": "2026-12-31T19:30:00-08:00"
+  },
+  {
+    "id": "cal-grant",
+    "name": "Cal Grant",
+    "category": "Family & Students",
+    "status": "open",
+    "status_note": "2027-28 maximum awards depend on the state budget. Priority deadline is March 2, 2027; community college Cal Grant deadline is Sept 2, 2027.",
+    "summary": "Need-based state grant for college or career training that does not need to be repaid. 2026-27 maximums included $6,838 at CSU and $15,588 at UC, plus access awards.",
+    "who": "California residents with financial need, GPA, income, and asset limits who attend an eligible school at least half-time. Must file FAFSA or CADAA and verify GPA.",
+    "apply": "Submit FAFSA or CADAA and verify your GPA with CSAC by the deadline.",
+    "url": "https://csac.ca.gov/cal-grant",
+    "tags": ["college", "student aid", "grant", "tuition"],
+    "read_time": "2026-12-31T19:30:00-08:00"
+  },
+  {
+    "id": "fafsa-cadaa",
+    "name": "FAFSA and California Dream Act Application (CADAA)",
+    "category": "Family & Students",
+    "status": "open",
+    "status_note": "2027-28 forms are open. California priority deadline is March 2, 2027; federal FAFSA deadline is June 30, 2028.",
+    "summary": "One application for federal and state student aid, including Pell Grants, Cal Grants, work-study, and loans. It is not a benefit by itself.",
+    "who": "FAFSA: U.S. citizens and eligible noncitizens. CADAA: students who meet AB 540 rules, including undocumented, DACA, TPS, and U visa students.",
+    "apply": "File FAFSA at studentaid.gov or CADAA at dream.csac.ca.gov.",
+    "url": "https://csac.ca.gov/apply",
+    "tags": ["college", "student aid", "FAFSA", "CADAA"],
+    "read_time": "2026-12-31T19:30:00-08:00"
+  }
+]

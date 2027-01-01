@@ -71,6 +71,20 @@ for (const p of providers) {
     fail(id, 'read_time must be an ISO timestamp with timezone (read time in California time)');
   }
 
+  // Key timing rule: resale-allowed providers waiting only for a key must record
+  // how long the key takes, with a source URL and a read time.
+  if (p.key_speed !== undefined || (p.status === 'key_missing' && p.resale === 'ALLOWED')) {
+    if (typeof p.key_speed !== 'string' || p.key_speed.trim().length === 0) {
+      fail(id, 'missing required key speed: key_speed');
+    }
+    if (typeof p.key_speed_source !== 'string' || !URL_RE.test(p.key_speed_source)) {
+      fail(id, 'key_speed_source must be an http(s) URL that documents the key time');
+    }
+    if (typeof p.key_speed_read_time !== 'string' || !ISO_RE.test(p.key_speed_read_time)) {
+      fail(id, 'key_speed_read_time must be an ISO timestamp with timezone (read time in California time)');
+    }
+  }
+
   // Caller location rule.
   if (!p.caller || typeof p.caller.file !== 'string' || typeof p.caller.fn !== 'string') {
     fail(id, 'missing caller location (caller.file and caller.fn are required)');
@@ -149,5 +163,5 @@ if (errors.length) {
   process.exit(1);
 }
 
-console.log('PASS: every provider has a documented rate limit and source, a price and terms URL, a read time, and a working caller location.');
+console.log('PASS: every provider has a documented rate limit and source, a price and terms URL, a read time, and a working caller location; every key-missing resale-allowed provider has a sourced key time.');
 process.exit(0);

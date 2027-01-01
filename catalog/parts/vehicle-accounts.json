@@ -116,6 +116,9 @@
     "resale_note": "Federal data is offered free and without restriction. State and local entries may carry their own licences; check each dataset.",
     "key_env": "DATA_GOV_API_KEY",
     "cost_per_call": "$0.",
+    "key_speed": "Email, usually within a few minutes; check junk mail. The signup page says the key works immediately once received.",
+    "key_speed_source": "https://api.data.gov/signup/",
+    "key_speed_read_time": "2026-12-31T19:15:00-08:00",
     "caller": { "file": "callers/vehicle-gov.js", "fn": "datagov" },
     "read_time": "2026-12-31T14:25:00-08:00"
   },
@@ -136,6 +139,9 @@
     "resale_note": "Only with the public API. FOUO data may not be used to build a public view. Do not share individual keys.",
     "key_env": "SAM_GOV_API_KEY",
     "cost_per_call": "$0.",
+    "key_speed": "Immediate: in Account Details, select Request API Key, enter the one-time password emailed to the account, then view the key. A SAM.gov account is required.",
+    "key_speed_source": "https://www.fsd.gov/gsafsd_sp/en/apis-what-are-apis-and-api-keys?id=kb_article_view&sysparm_article=KB0017665",
+    "key_speed_read_time": "2026-12-31T19:15:00-08:00",
     "caller": { "file": "callers/vehicle-gov.js", "fn": "samGov" },
     "read_time": "2026-12-31T14:25:00-08:00"
   },

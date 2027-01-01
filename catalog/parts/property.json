@@ -16,6 +16,9 @@
     "resale_note": "API License 1(iv): right to sublicense, disclose, display, resell and distribute API data to third parties, including paid apps and services.",
     "key_env": "RENTCAST_API_KEY",
     "cost_per_call": "$0 on free plan (50/mo); $0.074/request on Foundation; overage $0.20/request.",
+    "key_speed": "A few minutes: create the account, activate the free Developer plan, then click Create API Key. The key needs an active plan to work.",
+    "key_speed_source": "https://help.rentcast.io/en/articles/7992900-rentcast-property-data-api",
+    "key_speed_read_time": "2026-12-31T19:15:00-08:00",
     "caller": { "file": "callers/property.js", "fn": "rentcast" },
     "read_time": "2026-12-31T14:25:00-08:00"
   },
@@ -356,6 +359,9 @@
     "resale_note": "ToS permits commercial services that display or retrieve HUD data, with the notice: This product uses the HUD User Data API but is not endorsed or certified by HUD User.",
     "key_env": "HUD_API_TOKEN",
     "cost_per_call": "$0.",
+    "key_speed": "After email confirmation: sign up, confirm the HUD User email, log in, then click Create New Token. The token is created on demand.",
+    "key_speed_source": "https://www.huduser.gov/portal/dataset/fmr-api.html",
+    "key_speed_read_time": "2026-12-31T19:15:00-08:00",
     "caller": { "file": "callers/property.js", "fn": "hud" },
     "read_time": "2026-12-31T14:25:00-08:00"
   },
@@ -376,6 +382,9 @@
     "resale_note": "ToS lets you build services that display or retrieve Census data. No re-identification of any person, household or business. Display the non-endorsement notice.",
     "key_env": "CENSUS_API_KEY",
     "cost_per_call": "$0.",
+    "key_speed": "Email with the key and an activation link: official guide says within minutes, follow up after 1 hour. The key works after you click the activation link.",
+    "key_speed_source": "https://www2.census.gov/api-documentation/EITS_API_User_Guide_Dec2020.pdf",
+    "key_speed_read_time": "2026-12-31T19:15:00-08:00",
     "caller": { "file": "callers/vehicle-gov.js", "fn": "census" },
     "read_time": "2026-12-31T14:25:00-08:00"
   }

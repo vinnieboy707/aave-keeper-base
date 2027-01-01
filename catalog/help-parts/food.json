@@ -1,0 +1,69 @@
+[
+  {
+    "id": "calfresh",
+    "name": "CalFresh (SNAP food benefits)",
+    "category": "Food & Health",
+    "status": "open",
+    "status_note": "Active. Benefit maximums shown are effective Oct 1, 2026 through Sept 30, 2027. Some adult work rules began June 1, 2026.",
+    "summary": "Monthly food benefits on an EBT card. Maximum for 1 person is $306, for 2 is $562, for 3 is $808, and for 4 is $1,023.",
+    "who": "California households that meet income and immigration rules. Some adults ages 18-64 must meet work or community engagement rules.",
+    "apply": "Apply at BenefitsCal.com, call 877-847-3663, or contact your county office.",
+    "url": "https://calfresh.dss.ca.gov/food",
+    "phone": "877-847-3663",
+    "tags": ["food", "EBT", "SNAP", "groceries"],
+    "read_time": "2026-12-31T19:30:00-08:00"
+  },
+  {
+    "id": "wic",
+    "name": "California WIC",
+    "category": "Food & Health",
+    "status": "open",
+    "status_note": "Active. Income guidelines are effective May 1, 2026 through June 30, 2027.",
+    "summary": "Nutrition help, breastfeeding support, referrals, and food benefits on a California WIC card. The amount is not a fixed dollar value.",
+    "who": "Pregnant, breastfeeding, or postpartum people and families with children under 5, with low-to-medium income or enrollment in Medi-Cal, CalWORKs, CalFresh, or FDPIR, and a nutritional need.",
+    "apply": "Check eligibility at myfamily.wic.ca.gov, then call your local WIC office.",
+    "url": "https://myfamily.wic.ca.gov/Home/HowCanIGetWIC",
+    "tags": ["food", "pregnancy", "young children", "WIC"],
+    "read_time": "2026-12-31T19:30:00-08:00"
+  },
+  {
+    "id": "medi-cal",
+    "name": "Medi-Cal",
+    "category": "Food & Health",
+    "status": "open",
+    "status_note": "Open with no deadline. An enrollment freeze for some adults without satisfactory immigration status began Jan 1, 2026. Work rules for some adults start Jan 1, 2027.",
+    "summary": "Free or low-cost health coverage, including doctor visits, hospital care, prescriptions, mental health, dental, vision, and transportation. Benefit value varies.",
+    "who": "California residents with income within Medi-Cal limits. Adults 19-64 generally qualify at or below 138% federal poverty level; other groups have different rules.",
+    "apply": "Apply any time at CoveredCA.com, BenefitsCal, by phone, by mail, or in person.",
+    "url": "https://www.dhcs.ca.gov/medi-cal/apply",
+    "tags": ["health", "insurance", "Medi-Cal", "doctor"],
+    "read_time": "2026-12-31T19:30:00-08:00"
+  },
+  {
+    "id": "california-universal-meals",
+    "name": "California Universal Meals",
+    "category": "Food & Health",
+    "status": "open",
+    "status_note": "Active for TK-12 public school students.",
+    "summary": "Free breakfast and lunch on each school day for any student who asks. No separate application is needed for Universal Meals, though schools may still collect federal meal applications.",
+    "who": "All students in grades TK-12 at California public school districts, county offices of education, and charter schools.",
+    "apply": "Meals are served at school on request. Contact the school for times.",
+    "url": "https://www.cde.ca.gov/ls/nu/sn/cauniversalmeals.asp",
+    "tags": ["food", "school", "children", "meals"],
+    "read_time": "2026-12-31T19:30:00-08:00"
+  },
+  {
+    "id": "211-california",
+    "name": "211 California",
+    "category": "Food & Health",
+    "status": "open",
+    "status_note": "Available in 53 counties covering 99.3% of California's population. Thirteen rural counties lack full 24/7 service.",
+    "summary": "Free, multilingual referral line for food, housing, utilities, health care, employment, crisis help, and disaster help.",
+    "who": "Anyone in California. No income test.",
+    "apply": "Dial 2-1-1. The CPUC page explains the service and county coverage.",
+    "url": "https://www.cpuc.ca.gov/industries-and-topics/internet-and-phone/211-information-services",
+    "phone": "211",
+    "tags": ["referral", "help", "211", "crisis"],
+    "read_time": "2026-12-31T19:30:00-08:00"
+  }
+]

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>California Help Directory &mdash; Housing, Cars, Loans, Phones &amp; Bills</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/help.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <p class="eyebrow">Chenzo &middot; California help directory</p>
+      <h1>Help with houses, cars, loans, phones, and bills</h1>
+      <p class="sub">Down payment assistance, car grants, cash aid, low-cost phone and internet plans, utility discounts, food help, and college aid. Each card links to an official government or official program page.</p>
+      <p class="rule"><strong>Start here:</strong> Dial <strong>2-1-1</strong> for local help anywhere in California. Eligibility and funding change often. Confirm details on the official page before you apply.</p>
+      <p class="crosslink"><a href="/">&larr; Back to the Data API Catalog</a></p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="help-stats" class="stats" aria-label="Help directory counts"></section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Find help</h2>
+          <p class="muted" id="help-note">Loading programs...</p>
+        </div>
+        <div class="controls">
+          <input id="help-search" type="search" placeholder="Search rent, car, phone, food, loan..." aria-label="Search California help programs">
+          <select id="help-category" aria-label="Filter by category">
+            <option value="">All categories</option>
+          </select>
+          <select id="help-status" aria-label="Filter by status">
+            <option value="">All statuses</option>
+            <option value="open">Open now</option>
+            <option value="varies">Varies by place or funds</option>
+            <option value="closed">Closed or ended</option>
+          </select>
+        </div>
+      </div>
+      <div id="help-groups" class="help-groups" aria-live="polite"></div>
+    </section>
+
+    <section class="panel help-disclaimer">
+      <h2>Before you apply</h2>
+      <p id="help-disclaimer">This page does not take applications and does not collect personal information.</p>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p id="help-foot">Loading directory...</p>
+  </footer>
+  <script src="/help.js"></script>
+</body>
+</html>

@@ -276,6 +276,9 @@
     "resale_note": "Companies House places no rules on how public register data is used. Credit Companies House for guidance text and comply with UK GDPR for officer data.",
     "key_env": "COMPANIES_HOUSE_API_KEY",
     "cost_per_call": "$0.",
+    "key_speed": "Immediate: create a live application, select Create new key, then select Create. The key is generated at that step; a Companies House account is required.",
+    "key_speed_source": "https://developer.companieshouse.gov.uk/how-to-create-an-application",
+    "key_speed_read_time": "2026-12-31T19:15:00-08:00",
     "caller": { "file": "callers/public-records.js", "fn": "companiesHouse" },
     "read_time": "2026-12-31T14:25:00-08:00"
   }

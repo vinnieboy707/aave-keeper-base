@@ -410,6 +410,9 @@
       "resale_note": "API License 1(iv): right to sublicense, disclose, display, resell and distribute API data to third parties, including paid apps and services.",
       "key_env": "RENTCAST_API_KEY",
       "cost_per_call": "$0 on free plan (50/mo); $0.074/request on Foundation; overage $0.20/request.",
+      "key_speed": "A few minutes: create the account, activate the free Developer plan, then click Create API Key. The key needs an active plan to work.",
+      "key_speed_source": "https://help.rentcast.io/en/articles/7992900-rentcast-property-data-api",
+      "key_speed_read_time": "2026-12-31T19:15:00-08:00",
       "caller": {
         "file": "callers/property.js",
         "fn": "rentcast"
@@ -801,6 +804,9 @@
       "resale_note": "ToS permits commercial services that display or retrieve HUD data, with the notice: This product uses the HUD User Data API but is not endorsed or certified by HUD User.",
       "key_env": "HUD_API_TOKEN",
       "cost_per_call": "$0.",
+      "key_speed": "After email confirmation: sign up, confirm the HUD User email, log in, then click Create New Token. The token is created on demand.",
+      "key_speed_source": "https://www.huduser.gov/portal/dataset/fmr-api.html",
+      "key_speed_read_time": "2026-12-31T19:15:00-08:00",
       "caller": {
         "file": "callers/property.js",
         "fn": "hud"
@@ -824,6 +830,9 @@
       "resale_note": "ToS lets you build services that display or retrieve Census data. No re-identification of any person, household or business. Display the non-endorsement notice.",
       "key_env": "CENSUS_API_KEY",
       "cost_per_call": "$0.",
+      "key_speed": "Email with the key and an activation link: official guide says within minutes, follow up after 1 hour. The key works after you click the activation link.",
+      "key_speed_source": "https://www2.census.gov/api-documentation/EITS_API_User_Guide_Dec2020.pdf",
+      "key_speed_read_time": "2026-12-31T19:15:00-08:00",
       "caller": {
         "file": "callers/vehicle-gov.js",
         "fn": "census"
@@ -1146,6 +1155,9 @@
       "resale_note": "Companies House places no rules on how public register data is used. Credit Companies House for guidance text and comply with UK GDPR for officer data.",
       "key_env": "COMPANIES_HOUSE_API_KEY",
       "cost_per_call": "$0.",
+      "key_speed": "Immediate: create a live application, select Create new key, then select Create. The key is generated at that step; a Companies House account is required.",
+      "key_speed_source": "https://developer.companieshouse.gov.uk/how-to-create-an-application",
+      "key_speed_read_time": "2026-12-31T19:15:00-08:00",
       "caller": {
         "file": "callers/public-records.js",
         "fn": "companiesHouse"
@@ -1284,6 +1296,9 @@
       "resale_note": "Federal data is offered free and without restriction. State and local entries may carry their own licences; check each dataset.",
       "key_env": "DATA_GOV_API_KEY",
       "cost_per_call": "$0.",
+      "key_speed": "Email, usually within a few minutes; check junk mail. The signup page says the key works immediately once received.",
+      "key_speed_source": "https://api.data.gov/signup/",
+      "key_speed_read_time": "2026-12-31T19:15:00-08:00",
       "caller": {
         "file": "callers/vehicle-gov.js",
         "fn": "datagov"
@@ -1307,6 +1322,9 @@
       "resale_note": "Only with the public API. FOUO data may not be used to build a public view. Do not share individual keys.",
       "key_env": "SAM_GOV_API_KEY",
       "cost_per_call": "$0.",
+      "key_speed": "Immediate: in Account Details, select Request API Key, enter the one-time password emailed to the account, then view the key. A SAM.gov account is required.",
+      "key_speed_source": "https://www.fsd.gov/gsafsd_sp/en/apis-what-are-apis-and-api-keys?id=kb_article_view&sysparm_article=KB0017665",
+      "key_speed_read_time": "2026-12-31T19:15:00-08:00",
       "caller": {
         "file": "callers/vehicle-gov.js",
         "fn": "samGov"

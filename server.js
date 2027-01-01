@@ -12,6 +12,7 @@ const HOST = process.env.HOST || '0.0.0.0';
 const DATA_DIR = path.join(ROOT, 'data');
 const SMOKE_FILE = path.join(DATA_DIR, 'smoke-results.json');
 const UI_FILE = path.join(DATA_DIR, 'ui-results.json');
+const HELP_FILE = path.join(ROOT, 'catalog', 'california-help.json');
 const PUBLIC_DIR = path.join(ROOT, 'public');
 
 function readJson(file, fallback) {
@@ -109,8 +110,14 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
     if (req.method === 'GET' && url.pathname === '/') return serveStatic(res, 'index.html');
-    if (req.method === 'GET' && (url.pathname === '/app.js' || url.pathname === '/style.css')) return serveStatic(res, url.pathname.slice(1));
+    if (req.method === 'GET' && url.pathname === '/help') return serveStatic(res, 'help.html');
+    if (req.method === 'GET' && ['/app.js', '/style.css', '/help.js', '/help.css'].includes(url.pathname)) return serveStatic(res, url.pathname.slice(1));
     if (req.method === 'GET' && url.pathname === '/api/catalog') return send(res, 200, catalogPayload());
+    if (req.method === 'GET' && url.pathname === '/api/help') {
+      const help = readJson(HELP_FILE, null);
+      if (!help) return send(res, 500, { error: 'help directory not built. Run node scripts/build-help.js.' });
+      return send(res, 200, help);
+    }
     if (req.method === 'GET' && url.pathname === '/api/health') return send(res, 200, { ok: true, time: readTime() });
     if (req.method === 'POST' && url.pathname.startsWith('/api/test/')) {
       const id = decodeURIComponent(url.pathname.slice('/api/test/'.length));

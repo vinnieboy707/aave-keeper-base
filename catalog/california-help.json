@@ -1,0 +1,1158 @@
+{
+  "generated_at": "2026-12-31T19:30:00-08:00",
+  "generated_at_pt": "2026-12-31 19:30 PST",
+  "title": "California Help Directory",
+  "disclaimer": "Program rules, funding, and income limits change. Confirm details on the official page before you apply. This workspace does not submit applications or collect personal information.",
+  "categories": [
+    {
+      "name": "Housing & Rent",
+      "blurb": "Down payment help, home loans, rental vouchers, and eviction help."
+    },
+    {
+      "name": "Cars & Transportation",
+      "blurb": "Grants and rebates for buying, repairing, retiring, or insuring a car."
+    },
+    {
+      "name": "Cash & Loans",
+      "blurb": "Cash aid, wage replacement, tax credits, and consumer loan help."
+    },
+    {
+      "name": "Bills & Utilities",
+      "blurb": "Discounts, payment plans, and shutoff rules for energy and water bills."
+    },
+    {
+      "name": "Phones & Internet",
+      "blurb": "Free or low-cost phone and internet service."
+    },
+    {
+      "name": "Food & Health",
+      "blurb": "Food benefits, health coverage, school meals, and referrals."
+    },
+    {
+      "name": "Family & Students",
+      "blurb": "Child care, early learning, and college aid."
+    }
+  ],
+  "programs": [
+    {
+      "id": "calhfa-myhome",
+      "name": "CalHFA MyHome Assistance Program",
+      "category": "Housing & Rent",
+      "status": "open",
+      "status_note": "Active. Apply through a CalHFA-approved lender.",
+      "summary": "Deferred junior loan for down payment or closing costs: up to 3.5% of the purchase price or appraised value with a CalHFA FHA loan, or up to 3% with a CalHFA conventional loan.",
+      "who": "First-time homebuyers within CalHFA income limits. Must buy an owner-occupied single-family home in California, complete homebuyer education, and use a CalHFA first mortgage.",
+      "apply": "Apply through a CalHFA-approved lender. CalHFA does not accept applications directly.",
+      "url": "https://www.calhfa.ca.gov/homebuyer/programs/myhome.htm",
+      "phone": "877-922-5432",
+      "tags": [
+        "down payment",
+        "closing costs",
+        "first-time homebuyer",
+        "home loan"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "calhfa-calplus-zip",
+      "name": "CalHFA CalPLUS with ZIP (Zero Interest Program)",
+      "category": "Housing & Rent",
+      "status": "open",
+      "status_note": "Active. CalPLUS FHA and Conventional must be combined with MyHome, with ZIP in third position. Confirm the loan package with a lender.",
+      "summary": "CalHFA first mortgage paired with a zero-interest deferred junior loan of 2% or 3% of the first mortgage for closing costs. ZIP cannot pay the down payment.",
+      "who": "First-time homebuyers within CalHFA income limits who use a CalHFA CalPLUS first mortgage, occupy the home, and complete homebuyer education.",
+      "apply": "Apply through a CalHFA-approved lender.",
+      "url": "https://www.calhfa.ca.gov/homebuyer/programs/calplus.htm",
+      "tags": [
+        "closing costs",
+        "zero interest",
+        "first-time homebuyer",
+        "home loan"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "calhfa-dream-for-all",
+      "name": "California Dream For All Shared Appreciation Loan",
+      "category": "Housing & Rent",
+      "status": "closed",
+      "status_note": "Closed to new applications. The voucher portal closed March 16, 2026. CalHFA has not announced a new 2027 round.",
+      "summary": "Shared appreciation loan of up to 20% of the purchase price for down payment or closing costs, capped at $150,000. Repay the loan plus a share of home value growth.",
+      "who": "All borrowers must be first-time homebuyers. At least one borrower must be a first-generation homebuyer and one a current California resident. A voucher is required.",
+      "apply": "Closed to new applicants. Existing applicants can check the DFA portal for status.",
+      "url": "https://www.calhfa.ca.gov/dream",
+      "tags": [
+        "down payment",
+        "shared appreciation",
+        "first-generation",
+        "closed"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "gsfa-golden-opportunities",
+      "name": "GSFA Golden Opportunities Down Payment Assistance",
+      "category": "Housing & Rent",
+      "status": "open",
+      "status_note": "Active. Available through GSFA participating lenders.",
+      "summary": "Down payment or closing cost help up to 5% of the first mortgage: 3.5% as a 15-year second mortgage and up to 1.5% as a gift, subject to market conditions.",
+      "who": "Not limited to first-time buyers. FHA, VA, or USDA first mortgage; income limits apply. FICO as low as 620; maximum first mortgage $832,750.",
+      "apply": "Apply through a GSFA participating lender.",
+      "url": "https://www.gsfahome.org/programs/dpa/go.shtml",
+      "tags": [
+        "down payment",
+        "closing costs",
+        "not first-time only",
+        "FHA",
+        "VA",
+        "USDA"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "gsfa-platinum",
+      "name": "GSFA Platinum Down Payment Assistance",
+      "category": "Housing & Rent",
+      "status": "open",
+      "status_note": "Active. Ask a GSFA lender which option fits your job and loan type.",
+      "summary": "Down payment or closing cost help up to 5% for Standard and Select (Select is for certain jobs), or up to 5.5% for Assist-to-Own (3.5% deferred 0% second plus up to 2% gift; for employees of GSFA member counties).",
+      "who": "Not limited to first-time buyers. FICO as low as 640, debt-to-income up to 50%, primary residence, maximum first mortgage $832,750, and income limits by loan type.",
+      "apply": "Apply through a GSFA participating lender.",
+      "url": "https://www.gsfahome.org/programs/dpa/platinum.shtml",
+      "tags": [
+        "down payment",
+        "closing costs",
+        "not first-time only"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "hud-housing-choice-voucher",
+      "name": "HUD Housing Choice Voucher (Section 8)",
+      "category": "Housing & Rent",
+      "status": "varies",
+      "status_note": "Waitlists open and close by local housing agency. Check each local agency; HUD does not publish current waitlist status.",
+      "summary": "Rental voucher paid to the landlord. The household usually pays 30% of adjusted monthly income toward rent, but the share may be as high as 40%.",
+      "who": "Very low-income or extremely low-income households within HUD limits. Must be a citizen or eligible noncitizen; criminal history and other rules apply.",
+      "apply": "Apply through your local public housing agency. You can apply to more than one waitlist when they are open.",
+      "url": "https://www.hud.gov/helping-americans/housing-choice-vouchers-tenants",
+      "tags": [
+        "rent",
+        "voucher",
+        "section 8",
+        "waitlist"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "hud-housing-counseling",
+      "name": "HUD Housing Counseling",
+      "category": "Housing & Rent",
+      "status": "open",
+      "status_note": "Ongoing. Services vary by local agency.",
+      "summary": "Free or low-cost counseling for buying a home, renting, eviction, foreclosure, credit, budgets, and reverse mortgages. This is help, not cash aid.",
+      "who": "Open to consumers. HUD states no income limit for counseling, but individual agencies may offer different services.",
+      "apply": "Find a HUD-approved counselor online or call 800-569-4287.",
+      "url": "https://www.hud.gov/hud-partners/single-family-about-housing-counseling",
+      "phone": "800-569-4287",
+      "tags": [
+        "counseling",
+        "homebuyer education",
+        "eviction",
+        "credit",
+        "budget"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "la-lipa",
+      "name": "Los Angeles Low Income Purchase Assistance (LIPA)",
+      "category": "Housing & Rent",
+      "status": "open",
+      "status_note": "Open with limited loan-reservation rounds. Upcoming rounds are listed for Jan 20, Mar 3, and Apr 7, 2027; confirm with LAHD before applying.",
+      "summary": "Deferred 0% loan up to $161,000 for down payment, closing costs, and acquisition. Shared appreciation applies; maximum purchase price $956,465.",
+      "who": "First-time homebuyers at or below 80% area median income in the City of Los Angeles. FICO 660+, 1% own funds, and homebuyer education are required.",
+      "apply": "Apply through an LAHD participating lender. Loan reservations are limited to set rounds.",
+      "url": "https://housing.lacity.gov/housing/helping-low-income-first-time-homebuyers",
+      "phone": "213-808-8800",
+      "tags": [
+        "down payment",
+        "los angeles",
+        "first-time homebuyer",
+        "zero interest"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "sdhc-first-time-homebuyer",
+      "name": "San Diego SDHC First-Time Homebuyer Program",
+      "category": "Housing & Rent",
+      "status": "open",
+      "status_note": "SDHC lists funds as available. The page shows both 17% and 19% for the low-income loan limit; confirm current terms with a lender.",
+      "summary": "City of San Diego low-income program: deferred loan up to 17% of the price, capped at $125,000, plus a closing-cost grant up to $10,000. Middle-income option: $40,000 loan plus $10,000 grant.",
+      "who": "First-time homebuyers in the City of San Diego within 80% or 80-150% area median income. 3% buyer contribution, FICO 660, homebuyer education, and a fixed-rate first mortgage.",
+      "apply": "Apply through an SDHC participating lender.",
+      "url": "https://sdhc.org/housing-opportunities/first-time-homebuyers",
+      "tags": [
+        "down payment",
+        "san diego",
+        "closing costs",
+        "first-time homebuyer"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "riverside-first-time-homebuyer",
+      "name": "Riverside County First-Time Home Buyer Down Payment Assistance",
+      "category": "Housing & Rent",
+      "status": "varies",
+      "status_note": "2026-2027 program documents are posted. Funding varies by source and eligible city; confirm with a participating lender.",
+      "summary": "Silent second loan generally up to 20% of the sales price, limited to the amount needed. Some programs cap help at $100,000. Closing-cost aid is not available now.",
+      "who": "First-time homebuyers within program income limits, buying in unincorporated Riverside County or a participating city. Maximum purchase price and homebuyer education rules apply.",
+      "apply": "Apply through a Riverside County Housing and Workforce Solutions participating lender.",
+      "url": "https://rivcohws.org/downpayment-assistance",
+      "tags": [
+        "down payment",
+        "riverside county",
+        "first-time homebuyer",
+        "silent second"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "santa-clara-empower",
+      "name": "Santa Clara County Empower Homebuyers SCC",
+      "category": "Housing & Rent",
+      "status": "closed",
+      "status_note": "No longer accepting new applications. The program sunsets on June 30, 2026.",
+      "summary": "Shared appreciation loan up to 17% of the purchase price with no monthly payments and no interest. Repay the loan plus a share of appreciation.",
+      "who": "First-time homebuyers buying in Santa Clara County within 120% area median income. A 3% buyer contribution and homebuyer education were required.",
+      "apply": "Closed to new applicants. Existing pre-approvals may proceed.",
+      "url": "https://osh.santaclaracounty.gov/affordable-housing/homeownership/empower-homebuyers-scc-program",
+      "tags": [
+        "down payment",
+        "santa clara county",
+        "closed",
+        "shared appreciation"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "calworks-homeless-assistance",
+      "name": "CalWORKs Homeless Assistance",
+      "category": "Housing & Rent",
+      "status": "open",
+      "status_note": "Ongoing entitlement for eligible CalWORKs families.",
+      "summary": "Temporary shelter help up to 16 days once every 12 months, with exceptions, or permanent help with a security deposit and last month's rent, or up to 2 months of back rent to stop an eviction.",
+      "who": "CalWORKs recipients, or applicants who appear eligible for CalWORKs, who are homeless or at risk of homelessness.",
+      "apply": "Contact your county welfare office.",
+      "url": "https://www.cdss.ca.gov/inforesources/cdss-programs/housing-programs/calworks-homeless-assistance",
+      "tags": [
+        "rent",
+        "security deposit",
+        "eviction",
+        "homeless",
+        "calworks"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "sf-erap",
+      "name": "San Francisco Emergency Rental Assistance Program (SF ERAP)",
+      "category": "Housing & Rent",
+      "status": "open",
+      "status_note": "Limited funds. Highest-risk households are prioritized; help is not guaranteed.",
+      "summary": "Help with back rent, limited future rent, and move-in costs such as a security deposit and first month's rent. Available once every 12 months.",
+      "who": "San Francisco residents age 18+ with income at or below 50% area median income and a recent rent hardship.",
+      "apply": "Apply online at sferap.com.",
+      "url": "https://www.sf.gov/renthelp",
+      "tags": [
+        "rent",
+        "san francisco",
+        "back rent",
+        "security deposit"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "stay-housed-la",
+      "name": "Stay Housed LA Eviction Help",
+      "category": "Housing & Rent",
+      "status": "varies",
+      "status_note": "Legal-services applications pause from Dec 20, 2026 through Jan 1, 2027 and reopen Jan 2, 2027. Workshops and self-help resources remain available.",
+      "summary": "Free legal help and tenant workshops for LA County renters with an eviction notice or who fear eviction. The program can also connect renters to rental assistance.",
+      "who": "Los Angeles County renters facing eviction or at risk of eviction.",
+      "apply": "Call 888-694-0040 or visit stayhousedla.org.",
+      "url": "https://stayhousedla.org/",
+      "phone": "888-694-0040",
+      "tags": [
+        "eviction",
+        "legal aid",
+        "los angeles",
+        "tenant"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "dcap",
+      "name": "Driving Clean Assistance Program (DCAP)",
+      "category": "Cars & Transportation",
+      "status": "open",
+      "status_note": "Scrap and Replace is open. The Financing Assistance path closed Aug 21, 2026, with no reopening date.",
+      "summary": "Grant toward a cleaner vehicle: up to $10,000 outside a disadvantaged community or $12,000 inside one, plus up to $2,000 for charging. Mobility option is $7,500. Apply before you buy.",
+      "who": "California residents age 18+ at or below 300% federal poverty level, with no prior CARB light-duty purchase incentive and an eligible old vehicle to scrap.",
+      "apply": "Apply online at drivingcleanca.org before buying or leasing. The Scrap and Replace path is for areas without a local Clean Cars 4 All program.",
+      "url": "https://drivingcleanca.org/about-us/dcap-eligibility",
+      "tags": [
+        "car",
+        "electric vehicle",
+        "scrap",
+        "grant",
+        "charging"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "clean-cars-4-all",
+      "name": "Clean Cars 4 All",
+      "category": "Cars & Transportation",
+      "status": "varies",
+      "status_note": "Some air districts are open. Bay Area takes backup-list applications; Sacramento stopped new applications Nov 13, 2026. Use DCAP if your area has no local program.",
+      "summary": "Scrap-and-replace incentive: $9,500 to $12,000 for a cleaner vehicle depending on area and vehicle type, plus up to $2,000 for charging. Mobility option is $7,500.",
+      "who": "California households at or below 300% federal poverty level with an eligible vehicle to retire and no prior CC4A or EFMP funding.",
+      "apply": "Apply through your local air district if it runs Clean Cars 4 All; otherwise apply through DCAP.",
+      "url": "https://ww2.arb.ca.gov/our-work/programs/clean-cars-4-all",
+      "tags": [
+        "car",
+        "electric vehicle",
+        "scrap",
+        "air district"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "myfirstev",
+      "name": "MyFirstEV",
+      "category": "Cars & Transportation",
+      "status": "open",
+      "status_note": "Open while funds last. Tesla is listed as closed because its funds are no longer available. Check the current manufacturer list.",
+      "summary": "Point-of-sale rebate for a first zero-emission vehicle: $3,500 total on a new vehicle or $1,750 on a used vehicle. The state share is matched by the automaker.",
+      "who": "California residents buying or leasing their first zero-emission car. No income test. New vehicle MSRP $50,000 or less; used $25,000 or less. Plug-in hybrids do not qualify.",
+      "apply": "Buy from a participating dealer or automaker and complete the CARB attestation at purchase.",
+      "url": "https://ww2.arb.ca.gov/myfirstev",
+      "tags": [
+        "car",
+        "electric vehicle",
+        "rebate",
+        "first EV"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "bar-cap-repair",
+      "name": "BAR Consumer Assistance Program: Repair Assistance",
+      "category": "Cars & Transportation",
+      "status": "open",
+      "status_note": "Open while fiscal-year funds last.",
+      "summary": "Up to $1,450 for emissions repairs on a 1996 or newer vehicle, or up to $1,100 for 1976-1995 vehicles. The owner pays a 20% co-payment on repairs up to a set total; above that, the program pays the cap and the owner pays the rest.",
+      "who": "Vehicle owner with the title in their name, household income at or below 225% federal poverty level, and a vehicle that failed its biennial Smog Check.",
+      "apply": "Apply online at bar.ca.gov/cap and upload income documents.",
+      "url": "https://bar.ca.gov/cap/repair",
+      "phone": "866-272-9642",
+      "tags": [
+        "car repair",
+        "smog",
+        "repair grant"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "bar-cap-retirement",
+      "name": "BAR Consumer Assistance Program: Vehicle Retirement",
+      "category": "Cars & Transportation",
+      "status": "open",
+      "status_note": "Open while fiscal-year funds last.",
+      "summary": "Payment to retire an old vehicle: $2,000 for income-eligible owners with a failed Smog Check, $1,500 for income-eligible owners with a recent pass or fail, or $1,350 without an income test.",
+      "who": "Registered owner with the title in their name. The vehicle must be drivable, smog-subject, and California-registered under program rules. Income at or below 225% federal poverty level for the higher amounts.",
+      "apply": "Apply online at bar.ca.gov/cap, then take the vehicle to a BAR-contracted dismantler.",
+      "url": "https://bar.ca.gov/cap/retirement",
+      "tags": [
+        "car",
+        "scrap",
+        "vehicle retirement",
+        "smog"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "clca",
+      "name": "California Low Cost Automobile Insurance (CLCA)",
+      "category": "Cars & Transportation",
+      "status": "open",
+      "status_note": "Ongoing program. Premiums depend on county and driver.",
+      "summary": "Low-cost liability auto insurance: $10,000 bodily injury per person, $20,000 per accident, and $3,000 property damage. Base liability premiums in 2026 ranged from about $199 to $448 per year before optional coverage.",
+      "who": "California licensed drivers age 16+ with household income at or below 250% federal poverty level, a vehicle valued at $25,000 or less, and a good driving record or new driver status.",
+      "apply": "Check eligibility and apply at mylowcostauto.com or call 866-602-8861.",
+      "url": "https://www.insurance.ca.gov/01-consumers/105-type/95-guides/01-auto/lca/",
+      "phone": "866-602-8861",
+      "tags": [
+        "car insurance",
+        "low cost insurance"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "pge-used-ev-rebate",
+      "name": "PG&E Pre-Owned EV Rebate",
+      "category": "Cars & Transportation",
+      "status": "open",
+      "status_note": "Income-qualified only. From Feb 17, 2027: $4,000 for a battery EV and $2,000 for a plug-in hybrid.",
+      "summary": "$4,000 rebate for income-qualified PG&E customers who buy or lease an eligible used electric vehicle. Funds are limited.",
+      "who": "Active PG&E residential electric customers within program income limits. The vehicle must be registered at the PG&E address and the application filed within 90 days of purchase.",
+      "apply": "Apply at evrebates.pge.com with your PG&E account and income proof.",
+      "url": "https://evrebates.pge.com/program-requirements",
+      "tags": [
+        "car",
+        "used EV",
+        "rebate",
+        "PG&E"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "sce-used-ev-rebate",
+      "name": "SCE Pre-Owned EV Rebate",
+      "category": "Cars & Transportation",
+      "status": "open",
+      "status_note": "From Jan 1, 2027, income-qualified only: $4,000 for a battery EV and $2,000 for a plug-in hybrid.",
+      "summary": "Rebate for income-qualified SCE customers who buy or lease an eligible used electric vehicle. The Standard $1,000 rebate closed to new applications after Dec 31, 2026.",
+      "who": "Active SCE residential customers enrolled in a qualifying assistance program or within SCE income limits. The vehicle must be registered at the service address and kept in California at least 20 months.",
+      "apply": "Apply at evrebates.sce.com within 90 days of purchase.",
+      "url": "https://evrebates.sce.com/site/program-details",
+      "tags": [
+        "car",
+        "used EV",
+        "rebate",
+        "SCE"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "sdge-used-ev-rebate",
+      "name": "SDG&E Pre-Owned EV Rebate",
+      "category": "Cars & Transportation",
+      "status": "open",
+      "status_note": "Open. Standard and income-qualified Rebate Plus are both offered.",
+      "summary": "$1,000 standard rebate or $4,000 income-qualified Rebate Plus for an eligible used electric vehicle.",
+      "who": "Active SDG&E residential customers. The vehicle must be registered at the service address and kept in California at least 20 months. Rebate Plus requires income limits or qualifying assistance.",
+      "apply": "Apply at evrebates.sdge.com within 180 days of purchase.",
+      "url": "https://evrebates.sdge.com/",
+      "tags": [
+        "car",
+        "used EV",
+        "rebate",
+        "SDG&E"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "calworks",
+      "name": "CalWORKs Cash Aid",
+      "category": "Cash & Loans",
+      "status": "open",
+      "status_note": "Active. Payment depends on family size, county, and exemption status.",
+      "summary": "Monthly cash aid for families with children. From Oct 1, 2026, high-cost county examples are $747/month for 1 person and $1,441/month for a family of 4 (non-exempt).",
+      "who": "Families with an eligible child or a pregnancy, California residents within income and resource limits, with welfare-to-work requirements.",
+      "apply": "Apply at BenefitsCal.com or your county welfare office. An interview and documents are required.",
+      "url": "https://www.cdss.ca.gov/calworks",
+      "tags": [
+        "cash aid",
+        "families",
+        "calworks",
+        "monthly"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "ssi-ssp",
+      "name": "SSI/SSP Cash Aid",
+      "category": "Cash & Loans",
+      "status": "open",
+      "status_note": "Active. Amounts shown are effective Jan 1, 2027.",
+      "summary": "Monthly cash aid for people age 65+, blind, or disabled. Total California payment: $1,268.94/month for an individual aged or disabled living independently, and $2,151.83 for a couple.",
+      "who": "Age 65+, blind, or disabled; limited income and resources; citizen or eligible immigrant; not living in a public institution.",
+      "apply": "Apply through Social Security online, by phone at 800-772-1213, or at a local office.",
+      "url": "https://cdss.ca.gov/inforesources/ssi-ssp",
+      "phone": "800-772-1213",
+      "tags": [
+        "cash aid",
+        "disability",
+        "seniors",
+        "SSI"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "la-general-relief",
+      "name": "Los Angeles County General Relief",
+      "category": "Cash & Loans",
+      "status": "open",
+      "status_note": "Active county program. Very low income and asset limits apply.",
+      "summary": "County cash aid of $221/month for one person or $375/month for a couple.",
+      "who": "Low-income adults in Los Angeles County with limited property and cash. Some applicants must participate in work or job search requirements.",
+      "apply": "Apply online at BenefitsCal, at a DPSS office, or by phone or mail.",
+      "url": "https://dpss.lacounty.gov/en/cash/gr.html",
+      "tags": [
+        "cash aid",
+        "los angeles",
+        "general relief",
+        "county"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "sd-general-relief",
+      "name": "San Diego County General Relief",
+      "category": "Cash & Loans",
+      "status": "open",
+      "status_note": "Aid is repayable. Verify current rules before applying.",
+      "summary": "County loan of up to $609/month for one person or $834/month for a married couple, effective Oct 1, 2026.",
+      "who": "Adults age 18-64 in San Diego County with very low income and limited property. County residency and other rules apply.",
+      "apply": "Apply in person at a Family Resource Center or through BenefitsCal.",
+      "url": "https://www.sandiegocounty.gov/content/sdc/hhsa/programs/ssp/general_relief.html",
+      "tags": [
+        "cash aid",
+        "san diego",
+        "general relief",
+        "loan"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "unemployment-insurance",
+      "name": "Unemployment Insurance (UI)",
+      "category": "Cash & Loans",
+      "status": "open",
+      "status_note": "Active. 2027 weekly benefit range is $40 to $450.",
+      "summary": "Weekly cash benefit for workers who lost a job through no fault of their own.",
+      "who": "Workers with enough base-period wages who are able and available for work and looking for work each week.",
+      "apply": "Apply through myEDD online as soon as you lose your job.",
+      "url": "https://edd.ca.gov/en/unemployment/step-2-apply",
+      "tags": [
+        "unemployment",
+        "job loss",
+        "weekly",
+        "EDD"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "state-disability-insurance",
+      "name": "State Disability Insurance (SDI)",
+      "category": "Cash & Loans",
+      "status": "open",
+      "status_note": "Active. 2027 weekly range is $50 to $1,848, up to 52 weeks.",
+      "summary": "Short-term wage replacement for workers unable to work because of disability or injury.",
+      "who": "Workers who paid into SDI and earned at least $300 in the base period. A licensed health professional must certify the disability.",
+      "apply": "Apply through myEDD or SDI Online within 49 days of the disability start.",
+      "url": "https://edd.ca.gov/en/disability/",
+      "tags": [
+        "disability",
+        "wage replacement",
+        "EDD"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "paid-family-leave",
+      "name": "Paid Family Leave (PFL)",
+      "category": "Cash & Loans",
+      "status": "open",
+      "status_note": "Active. 2027 weekly range is $50 to $1,848, up to 8 weeks in 12 months.",
+      "summary": "Wage replacement to bond with a new child or care for a seriously ill family member. PFL does not by itself protect your job.",
+      "who": "Workers with $300 in base-period wages who paid into SDI. Covers bonding, family care, or support during a family member's military deployment.",
+      "apply": "Apply through myEDD within 41 days of the leave start.",
+      "url": "https://edd.ca.gov/en/disability/paid-family-leave",
+      "tags": [
+        "family leave",
+        "wage replacement",
+        "EDD"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "caleitc",
+      "name": "California Earned Income Tax Credit (CalEITC)",
+      "category": "Cash & Loans",
+      "status": "open",
+      "status_note": "Active for tax year 2026. You can claim up to 4 prior years by amending a return.",
+      "summary": "Refundable California tax credit worth up to $3,878 for tax year 2026.",
+      "who": "California residents who earned at least $1 and up to $34,050, have a valid SSN or ITIN, and meet age, dependent, and residency rules.",
+      "apply": "File a California tax return with form FTB 3514 or use tax software.",
+      "url": "https://www.ftb.ca.gov/file/personal/credits/california-earned-income-tax-credit.html",
+      "tags": [
+        "tax credit",
+        "cash back",
+        "taxes",
+        "refund"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "young-child-tax-credit",
+      "name": "Young Child Tax Credit",
+      "category": "Cash & Loans",
+      "status": "open",
+      "status_note": "Active for tax year 2026. Last updated by FTB on Dec 9, 2026.",
+      "summary": "Refundable California tax credit of up to $1,229 per eligible return when you have a qualifying child under age 6.",
+      "who": "Families that meet CalEITC rules and have a qualifying child under 6. For tax year 2026, no earned income is required.",
+      "apply": "Claim it on your California tax return with form FTB 3514.",
+      "url": "https://www.ftb.ca.gov/file/personal/credits/young-child-tax-credit.html",
+      "tags": [
+        "tax credit",
+        "families",
+        "young children",
+        "refund"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "dfpi-consumer-loans",
+      "name": "DFPI Consumer Loan and Credit Help",
+      "category": "Cash & Loans",
+      "status": "open",
+      "status_note": "Ongoing state consumer protection and complaint service.",
+      "summary": "Check whether a lender or credit counselor is licensed and file a complaint. Payday loans are capped at $300 with a maximum $45 fee. Consumer loans of $2,500 to under $10,000 have a state rate cap.",
+      "who": "Any California consumer who uses a payday lender, finance company, or credit counseling agency.",
+      "apply": "Search the DFPI website, call 866-275-2677, or submit a complaint online.",
+      "url": "https://dfpi.ca.gov/consumers/how-to-get-help",
+      "phone": "866-275-2677",
+      "tags": [
+        "loans",
+        "payday",
+        "credit counseling",
+        "complaint"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "care",
+      "name": "California Alternate Rates for Energy (CARE)",
+      "category": "Bills & Utilities",
+      "status": "open",
+      "status_note": "Open year-round. Income limits shown are effective June 1, 2026 through May 31, 2027.",
+      "summary": "30-35% discount on your electric bill and 20% discount on your natural gas bill. CARE enrollees also get a lower monthly base services charge.",
+      "who": "Households within CARE income limits, or enrolled in certain public assistance programs. A family of 4 limit is $66,000.",
+      "apply": "Apply through your electric or gas utility.",
+      "url": "https://www.cpuc.ca.gov/industries-and-topics/electrical-energy/electric-costs/care-fera-program",
+      "tags": [
+        "electric",
+        "gas",
+        "discount",
+        "utility bill"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "fera",
+      "name": "Family Electric Rate Assistance (FERA)",
+      "category": "Bills & Utilities",
+      "status": "open",
+      "status_note": "Open at PG&E, SCE, and SDG&E. Limits are effective June 1, 2026 through May 31, 2027.",
+      "summary": "18% discount on your electric bill for households just above CARE income limits.",
+      "who": "Households with income between the CARE and FERA limits. For a family of 4, the range is $66,001-$82,500. Available at PG&E, SCE, and SDG&E.",
+      "apply": "Apply through your utility using the CARE/FERA application.",
+      "url": "https://www.cpuc.ca.gov/industries-and-topics/electrical-energy/electric-costs/care-fera-program",
+      "tags": [
+        "electric",
+        "discount",
+        "utility bill"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "liheap",
+      "name": "Low Income Home Energy Assistance Program (LIHEAP)",
+      "category": "Bills & Utilities",
+      "status": "varies",
+      "status_note": "Federal funding continues for federal fiscal year 2027, but it is limited. Local providers prioritize households most at risk, so not every eligible household gets help.",
+      "summary": "One-time help to pay heating or cooling bills, including wood, propane, or oil. Crisis help is available for a disconnection or shutoff notice. Weatherization may also be available.",
+      "who": "Low-income California households within program limits, or households with a member who gets CalFresh or CalWORKs.",
+      "apply": "Find your local LIHEAP provider through the California Department of Community Services and Development, then contact that provider to apply.",
+      "url": "https://csd.ca.gov/energybills",
+      "tags": [
+        "energy bill",
+        "heating",
+        "cooling",
+        "shutoff",
+        "LIHEAP"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "esa",
+      "name": "Energy Savings Assistance (ESA)",
+      "category": "Bills & Utilities",
+      "status": "open",
+      "status_note": "Open. Income limits are effective June 1, 2026 through May 31, 2027.",
+      "summary": "Free home upgrades such as attic insulation, efficient appliances, weatherstripping, low-flow showerheads, and repairs to reduce energy use.",
+      "who": "Renters and homeowners with income at or below 250% federal poverty level. For a family of 4, the limit is $82,500.",
+      "apply": "Apply through your utility, such as PG&E, SCE, SDG&E, or SoCalGas.",
+      "url": "https://www.cpuc.ca.gov/consumer-support/financial-assistance-savings-and-discounts/energy-savings-assistance",
+      "tags": [
+        "weatherization",
+        "free upgrades",
+        "energy"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "arrearage-management-plan",
+      "name": "Arrearage Management Plan (AMP)",
+      "category": "Bills & Utilities",
+      "status": "varies",
+      "status_note": "Offered by PG&E, SCE, SDG&E, and SoCalGas. CPUC authorization runs through Feb 1, 2027; check whether it has been extended. Enrollment rules vary by utility.",
+      "summary": "Payment plan that forgives 1/12 of your past-due balance each month you make an on-time current payment, up to $8,000. Protection from disconnection while enrolled.",
+      "who": "Low-income customers with past-due balances who enroll in the utility's plan and make on-time payments.",
+      "apply": "Ask your utility about AMP or check its assistance page.",
+      "url": "https://www.sdge.com/residential/pay-bill/get-payment-bill-assistance",
+      "tags": [
+        "energy bill",
+        "debt forgiveness",
+        "payment plan"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "sfpuc-cap",
+      "name": "SFPUC Water Customer Assistance Program",
+      "category": "Bills & Utilities",
+      "status": "open",
+      "status_note": "Open to eligible San Francisco water customers.",
+      "summary": "25% or 40% off water and sewer bills for eligible San Francisco customers. Enrollees are protected from water shutoffs.",
+      "who": "San Francisco water customers within area median income limits: 40% discount at or below 30% AMI, 25% at or below 50% AMI.",
+      "apply": "Apply online at sfpuc.gov/CAPWater.",
+      "url": "https://www.sfpuc.gov/accounts-services/bill-relief/customer-assistance-program-waterwastewater",
+      "tags": [
+        "water bill",
+        "san francisco",
+        "discount"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "ebmud-cap",
+      "name": "EBMUD Customer Assistance Program",
+      "category": "Bills & Utilities",
+      "status": "open",
+      "status_note": "Open. Enrollees must reapply after 2 years.",
+      "summary": "50% off the standard water service charge and 50% off water use up to 1,050 gallons per person per month, plus 35% off wastewater charges.",
+      "who": "EBMUD customers within program income limits. A household of 4 limit is $84,850.",
+      "apply": "Apply through EBMUD online or by phone.",
+      "url": "https://www.ebmud.com/customers/customer-assistance-program",
+      "tags": [
+        "water bill",
+        "east bay",
+        "discount"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "ladwp-ez-save",
+      "name": "LADWP EZ-SAVE",
+      "category": "Bills & Utilities",
+      "status": "open",
+      "status_note": "Open. LADWP lists the online application as unavailable; apply by mail or fax.",
+      "summary": "Discounts on water and electric charges for eligible Los Angeles Department of Water and Power customers.",
+      "who": "LADWP customers within program income limits effective July 1, 2026. A household of 4 limit is $66,000.",
+      "apply": "Apply by mail or fax using the LADWP EZ-SAVE form.",
+      "url": "https://www.ladwp.com/residential-services/assistance-programs/ez-save-program",
+      "tags": [
+        "water bill",
+        "electric bill",
+        "los angeles",
+        "discount"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "utility-shutoff-protections",
+      "name": "Electric and Gas Shutoff Protections",
+      "category": "Bills & Utilities",
+      "status": "open",
+      "status_note": "Ongoing CPUC rules. Some 2027-2028 disconnection caps are changing by utility.",
+      "summary": "Rules protect residents from electric and gas shutoffs in many cases. You get notice, can ask for a payment plan, and can avoid shutoff during a dispute or medical emergency.",
+      "who": "Residential electric and gas customers of privately owned California utilities. Medical protections require a licensed physician and surgeon to certify that shutoff would be life threatening, plus financial need and a willingness to enter a payment plan.",
+      "apply": "Contact your utility first. If you cannot resolve it, call the CPUC Consumer Affairs Branch at 800-649-7570.",
+      "url": "https://www.cpuc.ca.gov/consumer-support/late-bill-assistance/my-service",
+      "phone": "800-649-7570",
+      "tags": [
+        "shutoff",
+        "rights",
+        "payment plan",
+        "electric",
+        "gas"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "water-shutoff-protections",
+      "name": "Water Shutoff Protections",
+      "category": "Bills & Utilities",
+      "status": "open",
+      "status_note": "Ongoing state law for community water systems.",
+      "summary": "Community water systems cannot shut off a residence for nonpayment until the bill is at least 60 days late. They must offer a payment plan and follow written shutoff rules.",
+      "who": "Residential water customers of California community water systems.",
+      "apply": "Ask your water system for its shutoff policy and a payment plan before a shutoff. Contact the State Water Board for help.",
+      "url": "https://www.waterboards.ca.gov/drinking_water/certlic/drinkingwater/shutoff-protection.html",
+      "tags": [
+        "water bill",
+        "shutoff",
+        "rights"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "lihwap",
+      "name": "Low Income Household Water Assistance Program (LIHWAP)",
+      "category": "Bills & Utilities",
+      "status": "ended",
+      "status_note": "Federal funding ended. The program sunset March 31, 2024, and no new applications are accepted.",
+      "summary": "Former one-time help with past-due water and sewer bills. No new benefits are available.",
+      "who": "The program was limited to households at or below 60% state median income or enrolled in CalFresh, CalWORKs, or LIHEAP.",
+      "apply": "Not accepting applications. Call 2-1-1 for local water bill help.",
+      "url": "https://www.csd.ca.gov/lihwap",
+      "tags": [
+        "water bill",
+        "closed",
+        "ended"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "california-lifeline",
+      "name": "California LifeLine",
+      "category": "Phones & Internet",
+      "status": "open",
+      "status_note": "Active. One California LifeLine discount per household: home phone or cell phone, not both. Income limits run June 1, 2026 through May 31, 2027.",
+      "summary": "Monthly discount on one home phone or cell phone per household: up to $19 for home phone or VoIP, and up to $20 for cell service starting Feb 1, 2027. Some connection fees are also reduced.",
+      "who": "California households at or below 150% federal poverty level (1 person: $24,600/year) or enrolled in Medi-Cal, CalFresh, SSI, LIHEAP, Section 8, WIC, or another qualifying program.",
+      "apply": "Call your phone provider to start. Then submit your application and proof within 45 days through californialifeline.com or by mail.",
+      "url": "https://www.cpuc.ca.gov/consumer-support/financial-assistance-savings-and-discounts/lifeline/california-lifeline-eligibility",
+      "tags": [
+        "phone",
+        "cell",
+        "discount",
+        "lifeline"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "california-lifeline-broadband",
+      "name": "California LifeLine Home Broadband Pilot",
+      "category": "Phones & Internet",
+      "status": "open",
+      "status_note": "Three-year pilot. A household must choose this broadband discount or the regular California LifeLine phone discount, not both.",
+      "summary": "Up to $20/month off standalone home broadband, or up to $30/month off broadband bundled with phone service. Up to $39 back for new connection charges once a year.",
+      "who": "Households eligible for California LifeLine. Must choose the broadband pilot or the phone discount, not both.",
+      "apply": "Ask a participating California LifeLine broadband provider to transfer or start the discount.",
+      "url": "https://www.cpuc.ca.gov/consumer-support/financial-assistance-savings-and-discounts/lifeline/pilots-and-government-partnerships/california-lifeline-home-broadband-pilot-program",
+      "tags": [
+        "internet",
+        "broadband",
+        "discount",
+        "pilot"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "federal-lifeline",
+      "name": "Federal Lifeline",
+      "category": "Phones & Internet",
+      "status": "open",
+      "status_note": "Active federal program. California LifeLine and federal Lifeline require separate enrollments.",
+      "summary": "Up to $9.25/month off phone or internet service, or up to $34.25/month on qualifying Tribal lands. One benefit per household.",
+      "who": "Households at or below 135% federal poverty level, or enrolled in SNAP, Medicaid, Federal Public Housing Assistance, SSI, Veterans Pension, or certain Tribal programs.",
+      "apply": "Apply through the National Verifier at lifelinesupport.org, then ask a participating provider to apply the discount.",
+      "url": "https://www.fcc.gov/consumers/guides/lifeline-support-affordable-communications",
+      "tags": [
+        "phone",
+        "internet",
+        "federal",
+        "lifeline"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "acp-ended",
+      "name": "Affordable Connectivity Program (ACP)",
+      "category": "Phones & Internet",
+      "status": "ended",
+      "status_note": "Ended. No new applications since Feb 7, 2024, and the monthly discount ended June 1, 2024. No equivalent federal replacement exists.",
+      "summary": "Former $30/month federal internet discount. It is no longer available.",
+      "who": "Not applicable.",
+      "apply": "Do not apply. Report websites that still advertise ACP to the FCC.",
+      "url": "https://www.fcc.gov/affordable-connectivity-program-consumer-faq",
+      "tags": [
+        "internet",
+        "ended",
+        "scam"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "california-connect-ddtp",
+      "name": "California Connect (Deaf and Disabled Telecommunications Program)",
+      "category": "Phones & Internet",
+      "status": "open",
+      "status_note": "Active state program. No age or income limit.",
+      "summary": "Free specialized phone equipment on loan, relay services, captioning, and speech-generating device help for people with hearing, vision, mobility, speech, or cognitive disabilities.",
+      "who": "California residents with telephone service and a disability certified by an authorized certifying agent.",
+      "apply": "Apply online at caconnect.org or call 800-806-1191.",
+      "url": "https://caconnect.org/apply/faqs",
+      "phone": "800-806-1191",
+      "tags": [
+        "phone",
+        "disability",
+        "equipment",
+        "relay"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "spectrum-internet-assist",
+      "name": "Spectrum Internet Assist",
+      "category": "Phones & Internet",
+      "status": "open",
+      "status_note": "Active where Spectrum service is available. A discount may lower the price to $15/month for eligible households.",
+      "summary": "Low-cost home internet at $25/month for 50 Mbps, with no contract or data cap.",
+      "who": "Households participating in the National School Lunch Program, Community Eligibility Provision, or SSI. SSD and SSDI do not qualify by themselves.",
+      "apply": "Apply online or by mail through Spectrum and upload proof of eligibility.",
+      "url": "https://www.spectrum.com/internet/spectrum-internet-assist",
+      "tags": [
+        "internet",
+        "low cost",
+        "provider"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "xfinity-internet-essentials",
+      "name": "Xfinity Internet Essentials",
+      "category": "Phones & Internet",
+      "status": "open",
+      "status_note": "Active in Xfinity service areas. A household must not have had Xfinity Internet in the last 90 days.",
+      "summary": "75/10 Mbps internet for $14.95/month, or 100/20 Mbps for $29.95/month. In-home WiFi is included, and a laptop is available for $149.99 plus tax.",
+      "who": "Households enrolled in a qualifying program such as SNAP, Medicaid, SSI, or school lunch, or with income at or below 200% federal poverty level.",
+      "apply": "Apply at internetessentials.com or call 1-855-846-8376.",
+      "url": "https://www.xfinity.com/learn/internet-service/internet-essentials",
+      "phone": "855-846-8376",
+      "tags": [
+        "internet",
+        "low cost",
+        "provider"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "access-from-att",
+      "name": "Access from AT&T",
+      "category": "Phones & Internet",
+      "status": "open",
+      "status_note": "Active in AT&T service areas. Price and speed depend on the address.",
+      "summary": "Low-cost home internet with no contract, deposit, installation fee, or equipment fee. Eligible Internet Air customers get a $25/month discount.",
+      "who": "Households with income below 200% federal poverty level or enrolled in a qualifying program such as SNAP, SSI, Medicaid, LIHEAP, WIC, or school meals.",
+      "apply": "Check your address and apply at att.com/access or call 855-220-5211.",
+      "url": "https://www.att.com/internet/access/",
+      "phone": "855-220-5211",
+      "tags": [
+        "internet",
+        "low cost",
+        "provider"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "t-mobile-project-10million",
+      "name": "T-Mobile Project 10Million",
+      "category": "Phones & Internet",
+      "status": "open",
+      "status_note": "Limited-time offer while lines last. One hotspot per household.",
+      "summary": "Free mobile hotspot with 200 GB of data per year for 5 years for K-12 student households. No fees or annual recertification.",
+      "who": "Households with a K-12 student enrolled in the National School Lunch Program, SNAP, CEP, Medicaid, or FDPIR. Proof must be dated within one year.",
+      "apply": "Apply online through T-Mobile and upload proof of enrollment.",
+      "url": "https://www.t-mobile.com/brand/project-10-million",
+      "phone": "877-775-1066",
+      "tags": [
+        "internet",
+        "students",
+        "hotspot",
+        "provider"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "calfresh",
+      "name": "CalFresh (SNAP food benefits)",
+      "category": "Food & Health",
+      "status": "open",
+      "status_note": "Active. Benefit maximums shown are effective Oct 1, 2026 through Sept 30, 2027. Some adult work rules began June 1, 2026.",
+      "summary": "Monthly food benefits on an EBT card. Maximum for 1 person is $306, for 2 is $562, for 3 is $808, and for 4 is $1,023.",
+      "who": "California households that meet income and immigration rules. Some adults ages 18-64 must meet work or community engagement rules.",
+      "apply": "Apply at BenefitsCal.com, call 877-847-3663, or contact your county office.",
+      "url": "https://calfresh.dss.ca.gov/food",
+      "phone": "877-847-3663",
+      "tags": [
+        "food",
+        "EBT",
+        "SNAP",
+        "groceries"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "wic",
+      "name": "California WIC",
+      "category": "Food & Health",
+      "status": "open",
+      "status_note": "Active. Income guidelines are effective May 1, 2026 through June 30, 2027.",
+      "summary": "Nutrition help, breastfeeding support, referrals, and food benefits on a California WIC card. The amount is not a fixed dollar value.",
+      "who": "Pregnant, breastfeeding, or postpartum people and families with children under 5, with low-to-medium income or enrollment in Medi-Cal, CalWORKs, CalFresh, or FDPIR, and a nutritional need.",
+      "apply": "Check eligibility at myfamily.wic.ca.gov, then call your local WIC office.",
+      "url": "https://myfamily.wic.ca.gov/Home/HowCanIGetWIC",
+      "tags": [
+        "food",
+        "pregnancy",
+        "young children",
+        "WIC"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "medi-cal",
+      "name": "Medi-Cal",
+      "category": "Food & Health",
+      "status": "open",
+      "status_note": "Open with no deadline. An enrollment freeze for some adults without satisfactory immigration status began Jan 1, 2026. Work rules for some adults start Jan 1, 2027.",
+      "summary": "Free or low-cost health coverage, including doctor visits, hospital care, prescriptions, mental health, dental, vision, and transportation. Benefit value varies.",
+      "who": "California residents with income within Medi-Cal limits. Adults 19-64 generally qualify at or below 138% federal poverty level; other groups have different rules.",
+      "apply": "Apply any time at CoveredCA.com, BenefitsCal, by phone, by mail, or in person.",
+      "url": "https://www.dhcs.ca.gov/medi-cal/apply",
+      "tags": [
+        "health",
+        "insurance",
+        "Medi-Cal",
+        "doctor"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "california-universal-meals",
+      "name": "California Universal Meals",
+      "category": "Food & Health",
+      "status": "open",
+      "status_note": "Active for TK-12 public school students.",
+      "summary": "Free breakfast and lunch on each school day for any student who asks. No separate application is needed for Universal Meals, though schools may still collect federal meal applications.",
+      "who": "All students in grades TK-12 at California public school districts, county offices of education, and charter schools.",
+      "apply": "Meals are served at school on request. Contact the school for times.",
+      "url": "https://www.cde.ca.gov/ls/nu/sn/cauniversalmeals.asp",
+      "tags": [
+        "food",
+        "school",
+        "children",
+        "meals"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "211-california",
+      "name": "211 California",
+      "category": "Food & Health",
+      "status": "open",
+      "status_note": "Available in 53 counties covering 99.3% of California's population. Thirteen rural counties lack full 24/7 service.",
+      "summary": "Free, multilingual referral line for food, housing, utilities, health care, employment, crisis help, and disaster help.",
+      "who": "Anyone in California. No income test.",
+      "apply": "Dial 2-1-1. The CPUC page explains the service and county coverage.",
+      "url": "https://www.cpuc.ca.gov/industries-and-topics/internet-and-phone/211-information-services",
+      "phone": "211",
+      "tags": [
+        "referral",
+        "help",
+        "211",
+        "crisis"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "calworks-child-care",
+      "name": "CalWORKs Child Care",
+      "category": "Family & Students",
+      "status": "open",
+      "status_note": "Active. Stage Three is not an entitlement and has income limits (85% of state median income).",
+      "summary": "Help paying for child care with a provider of your choice for children through age 12, or up to age 21 with exceptional needs. Voucher value depends on the provider.",
+      "who": "Current or former CalWORKs families who are working or in welfare-to-work, and Cal-Learn pregnant or parenting teens.",
+      "apply": "Contact your county welfare office for Stage One, or a local Alternative Payment Program for Stages Two and Three.",
+      "url": "https://www.cdss.ca.gov/inforesources/calworks-child-care/program-eligibility",
+      "tags": [
+        "child care",
+        "calworks",
+        "families"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "head-start",
+      "name": "Head Start and Early Head Start",
+      "category": "Family & Students",
+      "status": "open",
+      "status_note": "Ongoing federal program with local providers.",
+      "summary": "Free early education, health, nutrition, and family support for children from birth to age 5. No fixed dollar amount is published.",
+      "who": "Families at or below federal poverty guidelines, or children in foster care, experiencing homelessness, or whose family gets TANF, SSI, or SNAP. Some programs allow extra income slots.",
+      "apply": "Find a local program through the Head Start Center Locator or call 866-763-6481, then apply through the local program.",
+      "url": "https://headstart.gov/about-us/article/head-start-faqs",
+      "phone": "866-763-6481",
+      "tags": [
+        "child care",
+        "preschool",
+        "early head start"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "cal-grant",
+      "name": "Cal Grant",
+      "category": "Family & Students",
+      "status": "open",
+      "status_note": "2027-28 maximum awards depend on the state budget. Priority deadline is March 2, 2027; community college Cal Grant deadline is Sept 2, 2027.",
+      "summary": "Need-based state grant for college or career training that does not need to be repaid. 2026-27 maximums included $6,838 at CSU and $15,588 at UC, plus access awards.",
+      "who": "California residents with financial need, GPA, income, and asset limits who attend an eligible school at least half-time. Must file FAFSA or CADAA and verify GPA.",
+      "apply": "Submit FAFSA or CADAA and verify your GPA with CSAC by the deadline.",
+      "url": "https://csac.ca.gov/cal-grant",
+      "tags": [
+        "college",
+        "student aid",
+        "grant",
+        "tuition"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    },
+    {
+      "id": "fafsa-cadaa",
+      "name": "FAFSA and California Dream Act Application (CADAA)",
+      "category": "Family & Students",
+      "status": "open",
+      "status_note": "2027-28 forms are open. California priority deadline is March 2, 2027; federal FAFSA deadline is June 30, 2028.",
+      "summary": "One application for federal and state student aid, including Pell Grants, Cal Grants, work-study, and loans. It is not a benefit by itself.",
+      "who": "FAFSA: U.S. citizens and eligible noncitizens. CADAA: students who meet AB 540 rules, including undocumented, DACA, TPS, and U visa students.",
+      "apply": "File FAFSA at studentaid.gov or CADAA at dream.csac.ca.gov.",
+      "url": "https://csac.ca.gov/apply",
+      "tags": [
+        "college",
+        "student aid",
+        "FAFSA",
+        "CADAA"
+      ],
+      "read_time": "2026-12-31T19:30:00-08:00"
+    }
+  ]
+}

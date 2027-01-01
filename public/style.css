@@ -28,6 +28,7 @@ a:hover { text-decoration: underline; }
 h1 { margin: 0 0 8px; font-size: 34px; letter-spacing: -.02em; }
 .sub { margin: 0 0 14px; color: var(--muted); max-width: 880px; }
 .rule { margin: 0; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--panel); border-radius: 0 8px 8px 0; font-size: 14px; }
+.crosslink { margin: 12px 0 0; font-size: 14px; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 22px 0; }
 .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
 .stat .num { font-size: 26px; font-weight: 650; }
