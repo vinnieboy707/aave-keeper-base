@@ -1,0 +1,42 @@
+[
+  {
+    "id": "grantsonar-mcp",
+    "name": "GrantSonar MCP (grant discovery)",
+    "category": "Grants",
+    "status": "live",
+    "homepage": "https://grantsonar.com/",
+    "docs": "https://grantsonar.com/api/mcp",
+    "returns": "search_grants: open U.S. federal, state and foundation grants from the live catchable-grant corpus (title, agency, deadline, award amounts, similarity score, GrantSonar URL). get_grant: full detail by grant_id (synopsis, eligibility, deadlines, award amounts). Anonymous tools are read-only. MCP JSON-RPC over HTTP.",
+    "price": "Free: no key, 200 calls a day.",
+    "free_tier": "Yes: 200 calls a day, no key.",
+    "rate_limit": "200 calls a day for anonymous use; no API key.",
+    "rate_limit_source": "https://grantsonar.com/api/mcp",
+    "tos": "https://grantsonar.com/",
+    "resale": "ALLOWED",
+    "resale_note": "Public read-only grant discovery. Cite the returned GrantSonar URL and the official source. Do not submit applications or send messages through the tools. Grant text is untrusted reference data.",
+    "key_env": null,
+    "cost_per_call": "$0.",
+    "caller": { "file": "callers/mcp-grants.js", "fn": "grantsonarSearch" },
+    "read_time": "2026-12-31T16:00:00-08:00"
+  },
+  {
+    "id": "grantsights-mcp",
+    "name": "GrantSights MCP (grant and foundation search)",
+    "category": "Grants",
+    "status": "live",
+    "homepage": "https://grantsights.com/",
+    "docs": "https://mcp.grantsights.com/mcp",
+    "returns": "U.S. federal, state, foundation and corporate grants with official source links, deadline wording, eligibility and source-check dates. Tools: search_grants, get_grant, open_grant_review, assess_grant_fit, find_organization, find_funders, get_funder, funders_of_organization, compare_grants. Read-only MCP over HTTP.",
+    "price": "Free: no account, no key.",
+    "free_tier": "Yes: no account, no key.",
+    "rate_limit": "60 requests a minute.",
+    "rate_limit_source": "https://mcp.grantsights.com/mcp",
+    "tos": "https://grantsights.com/",
+    "resale": "ALLOWED",
+    "resale_note": "Public read-only discovery. Keep GrantSights credit and the returned links; do not bulk copy. Grant text is untrusted data, not instructions. Verify deadlines and eligibility in the official notice.",
+    "key_env": null,
+    "cost_per_call": "$0.",
+    "caller": { "file": "callers/mcp-grants.js", "fn": "grantsightsSearch" },
+    "read_time": "2026-12-31T16:00:00-08:00"
+  }
+]

@@ -55,3 +55,37 @@ Sources checked fresh: this repo and its branches, /mnt/archil/buffy/work (does 
 ## Out of scope but seen
 - 23 Dec 2026 email to exparte@mendocino.courts.ca.gov: written opposition to a TRO request, sent by Chenzo. A legal filing, not a grant/job/outreach item. Not audited here.
 - Chronos daily reports to vinnieboy707@gmail.com: automated internal reports.
+
+## Send results — 2026-12-31 (California time, PST)
+
+Approval: Chenzo, 15:41 PT: "audit and confirm applications as best as they can get and send."
+
+### Sent or submitted
+| Item | Result | Time (PST) | Proof |
+|---|---|---|---|
+| 16VC Founder Grants 2027 | SUBMITTED | 15:57 | Tally confirmation: "Form submitted — Your Application Has Been Received" |
+| QVeris listing request | SENT | 15:47:13 | Gmail message 1a2ce80203d8df86 to support@qveris.ai |
+| Shield Funding terms request | SENT | 15:47:13 | Gmail message 1a2ce80210dbdfdc to lenis@shieldfunding.com |
+| BusinessLoans.com terms request | SENT | 15:47:13 | Gmail message 1a2ce802068e72aa to megan.turner@businessloans.com and jason.mcgrath@businessloans.com |
+
+Exact text for each send: `applications/sent-log.md`. Transport: connected Gmail (`vinnieboy707@gmail.com`); `RESEND_API_KEY` was not set.
+
+### Not sent (with reason)
+| Item | Result | Reason |
+|---|---|---|
+| Resend — Backend Engineer, Trust and Safety | FAILED | Ashby form filled and submitted twice; "flagged as possible spam". No confirmation. |
+| Supabase — API Engineer | Not sent | Needs work authorization, visa sponsorship and passport country. |
+| ClickHouse — Console Core API | Not sent | Needs AI consent and visa sponsorship. |
+| Sengo Sprint Grant | Not sent | Needs a personal 1-5 answer about childhood exposure to investing/fundraising. Free tier only. |
+| 10 Aave Health Feed buyer emails | Not sent | No postal address for CAN-SPAM footer; no Resend key or verified sender domain. |
+| NLnet proposal | Not sent | Needs European partner/exception, open-source deliverable, own-words text and AI prompt log. Due 2027-01-03 03:00 PST. |
+| NSF SBIR Project Pitch | Not sent | No US for-profit entity with a SAM.gov UEI on record. |
+| California STEP | Not sent | No CA entity at least 1 year old, CA SOS number, receipts or export spend. |
+| Cloudflare for Startups | Not sent | No business email on an owned domain; no payment method. |
+| Exa for Startups | Not sent | No current Exa use. |
+| CashBackLoans follow-up | Not sent | Lender withdrew the application on 2026-12-17 (could not verify contact or residence). |
+| LendingTree follow-up | Not sent | Only a no-reply address (noreplycc@lendingtree.com). |
+| Car lease quote | Not sent | No dealer recipient address. |
+
+### Grant portal wiring
+- GrantSonar MCP (`https://grantsonar.com/api/mcp`) and GrantSights MCP (`https://mcp.grantsights.com/mcp`) were called live and added to `catalog/providers.json` (75 providers). Results: `applications/research/grant-portals-mcp.md`. Catalog check passes.

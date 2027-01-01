@@ -1,6 +1,6 @@
 # Sengo Sprint Grant — draft answers
 
-Status: DRAFTED, not submitted. Apply at https://app.bysengo.com/grant.
+Status: NOT SUBMITTED on 2026-12-31. Form opened and partly filled; blocked on a required personal question: "How would you rank your exposure to investing and fundraising growing up? 1 is none, 5 is a lot." Free $1,000 tier only; no $30/month membership bought. Apply at https://app.bysengo.com/grant.
 Deadline: 31 Jan 2027, 11:59 p.m. Central Time. Winners: 25 Feb 2027.
 Award: USD 1,000 (free to apply). USD 3,000 only for paid Sengo Founder members (USD 30/month). One award of each size.
 Fit: 3/5. Low effort, low amount. Worth the free tier if Chenzo wants a small non-dilutive check. Geographic filters for this round are not published.

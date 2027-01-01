@@ -1,7 +1,7 @@
 # Property funding — lender inquiry drafts (not sent)
 
 Source: Google Drive "Real Loan Opportunities & Spam Audit" (18 Dec 2026), threads from 14–17 Dec 2026.
-Status: 4 lender threads are live. The audit doc records no terms (APR, fees, hard pull, guarantee) for any of them. Nothing here is sent.
+Status on 2026-12-31: A (Shield Funding) and C (BusinessLoans.com) were SENT at 15:47:13 PST from vinnieboy707@gmail.com. B (CashBackLoans) was NOT sent: the lender withdrew the application on 2026-12-17 (could not verify contact or residence). D (LendingTree) was NOT sent: only a no-reply marketing address (noreplycc@lendingtree.com). Exact sent text is in applications/sent-log.md.
 Rule: never send SSN, bank logins or ID by email. Get terms in writing first.
 
 Audit of the Drive doc (3/5): it separates real threads from spam, which is useful. It is weak as a funding tracker: no amounts, no APRs, no deadlines, no entity check, and it lists "next action" without the terms needed to decide. Step 4 suggests submitting to a lender before terms are in writing — reverse that order.

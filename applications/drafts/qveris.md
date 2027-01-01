@@ -1,6 +1,6 @@
 # QVeris provider listing request — refined draft
 
-Original: Gmail draft r7579188951878475990 (to support@qveris.ai, created 2026-12-30 20:17 PST). Not sent.
+Original: Gmail draft r7579188951878475990 (to support@qveris.ai, created 2026-12-30 20:17 PST). SENT on 2026-12-31 at 15:47:13 PST from vinnieboy707@gmail.com (Gmail message 1a2ce80203d8df86). Exact final text is in applications/sent-log.md.
 Send from: vinnieboy707@gmail.com. Only after Chenzo's yes on this exact text.
 
 Audit of the original (3/5): clear and factual. Gaps: no category, no proposed per-call price, no question about the "Claim / correct" route or private/org listing, and no mention of redistribution, caching and AI-invocation rights, which QVeris checks before listing. Facts confirmed: QVeris has no public provider signup form; support@qveris.ai is the only published integration address (1–2 business day reply).

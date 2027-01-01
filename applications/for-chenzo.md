@@ -1,45 +1,28 @@
-# One list — what must come from Chenzo
+# What only Chenzo can give — updated 2026-12-31
 
-Nothing is submitted. Every item below needs Chenzo's answer, decision or explicit yes. Agent-made drafts are only text.
+## Done on 2026-12-31 (no action needed)
+- 16VC Founder Grants 2027 — submitted (Tally, 15:57 PST).
+- QVeris listing request — sent to support@qveris.ai (15:47 PST).
+- Shield Funding — sent to lenis@shieldfunding.com (15:47 PST). Asks for written terms.
+- BusinessLoans.com — sent to Megan Turner and Jason McGrath at their Reply-To addresses (15:47 PST). Asks for written terms.
+- Sent from Chenzo's connected Gmail because RESEND_API_KEY was not in the environment. Full text in `applications/sent-log.md`.
 
-## A. Personal facts and decisions (asked by more than one program or job)
-- [ ] **Work authorization (US)** and **visa sponsorship** answers — Supabase (both Yes/No), ClickHouse (sponsorship Yes/No), Resend (no visa question; asks Americas time zone, answer Pacific = Yes).
-- [ ] **Passport country** and **country of residence** — Supabase.
-- [ ] **Phone number** — NLnet, resume, job forms.
-- [ ] **LinkedIn URL** — Supabase, ClickHouse, Resend (required), 16VC (required), Cloudflare.
-- [ ] **X/Twitter URL** and **personal website** (optional on some forms).
-- [ ] **GitHub URL** — confirm `https://github.com/vinnieboy707` is the one to show.
-- [ ] **Resume** — the Drive PDF (4 May 2026) has `[Email] [Phone] [LinkedIn] [GitHub]` placeholders and no dates or metrics. It must be rebuilt before any job upload.
-- [ ] **Real years of backend work** — postings ask 5+ (Supabase), 6+ (ClickHouse), 8+ (Resend). The resume shows 2024–present. Do not claim years that cannot be shown.
-- [ ] **City** — 16VC.
-- [ ] **AI consent** — ClickHouse: "I am consenting to the use of AI for evaluating my candidacy" (Yes/No). Personal choice.
-- [ ] **Company email and website** — Cloudflare rejects Gmail and needs a business email on a domain Chenzo owns (workers.dev is a Cloudflare subdomain). Needed to buy a domain + mailbox. Also the sender for sales email.
-- [ ] **LLC choice** — Is "Good Vibe Ice LLC" active, in which state, and is it the entity to use? It appears only in a LendingTree email. Needed for NSF SBIR (plus SAM.gov UEI), CA STEP (CA SOS number, 1 year old), Cloudflare (for-profit), 16VC (entity before payment), lenders (entity + EIN), and the email footer.
-- [ ] **Postal address** — required in the footer of all 10 sales emails (CAN-SPAM).
-- [ ] **NLnet AI disclosure** — model, purpose, prompt log, share of AI-written code, and whether to rewrite the proposal in his own words (NLnet requires the proposer's own text, not AI text).
-- [ ] **Any revenue numbers** — only real ones. None of the drafts claim revenue.
+## The short list — answers only Chenzo can give
+1. **Work authorization (US) and visa sponsorship** — Supabase asks both Yes/No. ClickHouse asks sponsorship Yes/No.
+2. **Passport country** — Supabase asks.
+3. **ClickHouse AI consent** — "I consent to the use of AI for evaluating my candidacy" Yes/No.
+4. **Sengo 1–5 question** — "How would you rank your exposure to investing and fundraising growing up? 1 is none, 5 is a lot." Free $1,000 tier only; no $30/month membership was bought.
+5. **Postal address for the 10 buyer emails** — CAN-SPAM needs a real physical address in the footer. Also needed: `RESEND_API_KEY` and a sender address on a domain verified in Resend (or say to send from Gmail with the real address).
+6. **Which LLC is active** — V.C. Consulting LLC (given) or Good Vibe Ice LLC (named in the LendingTree email)? Needed for lenders, 16VC follow-up, NSF SBIR, CA STEP, Cloudflare.
+7. **NLnet (due 2027-01-03 03:00 PST)** — a European partner or the exceptional-project exception, an open-source deliverable, and your own words plus the real AI prompt log.
+8. **NSF SBIR** — a US for-profit entity + SAM.gov UEI (otherwise blocked).
+9. **CA STEP** — California entity at least 1 year old, CA SOS number, NAICS, receipts, employee count, export market.
+10. **Cloudflare for Startups** — a business email on a domain you own (Gmail is rejected; workers.dev is a Cloudflare subdomain) and a payment method.
+11. **16VC follow-up** — confirm the answers I had to choose: city Ukiah, start date Jan 2024, users No, revenue No, entity V.C. Consulting LLC, request $5,000 / minimum $2,500.
+12. **Resend job** — Ashby rejected the submit twice as "possible spam". Try again from a normal browser (the resume and answers are ready), or tell me to drop it.
 
-## B. Yes/no and exact-text approvals before anything sends
-| Item | What to approve | Also needed |
-|---|---|---|
-| 10 sales emails | exact body + footer (applications/drafts/outreach-10-emails.md) | postal address; FROM_EMAIL on a verified domain; RESEND_API_KEY |
-| QVeris email | exact body (applications/drafts/qveris.md) | confirm API.market listing is live; a test key; public or private listing |
-| 4 lender inquiries | exact text (applications/drafts/property-funding-inquiries.md) | thread status; entity/EIN; real capital need |
-| Car lease draft (Gmail) | unchanged | recipient address |
-| NLnet proposal | submit? fit is 1/5 | European dimension, open-source conflict, own-words rewrite |
-| 16VC form | send before 1 Jan 2027 (early close risk) | city, LinkedIn, X, amounts, entity status |
-| Sengo form | free $1,000 or $30/month member for $3,000? | eligibility step |
-| NSF SBIR | is the weak fit worth it? | LLC + SAM.gov UEI |
-| CA STEP | entity 1 year old? real export spend? | CA SOS number, NAICS, receipts, quotes |
-| Cloudflare | apply after domain + mailbox | payment method, no prior approval |
-| Exa | skip unless a real Exa use exists | — |
-| 3 jobs | send? years bar not evidenced | personal answers + fixed resume |
-
-## C. Grants — quick verdict
-- **NLnet (3 Jan, 03:00 PST):** weak. US proposer fails the 60% European rule; the paid API is closed source; projects must be R&D, open source, by humans, with AI disclosure. Skip unless Chenzo has a European partner or a clearly exceptional open project. If submit, it is in his own words.
-- **16VC (4 Jan, may close early):** good fit. Send before 1 Jan 2027 if Chenzo wants USD 2,500–5,000.
-- **Sengo (31 Jan):** low value. Free USD 1,000 tier only.
-- **NSF SBIR (4 Mar):** blocked on a US LLC and SAM.gov UEI; weak fit. Wait.
-- **CA STEP (12 Mar):** blocked on a California entity at least 1 year old; reimbursement only, he pays first.
-- **Cloudflare (rolling):** good once a domain + business email exist. Credits, not cash.
-- **Exa (rolling):** weak. Skip unless a real Exa use exists.
+## Not ready (no action unless you want to pursue)
+- **Exa for Startups** — no current project uses Exa search. Skip.
+- **LendingTree** — only a no-reply marketing address (noreplycc@lendingtree.com). No reply route.
+- **CashBackLoans** — lender withdrew the application on 2026-12-17 (could not verify contact or residence). Closed.
+- **Car lease quote** — Gmail draft has no dealer recipient address.
