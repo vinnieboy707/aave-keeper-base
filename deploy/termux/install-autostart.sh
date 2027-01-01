@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# PURPOSE: Installs the boot script, wake lock, keeper supervisor and PM2 save/resurrect.
-# Installs the boot script, wake lock, keeper supervisor and PM2 save/resurrect.
+# PURPOSE: Installs the boot script, keeper supervisor and PM2 save/resurrect.
+# Installs the boot script, keeper supervisor and PM2 save/resurrect.
 # The paste-ready one-line caller is in docs/TERMUX.md.
 set -euo pipefail
 
@@ -20,17 +20,6 @@ fi
 
 bash "$ROOT/deploy/termux/install.sh"
 
-if ! command -v termux-wake-lock >/dev/null 2>&1; then
-  if command -v pkg >/dev/null 2>&1; then
-    pkg install -y termux-api || echo "reminder: run pkg install -y termux-api"
-  else
-    echo "reminder: install termux-api so termux-wake-lock exists"
-  fi
-fi
-if command -v termux-wake-lock >/dev/null 2>&1; then
-  termux-wake-lock >/dev/null 2>&1 || true
-fi
-
 bash "$ROOT/deploy/termux/install-boot.sh"
 
 if ! command -v pm2 >/dev/null 2>&1; then
@@ -49,4 +38,4 @@ fi
 pm2 start "$SUPERVISOR" --name "$APP_NAME" --interpreter bash --restart-delay 5000 --cwd "$ROOT"
 pm2 save
 
-echo "installed boot script, wake lock, supervisor and PM2 save/resurrect"
+echo "installed boot script, supervisor and PM2 save/resurrect"

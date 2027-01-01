@@ -1553,7 +1553,7 @@
       "path": "scripts/command-line-check.mjs",
       "tier": 3,
       "kind": "guard",
-      "role": "Fails when a fenced command block in README.md, AGENTS.md or docs/ holds a trailing backslash continuation, a heredoc << or a ! that breaks a Termux paste, when a command block in the five machine-tagged docs has no Machine tag on the line above its fence or puts pkg install, termux-api or termux-wake-lock under a tag other than PHONE, and when a deploy/termux script or Termux-only npm script lacks the first Termux-only guard; scripts/docs-check.mjs calls it and npm run verify runs check:commands.",
+      "role": "Fails when a fenced command block in README.md, AGENTS.md or docs/ holds a trailing backslash continuation, a heredoc << or a ! that breaks a Termux paste, when a command block in the five machine-tagged docs has no Machine tag on the line above its fence or puts pkg install or termux-api under a tag other than PHONE, when any command block or any file under deploy/, scripts/, src/, .github/workflows/ or cloud-brain/ or any npm script calls, installs or schedules a wake lock, and when a deploy/termux script or Termux-only npm script lacks the first Termux-only guard; scripts/docs-check.mjs calls it and npm run verify runs check:commands.",
       "harm": "A command for Chenzo that garbles on the phone, names the wrong machine or runs Termux-only code on the laptop, and no gate that notices."
     },
     {
@@ -7322,7 +7322,7 @@
         "scripts/docs-check.mjs",
         "AGENTS.md"
       ],
-      "role": "Pins the machine labels: device:report prints phone-termux or linux-terminal, shows present or missing for key names with no value printed, says FAILED and exits non-zero when git cannot be read; every deploy/termux script refuses outside Termux with the exact message; the command gate fails when a deploy/termux script or npm script lacks the guard; and the docs gate fails when a command block in the five listed docs has no Machine tag or puts pkg install or termux-wake-lock under a tag other than PHONE."
+      "role": "Pins the machine labels: device:report prints phone-termux or linux-terminal, shows present or missing for key names with no value printed, says FAILED and exits non-zero when git cannot be read; every deploy/termux script refuses outside Termux with the exact message; the command gate fails when a deploy/termux script or npm script lacks the guard or calls a wake lock; and the docs gate fails when a command block in the five listed docs has no Machine tag, puts pkg install or termux-api under a tag other than PHONE, or calls a wake lock."
     },
     {
       "path": "tests/timeline.test.ts",

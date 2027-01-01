@@ -10,7 +10,7 @@ This line is for the phone only. The live keeper stays on the phone.
 
 Machine: PHONE (Termux)
 ```bash
-{ { [ -n "${TERMUX_VERSION:-}" ] || case "${PREFIX:-}" in *com.termux*) true ;; *) false ;; esac; } || { echo "This command is for PHONE (Termux) only. This machine is not Termux. See docs/TERMINALS.md."; false; }; } && pkg install -y termux-api && termux-wake-lock && cd "$HOME/aave-keeper-base" && npm run build && nohup sh -c 'while true; do node dist/index.js; sleep 10; done' > logs/keeper.out 2>&1 &
+{ { [ -n "${TERMUX_VERSION:-}" ] || case "${PREFIX:-}" in *com.termux*) true ;; *) false ;; esac; } || { echo "This command is for PHONE (Termux) only. This machine is not Termux. See docs/TERMINALS.md."; false; }; } && cd "$HOME/aave-keeper-base" && npm run build && nohup sh -c 'while true; do node dist/index.js; sleep 10; done' > logs/keeper.out 2>&1 &
 ```
 
 One line. Paste it once and wait about a minute.
@@ -85,7 +85,7 @@ A balance below the gas reserve is not silent: the keeper sends a
 
 Machine: PHONE (Termux)
 ```bash
-{ { [ -n "${TERMUX_VERSION:-}" ] || case "${PREFIX:-}" in *com.termux*) true ;; *) false ;; esac; } || { echo "This command is for PHONE (Termux) only. This machine is not Termux. See docs/TERMINALS.md."; false; }; } && { pkill -f "node dist/index.js"; termux-wake-unlock; }
+{ { [ -n "${TERMUX_VERSION:-}" ] || case "${PREFIX:-}" in *com.termux*) true ;; *) false ;; esac; } || { echo "This command is for PHONE (Termux) only. This machine is not Termux. See docs/TERMINALS.md."; false; }; } && pkill -f "node dist/index.js"
 ```
 
 ## Check it is alive

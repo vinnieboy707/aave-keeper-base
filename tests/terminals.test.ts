@@ -7,9 +7,10 @@
  * machine and the key names present or missing with no value, that phone-only
  * scripts refuse on a non-Termux environment with the exact message and exit
  * non-zero, that the command gate fails when a deploy/termux script lacks the
- * guard, and that the docs gate fails when a command block in the five listed
- * docs has no Machine tag or puts pkg install or termux-wake-lock under a tag
- * other than PHONE.
+ * guard, that the command gate fails when a wake lock call comes back in a
+ * script or npm script, and that the docs gate fails when a command block in
+ * the five listed docs has no Machine tag or puts pkg install or termux-api
+ * under a tag other than PHONE.
  */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -279,6 +280,38 @@ test('the command check fails when a deploy/termux script or npm script lacks th
     const guardedNpm = run(process.execPath, [COMMAND_CHECK], dir);
     assert.equal(guardedNpm.status, 0, guardedNpm.output);
     assert.match(guardedNpm.output, /phone commands OK/);
+
+    writeFileSync(
+      script,
+      [
+        '#!/usr/bin/env bash',
+        'set -euo pipefail',
+        'if [ -z "${TERMUX_VERSION:-}" ] && [ "${PREFIX:-}" = "${PREFIX#*com.termux}" ]; then',
+        '  echo "This command is for PHONE (Termux) only. This machine is not Termux. See docs/TERMINALS.md." >&2',
+        '  exit 1',
+        'fi',
+        'termux-wake-lock',
+        '',
+      ].join('\n'),
+    );
+    const wakeLockScript = run(process.execPath, [COMMAND_CHECK], dir);
+    assert.equal(wakeLockScript.status, 1, wakeLockScript.output);
+    assert.match(
+      wakeLockScript.output,
+      /deploy\/termux\/missing-guard\.sh:7: wake lock "termux-wake-lock" is forbidden/,
+    );
+
+    rmSync(script, { force: true });
+    writeFileSync(
+      join(dir, 'package.json'),
+      JSON.stringify({ scripts: { 'phone:wake': `${inlineGuard} && termux-wake-lock` } }) + '\n',
+    );
+    const wakeLockNpm = run(process.execPath, [COMMAND_CHECK], dir);
+    assert.equal(wakeLockNpm.status, 1, wakeLockNpm.output);
+    assert.match(
+      wakeLockNpm.output,
+      /package\.json scripts\.phone:wake: wake lock "termux-wake-lock" is forbidden/,
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -321,14 +354,30 @@ test('the doc check fails when a command block has no Machine tag or puts a Term
         '',
         'Machine: LAPTOP (Ubuntu Terminal)',
         '```bash',
-        'termux-wake-lock',
+        'termux-api',
         '```',
         '',
       ].join('\n'),
     );
     const wrongLaptop = run(process.execPath, [COMMAND_CHECK], dir);
     assert.equal(wrongLaptop.status, 1, wrongLaptop.output);
-    assert.match(wrongLaptop.output, /tagged "Machine: LAPTOP \(Ubuntu Terminal\)".*uses Termux-only "termux-wake-lock"/);
+    assert.match(wrongLaptop.output, /tagged "Machine: LAPTOP \(Ubuntu Terminal\)".*uses Termux-only "termux-api"/);
+
+    writeFileSync(
+      join(dir, 'docs', 'PHONE-COMPLETE-STEPS.md'),
+      [
+        '# Phone complete steps',
+        '',
+        'Machine: PHONE (Termux)',
+        '```bash',
+        'termux-wake-lock',
+        '```',
+        '',
+      ].join('\n'),
+    );
+    const wakeLockDoc = run(process.execPath, [COMMAND_CHECK], dir);
+    assert.equal(wakeLockDoc.status, 1, wakeLockDoc.output);
+    assert.match(wakeLockDoc.output, /wake lock command "termux-wake-lock" is forbidden/);
 
     writeFileSync(
       join(dir, 'docs', 'PHONE-COMPLETE-STEPS.md'),
@@ -358,6 +407,7 @@ test('the real docs pass the Machine tag and Termux guard checks and AGENTS.md c
   const docsGate = readFileSync(DOCS_CHECK, 'utf8');
   assert.match(docsGate, /checkMachineTags\(/, 'the docs gate must run the Machine tag check');
   assert.match(docsGate, /checkTermuxGuards\(/, 'the docs gate must run the Termux guard check');
+  assert.match(docsGate, /checkWakeLockBan\(/, 'the docs gate must run the wake lock ban');
 
   const terminals = readFileSync(TERMINALS_DOC, 'utf8');
   for (const needle of [
@@ -367,7 +417,6 @@ test('the real docs pass the Machine tag and Termux guard checks and AGENTS.md c
     'Ptyxis on 25.10',
     'Ctrl+Shift+V',
     'pkg install -y git nodejs-lts termux-api',
-    'termux-wake-lock',
     '/data/data/com.termux/files/home',
     '[ -n "$TERMUX_VERSION" ] && echo phone-termux || echo linux-terminal',
     'https://help.gnome.org/gnome-terminal/txt-copy-paste.html',
@@ -375,6 +424,8 @@ test('the real docs pass the Machine tag and Termux guard checks and AGENTS.md c
   ]) {
     assert.ok(terminals.includes(needle), `docs/TERMINALS.md must state ${needle}`);
   }
+  assert.equal(terminals.toLowerCase().includes('wake lock'), false, 'docs/TERMINALS.md must not mention a wake lock');
+  assert.equal(terminals.includes('termux-wake-lock'), false, 'docs/TERMINALS.md must not mention termux-wake-lock');
 
   const agents = readFileSync(AGENTS_DOC, 'utf8');
   assert.match(agents, /Every terminal command names its machine/);

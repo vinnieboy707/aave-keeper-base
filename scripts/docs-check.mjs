@@ -36,7 +36,7 @@
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { checkCommandLines, checkMachineTags, checkTermuxGuards, docFiles } from './command-line-check.mjs';
+import { checkCommandLines, checkMachineTags, checkTermuxGuards, checkWakeLockBan, docFiles } from './command-line-check.mjs';
 
 const ROOT = process.cwd();
 const DOCS = join(ROOT, 'docs');
@@ -378,6 +378,8 @@ const machineTags = checkMachineTags(docFileList, ROOT);
 for (const failure of machineTags.failures) failures.push(failure);
 const termuxGuards = checkTermuxGuards(ROOT);
 for (const failure of termuxGuards.failures) failures.push(failure);
+const wakeLocks = checkWakeLockBan(ROOT);
+for (const failure of wakeLocks.failures) failures.push(failure);
 
 if (!existsSync(INDEX)) fail(INDEX, 1, 'docs/INDEX.md is missing');
 

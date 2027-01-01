@@ -4854,6 +4854,24 @@
       "proof": "reports/reconcile-2026-12-31.md written with 10 named gaps, each with amount, wallet, chain, expected, actual, source and California read time; no money moved, no secret read"
     },
     {
+      "id": "remove-the-worthless-termux-wake-lock",
+      "title": "Remove the worthless Termux wake lock",
+      "state": "done",
+      "opened": "2027-01-01T21:26:17Z",
+      "next": "Delete every termux-wake-lock call, ban it in the command gate, update docs, run verify:strict, commit and push to main",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2027-01-01T22:01:21Z",
+          "note": "freebuff: Removed every termux-wake-lock call and the wake-lock-only termux-api install from the Termux autostart and boot scripts, kept the Termux-only guards, banned wake lock in command-line-check and docs-check, updated tests and docs, and refreshed criticality and vocabulary canon"
+        }
+      ],
+      "estimateMin": 45,
+      "closed": "2027-01-01T22:01:21Z",
+      "proof": "npm run verify:strict exit 0: every test passed (3389/3389 unit plus relay, contract and audit suites), strict lint clean with 0 warnings, strict TypeScript clean, strict Python clean; red then green exit codes recorded; no money moved, no key read, no deploy"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

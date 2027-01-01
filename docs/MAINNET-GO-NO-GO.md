@@ -115,7 +115,7 @@ that arrives about fourteen blocks late. That gap is the finding.
 | RPC, `base-rpc.publicnode.com` | free at this volume | 2,000-block log windows; 2,136 refusals in 28 h measured. No key, no card |
 | Verification, Basescan form | free, done 9 Dec 2026 | One-off; not part of the runtime |
 | Alerts, Telegram bot or webhook | free | **not configured yet** — the one failing preflight line |
-| Hosting / 24-7 | **not free** | Termux with a wake lock is best effort and dies with the phone |
+| Hosting / 24-7 | **not free** | Termux is best effort and dies with the phone |
 | Storage, local `logs/` and `state/` | free | The phone's disk; a few MB a day |
 | Storage, Supabase mirror | free tier, optional | Project pauses when unused; the keeper never imports it |
 | GitHub Actions | blocked at account level | Not a host, and cannot start a run for this account |

@@ -27,9 +27,6 @@ printf '%s\n' \
   'done' \
   'if [ -z "$ROOT" ]; then echo "aave-keeper: checkout not found under $HOME" >&2; exit 1; fi' \
   'cd "$ROOT" || exit 1' \
-  'if command -v termux-wake-lock >/dev/null 2>&1; then' \
-  '  termux-wake-lock >/dev/null 2>&1 || true' \
-  'fi' \
   'mkdir -p "$ROOT/logs"' \
   'if command -v pm2 >/dev/null 2>&1; then' \
   '  pm2 resurrect >> "$ROOT/logs/keeper-supervisor.log" 2>&1 || true' \

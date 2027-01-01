@@ -889,7 +889,7 @@ describe('the installed keeper command', () => {
     assert.match(body, /\.termux\/boot\/start-keeper\.sh/);
   });
 
-  it('the Termux:Boot script takes the wake lock so Android keeps the keeper awake', () => {
+  it('the Termux:Boot script does not call a wake lock', () => {
     const home = tempDir('keeper-wake-home-');
     try {
       const installer = resolve('deploy/termux/install-boot.sh');
@@ -899,7 +899,7 @@ describe('the installed keeper command', () => {
       });
       assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
       const boot = readFileSync(join(home, '.termux', 'boot', 'start-keeper.sh'), 'utf8');
-      assert.match(boot, /termux-wake-lock/);
+      assert.doesNotMatch(boot, /wake[-_ ]?lock/i, 'the boot script must not call a wake lock');
     } finally {
       rmSync(home, { recursive: true, force: true });
     }
@@ -1127,7 +1127,7 @@ describe('the installed keeper command', () => {
     assert.equal(check.status, 0, `${script} has a syntax error: ${check.stderr ?? ''}`);
     const body = readFileSync(script, 'utf8');
     assert.match(body, /install-boot\.sh/);
-    assert.match(body, /termux-wake-lock/);
+    assert.doesNotMatch(body, /wake[-_ ]?lock/i, 'the autostart installer must not install or call a wake lock');
     assert.match(body, /keeper-supervisor\.sh/);
     assert.match(body, /pm2 save/);
     const boot = readFileSync('deploy/termux/install-boot.sh', 'utf8');

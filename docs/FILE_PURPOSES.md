@@ -204,7 +204,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `deploy/systemd/keeper.service` | Systemd unit keeper.service for aave-keeper-base. | active | used: referenced by the repository. |
 | `deploy/termux/deploy-base.sh` | The one-line phone Base deploy: contracts/FlashLiquidator.sol on chain 8453. | active | used: referenced by the repository. |
 | `deploy/termux/finish-mainnet.sh` | One-line phone command: check the mainnet keeper and finish its four steps. | active | used: referenced by the repository. |
-| `deploy/termux/install-autostart.sh` | Installs the boot script, wake lock, keeper supervisor and PM2 save/resurrect. | active | used: referenced by the repository. |
+| `deploy/termux/install-autostart.sh` | Installs the boot script, keeper supervisor and PM2 save/resurrect. | active | used: referenced by the repository. |
 | `deploy/termux/install-boot.sh` | Writes ~/.termux/boot/start-keeper.sh so Termux:Boot starts the keeper on boot. | active | used: referenced by the repository. |
 | `deploy/termux/install.sh` | Installs the `keeper` command on PATH for this checkout. | active | used: referenced by the repository. |
 | `deploy/termux/keeper-cli.sh` | The phone keeper command runner. Invoked by the keeper shim on PATH. | active | used: referenced by the repository. |

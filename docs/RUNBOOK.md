@@ -258,7 +258,7 @@ Four files in `deploy/termux/` keep the phone keeper running and finish the main
 
 | File | What it does |
 | --- | --- |
-| `deploy/termux/install-autostart.sh` | Installs the `keeper` command, takes the wake lock, runs `install-boot.sh`, and starts `keeper-supervisor.sh` under PM2 with `pm2 save`. |
+| `deploy/termux/install-autostart.sh` | Installs the `keeper` command, runs `install-boot.sh`, and starts `keeper-supervisor.sh` under PM2 with `pm2 save`. |
 | `deploy/termux/install-boot.sh` | Writes `~/.termux/boot/start-keeper.sh` so Termux:Boot starts the supervisor on boot. |
 | `deploy/termux/keeper-supervisor.sh` | Checks `state/keeper.lock` and runs `keeper live` when `state/keeper-mode` is `live`, otherwise `keeper start`, when the keeper pid is dead. |
 | `deploy/termux/finish-mainnet.sh` | One-line check and finish: chain and address checks, owner balance for only the actual send plus gas with exact wei shortfall (zero when the operator already holds the target), at most 0.005 ETH funding, operator key and webhook secret write, readiness rows and `keeper live`. Read-only unless `LIVE=1`. |
@@ -273,7 +273,7 @@ Four files in `deploy/termux/` keep the phone keeper running and finish the main
 
 `npm run hub:enroll` makes this host's hub device key once and prints the device id, pairing code and owner `loop_device_assign` line. `npm run hub:check` writes one signed mock status row and reads the hub instructions back. Both need `HUB_INGEST_URL` and `HUB_DEVICE_KEY_FILE`; [LOOP.md](LOOP.md#switching-it-on) has the steps.
 
-One line installs the wake lock, boot script and supervisor. [TERMUX.md](TERMUX.md#6-keep-it-running-247-free-best-effort) has the phone steps and the battery setting.
+One line installs the boot script and supervisor. [TERMUX.md](TERMUX.md#6-keep-it-running-247-free-best-effort) has the phone steps and the battery setting.
 
 The phone command has these subcommands. [TERMUX.md](TERMUX.md) has the full steps.
 
