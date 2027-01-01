@@ -680,8 +680,8 @@ test('flash liquidator configured fails for zero from env or config and passes a
 
 test('the deploy workflow no longer refuses chain 42161 on the zero placeholder and reaches the signer-key check', () => {
   const home = mkdtempSync(join(tmpdir(), 'keeper-deploy-arb-'));
-  const result = spawnSync(process.execPath, ['--import', TSX_LOADER, 'scripts/deploy.ts'], {
-    cwd: ROOT,
+  const result = spawnSync(process.execPath, ['--import', TSX_LOADER, join(ROOT, 'scripts/deploy.ts')], {
+    cwd: home,
     env: { ...cleanEnv(home), CHAIN_ID: '42161' },
     encoding: 'utf8',
     timeout: 60_000,

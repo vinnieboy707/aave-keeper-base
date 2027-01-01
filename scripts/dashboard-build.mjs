@@ -92,7 +92,7 @@ const walletRows = Object.entries(s.operations?.wallets || {})
   .filter(([, w]) => w && w.chains)
   .map(([, w]) => {
     const cells = Object.entries(w.chains)
-      .map(([chain, c]) => `<td class="${c.status === 'ok' ? '' : 'fail'}">${c.status === 'ok' ? `${esc(c.eth)} ETH` : 'FAILED'}</td>`)
+      .map(([, c]) => `<td class="${c.status === 'ok' ? '' : 'fail'}">${c.status === 'ok' ? `${esc(c.eth)} ETH` : 'FAILED'}</td>`)
       .join('');
     return `<tr><td>${esc(w.label)}<br><code class="addr">${esc(w.address)}</code><br><span class="small">${esc(w.note)}</span></td>${cells}</tr>`;
   })

@@ -116,7 +116,7 @@ export function rescueReadbackRefusal(input: {
   if (input.contractBalanceAfter !== 0n) {
     return `${input.label}: ${input.contractBalanceAfter} units remain in the contract after the rescue receipt.`;
   }
-  if (false) {
+  if (input.ownerBalanceAfter < input.ownerBalanceBefore + input.amount) {
     return (
       `${input.label}: the cold owner balance rose from ${input.ownerBalanceBefore} to ${input.ownerBalanceAfter}, ` +
       `not by the rescued ${input.amount} units.`

@@ -17,7 +17,6 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
-const ROOT = process.cwd();
 const SNAPSHOT_PATH = 'docs/dashboard/snapshot.json';
 const DECLARED_PATH = 'docs/dashboard/declared.json';
 const GITHUB_OWNER = 'vinnieboy707';
@@ -313,15 +312,6 @@ function countUnchecked(text) {
   return (text.match(/^- \[ \]/gm) || []).length;
 }
 
-function repoState(meta, githubAt) {
-  if (!meta || !meta.ok) return { state: `GitHub read FAILED: ${meta?.error || 'no data'}`, at: githubAt };
-  return { state: null, at: githubAt };
-}
-
-function sourceLine(name, at) {
-  return { source: name, readAtUtc: at.utc, readAtPt: at.pt };
-}
-
 function buildSnapshot(reads, declared) {
   const generatedAt = now();
   const { github, sb, telemetry, checkout, rpc, files } = reads;
@@ -343,7 +333,6 @@ function buildSnapshot(reads, declared) {
   const fs = files.status === 'ok' ? files.value : null;
 
   const m = (name) => gh?.[name];
-  const pushedPt = (name) => toPt(m(name)?.pushedAt);
   const repoLine = (name) => {
     const r = m(name);
     if (!r) return 'GitHub read FAILED';
@@ -383,8 +372,6 @@ function buildSnapshot(reads, declared) {
   };
 
   // ---- Chain / money details -------------------------------------------------
-  const wallets = rp ? rp.balances : { readFailed: true };
-  const contracts = rp ? rp.contracts : { readFailed: true };
   const ethBal = (id, chain) => {
     const c = rp?.balances?.[id]?.chains?.[chain];
     if (!c) return 'read FAILED';
@@ -400,7 +387,6 @@ function buildSnapshot(reads, declared) {
   const chronosHealth = sbv?.loopHealth?.find((x) => x.project === 'chronos');
   const honeyHealth = sbv?.loopHealth?.find((x) => x.project === 'honeycomb');
   const researchHealth = sbv?.loopHealth?.find((x) => x.project === 'research');
-  const relayHealth = sbv?.loopHealth?.find((x) => x.project === 'relay');
   const cascadeHealth = sbv?.loopHealth?.find((x) => x.project === 'cascade');
   const registryStatus = (name) => sbv?.registry?.find((r) => r.project.toLowerCase() === name.toLowerCase())?.status ?? 'not in shared_project_registry';
 
@@ -438,9 +424,7 @@ function buildSnapshot(reads, declared) {
     links: ['https://github.com/vinnieboy707/aave-keeper-base'],
   });
 
-  const telChecks = tel ? tel.readiness.checks.map((c) => c.id) : [];
   const executorCheck = tel ? tel.readiness.checks.find((c) => c.id === 'executor') : null;
-  const step = (n) => sbv?.mainnetProgress?.find?.((s) => s.step === n);
   const mainnetProgress = Array.isArray(sbv?.mainnetProgress) ? sbv.mainnetProgress : null;
   const mpDone = mainnetProgress ? mainnetProgress.filter((s) => s.done).length : null;
   const mp2 = mainnetProgress?.find((s) => s.step === 2);
@@ -712,8 +696,6 @@ function buildSnapshot(reads, declared) {
   grants.sort((a, b) => a.priority - b.priority || a.name.localeCompare(b.name));
 
   // ---- Real estate lead pipeline --------------------------------------------
-  const fha = m('FHA-Housing-Simplified-');
-  const godsEye = m('God-s-eye');
   const leads = [
     {
       id: 'lead-pipeline-property-leads',

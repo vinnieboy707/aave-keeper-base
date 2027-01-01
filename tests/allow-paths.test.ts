@@ -459,7 +459,7 @@ async function runAllowPaths(
       ...process.env,
       CHAIN_ID: '1',
       RPC_URL: `http://127.0.0.1:${port}`,
-      OWNER_ADDRESS: '',
+      OWNER_ADDRESS: privateKeyToAccount(options.ownerKey ?? OWNER_KEY).address,
       DRY_RUN: options.ownerKey === undefined ? 'true' : 'false',
       AUDIT_LOG: join(root, 'audit.jsonl'),
       OWNER_GAS_CEILING_USD: '1000',

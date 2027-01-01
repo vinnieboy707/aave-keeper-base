@@ -72,9 +72,9 @@ Rewritten after every sample (written to a temporary file and renamed):
 A row is a clear only when it is `OK`, has `verdict: CLEARS`, was read at a
 non-empty block, has finite `netUsd` and `floorUsd`, and `netUsd` is strictly
 above `floorUsd`. The one comparison is the named function
-`gapWatchNetClearsFloor` (`src/gap-watch.ts:164-166`, `return netUsd > floorUsd;`
-at line 165), and `gapWatchIsClear` (`src/gap-watch.ts:169-181`, call at line
-179) uses it. The rule is strict because at equal net, after any slippage, the
+`gapWatchNetClearsFloor` (`src/gap-watch.ts:165-167`, `return netUsd > floorUsd;`
+at line 166), and `gapWatchIsClear` (`src/gap-watch.ts:170-182`, call at line
+180) uses it. The rule is strict because at equal net, after any slippage, the
 trade earns nothing. A `FAILED` or `SKIPPED` row can never be a clear, even if a
 broken input gives it numbers. Rule text checked against the source at
 `2026-12-23 07:47 AM PST`.

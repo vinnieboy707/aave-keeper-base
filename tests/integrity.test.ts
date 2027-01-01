@@ -24,7 +24,7 @@ describe('the checker fails on a tree that disagrees with itself', () => {
     assert.match(field.where, /^src\/consume\.ts:\d+$/);
     assert.match(field.message, /`produce\(\)`/);
     assert.match(field.message, /`extra`/);
-    assert.match(field.message, /produce\.ts:1/);
+    assert.match(field.message, /produce\.ts:2/);
   });
 
   it('names a column the schema does not declare, on both sides', async () => {

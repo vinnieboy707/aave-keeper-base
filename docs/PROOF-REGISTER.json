@@ -1088,7 +1088,7 @@
       "plain": "Etherscan free tier is 3 calls/second and up to 100,000 calls/day.",
       "source": {
         "file": "docs/KEYS.md",
-        "line": 463
+        "line": 464
       },
       "quote": "2026-12-21 PT). The free tier is 3 calls/second and up to 100,000 calls/day;",
       "link": "docs/KEYS.md#one-etherscan-key-rule-read-2026-12-21-pt",
@@ -1100,7 +1100,7 @@
       "plain": "Etherscan rate-limits source page with read date 2026-12-21 PT.",
       "source": {
         "file": "docs/KEYS.md",
-        "line": 462
+        "line": 463
       },
       "quote": "(read 2026-12-21 PT) and https://docs.etherscan.io/rate-limits (read",
       "link": "docs/KEYS.md#one-etherscan-key-rule-read-2026-12-21-pt",

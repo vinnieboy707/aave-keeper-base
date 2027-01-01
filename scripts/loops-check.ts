@@ -120,7 +120,13 @@ const SCRIPT_GATES = new Set([
   // Subject is the AGENTS.md conformance check script; no src/ module.
   'conformance-check.test.ts',
   // Subject is the policy register and vocabulary docs; no src/ module.
-  'policy-source-meaning.test.ts',]);
+  'policy-source-meaning.test.ts',
+  // Subject is the dashboard snapshot, HTML and scripts; no src/ module.
+  'command-deck.test.ts',
+  // Subject is the doctrine and policy docs; no src/ module.
+  'power48.test.ts',
+  // Subject is the file-purpose and agents-rules gate scripts; no src/ module.
+  'purpose-and-rules.test.ts',]);
 const testFiles = list('tests', /\.test\.ts$/);
 for (const file of testFiles) {
   if (CONTRACT_MIRRORS.has(file) || SCRIPT_GATES.has(file)) continue;

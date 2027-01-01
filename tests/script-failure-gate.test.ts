@@ -106,6 +106,8 @@ const SKIPPED: Readonly<Record<string, string>> = {
   'arb-spray-ping.ts': 'read-only repeat ping tracker CLI: needs network RPC reads and pings on the named steady interval until net closes; its pure tracker, measured thresholds, durable log and CLI wiring are covered by tests/arb-spray-ping.test.ts',
   'arb-heartbeat.ts': 'needs network RPC, Jupiter and Solana RPC reads across every venue and chain; its pure rules are covered by tests/arb-heartbeat.test.ts',
   'dashboard.sh': 'interactive terminal dashboard for PHONE (Termux) and LAPTOP (Ubuntu); every menu action and helper is covered by tests/terminal-dashboard.test.ts with fake PATH tools and its own temporary repo and home',
+  'dashboard-build.mjs': 'builds docs/dashboard/index.html from the committed snapshot; its rendering and read-time rules are covered by tests/command-deck.test.ts',
+  'dashboard-refresh.mjs': 'needs GitHub API, Supabase and RPC network reads and writes docs/dashboard/snapshot.json; its snapshot and failure rules are covered by tests/command-deck.test.ts',
   'opportunity-radar.ts': 'needs paced network host probes and writes data/radar and state/radar history; its pure alert rules and coverage guards are tests/opportunity-radar.test.ts',
   'api-routes.ts': 'prints recorded FAILED rows for the ten dead APIs and probes live APIs when the three working keys are set; the offline guard is scripts/api-routes-check.ts',
   'ai-status.ts': 'read-only env status CLI that loads env layers, reads config/ai-resources.json and prints SET or MISSING with no value; its logic is covered by tests/agents-md-numbers.test.ts',

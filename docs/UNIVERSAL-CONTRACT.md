@@ -14,7 +14,7 @@ runs [UNIVERSAL-DEPLOY-PLAN.md](UNIVERSAL-DEPLOY-PLAN.md).
 
 ## What merged into one source
 
-The file `contracts/FlashLiquidator.sol` (2,269 lines, 98,968 bytes) holds every
+The file `contracts/FlashLiquidator.sol` (2,270 lines, 99,035 bytes) holds every
 contract of the keeper:
 
 | Contract in the file | Kind | Runtime size | What it is |
@@ -75,7 +75,7 @@ source tree is this commit.
 
 | Path | Kind | Size | What it does | Live? |
 | --- | --- | --- | --- | --- |
-| `contracts/FlashLiquidator.sol` | canonical source, one file | 98,968 bytes; `FlashLiquidator` runtime 22,702 B, `UniversalCallbacks` runtime 24,403 B | Universal liquidator, route executor and callback module. The only deployable contract. | **Yes on Base and Arbitrum; not on mainnet** — the 22,702-byte runtime is live at Base `0x112099031934f552A4e97c25E7F1746b02e89d91` and Arbitrum `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` (fresh read 2026-12-30 03:20:37 PST at blocks 77,196,308 and 538,034,518). The Ethereum mainnet `0xeD36Fb8…C0Fa` is still the older 7,678-byte build. |
+| `contracts/FlashLiquidator.sol` | canonical source, one file | 99,035 bytes; `FlashLiquidator` runtime 22,702 B, `UniversalCallbacks` runtime 24,403 B | Universal liquidator, route executor and callback module. The only deployable contract. | **Yes on Base and Arbitrum; not on mainnet** — the 22,702-byte runtime is live at Base `0x112099031934f552A4e97c25E7F1746b02e89d91` and Arbitrum `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` (fresh read 2026-12-30 03:20:37 PST at blocks 77,196,308 and 538,034,518). The Ethereum mainnet `0xeD36Fb8…C0Fa` is still the older 7,678-byte build. |
 | `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` (Ethereum mainnet, source in `docs/verification/flash-liquidator.standard-input.json`) | deployed contract | 7,678 B runtime | The live mainnet `FlashLiquidator` from an older 7,678-byte source (Balancer V2 path only, no caps, no gas cap, no `liquidateRoute`). | **Yes — the mainnet live keeper contract.** Owner `0xbdf5…407a`, operator `0x7e0E…350f`, `minProfitBps` 1, not paused; fresh read 2026-12-30 03:20:37 PST at block 26,742,780, code hash `0xd27317611a102d5648e88f5ec59dbea449801357da64578054a886452adcda47`. |
 | `0x112099031934f552A4e97c25E7F1746b02e89d91` (Base) | deployed contract | 22,702 B runtime | The live Base universal `FlashLiquidator` from this tree's source. | **Yes — live.** Code hash `0x7fbf97feeaa78c82279b442e783d89d050fcd7b232551959a48ff65b847f725c`, owner `0xbdf5…407a`, operator `0x7e0E…350f`, `minProfitBps` 1, not paused; fresh read 2026-12-30 03:20:37 PST at block 77,196,308 on `base-rpc.publicnode.com`. The old Base `0xb157626af1AFC4438222895540Fad665D97C807d` (7,678 B) is history. |
 | `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` (Arbitrum One) | deployed contract | 22,702 B runtime | The live Arbitrum universal `FlashLiquidator`; same address as chain 1 with a different code hash. | **Yes — live.** Code hash `0xf44f099e913b3453b1ef3e83542684c4c107dbbb61cc898a2e04d63d3bf36815`, owner `0xbdf5…407a`, operator `0x7e0E…350f`, `minProfitBps` 1, not paused; fresh read 2026-12-30 03:20:37 PST at block 538,034,518 on `arb1.arbitrum.io`. The old Arbitrum `RouteExecutor` `0x31837899Aa8e17a5EF802A17e86149216545D076` (13,436 B) is history. |
