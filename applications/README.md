@@ -41,8 +41,10 @@ Updated 2027-01-01 (California time). Chenzo approved sending at 2026-12-31 15:4
 - Every resume is honest: one role since 2024, independent study, no degree, no inflated years.
 
 ## Generic interview kit
-- `interview-kit/_template/` — a reusable copy of the ClickHouse kit. Copy it to `interview-kit/<role-slug>/`, fill `question-bank.json`, run `node copilot.mjs --markdown`, then `node scripts/check-interview-kit.mjs applications/interview-kit/<role-slug>`. The template's `required_ids` is empty so a fresh copy passes; fill it when the bank is real.
-- `scripts/check-interview-kit.mjs` now takes an optional kit path: `node scripts/check-interview-kit.mjs [kitDir]` (default: the ClickHouse kit).
+- `interview-kit/_template/` — a reusable copy of the ClickHouse kit. Copy it to `interview-kit/<role-slug>/` with `node scripts/new-interview-kit.mjs <slug>`, fill `question-bank.json`, run `node copilot.mjs --markdown`, then `node scripts/check-interview-kit.mjs applications/interview-kit/<slug>`.
+- `interview-kit/_shared/copilot.mjs` — the one copy of the copilot logic. Each kit's `copilot.mjs` is a thin shim that delegates to it.
+- `scripts/check-interview-kit.mjs` takes an optional kit path: `node scripts/check-interview-kit.mjs [kitDir]` (default: the ClickHouse kit).
+- `scripts/check-all-interview-kits.mjs` runs the check on every kit under `applications/interview-kit/`.
 
 ## Files
 - `inventory.md` — one table of all 27 tracked items plus the 2026-12-31 send results.
@@ -55,6 +57,7 @@ Updated 2027-01-01 (California time). Chenzo approved sending at 2026-12-31 15:4
 - `research/grant-portals-mcp.md` — live GrantSonar and GrantSights MCP search results with California time.
 - `drafts/<id>.md` — refined draft text for each item.
 - `../scripts/check-applications-tracker.mjs` — fails if a tracked item has no deadline, no requirement list or no owner.
+- `../scripts/sync-tracker-md.mjs` — regenerates the table in `tracker.md` from `tracker.json` (keeps the hand-written header).
 - `../catalog/providers.json` — data API and MCP catalog, now 75 providers including `grantsonar-mcp` and `grantsights-mcp`. Check: `node scripts/check-catalog.js`.
 
 ## Run the checks

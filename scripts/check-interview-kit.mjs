@@ -6,11 +6,11 @@
 
 import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
+import { dirname, join, isAbsolute } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const arg = process.argv[2];
-const kit = arg ? join(process.cwd(), arg) : join(root, "applications/interview-kit/clickhouse-console-api");
+const kit = arg ? (isAbsolute(arg) ? arg : join(process.cwd(), arg)) : join(root, "applications/interview-kit/clickhouse-console-api");
 const problems = [];
 console.log(`Checking kit: ${kit}`);
 

@@ -1,4 +1,4 @@
-# Question bank — ClickHouse Console Core API
+# Question bank — ClickHouse - Sr. Software Engineer, Console Core API
 
 Generated from `question-bank.json`. Do not edit by hand; run `node copilot.mjs --markdown`.
 
