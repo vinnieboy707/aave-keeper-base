@@ -346,6 +346,53 @@ describe('RPC endpoint resolution', () => {
     }
   });
 
+  it('lets explicit RPC_URL win over BASE_RPC_URL loaded from .env.local on Base', () => {
+    resetSecretLayers();
+    const root = project('RPC_URL=https://project.invalid\n');
+    writeFileSync(join(root, '.env.local'), 'BASE_RPC_URL=https://base-local.example\n');
+    const warnings: string[] = [];
+    try {
+      const cfg = withEnv(
+        {
+          CHAIN_ID: '8453',
+          RPC_URL: 'https://explicit-base.example',
+          HOME: root,
+          XDG_CONFIG_HOME: join(root, 'xdg'),
+        },
+        root,
+        () => {
+          console.warn = (...args: unknown[]) => warnings.push(args.map(String).join(' '));
+          return loadConfig();
+        },
+      );
+      assert.deepEqual(cfg.rpcUrls, ['https://explicit-base.example']);
+      assert.equal(cfg.rpcSource, 'RPC_URL');
+      assert.ok(
+        warnings.some((line) => line.includes('BASE_RPC_URL') && line.includes('ignoring')),
+        `expected the loaded .env.local BASE_RPC_URL to be named as ignored: ${warnings.join(' | ')}`,
+      );
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('lets RPC_URL from .env.local win over BASE_RPC_URL from .env on Base', () => {
+    resetSecretLayers();
+    const root = project('BASE_RPC_URL=https://base-from-env.example\n');
+    writeFileSync(join(root, '.env.local'), 'RPC_URL=https://local-rpc.example\n');
+    try {
+      const cfg = withEnv(
+        { CHAIN_ID: '8453', HOME: root, XDG_CONFIG_HOME: join(root, 'xdg') },
+        root,
+        () => loadConfig(),
+      );
+      assert.deepEqual(cfg.rpcUrls, ['https://local-rpc.example']);
+      assert.equal(cfg.rpcSource, 'RPC_URL');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it('resolves chain-specific endpoint names without reading the other chain\u2019s file values', () => {
     resetSecretLayers();
     const env: NodeJS.ProcessEnv = {

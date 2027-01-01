@@ -45,6 +45,7 @@ function layer(name: string | undefined): string {
   if (name === undefined) return 'default';
   const found = secretLayer(name);
   if (found === 'environment') return 'env';
+  if (found === 'local') return '.env.local';
   if (found === 'user') return 'user file';
   if (found === 'project') return '.env';
   return 'default';
@@ -106,10 +107,14 @@ async function main(): Promise<void> {
     }`,
   );
   line(
+    '  project .env.local',
+    `${layers.localFile} — ${existsSync(layers.localFile) ? `${layers.localKeys.length} key(s) set` : 'absent'}`,
+  );
+  line(
     '  project .env',
     `${layers.projectFile} — ${existsSync(layers.projectFile) ? `${layers.projectKeys.length} key(s) set` : 'absent'}`,
   );
-  line('  precedence', 'env > user file > .env > default (.env.example)');
+  line('  precedence', 'env > .env.local > user file > .env > default (.env.example)');
 
   let cfg: Config | undefined;
   let configError: string | undefined;

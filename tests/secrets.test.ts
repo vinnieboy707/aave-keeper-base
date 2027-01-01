@@ -94,6 +94,20 @@ describe('loadEnvLayers precedence', () => {
     assert.equal(secretLayer('RPC_URL', env), 'environment');
   });
 
+  it('loads .env.local above the user file and the project .env', () => {
+    const { project, xdg, userFile } = fixture();
+    writeFileSync(join(project, '.env.local'), 'RPC_URL=https://local.invalid\nLOCAL_ONLY=yes\n');
+    writeFileSync(userFile, 'RPC_URL=https://user.invalid\n');
+    const env: NodeJS.ProcessEnv = {};
+    const layers = loadEnvLayers({ cwd: project, xdgConfigHome: xdg, home: xdg, env });
+
+    assert.equal(env.RPC_URL, 'https://local.invalid');
+    assert.equal(env.LOCAL_ONLY, 'yes');
+    assert.equal(layers.origins.get('RPC_URL'), 'local');
+    assert.equal(layers.origins.get('LOCAL_ONLY'), 'local');
+    assert.deepEqual(layers.localKeys, ['RPC_URL', 'LOCAL_ONLY']);
+  });
+
   it('falls through to the project .env when the user file has no such key', () => {
     const { project, xdg, userFile } = fixture();
     writeFileSync(userFile, 'PRIVATE_KEY=placeholder-value\n');

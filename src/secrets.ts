@@ -2,14 +2,15 @@
 /**
  * The one place a secret is found, and the one order the layers are tried.
  *
- * A setting can arrive from four places. Highest first:
+ * A setting can arrive from five places. Highest first:
  *
  *   1. the real environment (a project secret, a shell export, a CI variable)
- *   2. the user-level file, `$XDG_CONFIG_HOME/aave-keeper/secrets.env`
+ *   2. the project `.env.local` in the checkout
+ *   3. the user-level file, `$XDG_CONFIG_HOME/aave-keeper/secrets.env`
  *      (default `~/.config/aave-keeper/secrets.env`), mode 600, filled once
  *      and reused by every clone on the machine
- *   3. the project `.env` in the checkout
- *   4. the defaults written in `.env.example`
+ *   4. the project `.env` in the checkout
+ *   5. the defaults written in `.env.example`
  *
  * Every entry point calls `loadEnvLayers()` (directly, or through `loadDotEnv`
  * in `src/config.ts`), so there is no second loader with a different order. The
@@ -25,7 +26,7 @@ import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
 /** Where a setting came from. `default` means `.env.example`. */
-export type SecretLayer = 'environment' | 'user' | 'project' | 'default';
+export type SecretLayer = 'environment' | 'local' | 'user' | 'project' | 'default';
 
 export interface EnvEntry {
   key: string;
@@ -36,11 +37,13 @@ export interface EnvEntry {
 }
 
 export interface EnvLayers {
+  localFile: string;
   userFile: string;
   projectFile: string;
   exampleFile: string;
   /** Keys this load supplied, and the layer that supplied each. */
   origins: Map<string, SecretLayer>;
+  localKeys: string[];
   userKeys: string[];
   projectKeys: string[];
   exampleKeys: string[];
@@ -142,11 +145,13 @@ export function resetSecretLayers(): void {
 export function loadEnvLayers(options: LoadSecretsOptions = {}): EnvLayers {
   const env = options.env ?? process.env;
   const cwd = options.cwd ?? process.cwd();
+  const localFile = join(cwd, '.env.local');
   const userFile = userSecretsPath(options);
   const projectFile = join(cwd, '.env');
   const exampleFile = options.exampleFile ?? join(cwd, '.env.example');
 
   const layers: { layer: SecretLayer; file: string }[] = [
+    { layer: 'local', file: localFile },
     { layer: 'user', file: userFile },
     { layer: 'project', file: projectFile },
     { layer: 'default', file: exampleFile },
@@ -168,10 +173,12 @@ export function loadEnvLayers(options: LoadSecretsOptions = {}): EnvLayers {
   }
 
   return {
+    localFile,
     userFile,
     projectFile,
     exampleFile,
     origins,
+    localKeys: keysByLayer.get('local') ?? [],
     userKeys: keysByLayer.get('user') ?? [],
     projectKeys: keysByLayer.get('project') ?? [],
     exampleKeys: keysByLayer.get('default') ?? [],
@@ -194,7 +201,7 @@ export function commentedTemplate(exampleText: string): string {
   const header = [
     '# aave-keeper — user secrets for this machine, shared by every clone.',
     '# Created at mode 600 by `npm run env:init`. Fill in the keys you have.',
-    '# Precedence: real environment > this file > the project .env > .env.example.',
+    '# Precedence: real environment > .env.local > this file > the project .env > .env.example.',
     '# Every line below starts commented out, so this file overrides nothing',
     '# until you uncomment it. It lives outside the repository and is never',
     '# committed; the gate `npm run check:secrets` enforces that.',
@@ -323,7 +330,7 @@ export function mergeEnvText(targetText: string, incoming: readonly EnvEntry[]):
 }
 
 export interface FileSecretValue {
-  layer: 'user' | 'project' | 'default';
+  layer: 'local' | 'user' | 'project' | 'default';
   file: string;
   value: string;
 }
@@ -340,6 +347,7 @@ export interface FileSecretValue {
 export function fileSecretValues(name: string, options: LoadSecretsOptions = {}): FileSecretValue[] {
   const cwd = options.cwd ?? process.cwd();
   const files: { layer: FileSecretValue['layer']; file: string }[] = [
+    { layer: 'local', file: join(cwd, '.env.local') },
     { layer: 'user', file: userSecretsPath(options) },
     { layer: 'project', file: join(cwd, '.env') },
     { layer: 'default', file: options.exampleFile ?? join(cwd, '.env.example') },

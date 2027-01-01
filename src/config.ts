@@ -276,24 +276,40 @@ export function envFirst(env: NodeJS.ProcessEnv, names: readonly string[]): stri
 }
 
 /**
- * Choose one spelling, letting a real environment value beat a file value.
+ * Choose one spelling by layer first, then by the accepted name order.
  *
  * `loadEnvLayers` copies file values into `process.env`, so plain name order
- * lets a `.env`-supplied `BASE_RPC_URL` beat an explicit `RPC_URL` from the
- * shell or PM2. The layer is remembered by `secretLayer`; an explicit value
- * wins, and within one layer the accepted order decides.
+ * would let a file-supplied `BASE_RPC_URL` beat an explicit `RPC_URL` from the
+ * shell or PM2. `secretLayer` remembers which layer supplied each value: the
+ * real environment wins, then `.env.local`, the user file, the project `.env`
+ * and the defaults. Within one layer, the accepted name order decides.
  */
+const RPC_LAYER_RANK: Record<string, number> = {
+  environment: 0,
+  local: 1,
+  user: 2,
+  project: 3,
+  default: 4,
+};
+
 function chooseRpcName(
   label: string,
   names: readonly string[],
   env: NodeJS.ProcessEnv,
 ): EnvChoice {
   const present = names
-    .map((name) => ({ name, value: env[name]?.trim() ?? '' }))
+    .map((name, order) => ({
+      name,
+      order,
+      layer: secretLayer(name, env) ?? 'environment',
+      value: env[name]?.trim() ?? '',
+    }))
     .filter((entry) => entry.value !== '' && !isPlaceholderValue(entry.value));
-  const explicit = present.filter((entry) => secretLayer(entry.name, env) === 'environment');
-  const pool = explicit.length > 0 ? explicit : present;
-  const winner = pool[0];
+  const ranked = [...present].sort((a, b) => {
+    const byLayer = (RPC_LAYER_RANK[a.layer] ?? 9) - (RPC_LAYER_RANK[b.layer] ?? 9);
+    return byLayer !== 0 ? byLayer : a.order - b.order;
+  });
+  const winner = ranked[0];
   const ignored = present.filter((entry) => entry.name !== winner?.name).map((entry) => entry.name);
   return {
     name: winner?.name,
@@ -376,7 +392,7 @@ function wsTwinOf(url: string): string | undefined {
 /**
  * Fill unset variables from the layers below the environment. The order and the
  * parsing live in `src/secrets.ts`, the single resolver: real environment, then
- * the user-level file, then the project `.env`, then `.env.example` defaults.
+ * `.env.local`, the user-level file, the project `.env`, then `.env.example`.
  */
 export function loadDotEnv(): void {
   loadEnvLayers();
