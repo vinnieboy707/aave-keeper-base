@@ -62,7 +62,8 @@ Then, and only then, read. The settled copy is the one to reason from; the first
 copy shows what was in flight.
 
 Never: restart to "see whether it happens again" before copying; edit or delete
-`logs/audit.jsonl` to make a check pass (`npm run audit:seal` is the sanctioned
+`logs/audit.jsonl` to make a check pass (`npm run audit:repair` seals a broken
+chain whole and anchors it by SHA-256; `npm run audit:seal` is the sanctioned
 way to retire a file, and it keeps the digest); or treat a `--require` pass on
 an empty file as evidence that nothing happened.
 

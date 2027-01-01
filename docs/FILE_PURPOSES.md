@@ -4,7 +4,7 @@
 
 Repository purpose: Autonomous Aave V3 liquidation keeper with flash-loan funding, policy enforcement, dry-run by default, and on-chain payout to the cold owner.
 
-Counts: 2052 active, 0 unused (archived), 6 orphaned, 0 duplicate, 0 missing; 0 external.
+Counts: 2057 active, 0 unused (archived), 6 orphaned, 0 duplicate, 0 missing; 0 external.
 
 Status key: active = referenced and used; unused = dead and archived under archive/; orphaned = defined here with no caller or reader; duplicate = copy of another file or repo; missing = expected but absent.
 
@@ -1285,6 +1285,9 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `handoff/log/20261231T222919586Z-freebuff-freebuff-cloud-5639bf.md` | Markdown document 20261231 T222919586 Z freebuff freebuff cloud 5639bf for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20261231T231816346Z-freebuff-freebuff-cloud-5f4738.md` | Markdown document 20261231 T231816346 Z freebuff freebuff cloud 5f4738 for aave-keeper-base. | active | used: referenced by the repository. |
 | `handoff/log/20261231T232752425Z-freebuff-freebuff-cloud-65e9d9.md` | Markdown document 20261231 T232752425 Z freebuff freebuff cloud 65e9d9 for aave-keeper-base. | active | used: referenced by the repository. |
+| `handoff/log/20270101T023238187Z-freebuff-freebuff-cloud-c30db4.md` | Markdown document 20270101 T023238187 Z freebuff freebuff cloud c30db4 for aave-keeper-base. | active | used: referenced by the repository. |
+| `handoff/log/20270101T023326371Z-freebuff-freebuff-cloud-5092fb.md` | Markdown document 20270101 T023326371 Z freebuff freebuff cloud 5092fb for aave-keeper-base. | active | used: referenced by the repository. |
+| `handoff/log/20270101T024152681Z-freebuff-freebuff-cloud-d10e16.md` | Markdown document 20270101 T024152681 Z freebuff freebuff cloud d10e16 for aave-keeper-base. | active | used: referenced by the repository. |
 | `incomplete-contract-pieces/README.md` | Directory overview for incomplete-contract-pieces. | active | used: referenced by the repository. |
 | `incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol` | Solidity source Flash Liquidator.audit.t for aave-keeper-base. | active | used: referenced by the repository. |
 | `incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol` | Solidity source Flash Liquidator for aave-keeper-base. | active | used: referenced by the repository. |
@@ -1333,6 +1336,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `scripts/arb-spray-ready.ts` | Operator script that runs arb spray ready for aave-keeper-base. | active | used: referenced by the repository. |
 | `scripts/arb-spray.ts` | Operator script that runs arb spray for aave-keeper-base. | active | used: referenced by the repository. |
 | `scripts/arbitrage-scan.ts` | Operator script that runs arbitrage scan for aave-keeper-base. | active | used: referenced by the repository. |
+| `scripts/audit-repair.ts` | Operator script that seals a broken audit chain whole and starts a new anchored chain. | active | used: referenced by the repository. |
 | `scripts/audit-seal.ts` | Operator script that runs audit seal for aave-keeper-base. | active | used: referenced by the repository. |
 | `scripts/audit-verify.ts` | Operator script that runs audit verify for aave-keeper-base. | active | used: referenced by the repository. |
 | `scripts/balance.ts` | Operator script that runs balance for aave-keeper-base. | active | used: referenced by the repository. |
@@ -1790,6 +1794,7 @@ Status key: active = referenced and used; unused = dead and archived under archi
 | `tests/audit-chain.test.ts` | Test file that checks audit chain.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/audit-m307-m309.test.ts` | Test file that checks audit m307 m309.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/audit-open-faults.test.ts` | Test file that checks audit open faults.test for aave-keeper-base. | active | used: referenced by the repository. |
+| `tests/audit-repair.test.ts` | Test file that proves a broken audit chain is sealed byte-for-byte and verifies after repair. | active | used: referenced by the repository. |
 | `tests/backlog-lessons.test.ts` | Test file that checks backlog lessons.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/balance-report.test.ts` | Test file that checks balance report.test for aave-keeper-base. | active | used: referenced by the repository. |
 | `tests/bidder.test.ts` | Test file that checks bidder.test for aave-keeper-base. | active | used: referenced by the repository. |

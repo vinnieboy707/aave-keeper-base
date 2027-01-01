@@ -7,10 +7,14 @@ contract, `FlashLiquidator`. Per-chain differences are deploy and init settings,
 not separate code. This page records the inventory, what merged, what stays
 separate and why, the per-chain settings, and what Solana would need.
 
-**State: source, configs, tests and docs only. The universal contract is not
-deployed on any chain, no send was made, and no key was used.** The live contracts
-listed in the inventory below are the older ones and stay unchanged until the owner
-runs [UNIVERSAL-DEPLOY-PLAN.md](UNIVERSAL-DEPLOY-PLAN.md).
+**State: source, configs, tests and docs, with the 22,702-byte universal runtime
+live on Base and Arbitrum only.** Live reads on 2026-12-30 03:20:37 PST show it at
+Base `0x112099031934f552A4e97c25E7F1746b02e89d91` (block 77,196,308) and Arbitrum
+`0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` (block 538,034,518). Ethereum mainnet
+`0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` is still the older 7,678-byte build
+(block 26,742,780). No new deploy, signature or send was made for the current
+source; the mainnet deploy and owner setup wait on
+[UNIVERSAL-DEPLOY-PLAN.md](UNIVERSAL-DEPLOY-PLAN.md).
 
 ## What merged into one source
 

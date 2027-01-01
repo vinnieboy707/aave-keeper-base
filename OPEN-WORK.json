@@ -6251,7 +6251,7 @@
       "title": "Finish strict repair, audit repair, deploy state and phone persistence",
       "state": "open",
       "opened": "2027-01-01T02:32:33Z",
-      "next": "Commit strict fixes and audit repair, verify clean copy, inspect deploy gates",
+      "next": "Push main, verify final clean copy, report gate blockers and phone commands",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -6262,6 +6262,10 @@
         {
           "at": "2027-01-01T02:33:26Z",
           "note": "freebuff: Load .env.local above user/project env and rank RPC values by layer so explicit RPC_URL wins over file values"
+        },
+        {
+          "at": "2027-01-01T02:41:52Z",
+          "note": "freebuff: Restore audit:repair for a broken 1,568-line chain, make the Termux boot script find ~/akk, and correct universal-contract deploy state docs"
         }
       ],
       "estimateMin": 120,
@@ -6269,8 +6273,8 @@
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/2e101883ce68d824e4f50db3",
-        "at": "2027-01-01T02:33:26Z",
-        "expires": "2027-01-01T06:33:26Z"
+        "at": "2027-01-01T02:41:52Z",
+        "expires": "2027-01-01T06:41:52Z"
       }
     }
   ]

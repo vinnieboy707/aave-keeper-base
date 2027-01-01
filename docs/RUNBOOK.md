@@ -582,7 +582,7 @@ one send.
 
 ## Never
 
-- Delete the audit log to make `audit:verify` pass. Seal it: `npm run audit:seal`.
+- Delete the audit log to make `audit:verify` pass. Seal a broken chain whole and anchor its digest: `npm run audit:repair` (or `npm run audit:seal` for a legacy pre-chain file).
 - Paste a key into chat, a commit, a command line, or a document.
 - Run the keeper as the owner key on a networked host.
 - Raise a limit because a trade was missed. Measure first, then change the policy.

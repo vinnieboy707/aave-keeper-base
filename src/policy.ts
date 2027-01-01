@@ -638,6 +638,42 @@ export function sealLegacyAudit(file = AUDIT_PATH): { moved: string; digest: str
   return { moved, digest, lines: lines.length };
 }
 
+/**
+ * Repairs a broken chain by sealing it whole, never by editing or deleting a
+ * line. The broken file is renamed, its exact bytes are anchored by SHA-256 in
+ * a new chain-start line, and the new chain verifies from sequence 1.
+ *
+ * Returns undefined when the file is missing, empty, or already verifies.
+ */
+export function repairAuditChain(
+  file = AUDIT_PATH,
+): { moved: string; digest: string; lines: number; reason: string } | undefined {
+  if (!existsSync(file)) return undefined;
+  const text = readFileSync(file, 'utf8');
+  if (text.trim() === '') return undefined;
+  const check = verifyAuditChain(file);
+  if (check.ok) return undefined;
+
+  const lines = text.split('\n').filter((line) => line.trim() !== '').length;
+  const digest = createHash('sha256').update(text).digest('hex');
+  const reason = check.reason ?? 'unknown audit chain failure';
+  const moved = `${file}.broken-${new Date().toISOString().replace(/[:.]/g, '-')}`;
+  renameSync(file, moved);
+
+  appendAudit(
+    {
+      event: 'chain-start',
+      repairedFile: moved,
+      repairedDigest: digest,
+      repairedLines: lines,
+      brokenReason: reason,
+    },
+    file,
+  );
+
+  return { moved, digest, lines, reason };
+}
+
 export function verifyAuditChain(file = AUDIT_PATH): AuditCheck {
   if (!existsSync(file)) return { ok: true, lines: 0, missing: true };
 

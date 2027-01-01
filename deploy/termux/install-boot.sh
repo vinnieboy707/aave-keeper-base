@@ -22,7 +22,7 @@ printf '%s\n' \
   'export PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"' \
   'export PATH="$PREFIX/bin:$PATH"' \
   'ROOT=""' \
-  'for candidate in "$HOME/aave-keeper-base" "$HOME/akb-main"; do' \
+  'for candidate in "$HOME/akk" "$HOME/aave-keeper-base" "$HOME/akb-main"; do' \
   '  if [ -f "$candidate/deploy/termux/keeper-cli.sh" ]; then ROOT="$candidate"; break; fi' \
   'done' \
   'if [ -z "$ROOT" ]; then echo "aave-keeper: checkout not found under $HOME" >&2; exit 1; fi' \

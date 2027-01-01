@@ -114,6 +114,7 @@ const SKIPPED: Readonly<Record<string, string>> = {
   'money-capabilities.ts': 'read-only status CLI that reads the tracked watch output and probes working APIs when their keys are set; its pure report logic and source contract are covered by tests/money-capabilities.test.ts',
   'model-providers.ts': 'probes live model providers (OpenRouter, Groq, Gemini, Cloudflare and keyless Pollinations) and prints FAILED rows for any provider that fails; the offline guard is scripts/model-fallback-check.ts',
   'audit-seal.ts': 'appends to the audit chain and writes state',
+  'audit-repair.ts': 'renames a broken audit log and appends a chain-start line; logic and CLI output are covered by tests/audit-repair.test.ts',
   'balance.ts': 'needs network RPC reads and a key',
   'bidder.ts': 'needs network RPC reads',
   'competition.mjs': 'needs network RPC reads (finding m301 fixed separately)',
