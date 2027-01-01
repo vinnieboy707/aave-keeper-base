@@ -7,6 +7,9 @@
 - BusinessLoans.com — sent to Megan Turner and Jason McGrath at their Reply-To addresses (15:47 PST). Asks for written terms.
 - Sent from Chenzo's connected Gmail because RESEND_API_KEY was not in the environment. Full text in `applications/sent-log.md`.
 
+## Standing instruction (recorded 2027-01-01)
+- When Chenzo gets an interview invitation for Supabase or Resend, instantiate a kit from `applications/interview-kit/_template/`: copy it to `applications/interview-kit/<supabase-api or resend-trust-safety>/`, fill `question-bank.json` from his real work, run `node copilot.mjs --markdown`, then run `node scripts/check-interview-kit.mjs applications/interview-kit/<slug>`. The tailored resume for that role is already at `applications/resume/`.
+
 ## Ready for you (no answer needed)
 - Tailored resumes added for ClickHouse, Supabase and Resend at `applications/resume/Vincent_Edward_Hernandez_Jr_Resume_<ClickHouse|Supabase|Resend>_2027-01-01.pdf`. Use these instead of the general resume when you submit.
 - A generic interview kit template is at `applications/interview-kit/_template/`. Copy it for any future role.
