@@ -1,5 +1,12 @@
 # Changelog
 
+## 2027-01-02 - Daily reconciliation for 2027-01-02: not matched, 10 gaps
+
+spec-version: 43
+spec-sha256: 9dc31c1a842104bac7218851df46c336b0be6a057a1b5af1bf51a0909993a26b
+
+- **Reconciliation.** `npm run reconcile` (exit 1) at 2027-01-02 06:17 AM PST compared `state/ledger.jsonl` (absent) with Base block 78545326 and reported ETH missing-from-books on the gas wallet. Full per-wallet reads at pinned blocks (Ethereum 26765088, Base 78545457, Arbitrum 538968200) covered owner and operator on all three chains: 6 wallet-chain pairs, 10 `missing-from-books` gaps (ETH on owner and operator on each chain; WETH, USD₮0 and USDC on the Arbitrum owner; USDC on the Arbitrum operator). `logs/audit.jsonl` (115 hash-linked refusal lines, `npm run audit:verify` exit 0) and `public.fee_ledger` (0 rows, HTTP 200) show no movement. `reports/reconcile-2027-01-02.md` written. No money moved, no secret read or changed.
+
 ## 2027-01-02 - Daily ops snapshot for 2027-01-02 and SUPABASE_SERVICE_PRIVATE key name
 
 spec-version: 43

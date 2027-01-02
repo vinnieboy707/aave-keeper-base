@@ -6536,6 +6536,28 @@
         "at": "2027-01-02T13:58:45Z",
         "expires": "2027-01-02T17:58:46Z"
       }
+    },
+    {
+      "id": "daily-reconcile-for-2027-01-02-california-date",
+      "title": "Daily reconcile for 2027-01-02 (California date)",
+      "state": "open",
+      "opened": "2027-01-02T14:18:44Z",
+      "next": "Chenzo opens the ledger (npm run ledger:open) and books the 10 missing-from-books gaps, then reruns npm run reconcile.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2027-01-02T14:18:52Z",
+          "note": "freebuff: Ran npm run reconcile for 2027-01-02 Pacific, read owner and operator balances on mainnet, Base and Arbitrum, checked ledger, audit chain and fee_ledger, and wrote reports/reconcile-2027-01-02.md."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/e28858df085837b27b42784e",
+        "at": "2027-01-02T14:18:52Z",
+        "expires": "2027-01-02T18:18:52Z"
+      }
     }
   ]
 }
